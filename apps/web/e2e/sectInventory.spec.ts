@@ -36,7 +36,7 @@ async function seed(page: Page, player: PlayerState) {
       localStorage.setItem(
         "xianxia-local-save-v1",
         JSON.stringify({
-          schemaVersion: 3,
+          schemaVersion: 4,
           player,
           pills,
           savedAtMs: Date.now(),
@@ -68,7 +68,12 @@ for (const width of [375, 1280]) {
     await expect(
       page.getByText("外门弟子", { exact: true }).filter({ visible: true }),
     ).toBeVisible();
-    await button(page, "内视").click();
+    await page
+      .getByRole("navigation", { name: "主导航" })
+      .filter({ visible: true })
+      .getByRole("button", { name: "内视", exact: true })
+      .click();
+    await button(page, "纳戒").click();
     await button(page, "查看白色飞剑").click();
     await button(page, "锁定物品").click();
     await button(page, "关闭").click();
@@ -173,7 +178,12 @@ test("纳戒五分页、五品质及全分页批量出售保留锁定物品", as
   player.inventory[0].locked = true;
   await seed(page, player);
   await page.goto("/");
-  await button(page, "内视").click();
+  await page
+    .getByRole("navigation", { name: "主导航" })
+    .filter({ visible: true })
+    .getByRole("button", { name: "内视", exact: true })
+    .click();
+  await button(page, "纳戒").click();
   for (const name of ["装备法宝", "丹药", "功法图纸", "材料原石", "奇物信物"]) {
     await page
       .getByRole("button", { name: new RegExp(`^${name}`) })
@@ -234,7 +244,12 @@ for (const sect of SECTS) {
     await page.goto("/");
     await button(page, "宗门").click();
     await button(page, `拜入${sect.name}`).click();
-    await button(page, "内视").click();
+    await page
+      .getByRole("navigation", { name: "主导航" })
+      .filter({ visible: true })
+      .getByRole("button", { name: "内视", exact: true })
+      .click();
+    await button(page, "纳戒").click();
     await button(page, "按品质批量出售").click();
     await button(page, "确认出售").click();
     const proceeds = (await saved(page)).resources.spiritStone;

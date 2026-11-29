@@ -3,6 +3,11 @@
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
   SECT_IDS,
+  SKILL_CONFIG,
+  getSkillConfig,
+  createInitialSkillsState,
+  createInitialEquipmentSlots,
+  validLoadoutState,
   createInitialSectState,
   validInventoryState,
   validSectState,
@@ -24,7 +29,7 @@ export interface LocalSave {
   savedAtMs: number;
   pendingMs: number;
   devNonce: number;
-  /** 旧入口兼容的只读投影；schema3持久化仅以 player.inventory 为准。 */
+  /** 旧入口兼容的只读投影；schema4持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -42,11 +47,18 @@ function matchesTemplate(v: unknown, sample: unknown): boolean {
 export function validLocalPlayer(raw: unknown): raw is PlayerState {
   if (!record(raw)) return false;
   // 特殊字段逐一校验；普通嵌套对象先按初始存档结构验证。
-  const candidate = { ...raw, cultivationBuff: null, sect: createInitialSectState() };
+  const candidate = {
+    ...raw,
+    cultivationBuff: null,
+    sect: createInitialSectState(),
+    skills: createInitialSkillsState(),
+    equipmentSlots: createInitialEquipmentSlots(),
+  };
   if (!matchesTemplate(candidate, createInitialPlayerState())) return false;
   const p = raw as unknown as PlayerState;
   try {
-    if (!validInventoryState(p) || !validSectState(raw.sect)) return false;
+    if (!validInventoryState(p) || !validSectState(raw.sect) || !validLoadoutState(p))
+      return false;
     if (
       !REALMS.some((r) => r.id === p.realm.realmId) ||
       !['chuanguo', 'dajin', 'lingjie'].includes(p.worldLayer)
@@ -146,7 +158,41 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
   try {
     const value = localStorage.getItem(LOCAL_SAVE_KEY);
     if (!value) return {};
-    const raw: unknown = JSON.parse(value);
+    let raw: unknown = JSON.parse(value);
+    // Phase 2.1以前没有三轨/装备槽。只迁移完整缺失字段的旧版本，半损坏新档不重置。
+    if (
+      record(raw) &&
+      [1, 2, 3].includes(raw.schemaVersion as number) &&
+      record(raw.player) &&
+      raw.player.skills === undefined &&
+      raw.player.equipmentSlots === undefined
+    ) {
+      const skills = createInitialSkillsState();
+      if (record(raw.player.sect) && record(raw.player.sect.manuals)) {
+        for (const [id, progress] of Object.entries(raw.player.sect.manuals)) {
+          const cfg = getSkillConfig(id);
+          if (
+            !cfg?.sectId ||
+            cfg.sectId !== raw.player.sect.currentSectId ||
+            !record(progress) ||
+            !integer(progress.level) ||
+            progress.level < 1 ||
+            progress.level > SKILL_CONFIG.maxLevel
+          )
+            throw new Error('invalid_legacy_skill');
+          skills.learned[id] = { level: progress.level };
+          skills.originSkillId = id;
+        }
+      }
+      raw = {
+        ...raw,
+        player: {
+          ...raw.player,
+          skills,
+          equipmentSlots: createInitialEquipmentSlots(),
+        },
+      };
+    }
     let migratedPlayer: PlayerState | undefined;
     if (
       record(raw) &&
@@ -200,7 +246,8 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
         record(old.sectRelations) &&
         SECT_IDS.every(
           (id) =>
-            old.sectRelations && (old.sectRelations as Record<string, unknown>)[id] === 'neutral',
+            old.sectRelations &&
+            (old.sectRelations as Record<string, unknown>)[id] === 'neutral',
         ) &&
         record(old.manuals) &&
         Object.keys(old.manuals).length === 0 &&
@@ -217,18 +264,24 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const player = migratedPlayer ?? (record(raw) ? raw.player : undefined);
     if (
       !record(raw) ||
-      ![1, 2, 3].includes(raw.schemaVersion as number) ||
+      ![1, 2, 3, 4].includes(raw.schemaVersion as number) ||
       !validLocalPlayer(player) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
       raw.pendingMs >= 1000 ||
       !integer(raw.devNonce) ||
       raw.devNonce > 4294967295 ||
-      (raw.schemaVersion === 1 && (!record(raw.pills) || !Object.values(raw.pills).every(integer)))
+      (raw.schemaVersion === 1 &&
+        (!record(raw.pills) || !Object.values(raw.pills).every(integer)))
     )
       throw new Error('invalid_save');
-    if (raw.schemaVersion !== 3 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`))
+    if (
+      [1, 2].includes(raw.schemaVersion as number) &&
+      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`)
+    )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v3`, value);
+    if (raw.schemaVersion !== 4 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v4`))
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v4`, value);
     preserveUnreadableSave = false;
     return {
       save: {
@@ -253,7 +306,7 @@ export function writeLocalSave(save: LocalSave): string | null {
   if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
   try {
     const { pills: _legacyProjection, ...persisted } = save;
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 3, ...persisted }));
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 4, ...persisted }));
     return null;
   } catch {
     return '本地保存失败，请检查浏览器存储空间与隐私设置，当前进度仍在内存中。';

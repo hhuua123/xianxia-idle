@@ -1122,3 +1122,359 @@ input {
     flex: 1 1 auto;
   }
 }
+
+/* 内视：以古籍栏线承载属性与配招，沿用画框、玉签与令牌。 */
+.neishi-page {
+  font-variant-numeric: tabular-nums;
+}
+.neishi-identity,
+.neishi-skill-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.neishi-identity p,
+.neishi-power span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.neishi-identity h1 {
+  font-size: 1.35rem;
+  margin-top: 0.35rem;
+  line-height: 1.55;
+}
+.neishi-power {
+  text-align: right;
+  flex-shrink: 0;
+}
+.neishi-power strong {
+  display: block;
+  font:
+    1.8rem "Noto Serif SC",
+    "Songti SC",
+    serif;
+  color: var(--accent-gold);
+}
+.neishi-affinities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.neishi-stat-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+.neishi-stat-groups h2 {
+  font-size: 0.95rem;
+  margin-bottom: 0.65rem;
+  color: var(--accent-jade);
+}
+.neishi-stat-groups dl {
+  display: grid;
+  gap: 0.75rem;
+}
+.neishi-stat-groups dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+.neishi-stat-groups dt {
+  color: var(--text-secondary);
+}
+.neishi-stat-groups dd {
+  font-weight: 600;
+}
+.neishi-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+.neishi-tabs > .seal-button {
+  flex: 1;
+  padding-inline: 0.45rem;
+}
+.neishi-gear-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+.neishi-gear-slot.seal-button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 0.4rem;
+  white-space: normal;
+  min-height: 140px;
+}
+.neishi-gear-slot img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.neishi-gear-slot span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.neishi-gear-slot strong {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.neishi-artifact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+.neishi-artifact img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.neishi-artifact h3 {
+  font-family: var(--font-scroll);
+}
+.neishi-skills,
+.neishi-order {
+  list-style: none;
+  padding: 0;
+}
+.neishi-skill-row {
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.neishi-skill-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.neishi-skill-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.neishi-skill-name h3 {
+  font-family: var(--font-scroll);
+  font-size: 1rem;
+}
+.neishi-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+.neishi-row-actions .seal-button {
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+.neishi-order {
+  margin: 1rem 0;
+}
+.neishi-order li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.neishi-order-index {
+  color: var(--accent-gold);
+  font: 1.4rem var(--font-scroll);
+  width: 1.1rem;
+}
+.neishi-order strong {
+  font-weight: 500;
+  font-family: var(--font-scroll);
+  font-size: 0.9rem;
+  flex: 1;
+}
+.neishi-order li > div {
+  display: flex;
+  gap: 0.35rem;
+}
+.neishi-order .seal-button {
+  font-size: 0.75rem;
+  padding-inline: 0.55rem;
+}
+.neishi-training > div {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-block: 1.2rem;
+}
+.neishi-training > div:last-child {
+  border-bottom: 0;
+}
+.neishi-training h3 {
+  font-family: var(--font-scroll);
+  font-size: 1.15rem;
+}
+.neishi-training .seal-button {
+  margin-top: 0.75rem;
+}
+.neishi-equip-options {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.neishi-equip-options li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.battle-report {
+  font-variant-numeric: tabular-nums;
+}
+.battle-huds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.battle-unit h3 {
+  font-family: var(--font-scroll);
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+.battle-unit .jade-progress {
+  margin-top: 0.7rem;
+}
+.battle-unit .jade-progress-caption {
+  font-size: 0.65rem;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+.spirit-progress .jade-progress-fill {
+  background: var(--quality-rare);
+}
+.battle-buffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-height: 2.3rem;
+  padding-top: 0.6rem;
+}
+.battle-buffs .seal-badge {
+  font-size: 0.65rem;
+}
+.battle-round {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0 0.6rem;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+.battle-logs {
+  height: 250px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--border-subtle);
+  padding-block: 0.5rem;
+}
+.battle-log {
+  display: flex;
+  gap: 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.85;
+  padding-block: 0.45rem;
+}
+.battle-log strong {
+  font-family: var(--font-scroll);
+  font-weight: 600;
+}
+.battle-log-round {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  width: 1.2rem;
+  padding-top: 0.1rem;
+}
+.log-critical,
+.log-control {
+  color: var(--accent-cinnabar);
+}
+.log-shield,
+.log-end {
+  color: var(--accent-gold);
+}
+.log-recover,
+.log-buff {
+  color: var(--accent-jade);
+}
+.battle-controls {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.battle-controls .seal-button {
+  font-size: 0.75rem;
+  flex: 1;
+  padding-inline: 0.5rem;
+}
+.battle-controls .seal-button:last-child {
+  flex-basis: 100%;
+}
+.battle-settlement {
+  margin-top: 1.2rem;
+  text-align: center;
+  padding-block: 0.6rem;
+}
+.battle-settlement h3 {
+  font: 1.4rem var(--font-scroll);
+  color: var(--accent-gold);
+}
+.battle-settlement p {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-top: 0.5rem;
+}
+@media (max-width: 430px) {
+  .neishi-identity {
+    gap: 0.6rem;
+  }
+  .neishi-identity h1 {
+    font-size: 1.05rem;
+  }
+  .neishi-power strong {
+    font-size: 1.5rem;
+  }
+  .neishi-stat-groups {
+    gap: 0.7rem;
+  }
+  .neishi-stat-groups dl > div {
+    flex-wrap: wrap;
+    gap: 0.1rem;
+  }
+  .neishi-stat-groups dd {
+    margin-left: auto;
+  }
+  .neishi-gear-grid {
+    gap: 0.5rem;
+  }
+  .neishi-tabs .seal-button {
+    font-size: 0.8rem;
+  }
+}
+
+.neishi-gear-slot .seal-button-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* 玉牌切换继承令牌的浅字，避免旧的墨线子导航样式覆盖。 */
+.game-subnav .seal-jade[aria-pressed='true'] { color: #fffdf5; }
+.neishi-gear-slot.seal-jade { background: color-mix(in srgb, var(--accent-jade) 8%, var(--bg-card)); color: var(--text-primary); border-color: var(--accent-jade); }
+.spirit-progress { --tone: var(--quality-rare); }

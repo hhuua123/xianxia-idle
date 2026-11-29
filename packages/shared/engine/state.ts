@@ -4,6 +4,13 @@
  */
 
 import { INITIAL, getRealmConfig } from './config';
+import { SKILL_CONFIG } from './skillConfig';
+import {
+  EQUIPMENT_SLOT_IDS,
+  type EquipmentSlot,
+  type InventoryEntry,
+  type SkillsState,
+} from '../types/player';
 import type {
   CaveFacilityId,
   ElementId,
@@ -73,10 +80,27 @@ export function createInitialSectState(): SectState {
   };
 }
 
+export function createInitialSkillsState(): SkillsState {
+  return {
+    learned: Object.fromEntries(SKILL_CONFIG.initialLearned.map((id) => [id, { level: 1 }])),
+    originSkillId: SKILL_CONFIG.defaultOrigin,
+    activeSkillIds: [...SKILL_CONFIG.initialActive],
+    passiveSkillIds: [],
+  };
+}
+export function createInitialEquipmentSlots(): Record<EquipmentSlot, InventoryEntry | null> {
+  return Object.fromEntries(EQUIPMENT_SLOT_IDS.map((id) => [id, null])) as Record<
+    EquipmentSlot,
+    InventoryEntry | null
+  >;
+}
+
 /** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
+    skills: createInitialSkillsState(),
+    equipmentSlots: createInitialEquipmentSlots(),
     inventory: [],
     inventoryNextId: 1,
     sect: createInitialSectState(),
@@ -118,6 +142,20 @@ export function createInitialPlayerState(): PlayerState {
 export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
+    skills: {
+      ...state.skills,
+      learned: Object.fromEntries(
+        Object.entries(state.skills.learned).map(([id, p]) => [id, { ...p }]),
+      ),
+      activeSkillIds: [...state.skills.activeSkillIds],
+      passiveSkillIds: [...state.skills.passiveSkillIds],
+    },
+    equipmentSlots: Object.fromEntries(
+      EQUIPMENT_SLOT_IDS.map((slot) => [
+        slot,
+        state.equipmentSlots[slot] ? { ...state.equipmentSlots[slot]! } : null,
+      ]),
+    ) as PlayerState['equipmentSlots'],
     inventory: state.inventory.map((item) => ({ ...item })),
     sect: {
       ...state.sect,

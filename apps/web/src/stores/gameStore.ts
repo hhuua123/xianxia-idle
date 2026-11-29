@@ -8,6 +8,16 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import {
+  learnSkillFromManual,
+  upgradeSkill,
+  equipOriginSkill,
+  setActiveSkillOrder,
+  togglePassiveSkill,
+  equipGear,
+  unequipGear,
+  type EquipmentSlot,
+} from '@xianxia/shared';
 import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import { readLocalSave, writeLocalSave, allowSaveReset } from './localSave';
 import {
@@ -122,6 +132,17 @@ const ACTION_MESSAGES: Record<string, string> = {
   sect_core_forbidden: '仇恨宗门禁止出售此核心商品',
   library_members_only: '藏书阁只向本门弟子开放',
   shop_rank_required: '当前职务尚未解锁此商品',
+  invalid_loadout: '配装数据异常，操作未执行',
+  not_skill_manual: '此物不是可学习的功法秘籍',
+  skill_already_learned: '已学会此功法，可前往内视升重',
+  skill_sect_required: '此功法需要对应宗门师承',
+  skill_unlearned_or_max: '功法未学会或已达最高重',
+  skill_not_learned: '需先学习对应功法',
+  invalid_skill_order: '出战槽位不足，或含未学招式/重复招式',
+  passive_capacity_full: '识海容量已满，请先卸下其他被动',
+  not_equipment: '此物尚不可穿戴',
+  empty_gear_slot: '装备槽为空',
+  insufficient_qi: '灵气不足，请先静候聚灵',
   insufficient_currency: '灵石或宗门贡献不足',
   not_hostile: '当前无须化解仇恨',
   intimidation_realm_required: `需${SECT_RULE_LABELS.intimidationRealmName}及以上方可威慑`,
@@ -134,7 +155,16 @@ function consumePill(player: PlayerState, id: string): PlayerState {
   const entry = player.inventory.find((i) => i.itemId === id && !i.locked);
   return entry ? removeItem(player, entry.instanceId, 1).nextState : player;
 }
+export type SkillCommand =
+  | { type: 'learn' | 'gear'; instanceId: number }
+  | { type: 'upgrade' | 'passive'; skillId: string }
+  | { type: 'origin'; skillId: string | null }
+  | { type: 'order'; ids: string[] }
+  | { type: 'unequip'; slot: EquipmentSlot };
 interface GameStore {
+  skillAction: (command: SkillCommand) => ActionFeedback;
+  neishiView: 'overview' | 'inventory';
+  setNeishiView: (view: 'overview' | 'inventory') => void;
   player: PlayerState;
   sectAction: (command: SectCommand) => ActionFeedback;
   lockItem: (instanceId: number) => ActionFeedback;
@@ -196,6 +226,55 @@ export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
       player: createInitialPlayerState(),
+      neishiView: 'overview',
+      setNeishiView: (neishiView) => set({ neishiView }),
+      skillAction: (command) => {
+        get().advanceClock(Date.now());
+        const player = get().player;
+        let result: GameActionResult<unknown>;
+        switch (command.type) {
+          case 'learn':
+            result = learnSkillFromManual(player, command.instanceId);
+            break;
+          case 'gear':
+            result = equipGear(player, command.instanceId);
+            break;
+          case 'upgrade':
+            result = upgradeSkill(player, command.skillId);
+            break;
+          case 'origin':
+            result = equipOriginSkill(player, command.skillId);
+            break;
+          case 'order':
+            result = setActiveSkillOrder(player, command.ids);
+            break;
+          case 'passive':
+            result = togglePassiveSkill(player, command.skillId);
+            break;
+          case 'unequip':
+            result = unequipGear(player, command.slot);
+            break;
+        }
+        if (!result.ok)
+          return {
+            ok: false,
+            message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
+          };
+        set({
+          player: result.nextState,
+          pills: getInventoryPillCounts(result.nextState),
+        });
+        get().saveLocal();
+        return {
+          ok: true,
+          message:
+            command.type === 'upgrade'
+              ? '功法精进，重数已提升'
+              : command.type === 'learn'
+                ? '功法已悟，收入道藏'
+                : '配装已更新',
+        };
+      },
       sectAction: (command) => {
         get().advanceClock(Date.now());
         const player = advanceSectDay(get().player, Math.floor(Date.now() / 1000));
@@ -254,15 +333,28 @@ export const useGameStore = create<GameStore>()(
             break;
         }
         if (!result.ok)
-          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作' };
-        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+          return {
+            ok: false,
+            message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
+          };
+        set({
+          player: result.nextState,
+          pills: getInventoryPillCounts(result.nextState),
+        });
         get().saveLocal();
         return { ok: true, message };
       },
       lockItem: (id) => {
         const result = toggleItemLock(get().player, id);
-        if (!result.ok) return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '锁定失败' };
-        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        if (!result.ok)
+          return {
+            ok: false,
+            message: ACTION_MESSAGES[result.reason] ?? '锁定失败',
+          };
+        set({
+          player: result.nextState,
+          pills: getInventoryPillCounts(result.nextState),
+        });
         get().saveLocal();
         return {
           ok: true,
@@ -272,8 +364,15 @@ export const useGameStore = create<GameStore>()(
       sellInventory: (quality) => {
         get().advanceClock(Date.now());
         const result = batchSellByQuality(get().player, quality);
-        if (!result.ok) return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '出售失败' };
-        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        if (!result.ok)
+          return {
+            ok: false,
+            message: ACTION_MESSAGES[result.reason] ?? '出售失败',
+          };
+        set({
+          player: result.nextState,
+          pills: getInventoryPillCounts(result.nextState),
+        });
         get().saveLocal();
         return {
           ok: true,
@@ -291,7 +390,12 @@ export const useGameStore = create<GameStore>()(
             DEV_KEY_HIGH,
           ).nextState.spiritRoots;
         if (!realmMeets(player, 'qi')) {
-          player.realm = { realmId: 'qi', periodIndex: 0, layer: 1, cultivationMicro: 0 };
+          player.realm = {
+            realmId: 'qi',
+            periodIndex: 0,
+            layer: 1,
+            cultivationMicro: 0,
+          };
           player.lifespan.base = getRealmConfig('qi').baseLifespan;
         }
         const balance =
@@ -398,7 +502,8 @@ export const useGameStore = create<GameStore>()(
         get().advanceClock(Date.now());
         const state = get(),
           amount = Math.floor(resourceUnits(state.player.resources.rawOre));
-        if (state.devNonce + amount > RNG_KEY_PART_MAX) return '随机操作序号已用尽，请重置演示存档';
+        if (state.devNonce + amount > RNG_KEY_PART_MAX)
+          return '随机操作序号已用尽，请重置演示存档';
         const result = refineRawOre(
           state.player,
           amount,
@@ -455,7 +560,10 @@ export const useGameStore = create<GameStore>()(
         const result = useLongevityPill(state.player, pill.id);
         if (!result.ok) return '本境界延寿丹服用已达上限';
         const finalPlayer = consumePill(result.nextState, pill.id);
-        set({ player: finalPlayer, pills: getInventoryPillCounts(finalPlayer) });
+        set({
+          player: finalPlayer,
+          pills: getInventoryPillCounts(finalPlayer),
+        });
         get().saveLocal();
         return `服用${pill.name}，寿元增加 ${pill.effectYears} 年`;
       },
@@ -595,7 +703,10 @@ export const useGameStore = create<GameStore>()(
           pillKey && result.detail?.kind === 'realm-tribulation' && result.detail.pillUsedId
             ? consumePill(result.nextState, pillKey)
             : result.nextState;
-        set({ player: finalPlayer, pills: getInventoryPillCounts(finalPlayer) });
+        set({
+          player: finalPlayer,
+          pills: getInventoryPillCounts(finalPlayer),
+        });
         get().saveLocal();
         const detail = result.detail;
         if (detail?.kind === 'realm-instant') {
@@ -625,6 +736,55 @@ export const useGameStore = create<GameStore>()(
         allowSaveReset();
         set({
           player: createInitialPlayerState(),
+          neishiView: 'overview',
+          setNeishiView: (neishiView) => set({ neishiView }),
+          skillAction: (command) => {
+            get().advanceClock(Date.now());
+            const player = get().player;
+            let result: GameActionResult<unknown>;
+            switch (command.type) {
+              case 'learn':
+                result = learnSkillFromManual(player, command.instanceId);
+                break;
+              case 'gear':
+                result = equipGear(player, command.instanceId);
+                break;
+              case 'upgrade':
+                result = upgradeSkill(player, command.skillId);
+                break;
+              case 'origin':
+                result = equipOriginSkill(player, command.skillId);
+                break;
+              case 'order':
+                result = setActiveSkillOrder(player, command.ids);
+                break;
+              case 'passive':
+                result = togglePassiveSkill(player, command.skillId);
+                break;
+              case 'unequip':
+                result = unequipGear(player, command.slot);
+                break;
+            }
+            if (!result.ok)
+              return {
+                ok: false,
+                message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
+              };
+            set({
+              player: result.nextState,
+              pills: getInventoryPillCounts(result.nextState),
+            });
+            get().saveLocal();
+            return {
+              ok: true,
+              message:
+                command.type === 'upgrade'
+                  ? '功法精进，重数已提升'
+                  : command.type === 'learn'
+                    ? '功法已悟，收入道藏'
+                    : '配装已更新',
+            };
+          },
           lastSummary: null,
           offlineSummary: null,
           clockAtMs: Date.now(),
@@ -665,6 +825,7 @@ export const useGameStore = create<GameStore>()(
       partialize: (state) => ({
         isDark: state.isDark,
         activeTab: state.activeTab,
+        neishiView: state.neishiView,
       }),
     },
   ),

@@ -1,39 +1,125 @@
-/**
- * 战斗相关类型与规则插件钩子（为大晋篇预留的核心扩展接口）。
- *
- * Phase 1 仅固化 CombatRuleHook 生命周期契约与占位类型，
- * Phase 2 实装轻策略回合战斗时填充完整字段。
- * 川国篇使用默认空钩子列表；大晋篇上线剑意、布阵、御兽协同等流派时，
- * 直接通过注册对应 CombatRuleHook 注入新机制，无需重构战斗引擎。
- */
-
-/** 战斗上下文：回合数等全局信息（Phase 2 细化） */
-export interface CombatContext {
-  /** 当前回合数（从 1 起） */
-  turn: number;
-}
-
-/** 参战单位（玩家、灵兽、妖兽等；Phase 2 细化属性字段） */
-export interface CombatUnit {
-  /** 单位唯一标识 */
-  id: string;
-}
-
-/** 出战招式定义（Phase 2 细化神识消耗、伤害、增益等字段） */
+import type { RealmId, SectId } from './player';
+export const COMBAT_STAT_IDS = [
+  'health',
+  'attack',
+  'spirit',
+  'qiRecovery',
+  'physicalResist',
+  'magicResist',
+  'crit',
+  'accuracy',
+  'critResist',
+  'evade',
+  'speed',
+] as const;
+export type CombatStatId = (typeof COMBAT_STAT_IDS)[number];
+export type CombatStats = Record<CombatStatId, number>;
+export type StatBonuses = Partial<CombatStats>;
+export type SkillTrack = 'origin' | 'active' | 'passive';
+export type CombatBuffId =
+  'shield' | 'stun' | 'armorBreak' | 'defense' | 'attackUp' | 'speedUp';
 export interface SkillDef {
-  /** 招式配置 ID（对应 config/skills.json） */
   id: string;
+  name: string;
+  description: string;
+  track: SkillTrack;
+  manualItemId: string;
+  sectId?: SectId;
+  statBonuses: StatBonuses;
+  capacityCost?: number;
+  kind?: string;
+  spiritCost: number;
+  damageCoefficient: number;
+  shieldCoefficient: number;
+  spiritRestore: number;
+  buff: CombatBuffId | null;
+  duration: number;
+  damageType: 'physical' | 'magic';
 }
-
-/** 战斗规则插件：实现任一生命周期回调即可介入战斗判定 */
+export interface BattleSkill {
+  skillId: string;
+  level: number;
+}
+/** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
+export interface CombatUnit {
+  id: string;
+  name: string;
+  stats: CombatStats;
+  skills: BattleSkill[];
+  health: number;
+  spirit: number;
+  shield: number;
+  buffs: CombatBuff[];
+  skillCursor: number;
+}
+export interface CombatBuff {
+  id: CombatBuffId;
+  remainingTurns: number;
+  appliedTurn: number;
+}
+export interface UnitSnapshot {
+  id: string;
+  name: string;
+  health: number;
+  spirit: number;
+  maxHealth: number;
+  maxSpirit: number;
+  shield: number;
+  buffs: CombatBuff[];
+}
+export interface BattleLog {
+  round: number;
+  actor: string;
+  skillName: string;
+  text: string;
+  kind:
+    | 'start'
+    | 'cast'
+    | 'damage'
+    | 'critical'
+    | 'miss'
+    | 'shield'
+    | 'buff'
+    | 'recover'
+    | 'control'
+    | 'end';
+  player: UnitSnapshot;
+  enemy: UnitSnapshot;
+}
+export interface CombatContext {
+  turn: number;
+  player: CombatUnit;
+  enemy: CombatUnit;
+  logs: BattleLog[];
+  /** 只读于输入种子派生的确定性随机源，供大晋钩子复用。 */
+  random: () => number;
+}
 export interface CombatRuleHook {
   id: string;
   onBattleStart?(ctx: CombatContext): void;
   onTurnStart?(ctx: CombatContext, actor: CombatUnit): void;
   onBeforeSkillCast?(ctx: CombatContext, actor: CombatUnit, skill: SkillDef): void;
-  onAfterDamage?(ctx: CombatContext, attacker: CombatUnit, target: CombatUnit, dmg: number): void;
+  onAfterDamage?(
+    ctx: CombatContext,
+    attacker: CombatUnit,
+    target: CombatUnit,
+    dmg: number,
+  ): void;
   onTurnEnd?(ctx: CombatContext): void;
 }
-
-/** 川国篇使用默认空钩子列表（保持轻策略机制纯净） */
+export interface BattleSeed {
+  keyLow: number;
+  keyHigh: number;
+}
+export interface BattleResult {
+  winner: string | null;
+  totalRounds: number;
+  logs: BattleLog[];
+}
 export const EMPTY_COMBAT_RULE_HOOKS: CombatRuleHook[] = [];
+export interface TrainingDummy {
+  id: RealmId;
+  name: string;
+  stats: CombatStats;
+  activeSkillIds: string[];
+}
