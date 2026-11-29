@@ -36,6 +36,7 @@ export class SyncClient {
   private session: Session | null = null;
   private ports: Ports | null = null;
   private flight: Promise<void> | null = null;
+  private authenticating = false;
   private generation = 0;
   private lastSuccessfulSyncAt = 0;
   private nextAutoSyncAt = 0;
@@ -88,7 +89,7 @@ export class SyncClient {
     this.ports = ports;
   }
   restore() {
-    if (this.session || this.flight) return;
+    if (this.authenticating || this.session || this.flight) return;
     try {
       const raw = this.storage.getItem(SESSION_KEY);
       if (!raw) return;
@@ -117,39 +118,53 @@ export class SyncClient {
   }
   async authenticate(mode: 'login' | 'register', username: string, password: string) {
     if (this.flight) throw new Error('同步进行中，请稍候');
-    const response = await this.fetcher(`/api/auth/${mode}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ username, password }),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.message ?? '登录失败');
-    const previous = this.session;
-    if (previous?.pendingActions.length && previous.user.id !== data.user.id)
-      throw new Error('当前账号仍有待同步操作，请先保存再切换账号');
-    this.generation++;
-    this.session = {
-      token: data.token,
-      user: data.user,
-      version: previous && previous.user.id === data.user.id ? previous.version : data.version,
-      pendingActions:
-        previous && previous.user.id === data.user.id ? previous.pendingActions : [],
-      state: null,
-      needsReauth: false,
-    };
+    if (this.authenticating) throw new Error('账号认证中，请稍候');
+    // 认证与同步共用互斥边界，覆盖响应头到响应体解析及新会话首同步。
+    this.authenticating = true;
+    this.notify({ busy: true });
     try {
-      this.persist();
-    } catch {
-      this.session = previous;
-      throw new Error('无法保存登录会话，请检查浏览器存储');
+      const response = await this.fetcher(`/api/auth/${mode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message ?? '登录失败');
+      const previous = this.session;
+      if (previous?.pendingActions.length && previous.user.id !== data.user.id)
+        throw new Error('当前账号仍有待同步操作，请先保存再切换账号');
+      this.generation++;
+      this.session = {
+        token: data.token,
+        user: data.user,
+        version:
+          previous && previous.user.id === data.user.id ? previous.version : data.version,
+        pendingActions:
+          previous && previous.user.id === data.user.id ? previous.pendingActions : [],
+        state: null,
+        needsReauth: false,
+      };
+      try {
+        this.persist();
+      } catch {
+        this.session = previous;
+        throw new Error('无法保存登录会话，请检查浏览器存储');
+      }
+      this.retryFailures = 0;
+      this.nextAutoSyncAt = this.monotonic();
+      this.notify({ authenticated: false, needsReauth: false, message: '正在读取云端存档' });
+      this.serverEpoch = 0;
+      this.receivedMono = 0;
+      await this.syncSession();
+    } finally {
+      this.authenticating = false;
+      this.notify({ busy: false });
     }
-    this.retryFailures = 0;
-    this.nextAutoSyncAt = this.monotonic();
-    this.notify({ authenticated: false, needsReauth: false, message: '正在读取云端存档' });
-    await this.syncNow();
   }
+
   logout() {
+    if (this.authenticating) throw new Error('账号认证中，请稍候');
     if (this.flight) throw new Error('同步进行中，请稍候');
     if (this.session?.pendingActions.length) throw new Error('仍有待同步操作，请先手动保存');
     // Remove durable credentials before switching modes; on failure keep the cloud state isolated.
@@ -163,6 +178,7 @@ export class SyncClient {
     this.ports?.local();
   }
   queue(raw: unknown): { ok: boolean; message: string; pending?: boolean } | undefined {
+    if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
     if (!this.view.authenticated) return { ok: false, message: '请先恢复登录与权威存档' };
     if (this.flight || this.session.pendingActions.some(requiresImmediateSync))
@@ -198,11 +214,16 @@ export class SyncClient {
     };
   }
   syncNow = (): Promise<void> => {
+    if (this.authenticating) return this.flight ?? Promise.resolve();
+    return this.syncSession();
+  };
+  private syncSession(): Promise<void> {
     if (this.flight) return this.flight;
     if (!this.session) return Promise.resolve();
     const epoch = this.generation,
       session = this.session,
       sent = [...session.pendingActions];
+    const isCurrent = () => epoch === this.generation && session === this.session;
     // 自动冷却按真实请求推进，不能只按最后成功时间判断。人工重试可越过冷却。
     this.nextAutoSyncAt = this.monotonic() + SYNC_INTERVAL_MS;
     this.notify({ busy: true, message: '同步中' });
@@ -218,7 +239,7 @@ export class SyncClient {
           signal: AbortSignal.timeout(20000),
           body: JSON.stringify({ baseVersion: session.version, actions: sent }),
         });
-        if (epoch !== this.generation) return;
+        if (!isCurrent()) return;
         if (r.status === 401 || r.status === 403) {
           session.needsReauth = true;
           // 缓存不可写时仍须在内存中暂停自动请求；队列和原版本不变。
@@ -239,6 +260,8 @@ export class SyncClient {
           throw new Error('服务暂忙，操作已保留，将退避重试；也可手动保存');
         }
         const data = (await r.json()) as SyncResponse;
+        // json() 也是异步边界；过期会话不得应用存档、时钟或认证状态。
+        if (!isCurrent()) return;
         if (
           ![200, 409, 422].includes(r.status) ||
           !data.state ||
@@ -275,7 +298,7 @@ export class SyncClient {
                 : (data.message ?? '已恢复云端进度，未确认的操作已撤销'),
         });
       } catch (e) {
-        if (epoch === this.generation) {
+        if (isCurrent()) {
           this.retryFailures = Math.min(this.retryFailures + 1, 32);
           const delay = Math.min(
             SYNC_RETRY_MAX_MS,
@@ -291,11 +314,11 @@ export class SyncClient {
         }
       } finally {
         this.flight = null;
-        this.notify({ busy: false });
+        if (isCurrent()) this.notify({ busy: this.authenticating });
       }
     })();
     return this.flight;
-  };
+  }
   private retryAfter(response: Response): number {
     const raw = response.headers.get('Retry-After');
     if (!raw) return 0;
@@ -306,7 +329,8 @@ export class SyncClient {
   }
   /** 心跳遵守期限；正常前台恢复可即时拉取，故障期间仍须遵守退避。 */
   autoSync(trigger: 'heartbeat' | 'foreground' | 'restore' = 'heartbeat'): Promise<void> {
-    if (!this.session || this.session.needsReauth) return Promise.resolve();
+    if (this.authenticating || !this.session || this.session.needsReauth)
+      return Promise.resolve();
     if (
       this.monotonic() < this.nextAutoSyncAt &&
       (trigger === 'heartbeat' || this.retryFailures > 0)
