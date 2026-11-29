@@ -1,0 +1,421 @@
+{
+  "categories": [
+    {
+      "id": "equipment",
+      "name": "装备法宝"
+    },
+    {
+      "id": "pill",
+      "name": "丹药"
+    },
+    {
+      "id": "manual",
+      "name": "功法图纸"
+    },
+    {
+      "id": "material",
+      "name": "材料原石"
+    },
+    {
+      "id": "misc",
+      "name": "奇物信物"
+    }
+  ],
+  "qualities": [
+    {
+      "id": "common",
+      "name": "凡品"
+    },
+    {
+      "id": "uncommon",
+      "name": "良品"
+    },
+    {
+      "id": "rare",
+      "name": "上品"
+    },
+    {
+      "id": "epic",
+      "name": "珍品"
+    },
+    {
+      "id": "legendary",
+      "name": "灵品"
+    }
+  ],
+  "limits": {
+    "maxEntries": 500,
+    "maxStack": 999999
+  },
+  "items": [
+    {
+      "id": "gift_sword",
+      "name": "白色飞剑",
+      "category": "equipment",
+      "quality": "common",
+      "sellPrice": 5,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_weapon.png",
+      "description": "白色飞剑，可收入纳戒。"
+    },
+    {
+      "id": "manual_qingyun",
+      "name": "青云剑宗入门心法",
+      "category": "manual",
+      "quality": "common",
+      "sellPrice": 0,
+      "stackable": false,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
+      "exclusiveSectId": "qingyun"
+    },
+    {
+      "id": "gift_saber",
+      "name": "白色玄铁刀",
+      "category": "equipment",
+      "quality": "common",
+      "sellPrice": 5,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_weapon.png",
+      "description": "白色玄铁刀，可收入纳戒。"
+    },
+    {
+      "id": "manual_badao",
+      "name": "霸刀门入门心法",
+      "category": "manual",
+      "quality": "common",
+      "sellPrice": 0,
+      "stackable": false,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
+      "exclusiveSectId": "badao"
+    },
+    {
+      "id": "gift_beast",
+      "name": "白色灵兽契约",
+      "category": "misc",
+      "quality": "common",
+      "sellPrice": 5,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_beast.png",
+      "description": "白色灵兽契约，可收入纳戒。"
+    },
+    {
+      "id": "manual_yuling",
+      "name": "御灵谷入门心法",
+      "category": "manual",
+      "quality": "common",
+      "sellPrice": 0,
+      "stackable": false,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
+      "exclusiveSectId": "yuling"
+    },
+    {
+      "id": "gift_armor",
+      "name": "白色护体甲",
+      "category": "equipment",
+      "quality": "common",
+      "sellPrice": 5,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_armor.png",
+      "description": "白色护体甲，可收入纳戒。"
+    },
+    {
+      "id": "manual_zhenyue",
+      "name": "镇岳宗入门心法",
+      "category": "manual",
+      "quality": "common",
+      "sellPrice": 0,
+      "stackable": false,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
+      "exclusiveSectId": "zhenyue"
+    },
+    {
+      "id": "gift_pearl",
+      "name": "白色法珠",
+      "category": "equipment",
+      "quality": "common",
+      "sellPrice": 5,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "白色法珠，可收入纳戒。"
+    },
+    {
+      "id": "manual_xingluo",
+      "name": "星罗阁入门心法",
+      "category": "manual",
+      "quality": "common",
+      "sellPrice": 0,
+      "stackable": false,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
+      "exclusiveSectId": "xingluo"
+    },
+    {
+      "id": "gift_boots",
+      "name": "白色轻云靴",
+      "category": "equipment",
+      "quality": "common",
+      "sellPrice": 5,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_boots.png",
+      "description": "白色轻云靴，可收入纳戒。"
+    },
+    {
+      "id": "manual_yingyue",
+      "name": "影月派入门心法",
+      "category": "manual",
+      "quality": "common",
+      "sellPrice": 0,
+      "stackable": false,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
+      "exclusiveSectId": "yingyue"
+    },
+    {
+      "id": "longevity_mortal",
+      "name": "凡阶延寿丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 10,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "同境界服用增加 5 年寿元，每境界限 3 次。"
+    },
+    {
+      "id": "longevity_body",
+      "name": "锻体阶延寿丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 10,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "同境界服用增加 10 年寿元，每境界限 3 次。"
+    },
+    {
+      "id": "longevity_qi",
+      "name": "练气阶延寿丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 10,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "同境界服用增加 12 年寿元，每境界限 3 次。"
+    },
+    {
+      "id": "longevity_foundation",
+      "name": "筑基阶延寿丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 10,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "同境界服用增加 30 年寿元，每境界限 3 次。"
+    },
+    {
+      "id": "longevity_jindan",
+      "name": "金丹阶延寿丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 10,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "同境界服用增加 60 年寿元，每境界限 3 次。"
+    },
+    {
+      "id": "longevity_yuanying",
+      "name": "元婴阶延寿丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 10,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "同境界服用增加 100 年寿元，每境界限 3 次。"
+    },
+    {
+      "id": "pill_zhuji",
+      "name": "筑基丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 15,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "对应大境界渡劫时服用，增加成功率。"
+    },
+    {
+      "id": "pill_zhuji:patterned",
+      "name": "丹纹筑基丹",
+      "category": "pill",
+      "quality": "epic",
+      "sellPrice": 25,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "丹纹极品破境丹，对应大境界渡劫时服用。"
+    },
+    {
+      "id": "pill_jiejin",
+      "name": "结金丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 15,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "对应大境界渡劫时服用，增加成功率。"
+    },
+    {
+      "id": "pill_jiejin:patterned",
+      "name": "丹纹结金丹",
+      "category": "pill",
+      "quality": "epic",
+      "sellPrice": 25,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "丹纹极品破境丹，对应大境界渡劫时服用。"
+    },
+    {
+      "id": "pill_ningying",
+      "name": "凝婴丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 15,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "对应大境界渡劫时服用，增加成功率。"
+    },
+    {
+      "id": "pill_ningying:patterned",
+      "name": "丹纹凝婴丹",
+      "category": "pill",
+      "quality": "epic",
+      "sellPrice": 25,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "丹纹极品破境丹，对应大境界渡劫时服用。"
+    },
+    {
+      "id": "healing_pill",
+      "name": "回春疗伤丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 5,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "服用后解除重伤，恢复修炼气机。"
+    },
+    {
+      "id": "manual_breath",
+      "name": "吐纳入门篇",
+      "category": "manual",
+      "quality": "common",
+      "sellPrice": 3,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "川国常见的吐纳入门手抄本。"
+    },
+    {
+      "id": "manual_star_chart",
+      "name": "周天星图残卷",
+      "category": "manual",
+      "quality": "epic",
+      "sellPrice": 25,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "周天星图残卷，可收入纳戒。"
+    },
+    {
+      "id": "spirit_marrow",
+      "name": "极品灵髓",
+      "category": "material",
+      "quality": "legendary",
+      "sellPrice": 50,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_raw_ore.png",
+      "description": "极品灵髓，可收入纳戒。"
+    },
+    {
+      "id": "low_herb",
+      "name": "低阶灵草",
+      "category": "material",
+      "quality": "common",
+      "sellPrice": 2,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_herb.png",
+      "description": "低阶灵草，可收入纳戒。"
+    },
+    {
+      "id": "ore_fragment",
+      "name": "玄铁碎片",
+      "category": "material",
+      "quality": "common",
+      "sellPrice": 2,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_raw_ore.png",
+      "description": "玄铁碎片，可收入纳戒。"
+    },
+    {
+      "id": "beast_fang",
+      "name": "山兽利齿",
+      "category": "material",
+      "quality": "uncommon",
+      "sellPrice": 4,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_raw_ore.png",
+      "description": "山兽利齿，可收入纳戒。"
+    },
+    {
+      "id": "old_charm",
+      "name": "古旧护符",
+      "category": "misc",
+      "quality": "rare",
+      "sellPrice": 8,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "古旧护符，可收入纳戒。"
+    },
+    {
+      "id": "sect_formula",
+      "name": "珍稀丹方",
+      "category": "manual",
+      "quality": "epic",
+      "sellPrice": 30,
+      "stackable": true,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "珍稀丹方，可收入纳戒。"
+    }
+  ]
+}

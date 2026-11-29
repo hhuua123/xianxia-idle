@@ -22,30 +22,11 @@ export function PlaceholderPage({
   );
 }
 
-export function SectPage() {
-  return (
-    <PlaceholderPage
-      title="宗门 · 尚未拜入"
-      hint="练气之后方可拜入川国六大门派（青云剑宗、霸刀门、御灵谷、镇岳宗、星罗阁、影月派）。"
-      extra="Phase 2 开放：月俸、宗门悬赏、职务晋升与叛门恩仇。"
-    />
-  );
-}
-
 export function MapPage() {
   return (
     <PlaceholderPage
       title="大地图 · 雾锁川国"
       hint="天川主城的 MUD 街区、境界秘境与问鼎碑将在 Phase 2 开放探索。"
-    />
-  );
-}
-
-export function InventoryPage() {
-  return (
-    <PlaceholderPage
-      title="内视 · 纳戒"
-      hint="装备法宝、丹药、功法图纸、材料原石与奇物信物的纳戒整理将在 Phase 2 开放。"
     />
   );
 }

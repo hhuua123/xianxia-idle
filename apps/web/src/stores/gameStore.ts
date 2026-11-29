@@ -8,8 +8,33 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import { readLocalSave, writeLocalSave, allowSaveReset } from './localSave';
 import {
+  advanceSectDay,
+  joinSect,
+  promoteSectRank,
+  claimSectSalary,
+  completeSectBounty,
+  doDailyPreach,
+  buySectShopItem,
+  betraySect,
+  appeaseSectHostility,
+  addItem,
+  removeItem,
+  toggleItemLock,
+  batchSellByQuality,
+  getInventoryPillCounts,
+  countUnlockedItem,
+  clonePlayerState,
+  realmMeets,
+  getRealmConfig,
+  SECT_CONFIG,
+  unitsToMicros,
+  type SectId,
+  type AppeasementMethod,
+  type ItemQuality,
+  type GameActionResult,
   applyTimeTick,
   accumulateWholeSeconds,
   assignServants,
@@ -67,13 +92,60 @@ export interface TribulationFeedback {
   message: string;
 }
 
+export type SectCommand =
+  | { type: 'join'; sectId: SectId }
+  | { type: 'promote' }
+  | { type: 'salary' }
+  | { type: 'bounty'; bountyId: string }
+  | { type: 'preach' }
+  | { type: 'buy'; sectId: SectId; itemId: string }
+  | { type: 'betray' }
+  | { type: 'appease'; sectId: SectId; method: AppeasementMethod };
+export interface ActionFeedback {
+  ok: boolean;
+  message: string;
+}
+const ACTION_MESSAGES: Record<string, string> = {
+  unknown_sect: '未找到此宗门',
+  realm_too_low: '需达练气期方可拜师',
+  already_in_sect: '已有师门，请先处理当前师承',
+  sect_hostile: '此门视你为仇敌，请先化解仇恨',
+  inventory_full: '纳戒已满，请先整理物品',
+  promotion_requirements: '境界或宗门贡献不足，暂不可晋升',
+  not_in_sect: '尚未拜入宗门',
+  salary_already_claimed: '今日俸禄已领取',
+  bounty_already_completed: '此悬赏今日已完成，转派也不可重复领取',
+  insufficient_materials: '所需材料不足，请先经营洞府',
+  preach_rank_required: `传功堂需${SECT_RULE_LABELS.preachRankName}及以上职务`,
+  preach_already_claimed: '今日已听过讲道',
+  cultivation_full: '当前修为已满，请先破境，今日讲道次数不会消耗',
+  sect_core_forbidden: '仇恨宗门禁止出售此核心商品',
+  library_members_only: '藏书阁只向本门弟子开放',
+  shop_rank_required: '当前职务尚未解锁此商品',
+  insufficient_currency: '灵石或宗门贡献不足',
+  not_hostile: '当前无须化解仇恨',
+  intimidation_realm_required: `需${SECT_RULE_LABELS.intimidationRealmName}及以上方可威慑`,
+  item_locked: '物品已锁定，请先解锁',
+  item_missing: '物品已不在纳戒中',
+  nothing_to_sell: '没有符合条件的可售物品',
+  resource_overflow: '资源达到安全上限，操作未执行',
+};
+function consumePill(player: PlayerState, id: string): PlayerState {
+  const entry = player.inventory.find((i) => i.itemId === id && !i.locked);
+  return entry ? removeItem(player, entry.instanceId, 1).nextState : player;
+}
 interface GameStore {
   player: PlayerState;
+  sectAction: (command: SectCommand) => ActionFeedback;
+  lockItem: (instanceId: number) => ActionFeedback;
+  sellInventory: (quality: ItemQuality) => ActionFeedback;
+  debugSectStart: () => void;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
   pendingMs: number;
   booted: boolean;
   storageMessage: string | null;
+  /** 展示兼容投影，消耗/出售只读取 player.inventory。 */
   pills: Record<string, number>;
   initialize: () => void;
   advanceClock: (nowMs: number) => void;
@@ -124,6 +196,110 @@ export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
       player: createInitialPlayerState(),
+      sectAction: (command) => {
+        get().advanceClock(Date.now());
+        const player = advanceSectDay(get().player, Math.floor(Date.now() / 1000));
+        let result: GameActionResult<unknown>,
+          message = '宗门事务已完成';
+        switch (command.type) {
+          case 'join': {
+            const joined = joinSect(player, command.sectId);
+            result = joined;
+            if (joined.ok)
+              message = joined.detail.giftGranted
+                ? '拜师礼成，入门礼已收入纳戒'
+                : '重归山门，初始心法已授回；此门入门礼已领取';
+            break;
+          }
+          case 'promote': {
+            const r = promoteSectRank(player);
+            result = r;
+            if (r.ok) message = `晋升${r.detail.name}`;
+            break;
+          }
+          case 'salary': {
+            const r = claimSectSalary(player);
+            result = r;
+            if (r.ok) message = `领取俸禄 · 灵石 +${r.detail.spiritStones}`;
+            break;
+          }
+          case 'bounty': {
+            const r = completeSectBounty(player, command.bountyId, {
+              keyLow: DEV_KEY_LOW,
+              keyHigh: DEV_KEY_HIGH,
+            });
+            result = r;
+            if (r.ok)
+              message = `悬赏完成 · 灵石 +${r.detail.spiritStones} · 贡献 +${r.detail.contribution}`;
+            break;
+          }
+          case 'preach': {
+            const r = doDailyPreach(player);
+            result = r;
+            if (r.ok)
+              message = `讲道有悟 · 修为 +${r.detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT}`;
+            break;
+          }
+          case 'buy':
+            result = buySectShopItem(player, command.sectId, command.itemId);
+            message = '交易完成，物品已收入纳戒';
+            break;
+          case 'betray':
+            result = betraySect(player);
+            message = '师承已断，原门派已将你视为仇敌';
+            break;
+          case 'appease':
+            result = appeaseSectHostility(player, command.sectId, command.method);
+            message = '恩怨已了，宗门关系恢复中立';
+            break;
+        }
+        if (!result.ok)
+          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作' };
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        return { ok: true, message };
+      },
+      lockItem: (id) => {
+        const result = toggleItemLock(get().player, id);
+        if (!result.ok) return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '锁定失败' };
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        return {
+          ok: true,
+          message: result.detail.locked ? '物品已锁定，出售与消耗均会跳过' : '物品已解锁',
+        };
+      },
+      sellInventory: (quality) => {
+        get().advanceClock(Date.now());
+        const result = batchSellByQuality(get().player, quality);
+        if (!result.ok) return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '出售失败' };
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        return {
+          ok: true,
+          message: `售出 ${result.detail.soldCount} 件 · 灵石 +${result.detail.spiritStones}`,
+        };
+      },
+      debugSectStart: () => {
+        if (!import.meta.env.DEV) return;
+        get().advanceClock(Date.now());
+        let player = clonePlayerState(get().player);
+        if (!player.spiritRoots.fateRemark)
+          player.spiritRoots = testSpiritRoots(
+            createInitialPlayerState(),
+            DEV_KEY_LOW,
+            DEV_KEY_HIGH,
+          ).nextState.spiritRoots;
+        if (!realmMeets(player, 'qi')) {
+          player.realm = { realmId: 'qi', periodIndex: 0, layer: 1, cultivationMicro: 0 };
+          player.lifespan.base = getRealmConfig('qi').baseLifespan;
+        }
+        const balance =
+          player.resources.spiritStone + unitsToMicros(SECT_CONFIG.debug.spiritStones);
+        if (Number.isSafeInteger(balance)) player.resources.spiritStone = balance;
+        set({ player, pills: getInventoryPillCounts(player) });
+        get().saveLocal();
+      },
       offlineSummary: null,
       clockAtMs: 0,
       pendingMs: 0,
@@ -154,7 +330,10 @@ export const useGameStore = create<GameStore>()(
         const elapsed = accumulateWholeSeconds(current.pendingMs, nowMs - current.clockAtMs);
         const result = applyTimeTick(current.player, elapsed.wholeSeconds);
         set({
-          player: result.nextState,
+          player:
+            current.player.sect.currentSectId || current.player.sect.dayIndex > 0
+              ? advanceSectDay(result.nextState, Math.floor(nowMs / 1000))
+              : result.nextState,
           lastSummary: result.summary,
           clockAtMs: nowMs,
           pendingMs: elapsed.pendingMilliseconds,
@@ -254,25 +433,29 @@ export const useGameStore = create<GameStore>()(
       },
       grantPills: () => {
         if (!import.meta.env.DEV) return;
-        const pills = { ...get().pills };
-        for (const pill of [...BREAKTHROUGH_PILLS, ...LONGEVITY_PILLS])
-          pills[pill.id] = (pills[pill.id] ?? 0) + 3;
-        for (const pill of BREAKTHROUGH_PILLS)
-          pills[`${pill.id}:patterned`] = (pills[`${pill.id}:patterned`] ?? 0) + 3;
-        set({ pills });
+        let player = get().player;
+        for (const pill of [...BREAKTHROUGH_PILLS, ...LONGEVITY_PILLS]) {
+          const added = addItem(player, pill.id, 3);
+          if (!added.ok) return;
+          player = added.nextState;
+        }
+        for (const pill of BREAKTHROUGH_PILLS) {
+          const added = addItem(player, `${pill.id}:patterned`, 3);
+          if (!added.ok) return;
+          player = added.nextState;
+        }
+        set({ player, pills: getInventoryPillCounts(player) });
         get().saveLocal();
       },
       takeLongevity: () => {
         get().advanceClock(Date.now());
         const state = get(),
           pill = LONGEVITY_PILLS.find((p) => p.realmId === state.player.realm.realmId)!;
-        if (!(state.pills[pill.id] > 0)) return '同境界延寿丹不足';
+        if (!(countUnlockedItem(state.player, pill.id) > 0)) return '同境界延寿丹不足';
         const result = useLongevityPill(state.player, pill.id);
         if (!result.ok) return '本境界延寿丹服用已达上限';
-        set({
-          player: result.nextState,
-          pills: { ...state.pills, [pill.id]: state.pills[pill.id] - 1 },
-        });
+        const finalPlayer = consumePill(result.nextState, pill.id);
+        set({ player: finalPlayer, pills: getInventoryPillCounts(finalPlayer) });
         get().saveLocal();
         return `服用${pill.name}，寿元增加 ${pill.effectYears} 年`;
       },
@@ -387,7 +570,8 @@ export const useGameStore = create<GameStore>()(
         const pillKey = options?.pillId
           ? `${options.pillId}${options.pillQuality === 'patterned' ? ':patterned' : ''}`
           : undefined;
-        if (pillKey && !(get().pills[pillKey] > 0)) return { ok: false, message: '破境丹不足' };
+        if (pillKey && !(countUnlockedItem(player, pillKey) > 0))
+          return { ok: false, message: '破境丹不足' };
         const result = attemptRealmBreakthrough(player, {
           authoritativeRoll,
           ...options,
@@ -407,12 +591,11 @@ export const useGameStore = create<GameStore>()(
             message: reasonText[result.reason ?? ''] ?? '不可渡劫',
           };
         }
-        set({
-          player: result.nextState,
-          ...(pillKey && result.detail?.kind === 'realm-tribulation' && result.detail.pillUsedId
-            ? { pills: { ...get().pills, [pillKey]: get().pills[pillKey] - 1 } }
-            : {}),
-        });
+        const finalPlayer =
+          pillKey && result.detail?.kind === 'realm-tribulation' && result.detail.pillUsedId
+            ? consumePill(result.nextState, pillKey)
+            : result.nextState;
+        set({ player: finalPlayer, pills: getInventoryPillCounts(finalPlayer) });
         get().saveLocal();
         const detail = result.detail;
         if (detail?.kind === 'realm-instant') {

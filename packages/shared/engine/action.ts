@@ -1,0 +1,13 @@
+import type { PlayerState } from '../types/player';
+export type GameActionResult<Detail> =
+  | { ok: true; nextState: PlayerState; detail: Detail; reason?: never }
+  | { ok: false; nextState: PlayerState; reason: string; detail?: never };
+export function rejectAction(state: PlayerState, reason: string): GameActionResult<never> {
+  return { ok: false, nextState: state, reason };
+}
+export function succeedAction<Detail>(
+  nextState: PlayerState,
+  detail: Detail,
+): GameActionResult<Detail> {
+  return { ok: true, nextState, detail };
+}

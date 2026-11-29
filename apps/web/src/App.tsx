@@ -8,7 +8,9 @@ import { OfflineReport, DevDebugger } from './components/LocalLoop';
 import { CavePage } from './pages/CavePage';
 import { CultivatePage, CultivationScene } from './pages/CultivatePage';
 import { RootsPage } from './pages/RootsPage';
-import { InventoryPage, MapPage, SectPage } from './pages/Placeholders';
+import { MapPage } from './pages/Placeholders';
+import { SectPage } from './pages/SectPage';
+import { InventoryPage } from './pages/InventoryPage';
 function CultivateTab() {
   const view = useGameStore((s) => s.cultivateView),
     set = useGameStore((s) => s.setCultivateView);

@@ -2,6 +2,12 @@
  * Phase 4 用服务端权威存档/时间/随机与版本重放替换本适配层。
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
+  SECT_IDS,
+  createInitialSectState,
+  validInventoryState,
+  validSectState,
+  addItem,
+  getInventoryPillCounts,
   CAVE_FACILITIES,
   CAVE_SERVANTS_TOTAL_MAX,
   ENCOUNTERS,
@@ -18,6 +24,7 @@ export interface LocalSave {
   savedAtMs: number;
   pendingMs: number;
   devNonce: number;
+  /** 旧入口兼容的只读投影；schema3持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -28,16 +35,18 @@ function matchesTemplate(v: unknown, sample: unknown): boolean {
   if (Array.isArray(sample)) return Array.isArray(v);
   if (record(sample))
     return record(v) && Object.keys(sample).every((k) => matchesTemplate(v[k], sample[k]));
-  if (typeof sample === 'number') return typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  if (typeof sample === 'number')
+    return typeof v === 'number' && Number.isFinite(v) && v >= (sample < 0 ? -1 : 0);
   return typeof v === typeof sample;
 }
 export function validLocalPlayer(raw: unknown): raw is PlayerState {
   if (!record(raw)) return false;
   // 特殊字段逐一校验；普通嵌套对象先按初始存档结构验证。
-  const candidate = { ...raw, cultivationBuff: null };
+  const candidate = { ...raw, cultivationBuff: null, sect: createInitialSectState() };
   if (!matchesTemplate(candidate, createInitialPlayerState())) return false;
   const p = raw as unknown as PlayerState;
   try {
+    if (!validInventoryState(p) || !validSectState(raw.sect)) return false;
     if (
       !REALMS.some((r) => r.id === p.realm.realmId) ||
       !['chuanguo', 'dajin', 'lingjie'].includes(p.worldLayer)
@@ -138,27 +147,96 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const value = localStorage.getItem(LOCAL_SAVE_KEY);
     if (!value) return {};
     const raw: unknown = JSON.parse(value);
+    let migratedPlayer: PlayerState | undefined;
+    if (
+      record(raw) &&
+      raw.schemaVersion === 1 &&
+      record(raw.player) &&
+      raw.player.inventory === undefined &&
+      raw.player.inventoryNextId === undefined &&
+      raw.player.sect === undefined
+    ) {
+      const candidate = {
+        ...raw.player,
+        inventory: [],
+        inventoryNextId: 1,
+        sect: createInitialSectState(),
+      };
+      if (
+        !validLocalPlayer(candidate) ||
+        !record(raw.pills) ||
+        !Object.values(raw.pills).every(integer)
+      )
+        throw new Error('invalid_legacy_save');
+      migratedPlayer = candidate;
+      for (const [id, quantity] of Object.entries(raw.pills)) {
+        if (!quantity) continue;
+        const result = addItem(migratedPlayer, id, quantity as number);
+        if (!result.ok) throw new Error('invalid_legacy_items');
+        migratedPlayer = result.nextState;
+      }
+      // 升级前保留原始存档；备份失败则不覆盖旧档。
+      if (!localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v2`))
+        localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v2`, value);
+    }
+    if (
+      !migratedPlayer &&
+      record(raw) &&
+      [1, 2].includes(raw.schemaVersion as number) &&
+      record(raw.player) &&
+      record(raw.player.sect)
+    ) {
+      const old = raw.player.sect;
+      // 旧版没有领取历史。只有单调实例号从未使用、且完全无宗门活动才可证明未领。
+      // 其余旧档不能凭物品缺失/中立关系推断未领，否则“卖礼→消仇→迁移”可再次领奖。
+      const provenNew =
+        raw.player.inventoryNextId === 1 &&
+        Array.isArray(raw.player.inventory) &&
+        raw.player.inventory.length === 0 &&
+        old.currentSectId === null &&
+        old.rank === null &&
+        old.contribution === 0 &&
+        old.reputation === 0 &&
+        record(old.sectRelations) &&
+        SECT_IDS.every(
+          (id) =>
+            old.sectRelations && (old.sectRelations as Record<string, unknown>)[id] === 'neutral',
+        ) &&
+        record(old.manuals) &&
+        Object.keys(old.manuals).length === 0 &&
+        [old.salaryDay, old.preachDay, old.bountyDay].every((day) => day === -1) &&
+        Array.isArray(old.completedBountyIds) &&
+        old.completedBountyIds.length === 0;
+      const candidate = {
+        ...raw.player,
+        sect: { ...old, welcomeGiftClaimed: provenNew ? [] : [...SECT_IDS] },
+      };
+      if (!validLocalPlayer(candidate)) throw new Error('invalid_legacy_sect_save');
+      migratedPlayer = candidate;
+    }
+    const player = migratedPlayer ?? (record(raw) ? raw.player : undefined);
     if (
       !record(raw) ||
-      raw.schemaVersion !== 1 ||
-      !validLocalPlayer(raw.player) ||
+      ![1, 2, 3].includes(raw.schemaVersion as number) ||
+      !validLocalPlayer(player) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
       raw.pendingMs >= 1000 ||
       !integer(raw.devNonce) ||
       raw.devNonce > 4294967295 ||
-      !record(raw.pills) ||
-      !Object.values(raw.pills).every(integer)
+      (raw.schemaVersion === 1 && (!record(raw.pills) || !Object.values(raw.pills).every(integer)))
     )
       throw new Error('invalid_save');
+    if (raw.schemaVersion !== 3 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`))
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v3`, value);
     preserveUnreadableSave = false;
     return {
       save: {
-        player: raw.player,
+        player,
         savedAtMs: raw.savedAtMs,
         pendingMs: raw.pendingMs,
         devNonce: raw.devNonce,
-        pills: raw.pills as Record<string, number>,
+        pills: getInventoryPillCounts(player),
       },
     };
   } catch {
@@ -174,7 +252,8 @@ export function allowSaveReset() {
 export function writeLocalSave(save: LocalSave): string | null {
   if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
   try {
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 1, ...save }));
+    const { pills: _legacyProjection, ...persisted } = save;
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 3, ...persisted }));
     return null;
   } catch {
     return '本地保存失败，请检查浏览器存储空间与隐私设置，当前进度仍在内存中。';

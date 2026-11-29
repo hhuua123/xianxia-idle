@@ -4,7 +4,13 @@
  */
 
 import { INITIAL, getRealmConfig } from './config';
-import type { CaveFacilityId, ElementId, PlayerState, ResourceId } from '../types/player';
+import type {
+  CaveFacilityId,
+  ElementId,
+  PlayerState,
+  ResourceId,
+  SectState,
+} from '../types/player';
 
 /** 五行灵根初始阶：全部未觉醒 */
 const ZERO_ELEMENT_STAGES: Record<ElementId, number> = {
@@ -43,10 +49,37 @@ const INITIAL_FACILITY_LEVELS: Record<CaveFacilityId, number> = {
   vein: 1,
 };
 
+export function createInitialSectState(): SectState {
+  return {
+    welcomeGiftClaimed: [],
+    currentSectId: null,
+    rank: null,
+    contribution: 0,
+    reputation: 0,
+    sectRelations: {
+      qingyun: 'neutral',
+      badao: 'neutral',
+      yuling: 'neutral',
+      zhenyue: 'neutral',
+      xingluo: 'neutral',
+      yingyue: 'neutral',
+    },
+    manuals: {},
+    dayIndex: 0,
+    salaryDay: -1,
+    preachDay: -1,
+    bountyDay: -1,
+    completedBountyIds: [],
+  };
+}
+
 /** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
+    inventory: [],
+    inventoryNextId: 1,
+    sect: createInitialSectState(),
     worldLayer: 'chuanguo',
     reincarnationCount: 0,
     realm: {
@@ -85,6 +118,16 @@ export function createInitialPlayerState(): PlayerState {
 export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
+    inventory: state.inventory.map((item) => ({ ...item })),
+    sect: {
+      ...state.sect,
+      welcomeGiftClaimed: [...state.sect.welcomeGiftClaimed],
+      sectRelations: { ...state.sect.sectRelations },
+      manuals: Object.fromEntries(
+        Object.entries(state.sect.manuals).map(([id, progress]) => [id, { ...progress }]),
+      ),
+      completedBountyIds: [...state.sect.completedBountyIds],
+    },
     realm: { ...state.realm },
     lifespan: { ...state.lifespan },
     injury: { ...state.injury },
