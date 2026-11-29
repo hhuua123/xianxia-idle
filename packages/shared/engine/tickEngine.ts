@@ -1,5 +1,5 @@
 /**
- * 确定性时间推演引擎（tickEngine，复审整改 R2 重写）。
+ * 确定性时间推演引擎（tickEngine，复审整改 R2-续：整数秒时间契约）。
  *
  * 前端基于 lastSyncServerTime 本地调用它做视觉推演，
  * 服务端在 POST /api/sync 时用权威 deltaSec 调用它做最终结算——
@@ -7,12 +7,15 @@
  *
  * 红线：无副作用、无 Math.random、无 Date.now、无 DOM/Node 依赖。
  *
- * ## 修为精度契约（见 engine/precision.ts）
+ * ## 时间精度契约（见 engine/precision.ts）
  *
- * - 修为以整数「微修为」记账：每秒收益 = cultivationPerYear × 效率 × 8，
- *   效率网格（1 / 0.5 / 0.25 / 0.125）保证每秒收益恒为整数；
- * - 无边界分批结算（如 288 × 5 秒 vs 1 × 1440 秒）逐微完全一致，
- *   不存在「每 tick 舍入丢弃余量」的旧缺陷；
+ * - deltaSeconds 只接受**非负整数秒**：小数秒入参一律在入口抛错拒绝，
+ *   绝不逐次截断/四舍五入/静默丢弃（否则 60 次 1/60 秒与 1 次 1 秒
+ *   会得到不同的破境资格）；
+ * - 不足一秒的零碎时间由调用方累计，攒满整秒再传入引擎：
+ *   使用配套纯函数 accumulateWholeSeconds 维护 pending 余量；
+ * - 修为以整数「微修为」记账：整数秒下每秒收益恒为整数，
+ *   任何整数分批（288×5 秒 vs 1×1440 秒等）逐微严格一致；
  * - 分段边界以「相对起点的秒偏移」表达，收益不经过绝对年龄相减。
  */
 
@@ -49,8 +52,10 @@ export interface TickResult {
 /**
  * 应用一段现实时间，推演修为、年龄、重伤与寿元变化。
  *
- * - deltaSeconds 必须为有限实数：NaN / ±Infinity 直接抛错拒绝结算；
- * - 强制封顶 24 小时（86400 秒 = 12 游戏年），有限负数按 0 处理；
+ * - deltaSeconds 必须为**非负整数**（时间精度契约）：NaN / ±Infinity /
+ *   小数秒一律抛错拒绝；不足一秒的时间由调用方经 accumulateWholeSeconds
+ *   累计攒满整秒后传入；
+ * - 强制封顶 24 小时（86400 秒 = 12 游戏年），有限负整数按 0 处理；
  * - 修为效率分段结算：重伤痊愈与寿元大限可能发生在闭关中途；
  * - 小层满修为自动无损晋升；末层满后封存，等待手动破境/渡劫；
  * - 寿元耗尽不删档：进入衰朽压制，修为获取效率大幅折扣。
@@ -59,6 +64,13 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   if (!Number.isFinite(deltaSeconds)) {
     throw new Error(
       '[tickEngine] deltaSeconds 必须为有限实数，拒绝 NaN / Infinity 入参以免污染存档',
+    );
+  }
+  if (!Number.isInteger(deltaSeconds)) {
+    throw new Error(
+      '[tickEngine] deltaSeconds 必须为整数秒（时间精度契约）：小数秒会在逐次舍入中' +
+        '丢失收益余量并改变晋层/破境资格。调用方应使用 accumulateWholeSeconds ' +
+        '累计不足一秒的零碎时间，攒满整秒后再传入引擎',
     );
   }
   const capped = deltaSeconds > TIME.maxOfflineSeconds;
@@ -146,4 +158,46 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
       hitLayerCap,
     },
   };
+}
+
+/** accumulateWholeSeconds 的返回：可入账整秒与继续持有的零头 */
+export interface WholeSecondsSplit {
+  /** 本次攒满、可传入 applyTimeTick 的整秒数 */
+  wholeSeconds: number;
+  /** 不足一秒、需由调用方继续持有的时间余量 */
+  pendingSeconds: number;
+}
+
+/**
+ * 调用方时间累计器（整数秒时间契约的配套工具）：
+ *
+ * 引擎只接受整秒；前端每帧/服务端每次心跳产生的零碎秒数（如 1/60 秒）
+ * 由调用方累计到 pendingSeconds，攒满整秒才入账——任何余量都不截断、
+ * 不四舍五入、不静默丢弃。
+ *
+ * 用法：
+ * ```ts
+ * const { wholeSeconds, pendingSeconds } = accumulateWholeSeconds(pending, delta);
+ * pending = pendingSeconds;
+ * if (wholeSeconds >= 1) {
+ *   ({ nextState: state } = applyTimeTick(state, wholeSeconds));
+ * }
+ * ```
+ *
+ * 纯函数：同一 (pending, delta) 永远得到同一结果；
+ * 入参必须为非负有限实数，负数或 NaN / Infinity 抛错拒绝。
+ */
+export function accumulateWholeSeconds(
+  pendingSeconds: number,
+  deltaSeconds: number,
+): WholeSecondsSplit {
+  if (!Number.isFinite(pendingSeconds) || !Number.isFinite(deltaSeconds)) {
+    throw new Error('[tickEngine] accumulateWholeSeconds 入参必须为有限实数');
+  }
+  if (pendingSeconds < 0 || deltaSeconds < 0) {
+    throw new Error('[tickEngine] accumulateWholeSeconds 入参不得为负');
+  }
+  const sum = pendingSeconds + deltaSeconds;
+  const wholeSeconds = Math.floor(sum);
+  return { wholeSeconds, pendingSeconds: sum - wholeSeconds };
 }
