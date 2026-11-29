@@ -1,3 +1,4 @@
+import { MaterialPanel } from '../components/growth/PreservationPanels';
 import { useState } from 'react';
 import {
   CAVE_FACILITIES,
@@ -32,6 +33,7 @@ export function CavePage() {
     player = store.player;
   const [message, setMessage] = useState('');
   const [refinement, setRefinement] = useState('');
+  const [refineView, setRefineView] = useState<'ore' | 'materials'>('ore');
   const used = Object.values(player.caveServants).reduce((a, b) => a + b, 0);
   const idle = CAVE_SERVANTS_TOTAL_MAX - used,
     net = getFoodNetMicroPerSecond(player);
@@ -46,7 +48,9 @@ export function CavePage() {
       <ScrollCard variant="jade">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <span>灵粮 {resourceUnits(player.resources.food).toFixed(1)}</span>
-          <span className={net < 0 ? 'text-[var(--accent-cinnabar)]' : 'text-[var(--accent-jade)]'}>
+          <span
+            className={net < 0 ? 'text-[var(--accent-cinnabar)]' : 'text-[var(--accent-jade)]'}
+          >
             净产速 {resourceUnits(net * 3600).toFixed(1)} / 小时
           </span>
         </div>
@@ -127,16 +131,19 @@ export function CavePage() {
               />
               <p className="text-xs text-[var(--text-secondary)]">
                 产{names[f.output]}{' '}
-                {resourceUnits((paused ? 0 : plan.outputMicroPerSecond) * 3600).toFixed(1)} / 小时 ·
-                耗粮{' '}
-                {resourceUnits((paused ? 0 : facilityFoodMicroPerSecond(f) * count) * 3600).toFixed(
-                  1,
-                )}{' '}
+                {resourceUnits((paused ? 0 : plan.outputMicroPerSecond) * 3600).toFixed(1)} /
+                小时 · 耗粮{' '}
+                {resourceUnits(
+                  (paused ? 0 : facilityFoodMicroPerSecond(f) * count) * 3600,
+                ).toFixed(1)}{' '}
                 / 小时{paused ? ' · 已停产' : ''}
               </p>
               <div className="my-3 grid grid-cols-4 gap-2">
                 {[-10, -1, 1, 10].map((delta) => {
-                  const target = Math.max(0, Math.min(count + delta, f.maxServants, count + idle));
+                  const target = Math.max(
+                    0,
+                    Math.min(count + delta, f.maxServants, count + idle),
+                  );
                   return (
                     <SealButton
                       variant="ink"
@@ -178,26 +185,47 @@ export function CavePage() {
           );
         })}
       </div>
-      <ScrollCard variant="gold">
-        <h2 className="font-title mb-2 text-base font-semibold">原石精炼</h2>
-        <p className="mb-4 text-sm text-[var(--text-secondary)]">
-          整颗原石 {Math.floor(resourceUnits(player.resources.rawOre))} ·
-          不足一颗的余量保留。切出灵髓后自动折算灵石。
-        </p>
+      <nav className="neishi-tabs" aria-label="洞府精炼方式">
         <SealButton
-          className="w-full"
-          disabled={resourceUnits(player.resources.rawOre) < 1}
-          onClick={() => {
-            const before = store.player.resources.rawOre;
-            const text = store.refineAll();
-            setRefinement(text);
-            if (useGameStore.getState().player.resources.rawOre < before)
-              floatText(text.includes('极品灵髓') ? '切出极品灵髓！' : '原石炼成灵石', 'gold');
-          }}
+          variant={refineView === 'ore' ? 'jade' : 'ink'}
+          onClick={() => setRefineView('ore')}
         >
-          一键全部精炼
+          原石精炼
         </SealButton>
-      </ScrollCard>
+        <SealButton
+          variant={refineView === 'materials' ? 'jade' : 'ink'}
+          onClick={() => setRefineView('materials')}
+        >
+          灵材提纯（十合一）
+        </SealButton>
+      </nav>
+      {refineView === 'materials' ? (
+        <MaterialPanel mode="refine" />
+      ) : (
+        <ScrollCard variant="gold">
+          <h2 className="font-title mb-2 text-base font-semibold">原石精炼</h2>
+          <p className="mb-4 text-sm text-[var(--text-secondary)]">
+            整颗原石 {Math.floor(resourceUnits(player.resources.rawOre))} ·
+            不足一颗的余量保留。切出灵髓后自动折算灵石。
+          </p>
+          <SealButton
+            className="w-full"
+            disabled={resourceUnits(player.resources.rawOre) < 1}
+            onClick={() => {
+              const before = store.player.resources.rawOre;
+              const text = store.refineAll();
+              setRefinement(text);
+              if (useGameStore.getState().player.resources.rawOre < before)
+                floatText(
+                  text.includes('极品灵髓') ? '切出极品灵髓！' : '原石炼成灵石',
+                  'gold',
+                );
+            }}
+          >
+            一键全部精炼
+          </SealButton>
+        </ScrollCard>
+      )}
       <ScrollModal
         open={!!refinement}
         title={refinement.includes('极品灵髓') ? '石中藏玉 · 极品灵髓' : '精炼收获'}

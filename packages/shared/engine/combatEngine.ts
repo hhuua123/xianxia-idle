@@ -1,3 +1,4 @@
+import { CRAFTING_CONFIG, getCompanionDef } from './craftingConfig';
 import type {
   CombatUnit,
   CombatRuleHook,
@@ -18,6 +19,20 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     !unit.id ||
     !unit.name ||
     !unit.stats ||
+    (unit.companions !== undefined &&
+      (!Array.isArray(unit.companions) ||
+        unit.companions.length > 2 ||
+        new Set(unit.companions.map((c) => c.id)).size !== unit.companions.length ||
+        unit.companions.some(
+          (c) =>
+            !getCompanionDef(c.id) ||
+            !Number.isSafeInteger(c.level) ||
+            c.level < 1 ||
+            c.level > CRAFTING_CONFIG.companionExperienceThresholds.length ||
+            !Number.isSafeInteger(c.friendship) ||
+            c.friendship < 0 ||
+            c.friendship > CRAFTING_CONFIG.friendshipMax,
+        ))) ||
     !COMBAT_STAT_IDS.every(
       (k) => Number.isFinite(unit.stats[k]) && unit.stats[k] >= 0 && unit.stats[k] <= 1e12,
     ) ||
@@ -54,6 +69,7 @@ function copyUnit(unit: CombatUnit): CombatUnit {
   return {
     ...unit,
     stats: { ...unit.stats },
+    companions: unit.companions?.map((c) => ({ ...c })),
     skills: unit.skills.map((s) => ({ ...s })),
     buffs: unit.buffs.map((b) => ({ ...b })),
   };
@@ -300,6 +316,66 @@ export function runBattle(
       }
       if (armorBreakAtAttack) tickBuffs(target, (b) => b === armorBreakAtAttack);
       finishAction(actor, buffsAtStart);
+    }
+    // 助战在完整回合末触发，不占用出战槽，也不会复活已倒下的主人。
+    for (const owner of order) {
+      const target = owner === player ? enemy : player;
+      for (const companion of owner.companions ?? []) {
+        if (owner.health <= 0 || target.health <= 0) break;
+        const cfg = getCompanionDef(companion.id)!,
+          assist = cfg.assist;
+        if (ctx.turn % assist.intervalRounds !== 0) continue;
+        const factor =
+          assist.coefficient *
+          (1 +
+            (companion.level - 1) * assist.levelGrowth +
+            companion.friendship * assist.friendshipGrowth);
+        if (assist.kind === 'damage') {
+          const armor = target.buffs.find((b) => b.id === 'armorBreak');
+          const resist = target.stats.physicalResist * (armor ? rule.armorBreakFactor : 1);
+          const damage = Math.max(
+            rule.minimumDamage,
+            Math.round(
+              ((owner.stats.attack * factor * rule.resistScale) / (rule.resistScale + resist)) *
+                (has(target, 'defense') ? 1 - rule.defenseBuffReduction : 1),
+            ),
+          );
+          const absorbed = Math.min(target.shield, damage),
+            dealt = Math.min(target.health, damage - absorbed);
+          target.shield -= absorbed;
+          target.health -= dealt;
+          for (const h of hooks) h.onAfterDamage?.(ctx, owner, target, dealt);
+          sanitize();
+          log(
+            owner.id,
+            `${cfg.name} · ${assist.name}`,
+            `助战补刀，${target.name}受创 ${dealt}${absorbed ? `，护盾吸收 ${absorbed}` : ''}。`,
+            'companion',
+          );
+          if (armor) tickBuffs(target, (b) => b === armor);
+        } else if (assist.kind === 'heal') {
+          const heal = Math.min(
+            owner.stats.health - owner.health,
+            Math.round(owner.stats.health * factor),
+          );
+          owner.health += heal;
+          log(
+            owner.id,
+            `${cfg.name} · ${assist.name}`,
+            `灵兽助战，生命恢复 ${heal}。`,
+            'companion',
+          );
+        } else {
+          owner.shield = Math.max(owner.shield, Math.round(owner.stats.attack * factor));
+          buff(owner, 'shield', assist.intervalRounds);
+          log(
+            owner.id,
+            `${cfg.name} · ${assist.name}`,
+            `傀儡助战，护盾 ${owner.shield}。`,
+            'companion',
+          );
+        }
+      }
     }
     for (const h of hooks) h.onTurnEnd?.(ctx);
     sanitize();

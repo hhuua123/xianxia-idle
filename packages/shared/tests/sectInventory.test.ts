@@ -165,7 +165,7 @@ describe('T2.1 六派加入与断承', () => {
       const joined = joinSect(s, id);
       expect(joined.ok).toBe(true);
       expect(joined.nextState.inventory).toEqual([
-        { instanceId: 1, itemId: gift, quantity: 1, locked: false },
+        { instanceId: 1, itemId: gift, quantity: 1, locked: false, enhanceLevel:0 },
       ]);
       expect(getItemConfig(gift)!.quality).toBe('common');
       expect(joined.nextState.sect.manuals[manual]).toEqual({

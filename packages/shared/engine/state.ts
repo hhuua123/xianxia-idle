@@ -1,3 +1,4 @@
+import { CRAFTING_CONFIG } from './craftingConfig';
 import { MAP_CONFIG } from './mapConfig';
 import { SECRET_REALM_IDS, type MapProgress } from '../types/map';
 /**
@@ -122,10 +123,18 @@ export function createInitialStaminaState() {
   };
 }
 
+export function createInitialNatalArtifact() {
+  return { unlocked: false, name: CRAFTING_CONFIG.artifact.name, level: 1, experience: 0 };
+}
+
 /** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
+    natalArtifact: createInitialNatalArtifact(),
+    companions: { owned: [], activeIds: [] },
+    daoCodex: [],
+    craftingNonce: 0,
     stamina: createInitialStaminaState(),
     mapProgress: createInitialMapProgress(),
     skills: createInitialSkillsState(),
@@ -171,6 +180,12 @@ export function createInitialPlayerState(): PlayerState {
 export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
+    natalArtifact: { ...state.natalArtifact },
+    companions: {
+      owned: state.companions.owned.map((c) => ({ ...c })),
+      activeIds: [...state.companions.activeIds],
+    },
+    daoCodex: [...state.daoCodex],
     stamina: { ...state.stamina },
     mapProgress: {
       ...state.mapProgress,

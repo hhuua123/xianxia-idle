@@ -3,6 +3,8 @@
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
   SECT_IDS,
+  SKILLS,
+  createInitialNatalArtifact,
   createInitialMapProgress,
   createInitialStaminaState,
   validMapState,
@@ -32,7 +34,7 @@ export interface LocalSave {
   savedAtMs: number;
   pendingMs: number;
   devNonce: number;
-  /** 旧入口兼容的只读投影；schema5持久化仅以 player.inventory 为准。 */
+  /** 旧入口兼容的只读投影；schema6持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -53,6 +55,10 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   const candidate = {
     ...raw,
     cultivationBuff: null,
+    natalArtifact: createInitialNatalArtifact(),
+    companions: { owned: [], activeIds: [] },
+    daoCodex: [],
+    craftingNonce: 0,
     mapProgress: createInitialMapProgress(),
     stamina: createInitialStaminaState(),
     sect: createInitialSectState(),
@@ -169,6 +175,56 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const value = localStorage.getItem(LOCAL_SAVE_KEY);
     if (!value) return {};
     let raw: unknown = JSON.parse(value);
+    if (
+      record(raw) &&
+      [1, 2, 3, 4, 5].includes(raw.schemaVersion as number) &&
+      record(raw.player) &&
+      raw.player.natalArtifact === undefined &&
+      raw.player.companions === undefined &&
+      raw.player.daoCodex === undefined &&
+      raw.player.craftingNonce === undefined
+    ) {
+      const old = raw.player,
+        artifact = createInitialNatalArtifact();
+      if (record(old.realm))
+        artifact.unlocked = ['foundation', 'jindan', 'yuanying'].includes(
+          old.realm.realmId as string,
+        );
+      const skills =
+        record(old.skills) && record(old.skills.learned)
+          ? old.skills.learned
+          : record(old.sect) && record(old.sect.manuals)
+            ? old.sect.manuals
+            : {};
+      const daoCodex = Object.entries(skills)
+        .filter(([id, p]) => SKILLS.some((s) => s.id === id) && record(p) && p.level === 9)
+        .map(([id]) => id);
+      const upgradeItem = (item: unknown) =>
+        record(item) ? { ...item, enhanceLevel: 0 } : item;
+      raw = {
+        ...raw,
+        player: {
+          ...old,
+          natalArtifact: artifact,
+          companions: { owned: [], activeIds: [] },
+          daoCodex,
+          craftingNonce: 0,
+          ...(Array.isArray(old.inventory)
+            ? { inventory: old.inventory.map(upgradeItem) }
+            : {}),
+          ...(record(old.equipmentSlots)
+            ? {
+                equipmentSlots: Object.fromEntries(
+                  Object.entries(old.equipmentSlots).map(([k, v]) => [
+                    k,
+                    v === null ? null : upgradeItem(v),
+                  ]),
+                ),
+              }
+            : {}),
+        },
+      };
+    }
     if (
       record(raw) &&
       [1, 2, 3, 4].includes(raw.schemaVersion as number) &&
@@ -290,7 +346,7 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const player = migratedPlayer ?? (record(raw) ? raw.player : undefined);
     if (
       !record(raw) ||
-      ![1, 2, 3, 4, 5].includes(raw.schemaVersion as number) ||
+      ![1, 2, 3, 4, 5, 6].includes(raw.schemaVersion as number) ||
       !validLocalPlayer(player) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
@@ -311,8 +367,13 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v4`)
     )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v4`, value);
-    if (raw.schemaVersion !== 5 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v5`))
+    if (
+      [1, 2, 3, 4].includes(raw.schemaVersion as number) &&
+      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v5`)
+    )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v5`, value);
+    if (raw.schemaVersion !== 6 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v6`))
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v6`, value);
     preserveUnreadableSave = false;
     return {
       save: {
@@ -337,7 +398,7 @@ export function writeLocalSave(save: LocalSave): string | null {
   if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
   try {
     const { pills: _legacyProjection, ...persisted } = save;
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 5, ...persisted }));
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 6, ...persisted }));
     return null;
   } catch {
     return '本地保存失败，请检查浏览器存储空间与隐私设置，当前进度仍在内存中。';

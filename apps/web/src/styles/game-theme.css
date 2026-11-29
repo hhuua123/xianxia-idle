@@ -1532,3 +1532,38 @@ input {
 }
 
 .map-stamina-hud span { white-space: nowrap; }
+
+/* 丹器与旧物温养：沿用玉简框架，内部以墨线分隔，无嵌套网页卡片。 */
+.growth-panel-heading { display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem; }
+.growth-panel-heading img { width:56px;height:56px;object-fit:contain;flex-shrink:0; }
+.growth-panel-heading h2 { font:1.3rem var(--font-scroll); }
+.growth-recipe-list,.growth-gear-picks,.growth-contracts { display:flex;flex-wrap:wrap;gap:.6rem;margin-block:1rem; }
+.growth-recipe-list .seal-button,.growth-gear-picks .seal-button,.growth-contracts .seal-button { white-space:normal;min-height:44px;font-size:.8rem; }
+.growth-plan { border-block:1px solid var(--border-subtle);padding-block:1rem;font-variant-numeric:tabular-nums; }
+.growth-plan h3 { font:1.1rem var(--font-scroll);margin-bottom:.6rem; }
+.growth-plan ul { list-style:none;padding:0;margin-block:.75rem;line-height:1.9;font-size:.85rem;color:var(--text-secondary); }
+.growth-plan>p:not(.sect-intro) { color:var(--accent-gold);font-size:.9rem; }
+.growth-enhance-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin-top:1rem; }
+.growth-enhance-grid>div { min-width:0;border-top:1px solid var(--border-subtle);padding-top:1rem; }
+.growth-enhance-grid h3,.growth-materials h3,.growth-companions h3 { font:1rem/1.7 var(--font-scroll); }
+.growth-enhance-grid .seal-button { margin-top:.75rem;white-space:normal;font-size:.8rem;min-height:44px; }
+.growth-materials,.growth-companions,.growth-feed-pills,.growth-codex-list { list-style:none;padding:0;margin:1rem 0 0;font-variant-numeric:tabular-nums; }
+.growth-materials>li { display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-top:1px solid var(--border-subtle); }
+.growth-row-buttons { display:flex;gap:.5rem;flex-shrink:0; }
+.growth-row-buttons .seal-button { font-size:.75rem;min-height:44px;padding:.65rem; }
+.growth-companions>li,.growth-feed-pills>li { border-top:1px solid var(--border-subtle);padding-block:1.2rem; }
+.growth-companions .jade-progress { margin-block:.8rem; }
+.growth-feed-pills .seal-button { margin-top:.6rem; }
+.growth-codex-total { color:var(--accent-gold);font-variant-numeric:tabular-nums;line-height:1.9;margin-block:1rem; }
+.growth-codex-list>li { display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid var(--border-subtle);padding-block:.8rem;font-family:var(--font-scroll); }
+.battle-log.log-companion { color:var(--accent-jade); }
+.neishi-tabs { flex-wrap:wrap; }
+@media(max-width:600px) {
+ .growth-enhance-grid { grid-template-columns:1fr;gap:.7rem; }
+ .growth-materials>li { flex-wrap:wrap;gap:.65rem; }
+ .growth-row-buttons { width:100%; }
+ .growth-row-buttons .seal-button { flex:1; }
+ .growth-panel-heading { gap:.7rem; }.growth-panel-heading img { width:44px;height:44px; }
+ .neishi-tabs>.seal-button { flex-basis:calc(50% - .5rem); }
+ .growth-recipe-list>.seal-button { flex:1 1 calc(50% - .6rem); }
+}

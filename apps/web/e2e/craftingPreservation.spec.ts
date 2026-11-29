@@ -1,0 +1,184 @@
+import { test, expect, type Page } from '@playwright/test';
+import * as sharedModule from '@xianxia/shared';
+import type { PlayerState } from '@xianxia/shared';
+const shared = (
+  'default' in sharedModule ? sharedModule.default : sharedModule
+) as typeof sharedModule;
+const {
+  createInitialPlayerState,
+  addItem,
+  joinSect,
+  equipGear,
+  unitsToMicros,
+  getRealmConfig,
+  craftPill,
+  CRAFTING_CONFIG,
+} = shared;
+const main = (p: Page) =>
+  p.getByRole('navigation', { name: '主导航' }).filter({ visible: true });
+const btn = (p: Page, name: string) =>
+  p.getByRole('button', { name, exact: true }).filter({ visible: true });
+async function saved(p: Page): Promise<PlayerState> {
+  return p.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+}
+async function nav(p: Page, name: string) {
+  await main(p).getByRole('button', { name, exact: true }).click();
+}
+async function seed(page: Page) {
+  let p = createInitialPlayerState();
+  p.realm.realmId = 'foundation';
+  p.lifespan.base = getRealmConfig('foundation').baseLifespan;
+  p.natalArtifact.unlocked = true;
+  p.spiritQi = 20000;
+  for (const id of ['iron', 'herb', 'spiritStone'] as const)
+    p.resources[id] = unitsToMicros(5000);
+  p = joinSect(p, 'qingyun').nextState;
+  p.sect.rank = 2;
+  for (const [id, n] of [
+    ['gift_saber', 1],
+    ['low_herb', 30],
+    ['longevity_mortal', 3],
+    ['gift_beast', 1],
+    ['contract_jade_fox', 1],
+  ] as const)
+    p = addItem(p, id, n).nextState;
+  p = equipGear(p, p.inventory.find((i) => i.itemId === 'gift_sword')!.instanceId).nextState;
+  p.skills.learned.manual_breath.level = 8;
+  for (let nonce = 0; nonce < 1000; nonce++) {
+    p.craftingNonce = nonce;
+    const r = craftPill(p, 'craft_healing_pill', true, {
+      keyLow: 0x1a2b3c4d,
+      keyHigh: 0x5e6f7081,
+    });
+    if (r.ok && r.detail.patterned) break;
+  }
+  await page.addInitScript((player) => {
+    if (localStorage.getItem('growth-seeded')) return;
+    localStorage.setItem('growth-seeded', '1');
+    localStorage.setItem(
+      'xianxia-local-save-v1',
+      JSON.stringify({
+        schemaVersion: 6,
+        player,
+        savedAtMs: Date.now(),
+        pendingMs: 0,
+        devNonce: 1,
+      }),
+    );
+  }, p);
+}
+for (const width of [375, 1280]) {
+  test(`丹器温养、提纯捐献、无损继承与刷新 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await seed(page);
+    await page.goto('/');
+    await nav(page, '宗门');
+    await btn(page, '回春疗伤丹').click();
+    await btn(page, '开炉炼丹').click();
+    await expect(page.getByRole('status').filter({ hasText: '丹纹极品丹' })).toBeVisible();
+    expect(
+      (await saved(page)).inventory.some((i) => i.itemId === 'healing_pill:patterned'),
+    ).toBe(true);
+    await btn(page, '强化武器').click();
+    expect((await saved(page)).equipmentSlots.weapon?.enhanceLevel).toBe(1);
+    await btn(page, '捐献灵草一份').click();
+    expect((await saved(page)).sect.contribution).toBe(1);
+    await btn(page, '玄铁 +50').click();
+    await btn(page, '温养本命法宝').click();
+    await btn(page, '确认温养').click();
+    expect((await saved(page)).natalArtifact).toMatchObject({ level: 2, experience: 50 });
+    for (const dark of [false, true]) {
+      if (
+        (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
+        dark
+      )
+        await btn(page, '切换昼夜主题').click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await page.screenshot({
+        path: `/private/tmp/xianxia-t31-sect-${width}-${dark ? 'dark' : 'light'}.png`,
+        fullPage: true,
+      });
+    }
+    await nav(page, '洞府');
+    await btn(page, '灵材提纯（十合一）').click();
+    await btn(page, '提纯玄铁一份').click();
+    expect(
+      (await saved(page)).inventory.find((i) => i.itemId === 'refined_iron')?.quantity,
+    ).toBe(1);
+    await nav(page, '内视');
+    await btn(page, '管理武器').click();
+    await btn(page, '穿戴白色玄铁刀').click();
+    expect((await saved(page)).equipmentSlots.weapon).toMatchObject({
+      itemId: 'gift_saber',
+      enhanceLevel: 1,
+    });
+    expect(
+      (await saved(page)).inventory.find((i) => i.itemId === 'gift_sword')?.enhanceLevel,
+    ).toBe(0);
+    const before = await saved(page);
+    await page.reload();
+    await nav(page, '内视');
+    expect((await saved(page)).equipmentSlots).toEqual(before.equipmentSlots);
+    expect((await saved(page)).natalArtifact).toEqual(before.natalArtifact);
+    await expect(btn(page, '管理武器')).toContainText('+1');
+  });
+  test(`契约喂丹、助战战报、满重道藏与锁定吞噬 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await seed(page);
+    await page.goto('/');
+    await nav(page, '内视');
+    await btn(page, '灵兽道藏').click();
+    const contractName = CRAFTING_CONFIG.companions.find(
+      (c) => c.id === 'white_beast',
+    )!.contractItemId;
+    const name = shared.getItemConfig(contractName)!.name;
+    await btn(page, `契约${name}`).click();
+    const beast = CRAFTING_CONFIG.companions.find((c) => c.id === 'white_beast')!;
+    await btn(page, `喂丹 · ${beast.name}`).click();
+    await btn(page, '喂食凡阶延寿丹').click();
+    await btn(page, '关闭').click();
+    expect((await saved(page)).companions.owned[0]).toMatchObject({
+      experience: 10,
+      friendship: 3,
+    });
+    await btn(page, `出战${beast.name}`).click();
+    await btn(page, '功法配招').click();
+    await btn(page, '升重归元吐纳诀').click();
+    expect((await saved(page)).daoCodex).toContain('manual_breath');
+    await btn(page, '灵兽道藏').click();
+    await expect(page.getByText('已点亮 1 部', { exact: true })).toBeVisible();
+    for (const dark of [false, true]) {
+      if (
+        (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
+        dark
+      )
+        await btn(page, '切换昼夜主题').click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await page.screenshot({
+        path: `/private/tmp/xianxia-t31-companions-${width}-${dark ? 'dark' : 'light'}.png`,
+        fullPage: true,
+      });
+    }
+    await btn(page, '演武木人桩').click();
+    await btn(page, '挑战筑基木人').click();
+    await btn(page, '跳过直达结算').click();
+    await expect(page.locator('.log-companion')).not.toHaveCount(0);
+    await btn(page, '关闭').click();
+    await btn(page, '纳戒').click();
+    await btn(page, '查看白色玄铁刀').click();
+    await btn(page, '锁定物品').click();
+    await btn(page, '关闭').click();
+    await page
+      .getByRole('navigation', { name: '内视与纳戒' })
+      .getByRole('button', { name: '内视', exact: true })
+      .click();
+    await btn(page, '装备法宝').click();
+    const locked = (await saved(page)).inventory.find((i) => i.itemId === 'gift_saber')!;
+    await expect(btn(page, `吞噬选择白色玄铁刀实例${locked.instanceId}`)).toBeDisabled();
+    const before = await saved(page);
+    await page.reload();
+    await nav(page, '内视');
+    expect((await saved(page)).companions).toEqual(before.companions);
+    expect((await saved(page)).daoCodex).toEqual(before.daoCodex);
+  });
+}

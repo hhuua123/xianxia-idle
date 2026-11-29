@@ -1,3 +1,4 @@
+import { SectWorkshop, MaterialPanel } from '../components/growth/PreservationPanels';
 import { useState } from 'react';
 import {
   SECTS,
@@ -288,6 +289,9 @@ export function SectPage() {
               {sect.preachDay >= sect.dayIndex ? '今日已听讲道' : '聆听长老讲道'}
             </SealButton>
           </ScrollCard>
+          <MaterialPanel mode="donate" />
+          <SectWorkshop kind="pill" />
+          <SectWorkshop kind="gear" />
           <div className="sect-coming-buildings">
             {SECT_CONFIG.buildingPreviews.map((b) => (
               <ScrollCard key={b.name} className="sect-building">

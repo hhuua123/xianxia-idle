@@ -1,3 +1,8 @@
+import {
+  ArtifactPanel,
+  CompanionPanel,
+  DaoCodexPanel,
+} from '../components/growth/PreservationPanels';
 import { useState } from 'react';
 import {
   computeCombatStats,
@@ -200,6 +205,7 @@ function NeishiOverview() {
           [
             { id: 'gear', name: '装备法宝' },
             { id: 'skills', name: '功法配招' },
+            { id: 'companions', name: '灵兽道藏' },
             { id: 'training', name: '演武木人桩' },
           ] as const
         ).map((t) => (
@@ -237,21 +243,20 @@ function NeishiOverview() {
                   <img src={s.icon} alt="" className="dark:invert dark:opacity-50" />
                   <span>{s.name}</span>
                   <strong style={cfg ? { color: `var(--quality-${cfg.quality})` } : undefined}>
-                    {cfg ? cfg.name : '虚位以待'}
+                    {cfg ? `${cfg.name} +${gear!.enhanceLevel}` : '虚位以待'}
                   </strong>
                 </SealButton>
               );
             })}
           </div>
-          <div className="neishi-artifact">
-            <img src="/assets/icons/item_artifact.png" alt="" />
-            <div>
-              <h3>本命法宝</h3>
-              <p className="sect-intro">筑基解锁 · 温养功能后续开放</p>
-            </div>
-            <SealBadge variant="gold">预留法宝位</SealBadge>
-          </div>
         </ScrollCard>
+      )}
+      {tab === 'gear' && <ArtifactPanel />}
+      {tab === 'companions' && (
+        <>
+          <CompanionPanel />
+          <DaoCodexPanel />
+        </>
       )}
       {tab === 'skills' && (
         <>

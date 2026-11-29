@@ -1,3 +1,4 @@
+import { CRAFTING_CONFIG } from './craftingConfig';
 /** 纳戒纯函数：实例号单调递增，交易失败保持原引用，锁定物品不参与出售/消耗。 */
 import type { PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
@@ -33,6 +34,10 @@ export function validInventoryState(
       !Number.isSafeInteger(entry.quantity) ||
       entry.quantity < 1 ||
       entry.quantity > (cfg.stackable ? ITEM_CONFIG.limits.maxStack : 1) ||
+      !Number.isSafeInteger(entry.enhanceLevel) ||
+      entry.enhanceLevel < 0 ||
+      entry.enhanceLevel >
+        (cfg.category === 'equipment' ? CRAFTING_CONFIG.enhancement.maxLevel : 0) ||
       typeof entry.locked !== 'boolean'
     )
       return false;
@@ -54,7 +59,11 @@ export function addItem(
   let remaining = quantity;
   if (cfg.stackable) {
     for (const entry of next.inventory) {
-      if (entry.itemId !== itemId || entry.locked || entry.quantity >= ITEM_CONFIG.limits.maxStack)
+      if (
+        entry.itemId !== itemId ||
+        entry.locked ||
+        entry.quantity >= ITEM_CONFIG.limits.maxStack
+      )
         continue;
       const add = Math.min(remaining, ITEM_CONFIG.limits.maxStack - entry.quantity);
       entry.quantity += add;
@@ -72,7 +81,13 @@ export function addItem(
   while (remaining > 0) {
     const count = Math.min(remaining, perStack),
       id = next.inventoryNextId++;
-    next.inventory.push({ instanceId: id, itemId, quantity: count, locked: false });
+    next.inventory.push({
+      instanceId: id,
+      itemId,
+      quantity: count,
+      locked: false,
+      enhanceLevel: 0,
+    });
     ids.push(id);
     remaining -= count;
   }
@@ -139,7 +154,8 @@ export function getBatchSalePlan(
     0n,
   );
   const soldCount = selected.reduce((sum, i) => sum + i.quantity, 0);
-  if (micro > BigInt(Number.MAX_SAFE_INTEGER) || !Number.isSafeInteger(soldCount)) return undefined;
+  if (micro > BigInt(Number.MAX_SAFE_INTEGER) || !Number.isSafeInteger(soldCount))
+    return undefined;
   return {
     soldCount,
     stacksSold: selected.length,

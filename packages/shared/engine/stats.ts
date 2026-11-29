@@ -1,3 +1,4 @@
+import { CRAFTING_CONFIG, enhancementMultiplier } from './craftingConfig';
 import type { PlayerState } from '../types/player';
 import {
   COMBAT_STAT_IDS,
@@ -24,13 +25,17 @@ export function computeCombatStats(
   for (const [element, stage] of Object.entries(state.spiritRoots.stages))
     add(SKILL_CONFIG.rootPerStage[element], stage);
   for (const gear of Object.values(state.equipmentSlots))
-    if (gear) add(getGearConfig(gear.itemId)!.statBonuses);
+    if (gear)
+      add(getGearConfig(gear.itemId)!.statBonuses, enhancementMultiplier(gear.enhanceLevel));
   for (const id of [state.skills.originSkillId, ...state.skills.passiveSkillIds]) {
     const learned = id && state.skills.learned[id],
       cfg = id && getSkillConfig(id);
     if (learned && cfg)
       add(cfg.statBonuses, 1 + (learned.level - 1) * SKILL_CONFIG.levelStatGrowth);
   }
+  if (state.natalArtifact.unlocked)
+    add(CRAFTING_CONFIG.artifact.statsPerLevel, state.natalArtifact.level);
+  add(CRAFTING_CONFIG.codexBonusPerSkill, state.daoCodex.length);
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
   const multiplier =
     (1 + (getSpiritResonance(state)?.bonusRate ?? 0)) * (decaying ? SKILL_CONFIG.decayRate : 1);
@@ -52,6 +57,9 @@ export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
   const { power: _power, decaying: _decaying, ...stats } = computeCombatStats(state);
   return {
     id: 'player',
+    companions: state.companions.activeIds.map((id) => ({
+      ...state.companions.owned.find((c) => c.id === id)!,
+    })),
     name: '无名散修',
     stats,
     skills: state.skills.activeSkillIds.map((skillId) => ({

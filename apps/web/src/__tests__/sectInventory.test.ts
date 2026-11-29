@@ -47,7 +47,7 @@ it('schema1旧档迁移保留进度并将丹药迁入纳戒，备份原始文件
   expect(state.player.inventory).toHaveLength(2);
   expect(state.player.sect.welcomeGiftClaimed).toEqual([]);
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v2`)).toBe(original);
-  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(5);
+  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(6);
   useGameStore.setState({ booted: false });
   useGameStore.getState().initialize();
   expect(useGameStore.getState().player.inventory).toEqual(state.player.inventory);
@@ -219,7 +219,7 @@ it('旧schema2出售并消仇后无物品/无仇恨的档案也不能重新领�
   expect(useGameStore.getState().player.sect.welcomeGiftClaimed).toHaveLength(6);
   expect(useGameStore.getState().sectAction({ type: 'join', sectId: 'qingyun' }).ok).toBe(true);
   expect(useGameStore.getState().player.inventory).toEqual([]);
-  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(5);
+  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(6);
 });
 it('可证明尚无物品与宗门活动的schema2仍保留首次赠礼资格；Phase1迁移同样保留', () => {
   const initial = createInitialPlayerState(),
