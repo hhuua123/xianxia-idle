@@ -119,12 +119,13 @@ export const useGameStore = create<GameStore>()(
           return { ok: false, message: reasonText[result.reason ?? ''] ?? '不可升级' };
         }
         set({ player: result.nextState });
+        const elementName = ELEMENT_NAMES[element];
         const resonance = result.detail?.resonanceAfter;
         return {
           ok: true,
           message: resonance
-            ? `${element} 灵根升至第 ${result.detail?.stageAfter} 阶，${resonance.name}已激活！`
-            : `${element} 灵根升至第 ${result.detail?.stageAfter} 阶`,
+            ? `${elementName}升至第 ${result.detail?.stageAfter} 阶，${resonance.name}已激活！`
+            : `${elementName}升至第 ${result.detail?.stageAfter} 阶`,
         };
       },
 

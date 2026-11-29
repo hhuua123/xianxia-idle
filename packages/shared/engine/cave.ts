@@ -579,17 +579,41 @@ const ZERO_GAIN: Record<ResourceId, number> = {
 };
 
 /**
- * 结算 appliedSeconds（整数秒）内的洞府产出（复审 B1：停产/恢复为状态化确定性事件）。
+ * 精确有理数收益（复审 R1）：multiplier × numerator / denominator 的
+ * 半值向上取整——BigInt 整数商余，零浮点运算。
+ * 当存粮/亏速/时长均为整数时，事件收益是严格有理数；
+ * 任何先除成浮点秒再运算的实现都会在半微边界随分批翻转舍入方向。
+ * 入参均为非负安全整数；返回值 ≤ multiplier×numerator/denominator，
+ * 转回 Number 前已确认处于安全整数范围。
+ */
+function exactRationalGain(
+  numerator: number,
+  multiplier: number,
+  denominator: number,
+): number {
+  const num = BigInt(numerator) * BigInt(multiplier);
+  const den = BigInt(denominator);
+  // 半值向上：(2n + d) / (2d) 向下取整
+  const rounded = (2n * num + den) / (2n * den);
+  return Number(rounded);
+}
+
+/**
+ * 结算 appliedSeconds（整数秒）内的洞府产出（复审 B1 + R1：全程精确整数/有理数）。
  *
- * - 净产出 ≥ 0：全设施运转，整数秒收益精确无舍入；
- * - 净产出 < 0：存粮以恒定亏速耗减，「存粮触零时刻」为确定性停产事件
- *   （由状态解析，与调用方 tick 划分无关）——事件前全设施运转，事件后
- *   仅灵田运转且 caveHalted 置为持续状态；
- * - 停产状态持续到玩家调整洞府人力（assignServants / autoBalanceFood /
- *   applyCavePreset）使灵粮净产出 ≥ 0 方才恢复（GDD §4.1「一键配平」
- *   即为此设计）；停产期间灵田照常产出、存粮只增不减。
- *
- * 分段收益中仅停产事件边界存在浮点尘埃（≤1 微/事件，不随调用次数累计）。
+ * - 净产出 ≥ 0：全设施运转，收益为精确整数乘法，无任何舍入；
+ * - 净产出 < 0：「存粮触零」为确定性停产事件，事件时刻 = 存粮/亏速（有理数秒）。
+ *   判断「存粮是否覆盖整批」用整数比较（存粮 ≥ 亏速×时长），杜绝浮点边界；
+ *   事件落在批内时：
+ *   · 非灵田事件收益 = rate × 存粮 / 亏速（精确有理数，半值向上取整）；
+ *   · 事件后存粮 = 产速 × (亏速×时长 − 存粮) / 亏速（同上）。
+ *   全程仅在事件 tick 内做一次确定性舍入，且
+ *   round(X/D) + 整数 === round(X/D + 整数)，故任意合法分批（含 [3,7]、
+ *   十个 [1]）与整批的最终资源与停产状态逐微恒等；
+ * - 停产为持续状态：恢复仅由玩家洞府管理动作（分配/一键配平/预设）
+ *   使净产出 ≥ 0 触发——GDD §4.1 规定「缺粮停产」与「一键配平」，
+ *   本实现将「管理动作即使净产出非负即复产」定为实现约定（GDD 未逐字
+ *   规定恢复时机），与配平闭环一致。
  */
 export function settleCaveProduction(
   state: PlayerState,
@@ -607,36 +631,51 @@ export function settleCaveProduction(
     consumeMicro += servants[facility.id] * facilityFoodMicroPerSecond(facility);
   }
 
-  /** 全速段：各非灵田设施按秒产出（整数秒精确，事件边界经 round 规整） */
+  /** 全速段：各非灵田设施按秒精确产出（整数 × 整数秒，零舍入） */
   const collectNonFarm = (seconds: number): void => {
     for (const facility of CAVE_FACILITIES) {
       if (facility.id === 'farm') continue;
       const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
       if (rateMicro > 0) {
-        gained[facility.output] = Math.round(gained[facility.output] + rateMicro * seconds);
+        gained[facility.output] += rateMicro * seconds;
       }
     }
   };
 
   if (halted) {
     // 停产持续：仅灵田运转，灵粮只增不减，等待玩家调整人力
-    gained.food = Math.round(farmRateMicro * appliedSeconds);
+    gained.food = farmRateMicro * appliedSeconds;
   } else if (farmRateMicro >= consumeMicro) {
     // 净产出 ≥ 0：全速运转，精确无舍入
     gained.food = (farmRateMicro - consumeMicro) * appliedSeconds;
     collectNonFarm(appliedSeconds);
   } else {
     const deficitMicro = consumeMicro - farmRateMicro;
-    const boundarySeconds = state.resources.food / deficitMicro;
-    if (boundarySeconds >= appliedSeconds) {
+    // 整数比较：存粮是否覆盖整批（杜绝浮点边界判定）
+    if (state.resources.food >= deficitMicro * appliedSeconds) {
       // 存粮足以覆盖整个 tick：全速运转，不触发停产
       gained.food = -(deficitMicro * appliedSeconds);
       collectNonFarm(appliedSeconds);
     } else {
-      // 确定性停产事件：事件前全速（恰好耗尽全部存粮），事件后仅灵田
-      collectNonFarm(boundarySeconds);
-      const afterSeconds = appliedSeconds - boundarySeconds;
-      gained.food = Math.round(farmRateMicro * afterSeconds) - state.resources.food;
+      // 确定性停产事件落在批内：事件前窗口 = 存粮/亏速（有理数秒）
+      for (const facility of CAVE_FACILITIES) {
+        if (facility.id === 'farm') continue;
+        const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
+        if (rateMicro > 0) {
+          gained[facility.output] = exactRationalGain(
+            state.resources.food,
+            rateMicro,
+            deficitMicro,
+          );
+        }
+      }
+      // 事件后仅灵田运转：最终存粮 = 产速 × (亏速×时长 − 存粮) / 亏速
+      const finalFood = exactRationalGain(
+        deficitMicro * appliedSeconds - state.resources.food,
+        farmRateMicro,
+        deficitMicro,
+      );
+      gained.food = finalFood - state.resources.food;
       halted = true;
     }
   }

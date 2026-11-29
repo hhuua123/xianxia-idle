@@ -19,7 +19,7 @@ import {
   validateCaveFile,
 } from '../engine/cave';
 import { createInitialPlayerState } from '../engine/state';
-import { applyTimeTick } from '../engine/tickEngine';
+import { applyTimeTick, accumulateWholeSeconds } from '../engine/tickEngine';
 import { deepFreeze } from './deepFreeze';
 import type { CaveFacilityId, PlayerState } from '../types/player';
 
@@ -543,3 +543,106 @@ describe('洞府停产/恢复语义（复审 B1：结果不依赖 tick 划分）
     expect(current.caveHalted).toBe(true);
   });
 });
+
+describe('中途耗尽的精确有理数结算（复审 R1：半微舍入不随分批漂移）', () => {
+  /** 复审反例配置：灵田 1 + 林场 3 + 矿场 3（亏速 1,382,400 微/秒） */
+  function reproState(foodMicro: number): PlayerState {
+    const state = servantsState({ farm: 1, forest: 3, mine: 3 });
+    return { ...state, resources: { ...state.resources, food: foodMicro } };
+  }
+
+  const SPLITS: Array<number[]> = [[10], [3, 7], Array<number>(10).fill(1)];
+
+  function runSplit(initial: PlayerState, seconds: number[]): PlayerState {
+    let current = initial;
+    for (const t of seconds) {
+      current = applyTimeTick(current, t).nextState;
+    }
+    return current;
+  }
+
+  it('复审反例一（存粮 1,000,001 微）：10s、[3,7]、10×1s 逐微严格相等', () => {
+    const whole = runSplit(reproState(1_000_001), [10]);
+    // 精确期望：wood/iron = round(5,760 × 1,000,001 / 1,382,400) = 4,167
+    // food = round(691,200 × (13,824,000 − 1,000,001) / 1,382,400) = round(6,411,999.5) → 半值向上 6,412,000
+    expect(whole.resources.wood).toBe(4167);
+    expect(whole.resources.iron).toBe(4167);
+    expect(whole.resources.food).toBe(6_412_000);
+    expect(whole.caveHalted).toBe(true);
+    for (const split of SPLITS) {
+      const result = runSplit(reproState(1_000_001), split);
+      expect(result.resources).toEqual(whole.resources);
+      expect(result.caveHalted).toBe(whole.caveHalted);
+    }
+  });
+
+  it('复审反例二（存粮 1,234,567 微）：10s 与 [3,7] 结果一致（半值向上）', () => {
+    const whole = runSplit(reproState(1_234_567), [10]);
+    // food = round((13,824,000 − 1,234,567) / 2) = round(6,294,716.5) → 6,294,717
+    // wood/iron = round(1,234,567 / 240) = 5,144
+    expect(whole.resources.food).toBe(6_294_717);
+    expect(whole.resources.wood).toBe(5144);
+    expect(whole.resources.iron).toBe(5144);
+    for (const split of SPLITS) {
+      const result = runSplit(reproState(1_234_567), split);
+      expect(result.resources).toEqual(whole.resources);
+      expect(result.caveHalted).toBe(whole.caveHalted);
+    }
+  });
+
+  it('合法组合抽样矩阵：设施 × 存粮 × 分批全等（含事件内/边界/恰好耗尽）', () => {
+    const stocks = [
+      0,
+      1,
+      2,
+      554_399,
+      1_000_001,
+      1_234_567,
+      1_382_400, // 恰好 1 秒耗尽
+      4_147_200, // 恰好 3 秒耗尽
+      13_824_000, // 恰好覆盖整批（不触发停产）
+    ];
+    let compared = 0;
+    for (let farm = 0; farm <= 3; farm += 1) {
+      for (let forest = 0; forest <= 4; forest += 1) {
+        for (let mine = 0; mine <= 3; mine += 1) {
+          if (farm + forest + mine > 10) continue;
+          for (const stock of stocks) {
+            const initial = reproServants(farm, forest, mine, stock);
+            const whole = runSplit(initial, [10]);
+            for (const split of SPLITS) {
+              const result = runSplit(reproServants(farm, forest, mine, stock), split);
+              expect(result.resources).toEqual(whole.resources);
+              expect(result.caveHalted).toBe(whole.caveHalted);
+              compared += 1;
+            }
+          }
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(700); // 矩阵确实覆盖了组合空间
+  });
+
+  it('毫秒小数秒按契约先经累计器：100×100ms 与一次 1s 的完整状态相等', () => {
+    const initial = applyCavePreset(servantsState({}), 'balanced').nextState;
+    // 100 次 100ms → 累计器攒满 10 秒 → 引擎一次入账
+    let pendingMs = 0;
+    let accumulated = 0;
+    for (let i = 0; i < 100; i += 1) {
+      const split = accumulateWholeSeconds(pendingMs, 100);
+      pendingMs = split.pendingMilliseconds;
+      accumulated += split.wholeSeconds;
+    }
+    expect(accumulated).toBe(10);
+    expect(pendingMs).toBe(0);
+    const viaAccumulator = applyTimeTick(initial, accumulated).nextState;
+    const direct = applyTimeTick(initial, 10).nextState;
+    expect(viaAccumulator).toEqual(direct);
+  });
+});
+
+/** 矩阵测试用：直接构造灵仆与存粮（避免复用反例函数名造成歧义） */
+function reproServants(farm: number, forest: number, mine: number, foodMicro: number): PlayerState {
+  const state = servantsState({ farm, forest, mine });
+  return { ...state, resources: { ...state.resources, food: foodMicro } };
+}
