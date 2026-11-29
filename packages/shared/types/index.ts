@@ -8,3 +8,5 @@ export * from './combat';
 export * from './map';
 
 export * from './growth';
+
+export * from './events';

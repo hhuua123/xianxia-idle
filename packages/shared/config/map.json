@@ -107,7 +107,7 @@
       "npcs": [
         {
           "name": "传送阵守卫",
-          "text": "跨界之路尚未重启，Phase 3 再来问讯。",
+          "text": "界路筹备已可进行。核对荐书与问鼎进度，再以灵石唤醒古阵。",
           "action": "preview"
         }
       ]
@@ -176,7 +176,7 @@
       "kind": "trial",
       "x": 21,
       "y": 90,
-      "preview": "Phase 3 开放试炼"
+      "preview": "川国试炼现已开放"
     },
     {
       "id": "lunjian",
@@ -184,7 +184,7 @@
       "kind": "trial",
       "x": 81,
       "y": 94,
-      "preview": "Phase 3 开放试炼"
+      "preview": "川国试炼现已开放"
     },
     {
       "id": "qingshilin",

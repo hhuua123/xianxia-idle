@@ -1,3 +1,4 @@
+import { getWorldCycleStatus, CYCLE_CONFIG, gameAgeSeconds } from './cycleConfig';
 /**
  * 确定性时间推演引擎（tickEngine，复审整改 R2-续：整数秒时间契约）。
  *
@@ -108,6 +109,21 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   const capOffsetSeconds = (totalLifespanCap - startAge) * TIME.realSecondsPerGameYear;
 
   const cuts = [0, appliedSeconds];
+  const cycleStartSeconds = gameAgeSeconds(startAge),
+    periodSeconds = CYCLE_CONFIG.periodYears * TIME.realSecondsPerGameYear;
+  for (
+    let cycle = Math.floor(cycleStartSeconds / periodSeconds);
+    cycle * periodSeconds < cycleStartSeconds + appliedSeconds;
+    cycle++
+  ) {
+    for (const boundary of [
+      cycle * periodSeconds + CYCLE_CONFIG.calmYears * TIME.realSecondsPerGameYear,
+      (cycle + 1) * periodSeconds,
+    ]) {
+      const offset = boundary - cycleStartSeconds;
+      if (offset > 0 && offset < appliedSeconds) cuts.push(offset);
+    }
+  }
   if (healOffsetSeconds > 0 && healOffsetSeconds < appliedSeconds) {
     cuts.push(healOffsetSeconds);
   }
@@ -129,6 +145,10 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     const injured = state.injury.active && from < healOffsetSeconds;
     const decaying = from >= capOffsetSeconds;
     const multiplier =
+      (getWorldCycleStatus((cycleStartSeconds + from) / TIME.realSecondsPerGameYear).type ===
+      'spirit_tide'
+        ? CYCLE_CONFIG.spiritTideMultiplier
+        : 1) *
       getOriginCultivationMultiplier(state) *
       (from < buffEnd ? state.cultivationBuff!.efficiencyRate : 1) *
       (injured ? INJURY.cultivationEfficiencyRate : 1) *
@@ -148,7 +168,10 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   if (healedInjury) {
     next.injury = { active: false, healAtAge: 0 };
   }
-  next.age = startAge + closedYears;
+  // 按秒轴回写年龄，避免逐秒浮点加法累积到天象边界外。
+  next.age = appliedSeconds
+    ? (cycleStartSeconds + appliedSeconds) / TIME.realSecondsPerGameYear
+    : startAge;
   if (next.cultivationBuff) {
     next.cultivationBuff.remainingSeconds = Math.max(0, buffEnd - appliedSeconds);
     if (next.cultivationBuff.remainingSeconds === 0) next.cultivationBuff = null;

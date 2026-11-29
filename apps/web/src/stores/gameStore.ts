@@ -1,4 +1,16 @@
 import {
+  getWorldCycleStatus,
+  CYCLE_CONFIG,
+  TRIAL_CONFIG,
+  challengeSectForbidden,
+  challengeWendingTower,
+  claimWendingDailyReward,
+  challengeSwordArena,
+  prepareDajinPortal,
+  buyTianchuanFairItem,
+  type TrialDetail,
+} from '@xianxia/shared';
+import {
   getItemConfig,
   getSpiritArrayLevel,
   CRAFTING_CONFIG,
@@ -252,7 +264,19 @@ export interface GrowthFeedback extends ActionFeedback {
   patterned?: boolean;
   failed?: boolean;
 }
+export type WorldCommand =
+  | { type: 'forbidden' | 'tower'; floor: number }
+  | { type: 'arena'; sectId: SectId }
+  | { type: 'fair'; itemId: string }
+  | { type: 'towerSalary' | 'portal' };
+export interface WorldFeedback extends ActionFeedback {
+  detail?: TrialDetail;
+}
 interface GameStore {
+  worldAction: (command: WorldCommand) => WorldFeedback;
+  debugNextCycle: () => void;
+  debugTrialRealm: (realm: 'jindan' | 'yuanying') => void;
+
   growthAction: (command: GrowthCommand) => GrowthFeedback;
   debugGrowthStart: () => void;
   mapAction: (command: MapCommand) => MapFeedback;
@@ -376,6 +400,88 @@ export const useGameStore = create<GameStore>()(
                 ? '功法已悟，收入道藏'
                 : '配装已更新',
         };
+      },
+      worldAction: (command) => {
+        get().advanceClock(Date.now());
+        const p = get().player,
+          seed = { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH };
+        if (command.type === 'fair') {
+          const r = buyTianchuanFairItem(p, command.itemId);
+          if (!r.ok)
+            return {
+              ok: false,
+              message: ACTION_MESSAGES[r.reason] ?? '本期无法购入，请确认限购、灵石与纳戒容量',
+            };
+          set({ player: r.nextState, pills: getInventoryPillCounts(r.nextState) });
+          get().saveLocal();
+          return {
+            ok: true,
+            message: `易宝入戒 · ${getItemConfig(command.itemId)?.name} ×${r.detail.quantity}`,
+          };
+        }
+        const r =
+          command.type === 'forbidden'
+            ? challengeSectForbidden(p, command.floor, seed)
+            : command.type === 'tower'
+              ? challengeWendingTower(p, command.floor, seed)
+              : command.type === 'arena'
+                ? challengeSwordArena(p, command.sectId, seed)
+                : command.type === 'towerSalary'
+                  ? claimWendingDailyReward(p, p.stamina.lastResetDayKey)
+                  : prepareDajinPortal(p);
+        if (!r.ok)
+          return {
+            ok: false,
+            message:
+              ACTION_MESSAGES[r.reason] ?? '条件尚未齐备，请核对门槛、逐层进度与领取记录',
+          };
+        set({ player: r.nextState, pills: getInventoryPillCounts(r.nextState) });
+        get().saveLocal();
+        return {
+          ok: true,
+          message:
+            command.type === 'portal'
+              ? '界阵已备，大晋篇静候启程'
+              : r.detail.report
+                ? r.detail.won
+                  ? '试炼告捷，首通收获已入档'
+                  : '此番未胜，调整配招后可重试'
+                : '问鼎俸禄已领取',
+          detail: r.detail,
+        };
+      },
+      debugNextCycle: () => {
+        if (!import.meta.env.DEV) return;
+        get().advanceClock(Date.now());
+        const p = clonePlayerState(get().player),
+          c = getWorldCycleStatus(p.age);
+        const target =
+          c.type === 'calm'
+            ? c.cycleId * CYCLE_CONFIG.periodYears + CYCLE_CONFIG.calmYears
+            : (c.cycleId + 1) * CYCLE_CONFIG.periodYears + CYCLE_CONFIG.calmYears;
+        p.age = target;
+        set({ player: p });
+        get().saveLocal();
+      },
+      debugTrialRealm: (realm) => {
+        if (!import.meta.env.DEV) return;
+        get().debugGrowthStart();
+        const p = clonePlayerState(get().player);
+        if (!realmMeets(p, realm)) {
+          p.realm = { realmId: realm, periodIndex: 0, layer: 1, cultivationMicro: 0 };
+          p.lifespan.base = getRealmConfig(realm).baseLifespan;
+        }
+        if (p.sect.currentSectId)
+          p.sect.rank = Math.max(
+            p.sect.rank ?? 0,
+            realm === 'yuanying'
+              ? CYCLE_CONFIG.debug.yuanyingRank
+              : CYCLE_CONFIG.debug.jindanRank,
+          );
+        const coins = p.resources.spiritStone + unitsToMicros(CYCLE_CONFIG.debug.spiritStones);
+        if (Number.isSafeInteger(coins)) p.resources.spiritStone = coins;
+        set({ player: p });
+        get().saveLocal();
       },
       growthAction: (command) => {
         get().advanceClock(Date.now());

@@ -42,3 +42,9 @@ export * from './engine/growthState';
 
 export * from './engine/crafting';
 export * from './engine/companion';
+
+export * from './engine/cycleConfig';
+export * from './engine/trialConfig';
+export * from './engine/eventState';
+export * from './engine/cycle';
+export * from './engine/trial';

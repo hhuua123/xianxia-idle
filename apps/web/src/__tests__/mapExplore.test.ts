@@ -47,7 +47,7 @@ it.each([1, 2, 3, 4])(
     expect(useGameStore.getState().player.stamina.current).toBe(20);
     expect(useGameStore.getState().player.stamina.reserve).toBe(0);
     expect(useGameStore.getState().player.mapProgress.realms.qingshilin.exploration).toBe(0);
-    expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(6);
+    expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
   },
 );
 it('秘境待处理奇遇存入档，刷新不覆盖且二选一只结算一次', () => {

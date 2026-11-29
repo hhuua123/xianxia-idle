@@ -878,6 +878,17 @@
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_beast.png",
       "description": "契约后可在内视安排助战，以过期低阶丹药温养。"
+    },
+    {
+      "id": "dajin_token",
+      "name": "宗门界域荐书",
+      "category": "misc",
+      "quality": "legendary",
+      "sellPrice": 0,
+      "stackable": false,
+      "isSectCoreForbidden": true,
+      "icon": "/assets/icons/item_artifact.png",
+      "description": "宗门禁地顶层首通所得，大晋古传送阵筹备信物。"
     }
   ]
 }

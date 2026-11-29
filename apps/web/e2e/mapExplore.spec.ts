@@ -111,8 +111,10 @@ for (const width of [375, 1280]) {
       });
     }
     await button(page, '前往问鼎碑').click();
-    await expect(page.getByRole('dialog', { name: '川国传闻' })).toContainText('Phase 3');
-    await button(page, '关闭').click();
+    await expect(
+      page.getByRole('heading', { name: '问鼎碑', exact: true }).last(),
+    ).toBeVisible();
+    await button(page, '返回舆图').click();
     await button(page, '前往青云剑宗').click();
     await expect(page.getByRole('heading', { name: '川国六派', exact: true })).toBeVisible();
     await main(page).getByRole('button', { name: '大地图', exact: true }).click();

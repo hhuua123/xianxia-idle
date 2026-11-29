@@ -52,7 +52,8 @@ describe('applyTimeTick：时间换算与离线封顶', () => {
     expect(summary.appliedSeconds).toBe(86400);
     expect(summary.capped).toBe(false);
     expect(summary.closedYears).toBe(12);
-    expect(summary.cultivationGainedMicro).toBe(86400 * 800);
+    // 年龄16→28跨过21→24的三年灵气潮汐，额外结算三年修为。
+    expect(summary.cultivationGainedMicro).toBe((86400 + 3 * 7200) * 800);
     expect(nextState.age).toBe(28);
   });
 

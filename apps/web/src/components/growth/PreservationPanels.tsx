@@ -1,3 +1,4 @@
+import { fmtMultiplier } from '../../lib/format';
 import { useState } from 'react';
 import {
   CRAFTING_CONFIG,
@@ -66,7 +67,7 @@ export function PillWorkshop() {
       <h2 className="sect-subtitle">炼丹房</h2>
       <p className="sect-intro">
         以灵草养丹，以地火凝纹。丹纹效果为普通丹的{' '}
-        {CRAFTING_CONFIG.patternedNumerator / CRAFTING_CONFIG.patternedDenominator}{' '}
+        {fmtMultiplier(CRAFTING_CONFIG.patternedNumerator / CRAFTING_CONFIG.patternedDenominator)}{' '}
         倍；失败亦会消耗本炉材料。
       </p>
       <div className="growth-recipe-list" role="group" aria-label="选择丹方">
@@ -281,7 +282,7 @@ export function GearWorkshop() {
                   aria-label={`强化${slot.name}`}
                   onClick={() => run({ type: 'enhance', slot: slot.id })}
                 >
-                  强化{cost ? ` · 属性 ×${cost.multiplier}` : ''}
+                  强化{cost ? ` · 属性 ×${fmtMultiplier(cost.multiplier)}` : ''}
                 </SealButton>
               </div>
             );

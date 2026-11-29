@@ -1,3 +1,4 @@
+import { CycleHud } from './events/WorldPanels';
 import { useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtUnits, lifespanRemainingRatio } from '../lib/format';
 import { RESOURCE_MICROS_PER_UNIT, type PlayerState } from '@xianxia/shared';
@@ -11,7 +12,10 @@ export function realmDisplayName(state: Pick<PlayerState, 'realm'>): string {
     ? realm.name
     : `${realm.name}·${period} 第 ${state.realm.layer} 层`;
 }
-const hudNumber = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 });
+const hudNumber = new Intl.NumberFormat('zh-CN', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 export function StatusBar() {
   const player = useGameStore((s) => s.player),
     isDark = useGameStore((s) => s.isDark),
@@ -47,6 +51,7 @@ export function StatusBar() {
           {isDark ? '晨' : '夜'}
         </SealButton>
       </div>
+      <CycleHud />
       <div className="hud-life">
         <JadeProgressBar
           variant="cinnabar"
