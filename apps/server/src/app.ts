@@ -51,6 +51,7 @@ export async function buildApp(options: {
     ],
     methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    exposedHeaders: ['Retry-After'],
     credentials: false,
   });
   await app.register(jwt, {

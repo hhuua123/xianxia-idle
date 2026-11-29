@@ -56,6 +56,7 @@ it('跨域白名单可覆盖，默认不信任客户端伪造的代理地址', a
       headers: { origin: 'https://test.example', 'x-forwarded-for': '1.2.3.4' },
     });
     expect(r.headers['access-control-allow-origin']).toBe('https://test.example');
+    expect(r.headers['access-control-expose-headers']).toContain('Retry-After');
     expect(r.json().ip).not.toBe('1.2.3.4');
     const denied = await app.inject({
       url: '/health',

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 for (const width of [375, 1280]) {
-  test(`后端切换保留待存队列门禁，清除旧凭据并独立登录和刷新 ${width}px`, async ({ page }) => {
+  test(`后端切换保留待存队列门禁，清除旧凭据并独立登录和刷新 ${width}px`, async ({
+    page,
+  }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const strip = page.getByLabel('云端同步状态');
@@ -72,7 +74,7 @@ for (const width of [375, 1280]) {
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.width).toBeLessThanOrEqual(width);
       await page.screenshot({
-        path: `/private/tmp/xianxia-t42-login-${width}-${dark ? 'dark' : 'light'}.png`,
+        path: testInfo.outputPath(`login-${width}-${dark ? 'dark' : 'light'}.png`),
       });
     }
   });

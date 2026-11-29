@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # CI-only smoke test: run against a fresh disposable Compose deployment.
 set -euo pipefail
-COMPOSE=(docker compose -f docker/docker-compose.yml)
+COMPOSE=(docker compose --env-file .env -f docker/docker-compose.yml)
 BASE_URL="${TEST_BASE_URL:-http://127.0.0.1}"
 TEST_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_DIR"' EXIT
