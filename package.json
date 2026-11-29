@@ -1,0 +1,24 @@
+{
+  "name": "xianxia-idle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "现代极简国风放置修仙 RPG（川国篇）——全栈 TypeScript Monorepo",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "dev:web": "pnpm --filter @xianxia/web dev",
+    "dev:server": "pnpm --filter @xianxia/server dev",
+    "build:web": "pnpm --filter @xianxia/web build"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "@tailwindcss/oxide",
+      "sharp",
+      "unrs-resolver"
+    ]
+  }
+}
