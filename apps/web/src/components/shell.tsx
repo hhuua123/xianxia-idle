@@ -86,7 +86,7 @@ export function NavTabs({ layout }: { layout: 'bottom' | 'header' }) {
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 py-2 text-center text-xs ${
+            className={`min-h-11 flex-1 py-2 text-center text-xs ${
               activeTab === tab.id
                 ? 'font-semibold text-[var(--accent-jade)]'
                 : 'text-[var(--text-secondary)]'

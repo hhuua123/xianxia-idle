@@ -12,6 +12,7 @@ import {
   getSpiritArrayLevel,
   getSpiritGradeOfStage,
   getSpiritResonance,
+  getSpiritRootUpgradePlan,
   testSpiritRoots,
   upgradeSpiritArray,
   upgradeSpiritRoot,
@@ -342,6 +343,81 @@ describe('getSpiritResonance：五行共鸣', () => {
     expect(result.ok).toBe(true);
     expect(result.detail?.stageAfter).toBe(10);
     expect(result.detail?.resonanceAfter?.thresholdId).toBe('lower_full');
+  });
+});
+
+describe('getSpiritRootUpgradePlan：UI 预览与实际升级共用计算（复审 B3）', () => {
+  it('预览字段全部由配置派生：品阶格数、折扣品阶名、折扣率', () => {
+    const state = rootsState({ metal: 3 }, ['metal']);
+    const plan = getSpiritRootUpgradePlan(state, 'metal');
+    expect(plan.gradePips).toBe(10); // stageTo − stageFrom + 1
+    expect(plan.displayGradeName).toBe('下品');
+    expect(plan.discountGradeName).toBe('下品');
+    expect(plan.discountRate).toBe(AFFINITY_CONFIG.discountRate);
+    expect(plan.maxStage).toBe(20);
+  });
+
+  it('品阶切换边界 9→10：预览折扣生效且与实际扣费一致', () => {
+    const state = rootsState({ metal: 9 }, ['metal']);
+    const plan = getSpiritRootUpgradePlan(state, 'metal');
+    expect(plan.nextStage).toBe(10);
+    expect(plan.nextGradeId).toBe('lower');
+    expect(plan.discountApplied).toBe(true);
+    expect(plan.qiCost).toBe(Math.round(300 * 0.85)); // 255
+    expect(plan.upgradeable).toBe(true);
+    const result = upgradeSpiritRoot(state, 'metal');
+    expect(result.ok).toBe(true);
+    expect(result.detail?.qiCost).toBe(plan.qiCost);
+    expect(result.nextState.spiritQi).toBe(state.spiritQi - plan.qiCost);
+  });
+
+  it('品阶切换边界 10→11：预览折扣抹平且与实际扣费一致', () => {
+    const state = rootsState({ metal: 10 }, ['metal']);
+    const plan = getSpiritRootUpgradePlan(state, 'metal');
+    expect(plan.nextStage).toBe(11);
+    expect(plan.nextGradeId).toBe('middle');
+    expect(plan.discountApplied).toBe(false);
+    expect(plan.qiCost).toBe(UPGRADE_QI_COST_BY_STAGE[11]); // 660
+    const result = upgradeSpiritRoot(state, 'metal');
+    expect(result.ok).toBe(true);
+    expect(result.detail?.qiCost).toBe(plan.qiCost);
+  });
+
+  it('灵气恰好足够：预览可升级，升级后灵气归零', () => {
+    const plan = getSpiritRootUpgradePlan(rootsState({ wood: 0 }, []), 'wood');
+    const exact = { ...rootsState({ wood: 0 }, []), spiritQi: plan.qiCost };
+    const exactPlan = getSpiritRootUpgradePlan(exact, 'wood');
+    expect(exactPlan.upgradeable).toBe(true);
+    expect(exactPlan.insufficientReason).toBeNull();
+    const result = upgradeSpiritRoot(exact, 'wood');
+    expect(result.ok).toBe(true);
+    expect(result.nextState.spiritQi).toBe(0);
+  });
+
+  it('灵气不足：预览与实际升级拒绝一致', () => {
+    const state = rootsState({ wood: 0 }, []);
+    const plan = getSpiritRootUpgradePlan(state, 'wood');
+    const broke = { ...state, spiritQi: plan.qiCost - 1 };
+    const brokePlan = getSpiritRootUpgradePlan(broke, 'wood');
+    expect(brokePlan.upgradeable).toBe(false);
+    expect(brokePlan.insufficientReason).toBe('insufficient_qi');
+    const result = upgradeSpiritRoot(broke, 'wood');
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('insufficient_qi');
+    expect(result.nextState).toBe(broke);
+  });
+
+  it('满阶：预览 atMaxStage 且不可升级，实际拒绝一致', () => {
+    const state = rootsState({ water: 20 }, []);
+    const plan = getSpiritRootUpgradePlan(state, 'water');
+    expect(plan.atMaxStage).toBe(true);
+    expect(plan.nextStage).toBeNull();
+    expect(plan.upgradeable).toBe(false);
+    expect(plan.insufficientReason).toBe('max_stage');
+    const result = upgradeSpiritRoot(state, 'water');
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('max_stage');
+    expect(result.nextState).toBe(state);
   });
 });
 

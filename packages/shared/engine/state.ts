@@ -65,6 +65,7 @@ export function createInitialPlayerState(): PlayerState {
     spiritArrayLevel: 1,
     resources: { ...ZERO_RESOURCES },
     caveServants: { ...ZERO_SERVANTS },
+    caveHalted: false,
     lastSyncAt: 0,
   };
 }

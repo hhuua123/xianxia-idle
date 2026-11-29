@@ -157,16 +157,24 @@ export function CultivatePage() {
         )}
 
         {status.ready && status.kind === 'realm-instant' && (
-          <ActionButton
-            variant="primary"
-            className="w-full"
-            onClick={() => {
-              const result = realmBreakthrough();
-              setToast(result.message);
-            }}
-          >
-            引气入体 · 拜入修行
-          </ActionButton>
+          <>
+            <ActionButton
+              variant="primary"
+              className="w-full"
+              disabled={untested}
+              onClick={() => {
+                const result = realmBreakthrough();
+                setToast(result.message);
+              }}
+            >
+              {untested ? '引气入体（须先测灵根）' : '引气入体 · 拜入修行'}
+            </ActionButton>
+            {untested && (
+              <p className="text-center text-xs text-[var(--text-secondary)]">
+                天机未测，灵根未明——请先点击上方「测灵根 · 窥探天机」。
+              </p>
+            )}
+          </>
         )}
 
         {status.ready && status.kind === 'realm-tribulation' && (

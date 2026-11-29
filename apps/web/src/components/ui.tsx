@@ -3,7 +3,7 @@
  * 全部基于 ART_SPEC 视觉 Token 的 CSS 变量，夜间模式自动适配。
  */
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 /** 卡片：素笺白 + 淡绢灰细边 */
 export function Card({
@@ -91,7 +91,7 @@ export function ActionButton({
   );
 }
 
-/** 极简弹窗（渡劫仪式 / 测灵根结果） */
+/** 极简弹窗（渡劫仪式 / 测灵根结果）：dialog 语义 + Escape 关闭 */
 export function Modal({
   open,
   title,
@@ -103,6 +103,15 @@ export function Modal({
   children: ReactNode;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div
@@ -110,6 +119,9 @@ export function Modal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >

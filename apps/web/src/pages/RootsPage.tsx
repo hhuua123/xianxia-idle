@@ -1,16 +1,17 @@
-/** 灵根页：五行灵根升级、先天亲和标签、五行共鸣与聚灵阵蓄水池（GDD §3） */
+/** 灵根页：五行灵根升级、先天亲和标签、五行共鸣与聚灵阵蓄水池（GDD §3）
+ *
+ * 复审 B3：费用/品阶/折扣/可升级性一律消费共享层 getSpiritRootUpgradePlan
+ * 只读预览，页面内不得另行推演业务数值或硬编码品阶边界。
+ */
 
 import { useState } from 'react';
 import {
-  AFFINITY_CONFIG,
   RESOURCE_MICROS_PER_UNIT,
   RESONANCE_THRESHOLDS,
   SPIRIT_ELEMENTS,
-  SPIRIT_GRADES,
-  UPGRADE_QI_COST_BY_STAGE,
   getSpiritArrayLevel,
-  getSpiritGradeOfStage,
   getSpiritResonance,
+  getSpiritRootUpgradePlan,
 } from '@xianxia/shared';
 import type { ElementId } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
@@ -38,6 +39,7 @@ export function RootsPage() {
   const testRoots = useGameStore((s) => s.testRoots);
   const upgradeRoot = useGameStore((s) => s.upgradeRoot);
   const upgradeArray = useGameStore((s) => s.upgradeArray);
+  const resetPlayer = useGameStore((s) => s.resetPlayer);
 
   const [toast, setToast] = useState<string | null>(null);
 
@@ -45,12 +47,13 @@ export function RootsPage() {
   const nextArray = arrayConfig.upgradeCost;
   const untested = player.spiritRoots.fateRemark === '';
   const resonance = getSpiritResonance(player);
+  const deadState = untested && player.realm.realmId !== 'mortal';
 
   return (
     <div className="space-y-4">
       {/* 聚灵法阵：慢速旋转 + 12–24 小时蓄水池 */}
       <Card>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Icon
             src="/assets/icons/spirit_array.png"
             alt="聚灵法阵"
@@ -58,7 +61,7 @@ export function RootsPage() {
             className="animate-slow-spin h-14 w-14 shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <div className="mb-1 flex items-baseline justify-between">
+            <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2">
               <h3 className="font-title text-sm font-semibold">
                 聚灵法阵 · 第 {player.spiritArrayLevel} 重
               </h3>
@@ -67,13 +70,16 @@ export function RootsPage() {
               </span>
             </div>
             <ProgressBar
-              label="灵气蓄水池（兜住 12–24 小时产出）"
+              label="灵气蓄水池"
               valueText={`${fmtInt(player.spiritQi)} / ${fmtInt(arrayConfig.poolCapacity)}`}
               ratio={player.spiritQi / arrayConfig.poolCapacity}
             />
+            <p className="mt-1 text-[10px] text-[var(--text-secondary)]">
+              池容量兜住 12–24 小时产出
+            </p>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="mt-3 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[var(--text-secondary)]">
             {nextArray
               ? `升级需：灵木 ${nextArray.wood} · 玄铁 ${nextArray.iron} · 灵草 ${nextArray.herb}`
@@ -95,10 +101,22 @@ export function RootsPage() {
         </div>
       </Card>
 
-      {untested ? (
+      {deadState ? (
+        /* 复审 B2：已过凡人期却未测灵根的异常演示存档——给明确恢复入口 */
+        <Card className="text-center">
+          <p className="mb-2 text-sm">存档状态异常：已入修行之境，却未测灵根。</p>
+          <p className="mb-4 text-xs text-[var(--text-secondary)]">
+            测灵根仅限凡人期，引擎已拒绝此类状态的产生（未测灵根不可引气入体）。
+            演示壳可重置存档重新开始。
+          </p>
+          <ActionButton variant="primary" onClick={() => resetPlayer()}>
+            重置演示存档
+          </ActionButton>
+        </Card>
+      ) : untested ? (
         <Card className="text-center">
           <p className="mb-3 text-sm text-[var(--text-secondary)]">
-            尚未测灵根——先天亲和决定你在下品灵根阶段的灵气消耗折扣。
+            尚未测灵根——先天亲和决定你在下品灵根阶段的灵气消耗折扣；测灵根后方可引气入体。
           </p>
           <ActionButton
             variant="primary"
@@ -113,9 +131,12 @@ export function RootsPage() {
       ) : (
         <>
           {/* 命格与共鸣 */}
-          <Card className="flex items-center justify-between">
-            <p className="text-xs text-[var(--text-secondary)]">
-              命格：<span className="text-[var(--text-primary)]">{player.spiritRoots.fateRemark}</span>
+          <Card className="flex flex-wrap items-center justify-between gap-2">
+            <p className="min-w-0 text-xs text-[var(--text-secondary)]">
+              命格：
+              <span className="text-[var(--text-primary)]">
+                {player.spiritRoots.fateRemark}
+              </span>
             </p>
             {resonance ? (
               <span className="rounded-full bg-[var(--accent-jade)]/10 px-2 py-0.5 text-xs font-medium text-[var(--accent-jade)]">
@@ -124,7 +145,10 @@ export function RootsPage() {
             ) : (
               (() => {
                 const next = RESONANCE_THRESHOLDS.find(
-                  (t) => SPIRIT_ELEMENTS.every((el) => player.spiritRoots.stages[el.id] >= t.minStage) === false,
+                  (t) =>
+                    !SPIRIT_ELEMENTS.every(
+                      (el) => player.spiritRoots.stages[el.id] >= t.minStage,
+                    ),
                 );
                 if (!next) return null;
                 const reached = SPIRIT_ELEMENTS.filter(
@@ -139,19 +163,11 @@ export function RootsPage() {
             )}
           </Card>
 
-          {/* 五行灵根列表 */}
+          {/* 五行灵根列表（全部消费共享预览，零硬编码业务边界） */}
           <Card className="space-y-3">
             {SPIRIT_ELEMENTS.map((element) => {
-              const stage = player.spiritRoots.stages[element.id];
-              const grade = getSpiritGradeOfStage(Math.max(stage, 1));
+              const plan = getSpiritRootUpgradePlan(player, element.id);
               const isAffinity = player.spiritRoots.affinity.includes(element.id);
-              const maxStage = SPIRIT_GRADES[SPIRIT_GRADES.length - 1].stageTo;
-              const nextStage = stage + 1;
-              const baseCost = UPGRADE_QI_COST_BY_STAGE[nextStage] ?? 0;
-              const discountApplied = isAffinity && stage < 10; // 下品折扣
-              const cost = discountApplied
-                ? Math.round(baseCost * (1 - AFFINITY_CONFIG.discountRate))
-                : baseCost;
               return (
                 <div key={element.id} className="flex items-center gap-3">
                   <Icon
@@ -161,51 +177,51 @@ export function RootsPage() {
                     className="h-10 w-10 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="font-title text-sm font-semibold">{element.name}</span>
                       <span className="text-[10px] text-[var(--text-secondary)]">
                         {element.bonusDesc}
                       </span>
                       {isAffinity && (
                         <span className="rounded-full bg-[var(--accent-gold)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-gold)]">
-                          先天亲和 · 下品 -15%
+                          先天亲和 · {plan.discountGradeName} -
+                          {Math.round(plan.discountRate * 100)}%
                         </span>
                       )}
                     </div>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="tabular-nums text-xs text-[var(--text-secondary)]">
-                        {stage === 0 ? '未觉醒' : `${grade?.name ?? ''} 第 ${stage} 阶`}
+                      <span className="tabular-nums whitespace-nowrap text-xs text-[var(--text-secondary)]">
+                        {plan.stage === 0
+                          ? '未觉醒'
+                          : `${plan.displayGradeName} 第 ${plan.stage} 阶`}
                       </span>
                       <div className="flex h-1.5 flex-1 gap-0.5">
-                        {Array.from({ length: 10 }, (_, i) => {
-                          const inGrade = stage - (grade?.stageFrom ?? 1) + 1;
-                          return (
-                            <div
-                              key={i}
-                              className="h-full flex-1 rounded-sm"
-                              style={{
-                                backgroundColor:
-                                  i < Math.min(inGrade, 10)
-                                    ? 'var(--accent-jade)'
-                                    : 'var(--border-subtle)',
-                              }}
-                            />
-                          );
-                        })}
+                        {Array.from({ length: plan.gradePips }, (_, i) => (
+                          <div
+                            key={i}
+                            className="h-full flex-1 rounded-sm"
+                            style={{
+                              backgroundColor:
+                                i < plan.gradePipsFilled
+                                  ? 'var(--accent-jade)'
+                                  : 'var(--border-subtle)',
+                            }}
+                          />
+                        ))}
                       </div>
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="tabular-nums text-xs text-[var(--text-secondary)]">
-                      {stage >= maxStage ? '圆满' : `${cost} 灵气`}
+                      {plan.atMaxStage ? '圆满' : `${plan.qiCost} 灵气`}
                     </p>
                     <ActionButton
                       variant="ghost"
-                      disabled={stage >= maxStage || player.spiritQi < cost}
+                      disabled={!plan.upgradeable}
                       onClick={() => setToast(upgradeRoot(element.id).message)}
                       className="mt-1 px-3 py-1 text-xs"
                     >
-                      {stage >= maxStage ? '圆满' : '升级'}
+                      {plan.atMaxStage ? '圆满' : '升级'}
                     </ActionButton>
                   </div>
                 </div>

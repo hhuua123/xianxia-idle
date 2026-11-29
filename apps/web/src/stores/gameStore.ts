@@ -14,6 +14,7 @@ import {
   attemptRealmBreakthrough,
   createInitialPlayerState,
   keyedUniform,
+  SPIRIT_ELEMENTS,
   testSpiritRoots,
   upgradeSpiritArray,
   upgradeSpiritRoot,
@@ -25,6 +26,12 @@ import {
 /** 本地占位密钥（Phase 4 由服务端私有密钥替代） */
 const DEV_KEY_LOW = 0x1a2b3c4d;
 const DEV_KEY_HIGH = 0x5e6f7081;
+
+/** 灵根元素 ID → 中文名（展示文案用，不裸拼 ID） */
+const ELEMENT_NAMES: Record<ElementId, string> = SPIRIT_ELEMENTS.reduce(
+  (map, element) => ({ ...map, [element.id]: element.name }),
+  {} as Record<ElementId, string>,
+);
 
 export type TabId = 'cultivate' | 'cave' | 'sect' | 'map' | 'inventory';
 /** 修炼 Tab 内部子视图（GDD 五大主 Tab 未单列灵根，由修炼页承载） */
@@ -91,9 +98,12 @@ export const useGameStore = create<GameStore>()(
           return { ok: false, message: reasonText[result.reason ?? ''] ?? '不可测灵根' };
         }
         set({ player: result.nextState });
+        const affinityNames = result.detail.affinity
+          .map((el) => ELEMENT_NAMES[el])
+          .join('、');
         return {
           ok: true,
-          message: `测得先天亲和：${result.detail.affinity.join('、')} —— ${result.detail.fateRemark}`,
+          message: `测得先天亲和：${affinityNames} —— ${result.detail.fateRemark}`,
         };
       },
 
@@ -161,6 +171,7 @@ export const useGameStore = create<GameStore>()(
             invalid_pill_for_realm: '此丹药与此番渡劫不合',
             terminal_realm: '已是川国极致',
             cultivation_not_full: '修为未满，不可渡劫',
+            spirit_roots_untested: '须先测灵根，方可引气入体',
           };
           return { ok: false, message: reasonText[result.reason ?? ''] ?? '不可渡劫' };
         }

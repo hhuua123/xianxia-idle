@@ -49,7 +49,7 @@ export interface TickSummary {
   qiGained: number;
   /** 灵气池是否已满（溢出部分封存丢弃） */
   qiCapped: boolean;
-  /** 洞府是否触发「存粮耗尽 → 非灵田设施停产」 */
+  /** 结算后洞府停产状态（持续状态；恢复仅由洞府管理动作触发，复审 B1） */
   caveHalted: boolean;
   /** 洞府各资源增量（定点整数微单位；food 可为负） */
   resourcesGainedMicro: Record<ResourceId, number>;
@@ -169,9 +169,10 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   next.spiritQi = Math.min(qiTotal, qiPoolCapacity);
   const qiGained = next.spiritQi - state.spiritQi;
 
-  // —— 洞府五设施产出（灵粮为负且存粮耗尽则非灵田停产，分段结算见 cave.ts） ——
+  // —— 洞府五设施产出（复审 B1：停产为持续状态，恢复仅由管理动作触发） ——
   const caveSettlement = settleCaveProduction(state, appliedSeconds);
   next.resources = caveSettlement.resourcesAfter;
+  next.caveHalted = caveSettlement.halted;
 
   return {
     nextState: next,

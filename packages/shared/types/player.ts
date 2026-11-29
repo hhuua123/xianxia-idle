@@ -98,6 +98,12 @@ export interface PlayerState {
   resources: Record<ResourceId, number>;
   /** 洞府各设施当前灵仆数 */
   caveServants: Record<CaveFacilityId, number>;
+  /**
+   * 洞府停产状态（复审 B1）：灵粮耗尽时触发，非灵田设施停产并持续；
+   * 仅当玩家调整洞府人力（分配/一键配平/预设）使灵粮净产出 ≥ 0 后恢复。
+   * 恢复规则属确定性事件模型，结算结果不依赖调用方 tick 划分。
+   */
+  caveHalted: boolean;
   /** 上次同步的服务端时间戳（秒）：由同步服务写入，纯引擎严禁修改 */
   lastSyncAt: number;
 }

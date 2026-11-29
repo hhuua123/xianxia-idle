@@ -358,6 +358,10 @@ export function assignServants(
   const servantsBefore = state.caveServants[facility];
   const next = clonePlayerState(state);
   next.caveServants = { ...next.caveServants, [facility]: count };
+  // 复审 B1 恢复规则：调整人力使灵粮净产出 ≥ 0 时解除停产（GDD §4.1）
+  if (getFoodNetMicroPerSecond(next) >= 0) {
+    next.caveHalted = false;
+  }
   return {
     ok: true,
     nextState: next,
@@ -435,6 +439,8 @@ export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
 
   const next = clonePlayerState(state);
   next.caveServants = servants;
+  // 配平结果保证净产出 ≥ 0：解除停产（复审 B1 恢复规则）
+  next.caveHalted = false;
   return {
     ok: true,
     nextState: next,
@@ -471,6 +477,8 @@ export function applyCavePreset(state: PlayerState, presetType: string): ApplyCa
   }
   const next = clonePlayerState(state);
   next.caveServants = { ...preset.servants };
+  // 预设已校验灵粮净产出 ≥ 0：应用即解除停产（复审 B1 恢复规则）
+  next.caveHalted = false;
   return {
     ok: true,
     nextState: next,
@@ -557,7 +565,7 @@ export interface CaveSettlement {
   resourcesAfter: Record<ResourceId, number>;
   /** 本次结算各资源增量（微单位；food 可为负） */
   gainedMicro: Record<ResourceId, number>;
-  /** 是否发生「存粮耗尽 → 非灵田设施停产」 */
+  /** 结算后的停产状态（停产为持续状态，恢复仅由洞府管理动作触发） */
   halted: boolean;
 }
 
@@ -571,12 +579,17 @@ const ZERO_GAIN: Record<ResourceId, number> = {
 };
 
 /**
- * 结算 appliedSeconds（整数秒）内的洞府产出：
- * - 灵粮净产出 ≥ 0：全设施运转，所有收益精确无舍入；
- * - 净产出 < 0 且存粮足以覆盖整 tick：仍全速运转（净消耗从存粮扣，精确）；
- * - 净产出 < 0 且存粮中途耗尽：按「存粮耗尽时刻」分段——耗尽前全设施运转
- *   （分段收益经 Math.round 规整，尘埃损失 ≤ 1 微/事件且不随调用次数累计），
- *   耗尽后仅灵田运转，其余设施停产（GDD §4.1），halted 置 true。
+ * 结算 appliedSeconds（整数秒）内的洞府产出（复审 B1：停产/恢复为状态化确定性事件）。
+ *
+ * - 净产出 ≥ 0：全设施运转，整数秒收益精确无舍入；
+ * - 净产出 < 0：存粮以恒定亏速耗减，「存粮触零时刻」为确定性停产事件
+ *   （由状态解析，与调用方 tick 划分无关）——事件前全设施运转，事件后
+ *   仅灵田运转且 caveHalted 置为持续状态；
+ * - 停产状态持续到玩家调整洞府人力（assignServants / autoBalanceFood /
+ *   applyCavePreset）使灵粮净产出 ≥ 0 方才恢复（GDD §4.1「一键配平」
+ *   即为此设计）；停产期间灵田照常产出、存粮只增不减。
+ *
+ * 分段收益中仅停产事件边界存在浮点尘埃（≤1 微/事件，不随调用次数累计）。
  */
 export function settleCaveProduction(
   state: PlayerState,
@@ -584,7 +597,7 @@ export function settleCaveProduction(
 ): CaveSettlement {
   const gained: Record<ResourceId, number> = { ...ZERO_GAIN };
   const servants = state.caveServants;
-  let halted = false;
+  let halted = state.caveHalted;
 
   const farm = getFacilityConfig('farm');
   const farmRateMicro = servants.farm * facilityOutputMicroPerSecond(farm);
@@ -594,38 +607,37 @@ export function settleCaveProduction(
     consumeMicro += servants[facility.id] * facilityFoodMicroPerSecond(facility);
   }
 
-  const collectFullSpeed = (foodDeltaMicro: number): void => {
-    gained.food = foodDeltaMicro;
+  /** 全速段：各非灵田设施按秒产出（整数秒精确，事件边界经 round 规整） */
+  const collectNonFarm = (seconds: number): void => {
     for (const facility of CAVE_FACILITIES) {
       if (facility.id === 'farm') continue;
       const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
-      if (rateMicro > 0) gained[facility.output] = rateMicro * appliedSeconds;
+      if (rateMicro > 0) {
+        gained[facility.output] = Math.round(gained[facility.output] + rateMicro * seconds);
+      }
     }
   };
 
-  if (farmRateMicro >= consumeMicro) {
-    // 全速运转：整数 × 整数秒，精确无舍入
-    collectFullSpeed((farmRateMicro - consumeMicro) * appliedSeconds);
+  if (halted) {
+    // 停产持续：仅灵田运转，灵粮只增不减，等待玩家调整人力
+    gained.food = Math.round(farmRateMicro * appliedSeconds);
+  } else if (farmRateMicro >= consumeMicro) {
+    // 净产出 ≥ 0：全速运转，精确无舍入
+    gained.food = (farmRateMicro - consumeMicro) * appliedSeconds;
+    collectNonFarm(appliedSeconds);
   } else {
     const deficitMicro = consumeMicro - farmRateMicro;
     const boundarySeconds = state.resources.food / deficitMicro;
     if (boundarySeconds >= appliedSeconds) {
-      // 存粮足以覆盖整个 tick：仍全速运转（净消耗从存粮扣，精确）
-      collectFullSpeed(-(deficitMicro * appliedSeconds));
+      // 存粮足以覆盖整个 tick：全速运转，不触发停产
+      gained.food = -(deficitMicro * appliedSeconds);
+      collectNonFarm(appliedSeconds);
     } else {
-      // 存粮中途耗尽：非灵田设施停产，灵田独走
+      // 确定性停产事件：事件前全速（恰好耗尽全部存粮），事件后仅灵田
+      collectNonFarm(boundarySeconds);
+      const afterSeconds = appliedSeconds - boundarySeconds;
+      gained.food = Math.round(farmRateMicro * afterSeconds) - state.resources.food;
       halted = true;
-      for (const facility of CAVE_FACILITIES) {
-        if (facility.id === 'farm') continue;
-        const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
-        if (rateMicro > 0) {
-          gained[facility.output] = Math.round(rateMicro * boundarySeconds);
-        }
-      }
-      // 段 1 消耗掉全部存粮；段 2 仅灵田产出：food 净变化 = 段 2 产出 − 存粮
-      const afterDepletionSeconds = appliedSeconds - boundarySeconds;
-      gained.food =
-        Math.round(farmRateMicro * afterDepletionSeconds) - state.resources.food;
     }
   }
 

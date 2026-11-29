@@ -467,6 +467,100 @@ export type UpgradeSpiritRootReason =
   | 'max_stage'
   | 'insufficient_qi';
 
+/**
+ * 灵根升级计划（只读预览，复审 B3）：
+ * UI 展示费用/品阶/折扣/可升级性与实际升级共用同一份计算，
+ * 消除前端硬编码业务边界；全部字段由配置派生。
+ */
+export interface SpiritRootUpgradePlan {
+  readonly element: ElementId;
+  /** 当前沿 */
+  readonly stage: number;
+  readonly maxStage: number;
+  /** 已满阶 */
+  readonly atMaxStage: boolean;
+  /** 目标阶（满阶为 null） */
+  readonly nextStage: number | null;
+  /** 目标阶所属品阶 ID / 名称（满阶为 null） */
+  readonly nextGradeId: string | null;
+  readonly nextGradeName: string | null;
+  /** 基础灵气消耗（未折扣） */
+  readonly baseCost: number;
+  /** 先天亲和折扣是否生效（目标阶品阶 === 亲和规则品阶） */
+  readonly discountApplied: boolean;
+  /** 折扣率（文案用，由配置派生） */
+  readonly discountRate: number;
+  /** 折扣生效的品阶名称（文案用，如「下品」） */
+  readonly discountGradeName: string;
+  /** 实际灵气消耗（折扣后） */
+  readonly qiCost: number;
+  /** 当前灵气是否足够 */
+  readonly upgradeable: boolean;
+  /** 不可升级原因（null = 可升级或已满阶） */
+  readonly insufficientReason: UpgradeSpiritRootReason | null;
+  /** 展示用品阶名称（未觉醒显示下品） */
+  readonly displayGradeName: string;
+  /** 当前锋内进度格数（stageTo − stageFrom + 1，配置派生） */
+  readonly gradePips: number;
+  /** 当前锋内已点亮的格数 */
+  readonly gradePipsFilled: number;
+}
+
+/**
+ * 只读升级预览：与 upgradeSpiritRoot 共用同一费用/折扣计算，
+ * React 组件直接消费本结果，严禁在 UI 内另行推演业务数值。
+ */
+export function getSpiritRootUpgradePlan(
+  state: PlayerState,
+  element: ElementId,
+): SpiritRootUpgradePlan {
+  const stage = state.spiritRoots.stages[element] ?? 0;
+  const atMaxStage = stage >= MAX_SPIRIT_ROOT_STAGE;
+  const nextStage = atMaxStage ? null : stage + 1;
+  const baseCost = atMaxStage ? 0 : UPGRADE_QI_COST_BY_STAGE[nextStage ?? 0];
+  const nextGrade = nextStage === null ? null : getSpiritGradeOfStage(nextStage);
+  const hasAffinity = state.spiritRoots.affinity.includes(element);
+  const discountApplied =
+    !atMaxStage && hasAffinity && nextGrade !== null && nextGrade.id === AFFINITY_CONFIG.gradeId;
+  const qiCost = discountApplied
+    ? Math.round(baseCost * (1 - AFFINITY_CONFIG.discountRate))
+    : baseCost;
+  const insufficientReason: UpgradeSpiritRootReason | null = atMaxStage
+    ? 'max_stage'
+    : state.spiritQi < qiCost
+      ? 'insufficient_qi'
+      : null;
+  const discountGradeName =
+    SPIRIT_GRADES.find((g) => g.id === AFFINITY_CONFIG.gradeId)?.name ?? '';
+  // 展示品阶：未觉醒（0 阶）以下品第 0 格呈现
+  const displayGrade = getSpiritGradeOfStage(Math.max(stage, 1));
+  const gradePips = displayGrade ? displayGrade.stageTo - displayGrade.stageFrom + 1 : 0;
+  const gradePipsFilled =
+    displayGrade && stage >= displayGrade.stageFrom
+      ? stage - displayGrade.stageFrom + 1
+      : 0;
+
+  return {
+    element,
+    stage,
+    maxStage: MAX_SPIRIT_ROOT_STAGE,
+    atMaxStage,
+    nextStage,
+    nextGradeId: nextGrade?.id ?? null,
+    nextGradeName: nextGrade?.name ?? null,
+    baseCost,
+    discountApplied,
+    discountRate: AFFINITY_CONFIG.discountRate,
+    discountGradeName,
+    qiCost,
+    upgradeable: !atMaxStage && state.spiritQi >= qiCost,
+    insufficientReason,
+    displayGradeName: displayGrade?.name ?? '',
+    gradePips,
+    gradePipsFilled,
+  };
+}
+
 export interface UpgradeSpiritRootResult {
   ok: boolean;
   nextState: PlayerState;
@@ -485,6 +579,7 @@ export interface UpgradeSpiritRootResult {
 
 /**
  * 消耗灵气升级一行灵根（GDD §3.1）：
+ * - 费用/折扣/品阶判定与 getSpiritRootUpgradePlan 共用同一计算（复审 B3）；
  * - 先天亲和行在下品（1–10 阶）享 -15% 灵气折扣（四舍五入到整数），
  *   跨入中品（11 阶起）折扣完全抹平；
  * - 灵气不足时拒绝受理。
@@ -493,41 +588,33 @@ export function upgradeSpiritRoot(
   state: PlayerState,
   element: ElementId,
 ): UpgradeSpiritRootResult {
-  const stage = state.spiritRoots.stages[element];
-  if (stage === undefined) {
+  if (state.spiritRoots.stages[element] === undefined) {
     return { ok: false, nextState: state, reason: 'unknown_element' };
   }
-  if (stage >= MAX_SPIRIT_ROOT_STAGE) {
+  // 与 UI 预览共用同一份计划计算
+  const plan = getSpiritRootUpgradePlan(state, element);
+  if (plan.atMaxStage) {
     return { ok: false, nextState: state, reason: 'max_stage' };
   }
-  const nextStage = stage + 1;
-  const baseCost = UPGRADE_QI_COST_BY_STAGE[nextStage];
-  const grade = getSpiritGradeOfStage(nextStage);
-  const hasAffinity = state.spiritRoots.affinity.includes(element);
-  const discountApplied =
-    hasAffinity && grade !== null && grade.id === AFFINITY_CONFIG.gradeId;
-  const qiCost = discountApplied
-    ? Math.round(baseCost * (1 - AFFINITY_CONFIG.discountRate))
-    : baseCost;
-  if (state.spiritQi < qiCost) {
+  if (!plan.upgradeable || plan.nextStage === null) {
     return { ok: false, nextState: state, reason: 'insufficient_qi' };
   }
 
   const next = clonePlayerState(state);
-  next.spiritQi -= qiCost;
+  next.spiritQi -= plan.qiCost;
   next.spiritRoots = {
     ...next.spiritRoots,
-    stages: { ...next.spiritRoots.stages, [element]: nextStage },
+    stages: { ...next.spiritRoots.stages, [element]: plan.nextStage },
   };
   return {
     ok: true,
     nextState: next,
     detail: {
       element,
-      stageBefore: stage,
-      stageAfter: nextStage,
-      qiCost,
-      discountApplied,
+      stageBefore: plan.stage,
+      stageAfter: plan.nextStage,
+      qiCost: plan.qiCost,
+      discountApplied: plan.discountApplied,
       resonanceAfter: getSpiritResonance(next),
     },
   };

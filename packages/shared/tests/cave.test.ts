@@ -428,3 +428,118 @@ describe('settleCaveProduction / applyTimeTick：洞府时间结算', () => {
     expect(settlement.halted).toBe(false);
   });
 });
+
+describe('洞府停产/恢复语义（复审 B1：结果不依赖 tick 划分）', () => {
+  const FARM_MICRO = facilityOutputMicroPerSecond(getFacilityConfig('farm'));
+  const FOOD_MICRO = facilityFoodMicroPerSecond(getFacilityConfig('forest'));
+  const FOREST_MICRO = facilityOutputMicroPerSecond(getFacilityConfig('forest'));
+
+  /** 复审反例初态：灵田 1 人、林场 3 人、存粮 0（净亏 345,600 微/秒） */
+  function reviewReproState(): PlayerState {
+    return servantsState({ farm: 1, forest: 3 });
+  }
+
+  it('复审 B1 反例：一次 10 秒 === 十次 1 秒（含停产标志，逐资源严格相等）', () => {
+    const whole = applyTimeTick(reviewReproState(), 10);
+    let state = reviewReproState();
+    let summaryFood = 0;
+    for (let i = 0; i < 10; i += 1) {
+      const tick = applyTimeTick(state, 1);
+      summaryFood += tick.summary.resourcesGainedMicro.food;
+      state = tick.nextState;
+    }
+    // 单批：耗尽事件在 t=0，整段灵田独走；分批：首个 1 秒触发事件后持续停产
+    expect(whole.summary.resourcesGainedMicro.food).toBe(FARM_MICRO * 10);
+    expect(whole.nextState.resources.food).toBe(FARM_MICRO * 10);
+    expect(state.resources).toEqual(whole.nextState.resources);
+    expect(summaryFood).toBe(whole.summary.resourcesGainedMicro.food);
+    expect(state.caveHalted).toBe(true);
+    expect(whole.nextState.caveHalted).toBe(true);
+    expect(whole.summary.caveHalted).toBe(true);
+    // 林场全程停产
+    expect(whole.nextState.resources.wood).toBe(0);
+    expect(state.resources.wood).toBe(0);
+  });
+
+  it('停产为持续状态：调整人力前灵田独走、林场零产出', () => {
+    const halted = { ...reviewReproState(), caveHalted: true };
+    const { nextState, summary } = applyTimeTick(halted, 3600);
+    expect(summary.resourcesGainedMicro.food).toBe(FARM_MICRO * 3600);
+    expect(summary.resourcesGainedMicro.wood).toBe(0);
+    expect(nextState.caveHalted).toBe(true);
+    expect(nextState.resources.wood).toBe(0);
+  });
+
+  it('一键配平 / 预设解除停产，下一 tick 恢复全速', () => {
+    const halted = { ...reviewReproState(), caveHalted: true };
+    const balanced = applyCavePreset(halted, 'balanced');
+    expect(balanced.nextState.caveHalted).toBe(false);
+    const resumed = applyTimeTick(balanced.nextState, 3600);
+    expect(resumed.summary.caveHalted).toBe(false);
+    expect(resumed.summary.resourcesGainedMicro.wood).toBeGreaterThan(0);
+
+    const viaAuto = autoBalanceFood(halted);
+    expect(viaAuto.nextState.caveHalted).toBe(false);
+    expect(getFoodNetMicroPerSecond(viaAuto.nextState)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('手动分配的恢复语义：净产出 ≥ 0 解除停产，仍为负则保持停产', () => {
+    const halted = { ...reviewReproState(), caveHalted: true };
+    // 削减林场至 1 人：净产出 691200 − 345600 ≥ 0 → 恢复
+    const fixed = assignServants(halted, 'forest', 1);
+    expect(fixed.ok).toBe(true);
+    expect(fixed.nextState.caveHalted).toBe(false);
+    // 反向增加林场至 4 人：仍为负 → 保持停产
+    const worse = assignServants(halted, 'forest', 4);
+    expect(worse.ok).toBe(true);
+    expect(worse.nextState.caveHalted).toBe(true);
+  });
+
+  it('存粮恰好耗尽（事件落在整 tick 边界）：分批与整批最终状态一致', () => {
+    // 灵田 0 人、林场 1 人：存粮恰好 3600 秒耗尽
+    const base = servantsState({ forest: 1 });
+    const state = { ...base, resources: { ...base.resources, food: FOOD_MICRO * 3600 } };
+    const whole = applyTimeTick(state, 7200);
+    const splits: number[][] = [[3600, 3600], [1800, 1800, 3600]];
+    for (const split of splits) {
+      let current = state;
+      for (const seconds of split) {
+        current = applyTimeTick(current, seconds).nextState;
+      }
+      expect(current.resources).toEqual(whole.nextState.resources);
+      expect(current.caveHalted).toBe(whole.nextState.caveHalted);
+    }
+    expect(whole.nextState.caveHalted).toBe(true);
+    expect(whole.nextState.resources.wood).toBe(FOREST_MICRO * 3600);
+    expect(whole.nextState.resources.food).toBe(0);
+  });
+
+  it('净产出恰好为零：永不停产，分批与整批一致', () => {
+    // 灵田 1 人（+691,200）对冲林场 2 人（−2×345,600）：净产出恰为 0
+    const state = servantsState({ farm: 1, forest: 2 });
+    const whole = applyTimeTick(state, 7200);
+    expect(whole.summary.caveHalted).toBe(false);
+    expect(whole.nextState.caveHalted).toBe(false);
+    expect(whole.summary.resourcesGainedMicro.food).toBe(0);
+    let current = state;
+    for (const seconds of [1800, 5400]) {
+      current = applyTimeTick(current, seconds).nextState;
+    }
+    expect(current.resources).toEqual(whole.nextState.resources);
+    expect(current.caveHalted).toBe(false);
+  });
+
+  it('无灵田且存粮为 0：立即停产且存粮保持归零，分批与整批一致', () => {
+    const state = servantsState({ forest: 2 });
+    const whole = applyTimeTick(state, 7200);
+    expect(whole.summary.caveHalted).toBe(true);
+    expect(whole.nextState.resources.food).toBe(0);
+    expect(whole.nextState.resources.wood).toBe(0);
+    let current = state;
+    for (let i = 0; i < 12; i += 1) {
+      current = applyTimeTick(current, 600).nextState;
+    }
+    expect(current.resources).toEqual(whole.nextState.resources);
+    expect(current.caveHalted).toBe(true);
+  });
+});

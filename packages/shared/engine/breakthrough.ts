@@ -83,6 +83,7 @@ export interface BreakthroughActionResult {
     | 'not_ready_for_mid_stage'
     | 'not_ready_for_realm_breakthrough'
     | 'terminal_realm'
+    | 'spirit_roots_untested' // 凡人引气入体前置：必须先完成测灵根（复审 B2）
     | 'missing_rng_params' // 渡劫缺失权威随机值（authoritativeRoll）
     | 'invalid_rng_params' // 权威随机值非法（非有限实数或不在 [0, 1)）
     | 'invalid_pill_for_realm'
@@ -192,6 +193,12 @@ export function attemptRealmBreakthrough(
   const toRealmId = realm.nextRealmId;
   if (!toRealmId) {
     return { ok: false, nextState: state, reason: 'terminal_realm' };
+  }
+
+  // —— 凡人 → 锻体前置：必须先测灵根（GDD 凡人期测灵根，复审 B2） ——
+  // 仅作用于首次大境界直通；后续境界的渡劫不受此前置拦截。
+  if (status.kind === 'realm-instant' && state.spiritRoots.fateRemark === '') {
+    return { ok: false, nextState: state, reason: 'spirit_roots_untested' };
   }
 
   // —— 2. 权威随机值校验：仅渡劫路径必须显式携带（凡人直通免随机） ——
