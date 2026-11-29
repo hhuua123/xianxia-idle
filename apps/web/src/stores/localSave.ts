@@ -3,6 +3,9 @@
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
   SECT_IDS,
+  validEventState,
+  createInitialFairPurchases,
+  createInitialTrials,
   SKILLS,
   createInitialNatalArtifact,
   createInitialMapProgress,
@@ -34,7 +37,7 @@ export interface LocalSave {
   savedAtMs: number;
   pendingMs: number;
   devNonce: number;
-  /** 旧入口兼容的只读投影；schema6持久化仅以 player.inventory 为准。 */
+  /** 旧入口兼容的只读投影；schema7持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -55,6 +58,8 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   const candidate = {
     ...raw,
     cultivationBuff: null,
+    fairPurchases: createInitialFairPurchases(),
+    trials: createInitialTrials(),
     natalArtifact: createInitialNatalArtifact(),
     companions: { owned: [], activeIds: [] },
     daoCodex: [],
@@ -70,6 +75,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   try {
     if (
       !validInventoryState(p) ||
+      !validEventState(p) ||
       !validSectState(raw.sect) ||
       !validLoadoutState(p) ||
       !validMapState(p)
@@ -175,6 +181,23 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const value = localStorage.getItem(LOCAL_SAVE_KEY);
     if (!value) return {};
     let raw: unknown = JSON.parse(value);
+    if (
+      record(raw) &&
+      [1, 2, 3, 4, 5, 6].includes(raw.schemaVersion as number) &&
+      record(raw.player) &&
+      raw.player.fairPurchases === undefined &&
+      raw.player.trials === undefined
+    ) {
+      raw = {
+        ...raw,
+        player: {
+          ...raw.player,
+          fairPurchases: createInitialFairPurchases(),
+          trials: createInitialTrials(),
+        },
+      };
+    }
+
     if (
       record(raw) &&
       [1, 2, 3, 4, 5].includes(raw.schemaVersion as number) &&
@@ -346,7 +369,7 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const player = migratedPlayer ?? (record(raw) ? raw.player : undefined);
     if (
       !record(raw) ||
-      ![1, 2, 3, 4, 5, 6].includes(raw.schemaVersion as number) ||
+      ![1, 2, 3, 4, 5, 6, 7].includes(raw.schemaVersion as number) ||
       !validLocalPlayer(player) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
@@ -372,8 +395,13 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v5`)
     )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v5`, value);
-    if (raw.schemaVersion !== 6 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v6`))
+    if (
+      [1, 2, 3, 4, 5].includes(raw.schemaVersion as number) &&
+      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v6`)
+    )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v6`, value);
+    if (raw.schemaVersion !== 7 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v7`))
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v7`, value);
     preserveUnreadableSave = false;
     return {
       save: {
@@ -398,7 +426,7 @@ export function writeLocalSave(save: LocalSave): string | null {
   if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
   try {
     const { pills: _legacyProjection, ...persisted } = save;
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 6, ...persisted }));
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 7, ...persisted }));
     return null;
   } catch {
     return '本地保存失败，请检查浏览器存储空间与隐私设置，当前进度仍在内存中。';

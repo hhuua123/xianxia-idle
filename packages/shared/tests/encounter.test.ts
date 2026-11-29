@@ -136,7 +136,7 @@ describe('T1.3 闭关奇遇', () => {
     expect(result.summary.cultivationAppliedMicro).toBe(
       10 * expPerLayerMicro(getRealmConfig('mortal')),
     );
-    expect(result.summary.cultivationGainedMicro).toBe(800 * 86400);
+    expect(result.summary.cultivationGainedMicro).toBe(800 * (86400 + 3 * 7200));
     expect(result.summary.lifespanConsumedYears).toBe(12);
     expect(result.summary.lifespanRemainingYears).toBe(52);
   });

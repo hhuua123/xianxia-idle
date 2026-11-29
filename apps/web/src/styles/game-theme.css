@@ -1567,3 +1567,25 @@ input {
  .neishi-tabs>.seal-button { flex-basis:calc(50% - .5rem); }
  .growth-recipe-list>.seal-button { flex:1 1 calc(50% - .6rem); }
 }
+
+/* 天时玉签与川国试炼，复用古籍画框，仅以墨线组织长卷内容。 */
+.cycle-hud { grid-column:1/-1;display:flex;justify-content:flex-end; }
+.cycle-hud>.seal-button { padding:.4rem .65rem;min-height:44px; }
+.cycle-hud .seal-badge { border:0;box-shadow:none;color:inherit;background:transparent; }
+.event-heading { display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap; }
+.event-heading h2 { font:1.3rem var(--font-scroll); }
+.event-heading h3 { font:1rem/1.8 var(--font-scroll); }
+.event-heading img { width:40px;height:40px;object-fit:contain; }
+.event-goods,.event-trial-list,.portal-requirements { list-style:none;padding:0;margin:1rem 0 0;font-variant-numeric:tabular-nums; }
+.event-goods>li,.portal-requirements>li { display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;border-top:1px solid var(--border-subtle); }
+.event-goods h3 { font:1rem/1.8 var(--font-scroll); }
+.event-goods p { font-size:.8rem;color:var(--text-secondary); }
+.event-goods .seal-button { flex-shrink:0;min-height:44px; }
+.event-trial-list>li { padding:1.2rem 0;border-top:1px solid var(--border-subtle); }
+.event-trial-list>li>.seal-button { margin-top:.75rem;min-height:44px; }
+.event-trial-list>li.trial-next { border-top-color:var(--accent-gold); }
+.portal-requirements>li { font:.95rem/1.8 var(--font-scroll); }
+@media(max-width:600px) {
+ .cycle-hud { justify-content:flex-start; }.cycle-hud>.seal-button { font-size:.75rem; }
+ .event-heading h2 {font-size:1.15rem;}.event-goods>li {gap:.5rem;}.event-goods h3 {font-size:.9rem;}
+}

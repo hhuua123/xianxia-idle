@@ -1,0 +1,54 @@
+{
+  "periodYears": 12,
+  "calmYears": 9,
+  "alchemyPatternedBonus": 0.15,
+  "spiritTideMultiplier": 2,
+  "order": [
+    {
+      "id": "alchemy_day",
+      "name": "丹火吉日",
+      "description": "地火澄明，丹纹极品率额外提升15个百分点。"
+    },
+    {
+      "id": "spirit_tide",
+      "name": "灵气潮汐",
+      "description": "天地灵息奔涌，打坐修为与悟道丹收益翻倍。"
+    },
+    {
+      "id": "tianchuan_fair",
+      "name": "天川易宝会",
+      "description": "商盟开库，限量高阶货物每期独立限购。"
+    }
+  ],
+  "fairItems": [
+    {
+      "itemId": "manual_star_chart",
+      "price": 360,
+      "limit": 1,
+      "quantity": 1
+    },
+    {
+      "itemId": "refined_herb",
+      "price": 100,
+      "limit": 5,
+      "quantity": 3
+    },
+    {
+      "itemId": "pill_ningying",
+      "price": 500,
+      "limit": 1,
+      "quantity": 1
+    },
+    {
+      "itemId": "longevity_yuanying",
+      "price": 600,
+      "limit": 1,
+      "quantity": 1
+    }
+  ],
+  "debug": {
+    "jindanRank": 3,
+    "yuanyingRank": 4,
+    "spiritStones": 50000
+  }
+}

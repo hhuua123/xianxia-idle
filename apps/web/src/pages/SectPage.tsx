@@ -1,3 +1,4 @@
+import { TrialPanel } from '../components/events/WorldPanels';
 import { SectWorkshop, MaterialPanel } from '../components/growth/PreservationPanels';
 import { useState } from 'react';
 import {
@@ -292,17 +293,7 @@ export function SectPage() {
           <MaterialPanel mode="donate" />
           <SectWorkshop kind="pill" />
           <SectWorkshop kind="gear" />
-          <div className="sect-coming-buildings">
-            {SECT_CONFIG.buildingPreviews.map((b) => (
-              <ScrollCard key={b.name} className="sect-building">
-                <h2>{b.name}</h2>
-                <SealBadge variant="ink">
-                  {SECT_RANKS[b.rank].name} · {getRealmConfig(b.realmId).name}
-                </SealBadge>
-                <p className="sect-intro">{b.description}</p>
-              </ScrollCard>
-            ))}
-          </div>
+          <TrialPanel kind="forbidden" />
           <SealButton variant="cinnabar" className="w-full" onClick={() => setBetrayOpen(true)}>
             叛离{current.name}
           </SealButton>

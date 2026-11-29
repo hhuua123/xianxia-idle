@@ -1,3 +1,4 @@
+import type { FairPurchases, TrialsState } from './events';
 import type { NatalArtifactState, CompanionsState } from './growth';
 import type { StaminaState, MapProgress } from './map';
 /**
@@ -156,6 +157,8 @@ export interface SkillsState {
   passiveSkillIds: string[];
 }
 export interface PlayerState {
+  fairPurchases: FairPurchases;
+  trials: TrialsState;
   natalArtifact: NatalArtifactState;
   companions: CompanionsState;
   daoCodex: string[];

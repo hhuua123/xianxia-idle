@@ -1,3 +1,4 @@
+import { TrialPanel, FairPanel, PortalPanel } from '../components/events/WorldPanels';
 import { useEffect, useState } from 'react';
 import {
   MAP_CONFIG,
@@ -61,7 +62,9 @@ export function MapPage() {
     setTab = useGameStore((s) => s.setActiveTab),
     setNeishi = useGameStore((s) => s.setNeishiView);
   const pending = player.mapProgress.pendingSecretEncounter;
-  const [view, setView] = useState<'atlas' | 'city' | 'secret'>(pending ? 'secret' : 'atlas'),
+  const [view, setView] = useState<'atlas' | 'city' | 'secret' | 'tower' | 'arena'>(
+      pending ? 'secret' : 'atlas',
+    ),
     [realmId, setRealmId] = useState<SecretRealmId>(pending?.realmId ?? SECRET_REALMS[0].id),
     [notice, setNotice] = useState(''),
     [preview, setPreview] = useState(''),
@@ -123,7 +126,17 @@ export function MapPage() {
   return (
     <div className="map-page space-y-5">
       <div className="game-page-title">
-        <h1>{view === 'atlas' ? '川国舆图' : view === 'city' ? '天川主城' : cfg.name}</h1>
+        <h1>
+          {view === 'atlas'
+            ? '川国舆图'
+            : view === 'city'
+              ? '天川主城'
+              : view === 'tower'
+                ? '问鼎碑'
+                : view === 'arena'
+                  ? '论剑台'
+                  : cfg.name}
+        </h1>
         <SealBadge variant="gold">大川修真国</SealBadge>
       </div>
       {view !== 'atlas' && (
@@ -181,7 +194,7 @@ export function MapPage() {
                     if (secret) goSecret(secret.id);
                     else if (node.kind === 'city') setView('city');
                     else if (node.kind === 'sect') setTab('sect');
-                    else setPreview(`${node.name} · ${node.preview}`);
+                    else setView(node.id === 'wending' ? 'tower' : 'arena');
                   }}
                 >
                   {node.badge && <img src={node.badge} alt="" />}
@@ -193,7 +206,7 @@ export function MapPage() {
                         : `${p.exploration}/${MAP_CONFIG.explorationMax}${p.bossDefeated ? ' · 通关' : ''}`}
                     </small>
                   )}
-                  {node.kind === 'trial' && <small>Phase 3</small>}
+                  {node.kind === 'trial' && <small>巅峰试炼</small>}
                 </SealButton>
               );
             })}
@@ -211,6 +224,7 @@ export function MapPage() {
           </ScrollCard>
         </>
       )}
+      {(view === 'tower' || view === 'arena') && <TrialPanel kind={view} />}
       {view === 'city' && (
         <>
           <ScrollCard variant="jade">
@@ -255,6 +269,10 @@ export function MapPage() {
                         setNeishi('inventory');
                         setTab('inventory');
                       } else if (n.action === 'sect') setTab('sect');
+                      else if (room.id === 'ruins')
+                        document
+                          .getElementById('portal-place')
+                          ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
                       else setPreview(n.text);
                     }}
                   >
@@ -264,6 +282,12 @@ export function MapPage() {
               ))}
             </ul>
           </ScrollCard>
+          {(room.id === 'gate' || room.id === 'market') && <FairPanel />}
+          {room.id === 'ruins' && (
+            <div id="portal-place">
+              <PortalPanel />
+            </div>
+          )}
           {wanderer && (
             <ScrollCard variant="gold">
               <div className="game-page-title">

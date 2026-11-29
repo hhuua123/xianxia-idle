@@ -199,7 +199,46 @@ export function DevDebugger() {
             {(MAP_CONFIG.stamina.carryNumerator / MAP_CONFIG.stamina.carryDenominator) * 100}%
             储蓄壶）
           </SealButton>
-          <SealButton variant="gold" className="w-full" onClick={()=>{store.debugGrowthStart();setNotice('已准备筑基真传、养成材料与灵兽契约');}}>筑基真传与养成材料</SealButton>
+          <SealButton
+            variant="gold"
+            className="w-full"
+            onClick={() => {
+              store.debugGrowthStart();
+              setNotice('已准备筑基真传、养成材料与灵兽契约');
+            }}
+          >
+            筑基真传与养成材料
+          </SealButton>
+          <SealButton
+            variant="gold"
+            className="w-full"
+            onClick={() => {
+              store.debugNextCycle();
+              setNotice('已跳至下一绽放起点；仅调试年龄，不发放跳时收益。');
+            }}
+          >
+            快速跳至下一天象周期
+          </SealButton>
+          <SealButton
+            variant="jade"
+            className="w-full"
+            onClick={() => {
+              store.debugTrialRealm('jindan');
+              setNotice('已准备金丹执事与试炼灵石。');
+            }}
+          >
+            升至金丹初期
+          </SealButton>
+          <SealButton
+            variant="jade"
+            className="w-full"
+            onClick={() => {
+              store.debugTrialRealm('yuanying');
+              setNotice('已准备元婴初期与试炼灵石。');
+            }}
+          >
+            升至元婴初期
+          </SealButton>
           <SealButton
             variant="ink"
             className="w-full"

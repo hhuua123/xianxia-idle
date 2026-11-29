@@ -1,0 +1,1028 @@
+{
+  "forbidden": {
+    "requiredRealm": "jindan",
+    "minRank": 3,
+    "floors": [
+      {
+        "floor": 1,
+        "enemy": {
+          "name": "守炉铜人",
+          "stats": {
+            "health": 1300.0,
+            "attack": 156.0,
+            "spirit": 390.0,
+            "qiRecovery": 52.0,
+            "physicalResist": 52.0,
+            "magicResist": 52.0,
+            "crit": 2.6,
+            "accuracy": 46.8,
+            "critResist": 1.04,
+            "evade": 2.08,
+            "speed": 130.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 90,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 1
+            },
+            {
+              "itemId": "refined_iron",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "floor": 2,
+        "enemy": {
+          "name": "玄木长老影",
+          "stats": {
+            "health": 1600.0,
+            "attack": 192.0,
+            "spirit": 480.0,
+            "qiRecovery": 64.0,
+            "physicalResist": 64.0,
+            "magicResist": 64.0,
+            "crit": 3.2,
+            "accuracy": 57.6,
+            "critResist": 1.28,
+            "evade": 2.56,
+            "speed": 160.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 180,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 2
+            },
+            {
+              "itemId": "refined_iron",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "floor": 3,
+        "enemy": {
+          "name": "霜衣守关人",
+          "stats": {
+            "health": 1900.0,
+            "attack": 228.0,
+            "spirit": 570.0,
+            "qiRecovery": 76.0,
+            "physicalResist": 76.0,
+            "magicResist": 76.0,
+            "crit": 3.8,
+            "accuracy": 68.4,
+            "critResist": 1.52,
+            "evade": 3.04,
+            "speed": 190.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 270,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 3
+            },
+            {
+              "itemId": "refined_iron",
+              "quantity": 3
+            }
+          ]
+        }
+      },
+      {
+        "floor": 4,
+        "enemy": {
+          "name": "赤霄剑影",
+          "stats": {
+            "health": 2200.0,
+            "attack": 264.0,
+            "spirit": 660.0,
+            "qiRecovery": 88.0,
+            "physicalResist": 88.0,
+            "magicResist": 88.0,
+            "crit": 4.4,
+            "accuracy": 79.2,
+            "critResist": 1.76,
+            "evade": 3.52,
+            "speed": 220.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 360,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 4
+            },
+            {
+              "itemId": "refined_iron",
+              "quantity": 4
+            }
+          ]
+        }
+      },
+      {
+        "floor": 5,
+        "enemy": {
+          "name": "镇岳古傀",
+          "stats": {
+            "health": 2500.0,
+            "attack": 300.0,
+            "spirit": 750.0,
+            "qiRecovery": 100.0,
+            "physicalResist": 100.0,
+            "magicResist": 100.0,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 250.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 450,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 5
+            },
+            {
+              "itemId": "refined_iron",
+              "quantity": 5
+            },
+            {
+              "itemId": "manual_star_chart",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "floor": 6,
+        "enemy": {
+          "name": "界域镇守",
+          "stats": {
+            "health": 2800.0,
+            "attack": 336.0,
+            "spirit": 840.0,
+            "qiRecovery": 112.0,
+            "physicalResist": 112.0,
+            "magicResist": 112.0,
+            "crit": 5.6,
+            "accuracy": 100.8,
+            "critResist": 2.24,
+            "evade": 4.48,
+            "speed": 280.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 540,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 6
+            },
+            {
+              "itemId": "refined_iron",
+              "quantity": 6
+            },
+            {
+              "itemId": "dajin_token",
+              "quantity": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tower": {
+    "requiredRealm": "body",
+    "dailySpiritStonesPerFloor": 12,
+    "milestoneEvery": 5,
+    "floors": [
+      {
+        "floor": 1,
+        "enemy": {
+          "name": "第1层守碑人",
+          "stats": {
+            "health": 130.0,
+            "attack": 15.6,
+            "spirit": 39.0,
+            "qiRecovery": 5.2,
+            "physicalResist": 5.2,
+            "magicResist": 5.2,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 13.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 2,
+        "enemy": {
+          "name": "第2层守碑人",
+          "stats": {
+            "health": 145.0,
+            "attack": 17.4,
+            "spirit": 43.5,
+            "qiRecovery": 5.8,
+            "physicalResist": 5.8,
+            "magicResist": 5.8,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 14.5
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 3,
+        "enemy": {
+          "name": "第3层守碑人",
+          "stats": {
+            "health": 160.0,
+            "attack": 19.2,
+            "spirit": 48.0,
+            "qiRecovery": 6.4,
+            "physicalResist": 6.4,
+            "magicResist": 6.4,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 16.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 4,
+        "enemy": {
+          "name": "第4层守碑人",
+          "stats": {
+            "health": 175.0,
+            "attack": 21.0,
+            "spirit": 52.5,
+            "qiRecovery": 7.0,
+            "physicalResist": 7.0,
+            "magicResist": 7.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 17.5
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 5,
+        "enemy": {
+          "name": "第5层守碑人",
+          "stats": {
+            "health": 190.0,
+            "attack": 22.8,
+            "spirit": 57.0,
+            "qiRecovery": 7.6,
+            "physicalResist": 7.6,
+            "magicResist": 7.6,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 19.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 125,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "floor": 6,
+        "enemy": {
+          "name": "第6层守碑人",
+          "stats": {
+            "health": 260.0,
+            "attack": 31.2,
+            "spirit": 78.0,
+            "qiRecovery": 10.4,
+            "physicalResist": 10.4,
+            "magicResist": 10.4,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 26.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 7,
+        "enemy": {
+          "name": "第7层守碑人",
+          "stats": {
+            "health": 290.0,
+            "attack": 34.8,
+            "spirit": 87.0,
+            "qiRecovery": 11.6,
+            "physicalResist": 11.6,
+            "magicResist": 11.6,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 29.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 8,
+        "enemy": {
+          "name": "第8层守碑人",
+          "stats": {
+            "health": 320.0,
+            "attack": 38.4,
+            "spirit": 96.0,
+            "qiRecovery": 12.8,
+            "physicalResist": 12.8,
+            "magicResist": 12.8,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 32.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 9,
+        "enemy": {
+          "name": "第9层守碑人",
+          "stats": {
+            "health": 350.0,
+            "attack": 42.0,
+            "spirit": 105.0,
+            "qiRecovery": 14.0,
+            "physicalResist": 14.0,
+            "magicResist": 14.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 35.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 10,
+        "enemy": {
+          "name": "第10层守碑人",
+          "stats": {
+            "health": 380.0,
+            "attack": 45.6,
+            "spirit": 114.0,
+            "qiRecovery": 15.2,
+            "physicalResist": 15.2,
+            "magicResist": 15.2,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 38.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 250,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "floor": 11,
+        "enemy": {
+          "name": "第11层守碑人",
+          "stats": {
+            "health": 650.0,
+            "attack": 78.0,
+            "spirit": 195.0,
+            "qiRecovery": 26.0,
+            "physicalResist": 26.0,
+            "magicResist": 26.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 65.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 12,
+        "enemy": {
+          "name": "第12层守碑人",
+          "stats": {
+            "health": 725.0,
+            "attack": 87.0,
+            "spirit": 217.5,
+            "qiRecovery": 29.0,
+            "physicalResist": 29.0,
+            "magicResist": 29.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 72.5
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 13,
+        "enemy": {
+          "name": "第13层守碑人",
+          "stats": {
+            "health": 800.0,
+            "attack": 96.0,
+            "spirit": 240.0,
+            "qiRecovery": 32.0,
+            "physicalResist": 32.0,
+            "magicResist": 32.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 80.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 14,
+        "enemy": {
+          "name": "第14层守碑人",
+          "stats": {
+            "health": 875.0,
+            "attack": 105.0,
+            "spirit": 262.5,
+            "qiRecovery": 35.0,
+            "physicalResist": 35.0,
+            "magicResist": 35.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 87.5
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 15,
+        "enemy": {
+          "name": "第15层守碑人",
+          "stats": {
+            "health": 950.0,
+            "attack": 114.0,
+            "spirit": 285.0,
+            "qiRecovery": 38.0,
+            "physicalResist": 38.0,
+            "magicResist": 38.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 95.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 375,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 3
+            }
+          ]
+        }
+      },
+      {
+        "floor": 16,
+        "enemy": {
+          "name": "第16层守碑人",
+          "stats": {
+            "health": 1625.0,
+            "attack": 195.0,
+            "spirit": 487.5,
+            "qiRecovery": 65.0,
+            "physicalResist": 65.0,
+            "magicResist": 65.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 162.5
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 17,
+        "enemy": {
+          "name": "第17层守碑人",
+          "stats": {
+            "health": 1812.5,
+            "attack": 217.5,
+            "spirit": 543.75,
+            "qiRecovery": 72.5,
+            "physicalResist": 72.5,
+            "magicResist": 72.5,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 181.25
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 18,
+        "enemy": {
+          "name": "第18层守碑人",
+          "stats": {
+            "health": 2000.0,
+            "attack": 240.0,
+            "spirit": 600.0,
+            "qiRecovery": 80.0,
+            "physicalResist": 80.0,
+            "magicResist": 80.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 200.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 19,
+        "enemy": {
+          "name": "第19层守碑人",
+          "stats": {
+            "health": 2187.5,
+            "attack": 262.5,
+            "spirit": 656.25,
+            "qiRecovery": 87.5,
+            "physicalResist": 87.5,
+            "magicResist": 87.5,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 218.75
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        }
+      },
+      {
+        "floor": 20,
+        "enemy": {
+          "name": "第20层守碑人",
+          "stats": {
+            "health": 2375.0,
+            "attack": 285.0,
+            "spirit": 712.5,
+            "qiRecovery": 95.0,
+            "physicalResist": 95.0,
+            "magicResist": 95.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 237.5
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 500,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 4
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "arena": {
+    "requiredRealm": "qi",
+    "projections": [
+      {
+        "sectId": "qingyun",
+        "title": "青云剑宗见证者",
+        "reputation": 20,
+        "enemy": {
+          "name": "青云剑宗历史投影",
+          "stats": {
+            "health": 550.0,
+            "attack": 66.0,
+            "spirit": 165.0,
+            "qiRecovery": 22.0,
+            "physicalResist": 22.0,
+            "magicResist": 22.0,
+            "crit": 2.75,
+            "accuracy": 49.5,
+            "critResist": 1.1,
+            "evade": 2.2,
+            "speed": 55.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "armor_break",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 240,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "sectId": "badao",
+        "title": "霸刀门见证者",
+        "reputation": 20,
+        "enemy": {
+          "name": "霸刀门历史投影",
+          "stats": {
+            "health": 610.0,
+            "attack": 73.2,
+            "spirit": 183.0,
+            "qiRecovery": 24.4,
+            "physicalResist": 24.4,
+            "magicResist": 24.4,
+            "crit": 3.05,
+            "accuracy": 54.9,
+            "critResist": 1.22,
+            "evade": 2.44,
+            "speed": 61.0
+          },
+          "activeSkillIds": [
+            "heavy_cut",
+            "battle_will",
+            "focus"
+          ]
+        },
+        "reward": {
+          "spiritStones": 240,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "sectId": "yuling",
+        "title": "御灵谷见证者",
+        "reputation": 20,
+        "enemy": {
+          "name": "御灵谷历史投影",
+          "stats": {
+            "health": 670.0,
+            "attack": 80.4,
+            "spirit": 201.0,
+            "qiRecovery": 26.8,
+            "physicalResist": 26.8,
+            "magicResist": 26.8,
+            "crit": 3.35,
+            "accuracy": 60.3,
+            "critResist": 1.34,
+            "evade": 2.68,
+            "speed": 67.0
+          },
+          "activeSkillIds": [
+            "spirit_bind",
+            "focus",
+            "jade_shield"
+          ]
+        },
+        "reward": {
+          "spiritStones": 240,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "sectId": "zhenyue",
+        "title": "镇岳宗见证者",
+        "reputation": 20,
+        "enemy": {
+          "name": "镇岳宗历史投影",
+          "stats": {
+            "health": 730.0,
+            "attack": 87.6,
+            "spirit": 219.0,
+            "qiRecovery": 29.2,
+            "physicalResist": 29.2,
+            "magicResist": 29.2,
+            "crit": 3.65,
+            "accuracy": 65.7,
+            "critResist": 1.46,
+            "evade": 2.92,
+            "speed": 73.0
+          },
+          "activeSkillIds": [
+            "mountain_guard",
+            "jade_shield",
+            "heavy_cut"
+          ]
+        },
+        "reward": {
+          "spiritStones": 240,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "sectId": "xingluo",
+        "title": "星罗阁见证者",
+        "reputation": 20,
+        "enemy": {
+          "name": "星罗阁历史投影",
+          "stats": {
+            "health": 790.0,
+            "attack": 94.8,
+            "spirit": 237.0,
+            "qiRecovery": 31.6,
+            "physicalResist": 31.6,
+            "magicResist": 31.6,
+            "crit": 3.95,
+            "accuracy": 71.1,
+            "critResist": 1.58,
+            "evade": 3.16,
+            "speed": 79.0
+          },
+          "activeSkillIds": [
+            "thunder",
+            "focus",
+            "blaze"
+          ]
+        },
+        "reward": {
+          "spiritStones": 240,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "sectId": "yingyue",
+        "title": "影月派见证者",
+        "reputation": 20,
+        "enemy": {
+          "name": "影月派历史投影",
+          "stats": {
+            "health": 850.0,
+            "attack": 102.0,
+            "spirit": 255.0,
+            "qiRecovery": 34.0,
+            "physicalResist": 34.0,
+            "magicResist": 34.0,
+            "crit": 4.25,
+            "accuracy": 76.5,
+            "critResist": 1.7,
+            "evade": 3.4,
+            "speed": 85.0
+          },
+          "activeSkillIds": [
+            "swift_step",
+            "cloud_strike",
+            "armor_break"
+          ]
+        },
+        "reward": {
+          "spiritStones": 240,
+          "items": [
+            {
+              "itemId": "refined_herb",
+              "quantity": 2
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "portal": {
+    "requiredRealm": "yuanying",
+    "requiredPeriod": 0,
+    "tokenItemId": "dajin_token",
+    "requiredTowerFloor": 10,
+    "spiritStoneCost": 5000,
+    "preview": "大晋界域已感应荐书。剑意、丹阵、体修与御兽协同，将在后续大晋篇改变战斗流派。"
+  }
+}

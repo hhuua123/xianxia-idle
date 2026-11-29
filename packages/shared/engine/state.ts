@@ -1,3 +1,4 @@
+import { createInitialFairPurchases, createInitialTrials } from './eventState';
 import { CRAFTING_CONFIG } from './craftingConfig';
 import { MAP_CONFIG } from './mapConfig';
 import { SECRET_REALM_IDS, type MapProgress } from '../types/map';
@@ -131,6 +132,8 @@ export function createInitialNatalArtifact() {
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
+    fairPurchases: createInitialFairPurchases(),
+    trials: createInitialTrials(),
     natalArtifact: createInitialNatalArtifact(),
     companions: { owned: [], activeIds: [] },
     daoCodex: [],
@@ -180,6 +183,11 @@ export function createInitialPlayerState(): PlayerState {
 export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
+    fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
+    trials: {
+      ...state.trials,
+      swordArenaClearedSects: [...state.trials.swordArenaClearedSects],
+    },
     natalArtifact: { ...state.natalArtifact },
     companions: {
       owned: state.companions.owned.map((c) => ({ ...c })),

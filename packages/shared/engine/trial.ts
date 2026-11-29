@@ -1,0 +1,173 @@
+import type { PlayerState, SectId } from '../types/player';
+import type { BattleSeed, BattleResult, CombatUnit } from '../types/combat';
+import type { MapReward } from '../types/map';
+import { TRIAL_CONFIG, type TrialEnemy } from './trialConfig';
+import { validEventState } from './eventState';
+import { validLoadoutState } from './skill';
+import { realmMeets, validSectState } from './sect';
+import { clonePlayerState } from './state';
+import { runBattle } from './combatEngine';
+import { createPlayerCombatUnit } from './stats';
+import { grantMapReward } from './mapRewards';
+import { isValidRngKeyPart } from './prng';
+import { unitsToMicros } from './precision';
+import { rejectAction, succeedAction, type GameActionResult } from './action';
+export interface TrialDetail {
+  report?: BattleResult;
+  won: boolean;
+  reward: MapReward;
+  reputation: number;
+  title?: string;
+}
+const empty = (): MapReward => ({ spiritStones: 0, items: [] });
+function valid(p: PlayerState) {
+  return validEventState(p) && validLoadoutState(p) && validSectState(p.sect);
+}
+function fight(p: PlayerState, e: TrialEnemy, seed: BattleSeed) {
+  const enemy: CombatUnit = {
+    id: 'enemy',
+    name: e.name,
+    stats: { ...e.stats },
+    health: e.stats.health,
+    spirit: e.stats.spirit,
+    skills: e.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
+    shield: 0,
+    buffs: [],
+    skillCursor: 0,
+  };
+  return runBattle(createPlayerCombatUnit(p), enemy, seed);
+}
+function challenge(
+  state: PlayerState,
+  e: TrialEnemy,
+  reward: MapReward,
+  seed: BattleSeed,
+  update: (p: PlayerState) => void,
+  rep = 0,
+  title?: string,
+): GameActionResult<TrialDetail> {
+  if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh))
+    return rejectAction(state, 'invalid_seed');
+  const report = fight(state, e, seed),
+    won = report.winner === 'player';
+  if (!won)
+    return succeedAction(clonePlayerState(state), {
+      report,
+      won: false,
+      reward: empty(),
+      reputation: 0,
+    });
+  if (!Number.isSafeInteger(state.sect.reputation + rep))
+    return rejectAction(state, 'resource_overflow');
+  const grant = grantMapReward(state, reward);
+  if (!grant.ok) return rejectAction(state, grant.reason);
+  const next = grant.nextState;
+  update(next);
+  next.sect.reputation += rep;
+  return succeedAction(next, { report, won: true, reward, reputation: rep, title });
+}
+export function challengeSectForbidden(state: PlayerState, floor: number, seed: BattleSeed) {
+  if (!valid(state)) return rejectAction(state, 'invalid_event_state');
+  const c = TRIAL_CONFIG.forbidden;
+  if (!state.sect.currentSectId) return rejectAction(state, 'not_in_sect');
+  if (!realmMeets(state, c.requiredRealm) || (state.sect.rank ?? -1) < c.minRank)
+    return rejectAction(state, 'forbidden_locked');
+  const f = c.floors.find((f) => f.floor === floor);
+  if (!f || floor !== state.trials.sectForbiddenFloor + 1)
+    return rejectAction(state, 'trial_floor_order');
+  return challenge(state, f.enemy, f.reward, seed, (p) => {
+    p.trials.sectForbiddenFloor = floor;
+  });
+}
+export function challengeWendingTower(state: PlayerState, floor: number, seed: BattleSeed) {
+  if (!valid(state)) return rejectAction(state, 'invalid_event_state');
+  if (!realmMeets(state, TRIAL_CONFIG.tower.requiredRealm))
+    return rejectAction(state, 'trial_realm_required');
+  const f = TRIAL_CONFIG.tower.floors.find((f) => f.floor === floor);
+  if (!f || floor !== state.trials.wendingMaxFloor + 1)
+    return rejectAction(state, 'trial_floor_order');
+  return challenge(state, f.enemy, f.reward, seed, (p) => {
+    p.trials.wendingMaxFloor = floor;
+  });
+}
+export function claimWendingDailyReward(state: PlayerState, currentDayKey: number) {
+  if (!valid(state)) return rejectAction(state, 'invalid_event_state');
+  if (
+    !Number.isSafeInteger(currentDayKey) ||
+    currentDayKey < 0 ||
+    currentDayKey !== state.stamina.lastResetDayKey
+  )
+    return rejectAction(state, 'trial_day_mismatch');
+  if (state.trials.wendingMaxFloor === 0) return rejectAction(state, 'tower_no_progress');
+  if (currentDayKey <= state.trials.wendingLastRewardDay)
+    return rejectAction(state, 'tower_reward_claimed');
+  const reward = {
+    spiritStones: state.trials.wendingMaxFloor * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor,
+    items: [],
+  };
+  const grant = grantMapReward(state, reward);
+  if (!grant.ok) return rejectAction(state, grant.reason);
+  grant.nextState.trials.wendingLastRewardDay = currentDayKey;
+  return succeedAction(grant.nextState, { won: true, reward, reputation: 0 } as TrialDetail);
+}
+export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: BattleSeed) {
+  if (!valid(state)) return rejectAction(state, 'invalid_event_state');
+  if (!realmMeets(state, TRIAL_CONFIG.arena.requiredRealm))
+    return rejectAction(state, 'trial_realm_required');
+  const e = TRIAL_CONFIG.arena.projections.find((e) => e.sectId === sectId);
+  if (!e) return rejectAction(state, 'unknown_sect');
+  if (state.trials.swordArenaClearedSects.includes(sectId))
+    return rejectAction(state, 'arena_first_win_claimed');
+  return challenge(
+    state,
+    e.enemy,
+    e.reward,
+    seed,
+    (p) => {
+      p.trials.swordArenaClearedSects.push(sectId);
+    },
+    e.reputation,
+    e.title,
+  );
+}
+/** 信物只核验持有，不消耗。仅扣除配置灵石；本期不更改 worldLayer。 */
+export function getDajinPortalRequirements(state: PlayerState) {
+  const c = TRIAL_CONFIG.portal;
+  return [
+    {
+      id: 'realm',
+      label: `${c.requiredRealm}境界`,
+      met:
+        realmMeets(state, c.requiredRealm) &&
+        (state.realm.realmId !== c.requiredRealm ||
+          state.realm.periodIndex >= c.requiredPeriod),
+    },
+    {
+      id: 'token',
+      label: c.tokenItemId,
+      met: state.inventory.some((i) => i.itemId === c.tokenItemId && i.quantity >= 1),
+    },
+    {
+      id: 'tower',
+      label: `问鼎碑 ${c.requiredTowerFloor} 层`,
+      met: state.trials.wendingMaxFloor >= c.requiredTowerFloor,
+    },
+    {
+      id: 'coins',
+      label: `${c.spiritStoneCost} 灵石`,
+      met:
+        Number.isSafeInteger(state.resources.spiritStone) &&
+        state.resources.spiritStone >= unitsToMicros(c.spiritStoneCost),
+    },
+  ];
+}
+export function prepareDajinPortal(state: PlayerState) {
+  if (!valid(state)) return rejectAction(state, 'invalid_event_state');
+  if (state.trials.dajinPortalReady) return rejectAction(state, 'portal_already_ready');
+  if (!getDajinPortalRequirements(state).every((r) => r.met))
+    return rejectAction(state, 'portal_requirements_missing');
+  const next = clonePlayerState(state);
+  next.resources.spiritStone -= unitsToMicros(TRIAL_CONFIG.portal.spiritStoneCost);
+  next.trials.dajinPortalReady = true;
+  return succeedAction(next, { won: true, reward: empty(), reputation: 0 } as TrialDetail);
+}

@@ -1,3 +1,4 @@
+import { getWorldCycleStatus, CYCLE_CONFIG } from './cycleConfig';
 import type { PlayerState, EquipmentSlot, ResourceId } from '../types/player';
 import type { BattleSeed } from '../types/combat';
 import { CRAFTING_CONFIG, getMaterialDef, levelFromExperience } from './craftingConfig';
@@ -67,12 +68,17 @@ export function consumeCraftingMaterial(state: PlayerState, id: string, amount: 
 export function getPillCraftPlan(state: PlayerState, recipeId: string, useSectFire: boolean) {
   const recipe = CRAFTING_CONFIG.recipes.find((r) => r.id === recipeId);
   if (!recipe) return undefined;
+  const cycle = getWorldCycleStatus(state.age);
   const fireEligible = hasSectWorkshop(state),
     successRate =
       recipe.successRate + (useSectFire ? CRAFTING_CONFIG.sectWorkshop.successBonus : 0),
-    patternedChance = useSectFire
-      ? CRAFTING_CONFIG.sectWorkshop.patternedChance
-      : CRAFTING_CONFIG.basePatternedChance;
+    patternedChance = Math.min(
+      1,
+      (useSectFire
+        ? CRAFTING_CONFIG.sectWorkshop.patternedChance
+        : CRAFTING_CONFIG.basePatternedChance) +
+        (cycle.type === 'alchemy_day' ? CYCLE_CONFIG.alchemyPatternedBonus : 0),
+    );
   return {
     recipe,
     fireEligible,
@@ -276,7 +282,10 @@ export function useCraftedPill(state: PlayerState, instanceId: number) {
     next.realm.cultivationMicro += Math.round(
       CRAFTING_CONFIG.pillUses.insight_pill.cultivationPoints *
         multiplier *
-        CULTIVATION_MICROS_PER_POINT,
+        CULTIVATION_MICROS_PER_POINT *
+        (getWorldCycleStatus(state.age).type === 'spirit_tide'
+          ? CYCLE_CONFIG.spiritTideMultiplier
+          : 1),
     );
     while (next.realm.layer < cfg.layersPerPeriod && next.realm.cultivationMicro >= max) {
       next.realm.cultivationMicro -= max;

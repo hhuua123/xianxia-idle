@@ -1,0 +1,40 @@
+import type { PlayerState } from '../types/player';
+import { CYCLE_CONFIG, getWorldCycleStatus } from './cycleConfig';
+import { validEventState } from './eventState';
+import { validInventoryState, addItem } from './inventory';
+import { clonePlayerState } from './state';
+import { unitsToMicros } from './precision';
+import { rejectAction, succeedAction } from './action';
+export function buyTianchuanFairItem(state: PlayerState, itemId: string) {
+  if (!validEventState(state) || !validInventoryState(state))
+    return rejectAction(state, 'invalid_event_state');
+  const status = getWorldCycleStatus(state.age),
+    good = CYCLE_CONFIG.fairItems.find((g) => g.itemId === itemId);
+  if (status.type !== 'tianchuan_fair') return rejectAction(state, 'fair_not_open');
+  if (!good) return rejectAction(state, 'unknown_fair_item');
+  const count =
+    state.fairPurchases.cycleId === status.cycleId
+      ? (state.fairPurchases.counts[itemId] ?? 0)
+      : 0;
+  if (count >= good.limit) return rejectAction(state, 'fair_limit_reached');
+  const price = unitsToMicros(good.price);
+  if (!Number.isSafeInteger(state.resources.spiritStone) || state.resources.spiritStone < price)
+    return rejectAction(state, 'insufficient_currency');
+  const paid = clonePlayerState(state);
+  paid.resources.spiritStone -= price;
+  const added = addItem(paid, itemId, good.quantity);
+  if (!added.ok) return rejectAction(state, added.reason);
+  added.nextState.fairPurchases = {
+    cycleId: status.cycleId,
+    counts: {
+      ...(state.fairPurchases.cycleId === status.cycleId ? state.fairPurchases.counts : {}),
+      [itemId]: count + 1,
+    },
+  };
+  return succeedAction(added.nextState, {
+    itemId,
+    quantity: good.quantity,
+    price,
+    remaining: good.limit - count - 1,
+  });
+}

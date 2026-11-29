@@ -2,7 +2,13 @@ import file from '../config/sects.json';
 import { SECT_IDS, type SectId, type RealmId, type ResourceId } from '../types/player';
 import { REALMS } from './config';
 import { getItemConfig } from './itemConfig';
-import { deepFreeze, expectRecord, expectArray, expectString, makeFail } from './configValidate';
+import {
+  deepFreeze,
+  expectRecord,
+  expectArray,
+  expectString,
+  makeFail,
+} from './configValidate';
 export interface SectRankConfig {
   id: number;
   name: string;
@@ -68,7 +74,8 @@ export function validateSectsFile(raw: unknown) {
     if (id !== index) fail('职务须连续');
     const realmId = realm(r.realmId),
       periodIndex = int(r.periodIndex, 'periodIndex');
-    if (periodIndex >= REALMS.find((r) => r.id === realmId)!.periodNames.length) fail('阶段越界');
+    if (periodIndex >= REALMS.find((r) => r.id === realmId)!.periodNames.length)
+      fail('阶段越界');
     return {
       id,
       name: expectString(r.name, 'rank name', fail),
@@ -142,7 +149,10 @@ export function validateSectsFile(raw: unknown) {
       fail('悬赏池非法');
     const library = parseGoods(s.library),
       shop = parseGoods(s.shop);
-    if (new Set([...library, ...shop].map((g) => g.itemId)).size !== library.length + shop.length)
+    if (
+      new Set([...library, ...shop].map((g) => g.itemId)).size !==
+      library.length + shop.length
+    )
       fail('商品重复');
     return {
       id,
@@ -166,7 +176,11 @@ export function validateSectsFile(raw: unknown) {
   const preachMinRank = int(root.preachMinRank, 'preachMinRank');
   if (preachMinRank !== 1) fail('讲道须内门解锁');
   const debugRaw = expectRecord(root.debug, 'debug', fail);
-  const buildingPreviews = expectArray(root.buildingPreviews, 'buildingPreviews', fail).map((v) => {
+  const buildingPreviews = (
+    Array.isArray(root.buildingPreviews)
+      ? root.buildingPreviews
+      : fail('buildingPreviews 必须为数组')
+  ).map((v) => {
     const b = expectRecord(v, 'buildingPreview', fail),
       rank = int(b.rank, 'building rank');
     if (rank >= ranks.length) fail('建筑职务越界');
