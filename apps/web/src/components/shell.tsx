@@ -1,70 +1,63 @@
-/** 多端响应式外壳：顶部状态栏与底部 5 常驻导航 Tab（GDD §9） */
-
 import { useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtUnits, lifespanRemainingRatio } from '../lib/format';
-import {
-  REALMS,
-  RESOURCE_MICROS_PER_UNIT,
-  cultivationPoints,
-  expPerLayerMicro,
-  getRealmConfig,
-} from '@xianxia/shared';
-import { StatChip } from './ui';
-
-export function realmDisplayName(state: { realm: { realmId: 'mortal' | 'body' | 'qi' | 'foundation' | 'jindan' | 'yuanying'; periodIndex: number; layer: number } }): string {
-  const realm = getRealmConfig(state.realm.realmId);
-  const period = realm.periodNames[state.realm.periodIndex] ?? '';
+import { RESOURCE_MICROS_PER_UNIT, type PlayerState } from '@xianxia/shared';
+import { getRealmConfig } from '@xianxia/shared';
+import { JadeProgressBar, SealButton } from './game';
+import { Icon } from './ui';
+export function realmDisplayName(state: Pick<PlayerState, 'realm'>): string {
+  const realm = getRealmConfig(state.realm.realmId),
+    period = realm.periodNames[state.realm.periodIndex] ?? '';
   return state.realm.realmId === 'mortal'
     ? realm.name
     : `${realm.name}·${period} 第 ${state.realm.layer} 层`;
 }
-
-/** 顶部紧凑状态栏：境界 / 寿元 / 灵石 / 灵气 + 主题切换 */
+const hudNumber = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 });
 export function StatusBar() {
-  const player = useGameStore((s) => s.player);
-  const isDark = useGameStore((s) => s.isDark);
-  const toggleTheme = useGameStore((s) => s.toggleTheme);
-
-  const lifespanCap = player.lifespan.base + player.lifespan.bonusYears;
-  const remaining = lifespanRemainingRatio(player.age, lifespanCap);
-
+  const player = useGameStore((s) => s.player),
+    isDark = useGameStore((s) => s.isDark),
+    toggle = useGameStore((s) => s.toggleTheme);
+  const cap = player.lifespan.base + player.lifespan.bonusYears,
+    remaining = lifespanRemainingRatio(player.age, cap);
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2">
-      <div className="min-w-0">
-        <p className="font-title truncate text-sm font-semibold">
-          {realmDisplayName(player)}
-        </p>
-        <p className="text-[10px] text-[var(--text-secondary)]">
-          {player.spiritRoots.fateRemark || '凡人之躯，未测灵根'}
-        </p>
+    <header className="game-hud" aria-label="修行状态">
+      <div className="hud-identity">
+        <span className="hud-name">无名散修</span>
+        <h1 className="hud-realm">{realmDisplayName(player)}</h1>
       </div>
-      <div className="flex items-center gap-4">
-        <StatChip
-          label="寿元"
-          value={`${fmtInt(player.age)} / ${fmtInt(lifespanCap)}`}
-          warn={remaining < 0.15}
-        />
-        <StatChip
-          label="灵石"
-          value={fmtUnits(player.resources.spiritStone, RESOURCE_MICROS_PER_UNIT)}
-        />
-        <StatChip
-          label="灵气"
-          value={fmtInt(player.spiritQi)}
-        />
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="rounded-lg border border-[var(--border-subtle)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)]"
-          aria-label="切换昼夜主题"
-        >
+      <div className="hud-resources">
+        <div className="hud-resource">
+          <Icon src="/assets/icons/item_spirit_stone.png" alt="" />
+          <div>
+            <small>灵石</small>
+            <span title={fmtUnits(player.resources.spiritStone, RESOURCE_MICROS_PER_UNIT)}>
+              {hudNumber.format(
+                Math.floor(player.resources.spiritStone / RESOURCE_MICROS_PER_UNIT),
+              )}
+            </span>
+          </div>
+        </div>
+        <div className="hud-resource">
+          <Icon src="/assets/icons/spirit_array.png" alt="" />
+          <div>
+            <small>灵气</small>
+            <span title={fmtInt(player.spiritQi)}>{hudNumber.format(player.spiritQi)}</span>
+          </div>
+        </div>
+        <SealButton variant="ink" aria-label="切换昼夜主题" onClick={toggle}>
           {isDark ? '晨' : '夜'}
-        </button>
+        </SealButton>
+      </div>
+      <div className="hud-life">
+        <JadeProgressBar
+          variant="cinnabar"
+          label="寿元"
+          valueText={`${fmtInt(player.age)} / ${fmtInt(cap)} 岁`}
+          ratio={remaining}
+        />
       </div>
     </header>
   );
 }
-
 export const TABS = [
   { id: 'cultivate', label: '修炼' },
   { id: 'cave', label: '洞府' },
@@ -72,73 +65,41 @@ export const TABS = [
   { id: 'map', label: '大地图' },
   { id: 'inventory', label: '内视' },
 ] as const;
-
-/** 底部 5 常驻导航（手机竖屏）；桌面端作为右侧面板的 Tab 头 */
+const NAV_PATHS = {
+  cultivate: 'M12 4a2 2 0 1 0 0 .1M12 9v5m-4-5-3 5 7 5 7-5-3-5M4 20h16',
+  cave: 'm2 12 5-8 5 8 4-6 6 12H2l4-6m3 6v-5h5v5',
+  sect: 'M3 8h18M5 8l7-5 7 5M6 10v10m12-10v10M10 11v9m4-9v9M3 21h18',
+  map: 'm12 2 8 10-8 10L4 12Zm0 5v10m-4-5h8',
+  inventory: 'M7 7h10l3 13H4Zm2 0V4h6v3M9 12h6m-5 4h4',
+};
 export function NavTabs({ layout }: { layout: 'bottom' | 'header' }) {
-  const activeTab = useGameStore((s) => s.activeTab);
-  const setActiveTab = useGameStore((s) => s.setActiveTab);
-
-  if (layout === 'bottom') {
-    return (
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[var(--border-subtle)] bg-[var(--bg-card)] pb-[env(safe-area-inset-bottom)]">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`min-h-11 flex-1 py-2 text-center text-xs ${
-              activeTab === tab.id
-                ? 'font-semibold text-[var(--accent-jade)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
-    );
-  }
-
+  const active = useGameStore((s) => s.activeTab),
+    set = useGameStore((s) => s.setActiveTab);
   return (
-    <div className="flex gap-1">
+    <nav aria-label="主导航" className={`game-navigation game-navigation-${layout}`}>
       {TABS.map((tab) => (
         <button
           key={tab.id}
           type="button"
-          onClick={() => setActiveTab(tab.id)}
-          className={`rounded-lg px-3 py-1.5 text-sm ${
-            activeTab === tab.id
-              ? 'bg-[var(--accent-jade)]/10 font-semibold text-[var(--accent-jade)]'
-              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)]'
-          }`}
+          className="game-nav-button"
+          aria-current={active === tab.id ? 'page' : undefined}
+          onClick={() => set(tab.id)}
         >
-          {tab.label}
+          <svg
+            className="game-nav-glyph"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={NAV_PATHS[tab.id]} />
+          </svg>
+          <span>{tab.label}</span>
         </button>
       ))}
-    </div>
-  );
-}
-
-/** 桌面左栏：境界名称与修为概览 */
-export function RealmSummary() {
-  const player = useGameStore((s) => s.player);
-  const realm = getRealmConfig(player.realm.realmId);
-  const cultivationRatio = player.realm.cultivationMicro / expPerLayerMicro(realm);
-
-  return (
-    <div className="mt-3 space-y-1 text-xs text-[var(--text-secondary)]">
-      <p>
-        修为：
-        <span className="tabular-nums text-[var(--text-primary)]">
-          {cultivationPoints(player.realm.cultivationMicro).toFixed(1)}
-          {' / '}
-          {realm.expPerLayer}
-        </span>
-        （第 {player.realm.layer} / {realm.layersPerPeriod} 层）
-      </p>
-      <p>
-        {REALMS.length} 境连绵，现实 2 小时 = 游戏 1 年
-      </p>
-    </div>
+    </nav>
   );
 }

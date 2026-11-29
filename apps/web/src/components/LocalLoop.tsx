@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ENCOUNTERS, cultivationPoints, resourceUnits, LONGEVITY_PILLS } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
-import { ActionButton, Modal } from './ui';
+import { SealButton, ScrollModal, ScrollCard, SealBadge, floatText } from './game';
 
 export function EncounterEntry() {
   const pending = useGameStore((s) => s.player.encounter.pending),
@@ -14,23 +14,31 @@ export function EncounterEntry() {
     <>
       <button
         type="button"
-        className="flex min-h-12 w-full items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 text-sm disabled:text-[var(--text-secondary)]"
+        className="encounter-beacon"
+        aria-label={
+          pending.length
+            ? `闭关偶得 · 查看机缘（${pending.length}）`
+            : `静候机缘 · ${ENCOUNTERS.intervalSeconds / 3600} 小时一遇`
+        }
         disabled={pending.length === 0}
         onClick={() => {
           setOpen(true);
           setResult('');
         }}
       >
-        <span>
-          {pending.length
-            ? '闭关偶得 · 查看机缘'
-            : `静候机缘 · ${ENCOUNTERS.intervalSeconds / 3600} 小时一遇`}
-        </span>
-        <span className="rounded-full bg-[var(--accent-jade)] px-2 py-0.5 tabular-nums text-white">
-          {pending.length}
-        </span>
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        >
+          <path d="M5 4h14v16H5zM3 3v18m18-18v18M9 8h6m-6 4h6m-6 4h3" />
+        </svg>
+        <span>{pending.length ? '玉简传讯' : '静候机缘'}</span>
+        {pending.length > 0 && <SealBadge>{pending.length}</SealBadge>}
       </button>
-      <Modal
+      <ScrollModal
         open={open}
         title={result ? '机缘已了' : (config?.title ?? '机缘已了')}
         onClose={() => setOpen(false)}
@@ -41,29 +49,34 @@ export function EncounterEntry() {
               {result}
             </p>
             {pending.length > 0 && (
-              <ActionButton className="w-full" onClick={() => setResult('')}>
+              <SealButton className="w-full" onClick={() => setResult('')}>
                 查看下一条机缘
-              </ActionButton>
+              </SealButton>
             )}
           </div>
         ) : config && current ? (
           <div className="space-y-4">
             <p className="text-sm leading-7 text-[var(--text-secondary)]">{config.text}</p>
             {config.choices.map((choice, index) => (
-              <ActionButton
+              <SealButton
                 key={choice.label}
-                variant="ghost"
+                variant="ink"
                 className="w-full"
-                onClick={() => setResult(choose(current.instanceId, index))}
+                onClick={() => {
+                  const count = useGameStore.getState().player.encounter.pending.length;
+                  setResult(choose(current.instanceId, index));
+                  if (useGameStore.getState().player.encounter.pending.length < count)
+                    floatText('机缘入怀', 'gold');
+                }}
               >
                 {choice.label}
-              </ActionButton>
+              </SealButton>
             ))}
           </div>
         ) : (
           <p>当前没有待处理奇遇。</p>
         )}
-      </Modal>
+      </ScrollModal>
     </>
   );
 }
@@ -71,7 +84,7 @@ export function OfflineReport() {
   const summary = useGameStore((s) => s.offlineSummary),
     dismiss = useGameStore((s) => s.dismissOffline);
   return (
-    <Modal open={!!summary} title="出关纪要" onClose={dismiss}>
+    <ScrollModal open={!!summary} title="出关纪要" onClose={dismiss}>
       {summary && (
         <div className="space-y-4 tabular-nums">
           <p className="text-center font-title text-xl">闭关 {summary.closedYears.toFixed(2)} 年</p>
@@ -106,12 +119,12 @@ export function OfflineReport() {
           <p className="text-xs text-[var(--text-secondary)]">
             修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留 {ENCOUNTERS.maxPending} 条。
           </p>
-          <ActionButton className="w-full" onClick={dismiss}>
+          <SealButton className="w-full" onClick={dismiss}>
             拂衣出关
-          </ActionButton>
+          </SealButton>
         </div>
       )}
-    </Modal>
+    </ScrollModal>
   );
 }
 export function DevDebugger() {
@@ -125,26 +138,26 @@ export function DevDebugger() {
       aria-label="开发期调试"
     >
       {open && (
-        <div className="mb-2 w-72 max-w-full space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-lg">
+        <ScrollCard variant="gold" className="mb-2 w-72 max-w-full space-y-3">
           <p className="text-xs text-[var(--text-secondary)]">
             本地演示 · 时间与奖励可调，不作为线上结算依据
           </p>
           <div className="grid grid-cols-2 gap-2">
             {[2, 6, 24, 72].map((hours) => (
-              <ActionButton
+              <SealButton
                 key={hours}
-                variant="ghost"
+                variant="ink"
                 onClick={() => {
                   store.simulateOffline(hours * 3600);
                   setOpen(false);
                 }}
               >
                 +{hours}小时
-              </ActionButton>
+              </SealButton>
             ))}
           </div>
-          <ActionButton
-            variant="ghost"
+          <SealButton
+            variant="ink"
             className="w-full"
             onClick={() => {
               store.grantPills();
@@ -152,9 +165,9 @@ export function DevDebugger() {
             }}
           >
             发放测试破境丹 / 延寿丹
-          </ActionButton>
-          <ActionButton
-            variant="ghost"
+          </SealButton>
+          <SealButton
+            variant="ink"
             className="w-full"
             onClick={() => {
               store.resetPlayer();
@@ -162,23 +175,23 @@ export function DevDebugger() {
             }}
           >
             一键重置存档
-          </ActionButton>
+          </SealButton>
           {notice && (
             <p role="status" className="text-xs">
               {notice}
             </p>
           )}
-        </div>
+        </ScrollCard>
       )}
       <div className="flex justify-end">
-        <button
-          type="button"
+        <SealButton
+          variant="ink"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="min-h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 text-xs shadow-sm"
+          className="px-3 text-xs"
         >
           {open ? '收起调试器' : '天道调试器'}
-        </button>
+        </SealButton>
       </div>
     </aside>
   );
@@ -190,14 +203,14 @@ export function LongevityControl() {
   const count = store.pills[pill.id] ?? 0;
   return (
     <div className="space-y-2">
-      <ActionButton
-        variant="ghost"
+      <SealButton
+        variant="ink"
         className="w-full"
         disabled={!count}
         onClick={() => setMessage(store.takeLongevity())}
       >
         服用{pill.name} · 持有 {count}
-      </ActionButton>
+      </SealButton>
       {message && (
         <p role="status" className="text-xs">
           {message}
