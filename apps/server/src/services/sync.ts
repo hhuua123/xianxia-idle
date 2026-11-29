@@ -10,6 +10,7 @@ export function initialSave(now: number): Omit<SaveRecord, 'userId'> {
     version: 1,
     state,
     lastSyncAt: now,
+    pendingMs: 0,
     rngSeed: randomBytes(32).toString('hex'),
     nonce: 0n,
   };
@@ -21,6 +22,7 @@ export function privateActionSeed(secret: string, nonce: bigint) {
 const publicSave = (s: SaveRecord, now: number, message?: string): g.SyncResponse => ({
   version: s.version,
   serverNow: now,
+  pendingMs: s.pendingMs,
   state: s.state,
   actionResults: [],
   message,
@@ -59,10 +61,7 @@ export class SyncService {
     private locks: SyncLock,
     private clock = Date.now,
   ) {}
-  async sync(
-    userId: string,
-    body: unknown,
-  ): Promise<{ status: number; body: g.SyncResponse }> {
+  async sync(userId: string, body: unknown): Promise<{ status: number; body: g.SyncResponse }> {
     const token = await this.locks.acquire(userId);
     if (!token)
       return {
@@ -99,10 +98,10 @@ export class SyncService {
       if (before.version >= 2147483647) return reject('version_exhausted', {});
       if (parsed.data.actions.slice(0, -1).some(isRandom))
         return reject('random_action_must_be_last', {});
-      const delta = Math.min(
-        Math.max(0, Math.floor((now - before.lastSyncAt) / 1000)),
-        g.TIME.maxOfflineSeconds,
-      );
+      // 余量独立存于服务端，不能由客户端上报；封顶只丢弃超额整秒。
+      const elapsedMs = now - before.lastSyncAt + before.pendingMs;
+      const delta = Math.min(Math.floor(elapsedMs / 1000), g.TIME.maxOfflineSeconds);
+      const pendingMs = elapsedMs % 1000;
       const tick = g.applyTimeTick(before.state, delta);
       let state = g.applyDailyStaminaReset(
         tick.nextState,
@@ -113,11 +112,7 @@ export class SyncService {
       let nonce = before.nonce;
       for (const [index, action] of parsed.data.actions.entries()) {
         nonce++;
-        const result = g.replayAction(
-          state,
-          action,
-          privateActionSeed(before.rngSeed, nonce),
-        );
+        const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce));
         if (!result.ok || !safeState(result.nextState))
           return reject('illegal_action', {
             index,
@@ -135,6 +130,7 @@ export class SyncService {
         state,
         version: state.version,
         lastSyncAt: now,
+        pendingMs,
         nonce,
       };
       const snapshot =
@@ -154,10 +150,11 @@ export class SyncService {
         body: {
           version: next.version,
           serverNow: now,
+          pendingMs,
           state,
           tickSummary: {
             ...tick.summary,
-            capped: now - before.lastSyncAt > g.TIME.maxOfflineSeconds * 1000,
+            capped: elapsedMs > g.TIME.maxOfflineSeconds * 1000,
           },
           actionResults: logs.map((l) => l.result),
         },

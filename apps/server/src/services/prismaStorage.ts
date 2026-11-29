@@ -4,11 +4,7 @@ import type { Storage, SaveRecord, Audit } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
-  async createUser(
-    username: string,
-    passwordHash: string,
-    save: Omit<SaveRecord, 'userId'>,
-  ) {
+  async createUser(username: string, passwordHash: string, save: Omit<SaveRecord, 'userId'>) {
     try {
       return await this.db.user.create({
         data: {
@@ -19,6 +15,7 @@ export class PrismaStorage implements Storage {
               version: save.version,
               stateJson: json(save.state),
               lastSyncAt: new Date(save.lastSyncAt),
+              pendingMs: save.pendingMs,
               rngSeed: save.rngSeed,
               nonce: save.nonce,
             },
@@ -26,8 +23,7 @@ export class PrismaStorage implements Storage {
         },
       });
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
-        return null;
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return null;
       throw e;
     }
   }
@@ -44,6 +40,7 @@ export class PrismaStorage implements Storage {
       version: s.version,
       state: s.stateJson as unknown as PlayerState,
       lastSyncAt: s.lastSyncAt.getTime(),
+      pendingMs: s.pendingMs,
       rngSeed: s.rngSeed,
       nonce: s.nonce,
     };
@@ -63,6 +60,7 @@ export class PrismaStorage implements Storage {
             version: s.version,
             stateJson: json(s.state),
             lastSyncAt: new Date(s.lastSyncAt),
+            pendingMs: s.pendingMs,
             nonce: s.nonce,
           },
         });

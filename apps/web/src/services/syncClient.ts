@@ -121,8 +121,7 @@ export class SyncClient {
     this.session = {
       token: data.token,
       user: data.user,
-      version:
-        previous && previous.user.id === data.user.id ? previous.version : data.version,
+      version: previous && previous.user.id === data.user.id ? previous.version : data.version,
       pendingActions:
         previous && previous.user.id === data.user.id ? previous.pendingActions : [],
       state: null,
@@ -138,8 +137,7 @@ export class SyncClient {
   }
   logout() {
     if (this.flight) throw new Error('同步进行中，请稍候');
-    if (this.session?.pendingActions.length)
-      throw new Error('仍有待同步操作，请先手动保存');
+    if (this.session?.pendingActions.length) throw new Error('仍有待同步操作，请先手动保存');
     // Remove durable credentials before switching modes; on failure keep the cloud state isolated.
     this.storage.removeItem(SESSION_KEY);
     this.generation++;
@@ -180,9 +178,7 @@ export class SyncClient {
     return {
       ok: true,
       pending: true,
-      message: requiresImmediateSync(a)
-        ? '已提交，等待天道回执'
-        : '已记录，将随下次同步保存',
+      message: requiresImmediateSync(a) ? '已提交，等待天道回执' : '已记录，将随下次同步保存',
     };
   }
   syncNow = (): Promise<void> => {
@@ -218,7 +214,9 @@ export class SyncClient {
           ![200, 409, 422].includes(r.status) ||
           !data.state ||
           !Number.isSafeInteger(data.version) ||
-          !Number.isSafeInteger(data.serverNow)
+          !Number.isSafeInteger(data.serverNow) ||
+          (data.pendingMs !== undefined &&
+            (!Number.isInteger(data.pendingMs) || data.pendingMs < 0 || data.pendingMs >= 1000))
         )
           throw new Error('服务回执异常，操作已保留');
         session.version = data.version;

@@ -27,6 +27,7 @@ model Save {
   version    Int      @default(1)
   stateJson  Json     @db.JsonB
   lastSyncAt DateTime
+  pendingMs  Int      @default(0)
   rngSeed    String
   nonce      BigInt   @default(0)
   updatedAt  DateTime @updatedAt

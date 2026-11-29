@@ -10,6 +10,8 @@ export interface SaveRecord {
   version: number;
   state: PlayerState;
   lastSyncAt: number;
+  /** 服务端独立保管的未满整秒余量，范围0..999。 */
+  pendingMs: number;
   rngSeed: string;
   nonce: bigint;
 }

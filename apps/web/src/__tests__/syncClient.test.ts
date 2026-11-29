@@ -22,6 +22,7 @@ function fixture() {
     },
   };
   let version = 1;
+  let responsePendingMs: number | undefined;
   let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
     const body = JSON.parse(opts!.body as string);
@@ -42,6 +43,7 @@ function fixture() {
       {
         version,
         serverNow: 1800000000000 + mono,
+        pendingMs: responsePendingMs,
         state,
         actionResults: [],
         message: '已恢复权威存档',
@@ -85,6 +87,9 @@ function fixture() {
       mode = v;
     },
     fetcher,
+    setPendingMs: (v: number) => {
+      responsePendingMs = v;
+    },
   };
 }
 it('30分钟正常挂机只有6次同步，每秒视觉推演与排队不产生网络', async () => {
@@ -207,9 +212,7 @@ it('切换账号不能覆盖当前账号尚未提交的持久队列', async () =
   await f.client.authenticate('login', 'hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   const before = f.memory.get(SESSION_KEY);
-  await expect(f.client.authenticate('login', 'other', 'password')).rejects.toThrow(
-    '待同步',
-  );
+  await expect(f.client.authenticate('login', 'other', 'password')).rejects.toThrow('待同步');
   expect(f.memory.get(SESSION_KEY)).toBe(before);
   expect(f.client.getSnapshot().username).toBe('hero');
 });
@@ -225,3 +228,18 @@ it('云端提交后缓存写入失败，仍应用权威结果且不重复本地�
   expect(f.client.getSnapshot().message).toContain('云端已保存');
   expect(f.player).toEqual(f.applied.at(-1)!.state);
 });
+
+it.each([-1, 1000, 0.5])(
+  '服务端回执余量%s非法时不应用状态或清空待提交队列',
+  async (pendingMs) => {
+    const f = fixture();
+    await f.client.authenticate('login', 'hero', 'password');
+    f.client.queue({ kind: 'preset', id: 'balanced' });
+    const applied = f.applied.length;
+    f.setPendingMs(pendingMs);
+    await f.client.syncNow();
+    expect(f.client.getSnapshot().pending).toBe(1);
+    expect(f.applied).toHaveLength(applied);
+    expect(f.client.getSnapshot().message).toContain('回执异常');
+  },
+);

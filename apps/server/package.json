@@ -10,7 +10,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "start": "node --env-file-if-exists=.env dist/index.cjs",
-    "test:redis": "tsx tests/redis.integration.ts"
+    "test:redis": "tsx tests/redis.integration.ts",
+    "test:integration": "prisma generate && tsx tests/storage.integration.ts"
   },
   "dependencies": {
     "@fastify/jwt": "^9.1.0",

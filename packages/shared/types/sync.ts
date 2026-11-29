@@ -114,12 +114,16 @@ export const syncRequestSchema = z.strictObject({
 export interface SyncResponse {
   version: number;
   serverNow: number;
+  /** 服务端已结算时间保留的毫秒余量；旧响应缺省为0。请求不接受此字段。 */
+  pendingMs?: number;
   state: PlayerState;
   tickSummary?: TickSummary;
   actionResults: unknown[];
   message?: string;
 }
 export const SYNC_INTERVAL_MS = 360000;
+/** 只检查心跳是否到期，不是网络请求间隔。 */
+export const SYNC_HEARTBEAT_POLL_MS = 10000;
 /** Random/valuable actions never receive a speculative success result. */
 export function requiresImmediateSync(a: ClientAction): boolean {
   return ![

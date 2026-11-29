@@ -1,8 +1,8 @@
-import { getInventoryPillCounts, SYNC_INTERVAL_MS, TIME } from '@xianxia/shared';
+import { getInventoryPillCounts, SYNC_HEARTBEAT_POLL_MS, TIME } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
-import { syncClient } from './syncClient';
-export function startOnlineSync() {
-  syncClient.attach({
+import { syncClient, type SyncClient } from './syncClient';
+export function startOnlineSync(client: SyncClient = syncClient) {
+  client.attach({
     getPlayer: () => useGameStore.getState().player,
     apply: (player, response) => {
       useGameStore.setState({
@@ -11,7 +11,7 @@ export function startOnlineSync() {
         ...(response
           ? {
               clockAtMs: response.serverNow,
-              pendingMs: 0,
+              pendingMs: response.pendingMs ?? 0,
               lastSummary: response.tickSummary ?? null,
               offlineSummary:
                 response.tickSummary &&
@@ -22,22 +22,20 @@ export function startOnlineSync() {
           : {}),
       });
       if (response)
-        window.dispatchEvent(
-          new CustomEvent('xianxia-sync-results', { detail: response }),
-        );
+        window.dispatchEvent(new CustomEvent('xianxia-sync-results', { detail: response }));
     },
     local: () => {
       useGameStore.setState({ booted: false });
       useGameStore.getState().initialize();
     },
   });
-  syncClient.restore();
+  client.restore();
   const timer = setInterval(() => {
     // Hidden tabs must not split a long absence into short settlements that bypass the 24h cap.
-    if (document.visibilityState === 'visible') syncClient.heartbeat();
-  }, SYNC_INTERVAL_MS);
+    if (document.visibilityState === 'visible') client.heartbeat();
+  }, SYNC_HEARTBEAT_POLL_MS);
   const foreground = () => {
-    if (document.visibilityState === 'visible') void syncClient.syncNow();
+    if (document.visibilityState === 'visible') void client.syncNow();
   };
   document.addEventListener('visibilitychange', foreground);
   const restored = (event: PageTransitionEvent) => {

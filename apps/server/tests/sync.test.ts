@@ -85,6 +85,7 @@ it('伪造客户端时间/新state/结果/seed拒绝入库并记风控；真实�
   for (const extra of [
     { serverNow: now + 30 * 86400000 },
     { stateJson: { spiritStone: 99999 } },
+    { pendingMs: 999 },
     { actions: [{ kind: 'realmBreakthrough', authoritativeRoll: 0 }] },
     { actions: [{ kind: 'testRoots', seed: 0 }] },
   ]) {
@@ -92,7 +93,7 @@ it('伪造客户端时间/新state/结果/seed拒绝入库并记风控；真实�
     expect(r.statusCode).toBe(422);
     expect(await db.getSave(userId)).toEqual(before);
   }
-  expect(db.flags).toHaveLength(4);
+  expect(db.flags).toHaveLength(5);
   now += 30 * 86400000;
   const r = await sync({ baseVersion: 1, actions: [] });
   expect(r.statusCode).toBe(200);
@@ -201,9 +202,7 @@ it('正常登录→离线→测根→破境严格增版，审计nonce与突破�
   expect(up.json().version).toBe(3);
   expect(up.json().state.realm.realmId).toBe('body');
   expect(db.snapshots.at(-1)!.version).toBe(3);
-  expect(privateActionSeed(saved.rngSeed, 1n)).toEqual(
-    privateActionSeed(saved.rngSeed, 1n),
-  );
+  expect(privateActionSeed(saved.rngSeed, 1n)).toEqual(privateActionSeed(saved.rngSeed, 1n));
   expect(privateActionSeed(saved.rngSeed, 1n)).not.toEqual(
     privateActionSeed(saved.rngSeed, 2n),
   );
@@ -232,4 +231,78 @@ it('账号接口限流防暴力刷取', async () => {
       ).statusCode,
     );
   expect(statuses).toContain(429);
+});
+
+it.each([
+  { name: '2×500ms', parts: [500, 500] },
+  { name: '100+200+700ms', parts: [100, 200, 700] },
+  { name: '不等长分批', parts: [600, 600, 800, 1750, 250] },
+  { name: '100×600ms', parts: Array.from({ length: 100 }, () => 600) },
+])('毫秒余量守恒：$name 与一次整段结算相同', async ({ parts }) => {
+  const before = await db.getSave(userId);
+  let applied = 0,
+    elapsed = 0;
+  for (const [index, ms] of parts.entries()) {
+    elapsed += ms;
+    now = before.lastSyncAt + elapsed;
+    const r = await sync({ baseVersion: index + 1, actions: [] });
+    expect(r.statusCode).toBe(200);
+    applied += r.json().tickSummary.appliedSeconds;
+    expect(r.json().pendingMs).toBe(elapsed % 1000);
+  }
+  const expected = g.applyTimeTick(before.state, Math.floor(elapsed / 1000));
+  const saved = await db.getSave(userId);
+  expect(applied).toBe(Math.floor(elapsed / 1000));
+  expect(saved.state.age).toBe(expected.nextState.age);
+  expect(saved.state.realm).toEqual(expected.nextState.realm);
+  expect(saved.state.resources).toEqual(expected.nextState.resources);
+  expect(saved.state.spiritQi).toBe(expected.nextState.spiritQi);
+  expect(saved.pendingMs).toBe(elapsed % 1000);
+  expect(saved.nonce).toBe(0n);
+});
+it('非法批次不推进时间锚点或余量，随后重试不丢失已累计毫秒', async () => {
+  const start = now;
+  now = start + 600;
+  expect((await sync({ baseVersion: 1, actions: [] })).json().pendingMs).toBe(600);
+  const before = await db.getSave(userId);
+  now = start + 900;
+  const rejected = await sync({
+    baseVersion: 2,
+    actions: [{ kind: 'growth', command: { type: 'donate', materialId: 'herb', amount: 1 } }],
+  });
+  expect(rejected.statusCode).toBe(422);
+  expect(await db.getSave(userId)).toEqual(before);
+  now = start + 1000;
+  const retried = await sync({ baseVersion: 2, actions: [] });
+  expect(retried.json().tickSummary.appliedSeconds).toBe(1);
+  expect(retried.json().pendingMs).toBe(0);
+});
+it('72小时封顶丢弃超额整秒，仅保留毫秒余量，后续请求不能补领积压', async () => {
+  const start = now;
+  now += 600;
+  await sync({ baseVersion: 1, actions: [] });
+  now = start + 72 * 3600000 + 900;
+  const capped = await sync({ baseVersion: 2, actions: [] });
+  expect(capped.json().tickSummary.appliedSeconds).toBe(86400);
+  expect(capped.json().tickSummary.capped).toBe(true);
+  expect(capped.json().pendingMs).toBe(900);
+  now += 100;
+  const next = await sync({ baseVersion: 3, actions: [] });
+  expect(next.json().tickSummary.appliedSeconds).toBe(1);
+  expect(next.json().pendingMs).toBe(0);
+  expect(next.json().tickSummary.capped).toBe(false);
+});
+it('服务端时钟倒退不产生负结算，也不重复或丢弃已保存的毫秒余量', async () => {
+  const start = now;
+  now += 600;
+  await sync({ baseVersion: 1, actions: [] });
+  now = start + 400;
+  const back = await sync({ baseVersion: 2, actions: [] });
+  expect(back.json().tickSummary.appliedSeconds).toBe(0);
+  expect(back.json().pendingMs).toBe(600);
+  expect((await db.getSave(userId)).lastSyncAt).toBe(start + 600);
+  now = start + 1000;
+  const forward = await sync({ baseVersion: 3, actions: [] });
+  expect(forward.json().tickSummary.appliedSeconds).toBe(1);
+  expect(forward.json().pendingMs).toBe(0);
 });
