@@ -124,6 +124,8 @@ export interface SyncResponse {
 export const SYNC_INTERVAL_MS = 360000;
 /** 只检查心跳是否到期，不是网络请求间隔。 */
 export const SYNC_HEARTBEAT_POLL_MS = 10000;
+/** 自动故障重试：6/12/24分钟，之后最多每30分钟一次。 */
+export const SYNC_RETRY_MAX_MS = 30 * 60000;
 /** Random/valuable actions never receive a speculative success result. */
 export function requiresImmediateSync(a: ClientAction): boolean {
   return ![
