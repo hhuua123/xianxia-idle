@@ -271,6 +271,118 @@ describe('配置运行时校验：错误配置尽早报错（审核问题 7）',
   });
 });
 
+describe('境界链防环与贯通（复审 R3：环必须在校验器内主动拒绝，而非死循环）', () => {
+  it('双节点环：qi → body → qi → … 立即报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 2).nextRealmId = 'body'; // body → qi → body
+    expect(() => validateRealmsFile(fixture)).toThrow(/成环/);
+  });
+
+  it('回到起点：body → mortal → body → … 立即报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 1).nextRealmId = 'mortal';
+    expect(() => validateRealmsFile(fixture)).toThrow(/成环/);
+  });
+
+  it('长环：jindan → body 形成四节点环，立即报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 4).nextRealmId = 'body'; // body→qi→foundation→jindan→body
+    expect(() => validateRealmsFile(fixture)).toThrow(/成环/);
+  });
+
+  it('跳过锻体：链无法贯通全部境界 → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 0).nextRealmId = 'qi'; // body 不可达
+    expect(() => validateRealmsFile(fixture)).toThrow(/贯通/);
+  });
+
+  it('中部境界提前终止：body.nextRealmId = null → 按位置契约报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 1).nextRealmId = null;
+    expect(() => validateRealmsFile(fixture)).toThrow(/不得为 null/);
+  });
+});
+
+describe('突破模式位置契约（复审 R4：区分必需字段缺失与显式 null）', () => {
+  it('复审复现：删除锻体 tribulation 字段 → 报错（不再静默当作免渡劫）', () => {
+    const fixture = realmsFixture();
+    delete realmAt(fixture, 1).tribulation;
+    expect(() => validateRealmsFile(fixture)).toThrow(/字段缺失/);
+  });
+
+  it('中部境界 tribulation 显式为 null → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 1).tribulation = null;
+    expect(() => validateRealmsFile(fixture)).toThrow(/中部/);
+  });
+
+  it('删除凡人 tribulation 字段 → 报错（直通也必须显式 null）', () => {
+    const fixture = realmsFixture();
+    delete realmAt(fixture, 0).tribulation;
+    expect(() => validateRealmsFile(fixture)).toThrow(/字段缺失/);
+  });
+
+  it('凡人配置渡劫对象 → 报错（凡人契约为免渡劫直通）', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 0).tribulation = {
+      baseSuccessRate: 0.6,
+      failCultivationLossRate: 0.25,
+    };
+    expect(() => validateRealmsFile(fixture)).toThrow(/直通/);
+  });
+
+  it('删除元婴初期 nextRealmId 字段 → 报错（终点也必须显式 null）', () => {
+    const fixture = realmsFixture();
+    delete realmAt(fixture, 5).nextRealmId;
+    expect(() => validateRealmsFile(fixture)).toThrow(/字段缺失/);
+  });
+
+  it('删除元婴初期 tribulation 字段 → 报错', () => {
+    const fixture = realmsFixture();
+    delete realmAt(fixture, 5).tribulation;
+    expect(() => validateRealmsFile(fixture)).toThrow(/字段缺失/);
+  });
+
+  it('合法直通与合法终点：当前配置中凡人与元婴初期显式 null 通过校验', () => {
+    const validated = validateRealmsFile(realmsJson);
+    expect(validated.realms[0].tribulation).toBeNull();
+    expect(validated.realms[5].tribulation).toBeNull();
+    expect(validated.realms[5].nextRealmId).toBeNull();
+  });
+});
+
+describe('定点精度前置校验（复审 R2：整数与效率网格约束）', () => {
+  it('expPerLayer 非整数 → 报错（微修为阈值必须为整数）', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 0).expPerLayer = 2.5;
+    expect(() => validateRealmsFile(fixture)).toThrow(/expPerLayer/);
+  });
+
+  it('cultivationPerYear 非整数 → 报错（每秒微修为收益必须为整数）', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 0).cultivationPerYear = 100.5;
+    expect(() => validateRealmsFile(fixture)).toThrow(/cultivationPerYear/);
+  });
+
+  it('衰朽效率脱离 1/8 网格（0.3）→ 报错', () => {
+    const fixture = realmsFixture();
+    (fixture.decay as Record<string, unknown>).cultivationEfficiencyRate = 0.3;
+    expect(() => validateRealmsFile(fixture)).toThrow(/1\/8 网格/);
+  });
+
+  it('重伤效率脱离 1/8 网格（0.3）→ 报错', () => {
+    const fixture = realmsFixture();
+    (fixture.injury as Record<string, unknown>).cultivationEfficiencyRate = 0.3;
+    expect(() => validateRealmsFile(fixture)).toThrow(/1\/8 网格/);
+  });
+
+  it('时间常量非整数 → 报错', () => {
+    const fixture = realmsFixture();
+    (fixture.timeConstants as Record<string, unknown>).realSecondsPerGameYear = 7200.5;
+    expect(() => validateRealmsFile(fixture)).toThrow(/realSecondsPerGameYear/);
+  });
+});
+
 describe('配置不可变性：深冻结防篡改（审核问题 7）', () => {
   it('全局配置对象与嵌套结构均已 Object.freeze', () => {
     expect(Object.isFrozen(TIME)).toBe(true);

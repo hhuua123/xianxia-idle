@@ -1,23 +1,23 @@
 /**
- * 确定性时间推演引擎（tickEngine）。
+ * 确定性时间推演引擎（tickEngine，复审整改 R2 重写）。
  *
  * 前端基于 lastSyncServerTime 本地调用它做视觉推演，
  * 服务端在 POST /api/sync 时用权威 deltaSec 调用它做最终结算——
  * 两端复用同一纯函数，保证数值零漂移。
  *
  * 红线：无副作用、无 Math.random、无 Date.now、无 DOM/Node 依赖。
- * 时间换算与现实秒数全部来自 realms.json 的 timeConstants。
  *
- * 精度规则（审核整改 #3 / #6）：
- * - NaN / Infinity 一律拒绝结算（抛错），不允许产生污染状态；
- * - 修为收益一律经 quantizeCultivation 规整（全引擎唯一精度规则），
- *   不允许任何位置另行添加 epsilon；
- * - 分段边界用「相对起点的时间偏移」表达，收益不经过绝对年龄相减，
- *   消除 16.2 - 16 这类大数相减放大的浮点截断。
+ * ## 修为精度契约（见 engine/precision.ts）
+ *
+ * - 修为以整数「微修为」记账：每秒收益 = cultivationPerYear × 效率 × 8，
+ *   效率网格（1 / 0.5 / 0.25 / 0.125）保证每秒收益恒为整数；
+ * - 无边界分批结算（如 288 × 5 秒 vs 1 × 1440 秒）逐微完全一致，
+ *   不存在「每 tick 舍入丢弃余量」的旧缺陷；
+ * - 分段边界以「相对起点的秒偏移」表达，收益不经过绝对年龄相减。
  */
 
 import { DECAY, INJURY, TIME, getRealmConfig } from './config';
-import { quantizeCultivation } from './precision';
+import { expPerLayerMicro } from './precision';
 import { clonePlayerState } from './state';
 import type { PlayerState } from '../types/player';
 
@@ -29,8 +29,8 @@ export interface TickSummary {
   capped: boolean;
   /** 本次闭关经过的游戏年数 */
   closedYears: number;
-  /** 本次结算新增修为（已应用重伤/衰朽折扣并按统一精度规整） */
-  cultivationGained: number;
+  /** 本次结算新增修为（定点整数，单位：微修为；展示换算用 cultivationPoints） */
+  cultivationGainedMicro: number;
   /** 自动突破的小层数 */
   layersAdvanced: number;
   /** 结算后是否处于衰朽压制（寿元大限将至） */
@@ -71,60 +71,66 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   const startAge = state.age;
   const totalLifespanCap = state.lifespan.base + state.lifespan.bonusYears;
 
-  // —— 分段边界以「相对起点的时间偏移」表达（避免绝对年龄相减放大浮点误差） ——
-  const healOffsetYears = state.injury.active
-    ? state.injury.healAtAge - startAge
+  // —— 分段边界以「相对起点的秒偏移」表达（避免绝对年龄相减放大浮点误差） ——
+  const healOffsetSeconds = state.injury.active
+    ? (state.injury.healAtAge - startAge) * TIME.realSecondsPerGameYear
     : Number.POSITIVE_INFINITY;
-  const capOffsetYears = totalLifespanCap - startAge;
+  const capOffsetSeconds = (totalLifespanCap - startAge) * TIME.realSecondsPerGameYear;
 
-  const cuts = [0, closedYears];
-  if (healOffsetYears > 0 && healOffsetYears < closedYears) cuts.push(healOffsetYears);
-  if (capOffsetYears > 0 && capOffsetYears < closedYears) cuts.push(capOffsetYears);
+  const cuts = [0, appliedSeconds];
+  if (healOffsetSeconds > 0 && healOffsetSeconds < appliedSeconds) {
+    cuts.push(healOffsetSeconds);
+  }
+  if (capOffsetSeconds > 0 && capOffsetSeconds < appliedSeconds) {
+    cuts.push(capOffsetSeconds);
+  }
   cuts.sort((a, b) => a - b);
 
-  let rawGain = 0;
+  let cultivationGainedMicro = 0;
   for (let i = 0; i < cuts.length - 1; i += 1) {
     const from = cuts[i];
     const to = cuts[i + 1];
     if (to <= from) continue;
-    const injured = state.injury.active && from < healOffsetYears;
-    const decaying = from >= capOffsetYears;
+    const injured = state.injury.active && from < healOffsetSeconds;
+    const decaying = from >= capOffsetSeconds;
     const multiplier =
       (injured ? INJURY.cultivationEfficiencyRate : 1) *
       (decaying ? DECAY.cultivationEfficiencyRate : 1);
-    rawGain += (to - from) * realmConfig.cultivationPerYear * multiplier;
+    // 每秒微修为 = cultivationPerYear × 效率 × 8：效率网格保证恒为整数
+    const gainPerSecondMicro = Math.round(realmConfig.cultivationPerYear * multiplier * 8);
+    // 无边界分段时 (to - from) 为整数秒，乘积精确；边界尘埃经 round 规整
+    cultivationGainedMicro += Math.round(gainPerSecondMicro * (to - from));
   }
-  // 统一精度规则：全引擎唯一浮点尘埃处理点
-  const cultivationGained = quantizeCultivation(rawGain);
 
   // —— 年龄流逝与重伤痊愈 ——
-  const healedInjury = state.injury.active && closedYears >= healOffsetYears;
+  const healedInjury = state.injury.active && appliedSeconds >= healOffsetSeconds;
   if (healedInjury) {
     next.injury = { active: false, healAtAge: 0 };
   }
   next.age = startAge + closedYears;
-  const isDecaying = closedYears >= capOffsetYears;
+  const isDecaying = appliedSeconds >= capOffsetSeconds;
 
   // —— 修为入账与小层自动无损晋升（中阶段/大境界处停步等待手动） ——
   next.realm = {
     ...next.realm,
-    cultivation: quantizeCultivation(next.realm.cultivation + cultivationGained),
+    cultivationMicro: next.realm.cultivationMicro + cultivationGainedMicro,
   };
   let layersAdvanced = 0;
+  const layerCapMicro = expPerLayerMicro(realmConfig);
   while (
     next.realm.layer < realmConfig.layersPerPeriod &&
-    next.realm.cultivation >= realmConfig.expPerLayer
+    next.realm.cultivationMicro >= layerCapMicro
   ) {
-    next.realm.cultivation -= realmConfig.expPerLayer;
+    next.realm.cultivationMicro -= layerCapMicro;
     next.realm.layer += 1;
     layersAdvanced += 1;
   }
   const hitLayerCap =
     next.realm.layer === realmConfig.layersPerPeriod &&
-    next.realm.cultivation >= realmConfig.expPerLayer;
+    next.realm.cultivationMicro >= layerCapMicro;
   if (hitLayerCap) {
     // 末层满修为后溢出部分封存丢弃，等待手动破境/渡劫
-    next.realm.cultivation = realmConfig.expPerLayer;
+    next.realm.cultivationMicro = layerCapMicro;
   }
 
   return {
@@ -133,7 +139,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
       appliedSeconds,
       capped,
       closedYears,
-      cultivationGained,
+      cultivationGainedMicro,
       layersAdvanced,
       isDecaying,
       healedInjury,

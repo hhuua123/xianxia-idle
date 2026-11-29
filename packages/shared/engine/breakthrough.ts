@@ -9,12 +9,24 @@
  *
  * 另含延寿丹服用校验：仅可服用同境界品阶，每个大境界限服 3 次。
  *
- * 红线：
- * - 无副作用、无 Math.random——渡劫结果由确定性 PRNG 复现；
- * - 渡劫路径必须显式携带合法随机参数（seed/nonce ∈ [0, 2^32-1] 整数），
- *   缺失或非法一律拒绝受理，严禁静默回退零值导致必定成功（凡人免渡劫直通除外）；
- * - 修为数值一律经 quantizeCultivation 规整（全引擎唯一精度规则）；
- * - 校验不通过时原样返回入参引用（nextState === state）且不消耗随机数。
+ * ## 随机契约（复审整改 R1）
+ *
+ * 渡劫结果由**服务端权威随机值 authoritativeRoll** 决定：
+ * - 由同步服务在服务端边界生成（CSPRNG 或私有密钥 + 操作序号经
+ *   keyedUniform 派生），持久化于 action_logs 供重放校验；
+ * - 严禁采信客户端 payload 携带的随机值——引擎无法辨别值的来源，
+ *   防作弊由「值只能在服务端产生」的同步协议保证；
+ * - 渡劫路径必须显式携带合法 roll（有限实数 ∈ [0, 1)），
+ *   缺失或非法一律拒绝受理，严禁静默回退零值导致必定成功。
+ *
+ * ## 精度契约
+ *
+ * 修为判定统一使用整数微修为（见 engine/precision.ts）：
+ * 满层判定 `cultivationMicro >= expPerLayerMicro`、渡劫失败扣除
+ * `Math.round(cultivationMicro × (1 - 扣除率))`，无任何散落 epsilon。
+ *
+ * 红线：无副作用、无 Math.random；校验不通过时原样返回入参引用
+ * （nextState === state）。
  */
 
 import {
@@ -24,8 +36,8 @@ import {
   getLongevityPill,
   getRealmConfig,
 } from './config';
-import { isValidRngParam, deterministicUniform } from './prng';
-import { quantizeCultivation } from './precision';
+import { isValidAuthoritativeRoll } from './prng';
+import { expPerLayerMicro } from './precision';
 import { clonePlayerState } from './state';
 import type { PlayerState, RealmId } from '../types/player';
 
@@ -45,7 +57,7 @@ export interface BreakthroughStatus {
 export function getBreakthroughStatus(state: PlayerState): BreakthroughStatus {
   const realm = getRealmConfig(state.realm.realmId);
   const atFinalLayer = state.realm.layer === realm.layersPerPeriod;
-  const fullCultivation = state.realm.cultivation >= realm.expPerLayer;
+  const fullCultivation = state.realm.cultivationMicro >= expPerLayerMicro(realm);
   if (!atFinalLayer || !fullCultivation) {
     return { ready: false, kind: 'none', reason: 'cultivation_not_full' };
   }
@@ -71,8 +83,8 @@ export interface BreakthroughActionResult {
     | 'not_ready_for_mid_stage'
     | 'not_ready_for_realm_breakthrough'
     | 'terminal_realm'
-    | 'missing_rng_params' // 渡劫缺失随机参数（seed / nonce）
-    | 'invalid_rng_params' // 随机参数非法（非 [0, 2^32-1] 整数）
+    | 'missing_rng_params' // 渡劫缺失权威随机值（authoritativeRoll）
+    | 'invalid_rng_params' // 权威随机值非法（非有限实数或不在 [0, 1)）
     | 'invalid_pill_for_realm'
     | 'config_error_missing_tribulation';
   detail?: MidStageDetail | RealmBreakthroughDetail;
@@ -83,7 +95,8 @@ export interface MidStageDetail {
   realmId: RealmId;
   fromPeriod: string;
   toPeriod: string;
-  consumedCultivation: number;
+  /** 破境消耗的满层修为（微修为） */
+  consumedCultivationMicro: number;
 }
 
 /** 中阶段手动破境（前→中→后→巅峰→圆满）：100% 成功，消耗满层修为 */
@@ -102,7 +115,7 @@ export function attemptMidStageBreakthrough(state: PlayerState): BreakthroughAct
     realmId: state.realm.realmId,
     periodIndex: state.realm.periodIndex + 1,
     layer: 1,
-    cultivation: 0,
+    cultivationMicro: 0,
   };
   return {
     ok: true,
@@ -112,7 +125,7 @@ export function attemptMidStageBreakthrough(state: PlayerState): BreakthroughAct
       realmId: realm.id,
       fromPeriod: realm.periodNames[state.realm.periodIndex],
       toPeriod: realm.periodNames[state.realm.periodIndex + 1],
-      consumedCultivation: state.realm.cultivation,
+      consumedCultivationMicro: state.realm.cultivationMicro,
     },
   };
 }
@@ -122,15 +135,13 @@ export type PillQuality = 'normal' | 'patterned';
 
 export interface TribulationOptions {
   /**
-   * 服务端私有随机种子：必须为 [0, 2^32-1] 内的整数（uint32）。
-   * 渡劫路径必填；缺失或非法将整笔拒绝受理。
+   * 服务端权威随机值，必须为有限实数且落在 [0, 1)。
+   * 由同步服务在服务端边界生成并持久化于 action_logs 供重放校验
+   * （CSPRNG 生成，或私有 (key, nonce) 经 keyedUniform 派生后落盘）；
+   * 严禁采信客户端 payload 携带的任何随机值。
+   * 渡劫路径必填；缺失或非法将整笔拒绝受理。凡人直通路径无需此值。
    */
-  seed: number;
-  /**
-   * 操作序号（确定性 PRNG nonce）：必须为 [0, 2^32-1] 内的整数（uint32），
-   * 由同步服务按操作流水严格递增分配。渡劫路径必填。
-   */
-  nonce: number;
+  authoritativeRoll: number;
   /** 破境丹 ID（可选）：必须与本渡劫目标境界匹配 */
   pillId?: string;
   /** 丹药品质：normal | patterned（丹纹极品，加成更高） */
@@ -142,7 +153,7 @@ export interface RealmBreakthroughDetail {
   success: boolean;
   /** 渡劫总成功率；realm-instant 为 null（必定成功） */
   successRate: number | null;
-  /** PRNG 输出值 [0, 1)；realm-instant 为 null */
+  /** 服务端权威随机值（重放时按 action_logs 存储值核对）；realm-instant 为 null */
   roll: number | null;
   /** 历劫悟道保底已叠加的成功率 */
   failBonusApplied: number;
@@ -150,8 +161,8 @@ export interface RealmBreakthroughDetail {
   pillBonusApplied: number;
   fromRealmId: RealmId;
   toRealmId: RealmId | null;
-  /** 成功时消耗的满层修为；失败时为 0 */
-  consumedCultivation: number;
+  /** 成功时消耗的满层修为（微修为）；失败时为 0 */
+  consumedCultivationMicro: number;
   /** 结算后的渡劫失败计数（成功恒为 0） */
   failCountAfter: number;
   pillUsedId?: string;
@@ -159,7 +170,7 @@ export interface RealmBreakthroughDetail {
 
 /**
  * 大境界突破（凡人→锻体免渡劫直通；锻体→练气及以上走渡劫仪式）。
- * 渡劫成败由 deterministicUniform(seed, nonce) 完全决定，可服务端复现。
+ * 渡劫成败由 authoritativeRoll < successRate 决定，服务端可凭持久化值精确重放。
  */
 export function attemptRealmBreakthrough(
   state: PlayerState,
@@ -183,21 +194,20 @@ export function attemptRealmBreakthrough(
     return { ok: false, nextState: state, reason: 'terminal_realm' };
   }
 
-  // —— 2. 随机参数校验：仅渡劫路径必须显式携带合法参数（凡人直通免随机） ——
-  let roll: number | null = null;
+  // —— 2. 权威随机值校验：仅渡劫路径必须显式携带（凡人直通免随机） ——
+  let authoritativeRoll: number | null = null;
   if (status.kind === 'realm-tribulation') {
-    const seed = options?.seed;
-    const nonce = options?.nonce;
-    if (seed === undefined || nonce === undefined) {
+    const roll = options?.authoritativeRoll;
+    if (roll === undefined) {
       return { ok: false, nextState: state, reason: 'missing_rng_params' };
     }
-    if (!isValidRngParam(seed) || !isValidRngParam(nonce)) {
+    if (!isValidAuthoritativeRoll(roll)) {
       return { ok: false, nextState: state, reason: 'invalid_rng_params' };
     }
-    roll = deterministicUniform(seed, nonce);
+    authoritativeRoll = roll;
   }
 
-  // —— 3. 破境丹校验：品阶不符直接拒绝，且不消耗随机数 ——
+  // —— 3. 破境丹校验：品阶不符直接拒绝 ——
   let pillBonusApplied = 0;
   let pillUsedId: string | undefined;
   if (options?.pillId !== undefined) {
@@ -215,7 +225,7 @@ export function attemptRealmBreakthrough(
   // —— 4. 凡人 → 锻体：拜师引气，无渡劫仪式，必定成功 ——
   if (status.kind === 'realm-instant') {
     const toRealm = getRealmConfig(toRealmId);
-    next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivation: 0 };
+    next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivationMicro: 0 };
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
     next.breakthroughFailCount = 0;
     next.injury = { active: false, healAtAge: 0 };
@@ -231,7 +241,7 @@ export function attemptRealmBreakthrough(
         pillBonusApplied,
         fromRealmId: realm.id,
         toRealmId,
-        consumedCultivation: state.realm.cultivation,
+        consumedCultivationMicro: state.realm.cultivationMicro,
         failCountAfter: 0,
         ...(pillUsedId !== undefined ? { pillUsedId } : {}),
       },
@@ -240,7 +250,7 @@ export function attemptRealmBreakthrough(
 
   // —— 5. 大境界渡劫：基础成功率 + 历劫悟道保底 + 破境丹加成 ——
   const tribulation = realm.tribulation;
-  if (!tribulation || roll === null) {
+  if (!tribulation || authoritativeRoll === null) {
     // 防御兜底：realm-tribulation 状态下配置缺失属于配置错误
     return { ok: false, nextState: state, reason: 'config_error_missing_tribulation' };
   }
@@ -251,11 +261,11 @@ export function attemptRealmBreakthrough(
     1,
     tribulation.baseSuccessRate + failBonusApplied + pillBonusApplied,
   );
-  const success = roll < successRate;
+  const success = authoritativeRoll < successRate;
 
   if (success) {
     const toRealm = getRealmConfig(toRealmId);
-    next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivation: 0 };
+    next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivationMicro: 0 };
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
     next.breakthroughFailCount = 0;
     next.injury = { active: false, healAtAge: 0 };
@@ -266,12 +276,12 @@ export function attemptRealmBreakthrough(
         kind: 'realm-tribulation',
         success: true,
         successRate,
-        roll,
+        roll: authoritativeRoll,
         failBonusApplied,
         pillBonusApplied,
         fromRealmId: realm.id,
         toRealmId,
-        consumedCultivation: state.realm.cultivation,
+        consumedCultivationMicro: state.realm.cultivationMicro,
         failCountAfter: 0,
         ...(pillUsedId !== undefined ? { pillUsedId } : {}),
       },
@@ -279,10 +289,11 @@ export function attemptRealmBreakthrough(
   }
 
   // —— 6. 渡劫失败：扣修为 + 重伤 + 叠加历劫悟道保底 ——
+  // 扣除率 0.25 为二进精确值；0.3 经 Math.round 规整到整数微修为（一次性事件，不随 tick 累计）
   next.realm = {
     ...next.realm,
-    cultivation: quantizeCultivation(
-      state.realm.cultivation * (1 - tribulation.failCultivationLossRate),
+    cultivationMicro: Math.round(
+      state.realm.cultivationMicro * (1 - tribulation.failCultivationLossRate),
     ),
   };
   next.injury = { active: true, healAtAge: state.age + INJURY.healYears };
@@ -294,12 +305,12 @@ export function attemptRealmBreakthrough(
       kind: 'realm-tribulation',
       success: false,
       successRate,
-      roll,
+      roll: authoritativeRoll,
       failBonusApplied,
       pillBonusApplied,
       fromRealmId: realm.id,
       toRealmId,
-      consumedCultivation: 0,
+      consumedCultivationMicro: 0,
       failCountAfter: next.breakthroughFailCount,
       ...(pillUsedId !== undefined ? { pillUsedId } : {}),
     },

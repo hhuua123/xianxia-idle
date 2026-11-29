@@ -16,7 +16,7 @@ export function createInitialPlayerState(): PlayerState {
       realmId: 'mortal',
       periodIndex: 0,
       layer: 1,
-      cultivation: 0,
+      cultivationMicro: 0,
     },
     age: INITIAL.startAge,
     lifespan: { base: getRealmConfig('mortal').baseLifespan, bonusYears: 0 },

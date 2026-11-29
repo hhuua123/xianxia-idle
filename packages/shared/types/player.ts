@@ -18,10 +18,14 @@ export interface RealmProgress {
   realmId: RealmId;
   /** 当前阶段索引（0 基），指向该境界 periodNames 数组 */
   periodIndex: number;
-  /** 当前层数（1–10） */
+  /** 当前层数（1–layersPerPeriod） */
   layer: number;
-  /** 当前层已积累的修为 */
-  cultivation: number;
+  /**
+   * 当前层已积累的修为（定点整数，单位：微修为）。
+   * 1 点修为 = CULTIVATION_MICROS_PER_POINT 微；整数记账永不丢失余量，
+   * 自动晋层、满层判定与破境消耗共用同一精度契约（见 engine/precision.ts）。
+   */
+  cultivationMicro: number;
 }
 
 /**

@@ -193,14 +193,14 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
   const fail = makeFail('realms.json');
   const file = expectRecord(raw, '文件根', fail);
 
-  // —— 时间常量 ——
+  // —— 时间常量（正整数：保证每秒微修为收益恒为整数） ——
   const tc = expectRecord(file.timeConstants, 'timeConstants', fail);
-  const realSecondsPerGameYear = expectPositiveNumber(
+  const realSecondsPerGameYear = expectPositiveInt(
     tc.realSecondsPerGameYear,
     'timeConstants.realSecondsPerGameYear',
     fail,
   );
-  const maxOfflineSeconds = expectPositiveNumber(
+  const maxOfflineSeconds = expectPositiveInt(
     tc.maxOfflineSeconds,
     'timeConstants.maxOfflineSeconds',
     fail,
@@ -211,7 +211,7 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
 
   // —— 初始参数与压制/保底常量 ——
   const initial = expectRecord(file.initial, 'initial', fail);
-  const startAge = expectPositiveNumber(initial.startAge, 'initial.startAge', fail);
+  const startAge = expectPositiveInt(initial.startAge, 'initial.startAge', fail);
 
   const decay = expectRecord(file.decay, 'decay', fail);
   const decayRate = expectUnitInterval(
@@ -227,6 +227,18 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
     'injury.cultivationEfficiencyRate',
     fail,
   );
+
+  // 定点微修为精度前提（见 engine/precision.ts）：
+  // 重伤/衰朽效率必须落在 1/8 网格上，保证「每秒微修为 = 速率 × 效率 × 8」恒为整数
+  if (
+    !Number.isInteger(8 * injuryRate) ||
+    !Number.isInteger(8 * decayRate) ||
+    !Number.isInteger(8 * injuryRate * decayRate)
+  ) {
+    fail(
+      'injury/decay 效率必须落在 1/8 网格上（如 0.5、0.25），否则定点微修为结算将不精确',
+    );
+  }
 
   const tribulation = expectRecord(file.tribulation, 'tribulation', fail);
   const failBonusPerFail = expectUnitInterval(
@@ -270,17 +282,26 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
     );
     if (layersPerPeriod > 100) fail(`realms[${index}].layersPerPeriod 上限 100`);
 
-    const expPerLayer = expectPositiveNumber(r.expPerLayer, `realms[${index}].expPerLayer`, fail);
-    const cultivationPerYear = expectPositiveNumber(
+    const expPerLayer = expectPositiveInt(r.expPerLayer, `realms[${index}].expPerLayer`, fail);
+    const cultivationPerYear = expectPositiveInt(
       r.cultivationPerYear,
       `realms[${index}].cultivationPerYear`,
       fail,
     );
-    const baseLifespan = expectPositiveNumber(
+    const baseLifespan = expectPositiveInt(
       r.baseLifespan,
       `realms[${index}].baseLifespan`,
       fail,
     );
+
+    // 必需字段缺失与显式 null 严格区分（复审整改 R4）：
+    // nextRealmId 与 tribulation 必须显式出现，缺失一律拒绝
+    if (!Object.hasOwn(r, 'nextRealmId')) {
+      fail(`realms[${index}].nextRealmId 字段缺失（终点境界也必须显式为 null）`);
+    }
+    if (!Object.hasOwn(r, 'tribulation')) {
+      fail(`realms[${index}].tribulation 字段缺失（凡人直通与版本终点也必须显式为 null）`);
+    }
 
     // nextRealmId：null 或已存在的其他境界
     let nextRealmId: RealmId | null = null;
@@ -306,9 +327,6 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
         ),
       };
     }
-    if (trib !== null && nextRealmId === null) {
-      fail(`realms[${index}] 配置了渡劫但 nextRealmId 为空（终点境界不得再配渡劫）`);
-    }
 
     return { id, name, periodNames, layersPerPeriod, expPerLayer, cultivationPerYear, baseLifespan, nextRealmId, tribulation: trib };
   });
@@ -319,12 +337,53 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
     fail(`境界 ID 集合或顺序必须为 ${REALM_IDS.join('/')}，实际 ${actualOrder}`);
   }
 
-  // —— 境界链完整性：从凡人出发依次贯通至元婴初期，且终点 nextRealmId 为 null ——
+  // —— 突破模式位置契约（复审整改 R4）：区分缺失字段与显式 null ——
+  // 凡人（首位）= 免渡劫直通（拜师引气）；元婴初期（末位）= 版本终点；
+  // 中部境界（锻体/练气/筑基/金丹）必须配置合法渡劫，缺失或显式 null 均拒绝。
+  for (let i = 0; i < realms.length; i += 1) {
+    const realm = realms[i];
+    const isTerminal = realm.nextRealmId === null;
+    if (i === 0) {
+      if (realm.tribulation !== null) {
+        fail('凡人→锻体为免渡劫直通：realms[0].tribulation 必须为 null');
+      }
+      if (isTerminal) {
+        fail('凡人必须有下一境界（realms[0].nextRealmId 不得为 null）');
+      }
+    } else if (isTerminal) {
+      if (i !== realms.length - 1) {
+        fail(
+          `${realm.name} 不是最后一个境界，nextRealmId 不得为 null（仅元婴初期为版本终点）`,
+        );
+      }
+      if (realm.tribulation !== null) {
+        fail(`版本终点境界 ${realm.name} 不得配置渡劫`);
+      }
+    } else if (realm.tribulation === null) {
+      fail(
+        `${realm.name}（${realm.id}）处于境界链中部，必须配置渡劫：` +
+          '字段缺失或显式 null 均拒绝，防止把概率渡劫静默降级为必定成功',
+      );
+    }
+  }
+
+  // —— 境界链完整性（复审整改 R3）：visited 集合防环 + 遍历上限双保险 ——
+  const visited = new Set<string>();
   let cursor: RealmConfig | undefined = realms[0];
   const chain: RealmConfig[] = [];
   while (cursor !== undefined) {
+    if (visited.has(cursor.id)) {
+      fail(`nextRealmId 链在 ${cursor.id} 处成环（每境界只能被访问一次）`);
+    }
+    visited.add(cursor.id);
     chain.push(cursor);
-    cursor = cursor.nextRealmId === null ? undefined : realms.find((r) => r.id === cursor?.nextRealmId);
+    if (chain.length > realms.length) {
+      fail('nextRealmId 链遍历步数超出境界总数（防御性上限，保证校验必终止）');
+    }
+    cursor =
+      cursor.nextRealmId === null
+        ? undefined
+        : realms.find((r) => r.id === cursor?.nextRealmId);
   }
   if (chain.length !== realms.length || chain[chain.length - 1].nextRealmId !== null) {
     fail('nextRealmId 链必须从凡人无环贯通至元婴初期，且元婴初期 nextRealmId 为 null');
@@ -375,7 +434,7 @@ export function validatePillsFile(raw: unknown, realms: RealmsFileShape): PillsF
         fail(`longevityPills[${index}].realmId 与前面丹药同属 ${realmId}（每境界一款）`);
       }
       longevityRealmSeen.add(realmId);
-      const effectYears = expectPositiveNumber(
+      const effectYears = expectPositiveInt(
         p.effectYears,
         `longevityPills[${index}].effectYears`,
         fail,
