@@ -1,0 +1,139 @@
+# 全栈技术架构、防作弊协议与开发规范（ARCHITECTURE）
+
+本文档为 **GLM（代码开发）** 与 **GPT6.2Astra（代码审核验收）** 的最高技术约束文档。所有代码实现必须严格遵循本文档的目录结构、数据驱动原则与服务端防作弊校验逻辑。
+
+## 1. 技术栈与多端部署方案
+
+采用 **全栈 TypeScript Monorepo（pnpm workspace）**，保证前端推演引擎与后端防作弊验算逻辑复用同一套纯函数代码。
+
+| 层级 | 技术选型 | 选型理由 |
+| :--- | :--- | :--- |
+| **包管理与工程** | pnpm workspace + TypeScript 5.x | 强类型共享 `packages/shared`，避免前后端数值漂移 |
+| **前端核心** | React 19 + Vite + Tailwind CSS + Zustand | GLM 生成准确率最高；响应式一套代码覆盖手机竖屏与 Mac 横屏 |
+| **移动端打包** | Capacitor（iOS / Android） | 直接封装 Web 构建产物，支持原生安全存储与推送 |
+| **桌面端打包** | Tauri v2（Mac 优先） / PWA | 体积小、内存低，适合挂机摸鱼场景 |
+| **后端服务** | Node.js 22 + Fastify + Prisma ORM | 轻量高性能，与前端共享 TS 类型与计算库 |
+| **数据库与缓存** | PostgreSQL 16 + Redis 7 | PG 存 JSONB 存档与审计日志；Redis 做会话、限流与分布式锁 |
+| **测试框架** | Vitest | 核心纯函数引擎与防作弊校验必须具备单元测试 |
+
+---
+
+## 2. 双 4H4G 服务器部署拓扑
+
+充分利用现有两台 4核4G 服务器，实行生产与测试/备份物理隔离：
+
+| 服务器 | 职责 | 部署组件（Docker Compose） |
+| :--- | :--- | :--- |
+| **Server A（生产服）** | 对外提供游戏 API 与静态资源 | Nginx（HTTPS 反向代理）+ Fastify API（限内存 1G）+ PostgreSQL 16（限内存 1.5G）+ Redis 7（限内存 512M） |
+| **Server B（测试/备份服）** | 预发验收、CI 测试、异地备份 | Staging 环境全套容器 + 每日定时 `pg_dump` 拉取 Server A 数据库备份并保留 14 天 |
+
+---
+
+## 3. Monorepo 标准目录结构
+
+```text
+xianxia-idle/
+├── docs/
+│   ├── GDD.md                  # 游戏设计文档
+│   ├── ARCHITECTURE.md         # 本文件
+│   ├── ART_SPEC.md             # 美术规范与资产清单
+│   └── ACCEPTANCE.md           # 四方协作与分阶段验收标准
+├── packages/
+│   └── shared/                 # 【最核心】前后端共享纯函数与配置（零 DOM/Node 依赖）
+│       ├── config/             # 数据驱动静态 JSON（境界/门派/功法/丹药/秘境/设施）
+│       ├── types/              # PlayerState, ActionLog, SyncPayload, CombatTypes
+│       ├── engine/
+│       │   ├── tickEngine.ts   # 确定性时间推演（修为/灵气/洞府/寿元/24h封顶）
+│       │   ├── breakthrough.ts # 自动破小层、破中阶、渡劫与历劫保底计算
+│       │   ├── combatEngine.ts # 轻策略回合战斗引擎 + CombatRuleHook 扩展口
+│       │   ├── economy.ts      # 洞府配平、原石切石、精炼、装备强化继承
+│       │   └── validator.ts    # 状态合法性与资源非负校验
+│       └── tests/              # Vitest 核心数值与防作弊单元测试
+├── apps/
+│   ├── web/                    # React 多端前端
+│   │   ├── public/assets/      # GPT 产出的静态美术资产
+│   │   ├── src/
+│   │   │   ├── stores/         # Zustand 本地状态与同步队列管理
+│   │   │   ├── services/       # API 客户端与离线重试队列
+│   │   │   ├── components/     # 现代极简国风通用 UI 组件
+│   │   │   └── pages/          # 5大主Tab（修炼/洞府/宗门/地图/内视纳戒）
+│   │   └── capacitor.config.ts # iOS/Android 打包配置
+│   ├── desktop/                # Tauri v2 Mac 打包壳（Phase 4 接入）
+│   └── server/                 # Fastify 后端
+│       ├── prisma/schema.prisma
+│       └── src/
+│           ├── routes/         # auth, sync, action, leaderboard
+│           ├── services/       # saveService, antiCheatService, dailyResetService
+│           └── plugins/        # jwt, rateLimit, redisLock
+└── docker/
+    ├── docker-compose.prod.yml
+    └── docker-compose.staging.yml
+```
+
+---
+
+## 4. 低频请求 + 服务端时间锚点防作弊同步协议
+
+核心原则：**前端只负责“视觉推演与操作记录”，服务端拥有“时间与最终结算的绝对权威”。**
+
+### 4.1 同步触发时机（低频省流量）
+
+1. **登录 / 切回前台**：拉取服务端最新存档与 `serverNow`，结算离线收益（上限 24 小时）。
+2. **静默心跳**：在线期间每 **5–10 分钟** 自动上报一次积攒的操作队列。
+3. **关键高价值事务（立即同步）**：大境界渡劫、消耗破境丹/延寿丹、叛门、坊市大额交易、原石精炼、秘境 Boss 结算、玩家点击“手动保存”。
+4. **平时 0 请求**：每 5 秒打坐涨修为、聚灵阵涨灵气、洞府 10 秒倒计时全部在前端基于 `lastSyncServerTime` 本地推演渲染。
+
+### 4.2 服务端防作弊验算流程（核心链路）
+
+当客户端提交 `POST /api/sync`（携带 `baseVersion`、`clientActions[]`）：
+
+1. **分布式锁与版本号校验**：对 `userId` 加 Redis 锁，校验 `baseVersion === dbSave.version`，防止并发双花（例如双开设备同时卖同一件装备或重复吃丹药）。
+2. **权威时间差计算**：使用服务端时间 `deltaSec = min(NOW() - dbSave.lastSyncAt, 86400)`（强制 24 小时封顶，彻底免疫修改手机/电脑本地时间）。
+3. **确定性离线/挂机推演**：服务端直接调用 `packages/shared/engine/tickEngine.ts`，基于 `dbSave.state` 和 `deltaSec` 算出合法的修为、灵气、洞府资源与寿元变化，生成 `expectedState`。
+4. **确定性随机数与操作重放**：
+   - 所有涉及概率的操作（渡劫成功率、原石切石出灵髓、炼丹出丹纹、秘境遭遇）均在服务端使用**服务端私有种子 + 操作序号（Deterministic PRNG）**生成结果，禁止客户端上报“我渡劫成功了”或“我爆了金装”。
+   - 逐条重放 `clientActions`（如分配灵仆、升级灵根、穿戴装备），每步经由 `validator.ts` 校验前置条件与资源非负。
+5. **异常处理与风控**：若发现非法动作或数值越界，拒绝整批写入，返回服务端权威状态强制覆盖客户端，并在 `anti_cheat_flags` 表中记录异常事件。
+
+---
+
+## 5. 数据库核心表结构（PostgreSQL + Prisma）
+
+| 表名 | 核心字段 | 说明 |
+| :--- | :--- | :--- |
+| `users` | `id`, `username`, `passwordHash`, `createdAt`, `status` | 账号与封禁状态 |
+| `saves` | `userId`, `version`, `stateJson (JSONB)`, `lastSyncAt`, `rngSeed`, `updatedAt` | 玩家唯一权威存档，`version` 乐观锁防并发刷物 |
+| `action_logs` | `id`, `userId`, `version`, `actionType`, `payloadJson`, `createdAt` | 关键操作审计流水（渡劫/叛门/交易/精炼） |
+| `anti_cheat_flags` | `id`, `userId`, `reason`, `detailJson`, `severity`, `createdAt` | 异常上报记录（如篡改数值、版本冲突异常高频） |
+| `save_snapshots` | `id`, `userId`, `version`, `stateJson`, `createdAt` | 每日/大境界突破快照，用于极端异常回档 |
+
+---
+
+## 6. 为大晋篇预留的核心扩展接口
+
+为确保未来开发**大晋流派变革**与**转世重修**时无需重构底层，Phase 1 起必须在 `packages/shared` 中固化以下接口字段：
+
+- **世界与区域字段**：`PlayerState.worldLayer: 'chuanguo' | 'dajin' | 'lingjie'`，默认 `'chuanguo'`。
+- **转世预留字段**：`PlayerState.reincarnationCount: number`（默认 `0`）。
+- **战斗引擎插件钩子（`CombatRuleHook`）**：
+  ```typescript
+  export interface CombatRuleHook {
+    id: string;
+    onBattleStart?(ctx: CombatContext): void;
+    onTurnStart?(ctx: CombatContext, actor: CombatUnit): void;
+    onBeforeSkillCast?(ctx: CombatContext, actor: CombatUnit, skill: SkillDef): void;
+    onAfterDamage?(ctx: CombatContext, attacker: CombatUnit, target: CombatUnit, dmg: number): void;
+    onTurnEnd?(ctx: CombatContext): void;
+  }
+  ```
+  川国篇使用默认空钩子列表；大晋篇上线剑意、布阵、御兽协同等流派时，直接通过注册对应 `CombatRuleHook` 注入新机制。
+
+---
+
+## 7. GLM 编码红线（严禁违反）
+
+1. **数据驱动原则**：所有境界经验表、六派配置、功法参数、丹药配方、秘境掉落表必须放在 `packages/shared/config/*.json` 中，**严禁在 React 组件或业务代码里写死数值**。
+2. **禁止时间信任**：客户端 `Date.now()` 仅可用于平滑进度条动画插值，绝不可用于权威结算或突破判定。
+3. **纯函数隔离**：`packages/shared/engine/` 下所有函数必须是**无副作用纯函数**（输入 state + params，输出新 state + events），严禁引入 `window`、`document`、`Math.random()` 或任何 Node 原生模块。
+4. **单次任务边界**：每次只按 Gemini 派发的单个 Milestone/Ticket 修改对应目录文件，严禁顺手重构无关模块或擅自修改 `docs/` 规范。
+5. **测试先行**：`packages/shared/engine/` 每新增一个计算模块，必须同步提交 Vitest 单元测试并全部通过。
