@@ -3,6 +3,9 @@
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
   SECT_IDS,
+  createInitialMapProgress,
+  createInitialStaminaState,
+  validMapState,
   SKILL_CONFIG,
   getSkillConfig,
   createInitialSkillsState,
@@ -29,7 +32,7 @@ export interface LocalSave {
   savedAtMs: number;
   pendingMs: number;
   devNonce: number;
-  /** 旧入口兼容的只读投影；schema4持久化仅以 player.inventory 为准。 */
+  /** 旧入口兼容的只读投影；schema5持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -50,6 +53,8 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   const candidate = {
     ...raw,
     cultivationBuff: null,
+    mapProgress: createInitialMapProgress(),
+    stamina: createInitialStaminaState(),
     sect: createInitialSectState(),
     skills: createInitialSkillsState(),
     equipmentSlots: createInitialEquipmentSlots(),
@@ -57,7 +62,12 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   if (!matchesTemplate(candidate, createInitialPlayerState())) return false;
   const p = raw as unknown as PlayerState;
   try {
-    if (!validInventoryState(p) || !validSectState(raw.sect) || !validLoadoutState(p))
+    if (
+      !validInventoryState(p) ||
+      !validSectState(raw.sect) ||
+      !validLoadoutState(p) ||
+      !validMapState(p)
+    )
       return false;
     if (
       !REALMS.some((r) => r.id === p.realm.realmId) ||
@@ -159,6 +169,22 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const value = localStorage.getItem(LOCAL_SAVE_KEY);
     if (!value) return {};
     let raw: unknown = JSON.parse(value);
+    if (
+      record(raw) &&
+      [1, 2, 3, 4].includes(raw.schemaVersion as number) &&
+      record(raw.player) &&
+      raw.player.mapProgress === undefined &&
+      raw.player.stamina === undefined
+    ) {
+      raw = {
+        ...raw,
+        player: {
+          ...raw.player,
+          mapProgress: createInitialMapProgress(),
+          stamina: createInitialStaminaState(),
+        },
+      };
+    }
     // Phase 2.1以前没有三轨/装备槽。只迁移完整缺失字段的旧版本，半损坏新档不重置。
     if (
       record(raw) &&
@@ -264,7 +290,7 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
     const player = migratedPlayer ?? (record(raw) ? raw.player : undefined);
     if (
       !record(raw) ||
-      ![1, 2, 3, 4].includes(raw.schemaVersion as number) ||
+      ![1, 2, 3, 4, 5].includes(raw.schemaVersion as number) ||
       !validLocalPlayer(player) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
@@ -280,8 +306,13 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`)
     )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v3`, value);
-    if (raw.schemaVersion !== 4 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v4`))
+    if (
+      [1, 2, 3].includes(raw.schemaVersion as number) &&
+      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v4`)
+    )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v4`, value);
+    if (raw.schemaVersion !== 5 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v5`))
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v5`, value);
     preserveUnreadableSave = false;
     return {
       save: {
@@ -306,7 +337,7 @@ export function writeLocalSave(save: LocalSave): string | null {
   if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
   try {
     const { pills: _legacyProjection, ...persisted } = save;
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 4, ...persisted }));
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 5, ...persisted }));
     return null;
   } catch {
     return '本地保存失败，请检查浏览器存储空间与隐私设置，当前进度仍在内存中。';

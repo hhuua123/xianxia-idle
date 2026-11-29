@@ -1,0 +1,304 @@
+import file from '../config/map.json';
+import { deepFreeze } from './configValidate';
+import { REALMS } from './config';
+import { getItemConfig } from './itemConfig';
+import { getSkillConfig } from './skillConfig';
+import { SECT_IDS, type RealmId } from '../types/player';
+import {
+  SECRET_REALM_IDS,
+  MUD_ROOM_IDS,
+  type SecretRealmId,
+  type MudRoomId,
+  type MapReward,
+} from '../types/map';
+import { COMBAT_STAT_IDS, type CombatStats } from '../types/combat';
+import { RESOURCE_MICROS_PER_UNIT } from './precision';
+export interface MapEnemy {
+  id: string;
+  name: string;
+  stats: CombatStats;
+  activeSkillIds: string[];
+}
+export interface SecretRealmConfig {
+  id: SecretRealmId;
+  name: string;
+  requiredRealm: RealmId;
+  text: string;
+  enemies: MapEnemy[];
+  boss: MapEnemy;
+  enforcer: MapEnemy;
+  drops: {
+    spiritStoneMin: number;
+    spiritStoneMax: number;
+    items: { itemId: string; min: number; max: number; weight: number }[];
+  };
+  ambushBonus: { spiritStones: number; reputation: number };
+  bossReward: MapReward;
+  encounters: {
+    id: string;
+    title: string;
+    text: string;
+    choices: { label: string; text: string; reward: MapReward }[];
+  }[];
+  chests: { milestone: number; reward: MapReward }[];
+}
+export interface MudRoom {
+  id: MudRoomId;
+  name: string;
+  text: string;
+  col: number;
+  row: number;
+  links: Partial<Record<'north' | 'south' | 'east' | 'west', MudRoomId>>;
+  npcs: {
+    name: string;
+    text: string;
+    action: 'appease' | 'shop' | 'inventory' | 'sect' | 'preview';
+  }[];
+}
+export interface MapNode {
+  id: string;
+  name: string;
+  kind: 'city' | 'sect' | 'secret' | 'trial';
+  x: number;
+  y: number;
+  badge?: string;
+  preview?: string;
+}
+export type MapConfig = Omit<
+  typeof file,
+  'rooms' | 'realms' | 'nodes' | 'initialRoomId' | 'wanderers'
+> & {
+  rooms: MudRoom[];
+  realms: SecretRealmConfig[];
+  nodes: MapNode[];
+  initialRoomId: MudRoomId;
+  wanderers: {
+    id: string;
+    name: string;
+    roomId: MudRoomId;
+    text: string;
+    reward: MapReward;
+    trade: { itemId: string; price: number };
+  }[];
+};
+export function validateMapFile(raw: unknown): Readonly<MapConfig> {
+  const c = raw as MapConfig;
+  const fail: (label: string) => never = (label) => {
+    throw new Error(`[map.json] invalid ${label}`);
+  };
+  const int = (n: unknown, min = 0): n is number =>
+    typeof n === 'number' && Number.isSafeInteger(n) && n >= min && n <= 0xffffffff;
+  const text = (s: unknown) => typeof s === 'string' && s.trim().length > 0;
+  const reward = (r: MapReward) =>
+    r &&
+    int(r.spiritStones) &&
+    Number.isSafeInteger(r.spiritStones * RESOURCE_MICROS_PER_UNIT) &&
+    Array.isArray(r.items) &&
+    r.items.every((i) => getItemConfig(i.itemId) && int(i.quantity, 1));
+  const enemy = (e: MapEnemy) =>
+    e &&
+    text(e.id) &&
+    text(e.name) &&
+    e.stats &&
+    COMBAT_STAT_IDS.every(
+      (k) =>
+        typeof e.stats[k] === 'number' &&
+        Number.isFinite(e.stats[k]) &&
+        e.stats[k] >= 0 &&
+        e.stats[k] <= 1e9,
+    ) &&
+    e.stats.health > 0 &&
+    e.stats.spirit > 0 &&
+    Array.isArray(e.activeSkillIds) &&
+    e.activeSkillIds.length <= 6 &&
+    e.activeSkillIds.every((id) => getSkillConfig(id)?.track === 'active');
+  if (
+    !c ||
+    !c.stamina ||
+    c.stamina.dailyMax !== 20 ||
+    c.stamina.reserveMax !== 60 ||
+    c.stamina.carryNumerator !== 7 ||
+    c.stamina.carryDenominator !== 10
+  )
+    fail('stamina');
+  if (
+    c.explorationMax !== 50 ||
+    c.exploreCost !== 1 ||
+    c.ambushChance !== 0.12 ||
+    ![c.battleChance, c.encounterChance].every(
+      (n) => typeof n === 'number' && n > 0 && n < 1,
+    ) ||
+    c.battleChance + c.encounterChance >= 1 ||
+    !int(c.randomStride, 16) ||
+    c.randomStride > 256 ||
+    c.lossNumerator !== 1 ||
+    c.lossDenominator !== 10 ||
+    typeof c.injuryYears !== 'number' ||
+    c.injuryYears <= 0 ||
+    !Array.isArray(c.sweepPresets) ||
+    !c.sweepPresets.every((n) => int(n, 1) && n <= 80) ||
+    c.milestones?.join('/') !== '15/30/50'
+  )
+    fail('rules');
+  if (
+    !Array.isArray(c.rooms) ||
+    c.rooms.map((r) => r.id).join('/') !== MUD_ROOM_IDS.join('/') ||
+    !MUD_ROOM_IDS.includes(c.initialRoomId)
+  )
+    fail('rooms');
+  const opposites = { north: 'south', south: 'north', east: 'west', west: 'east' } as const;
+  for (const r of c.rooms) {
+    if (
+      !text(r.name) ||
+      !text(r.text) ||
+      !int(r.col) ||
+      r.col > 2 ||
+      !int(r.row) ||
+      r.row > 2 ||
+      !r.links ||
+      !Array.isArray(r.npcs) ||
+      !r.npcs.every(
+        (n) =>
+          text(n.name) &&
+          text(n.text) &&
+          ['appease', 'shop', 'inventory', 'sect', 'preview'].includes(n.action),
+      )
+    )
+      fail('room');
+    for (const [direction, id] of Object.entries(r.links)) {
+      const reverse = opposites[direction as keyof typeof opposites];
+      const target = c.rooms.find((x) => x.id === id);
+      if (!reverse || !target || target.links[reverse] !== r.id) fail('room links');
+      const deltas = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] } as const;
+      const delta = deltas[direction as keyof typeof deltas];
+      if (target.col - r.col !== delta[0] || target.row - r.row !== delta[1])
+        fail('room adjacency');
+    }
+  }
+  if (
+    new Set(c.rooms.map((r) => `${r.col}/${r.row}`)).size !== c.rooms.length ||
+    !Array.isArray(c.nodes) ||
+    new Set(c.nodes.map((n) => n.id)).size !== c.nodes.length ||
+    !c.nodes.every(
+      (n) =>
+        text(n.name) &&
+        ['city', 'sect', 'secret', 'trial'].includes(n.kind) &&
+        Number.isFinite(n.x) &&
+        n.x >= 5 &&
+        n.x <= 95 &&
+        Number.isFinite(n.y) &&
+        n.y >= 5 &&
+        n.y <= 95,
+    )
+  )
+    fail('nodes');
+  if (
+    c.nodes
+      .filter((n) => n.kind === 'city')
+      .map((n) => n.id)
+      .join('/') !== 'tianchuan_city' ||
+    c.nodes
+      .filter((n) => n.kind === 'sect')
+      .map((n) => n.id)
+      .join('/') !== SECT_IDS.join('/') ||
+    c.nodes
+      .filter((n) => n.kind === 'secret')
+      .map((n) => n.id)
+      .join('/') !== SECRET_REALM_IDS.join('/') ||
+    c.nodes.filter((n) => n.kind === 'trial').length !== 2
+  )
+    fail('node set');
+  if (
+    !Array.isArray(c.realms) ||
+    c.realms.map((r) => r.id).join('/') !== SECRET_REALM_IDS.join('/')
+  )
+    fail('realms');
+  for (const [i, r] of c.realms.entries()) {
+    if (
+      r.requiredRealm !== REALMS[i + 1]?.id ||
+      !text(r.name) ||
+      !text(r.text) ||
+      !r.enemies.length ||
+      !r.enemies.every(enemy) ||
+      !enemy(r.boss) ||
+      !enemy(r.enforcer) ||
+      !reward(r.bossReward) ||
+      !int(r.ambushBonus.reputation) ||
+      !int(r.ambushBonus.spiritStones)
+    )
+      fail('realm/enemy');
+    const d = r.drops;
+    if (
+      !d ||
+      !int(d.spiritStoneMin, 1) ||
+      !int(d.spiritStoneMax, d.spiritStoneMin) ||
+      !Array.isArray(d.items) ||
+      !d.items.length ||
+      !d.items.every(
+        (x) =>
+          getItemConfig(x.itemId) && int(x.min, 1) && int(x.max, x.min) && int(x.weight, 1),
+      )
+    )
+      fail('drops');
+    if (
+      !Array.isArray(r.encounters) ||
+      !r.encounters.length ||
+      new Set(r.encounters.map((e) => e.id)).size !== r.encounters.length ||
+      !r.encounters.every(
+        (e) =>
+          text(e.id) &&
+          text(e.title) &&
+          text(e.text) &&
+          e.choices?.length === 2 &&
+          e.choices.every((ch) => text(ch.label) && text(ch.text) && reward(ch.reward)),
+      )
+    )
+      fail('encounters');
+    if (
+      !Array.isArray(r.chests) ||
+      r.chests.map((x) => x.milestone).join('/') !== c.milestones.join('/') ||
+      !r.chests.every((x) => reward(x.reward))
+    )
+      fail('chests');
+  }
+  if (
+    !Array.isArray(c.cityShop) ||
+    new Set(c.cityShop.map((x) => x.itemId)).size !== c.cityShop.length ||
+    !c.cityShop.every(
+      (x) =>
+        getItemConfig(x.itemId) &&
+        int(x.price, 1) &&
+        x.price >= getItemConfig(x.itemId)!.sellPrice,
+    )
+  )
+    fail('city shop');
+  if (
+    !Array.isArray(c.wanderers) ||
+    !c.wanderers.length ||
+    new Set(c.wanderers.map((w) => w.id)).size !== c.wanderers.length ||
+    !c.wanderers.every(
+      (w) =>
+        text(w.id) &&
+        text(w.name) &&
+        text(w.text) &&
+        MUD_ROOM_IDS.includes(w.roomId) &&
+        reward(w.reward) &&
+        getItemConfig(w.trade.itemId) &&
+        int(w.trade.price, 1) &&
+        w.trade.price >= getItemConfig(w.trade.itemId)!.sellPrice,
+    )
+  )
+    fail('wanderers');
+  return deepFreeze(c);
+}
+export const MAP_CONFIG = validateMapFile(file);
+export const SECRET_REALMS = MAP_CONFIG.realms;
+export const MAX_MAP_ACTION_NONCE = Math.floor(
+  (0xffffffff - (MAP_CONFIG.randomStride - 1)) / MAP_CONFIG.randomStride,
+);
+export function getSecretRealmConfig(id: string) {
+  return SECRET_REALMS.find((r) => r.id === id);
+}
+export function getMudRoomConfig(id: string) {
+  return MAP_CONFIG.rooms.find((r) => r.id === id);
+}

@@ -48,7 +48,7 @@ it('schema3真实旧结构迁移装备/三轨，继承宗门心法重数，备�
   expect(s.player.skills.originSkillId).toBe('manual_qingyun');
   expect(s.player.sect.manuals.manual_qingyun.cultivationMicro).toBe(123);
   expect(Object.values(s.player.equipmentSlots).every((s) => s === null)).toBe(true);
-  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(4);
+  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(5);
   useGameStore.setState({ booted: false });
   s.initialize();
   expect(useGameStore.getState().player.skills).toEqual(s.player.skills);

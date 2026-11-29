@@ -1,3 +1,4 @@
+import type { StaminaState, MapProgress } from './map';
 /**
  * 玩家存档核心类型（PlayerState）。
  *
@@ -153,6 +154,8 @@ export interface SkillsState {
   passiveSkillIds: string[];
 }
 export interface PlayerState {
+  stamina: StaminaState;
+  mapProgress: MapProgress;
   equipmentSlots: Record<EquipmentSlot, InventoryEntry | null>;
   skills: SkillsState;
   /** 存档版本号：乐观锁防并发双花，由同步服务维护，纯引擎只读 */

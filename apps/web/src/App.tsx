@@ -8,7 +8,7 @@ import { OfflineReport, DevDebugger } from './components/LocalLoop';
 import { CavePage } from './pages/CavePage';
 import { CultivatePage, CultivationScene } from './pages/CultivatePage';
 import { RootsPage } from './pages/RootsPage';
-import { MapPage } from './pages/Placeholders';
+import { MapPage } from './pages/MapPage';
 import { SectPage } from './pages/SectPage';
 import { NeishiPage } from './pages/NeishiPage';
 function CultivateTab() {

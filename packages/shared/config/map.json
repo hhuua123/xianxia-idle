@@ -1,0 +1,1454 @@
+{
+  "image": "/assets/map/chuanguo_map.webp",
+  "stamina": {
+    "dailyMax": 20,
+    "reserveMax": 60,
+    "carryNumerator": 7,
+    "carryDenominator": 10
+  },
+  "explorationMax": 50,
+  "exploreCost": 1,
+  "ambushChance": 0.12,
+  "battleChance": 0.4,
+  "encounterChance": 0.25,
+  "lossNumerator": 1,
+  "lossDenominator": 10,
+  "injuryYears": 0.1,
+  "randomStride": 16,
+  "sweepPresets": [
+    5
+  ],
+  "milestones": [
+    15,
+    30,
+    50
+  ],
+  "rooms": [
+    {
+      "id": "gate",
+      "name": "商盟大门",
+      "text": "南来北往的修士在此收剑，风过檐铃。",
+      "col": 1,
+      "row": 1,
+      "links": {
+        "north": "market",
+        "west": "appraisal",
+        "east": "bounty",
+        "south": "ruins"
+      },
+      "npcs": [
+        {
+          "name": "商盟掌柜",
+          "text": "旧怨可解，山门尚有归路。",
+          "action": "appease"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "name": "百宝坊市",
+      "text": "玉匣半开，草木清香与炉火暖意交织。",
+      "col": 1,
+      "row": 0,
+      "links": {
+        "south": "gate"
+      },
+      "npcs": [
+        {
+          "name": "百宝掌柜",
+          "text": "明码实价，货入纳戒。",
+          "action": "shop"
+        }
+      ]
+    },
+    {
+      "id": "appraisal",
+      "name": "鉴宝阁",
+      "text": "灯下辨古纹，旧物也有来处。",
+      "col": 0,
+      "row": 1,
+      "links": {
+        "east": "gate"
+      },
+      "npcs": [
+        {
+          "name": "鉴宝师",
+          "text": "锁好贵物，再将闲置藏物变作盘缠。",
+          "action": "inventory"
+        }
+      ]
+    },
+    {
+      "id": "bounty",
+      "name": "赏金榜",
+      "text": "风掀榜角，川国山河尽在数行墨字间。",
+      "col": 2,
+      "row": 1,
+      "links": {
+        "west": "gate"
+      },
+      "npcs": [
+        {
+          "name": "执榜人",
+          "text": "先去本门领悬赏，再入山中历练。",
+          "action": "sect"
+        }
+      ]
+    },
+    {
+      "id": "ruins",
+      "name": "古传送阵遗址",
+      "text": "残缺阵纹没入苔痕，石门外尚无回音。",
+      "col": 1,
+      "row": 2,
+      "links": {
+        "north": "gate"
+      },
+      "npcs": [
+        {
+          "name": "传送阵守卫",
+          "text": "跨界之路尚未重启，Phase 3 再来问讯。",
+          "action": "preview"
+        }
+      ]
+    }
+  ],
+  "initialRoomId": "gate",
+  "nodes": [
+    {
+      "id": "tianchuan_city",
+      "name": "天川主城",
+      "kind": "city",
+      "x": 50,
+      "y": 56
+    },
+    {
+      "id": "qingyun",
+      "name": "青云剑宗",
+      "kind": "sect",
+      "x": 20,
+      "y": 26,
+      "badge": "/assets/sects/sect_qingyun.png"
+    },
+    {
+      "id": "badao",
+      "name": "霸刀门",
+      "kind": "sect",
+      "x": 80,
+      "y": 29,
+      "badge": "/assets/sects/sect_badao.png"
+    },
+    {
+      "id": "yuling",
+      "name": "御灵谷",
+      "kind": "sect",
+      "x": 15,
+      "y": 51,
+      "badge": "/assets/sects/sect_yuling.png"
+    },
+    {
+      "id": "zhenyue",
+      "name": "镇岳宗",
+      "kind": "sect",
+      "x": 84,
+      "y": 60,
+      "badge": "/assets/sects/sect_zhenyue.png"
+    },
+    {
+      "id": "xingluo",
+      "name": "星罗阁",
+      "kind": "sect",
+      "x": 20,
+      "y": 72,
+      "badge": "/assets/sects/sect_xingluo.png"
+    },
+    {
+      "id": "yingyue",
+      "name": "影月派",
+      "kind": "sect",
+      "x": 80,
+      "y": 77,
+      "badge": "/assets/sects/sect_yingyue.png"
+    },
+    {
+      "id": "wending",
+      "name": "问鼎碑",
+      "kind": "trial",
+      "x": 21,
+      "y": 90,
+      "preview": "Phase 3 开放试炼"
+    },
+    {
+      "id": "lunjian",
+      "name": "论剑台",
+      "kind": "trial",
+      "x": 81,
+      "y": 94,
+      "preview": "Phase 3 开放试炼"
+    },
+    {
+      "id": "qingshilin",
+      "name": "青石林",
+      "kind": "secret",
+      "x": 35,
+      "y": 41
+    },
+    {
+      "id": "baiyushan",
+      "name": "白羽山",
+      "kind": "secret",
+      "x": 68,
+      "y": 44
+    },
+    {
+      "id": "zixiaodi",
+      "name": "紫霄地",
+      "kind": "secret",
+      "x": 50,
+      "y": 74
+    },
+    {
+      "id": "moyingu",
+      "name": "魔音谷",
+      "kind": "secret",
+      "x": 50,
+      "y": 90
+    },
+    {
+      "id": "jieyuan",
+      "name": "界渊外围",
+      "kind": "secret",
+      "x": 50,
+      "y": 22
+    }
+  ],
+  "realms": [
+    {
+      "id": "qingshilin",
+      "name": "青石林",
+      "requiredRealm": "body",
+      "text": "青石叠影，林风如息。",
+      "enemies": [
+        {
+          "id": "beast",
+          "name": "山中灵兽",
+          "stats": {
+            "health": 130.0,
+            "attack": 15.6,
+            "spirit": 60,
+            "qiRecovery": 8,
+            "physicalResist": 8,
+            "magicResist": 8,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 16.0
+          },
+          "activeSkillIds": [
+            "cloud_strike"
+          ]
+        },
+        {
+          "id": "outlaw",
+          "name": "拦路劫修",
+          "stats": {
+            "health": 160.0,
+            "attack": 16.8,
+            "spirit": 60,
+            "qiRecovery": 8,
+            "physicalResist": 8,
+            "magicResist": 8,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 16.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "boss",
+        "name": "青石林守关者",
+        "stats": {
+          "health": 220.0,
+          "attack": 22.8,
+          "spirit": 60,
+          "qiRecovery": 8,
+          "physicalResist": 8,
+          "magicResist": 8,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 16.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "armor_break",
+          "jade_shield",
+          "focus"
+        ]
+      },
+      "enforcer": {
+        "id": "enforcer",
+        "name": "执法弟子",
+        "stats": {
+          "health": 190.0,
+          "attack": 21.6,
+          "spirit": 60,
+          "qiRecovery": 8,
+          "physicalResist": 8,
+          "magicResist": 8,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 16.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "mountain_guard"
+        ]
+      },
+      "drops": {
+        "spiritStoneMin": 40,
+        "spiritStoneMax": 65,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "min": 1,
+            "max": 3,
+            "weight": 45
+          },
+          {
+            "itemId": "ore_fragment",
+            "min": 1,
+            "max": 3,
+            "weight": 40
+          },
+          {
+            "itemId": "qingshilin_blade",
+            "min": 1,
+            "max": 1,
+            "weight": 15
+          }
+        ]
+      },
+      "ambushBonus": {
+        "spiritStones": 35,
+        "reputation": 5
+      },
+      "bossReward": {
+        "spiritStones": 150,
+        "items": [
+          {
+            "itemId": "qingshilin_blade",
+            "quantity": 1
+          }
+        ]
+      },
+      "encounters": [
+        {
+          "id": "forgotten_cache",
+          "title": "石缝留匣",
+          "text": "一道旧封印已经散去，匣中尚有微光。",
+          "choices": [
+            {
+              "label": "取灵石，补盘缠",
+              "text": "旧匣归于空寂，灵石落入掌心。",
+              "reward": {
+                "spiritStones": 50,
+                "items": []
+              }
+            },
+            {
+              "label": "收灵材，留待温养",
+              "text": "灵材妥帖收入纳戒。",
+              "reward": {
+                "spiritStones": 10,
+                "items": [
+                  {
+                    "itemId": "ore_fragment",
+                    "quantity": 4
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "herbalist",
+          "title": "山客问路",
+          "text": "一位采药客请你辨认山道，愿以薄礼相谢。",
+          "choices": [
+            {
+              "label": "引路同行",
+              "text": "山客赠草，谢过这段同行。",
+              "reward": {
+                "spiritStones": 20,
+                "items": [
+                  {
+                    "itemId": "low_herb",
+                    "quantity": 3
+                  }
+                ]
+              }
+            },
+            {
+              "label": "留图不留名",
+              "text": "一卷山图换来些许盘缠。",
+              "reward": {
+                "spiritStones": 55,
+                "items": []
+              }
+            }
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "milestone": 15,
+          "reward": {
+            "spiritStones": 75,
+            "items": [
+              {
+                "itemId": "low_herb",
+                "quantity": 2
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 30,
+          "reward": {
+            "spiritStones": 150,
+            "items": [
+              {
+                "itemId": "ore_fragment",
+                "quantity": 2
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 50,
+          "reward": {
+            "spiritStones": 250,
+            "items": [
+              {
+                "itemId": "qingshilin_blade",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "baiyushan",
+      "name": "白羽山",
+      "requiredRealm": "qi",
+      "text": "白羽掠过山巅，古道入云。",
+      "enemies": [
+        {
+          "id": "beast",
+          "name": "山中灵兽",
+          "stats": {
+            "health": 260.0,
+            "attack": 31.2,
+            "spirit": 120,
+            "qiRecovery": 16,
+            "physicalResist": 16,
+            "magicResist": 16,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 32.0
+          },
+          "activeSkillIds": [
+            "cloud_strike"
+          ]
+        },
+        {
+          "id": "outlaw",
+          "name": "拦路劫修",
+          "stats": {
+            "health": 320.0,
+            "attack": 33.6,
+            "spirit": 120,
+            "qiRecovery": 16,
+            "physicalResist": 16,
+            "magicResist": 16,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 32.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "boss",
+        "name": "白羽山守关者",
+        "stats": {
+          "health": 440.0,
+          "attack": 45.6,
+          "spirit": 120,
+          "qiRecovery": 16,
+          "physicalResist": 16,
+          "magicResist": 16,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 32.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "armor_break",
+          "jade_shield",
+          "focus"
+        ]
+      },
+      "enforcer": {
+        "id": "enforcer",
+        "name": "执法弟子",
+        "stats": {
+          "health": 380.0,
+          "attack": 43.2,
+          "spirit": 120,
+          "qiRecovery": 16,
+          "physicalResist": 16,
+          "magicResist": 16,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 32.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "mountain_guard"
+        ]
+      },
+      "drops": {
+        "spiritStoneMin": 80,
+        "spiritStoneMax": 130,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "min": 2,
+            "max": 4,
+            "weight": 45
+          },
+          {
+            "itemId": "ore_fragment",
+            "min": 2,
+            "max": 4,
+            "weight": 40
+          },
+          {
+            "itemId": "baiyushan_blade",
+            "min": 1,
+            "max": 1,
+            "weight": 15
+          }
+        ]
+      },
+      "ambushBonus": {
+        "spiritStones": 70,
+        "reputation": 10
+      },
+      "bossReward": {
+        "spiritStones": 300,
+        "items": [
+          {
+            "itemId": "baiyushan_blade",
+            "quantity": 1
+          }
+        ]
+      },
+      "encounters": [
+        {
+          "id": "forgotten_cache",
+          "title": "石缝留匣",
+          "text": "一道旧封印已经散去，匣中尚有微光。",
+          "choices": [
+            {
+              "label": "取灵石，补盘缠",
+              "text": "旧匣归于空寂，灵石落入掌心。",
+              "reward": {
+                "spiritStones": 100,
+                "items": []
+              }
+            },
+            {
+              "label": "收灵材，留待温养",
+              "text": "灵材妥帖收入纳戒。",
+              "reward": {
+                "spiritStones": 20,
+                "items": [
+                  {
+                    "itemId": "ore_fragment",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "herbalist",
+          "title": "山客问路",
+          "text": "一位采药客请你辨认山道，愿以薄礼相谢。",
+          "choices": [
+            {
+              "label": "引路同行",
+              "text": "山客赠草，谢过这段同行。",
+              "reward": {
+                "spiritStones": 40,
+                "items": [
+                  {
+                    "itemId": "low_herb",
+                    "quantity": 4
+                  }
+                ]
+              }
+            },
+            {
+              "label": "留图不留名",
+              "text": "一卷山图换来些许盘缠。",
+              "reward": {
+                "spiritStones": 110,
+                "items": []
+              }
+            }
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "milestone": 15,
+          "reward": {
+            "spiritStones": 150,
+            "items": [
+              {
+                "itemId": "low_herb",
+                "quantity": 3
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 30,
+          "reward": {
+            "spiritStones": 300,
+            "items": [
+              {
+                "itemId": "ore_fragment",
+                "quantity": 3
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 50,
+          "reward": {
+            "spiritStones": 500,
+            "items": [
+              {
+                "itemId": "baiyushan_blade",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "zixiaodi",
+      "name": "紫霄地",
+      "requiredRealm": "foundation",
+      "text": "紫霞映照石阶，道台深处传来剑鸣。",
+      "enemies": [
+        {
+          "id": "beast",
+          "name": "山中灵兽",
+          "stats": {
+            "health": 650.0,
+            "attack": 78.0,
+            "spirit": 300,
+            "qiRecovery": 40,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 80.0
+          },
+          "activeSkillIds": [
+            "cloud_strike"
+          ]
+        },
+        {
+          "id": "outlaw",
+          "name": "拦路劫修",
+          "stats": {
+            "health": 800.0,
+            "attack": 84.0,
+            "spirit": 300,
+            "qiRecovery": 40,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 80.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "boss",
+        "name": "紫霄地守关者",
+        "stats": {
+          "health": 1100.0,
+          "attack": 114.0,
+          "spirit": 300,
+          "qiRecovery": 40,
+          "physicalResist": 40,
+          "magicResist": 40,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 80.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "armor_break",
+          "jade_shield",
+          "focus"
+        ]
+      },
+      "enforcer": {
+        "id": "enforcer",
+        "name": "执法弟子",
+        "stats": {
+          "health": 950.0,
+          "attack": 108.0,
+          "spirit": 300,
+          "qiRecovery": 40,
+          "physicalResist": 40,
+          "magicResist": 40,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 80.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "mountain_guard"
+        ]
+      },
+      "drops": {
+        "spiritStoneMin": 120,
+        "spiritStoneMax": 195,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "min": 3,
+            "max": 5,
+            "weight": 45
+          },
+          {
+            "itemId": "ore_fragment",
+            "min": 3,
+            "max": 5,
+            "weight": 40
+          },
+          {
+            "itemId": "zixiaodi_blade",
+            "min": 1,
+            "max": 1,
+            "weight": 15
+          }
+        ]
+      },
+      "ambushBonus": {
+        "spiritStones": 105,
+        "reputation": 15
+      },
+      "bossReward": {
+        "spiritStones": 450,
+        "items": [
+          {
+            "itemId": "zixiaodi_blade",
+            "quantity": 1
+          }
+        ]
+      },
+      "encounters": [
+        {
+          "id": "forgotten_cache",
+          "title": "石缝留匣",
+          "text": "一道旧封印已经散去，匣中尚有微光。",
+          "choices": [
+            {
+              "label": "取灵石，补盘缠",
+              "text": "旧匣归于空寂，灵石落入掌心。",
+              "reward": {
+                "spiritStones": 150,
+                "items": []
+              }
+            },
+            {
+              "label": "收灵材，留待温养",
+              "text": "灵材妥帖收入纳戒。",
+              "reward": {
+                "spiritStones": 30,
+                "items": [
+                  {
+                    "itemId": "ore_fragment",
+                    "quantity": 6
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "herbalist",
+          "title": "山客问路",
+          "text": "一位采药客请你辨认山道，愿以薄礼相谢。",
+          "choices": [
+            {
+              "label": "引路同行",
+              "text": "山客赠草，谢过这段同行。",
+              "reward": {
+                "spiritStones": 60,
+                "items": [
+                  {
+                    "itemId": "low_herb",
+                    "quantity": 5
+                  }
+                ]
+              }
+            },
+            {
+              "label": "留图不留名",
+              "text": "一卷山图换来些许盘缠。",
+              "reward": {
+                "spiritStones": 165,
+                "items": []
+              }
+            }
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "milestone": 15,
+          "reward": {
+            "spiritStones": 225,
+            "items": [
+              {
+                "itemId": "low_herb",
+                "quantity": 4
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 30,
+          "reward": {
+            "spiritStones": 450,
+            "items": [
+              {
+                "itemId": "ore_fragment",
+                "quantity": 4
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 50,
+          "reward": {
+            "spiritStones": 750,
+            "items": [
+              {
+                "itemId": "zixiaodi_blade",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "moyingu",
+      "name": "魔音谷",
+      "requiredRealm": "jindan",
+      "text": "山谷回声不绝，须守神识清明。",
+      "enemies": [
+        {
+          "id": "beast",
+          "name": "山中灵兽",
+          "stats": {
+            "health": 1625.0,
+            "attack": 195.0,
+            "spirit": 750,
+            "qiRecovery": 100,
+            "physicalResist": 100,
+            "magicResist": 100,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 200.0
+          },
+          "activeSkillIds": [
+            "cloud_strike"
+          ]
+        },
+        {
+          "id": "outlaw",
+          "name": "拦路劫修",
+          "stats": {
+            "health": 2000.0,
+            "attack": 210.0,
+            "spirit": 750,
+            "qiRecovery": 100,
+            "physicalResist": 100,
+            "magicResist": 100,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 200.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "boss",
+        "name": "魔音谷守关者",
+        "stats": {
+          "health": 2750.0,
+          "attack": 285.0,
+          "spirit": 750,
+          "qiRecovery": 100,
+          "physicalResist": 100,
+          "magicResist": 100,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 200.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "armor_break",
+          "jade_shield",
+          "focus"
+        ]
+      },
+      "enforcer": {
+        "id": "enforcer",
+        "name": "执法弟子",
+        "stats": {
+          "health": 2375.0,
+          "attack": 270.0,
+          "spirit": 750,
+          "qiRecovery": 100,
+          "physicalResist": 100,
+          "magicResist": 100,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 200.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "mountain_guard"
+        ]
+      },
+      "drops": {
+        "spiritStoneMin": 160,
+        "spiritStoneMax": 260,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "min": 4,
+            "max": 6,
+            "weight": 45
+          },
+          {
+            "itemId": "ore_fragment",
+            "min": 4,
+            "max": 6,
+            "weight": 40
+          },
+          {
+            "itemId": "moyingu_blade",
+            "min": 1,
+            "max": 1,
+            "weight": 15
+          }
+        ]
+      },
+      "ambushBonus": {
+        "spiritStones": 140,
+        "reputation": 20
+      },
+      "bossReward": {
+        "spiritStones": 600,
+        "items": [
+          {
+            "itemId": "moyingu_blade",
+            "quantity": 1
+          }
+        ]
+      },
+      "encounters": [
+        {
+          "id": "forgotten_cache",
+          "title": "石缝留匣",
+          "text": "一道旧封印已经散去，匣中尚有微光。",
+          "choices": [
+            {
+              "label": "取灵石，补盘缠",
+              "text": "旧匣归于空寂，灵石落入掌心。",
+              "reward": {
+                "spiritStones": 200,
+                "items": []
+              }
+            },
+            {
+              "label": "收灵材，留待温养",
+              "text": "灵材妥帖收入纳戒。",
+              "reward": {
+                "spiritStones": 40,
+                "items": [
+                  {
+                    "itemId": "ore_fragment",
+                    "quantity": 7
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "herbalist",
+          "title": "山客问路",
+          "text": "一位采药客请你辨认山道，愿以薄礼相谢。",
+          "choices": [
+            {
+              "label": "引路同行",
+              "text": "山客赠草，谢过这段同行。",
+              "reward": {
+                "spiritStones": 80,
+                "items": [
+                  {
+                    "itemId": "low_herb",
+                    "quantity": 6
+                  }
+                ]
+              }
+            },
+            {
+              "label": "留图不留名",
+              "text": "一卷山图换来些许盘缠。",
+              "reward": {
+                "spiritStones": 220,
+                "items": []
+              }
+            }
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "milestone": 15,
+          "reward": {
+            "spiritStones": 300,
+            "items": [
+              {
+                "itemId": "low_herb",
+                "quantity": 5
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 30,
+          "reward": {
+            "spiritStones": 600,
+            "items": [
+              {
+                "itemId": "ore_fragment",
+                "quantity": 5
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 50,
+          "reward": {
+            "spiritStones": 1000,
+            "items": [
+              {
+                "itemId": "moyingu_blade",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "jieyuan",
+      "name": "界渊外围",
+      "requiredRealm": "yuanying",
+      "text": "界隙潮汐渐起，远山若隐若现。",
+      "enemies": [
+        {
+          "id": "beast",
+          "name": "山中灵兽",
+          "stats": {
+            "health": 3900.0,
+            "attack": 468.0,
+            "spirit": 1800,
+            "qiRecovery": 240,
+            "physicalResist": 240,
+            "magicResist": 240,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 480.0
+          },
+          "activeSkillIds": [
+            "cloud_strike"
+          ]
+        },
+        {
+          "id": "outlaw",
+          "name": "拦路劫修",
+          "stats": {
+            "health": 4800.0,
+            "attack": 504.0,
+            "spirit": 1800,
+            "qiRecovery": 240,
+            "physicalResist": 240,
+            "magicResist": 240,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 480.0
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "jade_shield"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "boss",
+        "name": "界渊外围守关者",
+        "stats": {
+          "health": 6600.0,
+          "attack": 684.0,
+          "spirit": 1800,
+          "qiRecovery": 240,
+          "physicalResist": 240,
+          "magicResist": 240,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 480.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "armor_break",
+          "jade_shield",
+          "focus"
+        ]
+      },
+      "enforcer": {
+        "id": "enforcer",
+        "name": "执法弟子",
+        "stats": {
+          "health": 5700.0,
+          "attack": 648.0,
+          "spirit": 1800,
+          "qiRecovery": 240,
+          "physicalResist": 240,
+          "magicResist": 240,
+          "crit": 5,
+          "accuracy": 90,
+          "critResist": 2,
+          "evade": 4,
+          "speed": 480.0
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "mountain_guard"
+        ]
+      },
+      "drops": {
+        "spiritStoneMin": 200,
+        "spiritStoneMax": 325,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "min": 5,
+            "max": 7,
+            "weight": 45
+          },
+          {
+            "itemId": "ore_fragment",
+            "min": 5,
+            "max": 7,
+            "weight": 40
+          },
+          {
+            "itemId": "jieyuan_blade",
+            "min": 1,
+            "max": 1,
+            "weight": 15
+          }
+        ]
+      },
+      "ambushBonus": {
+        "spiritStones": 175,
+        "reputation": 25
+      },
+      "bossReward": {
+        "spiritStones": 750,
+        "items": [
+          {
+            "itemId": "jieyuan_blade",
+            "quantity": 1
+          }
+        ]
+      },
+      "encounters": [
+        {
+          "id": "forgotten_cache",
+          "title": "石缝留匣",
+          "text": "一道旧封印已经散去，匣中尚有微光。",
+          "choices": [
+            {
+              "label": "取灵石，补盘缠",
+              "text": "旧匣归于空寂，灵石落入掌心。",
+              "reward": {
+                "spiritStones": 250,
+                "items": []
+              }
+            },
+            {
+              "label": "收灵材，留待温养",
+              "text": "灵材妥帖收入纳戒。",
+              "reward": {
+                "spiritStones": 50,
+                "items": [
+                  {
+                    "itemId": "ore_fragment",
+                    "quantity": 8
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "herbalist",
+          "title": "山客问路",
+          "text": "一位采药客请你辨认山道，愿以薄礼相谢。",
+          "choices": [
+            {
+              "label": "引路同行",
+              "text": "山客赠草，谢过这段同行。",
+              "reward": {
+                "spiritStones": 100,
+                "items": [
+                  {
+                    "itemId": "low_herb",
+                    "quantity": 7
+                  }
+                ]
+              }
+            },
+            {
+              "label": "留图不留名",
+              "text": "一卷山图换来些许盘缠。",
+              "reward": {
+                "spiritStones": 275,
+                "items": []
+              }
+            }
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "milestone": 15,
+          "reward": {
+            "spiritStones": 375,
+            "items": [
+              {
+                "itemId": "low_herb",
+                "quantity": 6
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 30,
+          "reward": {
+            "spiritStones": 750,
+            "items": [
+              {
+                "itemId": "ore_fragment",
+                "quantity": 6
+              }
+            ]
+          }
+        },
+        {
+          "milestone": 50,
+          "reward": {
+            "spiritStones": 1250,
+            "items": [
+              {
+                "itemId": "jieyuan_blade",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "cityShop": [
+    {
+      "itemId": "healing_pill",
+      "price": 25
+    },
+    {
+      "itemId": "low_herb",
+      "price": 6
+    },
+    {
+      "itemId": "ore_fragment",
+      "price": 6
+    },
+    {
+      "itemId": "book_focus",
+      "price": 50
+    },
+    {
+      "itemId": "plain_helm",
+      "price": 35
+    },
+    {
+      "itemId": "plain_armor",
+      "price": 35
+    },
+    {
+      "itemId": "plain_ring",
+      "price": 35
+    },
+    {
+      "itemId": "plain_boots",
+      "price": 35
+    },
+    {
+      "itemId": "plain_necklace",
+      "price": 35
+    }
+  ],
+  "wanderers": [
+    {
+      "id": "pine_guest",
+      "name": "松间客",
+      "roomId": "gate",
+      "text": "今日与你相逢，借一段山河见闻，换你片刻闲谈。",
+      "reward": {
+        "spiritStones": 12,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "quantity": 1
+          }
+        ]
+      },
+      "trade": {
+        "itemId": "book_clear_mind",
+        "price": 30
+      }
+    },
+    {
+      "id": "jade_traveler",
+      "name": "携玉散人",
+      "roomId": "appraisal",
+      "text": "今日与你相逢，借一段山河见闻，换你片刻闲谈。",
+      "reward": {
+        "spiritStones": 15,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "quantity": 1
+          }
+        ]
+      },
+      "trade": {
+        "itemId": "healing_pill",
+        "price": 16
+      }
+    },
+    {
+      "id": "wind_walker",
+      "name": "听风道人",
+      "roomId": "bounty",
+      "text": "今日与你相逢，借一段山河见闻，换你片刻闲谈。",
+      "reward": {
+        "spiritStones": 18,
+        "items": [
+          {
+            "itemId": "low_herb",
+            "quantity": 1
+          }
+        ]
+      },
+      "trade": {
+        "itemId": "book_armor_break",
+        "price": 30
+      }
+    }
+  ]
+}

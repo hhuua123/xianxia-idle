@@ -1,3 +1,5 @@
+import { MAP_CONFIG } from './mapConfig';
+import { SECRET_REALM_IDS, type MapProgress } from '../types/map';
 /**
  * 玩家存档工厂与纯函数辅助：所有引擎模块通过 clonePlayerState
  * 保证「输入 state 绝不被原地修改」的纯函数红线。
@@ -95,10 +97,37 @@ export function createInitialEquipmentSlots(): Record<EquipmentSlot, InventoryEn
   >;
 }
 
+export function createInitialMapProgress(): MapProgress {
+  return {
+    realms: Object.fromEntries(
+      SECRET_REALM_IDS.map((id) => [
+        id,
+        { exploration: 0, claimedMilestones: [] as number[], bossDefeated: false },
+      ]),
+    ) as MapProgress['realms'],
+    currentRoomId: MAP_CONFIG.initialRoomId,
+    pendingSecretEncounter: null,
+    actionNonce: 0,
+    wandererGiftDay: -1,
+    wandererTradeDay: -1,
+  };
+}
+export function createInitialStaminaState() {
+  return {
+    current: MAP_CONFIG.stamina.dailyMax,
+    dailyMax: MAP_CONFIG.stamina.dailyMax,
+    reserve: 0,
+    reserveMax: MAP_CONFIG.stamina.reserveMax,
+    lastResetDayKey: -1,
+  };
+}
+
 /** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
+    stamina: createInitialStaminaState(),
+    mapProgress: createInitialMapProgress(),
     skills: createInitialSkillsState(),
     equipmentSlots: createInitialEquipmentSlots(),
     inventory: [],
@@ -142,6 +171,22 @@ export function createInitialPlayerState(): PlayerState {
 export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
+    stamina: { ...state.stamina },
+    mapProgress: {
+      ...state.mapProgress,
+      realms: Object.fromEntries(
+        SECRET_REALM_IDS.map((id) => [
+          id,
+          {
+            ...state.mapProgress.realms[id],
+            claimedMilestones: [...state.mapProgress.realms[id].claimedMilestones],
+          },
+        ]),
+      ) as MapProgress['realms'],
+      pendingSecretEncounter: state.mapProgress.pendingSecretEncounter
+        ? { ...state.mapProgress.pendingSecretEncounter }
+        : null,
+    },
     skills: {
       ...state.skills,
       learned: Object.fromEntries(

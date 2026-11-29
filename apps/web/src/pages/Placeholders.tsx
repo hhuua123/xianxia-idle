@@ -21,12 +21,3 @@ export function PlaceholderPage({
     </div>
   );
 }
-
-export function MapPage() {
-  return (
-    <PlaceholderPage
-      title="大地图 · 雾锁川国"
-      hint="天川主城的 MUD 街区、境界秘境与问鼎碑将在 Phase 2 开放探索。"
-    />
-  );
-}

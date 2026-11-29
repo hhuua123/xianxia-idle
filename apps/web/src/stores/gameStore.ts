@@ -1,3 +1,17 @@
+import {
+  getMapDayKey,
+  applyDailyStaminaReset,
+  exploreSecretRealm,
+  resolveSecretEncounter,
+  claimMilestoneChest,
+  sweepSecretRealm,
+  moveMudRoom,
+  buyCityItem,
+  claimWandererGift,
+  buyWandererTrade,
+  appeaseCitySect,
+  type ExploreDetail,
+} from '@xianxia/shared';
 /**
  * 本地推演状态仓库（Ticket 1.2 演示壳）：
  * - 每秒整数秒调用 applyTimeTick 驱动视觉（符合引擎整数秒时间契约）；
@@ -132,6 +146,22 @@ const ACTION_MESSAGES: Record<string, string> = {
   sect_core_forbidden: '仇恨宗门禁止出售此核心商品',
   library_members_only: '藏书阁只向本门弟子开放',
   shop_rank_required: '当前职务尚未解锁此商品',
+  invalid_map_state: '地图或精力数据异常，操作未执行',
+  insufficient_stamina: '精力不足，待明日再行',
+  secret_realm_locked: '尚未达到此秘境所需境界',
+  secret_encounter_pending: '尚有秘境奇遇待抉择，请先处理',
+  no_secret_encounter: '这段机缘已经了结',
+  invalid_choice: '请选择有效的奇遇选项',
+  sweep_not_unlocked: '需击败守关 Boss 后方可一键历练',
+  invalid_sweep_count: '请指定有效的历练次数',
+  milestone_locked: '探索度尚未达标，或守关 Boss 尚未击败',
+  chest_already_claimed: '此宝箱已经领取',
+  wrong_city_room: '请先前往对应街区',
+  room_not_connected: '两地不相邻，请沿街路前行',
+  wanderer_not_here: '今日散修不在此处',
+  wanderer_already_claimed: '今日已与散修交换见闻',
+  wanderer_trade_exhausted: '今日特价已售罄',
+  map_nonce_overflow: '历练记录已达安全上限',
   invalid_loadout: '配装数据异常，操作未执行',
   not_skill_manual: '此物不是可学习的功法秘籍',
   skill_already_learned: '已学会此功法，可前往内视升重',
@@ -161,7 +191,21 @@ export type SkillCommand =
   | { type: 'origin'; skillId: string | null }
   | { type: 'order'; ids: string[] }
   | { type: 'unequip'; slot: EquipmentSlot };
+export type MapCommand =
+  | { type: 'move'; roomId: string }
+  | { type: 'explore'; realmId: string }
+  | { type: 'choice'; choiceIndex: number }
+  | { type: 'chest'; realmId: string; milestone: number }
+  | { type: 'sweep'; realmId: string; times: number }
+  | { type: 'cityBuy'; itemId: string }
+  | { type: 'wandererGift' | 'wandererTrade' }
+  | { type: 'appease'; sectId: SectId; method: 'compensation' | 'intimidation' };
+export interface MapFeedback extends ActionFeedback {
+  detail?: ExploreDetail;
+}
 interface GameStore {
+  mapAction: (command: MapCommand) => MapFeedback;
+  debugCrossDay: () => void;
   skillAction: (command: SkillCommand) => ActionFeedback;
   neishiView: 'overview' | 'inventory';
   setNeishiView: (view: 'overview' | 'inventory') => void;
@@ -274,6 +318,98 @@ export const useGameStore = create<GameStore>()(
                 ? '功法已悟，收入道藏'
                 : '配装已更新',
         };
+      },
+      mapAction: (command) => {
+        get().advanceClock(Date.now());
+        const player = get().player,
+          seed = { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH };
+        let result: GameActionResult<unknown>,
+          detail: ExploreDetail | undefined,
+          message = '行止已记';
+        switch (command.type) {
+          case 'explore': {
+            const r = exploreSecretRealm(player, command.realmId, seed);
+            result = r;
+            if (r.ok) detail = r.detail;
+            break;
+          }
+          case 'choice': {
+            const r = resolveSecretEncounter(player, command.choiceIndex, seed);
+            result = r;
+            if (r.ok) detail = r.detail;
+            break;
+          }
+          case 'chest': {
+            const r = claimMilestoneChest(player, command.realmId, command.milestone);
+            result = r;
+            if (r.ok) detail = r.detail;
+            break;
+          }
+          case 'sweep': {
+            const r = sweepSecretRealm(player, command.realmId, command.times, seed);
+            result = r;
+            if (r.ok) detail = r.detail;
+            break;
+          }
+          case 'move':
+            result = moveMudRoom(player, command.roomId);
+            message = '街巷已转，眼前又是一番风景';
+            break;
+          case 'cityBuy': {
+            const r = buyCityItem(player, command.itemId);
+            result = r;
+            if (r.ok) message = r.detail.text;
+            break;
+          }
+          case 'wandererGift': {
+            const r = claimWandererGift(player);
+            result = r;
+            if (r.ok) {
+              message = r.detail.text;
+              detail = {
+                kind: 'choice',
+                text: message,
+                reward: r.detail.reward,
+                staminaSpent: 0,
+                battles: [],
+                lostSpiritStonesMicro: 0,
+                reputationGained: 0,
+              };
+            }
+            break;
+          }
+          case 'wandererTrade': {
+            const r = buyWandererTrade(player);
+            result = r;
+            if (r.ok) message = r.detail.text;
+            break;
+          }
+          case 'appease':
+            result = appeaseCitySect(player, command.sectId, command.method);
+            message = '商盟已为你解怨，宗门关系恢复中立';
+            break;
+        }
+        if (!result.ok)
+          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作' };
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        if (detail) {
+          const income = detail.reward.spiritStones
+              ? ` · 灵石 +${detail.reward.spiritStones}`
+              : '',
+            lost = detail.lostSpiritStonesMicro
+              ? ` · 损失灵石 ${resourceUnits(detail.lostSpiritStonesMicro).toFixed(2)}`
+              : '';
+          message = detail.text + income + lost;
+        }
+        return { ok: true, message, detail };
+      },
+      debugCrossDay: () => {
+        if (!import.meta.env.DEV) return;
+        get().advanceClock(Date.now());
+        const player = get().player;
+        set({ player: applyDailyStaminaReset(player, player.stamina.lastResetDayKey + 1) });
+        get().saveLocal();
       },
       sectAction: (command) => {
         get().advanceClock(Date.now());
@@ -424,7 +560,12 @@ export const useGameStore = create<GameStore>()(
             booted: true,
           });
           get().advanceClock(now);
-        } else set({ clockAtMs: now, booted: true });
+        } else
+          set({
+            player: applyDailyStaminaReset(get().player, getMapDayKey(Math.floor(now / 1000))),
+            clockAtMs: now,
+            booted: true,
+          });
         if (loaded.error) set({ storageMessage: loaded.error });
         get().saveLocal();
       },
@@ -433,6 +574,10 @@ export const useGameStore = create<GameStore>()(
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
         const elapsed = accumulateWholeSeconds(current.pendingMs, nowMs - current.clockAtMs);
         const result = applyTimeTick(current.player, elapsed.wholeSeconds);
+        result.nextState = applyDailyStaminaReset(
+          result.nextState,
+          getMapDayKey(Math.floor(nowMs / 1000)),
+        );
         set({
           player:
             current.player.sect.currentSectId || current.player.sect.dayIndex > 0

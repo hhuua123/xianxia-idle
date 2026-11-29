@@ -1,0 +1,318 @@
+import { describe, it, expect } from 'vitest';
+import {
+  createInitialPlayerState,
+  clonePlayerState,
+  createInitialMapProgress,
+  createInitialStaminaState,
+  applyDailyStaminaReset,
+  consumeStamina,
+  getMapDayKey,
+  MAP_CONFIG,
+  SECRET_REALMS,
+  MAX_MAP_ACTION_NONCE,
+  validateMapFile,
+  validMapState,
+  exploreSecretRealm,
+  resolveSecretEncounter,
+  claimMilestoneChest,
+  sweepSecretRealm,
+  moveMudRoom,
+  getDailyWanderer,
+  claimWandererGift,
+  buyCityItem,
+  buyWandererTrade,
+  appeaseCitySect,
+  addItem,
+  unitsToMicros,
+  getRealmConfig,
+  type PlayerState,
+  type RealmId,
+} from '../index';
+import { deepFreeze } from './deepFreeze';
+const seed = { keyLow: 1, keyHigh: 2 };
+function ready(realmId: RealmId = 'yuanying') {
+  const s = createInitialPlayerState();
+  s.realm.realmId = realmId;
+  s.lifespan.base = getRealmConfig(realmId).baseLifespan;
+  return applyDailyStaminaReset(s, 100);
+}
+function findSeed(state: PlayerState, kind: string, realm = 'qingshilin') {
+  for (let i = 0; i < 300; i++) {
+    const seed = { keyLow: i, keyHigh: 2 },
+      r = exploreSecretRealm(state, realm, seed);
+    if (r.ok && r.detail.kind === kind) return seed;
+  }
+  throw new Error('kind not found');
+}
+describe('精力、日历与储蓄壶', () => {
+  it('首日只锚定，同日/倒退幂等；逐日结余70%取整，优先扣当日精力再扣储蓄', () => {
+    const s = createInitialPlayerState();
+    deepFreeze(s);
+    let p = applyDailyStaminaReset(s, 100);
+    expect(p.stamina.reserve).toBe(0);
+    expect(s.stamina.lastResetDayKey).toBe(-1);
+    expect(applyDailyStaminaReset(p, 100)).toBe(p);
+    expect(applyDailyStaminaReset(p, 99)).toBe(p);
+    p = consumeStamina(p, 3).nextState;
+    p = applyDailyStaminaReset(p, 101);
+    expect(p.stamina).toEqual({
+      current: 20,
+      dailyMax: 20,
+      reserve: 11,
+      reserveMax: 60,
+      lastResetDayKey: 101,
+    });
+    const r = consumeStamina(p, 23);
+    expect(r.ok).toBe(true);
+    expect(r.nextState.stamina.current).toBe(0);
+    expect(r.nextState.stamina.reserve).toBe(8);
+    expect(consumeStamina(p, 32).nextState).toBe(p);
+    expect(consumeStamina(p, -1).nextState).toBe(p);
+    expect(consumeStamina(p, 0.5).ok).toBe(false);
+  });
+  it('跨多日与逐日结算一致，储蓄最多三天份60点，超长间隔不循环', () => {
+    const s = ready();
+    let split = s;
+    for (let i = 101; i <= 110; i++) split = applyDailyStaminaReset(split, i);
+    const once = applyDailyStaminaReset(s, 110);
+    expect(split.stamina).toEqual(once.stamina);
+    expect(once.stamina.reserve).toBe(60);
+    expect(applyDailyStaminaReset(s, 0xffffffff).stamina.reserve).toBe(60);
+    expect(() => applyDailyStaminaReset(s, NaN)).toThrow();
+    expect(getMapDayKey(86400 - 28800 - 1)).toBe(0);
+    expect(getMapDayKey(86400 - 28800)).toBe(1);
+  });
+});
+describe('秘境三轨、守关、扫荡与原子收益', () => {
+  it.each(SECRET_REALMS.map((r) => [r.id, r.requiredRealm] as const))(
+    '%s未达境界拒绝，达到后可探索',
+    (id, realm) => {
+      const locked = ready('mortal');
+      expect(exploreSecretRealm(locked, id, seed).reason).toBe('secret_realm_locked');
+      expect(exploreSecretRealm(ready(realm), id, seed).ok).toBe(true);
+    },
+  );
+  it('冻结输入，同种子/同nonce结算完全一致；三轨均可到达，合法动作nonce单调递增', () => {
+    const s = ready();
+    deepFreeze(s);
+    for (const kind of ['gather', 'battle', 'encounter']) {
+      const key = findSeed(s, kind),
+        a = exploreSecretRealm(s, 'qingshilin', key),
+        b = exploreSecretRealm(s, 'qingshilin', key);
+      expect(a).toEqual(b);
+      expect(a.ok).toBe(true);
+      expect(a.nextState.mapProgress.actionNonce).toBe(1);
+      expect(s.mapProgress.actionNonce).toBe(0);
+      expect(a.nextState.stamina.current).toBe(19);
+      expect(a.nextState.mapProgress.realms.qingshilin.exploration).toBe(1);
+      expect(validMapState(a.nextState)).toBe(true);
+    }
+  });
+  it('秘境奇遇必须二选一且消费后不可重复，待处理时拦截新探索/扫荡', () => {
+    const s = ready(),
+      r = exploreSecretRealm(s, 'qingshilin', findSeed(s, 'encounter'));
+    expect(r.ok).toBe(true);
+    const p = r.nextState;
+    deepFreeze(p);
+    expect(exploreSecretRealm(p, 'baiyushan', seed).reason).toBe('secret_encounter_pending');
+    expect(resolveSecretEncounter(p, 2, seed).nextState).toBe(p);
+    const a = resolveSecretEncounter(p, 0, seed),
+      b = resolveSecretEncounter(p, 1, seed);
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(true);
+    expect(a.nextState.mapProgress.pendingSecretEncounter).toBeNull();
+    expect(a.detail?.reward).not.toEqual(b.detail?.reward);
+    expect(resolveSecretEncounter(a.nextState, 0, seed).ok).toBe(false);
+    expect(p.mapProgress.pendingSecretEncounter).not.toBeNull();
+  });
+  it('阶段宝箱门槛/重复领取/非法里程碑，最终宝箱必须击败Boss', () => {
+    const s = ready();
+    expect(claimMilestoneChest(s, 'qingshilin', 15).ok).toBe(false);
+    s.mapProgress.realms.qingshilin.exploration = 30;
+    for (const m of [15, 30]) {
+      const r = claimMilestoneChest(s, 'qingshilin', m);
+      expect(r.ok).toBe(true);
+      expect(claimMilestoneChest(r.nextState, 'qingshilin', m).reason).toBe(
+        'chest_already_claimed',
+      );
+      expect(s.mapProgress.realms.qingshilin.claimedMilestones).toEqual([]);
+    }
+    s.mapProgress.realms.qingshilin.exploration = 50;
+    expect(claimMilestoneChest(s, 'qingshilin', 50).reason).toBe('milestone_locked');
+    expect(claimMilestoneChest(s, 'qingshilin', 14).ok).toBe(false);
+  });
+  it('首次50触发Boss，失败可重试；胜利后解锁宝箱与扫荡，不重复发守关奖励', () => {
+    const s = ready();
+    s.mapProgress.realms.qingshilin.exploration = 49;
+    const r = exploreSecretRealm(s, 'qingshilin', seed);
+    expect(r.detail?.kind).toBe('boss');
+    expect(r.detail?.battles[0].report.winner).toBe('player');
+    expect(r.nextState.mapProgress.realms.qingshilin.bossDefeated).toBe(true);
+    expect(claimMilestoneChest(r.nextState, 'qingshilin', 50).ok).toBe(true);
+    const swept = sweepSecretRealm(r.nextState, 'qingshilin', 5, seed);
+    expect(swept.ok).toBe(true);
+    expect(swept.nextState.stamina.current).toBe(14);
+    expect(swept.detail?.reward.spiritStones).toBeGreaterThanOrEqual(5 * 40);
+    expect(swept.nextState.mapProgress.actionNonce).toBe(6);
+    const poor = ready('body');
+    poor.age = poor.lifespan.base;
+    poor.mapProgress.realms.qingshilin.exploration = 49;
+    const failed = exploreSecretRealm(poor, 'qingshilin', seed);
+    expect(failed.ok).toBe(true);
+    expect(failed.nextState.mapProgress.realms.qingshilin.bossDefeated).toBe(false);
+    expect(exploreSecretRealm(failed.nextState, 'qingshilin', seed).detail?.kind).toBe('boss');
+    expect(sweepSecretRealm(s, 'qingshilin', 1, seed).reason).toBe('sweep_not_unlocked');
+  });
+  it('扫荡聚合与相同种子逐次扫荡状态一致，储蓄自动补足，不足/异常次数原子拒绝', () => {
+    const s = ready();
+    s.mapProgress.realms.qingshilin = {
+      exploration: 50,
+      bossDefeated: true,
+      claimedMilestones: [],
+    };
+    s.stamina.current = 2;
+    s.stamina.reserve = 4;
+    deepFreeze(s);
+    const batch = sweepSecretRealm(s, 'qingshilin', 5, seed);
+    let split = s;
+    for (let i = 0; i < 5; i++)
+      split = sweepSecretRealm(split, 'qingshilin', 1, seed).nextState;
+    expect(batch.nextState).toEqual(split);
+    expect(batch.nextState.stamina.current).toBe(0);
+    expect(batch.nextState.stamina.reserve).toBe(1);
+    for (const n of [0, -1, 1.5, 7, Infinity])
+      expect(sweepSecretRealm(s, 'qingshilin', n, seed).nextState).toBe(s);
+  });
+  it('背包满/灵石溢出时不消耗精力、进度、nonce、奇遇或宝箱资格', () => {
+    const s = addItem(ready(), 'gift_sword', 500).nextState;
+    s.mapProgress.realms.qingshilin.exploration = 15;
+    expect(claimMilestoneChest(s, 'qingshilin', 15).nextState).toBe(s);
+    const key = findSeed(ready(), 'gather');
+    expect(exploreSecretRealm(s, 'qingshilin', key).nextState).toBe(s);
+    s.resources.spiritStone = Number.MAX_SAFE_INTEGER;
+    expect(exploreSecretRealm(s, 'qingshilin', key).nextState).toBe(s);
+    s.mapProgress.actionNonce = MAX_MAP_ACTION_NONCE;
+    expect(exploreSecretRealm(s, 'qingshilin', seed).reason).toBe('map_nonce_overflow');
+    expect(exploreSecretRealm(ready(), 'qingshilin', { keyLow: NaN, keyHigh: 2 }).ok).toBe(
+      false,
+    );
+  });
+});
+describe('叛门截杀与商盟', () => {
+  it('仇恨12%判定由种子确定，胜利额外声望与灵石，无仇恨同随机槽不触发截杀', () => {
+    const s = ready();
+    s.sect.sectRelations.qingyun = 'hostile';
+    const key = findSeed(s, 'ambush'),
+      r = exploreSecretRealm(s, 'qingshilin', key);
+    expect(r.ok).toBe(true);
+    expect(r).toEqual(exploreSecretRealm(s, 'qingshilin', key));
+    expect(r.detail?.battles[0].sectId).toBe('qingyun');
+    expect(r.detail?.reputationGained).toBe(5);
+    expect(r.detail?.reward.spiritStones).toBeGreaterThanOrEqual(75);
+    const neutral = clonePlayerState(s);
+    neutral.sect.sectRelations.qingyun = 'neutral';
+    expect(exploreSecretRealm(neutral, 'qingshilin', key).detail?.kind).not.toBe('ambush');
+  });
+  it.each([0, 1, 9, 10, 100])(
+    '截杀战败余额%微灵石始终非负，损失不超10%%，短暂重伤',
+    (balance) => {
+      const s = ready('body');
+      s.age = s.lifespan.base;
+      s.resources.spiritStone = balance;
+      s.sect.sectRelations.qingyun = 'hostile';
+      const key = findSeed(s, 'ambush'),
+        r = exploreSecretRealm(s, 'qingshilin', key);
+      expect(r.detail?.battles[0].report.winner).not.toBe('player');
+      expect(r.nextState.resources.spiritStone).toBe(balance - Math.floor(balance / 10));
+      expect(r.nextState.resources.spiritStone).toBeGreaterThanOrEqual(0);
+      expect(r.detail?.lostSpiritStonesMicro).toBeLessThanOrEqual(balance / 10);
+      expect(r.nextState.injury.healAtAge).toBe(s.age + MAP_CONFIG.injuryYears);
+    },
+  );
+  it('扫荡同样会截杀；50处截杀不误标Boss通关，下一次可以再战Boss', () => {
+    const s = ready();
+    s.sect.sectRelations.qingyun = 'hostile';
+    s.mapProgress.realms.qingshilin.exploration = 49;
+    const key = findSeed(s, 'ambush'),
+      r = exploreSecretRealm(s, 'qingshilin', key);
+    expect(r.nextState.mapProgress.realms.qingshilin.bossDefeated).toBe(false);
+    const cleared = clonePlayerState(s);
+    cleared.mapProgress.realms.qingshilin.exploration = 50;
+    cleared.mapProgress.realms.qingshilin.bossDefeated = true;
+    const swept = sweepSecretRealm(cleared, 'qingshilin', 1, key);
+    expect(swept.detail?.battles[0].kind).toBe('ambush');
+  });
+  it('MUD仅相邻房间可移，固定坊市交易与赔罪校验房间及余额', () => {
+    let s = ready();
+    s.resources.spiritStone = unitsToMicros(10000);
+    expect(moveMudRoom(s, 'missing').nextState).toBe(s);
+    s = moveMudRoom(s, 'market').nextState;
+    expect(moveMudRoom(s, 'ruins').nextState).toBe(s);
+    expect(buyCityItem(s, 'healing_pill').ok).toBe(true);
+    expect(buyCityItem(s, 'missing').ok).toBe(false);
+    s.sect.sectRelations.qingyun = 'hostile';
+    expect(appeaseCitySect(s, 'qingyun', 'compensation').reason).toBe('wrong_city_room');
+    s = moveMudRoom(s, 'gate').nextState;
+    const fixed = appeaseCitySect(s, 'qingyun', 'compensation');
+    expect(fixed.ok).toBe(true);
+    expect(fixed.nextState.sect.sectRelations.qingyun).toBe('neutral');
+  });
+  it('每日云游散修礼物/特价各一次，跨日更新，背包满交易不扣款/次数', () => {
+    const s = ready();
+    s.resources.spiritStone = unitsToMicros(1000);
+    const w = getDailyWanderer(s)!;
+    s.mapProgress.currentRoomId = w.roomId;
+    const gift = claimWandererGift(s);
+    expect(gift.ok).toBe(true);
+    expect(claimWandererGift(gift.nextState).reason).toBe('wanderer_already_claimed');
+    const trade = buyWandererTrade(gift.nextState);
+    expect(trade.ok).toBe(true);
+    expect(buyWandererTrade(trade.nextState).reason).toBe('wanderer_trade_exhausted');
+    const next = applyDailyStaminaReset(trade.nextState, 101);
+    expect(getDailyWanderer(next)?.id).not.toBe(w.id);
+    next.mapProgress.currentRoomId = getDailyWanderer(next)!.roomId;
+    expect(claimWandererGift(next).ok).toBe(true);
+    const full = addItem(s, 'gift_sword', 500).nextState;
+    expect(buyWandererTrade(full).nextState).toBe(full);
+  });
+});
+it('地图配置与状态损坏拒绝，扩展世界字段保留', () => {
+  const s = ready();
+  expect(validMapState(s)).toBe(true);
+  expect(s.worldLayer).toBe('chuanguo');
+  expect(s.reincarnationCount).toBe(0);
+  for (const patch of [
+    { explorationMax: 51 },
+    { stamina: { ...MAP_CONFIG.stamina, reserveMax: 61 } },
+    { nodes: [] },
+  ])
+    expect(() => validateMapFile({ ...MAP_CONFIG, ...patch })).toThrow();
+  for (const bad of [
+    { ...s, stamina: { ...s.stamina, current: -1 } },
+    { ...s, mapProgress: { ...s.mapProgress, actionNonce: MAX_MAP_ACTION_NONCE + 1 } },
+    {
+      ...s,
+      mapProgress: {
+        ...s.mapProgress,
+        pendingSecretEncounter: { instanceId: 1, realmId: 'qingshilin', encounterId: 'fake' },
+      },
+    },
+  ])
+    expect(validMapState(bad as PlayerState)).toBe(false);
+});
+
+it('最后随机序号触发的待办仍可结算，清除待办后不能重复领取', () => {
+  const s = ready();
+  s.mapProgress.actionNonce = MAX_MAP_ACTION_NONCE;
+  s.mapProgress.realms.qingshilin.exploration = 1;
+  s.mapProgress.pendingSecretEncounter = {
+    instanceId: MAX_MAP_ACTION_NONCE,
+    realmId: 'qingshilin',
+    encounterId: SECRET_REALMS[0].encounters[0].id,
+  };
+  const result = resolveSecretEncounter(s, 0, seed);
+  expect(result.ok).toBe(true);
+  expect(result.nextState.mapProgress.actionNonce).toBe(MAX_MAP_ACTION_NONCE);
+  expect(result.nextState.mapProgress.pendingSecretEncounter).toBeNull();
+  expect(resolveSecretEncounter(result.nextState, 0, seed).ok).toBe(false);
+});
