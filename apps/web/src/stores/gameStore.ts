@@ -8,6 +8,7 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import { readLocalSave, writeLocalSave, allowSaveReset } from './localSave';
 import {
   advanceSectDay,
@@ -115,7 +116,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   salary_already_claimed: '今日俸禄已领取',
   bounty_already_completed: '此悬赏今日已完成，转派也不可重复领取',
   insufficient_materials: '所需材料不足，请先经营洞府',
-  preach_rank_required: '传功堂需内门及以上职务',
+  preach_rank_required: `传功堂需${SECT_RULE_LABELS.preachRankName}及以上职务`,
   preach_already_claimed: '今日已听过讲道',
   cultivation_full: '当前修为已满，请先破境，今日讲道次数不会消耗',
   sect_core_forbidden: '仇恨宗门禁止出售此核心商品',
@@ -123,7 +124,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   shop_rank_required: '当前职务尚未解锁此商品',
   insufficient_currency: '灵石或宗门贡献不足',
   not_hostile: '当前无须化解仇恨',
-  intimidation_realm_required: '需元婴初期及以上方可威慑',
+  intimidation_realm_required: `需${SECT_RULE_LABELS.intimidationRealmName}及以上方可威慑`,
   item_locked: '物品已锁定，请先解锁',
   item_missing: '物品已不在纳戒中',
   nothing_to_sell: '没有符合条件的可售物品',
@@ -201,10 +202,15 @@ export const useGameStore = create<GameStore>()(
         let result: GameActionResult<unknown>,
           message = '宗门事务已完成';
         switch (command.type) {
-          case 'join':
-            result = joinSect(player, command.sectId);
-            message = '拜师礼成，入门礼已收入纳戒';
+          case 'join': {
+            const joined = joinSect(player, command.sectId);
+            result = joined;
+            if (joined.ok)
+              message = joined.detail.giftGranted
+                ? '拜师礼成，入门礼已收入纳戒'
+                : '重归山门，初始心法已授回；此门入门礼已领取';
             break;
+          }
           case 'promote': {
             const r = promoteSectRank(player);
             result = r;

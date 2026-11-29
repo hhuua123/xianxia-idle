@@ -358,3 +358,87 @@ it('损坏的日历或领取记录不能用于生成每日收益', () => {
   s.sect.salaryDay = s.sect.dayIndex + 1;
   expect(claimSectSalary(s).nextState).toBe(s);
 });
+
+describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取', () => {
+  it.each(SECTS.map((s) => [s.id, s.giftItemId, s.exclusiveManualId] as const))(
+    '%s 出售→叛门→免费威慑→重入循环10次只发一次',
+    (id, giftId, manualId) => {
+      let state = ready();
+      state.realm.realmId = 'yuanying';
+      state.resources.spiritStone = 0;
+      for (let cycle = 0; cycle < 10; cycle++) {
+        const joined = joinSect(state, id);
+        expect(joined.ok).toBe(true);
+        expect(joined.detail?.giftGranted).toBe(cycle === 0);
+        state = joined.nextState;
+        expect(state.sect.manuals[manualId]).toEqual({ sectId: id, level: 1, cultivationMicro: 0 });
+        expect(state.inventory.filter((i) => i.itemId === giftId)).toHaveLength(
+          cycle === 0 ? 1 : 0,
+        );
+        const sold = batchSellByQuality(state, 'legendary');
+        expect(sold.ok).toBe(cycle === 0);
+        state = sold.nextState;
+        state.sect.manuals[manualId].level = 7;
+        state.sect.manuals[manualId].cultivationMicro = 123;
+        const betrayed = betraySect(state);
+        expect(betrayed.ok).toBe(true);
+        state = betrayed.nextState;
+        expect(state.sect.welcomeGiftClaimed).toEqual([id]);
+        const appeased = appeaseSectHostility(state, id, 'intimidation');
+        expect(appeased.ok).toBe(true);
+        state = appeased.nextState;
+        expect(state.sect.sectRelations[id]).toBe('neutral');
+        expect(state.resources.spiritStone).toBe(unitsToMicros(getItemConfig(giftId)!.sellPrice));
+      }
+    },
+  );
+  it.each(SECTS.map((s) => [s.id] as const))(
+    '%s 首次赠礼失败不会消耗资格，释放空间后原子发礼及标记',
+    (id) => {
+      const state = add(ready(), 'gift_sword', 500);
+      deepFreeze(state);
+      const failed = joinSect(state, id);
+      expect(failed.ok).toBe(false);
+      expect(failed.nextState).toBe(state);
+      expect(state.sect.welcomeGiftClaimed).toEqual([]);
+      expect(state.sect.currentSectId).toBeNull();
+      const freed = removeItem(state, state.inventory[0].instanceId).nextState;
+      const joined = joinSect(freed, id);
+      expect(joined.ok).toBe(true);
+      expect(joined.detail?.giftGranted).toBe(true);
+      expect(joined.nextState.sect.welcomeGiftClaimed).toEqual([id]);
+      expect(joined.nextState.inventory).toHaveLength(500);
+      expect(freed.sect.welcomeGiftClaimed).toEqual([]);
+    },
+  );
+  it('已领者满纳戒仍可重入恢复初始心法，领取记录深拷贝且跨日保留', () => {
+    let state = ready();
+    state.realm.realmId = 'yuanying';
+    state = joinSect(state, 'qingyun').nextState;
+    state = batchSellByQuality(state, 'legendary').nextState;
+    state = betraySect(state).nextState;
+    state = appeaseSectHostility(state, 'qingyun', 'intimidation').nextState;
+    state = add(state, 'gift_sword', 500);
+    deepFreeze(state);
+    const rejoined = joinSect(state, 'qingyun');
+    expect(rejoined.ok).toBe(true);
+    expect(rejoined.detail?.giftGranted).toBe(false);
+    expect(rejoined.nextState.inventory).toEqual(state.inventory);
+    expect(rejoined.nextState.sect.manuals.manual_qingyun).toEqual({
+      sectId: 'qingyun',
+      level: 1,
+      cultivationMicro: 0,
+    });
+    expect(rejoined.nextState.sect.welcomeGiftClaimed).not.toBe(state.sect.welcomeGiftClaimed);
+    expect(advanceSectDay(rejoined.nextState, 1800000000 + 86400).sect.welcomeGiftClaimed).toEqual([
+      'qingyun',
+    ]);
+  });
+  it('领取记录拒绝重复/未知/缺失，当前宗门必须有对应记录', () => {
+    const state = member();
+    for (const claims of [[], ['qingyun', 'qingyun'], ['missing'], undefined]) {
+      const bad = { ...state.sect, welcomeGiftClaimed: claims };
+      expect(validSectState(bad)).toBe(false);
+    }
+  });
+});

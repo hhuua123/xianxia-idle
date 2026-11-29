@@ -10,12 +10,12 @@ import {
   getRealmConfig,
   realmMeets,
   cultivationPoints,
-  type SectConfig,
   type SectId,
   type SectShopEntry,
 } from '@xianxia/shared';
 import { useGameStore, type SectCommand, type ActionFeedback } from '../stores/gameStore';
 import { Icon } from '../components/ui';
+import { SECT_RULE_LABELS as labels } from '../lib/sectPresentation';
 import {
   ScrollCard,
   SealButton,
@@ -54,7 +54,7 @@ function GoodsList({
               <strong>{item.name}</strong>
               <span>
                 {offer.price} {offer.currency === 'contribution' ? '贡献' : '灵石'}
-                {offer.hostile ? ' · 原价 ×1.8' : ''}
+                {offer.hostile ? ` · 原价 ${labels.hostileMultiplier}` : ''}
               </span>
               {offer.forbidden ? (
                 <SealBadge variant="cinnabar">仇恨核心禁售</SealBadge>
@@ -131,6 +131,7 @@ export function SectPage() {
                     .join(' · ')}
                   <br />
                   入门礼：{getItemConfig(s.giftItemId)?.name}
+                  {sect.welcomeGiftClaimed.includes(s.id) && '（已领取，重入不再发放）'}
                 </p>
                 <SealButton
                   variant="jade"
@@ -179,7 +180,7 @@ export function SectPage() {
           <ScrollCard className="sect-building" variant="gold">
             <h2>宗门大殿</h2>
             <p className="sect-intro">
-              俸禄与悬赏每日重置。每日记录跨叛门转派保留，重置时间为 UTC+8 零时。
+              俸禄与悬赏每日重置。每日记录跨叛门转派保留，重置时间为 {labels.utcOffset} 零时。
             </p>
             <div className="sect-actions">
               <SealButton
@@ -268,8 +269,8 @@ export function SectPage() {
           <ScrollCard className="sect-building" variant="jade">
             <h2>传功堂</h2>
             <p className="sect-intro">
-              内门及以上每日聆听一次讲道，获得 {SECT_CONFIG.preachCultivationPoints}{' '}
-              点修为。满修为时不会消耗次数。
+              {labels.preachRankName}及以上每日聆听一次讲道，获得{' '}
+              {SECT_CONFIG.preachCultivationPoints} 点修为。满修为时不会消耗次数。
             </p>
             <SealButton
               variant="jade"
@@ -300,7 +301,8 @@ export function SectPage() {
       <ScrollCard className="sect-building">
         <h2>川国六派关系录</h2>
         <p className="sect-intro">
-          仇恨宗门坊市价格为原价 ×1.8，核心商品直接禁售。赔罪或元婴威慑可恢复中立。
+          仇恨宗门坊市价格为原价 {labels.hostileMultiplier}，核心商品直接禁售。赔罪或
+          {labels.intimidationRealmName}威慑可恢复中立。
         </p>
         <ul className="sect-relations">
           {SECTS.map((s) => {
@@ -343,7 +345,7 @@ export function SectPage() {
                           run({ type: 'appease', sectId: s.id, method: 'intimidation' })
                         }
                       >
-                        元婴威慑
+                        {labels.intimidationRealmName}威慑
                       </SealButton>
                     </>
                   )}
@@ -361,7 +363,8 @@ export function SectPage() {
           </p>
           <p className="text-sm leading-7 text-[var(--accent-cinnabar)]">
             原宗门将视你为仇敌，坊市价格
-            ×1.8，核心丹药与秘籍禁售；需赔罪或元婴威慑才能重返山门。每日领取记录不会重置。
+            {labels.hostileMultiplier}，核心丹药与秘籍禁售；需赔罪或{labels.intimidationRealmName}
+            威慑才能重返山门。每日领取记录不会重置。
           </p>
           <SealButton
             variant="cinnabar"
@@ -384,7 +387,7 @@ export function SectPage() {
           <>
             <p className="sect-intro">
               {sect.sectRelations[target.id] === 'hostile'
-                ? '仇恨：价格 ×1.8，核心商品禁售。'
+                ? `仇恨：价格 ${labels.hostileMultiplier}，核心商品禁售。`
                 : '来客以灵石购买，本门弟子以贡献兑换。'}
             </p>
             <GoodsList sectId={target.id} goods={target.shop} onResult={notify} />

@@ -2,6 +2,7 @@
  * Phase 4 用服务端权威存档/时间/随机与版本重放替换本适配层。
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
+  SECT_IDS,
   createInitialSectState,
   validInventoryState,
   validSectState,
@@ -23,7 +24,7 @@ export interface LocalSave {
   savedAtMs: number;
   pendingMs: number;
   devNonce: number;
-  /** 旧入口兼容的只读投影；schema2持久化仅以 player.inventory 为准。 */
+  /** 旧入口兼容的只读投影；schema3持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
 const record = (v: unknown): v is Record<string, unknown> =>
@@ -178,10 +179,45 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       if (!localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v2`))
         localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v2`, value);
     }
+    if (
+      !migratedPlayer &&
+      record(raw) &&
+      [1, 2].includes(raw.schemaVersion as number) &&
+      record(raw.player) &&
+      record(raw.player.sect)
+    ) {
+      const old = raw.player.sect;
+      // 旧版没有领取历史。只有单调实例号从未使用、且完全无宗门活动才可证明未领。
+      // 其余旧档不能凭物品缺失/中立关系推断未领，否则“卖礼→消仇→迁移”可再次领奖。
+      const provenNew =
+        raw.player.inventoryNextId === 1 &&
+        Array.isArray(raw.player.inventory) &&
+        raw.player.inventory.length === 0 &&
+        old.currentSectId === null &&
+        old.rank === null &&
+        old.contribution === 0 &&
+        old.reputation === 0 &&
+        record(old.sectRelations) &&
+        SECT_IDS.every(
+          (id) =>
+            old.sectRelations && (old.sectRelations as Record<string, unknown>)[id] === 'neutral',
+        ) &&
+        record(old.manuals) &&
+        Object.keys(old.manuals).length === 0 &&
+        [old.salaryDay, old.preachDay, old.bountyDay].every((day) => day === -1) &&
+        Array.isArray(old.completedBountyIds) &&
+        old.completedBountyIds.length === 0;
+      const candidate = {
+        ...raw.player,
+        sect: { ...old, welcomeGiftClaimed: provenNew ? [] : [...SECT_IDS] },
+      };
+      if (!validLocalPlayer(candidate)) throw new Error('invalid_legacy_sect_save');
+      migratedPlayer = candidate;
+    }
     const player = migratedPlayer ?? (record(raw) ? raw.player : undefined);
     if (
       !record(raw) ||
-      ![1, 2].includes(raw.schemaVersion as number) ||
+      ![1, 2, 3].includes(raw.schemaVersion as number) ||
       !validLocalPlayer(player) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
@@ -191,6 +227,8 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       (raw.schemaVersion === 1 && (!record(raw.pills) || !Object.values(raw.pills).every(integer)))
     )
       throw new Error('invalid_save');
+    if (raw.schemaVersion !== 3 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`))
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v3`, value);
     preserveUnreadableSave = false;
     return {
       save: {
@@ -215,7 +253,7 @@ export function writeLocalSave(save: LocalSave): string | null {
   if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
   try {
     const { pills: _legacyProjection, ...persisted } = save;
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 2, ...persisted }));
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 3, ...persisted }));
     return null;
   } catch {
     return '本地保存失败，请检查浏览器存储空间与隐私设置，当前进度仍在内存中。';

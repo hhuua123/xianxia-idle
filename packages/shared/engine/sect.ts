@@ -41,16 +41,30 @@ function validBalance(n: number) {
 export function joinSect(
   state: PlayerState,
   sectId: SectId,
-): GameActionResult<{ sectId: SectId; giftItemId: string; manualId: string }> {
+): GameActionResult<{
+  sectId: SectId;
+  giftItemId: string;
+  giftGranted: boolean;
+  manualId: string;
+}> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   const cfg = getSectConfig(sectId);
   if (!cfg) return rejectAction(state, 'unknown_sect');
   if (!realmMeets(state, 'qi')) return rejectAction(state, 'realm_too_low');
   if (state.sect.currentSectId !== null) return rejectAction(state, 'already_in_sect');
   if (state.sect.sectRelations[sectId] === 'hostile') return rejectAction(state, 'sect_hostile');
-  const gift = addItem(state, cfg.giftItemId, 1);
-  if (!gift.ok) return gift;
-  const next = gift.nextState;
+  const giftGranted = !state.sect.welcomeGiftClaimed.includes(sectId);
+  let next: PlayerState;
+  if (giftGranted) {
+    const gift = addItem(state, cfg.giftItemId, 1);
+    if (!gift.ok) return gift;
+    next = gift.nextState;
+    // 仅在成功发放的同一个新状态中写领取标记；失败不消耗首次资格。
+    next.sect.welcomeGiftClaimed.push(sectId);
+  } else {
+    // 重入只恢复师承，不要求赠礼背包空间，也不重新开启领取资格。
+    next = clonePlayerState(state);
+  }
   next.sect.currentSectId = sectId;
   next.sect.rank = 0;
   next.sect.contribution = 0;
@@ -59,6 +73,7 @@ export function joinSect(
   return succeedAction(next, {
     sectId,
     giftItemId: cfg.giftItemId,
+    giftGranted,
     manualId: cfg.exclusiveManualId,
   });
 }
@@ -302,6 +317,13 @@ export function appeaseSectHostility(
 export function validSectState(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const s = value as PlayerState['sect'];
+  if (
+    !Array.isArray(s.welcomeGiftClaimed) ||
+    new Set(s.welcomeGiftClaimed).size !== s.welcomeGiftClaimed.length ||
+    s.welcomeGiftClaimed.some((id) => !SECT_IDS.includes(id))
+  )
+    return false;
+  if (s.currentSectId && !s.welcomeGiftClaimed.includes(s.currentSectId)) return false;
   if (
     (s.currentSectId !== null && !SECT_IDS.includes(s.currentSectId)) ||
     !validBalance(s.contribution) ||

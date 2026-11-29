@@ -51,6 +51,7 @@ const INITIAL_FACILITY_LEVELS: Record<CaveFacilityId, number> = {
 
 export function createInitialSectState(): SectState {
   return {
+    welcomeGiftClaimed: [],
     currentSectId: null,
     rank: null,
     contribution: 0,
@@ -120,6 +121,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     inventory: state.inventory.map((item) => ({ ...item })),
     sect: {
       ...state.sect,
+      welcomeGiftClaimed: [...state.sect.welcomeGiftClaimed],
       sectRelations: { ...state.sect.sectRelations },
       manuals: Object.fromEntries(
         Object.entries(state.sect.manuals).map(([id, progress]) => [id, { ...progress }]),

@@ -37,6 +37,8 @@ export interface SectManualProgress {
   cultivationMicro: number;
 }
 export interface SectState {
+  /** 每个宗门一生只领一次，独立于师承/仇恨/物品是否仍在纳戒。 */
+  welcomeGiftClaimed: SectId[];
   currentSectId: SectId | null;
   rank: number | null;
   contribution: number;

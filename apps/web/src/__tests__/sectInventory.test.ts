@@ -45,8 +45,9 @@ it('schema1旧档迁移保留进度并将丹药迁入纳戒，备份原始文件
   expect(state.pills.longevity_mortal).toBe(3);
   expect(state.pills['pill_zhuji:patterned']).toBe(2);
   expect(state.player.inventory).toHaveLength(2);
+  expect(state.player.sect.welcomeGiftClaimed).toEqual([]);
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v2`)).toBe(original);
-  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(2);
+  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(3);
   useGameStore.setState({ booted: false });
   useGameStore.getState().initialize();
   expect(useGameStore.getState().player.inventory).toEqual(state.player.inventory);
@@ -166,4 +167,116 @@ it('schema2忽略旧丹药缓存，不能凭头部余额复制造物', () => {
   expect(useGameStore.getState().pills.longevity_mortal).toBe(0);
   expect(useGameStore.getState().takeLongevity()).toContain('不足');
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).pills).toBeUndefined();
+});
+
+it.each(['qingyun', 'badao', 'yuling', 'zhenyue', 'xingluo', 'yingyue'] as const)(
+  '%s 领礼售出后刷新、免费威慑和重入不重发，仍恢复初始心法',
+  (id) => {
+    const s = useGameStore.getState();
+    s.debugSectStart();
+    const player = useGameStore.getState().player;
+    useGameStore.setState({
+      player: { ...player, realm: { ...player.realm, realmId: 'yuanying' } },
+    });
+    expect(s.sectAction({ type: 'join', sectId: id }).ok).toBe(true);
+    s.sellInventory('legendary');
+    const balance = useGameStore.getState().player.resources.spiritStone;
+    s.sectAction({ type: 'betray' });
+    s.sectAction({ type: 'appease', sectId: id, method: 'intimidation' });
+    useGameStore.setState({ booted: false });
+    s.initialize();
+    const result = s.sectAction({ type: 'join', sectId: id });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain('已领取');
+    expect(useGameStore.getState().player.inventory).toEqual([]);
+    expect(useGameStore.getState().player.resources.spiritStone).toBe(balance);
+    expect(Object.values(useGameStore.getState().player.sect.manuals)).toEqual([
+      { sectId: id, level: 1, cultivationMicro: 0 },
+    ]);
+    expect(readLocalSave().save?.player.sect.welcomeGiftClaimed).toEqual([id]);
+  },
+);
+it('旧schema2出售并消仇后无物品/无仇恨的档案也不能重新领礼，迁移备份并写schema3', () => {
+  const initial = createInitialPlayerState();
+  // 模拟旧版已领礼、售出并免费消仇：实例号已用过，但其他可见历史已消失。
+  const { welcomeGiftClaimed, ...oldSect } = initial.sect;
+  const legacy = {
+    ...initial,
+    inventoryNextId: 2,
+    sect: oldSect,
+    realm: { ...initial.realm, realmId: 'yuanying' },
+  };
+  const raw = JSON.stringify({
+    schemaVersion: 2,
+    player: legacy,
+    savedAtMs: now,
+    pendingMs: 0,
+    devNonce: 1,
+  });
+  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  useGameStore.getState().initialize();
+  expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`)).toBe(raw);
+  expect(useGameStore.getState().player.sect.welcomeGiftClaimed).toHaveLength(6);
+  expect(useGameStore.getState().sectAction({ type: 'join', sectId: 'qingyun' }).ok).toBe(true);
+  expect(useGameStore.getState().player.inventory).toEqual([]);
+  expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(3);
+});
+it('可证明尚无物品与宗门活动的schema2仍保留首次赠礼资格；Phase1迁移同样保留', () => {
+  const initial = createInitialPlayerState(),
+    { welcomeGiftClaimed, ...oldSect } = initial.sect;
+  const raw = JSON.stringify({
+    schemaVersion: 2,
+    player: { ...initial, sect: oldSect },
+    savedAtMs: now,
+    pendingMs: 0,
+    devNonce: 1,
+  });
+  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  useGameStore.getState().initialize();
+  expect(useGameStore.getState().player.sect.welcomeGiftClaimed).toEqual([]);
+  useGameStore.getState().debugSectStart();
+  expect(useGameStore.getState().sectAction({ type: 'join', sectId: 'qingyun' }).ok).toBe(true);
+  expect(useGameStore.getState().player.inventory).toHaveLength(1);
+});
+it('schema3缺少领取记录视为损坏，不通过重新迁移重置资格', () => {
+  const initial = createInitialPlayerState(),
+    { welcomeGiftClaimed, ...badSect } = initial.sect;
+  const raw = JSON.stringify({
+    schemaVersion: 3,
+    player: { ...initial, sect: badSect },
+    savedAtMs: now,
+    pendingMs: 0,
+    devNonce: 1,
+  });
+  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  expect(readLocalSave().error).toBeTruthy();
+  useGameStore.getState().saveLocal();
+  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+});
+it('旧版当前门派与物品原样保留，无法确定的其他门派资格保守处理；备份失败不覆盖旧档', () => {
+  const s = useGameStore.getState();
+  s.debugSectStart();
+  s.sectAction({ type: 'join', sectId: 'qingyun' });
+  const player = useGameStore.getState().player,
+    { welcomeGiftClaimed, ...oldSect } = player.sect;
+  const raw = JSON.stringify({
+    schemaVersion: 2,
+    player: { ...player, sect: oldSect },
+    savedAtMs: now,
+    pendingMs: 0,
+    devNonce: 1,
+  });
+  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  const write = localStorage.setItem.bind(localStorage);
+  vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+    if (key.endsWith('pre-v3')) throw new Error('quota');
+    write(key, value);
+  });
+  expect(readLocalSave().error).toBeTruthy();
+  s.saveLocal();
+  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+  vi.restoreAllMocks();
+  expect(readLocalSave().save?.player.inventory).toEqual(player.inventory);
+  expect(readLocalSave().save?.player.sect.currentSectId).toBe('qingyun');
+  expect(readLocalSave().save?.player.sect.welcomeGiftClaimed).toHaveLength(6);
 });
