@@ -23,3 +23,8 @@ export function lifespanRemainingRatio(age: number, cap: number): number {
   if (cap <= 0) return 0;
   return Math.max(0, (cap - age) / cap);
 }
+
+/** 倍率最多两位小数，避免将浮点运算尾数直接显示给玩家。 */
+export function fmtMultiplier(value: number): string {
+  return value.toLocaleString('zh-CN', { maximumFractionDigits: 2, useGrouping: false });
+}
