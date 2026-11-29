@@ -1,0 +1,100 @@
+{
+  "timeConstants": {
+    "realSecondsPerGameYear": 7200,
+    "maxOfflineSeconds": 86400
+  },
+  "initial": {
+    "startAge": 16
+  },
+  "decay": {
+    "cultivationEfficiencyRate": 0.25
+  },
+  "injury": {
+    "healYears": 0.5,
+    "cultivationEfficiencyRate": 0.5
+  },
+  "tribulation": {
+    "failBonusPerFail": 0.1,
+    "maxFailBonusStacks": 3
+  },
+  "realms": [
+    {
+      "id": "mortal",
+      "name": "凡人",
+      "periodNames": ["凡人"],
+      "layersPerPeriod": 10,
+      "expPerLayer": 2,
+      "cultivationPerYear": 100,
+      "baseLifespan": 80,
+      "nextRealmId": "body",
+      "tribulation": null
+    },
+    {
+      "id": "body",
+      "name": "锻体",
+      "periodNames": ["前期", "中期", "后期"],
+      "layersPerPeriod": 10,
+      "expPerLayer": 18,
+      "cultivationPerYear": 100,
+      "baseLifespan": 100,
+      "nextRealmId": "qi",
+      "tribulation": {
+        "baseSuccessRate": 0.6,
+        "failCultivationLossRate": 0.25
+      }
+    },
+    {
+      "id": "qi",
+      "name": "练气",
+      "periodNames": ["前期", "中期", "后期"],
+      "layersPerPeriod": 10,
+      "expPerLayer": 20,
+      "cultivationPerYear": 100,
+      "baseLifespan": 130,
+      "nextRealmId": "foundation",
+      "tribulation": {
+        "baseSuccessRate": 0.55,
+        "failCultivationLossRate": 0.25
+      }
+    },
+    {
+      "id": "foundation",
+      "name": "筑基",
+      "periodNames": ["前期", "中期", "后期"],
+      "layersPerPeriod": 10,
+      "expPerLayer": 66,
+      "cultivationPerYear": 110,
+      "baseLifespan": 220,
+      "nextRealmId": "jindan",
+      "tribulation": {
+        "baseSuccessRate": 0.5,
+        "failCultivationLossRate": 0.3
+      }
+    },
+    {
+      "id": "jindan",
+      "name": "金丹",
+      "periodNames": ["前期", "中期", "后期", "巅峰", "圆满"],
+      "layersPerPeriod": 10,
+      "expPerLayer": 130,
+      "cultivationPerYear": 120,
+      "baseLifespan": 420,
+      "nextRealmId": "yuanying",
+      "tribulation": {
+        "baseSuccessRate": 0.5,
+        "failCultivationLossRate": 0.3
+      }
+    },
+    {
+      "id": "yuanying",
+      "name": "元婴初期",
+      "periodNames": ["前期", "中期", "后期", "巅峰", "圆满"],
+      "layersPerPeriod": 10,
+      "expPerLayer": 310,
+      "cultivationPerYear": 130,
+      "baseLifespan": 700,
+      "nextRealmId": null,
+      "tribulation": null
+    }
+  ]
+}

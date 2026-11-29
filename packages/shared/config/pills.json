@@ -1,0 +1,69 @@
+{
+  "longevityPills": [
+    {
+      "id": "longevity_mortal",
+      "name": "凡阶延寿丹",
+      "realmId": "mortal",
+      "effectYears": 5,
+      "maxPerRealm": 3
+    },
+    {
+      "id": "longevity_body",
+      "name": "锻体阶延寿丹",
+      "realmId": "body",
+      "effectYears": 10,
+      "maxPerRealm": 3
+    },
+    {
+      "id": "longevity_qi",
+      "name": "练气阶延寿丹",
+      "realmId": "qi",
+      "effectYears": 12,
+      "maxPerRealm": 3
+    },
+    {
+      "id": "longevity_foundation",
+      "name": "筑基阶延寿丹",
+      "realmId": "foundation",
+      "effectYears": 30,
+      "maxPerRealm": 3
+    },
+    {
+      "id": "longevity_jindan",
+      "name": "金丹阶延寿丹",
+      "realmId": "jindan",
+      "effectYears": 60,
+      "maxPerRealm": 3
+    },
+    {
+      "id": "longevity_yuanying",
+      "name": "元婴阶延寿丹",
+      "realmId": "yuanying",
+      "effectYears": 100,
+      "maxPerRealm": 3
+    }
+  ],
+  "breakthroughPills": [
+    {
+      "id": "pill_zhuji",
+      "name": "筑基丹",
+      "targetRealmId": "foundation",
+      "bonus": 0.2,
+      "patternedBonus": 0.3
+    },
+    {
+      "id": "pill_jiejin",
+      "name": "结金丹",
+      "targetRealmId": "jindan",
+      "bonus": 0.2,
+      "patternedBonus": 0.3
+    },
+    {
+      "id": "pill_ningying",
+      "name": "凝婴丹",
+      "targetRealmId": "yuanying",
+      "bonus": 0.2,
+      "patternedBonus": 0.3
+    }
+  ]
+}
