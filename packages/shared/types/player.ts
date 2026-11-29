@@ -13,6 +13,27 @@ export type WorldLayer = 'chuanguo' | 'dajin' | 'lingjie';
 /** 川国篇六大境界 ID（与 packages/shared/config/realms.json 严格对应） */
 export type RealmId = 'mortal' | 'body' | 'qi' | 'foundation' | 'jindan' | 'yuanying';
 
+/** 五行灵根（金木水火土） */
+export type ElementId = 'metal' | 'wood' | 'water' | 'fire' | 'earth';
+
+/** 核心资源：灵石与洞府产出（原石经精炼变为灵石） */
+export type ResourceId = 'spiritStone' | 'food' | 'wood' | 'iron' | 'herb' | 'rawOre';
+
+/** 洞府五大设施：灵田/林场/矿场/药园/灵脉 */
+export type CaveFacilityId = 'farm' | 'forest' | 'mine' | 'garden' | 'vein';
+
+/**
+ * 五行灵根状态（凡人期「测灵根」后开启）。
+ * stages：当前阶（0 未觉醒；1–10 下品；11–20 中品）；
+ * affinity：先天亲和（测灵根确定性赋予 1–2 行，仅下品享升级折扣）；
+ * fateRemark：命格评语（空串 = 尚未测灵根）。
+ */
+export interface SpiritRootsState {
+  stages: Record<ElementId, number>;
+  affinity: ElementId[];
+  fateRemark: string;
+}
+
 /** 境界进度：大境界 + 阶段（前/中/后/巅峰/圆满）+ 层（1–10） */
 export interface RealmProgress {
   realmId: RealmId;
@@ -67,6 +88,16 @@ export interface PlayerState {
   breakthroughFailCount: number;
   /** 每个大境界已服用延寿丹次数（key 为 RealmId，每个大境界限 3 次） */
   pillsUsedByRealm: Partial<Record<RealmId, number>>;
+  /** 五行灵根：各阶进度、先天亲和与命格评语 */
+  spiritRoots: SpiritRootsState;
+  /** 灵气池当前值（聚灵阵产出，封顶于当前等级池容量，消耗于灵根升级） */
+  spiritQi: number;
+  /** 聚灵法阵等级（1 起；每级提升每秒灵气产速与池上限，上限兜住 12–24 小时产出） */
+  spiritArrayLevel: number;
+  /** 资源存量（定点整数微单位，1 单位 = 57600 微）：灵石/灵粮/灵木/玄铁/灵草/原石 */
+  resources: Record<ResourceId, number>;
+  /** 洞府各设施当前灵仆数 */
+  caveServants: Record<CaveFacilityId, number>;
   /** 上次同步的服务端时间戳（秒）：由同步服务写入，纯引擎严禁修改 */
   lastSyncAt: number;
 }

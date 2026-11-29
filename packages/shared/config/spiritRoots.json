@@ -1,0 +1,127 @@
+{
+  "elements": [
+    { "id": "metal", "name": "金灵根", "bonusDesc": "攻击加成" },
+    { "id": "wood", "name": "木灵根", "bonusDesc": "生命与回神加成" },
+    { "id": "water", "name": "水灵根", "bonusDesc": "闪避与速度加成" },
+    { "id": "fire", "name": "火灵根", "bonusDesc": "暴击与命中加成" },
+    { "id": "earth", "name": "土灵根", "bonusDesc": "物抗与仙抗加成" }
+  ],
+  "grades": [
+    { "id": "lower", "name": "下品", "stageFrom": 1, "stageTo": 10 },
+    { "id": "middle", "name": "中品", "stageFrom": 11, "stageTo": 20 }
+  ],
+  "affinity": {
+    "countMin": 1,
+    "countMax": 2,
+    "discountRate": 0.15,
+    "gradeId": "lower",
+    "fateRemarks": [
+      { "elements": ["metal"], "remark": "金骨天成，锋芒内敛" },
+      { "elements": ["wood"], "remark": "木德润身，生机自涌" },
+      { "elements": ["water"], "remark": "水性通灵，随波不折" },
+      { "elements": ["fire"], "remark": "火心炽烈，淬念成锋" },
+      { "elements": ["earth"], "remark": "土性厚载，岿然不动" },
+      { "elements": ["metal", "wood"], "remark": "金木相成，锋中生机" },
+      { "elements": ["metal", "water"], "remark": "金水相生，锐意流转" },
+      { "elements": ["metal", "fire"], "remark": "金火相淬，锋芒愈烈" },
+      { "elements": ["metal", "earth"], "remark": "金土相镇，厚积薄发" },
+      { "elements": ["wood", "water"], "remark": "水木相滋，生生不息" },
+      { "elements": ["wood", "fire"], "remark": "木火通明，心念如炬" },
+      { "elements": ["wood", "earth"], "remark": "木土相依，深耕固本" },
+      { "elements": ["water", "fire"], "remark": "水火既济，刚柔并济" },
+      { "elements": ["water", "earth"], "remark": "水土相守，静水流深" },
+      { "elements": ["fire", "earth"], "remark": "火土相煅，烈焰铸基" }
+    ]
+  },
+  "resonance": {
+    "thresholds": [
+      {
+        "id": "lower_full",
+        "name": "下品五行共鸣",
+        "minStage": 10,
+        "bonusRate": 0.05
+      },
+      {
+        "id": "middle_full",
+        "name": "中品五行共鸣",
+        "minStage": 20,
+        "bonusRate": 0.08
+      }
+    ]
+  },
+  "upgradeQiCostByStage": [
+    0,
+    30,
+    60,
+    90,
+    120,
+    150,
+    180,
+    210,
+    240,
+    270,
+    300,
+    660,
+    720,
+    780,
+    840,
+    900,
+    960,
+    1020,
+    1080,
+    1140,
+    1200
+  ],
+  "spiritArray": {
+    "levels": [
+      {
+        "level": 1,
+        "qiPerSecond": 4,
+        "poolCapacity": 200000,
+        "upgradeCost": { "wood": 30, "iron": 20, "herb": 10 }
+      },
+      {
+        "level": 2,
+        "qiPerSecond": 8,
+        "poolCapacity": 400000,
+        "upgradeCost": { "wood": 60, "iron": 40, "herb": 20 }
+      },
+      {
+        "level": 3,
+        "qiPerSecond": 12,
+        "poolCapacity": 600000,
+        "upgradeCost": { "wood": 120, "iron": 80, "herb": 40 }
+      },
+      {
+        "level": 4,
+        "qiPerSecond": 16,
+        "poolCapacity": 800000,
+        "upgradeCost": { "wood": 240, "iron": 160, "herb": 80 }
+      },
+      {
+        "level": 5,
+        "qiPerSecond": 20,
+        "poolCapacity": 1000000,
+        "upgradeCost": { "wood": 480, "iron": 320, "herb": 160 }
+      },
+      {
+        "level": 6,
+        "qiPerSecond": 24,
+        "poolCapacity": 1200000,
+        "upgradeCost": { "wood": 960, "iron": 640, "herb": 320 }
+      },
+      {
+        "level": 7,
+        "qiPerSecond": 28,
+        "poolCapacity": 1400000,
+        "upgradeCost": { "wood": 1920, "iron": 1280, "herb": 640 }
+      },
+      {
+        "level": 8,
+        "qiPerSecond": 40,
+        "poolCapacity": 2000000,
+        "upgradeCost": null
+      }
+    ]
+  }
+}

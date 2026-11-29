@@ -54,3 +54,21 @@ export function cultivationPoints(micros: number): number {
 export function expPerLayerMicro(realm: RealmConfig): number {
   return realm.expPerLayer * CULTIVATION_MICROS_PER_POINT;
 }
+
+/**
+ * 资源定点刻度（与修为同网格，数据驱动派生）：
+ * 1 单位资源（灵石/灵粮/灵木/玄铁/灵草/原石）= realSecondsPerGameYear × 8 微。
+ * 洞府产率按「每游戏年」配置，经 ×8 网格转为精确整数每秒微收益，
+ * 整数秒分批与整批逐微一致（与修为同一精度契约）。
+ */
+export const RESOURCE_MICROS_PER_UNIT: number = TIME.realSecondsPerGameYear * 8;
+
+/** 微 → 单位（仅展示层换算，不参与引擎判定） */
+export function resourceUnits(micros: number): number {
+  return micros / RESOURCE_MICROS_PER_UNIT;
+}
+
+/** 单位 → 微（用于资源扣减校验；入参须为整数单位） */
+export function unitsToMicros(units: number): number {
+  return Math.round(units * RESOURCE_MICROS_PER_UNIT);
+}

@@ -1,0 +1,639 @@
+/**
+ * 洞府经营引擎（Ticket 1.2，GDD §4）。
+ *
+ * - 五大设施：灵田产灵粮（维持其余四设施运转）、林场产灵木、矿场产玄铁、
+ *   药园产灵草、灵脉产原石；设施靠灵仆运转，非灵田设施消耗灵粮；
+ * - 灵粮净产出为负且存粮耗尽时，除灵田外其余设施停产
+ *   （结算按存粮耗尽时刻分段，遵循统一精度契约）；
+ * - 原石精炼：基础转化灵石，5%–8% 概率切出极品灵髓折高额灵石（确定性 PRNG）。
+ *
+ * 红线：数据驱动（cave.json 加载即校验并深冻结）、无副作用、
+ * 资源以整数微单位记账（1 单位 = RESOURCE_MICROS_PER_UNIT 微），
+ * 每秒产出 = 每年产量 × 8 微，整数秒下精确无舍入。
+ */
+
+import caveFile from '../config/cave.json';
+import {
+  deepFreeze,
+  expectArray,
+  expectNonNegativeInt,
+  expectPositiveInt,
+  expectRecord,
+  expectString,
+  expectUnitInterval,
+  makeFail,
+  type Fail,
+} from './configValidate';
+import { isValidRngKeyPart, keyedUniform, RNG_KEY_PART_MAX } from './prng';
+import { RESOURCE_MICROS_PER_UNIT, unitsToMicros } from './precision';
+import { clonePlayerState } from './state';
+import type { CaveFacilityId, PlayerState, ResourceId } from '../types/player';
+
+// ---------------------------------------------------------------------------
+// 配置类型与校验
+// ---------------------------------------------------------------------------
+
+const FACILITY_IDS: readonly CaveFacilityId[] = ['farm', 'forest', 'mine', 'garden', 'vein'];
+const PRESET_IDS: readonly string[] = ['balanced', 'array_focus', 'herb_focus'];
+
+/** 材料型资源（设施升级与聚灵阵消耗） */
+export type MaterialResourceId = 'wood' | 'iron' | 'herb';
+
+export interface FacilityUpgradeCostConfig {
+  readonly level: number;
+  readonly cost: Readonly<Partial<Record<MaterialResourceId, number>>>;
+}
+
+export interface CaveFacilityConfig {
+  readonly id: CaveFacilityId;
+  readonly name: string;
+  readonly description: string;
+  readonly output: ResourceId;
+  /** 每灵仆每年产出（单位资源；×8 转为每秒微收益） */
+  readonly perServantPerYear: number;
+  /** 每灵仆每年消耗灵粮（单位；灵田恒为 0） */
+  readonly foodConsumptionPerServantPerYear: number;
+  readonly maxServants: number;
+  /** 设施升级材料（保留给洞府升级 Ticket，校验结构） */
+  readonly upgradeCosts: readonly FacilityUpgradeCostConfig[];
+}
+
+export interface CavePresetConfig {
+  readonly id: string;
+  readonly name: string;
+  readonly servants: Readonly<Record<CaveFacilityId, number>>;
+}
+
+export interface RefinementConfig {
+  /** 每颗原石精炼的基础灵石产出 */
+  readonly rawOreToSpiritStone: number;
+  /** 切出极品灵髓概率（GDD：5%–8%） */
+  readonly marrowChance: number;
+  /** 每颗极品灵髓折算灵石 */
+  readonly marrowValue: number;
+}
+
+export interface CaveFileShape {
+  readonly servants: { readonly totalMax: number };
+  readonly facilities: readonly CaveFacilityConfig[];
+  readonly presets: readonly CavePresetConfig[];
+  readonly refinement: RefinementConfig;
+}
+
+function expectFacilityId(value: unknown, where: string, fail: Fail): CaveFacilityId {
+  const str = expectString(value, where, fail);
+  if (!FACILITY_IDS.includes(str as CaveFacilityId)) {
+    fail(`${where} 必须属于设施集合 ${FACILITY_IDS.join('/')}`);
+  }
+  return str as CaveFacilityId;
+}
+
+/** 灵田产灵粮且不耗粮；其余四设施各产其资源且必须耗粮（GDD §4.1） */
+const EXPECTED_OUTPUT: Readonly<Record<CaveFacilityId, ResourceId>> = {
+  farm: 'food',
+  forest: 'wood',
+  mine: 'iron',
+  garden: 'herb',
+  vein: 'rawOre',
+};
+
+/**
+ * 校验 cave.json：设施集合与产出映射、产率正整数、灵田免耗粮、
+ * 预设方案不超员且灵粮净产出 ≥ 0、精炼参数合法。非法配置抛错。
+ */
+export function validateCaveFile(raw: unknown): CaveFileShape {
+  const fail = makeFail('cave.json');
+  const file = expectRecord(raw, '文件根', fail);
+
+  // —— 灵仆总量上限 ——
+  const servantsRaw = expectRecord(file.servants, 'servants', fail);
+  const totalMax = expectPositiveInt(servantsRaw.totalMax, 'servants.totalMax', fail);
+
+  // —— 五大设施 ——
+  const rawFacilities = expectArray(file.facilities, 'facilities', fail);
+  const facilities: CaveFacilityConfig[] = rawFacilities.map((rawFacility, index) => {
+    const f = expectRecord(rawFacility, `facilities[${index}]`, fail);
+    const id = expectFacilityId(f.id, `facilities[${index}].id`, fail);
+    const name = expectString(f.name, `facilities[${index}].name`, fail);
+    const description = expectString(f.description, `facilities[${index}].description`, fail);
+    const outputRaw = expectString(f.output, `facilities[${index}].output`, fail);
+    if (outputRaw !== EXPECTED_OUTPUT[id]) {
+      fail(`facilities[${index}]（${name}）产出必须为 ${EXPECTED_OUTPUT[id]}`);
+    }
+    const perServantPerYear = expectPositiveInt(
+      f.perServantPerYear,
+      `facilities[${index}].perServantPerYear`,
+      fail,
+    );
+    const foodConsumption =
+      id === 'farm'
+        ? expectNonNegativeInt(
+            f.foodConsumptionPerServantPerYear,
+            `facilities[${index}].foodConsumptionPerServantPerYear`,
+            fail,
+          )
+        : expectPositiveInt(
+            f.foodConsumptionPerServantPerYear,
+            `facilities[${index}].foodConsumptionPerServantPerYear`,
+            fail,
+          );
+    if (id === 'farm' && foodConsumption !== 0) {
+      fail('灵田不得消耗灵粮（其职责为供养其余设施）');
+    }
+    const maxServants = expectPositiveInt(
+      f.maxServants,
+      `facilities[${index}].maxServants`,
+      fail,
+    );
+    if (maxServants > totalMax) {
+      fail(`facilities[${index}].maxServants 不得超过灵仆总量上限`);
+    }
+
+    // 设施升级材料（保留给后续 Ticket，仅校验结构）
+    const rawUpgradeCosts = expectArray(f.upgradeCosts, `facilities[${index}].upgradeCosts`, fail);
+    const upgradeCosts: FacilityUpgradeCostConfig[] = rawUpgradeCosts.map(
+      (rawCost, costIndex) => {
+        const c = expectRecord(rawCost, `facilities[${index}].upgradeCosts[${costIndex}]`, fail);
+        const level = expectPositiveInt(
+          c.level,
+          `facilities[${index}].upgradeCosts[${costIndex}].level`,
+          fail,
+        );
+        if (level !== costIndex + 2) {
+          fail(
+            `facilities[${index}].upgradeCosts[${costIndex}].level 必须为 ${costIndex + 2}（从 2 级连续）`,
+          );
+        }
+        const costRecord = expectRecord(
+          c.cost,
+          `facilities[${index}].upgradeCosts[${costIndex}].cost`,
+          fail,
+        );
+        const cost: Partial<Record<MaterialResourceId, number>> = {};
+        let hasMaterial = false;
+        for (const material of ['wood', 'iron', 'herb'] as const) {
+          if (costRecord[material] !== undefined) {
+            cost[material] = expectPositiveInt(
+              costRecord[material],
+              `facilities[${index}].upgradeCosts[${costIndex}].cost.${material}`,
+              fail,
+            );
+            hasMaterial = true;
+          }
+        }
+        if (!hasMaterial) fail(`facilities[${index}].upgradeCosts[${costIndex}].cost 至少需要一种材料`);
+        return { level, cost };
+      },
+    );
+
+    return {
+      id,
+      name,
+      description,
+      output: EXPECTED_OUTPUT[id],
+      perServantPerYear,
+      foodConsumptionPerServantPerYear: foodConsumption,
+      maxServants,
+      upgradeCosts,
+    };
+  });
+  if (facilities.map((f) => f.id).join('/') !== FACILITY_IDS.join('/')) {
+    fail(`facilities 集合或顺序必须为 ${FACILITY_IDS.join('/')}`);
+  }
+
+  // —— 预设方案：不超员、各设施数合法、灵粮净产出 ≥ 0 ——
+  const rawPresets = expectArray(file.presets, 'presets', fail);
+  const presets: CavePresetConfig[] = rawPresets.map((rawPreset, index) => {
+    const p = expectRecord(rawPreset, `presets[${index}]`, fail);
+    const id = expectString(p.id, `presets[${index}].id`, fail);
+    const name = expectString(p.name, `presets[${index}].name`, fail);
+    const servantsRawPreset = expectRecord(p.servants, `presets[${index}].servants`, fail);
+    const servants = {} as Record<CaveFacilityId, number>;
+    let total = 0;
+    let foodNet = 0;
+    for (const facility of facilities) {
+      const count = expectNonNegativeInt(
+        servantsRawPreset[facility.id],
+        `presets[${index}].servants.${facility.id}`,
+        fail,
+      );
+      if (count > facility.maxServants) {
+        fail(`presets[${index}].servants.${facility.id} 超过设施上限 ${facility.maxServants}`);
+      }
+      servants[facility.id] = count;
+      total += count;
+      foodNet +=
+        facility.id === 'farm'
+          ? count * facility.perServantPerYear
+          : -count * facility.foodConsumptionPerServantPerYear;
+    }
+    if (total > totalMax) {
+      fail(`presets[${index}]（${name}）灵仆总数 ${total} 超过上限 ${totalMax}`);
+    }
+    if (foodNet < 0) {
+      fail(`presets[${index}]（${name}）灵粮净产出为负：预设方案必须自动配平灵粮`);
+    }
+    return { id, name, servants };
+  });
+  if (presets.map((p) => p.id).join('/') !== PRESET_IDS.join('/')) {
+    fail(`presets 集合或顺序必须为 ${PRESET_IDS.join('/')}`);
+  }
+
+  // —— 原石精炼 ——
+  const refinementRaw = expectRecord(file.refinement, 'refinement', fail);
+  const refinement: RefinementConfig = {
+    rawOreToSpiritStone: expectPositiveInt(
+      refinementRaw.rawOreToSpiritStone,
+      'refinement.rawOreToSpiritStone',
+      fail,
+    ),
+    marrowChance: expectUnitInterval(
+      refinementRaw.marrowChance,
+      'refinement.marrowChance',
+      fail,
+    ),
+    marrowValue: expectPositiveInt(
+      refinementRaw.marrowValue,
+      'refinement.marrowValue',
+      fail,
+    ),
+  };
+
+  return deepFreeze({
+    servants: { totalMax },
+    facilities,
+    presets,
+    refinement,
+  });
+}
+
+const VALIDATED: CaveFileShape = validateCaveFile(caveFile);
+
+/** 洞府设施配置（灵田/林场/矿场/药园/灵脉，canonical 顺序） */
+export const CAVE_FACILITIES: readonly CaveFacilityConfig[] = VALIDATED.facilities;
+/** 灵仆总量上限 */
+export const CAVE_SERVANTS_TOTAL_MAX: number = VALIDATED.servants.totalMax;
+/** 3 套经营预设（均衡发展/猛冲聚灵/全速采药，均已校验灵粮非负） */
+export const CAVE_PRESETS: readonly CavePresetConfig[] = VALIDATED.presets;
+/** 原石精炼参数 */
+export const REFINEMENT_CONFIG: RefinementConfig = VALIDATED.refinement;
+
+export function getFacilityConfig(id: CaveFacilityId): CaveFacilityConfig {
+  const facility = CAVE_FACILITIES.find((f) => f.id === id);
+  if (!facility) {
+    throw new Error(`[shared/cave] 未知的洞府设施：${id}`);
+  }
+  return facility;
+}
+
+export function getCavePreset(id: string): CavePresetConfig | undefined {
+  return CAVE_PRESETS.find((p) => p.id === id);
+}
+
+/** 某设施每灵仆每秒产出的微资源数（每年产量 × 8 微/秒网格） */
+export function facilityOutputMicroPerSecond(facility: CaveFacilityConfig): number {
+  return facility.perServantPerYear * 8;
+}
+
+/** 某设施每灵仆每秒消耗的微灵粮数 */
+export function facilityFoodMicroPerSecond(facility: CaveFacilityConfig): number {
+  return facility.foodConsumptionPerServantPerYear * 8;
+}
+
+// ---------------------------------------------------------------------------
+// 引擎函数
+// ---------------------------------------------------------------------------
+
+export type CaveActionReason =
+  | 'unknown_facility'
+  | 'invalid_count' // 非法目标数量
+  | 'facility_overflow' // 超过单设施灵仆上限
+  | 'servants_exhausted' // 超过灵仆总量上限
+  | 'unknown_preset' // 未知预设方案
+  | 'insufficient_raw_ore' // 原石不足
+  | 'invalid_rng_params' // 随机参数非法
+  | 'nonce_range_overflow'; // nonce 区间越界
+
+export interface AssignServantsResult {
+  ok: boolean;
+  /** 校验拒绝时为入参原引用（未修改、未克隆） */
+  nextState: PlayerState;
+  reason?: CaveActionReason;
+  detail?: {
+    facility: CaveFacilityId;
+    servantsBefore: number;
+    servantsAfter: number;
+    totalServants: number;
+  };
+}
+
+/**
+ * 分配灵仆到指定设施（count 为该设施的**目标总数**）：
+ * 校验单设施上限与灵仆总量上限；灵粮是否配平不做强制
+ * （玩家自由调配，autoBalanceFood 提供一键保底方案）。
+ */
+export function assignServants(
+  state: PlayerState,
+  facility: CaveFacilityId,
+  count: number,
+): AssignServantsResult {
+  if (!FACILITY_IDS.includes(facility)) {
+    return { ok: false, nextState: state, reason: 'unknown_facility' };
+  }
+  if (!Number.isInteger(count) || count < 0) {
+    return { ok: false, nextState: state, reason: 'invalid_count' };
+  }
+  const facilityConfig = getFacilityConfig(facility);
+  if (count > facilityConfig.maxServants) {
+    return { ok: false, nextState: state, reason: 'facility_overflow' };
+  }
+  const otherTotal = FACILITY_IDS.filter((id) => id !== facility).reduce(
+    (sum, id) => sum + state.caveServants[id],
+    0,
+  );
+  if (otherTotal + count > CAVE_SERVANTS_TOTAL_MAX) {
+    return { ok: false, nextState: state, reason: 'servants_exhausted' };
+  }
+
+  const servantsBefore = state.caveServants[facility];
+  const next = clonePlayerState(state);
+  next.caveServants = { ...next.caveServants, [facility]: count };
+  return {
+    ok: true,
+    nextState: next,
+    detail: {
+      facility,
+      servantsBefore,
+      servantsAfter: count,
+      totalServants: otherTotal + count,
+    },
+  };
+}
+
+/** 灵粮净产速（微/秒）：灵田产出减去非灵田设施消耗 */
+export function getFoodNetMicroPerSecond(state: PlayerState): number {
+  let net = 0;
+  for (const facility of CAVE_FACILITIES) {
+    const servants = state.caveServants[facility.id];
+    net +=
+      facility.id === 'farm'
+        ? servants * facilityOutputMicroPerSecond(facility)
+        : -servants * facilityFoodMicroPerSecond(facility);
+  }
+  return net;
+}
+
+export interface AutoBalanceFoodResult {
+  ok: boolean;
+  nextState: PlayerState;
+  detail?: {
+    servantsBefore: Readonly<Record<CaveFacilityId, number>>;
+    servantsAfter: Readonly<Record<CaveFacilityId, number>>;
+    foodNetMicroPerSecond: number;
+  };
+}
+
+/**
+ * 一键配平灵粮（GDD §4.1）：保留当前非灵田设施的人力分配，
+ * 把灵田灵仆压到「刚好满足灵粮净产出 ≥ 0」的最小数；
+ * 若总人数超限，从人力最多的非灵田设施逐个削减（同数取后者，确定性），
+ * 直到可配平为止。全程整数运算，无舍入。
+ */
+export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
+  const farm = getFacilityConfig('farm');
+  const nonFarmIds = FACILITY_IDS.filter((id) => id !== 'farm');
+  const servants = { ...state.caveServants };
+
+  const farmMicro = facilityOutputMicroPerSecond(farm);
+  const trimNonFarm = (): void => {
+    // 削减人力最多的非灵田设施；并列时取 canonical 顺序靠后者（确定性）
+    let target = nonFarmIds[0];
+    for (const id of nonFarmIds) {
+      if (servants[id] >= servants[target]) target = id;
+    }
+    servants[target] -= 1;
+  };
+
+  let nonFarmTotal = nonFarmIds.reduce((sum, id) => sum + servants[id], 0);
+  let farmNeeded = 0;
+  if (farmMicro > 0) {
+    for (;;) {
+      let consumeMicro = 0;
+      for (const id of nonFarmIds) {
+        consumeMicro += servants[id] * facilityFoodMicroPerSecond(getFacilityConfig(id));
+      }
+      farmNeeded = Math.ceil(consumeMicro / farmMicro);
+      const overTotal = farmNeeded + nonFarmTotal > CAVE_SERVANTS_TOTAL_MAX;
+      const overFacility = farmNeeded > farm.maxServants;
+      if (!overTotal && !overFacility) break;
+      if (nonFarmTotal === 0) break; // 已无可削减，farmNeeded 必为 0
+      trimNonFarm();
+      nonFarmTotal -= 1;
+    }
+  }
+  servants.farm = farmNeeded;
+
+  const next = clonePlayerState(state);
+  next.caveServants = servants;
+  return {
+    ok: true,
+    nextState: next,
+    detail: {
+      servantsBefore: { ...state.caveServants },
+      servantsAfter: { ...servants },
+      foodNetMicroPerSecond: getFoodNetMicroPerSecond(next),
+    },
+  };
+}
+
+export type CavePresetId = 'balanced' | 'array_focus' | 'herb_focus';
+
+export interface ApplyCavePresetResult {
+  ok: boolean;
+  nextState: PlayerState;
+  reason?: CaveActionReason;
+  detail?: {
+    presetId: string;
+    presetName: string;
+    servants: Readonly<Record<CaveFacilityId, number>>;
+    foodNetMicroPerSecond: number;
+  };
+}
+
+/**
+ * 应用经营预设（GDD §4.1）：均衡发展 / 猛冲聚灵 / 全速采药。
+ * 预设已在配置校验中强制「不超员 + 灵粮净产出 ≥ 0」。
+ */
+export function applyCavePreset(state: PlayerState, presetType: string): ApplyCavePresetResult {
+  const preset = getCavePreset(presetType);
+  if (!preset) {
+    return { ok: false, nextState: state, reason: 'unknown_preset' };
+  }
+  const next = clonePlayerState(state);
+  next.caveServants = { ...preset.servants };
+  return {
+    ok: true,
+    nextState: next,
+    detail: {
+      presetId: preset.id,
+      presetName: preset.name,
+      servants: { ...preset.servants },
+      foodNetMicroPerSecond: getFoodNetMicroPerSecond(next),
+    },
+  };
+}
+
+export interface RefineRawOreResult {
+  ok: boolean;
+  nextState: PlayerState;
+  reason?: CaveActionReason;
+  detail?: {
+    rawOreConsumed: number;
+    marrowCount: number;
+    spiritStonesFromOre: number;
+    spiritStonesFromMarrow: number;
+    spiritStonesGained: number;
+  };
+}
+
+/**
+ * 一键批量精炼原石（GDD §4.2）：每颗原石稳定转化为基础灵石，
+ * 并以 marrowChance 概率切出极品灵髓折高额灵石。
+ * 灵髓判定由 (keyLow, keyHigh, startNonce + i) 确定性派生，服务端可精确重放。
+ */
+export function refineRawOre(
+  state: PlayerState,
+  amount: number,
+  keyLow: number,
+  keyHigh: number,
+  startNonce: number,
+): RefineRawOreResult {
+  if (!Number.isInteger(amount) || amount <= 0) {
+    return { ok: false, nextState: state, reason: 'insufficient_raw_ore' };
+  }
+  if (!isValidRngKeyPart(keyLow) || !isValidRngKeyPart(keyHigh) || !isValidRngKeyPart(startNonce)) {
+    return { ok: false, nextState: state, reason: 'invalid_rng_params' };
+  }
+  if (startNonce + amount - 1 > RNG_KEY_PART_MAX) {
+    return { ok: false, nextState: state, reason: 'nonce_range_overflow' };
+  }
+  const requiredMicro = unitsToMicros(amount);
+  if (state.resources.rawOre < requiredMicro) {
+    return { ok: false, nextState: state, reason: 'insufficient_raw_ore' };
+  }
+
+  let marrowCount = 0;
+  for (let i = 0; i < amount; i += 1) {
+    if (keyedUniform(keyLow, keyHigh, startNonce + i) < REFINEMENT_CONFIG.marrowChance) {
+      marrowCount += 1;
+    }
+  }
+  const stonesFromOre = amount * REFINEMENT_CONFIG.rawOreToSpiritStone;
+  const stonesFromMarrow = marrowCount * REFINEMENT_CONFIG.marrowValue;
+
+  const next = clonePlayerState(state);
+  next.resources = { ...next.resources };
+  next.resources.rawOre -= requiredMicro;
+  next.resources.spiritStone += unitsToMicros(stonesFromOre + stonesFromMarrow);
+  return {
+    ok: true,
+    nextState: next,
+    detail: {
+      rawOreConsumed: amount,
+      marrowCount,
+      spiritStonesFromOre: stonesFromOre,
+      spiritStonesFromMarrow: stonesFromMarrow,
+      spiritStonesGained: stonesFromOre + stonesFromMarrow,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 时间结算（由 tickEngine 调用，纯函数）
+// ---------------------------------------------------------------------------
+
+export interface CaveSettlement {
+  /** 结算后的资源存量（微单位，全新对象） */
+  resourcesAfter: Record<ResourceId, number>;
+  /** 本次结算各资源增量（微单位；food 可为负） */
+  gainedMicro: Record<ResourceId, number>;
+  /** 是否发生「存粮耗尽 → 非灵田设施停产」 */
+  halted: boolean;
+}
+
+const ZERO_GAIN: Record<ResourceId, number> = {
+  spiritStone: 0,
+  food: 0,
+  wood: 0,
+  iron: 0,
+  herb: 0,
+  rawOre: 0,
+};
+
+/**
+ * 结算 appliedSeconds（整数秒）内的洞府产出：
+ * - 灵粮净产出 ≥ 0：全设施运转，所有收益精确无舍入；
+ * - 净产出 < 0 且存粮足以覆盖整 tick：仍全速运转（净消耗从存粮扣，精确）；
+ * - 净产出 < 0 且存粮中途耗尽：按「存粮耗尽时刻」分段——耗尽前全设施运转
+ *   （分段收益经 Math.round 规整，尘埃损失 ≤ 1 微/事件且不随调用次数累计），
+ *   耗尽后仅灵田运转，其余设施停产（GDD §4.1），halted 置 true。
+ */
+export function settleCaveProduction(
+  state: PlayerState,
+  appliedSeconds: number,
+): CaveSettlement {
+  const gained: Record<ResourceId, number> = { ...ZERO_GAIN };
+  const servants = state.caveServants;
+  let halted = false;
+
+  const farm = getFacilityConfig('farm');
+  const farmRateMicro = servants.farm * facilityOutputMicroPerSecond(farm);
+  let consumeMicro = 0;
+  for (const facility of CAVE_FACILITIES) {
+    if (facility.id === 'farm') continue;
+    consumeMicro += servants[facility.id] * facilityFoodMicroPerSecond(facility);
+  }
+
+  const collectFullSpeed = (foodDeltaMicro: number): void => {
+    gained.food = foodDeltaMicro;
+    for (const facility of CAVE_FACILITIES) {
+      if (facility.id === 'farm') continue;
+      const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
+      if (rateMicro > 0) gained[facility.output] = rateMicro * appliedSeconds;
+    }
+  };
+
+  if (farmRateMicro >= consumeMicro) {
+    // 全速运转：整数 × 整数秒，精确无舍入
+    collectFullSpeed((farmRateMicro - consumeMicro) * appliedSeconds);
+  } else {
+    const deficitMicro = consumeMicro - farmRateMicro;
+    const boundarySeconds = state.resources.food / deficitMicro;
+    if (boundarySeconds >= appliedSeconds) {
+      // 存粮足以覆盖整个 tick：仍全速运转（净消耗从存粮扣，精确）
+      collectFullSpeed(-(deficitMicro * appliedSeconds));
+    } else {
+      // 存粮中途耗尽：非灵田设施停产，灵田独走
+      halted = true;
+      for (const facility of CAVE_FACILITIES) {
+        if (facility.id === 'farm') continue;
+        const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
+        if (rateMicro > 0) {
+          gained[facility.output] = Math.round(rateMicro * boundarySeconds);
+        }
+      }
+      // 段 1 消耗掉全部存粮；段 2 仅灵田产出：food 净变化 = 段 2 产出 − 存粮
+      const afterDepletionSeconds = appliedSeconds - boundarySeconds;
+      gained.food =
+        Math.round(farmRateMicro * afterDepletionSeconds) - state.resources.food;
+    }
+  }
+
+  const resourcesAfter: Record<ResourceId, number> = { ...state.resources };
+  for (const key of Object.keys(gained) as ResourceId[]) {
+    if (gained[key] !== 0) {
+      resourcesAfter[key] = state.resources[key] + gained[key];
+    }
+  }
+  return { resourcesAfter, gainedMicro: gained, halted };
+}

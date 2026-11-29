@@ -21,9 +21,11 @@
  */
 
 import { DECAY, INJURY, TIME, getRealmConfig } from './config';
+import { settleCaveProduction } from './cave';
 import { expPerLayerMicro } from './precision';
+import { getSpiritArrayLevel } from './spiritRoot';
 import { clonePlayerState } from './state';
-import type { PlayerState } from '../types/player';
+import type { PlayerState, ResourceId } from '../types/player';
 
 /** 供《出关纪要》卡片展示的单次闭关结算摘要 */
 export interface TickSummary {
@@ -43,6 +45,14 @@ export interface TickSummary {
   healedInjury: boolean;
   /** 是否停在末层满修为（等待玩家手动破境/渡劫） */
   hitLayerCap: boolean;
+  /** 本次结算实际入账的灵气（满池溢出部分不计入） */
+  qiGained: number;
+  /** 灵气池是否已满（溢出部分封存丢弃） */
+  qiCapped: boolean;
+  /** 洞府是否触发「存粮耗尽 → 非灵田设施停产」 */
+  caveHalted: boolean;
+  /** 洞府各资源增量（定点整数微单位；food 可为负） */
+  resourcesGainedMicro: Record<ResourceId, number>;
 }
 
 export interface TickResult {
@@ -99,7 +109,10 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   }
   cuts.sort((a, b) => a - b);
 
+  // —— 同一分段同时结算修为与灵气（重伤只减修为；衰朽同时压制灵气吸收） ——
+  const arrayConfig = getSpiritArrayLevel(state.spiritArrayLevel);
   let cultivationGainedMicro = 0;
+  let qiGainedRaw = 0;
   for (let i = 0; i < cuts.length - 1; i += 1) {
     const from = cuts[i];
     const to = cuts[i + 1];
@@ -113,6 +126,9 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     const gainPerSecondMicro = Math.round(realmConfig.cultivationPerYear * multiplier * 8);
     // 无边界分段时 (to - from) 为整数秒，乘积精确；边界尘埃经 round 规整
     cultivationGainedMicro += Math.round(gainPerSecondMicro * (to - from));
+    // 每秒灵气 = 聚灵阵产速 × 衰朽折扣（产速为 4 的倍数，折扣后仍为整数）
+    const qiPerSecond = arrayConfig.qiPerSecond * (decaying ? DECAY.cultivationEfficiencyRate : 1);
+    qiGainedRaw += Math.round(qiPerSecond * (to - from));
   }
 
   // —— 年龄流逝与重伤痊愈 ——
@@ -146,6 +162,17 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     next.realm.cultivationMicro = layerCapMicro;
   }
 
+  // —— 聚灵阵产灵气：封顶灵气池上限，满池溢出封存（与末层修为同一封存策略） ——
+  const qiPoolCapacity = arrayConfig.poolCapacity;
+  const qiTotal = state.spiritQi + qiGainedRaw;
+  const qiCapped = qiTotal > qiPoolCapacity;
+  next.spiritQi = Math.min(qiTotal, qiPoolCapacity);
+  const qiGained = next.spiritQi - state.spiritQi;
+
+  // —— 洞府五设施产出（灵粮为负且存粮耗尽则非灵田停产，分段结算见 cave.ts） ——
+  const caveSettlement = settleCaveProduction(state, appliedSeconds);
+  next.resources = caveSettlement.resourcesAfter;
+
   return {
     nextState: next,
     summary: {
@@ -157,6 +184,10 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
       isDecaying,
       healedInjury,
       hitLayerCap,
+      qiGained,
+      qiCapped,
+      caveHalted: caveSettlement.halted,
+      resourcesGainedMicro: caveSettlement.gainedMicro,
     },
   };
 }

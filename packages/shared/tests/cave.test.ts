@@ -1,0 +1,430 @@
+import { describe, expect, it } from 'vitest';
+import caveJson from '../config/cave.json';
+import { keyedUniform, RNG_KEY_PART_MAX } from '../engine/prng';
+import { RESOURCE_MICROS_PER_UNIT } from '../engine/precision';
+import {
+  CAVE_FACILITIES,
+  CAVE_PRESETS,
+  CAVE_SERVANTS_TOTAL_MAX,
+  REFINEMENT_CONFIG,
+  applyCavePreset,
+  assignServants,
+  autoBalanceFood,
+  facilityFoodMicroPerSecond,
+  facilityOutputMicroPerSecond,
+  getFacilityConfig,
+  getFoodNetMicroPerSecond,
+  refineRawOre,
+  settleCaveProduction,
+  validateCaveFile,
+} from '../engine/cave';
+import { createInitialPlayerState } from '../engine/state';
+import { applyTimeTick } from '../engine/tickEngine';
+import { deepFreeze } from './deepFreeze';
+import type { CaveFacilityId, PlayerState } from '../types/player';
+
+function makeState(partial: Partial<PlayerState> = {}): PlayerState {
+  return { ...createInitialPlayerState(), ...partial };
+}
+
+function servantsState(servants: Partial<Record<CaveFacilityId, number>>): PlayerState {
+  return makeState({
+    caveServants: {
+      farm: 0,
+      forest: 0,
+      mine: 0,
+      garden: 0,
+      vein: 0,
+      ...servants,
+    },
+  });
+}
+
+function cloneFixture(): Record<string, unknown> {
+  return JSON.parse(JSON.stringify(caveJson)) as unknown as Record<string, unknown>;
+}
+
+describe('cave.json 数据驱动配置校验', () => {
+  it('当前配置全量通过运行时校验（模块加载即已执行）', () => {
+    expect(() => validateCaveFile(caveJson)).not.toThrow();
+  });
+
+  it('五大设施：灵田产灵粮且免耗粮，其余四设施各产其资源且必须耗粮', () => {
+    expect(CAVE_FACILITIES.map((f) => f.id)).toEqual([
+      'farm',
+      'forest',
+      'mine',
+      'garden',
+      'vein',
+    ]);
+    const farm = getFacilityConfig('farm');
+    expect(farm.output).toBe('food');
+    expect(farm.foodConsumptionPerServantPerYear).toBe(0);
+    for (const facility of CAVE_FACILITIES) {
+      if (facility.id === 'farm') continue;
+      expect(facility.foodConsumptionPerServantPerYear).toBeGreaterThan(0);
+      expect(facility.maxServants).toBeLessThanOrEqual(CAVE_SERVANTS_TOTAL_MAX);
+    }
+  });
+
+  it('三套预设均不超员且灵粮净产出 ≥ 0（GDD §4.1）', () => {
+    expect(CAVE_PRESETS.map((p) => p.id)).toEqual(['balanced', 'array_focus', 'herb_focus']);
+    for (const preset of CAVE_PRESETS) {
+      const state = applyCavePreset(makeState(), preset.id);
+      expect(state.ok).toBe(true);
+      const total = Object.values(preset.servants).reduce((sum, c) => sum + c, 0);
+      expect(total).toBeLessThanOrEqual(CAVE_SERVANTS_TOTAL_MAX);
+      expect(getFoodNetMicroPerSecond(state.nextState)).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('原石精炼参数符合 GDD：切灵髓概率在 5%–8% 区间', () => {
+    expect(REFINEMENT_CONFIG.rawOreToSpiritStone).toBeGreaterThan(0);
+    expect(REFINEMENT_CONFIG.marrowChance).toBeGreaterThanOrEqual(0.05);
+    expect(REFINEMENT_CONFIG.marrowChance).toBeLessThanOrEqual(0.08);
+    expect(REFINEMENT_CONFIG.marrowValue).toBeGreaterThan(0);
+  });
+
+  it('坏配置样本逐个拒绝', () => {
+    // 灵田产出不是灵粮
+    const badFarmOutput = cloneFixture();
+    (badFarmOutput.facilities as Array<Record<string, unknown>>)[0].output = 'wood';
+    expect(() => validateCaveFile(badFarmOutput)).toThrow(/产出必须为/);
+
+    // 灵田消耗灵粮
+    const badFarmConsume = cloneFixture();
+    (badFarmConsume.facilities as Array<Record<string, unknown>>)[0]
+      .foodConsumptionPerServantPerYear = 100;
+    expect(() => validateCaveFile(badFarmConsume)).toThrow(/不得消耗灵粮/);
+
+    // 预设灵粮净产出为负
+    const badPresetFood = cloneFixture();
+    (
+      (badPresetFood.presets as Array<Record<string, unknown>>)[0] as Record<string, unknown>
+    ).servants = { farm: 1, forest: 4, mine: 4, garden: 1, vein: 0 };
+    expect(() => validateCaveFile(badPresetFood)).toThrow(/净产出为负/);
+
+    // 预设超过设施上限
+    const badPresetCap = cloneFixture();
+    (
+      (badPresetCap.presets as Array<Record<string, unknown>>)[0] as Record<string, unknown>
+    ).servants = { farm: 9, forest: 0, mine: 0, garden: 0, vein: 0 };
+    expect(() => validateCaveFile(badPresetCap)).toThrow(/超过设施上限/);
+
+    // 设施升级等级不连续
+    const badUpgrade = cloneFixture();
+    (
+      ((badUpgrade.facilities as Array<Record<string, unknown>>)[0] as Record<string, unknown>)
+        .upgradeCosts as Array<Record<string, unknown>>
+    )[0].level = 5;
+    expect(() => validateCaveFile(badUpgrade)).toThrow(/从 2 级连续/);
+
+    // 精炼概率越界
+    const badChance = cloneFixture();
+    (badChance.refinement as Record<string, unknown>).marrowChance = 1.5;
+    expect(() => validateCaveFile(badChance)).toThrow(/marrowChance/);
+  });
+});
+
+describe('assignServants：灵仆分配', () => {
+  it('分配到设施并统计总量', () => {
+    const state = servantsState({ forest: 1 });
+    const result = assignServants(state, 'forest', 3);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.caveServants.forest).toBe(3);
+    expect(result.detail?.totalServants).toBe(3);
+  });
+
+  it('超过单设施上限拒绝', () => {
+    const state = servantsState({});
+    const result = assignServants(state, 'forest', 5); // 林场上限 4
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('facility_overflow');
+    expect(result.nextState).toBe(state);
+  });
+
+  it('超过灵仆总量上限拒绝', () => {
+    // 灵田 6 + 林场 4 = 10（恰满），矿场再要 1 人即超总上限
+    let state = servantsState({});
+    state = assignServants(state, 'farm', 6).nextState;
+    state = assignServants(state, 'forest', 4).nextState;
+    const result = assignServants(state, 'mine', 1);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('servants_exhausted');
+    expect(result.nextState).toBe(state);
+  });
+
+  it('非法目标数量（负数 / 小数）拒绝', () => {
+    const state = servantsState({});
+    expect(assignServants(state, 'farm', -1).reason).toBe('invalid_count');
+    expect(assignServants(state, 'farm', 1.5).reason).toBe('invalid_count');
+  });
+
+  it('未知设施拒绝（防御 JS 调用方）', () => {
+    const state = servantsState({});
+    const result = assignServants(state, 'bogus' as CaveFacilityId, 1);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('unknown_facility');
+  });
+
+  it('纯函数红线：分配不修改深冻结输入', () => {
+    const frozen = deepFreeze(servantsState({ farm: 2 }));
+    const result = assignServants(frozen, 'farm', 3);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.caveServants).not.toBe(frozen.caveServants);
+  });
+});
+
+describe('autoBalanceFood：一键配平灵粮', () => {
+  it('保留非灵田分配，灵田压到刚好满足净产出 ≥ 0 的最小数', () => {
+    // 非灵田 6 人（消耗 6×345600），灵田需 ceil(2073600/691200) = 3 人
+    const state = servantsState({ farm: 6, forest: 2, mine: 2, garden: 1, vein: 1 });
+    const result = autoBalanceFood(state);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.caveServants.farm).toBe(3);
+    expect(result.nextState.caveServants.forest).toBe(2);
+    expect(result.nextState.caveServants.mine).toBe(2);
+    expect(result.nextState.caveServants.garden).toBe(1);
+    expect(result.nextState.caveServants.vein).toBe(1);
+    expect(result.detail?.foodNetMicroPerSecond).toBe(0); // 刚好 ≥ 0
+  });
+
+  it('非灵田超员时按「人力最多优先（并列取后者）」确定性削减', () => {
+    // 总量 12 超上限 10：逐步削减到 farm 3 + 非灵田 6 = 9
+    const state = servantsState({ farm: 2, forest: 3, mine: 3, garden: 2, vein: 2 });
+    const result = autoBalanceFood(state);
+    expect(result.ok).toBe(true);
+    const servants = result.nextState.caveServants;
+    const total = Object.values(servants).reduce((sum, c) => sum + c, 0);
+    expect(total).toBeLessThanOrEqual(CAVE_SERVANTS_TOTAL_MAX);
+    expect(getFoodNetMicroPerSecond(result.nextState)).toBeGreaterThanOrEqual(0);
+    // 确定性：同一入参永远同一结果
+    const again = autoBalanceFood(state);
+    expect(again.nextState.caveServants).toEqual(servants);
+  });
+
+  it('无非灵田人力时灵田归零', () => {
+    const state = servantsState({ farm: 4 });
+    const result = autoBalanceFood(state);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.caveServants.farm).toBe(0);
+    expect(result.detail?.foodNetMicroPerSecond).toBe(0);
+  });
+
+  it('纯函数红线：配平不修改深冻结输入', () => {
+    const frozen = deepFreeze(servantsState({ farm: 1, forest: 2 }));
+    const result = autoBalanceFood(frozen);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.caveServants).not.toBe(frozen.caveServants);
+  });
+});
+
+describe('applyCavePreset：经营预设', () => {
+  it('均衡发展：五设施齐备且灵粮净产出 ≥ 0', () => {
+    const result = applyCavePreset(makeState(), 'balanced');
+    expect(result.ok).toBe(true);
+    expect(result.nextState.caveServants).toEqual({
+      farm: 4,
+      forest: 2,
+      mine: 2,
+      garden: 1,
+      vein: 1,
+    });
+    expect(getFoodNetMicroPerSecond(result.nextState)).toBeGreaterThan(0);
+  });
+
+  it('猛冲聚灵 / 全速采药：分别聚焦林场矿场 / 药园', () => {
+    const arrayFocus = applyCavePreset(makeState(), 'array_focus');
+    expect(arrayFocus.ok).toBe(true);
+    expect(arrayFocus.nextState.caveServants.forest).toBe(3);
+    expect(arrayFocus.nextState.caveServants.mine).toBe(3);
+    const herbFocus = applyCavePreset(makeState(), 'herb_focus');
+    expect(herbFocus.ok).toBe(true);
+    expect(herbFocus.nextState.caveServants.garden).toBe(4);
+  });
+
+  it('未知预设拒绝', () => {
+    const state = makeState();
+    const result = applyCavePreset(state, 'nonsense');
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('unknown_preset');
+    expect(result.nextState).toBe(state);
+  });
+});
+
+describe('refineRawOre：批量精炼与确定性切灵髓', () => {
+  function oreState(units: number): PlayerState {
+    return makeState({
+      resources: {
+        ...makeState().resources,
+        rawOre: units * RESOURCE_MICROS_PER_UNIT,
+      },
+    });
+  }
+
+  it('同一 (key, startNonce) 永远切出相同灵髓数，可服务端重放', () => {
+    const state = oreState(10);
+    const a = refineRawOre(state, 10, 11, 22, 100);
+    const b = refineRawOre(state, 10, 11, 22, 100);
+    expect(a.ok).toBe(true);
+    expect(a.detail).toEqual(b.detail);
+    expect(a.nextState).toEqual(b.nextState);
+  });
+
+  it('灵髓数与灵石总量按 (key, nonce) 契约精确计算', () => {
+    const keyLow = 11;
+    const keyHigh = 22;
+    const startNonce = 100;
+    const amount = 10;
+    let expectedMarrow = 0;
+    for (let i = 0; i < amount; i += 1) {
+      if (keyedUniform(keyLow, keyHigh, startNonce + i) < REFINEMENT_CONFIG.marrowChance) {
+        expectedMarrow += 1;
+      }
+    }
+    const result = refineRawOre(oreState(amount), amount, keyLow, keyHigh, startNonce);
+    expect(result.ok).toBe(true);
+    const detail = result.detail;
+    if (!detail) throw new Error('精炼应返回 detail');
+    expect(detail.rawOreConsumed).toBe(amount);
+    expect(detail.marrowCount).toBe(expectedMarrow);
+    expect(detail.marrowCount).toBeLessThanOrEqual(amount);
+    expect(detail.spiritStonesFromOre).toBe(amount * REFINEMENT_CONFIG.rawOreToSpiritStone);
+    expect(detail.spiritStonesFromMarrow).toBe(expectedMarrow * REFINEMENT_CONFIG.marrowValue);
+    expect(detail.spiritStonesGained).toBe(
+      detail.spiritStonesFromOre + detail.spiritStonesFromMarrow,
+    );
+    // 原石清零、灵石入账
+    expect(result.nextState.resources.rawOre).toBe(0);
+    expect(result.nextState.resources.spiritStone).toBe(
+      detail.spiritStonesGained * RESOURCE_MICROS_PER_UNIT,
+    );
+  });
+
+  it('原石不足拒绝受理', () => {
+    const state = oreState(3);
+    const result = refineRawOre(state, 10, 11, 22, 0);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('insufficient_raw_ore');
+    expect(result.nextState).toBe(state);
+  });
+
+  it('nonce 区间越界拒绝（防止重放序列溢出）', () => {
+    const state = oreState(10);
+    const result = refineRawOre(state, 2, 11, 22, RNG_KEY_PART_MAX);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('nonce_range_overflow');
+    expect(result.nextState).toBe(state);
+  });
+
+  it('非法随机参数拒绝受理', () => {
+    const state = oreState(10);
+    expect(refineRawOre(state, 1, -1, 22, 0).reason).toBe('invalid_rng_params');
+    expect(refineRawOre(state, 1, 11, Number.NaN, 0).reason).toBe('invalid_rng_params');
+    expect(refineRawOre(state, 1, 11, 22, -1).reason).toBe('invalid_rng_params');
+  });
+
+  it('纯函数红线：精炼不修改深冻结输入', () => {
+    const frozen = deepFreeze(oreState(5));
+    const result = refineRawOre(frozen, 5, 11, 22, 0);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.resources).not.toBe(frozen.resources);
+  });
+});
+
+describe('settleCaveProduction / applyTimeTick：洞府时间结算', () => {
+  const FARM_MICRO_PER_SERVANT = facilityOutputMicroPerSecond(getFacilityConfig('farm'));
+  const FOOD_MICRO_PER_SERVANT = facilityFoodMicroPerSecond(getFacilityConfig('forest'));
+  const FOREST_MICRO_PER_SERVANT = facilityOutputMicroPerSecond(getFacilityConfig('forest'));
+  const VEIN_MICRO_PER_SERVANT = facilityOutputMicroPerSecond(getFacilityConfig('vein'));
+
+  it('均衡预设运转：整数秒产出精确无舍入', () => {
+    const state = applyCavePreset(makeState(), 'balanced').nextState;
+    const { summary, nextState } = applyTimeTick(state, 3600);
+    // 灵粮净产 4×691200 − 6×345600 = 691,200 微/秒
+    expect(summary.resourcesGainedMicro.food).toBe(
+      (4 * FARM_MICRO_PER_SERVANT - 6 * FOOD_MICRO_PER_SERVANT) * 3600,
+    );
+    expect(summary.resourcesGainedMicro.wood).toBe(2 * FOREST_MICRO_PER_SERVANT * 3600);
+    expect(summary.resourcesGainedMicro.rawOre).toBe(1 * VEIN_MICRO_PER_SERVANT * 3600);
+    expect(summary.caveHalted).toBe(false);
+    expect(nextState.resources.food).toBe(summary.resourcesGainedMicro.food);
+    // 灵气同步入账：一级聚灵阵 4/秒
+    expect(summary.qiGained).toBe(4 * 3600);
+    expect(nextState.spiritQi).toBe(4 * 3600);
+  });
+
+  it('聚灵阵灵气封顶：满池后溢出封存，状态跨分批一致', () => {
+    // 一级池容量 200000：预置 199999，3600 秒产 14400 → 截断至满池
+    const state = makeState({ spiritQi: 199999 });
+    const { nextState, summary } = applyTimeTick(state, 3600);
+    expect(summary.qiCapped).toBe(true);
+    expect(summary.qiGained).toBe(1);
+    expect(nextState.spiritQi).toBe(200000);
+
+    // 分批 1800+1800 与整批 3600 结束状态一致
+    const batchedFirst = applyTimeTick(makeState({ spiritQi: 199999 }), 1800);
+    const batchedSecond = applyTimeTick(batchedFirst.nextState, 1800);
+    expect(batchedSecond.nextState.spiritQi).toBe(200000);
+    expect(batchedSecond.nextState.spiritQi).toBe(nextState.spiritQi);
+  });
+
+  it('衰朽压制下灵气吸收同步降至 25%（GDD §2.4）', () => {
+    const state = makeState({ age: 90 }); // 已过寿元上限 80
+    const { summary, nextState } = applyTimeTick(state, 3600);
+    expect(summary.isDecaying).toBe(true);
+    expect(summary.qiGained).toBe(1 * 3600); // 4 × 0.25 = 1/秒
+    expect(nextState.spiritQi).toBe(3600);
+  });
+
+  it('灵粮净产出为负：存粮耗尽后非灵田停产，灵田独走', () => {
+    // 灵田 0 人、林场 1 人：净消耗 345600 微/秒；存粮恰好 3600 秒
+    const servants = servantsState({ forest: 1 });
+    const state = {
+      ...servants,
+      resources: {
+        ...servants.resources,
+        food: FOOD_MICRO_PER_SERVANT * 3600,
+      },
+    };
+    // 整批 7200 秒：前 3600 秒全速（产出木 6,912,000 微），后 3600 秒停产
+    const { nextState, summary } = applyTimeTick(state, 7200);
+    expect(summary.caveHalted).toBe(true);
+    expect(summary.resourcesGainedMicro.wood).toBe(FOREST_MICRO_PER_SERVANT * 3600);
+    expect(nextState.resources.wood).toBe(FOREST_MICRO_PER_SERVANT * 3600);
+    expect(nextState.resources.food).toBe(0); // 存粮耗尽，灵田无人补粮
+
+    // 分批 3600+3600 与整批 7200 的最终资源状态严格一致
+    const first = applyTimeTick(state, 3600);
+    const second = applyTimeTick(first.nextState, 3600);
+    expect(second.nextState.resources).toEqual(nextState.resources);
+  });
+
+  it('存粮为零且净产出为负：立即停产（农场独走语义）', () => {
+    const state = servantsState({ forest: 2 }); // 无灵田、无存粮
+    const { summary, nextState } = applyTimeTick(state, 3600);
+    expect(summary.caveHalted).toBe(true);
+    expect(summary.resourcesGainedMicro.wood).toBe(0);
+    expect(nextState.resources.wood).toBe(0);
+    expect(summary.resourcesGainedMicro.food).toBe(0);
+  });
+
+  it('无灵仆：无任何产出，灵气照常入账', () => {
+    const state = makeState();
+    const { summary, nextState } = applyTimeTick(state, 60);
+    expect(summary.resourcesGainedMicro.food).toBe(0);
+    expect(summary.resourcesGainedMicro.wood).toBe(0);
+    expect(summary.caveHalted).toBe(false);
+    expect(summary.qiGained).toBe(4 * 60);
+    expect(nextState.resources).toEqual(state.resources);
+  });
+
+  it('settleCaveProduction 为纯函数：不修改入参', () => {
+    const state = deepFreeze(
+      applyCavePreset(makeState(), 'balanced').nextState,
+    );
+    const settlement = settleCaveProduction(state, 3600);
+    expect(settlement.resourcesAfter.food).toBeGreaterThan(0);
+    expect(settlement.halted).toBe(false);
+  });
+});
