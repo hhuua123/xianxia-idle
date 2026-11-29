@@ -44,12 +44,7 @@
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family:
-    'PingFang SC',
-    'Noto Sans SC',
-    'Microsoft YaHei',
-    system-ui,
-    sans-serif;
+  font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
 
 .font-title {
@@ -78,4 +73,21 @@ body {
 }
 .animate-slow-spin {
   animation: slow-spin 24s linear infinite;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-jade);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--accent-jade);
+  color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

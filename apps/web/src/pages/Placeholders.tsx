@@ -16,21 +16,9 @@ export function PlaceholderPage({
       <Card className="text-center">
         <h2 className="font-title mb-2 text-base font-semibold">{title}</h2>
         <p className="text-sm text-[var(--text-secondary)]">{hint}</p>
-        {extra && (
-          <p className="mt-2 text-xs text-[var(--text-secondary)]">{extra}</p>
-        )}
+        {extra && <p className="mt-2 text-xs text-[var(--text-secondary)]">{extra}</p>}
       </Card>
     </div>
-  );
-}
-
-export function CavePage() {
-  return (
-    <PlaceholderPage
-      title="洞府 · 建设中"
-      hint="灵田、林场、矿场、药园、灵脉的经营管理即将开放。"
-      extra="引擎已就绪：灵仆分配、一键配平灵粮、经营预设与原石精炼将在 Ticket 1.3 接入界面。"
-    />
   );
 }
 

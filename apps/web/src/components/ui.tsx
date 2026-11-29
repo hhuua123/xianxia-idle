@@ -3,16 +3,10 @@
  * 全部基于 ART_SPEC 视觉 Token 的 CSS 变量，夜间模式自动适配。
  */
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useRef, type ReactNode } from 'react';
 
 /** 卡片：素笺白 + 淡绢灰细边 */
-export function Card({
-  children,
-  className = '',
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <section
       className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 ${className}`}
@@ -103,32 +97,33 @@ export function Modal({
   children: ReactNode;
   onClose: () => void;
 }) {
+  const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!open) return undefined;
-    const handleKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={onClose}
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-32px)] max-w-md overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-[var(--text-primary)] backdrop:bg-black/40"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+      <h3 className="font-title mb-4 text-center text-lg font-semibold">{title}</h3>
+      {open && children}
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-4 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] text-sm"
       >
-        <h3 className="font-title mb-4 text-center text-lg font-semibold">{title}</h3>
-        {children}
-      </div>
-    </div>
+        关闭
+      </button>
+    </dialog>
   );
 }
 
@@ -177,9 +172,7 @@ export function AssetImage({
       </div>
     );
   }
-  return (
-    <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />
-  );
+  return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />;
 }
 
 /** 通用图标：夜间模式可为线描图标叠加 invert（ART_SPEC：slot_*.png 等预留） */

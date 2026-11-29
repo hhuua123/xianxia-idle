@@ -6,18 +6,16 @@
  */
 
 import { useEffect } from 'react';
-import {
-  cultivationPoints,
-  expPerLayerMicro,
-  getRealmConfig,
-} from '@xianxia/shared';
+import { cultivationPoints, expPerLayerMicro, getRealmConfig } from '@xianxia/shared';
 import { useGameStore } from './stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from './lib/format';
 import { NavTabs, realmDisplayName, StatusBar } from './components/shell';
 import { ActionButton, Card, ProgressBar, StatChip } from './components/ui';
+import { OfflineReport, DevDebugger } from './components/LocalLoop';
+import { CavePage } from './pages/CavePage';
 import { CultivatePage } from './pages/CultivatePage';
 import { RootsPage } from './pages/RootsPage';
-import { CavePage, InventoryPage, MapPage, SectPage } from './pages/Placeholders';
+import { InventoryPage, MapPage, SectPage } from './pages/Placeholders';
 
 /** 修炼 Tab：内部子视图「打坐修炼 / 灵根聚灵」共享于双布局 */
 function CultivateTab() {
@@ -72,8 +70,7 @@ function renderTab() {
 function DesktopSidePanel() {
   const player = useGameStore((s) => s.player);
   const realm = getRealmConfig(player.realm.realmId);
-  const cultivationRatio =
-    player.realm.cultivationMicro / expPerLayerMicro(realm);
+  const cultivationRatio = player.realm.cultivationMicro / expPerLayerMicro(realm);
   const lifespanCap = player.lifespan.base + player.lifespan.bonusYears;
   const remaining = lifespanRemainingRatio(player.age, lifespanCap);
 
@@ -97,11 +94,7 @@ function DesktopSidePanel() {
         />
         <div className="mt-3 flex justify-around">
           <StatChip label="年龄" value={`${fmtInt(player.age)} 岁`} />
-          <StatChip
-            label="寿元余量"
-            value={fmtPercent(remaining)}
-            warn={remaining < 0.15}
-          />
+          <StatChip label="寿元余量" value={fmtPercent(remaining)} warn={remaining < 0.15} />
           <StatChip label="灵气" value={fmtInt(player.spiritQi)} />
         </div>
       </Card>
@@ -120,15 +113,45 @@ export default function App() {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
-  // 本地推演：每 1 秒整数秒入账；切后台时浏览器节流，恢复后由下一 tick 继续
+  // 仅本地演示：整数毫秒累计；后台节流、刷新与 bfcache 共用一个时间锚点。
   useEffect(() => {
-    const timer = setInterval(() => useGameStore.getState().tick(), 1000);
-    return () => clearInterval(timer);
+    const store = useGameStore.getState();
+    store.initialize();
+    let ticks = 0;
+    const timer = setInterval(() => {
+      useGameStore.getState().advanceClock(Date.now());
+      ticks += 1;
+      if (ticks % 5 === 0) useGameStore.getState().saveLocal();
+    }, 1000);
+    const resume = () => {
+      useGameStore.getState().advanceClock(Date.now());
+      useGameStore.getState().saveLocal();
+    };
+    const visibility = () => {
+      if (document.visibilityState === 'visible') resume();
+      else useGameStore.getState().saveLocal();
+    };
+    const save = () => {
+      useGameStore.getState().advanceClock(Date.now());
+      useGameStore.getState().saveLocal();
+    };
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('pagehide', save);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pageshow', resume);
+      window.removeEventListener('pagehide', save);
+    };
   }, []);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <StatusBar />
+      <StorageNotice />
+      <OfflineReport />
+      {import.meta.env.DEV && <DevDebugger />}
 
       {/* 手机竖屏（< 1024px）：单栏 + 底部导航 */}
       <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-24 pt-4 lg:hidden">
@@ -152,4 +175,13 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+function StorageNotice() {
+  const message = useGameStore((s) => s.storageMessage);
+  return message ? (
+    <p role="alert" className="mx-4 mt-3 text-sm text-[var(--accent-cinnabar)]">
+      {message}
+    </p>
+  ) : null;
 }

@@ -9,6 +9,7 @@ import {
   getRealmConfig,
   expPerLayerMicro,
 } from '@xianxia/shared';
+import { EncounterEntry, LongevityControl } from '../components/LocalLoop';
 import { useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
 import { ActionButton, Card, Modal, ProgressBar, StatChip } from '../components/ui';
@@ -20,6 +21,7 @@ export function CultivatePage() {
   const testRoots = useGameStore((s) => s.testRoots);
   const midBreakthrough = useGameStore((s) => s.midBreakthrough);
   const realmBreakthrough = useGameStore((s) => s.realmBreakthrough);
+  const pills = useGameStore((s) => s.pills);
 
   const [toast, setToast] = useState<string | null>(null);
   const [showTribulation, setShowTribulation] = useState(false);
@@ -52,24 +54,19 @@ export function CultivatePage() {
     : 0;
   const previewRate =
     status.kind === 'realm-tribulation'
-      ? Math.min(
-          1,
-          (realm.tribulation?.baseSuccessRate ?? 0) + failBonus + pillBonus,
-        )
+      ? Math.min(1, (realm.tribulation?.baseSuccessRate ?? 0) + failBonus + pillBonus)
       : 0;
 
   const runTribulation = () => {
     const result = realmBreakthrough(
-      usePill && pill
-        ? { pillId: pill.id, pillQuality }
-        : undefined,
+      usePill && pill ? { pillId: pill.id, pillQuality } : undefined,
     );
     if (!result.ok) {
       setToast(result.message);
       return;
     }
     if (result.feedback) {
-      setResultText(`${result.feedback.message}（判定值已由服务端契约随机决定）`);
+      setResultText(`${result.feedback.message}（本地演示判定）`);
     } else {
       setToast(result.message);
       setShowTribulation(false);
@@ -91,7 +88,9 @@ export function CultivatePage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-title text-base font-semibold">{realmDisplayName(player)}</h2>
           <span className="text-xs text-[var(--text-secondary)]">
-            {player.realm.realmId === 'mortal' ? '过渡期' : realm.periodNames[player.realm.periodIndex]}
+            {player.realm.realmId === 'mortal'
+              ? '过渡期'
+              : realm.periodNames[player.realm.periodIndex]}
           </span>
         </div>
         <ProgressBar
@@ -102,10 +101,7 @@ export function CultivatePage() {
         <div className="mt-3 flex gap-4">
           <StatChip label="年龄" value={`${fmtInt(player.age)} 岁`} />
           <StatChip label="寿元上限" value={`${fmtInt(lifespanCap)} 岁`} warn={remaining < 0.15} />
-          <StatChip
-            label="灵气"
-            value={fmtInt(player.spiritQi)}
-          />
+          <StatChip label="灵气" value={fmtInt(player.spiritQi)} />
         </div>
         <div className="mt-3">
           <ProgressBar
@@ -127,6 +123,14 @@ export function CultivatePage() {
         )}
       </Card>
 
+      <EncounterEntry />
+      {player.cultivationBuff && (
+        <p className="text-sm tabular-nums text-[var(--accent-jade)]">
+          机缘加持 · 修炼 ×{player.cultivationBuff.efficiencyRate} · 余{' '}
+          {Math.ceil(player.cultivationBuff.remainingSeconds / 60)} 分钟
+        </p>
+      )}
+      <LongevityControl />
       {/* 操作区 */}
       <Card className="space-y-3">
         {player.realm.realmId === 'mortal' && untested && (
@@ -251,8 +255,10 @@ export function CultivatePage() {
                         onChange={(e) => setPillQuality(e.target.value as PillQuality)}
                         className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 py-0.5"
                       >
-                        <option value="normal">普通</option>
-                        <option value="patterned">丹纹极品</option>
+                        <option value="normal">普通 · {pill ? (pills[pill.id] ?? 0) : 0} 颗</option>
+                        <option value="patterned">
+                          丹纹极品 · {pill ? (pills[`${pill.id}:patterned`] ?? 0) : 0} 颗
+                        </option>
                       </select>
                     )}
                   </div>

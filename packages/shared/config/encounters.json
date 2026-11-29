@@ -1,0 +1,200 @@
+{
+  "intervalSeconds": 18000,
+  "maxPending": 3,
+  "entries": [
+    {
+      "id": "star",
+      "title": "夜观星河",
+      "text": "窗外星光落在旧卷上，一行批注忽然清晰。",
+      "choices": [
+        {
+          "label": "推演星轨",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "cultivationPoints": 2
+          }
+        },
+        {
+          "label": "收卷养神",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "buff": {
+              "efficiencyRate": 2,
+              "durationSeconds": 1800
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rain",
+      "title": "檐下听雨",
+      "text": "细雨敲瓦，呼吸渐与雨声相合。",
+      "choices": [
+        {
+          "label": "循声运气",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "buff": {
+              "efficiencyRate": 2,
+              "durationSeconds": 1800
+            }
+          }
+        },
+        {
+          "label": "采下檐草",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "resources": {
+              "herb": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "crane",
+      "title": "白鹤衔枝",
+      "text": "白鹤落于庭前，留下一枝带露灵草。",
+      "choices": [
+        {
+          "label": "收枝入药",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "resources": {
+              "herb": 3
+            }
+          }
+        },
+        {
+          "label": "静观鹤舞",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "cultivationPoints": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "title": "石隙清泉",
+      "text": "山泉忽涨，清气从石缝间漫出。",
+      "choices": [
+        {
+          "label": "引泉入田",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "resources": {
+              "food": 4
+            }
+          }
+        },
+        {
+          "label": "借泉洗心",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "cultivationPoints": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "wind",
+      "title": "松风入定",
+      "text": "松涛渐起，杂念随风散去。",
+      "choices": [
+        {
+          "label": "凝神入定",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "buff": {
+              "efficiencyRate": 2,
+              "durationSeconds": 1800
+            }
+          }
+        },
+        {
+          "label": "拾取松脂",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "resources": {
+              "spiritStone": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "title": "灯下旧笺",
+      "text": "一张旧笺记着前人行气的细微心得。",
+      "choices": [
+        {
+          "label": "依笺参悟",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "cultivationPoints": 3
+          }
+        },
+        {
+          "label": "整理旧物",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "resources": {
+              "spiritStone": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "title": "月映丹池",
+      "text": "一轮月影映入丹池，气机澄明。",
+      "choices": [
+        {
+          "label": "照影调息",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "cultivationPoints": 2
+          }
+        },
+        {
+          "label": "收取池草",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "resources": {
+              "herb": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "visitor",
+      "title": "山客问道",
+      "text": "过路山客以一枚灵石求问山路。",
+      "choices": [
+        {
+          "label": "指点山径",
+          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "reward": {
+            "resources": {
+              "spiritStone": 3
+            }
+          }
+        },
+        {
+          "label": "论道片刻",
+          "resultText": "从容取舍，自有另一番收获。",
+          "reward": {
+            "buff": {
+              "efficiencyRate": 2,
+              "durationSeconds": 1800
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
