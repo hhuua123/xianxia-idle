@@ -1,5 +1,10 @@
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
-import { applyTimeTick, createInitialPlayerState } from '@xianxia/shared';
+import {
+  applyTimeTick,
+  createInitialPlayerState,
+  applyDailyStaminaReset,
+  getMapDayKey,
+} from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { startLocalClock } from '../stores/localClock';
 import { readLocalSave } from '../stores/localSave';
@@ -37,7 +42,9 @@ it.each([2, 6, 24, 72])(
     expect(resumed.offlineSummary?.appliedSeconds).toBe(Math.min(hours, 24) * 3600);
     expect(resumed.offlineSummary?.capped).toBe(hours > 24);
     const expected = applyTimeTick(before, hours * 3600);
-    expect(resumed.player).toEqual(expected.nextState);
+    expect(resumed.player).toEqual(
+      applyDailyStaminaReset(expected.nextState, getMapDayKey(Math.floor(Date.now() / 1000))),
+    );
     expect(resumed.offlineSummary).toEqual(expected.summary);
     pageEvents.dispatchEvent(new Event('pageshow'));
     expect(useGameStore.getState().player.age).toBe(resumed.player.age);
@@ -107,7 +114,9 @@ it.each(['paused', 'closed'])(
     else visibilityEvents.dispatchEvent(new Event('visibilitychange'));
     const expected = applyTimeTick(before, 72 * 3600),
       resumed = useGameStore.getState();
-    expect(resumed.player).toEqual(expected.nextState);
+    expect(resumed.player).toEqual(
+      applyDailyStaminaReset(expected.nextState, getMapDayKey(Math.floor(Date.now() / 1000))),
+    );
     expect(resumed.offlineSummary).toEqual(expected.summary);
     expect(resumed.pendingMs).toBe(500);
     const summary = resumed.offlineSummary;

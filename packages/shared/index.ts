@@ -28,3 +28,11 @@ export * from './engine/skill';
 export * from './engine/stats';
 
 export * from "./engine/combatEngine";
+
+export * from './engine/mapConfig';
+export * from './engine/stamina';
+
+export * from "./engine/mapState";
+export * from "./engine/explore";
+
+export * from "./engine/city";

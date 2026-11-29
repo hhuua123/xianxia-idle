@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { ENCOUNTERS, cultivationPoints, resourceUnits, LONGEVITY_PILLS } from '@xianxia/shared';
+import {
+  MAP_CONFIG,
+  ENCOUNTERS,
+  cultivationPoints,
+  resourceUnits,
+  LONGEVITY_PILLS,
+} from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { SealButton, ScrollModal, ScrollCard, SealBadge, floatText } from './game';
 
@@ -87,9 +93,13 @@ export function OfflineReport() {
     <ScrollModal open={!!summary} title="出关纪要" onClose={dismiss}>
       {summary && (
         <div className="space-y-4 tabular-nums">
-          <p className="text-center font-title text-xl">闭关 {summary.closedYears.toFixed(2)} 年</p>
+          <p className="text-center font-title text-xl">
+            闭关 {summary.closedYears.toFixed(2)} 年
+          </p>
           {summary.appliedSeconds >= 86400 && (
-            <p className="text-center text-sm text-[var(--accent-gold)]">已达单次闭关上限 12 年</p>
+            <p className="text-center text-sm text-[var(--accent-gold)]">
+              已达单次闭关上限 12 年
+            </p>
           )}
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             {[
@@ -117,7 +127,8 @@ export function OfflineReport() {
             ))}
           </dl>
           <p className="text-xs text-[var(--text-secondary)]">
-            修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留 {ENCOUNTERS.maxPending} 条。
+            修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留 {ENCOUNTERS.maxPending}{' '}
+            条。
           </p>
           <SealButton className="w-full" onClick={dismiss}>
             拂衣出关
@@ -175,6 +186,18 @@ export function DevDebugger() {
             }}
           >
             快速升至练气初期 / 发放测试灵石
+          </SealButton>
+          <SealButton
+            variant="jade"
+            className="w-full"
+            onClick={() => {
+              store.debugCrossDay();
+              setNotice('已跨日，精力刷新且结余转入储蓄壶；散修同步换日。');
+            }}
+          >
+            模拟跨日（刷新精力并触发{' '}
+            {(MAP_CONFIG.stamina.carryNumerator / MAP_CONFIG.stamina.carryDenominator) * 100}%
+            储蓄壶）
           </SealButton>
           <SealButton
             variant="ink"

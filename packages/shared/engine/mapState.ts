@@ -1,0 +1,56 @@
+import type { PlayerState } from '../types/player';
+import { SECRET_REALM_IDS, MUD_ROOM_IDS } from '../types/map';
+import { getSecretRealmConfig, MAP_CONFIG, MAX_MAP_ACTION_NONCE } from './mapConfig';
+import { validStaminaState } from './stamina';
+export function validMapState(state: PlayerState): boolean {
+  try {
+    const m = state.mapProgress;
+    if (
+      !validStaminaState(state.stamina) ||
+      !m ||
+      !m.realms ||
+      Object.keys(m.realms).sort().join('/') !== [...SECRET_REALM_IDS].sort().join('/') ||
+      !MUD_ROOM_IDS.includes(m.currentRoomId) ||
+      !Number.isSafeInteger(m.actionNonce) ||
+      m.actionNonce < 0 ||
+      m.actionNonce > MAX_MAP_ACTION_NONCE
+    )
+      return false;
+    for (const id of SECRET_REALM_IDS) {
+      const p = m.realms[id];
+      if (
+        !p ||
+        !Number.isSafeInteger(p.exploration) ||
+        p.exploration < 0 ||
+        p.exploration > MAP_CONFIG.explorationMax ||
+        typeof p.bossDefeated !== 'boolean' ||
+        (p.bossDefeated && p.exploration !== MAP_CONFIG.explorationMax) ||
+        !Array.isArray(p.claimedMilestones) ||
+        new Set(p.claimedMilestones).size !== p.claimedMilestones.length ||
+        p.claimedMilestones.some(
+          (n) =>
+            !MAP_CONFIG.milestones.includes(n) ||
+            n > p.exploration ||
+            (n === MAP_CONFIG.explorationMax && !p.bossDefeated),
+        )
+      )
+        return false;
+    }
+    const p = m.pendingSecretEncounter;
+    if (
+      p !== null &&
+      (!p ||
+        !Number.isSafeInteger(p.instanceId) ||
+        p.instanceId < 1 ||
+        p.instanceId > m.actionNonce ||
+        !getSecretRealmConfig(p.realmId)?.encounters.some((e) => e.id === p.encounterId) ||
+        m.realms[p.realmId].exploration < 1)
+    )
+      return false;
+    return [m.wandererGiftDay, m.wandererTradeDay].every(
+      (n) => Number.isSafeInteger(n) && n >= -1 && n <= state.stamina.lastResetDayKey,
+    );
+  } catch {
+    return false;
+  }
+}

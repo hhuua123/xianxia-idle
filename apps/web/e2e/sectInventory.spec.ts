@@ -287,3 +287,23 @@ for (const sect of SECTS) {
     }
   });
 }
+
+for (const width of [375, 1280]) {
+  test(`宗门师承心法直接跳转内视功法配招 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await seed(page, joinSect(ready(), 'qingyun').nextState);
+    await page.goto('/');
+    await button(page, '宗门').click();
+    await expect(page.getByText('出战与修炼编排待后续开放。', { exact: false })).toHaveCount(0);
+    await button(page, '前往功法配招').click();
+    await expect(
+      page.getByRole('button', { name: '功法配招', exact: true }).filter({ visible: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('heading', { name: '识海与出战', exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole('navigation', { name: '内视与纳戒' })
+        .getByRole('button', { name: '内视', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+}

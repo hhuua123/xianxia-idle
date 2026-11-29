@@ -786,6 +786,41 @@
       "statBonuses": {
         "spirit": 10
       }
+    },
+    {
+      "itemId": "qingshilin_blade",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 8
+      }
+    },
+    {
+      "itemId": "baiyushan_blade",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 16
+      }
+    },
+    {
+      "itemId": "zixiaodi_blade",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 32
+      }
+    },
+    {
+      "itemId": "moyingu_blade",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 64
+      }
+    },
+    {
+      "itemId": "jieyuan_blade",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 128
+      }
     }
   ],
   "dummies": [

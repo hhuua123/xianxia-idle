@@ -669,6 +669,61 @@
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/slot_boots.png",
       "description": "修士日常使用的素制靴子。"
+    },
+    {
+      "id": "qingshilin_blade",
+      "name": "青石短刃",
+      "category": "equipment",
+      "quality": "common",
+      "sellPrice": 15,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_weapon.png",
+      "description": "青石林中寻得的兵刃，带着山川灵息。"
+    },
+    {
+      "id": "baiyushan_blade",
+      "name": "白羽飞剑",
+      "category": "equipment",
+      "quality": "uncommon",
+      "sellPrice": 35,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_weapon.png",
+      "description": "白羽山中寻得的兵刃，带着山川灵息。"
+    },
+    {
+      "id": "zixiaodi_blade",
+      "name": "紫霄法剑",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 80,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_weapon.png",
+      "description": "紫霄地中寻得的兵刃，带着山川灵息。"
+    },
+    {
+      "id": "moyingu_blade",
+      "name": "镇音长锋",
+      "category": "equipment",
+      "quality": "epic",
+      "sellPrice": 180,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_weapon.png",
+      "description": "魔音谷中寻得的兵刃，带着山川灵息。"
+    },
+    {
+      "id": "jieyuan_blade",
+      "name": "界渊灵刃",
+      "category": "equipment",
+      "quality": "legendary",
+      "sellPrice": 400,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/slot_weapon.png",
+      "description": "界渊外围中寻得的兵刃，带着山川灵息。"
     }
   ]
 }
