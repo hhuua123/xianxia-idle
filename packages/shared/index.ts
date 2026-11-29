@@ -1,0 +1,14 @@
+/**
+ * @xianxia/shared —— 前后端共享的纯函数引擎与数据驱动配置。
+ *
+ * 零 DOM / 零 Node 依赖：apps/web 与 apps/server 复用同一套代码，
+ * 保证前端本地推演与服务端权威结算数值零漂移。
+ */
+
+export * from './types';
+export * from './engine/config';
+export * from './engine/prng';
+export * from './engine/state';
+export * from './engine/tickEngine';
+export * from './engine/breakthrough';
+export { SHARED_VERSION } from './version';
