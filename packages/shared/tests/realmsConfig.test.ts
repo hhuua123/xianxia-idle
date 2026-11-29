@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import realmsJson from '../config/realms.json';
+import pillsJson from '../config/pills.json';
 import {
   BREAKTHROUGH_PILLS,
   DECAY,
@@ -8,6 +10,8 @@ import {
   TIME,
   TRIBULATION,
   getRealmConfig,
+  validatePillsFile,
+  validateRealmsFile,
 } from '../engine/config';
 import type { RealmId } from '../types/player';
 
@@ -19,6 +23,20 @@ const REALM_ORDER: RealmId[] = [
   'jindan',
   'yuanying',
 ];
+
+/** 深拷贝原始 JSON 用于构造坏配置样本（不触碰已冻结的全局配置） */
+function realmsFixture(): Record<string, unknown> {
+  return JSON.parse(JSON.stringify(realmsJson)) as unknown as Record<string, unknown>;
+}
+
+function pillsFixture(): Record<string, unknown> {
+  return JSON.parse(JSON.stringify(pillsJson)) as unknown as Record<string, unknown>;
+}
+
+function realmAt(fixture: Record<string, unknown>, index: number): Record<string, unknown> {
+  const realms = fixture.realms as Array<Record<string, unknown>>;
+  return realms[index];
+}
 
 describe('realms.json 数据驱动配置校验', () => {
   it('时间换算常量严格按 GDD：现实 2 小时 = 游戏 1 年，离线结算上限 24 小时', () => {
@@ -48,6 +66,22 @@ describe('realms.json 数据驱动配置校验', () => {
     }
   });
 
+  it('每阶段层数由 realms.json 的 layersPerPeriod 驱动（审核问题 4）', () => {
+    for (const realm of REALMS) {
+      expect(realm.layersPerPeriod).toBe(10);
+    }
+    // 凡人 1×10；锻体/练气/筑基 3×10 = 30 层；金丹/元婴初期 5×10 = 50 层
+    expect(getRealmConfig('mortal').layersPerPeriod * 1).toBe(10);
+    for (const id of ['body', 'qi', 'foundation'] as RealmId[]) {
+      const realm = getRealmConfig(id);
+      expect(realm.layersPerPeriod * realm.periodNames.length).toBe(30);
+    }
+    for (const id of ['jindan', 'yuanying'] as RealmId[]) {
+      const realm = getRealmConfig(id);
+      expect(realm.layersPerPeriod * realm.periodNames.length).toBe(50);
+    }
+  });
+
   it('基础寿元上限严格等于 GDD 数值：80 / 100 / 130 / 220 / 420 / 700', () => {
     expect(REALMS.map((r) => r.baseLifespan)).toEqual([80, 100, 130, 220, 420, 700]);
   });
@@ -68,6 +102,7 @@ describe('realms.json 数据驱动配置校验', () => {
       }
     }
     expect(getRealmConfig('yuanying').nextRealmId).toBeNull();
+    expect(getRealmConfig('yuanying').tribulation).toBeNull();
   });
 
   it('修炼节奏基准符合 GDD 停留目标（零散游玩累计消耗游戏年）', () => {
@@ -83,7 +118,8 @@ describe('realms.json 数据驱动配置校验', () => {
     let cumulative = 0;
     for (const realm of REALMS) {
       cumulative +=
-        (realm.expPerLayer * 10 * realm.periodNames.length) / realm.cultivationPerYear;
+        (realm.expPerLayer * realm.layersPerPeriod * realm.periodNames.length) /
+        realm.cultivationPerYear;
       const [lo, hi] = expectedCumulativeYears[realm.id];
       expect(cumulative).toBeGreaterThanOrEqual(lo);
       expect(cumulative).toBeLessThanOrEqual(hi);
@@ -130,5 +166,136 @@ describe('realms.json 数据驱动配置校验', () => {
     for (const pill of BREAKTHROUGH_PILLS) {
       expect(pill.patternedBonus).toBeGreaterThan(pill.bonus);
     }
+  });
+});
+
+describe('配置运行时校验：错误配置尽早报错（审核问题 7）', () => {
+  it('当前 realms.json / pills.json 全量通过运行时校验（模块加载即已执行）', () => {
+    expect(() => validateRealmsFile(realmsJson)).not.toThrow();
+    const validated = validateRealmsFile(realmsJson);
+    expect(() => validatePillsFile(pillsJson, validated)).not.toThrow();
+  });
+
+  it('境界 ID 重复 → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 1).id = 'mortal';
+    expect(() => validateRealmsFile(fixture)).toThrow(/重复/);
+  });
+
+  it('nextRealmId 引用未知境界 → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 0).nextRealmId = 'nonexistent';
+    expect(() => validateRealmsFile(fixture)).toThrow(/已知境界/);
+  });
+
+  it('nextRealmId 自引用 → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 1).nextRealmId = 'body';
+    expect(() => validateRealmsFile(fixture)).toThrow(/自引用/);
+  });
+
+  it('渡劫基础成功率越界（> 1）→ 报错', () => {
+    const fixture = realmsFixture();
+    (realmAt(fixture, 1).tribulation as Record<string, unknown>).baseSuccessRate = 1.5;
+    expect(() => validateRealmsFile(fixture)).toThrow(/baseSuccessRate/);
+  });
+
+  it('layersPerPeriod 非法（0 / 非整数）→ 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 0).layersPerPeriod = 0;
+    expect(() => validateRealmsFile(fixture)).toThrow(/layersPerPeriod/);
+    const fixture2 = realmsFixture();
+    realmAt(fixture2, 0).layersPerPeriod = 1.5;
+    expect(() => validateRealmsFile(fixture2)).toThrow(/layersPerPeriod/);
+  });
+
+  it('阶段数不符合结构约定 → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 1).periodNames = ['前期', '中期'];
+    expect(() => validateRealmsFile(fixture)).toThrow(/阶段数/);
+  });
+
+  it('基础寿元未沿境界链递增 → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 2).baseLifespan = 80;
+    expect(() => validateRealmsFile(fixture)).toThrow(/寿元/);
+  });
+
+  it('必要字段缺失 → 报错', () => {
+    const fixture = realmsFixture();
+    delete realmAt(fixture, 0).expPerLayer;
+    expect(() => validateRealmsFile(fixture)).toThrow(/expPerLayer/);
+  });
+
+  it('终点境界配置渡劫 → 报错', () => {
+    const fixture = realmsFixture();
+    realmAt(fixture, 5).tribulation = {
+      baseSuccessRate: 0.5,
+      failCultivationLossRate: 0.3,
+    };
+    expect(() => validateRealmsFile(fixture)).toThrow(/终点境界/);
+  });
+
+  it('离线上限未对齐整游戏年 → 报错', () => {
+    const fixture = realmsFixture();
+    (fixture.timeConstants as Record<string, unknown>).maxOfflineSeconds = 9000;
+    expect(() => validateRealmsFile(fixture)).toThrow(/整数倍/);
+  });
+
+  it('延寿丹品阶引用未知境界 → 报错', () => {
+    const validated = validateRealmsFile(realmsJson);
+    const fixture = pillsFixture();
+    (fixture.longevityPills as Array<Record<string, unknown>>)[0].realmId = 'nonexistent';
+    expect(() => validatePillsFile(fixture, validated)).toThrow(/已知境界/);
+  });
+
+  it('延寿丹境界覆盖不全（缺少一款）→ 报错', () => {
+    const validated = validateRealmsFile(realmsJson);
+    const fixture = pillsFixture();
+    (fixture.longevityPills as Array<Record<string, unknown>>).splice(1, 1);
+    expect(() => validatePillsFile(fixture, validated)).toThrow(/缺少/);
+  });
+
+  it('破境丹目标境界无带渡劫的前驱 → 报错', () => {
+    const validated = validateRealmsFile(realmsJson);
+    const fixture = pillsFixture();
+    (fixture.breakthroughPills as Array<Record<string, unknown>>)[0].targetRealmId = 'body';
+    expect(() => validatePillsFile(fixture, validated)).toThrow(/前驱境界/);
+  });
+
+  it('丹纹极品加成不高于普通加成 → 报错', () => {
+    const validated = validateRealmsFile(realmsJson);
+    const fixture = pillsFixture();
+    (fixture.breakthroughPills as Array<Record<string, unknown>>)[0].patternedBonus = 0.1;
+    expect(() => validatePillsFile(fixture, validated)).toThrow(/丹纹极品加成/);
+  });
+});
+
+describe('配置不可变性：深冻结防篡改（审核问题 7）', () => {
+  it('全局配置对象与嵌套结构均已 Object.freeze', () => {
+    expect(Object.isFrozen(TIME)).toBe(true);
+    expect(Object.isFrozen(REALMS)).toBe(true);
+    expect(Object.isFrozen(REALMS[0])).toBe(true);
+    expect(Object.isFrozen(REALMS[0].periodNames)).toBe(true);
+    expect(Object.isFrozen(LONGEVITY_PILLS[0])).toBe(true);
+    expect(Object.isFrozen(BREAKTHROUGH_PILLS[0])).toBe(true);
+  });
+
+  it('运行时篡改全局结算规则直接抛 TypeError', () => {
+    expect(() => {
+      (REALMS[0] as unknown as Record<string, unknown>).name = '篡改';
+    }).toThrow(TypeError);
+    expect(() => {
+      (TIME as unknown as Record<string, unknown>).realSecondsPerGameYear = 1;
+    }).toThrow(TypeError);
+    expect(() => {
+      (REALMS as unknown as unknown[]).push({});
+    }).toThrow(TypeError);
+    expect(() => {
+      (LONGEVITY_PILLS[0] as unknown as Record<string, unknown>).effectYears = 999;
+    }).toThrow(TypeError);
+    // 篡改未生效
+    expect(TIME.realSecondsPerGameYear).toBe(7200);
+    expect(REALMS[0].name).toBe('凡人');
   });
 });

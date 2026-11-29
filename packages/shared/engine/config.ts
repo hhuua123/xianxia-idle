@@ -1,103 +1,462 @@
 /**
- * 数据驱动配置的唯一出口：境界经验表、寿元、渡劫参数、丹药配方全部
- * 来自 packages/shared/config/*.json，严禁在任何业务代码里写死数值。
+ * 数据驱动配置的唯一出口：境界经验表、层数结构、寿元、渡劫参数与丹药
+ * 配方全部来自 packages/shared/config/*.json，严禁在任何业务代码里写死数值。
+ *
+ * 审核要求（Ticket 1.1 整改 #4 / #7）：
+ * - 每阶段层数等结构参数同样数据驱动（realms.json 的 layersPerPeriod）；
+ * - 配置在模块加载时即做运行时校验（字段存在性、数值范围、境界引用、
+ *   ID 唯一性、链路完整性），错误配置第一时间抛错，绝不带病进入结算；
+ * - 导出值均为深只读类型并经运行时深冻结，任何调用方篡改全局配置
+ *   将直接抛错，防止运行期改写结算规则。
  */
 
 import realmsFile from '../config/realms.json';
 import pillsFile from '../config/pills.json';
 import type { RealmId } from '../types/player';
 
-/** 每阶段固定 10 层（小层自动无损突破的结构基准） */
-export const LAYERS_PER_PERIOD = 10;
-
 export interface TimeConstants {
-  /** 现实 2 小时（7200 秒）= 游戏 1 年 */
-  realSecondsPerGameYear: number;
-  /** 单次离线结算上限：24 小时（86400 秒 = 12 游戏年） */
-  maxOfflineSeconds: number;
+  readonly realSecondsPerGameYear: number;
+  readonly maxOfflineSeconds: number;
 }
 
 export interface RealmTribulationConfig {
   /** 基础渡劫成功率（GDD：50%–60%） */
-  baseSuccessRate: number;
+  readonly baseSuccessRate: number;
   /** 渡劫失败扣除当前修为的比率（GDD：25%–30%） */
-  failCultivationLossRate: number;
+  readonly failCultivationLossRate: number;
 }
 
 export interface RealmConfig {
-  id: RealmId;
-  name: string;
+  readonly id: RealmId;
+  readonly name: string;
   /** 阶段名：锻体/练气/筑基 3 期，金丹/元婴初期 5 期，凡人过渡期 1 期 */
-  periodNames: string[];
+  readonly periodNames: readonly string[];
+  /** 每阶段层数（数据驱动结构参数） */
+  readonly layersPerPeriod: number;
   /** 每层所需修为 */
-  expPerLayer: number;
+  readonly expPerLayer: number;
   /** 修炼效率基准：每游戏年净得修为（无任何折扣时） */
-  cultivationPerYear: number;
+  readonly cultivationPerYear: number;
   /** 该境界基础寿元上限 */
-  baseLifespan: number;
+  readonly baseLifespan: number;
   /** 下一个大境界 ID；null 表示当前版本终点（元婴初期） */
-  nextRealmId: RealmId | null;
+  readonly nextRealmId: RealmId | null;
   /**
    * 渡劫配置：null 表示无需渡劫仪式。
    * - 凡人 → 锻体：免渡劫直接晋升（拜师引气）；
    * - 元婴初期：版本终点无下一境界。
    */
-  tribulation: RealmTribulationConfig | null;
+  readonly tribulation: RealmTribulationConfig | null;
 }
 
-interface RealmsFileShape {
-  timeConstants: TimeConstants;
-  initial: { startAge: number };
-  decay: { cultivationEfficiencyRate: number };
-  injury: { healYears: number; cultivationEfficiencyRate: number };
-  tribulation: { failBonusPerFail: number; maxFailBonusStacks: number };
-  realms: RealmConfig[];
+export interface RealmsFileShape {
+  readonly timeConstants: TimeConstants;
+  readonly initial: { readonly startAge: number };
+  readonly decay: { readonly cultivationEfficiencyRate: number };
+  readonly injury: { readonly healYears: number; readonly cultivationEfficiencyRate: number };
+  readonly tribulation: { readonly failBonusPerFail: number; readonly maxFailBonusStacks: number };
+  readonly realms: readonly RealmConfig[];
 }
 
 export interface LongevityPillConfig {
-  id: string;
-  name: string;
+  readonly id: string;
+  readonly name: string;
   /** 品阶所属境界：仅可服用与本境界同阶的延寿丹 */
-  realmId: RealmId;
-  effectYears: number;
-  maxPerRealm: number;
+  readonly realmId: RealmId;
+  readonly effectYears: number;
+  readonly maxPerRealm: number;
 }
 
 export interface BreakthroughPillConfig {
-  id: string;
-  name: string;
+  readonly id: string;
+  readonly name: string;
   /** 目标境界：渡劫进入该境界时方可服用 */
-  targetRealmId: RealmId;
+  readonly targetRealmId: RealmId;
   /** 普通丹加成 */
-  bonus: number;
+  readonly bonus: number;
   /** 丹纹极品丹加成（效果更高） */
-  patternedBonus: number;
+  readonly patternedBonus: number;
 }
 
-interface PillsFileShape {
-  longevityPills: LongevityPillConfig[];
-  breakthroughPills: BreakthroughPillConfig[];
+export interface PillsFileShape {
+  readonly longevityPills: readonly LongevityPillConfig[];
+  readonly breakthroughPills: readonly BreakthroughPillConfig[];
 }
 
-const REALMS_FILE = realmsFile as unknown as RealmsFileShape;
-const PILLS_FILE = pillsFile as unknown as PillsFileShape;
+// ---------------------------------------------------------------------------
+// 运行时校验工具（零 any：全部基于 unknown 收窄）
+// ---------------------------------------------------------------------------
+
+const REALM_IDS: readonly RealmId[] = [
+  'mortal',
+  'body',
+  'qi',
+  'foundation',
+  'jindan',
+  'yuanying',
+];
+
+/** 各境界阶段数约定（GDD §2.2：凡人过渡期 1 期；锻体/练气/筑基 3 期；金丹/元婴初期 5 期） */
+const EXPECTED_PERIOD_COUNTS: Readonly<Record<RealmId, number>> = {
+  mortal: 1,
+  body: 3,
+  qi: 3,
+  foundation: 3,
+  jindan: 5,
+  yuanying: 5,
+};
+
+type Fail = (message: string) => never;
+
+function makeFail(fileName: string): Fail {
+  return (message: string): never => {
+    throw new Error(`[shared/config] ${fileName} 校验失败：${message}`);
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function expectRecord(value: unknown, where: string, fail: Fail): Record<string, unknown> {
+  if (!isRecord(value)) fail(`${where} 必须为对象`);
+  return value;
+}
+
+function expectArray(value: unknown, where: string, fail: Fail): unknown[] {
+  if (Array.isArray(value) && value.length > 0) {
+    return value;
+  }
+  fail(`${where} 必须为非空数组`);
+}
+
+function expectNumber(value: unknown, where: string, fail: Fail): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    fail(`${where} 必须为有限数值`);
+  }
+  return value;
+}
+
+function expectPositiveNumber(value: unknown, where: string, fail: Fail): number {
+  const num = expectNumber(value, where, fail);
+  if (num <= 0) fail(`${where} 必须为正数`);
+  return num;
+}
+
+function expectUnitInterval(value: unknown, where: string, fail: Fail): number {
+  const num = expectNumber(value, where, fail);
+  if (num <= 0 || num > 1) fail(`${where} 必须在 (0, 1] 区间`);
+  return num;
+}
+
+function expectPositiveInt(value: unknown, where: string, fail: Fail): number {
+  const num = expectNumber(value, where, fail);
+  if (!Number.isInteger(num) || num <= 0) fail(`${where} 必须为正整数`);
+  return num;
+}
+
+function expectString(value: unknown, where: string, fail: Fail): string {
+  if (typeof value !== 'string' || value.length === 0) {
+    fail(`${where} 必须为非空字符串`);
+  }
+  return value;
+}
+
+function expectRealmId(value: unknown, where: string, fail: Fail): RealmId {
+  const str = expectString(value, where, fail);
+  if (!REALM_IDS.includes(str as RealmId)) {
+    fail(`${where} 必须属于已知境界集合 ${REALM_IDS.join('/')}`);
+  }
+  return str as RealmId;
+}
+
+/** 运行时深冻结：配置对象冻结后，任何原地修改都会在严格模式下抛 TypeError */
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object') {
+    for (const key of Object.keys(value as Record<string, unknown>)) {
+      deepFreeze((value as Record<string, unknown>)[key]);
+    }
+    Object.freeze(value);
+  }
+  return value;
+}
+
+// ---------------------------------------------------------------------------
+// realms.json 校验
+// ---------------------------------------------------------------------------
+
+/**
+ * 校验 realms.json 的结构、数值范围与境界链完整性；非法配置抛错。
+ * 导出供测试注入坏配置样本，模块加载时对真实配置调用一次。
+ */
+export function validateRealmsFile(raw: unknown): RealmsFileShape {
+  const fail = makeFail('realms.json');
+  const file = expectRecord(raw, '文件根', fail);
+
+  // —— 时间常量 ——
+  const tc = expectRecord(file.timeConstants, 'timeConstants', fail);
+  const realSecondsPerGameYear = expectPositiveNumber(
+    tc.realSecondsPerGameYear,
+    'timeConstants.realSecondsPerGameYear',
+    fail,
+  );
+  const maxOfflineSeconds = expectPositiveNumber(
+    tc.maxOfflineSeconds,
+    'timeConstants.maxOfflineSeconds',
+    fail,
+  );
+  if (!Number.isInteger(maxOfflineSeconds / realSecondsPerGameYear)) {
+    fail('timeConstants.maxOfflineSeconds 必须为 realSecondsPerGameYear 的整数倍（离线封顶对齐整游戏年）');
+  }
+
+  // —— 初始参数与压制/保底常量 ——
+  const initial = expectRecord(file.initial, 'initial', fail);
+  const startAge = expectPositiveNumber(initial.startAge, 'initial.startAge', fail);
+
+  const decay = expectRecord(file.decay, 'decay', fail);
+  const decayRate = expectUnitInterval(
+    decay.cultivationEfficiencyRate,
+    'decay.cultivationEfficiencyRate',
+    fail,
+  );
+
+  const injury = expectRecord(file.injury, 'injury', fail);
+  const healYears = expectPositiveNumber(injury.healYears, 'injury.healYears', fail);
+  const injuryRate = expectUnitInterval(
+    injury.cultivationEfficiencyRate,
+    'injury.cultivationEfficiencyRate',
+    fail,
+  );
+
+  const tribulation = expectRecord(file.tribulation, 'tribulation', fail);
+  const failBonusPerFail = expectUnitInterval(
+    tribulation.failBonusPerFail,
+    'tribulation.failBonusPerFail',
+    fail,
+  );
+  const maxFailBonusStacks = expectPositiveInt(
+    tribulation.maxFailBonusStacks,
+    'tribulation.maxFailBonusStacks',
+    fail,
+  );
+
+  // —— 境界数组 ——
+  const rawRealms = expectArray(file.realms, 'realms', fail);
+  const seenIds = new Set<string>();
+  const realms: RealmConfig[] = rawRealms.map((rawRealm, index): RealmConfig => {
+    const r = expectRecord(rawRealm, `realms[${index}]`, fail);
+    const id = expectRealmId(r.id, `realms[${index}].id`, fail);
+    if (seenIds.has(id)) fail(`realms[${index}].id 与前面的境界重复：${id}`);
+    seenIds.add(id);
+
+    const name = expectString(r.name, `realms[${index}].name`, fail);
+
+    const rawPeriodNames = expectArray(
+      r.periodNames,
+      `realms[${index}].periodNames`,
+      fail,
+    );
+    const periodNames = rawPeriodNames.map((p, i) =>
+      expectString(p, `realms[${index}].periodNames[${i}]`, fail),
+    );
+    if (periodNames.length !== EXPECTED_PERIOD_COUNTS[id]) {
+      fail(`realms[${index}]（${name}）的阶段数必须为 ${EXPECTED_PERIOD_COUNTS[id]}，实际 ${periodNames.length}`);
+    }
+
+    const layersPerPeriod = expectPositiveInt(
+      r.layersPerPeriod,
+      `realms[${index}].layersPerPeriod`,
+      fail,
+    );
+    if (layersPerPeriod > 100) fail(`realms[${index}].layersPerPeriod 上限 100`);
+
+    const expPerLayer = expectPositiveNumber(r.expPerLayer, `realms[${index}].expPerLayer`, fail);
+    const cultivationPerYear = expectPositiveNumber(
+      r.cultivationPerYear,
+      `realms[${index}].cultivationPerYear`,
+      fail,
+    );
+    const baseLifespan = expectPositiveNumber(
+      r.baseLifespan,
+      `realms[${index}].baseLifespan`,
+      fail,
+    );
+
+    // nextRealmId：null 或已存在的其他境界
+    let nextRealmId: RealmId | null = null;
+    if (r.nextRealmId !== null && r.nextRealmId !== undefined) {
+      nextRealmId = expectRealmId(r.nextRealmId, `realms[${index}].nextRealmId`, fail);
+      if (nextRealmId === id) fail(`realms[${index}].nextRealmId 不得自引用`);
+    }
+
+    // tribulation：null 或 { baseSuccessRate ∈ (0,1], failCultivationLossRate ∈ (0,1) }
+    let trib: RealmTribulationConfig | null = null;
+    if (r.tribulation !== null && r.tribulation !== undefined) {
+      const t = expectRecord(r.tribulation, `realms[${index}].tribulation`, fail);
+      trib = {
+        baseSuccessRate: expectUnitInterval(
+          t.baseSuccessRate,
+          `realms[${index}].tribulation.baseSuccessRate`,
+          fail,
+        ),
+        failCultivationLossRate: expectUnitInterval(
+          t.failCultivationLossRate,
+          `realms[${index}].tribulation.failCultivationLossRate`,
+          fail,
+        ),
+      };
+    }
+    if (trib !== null && nextRealmId === null) {
+      fail(`realms[${index}] 配置了渡劫但 nextRealmId 为空（终点境界不得再配渡劫）`);
+    }
+
+    return { id, name, periodNames, layersPerPeriod, expPerLayer, cultivationPerYear, baseLifespan, nextRealmId, tribulation: trib };
+  });
+
+  // —— 境界集合与顺序固定 ——
+  const actualOrder = realms.map((r) => r.id).join('/');
+  if (actualOrder !== REALM_IDS.join('/')) {
+    fail(`境界 ID 集合或顺序必须为 ${REALM_IDS.join('/')}，实际 ${actualOrder}`);
+  }
+
+  // —— 境界链完整性：从凡人出发依次贯通至元婴初期，且终点 nextRealmId 为 null ——
+  let cursor: RealmConfig | undefined = realms[0];
+  const chain: RealmConfig[] = [];
+  while (cursor !== undefined) {
+    chain.push(cursor);
+    cursor = cursor.nextRealmId === null ? undefined : realms.find((r) => r.id === cursor?.nextRealmId);
+  }
+  if (chain.length !== realms.length || chain[chain.length - 1].nextRealmId !== null) {
+    fail('nextRealmId 链必须从凡人无环贯通至元婴初期，且元婴初期 nextRealmId 为 null');
+  }
+
+  // —— 寿元沿境界链严格递增（GDD：突破大境界直接提升基础寿元上限） ——
+  for (let i = 1; i < chain.length; i += 1) {
+    if (chain[i].baseLifespan <= chain[i - 1].baseLifespan) {
+      fail(`${chain[i].id} 的基础寿元必须高于 ${chain[i - 1].id}`);
+    }
+  }
+
+  return deepFreeze({
+    timeConstants: { realSecondsPerGameYear, maxOfflineSeconds },
+    initial: { startAge },
+    decay: { cultivationEfficiencyRate: decayRate },
+    injury: { healYears, cultivationEfficiencyRate: injuryRate },
+    tribulation: { failBonusPerFail, maxFailBonusStacks },
+    realms,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// pills.json 校验
+// ---------------------------------------------------------------------------
+
+/**
+ * 校验 pills.json：字段范围、ID 唯一、境界引用合法、延寿丹全境界覆盖、
+ * 破境丹目标必须存在「带渡劫的前驱境界」。非法配置抛错。
+ */
+export function validatePillsFile(raw: unknown, realms: RealmsFileShape): PillsFileShape {
+  const fail = makeFail('pills.json');
+  const file = expectRecord(raw, '文件根', fail);
+
+  // —— 延寿丹 ——
+  const rawLongevityPills = expectArray(file.longevityPills, 'longevityPills', fail);
+  const seenLongevityIds = new Set<string>();
+  const longevityRealmSeen = new Set<string>();
+  const longevityPills: LongevityPillConfig[] = rawLongevityPills.map(
+    (rawPill, index): LongevityPillConfig => {
+      const p = expectRecord(rawPill, `longevityPills[${index}]`, fail);
+      const id = expectString(p.id, `longevityPills[${index}].id`, fail);
+      if (seenLongevityIds.has(id)) fail(`longevityPills[${index}].id 重复：${id}`);
+      seenLongevityIds.add(id);
+      const name = expectString(p.name, `longevityPills[${index}].name`, fail);
+      const realmId = expectRealmId(p.realmId, `longevityPills[${index}].realmId`, fail);
+      if (longevityRealmSeen.has(realmId)) {
+        fail(`longevityPills[${index}].realmId 与前面丹药同属 ${realmId}（每境界一款）`);
+      }
+      longevityRealmSeen.add(realmId);
+      const effectYears = expectPositiveNumber(
+        p.effectYears,
+        `longevityPills[${index}].effectYears`,
+        fail,
+      );
+      const maxPerRealm = expectPositiveInt(
+        p.maxPerRealm,
+        `longevityPills[${index}].maxPerRealm`,
+        fail,
+      );
+      return { id, name, realmId, effectYears, maxPerRealm };
+    },
+  );
+  const missingLongevity = realms.realms
+    .map((r) => r.id)
+    .filter((id) => !longevityRealmSeen.has(id));
+  if (missingLongevity.length > 0) {
+    fail(`以下境界缺少对应品阶的延寿丹：${missingLongevity.join('/')}`);
+  }
+
+  // —— 破境丹 ——
+  const rawBreakthroughPills = expectArray(file.breakthroughPills, 'breakthroughPills', fail);
+  const seenBreakthroughIds = new Set<string>();
+  const breakthroughPills: BreakthroughPillConfig[] = rawBreakthroughPills.map(
+    (rawPill, index): BreakthroughPillConfig => {
+      const p = expectRecord(rawPill, `breakthroughPills[${index}]`, fail);
+      const id = expectString(p.id, `breakthroughPills[${index}].id`, fail);
+      if (seenBreakthroughIds.has(id)) fail(`breakthroughPills[${index}].id 重复：${id}`);
+      seenBreakthroughIds.add(id);
+      const name = expectString(p.name, `breakthroughPills[${index}].name`, fail);
+      const targetRealmId = expectRealmId(
+        p.targetRealmId,
+        `breakthroughPills[${index}].targetRealmId`,
+        fail,
+      );
+      // 目标境界必须有「带渡劫配置的前驱境界」可服用
+      const predecessor = realms.realms.find(
+        (r) => r.nextRealmId === targetRealmId && r.tribulation !== null,
+      );
+      if (!predecessor) {
+        fail(`breakthroughPills[${index}].targetRealmId=${targetRealmId} 不存在带渡劫的前驱境界`);
+      }
+      const bonus = expectUnitInterval(p.bonus, `breakthroughPills[${index}].bonus`, fail);
+      const patternedBonus = expectUnitInterval(
+        p.patternedBonus,
+        `breakthroughPills[${index}].patternedBonus`,
+        fail,
+      );
+      if (patternedBonus <= bonus) {
+        fail(`breakthroughPills[${index}] 丹纹极品加成必须高于普通加成`);
+      }
+      return { id, name, targetRealmId, bonus, patternedBonus };
+    },
+  );
+
+  return deepFreeze({ longevityPills, breakthroughPills });
+}
+
+// ---------------------------------------------------------------------------
+// 校验后的全局配置单例（模块加载即校验，错误配置第一时间抛错）
+// ---------------------------------------------------------------------------
+
+const VALIDATED_REALMS: RealmsFileShape = validateRealmsFile(realmsFile);
+const VALIDATED_PILLS: PillsFileShape = validatePillsFile(pillsFile, VALIDATED_REALMS);
 
 /** 时间换算常量（前端首页与服务端 /health 均引用此权威值） */
-export const TIME: TimeConstants = REALMS_FILE.timeConstants;
+export const TIME: TimeConstants = VALIDATED_REALMS.timeConstants;
 /** 初始存档参数 */
-export const INITIAL = REALMS_FILE.initial;
+export const INITIAL = VALIDATED_REALMS.initial;
 /** 衰朽压制：寿元大限后修为获取效率折扣（GDD：降至 20%–30%） */
-export const DECAY = REALMS_FILE.decay;
+export const DECAY = VALIDATED_REALMS.decay;
 /** 重伤：修炼效率减半，静养 healYears 游戏年后自愈 */
-export const INJURY = REALMS_FILE.injury;
+export const INJURY = VALIDATED_REALMS.injury;
 /** 历劫悟道保底：每次渡劫失败 +10% 基础成功率，最多叠加 3 次 */
-export const TRIBULATION = REALMS_FILE.tribulation;
-/** 川国六大境界配置（有序：凡人 → 元婴初期） */
-export const REALMS: readonly RealmConfig[] = REALMS_FILE.realms;
-/** 延寿丹配置（按品阶与境界一一对应） */
-export const LONGEVITY_PILLS: readonly LongevityPillConfig[] = PILLS_FILE.longevityPills;
-/** 破境丹配置（筑基丹 / 结金丹 / 凝婴丹） */
-export const BREAKTHROUGH_PILLS: readonly BreakthroughPillConfig[] = PILLS_FILE.breakthroughPills;
+export const TRIBULATION = VALIDATED_REALMS.tribulation;
+/** 川国六大境界配置（有序：凡人 → 元婴初期；深冻结只读） */
+export const REALMS: readonly RealmConfig[] = VALIDATED_REALMS.realms;
+/** 延寿丹配置（每境界一款同阶丹；深冻结只读） */
+export const LONGEVITY_PILLS: readonly LongevityPillConfig[] = VALIDATED_PILLS.longevityPills;
+/** 破境丹配置（筑基丹 / 结金丹 / 凝婴丹；深冻结只读） */
+export const BREAKTHROUGH_PILLS: readonly BreakthroughPillConfig[] =
+  VALIDATED_PILLS.breakthroughPills;
 
 export function getRealmConfig(id: RealmId): RealmConfig {
   const realm = REALMS.find((r) => r.id === id);

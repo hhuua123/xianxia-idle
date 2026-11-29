@@ -9,26 +9,30 @@
  *
  * 另含延寿丹服用校验：仅可服用同境界品阶，每个大境界限服 3 次。
  *
- * 红线：无副作用、无 Math.random——渡劫结果由确定性 PRNG 复现；
- * 校验不通过时原样返回入参引用（nextState === state）且不消耗随机数。
+ * 红线：
+ * - 无副作用、无 Math.random——渡劫结果由确定性 PRNG 复现；
+ * - 渡劫路径必须显式携带合法随机参数（seed/nonce ∈ [0, 2^32-1] 整数），
+ *   缺失或非法一律拒绝受理，严禁静默回退零值导致必定成功（凡人免渡劫直通除外）；
+ * - 修为数值一律经 quantizeCultivation 规整（全引擎唯一精度规则）；
+ * - 校验不通过时原样返回入参引用（nextState === state）且不消耗随机数。
  */
 
 import {
   INJURY,
-  LAYERS_PER_PERIOD,
   TRIBULATION,
   getBreakthroughPill,
   getLongevityPill,
   getRealmConfig,
 } from './config';
-import { deterministicUniform } from './prng';
+import { isValidRngParam, deterministicUniform } from './prng';
+import { quantizeCultivation } from './precision';
 import { clonePlayerState } from './state';
 import type { PlayerState, RealmId } from '../types/player';
 
 export type BreakthroughKind = 'mid-stage' | 'realm-instant' | 'realm-tribulation';
 
 export type BreakthroughNotReadyReason =
-  | 'cultivation_not_full' // 修为未满（未到第十层或未积满）
+  | 'cultivation_not_full' // 修为未满（未到末层或未积满）
   | 'terminal_realm'; // 元婴初期圆满为版本终点，无下一境界
 
 export interface BreakthroughStatus {
@@ -40,7 +44,7 @@ export interface BreakthroughStatus {
 /** 判定当前是否可手动破境及类型（供 UI 点亮破境按钮） */
 export function getBreakthroughStatus(state: PlayerState): BreakthroughStatus {
   const realm = getRealmConfig(state.realm.realmId);
-  const atFinalLayer = state.realm.layer === LAYERS_PER_PERIOD;
+  const atFinalLayer = state.realm.layer === realm.layersPerPeriod;
   const fullCultivation = state.realm.cultivation >= realm.expPerLayer;
   if (!atFinalLayer || !fullCultivation) {
     return { ready: false, kind: 'none', reason: 'cultivation_not_full' };
@@ -62,7 +66,15 @@ export interface BreakthroughActionResult {
   ok: boolean;
   /** 校验拒绝时为入参原引用（未修改、未克隆） */
   nextState: PlayerState;
-  reason?: string;
+  reason?:
+    | BreakthroughNotReadyReason
+    | 'not_ready_for_mid_stage'
+    | 'not_ready_for_realm_breakthrough'
+    | 'terminal_realm'
+    | 'missing_rng_params' // 渡劫缺失随机参数（seed / nonce）
+    | 'invalid_rng_params' // 随机参数非法（非 [0, 2^32-1] 整数）
+    | 'invalid_pill_for_realm'
+    | 'config_error_missing_tribulation';
   detail?: MidStageDetail | RealmBreakthroughDetail;
 }
 
@@ -109,9 +121,15 @@ export function attemptMidStageBreakthrough(state: PlayerState): BreakthroughAct
 export type PillQuality = 'normal' | 'patterned';
 
 export interface TribulationOptions {
-  /** 服务端私有随机种子（客户端本地推演时可用占位种子） */
+  /**
+   * 服务端私有随机种子：必须为 [0, 2^32-1] 内的整数（uint32）。
+   * 渡劫路径必填；缺失或非法将整笔拒绝受理。
+   */
   seed: number;
-  /** 操作序号（确定性 PRNG nonce，防双花与重放漂移） */
+  /**
+   * 操作序号（确定性 PRNG nonce）：必须为 [0, 2^32-1] 内的整数（uint32），
+   * 由同步服务按操作流水严格递增分配。渡劫路径必填。
+   */
   nonce: number;
   /** 破境丹 ID（可选）：必须与本渡劫目标境界匹配 */
   pillId?: string;
@@ -147,6 +165,7 @@ export function attemptRealmBreakthrough(
   state: PlayerState,
   options?: TribulationOptions,
 ): BreakthroughActionResult {
+  // —— 1. 状态判定 ——
   const status = getBreakthroughStatus(state);
   if (
     !status.ready ||
@@ -164,7 +183,21 @@ export function attemptRealmBreakthrough(
     return { ok: false, nextState: state, reason: 'terminal_realm' };
   }
 
-  // —— 破境丹校验：品阶不符直接拒绝，且不消耗随机数 ——
+  // —— 2. 随机参数校验：仅渡劫路径必须显式携带合法参数（凡人直通免随机） ——
+  let roll: number | null = null;
+  if (status.kind === 'realm-tribulation') {
+    const seed = options?.seed;
+    const nonce = options?.nonce;
+    if (seed === undefined || nonce === undefined) {
+      return { ok: false, nextState: state, reason: 'missing_rng_params' };
+    }
+    if (!isValidRngParam(seed) || !isValidRngParam(nonce)) {
+      return { ok: false, nextState: state, reason: 'invalid_rng_params' };
+    }
+    roll = deterministicUniform(seed, nonce);
+  }
+
+  // —— 3. 破境丹校验：品阶不符直接拒绝，且不消耗随机数 ——
   let pillBonusApplied = 0;
   let pillUsedId: string | undefined;
   if (options?.pillId !== undefined) {
@@ -179,8 +212,8 @@ export function attemptRealmBreakthrough(
 
   const next = clonePlayerState(state);
 
+  // —— 4. 凡人 → 锻体：拜师引气，无渡劫仪式，必定成功 ——
   if (status.kind === 'realm-instant') {
-    // 凡人 → 锻体：拜师引气，无渡劫仪式，必定成功
     const toRealm = getRealmConfig(toRealmId);
     next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivation: 0 };
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
@@ -205,9 +238,10 @@ export function attemptRealmBreakthrough(
     };
   }
 
-  // —— 大境界渡劫：基础成功率 + 历劫悟道保底 + 破境丹加成 ——
+  // —— 5. 大境界渡劫：基础成功率 + 历劫悟道保底 + 破境丹加成 ——
   const tribulation = realm.tribulation;
-  if (!tribulation) {
+  if (!tribulation || roll === null) {
+    // 防御兜底：realm-tribulation 状态下配置缺失属于配置错误
     return { ok: false, nextState: state, reason: 'config_error_missing_tribulation' };
   }
   const failBonusApplied =
@@ -217,7 +251,6 @@ export function attemptRealmBreakthrough(
     1,
     tribulation.baseSuccessRate + failBonusApplied + pillBonusApplied,
   );
-  const roll = deterministicUniform(options?.seed ?? 0, options?.nonce ?? 0);
   const success = roll < successRate;
 
   if (success) {
@@ -245,10 +278,12 @@ export function attemptRealmBreakthrough(
     };
   }
 
-  // —— 渡劫失败：扣修为 + 重伤 + 叠加历劫悟道保底 ——
+  // —— 6. 渡劫失败：扣修为 + 重伤 + 叠加历劫悟道保底 ——
   next.realm = {
     ...next.realm,
-    cultivation: state.realm.cultivation * (1 - tribulation.failCultivationLossRate),
+    cultivation: quantizeCultivation(
+      state.realm.cultivation * (1 - tribulation.failCultivationLossRate),
+    ),
   };
   next.injury = { active: true, healAtAge: state.age + INJURY.healYears };
   next.breakthroughFailCount = state.breakthroughFailCount + 1;
@@ -274,7 +309,7 @@ export function attemptRealmBreakthrough(
 export type LongevityPillRejectionReason =
   | 'pill_not_found'
   | 'grade_mismatch' // 低阶无效，高阶不可越级服用
-  | 'limit_reached'; // 本境界已服满 3 次
+  | 'limit_reached'; // 本境界已服满上限次数
 
 export interface LongevityPillResult {
   ok: boolean;
@@ -291,7 +326,7 @@ export interface LongevityPillResult {
 /**
  * 服用延寿丹（GDD §2.4 硬性规则）：
  * - 仅可服用与本境界同品阶的延寿丹（低阶无效，高阶不可越级）；
- * - 每个大境界最多服用 3 次，突破后进入新境界重新计数；
+ * - 每个大境界最多服用 maxPerRealm 次，突破后进入新境界重新计数；
  * - 生效后寿元上限提升，衰朽压制随之解除。
  */
 export function useLongevityPill(state: PlayerState, pillId: string): LongevityPillResult {

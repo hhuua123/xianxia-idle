@@ -8,6 +8,7 @@
 export * from './types';
 export * from './engine/config';
 export * from './engine/prng';
+export * from './engine/precision';
 export * from './engine/state';
 export * from './engine/tickEngine';
 export * from './engine/breakthrough';

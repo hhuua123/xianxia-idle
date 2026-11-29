@@ -7,6 +7,8 @@ import {
   getBreakthroughStatus,
   useLongevityPill,
 } from '../engine/breakthrough';
+import type { RealmBreakthroughDetail, TribulationOptions } from '../engine/breakthrough';
+import { deepFreeze } from './deepFreeze';
 import type { PlayerState } from '../types/player';
 
 function makeState(partial: Partial<PlayerState> = {}): PlayerState {
@@ -27,6 +29,20 @@ function findNonce(seed: number, predicate: (u: number) => boolean, limit = 1000
     if (predicate(deterministicUniform(seed, nonce))) return nonce;
   }
   throw new Error('测试辅助：在限定范围内找不到满足条件的 nonce');
+}
+
+/**
+ * 无条件收窄 detail 类型：kind 断言失败时直接抛错终止用例，
+ * 杜绝「关键断言被 if (detail?.kind === ...) 静默跳过」（审核问题 5）。
+ */
+function expectTribulationDetail(
+  detail: RealmBreakthroughDetail | { kind: 'mid-stage' } | undefined,
+): RealmBreakthroughDetail {
+  expect(detail?.kind).toBe('realm-tribulation');
+  if (!detail || detail.kind !== 'realm-tribulation') {
+    throw new Error('前置断言失败：detail.kind 应为 realm-tribulation，用例不得静默通过');
+  }
+  return detail;
 }
 
 describe('getBreakthroughStatus：破境状态判定', () => {
@@ -113,7 +129,7 @@ describe('attemptMidStageBreakthrough：中阶段手动破境', () => {
 });
 
 describe('attemptRealmBreakthrough：凡人 → 锻体免渡劫直通', () => {
-  it('无需 seed 直接晋升：寿元上限提升至锻体基准 100', () => {
+  it('无需随机参数直接晋升：寿元上限提升至锻体基准 100', () => {
     const state = makeState({
       realm: { realmId: 'mortal', periodIndex: 0, layer: 10, cultivation: 2 },
     });
@@ -136,6 +152,53 @@ describe('attemptRealmBreakthrough：凡人 → 锻体免渡劫直通', () => {
   });
 });
 
+describe('attemptRealmBreakthrough：随机参数契约（审核问题 1）', () => {
+  it('渡劫缺失随机参数：拒绝受理，不产生任何状态变化', () => {
+    const state = fullQiFinalState();
+    // 完全省略 options
+    const noOptions = attemptRealmBreakthrough(state);
+    expect(noOptions.ok).toBe(false);
+    expect(noOptions.reason).toBe('missing_rng_params');
+    expect(noOptions.nextState).toBe(state);
+    // 故意构造缺字段的非法入参（运行时契约必须拒绝）
+    const noSeed = attemptRealmBreakthrough(state, { nonce: 1 } as unknown as TribulationOptions);
+    expect(noSeed.ok).toBe(false);
+    expect(noSeed.reason).toBe('missing_rng_params');
+    expect(noSeed.nextState).toBe(state);
+    const noNonce = attemptRealmBreakthrough(state, { seed: 1 } as unknown as TribulationOptions);
+    expect(noNonce.ok).toBe(false);
+    expect(noNonce.reason).toBe('missing_rng_params');
+    expect(noNonce.nextState).toBe(state);
+  });
+
+  it('渡劫非法随机参数（NaN / 负数 / 非整数 / 越界）：拒绝受理', () => {
+    const state = fullQiFinalState();
+    const badSeeds = [Number.NaN, -1, 1.5, 4294967296, Number.POSITIVE_INFINITY];
+    for (const seed of badSeeds) {
+      const result = attemptRealmBreakthrough(state, { seed, nonce: 0 });
+      expect(result.ok).toBe(false);
+      expect(result.reason).toBe('invalid_rng_params');
+      expect(result.nextState).toBe(state);
+    }
+    const badNonces = [Number.NaN, -1, 0.5, 4294967296, Number.POSITIVE_INFINITY];
+    for (const nonce of badNonces) {
+      const result = attemptRealmBreakthrough(state, { seed: 42, nonce });
+      expect(result.ok).toBe(false);
+      expect(result.reason).toBe('invalid_rng_params');
+      expect(result.nextState).toBe(state);
+    }
+  });
+
+  it('seed = 0 与 nonce = 0 是合法参数：受理且不默认成功（成败由 PRNG 决定）', () => {
+    const state = fullQiFinalState();
+    const result = attemptRealmBreakthrough(state, { seed: 0, nonce: 0 });
+    expect(result.ok).toBe(true);
+    const detail = expectTribulationDetail(result.detail);
+    expect(detail.roll).toBe(deterministicUniform(0, 0)); // 0.8274… >= 0.55 → 失败
+    expect(detail.success).toBe(false);
+  });
+});
+
 describe('attemptRealmBreakthrough：大境界渡劫（确定性 PRNG）', () => {
   const SEED = 42;
 
@@ -148,16 +211,13 @@ describe('attemptRealmBreakthrough：大境界渡劫（确定性 PRNG）', () =>
     const result = attemptRealmBreakthrough(state, { seed: SEED, nonce: passNonce });
 
     expect(result.ok).toBe(true);
-    const detail = result.detail;
-    expect(detail?.kind).toBe('realm-tribulation');
-    if (detail?.kind === 'realm-tribulation') {
-      expect(detail.success).toBe(true);
-      expect(detail.successRate).toBe(0.75); // 0.55 + 2 次 × 0.10 保底
-      expect(detail.failBonusApplied).toBe(0.2);
-      expect(detail.roll).toBe(deterministicUniform(SEED, passNonce));
-      expect(detail.consumedCultivation).toBe(20);
-      expect(detail.failCountAfter).toBe(0);
-    }
+    const detail = expectTribulationDetail(result.detail);
+    expect(detail.success).toBe(true);
+    expect(detail.successRate).toBeCloseTo(0.75); // 0.55 + 2 次 × 0.10 保底
+    expect(detail.failBonusApplied).toBeCloseTo(0.2);
+    expect(detail.roll).toBe(deterministicUniform(SEED, passNonce));
+    expect(detail.consumedCultivation).toBe(20);
+    expect(detail.failCountAfter).toBe(0);
     expect(result.nextState.realm.realmId).toBe('foundation');
     expect(result.nextState.realm).toEqual({
       realmId: 'foundation',
@@ -175,14 +235,12 @@ describe('attemptRealmBreakthrough：大境界渡劫（确定性 PRNG）', () =>
     const failNonce = findNonce(SEED, (u) => u >= 0.55);
     const result = attemptRealmBreakthrough(state, { seed: SEED, nonce: failNonce });
 
-    expect(result.ok).toBe(true); // 动作已受理，成败看 detail
-    const detail = result.detail;
-    if (detail?.kind === 'realm-tribulation') {
-      expect(detail.success).toBe(false);
-      expect(detail.successRate).toBe(0.55);
-      expect(detail.roll).toBe(deterministicUniform(SEED, failNonce));
-      expect(detail.failCountAfter).toBe(1);
-    }
+    expect(result.ok).toBe(true); // 动作已受理，成败看 detail.success
+    const detail = expectTribulationDetail(result.detail);
+    expect(detail.success).toBe(false);
+    expect(detail.successRate).toBeCloseTo(0.55);
+    expect(detail.roll).toBe(deterministicUniform(SEED, failNonce));
+    expect(detail.failCountAfter).toBe(1);
     expect(result.nextState.realm.realmId).toBe('qi'); // 境界不变
     expect(result.nextState.realm.layer).toBe(10);
     expect(result.nextState.realm.cultivation).toBe(15); // 20 × (1 - 0.25)
@@ -214,11 +272,9 @@ describe('attemptRealmBreakthrough：大境界渡劫（确定性 PRNG）', () =>
       seed: SEED + 1,
       nonce: failNonce2,
     });
-    const detail = second.detail;
-    if (detail?.kind === 'realm-tribulation') {
-      expect(detail.successRate).toBe(0.65); // 0.55 + 0.10
-      expect(second.nextState.breakthroughFailCount).toBe(2);
-    }
+    const detail = expectTribulationDetail(second.detail);
+    expect(detail.successRate).toBeCloseTo(0.65); // 0.55 + 0.10
+    expect(second.nextState.breakthroughFailCount).toBe(2);
   });
 
   it('历劫悟道保底上限 3 次：失败 5 次后成功率仍为 0.55 + 0.30', () => {
@@ -226,12 +282,10 @@ describe('attemptRealmBreakthrough：大境界渡劫（确定性 PRNG）', () =>
     state.breakthroughFailCount = 5;
     const failNonce = findNonce(SEED, (u) => u >= 0.85);
     const result = attemptRealmBreakthrough(state, { seed: SEED, nonce: failNonce });
-    const detail = result.detail;
-    if (detail?.kind === 'realm-tribulation') {
-      expect(detail.successRate).toBeCloseTo(0.85);
-      expect(detail.failBonusApplied).toBeCloseTo(0.3);
-      expect(detail.success).toBe(false);
-    }
+    const detail = expectTribulationDetail(result.detail);
+    expect(detail.successRate).toBeCloseTo(0.85);
+    expect(detail.failBonusApplied).toBeCloseTo(0.3);
+    expect(detail.success).toBe(false);
     expect(result.nextState.breakthroughFailCount).toBe(6); // 计数继续，加成封顶
   });
 
@@ -265,21 +319,22 @@ describe('attemptRealmBreakthrough：大境界渡劫（确定性 PRNG）', () =>
 describe('attemptRealmBreakthrough：破境丹加成', () => {
   it('筑基丹（普通）提升练气 → 筑基渡劫成功率至 0.75', () => {
     const state = fullQiFinalState();
-    const passNonce = findNonce(100, (u) => 0.55 <= u && u < 0.75); // 必须依赖丹药才能成功
+    // 选取必须依赖丹药才能命中的 roll 区间
+    const passNonce = findNonce(100, (u) => u >= 0.55 && u < 0.75);
     const without = attemptRealmBreakthrough(state, { seed: 100, nonce: passNonce });
+    expectTribulationDetail(without.detail);
     expect(without.detail?.kind === 'realm-tribulation' && without.detail.success).toBe(false);
+
     const withPill = attemptRealmBreakthrough(state, {
       seed: 100,
       nonce: passNonce,
       pillId: 'pill_zhuji',
     });
-    const detail = withPill.detail;
-    if (detail?.kind === 'realm-tribulation') {
-      expect(detail.successRate).toBe(0.75);
-      expect(detail.pillBonusApplied).toBe(0.2);
-      expect(detail.pillUsedId).toBe('pill_zhuji');
-      expect(detail.success).toBe(true);
-    }
+    const detail = expectTribulationDetail(withPill.detail);
+    expect(detail.successRate).toBeCloseTo(0.75);
+    expect(detail.pillBonusApplied).toBe(0.2);
+    expect(detail.pillUsedId).toBe('pill_zhuji');
+    expect(detail.success).toBe(true);
   });
 
   it('丹纹极品筑基丹加成更高：成功率 0.85', () => {
@@ -290,11 +345,9 @@ describe('attemptRealmBreakthrough：破境丹加成', () => {
       pillId: 'pill_zhuji',
       pillQuality: 'patterned',
     });
-    const detail = result.detail;
-    if (detail?.kind === 'realm-tribulation') {
-      expect(detail.successRate).toBeCloseTo(0.85);
-      expect(detail.pillBonusApplied).toBe(0.3);
-    }
+    const detail = expectTribulationDetail(result.detail);
+    expect(detail.successRate).toBeCloseTo(0.85);
+    expect(detail.pillBonusApplied).toBe(0.3);
   });
 
   it('品阶不符的破境丹直接拒绝：不消耗随机数、返回原引用', () => {
@@ -391,14 +444,97 @@ describe('useLongevityPill：延寿丹服用校验', () => {
   });
 });
 
-describe('breakthrough 纯函数红线', () => {
-  it('所有成功路径均不修改入参存档', () => {
-    const state = fullQiFinalState();
-    const snapshot: PlayerState = JSON.parse(JSON.stringify(state));
+describe('纯函数红线：深冻结输入逐路径验证不变性（审核问题 5）', () => {
+  it('中阶段破境成功路径不修改输入', () => {
+    const state = deepFreeze(
+      makeState({
+        realm: { realmId: 'qi', periodIndex: 0, layer: 10, cultivation: 20 },
+        lifespan: { base: 130, bonusYears: 0 },
+      }),
+    );
+    const result = attemptMidStageBreakthrough(state);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.realm.periodIndex).toBe(1);
+    expect(result.nextState.realm).not.toBe(state.realm);
+  });
+
+  it('凡人直通成功路径不修改输入', () => {
+    const state = deepFreeze(
+      makeState({
+        realm: { realmId: 'mortal', periodIndex: 0, layer: 10, cultivation: 2 },
+      }),
+    );
+    const result = attemptRealmBreakthrough(state);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.realm.realmId).toBe('body');
+    expect(result.nextState.lifespan).not.toBe(state.lifespan);
+  });
+
+  it('渡劫成功路径不修改输入', () => {
     const passNonce = findNonce(42, (u) => u < 0.55);
-    attemptRealmBreakthrough(state, { seed: 42, nonce: passNonce });
-    attemptMidStageBreakthrough(state);
-    useLongevityPill(state, 'longevity_qi');
-    expect(state).toEqual(snapshot);
+    const state = deepFreeze(fullQiFinalState());
+    const result = attemptRealmBreakthrough(state, { seed: 42, nonce: passNonce });
+    expect(result.ok).toBe(true);
+    expect(result.detail).toMatchObject({ kind: 'realm-tribulation', success: true });
+    expect(result.nextState.realm.realmId).toBe('foundation');
+  });
+
+  it('渡劫失败路径不修改输入', () => {
+    const failNonce = findNonce(42, (u) => u >= 0.55);
+    const state = deepFreeze(fullQiFinalState());
+    const result = attemptRealmBreakthrough(state, { seed: 42, nonce: failNonce });
+    expect(result.ok).toBe(true);
+    expect(result.detail).toMatchObject({ kind: 'realm-tribulation', success: false });
+    expect(result.nextState.injury.active).toBe(true);
+  });
+
+  it('延寿丹成功路径不修改输入', () => {
+    const state = deepFreeze(
+      makeState({
+        realm: { realmId: 'qi', periodIndex: 0, layer: 1, cultivation: 0 },
+        lifespan: { base: 130, bonusYears: 0 },
+      }),
+    );
+    const result = useLongevityPill(state, 'longevity_qi');
+    expect(result.ok).toBe(true);
+    expect(result.nextState.lifespan.bonusYears).toBe(12);
+    expect(result.nextState.pillsUsedByRealm).not.toBe(state.pillsUsedByRealm);
+  });
+
+  it('各拒绝路径返回入参原引用且不修改输入', () => {
+    const notFull = makeState({
+      realm: { realmId: 'qi', periodIndex: 2, layer: 9, cultivation: 20 },
+    });
+    const frozenNotFull = deepFreeze(notFull);
+    const rejected1 = attemptRealmBreakthrough(frozenNotFull, { seed: 1, nonce: 0 });
+    expect(rejected1.ok).toBe(false);
+    expect(rejected1.nextState).toBe(frozenNotFull);
+
+    const terminal = deepFreeze(
+      makeState({
+        realm: { realmId: 'yuanying', periodIndex: 4, layer: 10, cultivation: 310 },
+      }),
+    );
+    const rejected2 = attemptRealmBreakthrough(terminal, { seed: 1, nonce: 0 });
+    expect(rejected2.ok).toBe(false);
+    expect(rejected2.reason).toBe('terminal_realm');
+    expect(rejected2.nextState).toBe(terminal);
+
+    const full = deepFreeze(fullQiFinalState());
+    const missingRng = attemptRealmBreakthrough(full);
+    expect(missingRng.ok).toBe(false);
+    expect(missingRng.nextState).toBe(full);
+
+    const invalidRng = attemptRealmBreakthrough(full, { seed: Number.NaN, nonce: 0 });
+    expect(invalidRng.ok).toBe(false);
+    expect(invalidRng.nextState).toBe(full);
+
+    const badPill = attemptRealmBreakthrough(full, { seed: 1, nonce: 0, pillId: 'pill_jiejin' });
+    expect(badPill.ok).toBe(false);
+    expect(badPill.nextState).toBe(full);
+
+    const crossGrade = useLongevityPill(full, 'longevity_mortal');
+    expect(crossGrade.ok).toBe(false);
+    expect(crossGrade.nextState).toBe(full);
   });
 });
