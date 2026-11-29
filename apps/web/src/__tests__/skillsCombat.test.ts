@@ -151,3 +151,19 @@ it('schema4缺少字段/超载/双份实例/未学招式不静默迁移或覆盖
   expect(readLocalSave().error).toBeTruthy();
   expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
 });
+
+it('重置只清数据：动作函数引用保持不变，重置后仍可学习与保存', () => {
+  const before = useGameStore.getState();
+  before.setNeishiView('inventory');
+  before.resetPlayer();
+  const after = useGameStore.getState();
+  expect(after.setNeishiView).toBe(before.setNeishiView);
+  expect(after.skillAction).toBe(before.skillAction);
+  expect(after.neishiView).toBe('overview');
+  const p = addItem(after.player, 'book_focus').nextState;
+  useGameStore.setState({ player: p });
+  expect(after.skillAction({ type: 'learn', instanceId: p.inventory[0].instanceId }).ok).toBe(
+    true,
+  );
+  expect(readLocalSave().save?.player.skills.learned.focus.level).toBe(1);
+});

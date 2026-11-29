@@ -138,10 +138,29 @@ export function runBattle(
       u.shield = Math.max(0, u.shield);
     }
   };
-  const finishAction = (u: CombatUnit) => {
-    for (const b of u.buffs) b.remainingTurns--;
-    if (u.buffs.some((b) => b.id === 'shield' && b.remainingTurns <= 0)) u.shield = 0;
-    u.buffs = u.buffs.filter((b) => b.remainingTurns > 0);
+  const tickBuffs = (
+    unit: CombatUnit,
+    shouldTick: (b: CombatUnit['buffs'][number]) => boolean,
+  ) => {
+    for (const b of unit.buffs) if (shouldTick(b)) b.remainingTurns--;
+    if (unit.buffs.some((b) => b.id === 'shield' && b.remainingTurns <= 0)) unit.shield = 0;
+    unit.buffs = unit.buffs.filter((b) => b.remainingTurns > 0);
+  };
+  /** 防御/护盾按对方的行动机会计时，先后手变换也不提前失去保护。
+   * 目标控制/破甲按受影响者行动计时；攻击增益只消耗行动开始时已存在的实例，
+   * 本次施放/刷新的自身增益不扣次数。加速在下次先手比较真实使用后单独计时。 */
+  const finishAction = (actor: CombatUnit, atStart: readonly CombatUnit['buffs'][number][]) => {
+    tickBuffs(
+      actor,
+      (b) =>
+        b.id === 'stun' ||
+        b.id === 'armorBreak' ||
+        (b.id === 'attackUp' && atStart.includes(b)),
+    );
+    tickBuffs(
+      actor === player ? enemy : player,
+      (b) => b.id === 'shield' || b.id === 'defense',
+    );
   };
   for (const h of hooks) h.onBattleStart?.(ctx);
   sanitize();
@@ -152,18 +171,21 @@ export function runBattle(
     const speed = (u: CombatUnit) =>
       u.stats.speed * (has(u, 'speedUp') ? rule.speedBuffFactor : 1);
     const order = speed(player) >= speed(enemy) ? [player, enemy] : [enemy, player];
+    // 先锁定本轮行动顺序，再消费这一次加速；不改写已锁定的顺序。
+    for (const unit of [player, enemy]) tickBuffs(unit, (b) => b.id === 'speedUp');
     for (const actor of order) {
       const target = actor === player ? enemy : player;
       if (actor.health <= 0 || target.health <= 0) break;
       for (const h of hooks) h.onTurnStart?.(ctx, actor);
       sanitize();
       if (actor.health <= 0 || target.health <= 0) break;
+      const buffsAtStart = [...actor.buffs];
       const restored = Math.min(actor.stats.qiRecovery, actor.stats.spirit - actor.spirit);
       actor.spirit += restored;
       if (restored > 0) log(actor.id, '自然回神', `回神 +${restored.toFixed(1)}`, 'recover');
       if (has(actor, 'stun')) {
         log(actor.id, '缚灵', '身形受缚，本次行动停滞。', 'control');
-        finishAction(actor);
+        finishAction(actor, buffsAtStart);
         continue;
       }
       const planned = actor.skills.length
@@ -277,7 +299,7 @@ export function runBattle(
           'buff',
         );
       }
-      finishAction(actor);
+      finishAction(actor, buffsAtStart);
     }
     for (const h of hooks) h.onTurnEnd?.(ctx);
     sanitize();

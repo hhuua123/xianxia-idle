@@ -737,54 +737,6 @@ export const useGameStore = create<GameStore>()(
         set({
           player: createInitialPlayerState(),
           neishiView: 'overview',
-          setNeishiView: (neishiView) => set({ neishiView }),
-          skillAction: (command) => {
-            get().advanceClock(Date.now());
-            const player = get().player;
-            let result: GameActionResult<unknown>;
-            switch (command.type) {
-              case 'learn':
-                result = learnSkillFromManual(player, command.instanceId);
-                break;
-              case 'gear':
-                result = equipGear(player, command.instanceId);
-                break;
-              case 'upgrade':
-                result = upgradeSkill(player, command.skillId);
-                break;
-              case 'origin':
-                result = equipOriginSkill(player, command.skillId);
-                break;
-              case 'order':
-                result = setActiveSkillOrder(player, command.ids);
-                break;
-              case 'passive':
-                result = togglePassiveSkill(player, command.skillId);
-                break;
-              case 'unequip':
-                result = unequipGear(player, command.slot);
-                break;
-            }
-            if (!result.ok)
-              return {
-                ok: false,
-                message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
-              };
-            set({
-              player: result.nextState,
-              pills: getInventoryPillCounts(result.nextState),
-            });
-            get().saveLocal();
-            return {
-              ok: true,
-              message:
-                command.type === 'upgrade'
-                  ? '功法精进，重数已提升'
-                  : command.type === 'learn'
-                    ? '功法已悟，收入道藏'
-                    : '配装已更新',
-            };
-          },
           lastSummary: null,
           offlineSummary: null,
           clockAtMs: Date.now(),

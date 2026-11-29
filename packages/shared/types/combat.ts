@@ -54,6 +54,8 @@ export interface CombatUnit {
 }
 export interface CombatBuff {
   id: CombatBuffId;
+  /** 剩余有效机会：防御/护盾按对方行动，眩晕/破甲按持有者行动，
+   * 攻击增益按后续自身行动，加速按后续先手比较；均不在自身施放时预扣。 */
   remainingTurns: number;
   appliedTurn: number;
 }
