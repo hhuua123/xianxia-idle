@@ -1,3 +1,4 @@
+import { syncClient } from '../services/syncClient';
 import {
   getWorldCycleStatus,
   CYCLE_CONFIG,
@@ -154,6 +155,7 @@ export type SectCommand =
   | { type: 'appease'; sectId: SectId; method: AppeasementMethod };
 export interface ActionFeedback {
   ok: boolean;
+  pending?: boolean;
   message: string;
 }
 const ACTION_MESSAGES: Record<string, string> = {
@@ -247,7 +249,11 @@ export type MapCommand =
   | { type: 'sweep'; realmId: string; times: number }
   | { type: 'cityBuy'; itemId: string }
   | { type: 'wandererGift' | 'wandererTrade' }
-  | { type: 'appease'; sectId: SectId; method: 'compensation' | 'intimidation' };
+  | {
+      type: 'appease';
+      sectId: SectId;
+      method: 'compensation' | 'intimidation';
+    };
 export interface MapFeedback extends ActionFeedback {
   detail?: ExploreDetail;
 }
@@ -325,19 +331,30 @@ interface GameStore {
   /** 凡人期测灵根 */
   testRoots: () => {
     ok: boolean;
+    pending?: boolean;
     message: string;
   };
-  upgradeRoot: (element: ElementId) => { ok: boolean; message: string };
+  upgradeRoot: (element: ElementId) => {
+    ok: boolean;
+    pending?: boolean;
+    message: string;
+  };
   upgradeArray: () => {
     ok: boolean;
+    pending?: boolean;
     message: string;
   };
   midBreakthrough: () => {
     ok: boolean;
+    pending?: boolean;
     message: string;
   };
-  realmBreakthrough: (options?: { pillId?: string; pillQuality?: 'normal' | 'patterned' }) => {
+  realmBreakthrough: (options?: {
+    pillId?: string;
+    pillQuality?: 'normal' | 'patterned';
+  }) => {
     ok: boolean;
+    pending?: boolean;
     feedback?: TribulationFeedback;
     message: string;
   };
@@ -351,10 +368,16 @@ export const useGameStore = create<GameStore>()(
       neishiPanel: 'gear',
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
       openSkillLoadout: () =>
-        set({ activeTab: 'inventory', neishiView: 'overview', neishiPanel: 'skills' }),
+        set({
+          activeTab: 'inventory',
+          neishiView: 'overview',
+          neishiPanel: 'skills',
+        }),
       neishiView: 'overview',
       setNeishiView: (neishiView) => set({ neishiView }),
       skillAction: (command) => {
+        const online = syncClient.queue({ kind: 'skill', command });
+        if (online) return online;
         get().advanceClock(Date.now());
         const player = get().player;
         let result: GameActionResult<unknown>;
@@ -402,6 +425,8 @@ export const useGameStore = create<GameStore>()(
         };
       },
       worldAction: (command) => {
+        const online = syncClient.queue({ kind: 'world', command });
+        if (online) return online;
         get().advanceClock(Date.now());
         const p = get().player,
           seed = { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH };
@@ -410,9 +435,13 @@ export const useGameStore = create<GameStore>()(
           if (!r.ok)
             return {
               ok: false,
-              message: ACTION_MESSAGES[r.reason] ?? '本期无法购入，请确认限购、灵石与纳戒容量',
+              message:
+                ACTION_MESSAGES[r.reason] ?? '本期无法购入，请确认限购、灵石与纳戒容量',
             };
-          set({ player: r.nextState, pills: getInventoryPillCounts(r.nextState) });
+          set({
+            player: r.nextState,
+            pills: getInventoryPillCounts(r.nextState),
+          });
           get().saveLocal();
           return {
             ok: true,
@@ -435,7 +464,10 @@ export const useGameStore = create<GameStore>()(
             message:
               ACTION_MESSAGES[r.reason] ?? '条件尚未齐备，请核对门槛、逐层进度与领取记录',
           };
-        set({ player: r.nextState, pills: getInventoryPillCounts(r.nextState) });
+        set({
+          player: r.nextState,
+          pills: getInventoryPillCounts(r.nextState),
+        });
         get().saveLocal();
         return {
           ok: true,
@@ -451,6 +483,7 @@ export const useGameStore = create<GameStore>()(
         };
       },
       debugNextCycle: () => {
+        if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
         get().advanceClock(Date.now());
         const p = clonePlayerState(get().player),
@@ -464,11 +497,17 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
       },
       debugTrialRealm: (realm) => {
+        if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
         get().debugGrowthStart();
         const p = clonePlayerState(get().player);
         if (!realmMeets(p, realm)) {
-          p.realm = { realmId: realm, periodIndex: 0, layer: 1, cultivationMicro: 0 };
+          p.realm = {
+            realmId: realm,
+            periodIndex: 0,
+            layer: 1,
+            cultivationMicro: 0,
+          };
           p.lifespan.base = getRealmConfig(realm).baseLifespan;
         }
         if (p.sect.currentSectId)
@@ -478,12 +517,15 @@ export const useGameStore = create<GameStore>()(
               ? CYCLE_CONFIG.debug.yuanyingRank
               : CYCLE_CONFIG.debug.jindanRank,
           );
-        const coins = p.resources.spiritStone + unitsToMicros(CYCLE_CONFIG.debug.spiritStones);
+        const coins =
+          p.resources.spiritStone + unitsToMicros(CYCLE_CONFIG.debug.spiritStones);
         if (Number.isSafeInteger(coins)) p.resources.spiritStone = coins;
         set({ player: p });
         get().saveLocal();
       },
       growthAction: (command) => {
+        const online = syncClient.queue({ kind: 'growth', command });
+        if (online) return online;
         get().advanceClock(Date.now());
         const p = get().player;
         let result: GameActionResult<unknown>,
@@ -515,7 +557,8 @@ export const useGameStore = create<GameStore>()(
           case 'artifact': {
             const r = feedNatalArtifact(p, command.instanceIds, command.iron);
             result = r;
-            if (r.ok) message = `器灵经验 +${r.detail.experience} · 法宝 ${r.detail.level} 阶`;
+            if (r.ok)
+              message = `器灵经验 +${r.detail.experience} · 法宝 ${r.detail.level} 阶`;
             break;
           }
           case 'refine': {
@@ -552,17 +595,29 @@ export const useGameStore = create<GameStore>()(
             break;
         }
         if (!result.ok)
-          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '当前无法进行此操作' };
-        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+          return {
+            ok: false,
+            message: ACTION_MESSAGES[result.reason] ?? '当前无法进行此操作',
+          };
+        set({
+          player: result.nextState,
+          pills: getInventoryPillCounts(result.nextState),
+        });
         get().saveLocal();
         return { ok: true, message, patterned, failed };
       },
       debugGrowthStart: () => {
+        if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
         get().debugSectStart();
         let p = clonePlayerState(get().player);
         if (!realmMeets(p, 'foundation')) {
-          p.realm = { realmId: 'foundation', periodIndex: 0, layer: 1, cultivationMicro: 0 };
+          p.realm = {
+            realmId: 'foundation',
+            periodIndex: 0,
+            layer: 1,
+            cultivationMicro: 0,
+          };
           p.lifespan.base = getRealmConfig('foundation').baseLifespan;
         }
         p.natalArtifact.unlocked = true;
@@ -570,10 +625,14 @@ export const useGameStore = create<GameStore>()(
           const sect = SECTS.find((s) => p.sect.sectRelations[s.id] !== 'hostile');
           if (sect) p = joinSect(p, sect.id).nextState;
         }
-        if (p.sect.currentSectId && (p.sect.rank ?? 0) < CRAFTING_CONFIG.sectWorkshop.minRank)
+        if (
+          p.sect.currentSectId &&
+          (p.sect.rank ?? 0) < CRAFTING_CONFIG.sectWorkshop.minRank
+        )
           p.sect.rank = CRAFTING_CONFIG.sectWorkshop.minRank;
         for (const id of ['herb', 'iron', 'spiritStone'] as const) {
-          const total = p.resources[id] + unitsToMicros(CRAFTING_CONFIG.debug.resourceUnits);
+          const total =
+            p.resources[id] + unitsToMicros(CRAFTING_CONFIG.debug.resourceUnits);
           if (Number.isSafeInteger(total)) p.resources[id] = total;
         }
         p.spiritQi = Math.max(
@@ -591,6 +650,8 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
       },
       mapAction: (command) => {
+        const online = syncClient.queue({ kind: 'map', command });
+        if (online) return online;
         get().advanceClock(Date.now());
         const player = get().player,
           seed = { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH };
@@ -661,8 +722,14 @@ export const useGameStore = create<GameStore>()(
             break;
         }
         if (!result.ok)
-          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作' };
-        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+          return {
+            ok: false,
+            message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
+          };
+        set({
+          player: result.nextState,
+          pills: getInventoryPillCounts(result.nextState),
+        });
         get().saveLocal();
         if (detail) {
           const income = detail.reward.spiritStones
@@ -676,13 +743,18 @@ export const useGameStore = create<GameStore>()(
         return { ok: true, message, detail };
       },
       debugCrossDay: () => {
+        if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
         get().advanceClock(Date.now());
         const player = get().player;
-        set({ player: applyDailyStaminaReset(player, player.stamina.lastResetDayKey + 1) });
+        set({
+          player: applyDailyStaminaReset(player, player.stamina.lastResetDayKey + 1),
+        });
         get().saveLocal();
       },
       sectAction: (command) => {
+        const online = syncClient.queue({ kind: 'sect', command });
+        if (online) return online;
         get().advanceClock(Date.now());
         const player = advanceSectDay(get().player, Math.floor(Date.now() / 1000));
         let result: GameActionResult<unknown>,
@@ -752,6 +824,8 @@ export const useGameStore = create<GameStore>()(
         return { ok: true, message };
       },
       lockItem: (id) => {
+        const online = syncClient.queue({ kind: 'lockItem', instanceId: id });
+        if (online) return online;
         const result = toggleItemLock(get().player, id);
         if (!result.ok)
           return {
@@ -769,6 +843,8 @@ export const useGameStore = create<GameStore>()(
         };
       },
       sellInventory: (quality) => {
+        const online = syncClient.queue({ kind: 'sell', quality });
+        if (online) return online;
         get().advanceClock(Date.now());
         const result = batchSellByQuality(get().player, quality);
         if (!result.ok)
@@ -787,6 +863,7 @@ export const useGameStore = create<GameStore>()(
         };
       },
       debugSectStart: () => {
+        if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
         get().advanceClock(Date.now());
         let player = clonePlayerState(get().player);
@@ -833,7 +910,10 @@ export const useGameStore = create<GameStore>()(
           get().advanceClock(now);
         } else
           set({
-            player: applyDailyStaminaReset(get().player, getMapDayKey(Math.floor(now / 1000))),
+            player: applyDailyStaminaReset(
+              get().player,
+              getMapDayKey(Math.floor(now / 1000)),
+            ),
             clockAtMs: now,
             booted: true,
           });
@@ -841,9 +921,16 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
       },
       advanceClock: (nowMs) => {
+        if (syncClient.isOnline()) {
+          if (!syncClient.getSnapshot().authenticated) return;
+          nowMs = syncClient.now();
+        }
         const current = get();
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
-        const elapsed = accumulateWholeSeconds(current.pendingMs, nowMs - current.clockAtMs);
+        const elapsed = accumulateWholeSeconds(
+          current.pendingMs,
+          nowMs - current.clockAtMs,
+        );
         const result = applyTimeTick(current.player, elapsed.wholeSeconds);
         result.nextState = applyDailyStaminaReset(
           result.nextState,
@@ -861,6 +948,7 @@ export const useGameStore = create<GameStore>()(
         });
       },
       saveLocal: () => {
+        if (syncClient.isOnline()) return;
         const state = get();
         const error = writeLocalSave({
           player: state.player,
@@ -872,7 +960,9 @@ export const useGameStore = create<GameStore>()(
         if (error && state.storageMessage !== error) set({ storageMessage: error });
       },
       simulateOffline: (seconds) => {
-        if (!import.meta.env.DEV || ![7200, 21600, 86400, 259200].includes(seconds)) return;
+        if (syncClient.isOnline()) return;
+        if (!import.meta.env.DEV || ![7200, 21600, 86400, 259200].includes(seconds))
+          return;
         get().advanceClock(Date.now());
         const result = applyTimeTick(get().player, seconds);
         set({
@@ -884,21 +974,35 @@ export const useGameStore = create<GameStore>()(
       },
       dismissOffline: () => set({ offlineSummary: null }),
       assign: (id, delta) => {
+        const online = syncClient.queue({
+          kind: 'assign',
+          facility: id,
+          amount: get().player.caveServants[id] + delta,
+        });
+        if (online) return online.message;
         get().advanceClock(Date.now());
         const state = get(),
-          result = assignServants(state.player, id, state.player.caveServants[id] + delta);
+          result = assignServants(
+            state.player,
+            id,
+            state.player.caveServants[id] + delta,
+          );
         if (!result.ok) return '分配未变：请检查设施上限与闲置灵仆';
         set({ player: result.nextState });
         get().saveLocal();
         return '灵仆分配已更新';
       },
       balance: () => {
+        const online = syncClient.queue({ kind: 'balance' });
+        if (online) return online.message;
         get().advanceClock(Date.now());
         set({ player: autoBalanceFood(get().player).nextState });
         get().saveLocal();
         return '已配平灵粮，设施恢复运转';
       },
       preset: (id) => {
+        const online = syncClient.queue({ kind: 'preset', id });
+        if (online) return online.message;
         get().advanceClock(Date.now());
         const result = applyCavePreset(get().player, id);
         if (!result.ok) return '未找到经营方案';
@@ -907,14 +1011,25 @@ export const useGameStore = create<GameStore>()(
         return '经营方案已应用';
       },
       upgradeFacility: (id) => {
+        const online = syncClient.queue({
+          kind: 'upgradeFacility',
+          facility: id,
+        });
+        if (online) return online.message;
         get().advanceClock(Date.now());
         const result = upgradeCaveFacility(get().player, id);
-        if (!result.ok) return result.reason === 'max_level' ? '设施已满级' : '升级材料不足';
+        if (!result.ok)
+          return result.reason === 'max_level' ? '设施已满级' : '升级材料不足';
         set({ player: result.nextState });
         get().saveLocal();
         return '设施升级完成，产速已提升';
       },
       refineAll: () => {
+        const online = syncClient.queue({
+          kind: 'refineOre',
+          amount: Math.floor(resourceUnits(get().player.resources.rawOre)),
+        });
+        if (online) return online.message;
         get().advanceClock(Date.now());
         const state = get(),
           amount = Math.floor(resourceUnits(state.player.resources.rawOre));
@@ -927,7 +1042,8 @@ export const useGameStore = create<GameStore>()(
           DEV_KEY_HIGH,
           state.devNonce,
         );
-        if (!result.ok || !result.detail) return '至少需要一颗完整原石，或随机操作序号已用尽';
+        if (!result.ok || !result.detail)
+          return '至少需要一颗完整原石，或随机操作序号已用尽';
         set({ player: result.nextState, devNonce: state.devNonce + amount });
         get().saveLocal();
         return result.detail.marrowCount > 0
@@ -935,6 +1051,12 @@ export const useGameStore = create<GameStore>()(
           : `精炼原石 ${amount} 颗，获得灵石 ${result.detail.spiritStonesGained}`;
       },
       chooseEncounter: (id, choice) => {
+        const online = syncClient.queue({
+          kind: 'encounter',
+          instanceId: id,
+          choiceIndex: choice,
+        });
+        if (online) return online.message;
         get().advanceClock(Date.now());
         const result = resolveEncounterChoice(get().player, id, choice, DEV_KEY_LOW);
         if (!result.ok || !result.detail) return '机缘已处理或选择无效，请重新查看';
@@ -945,7 +1067,9 @@ export const useGameStore = create<GameStore>()(
           ([key, value]) => `${RESOURCE_LABELS[key]} +${resourceUnits(value)}`,
         );
         if (detail.cultivationGainedMicro)
-          gains.push(`修为 +${detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT}`);
+          gains.push(
+            `修为 +${detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT}`,
+          );
         if (detail.buff)
           gains.push(
             `修炼效率 ×${detail.buff.efficiencyRate}，持续 ${detail.buff.durationSeconds / 60} 分钟（覆盖刷新）`,
@@ -953,6 +1077,7 @@ export const useGameStore = create<GameStore>()(
         return `${detail.resultText} ${gains.length ? gains.join('；') : '当前修为已满，收益封存。'}`;
       },
       grantPills: () => {
+        if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
         let player = get().player;
         for (const pill of [...BREAKTHROUGH_PILLS, ...LONGEVITY_PILLS]) {
@@ -969,6 +1094,16 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
       },
       takeLongevity: () => {
+        if (syncClient.isOnline()) {
+          const p = get().player,
+            pill = LONGEVITY_PILLS.find((x) => x.realmId === p.realm.realmId),
+            item = p.inventory.find((i) => i.itemId === pill?.id && !i.locked);
+          if (!item) return '同境界延寿丹不足';
+          return syncClient.queue({
+            kind: 'growth',
+            command: { type: 'usePill', instanceId: item.instanceId },
+          })!.message;
+        }
         get().advanceClock(Date.now());
         const state = get(),
           pill = LONGEVITY_PILLS.find((p) => p.realmId === state.player.realm.realmId)!;
@@ -1000,6 +1135,8 @@ export const useGameStore = create<GameStore>()(
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
       testRoots: () => {
+        const online = syncClient.queue({ kind: 'testRoots' });
+        if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();
         const result = testSpiritRoots(player, DEV_KEY_LOW, DEV_KEY_HIGH);
@@ -1016,7 +1153,9 @@ export const useGameStore = create<GameStore>()(
         }
         set({ player: result.nextState });
         get().saveLocal();
-        const affinityNames = result.detail.affinity.map((el) => ELEMENT_NAMES[el]).join('、');
+        const affinityNames = result.detail.affinity
+          .map((el) => ELEMENT_NAMES[el])
+          .join('、');
         return {
           ok: true,
           message: `测得先天亲和：${affinityNames} —— ${result.detail.fateRemark}`,
@@ -1024,6 +1163,8 @@ export const useGameStore = create<GameStore>()(
       },
 
       upgradeRoot: (element) => {
+        const online = syncClient.queue({ kind: 'upgradeRoot', element });
+        if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();
         const result = upgradeSpiritRoot(player, element);
@@ -1051,6 +1192,8 @@ export const useGameStore = create<GameStore>()(
       },
 
       upgradeArray: () => {
+        const online = syncClient.queue({ kind: 'upgradeArray' });
+        if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();
         const result = upgradeSpiritArray(player);
@@ -1073,6 +1216,8 @@ export const useGameStore = create<GameStore>()(
       },
 
       midBreakthrough: () => {
+        const online = syncClient.queue({ kind: 'midBreakthrough' });
+        if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();
         const result = attemptMidStageBreakthrough(player);
@@ -1085,6 +1230,11 @@ export const useGameStore = create<GameStore>()(
       },
 
       realmBreakthrough: (options) => {
+        const online = syncClient.queue({
+          kind: 'realmBreakthrough',
+          ...options,
+        });
+        if (online) return online;
         get().advanceClock(Date.now());
         const { player, devNonce } = get();
         // 演示壳本地派生 roll（Phase 4 由服务端权威生成并持久化）
@@ -1116,7 +1266,9 @@ export const useGameStore = create<GameStore>()(
           };
         }
         const finalPlayer =
-          pillKey && result.detail?.kind === 'realm-tribulation' && result.detail.pillUsedId
+          pillKey &&
+          result.detail?.kind === 'realm-tribulation' &&
+          result.detail.pillUsedId
             ? consumePill(result.nextState, pillKey)
             : result.nextState;
         set({
@@ -1149,6 +1301,7 @@ export const useGameStore = create<GameStore>()(
       },
 
       resetPlayer: () => {
+        if (syncClient.isOnline()) return;
         allowSaveReset();
         set({
           player: createInitialPlayerState(),

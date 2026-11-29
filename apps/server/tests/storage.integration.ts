@@ -1,0 +1,253 @@
+import assert from 'node:assert/strict';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { resolve } from 'node:path';
+import { PrismaClient, Prisma } from '@prisma/client';
+import Redis from 'ioredis';
+import * as g from '@xianxia/shared';
+import { buildApp } from '../src/app';
+import { PrismaStorage } from '../src/services/prismaStorage';
+import { RedisSyncLock } from '../src/services/redisLock';
+import { initialSave, SyncService } from '../src/services/sync';
+
+/** Explicit test URLs only. Each run migrates and drops its own random schema. */
+async function main() {
+  if (!process.env.PG_TEST_URL || !process.env.REDIS_TEST_URL)
+    throw new Error('Set PG_TEST_URL and REDIS_TEST_URL to isolated test services');
+  const schema = `xianxia_t41_${randomUUID().replaceAll('-', '')}`;
+  const url = new URL(process.env.PG_TEST_URL);
+  url.searchParams.set('schema', schema);
+  const admin = new PrismaClient({ datasourceUrl: process.env.PG_TEST_URL });
+  const db = new PrismaClient({ datasourceUrl: url.toString() });
+  const redis = new Redis(process.env.REDIS_TEST_URL, { maxRetriesPerRequest: 1 });
+  const storage = new PrismaStorage(db),
+    locks = new RedisSyncLock(redis);
+  const start = 1800000000000;
+  let now = start,
+    createdSchema = false;
+  const app = await buildApp({
+    storage,
+    locks,
+    jwtSecret: randomBytes(32).toString('hex'),
+    now: () => now,
+  });
+  const keys = new Set<string>();
+  const make = async (name: string) => {
+    const save = initialSave(now);
+    save.state = g.addItem(save.state, 'longevity_mortal', 2).nextState;
+    const user = (await storage.createUser(name, 'unused-integration-fixture-hash', save))!;
+    keys.add(`lock:sync:${user.id}`);
+    return user;
+  };
+  const consume = (p: g.PlayerState): g.ClientAction[] => [
+    { kind: 'growth', command: { type: 'usePill', instanceId: p.inventory[0].instanceId } },
+  ];
+  try {
+    await admin.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
+    createdSchema = true;
+    await new Promise<void>((resolveRun, reject) => {
+      const child = spawn('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
+        cwd: resolve(__dirname, '..'),
+        env: { ...process.env, DATABASE_URL: url.toString() },
+        stdio: 'ignore',
+      });
+      child.once('error', reject);
+      child.once('exit', (code) =>
+        code === 0
+          ? resolveRun()
+          : reject(new Error(`Isolated schema migration failed (exit ${code})`)),
+      );
+    });
+    const current = await db.$queryRaw<{ schema: string }[]>`SELECT current_schema() AS schema`;
+    assert.equal(current[0].schema, schema);
+    console.log('PASS isolated PostgreSQL migration');
+
+    const auth = await app.inject({
+      method: 'POST',
+      url: '/api/auth/register',
+      payload: { username: 'integration_hero', password: 'integration-disposable-password' },
+    });
+    assert.equal(auth.statusCode, 200);
+    const user = auth.json().user as { id: string };
+    keys.add(`lock:sync:${user.id}`);
+    const headers = {
+      authorization: `Bearer ${auth.json().token}`,
+      'content-type': 'application/json',
+    };
+    const before = await storage.getSave(user.id);
+    const request = (body: unknown) =>
+      app.inject({ method: 'POST', url: '/api/sync', headers, payload: JSON.stringify(body) });
+    assert.ok((await storage.getUser(user.id))!.passwordHash.startsWith('$2b$12$'));
+    assert.ok(!auth.body.includes('passwordHash'));
+    for (const extra of [
+      { state: {} },
+      { serverNow: now + 30 * 86400000 },
+      { pendingMs: 999 },
+      { actions: [{ kind: 'realmBreakthrough', authoritativeRoll: 0 }] },
+    ]) {
+      const r = await request({ baseVersion: 1, actions: [], ...extra });
+      assert.equal(r.statusCode, 422);
+      assert.deepEqual(r.json().state, before.state);
+      assert.ok(!r.body.includes(before.rngSeed));
+    }
+    assert.equal(await db.antiCheatFlag.count({ where: { userId: user.id } }), 4);
+    assert.deepEqual(await storage.getSave(user.id), before);
+    console.log('PASS private seed / password hash isolation and persisted anti-cheat flags');
+
+    now = start - 10000;
+    assert.equal(
+      (await request({ baseVersion: 1, actions: [] })).json().tickSummary.appliedSeconds,
+      0,
+    );
+    now = start + 30 * 86400000;
+    const capped = await request({ baseVersion: 2, actions: [] });
+    assert.equal(capped.json().tickSummary.appliedSeconds, 86400);
+    assert.equal(capped.json().state.age - before.state.age, 12);
+    console.log('PASS server clock rollback and 24h cap');
+
+    now = start;
+    const service = new SyncService(storage, locks, () => now);
+    const concurrent = await make('concurrent'),
+      cs = await storage.getSave(concurrent.id);
+    now += 600;
+    const results = await Promise.all(
+      Array.from({ length: 32 }, () =>
+        service.sync(concurrent.id, { baseVersion: 1, actions: consume(cs.state) }),
+      ),
+    );
+    assert.equal(results.filter((r) => r.status === 200).length, 1);
+    assert.ok(results.every((r) => [200, 409, 423].includes(r.status)));
+    const saved = await storage.getSave(concurrent.id);
+    assert.equal(saved.state.inventory[0].quantity, 1);
+    assert.equal(saved.version, 2);
+    assert.equal(saved.nonce, 1n);
+    assert.equal(saved.pendingMs, 600);
+    assert.equal(await db.actionLog.count({ where: { userId: concurrent.id } }), 1);
+    console.log('PASS 32 concurrent requests commit exactly once');
+
+    now = start;
+    const expired = await make('expired_lease'),
+      es = await storage.getSave(expired.id);
+    let reads = 0;
+    let release!: () => void;
+    const barrier = new Promise<void>((r) => {
+      release = r;
+    });
+    const racing = new Proxy(storage, {
+      get(target, prop) {
+        if (prop === 'getSave')
+          return async (id: string) => {
+            const s = await target.getSave(id);
+            if (++reads === 8) release();
+            await barrier;
+            return s;
+          };
+        const value: unknown = Reflect.get(target, prop);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const cas = new SyncService(
+      racing,
+      { acquire: async () => 'lost-lease', release: async () => {} },
+      () => now,
+    );
+    const competed = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        cas.sync(expired.id, { baseVersion: 1, actions: consume(es.state) }),
+      ),
+    );
+    assert.equal(competed.filter((r) => r.status === 200).length, 1);
+    assert.equal(competed.filter((r) => r.status === 409).length, 7);
+    assert.equal((await storage.getSave(expired.id)).state.inventory[0].quantity, 1);
+    assert.equal(await db.actionLog.count({ where: { userId: expired.id } }), 1);
+    console.log('PASS real PostgreSQL CAS after simulated lease loss');
+
+    await db.$executeRawUnsafe(
+      "CREATE FUNCTION review_fail_insert() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'integration_forced_failure'; END; $$ LANGUAGE plpgsql",
+    );
+    for (const table of ['action_logs', 'save_snapshots']) {
+      now = start;
+      const u = await make(`rollback_${table}`);
+      now += 600;
+      await service.sync(u.id, { baseVersion: 1, actions: [] });
+      const original = await storage.getSave(u.id);
+      await db.$executeRawUnsafe(
+        `CREATE TRIGGER fail_insert BEFORE INSERT ON "${table}" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()`,
+      );
+      try {
+        now += 86400000;
+        await assert.rejects(() =>
+          service.sync(u.id, {
+            baseVersion: original.version,
+            actions: consume(original.state),
+          }),
+        );
+        assert.deepEqual(await storage.getSave(u.id), original);
+        assert.equal(await db.actionLog.count({ where: { userId: u.id } }), 0);
+        assert.equal(await db.saveSnapshot.count({ where: { userId: u.id } }), 0);
+        assert.equal(await redis.get(`lock:sync:${u.id}`), null);
+      } finally {
+        await db.$executeRawUnsafe(`DROP TRIGGER fail_insert ON "${table}"`);
+      }
+    }
+    console.log(
+      'PASS audit/snapshot failure rolls back save, version, nonce and time remainder',
+    );
+
+    now = start;
+    const time = await make('time_partition');
+    let applied = 0;
+    for (let i = 1; i <= 100; i++) {
+      now = start + i * 600;
+      const r = await service.sync(time.id, { baseVersion: i, actions: [] });
+      assert.equal(r.status, 200);
+      applied += r.body.tickSummary!.appliedSeconds;
+      assert.equal((await storage.getSave(time.id)).pendingMs, (i * 600) % 1000);
+    }
+    assert.equal(applied, 60);
+    const final = await storage.getSave(time.id);
+    const expected = g.applyTimeTick(initialSave(start).state, 60).nextState;
+    // JSONB驱动可能规整末位浮点数；比较引擎的整数秒轴而非十进制尾数。
+    assert.equal(g.gameAgeSeconds(final.state.age), g.gameAgeSeconds(expected.age));
+    assert.deepEqual(final.state.realm, expected.realm);
+    assert.equal(final.pendingMs, 0);
+    for (const pendingMs of [-1, 1000])
+      await assert.rejects(() =>
+        db.save.update({ where: { userId: time.id }, data: { pendingMs } }),
+      );
+    assert.deepEqual(await storage.getSave(time.id), final);
+    // Omitting the new column still gets a safe zero default (legacy creation path).
+    const legacy = await db.user.create({
+      data: {
+        username: 'legacy_default',
+        passwordHash: 'unused',
+        save: {
+          create: {
+            stateJson: JSON.parse(
+              JSON.stringify(initialSave(start).state),
+            ) as Prisma.InputJsonValue,
+            lastSyncAt: new Date(start),
+            rngSeed: randomBytes(32).toString('hex'),
+          },
+        },
+      },
+    });
+    assert.equal((await storage.getSave(legacy.id)).pendingMs, 0);
+    console.log('PASS 100x600ms = 60s, remainder range constraint and migration default');
+  } finally {
+    await app.close();
+    await db.$disconnect();
+    for (const key of keys) await redis.del(key);
+    redis.disconnect();
+    if (createdSchema) await admin.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);
+    await admin.$disconnect();
+  }
+}
+main().catch((error: unknown) => {
+  if (error instanceof assert.AssertionError) console.error(error);
+  else console.error(error instanceof Error ? error.name : 'unknown error');
+  console.error(
+    'PostgreSQL/Redis integration failed; check isolated services and assertion output.',
+  );
+  process.exitCode = 1;
+});

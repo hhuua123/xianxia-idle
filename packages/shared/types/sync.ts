@@ -1,0 +1,141 @@
+import { z } from 'zod';
+import { SECT_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
+import { ITEM_QUALITY_IDS } from '../engine/itemConfig';
+import type { TickSummary } from '../engine/tickEngine';
+const id = z.string().min(1).max(100),
+  int = z.number().int().min(0).max(1_000_000),
+  instance = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  sectId = z.enum(SECT_IDS),
+  slot = z.enum(EQUIPMENT_SLOT_IDS);
+const method = z.enum(['compensation', 'intimidation']);
+const action = <K extends string, T extends z.ZodRawShape>(type: K, shape: T) =>
+  z.strictObject({ type: z.literal(type), ...shape });
+// Strict objects reject client state, clock, seed and claimed random outcomes at every level.
+const sect = z.discriminatedUnion('type', [
+  action('join', { sectId }),
+  action('promote', {}),
+  action('salary', {}),
+  action('bounty', { bountyId: id }),
+  action('preach', {}),
+  action('buy', { sectId, itemId: id }),
+  action('betray', {}),
+  action('appease', { sectId, method }),
+]);
+const skill = z.discriminatedUnion('type', [
+  action('learn', { instanceId: instance }),
+  action('gear', { instanceId: instance }),
+  action('upgrade', { skillId: id }),
+  action('passive', { skillId: id }),
+  action('origin', { skillId: id.nullable() }),
+  action('order', { ids: z.array(id).max(6) }),
+  action('unequip', { slot }),
+]);
+const growth = z.discriminatedUnion('type', [
+  action('craft', { recipeId: id, useSectFire: z.boolean() }),
+  action('enhance', { slot }),
+  action('artifact', { instanceIds: z.array(instance).max(500), iron: int }),
+  action('refine', { materialId: id, batches: int.min(1) }),
+  action('donate', { materialId: id, amount: int.min(1) }),
+  action('contract', { instanceId: instance }),
+  action('usePill', { instanceId: instance }),
+  action('companions', { ids: z.array(id).max(2) }),
+  action('feedCompanion', { companionId: id, pillInstanceId: instance }),
+]);
+const map = z.discriminatedUnion('type', [
+  action('move', { roomId: id }),
+  action('explore', { realmId: id }),
+  action('choice', { choiceIndex: int.max(1) }),
+  action('chest', { realmId: id, milestone: int }),
+  action('sweep', { realmId: id, times: int.min(1).max(80) }),
+  action('cityBuy', { itemId: id }),
+  action('wandererGift', {}),
+  action('wandererTrade', {}),
+  action('appease', { sectId, method }),
+]);
+const world = z.discriminatedUnion('type', [
+  action('forbidden', { floor: int.min(1).max(6) }),
+  action('tower', { floor: int.min(1).max(20) }),
+  action('arena', { sectId }),
+  action('fair', { itemId: id }),
+  action('towerSalary', {}),
+  action('portal', {}),
+]);
+const facility = z.enum(['farm', 'forest', 'mine', 'garden', 'vein']);
+export const clientActionSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('sect'), command: sect }),
+  z.strictObject({ kind: z.literal('skill'), command: skill }),
+  z.strictObject({ kind: z.literal('growth'), command: growth }),
+  z.strictObject({ kind: z.literal('map'), command: map }),
+  z.strictObject({ kind: z.literal('world'), command: world }),
+  z.strictObject({ kind: z.literal('testRoots') }),
+  z.strictObject({ kind: z.literal('midBreakthrough') }),
+  z.strictObject({
+    kind: z.literal('realmBreakthrough'),
+    pillId: id.optional(),
+    pillQuality: z.enum(['normal', 'patterned']).optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('upgradeRoot'),
+    element: z.enum(['metal', 'wood', 'water', 'fire', 'earth']),
+  }),
+  z.strictObject({ kind: z.literal('upgradeArray') }),
+  z.strictObject({
+    kind: z.literal('assign'),
+    facility,
+    amount: int.max(1000),
+  }),
+  z.strictObject({ kind: z.literal('balance') }),
+  z.strictObject({
+    kind: z.literal('preset'),
+    id: z.enum(['balanced', 'array_focus', 'herb_focus']),
+  }),
+  z.strictObject({ kind: z.literal('upgradeFacility'), facility }),
+  z.strictObject({ kind: z.literal('refineOre'), amount: int.min(1) }),
+  z.strictObject({
+    kind: z.literal('encounter'),
+    instanceId: instance,
+    choiceIndex: int.max(1),
+  }),
+  z.strictObject({ kind: z.literal('lockItem'), instanceId: instance }),
+  z.strictObject({
+    kind: z.literal('sell'),
+    quality: z.enum(ITEM_QUALITY_IDS),
+  }),
+]);
+export type ClientAction = z.infer<typeof clientActionSchema>;
+export const syncRequestSchema = z.strictObject({
+  baseVersion: z
+    .number()
+    .int()
+    .min(1)
+    .max(Number.MAX_SAFE_INTEGER - 1),
+  actions: z.array(clientActionSchema).max(100),
+});
+export interface SyncResponse {
+  version: number;
+  serverNow: number;
+  /** 服务端已结算时间保留的毫秒余量；旧响应缺省为0。请求不接受此字段。 */
+  pendingMs?: number;
+  state: PlayerState;
+  tickSummary?: TickSummary;
+  actionResults: unknown[];
+  message?: string;
+}
+export const SYNC_INTERVAL_MS = 360000;
+/** 只检查心跳是否到期，不是网络请求间隔。 */
+export const SYNC_HEARTBEAT_POLL_MS = 10000;
+/** 自动故障重试：6/12/24分钟，之后最多每30分钟一次。 */
+export const SYNC_RETRY_MAX_MS = 30 * 60000;
+/** Random/valuable actions never receive a speculative success result. */
+export function requiresImmediateSync(a: ClientAction): boolean {
+  return ![
+    'assign',
+    'balance',
+    'preset',
+    'upgradeFacility',
+    'upgradeRoot',
+    'upgradeArray',
+    'lockItem',
+    'skill',
+  ].includes(a.kind);
+}

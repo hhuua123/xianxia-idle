@@ -1,0 +1,245 @@
+import { it, expect } from 'vitest';
+import { SyncClient, SESSION_KEY } from '../services/syncClient';
+import {
+  createInitialPlayerState,
+  SYNC_INTERVAL_MS,
+  type PlayerState,
+  type SyncResponse,
+} from '@xianxia/shared';
+function fixture() {
+  let mono = 0,
+    epoch = 1800000000000;
+  const memory = new Map<string, string>();
+  let player = createInitialPlayerState();
+  const requests: { url: string; body: unknown }[] = [];
+  const storage = {
+    getItem: (k: string) => memory.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      memory.set(k, v);
+    },
+    removeItem: (k: string) => {
+      memory.delete(k);
+    },
+  };
+  let version = 1;
+  let responsePendingMs: number | undefined;
+  let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' = 'ok';
+  const fetcher: typeof fetch = async (url, opts) => {
+    const body = JSON.parse(opts!.body as string);
+    requests.push({ url: String(url), body });
+    if (String(url).includes('/auth/'))
+      return Response.json({
+        token: 'test',
+        user: { id: body.username === 'other' ? 'u2' : 'u1', username: body.username },
+        version,
+      });
+    if (mode === 'offline') throw new Error('offline');
+    const state = { ...createInitialPlayerState(), version: ++version };
+    if (mode === 'lost') {
+      mode = 'conflict';
+      throw new Error('lost response');
+    }
+    return Response.json(
+      {
+        version,
+        serverNow: 1800000000000 + mono,
+        pendingMs: responsePendingMs,
+        state,
+        actionResults: [],
+        message: '已恢复权威存档',
+      } satisfies SyncResponse,
+      { status: mode === 'conflict' ? 409 : mode === 'reject' ? 422 : 200 },
+    );
+  };
+  const client = new SyncClient(
+    storage,
+    fetcher,
+    () => epoch,
+    () => mono,
+  );
+  const applied: SyncResponse[] = [];
+  client.attach({
+    getPlayer: () => player,
+    apply: (p, r) => {
+      player = p;
+      if (r) applied.push(r);
+    },
+    local: () => {
+      player = createInitialPlayerState();
+    },
+  });
+  return {
+    client,
+    requests,
+    memory,
+    storage,
+    get player() {
+      return player;
+    },
+    applied,
+    setMono: (v: number) => {
+      mono = v;
+    },
+    setEpoch: (v: number) => {
+      epoch = v;
+    },
+    setMode: (v: typeof mode) => {
+      mode = v;
+    },
+    fetcher,
+    setPendingMs: (v: number) => {
+      responsePendingMs = v;
+    },
+  };
+}
+it('30分钟正常挂机只有6次同步，每秒视觉推演与排队不产生网络', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  for (let second = 1; second <= 1800; second++) {
+    f.setMono(second * 1000);
+    f.client.now();
+    f.client.heartbeat();
+    await Promise.resolve();
+    await Promise.resolve();
+  }
+  await f.client.syncNow();
+  expect(f.requests.filter((r) => r.url === '/api/sync')).toHaveLength(6);
+});
+it('低价值操作本地预演+持久队列，手动同步请求只含版本与动作', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  const count = f.requests.length;
+  expect(f.client.queue({ kind: 'preset', id: 'balanced' })?.ok).toBe(true);
+  expect(f.requests).toHaveLength(count);
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toHaveLength(1);
+  await f.client.syncNow();
+  const body = f.requests.at(-1)!.body;
+  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion']);
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([]);
+});
+it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  const roots = f.player.spiritRoots;
+  expect(f.client.queue({ kind: 'testRoots' })?.ok).toBe(true);
+  expect(f.player.spiritRoots).toEqual(roots);
+  expect(f.client.queue({ kind: 'testRoots' })?.ok).toBe(false);
+  await f.client.syncNow();
+  expect((f.requests.at(-1)!.body as { actions: unknown[] }).actions).toEqual([
+    { kind: 'testRoots' },
+  ]);
+});
+it('网络失败队列不丢，响应丢失后409纠偏不重复消费', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  f.setMode('offline');
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().pending).toBe(1);
+  const before = f.requests.at(-1)!.body;
+  f.setMode('lost');
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().pending).toBe(1);
+  await f.client.syncNow();
+  expect(f.requests.at(-1)!.body).toEqual(before);
+  expect(f.client.getSnapshot().pending).toBe(0);
+  expect(f.client.getSnapshot().message).toContain('权威');
+});
+it('422恢复服务器状态并撤销被拒批次；客户端快进30天不会改变预测时间轴', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  const anchor = f.client.now();
+  f.setEpoch(anchor + 30 * 86400000);
+  f.setMono(1000);
+  expect(f.client.now()).toBe(anchor + 1000);
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  f.setMode('reject');
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().pending).toBe(0);
+  expect(f.player.caveServants).toEqual(createInitialPlayerState().caveServants);
+});
+it('StrictMode重复恢复只有一次同步，重载保留待提交动作和baseVersion', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
+  const client = new SyncClient(
+    f.storage,
+    f.fetcher,
+    () => 0,
+    () => 0,
+  );
+  client.attach({
+    getPlayer: () => f.player,
+    apply: () => {},
+    local: () => {},
+  });
+  const n = f.requests.length;
+  client.restore();
+  client.restore();
+  await client.syncNow();
+  expect(f.requests.length - n).toBe(1);
+  expect(f.requests.at(-1)!.body).toEqual({
+    baseVersion: saved.version,
+    actions: saved.pendingActions,
+  });
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!).version).toBeGreaterThan(saved.version);
+});
+it('退出不丢待同步操作；已保存退出回到本地，在线队列与本地存档分离', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  f.memory.set('xianxia-local-save-v1', 'local-backup');
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  expect(() => f.client.logout()).toThrow();
+  await f.client.syncNow();
+  f.client.logout();
+  expect(f.memory.get('xianxia-local-save-v1')).toBe('local-backup');
+  expect(f.memory.has(SESSION_KEY)).toBe(false);
+  expect(f.client.isOnline()).toBe(false);
+});
+it('登录后首次拉取失败时冻结操作，手动重试成功才启用云端进度', async () => {
+  const f = fixture();
+  f.setMode('offline');
+  await f.client.authenticate('login', 'hero', 'password');
+  expect(f.client.getSnapshot().authenticated).toBe(false);
+  expect(f.client.queue({ kind: 'testRoots' })?.ok).toBe(false);
+  f.setMode('ok');
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().authenticated).toBe(true);
+});
+it('切换账号不能覆盖当前账号尚未提交的持久队列', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  const before = f.memory.get(SESSION_KEY);
+  await expect(f.client.authenticate('login', 'other', 'password')).rejects.toThrow('待同步');
+  expect(f.memory.get(SESSION_KEY)).toBe(before);
+  expect(f.client.getSnapshot().username).toBe('hero');
+});
+it('云端提交后缓存写入失败，仍应用权威结果且不重复本地消费', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  f.storage.setItem = () => {
+    throw new Error('quota exceeded');
+  };
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().pending).toBe(0);
+  expect(f.client.getSnapshot().message).toContain('云端已保存');
+  expect(f.player).toEqual(f.applied.at(-1)!.state);
+});
+
+it.each([-1, 1000, 0.5])(
+  '服务端回执余量%s非法时不应用状态或清空待提交队列',
+  async (pendingMs) => {
+    const f = fixture();
+    await f.client.authenticate('login', 'hero', 'password');
+    f.client.queue({ kind: 'preset', id: 'balanced' });
+    const applied = f.applied.length;
+    f.setPendingMs(pendingMs);
+    await f.client.syncNow();
+    expect(f.client.getSnapshot().pending).toBe(1);
+    expect(f.applied).toHaveLength(applied);
+    expect(f.client.getSnapshot().message).toContain('回执异常');
+  },
+);

@@ -127,7 +127,7 @@ export function CultivationScene() {
             onClick={() => {
               const result = testRoots();
               setToast(result.message);
-              if (result.ok) floatText('灵根已明', 'gold');
+              if (result.ok && !result.pending) floatText('灵根已明', 'gold');
             }}
           >
             测灵根 · 窥探天机
@@ -141,7 +141,7 @@ export function CultivationScene() {
             onClick={() => {
               const result = midBreakthrough();
               setToast(result.message);
-              if (result.ok) floatText('破境成功', 'gold');
+              if (result.ok && !result.pending) floatText('破境成功', 'gold');
             }}
           >
             破境 · {realm.periodNames[player.realm.periodIndex]} →{' '}
@@ -158,7 +158,7 @@ export function CultivationScene() {
               onClick={() => {
                 const result = realmBreakthrough();
                 setToast(result.message);
-                if (result.ok) floatText('引气入体', 'gold');
+                if (result.ok && !result.pending) floatText('引气入体', 'gold');
               }}
             >
               {untested ? '引气入体（须先测灵根）' : '引气入体 · 拜入修行'}

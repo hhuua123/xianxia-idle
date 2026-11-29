@@ -1,0 +1,64 @@
+import { randomUUID } from 'node:crypto';
+import type {
+  Storage,
+  SyncLock,
+  SaveRecord,
+  UserRecord,
+  Audit,
+} from '../src/services/storage';
+export class MemoryStorage implements Storage {
+  users = new Map<string, UserRecord>();
+  saves = new Map<string, SaveRecord>();
+  flags: { userId: string; reason: string; detail: unknown }[] = [];
+  logs: Audit[] = [];
+  snapshots: SaveRecord[] = [];
+  async createUser(
+    username: string,
+    passwordHash: string,
+    save: Omit<SaveRecord, 'userId'>,
+  ) {
+    if ([...this.users.values()].some((u) => u.username === username)) return null;
+    const user = { id: randomUUID(), username, passwordHash, status: 'active' };
+    this.users.set(user.id, user);
+    this.saves.set(user.id, structuredClone({ ...save, userId: user.id }));
+    return user;
+  }
+  async findUser(username: string) {
+    return [...this.users.values()].find((u) => u.username === username) ?? null;
+  }
+  async getUser(id: string) {
+    return this.users.get(id) ?? null;
+  }
+  async getSave(id: string) {
+    const s = this.saves.get(id);
+    if (!s) throw new Error('missing save');
+    return structuredClone(s);
+  }
+  async commit(
+    expectedVersion: number,
+    save: SaveRecord,
+    logs: Audit[],
+    snapshotReason: string | null,
+  ) {
+    if (this.saves.get(save.userId)?.version !== expectedVersion) return false;
+    this.saves.set(save.userId, structuredClone(save));
+    this.logs.push(...structuredClone(logs));
+    if (snapshotReason) this.snapshots.push(structuredClone(save));
+    return true;
+  }
+  async flag(userId: string, reason: string, detail: unknown) {
+    this.flags.push({ userId, reason, detail });
+  }
+}
+export class MemoryLock implements SyncLock {
+  owners = new Map<string, string>();
+  async acquire(id: string) {
+    if (this.owners.has(id)) return null;
+    const token = randomUUID();
+    this.owners.set(id, token);
+    return token;
+  }
+  async release(id: string, token: string) {
+    if (this.owners.get(id) === token) this.owners.delete(id);
+  }
+}

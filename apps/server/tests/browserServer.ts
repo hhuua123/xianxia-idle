@@ -1,0 +1,27 @@
+/** Browser acceptance fixture only. Production always requires PostgreSQL and Redis. */
+import { buildApp } from '../src/app';
+import { MemoryStorage, MemoryLock } from './memory';
+import { initialSave } from '../src/services/sync';
+import { hash } from 'bcryptjs';
+import { getRealmConfig } from '@xianxia/shared';
+async function main() {
+  const storage = new MemoryStorage();
+  const save = initialSave(Date.now());
+  save.state.realm.realmId = 'yuanying';
+  save.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
+  save.state.mapProgress.realms.qingshilin.exploration = 49;
+  await storage.createUser(
+    'browser_battle',
+    await hash('browser-battle-password', 4),
+    save,
+  );
+  const app = await buildApp({
+    storage,
+    locks: new MemoryLock(),
+    jwtSecret: 'browser-test-only-not-a-production-secret',
+  });
+  await app.listen({ host: '127.0.0.1', port: 3184 });
+  for (const signal of ['SIGTERM', 'SIGINT'] as const)
+    process.once(signal, () => void app.close());
+}
+void main();

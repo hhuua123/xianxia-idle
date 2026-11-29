@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String          @id @default(uuid())
+  username     String          @unique
+  passwordHash String
+  status       String          @default("active")
+  createdAt    DateTime        @default(now())
+  save         Save?
+  logs         ActionLog[]
+  flags        AntiCheatFlag[]
+  snapshots    SaveSnapshot[]
+
+  @@map("users")
+}
+
+model Save {
+  userId     String   @id
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version    Int      @default(1)
+  stateJson  Json     @db.JsonB
+  lastSyncAt DateTime
+  pendingMs  Int      @default(0)
+  rngSeed    String
+  nonce      BigInt   @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@map("saves")
+}
+
+model ActionLog {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version     Int
+  actionType  String
+  payloadJson Json     @db.JsonB
+  nonce       BigInt
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("action_logs")
+}
+
+model AntiCheatFlag {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason     String
+  detailJson Json     @db.JsonB
+  severity   String
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("anti_cheat_flags")
+}
+
+model SaveSnapshot {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version   Int
+  stateJson Json     @db.JsonB
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, version])
+  @@map("save_snapshots")
+}
