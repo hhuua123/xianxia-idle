@@ -4,3 +4,5 @@ export * from './JadeProgressBar';
 export * from './SealBadge';
 export * from './ScrollModal';
 export * from './FloatingTextLayer';
+
+export * from "./BattleReportModal";

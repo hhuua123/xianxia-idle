@@ -20,6 +20,7 @@
  * - 分段边界以「相对起点的秒偏移」表达，收益不经过绝对年龄相减。
  */
 
+import { getOriginCultivationMultiplier } from './stats';
 import { advanceEncounters } from './encounter';
 import { DECAY, INJURY, TIME, getRealmConfig } from './config';
 import { settleCaveProduction } from './cave';
@@ -128,6 +129,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     const injured = state.injury.active && from < healOffsetSeconds;
     const decaying = from >= capOffsetSeconds;
     const multiplier =
+      getOriginCultivationMultiplier(state) *
       (from < buffEnd ? state.cultivationBuff!.efficiencyRate : 1) *
       (injured ? INJURY.cultivationEfficiencyRate : 1) *
       (decaying ? DECAY.cultivationEfficiencyRate : 1);
@@ -136,7 +138,8 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     // 无边界分段时 (to - from) 为整数秒，乘积精确；边界尘埃经 round 规整
     cultivationGainedMicro += Math.round(gainPerSecondMicro * (to - from));
     // 每秒灵气 = 聚灵阵产速 × 衰朽折扣（产速为 4 的倍数，折扣后仍为整数）
-    const qiPerSecond = arrayConfig.qiPerSecond * (decaying ? DECAY.cultivationEfficiencyRate : 1);
+    const qiPerSecond =
+      arrayConfig.qiPerSecond * (decaying ? DECAY.cultivationEfficiencyRate : 1);
     qiGainedRaw += Math.round(qiPerSecond * (to - from));
   }
 

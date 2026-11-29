@@ -10,7 +10,7 @@ import { CultivatePage, CultivationScene } from './pages/CultivatePage';
 import { RootsPage } from './pages/RootsPage';
 import { MapPage } from './pages/Placeholders';
 import { SectPage } from './pages/SectPage';
-import { InventoryPage } from './pages/InventoryPage';
+import { NeishiPage } from './pages/NeishiPage';
 function CultivateTab() {
   const view = useGameStore((s) => s.cultivateView),
     set = useGameStore((s) => s.setCultivateView);
@@ -49,7 +49,7 @@ function CurrentPage() {
     case 'map':
       return <MapPage />;
     case 'inventory':
-      return <InventoryPage />;
+      return <NeishiPage />;
   }
 }
 export default function App() {

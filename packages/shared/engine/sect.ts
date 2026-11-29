@@ -2,7 +2,14 @@
  * Phase 4 必须由服务端注入当前时间/种子并校验版本，不能采信客户端同名字段。 */
 import type { PlayerState, SectId, ResourceId } from '../types/player';
 import { SECT_IDS } from '../types/player';
-import { SECTS, SECT_CONFIG, SECT_RANKS, getSectConfig, type SectShopEntry } from './sectConfig';
+import { SKILLS, SKILL_CONFIG } from './skillConfig';
+import {
+  SECTS,
+  SECT_CONFIG,
+  SECT_RANKS,
+  getSectConfig,
+  type SectShopEntry,
+} from './sectConfig';
 import { getItemConfig } from './itemConfig';
 import { addItem } from './inventory';
 import { clonePlayerState } from './state';
@@ -23,7 +30,10 @@ export function realmMeets(state: PlayerState, realmId: string, periodIndex = 0)
     (current > required || (current === required && state.realm.periodIndex >= periodIndex))
   );
 }
-export function advanceSectDay(state: PlayerState, authoritativeEpochSeconds: number): PlayerState {
+export function advanceSectDay(
+  state: PlayerState,
+  authoritativeEpochSeconds: number,
+): PlayerState {
   if (!Number.isSafeInteger(authoritativeEpochSeconds) || authoritativeEpochSeconds < 0)
     throw new Error('宗门日历只接受非负整数权威秒');
   const day = Math.floor(
@@ -52,7 +62,8 @@ export function joinSect(
   if (!cfg) return rejectAction(state, 'unknown_sect');
   if (!realmMeets(state, 'qi')) return rejectAction(state, 'realm_too_low');
   if (state.sect.currentSectId !== null) return rejectAction(state, 'already_in_sect');
-  if (state.sect.sectRelations[sectId] === 'hostile') return rejectAction(state, 'sect_hostile');
+  if (state.sect.sectRelations[sectId] === 'hostile')
+    return rejectAction(state, 'sect_hostile');
   const giftGranted = !state.sect.welcomeGiftClaimed.includes(sectId);
   let next: PlayerState;
   if (giftGranted) {
@@ -69,7 +80,13 @@ export function joinSect(
   next.sect.rank = 0;
   next.sect.contribution = 0;
   next.sect.sectRelations[sectId] = 'friendly';
-  next.sect.manuals[cfg.exclusiveManualId] = { sectId, level: 1, cultivationMicro: 0 };
+  next.sect.manuals[cfg.exclusiveManualId] = {
+    sectId,
+    level: 1,
+    cultivationMicro: 0,
+  };
+  next.skills.learned[cfg.exclusiveManualId] = { level: 1 };
+  next.skills.originSkillId = cfg.exclusiveManualId;
   return succeedAction(next, {
     sectId,
     giftItemId: cfg.giftItemId,
@@ -96,9 +113,14 @@ export function promoteSectRank(
   if (!plan.eligible || !plan.nextRank) return rejectAction(state, 'promotion_requirements');
   const next = clonePlayerState(state);
   next.sect.rank = plan.nextRank.id;
-  return succeedAction(next, { rank: plan.nextRank.id, name: plan.nextRank.name });
+  return succeedAction(next, {
+    rank: plan.nextRank.id,
+    name: plan.nextRank.name,
+  });
 }
-export function claimSectSalary(state: PlayerState): GameActionResult<{ spiritStones: number }> {
+export function claimSectSalary(
+  state: PlayerState,
+): GameActionResult<{ spiritStones: number }> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   if (!state.sect.currentSectId || state.sect.rank === null)
     return rejectAction(state, 'not_in_sect');
@@ -122,13 +144,18 @@ export function completeSectBounty(
   state: PlayerState,
   bountyId: string,
   seed: SectBountySeed,
-): GameActionResult<{ spiritStones: number; contribution: number; reputation: number }> {
+): GameActionResult<{
+  spiritStones: number;
+  contribution: number;
+  reputation: number;
+}> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   const cfg = state.sect.currentSectId ? getSectConfig(state.sect.currentSectId) : undefined;
   if (!cfg) return rejectAction(state, 'not_in_sect');
   const index = SECT_CONFIG.bounties.findIndex((b) => b.id === bountyId),
     bounty = SECT_CONFIG.bounties[index];
-  if (!bounty || !cfg.bountyIds.includes(bountyId)) return rejectAction(state, 'unknown_bounty');
+  if (!bounty || !cfg.bountyIds.includes(bountyId))
+    return rejectAction(state, 'unknown_bounty');
   const nonce = state.sect.dayIndex * SECT_CONFIG.bounties.length + index;
   if (
     !seed ||
@@ -173,9 +200,10 @@ export function completeSectBounty(
     reputation: bounty.reputationReward,
   });
 }
-export function doDailyPreach(
-  state: PlayerState,
-): GameActionResult<{ cultivationGainedMicro: number; layersAdvanced: number }> {
+export function doDailyPreach(state: PlayerState): GameActionResult<{
+  cultivationGainedMicro: number;
+  layersAdvanced: number;
+}> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   if (!state.sect.currentSectId || state.sect.rank === null)
     return rejectAction(state, 'not_in_sect');
@@ -201,7 +229,10 @@ export function doDailyPreach(
     layers++;
   }
   next.sect.preachDay = next.sect.dayIndex;
-  return succeedAction(next, { cultivationGainedMicro: gain, layersAdvanced: layers });
+  return succeedAction(next, {
+    cultivationGainedMicro: gain,
+    layersAdvanced: layers,
+  });
 }
 export interface SectShopOffer {
   goods: SectShopEntry;
@@ -259,7 +290,11 @@ export function buySectShopItem(
   state: PlayerState,
   targetSectId: SectId,
   itemId: string,
-): GameActionResult<{ itemId: string; price: number; currency: 'spiritStone' | 'contribution' }> {
+): GameActionResult<{
+  itemId: string;
+  price: number;
+  currency: 'spiritStone' | 'contribution';
+}> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   const offer = getSectShopOffer(state, targetSectId, itemId);
   if (!offer) return rejectAction(state, 'unknown_goods');
@@ -271,7 +306,11 @@ export function buySectShopItem(
   if (!added.ok) return added;
   if (offer.currency === 'contribution') added.nextState.sect.contribution -= offer.priceMicro;
   else added.nextState.resources.spiritStone -= offer.priceMicro;
-  return succeedAction(added.nextState, { itemId, price: offer.price, currency: offer.currency });
+  return succeedAction(added.nextState, {
+    itemId,
+    price: offer.price,
+    currency: offer.currency,
+  });
 }
 export function betraySect(
   state: PlayerState,
@@ -285,7 +324,18 @@ export function betraySect(
     );
   for (const id of removedManuals) delete next.sect.manuals[id];
   // 专属秘籍即使被锁定也依法收回，防止保留副本绕过断承；入门装备不收回。
-  next.inventory = next.inventory.filter((i) => getItemConfig(i.itemId)?.exclusiveSectId !== old);
+  next.inventory = next.inventory.filter(
+    (i) => getItemConfig(i.itemId)?.exclusiveSectId !== old,
+  );
+  for (const skill of SKILLS.filter((s) => s.sectId === old)) {
+    delete next.skills.learned[skill.id];
+    if (next.skills.originSkillId === skill.id)
+      next.skills.originSkillId = next.skills.learned[SKILL_CONFIG.defaultOrigin]
+        ? SKILL_CONFIG.defaultOrigin
+        : null;
+    next.skills.activeSkillIds = next.skills.activeSkillIds.filter((id) => id !== skill.id);
+    next.skills.passiveSkillIds = next.skills.passiveSkillIds.filter((id) => id !== skill.id);
+  }
   next.sect.currentSectId = null;
   next.sect.rank = null;
   next.sect.contribution = 0;
@@ -334,7 +384,10 @@ export function validSectState(value: unknown): boolean {
   if (
     s.currentSectId === null
       ? s.rank !== null
-      : !Number.isInteger(s.rank) || s.rank === null || s.rank < 0 || s.rank >= SECT_RANKS.length
+      : !Number.isInteger(s.rank) ||
+        s.rank === null ||
+        s.rank < 0 ||
+        s.rank >= SECT_RANKS.length
   )
     return false;
   if (

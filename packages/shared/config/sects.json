@@ -128,7 +128,11 @@
         "attack": 6,
         "crit": 2
       },
-      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "bountyIds": [
+        "herb_delivery",
+        "iron_delivery",
+        "patrol_supply"
+      ],
       "library": [
         {
           "itemId": "manual_qingyun",
@@ -153,6 +157,114 @@
           "spiritStonePrice": 300,
           "contributionPrice": 100,
           "minRank": 2
+        },
+        {
+          "itemId": "book_cloud_strike",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_blaze",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_thunder",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_heavy_cut",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_jade_shield",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_mountain_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_shell",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spirit_bind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_armor_break",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_focus",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_battle_will",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_step",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_iron_body",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_clear_mind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_keen_eye",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_soul",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_quiet_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spring_breath",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
         }
       ],
       "shop": [
@@ -197,6 +309,36 @@
           "spiritStonePrice": 400,
           "contributionPrice": 120,
           "minRank": 3
+        },
+        {
+          "itemId": "plain_helm",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_ring",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_necklace",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_armor",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_boots",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
         }
       ]
     },
@@ -212,7 +354,11 @@
         "attack": 7,
         "accuracy": 3
       },
-      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "bountyIds": [
+        "herb_delivery",
+        "iron_delivery",
+        "patrol_supply"
+      ],
       "library": [
         {
           "itemId": "manual_badao",
@@ -237,6 +383,114 @@
           "spiritStonePrice": 300,
           "contributionPrice": 100,
           "minRank": 2
+        },
+        {
+          "itemId": "book_cloud_strike",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_blaze",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_thunder",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_heavy_cut",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_jade_shield",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_mountain_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_shell",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spirit_bind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_armor_break",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_focus",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_battle_will",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_step",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_iron_body",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_clear_mind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_keen_eye",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_soul",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_quiet_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spring_breath",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
         }
       ],
       "shop": [
@@ -281,6 +535,36 @@
           "spiritStonePrice": 400,
           "contributionPrice": 120,
           "minRank": 3
+        },
+        {
+          "itemId": "plain_helm",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_ring",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_necklace",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_armor",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_boots",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
         }
       ]
     },
@@ -296,7 +580,11 @@
         "spirit": 5,
         "health": 50
       },
-      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "bountyIds": [
+        "herb_delivery",
+        "iron_delivery",
+        "patrol_supply"
+      ],
       "library": [
         {
           "itemId": "manual_yuling",
@@ -321,6 +609,114 @@
           "spiritStonePrice": 300,
           "contributionPrice": 100,
           "minRank": 2
+        },
+        {
+          "itemId": "book_cloud_strike",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_blaze",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_thunder",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_heavy_cut",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_jade_shield",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_mountain_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_shell",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spirit_bind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_armor_break",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_focus",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_battle_will",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_step",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_iron_body",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_clear_mind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_keen_eye",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_soul",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_quiet_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spring_breath",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
         }
       ],
       "shop": [
@@ -365,6 +761,36 @@
           "spiritStonePrice": 400,
           "contributionPrice": 120,
           "minRank": 3
+        },
+        {
+          "itemId": "plain_helm",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_ring",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_necklace",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_armor",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_boots",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
         }
       ]
     },
@@ -380,7 +806,11 @@
         "health": 60,
         "physicalResist": 4
       },
-      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "bountyIds": [
+        "herb_delivery",
+        "iron_delivery",
+        "patrol_supply"
+      ],
       "library": [
         {
           "itemId": "manual_zhenyue",
@@ -405,6 +835,114 @@
           "spiritStonePrice": 300,
           "contributionPrice": 100,
           "minRank": 2
+        },
+        {
+          "itemId": "book_cloud_strike",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_blaze",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_thunder",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_heavy_cut",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_jade_shield",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_mountain_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_shell",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spirit_bind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_armor_break",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_focus",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_battle_will",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_step",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_iron_body",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_clear_mind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_keen_eye",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_soul",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_quiet_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spring_breath",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
         }
       ],
       "shop": [
@@ -449,6 +987,36 @@
           "spiritStonePrice": 400,
           "contributionPrice": 120,
           "minRank": 3
+        },
+        {
+          "itemId": "plain_helm",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_ring",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_necklace",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_armor",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_boots",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
         }
       ]
     },
@@ -464,7 +1032,11 @@
         "magicResist": 6,
         "qiRecovery": 2
       },
-      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "bountyIds": [
+        "herb_delivery",
+        "iron_delivery",
+        "patrol_supply"
+      ],
       "library": [
         {
           "itemId": "manual_xingluo",
@@ -489,6 +1061,114 @@
           "spiritStonePrice": 300,
           "contributionPrice": 100,
           "minRank": 2
+        },
+        {
+          "itemId": "book_cloud_strike",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_blaze",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_thunder",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_heavy_cut",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_jade_shield",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_mountain_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_shell",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spirit_bind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_armor_break",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_focus",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_battle_will",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_step",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_iron_body",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_clear_mind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_keen_eye",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_soul",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_quiet_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spring_breath",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
         }
       ],
       "shop": [
@@ -533,6 +1213,36 @@
           "spiritStonePrice": 400,
           "contributionPrice": 120,
           "minRank": 3
+        },
+        {
+          "itemId": "plain_helm",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_ring",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_necklace",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_armor",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_boots",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
         }
       ]
     },
@@ -548,7 +1258,11 @@
         "speed": 6,
         "evade": 2
       },
-      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "bountyIds": [
+        "herb_delivery",
+        "iron_delivery",
+        "patrol_supply"
+      ],
       "library": [
         {
           "itemId": "manual_yingyue",
@@ -573,6 +1287,114 @@
           "spiritStonePrice": 300,
           "contributionPrice": 100,
           "minRank": 2
+        },
+        {
+          "itemId": "book_cloud_strike",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_blaze",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_thunder",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_heavy_cut",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_jade_shield",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_mountain_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_shell",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spirit_bind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_armor_break",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_focus",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_battle_will",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_step",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_iron_body",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_clear_mind",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_keen_eye",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_swift_soul",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_quiet_guard",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
+        },
+        {
+          "itemId": "book_spring_breath",
+          "spiritStonePrice": 40,
+          "contributionPrice": 12,
+          "minRank": 0
         }
       ],
       "shop": [
@@ -617,6 +1439,36 @@
           "spiritStonePrice": 400,
           "contributionPrice": 120,
           "minRank": 3
+        },
+        {
+          "itemId": "plain_helm",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_ring",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_necklace",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_armor",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
+        },
+        {
+          "itemId": "plain_boots",
+          "spiritStonePrice": 30,
+          "contributionPrice": 10,
+          "minRank": 0
         }
       ]
     }

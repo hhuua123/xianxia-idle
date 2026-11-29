@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import {
   ITEM_CATEGORIES,
+  getGearConfig,
+  SKILLS,
   ITEM_QUALITIES,
   getItemConfig,
   getBatchSalePlan,
@@ -12,6 +14,7 @@ import { useGameStore } from '../stores/gameStore';
 import { Icon } from '../components/ui';
 import { ScrollCard, SealButton, SealBadge, ScrollModal, floatText } from '../components/game';
 export function InventoryPage() {
+  const skillAction = useGameStore((s) => s.skillAction);
   const player = useGameStore((s) => s.player),
     sell = useGameStore((s) => s.sellInventory),
     lock = useGameStore((s) => s.lockItem);
@@ -58,7 +61,9 @@ export function InventoryPage() {
         ))}
       </nav>
       <ScrollCard className="inventory-panel">
-        <h2 className="sect-subtitle">{ITEM_CATEGORIES.find((c) => c.id === category)?.name}</h2>
+        <h2 className="sect-subtitle">
+          {ITEM_CATEGORIES.find((c) => c.id === category)?.name}
+        </h2>
         {items.length ? (
           <ul className="inventory-grid">
             {items.map((entry) => {
@@ -66,7 +71,11 @@ export function InventoryPage() {
               return (
                 <li
                   key={entry.instanceId}
-                  style={{ '--item-quality': `var(--quality-${cfg.quality})` } as CSSProperties}
+                  style={
+                    {
+                      '--item-quality': `var(--quality-${cfg.quality})`,
+                    } as CSSProperties
+                  }
                 >
                   <SealButton
                     variant="ink"
@@ -77,7 +86,8 @@ export function InventoryPage() {
                     <Icon src={cfg.icon} alt="" className="inventory-item-icon" />
                     <strong>{cfg.name}</strong>
                     <span>
-                      {ITEM_QUALITIES.find((q) => q.id === cfg.quality)?.name} · ×{entry.quantity}
+                      {ITEM_QUALITIES.find((q) => q.id === cfg.quality)?.name} · ×
+                      {entry.quantity}
                     </span>
                     {entry.locked && <SealBadge variant="gold">已锁定</SealBadge>}
                   </SealButton>
@@ -149,6 +159,26 @@ export function InventoryPage() {
                 专属秘籍在叛离所属宗门时收回，锁定不能免除断承。
               </p>
             )}
+            {(getGearConfig(selected.itemId) ||
+              SKILLS.some((s) => s.manualItemId === selected.itemId)) && (
+              <SealButton
+                variant="gold"
+                className="w-full"
+                onClick={() => {
+                  const result = skillAction({
+                    type: getGearConfig(selected.itemId) ? 'gear' : 'learn',
+                    instanceId: selected.instanceId,
+                  });
+                  setNotice(result.message);
+                  if (result.ok) {
+                    floatText(result.message, 'gold');
+                    setSelectedId(null);
+                  }
+                }}
+              >
+                {getGearConfig(selected.itemId) ? '穿戴装备' : '研习秘籍'}
+              </SealButton>
+            )}
             <SealButton
               variant={selected.locked ? 'ink' : 'jade'}
               className="w-full"
@@ -166,7 +196,8 @@ export function InventoryPage() {
       <ScrollModal open={saleOpen} title="出售藏物 · 请核对" onClose={() => setSaleOpen(false)}>
         <div className="space-y-4">
           <p className="text-sm leading-7">
-            将出售全部五个分页中，品质不高于{ITEM_QUALITIES.find((q) => q.id === quality)?.name}
+            将出售全部五个分页中，品质不高于
+            {ITEM_QUALITIES.find((q) => q.id === quality)?.name}
             的未锁定物品，共 {plan?.soldCount ?? 0} 件，获得 {plan?.spiritStones ?? 0}{' '}
             灵石。此操作将移除这些物品。
           </p>

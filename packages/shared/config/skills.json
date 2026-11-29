@@ -1,0 +1,917 @@
+{
+  "maxLevel": 9,
+  "upgradeQiByLevel": [
+    80,
+    160,
+    320,
+    640,
+    1280,
+    2560,
+    5120,
+    10240
+  ],
+  "levelStatGrowth": 1,
+  "levelEffectGrowth": 0.12,
+  "defaultOrigin": "manual_breath",
+  "initialLearned": [
+    "manual_breath",
+    "cloud_strike"
+  ],
+  "initialActive": [
+    "cloud_strike"
+  ],
+  "capacity": {
+    "mortal": {
+      "passive": 3,
+      "active": 4
+    },
+    "body": {
+      "passive": 3,
+      "active": 4
+    },
+    "qi": {
+      "passive": 3,
+      "active": 4
+    },
+    "foundation": {
+      "passive": 4,
+      "active": 5
+    },
+    "jindan": {
+      "passive": 5,
+      "active": 5
+    },
+    "yuanying": {
+      "passive": 6,
+      "active": 6
+    }
+  },
+  "statMeta": [
+    {
+      "id": "health",
+      "name": "生命",
+      "group": "基础四维",
+      "percent": false,
+      "weight": 1
+    },
+    {
+      "id": "attack",
+      "name": "攻击",
+      "group": "基础四维",
+      "percent": false,
+      "weight": 10
+    },
+    {
+      "id": "spirit",
+      "name": "神识",
+      "group": "基础四维",
+      "percent": false,
+      "weight": 10
+    },
+    {
+      "id": "qiRecovery",
+      "name": "回神",
+      "group": "基础四维",
+      "percent": false,
+      "weight": 20
+    },
+    {
+      "id": "physicalResist",
+      "name": "物抗",
+      "group": "攻防",
+      "percent": false,
+      "weight": 10
+    },
+    {
+      "id": "magicResist",
+      "name": "仙抗",
+      "group": "攻防",
+      "percent": false,
+      "weight": 10
+    },
+    {
+      "id": "crit",
+      "name": "暴击",
+      "group": "进阶",
+      "percent": true,
+      "weight": 20
+    },
+    {
+      "id": "accuracy",
+      "name": "命中",
+      "group": "攻防",
+      "percent": true,
+      "weight": 10
+    },
+    {
+      "id": "critResist",
+      "name": "抗暴",
+      "group": "进阶",
+      "percent": true,
+      "weight": 20
+    },
+    {
+      "id": "evade",
+      "name": "闪避",
+      "group": "攻防",
+      "percent": true,
+      "weight": 20
+    },
+    {
+      "id": "speed",
+      "name": "速度",
+      "group": "进阶",
+      "percent": false,
+      "weight": 10
+    }
+  ],
+  "realmBase": {
+    "mortal": {
+      "health": 100,
+      "attack": 12,
+      "spirit": 30,
+      "qiRecovery": 4,
+      "physicalResist": 4,
+      "magicResist": 4,
+      "crit": 5,
+      "accuracy": 90,
+      "critResist": 2,
+      "evade": 4,
+      "speed": 10
+    },
+    "body": {
+      "health": 200,
+      "attack": 24,
+      "spirit": 60,
+      "qiRecovery": 8,
+      "physicalResist": 8,
+      "magicResist": 8,
+      "crit": 5,
+      "accuracy": 90,
+      "critResist": 2,
+      "evade": 4,
+      "speed": 20
+    },
+    "qi": {
+      "health": 400,
+      "attack": 48,
+      "spirit": 120,
+      "qiRecovery": 16,
+      "physicalResist": 16,
+      "magicResist": 16,
+      "crit": 5,
+      "accuracy": 90,
+      "critResist": 2,
+      "evade": 4,
+      "speed": 40
+    },
+    "foundation": {
+      "health": 1000,
+      "attack": 120,
+      "spirit": 300,
+      "qiRecovery": 40,
+      "physicalResist": 40,
+      "magicResist": 40,
+      "crit": 5,
+      "accuracy": 90,
+      "critResist": 2,
+      "evade": 4,
+      "speed": 100
+    },
+    "jindan": {
+      "health": 2500,
+      "attack": 300,
+      "spirit": 750,
+      "qiRecovery": 100,
+      "physicalResist": 100,
+      "magicResist": 100,
+      "crit": 5,
+      "accuracy": 90,
+      "critResist": 2,
+      "evade": 4,
+      "speed": 250
+    },
+    "yuanying": {
+      "health": 6000,
+      "attack": 720,
+      "spirit": 1800,
+      "qiRecovery": 240,
+      "physicalResist": 240,
+      "magicResist": 240,
+      "crit": 5,
+      "accuracy": 90,
+      "critResist": 2,
+      "evade": 4,
+      "speed": 600
+    }
+  },
+  "periodGrowth": 0.12,
+  "layerGrowth": 0.02,
+  "decayRate": 0.25,
+  "rootPerStage": {
+    "metal": {
+      "attack": 2
+    },
+    "wood": {
+      "health": 10,
+      "qiRecovery": 0.25
+    },
+    "water": {
+      "evade": 0.3,
+      "speed": 0.5
+    },
+    "fire": {
+      "crit": 0.3,
+      "accuracy": 0.2
+    },
+    "earth": {
+      "physicalResist": 1,
+      "magicResist": 1
+    }
+  },
+  "battle": {
+    "maxRounds": 30,
+    "basicAttackId": "basic_attack",
+    "hitMin": 0.05,
+    "hitMax": 0.99,
+    "critMax": 0.75,
+    "critMultiplier": 1.5,
+    "resistScale": 100,
+    "defenseBuffReduction": 0.35,
+    "armorBreakFactor": 0.5,
+    "attackBuffFactor": 1.3,
+    "speedBuffFactor": 1.3,
+    "replayIntervalMs": 650,
+    "speeds": [
+      1,
+      2
+    ],
+    "trainingSeed": {
+      "keyLow": 1,
+      "keyHigh": 2
+    },
+    "minimumDamage": 1,
+    "percentScale": 100
+  },
+  "skills": [
+    {
+      "id": "manual_breath",
+      "name": "归元吐纳诀",
+      "track": "origin",
+      "description": "归元吐纳诀，静心领悟，随重数精进。",
+      "manualItemId": "manual_breath",
+      "statBonuses": {
+        "health": 12,
+        "attack": 2
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical"
+    },
+    {
+      "id": "manual_qingyun",
+      "name": "青云剑宗入门心法",
+      "track": "origin",
+      "description": "青云剑宗入门心法，静心领悟，随重数精进。",
+      "manualItemId": "manual_qingyun",
+      "statBonuses": {
+        "attack": 6,
+        "crit": 2
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "sectId": "qingyun"
+    },
+    {
+      "id": "manual_badao",
+      "name": "霸刀门入门心法",
+      "track": "origin",
+      "description": "霸刀门入门心法，静心领悟，随重数精进。",
+      "manualItemId": "manual_badao",
+      "statBonuses": {
+        "attack": 7,
+        "accuracy": 3
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "sectId": "badao"
+    },
+    {
+      "id": "manual_yuling",
+      "name": "御灵谷入门心法",
+      "track": "origin",
+      "description": "御灵谷入门心法，静心领悟，随重数精进。",
+      "manualItemId": "manual_yuling",
+      "statBonuses": {
+        "spirit": 5,
+        "health": 50
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "sectId": "yuling"
+    },
+    {
+      "id": "manual_zhenyue",
+      "name": "镇岳宗入门心法",
+      "track": "origin",
+      "description": "镇岳宗入门心法，静心领悟，随重数精进。",
+      "manualItemId": "manual_zhenyue",
+      "statBonuses": {
+        "health": 60,
+        "physicalResist": 4
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "sectId": "zhenyue"
+    },
+    {
+      "id": "manual_xingluo",
+      "name": "星罗阁入门心法",
+      "track": "origin",
+      "description": "星罗阁入门心法，静心领悟，随重数精进。",
+      "manualItemId": "manual_xingluo",
+      "statBonuses": {
+        "magicResist": 6,
+        "qiRecovery": 2
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "sectId": "xingluo"
+    },
+    {
+      "id": "manual_yingyue",
+      "name": "影月派入门心法",
+      "track": "origin",
+      "description": "影月派入门心法，静心领悟，随重数精进。",
+      "manualItemId": "manual_yingyue",
+      "statBonuses": {
+        "speed": 6,
+        "evade": 2
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "sectId": "yingyue"
+    },
+    {
+      "id": "cloud_strike",
+      "name": "流云斩",
+      "track": "active",
+      "description": "流云斩，静心领悟，随重数精进。",
+      "manualItemId": "book_cloud_strike",
+      "statBonuses": {},
+      "spiritCost": 8,
+      "damageCoefficient": 1.4,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "kind": "输出"
+    },
+    {
+      "id": "blaze",
+      "name": "离火诀",
+      "track": "active",
+      "description": "离火诀，静心领悟，随重数精进。",
+      "manualItemId": "book_blaze",
+      "statBonuses": {},
+      "spiritCost": 18,
+      "damageCoefficient": 2.5,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "magic",
+      "kind": "输出"
+    },
+    {
+      "id": "thunder",
+      "name": "惊雷引",
+      "track": "active",
+      "description": "惊雷引，静心领悟，随重数精进。",
+      "manualItemId": "book_thunder",
+      "statBonuses": {},
+      "spiritCost": 26,
+      "damageCoefficient": 3.3,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "magic",
+      "kind": "输出"
+    },
+    {
+      "id": "heavy_cut",
+      "name": "断岳斩",
+      "track": "active",
+      "description": "断岳斩，静心领悟，随重数精进。",
+      "manualItemId": "book_heavy_cut",
+      "statBonuses": {},
+      "spiritCost": 32,
+      "damageCoefficient": 4.2,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "kind": "输出"
+    },
+    {
+      "id": "jade_shield",
+      "name": "青玉障",
+      "track": "active",
+      "description": "青玉障，静心领悟，随重数精进。",
+      "manualItemId": "book_jade_shield",
+      "statBonuses": {},
+      "spiritCost": 12,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 2,
+      "spiritRestore": 0,
+      "duration": 2,
+      "buff": null,
+      "damageType": "magic",
+      "kind": "护盾/防御"
+    },
+    {
+      "id": "mountain_guard",
+      "name": "镇山势",
+      "track": "active",
+      "description": "镇山势，静心领悟，随重数精进。",
+      "manualItemId": "book_mountain_guard",
+      "statBonuses": {},
+      "spiritCost": 10,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 2,
+      "buff": "defense",
+      "damageType": "physical",
+      "kind": "护盾/防御"
+    },
+    {
+      "id": "shell",
+      "name": "玄甲护身",
+      "track": "active",
+      "description": "玄甲护身，静心领悟，随重数精进。",
+      "manualItemId": "book_shell",
+      "statBonuses": {},
+      "spiritCost": 22,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 3.5,
+      "spiritRestore": 0,
+      "duration": 2,
+      "buff": "defense",
+      "damageType": "physical",
+      "kind": "护盾/防御"
+    },
+    {
+      "id": "spirit_bind",
+      "name": "缚灵术",
+      "track": "active",
+      "description": "缚灵术，静心领悟，随重数精进。",
+      "manualItemId": "book_spirit_bind",
+      "statBonuses": {},
+      "spiritCost": 18,
+      "damageCoefficient": 0.5,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 1,
+      "buff": "stun",
+      "damageType": "magic",
+      "kind": "控制/破甲"
+    },
+    {
+      "id": "armor_break",
+      "name": "破甲诀",
+      "track": "active",
+      "description": "破甲诀，静心领悟，随重数精进。",
+      "manualItemId": "book_armor_break",
+      "statBonuses": {},
+      "spiritCost": 10,
+      "damageCoefficient": 0.6,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 3,
+      "buff": "armorBreak",
+      "damageType": "physical",
+      "kind": "控制/破甲"
+    },
+    {
+      "id": "focus",
+      "name": "凝神归一",
+      "track": "active",
+      "description": "凝神归一，静心领悟，随重数精进。",
+      "manualItemId": "book_focus",
+      "statBonuses": {},
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 24,
+      "duration": 0,
+      "buff": null,
+      "damageType": "magic",
+      "kind": "增益/回神"
+    },
+    {
+      "id": "battle_will",
+      "name": "战意诀",
+      "track": "active",
+      "description": "战意诀，静心领悟，随重数精进。",
+      "manualItemId": "book_battle_will",
+      "statBonuses": {},
+      "spiritCost": 12,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 3,
+      "buff": "attackUp",
+      "damageType": "physical",
+      "kind": "增益/回神"
+    },
+    {
+      "id": "swift_step",
+      "name": "轻云步",
+      "track": "active",
+      "description": "轻云步，静心领悟，随重数精进。",
+      "manualItemId": "book_swift_step",
+      "statBonuses": {},
+      "spiritCost": 6,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 6,
+      "duration": 3,
+      "buff": "speedUp",
+      "damageType": "physical",
+      "kind": "增益/回神"
+    },
+    {
+      "id": "iron_body",
+      "name": "铁骨经",
+      "track": "passive",
+      "description": "铁骨经，静心领悟，随重数精进。",
+      "manualItemId": "book_iron_body",
+      "statBonuses": {
+        "health": 40,
+        "physicalResist": 3
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "capacityCost": 1
+    },
+    {
+      "id": "clear_mind",
+      "name": "澄心诀",
+      "track": "passive",
+      "description": "澄心诀，静心领悟，随重数精进。",
+      "manualItemId": "book_clear_mind",
+      "statBonuses": {
+        "spirit": 15,
+        "qiRecovery": 2
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "capacityCost": 1
+    },
+    {
+      "id": "keen_eye",
+      "name": "观微法",
+      "track": "passive",
+      "description": "观微法，静心领悟，随重数精进。",
+      "manualItemId": "book_keen_eye",
+      "statBonuses": {
+        "accuracy": 4,
+        "crit": 3
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "capacityCost": 1
+    },
+    {
+      "id": "swift_soul",
+      "name": "游风诀",
+      "track": "passive",
+      "description": "游风诀，静心领悟，随重数精进。",
+      "manualItemId": "book_swift_soul",
+      "statBonuses": {
+        "speed": 6,
+        "evade": 3
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "capacityCost": 1
+    },
+    {
+      "id": "manual_star_chart",
+      "name": "星罗观想图",
+      "track": "passive",
+      "description": "星罗观想图，静心领悟，随重数精进。",
+      "manualItemId": "manual_star_chart",
+      "statBonuses": {
+        "spirit": 20,
+        "magicResist": 4
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "capacityCost": 1
+    },
+    {
+      "id": "quiet_guard",
+      "name": "守一诀",
+      "track": "passive",
+      "description": "守一诀，静心领悟，随重数精进。",
+      "manualItemId": "book_quiet_guard",
+      "statBonuses": {
+        "critResist": 5,
+        "health": 20
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "capacityCost": 1
+    },
+    {
+      "id": "spring_breath",
+      "name": "长春诀",
+      "track": "passive",
+      "description": "长春诀，静心领悟，随重数精进。",
+      "manualItemId": "book_spring_breath",
+      "statBonuses": {
+        "health": 30,
+        "qiRecovery": 1
+      },
+      "spiritCost": 0,
+      "damageCoefficient": 0,
+      "shieldCoefficient": 0,
+      "spiritRestore": 0,
+      "duration": 0,
+      "buff": null,
+      "damageType": "physical",
+      "capacityCost": 1
+    }
+  ],
+  "gear": [
+    {
+      "itemId": "gift_sword",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 5
+      }
+    },
+    {
+      "itemId": "gift_saber",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 5
+      }
+    },
+    {
+      "itemId": "gift_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 30,
+        "physicalResist": 3
+      }
+    },
+    {
+      "itemId": "gift_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 5
+      }
+    },
+    {
+      "itemId": "plain_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 20,
+        "critResist": 2
+      }
+    },
+    {
+      "itemId": "plain_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "attack": 3,
+        "spirit": 5
+      }
+    },
+    {
+      "itemId": "plain_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 1
+      }
+    },
+    {
+      "itemId": "plain_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 20,
+        "physicalResist": 2
+      }
+    },
+    {
+      "itemId": "plain_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 3
+      }
+    },
+    {
+      "itemId": "gift_pearl",
+      "slot": "necklace",
+      "statBonuses": {
+        "spirit": 10
+      }
+    }
+  ],
+  "dummies": [
+    {
+      "id": "body",
+      "name": "锻体木人",
+      "stats": {
+        "health": 200,
+        "attack": 24,
+        "spirit": 60,
+        "qiRecovery": 8,
+        "physicalResist": 8,
+        "magicResist": 8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 20
+      },
+      "activeSkillIds": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "qi",
+      "name": "练气木人",
+      "stats": {
+        "health": 400,
+        "attack": 48,
+        "spirit": 120,
+        "qiRecovery": 16,
+        "physicalResist": 16,
+        "magicResist": 16,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40
+      },
+      "activeSkillIds": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "foundation",
+      "name": "筑基木人",
+      "stats": {
+        "health": 1000,
+        "attack": 120,
+        "spirit": 300,
+        "qiRecovery": 40,
+        "physicalResist": 40,
+        "magicResist": 40,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 100
+      },
+      "activeSkillIds": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    }
+  ],
+  "equipmentSlots": [
+    {
+      "id": "weapon",
+      "name": "武器",
+      "icon": "/assets/icons/slot_weapon.png"
+    },
+    {
+      "id": "armor",
+      "name": "护甲",
+      "icon": "/assets/icons/slot_armor.png"
+    },
+    {
+      "id": "helm",
+      "name": "头冠",
+      "icon": "/assets/icons/slot_helm.png"
+    },
+    {
+      "id": "ring",
+      "name": "戒指",
+      "icon": "/assets/icons/slot_ring.png"
+    },
+    {
+      "id": "boots",
+      "name": "靴子",
+      "icon": "/assets/icons/slot_boots.png"
+    },
+    {
+      "id": "necklace",
+      "name": "项链",
+      "icon": "/assets/icons/slot_necklace.png"
+    }
+  ],
+  "buffNames": {
+    "stun": "缚灵",
+    "armorBreak": "破甲",
+    "defense": "固守",
+    "attackUp": "战意",
+    "speedUp": "轻身",
+    "shield": "玉障"
+  },
+  "basicAttack": {
+    "id": "basic_attack",
+    "name": "基础普攻",
+    "track": "active",
+    "description": "神识不足时回退的普通攻击。",
+    "manualItemId": "",
+    "statBonuses": {},
+    "spiritCost": 0,
+    "damageCoefficient": 1,
+    "shieldCoefficient": 0,
+    "spiritRestore": 0,
+    "buff": null,
+    "duration": 0,
+    "damageType": "physical",
+    "kind": "输出"
+  },
+  "originEfficiencyNumerator": 1,
+  "originEfficiencyDenominator": 10
+}

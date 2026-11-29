@@ -22,7 +22,14 @@ export type ResourceId = 'spiritStone' | 'food' | 'wood' | 'iron' | 'herb' | 'ra
 /** 洞府五大设施：灵田/林场/矿场/药园/灵脉 */
 export type CaveFacilityId = 'farm' | 'forest' | 'mine' | 'garden' | 'vein';
 
-export const SECT_IDS = ['qingyun', 'badao', 'yuling', 'zhenyue', 'xingluo', 'yingyue'] as const;
+export const SECT_IDS = [
+  'qingyun',
+  'badao',
+  'yuling',
+  'zhenyue',
+  'xingluo',
+  'yingyue',
+] as const;
 export type SectId = (typeof SECT_IDS)[number];
 export type SectRelation = 'neutral' | 'friendly' | 'hostile';
 export interface InventoryEntry {
@@ -130,7 +137,24 @@ export interface LifespanState {
 }
 
 /** 玩家唯一权威存档（对应服务端 saves.stateJson） */
+export const EQUIPMENT_SLOT_IDS = [
+  'weapon',
+  'armor',
+  'helm',
+  'ring',
+  'boots',
+  'necklace',
+] as const;
+export type EquipmentSlot = (typeof EQUIPMENT_SLOT_IDS)[number];
+export interface SkillsState {
+  learned: Record<string, { level: number }>;
+  originSkillId: string | null;
+  activeSkillIds: string[];
+  passiveSkillIds: string[];
+}
 export interface PlayerState {
+  equipmentSlots: Record<EquipmentSlot, InventoryEntry | null>;
+  skills: SkillsState;
   /** 存档版本号：乐观锁防并发双花，由同步服务维护，纯引擎只读 */
   version: number;
   inventory: InventoryEntry[];
