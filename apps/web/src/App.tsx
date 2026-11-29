@@ -8,6 +8,7 @@
 import { useEffect } from 'react';
 import { cultivationPoints, expPerLayerMicro, getRealmConfig } from '@xianxia/shared';
 import { useGameStore } from './stores/gameStore';
+import { startLocalClock } from './stores/localClock';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from './lib/format';
 import { NavTabs, realmDisplayName, StatusBar } from './components/shell';
 import { ActionButton, Card, ProgressBar, StatChip } from './components/ui';
@@ -113,38 +114,8 @@ export default function App() {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
-  // 仅本地演示：整数毫秒累计；后台节流、刷新与 bfcache 共用一个时间锚点。
-  useEffect(() => {
-    const store = useGameStore.getState();
-    store.initialize();
-    let ticks = 0;
-    const timer = setInterval(() => {
-      useGameStore.getState().advanceClock(Date.now());
-      ticks += 1;
-      if (ticks % 5 === 0) useGameStore.getState().saveLocal();
-    }, 1000);
-    const resume = () => {
-      useGameStore.getState().advanceClock(Date.now());
-      useGameStore.getState().saveLocal();
-    };
-    const visibility = () => {
-      if (document.visibilityState === 'visible') resume();
-      else useGameStore.getState().saveLocal();
-    };
-    const save = () => {
-      useGameStore.getState().advanceClock(Date.now());
-      useGameStore.getState().saveLocal();
-    };
-    document.addEventListener('visibilitychange', visibility);
-    window.addEventListener('pageshow', resume);
-    window.addEventListener('pagehide', save);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', visibility);
-      window.removeEventListener('pageshow', resume);
-      window.removeEventListener('pagehide', save);
-    };
-  }, []);
+  // Phase 1 本地时间锚点；隐藏期间暂停推演，恢复时按整段离线结算。
+  useEffect(() => startLocalClock(useGameStore.getState), []);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">

@@ -21,7 +21,11 @@ export function EncounterEntry() {
           setResult('');
         }}
       >
-        <span>{pending.length ? '闭关偶得 · 查看机缘' : '静候机缘 · 五小时一遇'}</span>
+        <span>
+          {pending.length
+            ? '闭关偶得 · 查看机缘'
+            : `静候机缘 · ${ENCOUNTERS.intervalSeconds / 3600} 小时一遇`}
+        </span>
         <span className="rounded-full bg-[var(--accent-jade)] px-2 py-0.5 tabular-nums text-white">
           {pending.length}
         </span>
@@ -100,7 +104,7 @@ export function OfflineReport() {
             ))}
           </dl>
           <p className="text-xs text-[var(--text-secondary)]">
-            修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留三条。
+            修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留 {ENCOUNTERS.maxPending} 条。
           </p>
           <ActionButton className="w-full" onClick={dismiss}>
             拂衣出关
