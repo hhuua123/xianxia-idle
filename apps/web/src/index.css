@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* 视觉 Token 依据 docs/ART_SPEC.md「温润宣纸 + 玄墨留白」体系（浅色宣纸主题） */
+:root {
+  --bg-canvas: #f5f2eb;
+  --bg-card: #fcfbf8;
+  --border-subtle: #e3ddd1;
+  --text-primary: #232526;
+  --text-secondary: #6b6860;
+  --accent-jade: #2e7d6b;
+  --accent-gold: #b58938;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family:
+    'PingFang SC',
+    'Noto Sans SC',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+}
