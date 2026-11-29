@@ -167,6 +167,16 @@ export function DevDebugger() {
             发放测试破境丹 / 延寿丹
           </SealButton>
           <SealButton
+            variant="gold"
+            className="w-full"
+            onClick={() => {
+              store.debugSectStart();
+              setNotice('已快速提升至练气初期（不降级）并发放测试灵石');
+            }}
+          >
+            快速升至练气初期 / 发放测试灵石
+          </SealButton>
+          <SealButton
             variant="ink"
             className="w-full"
             onClick={() => {

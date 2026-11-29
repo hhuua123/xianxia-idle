@@ -22,6 +22,36 @@ export type ResourceId = 'spiritStone' | 'food' | 'wood' | 'iron' | 'herb' | 'ra
 /** 洞府五大设施：灵田/林场/矿场/药园/灵脉 */
 export type CaveFacilityId = 'farm' | 'forest' | 'mine' | 'garden' | 'vein';
 
+export const SECT_IDS = ['qingyun', 'badao', 'yuling', 'zhenyue', 'xingluo', 'yingyue'] as const;
+export type SectId = (typeof SECT_IDS)[number];
+export type SectRelation = 'neutral' | 'friendly' | 'hostile';
+export interface InventoryEntry {
+  instanceId: number;
+  itemId: string;
+  quantity: number;
+  locked: boolean;
+}
+export interface SectManualProgress {
+  sectId: SectId;
+  level: number;
+  cultivationMicro: number;
+}
+export interface SectState {
+  currentSectId: SectId | null;
+  rank: number | null;
+  contribution: number;
+  reputation: number;
+  sectRelations: Record<SectId, SectRelation>;
+  manuals: Record<string, SectManualProgress>;
+  /** 调用边界以服务端时间推进的UTC+8日序号；本地演示由适配层提供，不使用角色年龄。 */
+  dayIndex: number;
+  /** 领取记录跨叛门/转派保留，防止同日重复领取。 */
+  salaryDay: number;
+  preachDay: number;
+  bountyDay: number;
+  completedBountyIds: string[];
+}
+
 /**
  * 五行灵根状态（凡人期「测灵根」后开启）。
  * stages：当前阶（0 未觉醒；1–10 下品；11–20 中品）；
@@ -101,6 +131,10 @@ export interface LifespanState {
 export interface PlayerState {
   /** 存档版本号：乐观锁防并发双花，由同步服务维护，纯引擎只读 */
   version: number;
+  inventory: InventoryEntry[];
+  /** 单调递增，出售/移除后不复用实例号。 */
+  inventoryNextId: number;
+  sect: SectState;
   /** 世界层级（大晋篇预留钩子） */
   worldLayer: WorldLayer;
   /** 转世重修次数（川国篇预留字段，首版恒为 0，暂不开放） */

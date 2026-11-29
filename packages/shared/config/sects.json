@@ -1,0 +1,644 @@
+{
+  "dailySeconds": 86400,
+  "dayUtcOffsetSeconds": 28800,
+  "hostilePriceNumerator": 18,
+  "hostilePriceDenominator": 10,
+  "appeasementSpiritStones": 5000,
+  "intimidationRealm": "yuanying",
+  "preachCultivationPoints": 20,
+  "preachMinRank": 1,
+  "starterPowerScore": 100,
+  "statWeights": {
+    "attack": 10,
+    "crit": 20,
+    "accuracy": 10,
+    "spirit": 10,
+    "health": 1,
+    "physicalResist": 10,
+    "magicResist": 10,
+    "qiRecovery": 20,
+    "speed": 10,
+    "evade": 20
+  },
+  "statNames": {
+    "attack": "攻击",
+    "crit": "暴击",
+    "accuracy": "命中",
+    "spirit": "神识",
+    "health": "生命",
+    "physicalResist": "物抗",
+    "magicResist": "仙抗",
+    "qiRecovery": "回神",
+    "speed": "速度",
+    "evade": "闪避"
+  },
+  "debug": {
+    "spiritStones": 10000
+  },
+  "ranks": [
+    {
+      "id": 0,
+      "name": "外门弟子",
+      "realmId": "qi",
+      "periodIndex": 0,
+      "contributionRequired": 0,
+      "dailySalary": 50
+    },
+    {
+      "id": 1,
+      "name": "内门弟子",
+      "realmId": "qi",
+      "periodIndex": 2,
+      "contributionRequired": 100,
+      "dailySalary": 100
+    },
+    {
+      "id": 2,
+      "name": "真传弟子",
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "contributionRequired": 300,
+      "dailySalary": 180
+    },
+    {
+      "id": 3,
+      "name": "宗门执事",
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "contributionRequired": 800,
+      "dailySalary": 300
+    },
+    {
+      "id": 4,
+      "name": "护法长老",
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "contributionRequired": 1500,
+      "dailySalary": 500
+    }
+  ],
+  "bounties": [
+    {
+      "id": "herb_delivery",
+      "name": "采草济人",
+      "description": "向宗门药堂交付灵草，供同门配药。",
+      "cost": {
+        "herb": 5
+      },
+      "spiritStoneReward": 45,
+      "bonusStoneMax": 5,
+      "contributionReward": 35,
+      "reputationReward": 5
+    },
+    {
+      "id": "iron_delivery",
+      "name": "修缮山门",
+      "description": "交付玄铁，修补山门器械。",
+      "cost": {
+        "iron": 5
+      },
+      "spiritStoneReward": 40,
+      "bonusStoneMax": 5,
+      "contributionReward": 30,
+      "reputationReward": 4
+    },
+    {
+      "id": "patrol_supply",
+      "name": "巡山备粮",
+      "description": "备齐巡山弟子的口粮。",
+      "cost": {
+        "food": 10
+      },
+      "spiritStoneReward": 35,
+      "bonusStoneMax": 5,
+      "contributionReward": 25,
+      "reputationReward": 4
+    }
+  ],
+  "sects": [
+    {
+      "id": "qingyun",
+      "name": "青云剑宗",
+      "description": "云起剑鸣，以一剑澄明道心。",
+      "style": "剑修",
+      "badge": "/assets/sects/sect_qingyun.png",
+      "giftItemId": "gift_sword",
+      "exclusiveManualId": "manual_qingyun",
+      "starterStats": {
+        "attack": 6,
+        "crit": 2
+      },
+      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "library": [
+        {
+          "itemId": "manual_qingyun",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_breath",
+          "spiritStonePrice": 12,
+          "contributionPrice": 5,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_star_chart",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 1
+        },
+        {
+          "itemId": "sect_formula",
+          "spiritStonePrice": 300,
+          "contributionPrice": 100,
+          "minRank": 2
+        }
+      ],
+      "shop": [
+        {
+          "itemId": "healing_pill",
+          "spiritStonePrice": 20,
+          "contributionPrice": 8,
+          "minRank": 0
+        },
+        {
+          "itemId": "longevity_qi",
+          "spiritStonePrice": 80,
+          "contributionPrice": 25,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_zhuji",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "low_herb",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "ore_fragment",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_jiejin",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 2
+        },
+        {
+          "itemId": "pill_ningying",
+          "spiritStonePrice": 400,
+          "contributionPrice": 120,
+          "minRank": 3
+        }
+      ]
+    },
+    {
+      "id": "badao",
+      "name": "霸刀门",
+      "description": "玄铁为骨，刀势有进无退。",
+      "style": "刀修",
+      "badge": "/assets/sects/sect_badao.png",
+      "giftItemId": "gift_saber",
+      "exclusiveManualId": "manual_badao",
+      "starterStats": {
+        "attack": 7,
+        "accuracy": 3
+      },
+      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "library": [
+        {
+          "itemId": "manual_badao",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_breath",
+          "spiritStonePrice": 12,
+          "contributionPrice": 5,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_star_chart",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 1
+        },
+        {
+          "itemId": "sect_formula",
+          "spiritStonePrice": 300,
+          "contributionPrice": 100,
+          "minRank": 2
+        }
+      ],
+      "shop": [
+        {
+          "itemId": "healing_pill",
+          "spiritStonePrice": 20,
+          "contributionPrice": 8,
+          "minRank": 0
+        },
+        {
+          "itemId": "longevity_qi",
+          "spiritStonePrice": 80,
+          "contributionPrice": 25,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_zhuji",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "low_herb",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "ore_fragment",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_jiejin",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 2
+        },
+        {
+          "itemId": "pill_ningying",
+          "spiritStonePrice": 400,
+          "contributionPrice": 120,
+          "minRank": 3
+        }
+      ]
+    },
+    {
+      "id": "yuling",
+      "name": "御灵谷",
+      "description": "万物有灵，同修山林清气。",
+      "style": "御兽",
+      "badge": "/assets/sects/sect_yuling.png",
+      "giftItemId": "gift_beast",
+      "exclusiveManualId": "manual_yuling",
+      "starterStats": {
+        "spirit": 5,
+        "health": 50
+      },
+      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "library": [
+        {
+          "itemId": "manual_yuling",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_breath",
+          "spiritStonePrice": 12,
+          "contributionPrice": 5,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_star_chart",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 1
+        },
+        {
+          "itemId": "sect_formula",
+          "spiritStonePrice": 300,
+          "contributionPrice": 100,
+          "minRank": 2
+        }
+      ],
+      "shop": [
+        {
+          "itemId": "healing_pill",
+          "spiritStonePrice": 20,
+          "contributionPrice": 8,
+          "minRank": 0
+        },
+        {
+          "itemId": "longevity_qi",
+          "spiritStonePrice": 80,
+          "contributionPrice": 25,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_zhuji",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "low_herb",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "ore_fragment",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_jiejin",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 2
+        },
+        {
+          "itemId": "pill_ningying",
+          "spiritStonePrice": 400,
+          "contributionPrice": 120,
+          "minRank": 3
+        }
+      ]
+    },
+    {
+      "id": "zhenyue",
+      "name": "镇岳宗",
+      "description": "身如山岳，守一寸不移之地。",
+      "style": "炼体",
+      "badge": "/assets/sects/sect_zhenyue.png",
+      "giftItemId": "gift_armor",
+      "exclusiveManualId": "manual_zhenyue",
+      "starterStats": {
+        "health": 60,
+        "physicalResist": 4
+      },
+      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "library": [
+        {
+          "itemId": "manual_zhenyue",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_breath",
+          "spiritStonePrice": 12,
+          "contributionPrice": 5,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_star_chart",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 1
+        },
+        {
+          "itemId": "sect_formula",
+          "spiritStonePrice": 300,
+          "contributionPrice": 100,
+          "minRank": 2
+        }
+      ],
+      "shop": [
+        {
+          "itemId": "healing_pill",
+          "spiritStonePrice": 20,
+          "contributionPrice": 8,
+          "minRank": 0
+        },
+        {
+          "itemId": "longevity_qi",
+          "spiritStonePrice": 80,
+          "contributionPrice": 25,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_zhuji",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "low_herb",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "ore_fragment",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_jiejin",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 2
+        },
+        {
+          "itemId": "pill_ningying",
+          "spiritStonePrice": 400,
+          "contributionPrice": 120,
+          "minRank": 3
+        }
+      ]
+    },
+    {
+      "id": "xingluo",
+      "name": "星罗阁",
+      "description": "观天列宿，推演星河气机。",
+      "style": "灵法",
+      "badge": "/assets/sects/sect_xingluo.png",
+      "giftItemId": "gift_pearl",
+      "exclusiveManualId": "manual_xingluo",
+      "starterStats": {
+        "magicResist": 6,
+        "qiRecovery": 2
+      },
+      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "library": [
+        {
+          "itemId": "manual_xingluo",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_breath",
+          "spiritStonePrice": 12,
+          "contributionPrice": 5,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_star_chart",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 1
+        },
+        {
+          "itemId": "sect_formula",
+          "spiritStonePrice": 300,
+          "contributionPrice": 100,
+          "minRank": 2
+        }
+      ],
+      "shop": [
+        {
+          "itemId": "healing_pill",
+          "spiritStonePrice": 20,
+          "contributionPrice": 8,
+          "minRank": 0
+        },
+        {
+          "itemId": "longevity_qi",
+          "spiritStonePrice": 80,
+          "contributionPrice": 25,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_zhuji",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "low_herb",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "ore_fragment",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_jiejin",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 2
+        },
+        {
+          "itemId": "pill_ningying",
+          "spiritStonePrice": 400,
+          "contributionPrice": 120,
+          "minRank": 3
+        }
+      ]
+    },
+    {
+      "id": "yingyue",
+      "name": "影月派",
+      "description": "月下无声，掠影不留尘迹。",
+      "style": "身法",
+      "badge": "/assets/sects/sect_yingyue.png",
+      "giftItemId": "gift_boots",
+      "exclusiveManualId": "manual_yingyue",
+      "starterStats": {
+        "speed": 6,
+        "evade": 2
+      },
+      "bountyIds": ["herb_delivery", "iron_delivery", "patrol_supply"],
+      "library": [
+        {
+          "itemId": "manual_yingyue",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_breath",
+          "spiritStonePrice": 12,
+          "contributionPrice": 5,
+          "minRank": 0
+        },
+        {
+          "itemId": "manual_star_chart",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 1
+        },
+        {
+          "itemId": "sect_formula",
+          "spiritStonePrice": 300,
+          "contributionPrice": 100,
+          "minRank": 2
+        }
+      ],
+      "shop": [
+        {
+          "itemId": "healing_pill",
+          "spiritStonePrice": 20,
+          "contributionPrice": 8,
+          "minRank": 0
+        },
+        {
+          "itemId": "longevity_qi",
+          "spiritStonePrice": 80,
+          "contributionPrice": 25,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_zhuji",
+          "spiritStonePrice": 120,
+          "contributionPrice": 40,
+          "minRank": 0
+        },
+        {
+          "itemId": "low_herb",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "ore_fragment",
+          "spiritStonePrice": 5,
+          "contributionPrice": 2,
+          "minRank": 0
+        },
+        {
+          "itemId": "pill_jiejin",
+          "spiritStonePrice": 240,
+          "contributionPrice": 80,
+          "minRank": 2
+        },
+        {
+          "itemId": "pill_ningying",
+          "spiritStonePrice": 400,
+          "contributionPrice": 120,
+          "minRank": 3
+        }
+      ]
+    }
+  ],
+  "buildingPreviews": [
+    {
+      "name": "炼丹房",
+      "realmId": "foundation",
+      "rank": 2,
+      "description": "借地火炼制丹药，丹纹与丹方系统将在后续开放。"
+    },
+    {
+      "name": "炼器房",
+      "realmId": "foundation",
+      "rank": 2,
+      "description": "借宗门地火锻造灵器，炼器系统将在后续开放。"
+    },
+    {
+      "name": "宗门禁地",
+      "realmId": "jindan",
+      "rank": 3,
+      "description": "阶梯式试炼与高阶传承将在后续开放。"
+    }
+  ]
+}

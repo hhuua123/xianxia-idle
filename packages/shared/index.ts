@@ -17,3 +17,8 @@ export * from './engine/cave';
 export { SHARED_VERSION } from './version';
 
 export * from './engine/encounter';
+export * from './engine/action';
+export * from './engine/itemConfig';
+export * from './engine/inventory';
+export * from './engine/sectConfig';
+export * from './engine/sect';
