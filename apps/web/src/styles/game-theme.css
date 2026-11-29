@@ -670,6 +670,9 @@ input {
   font-size: 11px;
   letter-spacing: 0.25em;
   color: var(--text-secondary);
+  /* 不随插画明暗变化的实色底衬，确保昼夜装饰文字均可读。 */
+  background: var(--bg-canvas);
+  padding: 7px 4px;
 }
 .scene-encounter {
   position: absolute;

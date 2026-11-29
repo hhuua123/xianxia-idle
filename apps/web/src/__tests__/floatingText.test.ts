@@ -15,7 +15,7 @@ it('飘字不改变玩家/存档，密集反馈有界，清理旧动画不会误
   expect(useGameStore.getState().player).toBe(player);
   expect(localStorage.getItem('xianxia-local-save-v1')).toBe(saved);
 });
-it('支持三种语义反馈，移除单条与卸载清理保持独立', () => {
+it('Store 支持三种语义反馈、移除单条及 clear 清空队列', () => {
   floatText('打坐修为');
   floatText('突破成功', 'gold');
   floatText('渡劫未成', 'cinnabar');
