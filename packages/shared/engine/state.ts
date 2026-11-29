@@ -4,9 +4,42 @@
  */
 
 import { INITIAL, getRealmConfig } from './config';
-import type { PlayerState } from '../types/player';
+import type {
+  CaveFacilityId,
+  ElementId,
+  PlayerState,
+  ResourceId,
+} from '../types/player';
 
-/** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁） */
+/** 五行灵根初始阶：全部未觉醒 */
+const ZERO_ELEMENT_STAGES: Record<ElementId, number> = {
+  metal: 0,
+  wood: 0,
+  water: 0,
+  fire: 0,
+  earth: 0,
+};
+
+/** 资源初始存量（微单位）：全部归零 */
+const ZERO_RESOURCES: Record<ResourceId, number> = {
+  spiritStone: 0,
+  food: 0,
+  wood: 0,
+  iron: 0,
+  herb: 0,
+  rawOre: 0,
+};
+
+/** 洞府初始灵仆数：全部为 0 */
+const ZERO_SERVANTS: Record<CaveFacilityId, number> = {
+  farm: 0,
+  forest: 0,
+  mine: 0,
+  garden: 0,
+  vein: 0,
+};
+
+/** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
@@ -23,11 +56,21 @@ export function createInitialPlayerState(): PlayerState {
     injury: { active: false, healAtAge: 0 },
     breakthroughFailCount: 0,
     pillsUsedByRealm: {},
+    spiritRoots: {
+      stages: { ...ZERO_ELEMENT_STAGES },
+      affinity: [],
+      fateRemark: '',
+    },
+    spiritQi: 0,
+    spiritArrayLevel: 1,
+    resources: { ...ZERO_RESOURCES },
+    caveServants: { ...ZERO_SERVANTS },
+    caveHalted: false,
     lastSyncAt: 0,
   };
 }
 
-/** 深拷贝存档（所有嵌套字段均为扁平对象，浅层展开即等价深拷贝） */
+/** 深拷贝存档（所有嵌套字段均为扁平对象/数组，浅层展开即等价深拷贝） */
 export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
@@ -35,5 +78,12 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     lifespan: { ...state.lifespan },
     injury: { ...state.injury },
     pillsUsedByRealm: { ...state.pillsUsedByRealm },
+    spiritRoots: {
+      ...state.spiritRoots,
+      stages: { ...state.spiritRoots.stages },
+      affinity: [...state.spiritRoots.affinity],
+    },
+    resources: { ...state.resources },
+    caveServants: { ...state.caveServants },
   };
 }

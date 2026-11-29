@@ -1,0 +1,23 @@
+/**
+ * 测试环境适配：Node 下无 window/localStorage，为 zustand persist
+ * （v5 经 window.localStorage 访问存储）提供最小内存实现。
+ * 仅测试用，不影响浏览器行为。
+ */
+
+const memory = new Map<string, string>();
+
+const localStorageMock = {
+  getItem: (key: string) => memory.get(key) ?? null,
+  setItem: (key: string, value: string) => {
+    memory.set(key, value);
+  },
+  removeItem: (key: string) => {
+    memory.delete(key);
+  },
+  clear: () => {
+    memory.clear();
+  },
+};
+
+(globalThis as Record<string, unknown>).localStorage = localStorageMock;
+(globalThis as Record<string, unknown>).window = globalThis;

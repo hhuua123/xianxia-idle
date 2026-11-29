@@ -29,6 +29,24 @@ function fullQiFinalState(): PlayerState {
 /** 练气 → 筑基的渡劫基础成功率 */
 const QI_TRIBULATION_BASE_RATE = 0.55;
 
+/** 凡人第十层满修为：面临免渡劫直通（复审 B2 后须先测灵根） */
+function mortalReadyState(options?: { tested?: boolean }): PlayerState {
+  const tested = options?.tested ?? true;
+  return makeState({
+    realm: {
+      realmId: 'mortal',
+      periodIndex: 0,
+      layer: 10,
+      cultivationMicro: 2 * CULTIVATION_MICROS_PER_POINT,
+    },
+    spiritRoots: {
+      stages: { metal: 0, wood: 0, water: 0, fire: 0, earth: 0 },
+      affinity: tested ? ['metal'] : [],
+      fateRemark: tested ? '金骨天成，锋芒内敛' : '',
+    },
+  });
+}
+
 /**
  * 无条件收窄 detail 类型：kind 断言失败时直接抛错终止用例，
  * 杜绝「关键断言被 if (detail?.kind === ...) 静默跳过」（审核问题 5）。
@@ -138,14 +156,7 @@ describe('attemptMidStageBreakthrough：中阶段手动破境', () => {
 
 describe('attemptRealmBreakthrough：凡人 → 锻体免渡劫直通', () => {
   it('无需随机参数直接晋升：寿元上限提升至锻体基准 100', () => {
-    const state = makeState({
-      realm: {
-        realmId: 'mortal',
-        periodIndex: 0,
-        layer: 10,
-        cultivationMicro: 2 * CULTIVATION_MICROS_PER_POINT,
-      },
-    });
+    const state = mortalReadyState();
     const result = attemptRealmBreakthrough(state);
     expect(result.ok).toBe(true);
     expect(result.detail).toMatchObject({
@@ -162,6 +173,34 @@ describe('attemptRealmBreakthrough：凡人 → 锻体免渡劫直通', () => {
       cultivationMicro: 0,
     });
     expect(result.nextState.lifespan.base).toBe(100);
+  });
+});
+
+describe('attemptRealmBreakthrough：测灵根前置（复审 B2）', () => {
+  it('未测灵根的凡人拒绝引气入体：返回原引用，不改任何状态', () => {
+    const state = mortalReadyState({ tested: false });
+    const result = attemptRealmBreakthrough(state);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('spirit_roots_untested');
+    expect(result.nextState).toBe(state);
+  });
+
+  it('已测灵根的凡人正常引气入体', () => {
+    const result = attemptRealmBreakthrough(mortalReadyState({ tested: true }));
+    expect(result.ok).toBe(true);
+    expect(result.nextState.realm.realmId).toBe('body');
+  });
+
+  it('前置仅拦首次直通：后续境界渡劫不受未测灵根影响', () => {
+    // 练气满层未测灵根（异常演示态）：渡劫照常受理，成败由权威随机值决定
+    const untestedQi = makeState({
+      realm: { realmId: 'qi', periodIndex: 2, layer: 10, cultivationMicro: QI_EXP_MICRO },
+      age: 16,
+    });
+    const result = attemptRealmBreakthrough(untestedQi, { authoritativeRoll: 0.1 });
+    expect(result.ok).toBe(true);
+    const detail = expectTribulationDetail(result.detail);
+    expect(detail.success).toBe(true); // 0.1 < 0.55
   });
 });
 
@@ -487,16 +526,7 @@ describe('纯函数红线：深冻结输入逐路径验证不变性（审核问�
   });
 
   it('凡人直通成功路径不修改输入', () => {
-    const state = deepFreeze(
-      makeState({
-        realm: {
-          realmId: 'mortal',
-          periodIndex: 0,
-          layer: 10,
-          cultivationMicro: 2 * CULTIVATION_MICROS_PER_POINT,
-        },
-      }),
-    );
+    const state = deepFreeze(mortalReadyState());
     const result = attemptRealmBreakthrough(state);
     expect(result.ok).toBe(true);
     expect(result.nextState.realm.realmId).toBe('body');

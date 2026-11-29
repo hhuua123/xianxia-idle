@@ -13,6 +13,17 @@
 import realmsFile from '../config/realms.json';
 import pillsFile from '../config/pills.json';
 import type { RealmId } from '../types/player';
+import {
+  deepFreeze,
+  expectArray,
+  expectPositiveInt,
+  expectPositiveNumber,
+  expectRecord,
+  expectString,
+  expectUnitInterval,
+  makeFail,
+  type Fail,
+} from './configValidate';
 
 export interface TimeConstants {
   readonly realSecondsPerGameYear: number;
@@ -86,6 +97,8 @@ export interface PillsFileShape {
 // ---------------------------------------------------------------------------
 // 运行时校验工具（零 any：全部基于 unknown 收窄）
 // ---------------------------------------------------------------------------
+// 校验工具：与 spiritRoots / cave 配置校验器共用（engine/configValidate.ts）
+// ---------------------------------------------------------------------------
 
 const REALM_IDS: readonly RealmId[] = [
   'mortal',
@@ -106,79 +119,12 @@ const EXPECTED_PERIOD_COUNTS: Readonly<Record<RealmId, number>> = {
   yuanying: 5,
 };
 
-type Fail = (message: string) => never;
-
-function makeFail(fileName: string): Fail {
-  return (message: string): never => {
-    throw new Error(`[shared/config] ${fileName} 校验失败：${message}`);
-  };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function expectRecord(value: unknown, where: string, fail: Fail): Record<string, unknown> {
-  if (!isRecord(value)) fail(`${where} 必须为对象`);
-  return value;
-}
-
-function expectArray(value: unknown, where: string, fail: Fail): unknown[] {
-  if (Array.isArray(value) && value.length > 0) {
-    return value;
-  }
-  fail(`${where} 必须为非空数组`);
-}
-
-function expectNumber(value: unknown, where: string, fail: Fail): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    fail(`${where} 必须为有限数值`);
-  }
-  return value;
-}
-
-function expectPositiveNumber(value: unknown, where: string, fail: Fail): number {
-  const num = expectNumber(value, where, fail);
-  if (num <= 0) fail(`${where} 必须为正数`);
-  return num;
-}
-
-function expectUnitInterval(value: unknown, where: string, fail: Fail): number {
-  const num = expectNumber(value, where, fail);
-  if (num <= 0 || num > 1) fail(`${where} 必须在 (0, 1] 区间`);
-  return num;
-}
-
-function expectPositiveInt(value: unknown, where: string, fail: Fail): number {
-  const num = expectNumber(value, where, fail);
-  if (!Number.isInteger(num) || num <= 0) fail(`${where} 必须为正整数`);
-  return num;
-}
-
-function expectString(value: unknown, where: string, fail: Fail): string {
-  if (typeof value !== 'string' || value.length === 0) {
-    fail(`${where} 必须为非空字符串`);
-  }
-  return value;
-}
-
 function expectRealmId(value: unknown, where: string, fail: Fail): RealmId {
   const str = expectString(value, where, fail);
   if (!REALM_IDS.includes(str as RealmId)) {
     fail(`${where} 必须属于已知境界集合 ${REALM_IDS.join('/')}`);
   }
   return str as RealmId;
-}
-
-/** 运行时深冻结：配置对象冻结后，任何原地修改都会在严格模式下抛 TypeError */
-function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object') {
-    for (const key of Object.keys(value as Record<string, unknown>)) {
-      deepFreeze((value as Record<string, unknown>)[key]);
-    }
-    Object.freeze(value);
-  }
-  return value;
 }
 
 // ---------------------------------------------------------------------------

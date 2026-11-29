@@ -12,4 +12,6 @@ export * from './engine/precision';
 export * from './engine/state';
 export * from './engine/tickEngine';
 export * from './engine/breakthrough';
+export * from './engine/spiritRoot';
+export * from './engine/cave';
 export { SHARED_VERSION } from './version';

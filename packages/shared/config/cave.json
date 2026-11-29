@@ -1,0 +1,94 @@
+{
+  "servants": {
+    "totalMax": 10
+  },
+  "facilities": [
+    {
+      "id": "farm",
+      "name": "灵田",
+      "description": "产出灵粮，维持其余设施运转；灵粮为负则其余设施停产",
+      "output": "food",
+      "perServantPerYear": 86400,
+      "foodConsumptionPerServantPerYear": 0,
+      "maxServants": 6,
+      "upgradeCosts": [
+        { "level": 2, "cost": { "wood": 40, "iron": 20 } },
+        { "level": 3, "cost": { "wood": 160, "iron": 80, "herb": 40 } }
+      ]
+    },
+    {
+      "id": "forest",
+      "name": "林场",
+      "description": "产出灵木（升级聚灵阵与洞府建筑）",
+      "output": "wood",
+      "perServantPerYear": 240,
+      "foodConsumptionPerServantPerYear": 43200,
+      "maxServants": 4,
+      "upgradeCosts": [
+        { "level": 2, "cost": { "wood": 60, "iron": 30 } },
+        { "level": 3, "cost": { "wood": 240, "iron": 120, "herb": 60 } }
+      ]
+    },
+    {
+      "id": "mine",
+      "name": "矿场",
+      "description": "产出玄铁（升级聚灵阵、装备强化与炼器）",
+      "output": "iron",
+      "perServantPerYear": 240,
+      "foodConsumptionPerServantPerYear": 43200,
+      "maxServants": 4,
+      "upgradeCosts": [
+        { "level": 2, "cost": { "wood": 60, "iron": 30 } },
+        { "level": 3, "cost": { "wood": 240, "iron": 120, "herb": 60 } }
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "药园",
+      "description": "产出灵草（升级聚灵阵与炼制丹药）",
+      "output": "herb",
+      "perServantPerYear": 240,
+      "foodConsumptionPerServantPerYear": 43200,
+      "maxServants": 4,
+      "upgradeCosts": [
+        { "level": 2, "cost": { "wood": 60, "iron": 30 } },
+        { "level": 3, "cost": { "wood": 240, "iron": 120, "herb": 60 } }
+      ]
+    },
+    {
+      "id": "vein",
+      "name": "灵脉",
+      "description": "产出原石（精炼为灵石，经济保底来源）",
+      "output": "rawOre",
+      "perServantPerYear": 120,
+      "foodConsumptionPerServantPerYear": 43200,
+      "maxServants": 3,
+      "upgradeCosts": [
+        { "level": 2, "cost": { "wood": 60, "iron": 30 } },
+        { "level": 3, "cost": { "wood": 240, "iron": 120, "herb": 60 } }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "balanced",
+      "name": "均衡发展",
+      "servants": { "farm": 4, "forest": 2, "mine": 2, "garden": 1, "vein": 1 }
+    },
+    {
+      "id": "array_focus",
+      "name": "猛冲聚灵",
+      "servants": { "farm": 4, "forest": 3, "mine": 3, "garden": 0, "vein": 0 }
+    },
+    {
+      "id": "herb_focus",
+      "name": "全速采药",
+      "servants": { "farm": 4, "forest": 0, "mine": 0, "garden": 4, "vein": 0 }
+    }
+  ],
+  "refinement": {
+    "rawOreToSpiritStone": 5,
+    "marrowChance": 0.08,
+    "marrowValue": 50
+  }
+}
