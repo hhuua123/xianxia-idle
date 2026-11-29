@@ -74,6 +74,7 @@ export interface RefinementConfig {
 }
 
 export interface CaveFileShape {
+  readonly levelOutputMultipliers: readonly number[];
   readonly servants: { readonly totalMax: number };
   readonly facilities: readonly CaveFacilityConfig[];
   readonly presets: readonly CavePresetConfig[];
@@ -105,6 +106,12 @@ export function validateCaveFile(raw: unknown): CaveFileShape {
   const fail = makeFail('cave.json');
   const file = expectRecord(raw, '文件根', fail);
 
+  const levelOutputMultipliers = expectArray(
+    file.levelOutputMultipliers,
+    'levelOutputMultipliers',
+    fail,
+  ).map((v) => expectPositiveInt(v, 'levelOutputMultiplier', fail));
+  if (levelOutputMultipliers[0] !== 1) fail('初始倍率必须为1');
   // —— 灵仆总量上限 ——
   const servantsRaw = expectRecord(file.servants, 'servants', fail);
   const totalMax = expectPositiveInt(servantsRaw.totalMax, 'servants.totalMax', fail);
@@ -140,52 +147,49 @@ export function validateCaveFile(raw: unknown): CaveFileShape {
     if (id === 'farm' && foodConsumption !== 0) {
       fail('灵田不得消耗灵粮（其职责为供养其余设施）');
     }
-    const maxServants = expectPositiveInt(
-      f.maxServants,
-      `facilities[${index}].maxServants`,
-      fail,
-    );
+    const maxServants = expectPositiveInt(f.maxServants, `facilities[${index}].maxServants`, fail);
     if (maxServants > totalMax) {
       fail(`facilities[${index}].maxServants 不得超过灵仆总量上限`);
     }
 
     // 设施升级材料（保留给后续 Ticket，仅校验结构）
     const rawUpgradeCosts = expectArray(f.upgradeCosts, `facilities[${index}].upgradeCosts`, fail);
-    const upgradeCosts: FacilityUpgradeCostConfig[] = rawUpgradeCosts.map(
-      (rawCost, costIndex) => {
-        const c = expectRecord(rawCost, `facilities[${index}].upgradeCosts[${costIndex}]`, fail);
-        const level = expectPositiveInt(
-          c.level,
-          `facilities[${index}].upgradeCosts[${costIndex}].level`,
-          fail,
+    const upgradeCosts: FacilityUpgradeCostConfig[] = rawUpgradeCosts.map((rawCost, costIndex) => {
+      const c = expectRecord(rawCost, `facilities[${index}].upgradeCosts[${costIndex}]`, fail);
+      const level = expectPositiveInt(
+        c.level,
+        `facilities[${index}].upgradeCosts[${costIndex}].level`,
+        fail,
+      );
+      if (level !== costIndex + 2) {
+        fail(
+          `facilities[${index}].upgradeCosts[${costIndex}].level 必须为 ${costIndex + 2}（从 2 级连续）`,
         );
-        if (level !== costIndex + 2) {
-          fail(
-            `facilities[${index}].upgradeCosts[${costIndex}].level 必须为 ${costIndex + 2}（从 2 级连续）`,
+      }
+      const costRecord = expectRecord(
+        c.cost,
+        `facilities[${index}].upgradeCosts[${costIndex}].cost`,
+        fail,
+      );
+      const cost: Partial<Record<MaterialResourceId, number>> = {};
+      let hasMaterial = false;
+      for (const material of ['wood', 'iron', 'herb'] as const) {
+        if (costRecord[material] !== undefined) {
+          cost[material] = expectPositiveInt(
+            costRecord[material],
+            `facilities[${index}].upgradeCosts[${costIndex}].cost.${material}`,
+            fail,
           );
+          hasMaterial = true;
         }
-        const costRecord = expectRecord(
-          c.cost,
-          `facilities[${index}].upgradeCosts[${costIndex}].cost`,
-          fail,
-        );
-        const cost: Partial<Record<MaterialResourceId, number>> = {};
-        let hasMaterial = false;
-        for (const material of ['wood', 'iron', 'herb'] as const) {
-          if (costRecord[material] !== undefined) {
-            cost[material] = expectPositiveInt(
-              costRecord[material],
-              `facilities[${index}].upgradeCosts[${costIndex}].cost.${material}`,
-              fail,
-            );
-            hasMaterial = true;
-          }
-        }
-        if (!hasMaterial) fail(`facilities[${index}].upgradeCosts[${costIndex}].cost 至少需要一种材料`);
-        return { level, cost };
-      },
-    );
+      }
+      if (!hasMaterial)
+        fail(`facilities[${index}].upgradeCosts[${costIndex}].cost 至少需要一种材料`);
+      return { level, cost };
+    });
 
+    if (upgradeCosts.length + 1 !== levelOutputMultipliers.length)
+      fail('升级成本与等级倍率数量必须一致');
     return {
       id,
       name,
@@ -247,19 +251,12 @@ export function validateCaveFile(raw: unknown): CaveFileShape {
       'refinement.rawOreToSpiritStone',
       fail,
     ),
-    marrowChance: expectUnitInterval(
-      refinementRaw.marrowChance,
-      'refinement.marrowChance',
-      fail,
-    ),
-    marrowValue: expectPositiveInt(
-      refinementRaw.marrowValue,
-      'refinement.marrowValue',
-      fail,
-    ),
+    marrowChance: expectUnitInterval(refinementRaw.marrowChance, 'refinement.marrowChance', fail),
+    marrowValue: expectPositiveInt(refinementRaw.marrowValue, 'refinement.marrowValue', fail),
   };
 
   return deepFreeze({
+    levelOutputMultipliers,
     servants: { totalMax },
     facilities,
     presets,
@@ -291,8 +288,10 @@ export function getCavePreset(id: string): CavePresetConfig | undefined {
 }
 
 /** 某设施每灵仆每秒产出的微资源数（每年产量 × 8 微/秒网格） */
-export function facilityOutputMicroPerSecond(facility: CaveFacilityConfig): number {
-  return facility.perServantPerYear * 8;
+export function facilityOutputMicroPerSecond(facility: CaveFacilityConfig, level = 1): number {
+  const multiplier = VALIDATED.levelOutputMultipliers[level - 1];
+  if (multiplier === undefined) throw new Error('非法设施等级');
+  return facility.perServantPerYear * 8 * multiplier;
 }
 
 /** 某设施每灵仆每秒消耗的微灵粮数 */
@@ -381,7 +380,7 @@ export function getFoodNetMicroPerSecond(state: PlayerState): number {
     const servants = state.caveServants[facility.id];
     net +=
       facility.id === 'farm'
-        ? servants * facilityOutputMicroPerSecond(facility)
+        ? servants * facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id])
         : -servants * facilityFoodMicroPerSecond(facility);
   }
   return net;
@@ -408,7 +407,7 @@ export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
   const nonFarmIds = FACILITY_IDS.filter((id) => id !== 'farm');
   const servants = { ...state.caveServants };
 
-  const farmMicro = facilityOutputMicroPerSecond(farm);
+  const farmMicro = facilityOutputMicroPerSecond(farm, state.caveFacilityLevels.farm);
   const trimNonFarm = (): void => {
     // 削减人力最多的非灵田设施；并列时取 canonical 顺序靠后者（确定性）
     let target = nonFarmIds[0];
@@ -586,11 +585,7 @@ const ZERO_GAIN: Record<ResourceId, number> = {
  * 入参均为非负安全整数；返回值 ≤ multiplier×numerator/denominator，
  * 转回 Number 前已确认处于安全整数范围。
  */
-function exactRationalGain(
-  numerator: number,
-  multiplier: number,
-  denominator: number,
-): number {
+function exactRationalGain(numerator: number, multiplier: number, denominator: number): number {
   const num = BigInt(numerator) * BigInt(multiplier);
   const den = BigInt(denominator);
   // 半值向上：(2n + d) / (2d) 向下取整
@@ -615,16 +610,14 @@ function exactRationalGain(
  *   本实现将「管理动作即使净产出非负即复产」定为实现约定（GDD 未逐字
  *   规定恢复时机），与配平闭环一致。
  */
-export function settleCaveProduction(
-  state: PlayerState,
-  appliedSeconds: number,
-): CaveSettlement {
+export function settleCaveProduction(state: PlayerState, appliedSeconds: number): CaveSettlement {
   const gained: Record<ResourceId, number> = { ...ZERO_GAIN };
   const servants = state.caveServants;
   let halted = state.caveHalted;
 
   const farm = getFacilityConfig('farm');
-  const farmRateMicro = servants.farm * facilityOutputMicroPerSecond(farm);
+  const farmRateMicro =
+    servants.farm * facilityOutputMicroPerSecond(farm, state.caveFacilityLevels.farm);
   let consumeMicro = 0;
   for (const facility of CAVE_FACILITIES) {
     if (facility.id === 'farm') continue;
@@ -635,7 +628,9 @@ export function settleCaveProduction(
   const collectNonFarm = (seconds: number): void => {
     for (const facility of CAVE_FACILITIES) {
       if (facility.id === 'farm') continue;
-      const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
+      const rateMicro =
+        servants[facility.id] *
+        facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id]);
       if (rateMicro > 0) {
         gained[facility.output] += rateMicro * seconds;
       }
@@ -660,7 +655,9 @@ export function settleCaveProduction(
       // 确定性停产事件落在批内：事件前窗口 = 存粮/亏速（有理数秒）
       for (const facility of CAVE_FACILITIES) {
         if (facility.id === 'farm') continue;
-        const rateMicro = servants[facility.id] * facilityOutputMicroPerSecond(facility);
+        const rateMicro =
+          servants[facility.id] *
+          facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id]);
         if (rateMicro > 0) {
           gained[facility.output] = exactRationalGain(
             state.resources.food,
@@ -687,4 +684,38 @@ export function settleCaveProduction(
     }
   }
   return { resourcesAfter, gainedMicro: gained, halted };
+}
+
+/** UI与实际扣费共享同一升级预览；升级不自动解除既有停产。 */
+export function getFacilityUpgradePlan(state: PlayerState, id: CaveFacilityId) {
+  const facility = getFacilityConfig(id),
+    level = state.caveFacilityLevels[id];
+  const upgrade = facility.upgradeCosts.find((c) => c.level === level + 1);
+  const affordable =
+    !!upgrade &&
+    Object.entries(upgrade.cost).every(
+      ([key, units]) => state.resources[key as ResourceId] >= unitsToMicros(units),
+    );
+  return {
+    level,
+    upgrade,
+    affordable,
+    outputMicroPerSecond: facilityOutputMicroPerSecond(facility, level) * state.caveServants[id],
+  };
+}
+export function upgradeCaveFacility(state: PlayerState, id: CaveFacilityId) {
+  if (!CAVE_FACILITIES.some((f) => f.id === id))
+    return { ok: false, nextState: state, reason: 'unknown_facility' };
+  const plan = getFacilityUpgradePlan(state, id);
+  if (!plan.upgrade || !plan.affordable)
+    return {
+      ok: false,
+      nextState: state,
+      reason: plan.upgrade ? 'insufficient_materials' : 'max_level',
+    };
+  const next = clonePlayerState(state);
+  for (const [key, units] of Object.entries(plan.upgrade.cost))
+    next.resources[key as ResourceId] -= unitsToMicros(units);
+  next.caveFacilityLevels[id] += 1;
+  return { ok: true, nextState: next, reason: undefined };
 }

@@ -15,3 +15,5 @@ export * from './engine/breakthrough';
 export * from './engine/spiritRoot';
 export * from './engine/cave';
 export { SHARED_VERSION } from './version';
+
+export * from './engine/encounter';

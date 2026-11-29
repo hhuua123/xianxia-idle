@@ -4,12 +4,7 @@
  */
 
 import { INITIAL, getRealmConfig } from './config';
-import type {
-  CaveFacilityId,
-  ElementId,
-  PlayerState,
-  ResourceId,
-} from '../types/player';
+import type { CaveFacilityId, ElementId, PlayerState, ResourceId } from '../types/player';
 
 /** 五行灵根初始阶：全部未觉醒 */
 const ZERO_ELEMENT_STAGES: Record<ElementId, number> = {
@@ -39,6 +34,15 @@ const ZERO_SERVANTS: Record<CaveFacilityId, number> = {
   vein: 0,
 };
 
+/** 洞府初始设施等级：全部 1 级 */
+const INITIAL_FACILITY_LEVELS: Record<CaveFacilityId, number> = {
+  farm: 1,
+  forest: 1,
+  mine: 1,
+  garden: 1,
+  vein: 1,
+};
+
 /** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
   return {
@@ -65,7 +69,14 @@ export function createInitialPlayerState(): PlayerState {
     spiritArrayLevel: 1,
     resources: { ...ZERO_RESOURCES },
     caveServants: { ...ZERO_SERVANTS },
+    caveFacilityLevels: { ...INITIAL_FACILITY_LEVELS },
     caveHalted: false,
+    cultivationBuff: null,
+    encounter: {
+      pending: [],
+      elapsedCaveSeconds: 0,
+      triggerCount: 0,
+    },
     lastSyncAt: 0,
   };
 }
@@ -85,5 +96,11 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     },
     resources: { ...state.resources },
     caveServants: { ...state.caveServants },
+    caveFacilityLevels: { ...state.caveFacilityLevels },
+    cultivationBuff: state.cultivationBuff ? { ...state.cultivationBuff } : null,
+    encounter: {
+      ...state.encounter,
+      pending: state.encounter.pending.map((p) => ({ ...p })),
+    },
   };
 }

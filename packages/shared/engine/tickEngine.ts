@@ -20,6 +20,7 @@
  * - 分段边界以「相对起点的秒偏移」表达，收益不经过绝对年龄相减。
  */
 
+import { advanceEncounters } from './encounter';
 import { DECAY, INJURY, TIME, getRealmConfig } from './config';
 import { settleCaveProduction } from './cave';
 import { expPerLayerMicro } from './precision';
@@ -31,12 +32,17 @@ import type { PlayerState, ResourceId } from '../types/player';
 export interface TickSummary {
   /** 实际结算的现实秒数（已按 24 小时离线上限封顶） */
   appliedSeconds: number;
+  newEncounterCount: number;
+  lifespanConsumedYears: number;
+  lifespanRemainingYears: number;
   /** 入参秒数是否超出离线上限被截断 */
   capped: boolean;
   /** 本次闭关经过的游戏年数 */
   closedYears: number;
   /** 本次结算新增修为（定点整数，单位：微修为；展示换算用 cultivationPoints） */
   cultivationGainedMicro: number;
+  /** 扣除末层封存溢出后的实际入账（出关纪要使用） */
+  cultivationAppliedMicro: number;
   /** 自动突破的小层数 */
   layersAdvanced: number;
   /** 结算后是否处于衰朽压制（寿元大限将至） */
@@ -107,6 +113,8 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   if (capOffsetSeconds > 0 && capOffsetSeconds < appliedSeconds) {
     cuts.push(capOffsetSeconds);
   }
+  const buffEnd = state.cultivationBuff?.remainingSeconds ?? 0;
+  if (buffEnd > 0 && buffEnd < appliedSeconds) cuts.push(buffEnd);
   cuts.sort((a, b) => a - b);
 
   // —— 同一分段同时结算修为与灵气（重伤只减修为；衰朽同时压制灵气吸收） ——
@@ -120,6 +128,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     const injured = state.injury.active && from < healOffsetSeconds;
     const decaying = from >= capOffsetSeconds;
     const multiplier =
+      (from < buffEnd ? state.cultivationBuff!.efficiencyRate : 1) *
       (injured ? INJURY.cultivationEfficiencyRate : 1) *
       (decaying ? DECAY.cultivationEfficiencyRate : 1);
     // 每秒微修为 = cultivationPerYear × 效率 × 8：效率网格保证恒为整数
@@ -137,6 +146,10 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     next.injury = { active: false, healAtAge: 0 };
   }
   next.age = startAge + closedYears;
+  if (next.cultivationBuff) {
+    next.cultivationBuff.remainingSeconds = Math.max(0, buffEnd - appliedSeconds);
+    if (next.cultivationBuff.remainingSeconds === 0) next.cultivationBuff = null;
+  }
   const isDecaying = appliedSeconds >= capOffsetSeconds;
 
   // —— 修为入账与小层自动无损晋升（中阶段/大境界处停步等待手动） ——
@@ -154,11 +167,13 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     next.realm.layer += 1;
     layersAdvanced += 1;
   }
+  let cultivationAppliedMicro = cultivationGainedMicro;
   const hitLayerCap =
     next.realm.layer === realmConfig.layersPerPeriod &&
     next.realm.cultivationMicro >= layerCapMicro;
   if (hitLayerCap) {
     // 末层满修为后溢出部分封存丢弃，等待手动破境/渡劫
+    cultivationAppliedMicro -= next.realm.cultivationMicro - layerCapMicro;
     next.realm.cultivationMicro = layerCapMicro;
   }
 
@@ -174,13 +189,20 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   next.resources = caveSettlement.resourcesAfter;
   next.caveHalted = caveSettlement.halted;
 
+  const encounterTick = advanceEncounters(next, appliedSeconds);
+  const newEncounterCount = encounterTick.added;
+  next.encounter = encounterTick.encounter;
   return {
     nextState: next,
     summary: {
       appliedSeconds,
+      newEncounterCount,
+      lifespanConsumedYears: closedYears,
+      lifespanRemainingYears: Math.max(0, totalLifespanCap - next.age),
       capped,
       closedYears,
       cultivationGainedMicro,
+      cultivationAppliedMicro,
       layersAdvanced,
       isDecaying,
       healedInjury,

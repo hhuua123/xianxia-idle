@@ -50,6 +50,36 @@ export interface RealmProgress {
 }
 
 /**
+ * 临时修炼效率 Buff（闭关奇遇奖励，GDD §2.5）：
+ * 生效期间修炼效率乘以 efficiencyRate，按 remainingSeconds（整数现实秒）自然失效。
+ */
+export interface CultivationBuffState {
+  /** 效率倍率（>1；配置校验保证与效率网格兼容，本期为 2） */
+  efficiencyRate: number;
+  /** 剩余生效现实秒数；新 Buff 覆盖旧 Buff，不叠乘 */
+  remainingSeconds: number;
+}
+
+/** 一条待处理的闭关奇遇实例 */
+export interface PendingEncounter {
+  /** 全局递增实例号（同时用作确定性随机 nonce） */
+  instanceId: number;
+  /** encounters.json 中的奇遇配置 ID */
+  encounterId: string;
+  /** 触发时的累计闭关秒数（用于展示排序） */
+  triggeredAtElapsedSeconds: number;
+}
+
+/** 闭关奇遇状态（触发节奏与待处理列表） */
+export interface EncounterState {
+  /** 待处理奇遇（上限 3 条，先进先处理） */
+  pending: PendingEncounter[];
+  /** 累计闭关秒数（整数，触发阈值挂在其上，与调用方分批无关） */
+  elapsedCaveSeconds: number;
+  /** 已触发奇遇总数（用作实例号与轮换索引） */
+  triggerCount: number;
+}
+/**
  * 重伤状态：渡劫失败后进入，修炼效率减半，
  * 需服用疗伤丹或静养一定游戏时间恢复。
  */
@@ -98,12 +128,18 @@ export interface PlayerState {
   resources: Record<ResourceId, number>;
   /** 洞府各设施当前灵仆数 */
   caveServants: Record<CaveFacilityId, number>;
+  /** 洞府各设施等级（1 起；产速随等级线性提升，耗粮不变） */
+  caveFacilityLevels: Record<CaveFacilityId, number>;
   /**
    * 洞府停产状态（复审 B1）：灵粮耗尽时触发，非灵田设施停产并持续；
    * 仅当玩家调整洞府人力（分配/一键配平/预设）使灵粮净产出 ≥ 0 后恢复。
    * 恢复规则属确定性事件模型，结算结果不依赖调用方 tick 划分。
    */
   caveHalted: boolean;
+  /** 临时修炼效率 Buff（闭关奇遇奖励；null = 未生效） */
+  cultivationBuff: CultivationBuffState | null;
+  /** 闭关奇遇：触发节奏与待处理列表 */
+  encounter: EncounterState;
   /** 上次同步的服务端时间戳（秒）：由同步服务写入，纯引擎严禁修改 */
   lastSyncAt: number;
 }
