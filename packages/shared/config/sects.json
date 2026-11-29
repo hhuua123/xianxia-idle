@@ -339,6 +339,24 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
+        },
+        {
+          "itemId": "contract_jade_fox",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_stone_puppet",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_cloud_crane",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
         }
       ]
     },
@@ -565,6 +583,24 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
+        },
+        {
+          "itemId": "contract_jade_fox",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_stone_puppet",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_cloud_crane",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
         }
       ]
     },
@@ -791,6 +827,24 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
+        },
+        {
+          "itemId": "contract_jade_fox",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_stone_puppet",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_cloud_crane",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
         }
       ]
     },
@@ -1017,6 +1071,24 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
+        },
+        {
+          "itemId": "contract_jade_fox",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_stone_puppet",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_cloud_crane",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
         }
       ]
     },
@@ -1243,6 +1315,24 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
+        },
+        {
+          "itemId": "contract_jade_fox",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_stone_puppet",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_cloud_crane",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
         }
       ]
     },
@@ -1469,23 +1559,29 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
+        },
+        {
+          "itemId": "contract_jade_fox",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_stone_puppet",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
+        },
+        {
+          "itemId": "contract_cloud_crane",
+          "spiritStonePrice": 180,
+          "contributionPrice": 60,
+          "minRank": 1
         }
       ]
     }
   ],
   "buildingPreviews": [
-    {
-      "name": "炼丹房",
-      "realmId": "foundation",
-      "rank": 2,
-      "description": "借地火炼制丹药，丹纹与丹方系统将在后续开放。"
-    },
-    {
-      "name": "炼器房",
-      "realmId": "foundation",
-      "rank": 2,
-      "description": "借宗门地火锻造灵器，炼器系统将在后续开放。"
-    },
     {
       "name": "宗门禁地",
       "realmId": "jindan",

@@ -1,3 +1,4 @@
+import type { CompanionState } from './growth';
 import type { RealmId, SectId } from './player';
 export const COMBAT_STAT_IDS = [
   'health',
@@ -42,6 +43,7 @@ export interface BattleSkill {
 }
 /** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
 export interface CombatUnit {
+  companions?: CompanionState[];
   id: string;
   name: string;
   stats: CombatStats;
@@ -75,6 +77,7 @@ export interface BattleLog {
   skillName: string;
   text: string;
   kind:
+    | 'companion'
     | 'start'
     | 'cast'
     | 'damage'

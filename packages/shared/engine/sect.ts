@@ -329,6 +329,7 @@ export function betraySect(
   );
   for (const skill of SKILLS.filter((s) => s.sectId === old)) {
     delete next.skills.learned[skill.id];
+    next.daoCodex = next.daoCodex.filter((id) => id !== skill.id);
     if (next.skills.originSkillId === skill.id)
       next.skills.originSkillId = next.skills.learned[SKILL_CONFIG.defaultOrigin]
         ? SKILL_CONFIG.defaultOrigin

@@ -1,3 +1,4 @@
+import type { NatalArtifactState, CompanionsState } from './growth';
 import type { StaminaState, MapProgress } from './map';
 /**
  * 玩家存档核心类型（PlayerState）。
@@ -38,6 +39,7 @@ export interface InventoryEntry {
   itemId: string;
   quantity: number;
   locked: boolean;
+  enhanceLevel: number;
 }
 export interface SectManualProgress {
   sectId: SectId;
@@ -154,6 +156,10 @@ export interface SkillsState {
   passiveSkillIds: string[];
 }
 export interface PlayerState {
+  natalArtifact: NatalArtifactState;
+  companions: CompanionsState;
+  daoCodex: string[];
+  craftingNonce: number;
   stamina: StaminaState;
   mapProgress: MapProgress;
   equipmentSlots: Record<EquipmentSlot, InventoryEntry | null>;

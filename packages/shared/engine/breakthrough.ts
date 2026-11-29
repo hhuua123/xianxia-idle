@@ -1,3 +1,5 @@
+import { meetsGrowthRealm } from './growthState';
+import { CRAFTING_CONFIG } from './craftingConfig';
 /**
  * 破境引擎（breakthrough）：分层突破三类规则（GDD §2.3）。
  *
@@ -222,8 +224,7 @@ export function attemptRealmBreakthrough(
     if (!pill || pill.targetRealmId !== toRealmId) {
       return { ok: false, nextState: state, reason: 'invalid_pill_for_realm' };
     }
-    pillBonusApplied =
-      options.pillQuality === 'patterned' ? pill.patternedBonus : pill.bonus;
+    pillBonusApplied = options.pillQuality === 'patterned' ? pill.patternedBonus : pill.bonus;
     pillUsedId = pill.id;
   }
 
@@ -234,6 +235,8 @@ export function attemptRealmBreakthrough(
     const toRealm = getRealmConfig(toRealmId);
     next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivationMicro: 0 };
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
+    if (meetsGrowthRealm(next, CRAFTING_CONFIG.artifact.unlockRealm))
+      next.natalArtifact.unlocked = true;
     next.breakthroughFailCount = 0;
     next.injury = { active: false, healAtAge: 0 };
     return {
@@ -274,6 +277,8 @@ export function attemptRealmBreakthrough(
     const toRealm = getRealmConfig(toRealmId);
     next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivationMicro: 0 };
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
+    if (meetsGrowthRealm(next, CRAFTING_CONFIG.artifact.unlockRealm))
+      next.natalArtifact.unlocked = true;
     next.breakthroughFailCount = 0;
     next.injury = { active: false, healAtAge: 0 };
     return {
@@ -347,7 +352,13 @@ export interface LongevityPillResult {
  * - 每个大境界最多服用 maxPerRealm 次，突破后进入新境界重新计数；
  * - 生效后寿元上限提升，衰朽压制随之解除。
  */
-export function useLongevityPill(state: PlayerState, pillId: string): LongevityPillResult {
+export function useLongevityPill(
+  state: PlayerState,
+  pillId: string,
+  quality: PillQuality = 'normal',
+): LongevityPillResult {
+  if (!['normal', 'patterned'].includes(quality))
+    return { ok: false, nextState: state, reason: 'pill_not_found' };
   const pill = getLongevityPill(pillId);
   if (!pill) {
     return { ok: false, nextState: state, reason: 'pill_not_found' };
@@ -359,10 +370,15 @@ export function useLongevityPill(state: PlayerState, pillId: string): LongevityP
   if (used >= pill.maxPerRealm) {
     return { ok: false, nextState: state, reason: 'limit_reached' };
   }
+  const effectYears =
+    pill.effectYears *
+    (quality === 'patterned'
+      ? CRAFTING_CONFIG.patternedNumerator / CRAFTING_CONFIG.patternedDenominator
+      : 1);
   const next = clonePlayerState(state);
   next.lifespan = {
     ...next.lifespan,
-    bonusYears: next.lifespan.bonusYears + pill.effectYears,
+    bonusYears: next.lifespan.bonusYears + effectYears,
   };
   next.pillsUsedByRealm = {
     ...next.pillsUsedByRealm,
@@ -373,7 +389,7 @@ export function useLongevityPill(state: PlayerState, pillId: string): LongevityP
     nextState: next,
     detail: {
       pillId: pill.id,
-      effectYears: pill.effectYears,
+      effectYears,
       usedInRealm: used + 1,
       lifespanCapAfter: next.lifespan.base + next.lifespan.bonusYears,
     },

@@ -6,3 +6,5 @@ export * from './player';
 export * from './combat';
 
 export * from './map';
+
+export * from './growth';

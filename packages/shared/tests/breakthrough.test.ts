@@ -398,24 +398,24 @@ describe('attemptRealmBreakthrough：破境丹加成', () => {
     expect(detail.success).toBe(true);
   });
 
-  it('丹纹极品筑基丹加成更高：成功率 0.85', () => {
+  it('丹纹极品筑基丹效果+30%：成功率 0.81', () => {
     const state = fullQiFinalState();
-    // roll 0.83：普通丹（0.75）失败，丹纹极品（0.85）成功
+    // roll 0.80：普通丹（0.75）失败，丹纹极品（0.81）成功
     const normal = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.83,
+      authoritativeRoll: 0.80,
       pillId: 'pill_zhuji',
       pillQuality: 'normal',
     });
     expect(expectTribulationDetail(normal.detail).success).toBe(false);
 
     const patterned = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.83,
+      authoritativeRoll: 0.80,
       pillId: 'pill_zhuji',
       pillQuality: 'patterned',
     });
     const detail = expectTribulationDetail(patterned.detail);
-    expect(detail.successRate).toBeCloseTo(0.85);
-    expect(detail.pillBonusApplied).toBe(0.3);
+    expect(detail.successRate).toBeCloseTo(0.81);
+    expect(detail.pillBonusApplied).toBe(0.26);
     expect(detail.success).toBe(true);
   });
 

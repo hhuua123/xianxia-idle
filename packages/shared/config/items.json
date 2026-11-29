@@ -724,6 +724,160 @@
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/slot_weapon.png",
       "description": "界渊外围中寻得的兵刃，带着山川灵息。"
+    },
+    {
+      "id": "refined_herb",
+      "name": "凝露灵草",
+      "category": "material",
+      "quality": "uncommon",
+      "sellPrice": 12,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_herb.png",
+      "description": "低阶灵材十合一提纯所得，供高阶配方与温养使用。"
+    },
+    {
+      "id": "refined_iron",
+      "name": "百炼玄铁",
+      "category": "material",
+      "quality": "uncommon",
+      "sellPrice": 12,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_raw_ore.png",
+      "description": "低阶灵材十合一提纯所得，供高阶配方与温养使用。"
+    },
+    {
+      "id": "longevity_mortal:patterned",
+      "name": "丹纹极品凡阶延寿丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 13,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "凡阶延寿丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "longevity_body:patterned",
+      "name": "丹纹极品锻体阶延寿丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 13,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "锻体阶延寿丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "longevity_qi:patterned",
+      "name": "丹纹极品练气阶延寿丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 13,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "练气阶延寿丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "longevity_foundation:patterned",
+      "name": "丹纹极品筑基阶延寿丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 13,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "筑基阶延寿丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "longevity_jindan:patterned",
+      "name": "丹纹极品金丹阶延寿丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 13,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "金丹阶延寿丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "longevity_yuanying:patterned",
+      "name": "丹纹极品元婴阶延寿丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 13,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "元婴阶延寿丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "healing_pill:patterned",
+      "name": "丹纹极品回春疗伤丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 6,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "回春疗伤丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "insight_pill",
+      "name": "澄心悟道丹",
+      "category": "pill",
+      "quality": "uncommon",
+      "sellPrice": 10,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "服用后获得修为，满修为时不消耗。"
+    },
+    {
+      "id": "insight_pill:patterned",
+      "name": "丹纹极品澄心悟道丹",
+      "category": "pill",
+      "quality": "rare",
+      "sellPrice": 13,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_pill.png",
+      "description": "澄心悟道丹的丹纹极品，效果提升30%。"
+    },
+    {
+      "id": "contract_jade_fox",
+      "name": "青玉狐契约",
+      "category": "misc",
+      "quality": "uncommon",
+      "sellPrice": 15,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_beast.png",
+      "description": "契约后可在内视安排助战，以过期低阶丹药温养。"
+    },
+    {
+      "id": "contract_stone_puppet",
+      "name": "玄石傀儡契约",
+      "category": "misc",
+      "quality": "uncommon",
+      "sellPrice": 15,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_beast.png",
+      "description": "契约后可在内视安排助战，以过期低阶丹药温养。"
+    },
+    {
+      "id": "contract_cloud_crane",
+      "name": "流云鹤契约",
+      "category": "misc",
+      "quality": "uncommon",
+      "sellPrice": 15,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/item_beast.png",
+      "description": "契约后可在内视安排助战，以过期低阶丹药温养。"
     }
   ]
 }

@@ -1,0 +1,606 @@
+{
+  "patternedNumerator": 13,
+  "patternedDenominator": 10,
+  "patternedSuffix": ":patterned",
+  "maxActionNonce": 2147483647,
+  "sectWorkshop": {
+    "realmId": "foundation",
+    "minRank": 2,
+    "successBonus": 0.15,
+    "patternedChance": 0.15
+  },
+  "basePatternedChance": 0.03,
+  "recipes": [
+    {
+      "id": "craft_longevity_mortal",
+      "name": "凡阶延寿丹",
+      "outputItemId": "longevity_mortal",
+      "realmId": "mortal",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 8
+        },
+        {
+          "materialId": "low_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_longevity_body",
+      "name": "锻体阶延寿丹",
+      "outputItemId": "longevity_body",
+      "realmId": "body",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 16
+        },
+        {
+          "materialId": "low_herb",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_longevity_qi",
+      "name": "练气阶延寿丹",
+      "outputItemId": "longevity_qi",
+      "realmId": "qi",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 24
+        },
+        {
+          "materialId": "refined_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_longevity_foundation",
+      "name": "筑基阶延寿丹",
+      "outputItemId": "longevity_foundation",
+      "realmId": "foundation",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 32
+        },
+        {
+          "materialId": "refined_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_longevity_jindan",
+      "name": "金丹阶延寿丹",
+      "outputItemId": "longevity_jindan",
+      "realmId": "jindan",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 40
+        },
+        {
+          "materialId": "refined_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_longevity_yuanying",
+      "name": "元婴阶延寿丹",
+      "outputItemId": "longevity_yuanying",
+      "realmId": "yuanying",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 48
+        },
+        {
+          "materialId": "refined_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_pill_zhuji",
+      "name": "筑基丹",
+      "outputItemId": "pill_zhuji",
+      "realmId": "qi",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 24
+        },
+        {
+          "materialId": "refined_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_pill_jiejin",
+      "name": "结金丹",
+      "outputItemId": "pill_jiejin",
+      "realmId": "foundation",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 32
+        },
+        {
+          "materialId": "refined_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_pill_ningying",
+      "name": "凝婴丹",
+      "outputItemId": "pill_ningying",
+      "realmId": "jindan",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 40
+        },
+        {
+          "materialId": "refined_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_healing_pill",
+      "name": "回春疗伤丹",
+      "outputItemId": "healing_pill",
+      "realmId": "body",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 8
+        },
+        {
+          "materialId": "low_herb",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_insight_pill",
+      "name": "澄心悟道丹",
+      "outputItemId": "insight_pill",
+      "realmId": "qi",
+      "successRate": 0.65,
+      "materials": [
+        {
+          "materialId": "herb",
+          "quantity": 16
+        },
+        {
+          "materialId": "low_herb",
+          "quantity": 2
+        }
+      ]
+    }
+  ],
+  "enhancement": {
+    "maxLevel": 10,
+    "costs": [
+      {
+        "iron": 10,
+        "spiritStone": 20,
+        "multiplier": 1.1
+      },
+      {
+        "iron": 40,
+        "spiritStone": 80,
+        "multiplier": 1.2
+      },
+      {
+        "iron": 90,
+        "spiritStone": 180,
+        "multiplier": 1.3
+      },
+      {
+        "iron": 160,
+        "spiritStone": 320,
+        "multiplier": 1.4
+      },
+      {
+        "iron": 250,
+        "spiritStone": 500,
+        "multiplier": 1.5
+      },
+      {
+        "iron": 360,
+        "spiritStone": 720,
+        "multiplier": 1.6
+      },
+      {
+        "iron": 490,
+        "spiritStone": 980,
+        "multiplier": 1.7000000000000002
+      },
+      {
+        "iron": 640,
+        "spiritStone": 1280,
+        "multiplier": 1.8
+      },
+      {
+        "iron": 810,
+        "spiritStone": 1620,
+        "multiplier": 1.9
+      },
+      {
+        "iron": 1000,
+        "spiritStone": 2000,
+        "multiplier": 2.0
+      }
+    ]
+  },
+  "artifact": {
+    "unlockRealm": "foundation",
+    "name": "青玉本命鼎",
+    "experienceThresholds": [
+      0,
+      50,
+      150,
+      350,
+      700,
+      1300
+    ],
+    "ironExpPerUnit": 1,
+    "qualityExp": {
+      "common": 15,
+      "uncommon": 30,
+      "rare": 60,
+      "epic": 120,
+      "legendary": 240
+    },
+    "enhanceExpPerLevel": 20,
+    "statsPerLevel": {
+      "health": 20,
+      "attack": 2,
+      "spirit": 4
+    },
+    "ironPresets": [
+      10,
+      50,
+      100
+    ]
+  },
+  "codexBonusPerSkill": {
+    "health": 2,
+    "attack": 0.2,
+    "spirit": 0.5
+  },
+  "companionCapacity": {
+    "mortal": 1,
+    "body": 1,
+    "qi": 1,
+    "foundation": 2,
+    "jindan": 2,
+    "yuanying": 2
+  },
+  "companionExperienceThresholds": [
+    0,
+    20,
+    60,
+    140,
+    300,
+    600
+  ],
+  "friendshipMax": 100,
+  "companions": [
+    {
+      "id": "white_beast",
+      "name": "白灵兽",
+      "contractItemId": "gift_beast",
+      "assist": {
+        "kind": "damage",
+        "name": "灵爪补刀",
+        "intervalRounds": 2,
+        "coefficient": 0.35,
+        "levelGrowth": 0.1,
+        "friendshipGrowth": 0.002
+      }
+    },
+    {
+      "id": "jade_fox",
+      "name": "青玉狐",
+      "contractItemId": "contract_jade_fox",
+      "assist": {
+        "kind": "heal",
+        "name": "灵息回春",
+        "intervalRounds": 3,
+        "coefficient": 0.12,
+        "levelGrowth": 0.1,
+        "friendshipGrowth": 0.002
+      }
+    },
+    {
+      "id": "stone_puppet",
+      "name": "玄石傀儡",
+      "contractItemId": "contract_stone_puppet",
+      "assist": {
+        "kind": "shield",
+        "name": "玄甲护持",
+        "intervalRounds": 2,
+        "coefficient": 0.5,
+        "levelGrowth": 0.1,
+        "friendshipGrowth": 0.002
+      }
+    },
+    {
+      "id": "cloud_crane",
+      "name": "流云鹤",
+      "contractItemId": "contract_cloud_crane",
+      "assist": {
+        "kind": "damage",
+        "name": "灵爪补刀",
+        "intervalRounds": 3,
+        "coefficient": 0.6,
+        "levelGrowth": 0.1,
+        "friendshipGrowth": 0.002
+      }
+    }
+  ],
+  "pillFeed": [
+    {
+      "itemId": "longevity_mortal",
+      "expiresAfterRealm": "mortal",
+      "experience": 10,
+      "friendship": 3
+    },
+    {
+      "itemId": "longevity_mortal:patterned",
+      "expiresAfterRealm": "mortal",
+      "experience": 13,
+      "friendship": 4
+    },
+    {
+      "itemId": "longevity_body",
+      "expiresAfterRealm": "body",
+      "experience": 20,
+      "friendship": 3
+    },
+    {
+      "itemId": "longevity_body:patterned",
+      "expiresAfterRealm": "body",
+      "experience": 26,
+      "friendship": 4
+    },
+    {
+      "itemId": "longevity_qi",
+      "expiresAfterRealm": "qi",
+      "experience": 30,
+      "friendship": 3
+    },
+    {
+      "itemId": "longevity_qi:patterned",
+      "expiresAfterRealm": "qi",
+      "experience": 39,
+      "friendship": 4
+    },
+    {
+      "itemId": "longevity_foundation",
+      "expiresAfterRealm": "foundation",
+      "experience": 40,
+      "friendship": 3
+    },
+    {
+      "itemId": "longevity_foundation:patterned",
+      "expiresAfterRealm": "foundation",
+      "experience": 52,
+      "friendship": 4
+    },
+    {
+      "itemId": "longevity_jindan",
+      "expiresAfterRealm": "jindan",
+      "experience": 50,
+      "friendship": 3
+    },
+    {
+      "itemId": "longevity_jindan:patterned",
+      "expiresAfterRealm": "jindan",
+      "experience": 65,
+      "friendship": 4
+    },
+    {
+      "itemId": "longevity_yuanying",
+      "expiresAfterRealm": "yuanying",
+      "experience": 60,
+      "friendship": 3
+    },
+    {
+      "itemId": "longevity_yuanying:patterned",
+      "expiresAfterRealm": "yuanying",
+      "experience": 78,
+      "friendship": 4
+    },
+    {
+      "itemId": "pill_zhuji",
+      "expiresAfterRealm": "qi",
+      "experience": 30,
+      "friendship": 3
+    },
+    {
+      "itemId": "pill_zhuji:patterned",
+      "expiresAfterRealm": "qi",
+      "experience": 39,
+      "friendship": 4
+    },
+    {
+      "itemId": "pill_jiejin",
+      "expiresAfterRealm": "foundation",
+      "experience": 40,
+      "friendship": 3
+    },
+    {
+      "itemId": "pill_jiejin:patterned",
+      "expiresAfterRealm": "foundation",
+      "experience": 52,
+      "friendship": 4
+    },
+    {
+      "itemId": "pill_ningying",
+      "expiresAfterRealm": "jindan",
+      "experience": 50,
+      "friendship": 3
+    },
+    {
+      "itemId": "pill_ningying:patterned",
+      "expiresAfterRealm": "jindan",
+      "experience": 65,
+      "friendship": 4
+    },
+    {
+      "itemId": "healing_pill",
+      "expiresAfterRealm": "body",
+      "experience": 10,
+      "friendship": 3
+    },
+    {
+      "itemId": "healing_pill:patterned",
+      "expiresAfterRealm": "body",
+      "experience": 13,
+      "friendship": 4
+    },
+    {
+      "itemId": "insight_pill",
+      "expiresAfterRealm": "qi",
+      "experience": 20,
+      "friendship": 3
+    },
+    {
+      "itemId": "insight_pill:patterned",
+      "expiresAfterRealm": "qi",
+      "experience": 26,
+      "friendship": 4
+    }
+  ],
+  "materials": [
+    {
+      "id": "herb",
+      "name": "灵草",
+      "source": "resource",
+      "token": "herb",
+      "refineRatio": 10,
+      "outputItemId": "refined_herb",
+      "contributionPerUnit": 1
+    },
+    {
+      "id": "iron",
+      "name": "玄铁",
+      "source": "resource",
+      "token": "iron",
+      "refineRatio": 10,
+      "outputItemId": "refined_iron",
+      "contributionPerUnit": 1
+    },
+    {
+      "id": "low_herb",
+      "name": "低阶灵草",
+      "source": "inventory",
+      "token": "low_herb",
+      "refineRatio": 10,
+      "outputItemId": "refined_herb",
+      "contributionPerUnit": 1
+    },
+    {
+      "id": "ore_fragment",
+      "name": "碎灵矿",
+      "source": "inventory",
+      "token": "ore_fragment",
+      "refineRatio": 10,
+      "outputItemId": "refined_iron",
+      "contributionPerUnit": 1
+    },
+    {
+      "id": "refined_herb",
+      "name": "凝露灵草",
+      "source": "inventory",
+      "token": "refined_herb",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 15
+    },
+    {
+      "id": "refined_iron",
+      "name": "百炼玄铁",
+      "source": "inventory",
+      "token": "refined_iron",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 15
+    }
+  ],
+  "pillUses": {
+    "healing_pill": {
+      "kind": "healing",
+      "healYears": 0.05
+    },
+    "insight_pill": {
+      "kind": "insight",
+      "cultivationPoints": 50
+    }
+  },
+  "debug": {
+    "resourceUnits": 5000,
+    "spiritQi": 20000,
+    "items": [
+      {
+        "itemId": "low_herb",
+        "quantity": 100
+      },
+      {
+        "itemId": "ore_fragment",
+        "quantity": 100
+      },
+      {
+        "itemId": "refined_herb",
+        "quantity": 30
+      },
+      {
+        "itemId": "longevity_mortal",
+        "quantity": 10
+      },
+      {
+        "itemId": "gift_sword",
+        "quantity": 1
+      },
+      {
+        "itemId": "gift_beast",
+        "quantity": 1
+      },
+      {
+        "itemId": "contract_jade_fox",
+        "quantity": 1
+      },
+      {
+        "itemId": "contract_stone_puppet",
+        "quantity": 1
+      },
+      {
+        "itemId": "contract_cloud_crane",
+        "quantity": 1
+      }
+    ]
+  }
+}

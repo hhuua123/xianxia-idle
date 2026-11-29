@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import {
   ITEM_CATEGORIES,
+  CRAFTING_CONFIG,
+  BREAKTHROUGH_PILLS,
   getGearConfig,
   SKILLS,
   ITEM_QUALITIES,
@@ -14,6 +16,7 @@ import { useGameStore } from '../stores/gameStore';
 import { Icon } from '../components/ui';
 import { ScrollCard, SealButton, SealBadge, ScrollModal, floatText } from '../components/game';
 export function InventoryPage() {
+  const growthAction = useGameStore((s) => s.growthAction);
   const skillAction = useGameStore((s) => s.skillAction);
   const player = useGameStore((s) => s.player),
     sell = useGameStore((s) => s.sellInventory),
@@ -158,6 +161,38 @@ export function InventoryPage() {
               <p className="text-xs text-[var(--accent-cinnabar)]">
                 专属秘籍在叛离所属宗门时收回，锁定不能免除断承。
               </p>
+            )}
+            {getGearConfig(selected.itemId) && (
+              <SealBadge variant="gold">强化 +{selected.enhanceLevel} · 换装无损继承</SealBadge>
+            )}
+            {(CRAFTING_CONFIG.companions.some((c) => c.contractItemId === selected.itemId) ||
+              (selectedConfig.category === 'pill' &&
+                !BREAKTHROUGH_PILLS.some(
+                  (p) =>
+                    selected.itemId === p.id ||
+                    selected.itemId === p.id + CRAFTING_CONFIG.patternedSuffix,
+                ))) && (
+              <SealButton
+                variant="gold"
+                className="w-full"
+                onClick={() => {
+                  const r = growthAction({
+                    type: CRAFTING_CONFIG.companions.some(
+                      (c) => c.contractItemId === selected.itemId,
+                    )
+                      ? 'contract'
+                      : 'usePill',
+                    instanceId: selected.instanceId,
+                  });
+                  setNotice(r.message);
+                  if (r.ok) {
+                    floatText(r.message, 'gold');
+                    setSelectedId(null);
+                  }
+                }}
+              >
+                {selectedConfig.category === 'pill' ? '服用丹药' : '契约灵兽'}
+              </SealButton>
             )}
             {(getGearConfig(selected.itemId) ||
               SKILLS.some((s) => s.manualItemId === selected.itemId)) && (

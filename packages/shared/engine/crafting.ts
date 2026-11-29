@@ -1,0 +1,291 @@
+import type { PlayerState, EquipmentSlot, ResourceId } from '../types/player';
+import type { BattleSeed } from '../types/combat';
+import { CRAFTING_CONFIG, getMaterialDef, levelFromExperience } from './craftingConfig';
+import { clonePlayerState } from './state';
+import { validLoadoutState, equipGear } from './skill';
+import { validSectState, realmMeets } from './sect';
+import { addItem, removeItem, countUnlockedItem } from './inventory';
+import { getItemConfig } from './itemConfig';
+import {
+  unitsToMicros,
+  resourceUnits,
+  CULTIVATION_MICROS_PER_POINT,
+  expPerLayerMicro,
+} from './precision';
+import { getRealmConfig, LONGEVITY_PILLS, BREAKTHROUGH_PILLS } from './config';
+import { isValidRngKeyPart, keyedUniform } from './prng';
+import { rejectAction, succeedAction } from './action';
+import { useLongevityPill } from './breakthrough';
+export function hasSectWorkshop(state: PlayerState) {
+  return (
+    !!state.sect.currentSectId &&
+    state.sect.rank !== null &&
+    state.sect.rank >= CRAFTING_CONFIG.sectWorkshop.minRank &&
+    realmMeets(state, CRAFTING_CONFIG.sectWorkshop.realmId)
+  );
+}
+export function getMaterialAmount(state: PlayerState, id: string) {
+  const m = getMaterialDef(id);
+  return !m
+    ? 0
+    : m.source === 'resource'
+      ? Math.floor(resourceUnits(state.resources[m.token as ResourceId]))
+      : countUnlockedItem(state, m.token);
+}
+export function consumeCraftingMaterial(state: PlayerState, id: string, amount: number) {
+  const m = getMaterialDef(id);
+  if (!m || !Number.isSafeInteger(amount) || amount < 1)
+    return rejectAction(state, 'invalid_material_amount');
+  if (m.source === 'resource') {
+    const key = m.token as ResourceId,
+      cost = unitsToMicros(amount);
+    if (
+      !Number.isSafeInteger(state.resources[key]) ||
+      state.resources[key] < 0 ||
+      !Number.isSafeInteger(cost) ||
+      state.resources[key] < cost
+    )
+      return rejectAction(state, 'insufficient_materials');
+    const next = clonePlayerState(state);
+    next.resources[key] -= cost;
+    return succeedAction(next, { amount });
+  }
+  if (countUnlockedItem(state, m.token) < amount)
+    return rejectAction(state, 'insufficient_materials');
+  let next = state,
+    remaining = amount;
+  for (const entry of state.inventory.filter((i) => i.itemId === m.token && !i.locked)) {
+    const n = Math.min(entry.quantity, remaining),
+      r = removeItem(next, entry.instanceId, n);
+    if (!r.ok) return rejectAction(state, r.reason);
+    next = r.nextState;
+    remaining -= n;
+    if (!remaining) break;
+  }
+  return succeedAction(next, { amount });
+}
+export function getPillCraftPlan(state: PlayerState, recipeId: string, useSectFire: boolean) {
+  const recipe = CRAFTING_CONFIG.recipes.find((r) => r.id === recipeId);
+  if (!recipe) return undefined;
+  const fireEligible = hasSectWorkshop(state),
+    successRate =
+      recipe.successRate + (useSectFire ? CRAFTING_CONFIG.sectWorkshop.successBonus : 0),
+    patternedChance = useSectFire
+      ? CRAFTING_CONFIG.sectWorkshop.patternedChance
+      : CRAFTING_CONFIG.basePatternedChance;
+  return {
+    recipe,
+    fireEligible,
+    successRate,
+    patternedChance,
+    available:
+      realmMeets(state, recipe.realmId) &&
+      (!useSectFire || fireEligible) &&
+      recipe.materials.every((m) => getMaterialAmount(state, m.materialId) >= m.quantity),
+  };
+}
+export function craftPill(
+  state: PlayerState,
+  recipeId: string,
+  useSectFire: boolean,
+  seed: BattleSeed,
+) {
+  if (
+    !validLoadoutState(state) ||
+    !validSectState(state.sect) ||
+    !seed ||
+    !isValidRngKeyPart(seed.keyLow) ||
+    !isValidRngKeyPart(seed.keyHigh) ||
+    typeof useSectFire !== 'boolean'
+  )
+    return rejectAction(state, 'invalid_crafting_state');
+  const plan = getPillCraftPlan(state, recipeId, useSectFire);
+  if (!plan) return rejectAction(state, 'unknown_recipe');
+  if (!realmMeets(state, plan.recipe.realmId))
+    return rejectAction(state, 'recipe_realm_required');
+  if (useSectFire && !plan.fireEligible) return rejectAction(state, 'sect_workshop_required');
+  if (state.craftingNonce >= CRAFTING_CONFIG.maxActionNonce)
+    return rejectAction(state, 'crafting_nonce_overflow');
+  let next = state;
+  for (const m of plan.recipe.materials) {
+    const r = consumeCraftingMaterial(next, m.materialId, m.quantity);
+    if (!r.ok) return rejectAction(state, r.reason);
+    next = r.nextState;
+  }
+  next.craftingNonce++;
+  const success =
+    keyedUniform(seed.keyLow, seed.keyHigh, next.craftingNonce * 2) < plan.successRate;
+  const patterned =
+    success &&
+    keyedUniform(seed.keyLow, seed.keyHigh, next.craftingNonce * 2 + 1) < plan.patternedChance;
+  const itemId = plan.recipe.outputItemId + (patterned ? CRAFTING_CONFIG.patternedSuffix : '');
+  if (success) {
+    const added = addItem(next, itemId);
+    if (!added.ok) return rejectAction(state, added.reason);
+    next = added.nextState;
+  }
+  return succeedAction(next, {
+    success,
+    patterned,
+    itemId: success ? itemId : null,
+    successRate: plan.successRate,
+    patternedChance: plan.patternedChance,
+  });
+}
+export function getEquipmentEnhancePlan(state: PlayerState, slot: EquipmentSlot) {
+  const gear = state.equipmentSlots[slot];
+  return gear ? CRAFTING_CONFIG.enhancement.costs[gear.enhanceLevel] : undefined;
+}
+export function enhanceEquipment(state: PlayerState, slot: EquipmentSlot) {
+  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
+  const gear = state.equipmentSlots[slot],
+    cost = getEquipmentEnhancePlan(state, slot);
+  if (!gear || !cost) return rejectAction(state, 'equipment_missing_or_max');
+  const iron = consumeCraftingMaterial(state, 'iron', cost.iron);
+  if (!iron.ok) return iron;
+  const coins = unitsToMicros(cost.spiritStone);
+  if (!Number.isSafeInteger(state.resources.spiritStone) || state.resources.spiritStone < coins)
+    return rejectAction(state, 'insufficient_currency');
+  const next = iron.nextState;
+  next.resources.spiritStone -= coins;
+  next.equipmentSlots[slot]!.enhanceLevel++;
+  return succeedAction(next, { slot, level: next.equipmentSlots[slot]!.enhanceLevel });
+}
+/** 所有换装入口最终复用skill.ts中的同一转移规则，不存在普通换装绕过继承。 */
+export const equipGearWithInherit = equipGear;
+export function feedNatalArtifact(
+  state: PlayerState,
+  itemInstanceIds: number[],
+  ironAmount: number,
+) {
+  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
+  if (!realmMeets(state, CRAFTING_CONFIG.artifact.unlockRealm))
+    return rejectAction(state, 'artifact_realm_required');
+  if (
+    !Array.isArray(itemInstanceIds) ||
+    new Set(itemInstanceIds).size !== itemInstanceIds.length ||
+    !Number.isSafeInteger(ironAmount) ||
+    ironAmount < 0 ||
+    (!itemInstanceIds.length && !ironAmount)
+  )
+    return rejectAction(state, 'invalid_artifact_feed');
+  if (state.natalArtifact.level >= CRAFTING_CONFIG.artifact.experienceThresholds.length)
+    return rejectAction(state, 'artifact_max_level');
+  const entries = itemInstanceIds.map((id) => state.inventory.find((i) => i.instanceId === id));
+  if (entries.some((i) => !i || getItemConfig(i.itemId)?.category !== 'equipment'))
+    return rejectAction(state, 'not_equipment');
+  if (entries.some((i) => i!.locked)) return rejectAction(state, 'item_locked');
+  const experience =
+    ironAmount * CRAFTING_CONFIG.artifact.ironExpPerUnit +
+    entries.reduce(
+      (sum, i) =>
+        sum +
+        CRAFTING_CONFIG.artifact.qualityExp[getItemConfig(i!.itemId)!.quality] +
+        i!.enhanceLevel * CRAFTING_CONFIG.artifact.enhanceExpPerLevel,
+      0,
+    );
+  if (
+    !Number.isSafeInteger(experience) ||
+    !Number.isSafeInteger(state.natalArtifact.experience + experience)
+  )
+    return rejectAction(state, 'resource_overflow');
+  const paid = ironAmount
+    ? consumeCraftingMaterial(state, 'iron', ironAmount)
+    : succeedAction(clonePlayerState(state), {});
+  if (!paid.ok) return paid;
+  const next = paid.nextState;
+  next.inventory = next.inventory.filter((i) => !itemInstanceIds.includes(i.instanceId));
+  next.natalArtifact.unlocked = true;
+  next.natalArtifact.experience += experience;
+  next.natalArtifact.level = levelFromExperience(
+    next.natalArtifact.experience,
+    CRAFTING_CONFIG.artifact.experienceThresholds,
+  );
+  return succeedAction(next, { experience, level: next.natalArtifact.level });
+}
+export function refineMaterialTier(state: PlayerState, materialId: string, batches: number) {
+  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
+  const m = getMaterialDef(materialId);
+  if (
+    !m?.refineRatio ||
+    !m.outputItemId ||
+    !Number.isSafeInteger(batches) ||
+    batches < 1 ||
+    !Number.isSafeInteger(batches * m.refineRatio)
+  )
+    return rejectAction(state, 'invalid_material_amount');
+  const consumed = consumeCraftingMaterial(state, materialId, batches * m.refineRatio);
+  if (!consumed.ok) return consumed;
+  const added = addItem(consumed.nextState, m.outputItemId, batches);
+  return added.ok
+    ? succeedAction(added.nextState, { itemId: m.outputItemId, quantity: batches })
+    : rejectAction(state, added.reason);
+}
+export function donateMaterialsToSect(state: PlayerState, materialId: string, amount: number) {
+  if (!validLoadoutState(state) || !validSectState(state.sect))
+    return rejectAction(state, 'invalid_crafting_state');
+  if (!state.sect.currentSectId) return rejectAction(state, 'not_in_sect');
+  const m = getMaterialDef(materialId);
+  if (!m || !Number.isSafeInteger(amount) || amount < 1)
+    return rejectAction(state, 'invalid_material_amount');
+  const contribution = amount * m.contributionPerUnit;
+  if (
+    !Number.isSafeInteger(contribution) ||
+    !Number.isSafeInteger(state.sect.contribution + contribution)
+  )
+    return rejectAction(state, 'resource_overflow');
+  const consumed = consumeCraftingMaterial(state, materialId, amount);
+  if (!consumed.ok) return consumed;
+  consumed.nextState.sect.contribution += contribution;
+  return succeedAction(consumed.nextState, { contribution });
+}
+export function useCraftedPill(state: PlayerState, instanceId: number) {
+  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
+  const item = state.inventory.find((i) => i.instanceId === instanceId);
+  if (!item || getItemConfig(item.itemId)?.category !== 'pill')
+    return rejectAction(state, 'item_missing');
+  if (item.locked) return rejectAction(state, 'item_locked');
+  const patterned = item.itemId.endsWith(CRAFTING_CONFIG.patternedSuffix),
+    base = patterned
+      ? item.itemId.slice(0, -CRAFTING_CONFIG.patternedSuffix.length)
+      : item.itemId,
+    multiplier = patterned
+      ? CRAFTING_CONFIG.patternedNumerator / CRAFTING_CONFIG.patternedDenominator
+      : 1;
+  if (BREAKTHROUGH_PILLS.some((p) => p.id === base))
+    return rejectAction(state, 'use_breakthrough_panel');
+  let next: PlayerState;
+  if (LONGEVITY_PILLS.some((p) => p.id === base)) {
+    const r = useLongevityPill(state, base, patterned ? 'patterned' : 'normal');
+    if (!r.ok) return rejectAction(state, r.reason!);
+    next = r.nextState;
+  } else if (base === 'healing_pill') {
+    if (!state.injury.active) return rejectAction(state, 'not_injured');
+    next = clonePlayerState(state);
+    next.injury.healAtAge = Math.max(
+      state.age,
+      state.injury.healAtAge - CRAFTING_CONFIG.pillUses.healing_pill.healYears * multiplier,
+    );
+    next.injury.active = next.injury.healAtAge > state.age;
+  } else if (base === 'insight_pill') {
+    const cfg = getRealmConfig(state.realm.realmId),
+      max = expPerLayerMicro(cfg);
+    if (state.realm.layer >= cfg.layersPerPeriod && state.realm.cultivationMicro >= max)
+      return rejectAction(state, 'cultivation_full');
+    next = clonePlayerState(state);
+    next.realm.cultivationMicro += Math.round(
+      CRAFTING_CONFIG.pillUses.insight_pill.cultivationPoints *
+        multiplier *
+        CULTIVATION_MICROS_PER_POINT,
+    );
+    while (next.realm.layer < cfg.layersPerPeriod && next.realm.cultivationMicro >= max) {
+      next.realm.cultivationMicro -= max;
+      next.realm.layer++;
+    }
+    next.realm.cultivationMicro = Math.min(next.realm.cultivationMicro, max);
+  } else return rejectAction(state, 'not_usable_pill');
+  const removed = removeItem(next, instanceId, 1);
+  return removed.ok
+    ? succeedAction(removed.nextState, { itemId: item.itemId, patterned, multiplier })
+    : rejectAction(state, removed.reason);
+}

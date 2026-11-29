@@ -49,21 +49,21 @@
       "name": "筑基丹",
       "targetRealmId": "foundation",
       "bonus": 0.2,
-      "patternedBonus": 0.3
+      "patternedBonus": 0.26
     },
     {
       "id": "pill_jiejin",
       "name": "结金丹",
       "targetRealmId": "jindan",
       "bonus": 0.2,
-      "patternedBonus": 0.3
+      "patternedBonus": 0.26
     },
     {
       "id": "pill_ningying",
       "name": "凝婴丹",
       "targetRealmId": "yuanying",
       "bonus": 0.2,
-      "patternedBonus": 0.3
+      "patternedBonus": 0.26
     }
   ]
 }

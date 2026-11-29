@@ -199,6 +199,7 @@ export function DevDebugger() {
             {(MAP_CONFIG.stamina.carryNumerator / MAP_CONFIG.stamina.carryDenominator) * 100}%
             储蓄壶）
           </SealButton>
+          <SealButton variant="gold" className="w-full" onClick={()=>{store.debugGrowthStart();setNotice('已准备筑基真传、养成材料与灵兽契约');}}>筑基真传与养成材料</SealButton>
           <SealButton
             variant="ink"
             className="w-full"

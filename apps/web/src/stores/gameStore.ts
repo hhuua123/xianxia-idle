@@ -1,4 +1,19 @@
 import {
+  getItemConfig,
+  getSpiritArrayLevel,
+  CRAFTING_CONFIG,
+  craftPill,
+  enhanceEquipment,
+  feedNatalArtifact,
+  refineMaterialTier,
+  donateMaterialsToSect,
+  hatchOrContractCompanion,
+  setActiveCompanions,
+  feedPillToCompanion,
+  useCraftedPill,
+  SECTS,
+} from '@xianxia/shared';
+import {
   getMapDayKey,
   applyDailyStaminaReset,
   exploreSecretRealm,
@@ -146,6 +161,27 @@ const ACTION_MESSAGES: Record<string, string> = {
   sect_core_forbidden: '仇恨宗门禁止出售此核心商品',
   library_members_only: '藏书阁只向本门弟子开放',
   shop_rank_required: '当前职务尚未解锁此商品',
+  invalid_crafting_state: '养成数据异常，操作未执行',
+  unknown_recipe: '丹方不存在',
+  recipe_realm_required: '境界尚未达到此丹方门槛',
+  sect_workshop_required: '宗门地火需筑基且真传及以上',
+  enhancement_inherit_conflict: '两件装备均已强化，无法合并；请选择 +0 新装备继承',
+  equipment_missing_or_max: '该槽位未穿戴装备或已强化至上限',
+  artifact_realm_required: '本命法宝需筑基解锁',
+  invalid_artifact_feed: '请选择未锁定装备或有效的玄铁数量',
+  artifact_max_level: '本期法宝已达最高阶',
+  invalid_material_amount: '请指定有效的灵材数量',
+  not_companion_contract: '此物不是灵兽契约',
+  companion_already_owned: '已契约此灵兽，同种不能重复契约',
+  invalid_companion_order: '助战位不足，或包含重复/未契约灵兽',
+  companion_missing: '未找到此灵兽',
+  not_feed_pill: '此丹药暂不可喂食',
+  pill_not_outdated: '仅可喂食低于当前境界的过期丹药',
+  companion_maxed: '灵兽等级与亲密度均已满',
+  not_injured: '当前没有需要疗愈的伤势',
+  use_breakthrough_panel: '破境丹需在修炼页渡劫时服用',
+  grade_mismatch: '延寿丹必须与当前境界同阶',
+  limit_reached: '本境界延寿丹已达服用上限',
   invalid_map_state: '地图或精力数据异常，操作未执行',
   insufficient_stamina: '精力不足，待明日再行',
   secret_realm_locked: '尚未达到此秘境所需境界',
@@ -203,12 +239,27 @@ export type MapCommand =
 export interface MapFeedback extends ActionFeedback {
   detail?: ExploreDetail;
 }
+export type GrowthCommand =
+  | { type: 'craft'; recipeId: string; useSectFire: boolean }
+  | { type: 'enhance'; slot: EquipmentSlot }
+  | { type: 'artifact'; instanceIds: number[]; iron: number }
+  | { type: 'refine'; materialId: string; batches: number }
+  | { type: 'donate'; materialId: string; amount: number }
+  | { type: 'contract' | 'usePill'; instanceId: number }
+  | { type: 'companions'; ids: string[] }
+  | { type: 'feedCompanion'; companionId: string; pillInstanceId: number };
+export interface GrowthFeedback extends ActionFeedback {
+  patterned?: boolean;
+  failed?: boolean;
+}
 interface GameStore {
+  growthAction: (command: GrowthCommand) => GrowthFeedback;
+  debugGrowthStart: () => void;
   mapAction: (command: MapCommand) => MapFeedback;
   debugCrossDay: () => void;
   skillAction: (command: SkillCommand) => ActionFeedback;
-  neishiPanel: 'gear' | 'skills' | 'training';
-  setNeishiPanel: (panel: 'gear' | 'skills' | 'training') => void;
+  neishiPanel: 'gear' | 'skills' | 'companions' | 'training';
+  setNeishiPanel: (panel: 'gear' | 'skills' | 'companions' | 'training') => void;
   openSkillLoadout: () => void;
   neishiView: 'overview' | 'inventory';
   setNeishiView: (view: 'overview' | 'inventory') => void;
@@ -325,6 +376,113 @@ export const useGameStore = create<GameStore>()(
                 ? '功法已悟，收入道藏'
                 : '配装已更新',
         };
+      },
+      growthAction: (command) => {
+        get().advanceClock(Date.now());
+        const p = get().player;
+        let result: GameActionResult<unknown>,
+          message = '养成已完成',
+          patterned = false,
+          failed = false;
+        switch (command.type) {
+          case 'craft': {
+            const r = craftPill(p, command.recipeId, command.useSectFire, {
+              keyLow: DEV_KEY_LOW,
+              keyHigh: DEV_KEY_HIGH,
+            });
+            result = r;
+            if (r.ok) {
+              patterned = r.detail.patterned;
+              failed = !r.detail.success;
+              message = r.detail.success
+                ? `${patterned ? '丹纹极品丹！' : '开炉成丹 · '}${getItemConfig(r.detail.itemId!)?.name}`
+                : '炉火散去，未能成丹；本炉材料已消耗';
+            }
+            break;
+          }
+          case 'enhance': {
+            const r = enhanceEquipment(p, command.slot);
+            result = r;
+            if (r.ok) message = `装备强化 +${r.detail.level}`;
+            break;
+          }
+          case 'artifact': {
+            const r = feedNatalArtifact(p, command.instanceIds, command.iron);
+            result = r;
+            if (r.ok) message = `器灵经验 +${r.detail.experience} · 法宝 ${r.detail.level} 阶`;
+            break;
+          }
+          case 'refine': {
+            const r = refineMaterialTier(p, command.materialId, command.batches);
+            result = r;
+            if (r.ok)
+              message = `提纯 ${getItemConfig(r.detail.itemId)?.name} +${r.detail.quantity}`;
+            break;
+          }
+          case 'donate': {
+            const r = donateMaterialsToSect(p, command.materialId, command.amount);
+            result = r;
+            if (r.ok) message = `灵材入库 · 宗门贡献 +${r.detail.contribution}`;
+            break;
+          }
+          case 'contract':
+            result = hatchOrContractCompanion(p, command.instanceId);
+            message = '契约已成，灵兽归入内视';
+            break;
+          case 'companions':
+            result = setActiveCompanions(p, command.ids);
+            message = '助战阵容已更新';
+            break;
+          case 'feedCompanion': {
+            const r = feedPillToCompanion(p, command.companionId, command.pillInstanceId);
+            result = r;
+            if (r.ok)
+              message = `灵兽经验 +${r.detail.experience} · 亲密 ${r.detail.friendship}`;
+            break;
+          }
+          case 'usePill':
+            result = useCraftedPill(p, command.instanceId);
+            message = '丹药已服，灵效入身';
+            break;
+        }
+        if (!result.ok)
+          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '当前无法进行此操作' };
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        return { ok: true, message, patterned, failed };
+      },
+      debugGrowthStart: () => {
+        if (!import.meta.env.DEV) return;
+        get().debugSectStart();
+        let p = clonePlayerState(get().player);
+        if (!realmMeets(p, 'foundation')) {
+          p.realm = { realmId: 'foundation', periodIndex: 0, layer: 1, cultivationMicro: 0 };
+          p.lifespan.base = getRealmConfig('foundation').baseLifespan;
+        }
+        p.natalArtifact.unlocked = true;
+        if (!p.sect.currentSectId) {
+          const sect = SECTS.find((s) => p.sect.sectRelations[s.id] !== 'hostile');
+          if (sect) p = joinSect(p, sect.id).nextState;
+        }
+        if (p.sect.currentSectId && (p.sect.rank ?? 0) < CRAFTING_CONFIG.sectWorkshop.minRank)
+          p.sect.rank = CRAFTING_CONFIG.sectWorkshop.minRank;
+        for (const id of ['herb', 'iron', 'spiritStone'] as const) {
+          const total = p.resources[id] + unitsToMicros(CRAFTING_CONFIG.debug.resourceUnits);
+          if (Number.isSafeInteger(total)) p.resources[id] = total;
+        }
+        p.spiritQi = Math.max(
+          p.spiritQi,
+          Math.min(
+            CRAFTING_CONFIG.debug.spiritQi,
+            getSpiritArrayLevel(p.spiritArrayLevel).poolCapacity,
+          ),
+        );
+        for (const item of CRAFTING_CONFIG.debug.items) {
+          const r = addItem(p, item.itemId, item.quantity);
+          if (r.ok) p = r.nextState;
+        }
+        set({ player: p, pills: getInventoryPillCounts(p) });
+        get().saveLocal();
       },
       mapAction: (command) => {
         get().advanceClock(Date.now());

@@ -1,3 +1,4 @@
+import { validGrowthState } from './growthState';
 import type { PlayerState, EquipmentSlot } from '../types/player';
 import { EQUIPMENT_SLOT_IDS } from '../types/player';
 import { clonePlayerState } from './state';
@@ -25,7 +26,8 @@ export function validLoadoutState(state: PlayerState): boolean {
       typeof s.learned !== 'object' ||
       Array.isArray(s.learned) ||
       !cap ||
-      !validInventoryState(state)
+      !validInventoryState(state) ||
+      !validGrowthState(state)
     )
       return false;
     if (
@@ -123,6 +125,11 @@ export function upgradeSkill(state: PlayerState, skillId: string) {
   const next = clonePlayerState(state);
   next.spiritQi -= cost;
   next.skills.learned[skillId].level++;
+  if (
+    next.skills.learned[skillId].level === SKILL_CONFIG.maxLevel &&
+    !next.daoCodex.includes(skillId)
+  )
+    next.daoCodex.push(skillId);
   if (next.sect.manuals[skillId])
     next.sect.manuals[skillId].level = next.skills.learned[skillId].level;
   return succeedAction(next, {
@@ -176,12 +183,18 @@ export function equipGear(state: PlayerState, itemInstanceId: number) {
   const item = state.inventory.find((i) => i.instanceId === itemInstanceId),
     gear = item && getGearConfig(item.itemId);
   if (!item || !gear) return rejectAction(state, 'not_equipment');
+  const previousLevel = state.equipmentSlots[gear.slot]?.enhanceLevel ?? 0;
+  if (previousLevel > 0 && item.enhanceLevel > 0)
+    return rejectAction(state, 'enhancement_inherit_conflict');
   // 锁定阻止出售/消耗；穿戴只移动实例、不销毁，锁定状态全程保留。
   const next = clonePlayerState(state),
     previous = next.equipmentSlots[gear.slot];
   next.inventory = next.inventory.filter((i) => i.instanceId !== itemInstanceId);
-  next.equipmentSlots[gear.slot] = { ...item };
-  if (previous) next.inventory.push(previous);
+  next.equipmentSlots[gear.slot] = {
+    ...item,
+    enhanceLevel: Math.max(item.enhanceLevel, previousLevel),
+  };
+  if (previous) next.inventory.push({ ...previous, enhanceLevel: 0 });
   return succeedAction(next, { slot: gear.slot, itemId: item.itemId });
 }
 export function unequipGear(state: PlayerState, slot: EquipmentSlot) {
