@@ -5,6 +5,7 @@ import type { BattleResult, SyncResponse } from '@xianxia/shared';
 export function AuthModal() {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
     [open, setOpen] = useState(false),
+    [serverUrl, setServerUrl] = useState(syncClient.getApiBaseUrl),
     [mode, setMode] = useState<'login' | 'register'>('login'),
     [username, setUsername] = useState(''),
     [password, setPassword] = useState(''),
@@ -87,6 +88,39 @@ export function AuthModal() {
       </div>
       <ScrollModal open={open} title="仙途云籍" onClose={() => setOpen(false)}>
         <p className="sect-intro">云端账号独立保存进度，本地单机存档仍保留在此设备。</p>
+        <div className="auth-form" role="group" aria-label="后端服务器设置">
+          <label>
+            后端服务器地址
+            <input
+              type="url"
+              placeholder="留空使用当前网站"
+              value={serverUrl}
+              disabled={busy || status.busy}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => setServerUrl(e.target.value)}
+            />
+          </label>
+          <p className="sect-intro">
+            填写 http(s)://主机:端口，留空使用当前网站。切换会退出原云籍；待同步操作须先保存。
+          </p>
+          <SealButton
+            variant="ink"
+            disabled={busy || status.busy}
+            onClick={() => {
+              setError('');
+              try {
+                syncClient.setApiBaseUrl(serverUrl);
+                setServerUrl(syncClient.getApiBaseUrl());
+                setPassword('');
+              } catch (e) {
+                setError(e instanceof Error ? e.message : '服务器切换失败');
+              }
+            }}
+          >
+            保存服务器地址
+          </SealButton>
+        </div>
         <form
           className="auth-form"
           onSubmit={async (e) => {
@@ -94,6 +128,8 @@ export function AuthModal() {
             setError('');
             setBusy(true);
             try {
+              syncClient.setApiBaseUrl(serverUrl);
+              setServerUrl(syncClient.getApiBaseUrl());
               await syncClient.authenticate(mode, username, password);
               setPassword('');
               if (syncClient.getSnapshot().authenticated) setOpen(false);

@@ -1,0 +1,79 @@
+import { expect, test } from '@playwright/test';
+for (const width of [375, 1280]) {
+  test(`后端切换保留待存队列门禁，清除旧凭据并独立登录和刷新 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const strip = page.getByLabel('云端同步状态');
+    await strip.getByRole('button', { name: '登录 / 注册', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: '仙途云籍' });
+    await dialog.getByRole('button', { name: '创建新账号', exact: true }).click();
+    await dialog.getByLabel('账号', { exact: true }).fill(`origin_a_${width}_${Date.now()}`);
+    await dialog.getByLabel('密码', { exact: true }).fill('test-password-123');
+    await dialog.getByRole('button', { name: '注册云籍', exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+    const oldToken = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).token,
+    );
+    await page
+      .getByRole('navigation', { name: '主导航' })
+      .filter({ visible: true })
+      .getByRole('button', { name: '洞府', exact: true })
+      .click();
+    await page.getByRole('button', { name: '均衡发展', exact: true }).click();
+    await expect(strip).toContainText('待存 1');
+    await strip.getByRole('button', { name: '账号', exact: true }).click();
+    await dialog.getByLabel('后端服务器地址', { exact: true }).fill('http://127.0.0.1:3184/');
+    await dialog.getByRole('button', { name: '保存服务器地址', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toContainText('请先手动保存');
+    expect(
+      await page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).pendingActions.length,
+      ),
+    ).toBe(1);
+    await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+    await strip.getByRole('button', { name: '手动保存', exact: true }).click();
+    await expect(strip).toContainText('已同步');
+    await strip.getByRole('button', { name: '账号', exact: true }).click();
+    await dialog.getByRole('button', { name: '保存服务器地址', exact: true }).click();
+    await expect(strip).toContainText('本地单机');
+    expect(
+      await page.evaluate(() => localStorage.getItem('xianxia-online-session-v1')),
+    ).toBeNull();
+    const sentTokens: (string | undefined)[] = [];
+    page.on('request', (r) => {
+      if (r.url().startsWith('http://127.0.0.1:3184/'))
+        sentTokens.push(r.headers().authorization);
+    });
+    await dialog.getByLabel('账号', { exact: true }).fill(`origin_b_${width}_${Date.now()}`);
+    await dialog.getByLabel('密码', { exact: true }).fill('test-password-123');
+    await dialog.getByRole('button', { name: '注册云籍', exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(strip).toContainText('已同步');
+    expect(sentTokens.filter(Boolean)).not.toContain(`Bearer ${oldToken}`);
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('xianxia-online-session-v1')!),
+    );
+    expect(saved.apiBaseUrl).toBe('http://127.0.0.1:3184');
+    expect(saved.token).not.toBe(oldToken);
+    await page.reload();
+    await expect(strip).toContainText('已同步');
+    await strip.getByRole('button', { name: '账号', exact: true }).click();
+    await expect(dialog.getByLabel('后端服务器地址', { exact: true })).toHaveValue(
+      'http://127.0.0.1:3184',
+    );
+    for (const dark of [false, true]) {
+      await page.evaluate(
+        (value) => document.documentElement.classList.toggle('dark', value),
+        dark,
+      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const bounds = await dialog.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.width).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: `/private/tmp/xianxia-t42-login-${width}-${dark ? 'dark' : 'light'}.png`,
+      });
+    }
+  });
+}

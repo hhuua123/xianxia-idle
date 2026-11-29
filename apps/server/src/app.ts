@@ -1,5 +1,6 @@
 import Fastify from 'fastify';
 import jwt from '@fastify/jwt';
+import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import { hash, compare } from 'bcryptjs';
 import { z } from 'zod';
@@ -27,15 +28,31 @@ export async function buildApp(options: {
   now?: () => number;
   redis?: Redis;
   logger?: boolean;
+  corsOrigins?: string[];
+  trustProxy?: number;
 }) {
   if (options.jwtSecret.length < 32)
     throw new Error('JWT_SECRET must contain at least 32 characters');
   const app = Fastify({
       logger: options.logger ?? false,
+      trustProxy:
+        options.trustProxy === undefined
+          ? false
+          : (_address: string, hop: number) => hop < options.trustProxy!,
       bodyLimit: 65536,
       ajv: { customOptions: { removeAdditional: false } },
     }),
     now = options.now ?? Date.now;
+  await app.register(cors, {
+    origin: options.corsOrigins ?? [
+      'tauri://localhost',
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+    ],
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: false,
+  });
   await app.register(jwt, {
     secret: options.jwtSecret,
     sign: { expiresIn: '7d' },
@@ -54,9 +71,7 @@ export async function buildApp(options: {
       async (req, reply) => {
         const data = credentials.safeParse(req.body);
         if (!data.success)
-          return reply
-            .code(400)
-            .send({ message: '账号需3–32位字母数字下划线，密码需10–64位' });
+          return reply.code(400).send({ message: '账号需3–32位字母数字下划线，密码需10–64位' });
         const { username, password } = data.data;
         let user;
         if (mode === 'register') {

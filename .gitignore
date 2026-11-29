@@ -7,3 +7,6 @@ coverage/
 .env.*
 !.env.example
 !.env.*.example
+backups/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/

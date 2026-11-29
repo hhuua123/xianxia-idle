@@ -1,0 +1,30 @@
+name: Single-host Docker deployment
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable CI environment
+        run: |
+          cp .env.example .env
+          PG_PASSWORD=$(openssl rand -hex 32)
+          JWT_KEY=$(openssl rand -hex 32)
+          sed -i "s/replace_with_random_hex_password/$PG_PASSWORD/; s/replace_with_secret/$JWT_KEY/" .env
+          docker compose -f docker/docker-compose.yml config --quiet
+      - name: Build and start the actual four-service deployment
+        run: docker compose -f docker/docker-compose.yml up -d --build --wait --wait-timeout 180
+      - name: Verify HTTP, SPA, auth, sync, preflight and persistent backups
+        run: bash scripts/test-deployment.sh
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.yml logs --tail=100
+      - name: Remove disposable containers and data
+        if: always()
+        run: docker compose -f docker/docker-compose.yml down -v

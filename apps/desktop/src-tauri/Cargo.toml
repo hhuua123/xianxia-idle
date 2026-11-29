@@ -1,0 +1,15 @@
+[package]
+name = "xianxia-idle"
+version = "0.1.0"
+description = "修仙放置 · 川国篇"
+edition = "2021"
+rust-version = "1.92"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
