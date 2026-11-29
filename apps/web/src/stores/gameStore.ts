@@ -207,6 +207,9 @@ interface GameStore {
   mapAction: (command: MapCommand) => MapFeedback;
   debugCrossDay: () => void;
   skillAction: (command: SkillCommand) => ActionFeedback;
+  neishiPanel: 'gear' | 'skills' | 'training';
+  setNeishiPanel: (panel: 'gear' | 'skills' | 'training') => void;
+  openSkillLoadout: () => void;
   neishiView: 'overview' | 'inventory';
   setNeishiView: (view: 'overview' | 'inventory') => void;
   player: PlayerState;
@@ -270,6 +273,10 @@ export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
       player: createInitialPlayerState(),
+      neishiPanel: 'gear',
+      setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
+      openSkillLoadout: () =>
+        set({ activeTab: 'inventory', neishiView: 'overview', neishiPanel: 'skills' }),
       neishiView: 'overview',
       setNeishiView: (neishiView) => set({ neishiView }),
       skillAction: (command) => {
@@ -881,6 +888,7 @@ export const useGameStore = create<GameStore>()(
         allowSaveReset();
         set({
           player: createInitialPlayerState(),
+          neishiPanel: 'gear',
           neishiView: 'overview',
           lastSummary: null,
           offlineSummary: null,

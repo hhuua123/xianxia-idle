@@ -175,6 +175,36 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
         fail('room adjacency');
     }
   }
+  // 不能只验证已声明的边：删除一对双向边后，两端仍自洽但会留下孤岛。
+  const visited = new Set<MudRoomId>(),
+    pending: MudRoomId[] = [c.initialRoomId];
+  while (pending.length) {
+    const id = pending.pop()!;
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const room = c.rooms.find((r) => r.id === id)!;
+    for (const target of Object.values(room.links))
+      if (target && !visited.has(target)) pending.push(target);
+  }
+  if (visited.size !== MUD_ROOM_IDS.length) fail('room reachability');
+  const center = c.rooms.find((r) => r.id === c.initialRoomId)!;
+  const directions = Object.keys(opposites) as (keyof typeof opposites)[];
+  if (
+    center.col !== 1 ||
+    center.row !== 1 ||
+    Object.keys(center.links).length !== directions.length ||
+    directions.some((d) => !center.links[d])
+  )
+    fail('room cross center');
+  // 四个外围只能各有一条回到中心的反向出口；方向/坐标由上方相邻性检查兜底。
+  for (const direction of directions) {
+    const outer = c.rooms.find((r) => r.id === center.links[direction])!;
+    if (
+      Object.keys(outer.links).length !== 1 ||
+      outer.links[opposites[direction]] !== center.id
+    )
+      fail('room cross perimeter');
+  }
   if (
     new Set(c.rooms.map((r) => `${r.col}/${r.row}`)).size !== c.rooms.length ||
     !Array.isArray(c.nodes) ||

@@ -25,6 +25,7 @@ import {
   addItem,
   unitsToMicros,
   getRealmConfig,
+  type MapConfig,
   type PlayerState,
   type RealmId,
 } from '../index';
@@ -315,4 +316,82 @@ it('最后随机序号触发的待办仍可结算，清除待办后不能重复�
   expect(result.nextState.mapProgress.actionNonce).toBe(MAX_MAP_ACTION_NONCE);
   expect(result.nextState.mapProgress.pendingSecretEncounter).toBeNull();
   expect(resolveSecretEncounter(result.nextState, 0, seed).ok).toBe(false);
+});
+
+describe('R1：MUD必须是从初始房间完全可达的五房十字', () => {
+  const copy = () => JSON.parse(JSON.stringify(MAP_CONFIG)) as MapConfig;
+  it('正常十字四向及外围唯一反向出口均完整，所有房间可从中心往返', () => {
+    const c = validateMapFile(copy());
+    expect(c.initialRoomId).toBe('gate');
+    expect(c.rooms.find((r) => r.id === 'gate')!.links).toEqual({
+      north: 'market',
+      west: 'appraisal',
+      east: 'bounty',
+      south: 'ruins',
+    });
+    for (const room of c.rooms.filter((r) => r.id !== 'gate')) {
+      const state = ready();
+      const moved = moveMudRoom(state, room.id);
+      expect(moved.ok).toBe(true);
+      expect(moveMudRoom(moved.nextState, 'gate').ok).toBe(true);
+    }
+  });
+  it.each(['north', 'south', 'east', 'west'] as const)(
+    '同时删除中心%s边与外围回边，拒绝双向断路孤岛',
+    (direction) => {
+      const c = copy(),
+        center = c.rooms.find((r) => r.id === c.initialRoomId)!,
+        id = center.links[direction]!,
+        outer = c.rooms.find((r) => r.id === id)!;
+      delete center.links[direction];
+      outer.links = {};
+      expect(() => validateMapFile(c)).toThrow(/room reachability/);
+    },
+  );
+  it('五个房间全部孤立也必须拒绝', () => {
+    const c = copy();
+    for (const r of c.rooms) r.links = {};
+    expect(() => validateMapFile(c)).toThrow(/room reachability/);
+  });
+  it('删除外围反向出口，拒绝单向连接', () => {
+    const c = copy();
+    c.rooms.find((r) => r.id === 'market')!.links = {};
+    expect(() => validateMapFile(c)).toThrow(/room links/);
+  });
+  it('房间虽连通但方向与坐标不符，拒绝错误方向', () => {
+    const c = copy(),
+      center = c.rooms.find((r) => r.id === 'gate')!,
+      north = c.rooms.find((r) => r.id === 'market')!,
+      south = c.rooms.find((r) => r.id === 'ruins')!;
+    center.links.north = 'ruins';
+    center.links.south = 'market';
+    north.links = { north: 'gate' };
+    south.links = { south: 'gate' };
+    expect(() => validateMapFile(c)).toThrow(/room adjacency/);
+  });
+  it('初始位置必须为十字中心，不能将外围当成中心', () => {
+    const c = copy();
+    c.initialRoomId = 'market';
+    expect(() => validateMapFile(c)).toThrow(/room cross center/);
+  });
+  it('整体可达的弯折房间链也不能冒充十字结构', () => {
+    const c = copy(),
+      [gate, market, appraisal, bounty, ruins] = c.rooms;
+    gate.col = 0;
+    gate.row = 0;
+    gate.links = { east: 'market' };
+    market.col = 1;
+    market.row = 0;
+    market.links = { west: 'gate', east: 'appraisal' };
+    appraisal.col = 2;
+    appraisal.row = 0;
+    appraisal.links = { west: 'market', south: 'bounty' };
+    bounty.col = 2;
+    bounty.row = 1;
+    bounty.links = { north: 'appraisal', south: 'ruins' };
+    ruins.col = 2;
+    ruins.row = 2;
+    ruins.links = { north: 'bounty' };
+    expect(() => validateMapFile(c)).toThrow(/room cross center/);
+  });
 });

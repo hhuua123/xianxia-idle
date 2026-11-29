@@ -35,8 +35,9 @@ function NeishiOverview() {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.skillAction),
     setView = useGameStore((s) => s.setNeishiView);
-  const [tab, setTab] = useState<'gear' | 'skills' | 'training'>('gear'),
-    [slot, setSlot] = useState<EquipmentSlot | null>(null),
+  const tab = useGameStore((s) => s.neishiPanel),
+    setTab = useGameStore((s) => s.setNeishiPanel);
+  const [slot, setSlot] = useState<EquipmentSlot | null>(null),
     [notice, setNotice] = useState(''),
     [report, setReport] = useState<BattleResult | null>(null);
   const stats = computeCombatStats(player),

@@ -79,6 +79,7 @@ function GoodsList({
   );
 }
 export function SectPage() {
+  const openSkillLoadout = useGameStore((s) => s.openSkillLoadout);
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.sectAction);
   const [notice, setNotice] = useState(''),
@@ -174,8 +175,11 @@ export function SectPage() {
               {cultivationPoints(
                 sect.manuals[current.exclusiveManualId]?.cultivationMicro ?? 0,
               ).toFixed(2)}
-              。出战与修炼编排待后续开放。
+              。前往内视 → 功法配招，可主修心法、升重并编排出战招式。
             </p>
+            <SealButton variant="jade" onClick={openSkillLoadout}>
+              前往功法配招
+            </SealButton>
           </ScrollCard>
           <ScrollCard className="sect-building" variant="gold">
             <h2>宗门大殿</h2>
@@ -258,7 +262,9 @@ export function SectPage() {
           </ScrollCard>
           <ScrollCard className="sect-building">
             <h2>藏书阁</h2>
-            <p className="sect-intro">以贡献换取秘籍。专属传承在叛门时收回，锁定副本亦不能保留。</p>
+            <p className="sect-intro">
+              以贡献换取秘籍。专属传承在叛门时收回，锁定副本亦不能保留。
+            </p>
             <GoodsList sectId={current.id} goods={current.library} onResult={notify} />
           </ScrollCard>
           <ScrollCard className="sect-building">
@@ -314,10 +320,18 @@ export function SectPage() {
                   <strong>{s.name}</strong>
                   <SealBadge
                     variant={
-                      relation === 'hostile' ? 'cinnabar' : relation === 'friendly' ? 'jade' : 'ink'
+                      relation === 'hostile'
+                        ? 'cinnabar'
+                        : relation === 'friendly'
+                          ? 'jade'
+                          : 'ink'
                     }
                   >
-                    {relation === 'hostile' ? '仇恨' : relation === 'friendly' ? '友好' : '中立'}
+                    {relation === 'hostile'
+                      ? '仇恨'
+                      : relation === 'friendly'
+                        ? '友好'
+                        : '中立'}
                   </SealBadge>
                 </div>
                 <div className="sect-actions">
@@ -355,7 +369,11 @@ export function SectPage() {
           })}
         </ul>
       </ScrollCard>
-      <ScrollModal open={betrayOpen} title="叛门 · 一念断承" onClose={() => setBetrayOpen(false)}>
+      <ScrollModal
+        open={betrayOpen}
+        title="叛门 · 一念断承"
+        onClose={() => setBetrayOpen(false)}
+      >
         <div className="space-y-4">
           <p className="text-sm leading-7">
             确认叛离{current?.name}
@@ -363,7 +381,8 @@ export function SectPage() {
           </p>
           <p className="text-sm leading-7 text-[var(--accent-cinnabar)]">
             原宗门将视你为仇敌，坊市价格
-            {labels.hostileMultiplier}，核心丹药与秘籍禁售；需赔罪或{labels.intimidationRealmName}
+            {labels.hostileMultiplier}，核心丹药与秘籍禁售；需赔罪或
+            {labels.intimidationRealmName}
             威慑才能重返山门。每日领取记录不会重置。
           </p>
           <SealButton
