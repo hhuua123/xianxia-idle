@@ -302,3 +302,133 @@ it.each([1, 2, 3])('重复刷新加速%d回合重新计算后续先手比较，�
     ),
   ).toEqual(['e', ...Array(duration + 1).fill('p'), 'e']);
 });
+
+describe('R1剩余项：破甲按后续进攻机会计时', () => {
+  const cases = [1, 2, 3].flatMap((duration) =>
+    [true, false].map((first) => ({ duration, first })),
+  );
+  it.each(cases)('破甲$duration回合，先手=$first：后续恰有足额增伤', ({ duration, first }) => {
+    const [p, e] = setup(first ? 20 : 5);
+    e.stats.physicalResist = 100;
+    p.skills = [{ skillId: 'armor_break', level: 1 }];
+    const result = runBattle(p, e, seed, [
+      fixedHits,
+      castOnce(),
+      {
+        id: 'armor-duration',
+        onBeforeSkillCast(_ctx, a, s) {
+          if (a.id === 'p') s.duration = duration;
+        },
+      },
+    ]);
+    const damage = result.logs.filter((l) => l.actor === 'p' && l.kind === 'damage');
+    expect(damage[0].text).toContain('受创 30'); // 本次伤害结算后才施加破甲。
+    expect(
+      damage.slice(1, duration + 2).map((l) => Number(l.text.match(/受创 (\d+)/)![1])),
+    ).toEqual([...Array(duration).fill(67), 50]);
+  });
+  it.each(cases)(
+    '刷新$duration回合破甲，先手=$first：刷新攻击利用旧实例，新实例保留完整时长',
+    ({ duration, first }) => {
+      const [p, e] = setup(first ? 20 : 5);
+      e.stats.physicalResist = 100;
+      p.skills = [{ skillId: 'armor_break', level: 1 }];
+      const result = runBattle(p, e, seed, [
+        fixedHits,
+        {
+          id: 'refresh-armor-twice',
+          onBeforeSkillCast(_ctx, a, s) {
+            if (a.id === 'p') {
+              s.duration = duration;
+              s.damageCoefficient = 1;
+              if (a.skillCursor > 2) s.buff = null;
+            }
+          },
+        },
+      ]);
+      const hits = result.logs.filter((l) => l.actor === 'p' && l.kind === 'damage');
+      expect(
+        hits.slice(0, duration + 3).map((l) => Number(l.text.match(/受创 (\d+)/)![1])),
+      ).toEqual([50, 67, ...Array(duration).fill(67), 50]);
+      const refresh = result.logs.filter((l) => l.actor === 'p' && l.kind === 'buff')[1];
+      expect(refresh.enemy.buffs.filter((b) => b.id === 'armorBreak')).toEqual([
+        { id: 'armorBreak', remainingTurns: duration, appliedTurn: 2 },
+      ]);
+    },
+  );
+  it.each(cases)(
+    '加速换序再恢复，原先手=$first，破甲$duration回合仍完整增伤',
+    ({ duration, first }) => {
+      const [p, e] = setup(first ? 18 : 10, first ? 15 : 12);
+      e.stats.physicalResist = 100;
+      p.skills = [{ skillId: 'armor_break', level: 1 }];
+      const result = runBattle(p, e, seed, [
+        fixedHits,
+        castOnce(),
+        {
+          id: 'armor-with-initiative-switch',
+          onTurnStart(ctx, a) {
+            if (ctx.turn === 1 && a.id === (first ? 'e' : 'p'))
+              a.buffs.push({ id: 'speedUp', remainingTurns: 1, appliedTurn: ctx.turn });
+          },
+          onBeforeSkillCast(_ctx, a, s) {
+            if (a.id === 'p') s.duration = duration;
+          },
+        },
+      ]);
+      const firstActors = [1, 2, 3].map(
+        (round) => result.logs.find((l) => l.round === round && l.kind === 'cast')!.actor,
+      );
+      expect(firstActors).toEqual(first ? ['p', 'e', 'p'] : ['e', 'p', 'e']);
+      const hits = result.logs
+        .filter((l) => l.actor === 'p' && l.kind === 'damage')
+        .slice(1, duration + 2);
+      expect(hits.map((l) => Number(l.text.match(/受创 (\d+)/)![1]))).toEqual([
+        ...Array(duration).fill(67),
+        50,
+      ]);
+    },
+  );
+  it('回神与被控不能利用减抗，均不消耗一回合破甲；攻击落空仍消耗一次进攻机会', () => {
+    const [p, e] = setup();
+    e.stats.physicalResist = 100;
+    p.skills = [
+      { skillId: 'armor_break', level: 1 },
+      { skillId: 'focus', level: 1 },
+      { skillId: 'cloud_strike', level: 1 },
+    ];
+    const result = runBattle(p, e, seed, [
+      fixedHits,
+      {
+        id: 'armor-wait-for-attack',
+        onTurnStart(ctx, a) {
+          if (ctx.turn === 3 && a.id === 'p')
+            a.buffs.push({ id: 'stun', remainingTurns: 1, appliedTurn: ctx.turn });
+        },
+        onBeforeSkillCast(ctx, a, s) {
+          if (a.id === 'p') {
+            s.duration = 1;
+            if (a.skillCursor > 1) {
+              s.buff = null;
+              if (s.damageCoefficient > 0) s.damageCoefficient = 1;
+            }
+            if (ctx.turn === 4) ctx.random = () => 0.999;
+            else ctx.random = () => 0.5;
+          }
+        },
+      },
+    ]);
+    expect(
+      result.logs.some((l) => l.actor === 'p' && l.kind === 'control' && l.round === 3),
+    ).toBe(true);
+    const miss = result.logs.find(
+      (l) => l.actor === 'p' && l.kind === 'miss' && l.round === 4,
+    )!;
+    expect(miss.enemy.buffs.find((b) => b.id === 'armorBreak')?.remainingTurns).toBe(1);
+    const nextHit = result.logs.find(
+      (l) => l.actor === 'p' && l.kind === 'damage' && l.round > 4,
+    )!;
+    expect(nextHit.text).toContain('受创 50');
+    expect(nextHit.enemy.buffs.some((b) => b.id === 'armorBreak')).toBe(false);
+  });
+});

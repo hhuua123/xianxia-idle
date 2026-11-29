@@ -147,16 +147,11 @@ export function runBattle(
     unit.buffs = unit.buffs.filter((b) => b.remainingTurns > 0);
   };
   /** 防御/护盾按对方的行动机会计时，先后手变换也不提前失去保护。
-   * 目标控制/破甲按受影响者行动计时；攻击增益只消耗行动开始时已存在的实例，
+   * 眩晕按受控者行动计时；破甲只在后续进攻机会结算后扣减。
+   * 攻击增益只消耗行动开始时已存在的实例，
    * 本次施放/刷新的自身增益不扣次数。加速在下次先手比较真实使用后单独计时。 */
   const finishAction = (actor: CombatUnit, atStart: readonly CombatUnit['buffs'][number][]) => {
-    tickBuffs(
-      actor,
-      (b) =>
-        b.id === 'stun' ||
-        b.id === 'armorBreak' ||
-        (b.id === 'attackUp' && atStart.includes(b)),
-    );
+    tickBuffs(actor, (b) => b.id === 'stun' || (b.id === 'attackUp' && atStart.includes(b)));
     tickBuffs(
       actor === player ? enemy : player,
       (b) => b.id === 'shield' || b.id === 'defense',
@@ -241,7 +236,11 @@ export function runBattle(
         log(actor.id, skill.name, `玉障凝成，护盾 ${actor.shield}`, 'shield');
       }
       let landed = skill.damageCoefficient === 0;
+      let armorBreakAtAttack: CombatUnit['buffs'][number] | undefined;
       if (skill.damageCoefficient > 0) {
+        // 只消耗伤害判定时已存在的破甲实例；回神/被控没有进攻机会，
+        // 伤害后新施加或刷新的实例不预扣。落空仍算一次可利用减抗的进攻机会。
+        armorBreakAtAttack = target.buffs.find((b) => b.id === 'armorBreak');
         const chance = Math.max(
           rule.hitMin,
           Math.min(
@@ -299,6 +298,7 @@ export function runBattle(
           'buff',
         );
       }
+      if (armorBreakAtAttack) tickBuffs(target, (b) => b === armorBreakAtAttack);
       finishAction(actor, buffsAtStart);
     }
     for (const h of hooks) h.onTurnEnd?.(ctx);
