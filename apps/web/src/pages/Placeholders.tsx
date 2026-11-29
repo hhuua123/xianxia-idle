@@ -1,6 +1,6 @@
 /** 占位页：洞府（Ticket 1.3）/ 宗门 / 大地图 / 内视纳戒（Phase 2 实装） */
 
-import { Card } from '../components/ui';
+import { ScrollCard } from '../components/game';
 
 export function PlaceholderPage({
   title,
@@ -13,11 +13,11 @@ export function PlaceholderPage({
 }) {
   return (
     <div className="space-y-4">
-      <Card className="text-center">
+      <ScrollCard className="game-placeholder text-center">
         <h2 className="font-title mb-2 text-base font-semibold">{title}</h2>
         <p className="text-sm text-[var(--text-secondary)]">{hint}</p>
         {extra && <p className="mt-2 text-xs text-[var(--text-secondary)]">{extra}</p>}
-      </Card>
+      </ScrollCard>
     </div>
   );
 }

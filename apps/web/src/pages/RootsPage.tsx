@@ -16,7 +16,8 @@ import {
 import type { ElementId } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent } from '../lib/format';
-import { ActionButton, Card, Icon, ProgressBar } from '../components/ui';
+import { SealButton, ScrollCard, JadeProgressBar, SealBadge, floatText } from '../components/game';
+import { Icon } from '../components/ui';
 
 const ELEMENT_ICON: Record<ElementId, string> = {
   metal: '/assets/icons/root_metal.png',
@@ -52,7 +53,7 @@ export function RootsPage() {
   return (
     <div className="space-y-4">
       {/* 聚灵法阵：慢速旋转 + 12–24 小时蓄水池 */}
-      <Card>
+      <ScrollCard variant="jade">
         <div className="flex items-center gap-3">
           <Icon
             src="/assets/icons/spirit_array.png"
@@ -69,7 +70,7 @@ export function RootsPage() {
                 每 5 秒 +{arrayConfig.qiPerSecond * 5} 灵气
               </span>
             </div>
-            <ProgressBar
+            <JadeProgressBar
               label="灵气蓄水池"
               valueText={`${fmtInt(player.spiritQi)} / ${fmtInt(arrayConfig.poolCapacity)}`}
               ratio={player.spiritQi / arrayConfig.poolCapacity}
@@ -86,69 +87,70 @@ export function RootsPage() {
               : '已至当前极致，静待大晋之机'}
           </p>
           {nextArray && (
-            <ActionButton
-              variant="secondary"
+            <SealButton
+              variant="jade"
               disabled={
                 player.resources.wood < nextArray.wood * RESOURCE_MICROS_PER_UNIT ||
                 player.resources.iron < nextArray.iron * RESOURCE_MICROS_PER_UNIT ||
                 player.resources.herb < nextArray.herb * RESOURCE_MICROS_PER_UNIT
               }
-              onClick={() => setToast(upgradeArray().message)}
+              onClick={() => {
+                const result = upgradeArray();
+                setToast(result.message);
+                if (result.ok) floatText('聚灵阵精进', 'gold');
+              }}
             >
               升级聚灵阵
-            </ActionButton>
+            </SealButton>
           )}
         </div>
-      </Card>
+      </ScrollCard>
 
       {deadState ? (
         /* 复审 B2：已过凡人期却未测灵根的异常演示存档——给明确恢复入口 */
-        <Card className="text-center">
+        <ScrollCard className="text-center">
           <p className="mb-2 text-sm">存档状态异常：已入修行之境，却未测灵根。</p>
           <p className="mb-4 text-xs text-[var(--text-secondary)]">
             测灵根仅限凡人期，引擎已拒绝此类状态的产生（未测灵根不可引气入体）。
             演示壳可重置存档重新开始。
           </p>
-          <ActionButton variant="primary" onClick={() => resetPlayer()}>
+          <SealButton variant="cinnabar" onClick={() => resetPlayer()}>
             重置演示存档
-          </ActionButton>
-        </Card>
+          </SealButton>
+        </ScrollCard>
       ) : untested ? (
-        <Card className="text-center">
+        <ScrollCard className="text-center">
           <p className="mb-3 text-sm text-[var(--text-secondary)]">
             尚未测灵根——先天亲和决定你在下品灵根阶段的灵气消耗折扣；测灵根后方可引气入体。
           </p>
-          <ActionButton
-            variant="primary"
+          <SealButton
+            variant="gold"
             onClick={() => {
               const result = testRoots();
               setToast(result.message);
+              if (result.ok) floatText('灵根已明', 'gold');
             }}
           >
             测灵根
-          </ActionButton>
-        </Card>
+          </SealButton>
+        </ScrollCard>
       ) : (
         <>
           {/* 命格与共鸣 */}
-          <Card className="flex flex-wrap items-center justify-between gap-2">
+          <ScrollCard className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 text-xs text-[var(--text-secondary)]">
               命格：
-              <span className="text-[var(--text-primary)]">
-                {player.spiritRoots.fateRemark}
-              </span>
+              <span className="text-[var(--text-primary)]">{player.spiritRoots.fateRemark}</span>
             </p>
             {resonance ? (
-              <span className="rounded-full bg-[var(--accent-jade)]/10 px-2 py-0.5 text-xs font-medium text-[var(--accent-jade)]">
+              <SealBadge variant="jade">
                 {resonance.name} · 全属性 +{fmtPercent(resonance.bonusRate)}
-              </span>
+              </SealBadge>
             ) : (
               (() => {
                 const next = RESONANCE_THRESHOLDS.find(
                   (t) =>
-                    !SPIRIT_ELEMENTS.every(
-                      (el) => player.spiritRoots.stages[el.id] >= t.minStage,
-                    ),
+                    !SPIRIT_ELEMENTS.every((el) => player.spiritRoots.stages[el.id] >= t.minStage),
                 );
                 if (!next) return null;
                 const reached = SPIRIT_ELEMENTS.filter(
@@ -161,15 +163,15 @@ export function RootsPage() {
                 );
               })()
             )}
-          </Card>
+          </ScrollCard>
 
           {/* 五行灵根列表（全部消费共享预览，零硬编码业务边界） */}
-          <Card className="space-y-3">
+          <ScrollCard className="space-y-3">
             {SPIRIT_ELEMENTS.map((element) => {
               const plan = getSpiritRootUpgradePlan(player, element.id);
               const isAffinity = player.spiritRoots.affinity.includes(element.id);
               return (
-                <div key={element.id} className="flex items-center gap-3">
+                <div key={element.id} className="root-line flex items-center gap-3">
                   <Icon
                     src={ELEMENT_ICON[element.id]}
                     alt={element.name}
@@ -183,10 +185,10 @@ export function RootsPage() {
                         {element.bonusDesc}
                       </span>
                       {isAffinity && (
-                        <span className="rounded-full bg-[var(--accent-gold)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-gold)]">
-                          先天亲和 · {plan.discountGradeName} -
-                          {Math.round(plan.discountRate * 100)}%
-                        </span>
+                        <SealBadge variant="gold">
+                          先天亲和 · {plan.discountGradeName} -{Math.round(plan.discountRate * 100)}
+                          %
+                        </SealBadge>
                       )}
                     </div>
                     <div className="mt-1 flex items-center gap-2">
@@ -215,27 +217,28 @@ export function RootsPage() {
                     <p className="tabular-nums text-xs text-[var(--text-secondary)]">
                       {plan.atMaxStage ? '圆满' : `${plan.qiCost} 灵气`}
                     </p>
-                    <ActionButton
-                      variant="ghost"
+                    <SealButton
+                      variant="ink"
                       disabled={!plan.upgradeable}
-                      onClick={() => setToast(upgradeRoot(element.id).message)}
+                      onClick={() => {
+                        const result = upgradeRoot(element.id);
+                        setToast(result.message);
+                        if (result.ok) floatText(`${element.name}精进`, 'jade');
+                      }}
                       className="mt-1 px-3 py-1 text-xs"
                     >
                       {plan.atMaxStage ? '圆满' : '升级'}
-                    </ActionButton>
+                    </SealButton>
                   </div>
                 </div>
               );
             })}
-          </Card>
+          </ScrollCard>
         </>
       )}
 
       {toast && (
-        <div
-          className="fixed inset-x-4 bottom-24 z-50 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-center text-sm shadow-lg lg:bottom-8 lg:left-auto lg:right-8 lg:w-80"
-          onClick={() => setToast(null)}
-        >
+        <div role="status" className="game-notice" onClick={() => setToast(null)}>
           {toast}
         </div>
       )}
