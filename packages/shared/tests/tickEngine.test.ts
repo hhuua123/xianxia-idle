@@ -113,33 +113,57 @@ describe('applyTimeTick：整数秒时间契约（复审 R2-续）', () => {
     expect(() => applyTimeTick(state, 1 / 60)).toThrow(/整数秒/);
   });
 
-  it('调用方经累计器攒满整秒后，结果与一次 1 秒严格一致', () => {
+  it('调用方经整数毫秒累计器攒满整秒后，与一次 1 秒严格一致（复审 R2-累计器复现）', () => {
     const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
-    let pending = 0;
+    let pendingMs = 0;
+    let accounted = 0;
     let current = state;
-    // 1/64 为二进制精确小数：64 次累计恰好凑满 1 整秒，无浮点尘埃
-    for (let i = 0; i < 64; i += 1) {
-      const split = accumulateWholeSeconds(pending, 1 / 64);
-      pending = split.pendingSeconds;
+    // 旧浮点实现 10 次 0.1 秒只得 0.9999999999999999，floor 为 0；
+    // 整数毫秒契约下累计总毫秒整除派生，第 10 次恰好入账 1 整秒
+    for (let i = 0; i < 10; i += 1) {
+      const split = accumulateWholeSeconds(pendingMs, 100);
+      pendingMs = split.pendingMilliseconds;
+      accounted += split.wholeSeconds;
       if (split.wholeSeconds >= 1) {
         current = applyTimeTick(current, split.wholeSeconds).nextState;
       }
     }
-    expect(pending).toBe(0);
+    expect(accounted).toBe(1);
+    expect(pendingMs).toBe(0);
     const direct = applyTimeTick(state, 1).nextState;
     expect(current.realm).toEqual(direct.realm);
+    expect(current.realm.cultivationMicro).toBe(QI_EXP_MICRO);
     expect(getBreakthroughStatus(current)).toEqual(getBreakthroughStatus(direct));
     expect(getBreakthroughStatus(current)).toEqual({ ready: true, kind: 'mid-stage' });
   });
 
-  it('不等长整数分批在手动破境边界严格一致：差 3600 秒满层，3600 vs 1800+1800', () => {
+  it('不等长十进制分批与整批严格一致：100+200+700 毫秒 = 1000 毫秒', () => {
+    const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
+    let pendingMs = 0;
+    let current = state;
+    for (const deltaMs of [100, 200, 700]) {
+      const split = accumulateWholeSeconds(pendingMs, deltaMs);
+      pendingMs = split.pendingMilliseconds;
+      if (split.wholeSeconds >= 1) {
+        current = applyTimeTick(current, split.wholeSeconds).nextState;
+      }
+    }
+    expect(pendingMs).toBe(0);
+    const direct = applyTimeTick(state, 1).nextState;
+    expect(current.realm).toEqual(direct.realm);
+    expect(getBreakthroughStatus(current)).toEqual(getBreakthroughStatus(direct));
+  });
+
+  it('手动破境边界不等长整数分批严格一致（合法非负初态，差 1000 秒，400+600）', () => {
+    // 修为 352,000 微（非负）：差 800,000 微 = 1000 秒收益满层
     const initial = qiState({
       layer: 10,
-      cultivationMicro: QI_EXP_MICRO - 800 * 3600,
+      cultivationMicro: QI_EXP_MICRO - 800 * 1000,
     });
-    const whole = applyTimeTick(initial, 3600);
-    const first = applyTimeTick(initial, 1800);
-    const second = applyTimeTick(first.nextState, 1800);
+    expect(initial.realm.cultivationMicro).toBeGreaterThanOrEqual(0);
+    const whole = applyTimeTick(initial, 1000);
+    const first = applyTimeTick(initial, 400);
+    const second = applyTimeTick(first.nextState, 600);
     expect(second.nextState.realm).toEqual(whole.nextState.realm);
     expect(second.nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO);
     expect(getBreakthroughStatus(second.nextState)).toEqual(
@@ -152,49 +176,149 @@ describe('applyTimeTick：整数秒时间契约（复审 R2-续）', () => {
   });
 });
 
-describe('accumulateWholeSeconds：调用方时间累计器', () => {
-  it('二进制精确零头：0.5 + 0.5 凑满 1 整秒，余量归零', () => {
-    const first = accumulateWholeSeconds(0, 0.5);
-    expect(first).toEqual({ wholeSeconds: 0, pendingSeconds: 0.5 });
-    const second = accumulateWholeSeconds(first.pendingSeconds, 0.5);
-    expect(second).toEqual({ wholeSeconds: 1, pendingSeconds: 0 });
-  });
-
-  it('连续四次 0.25 秒：第 4 次恰好凑满 1 整秒', () => {
-    let pending = 0;
+describe('accumulateWholeSeconds：整数毫秒累计器（复审 R2-累计器）', () => {
+  it('十进制分批精确入账：10×100ms → 第 10 次整除出账 1 秒，余量归零', () => {
+    let pendingMs = 0;
     let whole = 0;
-    for (let i = 0; i < 4; i += 1) {
-      const split = accumulateWholeSeconds(pending, 0.25);
-      pending = split.pendingSeconds;
+    for (let i = 0; i < 10; i += 1) {
+      const split = accumulateWholeSeconds(pendingMs, 100);
+      pendingMs = split.pendingMilliseconds;
       whole += split.wholeSeconds;
     }
     expect(whole).toBe(1);
-    expect(pending).toBe(0);
+    expect(pendingMs).toBe(0);
   });
 
-  it('60 次 1/60 秒：时间守恒（凑整出账 + 余量 = 1 秒），无任何丢失', () => {
-    let pending = 0;
+  it('细粒度十进制同样精确：100×10ms → 1 整秒', () => {
+    let pendingMs = 0;
     let whole = 0;
-    for (let i = 0; i < 60; i += 1) {
-      const split = accumulateWholeSeconds(pending, 1 / 60);
-      pending = split.pendingSeconds;
+    for (let i = 0; i < 100; i += 1) {
+      const split = accumulateWholeSeconds(pendingMs, 10);
+      pendingMs = split.pendingMilliseconds;
       whole += split.wholeSeconds;
     }
-    expect(whole + pending).toBeCloseTo(1, 10);
-    // 余量继续累计，下一次增量即可凑满
-    const next = accumulateWholeSeconds(pending, 1 / 60);
-    expect(whole + next.wholeSeconds + next.pendingSeconds).toBeCloseTo(1 + 1 / 60, 10);
+    expect(whole).toBe(1);
+    expect(pendingMs).toBe(0);
+  });
+
+  it('真实不足一秒绝不提前入账：999ms 全部保留在余量中', () => {
+    const before = accumulateWholeSeconds(0, 999);
+    expect(before).toEqual({ wholeSeconds: 0, pendingMilliseconds: 999 });
+    // 补足最后一毫秒才出账
+    const after = accumulateWholeSeconds(before.pendingMilliseconds, 1);
+    expect(after).toEqual({ wholeSeconds: 1, pendingMilliseconds: 0 });
+  });
+
+  it('超过 1 秒的合法入参正确派生且余量保留：1500ms → 1 秒 + 500ms', () => {
+    const split = accumulateWholeSeconds(0, 1500);
+    expect(split).toEqual({ wholeSeconds: 1, pendingMilliseconds: 500 });
+    // 余量继续累计：500 + 500 → 再入账 1 秒
+    const next = accumulateWholeSeconds(split.pendingMilliseconds, 500);
+    expect(next).toEqual({ wholeSeconds: 1, pendingMilliseconds: 0 });
+  });
+
+  it('连续多个整秒边界保持一致：2500ms → 2 秒 + 500ms；再 60000ms → 60 秒 + 500ms', () => {
+    const first = accumulateWholeSeconds(0, 2500);
+    expect(first).toEqual({ wholeSeconds: 2, pendingMilliseconds: 500 });
+    const second = accumulateWholeSeconds(first.pendingMilliseconds, 60000);
+    expect(second).toEqual({ wholeSeconds: 60, pendingMilliseconds: 500 });
+    // 累计入账总数与时间总量守恒
+    expect(first.wholeSeconds + second.wholeSeconds).toBe(62);
+    expect(second.pendingMilliseconds).toBe(500);
+  });
+
+  it('调用方误传 >999 的 pending 也正确派生，不丢余量', () => {
+    const split = accumulateWholeSeconds(1500, 0);
+    expect(split).toEqual({ wholeSeconds: 1, pendingMilliseconds: 500 });
   });
 
   it('同一 (pending, delta) 结果确定，调用顺序无关', () => {
-    expect(accumulateWholeSeconds(0.25, 0.25)).toEqual(accumulateWholeSeconds(0.25, 0.25));
+    expect(accumulateWholeSeconds(250, 250)).toEqual(accumulateWholeSeconds(250, 250));
   });
 
-  it('负数与 NaN / Infinity 入参抛错拒绝', () => {
-    expect(() => accumulateWholeSeconds(-0.1, 1)).toThrow(/不得为负/);
-    expect(() => accumulateWholeSeconds(0, -1)).toThrow(/不得为负/);
-    expect(() => accumulateWholeSeconds(Number.NaN, 1)).toThrow(/有限实数/);
-    expect(() => accumulateWholeSeconds(0, Number.POSITIVE_INFINITY)).toThrow(/有限实数/);
+  it('拒绝负数、小数毫秒、NaN / Infinity 与安全整数越界', () => {
+    expect(() => accumulateWholeSeconds(-1, 100)).toThrow(/整数毫秒/);
+    expect(() => accumulateWholeSeconds(0, -100)).toThrow(/整数毫秒/);
+    expect(() => accumulateWholeSeconds(0.5, 100)).toThrow(/整数毫秒/);
+    expect(() => accumulateWholeSeconds(0, 16.666)).toThrow(/整数毫秒/);
+    expect(() => accumulateWholeSeconds(Number.NaN, 100)).toThrow(/整数毫秒/);
+    expect(() => accumulateWholeSeconds(0, Number.POSITIVE_INFINITY)).toThrow(
+      /整数毫秒/,
+    );
+    expect(() =>
+      accumulateWholeSeconds(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+    ).toThrow(/安全整数/);
+  });
+});
+
+describe('累计器 → 引擎完整调用路径回归（复审 R2-累计器要求的业务边界）', () => {
+  /** 按官方示例模式驱动累计器与引擎 */
+  function runViaAccumulator(
+    initial: PlayerState,
+    deltaMilliseconds: readonly number[],
+  ): { state: PlayerState; wholeSeconds: number; pendingMilliseconds: number } {
+    let state = initial;
+    let pendingMs = 0;
+    let wholeSeconds = 0;
+    for (const deltaMs of deltaMilliseconds) {
+      const split = accumulateWholeSeconds(pendingMs, deltaMs);
+      pendingMs = split.pendingMilliseconds;
+      wholeSeconds += split.wholeSeconds;
+      if (split.wholeSeconds >= 1) {
+        state = applyTimeTick(state, split.wholeSeconds).nextState;
+      }
+    }
+    return { state, wholeSeconds, pendingMilliseconds: pendingMs };
+  }
+
+  it('自动晋层边界：1440 秒经 288×5000ms 与整批严格一致', () => {
+    const initial = qiState({ layer: 1, cultivationMicro: 0 });
+    const batched = runViaAccumulator(initial, Array<number>(288).fill(5000));
+    expect(batched.wholeSeconds).toBe(1440);
+    expect(batched.pendingMilliseconds).toBe(0);
+    const direct = applyTimeTick(initial, 1440).nextState;
+    expect(batched.state.realm).toEqual(direct.realm);
+    expect(getBreakthroughStatus(batched.state)).toEqual(getBreakthroughStatus(direct));
+  });
+
+  it('手动破境边界：1000 毫秒分批 100×10ms 与整批严格一致', () => {
+    const initial = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
+    const batched = runViaAccumulator(initial, Array<number>(100).fill(10));
+    expect(batched.wholeSeconds).toBe(1);
+    expect(batched.pendingMilliseconds).toBe(0);
+    const direct = applyTimeTick(initial, 1).nextState;
+    expect(batched.state.realm).toEqual(direct.realm);
+    expect(getBreakthroughStatus(batched.state)).toEqual({
+      ready: true,
+      kind: 'mid-stage',
+    });
+  });
+
+  it('重伤痊愈边界：7200 秒经 2×3600000ms 与整批严格一致', () => {
+    const makeInjured = (): PlayerState => {
+      const state = qiState({ layer: 1, cultivationMicro: 0 });
+      state.injury = { active: true, healAtAge: 16.5 };
+      return state;
+    };
+    const batched = runViaAccumulator(makeInjured(), [3600000, 3600000]);
+    const whole = applyTimeTick(makeInjured(), 7200);
+    expect(batched.state.realm).toEqual(whole.nextState.realm);
+    expect(batched.state.age).toBe(whole.nextState.age);
+    expect(batched.state.injury.active).toBe(false);
+    expect(getBreakthroughStatus(batched.state)).toEqual(
+      getBreakthroughStatus(whole.nextState),
+    );
+  });
+
+  it('衰朽边界：7200 秒经 2×3600000ms 与整批严格一致', () => {
+    const makeAging = (): PlayerState => makeState({ age: 79.5 });
+    const batched = runViaAccumulator(makeAging(), [3600000, 3600000]);
+    const whole = applyTimeTick(makeAging(), 7200);
+    expect(batched.state.age).toBe(whole.nextState.age);
+    expect(batched.state.realm.cultivationMicro).toBe(
+      whole.nextState.realm.cultivationMicro,
+    );
+    expect(batched.state.realm.layer).toBe(whole.nextState.realm.layer);
   });
 });
 

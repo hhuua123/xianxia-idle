@@ -12,8 +12,9 @@
  * - deltaSeconds 只接受**非负整数秒**：小数秒入参一律在入口抛错拒绝，
  *   绝不逐次截断/四舍五入/静默丢弃（否则 60 次 1/60 秒与 1 次 1 秒
  *   会得到不同的破境资格）；
- * - 不足一秒的零碎时间由调用方累计，攒满整秒再传入引擎：
- *   使用配套纯函数 accumulateWholeSeconds 维护 pending 余量；
+ * - 调用方时间源统一定义为**非负整数毫秒**（Date.now() / 服务端时间戳
+ *   的天然单位）：零碎毫秒经 accumulateWholeSeconds 累计，整秒由累计
+ *   总毫秒的整数除法一次性派生，全程无浮点重复加法、无累计漂移；
  * - 修为以整数「微修为」记账：整数秒下每秒收益恒为整数，
  *   任何整数分批（288×5 秒 vs 1×1440 秒等）逐微严格一致；
  * - 分段边界以「相对起点的秒偏移」表达，收益不经过绝对年龄相减。
@@ -69,8 +70,8 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   if (!Number.isInteger(deltaSeconds)) {
     throw new Error(
       '[tickEngine] deltaSeconds 必须为整数秒（时间精度契约）：小数秒会在逐次舍入中' +
-        '丢失收益余量并改变晋层/破境资格。调用方应使用 accumulateWholeSeconds ' +
-        '累计不足一秒的零碎时间，攒满整秒后再传入引擎',
+        '丢失收益余量并改变晋层/破境资格。调用方应以整数毫秒为时间源，' +
+        '经 accumulateWholeSeconds 累计攒满整秒后再传入引擎',
     );
   }
   const capped = deltaSeconds > TIME.maxOfflineSeconds;
@@ -160,44 +161,61 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   };
 }
 
-/** accumulateWholeSeconds 的返回：可入账整秒与继续持有的零头 */
+/** accumulateWholeSeconds 的返回：可入账整秒与继续持有的整数毫秒余量 */
 export interface WholeSecondsSplit {
-  /** 本次攒满、可传入 applyTimeTick 的整秒数 */
+  /** 本次攒满、可传入 applyTimeTick 的整秒数（由累计总毫秒整除派生，无浮点漂移） */
   wholeSeconds: number;
-  /** 不足一秒、需由调用方继续持有的时间余量 */
-  pendingSeconds: number;
+  /** 继续由调用方持有的整数毫秒余量（0–999） */
+  pendingMilliseconds: number;
 }
 
 /**
- * 调用方时间累计器（整数秒时间契约的配套工具）：
+ * 调用方时间累计器（整数毫秒契约，复审 R2-累计器 重写）：
  *
- * 引擎只接受整秒；前端每帧/服务端每次心跳产生的零碎秒数（如 1/60 秒）
- * 由调用方累计到 pendingSeconds，攒满整秒才入账——任何余量都不截断、
- * 不四舍五入、不静默丢弃。
+ * 引擎只接受整秒；调用方时间源统一定义为**非负整数毫秒**
+ * （Date.now() 与服务端时间戳的天然单位）。整秒由
+ * 「累计总毫秒 ÷ 1000」的整数除法一次性派生，全程没有
+ * 浮点重复加法——十进制分批（10×100ms、100+200+700ms）
+ * 与一次性 1000ms 得到完全相同的整秒入账。
  *
  * 用法：
  * ```ts
- * const { wholeSeconds, pendingSeconds } = accumulateWholeSeconds(pending, delta);
- * pending = pendingSeconds;
+ * const { wholeSeconds, pendingMilliseconds } =
+ *   accumulateWholeSeconds(pendingMs, deltaMs);
+ * pendingMs = pendingMilliseconds;
  * if (wholeSeconds >= 1) {
  *   ({ nextState: state } = applyTimeTick(state, wholeSeconds));
  * }
  * ```
  *
- * 纯函数：同一 (pending, delta) 永远得到同一结果；
- * 入参必须为非负有限实数，负数或 NaN / Infinity 抛错拒绝。
+ * 纯函数：同一 (pending, delta) 永远得到同一结果。
+ * - 入参必须为非负整数毫秒，小数毫秒一律拒绝
+ *   （调用方若持有亚毫秒精度，须自行决定取整边界并承担该精度）；
+ * - 累计值不得超过安全整数范围，超界抛错；
+ * - 真实不足一秒的时间绝不提前入账，余量也不截断丢弃。
  */
 export function accumulateWholeSeconds(
-  pendingSeconds: number,
-  deltaSeconds: number,
+  pendingMilliseconds: number,
+  deltaMilliseconds: number,
 ): WholeSecondsSplit {
-  if (!Number.isFinite(pendingSeconds) || !Number.isFinite(deltaSeconds)) {
-    throw new Error('[tickEngine] accumulateWholeSeconds 入参必须为有限实数');
+  if (
+    !Number.isInteger(pendingMilliseconds) ||
+    !Number.isInteger(deltaMilliseconds) ||
+    pendingMilliseconds < 0 ||
+    deltaMilliseconds < 0
+  ) {
+    throw new Error(
+      '[tickEngine] accumulateWholeSeconds 只接受非负整数毫秒（调用方时间单位契约）：' +
+        '小数毫秒会在浮点重复加法中重新制造累计漂移，请先明确自身时间源的取整边界',
+    );
   }
-  if (pendingSeconds < 0 || deltaSeconds < 0) {
-    throw new Error('[tickEngine] accumulateWholeSeconds 入参不得为负');
+  const totalMilliseconds = pendingMilliseconds + deltaMilliseconds;
+  if (totalMilliseconds > Number.MAX_SAFE_INTEGER) {
+    throw new Error('[tickEngine] 累计毫秒数超出安全整数范围，拒绝继续累计');
   }
-  const sum = pendingSeconds + deltaSeconds;
-  const wholeSeconds = Math.floor(sum);
-  return { wholeSeconds, pendingSeconds: sum - wholeSeconds };
+  const wholeSeconds = Math.floor(totalMilliseconds / 1000);
+  return {
+    wholeSeconds,
+    pendingMilliseconds: totalMilliseconds - wholeSeconds * 1000,
+  };
 }
