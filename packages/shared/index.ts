@@ -48,3 +48,5 @@ export * from './engine/trialConfig';
 export * from './engine/eventState';
 export * from './engine/cycle';
 export * from './engine/trial';
+export * from './types/sync';
+export * from './engine/replayAction';

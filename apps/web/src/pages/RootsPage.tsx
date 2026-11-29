@@ -97,7 +97,7 @@ export function RootsPage() {
               onClick={() => {
                 const result = upgradeArray();
                 setToast(result.message);
-                if (result.ok) floatText('聚灵阵精进', 'gold');
+                if (result.ok && !result.pending) floatText('聚灵阵精进', 'gold');
               }}
             >
               升级聚灵阵
@@ -128,7 +128,7 @@ export function RootsPage() {
             onClick={() => {
               const result = testRoots();
               setToast(result.message);
-              if (result.ok) floatText('灵根已明', 'gold');
+              if (result.ok && !result.pending) floatText('灵根已明', 'gold');
             }}
           >
             测灵根
@@ -223,7 +223,7 @@ export function RootsPage() {
                       onClick={() => {
                         const result = upgradeRoot(element.id);
                         setToast(result.message);
-                        if (result.ok) floatText(`${element.name}精进`, 'jade');
+                        if (result.ok && !result.pending) floatText(`${element.name}精进`, 'jade');
                       }}
                       className="mt-1 px-3 py-1 text-xs"
                     >

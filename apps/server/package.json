@@ -3,16 +3,34 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "build": "prisma generate && esbuild src/index.ts --bundle --platform=node --target=node22 --packages=external --alias:@xianxia/shared=../../packages/shared/index.ts --outfile=dist/index.cjs",
+    "test": "vitest run",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "start": "node --env-file-if-exists=.env dist/index.cjs",
+    "test:redis": "tsx tests/redis.integration.ts"
   },
   "dependencies": {
+    "@fastify/jwt": "^9.1.0",
+    "@fastify/rate-limit": "^10.3.0",
+    "@prisma/client": "^6.19.3",
     "@xianxia/shared": "workspace:*",
-    "fastify": "^5.2.0"
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.2.0",
+    "ioredis": "^6.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "esbuild": "^0.28.2",
+    "prisma": "^6.19.3",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "3.2.7"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

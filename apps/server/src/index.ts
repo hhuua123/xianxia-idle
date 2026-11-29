@@ -1,28 +1,35 @@
-import Fastify from 'fastify';
-import { SHARED_VERSION, TIME } from '@xianxia/shared';
-
-/**
- * Ticket 1.1 最小可启动空壳：
- * 仅提供 GET /health 健康检查并验证 @xianxia/shared 引用链路。
- * 同步协议、防作弊校验与 Prisma 存档模型在 Phase 4 按派单接入。
- */
-const app = Fastify({ logger: true });
-
-app.get('/health', async () => ({
-  status: 'ok',
-  service: 'xianxia-idle-server',
-  sharedVersion: SHARED_VERSION,
-  timeConstants: TIME,
-}));
-
-const port = Number(process.env.PORT ?? 3000);
-
-app
-  .listen({ port, host: '0.0.0.0' })
-  .then((address) => {
-    app.log.info(`服务已启动：${address}`);
-  })
-  .catch((err) => {
-    app.log.error(err);
-    process.exit(1);
+import { PrismaClient } from '@prisma/client';
+import Redis from 'ioredis';
+import { buildApp } from './app';
+import { PrismaStorage } from './services/prismaStorage';
+import { RedisSyncLock } from './services/redisLock';
+async function main() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || !process.env.DATABASE_URL || !process.env.REDIS_URL)
+    throw new Error('DATABASE_URL, REDIS_URL and JWT_SECRET are required');
+  const db = new PrismaClient(),
+    redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
+  await db.$connect();
+  await redis.ping();
+  const app = await buildApp({
+    storage: new PrismaStorage(db),
+    locks: new RedisSyncLock(redis),
+    jwtSecret: secret,
+    redis,
+    logger: true,
   });
+  app.addHook('onClose', async () => {
+    await db.$disconnect();
+    redis.disconnect();
+  });
+  for (const signal of ['SIGINT', 'SIGTERM'] as const)
+    process.once(signal, () => void app.close());
+  await app.listen({
+    port: Number(process.env.PORT ?? 3000),
+    host: process.env.HOST ?? '127.0.0.1',
+  });
+}
+main().catch((e) => {
+  console.error(e instanceof Error ? e.message : 'Server failed');
+  process.exit(1);
+});

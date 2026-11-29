@@ -1,0 +1,41 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { startOnlineSync } from '../services/onlineBridge';
+import { syncClient } from '../services/syncClient';
+import { SYNC_INTERVAL_MS } from '@xianxia/shared';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+it('隐藏72小时不发送心跳；回前台同步一次；卸载移除所有监听与计时器', () => {
+  vi.useFakeTimers();
+  const document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+  const window = new EventTarget();
+  vi.stubGlobal('document', document);
+  vi.stubGlobal('window', window);
+  vi.spyOn(syncClient, 'attach').mockImplementation(() => {});
+  vi.spyOn(syncClient, 'restore').mockImplementation(() => {});
+  const heartbeat = vi.spyOn(syncClient, 'heartbeat').mockImplementation(() => {});
+  const sync = vi.spyOn(syncClient, 'syncNow').mockResolvedValue();
+  const stop = startOnlineSync();
+  vi.advanceTimersByTime(SYNC_INTERVAL_MS);
+  expect(heartbeat).toHaveBeenCalledTimes(1);
+  document.visibilityState = 'hidden';
+  document.dispatchEvent(new Event('visibilitychange'));
+  vi.advanceTimersByTime(72 * 3600000);
+  expect(heartbeat).toHaveBeenCalledTimes(1);
+  expect(sync).not.toHaveBeenCalled();
+  document.visibilityState = 'visible';
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(sync).toHaveBeenCalledTimes(1);
+  window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  expect(sync).toHaveBeenCalledTimes(2);
+  stop();
+  vi.advanceTimersByTime(SYNC_INTERVAL_MS);
+  document.dispatchEvent(new Event('visibilitychange'));
+  window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  expect(sync).toHaveBeenCalledTimes(2);
+  expect(heartbeat).toHaveBeenCalledTimes(1);
+  expect(vi.getTimerCount()).toBe(0);
+});

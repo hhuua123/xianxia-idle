@@ -1,0 +1,171 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { syncClient } from '../services/syncClient';
+import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
+import type { BattleResult, SyncResponse } from '@xianxia/shared';
+export function AuthModal() {
+  const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
+    [open, setOpen] = useState(false),
+    [mode, setMode] = useState<'login' | 'register'>('login'),
+    [username, setUsername] = useState(''),
+    [password, setPassword] = useState(''),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false),
+    [reports, setReports] = useState<BattleResult[]>([]);
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const response = (event as CustomEvent<SyncResponse>).detail;
+      const battles: BattleResult[] = [];
+      for (const value of response.actionResults) {
+        if (!value || typeof value !== 'object') continue;
+        const r = value as {
+          report?: BattleResult;
+          battles?: { report: BattleResult }[];
+          text?: string;
+          success?: boolean;
+          patterned?: boolean;
+          kind?: string;
+          fateRemark?: string;
+        };
+        if (r.report) battles.push(r.report);
+        if (r.battles) battles.push(...r.battles.map((b) => b.report));
+        if (r.text) floatText(r.text, 'jade');
+        else if (r.fateRemark) floatText(r.fateRemark, 'gold');
+        else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
+        else if (r.success === true)
+          floatText(
+            r.kind?.startsWith('realm-') ? '破境已成 · 云籍已存' : '结算成功 · 云籍已存',
+            'gold',
+          );
+        else if (r.success === false) floatText('本次未成，请调整后再试', 'cinnabar');
+      }
+      if (battles.length) setReports(battles);
+    };
+    window.addEventListener('xianxia-sync-results', listener);
+    return () => window.removeEventListener('xianxia-sync-results', listener);
+  }, []);
+  return (
+    <>
+      <div className="sync-strip" aria-label="云端同步状态">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+          className={status.busy ? 'animate-spin' : ''}
+        >
+          {status.busy ? (
+            <path d="M20 12a8 8 0 1 1-8-8m0-2v4" />
+          ) : (
+            <>
+              <circle cx="12" cy="12" r="9" />
+              {status.online && <path d="m7 12 3 3 7-7" />}
+            </>
+          )}
+        </svg>
+        <SealBadge variant={status.online ? 'jade' : 'ink'}>
+          {status.online ? status.username : '本地单机'}
+        </SealBadge>
+        <span role="status">
+          {status.message}
+          {status.pending ? ` · 待存 ${status.pending}` : ''}
+        </span>
+        {status.online && (
+          <SealButton
+            variant="ink"
+            disabled={status.busy}
+            onClick={() => void syncClient.syncNow()}
+          >
+            手动保存
+          </SealButton>
+        )}
+        <SealButton variant="ink" onClick={() => setOpen(true)}>
+          {status.online ? '账号' : '登录 / 注册'}
+        </SealButton>
+      </div>
+      <ScrollModal open={open} title="仙途云籍" onClose={() => setOpen(false)}>
+        <p className="sect-intro">云端账号独立保存进度，本地单机存档仍保留在此设备。</p>
+        <form
+          className="auth-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setError('');
+            setBusy(true);
+            try {
+              await syncClient.authenticate(mode, username, password);
+              setPassword('');
+              if (syncClient.getSnapshot().authenticated) setOpen(false);
+              else setError(syncClient.getSnapshot().message);
+            } catch (e) {
+              setError(e instanceof Error ? e.message : '连接失败');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label>
+            账号
+            <input
+              autoComplete="username"
+              required
+              minLength={3}
+              maxLength={32}
+              pattern="[a-zA-Z0-9_]+"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </label>
+          <label>
+            密码
+            <input
+              type="password"
+              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+              required
+              minLength={10}
+              maxLength={64}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <p className="sect-intro">账号 3–32 位字母、数字或下划线；密码 10–64 位。</p>
+          <SealButton type="submit" variant="gold" disabled={busy || status.busy}>
+            {busy ? '正在连接' : mode === 'login' ? '登录云籍' : '注册云籍'}
+          </SealButton>
+          <SealButton
+            type="button"
+            variant="ink"
+            onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+          >
+            {mode === 'login' ? '创建新账号' : '已有账号，去登录'}
+          </SealButton>
+        </form>
+        {error && (
+          <p role="alert" className="sect-notice">
+            {error}
+          </p>
+        )}
+        <SealButton
+          variant="ink"
+          onClick={() => {
+            try {
+              if (status.online) syncClient.logout();
+              setOpen(false);
+            } catch (e) {
+              setError(e instanceof Error ? e.message : '暂无法切换');
+            }
+          }}
+        >
+          本地单机体验
+        </SealButton>
+      </ScrollModal>
+      <BattleReportModal
+        report={reports[0] ?? null}
+        title="天道回执 · 战报"
+        settlementNote="结果已由服务端结算，回放不重复发奖。"
+        onClose={() => setReports((r) => r.slice(1))}
+      />
+    </>
+  );
+}

@@ -1,0 +1,172 @@
+import * as g from '../index';
+import type { ClientAction } from '../types/sync';
+export interface ReplayResult {
+  ok: boolean;
+  nextState: g.PlayerState;
+  reason?: string;
+  detail?: unknown;
+}
+/** The caller supplies a private per-action seed; this function never accepts a reported result. */
+export function replayAction(
+  p: g.PlayerState,
+  a: ClientAction,
+  seed: g.BattleSeed,
+): ReplayResult {
+  const reject = (reason: string): ReplayResult => ({
+    ok: false,
+    nextState: p,
+    reason,
+  });
+  switch (a.kind) {
+    case 'sect': {
+      const c = a.command;
+      switch (c.type) {
+        case 'join':
+          return g.joinSect(p, c.sectId);
+        case 'promote':
+          return g.promoteSectRank(p);
+        case 'salary':
+          return g.claimSectSalary(p);
+        case 'bounty':
+          return g.completeSectBounty(p, c.bountyId, seed);
+        case 'preach':
+          return g.doDailyPreach(p);
+        case 'buy':
+          return g.buySectShopItem(p, c.sectId, c.itemId);
+        case 'betray':
+          return g.betraySect(p);
+        case 'appease':
+          return g.appeaseSectHostility(p, c.sectId, c.method);
+      }
+    }
+    case 'skill': {
+      const c = a.command;
+      switch (c.type) {
+        case 'learn':
+          return g.learnSkillFromManual(p, c.instanceId);
+        case 'gear':
+          return g.equipGear(p, c.instanceId);
+        case 'upgrade':
+          return g.upgradeSkill(p, c.skillId);
+        case 'passive':
+          return g.togglePassiveSkill(p, c.skillId);
+        case 'origin':
+          return g.equipOriginSkill(p, c.skillId);
+        case 'order':
+          return g.setActiveSkillOrder(p, c.ids);
+        case 'unequip':
+          return g.unequipGear(p, c.slot);
+      }
+    }
+    case 'growth': {
+      const c = a.command;
+      switch (c.type) {
+        case 'craft':
+          return g.craftPill(p, c.recipeId, c.useSectFire, seed);
+        case 'enhance':
+          return g.enhanceEquipment(p, c.slot);
+        case 'artifact':
+          return g.feedNatalArtifact(p, c.instanceIds, c.iron);
+        case 'refine':
+          return g.refineMaterialTier(p, c.materialId, c.batches);
+        case 'donate':
+          return g.donateMaterialsToSect(p, c.materialId, c.amount);
+        case 'contract':
+          return g.hatchOrContractCompanion(p, c.instanceId);
+        case 'usePill':
+          return g.useCraftedPill(p, c.instanceId);
+        case 'companions':
+          return g.setActiveCompanions(p, c.ids);
+        case 'feedCompanion':
+          return g.feedPillToCompanion(p, c.companionId, c.pillInstanceId);
+      }
+    }
+    case 'map': {
+      const c = a.command;
+      switch (c.type) {
+        case 'move':
+          return g.moveMudRoom(p, c.roomId);
+        case 'explore':
+          return g.exploreSecretRealm(p, c.realmId, seed);
+        case 'choice':
+          return g.resolveSecretEncounter(p, c.choiceIndex, seed);
+        case 'chest':
+          return g.claimMilestoneChest(p, c.realmId, c.milestone);
+        case 'sweep':
+          return g.sweepSecretRealm(p, c.realmId, c.times, seed);
+        case 'cityBuy':
+          return g.buyCityItem(p, c.itemId);
+        case 'wandererGift':
+          return g.claimWandererGift(p);
+        case 'wandererTrade':
+          return g.buyWandererTrade(p);
+        case 'appease':
+          return g.appeaseCitySect(p, c.sectId, c.method);
+      }
+    }
+    case 'world': {
+      const c = a.command;
+      switch (c.type) {
+        case 'forbidden':
+          return g.challengeSectForbidden(p, c.floor, seed);
+        case 'tower':
+          return g.challengeWendingTower(p, c.floor, seed);
+        case 'arena':
+          return g.challengeSwordArena(p, c.sectId, seed);
+        case 'fair':
+          return g.buyTianchuanFairItem(p, c.itemId);
+        case 'towerSalary':
+          return g.claimWendingDailyReward(p, p.stamina.lastResetDayKey);
+        case 'portal':
+          return g.prepareDajinPortal(p);
+      }
+    }
+    case 'testRoots':
+      return g.testSpiritRoots(p, seed.keyLow, seed.keyHigh);
+    case 'midBreakthrough':
+      return g.attemptMidStageBreakthrough(p);
+    case 'realmBreakthrough': {
+      let item: g.PlayerState['inventory'][number] | undefined;
+      if (a.pillId) {
+        item = p.inventory.find(
+          (i) =>
+            i.itemId === a.pillId + (a.pillQuality === 'patterned' ? ':patterned' : '') &&
+            !i.locked,
+        );
+        if (!item) return reject('pill_missing');
+      }
+      const r = g.attemptRealmBreakthrough(p, {
+        pillId: a.pillId,
+        pillQuality: a.pillQuality,
+        authoritativeRoll: g.keyedUniform(seed.keyLow, seed.keyHigh, 0),
+      });
+      if (!r.ok) return r;
+      if (item) {
+        const consumed = g.removeItem(r.nextState, item.instanceId, 1);
+        if (!consumed.ok) return reject(consumed.reason);
+        return { ...r, nextState: consumed.nextState };
+      }
+      return r;
+    }
+    case 'upgradeRoot':
+      return g.upgradeSpiritRoot(p, a.element);
+    case 'upgradeArray':
+      return g.upgradeSpiritArray(p);
+    case 'assign':
+      return g.assignServants(p, a.facility, a.amount);
+    case 'balance':
+      return g.autoBalanceFood(p);
+    case 'preset':
+      return g.applyCavePreset(p, a.id);
+    case 'upgradeFacility':
+      return g.upgradeCaveFacility(p, a.facility);
+    case 'refineOre':
+      return g.refineRawOre(p, a.amount, seed.keyLow, seed.keyHigh, 0);
+    case 'encounter':
+      return g.resolveEncounterChoice(p, a.instanceId, a.choiceIndex, seed.keyLow);
+    case 'lockItem':
+      return g.toggleItemLock(p, a.instanceId);
+    case 'sell':
+      return g.batchSellByQuality(p, a.quality);
+  }
+}

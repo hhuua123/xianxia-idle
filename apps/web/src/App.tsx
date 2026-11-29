@@ -1,4 +1,7 @@
-import { useEffect } from 'react';
+import { startOnlineSync } from './services/onlineBridge';
+import { AuthModal } from './components/AuthModal';
+import { syncClient } from './services/syncClient';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useGameStore } from './stores/gameStore';
 import { startLocalClock } from './stores/localClock';
 import { NavTabs, StatusBar } from './components/shell';
@@ -53,16 +56,22 @@ function CurrentPage() {
   }
 }
 export default function App() {
+  const online = useSyncExternalStore(
+    syncClient.subscribe,
+    syncClient.getSnapshot,
+  ).online;
   const dark = useGameStore((s) => s.isDark),
     message = useGameStore((s) => s.storageMessage);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
   useEffect(() => startLocalClock(useGameStore.getState), []);
+  useEffect(() => startOnlineSync(), []);
   useMeditationFeedback();
   return (
     <div className="game-shell">
       <StatusBar />
+      <AuthModal />
       {message && (
         <p role="alert" className="mx-4 mt-3 text-sm text-[var(--accent-cinnabar)]">
           {message}
@@ -83,7 +92,7 @@ export default function App() {
         <NavTabs layout="bottom" />
       </div>
       <OfflineReport />
-      {import.meta.env.DEV && <DevDebugger />}
+      {import.meta.env.DEV && !online && <DevDebugger />}
       <FloatingTextLayer />
     </div>
   );
