@@ -108,7 +108,7 @@ export default function App() {
       )}
       <OfflineReport />
       {import.meta.env.DEV && !online && tab !== 'skills' && <DevDebugger />}
-      <FloatingTextLayer />
+      <FloatingTextLayer allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay />
     </div>
   );

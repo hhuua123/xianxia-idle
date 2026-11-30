@@ -28,7 +28,11 @@ it.each([
   p.lifespan.base = cfg.baseLifespan;
   const r = attemptRealmBreakthrough(deepFreeze(p), { authoritativeRoll: 0.99 });
   expect(r.ok).toBe(true);
-  expect(r.detail).toMatchObject({ kind: 'realm-tribulation', success: false });
+  expect(r.detail).toMatchObject({
+    kind: 'realm-tribulation',
+    success: false,
+    consumedCultivationMicro: (balance - remaining) * M,
+  });
   expect(r.nextState.realm.cultivationMicro).toBe(remaining * M);
   expect(r.nextState.realm.cultivationMicro % M).toBe(0);
   expect(p.realm.cultivationMicro).toBe(balance * M);

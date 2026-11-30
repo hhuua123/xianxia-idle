@@ -19,10 +19,18 @@ export type StatBonuses = Partial<CombatStats>;
 export type SkillTrack = 'origin' | 'active' | 'passive';
 export type CombatBuffId =
   'shield' | 'stun' | 'armorBreak' | 'defense' | 'attackUp' | 'speedUp';
+export const SKILL_CARRIER_ICONS = [
+  'manual_book.png',
+  'manual_scroll.png',
+  'manual_jade_slip.png',
+  'manual_sword_manual.png',
+] as const;
 export interface SkillDef {
   id: string;
   name: string;
   description: string;
+  lore: string;
+  carrierIcon: (typeof SKILL_CARRIER_ICONS)[number];
   track: SkillTrack;
   manualItemId: string;
   sectId?: SectId;

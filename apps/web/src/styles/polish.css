@@ -142,168 +142,6 @@ h2,
     width: 100%;
   }
 }
-.breakthrough-celebration {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  padding: 24px;
-  width: 100dvw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  overflow: auto;
-}
-.breakthrough-celebration::backdrop {
-  background: color-mix(in srgb, var(--bg-canvas) 86%, transparent);
-  backdrop-filter: blur(8px);
-}
-.celebration-content {
-  min-height: calc(100dvh - 48px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  isolation: isolate;
-  max-width: 760px;
-  margin: auto;
-  text-align: center;
-  gap: 26px;
-}
-.celebration-content h1 {
-  font-family: var(--font-realm);
-  font-size: 44px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--accent-jade);
-}
-.is-major .celebration-content h1 {
-  color: var(--accent-gold);
-  font-size: 50px;
-}
-.celebration-aura {
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  max-width: 90vw;
-  max-height: 90vw;
-  border: 1px solid var(--accent-jade);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent-jade) 15%, transparent),
-    transparent 65%
-  );
-  z-index: -1;
-  animation: celebration-aura 2.5s ease-out both;
-}
-.is-major .celebration-aura {
-  border-color: var(--accent-gold);
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent-gold) 22%, transparent),
-    transparent 65%
-  );
-}
-.celebration-seal {
-  font-family: var(--font-realm);
-  font-size: 24px;
-  line-height: 1;
-  border: 1px solid var(--accent-jade);
-  padding: 9px;
-  color: var(--accent-jade);
-  animation: celebration-seal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.is-major .celebration-seal {
-  border-color: var(--accent-cinnabar);
-  color: var(--accent-cinnabar);
-}
-.celebration-path {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  color: var(--text-secondary);
-}
-.celebration-path strong {
-  font-family: var(--font-realm);
-  font-size: 30px;
-  color: var(--text-primary);
-}
-.celebration-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 30px;
-  font-family: var(--font-ui);
-  font-variant-numeric: tabular-nums;
-}
-.celebration-stats dt {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-}
-.celebration-stats dd {
-  font-size: 18px;
-  font-weight: 600;
-}
-.celebration-stats strong {
-  color: var(--accent-jade);
-}
-.celebration-lifespan {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-  font-size: 14px;
-}
-.celebration-lifespan span {
-  font-size: 24px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.celebration-lifespan strong {
-  color: var(--accent-gold);
-}
-.celebration-unlocks,
-.celebration-hint {
-  font-family: var(--font-ui);
-  font-size: 14px;
-  color: var(--text-secondary);
-  line-height: 1.8;
-  max-width: 50ch;
-}
-.breakthrough-celebration.is-leaving {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-@keyframes celebration-aura {
-  0% {
-    transform: scale(0.45);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.2);
-    opacity: 0.35;
-  }
-}
-@keyframes celebration-seal {
-  0% {
-    transform: scale(1.7);
-    opacity: 0;
-    filter: blur(5px);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-    filter: blur(0);
-  }
-}
 @media (max-width: 1023px) {
   .lobby-identity {
     display: grid;
@@ -391,42 +229,11 @@ h2,
   .lobby-token:not(:last-child) {
     padding-right: 0;
   }
-  .celebration-content {
-    gap: 20px;
-  }
-  .celebration-content h1,
-  .is-major .celebration-content h1 {
-    font-size: 32px;
-  }
-  .celebration-path {
-    font-size: 12px;
-    gap: 10px;
-  }
-  .celebration-path strong {
-    font-size: 23px;
-  }
-  .celebration-stats {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px 30px;
-  }
-  .celebration-stats dd {
-    font-size: 15px;
-  }
-  .celebration-lifespan span {
-    font-size: 20px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .cultivation-round-progress .jade-progress-fill {
     animation: none;
     width: var(--round-static-width, 0);
-    transition: none;
-  }
-  .celebration-aura,
-  .celebration-seal {
-    animation: none;
-  }
-  .breakthrough-celebration.is-leaving {
     transition: none;
   }
 }
@@ -440,22 +247,6 @@ h2,
 .dark .lobby-plaque {
   background: color-mix(in srgb, var(--bg-canvas) 84%, transparent);
 }
-.is-major .celebration-content h1 {
-  display: flex;
-  justify-content: center;
-  gap: 1em;
-  flex-wrap: wrap;
-}
-.is-major .celebration-content h1 span {
-  white-space: nowrap;
-}
-@media (max-width: 1023px) {
-  .is-major .celebration-content h1 {
-    flex-direction: column;
-    gap: 8px;
-  }
-}
-
 /* Action receipts are brief feedback, never an invisible input barrier over navigation. */
 .lobby .cultivation-scene > .game-notice {
   pointer-events: none;
@@ -470,7 +261,4 @@ h2,
   padding: 8px 14px;
   border: 0;
   background: var(--hud-surface);
-}
-.celebration-stats .stat-neutral {
-  color: var(--text-secondary);
 }

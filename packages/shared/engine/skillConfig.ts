@@ -5,6 +5,7 @@ import { getItemConfig } from './itemConfig';
 import {
   COMBAT_STAT_IDS,
   type CombatStats,
+  SKILL_CARRIER_ICONS,
   type SkillDef,
   type StatBonuses,
   type TrainingDummy,
@@ -96,6 +97,9 @@ export function validateSkillsFile(raw: unknown): Readonly<SkillsConfig> {
       typeof s.name !== 'string' ||
       !s.name ||
       typeof s.description !== 'string' ||
+      typeof s.lore !== 'string' ||
+      !s.lore.trim() ||
+      !SKILL_CARRIER_ICONS.includes(s.carrierIcon) ||
       !['origin', 'active', 'passive'].includes(s.track) ||
       !bonuses(s.statBonuses) ||
       !['physical', 'magic'].includes(s.damageType) ||

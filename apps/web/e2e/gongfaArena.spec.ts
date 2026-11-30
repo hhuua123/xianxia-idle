@@ -36,12 +36,23 @@ for (const [width, realm, slots] of [
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     const slotList = page.getByRole('list', { name: '出战槽位' });
-    await expect(slotList.getByRole('listitem')).toHaveCount(slots);
-    await expect(page.locator('.gongfa-desk img')).toBeVisible();
+    await expect(slotList).toHaveCount(0);
+    await expect(
+      page.locator('.gongfa-stage-origin .gongfa-stage-background'),
+    ).toHaveAttribute('src', '/assets/ui/gongfa_desk_bg.webp');
+    await expect(page.locator('.gongfa-origin-stage img')).toHaveAttribute(
+      'src',
+      '/assets/ui/manual_book.png',
+    );
+    await expect(page.locator('.gongfa-detail')).toContainText(
+      g.getSkillConfig('manual_breath')!.lore,
+    );
+    await expect(page.getByText('修行总览')).toBeVisible();
     await expect(page.locator('.gongfa-detail')).toContainText('归元吐纳诀');
     await expect(page.locator('.gongfa-detail')).toContainText('+12');
     await expect(page.locator('.gongfa-detail')).not.toContainText('+12.0');
-    await button('升重').click();
+    await page.screenshot({ path: testInfo.outputPath('gongfa-origin.png') });
+    await button('消耗灵气升重').click();
     const upgrade = page.getByRole('dialog', { name: '升重 · 归元吐纳诀' });
     await expect(upgrade).toContainText('第 1 重 → 第 2 重');
     await expect(upgrade).toContainText('所需灵气 80');
@@ -50,6 +61,13 @@ for (const [width, realm, slots] of [
     );
     await button('确认升重').click();
     await expect(page.locator('.gongfa-detail')).toContainText('2/9 重');
+    await button('出战招式').click();
+    await expect(
+      page.locator('.gongfa-stage-active .gongfa-stage-background'),
+    ).toHaveAttribute('src', '/assets/ui/gongfa_moves_bg.webp');
+    await expect(slotList.getByRole('listitem')).toHaveCount(slots);
+    await expect(page.locator('.gongfa-origin-stage')).toHaveCount(0);
+    await expect(page.locator('.gongfa-books')).toContainText('神识消耗');
     await button('第 2 槽 · + 配置招式').click();
     await button('装配离火诀').press('Enter');
     await button('换位').click();
@@ -59,9 +77,28 @@ for (const [width, realm, slots] of [
     await button('装配流云斩').click();
     await expect(slotList.getByRole('listitem').first()).toContainText('离火诀');
     await expect(slotList.getByRole('listitem').nth(1)).toContainText('流云斩');
-    if (width === 1280)
-      await page.screenshot({ path: testInfo.outputPath('gongfa-desktop.png') });
-    await button('前往演武').click();
+    await button('识海秘法').click();
+    await expect(slotList).toHaveCount(0);
+    await expect(
+      page.locator('.gongfa-stage-passive .gongfa-stage-background'),
+    ).toHaveAttribute('src', '/assets/ui/gongfa_mind_bg.webp');
+    await expect(page.getByRole('progressbar', { name: '识海容量' })).toHaveAttribute(
+      'aria-valuetext',
+      `0 / ${g.getSkillCapacity(player).passive}`,
+    );
+    await expect(page.getByText('宗门藏书阁兑换秘籍，于纳戒研习。')).toBeVisible();
+    expect(
+      await page.locator('.gongfa-content').evaluate((el) => el.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath('gongfa-passive.png') });
+    await button('出战招式').click();
+    if (width === 1280) {
+      const footer = (await button('前往演武试招').boundingBox())!;
+      const content = (await page.locator('.gongfa-content').boundingBox())!;
+      expect(footer.y + footer.height).toBeLessThan(content.y + content.height);
+    }
+    await page.screenshot({ path: testInfo.outputPath('gongfa-moves.png') });
+    await button('前往演武试招').click();
     await expect(slotList.getByRole('listitem').first()).toContainText('离火诀');
     await expect(page.locator('.arena-stage img')).toBeVisible();
     await expect(page.getByRole('progressbar')).toHaveCount(4);
@@ -118,7 +155,7 @@ for (const [width, realm, slots] of [
     await expect(diagnosis.locator('.arena-history')).not.toContainText(/\d+\.\d+/);
     await button('再演一次').click();
     await button('回到配招').click();
-    await button('前往演武').click();
+    await button('前往演武试招').click();
     await expect(button('开始演武')).toBeEnabled();
     await expect(diagnosis).toHaveCount(0);
     await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
@@ -152,7 +189,7 @@ test('复用移动端低动效回放并清理切换目标、页签与退出的�
   await page.goto('/');
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
-  await button('前往演武').click();
+  await button('前往演武试招').click();
   const pending = () => page.evaluate(() => Reflect.get(window, 'arenaPendingReplay'));
   await button('开始演武').click();
   await expect.poll(pending).toBe(1);
@@ -163,7 +200,7 @@ test('复用移动端低动效回放并清理切换目标、页签与退出的�
   await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
   await button('回到配招').click();
   await expect.poll(pending).toBe(0);
-  await button('前往演武').click();
+  await button('前往演武试招').click();
   await button('开始演武').click();
   await expect.poll(pending).toBe(1);
   await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
@@ -180,7 +217,7 @@ for (const speed of [1, 2]) {
     await page.goto('/');
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
-    await button('前往演武').click();
+    await button('前往演武试招').click();
     await button('开始演武').click();
     await button(`${speed}x`).click();
     const active = page.locator('.gongfa-slots li[data-active="true"]');

@@ -1,9 +1,10 @@
 import { CultivationRoundBar } from '../components/game/CultivationRoundBar';
 /** 修炼页：境界插画、修为/寿元进度、测灵根、破境与渡劫（GDD §9） */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BREAKTHROUGH_PILLS,
+  countUnlockedItem,
   TRIBULATION,
   getBreakthroughStatus,
   getRealmConfig,
@@ -19,13 +20,17 @@ import {
   floatText,
 } from '../components/game';
 import type { PillQuality } from '@xianxia/shared';
+import { syncClient } from '../services/syncClient';
+import {
+  TRIBULATION_PROCESS_EVENT,
+  TRIBULATION_UNRESOLVED_EVENT,
+} from '../services/breakthroughPresentation';
 
 export function CultivationScene() {
   const player = useGameStore((s) => s.player);
   const testRoots = useGameStore((s) => s.testRoots);
   const midBreakthrough = useGameStore((s) => s.midBreakthrough);
   const realmBreakthrough = useGameStore((s) => s.realmBreakthrough);
-  const pills = useGameStore((s) => s.pills);
 
   const [toast, setToast] = useState<string | null>(null);
   useEffect(() => {
@@ -36,7 +41,7 @@ export function CultivationScene() {
   const [showTribulation, setShowTribulation] = useState(false);
   const [pillQuality, setPillQuality] = useState<PillQuality>('normal');
   const [usePill, setUsePill] = useState(false);
-  const [resultText, setResultText] = useState<string | null>(null);
+  const submitted = useRef(false);
 
   const realm = getRealmConfig(player.realm.realmId);
   const status = getBreakthroughStatus(player);
@@ -50,12 +55,22 @@ export function CultivationScene() {
     targetRealmId === null
       ? undefined
       : BREAKTHROUGH_PILLS.find((p) => p.targetRealmId === targetRealmId);
-  const pillBonus = pill
-    ? usePill
-      ? pillQuality === 'patterned'
-        ? pill.patternedBonus
-        : pill.bonus
-      : 0
+  const normalPills = pill ? countUnlockedItem(player, pill.id) : 0;
+  const patternedPills = pill ? countUnlockedItem(player, `${pill.id}:patterned`) : 0;
+  const effectiveQuality =
+    pillQuality === 'normal'
+      ? normalPills > 0
+        ? 'normal'
+        : 'patterned'
+      : patternedPills > 0
+        ? 'patterned'
+        : 'normal';
+  const selectedPill =
+    usePill && pill && normalPills + patternedPills > 0 ? pill : undefined;
+  const pillBonus = selectedPill
+    ? effectiveQuality === 'patterned'
+      ? selectedPill.patternedBonus
+      : selectedPill.bonus
     : 0;
   const previewRate =
     status.kind === 'realm-tribulation'
@@ -63,26 +78,20 @@ export function CultivationScene() {
       : 0;
 
   const runTribulation = () => {
-    const result = realmBreakthrough(
-      usePill && pill ? { pillId: pill.id, pillQuality } : undefined,
-    );
-    if (!result.ok) {
-      setToast(result.message);
-      return;
-    }
-    if (result.feedback?.success) {
-      setShowTribulation(false);
-      return;
-    }
-    if (result.feedback) {
-      setResultText(`${result.feedback.message}（本地演示判定）`);
-      floatText(
-        result.feedback.success ? '天雷散尽 · 道基已成' : '渡劫未成 · 静养道心',
-        result.feedback.success ? 'gold' : 'cinnabar',
+    if (submitted.current) return;
+    submitted.current = true;
+    setShowTribulation(false);
+    window.dispatchEvent(new Event(TRIBULATION_PROCESS_EVENT));
+    const unresolved = (message: string) =>
+      window.dispatchEvent(
+        new CustomEvent(TRIBULATION_UNRESOLVED_EVENT, { detail: message }),
       );
-    } else {
-      setToast(result.message);
-      setShowTribulation(false);
+    const result = realmBreakthrough(
+      selectedPill ? { pillId: selectedPill.id, pillQuality: effectiveQuality } : undefined,
+    );
+    if (!result.ok) unresolved(result.message);
+    else if (result.pending) {
+      void syncClient.syncNow().then(() => unresolved(syncClient.getSnapshot().message));
     }
   };
 
@@ -173,12 +182,13 @@ export function CultivationScene() {
             variant="cinnabar"
             className="w-full"
             onClick={() => {
-              setResultText(null);
+              submitted.current = false;
+              setUsePill(false);
+              setPillQuality('normal');
               setShowTribulation(true);
             }}
           >
-            渡劫 · {realm.name} →{' '}
-            {targetRealmId ? getRealmConfig(targetRealmId).name : ''}
+            渡劫 · {realm.name} → {targetRealmId ? getRealmConfig(targetRealmId).name : ''}
           </SealButton>
         )}
       </div>
@@ -186,81 +196,74 @@ export function CultivationScene() {
       {/* 渡劫弹窗：基础成功率 + 历劫保底 + 破境丹 */}
       <ScrollModal
         open={showTribulation}
-        title={`渡劫 · ${realm.name}`}
+        title={`渡劫准备 · ${realm.name}`}
         onClose={() => setShowTribulation(false)}
       >
-        {resultText ? (
-          <div className="space-y-4 text-center">
-            <p className="text-sm">{resultText}</p>
-            <SealButton
-              className="w-full"
-              onClick={() => {
-                setShowTribulation(false);
-                setResultText(null);
-              }}
-            >
-              谨守道心
-            </SealButton>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="space-y-1 text-sm">
-              <p className="flex justify-between">
-                <span className="text-[var(--text-secondary)]">基础成功率</span>
-                <span className="tabular-nums">
-                  {fmtPercent(realm.tribulation?.baseSuccessRate ?? 0)}
-                </span>
-              </p>
-              <p className="flex justify-between">
-                <span className="text-[var(--text-secondary)]">历劫悟道保底</span>
-                <span className="tabular-nums">
-                  +{fmtPercent(failBonus)}（败 {player.breakthroughFailCount} 次）
-                </span>
-              </p>
-              {pill && (
-                <div className="flex items-center justify-between">
-                  <span className="text-[var(--text-secondary)]">破境丹</span>
-                  <div className="flex items-center gap-2 text-xs">
-                    <label className="flex items-center gap-1">
-                      <input
-                        type="checkbox"
-                        checked={usePill}
-                        onChange={(e) => setUsePill(e.target.checked)}
-                      />
-                      {pill.name}
-                    </label>
-                    {usePill && (
-                      <select
-                        value={pillQuality}
-                        onChange={(e) => setPillQuality(e.target.value as PillQuality)}
-                        className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 py-0.5"
-                      >
-                        <option value="normal">
-                          普通 · {pill ? (pills[pill.id] ?? 0) : 0} 颗
-                        </option>
-                        <option value="patterned">
-                          丹纹极品 · {pill ? (pills[`${pill.id}:patterned`] ?? 0) : 0} 颗
-                        </option>
-                      </select>
-                    )}
-                  </div>
+        <div className="space-y-4">
+          <div className="space-y-1 text-sm">
+            <p className="flex justify-between">
+              <span className="text-[var(--text-secondary)]">基础成功率</span>
+              <span className="tabular-nums">
+                {fmtPercent(realm.tribulation?.baseSuccessRate ?? 0)}
+              </span>
+            </p>
+            <p className="flex justify-between">
+              <span className="text-[var(--text-secondary)]">历劫悟道保底</span>
+              <span className="tabular-nums">
+                +{fmtPercent(failBonus)}（败 {player.breakthroughFailCount} 次）
+              </span>
+            </p>
+            {pill && (
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-secondary)]">破境丹</span>
+                <div className="flex items-center gap-2 text-xs">
+                  <label className="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      disabled={normalPills + patternedPills === 0}
+                      checked={!!selectedPill}
+                      onChange={(e) => setUsePill(e.target.checked)}
+                    />
+                    {pill.name}
+                  </label>
+                  {selectedPill && (
+                    <select
+                      value={effectiveQuality}
+                      onChange={(e) => setPillQuality(e.target.value as PillQuality)}
+                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 py-0.5"
+                    >
+                      <option value="normal" disabled={!normalPills}>
+                        普通 · {normalPills} 颗
+                      </option>
+                      <option value="patterned" disabled={!patternedPills}>
+                        丹纹极品 · {patternedPills} 颗
+                      </option>
+                    </select>
+                  )}
                 </div>
-              )}
-              <p className="flex justify-between border-t border-[var(--border-subtle)] pt-2 font-semibold">
-                <span>合计成功率</span>
-                <span className="tabular-nums text-[var(--accent-gold)]">
-                  {fmtPercent(previewRate)}
-                </span>
-              </p>
-            </div>
-            <SealButton variant="cinnabar" className="w-full" onClick={runTribulation}>
-              迎接天雷
-            </SealButton>
-            <p className="text-center text-[10px] text-[var(--text-secondary)]">
-              失败将扣除部分修为并重伤（修炼减半）；每败一次，此番渡劫永久 +10%（上限 +30%）。
+              </div>
+            )}
+            <p className="flex justify-between">
+              <span>破境丹加成</span>
+              <span>+{fmtPercent(pillBonus)}</span>
+            </p>
+            <p className="flex justify-between border-t border-[var(--border-subtle)] pt-2 font-semibold">
+              <span>合计成功率</span>
+              <span className="tabular-nums text-[var(--accent-gold)]">
+                {fmtPercent(previewRate)}
+              </span>
             </p>
           </div>
-        )}
+          {previewRate < 1 && (
+            <p className="tribulation-warning">
+              当前渡劫成功率不足
+              100%，失败将扣除修为并陷入重伤。建议服用破境丹或积攒历劫底蕴。
+            </p>
+          )}
+          <SealButton variant="cinnabar" className="w-full" onClick={runTribulation}>
+            迎接天雷
+          </SealButton>
+        </div>
       </ScrollModal>
 
       {toast && (
@@ -285,7 +288,8 @@ export function CultivatePage() {
       <ScrollCard className="cultivation-detail" variant="jade">
         <h1>静心修炼</h1>
         <p className="detail-intro">
-          {player.spiritRoots.fateRemark || '天机未测，先于静处感知五行，再引天地灵气入体。'}
+          {player.spiritRoots.fateRemark ||
+            '天机未测，先于静处感知五行，再引天地灵气入体。'}
         </p>
         <dl className="inner-state">
           <div>
@@ -302,7 +306,9 @@ export function CultivatePage() {
           </div>
         </dl>
         <div className="cultivation-status">
-          <SealBadge variant={remaining < 0.15 || player.injury.active ? 'cinnabar' : 'jade'}>
+          <SealBadge
+            variant={remaining < 0.15 || player.injury.active ? 'cinnabar' : 'jade'}
+          >
             {remaining <= 0
               ? '衰朽压制'
               : remaining < 0.15

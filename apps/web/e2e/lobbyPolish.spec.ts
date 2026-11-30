@@ -82,9 +82,12 @@ for (const width of [375, 1280])
       p.realm.cultivationMicro = g.expPerLayerMicro(g.getRealmConfig('qi'));
       p.lifespan.base = g.getRealmConfig('qi').baseLifespan;
       await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
+      const at = new Date('2026-11-30T08:00:00Z');
+      await page.clock.install({ time: at });
+      await page.clock.pauseAt(new Date(at.getTime() + 1000));
       await seed(page, p, dark);
       await page.goto('/');
-      await expect(page.locator('.breakthrough-celebration')).not.toBeVisible();
+      await expect(page.locator('.tribulation-overlay')).not.toBeVisible();
       await page.locator('.scene-controls>button').click();
       const modal = page.getByRole('dialog', { name: '破境成功', exact: true });
       await expect(modal).toBeVisible();
@@ -92,10 +95,12 @@ for (const width of [375, 1280])
       await expect(modal).toContainText('生命');
       await page.screenshot({
         path: testInfo.outputPath('mid-celebration.png'),
+        animations: 'disabled',
       });
-      await expect(modal).not.toBeVisible({ timeout: 4000 });
+      await modal.getByRole('button', { name: '稳固道心' }).click();
+      await expect(modal).not.toBeVisible();
       await page.reload();
-      await expect(page.locator('.breakthrough-celebration')).not.toBeVisible();
+      await expect(page.locator('.tribulation-overlay')).not.toBeVisible();
       // New browser save, followed by the real first-realm breakthrough (no synthetic event).
       const mortal = g.createInitialPlayerState();
       mortal.realm.layer = 10;
@@ -123,11 +128,11 @@ for (const width of [375, 1280])
       await expect(major).toBeVisible();
       await expect(major).toContainText('寿元上限');
       await expect(major).toContainText('青石林');
-      await page.waitForTimeout(500);
       await page.screenshot({
         path: testInfo.outputPath('major-celebration.png'),
+        animations: 'disabled',
       });
-      await page.waitForTimeout(3000);
+      await page.clock.runFor(3500);
       await expect(major).toBeVisible();
       await major.getByRole('button', { name: '稳固道心' }).click();
       await expect(major).not.toBeVisible();
@@ -144,9 +149,7 @@ for (const motion of ['reduce', 'no-preference'] as const)
     await page.goto('/');
     await page.clock.runFor(4000);
     await expect(page.locator('[data-stat=cultivation] strong')).toHaveText('0 / 5,760');
-    await expect(page.locator('.floating-text').filter({ hasText: /修为/ })).toHaveCount(
-      0,
-    );
+    await expect(page.locator('.floating-text').filter({ hasText: /修为/ })).toHaveCount(0);
     await page.getByRole('button', { name: '设置', exact: true }).click();
     await page.getByRole('button', { name: '手动保存', exact: true }).click();
     await page.reload();
@@ -155,33 +158,94 @@ for (const motion of ['reduce', 'no-preference'] as const)
     await expect(
       page.locator('.floating-text').filter({ hasText: '+20 修为' }),
     ).toBeVisible();
-    await expect(
-      page.locator('.cultivation-round-progress .jade-progress-fill'),
-    ).toHaveCSS(
+    await expect(page.locator('.cultivation-round-progress .jade-progress-fill')).toHaveCSS(
       'animation-name',
       motion === 'reduce' ? 'none' : 'cultivation-round-fill',
     );
   });
-test('真实渡劫失败不播放成功演出', async ({ page }) => {
-  const g = await shared(),
-    p = g.createInitialPlayerState();
-  p.realm.realmId = 'qi';
-  p.realm.periodIndex = 2;
-  p.realm.layer = 10;
-  p.realm.cultivationMicro = g.expPerLayerMicro(g.getRealmConfig('qi'));
-  p.lifespan.base = g.getRealmConfig('qi').baseLifespan;
-  let nonce = 1;
-  while (
-    g.keyedUniform(0x1a2b3c4d, 0x5e6f7081, nonce) <
-    g.getRealmConfig('qi').tribulation!.baseSuccessRate
-  )
-    nonce++;
-  await seed(page, p, false, nonce);
-  await page.goto('/');
-  await page.locator('.scene-controls>button').click();
-  await page.getByRole('button', { name: '迎接天雷', exact: true }).click();
-  await expect(page.locator('.breakthrough-celebration')).not.toBeVisible();
-  await expect(page.getByRole('dialog').filter({ visible: true })).toContainText(
-    '渡劫失败',
-  );
-});
+for (const success of [true, false]) {
+  test(`真实渡劫三阶段：${success ? '成道' : '受挫'}`, async ({ page }, testInfo) => {
+    const g = await shared();
+    const p = g.createInitialPlayerState();
+    const realm = g.getRealmConfig('qi');
+    p.realm = {
+      realmId: 'qi',
+      periodIndex: 2,
+      layer: 10,
+      cultivationMicro: g.expPerLayerMicro(realm),
+    };
+    p.lifespan.base = realm.baseLifespan;
+    const pill = g.BREAKTHROUGH_PILLS.find(
+      (pill) => pill.targetRealmId === realm.nextRealmId,
+    )!;
+    if (success) p.breakthroughFailCount = 2;
+    const rate = Math.min(
+      1,
+      realm.tribulation!.baseSuccessRate +
+        p.breakthroughFailCount * g.TRIBULATION.failBonusPerFail +
+        (success ? pill.patternedBonus : 0),
+    );
+    let nonce = 1;
+    while (g.keyedUniform(0x1a2b3c4d, 0x5e6f7081, nonce) < rate !== success) nonce++;
+    const expected = g.attemptRealmBreakthrough(p, {
+      authoritativeRoll: g.keyedUniform(0x1a2b3c4d, 0x5e6f7081, nonce),
+      ...(success ? { pillId: pill.id, pillQuality: 'patterned' as const } : {}),
+    });
+    const player = success ? g.addItem(p, `${pill.id}:patterned`, 1).nextState : p;
+    const at = new Date('2026-11-30T08:00:00Z');
+    await page.clock.install({ time: at });
+    await page.clock.pauseAt(new Date(at.getTime() + 1000));
+    await page.setViewportSize(
+      success ? { width: 1280, height: 800 } : { width: 375, height: 667 },
+    );
+    await seed(page, player, !success, nonce);
+    await page.goto('/');
+    await page.locator('.scene-controls>button').click();
+    const prepare = page.getByRole('dialog', { name: /渡劫准备/ });
+    await expect(prepare).toContainText('成功率不足 100%');
+    if (success) {
+      await prepare.getByRole('checkbox').check();
+      await expect(prepare.getByRole('combobox')).toHaveValue('patterned');
+      await expect(prepare.getByText('合计成功率').locator('..')).toContainText('100%');
+      await expect(prepare).not.toContainText('成功率不足 100%');
+    } else {
+      await expect(prepare.getByRole('checkbox')).toBeDisabled();
+    }
+    await prepare.getByRole('button', { name: '迎接天雷', exact: true }).click();
+    const process = page.getByRole('dialog', { name: '渡劫天雷' });
+    await expect(process).toContainText('浓云压境');
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(900);
+    await expect(process).toContainText('天雷落下');
+    await page.screenshot({
+      path: testInfo.outputPath('tribulation-process.png'),
+      animations: 'disabled',
+    });
+    await page.clock.runFor(850);
+    await expect(process).toContainText('雷声渐远');
+    await page.clock.runFor(850);
+    const result = page.getByRole('dialog', { name: success ? '境界晋升' : '渡劫受挫' });
+    await expect(result).toContainText(success ? '渡劫成道' : '道体受损');
+    if (success) {
+      await expect(result).toContainText('寿元上限');
+      await expect(result).toContainText('本命法宝');
+    } else {
+      const lost = g.cultivationPoints(
+        p.realm.cultivationMicro - expected.nextState.realm.cultivationMicro,
+      );
+      await expect(result).toContainText(`修为扣除 ${lost.toLocaleString('zh-CN')}`);
+      await expect(result).toContainText('下次渡劫基础成功率永久 +10%');
+    }
+    await page.screenshot({
+      path: testInfo.outputPath('tribulation-result.png'),
+      animations: 'disabled',
+    });
+    await result.getByRole('button', { name: success ? '稳固道心' : '静心疗伤' }).click();
+    await expect(result).not.toBeVisible();
+    const save = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('xianxia-local-save-v1')!),
+    );
+    expect(save.devNonce).toBe(nonce + 1);
+    expect(save.player.breakthroughFailCount).toBe(success ? 0 : 1);
+  });
+}

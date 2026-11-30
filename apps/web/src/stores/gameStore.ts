@@ -1,4 +1,4 @@
-import { announceBreakthrough } from '../services/breakthroughPresentation';
+import { announceBreakthrough, announceTribulationFailure } from '../services/breakthroughPresentation';
 import { equipTitle } from '@xianxia/shared';
 import { syncClient } from '../services/syncClient';
 import {
@@ -1306,6 +1306,8 @@ export const useGameStore = create<GameStore>()(
             (detail.kind === 'realm-tribulation' && detail.success))
         )
           announceBreakthrough(player, finalPlayer);
+        if (detail?.kind === 'realm-tribulation' && !detail.success)
+          announceTribulationFailure(finalPlayer, detail.consumedCultivationMicro);
         if (detail?.kind === 'realm-instant') {
           return {
             ok: true,

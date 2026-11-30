@@ -429,12 +429,11 @@ input {
   display: block;
   width: max-content;
   max-width: 88vw;
-  padding: 5px 10px;
-  font: 600 20px/1.6 var(--font-scroll);
+  pointer-events: none;
+  font: 600 20px/1.6 var(--font-ui);
   text-align: center;
   color: var(--tone);
-  background: var(--hud-surface);
-  text-shadow: 0 1px 1px var(--bg-canvas);
+  text-shadow: 0 1px 4px var(--bg-canvas), 0 0 2px var(--bg-canvas);
   animation: float-up 1.6s ease-out both;
 }
 

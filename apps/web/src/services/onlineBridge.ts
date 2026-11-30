@@ -1,4 +1,7 @@
-import { announceBreakthrough } from './breakthroughPresentation';
+import {
+  announceBreakthrough,
+  announceTribulationFailure,
+} from './breakthroughPresentation';
 import { getInventoryPillCounts, SYNC_HEARTBEAT_POLL_MS, TIME } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { syncClient, type SyncClient } from './syncClient';
@@ -35,8 +38,23 @@ export function startOnlineSync(client: SyncClient = syncClient) {
         })
       )
         announceBreakthrough(before, player);
-      if (response)
+      if (response) {
+        for (const result of response.actionResults) {
+          if (
+            result &&
+            typeof result === 'object' &&
+            'kind' in result &&
+            result.kind === 'realm-tribulation' &&
+            'success' in result &&
+            result.success === false &&
+            'consumedCultivationMicro' in result &&
+            typeof result.consumedCultivationMicro === 'number'
+          ) {
+            announceTribulationFailure(player, result.consumedCultivationMicro);
+          }
+        }
         window.dispatchEvent(new CustomEvent('xianxia-sync-results', { detail: response }));
+      }
     },
     local: () => {
       useGameStore.setState({ booted: false });

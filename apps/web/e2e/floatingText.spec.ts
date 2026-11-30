@@ -58,3 +58,34 @@ test('夜间大厅数值与子页入口在手机和桌面均可见，无旧装�
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
+
+test('修为飘字只在无遮挡大厅播报，切换界面时清除旧飘字', async ({ page }) => {
+  const now = new Date('2026-11-30T08:00:00Z');
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(new Date(now.getTime() + 1000));
+  await page.goto('/');
+  const passive = page.locator('.floating-text.is-meditation');
+  await page.clock.runFor(5100);
+  await expect(passive).toHaveText('+20 修为');
+  await expect(passive).toHaveCSS('pointer-events', 'none');
+  await expect(passive).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await expect(passive).toHaveCount(0);
+  await page.clock.runFor(5000);
+  await expect(passive).toHaveCount(0);
+  await page
+    .getByRole('dialog', { name: '系统设置' })
+    .getByRole('button', { name: '关闭', exact: true })
+    .click();
+  await expect(passive).toHaveCount(0);
+  await page.clock.runFor(5000);
+  await expect(passive).toHaveText('+20 修为');
+  await navigateTo(page, '功法');
+  await expect(passive).toHaveCount(0);
+  await page.clock.runFor(5000);
+  await expect(passive).toHaveCount(0);
+  await page.getByRole('button', { name: '返回大厅' }).click();
+  await expect(passive).toHaveCount(0);
+  await page.clock.runFor(5000);
+  await expect(passive).toHaveText('+20 修为');
+});
