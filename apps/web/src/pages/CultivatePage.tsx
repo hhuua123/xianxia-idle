@@ -1,15 +1,12 @@
+import { CultivationRoundBar } from '../components/game/CultivationRoundBar';
 /** 修炼页：境界插画、修为/寿元进度、测灵根、破境与渡劫（GDD §9） */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BREAKTHROUGH_PILLS,
   TRIBULATION,
-  cultivationPoints,
   getBreakthroughStatus,
   getRealmConfig,
-  expPerLayerMicro,
-  applyTimeTick,
-  getCultivationStorageCap,
 } from '@xianxia/shared';
 import { EncounterEntry, LongevityControl } from '../components/LocalLoop';
 import { useGameStore } from '../stores/gameStore';
@@ -18,7 +15,6 @@ import {
   SealButton,
   ScrollCard,
   ScrollModal,
-  JadeProgressBar,
   SealBadge,
   floatText,
 } from '../components/game';
@@ -32,6 +28,11 @@ export function CultivationScene() {
   const pills = useGameStore((s) => s.pills);
 
   const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
   const [showTribulation, setShowTribulation] = useState(false);
   const [pillQuality, setPillQuality] = useState<PillQuality>('normal');
   const [usePill, setUsePill] = useState(false);
@@ -39,8 +40,6 @@ export function CultivationScene() {
 
   const realm = getRealmConfig(player.realm.realmId);
   const status = getBreakthroughStatus(player);
-  const layerCapMicro = expPerLayerMicro(realm);
-  const cultivationRatio = player.realm.cultivationMicro / layerCapMicro;
 
   const untested = player.spiritRoots.fateRemark === '';
   const failBonus =
@@ -69,6 +68,10 @@ export function CultivationScene() {
     );
     if (!result.ok) {
       setToast(result.message);
+      return;
+    }
+    if (result.feedback?.success) {
+      setShowTribulation(false);
       return;
     }
     if (result.feedback) {
@@ -113,15 +116,7 @@ export function CultivationScene() {
         <EncounterEntry />
       </div>
       <div className="scene-controls space-y-3">
-        <JadeProgressBar
-          label={
-            player.realm.cultivationMicro >= getCultivationStorageCap(player)
-              ? '修为蓄满'
-              : '修炼中'
-          }
-          valueText={`+${cultivationPoints(applyTimeTick(player, 1).summary.cultivationAppliedMicro).toFixed(3)}/s`}
-          ratio={cultivationRatio}
-        />
+        <CultivationRoundBar player={player} />
         {player.realm.realmId === 'mortal' && untested && (
           <SealButton
             variant="jade"
@@ -140,12 +135,11 @@ export function CultivationScene() {
           status.kind === 'mid-stage' &&
           !(player.realm.realmId === 'mortal' && untested) && (
             <SealButton
-              variant="gold"
+              variant="jade"
               className="w-full"
               onClick={() => {
                 const result = midBreakthrough();
-                setToast(result.message);
-                if (result.ok && !result.pending) floatText('破境成功', 'gold');
+                if (!result.ok || result.pending) setToast(result.message);
               }}
             >
               破境 · {realm.periodNames[player.realm.periodIndex]} →{' '}
@@ -156,13 +150,12 @@ export function CultivationScene() {
         {status.ready && status.kind === 'realm-instant' && !untested && (
           <>
             <SealButton
-              variant="gold"
+              variant="jade"
               className="w-full"
               disabled={untested}
               onClick={() => {
                 const result = realmBreakthrough();
-                setToast(result.message);
-                if (result.ok && !result.pending) floatText('引气入体', 'gold');
+                if (!result.ok) setToast(result.message);
               }}
             >
               {untested ? '引气入体（须先测灵根）' : '引气入体 · 拜入修行'}
@@ -184,7 +177,8 @@ export function CultivationScene() {
               setShowTribulation(true);
             }}
           >
-            渡劫 · {realm.name} → {targetRealmId ? getRealmConfig(targetRealmId).name : ''}
+            渡劫 · {realm.name} →{' '}
+            {targetRealmId ? getRealmConfig(targetRealmId).name : ''}
           </SealButton>
         )}
       </div>
@@ -270,7 +264,7 @@ export function CultivationScene() {
       </ScrollModal>
 
       {toast && (
-        <div role="status" className="game-notice" onClick={() => setToast(null)}>
+        <div role="status" className="game-notice">
           {toast}
         </div>
       )}
@@ -317,9 +311,11 @@ export function CultivatePage() {
                   ? '气息未稳'
                   : '气息平稳'}
           </SealBadge>
-          {player.injury.active && <SealBadge variant="cinnabar">重伤未愈 · 静养中</SealBadge>}
+          {player.injury.active && (
+            <SealBadge variant="cinnabar">重伤未愈 · 静养中</SealBadge>
+          )}
           {player.cultivationBuff && (
-            <SealBadge variant="gold">
+            <SealBadge variant="jade">
               机缘加持 ×{player.cultivationBuff.efficiencyRate} · 余{' '}
               {Math.ceil(player.cultivationBuff.remainingSeconds / 60)} 分钟
             </SealBadge>

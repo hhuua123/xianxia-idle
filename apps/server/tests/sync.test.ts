@@ -324,3 +324,86 @@ it('称号白名单服务端重放：未解锁原子拒绝，解锁后切换且�
   expect(result.json().state.equippedTitleId).toBe(title);
   expect(result.json().rngSeed).toBeUndefined();
 });
+
+it('T4.4：服务端旧存档原子迁移，4秒不发修为，第5秒整轮入账且重试不重复迁移', async () => {
+  const record = db.saves.get(userId)!;
+  const legacy = JSON.parse(JSON.stringify(record.state));
+  delete legacy.numericVersion;
+  delete legacy.cultivationRoundProgressSec;
+  delete legacy.cultivationRoundWork;
+  legacy.realm.cultivationMicro = g.CULTIVATION_MICROS_PER_POINT;
+  legacy.resources.spiritStone = g.unitsToMicros(12.75);
+  record.state = legacy;
+  now += 4000;
+  const first = await sync({ baseVersion: 1, actions: [] });
+  expect(first.statusCode).toBe(200);
+  const migrated = first.json().state as g.PlayerState;
+  expect(migrated.realm.cultivationMicro).toBe(288 * g.CULTIVATION_MICROS_PER_POINT);
+  expect(migrated.resources.spiritStone).toBe(g.unitsToMicros(12));
+  expect(migrated.cultivationRoundProgressSec).toBe(4);
+  now += 1000;
+  const second = await sync({ baseVersion: 2, actions: [] });
+  expect(second.statusCode).toBe(200);
+  const settled = second.json().state as g.PlayerState;
+  expect(settled.realm.cultivationMicro).toBe(308 * g.CULTIVATION_MICROS_PER_POINT);
+  expect(settled.cultivationRoundProgressSec).toBe(0);
+  expect(g.validNumericState(settled)).toBe(true);
+  const duplicate = await sync({ baseVersion: 2, actions: [] });
+  expect(duplicate.statusCode).toBe(409);
+  expect(duplicate.json().state.realm).toEqual(settled.realm);
+  expect((await db.getSave(userId)).state.realm).toEqual(settled.realm);
+});
+
+it.each([
+  ['foundation', 93210, 65247],
+  ['jindan', 187200, 131040],
+] as const)(
+  'R1：%s渡劫失败的整点余额精确重放落库，拒绝旧版重发',
+  async (realmId, balance, remaining) => {
+    const save = await db.getSave(userId),
+      cfg = g.getRealmConfig(realmId);
+    save.state.realm = {
+      realmId,
+      periodIndex: cfg.periodNames.length - 1,
+      layer: cfg.layersPerPeriod,
+      cultivationMicro: balance * g.CULTIVATION_MICROS_PER_POINT,
+    };
+    save.state.lifespan.base = cfg.baseLifespan;
+    // Seed/nonce stay server-owned; select a deterministic failed replay without client RNG input.
+    save.rngSeed = '10'.repeat(32);
+    let foundFailure = false;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const seed = privateActionSeed(save.rngSeed, save.nonce + 1n);
+      if (
+        g.keyedUniform(seed.keyLow, seed.keyHigh, 0) >= cfg.tribulation!.baseSuccessRate
+      ) {
+        foundFailure = true;
+        break;
+      }
+      save.nonce++;
+    }
+    expect(foundFailure).toBe(true);
+    db.saves.set(userId, save);
+    const service = new SyncService(db, locks, () => now);
+    const payload = { baseVersion: 1, actions: [{ kind: 'realmBreakthrough' }] };
+    const r = await service.sync(userId, payload);
+    expect(r.status).toBe(200);
+    expect(r.body.actionResults[0]).toMatchObject({
+      kind: 'realm-tribulation',
+      success: false,
+    });
+    expect(r.body.state.realm.cultivationMicro).toBe(
+      remaining * g.CULTIVATION_MICROS_PER_POINT,
+    );
+    const stored = await db.getSave(userId);
+    expect(stored.state.realm).toEqual(r.body.state.realm);
+    expect(stored.version).toBe(2);
+    expect(stored.nonce).toBe(save.nonce + 1n);
+    expect(db.logs[0].nonce).toBe(stored.nonce);
+    const duplicate = await service.sync(userId, payload);
+    expect(duplicate.status).toBe(409);
+    expect((await db.getSave(userId)).state.realm).toEqual(stored.state.realm);
+    expect((await db.getSave(userId)).version).toBe(2);
+    expect(db.logs).toHaveLength(1);
+  },
+);

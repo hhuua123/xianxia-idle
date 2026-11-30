@@ -1,3 +1,4 @@
+import { cultivationRewardMicro } from './numeric';
 import { grantCultivation } from './cultivation';
 import { getWorldCycleStatus, CYCLE_CONFIG } from './cycleConfig';
 import type { PlayerState, EquipmentSlot, ResourceId } from '../types/player';
@@ -277,10 +278,10 @@ export function useCraftedPill(state: PlayerState, instanceId: number) {
   } else if (base === 'insight_pill') {
     const granted = grantCultivation(
       state,
-      Math.round(
+      cultivationRewardMicro(
+        state,
         CRAFTING_CONFIG.pillUses.insight_pill.cultivationPoints *
           multiplier *
-          CULTIVATION_MICROS_PER_POINT *
           (getWorldCycleStatus(state.age).type === 'spirit_tide'
             ? CYCLE_CONFIG.spiritTideMultiplier
             : 1),

@@ -1,12 +1,12 @@
 /** 展示层格式化工具：引擎内部一律整数微单位，仅在此换算为人类可读 */
 
 export function fmtInt(value: number): string {
-  return Math.floor(value).toLocaleString('zh-HN');
+  return Math.floor(value).toLocaleString('zh-CN');
 }
 
-/** 微修为 → 点（保留 1 位小数展示） */
+/** 微修为 → 整点（千分位展示） */
 export function fmtPoints(micros: number, perMicro: number): string {
-  return (micros / perMicro).toFixed(1);
+  return fmtInt(micros / perMicro);
 }
 
 /** 微资源 → 单位（取整展示） */
@@ -27,4 +27,9 @@ export function lifespanRemainingRatio(age: number, cap: number): number {
 /** 倍率最多两位小数，避免将浮点运算尾数直接显示给玩家。 */
 export function fmtMultiplier(value: number): string {
   return value.toLocaleString('zh-CN', { maximumFractionDigits: 2, useGrouping: false });
+}
+
+/** 修为始终显示完整整数千分位，不以带小数的万/亿缩写替代余额。 */
+export function fmtCultivation(value: number): string {
+  return fmtInt(value);
 }

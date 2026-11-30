@@ -128,10 +128,10 @@ describe('realms.json 数据驱动配置校验', () => {
 
   it('渡劫失败扣修为比率在 GDD 区间 25%–30%：低境界 25%、高境界 30%', () => {
     for (const id of ['body', 'qi'] as RealmId[]) {
-      expect(getRealmConfig(id).tribulation?.failCultivationLossRate).toBe(0.25);
+      expect(getRealmConfig(id).tribulation).toMatchObject({ failCultivationLossNumerator: 1, failCultivationLossDenominator: 4 });
     }
     for (const id of ['foundation', 'jindan'] as RealmId[]) {
-      expect(getRealmConfig(id).tribulation?.failCultivationLossRate).toBe(0.3);
+      expect(getRealmConfig(id).tribulation).toMatchObject({ failCultivationLossNumerator: 3, failCultivationLossDenominator: 10 });
     }
   });
 
@@ -231,7 +231,7 @@ describe('配置运行时校验：错误配置尽早报错（审核问题 7）',
     const fixture = realmsFixture();
     realmAt(fixture, 5).tribulation = {
       baseSuccessRate: 0.5,
-      failCultivationLossRate: 0.3,
+      failCultivationLossNumerator: 3, failCultivationLossDenominator: 10,
     };
     expect(() => validateRealmsFile(fixture)).toThrow(/终点境界/);
   });
@@ -326,7 +326,7 @@ describe('突破模式位置契约（复审 R4：区分必需字段缺失与显�
     const fixture = realmsFixture();
     realmAt(fixture, 0).tribulation = {
       baseSuccessRate: 0.6,
-      failCultivationLossRate: 0.25,
+      failCultivationLossNumerator: 1, failCultivationLossDenominator: 4,
     };
     expect(() => validateRealmsFile(fixture)).toThrow(/直通/);
   });
@@ -410,4 +410,31 @@ describe('配置不可变性：深冻结防篡改（审核问题 7）', () => {
     expect(TIME.realSecondsPerGameYear).toBe(7200);
     expect(REALMS[0].name).toBe('凡人');
   });
+});
+
+it.each([
+  [0, 10],
+  [-1, 10],
+  [3, 0],
+  [3, 3],
+  [4, 3],
+  [1.5, 4],
+  [1, Number.MAX_SAFE_INTEGER + 1],
+  [NaN, 10],
+])('失败扣减分数拒绝非法配置 %s/%s', (numerator, denominator) => {
+  const fixture = realmsFixture();
+  realmAt(fixture, 3).tribulation = {
+    baseSuccessRate: 0.5,
+    failCultivationLossNumerator: numerator,
+    failCultivationLossDenominator: denominator,
+  };
+  expect(() => validateRealmsFile(fixture)).toThrow();
+});
+it('失败扣减整数分数必须显式配置，旧小数配置不能静默回退', () => {
+  const fixture = realmsFixture();
+  realmAt(fixture, 3).tribulation = {
+    baseSuccessRate: 0.5,
+    failCultivationLossRate: 0.3,
+  };
+  expect(() => validateRealmsFile(fixture)).toThrow(/failCultivationLossNumerator/);
 });

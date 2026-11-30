@@ -1,3 +1,8 @@
+import {
+  migrateNumericState,
+  wholeCultivationMicro,
+  wholeSpiritStoneMicro,
+} from './numeric';
 import titleRules from '../config/titles.json';
 import trialRules from '../config/trials.json';
 import { createInitialFairPurchases, createInitialTrials } from './eventState';
@@ -134,6 +139,9 @@ export function createInitialNatalArtifact() {
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
+    numericVersion: 2,
+    cultivationRoundProgressSec: 0,
+    cultivationRoundWork: 0,
     immortalFate: 0,
     reputation: 0,
     equippedTitleId: titleRules.defaultId,
@@ -187,6 +195,7 @@ export function createInitialPlayerState(): PlayerState {
 
 /** 深拷贝存档（所有嵌套字段均为扁平对象/数组，浅层展开即等价深拷贝） */
 export function clonePlayerState(state: PlayerState): PlayerState {
+  state = migrateNumericState(state);
   return {
     ...state,
     ...lobbyIdentityDefaults(state),
@@ -241,7 +250,10 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       ),
       completedBountyIds: [...state.sect.completedBountyIds],
     },
-    realm: { ...state.realm },
+    realm: {
+      ...state.realm,
+      cultivationMicro: wholeCultivationMicro(state.realm.cultivationMicro),
+    },
     lifespan: { ...state.lifespan },
     injury: { ...state.injury },
     pillsUsedByRealm: { ...state.pillsUsedByRealm },
@@ -250,7 +262,10 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       stages: { ...state.spiritRoots.stages },
       affinity: [...state.spiritRoots.affinity],
     },
-    resources: { ...state.resources },
+    resources: {
+      ...state.resources,
+      spiritStone: wholeSpiritStoneMicro(state.resources.spiritStone),
+    },
     caveServants: { ...state.caveServants },
     caveFacilityLevels: { ...state.caveFacilityLevels },
     cultivationBuff: state.cultivationBuff ? { ...state.cultivationBuff } : null,

@@ -1,3 +1,4 @@
+import { wholeCultivationMicro, wholeSpiritStoneMicro } from './numeric';
 import type { PlayerState } from '../types/player';
 export type GameActionResult<Detail> =
   | { ok: true; nextState: PlayerState; detail: Detail; reason?: never }
@@ -9,5 +10,19 @@ export function succeedAction<Detail>(
   nextState: PlayerState,
   detail: Detail,
 ): GameActionResult<Detail> {
-  return { ok: true, nextState, detail };
+  return {
+    ok: true,
+    nextState: {
+      ...nextState,
+      realm: {
+        ...nextState.realm,
+        cultivationMicro: wholeCultivationMicro(nextState.realm.cultivationMicro),
+      },
+      resources: {
+        ...nextState.resources,
+        spiritStone: wholeSpiritStoneMicro(nextState.resources.spiritStone),
+      },
+    },
+    detail,
+  };
 }

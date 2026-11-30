@@ -33,9 +33,9 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
         if (r.text) floatText(r.text, 'jade');
         else if (r.fateRemark) floatText(r.fateRemark, 'gold');
         else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
-        else if (r.success === true)
+        else if (r.success === true && !r.kind?.startsWith('realm-'))
           floatText(
-            r.kind?.startsWith('realm-') ? '破境已成 · 云籍已存' : '结算成功 · 云籍已存',
+            '结算成功 · 云籍已存',
             'gold',
           );
         else if (r.success === false) floatText('本次未成，请调整后再试', 'cinnabar');

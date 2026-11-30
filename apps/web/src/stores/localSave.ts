@@ -3,7 +3,11 @@
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
   SECT_IDS,
-  lobbyIdentityDefaults, validIdentityState, getCultivationStorageCap,
+  migrateNumericState,
+  validNumericState,
+  lobbyIdentityDefaults,
+  validIdentityState,
+  getCultivationStorageCap,
   validEventState,
   createInitialFairPurchases,
   createInitialTrials,
@@ -48,16 +52,24 @@ function matchesTemplate(v: unknown, sample: unknown): boolean {
   if (sample === null) return v === null;
   if (Array.isArray(sample)) return Array.isArray(v);
   if (record(sample))
-    return record(v) && Object.keys(sample).every((k) => matchesTemplate(v[k], sample[k]));
+    return (
+      record(v) && Object.keys(sample).every((k) => matchesTemplate(v[k], sample[k]))
+    );
   if (typeof sample === 'number')
     return typeof v === 'number' && Number.isFinite(v) && v >= (sample < 0 ? -1 : 0);
   return typeof v === typeof sample;
 }
 export function validLocalPlayer(raw: unknown): raw is PlayerState {
   if (!record(raw)) return false;
+  let normalized: PlayerState;
+  try {
+    normalized = migrateNumericState(raw as unknown as PlayerState);
+  } catch {
+    return false;
+  }
   // 特殊字段逐一校验；普通嵌套对象先按初始存档结构验证。
   const candidate = {
-    ...raw,
+    ...normalized,
     ...lobbyIdentityDefaults(raw as Partial<PlayerState>),
     cultivationBuff: null,
     fairPurchases: createInitialFairPurchases(),
@@ -73,9 +85,13 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
     equipmentSlots: createInitialEquipmentSlots(),
   };
   if (!matchesTemplate(candidate, createInitialPlayerState())) return false;
-  const p = { ...raw, ...lobbyIdentityDefaults(raw as Partial<PlayerState>) } as unknown as PlayerState;
+  const p = {
+    ...normalized,
+    ...lobbyIdentityDefaults(normalized),
+  } as unknown as PlayerState;
   try {
     if (
+      !validNumericState(p) ||
       !validIdentityState(p) ||
       !validInventoryState(p) ||
       !validEventState(p) ||
@@ -370,7 +386,15 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       migratedPlayer = candidate;
     }
     const oldPlayer = migratedPlayer ?? (record(raw) ? raw.player : undefined);
-    const player = record(oldPlayer) ? { ...oldPlayer, ...lobbyIdentityDefaults(oldPlayer as Partial<PlayerState>) } : oldPlayer;
+    const identityPlayer = record(oldPlayer)
+      ? {
+          ...oldPlayer,
+          ...lobbyIdentityDefaults(oldPlayer as Partial<PlayerState>),
+        }
+      : oldPlayer;
+    const player = identityPlayer
+      ? migrateNumericState(identityPlayer as PlayerState)
+      : undefined;
     if (
       !record(raw) ||
       ![1, 2, 3, 4, 5, 6, 7].includes(raw.schemaVersion as number) ||

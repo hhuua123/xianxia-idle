@@ -28,7 +28,7 @@ it('渡劫成功与失败均只消费一枚实际丹药，锁定与缺失丹药�
     realmId: 'qi',
     periodIndex: 2,
     layer: 10,
-    cultivationMicro: 20 * CULTIVATION_MICROS_PER_POINT,
+    cultivationMicro: getRealmConfig('qi').expPerLayer * CULTIVATION_MICROS_PER_POINT,
   };
   p.lifespan.base = getRealmConfig('qi').baseLifespan;
   const pill = BREAKTHROUGH_PILLS.find((x) => x.targetRealmId === 'foundation')!;

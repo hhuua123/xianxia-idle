@@ -1,3 +1,4 @@
+import { CULTIVATION_MICROS_PER_POINT } from '../engine/precision';
 import { describe, it, expect } from 'vitest';
 import {
   createInitialPlayerState,
@@ -67,7 +68,9 @@ describe('T2.1 配置与纳戒', () => {
     expect(() =>
       validateItemsFile({
         ...itemsFile,
-        items: itemsFile.items.map((i, index) => (index === 0 ? { ...i, quality: 'bad' } : i)),
+        items: itemsFile.items.map((i, index) =>
+          index === 0 ? { ...i, quality: 'bad' } : i,
+        ),
       }),
     ).toThrow();
     expect(() =>
@@ -294,7 +297,7 @@ describe('T2.1 每日领取与交易防重复', () => {
     const edge = doDailyPreach(s);
     expect(edge.ok).toBe(true);
     expect(edge.nextState.realm.layer).toBe(10);
-    expect(edge.detail?.cultivationGainedMicro).toBe(1);
+    expect(edge.detail?.cultivationGainedMicro).toBe(CULTIVATION_MICROS_PER_POINT);
   });
   it('本门贡献购买，藏书阁成员/职务限制；购买入纳戒失败不扣费', () => {
     const s = member();

@@ -1,3 +1,4 @@
+import { cultivationRewardMicro } from './numeric';
 import { grantCultivation } from './cultivation';
 /** T2.1 纯宗门事务。日序号仅由调用边界通过 advanceSectDay 注入，跨叛门保留领取记录。
  * Phase 4 必须由服务端注入当前时间/种子并校验版本，不能采信客户端同名字段。 */
@@ -217,7 +218,7 @@ export function doDailyPreach(state: PlayerState): GameActionResult<{
     return rejectAction(state, 'preach_already_claimed');
   const granted = grantCultivation(
     state,
-    SECT_CONFIG.preachCultivationPoints * CULTIVATION_MICROS_PER_POINT,
+    cultivationRewardMicro(state, SECT_CONFIG.preachCultivationPoints),
   );
   const next = granted.nextState,
     gain = granted.cultivationGainedMicro,
@@ -258,7 +259,9 @@ export function getSectShopOffer(
     BigInt(unitsToMicros(goods.spiritStonePrice)) *
     BigInt(hostile ? SECT_CONFIG.hostilePriceNumerator : 1);
   const denominator = BigInt(hostile ? SECT_CONFIG.hostilePriceDenominator : 1),
-    moneyMicro = Number((numerator + denominator - 1n) / denominator);
+    moneyMicro =
+      Number(numerator / (denominator * BigInt(RESOURCE_MICROS_PER_UNIT))) *
+      RESOURCE_MICROS_PER_UNIT;
   const priceMicro = currency === 'contribution' ? goods.contributionPrice : moneyMicro;
   if (!Number.isSafeInteger(priceMicro) || priceMicro < 0) return undefined;
   const forbidden = hostile && item.isSectCoreForbidden,

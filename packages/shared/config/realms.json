@@ -1,7 +1,8 @@
 {
   "timeConstants": {
     "realSecondsPerGameYear": 7200,
-    "maxOfflineSeconds": 86400
+    "maxOfflineSeconds": 86400,
+    "cultivationRoundSeconds": 5
   },
   "initial": {
     "startAge": 16
@@ -23,78 +24,100 @@
       "name": "凡人",
       "periodNames": ["凡人"],
       "layersPerPeriod": 10,
-      "expPerLayer": 2,
-      "cultivationPerYear": 100,
+      "expPerLayer": 576,
+      "cultivationPerYear": 28800,
       "baseLifespan": 80,
       "nextRealmId": "body",
-      "tribulation": null
+      "tribulation": null,
+      "legacyExpPerLayer": 2,
+      "legacyCultivationPerYear": 100,
+      "cultivationPerRound": 20
     },
     {
       "id": "body",
       "name": "锻体",
       "periodNames": ["前期", "中期", "后期"],
       "layersPerPeriod": 10,
-      "expPerLayer": 18,
-      "cultivationPerYear": 100,
+      "expPerLayer": 6480,
+      "cultivationPerYear": 36000,
       "baseLifespan": 100,
       "nextRealmId": "qi",
       "tribulation": {
         "baseSuccessRate": 0.6,
-        "failCultivationLossRate": 0.25
-      }
+        "failCultivationLossNumerator": 1,
+        "failCultivationLossDenominator": 4
+      },
+      "legacyExpPerLayer": 18,
+      "legacyCultivationPerYear": 100,
+      "cultivationPerRound": 25
     },
     {
       "id": "qi",
       "name": "练气",
       "periodNames": ["前期", "中期", "后期"],
       "layersPerPeriod": 10,
-      "expPerLayer": 20,
-      "cultivationPerYear": 100,
+      "expPerLayer": 11520,
+      "cultivationPerYear": 57600,
       "baseLifespan": 130,
       "nextRealmId": "foundation",
       "tribulation": {
         "baseSuccessRate": 0.55,
-        "failCultivationLossRate": 0.25
-      }
+        "failCultivationLossNumerator": 1,
+        "failCultivationLossDenominator": 4
+      },
+      "legacyExpPerLayer": 20,
+      "legacyCultivationPerYear": 100,
+      "cultivationPerRound": 40
     },
     {
       "id": "foundation",
       "name": "筑基",
       "periodNames": ["前期", "中期", "后期"],
       "layersPerPeriod": 10,
-      "expPerLayer": 66,
-      "cultivationPerYear": 110,
+      "expPerLayer": 69120,
+      "cultivationPerYear": 115200,
       "baseLifespan": 220,
       "nextRealmId": "jindan",
       "tribulation": {
         "baseSuccessRate": 0.5,
-        "failCultivationLossRate": 0.3
-      }
+        "failCultivationLossNumerator": 3,
+        "failCultivationLossDenominator": 10
+      },
+      "legacyExpPerLayer": 66,
+      "legacyCultivationPerYear": 110,
+      "cultivationPerRound": 80
     },
     {
       "id": "jindan",
       "name": "金丹",
       "periodNames": ["前期", "中期", "后期", "巅峰", "圆满"],
       "layersPerPeriod": 10,
-      "expPerLayer": 130,
-      "cultivationPerYear": 120,
+      "expPerLayer": 187200,
+      "cultivationPerYear": 172800,
       "baseLifespan": 420,
       "nextRealmId": "yuanying",
       "tribulation": {
         "baseSuccessRate": 0.5,
-        "failCultivationLossRate": 0.3
-      }
+        "failCultivationLossNumerator": 3,
+        "failCultivationLossDenominator": 10
+      },
+      "legacyExpPerLayer": 130,
+      "legacyCultivationPerYear": 120,
+      "cultivationPerRound": 120
     },
     {
       "id": "yuanying",
       "name": "元婴初期",
       "periodNames": ["前期", "中期", "后期", "巅峰", "圆满"],
       "layersPerPeriod": 10,
-      "expPerLayer": 310,
-      "cultivationPerYear": 130,
+      "expPerLayer": 892800,
+      "cultivationPerYear": 374400,
       "baseLifespan": 700,
       "nextRealmId": null,
-      "tribulation": null
+      "tribulation": null,
+      "legacyExpPerLayer": 310,
+      "legacyCultivationPerYear": 130,
+      "cultivationPerRound": 260
     }
   ]
 }

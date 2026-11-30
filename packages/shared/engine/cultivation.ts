@@ -1,3 +1,4 @@
+import { wholeCultivationMicro } from './numeric';
 import { getRealmConfig } from './config';
 import { expPerLayerMicro } from './precision';
 import { clonePlayerState } from './state';
@@ -11,7 +12,9 @@ export function getCultivationStorageCap(state: Pick<PlayerState, 'realm'>): num
 }
 /** Shared pure reward exit. Advance small layers before applying the storage cap. */
 export function grantCultivation(state: PlayerState, gain: number) {
-  if (!Number.isSafeInteger(gain) || gain < 0) throw new Error('Invalid cultivation reward');
+  if (!Number.isSafeInteger(gain) || gain < 0)
+    throw new Error('Invalid cultivation reward');
+  gain = wholeCultivationMicro(gain);
   const next = clonePlayerState(state),
     cfg = getRealmConfig(state.realm.realmId),
     perLayer = expPerLayerMicro(cfg),

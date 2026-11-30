@@ -1,3 +1,4 @@
+import { announceBreakthrough } from '../services/breakthroughPresentation';
 import { equipTitle } from '@xianxia/shared';
 import { syncClient } from '../services/syncClient';
 import {
@@ -136,7 +137,18 @@ const ELEMENT_NAMES: Record<ElementId, string> = SPIRIT_ELEMENTS.reduce(
   {} as Record<ElementId, string>,
 );
 
-export type TabId = 'cultivate' | 'cave' | 'sect' | 'map' | 'inventory' | 'skills' | 'roots' | 'market' | 'bag' | 'beasts' | 'friends';
+export type TabId =
+  | 'cultivate'
+  | 'cave'
+  | 'sect'
+  | 'map'
+  | 'inventory'
+  | 'skills'
+  | 'roots'
+  | 'market'
+  | 'bag'
+  | 'beasts'
+  | 'friends';
 /** 修炼 Tab 内部子视图（GDD 五大主 Tab 未单列灵根，由修炼页承载） */
 export type CultivateView = 'meditate' | 'roots';
 
@@ -746,7 +758,7 @@ export const useGameStore = create<GameStore>()(
               ? ` · 灵石 +${detail.reward.spiritStones}`
               : '',
             lost = detail.lostSpiritStonesMicro
-              ? ` · 损失灵石 ${resourceUnits(detail.lostSpiritStonesMicro).toFixed(2)}`
+              ? ` · 损失灵石 ${Math.floor(resourceUnits(detail.lostSpiritStonesMicro)).toLocaleString('zh-CN')}`
               : '';
           message = detail.text + income + lost;
         }
@@ -1236,6 +1248,7 @@ export const useGameStore = create<GameStore>()(
         }
         set({ player: result.nextState });
         get().saveLocal();
+        announceBreakthrough(player, result.nextState);
         return { ok: true, message: '气机圆满，破境成功' };
       },
 
@@ -1287,6 +1300,12 @@ export const useGameStore = create<GameStore>()(
         });
         get().saveLocal();
         const detail = result.detail;
+        if (
+          detail &&
+          (detail.kind === 'realm-instant' ||
+            (detail.kind === 'realm-tribulation' && detail.success))
+        )
+          announceBreakthrough(player, finalPlayer);
         if (detail?.kind === 'realm-instant') {
           return {
             ok: true,

@@ -35,7 +35,10 @@ export function InventoryPage() {
       <div className="game-page-title">
         <h1>内视 · 纳戒</h1>
         <SealBadge variant="gold">
-          灵石 {resourceUnits(player.resources.spiritStone).toFixed(1)}
+          灵石{' '}
+          {Math.floor(resourceUnits(player.resources.spiritStone)).toLocaleString(
+            'zh-CN',
+          )}
         </SealBadge>
       </div>
       <p className="sect-intro">

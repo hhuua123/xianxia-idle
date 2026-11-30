@@ -1,6 +1,7 @@
 import type { PlayerState, SectId } from '../types/player';
 import type { SecretRealmId, MapReward, SecretEncounterInstance } from '../types/map';
 import type { BattleResult, BattleSeed } from '../types/combat';
+import { RESOURCE_MICROS_PER_UNIT } from './precision';
 import {
   MAP_CONFIG,
   getSecretRealmConfig,
@@ -135,10 +136,11 @@ function battle(
   } else {
     const lost = Number(
       (BigInt(next.resources.spiritStone) * BigInt(MAP_CONFIG.lossNumerator)) /
-        BigInt(MAP_CONFIG.lossDenominator),
+        (BigInt(MAP_CONFIG.lossDenominator) * BigInt(RESOURCE_MICROS_PER_UNIT)),
     );
-    next.resources.spiritStone -= lost;
-    d.lostSpiritStonesMicro = lost;
+    const wholeLoss = lost * RESOURCE_MICROS_PER_UNIT;
+    next.resources.spiritStone -= wholeLoss;
+    d.lostSpiritStonesMicro = wholeLoss;
     next.injury = {
       active: true,
       healAtAge: Math.max(

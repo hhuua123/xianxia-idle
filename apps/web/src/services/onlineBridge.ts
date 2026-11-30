@@ -1,3 +1,4 @@
+import { announceBreakthrough } from './breakthroughPresentation';
 import { getInventoryPillCounts, SYNC_HEARTBEAT_POLL_MS, TIME } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { syncClient, type SyncClient } from './syncClient';
@@ -5,6 +6,7 @@ export function startOnlineSync(client: SyncClient = syncClient) {
   client.attach({
     getPlayer: () => useGameStore.getState().player,
     apply: (player, response) => {
+      const before = useGameStore.getState().player;
       useGameStore.setState({
         player,
         pills: getInventoryPillCounts(player),
@@ -21,6 +23,18 @@ export function startOnlineSync(client: SyncClient = syncClient) {
             }
           : {}),
       });
+      if (
+        response?.actionResults.some((value) => {
+          if (!value || typeof value !== 'object' || !('kind' in value)) return false;
+          return (
+            value.kind === 'mid-stage' ||
+            (['realm-instant', 'realm-tribulation'].includes(String(value.kind)) &&
+              'success' in value &&
+              value.success === true)
+          );
+        })
+      )
+        announceBreakthrough(before, player);
       if (response)
         window.dispatchEvent(new CustomEvent('xianxia-sync-results', { detail: response }));
     },

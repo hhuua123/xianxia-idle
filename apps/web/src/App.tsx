@@ -1,3 +1,4 @@
+import { BreakthroughCelebrationOverlay } from './components/game/BreakthroughCelebrationOverlay';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { startOnlineSync } from './services/onlineBridge';
 import { syncClient } from './services/syncClient';
@@ -99,6 +100,7 @@ export default function App() {
       <OfflineReport />
       {import.meta.env.DEV && !online && <DevDebugger />}
       <FloatingTextLayer />
+      <BreakthroughCelebrationOverlay />
     </div>
   );
 }

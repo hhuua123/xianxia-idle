@@ -21,3 +21,11 @@ const localStorageMock = {
 
 (globalThis as Record<string, unknown>).localStorage = localStorageMock;
 (globalThis as Record<string, unknown>).window = globalThis;
+
+// Browser presentation events use a real EventTarget while store tests remain DOM-free.
+const presentationEvents = new EventTarget();
+Object.assign(window, {
+  addEventListener: presentationEvents.addEventListener.bind(presentationEvents),
+  removeEventListener: presentationEvents.removeEventListener.bind(presentationEvents),
+  dispatchEvent: presentationEvents.dispatchEvent.bind(presentationEvents),
+});

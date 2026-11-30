@@ -1,4 +1,5 @@
-import { grantCultivation } from './cultivation';
+import { migrateNumericState, CULTIVATION_WORK_SCALE } from './numeric';
+import { grantCultivation, getCultivationStorageCap } from './cultivation';
 import { getWorldCycleStatus, CYCLE_CONFIG, gameAgeSeconds } from './cycleConfig';
 /**
  * 确定性时间推演引擎（tickEngine，复审整改 R2-续：整数秒时间契约）。
@@ -17,8 +18,8 @@ import { getWorldCycleStatus, CYCLE_CONFIG, gameAgeSeconds } from './cycleConfig
  * - 调用方时间源统一定义为**非负整数毫秒**（Date.now() / 服务端时间戳
  *   的天然单位）：零碎毫秒经 accumulateWholeSeconds 累计，整秒由累计
  *   总毫秒的整数除法一次性派生，全程无浮点重复加法、无累计漂移；
- * - 修为以整数「微修为」记账：整数秒下每秒收益恒为整数，
- *   任何整数分批（288×5 秒 vs 1×1440 秒等）逐微严格一致；
+ * - 修为每满 5 秒结算一次整点，未满轮的时间与加权努力独立保留，
+ *   每轮向下取整；任何整数分批（288×5 秒 vs 1×1440 秒等）结果一致；
  * - 分段边界以「相对起点的秒偏移」表达，收益不经过绝对年龄相减。
  */
 
@@ -26,7 +27,7 @@ import { getOriginCultivationMultiplier } from './stats';
 import { advanceEncounters } from './encounter';
 import { DECAY, INJURY, TIME, getRealmConfig } from './config';
 import { settleCaveProduction } from './cave';
-import { expPerLayerMicro } from './precision';
+import { expPerLayerMicro, CULTIVATION_MICROS_PER_POINT } from './precision';
 import { getSpiritArrayLevel } from './spiritRoot';
 import { clonePlayerState } from './state';
 import type { PlayerState, ResourceId } from '../types/player';
@@ -93,6 +94,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
         '经 accumulateWholeSeconds 累计攒满整秒后再传入引擎',
     );
   }
+  state = migrateNumericState(state);
   const capped = deltaSeconds > TIME.maxOfflineSeconds;
   const appliedSeconds = Math.max(0, Math.min(deltaSeconds, TIME.maxOfflineSeconds));
   const closedYears = appliedSeconds / TIME.realSecondsPerGameYear;
@@ -105,9 +107,9 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
 
   // —— 分段边界以「相对起点的秒偏移」表达（避免绝对年龄相减放大浮点误差） ——
   const healOffsetSeconds = state.injury.active
-    ? (state.injury.healAtAge - startAge) * TIME.realSecondsPerGameYear
+    ? gameAgeSeconds(state.injury.healAtAge) - gameAgeSeconds(startAge)
     : Number.POSITIVE_INFINITY;
-  const capOffsetSeconds = (totalLifespanCap - startAge) * TIME.realSecondsPerGameYear;
+  const capOffsetSeconds = gameAgeSeconds(totalLifespanCap) - gameAgeSeconds(startAge);
 
   const cuts = [0, appliedSeconds];
   const cycleStartSeconds = gameAgeSeconds(startAge),
@@ -138,6 +140,9 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   // —— 同一分段同时结算修为与灵气（重伤只减修为；衰朽同时压制灵气吸收） ——
   const arrayConfig = getSpiritArrayLevel(state.spiritArrayLevel);
   let cultivationGainedMicro = 0;
+  let progress = state.cultivationRoundProgressSec,
+    work = state.cultivationRoundWork;
+  const roundSeconds = TIME.cultivationRoundSeconds;
   let qiGainedRaw = 0;
   for (let i = 0; i < cuts.length - 1; i += 1) {
     const from = cuts[i];
@@ -154,15 +159,40 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
       (from < buffEnd ? state.cultivationBuff!.efficiencyRate : 1) *
       (injured ? INJURY.cultivationEfficiencyRate : 1) *
       (decaying ? DECAY.cultivationEfficiencyRate : 1);
-    // 每秒微修为 = cultivationPerYear × 效率 × 8：效率网格保证恒为整数
-    const gainPerSecondMicro = Math.round(realmConfig.cultivationPerYear * multiplier * 8);
-    // 无边界分段时 (to - from) 为整数秒，乘积精确；边界尘埃经 round 规整
-    cultivationGainedMicro += Math.round(gainPerSecondMicro * (to - from));
+    const weight = Math.floor(
+      realmConfig.cultivationPerRound * Math.round(multiplier * CULTIVATION_WORK_SCALE),
+    );
+    let seconds = to - from;
+    while (seconds > 0) {
+      if (progress === 0 && seconds >= roundSeconds) {
+        const rounds = Math.floor(seconds / roundSeconds);
+        cultivationGainedMicro +=
+          rounds *
+          Math.floor(weight / CULTIVATION_WORK_SCALE) *
+          CULTIVATION_MICROS_PER_POINT;
+        seconds -= rounds * roundSeconds;
+        continue;
+      }
+      const room = roundSeconds - progress,
+        step = Math.min(room, seconds);
+      work += Math.round(weight * step);
+      seconds -= step;
+      if (step === room) {
+        cultivationGainedMicro +=
+          Math.floor(work / (roundSeconds * CULTIVATION_WORK_SCALE)) *
+          CULTIVATION_MICROS_PER_POINT;
+        progress = 0;
+        work = 0;
+      } else progress += step;
+    }
     // 每秒灵气 = 聚灵阵产速 × 衰朽折扣（产速为 4 的倍数，折扣后仍为整数）
     const qiPerSecond =
       arrayConfig.qiPerSecond * (decaying ? DECAY.cultivationEfficiencyRate : 1);
     qiGainedRaw += Math.round(qiPerSecond * (to - from));
   }
+
+  next.cultivationRoundProgressSec = Math.round(progress);
+  next.cultivationRoundWork = work;
 
   // —— 年龄流逝与重伤痊愈 ——
   const healedInjury = state.injury.active && appliedSeconds >= healOffsetSeconds;
@@ -283,4 +313,30 @@ export function accumulateWholeSeconds(
     wholeSeconds,
     pendingMilliseconds: totalMilliseconds - wholeSeconds * 1000,
   };
+}
+
+/** Integer steady-state award for one round, using the same efficiency factors as settlement. */
+export function getCultivationPerRound(state: PlayerState): number {
+  if (
+    state.realm.layer === getRealmConfig(state.realm.realmId).layersPerPeriod &&
+    state.realm.cultivationMicro >= getCultivationStorageCap(state)
+  )
+    return 0;
+  const multiplier =
+    getOriginCultivationMultiplier(state) *
+    (state.cultivationBuff?.efficiencyRate ?? 1) *
+    (state.injury.active && state.age < state.injury.healAtAge
+      ? INJURY.cultivationEfficiencyRate
+      : 1) *
+    (state.age >= state.lifespan.base + state.lifespan.bonusYears
+      ? DECAY.cultivationEfficiencyRate
+      : 1) *
+    (getWorldCycleStatus(state.age).type === 'spirit_tide'
+      ? CYCLE_CONFIG.spiritTideMultiplier
+      : 1);
+  return Math.floor(
+    (getRealmConfig(state.realm.realmId).cultivationPerRound *
+      Math.round(multiplier * CULTIVATION_WORK_SCALE)) /
+      CULTIVATION_WORK_SCALE,
+  );
 }
