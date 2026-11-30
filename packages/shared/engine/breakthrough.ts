@@ -341,7 +341,7 @@ export function attemptRealmBreakthrough(
       pillBonusApplied,
       fromRealmId: realm.id,
       toRealmId,
-      consumedCultivationMicro: 0,
+      consumedCultivationMicro: state.realm.cultivationMicro - next.realm.cultivationMicro,
       failCountAfter: next.breakthroughFailCount,
       ...(pillUsedId !== undefined ? { pillUsedId } : {}),
     },

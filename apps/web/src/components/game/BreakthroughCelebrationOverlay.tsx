@@ -2,149 +2,214 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   computeCombatStats,
+  cultivationPoints,
   getRealmConfig,
   SECRET_REALMS,
   TRIAL_CONFIG,
   CRAFTING_CONFIG,
   SECT_CONFIG,
+  TRIBULATION,
 } from '@xianxia/shared';
 import {
   BREAKTHROUGH_EVENT,
+  TRIBULATION_FAILURE_EVENT,
+  TRIBULATION_PROCESS_EVENT,
+  TRIBULATION_UNRESOLVED_EVENT,
   type BreakthroughPresentation,
+  type TribulationFailure,
 } from '../../services/breakthroughPresentation';
+import { fmtInt, fmtPercent } from '../../lib/format';
 import { SealButton } from './SealButton';
 import { realmDisplayName } from '../shell';
-const HOLD_MS = 2500,
-  EXIT_MS = 300;
+import './tribulation.css';
+
+const STORY = [
+  '浓云压境，灵息归于一脉。',
+  '天雷落下，护身法阵摇动。',
+  '雷声渐远，静候道种回响。',
+];
+
+type Result = BreakthroughPresentation | TribulationFailure;
+interface Ceremony {
+  process: boolean;
+  result?: Result;
+  unresolved?: string;
+}
+
+function Success({ event }: { event: BreakthroughPresentation }) {
+  const old = computeCombatStats(event.before);
+  const next = computeCombatStats(event.after);
+  const realm = event.after.realm.realmId;
+  const oldLife = event.before.lifespan.base + event.before.lifespan.bonusYears;
+  const newLife = event.after.lifespan.base + event.after.lifespan.bonusYears;
+  const unlocks = [
+    ...SECRET_REALMS.filter((r) => r.requiredRealm === realm).map((r) => `${r.name}历练`),
+    realm === SECT_CONFIG.ranks[0].realmId ? '川国六派拜师' : null,
+    realm === CRAFTING_CONFIG.artifact.unlockRealm ? '本命法宝温养' : null,
+    realm === TRIAL_CONFIG.forbidden.requiredRealm ? '宗门禁地' : null,
+    realm === TRIAL_CONFIG.portal.requiredRealm ? '大晋古阵筹备' : null,
+  ].filter(Boolean);
+  const tribulation =
+    event.major && !!getRealmConfig(event.before.realm.realmId).tribulation;
+  return (
+    <>
+      <span className="tribulation-seal" aria-hidden="true">
+        {tribulation ? '渡' : '成'}
+      </span>
+      <h1>{tribulation ? '渡劫成道' : event.major ? '境界晋升' : '破境成功'}</h1>
+      <p className="tribulation-path">
+        {realmDisplayName(event.before)} <span aria-hidden>→</span>{' '}
+        <strong>{realmDisplayName(event.after)}</strong>
+      </p>
+      <p>
+        寿元上限{' '}
+        <strong>
+          {oldLife} → {newLife} 岁
+        </strong>
+        {newLife > oldLife && <> · +{newLife - oldLife} 岁</>}
+      </p>
+      <dl className="tribulation-stats">
+        {(['health', 'attack', 'spirit', 'speed'] as const).map((id, i) => (
+          <div key={id}>
+            <dt>{['生命', '攻击', '神识', '速度'][i]}</dt>
+            <dd>
+              {fmtInt(old[id])} → <strong>{fmtInt(next[id])}</strong>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="tribulation-note">
+        {event.major && unlocks.length
+          ? `新境界开启 · ${unlocks.join('、')}`
+          : event.major
+            ? '气机渐稳，且以此境继续锤炼道基。'
+            : '气机渐稳，下一大境尚待天劫开启。'}
+      </p>
+    </>
+  );
+}
+
+function Failure({ result }: { result: TribulationFailure }) {
+  const gained = result.after.breakthroughFailCount <= TRIBULATION.maxFailBonusStacks;
+  return (
+    <>
+      <span className="tribulation-seal" aria-hidden="true">
+        伤
+      </span>
+      <h1>渡劫受挫 · 道体受损</h1>
+      <p>
+        修为扣除 <strong>{fmtInt(cultivationPoints(result.lostCultivationMicro))}</strong>
+      </p>
+      <p className="tribulation-note">已陷入重伤，静养期间修炼速度减半。</p>
+      <p className="tribulation-pity">
+        {gained
+          ? `历劫悟道：下次渡劫基础成功率永久 +${fmtPercent(TRIBULATION.failBonusPerFail)}`
+          : `历劫悟道已圆满，下次渡劫保留 +${fmtPercent(TRIBULATION.failBonusPerFail * TRIBULATION.maxFailBonusStacks)} 保底。`}
+      </p>
+    </>
+  );
+}
+
 export function BreakthroughCelebrationOverlay() {
-  const [event, setEvent] = useState<BreakthroughPresentation | null>(null),
-    [leaving, setLeaving] = useState(false),
-    [ready, setReady] = useState(false);
+  const [ceremony, setCeremony] = useState<Ceremony | null>(null);
+  const [beat, setBeat] = useState(0);
+  const [delayed, setDelayed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const active = ceremony !== null;
+  const process = ceremony?.process === true;
+  const result =
+    ceremony && (!process || beat === STORY.length) ? ceremony.result : undefined;
+  const failure = result && 'lostCultivationMicro' in result ? result : undefined;
+  const success = result && 'major' in result ? result : undefined;
+  const canReturn = process && beat === STORY.length && (!!ceremony?.unresolved || delayed);
+  const close = () => setCeremony(null);
+
   useEffect(() => {
-    const receive = (e: Event) => {
-      setEvent((e as CustomEvent<BreakthroughPresentation>).detail);
-      setLeaving(false);
-      setReady(false);
+    const start = () => {
+      setBeat(0);
+      setDelayed(false);
+      setCeremony({ process: true });
     };
+    const receive = (e: Event) => {
+      const detail = (e as CustomEvent<Result>).detail;
+      setCeremony((current) => ({ process: current?.process ?? false, result: detail }));
+    };
+    const unresolved = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      setCeremony((current) =>
+        current?.process && !current.result ? { ...current, unresolved: detail } : current,
+      );
+    };
+    window.addEventListener(TRIBULATION_PROCESS_EVENT, start);
+    window.addEventListener(TRIBULATION_UNRESOLVED_EVENT, unresolved);
     window.addEventListener(BREAKTHROUGH_EVENT, receive);
-    return () => window.removeEventListener(BREAKTHROUGH_EVENT, receive);
+    window.addEventListener(TRIBULATION_FAILURE_EVENT, receive);
+    return () => {
+      window.removeEventListener(TRIBULATION_PROCESS_EVENT, start);
+      window.removeEventListener(TRIBULATION_UNRESOLVED_EVENT, unresolved);
+      window.removeEventListener(BREAKTHROUGH_EVENT, receive);
+      window.removeEventListener(TRIBULATION_FAILURE_EVENT, receive);
+    };
   }, []);
   useEffect(() => {
-    if (!event) {
-      dialog.current?.close();
-      return;
-    }
-    if (!dialog.current?.open) dialog.current?.showModal();
-    if (event.major) {
-      setReady(true);
-      return;
-    }
-    let fade: ReturnType<typeof setTimeout> | undefined;
-    const hold = setTimeout(() => {
-      setReady(true);
-      setLeaving(true);
-      fade = setTimeout(() => setEvent(null), EXIT_MS);
-    }, HOLD_MS);
+    const node = dialog.current;
+    if (active && !node?.open) node?.showModal();
+    if (!active && node?.open) node.close();
+  }, [active]);
+  useEffect(() => {
+    if (!process) return;
+    const timers = [820, 1640, 2500].map((ms, i) => setTimeout(() => setBeat(i + 1), ms));
+    const waiting = setTimeout(() => setDelayed(true), 12000);
     return () => {
-      clearTimeout(hold);
-      if (fade) clearTimeout(fade);
+      timers.forEach(clearTimeout);
+      clearTimeout(waiting);
     };
-  }, [event]);
-  const old = event && computeCombatStats(event.before),
-    next = event && computeCombatStats(event.after);
-  const unlocks = event
-    ? [
-        ...SECRET_REALMS.filter((r) => r.requiredRealm === event.after.realm.realmId).map(
-          (r) => `${r.name}历练`,
-        ),
-        event.after.realm.realmId === SECT_CONFIG.ranks[0].realmId
-          ? '川国六派拜师'
-          : null,
-        event.after.realm.realmId === CRAFTING_CONFIG.artifact.unlockRealm
-          ? '本命法宝温养'
-          : null,
-        event.after.realm.realmId === TRIAL_CONFIG.forbidden.requiredRealm
-          ? '宗门禁地'
-          : null,
-        event.after.realm.realmId === TRIAL_CONFIG.portal.requiredRealm
-          ? '大晋古阵筹备'
-          : null,
-      ].filter(Boolean)
-    : [];
+  }, [process]);
+
+  const mode = success ? 'success' : failure ? 'fail' : 'process';
+  const label = success
+    ? success.major
+      ? '境界晋升'
+      : '破境成功'
+    : failure
+      ? '渡劫受挫'
+      : '渡劫天雷';
   return createPortal(
     <dialog
       ref={dialog}
-      className={`breakthrough-celebration ${event?.major ? 'is-major' : 'is-mid'} ${leaving ? 'is-leaving' : ''}`}
-      aria-label={event?.major ? '境界晋升' : '破境成功'}
-      onCancel={(e) => {
-        e.preventDefault();
-        if (ready) setEvent(null);
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !event?.major && ready) setEvent(null);
+      className={`tribulation-overlay tribulation-${mode}`}
+      aria-label={label}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (result || canReturn) close();
       }}
     >
-      {event && old && next && (
-        <article className="celebration-content">
-          <div className="celebration-aura" aria-hidden="true" />
-          <div className="celebration-seal" aria-hidden="true">
-            {event.major ? '晋' : '成'}
-          </div>
-          <h1>
-            {event.major ? (
-              <>
-                <span>
-                  {getRealmConfig(event.before.realm.realmId).tribulation
-                    ? '天雷散尽'
-                    : '引气入体'}
-                </span>
-                <span>境界晋升</span>
-              </>
-            ) : (
-              '破境成功'
-            )}
-          </h1>
-          <p className="celebration-path">
-            <span>{realmDisplayName(event.before)}</span>
-            <span aria-hidden="true">→</span>
-            <strong>{realmDisplayName(event.after)}</strong>
-          </p>
-          <dl className="celebration-stats">
-            {(['health', 'attack', 'spirit', 'speed'] as const).map((id, i) => (
-              <div key={id}>
-                <dt>{['生命', '攻击', '神识', '速度'][i]}</dt>
-                <dd>
-                  {Math.floor(old[id]).toLocaleString('zh-CN')} →{' '}
-                  <strong className={next[id] < old[id] ? 'stat-neutral' : undefined}>
-                    {Math.floor(next[id]).toLocaleString('zh-CN')}
-                  </strong>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {event.major && (
+      {active && (
+        <article className="tribulation-content">
+          {success && <Success event={success} />}
+          {failure && <Failure result={failure} />}
+          {result ? (
+            <SealButton variant="jade" autoFocus onClick={close}>
+              {failure ? '静心疗伤' : '稳固道心'}
+            </SealButton>
+          ) : (
             <>
-              <p className="celebration-lifespan">
-                寿元上限{' '}
-                <span>
-                  {event.before.lifespan.base + event.before.lifespan.bonusYears} →{' '}
-                  <strong>
-                    {event.after.lifespan.base + event.after.lifespan.bonusYears} 岁
-                  </strong>
+              <div className="tribulation-array" aria-hidden="true">
+                乾<span>坤</span>
+              </div>
+              <h1>天雷将至</h1>
+              <p className="tribulation-broadcast" role="status">
+                <span key={beat}>
+                  {STORY[beat] ?? (ceremony.unresolved || '静候天道回执。')}
                 </span>
               </p>
-              <p className="celebration-unlocks">
-                {unlocks.length
-                  ? `新境界开启：${unlocks.join('、')}`
-                  : `${getRealmConfig(event.after.realm.realmId).name}已至，继续锤炼道基。`}
-              </p>
-              <SealButton variant="jade" autoFocus onClick={() => setEvent(null)}>
-                稳固道心
-              </SealButton>
+              {canReturn && (
+                <SealButton variant="ink" onClick={close}>
+                  返回大厅
+                </SealButton>
+              )}
             </>
           )}
-          {!event.major && <p className="celebration-hint">气机渐稳，仙途再进一程</p>}
         </article>
       )}
     </dialog>,

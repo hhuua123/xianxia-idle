@@ -35,7 +35,9 @@ test('登录已有云籍，秘境结算回执播放真实战报且刷新不重�
 });
 
 for (const width of [375, 1280]) {
-  test(`在线注册、服务端测灵根、断网排队、刷新续档与单机隔离 ${width}px`, async ({ page }) => {
+  test(`在线注册、服务端测灵根、断网排队、刷新续档与单机隔离 ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -108,3 +110,60 @@ for (const width of [375, 1280]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('在线渡劫播放结束后等待真实回执，只提交一次并显示服务端扣除', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  const auth = page.getByRole('dialog', { name: '系统设置' });
+  await auth.getByLabel('账号', { exact: true }).fill('browser_tribulation');
+  await auth.getByLabel('密码', { exact: true }).fill('browser-tribulation-password');
+  await auth.getByRole('button', { name: '登录云籍', exact: true }).click();
+  await expect(auth).not.toBeVisible();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+
+  let requests = 0;
+  let lost = 0;
+  let resolve!: () => void;
+  const release = new Promise<void>((done) => {
+    resolve = done;
+  });
+  await page.route('**/api/sync', async (route) => {
+    const payload = route.request().postDataJSON();
+    if (!payload.actions.some((a: { kind: string }) => a.kind === 'realmBreakthrough'))
+      return route.continue();
+    requests++;
+    expect(payload.actions).toEqual([{ kind: 'realmBreakthrough' }]);
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    const result = (await response.json()).actionResults[0];
+    expect(result.success).toBe(false);
+    expect(result.consumedCultivationMicro).toBeGreaterThan(0);
+    lost = result.consumedCultivationMicro;
+    // Hold the response after the server settles, past the full visual sequence.
+    await release;
+    await route.fulfill({ response });
+  });
+
+  try {
+    await page.locator('.scene-controls>button').click();
+    await page.getByRole('button', { name: '迎接天雷' }).click();
+    const process = page.getByRole('dialog', { name: '渡劫天雷' });
+    await expect(process).toContainText('静候天道回执。');
+    await expect(page.getByRole('dialog', { name: '渡劫受挫' })).not.toBeVisible();
+    expect(requests).toBe(1);
+  } finally {
+    resolve();
+  }
+  const failure = page.getByRole('dialog', { name: '渡劫受挫' });
+  await expect(failure).toBeVisible();
+  const sharedModule = await import('@xianxia/shared');
+  const g = (
+    'default' in sharedModule ? sharedModule.default : sharedModule
+  ) as typeof sharedModule;
+  await expect(failure).toContainText(
+    `修为扣除 ${g.cultivationPoints(lost).toLocaleString('zh-CN')}`,
+  );
+  await failure.getByRole('button', { name: '静心疗伤' }).click();
+  await expect(failure).not.toBeVisible();
+  expect(requests).toBe(1);
+});

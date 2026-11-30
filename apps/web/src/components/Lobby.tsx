@@ -11,7 +11,7 @@ import {
 import { useGameStore, type TabId } from '../stores/gameStore';
 import { realmDisplayName } from './shell';
 import { CultivationScene } from '../pages/CultivatePage';
-import { ScrollModal, SealButton, SealBadge } from './game';
+import { ScrollModal, SealButton } from './game';
 import { AuthModal } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
 import { syncClient } from '../services/syncClient';
@@ -219,22 +219,18 @@ export function Lobby() {
         <p className="sect-intro">称号记载仙途见证，主动与被动效果待后续开启。</p>
         {notice && <p role="status">{notice}</p>}
         <ul className="space-y-3">
-          {TITLES.map((t) => (
+          {TITLES.filter((t) => player.unlockedTitleIds.includes(t.id)).map((t) => (
             <li className="title-option" key={t.id}>
               <div>
                 <strong>{t.name}</strong>
                 <p>{t.description}</p>
               </div>
-              {player.unlockedTitleIds.includes(t.id) ? (
-                <SealButton
-                  disabled={player.equippedTitleId === t.id}
-                  onClick={() => setNotice(equip(t.id).message)}
-                >
-                  {player.equippedTitleId === t.id ? '已佩戴' : '佩戴'}
-                </SealButton>
-              ) : (
-                <SealBadge variant="ink">未解锁</SealBadge>
-              )}
+              <SealButton
+                disabled={player.equippedTitleId === t.id}
+                onClick={() => setNotice(equip(t.id).message)}
+              >
+                {player.equippedTitleId === t.id ? '已佩戴' : '佩戴'}
+              </SealButton>
             </li>
           ))}
         </ul>

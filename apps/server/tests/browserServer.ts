@@ -1,16 +1,26 @@
 /** Browser acceptance fixture only. Production always requires PostgreSQL and Redis. */
 import { buildApp } from '../src/app';
 import { MemoryStorage, MemoryLock } from './memory';
-import { initialSave } from '../src/services/sync';
+import { initialSave, privateActionSeed } from '../src/services/sync';
 import { hash } from 'bcryptjs';
-import { getRealmConfig, applyTimeTick, ENCOUNTERS } from '@xianxia/shared';
+import {
+  getRealmConfig,
+  getCultivationStorageCap,
+  keyedUniform,
+  applyTimeTick,
+  ENCOUNTERS,
+} from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
   const save = initialSave(Date.now());
   save.state.realm.realmId = 'yuanying';
   save.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
   save.state.mapProgress.realms.qingshilin.exploration = 49;
-  await storage.createUser('browser_battle', await hash('browser-battle-password', 4), save);
+  await storage.createUser(
+    'browser_battle',
+    await hash('browser-battle-password', 4),
+    save,
+  );
   const encounterSave = initialSave(Date.now());
   encounterSave.state = applyTimeTick(
     encounterSave.state,
@@ -20,6 +30,30 @@ async function main() {
     'browser_encounter',
     await hash('browser-encounter-password', 4),
     encounterSave,
+  );
+  const tribulationSave = initialSave(Date.now());
+  const realm = getRealmConfig('foundation');
+  tribulationSave.state.realm = {
+    realmId: 'foundation',
+    periodIndex: realm.periodNames.length - 1,
+    layer: realm.layersPerPeriod,
+    cultivationMicro: 0,
+  };
+  tribulationSave.state.realm.cultivationMicro = getCultivationStorageCap(
+    tribulationSave.state,
+  );
+  tribulationSave.state.lifespan.base = realm.baseLifespan;
+  tribulationSave.rngSeed = '10'.repeat(32);
+  while (true) {
+    const key = privateActionSeed(tribulationSave.rngSeed, tribulationSave.nonce + 1n);
+    if (keyedUniform(key.keyLow, key.keyHigh, 0) >= realm.tribulation!.baseSuccessRate)
+      break;
+    tribulationSave.nonce++;
+  }
+  await storage.createUser(
+    'browser_tribulation',
+    await hash('browser-tribulation-password', 4),
+    tribulationSave,
   );
   const app = await buildApp({
     storage,

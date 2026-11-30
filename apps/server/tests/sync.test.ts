@@ -391,6 +391,7 @@ it.each([
     expect(r.body.actionResults[0]).toMatchObject({
       kind: 'realm-tribulation',
       success: false,
+      consumedCultivationMicro: (balance - remaining) * g.CULTIVATION_MICROS_PER_POINT,
     });
     expect(r.body.state.realm.cultivationMicro).toBe(
       remaining * g.CULTIVATION_MICROS_PER_POINT,
