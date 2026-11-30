@@ -143,3 +143,41 @@ for (const count of [1, 3])
         ).toBe(count - 1);
       });
     }
+
+test('在线末条奇遇保留服务端结果文案，结算后刷新不重复领取', async ({ page }) => {
+  const module = await import('@xianxia/shared');
+  const g = ('default' in module ? module.default : module) as typeof module;
+  await page.goto('/');
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: '系统设置' });
+  await settings.getByLabel('账号', { exact: true }).fill('browser_encounter');
+  await settings.getByLabel('密码', { exact: true }).fill('browser-encounter-password');
+  await settings.getByRole('button', { name: '登录云籍', exact: true }).click();
+  await expect(settings).not.toBeVisible();
+  await page.getByRole('button', { name: '闭关偶得 · 查看机缘（1）', exact: true }).click();
+  const modal = page.getByRole('dialog').filter({ visible: true });
+  await modal
+    .getByRole('button', { name: g.ENCOUNTERS.entries[0].choices[0].label, exact: true })
+    .click();
+  await expect(modal.getByRole('status')).toHaveText(
+    g.ENCOUNTERS.entries[0].choices[0].resultText,
+  );
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).state.encounter.pending
+          .length,
+    ),
+  ).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.encounter-beacon')).not.toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).state.encounter.pending
+          .length,
+    ),
+  ).toBe(0);
+});

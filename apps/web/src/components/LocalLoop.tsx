@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   MAP_CONFIG,
+  type SyncResponse,
   ENCOUNTERS,
   cultivationPoints,
   resourceUnits,
@@ -14,6 +15,26 @@ export function EncounterEntry() {
     choose = useGameStore((s) => s.chooseEncounter);
   const [open, setOpen] = useState(false),
     [result, setResult] = useState('');
+  useEffect(() => {
+    if (!open) return;
+    const receipt = (event: Event) => {
+      const response = (event as CustomEvent<SyncResponse>).detail;
+      for (const detail of response.actionResults) {
+        if (
+          detail &&
+          typeof detail === 'object' &&
+          'resultText' in detail &&
+          typeof detail.resultText === 'string'
+        ) {
+          setResult(detail.resultText);
+          return;
+        }
+      }
+      if (response.message) setResult(response.message);
+    };
+    window.addEventListener('xianxia-sync-results', receipt);
+    return () => window.removeEventListener('xianxia-sync-results', receipt);
+  }, [open]);
   const current = pending[0],
     config = ENCOUNTERS.entries.find((e) => e.id === current?.encounterId);
   return (

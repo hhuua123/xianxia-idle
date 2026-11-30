@@ -3,7 +3,7 @@ import { buildApp } from '../src/app';
 import { MemoryStorage, MemoryLock } from './memory';
 import { initialSave } from '../src/services/sync';
 import { hash } from 'bcryptjs';
-import { getRealmConfig } from '@xianxia/shared';
+import { getRealmConfig, applyTimeTick, ENCOUNTERS } from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
   const save = initialSave(Date.now());
@@ -11,6 +11,16 @@ async function main() {
   save.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
   save.state.mapProgress.realms.qingshilin.exploration = 49;
   await storage.createUser('browser_battle', await hash('browser-battle-password', 4), save);
+  const encounterSave = initialSave(Date.now());
+  encounterSave.state = applyTimeTick(
+    encounterSave.state,
+    ENCOUNTERS.intervalSeconds,
+  ).nextState;
+  await storage.createUser(
+    'browser_encounter',
+    await hash('browser-encounter-password', 4),
+    encounterSave,
+  );
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),
