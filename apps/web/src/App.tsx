@@ -12,7 +12,8 @@ import { CavePage } from './pages/CavePage';
 import { RootsPage } from './pages/RootsPage';
 import { MapPage } from './pages/MapPage';
 import { SectPage } from './pages/SectPage';
-import { NeishiPage, NeishiOverview } from './pages/NeishiPage';
+import { NeishiPage } from './pages/NeishiPage';
+import { GongfaPage } from './pages/GongfaPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { MarketPage } from './pages/MarketPage';
 import { CompanionPanel } from './components/growth/PreservationPanels';
@@ -29,8 +30,6 @@ function CurrentPage() {
       return <RootsPage />;
     case 'inventory':
       return <NeishiPage />;
-    case 'skills':
-      return <NeishiOverview skillsOnly />;
     case 'bag':
       return <InventoryPage />;
     case 'market':
@@ -49,7 +48,10 @@ function CurrentPage() {
   }
 }
 export default function App() {
-  const online = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot).online;
+  const online = useSyncExternalStore(
+    syncClient.subscribe,
+    syncClient.getSnapshot,
+  ).online;
   const dark = useGameStore((s) => s.isDark),
     message = useGameStore((s) => s.storageMessage),
     tab = useGameStore((s) => s.activeTab),
@@ -63,7 +65,8 @@ export default function App() {
   useEffect(() => {
     if (tab !== 'cultivate') back.current?.focus();
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setTab('cultivate');
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]'))
+        setTab('cultivate');
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
@@ -72,7 +75,7 @@ export default function App() {
   return (
     <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar />
+      {tab !== 'skills' && <SystemBar />}
       {message && (
         <p role="alert" className="lobby-storage-message">
           {message}
@@ -82,23 +85,29 @@ export default function App() {
         <Lobby />
       ) : (
         <section
-          className="lobby-subview"
+          className={tab === 'skills' ? 'lobby-subview gongfa-shell' : 'lobby-subview'}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
         >
-          <header className="lobby-subview-header">
-            <SealButton ref={back} variant="ink" onClick={() => setTab('cultivate')}>
-              返回大厅
-            </SealButton>
-            <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
-            <span>川国修仙录</span>
-          </header>
-          <div className="lobby-subview-content">
-            <CurrentPage />
-          </div>
+          {tab === 'skills' ? (
+            <GongfaPage backRef={back} />
+          ) : (
+            <>
+              <header className="lobby-subview-header">
+                <SealButton ref={back} variant="ink" onClick={() => setTab('cultivate')}>
+                  返回大厅
+                </SealButton>
+                <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
+                <span>川国修仙录</span>
+              </header>
+              <div className="lobby-subview-content">
+                <CurrentPage />
+              </div>
+            </>
+          )}
         </section>
       )}
       <OfflineReport />
-      {import.meta.env.DEV && !online && <DevDebugger />}
+      {import.meta.env.DEV && !online && tab !== 'skills' && <DevDebugger />}
       <FloatingTextLayer />
       <BreakthroughCelebrationOverlay />
     </div>

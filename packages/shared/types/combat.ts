@@ -71,7 +71,15 @@ export interface UnitSnapshot {
   shield: number;
   buffs: CombatBuff[];
 }
+export interface BattleCastDetails {
+  /** Zero-based index in the equipped sequence; null for an unconfigured basic attack. */
+  slotIndex: number | null;
+  spiritSpent: number;
+  fallback: boolean;
+}
 export interface BattleLog {
+  /** Opt-in training telemetry. Omitted from existing battle reports. */
+  cast?: BattleCastDetails;
   round: number;
   actor: string;
   skillName: string;
