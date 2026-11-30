@@ -13,6 +13,11 @@ import { fmtInt } from '../../lib/format';
 import { JadeProgressBar, SealButton } from '../game';
 import { LoadoutSlots } from './LoadoutSlots';
 
+// Existing battle logs are also used by other screens. Apply the arena's integer display at render time.
+function formatEventText(text: string): string {
+  return text.replace(/\d+\.\d+/g, (value) => fmtInt(Number(value)));
+}
+
 function ArenaStatus({
   name,
   unit,
@@ -191,7 +196,7 @@ export function GongfaArena({
           )}
           {playing && (
             <p className="arena-event" aria-live="off">
-              第 {event?.round} 回合 · {event?.text}
+              第 {event?.round} 回合 · {formatEventText(event?.text ?? '')}
             </p>
           )}
           <div className="gongfa-actions arena-buttons">
@@ -270,7 +275,7 @@ export function GongfaArena({
               <ol className="arena-history">
                 {battle.logs.map((log, i) => (
                   <li key={i}>
-                    第 {log.round} 回合 · {log.text}
+                    第 {log.round} 回合 · {formatEventText(log.text)}
                   </li>
                 ))}
               </ol>

@@ -111,6 +111,7 @@ for (const [width, realm, slots] of [
     );
     await diagnosis.getByText('详细演武记录').click();
     await expect(diagnosis.locator('li')).toHaveCount(expected.logs.length);
+    await expect(diagnosis.locator('.arena-history')).not.toContainText(/\d+\.\d+/);
     await button('再演一次').click();
     await button('回到配招').click();
     await button('前往演武').click();
