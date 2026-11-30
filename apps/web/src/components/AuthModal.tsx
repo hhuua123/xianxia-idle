@@ -100,17 +100,19 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
             {status.message}
             {status.pending ? ` · 待存 ${status.pending}` : ''}
           </span>
-          {status.online && (
-            <SealButton
-              variant="ink"
-              disabled={status.busy}
-              onClick={() => void syncClient.syncNow()}
-            >
-              手动保存
-            </SealButton>
-          )}
-          <SealButton variant="ink" onClick={() => setOpen(true)}>
-            {status.online ? '账号' : '登录 / 注册'}
+          <SealButton
+            variant="ink"
+            disabled={status.busy}
+            onClick={() => {
+              if (status.online) void syncClient.syncNow();
+              else {
+                useGameStore.getState().saveLocal();
+                if (!useGameStore.getState().storageMessage)
+                  floatText('本地进度已保存', 'jade');
+              }
+            }}
+          >
+            手动保存
           </SealButton>
         </div>
         <SealButton

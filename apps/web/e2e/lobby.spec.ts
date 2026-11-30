@@ -73,6 +73,13 @@ for (const width of [375, 1280])
       ).toBe(true);
       await page.getByRole('button', { name: '设置', exact: true }).click();
       const settings = page.getByRole('dialog', { name: '系统设置' });
+      await expect(
+        settings.getByRole('button', { name: '手动保存', exact: true }),
+      ).toBeVisible();
+      await settings.getByRole('button', { name: '手动保存', exact: true }).click();
+      expect(
+        await page.evaluate(() => localStorage.getItem('xianxia-local-save-v1')),
+      ).not.toBeNull();
       await expect(settings.getByLabel('后端服务器地址')).toBeVisible();
       await expect(settings.getByLabel('账号', { exact: true })).toBeVisible();
       await expect(settings.getByRole('button', { name: '切换昼夜主题' })).toBeVisible();
