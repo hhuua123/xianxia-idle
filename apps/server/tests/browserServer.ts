@@ -10,15 +10,12 @@ async function main() {
   save.state.realm.realmId = 'yuanying';
   save.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
   save.state.mapProgress.realms.qingshilin.exploration = 49;
-  await storage.createUser(
-    'browser_battle',
-    await hash('browser-battle-password', 4),
-    save,
-  );
+  await storage.createUser('browser_battle', await hash('browser-battle-password', 4), save);
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),
     jwtSecret: 'browser-test-only-not-a-production-secret',
+    corsOrigins: ['tauri://localhost', 'http://127.0.0.1:5184'],
   });
   await app.listen({ host: '127.0.0.1', port: 3184 });
   for (const signal of ['SIGTERM', 'SIGINT'] as const)

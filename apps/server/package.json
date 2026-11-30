@@ -14,6 +14,7 @@
     "test:integration": "prisma generate && tsx tests/storage.integration.ts"
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
     "@fastify/jwt": "^9.1.0",
     "@fastify/rate-limit": "^10.3.0",
     "@prisma/client": "^6.19.3",
@@ -21,12 +22,12 @@
     "bcryptjs": "^3.0.3",
     "fastify": "^5.2.0",
     "ioredis": "^6.1.0",
+    "prisma": "^6.19.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "esbuild": "^0.28.2",
-    "prisma": "^6.19.3",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
     "vitest": "3.2.7"

@@ -11,7 +11,9 @@
     "test": "pnpm -r --if-present test",
     "dev:web": "pnpm --filter @xianxia/web dev",
     "dev:server": "pnpm --filter @xianxia/server dev",
-    "build:web": "pnpm --filter @xianxia/web build"
+    "build:web": "pnpm --filter @xianxia/web build",
+    "dev:mac": "pnpm --filter @xianxia/desktop dev",
+    "build:mac": "pnpm --filter @xianxia/desktop build"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -20,5 +22,6 @@
       "sharp",
       "unrs-resolver"
     ]
-  }
+  },
+  "packageManager": "pnpm@10.11.0"
 }

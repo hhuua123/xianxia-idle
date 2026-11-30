@@ -17,6 +17,11 @@ async function main() {
     jwtSecret: secret,
     redis,
     logger: true,
+    corsOrigins: process.env.CORS_ORIGINS?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+    // Only trust the single private Nginx hop when explicitly configured.
+    trustProxy: process.env.TRUST_PROXY === '1' ? 1 : undefined,
   });
   app.addHook('onClose', async () => {
     await db.$disconnect();

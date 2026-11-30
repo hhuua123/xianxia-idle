@@ -1,3 +1,4 @@
+import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema,
   requiresImmediateSync,
@@ -9,6 +10,8 @@ import {
   type SyncResponse,
 } from '@xianxia/shared';
 export interface Session {
+  /** Bind durable credentials and queued actions to their original backend. */
+  apiBaseUrl?: string;
   token: string;
   user: { id: string; username: string };
   version: number;
@@ -37,6 +40,7 @@ export class SyncClient {
   private ports: Ports | null = null;
   private flight: Promise<void> | null = null;
   private authenticating = false;
+  private apiBaseUrl = '';
   private generation = 0;
   private lastSuccessfulSyncAt = 0;
   private nextAutoSyncAt = 0;
@@ -58,7 +62,52 @@ export class SyncClient {
     private fetcher: typeof fetch,
     private clock = Date.now,
     private monotonic = () => performance.now(),
-  ) {}
+    defaultApiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '',
+  ) {
+    this.apiBaseUrl = normalizeApiBaseUrl(defaultApiBaseUrl);
+    try {
+      const saved = this.storage.getItem(API_BASE_KEY);
+      if (saved !== null) this.apiBaseUrl = normalizeApiBaseUrl(saved);
+    } catch {
+      /* A bad preference must not silently change the built-in endpoint. */
+    }
+  }
+  getApiBaseUrl = () => this.apiBaseUrl;
+  setApiBaseUrl(value: string) {
+    const next = normalizeApiBaseUrl(value);
+    if (next === this.apiBaseUrl) return;
+    if (this.authenticating || this.flight) throw new Error('正在连接云籍，请稍候再切换服务器');
+    if (this.session?.pendingActions.length)
+      throw new Error('仍有待同步操作，请先手动保存到原服务器');
+    // Save the preference before removing credentials. If removal fails, restore
+    // the old preference; restore() independently rejects mismatched origins.
+    this.storage.setItem(API_BASE_KEY, next);
+    try {
+      this.storage.removeItem(SESSION_KEY);
+    } catch {
+      try {
+        this.storage.setItem(API_BASE_KEY, this.apiBaseUrl);
+      } catch {
+        /* fail closed on reload */
+      }
+      throw new Error('无法清除旧会话，请检查浏览器存储');
+    }
+    const wasOnline = !!this.session;
+    this.generation++;
+    this.session = null;
+    this.apiBaseUrl = next;
+    this.serverEpoch = 0;
+    this.receivedMono = 0;
+    this.retryFailures = 0;
+    this.nextAutoSyncAt = 0;
+    this.notify({
+      authenticated: false,
+      needsReauth: false,
+      busy: false,
+      message: '服务器已切换，请重新登录',
+    });
+    if (wasOnline) this.ports?.local();
+  }
   subscribe = (f: () => void) => {
     this.listeners.add(f);
     return () => {
@@ -97,6 +146,8 @@ export class SyncClient {
       if (
         !s ||
         typeof s.token !== 'string' ||
+        (s.apiBaseUrl !== undefined && typeof s.apiBaseUrl !== 'string') ||
+        normalizeApiBaseUrl(s.apiBaseUrl ?? '') !== this.apiBaseUrl ||
         typeof s.user?.id !== 'string' ||
         !Number.isSafeInteger(s.version) ||
         !Array.isArray(s.pendingActions) ||
@@ -123,7 +174,7 @@ export class SyncClient {
     this.authenticating = true;
     this.notify({ busy: true });
     try {
-      const response = await this.fetcher(`/api/auth/${mode}`, {
+      const response = await this.fetcher(`${this.apiBaseUrl}/api/auth/${mode}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(20000),
@@ -136,6 +187,7 @@ export class SyncClient {
         throw new Error('当前账号仍有待同步操作，请先保存再切换账号');
       this.generation++;
       this.session = {
+        apiBaseUrl: this.apiBaseUrl,
         token: data.token,
         user: data.user,
         version:
@@ -230,7 +282,7 @@ export class SyncClient {
     this.flight = (async () => {
       let retryAfterMs = 0;
       try {
-        const r = await this.fetcher('/api/sync', {
+        const r = await this.fetcher(`${this.apiBaseUrl}/api/sync`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
