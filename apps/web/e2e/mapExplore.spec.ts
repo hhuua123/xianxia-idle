@@ -1,3 +1,4 @@
+import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -61,7 +62,7 @@ async function seed(page: Page, p: PlayerState) {
 }
 async function openMap(page: Page) {
   await page.goto('/');
-  await main(page).getByRole('button', { name: '大地图', exact: true }).click();
+  await navigateTo(page, '大地图');
 }
 async function closeBattle(page: Page) {
   await button(page, '跳过直达结算').click();
@@ -101,7 +102,7 @@ for (const width of [375, 1280]) {
         (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
         dark
       )
-        await button(page, '切换昼夜主题').click();
+        await toggleTheme(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       if (dark)
         await expect(page.locator('.map-ink-image')).toHaveCSS('filter', 'brightness(0.9)');
@@ -117,7 +118,7 @@ for (const width of [375, 1280]) {
     await button(page, '返回舆图').click();
     await button(page, '前往青云剑宗').click();
     await expect(page.getByRole('heading', { name: '川国六派', exact: true })).toBeVisible();
-    await main(page).getByRole('button', { name: '大地图', exact: true }).click();
+    await navigateTo(page, '大地图');
     await button(page, '前往天川主城').click();
     const cross = page.getByRole('navigation', { name: '天川十字街区' });
     await cross.getByRole('button', { name: '前往百宝坊市', exact: true }).click();

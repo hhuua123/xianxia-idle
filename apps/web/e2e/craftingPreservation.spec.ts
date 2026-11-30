@@ -1,3 +1,4 @@
+import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -22,7 +23,7 @@ async function saved(p: Page): Promise<PlayerState> {
   return p.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
 }
 async function nav(p: Page, name: string) {
-  await main(p).getByRole('button', { name, exact: true }).click();
+  await navigateTo(p, name);
 }
 async function seed(page: Page) {
   let p = createInitialPlayerState();
@@ -92,7 +93,7 @@ for (const width of [375, 1280]) {
         (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
         dark
       )
-        await btn(page, '切换昼夜主题').click();
+        await toggleTheme(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.screenshot({
         path: `/private/tmp/xianxia-t31-sect-${width}-${dark ? 'dark' : 'light'}.png`,
@@ -152,7 +153,7 @@ for (const width of [375, 1280]) {
         (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
         dark
       )
-        await btn(page, '切换昼夜主题').click();
+        await toggleTheme(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.screenshot({
         path: `/private/tmp/xianxia-t31-companions-${width}-${dark ? 'dark' : 'light'}.png`,

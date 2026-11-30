@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+import { navigateTo } from './lobbyHelpers';
+for (const width of [375, 1280])
+  for (const dark of [false, true]) {
+    test(`四象大厅与10个独立入口、设置收纳、称号和ESC ${width}px ${dark ? '夜' : '昼'}`, async ({
+      page,
+    }, testInfo) => {
+      await page.setViewportSize({ width, height: width === 1280 ? 800 : 812 });
+      await page.goto('/');
+      if (dark) {
+        await page.getByRole('button', { name: '设置', exact: true }).click();
+        await page.getByRole('button', { name: '切换昼夜主题' }).click();
+        await page
+          .getByRole('dialog', { name: '系统设置' })
+          .getByRole('button', { name: '关闭', exact: true })
+          .click();
+      }
+      const header = page.locator('.lobby-system');
+      expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expect(page.locator('.lobby-stat')).toHaveCount(7);
+      await expect(page.locator('.lobby-plaque')).toHaveCount(4);
+      await expect(page.locator('.lobby-token')).toHaveCount(6);
+      await expect(page.getByRole('button', { name: /服用延寿丹/ })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: '手动保存' })).toHaveCount(0);
+      await expect(page.getByRole('img', { name: '凡人打坐图' })).toBeVisible();
+      await page.getByRole('button', { name: '称号', exact: true }).click();
+      const titles = page.getByRole('dialog', { name: '仙途称号' });
+      await expect(titles).toContainText('已佩戴');
+      await expect(titles).toContainText('未解锁');
+      await page.keyboard.press('Escape');
+      await expect(titles).not.toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath('lobby.png') });
+      for (const name of [
+        '功法',
+        '洞府',
+        '地图',
+        '师门',
+        '坊市',
+        '纳戒',
+        '内视',
+        '灵根',
+        '灵兽',
+        '道友',
+      ]) {
+        await navigateTo(page, name);
+        await expect(page.getByRole('button', { name: '返回大厅', exact: true })).toBeVisible();
+        await expect(page.getByRole('navigation', { name: '主导航' })).toHaveCount(0);
+        if (name === '功法')
+          await expect(page.getByText('识海与出战', { exact: true })).toBeVisible();
+        if (name === '纳戒')
+          await expect(page.getByRole('navigation', { name: '纳戒分类' })).toBeVisible();
+        if (name === '坊市') {
+          await page.getByRole('button', { name: '天川易宝会', exact: true }).click();
+          await expect(
+            page.getByRole('button', { name: '天川坊市', exact: true }),
+          ).toBeVisible();
+        }
+        if (name === '道友')
+          await expect(page.getByText('道友系统待开启。', { exact: false })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByLabel('四象大厅')).toBeVisible();
+      }
+      expect(
+        await page
+          .locator('.lobby img')
+          .evaluateAll((nodes) =>
+            nodes.every(
+              (n) =>
+                (n as HTMLImageElement).complete && (n as HTMLImageElement).naturalWidth > 0,
+            ),
+          ),
+      ).toBe(true);
+      await page.getByRole('button', { name: '设置', exact: true }).click();
+      const settings = page.getByRole('dialog', { name: '系统设置' });
+      await expect(settings.getByLabel('后端服务器地址')).toBeVisible();
+      await expect(settings.getByLabel('账号', { exact: true })).toBeVisible();
+      await expect(settings.getByRole('button', { name: '切换昼夜主题' })).toBeVisible();
+    });
+  }
+test('称号佩戴后的大厅身份与本地刷新保持一致', async ({ page }) => {
+  const module = await import('@xianxia/shared');
+  const g = ('default' in module ? module.default : module) as typeof module;
+  const player = g.createInitialPlayerState(),
+    title = g.TITLES[1].id;
+  player.unlockedTitleIds.push(title);
+  await page.addInitScript((player) => {
+    if (localStorage.getItem('xianxia-local-save-v1')) return;
+    localStorage.setItem(
+      'xianxia-local-save-v1',
+      JSON.stringify({
+        schemaVersion: 7,
+        player,
+        savedAtMs: Date.now(),
+        pendingMs: 0,
+        devNonce: 1,
+      }),
+    );
+  }, player);
+  await page.goto('/');
+  await page.getByRole('button', { name: '称号', exact: true }).click();
+  await page
+    .locator('.title-option')
+    .filter({ has: page.getByText(title, { exact: true }) })
+    .getByRole('button', { name: '佩戴', exact: true })
+    .click();
+  await expect(page.getByRole('dialog', { name: '仙途称号' })).toContainText('称号已佩戴');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.lobby-title')).toHaveText(title);
+  await page.reload();
+  await expect(page.locator('.lobby-title')).toHaveText(title);
+});

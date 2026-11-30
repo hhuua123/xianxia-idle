@@ -62,6 +62,7 @@ const world = z.discriminatedUnion('type', [
 ]);
 const facility = z.enum(['farm', 'forest', 'mine', 'garden', 'vein']);
 export const clientActionSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('equipTitle'), titleId: id }),
   z.strictObject({ kind: z.literal('sect'), command: sect }),
   z.strictObject({ kind: z.literal('skill'), command: skill }),
   z.strictObject({ kind: z.literal('growth'), command: growth }),
@@ -129,6 +130,7 @@ export const SYNC_RETRY_MAX_MS = 30 * 60000;
 /** Random/valuable actions never receive a speculative success result. */
 export function requiresImmediateSync(a: ClientAction): boolean {
   return ![
+    'equipTitle',
     'assign',
     'balance',
     'preset',

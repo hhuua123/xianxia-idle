@@ -1,3 +1,4 @@
+import { equipTitle } from '@xianxia/shared';
 import { syncClient } from '../services/syncClient';
 import {
   getWorldCycleStatus,
@@ -135,7 +136,7 @@ const ELEMENT_NAMES: Record<ElementId, string> = SPIRIT_ELEMENTS.reduce(
   {} as Record<ElementId, string>,
 );
 
-export type TabId = 'cultivate' | 'cave' | 'sect' | 'map' | 'inventory';
+export type TabId = 'cultivate' | 'cave' | 'sect' | 'map' | 'inventory' | 'skills' | 'roots' | 'market' | 'bag' | 'beasts' | 'friends';
 /** 修炼 Tab 内部子视图（GDD 五大主 Tab 未单列灵根，由修炼页承载） */
 export type CultivateView = 'meditate' | 'roots';
 
@@ -279,6 +280,7 @@ export interface WorldFeedback extends ActionFeedback {
   detail?: TrialDetail;
 }
 interface GameStore {
+  equipPlayerTitle: (titleId: string) => ActionFeedback;
   worldAction: (command: WorldCommand) => WorldFeedback;
   debugNextCycle: () => void;
   debugTrialRealm: (realm: 'jindan' | 'yuanying') => void;
@@ -365,6 +367,14 @@ export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
       player: createInitialPlayerState(),
+      equipPlayerTitle: (titleId) => {
+        const online = syncClient.queue({ kind: 'equipTitle', titleId });
+        if (online) return online;
+        const result = equipTitle(get().player, titleId);
+        if (!result.ok) return { ok: false, message: result.reason === 'title_locked' ? '称号尚未解锁' : '称号无效' };
+        set({ player: result.nextState }); get().saveLocal();
+        return { ok: true, message: '称号已佩戴' };
+      },
       neishiPanel: 'gear',
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
       openSkillLoadout: () =>

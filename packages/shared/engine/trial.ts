@@ -64,6 +64,10 @@ function challenge(
   const next = grant.nextState;
   update(next);
   next.sect.reputation += rep;
+  if (!Number.isSafeInteger(next.reputation + rep))
+    return rejectAction(state, 'resource_overflow');
+  next.reputation += rep;
+  if (title && !next.unlockedTitleIds.includes(title)) next.unlockedTitleIds.push(title);
   return succeedAction(next, { report, won: true, reward, reputation: rep, title });
 }
 export function challengeSectForbidden(state: PlayerState, floor: number, seed: BattleSeed) {

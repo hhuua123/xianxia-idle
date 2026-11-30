@@ -1,7 +1,8 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { Ref, ButtonHTMLAttributes } from 'react';
 export type SealTone = 'gold' | 'cinnabar' | 'jade' | 'ink';
 export interface SealButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: SealTone;
+  ref?: Ref<HTMLButtonElement>;
 }
 export function SealButton({
   variant = 'gold',

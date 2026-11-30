@@ -288,7 +288,7 @@ describe('T2.1 每日领取与交易防重复', () => {
     expect(r.detail?.cultivationGainedMicro).toBeGreaterThan(0);
     expect(doDailyPreach(r.nextState).ok).toBe(false);
     s.realm.layer = 10;
-    s.realm.cultivationMicro = expPerLayerMicro(getRealmConfig('qi'));
+    s.realm.cultivationMicro = 10 * expPerLayerMicro(getRealmConfig('qi'));
     expect(doDailyPreach(s).nextState).toBe(s);
     s.realm.cultivationMicro -= 1;
     const edge = doDailyPreach(s);

@@ -1,3 +1,4 @@
+import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect } from '@playwright/test';
 import type { FloatingHarness } from './fixtures/floatingText';
 declare global {
@@ -14,7 +15,10 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await page.evaluate(() => window.floatingHarness.show('卸载前的飘字'));
     const floating = page.locator('.floating-text');
     await expect(floating).toBeVisible();
-    await expect(floating).toHaveCSS('animation-name', motion === 'reduce' ? 'none' : 'float-up');
+    await expect(floating).toHaveCSS(
+      'animation-name',
+      motion === 'reduce' ? 'none' : 'float-up',
+    );
     expect(await page.evaluate(() => window.floatingHarness.activeTimers())).toBe(1);
     await page.evaluate(() => window.floatingHarness.unmount());
     await expect(page.locator('.floating-text-layer')).toHaveCount(0);
@@ -36,33 +40,21 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       motion === 'reduce' ? 1 : 0,
     );
     expect(
-      await page.locator('.floating-text-layer').evaluate((node) => node.matches(':popover-open')),
+      await page
+        .locator('.floating-text-layer')
+        .evaluate((node) => node.matches(':popover-open')),
     ).toBe(false);
   });
 }
 
-test('夜间装饰文字使用不透明主题底衬，手机和桌面对比度均达 4.5:1', async ({ page }) => {
+test('夜间大厅数值与子页入口在手机和桌面均可见，无旧装饰遮挡', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '切换昼夜主题' }).click();
+  await toggleTheme(page);
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const caption = page.locator('.scene-calligraphy span').filter({ visible: true });
-    await expect(caption).toHaveCount(1);
-    const style = await caption.evaluate((node) => ({
-      fg: getComputedStyle(node).color,
-      bg: getComputedStyle(node).backgroundColor,
-    }));
-    const luminance = (rgb: string) => {
-      const numbers = rgb.match(/[\d.]+/g)!.map(Number);
-      const channels = numbers.slice(0, 3).map((v) => {
-        const s = v / 255;
-        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-      });
-      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
-    };
-    expect(style.bg).toBe('rgb(22, 24, 26)');
-    const fg = luminance(style.fg),
-      bg = luminance(style.bg);
-    expect((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    await expect(page.locator('.scene-calligraphy')).toHaveCount(0);
+    await expect(page.locator('.lobby-stat')).toHaveCount(7);
+    await expect(page.getByRole('heading', { name: '川国修仙录' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });

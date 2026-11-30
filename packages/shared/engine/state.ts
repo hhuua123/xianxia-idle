@@ -1,3 +1,5 @@
+import titleRules from '../config/titles.json';
+import trialRules from '../config/trials.json';
 import { createInitialFairPurchases, createInitialTrials } from './eventState';
 import { CRAFTING_CONFIG } from './craftingConfig';
 import { MAP_CONFIG } from './mapConfig';
@@ -132,6 +134,10 @@ export function createInitialNatalArtifact() {
 export function createInitialPlayerState(): PlayerState {
   return {
     version: 1,
+    immortalFate: 0,
+    reputation: 0,
+    equippedTitleId: titleRules.defaultId,
+    unlockedTitleIds: [titleRules.defaultId],
     fairPurchases: createInitialFairPurchases(),
     trials: createInitialTrials(),
     natalArtifact: createInitialNatalArtifact(),
@@ -183,6 +189,7 @@ export function createInitialPlayerState(): PlayerState {
 export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
+    ...lobbyIdentityDefaults(state),
     fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
     trials: {
       ...state.trials,
@@ -251,5 +258,22 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       ...state.encounter,
       pending: state.encounter.pending.map((p) => ({ ...p })),
     },
+  };
+}
+
+/** Add only absent legacy fields; never replace malformed present values. */
+export function lobbyIdentityDefaults(state: Partial<PlayerState>) {
+  const legacyTitles = trialRules.arena.projections
+    .filter((e) =>
+      state.trials?.swordArenaClearedSects.includes(
+        e.sectId as import('../types/player').SectId,
+      ),
+    )
+    .map((e) => e.title);
+  return {
+    immortalFate: state.immortalFate ?? 0,
+    reputation: state.reputation ?? state.sect?.reputation ?? 0,
+    equippedTitleId: state.equippedTitleId ?? titleRules.defaultId,
+    unlockedTitleIds: [...(state.unlockedTitleIds ?? [titleRules.defaultId, ...legacyTitles])],
   };
 }

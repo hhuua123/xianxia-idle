@@ -126,3 +126,29 @@ describe('本地闭环', () => {
     spy.mockRestore();
   });
 });
+it('T4.3旧档补齐身份字段，声望迁移后刷新保留10倍蓄积与称号', () => {
+  const p = createInitialPlayerState();
+  p.sect.reputation = 77;
+  const old: Record<string, unknown> = { ...p };
+  for (const key of ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'])
+    delete old[key];
+  localStorage.setItem(
+    LOCAL_SAVE_KEY,
+    JSON.stringify({
+      schemaVersion: 7,
+      player: old,
+      savedAtMs: now,
+      pendingMs: 0,
+      devNonce: 1,
+    }),
+  );
+  const migrated = readLocalSave().save!;
+  expect(migrated.player.reputation).toBe(77);
+  expect(migrated.player.equippedTitleId).toBe('初入仙途');
+  useGameStore.getState().initialize();
+  useGameStore.getState().simulateOffline(86400);
+  useGameStore.getState().saveLocal();
+  expect(readLocalSave().save!.player.realm.cultivationMicro).toBe(
+    useGameStore.getState().player.realm.cultivationMicro,
+  );
+});

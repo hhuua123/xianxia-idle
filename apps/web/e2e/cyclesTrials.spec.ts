@@ -1,3 +1,4 @@
+import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -19,7 +20,7 @@ const main = (p: Page) =>
 const button = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).filter({ visible: true });
 async function nav(p: Page, name: string) {
-  await main(p).getByRole('button', { name, exact: true }).click();
+  await navigateTo(p, name);
 }
 async function saved(p: Page): Promise<PlayerState> {
   return p.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
@@ -59,7 +60,7 @@ async function capture(p: Page, width: number, name: string) {
   await expect(p.locator('.floating-text')).toHaveCount(0);
   for (const dark of [false, true]) {
     if ((await p.evaluate(() => document.documentElement.classList.contains('dark'))) !== dark)
-      await button(p, '切换昼夜主题').click();
+      await toggleTheme(p);
     expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await p.screenshot({
       path: `/private/tmp/xianxia-t32-${name}-${width}-${dark ? 'dark' : 'light'}.png`,

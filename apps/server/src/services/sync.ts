@@ -23,12 +23,14 @@ const publicSave = (s: SaveRecord, now: number, message?: string): g.SyncRespons
   version: s.version,
   serverNow: now,
   pendingMs: s.pendingMs,
-  state: s.state,
+  state: g.clonePlayerState(s.state),
   actionResults: [],
   message,
 });
 function safeState(p: g.PlayerState) {
   return (
+    g.validIdentityState(p) &&
+    p.realm.cultivationMicro <= g.getCultivationStorageCap(p) &&
     g.validLoadoutState(p) &&
     g.validSectState(p.sect) &&
     g.validMapState(p) &&

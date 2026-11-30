@@ -8,6 +8,8 @@ import {
   getBreakthroughStatus,
   getRealmConfig,
   expPerLayerMicro,
+  applyTimeTick,
+  getCultivationStorageCap,
 } from '@xianxia/shared';
 import { EncounterEntry, LongevityControl } from '../components/LocalLoop';
 import { useGameStore } from '../stores/gameStore';
@@ -107,17 +109,15 @@ export function CultivationScene() {
           />
         ))}
       </div>
-      <div className="scene-calligraphy">
-        <strong>{realm.name}</strong>
-        <span>心归一处 · 万籁入定</span>
-      </div>
-      <div className="scene-encounter">
-        <EncounterEntry />
-      </div>
+      {player.encounter.pending.length > 0 && <div className="scene-encounter"><EncounterEntry /></div>}
       <div className="scene-controls space-y-3">
         <JadeProgressBar
-          label={`修为 · 第 ${player.realm.layer} / ${realm.layersPerPeriod} 层`}
-          valueText={`${cultivationPoints(player.realm.cultivationMicro).toFixed(2)} / ${realm.expPerLayer}`}
+          label={
+            player.realm.cultivationMicro >= getCultivationStorageCap(player)
+              ? '修为蓄满'
+              : '修炼中'
+          }
+          valueText={`+${cultivationPoints(applyTimeTick(player, 1).summary.cultivationAppliedMicro).toFixed(3)}/s`}
           ratio={cultivationRatio}
         />
         {player.realm.realmId === 'mortal' && untested && (
@@ -134,22 +134,24 @@ export function CultivationScene() {
           </SealButton>
         )}
 
-        {status.ready && status.kind === 'mid-stage' && (
-          <SealButton
-            variant="gold"
-            className="w-full"
-            onClick={() => {
-              const result = midBreakthrough();
-              setToast(result.message);
-              if (result.ok && !result.pending) floatText('破境成功', 'gold');
-            }}
-          >
-            破境 · {realm.periodNames[player.realm.periodIndex]} →{' '}
-            {realm.periodNames[player.realm.periodIndex + 1]}
-          </SealButton>
-        )}
+        {status.ready &&
+          status.kind === 'mid-stage' &&
+          !(player.realm.realmId === 'mortal' && untested) && (
+            <SealButton
+              variant="gold"
+              className="w-full"
+              onClick={() => {
+                const result = midBreakthrough();
+                setToast(result.message);
+                if (result.ok && !result.pending) floatText('破境成功', 'gold');
+              }}
+            >
+              破境 · {realm.periodNames[player.realm.periodIndex]} →{' '}
+              {realm.periodNames[player.realm.periodIndex + 1]}
+            </SealButton>
+          )}
 
-        {status.ready && status.kind === 'realm-instant' && (
+        {status.ready && status.kind === 'realm-instant' && !untested && (
           <>
             <SealButton
               variant="gold"
@@ -182,14 +184,6 @@ export function CultivationScene() {
           >
             渡劫 · {realm.name} → {targetRealmId ? getRealmConfig(targetRealmId).name : ''}
           </SealButton>
-        )}
-
-        {!status.ready && status.reason === 'cultivation_not_full' && (
-          <p className="text-center text-xs text-[var(--text-secondary)]">
-            {player.realm.layer === realm.layersPerPeriod
-              ? '末层修为圆满后方可破境'
-              : '修为未满，静心打坐中……'}
-          </p>
         )}
       </div>
 
@@ -245,7 +239,9 @@ export function CultivationScene() {
                         onChange={(e) => setPillQuality(e.target.value as PillQuality)}
                         className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 py-0.5"
                       >
-                        <option value="normal">普通 · {pill ? (pills[pill.id] ?? 0) : 0} 颗</option>
+                        <option value="normal">
+                          普通 · {pill ? (pills[pill.id] ?? 0) : 0} 颗
+                        </option>
                         <option value="patterned">
                           丹纹极品 · {pill ? (pills[`${pill.id}:patterned`] ?? 0) : 0} 颗
                         </option>

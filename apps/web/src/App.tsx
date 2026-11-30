@@ -1,96 +1,101 @@
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { startOnlineSync } from './services/onlineBridge';
-import { AuthModal } from './components/AuthModal';
 import { syncClient } from './services/syncClient';
-import { useEffect, useSyncExternalStore } from 'react';
 import { useGameStore } from './stores/gameStore';
 import { startLocalClock } from './stores/localClock';
-import { NavTabs, StatusBar } from './components/shell';
-import { FloatingTextLayer } from './components/game';
+import { FloatingTextLayer, ScrollCard, SealButton } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
 import { OfflineReport, DevDebugger } from './components/LocalLoop';
+import { SystemBar, Lobby, LOBBY_ENTRIES } from './components/Lobby';
 import { CavePage } from './pages/CavePage';
-import { CultivatePage, CultivationScene } from './pages/CultivatePage';
 import { RootsPage } from './pages/RootsPage';
 import { MapPage } from './pages/MapPage';
 import { SectPage } from './pages/SectPage';
-import { NeishiPage } from './pages/NeishiPage';
-function CultivateTab() {
-  const view = useGameStore((s) => s.cultivateView),
-    set = useGameStore((s) => s.setCultivateView);
-  return (
-    <>
-      <div className="game-subnav">
-        {(
-          [
-            { id: 'meditate', label: '打坐修炼' },
-            { id: 'roots', label: '灵根聚灵' },
-          ] as const
-        ).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={view === item.id}
-            onClick={() => set(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      {view === 'meditate' ? <CultivatePage /> : <RootsPage />}
-    </>
-  );
-}
+import { NeishiPage, NeishiOverview } from './pages/NeishiPage';
+import { InventoryPage } from './pages/InventoryPage';
+import { MarketPage } from './pages/MarketPage';
+import { CompanionPanel } from './components/growth/PreservationPanels';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
-    case 'cultivate':
-      return <CultivateTab />;
     case 'cave':
       return <CavePage />;
     case 'sect':
       return <SectPage />;
     case 'map':
       return <MapPage />;
+    case 'roots':
+      return <RootsPage />;
     case 'inventory':
       return <NeishiPage />;
+    case 'skills':
+      return <NeishiOverview skillsOnly />;
+    case 'bag':
+      return <InventoryPage />;
+    case 'market':
+      return <MarketPage />;
+    case 'beasts':
+      return <CompanionPanel />;
+    case 'friends':
+      return (
+        <ScrollCard variant="jade">
+          <h2>仙途道友</h2>
+          <p className="sect-intro">道阻且长，知己待逢。道友系统待开启。</p>
+        </ScrollCard>
+      );
+    default:
+      return null;
   }
 }
 export default function App() {
-  const online = useSyncExternalStore(
-    syncClient.subscribe,
-    syncClient.getSnapshot,
-  ).online;
+  const online = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot).online;
   const dark = useGameStore((s) => s.isDark),
-    message = useGameStore((s) => s.storageMessage);
+    message = useGameStore((s) => s.storageMessage),
+    tab = useGameStore((s) => s.activeTab),
+    setTab = useGameStore((s) => s.setActiveTab);
+  const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
   useEffect(() => startLocalClock(useGameStore.getState), []);
   useEffect(() => startOnlineSync(), []);
+  useEffect(() => {
+    if (tab !== 'cultivate') back.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setTab('cultivate');
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [tab, setTab]);
   useMeditationFeedback();
   return (
-    <div className="game-shell">
-      <StatusBar />
-      <AuthModal />
+    <div className="lobby-shell">
+      <div className="lobby-background" aria-hidden="true" />
+      <SystemBar />
       {message && (
-        <p role="alert" className="mx-4 mt-3 text-sm text-[var(--accent-cinnabar)]">
+        <p role="alert" className="lobby-storage-message">
           {message}
         </p>
       )}
-      <div className="game-layout">
-        <aside className="game-desktop-altar" aria-label="常驻打坐画布">
-          <CultivationScene />
-        </aside>
-        <main className="game-page">
-          <div className="desktop-navigation">
-            <NavTabs layout="header" />
+      {tab === 'cultivate' ? (
+        <Lobby />
+      ) : (
+        <section
+          className="lobby-subview"
+          aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
+        >
+          <header className="lobby-subview-header">
+            <SealButton ref={back} variant="ink" onClick={() => setTab('cultivate')}>
+              返回大厅
+            </SealButton>
+            <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
+            <span>川国修仙录</span>
+          </header>
+          <div className="lobby-subview-content">
+            <CurrentPage />
           </div>
-          <CurrentPage />
-        </main>
-      </div>
-      <div className="mobile-navigation">
-        <NavTabs layout="bottom" />
-      </div>
+        </section>
+      )}
       <OfflineReport />
       {import.meta.env.DEV && !online && <DevDebugger />}
       <FloatingTextLayer />

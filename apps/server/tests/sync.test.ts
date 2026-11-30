@@ -306,3 +306,21 @@ it('服务端时钟倒退不产生负结算，也不重复或丢弃已保存的�
   expect(forward.json().tickSummary.appliedSeconds).toBe(1);
   expect(forward.json().pendingMs).toBe(0);
 });
+it('称号白名单服务端重放：未解锁原子拒绝，解锁后切换且不泄露种子', async () => {
+  const title = g.TITLES[1].id;
+  const rejected = await sync({
+    baseVersion: 1,
+    actions: [{ kind: 'equipTitle', titleId: title }],
+  });
+  expect(rejected.statusCode).toBe(422);
+  expect((await db.getSave(userId))!.version).toBe(1);
+  const saved = db.saves.get(userId)!;
+  saved.state.unlockedTitleIds.push(title);
+  const result = await sync({
+    baseVersion: 1,
+    actions: [{ kind: 'equipTitle', titleId: title }],
+  });
+  expect(result.statusCode).toBe(200);
+  expect(result.json().state.equippedTitleId).toBe(title);
+  expect(result.json().rngSeed).toBeUndefined();
+});

@@ -50,3 +50,6 @@ export * from './engine/cycle';
 export * from './engine/trial';
 export * from './types/sync';
 export * from './engine/replayAction';
+
+export * from './engine/title';
+export * from './engine/cultivation';

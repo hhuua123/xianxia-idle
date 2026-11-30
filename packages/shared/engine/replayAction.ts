@@ -18,6 +18,7 @@ export function replayAction(
     reason,
   });
   switch (a.kind) {
+    case 'equipTitle': return g.equipTitle(p, a.titleId);
     case 'sect': {
       const c = a.command;
       switch (c.type) {

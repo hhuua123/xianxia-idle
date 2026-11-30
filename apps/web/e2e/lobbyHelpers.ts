@@ -1,0 +1,27 @@
+import { expect, type Page } from '@playwright/test';
+export async function navigateTo(page: Page, name: string) {
+  const back = page.getByRole('button', { name: '返回大厅', exact: true });
+  if (await back.isVisible()) await back.click();
+  const target = name === '宗门' ? '师门' : name === '大地图' ? '地图' : name;
+  if (target === '修炼') return;
+  await page
+    .getByRole('navigation', { name: '主导航' })
+    .getByRole('button', { name: target, exact: true })
+    .click();
+}
+export async function toggleTheme(page: Page) {
+  const dialog = page.getByRole('dialog', { name: '系统设置' });
+  if (!(await dialog.isVisible()))
+    await page.getByRole('button', { name: '设置', exact: true }).click();
+  await dialog.getByRole('button', { name: '切换昼夜主题' }).click();
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+}
+export async function saveOnline(page: Page) {
+  const dialog = page.getByRole('dialog', { name: '系统设置' });
+  if (!(await dialog.isVisible()))
+    await page.getByRole('button', { name: '设置', exact: true }).click();
+  const save = dialog.getByRole('button', { name: '手动保存', exact: true });
+  await save.click();
+  await expect(save).toBeEnabled();
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+}

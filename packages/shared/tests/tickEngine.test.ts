@@ -41,7 +41,7 @@ describe('applyTimeTick：时间换算与离线封顶', () => {
     expect(summary.layersAdvanced).toBe(9);
     expect(nextState.realm.layer).toBe(getRealmConfig('mortal').layersPerPeriod);
     expect(nextState.realm.cultivationMicro).toBe(
-      getRealmConfig('mortal').expPerLayer * CULTIVATION_MICROS_PER_POINT,
+      10 * getRealmConfig('mortal').expPerLayer * CULTIVATION_MICROS_PER_POINT,
     );
     expect(summary.hitLayerCap).toBe(true);
   });
@@ -414,7 +414,7 @@ describe('applyTimeTick：满层精确判定与分批一致性（复审 R2）', 
     expect(state.realm.layer).toBe(batch.nextState.realm.layer);
   });
 
-  it('恰好跨阶段满修为：末层停步等待手动破境，溢出封存丢弃', () => {
+  it('恰好跨阶段满修为：末层停步等待手动破境，10倍内的余量保留', () => {
     // 练气前期第十层差 6000 微（0.104 点）：10 秒后恰好越过满层
     const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 6000 });
     const { nextState, summary } = applyTimeTick(state, 10); // +8,000 微
@@ -422,17 +422,17 @@ describe('applyTimeTick：满层精确判定与分批一致性（复审 R2）', 
     expect(summary.layersAdvanced).toBe(0); // 中阶段边界不自动晋升
     expect(summary.hitLayerCap).toBe(true);
     expect(nextState.realm.layer).toBe(10);
-    expect(nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO); // 封存于满层
+    expect(nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO + 2000); // 末层保留蓄积余量
     expect(getBreakthroughStatus(nextState)).toEqual({ ready: true, kind: 'mid-stage' });
   });
 
-  it('第十层满修为后停步：溢出修为封存丢弃', () => {
+  it('第十层满修为后仍可继续蓄积至10倍', () => {
     const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO });
     const { nextState, summary } = applyTimeTick(state, 7200); // 1 年 = 100 点全部溢出
     expect(summary.layersAdvanced).toBe(0);
     expect(summary.hitLayerCap).toBe(true);
     expect(nextState.realm.layer).toBe(10);
-    expect(nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO); // 不再增长
+    expect(nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO * 6); // 保留一年的新增修为，未达10倍上限
   });
 });
 

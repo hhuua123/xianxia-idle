@@ -1,20 +1,17 @@
+import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect } from '@playwright/test';
 
 test('登录已有云籍，秘境结算回执播放真实战报且刷新不重复发奖', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button', { name: '登录 / 注册', exact: true }).click();
-  const auth = page.getByRole('dialog', { name: '仙途云籍' });
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  const auth = page.getByRole('dialog', { name: '系统设置' });
   await auth.getByLabel('账号', { exact: true }).fill('browser_battle');
   await auth.getByLabel('密码', { exact: true }).fill('browser-battle-password');
   await auth.getByRole('button', { name: '登录云籍', exact: true }).click();
   await expect(auth).not.toBeVisible();
-  await page
-    .getByRole('navigation', { name: '主导航' })
-    .filter({ visible: true })
-    .getByRole('button', { name: '大地图', exact: true })
-    .click();
+  await navigateTo(page, '大地图');
   await page.getByRole('button', { name: '前往青石林', exact: true }).click();
   await page.getByRole('button', { name: '探索一次 · 1 精力', exact: true }).click();
   const battle = page.getByRole('dialog', { name: '天道回执 · 战报' });
@@ -38,18 +35,14 @@ test('登录已有云籍，秘境结算回执播放真实战报且刷新不重�
 });
 
 for (const width of [375, 1280]) {
-  test(`在线注册、服务端测灵根、断网排队、刷新续档与单机隔离 ${width}px`, async ({
-    page,
-  }) => {
+  test(`在线注册、服务端测灵根、断网排队、刷新续档与单机隔离 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
-    const local = await page.evaluate(() =>
-      localStorage.getItem('xianxia-local-save-v1'),
-    );
-    await page.getByRole('button', { name: '登录 / 注册', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: '仙途云籍' });
+    const local = await page.evaluate(() => localStorage.getItem('xianxia-local-save-v1'));
+    await page.getByRole('button', { name: '设置', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: '系统设置' });
     await dialog.getByRole('button', { name: '创建新账号' }).click();
     await dialog.getByLabel('账号', { exact: true }).fill(`hero_${width}_${Date.now()}`);
     await dialog.getByLabel('密码', { exact: true }).fill('test-password-123');
@@ -72,17 +65,13 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => localStorage.getItem('xianxia-local-save-v1'))).toBe(
       local,
     );
-    await page
-      .getByRole('navigation', { name: '主导航' })
-      .filter({ visible: true })
-      .getByRole('button', { name: '洞府', exact: true })
-      .click();
+    await navigateTo(page, '洞府');
     await page.getByRole('button', { name: '均衡发展', exact: true }).click();
     await expect(strip).toContainText('待存 1');
     await page.route('**/api/sync', (route) => route.abort());
-    await strip.getByRole('button', { name: '手动保存' }).click();
+    await saveOnline(page);
     await expect(strip).toContainText('待存 1');
-    await expect(strip.getByRole('button', { name: '手动保存' })).toBeEnabled();
+
     await page.unroute('**/api/sync');
     await page.reload();
     await expect(strip).toContainText('已同步');
@@ -94,12 +83,11 @@ for (const width of [375, 1280]) {
     expect(session.version).toBeGreaterThan(2);
     for (const dark of [false, true]) {
       if (
-        (await page.evaluate(() =>
-          document.documentElement.classList.contains('dark'),
-        )) !== dark
+        (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
+        dark
       )
-        await page.getByRole('button', { name: '切换昼夜主题' }).click();
-      await strip.getByRole('button', { name: '账号', exact: true }).click();
+        await toggleTheme(page);
+      await page.getByRole('button', { name: '设置', exact: true }).click();
       await expect(dialog).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       const bounds = await dialog.boundingBox();
@@ -110,7 +98,7 @@ for (const width of [375, 1280]) {
       });
       await dialog.getByRole('button', { name: '关闭', exact: true }).click();
     }
-    await strip.getByRole('button', { name: '账号', exact: true }).click();
+    await page.getByRole('button', { name: '设置', exact: true }).click();
     await dialog.getByRole('button', { name: '本地单机体验' }).click();
     await expect(strip).toContainText('本地单机');
     expect(

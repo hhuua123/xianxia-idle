@@ -41,7 +41,7 @@ export function EncounterEntry() {
         >
           <path d="M5 4h14v16H5zM3 3v18m18-18v18M9 8h6m-6 4h6m-6 4h3" />
         </svg>
-        <span>{pending.length ? '玉简传讯' : '静候机缘'}</span>
+        <span>{pending.length ? '机缘玉简' : '静候机缘'}</span>
         {pending.length > 0 && <SealBadge>{pending.length}</SealBadge>}
       </button>
       <ScrollModal
@@ -145,7 +145,7 @@ export function DevDebugger() {
   if (!import.meta.env.DEV) return null;
   return (
     <aside
-      className="fixed bottom-20 right-3 z-40 max-w-[calc(100vw-24px)] lg:bottom-6"
+      className="dev-debugger fixed bottom-20 right-3 z-40 max-w-[calc(100vw-24px)] lg:bottom-6"
       aria-label="开发期调试"
     >
       {open && (
