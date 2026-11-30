@@ -45,6 +45,9 @@ for (const [width, realm, slots] of [
     const upgrade = page.getByRole('dialog', { name: '升重 · 归元吐纳诀' });
     await expect(upgrade).toContainText('第 1 重 → 第 2 重');
     await expect(upgrade).toContainText('所需灵气 80');
+    await expect(upgrade.getByText('主修修炼效率').locator('..')).toContainText(
+      '×1 → ×1.1',
+    );
     await button('确认升重').click();
     await expect(page.locator('.gongfa-detail')).toContainText('2/9 重');
     await button('第 2 槽 · + 配置招式').click();
@@ -97,6 +100,7 @@ for (const [width, realm, slots] of [
     await page.getByRole('radio', { name: /筑基木人/ }).check();
     await expect(button('开始演武')).toBeEnabled();
     await expect(page.locator('.arena-event')).toHaveCount(0);
+    await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
     await button('开始演武').click();
     await button('瞬间跳过').click();
     const diagnosis = page.locator('.arena-diagnosis');
@@ -117,6 +121,7 @@ for (const [width, realm, slots] of [
     await button('前往演武').click();
     await expect(button('开始演武')).toBeEnabled();
     await expect(diagnosis).toHaveCount(0);
+    await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
   });
 }
 
@@ -155,11 +160,75 @@ test('复用移动端低动效回放并清理切换目标、页签与退出的�
   await expect.poll(pending).toBe(0);
   await button('开始演武').click();
   await expect.poll(pending).toBe(1);
+  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
   await button('回到配招').click();
   await expect.poll(pending).toBe(0);
   await button('前往演武').click();
   await button('开始演武').click();
   await expect.poll(pending).toBe(1);
+  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
   await button('返回大厅').click();
+  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
   await expect.poll(pending).toBe(0);
 });
+
+for (const speed of [1, 2]) {
+  test(`默认演武 ${speed}x 玩家出招与木人接手逐帧切换高亮`, async ({ page }) => {
+    const at = new Date('2026-11-30T08:00:00Z');
+    await page.clock.install({ time: at });
+    await page.clock.pauseAt(new Date(at.getTime() + 1000));
+    await page.goto('/');
+    await navigateTo(page, '功法');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await button('前往演武').click();
+    await button('开始演武').click();
+    await button(`${speed}x`).click();
+    const active = page.locator('.gongfa-slots li[data-active="true"]');
+    const event = page.locator('.arena-event');
+    const interval = 480 / speed;
+    await page.clock.runFor(interval - 1);
+    await expect(event).toContainText('演武开始');
+    await page.clock.runFor(1);
+    await expect(event).not.toContainText('演武开始');
+    const unit = g.createPlayerCombatUnit(g.createInitialPlayerState());
+    const dummy = g.createDummyCombatUnit(g.SKILL_CONFIG.dummies[0]);
+    const { logs } = g.runBattle(unit, dummy, g.SKILL_CONFIG.battle.trainingSeed);
+    const checkpoints = [
+      {
+        index: logs.findIndex(
+          (log) => log.round === 1 && log.actor === unit.id && log.kind === 'cast',
+        ),
+        name: '无名散修施展「流云斩」',
+        count: 1,
+      },
+      {
+        index: logs.findIndex(
+          (log) => log.round === 2 && log.actor === dummy.id && log.kind === 'cast',
+        ),
+        name: '锻体木人施展「青玉障」',
+        count: 0,
+      },
+      {
+        index: logs.findIndex(
+          (log) => log.round === 2 && log.actor === unit.id && log.kind === 'cast',
+        ),
+        name: '无名散修施展「流云斩」',
+        count: 1,
+      },
+    ];
+    let index = 1;
+    for (const checkpoint of checkpoints) {
+      expect(checkpoint.index).toBeGreaterThanOrEqual(index);
+      while (index < checkpoint.index) {
+        await page.clock.runFor(interval);
+        index++;
+      }
+      await expect(event).toContainText(`第 ${logs[index].round} 回合`);
+      await expect(event).toContainText(checkpoint.name);
+      await expect(active).toHaveCount(checkpoint.count);
+    }
+    await button('瞬间跳过').click();
+    await expect(page.getByRole('heading', { name: '实战诊断' })).toBeVisible();
+    await expect(active).toHaveCount(0);
+  });
+}

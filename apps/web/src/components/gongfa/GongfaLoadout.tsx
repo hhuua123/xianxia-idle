@@ -24,6 +24,19 @@ const tracks = [
   ['passive', '识海秘法'],
 ] as const;
 
+function originEfficiencyAtLevel(player: PlayerState, skillId: string, level: number) {
+  return fmtMultiplier(
+    getOriginCultivationMultiplier({
+      ...player,
+      skills: {
+        ...player.skills,
+        originSkillId: skillId,
+        learned: { ...player.skills.learned, [skillId]: { level } },
+      },
+    }),
+  );
+}
+
 function skillEffects(skill: SkillDef) {
   return [
     ...SKILL_CONFIG.statMeta.flatMap(({ id, name, percent }) =>
@@ -387,6 +400,15 @@ export function GongfaLoadout({
             {cost !== null && (
               <>
                 <dl className="gongfa-effects">
+                  {selected.track === 'origin' && (
+                    <div>
+                      <dt>主修修炼效率</dt>
+                      <dd>
+                        ×{originEfficiencyAtLevel(player, selected.id, level)} → ×
+                        {originEfficiencyAtLevel(player, selected.id, level + 1)}
+                      </dd>
+                    </div>
+                  )}
                   {nextEffects.map((effect, index) => (
                     <div key={effect.name}>
                       <dt>{effect.name}</dt>

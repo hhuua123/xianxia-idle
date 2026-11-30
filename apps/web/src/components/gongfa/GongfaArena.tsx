@@ -12,6 +12,7 @@ import {
 import { fmtInt } from '../../lib/format';
 import { JadeProgressBar, SealButton } from '../game';
 import { LoadoutSlots } from './LoadoutSlots';
+import { activeArenaSlot } from './arenaHighlight';
 
 // Existing battle logs are also used by other screens. Apply the arena's integer display at render time.
 function formatEventText(text: string): string {
@@ -89,10 +90,9 @@ export function GongfaArena({
   });
   const left = event?.player ?? fallbackSnapshot(currentUnit);
   const right = event?.enemy ?? fallbackSnapshot(opponent);
-  const cast = battle?.logs
-    .slice(0, index + 1)
-    .reverse()
-    .find((log) => log.actor === currentUnit.id && log.cast)?.cast;
+  const highlighted = playing
+    ? activeArenaSlot(battle.logs, index, currentUnit.id)
+    : null;
   const playerCasts =
     !playing && battle
       ? battle.logs.filter((log) => log.actor === currentUnit.id && log.cast)
@@ -187,10 +187,7 @@ export function GongfaArena({
             <h2>当前配招</h2>
             <span>主修 {origin ? getSkillConfig(origin)?.name : '未设主修'}</span>
           </div>
-          <LoadoutSlots
-            player={visiblePlayer}
-            highlighted={playing ? cast?.slotIndex : null}
-          />
+          <LoadoutSlots player={visiblePlayer} highlighted={highlighted} />
           {!visiblePlayer.skills.activeSkillIds.length && (
             <p className="gongfa-note">尚未装配出战招式，将以普攻演武。</p>
           )}
