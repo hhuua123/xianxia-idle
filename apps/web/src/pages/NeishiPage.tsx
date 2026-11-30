@@ -36,7 +36,7 @@ import {
 } from '../components/game';
 import { InventoryPage } from './InventoryPage';
 import { lifespanRemainingRatio } from '../lib/format';
-function NeishiOverview() {
+export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean }) {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.skillAction),
     setView = useGameStore((s) => s.setNeishiView);
@@ -142,64 +142,70 @@ function NeishiOverview() {
   };
   return (
     <div className="neishi-page space-y-5">
-      <ScrollCard variant="jade" className="neishi-overview">
-        <div className="neishi-identity">
-          <div>
-            <p>无名散修</p>
-            <h1>
-              {realm.name} · {realm.periodNames[player.realm.periodIndex]}
-              {player.realm.layer}层
-            </h1>
-          </div>
-          <div className="neishi-power">
-            <span>综合战力</span>
-            <strong>{stats.power.toLocaleString('zh-CN')}</strong>
-          </div>
-        </div>
-        <JadeProgressBar
-          ratio={lifespanRemainingRatio(player.age, cap)}
-          label="寿元"
-          valueText={`${player.age.toFixed(1)} / ${cap} 年`}
-          variant="cinnabar"
-        />
-        <div className="neishi-affinities">
-          {player.spiritRoots.affinity.map((id) => (
-            <SealBadge variant="jade" key={id}>
-              先天{SPIRIT_ELEMENTS.find((e) => e.id === id)?.name}亲和
-            </SealBadge>
-          ))}
-          {!player.spiritRoots.affinity.length && <SealBadge variant="ink">灵根未测</SealBadge>}
-          {stats.decaying && (
-            <SealBadge variant="cinnabar">
-              衰朽 · 属性 {SKILL_CONFIG.decayRate * 100}%
-            </SealBadge>
-          )}
-        </div>
-      </ScrollCard>
-      <ScrollCard>
-        <div className="neishi-stat-groups">
-          {['基础四维', '攻防', '进阶'].map((group) => (
-            <section key={group}>
-              <h2>{group}</h2>
-              <dl>
-                {SKILL_CONFIG.statMeta
-                  .filter((s) => s.group === group)
-                  .map((meta) => (
-                    <div key={meta.id}>
-                      <dt>{meta.name}</dt>
-                      <dd>
-                        {stats[meta.id].toLocaleString('zh-CN', {
-                          maximumFractionDigits: 1,
-                        })}
-                        {meta.percent ? '%' : ''}
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-            </section>
-          ))}
-        </div>
-      </ScrollCard>
+      {!skillsOnly && (
+        <>
+          <ScrollCard variant="jade" className="neishi-overview">
+            <div className="neishi-identity">
+              <div>
+                <p>无名散修</p>
+                <h1>
+                  {realm.name} · {realm.periodNames[player.realm.periodIndex]}
+                  {player.realm.layer}层
+                </h1>
+              </div>
+              <div className="neishi-power">
+                <span>综合战力</span>
+                <strong>{stats.power.toLocaleString('zh-CN')}</strong>
+              </div>
+            </div>
+            <JadeProgressBar
+              ratio={lifespanRemainingRatio(player.age, cap)}
+              label="寿元"
+              valueText={`${player.age.toFixed(1)} / ${cap} 年`}
+              variant="cinnabar"
+            />
+            <div className="neishi-affinities">
+              {player.spiritRoots.affinity.map((id) => (
+                <SealBadge variant="jade" key={id}>
+                  先天{SPIRIT_ELEMENTS.find((e) => e.id === id)?.name}亲和
+                </SealBadge>
+              ))}
+              {!player.spiritRoots.affinity.length && (
+                <SealBadge variant="ink">灵根未测</SealBadge>
+              )}
+              {stats.decaying && (
+                <SealBadge variant="cinnabar">
+                  衰朽 · 属性 {SKILL_CONFIG.decayRate * 100}%
+                </SealBadge>
+              )}
+            </div>
+          </ScrollCard>
+          <ScrollCard>
+            <div className="neishi-stat-groups">
+              {['基础四维', '攻防', '进阶'].map((group) => (
+                <section key={group}>
+                  <h2>{group}</h2>
+                  <dl>
+                    {SKILL_CONFIG.statMeta
+                      .filter((s) => s.group === group)
+                      .map((meta) => (
+                        <div key={meta.id}>
+                          <dt>{meta.name}</dt>
+                          <dd>
+                            {stats[meta.id].toLocaleString('zh-CN', {
+                              maximumFractionDigits: 1,
+                            })}
+                            {meta.percent ? '%' : ''}
+                          </dd>
+                        </div>
+                      ))}
+                  </dl>
+                </section>
+              ))}
+            </div>
+          </ScrollCard>
+        </>
+      )}
       <nav className="neishi-tabs" aria-label="内视功能">
         {(
           [
@@ -208,16 +214,18 @@ function NeishiOverview() {
             { id: 'companions', name: '灵兽道藏' },
             { id: 'training', name: '演武木人桩' },
           ] as const
-        ).map((t) => (
-          <SealButton
-            key={t.id}
-            variant={tab === t.id ? 'jade' : 'ink'}
-            aria-pressed={tab === t.id}
-            onClick={() => setTab(t.id)}
-          >
-            {t.name}
-          </SealButton>
-        ))}
+        )
+          .filter((t) => !skillsOnly || t.id === 'skills' || t.id === 'training')
+          .map((t) => (
+            <SealButton
+              key={t.id}
+              variant={tab === t.id ? 'jade' : 'ink'}
+              aria-pressed={tab === t.id}
+              onClick={() => setTab(t.id)}
+            >
+              {t.name}
+            </SealButton>
+          ))}
       </nav>
       {notice && (
         <p role="status" className="sect-notice">
@@ -251,7 +259,12 @@ function NeishiOverview() {
           </div>
         </ScrollCard>
       )}
-      {tab === 'gear' && <ArtifactPanel />}
+      {tab === 'gear' && (
+        <>
+          <ArtifactPanel />
+          <DaoCodexPanel />
+        </>
+      )}
       {tab === 'companions' && (
         <>
           <CompanionPanel />
@@ -304,7 +317,13 @@ function NeishiOverview() {
               ))}
             </ol>
             {!active.length && <p className="sect-intro">尚未编排招式，演武将全程使用普攻。</p>}
-            <SealButton variant="ink" onClick={() => setView('inventory')}>
+            <SealButton
+              variant="ink"
+              onClick={() => {
+                setView('inventory');
+                useGameStore.getState().setActiveTab('bag');
+              }}
+            >
               前往纳戒研习秘籍
             </SealButton>
           </ScrollCard>

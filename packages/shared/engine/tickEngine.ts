@@ -1,3 +1,4 @@
+import { grantCultivation } from './cultivation';
 import { getWorldCycleStatus, CYCLE_CONFIG, gameAgeSeconds } from './cycleConfig';
 /**
  * 确定性时间推演引擎（tickEngine，复审整改 R2-续：整数秒时间契约）。
@@ -96,7 +97,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   const appliedSeconds = Math.max(0, Math.min(deltaSeconds, TIME.maxOfflineSeconds));
   const closedYears = appliedSeconds / TIME.realSecondsPerGameYear;
 
-  const next = clonePlayerState(state);
+  let next = clonePlayerState(state);
   const realmConfig = getRealmConfig(state.realm.realmId);
 
   const startAge = state.age;
@@ -179,29 +180,13 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   const isDecaying = appliedSeconds >= capOffsetSeconds;
 
   // —— 修为入账与小层自动无损晋升（中阶段/大境界处停步等待手动） ——
-  next.realm = {
-    ...next.realm,
-    cultivationMicro: next.realm.cultivationMicro + cultivationGainedMicro,
-  };
-  let layersAdvanced = 0;
-  const layerCapMicro = expPerLayerMicro(realmConfig);
-  while (
-    next.realm.layer < realmConfig.layersPerPeriod &&
-    next.realm.cultivationMicro >= layerCapMicro
-  ) {
-    next.realm.cultivationMicro -= layerCapMicro;
-    next.realm.layer += 1;
-    layersAdvanced += 1;
-  }
-  let cultivationAppliedMicro = cultivationGainedMicro;
+  const granted = grantCultivation(next, cultivationGainedMicro);
+  next = granted.nextState;
+  const layersAdvanced = granted.layersAdvanced;
+  const cultivationAppliedMicro = granted.cultivationGainedMicro;
   const hitLayerCap =
     next.realm.layer === realmConfig.layersPerPeriod &&
-    next.realm.cultivationMicro >= layerCapMicro;
-  if (hitLayerCap) {
-    // 末层满修为后溢出部分封存丢弃，等待手动破境/渡劫
-    cultivationAppliedMicro -= next.realm.cultivationMicro - layerCapMicro;
-    next.realm.cultivationMicro = layerCapMicro;
-  }
+    next.realm.cultivationMicro >= expPerLayerMicro(realmConfig);
 
   // —— 聚灵阵产灵气：封顶灵气池上限，满池溢出封存（与末层修为同一封存策略） ——
   const qiPoolCapacity = arrayConfig.poolCapacity;

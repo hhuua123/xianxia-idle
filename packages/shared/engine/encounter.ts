@@ -1,3 +1,4 @@
+import { grantCultivation } from './cultivation';
 /** T1.3：固定五小时一遇；满队列丢弃当期事件且序号推进，不补发积压。
  * 奖励为固定配置值，seed 保留为服务端随机契约并严格校验，本期不随机放大奖励。
  * Buff 单槽覆盖刷新，不叠乘；整数剩余秒数由 tick 扣除。 */
@@ -135,7 +136,8 @@ export function resolveEncounterChoice(
   const config = ENCOUNTERS.entries.find((e) => e.id === pending.encounterId);
   if (!config) return reject('unknown_encounter');
   const choice = config.choices[choiceIndex],
-    next = clonePlayerState(state);
+    initial = clonePlayerState(state);
+  let next = initial;
   const resourcesGainedMicro: Partial<Record<ResourceId, number>> = {};
   for (const key of Object.keys(choice.reward.resources ?? {}) as ResourceId[]) {
     const gain = unitsToMicros(choice.reward.resources![key]!);
@@ -143,20 +145,12 @@ export function resolveEncounterChoice(
     next.resources[key] += gain;
     resourcesGainedMicro[key] = gain;
   }
-  const realm = getRealmConfig(next.realm.realmId),
-    cap = expPerLayerMicro(realm);
-  let cultivationGainedMicro =
-    (choice.reward.cultivationPoints ?? 0) * CULTIVATION_MICROS_PER_POINT;
-  const capacity =
-    (realm.layersPerPeriod - next.realm.layer + 1) * cap - next.realm.cultivationMicro;
-  cultivationGainedMicro = Math.min(cultivationGainedMicro, Math.max(0, capacity));
-  next.realm.cultivationMicro += cultivationGainedMicro;
-  let layersAdvanced = 0;
-  while (next.realm.layer < realm.layersPerPeriod && next.realm.cultivationMicro >= cap) {
-    next.realm.cultivationMicro -= cap;
-    next.realm.layer += 1;
-    layersAdvanced += 1;
-  }
+  const granted = grantCultivation(
+    next,
+    (choice.reward.cultivationPoints ?? 0) * CULTIVATION_MICROS_PER_POINT,
+  );
+  next = granted.nextState;
+  const { cultivationGainedMicro, layersAdvanced } = granted;
   if (choice.reward.buff)
     next.cultivationBuff = {
       efficiencyRate: choice.reward.buff.efficiencyRate,

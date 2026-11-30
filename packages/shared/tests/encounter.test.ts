@@ -107,7 +107,7 @@ describe('T1.3 闭关奇遇', () => {
     const result = resolveEncounterChoice(s, 1, 0, 42);
     expect(result.detail?.cultivationGainedMicro).toBe(0);
     expect(result.nextState.realm.cultivationMicro).toBe(
-      expPerLayerMicro(getRealmConfig('mortal')),
+      10 * expPerLayerMicro(getRealmConfig('mortal')),
     );
   });
   it('Buff整数到期、覆盖刷新、重伤与衰朽相乘，分批逐微一致', () => {
@@ -134,7 +134,7 @@ describe('T1.3 闭关奇遇', () => {
   it('出关纪要实际入账修为扣除封存溢出，不改旧收益字段契约', () => {
     const result = applyTimeTick(createInitialPlayerState(), 86400);
     expect(result.summary.cultivationAppliedMicro).toBe(
-      10 * expPerLayerMicro(getRealmConfig('mortal')),
+      19 * expPerLayerMicro(getRealmConfig('mortal')),
     );
     expect(result.summary.cultivationGainedMicro).toBe(800 * (86400 + 3 * 7200));
     expect(result.summary.lifespanConsumedYears).toBe(12);

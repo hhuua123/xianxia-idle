@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>灵气</title>
+  <circle cx="64" cy="65" r="43" fill="#D9E6DA" fill-opacity=".3" stroke="#476F66" stroke-width="4"/>
+  <path d="M39 85c-17-24 1-53 25-51 23 2 34 26 22 44-8 12-26 14-35 3-8-10-1-25 12-24 9 1 13 11 7 17" stroke="#367E70" stroke-width="7" stroke-linecap="round"/>
+  <path d="m64 13 5 9-5 9-5-9 5-9Zm0 86 5 9-5 9-5-9 5-9Z" fill="#B49051"/>
+  <path d="m13 65 9-5 9 5-9 5-9-5Zm86 0 9-5 9 5-9 5-9-5Z" fill="#789A88"/>
+  <path d="M37 37l5 5m44 44 5 5M37 93l5-5m44-44 5-5" stroke="#B49051" stroke-width="3" stroke-linecap="round"/>
+</svg>

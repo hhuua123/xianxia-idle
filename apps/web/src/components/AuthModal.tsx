@@ -1,8 +1,9 @@
+import { useGameStore } from '../stores/gameStore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
 import type { BattleResult, SyncResponse } from '@xianxia/shared';
-export function AuthModal() {
+export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
     [open, setOpen] = useState(false),
     [serverUrl, setServerUrl] = useState(syncClient.getApiBaseUrl),
@@ -46,47 +47,81 @@ export function AuthModal() {
   }, []);
   return (
     <>
-      <div className="sync-strip" aria-label="云端同步状态">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          aria-hidden="true"
-          className={status.busy ? 'animate-spin' : ''}
+      {settingsOnly ? (
+        <SealButton
+          className="lobby-settings"
+          aria-label="设置"
+          variant="ink"
+          onClick={() => setOpen(true)}
         >
-          {status.busy ? (
-            <path d="M20 12a8 8 0 1 1-8-8m0-2v4" />
-          ) : (
-            <>
-              <circle cx="12" cy="12" r="9" />
-              {status.online && <path d="m7 12 3 3 7-7" />}
-            </>
-          )}
-        </svg>
-        <SealBadge variant={status.online ? 'jade' : 'ink'}>
-          {status.online ? status.username : '本地单机'}
-        </SealBadge>
-        <span role="status">
-          {status.message}
-          {status.pending ? ` · 待存 ${status.pending}` : ''}
-        </span>
-        {status.online && (
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z" />
+          </svg>
+        </SealButton>
+      ) : (
+        <SealButton variant="ink" onClick={() => setOpen(true)}>
+          登录 / 注册
+        </SealButton>
+      )}
+      <ScrollModal open={open} title="系统设置" onClose={() => setOpen(false)}>
+        <div className="sync-strip" aria-label="账号与同步状态">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+            className={status.busy ? 'animate-spin' : ''}
+          >
+            {status.busy ? (
+              <path d="M20 12a8 8 0 1 1-8-8m0-2v4" />
+            ) : (
+              <>
+                <circle cx="12" cy="12" r="9" />
+                {status.online && <path d="m7 12 3 3 7-7" />}
+              </>
+            )}
+          </svg>
+          <SealBadge variant={status.online ? 'jade' : 'ink'}>
+            {status.online ? status.username : '本地单机'}
+          </SealBadge>
+          <span role="status">
+            {status.message}
+            {status.pending ? ` · 待存 ${status.pending}` : ''}
+          </span>
           <SealButton
             variant="ink"
             disabled={status.busy}
-            onClick={() => void syncClient.syncNow()}
+            onClick={() => {
+              if (status.online) void syncClient.syncNow();
+              else {
+                useGameStore.getState().saveLocal();
+                if (!useGameStore.getState().storageMessage)
+                  floatText('本地进度已保存', 'jade');
+              }
+            }}
           >
             手动保存
           </SealButton>
-        )}
-        <SealButton variant="ink" onClick={() => setOpen(true)}>
-          {status.online ? '账号' : '登录 / 注册'}
+        </div>
+        <SealButton
+          variant="ink"
+          aria-label="切换昼夜主题"
+          onClick={() => useGameStore.getState().toggleTheme()}
+        >
+          切换昼夜主题
         </SealButton>
-      </div>
-      <ScrollModal open={open} title="仙途云籍" onClose={() => setOpen(false)}>
         <p className="sect-intro">云端账号独立保存进度，本地单机存档仍保留在此设备。</p>
         <div className="auth-form" role="group" aria-label="后端服务器设置">
           <label>

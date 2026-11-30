@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>灵石</title>
+  <path d="m65 13 27 28-4 44-28 30-25-35 4-40 26-27Z" fill="#548E7B" stroke="#405E59" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m65 16 8 29-14 39-21-43 27-25Z" fill="#A5C8AC"/>
+  <path d="m73 45 16-2-4 40-26 28V84l14-39Z" fill="#397565"/>
+  <path d="m39 43 20 41-1 26-20-31 1-36Z" fill="#6AA493"/>
+  <path d="m65 17 8 28-14 39m14-39 16-2M59 84l26-1" stroke="#D7E2C5" stroke-opacity=".65" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="m103 15 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" fill="#B49051"/>
+</svg>

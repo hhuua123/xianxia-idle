@@ -1,3 +1,4 @@
+import { grantCultivation } from './cultivation';
 import { getWorldCycleStatus, CYCLE_CONFIG } from './cycleConfig';
 import type { PlayerState, EquipmentSlot, ResourceId } from '../types/player';
 import type { BattleSeed } from '../types/combat';
@@ -274,24 +275,19 @@ export function useCraftedPill(state: PlayerState, instanceId: number) {
     );
     next.injury.active = next.injury.healAtAge > state.age;
   } else if (base === 'insight_pill') {
-    const cfg = getRealmConfig(state.realm.realmId),
-      max = expPerLayerMicro(cfg);
-    if (state.realm.layer >= cfg.layersPerPeriod && state.realm.cultivationMicro >= max)
-      return rejectAction(state, 'cultivation_full');
-    next = clonePlayerState(state);
-    next.realm.cultivationMicro += Math.round(
-      CRAFTING_CONFIG.pillUses.insight_pill.cultivationPoints *
-        multiplier *
-        CULTIVATION_MICROS_PER_POINT *
-        (getWorldCycleStatus(state.age).type === 'spirit_tide'
-          ? CYCLE_CONFIG.spiritTideMultiplier
-          : 1),
+    const granted = grantCultivation(
+      state,
+      Math.round(
+        CRAFTING_CONFIG.pillUses.insight_pill.cultivationPoints *
+          multiplier *
+          CULTIVATION_MICROS_PER_POINT *
+          (getWorldCycleStatus(state.age).type === 'spirit_tide'
+            ? CYCLE_CONFIG.spiritTideMultiplier
+            : 1),
+      ),
     );
-    while (next.realm.layer < cfg.layersPerPeriod && next.realm.cultivationMicro >= max) {
-      next.realm.cultivationMicro -= max;
-      next.realm.layer++;
-    }
-    next.realm.cultivationMicro = Math.min(next.realm.cultivationMicro, max);
+    if (!granted.cultivationGainedMicro) return rejectAction(state, 'cultivation_full');
+    next = granted.nextState;
   } else return rejectAction(state, 'not_usable_pill');
   const removed = removeItem(next, instanceId, 1);
   return removed.ok

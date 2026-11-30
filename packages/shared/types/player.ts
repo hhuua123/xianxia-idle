@@ -157,6 +157,10 @@ export interface SkillsState {
   passiveSkillIds: string[];
 }
 export interface PlayerState {
+  immortalFate: number;
+  reputation: number;
+  equippedTitleId: string;
+  unlockedTitleIds: string[];
   fairPurchases: FairPurchases;
   trials: TrialsState;
   natalArtifact: NatalArtifactState;

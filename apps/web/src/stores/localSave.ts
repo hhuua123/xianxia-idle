@@ -3,6 +3,7 @@
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
   SECT_IDS,
+  lobbyIdentityDefaults, validIdentityState, getCultivationStorageCap,
   validEventState,
   createInitialFairPurchases,
   createInitialTrials,
@@ -57,6 +58,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   // 特殊字段逐一校验；普通嵌套对象先按初始存档结构验证。
   const candidate = {
     ...raw,
+    ...lobbyIdentityDefaults(raw as Partial<PlayerState>),
     cultivationBuff: null,
     fairPurchases: createInitialFairPurchases(),
     trials: createInitialTrials(),
@@ -71,9 +73,10 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
     equipmentSlots: createInitialEquipmentSlots(),
   };
   if (!matchesTemplate(candidate, createInitialPlayerState())) return false;
-  const p = raw as unknown as PlayerState;
+  const p = { ...raw, ...lobbyIdentityDefaults(raw as Partial<PlayerState>) } as unknown as PlayerState;
   try {
     if (
+      !validIdentityState(p) ||
       !validInventoryState(p) ||
       !validEventState(p) ||
       !validSectState(raw.sect) ||
@@ -94,7 +97,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
       !integer(p.realm.periodIndex) ||
       p.realm.periodIndex >= realm.periodNames.length ||
       !integer(p.realm.cultivationMicro) ||
-      p.realm.cultivationMicro > expPerLayerMicro(realm)
+      p.realm.cultivationMicro > getCultivationStorageCap(p)
     )
       return false;
     if (
@@ -366,7 +369,8 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       if (!validLocalPlayer(candidate)) throw new Error('invalid_legacy_sect_save');
       migratedPlayer = candidate;
     }
-    const player = migratedPlayer ?? (record(raw) ? raw.player : undefined);
+    const oldPlayer = migratedPlayer ?? (record(raw) ? raw.player : undefined);
+    const player = record(oldPlayer) ? { ...oldPlayer, ...lobbyIdentityDefaults(oldPlayer as Partial<PlayerState>) } : oldPlayer;
     if (
       !record(raw) ||
       ![1, 2, 3, 4, 5, 6, 7].includes(raw.schemaVersion as number) ||

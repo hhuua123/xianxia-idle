@@ -34,7 +34,7 @@ const resourceNames: Record<string, string> = {
   rawOre: '原石',
   spiritStone: '灵石',
 };
-function GoodsList({
+export function GoodsList({
   sectId,
   goods,
   onResult,

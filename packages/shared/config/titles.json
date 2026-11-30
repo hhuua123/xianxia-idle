@@ -1,0 +1,13 @@
+{
+  "defaultId": "初入仙途",
+  "cultivationStorageMultiplier": 10,
+  "entries": [
+    {
+      "id": "初入仙途",
+      "name": "初入仙途",
+      "description": "一步入仙途，万法待自明。",
+      "passiveEffects": [],
+      "activeEffects": []
+    }
+  ]
+}

@@ -120,13 +120,17 @@ function battle(
         spiritStones: d.reward.spiritStones + cfg.ambushBonus.spiritStones,
       };
       d.reputationGained = cfg.ambushBonus.reputation;
-      if (!Number.isSafeInteger(next.sect.reputation + d.reputationGained))
+      if (
+        !Number.isSafeInteger(next.sect.reputation + d.reputationGained) ||
+        !Number.isSafeInteger(next.reputation + d.reputationGained)
+      )
         return rejectAction(next, 'resource_overflow');
     }
     const granted = grantMapReward(next, d.reward);
     if (!granted.ok) return granted;
     next = granted.nextState;
     next.sect.reputation += d.reputationGained;
+    next.reputation += d.reputationGained;
     if (kind === 'boss') next.mapProgress.realms[cfg.id].bossDefeated = true;
   } else {
     const lost = Number(

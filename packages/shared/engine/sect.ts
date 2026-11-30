@@ -1,3 +1,4 @@
+import { grantCultivation } from './cultivation';
 /** T2.1 纯宗门事务。日序号仅由调用边界通过 advanceSectDay 注入，跨叛门保留领取记录。
  * Phase 4 必须由服务端注入当前时间/种子并校验版本，不能采信客户端同名字段。 */
 import type { PlayerState, SectId, ResourceId } from '../types/player';
@@ -191,6 +192,9 @@ export function completeSectBounty(
   next.resources.spiritStone = balance;
   next.sect.contribution += bounty.contributionReward;
   next.sect.reputation += bounty.reputationReward;
+  if (!Number.isSafeInteger(next.reputation + bounty.reputationReward))
+    return rejectAction(state, 'resource_overflow');
+  next.reputation += bounty.reputationReward;
   if (next.sect.bountyDay !== next.sect.dayIndex) next.sect.completedBountyIds = [];
   next.sect.bountyDay = next.sect.dayIndex;
   next.sect.completedBountyIds.push(bountyId);
@@ -211,23 +215,14 @@ export function doDailyPreach(state: PlayerState): GameActionResult<{
     return rejectAction(state, 'preach_rank_required');
   if (state.sect.preachDay >= state.sect.dayIndex)
     return rejectAction(state, 'preach_already_claimed');
-  const cfg = getRealmConfig(state.realm.realmId),
-    cap = expPerLayerMicro(cfg);
-  const available =
-    (cfg.layersPerPeriod - state.realm.layer + 1) * cap - state.realm.cultivationMicro;
-  const gain = Math.min(
+  const granted = grantCultivation(
+    state,
     SECT_CONFIG.preachCultivationPoints * CULTIVATION_MICROS_PER_POINT,
-    Math.max(0, available),
   );
+  const next = granted.nextState,
+    gain = granted.cultivationGainedMicro,
+    layers = granted.layersAdvanced;
   if (gain <= 0) return rejectAction(state, 'cultivation_full');
-  const next = clonePlayerState(state);
-  next.realm.cultivationMicro += gain;
-  let layers = 0;
-  while (next.realm.layer < cfg.layersPerPeriod && next.realm.cultivationMicro >= cap) {
-    next.realm.cultivationMicro -= cap;
-    next.realm.layer++;
-    layers++;
-  }
   next.sect.preachDay = next.sect.dayIndex;
   return succeedAction(next, {
     cultivationGainedMicro: gain,
