@@ -259,6 +259,16 @@
   border-block-start: 1px solid var(--border-subtle);
   background: var(--bg-card);
 }
+.cave-dispatch-sync {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.75rem;
+  background: color-mix(in srgb, var(--accent-jade) 8%, var(--bg-card));
+}
 .cave-views,
 .cave-workforce,
 .cave-supply {
@@ -438,6 +448,12 @@
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 0.32rem 0.5rem max(0.35rem, env(safe-area-inset-bottom));
     gap: 0.35rem;
+  }
+  .cave-command:has(.cave-dispatch-sync) .cave-supply {
+    grid-row: 2;
+  }
+  .cave-main:has(+ .cave-command .cave-dispatch-sync) {
+    padding-bottom: calc(182px + env(safe-area-inset-bottom));
   }
   .cave-supply {
     grid-column: 1 / -1;

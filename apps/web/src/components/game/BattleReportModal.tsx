@@ -1,3 +1,5 @@
+import { BattleLogText } from './BattleLogText';
+import { GameNumber } from './GameNumber';
 import { fmtInt } from '../../lib/format';
 import { formatGameNumber } from '../../utils/formatNumber';
 import { useEffect, useRef, useState } from 'react';
@@ -20,11 +22,16 @@ function UnitHud({ unit }: { unit: UnitSnapshot }) {
       <JadeProgressBar
         label={`${unit.name}神识`}
         ratio={unit.maxSpirit ? unit.spirit / unit.maxSpirit : 0}
-        valueText={`${unit.spirit.toFixed(1)} / ${unit.maxSpirit.toFixed(1)}`}
+        valueText={`${formatGameNumber(unit.spirit)} / ${formatGameNumber(unit.maxSpirit)}`}
+        valueTitle={`${fmtInt(unit.spirit)} / ${fmtInt(unit.maxSpirit)}`}
         className="spirit-progress"
       />
       <div className="battle-buffs">
-        {unit.shield > 0 && <SealBadge variant="gold">护盾 {unit.shield}</SealBadge>}
+        {unit.shield > 0 && (
+          <SealBadge variant="gold">
+            护盾 <GameNumber value={unit.shield} />
+          </SealBadge>
+        )}
         {unit.buffs
           .filter((b) => b.id !== 'shield')
           .map((b) => (
@@ -85,9 +92,11 @@ function BattlePlayback({
       >
         {report.logs.slice(0, visible).map((log, i) => (
           <p key={i} className={`battle-log log-${log.kind}`}>
-            <span className="battle-log-round">{log.round.toString().padStart(2, '0')}</span>
+            <span className="battle-log-round">
+              {log.round.toString().padStart(2, '0')}
+            </span>
             <span>
-              <strong>{log.skillName}</strong> · {log.text}
+              <strong>{log.skillName}</strong> · <BattleLogText text={log.text} />
             </span>
           </p>
         ))}

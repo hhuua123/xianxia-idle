@@ -336,8 +336,8 @@ interface GameStore {
   dispatchServants: (
     baseline: CaveAssignments,
     target: CaveAssignments,
-    reactivate?: boolean,
-  ) => { ok: boolean; message: string };
+    options?: { reactivate?: boolean; syncNow?: boolean },
+  ) => { ok: boolean; message: string; sync?: Promise<void> };
   assign: (id: CaveFacilityId, delta: number) => string;
   balance: () => string;
   preset: (id: string) => string;
@@ -1015,7 +1015,7 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
       },
       dismissOffline: () => set({ offlineSummary: null }),
-      dispatchServants: (baseline, target, reactivate) => {
+      dispatchServants: (baseline, target, { reactivate, syncNow = true } = {}) => {
         if (!syncClient.isOnline()) get().advanceClock(Date.now());
         const { player } = get();
         if (!sameAssignments(baseline, player.caveServants))
@@ -1023,7 +1023,10 @@ export const useGameStore = create<GameStore>()(
         const plan = planCaveAssignments(player, target, reactivate);
         if (!plan?.actions.length) return { ok: false, message: '未发现可应用的调配。' };
         const online = syncClient.queueBatch(plan.actions);
-        if (online) return online;
+        if (online) {
+          if (!online.ok || !syncNow) return online;
+          return { ...online, message: '灵仆调配已提交', sync: syncClient.syncNow() };
+        }
         set({ player: plan.nextState });
         get().saveLocal();
         return { ok: true, message: '灵仆分工已更新。' };

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import * as shared from '@xianxia/shared';
-import { navigateTo, saveOnline } from './lobbyHelpers';
+import { navigateTo } from './lobbyHelpers';
 
 const g = ('default' in shared ? shared.default : shared) as typeof shared;
 const saveKey = 'xianxia-local-save-v1';
@@ -166,64 +166,95 @@ test('原石精炼使用真实种子结算与灵髓高光', async ({ page }) => 
   expect(saved).toEqual(expected.nextState.resources);
 });
 
-test('在线洞府取消不入队，应用后整组 assign 使用同一版本提交并刷新', async ({ page }) => {
-  await page.goto('/');
-  const button = (name: string) => page.getByRole('button', { name, exact: true });
-  await button('设置').click();
-  const auth = page.getByRole('dialog', { name: '系统设置' });
-  await button('创建新账号').click();
-  await auth.getByLabel('账号', { exact: true }).fill(`cave_${Date.now()}`);
-  await auth.getByLabel('密码', { exact: true }).fill('test-password-123');
-  await button('注册云籍').click();
-  await expect(auth).not.toBeVisible();
-  const strip = page.getByLabel('云端同步状态');
-  await expect(strip).toContainText('已同步');
-  const session = () =>
-    page.evaluate(
-      () =>
-        JSON.parse(localStorage.getItem('xianxia-online-session-v1')!) as {
-          version: number;
-          pendingActions: shared.ClientAction[];
-          state: shared.PlayerState;
-        },
-    );
-  const before = await session();
-  const requests: { baseVersion: number; actions: shared.ClientAction[] }[] = [];
-  page.on('request', (request) => {
-    if (request.url().endsWith('/api/sync')) requests.push(request.postDataJSON());
+for (const retry of [false, true]) {
+  test(`在线洞府调配整组即时同步${retry ? '，503 后重试' : ''}`, async ({ page }) => {
+    await page.goto('/');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await button('设置').click();
+    const auth = page.getByRole('dialog', { name: '系统设置' });
+    await button('创建新账号').click();
+    await auth.getByLabel('账号', { exact: true }).fill(`cave_${Date.now()}`);
+    await auth.getByLabel('密码', { exact: true }).fill('test-password-123');
+    await button('注册云籍').click();
+    await expect(auth).not.toBeVisible();
+    const strip = page.getByLabel('云端同步状态');
+    await expect(strip).toContainText('已同步');
+    const session = () =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('xianxia-online-session-v1')!) as {
+            version: number;
+            pendingActions: shared.ClientAction[];
+            state: shared.PlayerState;
+          },
+      );
+    const before = await session();
+    const requests: { baseVersion: number; actions: shared.ClientAction[] }[] = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/sync')) requests.push(request.postDataJSON());
+    });
+    let release!: () => void;
+    const responseGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let syncCalls = 0;
+    await page.route('**/api/sync', async (route) => {
+      if (++syncCalls === 1) {
+        await responseGate;
+        if (retry) return route.fulfill({ status: 503 });
+      }
+      await route.continue();
+    });
+    await navigateTo(page, '洞府');
+    const dispatch = button('灵仆调度');
+    const modal = page.getByRole('dialog', { name: '灵仆调度' });
+    await dispatch.click();
+    await modal.getByRole('button', { name: '均衡发展' }).click();
+    expect((await session()).pendingActions).toEqual([]);
+    await modal.getByRole('button', { name: '取消' }).click();
+    expect((await session()).state.caveServants).toEqual(before.state.caveServants);
+    await dispatch.click();
+    await modal.getByRole('button', { name: '均衡发展' }).click();
+    await page.keyboard.press('Escape');
+    expect((await session()).pendingActions).toEqual([]);
+    expect((await session()).version).toBe(before.version);
+    expect(requests).toEqual([]);
+
+    await dispatch.click();
+    await modal.getByRole('button', { name: '均衡发展' }).click();
+    await modal.getByRole('button', { name: '应用调配方案' }).click();
+    await expect(dispatch).toBeDisabled();
+    await expect(page.getByText('灵仆调配同步中')).toBeVisible();
+    await expect(page.locator('.cave-workforce')).toContainText('待命 0');
+    const pending = await session();
+    expect(pending.version).toBe(before.version);
+    expect(pending.pendingActions).toHaveLength(5);
+    expect(pending.pendingActions.every((action) => action.kind === 'assign')).toBe(true);
+    const payload = { baseVersion: before.version, actions: pending.pendingActions };
+    await expect.poll(() => requests).toEqual([payload]);
+    release();
+
+    if (retry) {
+      await expect(page.getByText(/灵仆调配待同步.*队列已保留/)).toBeVisible();
+      expect((await session()).version).toBe(before.version);
+      expect((await session()).pendingActions).toEqual(pending.pendingActions);
+      expect(requests).toEqual([payload]);
+      await button('重试调度同步').click();
+    }
+    await expect.poll(async () => (await session()).version).toBe(before.version + 1);
+    expect(requests).toEqual(retry ? [payload, payload] : [payload]);
+    const expected = g.applyCavePreset(before.state, 'balanced').nextState.caveServants;
+    expect((await session()).state.caveServants).toEqual(expected);
+    expect((await session()).version).toBe(before.version + 1);
+    expect((await session()).pendingActions).toEqual([]);
+    await button('返回大厅').click();
+    await page.reload();
+    await expect(strip).toContainText('已同步');
+    await navigateTo(page, '洞府');
+    await expect(page.locator('.cave-workforce')).toContainText('待命 0');
+    expect((await session()).state.caveServants).toEqual(expected);
   });
-  await navigateTo(page, '洞府');
-  const dispatch = button('灵仆调度');
-  const modal = page.getByRole('dialog', { name: '灵仆调度' });
-  await dispatch.click();
-  await modal.getByRole('button', { name: '均衡发展' }).click();
-  expect((await session()).pendingActions).toEqual([]);
-  await modal.getByRole('button', { name: '取消' }).click();
-  expect((await session()).state.caveServants).toEqual(before.state.caveServants);
-  await dispatch.click();
-  await modal.getByRole('button', { name: '均衡发展' }).click();
-  await modal.getByRole('button', { name: '应用调配方案' }).click();
-  await expect(page.locator('.cave-workforce')).toContainText('待命 0');
-  const pending = await session();
-  expect(pending.version).toBe(before.version);
-  expect(pending.pendingActions).toHaveLength(5);
-  expect(pending.pendingActions.every((action) => action.kind === 'assign')).toBe(true);
-  expect(requests).toEqual([]);
-  await button('返回大厅').click();
-  await saveOnline(page);
-  expect(requests).toEqual([
-    { baseVersion: before.version, actions: pending.pendingActions },
-  ]);
-  const expected = g.applyCavePreset(before.state, 'balanced').nextState.caveServants;
-  expect((await session()).state.caveServants).toEqual(expected);
-  expect((await session()).version).toBe(before.version + 1);
-  expect((await session()).pendingActions).toEqual([]);
-  await page.reload();
-  await expect(strip).toContainText('已同步');
-  await navigateTo(page, '洞府');
-  await expect(page.locator('.cave-workforce')).toContainText('待命 0');
-  expect((await session()).state.caveServants).toEqual(expected);
-});
+}
 
 test('一键配平可在人数已配平时预览复产，取消保留停产', async ({ page }) => {
   const player = g.applyCavePreset(g.createInitialPlayerState(), 'balanced').nextState;

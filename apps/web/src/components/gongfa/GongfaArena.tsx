@@ -1,3 +1,4 @@
+import { BattleLogText } from '../game/BattleLogText';
 import { formatGameNumber } from '../../utils/formatNumber';
 import { GameNumber } from '../game/GameNumber';
 import { useEffect, useRef, useState } from 'react';
@@ -16,12 +17,7 @@ import { JadeProgressBar, SealButton } from '../game';
 import { LoadoutSlots } from './LoadoutSlots';
 import { activeArenaSlot } from './arenaHighlight';
 
-// Existing battle logs are also used by other screens. Apply the arena's integer display at render time.
-function formatEventText(text: string): string {
-  return text.replace(/\d+\.\d+/g, (value) => fmtInt(Number(value)));
-}
-
-function ArenaStatus({
+export function ArenaStatus({
   name,
   unit,
   hit,
@@ -32,7 +28,14 @@ function ArenaStatus({
 }) {
   return (
     <div className="arena-status">
-      <strong>{name}</strong>
+      <div className="arena-status-heading">
+        <strong>{name}</strong>
+        {unit.shield > 0 && (
+          <span>
+            护盾 <GameNumber value={unit.shield} />
+          </span>
+        )}
+      </div>
       <JadeProgressBar
         label="气血"
         ratio={unit.health / unit.maxHealth}
@@ -42,11 +45,12 @@ function ArenaStatus({
       <JadeProgressBar
         label="神识"
         ratio={unit.maxSpirit ? unit.spirit / unit.maxSpirit : 0}
-        valueText={`${fmtInt(unit.spirit)} / ${fmtInt(unit.maxSpirit)}`}
+        valueText={`${formatGameNumber(unit.spirit)} / ${formatGameNumber(unit.maxSpirit)}`}
+        valueTitle={`${fmtInt(unit.spirit)} / ${fmtInt(unit.maxSpirit)}`}
         className="arena-spirit"
       />
       {hit > 0 && (
-        <span className="arena-hit" aria-label={`受创 ${fmtInt(hit)}`}>
+        <span className="arena-hit" aria-label={`受创 ${formatGameNumber(hit)}`}>
           <GameNumber value={hit} prefix="−" />
         </span>
       )}
@@ -93,13 +97,7 @@ export function GongfaArena({
   });
   const left = event?.player ?? fallbackSnapshot(currentUnit);
   const right = event?.enemy ?? fallbackSnapshot(opponent);
-  const highlighted = playing
-    ? activeArenaSlot(battle.logs, index, currentUnit.id)
-    : null;
-  const playerCasts =
-    !playing && battle
-      ? battle.logs.filter((log) => log.actor === currentUnit.id && log.cast)
-      : [];
+  const highlighted = playing ? activeArenaSlot(battle.logs, index, currentUnit.id) : null;
   const start = () => {
     clearTimer();
     const battle = runBattle(
@@ -120,13 +118,9 @@ export function GongfaArena({
   }, [battle, index, playing, speed]);
 
   const origin = visiblePlayer.skills.originSkillId;
-  const winner = battle?.winner;
   return (
     <div className="arena-layout">
-      <aside
-        className="gongfa-surface arena-targets"
-        aria-labelledby="arena-target-title"
-      >
+      <aside className="gongfa-surface arena-targets" aria-labelledby="arena-target-title">
         <h2 id="arena-target-title">选择木人</h2>
         <fieldset className="arena-target-list">
           <legend className="sr-only">演武目标</legend>
@@ -152,7 +146,9 @@ export function GongfaArena({
                   <span>
                     攻击 <GameNumber value={item.stats.attack} />
                   </span>
-                  <span>神识 {fmtInt(item.stats.spirit)}</span>
+                  <span>
+                    神识 <GameNumber value={item.stats.spirit} />
+                  </span>
                 </small>
               </span>
             </label>
@@ -173,18 +169,14 @@ export function GongfaArena({
               name={left.name}
               unit={left}
               hit={
-                playing && previous
-                  ? Math.max(0, previous.player.health - left.health)
-                  : 0
+                playing && previous ? Math.max(0, previous.player.health - left.health) : 0
               }
             />
             <ArenaStatus
               name={right.name}
               unit={right}
               hit={
-                playing && previous
-                  ? Math.max(0, previous.enemy.health - right.health)
-                  : 0
+                playing && previous ? Math.max(0, previous.enemy.health - right.health) : 0
               }
             />
           </div>
@@ -200,7 +192,7 @@ export function GongfaArena({
           )}
           {playing && (
             <p className="arena-event" aria-live="off">
-              第 {event?.round} 回合 · {formatEventText(event?.text ?? '')}
+              第 {event?.round} 回合 · <BattleLogText text={event?.text ?? ''} />
             </p>
           )}
           <div className="gongfa-actions arena-buttons">
@@ -235,55 +227,70 @@ export function GongfaArena({
             </SealButton>
           </div>
         </div>
-        {battle && !playing && (
-          <section
-            className="gongfa-surface arena-diagnosis"
-            aria-labelledby="arena-result-title"
-          >
-            <h2 id="arena-result-title">实战诊断</h2>
-            <dl className="gongfa-effects">
-              <div>
-                <dt>结果</dt>
-                <dd>
-                  {winner === left.id ? '胜利' : winner === right.id ? '落败' : '平局'}
-                </dd>
-              </div>
-              <div>
-                <dt>总回合</dt>
-                <dd>{battle.totalRounds}</dd>
-              </div>
-              <div>
-                <dt>剩余气血</dt>
-                <dd>
-                  <GameNumber value={left.health} /> / <GameNumber value={left.maxHealth} />
-                </dd>
-              </div>
-              <div>
-                <dt>总神识消耗</dt>
-                <dd>
-                  {fmtInt(
-                    playerCasts.reduce((sum, log) => sum + (log.cast?.spiritSpent ?? 0), 0),
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>神识不足转为普攻</dt>
-                <dd>{playerCasts.filter((log) => log.cast?.fallback).length} 次</dd>
-              </div>
-            </dl>
-            <details>
-              <summary>详细演武记录</summary>
-              <ol className="arena-history">
-                {battle.logs.map((log, i) => (
-                  <li key={i}>
-                    第 {log.round} 回合 · {formatEventText(log.text)}
-                  </li>
-                ))}
-              </ol>
-            </details>
-          </section>
-        )}
+        {battle && !playing && <ArenaDiagnosis battle={battle} left={left} right={right} />}
       </section>
     </div>
+  );
+}
+
+export function ArenaDiagnosis({
+  battle,
+  left,
+  right,
+}: {
+  battle: BattleResult;
+  left: UnitSnapshot;
+  right: UnitSnapshot;
+}) {
+  const winner = battle.winner;
+  const playerCasts = battle.logs.filter((log) => log.actor === left.id && log.cast);
+  return (
+    <section
+      className="gongfa-surface arena-diagnosis"
+      aria-labelledby="arena-result-title"
+    >
+      <h2 id="arena-result-title">实战诊断</h2>
+      <dl className="gongfa-effects">
+        <div>
+          <dt>结果</dt>
+          <dd>{winner === left.id ? '胜利' : winner === right.id ? '落败' : '平局'}</dd>
+        </div>
+        <div>
+          <dt>总回合</dt>
+          <dd>{battle.totalRounds}</dd>
+        </div>
+        <div>
+          <dt>剩余气血</dt>
+          <dd>
+            <GameNumber value={left.health} /> / <GameNumber value={left.maxHealth} />
+          </dd>
+        </div>
+        <div>
+          <dt>总神识消耗</dt>
+          <dd>
+            <GameNumber
+              value={playerCasts.reduce(
+                (sum, log) => sum + (log.cast?.spiritSpent ?? 0),
+                0,
+              )}
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>神识不足转为普攻</dt>
+          <dd>{playerCasts.filter((log) => log.cast?.fallback).length} 次</dd>
+        </div>
+      </dl>
+      <details>
+        <summary>详细演武记录</summary>
+        <ol className="arena-history">
+          {battle.logs.map((log, i) => (
+            <li key={i}>
+              第 {log.round} 回合 · <BattleLogText text={log.text} />
+            </li>
+          ))}
+        </ol>
+      </details>
+    </section>
   );
 }

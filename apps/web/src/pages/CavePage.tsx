@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type Ref,
+} from 'react';
 import {
   CAVE_FACILITIES,
   CAVE_SERVANTS_TOTAL_MAX,
@@ -106,10 +113,11 @@ function FacilityPanel({
           disabled={!fresh || amount === current}
           onClick={() => {
             if (!draft) return;
-            const result = useGameStore.getState().dispatchServants(draft.baseline, {
-              ...draft.baseline,
-              [id]: draft.amount,
-            });
+            const result = useGameStore.getState().dispatchServants(
+              draft.baseline,
+              { ...draft.baseline, [id]: draft.amount },
+              { syncNow: false },
+            );
             if (result.ok) setDraft(null);
             onNotice(result.message);
           }}
@@ -196,6 +204,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player);
   const setTab = useGameStore((s) => s.setActiveTab);
   const dispatch = useGameStore((s) => s.dispatchServants);
+  const syncStatus = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const [view, setView] = useState<View>('estate');
   const [facility, setFacility] = useState<CaveFacilityId>('farm');
   const [refineView, setRefineView] = useState<'ore' | 'materials'>('ore');
@@ -203,11 +212,11 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const dispatchButton = useRef<HTMLButtonElement>(null);
   const restoreDispatchFocus = useRef(false);
   useLayoutEffect(() => {
-    if (!dispatchOpen && restoreDispatchFocus.current) {
+    if (!dispatchOpen && !syncStatus.busy && restoreDispatchFocus.current) {
       dispatchButton.current?.focus();
       restoreDispatchFocus.current = false;
     }
-  }, [dispatchOpen]);
+  }, [dispatchOpen, syncStatus.busy]);
   const [refinement, setRefinement] = useState<Refinement | null>(null);
   const [refining, setRefining] = useState(false);
   const waitingOre = useRef(false);
@@ -404,6 +413,28 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         )}
       </div>
       <footer className="cave-command">
+        {syncStatus.caveAssignmentsPending && (
+          <div className="cave-dispatch-sync">
+            <span role="status">
+              {syncStatus.busy
+                ? '灵仆调配同步中'
+                : `灵仆调配待同步 · ${syncStatus.message}。队列已保留。`}
+            </span>
+            {!syncStatus.busy && syncStatus.authenticated && (
+              <SealButton
+                variant="ink"
+                onClick={() => {
+                  void syncClient
+                    .syncNow()
+                    .then(() => setNotice(syncClient.getSnapshot().message));
+                }}
+              >
+                {syncStatus.message === '待同步' ? '同步调配' : '重试调度同步'}
+              </SealButton>
+            )}
+          </div>
+        )}
+
         <nav className="cave-views" aria-label="洞府场景">
           {(
             [
@@ -441,6 +472,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <SealButton
             ref={dispatchButton}
             aria-haspopup="dialog"
+            disabled={syncStatus.busy}
             aria-expanded={dispatchOpen}
             onClick={() => {
               restoreDispatchFocus.current = true;
@@ -456,10 +488,12 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           player={player}
           onClose={() => setDispatchOpen(false)}
           onApply={(before, after, reactivate) => {
-            const result = dispatch(before, after, reactivate);
+            const result = dispatch(before, after, { reactivate });
             if (result.ok) {
               setNotice(result.message);
-              floatText('灵仆分工已更新');
+              if (result.sync) {
+                void result.sync.then(() => setNotice(syncClient.getSnapshot().message));
+              } else floatText('灵仆分工已更新');
             }
             return result;
           }}

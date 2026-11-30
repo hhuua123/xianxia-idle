@@ -31,6 +31,7 @@ export interface SyncView {
   username: string;
   message: string;
   pending: number;
+  caveAssignmentsPending: boolean;
   authenticated: boolean;
   needsReauth: boolean;
 }
@@ -54,6 +55,7 @@ export class SyncClient {
     username: '',
     message: '本地单机',
     pending: 0,
+    caveAssignmentsPending: false,
     authenticated: false,
     needsReauth: false,
   };
@@ -126,6 +128,8 @@ export class SyncClient {
       online: !!this.session,
       username: this.session?.user.username ?? '',
       pending: this.session?.pendingActions.length ?? 0,
+      caveAssignmentsPending:
+        this.session?.pendingActions.some((action) => action.kind === 'assign') ?? false,
       ...patch,
     };
     for (const f of this.listeners) f();
