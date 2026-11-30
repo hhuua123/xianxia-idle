@@ -50,7 +50,10 @@ export function MarketPage() {
         <ScrollCard>
           <h2>天川坊市</h2>
           <p className="sect-intro">
-            灵石 {resourceUnits(player.resources.spiritStone).toFixed(1)}
+            灵石{' '}
+            {Math.floor(resourceUnits(player.resources.spiritStone)).toLocaleString(
+              'zh-CN',
+            )}
           </p>
           <ul className="map-city-goods">
             {MAP_CONFIG.cityShop.map((g) => (

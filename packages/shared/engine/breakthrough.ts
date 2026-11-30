@@ -1,3 +1,4 @@
+import { wholeCultivationMicro } from './numeric';
 import { meetsGrowthRealm } from './growthState';
 import { CRAFTING_CONFIG } from './craftingConfig';
 /**
@@ -25,7 +26,7 @@ import { CRAFTING_CONFIG } from './craftingConfig';
  *
  * 修为判定统一使用整数微修为（见 engine/precision.ts）：
  * 满层判定 `cultivationMicro >= expPerLayerMicro`、渡劫失败扣除
- * `Math.round(cultivationMicro × (1 - 扣除率))`，无任何散落 epsilon。
+ * `Math.floor(剩余修为点数) × 微单位刻度`，无任何散落 epsilon。
  *
  * 红线：无副作用、无 Math.random；校验不通过时原样返回入参引用
  * （nextState === state）。
@@ -114,6 +115,8 @@ export function attemptMidStageBreakthrough(state: PlayerState): BreakthroughAct
   }
   const realm = getRealmConfig(state.realm.realmId);
   const next = clonePlayerState(state);
+  next.cultivationRoundProgressSec = 0;
+  next.cultivationRoundWork = 0;
   next.realm = {
     realmId: state.realm.realmId,
     periodIndex: state.realm.periodIndex + 1,
@@ -233,7 +236,14 @@ export function attemptRealmBreakthrough(
   // —— 4. 凡人 → 锻体：拜师引气，无渡劫仪式，必定成功 ——
   if (status.kind === 'realm-instant') {
     const toRealm = getRealmConfig(toRealmId);
-    next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivationMicro: 0 };
+    next.cultivationRoundProgressSec = 0;
+    next.cultivationRoundWork = 0;
+    next.realm = {
+      realmId: toRealmId,
+      periodIndex: 0,
+      layer: 1,
+      cultivationMicro: 0,
+    };
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
     if (meetsGrowthRealm(next, CRAFTING_CONFIG.artifact.unlockRealm))
       next.natalArtifact.unlocked = true;
@@ -275,7 +285,14 @@ export function attemptRealmBreakthrough(
 
   if (success) {
     const toRealm = getRealmConfig(toRealmId);
-    next.realm = { realmId: toRealmId, periodIndex: 0, layer: 1, cultivationMicro: 0 };
+    next.cultivationRoundProgressSec = 0;
+    next.cultivationRoundWork = 0;
+    next.realm = {
+      realmId: toRealmId,
+      periodIndex: 0,
+      layer: 1,
+      cultivationMicro: 0,
+    };
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
     if (meetsGrowthRealm(next, CRAFTING_CONFIG.artifact.unlockRealm))
       next.natalArtifact.unlocked = true;
@@ -301,10 +318,10 @@ export function attemptRealmBreakthrough(
   }
 
   // —— 6. 渡劫失败：扣修为 + 重伤 + 叠加历劫悟道保底 ——
-  // 扣除率 0.25 为二进精确值；0.3 经 Math.round 规整到整数微修为（一次性事件，不随 tick 累计）
+  // 扣减后向下取完整点数，不产生小数修为。
   next.realm = {
     ...next.realm,
-    cultivationMicro: Math.round(
+    cultivationMicro: wholeCultivationMicro(
       state.realm.cultivationMicro * (1 - tribulation.failCultivationLossRate),
     ),
   };

@@ -1,3 +1,4 @@
+import { CULTIVATION_MICROS_PER_POINT } from '../engine/precision';
 import { describe, it, expect } from 'vitest';
 import {
   applyTimeTick,
@@ -122,9 +123,7 @@ describe('T1.3 闭关奇遇', () => {
     for (const t of [3, 4, 1, 12]) split = applyTimeTick(split, t).nextState;
     expect(split.realm).toEqual(whole.realm);
     expect(split.cultivationBuff).toBe(null);
-    expect(whole.realm.cultivationMicro).toBe(
-      getRealmConfig('yuanying').cultivationPerYear * 8 * 0.125 * 27,
-    );
+    expect(whole.realm.cultivationMicro).toBe(174 * CULTIVATION_MICROS_PER_POINT);
     const pending = applyTimeTick(createInitialPlayerState(), 18000).nextState;
     pending.cultivationBuff = { efficiencyRate: 2, remainingSeconds: 9999 };
     expect(
@@ -136,7 +135,9 @@ describe('T1.3 闭关奇遇', () => {
     expect(result.summary.cultivationAppliedMicro).toBe(
       19 * expPerLayerMicro(getRealmConfig('mortal')),
     );
-    expect(result.summary.cultivationGainedMicro).toBe(800 * (86400 + 3 * 7200));
+    expect(result.summary.cultivationGainedMicro).toBe(
+      ((86400 + 3 * 7200) / 5) * 20 * CULTIVATION_MICROS_PER_POINT,
+    );
     expect(result.summary.lifespanConsumedYears).toBe(12);
     expect(result.summary.lifespanRemainingYears).toBe(52);
   });

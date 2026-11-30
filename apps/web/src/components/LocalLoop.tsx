@@ -124,7 +124,12 @@ export function OfflineReport() {
           )}
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             {[
-              ['修为增量', cultivationPoints(summary.cultivationAppliedMicro).toFixed(2)],
+              [
+                '修为增量',
+                Math.floor(
+                  cultivationPoints(summary.cultivationAppliedMicro),
+                ).toLocaleString('zh-CN'),
+              ],
               ['自动突破', `${summary.layersAdvanced} 层`],
               ['灵气入账', summary.qiGained.toFixed(0)],
               ['消耗寿元', `${summary.lifespanConsumedYears.toFixed(2)} 年`],
@@ -148,8 +153,8 @@ export function OfflineReport() {
             ))}
           </dl>
           <p className="text-xs text-[var(--text-secondary)]">
-            修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留 {ENCOUNTERS.maxPending}{' '}
-            条。
+            修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留{' '}
+            {ENCOUNTERS.maxPending} 条。
           </p>
           <SealButton className="w-full" onClick={dismiss}>
             拂衣出关

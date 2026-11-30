@@ -5,7 +5,12 @@
  */
 
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createInitialPlayerState, getBreakthroughStatus } from '@xianxia/shared';
+import {
+  createInitialPlayerState,
+  getBreakthroughStatus,
+  getRealmConfig,
+  expPerLayerMicro,
+} from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import type { PlayerState } from '@xianxia/shared';
 
@@ -16,7 +21,7 @@ function mortalFullState(tested: boolean): PlayerState {
     realmId: 'mortal',
     periodIndex: 0,
     layer: 10,
-    cultivationMicro: 2 * 57600,
+    cultivationMicro: expPerLayerMicro(getRealmConfig('mortal')),
   };
   if (tested) {
     player.spiritRoots = {
@@ -86,7 +91,9 @@ describe('gameStore：测灵根前置与首次突破完整流程（复审 B2）'
     useGameStore.getState().tick();
     const player = useGameStore.getState().player;
     expect(player.spiritQi).toBe(8); // 一级聚灵阵 4/秒 × 2 秒
-    expect(player.realm.cultivationMicro).toBe(1600); // 凡人 800 微/秒 × 2 秒
-    expect(player.realm.cultivationMicro).toBeGreaterThan(0);
+    expect(player.realm.cultivationMicro).toBe(0);
+    expect(player.cultivationRoundProgressSec).toBe(2);
+    for (let i = 0; i < 3; i++) useGameStore.getState().tick();
+    expect(useGameStore.getState().player.realm.cultivationMicro).toBe(20 * 57600);
   });
 });

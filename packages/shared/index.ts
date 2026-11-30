@@ -27,15 +27,15 @@ export * from './engine/skillConfig';
 export * from './engine/skill';
 export * from './engine/stats';
 
-export * from "./engine/combatEngine";
+export * from './engine/combatEngine';
 
 export * from './engine/mapConfig';
 export * from './engine/stamina';
 
-export * from "./engine/mapState";
-export * from "./engine/explore";
+export * from './engine/mapState';
+export * from './engine/explore';
 
-export * from "./engine/city";
+export * from './engine/city';
 
 export * from './engine/craftingConfig';
 export * from './engine/growthState';
@@ -53,3 +53,5 @@ export * from './engine/replayAction';
 
 export * from './engine/title';
 export * from './engine/cultivation';
+
+export * from './engine/numeric';

@@ -28,6 +28,7 @@ import {
 export interface TimeConstants {
   readonly realSecondsPerGameYear: number;
   readonly maxOfflineSeconds: number;
+  readonly cultivationRoundSeconds: number;
 }
 
 export interface RealmTribulationConfig {
@@ -48,6 +49,9 @@ export interface RealmConfig {
   readonly expPerLayer: number;
   /** 修炼效率基准：每游戏年净得修为（无任何折扣时） */
   readonly cultivationPerYear: number;
+  readonly cultivationPerRound: number;
+  readonly legacyExpPerLayer: number;
+  readonly legacyCultivationPerYear: number;
   /** 该境界基础寿元上限 */
   readonly baseLifespan: number;
   /** 下一个大境界 ID；null 表示当前版本终点（元婴初期） */
@@ -64,8 +68,14 @@ export interface RealmsFileShape {
   readonly timeConstants: TimeConstants;
   readonly initial: { readonly startAge: number };
   readonly decay: { readonly cultivationEfficiencyRate: number };
-  readonly injury: { readonly healYears: number; readonly cultivationEfficiencyRate: number };
-  readonly tribulation: { readonly failBonusPerFail: number; readonly maxFailBonusStacks: number };
+  readonly injury: {
+    readonly healYears: number;
+    readonly cultivationEfficiencyRate: number;
+  };
+  readonly tribulation: {
+    readonly failBonusPerFail: number;
+    readonly maxFailBonusStacks: number;
+  };
   readonly realms: readonly RealmConfig[];
 }
 
@@ -146,6 +156,12 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
     'timeConstants.realSecondsPerGameYear',
     fail,
   );
+  const cultivationRoundSeconds = expectPositiveInt(
+    tc.cultivationRoundSeconds,
+    'timeConstants.cultivationRoundSeconds',
+    fail,
+  );
+  if (cultivationRoundSeconds !== 5) fail('cultivationRoundSeconds 必须为5秒');
   const maxOfflineSeconds = expectPositiveInt(
     tc.maxOfflineSeconds,
     'timeConstants.maxOfflineSeconds',
@@ -234,6 +250,28 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
       `realms[${index}].cultivationPerYear`,
       fail,
     );
+    const cultivationPerRound = expectPositiveInt(
+      r.cultivationPerRound,
+      `realms[${index}].cultivationPerRound`,
+      fail,
+    );
+    const legacyExpPerLayer = expectPositiveInt(
+      r.legacyExpPerLayer,
+      `realms[${index}].legacyExpPerLayer`,
+      fail,
+    );
+    const legacyCultivationPerYear = expectPositiveInt(
+      r.legacyCultivationPerYear,
+      `realms[${index}].legacyCultivationPerYear`,
+      fail,
+    );
+    if (
+      cultivationPerRound * realSecondsPerGameYear !==
+      cultivationPerYear * cultivationRoundSeconds
+    )
+      fail('每轮与每年修为必须同源');
+    if (expPerLayer * legacyCultivationPerYear !== legacyExpPerLayer * cultivationPerYear)
+      fail('整数化不得改变基础成长时间比例');
     const baseLifespan = expectPositiveInt(
       r.baseLifespan,
       `realms[${index}].baseLifespan`,
@@ -274,7 +312,20 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
       };
     }
 
-    return { id, name, periodNames, layersPerPeriod, expPerLayer, cultivationPerYear, baseLifespan, nextRealmId, tribulation: trib };
+    return {
+      id,
+      name,
+      periodNames,
+      layersPerPeriod,
+      expPerLayer,
+      cultivationPerYear,
+      cultivationPerRound,
+      legacyExpPerLayer,
+      legacyCultivationPerYear,
+      baseLifespan,
+      nextRealmId,
+      tribulation: trib,
+    };
   });
 
   // —— 境界集合与顺序固定 ——
@@ -343,7 +394,11 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
   }
 
   return deepFreeze({
-    timeConstants: { realSecondsPerGameYear, maxOfflineSeconds },
+    timeConstants: {
+      realSecondsPerGameYear,
+      maxOfflineSeconds,
+      cultivationRoundSeconds,
+    },
     initial: { startAge },
     decay: { cultivationEfficiencyRate: decayRate },
     injury: { healYears, cultivationEfficiencyRate: injuryRate },

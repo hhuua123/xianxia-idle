@@ -176,7 +176,7 @@ export function SectPage() {
               心法 {sect.manuals[current.exclusiveManualId]?.level ?? 0} 重 · 修炼进度{' '}
               {cultivationPoints(
                 sect.manuals[current.exclusiveManualId]?.cultivationMicro ?? 0,
-              ).toFixed(2)}
+              ).toLocaleString('zh-CN', { maximumFractionDigits: 0 })}
               。前往内视 → 功法配招，可主修心法、升重并编排出战招式。
             </p>
             <SealButton variant="jade" onClick={openSkillLoadout}>
@@ -186,7 +186,8 @@ export function SectPage() {
           <ScrollCard className="sect-building" variant="gold">
             <h2>宗门大殿</h2>
             <p className="sect-intro">
-              俸禄与悬赏每日重置。每日记录跨叛门转派保留，重置时间为 {labels.utcOffset} 零时。
+              俸禄与悬赏每日重置。每日记录跨叛门转派保留，重置时间为 {labels.utcOffset}{' '}
+              零时。
             </p>
             <div className="sect-actions">
               <SealButton

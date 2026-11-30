@@ -1,3 +1,4 @@
+import { getRealmConfig } from '../engine/config';
 import { describe, expect, it } from 'vitest';
 import { createInitialPlayerState } from '../engine/state';
 import {
@@ -12,7 +13,7 @@ import { deepFreeze } from './deepFreeze';
 import type { PlayerState } from '../types/player';
 
 /** 练气满层修为：20 点 */
-const QI_EXP_MICRO = 20 * CULTIVATION_MICROS_PER_POINT;
+const QI_EXP_MICRO = getRealmConfig('qi').expPerLayer * CULTIVATION_MICROS_PER_POINT;
 
 function makeState(partial: Partial<PlayerState> = {}): PlayerState {
   return { ...createInitialPlayerState(), ...partial };
@@ -37,7 +38,8 @@ function mortalReadyState(options?: { tested?: boolean }): PlayerState {
       realmId: 'mortal',
       periodIndex: 0,
       layer: 10,
-      cultivationMicro: 2 * CULTIVATION_MICROS_PER_POINT,
+      cultivationMicro:
+        getRealmConfig('mortal').expPerLayer * CULTIVATION_MICROS_PER_POINT,
     },
     spiritRoots: {
       stages: { metal: 0, wood: 0, water: 0, fire: 0, earth: 0 },
@@ -88,7 +90,8 @@ describe('getBreakthroughStatus：破境状态判定', () => {
         realmId: 'mortal',
         periodIndex: 0,
         layer: 10,
-        cultivationMicro: 2 * CULTIVATION_MICROS_PER_POINT,
+        cultivationMicro:
+          getRealmConfig('mortal').expPerLayer * CULTIVATION_MICROS_PER_POINT,
       },
     });
     expect(getBreakthroughStatus(state).kind).toBe('realm-instant');
@@ -104,7 +107,8 @@ describe('getBreakthroughStatus：破境状态判定', () => {
         realmId: 'yuanying',
         periodIndex: 4,
         layer: 10,
-        cultivationMicro: 310 * CULTIVATION_MICROS_PER_POINT,
+        cultivationMicro:
+          getRealmConfig('yuanying').expPerLayer * CULTIVATION_MICROS_PER_POINT,
       },
     });
     const status = getBreakthroughStatus(state);
@@ -296,7 +300,7 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
     expect(detail.failCountAfter).toBe(1);
     expect(result.nextState.realm.realmId).toBe('qi'); // 境界不变
     expect(result.nextState.realm.layer).toBe(10);
-    expect(result.nextState.realm.cultivationMicro).toBe(864000); // 20 点 × 0.75 = 15 点
+    expect(result.nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO * 0.75); // 20 点 × 0.75 = 15 点
     expect(result.nextState.injury.active).toBe(true);
     expect(result.nextState.injury.healAtAge).toBe(16.5); // 16 + 0.5 静养
     expect(result.nextState.breakthroughFailCount).toBe(1);
@@ -321,7 +325,7 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
     expect(first.ok).toBe(true);
     let state = first.nextState;
     expect(state.breakthroughFailCount).toBe(1);
-    expect(state.realm.cultivationMicro).toBe(864000); // 扣 25% 后未满层
+    expect(state.realm.cultivationMicro).toBe(QI_EXP_MICRO * 0.75); // 扣 25% 后未满层
 
     // 修为未满时不可再次渡劫
     const tooEarly = attemptRealmBreakthrough(state, { authoritativeRoll: 0.1 });
@@ -370,7 +374,8 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
         realmId: 'yuanying',
         periodIndex: 4,
         layer: 10,
-        cultivationMicro: 310 * CULTIVATION_MICROS_PER_POINT,
+        cultivationMicro:
+          getRealmConfig('yuanying').expPerLayer * CULTIVATION_MICROS_PER_POINT,
       },
     });
     const result = attemptRealmBreakthrough(state, { authoritativeRoll: 0.1 });
@@ -402,14 +407,14 @@ describe('attemptRealmBreakthrough：破境丹加成', () => {
     const state = fullQiFinalState();
     // roll 0.80：普通丹（0.75）失败，丹纹极品（0.81）成功
     const normal = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.80,
+      authoritativeRoll: 0.8,
       pillId: 'pill_zhuji',
       pillQuality: 'normal',
     });
     expect(expectTribulationDetail(normal.detail).success).toBe(false);
 
     const patterned = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.80,
+      authoritativeRoll: 0.8,
       pillId: 'pill_zhuji',
       pillQuality: 'patterned',
     });
@@ -578,7 +583,8 @@ describe('纯函数红线：深冻结输入逐路径验证不变性（审核问�
           realmId: 'yuanying',
           periodIndex: 4,
           layer: 10,
-          cultivationMicro: 310 * CULTIVATION_MICROS_PER_POINT,
+          cultivationMicro:
+            getRealmConfig('yuanying').expPerLayer * CULTIVATION_MICROS_PER_POINT,
         },
       }),
     );

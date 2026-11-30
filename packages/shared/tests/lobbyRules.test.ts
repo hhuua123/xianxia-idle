@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import * as g from '../index';
 const seed = { keyLow: 1, keyHigh: 2 };
-it('所有境界10倍上限，末层为cap-1时只入账1微，封顶后不再增长且不改变输入', () => {
+it('所有境界10倍上限，末层为cap-1时只入账1点，封顶后不再增长且不改变输入', () => {
   for (const cfg of g.REALMS) {
     const p = g.createInitialPlayerState();
     p.realm.realmId = cfg.id;
@@ -9,11 +9,11 @@ it('所有境界10倍上限，末层为cap-1时只入账1微，封顶后不再�
     p.lifespan.base = cfg.baseLifespan;
     const cap = g.getCultivationStorageCap(p);
     expect(cap).toBe(10 * g.expPerLayerMicro(cfg));
-    p.realm.cultivationMicro = cap - 1;
+    p.realm.cultivationMicro = cap - g.CULTIVATION_MICROS_PER_POINT;
     const r = g.applyTimeTick(p, 86400);
     expect(r.nextState.realm.cultivationMicro).toBe(cap);
-    expect(r.summary.cultivationAppliedMicro).toBe(1);
-    expect(p.realm.cultivationMicro).toBe(cap - 1);
+    expect(r.summary.cultivationAppliedMicro).toBe(g.CULTIVATION_MICROS_PER_POINT);
+    expect(p.realm.cultivationMicro).toBe(cap - g.CULTIVATION_MICROS_PER_POINT);
     expect(g.applyTimeTick(r.nextState, 86400).summary.cultivationAppliedMicro).toBe(0);
   }
 });
@@ -37,8 +37,10 @@ it('悟道丹、讲道和奇遇都使用10倍上限，满额悟道丹不消耗�
   p = g.joinSect(p, 'qingyun').nextState;
   p.sect.rank = 1;
   const cap = g.getCultivationStorageCap(p);
-  p.realm.cultivationMicro = cap - 1;
-  expect(g.doDailyPreach(p).detail?.cultivationGainedMicro).toBe(1);
+  p.realm.cultivationMicro = cap - g.CULTIVATION_MICROS_PER_POINT;
+  expect(g.doDailyPreach(p).detail?.cultivationGainedMicro).toBe(
+    g.CULTIVATION_MICROS_PER_POINT,
+  );
   p = g.addItem(p, 'insight_pill', 2).nextState;
   const item = p.inventory.find((i) => i.itemId === 'insight_pill')!;
   const r = g.useCraftedPill(p, item.instanceId);

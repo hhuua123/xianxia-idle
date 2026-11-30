@@ -103,7 +103,7 @@ export function MapPage() {
           );
         if (d.lostSpiritStonesMicro)
           floatText(
-            `负伤 · 灵石 -${resourceUnits(d.lostSpiritStonesMicro).toFixed(2)}`,
+            `负伤 · 灵石 -${Math.floor(resourceUnits(d.lostSpiritStonesMicro)).toLocaleString('zh-CN')}`,
             'cinnabar',
           );
         if (d.battles.length) {

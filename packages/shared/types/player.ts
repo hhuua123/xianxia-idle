@@ -157,6 +157,10 @@ export interface SkillsState {
   passiveSkillIds: string[];
 }
 export interface PlayerState {
+  numericVersion: 2;
+  cultivationRoundProgressSec: number;
+  /** Integer work numerator for the unfinished round; never spendable. */
+  cultivationRoundWork: number;
   immortalFate: number;
   reputation: number;
   equippedTitleId: string;

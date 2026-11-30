@@ -15,7 +15,7 @@ for (const count of [1, 3])
         player.realm.realmId = 'yuanying';
         player.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
         player.realm.layer = g.getRealmConfig('yuanying').layersPerPeriod;
-        player.realm.cultivationMicro = g.expPerLayerMicro(g.getRealmConfig('yuanying'));
+        player.realm.cultivationMicro = g.getCultivationStorageCap(player);
         player = g.joinSect(player, 'qingyun').nextState;
         // Genuine offline settlement, rather than manually injecting a pending list.
         player = g.applyTimeTick(player, count * g.ENCOUNTERS.intervalSeconds).nextState;
@@ -89,7 +89,10 @@ for (const count of [1, 3])
               Math.min(statRect.y + statRect.height, actionRect.y + actionRect.height) -
                 Math.max(statRect.y, actionRect.y),
             );
-            expect(w * h, 'statistics must not overlap actions').toBe(0);
+            expect(
+              w * h,
+              `stat ${await stat.getAttribute('data-stat')} ${JSON.stringify(statRect)} must not overlap ${await action.getAttribute('class')} ${JSON.stringify(actionRect)}`,
+            ).toBe(0);
           }
         }
         const hint = await page.locator('.lobby-stat small').evaluate((node) => ({

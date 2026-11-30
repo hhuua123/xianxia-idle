@@ -7,8 +7,8 @@ import { applyTimeTick, accumulateWholeSeconds } from '../engine/tickEngine';
 import { deepFreeze } from './deepFreeze';
 import type { PlayerState } from '../types/player';
 
-/** 练气效率基准：100 修为/年 → 每秒 800 微修为；每层 20 点 = 1,152,000 微 */
-const QI_EXP_MICRO = 20 * CULTIVATION_MICROS_PER_POINT;
+/** 修为按新整数面额结算；历史用时回归保持不变。 */
+const QI_EXP_MICRO = getRealmConfig('qi').expPerLayer * CULTIVATION_MICROS_PER_POINT;
 
 function makeState(partial: Partial<PlayerState> = {}): PlayerState {
   return { ...createInitialPlayerState(), ...partial };
@@ -34,10 +34,8 @@ describe('applyTimeTick：时间换算与离线封顶', () => {
     expect(summary.appliedSeconds).toBe(3600);
     expect(summary.capped).toBe(false);
     expect(summary.closedYears).toBe(0.5);
-    // 0.5 年 × 100 修为/年 × 57600 微/点 = 2,880,000 微（整数精确）
-    expect(summary.cultivationGainedMicro).toBe(2880000);
+    expect(summary.cultivationGainedMicro).toBe(2880000 * 288);
     expect(nextState.age).toBe(16.5);
-    // 凡人每层 2 点 = 115,200 微：自动连破 1→10 层，余量封存等待手动破境
     expect(summary.layersAdvanced).toBe(9);
     expect(nextState.realm.layer).toBe(getRealmConfig('mortal').layersPerPeriod);
     expect(nextState.realm.cultivationMicro).toBe(
@@ -53,7 +51,9 @@ describe('applyTimeTick：时间换算与离线封顶', () => {
     expect(summary.capped).toBe(false);
     expect(summary.closedYears).toBe(12);
     // 年龄16→28跨过21→24的三年灵气潮汐，额外结算三年修为。
-    expect(summary.cultivationGainedMicro).toBe((86400 + 3 * 7200) * 800);
+    expect(summary.cultivationGainedMicro).toBe(
+      ((86400 + 3 * 7200) / 5) * 20 * CULTIVATION_MICROS_PER_POINT,
+    );
     expect(nextState.age).toBe(28);
   });
 
@@ -100,22 +100,37 @@ describe('applyTimeTick：整数秒时间契约（复审 R2-续）', () => {
   });
 
   it('复审 R2-续复现（整数化）：差 1 秒满层时，一次 1 秒精确达到可破境状态', () => {
-    // 练气前期第十层，差 800 微（= 1 秒收益）满层
-    const initial = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
+    // 已累计4秒，距满层差一整轮40点；再1秒结算。
+    const initial = qiState({
+      layer: 10,
+      cultivationMicro: QI_EXP_MICRO - 40 * CULTIVATION_MICROS_PER_POINT,
+    });
+    initial.cultivationRoundProgressSec = 4;
+    initial.cultivationRoundWork = 40 * 4 * 1_000_000;
     const { nextState, summary } = applyTimeTick(initial, 1);
-    expect(summary.cultivationGainedMicro).toBe(800);
+    expect(summary.cultivationGainedMicro).toBe(40 * CULTIVATION_MICROS_PER_POINT);
     expect(nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO);
     expect(getBreakthroughStatus(nextState)).toEqual({ ready: true, kind: 'mid-stage' });
   });
 
   it('复审 R2-续复现：60 次 1/60 秒路径在入口即被拒绝，不可达逐次舍入', () => {
-    const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
+    const state = qiState({
+      layer: 10,
+      cultivationMicro: QI_EXP_MICRO - 40 * CULTIVATION_MICROS_PER_POINT,
+    });
+    state.cultivationRoundProgressSec = 4;
+    state.cultivationRoundWork = 40 * 4 * 1_000_000;
     // 旧实现该路径累计只得 780 微、破境资格丢失；新契约下第一次调用即抛错
     expect(() => applyTimeTick(state, 1 / 60)).toThrow(/整数秒/);
   });
 
   it('调用方经整数毫秒累计器攒满整秒后，与一次 1 秒严格一致（复审 R2-累计器复现）', () => {
-    const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
+    const state = qiState({
+      layer: 10,
+      cultivationMicro: QI_EXP_MICRO - 40 * CULTIVATION_MICROS_PER_POINT,
+    });
+    state.cultivationRoundProgressSec = 4;
+    state.cultivationRoundWork = 40 * 4 * 1_000_000;
     let pendingMs = 0;
     let accounted = 0;
     let current = state;
@@ -139,7 +154,12 @@ describe('applyTimeTick：整数秒时间契约（复审 R2-续）', () => {
   });
 
   it('不等长十进制分批与整批严格一致：100+200+700 毫秒 = 1000 毫秒', () => {
-    const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
+    const state = qiState({
+      layer: 10,
+      cultivationMicro: QI_EXP_MICRO - 40 * CULTIVATION_MICROS_PER_POINT,
+    });
+    state.cultivationRoundProgressSec = 4;
+    state.cultivationRoundWork = 40 * 4 * 1_000_000;
     let pendingMs = 0;
     let current = state;
     for (const deltaMs of [100, 200, 700]) {
@@ -156,10 +176,10 @@ describe('applyTimeTick：整数秒时间契约（复审 R2-续）', () => {
   });
 
   it('手动破境边界不等长整数分批严格一致（合法非负初态，差 1000 秒，400+600）', () => {
-    // 修为 352,000 微（非负）：差 800,000 微 = 1000 秒收益满层
+    // 差200轮修为，1000秒后正好满层。
     const initial = qiState({
       layer: 10,
-      cultivationMicro: QI_EXP_MICRO - 800 * 1000,
+      cultivationMicro: QI_EXP_MICRO - 800 * 1000 * 576,
     });
     expect(initial.realm.cultivationMicro).toBeGreaterThanOrEqual(0);
     const whole = applyTimeTick(initial, 1000);
@@ -283,7 +303,12 @@ describe('累计器 → 引擎完整调用路径回归（复审 R2-累计器要�
   });
 
   it('手动破境边界：1000 毫秒分批 100×10ms 与整批严格一致', () => {
-    const initial = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 800 });
+    const initial = qiState({
+      layer: 10,
+      cultivationMicro: QI_EXP_MICRO - 40 * CULTIVATION_MICROS_PER_POINT,
+    });
+    initial.cultivationRoundProgressSec = 4;
+    initial.cultivationRoundWork = 40 * 4 * 1_000_000;
     const batched = runViaAccumulator(initial, Array<number>(100).fill(10));
     expect(batched.wholeSeconds).toBe(1);
     expect(batched.pendingMilliseconds).toBe(0);
@@ -326,8 +351,8 @@ describe('累计器 → 引擎完整调用路径回归（复审 R2-累计器要�
 describe('applyTimeTick：满层精确判定与分批一致性（复审 R2）', () => {
   it('单次 1440 秒恰好满层：精确晋层、余量为零（复审复现用例）', () => {
     const state = qiState({ layer: 1, cultivationMicro: 0 });
-    const { nextState, summary } = applyTimeTick(state, 1440); // 0.2 年 = 20 点 = 1,152,000 微
-    expect(summary.cultivationGainedMicro).toBe(1152000);
+    const { nextState, summary } = applyTimeTick(state, 1440); // 288轮正好一层
+    expect(summary.cultivationGainedMicro).toBe(1152000 * 576);
     expect(summary.layersAdvanced).toBe(1);
     expect(nextState.realm.layer).toBe(2);
     expect(nextState.realm.cultivationMicro).toBe(0);
@@ -347,9 +372,8 @@ describe('applyTimeTick：满层精确判定与分批一致性（复审 R2）', 
     const batched = runBatched();
     const whole = applyTimeTick(qiState({ layer: 1, cultivationMicro: 0 }), 1440);
 
-    // 累计收益逐微相等（每 tick 5×800 = 4000 微，无任何余量丢失）
-    expect(batched.gained).toBe(1152000);
-    expect(whole.summary.cultivationGainedMicro).toBe(1152000);
+    expect(batched.gained).toBe(1152000 * 576);
+    expect(whole.summary.cultivationGainedMicro).toBe(1152000 * 576);
     // 晋层结果与破境可用状态严格一致
     expect(batched.state.realm).toEqual(whole.nextState.realm);
     expect(batched.state.realm.layer).toBe(2);
@@ -379,29 +403,31 @@ describe('applyTimeTick：满层精确判定与分批一致性（复审 R2）', 
   it('略低于满层（1439 秒）不晋升，微修为精确入账', () => {
     const state = qiState({ layer: 1, cultivationMicro: 0 });
     const { nextState, summary } = applyTimeTick(state, 1439);
-    expect(summary.cultivationGainedMicro).toBe(1151200);
+    expect(summary.cultivationGainedMicro).toBe(287 * 40 * CULTIVATION_MICROS_PER_POINT);
     expect(summary.layersAdvanced).toBe(0);
     expect(nextState.realm.layer).toBe(1);
-    expect(nextState.realm.cultivationMicro).toBe(1151200);
-    expect(cultivationPoints(1151200)).toBeCloseTo(19.98611111111111, 9);
+    expect(nextState.realm.cultivationMicro).toBe(
+      287 * 40 * CULTIVATION_MICROS_PER_POINT,
+    );
+    expect(nextState.cultivationRoundProgressSec).toBe(4);
   });
 
   it('修为跨越多层时自动连破（练气 0.5 年 = 50 点 = 2 层 + 余 10 点）', () => {
     const state = qiState({ layer: 3 });
     const { nextState, summary } = applyTimeTick(state, 3600);
-    expect(summary.cultivationGainedMicro).toBe(2880000);
+    expect(summary.cultivationGainedMicro).toBe(2880000 * 576);
     expect(summary.layersAdvanced).toBe(2);
     expect(nextState.realm.layer).toBe(5);
-    expect(nextState.realm.cultivationMicro).toBe(576000); // 10 点
+    expect(nextState.realm.cultivationMicro).toBe(576000 * 576); // 半层余量
   });
 
   it('小层修为不足时原地积累，不晋升且无余量丢失', () => {
     const state = qiState({ layer: 3 });
     const { nextState, summary } = applyTimeTick(state, 720); // 0.1 年 = 10 点
-    expect(summary.cultivationGainedMicro).toBe(576000);
+    expect(summary.cultivationGainedMicro).toBe(576000 * 576);
     expect(summary.layersAdvanced).toBe(0);
     expect(nextState.realm.layer).toBe(3);
-    expect(nextState.realm.cultivationMicro).toBe(576000);
+    expect(nextState.realm.cultivationMicro).toBe(576000 * 576);
   });
 
   it('多次小 tick 与单次大 tick 逐微一致（不再依赖近似断言）', () => {
@@ -416,14 +442,22 @@ describe('applyTimeTick：满层精确判定与分批一致性（复审 R2）', 
 
   it('恰好跨阶段满修为：末层停步等待手动破境，10倍内的余量保留', () => {
     // 练气前期第十层差 6000 微（0.104 点）：10 秒后恰好越过满层
-    const state = qiState({ layer: 10, cultivationMicro: QI_EXP_MICRO - 6000 });
+    const state = qiState({
+      layer: 10,
+      cultivationMicro: QI_EXP_MICRO - CULTIVATION_MICROS_PER_POINT,
+    });
     const { nextState, summary } = applyTimeTick(state, 10); // +8,000 微
-    expect(summary.cultivationGainedMicro).toBe(8000);
+    expect(summary.cultivationGainedMicro).toBe(80 * CULTIVATION_MICROS_PER_POINT);
     expect(summary.layersAdvanced).toBe(0); // 中阶段边界不自动晋升
     expect(summary.hitLayerCap).toBe(true);
     expect(nextState.realm.layer).toBe(10);
-    expect(nextState.realm.cultivationMicro).toBe(QI_EXP_MICRO + 2000); // 末层保留蓄积余量
-    expect(getBreakthroughStatus(nextState)).toEqual({ ready: true, kind: 'mid-stage' });
+    expect(nextState.realm.cultivationMicro).toBe(
+      QI_EXP_MICRO + 79 * CULTIVATION_MICROS_PER_POINT,
+    ); // 末层保留蓄积余量
+    expect(getBreakthroughStatus(nextState)).toEqual({
+      ready: true,
+      kind: 'mid-stage',
+    });
   });
 
   it('第十层满修为后仍可继续蓄积至10倍', () => {
@@ -449,13 +483,12 @@ describe('applyTimeTick：跨阈值的分批与整批结算一致性（复审 R2
 
     expect(first.summary.healedInjury).toBe(true); // 第一批末恰好痊愈
     expect(second.summary.healedInjury).toBe(false);
-    // 重伤段 400 微/秒 × 3600 + 痊愈段 800 微/秒 × 3600 = 4,320,000 微（= 75 点）
-    expect(first.summary.cultivationGainedMicro).toBe(1440000);
-    expect(second.summary.cultivationGainedMicro).toBe(2880000);
-    expect(first.summary.cultivationGainedMicro + second.summary.cultivationGainedMicro).toBe(
-      whole.summary.cultivationGainedMicro,
-    );
-    expect(whole.summary.cultivationGainedMicro).toBe(4320000);
+    expect(first.summary.cultivationGainedMicro).toBe(1440000 * 576);
+    expect(second.summary.cultivationGainedMicro).toBe(2880000 * 576);
+    expect(
+      first.summary.cultivationGainedMicro + second.summary.cultivationGainedMicro,
+    ).toBe(whole.summary.cultivationGainedMicro);
+    expect(whole.summary.cultivationGainedMicro).toBe(4320000 * 576);
     expect(second.nextState.realm.layer).toBe(whole.nextState.realm.layer); // 4
     expect(second.nextState.realm.cultivationMicro).toBe(
       whole.nextState.realm.cultivationMicro, // 864,000 微 = 15 点
@@ -470,13 +503,15 @@ describe('applyTimeTick：跨阈值的分批与整批结算一致性（复审 R2
     const first = applyTimeTick(makeAging(), 3600);
     const second = applyTimeTick(first.nextState, 3600);
 
-    expect(first.summary.cultivationGainedMicro).toBe(2880000); // 大限前全额 800 微/秒
-    expect(second.summary.cultivationGainedMicro).toBe(720000); // 大限后衰朽 200 微/秒
-    expect(first.summary.cultivationGainedMicro + second.summary.cultivationGainedMicro).toBe(
+    expect(first.summary.cultivationGainedMicro).toBe(2880000 * 288); // 大限前全额 800 微/秒
+    expect(second.summary.cultivationGainedMicro).toBe(720000 * 288); // 大限后衰朽 200 微/秒
+    expect(
+      first.summary.cultivationGainedMicro + second.summary.cultivationGainedMicro,
+    ).toBe(
       whole.summary.cultivationGainedMicro, // 3,600,000 微 = 62.5 点
     );
-    expect(whole.summary.cultivationGainedMicro).toBe(3600000);
-    expect(cultivationPoints(3600000)).toBe(62.5);
+    expect(whole.summary.cultivationGainedMicro).toBe(3600000 * 288);
+    expect(cultivationPoints(whole.summary.cultivationGainedMicro)).toBe(18000);
     expect(second.summary.isDecaying).toBe(true);
     expect(whole.summary.isDecaying).toBe(true);
     expect(second.nextState.age).toBe(whole.nextState.age); // 80.5
@@ -488,7 +523,7 @@ describe('applyTimeTick：重伤与寿元衰朽', () => {
     const state = qiState({ layer: 1 });
     state.injury = { active: true, healAtAge: 16.5 };
     const { nextState, summary } = applyTimeTick(state, 7200); // 1 年
-    expect(summary.cultivationGainedMicro).toBe(4320000); // 25 + 50 点
+    expect(summary.cultivationGainedMicro).toBe(4320000 * 576);
     expect(summary.healedInjury).toBe(true);
     expect(nextState.injury.active).toBe(false);
     expect(nextState.age).toBe(17);
@@ -498,7 +533,7 @@ describe('applyTimeTick：重伤与寿元衰朽', () => {
     const state = qiState({ layer: 1 });
     state.injury = { active: true, healAtAge: 17.5 };
     const { nextState, summary } = applyTimeTick(state, 3600); // 痊愈时刻未到
-    expect(summary.cultivationGainedMicro).toBe(1440000); // 25 点
+    expect(summary.cultivationGainedMicro).toBe(1440000 * 576);
     expect(summary.healedInjury).toBe(false);
     expect(nextState.injury.active).toBe(true);
   });
@@ -506,7 +541,7 @@ describe('applyTimeTick：重伤与寿元衰朽', () => {
   it('寿元达到上限进入衰朽压制：效率降至 25%，不删档', () => {
     const state = makeState({ age: 79.5 }); // 凡人寿元上限 80
     const { nextState, summary } = applyTimeTick(state, 7200); // 1 年
-    expect(summary.cultivationGainedMicro).toBe(3600000); // 50 + 12.5 点
+    expect(summary.cultivationGainedMicro).toBe(3600000 * 288);
     expect(summary.isDecaying).toBe(true);
     expect(nextState.age).toBe(80.5); // 角色仍在，未删档
   });
@@ -514,7 +549,7 @@ describe('applyTimeTick：重伤与寿元衰朽', () => {
   it('已处于衰朽状态时整个 tick 按 25% 效率结算', () => {
     const state = makeState({ age: 90 });
     const { nextState, summary } = applyTimeTick(state, 3600);
-    expect(summary.cultivationGainedMicro).toBe(720000); // 0.5 年 × 100 × 0.25
+    expect(summary.cultivationGainedMicro).toBe(720000 * 288); // 0.5 年 × 100 × 0.25
     expect(summary.isDecaying).toBe(true);
     expect(nextState.age).toBe(90.5);
   });
@@ -523,10 +558,9 @@ describe('applyTimeTick：重伤与寿元衰朽', () => {
     const state = makeState({ age: 79.5 });
     state.injury = { active: true, healAtAge: 80.25 };
     const { summary } = applyTimeTick(state, 7200);
-    // [0, 3600s) 重伤 400 微/秒 = 1,440,000
-    // [3600s, 5400s) 重伤+衰朽 100 微/秒 = 180,000
-    // [5400s, 7200s) 衰朽 200 微/秒 = 360,000
-    expect(summary.cultivationGainedMicro).toBe(1980000); // 34.375 点
+    expect(summary.cultivationGainedMicro).toBe(
+      (720 * 10 + 360 * 2 + 360 * 5) * CULTIVATION_MICROS_PER_POINT,
+    ); // 34.375 点
     expect(summary.healedInjury).toBe(true);
     expect(summary.isDecaying).toBe(true);
   });
@@ -544,7 +578,7 @@ describe('applyTimeTick：纯函数红线', () => {
   it('深冻结输入下正常结算：任何原地修改都会立即抛错（审核问题 5）', () => {
     const state = deepFreeze(qiState({ layer: 3, cultivationMicro: 0 }));
     const { nextState, summary } = applyTimeTick(state, 3600);
-    expect(summary.cultivationGainedMicro).toBe(2880000);
+    expect(summary.cultivationGainedMicro).toBe(2880000 * 576);
     expect(nextState.realm).not.toBe(state.realm);
     expect(nextState.injury).not.toBe(state.injury);
     expect(nextState.pillsUsedByRealm).not.toBe(state.pillsUsedByRealm);

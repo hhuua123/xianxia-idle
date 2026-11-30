@@ -153,40 +153,50 @@ export function validateCaveFile(raw: unknown): CaveFileShape {
     }
 
     // 设施升级材料（保留给后续 Ticket，仅校验结构）
-    const rawUpgradeCosts = expectArray(f.upgradeCosts, `facilities[${index}].upgradeCosts`, fail);
-    const upgradeCosts: FacilityUpgradeCostConfig[] = rawUpgradeCosts.map((rawCost, costIndex) => {
-      const c = expectRecord(rawCost, `facilities[${index}].upgradeCosts[${costIndex}]`, fail);
-      const level = expectPositiveInt(
-        c.level,
-        `facilities[${index}].upgradeCosts[${costIndex}].level`,
-        fail,
-      );
-      if (level !== costIndex + 2) {
-        fail(
-          `facilities[${index}].upgradeCosts[${costIndex}].level 必须为 ${costIndex + 2}（从 2 级连续）`,
+    const rawUpgradeCosts = expectArray(
+      f.upgradeCosts,
+      `facilities[${index}].upgradeCosts`,
+      fail,
+    );
+    const upgradeCosts: FacilityUpgradeCostConfig[] = rawUpgradeCosts.map(
+      (rawCost, costIndex) => {
+        const c = expectRecord(
+          rawCost,
+          `facilities[${index}].upgradeCosts[${costIndex}]`,
+          fail,
         );
-      }
-      const costRecord = expectRecord(
-        c.cost,
-        `facilities[${index}].upgradeCosts[${costIndex}].cost`,
-        fail,
-      );
-      const cost: Partial<Record<MaterialResourceId, number>> = {};
-      let hasMaterial = false;
-      for (const material of ['wood', 'iron', 'herb'] as const) {
-        if (costRecord[material] !== undefined) {
-          cost[material] = expectPositiveInt(
-            costRecord[material],
-            `facilities[${index}].upgradeCosts[${costIndex}].cost.${material}`,
-            fail,
+        const level = expectPositiveInt(
+          c.level,
+          `facilities[${index}].upgradeCosts[${costIndex}].level`,
+          fail,
+        );
+        if (level !== costIndex + 2) {
+          fail(
+            `facilities[${index}].upgradeCosts[${costIndex}].level 必须为 ${costIndex + 2}（从 2 级连续）`,
           );
-          hasMaterial = true;
         }
-      }
-      if (!hasMaterial)
-        fail(`facilities[${index}].upgradeCosts[${costIndex}].cost 至少需要一种材料`);
-      return { level, cost };
-    });
+        const costRecord = expectRecord(
+          c.cost,
+          `facilities[${index}].upgradeCosts[${costIndex}].cost`,
+          fail,
+        );
+        const cost: Partial<Record<MaterialResourceId, number>> = {};
+        let hasMaterial = false;
+        for (const material of ['wood', 'iron', 'herb'] as const) {
+          if (costRecord[material] !== undefined) {
+            cost[material] = expectPositiveInt(
+              costRecord[material],
+              `facilities[${index}].upgradeCosts[${costIndex}].cost.${material}`,
+              fail,
+            );
+            hasMaterial = true;
+          }
+        }
+        if (!hasMaterial)
+          fail(`facilities[${index}].upgradeCosts[${costIndex}].cost 至少需要一种材料`);
+        return { level, cost };
+      },
+    );
 
     if (upgradeCosts.length + 1 !== levelOutputMultipliers.length)
       fail('升级成本与等级倍率数量必须一致');
@@ -535,8 +545,8 @@ export function refineRawOre(
       marrowCount += 1;
     }
   }
-  const stonesFromOre = amount * REFINEMENT_CONFIG.rawOreToSpiritStone;
-  const stonesFromMarrow = marrowCount * REFINEMENT_CONFIG.marrowValue;
+  const stonesFromOre = Math.floor(amount * REFINEMENT_CONFIG.rawOreToSpiritStone);
+  const stonesFromMarrow = Math.floor(marrowCount * REFINEMENT_CONFIG.marrowValue);
 
   const next = clonePlayerState(state);
   next.resources = { ...next.resources };

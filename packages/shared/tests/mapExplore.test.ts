@@ -219,14 +219,18 @@ describe('叛门截杀与商盟', () => {
     (balance) => {
       const s = ready('body');
       s.age = s.lifespan.base;
-      s.resources.spiritStone = balance;
+      s.resources.spiritStone = unitsToMicros(balance);
       s.sect.sectRelations.qingyun = 'hostile';
       const key = findSeed(s, 'ambush'),
         r = exploreSecretRealm(s, 'qingshilin', key);
       expect(r.detail?.battles[0].report.winner).not.toBe('player');
-      expect(r.nextState.resources.spiritStone).toBe(balance - Math.floor(balance / 10));
+      expect(r.nextState.resources.spiritStone).toBe(
+        unitsToMicros(balance - Math.floor(balance / 10)),
+      );
       expect(r.nextState.resources.spiritStone).toBeGreaterThanOrEqual(0);
-      expect(r.detail?.lostSpiritStonesMicro).toBeLessThanOrEqual(balance / 10);
+      expect(r.detail?.lostSpiritStonesMicro).toBeLessThanOrEqual(
+        unitsToMicros(balance / 10),
+      );
       expect(r.nextState.injury.healAtAge).toBe(s.age + MAP_CONFIG.injuryYears);
     },
   );

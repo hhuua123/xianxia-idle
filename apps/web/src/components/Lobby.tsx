@@ -1,3 +1,4 @@
+import { fmtInt, fmtCultivation } from '../lib/format';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   TITLES,
@@ -14,7 +15,12 @@ import { ScrollModal, SealButton, SealBadge } from './game';
 import { AuthModal } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
 import { syncClient } from '../services/syncClient';
-export const LOBBY_ENTRIES: { id: TabId; name: string; icon: string; primary?: boolean }[] = [
+export const LOBBY_ENTRIES: {
+  id: TabId;
+  name: string;
+  icon: string;
+  primary?: boolean;
+}[] = [
   { id: 'skills', name: '功法', icon: 'nav_gongfa', primary: true },
   { id: 'cave', name: '洞府', icon: 'nav_dongfu', primary: true },
   { id: 'map', name: '地图', icon: 'nav_map', primary: true },
@@ -67,36 +73,54 @@ export function Lobby() {
   const sect = player.sect.currentSectId && getSectConfig(player.sect.currentSectId),
     cap = player.lifespan.base + player.lifespan.bonusYears;
   const stats = [
-    { name: '境界', icon: '/assets/ui/stat_realm.png', value: realmDisplayName(player) },
     {
-      name: '寿命',
+      id: 'realm',
+      name: '境界',
+      icon: '/assets/ui/stat_realm.png',
+      value: realmDisplayName(player),
+    },
+    {
+      id: 'lifespan',
+      name: '年龄',
       icon: '/assets/ui/stat_lifespan.png',
-      value: `${player.age.toFixed(1)} / ${cap} 岁`,
+      value: `${player.age.toFixed(1)}岁`,
+      lifespanLimit: `${fmtInt(cap)}岁`,
       warn: (cap - player.age) / cap < 0.15,
     },
     {
+      id: 'cultivation',
       name: '修为',
+      tooltip: `${fmtInt(cultivationPoints(player.realm.cultivationMicro))} / ${fmtInt(cultivationPoints(getCultivationStorageCap(player)))}`,
       icon: '/assets/ui/stat_cultivation.png',
-      value: cultivationPoints(player.realm.cultivationMicro).toFixed(1),
-      hintLabel: `上限 ${new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(cultivationPoints(getCultivationStorageCap(player)))} ×10`,
-      hint: `蓄积上限 ${cultivationPoints(getCultivationStorageCap(player))}（突破门槛 ×10）`,
+      value: `${fmtCultivation(cultivationPoints(player.realm.cultivationMicro))} / ${fmtCultivation(cultivationPoints(getCultivationStorageCap(player)))}`,
+      hint:
+        player.realm.cultivationMicro >= getCultivationStorageCap(player) * 0.9
+          ? player.realm.cultivationMicro >= getCultivationStorageCap(player)
+            ? '修为已蓄满，请尽快破境'
+            : '修为将蓄满，请尽快破境'
+          : undefined,
     },
     {
-      name: '灵气',
+      id: 'spiritQi',
+      name: '灵气储备',
+      tooltip: '用于升级灵根与功法',
       icon: '/assets/ui/stat_spirit_qi.svg',
       value: player.spiritQi.toLocaleString('zh-CN'),
     },
     {
+      id: 'spiritStone',
       name: '灵石',
       icon: '/assets/ui/stat_spirit_stone.svg',
-      value: resourceUnits(player.resources.spiritStone).toFixed(1),
+      value: fmtInt(resourceUnits(player.resources.spiritStone)),
     },
     {
+      id: 'fate',
       name: '仙缘',
       icon: '/assets/ui/stat_fate.png',
       value: player.immortalFate.toLocaleString('zh-CN'),
     },
     {
+      id: 'reputation',
       name: '声望',
       icon: '/assets/ui/stat_reputation.png',
       value: player.reputation.toLocaleString('zh-CN'),
@@ -126,15 +150,33 @@ export function Lobby() {
       <div className="lobby-stat-column lobby-stats-left">
         {stats.slice(0, 4).map((s) => (
           <div
-            className={`lobby-stat ${s.warn ? 'is-warning' : ''}`}
+            className={`lobby-stat lobby-stat--${s.id}`}
+            data-stat={s.id}
             key={s.name}
-            title={s.hint}
+            title={s.tooltip ?? s.hint}
           >
             <img src={s.icon} alt="" />
             <div>
-              <span>{s.name}</span>
-              <strong>{s.value}</strong>
-              {s.hint && <small>{s.hintLabel}</small>}
+              {s.id === 'lifespan' ? (
+                <div className="lobby-lifespan-pairs">
+                  <div>
+                    <span>年龄</span>
+                    <strong>{s.value}</strong>
+                  </div>
+                  <div>
+                    <span>寿元上限</span>
+                    <strong className={s.warn ? 'lifespan-warning' : ''}>
+                      {s.lifespanLimit}
+                    </strong>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <span>{s.name}</span>
+                  <strong>{s.value}</strong>
+                </>
+              )}
+              {s.hint && <small>{s.hint}</small>}
             </div>
           </div>
         ))}
@@ -142,7 +184,7 @@ export function Lobby() {
       <CultivationScene />
       <div className="lobby-stat-column lobby-stats-right">
         {stats.slice(4).map((s) => (
-          <div className="lobby-stat" key={s.name}>
+          <div className={`lobby-stat lobby-stat--${s.id}`} data-stat={s.id} key={s.name}>
             <img src={s.icon} alt="" />
             <div>
               <span>{s.name}</span>

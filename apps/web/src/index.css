@@ -2,3 +2,4 @@
 @import './styles/game-theme.css';
 @custom-variant dark (&:where(.dark, .dark *));
 @import './styles/lobby.css';
+@import './styles/polish.css';

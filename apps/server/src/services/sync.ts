@@ -29,6 +29,7 @@ const publicSave = (s: SaveRecord, now: number, message?: string): g.SyncRespons
 });
 function safeState(p: g.PlayerState) {
   return (
+    g.validNumericState(p) &&
     g.validIdentityState(p) &&
     p.realm.cultivationMicro <= g.getCultivationStorageCap(p) &&
     g.validLoadoutState(p) &&

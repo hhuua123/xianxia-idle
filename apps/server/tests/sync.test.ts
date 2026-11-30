@@ -324,3 +324,32 @@ it('称号白名单服务端重放：未解锁原子拒绝，解锁后切换且�
   expect(result.json().state.equippedTitleId).toBe(title);
   expect(result.json().rngSeed).toBeUndefined();
 });
+
+it('T4.4：服务端旧存档原子迁移，4秒不发修为，第5秒整轮入账且重试不重复迁移', async () => {
+  const record = db.saves.get(userId)!;
+  const legacy = JSON.parse(JSON.stringify(record.state));
+  delete legacy.numericVersion;
+  delete legacy.cultivationRoundProgressSec;
+  delete legacy.cultivationRoundWork;
+  legacy.realm.cultivationMicro = g.CULTIVATION_MICROS_PER_POINT;
+  legacy.resources.spiritStone = g.unitsToMicros(12.75);
+  record.state = legacy;
+  now += 4000;
+  const first = await sync({ baseVersion: 1, actions: [] });
+  expect(first.statusCode).toBe(200);
+  const migrated = first.json().state as g.PlayerState;
+  expect(migrated.realm.cultivationMicro).toBe(288 * g.CULTIVATION_MICROS_PER_POINT);
+  expect(migrated.resources.spiritStone).toBe(g.unitsToMicros(12));
+  expect(migrated.cultivationRoundProgressSec).toBe(4);
+  now += 1000;
+  const second = await sync({ baseVersion: 2, actions: [] });
+  expect(second.statusCode).toBe(200);
+  const settled = second.json().state as g.PlayerState;
+  expect(settled.realm.cultivationMicro).toBe(308 * g.CULTIVATION_MICROS_PER_POINT);
+  expect(settled.cultivationRoundProgressSec).toBe(0);
+  expect(g.validNumericState(settled)).toBe(true);
+  const duplicate = await sync({ baseVersion: 2, actions: [] });
+  expect(duplicate.statusCode).toBe(409);
+  expect(duplicate.json().state.realm).toEqual(settled.realm);
+  expect((await db.getSave(userId)).state.realm).toEqual(settled.realm);
+});

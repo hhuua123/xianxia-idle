@@ -5,7 +5,7 @@ export interface SealButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   ref?: Ref<HTMLButtonElement>;
 }
 export function SealButton({
-  variant = 'gold',
+  variant = 'jade',
   className = '',
   children,
   type = 'button',

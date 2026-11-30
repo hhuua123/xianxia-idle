@@ -1,3 +1,4 @@
+import { cultivationRewardMicro } from './numeric';
 import { grantCultivation } from './cultivation';
 /** T1.3：固定五小时一遇；满队列丢弃当期事件且序号推进，不补发积压。
  * 奖励为固定配置值，seed 保留为服务端随机契约并严格校验，本期不随机放大奖励。
@@ -35,54 +36,65 @@ export function validateEncounters(raw: unknown) {
   if (intervalSeconds < 14400 || intervalSeconds > 21600) fail('间隔必须在4–6小时内');
   const maxPending = expectPositiveInt(root.maxPending, 'maxPending', fail);
   if (maxPending > 3) fail('待处理上限不得超过3');
-  const entries: EncounterConfig[] = expectArray(root.entries, 'entries', fail).map((v) => {
-    const e = expectRecord(v, 'entry', fail);
-    const choices = expectArray(e.choices, 'choices', fail).map((v) => {
-      const c = expectRecord(v, 'choice', fail),
-        rw = expectRecord(c.reward, 'reward', fail);
-      const reward: EncounterReward = {};
-      for (const key of Object.keys(rw))
-        if (!['cultivationPoints', 'resources', 'buff'].includes(key)) fail('未知奖励类型');
-      if (rw.cultivationPoints !== undefined)
-        reward.cultivationPoints = expectPositiveInt(
-          rw.cultivationPoints,
-          'cultivationPoints',
-          fail,
-        );
-      if (rw.resources !== undefined) {
-        const rs = expectRecord(rw.resources, 'resources', fail);
-        reward.resources = {};
-        for (const key of Object.keys(rs)) {
-          if (!['food', 'wood', 'iron', 'herb', 'rawOre', 'spiritStone'].includes(key))
-            fail('未知资源');
-          reward.resources[key as ResourceId] = expectPositiveInt(rs[key], key, fail);
+  const entries: EncounterConfig[] = expectArray(root.entries, 'entries', fail).map(
+    (v) => {
+      const e = expectRecord(v, 'entry', fail);
+      const choices = expectArray(e.choices, 'choices', fail).map((v) => {
+        const c = expectRecord(v, 'choice', fail),
+          rw = expectRecord(c.reward, 'reward', fail);
+        const reward: EncounterReward = {};
+        for (const key of Object.keys(rw))
+          if (!['cultivationPoints', 'resources', 'buff'].includes(key))
+            fail('未知奖励类型');
+        if (rw.cultivationPoints !== undefined)
+          reward.cultivationPoints = expectPositiveInt(
+            rw.cultivationPoints,
+            'cultivationPoints',
+            fail,
+          );
+        if (rw.resources !== undefined) {
+          const rs = expectRecord(rw.resources, 'resources', fail);
+          reward.resources = {};
+          for (const key of Object.keys(rs)) {
+            if (!['food', 'wood', 'iron', 'herb', 'rawOre', 'spiritStone'].includes(key))
+              fail('未知资源');
+            reward.resources[key as ResourceId] = expectPositiveInt(rs[key], key, fail);
+          }
         }
-      }
-      if (rw.buff !== undefined) {
-        const b = expectRecord(rw.buff, 'buff', fail);
-        // 整数倍率保证重伤与衰朽效率网格不被破坏。
-        const efficiencyRate = expectPositiveInt(b.efficiencyRate, 'efficiencyRate', fail);
-        if (efficiencyRate !== 2) fail('本期Buff倍率须为2');
-        reward.buff = {
-          efficiencyRate,
-          durationSeconds: expectPositiveInt(b.durationSeconds, 'durationSeconds', fail),
+        if (rw.buff !== undefined) {
+          const b = expectRecord(rw.buff, 'buff', fail);
+          // 整数倍率保证重伤与衰朽效率网格不被破坏。
+          const efficiencyRate = expectPositiveInt(
+            b.efficiencyRate,
+            'efficiencyRate',
+            fail,
+          );
+          if (efficiencyRate !== 2) fail('本期Buff倍率须为2');
+          reward.buff = {
+            efficiencyRate,
+            durationSeconds: expectPositiveInt(
+              b.durationSeconds,
+              'durationSeconds',
+              fail,
+            ),
+          };
+        }
+        if (Object.keys(reward).length === 0) fail('奖励不能为空');
+        return {
+          label: expectString(c.label, 'label', fail),
+          resultText: expectString(c.resultText, 'resultText', fail),
+          reward,
         };
-      }
-      if (Object.keys(reward).length === 0) fail('奖励不能为空');
+      });
+      if (choices.length !== 2) fail('必须恰好二选一');
       return {
-        label: expectString(c.label, 'label', fail),
-        resultText: expectString(c.resultText, 'resultText', fail),
-        reward,
+        id: expectString(e.id, 'id', fail),
+        title: expectString(e.title, 'title', fail),
+        text: expectString(e.text, 'text', fail),
+        choices,
       };
-    });
-    if (choices.length !== 2) fail('必须恰好二选一');
-    return {
-      id: expectString(e.id, 'id', fail),
-      title: expectString(e.title, 'title', fail),
-      text: expectString(e.text, 'text', fail),
-      choices,
-    };
-  });
+    },
+  );
   if (entries.length < 8 || new Set(entries.map((e) => e.id)).size !== entries.length)
     fail('至少8条且ID唯一');
   return deepFreeze({ intervalSeconds, maxPending, entries });
@@ -147,7 +159,7 @@ export function resolveEncounterChoice(
   }
   const granted = grantCultivation(
     next,
-    (choice.reward.cultivationPoints ?? 0) * CULTIVATION_MICROS_PER_POINT,
+    cultivationRewardMicro(next, choice.reward.cultivationPoints ?? 0),
   );
   next = granted.nextState;
   const { cultivationGainedMicro, layersAdvanced } = granted;
