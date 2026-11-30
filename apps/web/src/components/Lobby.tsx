@@ -1,4 +1,5 @@
-import { fmtInt, fmtCultivation } from '../lib/format';
+import { fmtInt, lifespanRemainingRatio } from '../lib/format';
+import { formatGameNumber } from '../utils/formatNumber';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   TITLES,
@@ -32,7 +33,7 @@ export const LOBBY_ENTRIES: {
   { id: 'beasts', name: '灵兽', icon: 'sub_beast' },
   { id: 'friends', name: '道友', icon: 'sub_companion' },
 ];
-export function SystemBar() {
+export function SystemBar({ hidden = false }: { hidden?: boolean }) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
     [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -40,7 +41,7 @@ export function SystemBar() {
     return () => clearInterval(t);
   }, []);
   return (
-    <header className="lobby-system">
+    <header className="lobby-system" hidden={hidden}>
       <div className="lobby-clock">
         <span
           className={`sync-dot ${status.online ? 'is-online' : ''}`}
@@ -72,59 +73,58 @@ export function Lobby() {
     [notice, setNotice] = useState('');
   const sect = player.sect.currentSectId && getSectConfig(player.sect.currentSectId),
     cap = player.lifespan.base + player.lifespan.bonusYears;
+  const cultivation = cultivationPoints(player.realm.cultivationMicro);
+  const cultivationCap = cultivationPoints(getCultivationStorageCap(player));
+  const stones = resourceUnits(player.resources.spiritStone);
+  const resources = [
+    ['spiritQi', '灵气储备', 'stat_spirit_qi.svg', player.spiritQi],
+    ['spiritStone', '灵石', 'stat_spirit_stone.svg', stones],
+    ['fate', '仙缘', 'stat_fate.png', player.immortalFate],
+    ['reputation', '声望', 'stat_reputation.png', player.reputation],
+  ] as const;
   const stats = [
-    {
-      id: 'realm',
-      name: '境界',
-      icon: '/assets/ui/stat_realm.png',
-      value: realmDisplayName(player),
-    },
-    {
-      id: 'lifespan',
-      name: '年龄',
-      icon: '/assets/ui/stat_lifespan.png',
-      value: `${player.age.toFixed(1)}岁`,
-      lifespanLimit: `${fmtInt(cap)}岁`,
-      warn: (cap - player.age) / cap < 0.15,
-    },
-    {
-      id: 'cultivation',
-      name: '修为',
-      tooltip: `${fmtInt(cultivationPoints(player.realm.cultivationMicro))} / ${fmtInt(cultivationPoints(getCultivationStorageCap(player)))}`,
-      icon: '/assets/ui/stat_cultivation.png',
-      value: `${fmtCultivation(cultivationPoints(player.realm.cultivationMicro))} / ${fmtCultivation(cultivationPoints(getCultivationStorageCap(player)))}`,
-      hint:
-        player.realm.cultivationMicro >= getCultivationStorageCap(player) * 0.9
-          ? player.realm.cultivationMicro >= getCultivationStorageCap(player)
-            ? '修为已蓄满，请尽快破境'
-            : '修为将蓄满，请尽快破境'
-          : undefined,
-    },
-    {
-      id: 'spiritQi',
-      name: '灵气储备',
-      tooltip: '用于升级灵根与功法',
-      icon: '/assets/ui/stat_spirit_qi.svg',
-      value: player.spiritQi.toLocaleString('zh-CN'),
-    },
-    {
-      id: 'spiritStone',
-      name: '灵石',
-      icon: '/assets/ui/stat_spirit_stone.svg',
-      value: fmtInt(resourceUnits(player.resources.spiritStone)),
-    },
-    {
-      id: 'fate',
-      name: '仙缘',
-      icon: '/assets/ui/stat_fate.png',
-      value: player.immortalFate.toLocaleString('zh-CN'),
-    },
-    {
-      id: 'reputation',
-      name: '声望',
-      icon: '/assets/ui/stat_reputation.png',
-      value: player.reputation.toLocaleString('zh-CN'),
-    },
+    [
+      {
+        id: 'realm',
+        name: '境界',
+        icon: 'stat_realm.png',
+        value: realmDisplayName(player),
+      },
+      {
+        id: 'age',
+        name: '年龄',
+        icon: 'stat_lifespan.png',
+        value: `${player.age.toFixed(1)} 岁`,
+      },
+      {
+        id: 'lifespan',
+        name: '寿元上限',
+        icon: 'stat_lifespan.png',
+        value: `${formatGameNumber(cap)} 岁`,
+        tooltip: `${fmtInt(cap)} 岁`,
+        warn: lifespanRemainingRatio(player.age, cap) < 0.15,
+      },
+      {
+        id: 'cultivation',
+        name: '修为',
+        icon: 'stat_cultivation.png',
+        tooltip: `${fmtInt(cultivation)} / ${fmtInt(cultivationCap)}`,
+        value: `${formatGameNumber(cultivation)} / ${formatGameNumber(cultivationCap)}`,
+        hint:
+          cultivation >= cultivationCap * 0.9
+            ? cultivation >= cultivationCap
+              ? '修为已蓄满，请尽快破境'
+              : '修为将蓄满，请尽快破境'
+            : undefined,
+      },
+    ],
+    resources.map(([id, name, icon, value]) => ({
+      id,
+      name,
+      icon,
+      value: formatGameNumber(value),
+      tooltip: id === 'spiritQi' ? `${fmtInt(value)} · 用于升级灵根与功法` : fmtInt(value),
+    })),
   ];
   const navigate = (id: TabId) => {
     if (id === 'skills')
@@ -147,52 +147,29 @@ export function Lobby() {
           称号
         </SealButton>
       </div>
-      <div className="lobby-stat-column lobby-stats-left">
-        {stats.slice(0, 4).map((s) => (
-          <div
-            className={`lobby-stat lobby-stat--${s.id}`}
-            data-stat={s.id}
-            key={s.name}
-            title={s.tooltip ?? s.hint}
-          >
-            <img src={s.icon} alt="" />
-            <div>
-              {s.id === 'lifespan' ? (
-                <div className="lobby-lifespan-pairs">
-                  <div>
-                    <span>年龄</span>
-                    <strong>{s.value}</strong>
-                  </div>
-                  <div>
-                    <span>寿元上限</span>
-                    <strong className={s.warn ? 'lifespan-warning' : ''}>
-                      {s.lifespanLimit}
-                    </strong>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <span>{s.name}</span>
-                  <strong>{s.value}</strong>
-                </>
-              )}
-              {s.hint && <small>{s.hint}</small>}
-            </div>
-          </div>
-        ))}
-      </div>
       <CultivationScene />
-      <div className="lobby-stat-column lobby-stats-right">
-        {stats.slice(4).map((s) => (
-          <div className={`lobby-stat lobby-stat--${s.id}`} data-stat={s.id} key={s.name}>
-            <img src={s.icon} alt="" />
-            <div>
-              <span>{s.name}</span>
-              <strong>{s.value}</strong>
+      {stats.map((column, index) => (
+        <div
+          key={index}
+          className={`lobby-stat-column lobby-stats-${index === 0 ? 'left' : 'right'}`}
+        >
+          {column.map((stat) => (
+            <div
+              className={`lobby-stat lobby-stat--${stat.id}${'warn' in stat && stat.warn ? ' is-warning' : ''}`}
+              data-stat={stat.id}
+              key={stat.id}
+              title={stat.tooltip}
+            >
+              <img src={`/assets/ui/${stat.icon}`} alt="" />
+              <div>
+                <span>{stat.name}</span>
+                <strong>{stat.value}</strong>
+                {'hint' in stat && stat.hint && <small>{stat.hint}</small>}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ))}
       <nav aria-label="主导航" className="lobby-navigation">
         <div className="lobby-primary">
           {LOBBY_ENTRIES.filter((e) => e.primary).map((e, i) => (

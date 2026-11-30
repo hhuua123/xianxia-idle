@@ -4,7 +4,7 @@ import { startOnlineSync } from './services/onlineBridge';
 import { syncClient } from './services/syncClient';
 import { useGameStore } from './stores/gameStore';
 import { startLocalClock } from './stores/localClock';
-import { FloatingTextLayer, ScrollCard, SealButton } from './components/game';
+import { FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
 import { OfflineReport, DevDebugger } from './components/LocalLoop';
 import { SystemBar, Lobby, LOBBY_ENTRIES } from './components/Lobby';
@@ -20,8 +20,6 @@ import { CompanionPanel } from './components/growth/PreservationPanels';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
-    case 'cave':
-      return <CavePage />;
     case 'sect':
       return <SectPage />;
     case 'map':
@@ -75,7 +73,7 @@ export default function App() {
   return (
     <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
-      {tab !== 'skills' && <SystemBar />}
+      <SystemBar hidden={tab === 'skills' || tab === 'cave'} />
       {message && (
         <p role="alert" className="lobby-storage-message">
           {message}
@@ -85,17 +83,17 @@ export default function App() {
         <Lobby />
       ) : (
         <section
-          className={tab === 'skills' ? 'lobby-subview gongfa-shell' : 'lobby-subview'}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
         >
           {tab === 'skills' ? (
             <GongfaPage backRef={back} />
+          ) : tab === 'cave' ? (
+            <CavePage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">
-                <SealButton ref={back} variant="ink" onClick={() => setTab('cultivate')}>
-                  返回大厅
-                </SealButton>
+                <GameBackButton ref={back} onClick={() => setTab('cultivate')} />
                 <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
                 <span>川国修仙录</span>
               </header>

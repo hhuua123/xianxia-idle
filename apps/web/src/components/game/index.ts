@@ -5,4 +5,6 @@ export * from './SealBadge';
 export * from './ScrollModal';
 export * from './FloatingTextLayer';
 
-export * from "./BattleReportModal";
+export * from './BattleReportModal';
+export * from './GameBackButton';
+export * from './GameNumber';

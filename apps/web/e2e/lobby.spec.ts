@@ -18,7 +18,7 @@ for (const width of [375, 1280])
       const header = page.locator('.lobby-system');
       expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      await expect(page.locator('.lobby-stat')).toHaveCount(7);
+      await expect(page.locator('.lobby-stat')).toHaveCount(8);
       await expect(page.locator('.lobby-plaque')).toHaveCount(4);
       await expect(page.locator('.lobby-token')).toHaveCount(6);
       await expect(page.getByRole('button', { name: /服用延寿丹/ })).toHaveCount(0);

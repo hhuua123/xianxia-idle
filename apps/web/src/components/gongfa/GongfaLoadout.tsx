@@ -1,3 +1,5 @@
+import { formatGameNumber } from '../../utils/formatNumber';
+import { GameNumber } from '../game/GameNumber';
 import { useRef, useState } from 'react';
 import {
   computeCombatStats,
@@ -42,7 +44,13 @@ function skillEffects(skill: SkillDef) {
   return [
     ...SKILL_CONFIG.statMeta.flatMap(({ id, name, percent }) =>
       skill.statBonuses[id]
-        ? [{ name, value: `+${fmtInt(skill.statBonuses[id]!)}${percent ? '%' : ''}` }]
+        ? [
+            {
+              name,
+              value: `+${percent ? fmtInt(skill.statBonuses[id]!) : formatGameNumber(skill.statBonuses[id]!)}${percent ? '%' : ''}`,
+              exact: `+${fmtInt(skill.statBonuses[id]!)}${percent ? '%' : ''}`,
+            },
+          ]
         : [],
     ),
     ...(skill.track === 'active'
@@ -105,7 +113,7 @@ export function GongfaLoadout({
   });
   const bonuses = SKILL_CONFIG.statMeta.flatMap(({ id, name, percent }) => {
     const delta = Math.floor(fullStats[id]) - Math.floor(baseStats[id]);
-    return delta > 0 ? [{ name, value: `+${fmtInt(delta)}${percent ? '%' : ''}` }] : [];
+    return delta > 0 ? [{ name, delta, percent }] : [];
   });
   const comparison = selected && (
     <dl className="gongfa-effects">
@@ -120,17 +128,29 @@ export function GongfaLoadout({
           </dd>
         </div>
       )}
-      {(cost === null ? effects : nextEffects).map((effect) => (
-        <div key={effect.name}>
-          <dt>{effect.name}</dt>
-          <dd>
-            {cost !== null && (
-              <>{effects.find(({ name }) => name === effect.name)?.value ?? '—'} → </>
-            )}
-            {effect.value}
-          </dd>
-        </div>
-      ))}
+      {(cost === null ? effects : nextEffects).map((effect) => {
+        const previous = effects.find(({ name }) => name === effect.name);
+        return (
+          <div key={effect.name}>
+            <dt>{effect.name}</dt>
+            <dd>
+              {cost !== null && (
+                <>
+                  <span
+                    title={previous && 'exact' in previous ? previous.exact : undefined}
+                  >
+                    {previous?.value ?? '—'}
+                  </span>{' '}
+                  →{' '}
+                </>
+              )}
+              <span title={'exact' in effect ? effect.exact : undefined}>
+                {effect.value}
+              </span>
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
   const select = (id: string) => {
@@ -272,9 +292,15 @@ export function GongfaLoadout({
                   </span>
                 </button>
                 <p className="gongfa-note">
-                  {skillEffects(scaleSkillDefinition(skill, rank))
-                    .map(({ name, value }) => `${name} ${value}`)
-                    .join(' · ')}
+                  {skillEffects(scaleSkillDefinition(skill, rank)).map((effect, index) => (
+                    <span key={effect.name}>
+                      {index > 0 && ' · '}
+                      {effect.name}{' '}
+                      <span title={'exact' in effect ? effect.exact : undefined}>
+                        {effect.value}
+                      </span>
+                    </span>
+                  ))}
                   {skill.track === 'origin' && (
                     <> · 修炼效率 ×{originEfficiencyAtLevel(player, skill.id, rank)}</>
                   )}
@@ -336,7 +362,8 @@ export function GongfaLoadout({
               {comparison}
               {cost !== null && (
                 <p className="gongfa-note">
-                  所需灵气 {fmtInt(cost)} · 灵气储备 {fmtInt(player.spiritQi)}
+                  所需灵气 <GameNumber value={cost} /> · 灵气储备{' '}
+                  <GameNumber value={player.spiritQi} />
                 </p>
               )}
               {selected.track === 'passive' && (
@@ -397,10 +424,16 @@ export function GongfaLoadout({
             <h3>修行总览</h3>
             <p className="gongfa-note">装配功法与道藏的常驻加成</p>
             <dl className="gongfa-effects">
-              {bonuses.map(({ name, value }) => (
+              {bonuses.map(({ name, delta, percent }) => (
                 <div key={name}>
                   <dt>{name}</dt>
-                  <dd>{value}</dd>
+                  <dd>
+                    {percent ? (
+                      `+${fmtInt(delta)}%`
+                    ) : (
+                      <GameNumber value={delta} prefix="+" />
+                    )}
+                  </dd>
                 </div>
               ))}
               <div>
@@ -482,10 +515,13 @@ export function GongfaLoadout({
               <>
                 {comparison}
                 <p>
-                  所需灵气 {fmtInt(cost)} · 灵气储备 {fmtInt(player.spiritQi)}
+                  所需灵气 <GameNumber value={cost} /> · 灵气储备{' '}
+                  <GameNumber value={player.spiritQi} />
                 </p>
                 {player.spiritQi < cost && (
-                  <p role="status">灵气不足，还需 {fmtInt(cost - player.spiritQi)}。</p>
+                  <p role="status">
+                    灵气不足，还需 <GameNumber value={cost - player.spiritQi} />。
+                  </p>
                 )}
                 <SealButton
                   variant="gold"

@@ -243,3 +243,31 @@ it.each([-1, 1000, 0.5])(
     expect(f.client.getSnapshot().message).toContain('回执异常');
   },
 );
+
+it('调配动作成组验证，失败时不写队列、不提交局部人员变更', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  const initial = f.player;
+  const before = f.memory.get(SESSION_KEY);
+  const actions = [
+    { kind: 'assign', facility: 'farm', amount: 6 },
+    { kind: 'assign', facility: 'forest', amount: 4 },
+  ];
+  expect(
+    f.client.queueBatch([...actions, { kind: 'assign', facility: 'mine', amount: 1 }])?.ok,
+  ).toBe(false);
+  expect(f.player).toBe(initial);
+  expect(f.memory.get(SESSION_KEY)).toBe(before);
+  const persist = f.storage.setItem;
+  f.storage.setItem = () => {
+    throw new Error('quota');
+  };
+  expect(f.client.queueBatch(actions)?.ok).toBe(false);
+  expect(f.player).toBe(initial);
+  expect(f.client.getSnapshot().pending).toBe(0);
+  f.storage.setItem = persist;
+  expect(f.client.queueBatch(actions)?.ok).toBe(true);
+  expect(f.player.caveServants).toMatchObject({ farm: 6, forest: 4 });
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual(actions);
+  expect(f.requests).toHaveLength(2);
+});

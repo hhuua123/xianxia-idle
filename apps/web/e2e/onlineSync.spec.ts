@@ -68,7 +68,10 @@ for (const width of [375, 1280]) {
       local,
     );
     await navigateTo(page, '洞府');
-    await page.getByRole('button', { name: '均衡发展', exact: true }).click();
+    const farm = page.getByRole('region', { name: '灵田详情' });
+    await farm.getByRole('button', { name: '灵田灵仆+1', exact: true }).click();
+    await farm.getByRole('button', { name: '确认派遣', exact: true }).click();
+    await page.getByRole('button', { name: '返回大厅', exact: true }).click();
     await expect(strip).toContainText('待存 1');
     await page.route('**/api/sync', (route) => route.abort());
     await saveOnline(page);
@@ -160,9 +163,12 @@ test('在线渡劫播放结束后等待真实回执，只提交一次并显示�
   const g = (
     'default' in sharedModule ? sharedModule.default : sharedModule
   ) as typeof sharedModule;
-  await expect(failure).toContainText(
-    `修为扣除 ${g.cultivationPoints(lost).toLocaleString('zh-CN')}`,
+  const exactLoss = g.cultivationPoints(lost).toLocaleString('zh-CN');
+  await expect(failure.getByText('修为扣除').locator('[title]')).toHaveAttribute(
+    'title',
+    exactLoss,
   );
+  await expect(failure.getByText('修为扣除')).toContainText('20.73万');
   await failure.getByRole('button', { name: '静心疗伤' }).click();
   await expect(failure).not.toBeVisible();
   expect(requests).toBe(1);

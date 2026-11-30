@@ -1,3 +1,4 @@
+import { GameNumber } from '../game/GameNumber';
 import { fmtMultiplier } from '../../lib/format';
 import { useState } from 'react';
 import {
@@ -88,8 +89,8 @@ export function PillWorkshop() {
         <ul>
           {plan.recipe.materials.map((m) => (
             <li key={m.materialId}>
-              {CRAFTING_CONFIG.materials.find((x) => x.id === m.materialId)?.name} {m.quantity}{' '}
-              · 持有 {getMaterialAmount(p, m.materialId)}
+              {CRAFTING_CONFIG.materials.find((x) => x.id === m.materialId)?.name}{' '}
+              {m.quantity} · 持有 {getMaterialAmount(p, m.materialId)}
             </li>
           ))}
         </ul>
@@ -191,8 +192,8 @@ export function ArtifactPanel() {
           </div>
           {!gear.length && <p className="sect-intro">暂无淘汰装备，可先以玄铁温养。</p>}
           <p className="sect-meta">
-            玄铁持有 {Math.floor(resourceUnits(p.resources.iron))} · 已选 {iron} · 预计器灵经验
-            +{exp}
+            玄铁持有 <GameNumber value={resourceUnits(p.resources.iron)} /> · 已选 {iron} ·
+            预计器灵经验 +{exp}
           </p>
           <div className="map-action-row">
             {CRAFTING_CONFIG.artifact.ironPresets.map((n) => (
@@ -270,7 +271,15 @@ export function GearWorkshop() {
                 </h3>
                 <p className="sect-meta">
                   强化 +{gear?.enhanceLevel ?? 0}
-                  {cost ? ` · 玄铁 ${cost.iron} / 灵石 ${cost.spiritStone}` : ' · 无可用强化'}
+                  {cost ? (
+                    <>
+                      {' '}
+                      · 玄铁 <GameNumber value={cost.iron} /> / 灵石{' '}
+                      <GameNumber value={cost.spiritStone} />
+                    </>
+                  ) : (
+                    ' · 无可用强化'
+                  )}
                 </p>
                 <SealButton
                   variant="jade"
@@ -337,7 +346,7 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
               <div>
                 <h3>{m.name}</h3>
                 <p className="sect-meta">
-                  可用 {amount} ·{' '}
+                  可用 <GameNumber value={amount} /> ·{' '}
                   {mode === 'refine'
                     ? `${m.refineRatio} → ${getItemConfig(m.outputItemId!)?.name}`
                     : `每份贡献 +${m.contributionPerUnit}`}

@@ -4,6 +4,7 @@ export interface JadeProgressBarProps {
   variant?: 'jade' | 'cinnabar' | 'gold';
   label?: string;
   valueText?: string;
+  valueTitle?: string;
   className?: string;
 }
 export function JadeProgressBar({
@@ -11,6 +12,7 @@ export function JadeProgressBar({
   variant = 'jade',
   label,
   valueText,
+  valueTitle,
   className = '',
 }: JadeProgressBarProps) {
   const id = useId(),
@@ -20,10 +22,11 @@ export function JadeProgressBar({
       {(label || valueText) && (
         <div className="jade-progress-caption">
           <span id={id}>{label}</span>
-          <span>{valueText}</span>
+          <span title={valueTitle}>{valueText}</span>
         </div>
       )}
       <div
+        title={valueTitle}
         className="jade-progress-track"
         role="progressbar"
         aria-label={label || '进度'}

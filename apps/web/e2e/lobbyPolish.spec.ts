@@ -41,13 +41,17 @@ for (const width of [375, 1280])
       await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
       await seed(page, p, dark);
       await page.goto('/');
-      await expect(page.locator('[data-stat=lifespan]')).toContainText('年龄');
+      await expect(page.locator('[data-stat=age]')).toContainText('年龄');
       await expect(page.locator('[data-stat=lifespan]')).toContainText('寿元上限');
       await expect(page.locator('[data-stat=spiritQi]')).toHaveAttribute(
         'title',
-        '用于升级灵根与功法',
+        /用于升级灵根与功法/,
       );
-      await expect(page.locator('[data-stat=spiritStone] strong')).toHaveText('12,345');
+      await expect(page.locator('[data-stat=spiritStone] strong')).toHaveText('1.23万');
+      await expect(page.locator('[data-stat=spiritStone]')).toHaveAttribute(
+        'title',
+        '12,345',
+      );
       await expect(page.locator('[data-stat=cultivation]')).not.toContainText('×');
       await expect(page.locator('[data-stat=cultivation] small')).toHaveCount(0);
       await expect(

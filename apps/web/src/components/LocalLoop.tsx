@@ -8,7 +8,14 @@ import {
   LONGEVITY_PILLS,
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
-import { SealButton, ScrollModal, ScrollCard, SealBadge, floatText } from './game';
+import {
+  SealButton,
+  ScrollModal,
+  ScrollCard,
+  SealBadge,
+  GameNumber,
+  floatText,
+} from './game';
 
 export function EncounterEntry() {
   const pending = useGameStore((s) => s.player.encounter.pending),
@@ -126,12 +133,10 @@ export function OfflineReport() {
             {[
               [
                 '修为增量',
-                Math.floor(
-                  cultivationPoints(summary.cultivationAppliedMicro),
-                ).toLocaleString('zh-CN'),
+                <GameNumber value={cultivationPoints(summary.cultivationAppliedMicro)} />,
               ],
               ['自动突破', `${summary.layersAdvanced} 层`],
-              ['灵气入账', summary.qiGained.toFixed(0)],
+              ['灵气入账', <GameNumber value={summary.qiGained} />],
               ['消耗寿元', `${summary.lifespanConsumedYears.toFixed(2)} 年`],
               ['剩余寿元', `${summary.lifespanRemainingYears.toFixed(2)} 年`],
               ['新触发奇遇', `${summary.newEncounterCount} 条`],
@@ -143,10 +148,10 @@ export function OfflineReport() {
                   herb: '灵草',
                   rawOre: '原石',
                 }[id],
-                resourceUnits(summary.resourcesGainedMicro[id]).toFixed(2),
+                <GameNumber value={resourceUnits(summary.resourcesGainedMicro[id])} />,
               ]),
             ].map(([label, value]) => (
-              <div key={label}>
+              <div key={String(label)}>
                 <dt className="text-xs text-[var(--text-secondary)]">{label}</dt>
                 <dd className="mt-1">{value}</dd>
               </div>

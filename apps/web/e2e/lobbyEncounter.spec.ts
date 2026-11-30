@@ -52,7 +52,7 @@ for (const count of [1, 3])
         });
         await expect(entry).toBeVisible();
         await expect(page.locator('html')).toHaveClass(dark ? /dark/ : /^(?!.*dark)/);
-        await expect(page.locator('.lobby-stat')).toHaveCount(7);
+        await expect(page.locator('.lobby-stat')).toHaveCount(8);
         await expect(page.locator('.scene-controls > button')).toHaveCount(1);
         const rect = (await entry.boundingBox())!;
         expect(rect.x).toBeGreaterThanOrEqual(0);

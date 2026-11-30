@@ -415,7 +415,17 @@
   border-radius: 0.25rem;
   background: color-mix(in srgb, var(--gongfa-paper) 94%, transparent);
 }
-.arena-status > strong {
+.arena-status-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+.arena-status-heading > span {
+  color: var(--accent-gold);
+  font-size: 0.72rem;
+}
+.arena-status-heading > strong {
   font-size: 0.82rem;
 }
 .arena-status .jade-progress-caption {

@@ -1,3 +1,5 @@
+import { fmtInt } from '../../lib/format';
+import { formatGameNumber } from '../../utils/formatNumber';
 import { useState, type CSSProperties } from 'react';
 import {
   getCultivationPerRound,
@@ -9,6 +11,7 @@ import {
 import { JadeProgressBar } from './JadeProgressBar';
 function Round({ player }: { player: PlayerState }) {
   const [start] = useState(player.cultivationRoundProgressSec);
+  const rate = getCultivationPerRound(player);
   const capped = player.realm.cultivationMicro >= getCultivationStorageCap(player);
   return (
     <div
@@ -23,7 +26,8 @@ function Round({ player }: { player: PlayerState }) {
     >
       <JadeProgressBar
         label={capped ? '修为已蓄满' : `修炼中 · ${TIME.cultivationRoundSeconds}秒一轮`}
-        valueText={`+${getCultivationPerRound(player).toLocaleString('zh-CN')} / 轮`}
+        valueText={`+${formatGameNumber(rate)} / 轮`}
+        valueTitle={`+${fmtInt(rate)} / 轮`}
         ratio={
           capped ? 1 : player.cultivationRoundProgressSec / TIME.cultivationRoundSeconds
         }

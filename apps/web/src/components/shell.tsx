@@ -1,9 +1,9 @@
 import { CycleHud } from './events/WorldPanels';
 import { useGameStore } from '../stores/gameStore';
-import { fmtInt, fmtUnits, lifespanRemainingRatio } from '../lib/format';
+import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 import { RESOURCE_MICROS_PER_UNIT, type PlayerState } from '@xianxia/shared';
 import { getRealmConfig } from '@xianxia/shared';
-import { JadeProgressBar, SealButton } from './game';
+import { JadeProgressBar, SealButton, GameNumber } from './game';
 import { Icon } from './ui';
 export function realmDisplayName(state: Pick<PlayerState, 'realm'>): string {
   const realm = getRealmConfig(state.realm.realmId),
@@ -12,10 +12,6 @@ export function realmDisplayName(state: Pick<PlayerState, 'realm'>): string {
     ? realm.name
     : `${realm.name}·${period} 第 ${state.realm.layer} 层`;
 }
-const hudNumber = new Intl.NumberFormat('zh-CN', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
 export function StatusBar() {
   const player = useGameStore((s) => s.player),
     isDark = useGameStore((s) => s.isDark),
@@ -33,18 +29,14 @@ export function StatusBar() {
           <Icon src="/assets/icons/item_spirit_stone.png" alt="" />
           <div>
             <small>灵石</small>
-            <span title={fmtUnits(player.resources.spiritStone, RESOURCE_MICROS_PER_UNIT)}>
-              {hudNumber.format(
-                Math.floor(player.resources.spiritStone / RESOURCE_MICROS_PER_UNIT),
-              )}
-            </span>
+            <GameNumber value={player.resources.spiritStone / RESOURCE_MICROS_PER_UNIT} />
           </div>
         </div>
         <div className="hud-resource">
           <Icon src="/assets/icons/spirit_array.png" alt="" />
           <div>
-            <small>灵气</small>
-            <span title={fmtInt(player.spiritQi)}>{hudNumber.format(player.spiritQi)}</span>
+            <small>灵气储备</small>
+            <GameNumber value={player.spiritQi} />
           </div>
         </div>
         <SealButton variant="ink" aria-label="切换昼夜主题" onClick={toggle}>

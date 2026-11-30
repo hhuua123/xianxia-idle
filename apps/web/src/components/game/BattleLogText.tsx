@@ -1,0 +1,27 @@
+import { GameNumber } from './GameNumber';
+
+// Only current engine quantity phrases are formatted. Names, rounds and buff durations stay literal.
+const amounts =
+  /(?:回神 \+|神识 \+|护盾吸收 |护盾 |受创 |生命恢复 )(\d+(?:\.\d+)?)(?=，|。|$)/g;
+
+export function BattleLogText({ text }: { text: string }) {
+  let cursor = 0;
+  const parts = Array.from(text.matchAll(amounts), ({ 0: match, 1: amount, index }) => {
+    // The match includes its label, so only swap out the trailing number.
+    const at = index + match.length - amount.length;
+    const label = text.slice(cursor, at);
+    cursor = at + amount.length;
+    return (
+      <span key={index}>
+        {label}
+        <GameNumber value={Number(amount)} />
+      </span>
+    );
+  });
+  return (
+    <>
+      {parts}
+      {text.slice(cursor)}
+    </>
+  );
+}

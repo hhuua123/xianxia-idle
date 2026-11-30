@@ -1,3 +1,4 @@
+import { GameNumber } from '../game/GameNumber';
 import { useState } from 'react';
 import {
   getWorldCycleStatus,
@@ -26,13 +27,17 @@ import {
   floatText,
 } from '../game';
 function rewardText(r: MapReward) {
+  if (!r.spiritStones && !r.items.length) return '攀登进度与每日俸禄提升';
   return (
-    [
-      r.spiritStones ? `${r.spiritStones} 灵石` : '',
-      ...r.items.map((i) => `${getItemConfig(i.itemId)?.name} ×${i.quantity}`),
-    ]
-      .filter(Boolean)
-      .join(' · ') || '攀登进度与每日俸禄提升'
+    <>
+      {r.spiritStones > 0 && <GameNumber value={r.spiritStones} suffix=" 灵石" />}
+      {r.items.map((item, index) => (
+        <span key={item.itemId}>
+          {(r.spiritStones > 0 || index > 0) && ' · '}
+          {getItemConfig(item.itemId)?.name} ×{item.quantity}
+        </span>
+      ))}
+    </>
   );
 }
 function useWorldAction() {
@@ -119,7 +124,8 @@ export function FairPanel() {
                   {getItemConfig(g.itemId)?.name} ×{g.quantity}
                 </h3>
                 <p>
-                  {g.price} 灵石 · 每期限 {g.limit} 份{active ? ` · 已购 ${count}` : ''}
+                  <GameNumber value={g.price} suffix=" 灵石" /> · 每期限 {g.limit} 份
+                  {active ? ` · 已购 ${count}` : ''}
                 </p>
               </div>
               <SealButton
@@ -186,10 +192,16 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
           <SealButton
             className="w-full mt-4"
             variant="gold"
-            disabled={!progress || p.trials.wendingLastRewardDay >= p.stamina.lastResetDayKey}
+            disabled={
+              !progress || p.trials.wendingLastRewardDay >= p.stamina.lastResetDayKey
+            }
             onClick={() => run({ type: 'towerSalary' })}
           >
-            领取问鼎俸禄 · {progress * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor} 灵石
+            领取问鼎俸禄 ·{' '}
+            <GameNumber
+              value={progress * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor}
+              suffix=" 灵石"
+            />
           </SealButton>
         )}
         <ul className="event-trial-list">
@@ -307,12 +319,22 @@ export function PortalPanel() {
         onClose={() => setOpen(false)}
       >
         <p className="mud-flavor">
-          {p.trials.dajinPortalReady
-            ? c.preview
-            : `荐书映入阵心，问鼎之光相应。投入 ${c.spiritStoneCost} 灵石，完成古阵筹备。荐书保留，当前仍在川国。`}
+          {p.trials.dajinPortalReady ? (
+            c.preview
+          ) : (
+            <>
+              荐书映入阵心，问鼎之光相应。投入{' '}
+              <GameNumber value={c.spiritStoneCost} suffix=" 灵石" />
+              ，完成古阵筹备。荐书保留，当前仍在川国。
+            </>
+          )}
         </p>
         {!p.trials.dajinPortalReady && (
-          <SealButton variant="gold" className="w-full" onClick={() => run({ type: 'portal' })}>
+          <SealButton
+            variant="gold"
+            className="w-full"
+            onClick={() => run({ type: 'portal' })}
+          >
             确认启阵
           </SealButton>
         )}

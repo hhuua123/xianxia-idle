@@ -1,3 +1,4 @@
+import { GameNumber } from '../components/game/GameNumber';
 import { useState } from 'react';
 import { MAP_CONFIG, getItemConfig, getSectConfig, resourceUnits } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
@@ -50,16 +51,14 @@ export function MarketPage() {
         <ScrollCard>
           <h2>天川坊市</h2>
           <p className="sect-intro">
-            灵石{' '}
-            {Math.floor(resourceUnits(player.resources.spiritStone)).toLocaleString(
-              'zh-CN',
-            )}
+            灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)} />
           </p>
           <ul className="map-city-goods">
             {MAP_CONFIG.cityShop.map((g) => (
               <li key={g.itemId}>
                 <span>
-                  {getItemConfig(g.itemId)?.name} · {g.price} 灵石
+                  {getItemConfig(g.itemId)?.name} ·{' '}
+                  <GameNumber value={g.price} suffix=" 灵石" />
                 </span>
                 <SealButton
                   onClick={() => {

@@ -31,6 +31,7 @@ export interface SyncView {
   username: string;
   message: string;
   pending: number;
+  caveAssignmentsPending: boolean;
   authenticated: boolean;
   needsReauth: boolean;
 }
@@ -54,6 +55,7 @@ export class SyncClient {
     username: '',
     message: '本地单机',
     pending: 0,
+    caveAssignmentsPending: false,
     authenticated: false,
     needsReauth: false,
   };
@@ -126,6 +128,8 @@ export class SyncClient {
       online: !!this.session,
       username: this.session?.user.username ?? '',
       pending: this.session?.pendingActions.length ?? 0,
+      caveAssignmentsPending:
+        this.session?.pendingActions.some((action) => action.kind === 'assign') ?? false,
       ...patch,
     };
     for (const f of this.listeners) f();
@@ -226,43 +230,60 @@ export class SyncClient {
     this.serverEpoch = 0;
     this.retryFailures = 0;
     this.nextAutoSyncAt = 0;
-    this.notify({ authenticated: false, needsReauth: false, message: '本地单机', busy: false });
+    this.notify({
+      authenticated: false,
+      needsReauth: false,
+      message: '本地单机',
+      busy: false,
+    });
     this.ports?.local();
   }
   queue(raw: unknown): { ok: boolean; message: string; pending?: boolean } | undefined {
+    return this.queueBatch([raw]);
+  }
+  queueBatch(
+    raw: readonly unknown[],
+  ): { ok: boolean; message: string; pending?: boolean } | undefined {
     if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
     if (!this.view.authenticated) return { ok: false, message: '请先恢复登录与权威存档' };
     if (this.flight || this.session.pendingActions.some(requiresImmediateSync))
       return { ok: false, message: '正在确认上一笔操作，请稍候' };
-    const parsed = clientActionSchema.safeParse(raw);
-    if (!parsed.success) return { ok: false, message: '操作参数无效' };
-    const a = parsed.data;
-    if (this.session.pendingActions.length >= 100)
-      return { ok: false, message: '待同步操作已满，请先手动保存' };
-    let preview: PlayerState | undefined;
-    if (!requiresImmediateSync(a) && this.ports) {
-      const r = replayAction(this.ports.getPlayer(), a, {
-        keyLow: 0,
-        keyHigh: 0,
-      });
-      if (!r.ok) return { ok: false, message: '条件不足，操作未加入队列' };
-      preview = r.nextState;
+    const actions: ClientAction[] = [];
+    for (const input of raw) {
+      const parsed = clientActionSchema.safeParse(input);
+      if (!parsed.success) return { ok: false, message: '操作参数无效' };
+      actions.push(parsed.data);
     }
-    this.session.pendingActions.push(a);
+    const immediate = actions.some(requiresImmediateSync);
+    if (!actions.length || (immediate && actions.length !== 1))
+      return { ok: false, message: '操作参数无效' };
+    const queue = this.session.pendingActions;
+    const previousLength = queue.length;
+    if (previousLength + actions.length > 100)
+      return { ok: false, message: '待同步操作已满，请先手动保存' };
+    let preview = immediate ? undefined : this.ports?.getPlayer();
+    if (preview) {
+      for (const action of actions) {
+        const result = replayAction(preview, action, { keyLow: 0, keyHigh: 0 });
+        if (!result.ok) return { ok: false, message: '条件不足，操作未加入队列' };
+        preview = result.nextState;
+      }
+    }
+    queue.push(...actions);
     try {
       this.persist();
     } catch {
-      this.session.pendingActions.pop();
+      queue.length = previousLength;
       return { ok: false, message: '无法保存操作队列，请检查浏览器存储' };
     }
     if (preview) this.ports?.apply(preview);
     this.notify({ message: '待同步' });
-    if (requiresImmediateSync(a)) void this.syncNow();
+    if (immediate) void this.syncNow();
     return {
       ok: true,
       pending: true,
-      message: requiresImmediateSync(a) ? '已提交，等待天道回执' : '已记录，将随下次同步保存',
+      message: immediate ? '已提交，等待天道回执' : '已记录，将随下次同步保存',
     };
   }
   syncNow = (): Promise<void> => {

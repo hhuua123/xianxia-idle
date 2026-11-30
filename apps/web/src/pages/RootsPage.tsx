@@ -1,3 +1,5 @@
+import { formatGameNumber } from '../utils/formatNumber';
+import { GameNumber } from '../components/game/GameNumber';
 /** 灵根页：五行灵根升级、先天亲和标签、五行共鸣与聚灵阵蓄水池（GDD §3）
  *
  * 复审 B3：费用/品阶/折扣/可升级性一律消费共享层 getSpiritRootUpgradePlan
@@ -67,12 +69,13 @@ export function RootsPage() {
                 聚灵法阵 · 第 {player.spiritArrayLevel} 重
               </h3>
               <span className="tabular-nums text-xs text-[var(--text-secondary)]">
-                每 5 秒 +{arrayConfig.qiPerSecond * 5} 灵气
+                每 5 秒 +<GameNumber value={arrayConfig.qiPerSecond * 5} /> 灵气
               </span>
             </div>
             <JadeProgressBar
               label="灵气蓄水池"
-              valueText={`${fmtInt(player.spiritQi)} / ${fmtInt(arrayConfig.poolCapacity)}`}
+              valueText={`${formatGameNumber(player.spiritQi)} / ${formatGameNumber(arrayConfig.poolCapacity)}`}
+              valueTitle={`${fmtInt(player.spiritQi)} / ${fmtInt(arrayConfig.poolCapacity)}`}
               ratio={player.spiritQi / arrayConfig.poolCapacity}
             />
             <p className="mt-1 text-[10px] text-[var(--text-secondary)]">
@@ -82,9 +85,15 @@ export function RootsPage() {
         </div>
         <div className="mt-3 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[var(--text-secondary)]">
-            {nextArray
-              ? `升级需：灵木 ${nextArray.wood} · 玄铁 ${nextArray.iron} · 灵草 ${nextArray.herb}`
-              : '已至当前极致，静待大晋之机'}
+            {nextArray ? (
+              <>
+                升级需灵木 <GameNumber value={nextArray.wood} /> · 玄铁{' '}
+                <GameNumber value={nextArray.iron} /> · 灵草{' '}
+                <GameNumber value={nextArray.herb} />
+              </>
+            ) : (
+              '已至当前极致，静待大晋之机'
+            )}
           </p>
           {nextArray && (
             <SealButton
@@ -215,7 +224,11 @@ export function RootsPage() {
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="tabular-nums text-xs text-[var(--text-secondary)]">
-                      {plan.atMaxStage ? '圆满' : `${plan.qiCost} 灵气`}
+                      {plan.atMaxStage ? (
+                        '圆满'
+                      ) : (
+                        <GameNumber value={plan.qiCost} suffix=" 灵气" />
+                      )}
                     </p>
                     <SealButton
                       variant="ink"

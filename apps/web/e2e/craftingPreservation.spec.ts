@@ -101,7 +101,8 @@ for (const width of [375, 1280]) {
       });
     }
     await nav(page, '洞府');
-    await btn(page, '灵材提纯（十合一）').click();
+    await btn(page, '精炼工坊').click();
+    await btn(page, '灵材提纯').click();
     await btn(page, '提纯玄铁一份').click();
     expect(
       (await saved(page)).inventory.find((i) => i.itemId === 'refined_iron')?.quantity,

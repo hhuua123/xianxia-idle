@@ -48,7 +48,9 @@ h2,
 .lobby-stat-column {
   width: 220px;
   top: 15%;
-  gap: 12px;
+  gap: 9px;
+  grid-template-rows: 56px 44px 44px auto;
+  align-items: start;
 }
 .lobby-stat span {
   font-family: var(--font-ui);
@@ -70,18 +72,6 @@ h2,
 }
 .lobby-stat--cultivation strong {
   font-variant-numeric: tabular-nums;
-}
-.lobby-lifespan-pairs > div {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  white-space: nowrap;
-}
-.lobby-lifespan-pairs > div + div {
-  margin-top: 4px;
-}
-.lifespan-warning {
-  color: var(--accent-cinnabar);
 }
 .lobby-stat small {
   font-family: var(--font-ui);
@@ -170,16 +160,16 @@ h2,
     font-size: 18px;
   }
   .lobby-stat-column {
-    width: 136px;
-    top: 110px;
+    width: min(38%, 136px);
+    top: 106px;
     gap: 3px;
+    grid-template-rows: 52px 34px 34px auto;
   }
   .lobby-stats-left {
     left: 10px;
   }
   .lobby-stats-right {
     right: 10px;
-    width: 96px;
   }
   .lobby-stat strong {
     font-size: 14px;
@@ -192,17 +182,8 @@ h2,
     font-size: 16px;
     line-height: 1.2;
   }
-  .lobby-lifespan-pairs > div {
-    gap: 4px;
-  }
-  .lobby-lifespan-pairs strong {
-    font-size: 13px;
-  }
-  .lobby-lifespan-pairs > div + div {
-    margin-top: 3px;
-  }
   .lobby:has(.scene-encounter .encounter-beacon:not(:disabled)) .lobby-stat-column {
-    top: 132px;
+    top: 134px;
     gap: 3px;
   }
   .lobby-stat small {
