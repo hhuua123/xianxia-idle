@@ -1,240 +1,494 @@
-import { MaterialPanel } from '../components/growth/PreservationPanels';
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import {
   CAVE_FACILITIES,
-  CAVE_PRESETS,
   CAVE_SERVANTS_TOTAL_MAX,
-  getFoodNetMicroPerSecond,
-  getFacilityUpgradePlan,
   facilityFoodMicroPerSecond,
+  getFacilityConfig,
+  getFacilityUpgradePlan,
+  getFoodNetMicroPerSecond,
   resourceUnits,
+  refineRawOre,
+  type CaveFacilityId,
+  type PlayerState,
+  type SyncResponse,
 } from '@xianxia/shared';
+import { MaterialPanel } from '../components/growth/PreservationPanels';
 import { useGameStore } from '../stores/gameStore';
 import {
+  GameBackButton,
+  GameNumber,
   SealButton,
-  ScrollCard,
-  ScrollModal,
   SealBadge,
-  JadeProgressBar,
+  ScrollModal,
   floatText,
 } from '../components/game';
-import { Icon } from '../components/ui';
+import { assignedServants, sameAssignments } from '../lib/caveDispatch';
+import {
+  CaveDispatchModal,
+  CAVE_RESOURCE_NAMES,
+  hourly,
+  ServantStepper,
+} from '../components/cave/CaveDispatchModal';
+import { syncClient } from '../services/syncClient';
+import './cave.css';
 
-const names: Record<string, string> = {
-  food: '灵粮',
-  wood: '灵木',
-  iron: '玄铁',
-  herb: '灵草',
-  rawOre: '原石',
-  spiritStone: '灵石',
-};
-export function CavePage() {
-  const store = useGameStore(),
-    player = store.player;
-  const [message, setMessage] = useState('');
-  const [refinement, setRefinement] = useState('');
-  const [refineView, setRefineView] = useState<'ore' | 'materials'>('ore');
-  const used = Object.values(player.caveServants).reduce((a, b) => a + b, 0);
-  const idle = CAVE_SERVANTS_TOTAL_MAX - used,
-    net = getFoodNetMicroPerSecond(player);
+const landmarks = {
+  farm: [22, 76],
+  forest: [20, 46],
+  mine: [86, 37],
+  garden: [53, 71],
+  vein: [67, 51],
+} satisfies Record<CaveFacilityId, [number, number]>;
+const resourceSources = { wood: 'forest', iron: 'mine', herb: 'garden' } as const;
+const resourceIds = ['food', 'wood', 'iron', 'herb', 'rawOre', 'spiritStone'] as const;
+type View = 'estate' | 'workshop';
+type Refinement = NonNullable<ReturnType<typeof refineRawOre>['detail']>;
+
+function isRefinement(result: unknown): result is Refinement {
   return (
-    <div className="space-y-5 tabular-nums">
-      <div className="game-page-title">
-        <h1 className="font-title text-xl font-semibold">洞府经营</h1>
-        <span className="text-sm text-[var(--text-secondary)]">
-          闲置灵仆 {idle} / {CAVE_SERVANTS_TOTAL_MAX}
-        </span>
+    !!result &&
+    typeof result === 'object' &&
+    'rawOreConsumed' in result &&
+    typeof result.rawOreConsumed === 'number' &&
+    'marrowCount' in result &&
+    typeof result.marrowCount === 'number' &&
+    'spiritStonesGained' in result &&
+    typeof result.spiritStonesGained === 'number' &&
+    'spiritStonesFromMarrow' in result &&
+    typeof result.spiritStonesFromMarrow === 'number'
+  );
+}
+
+function FacilityPanel({
+  player,
+  id,
+  onJump,
+  onNotice,
+}: {
+  player: PlayerState;
+  id: CaveFacilityId;
+  onJump: (id: CaveFacilityId) => void;
+  onNotice: (message: string) => void;
+}) {
+  const facility = getFacilityConfig(id);
+  const plan = getFacilityUpgradePlan(player, id);
+  const { maxServants } = facility;
+  const [draft, setDraft] = useState<{
+    baseline: PlayerState['caveServants'];
+    amount: number;
+  } | null>(null);
+  const current = player.caveServants[id];
+  const fresh = draft && sameAssignments(draft.baseline, player.caveServants);
+  const amount = fresh ? draft.amount : current;
+  const idle = CAVE_SERVANTS_TOTAL_MAX - assignedServants(player.caveServants);
+  const halted = player.caveHalted && id !== 'farm';
+  const foodPerServant = hourly(facilityFoodMicroPerSecond(facility));
+  return (
+    <section className="cave-panel" aria-label={`${facility.name}详情`}>
+      <header>
+        <h2>{facility.name}</h2>
+        <SealBadge variant={halted ? 'cinnabar' : 'jade'}>
+          {plan.level} 级{halted ? ' · 缺粮停产' : ''}
+        </SealBadge>
+      </header>
+      <p className="cave-muted">{facility.description}</p>
+      <div className="cave-panel-section">
+        <h3>驻守灵仆</h3>
+        <ServantStepper
+          name={facility.name}
+          value={amount}
+          max={maxServants}
+          limit={Math.min(maxServants, current + idle)}
+          onChange={(value) => setDraft({ baseline: player.caveServants, amount: value })}
+        />
+        <SealButton
+          className="w-full"
+          disabled={!fresh || amount === current}
+          onClick={() => {
+            if (!draft) return;
+            const result = useGameStore.getState().dispatchServants(draft.baseline, {
+              ...draft.baseline,
+              [id]: draft.amount,
+            });
+            if (result.ok) setDraft(null);
+            onNotice(result.message);
+          }}
+        >
+          确认派遣
+        </SealButton>
       </div>
-      <ScrollCard variant="jade">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <span>灵粮 {resourceUnits(player.resources.food).toFixed(1)}</span>
-          <span
-            className={net < 0 ? 'text-[var(--accent-cinnabar)]' : 'text-[var(--accent-jade)]'}
-          >
-            净产速 {resourceUnits(net * 3600).toFixed(1)} / 小时
-          </span>
+      <dl className="cave-rates">
+        <div>
+          <dt>当前{CAVE_RESOURCE_NAMES[facility.output]}产出</dt>
+          <dd>
+            <GameNumber
+              value={halted ? 0 : hourly(plan.outputMicroPerSecond)}
+              suffix=" / 时"
+            />
+          </dd>
         </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-          {(['wood', 'iron', 'herb', 'rawOre', 'spiritStone'] as const).map((id) => (
-            <div key={id} className="flex items-center gap-2">
-              {['herb', 'rawOre', 'spiritStone'].includes(id) && (
-                <Icon
-                  src={`/assets/icons/${{ herb: 'item_herb', rawOre: 'item_raw_ore', spiritStone: 'item_spirit_stone' }[id as 'herb' | 'rawOre' | 'spiritStone']}.png`}
-                  alt=""
-                  className="h-7 w-7 shrink-0"
-                />
+        <div>
+          <dt>当前耗粮</dt>
+          <dd>
+            <GameNumber value={halted ? 0 : foodPerServant * current} suffix=" / 时" />
+          </dd>
+        </div>
+        <div>
+          <dt>满负荷耗粮</dt>
+          <dd>
+            <GameNumber value={foodPerServant * maxServants} suffix=" / 时" />
+          </dd>
+        </div>
+      </dl>
+      <div className="cave-panel-section">
+        <h3>{plan.upgrade ? `升至 ${plan.upgrade.level} 级` : '设施已满级'}</h3>
+        {plan.upgrade && (
+          <>
+            <ul className="cave-materials">
+              {Object.entries(plan.upgrade.cost).map(([key, needed]) => {
+                const resource = key as keyof typeof CAVE_RESOURCE_NAMES;
+                const available = resourceUnits(player.resources[resource]);
+                const shortfall = Math.max(0, Math.ceil(needed - available));
+                const source = resourceSources[resource as keyof typeof resourceSources];
+                return (
+                  <li key={key}>
+                    <span>
+                      {CAVE_RESOURCE_NAMES[resource]} <GameNumber value={available} /> /{' '}
+                      <GameNumber value={needed} />
+                    </span>
+                    {shortfall > 0 && (
+                      <span className="cave-shortage">
+                        缺 <GameNumber value={shortfall} />
+                      </span>
+                    )}
+                    {shortfall > 0 && source && source !== id && (
+                      <button
+                        className="cave-jump"
+                        type="button"
+                        onClick={() => onJump(source)}
+                      >
+                        前往{getFacilityConfig(source).name}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <SealButton
+              className="w-full"
+              disabled={!plan.affordable}
+              onClick={() => {
+                onNotice(useGameStore.getState().upgradeFacility(id));
+                if (useGameStore.getState().player.caveFacilityLevels[id] > plan.level)
+                  floatText(`${facility.name}升阶`, 'gold');
+              }}
+            >
+              升阶设施
+            </SealButton>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
+  const player = useGameStore((s) => s.player);
+  const setTab = useGameStore((s) => s.setActiveTab);
+  const dispatch = useGameStore((s) => s.dispatchServants);
+  const [view, setView] = useState<View>('estate');
+  const [facility, setFacility] = useState<CaveFacilityId>('farm');
+  const [refineView, setRefineView] = useState<'ore' | 'materials'>('ore');
+  const [dispatchOpen, setDispatchOpen] = useState(false);
+  const dispatchButton = useRef<HTMLButtonElement>(null);
+  const restoreDispatchFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!dispatchOpen && restoreDispatchFocus.current) {
+      dispatchButton.current?.focus();
+      restoreDispatchFocus.current = false;
+    }
+  }, [dispatchOpen]);
+  const [refinement, setRefinement] = useState<Refinement | null>(null);
+  const [refining, setRefining] = useState(false);
+  const waitingOre = useRef(false);
+  const [notice, setNotice] = useState('');
+  const main = useRef<HTMLDivElement>(null);
+  const landmarkRefs = useRef<Partial<Record<CaveFacilityId, HTMLButtonElement | null>>>(
+    {},
+  );
+  const jumpFocus = useRef<CaveFacilityId | null>(null);
+  const rawOre = resourceUnits(player.resources.rawOre);
+  const net = hourly(getFoodNetMicroPerSecond(player));
+  const assigned = assignedServants(player.caveServants);
+  const changeView = (to: View) => {
+    setView(to);
+    main.current?.scrollTo({ top: 0 });
+    setNotice('');
+  };
+  const jump = (id: CaveFacilityId) => {
+    changeView('estate');
+    jumpFocus.current = id;
+    setFacility(id);
+  };
+  useLayoutEffect(() => {
+    if (view === 'estate' && jumpFocus.current) {
+      landmarkRefs.current[jumpFocus.current]?.focus();
+      jumpFocus.current = null;
+    }
+  }, [view, facility]);
+  useEffect(() => {
+    const receive = (event: Event) => {
+      if (!waitingOre.current) return;
+      const response = (event as CustomEvent<SyncResponse>).detail;
+      const detail = response.actionResults.find(isRefinement);
+      waitingOre.current = false;
+      if (detail) {
+        setRefinement(detail);
+        floatText(detail.marrowCount > 0 ? '切出极品灵髓！' : '原石炼成灵石', 'gold');
+      } else setNotice(response.message ?? '精炼未确认，请查看同步状态');
+    };
+    window.addEventListener('xianxia-sync-results', receive);
+    return () => window.removeEventListener('xianxia-sync-results', receive);
+  }, []);
+  const refine = () => {
+    if (refining) return;
+    const result = useGameStore.getState().refineAll();
+    if (result.detail) {
+      setRefinement(result.detail);
+      floatText(result.detail.marrowCount > 0 ? '切出极品灵髓！' : '原石炼成灵石', 'gold');
+    } else setNotice(result.message);
+    if (result.pending) {
+      waitingOre.current = true;
+      setRefining(true);
+      void syncClient.syncNow().then(() => {
+        setRefining(false);
+        if (waitingOre.current) setNotice(syncClient.getSnapshot().message);
+      });
+    }
+  };
+  return (
+    <>
+      <header className="cave-header">
+        <div className="cave-header-title">
+          <GameBackButton ref={backRef} onClick={() => setTab('cultivate')} />
+          <h1>川国修仙录 · 洞府</h1>
+        </div>
+        <dl className="cave-resources" aria-label="洞府资源">
+          {resourceIds.map((id) => (
+            <div key={id} className={`cave-resource cave-resource-${id}`}>
+              <dt>{CAVE_RESOURCE_NAMES[id]}</dt>
+              <dd>
+                <GameNumber value={resourceUnits(player.resources[id])} />
+              </dd>
+              {id === 'food' && (
+                <dd
+                  className={`cave-net${player.caveHalted || net < 0 ? ' cave-shortage' : ''}`}
+                >
+                  净 <GameNumber value={net} prefix={net > 0 ? '+' : ''} suffix=" / 时" />
+                </dd>
               )}
-              <div>
-                <dt className="text-xs text-[var(--text-secondary)]">{names[id]}</dt>
-                <dd className="text-sm">{resourceUnits(player.resources[id]).toFixed(1)}</dd>
-              </div>
             </div>
           ))}
         </dl>
-      </ScrollCard>
-      <section className="space-y-3" aria-label="快捷经营">
-        <SealButton
-          variant="jade"
-          className="w-full"
-          onClick={() => {
-            setMessage(store.balance());
-            floatText('灵粮已配平', 'jade');
-          }}
-        >
-          一键配平灵粮
-        </SealButton>
-        <div className="grid grid-cols-3 gap-2">
-          {CAVE_PRESETS.map((p) => (
-            <SealButton
-              key={p.id}
-              variant="ink"
-              className="px-1 text-xs"
-              onClick={() => setMessage(store.preset(p.id))}
-            >
-              {p.name}
-            </SealButton>
-          ))}
-        </div>
-        <p className="text-xs text-[var(--text-secondary)]">
-          缺粮后非灵田设施持续停产；调整人力使净产速非负即可复产。
-        </p>
-        {player.caveHalted && (
-          <p role="status" className="text-sm text-[var(--accent-cinnabar)]">
-            缺粮停产中 · 请配平灵粮恢复经营
-          </p>
-        )}
-        {message && (
-          <p role="status" className="text-sm text-[var(--accent-jade)]">
-            {message}
-          </p>
-        )}
-      </section>
-      <div className="space-y-3">
-        {CAVE_FACILITIES.map((f) => {
-          const count = player.caveServants[f.id],
-            plan = getFacilityUpgradePlan(player, f.id);
-          const paused = player.caveHalted && f.id !== 'farm';
-          return (
-            <ScrollCard key={f.id} variant={paused ? 'cinnabar' : 'default'}>
-              <div className="mb-2 flex items-baseline justify-between">
-                <h2 className="font-title text-base font-semibold">{f.name}</h2>
-                <SealBadge variant={paused ? 'cinnabar' : 'jade'}>
-                  {plan.level} 级{paused ? ' · 停产' : ''}
-                </SealBadge>
-              </div>
-              <JadeProgressBar
-                className="mb-3"
-                variant={paused ? 'cinnabar' : 'jade'}
-                label={`${f.name}灵仆`}
-                valueText={`${count} / ${f.maxServants}`}
-                ratio={count / f.maxServants}
-              />
-              <p className="text-xs text-[var(--text-secondary)]">
-                产{names[f.output]}{' '}
-                {resourceUnits((paused ? 0 : plan.outputMicroPerSecond) * 3600).toFixed(1)} /
-                小时 · 耗粮{' '}
-                {resourceUnits(
-                  (paused ? 0 : facilityFoodMicroPerSecond(f) * count) * 3600,
-                ).toFixed(1)}{' '}
-                / 小时{paused ? ' · 已停产' : ''}
-              </p>
-              <div className="my-3 grid grid-cols-4 gap-2">
-                {[-10, -1, 1, 10].map((delta) => {
-                  const target = Math.max(
-                    0,
-                    Math.min(count + delta, f.maxServants, count + idle),
-                  );
+      </header>
+      <div className="cave-main" ref={main}>
+        {view === 'estate' ? (
+          <div className="cave-layout">
+            <div className="cave-stage" aria-label="洞府实景">
+              <div className="cave-estate-art">
+                <img
+                  src="/assets/ui/cave_estate.webp"
+                  alt="洞府山景，灵田、药园与崖壁矿洞环绕山居"
+                  width="1600"
+                  height="1100"
+                />
+                {CAVE_FACILITIES.map(({ id, name }) => {
+                  const [x, y] = landmarks[id];
                   return (
-                    <SealButton
-                      variant="ink"
-                      key={delta}
+                    <button
                       type="button"
-                      aria-label={`${f.name}灵仆${delta > 0 ? '+' : ''}${delta}`}
-                      disabled={target === count}
-                      className="px-1 text-sm"
-                      onClick={() => setMessage(store.assign(f.id, target - count))}
+                      key={id}
+                      ref={(node) => {
+                        landmarkRefs.current[id] = node;
+                      }}
+                      className="cave-landmark"
+                      style={{ left: `${x}%`, top: `${y}%` }}
+                      aria-pressed={id === facility}
+                      aria-label={name}
+                      onClick={() => {
+                        setFacility(id);
+                        setNotice('');
+                      }}
                     >
-                      {delta > 0 ? '+' : ''}
-                      {delta}
-                    </SealButton>
+                      {name}
+                      <small>{player.caveFacilityLevels[id]} 级</small>
+                    </button>
                   );
                 })}
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {plan.upgrade
-                    ? `升至 ${plan.upgrade.level} 级：${Object.entries(plan.upgrade.cost)
-                        .map(([id, n]) => `${names[id]} ${n}`)
-                        .join(' · ')}`
-                    : '本期设施已满级'}
-                </p>
-                <SealButton
-                  variant="ink"
-                  disabled={!plan.affordable}
-                  onClick={() => {
-                    const before = store.player.caveFacilityLevels[f.id];
-                    setMessage(store.upgradeFacility(f.id));
-                    if (useGameStore.getState().player.caveFacilityLevels[f.id] > before)
-                      floatText(`${f.name}升级`, 'gold');
-                  }}
+                <button
+                  type="button"
+                  className="cave-landmark cave-landmark-workshop"
+                  onClick={() => changeView('workshop')}
                 >
-                  升级{plan.upgrade && !plan.affordable ? ' · 材料不足' : ''}
-                </SealButton>
+                  进入精炼工坊
+                </button>
               </div>
-            </ScrollCard>
-          );
-        })}
-      </div>
-      <nav className="neishi-tabs" aria-label="洞府精炼方式">
-        <SealButton
-          variant={refineView === 'ore' ? 'jade' : 'ink'}
-          onClick={() => setRefineView('ore')}
-        >
-          原石精炼
-        </SealButton>
-        <SealButton
-          variant={refineView === 'materials' ? 'jade' : 'ink'}
-          onClick={() => setRefineView('materials')}
-        >
-          灵材提纯（十合一）
-        </SealButton>
-      </nav>
-      {refineView === 'materials' ? (
-        <MaterialPanel mode="refine" />
-      ) : (
-        <ScrollCard variant="gold">
-          <h2 className="font-title mb-2 text-base font-semibold">原石精炼</h2>
-          <p className="mb-4 text-sm text-[var(--text-secondary)]">
-            整颗原石 {Math.floor(resourceUnits(player.resources.rawOre))} ·
-            不足一颗的余量保留。切出灵髓后自动折算灵石。
+            </div>
+            <FacilityPanel
+              key={facility}
+              player={player}
+              id={facility}
+              onJump={jump}
+              onNotice={setNotice}
+            />
+          </div>
+        ) : (
+          <div className="cave-layout cave-workshop-layout">
+            <div className="cave-stage">
+              <img
+                className="cave-workshop-art"
+                src="/assets/ui/cave_workshop.webp"
+                alt="水墨工坊，炉鼎与待炼原石"
+                width="1440"
+                height="700"
+              />
+            </div>
+            <section className="cave-panel" aria-label="精炼工坊">
+              <nav className="cave-workshop-tabs" aria-label="精炼方式">
+                <button
+                  type="button"
+                  aria-pressed={refineView === 'ore'}
+                  onClick={() => setRefineView('ore')}
+                >
+                  原石精炼
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={refineView === 'materials'}
+                  onClick={() => setRefineView('materials')}
+                >
+                  灵材提纯
+                </button>
+              </nav>
+              {refineView === 'materials' ? (
+                <MaterialPanel mode="refine" />
+              ) : (
+                <div className="cave-ore">
+                  <dl>
+                    <dt>可精炼原石</dt>
+                    <dd>
+                      <GameNumber value={rawOre} suffix=" 颗" />
+                    </dd>
+                  </dl>
+                  <p className="cave-muted">
+                    整颗原石炼为灵石，余量留在洞府。偶尔可切出极品灵髓。
+                  </p>
+                  {rawOre >= 1 ? (
+                    <SealButton className="w-full" disabled={refining} onClick={refine}>
+                      {refining ? '等待精炼回执' : '一键全部精炼'}
+                    </SealButton>
+                  ) : (
+                    <SealButton className="w-full" onClick={() => jump('vein')}>
+                      前往灵脉派遣
+                    </SealButton>
+                  )}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+        {notice && (
+          <p className="cave-notice" role="status">
+            {notice}
           </p>
+        )}
+      </div>
+      <footer className="cave-command">
+        <nav className="cave-views" aria-label="洞府场景">
+          {(
+            [
+              ['estate', '景', '洞府全景'],
+              ['workshop', '炼', '精炼工坊'],
+            ] as const
+          ).map(([id, stamp, label]) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={id === view}
+              onClick={() => changeView(id)}
+            >
+              <span aria-hidden="true">{stamp}</span>
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div
+          className={`cave-supply${player.caveHalted || net < 0 ? ' cave-shortage' : ''}`}
+        >
+          <span>灵粮供需预估</span>
+          <strong>
+            <GameNumber value={net} prefix={net > 0 ? '+' : ''} suffix=" / 时" />
+          </strong>
+          <small>
+            {player.caveHalted ? '缺粮停产' : net < 0 ? '供粮不足' : '供粮稳定'}
+          </small>
+        </div>
+        <div className="cave-workforce">
+          <span>
+            待命 <strong>{CAVE_SERVANTS_TOTAL_MAX - assigned}</strong> · 已派遣{' '}
+            <strong>{assigned}</strong>
+          </span>
           <SealButton
-            className="w-full"
-            disabled={resourceUnits(player.resources.rawOre) < 1}
+            ref={dispatchButton}
+            aria-haspopup="dialog"
+            aria-expanded={dispatchOpen}
             onClick={() => {
-              const before = store.player.resources.rawOre;
-              const text = store.refineAll();
-              setRefinement(text);
-              if (useGameStore.getState().player.resources.rawOre < before)
-                floatText(
-                  text.includes('极品灵髓') ? '切出极品灵髓！' : '原石炼成灵石',
-                  'gold',
-                );
+              restoreDispatchFocus.current = true;
+              setDispatchOpen(true);
             }}
           >
-            一键全部精炼
+            灵仆调度
           </SealButton>
-        </ScrollCard>
+        </div>
+      </footer>
+      {dispatchOpen && (
+        <CaveDispatchModal
+          player={player}
+          onClose={() => setDispatchOpen(false)}
+          onApply={(before, after, reactivate) => {
+            const result = dispatch(before, after, reactivate);
+            if (result.ok) {
+              setNotice(result.message);
+              floatText('灵仆分工已更新');
+            }
+            return result;
+          }}
+        />
       )}
       <ScrollModal
         open={!!refinement}
-        title={refinement.includes('极品灵髓') ? '石中藏玉 · 极品灵髓' : '精炼收获'}
-        onClose={() => setRefinement('')}
+        title={refinement?.marrowCount ? '石中藏玉 · 极品灵髓' : '精炼收获'}
+        onClose={() => setRefinement(null)}
       >
-        <p className="text-center text-sm leading-7 text-[var(--accent-gold)]" role="status">
-          {refinement}
-        </p>
+        {refinement && (
+          <div
+            className={`cave-receipt${refinement.marrowCount ? ' cave-receipt-gold' : ''}`}
+          >
+            <p>
+              精炼原石 <GameNumber value={refinement.rawOreConsumed} suffix=" 颗" />
+            </p>
+            <p>
+              获得灵石 <GameNumber value={refinement.spiritStonesGained} />
+            </p>
+            {refinement.marrowCount > 0 && (
+              <p>
+                极品灵髓 <GameNumber value={refinement.marrowCount} prefix="×" /> ·
+                已折算灵石 <GameNumber value={refinement.spiritStonesFromMarrow} />
+              </p>
+            )}
+          </div>
+        )}
       </ScrollModal>
-    </div>
+    </>
   );
 }

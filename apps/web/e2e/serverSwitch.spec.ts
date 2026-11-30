@@ -18,16 +18,22 @@ for (const width of [375, 1280]) {
       () => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).token,
     );
     await navigateTo(page, '洞府');
-    await page.getByRole('button', { name: '均衡发展', exact: true }).click();
+    const farm = page.getByRole('region', { name: '灵田详情' });
+    await farm.getByRole('button', { name: '灵田灵仆+1', exact: true }).click();
+    await farm.getByRole('button', { name: '确认派遣', exact: true }).click();
+    await page.getByRole('button', { name: '返回大厅', exact: true }).click();
     await expect(strip).toContainText('待存 1');
     await page.getByRole('button', { name: '设置', exact: true }).click();
-    await dialog.getByLabel('后端服务器地址', { exact: true }).fill('http://127.0.0.1:3184/');
+    await dialog
+      .getByLabel('后端服务器地址', { exact: true })
+      .fill('http://127.0.0.1:3184/');
     await dialog.getByRole('button', { name: '保存服务器地址', exact: true }).click();
     await expect(dialog.getByRole('alert')).toContainText('请先手动保存');
     expect(
       await page.evaluate(
         () =>
-          JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).pendingActions.length,
+          JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).pendingActions
+            .length,
       ),
     ).toBe(1);
     await dialog.getByRole('button', { name: '关闭', exact: true }).click();

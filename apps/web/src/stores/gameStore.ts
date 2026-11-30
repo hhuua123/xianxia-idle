@@ -1,4 +1,13 @@
-import { announceBreakthrough, announceTribulationFailure } from '../services/breakthroughPresentation';
+import { formatGameNumber } from '../utils/formatNumber';
+import {
+  planCaveAssignments,
+  sameAssignments,
+  type CaveAssignments,
+} from '../lib/caveDispatch';
+import {
+  announceBreakthrough,
+  announceTribulationFailure,
+} from '../services/breakthroughPresentation';
 import { equipTitle } from '@xianxia/shared';
 import { syncClient } from '../services/syncClient';
 import {
@@ -324,11 +333,21 @@ interface GameStore {
   saveLocal: () => void;
   simulateOffline: (seconds: number) => void;
   dismissOffline: () => void;
+  dispatchServants: (
+    baseline: CaveAssignments,
+    target: CaveAssignments,
+    reactivate?: boolean,
+  ) => { ok: boolean; message: string };
   assign: (id: CaveFacilityId, delta: number) => string;
   balance: () => string;
   preset: (id: string) => string;
   upgradeFacility: (id: CaveFacilityId) => string;
-  refineAll: () => string;
+  refineAll: () => {
+    ok: boolean;
+    message: string;
+    pending?: boolean;
+    detail?: NonNullable<ReturnType<typeof refineRawOre>['detail']>;
+  };
   chooseEncounter: (id: number, choice: number) => string;
   grantPills: () => void;
   takeLongevity: () => string;
@@ -755,10 +774,10 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
         if (detail) {
           const income = detail.reward.spiritStones
-              ? ` · 灵石 +${detail.reward.spiritStones}`
+              ? ` · 灵石 +${formatGameNumber(detail.reward.spiritStones)}`
               : '',
             lost = detail.lostSpiritStonesMicro
-              ? ` · 损失灵石 ${Math.floor(resourceUnits(detail.lostSpiritStonesMicro)).toLocaleString('zh-CN')}`
+              ? ` · 损失灵石 ${formatGameNumber(resourceUnits(detail.lostSpiritStonesMicro))}`
               : '';
           message = detail.text + income + lost;
         }
@@ -800,7 +819,8 @@ export const useGameStore = create<GameStore>()(
           case 'salary': {
             const r = claimSectSalary(player);
             result = r;
-            if (r.ok) message = `领取俸禄 · 灵石 +${r.detail.spiritStones}`;
+            if (r.ok)
+              message = `领取俸禄 · 灵石 +${formatGameNumber(r.detail.spiritStones)}`;
             break;
           }
           case 'bounty': {
@@ -810,14 +830,14 @@ export const useGameStore = create<GameStore>()(
             });
             result = r;
             if (r.ok)
-              message = `悬赏完成 · 灵石 +${r.detail.spiritStones} · 贡献 +${r.detail.contribution}`;
+              message = `悬赏完成 · 灵石 +${formatGameNumber(r.detail.spiritStones)} · 贡献 +${r.detail.contribution}`;
             break;
           }
           case 'preach': {
             const r = doDailyPreach(player);
             result = r;
             if (r.ok)
-              message = `讲道有悟 · 修为 +${r.detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT}`;
+              message = `讲道有悟 · 修为 +${formatGameNumber(r.detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT)}`;
             break;
           }
           case 'buy':
@@ -881,7 +901,7 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
         return {
           ok: true,
-          message: `售出 ${result.detail.soldCount} 件 · 灵石 +${result.detail.spiritStones}`,
+          message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(result.detail.spiritStones)}`,
         };
       },
       debugSectStart: () => {
@@ -995,6 +1015,19 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
       },
       dismissOffline: () => set({ offlineSummary: null }),
+      dispatchServants: (baseline, target, reactivate) => {
+        if (!syncClient.isOnline()) get().advanceClock(Date.now());
+        const { player } = get();
+        if (!sameAssignments(baseline, player.caveServants))
+          return { ok: false, message: '灵仆分工已更新，请还原后重新调配。' };
+        const plan = planCaveAssignments(player, target, reactivate);
+        if (!plan?.actions.length) return { ok: false, message: '未发现可应用的调配。' };
+        const online = syncClient.queueBatch(plan.actions);
+        if (online) return online;
+        set({ player: plan.nextState });
+        get().saveLocal();
+        return { ok: true, message: '灵仆分工已更新。' };
+      },
       assign: (id, delta) => {
         const online = syncClient.queue({
           kind: 'assign',
@@ -1051,12 +1084,12 @@ export const useGameStore = create<GameStore>()(
           kind: 'refineOre',
           amount: Math.floor(resourceUnits(get().player.resources.rawOre)),
         });
-        if (online) return online.message;
+        if (online) return online;
         get().advanceClock(Date.now());
         const state = get(),
           amount = Math.floor(resourceUnits(state.player.resources.rawOre));
         if (state.devNonce + amount > RNG_KEY_PART_MAX)
-          return '随机操作序号已用尽，请重置演示存档';
+          return { ok: false, message: '随机操作序号已用尽，请重置演示存档' };
         const result = refineRawOre(
           state.player,
           amount,
@@ -1065,12 +1098,10 @@ export const useGameStore = create<GameStore>()(
           state.devNonce,
         );
         if (!result.ok || !result.detail)
-          return '至少需要一颗完整原石，或随机操作序号已用尽';
+          return { ok: false, message: '至少需要一颗完整原石，或随机操作序号已用尽' };
         set({ player: result.nextState, devNonce: state.devNonce + amount });
         get().saveLocal();
-        return result.detail.marrowCount > 0
-          ? `切出极品灵髓 ×${result.detail.marrowCount}！共获灵石 ${result.detail.spiritStonesGained}（含灵髓折算 ${result.detail.spiritStonesFromMarrow}）`
-          : `精炼原石 ${amount} 颗，获得灵石 ${result.detail.spiritStonesGained}`;
+        return { ok: true, message: '原石精炼完成', detail: result.detail };
       },
       chooseEncounter: (id, choice) => {
         const online = syncClient.queue({
@@ -1086,11 +1117,12 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
         const detail = result.detail;
         const gains = Object.entries(detail.resourcesGainedMicro).map(
-          ([key, value]) => `${RESOURCE_LABELS[key]} +${resourceUnits(value)}`,
+          ([key, value]) =>
+            `${RESOURCE_LABELS[key]} +${formatGameNumber(resourceUnits(value))}`,
         );
         if (detail.cultivationGainedMicro)
           gains.push(
-            `修为 +${detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT}`,
+            `修为 +${formatGameNumber(detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT)}`,
           );
         if (detail.buff)
           gains.push(

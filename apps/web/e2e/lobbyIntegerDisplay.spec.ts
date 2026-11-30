@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { navigateTo } from './lobbyHelpers';
 for (const width of [375, 1280])
   for (const dark of [false, true]) {
-    test(`R2大数修为完整整数与内视术语 ${width}px ${dark ? '夜' : '昼'}`, async ({
+    test(`中文大数修为及精确提示与内视术语 ${width}px ${dark ? '夜' : '昼'}`, async ({
       page,
     }, testInfo) => {
       const module = await import('@xianxia/shared'),
@@ -40,8 +40,7 @@ for (const width of [375, 1280])
       );
       await page.goto('/');
       const value = page.locator('[data-stat=cultivation] strong');
-      await expect(value).toHaveText('12,345 / 115,200');
-      await expect(value).not.toContainText('.');
+      await expect(value).toHaveText('1.23万 / 11.52万');
       await expect(page.locator('[data-stat=cultivation]')).toHaveAttribute(
         'title',
         '12,345 / 115,200',
@@ -49,6 +48,19 @@ for (const width of [375, 1280])
       const bounds = (await value.boundingBox())!;
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      const columns = page.locator('.lobby-stat-column');
+      await expect(columns.nth(0).locator('[data-stat] > div > span')).toHaveText([
+        '境界',
+        '年龄',
+        '寿元上限',
+        '修为',
+      ]);
+      await expect(columns.nth(1).locator('[data-stat] > div > span')).toHaveText([
+        '灵气储备',
+        '灵石',
+        '仙缘',
+        '声望',
+      ]);
       await page.screenshot({ path: testInfo.outputPath('integer-cultivation.png') });
       await navigateTo(page, '内视');
       const lifespan = page.getByRole('progressbar', { name: '剩余寿元', exact: true });

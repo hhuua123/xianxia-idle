@@ -25,6 +25,9 @@
   border-bottom: 1px solid var(--border-subtle);
   background: color-mix(in srgb, var(--bg-canvas) 70%, transparent);
 }
+.lobby-system[hidden] {
+  display: none;
+}
 .lobby-system h1 {
   font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', STSong, serif);
   font-size: 22px;
@@ -114,10 +117,10 @@
   width: 190px;
 }
 .lobby-stats-left {
-  left: 21%;
+  left: 16%;
 }
 .lobby-stats-right {
-  right: 15%;
+  right: 16%;
 }
 .lobby-stat {
   display: flex;
@@ -386,7 +389,7 @@
     right: 12%;
   }
   .lobby-stats-left {
-    left: 25%;
+    left: 20%;
   }
   .lobby-stats-right {
     right: 20%;

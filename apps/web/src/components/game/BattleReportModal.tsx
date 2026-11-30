@@ -1,3 +1,5 @@
+import { fmtInt } from '../../lib/format';
+import { formatGameNumber } from '../../utils/formatNumber';
 import { useEffect, useRef, useState } from 'react';
 import { SKILL_CONFIG, type BattleResult, type UnitSnapshot } from '@xianxia/shared';
 import { ScrollModal } from './ScrollModal';
@@ -11,7 +13,8 @@ function UnitHud({ unit }: { unit: UnitSnapshot }) {
       <JadeProgressBar
         label={`${unit.name}生命`}
         ratio={unit.health / unit.maxHealth}
-        valueText={`${Math.ceil(unit.health)} / ${Math.ceil(unit.maxHealth)}`}
+        valueText={`${formatGameNumber(Math.ceil(unit.health))} / ${formatGameNumber(Math.ceil(unit.maxHealth))}`}
+        valueTitle={`${fmtInt(Math.ceil(unit.health))} / ${fmtInt(Math.ceil(unit.maxHealth))}`}
         variant="cinnabar"
       />
       <JadeProgressBar

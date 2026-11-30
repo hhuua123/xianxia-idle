@@ -1,3 +1,4 @@
+import { GameNumber } from '../components/game/GameNumber';
 import { useState, type CSSProperties } from 'react';
 import {
   ITEM_CATEGORIES,
@@ -35,10 +36,7 @@ export function InventoryPage() {
       <div className="game-page-title">
         <h1>内视 · 纳戒</h1>
         <SealBadge variant="gold">
-          灵石{' '}
-          {Math.floor(resourceUnits(player.resources.spiritStone)).toLocaleString(
-            'zh-CN',
-          )}
+          灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)} />
         </SealBadge>
       </div>
       <p className="sect-intro">
@@ -127,7 +125,8 @@ export function InventoryPage() {
           ))}
         </div>
         <p className="sect-meta">
-          可售 {plan?.soldCount ?? 0} 件 · 预计获得 {plan?.spiritStones ?? 0} 灵石
+          可售 {plan?.soldCount ?? 0} 件 · 预计获得{' '}
+          <GameNumber value={plan?.spiritStones ?? 0} /> 灵石
         </p>
         <SealButton
           variant="gold"
@@ -155,7 +154,8 @@ export function InventoryPage() {
                   {ITEM_QUALITIES.find((q) => q.id === selectedConfig.quality)?.name}
                 </SealBadge>
                 <p className="sect-meta">
-                  持有 {selected.quantity} · 单件售价 {selectedConfig.sellPrice} 灵石
+                  持有 {selected.quantity} · 单件售价{' '}
+                  <GameNumber value={selectedConfig.sellPrice} suffix=" 灵石" />
                 </p>
               </div>
             </div>
@@ -231,13 +231,17 @@ export function InventoryPage() {
           </div>
         )}
       </ScrollModal>
-      <ScrollModal open={saleOpen} title="出售藏物 · 请核对" onClose={() => setSaleOpen(false)}>
+      <ScrollModal
+        open={saleOpen}
+        title="出售藏物 · 请核对"
+        onClose={() => setSaleOpen(false)}
+      >
         <div className="space-y-4">
           <p className="text-sm leading-7">
             将出售全部五个分页中，品质不高于
             {ITEM_QUALITIES.find((q) => q.id === quality)?.name}
-            的未锁定物品，共 {plan?.soldCount ?? 0} 件，获得 {plan?.spiritStones ?? 0}{' '}
-            灵石。此操作将移除这些物品。
+            的未锁定物品，共 {plan?.soldCount ?? 0} 件，获得{' '}
+            <GameNumber value={plan?.spiritStones ?? 0} /> 灵石。此操作将移除这些物品。
           </p>
           <SealBadge variant="jade">锁定物品保留</SealBadge>
           <SealButton

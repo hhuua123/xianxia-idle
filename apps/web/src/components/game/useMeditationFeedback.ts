@@ -1,3 +1,4 @@
+import { formatGameNumber } from '../../utils/formatNumber';
 import { useEffect } from 'react';
 import { cultivationPoints, gameAgeSeconds, TIME } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
@@ -26,7 +27,7 @@ export function useMeditationFeedback() {
         useFloatingText
           .getState()
           .show(
-            `+${Math.floor(cultivationPoints(summary.cultivationAppliedMicro)).toLocaleString('zh-CN')} 修为`,
+            `+${formatGameNumber(cultivationPoints(summary.cultivationAppliedMicro))} 修为`,
             'jade',
             true,
           );

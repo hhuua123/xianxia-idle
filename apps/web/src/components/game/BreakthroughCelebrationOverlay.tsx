@@ -1,3 +1,4 @@
+import { GameNumber } from './GameNumber';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -18,8 +19,9 @@ import {
   type BreakthroughPresentation,
   type TribulationFailure,
 } from '../../services/breakthroughPresentation';
-import { fmtInt, fmtPercent } from '../../lib/format';
+import { fmtPercent } from '../../lib/format';
 import { SealButton } from './SealButton';
+import { GameBackButton } from './GameBackButton';
 import { realmDisplayName } from '../shell';
 import './tribulation.css';
 
@@ -73,7 +75,10 @@ function Success({ event }: { event: BreakthroughPresentation }) {
           <div key={id}>
             <dt>{['生命', '攻击', '神识', '速度'][i]}</dt>
             <dd>
-              {fmtInt(old[id])} → <strong>{fmtInt(next[id])}</strong>
+              <GameNumber value={old[id]} /> →{' '}
+              <strong>
+                <GameNumber value={next[id]} />
+              </strong>
             </dd>
           </div>
         ))}
@@ -98,7 +103,10 @@ function Failure({ result }: { result: TribulationFailure }) {
       </span>
       <h1>渡劫受挫 · 道体受损</h1>
       <p>
-        修为扣除 <strong>{fmtInt(cultivationPoints(result.lostCultivationMicro))}</strong>
+        修为扣除{' '}
+        <strong>
+          <GameNumber value={cultivationPoints(result.lostCultivationMicro)} />
+        </strong>
       </p>
       <p className="tribulation-note">已陷入重伤，静养期间修炼速度减半。</p>
       <p className="tribulation-pity">
@@ -203,11 +211,7 @@ export function BreakthroughCelebrationOverlay() {
                   {STORY[beat] ?? (ceremony.unresolved || '静候天道回执。')}
                 </span>
               </p>
-              {canReturn && (
-                <SealButton variant="ink" onClick={close}>
-                  返回大厅
-                </SealButton>
-              )}
+              {canReturn && <GameBackButton onClick={close} />}
             </>
           )}
         </article>

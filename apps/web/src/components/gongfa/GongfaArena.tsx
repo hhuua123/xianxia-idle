@@ -1,3 +1,5 @@
+import { formatGameNumber } from '../../utils/formatNumber';
+import { GameNumber } from '../game/GameNumber';
 import { useEffect, useRef, useState } from 'react';
 import {
   createDummyCombatUnit,
@@ -34,7 +36,8 @@ function ArenaStatus({
       <JadeProgressBar
         label="气血"
         ratio={unit.health / unit.maxHealth}
-        valueText={`${fmtInt(unit.health)} / ${fmtInt(unit.maxHealth)}`}
+        valueText={`${formatGameNumber(unit.health)} / ${formatGameNumber(unit.maxHealth)}`}
+        valueTitle={`${fmtInt(unit.health)} / ${fmtInt(unit.maxHealth)}`}
       />
       <JadeProgressBar
         label="神识"
@@ -44,7 +47,7 @@ function ArenaStatus({
       />
       {hit > 0 && (
         <span className="arena-hit" aria-label={`受创 ${fmtInt(hit)}`}>
-          −{fmtInt(hit)}
+          <GameNumber value={hit} prefix="−" />
         </span>
       )}
     </div>
@@ -143,8 +146,12 @@ export function GongfaArena({
               <span>
                 <strong>{item.name}</strong>
                 <small>
-                  <span>气血 {fmtInt(item.stats.health)}</span>
-                  <span>攻击 {fmtInt(item.stats.attack)}</span>
+                  <span>
+                    气血 <GameNumber value={item.stats.health} />
+                  </span>
+                  <span>
+                    攻击 <GameNumber value={item.stats.attack} />
+                  </span>
                   <span>神识 {fmtInt(item.stats.spirit)}</span>
                 </small>
               </span>
@@ -248,17 +255,14 @@ export function GongfaArena({
               <div>
                 <dt>剩余气血</dt>
                 <dd>
-                  {fmtInt(left.health)} / {fmtInt(left.maxHealth)}
+                  <GameNumber value={left.health} /> / <GameNumber value={left.maxHealth} />
                 </dd>
               </div>
               <div>
                 <dt>总神识消耗</dt>
                 <dd>
                   {fmtInt(
-                    playerCasts.reduce(
-                      (sum, log) => sum + (log.cast?.spiritSpent ?? 0),
-                      0,
-                    ),
+                    playerCasts.reduce((sum, log) => sum + (log.cast?.spiritSpent ?? 0), 0),
                   )}
                 </dd>
               </div>

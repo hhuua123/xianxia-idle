@@ -1,4 +1,7 @@
+import { formatGameNumber } from '../utils/formatNumber';
+import { GameNumber } from '../components/game/GameNumber';
 import { TrialPanel, FairPanel, PortalPanel } from '../components/events/WorldPanels';
+import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useState } from 'react';
 import {
   MAP_CONFIG,
@@ -95,7 +98,8 @@ export function MapPage() {
     if (r.ok) {
       if (r.detail) {
         const d = r.detail;
-        if (d.reward.spiritStones) floatText(`灵石 +${d.reward.spiritStones}`, 'gold');
+        if (d.reward.spiritStones)
+          floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
         if (d.reward.items.length)
           floatText(
             `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
@@ -103,7 +107,7 @@ export function MapPage() {
           );
         if (d.lostSpiritStonesMicro)
           floatText(
-            `负伤 · 灵石 -${Math.floor(resourceUnits(d.lostSpiritStonesMicro)).toLocaleString('zh-CN')}`,
+            `负伤 · 灵石 -${formatGameNumber(resourceUnits(d.lostSpiritStonesMicro))}`,
             'cinnabar',
           );
         if (d.battles.length) {
@@ -142,9 +146,7 @@ export function MapPage() {
       {view !== 'atlas' && (
         <>
           <div className="map-breadcrumb">
-            <SealButton variant="ink" onClick={() => setView('atlas')}>
-              返回舆图
-            </SealButton>
+            <GameBackButton label="返回舆图" onClick={() => setView('atlas')} />
             <span>{view === 'city' ? '沿街问路，收剑入城' : cfg.text}</span>
           </div>
           <StaminaHud />
@@ -314,13 +316,14 @@ export function MapPage() {
                   variant="gold"
                   disabled={
                     room.id !== wanderer.roomId ||
-                    player.mapProgress.wandererTradeDay === player.stamina.lastResetDayKey ||
+                    player.mapProgress.wandererTradeDay ===
+                      player.stamina.lastResetDayKey ||
                     player.resources.spiritStone < unitsPrice(wanderer.trade.price)
                   }
                   onClick={() => run({ type: 'wandererTrade' })}
                 >
                   散修特价 · {getItemConfig(wanderer.trade.itemId)?.name} ·{' '}
-                  {wanderer.trade.price} 灵石
+                  <GameNumber value={wanderer.trade.price} suffix=" 灵石" />
                 </SealButton>
               </div>
             </ScrollCard>
@@ -428,7 +431,9 @@ export function MapPage() {
                 <h3 style={{ color: `var(--quality-${getItemConfig(g.itemId)?.quality})` }}>
                   {getItemConfig(g.itemId)?.name}
                 </h3>
-                <p>{g.price} 灵石</p>
+                <p>
+                  <GameNumber value={g.price} suffix=" 灵石" />
+                </p>
               </div>
               <SealButton
                 variant="jade"
@@ -480,7 +485,11 @@ export function MapPage() {
                       run({ type: 'appease', sectId: s.id, method: 'compensation' })
                     }
                   >
-                    赔罪 · {SECT_CONFIG.appeasementSpiritStones} 灵石
+                    赔罪 ·{' '}
+                    <GameNumber
+                      value={SECT_CONFIG.appeasementSpiritStones}
+                      suffix=" 灵石"
+                    />
                   </SealButton>
                   <SealButton
                     variant="ink"

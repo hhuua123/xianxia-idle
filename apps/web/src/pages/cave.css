@@ -1,0 +1,461 @@
+.lobby-subview.cave-shell {
+  top: 16px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.cave-shell ~ .dev-debugger {
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  left: 0.6rem;
+  right: auto;
+}
+.cave-header {
+  flex: none;
+  background: var(--bg-card);
+}
+.cave-header-title {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0.65rem 1.3rem;
+}
+.cave-header-title h1 {
+  margin: 0;
+  font: 600 clamp(1rem, 2.1vw, 1.55rem) var(--font-realm);
+}
+.cave-header-title .game-back {
+  justify-self: start;
+}
+.cave-resources {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-block: 1px solid var(--border-subtle);
+}
+.cave-resource {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.55rem;
+  padding-inline: 0.65rem;
+  border-inline-end: 1px solid var(--border-subtle);
+}
+.cave-resource:last-child {
+  border: 0;
+}
+.cave-resource dt,
+.cave-muted {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.cave-resource dd:not(.cave-net) {
+  font-weight: 650;
+}
+.cave-net {
+  color: var(--accent-jade);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.cave-main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.cave-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(285px, 340px);
+  min-height: 100%;
+}
+.cave-stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0.8rem;
+  background: color-mix(in srgb, var(--accent-jade) 5%, var(--bg-canvas));
+}
+.cave-estate-art {
+  width: min(100%, calc((100dvh - 190px) * 1.45));
+  position: relative;
+}
+.cave-stage img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 3px;
+}
+.dark .cave-stage img {
+  filter: brightness(0.69) saturate(0.84);
+}
+.cave-landmark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  min-width: 68px;
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--accent-jade) 26%, var(--border-subtle));
+  border-radius: 3px;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+  box-shadow: 0 2px 8px #293d3038;
+  font: 650 0.96rem var(--font-realm);
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.cave-landmark[aria-pressed='true'] {
+  color: #fff9e9;
+  border-color: #2e7d6b;
+  background: #265e51;
+}
+.cave-landmark:hover,
+.cave-landmark:focus-visible {
+  box-shadow: 0 0 0 3px #629e8480;
+}
+.cave-landmark small {
+  font: 500 0.66rem var(--font-ui);
+}
+.cave-landmark-workshop {
+  left: 84%;
+  top: 79%;
+}
+.cave-panel {
+  padding: clamp(0.9rem, 2vw, 1.4rem);
+  min-width: 0;
+  border-inline-start: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+.cave-panel header,
+.cave-rates > div,
+.cave-assign-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+}
+.cave-panel h2 {
+  font: 650 1.65rem var(--font-realm);
+}
+.cave-panel h3,
+.cave-dispatch h3 {
+  font: 650 1.08rem var(--font-realm);
+}
+.cave-muted {
+  margin-block: 0.45rem;
+  line-height: 1.65;
+}
+.cave-panel-section,
+.cave-rates {
+  display: grid;
+  gap: 0.52rem;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.cave-rates {
+  font-size: 0.82rem;
+}
+.cave-rates dt {
+  color: var(--text-secondary);
+}
+.cave-stepper {
+  display: grid;
+  grid-template-columns: 40px minmax(62px, 1fr) 40px;
+  align-items: center;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+}
+.cave-stepper button {
+  min-height: 40px;
+  font-size: 1.15rem;
+  color: var(--accent-jade);
+  background: color-mix(in srgb, var(--accent-jade) 7%, var(--bg-card));
+}
+.cave-stepper button:disabled {
+  opacity: 0.36;
+}
+.cave-stepper output {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.cave-materials {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+.cave-materials li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.12rem 0.55rem;
+  align-items: center;
+}
+.cave-jump {
+  min-height: 30px;
+  color: var(--accent-jade);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.cave-shortage {
+  color: var(--accent-cinnabar);
+}
+.cave-workshop-art {
+  object-fit: cover;
+  aspect-ratio: 1.65;
+  max-height: 100%;
+}
+.cave-workshop-tabs {
+  display: flex;
+  gap: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 0.9rem;
+}
+.cave-workshop-tabs button {
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+.cave-workshop-tabs button[aria-pressed='true'] {
+  border-color: var(--accent-jade);
+  color: var(--accent-jade);
+  font-weight: 650;
+}
+.cave-ore {
+  display: grid;
+  gap: 0.8rem;
+}
+.cave-ore dl {
+  border-inline-start: 2px solid var(--accent-jade);
+  padding: 0.8rem;
+  background: color-mix(in srgb, var(--accent-jade) 7%, var(--bg-card));
+}
+.cave-ore dt {
+  font-size: 0.85rem;
+}
+.cave-ore dd {
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+.cave-notice {
+  position: sticky;
+  bottom: 0;
+  padding: 0.35rem 0.7rem;
+  background: var(--bg-card);
+  color: var(--accent-jade);
+  text-align: center;
+  font-size: 0.8rem;
+}
+.cave-command {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 0.55rem;
+  flex: none;
+  padding: 0.5rem 1rem;
+  border-block-start: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+.cave-views,
+.cave-workforce,
+.cave-supply {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cave-views button {
+  display: grid;
+  justify-items: center;
+  gap: 0.18rem;
+  min-width: 61px;
+  min-height: 51px;
+  font-size: 0.76rem;
+}
+.cave-views button > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  font: 650 0.98rem var(--font-realm);
+}
+.cave-views button[aria-pressed='true'] {
+  color: var(--accent-jade);
+  font-weight: 650;
+}
+.cave-views button[aria-pressed='true'] > span {
+  background: #265e51;
+  color: #fff9e9;
+  border-color: #2e7d6b;
+}
+.cave-supply {
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 0.83rem;
+}
+.cave-supply small {
+  font-size: 0.7rem;
+}
+.cave-workforce {
+  justify-content: flex-end;
+  font-size: 0.78rem;
+}
+.cave-command .seal-button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+.scroll-modal.cave-dispatch {
+  width: min(780px, calc(100vw - 18px));
+}
+.cave-dispatch .scroll-modal-page {
+  padding: 1rem;
+}
+.cave-dispatch-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+.cave-dispatch-presets .seal-button {
+  min-height: 39px;
+}
+.cave-dispatch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.cave-assign-row {
+  margin-top: 0.32rem;
+  font-size: 0.88rem;
+}
+.cave-dispatch table {
+  width: 100%;
+  text-align: right;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.cave-dispatch :is(th, td) {
+  padding: 0.38rem 0.2rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.cave-dispatch tr > :first-child {
+  text-align: left;
+}
+.cave-dispatch [role='alert'],
+.cave-dispatch p {
+  margin-block: 0.55rem;
+}
+.cave-receipt {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  text-align: center;
+}
+.cave-receipt-gold {
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 45%, transparent);
+  color: var(--accent-gold);
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--accent-gold) 19%, transparent),
+    transparent 80%
+  );
+}
+@media (max-width: 780px) {
+  .lobby-subview.cave-shell {
+    inset: 0;
+  }
+  .cave-shell ~ .dev-debugger {
+    top: 140px;
+    bottom: auto;
+    left: auto;
+    right: 8px;
+    max-height: calc(100dvh - 245px);
+  }
+  .cave-header-title {
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem;
+    padding: 0.36rem 0.65rem;
+  }
+  .cave-header-title h1 {
+    justify-self: center;
+  }
+  .cave-resources {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem 0;
+    padding: 0.4rem 0.25rem;
+  }
+  .cave-resource {
+    padding-inline: 0.42rem;
+    font-size: 0.82rem;
+  }
+  .cave-resource:nth-child(3n) {
+    border: 0;
+  }
+  .cave-resource dt {
+    font-size: 0.73rem;
+  }
+  .cave-resource-food {
+    gap: 0.02rem 0.25rem;
+  }
+  .cave-net {
+    flex-basis: 100%;
+  }
+  .cave-main {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+  .cave-layout {
+    display: block;
+    min-height: auto;
+  }
+  .cave-stage {
+    padding: 0.35rem;
+  }
+  .cave-estate-art {
+    width: 100%;
+  }
+  .cave-landmark {
+    min-width: 49px;
+    padding-inline: 0.33rem;
+    font-size: 0.8rem;
+    gap: 0.15rem;
+  }
+  .cave-landmark small {
+    display: none;
+  }
+  .cave-panel {
+    border: 0;
+    border-block-start: 1px solid var(--border-subtle);
+  }
+  .cave-command {
+    position: fixed;
+    z-index: 3;
+    inset: auto 0 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.32rem 0.5rem max(0.35rem, env(safe-area-inset-bottom));
+    gap: 0.35rem;
+  }
+  .cave-supply {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .cave-workforce {
+    gap: 0.2rem;
+  }
+  .cave-workforce > span {
+    max-width: 75px;
+    text-align: right;
+  }
+  .cave-dispatch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cave-landmark {
+    transition: none;
+  }
+}

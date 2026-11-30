@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { useGameStore } from '../stores/gameStore';
-import { fmtInt } from '../lib/format';
+import { GameBackButton, GameNumber } from '../components/game';
 import { GongfaLoadout } from '../components/gongfa/GongfaLoadout';
 import { GongfaArena } from '../components/gongfa/GongfaArena';
 import './gongfa.css';
@@ -13,20 +13,13 @@ export function GongfaPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   return (
     <>
       <header className="gongfa-header">
-        <button
-          type="button"
+        <GameBackButton
           className="gongfa-back"
           ref={backRef}
           onClick={() => setTab('cultivate')}
-        >
-          <span aria-hidden>← </span>返回大厅
-        </button>
+        />
         <nav aria-label="功法功能">
-          <button
-            type="button"
-            aria-pressed={!training}
-            onClick={() => setPanel('skills')}
-          >
+          <button type="button" aria-pressed={!training} onClick={() => setPanel('skills')}>
             功法配招
           </button>
           <button
@@ -38,7 +31,10 @@ export function GongfaPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           </button>
         </nav>
         <span className="gongfa-qi">
-          灵气储备 <strong>{fmtInt(player.spiritQi)}</strong>
+          灵气储备{' '}
+          <strong>
+            <GameNumber value={player.spiritQi} />
+          </strong>
         </span>
       </header>
       <div

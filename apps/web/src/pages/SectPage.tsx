@@ -1,3 +1,4 @@
+import { GameNumber } from '../components/game/GameNumber';
 import { TrialPanel } from '../components/events/WorldPanels';
 import { SectWorkshop, MaterialPanel } from '../components/growth/PreservationPanels';
 import { useState } from 'react';
@@ -55,7 +56,8 @@ export function GoodsList({
             <div className="sect-goods-copy">
               <strong>{item.name}</strong>
               <span>
-                {offer.price} {offer.currency === 'contribution' ? '贡献' : '灵石'}
+                <GameNumber value={offer.price} />{' '}
+                {offer.currency === 'contribution' ? '贡献' : '灵石'}
                 {offer.hostile ? ` · 原价 ${labels.hostileMultiplier}` : ''}
               </span>
               {offer.forbidden ? (
@@ -174,9 +176,11 @@ export function SectPage() {
             </dl>
             <p className="sect-meta">
               心法 {sect.manuals[current.exclusiveManualId]?.level ?? 0} 重 · 修炼进度{' '}
-              {cultivationPoints(
-                sect.manuals[current.exclusiveManualId]?.cultivationMicro ?? 0,
-              ).toLocaleString('zh-CN', { maximumFractionDigits: 0 })}
+              <GameNumber
+                value={cultivationPoints(
+                  sect.manuals[current.exclusiveManualId]?.cultivationMicro ?? 0,
+                )}
+              />
               。前往内视 → 功法配招，可主修心法、升重并编排出战招式。
             </p>
             <SealButton variant="jade" onClick={openSkillLoadout}>
@@ -195,9 +199,14 @@ export function SectPage() {
                 disabled={sect.salaryDay >= sect.dayIndex}
                 onClick={() => run({ type: 'salary' })}
               >
-                {sect.salaryDay >= sect.dayIndex
-                  ? '今日俸禄已领'
-                  : `领取每日俸禄 · ${rank?.dailySalary} 灵石`}
+                {sect.salaryDay >= sect.dayIndex ? (
+                  '今日俸禄已领'
+                ) : (
+                  <>
+                    领取每日俸禄 ·{' '}
+                    <GameNumber value={rank?.dailySalary ?? 0} suffix=" 灵石" />
+                  </>
+                )}
               </SealButton>
               <SealButton
                 variant="ink"
@@ -241,14 +250,19 @@ export function SectPage() {
                       <p>{bounty.description}</p>
                       <p>
                         交付：
-                        {Object.entries(bounty.cost)
-                          .map(([k, v]) => `${resourceNames[k]} ${v}`)
-                          .join(' · ')}
+                        {Object.entries(bounty.cost).map(([k, v], index) => (
+                          <span key={k}>
+                            {index > 0 && ' · '}
+                            {resourceNames[k]} <GameNumber value={v} />
+                          </span>
+                        ))}
                       </p>
                       <p>
-                        灵石 {bounty.spiritStoneReward}–
-                        {bounty.spiritStoneReward + bounty.bonusStoneMax} · 贡献{' '}
-                        {bounty.contributionReward} · 声望 {bounty.reputationReward}
+                        灵石 <GameNumber value={bounty.spiritStoneReward} />–
+                        <GameNumber
+                          value={bounty.spiritStoneReward + bounty.bonusStoneMax}
+                        />{' '}
+                        · 贡献 {bounty.contributionReward} · 声望 {bounty.reputationReward}
                       </p>
                     </div>
                     <SealButton
@@ -346,7 +360,11 @@ export function SectPage() {
                           run({ type: 'appease', sectId: s.id, method: 'compensation' })
                         }
                       >
-                        赔罪 · {SECT_CONFIG.appeasementSpiritStones} 灵石
+                        赔罪 ·{' '}
+                        <GameNumber
+                          value={SECT_CONFIG.appeasementSpiritStones}
+                          suffix=" 灵石"
+                        />
                       </SealButton>
                       <SealButton
                         variant="ink"

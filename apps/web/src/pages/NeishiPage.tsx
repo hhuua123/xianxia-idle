@@ -1,3 +1,4 @@
+import { GameNumber } from '../components/game/GameNumber';
 import {
   ArtifactPanel,
   CompanionPanel,
@@ -134,7 +135,13 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
             onClick={() => run({ type: 'upgrade', skillId: skill.id })}
             aria-label={`升重${skill.name}`}
           >
-            {cost === null ? '已臻九重' : `升重 · ${cost} 灵气`}
+            {cost === null ? (
+              '已臻九重'
+            ) : (
+              <>
+                升重 · <GameNumber value={cost} suffix=" 灵气" />
+              </>
+            )}
           </SealButton>
         </div>
       </li>
@@ -155,7 +162,9 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
               </div>
               <div className="neishi-power">
                 <span>综合战力</span>
-                <strong>{stats.power.toLocaleString('zh-CN')}</strong>
+                <strong>
+                  <GameNumber value={stats.power} />
+                </strong>
               </div>
             </div>
             <JadeProgressBar
@@ -192,10 +201,11 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
                         <div key={meta.id}>
                           <dt>{meta.name}</dt>
                           <dd>
-                            {stats[meta.id].toLocaleString('zh-CN', {
-                              maximumFractionDigits: 1,
-                            })}
-                            {meta.percent ? '%' : ''}
+                            {meta.percent ? (
+                              `${stats[meta.id].toLocaleString('zh-CN', { maximumFractionDigits: 1 })}%`
+                            ) : (
+                              <GameNumber value={stats[meta.id]} />
+                            )}
                           </dd>
                         </div>
                       ))}
@@ -277,7 +287,7 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
             <div className="neishi-skill-heading">
               <h2>识海与出战</h2>
               <SealBadge variant="gold">
-                灵气储备 {player.spiritQi.toLocaleString('zh-CN')}
+                灵气储备 <GameNumber value={player.spiritQi} />
               </SealBadge>
             </div>
             <JadeProgressBar
@@ -316,7 +326,9 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
                 </li>
               ))}
             </ol>
-            {!active.length && <p className="sect-intro">尚未编排招式，演武将全程使用普攻。</p>}
+            {!active.length && (
+              <p className="sect-intro">尚未编排招式，演武将全程使用普攻。</p>
+            )}
             <SealButton
               variant="ink"
               onClick={() => {
@@ -359,8 +371,8 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
               <div key={dummy.id}>
                 <h3>{dummy.name}</h3>
                 <p className="sect-meta">
-                  生命 {dummy.stats.health} · 攻击 {dummy.stats.attack} · 神识{' '}
-                  {dummy.stats.spirit}
+                  生命 <GameNumber value={dummy.stats.health} /> · 攻击{' '}
+                  <GameNumber value={dummy.stats.attack} /> · 神识 {dummy.stats.spirit}
                 </p>
                 <SealButton
                   variant="gold"

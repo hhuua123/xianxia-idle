@@ -123,7 +123,9 @@ for (const width of [375, 1280]) {
     );
     await button(page, '关闭').click();
     const row = page.locator('.sect-relations > li').filter({ hasText: '青云剑宗' });
-    await row.getByRole('button', { name: '赔罪 · 5000 灵石', exact: true }).click();
+    await row
+      .getByRole('button', { name: `赔罪 · ${SECT_CONFIG.appeasementSpiritStones.toLocaleString('zh-CN')} 灵石`, exact: true })
+      .click();
     expect((await saved(page)).sect.sectRelations.qingyun).toBe('neutral');
     await button(page, '查看青云剑宗坊市').click();
     await expect(shop).toContainText('20 灵石');
