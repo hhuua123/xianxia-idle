@@ -93,6 +93,7 @@ export function runBattle(
   enemyUnit: CombatUnit,
   seed: BattleSeed,
   hooks: CombatRuleHook[] = [],
+  options: { recordCastDetails?: boolean } = {},
 ): BattleResult {
   if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh))
     throw new Error('[combat] invalid seed');
@@ -123,6 +124,7 @@ export function runBattle(
     skillName: string,
     text: string,
     kind: (typeof ctx.logs)[number]['kind'],
+    cast?: (typeof ctx.logs)[number]['cast'],
   ) =>
     ctx.logs.push({
       round: ctx.turn,
@@ -130,6 +132,7 @@ export function runBattle(
       skillName,
       text,
       kind,
+      ...(cast ? { cast } : {}),
       player: snapshot(player),
       enemy: snapshot(enemy),
     });
@@ -199,14 +202,13 @@ export function runBattle(
         finishAction(actor, buffsAtStart);
         continue;
       }
-      const planned = actor.skills.length
-        ? actor.skills[actor.skillCursor % actor.skills.length]
-        : null;
+      const slotIndex = actor.skills.length ? actor.skillCursor % actor.skills.length : null;
+      const planned = slotIndex === null ? null : actor.skills[slotIndex];
       if (planned) actor.skillCursor++;
       let skill = planned
         ? scaleSkillDefinition(getSkillConfig(planned.skillId)!, planned.level)
         : scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
-      const fallback = skill.spiritCost > actor.spirit;
+      let fallback = skill.spiritCost > actor.spirit;
       if (fallback) skill = scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
       for (const h of hooks) h.onBeforeSkillCast?.(ctx, actor, skill);
       sanitize();
@@ -220,6 +222,7 @@ export function runBattle(
       )
         throw new Error('[combat] invalid hook skill');
       if (skill.spiritCost > actor.spirit) {
+        fallback = true;
         skill = scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
         for (const h of hooks) h.onBeforeSkillCast?.(ctx, actor, skill);
         if (
@@ -235,6 +238,7 @@ export function runBattle(
         skill.name,
         `${fallback ? '神识不足，回退普攻。' : ''}${actor.name}施展「${skill.name}」。`,
         'cast',
+        options.recordCastDetails ? { slotIndex, spiritSpent: skill.spiritCost, fallback } : undefined,
       );
       if (skill.spiritRestore > 0) {
         const amount = Math.min(skill.spiritRestore, actor.stats.spirit - actor.spirit);

@@ -1,0 +1,426 @@
+import { useRef, useState } from 'react';
+import {
+  getOriginCultivationMultiplier,
+  getPassiveCapacityUsed,
+  getSkillCapacity,
+  getSkillConfig,
+  getSkillUpgradeCost,
+  scaleSkillDefinition,
+  SKILL_CONFIG,
+  SKILLS,
+  type PlayerState,
+  type SkillDef,
+  type SkillTrack,
+} from '@xianxia/shared';
+import { useGameStore, type SkillCommand } from '../../stores/gameStore';
+import { syncClient } from '../../services/syncClient';
+import { fmtInt, fmtMultiplier } from '../../lib/format';
+import { JadeProgressBar, ScrollModal, SealButton } from '../game';
+import { LoadoutSlots } from './LoadoutSlots';
+
+const tracks = [
+  ['origin', '本源心法'],
+  ['active', '出战招式'],
+  ['passive', '识海秘法'],
+] as const;
+
+function skillEffects(skill: SkillDef) {
+  return [
+    ...SKILL_CONFIG.statMeta.flatMap(({ id, name, percent }) =>
+      skill.statBonuses[id]
+        ? [{ name, value: `+${fmtInt(skill.statBonuses[id]!)}${percent ? '%' : ''}` }]
+        : [],
+    ),
+    ...(skill.track === 'active'
+      ? [{ name: '神识消耗', value: fmtInt(skill.spiritCost) }]
+      : []),
+    ...(skill.damageCoefficient
+      ? [{ name: '伤害倍率', value: `×${fmtMultiplier(skill.damageCoefficient)}` }]
+      : []),
+    ...(skill.shieldCoefficient
+      ? [{ name: '护盾倍率', value: `×${fmtMultiplier(skill.shieldCoefficient)}` }]
+      : []),
+    ...(skill.spiritRestore
+      ? [{ name: '回神', value: `+${fmtInt(skill.spiritRestore)}` }]
+      : []),
+    ...(skill.buff
+      ? [{ name: SKILL_CONFIG.buffNames[skill.buff], value: `${skill.duration} 回合` }]
+      : []),
+  ];
+}
+
+export function GongfaLoadout({
+  player,
+  onTraining,
+}: {
+  player: PlayerState;
+  onTraining: () => void;
+}) {
+  const [track, setTrack] = useState<SkillTrack>('origin');
+  const [selectedId, setSelectedId] = useState(player.skills.originSkillId);
+  const [slot, setSlot] = useState<number | null>(null);
+  const [upgrading, setUpgrading] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const details = useRef<HTMLElement>(null);
+  const action = useGameStore((s) => s.skillAction);
+  const {
+    activeSkillIds: active,
+    originSkillId: origin,
+    passiveSkillIds: passive,
+    learned,
+  } = player.skills;
+  const selected =
+    selectedId && learned[selectedId] ? getSkillConfig(selectedId) : undefined;
+  const level = selected ? learned[selected.id].level : 0;
+  const capacity = getSkillCapacity(player);
+  const used = getPassiveCapacityUsed(player);
+  const cost = selected ? getSkillUpgradeCost(player, selected.id) : null;
+  const indexed = selected ? active.indexOf(selected.id) : -1;
+  const effects = selected ? skillEffects(scaleSkillDefinition(selected, level)) : [];
+  const nextEffects =
+    selected && cost !== null
+      ? skillEffects(scaleSkillDefinition(selected, level + 1))
+      : [];
+  const currentOrigin = origin ? getSkillConfig(origin) : undefined;
+  const available = SKILLS.filter((skill) => learned[skill.id]);
+  const select = (id: string) => {
+    const skill = getSkillConfig(id);
+    if (skill) setTrack(skill.track);
+    setSelectedId(id);
+  };
+  const perform = (command: SkillCommand) => {
+    const result = action(command);
+    setNotice(result.message);
+    return result;
+  };
+  const applySlot = (id: string, index: number) => {
+    const ids = [...active];
+    const previous = ids.indexOf(id);
+    if (previous === index) return;
+    if (previous >= 0) ids.splice(previous, 1);
+    if (previous < 0 && index < ids.length) ids[index] = id;
+    else ids.splice(Math.min(index, ids.length), 0, id);
+    if (perform({ type: 'order', ids }).ok) {
+      select(id);
+      setSlot(null);
+    }
+  };
+  const changeTrack = (next: SkillTrack) => {
+    setTrack(next);
+    setSelectedId(available.find((skill) => skill.track === next)?.id ?? null);
+  };
+
+  return (
+    <div className="gongfa-layout">
+      <section
+        className="gongfa-surface gongfa-library"
+        aria-labelledby="gongfa-library-title"
+      >
+        <button
+          type="button"
+          className="gongfa-library-toggle"
+          aria-expanded={libraryOpen}
+          onClick={() => setLibraryOpen(!libraryOpen)}
+        >
+          已习功法库 <span aria-hidden>{libraryOpen ? '−' : '+'}</span>
+        </button>
+        <div
+          className={libraryOpen ? 'gongfa-library-body is-open' : 'gongfa-library-body'}
+        >
+          <h2 id="gongfa-library-title">已习功法库</h2>
+          <div className="gongfa-track-tabs" aria-label="功法类别">
+            {tracks.map(([id, name]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={track === id}
+                onClick={() => changeTrack(id)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <ul className="gongfa-books">
+            {available
+              .filter((skill) => skill.track === track)
+              .map((skill) => {
+                const status =
+                  origin === skill.id
+                    ? '主修'
+                    : active.includes(skill.id)
+                      ? '已出战'
+                      : passive.includes(skill.id)
+                        ? '已装配'
+                        : '';
+                return (
+                  <li key={skill.id}>
+                    <button
+                      type="button"
+                      aria-pressed={selectedId === skill.id}
+                      onClick={() => {
+                        select(skill.id);
+                        if (window.matchMedia('(max-width: 1023px)').matches)
+                          details.current?.scrollIntoView({ block: 'nearest' });
+                      }}
+                    >
+                      <strong>{skill.name}</strong>
+                      <small>
+                        {learned[skill.id].level}/{SKILL_CONFIG.maxLevel} 重{' '}
+                        {status && <b>{status}</b>}
+                      </small>
+                    </button>
+                  </li>
+                );
+              })}
+          </ul>
+          {!available.some((skill) => skill.track === track) && (
+            <p className="gongfa-note">宗门藏书阁兑换秘籍，于纳戒研习。</p>
+          )}
+          <button
+            type="button"
+            className="gongfa-link"
+            onClick={() => {
+              const store = useGameStore.getState();
+              store.setNeishiView('inventory');
+              store.setActiveTab('bag');
+            }}
+          >
+            前往纳戒研习 →
+          </button>
+        </div>
+      </section>
+      <section
+        className="gongfa-surface gongfa-config"
+        aria-labelledby="gongfa-config-title"
+      >
+        <h2 id="gongfa-config-title">当前配置</h2>
+        <div className="gongfa-desk">
+          <img src="/assets/ui/gongfa_desk_bg.webp" alt="" width="1200" height="480" />
+          {currentOrigin ? (
+            <button
+              type="button"
+              className="gongfa-seal"
+              onClick={() => select(currentOrigin.id)}
+            >
+              <small>主修心法</small>
+              <strong>{currentOrigin.name}</strong>
+              <span>
+                {learned[currentOrigin.id].level} 重 · 修炼效率 ×
+                {fmtMultiplier(getOriginCultivationMultiplier(player))}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="gongfa-seal"
+              onClick={() => {
+                changeTrack('origin');
+                setLibraryOpen(true);
+              }}
+            >
+              选择主修心法
+            </button>
+          )}
+        </div>
+        <div className="gongfa-line">
+          <h3>出战顺序</h3>
+          <span>
+            {active.length} / {capacity.active} 槽
+          </span>
+        </div>
+        <LoadoutSlots
+          player={player}
+          onSelect={(index, id) => (id ? select(id) : setSlot(index))}
+        />
+        <div className="gongfa-config-footer">
+          <JadeProgressBar
+            label="识海容量"
+            ratio={used / capacity.passive}
+            valueText={`${used} / ${capacity.passive}`}
+          />
+          <SealButton onClick={onTraining}>前往演武</SealButton>
+        </div>
+      </section>
+      <section
+        ref={details}
+        className="gongfa-surface gongfa-detail"
+        aria-labelledby="gongfa-detail-title"
+      >
+        <h2 id="gongfa-detail-title">功法详情</h2>
+        {selected ? (
+          <>
+            <div className="gongfa-line gongfa-note">
+              <span>{tracks.find(([id]) => id === selected.track)?.[1]}</span>
+              <span>
+                {level}/{SKILL_CONFIG.maxLevel} 重
+              </span>
+            </div>
+            <h3 className="gongfa-skill-name">{selected.name}</h3>
+            <p>{selected.description}</p>
+            <dl className="gongfa-effects">
+              {effects.map((effect) => (
+                <div key={effect.name}>
+                  <dt>{effect.name}</dt>
+                  <dd>{effect.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {selected.track === 'passive' && (
+              <p className="gongfa-note">占用识海容量 {selected.capacityCost}</p>
+            )}
+            <div className="gongfa-actions">
+              {selected.track === 'origin' && (
+                <SealButton
+                  onClick={() =>
+                    perform({
+                      type: 'origin',
+                      skillId: origin === selected.id ? null : selected.id,
+                    })
+                  }
+                >
+                  {origin === selected.id ? '卸下' : '设为主修'}
+                </SealButton>
+              )}
+              {selected.track === 'passive' && (
+                <SealButton
+                  onClick={() => perform({ type: 'passive', skillId: selected.id })}
+                >
+                  {passive.includes(selected.id) ? '卸下' : '装配'}
+                </SealButton>
+              )}
+              {selected.track === 'active' &&
+                (indexed >= 0 ? (
+                  <>
+                    <SealButton
+                      variant="ink"
+                      onClick={() =>
+                        perform({
+                          type: 'order',
+                          ids: active.filter((id) => id !== selected.id),
+                        })
+                      }
+                    >
+                      卸下
+                    </SealButton>
+                    <SealButton onClick={() => setSlot(indexed)}>换位</SealButton>
+                  </>
+                ) : (
+                  <SealButton
+                    onClick={() => setSlot(Math.min(active.length, capacity.active - 1))}
+                  >
+                    装配
+                  </SealButton>
+                ))}
+              <SealButton variant="gold" onClick={() => setUpgrading(true)}>
+                升重
+              </SealButton>
+            </div>
+          </>
+        ) : (
+          <p className="gongfa-note">从功法库或当前配置中选择一门功法。</p>
+        )}
+        {notice && (
+          <p className="gongfa-note" role="status">
+            {notice}
+          </p>
+        )}
+      </section>
+      <ScrollModal
+        open={slot !== null}
+        title={`配置第 ${(slot ?? 0) + 1} 槽`}
+        onClose={() => setSlot(null)}
+      >
+        {slot !== null && (
+          <div className="gongfa-dialog">
+            {slot > active.length && (
+              <p>出战按连续顺序排列，新招式将装在第 {active.length + 1} 槽。</p>
+            )}
+            {available
+              .filter((skill) => skill.track === 'active')
+              .map((skill) => {
+                const previous = active.indexOf(skill.id);
+                const destination = Math.min(
+                  slot,
+                  active.length - (previous >= 0 ? 1 : 0),
+                );
+                return (
+                  <div className="gongfa-choice" key={skill.id}>
+                    <div>
+                      <strong>{skill.name}</strong>
+                      {previous >= 0 && (
+                        <small>
+                          {previous === destination
+                            ? `当前位于第 ${previous + 1} 槽`
+                            : `当前位于第 ${previous + 1} 槽，装配后将移至第 ${destination + 1} 槽`}
+                        </small>
+                      )}
+                    </div>
+                    <SealButton
+                      disabled={previous === destination}
+                      onClick={() => applySlot(skill.id, destination)}
+                    >
+                      装配{skill.name}
+                    </SealButton>
+                  </div>
+                );
+              })}
+            {!available.some((skill) => skill.track === 'active') && (
+              <p>于纳戒研习出战秘籍后即可配置。</p>
+            )}
+            {notice && <p role="status">{notice}</p>}
+          </div>
+        )}
+      </ScrollModal>
+      <ScrollModal
+        open={upgrading && !!selected}
+        title={`升重 · ${selected?.name ?? ''}`}
+        onClose={() => setUpgrading(false)}
+      >
+        {selected && (
+          <div className="gongfa-dialog">
+            <p>
+              {cost === null
+                ? `已达 ${level} 重，功法圆满。`
+                : `第 ${level} 重 → 第 ${level + 1} 重`}
+            </p>
+            {cost !== null && (
+              <>
+                <dl className="gongfa-effects">
+                  {nextEffects.map((effect, index) => (
+                    <div key={effect.name}>
+                      <dt>{effect.name}</dt>
+                      <dd>
+                        {effects[index]?.value ?? '—'} → {effect.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p>
+                  所需灵气 {fmtInt(cost)} · 灵气储备 {fmtInt(player.spiritQi)}
+                </p>
+                {player.spiritQi < cost && (
+                  <p role="status">灵气不足，还需 {fmtInt(cost - player.spiritQi)}。</p>
+                )}
+                <SealButton
+                  variant="gold"
+                  disabled={player.spiritQi < cost}
+                  onClick={() => {
+                    const result = perform({ type: 'upgrade', skillId: selected.id });
+                    if (result.ok) {
+                      setUpgrading(false);
+                      if (syncClient.isOnline()) void syncClient.syncNow();
+                    }
+                  }}
+                >
+                  确认升重
+                </SealButton>
+                {notice && <p role="status">{notice}</p>}
+              </>
+            )}
+          </div>
+        )}
+      </ScrollModal>
+    </div>
+  );
+}

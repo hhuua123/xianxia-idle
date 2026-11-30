@@ -57,6 +57,6 @@ for (const width of [375, 1280])
         '年龄 16.0岁 · 寿元上限 130岁',
       );
       await navigateTo(page, '功法');
-      await expect(page.locator('.neishi-skill-heading')).toContainText('灵气储备');
+      await expect(page.locator('.gongfa-qi')).toContainText('灵气储备');
     });
   }
