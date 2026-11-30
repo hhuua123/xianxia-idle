@@ -109,7 +109,9 @@ export function CultivationScene() {
           />
         ))}
       </div>
-      {player.encounter.pending.length > 0 && <div className="scene-encounter"><EncounterEntry /></div>}
+      <div className="scene-encounter" data-pending-count={player.encounter.pending.length}>
+        <EncounterEntry />
+      </div>
       <div className="scene-controls space-y-3">
         <JadeProgressBar
           label={

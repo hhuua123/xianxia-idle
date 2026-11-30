@@ -78,16 +78,17 @@ export function Lobby() {
       name: '修为',
       icon: '/assets/ui/stat_cultivation.png',
       value: cultivationPoints(player.realm.cultivationMicro).toFixed(1),
+      hintLabel: `上限 ${new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(cultivationPoints(getCultivationStorageCap(player)))} ×10`,
       hint: `蓄积上限 ${cultivationPoints(getCultivationStorageCap(player))}（突破门槛 ×10）`,
     },
     {
       name: '灵气',
-      icon: '/assets/icons/spirit_array.png',
+      icon: '/assets/ui/stat_spirit_qi.svg',
       value: player.spiritQi.toLocaleString('zh-CN'),
     },
     {
       name: '灵石',
-      icon: '/assets/icons/item_spirit_stone.png',
+      icon: '/assets/ui/stat_spirit_stone.svg',
       value: resourceUnits(player.resources.spiritStone).toFixed(1),
     },
     {
@@ -133,7 +134,7 @@ export function Lobby() {
             <div>
               <span>{s.name}</span>
               <strong>{s.value}</strong>
-              {s.hint && <small>{s.hint}</small>}
+              {s.hint && <small>{s.hintLabel}</small>}
             </div>
           </div>
         ))}

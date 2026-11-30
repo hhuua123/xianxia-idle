@@ -147,8 +147,12 @@
   font-weight: 500;
 }
 .lobby-stat small {
-  font-size: 9px;
+  font-size: 11px;
+  line-height: 1.5;
   color: var(--text-secondary);
+  background: var(--bg-canvas);
+  padding: 2px 4px;
+  border-radius: 2px;
   max-width: 160px;
 }
 .lobby-stat.is-warning strong {
@@ -207,15 +211,19 @@
 }
 .lobby .scene-encounter {
   position: absolute;
-  top: 40%;
-  right: 0;
-  left: auto;
+  width: max-content;
+  max-width: none;
+  /* Dedicated lane above the figure, between identity and shoulder statistics. */
+  top: 18px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   z-index: 4;
 }
-.lobby .scene-encounter:has(.encounter-entry:disabled) {
+.lobby .scene-encounter:has(.encounter-beacon:disabled) {
   display: none;
 }
-.lobby .scene-encounter .encounter-entry {
+.lobby .scene-encounter .encounter-beacon {
   padding: 8px 12px;
   font-size: 12px;
 }
@@ -442,8 +450,8 @@
     font-size: 12px;
   }
   .lobby-stat small {
-    font-size: 8px;
-    max-width: 105px;
+    font-size: 11px;
+    max-width: 100px;
   }
   .lobby-stat span {
     font-size: 10px;
@@ -467,12 +475,17 @@
     padding: 8px 12px;
   }
   .lobby .scene-encounter {
-    right: 12px;
-    top: 58%;
+    top: 8px;
+    left: 50%;
+    right: auto;
   }
-  .lobby .scene-encounter .encounter-entry {
-    font-size: 10px;
-    padding: 4px;
+  .lobby .scene-encounter .encounter-beacon {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .lobby:has(.scene-encounter .encounter-beacon:not(:disabled)) .lobby-stat-column {
+    top: 145px;
+    gap: 8px;
   }
   .lobby-primary {
     bottom: 113px;
@@ -598,4 +611,11 @@
     min-height: 25px;
     padding: 3px 7px;
   }
+}
+
+/* Ink scrims protect labels from the light paper inside advanced-realm art. */
+.dark .lobby-stat > div,
+.dark .lobby .jade-progress-caption {
+  background: color-mix(in srgb, var(--bg-canvas) 94%, transparent);
+  border-radius: 2px;
 }
