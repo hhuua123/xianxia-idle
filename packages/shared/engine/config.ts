@@ -35,7 +35,8 @@ export interface RealmTribulationConfig {
   /** 基础渡劫成功率（GDD：50%–60%） */
   readonly baseSuccessRate: number;
   /** 渡劫失败扣除当前修为的比率（GDD：25%–30%） */
-  readonly failCultivationLossRate: number;
+  readonly failCultivationLossNumerator: number;
+  readonly failCultivationLossDenominator: number;
 }
 
 export interface RealmConfig {
@@ -294,21 +295,34 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
       if (nextRealmId === id) fail(`realms[${index}].nextRealmId 不得自引用`);
     }
 
-    // tribulation：null 或 { baseSuccessRate ∈ (0,1], failCultivationLossRate ∈ (0,1) }
+    // 扣减率以整数分数配置，结算不经过浮点比例。
     let trib: RealmTribulationConfig | null = null;
     if (r.tribulation !== null && r.tribulation !== undefined) {
       const t = expectRecord(r.tribulation, `realms[${index}].tribulation`, fail);
+      const lossNumerator = expectPositiveInt(
+        t.failCultivationLossNumerator,
+        `realms[${index}].tribulation.failCultivationLossNumerator`,
+        fail,
+      );
+      const lossDenominator = expectPositiveInt(
+        t.failCultivationLossDenominator,
+        `realms[${index}].tribulation.failCultivationLossDenominator`,
+        fail,
+      );
+      if (
+        !Number.isSafeInteger(lossNumerator) ||
+        !Number.isSafeInteger(lossDenominator) ||
+        lossNumerator >= lossDenominator
+      )
+        fail('渡劫失败扣减须为安全正整数分数，且分子小于分母');
       trib = {
         baseSuccessRate: expectUnitInterval(
           t.baseSuccessRate,
           `realms[${index}].tribulation.baseSuccessRate`,
           fail,
         ),
-        failCultivationLossRate: expectUnitInterval(
-          t.failCultivationLossRate,
-          `realms[${index}].tribulation.failCultivationLossRate`,
-          fail,
-        ),
+        failCultivationLossNumerator: lossNumerator,
+        failCultivationLossDenominator: lossDenominator,
       };
     }
 

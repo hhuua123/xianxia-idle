@@ -353,3 +353,57 @@ it('T4.4：服务端旧存档原子迁移，4秒不发修为，第5秒整轮入�
   expect(duplicate.json().state.realm).toEqual(settled.realm);
   expect((await db.getSave(userId)).state.realm).toEqual(settled.realm);
 });
+
+it.each([
+  ['foundation', 93210, 65247],
+  ['jindan', 187200, 131040],
+] as const)(
+  'R1：%s渡劫失败的整点余额精确重放落库，拒绝旧版重发',
+  async (realmId, balance, remaining) => {
+    const save = await db.getSave(userId),
+      cfg = g.getRealmConfig(realmId);
+    save.state.realm = {
+      realmId,
+      periodIndex: cfg.periodNames.length - 1,
+      layer: cfg.layersPerPeriod,
+      cultivationMicro: balance * g.CULTIVATION_MICROS_PER_POINT,
+    };
+    save.state.lifespan.base = cfg.baseLifespan;
+    // Seed/nonce stay server-owned; select a deterministic failed replay without client RNG input.
+    save.rngSeed = '10'.repeat(32);
+    let foundFailure = false;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const seed = privateActionSeed(save.rngSeed, save.nonce + 1n);
+      if (
+        g.keyedUniform(seed.keyLow, seed.keyHigh, 0) >= cfg.tribulation!.baseSuccessRate
+      ) {
+        foundFailure = true;
+        break;
+      }
+      save.nonce++;
+    }
+    expect(foundFailure).toBe(true);
+    db.saves.set(userId, save);
+    const service = new SyncService(db, locks, () => now);
+    const payload = { baseVersion: 1, actions: [{ kind: 'realmBreakthrough' }] };
+    const r = await service.sync(userId, payload);
+    expect(r.status).toBe(200);
+    expect(r.body.actionResults[0]).toMatchObject({
+      kind: 'realm-tribulation',
+      success: false,
+    });
+    expect(r.body.state.realm.cultivationMicro).toBe(
+      remaining * g.CULTIVATION_MICROS_PER_POINT,
+    );
+    const stored = await db.getSave(userId);
+    expect(stored.state.realm).toEqual(r.body.state.realm);
+    expect(stored.version).toBe(2);
+    expect(stored.nonce).toBe(save.nonce + 1n);
+    expect(db.logs[0].nonce).toBe(stored.nonce);
+    const duplicate = await service.sync(userId, payload);
+    expect(duplicate.status).toBe(409);
+    expect((await db.getSave(userId)).state.realm).toEqual(stored.state.realm);
+    expect((await db.getSave(userId)).version).toBe(2);
+    expect(db.logs).toHaveLength(1);
+  },
+);

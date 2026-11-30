@@ -1,4 +1,3 @@
-import { wholeCultivationMicro } from './numeric';
 import { meetsGrowthRealm } from './growthState';
 import { CRAFTING_CONFIG } from './craftingConfig';
 /**
@@ -40,7 +39,7 @@ import {
   getRealmConfig,
 } from './config';
 import { isValidAuthoritativeRoll } from './prng';
-import { expPerLayerMicro } from './precision';
+import { expPerLayerMicro, CULTIVATION_MICROS_PER_POINT } from './precision';
 import { clonePlayerState } from './state';
 import type { PlayerState, RealmId } from '../types/player';
 
@@ -318,12 +317,15 @@ export function attemptRealmBreakthrough(
   }
 
   // —— 6. 渡劫失败：扣修为 + 重伤 + 叠加历劫悟道保底 ——
-  // 扣减后向下取完整点数，不产生小数修为。
+  // 配置整数分数 × 微单位余额，BigInt 一次除法向下取整到完整点，避免 0.7 浮点误差。
+  const denominator = BigInt(tribulation.failCultivationLossDenominator);
+  const remainingPoints =
+    (BigInt(state.realm.cultivationMicro) *
+      (denominator - BigInt(tribulation.failCultivationLossNumerator))) /
+    (denominator * BigInt(CULTIVATION_MICROS_PER_POINT));
   next.realm = {
     ...next.realm,
-    cultivationMicro: wholeCultivationMicro(
-      state.realm.cultivationMicro * (1 - tribulation.failCultivationLossRate),
-    ),
+    cultivationMicro: Number(remainingPoints) * CULTIVATION_MICROS_PER_POINT,
   };
   next.injury = { active: true, healAtAge: state.age + INJURY.healYears };
   next.breakthroughFailCount = state.breakthroughFailCount + 1;

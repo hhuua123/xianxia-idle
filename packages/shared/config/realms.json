@@ -44,7 +44,8 @@
       "nextRealmId": "qi",
       "tribulation": {
         "baseSuccessRate": 0.6,
-        "failCultivationLossRate": 0.25
+        "failCultivationLossNumerator": 1,
+        "failCultivationLossDenominator": 4
       },
       "legacyExpPerLayer": 18,
       "legacyCultivationPerYear": 100,
@@ -61,7 +62,8 @@
       "nextRealmId": "foundation",
       "tribulation": {
         "baseSuccessRate": 0.55,
-        "failCultivationLossRate": 0.25
+        "failCultivationLossNumerator": 1,
+        "failCultivationLossDenominator": 4
       },
       "legacyExpPerLayer": 20,
       "legacyCultivationPerYear": 100,
@@ -78,7 +80,8 @@
       "nextRealmId": "jindan",
       "tribulation": {
         "baseSuccessRate": 0.5,
-        "failCultivationLossRate": 0.3
+        "failCultivationLossNumerator": 3,
+        "failCultivationLossDenominator": 10
       },
       "legacyExpPerLayer": 66,
       "legacyCultivationPerYear": 110,
@@ -95,7 +98,8 @@
       "nextRealmId": "yuanying",
       "tribulation": {
         "baseSuccessRate": 0.5,
-        "failCultivationLossRate": 0.3
+        "failCultivationLossNumerator": 3,
+        "failCultivationLossDenominator": 10
       },
       "legacyExpPerLayer": 130,
       "legacyCultivationPerYear": 120,

@@ -29,13 +29,7 @@ export function fmtMultiplier(value: number): string {
   return value.toLocaleString('zh-CN', { maximumFractionDigits: 2, useGrouping: false });
 }
 
-/** 大修为用万/亿缩写，完整整数仍可在悬停说明中读取。 */
+/** 修为始终显示完整整数千分位，不以带小数的万/亿缩写替代余额。 */
 export function fmtCultivation(value: number): string {
-  const whole = Math.floor(value);
-  return whole < 10000
-    ? fmtInt(whole)
-    : new Intl.NumberFormat('zh-CN', {
-        notation: 'compact',
-        maximumFractionDigits: 1,
-      }).format(whole);
+  return fmtInt(value);
 }

@@ -35,7 +35,7 @@ import {
   floatText,
 } from '../components/game';
 import { InventoryPage } from './InventoryPage';
-import { lifespanRemainingRatio } from '../lib/format';
+import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean }) {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.skillAction),
@@ -160,8 +160,8 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
             </div>
             <JadeProgressBar
               ratio={lifespanRemainingRatio(player.age, cap)}
-              label="寿元"
-              valueText={`${player.age.toFixed(1)} / ${cap} 年`}
+              label="剩余寿元"
+              valueText={`年龄 ${player.age.toFixed(1)}岁 · 寿元上限 ${fmtInt(cap)}岁`}
               variant="cinnabar"
             />
             <div className="neishi-affinities">
@@ -277,7 +277,7 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
             <div className="neishi-skill-heading">
               <h2>识海与出战</h2>
               <SealBadge variant="gold">
-                灵气 {player.spiritQi.toLocaleString('zh-CN')}
+                灵气储备 {player.spiritQi.toLocaleString('zh-CN')}
               </SealBadge>
             </div>
             <JadeProgressBar
