@@ -117,3 +117,26 @@ test('称号佩戴后的大厅身份与本地刷新保持一致', async ({ page 
   await page.reload();
   await expect(page.locator('.lobby-title')).toHaveText(title);
 });
+for (const viewport of [
+  { width: 375, height: 667 },
+  { width: 1280, height: 640 },
+]) {
+  test(`较矮窗口大厅仍完整呈现所有入口 ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const navigation = page.getByRole('navigation', { name: '主导航' });
+    for (const button of await navigation.getByRole('button').all()) {
+      const rect = (await button.boundingBox())!;
+      expect(rect.x).toBeGreaterThanOrEqual(0);
+      expect(rect.y).toBeGreaterThanOrEqual(44);
+      expect(rect.x + rect.width).toBeLessThanOrEqual(viewport.width);
+      expect(rect.y + rect.height).toBeLessThanOrEqual(viewport.height);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+      viewport.height,
+    );
+    await page.screenshot({ path: testInfo.outputPath('compact-lobby.png') });
+  });
+}
