@@ -4,6 +4,8 @@ import type { BattleResult, BattleSeed } from '../types/combat';
 import { RESOURCE_MICROS_PER_UNIT } from './precision';
 import {
   MAP_CONFIG,
+  SECRET_REALMS,
+  getMapNodeConfig,
   getSecretRealmConfig,
   getMudRoomConfig,
   MAX_MAP_ACTION_NONCE,
@@ -48,6 +50,46 @@ function detail(kind: ExploreDetail['kind'], text: string): ExploreDetail {
     lostSpiritStonesMicro: 0,
     reputationGained: 0,
   };
+}
+export type RealmNodeStatus = 'unlocked' | 'preview_locked' | 'hidden';
+
+export function isRealmNodeCleared(state: PlayerState, nodeId: SecretRealmId) {
+  const progress = state.mapProgress.realms[nodeId];
+  return progress?.exploration === MAP_CONFIG.explorationMax && progress.bossDefeated;
+}
+
+export function meetsRealmNodeRequirement(state: PlayerState, cfg: SecretRealmConfig) {
+  return realmMeets(state, cfg.requiredRealm, cfg.requiredPeriod);
+}
+
+export function getVisibleRealmNodes(state: PlayerState) {
+  const visible: (SecretRealmConfig & { status: Exclude<RealmNodeStatus, 'hidden'> })[] = [];
+  for (const [index, cfg] of SECRET_REALMS.entries()) {
+    const previous = SECRET_REALMS[index - 1];
+    const unlocked = meetsRealmNodeRequirement(state, cfg) &&
+      (!previous || isRealmNodeCleared(state, previous.id));
+    visible.push({ ...cfg, status: unlocked ? 'unlocked' : 'preview_locked' });
+    if (!unlocked) break;
+  }
+  return visible;
+}
+
+export function getRealmNodeStatus(state: PlayerState, nodeId: string): RealmNodeStatus {
+  const node = getMapNodeConfig(nodeId);
+  if (!node) return 'hidden';
+  if (node.kind !== 'secret') return 'unlocked';
+  return getVisibleRealmNodes(state).find(({ id }) => id === nodeId)?.status ?? 'hidden';
+}
+
+export function travelToNode(state: PlayerState, nodeId: string) {
+  if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
+  if (!getMapNodeConfig(nodeId)) return rejectAction(state, 'unknown_map_node');
+  if (getRealmNodeStatus(state, nodeId) !== 'unlocked')
+    return rejectAction(state, 'secret_realm_locked');
+  if (state.mapProgress.currentMapNodeId === nodeId) return succeedAction(state, { nodeId });
+  const next = clonePlayerState(state);
+  next.mapProgress.currentMapNodeId = nodeId;
+  return succeedAction(next, { nodeId });
 }
 function validSeed(seed: BattleSeed) {
   return !!seed && isValidRngKeyPart(seed.keyLow) && isValidRngKeyPart(seed.keyHigh);
@@ -186,9 +228,11 @@ export function exploreSecretRealm(
   if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
   const cfg = getSecretRealmConfig(realmId);
   if (!cfg) return rejectAction(state, 'unknown_secret_realm');
-  if (!realmMeets(state, cfg.requiredRealm)) return rejectAction(state, 'secret_realm_locked');
+  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked') return rejectAction(state, 'secret_realm_locked');
   if (state.mapProgress.pendingSecretEncounter)
     return rejectAction(state, 'secret_encounter_pending');
+  if (state.mapProgress.currentMapNodeId !== cfg.id)
+    return rejectAction(state, 'map_travel_required');
   if (state.mapProgress.actionNonce >= MAX_MAP_ACTION_NONCE)
     return rejectAction(state, 'map_nonce_overflow');
   const spent = consumeStamina(state, MAP_CONFIG.exploreCost);
@@ -270,7 +314,7 @@ export function claimMilestoneChest(
   const cfg = getSecretRealmConfig(realmId),
     chest = cfg?.chests.find((c) => c.milestone === milestone);
   if (!cfg || !chest) return rejectAction(state, 'invalid_milestone');
-  if (!realmMeets(state, cfg.requiredRealm)) return rejectAction(state, 'secret_realm_locked');
+  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked') return rejectAction(state, 'secret_realm_locked');
   const p = state.mapProgress.realms[cfg.id];
   if (p.exploration < milestone || (milestone === MAP_CONFIG.explorationMax && !p.bossDefeated))
     return rejectAction(state, 'milestone_locked');
@@ -293,11 +337,13 @@ export function sweepSecretRealm(
   if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
   const cfg = getSecretRealmConfig(realmId);
   if (!cfg) return rejectAction(state, 'unknown_secret_realm');
-  if (!realmMeets(state, cfg.requiredRealm)) return rejectAction(state, 'secret_realm_locked');
+  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked') return rejectAction(state, 'secret_realm_locked');
   if (!state.mapProgress.realms[cfg.id].bossDefeated)
     return rejectAction(state, 'sweep_not_unlocked');
   if (state.mapProgress.pendingSecretEncounter)
     return rejectAction(state, 'secret_encounter_pending');
+  if (state.mapProgress.currentMapNodeId !== cfg.id)
+    return rejectAction(state, 'map_travel_required');
   if (
     !Number.isSafeInteger(times) ||
     times < 1 ||

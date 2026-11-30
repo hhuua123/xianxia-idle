@@ -1,3 +1,4 @@
+import { getRealmNodeStatus, isRealmNodeCleared } from './explore';
 import type { PlayerState, SectId } from '../types/player';
 import type { BattleSeed, BattleResult, CombatUnit } from '../types/combat';
 import type { MapReward } from '../types/map';
@@ -70,7 +71,11 @@ function challenge(
   if (title && !next.unlockedTitleIds.includes(title)) next.unlockedTitleIds.push(title);
   return succeedAction(next, { report, won: true, reward, reputation: rep, title });
 }
-export function challengeSectForbidden(state: PlayerState, floor: number, seed: BattleSeed) {
+export function challengeSectForbidden(
+  state: PlayerState,
+  floor: number,
+  seed: BattleSeed,
+) {
   if (!valid(state)) return rejectAction(state, 'invalid_event_state');
   const c = TRIAL_CONFIG.forbidden;
   if (!state.sect.currentSectId) return rejectAction(state, 'not_in_sect');
@@ -106,13 +111,18 @@ export function claimWendingDailyReward(state: PlayerState, currentDayKey: numbe
   if (currentDayKey <= state.trials.wendingLastRewardDay)
     return rejectAction(state, 'tower_reward_claimed');
   const reward = {
-    spiritStones: state.trials.wendingMaxFloor * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor,
+    spiritStones:
+      state.trials.wendingMaxFloor * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor,
     items: [],
   };
   const grant = grantMapReward(state, reward);
   if (!grant.ok) return rejectAction(state, grant.reason);
   grant.nextState.trials.wendingLastRewardDay = currentDayKey;
-  return succeedAction(grant.nextState, { won: true, reward, reputation: 0 } as TrialDetail);
+  return succeedAction(grant.nextState, {
+    won: true,
+    reward,
+    reputation: 0,
+  } as TrialDetail);
 }
 export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: BattleSeed) {
   if (!valid(state)) return rejectAction(state, 'invalid_event_state');
@@ -155,6 +165,13 @@ export function getDajinPortalRequirements(state: PlayerState) {
       id: 'tower',
       label: `问鼎碑 ${c.requiredTowerFloor} 层`,
       met: state.trials.wendingMaxFloor >= c.requiredTowerFloor,
+    },
+    {
+      id: 'frontier',
+      label: '通关界渊古阵',
+      met:
+        getRealmNodeStatus(state, 'jieyuan') === 'unlocked' &&
+        isRealmNodeCleared(state, 'jieyuan'),
     },
     {
       id: 'coins',

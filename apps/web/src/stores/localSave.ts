@@ -4,6 +4,7 @@
 import {
   SECT_IDS,
   migrateNumericState,
+  migrateMapProgress,
   validNumericState,
   lobbyIdentityDefaults,
   validIdentityState,
@@ -63,7 +64,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   if (!record(raw)) return false;
   let normalized: PlayerState;
   try {
-    normalized = migrateNumericState(raw as unknown as PlayerState);
+    normalized = migrateMapProgress(migrateNumericState(raw as unknown as PlayerState));
   } catch {
     return false;
   }
@@ -393,7 +394,7 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
         }
       : oldPlayer;
     const player = identityPlayer
-      ? migrateNumericState(identityPlayer as PlayerState)
+      ? migrateMapProgress(migrateNumericState(identityPlayer as PlayerState))
       : undefined;
     if (
       !record(raw) ||

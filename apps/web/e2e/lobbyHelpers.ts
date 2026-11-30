@@ -25,3 +25,12 @@ export async function saveOnline(page: Page) {
   await expect(save).toBeEnabled();
   await dialog.getByRole('button', { name: '关闭', exact: true }).click();
 }
+
+export async function inspectAtlasNode(page: Page, name: string, locked = false) {
+  await page
+    .getByRole('button', {
+      name: `查看${name}${locked ? ' · 未解锁' : ''}`,
+      exact: true,
+    })
+    .press('Enter');
+}

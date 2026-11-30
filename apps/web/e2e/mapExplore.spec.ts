@@ -1,4 +1,4 @@
-import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
+import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -23,7 +23,9 @@ const button = (page: Page, name: string) =>
 const main = (page: Page) =>
   page.getByRole('navigation', { name: '主导航' }).filter({ visible: true });
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+  return page.evaluate(
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player,
+  );
 }
 function ready() {
   const p = applyDailyStaminaReset(
@@ -39,6 +41,7 @@ function withKind(p: PlayerState, kind: string) {
   for (let nonce = 0; nonce < 100; nonce++) {
     const next = clonePlayerState(p);
     next.mapProgress.actionNonce = nonce;
+    next.mapProgress.currentMapNodeId = 'qingshilin';
     const r = exploreSecretRealm(next, 'qingshilin', devSeed);
     if (r.ok && r.detail.kind === kind) return next;
   }
@@ -70,7 +73,9 @@ async function closeBattle(page: Page) {
   await button(page, '关闭').click();
 }
 for (const width of [375, 1280]) {
-  test(`舆图坐标、锁态、MUD相邻移动、坊市、赔罪、散修与跨日 ${width}px`, async ({ page }) => {
+  test(`舆图坐标、锁态、MUD相邻移动、坊市、赔罪、散修与跨日 ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     const p = ready();
     p.realm.realmId = 'mortal';
@@ -78,48 +83,38 @@ for (const width of [375, 1280]) {
     p.sect.sectRelations.qingyun = 'hostile';
     await seed(page, p);
     await openMap(page);
-    await expect(page.locator('.map-node')).toHaveCount(14);
-    await expect(button(page, '前往青石林 · 未解锁')).toBeDisabled();
-    const overlaps = await page.locator('.map-canvas').evaluate((canvas) => {
-      const boxes = [...canvas.querySelectorAll('.map-node,.map-hud-overlay')].map((e) => ({
-        name: e.textContent,
-        rect: e.getBoundingClientRect(),
-      }));
-      return boxes.flatMap((a, i) =>
-        boxes
-          .slice(i + 1)
-          .filter(
-            (b) =>
-              Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left) > 1 &&
-              Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top) > 1,
-          )
-          .map((b) => [a.name, b.name]),
-      );
-    });
-    expect(overlaps).toEqual([]);
+    await expect(page.locator('.atlas-node')).toHaveCount(10);
+    expect(await page.locator('.atlas-segment').count()).toBe(3);
+    await inspectAtlasNode(page, '青石林', true);
+    await expect(page.getByRole('heading', { name: '青石林', exact: true })).toBeVisible();
+    await expect(button(page, '前往此处')).toHaveCount(0);
+    expect((await saved(page)).mapProgress.currentMapNodeId).toBe('tianchuan_city');
+    await expect(button(page, '查看白羽山 · 未解锁')).toHaveCount(0);
     for (const dark of [false, true]) {
-      if (
-        (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
-        dark
-      )
-        await toggleTheme(page);
+      await page.evaluate(
+        (value) => document.documentElement.classList.toggle('dark', value),
+        dark,
+      );
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      if (dark)
-        await expect(page.locator('.map-ink-image')).toHaveCSS('filter', 'brightness(0.9)');
       await page.screenshot({
-        path: `/private/tmp/xianxia-t23-atlas-${width}-${dark ? 'dark' : 'light'}.png`,
+        path: `/private/tmp/xianxia-t48-atlas-${width}-${dark ? 'dark' : 'light'}.png`,
         fullPage: true,
       });
     }
-    await button(page, '前往问鼎碑').click();
+    await inspectAtlasNode(page, '问鼎碑');
+    await button(page, '进入问鼎碑').click();
     await expect(
       page.getByRole('heading', { name: '问鼎碑', exact: true }).last(),
     ).toBeVisible();
     await button(page, '返回舆图').click();
-    await button(page, '前往青云剑宗').click();
-    await expect(page.getByRole('heading', { name: '川国六派', exact: true })).toBeVisible();
+    await inspectAtlasNode(page, '青云剑宗');
+    await button(page, '查看宗门').click();
+    await expect(
+      page.getByRole('heading', { name: '川国六派', exact: true }),
+    ).toBeVisible();
     await navigateTo(page, '大地图');
-    await button(page, '前往天川主城').click();
+    await inspectAtlasNode(page, '天川主城');
+    await button(page, '进入天川主城').click();
     const cross = page.getByRole('navigation', { name: '天川十字街区' });
     await cross.getByRole('button', { name: '前往百宝坊市', exact: true }).click();
     await expect(
@@ -128,10 +123,13 @@ for (const width of [375, 1280]) {
     await button(page, '与百宝掌柜交谈').click();
     await button(page, '购买回春疗伤丹').click();
     await expect(page.getByRole('dialog', { name: '百宝坊市' })).toContainText('钱货两讫');
-    expect((await saved(page)).inventory.some((i) => i.itemId === 'healing_pill')).toBe(true);
+    expect((await saved(page)).inventory.some((i) => i.itemId === 'healing_pill')).toBe(
+      true,
+    );
     await button(page, '关闭').click();
     await page.reload();
-    await button(page, '前往天川主城').click();
+    await inspectAtlasNode(page, '天川主城');
+    await button(page, '进入天川主城').click();
     expect((await saved(page)).mapProgress.currentRoomId).toBe('market');
     await cross.getByRole('button', { name: '前往商盟大门', exact: true }).click();
     await button(page, '与商盟掌柜交谈').click();
@@ -171,12 +169,16 @@ for (const width of [375, 1280]) {
     p.mapProgress.realms.qingshilin.exploration = 49;
     await seed(page, p);
     await openMap(page);
-    await button(page, '前往青石林').click();
+    await inspectAtlasNode(page, '青石林');
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
+    expect((await saved(page)).mapProgress.currentMapNodeId).toBe('tianchuan_city');
+    await button(page, '前往此处').click();
     await button(page, '探索一次 · 1 精力').click();
     await expect(page.getByRole('dialog', { name: '守关 Boss' })).toBeVisible();
     await closeBattle(page);
     expect((await saved(page)).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
+    await expect(page.getByText('山路已通 · 白羽山')).toBeVisible();
+    expect((await saved(page)).mapProgress.currentMapNodeId).toBe('qingshilin');
     await button(page, '领取100%宝箱').click();
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
     await button(page, '一键历练 ×5').click();
@@ -188,10 +190,14 @@ for (const width of [375, 1280]) {
       path: `/private/tmp/xianxia-t23-secret-${width}.png`,
       fullPage: true,
     });
+    await button(page, '启程').click();
+    expect((await saved(page)).mapProgress.currentMapNodeId).toBe('baiyushan');
     await page.reload();
-    await button(page, '前往青石林').click();
+    await inspectAtlasNode(page, '青石林');
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
-    expect((await saved(page)).mapProgress.realms.qingshilin.claimedMilestones).toEqual([50]);
+    expect((await saved(page)).mapProgress.realms.qingshilin.claimedMilestones).toEqual([
+      50,
+    ]);
   });
   test(`秘境二选一刷新保留、阶段宝箱与奖励入戒 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -205,7 +211,7 @@ for (const width of [375, 1280]) {
       )!;
     await seed(page, p);
     await openMap(page);
-    await button(page, '前往青石林').click();
+    await inspectAtlasNode(page, '青石林');
     await button(page, '探索一次 · 1 精力').click();
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
     await button(page, '关闭').click();
@@ -225,7 +231,7 @@ for (const width of [375, 1280]) {
     p = withKind(p, 'ambush');
     await seed(page, p);
     await openMap(page);
-    await button(page, '前往青石林').click();
+    await inspectAtlasNode(page, '青石林');
     await button(page, '探索一次 · 1 精力').click();
     await expect(page.getByRole('dialog', { name: '执法弟子截杀' })).toBeVisible();
     await expect(page.getByRole('dialog', { name: '执法弟子截杀' })).toContainText(
@@ -239,3 +245,74 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).resources.spiritStone).toBe(after.resources.spiritStone);
   });
 }
+
+test('长卷滚轮与按钮缩放、节点上拖动不误选、全图隐藏远端节点且可定位当前位置', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await seed(page, ready());
+  await openMap(page);
+  await inspectAtlasNode(page, '青石林');
+  await button(page, '定位当前').click();
+  const world = page.locator('.atlas-world');
+  const camera = () => world.evaluate((el) => getComputedStyle(el).transform);
+  const city = page.getByRole('button', { name: '查看天川主城', exact: true });
+  const bounds = (await city.boundingBox())!;
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  const initial = await camera();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 110, y - 30, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(camera).not.toBe(initial);
+  await expect(page.getByRole('heading', { name: '青石林', exact: true })).toBeVisible();
+  await expect(city).toHaveAttribute('aria-current', 'location');
+  const panned = await camera();
+  await page.mouse.wheel(0, -225);
+  await expect.poll(camera).not.toBe(panned);
+  await button(page, '全图').click();
+  await expect(world).toHaveAttribute('data-overview', 'true');
+  await expect(world.locator('[data-node-id="cuiweihantan"]')).toHaveCount(0);
+  await expect(world.locator('.atlas-fog')).toBeVisible();
+  await button(page, '放大地图').click();
+  await expect(world).toHaveAttribute('data-overview', 'false');
+  await button(page, '定位当前').click();
+  await expect(city).toBeInViewport();
+});
+
+test('375px 触屏从节点起滑只平移长卷，行程笺仍保持原选中地点', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 800 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    const page = await context.newPage();
+    await seed(page, ready());
+    await openMap(page);
+    await inspectAtlasNode(page, '青石林');
+    await button(page, '定位当前').click();
+    const bounds = (await page.locator('[data-node-id="tianchuan_city"]').boundingBox())!;
+    const x = Math.round(bounds.x + bounds.width / 2);
+    const y = Math.round(bounds.y + bounds.height / 2);
+    const world = page.locator('.atlas-world');
+    const camera = () => world.evaluate((el) => getComputedStyle(el).transform);
+    const initial = await camera();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: x - 75, y: y - 12 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(camera).not.toBe(initial);
+    await expect(page.getByRole('heading', { name: '青石林', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  } finally {
+    await context.close();
+  }
+});

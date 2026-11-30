@@ -1,10 +1,17 @@
 export const SECRET_REALM_IDS = [
   'qingshilin',
   'baiyushan',
+  'cuiweihantan',
   'zixiaodi',
+  'youhuangjianzhong',
+  'chiyandangu',
   'moyingu',
+  'chenxingguze',
+  'xuanmingshuangya',
+  'tianqueyixu',
   'jieyuan',
 ] as const;
+export const MAP_START_NODE_ID = 'tianchuan_city';
 export type SecretRealmId = (typeof SECRET_REALM_IDS)[number];
 export const MUD_ROOM_IDS = ['gate', 'market', 'appraisal', 'bounty', 'ruins'] as const;
 export type MudRoomId = (typeof MUD_ROOM_IDS)[number];
@@ -27,6 +34,7 @@ export interface SecretEncounterInstance {
 }
 export interface MapProgress {
   realms: Record<SecretRealmId, SecretRealmProgress>;
+  currentMapNodeId: string;
   currentRoomId: MudRoomId;
   pendingSecretEncounter: SecretEncounterInstance | null;
   /** 每次随机事务递增，包含扫荡每一次；拒绝溢出，不因跨日/转派重置。 */

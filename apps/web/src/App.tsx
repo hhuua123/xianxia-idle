@@ -22,8 +22,6 @@ function CurrentPage() {
   switch (tab) {
     case 'sect':
       return <SectPage />;
-    case 'map':
-      return <MapPage />;
     case 'roots':
       return <RootsPage />;
     case 'inventory':
@@ -73,7 +71,7 @@ export default function App() {
   return (
     <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar hidden={tab === 'skills' || tab === 'cave'} />
+      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map'} />
       {message && (
         <p role="alert" className="lobby-storage-message">
           {message}
@@ -83,13 +81,15 @@ export default function App() {
         <Lobby />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : ''}`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
         >
           {tab === 'skills' ? (
             <GongfaPage backRef={back} />
           ) : tab === 'cave' ? (
             <CavePage backRef={back} />
+          ) : tab === 'map' ? (
+            <MapPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">

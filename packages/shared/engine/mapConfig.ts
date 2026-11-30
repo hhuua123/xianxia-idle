@@ -7,6 +7,7 @@ import { SECT_IDS, type RealmId } from '../types/player';
 import {
   SECRET_REALM_IDS,
   MUD_ROOM_IDS,
+  MAP_START_NODE_ID,
   type SecretRealmId,
   type MudRoomId,
   type MapReward,
@@ -23,6 +24,8 @@ export interface SecretRealmConfig {
   id: SecretRealmId;
   name: string;
   requiredRealm: RealmId;
+  requiredPeriod: number;
+  order: number;
   text: string;
   enemies: MapEnemy[];
   boss: MapEnemy;
@@ -169,7 +172,12 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       const reverse = opposites[direction as keyof typeof opposites];
       const target = c.rooms.find((x) => x.id === id);
       if (!reverse || !target || target.links[reverse] !== r.id) fail('room links');
-      const deltas = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] } as const;
+      const deltas = {
+        north: [0, -1],
+        south: [0, 1],
+        west: [-1, 0],
+        east: [1, 0],
+      } as const;
       const delta = deltas[direction as keyof typeof deltas];
       if (target.col - r.col !== delta[0] || target.row - r.row !== delta[1])
         fail('room adjacency');
@@ -205,6 +213,19 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     )
       fail('room cross perimeter');
   }
+  const scroll = c.scroll;
+  if (
+    !scroll ||
+    scroll.width !== 6016 ||
+    scroll.height !== 1152 ||
+    scroll.segmentWidth !== 2048 ||
+    scroll.overlap !== 64 ||
+    !Array.isArray(scroll.segments) ||
+    scroll.segments.join('/') !==
+      [1, 2, 3].map((i) => `/assets/ui/map_scroll_${i}.webp`).join('/') ||
+    scroll.fog !== '/assets/ui/map_fog_cloud.png'
+  )
+    fail('scroll geometry');
   if (
     new Set(c.rooms.map((r) => `${r.col}/${r.row}`)).size !== c.rooms.length ||
     !Array.isArray(c.nodes) ||
@@ -214,11 +235,11 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
         text(n.name) &&
         ['city', 'sect', 'secret', 'trial'].includes(n.kind) &&
         Number.isFinite(n.x) &&
-        n.x >= 5 &&
-        n.x <= 95 &&
+        n.x > 0 &&
+        n.x < scroll.width &&
         Number.isFinite(n.y) &&
-        n.y >= 5 &&
-        n.y <= 95,
+        n.y > 0 &&
+        n.y < scroll.height,
     )
   )
     fail('nodes');
@@ -226,7 +247,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     c.nodes
       .filter((n) => n.kind === 'city')
       .map((n) => n.id)
-      .join('/') !== 'tianchuan_city' ||
+      .join('/') !== MAP_START_NODE_ID ||
     c.nodes
       .filter((n) => n.kind === 'sect')
       .map((n) => n.id)
@@ -235,7 +256,10 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       .filter((n) => n.kind === 'secret')
       .map((n) => n.id)
       .join('/') !== SECRET_REALM_IDS.join('/') ||
-    c.nodes.filter((n) => n.kind === 'trial').length !== 2
+    c.nodes
+      .filter((n) => n.kind === 'trial')
+      .map((n) => n.id)
+      .join('/') !== 'wending/lunjian'
   )
     fail('node set');
   if (
@@ -243,9 +267,23 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     c.realms.map((r) => r.id).join('/') !== SECRET_REALM_IDS.join('/')
   )
     fail('realms');
+  const startingX = c.nodes.find((n) => n.id === MAP_START_NODE_ID)!.x;
+  let previousX = startingX;
+  let previousRank = -1;
+  let previousPeriod = -1;
   for (const [i, r] of c.realms.entries()) {
+    const rank = REALMS.findIndex(({ id }) => id === r.requiredRealm);
+    const period = r.requiredPeriod;
+    const node = c.nodes.find((n) => n.id === r.id)!;
+    const previous = c.realms[i - 1];
     if (
-      r.requiredRealm !== REALMS[i + 1]?.id ||
+      r.order !== i + 1 ||
+      !int(period) ||
+      !REALMS[rank]?.periodNames[period] ||
+      rank < previousRank ||
+      (rank === previousRank && period <= previousPeriod) ||
+      node.name !== r.name ||
+      node.x <= previousX ||
       !text(r.name) ||
       !text(r.text) ||
       !r.enemies.length ||
@@ -257,11 +295,21 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       !int(r.ambushBonus.spiritStones)
     )
       fail('realm/enemy');
+    previousX = node.x;
+    previousRank = rank;
+    previousPeriod = period;
+    if (
+      previous &&
+      (r.boss.stats.health <= previous.boss.stats.health ||
+        r.bossReward.spiritStones <= previous.bossReward.spiritStones)
+    )
+      fail('realm progression');
     const d = r.drops;
     if (
       !d ||
       !int(d.spiritStoneMin, 1) ||
       !int(d.spiritStoneMax, d.spiritStoneMin) ||
+      (previous && d.spiritStoneMin <= previous.drops.spiritStoneMin) ||
       !Array.isArray(d.items) ||
       !d.items.length ||
       !d.items.every(
@@ -331,4 +379,8 @@ export function getSecretRealmConfig(id: string) {
 }
 export function getMudRoomConfig(id: string) {
   return MAP_CONFIG.rooms.find((r) => r.id === id);
+}
+
+export function getMapNodeConfig(id: string) {
+  return MAP_CONFIG.nodes.find((node) => node.id === id);
 }

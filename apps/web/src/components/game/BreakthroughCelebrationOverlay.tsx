@@ -5,7 +5,8 @@ import {
   computeCombatStats,
   cultivationPoints,
   getRealmConfig,
-  SECRET_REALMS,
+  getRealmNodeStatus,
+  getVisibleRealmNodes,
   TRIAL_CONFIG,
   CRAFTING_CONFIG,
   SECT_CONFIG,
@@ -45,7 +46,12 @@ function Success({ event }: { event: BreakthroughPresentation }) {
   const oldLife = event.before.lifespan.base + event.before.lifespan.bonusYears;
   const newLife = event.after.lifespan.base + event.after.lifespan.bonusYears;
   const unlocks = [
-    ...SECRET_REALMS.filter((r) => r.requiredRealm === realm).map((r) => `${r.name}历练`),
+    ...getVisibleRealmNodes(event.after)
+      .filter(
+        (r) =>
+          r.status === 'unlocked' && getRealmNodeStatus(event.before, r.id) !== 'unlocked',
+      )
+      .map((r) => `${r.name}历练`),
     realm === SECT_CONFIG.ranks[0].realmId ? '川国六派拜师' : null,
     realm === CRAFTING_CONFIG.artifact.unlockRealm ? '本命法宝温养' : null,
     realm === TRIAL_CONFIG.forbidden.requiredRealm ? '宗门禁地' : null,

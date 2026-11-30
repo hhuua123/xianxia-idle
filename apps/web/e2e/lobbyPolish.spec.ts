@@ -131,7 +131,8 @@ for (const width of [375, 1280])
       const major = page.getByRole('dialog', { name: '境界晋升', exact: true });
       await expect(major).toBeVisible();
       await expect(major).toContainText('寿元上限');
-      await expect(major).toContainText('青石林');
+      await expect(major).toContainText('锻体');
+      await expect(major).not.toContainText('青石林');
       await page.screenshot({
         path: testInfo.outputPath('major-celebration.png'),
         animations: 'disabled',

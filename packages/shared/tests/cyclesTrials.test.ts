@@ -241,10 +241,16 @@ describe('禁地、问鼎与论剑首通', () => {
     expect(challengeSectForbidden(full, 1, seed).nextState).toBe(full);
     expect(challengeSectForbidden(ready(), 1, { keyLow: NaN, keyHigh: 2 }).ok).toBe(false);
   });
-  it('传送阵四项缺一不可、扣费精确且只能准备一次，信物保留、不切世界层', () => {
+  it('传送阵五项缺一不可、扣费精确且只能准备一次，信物保留、不切世界层', () => {
     let p = withItem(ready(), 'dajin_token');
     p.trials.wendingMaxFloor = 10;
+    p.realm.periodIndex = 3;
+    for (const progress of Object.values(p.mapProgress.realms)) {
+      progress.exploration = 50;
+      progress.bossDefeated = true;
+    }
     for (const mutate of [
+      (q: PlayerState) => { q.mapProgress.realms.jieyuan.bossDefeated = false; },
       (q: PlayerState) => {
         q.realm.realmId = 'jindan';
       },
