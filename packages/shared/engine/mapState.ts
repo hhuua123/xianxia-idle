@@ -1,6 +1,11 @@
 import type { PlayerState } from '../types/player';
 import { SECRET_REALM_IDS, MUD_ROOM_IDS } from '../types/map';
-import { getMapNodeConfig, getSecretRealmConfig, MAP_CONFIG, MAX_MAP_ACTION_NONCE } from './mapConfig';
+import {
+  getMapNodeConfig,
+  getSecretRealmConfig,
+  MAP_CONFIG,
+  MAX_MAP_ACTION_NONCE,
+} from './mapConfig';
 import { validStaminaState } from './stamina';
 export function validMapState(state: PlayerState): boolean {
   try {
@@ -11,6 +16,19 @@ export function validMapState(state: PlayerState): boolean {
       !m.realms ||
       Object.keys(m.realms).sort().join('/') !== [...SECRET_REALM_IDS].sort().join('/') ||
       !getMapNodeConfig(m.currentMapNodeId) ||
+      !m.dailyRunsByRealm ||
+      typeof m.dailyRunsByRealm !== 'object' ||
+      Array.isArray(m.dailyRunsByRealm) ||
+      Object.entries(m.dailyRunsByRealm).some(
+        ([id, times]) =>
+          !getSecretRealmConfig(id) ||
+          !Number.isSafeInteger(times) ||
+          times < 0 ||
+          times > MAP_CONFIG.dailyRunLimit,
+      ) ||
+      !Array.isArray(m.visitedRealmIds) ||
+      new Set(m.visitedRealmIds).size !== m.visitedRealmIds.length ||
+      m.visitedRealmIds.some((id) => !getSecretRealmConfig(id)) ||
       !MUD_ROOM_IDS.includes(m.currentRoomId) ||
       !Number.isSafeInteger(m.actionNonce) ||
       m.actionNonce < 0 ||

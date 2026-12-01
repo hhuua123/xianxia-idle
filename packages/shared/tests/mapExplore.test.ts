@@ -508,3 +508,99 @@ describe('R1：MUD必须是从初始房间完全可达的五房十字', () => {
     expect(() => validateMapFile(c)).toThrow(/room cross center/);
   });
 });
+
+describe('秘境每日次数', () => {
+  it('探索和扫荡合计封顶，各副本独立，跨日清空但保留开路与访问记录', () => {
+    const state = ready();
+    state.mapProgress.realms.qingshilin = {
+      exploration: 50,
+      bossDefeated: true,
+      claimedMilestones: [15],
+    };
+    state.mapProgress.dailyRunsByRealm.qingshilin = 48;
+    state.mapProgress.visitedRealmIds = ['qingshilin'];
+    state.stamina.reserve = state.stamina.reserveMax;
+    deepFreeze(state);
+
+    const explored = exploreSecretRealm(state, 'qingshilin', findSeed(state, 'gather'));
+    expect(explored.nextState.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 49 });
+    const before = explored.nextState;
+    expect(sweepSecretRealm(before, 'qingshilin', 2, seed)).toMatchObject({
+      ok: false,
+      reason: 'realm_daily_limit',
+      nextState: before,
+    });
+    const swept = sweepSecretRealm(before, 'qingshilin', 1, seed).nextState;
+    expect(swept.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 50 });
+    expect(swept.stamina.current).toBe(18);
+    expect(exploreSecretRealm(swept, 'qingshilin', seed)).toMatchObject({
+      ok: false,
+      reason: 'realm_daily_limit',
+      nextState: swept,
+    });
+    const traveling = travelToNode(swept, 'baiyushan').nextState;
+    expect(traveling.mapProgress.visitedRealmIds).toEqual(['qingshilin', 'baiyushan']);
+    const other = exploreSecretRealm(traveling, 'baiyushan', seed);
+    expect(other.ok).toBe(true);
+    expect(other.nextState.mapProgress.dailyRunsByRealm).toEqual({
+      qingshilin: 50,
+      baiyushan: 1,
+    });
+    expect(applyDailyStaminaReset(other.nextState, 100)).toBe(other.nextState);
+    const tomorrow = applyDailyStaminaReset(other.nextState, 101);
+    expect(tomorrow.mapProgress.dailyRunsByRealm).toEqual({});
+    expect(tomorrow.mapProgress.realms).toEqual(other.nextState.mapProgress.realms);
+    expect(tomorrow.mapProgress.visitedRealmIds).toEqual(
+      traveling.mapProgress.visitedRealmIds,
+    );
+  });
+
+  it('扫荡也受精力约束，奖励写入失败时不计次或扣精力', () => {
+    const state = ready();
+    state.mapProgress.realms.qingshilin = {
+      exploration: 50,
+      bossDefeated: true,
+      claimedMilestones: [],
+    };
+    state.mapProgress.dailyRunsByRealm.qingshilin = 20;
+    state.stamina.current = 1;
+    expect(sweepSecretRealm(state, 'qingshilin', 2, seed)).toMatchObject({
+      ok: false,
+      reason: 'insufficient_stamina',
+      nextState: state,
+    });
+    state.resources.spiritStone = Number.MAX_SAFE_INTEGER;
+    const before = structuredClone(state);
+    expect(sweepSecretRealm(state, 'qingshilin', 1, seed).nextState).toBe(state);
+    expect(state).toEqual(before);
+  });
+
+  it('已有十一关的存档迁移保留位置和探索，未知副本及非法次数不能通过验证', () => {
+    const state = ready();
+    state.mapProgress.realms.baiyushan.exploration = 3;
+    Reflect.deleteProperty(state.mapProgress, 'dailyRunsByRealm');
+    Reflect.deleteProperty(state.mapProgress, 'visitedRealmIds');
+    const migrated = migrateMapProgress(state);
+    expect(validMapState(migrated)).toBe(true);
+    expect(migrated.mapProgress.visitedRealmIds).toEqual(['qingshilin', 'baiyushan']);
+    expect(migrated.mapProgress.dailyRunsByRealm).toEqual({});
+    expect(migrateMapProgress(migrated)).toBe(migrated);
+    const invalidCounts: Record<string, number>[] = [
+      { bogus: 1 },
+      { qingshilin: 51 },
+      { qingshilin: -1 },
+      { qingshilin: 1.5 },
+    ];
+    for (const invalid of invalidCounts) {
+      expect(
+        validMapState({
+          ...migrated,
+          mapProgress: {
+            ...migrated.mapProgress,
+            dailyRunsByRealm: invalid,
+          },
+        }),
+      ).toBe(false);
+    }
+  });
+});

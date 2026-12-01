@@ -30,7 +30,15 @@ export interface ExploreBattle {
   sectId?: SectId;
 }
 export interface ExploreDetail {
-  kind: 'battle' | 'boss' | 'ambush' | 'encounter' | 'gather' | 'sweep' | 'choice' | 'chest';
+  kind:
+    | 'battle'
+    | 'boss'
+    | 'ambush'
+    | 'encounter'
+    | 'gather'
+    | 'sweep'
+    | 'choice'
+    | 'chest';
   text: string;
   reward: MapReward;
   staminaSpent: number;
@@ -63,10 +71,12 @@ export function meetsRealmNodeRequirement(state: PlayerState, cfg: SecretRealmCo
 }
 
 export function getVisibleRealmNodes(state: PlayerState) {
-  const visible: (SecretRealmConfig & { status: Exclude<RealmNodeStatus, 'hidden'> })[] = [];
+  const visible: (SecretRealmConfig & { status: Exclude<RealmNodeStatus, 'hidden'> })[] =
+    [];
   for (const [index, cfg] of SECRET_REALMS.entries()) {
     const previous = SECRET_REALMS[index - 1];
-    const unlocked = meetsRealmNodeRequirement(state, cfg) &&
+    const unlocked =
+      meetsRealmNodeRequirement(state, cfg) &&
       (!previous || isRealmNodeCleared(state, previous.id));
     visible.push({ ...cfg, status: unlocked ? 'unlocked' : 'preview_locked' });
     if (!unlocked) break;
@@ -86,9 +96,13 @@ export function travelToNode(state: PlayerState, nodeId: string) {
   if (!getMapNodeConfig(nodeId)) return rejectAction(state, 'unknown_map_node');
   if (getRealmNodeStatus(state, nodeId) !== 'unlocked')
     return rejectAction(state, 'secret_realm_locked');
-  if (state.mapProgress.currentMapNodeId === nodeId) return succeedAction(state, { nodeId });
+  if (state.mapProgress.currentMapNodeId === nodeId)
+    return succeedAction(state, { nodeId });
   const next = clonePlayerState(state);
   next.mapProgress.currentMapNodeId = nodeId;
+  const realm = getSecretRealmConfig(nodeId);
+  if (realm && !next.mapProgress.visitedRealmIds.includes(realm.id))
+    next.mapProgress.visitedRealmIds.push(realm.id);
   return succeedAction(next, { nodeId });
 }
 function validSeed(seed: BattleSeed) {
@@ -220,6 +234,10 @@ export function moveMudRoom(state: PlayerState, targetRoomId: string) {
   next.mapProgress.currentRoomId = targetRoomId as typeof room.id;
   return succeedAction(next, { roomId: next.mapProgress.currentRoomId });
 }
+export function getRemainingRealmRuns(state: PlayerState, realmId: SecretRealmId) {
+  return MAP_CONFIG.dailyRunLimit - (state.mapProgress.dailyRunsByRealm[realmId] ?? 0);
+}
+
 export function exploreSecretRealm(
   state: PlayerState,
   realmId: string,
@@ -228,17 +246,22 @@ export function exploreSecretRealm(
   if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
   const cfg = getSecretRealmConfig(realmId);
   if (!cfg) return rejectAction(state, 'unknown_secret_realm');
-  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked') return rejectAction(state, 'secret_realm_locked');
+  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked')
+    return rejectAction(state, 'secret_realm_locked');
   if (state.mapProgress.pendingSecretEncounter)
     return rejectAction(state, 'secret_encounter_pending');
   if (state.mapProgress.currentMapNodeId !== cfg.id)
     return rejectAction(state, 'map_travel_required');
+  if (getRemainingRealmRuns(state, cfg.id) < 1)
+    return rejectAction(state, 'realm_daily_limit');
   if (state.mapProgress.actionNonce >= MAX_MAP_ACTION_NONCE)
     return rejectAction(state, 'map_nonce_overflow');
   const spent = consumeStamina(state, MAP_CONFIG.exploreCost);
   if (!spent.ok) return spent;
   let next = spent.nextState;
   next.mapProgress.actionNonce++;
+  next.mapProgress.dailyRunsByRealm[cfg.id] =
+    (state.mapProgress.dailyRunsByRealm[cfg.id] ?? 0) + 1;
   const progress = next.mapProgress.realms[cfg.id];
   progress.exploration = Math.min(MAP_CONFIG.explorationMax, progress.exploration + 1);
   const random = rng(seed, next.mapProgress.actionNonce),
@@ -314,9 +337,13 @@ export function claimMilestoneChest(
   const cfg = getSecretRealmConfig(realmId),
     chest = cfg?.chests.find((c) => c.milestone === milestone);
   if (!cfg || !chest) return rejectAction(state, 'invalid_milestone');
-  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked') return rejectAction(state, 'secret_realm_locked');
+  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked')
+    return rejectAction(state, 'secret_realm_locked');
   const p = state.mapProgress.realms[cfg.id];
-  if (p.exploration < milestone || (milestone === MAP_CONFIG.explorationMax && !p.bossDefeated))
+  if (
+    p.exploration < milestone ||
+    (milestone === MAP_CONFIG.explorationMax && !p.bossDefeated)
+  )
     return rejectAction(state, 'milestone_locked');
   if (p.claimedMilestones.includes(milestone))
     return rejectAction(state, 'chest_already_claimed');
@@ -337,7 +364,8 @@ export function sweepSecretRealm(
   if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
   const cfg = getSecretRealmConfig(realmId);
   if (!cfg) return rejectAction(state, 'unknown_secret_realm');
-  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked') return rejectAction(state, 'secret_realm_locked');
+  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked')
+    return rejectAction(state, 'secret_realm_locked');
   if (!state.mapProgress.realms[cfg.id].bossDefeated)
     return rejectAction(state, 'sweep_not_unlocked');
   if (state.mapProgress.pendingSecretEncounter)
@@ -350,11 +378,15 @@ export function sweepSecretRealm(
     times > MAP_CONFIG.stamina.dailyMax + MAP_CONFIG.stamina.reserveMax
   )
     return rejectAction(state, 'invalid_sweep_count');
+  if (times > getRemainingRealmRuns(state, cfg.id))
+    return rejectAction(state, 'realm_daily_limit');
   if (state.mapProgress.actionNonce + times > MAX_MAP_ACTION_NONCE)
     return rejectAction(state, 'map_nonce_overflow');
   const spent = consumeStamina(state, times * MAP_CONFIG.exploreCost);
   if (!spent.ok) return spent;
   let next = spent.nextState;
+  next.mapProgress.dailyRunsByRealm[cfg.id] =
+    (state.mapProgress.dailyRunsByRealm[cfg.id] ?? 0) + times;
   const d = detail('sweep', `历练 ${times} 次，山河已入行囊。`);
   d.staminaSpent = times * MAP_CONFIG.exploreCost;
   for (let i = 0; i < times; i++) {

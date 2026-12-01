@@ -33,11 +33,29 @@ export interface SectBountyConfig {
   contributionReward: number;
   reputationReward: number;
 }
+export const SECT_SIGNATURE_ROLES = ['origin', 'attack', 'defense', 'secret'] as const;
+export type SectSignatureRole = (typeof SECT_SIGNATURE_ROLES)[number];
+interface SectSignatureSkill {
+  skillId: string;
+  name: string;
+  summary: string;
+}
+interface SectFigure {
+  name: string;
+  role: string;
+  realm: string;
+  bio: string;
+}
 export interface SectConfig {
   id: SectId;
   name: string;
   description: string;
   style: string;
+  motto: string;
+  intro: string;
+  signatureSkills: Readonly<Record<SectSignatureRole, SectSignatureSkill>>;
+  starterGiftDetail: { name: string; attributes: string; origin: string };
+  keyFigures: readonly SectFigure[];
   badge: string;
   giftItemId: string;
   exclusiveManualId: string;
@@ -86,26 +104,28 @@ export function validateSectsFile(raw: unknown) {
     };
   });
   if (ranks.length !== 5) fail('必须五阶职务');
-  const bounties: SectBountyConfig[] = expectArray(root.bounties, 'bounties', fail).map((v) => {
-    const b = expectRecord(v, 'bounty', fail),
-      c = expectRecord(b.cost, 'cost', fail),
-      cost: Partial<Record<ResourceId, number>> = {};
-    for (const key of Object.keys(c)) {
-      if (!['food', 'wood', 'iron', 'herb', 'rawOre', 'spiritStone'].includes(key))
-        fail('未知悬赏消耗');
-      cost[key as ResourceId] = int(c[key], key, 1);
-    }
-    return {
-      id: expectString(b.id, 'bounty id', fail),
-      name: expectString(b.name, 'bounty name', fail),
-      description: expectString(b.description, 'description', fail),
-      cost,
-      spiritStoneReward: int(b.spiritStoneReward, 'reward', 1),
-      bonusStoneMax: int(b.bonusStoneMax, 'bonus'),
-      contributionReward: int(b.contributionReward, 'contribution', 1),
-      reputationReward: int(b.reputationReward, 'reputation', 1),
-    };
-  });
+  const bounties: SectBountyConfig[] = expectArray(root.bounties, 'bounties', fail).map(
+    (v) => {
+      const b = expectRecord(v, 'bounty', fail),
+        c = expectRecord(b.cost, 'cost', fail),
+        cost: Partial<Record<ResourceId, number>> = {};
+      for (const key of Object.keys(c)) {
+        if (!['food', 'wood', 'iron', 'herb', 'rawOre', 'spiritStone'].includes(key))
+          fail('未知悬赏消耗');
+        cost[key as ResourceId] = int(c[key], key, 1);
+      }
+      return {
+        id: expectString(b.id, 'bounty id', fail),
+        name: expectString(b.name, 'bounty name', fail),
+        description: expectString(b.description, 'description', fail),
+        cost,
+        spiritStoneReward: int(b.spiritStoneReward, 'reward', 1),
+        bonusStoneMax: int(b.bonusStoneMax, 'bonus'),
+        contributionReward: int(b.contributionReward, 'contribution', 1),
+        reputationReward: int(b.reputationReward, 'reputation', 1),
+      };
+    },
+  );
   if (new Set(bounties.map((b) => b.id)).size !== bounties.length) fail('悬赏ID重复');
   const parseGoods = (v: unknown): SectShopEntry[] =>
     expectArray(v, 'goods', fail).map((raw) => {
@@ -154,8 +174,54 @@ export function validateSectsFile(raw: unknown) {
       library.length + shop.length
     )
       fail('商品重复');
+    const signatures = expectRecord(s.signatureSkills, 'signatureSkills', fail);
+    const signatureSkills = Object.fromEntries(
+      SECT_SIGNATURE_ROLES.map((role) => {
+        const skill = expectRecord(signatures[role], role, fail);
+        return [
+          role,
+          {
+            skillId: expectString(skill.skillId, 'skillId', fail),
+            name: expectString(skill.name, 'skill name', fail),
+            summary: expectString(skill.summary, 'skill summary', fail),
+          },
+        ];
+      }),
+    ) as Record<SectSignatureRole, SectSignatureSkill>;
+    if (signatureSkills.origin.skillId !== exclusiveManualId)
+      fail('详录心法与入门心法不符');
+    const gift = expectRecord(s.starterGiftDetail, 'starterGiftDetail', fail);
+    const giftName = expectString(gift.name, 'gift name', fail);
+    if (giftName !== getItemConfig(giftItemId)?.name) fail('详录入门礼与物品名不符');
+    const keyFigures = expectArray(s.keyFigures, 'keyFigures', fail).map((entry) => {
+      const person = expectRecord(entry, 'figure', fail);
+      return {
+        name: expectString(person.name, 'figure name', fail),
+        role: expectString(person.role, 'figure role', fail),
+        realm: expectString(person.realm, 'figure realm', fail),
+        bio: expectString(person.bio, 'figure bio', fail),
+      };
+    });
+    if (
+      keyFigures.length < 3 ||
+      new Set(keyFigures.map((person) => person.name)).size !== keyFigures.length ||
+      !keyFigures.some((person) => ['掌门', '盟主'].includes(person.role)) ||
+      !['执法长老', '传功长老'].every((role) =>
+        keyFigures.some((person) => person.role === role),
+      )
+    )
+      fail('详录核心人物不全或重复');
     return {
       id,
+      motto: expectString(s.motto, 'motto', fail),
+      intro: expectString(s.intro, 'intro', fail),
+      signatureSkills,
+      starterGiftDetail: {
+        name: giftName,
+        attributes: expectString(gift.attributes, 'gift attributes', fail),
+        origin: expectString(gift.origin, 'gift origin', fail),
+      },
+      keyFigures,
       name: expectString(s.name, 'name', fail),
       description: expectString(s.description, 'description', fail),
       style: expectString(s.style, 'style', fail),
@@ -170,7 +236,11 @@ export function validateSectsFile(raw: unknown) {
   });
   if (sects.map((s) => s.id).join('/') !== SECT_IDS.join('/')) fail('六派集合或顺序不符');
   const hostilePriceNumerator = int(root.hostilePriceNumerator, 'hostilePriceNumerator', 1),
-    hostilePriceDenominator = int(root.hostilePriceDenominator, 'hostilePriceDenominator', 1);
+    hostilePriceDenominator = int(
+      root.hostilePriceDenominator,
+      'hostilePriceDenominator',
+      1,
+    );
   if (hostilePriceNumerator * 10 !== hostilePriceDenominator * 18)
     fail('仇恨价格必须为基础价1.8倍');
   const preachMinRank = int(root.preachMinRank, 'preachMinRank');
@@ -203,9 +273,17 @@ export function validateSectsFile(raw: unknown) {
     sects,
     hostilePriceNumerator,
     hostilePriceDenominator,
-    appeasementSpiritStones: int(root.appeasementSpiritStones, 'appeasementSpiritStones', 1),
+    appeasementSpiritStones: int(
+      root.appeasementSpiritStones,
+      'appeasementSpiritStones',
+      1,
+    ),
     intimidationRealm: realm(root.intimidationRealm),
-    preachCultivationPoints: int(root.preachCultivationPoints, 'preachCultivationPoints', 1),
+    preachCultivationPoints: int(
+      root.preachCultivationPoints,
+      'preachCultivationPoints',
+      1,
+    ),
     preachMinRank,
     debug: { spiritStones: int(debugRaw.spiritStones, 'debug spiritStones', 1) },
   });

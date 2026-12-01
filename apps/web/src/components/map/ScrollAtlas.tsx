@@ -7,11 +7,13 @@ import {
 } from 'react';
 import {
   getVisibleRealmNodes,
+  getSecretRealmConfig,
   MAP_CONFIG,
   MAP_START_NODE_ID,
   type PlayerState,
 } from '@xianxia/shared';
 import { SealButton } from '../game';
+import { AtlasSeal } from './AtlasSeal';
 
 const { scroll } = MAP_CONFIG;
 const nodeById = new Map(MAP_CONFIG.nodes.map((node) => [node.id, node]));
@@ -270,6 +272,16 @@ export function ScrollAtlas({
               <div />
             </div>
           )}
+          <div className="atlas-colophon" aria-hidden="true">
+            <span>天川境 · 循山问道</span>
+            <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" strokeWidth="1.1">
+              <circle cx="40" cy="40" r="36" />
+              <circle cx="40" cy="40" r="29" />
+              <path d="M40 8l7 25 25 7-25 7-7 25-7-25-25-7 25-7Z M21 21l38 38m0-38L21 59" />
+              <path d="M40 16v48M16 40h48" />
+              <circle cx="40" cy="40" r="5" />
+            </svg>
+          </div>
           <svg
             className="atlas-routes"
             width={scroll.width}
@@ -291,6 +303,14 @@ export function ScrollAtlas({
           </svg>
           {nodes.map((node) => {
             const locked = statuses.get(node.id) === 'preview_locked';
+            const realm = getSecretRealmConfig(node.id);
+            const isHome = player.sect.currentSectId === node.id;
+            const hostile =
+              node.kind === 'sect' &&
+              player.sect.sectRelations[
+                node.id as keyof typeof player.sect.sectRelations
+              ] === 'hostile';
+            const here = current === node.id;
             return (
               <button
                 type="button"
@@ -298,6 +318,7 @@ export function ScrollAtlas({
                 data-node-id={node.id}
                 data-kind={node.kind}
                 data-locked={locked}
+                data-hostile={hostile}
                 className="atlas-node"
                 title={node.name}
                 aria-label={`查看${node.name}${locked ? ' · 未解锁' : ''}`}
@@ -321,9 +342,27 @@ export function ScrollAtlas({
                   }
                 }}
               >
-                {node.badge && <img src={node.badge} alt="" draggable={false} />}
-                <span>{node.name}</span>
-                {current === node.id && <i aria-hidden="true" />}
+                <AtlasSeal node={node} locked={locked} />
+                <span className="atlas-node-name">{node.name}</span>
+                <span className="atlas-node-status">
+                  {node.kind === 'city' && '起点'}
+                  {node.kind === 'sect' &&
+                    (isHome ? '本宗' : hostile ? '敌视' : '沿途宗门')}
+                  {realm &&
+                    (locked ? (
+                      '尚未解锁'
+                    ) : (
+                      <>
+                        今日 {player.mapProgress.dailyRunsByRealm[realm.id] ?? 0}/
+                        {MAP_CONFIG.dailyRunLimit}
+                        <span aria-hidden="true"> · </span>
+                        {player.mapProgress.realms[realm.id].exploration}/
+                        {MAP_CONFIG.explorationMax}
+                      </>
+                    ))}
+                  {node.kind === 'trial' && '试炼'}
+                </span>
+                {here && <span className="atlas-here">此处</span>}
               </button>
             );
           })}

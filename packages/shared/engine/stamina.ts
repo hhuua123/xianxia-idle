@@ -30,7 +30,10 @@ export function validStaminaState(s: StaminaState): boolean {
   );
 }
 /** 首次只锚定日序号；以后累计跨过的完整日，每日结余各自取整，幂等且不信任角色年龄。 */
-export function applyDailyStaminaReset(state: PlayerState, currentDayKey: number): PlayerState {
+export function applyDailyStaminaReset(
+  state: PlayerState,
+  currentDayKey: number,
+): PlayerState {
   if (
     !validStaminaState(state.stamina) ||
     !Number.isSafeInteger(currentDayKey) ||
@@ -49,6 +52,7 @@ export function applyDailyStaminaReset(state: PlayerState, currentDayKey: number
       (days - 1) * Math.floor((c.dailyMax * c.carryNumerator) / c.carryDenominator);
     next.stamina.reserve = Math.min(prev.reserveMax, prev.reserve + carry);
     next.stamina.current = prev.dailyMax;
+    next.mapProgress.dailyRunsByRealm = {};
   }
   next.stamina.lastResetDayKey = currentDayKey;
   return next;

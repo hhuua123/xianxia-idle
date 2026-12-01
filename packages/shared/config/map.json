@@ -18,6 +18,7 @@
     "carryDenominator": 10
   },
   "explorationMax": 50,
+  "dailyRunLimit": 50,
   "exploreCost": 1,
   "ambushChance": 0.12,
   "battleChance": 0.4,

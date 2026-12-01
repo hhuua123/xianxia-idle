@@ -4,7 +4,7 @@ import { MAP_CONFIG, getItemConfig, getSectConfig, resourceUnits } from '@xianxi
 import { useGameStore } from '../stores/gameStore';
 import { FairPanel } from '../components/events/WorldPanels';
 import { ScrollCard, SealButton, floatText } from '../components/game';
-import { GoodsList } from './SectPage';
+import { GoodsList } from '../components/sect/GoodsList';
 export function MarketPage() {
   const [tab, setTab] = useState('city'),
     [notice, setNotice] = useState('');

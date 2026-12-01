@@ -202,7 +202,9 @@ it('正常登录→离线→测根→破境严格增版，审计nonce与突破�
   expect(up.json().version).toBe(3);
   expect(up.json().state.realm.realmId).toBe('body');
   expect(db.snapshots.at(-1)!.version).toBe(3);
-  expect(privateActionSeed(saved.rngSeed, 1n)).toEqual(privateActionSeed(saved.rngSeed, 1n));
+  expect(privateActionSeed(saved.rngSeed, 1n)).toEqual(
+    privateActionSeed(saved.rngSeed, 1n),
+  );
   expect(privateActionSeed(saved.rngSeed, 1n)).not.toEqual(
     privateActionSeed(saved.rngSeed, 2n),
   );
@@ -268,7 +270,9 @@ it('非法批次不推进时间锚点或余量，随后重试不丢失已累计�
   now = start + 900;
   const rejected = await sync({
     baseVersion: 2,
-    actions: [{ kind: 'growth', command: { type: 'donate', materialId: 'herb', amount: 1 } }],
+    actions: [
+      { kind: 'growth', command: { type: 'donate', materialId: 'herb', amount: 1 } },
+    ],
   });
   expect(rejected.statusCode).toBe(422);
   expect(await db.getSave(userId)).toEqual(before);
@@ -452,4 +456,39 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
   expect(saved.state.mapProgress.realms.qingshilin.exploration).toBe(31);
   expect(saved.state.mapProgress.realms.qingshilin.claimedMilestones).toEqual([15, 30]);
   expect(saved.state.stamina.current).toBe(19);
+});
+
+it('权威回放原子计入每日探索与扫荡次数，独立日界重置后可以再战', async () => {
+  const save = await db.getSave(userId);
+  save.state.realm.realmId = 'yuanying';
+  save.state.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
+  save.state.mapProgress.currentMapNodeId = 'qingshilin';
+  save.state.mapProgress.realms.qingshilin = {
+    exploration: 50,
+    bossDefeated: true,
+    claimedMilestones: [],
+  };
+  save.state.mapProgress.dailyRunsByRealm = { qingshilin: 49 };
+  save.state.stamina.reserve = 60;
+  db.saves.set(userId, save);
+  const sweep = (times: number) => ({
+    kind: 'map',
+    command: { type: 'sweep', realmId: 'qingshilin', times },
+  });
+  const failed = await sync({ baseVersion: 1, actions: [sweep(2)] });
+  expect(failed.statusCode).toBe(422);
+  expect(db.flags.at(-1)?.detail).toMatchObject({ reason: 'realm_daily_limit' });
+  expect(await db.getSave(userId)).toEqual(save);
+
+  const last = await sync({ baseVersion: 1, actions: [sweep(1)] });
+  expect(last.statusCode).toBe(200);
+  expect(last.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 50 });
+  const explore = { kind: 'map', command: { type: 'explore', realmId: 'qingshilin' } };
+  expect((await sync({ baseVersion: 2, actions: [explore] })).statusCode).toBe(422);
+  expect((await db.getSave(userId)).version).toBe(2);
+
+  now += 86_400_000;
+  const tomorrow = await sync({ baseVersion: 2, actions: [explore] });
+  expect(tomorrow.statusCode).toBe(200);
+  expect(tomorrow.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 1 });
 });
