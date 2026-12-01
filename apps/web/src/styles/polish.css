@@ -49,7 +49,7 @@ h2,
   width: 220px;
   top: 15%;
   gap: 9px;
-  grid-template-rows: 56px 44px 44px auto;
+  grid-template-rows: minmax(56px, auto) minmax(44px, auto) minmax(44px, auto) auto;
   align-items: start;
 }
 .lobby-stat span {
@@ -163,7 +163,7 @@ h2,
     width: min(38%, 136px);
     top: 106px;
     gap: 3px;
-    grid-template-rows: 52px 34px 34px auto;
+    grid-template-rows: minmax(52px, auto) minmax(34px, auto) minmax(34px, auto) auto;
   }
   .lobby-stats-left {
     left: 10px;

@@ -72,3 +72,27 @@ for (const width of [375, 1280])
       await expect(page.locator('.gongfa-qi')).toContainText('灵气储备');
     });
   }
+
+for (const [width, height] of [[375, 667], [1280, 800]]) {
+  test(`元婴境界换行后与年龄保留间距 ${width}px`, async ({ page }) => {
+    const module = await import('@xianxia/shared');
+    const g = ('default' in module ? module.default : module) as typeof module;
+    const player = g.createInitialPlayerState();
+    player.realm = { realmId: 'yuanying', periodIndex: 0, layer: 2, cultivationMicro: 0 };
+    player.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
+    player.age = 31.1;
+    await page.setViewportSize({ width, height });
+    await page.addInitScript((state) => {
+      localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
+        schemaVersion: 7, player: state, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1,
+      }));
+    }, player);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const realm = page.locator('[data-stat=realm] strong');
+    await expect(realm).toHaveText('元婴初期·前期 第 2 层');
+    const realmBounds = (await realm.boundingBox())!;
+    const ageBounds = (await page.locator('[data-stat=age] span').boundingBox())!;
+    expect(ageBounds.y - (realmBounds.y + realmBounds.height)).toBeGreaterThanOrEqual(3);
+  });
+}
