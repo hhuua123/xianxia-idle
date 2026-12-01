@@ -110,8 +110,13 @@ for (const width of [375, 1280]) {
         path: `/private/tmp/xianxia-t22-neishi-${width}-${dark ? 'dark' : 'light'}.png`,
         fullPage: true,
       });
-      if (dark)
-        await expect(page.locator('.neishi-gear-slot img').first()).toHaveCSS('opacity', '0.5');
+      const weaponIcon = button(page, '管理武器').locator('img');
+      const emptyArmorIcon = page.locator('.neishi-gear-slot img[src$="/slot_armor.png"]');
+      await expect(weaponIcon).toHaveAttribute('src', '/assets/icons/gear_weapon.png');
+      await expect(weaponIcon).toHaveCSS('opacity', '1');
+      await expect(weaponIcon).toHaveCSS('filter', 'none');
+      await expect(emptyArmorIcon).toHaveCSS('opacity', dark ? '0.5' : '1');
+      await expect(emptyArmorIcon).toHaveCSS('filter', dark ? 'invert(1)' : 'none');
     }
   });
   test(`战报逐条回放、倍速、暂停、跳过与重新打开 ${width}px`, async ({ page }) => {
