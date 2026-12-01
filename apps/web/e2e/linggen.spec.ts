@@ -62,6 +62,15 @@ async function reachable(page:Page,name:string){
   expect(hitArea?.height).toBeGreaterThanOrEqual(44);
   expect(hitArea?.width).toBeGreaterThanOrEqual(44);
 }
+async function assertSummaryClearOfNodes(page:Page) {
+  const summary=await page.locator('.lg-summaries').boundingBox();
+  if(!summary) throw new Error('Missing gathering and resonance summary');
+  for(const caption of await page.locator('.lg-orbit-overview .lg-node-copy').all()){
+    const bounds=await caption.boundingBox();
+    if(!bounds) throw new Error('Missing element description');
+    expect(bounds.y+bounds.height).toBeLessThanOrEqual(summary.y-4);
+  }
+}
 for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[375,812]] as const){
   for(const id of Object.keys(files) as Case[]){
     test(`${id} ${width}×${height}`,async({page})=>{
@@ -78,6 +87,7 @@ for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[375,812]] as con
         await expect(effects).toContainText('物抗');
         await expect(effects).toContainText('仙抗');
         await expect(effects).not.toContainText('%');
+        if(width>375) await assertSummaryClearOfNodes(page);
       } else if(id==='LG02'){
         await button(page,'觉醒土灵根 · 26 灵气').click();
         await expect(page.getByRole('heading',{name:'✓ 觉醒完成'})).toBeVisible();
@@ -98,6 +108,7 @@ for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[375,812]] as con
       await capture(page,id,width,height,id==='LG02');
       const actions={LG01:'觉醒土灵根 · 26 灵气',LG02:'返回培养',LG03:'前往洞府 · 林场',LG04:'前往水灵根'};
       await reachable(page,actions[id]);
+      if(width===375 && id==='LG01') await capture(page,'boundary_mobile_action',width,height);
       expect(await page.locator('.lg-main').evaluate(el=>el.scrollWidth===el.clientWidth)).toBe(true);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
       expect(errors).toEqual([]);
@@ -111,6 +122,7 @@ test('1280×720 总览与五系操作可达',async({page})=>{
     await group.getByRole('button',{name,exact:true}).click();
     await expect(group.getByRole('button',{name,exact:true})).toHaveAttribute('aria-pressed','true');
   }
+  await assertSummaryClearOfNodes(page);
   await capture(page,'smoke_overview',1280,720);
   await reachable(page,'觉醒土灵根 · 26 灵气');
   await reachable(page,'查看共鸣详情 ›');
@@ -254,4 +266,22 @@ test('末阶培养激活共鸣，跨品仍保留亲和并使用原价',async({pa
   await button(page,'返回大厅').click();
   await navigateTo(page,'灵根');
   await expect(page.getByRole('heading',{name:'✓ 跨品完成'})).toHaveCount(0);
+});
+
+test('大厅免费测灵根的回执进入灵根页仍显示已确认',async({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/');
+  await button(page,'设置').click();
+  const auth=page.getByRole('dialog',{name:'系统设置'});
+  await auth.getByLabel('账号',{exact:true}).fill('browser_linggen_lobby');
+  await auth.getByLabel('密码',{exact:true}).fill('browser-linggen-password');
+  await auth.getByRole('button',{name:'登录云籍',exact:true}).click();
+  await expect(auth).not.toBeVisible();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+  await button(page,'测灵根 · 窥探天机').click();
+  await expect(button(page,'引气入体 · 拜入修行')).toBeVisible();
+  await navigateTo(page,'灵根');
+  await expect(page.getByRole('status').filter({hasText:'测灵根完成'})).toBeVisible();
+  await expect(page.getByText(/未能确认本次结果/)).toHaveCount(0);
+  await expect(button(page,'免费测灵根')).toHaveCount(0);
 });

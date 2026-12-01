@@ -246,6 +246,16 @@
   .lg-material-grid img { width:16px; height:16px; }
   .lg-milestone-art { height:auto; width:min(74%,520px); }
 }
+/* Compact desktop keeps the node stage and affinity above the two summaries. */
+@media (min-width:1100px) and (max-width:1759px),
+       (min-width:1100px) and (max-height:1019px) {
+  .lg-orbit-overview .lg-node[data-element=water],
+  .lg-orbit-overview .lg-node[data-element=fire] { --node-y:72%; }
+  .lg-orbit-overview .lg-node-copy .lg-node-bonus,.lg-node-cost { display:none; }
+  .lg-summaries { margin-top:16px; }
+  .lg-array-table>div,.lg-array-table>p { grid-template-columns:minmax(0,1fr) auto 26px minmax(90px,auto); }
+  .lg-array-table strong { font-size:20px; }
+}
 @media (max-height:820px) and (min-width:1100px) {
   .lobby-subview.lg-shell { padding-inline:18px; }
   .lg-header { min-height:62px; }

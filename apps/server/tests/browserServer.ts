@@ -80,9 +80,11 @@ async function main() {
     nurtureSave.state = addItem(nurtureSave.state, 'gift_sword', 2).nextState;
     await storage.createUser(account, await hash('browser-nurture-password', 4), nurtureSave);
   }
-  const rootsSave = initialSave(Date.now());
-  rootsSave.state.spiritQi = getSpiritArrayLevel(rootsSave.state.spiritArrayLevel).poolCapacity;
-  await storage.createUser('browser_linggen', await hash('browser-linggen-password', 4), rootsSave);
+  for (const account of ['browser_linggen', 'browser_linggen_lobby']) {
+    const rootsSave = initialSave(Date.now());
+    rootsSave.state.spiritQi = getSpiritArrayLevel(rootsSave.state.spiritArrayLevel).poolCapacity;
+    await storage.createUser(account, await hash('browser-linggen-password', 4), rootsSave);
+  }
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),

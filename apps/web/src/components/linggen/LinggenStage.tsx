@@ -36,7 +36,7 @@ export function Orbit({player,selected,onSelect,mode,threshold,count}: {
         aria-label={name} onClick={()=>onSelect(id)}>
         <span className="lg-element-mark" data-lg-anchor={`node-${id}`}><ElementIcon id={id}/>{reached && <i>✓</i>}</span>
         <span className="lg-node-copy"><strong>{name}</strong><small><StageText stage={stage}/></small>
-          <small>{mode==='resonance' ? reached ? '已达门槛' : '尚未达标' : bonusDesc}</small>
+          <small className={mode==='overview'?'lg-node-bonus':undefined}>{mode==='resonance' ? reached ? '已达门槛' : '尚未达标' : bonusDesc}</small>
           {mode==='overview' && player.spiritRoots.fateRemark && <small className="lg-node-cost">{plan.atMaxStage?'圆满':`${plan.qiCost} 灵气`}</small>}
           {affinity && <small className="lg-affinity-text">先天亲和</small>}
         </span>

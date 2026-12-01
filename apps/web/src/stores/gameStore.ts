@@ -1331,7 +1331,7 @@ export const useGameStore = create<GameStore>()(
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
       testRoots: () => {
-        const online = syncClient.queue({ kind: 'testRoots' });
+        const online = syncClient.submitSpiritAction({ kind: 'testRoots' });
         if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();

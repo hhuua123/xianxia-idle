@@ -286,6 +286,8 @@ export class SyncClient {
     return this.queueBatch([raw]);
   }
   submitSpiritAction(action: SpiritAction) {
+    if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
+    if (!this.session) return undefined;
     if (this.view.spiritPending) return { ok: false, message: '上一笔灵根操作仍待确认' };
     const player = this.ports?.getPlayer();
     const expectation = player && describeSpiritAction(player, action);
