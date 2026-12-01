@@ -56,7 +56,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_weapon.png",
+      "icon": "/assets/icons/gear_weapon.png",
       "description": "白色飞剑，可收入纳戒。"
     },
     {
@@ -79,7 +79,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_weapon.png",
+      "icon": "/assets/icons/gear_weapon.png",
       "description": "白色玄铁刀，可收入纳戒。"
     },
     {
@@ -125,7 +125,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_armor.png",
+      "icon": "/assets/icons/gear_armor.png",
       "description": "白色护体甲，可收入纳戒。"
     },
     {
@@ -148,7 +148,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/item_artifact.png",
+      "icon": "/assets/icons/gear_necklace.png",
       "description": "白色法珠，可收入纳戒。"
     },
     {
@@ -171,7 +171,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_boots.png",
+      "icon": "/assets/icons/gear_boots.png",
       "description": "白色轻云靴，可收入纳戒。"
     },
     {
@@ -623,7 +623,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_helm.png",
+      "icon": "/assets/icons/gear_helm.png",
       "description": "修士日常使用的素制头冠。"
     },
     {
@@ -634,7 +634,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_ring.png",
+      "icon": "/assets/icons/gear_ring.png",
       "description": "修士日常使用的素制戒指。"
     },
     {
@@ -645,7 +645,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_necklace.png",
+      "icon": "/assets/icons/gear_necklace.png",
       "description": "修士日常使用的素制项链。"
     },
     {
@@ -656,7 +656,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_armor.png",
+      "icon": "/assets/icons/gear_armor.png",
       "description": "修士日常使用的素制护甲。"
     },
     {
@@ -667,7 +667,7 @@
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_boots.png",
+      "icon": "/assets/icons/gear_boots.png",
       "description": "修士日常使用的素制靴子。"
     },
     {
@@ -678,7 +678,7 @@
       "sellPrice": 15,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_weapon.png",
+      "icon": "/assets/icons/gear_weapon.png",
       "description": "青石林中寻得的兵刃，带着山川灵息。"
     },
     {
@@ -689,7 +689,7 @@
       "sellPrice": 35,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_weapon.png",
+      "icon": "/assets/icons/gear_weapon.png",
       "description": "白羽山中寻得的兵刃，带着山川灵息。"
     },
     {
@@ -700,7 +700,7 @@
       "sellPrice": 80,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_weapon.png",
+      "icon": "/assets/icons/gear_weapon.png",
       "description": "紫霄地中寻得的兵刃，带着山川灵息。"
     },
     {
@@ -711,7 +711,7 @@
       "sellPrice": 180,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_weapon.png",
+      "icon": "/assets/icons/gear_weapon.png",
       "description": "魔音谷中寻得的兵刃，带着山川灵息。"
     },
     {
@@ -722,7 +722,7 @@
       "sellPrice": 400,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/slot_weapon.png",
+      "icon": "/assets/icons/gear_weapon.png",
       "description": "界渊外围中寻得的兵刃，带着山川灵息。"
     },
     {
@@ -889,6 +889,292 @@
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
       "description": "宗门禁地顶层首通所得，大晋古传送阵筹备信物。"
+    },
+    {
+      "id": "commerce_qi_weapon",
+      "name": "流泉剑",
+      "category": "equipment",
+      "quality": "uncommon",
+      "sellPrice": 156,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_weapon.png",
+      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+    },
+    {
+      "id": "commerce_qi_armor",
+      "name": "听雨甲",
+      "category": "equipment",
+      "quality": "uncommon",
+      "sellPrice": 144,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_armor.png",
+      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+    },
+    {
+      "id": "commerce_qi_helm",
+      "name": "青萝冠",
+      "category": "equipment",
+      "quality": "uncommon",
+      "sellPrice": 96,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_helm.png",
+      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+    },
+    {
+      "id": "commerce_qi_ring",
+      "name": "凝露戒",
+      "category": "equipment",
+      "quality": "uncommon",
+      "sellPrice": 104,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_ring.png",
+      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+    },
+    {
+      "id": "commerce_qi_boots",
+      "name": "踏枝靴",
+      "category": "equipment",
+      "quality": "uncommon",
+      "sellPrice": 110,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_boots.png",
+      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+    },
+    {
+      "id": "commerce_qi_necklace",
+      "name": "引泉佩",
+      "category": "equipment",
+      "quality": "uncommon",
+      "sellPrice": 120,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_necklace.png",
+      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+    },
+    {
+      "id": "commerce_foundation_weapon",
+      "name": "沉霞剑",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 720,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_weapon.png",
+      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+    },
+    {
+      "id": "commerce_foundation_armor",
+      "name": "峦玉甲",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 660,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_armor.png",
+      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+    },
+    {
+      "id": "commerce_foundation_helm",
+      "name": "锁云冠",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 440,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_helm.png",
+      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+    },
+    {
+      "id": "commerce_foundation_ring",
+      "name": "聚霞戒",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 520,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_ring.png",
+      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+    },
+    {
+      "id": "commerce_foundation_boots",
+      "name": "凌岩靴",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 460,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_boots.png",
+      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+    },
+    {
+      "id": "commerce_foundation_necklace",
+      "name": "回岳佩",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 580,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_necklace.png",
+      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+    },
+    {
+      "id": "commerce_jindan_weapon",
+      "name": "照玄剑",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 2340,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_weapon.png",
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+    },
+    {
+      "id": "commerce_jindan_armor",
+      "name": "赤砂甲",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 2120,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_armor.png",
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+    },
+    {
+      "id": "commerce_jindan_helm",
+      "name": "朱晖冠",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 1460,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_helm.png",
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+    },
+    {
+      "id": "commerce_jindan_ring",
+      "name": "照心戒",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 1640,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_ring.png",
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+    },
+    {
+      "id": "commerce_jindan_boots",
+      "name": "缕烟靴",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 1540,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_boots.png",
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+    },
+    {
+      "id": "commerce_jindan_necklace",
+      "name": "映照佩",
+      "category": "equipment",
+      "quality": "rare",
+      "sellPrice": 1840,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_necklace.png",
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+    },
+    {
+      "id": "commerce_yuanying_weapon",
+      "name": "月魄剑",
+      "category": "equipment",
+      "quality": "epic",
+      "sellPrice": 5600,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_weapon.png",
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+    },
+    {
+      "id": "commerce_yuanying_armor",
+      "name": "星阑甲",
+      "category": "equipment",
+      "quality": "epic",
+      "sellPrice": 5100,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_armor.png",
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+    },
+    {
+      "id": "commerce_yuanying_helm",
+      "name": "回霄冠",
+      "category": "equipment",
+      "quality": "epic",
+      "sellPrice": 3380,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_helm.png",
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+    },
+    {
+      "id": "commerce_yuanying_ring",
+      "name": "太虚戒",
+      "category": "equipment",
+      "quality": "epic",
+      "sellPrice": 3960,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_ring.png",
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+    },
+    {
+      "id": "commerce_yuanying_boots",
+      "name": "逐霓靴",
+      "category": "equipment",
+      "quality": "epic",
+      "sellPrice": 3500,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_boots.png",
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+    },
+    {
+      "id": "commerce_yuanying_necklace",
+      "name": "照魄佩",
+      "category": "equipment",
+      "quality": "epic",
+      "sellPrice": 4800,
+      "stackable": false,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/gear_necklace.png",
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+    },
+    {
+      "id": "commerce_realm_fragment",
+      "name": "秘境残图",
+      "category": "misc",
+      "quality": "rare",
+      "sellPrice": 120,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/ui/nav_map.png",
+      "description": "不知何人描下的旧山川，墨线止于雾中。现可收入纳戒收藏。"
+    },
+    {
+      "id": "commerce_sumeru_charm",
+      "name": "须弥渡引",
+      "category": "misc",
+      "quality": "rare",
+      "sellPrice": 180,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/ui/market_tab_ferry.png",
+      "description": "一枚刻有水纹的渡引。渡口尚未启用，可暂存纳戒。"
     }
   ]
 }

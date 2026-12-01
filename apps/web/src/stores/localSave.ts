@@ -26,6 +26,9 @@ import {
   validInventoryState,
   validSectState,
   migrateSectDuty,
+  migrateCommerceState,
+  createInitialCommerce,
+  validCommerceState,
   addItem,
   getInventoryPillCounts,
   CAVE_FACILITIES,
@@ -65,7 +68,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   if (!record(raw)) return false;
   let normalized: PlayerState;
   try {
-    normalized = migrateMapProgress(migrateNumericState(raw as unknown as PlayerState));
+    normalized = migrateCommerceState(migrateMapProgress(migrateNumericState(raw as unknown as PlayerState)));
   } catch {
     return false;
   }
@@ -83,6 +86,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
     mapProgress: createInitialMapProgress(),
     stamina: createInitialStaminaState(),
     sect: createInitialSectState(),
+    commerce: createInitialCommerce(),
     skills: createInitialSkillsState(),
     equipmentSlots: createInitialEquipmentSlots(),
   };
@@ -99,7 +103,8 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
       !validEventState(p) ||
       !validSectState(migrateSectDuty(raw as unknown as PlayerState).sect) ||
       !validLoadoutState(p) ||
-      !validMapState(p)
+      !validMapState(p) ||
+      !validCommerceState(p.commerce)
     )
       return false;
     if (
@@ -395,7 +400,7 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
         }
       : oldPlayer;
     const player = identityPlayer
-      ? migrateSectDuty(migrateMapProgress(migrateNumericState(identityPlayer as PlayerState)))
+      ? migrateCommerceState(migrateSectDuty(migrateMapProgress(migrateNumericState(identityPlayer as PlayerState))))
       : undefined;
     if (
       !record(raw) ||

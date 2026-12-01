@@ -22,6 +22,14 @@ async function main() {
     await hash('browser-battle-password', 4),
     save,
   );
+  const commerceSave = initialSave(Date.now());
+  commerceSave.state.realm.realmId = 'yuanying';
+  commerceSave.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
+  await storage.createUser(
+    'browser_commerce',
+    await hash('browser-commerce-password', 4),
+    commerceSave,
+  );
   const encounterSave = initialSave(Date.now());
   encounterSave.state = applyTimeTick(
     encounterSave.state,
