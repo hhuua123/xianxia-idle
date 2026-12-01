@@ -231,6 +231,11 @@
   .ns-nurture:not(.ns-embedded) .ns-materials { height:876px; }
   .ns-nurture:not(.ns-embedded) .ns-material-stock { flex:0 0 426px; }
   .ns-nurture:not(.ns-embedded) .ns-iron { min-height:127px; padding-top:19px; }
+  .ns-nurture:not(.ns-embedded) .ns-iron-buttons { gap:13px; margin-inline-start:2px; }
+  .ns-nurture:not(.ns-embedded) .ns-iron-buttons > div { flex:0 0 184px; margin-inline-end:15px; }
+  .ns-nurture:not(.ns-embedded) .ns-iron-buttons > div > button { flex:0 0 39px; padding-inline:0; }
+  .ns-nurture:not(.ns-embedded) .ns-iron-buttons input { flex:0 0 106px; min-width:0; }
+  .ns-nurture:not(.ns-embedded) .ns-iron-buttons > button { flex:0 0 91px; }
   .ns-nurture:not(.ns-embedded) .ns-nurture-preview { min-height:121px; }
   .ns-nurture:not(.ns-embedded) .ns-nurture-actions { min-height:88px; }
   .ns-nurture:not(.ns-embedded) .ns-nurture-actions .ns-primary { align-self:end; margin-bottom:8px; }
@@ -327,6 +332,8 @@
   .ns-material-icon { width:32px;height:32px; }
   .ns-nurture-actions { grid-template-columns:minmax(0,1fr) minmax(100px,43%); }
   .ns-iron-buttons button,.ns-iron-buttons input { min-height:44px; }
+  .ns-iron-buttons button { min-width:44px; }
+  .ns-include-enhanced { min-height:44px; }
 }
 
 .ns-core [data-selected=true], .ns-secondary [data-selected=true] { background:var(--ns-tint); }

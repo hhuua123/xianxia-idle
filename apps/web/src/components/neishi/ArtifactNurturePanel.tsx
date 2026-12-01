@@ -118,10 +118,10 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
       <div className="ns-iron">
         <div><h3>玄铁投料</h3><span>持有 <NeishiNumber value={holding} /> 份</span></div>
         <div className="ns-iron-buttons">
-          <div><button type="button" disabled={disabled || !Number(iron)} aria-label="减少玄铁" onClick={()=>changeIron(String(Math.max(0,Number(iron)-1)))}>−</button>
-            <input aria-label="投入玄铁" inputMode="numeric" value={iron} disabled={disabled} onChange={(e)=>changeIron(e.target.value)} />
+          <div data-ns-anchor="iron-quantity"><button type="button" disabled={disabled || !Number(iron)} aria-label="减少玄铁" onClick={()=>changeIron(String(Math.max(0,Number(iron)-1)))}>−</button>
+            <input data-ns-anchor="iron-input" aria-label="投入玄铁" inputMode="numeric" value={iron} disabled={disabled} onChange={(e)=>changeIron(e.target.value)} />
             <button type="button" disabled={disabled || Number(iron)>=holding} aria-label="增加玄铁" onClick={()=>changeIron(String((Number(iron)||0)+1))}>＋</button></div>
-          {config.ironPresets.map((amount)=><button key={amount} type="button" disabled={disabled || (Number(iron)||0)+amount>holding}
+          {config.ironPresets.map((amount)=><button key={amount} type="button" data-ns-anchor={`iron-preset-${amount}`} disabled={disabled || (Number(iron)||0)+amount>holding}
             onClick={()=>changeIron(String((Number(iron)||0)+amount))}>+{amount}</button>)}
         </div>
       </div>

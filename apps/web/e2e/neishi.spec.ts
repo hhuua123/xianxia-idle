@@ -111,12 +111,63 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await expect(traced).toHaveCount(0);
     await expect(button(page,'查看攻击来源')).toBeFocused();
     await button(page,'本命法宝').click();
+    const iron = page.getByRole('textbox',{name:'投入玄铁'});
+    if(width===1920){
+      const geometry = [
+        ['iron-quantity',1121,729,184,39],
+        ['iron-input',1160,729,106,39],
+        ['iron-preset-10',1333,729,91,39],
+        ['iron-preset-50',1437,729,91,39],
+        ['iron-preset-100',1541,729,91,39],
+      ] as const;
+      for(const [anchor,x,y,anchorWidth,anchorHeight] of geometry){
+        const bounds = await page.locator(`[data-ns-anchor="${anchor}"]`).boundingBox();
+        if(!bounds) throw new Error(`Missing layout anchor: ${anchor}`);
+        const expectedBox = {x,y,width:anchorWidth,height:anchorHeight};
+        for(const key of ['x','y','width','height'] as const){
+          const expected = expectedBox[key];
+          const actual = bounds[key];
+          expect(Math.abs(actual-expected),`${anchor} ${key}: ${actual}, expected ${expected}`).toBeLessThanOrEqual(8);
+        }
+      }
+    }
     const materials=original.inventory.filter((item)=>item.itemId==='gift_sword');
     for (const item of materials) await page.getByRole('checkbox',{name:`吞噬选择白色飞剑实例${item.instanceId}`}).check();
-    await page.getByRole('textbox',{name:'投入玄铁'}).fill('10');
+    await iron.fill('10');
     await expect(page.getByRole('region',{name:'温养材料'})).toContainText('+40');
     await expect(page.locator('.ns-experience')).toContainText('温养后本阶 30 / 100');
     if(width===375){
+      const decrease = button(page,'减少玄铁');
+      const increase = button(page,'增加玄铁');
+      const protection = page.locator('.ns-include-enhanced');
+      const hitAreas: Record<string,{width:number;height:number}> = {};
+      for(const [name,control] of [['decrease',decrease],['increase',increase],['protection',protection]] as const){
+        const hitArea = await control.boundingBox();
+        if(!hitArea) throw new Error(`Missing hit area: ${name}`);
+        expect(hitArea.width).toBeGreaterThanOrEqual(44);
+        expect(hitArea.height).toBeGreaterThanOrEqual(44);
+        hitAreas[name] = {width:hitArea.width,height:hitArea.height};
+      }
+      await increase.click();
+      await expect(iron).toHaveValue('11');
+      await decrease.click();
+      await expect(iron).toHaveValue('10');
+      const enhanced = original.inventory.find((item)=>item.itemId==='zixiaodi_blade')!;
+      const candidate = page.getByRole('checkbox',{name:`吞噬选择紫霄法剑实例${enhanced.instanceId}`});
+      await expect(candidate).toBeDisabled();
+      const labelWidth = hitAreas.protection.width;
+      await protection.click({position:{x:labelWidth-12,y:22}});
+      await expect(candidate).toBeEnabled();
+      await protection.click({position:{x:labelWidth-12,y:22}});
+      await expect(candidate).toBeDisabled();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      expect(await page.locator('.ns-main').evaluate((el)=>el.scrollWidth)).toBeLessThanOrEqual(
+        await page.locator('.ns-main').evaluate((el)=>el.clientWidth),
+      );
+      const evidenceDir = process.env.NEISHI_EVIDENCE_DIR;
+      if(evidenceDir){
+        writeFileSync(join(evidenceDir,'375-nurture-hit-areas.json'),JSON.stringify(hitAreas,null,2));
+      }
       await page.locator('.ns-main').evaluate((el)=>{el.scrollTop=0;});
       await capture(page,'375-nurture-vessel');
       await button(page,'复核温养').scrollIntoViewIfNeeded();
