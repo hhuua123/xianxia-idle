@@ -1,264 +1,298 @@
-import { GameNumber } from '../components/game/GameNumber';
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
-  ITEM_CATEGORIES,
-  CRAFTING_CONFIG,
-  BREAKTHROUGH_PILLS,
-  getGearConfig,
-  SKILLS,
-  ITEM_QUALITIES,
-  getItemConfig,
-  getBatchSalePlan,
-  resourceUnits,
-  type ItemCategory,
-  type ItemQuality,
+  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
+  type EquipmentSlot, type ItemCategory,
 } from '@xianxia/shared';
+import { GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
+import { InventoryCategories, InventoryFilterDialog, InventorySaleDialog } from '../components/inventory/InventoryControls';
+import { InventoryDetail, saleBlockLabel } from '../components/inventory/InventoryDetail';
+import { InventoryList } from '../components/inventory/InventoryList';
+import {
+  emptyFilters, filterInventory, previewEquipmentSale, sortInventory, summarizeInventoryFilters,
+  type InventoryFilters, type InventorySort, type SalePreview,
+} from '../lib/inventoryPresentation';
+import { syncClient, type SyncView } from '../services/syncClient';
 import { useGameStore } from '../stores/gameStore';
-import { Icon } from '../components/ui';
-import { ScrollCard, SealButton, SealBadge, ScrollModal, floatText } from '../components/game';
-export function InventoryPage() {
-  const growthAction = useGameStore((s) => s.growthAction);
-  const skillAction = useGameStore((s) => s.skillAction);
-  const player = useGameStore((s) => s.player),
-    sell = useGameStore((s) => s.sellInventory),
-    lock = useGameStore((s) => s.lockItem);
-  const [category, setCategory] = useState<ItemCategory>('equipment'),
-    [quality, setQuality] = useState<ItemQuality>('common'),
-    [selectedId, setSelectedId] = useState<number | null>(null),
-    [saleOpen, setSaleOpen] = useState(false),
-    [notice, setNotice] = useState('');
-  const items = player.inventory.filter((i) => getItemConfig(i.itemId)?.category === category),
-    selected = player.inventory.find((i) => i.instanceId === selectedId),
-    selectedConfig = selected ? getItemConfig(selected.itemId) : undefined,
-    plan = getBatchSalePlan(player, quality);
-  return (
-    <div className="space-y-5">
-      <div className="game-page-title">
-        <h1>内视 · 纳戒</h1>
-        <SealBadge variant="gold">
-          灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)} />
-        </SealBadge>
+import './inventory.css';
+
+const compactQuery = '(max-width: 820px)';
+const compact = () => window.matchMedia(compactQuery).matches;
+function subscribeLayout(listener: () => void) {
+  const query = window.matchMedia(compactQuery);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+}
+const sorts: Record<InventorySort, string> = {
+  instance: '入藏顺序', quality: '品质由高到低', name: '名称', price: '售价由高到低',
+};
+
+function SyncSaleStatus({ sync, notice }: { sync: SyncView; notice: string }) {
+  const receipt = sync.equipmentSaleOutcome?.kind === 'sold' ? sync.equipmentSaleOutcome.receipt : null;
+  if (sync.equipmentSalePending) {
+    return (
+      <div className="inventory-notice" role="status">
+        <span>正在确认出售 · {sync.equipmentSalePending.length} 件。{sync.message}</span>
+        {!sync.busy && !sync.needsReauth && (
+          <SealButton variant="ink" onClick={() => void syncClient.syncNow()}>重试同步</SealButton>
+        )}
       </div>
-      <p className="sect-intro">
-        一物一念，收入方寸。锁定的物品不会被批量出售，也不会作为丹药消耗。
-      </p>
-      {notice && (
-        <p role="status" className="sect-notice">
-          {notice}
-        </p>
-      )}
-      <nav className="inventory-tabs" aria-label="纳戒分类">
-        {ITEM_CATEGORIES.map((c) => (
-          <SealButton
-            key={c.id}
-            variant={category === c.id ? 'jade' : 'ink'}
-            aria-pressed={category === c.id}
-            onClick={() => setCategory(c.id as ItemCategory)}
-          >
-            {c.name}{' '}
-            <span className="tabular-nums">
-              {player.inventory
-                .filter((i) => getItemConfig(i.itemId)?.category === c.id)
-                .reduce((sum, i) => sum + i.quantity, 0)}
-            </span>
-          </SealButton>
-        ))}
-      </nav>
-      <ScrollCard className="inventory-panel">
-        <h2 className="sect-subtitle">
-          {ITEM_CATEGORIES.find((c) => c.id === category)?.name}
-        </h2>
-        {items.length ? (
-          <ul className="inventory-grid">
-            {items.map((entry) => {
-              const cfg = getItemConfig(entry.itemId)!;
-              return (
-                <li
-                  key={entry.instanceId}
-                  style={
-                    {
-                      '--item-quality': `var(--quality-${cfg.quality})`,
-                    } as CSSProperties
-                  }
-                >
-                  <SealButton
-                    variant="ink"
-                    className="inventory-slot"
-                    onClick={() => setSelectedId(entry.instanceId)}
-                    aria-label={`查看${cfg.name}`}
-                  >
-                    <Icon src={cfg.icon} alt="" className="inventory-item-icon" />
-                    <strong>{cfg.name}</strong>
-                    <span>
-                      {ITEM_QUALITIES.find((q) => q.id === cfg.quality)?.name} · ×
-                      {entry.quantity}
-                    </span>
-                    {entry.locked && <SealBadge variant="gold">已锁定</SealBadge>}
-                  </SealButton>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="inventory-empty">
-            此页尚无藏物。拜师可得入门礼，宗门坊市与藏书阁可换取物资。
-          </p>
-        )}
-      </ScrollCard>
-      <ScrollCard variant="gold" className="space-y-4">
-        <h2 className="sect-subtitle">整理藏物</h2>
-        <p className="sect-intro">
-          选择出售品质上限。批量出售会检查全部五个分页，跳过锁定、超出品质及零售价物品。
-        </p>
-        <div className="inventory-qualities" role="group" aria-label="出售品质上限">
-          {ITEM_QUALITIES.map((q) => (
-            <SealButton
-              key={q.id}
-              variant="ink"
-              aria-pressed={quality === q.id}
-              className="quality-choice"
-              style={{ '--item-quality': `var(--quality-${q.id})` } as CSSProperties}
-              onClick={() => setQuality(q.id as ItemQuality)}
-            >
-              {q.name}
-            </SealButton>
-          ))}
+    );
+  }
+  if (notice) return <p className="inventory-notice" role="status">{notice}</p>;
+  if (receipt)
+    return <p className="inventory-notice" role="status">已售出 {receipt.soldCount} 件 · 获得 <GameNumber value={resourceUnits(receipt.spiritStoneMicro)} suffix=" 灵石" /></p>;
+  if (sync.equipmentSaleOutcome)
+    return <p className="inventory-alert" role="status">
+      权威库存已刷新，请核对。{sync.equipmentSaleOutcome.kind === 'reselect'
+        ? '如需继续出售，请重新选择并复核。'
+        : '本次未收到与清单匹配的成交回执。'}
+    </p>;
+  return null;
+}
+
+export function InventoryPage() {
+  const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const saveEpoch = useGameStore((state) => state.inventorySaveEpoch);
+  if (sync.online && !sync.authenticated) {
+    return <div className="inventory-waiting">
+      <SyncSaleStatus sync={sync} notice="" />
+      {!sync.equipmentSalePending && <p role="status">{sync.needsReauth ? '请重新登录以打开纳戒。' : '正在读取云端藏物。'}</p>}
+    </div>;
+  }
+  return <InventoryWorkspace key={`${sync.generation}:${saveEpoch}`} sync={sync} />;
+}
+
+function InventoryWorkspace({ sync }: { sync: SyncView }) {
+  const player = useGameStore((s) => s.player);
+  const sell = useGameStore((s) => s.sellEquipment);
+  const mobile = useSyncExternalStore(subscribeLayout, compact);
+  const [category, setCategory] = useState<ItemCategory>('equipment');
+  const [filters, setFilters] = useState(emptyFilters);
+  const [query, setQuery] = useState('');
+  const [draftQuery, setDraftQuery] = useState('');
+  const [sort, setSort] = useState<InventorySort>('instance');
+  const [knownIds, setKnownIds] = useState(() => new Set(player.inventory.map((entry) => entry.instanceId)));
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
+  const [salePreview, setSalePreview] = useState<SalePreview | null>(null);
+  const [batch, setBatch] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [notice, setNotice] = useState('');
+  const scroll = useRef<HTMLDivElement>(null);
+  const listFocus = useRef<HTMLElement | null>(null);
+  const selectionScope = useRef<'batch' | 'single'>('batch');
+
+  const visibleEntries = player.inventory.filter((entry) => knownIds.has(entry.instanceId));
+  const additions = player.inventory.length - visibleEntries.length;
+  const current = filterInventory(visibleEntries, category, query, filters);
+  const rows = sortInventory(current, sort);
+  const eligible = category === 'equipment' ? current.filter((entry) => !getEquipmentSaleBlock(entry)) : [];
+  const eligibleIds = new Set(eligible.map((entry) => entry.instanceId));
+  const active = current.find((entry) => entry.instanceId === activeId);
+  const previewNow = salePreview ? previewEquipmentSale(player, salePreview.detail.instanceIds) : null;
+  const outdated = !!salePreview && (previewNow?.ok !== true || previewNow.signature !== salePreview.signature);
+  const pending = !!sync.equipmentSalePending;
+  const lockedActions = pending || (sync.online && sync.busy);
+  const condition = summarizeInventoryFilters(category, query, filters);
+
+  useEffect(() => {
+    if (!sync.equipmentSaleOutcome) return;
+    setNotice('');
+    setSelectedIds(new Set());
+    setSalePreview(null);
+    setFilterOpen(false);
+    if (sync.equipmentSaleOutcome.kind === 'sold') setBatch(false);
+    else setActiveId(null);
+  }, [sync.equipmentSaleOutcome]);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.repeat || event.isComposing) return;
+      if (document.querySelector('dialog[open]') || !batch) return;
+      event.preventDefault();
+      setBatch(false);
+      setSelectedIds(new Set());
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [batch]);
+
+  const resetMatching = () => {
+    if (selectedIds.size) setNotice('条件已更新，请重新选择要出售的装备。');
+    else setNotice('');
+    setSelectedIds(new Set());
+    setActiveId(null);
+    scroll.current?.scrollTo(0, 0);
+  };
+  const changeCategory = (id: ItemCategory) => {
+    if (category === id) return;
+    resetMatching();
+    setFilters(emptyFilters);
+    setQuery('');
+    setDraftQuery('');
+    setBatch(false);
+    setCategory(id);
+  };
+  const changeFilters = (next: InventoryFilters) => {
+    setFilterOpen(false);
+    if (JSON.stringify(next) === JSON.stringify(filters)) return;
+    resetMatching();
+    setFilters(next);
+  };
+  const submitSearch = (event?: FormEvent) => {
+    event?.preventDefault();
+    if (query.trim().toLocaleLowerCase() === draftQuery.trim().toLocaleLowerCase()) return;
+    resetMatching();
+    setQuery(draftQuery.trim());
+  };
+  const openPreview = (ids: readonly number[], scope: 'batch' | 'single') => {
+    if (lockedActions) return;
+    const next = previewEquipmentSale(player, ids);
+    if (!next.ok) {
+      setNotice(`清单无法确认 · ${saleBlockLabel(next.reason)}。请重新选择装备。`);
+      if (scope === 'batch') setSelectedIds(new Set());
+      return;
+    }
+    selectionScope.current = scope;
+    setNotice('');
+    setSalePreview(next);
+  };
+  const removePreviewItem = (id: number) => {
+    if (!salePreview || outdated) return;
+    if (selectionScope.current === 'batch')
+      setSelectedIds((previous) => new Set([...previous].filter((selected) => selected !== id)));
+    const ids = salePreview.detail.instanceIds.filter((instanceId) => instanceId !== id);
+    const next = previewEquipmentSale(useGameStore.getState().player, ids);
+    setSalePreview(next.ok ? next : null);
+  };
+  const confirmSale = () => {
+    if (!salePreview || lockedActions) return;
+    const ids = salePreview.detail.instanceIds;
+    const authoritativePreview = previewEquipmentSale(useGameStore.getState().player, ids);
+    if (!authoritativePreview.ok || authoritativePreview.signature !== salePreview.signature) {
+      setNotice('清单中的藏物已变化，请重新选择、复核。');
+      setSelectedIds(new Set());
+      setSalePreview(null);
+      return;
+    }
+    const result = sell(ids);
+    setNotice(result.pending ? '' : result.message);
+    if (!result.ok) {
+      setSalePreview(null);
+      return;
+    }
+    setSalePreview(null);
+    setSelectedIds(new Set());
+    if (active && ids.includes(active.instanceId)) setActiveId(null);
+    if (!result.pending) {
+      setBatch(false);
+      floatText(result.message, 'gold');
+    }
+  };
+
+  const closeDetail = () => {
+    setActiveId(null);
+    const row = listFocus.current;
+    requestAnimationFrame(() => {
+      if (row?.isConnected && !document.querySelector('dialog[open]'))
+        row.focus({ preventScroll: true });
+    });
+  };
+  const detail = active && (
+    <InventoryDetail key={active.instanceId} entry={active} player={player} blocked={lockedActions}
+      onClose={closeDetail} onNotice={setNotice} onSell={() => openPreview([active.instanceId], 'single')} docked={!mobile} />
+  );
+  return (
+    <section className="inventory-workspace" aria-label="纳戒藏物">
+      <header className="inventory-overview">
+        <div><img src="/assets/icons/slot_ring.png" alt="" width="30" height="30" /><div>
+          <span>纳戒容量</span> <strong><GameNumber value={player.inventory.length} /> / {ITEM_CONFIG.limits.maxEntries} 条</strong>
+        </div></div>
+        <div><img src="/assets/icons/item_spirit_stone.png" alt="" width="26" height="26" /><span>灵石</span>
+          <strong><GameNumber value={resourceUnits(player.resources.spiritStone)} /></strong>
         </div>
-        <p className="sect-meta">
-          可售 {plan?.soldCount ?? 0} 件 · 预计获得{' '}
-          <GameNumber value={plan?.spiritStones ?? 0} /> 灵石
-        </p>
-        <SealButton
-          variant="gold"
-          className="w-full"
-          disabled={!plan?.soldCount}
-          onClick={() => setSaleOpen(true)}
-        >
-          按品质批量出售
-        </SealButton>
-      </ScrollCard>
-      <ScrollModal
-        open={!!selectedConfig}
-        title={selectedConfig?.name ?? '物品详情'}
-        onClose={() => setSelectedId(null)}
-      >
-        {selectedConfig && selected && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <Icon src={selectedConfig.icon} alt="" className="h-16 w-16" />
-              <div>
-                <SealBadge
-                  variant="ink"
-                  style={{ color: `var(--quality-${selectedConfig.quality})` }}
-                >
-                  {ITEM_QUALITIES.find((q) => q.id === selectedConfig.quality)?.name}
-                </SealBadge>
-                <p className="sect-meta">
-                  持有 {selected.quantity} · 单件售价{' '}
-                  <GameNumber value={selectedConfig.sellPrice} suffix=" 灵石" />
-                </p>
-              </div>
-            </div>
-            <p className="text-sm leading-7">{selectedConfig.description}</p>
-            {selectedConfig.exclusiveSectId && (
-              <p className="text-xs text-[var(--accent-cinnabar)]">
-                专属秘籍在叛离所属宗门时收回，锁定不能免除断承。
-              </p>
-            )}
-            {getGearConfig(selected.itemId) && (
-              <SealBadge variant="gold">强化 +{selected.enhanceLevel} · 换装无损继承</SealBadge>
-            )}
-            {(CRAFTING_CONFIG.companions.some((c) => c.contractItemId === selected.itemId) ||
-              (selectedConfig.category === 'pill' &&
-                !BREAKTHROUGH_PILLS.some(
-                  (p) =>
-                    selected.itemId === p.id ||
-                    selected.itemId === p.id + CRAFTING_CONFIG.patternedSuffix,
-                ))) && (
-              <SealButton
-                variant="gold"
-                className="w-full"
-                onClick={() => {
-                  const r = growthAction({
-                    type: CRAFTING_CONFIG.companions.some(
-                      (c) => c.contractItemId === selected.itemId,
-                    )
-                      ? 'contract'
-                      : 'usePill',
-                    instanceId: selected.instanceId,
-                  });
-                  setNotice(r.message);
-                  if (r.ok) {
-                    floatText(r.message, 'gold');
-                    setSelectedId(null);
+      </header>
+      <SyncSaleStatus sync={sync} notice={notice} />
+      <div className="inventory-columns">
+        <InventoryCategories category={category} entries={player.inventory} onCategory={changeCategory} />
+        <section className="inventory-ledger" aria-label="纳戒列表">
+          <div className="inventory-toolbar">
+            <h2>{ITEM_CATEGORIES.find(({ id }) => id === category)?.name}</h2>
+            <form className="inventory-search" onSubmit={submitSearch}>
+              <input type="search" aria-label="名称搜索" placeholder="搜索物品名称" value={draftQuery}
+                onChange={(event) => {
+                  setDraftQuery(event.target.value);
+                  if (!event.target.value && query) {
+                    resetMatching();
+                    setQuery('');
                   }
-                }}
-              >
-                {selectedConfig.category === 'pill' ? '服用丹药' : '契约灵兽'}
-              </SealButton>
-            )}
-            {(getGearConfig(selected.itemId) ||
-              SKILLS.some((s) => s.manualItemId === selected.itemId)) && (
-              <SealButton
-                variant="gold"
-                className="w-full"
-                onClick={() => {
-                  const result = skillAction({
-                    type: getGearConfig(selected.itemId) ? 'gear' : 'learn',
-                    instanceId: selected.instanceId,
-                  });
-                  setNotice(result.message);
-                  if (result.ok) {
-                    floatText(result.message, 'gold');
-                    setSelectedId(null);
-                  }
-                }}
-              >
-                {getGearConfig(selected.itemId) ? '穿戴装备' : '研习秘籍'}
-              </SealButton>
-            )}
-            <SealButton
-              variant={selected.locked ? 'ink' : 'jade'}
-              className="w-full"
-              onClick={() => {
-                const result = lock(selected.instanceId);
-                setNotice(result.message);
-                if (result.ok) floatText(result.message, 'jade');
-              }}
-            >
-              {selected.locked ? '解锁物品' : '锁定物品'}
-            </SealButton>
+                }} />
+              <SealButton variant="ink" type="submit">搜索</SealButton>
+            </form>
+            <SealButton variant="ink" onClick={() => setFilterOpen(true)}>筛选</SealButton>
           </div>
-        )}
-      </ScrollModal>
-      <ScrollModal
-        open={saleOpen}
-        title="出售藏物 · 请核对"
-        onClose={() => setSaleOpen(false)}
-      >
-        <div className="space-y-4">
-          <p className="text-sm leading-7">
-            将出售全部五个分页中，品质不高于
-            {ITEM_QUALITIES.find((q) => q.id === quality)?.name}
-            的未锁定物品，共 {plan?.soldCount ?? 0} 件，获得{' '}
-            <GameNumber value={plan?.spiritStones ?? 0} /> 灵石。此操作将移除这些物品。
-          </p>
-          <SealBadge variant="jade">锁定物品保留</SealBadge>
-          <SealButton
-            variant="gold"
-            className="w-full"
-            disabled={!plan?.soldCount}
-            onClick={() => {
-              const result = sell(quality);
-              setNotice(result.message);
-              if (result.ok) floatText(result.message, 'gold');
-              setSaleOpen(false);
-            }}
-          >
-            确认出售
-          </SealButton>
-        </div>
-      </ScrollModal>
-    </div>
+          <div className="inventory-refinements">
+            {category === 'equipment' && (
+              <nav aria-label="装备部位">
+                {[{id: '' as const, name: '全部部位'}, ...SKILL_CONFIG.equipmentSlots].map(({ id, name }) => (
+                  <button type="button" key={id} aria-pressed={filters.slot === id} onClick={() => changeFilters({ ...filters, slot: id as EquipmentSlot | '' })}>{name}</button>
+                ))}
+              </nav>
+            )}
+            <label>排序 <select value={sort} onChange={(event) => setSort(event.target.value as InventorySort)}>
+              {Object.entries(sorts).map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+            </select></label>
+          </div>
+          <div className="inventory-scope">
+            <span>当前条件 · {condition} · {rows.length} 条</span>
+            {additions > 0 && <button type="button" className="inventory-text-button" onClick={() => setKnownIds(new Set(player.inventory.map((entry) => entry.instanceId)))}>
+              有 {additions} 条新入藏 · 刷新清单
+            </button>}
+          </div>
+          {rows.length > 0 ? (
+            <div className="inventory-rows" onClick={(event) => {
+              if (event.target instanceof HTMLElement) {
+                const row = event.target.closest<HTMLElement>('.inventory-row');
+                if (row) listFocus.current = row;
+              }
+            }}>
+              <InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={lockedActions}
+                onView={setActiveId} toggle={(id) => setSelectedIds((previous) => {
+                  const next = new Set(previous);
+                  if (next.has(id)) next.delete(id);
+                  else if (eligibleIds.has(id)) next.add(id);
+                  return next;
+                })} />
+            </div>
+          ) : (
+            <p className="inventory-empty-state">
+              {player.inventory.some((entry) => getItemConfig(entry.itemId)?.category === category)
+                ? '当前条件下没有藏物。可调整筛选或刷新清单。'
+                : '此类尚无藏物。'}
+            </p>
+          )}
+          {category === 'equipment' && <footer className="inventory-batch">
+            <p>可售 {eligible.length} 件 · 受保护 {current.length - eligible.length} 件{batch && <> · 已选 {selectedIds.size} 件</>}</p>
+            <div>
+              {batch ? <>
+                <SealButton variant="ink" onClick={() => { setBatch(false); setSelectedIds(new Set()); }}>退出批售</SealButton>
+                <SealButton variant="ink" disabled={!eligible.length || lockedActions} onClick={() => setSelectedIds(new Set(eligibleIds))}>选中全部可售 {eligible.length} 件</SealButton>
+                <SealButton disabled={!selectedIds.size || lockedActions} onClick={() => openPreview([...selectedIds], 'batch')}>复核出售</SealButton>
+              </> : <SealButton variant="jade" disabled={!eligible.length || lockedActions} onClick={() => { setNotice(''); setBatch(true); }}>批量出售装备</SealButton>}
+            </div>
+          </footer>}
+        </section>
+        {!mobile && <aside className="inventory-dock">{detail ?? <p className="inventory-empty-state">选择一件藏物，查看详情。</p>}</aside>}
+      </div>
+      {mobile && active && <ScrollModal open title={getItemConfig(active.itemId)!.name} onClose={closeDetail}
+        className="inventory-dialog inventory-mobile-detail" closeLabel="关闭详情" focusTitle>
+        {notice && <p className="inventory-notice" role="status">{notice}</p>}
+        {detail}
+      </ScrollModal>}
+      {filterOpen && <InventoryFilterDialog filters={filters} apply={changeFilters} close={() => setFilterOpen(false)}
+        entries={visibleEntries} category={category} query={query} />}
+      {salePreview && <InventorySaleDialog preview={salePreview} condition={condition} outdated={outdated} busy={lockedActions}
+        remove={removePreviewItem} close={() => { setSalePreview(null); if (outdated) setSelectedIds(new Set()); }} confirm={confirmSale} />}
+    </section>
   );
 }

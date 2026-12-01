@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import {
+  ITEM_CATEGORIES, ITEM_CATEGORY_IDS, ITEM_QUALITY_IDS, SKILL_CONFIG, getItemConfig, resourceUnits,
+  type InventoryEntry, type ItemCategory,
+} from '@xianxia/shared';
+import { GameNumber, ScrollModal, SealButton } from '../game';
+import {
+  emptyFilters, filterInventory, qualityName, slotName,
+  type InventoryFilters, type SalePreview,
+} from '../../lib/inventoryPresentation';
+
+export function InventoryCategories({ entries, category, onCategory }: {
+  entries: readonly InventoryEntry[];
+  category: ItemCategory;
+  onCategory: (category: ItemCategory) => void;
+}) {
+  const counts = { equipment: 0, pill: 0, manual: 0, material: 0, misc: 0 };
+  for (const entry of entries) {
+    const item = getItemConfig(entry.itemId);
+    if (item) counts[item.category]++;
+  }
+  return (
+    <nav className="inventory-categories" aria-label="纳戒分类">
+      {ITEM_CATEGORY_IDS.map((id) => (
+        <button type="button" key={id} onClick={() => onCategory(id)} aria-pressed={category === id}>
+          <span>{ITEM_CATEGORIES.find((entry) => entry.id === id)?.name}</span><GameNumber value={counts[id]} />
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function toggleValue<T>(list: T[], item: T) {
+  return list.includes(item) ? list.filter((value) => value !== item) : [...list, item];
+}
+export function InventoryFilterDialog({ filters, apply, close, entries, category, query }: {
+  filters: InventoryFilters;
+  apply: (filters: InventoryFilters) => void;
+  close: () => void;
+  entries: readonly InventoryEntry[];
+  category: ItemCategory;
+  query: string;
+}) {
+  const [draft, setDraft] = useState(filters);
+  return (
+    <ScrollModal open title="筛选藏物" onClose={close} closeLabel="取消筛选" className="inventory-dialog" focusTitle>
+      <div className="inventory-filter-fields">
+        {category === 'equipment' && (
+          <label className="inventory-filter-slot">
+            部位
+            <select value={draft.slot} onChange={(event) => {
+              const slot = SKILL_CONFIG.equipmentSlots.find((entry) => entry.id === event.target.value);
+              setDraft({ ...draft, slot: slot?.id ?? '' });
+            }}>
+              <option value="">全部部位</option>
+              {SKILL_CONFIG.equipmentSlots.map(({ id }) => <option key={id} value={id}>{slotName(id)}</option>)}
+            </select>
+          </label>
+        )}
+        <fieldset><legend>品质</legend>
+          {ITEM_QUALITY_IDS.map((id) => (
+            <label key={id}><input type="checkbox" checked={draft.qualities.includes(id)}
+              onChange={() => setDraft({ ...draft, qualities: toggleValue(draft.qualities, id) })} />
+              <span data-quality={id}>{qualityName(id)}</span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset><legend>锁定状态</legend>
+          {(['locked', 'unlocked'] as const).map((id) => (
+            <label key={id}><input type="checkbox" checked={draft.locks.includes(id)}
+              onChange={() => setDraft({ ...draft, locks: toggleValue(draft.locks, id) })} />
+              {id === 'locked' ? '已锁定' : '未锁定'}
+            </label>
+          ))}
+        </fieldset>
+        {category === 'equipment' && (
+          <fieldset><legend>强化状态</legend>
+            {(['enhanced', 'plain'] as const).map((id) => (
+              <label key={id}><input type="checkbox" checked={draft.enhancements.includes(id)}
+                onChange={() => setDraft({ ...draft, enhancements: toggleValue(draft.enhancements, id) })} />
+                {id === 'enhanced' ? '已强化' : '未强化'}
+              </label>
+            ))}
+          </fieldset>
+        )}
+      </div>
+      <footer className="inventory-dialog-actions">
+        <span aria-live="polite">符合条件 <GameNumber value={filterInventory(entries, category, query, draft).length} suffix=" 条" /></span>
+        <SealButton variant="ink" onClick={() => setDraft(emptyFilters)}>重置条件</SealButton>
+        <SealButton onClick={() => apply(draft)}>应用筛选</SealButton>
+      </footer>
+    </ScrollModal>
+  );
+}
+
+export function InventorySaleDialog({ preview, condition, outdated, busy, remove, close, confirm }: {
+  preview: SalePreview;
+  condition: string;
+  outdated: boolean;
+  busy: boolean;
+  remove: (id: number) => void;
+  close: () => void;
+  confirm: () => void;
+}) {
+  return (
+    <ScrollModal open title="出售装备 · 请核对" onClose={close} closeLabel="返回调整" className="inventory-dialog" focusTitle>
+      <p className="inventory-hint">仅出售下列装备实例。当前条件 · {condition}</p>
+      <ul className="inventory-review-list" aria-label="待售装备实例">
+        {preview.rows.map(({ instanceId, name, price }) => (
+          <li key={instanceId}>
+            <span>{name} <small>#{instanceId}</small></span>
+            <GameNumber value={price} suffix=" 灵石" />
+            <button type="button" className="inventory-text-button" aria-label={`移出 ${name} #${instanceId}`} disabled={outdated} onClick={() => remove(instanceId)}>移出</button>
+          </li>
+        ))}
+      </ul>
+      {outdated ? (
+        <p role="alert" className="inventory-alert">清单中的藏物或结算条件已变化。本次确认已失效，请返回后重新选择、复核。</p>
+      ) : (
+        <p className="inventory-hint">出售后，以上装备将从纳戒移除。</p>
+      )}
+      <footer className="inventory-dialog-actions">
+        <strong>共 {preview.detail.soldCount} 件 · <GameNumber value={resourceUnits(preview.detail.spiritStoneMicro)} suffix=" 灵石" /></strong>
+        <SealButton variant="cinnabar" disabled={outdated || busy} onClick={confirm}>确认出售</SealButton>
+      </footer>
+    </ScrollModal>
+  );
+}

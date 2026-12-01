@@ -3,11 +3,13 @@ import {
   clientActionSchema,
   requiresImmediateSync,
   replayAction,
+  isEquipmentSaleReceipt,
   migrateMapProgress,
   migrateSectDuty,
   SYNC_INTERVAL_MS,
   SYNC_RETRY_MAX_MS,
   type ClientAction,
+  type EquipmentSaleReceipt,
   type PlayerState,
   type SyncResponse,
 } from '@xianxia/shared';
@@ -34,9 +36,15 @@ export interface SyncView {
   message: string;
   pending: number;
   caveAssignmentsPending: boolean;
+  equipmentSalePending: readonly number[] | null;
+  equipmentSaleOutcome: EquipmentSaleOutcome | null;
+  generation: number;
   authenticated: boolean;
   needsReauth: boolean;
 }
+export type EquipmentSaleOutcome =
+  | { kind: 'sold'; receipt: EquipmentSaleReceipt }
+  | { kind: 'reselect' | 'unconfirmed' };
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export class SyncClient {
   private session: Session | null = null;
@@ -58,6 +66,9 @@ export class SyncClient {
     message: '本地单机',
     pending: 0,
     caveAssignmentsPending: false,
+    equipmentSalePending: null,
+    equipmentSaleOutcome: null,
+    generation: 0,
     authenticated: false,
     needsReauth: false,
   };
@@ -132,6 +143,11 @@ export class SyncClient {
       pending: this.session?.pendingActions.length ?? 0,
       caveAssignmentsPending:
         this.session?.pendingActions.some((action) => action.kind === 'assign') ?? false,
+      equipmentSalePending: this.session?.pendingActions.find(
+        (action) => action.kind === 'sellEquipmentInstances',
+      )?.instanceIds ?? null,
+      generation: this.generation,
+      ...(this.view.generation === this.generation ? {} : { equipmentSaleOutcome: null }),
       ...patch,
     };
     for (const f of this.listeners) f();
@@ -281,7 +297,12 @@ export class SyncClient {
       return { ok: false, message: '无法保存操作队列，请检查浏览器存储' };
     }
     if (preview) this.ports?.apply(preview);
-    this.notify({ message: '待同步' });
+    this.notify({
+      message: '待同步',
+      ...(actions.some((action) => action.kind === 'sellEquipmentInstances')
+        ? { equipmentSaleOutcome: null }
+        : {}),
+    });
     if (immediate) void this.syncNow();
     return {
       ok: true,
@@ -299,6 +320,8 @@ export class SyncClient {
     const epoch = this.generation,
       session = this.session,
       sent = [...session.pendingActions];
+    const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
+    const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
     const isCurrent = () => epoch === this.generation && session === this.session;
     // 自动冷却按真实请求推进，不能只按最后成功时间判断。人工重试可越过冷却。
     this.nextAutoSyncAt = this.monotonic() + SYNC_INTERVAL_MS;
@@ -341,12 +364,25 @@ export class SyncClient {
         if (
           ![200, 409, 422].includes(r.status) ||
           !data.state ||
+          !Array.isArray(data.actionResults) ||
           !Number.isSafeInteger(data.version) ||
           !Number.isSafeInteger(data.serverNow) ||
           (data.pendingMs !== undefined &&
             (!Number.isInteger(data.pendingMs) || data.pendingMs < 0 || data.pendingMs >= 1000))
         )
           throw new Error('服务回执异常，操作已保留');
+        let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
+        if (submittedSaleIds) {
+          const receipts = data.actionResults.filter(isEquipmentSaleReceipt);
+          const receipt = receipts[0];
+          equipmentSaleOutcome = r.status !== 200
+            ? { kind: 'reselect' }
+            : receipts.length === 1 &&
+                receipt.soldCount === submittedSaleIds.size &&
+                receipt.instanceIds.every((id) => submittedSaleIds.has(id))
+              ? { kind: 'sold', receipt }
+              : { kind: 'unconfirmed' };
+        }
         session.version = data.version;
         session.state = migrateSectDuty(migrateMapProgress(data.state));
         session.pendingActions = [];
@@ -363,6 +399,7 @@ export class SyncClient {
           persisted = false;
         }
         this.notify({
+          ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
           authenticated: !session.needsReauth,
           needsReauth: !!session.needsReauth,
           message: !persisted

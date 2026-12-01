@@ -2,6 +2,7 @@ import { it, expect } from 'vitest';
 import { SyncClient, SESSION_KEY } from '../services/syncClient';
 import {
   createInitialPlayerState,
+  unitsToMicros,
   SYNC_INTERVAL_MS,
   type PlayerState,
   type SyncResponse,
@@ -23,6 +24,7 @@ function fixture() {
   };
   let version = 1;
   let responsePendingMs: number | undefined;
+  let actionResults: unknown[] = [];
   let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
     const body = JSON.parse(opts!.body as string);
@@ -45,7 +47,7 @@ function fixture() {
         serverNow: 1800000000000 + mono,
         pendingMs: responsePendingMs,
         state,
-        actionResults: [],
+        actionResults,
         message: '已恢复权威存档',
       } satisfies SyncResponse,
       { status: mode === 'conflict' ? 409 : mode === 'reject' ? 422 : 200 },
@@ -87,6 +89,7 @@ function fixture() {
       mode = v;
     },
     fetcher,
+    setResults: (results: unknown[]) => { actionResults = results; },
     setPendingMs: (v: number) => {
       responsePendingMs = v;
     },
@@ -270,4 +273,51 @@ it('调配动作成组验证，失败时不写队列、不提交局部人员变�
   expect(f.player.caveServants).toMatchObject({ farm: 6, forest: 4 });
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual(actions);
   expect(f.requests).toHaveLength(2);
+});
+
+
+const equipmentReceipt = (ids: number[]) => ({
+  kind: 'equipment-sale', instanceIds: ids, soldCount: ids.length, spiritStoneMicro: unitsToMicros(5 * ids.length),
+});
+it('出售只在匹配保留下来的已提交集合时才认作成交；回执之后再切换账号不泄露结果', async () => {
+  const f = fixture();
+  const action = { kind: 'sellEquipmentInstances', instanceIds: [3, 1] };
+  await f.client.authenticate('login', 'hero', 'test-pass');
+  const before = f.player;
+  f.setResults([equipmentReceipt([1, 3])]);
+  expect(f.client.queue(action)).toMatchObject({ok:true,pending:true});
+  expect(f.client.getSnapshot().equipmentSalePending).toEqual([3,1]);
+  expect(f.client.getSnapshot().equipmentSaleOutcome).toBeNull();
+  expect(f.player).toBe(before);
+  expect(f.client.queue(action)?.ok).toBe(false);
+  await f.client.syncNow();
+  expect(f.client.getSnapshot()).toMatchObject({ equipmentSalePending: null,
+    equipmentSaleOutcome: { kind:'sold', receipt: equipmentReceipt([1,3]) },
+  });
+  await f.client.authenticate('login', 'other', 'test-pass');
+  expect(f.client.getSnapshot().equipmentSaleOutcome).toBeNull();
+});
+
+it('丢失回执保持原版本和队列，冲突或422回到权威状态；HTTP200错ID也不宣称成交', async () => {
+  const f = fixture();
+  const action = { kind: 'sellEquipmentInstances', instanceIds: [1] };
+  await f.client.authenticate('login', 'hero', 'test-pass');
+  f.setResults([equipmentReceipt([1])]);
+  f.setMode('lost');
+  expect(f.client.queue(action)?.ok).toBe(true);
+  await f.client.syncNow();
+  const attempted = f.requests.at(-1)!.body;
+  expect(f.client.getSnapshot()).toMatchObject({equipmentSalePending:[1],equipmentSaleOutcome:null});
+  await f.client.syncNow();
+  expect(f.requests.at(-1)!.body).toEqual(attempted);
+  expect(f.client.getSnapshot()).toMatchObject({equipmentSalePending:null,equipmentSaleOutcome:{kind:'reselect'}});
+  f.setMode('reject');
+  expect(f.client.queue(action)?.ok).toBe(true);
+  await f.client.syncNow();
+  expect(f.client.getSnapshot()).toMatchObject({equipmentSalePending:null,equipmentSaleOutcome:{kind:'reselect'}});
+  f.setMode('ok');
+  f.setResults([equipmentReceipt([2])]);
+  expect(f.client.queue(action)?.ok).toBe(true);
+  await f.client.syncNow();
+  expect(f.client.getSnapshot()).toMatchObject({equipmentSalePending:null,equipmentSaleOutcome:{kind:'unconfirmed'}});
 });

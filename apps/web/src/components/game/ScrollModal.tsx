@@ -40,6 +40,10 @@ export function ScrollModal({
       aria-label={title}
       className={`scroll-modal ${className}`}
       onCancel={onClose}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && (event.repeat || event.nativeEvent.isComposing))
+          event.preventDefault();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

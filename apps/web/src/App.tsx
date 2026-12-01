@@ -51,6 +51,8 @@ export default function App() {
     tab = useGameStore((s) => s.activeTab),
     setTab = useGameStore((s) => s.setActiveTab);
   const back = useRef<HTMLButtonElement>(null);
+  const neishiView = useGameStore((s) => s.neishiView);
+  const inventoryOpen = tab === 'bag' || (tab === 'inventory' && neishiView === 'inventory');
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
@@ -59,11 +61,12 @@ export default function App() {
   useEffect(() => {
     if (tab !== 'cultivate') back.current?.focus();
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]'))
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat && !e.isComposing &&
+          !document.querySelector('dialog[open]'))
         setTab('cultivate');
     };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
   }, [tab, setTab]);
   useMeditationFeedback();
   return (
@@ -80,6 +83,7 @@ export default function App() {
       ) : (
         <section
           className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : ''}`}
+          data-inventory-shell={inventoryOpen || undefined}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
         >
           {tab === 'skills' ? (
@@ -94,7 +98,7 @@ export default function App() {
             <>
               <header className="lobby-subview-header">
                 <GameBackButton ref={back} onClick={() => setTab('cultivate')} />
-                <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
+                <h2>{inventoryOpen ? '纳戒' : LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
                 <span>川国修仙录</span>
               </header>
               <div className="lobby-subview-content">

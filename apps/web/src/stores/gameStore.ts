@@ -94,6 +94,7 @@ import {
   removeItem,
   toggleItemLock,
   batchSellByQuality,
+  sellEquipmentInstances,
   getInventoryPillCounts,
   countUnlockedItem,
   clonePlayerState,
@@ -339,6 +340,8 @@ interface GameStore {
   sectAction: (command: SectCommand) => ActionFeedback;
   lockItem: (instanceId: number) => ActionFeedback;
   sellInventory: (quality: ItemQuality) => ActionFeedback;
+  sellEquipment: (instanceIds: readonly number[]) => ActionFeedback;
+  inventorySaveEpoch: number;
   debugSectStart: () => void;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
@@ -943,6 +946,20 @@ export const useGameStore = create<GameStore>()(
           message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(result.detail.spiritStones)}`,
         };
       },
+      sellEquipment: (instanceIds) => {
+        if (!syncClient.isOnline()) get().advanceClock(Date.now());
+        const result = sellEquipmentInstances(get().player, instanceIds);
+        if (!result.ok)
+          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '藏物有变，请重新复核' };
+        const online = syncClient.queue({ kind: 'sellEquipmentInstances', instanceIds });
+        if (online) return online;
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        return {
+          ok: true,
+          message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(resourceUnits(result.detail.spiritStoneMicro))}`,
+        };
+      },
       debugSectStart: () => {
         if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
@@ -973,6 +990,7 @@ export const useGameStore = create<GameStore>()(
       clockAtMs: 0,
       pendingMs: 0,
       booted: false,
+      inventorySaveEpoch: 0,
       storageMessage: null,
       pills: {},
       initialize: () => {
@@ -982,6 +1000,7 @@ export const useGameStore = create<GameStore>()(
         if (loaded.save) {
           set({
             player: loaded.save.player,
+            inventorySaveEpoch: get().inventorySaveEpoch + 1,
             pills: loaded.save.pills,
             devNonce: loaded.save.devNonce,
             pendingMs: loaded.save.pendingMs,
@@ -1410,6 +1429,7 @@ export const useGameStore = create<GameStore>()(
         allowSaveReset();
         set({
           player: createInitialPlayerState(),
+          inventorySaveEpoch: get().inventorySaveEpoch + 1,
           neishiPanel: 'gear',
           neishiView: 'overview',
           lastSummary: null,
