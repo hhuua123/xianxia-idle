@@ -185,14 +185,11 @@ for (const width of [375, 1280]) {
     await btn(page, '跳过直达结算').click();
     await expect(page.locator('.log-companion')).not.toHaveCount(0);
     await btn(page, '关闭').click();
-    await btn(page, '纳戒').click();
+    await navigateTo(page, '纳戒');
     await btn(page, '查看白色玄铁刀').click();
     await btn(page, '锁定物品').click();
     await btn(page, '关闭详情').click();
-    await page
-      .getByRole('navigation', { name: '内视与纳戒' })
-      .getByRole('button', { name: '内视', exact: true })
-      .click();
+    await navigateTo(page, '内视');
     await btn(page, '装备法宝').click();
     const locked = (await saved(page)).inventory.find((i) => i.itemId === 'gift_saber')!;
     await expect(btn(page, `吞噬选择白色玄铁刀实例${locked.instanceId}`)).toBeDisabled();

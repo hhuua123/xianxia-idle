@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
-  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
+  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getGearConfig, getItemConfig, resourceUnits,
   type EquipmentSlot, type ItemCategory,
 } from '@xianxia/shared';
 import { GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
 import { InventoryCategories, InventoryFilterDialog, InventorySaleDialog } from '../components/inventory/InventoryControls';
 import { InventoryDetail, saleBlockLabel } from '../components/inventory/InventoryDetail';
 import { InventoryList } from '../components/inventory/InventoryList';
+import { InventoryLock } from '../components/inventory/InventoryLock';
 import {
   emptyFilters, filterInventory, previewEquipmentSale, sortInventory, summarizeInventoryFilters,
   type InventoryFilters, type InventorySort, type SalePreview,
@@ -89,6 +90,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const eligible = category === 'equipment' ? current.filter((entry) => !getEquipmentSaleBlock(entry)) : [];
   const eligibleIds = new Set(eligible.map((entry) => entry.instanceId));
   const active = current.find((entry) => entry.instanceId === activeId);
+  const activeItem = active ? getItemConfig(active.itemId) : undefined;
+  const weaponQuality = activeItem && getGearConfig(activeItem.id)?.slot === 'weapon' ? activeItem.quality : undefined;
   const previewNow = salePreview ? previewEquipmentSale(player, salePreview.detail.instanceIds) : null;
   const outdated = !!salePreview && (previewNow?.ok !== true || previewNow.signature !== salePreview.signature);
   const pending = !!sync.equipmentSalePending;
@@ -292,7 +295,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         </section>
         {!mobile && <aside className="inventory-dock">{detail ?? <p className="inventory-empty-state">选择一件藏物，查看详情。</p>}</aside>}
       </div>
-      {mobile && active && <ScrollModal open title={getItemConfig(active.itemId)!.name} onClose={closeDetail}
+      {mobile && active && activeItem && <ScrollModal open title={activeItem.name} onClose={closeDetail}
+        titleClassName={weaponQuality ? `inventory-weapon-${weaponQuality}` : undefined}
+        titleAdornment={active.locked && <InventoryLock />}
         className="inventory-dialog inventory-mobile-detail" closeLabel="关闭详情" focusTitle>
         {notice && <p className="inventory-notice" role="status">{notice}</p>}
         {detail}

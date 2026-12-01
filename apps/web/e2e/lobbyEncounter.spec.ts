@@ -38,7 +38,7 @@ for (const count of [1, 3])
             localStorage.setItem(
               'xianxia-ui-prefs',
               JSON.stringify({
-                state: { isDark: dark, activeTab: 'cultivate', neishiView: 'overview' },
+                state: { isDark: dark, activeTab: 'cultivate' },
                 version: 0,
               }),
             );

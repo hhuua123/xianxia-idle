@@ -9,6 +9,8 @@ export interface ScrollModalProps {
   className?: string;
   closeLabel?: string;
   focusTitle?: boolean;
+  titleClassName?: string;
+  titleAdornment?: ReactNode;
 }
 /** 原生 dialog 保留焦点圈定、Escape 与关闭后焦点恢复，装饰轴杆不进入辅助技术树。 */
 export function ScrollModal({
@@ -19,6 +21,8 @@ export function ScrollModal({
   className = '',
   closeLabel = '关闭',
   focusTitle = false,
+  titleClassName = '',
+  titleAdornment,
 }: ScrollModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -53,9 +57,9 @@ export function ScrollModal({
         <h2
           ref={heading}
           tabIndex={focusTitle ? -1 : undefined}
-          className="scroll-modal-title"
+          className={`scroll-modal-title ${titleClassName}`}
         >
-          {title}
+          {title}{titleAdornment}
         </h2>
         {open && children}
         <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">

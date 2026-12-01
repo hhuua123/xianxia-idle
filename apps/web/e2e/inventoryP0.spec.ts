@@ -67,11 +67,29 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     const mobile = width === 375;
     if (width === 1280) {
       await navigateTo(page, '内视');
-      await btn(page, '纳戒').click();
-    } else await navigateTo(page, '纳戒');
+      await expect(btn(page, '纳戒')).toHaveCount(0);
+      await btn(page, '功法配招').click();
+      await expect(btn(page, '前往纳戒研习秘籍')).toHaveCount(0);
+    }
+    await navigateTo(page, '纳戒');
+    await expect(btn(page, '内视')).toHaveCount(0);
     await expect(workspace(page)).toBeVisible();
     await expect(rows(page)).toHaveCount(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const rareWeapon = show(page, 'zixiaodi_blade').locator('strong');
+    const rarityColor = await rareWeapon.evaluate((element) => {
+      const swatch = document.createElement('span');
+      swatch.style.color = 'var(--quality-rare)';
+      element.append(swatch);
+      const expected = getComputedStyle(swatch).color;
+      swatch.remove();
+      return expected;
+    });
+    await expect(rareWeapon).toHaveCSS('color', rarityColor);
+    const lockedSword = page.locator('[data-instance-id="4"]');
+    await expect(lockedSword.locator('.inventory-name-line .inventory-lock')).toBeVisible();
+    await expect(lockedSword).not.toContainText('已锁定');
+    await expect(lockedSword.locator('button')).toHaveAccessibleDescription('已锁定');
     const firstRow = (await rows(page).first().boundingBox())!;
     expect(firstRow.height).toBeGreaterThanOrEqual(48);
     expect(firstRow.height).toBeLessThanOrEqual(52);

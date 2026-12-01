@@ -7,6 +7,7 @@ import { GameNumber, SealButton, floatText } from '../game';
 import { useGameStore } from '../../stores/gameStore';
 import { getInventoryArtwork } from '../../lib/inventoryAssets';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
+import { InventoryLock } from './InventoryLock';
 
 const goodReasons: Record<string, string> = {
   item_locked: '已锁定',
@@ -130,10 +131,11 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
     <article className="inventory-detail" aria-label="物品详情">
       <header className="inventory-detail-title">
         <div>
-          {docked ? <h2>{item.name}</h2> : null}
+          {docked ? <h2 className="inventory-item-title" data-quality={compare?.gear.slot === 'weapon' ? item.quality : undefined}>
+            {item.name}{entry.locked && <InventoryLock />}
+          </h2> : null}
           <p><span data-quality={item.quality}>{qualityName(item.quality)}</span>
             {compare && <> · {slotName(compare.gear.slot)} · #{entry.instanceId} · 强化 +{entry.enhanceLevel}</>}
-            {entry.locked && ' · 已锁定'}
           </p>
         </div>
         {docked && <button type="button" className="inventory-text-button" onClick={onClose}>关闭详情</button>}
@@ -145,7 +147,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
       <p className="inventory-hint">
         持有 <GameNumber value={entry.quantity} />
         {compare && !sellBlock && <> · 单件售价 <GameNumber value={item.sellPrice} suffix=" 灵石" /></>}
-        {compare && sellBlock && <> · {saleBlockLabel(sellBlock)}，不会进入出售清单</>}
+        {compare && sellBlock && sellBlock !== 'item_locked' && <> · {saleBlockLabel(sellBlock)}，不会进入出售清单</>}
       </p>
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
       {breakthrough && <p className="inventory-hint">此丹药可在渡劫准备台选用。</p>}

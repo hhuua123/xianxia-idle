@@ -51,8 +51,7 @@ export default function App() {
     tab = useGameStore((s) => s.activeTab),
     setTab = useGameStore((s) => s.setActiveTab);
   const back = useRef<HTMLButtonElement>(null);
-  const neishiView = useGameStore((s) => s.neishiView);
-  const inventoryOpen = tab === 'bag' || (tab === 'inventory' && neishiView === 'inventory');
+  const inventoryOpen = tab === 'bag';
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
@@ -98,7 +97,7 @@ export default function App() {
             <>
               <header className="lobby-subview-header">
                 <GameBackButton ref={back} onClick={() => setTab('cultivate')} />
-                <h2>{inventoryOpen ? '纳戒' : LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
+                <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
                 <span>川国修仙录</span>
               </header>
               <div className="lobby-subview-content">

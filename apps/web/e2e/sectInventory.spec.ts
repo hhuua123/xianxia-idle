@@ -69,8 +69,7 @@ for (const width of [375, 1280]) {
     await expect(
       page.getByText('外门弟子', { exact: true }).filter({ visible: true }),
     ).toBeVisible();
-    await navigateTo(page, '内视');
-    await button(page, '纳戒').click();
+    await navigateTo(page, '纳戒');
     await button(page, '查看白色飞剑').click();
     await button(page, '锁定物品').click();
     await button(page, '关闭详情').click();
@@ -179,8 +178,7 @@ test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品�
   player.inventory[0].locked = true;
   await seed(page, player);
   await page.goto('/');
-  await navigateTo(page, '内视');
-  await button(page, '纳戒').click();
+  await navigateTo(page, '纳戒');
   for (const name of ['装备法宝', '丹药', '功法图纸', '材料原石', '奇物信物']) {
     await page
       .getByRole('button', { name: new RegExp(`^${name}`) })
@@ -242,8 +240,7 @@ for (const sect of SECTS) {
     await page.goto('/');
     await navigateTo(page, '宗门');
     await button(page, `拜入${sect.name}`).click();
-    await navigateTo(page, '内视');
-    await button(page, '纳戒').click();
+    await navigateTo(page, '纳戒');
     if (sect.id === 'yuling') {
       await page.getByRole('button', { name: /^奇物信物/ }).click();
       await button(page, '查看白色灵兽契约').click();
@@ -307,11 +304,7 @@ for (const width of [375, 1280]) {
     await expect(
       page.getByRole('heading', { name: '识海与出战', exact: true }),
     ).toBeVisible();
-    await expect(
-      page
-        .getByRole('navigation', { name: '内视与纳戒' })
-        .getByRole('button', { name: '内视', exact: true }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('heading', { name: '内视', exact: true })).toBeVisible();
   });
 }
 

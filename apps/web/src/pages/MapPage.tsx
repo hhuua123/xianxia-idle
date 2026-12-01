@@ -53,8 +53,7 @@ function requirementLabel(cfg: SecretRealmConfig) {
 export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.mapAction),
-    setTab = useGameStore((s) => s.setActiveTab),
-    setNeishi = useGameStore((s) => s.setNeishiView);
+    setTab = useGameStore((s) => s.setActiveTab);
   const pending = player.mapProgress.pendingSecretEncounter;
   const current = player.mapProgress.currentMapNodeId;
   const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena'>('atlas'),
@@ -353,10 +352,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                       onClick={() => {
                         if (n.action === 'shop') setShopOpen(true);
                         else if (n.action === 'appease') setAppeaseOpen(true);
-                        else if (n.action === 'inventory') {
-                          setNeishi('inventory');
-                          setTab('inventory');
-                        } else if (n.action === 'sect') setTab('sect');
+                        else if (n.action === 'inventory') setTab('bag');
+                        else if (n.action === 'sect') setTab('sect');
                         else if (room.id === 'ruins')
                           document
                             .getElementById('portal-place')

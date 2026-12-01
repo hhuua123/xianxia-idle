@@ -14,11 +14,6 @@
   display: flex;
   flex-direction: column;
 }
-[data-inventory-shell] .game-subnav {
-  margin: 0;
-  padding: 6px 16px;
-}
-[data-inventory-shell] .game-subnav .seal-button { min-height: 32px; padding-block: 3px; }
 
 .inventory-workspace,
 .inventory-dialog,
@@ -187,7 +182,17 @@
 }
 .inventory-row img { object-fit: contain; }
 .inventory-row-name { display: flex; flex-direction: column; min-width: 0; }
+.inventory-name-line { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .inventory-row-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 630; }
+.inventory-lock {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--text-secondary);
+  vertical-align: .05em;
+}
+.inventory-item-title .inventory-lock,
+.inventory-mobile-detail .scroll-modal-title .inventory-lock { margin-inline-start: 6px; }
 .inventory-row-name small { font-size: 13px; color: var(--text-secondary); }
 .inventory-row-stat, .inventory-row-state { color: var(--text-secondary); text-align: end; }
 .inventory-row-state { grid-column: 5; }
@@ -196,6 +201,14 @@
 .inventory-workspace [data-quality='rare'], .inventory-dialog [data-quality='rare'] { color: var(--quality-rare); }
 .inventory-workspace [data-quality='epic'], .inventory-dialog [data-quality='epic'] { color: var(--quality-epic); }
 .inventory-workspace [data-quality='legendary'], .inventory-dialog [data-quality='legendary'] { color: var(--quality-legendary); }
+.inventory-row-name strong[data-quality='common'],
+.inventory-item-title[data-quality='common'],
+.inventory-review-name[data-quality='common'],
+.inventory-mobile-detail .inventory-weapon-common { color: var(--quality-common); }
+.inventory-mobile-detail .inventory-weapon-uncommon { color: var(--quality-uncommon); }
+.inventory-mobile-detail .inventory-weapon-rare { color: var(--quality-rare); }
+.inventory-mobile-detail .inventory-weapon-epic { color: var(--quality-epic); }
+.inventory-mobile-detail .inventory-weapon-legendary { color: var(--quality-legendary); }
 
 .inventory-dock {
   min-width: 0;

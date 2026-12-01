@@ -5,6 +5,7 @@ import {
 import { GameNumber } from '../game';
 import { qualityName, slotName } from '../../lib/inventoryPresentation';
 import { saleBlockLabel } from './InventoryDetail';
+import { InventoryLock } from './InventoryLock';
 
 export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blocked, onView, toggle }: {
   rows: readonly InventoryEntry[];
@@ -36,13 +37,17 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                 />
               )}
               <button type="button" className="inventory-row" aria-label={`查看${item.name}`}
+                aria-description={entry.locked ? '已锁定' : undefined}
                 aria-current={entry.instanceId === activeId ? 'true' : undefined}
                 onClick={() => onView(entry.instanceId)}>
                 <span className="inventory-thumbnail">
                   <img src={item.icon} alt="" width="40" height="40" loading="lazy" />
                 </span>
                 <span className="inventory-row-name">
-                  <strong title={item.name}>{item.name}</strong>
+                  <span className="inventory-name-line">
+                    <strong title={item.name} data-quality={gear?.slot === 'weapon' ? item.quality : undefined}>{item.name}</strong>
+                    {entry.locked && <InventoryLock decorative />}
+                  </span>
                   {gear && <small>{slotName(gear.slot)} · #{entry.instanceId}</small>}
                 </span>
                 <span className="inventory-row-quality" data-quality={item.quality}>{qualityName(item.quality)}</span>
@@ -50,11 +55,9 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                   <span className="inventory-row-stat">{stat.name} <GameNumber value={gear.statBonuses[stat.id]!} prefix="+" suffix={stat.percent ? '%' : ''} /></span>
                 ) : null}
                 <span className="inventory-row-state">
-                  {entry.locked
-                    ? <span>已锁定</span>
-                    : entry.enhanceLevel > 0
+                  {entry.enhanceLevel > 0
                       ? <span>强化 +{entry.enhanceLevel}</span>
-                      : saleBlock
+                      : saleBlock && saleBlock !== 'item_locked'
                         ? <span>{saleBlockLabel(saleBlock)}</span>
                         : !gear && <GameNumber value={entry.quantity} prefix="×" />}
                 </span>

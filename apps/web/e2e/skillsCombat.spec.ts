@@ -60,7 +60,7 @@ for (const width of [375, 1280]) {
     await button(page, '管理武器').click();
     await button(page, '穿戴白色飞剑').click();
     expect((await saved(page)).equipmentSlots.weapon?.itemId).toBe('gift_sword');
-    await button(page, '纳戒').click();
+    await navigateTo(page, '纳戒');
     await page
       .getByRole('button', { name: /^功法图纸/ })
       .filter({ visible: true })
@@ -69,10 +69,7 @@ for (const width of [375, 1280]) {
       await button(page, `查看${getSkillConfig(id)!.name}秘籍`).click();
       await button(page, '研习秘籍').click();
     }
-    await page
-      .getByRole('navigation', { name: '内视与纳戒' })
-      .getByRole('button', { name: '内视', exact: true })
-      .click();
+    await navigateTo(page, '内视');
     await button(page, '功法配招').click();
     for (const name of ['凝神归一', '离火诀']) await button(page, `装配${name}`).click();
     await button(page, '上移凝神归一').click();

@@ -128,9 +128,9 @@ export function Lobby() {
   ];
   const navigate = (id: TabId) => {
     if (id === 'skills')
-      useGameStore.setState({ neishiPanel: 'skills', neishiView: 'overview' });
+      useGameStore.setState({ neishiPanel: 'skills' });
     if (id === 'inventory')
-      useGameStore.setState({ neishiPanel: 'gear', neishiView: 'overview' });
+      useGameStore.setState({ neishiPanel: 'gear' });
     setTab(id);
   };
   return (

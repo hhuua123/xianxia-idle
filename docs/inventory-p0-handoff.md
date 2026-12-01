@@ -6,15 +6,16 @@
 - 指定基线与实际基线均为 `00744d7358894e25b6ab383de7fb130e23f74cb4`。开始时当前检出是尚未合并的商盟分支 `52f4db5`，本票独立基于 `origin/main` 构建。
 - A `6898689` 新增共享出售合同、白名单、回执、权威重放及经济测试。
 - B `097f2ad` 新纳戒、八张素材、双入口、联机待确认与成交状态。
-- C 收录本文件、最终布局调整、回归用例与实测证据。审核头取本文件最近一次提交，可在检出功能分支后执行 `git log -1 --format=%H -- docs/inventory-p0-handoff.md`，PR 交付附完整 SHA。
+- C `9a798b5` 收录首次交接记录、最终布局调整、回归用例与实测证据。
+- 交付微调按用户后续要求更新武器名品质色和名称旁小锁，并将纳戒与内视拆成独立页面。天川鉴宝阁等原有外部入口直接打开专用纳戒。审核头取本文件最近一次提交，可在检出功能分支后执行 `git log -1 --format=%H -- docs/inventory-p0-handoff.md`，PR 交付附完整 SHA。
 
 ## 供审核的行为与代码入口
 
 | 范围 | 路径 | 行为 |
 | --- | --- | --- |
-| 出售合同 | `packages/shared/engine/inventory.ts`、`types/sync.ts`、`engine/replayAction.ts` | 仅接收非空、无重复的装备实例 ID，按配置以微单位计算收益。装备必须在纳戒内、未穿戴、未锁定、未强化且有正售价，任一非法则整批拒绝。旧品质出售继续保留原协议，纳戒两入口已撤掉其按钮。 |
+| 出售合同 | `packages/shared/engine/inventory.ts`、`types/sync.ts`、`engine/replayAction.ts` | 仅接收非空、无重复的装备实例 ID，按配置以微单位计算收益。装备必须在纳戒内、未穿戴、未锁定、未强化且有正售价，任一非法则整批拒绝。旧品质出售继续保留原协议，现行纳戒页面已撤掉其按钮。 |
 | 联机队列与权威结果 | `apps/web/src/services/syncClient.ts`、`apps/web/src/stores/gameStore.ts` | 提交前记录本次请求的 ID 集合，匹配权威 `equipment-sale` 回执才显示成交。同步等待保持库存与余额，503、超时和失效认证保留队列。409/422 采用权威存档并要求重新选择。响应丢失后遇到 409 只提示核对权威库存。 |
-| 列表与比较 | `apps/web/src/pages/InventoryPage.tsx`、`inventory.css`、`components/inventory/`、`lib/inventoryPresentation.ts` | 两入口共用五分类工作区。查看、勾选、复核分开。筛选以完整清单为数据源，按实例直选及复核移出。新增条目经“刷新清单”纳入列表，原勾选不扩大。比较调用 `equipGear` 与 `computeCombatStats`，显示同槽前后值和百分点。 |
+| 列表与比较 | `apps/web/src/pages/InventoryPage.tsx`、`inventory.css`、`components/inventory/`、`lib/inventoryPresentation.ts` | 大厅纳戒入口与天川鉴宝阁共用独立五分类工作区。纳戒与内视各自从大厅进入。武器名称跟随品质色，名称旁的小锁保留无障碍锁定提示。查看、勾选、复核分开。筛选以完整清单为数据源，按实例直选及复核移出。新增条目经“刷新清单”纳入列表，原勾选不扩大。比较调用 `equipGear` 与 `computeCombatStats`，显示同槽前后值和百分点。 |
 | 原能力及容量 | `apps/web/e2e/{inventoryP0,sectInventory,skillsCombat,craftingPreservation,onlineSync}.spec.ts` | 锁定、研习、合法服丹、契约仍可操作。御灵谷赠礼以契约消费，继续验证两次叛门、消仇、刷新、重入后无补发。容量仍是五类合计 500 条，堆叠和持久化结构沿用原规则。 |
 
 ## 素材
@@ -42,7 +43,7 @@
 
 浏览器走 Vite 和项目 Fastify 测试服务，服务端以测试专用内存存储执行真实权威校验。覆盖 500 条筛选与全选、移动详情焦点与逐层 Esc、同名实例、旧装归零、联机慢响应、503 重载续传以及丢回执后 409。该环境用于验收交互与同步行为。
 
-GDD §8.1 和旧 Phase 2 清单仍记载按品质出售。本票按交接裁定更新两个纳戒页面，兼容协议和旧引擎测试继续保留该能力。
+GDD §8.1 和旧 Phase 2 清单仍记载按品质出售。本票按交接裁定更新纳戒界面，兼容协议和旧引擎测试继续保留该能力。
 
 ## 实屏证据
 
@@ -51,7 +52,7 @@ GDD §8.1 和旧 Phase 2 清单仍记载按品质出售。本票按交接裁定�
 | 宽高 | 截图文件 |
 | --- | --- |
 | 375×812 | `375-light-list.png`、`375-light-compare.png`、`375-dark-list.png`、`375-dark-compare.png`、`375-dark-review.png` |
-| 1280×800 | `1280-light-compare.png`，从内视进入纳戒 |
+| 1280×800 | `1280-light-compare.png`，从大厅进入纳戒 |
 | 1366×768 | `1366-light-compare.png`、`1366-dark-compare.png`、`1366-dark-filter.png`、`1366-dark-review.png`、`1366-dark-empty-result.png`、`1366-light-pending.png`、`1366-light-503-retry.png`、`1366-light-lost-response.png` |
 | 1920×1080 | `1920-light-compare.png` |
 

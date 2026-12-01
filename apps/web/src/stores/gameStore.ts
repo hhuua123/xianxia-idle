@@ -334,8 +334,6 @@ interface GameStore {
   neishiPanel: 'gear' | 'skills' | 'companions' | 'training';
   setNeishiPanel: (panel: 'gear' | 'skills' | 'companions' | 'training') => void;
   openSkillLoadout: () => void;
-  neishiView: 'overview' | 'inventory';
-  setNeishiView: (view: 'overview' | 'inventory') => void;
   player: PlayerState;
   sectAction: (command: SectCommand) => ActionFeedback;
   lockItem: (instanceId: number) => ActionFeedback;
@@ -433,11 +431,8 @@ export const useGameStore = create<GameStore>()(
       openSkillLoadout: () =>
         set({
           activeTab: 'inventory',
-          neishiView: 'overview',
           neishiPanel: 'skills',
         }),
-      neishiView: 'overview',
-      setNeishiView: (neishiView) => set({ neishiView }),
       skillAction: (command) => {
         const online = syncClient.queue({ kind: 'skill', command });
         if (online) return online;
@@ -1431,7 +1426,6 @@ export const useGameStore = create<GameStore>()(
           player: createInitialPlayerState(),
           inventorySaveEpoch: get().inventorySaveEpoch + 1,
           neishiPanel: 'gear',
-          neishiView: 'overview',
           lastSummary: null,
           offlineSummary: null,
           clockAtMs: Date.now(),
@@ -1472,7 +1466,6 @@ export const useGameStore = create<GameStore>()(
       partialize: (state) => ({
         isDark: state.isDark,
         activeTab: state.activeTab,
-        neishiView: state.neishiView,
       }),
     },
   ),

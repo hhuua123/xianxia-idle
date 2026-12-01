@@ -35,12 +35,10 @@ import {
   BattleReportModal,
   floatText,
 } from '../components/game';
-import { InventoryPage } from './InventoryPage';
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean }) {
   const player = useGameStore((s) => s.player),
-    act = useGameStore((s) => s.skillAction),
-    setView = useGameStore((s) => s.setNeishiView);
+    act = useGameStore((s) => s.skillAction);
   const tab = useGameStore((s) => s.neishiPanel),
     setTab = useGameStore((s) => s.setNeishiPanel);
   const [slot, setSlot] = useState<EquipmentSlot | null>(null),
@@ -329,15 +327,6 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
             {!active.length && (
               <p className="sect-intro">尚未编排招式，演武将全程使用普攻。</p>
             )}
-            <SealButton
-              variant="ink"
-              onClick={() => {
-                setView('inventory');
-                useGameStore.getState().setActiveTab('bag');
-              }}
-            >
-              前往纳戒研习秘籍
-            </SealButton>
           </ScrollCard>
           {(
             [
@@ -453,28 +442,5 @@ function getSkillConfigName(id: string) {
   return SKILLS.find((s) => s.id === id)!.name;
 }
 export function NeishiPage() {
-  const view = useGameStore((s) => s.neishiView),
-    setView = useGameStore((s) => s.setNeishiView);
-  return (
-    <>
-      <nav className="game-subnav" aria-label="内视与纳戒">
-        {(
-          [
-            { id: 'overview', name: '内视' },
-            { id: 'inventory', name: '纳戒' },
-          ] as const
-        ).map((t) => (
-          <SealButton
-            key={t.id}
-            variant={view === t.id ? 'jade' : 'ink'}
-            aria-pressed={view === t.id}
-            onClick={() => setView(t.id)}
-          >
-            {t.name}
-          </SealButton>
-        ))}
-      </nav>
-      {view === 'inventory' ? <InventoryPage /> : <NeishiOverview />}
-    </>
-  );
+  return <NeishiOverview />;
 }
