@@ -1,3 +1,4 @@
+import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema,
@@ -43,6 +44,8 @@ export interface SyncView {
   equipmentSaleOutcome: EquipmentSaleOutcome | null;
   artifactFeedPending: { instanceIds: readonly number[]; iron: number } | null;
   artifactFeedOutcome: ArtifactFeedOutcome | null;
+  spiritPending: SpiritAction | null;
+  spiritOutcome: SpiritOutcome | null;
   generation: number;
   authenticated: boolean;
   needsReauth: boolean;
@@ -63,6 +66,7 @@ export class SyncClient {
   private authenticating = false;
   private apiBaseUrl = '';
   private generation = 0;
+  private spiritIntent: { action: ClientAction; expectation: SpiritExpectation } | null = null;
   private lastSuccessfulSyncAt = 0;
   private nextAutoSyncAt = 0;
   private retryFailures = 0;
@@ -80,6 +84,8 @@ export class SyncClient {
     equipmentSaleOutcome: null,
     artifactFeedPending: null,
     artifactFeedOutcome: null,
+    spiritPending: null,
+    spiritOutcome: null,
     generation: 0,
     authenticated: false,
     needsReauth: false,
@@ -163,8 +169,9 @@ export class SyncClient {
       artifactFeedPending: pendingFeed?.kind === 'growth' && pendingFeed.command.type === 'artifact'
         ? { instanceIds: [...pendingFeed.command.instanceIds], iron: pendingFeed.command.iron }
         : null,
+      spiritPending: this.session?.pendingActions.find(isSpiritAction) ?? null,
       ...(this.view.generation === this.generation ? {} : {
-        equipmentSaleOutcome: null, artifactFeedOutcome: null,
+        equipmentSaleOutcome: null, artifactFeedOutcome: null, spiritOutcome: null,
       }),
       ...patch,
     };
@@ -278,8 +285,23 @@ export class SyncClient {
   queue(raw: unknown): { ok: boolean; message: string; pending?: boolean } | undefined {
     return this.queueBatch([raw]);
   }
+  submitSpiritAction(action: SpiritAction) {
+    if (this.view.spiritPending) return { ok: false, message: '上一笔灵根操作仍待确认' };
+    const player = this.ports?.getPlayer();
+    const expectation = player && describeSpiritAction(player, action);
+    if (!expectation) return { ok: false, message: '条件已变化，请重新核对' };
+    const result = this.queueBatch([action], expectation);
+    if (result?.ok && !requiresImmediateSync(action)) void this.syncNow();
+    return result;
+  }
+  takeSpiritOutcome() {
+    const outcome = this.view.spiritOutcome;
+    if (outcome) this.notify({ spiritOutcome: null });
+    return outcome;
+  }
   queueBatch(
     raw: readonly unknown[],
+    spiritExpectation?: SpiritExpectation,
   ): { ok: boolean; message: string; pending?: boolean } | undefined {
     if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
@@ -314,9 +336,11 @@ export class SyncClient {
       queue.length = previousLength;
       return { ok: false, message: '无法保存操作队列，请检查浏览器存储' };
     }
+    if (spiritExpectation) this.spiritIntent = { action: actions[0], expectation: spiritExpectation };
     if (preview) this.ports?.apply(preview);
     this.notify({
       message: '待同步',
+      ...(spiritExpectation ? { spiritOutcome: null } : {}),
       ...(actions.some(isArtifactAction) ? { artifactFeedOutcome: null } : {}),
       ...(actions.some((action) => action.kind === 'sellEquipmentInstances')
         ? { equipmentSaleOutcome: null }
@@ -341,6 +365,9 @@ export class SyncClient {
       baseVersion = session.version,
       apiBaseUrl = this.apiBaseUrl,
       sent = [...session.pendingActions];
+    const spiritIntent = this.spiritIntent;
+    const spiritIndex = spiritIntent ? sent.indexOf(spiritIntent.action) : -1;
+    const sentSpirit = sent.some(isSpiritAction);
     const feedIndex = sent.findIndex(isArtifactAction);
     const feed = sent[feedIndex];
     const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
@@ -421,6 +448,12 @@ export class SyncClient {
               ? { kind: 'sold', receipt }
               : { kind: 'unconfirmed' };
         }
+        const spiritOutcome: SpiritOutcome | null = !sentSpirit ? null
+          : r.status !== 200 ? {kind: 'reselect', message: typeof data.message === 'string' ? data.message : undefined}
+          : spiritIndex >= 0 && spiritIntent && data.version === baseVersion + 1
+            ? matchSpiritReceipt(spiritIntent.expectation, data.actionResults[spiritIndex], data.state)
+            : {kind: 'unconfirmed'};
+        if (sentSpirit) this.spiritIntent = null;
         session.version = data.version;
         session.state = migrateCommerceState(migrateSectDuty(migrateMapProgress(data.state)));
         session.pendingActions = [];
@@ -439,6 +472,7 @@ export class SyncClient {
         this.notify({
           ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
           ...(artifactFeedOutcome ? { artifactFeedOutcome } : {}),
+          ...(spiritOutcome ? { spiritOutcome } : {}),
           authenticated: !session.needsReauth,
           needsReauth: !!session.needsReauth,
           message: !persisted

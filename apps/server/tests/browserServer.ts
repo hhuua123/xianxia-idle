@@ -5,6 +5,7 @@ import { initialSave, privateActionSeed } from '../src/services/sync';
 import { hash } from 'bcryptjs';
 import {
   getRealmConfig,
+  getSpiritArrayLevel,
   getCultivationStorageCap,
   keyedUniform,
   applyTimeTick,
@@ -79,6 +80,9 @@ async function main() {
     nurtureSave.state = addItem(nurtureSave.state, 'gift_sword', 2).nextState;
     await storage.createUser(account, await hash('browser-nurture-password', 4), nurtureSave);
   }
+  const rootsSave = initialSave(Date.now());
+  rootsSave.state.spiritQi = getSpiritArrayLevel(rootsSave.state.spiritArrayLevel).poolCapacity;
+  await storage.createUser('browser_linggen', await hash('browser-linggen-password', 4), rootsSave);
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),

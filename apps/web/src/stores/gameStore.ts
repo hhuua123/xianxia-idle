@@ -137,6 +137,9 @@ import {
   upgradeSpiritArray,
   upgradeSpiritRoot,
   type ElementId,
+  type TestSpiritRootsResult,
+  type UpgradeSpiritRootResult,
+  type UpgradeSpiritArrayResult,
   type PlayerState,
   type TickSummary,
 } from '@xianxia/shared';
@@ -354,6 +357,10 @@ interface GameStore {
   visitGearBag: (slot: EquipmentSlot, candidateId: number | null) => void;
   returnToGear: () => void;
   clearGearJourney: () => void;
+  rootJourney: { facility: CaveFacilityId; element: ElementId; generation: number; saveEpoch: number; returning: boolean } | null;
+  visitRootMaterialSource: (facility: CaveFacilityId, element: ElementId) => void;
+  returnToRootArray: () => void;
+  clearRootJourney: () => void;
   player: PlayerState;
   sectAction: (command: SectCommand) => ActionFeedback;
   lockItem: (instanceId: number) => ActionFeedback;
@@ -406,16 +413,19 @@ interface GameStore {
     ok: boolean;
     pending?: boolean;
     message: string;
+    detail?: TestSpiritRootsResult['detail'];
   };
   upgradeRoot: (element: ElementId) => {
     ok: boolean;
     pending?: boolean;
     message: string;
+    detail?: UpgradeSpiritRootResult['detail'];
   };
   upgradeArray: () => {
     ok: boolean;
     pending?: boolean;
     message: string;
+    detail?: UpgradeSpiritArrayResult['detail'];
   };
   midBreakthrough: () => {
     ok: boolean;
@@ -472,6 +482,21 @@ export const useGameStore = create<GameStore>()(
         set({ activeTab: 'inventory', gearJourney: { ...journey, returning: true } });
       },
       clearGearJourney: () => set({ gearJourney: null }),
+      rootJourney: null,
+      visitRootMaterialSource: (facility, element) => set({
+        activeTab: 'cave', rootJourney: { facility, element, returning: false,
+          generation: syncClient.getSnapshot().generation, saveEpoch: get().inventorySaveEpoch },
+      }),
+      returnToRootArray: () => {
+        const journey = get().rootJourney;
+        if (!journey || journey.generation !== syncClient.getSnapshot().generation ||
+            journey.saveEpoch !== get().inventorySaveEpoch) {
+          set({activeTab:'cultivate',rootJourney:null});
+          return;
+        }
+        set({activeTab:'roots',rootJourney:{...journey,returning:true}});
+      },
+      clearRootJourney: () => set({rootJourney:null}),
       skillAction: (command) => {
         const online = syncClient.queue({ kind: 'skill', command });
         if (online) return online;
@@ -1301,7 +1326,7 @@ export const useGameStore = create<GameStore>()(
         set({ player: nextState, lastSummary: summary });
       },
 
-      setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, gongfaFocusId: null }),
+      setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, rootJourney: null, gongfaFocusId: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
@@ -1329,6 +1354,7 @@ export const useGameStore = create<GameStore>()(
           .join('、');
         return {
           ok: true,
+          detail: result.detail,
           message: `测得先天亲和：${affinityNames} —— ${result.detail.fateRemark}`,
         };
       },
@@ -1356,6 +1382,7 @@ export const useGameStore = create<GameStore>()(
         const resonance = result.detail?.resonanceAfter;
         return {
           ok: true,
+          detail: result.detail,
           message: resonance
             ? `${elementName}升至第 ${result.detail?.stageAfter} 阶，${resonance.name}已激活！`
             : `${elementName}升至第 ${result.detail?.stageAfter} 阶`,
@@ -1382,6 +1409,7 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
         return {
           ok: true,
+          detail: result.detail,
           message: `聚灵阵升至第 ${result.detail?.toLevel} 重（每 5 秒产灵气 ${result.detail ? result.detail.qiPerSecondAfter * 5 : 0}）`,
         };
       },

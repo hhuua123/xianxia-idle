@@ -20,8 +20,6 @@ import { CompanionPanel } from './components/growth/PreservationPanels';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
-    case 'roots':
-      return <RootsPage />;
     case 'bag':
       return <InventoryPage />;
     case 'beasts':
@@ -51,6 +49,15 @@ export default function App() {
   const inventoryOpen = tab === 'bag';
   const journey = useGameStore((s) => s.gearJourney);
   const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
+  const rootJourney = useGameStore((s) => s.rootJourney);
+  const clearRootJourney = useGameStore((s) => s.clearRootJourney);
+  const returnToRootArray = useGameStore((s) => s.returnToRootArray);
+  const canReturnToArray = tab === 'cave' && rootJourney && !rootJourney.returning &&
+    rootJourney.generation === sync.generation && rootJourney.saveEpoch === saveEpoch;
+  useEffect(() => {
+    if (rootJourney && (rootJourney.generation !== sync.generation || rootJourney.saveEpoch !== saveEpoch))
+      clearRootJourney();
+  }, [rootJourney, sync.generation, saveEpoch, clearRootJourney]);
   const returnToGear = useGameStore((s) => s.returnToGear);
   const clearGearJourney = useGameStore((s) => s.clearGearJourney);
   const canReturn = inventoryOpen && journey && journey.generation === sync.generation &&
@@ -69,16 +76,16 @@ export default function App() {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat && !e.isComposing &&
           !document.querySelector('dialog[open]'))
-        canReturn ? returnToGear() : setTab('cultivate');
+        canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : setTab('cultivate');
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [tab, setTab, canReturn, returnToGear]);
+  }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray]);
   useMeditationFeedback();
   return (
     <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory'} />
+      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory' || tab === 'roots'} />
       {message && (
         <p role="alert" className="lobby-storage-message">
           {message}
@@ -88,7 +95,7 @@ export default function App() {
         <Lobby />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : ''}`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
           data-inventory-shell={inventoryOpen || undefined}
         >
@@ -104,6 +111,8 @@ export default function App() {
             <MarketPage backRef={back} />
           ) : tab === 'inventory' ? (
             <NeishiPage backRef={back} />
+          ) : tab === 'roots' ? (
+            <RootsPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">
@@ -119,7 +128,7 @@ export default function App() {
         </section>
       )}
       <OfflineReport />
-      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && !inventoryOpen && <DevDebugger />}
+      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && tab !== 'roots' && !inventoryOpen && <DevDebugger />}
       <FloatingTextLayer allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay />
     </div>
