@@ -1,0 +1,387 @@
+{
+  "bribeSpiritStones": 1500,
+  "locations": [
+    {
+      "id": "gate",
+      "name": "商盟大门",
+      "icon": "/assets/ui/market_tab_gate.png",
+      "intro": "远来的商队穿过石坊，器物与灵材在此交割。门前木甲长立，试过来者本事才让路。",
+      "npc": {
+        "name": "莫怀金",
+        "role": "莫掌柜",
+        "avatar": "/assets/npc/npc_mid_m8.webp",
+        "dialogue": "欲入主阁，可依规试过木甲；若急着办差，也可备好一份门仪。"
+      },
+      "shelf": "炼气器铺",
+      "goods": [
+        {
+          "itemId": "commerce_qi_weapon",
+          "price": 780
+        },
+        {
+          "itemId": "commerce_qi_armor",
+          "price": 720
+        },
+        {
+          "itemId": "commerce_qi_helm",
+          "price": 480
+        },
+        {
+          "itemId": "commerce_qi_ring",
+          "price": 520
+        },
+        {
+          "itemId": "commerce_qi_boots",
+          "price": 550
+        },
+        {
+          "itemId": "commerce_qi_necklace",
+          "price": 600
+        }
+      ]
+    },
+    {
+      "id": "curio",
+      "name": "奇物灵兽坊",
+      "icon": "/assets/ui/market_tab_curio.png",
+      "intro": "木架间立着灵兽契与旧舆图。等易宝会开张，这里还会另设限量专柜。",
+      "npc": {
+        "name": "柳寄珍",
+        "role": "奇物坊掌柜",
+        "avatar": "/assets/npc/npc_mid_f6.webp",
+        "dialogue": "兽契各有脾性，旧图也未必都有去处。看明白再换，才不算白来。"
+      },
+      "shelf": "奇物与灵兽",
+      "goods": [
+        {
+          "itemId": "contract_jade_fox",
+          "price": 350
+        },
+        {
+          "itemId": "contract_stone_puppet",
+          "price": 520
+        },
+        {
+          "itemId": "contract_cloud_crane",
+          "price": 760
+        },
+        {
+          "itemId": "commerce_realm_fragment",
+          "price": 600
+        },
+        {
+          "itemId": "commerce_sumeru_charm",
+          "price": 900
+        }
+      ]
+    },
+    {
+      "id": "marriage",
+      "name": "姻缘台",
+      "icon": "/assets/ui/market_tab_marriage.png",
+      "intro": "石阶通往一枝挂满红绦的老梅。风到此处也慢一些。",
+      "npc": {
+        "name": "裴红棠",
+        "role": "红娘",
+        "avatar": "/assets/npc/npc_mid_f4.webp",
+        "dialogue": "缘分须等两心相照，且将来意系在梅枝上吧。"
+      },
+      "preview": {
+        "title": "静候佳期",
+        "description": "道侣与婚姻事务将随缘簿开放。"
+      },
+      "goods": []
+    },
+    {
+      "id": "ferry",
+      "name": "须弥渡",
+      "icon": "/assets/ui/market_tab_ferry.png",
+      "intro": "古渡口泊着一叶空舟，雾里隐约有别处的灯。渡船还在等待接引号令。",
+      "npc": {
+        "name": "钟远汀",
+        "role": "渡口接引人",
+        "avatar": "/assets/npc/npc_elder_m8.webp",
+        "dialogue": "渡引虽可备下，雾路尚未铺开。今夜先别登船。"
+      },
+      "preview": {
+        "title": "后续开启",
+        "description": "界路开通后，渡口将接引修士前往新地界。"
+      },
+      "goods": []
+    }
+  ],
+  "floors": [
+    {
+      "id": "foundation",
+      "level": 1,
+      "name": "筑基阁",
+      "shelf": "筑基毕业器物",
+      "guard": {
+        "id": "wood",
+        "name": "木甲人",
+        "realmId": "qi",
+        "periodIndex": 2,
+        "benchmark": "练气巅峰",
+        "avatar": "/assets/npc/golem_wood.webp",
+        "stats": {
+          "health": 620,
+          "attack": 76,
+          "spirit": 159,
+          "qiRecovery": 21,
+          "physicalResist": 26,
+          "magicResist": 19,
+          "crit": 6,
+          "accuracy": 91,
+          "critResist": 3,
+          "evade": 5,
+          "speed": 50
+        },
+        "activeSkillIds": [
+          "cloud_strike",
+          "mountain_guard"
+        ]
+      },
+      "npc": {
+        "name": "颜守成",
+        "role": "筑基阁掌柜",
+        "avatar": "/assets/npc/npc_mid_m3.webp",
+        "dialogue": "此处六件筑基器物是本阁压箱之选，另备筑基修士常用丹药。"
+      },
+      "goods": [
+        {
+          "itemId": "commerce_foundation_weapon",
+          "price": 3600
+        },
+        {
+          "itemId": "commerce_foundation_armor",
+          "price": 3300
+        },
+        {
+          "itemId": "commerce_foundation_helm",
+          "price": 2200
+        },
+        {
+          "itemId": "commerce_foundation_ring",
+          "price": 2600
+        },
+        {
+          "itemId": "commerce_foundation_boots",
+          "price": 2300
+        },
+        {
+          "itemId": "commerce_foundation_necklace",
+          "price": 2900
+        },
+        {
+          "itemId": "pill_zhuji",
+          "price": 1180
+        },
+        {
+          "itemId": "longevity_foundation",
+          "price": 1080
+        },
+        {
+          "itemId": "healing_pill",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "id": "jindan",
+      "level": 2,
+      "name": "金丹阁",
+      "shelf": "金丹初期过渡器物",
+      "guard": {
+        "id": "iron",
+        "name": "铁甲人",
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "benchmark": "筑基后期",
+        "avatar": "/assets/npc/golem_iron.webp",
+        "stats": {
+          "health": 1560,
+          "attack": 174,
+          "spirit": 410,
+          "qiRecovery": 55,
+          "physicalResist": 75,
+          "magicResist": 57,
+          "crit": 7,
+          "accuracy": 93,
+          "critResist": 5,
+          "evade": 6,
+          "speed": 126
+        },
+        "activeSkillIds": [
+          "heavy_cut",
+          "shell",
+          "armor_break"
+        ]
+      },
+      "npc": {
+        "name": "贺青旸",
+        "role": "金丹阁掌柜",
+        "avatar": "/assets/npc/npc_mid_f5.webp",
+        "dialogue": "此间器物供初入金丹过渡。自金丹起，若求更高的法器上限，可赴炼器房亲自锤炼。"
+      },
+      "goods": [
+        {
+          "itemId": "commerce_jindan_weapon",
+          "price": 11700
+        },
+        {
+          "itemId": "commerce_jindan_armor",
+          "price": 10600
+        },
+        {
+          "itemId": "commerce_jindan_helm",
+          "price": 7300
+        },
+        {
+          "itemId": "commerce_jindan_ring",
+          "price": 8200
+        },
+        {
+          "itemId": "commerce_jindan_boots",
+          "price": 7700
+        },
+        {
+          "itemId": "commerce_jindan_necklace",
+          "price": 9200
+        },
+        {
+          "itemId": "pill_jiejin",
+          "price": 4250
+        },
+        {
+          "itemId": "longevity_jindan",
+          "price": 3850
+        },
+        {
+          "itemId": "insight_pill",
+          "price": 1800
+        }
+      ]
+    },
+    {
+      "id": "yuanying",
+      "level": 3,
+      "name": "元婴阁",
+      "shelf": "元婴初期过渡器物",
+      "guard": {
+        "id": "copper",
+        "name": "铜甲人",
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "benchmark": "金丹后期",
+        "avatar": "/assets/npc/golem_copper.webp",
+        "stats": {
+          "health": 3900,
+          "attack": 446,
+          "spirit": 1000,
+          "qiRecovery": 136,
+          "physicalResist": 156,
+          "magicResist": 139,
+          "crit": 9,
+          "accuracy": 94,
+          "critResist": 6,
+          "evade": 7,
+          "speed": 320
+        },
+        "activeSkillIds": [
+          "thunder",
+          "jade_shield",
+          "armor_break"
+        ]
+      },
+      "npc": {
+        "name": "申玄璧",
+        "role": "元婴阁掌柜",
+        "avatar": "/assets/npc/npc_elder_f1.webp",
+        "dialogue": "元婴初成可先借此处器物稳固气机；若需提炼丹器，柜中也备了几味稀材。"
+      },
+      "goods": [
+        {
+          "itemId": "commerce_yuanying_weapon",
+          "price": 28000
+        },
+        {
+          "itemId": "commerce_yuanying_armor",
+          "price": 25500
+        },
+        {
+          "itemId": "commerce_yuanying_helm",
+          "price": 16900
+        },
+        {
+          "itemId": "commerce_yuanying_ring",
+          "price": 19800
+        },
+        {
+          "itemId": "commerce_yuanying_boots",
+          "price": 17500
+        },
+        {
+          "itemId": "commerce_yuanying_necklace",
+          "price": 24000
+        },
+        {
+          "itemId": "pill_ningying",
+          "price": 10800
+        },
+        {
+          "itemId": "longevity_yuanying",
+          "price": 9600
+        },
+        {
+          "itemId": "insight_pill",
+          "price": 2800
+        },
+        {
+          "itemId": "refined_herb",
+          "price": 2100
+        },
+        {
+          "itemId": "refined_iron",
+          "price": 2400
+        }
+      ]
+    },
+    {
+      "id": "sealed",
+      "level": 4,
+      "name": "云雾封印",
+      "guard": {
+        "id": "silver",
+        "name": "银甲人",
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "benchmark": "元婴巅峰",
+        "avatar": "/assets/npc/golem_silver.webp",
+        "stats": {
+          "health": 9780,
+          "attack": 1110,
+          "spirit": 2650,
+          "qiRecovery": 312,
+          "physicalResist": 370,
+          "magicResist": 347,
+          "crit": 12,
+          "accuracy": 96,
+          "critResist": 8,
+          "evade": 8,
+          "speed": 825
+        },
+        "activeSkillIds": [
+          "heavy_cut",
+          "spirit_bind",
+          "shell",
+          "thunder"
+        ]
+      },
+      "preview": {
+        "title": "云雾封印",
+        "description": "金甲、玉甲傀儡镇守上层。禁雾深处藏着通往大晋与灵界的商路，静候启封。"
+      },
+      "goods": []
+    }
+  ]
+}

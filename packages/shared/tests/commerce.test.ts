@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addItem,
+  bribeGatekeeper,
+  buyCommerceItem,
+  challengeCommerceGolem,
+  clonePlayerState,
+  COMMERCE_CONFIG,
+  createInitialPlayerState,
+  equipGear,
+  EQUIPMENT_SLOT_IDS,
+  getGearConfig,
+  getItemConfig,
+  getRealmConfig,
+  getSkillCapacity,
+  migrateCommerceState,
+  unitsToMicros,
+  validCommerceState,
+  validateCommerceFile,
+  type PlayerState,
+  type RealmId,
+} from '../index';
+import file from '../config/commerce.json';
+import { deepFreeze } from './deepFreeze';
+
+const seed = { keyLow: 12, keyHigh: 99 };
+function funded(stones = 100_000) {
+  const state = createInitialPlayerState();
+  state.resources.spiritStone = unitsToMicros(stones);
+  return state;
+}
+function prepare(p: PlayerState, realmId: RealmId, periodIndex: number) {
+  const state = clonePlayerState(p);
+  state.realm = { realmId, periodIndex, layer: 10, cultivationMicro: 0 };
+  state.lifespan.base = getRealmConfig(realmId).baseLifespan;
+  state.skills.activeSkillIds = [
+    'armor_break',
+    'heavy_cut',
+    'jade_shield',
+    'spirit_bind',
+    'thunder',
+  ].slice(0, getSkillCapacity(state).active);
+  for (const id of state.skills.activeSkillIds) state.skills.learned[id] = { level: 4 };
+  return EQUIPMENT_SLOT_IDS.reduce((player, slot) => {
+    const added = addItem(player, `commerce_${realmId}_${slot}`);
+    if (!added.ok) throw new Error(added.reason);
+    return equipGear(added.nextState, added.detail.instanceIds[0]).nextState;
+  }, state);
+}
+
+describe('万宝商盟', () => {
+  it('外苑购入一次发放一件，未入阁及楼层不符时整笔拒绝', () => {
+    const state = funded();
+    deepFreeze(state);
+    const good = COMMERCE_CONFIG.locations[0].goods[0];
+    const bought = buyCommerceItem(state, 'gate', good.itemId);
+    expect(bought.ok).toBe(true);
+    expect(bought.nextState.resources.spiritStone).toBe(
+      state.resources.spiritStone - unitsToMicros(good.price),
+    );
+    expect(bought.nextState.inventory).toMatchObject([
+      { itemId: good.itemId, quantity: 1 },
+    ]);
+    const first = COMMERCE_CONFIG.floors[0].goods[0];
+    expect(buyCommerceItem(state, 'foundation', first.itemId)).toMatchObject({
+      ok: false,
+      reason: 'commerce_floor_locked',
+    });
+    expect(buyCommerceItem(state, 'gate', first.itemId).nextState).toBe(state);
+    const poor = funded(good.price - 1);
+    expect(buyCommerceItem(poor, 'gate', good.itemId).nextState).toBe(poor);
+    const full = addItem(state, good.itemId, 500).nextState;
+    expect(buyCommerceItem(full, 'gate', good.itemId).nextState).toBe(full);
+  });
+
+  it('门仪按配置整数扣费，足额整笔成交，少 1 灵石拒绝且门仪只收一次', () => {
+    const price = COMMERCE_CONFIG.bribeSpiritStones;
+    const enough = funded(price);
+    const poor = funded(price - 1);
+    expect(bribeGatekeeper(poor).nextState).toBe(poor);
+    const accepted = bribeGatekeeper(enough);
+    expect(accepted.ok).toBe(true);
+    expect(accepted.nextState.resources.spiritStone).toBe(0);
+    expect(accepted.nextState.commerce).toEqual({
+      unlockedFloor: 1,
+      bribedGate: true,
+      defeatedGolems: [],
+    });
+    expect(validCommerceState(accepted.nextState.commerce)).toBe(true);
+    expect(bribeGatekeeper(accepted.nextState).nextState).toBe(accepted.nextState);
+    expect(challengeCommerceGolem(accepted.nextState, 'wood', seed).nextState).toBe(
+      accepted.nextState,
+    );
+    const ready = prepare(bribeGatekeeper(funded()).nextState, 'foundation', 2);
+    const second = challengeCommerceGolem(ready, 'iron', seed);
+    expect(second.nextState.commerce).toEqual({
+      unlockedFloor: 2,
+      bribedGate: true,
+      defeatedGolems: ['iron'],
+    });
+    expect(validCommerceState(second.nextState.commerce)).toBe(true);
+    expect(
+      buyCommerceItem(ready, 'foundation', COMMERCE_CONFIG.floors[0].goods[0].itemId).ok,
+    ).toBe(true);
+    expect(
+      buyCommerceItem(ready, 'jindan', COMMERCE_CONFIG.floors[1].goods[0].itemId).reason,
+    ).toBe('commerce_floor_locked');
+  });
+
+  it('真实战斗按木铁铜银顺序开放，战败无进度，跳层与重复挑战不执行', () => {
+    let player = funded();
+    const loss = challengeCommerceGolem(player, 'wood', seed);
+    expect(loss.detail?.won).toBe(false);
+    expect(loss.nextState).toStrictEqual(player);
+    for (const [index, floor] of COMMERCE_CONFIG.floors.entries()) {
+      const { guard } = floor;
+      player = prepare(player, guard.realmId, guard.periodIndex);
+      deepFreeze(player);
+      for (const other of COMMERCE_CONFIG.floors.filter(
+        (entry) => entry.level !== floor.level,
+      ))
+        expect(challengeCommerceGolem(player, other.guard.id, seed).nextState).toBe(player);
+      const won = challengeCommerceGolem(player, guard.id, seed);
+      expect(won.detail?.report.winner).toBe('player');
+      expect(won.nextState.commerce.unlockedFloor).toBe(index + 1);
+      expect(won.nextState.commerce.defeatedGolems).toEqual(
+        COMMERCE_CONFIG.floors.slice(0, index + 1).map((entry) => entry.guard.id),
+      );
+      expect(validCommerceState(won.nextState.commerce)).toBe(true);
+      player = won.nextState;
+    }
+    expect(challengeCommerceGolem(player, 'silver', seed).nextState).toBe(player);
+    expect(COMMERCE_CONFIG.floors[3].goods).toHaveLength(0);
+  });
+
+  it('四档货架配齐六部位，旧档补空白进度，伪造楼层组合不通过校验', () => {
+    const state = funded();
+    Reflect.deleteProperty(state, 'commerce');
+    expect(migrateCommerceState(state).commerce).toEqual({
+      unlockedFloor: 0,
+      bribedGate: false,
+      defeatedGolems: [],
+    });
+    expect(
+      validCommerceState({
+        unlockedFloor: 3,
+        bribedGate: true,
+        defeatedGolems: ['copper'],
+      }),
+    ).toBe(false);
+    expect(
+      validCommerceState({ unlockedFloor: 0, bribedGate: true, defeatedGolems: [] }),
+    ).toBe(false);
+    const shelves = [COMMERCE_CONFIG.locations[0], ...COMMERCE_CONFIG.floors.slice(0, 3)];
+    for (const shelf of shelves) {
+      const gear = shelf.goods.flatMap((good) => getGearConfig(good.itemId) ?? []);
+      expect(gear.map((entry) => entry.slot)).toEqual(EQUIPMENT_SLOT_IDS);
+      for (const entry of gear)
+        expect(getItemConfig(entry.itemId)?.icon).toBe(
+          `/assets/icons/gear_${entry.slot}.png`,
+        );
+    }
+    const untrusted = structuredClone(file);
+    untrusted.locations[0].goods[0].price = 0.5;
+    expect(() => validateCommerceFile(untrusted)).toThrow(/整数/);
+  });
+});

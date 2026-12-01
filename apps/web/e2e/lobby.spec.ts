@@ -53,9 +53,9 @@ for (const width of [375, 1280])
         if (name === '纳戒')
           await expect(page.getByRole('navigation', { name: '纳戒分类' })).toBeVisible();
         if (name === '坊市') {
-          await page.getByRole('button', { name: '天川易宝会', exact: true }).click();
+          await page.getByRole('button', { name: '奇物灵兽坊', exact: true }).click();
           await expect(
-            page.getByRole('button', { name: '天川坊市', exact: true }),
+            page.getByRole('heading', { name: '天川易宝会', exact: true }),
           ).toBeVisible();
         }
         if (name === '道友')

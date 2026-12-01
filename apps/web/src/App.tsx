@@ -26,8 +26,6 @@ function CurrentPage() {
       return <NeishiPage />;
     case 'bag':
       return <InventoryPage />;
-    case 'market':
-      return <MarketPage />;
     case 'beasts':
       return <CompanionPanel />;
     case 'friends':
@@ -69,7 +67,7 @@ export default function App() {
   return (
     <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect'} />
+      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market'} />
       {message && (
         <p role="alert" className="lobby-storage-message">
           {message}
@@ -79,7 +77,7 @@ export default function App() {
         <Lobby />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : ''}`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
         >
           {tab === 'skills' ? (
@@ -90,6 +88,8 @@ export default function App() {
             <MapPage backRef={back} />
           ) : tab === 'sect' ? (
             <SectPage backRef={back} />
+          ) : tab === 'market' ? (
+            <MarketPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">

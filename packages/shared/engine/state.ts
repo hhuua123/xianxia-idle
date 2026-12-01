@@ -25,6 +25,7 @@ import {
 } from '../types/player';
 import type {
   CaveFacilityId,
+  CommerceState,
   ElementId,
   PlayerState,
   ResourceId,
@@ -170,6 +171,7 @@ export function createInitialPlayerState(): PlayerState {
     inventory: [],
     inventoryNextId: 1,
     sect: createInitialSectState(),
+    commerce: createInitialCommerce(),
     worldLayer: 'chuanguo',
     reincarnationCount: 0,
     realm: {
@@ -219,11 +221,20 @@ export function migrateSectDuty(state: PlayerState): PlayerState {
   };
 }
 
+export function createInitialCommerce(): CommerceState {
+  return { unlockedFloor: 0, bribedGate: false, defeatedGolems: [] };
+}
+
+export function migrateCommerceState(state: PlayerState): PlayerState {
+  return state.commerce === undefined ? { ...state, commerce: createInitialCommerce() } : state;
+}
+
 export function clonePlayerState(state: PlayerState): PlayerState {
-  state = migrateSectDuty(migrateMapProgress(migrateNumericState(state)));
+  state = migrateCommerceState(migrateSectDuty(migrateMapProgress(migrateNumericState(state))));
   return {
     ...state,
     ...lobbyIdentityDefaults(state),
+    commerce: { ...state.commerce, defeatedGolems: [...state.commerce.defeatedGolems] },
     fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
     trials: {
       ...state.trials,

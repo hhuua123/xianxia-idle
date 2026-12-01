@@ -21,6 +21,12 @@ import {
   prepareDajinPortal,
   buyTianchuanFairItem,
   type TrialDetail,
+  type ClientAction,
+  type CommerceBattleDetail,
+  bribeGatekeeper,
+  buyCommerceItem,
+  challengeCommerceGolem,
+  getCommerceGolem,
 } from '@xianxia/shared';
 import {
   getItemConfig,
@@ -197,6 +203,10 @@ const ACTION_MESSAGES: Record<string, string> = {
   duty_inactive: '当前没有差事',
   duty_paused: '差事已暂停，可恢复或立即调整',
   duty_no_pending_change: '当前没有排队的指令',
+  commerce_gate_open: '主阁门禁已解，无需再次打点',
+  commerce_floor_locked: '尚未解锁该楼层',
+  commerce_floor_order: '请依次挑战当前守阁甲人',
+  invalid_commerce_state: '商盟进度或账目异常，请刷新后重试',
   unknown_sect: '未找到此宗门',
   realm_too_low: '需达练气期方可拜师',
   already_in_sect: '已有师门，请先处理当前师承',
@@ -319,7 +329,12 @@ export type WorldCommand =
 export interface WorldFeedback extends ActionFeedback {
   detail?: TrialDetail;
 }
+export type CommerceCommand = Extract<ClientAction, { kind: 'commerce' }>['command'];
+export interface CommerceFeedback extends ActionFeedback {
+  detail?: CommerceBattleDetail;
+}
 interface GameStore {
+  commerceAction: (command: CommerceCommand) => CommerceFeedback;
   equipPlayerTitle: (titleId: string) => ActionFeedback;
   worldAction: (command: WorldCommand) => WorldFeedback;
   debugNextCycle: () => void;
@@ -483,6 +498,28 @@ export const useGameStore = create<GameStore>()(
                 ? '功法已悟，收入道藏'
                 : '配装已更新',
         };
+      },
+      commerceAction: (command) => {
+        const online = syncClient.queue({ kind: 'commerce', command });
+        if (online) return online;
+        get().advanceClock(Date.now());
+        const p = get().player;
+        const battle = command.type === 'challenge'
+          ? challengeCommerceGolem(p, command.golemId, { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH })
+          : undefined;
+        const result = battle ?? (command.type === 'bribe' ? bribeGatekeeper(p)
+          : command.type === 'buy' ? buyCommerceItem(p, command.locationId, command.itemId)
+          : null);
+        if (!result || !result.ok) return {
+          ok: false,
+          message: (result && ACTION_MESSAGES[result.reason]) ?? '此次商盟事务未能成行',
+        };
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        const detail = battle?.ok ? battle.detail : undefined;
+        const message = detail ? (detail.won ? `破${getCommerceGolem(detail.golemId)?.name}，新楼层已开放` : '甲人尚未战胜，可整备后再试')
+          : command.type === 'bribe' ? '门仪已收，筑基阁开放' : '交易完成，物品已收入纳戒';
+        return { ok: true, message, detail };
       },
       worldAction: (command) => {
         const online = syncClient.queue({ kind: 'world', command });

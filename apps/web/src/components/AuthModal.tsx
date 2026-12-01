@@ -2,7 +2,9 @@ import { useGameStore } from '../stores/gameStore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
-import type { BattleResult, SyncResponse } from '@xianxia/shared';
+import { getCommerceGolem, type BattleResult, type SyncResponse } from '@xianxia/shared';
+
+type SyncBattle = { report: BattleResult; title?: string };
 export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
     [open, setOpen] = useState(false),
@@ -12,11 +14,11 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
     [password, setPassword] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
-    [reports, setReports] = useState<BattleResult[]>([]);
+    [reports, setReports] = useState<SyncBattle[]>([]);
   useEffect(() => {
     const listener = (event: Event) => {
       const response = (event as CustomEvent<SyncResponse>).detail;
-      const battles: BattleResult[] = [];
+      const battles: SyncBattle[] = [];
       for (const value of response.actionResults) {
         if (!value || typeof value !== 'object') continue;
         const r = value as {
@@ -26,10 +28,14 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
           success?: boolean;
           patterned?: boolean;
           kind?: string;
+          golemId?: string;
           fateRemark?: string;
         };
-        if (r.report) battles.push(r.report);
-        if (r.battles) battles.push(...r.battles.map((b) => b.report));
+        if (r.report) {
+          const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
+          battles.push({ report: r.report, title: guard ? `${guard.name}战报` : undefined });
+        }
+        if (r.battles) battles.push(...r.battles.map(({ report }) => ({ report })));
         if (r.text) floatText(r.text, 'jade');
         else if (r.fateRemark) floatText(r.fateRemark, 'gold');
         else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
@@ -232,8 +238,8 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
         </SealButton>
       </ScrollModal>
       <BattleReportModal
-        report={reports[0] ?? null}
-        title="天道回执 · 战报"
+        report={reports[0]?.report ?? null}
+        title={reports[0]?.title ?? '天道回执 · 战报'}
         settlementNote="结果已由服务端结算，回放不重复发奖。"
         onClose={() => setReports((r) => r.slice(1))}
       />

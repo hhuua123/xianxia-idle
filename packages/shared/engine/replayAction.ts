@@ -115,6 +115,17 @@ export function replayAction(
           return g.appeaseCitySect(p, c.sectId, c.method);
       }
     }
+    case 'commerce': {
+      const c = a.command;
+      switch (c.type) {
+        case 'bribe':
+          return g.bribeGatekeeper(p);
+        case 'challenge':
+          return g.challengeCommerceGolem(p, c.golemId, seed);
+        case 'buy':
+          return g.buyCommerceItem(p, c.locationId, c.itemId);
+      }
+    }
     case 'world': {
       const c = a.command;
       switch (c.type) {

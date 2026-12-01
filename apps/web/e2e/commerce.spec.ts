@@ -1,0 +1,228 @@
+import { expect, test, type Page } from '@playwright/test';
+import * as sharedModule from '@xianxia/shared';
+import type { PlayerState } from '@xianxia/shared';
+import { navigateTo } from './lobbyHelpers';
+
+const g = (
+  'default' in sharedModule ? sharedModule.default : sharedModule
+) as typeof sharedModule;
+const { COMMERCE_CONFIG, unitsToMicros } = g;
+const button = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true });
+const saved = (page: Page) =>
+  page.evaluate(
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player as PlayerState,
+  );
+
+async function seed(page: Page, player: PlayerState) {
+  await page.addInitScript((initial) => {
+    if (localStorage.getItem('commerce-seeded')) return;
+    localStorage.setItem('commerce-seeded', '1');
+    localStorage.setItem(
+      'xianxia-local-save-v1',
+      JSON.stringify({
+        schemaVersion: 7,
+        player: initial,
+        savedAtMs: Date.now(),
+        pendingMs: 0,
+        devNonce: 1,
+      }),
+    );
+  }, player);
+}
+
+for (const width of [375, 1280]) {
+  test(`商盟外苑、易宝会、门仪与六件货架 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const player = g.createInitialPlayerState();
+    player.age = 33;
+    player.immortalFate = 21;
+    player.resources.spiritStone = unitsToMicros(100_000);
+    await seed(page, player);
+    await page.goto('/');
+    await navigateTo(page, '坊市');
+    const modes = page.getByRole('navigation', { name: '商盟区域' });
+    const destinations = page.getByRole('navigation', { name: '外苑地点' });
+    await expect(modes.getByRole('button')).toHaveCount(2);
+    await expect(destinations.getByRole('button')).toHaveCount(4);
+    const shelf = page.getByRole('region', { name: '炼气器铺' });
+    await expect(shelf.getByRole('listitem')).toHaveCount(6);
+    await expect(shelf.locator('img[src^="/assets/icons/gear_"]')).toHaveCount(6);
+    const ratio = await page
+      .locator('.commerce-core')
+      .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+    if (width > 375) expect(ratio).toBeGreaterThanOrEqual(0.6);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    for (const dark of [false, true]) {
+      await page.evaluate(
+        (value) => document.documentElement.classList.toggle('dark', value),
+        dark,
+      );
+      await page.screenshot({
+        path: `/private/tmp/xianxia-t411-outer-${width}-${dark ? 'dark' : 'light'}.png`,
+      });
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+    await button(page, '万宝主阁').click();
+    await expect(
+      page.getByRole('status').filter({ hasText: '需击败木甲人' }),
+    ).toBeVisible();
+    await button(page, '奇物灵兽坊').click();
+    await expect(
+      page.getByRole('heading', { name: '天川易宝会', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText('商盟开库', { exact: true })).toBeVisible();
+    await expect(button(page, '购入秘境残图')).toBeEnabled();
+    await button(page, '姻缘台').click();
+    await expect(page.getByRole('heading', { name: '静候佳期' })).toBeVisible();
+    await button(page, '须弥渡').click();
+    await expect(page.getByRole('heading', { name: '后续开启' })).toBeVisible();
+    await button(page, '商盟大门').click();
+    await button(page, '购入流泉剑').click();
+    const afterBuy = await saved(page);
+    expect(afterBuy.resources.spiritStone).toBe(
+      player.resources.spiritStone -
+        unitsToMicros(COMMERCE_CONFIG.locations[0].goods[0].price),
+    );
+    await button(page, '私下打点 · 贿赂入阁').click();
+    const confirm = page.getByRole('dialog', { name: '私下打点 · 确认入阁' });
+    await confirm.getByRole('button', { name: '关闭' }).click();
+    expect((await saved(page)).commerce.unlockedFloor).toBe(0);
+    await button(page, '私下打点 · 贿赂入阁').click();
+    await button(page, '确认交付门仪').click();
+    const admitted = await saved(page);
+    expect(admitted.commerce).toEqual({
+      unlockedFloor: 1,
+      bribedGate: true,
+      defeatedGolems: [],
+    });
+    expect(admitted.resources.spiritStone).toBe(
+      afterBuy.resources.spiritStone - unitsToMicros(COMMERCE_CONFIG.bribeSpiritStones),
+    );
+    await button(page, '前往万宝主阁').click();
+    await expect(destinations).toHaveCount(0);
+    await expect(
+      page.getByRole('region', { name: '筑基毕业器物' }).getByRole('listitem'),
+    ).toHaveCount(6);
+    await expect(page.getByRole('button', { name: /三层 · 元婴阁/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /二层 · 金丹阁/ })).toBeEnabled();
+    await expect
+      .poll(() =>
+        page
+          .locator('.commerce-core img')
+          .evaluateAll((images) =>
+            images.every(
+              (image) =>
+                image instanceof HTMLImageElement &&
+                image.complete &&
+                image.naturalWidth > 0,
+            ),
+          ),
+      )
+      .toBe(true);
+    await page.locator('.commerce-banner').evaluate(async (banner) => {
+      const background = getComputedStyle(banner).backgroundImage;
+      const src = background.match(/url\("([^"]*market_pavilion_bg\.webp)"\)/)?.[1];
+      if (!src) throw new Error('主阁横幅缺失');
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+    });
+    await expect(page.locator('.floating-text')).toHaveCount(0);
+    await page.screenshot({ path: `/private/tmp/xianxia-t411-pavilion-${width}.png` });
+
+    await navigateTo(page, '纳戒');
+    const owned = button(page, '查看流泉剑');
+    await expect(owned.locator('img')).toHaveAttribute(
+      'src',
+      '/assets/icons/gear_weapon.png',
+    );
+    await owned.click();
+    await button(page, '穿戴装备').click();
+    await navigateTo(page, '内视');
+    await expect(button(page, '管理武器').locator('img')).toHaveAttribute(
+      'src',
+      '/assets/icons/gear_weapon.png',
+    );
+    await expect(button(page, '管理护甲').locator('img')).toHaveAttribute(
+      'src',
+      '/assets/icons/slot_armor.png',
+    );
+    await page.reload();
+    expect((await saved(page)).commerce.unlockedFloor).toBe(1);
+  });
+}
+
+test('真实战报依次击败四甲，第四层只展示云雾封印', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  let player = g.createInitialPlayerState();
+  player.realm = { realmId: 'yuanying', periodIndex: 4, layer: 10, cultivationMicro: 0 };
+  player.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
+  player.skills.activeSkillIds = [
+    'armor_break',
+    'heavy_cut',
+    'jade_shield',
+    'spirit_bind',
+    'thunder',
+  ];
+  for (const id of player.skills.activeSkillIds) player.skills.learned[id] = { level: 8 };
+  for (const slot of g.EQUIPMENT_SLOT_IDS) {
+    const r = g.addItem(player, `commerce_yuanying_${slot}`);
+    if (!r.ok) throw new Error(r.reason);
+    player = g.equipGear(r.nextState, r.detail.instanceIds[0]).nextState;
+  }
+  await seed(page, player);
+  await page.goto('/');
+  await navigateTo(page, '坊市');
+  for (const floor of COMMERCE_CONFIG.floors) {
+    if (floor.level === 1) await button(page, '挑战木甲人').click();
+    else
+      await page
+        .getByRole('button', { name: new RegExp(`挑战${floor.guard.name}`) })
+        .click();
+    const battle = page.getByRole('dialog', { name: `${floor.guard.name}战报` });
+    await battle.getByRole('button', { name: '跳过直达结算' }).click();
+    await expect(battle.locator('.battle-settlement')).toContainText('胜');
+    await battle.getByRole('button', { name: '关闭' }).click();
+    expect((await saved(page)).commerce.unlockedFloor).toBe(floor.level);
+    if (floor.level === 1) await button(page, '前往万宝主阁').click();
+    if (floor.level === 2) await expect(page.getByText(/金丹起，若求更高/)).toBeVisible();
+  }
+  await expect(page.getByRole('heading', { name: '云雾封印' })).toBeVisible();
+  await expect(page.getByText(/金甲、玉甲傀儡/)).toBeVisible();
+  await expect(page.locator('.commerce-shelf')).toHaveCount(0);
+  expect((await saved(page)).commerce.defeatedGolems).toEqual([
+    'wood',
+    'iron',
+    'copper',
+    'silver',
+  ]);
+});
+
+test('在线甲人战报使用真实服务端回执，刷新后保持入阁权限', async ({ page }) => {
+  await page.goto('/');
+  await button(page, '设置').click();
+  const settings = page.getByRole('dialog', { name: '系统设置' });
+  await settings.getByLabel('账号', { exact: true }).fill('browser_commerce');
+  await settings.getByLabel('密码', { exact: true }).fill('browser-commerce-password');
+  await settings.getByRole('button', { name: '登录云籍', exact: true }).click();
+  await expect(settings).not.toBeVisible();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+  await navigateTo(page, '坊市');
+  const response = page.waitForResponse(
+    (r) =>
+      r.url().endsWith('/api/sync') &&
+      r.request().method() === 'POST' &&
+      (r.request().postData()?.includes('golemId') ?? false),
+  );
+  await button(page, '挑战木甲人').click();
+  const settled = await response;
+  expect(settled.status()).toBe(200);
+  expect((await settled.json()).state.commerce.unlockedFloor).toBe(1);
+  const report = page.getByRole('dialog', { name: '木甲人战报' });
+  await report.getByRole('button', { name: '跳过直达结算' }).click();
+  await expect(report.locator('.battle-settlement')).toContainText('胜');
+  await report.getByRole('button', { name: '关闭' }).click();
+  await page.reload();
+  await expect(button(page, '前往万宝主阁')).toBeVisible();
+});

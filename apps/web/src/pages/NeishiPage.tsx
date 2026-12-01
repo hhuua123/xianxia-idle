@@ -258,7 +258,7 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
                   aria-label={`管理${s.name}`}
                   className="neishi-gear-slot"
                 >
-                  <img src={s.icon} alt="" className="dark:invert dark:opacity-50" />
+                  <img src={cfg?.icon ?? s.icon} alt="" className={cfg ? undefined : 'dark:invert dark:opacity-50'} />
                   <span>{s.name}</span>
                   <strong style={cfg ? { color: `var(--quality-${cfg.quality})` } : undefined}>
                     {cfg ? `${cfg.name} +${gear!.enhanceLevel}` : '虚位以待'}
@@ -418,7 +418,8 @@ export function NeishiOverview({ skillsOnly = false }: { skillsOnly?: boolean })
                 .filter((i) => getGearConfig(i.itemId)?.slot === slot)
                 .map((i) => (
                   <li key={i.instanceId}>
-                    <span>
+                    <span className="neishi-equip-item">
+                      <img src={getItemConfig(i.itemId)?.icon} alt="" />
                       {getItemConfig(i.itemId)?.name}
                       {i.locked ? ' · 已锁定' : ''}
                     </span>

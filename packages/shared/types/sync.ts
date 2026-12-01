@@ -63,6 +63,11 @@ const map = z.discriminatedUnion('type', [
   action('wandererTrade', {}),
   action('appease', { sectId, method }),
 ]);
+const commerce = z.discriminatedUnion('type', [
+  action('bribe', {}),
+  action('challenge', { golemId: id }),
+  action('buy', { locationId: id, itemId: id }),
+]);
 const world = z.discriminatedUnion('type', [
   action('forbidden', { floor: int.min(1).max(6) }),
   action('tower', { floor: int.min(1).max(20) }),
@@ -79,6 +84,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('growth'), command: growth }),
   z.strictObject({ kind: z.literal('map'), command: map }),
   z.strictObject({ kind: z.literal('world'), command: world }),
+  z.strictObject({ kind: z.literal('commerce'), command: commerce }),
   z.strictObject({ kind: z.literal('testRoots') }),
   z.strictObject({ kind: z.literal('midBreakthrough') }),
   z.strictObject({
