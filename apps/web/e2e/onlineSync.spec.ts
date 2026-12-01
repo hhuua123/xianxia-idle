@@ -1,3 +1,4 @@
+import { inspectAtlasNode } from './lobbyHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect } from '@playwright/test';
 
@@ -12,7 +13,8 @@ test('登录已有云籍，秘境结算回执播放真实战报且刷新不重�
   await auth.getByRole('button', { name: '登录云籍', exact: true }).click();
   await expect(auth).not.toBeVisible();
   await navigateTo(page, '大地图');
-  await page.getByRole('button', { name: '前往青石林', exact: true }).click();
+  await inspectAtlasNode(page, '青石林');
+  await page.getByRole('button', { name: '前往此处', exact: true }).click();
   await page.getByRole('button', { name: '探索一次 · 1 精力', exact: true }).click();
   const battle = page.getByRole('dialog', { name: '天道回执 · 战报' });
   await expect(battle).toBeVisible();

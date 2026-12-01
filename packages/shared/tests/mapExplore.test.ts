@@ -13,6 +13,10 @@ import {
   validateMapFile,
   validMapState,
   exploreSecretRealm,
+  travelToNode,
+  getRealmNodeStatus,
+  getVisibleRealmNodes,
+  migrateMapProgress,
   resolveSecretEncounter,
   claimMilestoneChest,
   sweepSecretRealm,
@@ -35,6 +39,7 @@ function ready(realmId: RealmId = 'yuanying') {
   const s = createInitialPlayerState();
   s.realm.realmId = realmId;
   s.lifespan.base = getRealmConfig(realmId).baseLifespan;
+  if (realmId !== 'mortal') s.mapProgress.currentMapNodeId = 'qingshilin';
   return applyDailyStaminaReset(s, 100);
 }
 function findSeed(state: PlayerState, kind: string, realm = 'qingshilin') {
@@ -85,14 +90,110 @@ describe('精力、日历与储蓄壶', () => {
   });
 });
 describe('秘境三轨、守关、扫荡与原子收益', () => {
-  it.each(SECRET_REALMS.map((r) => [r.id, r.requiredRealm] as const))(
-    '%s未达境界拒绝，达到后可探索',
-    (id, realm) => {
-      const locked = ready('mortal');
-      expect(exploreSecretRealm(locked, id, seed).reason).toBe('secret_realm_locked');
-      expect(exploreSecretRealm(ready(realm), id, seed).ok).toBe(true);
-    },
-  );
+  it('十一关的名称和推荐境界按任务指定顺序递进', () => {
+    expect(
+      SECRET_REALMS.map(({ name, requiredRealm, requiredPeriod }) => [
+        name,
+        requiredRealm,
+        requiredPeriod,
+      ]),
+    ).toEqual([
+      ['青石林', 'qi', 0],
+      ['白羽山', 'qi', 1],
+      ['翠微寒潭', 'qi', 2],
+      ['紫霄古栈', 'foundation', 0],
+      ['幽篁剑冢', 'foundation', 1],
+      ['赤焰丹谷', 'foundation', 2],
+      ['魔音荒谷', 'jindan', 0],
+      ['沉星古泽', 'jindan', 1],
+      ['玄冥霜崖', 'jindan', 2],
+      ['天阙遗墟', 'yuanying', 0],
+      ['界渊古阵', 'yuanying', 3],
+    ]);
+  });
+  it.each(SECRET_REALMS)('$name 双门槛、位置与 Boss 通关均由引擎校验', (cfg) => {
+    const state = createInitialPlayerState();
+    state.realm.realmId = cfg.requiredRealm;
+    state.realm.periodIndex = cfg.requiredPeriod;
+    const before = SECRET_REALMS.slice(0, cfg.order - 1);
+    for (const previous of before)
+      state.mapProgress.realms[previous.id] = {
+        exploration: 50,
+        bossDefeated: true,
+        claimedMilestones: [],
+      };
+    const predecessor = before.at(-1);
+    if (predecessor) {
+      state.mapProgress.realms[predecessor.id].bossDefeated = false;
+      expect(getRealmNodeStatus(state, cfg.id)).toBe('preview_locked');
+      expect(travelToNode(state, cfg.id)).toMatchObject({ ok: false, nextState: state });
+      expect(
+        SECRET_REALMS[cfg.order] && getRealmNodeStatus(state, SECRET_REALMS[cfg.order].id),
+      ).toBe(SECRET_REALMS[cfg.order] ? 'hidden' : undefined);
+      state.mapProgress.realms[predecessor.id].bossDefeated = true;
+    }
+    const under = {
+      ...state,
+      realm: { ...state.realm, periodIndex: cfg.requiredPeriod - 1 },
+    };
+    expect(getRealmNodeStatus(under, cfg.id)).toBe('preview_locked');
+    expect(travelToNode(under, cfg.id).ok).toBe(false);
+    expect(getRealmNodeStatus(state, cfg.id)).toBe('unlocked');
+    expect(exploreSecretRealm(state, cfg.id, seed).reason).toBe('map_travel_required');
+    deepFreeze(state);
+    const arrival = travelToNode(state, cfg.id);
+    expect(arrival.ok).toBe(true);
+    expect(arrival.nextState.mapProgress.currentMapNodeId).toBe(cfg.id);
+    expect(arrival.nextState.stamina).toEqual(state.stamina);
+    expect(exploreSecretRealm(arrival.nextState, cfg.id, seed).ok).toBe(true);
+  });
+  it('新玩家只显示首关预告，未知或远方节点拒绝前往', () => {
+    const player = createInitialPlayerState();
+    expect(getVisibleRealmNodes(player).map(({ id, status }) => [id, status])).toEqual([
+      ['qingshilin', 'preview_locked'],
+    ]);
+    expect(getRealmNodeStatus(player, 'jieyuan')).toBe('hidden');
+    expect(travelToNode(player, 'invalid').reason).toBe('unknown_map_node');
+    expect(travelToNode(player, 'jieyuan').nextState).toBe(player);
+  });
+  it('迁移冻结旧档，保留已领宝箱和未决奇遇，新增关卡为空', () => {
+    const legacy = createInitialPlayerState();
+    legacy.mapProgress.realms.qingshilin = {
+      exploration: 50,
+      bossDefeated: true,
+      claimedMilestones: [15, 30, 50],
+    };
+    legacy.mapProgress.actionNonce = 7;
+    legacy.mapProgress.pendingSecretEncounter = {
+      instanceId: 7,
+      realmId: 'qingshilin',
+      encounterId: 'forgotten_cache',
+    };
+    Reflect.deleteProperty(legacy.mapProgress, 'currentMapNodeId');
+    for (const id of [
+      'cuiweihantan',
+      'youhuangjianzhong',
+      'chiyandangu',
+      'chenxingguze',
+      'xuanmingshuangya',
+      'tianqueyixu',
+    ])
+      Reflect.deleteProperty(legacy.mapProgress.realms, id);
+    deepFreeze(legacy);
+    const next = migrateMapProgress(legacy);
+    expect(validMapState(next)).toBe(true);
+    expect(migrateMapProgress(next)).toBe(next);
+    expect(next.mapProgress.currentMapNodeId).toBe('tianchuan_city');
+    expect(next.mapProgress.pendingSecretEncounter).toEqual(
+      legacy.mapProgress.pendingSecretEncounter,
+    );
+    expect(next.mapProgress.realms.qingshilin.claimedMilestones).toEqual([15, 30, 50]);
+    expect(next.mapProgress.realms.cuiweihantan).toEqual({
+      exploration: 0,
+      claimedMilestones: [],
+      bossDefeated: false,
+    });
+  });
   it('冻结输入，同种子/同nonce结算完全一致；三轨均可到达，合法动作nonce单调递增', () => {
     const s = ready();
     deepFreeze(s);
@@ -115,7 +216,9 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     expect(r.ok).toBe(true);
     const p = r.nextState;
     deepFreeze(p);
-    expect(exploreSecretRealm(p, 'baiyushan', seed).reason).toBe('secret_encounter_pending');
+    expect(exploreSecretRealm(p, 'qingshilin', seed).reason).toBe(
+      'secret_encounter_pending',
+    );
     expect(resolveSecretEncounter(p, 2, seed).nextState).toBe(p);
     const a = resolveSecretEncounter(p, 0, seed),
       b = resolveSecretEncounter(p, 1, seed);
@@ -155,13 +258,15 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     expect(swept.nextState.stamina.current).toBe(14);
     expect(swept.detail?.reward.spiritStones).toBeGreaterThanOrEqual(5 * 40);
     expect(swept.nextState.mapProgress.actionNonce).toBe(6);
-    const poor = ready('body');
+    const poor = ready('qi');
     poor.age = poor.lifespan.base;
     poor.mapProgress.realms.qingshilin.exploration = 49;
     const failed = exploreSecretRealm(poor, 'qingshilin', seed);
     expect(failed.ok).toBe(true);
     expect(failed.nextState.mapProgress.realms.qingshilin.bossDefeated).toBe(false);
-    expect(exploreSecretRealm(failed.nextState, 'qingshilin', seed).detail?.kind).toBe('boss');
+    expect(exploreSecretRealm(failed.nextState, 'qingshilin', seed).detail?.kind).toBe(
+      'boss',
+    );
     expect(sweepSecretRealm(s, 'qingshilin', 1, seed).reason).toBe('sweep_not_unlocked');
   });
   it('扫荡聚合与相同种子逐次扫荡状态一致，储蓄自动补足，不足/异常次数原子拒绝', () => {
@@ -217,7 +322,7 @@ describe('叛门截杀与商盟', () => {
   it.each([0, 1, 9, 10, 100])(
     '截杀战败余额%微灵石始终非负，损失不超10%%，短暂重伤',
     (balance) => {
-      const s = ready('body');
+      const s = ready('qi');
       s.age = s.lifespan.base;
       s.resources.spiritStone = unitsToMicros(balance);
       s.sect.sectRelations.qingyun = 'hostile';
@@ -299,7 +404,11 @@ it('地图配置与状态损坏拒绝，扩展世界字段保留', () => {
       ...s,
       mapProgress: {
         ...s.mapProgress,
-        pendingSecretEncounter: { instanceId: 1, realmId: 'qingshilin', encounterId: 'fake' },
+        pendingSecretEncounter: {
+          instanceId: 1,
+          realmId: 'qingshilin',
+          encounterId: 'fake',
+        },
       },
     },
   ])

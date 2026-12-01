@@ -1,6 +1,6 @@
 import type { PlayerState } from '../types/player';
 import { SECRET_REALM_IDS, MUD_ROOM_IDS } from '../types/map';
-import { getSecretRealmConfig, MAP_CONFIG, MAX_MAP_ACTION_NONCE } from './mapConfig';
+import { getMapNodeConfig, getSecretRealmConfig, MAP_CONFIG, MAX_MAP_ACTION_NONCE } from './mapConfig';
 import { validStaminaState } from './stamina';
 export function validMapState(state: PlayerState): boolean {
   try {
@@ -10,6 +10,7 @@ export function validMapState(state: PlayerState): boolean {
       !m ||
       !m.realms ||
       Object.keys(m.realms).sort().join('/') !== [...SECRET_REALM_IDS].sort().join('/') ||
+      !getMapNodeConfig(m.currentMapNodeId) ||
       !MUD_ROOM_IDS.includes(m.currentRoomId) ||
       !Number.isSafeInteger(m.actionNonce) ||
       m.actionNonce < 0 ||

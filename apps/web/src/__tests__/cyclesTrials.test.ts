@@ -77,6 +77,11 @@ it('调试器跳时与升阶、商会限购、爬塔奖励、大晋标记均即�
   expect(s().worldAction({ type: 'towerSalary' }).ok).toBe(true);
   expect(s().worldAction({ type: 'towerSalary' }).ok).toBe(false);
   p = addItem(s().player, TRIAL_CONFIG.portal.tokenItemId).nextState;
+  p.realm.periodIndex = 3;
+  for (const progress of Object.values(p.mapProgress.realms)) {
+    progress.exploration = 50;
+    progress.bossDefeated = true;
+  }
   p.trials.wendingMaxFloor = 10;
   p.resources.spiritStone = unitsToMicros(TRIAL_CONFIG.portal.spiritStoneCost);
   useGameStore.setState({ player: p });

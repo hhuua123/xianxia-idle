@@ -41,6 +41,7 @@ import {
   getMapDayKey,
   applyDailyStaminaReset,
   exploreSecretRealm,
+  travelToNode,
   resolveSecretEncounter,
   claimMilestoneChest,
   sweepSecretRealm,
@@ -221,6 +222,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   invalid_map_state: '地图或精力数据异常，操作未执行',
   insufficient_stamina: '精力不足，待明日再行',
   secret_realm_locked: '尚未达到此秘境所需境界',
+  map_travel_required: '请先前往该秘境',
   secret_encounter_pending: '尚有秘境奇遇待抉择，请先处理',
   no_secret_encounter: '这段机缘已经了结',
   invalid_choice: '请选择有效的奇遇选项',
@@ -264,6 +266,7 @@ export type SkillCommand =
   | { type: 'order'; ids: string[] }
   | { type: 'unequip'; slot: EquipmentSlot };
 export type MapCommand =
+  | { type: 'travel'; nodeId: string }
   | { type: 'move'; roomId: string }
   | { type: 'explore'; realmId: string }
   | { type: 'choice'; choiceIndex: number }
@@ -724,6 +727,10 @@ export const useGameStore = create<GameStore>()(
             if (r.ok) detail = r.detail;
             break;
           }
+          case 'travel':
+            result = travelToNode(player, command.nodeId);
+            message = '已抵达所选地点';
+            break;
           case 'move':
             result = moveMudRoom(player, command.roomId);
             message = '街巷已转，眼前又是一番风景';

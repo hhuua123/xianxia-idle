@@ -1,4 +1,4 @@
-import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
+import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -23,11 +23,18 @@ async function nav(p: Page, name: string) {
   await navigateTo(p, name);
 }
 async function saved(p: Page): Promise<PlayerState> {
-  return p.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+  return p.evaluate(
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player,
+  );
 }
 async function seed(page: Page) {
   let p = createInitialPlayerState();
   p.realm.realmId = 'yuanying';
+  p.realm.periodIndex = 3;
+  for (const progress of Object.values(p.mapProgress.realms)) {
+    progress.exploration = 50;
+    progress.bossDefeated = true;
+  }
   p.lifespan.base = getRealmConfig('yuanying').baseLifespan;
   p.age = 33;
   p.natalArtifact.unlocked = true;
@@ -59,8 +66,10 @@ async function closeBattle(p: Page) {
 async function capture(p: Page, width: number, name: string) {
   await expect(p.locator('.floating-text')).toHaveCount(0);
   for (const dark of [false, true]) {
-    if ((await p.evaluate(() => document.documentElement.classList.contains('dark'))) !== dark)
-      await toggleTheme(p);
+    await p.evaluate(
+      (value) => document.documentElement.classList.toggle('dark', value),
+      dark,
+    );
     expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await p.screenshot({
       path: `/private/tmp/xianxia-t32-${name}-${width}-${dark ? 'dark' : 'light'}.png`,
@@ -74,17 +83,21 @@ for (const width of [375, 1280]) {
     await seed(page);
     await page.goto('/');
     await button(page, '查看天地天象').click();
-    await expect(page.getByRole('dialog', { name: '天地有时' })).toContainText('天川易宝会');
+    await expect(page.getByRole('dialog', { name: '天地有时' })).toContainText(
+      '天川易宝会',
+    );
     await button(page, '关闭').click();
     await nav(page, '大地图');
-    await button(page, '前往天川主城').click();
+    await inspectAtlasNode(page, '天川主城');
+    await button(page, '进入天川主城').click();
     const good = CYCLE_CONFIG.fairItems[0],
       name = shared.getItemConfig(good.itemId)!.name;
     await button(page, `易宝购入${name}`).click();
     await expect(button(page, `易宝购入${name}`)).toBeDisabled();
     const before = await saved(page);
     await page.reload();
-    await button(page, '前往天川主城').click();
+    await inspectAtlasNode(page, '天川主城');
+    await button(page, '进入天川主城').click();
     expect((await saved(page)).fairPurchases).toEqual(before.fairPurchases);
     await expect(button(page, `易宝购入${name}`)).toBeDisabled();
     await capture(page, width, 'fair');
@@ -102,10 +115,13 @@ for (const width of [375, 1280]) {
     await nav(page, '宗门');
     await button(page, '挑战宗门禁地第6层').click();
     await closeBattle(page);
-    expect((await saved(page)).inventory.some((i) => i.itemId === 'dajin_token')).toBe(true);
+    expect((await saved(page)).inventory.some((i) => i.itemId === 'dajin_token')).toBe(
+      true,
+    );
     await expect(button(page, '挑战宗门禁地第6层')).toBeDisabled();
     await nav(page, '大地图');
-    await button(page, '前往问鼎碑').click();
+    await inspectAtlasNode(page, '问鼎碑');
+    await button(page, '进入问鼎碑').click();
     await button(page, '挑战问鼎碑第10层').click();
     await closeBattle(page);
     await page
@@ -117,7 +133,8 @@ for (const width of [375, 1280]) {
     ).toBeDisabled();
     await capture(page, width, 'tower');
     await button(page, '返回舆图').click();
-    await button(page, '前往论剑台').click();
+    await inspectAtlasNode(page, '论剑台');
+    await button(page, '进入论剑台').click();
     await button(page, '论剑青云剑宗').click();
     await closeBattle(page);
     await expect(button(page, '论剑青云剑宗')).toBeDisabled();
@@ -126,7 +143,8 @@ for (const width of [375, 1280]) {
     ).toBeVisible();
     await capture(page, width, 'arena');
     await button(page, '返回舆图').click();
-    await button(page, '前往天川主城').click();
+    await inspectAtlasNode(page, '天川主城');
+    await button(page, '进入天川主城').click();
     await button(page, '前往古传送阵遗址').click();
     await button(page, '举行启阵仪式').click();
     await button(page, '确认启阵').click();
@@ -137,7 +155,8 @@ for (const width of [375, 1280]) {
     expect(after.worldLayer).toBe('chuanguo');
     await capture(page, width, 'portal');
     await page.reload();
-    await button(page, '前往天川主城').click();
+    await inspectAtlasNode(page, '天川主城');
+    await button(page, '进入天川主城').click();
     await expect(button(page, '查看大晋篇预告')).toBeVisible();
     expect((await saved(page)).trials).toEqual(after.trials);
   });

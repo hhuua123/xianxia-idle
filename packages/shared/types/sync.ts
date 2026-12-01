@@ -42,6 +42,7 @@ const growth = z.discriminatedUnion('type', [
   action('feedCompanion', { companionId: id, pillInstanceId: instance }),
 ]);
 const map = z.discriminatedUnion('type', [
+  action('travel', { nodeId: id }),
   action('move', { roomId: id }),
   action('explore', { realmId: id }),
   action('choice', { choiceIndex: int.max(1) }),
@@ -129,6 +130,7 @@ export const SYNC_HEARTBEAT_POLL_MS = 10000;
 export const SYNC_RETRY_MAX_MS = 30 * 60000;
 /** Random/valuable actions never receive a speculative success result. */
 export function requiresImmediateSync(a: ClientAction): boolean {
+  if (a.kind === 'map' && a.command.type === 'travel') return false;
   return ![
     'equipTitle',
     'assign',

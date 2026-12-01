@@ -3,6 +3,7 @@ import {
   clientActionSchema,
   requiresImmediateSync,
   replayAction,
+  migrateMapProgress,
   SYNC_INTERVAL_MS,
   SYNC_RETRY_MAX_MS,
   type ClientAction,
@@ -160,6 +161,7 @@ export class SyncClient {
         !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success)
       )
         throw new Error('bad session');
+      if (s.state) s.state = migrateMapProgress(s.state);
       this.session = s;
       this.notify({
         needsReauth: !!s.needsReauth,
@@ -345,14 +347,14 @@ export class SyncClient {
         )
           throw new Error('服务回执异常，操作已保留');
         session.version = data.version;
-        session.state = data.state;
+        session.state = migrateMapProgress(data.state);
         session.pendingActions = [];
         this.serverEpoch = data.serverNow;
         this.receivedMono = this.monotonic();
         this.lastSuccessfulSyncAt = this.receivedMono;
         this.retryFailures = 0;
         this.nextAutoSyncAt = this.lastSuccessfulSyncAt + SYNC_INTERVAL_MS;
-        this.ports?.apply(data.state, data);
+        this.ports?.apply(session.state, data);
         let persisted = true;
         try {
           this.persist();

@@ -33,6 +33,7 @@ export * from './engine/mapConfig';
 export * from './engine/stamina';
 
 export * from './engine/mapState';
+export * from './engine/mapMigration';
 export * from './engine/explore';
 
 export * from './engine/city';

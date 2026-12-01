@@ -55,6 +55,7 @@ it('秘境待处理奇遇存入档，刷新不覆盖且二选一只结算一次'
   p.realm.realmId = 'yuanying';
   p.lifespan.base = 700;
   for (let i = 0; i < 100; i++) {
+    p.mapProgress.currentMapNodeId = 'qingshilin';
     const r = exploreSecretRealm(p, 'qingshilin', { keyLow: i, keyHigh: 2 });
     if (r.detail?.kind === 'encounter') {
       p = r.nextState;

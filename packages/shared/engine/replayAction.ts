@@ -85,6 +85,8 @@ export function replayAction(
     case 'map': {
       const c = a.command;
       switch (c.type) {
+        case 'travel':
+          return g.travelToNode(p, c.nodeId);
         case 'move':
           return g.moveMudRoom(p, c.roomId);
         case 'explore':

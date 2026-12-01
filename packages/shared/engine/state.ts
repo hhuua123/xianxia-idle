@@ -1,3 +1,4 @@
+import { migrateMapProgress } from './mapMigration';
 import {
   migrateNumericState,
   wholeCultivationMicro,
@@ -8,7 +9,7 @@ import trialRules from '../config/trials.json';
 import { createInitialFairPurchases, createInitialTrials } from './eventState';
 import { CRAFTING_CONFIG } from './craftingConfig';
 import { MAP_CONFIG } from './mapConfig';
-import { SECRET_REALM_IDS, type MapProgress } from '../types/map';
+import { MAP_START_NODE_ID, SECRET_REALM_IDS, type MapProgress } from '../types/map';
 /**
  * 玩家存档工厂与纯函数辅助：所有引擎模块通过 clonePlayerState
  * 保证「输入 state 绝不被原地修改」的纯函数红线。
@@ -114,6 +115,7 @@ export function createInitialMapProgress(): MapProgress {
         { exploration: 0, claimedMilestones: [] as number[], bossDefeated: false },
       ]),
     ) as MapProgress['realms'],
+    currentMapNodeId: MAP_START_NODE_ID,
     currentRoomId: MAP_CONFIG.initialRoomId,
     pendingSecretEncounter: null,
     actionNonce: 0,
@@ -195,7 +197,7 @@ export function createInitialPlayerState(): PlayerState {
 
 /** 深拷贝存档（所有嵌套字段均为扁平对象/数组，浅层展开即等价深拷贝） */
 export function clonePlayerState(state: PlayerState): PlayerState {
-  state = migrateNumericState(state);
+  state = migrateMapProgress(migrateNumericState(state));
   return {
     ...state,
     ...lobbyIdentityDefaults(state),
