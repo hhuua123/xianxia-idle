@@ -27,6 +27,7 @@ import { getOriginCultivationMultiplier } from './stats';
 import { advanceEncounters } from './encounter';
 import { DECAY, INJURY, TIME, getRealmConfig } from './config';
 import { settleCaveProduction } from './cave';
+import { settleSectDutyTick } from './sectDuty';
 import { expPerLayerMicro, CULTIVATION_MICROS_PER_POINT } from './precision';
 import { getSpiritArrayLevel } from './spiritRoot';
 import { clonePlayerState } from './state';
@@ -230,6 +231,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   next.resources = caveSettlement.resourcesAfter;
   next.caveHalted = caveSettlement.halted;
 
+  next = settleSectDutyTick(next, appliedSeconds);
   const encounterTick = advanceEncounters(next, appliedSeconds);
   const newEncounterCount = encounterTick.added;
   next.encounter = encounterTick.encounter;

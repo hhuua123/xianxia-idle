@@ -1,0 +1,238 @@
+import { useState } from 'react';
+import { getSectDuty, SECT_CONFIG, type SectDutyId, type SectState } from '@xianxia/shared';
+import type { SectCommand } from '../../stores/gameStore';
+import { GameNumber, ScrollModal, SealBadge, SealButton } from '../game';
+
+type Run = (command: SectCommand) => void;
+type DutyDialog = 'record' | 'manage';
+
+function countdown(seconds: number) {
+  return [Math.floor(seconds / 60), seconds % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':');
+}
+
+export function SectDutyStrip({
+  sect,
+  onDesk,
+  onOpen,
+  run,
+}: {
+  sect: SectState;
+  onDesk: () => void;
+  onOpen: (dialog: DutyDialog) => void;
+  run: Run;
+}) {
+  const current = sect.activeDuty;
+  if (!current)
+    return (
+      <section className="sect-duty-strip" aria-label="挂机差事">
+        <span>前往大殿找内务执事领取差事</span>
+        <SealButton variant="jade" onClick={onDesk}>
+          领取差事
+        </SealButton>
+        <SealButton variant="ink" onClick={() => onOpen('record')}>
+          执役记录
+        </SealButton>
+      </section>
+    );
+  const def = getSectDuty(current.dutyId)!;
+  return (
+    <section className="sect-duty-strip" aria-label="挂机差事">
+      <strong>{def.name}</strong>
+      <span className="sect-duty-rate">
+        {def.roundSeconds / 60} 分钟/轮 · +<GameNumber value={def.contribution} /> 贡献
+      </span>
+      <div className="sect-duty-timer">
+        <progress
+          max={def.roundSeconds}
+          value={current.elapsedSec}
+          aria-label="本轮差事进度"
+        />
+        <span>
+          {current.paused ? '已暂停' : countdown(def.roundSeconds - current.elapsedSec)}
+        </span>
+      </div>
+      {current.pendingAction && <SealBadge variant="ink">已排队</SealBadge>}
+      <SealButton variant="ink" onClick={() => onOpen('record')}>
+        执役记录
+      </SealButton>
+      <SealButton variant="ink" onClick={() => onOpen('manage')}>
+        管理差事
+      </SealButton>
+      <SealButton
+        variant="ink"
+        disabled={!!current.paused || current.pendingAction?.type === 'stop'}
+        onClick={() =>
+          run({ type: 'dutyChange', change: { type: 'stop' }, when: 'roundEnd' })
+        }
+      >
+        本轮后停下
+      </SealButton>
+    </section>
+  );
+}
+
+export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
+  const duty = sect.activeDuty;
+  const [selected, setSelected] = useState<SectDutyId>(
+    duty?.dutyId ?? SECT_CONFIG.duties.entries[0].id,
+  );
+  const switching = !!duty && selected !== duty.dutyId;
+  const def = getSectDuty(selected)!;
+  const pending = duty?.pendingAction;
+  return (
+    <div className="sect-duty-options">
+      <div className="sect-duty-choices" role="group" aria-label="选择宗门差事">
+        {SECT_CONFIG.duties.entries.map((entry) => (
+          <SealButton
+            key={entry.id}
+            variant={selected === entry.id ? 'jade' : 'ink'}
+            aria-pressed={selected === entry.id}
+            onClick={() => setSelected(entry.id)}
+          >
+            {entry.name}
+          </SealButton>
+        ))}
+      </div>
+      <p>{def.description}</p>
+      <p className="sect-meta">
+        {def.roundSeconds / 60} 分钟/轮 · 每轮贡献 +<GameNumber value={def.contribution} />
+      </p>
+      {duty?.paused && (
+        <p className="sect-notice" role="status">
+          {duty.paused === 'offline_cap'
+            ? '本次离线已补算 8 小时，差事已暂停。'
+            : '贡献已达记账上限，差事已暂停。'}
+        </p>
+      )}
+      {pending && (
+        <p>
+          排队指令 ·{' '}
+          {pending.type === 'stop'
+            ? '本轮后停止'
+            : `本轮后改做${getSectDuty(pending.nextDutyId)?.name}`}
+        </p>
+      )}
+      <div className="sect-actions">
+        {!duty && (
+          <SealButton onClick={() => run({ type: 'dutyStart', dutyId: selected })}>
+            开始差事
+          </SealButton>
+        )}
+        {duty?.paused && (
+          <SealButton onClick={() => run({ type: 'dutyStart', dutyId: duty.dutyId })}>
+            继续{getSectDuty(duty.dutyId)?.name}
+          </SealButton>
+        )}
+        {switching && (
+          <>
+            <SealButton
+              disabled={!!duty.paused}
+              onClick={() =>
+                run({
+                  type: 'dutyChange',
+                  change: { type: 'switch', nextDutyId: selected },
+                  when: 'roundEnd',
+                })
+              }
+            >
+              本轮后更换
+            </SealButton>
+            <SealButton
+              variant="ink"
+              onClick={() =>
+                run({
+                  type: 'dutyChange',
+                  change: { type: 'switch', nextDutyId: selected },
+                  when: 'now',
+                })
+              }
+            >
+              立即调换
+            </SealButton>
+          </>
+        )}
+        {duty && !switching && (
+          <SealButton
+            variant="ink"
+            disabled={!!duty.paused || pending?.type === 'stop'}
+            onClick={() =>
+              run({ type: 'dutyChange', change: { type: 'stop' }, when: 'roundEnd' })
+            }
+          >
+            本轮后停止
+          </SealButton>
+        )}
+        {duty && (
+          <SealButton
+            variant="ink"
+            onClick={() =>
+              run({ type: 'dutyChange', change: { type: 'stop' }, when: 'now' })
+            }
+          >
+            立即停止
+          </SealButton>
+        )}
+        {pending && (
+          <SealButton variant="ink" onClick={() => run({ type: 'dutyCancel' })}>
+            取消排队指令
+          </SealButton>
+        )}
+      </div>
+      <p className="sect-meta">
+        立即更换或停止只舍弃未结算的本轮进度。离线补算最多{' '}
+        {SECT_CONFIG.duties.offlineCapSeconds / 3600} 小时。
+      </p>
+    </div>
+  );
+}
+
+export function SectDutyDialogs({
+  dialog,
+  sect,
+  onClose,
+  run,
+  notice,
+}: {
+  dialog: DutyDialog | null;
+  sect: SectState;
+  onClose: () => void;
+  run: Run;
+  notice: string;
+}) {
+  const logs = sect.activeDuty?.logs ?? sect.dutyHistory;
+  return (
+    <ScrollModal
+      open={!!dialog}
+      title={dialog === 'record' ? '执役记录' : '管理差事'}
+      onClose={onClose}
+      focusTitle
+    >
+      {dialog === 'record' ? (
+        logs.length ? (
+          <ul className="sect-duty-log">
+            {[...logs].reverse().map((log, index) => (
+              <li key={index}>
+                <strong>{getSectDuty(log.dutyId)?.name}</strong>
+                <span>
+                  <GameNumber value={log.rounds} suffix=" 轮" /> · 贡献 +
+                  <GameNumber value={log.contribution} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>暂无已结算轮次。</p>
+        )
+      ) : dialog === 'manage' ? (
+        <SectDutyOptions sect={sect} run={run} />
+      ) : null}
+      {notice && dialog === 'manage' && (
+        <p className="sect-notice" role="status">
+          {notice}
+        </p>
+      )}
+    </ScrollModal>
+  );
+}

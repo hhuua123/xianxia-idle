@@ -7,6 +7,91 @@
   "intimidationRealm": "yuanying",
   "preachCultivationPoints": 20,
   "preachMinRank": 1,
+  "duties": {
+    "offlineCapSeconds": 28800,
+    "logLimit": 30,
+    "entries": [
+      {
+        "id": "patrol",
+        "name": "巡山护阵",
+        "roundSeconds": 600,
+        "contribution": 12,
+        "description": "沿山门巡查阵旗，补录松动的阵眼。"
+      },
+      {
+        "id": "herb_care",
+        "name": "药圃照料",
+        "roundSeconds": 900,
+        "contribution": 18,
+        "description": "照看药畦水脉，按时翻土、除虫。"
+      },
+      {
+        "id": "copy_scripture",
+        "name": "藏阁抄录",
+        "roundSeconds": 1200,
+        "contribution": 24,
+        "description": "抄校阁中典籍，替旧卷补齐脱页。"
+      }
+    ]
+  },
+  "buildings": [
+    {
+      "id": "hall",
+      "name": "宗门大殿",
+      "summary": "主理俸禄、晋升、差事和悬赏",
+      "intro": "金铃响过三巡，大殿已开门迎人。门中的恩义与账目，都在这里记下。",
+      "icon": "/assets/sect_buildings/b_hall.png"
+    },
+    {
+      "id": "enforce",
+      "name": "执法堂",
+      "summary": "掌管门规与比斗秩序",
+      "intro": "青石堂前刀剑皆归鞘。往日判牍仍在壁上，等候下一场公论。",
+      "icon": "/assets/sect_buildings/b_enforce.png"
+    },
+    {
+      "id": "library",
+      "name": "藏书阁",
+      "summary": "研习与兑换各类秘籍",
+      "intro": "高架藏卷，墨香经年未散。执卷须轻，先读页首师戒。",
+      "icon": "/assets/sect_buildings/b_library.png"
+    },
+    {
+      "id": "market",
+      "name": "宗门坊市",
+      "summary": "以贡献或灵石兑换物资",
+      "intro": "布幡下摆着丹瓶灵材，账签按类平码。货有等第，价有来由。",
+      "icon": "/assets/sect_buildings/b_market.png"
+    },
+    {
+      "id": "practice",
+      "name": "练功房",
+      "summary": "每日讲道与闭关研修",
+      "intro": "蒲团排入静室，檐下风铃微响。传功长老常在晨课后解答疑问。",
+      "icon": "/assets/sect_buildings/b_practice.png"
+    },
+    {
+      "id": "alchemy",
+      "name": "炼丹房",
+      "summary": "配方、炼丹与丹纹",
+      "intro": "地火不息，石壁受热而温。药草须依序入炉，方能等来丹成。",
+      "icon": "/assets/sect_buildings/b_alchemy.png"
+    },
+    {
+      "id": "forge",
+      "name": "炼器房",
+      "summary": "强化器具与温养本命法宝",
+      "intro": "铁砧旁堆着半成器胚，石槽映着炉光。旧器的火候也能续入新器。",
+      "icon": "/assets/sect_buildings/b_forge.png"
+    },
+    {
+      "id": "forbidden",
+      "name": "宗门禁地",
+      "summary": "逐层试炼与荐书首通奖励",
+      "intro": "古碑封住山后隘口，石灵守着刻满禁文的阶梯。每胜一关，才可再上一层。",
+      "icon": "/assets/sect_buildings/b_forbidden.png"
+    }
+  ],
   "starterPowerScore": 100,
   "statWeights": {
     "attack": 10,
@@ -156,21 +241,119 @@
           "name": "沈照云",
           "role": "掌门",
           "realm": "金丹后期",
-          "bio": "曾一剑止住北岭山洪。每逢初雪，仍亲自教新弟子握剑。"
+          "bio": "曾一剑止住北岭山洪。每逢初雪，仍亲自教新弟子握剑。",
+          "avatar": "/assets/npc/npc_elder_m1.webp"
         },
         {
           "name": "顾横川",
           "role": "执法长老",
           "realm": "金丹中期",
-          "bio": "守北岭剑门近百年，问责时先问缘由，再论门规。"
+          "bio": "守北岭剑门近百年，问责时先问缘由，再论门规。",
+          "avatar": "/assets/npc/npc_elder_m6.webp"
         },
         {
           "name": "陆听鹤",
           "role": "传功长老",
           "realm": "筑基后期",
-          "bio": "常携弟子观云练剑，能从一道剑痕看出出招时的迟疑。"
+          "bio": "常携弟子观云练剑，能从一道剑痕看出出招时的迟疑。",
+          "avatar": "/assets/npc/npc_mid_m7.webp"
+        },
+        {
+          "name": "宋怀卷",
+          "role": "掌卷弟子",
+          "realm": "练气后期",
+          "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
+          "avatar": "/assets/npc/npc_youth_m5.webp"
+        },
+        {
+          "name": "周听松",
+          "role": "巡山弟子",
+          "realm": "练气中期",
+          "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
+          "avatar": "/assets/npc/npc_youth_m11.webp"
         }
       ],
+      "buildingNpcs": {
+        "hall": [
+          {
+            "id": "master",
+            "name": "沈照云",
+            "role": "掌门",
+            "avatar": "/assets/npc/npc_elder_m1.webp",
+            "dialogue": "剑起于心，心清则云开。"
+          },
+          {
+            "id": "steward",
+            "name": "许栖梧",
+            "role": "内务执事",
+            "avatar": "/assets/npc/npc_mid_m1.webp",
+            "dialogue": "账上还缺几笔巡山的记录。愿意的话，可领一桩差事。"
+          }
+        ],
+        "enforce": [
+          {
+            "id": "enforcer",
+            "name": "顾横川",
+            "role": "执法长老",
+            "avatar": "/assets/npc/npc_elder_m6.webp",
+            "dialogue": "云起剑鸣，以一剑澄明道心。堂前比斗，须先守门规。"
+          }
+        ],
+        "library": [
+          {
+            "id": "librarian",
+            "name": "任清篆",
+            "role": "守阁长老",
+            "avatar": "/assets/npc/npc_mid_f3.webp",
+            "dialogue": "你若寻得合意的秘籍，先记兑价与门规，再翻卷研读。"
+          }
+        ],
+        "market": [
+          {
+            "id": "buyer",
+            "name": "余晚舟",
+            "role": "坊市管事",
+            "avatar": "/assets/npc/npc_youth_f1.webp",
+            "dialogue": "今日新整理了货签。先看品类和门槛，再定所需。"
+          }
+        ],
+        "practice": [
+          {
+            "id": "mentor",
+            "name": "陆听鹤",
+            "role": "传功长老",
+            "avatar": "/assets/npc/npc_mid_m7.webp",
+            "dialogue": "坐稳再吐纳。今日的讲道，且从收束心神讲起。"
+          }
+        ],
+        "alchemy": [
+          {
+            "id": "alchemist",
+            "name": "楚明炉",
+            "role": "丹师",
+            "avatar": "/assets/npc/npc_youth_f9.webp",
+            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+          }
+        ],
+        "forge": [
+          {
+            "id": "smith",
+            "name": "岑泊石",
+            "role": "器师",
+            "avatar": "/assets/npc/npc_youth_f15.webp",
+            "dialogue": "把旧器拿来看看。火候炼得扎实，换件器具也用得上。"
+          }
+        ],
+        "forbidden": [
+          {
+            "id": "spirit",
+            "name": "玄阶",
+            "role": "守禁石灵",
+            "avatar": "/assets/npc/npc_spirit_1.webp",
+            "dialogue": "此处禁阶有序，踏过眼前一阶，方见其后。"
+          }
+        ]
+      },
       "giftItemId": "gift_sword",
       "exclusiveManualId": "manual_qingyun",
       "starterStats": {
@@ -449,21 +632,119 @@
           "name": "秦问锋",
           "role": "掌门",
           "realm": "金丹后期",
-          "bio": "出身古道镖队，继任后仍每年押一次长镖。"
+          "bio": "出身古道镖队，继任后仍每年押一次长镖。",
+          "avatar": "/assets/npc/npc_elder_m2.webp"
         },
         {
           "name": "杜铁衣",
           "role": "执法长老",
           "realm": "金丹中期",
-          "bio": "曾独守赤岩栈桥三日，只罚仗刀欺人的弟子。"
+          "bio": "曾独守赤岩栈桥三日，只罚仗刀欺人的弟子。",
+          "avatar": "/assets/npc/npc_elder_m7.webp"
         },
         {
           "name": "韩砺石",
           "role": "传功长老",
           "realm": "筑基后期",
-          "bio": "教刀只用三块磨石，让弟子先学会收势。"
+          "bio": "教刀只用三块磨石，让弟子先学会收势。",
+          "avatar": "/assets/npc/npc_mid_f7.webp"
+        },
+        {
+          "name": "盛入岫",
+          "role": "掌卷弟子",
+          "realm": "练气后期",
+          "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
+          "avatar": "/assets/npc/npc_youth_m6.webp"
+        },
+        {
+          "name": "钟晚锋",
+          "role": "巡山弟子",
+          "realm": "练气中期",
+          "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
+          "avatar": "/assets/npc/npc_youth_m12.webp"
         }
       ],
+      "buildingNpcs": {
+        "hall": [
+          {
+            "id": "master",
+            "name": "秦问锋",
+            "role": "掌门",
+            "avatar": "/assets/npc/npc_elder_m2.webp",
+            "dialogue": "刀重三分，义重千钧。"
+          },
+          {
+            "id": "steward",
+            "name": "艾临川",
+            "role": "内务执事",
+            "avatar": "/assets/npc/npc_mid_m2.webp",
+            "dialogue": "账上还缺几笔守关的记录。愿意的话，可领一桩差事。"
+          }
+        ],
+        "enforce": [
+          {
+            "id": "enforcer",
+            "name": "杜铁衣",
+            "role": "执法长老",
+            "avatar": "/assets/npc/npc_elder_m7.webp",
+            "dialogue": "玄铁为骨，刀势有进无退。堂前比斗，须先守门规。"
+          }
+        ],
+        "library": [
+          {
+            "id": "librarian",
+            "name": "纪断简",
+            "role": "守阁长老",
+            "avatar": "/assets/npc/npc_mid_m5.webp",
+            "dialogue": "你若寻得合意的秘籍，先记兑价与门规，再翻卷研读。"
+          }
+        ],
+        "market": [
+          {
+            "id": "buyer",
+            "name": "祝见山",
+            "role": "坊市管事",
+            "avatar": "/assets/npc/npc_youth_f2.webp",
+            "dialogue": "今日新整理了货签。先看品类和门槛，再定所需。"
+          }
+        ],
+        "practice": [
+          {
+            "id": "mentor",
+            "name": "韩砺石",
+            "role": "传功长老",
+            "avatar": "/assets/npc/npc_mid_f7.webp",
+            "dialogue": "坐稳再吐纳。今日的讲道，且从收束心神讲起。"
+          }
+        ],
+        "alchemy": [
+          {
+            "id": "alchemist",
+            "name": "易藏火",
+            "role": "丹师",
+            "avatar": "/assets/npc/npc_youth_f10.webp",
+            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+          }
+        ],
+        "forge": [
+          {
+            "id": "smith",
+            "name": "陈百锻",
+            "role": "器师",
+            "avatar": "/assets/npc/npc_youth_f16.webp",
+            "dialogue": "把旧器拿来看看。火候炼得扎实，换件器具也用得上。"
+          }
+        ],
+        "forbidden": [
+          {
+            "id": "spirit",
+            "name": "铁阙",
+            "role": "守禁石灵",
+            "avatar": "/assets/npc/npc_spirit_2.webp",
+            "dialogue": "此处禁阶有序，踏过眼前一阶，方见其后。"
+          }
+        ]
+      },
       "giftItemId": "gift_saber",
       "exclusiveManualId": "manual_badao",
       "starterStats": {
@@ -742,21 +1023,119 @@
           "name": "闻鹿生",
           "role": "掌门",
           "realm": "金丹后期",
-          "bio": "幼年被山鹿从林火中引出，此后定下灵兽自愿结契的谷规。"
+          "bio": "幼年被山鹿从林火中引出，此后定下灵兽自愿结契的谷规。",
+          "avatar": "/assets/npc/npc_elder_m3.webp"
         },
         {
           "name": "曲寒枝",
           "role": "执法长老",
           "realm": "金丹中期",
-          "bio": "常与墨羽鸦巡视谷界，擅循兽迹查私猎。"
+          "bio": "常与墨羽鸦巡视谷界，擅循兽迹查私猎。",
+          "avatar": "/assets/npc/npc_elder_f2.webp"
         },
         {
           "name": "白采苓",
           "role": "传功长老",
           "realm": "筑基后期",
-          "bio": "悉心照料初契灵兽，讲课时总让弟子先学分辨兽鸣。"
+          "bio": "悉心照料初契灵兽，讲课时总让弟子先学分辨兽鸣。",
+          "avatar": "/assets/npc/npc_mid_m8.webp"
+        },
+        {
+          "name": "游芷青",
+          "role": "掌卷弟子",
+          "realm": "练气后期",
+          "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
+          "avatar": "/assets/npc/npc_youth_m7.webp"
+        },
+        {
+          "name": "程苔舟",
+          "role": "巡山弟子",
+          "realm": "练气中期",
+          "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
+          "avatar": "/assets/npc/npc_youth_m13.webp"
         }
       ],
+      "buildingNpcs": {
+        "hall": [
+          {
+            "id": "master",
+            "name": "闻鹿生",
+            "role": "掌门",
+            "avatar": "/assets/npc/npc_elder_m3.webp",
+            "dialogue": "契从两心结。"
+          },
+          {
+            "id": "steward",
+            "name": "方照林",
+            "role": "内务执事",
+            "avatar": "/assets/npc/npc_mid_f1.webp",
+            "dialogue": "账上还缺几笔药圃的记录。愿意的话，可领一桩差事。"
+          }
+        ],
+        "enforce": [
+          {
+            "id": "enforcer",
+            "name": "曲寒枝",
+            "role": "执法长老",
+            "avatar": "/assets/npc/npc_elder_f2.webp",
+            "dialogue": "万物有灵，同修山林清气。堂前比斗，须先守门规。"
+          }
+        ],
+        "library": [
+          {
+            "id": "librarian",
+            "name": "戚归谷",
+            "role": "守阁长老",
+            "avatar": "/assets/npc/npc_mid_f4.webp",
+            "dialogue": "你若寻得合意的秘籍，先记兑价与门规，再翻卷研读。"
+          }
+        ],
+        "market": [
+          {
+            "id": "buyer",
+            "name": "颜望鹿",
+            "role": "坊市管事",
+            "avatar": "/assets/npc/npc_youth_f3.webp",
+            "dialogue": "今日新整理了货签。先看品类和门槛，再定所需。"
+          }
+        ],
+        "practice": [
+          {
+            "id": "mentor",
+            "name": "白采苓",
+            "role": "传功长老",
+            "avatar": "/assets/npc/npc_mid_m8.webp",
+            "dialogue": "坐稳再吐纳。今日的讲道，且从收束心神讲起。"
+          }
+        ],
+        "alchemy": [
+          {
+            "id": "alchemist",
+            "name": "陶闻药",
+            "role": "丹师",
+            "avatar": "/assets/npc/npc_youth_f11.webp",
+            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+          }
+        ],
+        "forge": [
+          {
+            "id": "smith",
+            "name": "何鹤庐",
+            "role": "器师",
+            "avatar": "/assets/npc/npc_youth_m1.webp",
+            "dialogue": "把旧器拿来看看。火候炼得扎实，换件器具也用得上。"
+          }
+        ],
+        "forbidden": [
+          {
+            "id": "spirit",
+            "name": "鸣涧",
+            "role": "守禁石灵",
+            "avatar": "/assets/npc/npc_spirit_3.webp",
+            "dialogue": "此处禁阶有序，踏过眼前一阶，方见其后。"
+          }
+        ]
+      },
       "giftItemId": "gift_beast",
       "exclusiveManualId": "manual_yuling",
       "starterStats": {
@@ -1035,21 +1414,119 @@
           "name": "石怀岳",
           "role": "掌门",
           "realm": "金丹后期",
-          "bio": "曾以肉身撑住塌崖，为山民争得撤离之时。"
+          "bio": "曾以肉身撑住塌崖，为山民争得撤离之时。",
+          "avatar": "/assets/npc/npc_elder_m4.webp"
         },
         {
           "name": "崔雪壁",
           "role": "执法长老",
           "realm": "金丹中期",
-          "bio": "镇守西崖石阶，擅察劲力失控所留下的痕迹。"
+          "bio": "镇守西崖石阶，擅察劲力失控所留下的痕迹。",
+          "avatar": "/assets/npc/npc_elder_m8.webp"
         },
         {
           "name": "许归岩",
           "role": "传功长老",
           "realm": "筑基后期",
-          "bio": "以溪水深浅教弟子辨明呼吸，门人都记得他的石阶课。"
+          "bio": "以溪水深浅教弟子辨明呼吸，门人都记得他的石阶课。",
+          "avatar": "/assets/npc/npc_mid_f8.webp"
+        },
+        {
+          "name": "冉止水",
+          "role": "掌卷弟子",
+          "realm": "练气后期",
+          "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
+          "avatar": "/assets/npc/npc_youth_m8.webp"
+        },
+        {
+          "name": "康青阶",
+          "role": "巡山弟子",
+          "realm": "练气中期",
+          "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
+          "avatar": "/assets/npc/npc_youth_m14.webp"
         }
       ],
+      "buildingNpcs": {
+        "hall": [
+          {
+            "id": "master",
+            "name": "石怀岳",
+            "role": "掌门",
+            "avatar": "/assets/npc/npc_elder_m4.webp",
+            "dialogue": "身定如岳，足安一寸。"
+          },
+          {
+            "id": "steward",
+            "name": "岳青石",
+            "role": "内务执事",
+            "avatar": "/assets/npc/npc_mid_m3.webp",
+            "dialogue": "账上还缺几笔山道的记录。愿意的话，可领一桩差事。"
+          }
+        ],
+        "enforce": [
+          {
+            "id": "enforcer",
+            "name": "崔雪壁",
+            "role": "执法长老",
+            "avatar": "/assets/npc/npc_elder_m8.webp",
+            "dialogue": "身如山岳，守一寸不移之地。堂前比斗，须先守门规。"
+          }
+        ],
+        "library": [
+          {
+            "id": "librarian",
+            "name": "黎砚峰",
+            "role": "守阁长老",
+            "avatar": "/assets/npc/npc_mid_m6.webp",
+            "dialogue": "你若寻得合意的秘籍，先记兑价与门规，再翻卷研读。"
+          }
+        ],
+        "market": [
+          {
+            "id": "buyer",
+            "name": "范载丘",
+            "role": "坊市管事",
+            "avatar": "/assets/npc/npc_youth_f4.webp",
+            "dialogue": "今日新整理了货签。先看品类和门槛，再定所需。"
+          }
+        ],
+        "practice": [
+          {
+            "id": "mentor",
+            "name": "许归岩",
+            "role": "传功长老",
+            "avatar": "/assets/npc/npc_mid_f8.webp",
+            "dialogue": "坐稳再吐纳。今日的讲道，且从收束心神讲起。"
+          }
+        ],
+        "alchemy": [
+          {
+            "id": "alchemist",
+            "name": "贺烛山",
+            "role": "丹师",
+            "avatar": "/assets/npc/npc_youth_f12.webp",
+            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+          }
+        ],
+        "forge": [
+          {
+            "id": "smith",
+            "name": "穆崇铁",
+            "role": "器师",
+            "avatar": "/assets/npc/npc_youth_m2.webp",
+            "dialogue": "把旧器拿来看看。火候炼得扎实，换件器具也用得上。"
+          }
+        ],
+        "forbidden": [
+          {
+            "id": "spirit",
+            "name": "坤壁",
+            "role": "守禁石灵",
+            "avatar": "/assets/npc/npc_spirit_4.webp",
+            "dialogue": "此处禁阶有序，踏过眼前一阶，方见其后。"
+          }
+        ]
+      },
       "giftItemId": "gift_armor",
       "exclusiveManualId": "manual_zhenyue",
       "starterStats": {
@@ -1328,21 +1805,119 @@
           "name": "简天枢",
           "role": "掌门",
           "realm": "金丹后期",
-          "bio": "将历年旱涝记在星图背面，阁中弟子常奉命循图巡河。"
+          "bio": "将历年旱涝记在星图背面，阁中弟子常奉命循图巡河。",
+          "avatar": "/assets/npc/npc_elder_m5.webp"
         },
         {
           "name": "纪清衡",
           "role": "执法长老",
           "realm": "金丹中期",
-          "bio": "严审外传星图，查案前习惯重新测定天时。"
+          "bio": "严审外传星图，查案前习惯重新测定天时。",
+          "avatar": "/assets/npc/npc_elder_f3.webp"
         },
         {
           "name": "温望舒",
           "role": "传功长老",
           "realm": "筑基后期",
-          "bio": "能就一盏油灯讲清四时星移，常在露台授课至天晓。"
+          "bio": "能就一盏油灯讲清四时星移，常在露台授课至天晓。",
+          "avatar": "/assets/npc/npc_youth_f7.webp"
+        },
+        {
+          "name": "喻新历",
+          "role": "掌卷弟子",
+          "realm": "练气后期",
+          "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
+          "avatar": "/assets/npc/npc_youth_m9.webp"
+        },
+        {
+          "name": "卜念星",
+          "role": "巡山弟子",
+          "realm": "练气中期",
+          "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
+          "avatar": "/assets/npc/npc_youth_m15.webp"
         }
       ],
+      "buildingNpcs": {
+        "hall": [
+          {
+            "id": "master",
+            "name": "简天枢",
+            "role": "掌门",
+            "avatar": "/assets/npc/npc_elder_m5.webp",
+            "dialogue": "星移有序，落子有因。"
+          },
+          {
+            "id": "steward",
+            "name": "谢盈斗",
+            "role": "内务执事",
+            "avatar": "/assets/npc/npc_mid_m4.webp",
+            "dialogue": "账上还缺几笔校历的记录。愿意的话，可领一桩差事。"
+          }
+        ],
+        "enforce": [
+          {
+            "id": "enforcer",
+            "name": "纪清衡",
+            "role": "执法长老",
+            "avatar": "/assets/npc/npc_elder_f3.webp",
+            "dialogue": "观天列宿，推演星河气机。堂前比斗，须先守门规。"
+          }
+        ],
+        "library": [
+          {
+            "id": "librarian",
+            "name": "江识微",
+            "role": "守阁长老",
+            "avatar": "/assets/npc/npc_mid_f5.webp",
+            "dialogue": "你若寻得合意的秘籍，先记兑价与门规，再翻卷研读。"
+          }
+        ],
+        "market": [
+          {
+            "id": "buyer",
+            "name": "吕疏星",
+            "role": "坊市管事",
+            "avatar": "/assets/npc/npc_youth_f5.webp",
+            "dialogue": "今日新整理了货签。先看品类和门槛，再定所需。"
+          }
+        ],
+        "practice": [
+          {
+            "id": "mentor",
+            "name": "温望舒",
+            "role": "传功长老",
+            "avatar": "/assets/npc/npc_youth_f7.webp",
+            "dialogue": "坐稳再吐纳。今日的讲道，且从收束心神讲起。"
+          }
+        ],
+        "alchemy": [
+          {
+            "id": "alchemist",
+            "name": "杜拨云",
+            "role": "丹师",
+            "avatar": "/assets/npc/npc_youth_f13.webp",
+            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+          }
+        ],
+        "forge": [
+          {
+            "id": "smith",
+            "name": "柳昼衡",
+            "role": "器师",
+            "avatar": "/assets/npc/npc_youth_m3.webp",
+            "dialogue": "把旧器拿来看看。火候炼得扎实，换件器具也用得上。"
+          }
+        ],
+        "forbidden": [
+          {
+            "id": "spirit",
+            "name": "星阙",
+            "role": "守禁石灵",
+            "avatar": "/assets/npc/npc_spirit_1.webp",
+            "dialogue": "此处禁阶有序，踏过眼前一阶，方见其后。"
+          }
+        ]
+      },
       "giftItemId": "gift_pearl",
       "exclusiveManualId": "manual_xingluo",
       "starterStats": {
@@ -1621,21 +2196,119 @@
           "name": "裴见微",
           "role": "掌门",
           "realm": "金丹后期",
-          "bio": "早年踏月送信三千里。接掌山门后，为旧驿道重绘了夜行图。"
+          "bio": "早年踏月送信三千里。接掌山门后，为旧驿道重绘了夜行图。",
+          "avatar": "/assets/npc/npc_elder_f1.webp"
         },
         {
           "name": "柳藏星",
           "role": "执法长老",
           "realm": "金丹中期",
-          "bio": "善辨风声中的脚步，常在事主开口前已查清来路。"
+          "bio": "善辨风声中的脚步，常在事主开口前已查清来路。",
+          "avatar": "/assets/npc/npc_elder_f4.webp"
         },
         {
           "name": "苏无尘",
           "role": "传功长老",
           "realm": "筑基后期",
-          "bio": "教新弟子拎着满盏茶走山道，以茶纹验步法。"
+          "bio": "教新弟子拎着满盏茶走山道，以茶纹验步法。",
+          "avatar": "/assets/npc/npc_youth_f8.webp"
+        },
+        {
+          "name": "慕秋叶",
+          "role": "掌卷弟子",
+          "realm": "练气后期",
+          "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
+          "avatar": "/assets/npc/npc_youth_m10.webp"
+        },
+        {
+          "name": "单踏雪",
+          "role": "巡山弟子",
+          "realm": "练气中期",
+          "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
+          "avatar": "/assets/npc/npc_youth_m16.webp"
         }
       ],
+      "buildingNpcs": {
+        "hall": [
+          {
+            "id": "master",
+            "name": "裴见微",
+            "role": "掌门",
+            "avatar": "/assets/npc/npc_elder_f1.webp",
+            "dialogue": "月有盈亏，影随光转。"
+          },
+          {
+            "id": "steward",
+            "name": "萧逐光",
+            "role": "内务执事",
+            "avatar": "/assets/npc/npc_mid_f2.webp",
+            "dialogue": "账上还缺几笔夜巡的记录。愿意的话，可领一桩差事。"
+          }
+        ],
+        "enforce": [
+          {
+            "id": "enforcer",
+            "name": "柳藏星",
+            "role": "执法长老",
+            "avatar": "/assets/npc/npc_elder_f4.webp",
+            "dialogue": "月下无声，掠影不留尘迹。堂前比斗，须先守门规。"
+          }
+        ],
+        "library": [
+          {
+            "id": "librarian",
+            "name": "唐归宵",
+            "role": "守阁长老",
+            "avatar": "/assets/npc/npc_mid_f6.webp",
+            "dialogue": "你若寻得合意的秘籍，先记兑价与门规，再翻卷研读。"
+          }
+        ],
+        "market": [
+          {
+            "id": "buyer",
+            "name": "柯寄月",
+            "role": "坊市管事",
+            "avatar": "/assets/npc/npc_youth_f6.webp",
+            "dialogue": "今日新整理了货签。先看品类和门槛，再定所需。"
+          }
+        ],
+        "practice": [
+          {
+            "id": "mentor",
+            "name": "苏无尘",
+            "role": "传功长老",
+            "avatar": "/assets/npc/npc_youth_f8.webp",
+            "dialogue": "坐稳再吐纳。今日的讲道，且从收束心神讲起。"
+          }
+        ],
+        "alchemy": [
+          {
+            "id": "alchemist",
+            "name": "曲藏火",
+            "role": "丹师",
+            "avatar": "/assets/npc/npc_youth_f14.webp",
+            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+          }
+        ],
+        "forge": [
+          {
+            "id": "smith",
+            "name": "吴剪灯",
+            "role": "器师",
+            "avatar": "/assets/npc/npc_youth_m4.webp",
+            "dialogue": "把旧器拿来看看。火候炼得扎实，换件器具也用得上。"
+          }
+        ],
+        "forbidden": [
+          {
+            "id": "spirit",
+            "name": "晦门",
+            "role": "守禁石灵",
+            "avatar": "/assets/npc/npc_spirit_2.webp",
+            "dialogue": "此处禁阶有序，踏过眼前一阶，方见其后。"
+          }
+        ]
+      },
       "giftItemId": "gift_boots",
       "exclusiveManualId": "manual_yingyue",
       "starterStats": {

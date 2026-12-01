@@ -1,5 +1,6 @@
 import { GameNumber } from '../game/GameNumber';
 import { fmtMultiplier } from '../../lib/format';
+import { formatGameNumber } from '../../utils/formatNumber';
 import { useState } from 'react';
 import {
   CRAFTING_CONFIG,
@@ -9,12 +10,15 @@ import {
   getPillCraftPlan,
   getMaterialAmount,
   getEquipmentEnhancePlan,
+  equipGearWithInherit,
+  getGearConfig,
   getItemConfig,
   getCompanionDef,
   hasSectWorkshop,
   realmMeets,
   resourceUnits,
   getRealmConfig,
+  type PlayerState,
 } from '@xianxia/shared';
 import { useGameStore, type GrowthCommand } from '../../stores/gameStore';
 import {
@@ -68,7 +72,9 @@ export function PillWorkshop() {
       <h2 className="sect-subtitle">炼丹房</h2>
       <p className="sect-intro">
         以灵草养丹，以地火凝纹。丹纹效果为普通丹的{' '}
-        {fmtMultiplier(CRAFTING_CONFIG.patternedNumerator / CRAFTING_CONFIG.patternedDenominator)}{' '}
+        {fmtMultiplier(
+          CRAFTING_CONFIG.patternedNumerator / CRAFTING_CONFIG.patternedDenominator,
+        )}{' '}
         倍；失败亦会消耗本炉材料。
       </p>
       <div className="growth-recipe-list" role="group" aria-label="选择丹方">
@@ -90,7 +96,8 @@ export function PillWorkshop() {
           {plan.recipe.materials.map((m) => (
             <li key={m.materialId}>
               {CRAFTING_CONFIG.materials.find((x) => x.id === m.materialId)?.name}{' '}
-              {m.quantity} · 持有 {getMaterialAmount(p, m.materialId)}
+              <GameNumber value={m.quantity} /> · 持有{' '}
+              <GameNumber value={getMaterialAmount(p, m.materialId)} />
             </li>
           ))}
         </ul>
@@ -98,8 +105,11 @@ export function PillWorkshop() {
           成丹率 {(plan.successRate * 100).toFixed(0)}% · 成丹后丹纹率{' '}
           {(plan.patternedChance * 100).toFixed(0)}%
         </p>
-        <p className="sect-intro">
-          每炉丹纹概率约 {(plan.successRate * plan.patternedChance * 100).toFixed(1)}%
+        <p
+          className="sect-intro"
+          title={`每炉丹纹概率 ${(plan.successRate * plan.patternedChance * 100).toFixed(1)}%`}
+        >
+          每炉丹纹概率约 {Math.round(plan.successRate * plan.patternedChance * 100)}%
         </p>
       </div>
       <div className="map-action-row">
@@ -163,7 +173,7 @@ export function ArtifactPanel() {
           <JadeProgressBar
             label="器灵经验"
             ratio={nextThreshold ? a.experience / nextThreshold : 1}
-            valueText={`${a.experience}${nextThreshold ? ` / ${nextThreshold}` : ' · 本期满阶'}`}
+            valueText={`${formatGameNumber(a.experience)}${nextThreshold ? ` / ${formatGameNumber(nextThreshold)}` : ' · 本期满阶'}`}
           />
           <p className="sect-intro">
             温养只吞噬纳戒中的淘汰装备；锁定与穿戴中的装备不参与。已继承的旧装为
@@ -192,8 +202,8 @@ export function ArtifactPanel() {
           </div>
           {!gear.length && <p className="sect-intro">暂无淘汰装备，可先以玄铁温养。</p>}
           <p className="sect-meta">
-            玄铁持有 <GameNumber value={resourceUnits(p.resources.iron)} /> · 已选 {iron} ·
-            预计器灵经验 +{exp}
+            玄铁持有 <GameNumber value={resourceUnits(p.resources.iron)} /> · 已选{' '}
+            <GameNumber value={iron} /> · 预计器灵经验 +<GameNumber value={exp} />
           </p>
           <div className="map-action-row">
             {CRAFTING_CONFIG.artifact.ironPresets.map((n) => (
@@ -229,7 +239,8 @@ export function ArtifactPanel() {
       <Notice text={notice} />
       <ScrollModal open={confirm} title="温养 · 请核对" onClose={() => setConfirm(false)}>
         <p className="mud-flavor">
-          将吞噬 {selected.length} 件选中装备与 {iron} 玄铁，转化为 {exp}{' '}
+          将吞噬 <GameNumber value={selected.length} /> 件选中装备与{' '}
+          <GameNumber value={iron} /> 玄铁，转化为 <GameNumber value={exp} />{' '}
           器灵经验。装备本体会移出纳戒。
         </p>
         <SealButton
@@ -250,6 +261,51 @@ export function ArtifactPanel() {
     </ScrollCard>
   );
 }
+function InheritancePreview({ player }: { player: PlayerState }) {
+  const [id, setId] = useState(0);
+  const candidates = player.inventory.filter((entry) => {
+    const gear = getGearConfig(entry.itemId);
+    return gear && player.equipmentSlots[gear.slot];
+  });
+  const candidate = candidates.find((entry) => entry.instanceId === id);
+  const gear = candidate && getGearConfig(candidate.itemId);
+  const current = gear && player.equipmentSlots[gear.slot];
+  const preview = candidate ? equipGearWithInherit(player, id) : undefined;
+  return (
+    <details className="sect-inheritance">
+      <summary>换装无损继承预览</summary>
+      {candidates.length ? (
+        <label>
+          纳戒中的同部位替换装备
+          <select
+            value={candidate?.instanceId ?? ''}
+            onChange={(event) => setId(Number(event.target.value))}
+          >
+            <option value="">选择一件装备</option>
+            {candidates.map((entry) => (
+              <option key={entry.instanceId} value={entry.instanceId}>
+                {getItemConfig(entry.itemId)?.name} +{entry.enhanceLevel} · #
+                {entry.instanceId}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <p>暂无可替换的同部位装备。</p>
+      )}
+      {preview?.ok && current ? (
+        <p>
+          {getItemConfig(current.itemId)?.name} +{current.enhanceLevel} → +0 退回纳戒。
+          {getItemConfig(preview.detail.itemId)?.name}将以 +
+          {preview.nextState.equipmentSlots[preview.detail.slot]?.enhanceLevel} 穿戴。
+        </p>
+      ) : (
+        preview &&
+        !preview.ok && <p className="sect-notice">两件装备都已强化，无法合并继承。</p>
+      )}
+    </details>
+  );
+}
 export function GearWorkshop() {
   const p = useGameStore((s) => s.player),
     { notice, run } = useGrowthFeedback();
@@ -260,6 +316,7 @@ export function GearWorkshop() {
         <p className="sect-intro">
           换装时自动无损继承旧装强化，旧装归零退回纳戒。两件均已强化时拒绝合并，避免丢失投入。
         </p>
+        <InheritancePreview player={p} />
         <div className="growth-enhance-grid">
           {SKILL_CONFIG.equipmentSlots.map((slot) => {
             const gear = p.equipmentSlots[slot.id],
@@ -325,7 +382,14 @@ export function SectWorkshop({ kind }: { kind: 'pill' | 'gear' }) {
 export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
   const p = useGameStore((s) => s.player),
     { notice, run } = useGrowthFeedback();
-  const materials = CRAFTING_CONFIG.materials.filter((m) => mode === 'donate' || m.refineRatio);
+  const [donation, setDonation] = useState<{ materialId: string; amount: number } | null>(
+    null,
+  );
+  const plannedMaterial =
+    donation && CRAFTING_CONFIG.materials.find((m) => m.id === donation.materialId);
+  const materials = CRAFTING_CONFIG.materials.filter(
+    (m) => mode === 'donate' || m.refineRatio,
+  );
   return (
     <ScrollCard variant="jade">
       <h2 className="sect-subtitle">
@@ -358,11 +422,9 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
                   disabled={!available}
                   aria-label={`${mode === 'refine' ? '提纯' : '捐献'}${m.name}一份`}
                   onClick={() =>
-                    run(
-                      mode === 'refine'
-                        ? { type: 'refine', materialId: m.id, batches: 1 }
-                        : { type: 'donate', materialId: m.id, amount: 1 },
-                    )
+                    mode === 'refine'
+                      ? run({ type: 'refine', materialId: m.id, batches: 1 })
+                      : setDonation({ materialId: m.id, amount: 1 })
                   }
                 >
                   {mode === 'refine' ? '提纯一份' : '捐献一份'}
@@ -372,11 +434,9 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
                   disabled={!available}
                   aria-label={`${mode === 'refine' ? '提纯' : '捐献'}${m.name}全部`}
                   onClick={() =>
-                    run(
-                      mode === 'refine'
-                        ? { type: 'refine', materialId: m.id, batches: all }
-                        : { type: 'donate', materialId: m.id, amount: all },
-                    )
+                    mode === 'refine'
+                      ? run({ type: 'refine', materialId: m.id, batches: all })
+                      : setDonation({ materialId: m.id, amount: all })
                   }
                 >
                   全部
@@ -386,6 +446,36 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
           );
         })}
       </ul>
+      {mode === 'donate' && (
+        <ScrollModal
+          open={!!donation}
+          title="确认灵材捐献"
+          onClose={() => setDonation(null)}
+        >
+          {donation && plannedMaterial && (
+            <>
+              <p className="sect-intro">
+                {plannedMaterial.name} <GameNumber value={donation.amount} suffix=" 份" /> ·
+                将获得{' '}
+                <GameNumber
+                  value={donation.amount * plannedMaterial.contributionPerUnit}
+                  suffix=" 贡献"
+                />
+                。
+              </p>
+              <SealButton
+                disabled={getMaterialAmount(p, donation.materialId) < donation.amount}
+                onClick={() => {
+                  run({ type: 'donate', ...donation });
+                  setDonation(null);
+                }}
+              >
+                确认捐献
+              </SealButton>
+            </>
+          )}
+        </ScrollModal>
+      )}
       <Notice text={notice} />
     </ScrollCard>
   );
@@ -472,7 +562,9 @@ export function CompanionPanel() {
             variant="gold"
             disabled={
               i.locked ||
-              p.companions.owned.some((c) => getCompanionDef(c.id)?.contractItemId === i.itemId)
+              p.companions.owned.some(
+                (c) => getCompanionDef(c.id)?.contractItemId === i.itemId,
+              )
             }
             onClick={() => run({ type: 'contract', instanceId: i.instanceId })}
           >
@@ -481,7 +573,11 @@ export function CompanionPanel() {
         ))}
       </div>
       <Notice text={notice} />
-      <ScrollModal open={feeding !== null} title="旧丹养灵" onClose={() => setFeeding(null)}>
+      <ScrollModal
+        open={feeding !== null}
+        title="旧丹养灵"
+        onClose={() => setFeeding(null)}
+      >
         <p className="sect-intro">
           仅使用低于当前境界的过期丹药，每次消耗一颗。锁定丹药不可喂食。
         </p>

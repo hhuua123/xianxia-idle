@@ -1,5 +1,12 @@
 import file from '../config/sects.json';
-import { SECT_IDS, type SectId, type RealmId, type ResourceId } from '../types/player';
+import {
+  SECT_IDS,
+  SECT_DUTY_IDS,
+  type SectId,
+  type RealmId,
+  type ResourceId,
+  type SectDutyId,
+} from '../types/player';
 import { REALMS } from './config';
 import { getItemConfig } from './itemConfig';
 import {
@@ -40,11 +47,37 @@ interface SectSignatureSkill {
   name: string;
   summary: string;
 }
+export const SECT_BUILDING_IDS = [
+  'hall',
+  'enforce',
+  'library',
+  'market',
+  'practice',
+  'alchemy',
+  'forge',
+  'forbidden',
+] as const;
+export type SectBuildingId = (typeof SECT_BUILDING_IDS)[number];
+export interface SectBuilding {
+  id: SectBuildingId;
+  name: string;
+  summary: string;
+  intro: string;
+  icon: string;
+}
+export interface SectNpc {
+  id: string;
+  name: string;
+  role: string;
+  avatar: string;
+  dialogue: string;
+}
 interface SectFigure {
   name: string;
   role: string;
   realm: string;
   bio: string;
+  avatar: string;
 }
 export interface SectConfig {
   id: SectId;
@@ -56,6 +89,7 @@ export interface SectConfig {
   signatureSkills: Readonly<Record<SectSignatureRole, SectSignatureSkill>>;
   starterGiftDetail: { name: string; attributes: string; origin: string };
   keyFigures: readonly SectFigure[];
+  buildingNpcs: Readonly<Record<SectBuildingId, readonly SectNpc[]>>;
   badge: string;
   giftItemId: string;
   exclusiveManualId: string;
@@ -78,6 +112,57 @@ export function validateSectsFile(raw: unknown) {
   const dailySeconds = int(root.dailySeconds, 'dailySeconds', 1),
     dayUtcOffsetSeconds = int(root.dayUtcOffsetSeconds, 'offset');
   if (dailySeconds !== 86400 || dayUtcOffsetSeconds >= dailySeconds) fail('日历配置非法');
+  const avatar = (value: unknown) => {
+    const path = expectString(value, 'NPC头像', fail);
+    if (
+      !/^\/assets\/npc\/npc_(?:elder_(?:f[1-4]|m[1-8])|mid_[fm][1-8]|youth_[fm](?:[1-9]|1[0-6])|spirit_[1-4])\.webp$/.test(
+        path,
+      )
+    )
+      fail('NPC头像路径不合法');
+    return path;
+  };
+  const buildings: SectBuilding[] = expectArray(root.buildings, 'buildings', fail).map(
+    (value, index) => {
+      const b = expectRecord(value, 'building', fail);
+      const id = SECT_BUILDING_IDS[index];
+      if (!id || b.id !== id || b.icon !== `/assets/sect_buildings/b_${id}.png`)
+        fail('建筑序号或图标不符');
+      return {
+        id,
+        icon: b.icon as string,
+        name: expectString(b.name, 'building name', fail),
+        summary: expectString(b.summary, 'building summary', fail),
+        intro: expectString(b.intro, 'building intro', fail),
+      };
+    },
+  );
+  if (buildings.length !== SECT_BUILDING_IDS.length) fail('需要八栋建筑');
+  const dutyRaw = expectRecord(root.duties, 'duties', fail);
+  const offlineCapSeconds = int(dutyRaw.offlineCapSeconds, 'offlineCapSeconds', 1);
+  if (offlineCapSeconds !== 28800) fail('差事离线封顶须为 8 小时');
+  const logLimit = int(dutyRaw.logLimit, 'logLimit', 1);
+  const entries = expectArray(dutyRaw.entries, 'duty entries', fail).map((value, index) => {
+    const row = expectRecord(value, 'duty', fail);
+    const id: SectDutyId = SECT_DUTY_IDS[index];
+    if (!id || row.id !== id) fail('差事序号不符');
+    const roundSeconds = int(row.roundSeconds, 'roundSeconds', 1);
+    const contribution = int(row.contribution, 'contribution', 1);
+    if (
+      roundSeconds > offlineCapSeconds ||
+      !Number.isSafeInteger(contribution * Math.ceil(offlineCapSeconds / roundSeconds))
+    )
+      fail('差事奖励越界');
+    return {
+      id,
+      roundSeconds,
+      contribution,
+      name: expectString(row.name, 'duty name', fail),
+      description: expectString(row.description, 'duty description', fail),
+    };
+  });
+  if (entries.length !== SECT_DUTY_IDS.length) fail('差事配置缺失');
+  const duties = { offlineCapSeconds, logLimit, entries };
   const weightsRaw = expectRecord(root.statWeights, 'statWeights', fail),
     namesRaw = expectRecord(root.statNames, 'statNames', fail);
   const statWeights: Record<string, number> = {},
@@ -200,6 +285,7 @@ export function validateSectsFile(raw: unknown) {
         role: expectString(person.role, 'figure role', fail),
         realm: expectString(person.realm, 'figure realm', fail),
         bio: expectString(person.bio, 'figure bio', fail),
+        avatar: avatar(person.avatar),
       };
     });
     if (
@@ -211,6 +297,35 @@ export function validateSectsFile(raw: unknown) {
       )
     )
       fail('详录核心人物不全或重复');
+    const npcRaw = expectRecord(s.buildingNpcs, 'buildingNpcs', fail);
+    const npcIds = new Set<string>();
+    const buildingNpcs = Object.fromEntries(
+      SECT_BUILDING_IDS.map((building) => {
+        const roles = expectArray(npcRaw[building], 'building NPCs', fail).map((value) => {
+          const person = expectRecord(value, 'NPC', fail);
+          const npcId = expectString(person.id, 'NPC id', fail);
+          if (npcIds.has(npcId)) fail('NPC 重复');
+          npcIds.add(npcId);
+          const portrait = avatar(person.avatar);
+          if ((building === 'forbidden') !== portrait.includes('/npc_spirit_'))
+            fail('石灵头像与建筑不符');
+          return {
+            id: npcId,
+            name: expectString(person.name, 'NPC name', fail),
+            role: expectString(person.role, 'NPC role', fail),
+            avatar: portrait,
+            dialogue: expectString(person.dialogue, 'NPC dialogue', fail),
+          };
+        });
+        if (
+          building === 'hall'
+            ? roles.length !== 2 || roles[0].id !== 'master' || roles[1].id !== 'steward'
+            : roles.length !== 1
+        )
+          fail('建筑 NPC 人数或大殿职务错误');
+        return [building, roles];
+      }),
+    ) as Record<SectBuildingId, SectNpc[]>;
     return {
       id,
       motto: expectString(s.motto, 'motto', fail),
@@ -222,6 +337,7 @@ export function validateSectsFile(raw: unknown) {
         origin: expectString(gift.origin, 'gift origin', fail),
       },
       keyFigures,
+      buildingNpcs,
       name: expectString(s.name, 'name', fail),
       description: expectString(s.description, 'description', fail),
       style: expectString(s.style, 'style', fail),
@@ -262,6 +378,8 @@ export function validateSectsFile(raw: unknown) {
     };
   });
   return deepFreeze({
+    buildings,
+    duties,
     buildingPreviews,
     dailySeconds,
     dayUtcOffsetSeconds,

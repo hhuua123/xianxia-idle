@@ -22,6 +22,7 @@ export * from './engine/itemConfig';
 export * from './engine/inventory';
 export * from './engine/sectConfig';
 export * from './engine/sect';
+export * from './engine/sectDuty';
 
 export * from './engine/skillConfig';
 export * from './engine/skill';

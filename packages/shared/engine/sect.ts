@@ -1,4 +1,6 @@
 import { cultivationRewardMicro } from './numeric';
+import { validSectDutyState } from './sectDuty';
+import { learnSkillFromManual } from './skill';
 import { grantCultivation } from './cultivation';
 /** T2.1 纯宗门事务。日序号仅由调用边界通过 advanceSectDay 注入，跨叛门保留领取记录。
  * Phase 4 必须由服务端注入当前时间/种子并校验版本，不能采信客户端同名字段。 */
@@ -292,6 +294,7 @@ export function buySectShopItem(
   itemId: string;
   price: number;
   currency: 'spiritStone' | 'contribution';
+  instanceId: number;
 }> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   const offer = getSectShopOffer(state, targetSectId, itemId);
@@ -308,8 +311,22 @@ export function buySectShopItem(
     itemId,
     price: offer.price,
     currency: offer.currency,
+    instanceId: added.detail.instanceIds[0],
   });
 }
+export function redeemSectManual(state: PlayerState, itemId: string) {
+  const id = state.sect.currentSectId;
+  if (!id) return rejectAction(state, 'not_in_sect');
+  if (!getSectConfig(id)?.library.some((entry) => entry.itemId === itemId))
+    return rejectAction(state, 'unknown_goods');
+  if (!SKILLS.some((skill) => skill.manualItemId === itemId))
+    return rejectAction(state, 'not_skill_manual');
+  const purchase = buySectShopItem(state, id, itemId);
+  if (!purchase.ok) return purchase;
+  const learned = learnSkillFromManual(purchase.nextState, purchase.detail.instanceId);
+  return learned.ok ? learned : rejectAction(state, learned.reason);
+}
+
 export function betraySect(
   state: PlayerState,
 ): GameActionResult<{ sectId: SectId; removedManuals: string[] }> {
@@ -335,6 +352,8 @@ export function betraySect(
     next.skills.activeSkillIds = next.skills.activeSkillIds.filter((id) => id !== skill.id);
     next.skills.passiveSkillIds = next.skills.passiveSkillIds.filter((id) => id !== skill.id);
   }
+  next.sect.activeDuty = null;
+  next.sect.dutyHistory = [];
   next.sect.currentSectId = null;
   next.sect.rank = null;
   next.sect.contribution = 0;
@@ -366,6 +385,7 @@ export function appeaseSectHostility(
 export function validSectState(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const s = value as PlayerState['sect'];
+  if (!validSectDutyState(s)) return false;
   if (
     !Array.isArray(s.welcomeGiftClaimed) ||
     new Set(s.welcomeGiftClaimed).size !== s.welcomeGiftClaimed.length ||

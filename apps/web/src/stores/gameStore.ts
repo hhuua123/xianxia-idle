@@ -82,6 +82,12 @@ import {
   completeSectBounty,
   doDailyPreach,
   buySectShopItem,
+  startSectDuty,
+  cancelDutyChange,
+  scheduleDutyChange,
+  redeemSectManual,
+  type SectDutyId,
+  type SectDutyChange,
   betraySect,
   appeaseSectHostility,
   addItem,
@@ -174,6 +180,10 @@ export type SectCommand =
   | { type: 'bounty'; bountyId: string }
   | { type: 'preach' }
   | { type: 'buy'; sectId: SectId; itemId: string }
+  | { type: 'study'; itemId: string }
+  | { type: 'dutyStart'; dutyId: SectDutyId }
+  | { type: 'dutyChange'; change: SectDutyChange; when: 'roundEnd' | 'now' }
+  | { type: 'dutyCancel' }
   | { type: 'betray' }
   | { type: 'appease'; sectId: SectId; method: AppeasementMethod };
 export interface ActionFeedback {
@@ -182,6 +192,11 @@ export interface ActionFeedback {
   message: string;
 }
 const ACTION_MESSAGES: Record<string, string> = {
+  invalid_duty: '差事无效，请重新选择',
+  duty_active: '已有差事，请通过管理差事调整',
+  duty_inactive: '当前没有差事',
+  duty_paused: '差事已暂停，可恢复或立即调整',
+  duty_no_pending_change: '当前没有排队的指令',
   unknown_sect: '未找到此宗门',
   realm_too_low: '需达练气期方可拜师',
   already_in_sect: '已有师门，请先处理当前师承',
@@ -851,6 +866,22 @@ export const useGameStore = create<GameStore>()(
           case 'buy':
             result = buySectShopItem(player, command.sectId, command.itemId);
             message = '交易完成，物品已收入纳戒';
+            break;
+          case 'study':
+            result = redeemSectManual(player, command.itemId);
+            message = '藏卷已研习，可前往功法配招';
+            break;
+          case 'dutyStart':
+            result = startSectDuty(player, command.dutyId);
+            message = '差事已开始';
+            break;
+          case 'dutyChange':
+            result = scheduleDutyChange(player, command.change, command.when);
+            message = command.when === 'roundEnd' ? '指令已排队，本轮结束后执行' : '差事已调整';
+            break;
+          case 'dutyCancel':
+            result = cancelDutyChange(player);
+            message = '已取消排队指令';
             break;
           case 'betray':
             result = betraySect(player);

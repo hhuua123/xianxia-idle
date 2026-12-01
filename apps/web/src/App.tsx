@@ -20,8 +20,6 @@ import { CompanionPanel } from './components/growth/PreservationPanels';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
-    case 'sect':
-      return <SectPage />;
     case 'roots':
       return <RootsPage />;
     case 'inventory':
@@ -71,7 +69,7 @@ export default function App() {
   return (
     <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map'} />
+      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect'} />
       {message && (
         <p role="alert" className="lobby-storage-message">
           {message}
@@ -81,7 +79,7 @@ export default function App() {
         <Lobby />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : ''}`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
         >
           {tab === 'skills' ? (
@@ -90,6 +88,8 @@ export default function App() {
             <CavePage backRef={back} />
           ) : tab === 'map' ? (
             <MapPage backRef={back} />
+          ) : tab === 'sect' ? (
+            <SectPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">

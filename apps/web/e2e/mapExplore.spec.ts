@@ -375,7 +375,7 @@ test('宗门节点透底徽章、在地图拜师、本宗返回和敌对客访�
   await button(page, '关闭').click();
   await inspectAtlasNode(page, '青云剑宗');
   await button(page, '回到宗门').click();
-  await expect(page.getByRole('heading', { name: '宗门山门', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '青云剑宗', exact: true })).toBeVisible();
 });
 
 test('当日剩余次数少于精力时，扫荡全部只补到 50 次并保留余下精力', async ({ page }) => {

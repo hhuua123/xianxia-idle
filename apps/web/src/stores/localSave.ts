@@ -25,6 +25,7 @@ import {
   createInitialSectState,
   validInventoryState,
   validSectState,
+  migrateSectDuty,
   addItem,
   getInventoryPillCounts,
   CAVE_FACILITIES,
@@ -96,7 +97,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
       !validIdentityState(p) ||
       !validInventoryState(p) ||
       !validEventState(p) ||
-      !validSectState(raw.sect) ||
+      !validSectState(migrateSectDuty(raw as unknown as PlayerState).sect) ||
       !validLoadoutState(p) ||
       !validMapState(p)
     )
@@ -394,7 +395,7 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
         }
       : oldPlayer;
     const player = identityPlayer
-      ? migrateMapProgress(migrateNumericState(identityPlayer as PlayerState))
+      ? migrateSectDuty(migrateMapProgress(migrateNumericState(identityPlayer as PlayerState)))
       : undefined;
     if (
       !record(raw) ||

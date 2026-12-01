@@ -70,6 +70,8 @@ const INITIAL_FACILITY_LEVELS: Record<CaveFacilityId, number> = {
 
 export function createInitialSectState(): SectState {
   return {
+    activeDuty: null,
+    dutyHistory: [],
     welcomeGiftClaimed: [],
     currentSectId: null,
     rank: null,
@@ -94,13 +96,18 @@ export function createInitialSectState(): SectState {
 
 export function createInitialSkillsState(): SkillsState {
   return {
-    learned: Object.fromEntries(SKILL_CONFIG.initialLearned.map((id) => [id, { level: 1 }])),
+    learned: Object.fromEntries(
+      SKILL_CONFIG.initialLearned.map((id) => [id, { level: 1 }]),
+    ),
     originSkillId: SKILL_CONFIG.defaultOrigin,
     activeSkillIds: [...SKILL_CONFIG.initialActive],
     passiveSkillIds: [],
   };
 }
-export function createInitialEquipmentSlots(): Record<EquipmentSlot, InventoryEntry | null> {
+export function createInitialEquipmentSlots(): Record<
+  EquipmentSlot,
+  InventoryEntry | null
+> {
   return Object.fromEntries(EQUIPMENT_SLOT_IDS.map((id) => [id, null])) as Record<
     EquipmentSlot,
     InventoryEntry | null
@@ -198,8 +205,22 @@ export function createInitialPlayerState(): PlayerState {
 }
 
 /** 深拷贝存档（所有嵌套字段均为扁平对象/数组，浅层展开即等价深拷贝） */
+export function migrateSectDuty(state: PlayerState): PlayerState {
+  const sect = state.sect;
+  if (!sect || (sect.activeDuty !== undefined && sect.dutyHistory !== undefined))
+    return state;
+  return {
+    ...state,
+    sect: {
+      ...sect,
+      activeDuty: sect.activeDuty === undefined ? null : sect.activeDuty,
+      dutyHistory: sect.dutyHistory === undefined ? [] : sect.dutyHistory,
+    },
+  };
+}
+
 export function clonePlayerState(state: PlayerState): PlayerState {
-  state = migrateMapProgress(migrateNumericState(state));
+  state = migrateSectDuty(migrateMapProgress(migrateNumericState(state)));
   return {
     ...state,
     ...lobbyIdentityDefaults(state),
@@ -249,6 +270,17 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     inventory: state.inventory.map((item) => ({ ...item })),
     sect: {
       ...state.sect,
+      activeDuty:
+        state.sect.activeDuty === null
+          ? null
+          : {
+              ...state.sect.activeDuty,
+              pendingAction: state.sect.activeDuty.pendingAction
+                ? { ...state.sect.activeDuty.pendingAction }
+                : null,
+              logs: state.sect.activeDuty.logs.map((log) => ({ ...log })),
+            },
+      dutyHistory: state.sect.dutyHistory.map((log) => ({ ...log })),
       welcomeGiftClaimed: [...state.sect.welcomeGiftClaimed],
       sectRelations: { ...state.sect.sectRelations },
       manuals: Object.fromEntries(
@@ -295,6 +327,8 @@ export function lobbyIdentityDefaults(state: Partial<PlayerState>) {
     immortalFate: state.immortalFate ?? 0,
     reputation: state.reputation ?? state.sect?.reputation ?? 0,
     equippedTitleId: state.equippedTitleId ?? titleRules.defaultId,
-    unlockedTitleIds: [...(state.unlockedTitleIds ?? [titleRules.defaultId, ...legacyTitles])],
+    unlockedTitleIds: [
+      ...(state.unlockedTitleIds ?? [titleRules.defaultId, ...legacyTitles]),
+    ],
   };
 }
