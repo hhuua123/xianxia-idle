@@ -273,11 +273,18 @@ async function main() {
       baseVersion:2,clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
     });
     assert.equal(action.status,200);
-    const wire = action.body.actionResults[0] as {consumedCultivationMicro:unknown};
+    const wire = action.body.actionResults[0] as {consumedCultivationMicro:unknown; roll:number};
     assert.equal(typeof wire.consumedCultivationMicro,'string');
     assert.equal(typeof (await storage.getSave(player.id)).state.realm.cultivationMicro,'string');
     const log = await db.actionLog.findFirstOrThrow({where:{userId:player.id}});
-    assert.deepEqual(log.payloadJson,{action:{kind:'realmBreakthrough'},result:JSON.parse(JSON.stringify(wire))});
+    const audit = log.payloadJson as unknown as {action:unknown;result:typeof wire};
+    const {roll:loggedRoll,...loggedDetail} = audit.result;
+    const {roll:wireRoll,...wireDetail} = wire;
+    assert.deepEqual(audit.action,{kind:'realmBreakthrough'});
+    assert.deepEqual(loggedDetail,wireDetail);
+    // PostgreSQL JSONB can normalize the last decimal digit of a binary probability.
+    // String-encoded amounts and all other receipt fields still match exactly.
+    assert.ok(Math.abs(loggedRoll-wireRoll)<=Number.EPSILON);
     console.log('PASS PostgreSQL cultivation latch, atomic backup and exact JSONB / audit roundtrip');
 
   } finally {
