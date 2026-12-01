@@ -1,7 +1,7 @@
-import { formatGameNumber } from '../../utils/formatNumber';
 import { useEffect } from 'react';
-import { cultivationPoints, gameAgeSeconds, TIME } from '@xianxia/shared';
+import { gameAgeSeconds, TIME } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
+import { formatCultivationMicro } from '../../lib/cultivationPresentation';
 import { useFloatingText } from './FloatingTextLayer';
 /** 只订阅结算摘要生成视效；不驱动游戏计时、不改写收益或存档。全应用仅注册一次。 */
 export function useMeditationFeedback() {
@@ -12,22 +12,24 @@ export function useMeditationFeedback() {
         state.activeTab !== 'cultivate' ||
         document.querySelector('dialog[open]') ||
         !summary ||
-        summary === previous.lastSummary ||
-        summary.appliedSeconds <= 0 ||
-        summary.appliedSeconds > 5
+        summary === previous.lastSummary
       )
         return;
-      const round = (player: typeof state.player) =>
-        Math.floor(
-          (gameAgeSeconds(player.age) - player.cultivationRoundProgressSec) /
-            TIME.cultivationRoundSeconds,
-        );
-      if (round(state.player) <= round(previous.player)) return;
-      if (summary.cultivationAppliedMicro > 0)
+      const elapsedMs = summary.cultivationElapsedMs ?? summary.appliedSeconds * 1000;
+      if (elapsedMs <= 0 || elapsedMs > TIME.cultivationRoundSeconds * 1000) return;
+      if (summary.cultivationElapsedMs === undefined) {
+        const round = (player: typeof state.player) =>
+          Math.floor(
+            (gameAgeSeconds(player.age) - player.cultivationRoundProgressSec) /
+              TIME.cultivationRoundSeconds,
+          );
+        if (round(state.player) <= round(previous.player)) return;
+      }
+      if (BigInt(summary.cultivationAppliedMicro) > 0n)
         useFloatingText
           .getState()
           .show(
-            `+${formatGameNumber(cultivationPoints(summary.cultivationAppliedMicro))} 修为`,
+            `+${formatCultivationMicro(summary.cultivationAppliedMicro)} 修为`,
             'jade',
             true,
           );

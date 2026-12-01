@@ -234,6 +234,52 @@ async function main() {
     });
     assert.equal((await storage.getSave(legacy.id)).pendingMs, 0);
     console.log('PASS 100x600ms = 60s, remainder range constraint and migration default');
+    now = start;
+    const cutover = start + 500;
+    const player = await make('cultivation_cutover');
+    const original = await storage.getSave(player.id);
+    const v3 = new SyncService(storage, locks, () => now, {effectiveAt:cutover});
+    now = cutover;
+    const v3Request = {baseVersion:1,clientNumericVersion:3,actions:[]};
+    assert.equal((await v3.sync(player.id,{baseVersion:1,actions:[]})).status,426);
+    await db.$executeRawUnsafe(
+      'CREATE TRIGGER fail_cultivation_snapshot BEFORE INSERT ON "cultivation_migrations" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()',
+    );
+    try {
+      await assert.rejects(() => v3.sync(player.id,v3Request));
+      assert.deepEqual(await storage.getSave(player.id),original);
+      assert.equal(await db.cultivationMigration.count({where:{userId:player.id}}),0);
+    } finally {
+      await db.$executeRawUnsafe('DROP TRIGGER fail_cultivation_snapshot ON "cultivation_migrations"');
+    }
+    const migrated = await Promise.all(Array.from({length:16},()=>v3.sync(player.id,v3Request)));
+    assert.equal(migrated.filter((receipt)=>receipt.status===200).length,1);
+    const recorded = await db.cultivationMigration.findUniqueOrThrow({where:{userId:player.id}});
+    assert.equal(recorded.migratedVersion,2);
+    assert.deepEqual((recorded.backupJson as unknown as {state:g.PlayerState}).state,original.state);
+    const v3State = (await storage.getSave(player.id)).state;
+    assert.equal(v3State.numericVersion,3);
+    assert.equal(v3State.cultivationV3?.phaseMs,500);
+    const sticky = new SyncService(storage,locks,()=>now);
+    assert.equal((await sticky.sync(player.id,{baseVersion:2,actions:[]})).status,426);
+
+    // Exact JSONB and action-log SQL roundtrip, with a real manual gate and its actual outcome.
+    v3State.realm = {realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'9007199254740993'};
+    v3State.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+    v3State.cultivationV3!.ledger.openingMicro = '9007199254740993';
+    await db.save.update({where:{userId:player.id},data:{stateJson:JSON.parse(JSON.stringify(v3State))}});
+    assert.equal((await storage.getSave(player.id)).state.realm.cultivationMicro,'9007199254740993');
+    const action = await sticky.sync(player.id,{
+      baseVersion:2,clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
+    });
+    assert.equal(action.status,200);
+    const wire = action.body.actionResults[0] as {consumedCultivationMicro:unknown};
+    assert.equal(typeof wire.consumedCultivationMicro,'string');
+    assert.equal(typeof (await storage.getSave(player.id)).state.realm.cultivationMicro,'string');
+    const log = await db.actionLog.findFirstOrThrow({where:{userId:player.id}});
+    assert.deepEqual(log.payloadJson,{action:{kind:'realmBreakthrough'},result:JSON.parse(JSON.stringify(wire))});
+    console.log('PASS PostgreSQL cultivation latch, atomic backup and exact JSONB / audit roundtrip');
+
   } finally {
     await app.close();
     await db.$disconnect();

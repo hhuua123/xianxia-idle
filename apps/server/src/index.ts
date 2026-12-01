@@ -2,11 +2,13 @@ import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
 import { buildApp } from './app';
 import { PrismaStorage } from './services/prismaStorage';
+import { cultivationPolicyFromEnv } from './services/cultivationPolicy';
 import { RedisSyncLock } from './services/redisLock';
 async function main() {
   const secret = process.env.JWT_SECRET;
   if (!secret || !process.env.DATABASE_URL || !process.env.REDIS_URL)
     throw new Error('DATABASE_URL, REDIS_URL and JWT_SECRET are required');
+  const cultivation = cultivationPolicyFromEnv(process.env);
   const db = new PrismaClient(),
     redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
   await db.$connect();
@@ -15,6 +17,7 @@ async function main() {
     storage: new PrismaStorage(db),
     locks: new RedisSyncLock(redis),
     jwtSecret: secret,
+    cultivation,
     redis,
     logger: true,
     corsOrigins: process.env.CORS_ORIGINS?.split(',')

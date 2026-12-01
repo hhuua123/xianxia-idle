@@ -1,3 +1,4 @@
+import { legacyCultivationAmount } from '../engine/cultivationMoney';
 import { describe, it, expect } from 'vitest';
 import {
   createInitialPlayerState,
@@ -105,10 +106,10 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     tide.age = 21;
     const n = useCraftedPill(plain, plain.inventory.at(-1)!.instanceId),
       t = useCraftedPill(tide, tide.inventory.at(-1)!.instanceId);
-    expect(t.nextState.realm.cultivationMicro).toBe(n.nextState.realm.cultivationMicro * 2);
+    expect(t.nextState.realm.cultivationMicro).toBe(legacyCultivationAmount(n.nextState.realm.cultivationMicro) * 2);
     const a = applyTimeTick(plain, 60),
       b = applyTimeTick(tide, 60);
-    expect(b.summary.cultivationGainedMicro).toBe(a.summary.cultivationGainedMicro * 2);
+    expect(b.summary.cultivationGainedMicro).toBe(legacyCultivationAmount(a.summary.cultivationGainedMicro) * 2);
     expect(b.summary.qiGained).toBe(a.summary.qiGained);
   });
   it.each([20, 21, 23, 24])('跨潮汐边界整段与逐秒/不等长分批逐微一致，起点%s年', (age) => {
@@ -124,7 +125,7 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     for (const n of [1, 3, 1196, 1800, 3000, 1201]) {
       const t = applyTimeTick(split, n);
       split = t.nextState;
-      gain += t.summary.cultivationGainedMicro;
+      gain += legacyCultivationAmount(t.summary.cultivationGainedMicro);
     }
     expect(gain).toBe(whole.summary.cultivationGainedMicro);
     expect(split.realm).toEqual(whole.nextState.realm);
@@ -134,7 +135,7 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     for (let i = 0; i < 7201; i++) {
       const t = applyTimeTick(seconds, 1);
       seconds = t.nextState;
-      total += t.summary.cultivationGainedMicro;
+      total += legacyCultivationAmount(t.summary.cultivationGainedMicro);
     }
     expect(total).toBe(whole.summary.cultivationGainedMicro);
     expect(seconds.realm).toEqual(whole.nextState.realm);
@@ -303,7 +304,7 @@ it('216组境界×本源×衰朽×重伤×天象边界分批逐微一致', () =>
             for (const n of [1, 17, 582, 400, 800, 1800]) {
               const r = applyTimeTick(split, n);
               split = r.nextState;
-              sum += r.summary.cultivationGainedMicro;
+              sum += legacyCultivationAmount(r.summary.cultivationGainedMicro);
             }
             expect(sum).toBe(whole.summary.cultivationGainedMicro);
             expect(split.realm).toEqual(whole.nextState.realm);
@@ -322,7 +323,7 @@ it('高龄跨潮汐边界整天与86400次逐秒结算同额、年龄不积累�
   for (let i = 0; i < 86400; i++) {
     const r = applyTimeTick(split, 1);
     split = r.nextState;
-    sum += r.summary.cultivationGainedMicro;
+    sum += legacyCultivationAmount(r.summary.cultivationGainedMicro);
   }
   expect(sum).toBe(whole.summary.cultivationGainedMicro);
   expect(split.age).toBe(whole.nextState.age);

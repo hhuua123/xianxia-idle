@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, SKILLS, getEquipmentSaleBlock,
-  getItemConfig, type InventoryEntry, type PlayerState,
+  getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
 } from '@xianxia/shared';
 import { GameNumber, SealButton, floatText } from '../game';
 import { useGameStore } from '../../stores/gameStore';
@@ -114,7 +114,8 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const breakthrough = BREAKTHROUGH_PILLS.some((pill) =>
     item.id === pill.id || item.id === pill.id + CRAFTING_CONFIG.patternedSuffix
   );
-  const usablePill = item.category === 'pill' && !breakthrough;
+  const paused = isInsightPillPaused(player, item.id);
+  const usablePill = item.category === 'pill' && !breakthrough && !paused;
   const artwork = getInventoryArtwork(item);
 
   const useItem = () => {
@@ -146,7 +147,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
       <div className="inventory-artwork" data-small-art={artwork === item.icon}>
         <Artwork key={artwork + item.icon} src={artwork} fallback={item.icon} />
       </div>
-      <p className="inventory-description">{item.description}</p>
+      <p className="inventory-description">{paused ? '悟道丹用途调整中，暂不可服用。已持有的丹药仍保留。' : item.description}</p>
       <p className="inventory-hint">
         持有 <GameNumber value={entry.quantity} />
         {compare && !sellBlock && <> · 单件售价 <GameNumber value={item.sellPrice} suffix=" 灵石" /></>}

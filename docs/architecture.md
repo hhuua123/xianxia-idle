@@ -43,7 +43,7 @@ xianxia-idle/
 │       ├── config/             # 数据驱动静态 JSON（境界/门派/功法/丹药/秘境/设施）
 │       ├── types/              # PlayerState, ActionLog, SyncPayload, CombatTypes
 │       ├── engine/
-│       │   ├── tickEngine.ts   # 确定性时间推演（修为/灵气/洞府/寿元/24h封顶）
+│       │   ├── tickEngine.ts   # 确定性时间推演（新版修为全时段，其他收益保留旧预算）
 │       │   ├── breakthrough.ts # 自动破小层、破中阶、渡劫与历劫保底计算
 │       │   ├── combatEngine.ts # 轻策略回合战斗引擎 + CombatRuleHook 扩展口
 │       │   ├── economy.ts      # 洞府配平、原石切石、精炼、装备强化继承
@@ -78,18 +78,18 @@ xianxia-idle/
 
 ### 4.1 同步触发时机（低频省流量）
 
-1. **登录 / 切回前台**：拉取服务端最新存档与 `serverNow`，结算离线收益（上限 24 小时）。
+1. **登录 / 切回前台**：拉取服务端最新存档与 `serverNow`，结算离线收益（新版修为及状态时钟走满，其他收益保留首 24 小时窗口）。
 2. **静默心跳**：在线期间每 **5–10 分钟** 自动上报一次积攒的操作队列。
 3. **关键高价值事务（立即同步）**：大境界渡劫、消耗破境丹/延寿丹、叛门、坊市大额交易、原石精炼、秘境 Boss 结算、玩家点击“手动保存”。
 4. **平时 0 请求**：每 5 秒打坐涨修为、聚灵阵涨灵气、洞府 10 秒倒计时全部在前端基于 `lastSyncServerTime` 本地推演渲染。
 
 ### 4.2 服务端防作弊验算流程（核心链路）
 
-当客户端提交 `POST /api/sync`（携带 `baseVersion`、`clientActions[]`）：
+当客户端提交 `POST /api/sync`（携带 `baseVersion`、`actions[]` 及新版能力标记 `clientNumericVersion`）：
 
 1. **分布式锁与版本号校验**：对 `userId` 加 Redis 锁，校验 `baseVersion === dbSave.version`，防止并发双花（例如双开设备同时卖同一件装备或重复吃丹药）。
-2. **权威时间差计算**：使用服务端时间 `deltaSec = min(NOW() - dbSave.lastSyncAt, 86400)`（强制 24 小时封顶，彻底免疫修改手机/电脑本地时间）。
-3. **确定性离线/挂机推演**：服务端直接调用 `packages/shared/engine/tickEngine.ts`，基于 `dbSave.state` 和 `deltaSec` 算出合法的修为、灵气、洞府资源与寿元变化，生成 `expectedState`。
+2. **权威时间和版本**：V3 启用后，缺少客户端能力标记或不兼容先返回 426。服务端按固定生效时刻切片，旧时段保留旧规则。新版修为按权威毫秒走满，其他收益按整个请求共享首 24 小时。
+3. **确定性离线/挂机推演**：服务端直接调用 `packages/shared/engine/tickEngine.ts`，基于 `dbSave.state` 与权威时间算出合法的修为、灵气、洞府资源与寿元变化，生成 `expectedState`。
 4. **确定性随机数与操作重放**：
    - 所有涉及概率的操作（渡劫成功率、原石切石出灵髓、炼丹出丹纹、秘境遭遇）均在服务端使用**服务端私有种子 + 操作序号（Deterministic PRNG）**生成结果，禁止客户端上报“我渡劫成功了”或“我爆了金装”。
    - 逐条重放 `clientActions`（如分配灵仆、升级灵根、穿戴装备），每步经由 `validator.ts` 校验前置条件与资源非负。

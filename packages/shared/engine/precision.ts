@@ -1,18 +1,11 @@
 /**
- * 定点存储契约：1 点修为/灵石保留 57600 微单位以兼容历史存档和资源接口。
- * T4.4 起修为与灵石余额必须是完整点数，只有洞府材料允许微单位余量。
- * 修炼每满 5 整秒才结算，轮内努力由 tickEngine 独立累计；每轮收益向下取整。
- * 调用方先以 accumulateWholeSeconds 累计整数毫秒，不丢失未满秒/未满轮时间。
- * 年龄、重伤、衰朽、Buff 和天象边界按同一秒轴分段，整批和整数分批一致。
+ * Denominations for JSON state. V3 cultivation uses canonical micro strings and
+ * may retain a fractional micro separately. Other resource scales stay as before.
  */
-
 import { TIME, type RealmConfig } from './config';
 
-/**
- * 修为定点刻度（数据驱动派生）：
- * 1 点修为 = realSecondsPerGameYear × 8 微修为（7200 × 8 = 57600）。
- */
-export const CULTIVATION_MICROS_PER_POINT: number = TIME.realSecondsPerGameYear * 8;
+/** Fixed denomination for every cultivation numeric version. */
+export const CULTIVATION_MICROS_PER_POINT: number = 57_600;
 
 /** 微修为 → 点（仅用于展示层换算，不参与引擎判定） */
 export function cultivationPoints(micros: number): number {

@@ -1,3 +1,4 @@
+import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import type { PlayerState } from '../types/player';
 import { CYCLE_CONFIG, getWorldCycleStatus } from './cycleConfig';
 import { validEventState } from './eventState';
@@ -12,6 +13,7 @@ export function buyTianchuanFairItem(state: PlayerState, itemId: string) {
     good = CYCLE_CONFIG.fairItems.find((g) => g.itemId === itemId);
   if (status.type !== 'tianchuan_fair') return rejectAction(state, 'fair_not_open');
   if (!good) return rejectAction(state, 'unknown_fair_item');
+  if (isInsightPillPaused(state, itemId)) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   const count =
     state.fairPurchases.cycleId === status.cycleId
       ? (state.fairPurchases.counts[itemId] ?? 0)

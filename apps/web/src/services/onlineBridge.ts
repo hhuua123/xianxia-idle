@@ -2,7 +2,12 @@ import {
   announceBreakthrough,
   announceTribulationFailure,
 } from './breakthroughPresentation';
-import { getInventoryPillCounts, SYNC_HEARTBEAT_POLL_MS, TIME } from '@xianxia/shared';
+import {
+  getInventoryPillCounts,
+  isCultivationAmount,
+  SYNC_HEARTBEAT_POLL_MS,
+  TIME,
+} from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { syncClient, type SyncClient } from './syncClient';
 export function startOnlineSync(client: SyncClient = syncClient) {
@@ -26,32 +31,23 @@ export function startOnlineSync(client: SyncClient = syncClient) {
             }
           : {}),
       });
-      if (
-        response?.actionResults.some((value) => {
-          if (!value || typeof value !== 'object' || !('kind' in value)) return false;
-          return (
-            value.kind === 'mid-stage' ||
-            (['realm-instant', 'realm-tribulation'].includes(String(value.kind)) &&
-              'success' in value &&
-              value.success === true)
-          );
-        })
-      )
-        announceBreakthrough(before, player);
       if (response) {
         for (const result of response.actionResults) {
-          if (
-            result &&
-            typeof result === 'object' &&
-            'kind' in result &&
-            result.kind === 'realm-tribulation' &&
-            'success' in result &&
-            result.success === false &&
-            'consumedCultivationMicro' in result &&
-            typeof result.consumedCultivationMicro === 'number'
-          ) {
-            announceTribulationFailure(player, result.consumedCultivationMicro);
+          if (!result || typeof result !== 'object' || !('kind' in result)) continue;
+          const value = 'consumedCultivationMicro' in result ? result.consumedCultivationMicro : undefined;
+          let amount: number | string | undefined;
+          if (player.numericVersion === 3) {
+            if (isCultivationAmount(value)) amount = value;
+          } else if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+            amount = value;
           }
+          if (result.kind === 'mid-stage' ||
+              ((result.kind === 'realm-instant' || result.kind === 'realm-tribulation') &&
+                'success' in result && result.success === true))
+            announceBreakthrough(before, player, amount);
+          if (result.kind === 'realm-tribulation' && 'success' in result &&
+              result.success === false && amount !== undefined)
+            announceTribulationFailure(player, amount);
         }
         window.dispatchEvent(new CustomEvent('xianxia-sync-results', { detail: response }));
       }

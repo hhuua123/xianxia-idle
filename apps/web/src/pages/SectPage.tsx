@@ -628,6 +628,8 @@ function SectTask({
         </dl>
       </>
     );
+  if (building === 'practice' && task === '聆听讲道' && player.numericVersion === 3)
+    return <p className="sect-intro">讲道的修为收益调整中，暂不可聆听，也不会消耗次数。</p>;
   if (building === 'practice')
     return task === '宗门闭关' ? (
       <>

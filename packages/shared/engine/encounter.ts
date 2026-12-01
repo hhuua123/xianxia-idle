@@ -1,5 +1,7 @@
 import { cultivationRewardMicro } from './numeric';
 import { grantCultivation } from './cultivation';
+import { CULTIVATION_SOURCE_PAUSED } from './cultivationPolicy';
+import { rejectAction, succeedAction } from './action';
 /** T1.3：固定五小时一遇；满队列丢弃当期事件且序号推进，不补发积压。
  * 奖励为固定配置值，seed 保留为服务端随机契约并严格校验，本期不随机放大奖励。
  * Buff 单槽覆盖刷新，不叠乘；整数剩余秒数由 tick 扣除。 */
@@ -14,8 +16,7 @@ import {
 } from './configValidate';
 import { clonePlayerState } from './state';
 import { isValidRngKeyPart } from './prng';
-import { CULTIVATION_MICROS_PER_POINT, unitsToMicros, expPerLayerMicro } from './precision';
-import { getRealmConfig } from './config';
+import { unitsToMicros } from './precision';
 import type { PlayerState, ResourceId } from '../types/player';
 
 export interface EncounterReward {
@@ -97,9 +98,36 @@ export function validateEncounters(raw: unknown) {
   );
   if (entries.length < 8 || new Set(entries.map((e) => e.id)).size !== entries.length)
     fail('至少8条且ID唯一');
+  if (!entries.some((entry) => entry.choices.some(hasResourceReward))) fail('至少一条奇遇包含资源奖励');
   return deepFreeze({ intervalSeconds, maxPending, entries });
 }
 export const ENCOUNTERS = validateEncounters(file);
+function hasResourceReward(choice: EncounterConfig['choices'][number]) {
+  return Object.keys(choice.reward.resources ?? {}).length > 0;
+}
+const availableEntries = ENCOUNTERS.entries.filter((entry) => entry.choices.some(hasResourceReward));
+
+export function isEncounterChoiceAvailable(state: Pick<PlayerState, 'numericVersion'>, choice: EncounterConfig['choices'][number]) {
+  return state.numericVersion !== 3 || hasResourceReward(choice);
+}
+export function canDismissEncounter(state: Pick<PlayerState, 'numericVersion'>, config: EncounterConfig) {
+  return config.choices.every((choice) => !isEncounterChoiceAvailable(state, choice));
+}
+export function dismissEncounter(state: PlayerState, encounterInstanceId: number) {
+  const pending = state.encounter.pending.find((entry) => entry.instanceId === encounterInstanceId);
+  if (!pending) return rejectAction(state, 'encounter_not_pending');
+  const config = ENCOUNTERS.entries.find((entry) => entry.id === pending.encounterId);
+  if (!config || !canDismissEncounter(state, config))
+    return rejectAction(state, 'encounter_cannot_dismiss');
+  const next = clonePlayerState(state);
+  next.encounter.pending = next.encounter.pending.filter((entry) => entry.instanceId !== encounterInstanceId);
+  return succeedAction(next, {
+    encounterInstanceId,
+    encounterId: pending.encounterId,
+    resultText: '此段见闻已了结，本次没有奖励。',
+    dismissed: true,
+  });
+}
 export function advanceEncounters(state: PlayerState, seconds: number) {
   const encounter = {
     ...state.encounter,
@@ -111,6 +139,7 @@ export function advanceEncounters(state: PlayerState, seconds: number) {
   const due =
     Math.floor(after / ENCOUNTERS.intervalSeconds) -
     Math.floor(before / ENCOUNTERS.intervalSeconds);
+  const entries = state.numericVersion === 3 ? availableEntries : ENCOUNTERS.entries;
   let added = 0;
   for (let i = 0; i < due; i += 1) {
     encounter.triggerCount += 1;
@@ -118,7 +147,7 @@ export function advanceEncounters(state: PlayerState, seconds: number) {
     const id = encounter.triggerCount;
     encounter.pending.push({
       instanceId: id,
-      encounterId: ENCOUNTERS.entries[(id - 1) % ENCOUNTERS.entries.length].id,
+      encounterId: entries[(id - 1) % entries.length].id,
       triggeredAtElapsedSeconds:
         (Math.floor(before / ENCOUNTERS.intervalSeconds) + i + 1) * ENCOUNTERS.intervalSeconds,
     });
@@ -147,9 +176,10 @@ export function resolveEncounterChoice(
   if (!pending) return reject('encounter_not_pending');
   const config = ENCOUNTERS.entries.find((e) => e.id === pending.encounterId);
   if (!config) return reject('unknown_encounter');
-  const choice = config.choices[choiceIndex],
-    initial = clonePlayerState(state);
-  let next = initial;
+  const choice = config.choices[choiceIndex];
+  if (!isEncounterChoiceAvailable(state, choice)) return reject(CULTIVATION_SOURCE_PAUSED);
+  const legacy = state.numericVersion !== 3;
+  let next = clonePlayerState(state);
   const resourcesGainedMicro: Partial<Record<ResourceId, number>> = {};
   for (const key of Object.keys(choice.reward.resources ?? {}) as ResourceId[]) {
     const gain = unitsToMicros(choice.reward.resources![key]!);
@@ -157,17 +187,20 @@ export function resolveEncounterChoice(
     next.resources[key] += gain;
     resourcesGainedMicro[key] = gain;
   }
-  const granted = grantCultivation(
-    next,
-    cultivationRewardMicro(next, choice.reward.cultivationPoints ?? 0),
-  );
-  next = granted.nextState;
-  const { cultivationGainedMicro, layersAdvanced } = granted;
-  if (choice.reward.buff)
-    next.cultivationBuff = {
-      efficiencyRate: choice.reward.buff.efficiencyRate,
-      remainingSeconds: choice.reward.buff.durationSeconds,
-    };
+  let cultivationGainedMicro = 0;
+  let layersAdvanced = 0;
+  if (legacy) {
+    const granted = grantCultivation(
+      next,
+      cultivationRewardMicro(next, choice.reward.cultivationPoints ?? 0),
+    );
+    ({ nextState: next, cultivationGainedMicro, layersAdvanced } = granted);
+    if (choice.reward.buff)
+      next.cultivationBuff = {
+        efficiencyRate: choice.reward.buff.efficiencyRate,
+        remainingSeconds: choice.reward.buff.durationSeconds,
+      };
+  }
   next.encounter.pending = next.encounter.pending.filter(
     (p) => p.instanceId !== encounterInstanceId,
   );
@@ -176,11 +209,12 @@ export function resolveEncounterChoice(
     nextState: next,
     reason: undefined,
     detail: {
-      resultText: choice.resultText,
+      encounterInstanceId,
+      resultText: legacy ? choice.resultText : '已收取此段机缘中的资源。',
       resourcesGainedMicro,
       cultivationGainedMicro,
       layersAdvanced,
-      buff: choice.reward.buff,
+      buff: legacy ? choice.reward.buff : undefined,
     },
   };
 }

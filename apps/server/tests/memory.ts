@@ -5,6 +5,7 @@ import type {
   SaveRecord,
   UserRecord,
   Audit,
+  CultivationBackup,
 } from '../src/services/storage';
 export class MemoryStorage implements Storage {
   users = new Map<string, UserRecord>();
@@ -12,6 +13,13 @@ export class MemoryStorage implements Storage {
   flags: { userId: string; reason: string; detail: unknown }[] = [];
   logs: Audit[] = [];
   snapshots: SaveRecord[] = [];
+  cultivationBackups = new Map<string, CultivationBackup>();
+  private activatedCultivationAt: number | null = null;
+  async cultivationEffectiveAt(proposedAt?: number) {
+    if (this.activatedCultivationAt === null && proposedAt !== undefined)
+      this.activatedCultivationAt = proposedAt;
+    return this.activatedCultivationAt;
+  }
   async createUser(
     username: string,
     passwordHash: string,
@@ -39,8 +47,13 @@ export class MemoryStorage implements Storage {
     save: SaveRecord,
     logs: Audit[],
     snapshotReason: string | null,
+    cultivationBackup?: CultivationBackup,
   ) {
     if (this.saves.get(save.userId)?.version !== expectedVersion) return false;
+    if (cultivationBackup) {
+      if (this.cultivationBackups.has(save.userId)) throw new Error('Duplicate cultivation migration');
+      this.cultivationBackups.set(save.userId, structuredClone(cultivationBackup));
+    }
     this.saves.set(save.userId, structuredClone(save));
     this.logs.push(...structuredClone(logs));
     if (snapshotReason) this.snapshots.push(structuredClone(save));

@@ -230,7 +230,7 @@ for (const retry of [false, true]) {
     expect(pending.version).toBe(before.version);
     expect(pending.pendingActions).toHaveLength(5);
     expect(pending.pendingActions.every((action) => action.kind === 'assign')).toBe(true);
-    const payload = { baseVersion: before.version, actions: pending.pendingActions };
+    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientNumericVersion: 3 };
     await expect.poll(() => requests).toEqual([payload]);
     release();
 

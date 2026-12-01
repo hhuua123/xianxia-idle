@@ -3,16 +3,23 @@ import { formatGameNumber } from '../../utils/formatNumber';
 import { useState, type CSSProperties } from 'react';
 import {
   getCultivationPerRound,
+  getCultivationProgress,
   getCultivationStorageCap,
+  CULTIVATION_ROUND_MS,
   TIME,
   gameAgeSeconds,
   type PlayerState,
 } from '@xianxia/shared';
 import { JadeProgressBar } from './JadeProgressBar';
+import {
+  cultivationPointsToMicro,
+  exactCultivationMicro,
+  formatCultivationMicro,
+} from '../../lib/cultivationPresentation';
 function Round({ player }: { player: PlayerState }) {
   const [start] = useState(player.cultivationRoundProgressSec);
   const rate = getCultivationPerRound(player);
-  const capped = player.realm.cultivationMicro >= getCultivationStorageCap(player);
+  const capped = BigInt(player.realm.cultivationMicro) >= BigInt(getCultivationStorageCap(player));
   return (
     <div
       className={`cultivation-round-progress ${capped ? 'is-capped' : ''}`}
@@ -36,6 +43,24 @@ function Round({ player }: { player: PlayerState }) {
   );
 }
 export function CultivationRoundBar({ player }: { player: PlayerState }) {
+  if (player.numericVersion === 3) {
+    const progress = getCultivationProgress(player);
+    const base = cultivationPointsToMicro(progress.basePerRoundPoints);
+    const effective = progress.effectivePerRoundMicro;
+    return (
+      <div className="cultivation-round-progress is-precise">
+        <JadeProgressBar
+          label={`修炼中 · ${CULTIVATION_ROUND_MS / 1000}秒一轮`}
+          valueText={`有效 +${formatCultivationMicro(effective)} / 轮`}
+          valueTitle={`当前有效产率 +${exactCultivationMicro(effective)} / 轮`}
+          ratio={progress.phaseMs / CULTIVATION_ROUND_MS}
+        />
+        <p className="cultivation-base-rate" title={`基础产率 +${exactCultivationMicro(base)} / 轮`}>
+          基础 +{formatCultivationMicro(base)} / 轮
+        </p>
+      </div>
+    );
+  }
   const round = Math.floor(
     (gameAgeSeconds(player.age) - player.cultivationRoundProgressSec) /
       TIME.cultivationRoundSeconds,

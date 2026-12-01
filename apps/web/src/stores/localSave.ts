@@ -76,6 +76,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   const candidate = {
     ...normalized,
     ...lobbyIdentityDefaults(raw as Partial<PlayerState>),
+    realm: {...normalized.realm, cultivationMicro: normalized.numericVersion === 3 ? 0 : normalized.realm.cultivationMicro},
     cultivationBuff: null,
     fairPurchases: createInitialFairPurchases(),
     trials: createInitialTrials(),
@@ -119,8 +120,8 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
       p.realm.layer > realm.layersPerPeriod ||
       !integer(p.realm.periodIndex) ||
       p.realm.periodIndex >= realm.periodNames.length ||
-      !integer(p.realm.cultivationMicro) ||
-      p.realm.cultivationMicro > getCultivationStorageCap(p)
+      (p.numericVersion !== 3 &&
+       (!integer(p.realm.cultivationMicro) || p.realm.cultivationMicro > getCultivationStorageCap(p)))
     )
       return false;
     if (
@@ -202,11 +203,19 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
   }
 }
 let preserveUnreadableSave = false;
-export function readLocalSave(): { save?: LocalSave; error?: string } {
+export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave; error?: string } {
   try {
     const value = localStorage.getItem(LOCAL_SAVE_KEY);
     if (!value) return {};
     let raw: unknown = JSON.parse(value);
+    const originalPlayer = record(raw) && record(raw.player) ? raw.player : null;
+    const originalV1 = originalPlayer &&
+      (originalPlayer.numericVersion === undefined || originalPlayer.numericVersion === 1) &&
+      record(originalPlayer.realm) && integer(originalPlayer.realm.cultivationMicro) &&
+      record(originalPlayer.resources) && integer(originalPlayer.resources.spiritStone)
+      ? {version:originalPlayer.numericVersion, balance:originalPlayer.realm.cultivationMicro,
+        stones:originalPlayer.resources.spiritStone}
+      : null;
     if (
       record(raw) &&
       [1, 2, 3, 4, 5, 6].includes(raw.schemaVersion as number) &&
@@ -404,11 +413,13 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       : undefined;
     if (
       !record(raw) ||
-      ![1, 2, 3, 4, 5, 6, 7].includes(raw.schemaVersion as number) ||
+      ![1, 2, 3, 4, 5, 6, 7, 8].includes(raw.schemaVersion as number) ||
       !validLocalPlayer(player) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
       raw.pendingMs >= 1000 ||
+      (player.numericVersion === 3 && raw.pendingMs !== 0) ||
+      (raw.schemaVersion === 8 && player.numericVersion !== 3) ||
       !integer(raw.devNonce) ||
       raw.devNonce > 4294967295 ||
       (raw.schemaVersion === 1 &&
@@ -435,12 +446,23 @@ export function readLocalSave(): { save?: LocalSave; error?: string } {
       !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v6`)
     )
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v6`, value);
-    if (raw.schemaVersion !== 7 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v7`))
+    if (Number(raw.schemaVersion) < 7 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v7`))
       localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v7`, value);
+    if (originalV1 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`))
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`, value);
+    // Hydrate other historical fields normally, but feed the original denomination
+    // into a direct V1→V3 cutover to retain the exact source amount in its ledger.
+    const cutoverPlayer = preserveV1ForCutover && originalV1
+      ? Object.assign(player, {
+        numericVersion:originalV1.version,
+        realm:{...player.realm,cultivationMicro:originalV1.balance},
+        resources:{...player.resources,spiritStone:originalV1.stones},
+      })
+      : player;
     preserveUnreadableSave = false;
     return {
       save: {
-        player,
+        player:cutoverPlayer,
         savedAtMs: raw.savedAtMs,
         pendingMs: raw.pendingMs,
         devNonce: raw.devNonce,
@@ -461,7 +483,15 @@ export function writeLocalSave(save: LocalSave): string | null {
   if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
   try {
     const { pills: _legacyProjection, ...persisted } = save;
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: 7, ...persisted }));
+    const isV3 = save.player.numericVersion === 3;
+    if (isV3) {
+      if (!validNumericState(save.player) || save.pendingMs !== 0) throw new Error('Invalid cultivation save');
+      const prior = localStorage.getItem(LOCAL_SAVE_KEY);
+      const backupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-v3`;
+      if (prior && !localStorage.getItem(backupKey) && JSON.parse(prior).player?.numericVersion !== 3)
+        localStorage.setItem(backupKey, prior);
+    }
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: isV3 ? 8 : 7, ...persisted }));
     return null;
   } catch {
     return '本地保存失败，请检查浏览器存储空间与隐私设置，当前进度仍在内存中。';

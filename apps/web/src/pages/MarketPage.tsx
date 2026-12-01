@@ -434,7 +434,7 @@ function Shelf({
                       ))}
                     </p>
                   ) : (
-                    <p>{item.description}</p>
+                    <p>{offer.paused ? '悟道丹用途调整中，暂停售卖。' : item.description}</p>
                   )}
                 </div>
               </div>
@@ -445,7 +445,7 @@ function Shelf({
                   aria-label={`购入${item.name}`}
                   onClick={() => run({ type: 'buy', locationId, itemId: item.id })}
                 >
-                  购入
+                  {offer.paused ? '暂停售卖' : '购入'}
                 </SealButton>
               </div>
             </li>

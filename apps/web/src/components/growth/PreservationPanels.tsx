@@ -90,47 +90,53 @@ export function PillWorkshop() {
           </SealButton>
         ))}
       </div>
-      <div className="growth-plan">
-        <h3>{plan.recipe.name}</h3>
-        <SealBadge variant="ink">需{getRealmConfig(plan.recipe.realmId).name}</SealBadge>
-        <ul>
-          {plan.recipe.materials.map((m) => (
-            <li key={m.materialId}>
-              {CRAFTING_CONFIG.materials.find((x) => x.id === m.materialId)?.name}{' '}
-              <GameNumber value={m.quantity} /> · 持有{' '}
-              <GameNumber value={getMaterialAmount(p, m.materialId)} />
-            </li>
-          ))}
-        </ul>
-        <p>
-          成丹率 {(plan.successRate * 100).toFixed(0)}% · 成丹后丹纹率{' '}
-          {(plan.patternedChance * 100).toFixed(0)}%
-        </p>
-        <p
-          className="sect-intro"
-          title={`每炉丹纹概率 ${(plan.successRate * plan.patternedChance * 100).toFixed(1)}%`}
-        >
-          每炉丹纹概率约 {Math.round(plan.successRate * plan.patternedChance * 100)}%
-        </p>
-      </div>
-      <div className="map-action-row">
-        <SealButton
-          variant={fire ? 'jade' : 'ink'}
-          aria-pressed={fire}
-          disabled={!hasSectWorkshop(p)}
-          onClick={() => setFire((v) => !v)}
-        >
-          宗门地火 · {fire ? '启用' : '停用'}
-        </SealButton>
-        <SealButton
-          variant="gold"
-          disabled={!plan.available}
-          onClick={() => run({ type: 'craft', recipeId, useSectFire: fire })}
-        >
-          开炉炼丹
-        </SealButton>
-      </div>
-      <Notice text={notice} />
+      {plan.paused ? (
+        <p className="sect-intro">悟道丹用途调整中，暂不可炼制。已备材料仍保留。</p>
+      ) : (
+        <>
+          <div className="growth-plan">
+            <h3>{plan.recipe.name}</h3>
+            <SealBadge variant="ink">需{getRealmConfig(plan.recipe.realmId).name}</SealBadge>
+            <ul>
+              {plan.recipe.materials.map((m) => (
+                <li key={m.materialId}>
+                  {CRAFTING_CONFIG.materials.find((x) => x.id === m.materialId)?.name}{' '}
+                  <GameNumber value={m.quantity} /> · 持有{' '}
+                  <GameNumber value={getMaterialAmount(p, m.materialId)} />
+                </li>
+              ))}
+            </ul>
+            <p>
+              成丹率 {(plan.successRate * 100).toFixed(0)}% · 成丹后丹纹率{' '}
+              {(plan.patternedChance * 100).toFixed(0)}%
+            </p>
+            <p
+              className="sect-intro"
+              title={`每炉丹纹概率 ${(plan.successRate * plan.patternedChance * 100).toFixed(1)}%`}
+            >
+              每炉丹纹概率约 {Math.round(plan.successRate * plan.patternedChance * 100)}%
+            </p>
+          </div>
+          <div className="map-action-row">
+            <SealButton
+              variant={fire ? 'jade' : 'ink'}
+              aria-pressed={fire}
+              disabled={!hasSectWorkshop(p)}
+              onClick={() => setFire((v) => !v)}
+            >
+              宗门地火 · {fire ? '启用' : '停用'}
+            </SealButton>
+            <SealButton
+              variant="gold"
+              disabled={!plan.available}
+              onClick={() => run({ type: 'craft', recipeId, useSectFire: fire })}
+            >
+              开炉炼丹
+            </SealButton>
+          </div>
+          <Notice text={notice} />
+        </>
+      )}
     </ScrollCard>
   );
 }

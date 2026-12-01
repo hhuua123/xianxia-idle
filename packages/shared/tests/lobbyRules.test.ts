@@ -1,3 +1,4 @@
+import { legacyCultivationAmount } from '../engine/cultivationMoney';
 import { expect, it } from 'vitest';
 import * as g from '../index';
 const seed = { keyLow: 1, keyHigh: 2 };
@@ -25,7 +26,7 @@ it('封顶前后的分批结算、自动小层晋升与单次结算一致', () =
   for (let i = 0; i < 144; i++) {
     const r = g.applyTimeTick(split, 600);
     split = r.nextState;
-    applied += r.summary.cultivationAppliedMicro;
+    applied += legacyCultivationAmount(r.summary.cultivationAppliedMicro);
   }
   expect(split.realm).toEqual(whole.nextState.realm);
   expect(applied).toBe(whole.summary.cultivationAppliedMicro);

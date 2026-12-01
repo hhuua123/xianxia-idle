@@ -11,6 +11,7 @@
  */
 
 import realmsFile from '../config/realms.json';
+import legacyRealmsFile from '../config/legacyRealms.json';
 import pillsFile from '../config/pills.json';
 import type { RealmId } from '../types/player';
 import {
@@ -512,6 +513,12 @@ export function validatePillsFile(raw: unknown, realms: RealmsFileShape): PillsF
 // ---------------------------------------------------------------------------
 
 const VALIDATED_REALMS: RealmsFileShape = validateRealmsFile(realmsFile);
+const FROZEN_LEGACY_REALMS = validateRealmsFile(legacyRealmsFile).realms;
+export function getLegacyRealmConfig(id: RealmId): RealmConfig {
+  const realm = FROZEN_LEGACY_REALMS.find((entry) => entry.id === id);
+  if (!realm) throw new Error('Invalid legacy realm');
+  return realm;
+}
 const VALIDATED_PILLS: PillsFileShape = validatePillsFile(pillsFile, VALIDATED_REALMS);
 
 /** 时间换算常量（前端首页与服务端 /health 均引用此权威值） */

@@ -236,7 +236,7 @@ test('真实 Fastify：免费测定和非首项培养只在权威确认后进入
   release();
   const confirmed=await finish;
   expect(confirmed.status()).toBe(200);
-  expect(payloads).toEqual([{baseVersion:tested.version,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
+  expect(payloads).toEqual([{baseVersion:tested.version,clientNumericVersion:3,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
   const server=await confirmed.json();
   expect(server.actionResults[1]).toMatchObject({element,stageBefore:0,stageAfter:1,qiCost:26});
   await expect(page.getByRole('heading',{name:'✓ 觉醒完成'})).toBeVisible();

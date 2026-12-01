@@ -1,3 +1,4 @@
+import { legacyCultivationAmount } from '../engine/cultivationMoney';
 import { expect, it } from 'vitest';
 import {
   attemptRealmBreakthrough,
@@ -34,7 +35,7 @@ it.each([
     consumedCultivationMicro: (balance - remaining) * M,
   });
   expect(r.nextState.realm.cultivationMicro).toBe(remaining * M);
-  expect(r.nextState.realm.cultivationMicro % M).toBe(0);
+  expect(legacyCultivationAmount(r.nextState.realm.cultivationMicro) % M).toBe(0);
   expect(p.realm.cultivationMicro).toBe(balance * M);
 });
 it('金丹门槛前一整点仍然拒绝，不误扣余额', () => {

@@ -90,7 +90,7 @@ for (const [width, height] of [[375, 667], [1280, 800]]) {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const realm = page.locator('[data-stat=realm] strong');
-    await expect(realm).toHaveText('元婴初期·前期 第 2 层');
+    await expect(realm).toHaveText('元婴·前期 第 2 层');
     const realmBounds = (await realm.boundingBox())!;
     const ageBounds = (await page.locator('[data-stat=age] span').boundingBox())!;
     expect(ageBounds.y - (realmBounds.y + realmBounds.height)).toBeGreaterThanOrEqual(3);

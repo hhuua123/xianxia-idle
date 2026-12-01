@@ -1,3 +1,4 @@
+import { legacyCultivationAmount } from './cultivationMoney';
 import { migrateMapProgress } from './mapMigration';
 import {
   migrateNumericState,
@@ -234,6 +235,14 @@ export function clonePlayerState(state: PlayerState): PlayerState {
   return {
     ...state,
     ...lobbyIdentityDefaults(state),
+    ...(state.cultivationV3 ? { cultivationV3: {
+      ...state.cultivationV3, ledger: {...state.cultivationV3.ledger},
+      remainder: {...state.cultivationV3.remainder},
+      migration: {...state.cultivationV3.migration,
+        initialRemainder: {...state.cultivationV3.migration.initialRemainder},
+        cultivationBuff: state.cultivationV3.migration.cultivationBuff
+          ? {...state.cultivationV3.migration.cultivationBuff} : null},
+    }} : {}),
     commerce: { ...state.commerce, defeatedGolems: [...state.commerce.defeatedGolems] },
     fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
     trials: {
@@ -301,7 +310,8 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     },
     realm: {
       ...state.realm,
-      cultivationMicro: wholeCultivationMicro(state.realm.cultivationMicro),
+      cultivationMicro: state.numericVersion === 3
+        ? state.realm.cultivationMicro : wholeCultivationMicro(legacyCultivationAmount(state.realm.cultivationMicro)),
     },
     lifespan: { ...state.lifespan },
     injury: { ...state.injury },

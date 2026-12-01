@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   computeCombatStats,
-  cultivationPoints,
   getRealmConfig,
   getRealmNodeStatus,
   getVisibleRealmNodes,
@@ -24,6 +23,7 @@ import { fmtPercent } from '../../lib/format';
 import { SealButton } from './SealButton';
 import { GameBackButton } from './GameBackButton';
 import { realmDisplayName } from '../shell';
+import { exactCultivationMicro, formatCultivationMicro } from '../../lib/cultivationPresentation';
 import './tribulation.css';
 
 const STORY = [
@@ -59,6 +59,7 @@ function Success({ event }: { event: BreakthroughPresentation }) {
   ].filter(Boolean);
   const tribulation =
     event.major && !!getRealmConfig(event.before.realm.realmId).tribulation;
+  const remaining = event.after.realm.cultivationMicro;
   return (
     <>
       <span className="tribulation-seal" aria-hidden="true">
@@ -76,6 +77,18 @@ function Success({ event }: { event: BreakthroughPresentation }) {
         </strong>
         {newLife > oldLife && <> · +{newLife - oldLife} 岁</>}
       </p>
+      {event.after.numericVersion === 3 && event.spentCultivationMicro !== undefined && (
+        <p>
+          本关扣除{' '}
+          <span title={exactCultivationMicro(event.spentCultivationMicro)}>
+            {formatCultivationMicro(event.spentCultivationMicro)}
+          </span>
+          {' · 结余 '}
+          <strong title={exactCultivationMicro(remaining)}>
+            {formatCultivationMicro(remaining)}
+          </strong>
+        </p>
+      )}
       <dl className="tribulation-stats">
         {(['health', 'attack', 'spirit', 'speed'] as const).map((id, i) => (
           <div key={id}>
@@ -102,6 +115,7 @@ function Success({ event }: { event: BreakthroughPresentation }) {
 
 function Failure({ result }: { result: TribulationFailure }) {
   const gained = result.after.breakthroughFailCount <= TRIBULATION.maxFailBonusStacks;
+  const remaining = result.after.realm.cultivationMicro;
   return (
     <>
       <span className="tribulation-seal" aria-hidden="true">
@@ -110,10 +124,18 @@ function Failure({ result }: { result: TribulationFailure }) {
       <h1>渡劫受挫 · 道体受损</h1>
       <p>
         修为扣除{' '}
-        <strong>
-          <GameNumber value={cultivationPoints(result.lostCultivationMicro)} />
+        <strong title={exactCultivationMicro(result.lostCultivationMicro)}>
+          {formatCultivationMicro(result.lostCultivationMicro)}
         </strong>
       </p>
+      {result.after.numericVersion === 3 && (
+        <p>
+          剩余修为{' '}
+          <strong title={exactCultivationMicro(remaining)}>
+            {formatCultivationMicro(remaining)}
+          </strong>
+        </p>
+      )}
       <p className="tribulation-note">已陷入重伤，静养期间修炼速度减半。</p>
       <p className="tribulation-pity">
         {gained

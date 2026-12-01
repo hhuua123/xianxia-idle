@@ -1,3 +1,4 @@
+import { formatEncounterReceipt } from '../lib/encounterPresentation';
 import { formatGameNumber } from '../utils/formatNumber';
 import {
   planCaveAssignments,
@@ -114,12 +115,15 @@ import {
   type GameActionResult,
   applyTimeTick,
   accumulateWholeSeconds,
+  applyCultivationTime,
+  settleCultivationCutover,
   assignServants,
   autoBalanceFood,
   applyCavePreset,
   refineRawOre,
   resourceUnits,
   resolveEncounterChoice,
+  dismissEncounter,
   upgradeCaveFacility,
   useLongevityPill,
   BREAKTHROUGH_PILLS,
@@ -144,18 +148,13 @@ import {
   type TickSummary,
 } from '@xianxia/shared';
 
+// A standalone install activates only for an explicitly configured build. Cloud
+// projection always follows the last server-confirmed state, never this instant.
+const localCutoverMs = Date.parse(import.meta.env.VITE_CULTIVATION_BALANCE_EFFECTIVE_AT ?? '');
+
 /** 本地占位密钥（Phase 4 由服务端私有密钥替代） */
 const DEV_KEY_LOW = 0x1a2b3c4d;
 const DEV_KEY_HIGH = 0x5e6f7081;
-
-const RESOURCE_LABELS: Record<string, string> = {
-  food: '灵粮',
-  wood: '灵木',
-  iron: '玄铁',
-  herb: '灵草',
-  rawOre: '原石',
-  spiritStone: '灵石',
-};
 
 /** 灵根元素 ID → 中文名（展示文案用，不裸拼 ID） */
 const ELEMENT_NAMES: Record<ElementId, string> = SPIRIT_ELEMENTS.reduce(
@@ -202,6 +201,7 @@ export interface ActionFeedback {
   message: string;
 }
 const ACTION_MESSAGES: Record<string, string> = {
+  cultivation_source_paused: '旧修为收益调整中，此操作暂不可用',
   invalid_duty: '差事无效，请重新选择',
   duty_active: '已有差事，请通过管理差事调整',
   duty_inactive: '当前没有差事',
@@ -395,7 +395,7 @@ interface GameStore {
     pending?: boolean;
     detail?: NonNullable<ReturnType<typeof refineRawOre>['detail']>;
   };
-  chooseEncounter: (id: number, choice: number) => string;
+  chooseEncounter: (id: number, choice: number | null) => ActionFeedback;
   grantPills: () => void;
   takeLongevity: () => string;
   lastSummary: TickSummary | null;
@@ -650,7 +650,7 @@ export const useGameStore = create<GameStore>()(
             realmId: realm,
             periodIndex: 0,
             layer: 1,
-            cultivationMicro: 0,
+            cultivationMicro: p.numericVersion === 3 ? p.realm.cultivationMicro : 0,
           };
           p.lifespan.base = getRealmConfig(realm).baseLifespan;
         }
@@ -760,7 +760,7 @@ export const useGameStore = create<GameStore>()(
             realmId: 'foundation',
             periodIndex: 0,
             layer: 1,
-            cultivationMicro: 0,
+            cultivationMicro: p.numericVersion === 3 ? p.realm.cultivationMicro : 0,
           };
           p.lifespan.base = getRealmConfig('foundation').baseLifespan;
         }
@@ -1057,7 +1057,7 @@ export const useGameStore = create<GameStore>()(
             realmId: 'qi',
             periodIndex: 0,
             layer: 1,
-            cultivationMicro: 0,
+            cultivationMicro: player.numericVersion === 3 ? player.realm.cultivationMicro : 0,
           };
           player.lifespan.base = getRealmConfig('qi').baseLifespan;
         }
@@ -1076,8 +1076,9 @@ export const useGameStore = create<GameStore>()(
       pills: {},
       initialize: () => {
         if (get().booted) return;
-        const loaded = readLocalSave();
-        const now = Date.now(); // Phase 1 本地演示时间；Phase 4 替换成服务端时间锚点。
+        const now = Date.now();
+        const cutoverReady = Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && now >= localCutoverMs;
+        const loaded = readLocalSave(cutoverReady);
         if (loaded.save) {
           set({
             player: loaded.save.player,
@@ -1108,11 +1109,17 @@ export const useGameStore = create<GameStore>()(
         }
         const current = get();
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
-        const elapsed = accumulateWholeSeconds(
-          current.pendingMs,
-          nowMs - current.clockAtMs,
-        );
-        const result = applyTimeTick(current.player, elapsed.wholeSeconds);
+        const deltaMs = nowMs - current.clockAtMs;
+        const elapsed = accumulateWholeSeconds(current.pendingMs, deltaMs);
+        const migrateLocal = !syncClient.isOnline() && current.player.numericVersion !== 3 &&
+          Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && nowMs >= localCutoverMs;
+        const result = current.player.numericVersion === 3
+          ? applyCultivationTime(current.player, deltaMs)
+          : migrateLocal
+            ? settleCultivationCutover(current.player, deltaMs,
+                Math.min(deltaMs, Math.max(0, localCutoverMs - current.clockAtMs)),
+                current.pendingMs, localCutoverMs)
+            : applyTimeTick(current.player, elapsed.wholeSeconds);
         result.nextState = applyDailyStaminaReset(
           result.nextState,
           getMapDayKey(Math.floor(nowMs / 1000)),
@@ -1124,7 +1131,7 @@ export const useGameStore = create<GameStore>()(
               : result.nextState,
           lastSummary: result.summary,
           clockAtMs: nowMs,
-          pendingMs: elapsed.pendingMilliseconds,
+          pendingMs: result.nextState.numericVersion === 3 ? 0 : elapsed.pendingMilliseconds,
           ...(elapsed.wholeSeconds >= 7200 ? { offlineSummary: result.summary } : {}),
         });
       },
@@ -1246,31 +1253,25 @@ export const useGameStore = create<GameStore>()(
         return { ok: true, message: '原石精炼完成', detail: result.detail };
       },
       chooseEncounter: (id, choice) => {
-        const online = syncClient.queue({
-          kind: 'encounter',
-          instanceId: id,
-          choiceIndex: choice,
-        });
-        if (online) return online.message;
+        const command = choice === null
+          ? { kind: 'dismissEncounter', instanceId: id }
+          : { kind: 'encounter', instanceId: id, choiceIndex: choice };
+        const online = syncClient.queue(command);
+        if (online) return online;
         get().advanceClock(Date.now());
-        const result = resolveEncounterChoice(get().player, id, choice, DEV_KEY_LOW);
-        if (!result.ok || !result.detail) return '机缘已处理或选择无效，请重新查看';
+        const player = get().player;
+        const result = choice === null
+          ? dismissEncounter(player, id)
+          : resolveEncounterChoice(player, id, choice, DEV_KEY_LOW);
+        if (!result.ok || !result.detail) {
+          return {
+            ok: false,
+            message: ACTION_MESSAGES[result.reason ?? ''] ?? '机缘已处理或选择无效，请重新查看',
+          };
+        }
         set({ player: result.nextState });
         get().saveLocal();
-        const detail = result.detail;
-        const gains = Object.entries(detail.resourcesGainedMicro).map(
-          ([key, value]) =>
-            `${RESOURCE_LABELS[key]} +${formatGameNumber(resourceUnits(value))}`,
-        );
-        if (detail.cultivationGainedMicro)
-          gains.push(
-            `修为 +${formatGameNumber(detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT)}`,
-          );
-        if (detail.buff)
-          gains.push(
-            `修炼效率 ×${detail.buff.efficiencyRate}，持续 ${detail.buff.durationSeconds / 60} 分钟（覆盖刷新）`,
-          );
-        return `${detail.resultText} ${gains.length ? gains.join('；') : '当前修为已满，收益封存。'}`;
+        return { ok: true, message: formatEncounterReceipt(result.detail) };
       },
       grantPills: () => {
         if (syncClient.isOnline()) return;
@@ -1425,7 +1426,7 @@ export const useGameStore = create<GameStore>()(
         }
         set({ player: result.nextState });
         get().saveLocal();
-        announceBreakthrough(player, result.nextState);
+        announceBreakthrough(player, result.nextState, result.detail?.consumedCultivationMicro);
         return { ok: true, message: '气机圆满，破境成功' };
       },
 
@@ -1482,7 +1483,7 @@ export const useGameStore = create<GameStore>()(
           (detail.kind === 'realm-instant' ||
             (detail.kind === 'realm-tribulation' && detail.success))
         )
-          announceBreakthrough(player, finalPlayer);
+          announceBreakthrough(player, finalPlayer, detail.consumedCultivationMicro);
         if (detail?.kind === 'realm-tribulation' && !detail.success)
           announceTribulationFailure(finalPlayer, detail.consumedCultivationMicro);
         if (detail?.kind === 'realm-instant') {

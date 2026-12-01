@@ -17,6 +17,7 @@ model User {
   logs         ActionLog[]
   flags        AntiCheatFlag[]
   snapshots    SaveSnapshot[]
+  cultivationMigration CultivationMigration?
 
   @@map("users")
 }
@@ -73,4 +74,23 @@ model SaveSnapshot {
 
   @@unique([userId, version])
   @@map("save_snapshots")
+}
+
+
+// One global rule activation. A restart, disabled environment flag or changed deployment
+// value must never reactivate the prior economy.
+model CultivationEconomy {
+  id          Int      @id
+  effectiveAt DateTime
+
+  @@map("cultivation_economy")
+}
+
+model CultivationMigration {
+  userId         String @id
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  backupJson     Json   @db.JsonB
+  migratedVersion Int
+
+  @@map("cultivation_migrations")
 }

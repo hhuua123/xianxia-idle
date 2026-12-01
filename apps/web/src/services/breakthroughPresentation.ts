@@ -5,11 +5,11 @@ export const TRIBULATION_UNRESOLVED_EVENT = 'xianxia-tribulation-unresolved';
 export const TRIBULATION_FAILURE_EVENT = 'xianxia-tribulation-failure';
 export interface TribulationFailure {
   after: PlayerState;
-  lostCultivationMicro: number;
+  lostCultivationMicro: number | string;
 }
 export function announceTribulationFailure(
   after: PlayerState,
-  lostCultivationMicro: number,
+  lostCultivationMicro: number | string,
 ) {
   window.dispatchEvent(
     new CustomEvent<TribulationFailure>(TRIBULATION_FAILURE_EVENT, {
@@ -21,9 +21,12 @@ export interface BreakthroughPresentation {
   before: PlayerState;
   after: PlayerState;
   major: boolean;
+  spentCultivationMicro?: number | string;
 }
 /** Presentation only. Called after successful local settlement or authoritative replay. */
-export function announceBreakthrough(before: PlayerState, after: PlayerState) {
+export function announceBreakthrough(
+  before: PlayerState, after: PlayerState, spentCultivationMicro?: number | string,
+) {
   const major =
     REALMS.findIndex((r) => r.id === after.realm.realmId) >
     REALMS.findIndex((r) => r.id === before.realm.realmId);
@@ -37,7 +40,7 @@ export function announceBreakthrough(before: PlayerState, after: PlayerState) {
     return;
   window.dispatchEvent(
     new CustomEvent<BreakthroughPresentation>(BREAKTHROUGH_EVENT, {
-      detail: { before, after, major },
+      detail: { before, after, major, spentCultivationMicro },
     }),
   );
 }

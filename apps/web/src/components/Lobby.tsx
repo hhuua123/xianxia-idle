@@ -6,7 +6,7 @@ import {
   SECT_RANKS,
   getSectConfig,
   getCultivationStorageCap,
-  cultivationPoints,
+  getCultivationProgress,
   resourceUnits,
 } from '@xianxia/shared';
 import { useGameStore, type TabId } from '../stores/gameStore';
@@ -16,6 +16,7 @@ import { ScrollModal, SealButton } from './game';
 import { AuthModal } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
 import { syncClient } from '../services/syncClient';
+import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
 export const LOBBY_ENTRIES: {
   id: TabId;
   name: string;
@@ -73,8 +74,23 @@ export function Lobby() {
     [notice, setNotice] = useState('');
   const sect = player.sect.currentSectId && getSectConfig(player.sect.currentSectId),
     cap = player.lifespan.base + player.lifespan.bonusYears;
-  const cultivation = cultivationPoints(player.realm.cultivationMicro);
-  const cultivationCap = cultivationPoints(getCultivationStorageCap(player));
+  const cultivation = getCultivationProgress(player);
+  const balance = cultivation.balanceMicro;
+  const modern = player.numericVersion === 3;
+  const threshold = modern
+    ? cultivation.nextCostMicro
+    : getCultivationStorageCap(player).toString();
+  let cultivationHint: string | undefined;
+  if (modern) {
+    cultivationHint = '余额 / 本层晋升所需';
+    if (threshold === null) cultivationHint = '已至川国之巅 · 修为继续积存';
+    else if (cultivation.manual === 'realm' && cultivation.ready)
+      cultivationHint = '大境界待突破 · 修为继续积存';
+  } else if (threshold !== null && BigInt(balance) * 10n >= 9n * BigInt(threshold)) {
+    cultivationHint = BigInt(balance) >= BigInt(threshold)
+      ? '修为已蓄满，请尽快破境'
+      : '修为将蓄满，请尽快破境';
+  }
   const stones = resourceUnits(player.resources.spiritStone);
   const resources = [
     ['spiritQi', '灵气储备', 'stat_spirit_qi.svg', player.spiritQi],
@@ -108,14 +124,11 @@ export function Lobby() {
         id: 'cultivation',
         name: '修为',
         icon: 'stat_cultivation.png',
-        tooltip: `${fmtInt(cultivation)} / ${fmtInt(cultivationCap)}`,
-        value: `${formatGameNumber(cultivation)} / ${formatGameNumber(cultivationCap)}`,
-        hint:
-          cultivation >= cultivationCap * 0.9
-            ? cultivation >= cultivationCap
-              ? '修为已蓄满，请尽快破境'
-              : '修为将蓄满，请尽快破境'
-            : undefined,
+        tooltip: threshold === null ? exactCultivationMicro(balance)
+          : `${exactCultivationMicro(balance)} / ${exactCultivationMicro(threshold)}`,
+        value: threshold === null ? formatCultivationMicro(balance)
+          : `${formatCultivationMicro(balance)} / ${formatCultivationMicro(threshold)}`,
+        hint: cultivationHint,
       },
     ],
     resources.map(([id, name, icon, value]) => ({
