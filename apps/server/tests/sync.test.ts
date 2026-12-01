@@ -600,3 +600,28 @@ it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客�
   });
   expect(battle.body).not.toContain(save.rngSeed);
 });
+
+it('温养回执保持动作索引、实例和真实消耗，重复请求无法再次入账', async () => {
+  const save = await db.getSave(userId);
+  save.state.realm.realmId='foundation';
+  save.state.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
+  save.state.resources.iron=g.unitsToMicros(100);
+  save.state=g.addItem(save.state,'gift_sword',2).nextState;
+  db.saves.set(userId,save);
+  const ids=save.state.inventory.map((entry)=>entry.instanceId);
+  const actions=[
+    {kind:'preset',id:'balanced'},
+    {kind:'growth',command:{type:'artifact',instanceIds:[...ids].reverse(),iron:10}},
+  ];
+  const result=await sync({baseVersion:1,actions});
+  expect(result.statusCode).toBe(200);
+  expect(result.json().actionResults[1]).toEqual({
+    kind:'artifact-feed',instanceIds:ids,iron:10,experience:40,
+    beforeExperience:0,afterExperience:40,beforeLevel:1,level:1,
+  });
+  expect(result.json().state.natalArtifact).toMatchObject({unlocked:true,level:1,experience:40});
+  expect(result.json().state.resources.iron).toBe(g.unitsToMicros(90));
+  expect((await sync({baseVersion:1,actions})).statusCode).toBe(409);
+  expect((await sync({baseVersion:2,actions})).statusCode).toBe(422);
+  expect((await db.getSave(userId)).state.natalArtifact.experience).toBe(40);
+});

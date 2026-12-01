@@ -1,0 +1,62 @@
+{
+  "empty": {
+    "health": 112,
+    "attack": 14,
+    "spirit": 30,
+    "qiRecovery": 4,
+    "physicalResist": 4,
+    "magicResist": 4,
+    "crit": 5,
+    "accuracy": 90,
+    "critResist": 2,
+    "evade": 4,
+    "speed": 10,
+    "power": 1932,
+    "decaying": false
+  },
+  "equipped": {
+    "health": 1430.0000000000002,
+    "attack": 170.3,
+    "spirit": 354.50000000000006,
+    "qiRecovery": 47.7,
+    "physicalResist": 58.2,
+    "magicResist": 49.2,
+    "crit": 6.5,
+    "accuracy": 106.60000000000002,
+    "critResist": 2.3600000000000003,
+    "evade": 5.32,
+    "speed": 119.00000000000001,
+    "power": 11246,
+    "decaying": false
+  },
+  "active": {
+    "health": 1470.0000000000002,
+    "attack": 174.3,
+    "spirit": 362.50000000000006,
+    "qiRecovery": 47.7,
+    "physicalResist": 58.2,
+    "magicResist": 49.2,
+    "crit": 6.5,
+    "accuracy": 106.60000000000002,
+    "critResist": 2.3600000000000003,
+    "evade": 5.32,
+    "speed": 119.00000000000001,
+    "power": 11406,
+    "decaying": false
+  },
+  "decayed": {
+    "health": 367.50000000000006,
+    "attack": 43.575,
+    "spirit": 90.62500000000001,
+    "qiRecovery": 11.925,
+    "physicalResist": 14.55,
+    "magicResist": 12.3,
+    "crit": 1.625,
+    "accuracy": 26.650000000000006,
+    "critResist": 0.5900000000000001,
+    "evade": 1.33,
+    "speed": 29.750000000000004,
+    "power": 2851,
+    "decaying": true
+  }
+}
