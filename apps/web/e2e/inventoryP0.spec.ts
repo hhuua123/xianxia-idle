@@ -1,0 +1,336 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { test, expect, type Page } from '@playwright/test';
+import * as sharedModule from '@xianxia/shared';
+import type { PlayerState } from '@xianxia/shared';
+import { navigateTo, toggleTheme } from './lobbyHelpers';
+
+const shared = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
+const { addItem, createInitialPlayerState, equipGear, getItemConfig, getRealmConfig, unitsToMicros } = shared;
+const btn = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const workspace = (page: Page) => page.getByRole('region', { name: '纳戒藏物' });
+const compare = (page: Page) => page.getByRole('region', { name: '同部位比较' });
+const review = (page: Page) => page.getByRole('dialog', { name: '出售装备 · 请核对' });
+const rows = (page: Page) => page.locator('.inventory-list li');
+const category = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: '纳戒分类' }).getByRole('button', { name: new RegExp(`^${name}`) });
+const show = (page: Page, itemId: string) => btn(page, `查看${getItemConfig(itemId)!.name}`);
+async function capture(page: Page, name: string) {
+  const dir = process.env.INV_P0_EVIDENCE_DIR;
+  if (!dir) return;
+  mkdirSync(dir, { recursive: true });
+  await page.locator('[data-inventory-art]').evaluateAll(async (images) => {
+    await Promise.allSettled(images.map((image) => (image as HTMLImageElement).decode()));
+  });
+  await page.screenshot({ path: join(dir, `${name}.png`), animations: 'disabled' });
+}
+function stock() {
+  let state = createInitialPlayerState();
+  state.realm.realmId = 'qi';
+  state.lifespan.base = getRealmConfig('qi').baseLifespan;
+  state.resources.spiritStone = unitsToMicros(124550);
+  for (const [id, quantity] of [
+    ['plain_armor', 1], ['gift_armor', 1], ['gift_sword', 2], ['gift_saber', 1],
+    ['baiyushan_blade', 1], ['zixiaodi_blade', 1], ['moyingu_blade', 1], ['jieyuan_blade', 1],
+    ['plain_helm', 1], ['plain_ring', 1], ['gift_boots', 1], ['plain_necklace', 1],
+    ['longevity_qi', 2], ['healing_pill', 2], ['book_focus', 1], ['low_herb', 800],
+    ['longevity_yuanying:patterned', 1],
+    ['ore_fragment', 79], ['gift_beast', 1], ['dajin_token', 1],
+  ] as const) {
+    const result = addItem(state, id, quantity);
+    if (!result.ok) throw new Error(result.reason);
+    state = result.nextState;
+  }
+  state = equipGear(state, 1).nextState;
+  state.equipmentSlots.armor!.enhanceLevel = 2;
+  state.inventory.find((entry) => entry.instanceId === 4)!.locked = true;
+  state.inventory.find((entry) => entry.itemId === 'zixiaodi_blade')!.enhanceLevel = 2;
+  return state;
+}
+async function seed(page: Page, player: PlayerState) {
+  await page.addInitScript((state) => {
+    if (localStorage.getItem('xianxia-local-save-v1')) return;
+    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
+      schemaVersion: 7, player: state, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1,
+    }));
+  }, player);
+}
+async function saved(page: Page): Promise<PlayerState> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+}
+
+for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080]]) {
+  test(`纳戒 ${width}×${height} 实屏布局、对比与按实例筛选复核`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await seed(page, stock());
+    await page.goto('/');
+    const mobile = width === 375;
+    if (width === 1280) {
+      await navigateTo(page, '内视');
+      await btn(page, '纳戒').click();
+    } else await navigateTo(page, '纳戒');
+    await expect(workspace(page)).toBeVisible();
+    await expect(rows(page)).toHaveCount(12);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const firstRow = (await rows(page).first().boundingBox())!;
+    expect(firstRow.height).toBeGreaterThanOrEqual(48);
+    expect(firstRow.height).toBeLessThanOrEqual(52);
+    expect((await rows(page).first().locator('img').boundingBox())?.width).toBe(40);
+    await show(page, 'gift_armor').click();
+    await expect(compare(page)).toContainText('素制护甲 +2');
+    await expect(compare(page)).toContainText('旧装归为 +0');
+    await expect(page.locator('[data-inventory-art]')).toHaveCount(1);
+    await expect(page.locator('[data-inventory-art]')).toHaveAttribute('src', '/assets/inventory/detail_armor.webp');
+    const image = (await page.locator('[data-inventory-art]').boundingBox())!;
+    expect(image.x).toBeGreaterThanOrEqual(0);
+    expect(image.x + image.width).toBeLessThanOrEqual(width);
+    if (mobile) {
+      await expect(page.getByRole('dialog', { name: '白色护体甲' })).toBeVisible();
+      await capture(page, '375-light-compare');
+      await page.keyboard.press('Escape');
+      await expect(show(page, 'gift_armor')).toBeFocused();
+      await capture(page, '375-light-list');
+    } else {
+      await expect(page.locator('.inventory-dock .inventory-detail')).toBeVisible();
+      await capture(page, `${width}-light-compare`);
+    }
+    if (width === 375 || width === 1366) {
+      await toggleTheme(page);
+      await expect(page.locator('html')).toHaveClass(/dark/);
+      if (mobile) {
+        await capture(page, '375-dark-list');
+        await show(page, 'gift_armor').click();
+      }
+      await capture(page, `${width}-dark-compare`);
+      if (mobile) await btn(page, '关闭详情').click();
+    }
+    if (mobile) {
+      await category(page, '丹药').click();
+      await show(page, 'longevity_yuanying:patterned').click();
+      await expect(page.getByRole('dialog', { name: '丹纹极品元婴阶延寿丹' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await btn(page, '关闭详情').click();
+      await category(page, '装备法宝').click();
+    }
+
+    await btn(page, '批量出售装备').click();
+    await page.getByRole('checkbox', { name: '勾选 白色飞剑 #3' }).check();
+    await expect(page.getByRole('checkbox', { name: '勾选 白色飞剑 #4' })).toBeDisabled();
+    await page.getByLabel('排序').selectOption('price');
+    await expect(page.getByRole('checkbox', { name: '勾选 白色飞剑 #3' })).toBeChecked();
+    await btn(page, '筛选').click();
+    const filter = page.getByRole('dialog', { name: '筛选藏物' });
+    await filter.getByRole('combobox', { name: '部位' }).selectOption('weapon');
+    await filter.getByRole('checkbox', { name: '凡品' }).check();
+    await filter.getByRole('checkbox', { name: '未锁定' }).check();
+    await expect(filter.getByText(/符合条件/)).toContainText('2 条');
+    if (width === 1366) await capture(page, '1366-dark-filter');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('checkbox', { name: '勾选 白色飞剑 #3' })).toBeChecked();
+    await btn(page, '筛选').click();
+    await filter.getByRole('combobox', { name: '部位' }).selectOption('weapon');
+    await filter.getByRole('checkbox', { name: '凡品' }).check();
+    await filter.getByRole('button', { name: '应用筛选' }).click();
+    await expect(btn(page, '复核出售')).toBeDisabled();
+    await expect(page.getByRole('status').filter({hasText:'条件已更新'})).toBeVisible();
+    await btn(page, '选中全部可售 2 件').click();
+    await btn(page, '复核出售').click();
+    await expect(review(page)).toContainText('共 2 件');
+    await expect(review(page).getByRole('heading')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(review(page)).toBeVisible();
+    if (width === 1366 || mobile) await capture(page, `${width}-dark-review`);
+    await page.keyboard.press('Escape');
+    await expect(btn(page, '复核出售')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(btn(page, '批量出售装备')).toBeVisible();
+    await page.getByRole('searchbox', { name: '名称搜索' }).fill('不存在的藏物');
+    await btn(page, '搜索').click();
+    await expect(workspace(page)).toContainText('当前条件下没有藏物');
+    if (width === 1366) await capture(page, '1366-dark-empty-result');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('main', { name: '四象大厅' })).toBeVisible();
+  });
+}
+
+test('五分类真实服丹、研习、契约、材料锁定，以及空分类/全部强化保护', async ({ page }) => {
+  await page.setViewportSize({ width:1280, height:800 });
+  await seed(page, stock());
+  await page.goto('/');
+  await navigateTo(page, '纳戒');
+  await category(page, '丹药').click();
+  await show(page, 'healing_pill').click();
+  await btn(page, '服用丹药').click();
+  await expect(page.getByRole('status')).toContainText('当前没有需要疗愈的伤势');
+  expect((await saved(page)).inventory.find((entry) => entry.itemId === 'healing_pill')?.quantity).toBe(2);
+  await show(page, 'longevity_qi').click();
+  await btn(page, '服用丹药').click();
+  expect((await saved(page)).lifespan.bonusYears).toBeGreaterThan(0);
+  await category(page, '功法图纸').click();
+  await show(page, 'book_focus').click();
+  await btn(page, '研习秘籍').click();
+  expect((await saved(page)).skills.learned.focus?.level).toBe(1);
+  await expect(workspace(page)).toContainText('此类尚无藏物');
+  await category(page, '材料原石').click();
+  await show(page, 'low_herb').click();
+  await btn(page, '锁定物品').click();
+  expect((await saved(page)).inventory.find((entry) => entry.itemId === 'low_herb')).toMatchObject({locked:true,quantity:800});
+  await category(page, '奇物信物').click();
+  await show(page, 'gift_beast').click();
+  await btn(page, '契约灵兽').click();
+  expect((await saved(page)).companions.owned).toHaveLength(1);
+  await category(page, '装备法宝').click();
+  await btn(page, '筛选').click();
+  await page.getByRole('checkbox', { name:'已强化' }).check();
+  await btn(page, '应用筛选').click();
+  await expect(rows(page)).toHaveCount(1);
+  await expect(btn(page, '批量出售装备')).toBeDisabled();
+  await expect(workspace(page)).toContainText('受保护 1 件');
+});
+
+test('合法500条按完整结果全选，复核移出单件，新掉落及变更不会扩大旧批次', async ({ page }) => {
+  await page.setViewportSize({ width:1280, height:800 });
+  const initial = addItem(createInitialPlayerState(), 'gift_sword', 500).nextState;
+  await seed(page, initial);
+  await page.goto('/');
+  await navigateTo(page, '纳戒');
+  await expect(rows(page)).toHaveCount(500);
+  await expect(workspace(page)).toContainText('500 / 500 条');
+  await btn(page, '批量出售装备').click();
+  await btn(page, '选中全部可售 500 件').click();
+  await btn(page, '复核出售').click();
+  await expect(review(page)).toContainText('共 500 件');
+  await review(page).getByRole('button', {name:'移出 白色飞剑 #1', exact:true}).click();
+  await expect(review(page)).toContainText('共 499 件');
+
+  // Load the same dev module as Vite, so this simulates an intervening engine update
+  // without writing a browser-only state setter into the production application.
+  await page.evaluate(() => {
+    const path = '/src/stores/gameStore.ts';
+    return import(path).then(({ useGameStore }) => {
+      const player: PlayerState = useGameStore.getState().player;
+      const updated = structuredClone(player);
+      updated.inventory = updated.inventory.filter((entry) => entry.instanceId !== 1);
+      updated.inventory.push({instanceId:501,itemId:'gift_sword',quantity:1,locked:false,enhanceLevel:0});
+      updated.inventoryNextId = 502;
+      useGameStore.setState({player:updated});
+    });
+  });
+  await expect(review(page)).toContainText('共 499 件');
+  await expect(review(page).getByText('#501')).toHaveCount(0);
+  await expect(btn(page, '确认出售')).toBeEnabled();
+  await page.evaluate(() => {
+    const path = '/src/stores/gameStore.ts';
+    return import(path).then(({ useGameStore }) => {
+      const player: PlayerState = useGameStore.getState().player;
+      const updated = structuredClone(player);
+      updated.inventory.find((item) => item.instanceId === 500)!.locked = true;
+      useGameStore.setState({player:updated});
+    });
+  });
+  await expect(review(page)).toContainText('本次确认已失效');
+  await expect(btn(page,'确认出售')).toBeDisabled();
+  await btn(page,'返回调整').click();
+  await expect(btn(page,'复核出售')).toBeDisabled();
+  await expect(btn(page, '有 1 条新入藏 · 刷新清单')).toBeVisible();
+  await expect(page.locator('[data-instance-id="501"]')).toHaveCount(0);
+  await btn(page,'有 1 条新入藏 · 刷新清单').click();
+  await expect(page.locator('[data-instance-id="501"]')).toHaveCount(1);
+});
+
+test('合法换装回包，锁定新装备仍可穿戴，并保留继承级别', async ({ page }) => {
+  let state = stock();
+  state.inventory.find((entry) => entry.itemId === 'gift_armor')!.locked = true;
+  state = equipGear(state, 3).nextState;
+  state.equipmentSlots.weapon!.enhanceLevel = 1;
+  await seed(page, state);
+  await page.goto('/');
+  await navigateTo(page, '纳戒');
+  await show(page, 'plain_helm').click();
+  await expect(compare(page).getByRole('row', { name: /抗暴/ })).toContainText('+2 个百分点');
+  await btn(page, '关闭详情').click();
+  await show(page, 'zixiaodi_blade').click();
+  await expect(compare(page)).toContainText('新旧装备均已强化');
+  await expect(btn(page, '穿戴装备')).toBeDisabled();
+  await btn(page, '关闭详情').click();
+  await show(page,'gift_armor').click();
+  await expect(compare(page)).toContainText('新装继承 +2 强化');
+  await btn(page,'穿戴装备').click();
+  state = await saved(page);
+  expect(state.equipmentSlots.armor).toMatchObject({ itemId:'gift_armor', enhanceLevel: 2, locked:true });
+  expect(state.inventory.find((item) => item.itemId === 'plain_armor')).toMatchObject({ enhanceLevel:0 });
+});
+
+async function logIn(page: Page, account: string) {
+  await page.goto('/');
+  await btn(page, '设置').click();
+  const auth = page.getByRole('dialog', { name:'系统设置' });
+  await auth.getByLabel('账号', { exact:true }).fill(account);
+  await auth.getByLabel('密码', { exact:true }).fill('browser-inventory-password');
+  await auth.getByRole('button', {name:'登录云籍',exact:true}).click();
+  await expect(auth).not.toBeVisible();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+  await navigateTo(page,'纳戒');
+  await expect(rows(page)).toHaveCount(2);
+}
+async function onlineSession(page: Page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!)) as Promise<{
+    version:number; pendingActions:unknown[]; state:PlayerState;
+  }>;
+}
+for (const mode of ['retry','lost'] as const) {
+  test(`在线出售 ${mode}：保留队列与余额，刷新恢复后只结算一次`, async ({ page }) => {
+    await page.setViewportSize({ width:1366, height:768 });
+    await logIn(page, 'browser_inventory_' + mode);
+    const before = await onlineSession(page);
+    const payloads: unknown[] = [];
+    let failing = true;
+    let release!: () => void;
+    const wait = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/api/sync', async (route) => {
+      const payload = route.request().postDataJSON();
+      if (!payload.actions.some((action: {kind:string}) => action.kind === 'sellEquipmentInstances')) return route.continue();
+      payloads.push(payload);
+      if (!failing) return route.continue();
+      await wait;
+      if (mode === 'lost') {
+        const response = await route.fetch();
+        expect(response.status()).toBe(200);
+        expect((await response.json()).actionResults).toEqual([{
+          kind:'equipment-sale', instanceIds:[2], soldCount:1, spiritStoneMicro:unitsToMicros(5),
+        }]);
+        return route.abort();
+      }
+      return route.fulfill({status:503, body:'busy'});
+    });
+    await show(page,'gift_sword').nth(1).click();
+    await btn(page,'出售此件').click();
+    await btn(page,'确认出售').click();
+    await expect(workspace(page).getByRole('status')).toContainText('正在确认出售');
+    await expect(rows(page)).toHaveCount(2);
+    await expect(btn(page,'批量出售装备')).toBeDisabled();
+    expect((await onlineSession(page)).state.resources.spiritStone).toBe(before.state.resources.spiritStone);
+    expect((await onlineSession(page)).version).toBe(before.version);
+    expect(payloads).toHaveLength(1);
+    if (mode === 'retry') await capture(page,'1366-light-pending');
+    release();
+    await expect(btn(page,'重试同步')).toBeVisible();
+    expect((await onlineSession(page)).pendingActions).toEqual([{kind:'sellEquipmentInstances',instanceIds:[2]}]);
+    if (mode === 'retry') await capture(page,'1366-light-503-retry');
+    failing = false;
+    await page.reload();
+    await expect(workspace(page).getByRole('status')).toContainText(mode === 'retry' ? '已售出 1 件' : '权威库存已刷新，请核对');
+    await expect(rows(page)).toHaveCount(1);
+    const after = await onlineSession(page);
+    expect(payloads).toHaveLength(2);
+    expect(payloads[0]).toEqual(payloads[1]);
+    expect(after.pendingActions).toEqual([]);
+    expect(after.version).toBe(before.version + 1);
+    expect(after.state.inventory.map((item) => item.instanceId)).toEqual([1,3]);
+    expect(after.state.resources.spiritStone).toBe(before.state.resources.spiritStone + unitsToMicros(5));
+    if (mode === 'lost') {
+      await expect(workspace(page).getByText(/已售出/)).toHaveCount(0);
+      await capture(page,'1366-light-lost-response');
+    }
+  });
+}

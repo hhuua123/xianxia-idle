@@ -73,15 +73,14 @@ for (const width of [375, 1280]) {
     await button(page, '纳戒').click();
     await button(page, '查看白色飞剑').click();
     await button(page, '锁定物品').click();
-    await button(page, '关闭').click();
-    await expect(button(page, '按品质批量出售')).toBeDisabled();
+    await button(page, '关闭详情').click();
+    await expect(button(page, '批量出售装备')).toBeDisabled();
     await page.reload();
     await button(page, '查看白色飞剑').click();
     await expect(button(page, '解锁物品')).toBeVisible();
     await button(page, '解锁物品').click();
-    await button(page, '关闭').click();
-    await button(page, '按品质批量出售').click();
-    await expect(page.getByRole('dialog', { name: '出售藏物 · 请核对' })).toContainText(
+    await button(page, '出售此件').click();
+    await expect(page.getByRole('dialog', { name: '出售装备 · 请核对' })).toContainText(
       '共 1 件',
     );
     await button(page, '确认出售').click();
@@ -165,10 +164,10 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).sect.currentSectId).toBe('badao');
   });
 }
-test('纳戒五分页、五品质及全分页批量出售保留锁定物品', async ({ page }) => {
+test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品和其他四类', async ({ page }) => {
   let player = ready();
   for (const [id, n] of [
-    ['gift_sword', 1],
+    ['gift_sword', 2],
     ['healing_pill', 3],
     ['manual_breath', 2],
     ['low_herb', 3],
@@ -187,21 +186,23 @@ test('纳戒五分页、五品质及全分页批量出售保留锁定物品', as
       .getByRole('button', { name: new RegExp(`^${name}`) })
       .filter({ visible: true })
       .click();
-    await expect(page.locator('.inventory-slot').first()).toBeVisible();
+    await expect(page.locator('.inventory-row').first()).toBeVisible();
   }
+  await page.getByRole('button', { name: /^装备法宝/ }).click();
+  await button(page, '筛选').click();
+  const filters = page.getByRole('dialog', { name: '筛选藏物' });
   for (const quality of ['凡品', '良品', '上品', '珍品', '灵品'])
-    await button(page, quality).click();
-  await button(page, '按品质批量出售').click();
-  await expect(page.getByRole('dialog', { name: '出售藏物 · 请核对' })).toContainText(
-    '共 11 件',
-  );
+    await filters.getByRole('checkbox', { name: quality }).check();
+  await filters.getByRole('button', { name: '应用筛选' }).click();
+  await button(page, '批量出售装备').click();
+  await button(page, '选中全部可售 1 件').click();
+  await button(page, '复核出售').click();
+  await expect(page.getByRole('dialog', { name: '出售装备 · 请核对' })).toContainText('共 1 件');
   await button(page, '确认出售').click();
   const after = await saved(page);
-  expect(after.inventory).toHaveLength(1);
+  expect(after.inventory).toEqual(player.inventory.filter((i) => i.instanceId !== 2));
   expect(after.inventory[0].locked).toBe(true);
-  expect(after.resources.spiritStone - player.resources.spiritStone).toBe(
-    unitsToMicros(110),
-  );
+  expect(after.resources.spiritStone - player.resources.spiritStone).toBe(unitsToMicros(5));
   await page.reload();
   expect((await saved(page)).inventory).toEqual(after.inventory);
 });
@@ -232,7 +233,7 @@ test('晋升内门后可每日讲道，修为与领取记录真实入账', async
 });
 
 for (const sect of SECTS) {
-  test(`${sect.name}赠礼终身一次：出售、免费消仇、刷新后重入`, async ({ page }) => {
+  test(`${sect.name}赠礼终身一次：使用赠礼、免费消仇、刷新后重入`, async ({ page }) => {
     const player = ready();
     player.realm.realmId = 'yuanying';
     player.lifespan.base = getRealmConfig('yuanying').baseLifespan;
@@ -243,10 +244,18 @@ for (const sect of SECTS) {
     await button(page, `拜入${sect.name}`).click();
     await navigateTo(page, '内视');
     await button(page, '纳戒').click();
-    await button(page, '按品质批量出售').click();
-    await button(page, '确认出售').click();
+    if (sect.id === 'yuling') {
+      await page.getByRole('button', { name: /^奇物信物/ }).click();
+      await button(page, '查看白色灵兽契约').click();
+      await button(page, '契约灵兽').click();
+      expect((await saved(page)).companions.owned).toHaveLength(1);
+    } else {
+      await button(page, `查看${sect.starterGiftDetail.name}`).click();
+      await button(page, '出售此件').click();
+      await button(page, '确认出售').click();
+    }
     const proceeds = (await saved(page)).resources.spiritStone;
-    expect(proceeds).toBe(unitsToMicros(5));
+    expect(proceeds).toBe(unitsToMicros(sect.id === 'yuling' ? 0 : 5));
     await navigateTo(page, '宗门');
     for (let cycle = 0; cycle < 2; cycle++) {
       await button(page, '门规与去留').click();
@@ -270,6 +279,7 @@ for (const sect of SECTS) {
       const after = await saved(page);
       expect(after.resources.spiritStone).toBe(proceeds);
       expect(after.inventory).toHaveLength(0);
+      if (sect.id === 'yuling') expect(after.companions.owned).toHaveLength(1);
       expect(after.sect.welcomeGiftClaimed).toEqual([sect.id]);
       expect(after.sect.manuals[sect.exclusiveManualId]).toEqual({
         sectId: sect.id,

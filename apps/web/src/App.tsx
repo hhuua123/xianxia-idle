@@ -83,8 +83,8 @@ export default function App() {
       ) : (
         <section
           className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : ''}`}
-          data-inventory-shell={inventoryOpen || undefined}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
+          data-inventory-shell={inventoryOpen || undefined}
         >
           {tab === 'skills' ? (
             <GongfaPage backRef={back} />
@@ -109,7 +109,7 @@ export default function App() {
         </section>
       )}
       <OfflineReport />
-      {import.meta.env.DEV && !online && tab !== 'skills' && <DevDebugger />}
+      {import.meta.env.DEV && !online && tab !== 'skills' && !inventoryOpen && <DevDebugger />}
       <FloatingTextLayer allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay />
     </div>

@@ -38,7 +38,9 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
               <button type="button" className="inventory-row" aria-label={`查看${item.name}`}
                 aria-current={entry.instanceId === activeId ? 'true' : undefined}
                 onClick={() => onView(entry.instanceId)}>
-                <img src={item.icon} alt="" width="40" height="40" loading="lazy" />
+                <span className="inventory-thumbnail">
+                  <img src={item.icon} alt="" width="40" height="40" loading="lazy" />
+                </span>
                 <span className="inventory-row-name">
                   <strong title={item.name}>{item.name}</strong>
                   {gear && <small>{slotName(gear.slot)} · #{entry.instanceId}</small>}

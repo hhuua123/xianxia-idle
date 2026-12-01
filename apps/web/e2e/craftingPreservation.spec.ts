@@ -188,7 +188,7 @@ for (const width of [375, 1280]) {
     await btn(page, '纳戒').click();
     await btn(page, '查看白色玄铁刀').click();
     await btn(page, '锁定物品').click();
-    await btn(page, '关闭').click();
+    await btn(page, '关闭详情').click();
     await page
       .getByRole('navigation', { name: '内视与纳戒' })
       .getByRole('button', { name: '内视', exact: true })

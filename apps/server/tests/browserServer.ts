@@ -9,6 +9,7 @@ import {
   keyedUniform,
   applyTimeTick,
   ENCOUNTERS,
+  addItem,
 } from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
@@ -55,6 +56,12 @@ async function main() {
     await hash('browser-tribulation-password', 4),
     tribulationSave,
   );
+  for (const account of ['browser_inventory_retry', 'browser_inventory_lost']) {
+    const inventorySave = initialSave(Date.now());
+    inventorySave.state = addItem(inventorySave.state, 'gift_sword', 2).nextState;
+    inventorySave.state = addItem(inventorySave.state, 'low_herb', 3).nextState;
+    await storage.createUser(account, await hash('browser-inventory-password', 4), inventorySave);
+  }
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),

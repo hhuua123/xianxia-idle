@@ -493,6 +493,36 @@ it('权威回放原子计入每日探索与扫荡次数，独立日界重置后�
   expect(tomorrow.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 1 });
 });
 
+it('按明确装备实例重放出售、拒绝金额和混入材料，旧版本重试不会重复结算', async () => {
+  const save = await db.getSave(userId);
+  save.state = g.addItem(save.state, 'gift_sword', 2).nextState;
+  save.state = g.addItem(save.state, 'ore_fragment').nextState;
+  db.saves.set(userId, save);
+  const [left, sold, material] = save.state.inventory;
+  const sale = { kind: 'sellEquipmentInstances', instanceIds: [sold.instanceId] };
+  for (const action of [
+    {...sale, spiritStoneMicro: g.unitsToMicros(10000)},
+    {...sale, instanceIds:[sold.instanceId, material.instanceId]},
+  ]) {
+    expect((await sync({baseVersion:1, actions:[action]})).statusCode).toBe(422);
+    expect(await db.getSave(userId)).toEqual(save);
+  }
+  const request = { baseVersion: 1, actions: [sale] };
+  const competing = await Promise.all([sync(request), sync(request)]);
+  const committed = competing.filter((response) => response.statusCode === 200);
+  expect(committed).toHaveLength(1);
+  expect([409, 423]).toContain(competing.find((response) => response !== committed[0])!.statusCode);
+  expect(committed[0].json().actionResults).toEqual([{
+    kind:'equipment-sale', instanceIds:[sold.instanceId], soldCount:1, spiritStoneMicro:g.unitsToMicros(5),
+  }]);
+  const after = await db.getSave(userId);
+  expect(after.state.inventory).toEqual([left, material]);
+  expect(after.state.resources.spiritStone).toBe(save.state.resources.spiritStone + g.unitsToMicros(5));
+  expect((await sync({baseVersion:1, actions:[sale]})).statusCode).toBe(409);
+  expect((await sync({baseVersion:2, actions:[sale]})).statusCode).toBe(422);
+  expect(await db.getSave(userId)).toEqual(after);
+});
+
 it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小时自动暂停', async () => {
   const save = await db.getSave(userId);
   save.state.realm.realmId = 'qi';
@@ -523,31 +553,4 @@ it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小�
   const noDoublePay = await sync({ baseVersion: 4, actions: [] });
   expect(noDoublePay.json().state.sect.contribution).toBe(588);
   expect((await start(5, { type: 'betray' })).json().state.sect.activeDuty).toBeNull();
-});
-
-it('按明确装备实例重放出售、拒绝金额和混入材料，旧版本重试不会重复结算', async () => {
-  const save = await db.getSave(userId);
-  save.state = g.addItem(save.state, 'gift_sword', 2).nextState;
-  save.state = g.addItem(save.state, 'ore_fragment').nextState;
-  db.saves.set(userId, save);
-  const [left, sold, material] = save.state.inventory;
-  const sale = { kind: 'sellEquipmentInstances', instanceIds: [sold.instanceId] };
-  for (const action of [
-    {...sale, spiritStoneMicro: g.unitsToMicros(10000)},
-    {...sale, instanceIds:[sold.instanceId, material.instanceId]},
-  ]) {
-    expect((await sync({baseVersion:1, actions:[action]})).statusCode).toBe(422);
-    expect(await db.getSave(userId)).toEqual(save);
-  }
-  const ok = await sync({baseVersion:1, actions:[sale]});
-  expect(ok.statusCode).toBe(200);
-  expect(ok.json().actionResults).toEqual([{
-    kind:'equipment-sale', instanceIds:[sold.instanceId], soldCount:1, spiritStoneMicro:g.unitsToMicros(5),
-  }]);
-  const after = await db.getSave(userId);
-  expect(after.state.inventory).toEqual([left, material]);
-  expect(after.state.resources.spiritStone).toBe(save.state.resources.spiritStone + g.unitsToMicros(5));
-  expect((await sync({baseVersion:1, actions:[sale]})).statusCode).toBe(409);
-  expect((await sync({baseVersion:2, actions:[sale]})).statusCode).toBe(422);
-  expect(await db.getSave(userId)).toEqual(after);
 });

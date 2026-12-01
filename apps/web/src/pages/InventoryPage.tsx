@@ -135,7 +135,15 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   };
   const changeFilters = (next: InventoryFilters) => {
     setFilterOpen(false);
-    if (JSON.stringify(next) === JSON.stringify(filters)) return;
+    if (
+      next.slot === filters.slot &&
+      next.qualities.length === filters.qualities.length &&
+      next.qualities.every((quality) => filters.qualities.includes(quality)) &&
+      next.locks.length === filters.locks.length &&
+      next.locks.every((lock) => filters.locks.includes(lock)) &&
+      next.enhancements.length === filters.enhancements.length &&
+      next.enhancements.every((enhance) => filters.enhancements.includes(enhance))
+    ) return;
     resetMatching();
     setFilters(next);
   };
@@ -219,7 +227,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
           <div className="inventory-toolbar">
             <h2>{ITEM_CATEGORIES.find(({ id }) => id === category)?.name}</h2>
             <form className="inventory-search" onSubmit={submitSearch}>
-              <input type="search" aria-label="名称搜索" placeholder="搜索物品名称" value={draftQuery}
+              <input type="search" aria-label="名称搜索" placeholder="搜索名称" value={draftQuery}
                 onChange={(event) => {
                   setDraftQuery(event.target.value);
                   if (!event.target.value && query) {
