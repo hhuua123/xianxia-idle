@@ -288,7 +288,7 @@ for (const sect of SECTS) {
 }
 
 for (const width of [375, 1280]) {
-  test(`宗门师承心法直接跳转内视功法配招 ${width}px`, async ({ page }) => {
+  test(`宗门师承心法直接跳转功法配招 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page, joinSect(ready(), 'qingyun').nextState);
     await page.goto('/');
@@ -301,10 +301,7 @@ for (const width of [375, 1280]) {
     await expect(
       page.getByRole('button', { name: '功法配招', exact: true }).filter({ visible: true }),
     ).toHaveAttribute('aria-pressed', 'true');
-    await expect(
-      page.getByRole('heading', { name: '识海与出战', exact: true }),
-    ).toBeVisible();
-    await expect(page.getByRole('heading', { name: '内视', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '功法精研', exact: true })).toBeVisible();
   });
 }
 

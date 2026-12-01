@@ -10,6 +10,7 @@ import {
   applyTimeTick,
   ENCOUNTERS,
   addItem,
+  unitsToMicros,
 } from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
@@ -69,6 +70,14 @@ async function main() {
     inventorySave.state = addItem(inventorySave.state, 'gift_sword', 2).nextState;
     inventorySave.state = addItem(inventorySave.state, 'low_herb', 3).nextState;
     await storage.createUser(account, await hash('browser-inventory-password', 4), inventorySave);
+  }
+  for (const account of ['browser_nurture_retry', 'browser_nurture_lost']) {
+    const nurtureSave = initialSave(Date.now());
+    nurtureSave.state.realm.realmId = 'foundation';
+    nurtureSave.state.lifespan.base = getRealmConfig('foundation').baseLifespan;
+    nurtureSave.state.resources.iron = unitsToMicros(100);
+    nurtureSave.state = addItem(nurtureSave.state, 'gift_sword', 2).nextState;
+    await storage.createUser(account, await hash('browser-nurture-password', 4), nurtureSave);
   }
   const app = await buildApp({
     storage,

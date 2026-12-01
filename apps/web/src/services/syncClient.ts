@@ -4,6 +4,7 @@ import {
   requiresImmediateSync,
   replayAction,
   isEquipmentSaleReceipt,
+  isArtifactFeedReceipt,
   migrateMapProgress,
   migrateSectDuty,
   migrateCommerceState,
@@ -11,6 +12,7 @@ import {
   SYNC_RETRY_MAX_MS,
   type ClientAction,
   type EquipmentSaleReceipt,
+  type ArtifactFeedReceipt,
   type PlayerState,
   type SyncResponse,
 } from '@xianxia/shared';
@@ -39,6 +41,8 @@ export interface SyncView {
   caveAssignmentsPending: boolean;
   equipmentSalePending: readonly number[] | null;
   equipmentSaleOutcome: EquipmentSaleOutcome | null;
+  artifactFeedPending: { instanceIds: readonly number[]; iron: number } | null;
+  artifactFeedOutcome: ArtifactFeedOutcome | null;
   generation: number;
   authenticated: boolean;
   needsReauth: boolean;
@@ -46,6 +50,11 @@ export interface SyncView {
 export type EquipmentSaleOutcome =
   | { kind: 'sold'; receipt: EquipmentSaleReceipt }
   | { kind: 'reselect' | 'unconfirmed' };
+export type ArtifactFeedOutcome =
+  | { kind: 'fed'; receipt: ArtifactFeedReceipt }
+  | { kind: 'reselect' | 'unconfirmed'; message?: string };
+const isArtifactAction = (action: ClientAction) =>
+  action.kind === 'growth' && action.command.type === 'artifact';
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export class SyncClient {
   private session: Session | null = null;
@@ -69,6 +78,8 @@ export class SyncClient {
     caveAssignmentsPending: false,
     equipmentSalePending: null,
     equipmentSaleOutcome: null,
+    artifactFeedPending: null,
+    artifactFeedOutcome: null,
     generation: 0,
     authenticated: false,
     needsReauth: false,
@@ -137,6 +148,7 @@ export class SyncClient {
       ? Math.floor(this.serverEpoch + Math.max(0, this.monotonic() - this.receivedMono))
       : this.clock();
   private notify(patch: Partial<SyncView> = {}) {
+    const pendingFeed = this.session?.pendingActions.find(isArtifactAction);
     this.view = {
       ...this.view,
       online: !!this.session,
@@ -148,7 +160,12 @@ export class SyncClient {
         (action) => action.kind === 'sellEquipmentInstances',
       )?.instanceIds ?? null,
       generation: this.generation,
-      ...(this.view.generation === this.generation ? {} : { equipmentSaleOutcome: null }),
+      artifactFeedPending: pendingFeed?.kind === 'growth' && pendingFeed.command.type === 'artifact'
+        ? { instanceIds: [...pendingFeed.command.instanceIds], iron: pendingFeed.command.iron }
+        : null,
+      ...(this.view.generation === this.generation ? {} : {
+        equipmentSaleOutcome: null, artifactFeedOutcome: null,
+      }),
       ...patch,
     };
     for (const f of this.listeners) f();
@@ -300,6 +317,7 @@ export class SyncClient {
     if (preview) this.ports?.apply(preview);
     this.notify({
       message: '待同步',
+      ...(actions.some(isArtifactAction) ? { artifactFeedOutcome: null } : {}),
       ...(actions.some((action) => action.kind === 'sellEquipmentInstances')
         ? { equipmentSaleOutcome: null }
         : {}),
@@ -320,24 +338,31 @@ export class SyncClient {
     if (!this.session) return Promise.resolve();
     const epoch = this.generation,
       session = this.session,
+      baseVersion = session.version,
+      apiBaseUrl = this.apiBaseUrl,
       sent = [...session.pendingActions];
+    const feedIndex = sent.findIndex(isArtifactAction);
+    const feed = sent[feedIndex];
+    const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
+      ? { ids: new Set(feed.command.instanceIds), iron: feed.command.iron }
+      : null;
     const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
     const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
-    const isCurrent = () => epoch === this.generation && session === this.session;
+    const isCurrent = () => epoch === this.generation && session === this.session && apiBaseUrl === this.apiBaseUrl;
     // 自动冷却按真实请求推进，不能只按最后成功时间判断。人工重试可越过冷却。
     this.nextAutoSyncAt = this.monotonic() + SYNC_INTERVAL_MS;
     this.notify({ busy: true, message: '同步中' });
     this.flight = (async () => {
       let retryAfterMs = 0;
       try {
-        const r = await this.fetcher(`${this.apiBaseUrl}/api/sync`, {
+        const r = await this.fetcher(`${apiBaseUrl}/api/sync`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${session.token}`,
           },
           signal: AbortSignal.timeout(20000),
-          body: JSON.stringify({ baseVersion: session.version, actions: sent }),
+          body: JSON.stringify({ baseVersion, actions: sent }),
         });
         if (!isCurrent()) return;
         if (r.status === 401 || r.status === 403) {
@@ -373,6 +398,18 @@ export class SyncClient {
         )
           throw new Error('服务回执异常，操作已保留');
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
+        let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
+        if (submittedFeed) {
+          const receipt = data.actionResults[feedIndex];
+          artifactFeedOutcome = r.status !== 200
+            ? { kind: 'reselect', message: typeof data.message === 'string' ? data.message : undefined }
+            : data.version === baseVersion + 1 && isArtifactFeedReceipt(receipt) &&
+              receipt.iron === submittedFeed.iron &&
+              receipt.instanceIds.length === submittedFeed.ids.size &&
+              receipt.instanceIds.every((id) => submittedFeed.ids.has(id))
+              ? { kind: 'fed', receipt }
+              : { kind: 'unconfirmed' };
+        }
         if (submittedSaleIds) {
           const receipts = data.actionResults.filter(isEquipmentSaleReceipt);
           const receipt = receipts[0];
@@ -401,6 +438,7 @@ export class SyncClient {
         }
         this.notify({
           ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
+          ...(artifactFeedOutcome ? { artifactFeedOutcome } : {}),
           authenticated: !session.needsReauth,
           needsReauth: !!session.needsReauth,
           message: !persisted

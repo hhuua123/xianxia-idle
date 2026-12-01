@@ -25,7 +25,7 @@ function fixture() {
   let version = 1;
   let responsePendingMs: number | undefined;
   let actionResults: unknown[] = [];
-  let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' = 'ok';
+  let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
     const body = JSON.parse(opts!.body as string);
     requests.push({ url: String(url), body });
@@ -36,6 +36,7 @@ function fixture() {
         version,
       });
     if (mode === 'offline') throw new Error('offline');
+    if (mode === 'expired') return Response.json({}, {status:401});
     const state = { ...createInitialPlayerState(), version: ++version };
     if (mode === 'lost') {
       mode = 'conflict';
@@ -320,4 +321,59 @@ it('丢失回执保持原版本和队列，冲突或422回到权威状态；HTTP
   expect(f.client.queue(action)?.ok).toBe(true);
   await f.client.syncNow();
   expect(f.client.getSnapshot()).toMatchObject({equipmentSalePending:null,equipmentSaleOutcome:{kind:'unconfirmed'}});
+});
+
+const nurture = { kind:'growth', command:{type:'artifact',instanceIds:[2,1],iron:10} };
+const feedReceipt = { kind:'artifact-feed', instanceIds:[1,2],iron:10,experience:40,
+  beforeExperience:0,afterExperience:40,beforeLevel:1,level:1 };
+it('温养匹配精确请求动作位置、ID、玄铁和版本；同形回执与其他账号不串入',async()=>{
+  const f=fixture();
+  await f.client.authenticate('login','hero','password');
+  expect(f.client.queue({kind:'preset',id:'balanced'})?.ok).toBe(true);
+  f.setResults([{},feedReceipt]);
+  const before=f.player;
+  expect(f.client.queue(nurture)).toMatchObject({ok:true,pending:true});
+  expect(f.client.queue(nurture)?.ok).toBe(false);
+  expect(f.player).toBe(before);
+  expect(f.client.getSnapshot().artifactFeedPending).toEqual({instanceIds:[2,1],iron:10});
+  expect(f.client.getSnapshot().artifactFeedOutcome).toBeNull();
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().artifactFeedOutcome).toEqual({kind:'fed',receipt:feedReceipt});
+  expect(f.client.getSnapshot().equipmentSaleOutcome).toBeNull();
+  await f.client.authenticate('login','other','password');
+  expect(f.client.getSnapshot().artifactFeedOutcome).toBeNull();
+  for (const receipt of [{experience:40,level:1},{...feedReceipt,iron:11},{...feedReceipt,instanceIds:[2,3]}]) {
+    f.setResults([receipt,feedReceipt]);
+    expect(f.client.queue(nurture)?.ok).toBe(true);
+    await f.client.syncNow();
+    expect(f.client.getSnapshot().artifactFeedOutcome).toEqual({kind:'unconfirmed'});
+  }
+});
+it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹配回执显示完成',async()=>{
+  const f=fixture();
+  await f.client.authenticate('login','hero','password');
+  f.setMode('lost');
+  f.setResults([feedReceipt]);
+  expect(f.client.queue(nurture)?.ok).toBe(true);
+  await f.client.syncNow();
+  const first=f.requests.at(-1)!.body;
+  expect(f.client.getSnapshot().artifactFeedPending).not.toBeNull();
+  await f.client.syncNow();
+  expect(f.requests.at(-1)!.body).toEqual(first);
+  expect(f.client.getSnapshot().artifactFeedOutcome?.kind).toBe('reselect');
+  f.setMode('reject');
+  expect(f.client.queue(nurture)?.ok).toBe(true);
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().artifactFeedOutcome?.kind).toBe('reselect');
+  f.setMode('expired');
+  expect(f.client.queue(nurture)?.ok).toBe(true);
+  await f.client.syncNow();
+  const original=f.requests.at(-1)!.body;
+  expect(f.client.getSnapshot()).toMatchObject({needsReauth:true,artifactFeedOutcome:null});
+  f.setMode('ok');
+  await f.client.authenticate('login','hero','password');
+  expect(f.requests.at(-1)!.body).toEqual(original);
+  expect(f.client.getSnapshot()).toMatchObject({needsReauth:false,artifactFeedPending:null,
+    artifactFeedOutcome:{kind:'fed',receipt:feedReceipt},
+  });
 });

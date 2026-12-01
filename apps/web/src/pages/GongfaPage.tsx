@@ -7,6 +7,7 @@ import './gongfa.css';
 
 export function GongfaPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((state) => state.player);
+  const focusId = useGameStore((state) => state.gongfaFocusId);
   const training = useGameStore((state) => state.neishiPanel === 'training');
   const setPanel = useGameStore((state) => state.setNeishiPanel);
   const setTab = useGameStore((state) => state.setActiveTab);
@@ -44,7 +45,7 @@ export function GongfaPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         {training ? (
           <GongfaArena player={player} onLoadout={() => setPanel('skills')} />
         ) : (
-          <GongfaLoadout player={player} onTraining={() => setPanel('training')} />
+          <GongfaLoadout player={player} initialSkillId={focusId} onTraining={() => setPanel('training')} />
         )}
       </div>
     </>

@@ -22,8 +22,6 @@ function CurrentPage() {
   switch (tab) {
     case 'roots':
       return <RootsPage />;
-    case 'inventory':
-      return <NeishiPage />;
     case 'bag':
       return <InventoryPage />;
     case 'beasts':
@@ -40,16 +38,27 @@ function CurrentPage() {
   }
 }
 export default function App() {
-  const online = useSyncExternalStore(
+  const sync = useSyncExternalStore(
     syncClient.subscribe,
     syncClient.getSnapshot,
-  ).online;
+  );
+  const online = sync.online;
   const dark = useGameStore((s) => s.isDark),
     message = useGameStore((s) => s.storageMessage),
     tab = useGameStore((s) => s.activeTab),
     setTab = useGameStore((s) => s.setActiveTab);
   const back = useRef<HTMLButtonElement>(null);
   const inventoryOpen = tab === 'bag';
+  const journey = useGameStore((s) => s.gearJourney);
+  const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
+  const returnToGear = useGameStore((s) => s.returnToGear);
+  const clearGearJourney = useGameStore((s) => s.clearGearJourney);
+  const canReturn = inventoryOpen && journey && journey.generation === sync.generation &&
+    journey.saveEpoch === saveEpoch;
+  useEffect(() => {
+    if (journey && (journey.generation !== sync.generation || journey.saveEpoch !== saveEpoch))
+      clearGearJourney();
+  }, [journey, sync.generation, saveEpoch, clearGearJourney]);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
@@ -60,16 +69,16 @@ export default function App() {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat && !e.isComposing &&
           !document.querySelector('dialog[open]'))
-        setTab('cultivate');
+        canReturn ? returnToGear() : setTab('cultivate');
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [tab, setTab]);
+  }, [tab, setTab, canReturn, returnToGear]);
   useMeditationFeedback();
   return (
     <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market'} />
+      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory'} />
       {message && (
         <p role="alert" className="lobby-storage-message">
           {message}
@@ -79,7 +88,7 @@ export default function App() {
         <Lobby />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : ''}`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
           data-inventory-shell={inventoryOpen || undefined}
         >
@@ -93,10 +102,12 @@ export default function App() {
             <SectPage backRef={back} />
           ) : tab === 'market' ? (
             <MarketPage backRef={back} />
+          ) : tab === 'inventory' ? (
+            <NeishiPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">
-                <GameBackButton ref={back} onClick={() => setTab('cultivate')} />
+                <GameBackButton ref={back} label={canReturn ? '返回内视' : '返回大厅'} onClick={() => canReturn ? returnToGear() : setTab('cultivate')} />
                 <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
                 <span>川国修仙录</span>
               </header>
@@ -108,7 +119,7 @@ export default function App() {
         </section>
       )}
       <OfflineReport />
-      {import.meta.env.DEV && !online && tab !== 'skills' && !inventoryOpen && <DevDebugger />}
+      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && !inventoryOpen && <DevDebugger />}
       <FloatingTextLayer allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay />
     </div>

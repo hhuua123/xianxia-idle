@@ -8,8 +8,10 @@ const gearArtwork = {
   necklace: 'detail_necklace.webp',
   weapon: undefined,
 };
+const swordArtworkIds = new Set(['gift_sword', 'baiyushan_blade', 'zixiaodi_blade']);
 
 export function getInventoryArtwork(item: ItemConfig): string {
+  if (swordArtworkIds.has(item.id)) return '/assets/inventory/qinglan_sword.webp';
   const gear = getGearConfig(item.id);
   const image = gear
     ? gearArtwork[gear.slot]

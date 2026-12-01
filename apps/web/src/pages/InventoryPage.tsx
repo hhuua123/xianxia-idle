@@ -68,7 +68,10 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const sell = useGameStore((s) => s.sellEquipment);
   const mobile = useSyncExternalStore(subscribeLayout, compact);
   const [category, setCategory] = useState<ItemCategory>('equipment');
-  const [filters, setFilters] = useState(emptyFilters);
+  const journey = useGameStore((s) => s.gearJourney);
+  const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
+  const [filters, setFilters] = useState(() => journey && journey.generation === sync.generation &&
+    journey.saveEpoch === saveEpoch ? { ...emptyFilters, slot: journey.slot } : emptyFilters);
   const [query, setQuery] = useState('');
   const [draftQuery, setDraftQuery] = useState('');
   const [sort, setSort] = useState<InventorySort>('instance');
@@ -78,6 +81,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const [salePreview, setSalePreview] = useState<SalePreview | null>(null);
   const [batch, setBatch] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [learnedId, setLearnedId] = useState<string|null>(null);
   const [notice, setNotice] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const listFocus = useRef<HTMLElement | null>(null);
@@ -211,7 +215,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   };
   const detail = active && (
     <InventoryDetail key={active.instanceId} entry={active} player={player} blocked={lockedActions}
-      onClose={closeDetail} onNotice={setNotice} onSell={() => openPreview([active.instanceId], 'single')} docked={!mobile} />
+      onClose={closeDetail} onNotice={setNotice} onLearn={setLearnedId} onSell={() => openPreview([active.instanceId], 'single')} docked={!mobile} />
   );
   return (
     <section className="inventory-workspace" aria-label="纳戒藏物">
@@ -224,6 +228,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         </div>
       </header>
       <SyncSaleStatus sync={sync} notice={notice} />
+      {learnedId && player.skills.learned[learnedId] && <div className="inventory-notice"><SealButton variant="ink"
+        onClick={() => useGameStore.getState().openSkillLoadout(learnedId)}>前往功法查看所学</SealButton></div>}
       <div className="inventory-columns">
         <InventoryCategories category={category} entries={player.inventory} onCategory={changeCategory} />
         <section className="inventory-ledger" aria-label="纳戒列表">

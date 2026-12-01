@@ -93,7 +93,7 @@ function GearComparison({ comparison }: { comparison: NonNullable<ReturnType<typ
   );
 }
 
-export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onSell, docked }: {
+export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onSell, docked, onLearn }: {
   entry: InventoryEntry;
   player: PlayerState;
   blocked: boolean;
@@ -101,6 +101,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   onNotice: (message: string) => void;
   onSell: () => void;
   docked: boolean;
+  onLearn?: (id: string) => void;
 }) {
   const skillAction = useGameStore((s) => s.skillAction);
   const growthAction = useGameStore((s) => s.growthAction);
@@ -123,6 +124,8 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
     onNotice(result.message);
     if (result.ok) {
       if (!result.pending) floatText(result.message, 'jade');
+      const learnedSkill = manual && SKILLS.find((definition) => definition.manualItemId === item.id);
+      if (learnedSkill) onLearn?.(learnedSkill.id);
       onClose();
     }
   };

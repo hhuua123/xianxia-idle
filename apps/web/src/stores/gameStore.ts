@@ -348,7 +348,12 @@ interface GameStore {
   skillAction: (command: SkillCommand) => ActionFeedback;
   neishiPanel: 'gear' | 'skills' | 'companions' | 'training';
   setNeishiPanel: (panel: 'gear' | 'skills' | 'companions' | 'training') => void;
-  openSkillLoadout: () => void;
+  openSkillLoadout: (skillId?: string) => void;
+  gongfaFocusId: string | null;
+  gearJourney: { slot: EquipmentSlot; candidateId: number | null; generation: number; saveEpoch: number; returning: boolean } | null;
+  visitGearBag: (slot: EquipmentSlot, candidateId: number | null) => void;
+  returnToGear: () => void;
+  clearGearJourney: () => void;
   player: PlayerState;
   sectAction: (command: SectCommand) => ActionFeedback;
   lockItem: (instanceId: number) => ActionFeedback;
@@ -443,11 +448,30 @@ export const useGameStore = create<GameStore>()(
       },
       neishiPanel: 'gear',
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
-      openSkillLoadout: () =>
+      gongfaFocusId: null,
+      openSkillLoadout: (skillId) =>
         set({
-          activeTab: 'inventory',
+          activeTab: 'skills',
           neishiPanel: 'skills',
+          gongfaFocusId: skillId ?? null,
+          gearJourney: null,
         }),
+      gearJourney: null,
+      visitGearBag: (slot, candidateId) => set({
+        activeTab: 'bag',
+        gearJourney: { slot, candidateId, generation: syncClient.getSnapshot().generation,
+          saveEpoch: get().inventorySaveEpoch, returning: false },
+      }),
+      returnToGear: () => {
+        const journey = get().gearJourney;
+        if (!journey || journey.generation !== syncClient.getSnapshot().generation ||
+            journey.saveEpoch !== get().inventorySaveEpoch) {
+          set({ activeTab: 'cultivate', gearJourney: null });
+          return;
+        }
+        set({ activeTab: 'inventory', gearJourney: { ...journey, returning: true } });
+      },
+      clearGearJourney: () => set({ gearJourney: null }),
       skillAction: (command) => {
         const online = syncClient.queue({ kind: 'skill', command });
         if (online) return online;
@@ -1277,7 +1301,7 @@ export const useGameStore = create<GameStore>()(
         set({ player: nextState, lastSummary: summary });
       },
 
-      setActiveTab: (activeTab) => set({ activeTab }),
+      setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, gongfaFocusId: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 

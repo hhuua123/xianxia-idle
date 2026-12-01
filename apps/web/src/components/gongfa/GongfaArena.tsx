@@ -13,7 +13,7 @@ import {
   type UnitSnapshot,
 } from '@xianxia/shared';
 import { fmtInt } from '../../lib/format';
-import { JadeProgressBar, SealButton } from '../game';
+import { BattleReportModal, JadeProgressBar, SealButton } from '../game';
 import { LoadoutSlots } from './LoadoutSlots';
 import { activeArenaSlot } from './arenaHighlight';
 
@@ -72,6 +72,7 @@ export function GongfaArena({
   );
   const [index, setIndex] = useState(0);
   const [speed, setSpeed] = useState(1);
+  const [report, setReport] = useState<BattleResult | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearTimer = () => {
     if (timer.current !== null) clearTimeout(timer.current);
@@ -222,12 +223,18 @@ export function GongfaArena({
                 </SealButton>
               </>
             )}
+            {battle && <SealButton variant="ink" onClick={() => {
+              clearTimer();
+              setIndex(last);
+              setReport(battle);
+            }}>演武战报回放</SealButton>}
             <SealButton variant="ink" onClick={onLoadout}>
               回到配招
             </SealButton>
           </div>
         </div>
         {battle && !playing && <ArenaDiagnosis battle={battle} left={left} right={right} />}
+        {report && <BattleReportModal report={report} title="演武战报" onClose={() => setReport(null)} />}
       </section>
     </div>
   );

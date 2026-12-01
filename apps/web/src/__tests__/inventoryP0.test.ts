@@ -53,6 +53,8 @@ it('使用显式部位、矿材、信物映射，灵草、灵兽和武器用各�
     ['gift_armor','detail_armor.webp'], ['ore_fragment','detail_ore.webp'],
     ['healing_pill','detail_pill.webp'], ['dajin_token','detail_curio.webp'],
   ]) expect(getInventoryArtwork(getItemConfig(id)!)).toBe('/assets/inventory/' + file);
-  for (const id of ['gift_sword','gift_beast','low_herb','manual_breath'])
+  for (const id of ['gift_sword', 'baiyushan_blade', 'zixiaodi_blade'])
+    expect(getInventoryArtwork(getItemConfig(id)!)).toBe('/assets/inventory/qinglan_sword.webp');
+  for (const id of ['gift_saber','qingshilin_blade','gift_beast','low_herb','manual_breath'])
     expect(getInventoryArtwork(getItemConfig(id)!)).toBe(getItemConfig(id)!.icon);
 });
