@@ -47,7 +47,25 @@ export interface SectManualProgress {
   level: number;
   cultivationMicro: number;
 }
+export const SECT_DUTY_IDS = ['patrol', 'herb_care', 'copy_scripture'] as const;
+export type SectDutyId = (typeof SECT_DUTY_IDS)[number];
+export type SectDutyChange = { type: 'stop' } | { type: 'switch'; nextDutyId: SectDutyId };
+export interface SectDutyLog {
+  dutyId: SectDutyId;
+  rounds: number;
+  contribution: number;
+}
+export interface SectDutyState {
+  dutyId: SectDutyId;
+  elapsedSec: number;
+  completedRounds: number;
+  pendingAction: SectDutyChange | null;
+  paused: 'offline_cap' | 'contribution_cap' | null;
+  logs: SectDutyLog[];
+}
 export interface SectState {
+  activeDuty: SectDutyState | null;
+  dutyHistory: SectDutyLog[];
   /** 每个宗门一生只领一次，独立于师承/仇恨/物品是否仍在纳戒。 */
   welcomeGiftClaimed: SectId[];
   currentSectId: SectId | null;

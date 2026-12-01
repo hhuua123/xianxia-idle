@@ -492,3 +492,35 @@ it('权威回放原子计入每日探索与扫荡次数，独立日界重置后�
   expect(tomorrow.statusCode).toBe(200);
   expect(tomorrow.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 1 });
 });
+
+it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小时自动暂停', async () => {
+  const save = await db.getSave(userId);
+  save.state.realm.realmId = 'qi';
+  save.state.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+  save.state = g.joinSect(save.state, 'qingyun').nextState;
+  db.saves.set(userId, save);
+  const command = { type: 'dutyStart', dutyId: 'patrol' };
+  const start = (baseVersion: number, data: object) =>
+    sync({ baseVersion, actions: [{ kind: 'sect', command: data }] });
+  const denied = await start(1, { ...command, elapsedSec: 28800, contribution: 1000 });
+  expect(denied.statusCode).toBe(422);
+  expect(await db.getSave(userId)).toEqual(save);
+  expect((await start(1, command)).statusCode).toBe(200);
+  now += 600_000;
+  const first = await sync({ baseVersion: 2, actions: [] });
+  expect(first.json().state.sect).toMatchObject({
+    contribution: 12,
+    activeDuty: { completedRounds: 1 },
+  });
+  now += 9 * 3600_000;
+  const paused = await sync({ baseVersion: 3, actions: [] });
+  expect(paused.statusCode).toBe(200);
+  expect(paused.json().state.sect).toMatchObject({
+    contribution: 588,
+    activeDuty: { paused: 'offline_cap', completedRounds: 49, elapsedSec: 0 },
+  });
+  now += 600_000;
+  const noDoublePay = await sync({ baseVersion: 4, actions: [] });
+  expect(noDoublePay.json().state.sect.contribution).toBe(588);
+  expect((await start(5, { type: 'betray' })).json().state.sect.activeDuty).toBeNull();
+});

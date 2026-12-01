@@ -60,10 +60,15 @@ export function SectDetailModal({
         <ul className="atlas-figures">
           {sect.keyFigures.map((figure) => (
             <li key={figure.name}>
-              <strong>{figure.name}</strong>
-              <span>
-                {figure.role} · {figure.realm}
-              </span>
+              <div className="sect-dossier-person">
+                <img src={figure.avatar} alt="" />
+                <div>
+                  <strong>{figure.name}</strong>
+                  <span>
+                    {figure.role} · {figure.realm}
+                  </span>
+                </div>
+              </div>
               <p>{figure.bio}</p>
             </li>
           ))}

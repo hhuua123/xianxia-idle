@@ -113,6 +113,7 @@ for (const width of [375, 1280]) {
     await seed(page);
     await page.goto('/');
     await nav(page, '宗门');
+    await button(page, '宗门禁地').click();
     await button(page, '挑战宗门禁地第6层').click();
     await closeBattle(page);
     expect((await saved(page)).inventory.some((i) => i.itemId === 'dajin_token')).toBe(

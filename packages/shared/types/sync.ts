@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SECT_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
+import { SECT_IDS, SECT_DUTY_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
 import { ITEM_QUALITY_IDS } from '../engine/itemConfig';
 import type { TickSummary } from '../engine/tickEngine';
 const id = z.string().min(1).max(100),
@@ -18,6 +18,16 @@ const sect = z.discriminatedUnion('type', [
   action('bounty', { bountyId: id }),
   action('preach', {}),
   action('buy', { sectId, itemId: id }),
+  action('study', { itemId: id }),
+  action('dutyStart', { dutyId: z.enum(SECT_DUTY_IDS) }),
+  action('dutyChange', {
+    change: z.discriminatedUnion('type', [
+      action('stop', {}),
+      action('switch', { nextDutyId: z.enum(SECT_DUTY_IDS) }),
+    ]),
+    when: z.enum(['roundEnd', 'now']),
+  }),
+  action('dutyCancel', {}),
   action('betray', {}),
   action('appease', { sectId, method }),
 ]);

@@ -34,6 +34,14 @@ export function replayAction(
           return g.doDailyPreach(p);
         case 'buy':
           return g.buySectShopItem(p, c.sectId, c.itemId);
+        case 'study':
+          return g.redeemSectManual(p, c.itemId);
+        case 'dutyStart':
+          return g.startSectDuty(p, c.dutyId);
+        case 'dutyChange':
+          return g.scheduleDutyChange(p, c.change, c.when);
+        case 'dutyCancel':
+          return g.cancelDutyChange(p);
         case 'betray':
           return g.betraySect(p);
         case 'appease':

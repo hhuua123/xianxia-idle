@@ -20,7 +20,9 @@ const main = (p: Page) =>
 const btn = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).filter({ visible: true });
 async function saved(p: Page): Promise<PlayerState> {
-  return p.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+  return p.evaluate(
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player,
+  );
 }
 async function nav(p: Page, name: string) {
   await navigateTo(p, name);
@@ -43,7 +45,10 @@ async function seed(page: Page) {
     ['contract_jade_fox', 1],
   ] as const)
     p = addItem(p, id, n).nextState;
-  p = equipGear(p, p.inventory.find((i) => i.itemId === 'gift_sword')!.instanceId).nextState;
+  p = equipGear(
+    p,
+    p.inventory.find((i) => i.itemId === 'gift_sword')!.instanceId,
+  ).nextState;
   p.skills.learned.manual_breath.level = 8;
   for (let nonce = 0; nonce < 1000; nonce++) {
     p.craftingNonce = nonce;
@@ -74,16 +79,27 @@ for (const width of [375, 1280]) {
     await seed(page);
     await page.goto('/');
     await nav(page, '宗门');
+    await btn(page, '炼丹房').click();
     await btn(page, '回春疗伤丹').click();
     await btn(page, '开炉炼丹').click();
     await expect(page.getByRole('status').filter({ hasText: '丹纹极品丹' })).toBeVisible();
     expect(
       (await saved(page)).inventory.some((i) => i.itemId === 'healing_pill:patterned'),
     ).toBe(true);
+    await btn(page, '炼器房').click();
     await btn(page, '强化武器').click();
     expect((await saved(page)).equipmentSlots.weapon?.enhanceLevel).toBe(1);
+    await page.getByText('换装无损继承预览', { exact: true }).click();
+    await page.getByLabel('纳戒中的同部位替换装备').selectOption({ index: 1 });
+    await expect(page.locator('.sect-inheritance')).toContainText('白色玄铁刀将以 +1 穿戴');
+    expect((await saved(page)).equipmentSlots.weapon?.itemId).toBe('gift_sword');
+    await btn(page, '宗门大殿').click();
+    await page.getByRole('button', { name: /内务执事/ }).click();
+    await btn(page, '灵材捐献').click();
     await btn(page, '捐献灵草一份').click();
+    await btn(page, '确认捐献').click();
     expect((await saved(page)).sect.contribution).toBe(1);
+    await btn(page, '炼器房').click();
     await btn(page, '玄铁 +50').click();
     await btn(page, '温养本命法宝').click();
     await btn(page, '确认温养').click();
@@ -92,8 +108,11 @@ for (const width of [375, 1280]) {
       if (
         (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
         dark
-      )
+      ) {
+        await btn(page, '返回大厅').click();
         await toggleTheme(page);
+        await nav(page, '宗门');
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.screenshot({
         path: `/private/tmp/xianxia-t31-sect-${width}-${dark ? 'dark' : 'light'}.png`,

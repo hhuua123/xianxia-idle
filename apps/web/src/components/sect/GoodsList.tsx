@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   getItemConfig,
   getSectShopOffer,
@@ -7,52 +8,85 @@ import {
 } from '@xianxia/shared';
 import { useGameStore, type ActionFeedback } from '../../stores/gameStore';
 import { SECT_RULE_LABELS as labels } from '../../lib/sectPresentation';
-import { GameNumber, SealBadge, SealButton } from '../game';
+import { GameNumber, ScrollModal, SealBadge, SealButton } from '../game';
 
 export function GoodsList({
   sectId,
   goods,
   onResult,
+  confirmPurchase = false,
 }: {
   sectId: SectId;
   goods: readonly SectShopEntry[];
   onResult: (r: ActionFeedback) => void;
+  confirmPurchase?: boolean;
 }) {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.sectAction);
+  const [selected, setSelected] = useState<string | null>(null);
+  const offer = selected && getSectShopOffer(player, sectId, selected);
+  const item = selected && getItemConfig(selected);
+  const buy = (itemId: string) => onResult(act({ type: 'buy', sectId, itemId }));
   return (
-    <ul className="sect-goods-list">
-      {goods.map((g) => {
-        const item = getItemConfig(g.itemId)!,
-          offer = getSectShopOffer(player, sectId, g.itemId)!;
-        return (
-          <li key={g.itemId}>
-            <div className="sect-goods-copy">
-              <strong>{item.name}</strong>
-              <span>
-                <GameNumber value={offer.price} />{' '}
-                {offer.currency === 'contribution' ? '贡献' : '灵石'}
-                {offer.hostile ? ` · 原价 ${labels.hostileMultiplier}` : ''}
-              </span>
-              {offer.forbidden ? (
-                <SealBadge variant="cinnabar">仇恨核心禁售</SealBadge>
-              ) : offer.rankRequired ? (
-                <SealBadge variant="ink">{SECT_RANKS[g.minRank].name}解锁</SealBadge>
-              ) : offer.memberOnly ? (
-                <SealBadge variant="ink">本门弟子专享</SealBadge>
-              ) : null}
-            </div>
-            <SealButton
-              variant="jade"
-              disabled={!offer.affordable}
-              onClick={() => onResult(act({ type: 'buy', sectId, itemId: g.itemId }))}
-              aria-label={`购买${item.name}`}
-            >
-              购入
-            </SealButton>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className="sect-goods-list">
+        {goods.map((g) => {
+          const item = getItemConfig(g.itemId)!,
+            offer = getSectShopOffer(player, sectId, g.itemId)!;
+          return (
+            <li key={g.itemId}>
+              <div className="sect-goods-copy">
+                <strong>{item.name}</strong>
+                <span>
+                  <GameNumber value={offer.price} />{' '}
+                  {offer.currency === 'contribution' ? '贡献' : '灵石'}
+                  {offer.hostile ? ` · 原价 ${labels.hostileMultiplier}` : ''}
+                </span>
+                {offer.forbidden ? (
+                  <SealBadge variant="cinnabar">仇恨核心禁售</SealBadge>
+                ) : offer.rankRequired ? (
+                  <SealBadge variant="ink">{SECT_RANKS[g.minRank].name}解锁</SealBadge>
+                ) : offer.memberOnly ? (
+                  <SealBadge variant="ink">本门弟子专享</SealBadge>
+                ) : null}
+              </div>
+              <SealButton
+                variant="jade"
+                disabled={!offer.affordable}
+                onClick={() => (confirmPurchase ? setSelected(g.itemId) : buy(g.itemId))}
+                aria-label={`购买${item.name}`}
+              >
+                购入
+              </SealButton>
+            </li>
+          );
+        })}
+      </ul>
+      {confirmPurchase && (
+        <ScrollModal open={!!item} title="确认兑换" onClose={() => setSelected(null)}>
+          {item && offer && selected && (
+            <>
+              <p className="sect-intro">
+                兑换 {item.name}一份，消耗{' '}
+                <GameNumber
+                  value={offer.price}
+                  suffix={offer.currency === 'contribution' ? ' 贡献' : ' 灵石'}
+                />
+                。
+              </p>
+              <SealButton
+                disabled={!offer.affordable}
+                onClick={() => {
+                  buy(selected);
+                  setSelected(null);
+                }}
+              >
+                确认购入
+              </SealButton>
+            </>
+          )}
+        </ScrollModal>
+      )}
+    </>
   );
 }

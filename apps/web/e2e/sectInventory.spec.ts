@@ -50,7 +50,9 @@ async function seed(page: Page, player: PlayerState) {
   );
 }
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+  return page.evaluate(
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player,
+  );
 }
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true });
@@ -95,11 +97,19 @@ for (const width of [375, 1280]) {
     await navigateTo(page, '宗门');
     await button(page, '拜入青云剑宗').click();
     await button(page, '领取每日俸禄 · 50 灵石').click();
+    await page.getByRole('button', { name: /内务执事/ }).click();
+    await button(page, '今日悬赏').click();
     await button(page, '完成采草济人').click();
+    await button(page, '宗门坊市').click();
     await button(page, '购买回春疗伤丹').click();
+    await button(page, '确认购入').click();
     await expect(page.locator('.sect-notice')).toContainText('交易完成');
     await page.reload();
+    await button(page, '宗门大殿').click();
+    await page.getByRole('button', { name: /掌门/ }).click();
+    await button(page, '请安领俸').click();
     await expect(button(page, '今日俸禄已领')).toBeDisabled();
+    await button(page, '门规与去留').click();
     await button(page, '叛离青云剑宗').click();
     await button(page, '关闭').click();
     expect((await saved(page)).sect.currentSectId).toBe('qingyun');
@@ -124,7 +134,10 @@ for (const width of [375, 1280]) {
     await button(page, '关闭').click();
     const row = page.locator('.sect-relations > li').filter({ hasText: '青云剑宗' });
     await row
-      .getByRole('button', { name: `赔罪 · ${SECT_CONFIG.appeasementSpiritStones.toLocaleString('zh-CN')} 灵石`, exact: true })
+      .getByRole('button', {
+        name: `赔罪 · ${SECT_CONFIG.appeasementSpiritStones.toLocaleString('zh-CN')} 灵石`,
+        exact: true,
+      })
       .click();
     expect((await saved(page)).sect.sectRelations.qingyun).toBe('neutral');
     await button(page, '查看青云剑宗坊市').click();
@@ -134,13 +147,18 @@ for (const width of [375, 1280]) {
     await button(page, '关闭').click();
     await button(page, '拜入霸刀门').click();
     await expect(button(page, '今日俸禄已领')).toBeDisabled();
+    await page.getByRole('button', { name: /内务执事/ }).click();
+    await button(page, '今日悬赏').click();
     await expect(button(page, '今日已完成')).toBeDisabled();
     for (const dark of [true, false]) {
       if (
         (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
         dark
-      )
+      ) {
+        await button(page, '返回大厅').click();
         await toggleTheme(page);
+        await navigateTo(page, '宗门');
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
     await page.reload();
@@ -181,7 +199,9 @@ test('纳戒五分页、五品质及全分页批量出售保留锁定物品', as
   const after = await saved(page);
   expect(after.inventory).toHaveLength(1);
   expect(after.inventory[0].locked).toBe(true);
-  expect(after.resources.spiritStone - player.resources.spiritStone).toBe(unitsToMicros(110));
+  expect(after.resources.spiritStone - player.resources.spiritStone).toBe(
+    unitsToMicros(110),
+  );
   await page.reload();
   expect((await saved(page)).inventory).toEqual(after.inventory);
 });
@@ -194,9 +214,11 @@ test('晋升内门后可每日讲道，修为与领取记录真实入账', async
   await page.goto('/');
   await navigateTo(page, '宗门');
   await button(page, '考核晋升').click();
+  await button(page, '申请考核').click();
   await expect(
     page.getByText('内门弟子', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
+  await button(page, '练功房').click();
   await button(page, '聆听长老讲道').click();
   await expect(button(page, '今日已听讲道')).toBeDisabled();
   const after = await saved(page);
@@ -227,6 +249,7 @@ for (const sect of SECTS) {
     expect(proceeds).toBe(unitsToMicros(5));
     await navigateTo(page, '宗门');
     for (let cycle = 0; cycle < 2; cycle++) {
+      await button(page, '门规与去留').click();
       await button(page, `叛离${sect.name}`).click();
       await button(page, '确认叛门').click();
       const relation = page.locator('.sect-relations > li').filter({ hasText: sect.name });
@@ -238,7 +261,9 @@ for (const sect of SECTS) {
         .click();
       await page.reload();
       await expect(
-        page.getByText('（已领取，重入不再发放）', { exact: false }).filter({ visible: true }),
+        page
+          .getByText('（已领取，重入不再发放）', { exact: false })
+          .filter({ visible: true }),
       ).toBeVisible();
       await button(page, `拜入${sect.name}`).click();
       await expect(page.locator('.sect-notice')).toContainText('已领取');
@@ -261,12 +286,17 @@ for (const width of [375, 1280]) {
     await seed(page, joinSect(ready(), 'qingyun').nextState);
     await page.goto('/');
     await navigateTo(page, '宗门');
-    await expect(page.getByText('出战与修炼编排待后续开放。', { exact: false })).toHaveCount(0);
+    await expect(
+      page.getByText('出战与修炼编排待后续开放。', { exact: false }),
+    ).toHaveCount(0);
+    await button(page, '藏书阁').click();
     await button(page, '前往功法配招').click();
     await expect(
       page.getByRole('button', { name: '功法配招', exact: true }).filter({ visible: true }),
     ).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('heading', { name: '识海与出战', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: '识海与出战', exact: true }),
+    ).toBeVisible();
     await expect(
       page
         .getByRole('navigation', { name: '内视与纳戒' })
@@ -274,3 +304,89 @@ for (const width of [375, 1280]) {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 }
+
+for (const width of [375, 1280]) {
+  test(`八建筑紧凑布局、NPC 头像和会话选择 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const player = joinSect(ready(), 'qingyun').nextState;
+    player.sect.contribution = 100;
+    await seed(page, player);
+    await page.goto('/');
+    await navigateTo(page, '宗门');
+    const buildings = page.getByRole('navigation', { name: '宗门建筑' });
+    await expect(buildings.getByRole('button')).toHaveCount(8);
+    await expect(page.locator('.sect-manor-npc img')).toHaveAttribute('src', /npc_elder_/);
+    const sizes = await page.locator('.sect-manor').evaluate((el) => ({
+      height: innerHeight,
+      banner: el.querySelector('.sect-manor-banner')!.getBoundingClientRect().height,
+      strip: el.querySelector('.sect-duty-strip')!.getBoundingClientRect().height,
+      token: el.querySelector('.sect-manor-buildings button')!.getBoundingClientRect()
+        .height,
+      icon: el.querySelector('.sect-manor-buildings img')!.getBoundingClientRect().height,
+      core: el.querySelector('.sect-manor-core')!.getBoundingClientRect().height,
+      scrollWidth: document.documentElement.scrollWidth,
+      tokenScroll:
+        el.querySelector('.sect-manor-buildings')!.scrollWidth >
+        el.querySelector('.sect-manor-buildings')!.clientWidth,
+    }));
+    expect(sizes.banner).toBeGreaterThanOrEqual(116);
+    expect(sizes.banner).toBeLessThanOrEqual(132);
+    expect(sizes.strip).toBeLessThanOrEqual(44);
+    expect(sizes.token).toBeGreaterThanOrEqual(54);
+    expect(sizes.token).toBeLessThanOrEqual(62);
+    expect(sizes.icon).toBeGreaterThanOrEqual(24);
+    expect(sizes.icon).toBeLessThanOrEqual(28);
+    expect(sizes.scrollWidth).toBe(width);
+    if (width === 1280) expect(sizes.core / sizes.height).toBeGreaterThanOrEqual(0.6);
+    else expect(sizes.tokenScroll).toBe(true);
+    await page.screenshot({ path: `/private/tmp/xianxia-t410-sect-${width}.png` });
+    await buildings.getByRole('button', { name: '藏书阁' }).click();
+    const catalogue = page.getByRole('list', { name: '藏书目录' });
+    await catalogue.getByRole('button', { name: /离火诀/ }).click();
+    await button(page, '兑换并研习').click();
+    expect((await saved(page)).skills.learned.blaze?.level).toBe(1);
+    expect((await saved(page)).sect.contribution).toBe(88);
+    await expect(catalogue.getByRole('button', { name: /离火诀/ })).toContainText('已习得');
+    await buildings.getByRole('button', { name: /宗门禁地/ }).click();
+    await expect(page.locator('.sect-manor-npc img')).toHaveAttribute('src', /npc_spirit_/);
+    await page.reload();
+    await expect(buildings.getByRole('button', { name: /宗门禁地/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+}
+
+test('接差事、排队更换与取消、轮末停下和执役记录', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.install({ time: new Date('2026-12-01T06:00:00Z') });
+  await seed(page, joinSect(ready(), 'qingyun').nextState);
+  await page.goto('/');
+  await navigateTo(page, '宗门');
+  const strip = page.getByRole('region', { name: '挂机差事' });
+  await button(page, '领取差事').click();
+  await expect(page.locator('.sect-manor-npc h3')).toContainText('内务执事');
+  await button(page, '开始差事').click();
+  await expect(strip).toContainText('巡山护阵');
+  await expect(strip.getByRole('progressbar')).toBeVisible();
+  await button(page, '管理差事').click();
+  const manage = page.getByRole('dialog', { name: '管理差事' });
+  await manage.getByRole('button', { name: '药圃照料' }).click();
+  await manage.getByRole('button', { name: '本轮后更换' }).click();
+  await expect(manage).toContainText('本轮后改做药圃照料');
+  await manage.getByRole('button', { name: '取消排队指令' }).click();
+  await expect(manage).not.toContainText('本轮后改做药圃照料');
+  await manage.getByRole('button', { name: '本轮后更换' }).click();
+  await manage.getByRole('button', { name: '关闭' }).click();
+  await page.clock.fastForward(600_000);
+  await expect(strip).toContainText('药圃照料');
+  await button(page, '本轮后停下').click();
+  await page.clock.fastForward(900_000);
+  await expect(strip).toContainText('前往大殿找内务执事领取差事');
+  await button(page, '执役记录').click();
+  const ledger = page.getByRole('dialog', { name: '执役记录' });
+  await expect(ledger).toContainText('巡山护阵');
+  await expect(ledger).toContainText('药圃照料');
+  await expect(ledger).toContainText('贡献 +18');
+  await expect(page.locator('.sect-manor-rank')).toContainText('30');
+});
