@@ -341,6 +341,7 @@ test('宗门节点透底徽章、在地图拜师、本宗返回和敌对客访�
   await expect(dossier.getByRole('heading', { name: '宗门志 · 青云剑宗' })).toBeFocused();
   await expect(dossier).toContainText('镇派秘法');
   await expect(dossier).toContainText('传功长老');
+  await expect(dossier.getByRole('button', { name: '关闭' })).toBeInViewport();
   await page.screenshot({ path: '/private/tmp/xianxia-t49-dossier-1440.png' });
   await page.keyboard.press('Escape');
   await button(page, '去拜入宗门').click();
