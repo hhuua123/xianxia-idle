@@ -279,7 +279,10 @@ test('大厅免费测灵根的回执进入灵根页仍显示已确认',async({pa
   await expect(auth).not.toBeVisible();
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
   await button(page,'测灵根 · 窥探天机').click();
-  await expect(button(page,'引气入体 · 拜入修行')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>{
+    const online=JSON.parse(localStorage.getItem('xianxia-online-session-v1')!);
+    return online.state.spiritRoots.fateRemark;
+  })).not.toBe('');
   await navigateTo(page,'灵根');
   await expect(page.getByRole('status').filter({hasText:'测灵根完成'})).toBeVisible();
   await expect(page.getByText(/未能确认本次结果/)).toHaveCount(0);
