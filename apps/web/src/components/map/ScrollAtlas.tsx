@@ -20,33 +20,18 @@ const nodeById = new Map(MAP_CONFIG.nodes.map((node) => [node.id, node]));
 const dragThreshold = 7;
 type Point = { x: number; y: number };
 type Viewport = { width: number; height: number };
-type Camera = Point & { scale: number };
+type Camera = { x: number; scale: number };
 
-function fit({ width, height }: Viewport) {
-  return Math.min(width / scroll.width, height / scroll.height);
+function boundX(x: number, scale: number, width: number) {
+  const mapWidth = scroll.width * scale;
+  return mapWidth <= width
+    ? (width - mapWidth) / 2
+    : Math.max(width - mapWidth, Math.min(0, x));
 }
 
-function bound(camera: Camera, viewport: Viewport): Camera {
-  const axis = (position: number, available: number, content: number) =>
-    content <= available
-      ? (available - content) / 2
-      : Math.max(available - content, Math.min(0, position));
-  return {
-    scale: camera.scale,
-    x: axis(camera.x, viewport.width, scroll.width * camera.scale),
-    y: axis(camera.y, viewport.height, scroll.height * camera.scale),
-  };
-}
-
-function centerOn(point: Point, scale: number, viewport: Viewport) {
-  return bound(
-    {
-      scale,
-      x: viewport.width / 2 - point.x * scale,
-      y: viewport.height / 2 - point.y * scale,
-    },
-    viewport,
-  );
+function centerOn(x: number, { width, height }: Viewport): Camera {
+  const scale = height / scroll.height;
+  return { x: boundX(width / 2 - x * scale, scale, width), scale };
 }
 
 export function ScrollAtlas({
@@ -73,18 +58,16 @@ export function ScrollAtlas({
     route.at(-1)!.x + (visible.at(-1)?.status === 'preview_locked' ? 95 : 165);
   const viewport = useRef<HTMLDivElement>(null);
   const dimensions = useRef({ width: 1, height: 1 });
-  const initialPosition = useRef<Point>(currentNode);
-  const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, scale: 0 });
+  const initialX = useRef(currentNode.x);
+  const [camera, setCamera] = useState<Camera>({ x: 0, scale: 0 });
   const parentGesture = useRef<{
     pointer: number;
     start: Point;
-    last: Point;
+    lastX: number;
     moved: boolean;
   } | null>(null);
   const suppressClick = useRef(false);
   const [dragging, setDragging] = useState(false);
-  const focusScale = (size: Viewport) =>
-    Math.max(fit(size), Math.min(0.85, size.height / scroll.height));
   useLayoutEffect(() => {
     const node = viewport.current!;
     const resize = () => {
@@ -92,58 +75,30 @@ export function ScrollAtlas({
       const size = { width: node.clientWidth, height: node.clientHeight };
       if (!size.width || !size.height) return;
       dimensions.current = size;
-      setCamera((previous) => {
-        if (!previous.scale)
-          return centerOn(initialPosition.current, focusScale(size), size);
-        if (Math.abs(previous.scale - fit(old)) < 0.00001)
-          return centerOn({ x: scroll.width / 2, y: scroll.height / 2 }, fit(size), size);
-        const center = {
-          x: (old.width / 2 - previous.x) / previous.scale,
-          y: (old.height / 2 - previous.y) / previous.scale,
-        };
-        return centerOn(center, Math.max(previous.scale, fit(size)), size);
-      });
+      setCamera((previous) =>
+        centerOn(
+          previous.scale ? (old.width / 2 - previous.x) / previous.scale : initialX.current,
+          size,
+        ),
+      );
     };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  const zoom = (factor: number, anchor?: Point) =>
-    setCamera((previous) => {
-      const size = dimensions.current;
-      const point = anchor ?? { x: size.width / 2, y: size.height / 2 };
-      const scale = Math.max(fit(size), Math.min(1.3, previous.scale * factor));
-      const ratio = scale / previous.scale;
-      return bound(
-        {
-          scale,
-          x: point.x - (point.x - previous.x) * ratio,
-          y: point.y - (point.y - previous.y) * ratio,
-        },
-        size,
-      );
-    });
-  useLayoutEffect(() => {
-    const node = viewport.current!;
-    const wheel = (event: WheelEvent) => {
-      event.preventDefault();
-      const rect = node.getBoundingClientRect();
-      zoom(event.deltaY < 0 ? 1.13 : 1 / 1.13, {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
-      });
-    };
-    node.addEventListener('wheel', wheel, { passive: false });
-    return () => node.removeEventListener('wheel', wheel);
-  }, []);
+  const pan = (dx: number) =>
+    setCamera((previous) => ({
+      ...previous,
+      x: boundX(previous.x + dx, previous.scale, dimensions.current.width),
+    }));
   const start = (e: PointerEvent<HTMLDivElement>) => {
     if (!e.isPrimary || e.button !== 0) return;
     const point = { x: e.clientX, y: e.clientY };
     parentGesture.current = {
       pointer: e.pointerId,
       start: point,
-      last: point,
+      lastX: point.x,
       moved: false,
     };
     suppressClick.current = false;
@@ -165,19 +120,15 @@ export function ScrollAtlas({
       e.currentTarget.setPointerCapture(e.pointerId);
       setDragging(true);
     }
-    const dx = e.clientX - gesture.last.x;
-    const dy = e.clientY - gesture.last.y;
-    gesture.last = { x: e.clientX, y: e.clientY };
-    setCamera((previous) =>
-      bound({ ...previous, x: previous.x + dx, y: previous.y + dy }, dimensions.current),
-    );
+    const dx = e.clientX - gesture.lastX;
+    gesture.lastX = e.clientX;
+    pan(dx);
   };
   const end = (e: PointerEvent<HTMLDivElement>) => {
     if (parentGesture.current?.pointer !== e.pointerId) return;
     parentGesture.current = null;
     setDragging(false);
   };
-  const overview = camera.scale <= fit(dimensions.current) * 1.12;
   return (
     <section className="atlas-scroll" aria-label="天川山河卷">
       <div
@@ -201,31 +152,18 @@ export function ScrollAtlas({
         }}
         onKeyDown={(e) => {
           if (e.currentTarget !== e.target) return;
-          const shifts: Record<string, Point> = {
-            ArrowLeft: { x: 72, y: 0 },
-            ArrowRight: { x: -72, y: 0 },
-            ArrowUp: { x: 0, y: 72 },
-            ArrowDown: { x: 0, y: -72 },
-          };
-          const shift = shifts[e.key];
-          if (!shift) return;
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
           e.preventDefault();
-          setCamera((previous) =>
-            bound(
-              { ...previous, x: previous.x + shift.x, y: previous.y + shift.y },
-              dimensions.current,
-            ),
-          );
+          pan(e.key === 'ArrowLeft' ? 72 : -72);
         }}
       >
         <div
           className="atlas-world"
-          data-overview={overview}
           style={
             {
               width: scroll.width,
               height: scroll.height,
-              transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`,
+              transform: `translateX(${camera.x}px) scale(${camera.scale})`,
               '--atlas-marker-scale': 1 / Math.max(camera.scale, 0.01),
             } as CSSProperties
           }
@@ -330,15 +268,8 @@ export function ScrollAtlas({
                   if (!event.currentTarget.matches(':focus-visible')) return;
                   const box = viewport.current!.getBoundingClientRect();
                   const marker = event.currentTarget.getBoundingClientRect();
-                  if (
-                    marker.left < box.left ||
-                    marker.right > box.right ||
-                    marker.top < box.top ||
-                    marker.bottom > box.bottom
-                  ) {
-                    setCamera((previous) =>
-                      centerOn(node, previous.scale, dimensions.current),
-                    );
+                  if (marker.left < box.left || marker.right > box.right) {
+                    setCamera(centerOn(node.x, dimensions.current));
                   }
                 }}
               >
@@ -374,30 +305,9 @@ export function ScrollAtlas({
           <span>待开山路</span>
         </div>
         <div className="atlas-buttons">
-          <SealButton variant="ink" aria-label="缩小地图" onClick={() => zoom(1 / 1.25)}>
-            −
-          </SealButton>
-          <SealButton variant="ink" aria-label="放大地图" onClick={() => zoom(1.25)}>
-            +
-          </SealButton>
-          <SealButton
-            variant="ink"
-            onClick={() => {
-              const size = dimensions.current;
-              setCamera(
-                centerOn({ x: scroll.width / 2, y: scroll.height / 2 }, fit(size), size),
-              );
-            }}
-          >
-            全图
-          </SealButton>
           <SealButton
             variant="jade"
-            onClick={() =>
-              setCamera(
-                centerOn(currentNode, focusScale(dimensions.current), dimensions.current),
-              )
-            }
+            onClick={() => setCamera(centerOn(currentNode.x, dimensions.current))}
           >
             定位当前
           </SealButton>

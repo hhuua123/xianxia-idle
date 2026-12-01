@@ -416,7 +416,7 @@
   overflow: clip;
   min-height: 250px;
   background: #e9ddc4;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   user-select: none;
 }
@@ -577,8 +577,16 @@
 }
 .atlas-seal-image {
   width: 50px;
+  box-sizing: border-box;
+  padding: 3px;
   object-fit: contain;
-  filter: drop-shadow(0 1px 3px #f8eed7bd);
+  background: #e8edda;
+  border: 1.5px solid #967346;
+  box-shadow: 0 2px 5px #342c2140;
+}
+.dark .atlas-seal-image {
+  background: #d7e1cb;
+  border-color: #c29e64;
 }
 .atlas-seal {
   color: #285e50;
@@ -590,11 +598,6 @@
 }
 .atlas-seal svg {
   width: 56%;
-}
-.atlas-node[data-kind='sect'] .atlas-seal-image {
-  box-shadow:
-    0 0 0 1px #ece5ce55,
-    0 0 10px #fcf6dd40;
 }
 .atlas-node[data-kind='city'] .atlas-seal {
   width: 54px;
@@ -682,29 +685,6 @@
 }
 .dark .atlas-node[data-hostile='true'] .atlas-node-status {
   color: #ffb4a3;
-}
-.atlas-world[data-overview='true']
-  .atlas-node:not([aria-current='location']):not([aria-pressed='true']):not(
-    :focus-visible
-  ) {
-  min-width: 12px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fbf1d9;
-  border: 1px solid #586f55;
-  transform: translate(-50%, -50%) scale(var(--atlas-marker-scale));
-}
-.atlas-world[data-overview='true']
-  .atlas-node[data-locked='true']:not([aria-current='location']):not(
-    [aria-pressed='true']
-  ) {
-  border-color: #a77740;
-}
-.atlas-world[data-overview='true']
-  .atlas-node:not([aria-current='location']):not([aria-pressed='true']):not(:focus-visible)
-  > * {
-  display: none;
 }
 .atlas-toolbar {
   display: flex;

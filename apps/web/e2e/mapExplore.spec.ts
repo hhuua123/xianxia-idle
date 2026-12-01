@@ -250,7 +250,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-test('长卷滚轮与按钮缩放、节点上拖动不误选、全图隐藏远端节点且可定位当前位置', async ({
+test('长卷始终铺满视口高度，滚轮不缩放，节点上拖动不误选，且可定位当前位置', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -274,13 +274,24 @@ test('长卷滚轮与按钮缩放、节点上拖动不误选、全图隐藏远�
   await expect(city).toHaveAttribute('aria-current', 'location');
   const panned = await camera();
   await page.mouse.wheel(0, -225);
-  await expect.poll(camera).not.toBe(panned);
-  await button(page, '全图').click();
-  await expect(world).toHaveAttribute('data-overview', 'true');
+  const transform = await camera();
+  expect(transform).toBe(panned);
+  await expect(button(page, '放大地图')).toHaveCount(0);
+  await expect(button(page, '缩小地图')).toHaveCount(0);
+  await expect(button(page, '全图')).toHaveCount(0);
   await expect(world.locator('[data-node-id="cuiweihantan"]')).toHaveCount(0);
   await expect(world.locator('.atlas-fog')).toBeVisible();
-  await button(page, '放大地图').click();
-  await expect(world).toHaveAttribute('data-overview', 'false');
+  const fillsViewport = () =>
+    world.evaluate(
+      (el) =>
+        Math.abs(
+          el.getBoundingClientRect().height -
+            el.parentElement!.getBoundingClientRect().height,
+        ) < 1,
+    );
+  await expect.poll(fillsViewport).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 660 });
+  await expect.poll(fillsViewport).toBe(true);
   await button(page, '定位当前').click();
   await expect(city).toBeInViewport();
 });
