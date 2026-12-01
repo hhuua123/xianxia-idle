@@ -116,6 +116,8 @@ export function createInitialMapProgress(): MapProgress {
       ]),
     ) as MapProgress['realms'],
     currentMapNodeId: MAP_START_NODE_ID,
+    dailyRunsByRealm: {},
+    visitedRealmIds: [],
     currentRoomId: MAP_CONFIG.initialRoomId,
     pendingSecretEncounter: null,
     actionNonce: 0,
@@ -215,6 +217,8 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     stamina: { ...state.stamina },
     mapProgress: {
       ...state.mapProgress,
+      dailyRunsByRealm: { ...state.mapProgress.dailyRunsByRealm },
+      visitedRealmIds: [...state.mapProgress.visitedRealmIds],
       realms: Object.fromEntries(
         SECRET_REALM_IDS.map((id) => [
           id,

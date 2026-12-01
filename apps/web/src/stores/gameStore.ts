@@ -222,6 +222,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   invalid_map_state: '地图或精力数据异常，操作未执行',
   insufficient_stamina: '精力不足，待明日再行',
   secret_realm_locked: '尚未达到此秘境所需境界',
+  realm_daily_limit: '此秘境的今日历练次数已用尽，明日再来',
   map_travel_required: '请先前往该秘境',
   secret_encounter_pending: '尚有秘境奇遇待抉择，请先处理',
   no_secret_encounter: '这段机缘已经了结',

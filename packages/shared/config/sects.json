@@ -122,6 +122,55 @@
       "description": "云起剑鸣，以一剑澄明道心。",
       "style": "剑修",
       "badge": "/assets/sects/sect_qingyun.png",
+      "motto": "剑起于心，心清则云开。先问手中一剑为何而出。",
+      "intro": "青云剑宗立于天川北岭，祖师曾于云海观鹤，悟出借势驭剑之法。门中剑修以清正连绵见长，先修心，再练剑。",
+      "signatureSkills": {
+        "origin": {
+          "skillId": "manual_qingyun",
+          "name": "青云剑宗入门心法",
+          "summary": "本门入门吐纳之法，循气脉打稳根基。"
+        },
+        "attack": {
+          "skillId": "cloud_strike",
+          "name": "流云斩",
+          "summary": "顺势牵引剑锋，出招轻灵连贯。"
+        },
+        "defense": {
+          "skillId": "jade_shield",
+          "name": "青玉障",
+          "summary": "将吐纳之息凝于周身，为下一剑留出余地。"
+        },
+        "secret": {
+          "skillId": "clear_mind",
+          "name": "澄心诀",
+          "summary": "拂去杂念，稳住神识与回神节奏。"
+        }
+      },
+      "starterGiftDetail": {
+        "name": "白色飞剑",
+        "attributes": "攻击 +5",
+        "origin": "北岭剑炉以初炼之铁锻成，每柄都由传功堂试过剑锋。"
+      },
+      "keyFigures": [
+        {
+          "name": "沈照云",
+          "role": "掌门",
+          "realm": "金丹后期",
+          "bio": "曾一剑止住北岭山洪。每逢初雪，仍亲自教新弟子握剑。"
+        },
+        {
+          "name": "顾横川",
+          "role": "执法长老",
+          "realm": "金丹中期",
+          "bio": "守北岭剑门近百年，问责时先问缘由，再论门规。"
+        },
+        {
+          "name": "陆听鹤",
+          "role": "传功长老",
+          "realm": "筑基后期",
+          "bio": "常携弟子观云练剑，能从一道剑痕看出出招时的迟疑。"
+        }
+      ],
       "giftItemId": "gift_sword",
       "exclusiveManualId": "manual_qingyun",
       "starterStats": {
@@ -366,6 +415,55 @@
       "description": "玄铁为骨，刀势有进无退。",
       "style": "刀修",
       "badge": "/assets/sects/sect_badao.png",
+      "motto": "刀重三分，义重千钧。进一寸，须护得身后一尺。",
+      "intro": "霸刀门由赤岩古道的护商刀客聚义而成，常以险峻石峡磨练刀势。门人讲求蓄劲破阵，一刀压住局面，再护同伴过险关。",
+      "signatureSkills": {
+        "origin": {
+          "skillId": "manual_badao",
+          "name": "霸刀门入门心法",
+          "summary": "本门入门吐纳之法，循气脉打稳根基。"
+        },
+        "attack": {
+          "skillId": "heavy_cut",
+          "name": "断岳斩",
+          "summary": "沉肩蓄劲，以重斩打开对手防线。"
+        },
+        "defense": {
+          "skillId": "mountain_guard",
+          "name": "镇山势",
+          "summary": "横刀沉腰，稳住阵脚并减轻所受伤害。"
+        },
+        "secret": {
+          "skillId": "iron_body",
+          "name": "铁骨经",
+          "summary": "循铁骨之法强健筋骨，承得住近身重击。"
+        }
+      },
+      "starterGiftDetail": {
+        "name": "白色玄铁刀",
+        "attributes": "攻击 +5",
+        "origin": "以护商旧刀重锻而成，其脊留有一道未磨去的旧纹。"
+      },
+      "keyFigures": [
+        {
+          "name": "秦问锋",
+          "role": "掌门",
+          "realm": "金丹后期",
+          "bio": "出身古道镖队，继任后仍每年押一次长镖。"
+        },
+        {
+          "name": "杜铁衣",
+          "role": "执法长老",
+          "realm": "金丹中期",
+          "bio": "曾独守赤岩栈桥三日，只罚仗刀欺人的弟子。"
+        },
+        {
+          "name": "韩砺石",
+          "role": "传功长老",
+          "realm": "筑基后期",
+          "bio": "教刀只用三块磨石，让弟子先学会收势。"
+        }
+      ],
       "giftItemId": "gift_saber",
       "exclusiveManualId": "manual_badao",
       "starterStats": {
@@ -610,6 +708,55 @@
       "description": "万物有灵，同修山林清气。",
       "style": "御兽",
       "badge": "/assets/sects/sect_yuling.png",
+      "motto": "契从两心结。听懂一声兽鸣，再谈驭百灵。",
+      "intro": "御灵谷依古林而建，门人借灵兽耳目辨认山中气机，也替受伤的妖禽走兽疗养。谷中斗法重协同，常以术牵制，把出手机会留给契兽。",
+      "signatureSkills": {
+        "origin": {
+          "skillId": "manual_yuling",
+          "name": "御灵谷入门心法",
+          "summary": "本门入门吐纳之法，循气脉打稳根基。"
+        },
+        "attack": {
+          "skillId": "spirit_bind",
+          "name": "缚灵术",
+          "summary": "以灵念缠住对手，为契兽争得出手机会。"
+        },
+        "defense": {
+          "skillId": "jade_shield",
+          "name": "青玉障",
+          "summary": "凝息成护障，护住御兽斗法时的空隙。"
+        },
+        "secret": {
+          "skillId": "spring_breath",
+          "name": "长春诀",
+          "summary": "依山林吐息之节调养气血与神识。"
+        }
+      },
+      "starterGiftDetail": {
+        "name": "白色灵兽契约",
+        "attributes": "契约白灵兽，可助战施展灵爪补刀",
+        "origin": "由御灵谷育兽苑颁发，契纸上压着一枚谷中兽爪印。"
+      },
+      "keyFigures": [
+        {
+          "name": "闻鹿生",
+          "role": "掌门",
+          "realm": "金丹后期",
+          "bio": "幼年被山鹿从林火中引出，此后定下灵兽自愿结契的谷规。"
+        },
+        {
+          "name": "曲寒枝",
+          "role": "执法长老",
+          "realm": "金丹中期",
+          "bio": "常与墨羽鸦巡视谷界，擅循兽迹查私猎。"
+        },
+        {
+          "name": "白采苓",
+          "role": "传功长老",
+          "realm": "筑基后期",
+          "bio": "悉心照料初契灵兽，讲课时总让弟子先学分辨兽鸣。"
+        }
+      ],
       "giftItemId": "gift_beast",
       "exclusiveManualId": "manual_yuling",
       "starterStats": {
@@ -854,6 +1001,55 @@
       "description": "身如山岳，守一寸不移之地。",
       "style": "炼体",
       "badge": "/assets/sects/sect_zhenyue.png",
+      "motto": "身定如岳，足安一寸。守得住，才立得稳。",
+      "intro": "镇岳宗起于守护西崖山道的炼体修士，以溪流淬身、以石阶练步。其传承重根基与耐力，往往凭坚守等来对手的破绽。",
+      "signatureSkills": {
+        "origin": {
+          "skillId": "manual_zhenyue",
+          "name": "镇岳宗入门心法",
+          "summary": "本门入门吐纳之法，循气脉打稳根基。"
+        },
+        "attack": {
+          "skillId": "heavy_cut",
+          "name": "断岳斩",
+          "summary": "以腰胯带动重击，出手时根脚稳固。"
+        },
+        "defense": {
+          "skillId": "shell",
+          "name": "玄甲护身",
+          "summary": "纳气成甲，以护盾吸收并减轻来袭伤害。"
+        },
+        "secret": {
+          "skillId": "quiet_guard",
+          "name": "守一诀",
+          "summary": "久守一念，锤炼气血与抵御暴击的本事。"
+        }
+      },
+      "starterGiftDetail": {
+        "name": "白色护体甲",
+        "attributes": "生命 +30、物抗 +3",
+        "origin": "西崖弟子以薄玄铁叠甲，赠予新入门者试行山道。"
+      },
+      "keyFigures": [
+        {
+          "name": "石怀岳",
+          "role": "掌门",
+          "realm": "金丹后期",
+          "bio": "曾以肉身撑住塌崖，为山民争得撤离之时。"
+        },
+        {
+          "name": "崔雪壁",
+          "role": "执法长老",
+          "realm": "金丹中期",
+          "bio": "镇守西崖石阶，擅察劲力失控所留下的痕迹。"
+        },
+        {
+          "name": "许归岩",
+          "role": "传功长老",
+          "realm": "筑基后期",
+          "bio": "以溪水深浅教弟子辨明呼吸，门人都记得他的石阶课。"
+        }
+      ],
       "giftItemId": "gift_armor",
       "exclusiveManualId": "manual_zhenyue",
       "starterStats": {
@@ -1098,6 +1294,55 @@
       "description": "观天列宿，推演星河气机。",
       "style": "灵法",
       "badge": "/assets/sects/sect_xingluo.png",
+      "motto": "星移有序，落子有因。天数易算，须先识人心。",
+      "intro": "星罗阁筑台观星，以历法和旧星图推演灵脉潮汐。阁中修士善用神识调度术法，注重选准时机再借天象出手。",
+      "signatureSkills": {
+        "origin": {
+          "skillId": "manual_xingluo",
+          "name": "星罗阁入门心法",
+          "summary": "本门入门吐纳之法，循气脉打稳根基。"
+        },
+        "attack": {
+          "skillId": "thunder",
+          "name": "惊雷引",
+          "summary": "寻准气机交会处，引天雷作法术一击。"
+        },
+        "defense": {
+          "skillId": "jade_shield",
+          "name": "青玉障",
+          "summary": "如布小阵般结成灵盾，抵挡迎面来袭。"
+        },
+        "secret": {
+          "skillId": "manual_star_chart",
+          "name": "星罗观想图",
+          "summary": "观想周天星列，增益神识并稳固仙抗。"
+        }
+      },
+      "starterGiftDetail": {
+        "name": "白色法珠",
+        "attributes": "神识 +10",
+        "origin": "取校星余石琢磨，珠内所留星点恰与观星台方位相应。"
+      },
+      "keyFigures": [
+        {
+          "name": "简天枢",
+          "role": "掌门",
+          "realm": "金丹后期",
+          "bio": "将历年旱涝记在星图背面，阁中弟子常奉命循图巡河。"
+        },
+        {
+          "name": "纪清衡",
+          "role": "执法长老",
+          "realm": "金丹中期",
+          "bio": "严审外传星图，查案前习惯重新测定天时。"
+        },
+        {
+          "name": "温望舒",
+          "role": "传功长老",
+          "realm": "筑基后期",
+          "bio": "能就一盏油灯讲清四时星移，常在露台授课至天晓。"
+        }
+      ],
       "giftItemId": "gift_pearl",
       "exclusiveManualId": "manual_xingluo",
       "starterStats": {
@@ -1342,6 +1587,55 @@
       "description": "月下无声，掠影不留尘迹。",
       "style": "身法",
       "badge": "/assets/sects/sect_yingyue.png",
+      "motto": "月有盈亏，影随光转。皆知进路，亦须看清退处。",
+      "intro": "影月派原由为川国夜行传讯的散修结成，旧山门藏于河谷背月一侧。其门人习惯察步听声，以身法抢占先机，再循破绽制敌。",
+      "signatureSkills": {
+        "origin": {
+          "skillId": "manual_yingyue",
+          "name": "影月派入门心法",
+          "summary": "本门入门吐纳之法，循气脉打稳根基。"
+        },
+        "attack": {
+          "skillId": "armor_break",
+          "name": "破甲诀",
+          "summary": "掠至护势薄处出手，削弱对手物抗。"
+        },
+        "defense": {
+          "skillId": "swift_step",
+          "name": "轻云步",
+          "summary": "借轻步换位，恢复神识并暂提速度。"
+        },
+        "secret": {
+          "skillId": "swift_soul",
+          "name": "游风诀",
+          "summary": "随风练息，在静修中磨利步速与闪避。"
+        }
+      },
+      "starterGiftDetail": {
+        "name": "白色轻云靴",
+        "attributes": "速度 +5",
+        "origin": "由夜行递信人传下的靴样制成，靴底缀有用于消声的软纱。"
+      },
+      "keyFigures": [
+        {
+          "name": "裴见微",
+          "role": "掌门",
+          "realm": "金丹后期",
+          "bio": "早年踏月送信三千里。接掌山门后，为旧驿道重绘了夜行图。"
+        },
+        {
+          "name": "柳藏星",
+          "role": "执法长老",
+          "realm": "金丹中期",
+          "bio": "善辨风声中的脚步，常在事主开口前已查清来路。"
+        },
+        {
+          "name": "苏无尘",
+          "role": "传功长老",
+          "realm": "筑基后期",
+          "bio": "教新弟子拎着满盏茶走山道，以茶纹验步法。"
+        }
+      ],
       "giftItemId": "gift_boots",
       "exclusiveManualId": "manual_yingyue",
       "starterStats": {

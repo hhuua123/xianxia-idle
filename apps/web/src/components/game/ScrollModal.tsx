@@ -8,6 +8,7 @@ export interface ScrollModalProps {
   onClose: () => void;
   className?: string;
   closeLabel?: string;
+  focusTitle?: boolean;
 }
 /** 原生 dialog 保留焦点圈定、Escape 与关闭后焦点恢复，装饰轴杆不进入辅助技术树。 */
 export function ScrollModal({
@@ -17,14 +18,22 @@ export function ScrollModal({
   onClose,
   className = '',
   closeLabel = '关闭',
+  focusTitle = false,
 }: ScrollModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      if (focusTitle) {
+        heading.current?.focus({ preventScroll: true });
+        dialog.scrollTop = 0;
+      }
+    }
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+  }, [open, focusTitle]);
   return createPortal(
     <dialog
       ref={ref}
@@ -37,7 +46,13 @@ export function ScrollModal({
     >
       <div className="scroll-rod rod-top" aria-hidden="true" />
       <div className="scroll-modal-page">
-        <h2 className="scroll-modal-title">{title}</h2>
+        <h2
+          ref={heading}
+          tabIndex={focusTitle ? -1 : undefined}
+          className="scroll-modal-title"
+        >
+          {title}
+        </h2>
         {open && children}
         <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">
           {closeLabel}

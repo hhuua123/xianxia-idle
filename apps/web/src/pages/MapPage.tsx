@@ -1,4 +1,6 @@
 import { ScrollAtlas } from '../components/map/ScrollAtlas';
+import { AtlasSeal } from '../components/map/AtlasSeal';
+import { SectItinerary } from '../components/map/SectItinerary';
 import './atlas.css';
 import { formatGameNumber } from '../utils/formatNumber';
 import { GameNumber } from '../components/game/GameNumber';
@@ -11,6 +13,7 @@ import {
   getMapNodeConfig,
   getRealmNodeStatus,
   getVisibleRealmNodes,
+  getRemainingRealmRuns,
   meetsRealmNodeRequirement,
   isRealmNodeCleared,
   getSectConfig,
@@ -79,7 +82,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const nextVisible = next && getRealmNodeStatus(player, next.id) !== 'hidden';
   const room = getMudRoomConfig(player.mapProgress.currentRoomId)!;
   const wanderer = getDailyWanderer(player);
-  const total = player.stamina.current + player.stamina.reserve;
+  const visible = getVisibleRealmNodes(player);
+  const nextStop = visible.find(({ id }) => !isRealmNodeCleared(player, id));
   const encounter =
     pending &&
     getSecretRealmConfig(pending.realmId)?.encounters.find(
@@ -191,75 +195,112 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         className={`map-page atlas-content${view === 'atlas' ? ' is-atlas' : ' space-y-5'}`}
       >
         {view === 'atlas' && (
-          <div className="atlas-layout">
-            <div className="atlas-stage">
-              {openedPath && getRealmNodeStatus(player, openedPath.id) === 'unlocked' && (
-                <div className="atlas-opened" role="status">
-                  <span>山路已通 · {openedPath.name}</span>
-                  <SealButton onClick={() => travel(openedPath.id)}>启程</SealButton>
+          <>
+            <section className="atlas-masthead" aria-label="天川行旅概况">
+              <div className="atlas-title">
+                <span className="atlas-title-stamp" aria-hidden="true">
+                  天<br />川
+                </span>
+                <div>
+                  <h2>天川山河卷</h2>
+                  <p>山河初展 · 仙途渐开</p>
                 </div>
-              )}
-              <ScrollAtlas
-                key={current}
-                player={player}
-                selected={activeId}
-                onSelect={(id) => {
-                  setSelected(id);
-                  setNotice('');
-                }}
-              />
-            </div>
-            <ScrollCard className="atlas-itinerary" variant="jade">
-              <p className="atlas-kicker">行程笺</p>
-              <div className="map-secret-heading">
-                <h2>{node.name}</h2>
-                {cfg && (
-                  <SealBadge variant={locked ? 'ink' : 'jade'}>
-                    {requirementLabel(cfg)}
-                  </SealBadge>
-                )}
-                {current === node.id && <SealBadge variant="jade">当前位置</SealBadge>}
               </div>
-              <p className="mud-flavor">{cfg?.text ?? sect?.description ?? node.preview}</p>
-              {notice && (
-                <p role="status" className="sect-notice">
-                  {notice}
-                </p>
-              )}
-              {pending && !encounterOpen && (
-                <SealButton variant="gold" onClick={() => setEncounterOpen(true)}>
-                  秘境传讯 · 继续抉择
-                </SealButton>
-              )}
-              {cfg ? (
-                <>
+              <dl className="atlas-summary">
+                <div>
+                  <dt>当前所在</dt>
+                  <dd>{getMapNodeConfig(current)?.name}</dd>
+                </div>
+                <div>
+                  <dt>下一程</dt>
+                  <dd>{nextStop?.name ?? '行遍天川'}</dd>
+                </div>
+                <div>
+                  <dt>已访历练之地</dt>
+                  <dd>
+                    {player.mapProgress.visitedRealmIds.length}/{MAP_CONFIG.realms.length}{' '}
+                    处
+                  </dd>
+                </div>
+              </dl>
+            </section>
+            <div className="atlas-layout">
+              <div className="atlas-stage">
+                {openedPath && getRealmNodeStatus(player, openedPath.id) === 'unlocked' && (
+                  <div className="atlas-opened" role="status">
+                    <span>山路已通 · {openedPath.name}</span>
+                    <SealButton onClick={() => travel(openedPath.id)}>启程</SealButton>
+                  </div>
+                )}
+                <ScrollAtlas
+                  key={current}
+                  player={player}
+                  selected={activeId}
+                  onSelect={(id) => {
+                    setSelected(id);
+                    setNotice('');
+                  }}
+                />
+              </div>
+              <ScrollCard className="atlas-itinerary" variant="jade">
+                <p className="atlas-kicker">行程笺</p>
+                <div className="atlas-itinerary-heading">
+                  <div>
+                    <p>
+                      {node.kind === 'sect'
+                        ? '川国六派'
+                        : node.kind === 'secret'
+                          ? '历练之地'
+                          : node.kind === 'city'
+                            ? '天川城邑'
+                            : '川国试炼'}
+                    </p>
+                    <h2>{node.name}</h2>
+                  </div>
+                  <AtlasSeal node={node} locked={locked} />
+                </div>
+                {notice && (
+                  <p role="status" className="sect-notice">
+                    {notice}
+                  </p>
+                )}
+                {pending && !encounterOpen && (
+                  <SealButton variant="gold" onClick={() => setEncounterOpen(true)}>
+                    秘境传讯 · 继续抉择
+                  </SealButton>
+                )}
+                {cfg ? (
                   <ItineraryRealm
                     cfg={cfg}
                     player={player}
                     locked={locked}
                     previous={previous}
-                    total={total}
+                    next={nextVisible ? next : undefined}
+                    hasNext={!!next}
                     pending={!!pending}
                     onTravel={travel}
                     onAction={run}
                   />
-                  {next && !locked && (
-                    <p className="sect-intro">
-                      下一程 · {nextVisible ? next.name : '前路仍隐于云雾'}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <SealButton variant="jade" onClick={() => travel(node.id)}>
-                  {node.kind === 'city'
-                    ? '进入天川主城'
-                    : node.kind === 'sect'
-                      ? '查看宗门'
-                      : `进入${node.name}`}
-                </SealButton>
-              )}
-            </ScrollCard>
-          </div>
+                ) : sect ? (
+                  <SectItinerary
+                    key={sect.id}
+                    player={player}
+                    sect={sect}
+                    onReturn={() => travel(sect.id)}
+                  />
+                ) : (
+                  <>
+                    <p className="mud-flavor">{node.preview}</p>
+                    <div className="atlas-panel-actions">
+                      <SealButton variant="jade" onClick={() => travel(node.id)}>
+                        {node.kind === 'city' ? '进入天川主城' : `进入${node.name}`}
+                      </SealButton>
+                    </div>
+                  </>
+                )}
+              </ScrollCard>
+            </div>
+          </>
         )}
         {view !== 'atlas' && (
           <div className="game-page-title">
@@ -525,7 +566,8 @@ function ItineraryRealm({
   locked,
   previous,
   pending,
-  total,
+  next,
+  hasNext,
   onAction,
   onTravel,
 }: {
@@ -534,7 +576,8 @@ function ItineraryRealm({
   locked: boolean;
   previous: SecretRealmConfig | undefined;
   pending: boolean;
-  total: number;
+  next?: SecretRealmConfig;
+  hasNext: boolean;
   onAction: (command: MapCommand) => MapFeedback;
   onTravel: (id: string) => void;
 }) {
@@ -544,6 +587,16 @@ function ItineraryRealm({
   const cleared = isRealmNodeCleared(player, id);
   const maximum = MAP_CONFIG.explorationMax;
   const cost = MAP_CONFIG.exploreCost;
+  const remaining = getRemainingRealmRuns(player, id);
+  const availableRuns = Math.min(
+    remaining,
+    Math.floor((player.stamina.current + player.stamina.reserve) / cost),
+  );
+  const drops = [
+    ...new Set(cfg.drops.items.map(({ itemId }) => getItemConfig(itemId)?.name)),
+  ]
+    .filter(Boolean)
+    .slice(0, 3);
   const chapters = [
     ...(previous
       ? [
@@ -560,11 +613,38 @@ function ItineraryRealm({
   ];
   return (
     <>
-      <JadeProgressBar
-        label="探索度"
-        ratio={progress.exploration / maximum}
-        valueText={`${progress.exploration}/${maximum}`}
-      />
+      <div className="atlas-tags">
+        <SealBadge variant="ink">{requirementLabel(cfg)}</SealBadge>
+        <SealBadge variant={locked ? 'ink' : 'jade'}>
+          {locked ? '尚未解锁' : atDestination ? '当前所在' : '已解锁'}
+        </SealBadge>
+      </div>
+      <p className="mud-flavor">{cfg.text}</p>
+      <div className="atlas-progress">
+        <JadeProgressBar
+          label="探索开路进度"
+          ratio={progress.exploration / maximum}
+          valueText={`${progress.exploration} / ${maximum}`}
+        />
+        <p className="sect-intro">
+          {cleared
+            ? '已击败守关 Boss，可一键历练。'
+            : progress.exploration === maximum
+              ? '已抵守关处，击败 Boss 后方可开路。'
+              : `还需探明 ${maximum - progress.exploration} 点行迹，方可挑战守关 Boss。`}
+        </p>
+        <p className="atlas-daily">
+          <strong>今日历练</strong>
+          <span>
+            今日 {MAP_CONFIG.dailyRunLimit - remaining} / {MAP_CONFIG.dailyRunLimit} 次
+          </span>
+        </p>
+        <p className="sect-intro atlas-loot">
+          主要产出 · <GameNumber value={cfg.drops.spiritStoneMin} />–
+          <GameNumber value={cfg.drops.spiritStoneMax} suffix=" 灵石" />
+          {drops.length > 0 && ` · ${drops.join('、')}`}
+        </p>
+      </div>
       <div className="map-chests">
         {MAP_CONFIG.milestones.map((m) => {
           const claimed = progress.claimedMilestones.includes(m);
@@ -585,66 +665,87 @@ function ItineraryRealm({
           );
         })}
       </div>
-      {locked ? (
-        <>
-          <ul className="atlas-requirements" aria-label="解锁条件">
-            {chapters.map(({ label, met }) => (
-              <li key={label}>
-                <span>{label}</span>
-                <SealBadge variant={met ? 'jade' : 'ink'}>
-                  {met ? '已达成' : '未达成'}
-                </SealBadge>
-              </li>
-            ))}
-          </ul>
-          <SealButton onClick={() => onTravel(previous?.id ?? MAP_START_NODE_ID)}>
+      {hasNext && !locked && (
+        <aside className="atlas-next">
+          <strong>下一程</strong>
+          {next ? (
+            <>
+              <p>{next.name}</p>
+              <small>
+                达{requirementLabel(next)} · 通关{cfg.name}
+              </small>
+            </>
+          ) : (
+            <p>前路隐于云雾，且先探明此地。</p>
+          )}
+        </aside>
+      )}
+      {locked && (
+        <ul className="atlas-requirements" aria-label="解锁条件">
+          {chapters.map(({ label, met }) => (
+            <li key={label}>
+              <span>{label}</span>
+              <SealBadge variant={met ? 'jade' : 'ink'}>
+                {met ? '已达成' : '未达成'}
+              </SealBadge>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="atlas-panel-actions">
+        {locked ? (
+          <SealButton
+            variant="jade"
+            onClick={() => onTravel(previous?.id ?? MAP_START_NODE_ID)}
+          >
             前往{previous?.name ?? '天川主城'}
           </SealButton>
-        </>
-      ) : !atDestination ? (
-        <SealButton onClick={() => onTravel(id)}>前往此处</SealButton>
-      ) : (
-        <>
-          {progress.exploration === maximum && !cleared && (
-            <p className="sect-intro">已抵守关处，可继续挑战 Boss。</p>
-          )}
-          <div className="map-action-row">
+        ) : !atDestination ? (
+          <SealButton variant="jade" onClick={() => onTravel(id)}>
+            前往此处
+          </SealButton>
+        ) : (
+          <>
+            {remaining === 0 && <p className="sect-intro">今日在此的历练次数已用尽。</p>}
             <SealButton
-              disabled={pending || total < cost}
+              variant="jade"
+              disabled={pending || availableRuns < 1}
               onClick={() => onAction({ type: 'explore', realmId: id })}
             >
               探索一次 · {cost} 精力
             </SealButton>
             {cleared && (
-              <>
+              <div className="map-action-row">
                 {MAP_CONFIG.sweepPresets.map((n) => (
                   <SealButton
                     key={n}
-                    variant="gold"
-                    disabled={pending || total < n * cost}
+                    variant="ink"
+                    disabled={pending || availableRuns < n}
                     onClick={() => onAction({ type: 'sweep', realmId: id, times: n })}
                   >
                     一键历练 ×{n}
                   </SealButton>
                 ))}
                 <SealButton
-                  variant="gold"
-                  disabled={pending || total < cost}
+                  variant="jade"
+                  disabled={pending || availableRuns < 1}
                   onClick={() =>
-                    onAction({
-                      type: 'sweep',
-                      realmId: id,
-                      times: Math.floor(total / cost),
-                    })
+                    onAction({ type: 'sweep', realmId: id, times: availableRuns })
                   }
                 >
                   一键历练 · 全部
                 </SealButton>
-              </>
+              </div>
             )}
-          </div>
-        </>
-      )}
+          </>
+        )}
+        {!locked && (
+          <p className="atlas-cost">
+            每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax}
+            {player.stamina.reserve > 0 ? ` · 储蓄 ${player.stamina.reserve}` : ''}
+          </p>
+        )}
+      </div>
     </>
   );
 }

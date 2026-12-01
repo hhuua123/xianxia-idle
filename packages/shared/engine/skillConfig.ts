@@ -16,7 +16,7 @@ import {
   type EquipmentSlot,
   type RealmId,
 } from '../types/player';
-import { SECTS, SECT_CONFIG } from './sectConfig';
+import { SECTS, SECT_CONFIG, SECT_SIGNATURE_ROLES } from './sectConfig';
 export type SkillsConfig = Omit<
   typeof file,
   | 'skills'
@@ -233,6 +233,14 @@ export function validateSkillsFile(raw: unknown): Readonly<SkillsConfig> {
     )
   )
     fail();
+  for (const sect of SECTS) {
+    const tracks = { origin: 'origin', attack: 'active', defense: 'active', secret: 'passive' };
+    for (const role of SECT_SIGNATURE_ROLES) {
+      const entry = sect.signatureSkills[role];
+      const skill = find(entry.skillId);
+      if (!skill || skill.name !== entry.name || skill.track !== tracks[role]) fail();
+    }
+  }
   return deepFreeze(cfg);
 }
 export const SKILL_CONFIG = validateSkillsFile(file);

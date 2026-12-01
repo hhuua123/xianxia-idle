@@ -35,6 +35,8 @@ export interface SecretEncounterInstance {
 export interface MapProgress {
   realms: Record<SecretRealmId, SecretRealmProgress>;
   currentMapNodeId: string;
+  dailyRunsByRealm: Record<string, number>;
+  visitedRealmIds: SecretRealmId[];
   currentRoomId: MudRoomId;
   pendingSecretEncounter: SecretEncounterInstance | null;
   /** 每次随机事务递增，包含扫荡每一次；拒绝溢出，不因跨日/转派重置。 */

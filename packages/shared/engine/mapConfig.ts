@@ -126,6 +126,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     fail('stamina');
   if (
     c.explorationMax !== 50 ||
+    c.dailyRunLimit !== 50 ||
     c.exploreCost !== 1 ||
     c.ambushChance !== 0.12 ||
     ![c.battleChance, c.encounterChance].every(

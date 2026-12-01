@@ -97,7 +97,7 @@ for (const width of [375, 1280]) {
       );
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.screenshot({
-        path: `/private/tmp/xianxia-t48-atlas-${width}-${dark ? 'dark' : 'light'}.png`,
+        path: `/private/tmp/xianxia-t49-atlas-${width}-${dark ? 'dark' : 'light'}.png`,
         fullPage: true,
       });
     }
@@ -108,11 +108,15 @@ for (const width of [375, 1280]) {
     ).toBeVisible();
     await button(page, '返回舆图').click();
     await inspectAtlasNode(page, '青云剑宗');
-    await button(page, '查看宗门').click();
+    await expect(button(page, '去拜入宗门')).toBeDisabled();
+    await button(page, '查看宗门详情').click();
+    const dossier = page.getByRole('dialog', { name: '宗门志 · 青云剑宗' });
     await expect(
-      page.getByRole('heading', { name: '川国六派', exact: true }),
-    ).toBeVisible();
-    await navigateTo(page, '大地图');
+      dossier.getByRole('heading', { name: '宗门志 · 青云剑宗' }),
+    ).toBeInViewport();
+    await expect(dossier).toContainText('沈照云');
+    await expect(dossier).toContainText('白色飞剑');
+    await dossier.getByRole('button', { name: '关闭' }).click();
     await inspectAtlasNode(page, '天川主城');
     await button(page, '进入天川主城').click();
     const cross = page.getByRole('navigation', { name: '天川十字街区' });
@@ -246,7 +250,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-test('长卷滚轮与按钮缩放、节点上拖动不误选、全图隐藏远端节点且可定位当前位置', async ({
+test('长卷始终铺满视口高度，滚轮不缩放，节点上拖动不误选，且可定位当前位置', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -270,13 +274,24 @@ test('长卷滚轮与按钮缩放、节点上拖动不误选、全图隐藏远�
   await expect(city).toHaveAttribute('aria-current', 'location');
   const panned = await camera();
   await page.mouse.wheel(0, -225);
-  await expect.poll(camera).not.toBe(panned);
-  await button(page, '全图').click();
-  await expect(world).toHaveAttribute('data-overview', 'true');
+  const transform = await camera();
+  expect(transform).toBe(panned);
+  await expect(button(page, '放大地图')).toHaveCount(0);
+  await expect(button(page, '缩小地图')).toHaveCount(0);
+  await expect(button(page, '全图')).toHaveCount(0);
   await expect(world.locator('[data-node-id="cuiweihantan"]')).toHaveCount(0);
   await expect(world.locator('.atlas-fog')).toBeVisible();
-  await button(page, '放大地图').click();
-  await expect(world).toHaveAttribute('data-overview', 'false');
+  const fillsViewport = () =>
+    world.evaluate(
+      (el) =>
+        Math.abs(
+          el.getBoundingClientRect().height -
+            el.parentElement!.getBoundingClientRect().height,
+        ) < 1,
+    );
+  await expect.poll(fillsViewport).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 660 });
+  await expect.poll(fillsViewport).toBe(true);
   await button(page, '定位当前').click();
   await expect(city).toBeInViewport();
 });
@@ -315,4 +330,76 @@ test('375px 触屏从节点起滑只平移长卷，行程笺仍保持原选中�
   } finally {
     await context.close();
   }
+});
+
+test('宗门节点透底徽章、在地图拜师、本宗返回和敌对客访真实坊市', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const state = ready();
+  state.sect.sectRelations.badao = 'hostile';
+  await seed(page, state);
+  await openMap(page);
+  const badges = page.locator('.atlas-node[data-kind="sect"] img');
+  await expect(badges).toHaveCount(6);
+  await expect(page.locator('.atlas-node[data-node-id="qingyun"]')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await inspectAtlasNode(page, '青云剑宗');
+  await expect(page.getByText('山门见闻', { exact: true })).toBeVisible();
+  await page.screenshot({ path: '/private/tmp/xianxia-t49-sect-1440.png' });
+  await button(page, '查看宗门详情').click();
+  const dossier = page.getByRole('dialog', { name: '宗门志 · 青云剑宗' });
+  await expect(dossier.getByRole('heading', { name: '宗门志 · 青云剑宗' })).toBeFocused();
+  await expect(dossier).toContainText('镇派秘法');
+  await expect(dossier).toContainText('传功长老');
+  await expect(dossier.getByRole('button', { name: '关闭' })).toBeInViewport();
+  await page.screenshot({ path: '/private/tmp/xianxia-t49-dossier-1440.png' });
+  await page.keyboard.press('Escape');
+  await button(page, '去拜入宗门').click();
+  await expect(button(page, '回到宗门')).toBeVisible();
+  expect((await saved(page)).sect.currentSectId).toBe('qingyun');
+  await inspectAtlasNode(page, '霸刀门');
+  await button(page, '前往拜访').click();
+  await expect(page.getByRole('dialog', { name: '霸刀门 · 客访' })).toContainText(
+    '原价 ×1.8',
+  );
+  await button(page, '访问他派坊市').click();
+  await expect(page.getByRole('dialog', { name: '霸刀门 · 坊市' })).toContainText(
+    '36 灵石',
+  );
+  await expect(button(page, '购买筑基丹')).toBeDisabled();
+  await button(page, '购买回春疗伤丹').click();
+  expect((await saved(page)).resources.spiritStone).toBe(
+    state.resources.spiritStone - unitsToMicros(36),
+  );
+  await button(page, '关闭').click();
+  await inspectAtlasNode(page, '青云剑宗');
+  await button(page, '回到宗门').click();
+  await expect(page.getByRole('heading', { name: '宗门山门', exact: true })).toBeVisible();
+});
+
+test('当日剩余次数少于精力时，扫荡全部只补到 50 次并保留余下精力', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const state = ready();
+  state.mapProgress.currentMapNodeId = 'qingshilin';
+  state.mapProgress.dailyRunsByRealm = { qingshilin: 48 };
+  state.mapProgress.visitedRealmIds = ['qingshilin'];
+  state.mapProgress.realms.qingshilin = {
+    exploration: 50,
+    bossDefeated: true,
+    claimedMilestones: [],
+  };
+  await seed(page, state);
+  await openMap(page);
+  const marker = page.locator('[data-node-id="qingshilin"]');
+  await expect(marker).toContainText('今日 48/50');
+  await expect(page.locator('.atlas-itinerary')).toContainText('今日 48 / 50 次');
+  await expect(page.locator('.atlas-summary')).toContainText('1/11');
+  await expect(button(page, '一键历练 ×5')).toBeDisabled();
+  await button(page, '一键历练 · 全部').click();
+  await expect(marker).toContainText('今日 50/50');
+  await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
+  expect((await saved(page)).stamina.current).toBe(18);
+  await page.reload();
+  await expect(page.locator('.atlas-itinerary')).toContainText('今日 50 / 50 次');
 });
