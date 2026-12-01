@@ -63,6 +63,11 @@ export interface SectDutyState {
   paused: 'offline_cap' | 'contribution_cap' | null;
   logs: SectDutyLog[];
 }
+export interface CommerceState {
+  unlockedFloor: number;
+  bribedGate: boolean;
+  defeatedGolems: string[];
+}
 export interface SectState {
   activeDuty: SectDutyState | null;
   dutyHistory: SectDutyLog[];
@@ -199,6 +204,7 @@ export interface PlayerState {
   /** 单调递增，出售/移除后不复用实例号。 */
   inventoryNextId: number;
   sect: SectState;
+  commerce: CommerceState;
   /** 世界层级（大晋篇预留钩子） */
   worldLayer: WorldLayer;
   /** 转世重修次数（川国篇预留字段，首版恒为 0，暂不开放） */

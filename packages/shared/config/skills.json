@@ -873,6 +873,194 @@
       "statBonuses": {
         "attack": 128
       }
+    },
+    {
+      "itemId": "commerce_qi_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 28
+      }
+    },
+    {
+      "itemId": "commerce_qi_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 105,
+        "physicalResist": 10
+      }
+    },
+    {
+      "itemId": "commerce_qi_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 60,
+        "critResist": 2
+      }
+    },
+    {
+      "itemId": "commerce_qi_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 22,
+        "accuracy": 1
+      }
+    },
+    {
+      "itemId": "commerce_qi_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 18,
+        "evade": 1
+      }
+    },
+    {
+      "itemId": "commerce_qi_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 7,
+        "magicResist": 11
+      }
+    },
+    {
+      "itemId": "commerce_foundation_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 76
+      }
+    },
+    {
+      "itemId": "commerce_foundation_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 265,
+        "physicalResist": 26
+      }
+    },
+    {
+      "itemId": "commerce_foundation_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 152,
+        "critResist": 6
+      }
+    },
+    {
+      "itemId": "commerce_foundation_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 59,
+        "accuracy": 4
+      }
+    },
+    {
+      "itemId": "commerce_foundation_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 46,
+        "evade": 3
+      }
+    },
+    {
+      "itemId": "commerce_foundation_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 18,
+        "magicResist": 22
+      }
+    },
+    {
+      "itemId": "commerce_jindan_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 132
+      }
+    },
+    {
+      "itemId": "commerce_jindan_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 440,
+        "physicalResist": 44
+      }
+    },
+    {
+      "itemId": "commerce_jindan_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 245,
+        "critResist": 10
+      }
+    },
+    {
+      "itemId": "commerce_jindan_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 100,
+        "accuracy": 7
+      }
+    },
+    {
+      "itemId": "commerce_jindan_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 75,
+        "evade": 5
+      }
+    },
+    {
+      "itemId": "commerce_jindan_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 26,
+        "magicResist": 30
+      }
+    },
+    {
+      "itemId": "commerce_yuanying_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 223
+      }
+    },
+    {
+      "itemId": "commerce_yuanying_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 725,
+        "physicalResist": 72
+      }
+    },
+    {
+      "itemId": "commerce_yuanying_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 395,
+        "critResist": 16
+      }
+    },
+    {
+      "itemId": "commerce_yuanying_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 163,
+        "accuracy": 12
+      }
+    },
+    {
+      "itemId": "commerce_yuanying_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 124,
+        "evade": 8
+      }
+    },
+    {
+      "itemId": "commerce_yuanying_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 43,
+        "magicResist": 47
+      }
     }
   ],
   "dummies": [

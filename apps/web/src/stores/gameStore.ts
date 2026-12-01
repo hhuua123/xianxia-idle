@@ -21,6 +21,12 @@ import {
   prepareDajinPortal,
   buyTianchuanFairItem,
   type TrialDetail,
+  type ClientAction,
+  type CommerceBattleDetail,
+  bribeGatekeeper,
+  buyCommerceItem,
+  challengeCommerceGolem,
+  getCommerceGolem,
 } from '@xianxia/shared';
 import {
   getItemConfig,
@@ -94,6 +100,7 @@ import {
   removeItem,
   toggleItemLock,
   batchSellByQuality,
+  sellEquipmentInstances,
   getInventoryPillCounts,
   countUnlockedItem,
   clonePlayerState,
@@ -130,6 +137,9 @@ import {
   upgradeSpiritArray,
   upgradeSpiritRoot,
   type ElementId,
+  type TestSpiritRootsResult,
+  type UpgradeSpiritRootResult,
+  type UpgradeSpiritArrayResult,
   type PlayerState,
   type TickSummary,
 } from '@xianxia/shared';
@@ -197,6 +207,10 @@ const ACTION_MESSAGES: Record<string, string> = {
   duty_inactive: '当前没有差事',
   duty_paused: '差事已暂停，可恢复或立即调整',
   duty_no_pending_change: '当前没有排队的指令',
+  commerce_gate_open: '主阁门禁已解，无需再次打点',
+  commerce_floor_locked: '尚未解锁该楼层',
+  commerce_floor_order: '请依次挑战当前守阁甲人',
+  invalid_commerce_state: '商盟进度或账目异常，请刷新后重试',
   unknown_sect: '未找到此宗门',
   realm_too_low: '需达练气期方可拜师',
   already_in_sect: '已有师门，请先处理当前师承',
@@ -319,7 +333,12 @@ export type WorldCommand =
 export interface WorldFeedback extends ActionFeedback {
   detail?: TrialDetail;
 }
+export type CommerceCommand = Extract<ClientAction, { kind: 'commerce' }>['command'];
+export interface CommerceFeedback extends ActionFeedback {
+  detail?: CommerceBattleDetail;
+}
 interface GameStore {
+  commerceAction: (command: CommerceCommand) => CommerceFeedback;
   equipPlayerTitle: (titleId: string) => ActionFeedback;
   worldAction: (command: WorldCommand) => WorldFeedback;
   debugNextCycle: () => void;
@@ -332,13 +351,22 @@ interface GameStore {
   skillAction: (command: SkillCommand) => ActionFeedback;
   neishiPanel: 'gear' | 'skills' | 'companions' | 'training';
   setNeishiPanel: (panel: 'gear' | 'skills' | 'companions' | 'training') => void;
-  openSkillLoadout: () => void;
-  neishiView: 'overview' | 'inventory';
-  setNeishiView: (view: 'overview' | 'inventory') => void;
+  openSkillLoadout: (skillId?: string) => void;
+  gongfaFocusId: string | null;
+  gearJourney: { slot: EquipmentSlot; candidateId: number | null; generation: number; saveEpoch: number; returning: boolean } | null;
+  visitGearBag: (slot: EquipmentSlot, candidateId: number | null) => void;
+  returnToGear: () => void;
+  clearGearJourney: () => void;
+  rootJourney: { facility: CaveFacilityId; element: ElementId; generation: number; saveEpoch: number; returning: boolean } | null;
+  visitRootMaterialSource: (facility: CaveFacilityId, element: ElementId) => void;
+  returnToRootArray: () => void;
+  clearRootJourney: () => void;
   player: PlayerState;
   sectAction: (command: SectCommand) => ActionFeedback;
   lockItem: (instanceId: number) => ActionFeedback;
   sellInventory: (quality: ItemQuality) => ActionFeedback;
+  sellEquipment: (instanceIds: readonly number[]) => ActionFeedback;
+  inventorySaveEpoch: number;
   debugSectStart: () => void;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
@@ -385,16 +413,19 @@ interface GameStore {
     ok: boolean;
     pending?: boolean;
     message: string;
+    detail?: TestSpiritRootsResult['detail'];
   };
   upgradeRoot: (element: ElementId) => {
     ok: boolean;
     pending?: boolean;
     message: string;
+    detail?: UpgradeSpiritRootResult['detail'];
   };
   upgradeArray: () => {
     ok: boolean;
     pending?: boolean;
     message: string;
+    detail?: UpgradeSpiritArrayResult['detail'];
   };
   midBreakthrough: () => {
     ok: boolean;
@@ -427,14 +458,45 @@ export const useGameStore = create<GameStore>()(
       },
       neishiPanel: 'gear',
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
-      openSkillLoadout: () =>
+      gongfaFocusId: null,
+      openSkillLoadout: (skillId) =>
         set({
-          activeTab: 'inventory',
-          neishiView: 'overview',
+          activeTab: 'skills',
           neishiPanel: 'skills',
+          gongfaFocusId: skillId ?? null,
+          gearJourney: null,
         }),
-      neishiView: 'overview',
-      setNeishiView: (neishiView) => set({ neishiView }),
+      gearJourney: null,
+      visitGearBag: (slot, candidateId) => set({
+        activeTab: 'bag',
+        gearJourney: { slot, candidateId, generation: syncClient.getSnapshot().generation,
+          saveEpoch: get().inventorySaveEpoch, returning: false },
+      }),
+      returnToGear: () => {
+        const journey = get().gearJourney;
+        if (!journey || journey.generation !== syncClient.getSnapshot().generation ||
+            journey.saveEpoch !== get().inventorySaveEpoch) {
+          set({ activeTab: 'cultivate', gearJourney: null });
+          return;
+        }
+        set({ activeTab: 'inventory', gearJourney: { ...journey, returning: true } });
+      },
+      clearGearJourney: () => set({ gearJourney: null }),
+      rootJourney: null,
+      visitRootMaterialSource: (facility, element) => set({
+        activeTab: 'cave', rootJourney: { facility, element, returning: false,
+          generation: syncClient.getSnapshot().generation, saveEpoch: get().inventorySaveEpoch },
+      }),
+      returnToRootArray: () => {
+        const journey = get().rootJourney;
+        if (!journey || journey.generation !== syncClient.getSnapshot().generation ||
+            journey.saveEpoch !== get().inventorySaveEpoch) {
+          set({activeTab:'cultivate',rootJourney:null});
+          return;
+        }
+        set({activeTab:'roots',rootJourney:{...journey,returning:true}});
+      },
+      clearRootJourney: () => set({rootJourney:null}),
       skillAction: (command) => {
         const online = syncClient.queue({ kind: 'skill', command });
         if (online) return online;
@@ -483,6 +545,28 @@ export const useGameStore = create<GameStore>()(
                 ? '功法已悟，收入道藏'
                 : '配装已更新',
         };
+      },
+      commerceAction: (command) => {
+        const online = syncClient.queue({ kind: 'commerce', command });
+        if (online) return online;
+        get().advanceClock(Date.now());
+        const p = get().player;
+        const battle = command.type === 'challenge'
+          ? challengeCommerceGolem(p, command.golemId, { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH })
+          : undefined;
+        const result = battle ?? (command.type === 'bribe' ? bribeGatekeeper(p)
+          : command.type === 'buy' ? buyCommerceItem(p, command.locationId, command.itemId)
+          : null);
+        if (!result || !result.ok) return {
+          ok: false,
+          message: (result && ACTION_MESSAGES[result.reason]) ?? '此次商盟事务未能成行',
+        };
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        const detail = battle?.ok ? battle.detail : undefined;
+        const message = detail ? (detail.won ? `破${getCommerceGolem(detail.golemId)?.name}，新楼层已开放` : '甲人尚未战胜，可整备后再试')
+          : command.type === 'bribe' ? '门仪已收，筑基阁开放' : '交易完成，物品已收入纳戒';
+        return { ok: true, message, detail };
       },
       worldAction: (command) => {
         const online = syncClient.queue({ kind: 'world', command });
@@ -943,6 +1027,20 @@ export const useGameStore = create<GameStore>()(
           message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(result.detail.spiritStones)}`,
         };
       },
+      sellEquipment: (instanceIds) => {
+        if (!syncClient.isOnline()) get().advanceClock(Date.now());
+        const result = sellEquipmentInstances(get().player, instanceIds);
+        if (!result.ok)
+          return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '藏物有变，请重新复核' };
+        const online = syncClient.queue({ kind: 'sellEquipmentInstances', instanceIds });
+        if (online) return online;
+        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        get().saveLocal();
+        return {
+          ok: true,
+          message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(resourceUnits(result.detail.spiritStoneMicro))}`,
+        };
+      },
       debugSectStart: () => {
         if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
@@ -973,6 +1071,7 @@ export const useGameStore = create<GameStore>()(
       clockAtMs: 0,
       pendingMs: 0,
       booted: false,
+      inventorySaveEpoch: 0,
       storageMessage: null,
       pills: {},
       initialize: () => {
@@ -982,6 +1081,7 @@ export const useGameStore = create<GameStore>()(
         if (loaded.save) {
           set({
             player: loaded.save.player,
+            inventorySaveEpoch: get().inventorySaveEpoch + 1,
             pills: loaded.save.pills,
             devNonce: loaded.save.devNonce,
             pendingMs: loaded.save.pendingMs,
@@ -1226,12 +1326,12 @@ export const useGameStore = create<GameStore>()(
         set({ player: nextState, lastSummary: summary });
       },
 
-      setActiveTab: (activeTab) => set({ activeTab }),
+      setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, rootJourney: null, gongfaFocusId: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
       testRoots: () => {
-        const online = syncClient.queue({ kind: 'testRoots' });
+        const online = syncClient.submitSpiritAction({ kind: 'testRoots' });
         if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();
@@ -1254,6 +1354,7 @@ export const useGameStore = create<GameStore>()(
           .join('、');
         return {
           ok: true,
+          detail: result.detail,
           message: `测得先天亲和：${affinityNames} —— ${result.detail.fateRemark}`,
         };
       },
@@ -1281,6 +1382,7 @@ export const useGameStore = create<GameStore>()(
         const resonance = result.detail?.resonanceAfter;
         return {
           ok: true,
+          detail: result.detail,
           message: resonance
             ? `${elementName}升至第 ${result.detail?.stageAfter} 阶，${resonance.name}已激活！`
             : `${elementName}升至第 ${result.detail?.stageAfter} 阶`,
@@ -1307,6 +1409,7 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
         return {
           ok: true,
+          detail: result.detail,
           message: `聚灵阵升至第 ${result.detail?.toLevel} 重（每 5 秒产灵气 ${result.detail ? result.detail.qiPerSecondAfter * 5 : 0}）`,
         };
       },
@@ -1410,8 +1513,8 @@ export const useGameStore = create<GameStore>()(
         allowSaveReset();
         set({
           player: createInitialPlayerState(),
+          inventorySaveEpoch: get().inventorySaveEpoch + 1,
           neishiPanel: 'gear',
-          neishiView: 'overview',
           lastSummary: null,
           offlineSummary: null,
           clockAtMs: Date.now(),
@@ -1452,7 +1555,6 @@ export const useGameStore = create<GameStore>()(
       partialize: (state) => ({
         isDark: state.isDark,
         activeTab: state.activeTab,
-        neishiView: state.neishiView,
       }),
     },
   ),

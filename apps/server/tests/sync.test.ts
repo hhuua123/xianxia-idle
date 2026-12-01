@@ -493,6 +493,36 @@ it('权威回放原子计入每日探索与扫荡次数，独立日界重置后�
   expect(tomorrow.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 1 });
 });
 
+it('按明确装备实例重放出售、拒绝金额和混入材料，旧版本重试不会重复结算', async () => {
+  const save = await db.getSave(userId);
+  save.state = g.addItem(save.state, 'gift_sword', 2).nextState;
+  save.state = g.addItem(save.state, 'ore_fragment').nextState;
+  db.saves.set(userId, save);
+  const [left, sold, material] = save.state.inventory;
+  const sale = { kind: 'sellEquipmentInstances', instanceIds: [sold.instanceId] };
+  for (const action of [
+    {...sale, spiritStoneMicro: g.unitsToMicros(10000)},
+    {...sale, instanceIds:[sold.instanceId, material.instanceId]},
+  ]) {
+    expect((await sync({baseVersion:1, actions:[action]})).statusCode).toBe(422);
+    expect(await db.getSave(userId)).toEqual(save);
+  }
+  const request = { baseVersion: 1, actions: [sale] };
+  const competing = await Promise.all([sync(request), sync(request)]);
+  const committed = competing.filter((response) => response.statusCode === 200);
+  expect(committed).toHaveLength(1);
+  expect([409, 423]).toContain(competing.find((response) => response !== committed[0])!.statusCode);
+  expect(committed[0].json().actionResults).toEqual([{
+    kind:'equipment-sale', instanceIds:[sold.instanceId], soldCount:1, spiritStoneMicro:g.unitsToMicros(5),
+  }]);
+  const after = await db.getSave(userId);
+  expect(after.state.inventory).toEqual([left, material]);
+  expect(after.state.resources.spiritStone).toBe(save.state.resources.spiritStone + g.unitsToMicros(5));
+  expect((await sync({baseVersion:1, actions:[sale]})).statusCode).toBe(409);
+  expect((await sync({baseVersion:2, actions:[sale]})).statusCode).toBe(422);
+  expect(await db.getSave(userId)).toEqual(after);
+});
+
 it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小时自动暂停', async () => {
   const save = await db.getSave(userId);
   save.state.realm.realmId = 'qi';
@@ -523,4 +553,75 @@ it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小�
   const noDoublePay = await sync({ baseVersion: 4, actions: [] });
   expect(noDoublePay.json().state.sect.contribution).toBe(588);
   expect((await start(5, { type: 'betray' })).json().state.sect.activeDuty).toBeNull();
+});
+
+it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客户端上报结果', async () => {
+  const save = await db.getSave(userId);
+  save.state.resources.spiritStone = g.unitsToMicros(100_000);
+  save.state.realm.realmId = 'yuanying';
+  save.state.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
+  db.saves.set(userId, save);
+  const firstFloor = g.COMMERCE_CONFIG.floors[0];
+  const good = firstFloor.goods[0];
+  const admission = { kind: 'commerce', command: { type: 'bribe' } };
+  const buy = {
+    kind: 'commerce',
+    command: { type: 'buy', locationId: firstFloor.id, itemId: good.itemId },
+  };
+  const fight = { kind: 'commerce', command: { type: 'challenge', golemId: 'iron' } };
+  for (const bad of [buy, fight, { ...admission, command: { type: 'bribe', price: 0 } }]) {
+    expect((await sync({ baseVersion: 1, actions: [bad] })).statusCode).toBe(422);
+    expect(await db.getSave(userId)).toEqual(save);
+  }
+  const admitted = await sync({ baseVersion: 1, actions: [admission, buy] });
+  expect(admitted.statusCode).toBe(200);
+  expect(admitted.json().state.commerce).toEqual({
+    unlockedFloor: 1,
+    bribedGate: true,
+    defeatedGolems: [],
+  });
+  expect(admitted.json().state.resources.spiritStone).toBe(
+    save.state.resources.spiritStone -
+      g.unitsToMicros(g.COMMERCE_CONFIG.bribeSpiritStones + good.price),
+  );
+  expect((await sync({ baseVersion: 1, actions: [admission] })).statusCode).toBe(409);
+  expect((await sync({ baseVersion: 2, actions: [fight, buy] })).statusCode).toBe(422);
+  const battle = await sync({ baseVersion: 2, actions: [fight] });
+  expect(battle.statusCode).toBe(200);
+  expect(battle.json().actionResults[0]).toMatchObject({
+    kind: 'commerce_golem',
+    won: true,
+    golemId: 'iron',
+  });
+  expect(battle.json().state.commerce).toEqual({
+    unlockedFloor: 2,
+    bribedGate: true,
+    defeatedGolems: ['iron'],
+  });
+  expect(battle.body).not.toContain(save.rngSeed);
+});
+
+it('温养回执保持动作索引、实例和真实消耗，重复请求无法再次入账', async () => {
+  const save = await db.getSave(userId);
+  save.state.realm.realmId='foundation';
+  save.state.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
+  save.state.resources.iron=g.unitsToMicros(100);
+  save.state=g.addItem(save.state,'gift_sword',2).nextState;
+  db.saves.set(userId,save);
+  const ids=save.state.inventory.map((entry)=>entry.instanceId);
+  const actions=[
+    {kind:'preset',id:'balanced'},
+    {kind:'growth',command:{type:'artifact',instanceIds:[...ids].reverse(),iron:10}},
+  ];
+  const result=await sync({baseVersion:1,actions});
+  expect(result.statusCode).toBe(200);
+  expect(result.json().actionResults[1]).toEqual({
+    kind:'artifact-feed',instanceIds:ids,iron:10,experience:40,
+    beforeExperience:0,afterExperience:40,beforeLevel:1,level:1,
+  });
+  expect(result.json().state.natalArtifact).toMatchObject({unlocked:true,level:1,experience:40});
+  expect(result.json().state.resources.iron).toBe(g.unitsToMicros(90));
+  expect((await sync({baseVersion:1,actions})).statusCode).toBe(409);
+  expect((await sync({baseVersion:2,actions})).statusCode).toBe(422);
+  expect((await db.getSave(userId)).state.natalArtifact.experience).toBe(40);
 });

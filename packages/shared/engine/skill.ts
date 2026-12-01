@@ -3,7 +3,7 @@ import type { PlayerState, EquipmentSlot } from '../types/player';
 import { EQUIPMENT_SLOT_IDS } from '../types/player';
 import { clonePlayerState } from './state';
 import { getSkillConfig, getGearConfig, SKILL_CONFIG, SKILLS } from './skillConfig';
-import { removeItem, validInventoryState } from './inventory';
+import { removeItem, validInventoryState, validEquipmentSlots } from './inventory';
 import { rejectAction, succeedAction } from './action';
 import { ITEM_CONFIG } from './itemConfig';
 export function getSkillCapacity(state: PlayerState) {
@@ -61,31 +61,7 @@ export function validLoadoutState(state: PlayerState): boolean {
       getPassiveCapacityUsed(state) > cap.passive
     )
       return false;
-    const ids = new Set(state.inventory.map((i) => i.instanceId));
-    if (
-      !state.equipmentSlots ||
-      Object.keys(state.equipmentSlots).some(
-        (k) => !EQUIPMENT_SLOT_IDS.includes(k as EquipmentSlot),
-      )
-    )
-      return false;
-    for (const slot of EQUIPMENT_SLOT_IDS) {
-      const e = state.equipmentSlots[slot];
-      if (e === null) continue;
-      if (
-        !e ||
-        e.quantity !== 1 ||
-        getGearConfig(e.itemId)?.slot !== slot ||
-        ids.has(e.instanceId) ||
-        !validInventoryState({
-          inventory: [e],
-          inventoryNextId: state.inventoryNextId,
-        })
-      )
-        return false;
-      ids.add(e.instanceId);
-    }
-    return true;
+    return validEquipmentSlots(state);
   } catch {
     return false;
   }

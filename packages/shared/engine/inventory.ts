@@ -1,6 +1,7 @@
 import { CRAFTING_CONFIG } from './craftingConfig';
 /** 纳戒纯函数：实例号单调递增，交易失败保持原引用，锁定物品不参与出售/消耗。 */
-import type { PlayerState } from '../types/player';
+import { EQUIPMENT_SLOT_IDS, type InventoryEntry, type PlayerState } from '../types/player';
+import { getGearConfig } from './skillConfig';
 import { clonePlayerState } from './state';
 import {
   getItemConfig,
@@ -39,6 +40,31 @@ export function validInventoryState(
       entry.enhanceLevel >
         (cfg.category === 'equipment' ? CRAFTING_CONFIG.enhancement.maxLevel : 0) ||
       typeof entry.locked !== 'boolean'
+    )
+      return false;
+    ids.add(entry.instanceId);
+  }
+  return true;
+}
+
+export function validEquipmentSlots(
+  state: Pick<PlayerState, 'inventory' | 'inventoryNextId' | 'equipmentSlots'>,
+): boolean {
+  if (
+    !state.equipmentSlots ||
+    Object.keys(state.equipmentSlots).some((key) => !EQUIPMENT_SLOT_IDS.some((slot) => slot === key))
+  )
+    return false;
+  const ids = new Set(state.inventory.map((entry) => entry.instanceId));
+  for (const slot of EQUIPMENT_SLOT_IDS) {
+    const entry = state.equipmentSlots[slot];
+    if (entry === null) continue;
+    if (
+      !entry ||
+      entry.quantity !== 1 ||
+      getGearConfig(entry.itemId)?.slot !== slot ||
+      ids.has(entry.instanceId) ||
+      !validInventoryState({ inventory: [entry], inventoryNextId: state.inventoryNextId })
     )
       return false;
     ids.add(entry.instanceId);
@@ -178,6 +204,92 @@ export function batchSellByQuality(
   next.inventory = next.inventory.filter((i) => !ids.has(i.instanceId));
   next.resources.spiritStone += plan.spiritStoneMicro;
   return succeedAction(next, plan);
+}
+
+export interface EquipmentSaleReceipt {
+  kind: 'equipment-sale';
+  instanceIds: number[];
+  soldCount: number;
+  spiritStoneMicro: number;
+}
+
+export function validEquipmentSaleIds(ids: unknown): ids is number[] {
+  return (
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    ids.length <= ITEM_CONFIG.limits.maxEntries &&
+    Array.from(ids).every((id) => Number.isSafeInteger(id) && id > 0) &&
+    new Set(ids).size === ids.length
+  );
+}
+
+export function isEquipmentSaleReceipt(value: unknown): value is EquipmentSaleReceipt {
+  if (!value || typeof value !== 'object') return false;
+  const { kind, instanceIds, soldCount, spiritStoneMicro } = value as Partial<EquipmentSaleReceipt>;
+  return (
+    kind === 'equipment-sale' &&
+    validEquipmentSaleIds(instanceIds) &&
+    soldCount === instanceIds.length &&
+    typeof spiritStoneMicro === 'number' &&
+    Number.isSafeInteger(spiritStoneMicro) &&
+    spiritStoneMicro > 0 &&
+    spiritStoneMicro % RESOURCE_MICROS_PER_UNIT === 0
+  );
+}
+
+// Callers supplying an entry use the current inventory. The full planner also validates
+// ownership, unique instance identity and equipment slots before quoting any proceeds.
+export function getEquipmentSaleBlock(entry: InventoryEntry) {
+  const item = getItemConfig(entry.itemId);
+  if (item?.category !== 'equipment' || !getGearConfig(entry.itemId) || entry.quantity !== 1)
+    return 'not_equipment';
+  if (entry.locked) return 'item_locked';
+  if (entry.enhanceLevel !== 0) return 'equipment_sale_enhanced';
+  if (item.sellPrice <= 0) return 'equipment_sale_no_price';
+}
+
+export function getEquipmentSalePlan(state: PlayerState, instanceIds: readonly number[]) {
+  if (!validEquipmentSaleIds(instanceIds)) return { ok: false, reason: 'invalid_sale' } as const;
+  if (!validInventoryState(state) || !validEquipmentSlots(state))
+    return { ok: false, reason: 'invalid_sale' } as const;
+  const inventory = new Map(state.inventory.map((entry) => [entry.instanceId, entry]));
+  const ids = [...instanceIds].sort((a, b) => a - b);
+  let micro = 0n;
+  for (const id of ids) {
+    const entry = inventory.get(id);
+    if (!entry) return { ok: false, reason: 'item_missing' } as const;
+    const reason = getEquipmentSaleBlock(entry);
+    if (reason) return { ok: false, reason } as const;
+    micro += BigInt(getItemConfig(entry.itemId)!.sellPrice) * BigInt(RESOURCE_MICROS_PER_UNIT);
+  }
+  const balance = state.resources.spiritStone;
+  if (
+    !Number.isSafeInteger(balance) ||
+    balance < 0 ||
+    balance % RESOURCE_MICROS_PER_UNIT !== 0 ||
+    BigInt(balance) + micro > BigInt(Number.MAX_SAFE_INTEGER)
+  )
+    return { ok: false, reason: 'resource_overflow' } as const;
+  const detail: EquipmentSaleReceipt = {
+    kind: 'equipment-sale',
+    instanceIds: ids,
+    soldCount: ids.length,
+    spiritStoneMicro: Number(micro),
+  };
+  return { ok: true, detail } as const;
+}
+
+export function sellEquipmentInstances(
+  state: PlayerState,
+  instanceIds: readonly number[],
+): GameActionResult<EquipmentSaleReceipt> {
+  const plan = getEquipmentSalePlan(state, instanceIds);
+  if (!plan.ok) return rejectAction(state, plan.reason);
+  const next = clonePlayerState(state);
+  const sold = new Set(plan.detail.instanceIds);
+  next.inventory = next.inventory.filter((entry) => !sold.has(entry.instanceId));
+  next.resources.spiritStone += plan.detail.spiritStoneMicro;
+  return succeedAction(next, plan.detail);
 }
 export function countUnlockedItem(state: PlayerState, itemId: string): number {
   return state.inventory

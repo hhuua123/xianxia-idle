@@ -74,12 +74,15 @@ function skillEffects(skill: SkillDef) {
 export function GongfaLoadout({
   player,
   onTraining,
+  initialSkillId,
 }: {
   player: PlayerState;
   onTraining: () => void;
+  initialSkillId?: string | null;
 }) {
-  const [track, setTrack] = useState<SkillTrack>('origin');
-  const [selectedId, setSelectedId] = useState(player.skills.originSkillId);
+  const initialSkill = initialSkillId && player.skills.learned[initialSkillId] ? getSkillConfig(initialSkillId) : undefined;
+  const [track, setTrack] = useState<SkillTrack>(initialSkill?.track ?? 'origin');
+  const [selectedId, setSelectedId] = useState(initialSkill?.id ?? player.skills.originSkillId);
   const [slot, setSlot] = useState<number | null>(null);
   const [upgrading, setUpgrading] = useState(false);
   const [notice, setNotice] = useState('');

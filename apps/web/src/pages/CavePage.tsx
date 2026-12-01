@@ -206,7 +206,12 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const dispatch = useGameStore((s) => s.dispatchServants);
   const syncStatus = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const [view, setView] = useState<View>('estate');
-  const [facility, setFacility] = useState<CaveFacilityId>('farm');
+  const journey = useGameStore((s)=>s.rootJourney);
+  const saveEpoch = useGameStore((s)=>s.inventorySaveEpoch);
+  const returnToArray = useGameStore((s)=>s.returnToRootArray);
+  const source = journey && !journey.returning && journey.saveEpoch === saveEpoch &&
+    journey.generation === syncStatus.generation ? journey.facility : null;
+  const [facility, setFacility] = useState<CaveFacilityId>(source ?? 'farm');
   const [refineView, setRefineView] = useState<'ore' | 'materials'>('ore');
   const [dispatchOpen, setDispatchOpen] = useState(false);
   const dispatchButton = useRef<HTMLButtonElement>(null);
@@ -279,7 +284,8 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     <>
       <header className="cave-header">
         <div className="cave-header-title">
-          <GameBackButton ref={backRef} onClick={() => setTab('cultivate')} />
+          <GameBackButton ref={backRef} label={source ? '返回聚灵阵' : '返回大厅'}
+            onClick={() => source ? returnToArray() : setTab('cultivate')} />
           <h1>川国修仙录 · 洞府</h1>
         </div>
         <dl className="cave-resources" aria-label="洞府资源">

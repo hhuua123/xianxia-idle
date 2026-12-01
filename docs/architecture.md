@@ -135,5 +135,5 @@ xianxia-idle/
 1. **数据驱动原则**：所有境界经验表、六派配置、功法参数、丹药配方、秘境掉落表必须放在 `packages/shared/config/*.json` 中，**严禁在 React 组件或业务代码里写死数值**。
 2. **禁止时间信任**：客户端 `Date.now()` 仅可用于平滑进度条动画插值，绝不可用于权威结算或突破判定。
 3. **纯函数隔离**：`packages/shared/engine/` 下所有函数必须是**无副作用纯函数**（输入 state + params，输出新 state + events），严禁引入 `window`、`document`、`Math.random()` 或任何 Node 原生模块。
-4. **单次任务边界**：每次只按 Gemini 派发的单个 Milestone/Ticket 修改对应目录文件，严禁顺手重构无关模块或擅自修改 `docs/` 规范。
+4. **单次任务边界**：每次只按总指挥 GPT 派发的单个 Milestone/Ticket 修改对应目录文件，严禁顺手重构无关模块或擅自修改 `docs/` 规范。
 5. **测试先行**：`packages/shared/engine/` 每新增一个计算模块，必须同步提交 Vitest 单元测试并全部通过。

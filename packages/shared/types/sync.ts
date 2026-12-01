@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SECT_IDS, SECT_DUTY_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
 import { ITEM_QUALITY_IDS } from '../engine/itemConfig';
+import { validEquipmentSaleIds } from '../engine/inventory';
 import type { TickSummary } from '../engine/tickEngine';
 const id = z.string().min(1).max(100),
   int = z.number().int().min(0).max(1_000_000),
@@ -63,6 +64,11 @@ const map = z.discriminatedUnion('type', [
   action('wandererTrade', {}),
   action('appease', { sectId, method }),
 ]);
+const commerce = z.discriminatedUnion('type', [
+  action('bribe', {}),
+  action('challenge', { golemId: id }),
+  action('buy', { locationId: id, itemId: id }),
+]);
 const world = z.discriminatedUnion('type', [
   action('forbidden', { floor: int.min(1).max(6) }),
   action('tower', { floor: int.min(1).max(20) }),
@@ -79,6 +85,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('growth'), command: growth }),
   z.strictObject({ kind: z.literal('map'), command: map }),
   z.strictObject({ kind: z.literal('world'), command: world }),
+  z.strictObject({ kind: z.literal('commerce'), command: commerce }),
   z.strictObject({ kind: z.literal('testRoots') }),
   z.strictObject({ kind: z.literal('midBreakthrough') }),
   z.strictObject({
@@ -109,6 +116,10 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
     choiceIndex: int.max(1),
   }),
   z.strictObject({ kind: z.literal('lockItem'), instanceId: instance }),
+  z.strictObject({
+    kind: z.literal('sellEquipmentInstances'),
+    instanceIds: z.array(instance).refine(validEquipmentSaleIds),
+  }),
   z.strictObject({
     kind: z.literal('sell'),
     quality: z.enum(ITEM_QUALITY_IDS),

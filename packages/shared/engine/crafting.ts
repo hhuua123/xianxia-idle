@@ -8,7 +8,7 @@ import { clonePlayerState } from './state';
 import { validLoadoutState, equipGear } from './skill';
 import { validSectState, realmMeets } from './sect';
 import { addItem, removeItem, countUnlockedItem } from './inventory';
-import { getItemConfig } from './itemConfig';
+import { getItemConfig, ITEM_CONFIG } from './itemConfig';
 import {
   unitsToMicros,
   resourceUnits,
@@ -17,7 +17,7 @@ import {
 } from './precision';
 import { getRealmConfig, LONGEVITY_PILLS, BREAKTHROUGH_PILLS } from './config';
 import { isValidRngKeyPart, keyedUniform } from './prng';
-import { rejectAction, succeedAction } from './action';
+import { rejectAction, succeedAction, type GameActionResult } from './action';
 import { useLongevityPill } from './breakthrough';
 export function hasSectWorkshop(state: PlayerState) {
   return (
@@ -161,11 +161,36 @@ export function enhanceEquipment(state: PlayerState, slot: EquipmentSlot) {
 }
 /** 所有换装入口最终复用skill.ts中的同一转移规则，不存在普通换装绕过继承。 */
 export const equipGearWithInherit = equipGear;
+export interface ArtifactFeedReceipt {
+  kind: 'artifact-feed';
+  instanceIds: number[];
+  iron: number;
+  experience: number;
+  level: number;
+  beforeExperience: number;
+  afterExperience: number;
+  beforeLevel: number;
+}
+export function isArtifactFeedReceipt(value: unknown): value is ArtifactFeedReceipt {
+  if (!value || typeof value !== 'object') return false;
+  const r = value as Partial<ArtifactFeedReceipt>;
+  const whole = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+  const thresholds = CRAFTING_CONFIG.artifact.experienceThresholds;
+  return r.kind === 'artifact-feed' && Array.isArray(r.instanceIds) &&
+    r.instanceIds.length <= ITEM_CONFIG.limits.maxEntries &&
+    Array.from(r.instanceIds).every((id, index, all) => whole(id) && id > (all[index - 1] ?? 0)) &&
+    whole(r.iron) && (r.iron > 0 || r.instanceIds.length > 0) &&
+    whole(r.experience) && r.experience > 0 &&
+    whole(r.beforeExperience) && whole(r.afterExperience) &&
+    r.beforeExperience + r.experience === r.afterExperience &&
+    r.beforeLevel === levelFromExperience(r.beforeExperience, thresholds) &&
+    r.level === levelFromExperience(r.afterExperience, thresholds);
+}
 export function feedNatalArtifact(
   state: PlayerState,
   itemInstanceIds: number[],
   ironAmount: number,
-) {
+): GameActionResult<ArtifactFeedReceipt> {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
   if (!realmMeets(state, CRAFTING_CONFIG.artifact.unlockRealm))
     return rejectAction(state, 'artifact_realm_required');
@@ -200,7 +225,7 @@ export function feedNatalArtifact(
   const paid = ironAmount
     ? consumeCraftingMaterial(state, 'iron', ironAmount)
     : succeedAction(clonePlayerState(state), {});
-  if (!paid.ok) return paid;
+  if (!paid.ok) return rejectAction(state, paid.reason);
   const next = paid.nextState;
   next.inventory = next.inventory.filter((i) => !itemInstanceIds.includes(i.instanceId));
   next.natalArtifact.unlocked = true;
@@ -209,7 +234,16 @@ export function feedNatalArtifact(
     next.natalArtifact.experience,
     CRAFTING_CONFIG.artifact.experienceThresholds,
   );
-  return succeedAction(next, { experience, level: next.natalArtifact.level });
+  return succeedAction(next, {
+    kind: 'artifact-feed',
+    instanceIds: [...itemInstanceIds].sort((a, b) => a - b),
+    iron: ironAmount,
+    experience,
+    level: next.natalArtifact.level,
+    beforeExperience: state.natalArtifact.experience,
+    afterExperience: next.natalArtifact.experience,
+    beforeLevel: state.natalArtifact.level,
+  });
 }
 export function refineMaterialTier(state: PlayerState, materialId: string, batches: number) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');

@@ -1,13 +1,19 @@
+import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema,
   requiresImmediateSync,
   replayAction,
+  isEquipmentSaleReceipt,
+  isArtifactFeedReceipt,
   migrateMapProgress,
   migrateSectDuty,
+  migrateCommerceState,
   SYNC_INTERVAL_MS,
   SYNC_RETRY_MAX_MS,
   type ClientAction,
+  type EquipmentSaleReceipt,
+  type ArtifactFeedReceipt,
   type PlayerState,
   type SyncResponse,
 } from '@xianxia/shared';
@@ -34,9 +40,24 @@ export interface SyncView {
   message: string;
   pending: number;
   caveAssignmentsPending: boolean;
+  equipmentSalePending: readonly number[] | null;
+  equipmentSaleOutcome: EquipmentSaleOutcome | null;
+  artifactFeedPending: { instanceIds: readonly number[]; iron: number } | null;
+  artifactFeedOutcome: ArtifactFeedOutcome | null;
+  spiritPending: SpiritAction | null;
+  spiritOutcome: SpiritOutcome | null;
+  generation: number;
   authenticated: boolean;
   needsReauth: boolean;
 }
+export type EquipmentSaleOutcome =
+  | { kind: 'sold'; receipt: EquipmentSaleReceipt }
+  | { kind: 'reselect' | 'unconfirmed' };
+export type ArtifactFeedOutcome =
+  | { kind: 'fed'; receipt: ArtifactFeedReceipt }
+  | { kind: 'reselect' | 'unconfirmed'; message?: string };
+const isArtifactAction = (action: ClientAction) =>
+  action.kind === 'growth' && action.command.type === 'artifact';
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export class SyncClient {
   private session: Session | null = null;
@@ -45,6 +66,7 @@ export class SyncClient {
   private authenticating = false;
   private apiBaseUrl = '';
   private generation = 0;
+  private spiritIntent: { action: ClientAction; expectation: SpiritExpectation } | null = null;
   private lastSuccessfulSyncAt = 0;
   private nextAutoSyncAt = 0;
   private retryFailures = 0;
@@ -58,6 +80,13 @@ export class SyncClient {
     message: '本地单机',
     pending: 0,
     caveAssignmentsPending: false,
+    equipmentSalePending: null,
+    equipmentSaleOutcome: null,
+    artifactFeedPending: null,
+    artifactFeedOutcome: null,
+    spiritPending: null,
+    spiritOutcome: null,
+    generation: 0,
     authenticated: false,
     needsReauth: false,
   };
@@ -125,6 +154,7 @@ export class SyncClient {
       ? Math.floor(this.serverEpoch + Math.max(0, this.monotonic() - this.receivedMono))
       : this.clock();
   private notify(patch: Partial<SyncView> = {}) {
+    const pendingFeed = this.session?.pendingActions.find(isArtifactAction);
     this.view = {
       ...this.view,
       online: !!this.session,
@@ -132,6 +162,17 @@ export class SyncClient {
       pending: this.session?.pendingActions.length ?? 0,
       caveAssignmentsPending:
         this.session?.pendingActions.some((action) => action.kind === 'assign') ?? false,
+      equipmentSalePending: this.session?.pendingActions.find(
+        (action) => action.kind === 'sellEquipmentInstances',
+      )?.instanceIds ?? null,
+      generation: this.generation,
+      artifactFeedPending: pendingFeed?.kind === 'growth' && pendingFeed.command.type === 'artifact'
+        ? { instanceIds: [...pendingFeed.command.instanceIds], iron: pendingFeed.command.iron }
+        : null,
+      spiritPending: this.session?.pendingActions.find(isSpiritAction) ?? null,
+      ...(this.view.generation === this.generation ? {} : {
+        equipmentSaleOutcome: null, artifactFeedOutcome: null, spiritOutcome: null,
+      }),
       ...patch,
     };
     for (const f of this.listeners) f();
@@ -162,7 +203,7 @@ export class SyncClient {
         !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success)
       )
         throw new Error('bad session');
-      if (s.state) s.state = migrateSectDuty(migrateMapProgress(s.state));
+      if (s.state) s.state = migrateCommerceState(migrateSectDuty(migrateMapProgress(s.state)));
       this.session = s;
       this.notify({
         needsReauth: !!s.needsReauth,
@@ -244,8 +285,25 @@ export class SyncClient {
   queue(raw: unknown): { ok: boolean; message: string; pending?: boolean } | undefined {
     return this.queueBatch([raw]);
   }
+  submitSpiritAction(action: SpiritAction) {
+    if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
+    if (!this.session) return undefined;
+    if (this.view.spiritPending) return { ok: false, message: '上一笔灵根操作仍待确认' };
+    const player = this.ports?.getPlayer();
+    const expectation = player && describeSpiritAction(player, action);
+    if (!expectation) return { ok: false, message: '条件已变化，请重新核对' };
+    const result = this.queueBatch([action], expectation);
+    if (result?.ok && !requiresImmediateSync(action)) void this.syncNow();
+    return result;
+  }
+  takeSpiritOutcome() {
+    const outcome = this.view.spiritOutcome;
+    if (outcome) this.notify({ spiritOutcome: null });
+    return outcome;
+  }
   queueBatch(
     raw: readonly unknown[],
+    spiritExpectation?: SpiritExpectation,
   ): { ok: boolean; message: string; pending?: boolean } | undefined {
     if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
@@ -280,8 +338,16 @@ export class SyncClient {
       queue.length = previousLength;
       return { ok: false, message: '无法保存操作队列，请检查浏览器存储' };
     }
+    if (spiritExpectation) this.spiritIntent = { action: actions[0], expectation: spiritExpectation };
     if (preview) this.ports?.apply(preview);
-    this.notify({ message: '待同步' });
+    this.notify({
+      message: '待同步',
+      ...(spiritExpectation ? { spiritOutcome: null } : {}),
+      ...(actions.some(isArtifactAction) ? { artifactFeedOutcome: null } : {}),
+      ...(actions.some((action) => action.kind === 'sellEquipmentInstances')
+        ? { equipmentSaleOutcome: null }
+        : {}),
+    });
     if (immediate) void this.syncNow();
     return {
       ok: true,
@@ -298,22 +364,34 @@ export class SyncClient {
     if (!this.session) return Promise.resolve();
     const epoch = this.generation,
       session = this.session,
+      baseVersion = session.version,
+      apiBaseUrl = this.apiBaseUrl,
       sent = [...session.pendingActions];
-    const isCurrent = () => epoch === this.generation && session === this.session;
+    const spiritIntent = this.spiritIntent;
+    const spiritIndex = spiritIntent ? sent.indexOf(spiritIntent.action) : -1;
+    const sentSpirit = sent.some(isSpiritAction);
+    const feedIndex = sent.findIndex(isArtifactAction);
+    const feed = sent[feedIndex];
+    const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
+      ? { ids: new Set(feed.command.instanceIds), iron: feed.command.iron }
+      : null;
+    const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
+    const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
+    const isCurrent = () => epoch === this.generation && session === this.session && apiBaseUrl === this.apiBaseUrl;
     // 自动冷却按真实请求推进，不能只按最后成功时间判断。人工重试可越过冷却。
     this.nextAutoSyncAt = this.monotonic() + SYNC_INTERVAL_MS;
     this.notify({ busy: true, message: '同步中' });
     this.flight = (async () => {
       let retryAfterMs = 0;
       try {
-        const r = await this.fetcher(`${this.apiBaseUrl}/api/sync`, {
+        const r = await this.fetcher(`${apiBaseUrl}/api/sync`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${session.token}`,
           },
           signal: AbortSignal.timeout(20000),
-          body: JSON.stringify({ baseVersion: session.version, actions: sent }),
+          body: JSON.stringify({ baseVersion, actions: sent }),
         });
         if (!isCurrent()) return;
         if (r.status === 401 || r.status === 403) {
@@ -341,14 +419,45 @@ export class SyncClient {
         if (
           ![200, 409, 422].includes(r.status) ||
           !data.state ||
+          !Array.isArray(data.actionResults) ||
           !Number.isSafeInteger(data.version) ||
           !Number.isSafeInteger(data.serverNow) ||
           (data.pendingMs !== undefined &&
             (!Number.isInteger(data.pendingMs) || data.pendingMs < 0 || data.pendingMs >= 1000))
         )
           throw new Error('服务回执异常，操作已保留');
+        let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
+        let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
+        if (submittedFeed) {
+          const receipt = data.actionResults[feedIndex];
+          artifactFeedOutcome = r.status !== 200
+            ? { kind: 'reselect', message: typeof data.message === 'string' ? data.message : undefined }
+            : data.version === baseVersion + 1 && isArtifactFeedReceipt(receipt) &&
+              receipt.iron === submittedFeed.iron &&
+              receipt.instanceIds.length === submittedFeed.ids.size &&
+              receipt.instanceIds.every((id) => submittedFeed.ids.has(id))
+              ? { kind: 'fed', receipt }
+              : { kind: 'unconfirmed' };
+        }
+        if (submittedSaleIds) {
+          const receipts = data.actionResults.filter(isEquipmentSaleReceipt);
+          const receipt = receipts[0];
+          equipmentSaleOutcome = r.status !== 200
+            ? { kind: 'reselect' }
+            : receipts.length === 1 &&
+                receipt.soldCount === submittedSaleIds.size &&
+                receipt.instanceIds.every((id) => submittedSaleIds.has(id))
+              ? { kind: 'sold', receipt }
+              : { kind: 'unconfirmed' };
+        }
+        const spiritOutcome: SpiritOutcome | null = !sentSpirit ? null
+          : r.status !== 200 ? {kind: 'reselect', message: typeof data.message === 'string' ? data.message : undefined}
+          : spiritIndex >= 0 && spiritIntent && data.version === baseVersion + 1
+            ? matchSpiritReceipt(spiritIntent.expectation, data.actionResults[spiritIndex], data.state)
+            : {kind: 'unconfirmed'};
+        if (sentSpirit) this.spiritIntent = null;
         session.version = data.version;
-        session.state = migrateSectDuty(migrateMapProgress(data.state));
+        session.state = migrateCommerceState(migrateSectDuty(migrateMapProgress(data.state)));
         session.pendingActions = [];
         this.serverEpoch = data.serverNow;
         this.receivedMono = this.monotonic();
@@ -363,6 +472,9 @@ export class SyncClient {
           persisted = false;
         }
         this.notify({
+          ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
+          ...(artifactFeedOutcome ? { artifactFeedOutcome } : {}),
+          ...(spiritOutcome ? { spiritOutcome } : {}),
           authenticated: !session.needsReauth,
           needsReauth: !!session.needsReauth,
           message: !persisted

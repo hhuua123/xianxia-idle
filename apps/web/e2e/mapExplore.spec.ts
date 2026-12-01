@@ -166,6 +166,14 @@ for (const width of [375, 1280]) {
     expect(after.stamina.lastResetDayKey).toBe(old.stamina.lastResetDayKey + 1);
     await page.reload();
     expect((await saved(page)).stamina).toEqual(after.stamina);
+    await inspectAtlasNode(page, '天川主城');
+    await button(page, '进入天川主城').click();
+    if (guest.roomId !== 'gate')
+      await cross.getByRole('button', { name: '前往商盟大门', exact: true }).click();
+    await cross.getByRole('button', { name: '前往鉴宝阁', exact: true }).click();
+    await button(page, '与鉴宝师交谈').click();
+    await expect(page.getByRole('region', { name: '纳戒藏物' })).toBeVisible();
+    await expect(button(page, '内视')).toHaveCount(0);
   });
   test(`Boss守关、最终宝箱、一键历练5次和全部、刷新防重领 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

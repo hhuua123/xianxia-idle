@@ -72,7 +72,7 @@ export function SectLibrary({
               <p>
                 已习得 · <GameNumber value={learned.level} suffix=" 重" />
               </p>
-              <SealButton onClick={openSkillLoadout}>前往功法配招</SealButton>
+              <SealButton onClick={() => openSkillLoadout()}>前往功法配招</SealButton>
             </>
           ) : (
             <>
