@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SECT_IDS, SECT_DUTY_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
 import { ITEM_QUALITY_IDS } from '../engine/itemConfig';
+import { validEquipmentSaleIds } from '../engine/inventory';
 import type { TickSummary } from '../engine/tickEngine';
 const id = z.string().min(1).max(100),
   int = z.number().int().min(0).max(1_000_000),
@@ -109,6 +110,10 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
     choiceIndex: int.max(1),
   }),
   z.strictObject({ kind: z.literal('lockItem'), instanceId: instance }),
+  z.strictObject({
+    kind: z.literal('sellEquipmentInstances'),
+    instanceIds: z.array(instance).refine(validEquipmentSaleIds),
+  }),
   z.strictObject({
     kind: z.literal('sell'),
     quality: z.enum(ITEM_QUALITY_IDS),

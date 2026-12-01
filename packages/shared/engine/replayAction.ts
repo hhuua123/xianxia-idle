@@ -179,5 +179,7 @@ export function replayAction(
       return g.toggleItemLock(p, a.instanceId);
     case 'sell':
       return g.batchSellByQuality(p, a.quality);
+    case 'sellEquipmentInstances':
+      return g.sellEquipmentInstances(p, a.instanceIds);
   }
 }
