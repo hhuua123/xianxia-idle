@@ -93,6 +93,8 @@ function matchesQiReceipt(action: ClientAction, expected: unknown, actual: unkno
 }
 const isArtifactAction = (action: ClientAction) =>
   action.kind === 'growth' && action.command.type === 'artifact';
+const requestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
+  byte => byte.toString(16).padStart(2, '0')).join('');
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export const SYNC_QUARANTINE_PREFIX = `${SESSION_KEY}-quarantine`;
 class AttributeRulesMismatch extends Error {}
@@ -508,10 +510,7 @@ export class SyncClient {
         return { ok: false, message: '条件已变化，请重新核对报价' };
     }
     const previousRequestId = this.session.qiRequestId;
-    if (actions.some(hasQiActionQuote)) {
-      this.session.qiRequestId = Array.from(crypto.getRandomValues(new Uint8Array(16)),
-        byte => byte.toString(16).padStart(2,'0')).join('');
-    }
+    if (actions.some(hasQiActionQuote)) this.session.qiRequestId = requestId();
     queue.push(...actions);
     try {
       this.persist();
@@ -571,8 +570,18 @@ export class SyncClient {
         const qiRequestId = session.qiRequestId;
         const quotedIndex = sent.findIndex(hasQiActionQuote);
         const quoted = sent[quotedIndex];
-        const quotePlayer = this.ports?.getPlayer() ?? session.state;
-        const predicted = quoted && quotePlayer ? replayAction(quotePlayer, quoted, {keyLow:0,keyHigh:0}).detail : undefined;
+        const replaySeed = {keyLow:0,keyHigh:0};
+        // Rebuild the original quote inputs from the durable pre-request save.
+        // The live view may already have advanced, or the browser may have reopened.
+        let quotePlayer = session.state;
+        for (const action of sent.slice(0, Math.max(0, quotedIndex))) {
+          if (!quotePlayer) break;
+          const result = replayAction(quotePlayer, action, replaySeed);
+          quotePlayer = result.ok ? result.nextState : null;
+        }
+        const predicted = quoted && quotePlayer ? replayAction(quotePlayer, quoted, replaySeed).detail : undefined;
+        const quotedSpirit = quoted && isSpiritAction(quoted) ? quoted : null;
+        const prefixSync = refreshingQuote && !quoted && sent.length > 0;
         const spiritIntent = this.spiritIntent;
         const spiritIndex = spiritIntent ? sent.indexOf(spiritIntent.action) : -1;
         const sentSpirit = sent.some(isSpiritAction);
@@ -666,12 +675,19 @@ export class SyncClient {
           return;
         }
         const qiCommit = data.qiActionCommit;
-        const correlatedQuote = quoted && qiCommit?.version === baseVersion + 1 &&
+        const correlatedCommit = qiCommit?.version === baseVersion + 1 &&
           qiCommit.requestId === qiRequestId && data.version >= qiCommit.version &&
           data.actionResults.length === sent.length;
-        if (quoted && r.status === 200 && !correlatedQuote)
+        if ((quoted || prefixSync) && r.ok && !correlatedCommit)
           throw new Error('操作回执无法核对，待查证请求已保留');
         const decoded = decodeSyncState(data.state);
+        const quotedSpiritExpectation = quotedSpirit && (spiritIntent?.action === quoted
+          ? spiritIntent.expectation : quotePlayer && describeSpiritAction(quotePlayer, quotedSpirit));
+        const quotedSpiritOutcome = r.ok && quotedSpiritExpectation && qiCommit
+          ? matchSpiritReceipt(quotedSpiritExpectation, data.actionResults[quotedIndex], decoded, data.version > qiCommit.version)
+          : null;
+        if (r.ok && quotedSpirit && (!quotedSpiritOutcome || quotedSpiritOutcome.kind === 'unconfirmed'))
+          throw new Error('培养回执与原报价不符，待查证请求已保留');
         const rulesActive = data.economicRulesVersion === 2 || decoded.cultivationRulesVersion === 2;
         const awaitingGongfa = decoded.skillSystemVersion === undefined && r.status === 409;
         if (!awaitingGongfa && !validLoadoutState(decoded))
@@ -686,7 +702,11 @@ export class SyncClient {
            (qiActive && session.state?.qiEconomyRulesVersion !== 1));
         if (oldEconomyIntent || awaitingGongfa) this.quarantine(session);
         if (this.qiCapability) session.clientQiEconomyRulesVersion = QI_ECONOMY_RULES_VERSION;
-        const refreshQuote = r.status === 409 && (data.qiQuoteRefresh === true || refreshingQuote);
+        const refreshQuote = r.status === 409 && !awaitingMigration && !oldEconomyIntent &&
+          (data.qiQuoteRefresh === true || (refreshingQuote && (!prefixSync || data.version !== baseVersion)));
+        // A 409 proves the quoted batch did not commit. Keep the earlier actions
+        // together with their ID so a dropped response can be recovered separately.
+        const retained = refreshQuote ? (quoted ? sent.slice(0, quotedIndex) : prefixSync ? sent : []) : [];
         needsFollowup = allowFollowup && r.status === 409 && (awaitingMigration || refreshQuote);
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
         let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
@@ -713,36 +733,51 @@ export class SyncClient {
               : { kind: 'unconfirmed' };
         }
         const qiActionNotice = refreshQuote
-          ? '操作条件已变化，正在读取最新报价。'
+          ? retained.length ? '报价已失效，前序操作已保留，正在同步。' : '操作条件已变化，正在读取最新报价。'
           : refreshingQuote && r.ok
-            ? '报价已更新，请重新预览并确认金额。'
+            ? (prefixSync ? '前序操作已同步。' : '') + '报价已更新，请重新预览并确认金额。'
+          : prefixSync
+            ? '前序操作未获服务器接受，请核对最新状态后重新操作。'
           : quoted
             ? r.status !== 200 ? data.message ?? '权威存档已更新，请核对操作结果。'
-              : correlatedQuote && (matchesQiReceipt(quoted, predicted, data.actionResults[quotedIndex]) ||
-                  (quoted.kind !== 'withdrawQi' && data.version > qiCommit!.version && !!qiRequestId))
+              : quotedSpiritOutcome || matchesQiReceipt(quoted, predicted, data.actionResults[quotedIndex])
                 ? quoted.kind === 'withdrawQi' ? '提取已确认。' : '升级已确认。'
                 : '回执未能确认，请核对最新存档后再操作。'
             : undefined;
         const spiritOutcome: SpiritOutcome | null = !sentSpirit ? null
           : r.status !== 200 ? {kind: 'reselect', message: typeof data.message === 'string' ? data.message : undefined}
-          : spiritIndex >= 0 && spiritIntent && data.version === baseVersion + 1
+          : quotedSpiritOutcome || (spiritIndex >= 0 && spiritIntent && data.version === baseVersion + 1
             ? matchSpiritReceipt(spiritIntent.expectation, data.actionResults[spiritIndex], data.state)
-            : {kind: 'unconfirmed'};
+            : {kind: 'unconfirmed'});
+        if (retained.length) {
+          // Persist the exact reduced request before allowing it onto the wire.
+          const reduced = {
+            ...session, version: data.version, state: decoded, pendingActions: retained,
+            qiRequestId: qiRequestId ?? requestId(), qiQuoteRefreshNeeded: true,
+          };
+          try { this.storage.setItem(SESSION_KEY, JSON.stringify(reduced)); }
+          catch {
+            needsFollowup = false;
+            throw new Error('无法保存前序操作，原请求已保留，请检查浏览器存储后重试');
+          }
+          Object.assign(session, reduced);
+        } else {
+          session.version = data.version;
+          session.state = decoded;
+          session.pendingActions = [];
+          session.qiRequestId = undefined;
+          session.qiQuoteRefreshNeeded = refreshQuote || undefined;
+        }
         if (sentSpirit) this.spiritIntent = null;
-        session.version = data.version;
-        session.state = decoded;
-        session.pendingActions = [];
-        session.qiRequestId = undefined;
-        session.qiQuoteRefreshNeeded = refreshQuote || (refreshingQuote && !r.ok) || undefined;
         this.serverEpoch = data.serverNow;
         this.receivedMono = this.monotonic();
         this.lastSuccessfulSyncAt = this.receivedMono;
         this.retryFailures = 0;
         this.nextAutoSyncAt = this.lastSuccessfulSyncAt + SYNC_INTERVAL_MS;
-        if (!awaitingGongfa) this.ports?.apply(session.state, data);
+        if (!awaitingGongfa) this.ports?.apply(decoded, data);
         let persisted = true;
         try {
-          this.persist();
+          if (!retained.length) this.persist();
         } catch {
           persisted = false;
         }

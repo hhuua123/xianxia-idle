@@ -101,8 +101,8 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
   const feedbackText = pending
     ? `待同步 · ${pending.kind==='testRoots'?'免费测灵根':pending.kind==='upgradeArray'?'聚灵阵升级':elementName(pending.element)+'培养'} · ${sync.message}`
     : notice || (outcome?.kind==='testRoots' ? `测灵根完成 · ${outcome.receipt.affinity.map(elementName).join('、')} · ${outcome.receipt.fateRemark}`
-      : outcome?.kind==='upgradeArray' ? `聚灵阵已升至第 ${outcome.receipt.toLevel} 重`
-      : outcome?.kind==='upgradeRoot' ? `${elementName(outcome.receipt.element)}已升至第 ${outcome.receipt.stageAfter} 阶 · 消耗 ${outcome.receipt.qiCost} 灵气${outcome.resonanceChanged && outcome.receipt.resonanceAfter ? ` · 新激活${outcome.receipt.resonanceAfter.name} +${pct(outcome.receipt.resonanceAfter.bonusRate)}` : ''}`
+      : outcome?.kind==='upgradeArray' ? `聚灵阵已升至第 ${outcome.receipt.toLevel} 重${player.spiritArrayLevel > outcome.receipt.toLevel ? ` · 当前第 ${player.spiritArrayLevel} 重` : ''}`
+      : outcome?.kind==='upgradeRoot' ? `${elementName(outcome.receipt.element)}已升至第 ${outcome.receipt.stageAfter} 阶 · 消耗 ${outcome.receipt.qiCost} 灵气${outcome.resonanceChanged && outcome.receipt.resonanceAfter ? ` · 新激活${outcome.receipt.resonanceAfter.name} +${pct(outcome.receipt.resonanceAfter.bonusRate)}` : ''}${player.spiritRoots.stages[outcome.receipt.element] > outcome.receipt.stageAfter ? ` · 当前第 ${player.spiritRoots.stages[outcome.receipt.element]} 阶` : ''}`
       : outcome?.kind==='reselect' ? `已读取权威存档，请重新核对。${outcome.message??''}`
       : outcome?.kind==='unconfirmed' ? '未能确认本次结果。权威存档已更新，请核对后再操作。'
       : sync.online && (!sync.authenticated || sync.busy) ? sync.message : '');

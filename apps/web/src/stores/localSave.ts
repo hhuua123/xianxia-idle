@@ -634,8 +634,7 @@ const INITIAL_ROLE_REVISION = 1;
 const qiBackupKey = `${LOCAL_SAVE_KEY}-pre-qi-economy-v1`;
 const qiBackupHistoryPrefix = `${qiBackupKey}-source-`;
 
-function retainQiBackup(slots: SaveSlots, raw: string) {
-  const revision = storedRevision(JSON.parse(raw));
+function retainQiBackup(slots: SaveSlots, raw: string, revision: number | 'unreadable') {
   const key = qiBackupHistoryPrefix + revision;
   // Revisions can be reused after a role reset or on an imported lineage.
   let ordinal = 0;
@@ -649,6 +648,11 @@ function retainQiBackup(slots: SaveSlots, raw: string) {
     }
     ordinal++;
   }
+}
+
+function historicalQiRevision(raw: string) {
+  try { return storedRevision(JSON.parse(raw)); }
+  catch { return 'unreadable' as const; }
 }
 const recoveryPrefix = `${LOCAL_SAVE_KEY}-recovery-`;
 const migrationBackupSuffixes = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'cultivation-v2', 'cultivation-v3', 'cultivation-rules-v2', 'qi-economy-v1'];
@@ -951,8 +955,8 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
       if (save.player.qiEconomyRulesVersion === 1 && previous?.qiEconomyRulesVersion !== 1) {
         if (save.sourceValue !== undefined && save.sourceValue !== prior) return LOCAL_SAVE_STALE;
         const older = slots.getItem(qiBackupKey);
-        if (older !== null && older !== prior) retainQiBackup(slots, older);
-        qiSource = {key: retainQiBackup(slots, prior), revision: storedRevision(JSON.parse(prior))};
+        if (older !== null && older !== prior) retainQiBackup(slots, older, historicalQiRevision(older));
+        qiSource = {key: retainQiBackup(slots, prior, revision), revision};
         if (older !== prior) slots.setItem(qiBackupKey, prior);
       }
       const rulesBackupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-rules-v2`;

@@ -73,7 +73,9 @@ export function MilestonePanel({result,onBack,onInsight,player}: {result:RootRes
       <p>{elementName(r.element)}由{stageName(r.stageBefore, player.qiEconomyRulesVersion)}晋入{stageName(r.stageAfter, player.qiEconomyRulesVersion)}</p></header>
     <Effects player={player} element={r.element} before={r.stageBefore} after={r.stageAfter} result />
     <section className="lg-settlement"><h3>修炼结算</h3><p>消耗灵气 <strong>−{number.format(r.qiCost)}</strong></p>
-      <p>结算时灵气 <strong>{number.format(result.balance)}</strong></p>
+      <p>当前灵气 <strong>{number.format(player.spiritQi)}</strong></p>
+      {player.spiritRoots.stages[r.element] > r.stageAfter &&
+        <p>当前{elementName(r.element)} <strong>{stageName(player.spiritRoots.stages[r.element],player.qiEconomyRulesVersion)}</strong></p>}
       {r.discountApplied && <small>培养减免已计入本次消耗。</small>}
     </section>
     <div className="lg-milestone-note">

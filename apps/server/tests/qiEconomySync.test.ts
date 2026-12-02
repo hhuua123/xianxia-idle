@@ -115,3 +115,36 @@ it('carries one non-Qi window across historical cutovers and advances a full 48 
   expect(db.rulesBackups.size).toBe(1);
   expect(db.qiBackups.size).toBe(1);
 });
+
+it('rejects a stale mixed quote atomically and recovers the retained prefix after another sync', async () => {
+  const db = new MemoryStorage();
+  let now = CUT;
+  const service = new SyncService(db, new MemoryLock(), () => now, policy);
+  const save = initialSave(now, policy.effectiveAt, policy.rulesEffectiveAt);
+  save.state.spiritQi = 1200;
+  save.state = g.migrateQiEconomyV1(save.state, CUT);
+  save.state.spiritQi = 900;
+  const user = (await db.createUser('qi_mixed','fixture',save))!;
+  const assign: g.ClientAction = {kind:'assign',facility:'mine',amount:1};
+  const withdraw = g.withQiActionQuote(save.state,{kind:'withdrawQi',from:'escrow',resource:'qi',amount:100});
+  const qiRequestId = 'ab'.repeat(16);
+  const before = await db.getSave(user.id);
+  now += 5000;
+  const stale = await service.sync(user.id,{...request(1,[assign,withdraw]),qiRequestId});
+  expect(stale.status).toBe(409);
+  expect(stale.body.qiQuoteRefresh).toBe(true);
+  expect(await db.getSave(user.id)).toEqual(before);
+  expect(db.logs).toHaveLength(0);
+
+  const prefix = {...request(1,[assign]),qiRequestId};
+  const committed = await service.sync(user.id,prefix);
+  expect(committed.status).toBe(200);
+  expect(committed.body.qiActionCommit).toEqual({version:2,requestId:qiRequestId});
+  expect(await service.sync(user.id,request(2))).toMatchObject({status:200});
+  const recovered = await service.sync(user.id,prefix);
+  expect(recovered.body).toMatchObject({version:3,qiActionCommit:committed.body.qiActionCommit,
+    actionResults:committed.body.actionResults,state:{spiritQi:902,caveServants:{mine:1}}});
+  expect(await service.sync(user.id,{...prefix,actions:[{...assign,amount:2}]})).toMatchObject({status:409});
+  expect((await db.getSave(user.id)).nonce).toBe(1n);
+  expect(db.logs).toHaveLength(1);
+});

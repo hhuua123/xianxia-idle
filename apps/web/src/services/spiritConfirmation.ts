@@ -10,14 +10,14 @@ type ArrayReceipt = NonNullable<UpgradeSpiritArrayResult['detail']>;
 type TestReceipt = NonNullable<TestSpiritRootsResult['detail']>;
 export type SpiritOutcome =
   | { kind: 'testRoots'; receipt: TestReceipt }
-  | { kind: 'upgradeRoot'; receipt: RootReceipt; balance: number; resonanceChanged: boolean }
+  | { kind: 'upgradeRoot'; receipt: RootReceipt; resonanceChanged: boolean }
   | { kind: 'upgradeArray'; receipt: ArrayReceipt }
   | { kind: 'reselect' | 'unconfirmed'; message?: string };
 
 type RootExpectation = Pick<RootReceipt,'element' | 'stageBefore' | 'stageAfter' | 'qiCost' | 'discountApplied'>;
 export type SpiritExpectation =
   | { kind: 'testRoots' }
-  | { kind: 'upgradeRoot'; plan: RootExpectation; resonanceBefore: string | undefined }
+  | { kind: 'upgradeRoot'; plan: RootExpectation; resonanceBefore: string | undefined; resonanceAfter: RootReceipt['resonanceAfter'] }
   | { kind: 'upgradeArray'; plan: ArrayReceipt };
 
 export function isSpiritAction(action: ClientAction): action is SpiritAction {
@@ -36,7 +36,10 @@ export function describeSpiritAction(state: PlayerState, action: SpiritAction): 
       ? { kind: action.kind, plan: {
         element: action.element, stageBefore: p.stage, stageAfter: p.nextStage,
         qiCost: p.qiCost, discountApplied: p.discountApplied,
-      }, resonanceBefore: getSpiritResonance(state)?.thresholdId }
+      }, resonanceBefore: getSpiritResonance(state)?.thresholdId,
+        resonanceAfter: getSpiritResonance({ ...state, spiritRoots: {
+          ...state.spiritRoots, stages: { ...state.spiritRoots.stages, [action.element]: p.nextStage },
+        } }) }
       : null;
   }
   const { level: fromLevel, cost, next, affordable } = getSpiritArrayUpgradePlan(state);
@@ -51,7 +54,9 @@ function matchesFields(value: unknown, expected: object): boolean {
     Object.entries(expected).every(([key, field]) => (value as Record<string, unknown>)[key] === field);
 }
 
-export function matchSpiritReceipt(expected: SpiritExpectation, receipt: unknown, state: PlayerState): SpiritOutcome {
+export function matchSpiritReceipt(
+  expected: SpiritExpectation, receipt: unknown, state: PlayerState, laterState = false,
+): SpiritOutcome {
   const unconfirmed = { kind: 'unconfirmed' } as const;
   if (!receipt || typeof receipt !== 'object') return unconfirmed;
   if (expected.kind === 'testRoots') {
@@ -66,15 +71,18 @@ export function matchSpiritReceipt(expected: SpiritExpectation, receipt: unknown
   }
   if (expected.kind === 'upgradeRoot') {
     const detail = receipt as Partial<RootReceipt>;
-    const resonance = getSpiritResonance(state);
-    if (!matchesFields(detail, expected.plan) || state.spiritRoots.stages[expected.plan.element] !== expected.plan.stageAfter ||
+    const { resonanceAfter: resonance } = expected;
+    const stage = state.spiritRoots.stages[expected.plan.element];
+    if (!matchesFields(detail, expected.plan) || (laterState ? stage < expected.plan.stageAfter : stage !== expected.plan.stageAfter) ||
         (resonance ? !matchesFields(detail.resonanceAfter, resonance) : detail.resonanceAfter !== null)) return unconfirmed;
-    return {kind: expected.kind, receipt: {...expected.plan, resonanceAfter: resonance}, balance: state.spiritQi,
+    return {kind: expected.kind, receipt: {...expected.plan, resonanceAfter: resonance},
       resonanceChanged: !!resonance && resonance.thresholdId !== expected.resonanceBefore};
   }
   const {cost, ...level} = expected.plan;
   const detail = receipt as Partial<ArrayReceipt>;
-  return matchesFields(detail,level) && matchesFields(detail.cost,cost) && state.spiritArrayLevel === level.toLevel
+  const current = state.spiritArrayLevel;
+  return matchesFields(detail,level) && matchesFields(detail.cost,cost) &&
+    (laterState ? current >= level.toLevel : current === level.toLevel)
     ? {kind: expected.kind, receipt: expected.plan}
     : unconfirmed;
 }

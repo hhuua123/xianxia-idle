@@ -178,11 +178,12 @@ export class SyncService {
         });
       const { baseVersion, actions, qiRequestId } = parsed.data;
       const quoted = qiActive && actions.some(g.hasQiActionQuote);
+      const tracked = quoted || (qiActive && qiRequestId !== undefined && actions.length > 0);
       if (baseVersion !== before.version) {
         // The requested base version identifies the exact write. Search that
         // version even when another device has since advanced the live save.
         const commitVersion = baseVersion + 1;
-        if (quoted && commitVersion <= before.version) {
+        if (tracked && commitVersion <= before.version) {
           const receipts = await this.db.committedActions(userId, commitVersion);
           if (receipts.length === actions.length && receipts.every((receipt, index) =>
             receipt.qiRequestId === qiRequestId && isDeepStrictEqual(receipt.action, actions[index])))
@@ -263,7 +264,7 @@ export class SyncService {
               'world_cap', 'max_stage', 'untested'].includes(result.reason ?? ''))
           return { status: 409, body: {
             ...publicSave(before, before.lastSyncAt, '操作条件已变化，请重新读取报价', economicVersion, economicRulesVersion),
-            ...(quoted && {qiQuoteRefresh:true}),
+            ...(g.hasQiActionQuote(action) && {qiQuoteRefresh:true}),
           } };
         if (!result.ok || !g.validPlayerSaveState(result.nextState))
           return reject('illegal_action', {
@@ -272,7 +273,7 @@ export class SyncService {
             reason: result.reason ?? 'invalid_result',
           });
         state = result.nextState;
-        logs.push({ action, nonce, result: result.detail ?? null, ...(quoted && qiRequestId && {qiRequestId}) });
+        logs.push({ action, nonce, result: result.detail ?? null, ...(tracked && qiRequestId && {qiRequestId}) });
       }
       state.version = before.version + 1;
       state.lastSyncAt = Math.floor(now / 1000);
@@ -296,7 +297,7 @@ export class SyncService {
         // Keep a potentially committed request retryable until its audit record can be checked.
         const latest = await this.db.getSave(userId);
         return {
-          status: quoted ? 423 : 409,
+          status: tracked ? 423 : 409,
           body: publicSave(latest, latest.lastSyncAt, '存档版本已更新', economicVersion, economicRulesVersion),
         };
       }
@@ -317,7 +318,7 @@ export class SyncService {
             ...tick.summary, capped: totalLegacyMs > g.TIME.maxOfflineSeconds * 1000,
           },
           actionResults: logs.map((l) => l.result),
-          ...(quoted && {qiActionCommit:{version:next.version,requestId:qiRequestId}}),
+          ...(tracked && {qiActionCommit:{version:next.version,requestId:qiRequestId}}),
         },
       };
     } finally {

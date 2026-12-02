@@ -138,7 +138,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
 export type ClientAction = z.infer<typeof clientActionSchema>;
 export const CULTIVATION_NUMERIC_VERSION = 3 as const;
 export const ATTRIBUTE_RULES_VERSION = 1 as const;
-export const QI_SYNC_PROTOCOL = 2;
+export const QI_SYNC_PROTOCOL = 3;
 export const qiRequestIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
 export const syncRequestSchema = z.strictObject({
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
