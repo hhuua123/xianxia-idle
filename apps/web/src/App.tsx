@@ -42,7 +42,8 @@ export default function App() {
     syncClient.getSnapshot,
   );
   const online = sync.online;
-  const temporary = useGameStore((s) => s.localSaveUnreadable) && !online;
+  const localSaveProblem = useGameStore((s) => s.localSaveProblem);
+  const problem = online ? null : localSaveProblem;
   const dark = useGameStore((s) => s.isDark),
     message = useGameStore((s) => s.storageMessage),
     tab = useGameStore((s) => s.activeTab),
@@ -85,10 +86,10 @@ export default function App() {
   }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray]);
   useMeditationFeedback();
   return (
-    <div className="lobby-shell" data-save-notice={!!(message || temporary) || undefined}>
+    <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>
       <div className="lobby-background" aria-hidden="true" />
       <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory' || tab === 'roots'} />
-      {(message || temporary) && <LocalSaveNotice message={message} temporary={temporary} />}
+      {(message || problem) && <LocalSaveNotice message={message} problem={problem} />}
       {tab === 'cultivate' ? (
         <Lobby key={`lobby-${saveEpoch}`} />
       ) : (

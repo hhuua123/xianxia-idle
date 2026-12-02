@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import {
   GONGFA, GONGFA_CONDITIONS, SECTS, SKILL_CONFIG,
   canEquipGongfa, computeCombatStats, getGongfa, getGongfaArt, getGongfaLevel,
@@ -7,6 +7,7 @@ import {
   type GongfaCategory, type PlayerState, type SectId,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type SkillCommand } from '../../stores/gameStore';
+import { syncClient } from '../../services/syncClient';
 import { AttributeNumber, exactAttribute, formatAttribute } from '../game/AttributeNumber';
 import { ScrollModal, SealButton } from '../game';
 import { ManualTierBadge, RealmLabel } from '../game/RealmGrade';
@@ -136,6 +137,8 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
   const [orderNotice, setOrderNotice] = useState('');
+  const [orderSync, setOrderSync] = useState('');
+  const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const improveTrigger = useRef<HTMLButtonElement>(null);
   const confirmSucceeded = useRef(false);
   const ordering = useRef(false);
@@ -187,9 +190,11 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
     ordering.current = true;
     try {
       const result = await settledLocalAction(action({ type: 'order', ids }));
-      setOrderNotice(result.ok && !result.pending
+      const moved = result.ok && useGameStore.getState().player.skills.activeSkillIds[to] === id;
+      setOrderNotice(moved
         ? `${getGongfa(id)?.name} 移至第 ${to + 1} 位` : result.message);
-      return result.ok && !result.pending;
+      setOrderSync(moved && result.pending ? result.message : '');
+      return moved;
     } finally {
       ordering.current = false;
     }
@@ -250,6 +255,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           {active.length > 1 && <p className="gongfa-order-announcement" role="status">
             {orderNotice || '按住把手拖动，或用箭头调整顺序。'}
           </p>}
+          {orderSync && sync.online && sync.pending > 0 && <p className="gongfa-note">{sync.busy ? sync.message : orderSync}</p>}
         </div>}
         {track === 'defense' && <div className="gongfa-stage-controls">
           <div className="gongfa-line"><h3>防御装配</h3><span>{defense.length} / {capacity.defense} 槽</span></div>
@@ -261,13 +267,13 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           </div>
         </div>}
       </div>
-      <div className="gongfa-equipped-overview" aria-label="当前装配">
+      {track === 'origin' && <div className="gongfa-equipped-overview" aria-label="当前装配">
         {equippedGroups.map(({ category, label, ids }) => <div key={category}>
           <span>{label}</span>
           {ids.length ? ids.map((id) => <button key={id} type="button" className="gongfa-link"
             onClick={() => select(id, category)}>{getGongfa(id)?.name}</button>) : <small>空缺</small>}
         </div>)}
-      </div>
+      </div>}
       <div className="gongfa-line gongfa-library-heading">
         <h2>{librarySect === 'learned' ? '已习功法' : '传承图鉴'}</h2>
         <label className="gongfa-note gongfa-library-choice">浏览六派图鉴 <select aria-label="功法法库" value={librarySect}

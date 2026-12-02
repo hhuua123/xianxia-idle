@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { migrateLegacyGongfa, upgradeSkill, type PlayerState } from '@xianxia/shared';
 import fixture from '../../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
 import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, LOCAL_SAVE_STALE, LOCAL_SAVE_UNREADABLE,
-  PRE_REVISION_SAVE_KEY, readLocalSave, readSaveRecovery, writeLocalSave } from '../stores/localSave';
+  PRE_REVISION_SAVE_KEY, readLocalSave, readSaveRecovery, restartLocalSave, writeLocalSave } from '../stores/localSave';
 
 const original = fixture.fullPoolLockedBooks as PlayerState;
 const book = 'gf_common_attack';
@@ -89,7 +89,10 @@ it.each(['legacy character', 'missing current resource', 'missing revision'])('k
   localStorage.setItem(backupKey, 'existing backup');
   if (defect !== 'missing revision') expect(writeLocalSave(staleWriter)).toBe(LOCAL_SAVE_UNREADABLE);
   for (let open = 0; open < 2; open++) {
-    expect(readLocalSave()).toEqual({ error: LOCAL_SAVE_UNREADABLE, revision: envelope.revision ?? 0 });
+    expect(readLocalSave()).toEqual({
+      error: LOCAL_SAVE_UNREADABLE, revision: envelope.revision ?? 0,
+      damaged: { key: LOCAL_SAVE_KEY, raw: invalid, storage: 'localStorage' },
+    });
     expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(invalid);
     expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(historical);
     expect(localStorage.getItem(backupKey)).toBe('existing backup');
@@ -109,9 +112,26 @@ it('exports the historical input identified by a local migration receipt without
   localStorage.setItem(LOCAL_SAVE_KEY + '-pre-v7', historical + '\n');
   localStorage.setItem('unrelated-token', historical);
 
-  const recovery = JSON.parse(readSaveRecovery()!);
-  expect(recovery.source).toEqual({ key: LOCAL_SAVE_KEY, raw });
+  const source = readLocalSave().damaged!;
+  const result = readSaveRecovery(source);
+  expect(result.ok).toBe(true);
+  const recovery = JSON.parse(result.raw!);
+  expect(recovery.source).toEqual({ key: LOCAL_SAVE_KEY, raw, storage: 'localStorage' });
   expect(recovery.backups.length).toBe(2);
   expect(recovery.backups).toContainEqual({ key: backupKey, raw: historical, storage: 'localStorage' });
   expect(recovery.backups.every((entry: { raw: string }) => entry.raw === historical)).toBe(true);
+});
+
+it('checks that the agreed source is damaged even when its historical bytes match', () => {
+  const raw = serialize(original);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
+  const source = { key: LEGACY_LOCAL_SAVE_KEY, raw, storage: 'localStorage' as const };
+  const save = readLocalSave(false, localStorage, false).save!;
+  const confirmation = JSON.stringify({ format: 'xianxia-local-recovery-v1', source, backups: [] });
+  expect(readSaveRecovery(source)).toEqual({ ok: false, error: LOCAL_SAVE_STALE });
+  expect(restartLocalSave({ ...save, resetId: 'replacement' }, source, confirmation)).toEqual({
+    ok: false, error: LOCAL_SAVE_STALE,
+  });
+  expect(localStorage.length).toBe(1);
+  expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(raw);
 });

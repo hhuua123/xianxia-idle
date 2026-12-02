@@ -742,6 +742,9 @@
   .gongfa-manual-intro { grid-template-columns: minmax(0, 1fr); }
   .gongfa-manual-intro img { max-width: 220px; justify-self: center; }
   .gongfa-stage-controls { margin-inline: 0.25rem; padding-inline: 0.35rem; }
+  .gongfa-stage-attack { min-height: 0; border: 0; }
+  .gongfa-stage-attack .gongfa-stage-background { display: none; }
+  .gongfa-stage-attack .gongfa-stage-controls { margin: 0; }
 }
 @media (max-width: 335px) {
   .gongfa-order-buttons button { min-width: 0; }

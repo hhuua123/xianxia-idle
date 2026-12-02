@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { getSkillCapacity, getGongfa, type PlayerState, type UnitSnapshot } from '@xianxia/shared';
 
 export function LoadoutSlots({
@@ -20,8 +20,20 @@ export function LoadoutSlots({
     started: boolean; timer?: ReturnType<typeof setTimeout>;
   } | null>(null);
   const [drag, setDrag] = useState<{ from: number; to: number | null } | null>(null);
+  const [keyboardMove, setKeyboardMove] = useState<{ id: string; to: number; direction: -1 | 1 } | null>(null);
   const ids = player.skills.activeSkillIds;
   useEffect(() => () => clearTimeout(pointer.current?.timer), []);
+  useLayoutEffect(() => {
+    if (!keyboardMove) return;
+    const { id, to, direction } = keyboardMove;
+    if (ids[to] === id) {
+      const row = list.current?.querySelector(`[data-order-id="${CSS.escape(id)}"]`);
+      const arrow = row?.querySelector<HTMLButtonElement>(`[data-direction="${direction}"]:enabled`)
+        ?? row?.querySelector<HTMLButtonElement>('[data-direction]:enabled');
+      arrow?.focus({ preventScroll: true });
+    }
+    setKeyboardMove(null);
+  }, [ids, keyboardMove]);
 
   const finish = (event: PointerEvent<HTMLSpanElement>, drop: boolean) => {
     const gesture = pointer.current;
@@ -35,13 +47,8 @@ export function LoadoutSlots({
 
   const moveWithKeyboard = async (index: number, delta: -1 | 1) => {
     const id = ids[index];
-    if (!await reorder?.(index, index + delta)) return;
-    window.requestAnimationFrame(() => {
-      const row = list.current?.querySelector(`[data-order-id="${CSS.escape(id)}"]`);
-      const arrow = row?.querySelector<HTMLButtonElement>(`[data-direction="${delta}"]:enabled`)
-        ?? row?.querySelector<HTMLButtonElement>('[data-direction]:enabled');
-      arrow?.focus({ preventScroll: true });
-    });
+    const to = index + delta;
+    if (await reorder?.(index, to)) setKeyboardMove({ id, to, direction: delta });
   };
 
   return (

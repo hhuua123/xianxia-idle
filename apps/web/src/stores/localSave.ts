@@ -62,6 +62,8 @@ export const LOCAL_SAVE_REPLACED = '本地存档已在另一标签页重置。';
 export const LOCAL_SAVE_STALE = '本地存档已由另一标签页更新，本次操作未保存，请重新确认。';
 export const LOCAL_SAVE_FAILED = '本地保存失败，操作未提交。请检查浏览器存储空间后重试。';
 export const LOCAL_SAVE_UNREADABLE = '本地存档无法读取，原数据已保留。自动保存已暂停，关闭页面后临时进度不会保存。';
+export const LOCAL_SAVE_READ_FAILED = '暂时无法读取浏览器存储。请重试读取本地存档。';
+const LOCAL_SAVE_BACKUP_FAILED = '暂时无法备份本地存档，自动保存已暂停。请检查存储空间后重试读取。';
 export const SECT_DESK_STORAGE_PREFIX = 'xianxia-sect-desk:';
 export interface LocalSave {
   player: PlayerState;
@@ -258,17 +260,28 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
 }
 let preserveUnreadableSave = false;
 export type SaveSlots = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
-export type LoadedLocalSave = { save?: LocalSave; error?: string; revision?: number };
+export type LocalSaveIdentity = {
+  key: string;
+  raw: string;
+  storage: 'localStorage' | 'indexedDB';
+};
+export type LocalSaveProblem = { error: string; damaged?: LocalSaveIdentity; revision?: number };
+export type LoadedLocalSave = { save?: LocalSave } & Partial<LocalSaveProblem>;
 
 function saveSource(slots: SaveSlots) {
   const current = slots.getItem(LOCAL_SAVE_KEY);
-  if (current !== null) return { key: LOCAL_SAVE_KEY, current, value: current, backup: null };
+  const local = 'localStorage' as const;
+  if (current !== null) return { key: LOCAL_SAVE_KEY, current, value: current, backup: null,
+    storage: slots === localStorage ? local : 'indexedDB' as const };
   const locked = slots !== localStorage ? localStorage.getItem(LOCAL_SAVE_KEY) : null;
-  if (locked !== null) return { key: LOCAL_SAVE_KEY, current, value: locked, backup: LOCK_SLOT_BACKUP };
+  if (locked !== null) return { key: LOCAL_SAVE_KEY, current, value: locked, backup: LOCK_SLOT_BACKUP, storage: local };
   const previous = localStorage.getItem(PRE_REVISION_SAVE_KEY);
-  if (previous !== null) return { key: PRE_REVISION_SAVE_KEY, current, value: previous, backup: PRE_REVISION_BACKUP };
-  return { key: LEGACY_LOCAL_SAVE_KEY, current, value: localStorage.getItem(LEGACY_LOCAL_SAVE_KEY), backup: PREVIOUS_SLOT_BACKUP };
+  if (previous !== null) return { key: PRE_REVISION_SAVE_KEY, current, value: previous, backup: PRE_REVISION_BACKUP, storage: local };
+  return { key: LEGACY_LOCAL_SAVE_KEY, current, value: localStorage.getItem(LEGACY_LOCAL_SAVE_KEY), backup: PREVIOUS_SLOT_BACKUP, storage: local };
 }
+
+export const sameSaveIdentity = (left?: LocalSaveIdentity, right?: LocalSaveIdentity) =>
+  left?.key === right?.key && left?.raw === right?.raw && left?.storage === right?.storage;
 
 function validateSaveEnvelope(raw: unknown) {
   if (!record(raw) || !integer(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > 8 ||
@@ -328,28 +341,25 @@ function localGongfaFingerprint(value: string) {
   return (checksum >>> 0).toString(16).padStart(8, '0');
 }
 
-export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = localStorage,
-  archive = canWriteLocalSave()): LoadedLocalSave {
+function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCutover = false):
+  LoadedLocalSave & { archives?: { key: string; ifMissing?: boolean }[] } {
+  const { key, current, value, backup, storage } = source;
+  if (value === null) return {};
   let revision = 0;
   try {
-    const { key, current, value, backup } = saveSource(slots);
-    if (value === null) {
-      preserveUnreadableSave = false;
-      return {};
-    }
     const parsed: unknown = JSON.parse(value);
     if (key === LOCAL_SAVE_KEY) revision = storedRevision(parsed);
     const envelope = validateSaveEnvelope(parsed);
     const { schemaVersion, savedAtMs, pendingMs, devNonce, resetId, player: originalPlayer } = envelope;
-    const load = (player: PlayerState): LoadedLocalSave => {
-      if (archive && backup && slots.getItem(backup) !== value) slots.setItem(backup, value);
-      preserveUnreadableSave = false;
+    const archives: { key: string; ifMissing?: boolean }[] = [];
+    const load = (player: PlayerState) => {
+      if (backup) archives.push({ key: backup });
       return { save: {
         player, savedAtMs, pendingMs, devNonce, revision,
         ...(current === null ? { sourceValue: value } : {}),
         ...(typeof resetId === 'string' ? { resetId } : {}),
         pills: getInventoryPillCounts(player),
-      } };
+      }, archives };
     };
     if (key === LOCAL_SAVE_KEY) return load(publishedPlayer(envelope));
 
@@ -561,15 +571,12 @@ export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = l
     if (!player.skillSystemVersion) {
       const fingerprint = localGongfaFingerprint(value);
       const result = migrateLegacyGongfa(player, `local:${fingerprint}`);
-      if (archive) slots.setItem(`${LEGACY_LOCAL_SAVE_KEY}-pre-gongfa-${fingerprint}`, value);
+      archives.push({ key: `${LEGACY_LOCAL_SAVE_KEY}-pre-gongfa-${fingerprint}` });
       player = result;
     }
-    if (archive) {
-      for (let target = schemaVersion + 1; target <= 7; target++)
-        if (!slots.getItem(`${LOCAL_SAVE_KEY}-pre-v${target}`)) slots.setItem(`${LOCAL_SAVE_KEY}-pre-v${target}`, value);
-      if (originalV1 && !slots.getItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`))
-        slots.setItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`, value);
-    }
+    for (let target = schemaVersion + 1; target <= 7; target++)
+      archives.push({ key: `${LOCAL_SAVE_KEY}-pre-v${target}`, ifMissing: true });
+    if (originalV1) archives.push({ key: `${LOCAL_SAVE_KEY}-pre-cultivation-v2`, ifMissing: true });
     // Hydrate other historical fields normally, but feed the original denomination
     // into a direct V1→V3 cutover to retain the exact source amount in its ledger.
     const cutoverPlayer = preserveV1ForCutover && originalV1
@@ -581,12 +588,30 @@ export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = l
       : player;
     return load(cutoverPlayer);
   } catch {
-    preserveUnreadableSave = true;
     return {
       error: LOCAL_SAVE_UNREADABLE,
       revision,
+      damaged: { key, raw: value, storage },
     };
   }
+}
+
+export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = localStorage,
+  archive = canWriteLocalSave()): LoadedLocalSave {
+  let source: ReturnType<typeof saveSource>;
+  try { source = saveSource(slots); }
+  catch { return { error: LOCAL_SAVE_READ_FAILED }; }
+  const { archives, ...loaded } = inspectLocalSave(source, preserveV1ForCutover);
+  preserveUnreadableSave = !!loaded.damaged;
+  if (archive && source.value !== null) {
+    try {
+      for (const { key, ifMissing } of archives ?? []) {
+        const current = slots.getItem(key);
+        if (ifMissing ? !current : current !== source.value) slots.setItem(key, source.value);
+      }
+    } catch { return { error: LOCAL_SAVE_BACKUP_FAILED }; }
+  }
+  return loaded;
 }
 export function allowSaveReset() {
   preserveUnreadableSave = false;
@@ -599,10 +624,10 @@ export function replaceLocalSave(save: LocalSave & { resetId: string }, slots: S
   const error = persistLocalSave(save, true, slots);
   if (error) return { ok: false as const, error };
   if (slots === localStorage) allowSaveReset();
-  return { ok: true as const, warning: clearLocalSaveBackups(slots) };
+  return { ok: true as const, warning: clearLocalSaveBackups(slots), revision: (save.revision ?? 0) + 1 };
 }
 
-const recoveryBackup = /^(?:xianxia-local-save-v1-pre-(?:gongfa-slot|gongfa-[0-9a-f]{8})|xianxia-local-save-gongfa-v1-pre-r1|xianxia-local-save-gongfa-v1-r1-pre-(?:indexed-db|v[2-7]|cultivation-v[23]|cultivation-rules-v2))$/;
+const recoveryBackup = /^(?:(?:xianxia-local-save-v1|xianxia-local-save-gongfa-v1-r1)-pre-(?:v[2-7]|cultivation-v[23]|cultivation-rules-v2)|xianxia-local-save-v1-pre-(?:gongfa-slot|gongfa-[0-9a-f]{8})|xianxia-local-save-gongfa-v1-pre-r1|xianxia-local-save-gongfa-v1-r1-pre-indexed-db)$/;
 
 function archivedGongfaSource(value: string) {
   try {
@@ -614,36 +639,58 @@ function archivedGongfaSource(value: string) {
   } catch { /* A truncated original can still be exported as-is. */ }
 }
 
-export function readSaveRecovery(slots: SaveSlots = localStorage) {
-  const { key, value } = saveSource(slots);
-  if (value === null) return null;
-  const resetId = getLocalSaveResetId(value);
-  const sourceFingerprint = !resetId && archivedGongfaSource(value);
+function recoveryPayload(source: LocalSaveIdentity, slots: SaveSlots) {
+  const resetId = getLocalSaveResetId(source.raw);
+  const sourceFingerprint = !resetId && archivedGongfaSource(source.raw);
   const backups: { key: string; raw: string; storage: 'localStorage' | 'indexedDB' }[] = [];
   for (const origin of slots === localStorage ? [localStorage] : [slots, localStorage]) {
     const storage = origin === localStorage ? 'localStorage' : 'indexedDB';
     for (const name of Array.from({ length: origin.length }, (_, index) => origin.key(index)).sort()) {
       if (!name || !recoveryBackup.test(name)) continue;
       const raw = origin.getItem(name);
-      if (raw !== null && (raw === value || (resetId && getLocalSaveResetId(raw) === resetId) ||
+      if (raw !== null && (raw === source.raw || (resetId && getLocalSaveResetId(raw) === resetId) ||
           (sourceFingerprint && sourceFingerprint === `local:${localGongfaFingerprint(raw)}`)))
         backups.push({ key: name, raw, storage });
     }
   }
-  return JSON.stringify({ format: 'xianxia-local-recovery-v1', source: { key, raw: value }, backups });
+  return JSON.stringify({ format: 'xianxia-local-recovery-v1', source, backups });
 }
 
-export function restartLocalSave(save: LocalSave & { resetId: string }, original: string, slots: SaveSlots = localStorage) {
-  if (slots === localStorage && !canWriteLocalSave()) return { ok: false as const, error: localWriterMessage() };
+export function readSaveRecovery(expected: LocalSaveIdentity, slots: SaveSlots = localStorage) {
   try {
-    if (readSaveRecovery(slots) !== original) return { ok: false as const, error: LOCAL_SAVE_STALE };
-    slots.setItem(`${LOCAL_SAVE_KEY}-recovery-${save.resetId}`, original);
+    const { damaged, revision } = inspectLocalSave(saveSource(slots));
+    if (!damaged || !sameSaveIdentity(damaged, expected)) return { ok: false as const, error: LOCAL_SAVE_STALE };
+    return { ok: true as const, raw: recoveryPayload(damaged, slots), revision: revision ?? 0 };
+  } catch {
+    return { ok: false as const, error: LOCAL_SAVE_READ_FAILED };
+  }
+}
+
+export function restartLocalSave(save: LocalSave & { resetId: string }, expected: LocalSaveIdentity, original: string,
+  slots: SaveSlots = localStorage) {
+  if (slots === localStorage && !canWriteLocalSave()) return { ok: false as const, error: localWriterMessage() };
+  // The same read path inspects the selected source without publishing migrations.
+  const current = readSaveRecovery(expected, slots);
+  if (!current.ok) return current;
+  if (current.raw !== original) return { ok: false as const, error: LOCAL_SAVE_STALE };
+  const prefix = `${LOCAL_SAVE_KEY}-recovery-`;
+  try {
+    const keys = Array.from({ length: slots.length }, (_, index) => slots.key(index));
+    if (!keys.some((key) => key?.startsWith(prefix) && slots.getItem(key) === original))
+      slots.setItem(prefix + save.resetId, original);
   } catch {
     return { ok: false as const, error: '无法备份原存档，尚未重新开始。请检查存储空间后重试。' };
   }
-  const error = persistLocalSave(save, true, slots);
-  if (error) return { ok: false as const, error };
-  return { ok: true as const, warning: null };
+  const final = readSaveRecovery(expected, slots);
+  if (!final.ok) return final;
+  if (final.raw !== original) return { ok: false as const, error: LOCAL_SAVE_STALE };
+  const revision = final.revision === Number.MAX_SAFE_INTEGER ? 1 : final.revision + 1;
+  try {
+    slots.setItem(LOCAL_SAVE_KEY, serializeLocalSave(save, revision));
+    return { ok: true as const, warning: null, revision };
+  } catch {
+    return { ok: false as const, error: LOCAL_SAVE_FAILED };
+  }
 }
 
 function clearLocalSaveBackups(slots: SaveSlots): string | null {
@@ -657,6 +704,13 @@ function clearLocalSaveBackups(slots: SaveSlots): string | null {
   } catch {
     return '本地角色已重置，部分旧存档备份未能清除。';
   }
+}
+
+function serializeLocalSave(save: LocalSave, revision: number) {
+  const { pills: _legacyProjection, sourceValue: _sourceValue, ...persisted } = save;
+  const isV3 = save.player.numericVersion === 3;
+  if (isV3 && (!validNumericState(save.player) || save.pendingMs !== 0)) throw new Error('Invalid cultivation save');
+  return JSON.stringify({ schemaVersion: isV3 ? 8 : 7, ...persisted, revision });
 }
 
 function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots): string | null {
@@ -690,23 +744,19 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
         return LOCAL_SAVE_REPLACED;
       if (preserveUnreadableSave) return LOCAL_SAVE_UNREADABLE;
     }
-    const { pills: _legacyProjection, sourceValue: _sourceValue, ...persisted } = save;
-    const isV3 = save.player.numericVersion === 3;
-    if (isV3) {
-      if (!validNumericState(save.player) || save.pendingMs !== 0) throw new Error('Invalid cultivation save');
+    const next = serializeLocalSave(save, revision + 1);
+    if (save.player.numericVersion === 3 && !replacing && prior) {
+      const previous = JSON.parse(prior).player;
       const backupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-v3`;
-      if (!replacing && prior) {
-        const previous = JSON.parse(prior).player;
-        if (previous?.numericVersion !== 3 && !slots.getItem(backupKey))
-          slots.setItem(backupKey, prior);
-        const rulesBackupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-rules-v2`;
-        if (save.player.cultivationRulesVersion === 2 && previous?.cultivationRulesVersion !== 2 &&
-            !slots.getItem(rulesBackupKey))
-          slots.setItem(rulesBackupKey, prior);
-      }
+      if (previous?.numericVersion !== 3 && !slots.getItem(backupKey))
+        slots.setItem(backupKey, prior);
+      const rulesBackupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-rules-v2`;
+      if (save.player.cultivationRulesVersion === 2 && previous?.cultivationRulesVersion !== 2 &&
+          !slots.getItem(rulesBackupKey))
+        slots.setItem(rulesBackupKey, prior);
     }
     if (!replacing && backup && prior !== null && slots.getItem(backup) !== prior) slots.setItem(backup, prior);
-    slots.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: isV3 ? 8 : 7, ...persisted, revision: revision + 1 }));
+    slots.setItem(LOCAL_SAVE_KEY, next);
     return null;
   } catch {
     return LOCAL_SAVE_FAILED;

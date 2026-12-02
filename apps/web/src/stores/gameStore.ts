@@ -85,14 +85,18 @@ import {
   clearSectDeskSelections,
   LOCAL_SAVE_FAILED,
   LOCAL_SAVE_KEY,
+  LOCAL_SAVE_READ_FAILED,
   LOCAL_SAVE_REPLACED,
   type LoadedLocalSave,
+  type LocalSaveIdentity,
+  type LocalSaveProblem,
   LOCAL_SAVE_STALE,
   LOCAL_SAVE_UNREADABLE,
   readLocalSave,
   readSaveRecovery,
   replaceLocalSave,
   restartLocalSave,
+  sameSaveIdentity,
   writeLocalSave,
 } from './localSave';
 import { canWriteLocalSave, localWriterMessage, usesIndexedLocalSave } from './localWriter';
@@ -252,6 +256,10 @@ export interface ActionFeedback {
   completion?: Promise<this>;
 }
 
+interface RecoveryFeedback extends ActionFeedback {
+  invalidated?: boolean;
+}
+
 export function settledLocalAction<T extends ActionFeedback>(feedback: T): T | Promise<T> {
   return feedback.completion ?? feedback;
 }
@@ -267,7 +275,7 @@ function loadLocal(now: number): LocalResult<LoadedLocalSave> {
   if (!usesIndexedLocalSave()) return readLocalSave(localCutoverReady(now));
   return withIndexedLocalSave('readonly', localSession.signal,
     (slots) => readLocalSave(localCutoverReady(now), slots, false))
-    .catch(() => ({ error: LOCAL_SAVE_FAILED }));
+    .catch(() => ({ error: LOCAL_SAVE_READ_FAILED }));
 }
 
 const ACTION_MESSAGES: Record<string, string> = {
@@ -492,7 +500,7 @@ interface GameStore {
   localSaveResetId?: string;
   localSaveRevision: number;
   localSaveSource?: string | null;
-  localSaveUnreadable: boolean;
+  localSaveProblem: LocalSaveProblem | null;
   debugSectStart: () => LocalResult<string | null | undefined>;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
@@ -550,8 +558,9 @@ interface GameStore {
   }) => ActionFeedback & {
     feedback?: TribulationFeedback;
   };
-  resetPlayer: (original?: string) => ActionFeedback;
-  readRecovery: () => Promise<string | null>;
+  resetPlayer: (confirmed?: { source: LocalSaveIdentity; raw: string }) => RecoveryFeedback;
+  readRecovery: (source: LocalSaveIdentity) => Promise<ReturnType<typeof readSaveRecovery>>;
+  retryReadLocalSave: () => Promise<void>;
 }
 
 export const useGameStore = create<GameStore>()(
@@ -1141,7 +1150,7 @@ export const useGameStore = create<GameStore>()(
       pendingMs: 0,
       booted: false,
       localSaveRevision: 0,
-      localSaveUnreadable: false,
+      localSaveProblem: null,
       inventorySaveEpoch: 0,
       storageMessage: null,
       pills: {},
@@ -1161,7 +1170,7 @@ export const useGameStore = create<GameStore>()(
               localSaveResetId: loaded.save.resetId,
               localSaveRevision: loaded.save.revision ?? 0,
               localSaveSource: loaded.save.sourceValue,
-              localSaveUnreadable: false,
+              localSaveProblem: null,
               inventorySaveEpoch: get().inventorySaveEpoch + 1,
               pills: loaded.save.pills,
               devNonce: loaded.save.devNonce,
@@ -1183,7 +1192,7 @@ export const useGameStore = create<GameStore>()(
               localSaveResetId: undefined,
               localSaveRevision: loaded.revision ?? 0,
               localSaveSource: loaded.error ? undefined : null,
-              localSaveUnreadable: !!loaded.error,
+              localSaveProblem: loaded.error ? { error: loaded.error, damaged: loaded.damaged, revision: loaded.revision } : null,
               inventorySaveEpoch: get().inventorySaveEpoch + 1,
               devNonce: 1,
               pendingMs: 0,
@@ -1206,7 +1215,7 @@ export const useGameStore = create<GameStore>()(
         localSession = new AbortController();
         localRead = undefined;
         pendingLocalWrite = undefined;
-        set({ booted: false, storageMessage: null });
+        set({ booted: false, storageMessage: null, localSaveProblem: null });
       },
       advanceClock: (nowMs) => {
         if (syncClient.isOnline()) {
@@ -1251,8 +1260,9 @@ export const useGameStore = create<GameStore>()(
       saveLocal: (change = {}) => {
         if (syncClient.isOnline() || (usesIndexedLocalSave() && !get().booted)) return localWriterMessage();
         if (pendingLocalWrite) return '正在保存本地存档，请稍后重试。';
-        if (get().localSaveUnreadable) return get().storageMessage ?? LOCAL_SAVE_FAILED;
-        const state = { ...get(), ...change };
+        const current = get();
+        if (current.localSaveProblem) return current.localSaveProblem.error;
+        const state = { ...current, ...change };
         const manual = Object.keys(change).length > 0;
         const session = localSession;
         const save = {
@@ -1271,7 +1281,7 @@ export const useGameStore = create<GameStore>()(
           if (error) {
             const conflict = error === LOCAL_SAVE_REPLACED || error === LOCAL_SAVE_STALE;
             const unreadable = error === LOCAL_SAVE_UNREADABLE;
-            if (unreadable) set({ storageMessage: error, localSaveUnreadable: true });
+            if (unreadable) set({ storageMessage: error, localSaveProblem: { error } });
             else if ((!conflict || manual) && get().storageMessage !== error) set({ storageMessage: error });
             if (conflict || unreadable) {
               const refresh = get().refreshLocalSave(true);
@@ -1299,19 +1309,30 @@ export const useGameStore = create<GameStore>()(
       refreshLocalSave: (force = false) => {
         if (syncClient.isOnline() || !get().booted) return;
         const session = localSession;
-        const startedAtRevision = get().localSaveRevision;
-        const apply = ({ save, error, revision: unreadableRevision }: LoadedLocalSave) => {
-          if (session.signal.aborted || syncClient.isOnline() || get().localSaveRevision !== startedAtRevision) return;
-          if (error) {
-            set({ storageMessage: error, ...(error === LOCAL_SAVE_UNREADABLE ? { localSaveUnreadable: true } : {}) });
-            if (unreadableRevision !== undefined) set({ localSaveRevision: unreadableRevision });
-          }
-          if (!save) return;
+        const started = get();
+        const apply = ({ save, error, damaged, revision: unreadableRevision }: LoadedLocalSave) => {
           const state = get();
+          if (session.signal.aborted || syncClient.isOnline() || state.localSaveRevision !== started.localSaveRevision ||
+              state.localSaveResetId !== started.localSaveResetId || state.localSaveProblem !== started.localSaveProblem) return;
+          if (error) {
+            const previous = state.localSaveProblem;
+            const problem = previous?.error === error && previous.revision === unreadableRevision &&
+              sameSaveIdentity(previous.damaged, damaged) ? previous : { error, damaged, revision: unreadableRevision };
+            set({ storageMessage: error, localSaveProblem: problem,
+              ...(unreadableRevision === undefined ? {} : { localSaveRevision: unreadableRevision }) });
+            return;
+          }
+          if (!save) {
+            if (state.localSaveProblem) {
+              set({ booted: false });
+              return get().initialize();
+            }
+            return;
+          }
           const reset = save.resetId !== state.localSaveResetId;
           const revision = save.revision ?? 0;
-          if (revision < state.localSaveRevision || (!state.localSaveUnreadable &&
-              (!force || revision > 0) && !reset && revision === state.localSaveRevision)) return;
+          if (!reset && !state.localSaveProblem && (revision < state.localSaveRevision ||
+              (!force || revision > 0) && revision === state.localSaveRevision)) return;
           if (reset) clearSectDeskSelections();
           set({
             ...(reset ? initialPlayerView : {}),
@@ -1319,15 +1340,21 @@ export const useGameStore = create<GameStore>()(
             clockAtMs: save.savedAtMs, pendingMs: save.pendingMs,
             localSaveResetId: save.resetId, localSaveRevision: revision,
             localSaveSource: save.sourceValue,
-            localSaveUnreadable: false,
+            localSaveProblem: null,
             storageMessage: null,
             inventorySaveEpoch: state.inventorySaveEpoch + 1,
             lastSummary: null, offlineSummary: null,
           });
         };
         const loaded = loadLocal(Date.now());
-        if (loaded instanceof Promise) return loaded.then(apply);
-        apply(loaded);
+        return loaded instanceof Promise ? loaded.then(apply) : apply(loaded);
+      },
+      retryReadLocalSave: async () => {
+        const session = localSession;
+        await get().refreshLocalSave(true);
+        if (session.signal.aborted || syncClient.isOnline() || get().localSaveProblem) return;
+        get().advanceClock(Date.now());
+        if (usesIndexedLocalSave() || canWriteLocalSave()) await get().saveLocal();
       },
       simulateOffline: (seconds) => {
         if (syncClient.isOnline()) return;
@@ -1682,18 +1709,23 @@ export const useGameStore = create<GameStore>()(
         });
       },
 
-      readRecovery: async () => {
-        if (syncClient.isOnline() || !get().localSaveUnreadable) return null;
+      readRecovery: async (source) => {
+        const stale = { ok: false as const, error: LOCAL_SAVE_STALE };
+        if (syncClient.isOnline() || !sameSaveIdentity(get().localSaveProblem?.damaged, source)) return stale;
         const session = localSession;
-        const data = usesIndexedLocalSave()
-          ? await withIndexedLocalSave('readonly', session.signal, readSaveRecovery)
-          : readSaveRecovery();
-        return session.signal.aborted || syncClient.isOnline() ? null : data;
+        const result = usesIndexedLocalSave()
+          ? await withIndexedLocalSave('readonly', session.signal, (slots) => readSaveRecovery(source, slots))
+            .catch(() => ({ ok: false as const, error: LOCAL_SAVE_READ_FAILED }))
+          : readSaveRecovery(source);
+        if (session.signal.aborted || syncClient.isOnline() ||
+            !sameSaveIdentity(get().localSaveProblem?.damaged, source)) return stale;
+        if (!result.ok && result.error === LOCAL_SAVE_STALE) await get().refreshLocalSave(true);
+        return result;
       },
-      resetPlayer: (original) => {
-        if (syncClient.isOnline() || (original && !get().localSaveUnreadable))
-          return { ok: false, message: '当前没有需要恢复的本地存档。' };
-        if (!original && !import.meta.env.DEV)
+      resetPlayer: (confirmed) => {
+        if (syncClient.isOnline() || (confirmed && !sameSaveIdentity(get().localSaveProblem?.damaged, confirmed.source)))
+          return { ok: false, invalidated: true, message: LOCAL_SAVE_STALE };
+        if (!confirmed && !import.meta.env.DEV)
           return { ok: false, message: '请从本地存档提示确认重新开始。' };
         if (pendingLocalWrite || (usesIndexedLocalSave() && !get().booted))
           return { ok: false, message: localWriterMessage() };
@@ -1708,12 +1740,13 @@ export const useGameStore = create<GameStore>()(
           resetId: crypto.getRandomValues(new Uint32Array(4)).join('-'),
           revision: get().localSaveRevision,
         };
-        const finish = (result: ReturnType<typeof replaceLocalSave>): ActionFeedback => {
+        const finish = (result: ReturnType<typeof replaceLocalSave>): RecoveryFeedback => {
           if (session.signal.aborted || syncClient.isOnline()) return { ok: result.ok, message: result.ok
             ? '本地角色已重置，返回单机后查看。' : '已切换游戏模式，重置未提交。' };
           if (!result.ok) {
-            if (result.error === LOCAL_SAVE_STALE) void get().refreshLocalSave(true);
-            return { ok: false, message: `重置失败。${result.error}` };
+            const invalidated = result.error === LOCAL_SAVE_STALE;
+            if (invalidated) void get().refreshLocalSave(true);
+            return { ok: false, invalidated, message: `重置失败。${result.error}` };
           }
           allowSaveReset();
           clearSectDeskSelections();
@@ -1725,18 +1758,19 @@ export const useGameStore = create<GameStore>()(
             pendingMs: save.pendingMs,
             devNonce: save.devNonce,
             localSaveResetId: save.resetId,
-            localSaveRevision: save.revision + 1,
+            localSaveRevision: result.revision,
             localSaveSource: undefined,
-            localSaveUnreadable: false,
+            localSaveProblem: null,
             inventorySaveEpoch: get().inventorySaveEpoch + 1,
             storageMessage: result.warning,
             booted: true,
           });
-          return { ok: true, message: original ? '原存档已备份，新角色已创建。' : result.warning ?? '本地存档已重置，已返回大厅。' };
+          return { ok: true, message: confirmed ? '原存档已备份，新角色已创建。' : result.warning ?? '本地存档已重置，已返回大厅。' };
         };
-        if (!usesIndexedLocalSave()) return finish(original ? restartLocalSave(save, original) : replaceLocalSave(save));
-        const saving = withIndexedLocalSave('readwrite', session.signal, (slots) =>
-          original ? restartLocalSave(save, original, slots) : replaceLocalSave(save, slots),
+        const restart = (slots?: Parameters<typeof replaceLocalSave>[1]) =>
+          confirmed ? restartLocalSave(save, confirmed.source, confirmed.raw, slots) : replaceLocalSave(save, slots);
+        if (!usesIndexedLocalSave()) return finish(restart());
+        const saving = withIndexedLocalSave('readwrite', session.signal, restart,
           (result) => result.ok).catch(() => ({ ok: false as const, error: LOCAL_SAVE_FAILED })).then(finish)
           .finally(() => { if (pendingLocalWrite === saving) pendingLocalWrite = undefined; });
         pendingLocalWrite = saving;

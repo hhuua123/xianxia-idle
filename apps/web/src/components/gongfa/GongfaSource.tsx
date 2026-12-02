@@ -37,11 +37,11 @@ export function GongfaSource({ skill, player }: { skill: GongfaDefinition; playe
       {alternates.length > 0 && <> · {alternates.join('、')}</>}
     </p>
     {manual && <button type="button" className="gongfa-link" onClick={() => visit(manual.instanceId)}>前往纳戒参悟</button>}
-    {offer && !offer.memberOnly && !offer.forbidden && !offer.paused && <>
+    {!manual && offer && !offer.memberOnly && !offer.forbidden && !offer.paused && <>
       {offer.rankRequired ? <p className="gongfa-note">当前宗门职级尚未达到兑换要求。</p>
         : offer.realmRequired ? <p className="gongfa-note">达到本页境界门槛后可兑换。</p>
         : <button type="button" className="gongfa-link" onClick={() => visit('library')}>
-          前往藏书阁兑换（需 {gongfaNumber(offer.price)} 贡献，当前 {gongfaNumber(player.sect.contribution)}）
+          {`前往藏书阁兑换（需 ${gongfaNumber(offer.price)} 贡献，当前 ${gongfaNumber(player.sect.contribution)}）`}
         </button>}
     </>}
     {unlearned && sectId !== 'common' && !own && <>
