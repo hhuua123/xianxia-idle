@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { migrateLegacyGongfa, upgradeSkill, type PlayerState } from '@xianxia/shared';
 import fixture from '../../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
 import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, LOCAL_SAVE_STALE, LOCAL_SAVE_UNREADABLE,
-  PRE_REVISION_SAVE_KEY, readLocalSave, readSaveRecovery, restartLocalSave, writeLocalSave } from '../stores/localSave';
+  PRE_REVISION_SAVE_KEY, readLocalSave, readSaveRecovery, restartLocalSave, writeLocalSave, type SaveSlots } from '../stores/localSave';
 
 const original = fixture.fullPoolLockedBooks as PlayerState;
 const book = 'gf_common_attack';
@@ -134,4 +134,42 @@ it('checks that the agreed source is damaged even when its historical bytes matc
   });
   expect(localStorage.length).toBe(1);
   expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(raw);
+});
+
+it.each(['changed association', 'unknown backend'] as const)('preserves both original and old archive with %s', (reason) => {
+  const raw = JSON.stringify({ schemaVersion: 8, player: null, resetId: 'damaged', revision: 42 });
+  const relatedKey = PRE_REVISION_SAVE_KEY + '-pre-v7';
+  const related = JSON.stringify({ resetId: 'damaged', revision: 10 });
+  const candidate = JSON.stringify({
+    format: 'xianxia-local-recovery-v1',
+    source: { key: LOCAL_SAVE_KEY, raw },
+    backups: [{ key: relatedKey, raw: reason === 'changed association' ? related + '\n' : related, storage: 'localStorage' }],
+  });
+  const archiveKey = LOCAL_SAVE_KEY + '-recovery-1-2-3-4';
+  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.setItem(relatedKey, related);
+  const indexedSlots = new Map<string, string>();
+  const simulatedIndexedDB: SaveSlots = {
+    get length() { return indexedSlots.size; },
+    key: (index) => [...indexedSlots.keys()][index] ?? null,
+    getItem: (key) => indexedSlots.get(key) ?? null,
+    setItem: () => { throw new Error('workspace too small for a second archive'); },
+    removeItem: (key) => { indexedSlots.delete(key); },
+  };
+  const slots = reason === 'unknown backend' ? simulatedIndexedDB : localStorage;
+  if (reason === 'unknown backend') indexedSlots.set(archiveKey, candidate);
+  else localStorage.setItem(archiveKey, candidate);
+  const source = readLocalSave(false, slots, false).damaged!;
+  const confirmation = readSaveRecovery(source, slots);
+  expect(confirmation.ok).toBe(true);
+  const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+  try {
+    const result = restartLocalSave({
+      player: migrateLegacyGongfa(original, 'a'.repeat(64)), resetId: 'replacement', pills: {},
+      savedAtMs: 1800000000000, pendingMs: 0, devNonce: 1,
+    }, source, confirmation.raw!, slots);
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('无法备份') });
+    expect(slots.getItem(archiveKey)).toBe(candidate);
+    expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+  } finally { setItem.mockRestore(); }
 });

@@ -227,7 +227,7 @@ for (const indexed of [false, true]) {
       await submit.click();
       await expect(banner).toBeHidden();
       const published = await storage(page, indexed);
-      expect(published).toMatchObject({ revision: 43, level: 1, credit: 0 });
+      expect(published).toMatchObject({ revision: 1, level: 1, credit: 0 });
       expect(published.resetId).not.toBe('affected');
       expect((await archives()).map(([, value]) => JSON.parse(value))).toEqual([downloaded]);
       if (await otherDialog.isVisible()) {
@@ -281,38 +281,59 @@ for (const indexed of [false, true]) {
       expect(await page.evaluate((key) => localStorage.getItem(key), legacyKey)).toBe(raw);
     });
 
-    test('recovers from the maximum revision and invalidates another tab’s recovery', async ({ page, context }) => {
-      const savedAtMs = await installClock(page);
-      const raw = JSON.stringify({ schemaVersion: 8, player: oldR2Player, savedAtMs, devNonce: 1, pendingMs: 0,
-        resetId: 'exhausted-revision', revision: Number.MAX_SAFE_INTEGER }, null, 2);
-      await page.goto(origin + away);
-      await page.evaluate(({ mainKey, raw }) => localStorage.setItem(mainKey, raw), { mainKey, raw });
-      await page.goto(origin);
-      const other = await context.newPage();
-      await installClock(other);
-      await other.goto(origin);
-      const exportButton = other.getByRole('button', { name: '导出原存档' });
-      await expect(exportButton).toBeVisible();
-      await page.getByRole('button', { name: '重新开始…' }).click();
-      const dialog = page.getByRole('dialog', { name: '确认重新开始' });
-      await dialog.getByRole('checkbox').check();
-      await dialog.getByRole('button', { name: '备份并创建新角色' }).click();
-      await expect(dialog).toBeHidden();
-      const published = await storage(page, indexed);
-      expect(published).toMatchObject({ revision: 1, credit: 0, level: 1 });
-      expect(published.resetId).not.toBe('exhausted-revision');
-      let downloaded = false;
-      other.on('download', () => { downloaded = true; });
-      if (indexed) {
-        await exportButton.click();
-      }
-      await expect(exportButton).toHaveCount(0);
-      expect(downloaded).toBe(false);
-      await other.clock.runFor(6_000);
-      await other.goto(origin + away);
-      await other.goto(origin);
-      expect((await storage(other, indexed)).resetId).toBe(published.resetId);
-    });
+    for (const damagedRevision of [42, Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER]) {
+      test(`restarts revision ${damagedRevision} with a durable new role sequence`, async ({ page, context }) => {
+        const savedAtMs = await installClock(page);
+        const raw = JSON.stringify({ schemaVersion: 8, player: oldR2Player, savedAtMs, devNonce: 1, pendingMs: 0,
+          resetId: 'damaged-generation', revision: damagedRevision }, null, 2);
+        await page.goto(origin + away);
+        await page.evaluate(({ mainKey, raw }) => localStorage.setItem(mainKey, raw), { mainKey, raw });
+        await page.goto(origin);
+        const other = await context.newPage();
+        await installClock(other);
+        await other.goto(origin);
+        const exportButton = other.getByRole('button', { name: '导出原存档' });
+        await expect(exportButton).toBeVisible();
+        await page.getByRole('button', { name: '重新开始…' }).click();
+        const dialog = page.getByRole('dialog', { name: '确认重新开始' });
+        await dialog.getByRole('checkbox').check();
+        await dialog.getByRole('button', { name: '备份并创建新角色' }).click();
+        await expect(dialog).toBeHidden();
+        const published = await storage(page, indexed);
+        expect(published).toMatchObject({ revision: 1, credit: 0, level: 1 });
+        expect(published.resetId).not.toBe('damaged-generation');
+
+        const saveAndCheck = async (active: Page) => {
+          const before = await storage(active, indexed);
+          const settings = active.getByRole('dialog', { name: '系统设置' });
+          if (!await settings.isVisible()) await active.getByRole('button', { name: '设置', exact: true }).click();
+          await settings.getByRole('button', { name: '手动保存' }).click();
+          await expect.poll(() => storage(active, indexed)).toMatchObject({
+            resetId: published.resetId, revision: before.revision! + 1, level: 1, credit: 0,
+          });
+        };
+        for (let i = 0; i < 3; i++) await saveAndCheck(page);
+
+        let downloaded = false;
+        other.on('download', () => { downloaded = true; });
+        if (indexed) await exportButton.click();
+        await expect(exportButton).toHaveCount(0);
+        expect(downloaded).toBe(false);
+        await other.clock.runFor(6_000);
+        await other.close();
+        await page.close();
+        const reopened = await context.newPage();
+        await installClock(reopened);
+        await reopened.goto(origin + away);
+        const closed = await storage(reopened, indexed);
+        await reopened.goto(origin);
+        await expect(reopened.getByRole('button', { name: '设置', exact: true })).toBeVisible();
+        await expect.poll(() => storage(reopened, indexed)).toMatchObject({
+          resetId: published.resetId, revision: closed.revision! + 1,
+        });
+        await saveAndCheck(reopened);
+      });
+    }
 
     test('keeps a published R1 with a replaced pre-Gongfa player through boot, autosave and pagehide', async ({ page }, info) => {
       if (!indexed) await page.setViewportSize({ width: 1366, height: 900 });

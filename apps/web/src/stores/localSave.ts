@@ -624,10 +624,20 @@ export function replaceLocalSave(save: LocalSave & { resetId: string }, slots: S
   const error = persistLocalSave(save, true, slots);
   if (error) return { ok: false as const, error };
   if (slots === localStorage) allowSaveReset();
-  return { ok: true as const, warning: clearLocalSaveBackups(slots), revision: (save.revision ?? 0) + 1 };
+  return { ok: true as const, warning: clearLocalSaveBackups(slots), revision: INITIAL_ROLE_REVISION };
 }
 
-const recoveryBackup = /^(?:(?:xianxia-local-save-v1|xianxia-local-save-gongfa-v1-r1)-pre-(?:v[2-7]|cultivation-v[23]|cultivation-rules-v2)|xianxia-local-save-v1-pre-(?:gongfa-slot|gongfa-[0-9a-f]{8})|xianxia-local-save-gongfa-v1-pre-r1|xianxia-local-save-gongfa-v1-r1-pre-indexed-db)$/;
+const INITIAL_ROLE_REVISION = 1;
+const recoveryPrefix = `${LOCAL_SAVE_KEY}-recovery-`;
+const migrationBackupSuffixes = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'cultivation-v2', 'cultivation-v3', 'cultivation-rules-v2'];
+const migrationBackupKeys = new Set([
+  PREVIOUS_SLOT_BACKUP, PRE_REVISION_BACKUP, LOCK_SLOT_BACKUP,
+  ...[LEGACY_LOCAL_SAVE_KEY, PRE_REVISION_SAVE_KEY, LOCAL_SAVE_KEY].flatMap((key) =>
+    migrationBackupSuffixes.map((suffix) => `${key}-pre-${suffix}`)),
+]);
+const gongfaMigrationBackup = /^xianxia-local-save-v1-pre-gongfa-[0-9a-f]{8}$/;
+const storageLayers = (slots: SaveSlots) => slots === localStorage ? [localStorage] : [slots, localStorage];
+const slotKeys = (slots: SaveSlots) => Array.from({ length: slots.length }, (_, index) => slots.key(index));
 
 function archivedGongfaSource(value: string) {
   try {
@@ -642,25 +652,59 @@ function archivedGongfaSource(value: string) {
 function recoveryPayload(source: LocalSaveIdentity, slots: SaveSlots) {
   const resetId = getLocalSaveResetId(source.raw);
   const sourceFingerprint = !resetId && archivedGongfaSource(source.raw);
-  const backups: { key: string; raw: string; storage: 'localStorage' | 'indexedDB' }[] = [];
-  for (const origin of slots === localStorage ? [localStorage] : [slots, localStorage]) {
+  const backups: LocalSaveIdentity[] = [];
+  for (const origin of storageLayers(slots)) {
     const storage = origin === localStorage ? 'localStorage' : 'indexedDB';
-    for (const name of Array.from({ length: origin.length }, (_, index) => origin.key(index)).sort()) {
-      if (!name || !recoveryBackup.test(name)) continue;
+    for (const name of slotKeys(origin).sort()) {
+      if (!name || !(migrationBackupKeys.has(name) || gongfaMigrationBackup.test(name))) continue;
       const raw = origin.getItem(name);
       if (raw !== null && (raw === source.raw || (resetId && getLocalSaveResetId(raw) === resetId) ||
           (sourceFingerprint && sourceFingerprint === `local:${localGongfaFingerprint(raw)}`)))
         backups.push({ key: name, raw, storage });
     }
   }
-  return JSON.stringify({ format: 'xianxia-local-recovery-v1', source, backups });
+  return { format: 'xianxia-local-recovery-v1', source, backups };
+}
+
+function matchesLegacyRecoveryArchive(raw: string, expected: ReturnType<typeof recoveryPayload>) {
+  if (expected.source.storage !== 'localStorage') return false;
+  try {
+    const old: unknown = JSON.parse(raw);
+    if (!record(old) || Object.keys(old).length !== 3 || old.format !== expected.format ||
+        !record(old.source) || Object.keys(old.source).length !== 2 || Object.hasOwn(old.source, 'storage') ||
+        old.source.key !== expected.source.key || old.source.raw !== expected.source.raw ||
+        !Array.isArray(old.backups) || old.backups.length !== expected.backups.length) return false;
+
+    // Each member must occur once. Equal keys on different backends are distinct.
+    const unmatched = new Map(expected.backups.map((entry) => [`${entry.storage}:${entry.key}`, entry.raw]));
+    return old.backups.every((entry: unknown) => {
+      if (!record(entry) || Object.keys(entry).length !== 3 || typeof entry.key !== 'string' ||
+          typeof entry.raw !== 'string' || (entry.storage !== 'localStorage' && entry.storage !== 'indexedDB')) return false;
+      const key = `${entry.storage}:${entry.key}`;
+      return unmatched.get(key) === entry.raw && unmatched.delete(key);
+    });
+  } catch { return false; }
+}
+
+function findRecoveryArchive(slots: SaveSlots, bundle: ReturnType<typeof recoveryPayload>, original: string) {
+  for (const origin of storageLayers(slots)) {
+    for (const key of slotKeys(origin)) {
+      if (!key?.startsWith(recoveryPrefix)) continue;
+      const raw = origin.getItem(key);
+      // The older synchronous writer could only read localStorage. An old IDB
+      // archive alone cannot prove where its original primary was selected.
+      if (raw !== null && (raw === original ||
+          (origin === localStorage && matchesLegacyRecoveryArchive(raw, bundle)))) return { origin, key, raw };
+    }
+  }
 }
 
 export function readSaveRecovery(expected: LocalSaveIdentity, slots: SaveSlots = localStorage) {
   try {
-    const { damaged, revision } = inspectLocalSave(saveSource(slots));
+    const { damaged } = inspectLocalSave(saveSource(slots));
     if (!damaged || !sameSaveIdentity(damaged, expected)) return { ok: false as const, error: LOCAL_SAVE_STALE };
-    return { ok: true as const, raw: recoveryPayload(damaged, slots), revision: revision ?? 0 };
+    const bundle = recoveryPayload(damaged, slots);
+    return { ok: true as const, raw: JSON.stringify(bundle), bundle };
   } catch {
     return { ok: false as const, error: LOCAL_SAVE_READ_FAILED };
   }
@@ -673,21 +717,21 @@ export function restartLocalSave(save: LocalSave & { resetId: string }, expected
   const current = readSaveRecovery(expected, slots);
   if (!current.ok) return current;
   if (current.raw !== original) return { ok: false as const, error: LOCAL_SAVE_STALE };
-  const prefix = `${LOCAL_SAVE_KEY}-recovery-`;
+  let archive: NonNullable<ReturnType<typeof findRecoveryArchive>>;
   try {
-    const keys = Array.from({ length: slots.length }, (_, index) => slots.key(index));
-    if (!keys.some((key) => key?.startsWith(prefix) && slots.getItem(key) === original))
-      slots.setItem(prefix + save.resetId, original);
+    const existing = findRecoveryArchive(slots, current.bundle, original);
+    archive = existing ?? { origin: slots, key: recoveryPrefix + save.resetId, raw: original };
+    if (!existing) archive.origin.setItem(archive.key, archive.raw);
   } catch {
     return { ok: false as const, error: '无法备份原存档，尚未重新开始。请检查存储空间后重试。' };
   }
   const final = readSaveRecovery(expected, slots);
   if (!final.ok) return final;
   if (final.raw !== original) return { ok: false as const, error: LOCAL_SAVE_STALE };
-  const revision = final.revision === Number.MAX_SAFE_INTEGER ? 1 : final.revision + 1;
   try {
-    slots.setItem(LOCAL_SAVE_KEY, serializeLocalSave(save, revision));
-    return { ok: true as const, warning: null, revision };
+    if (archive.origin.getItem(archive.key) !== archive.raw) return { ok: false as const, error: LOCAL_SAVE_STALE };
+    slots.setItem(LOCAL_SAVE_KEY, serializeLocalSave(save, INITIAL_ROLE_REVISION));
+    return { ok: true as const, warning: null, revision: INITIAL_ROLE_REVISION };
   } catch {
     return { ok: false as const, error: LOCAL_SAVE_FAILED };
   }
@@ -732,7 +776,7 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
     }
     if (revision === 0 && replacing && preserveUnreadableSave) revision = save.revision ?? 0;
     if (revision !== (save.revision ?? 0)) return LOCAL_SAVE_STALE;
-    if (revision === Number.MAX_SAFE_INTEGER) throw new Error('Save revision exhausted');
+    if (!replacing && revision === Number.MAX_SAFE_INTEGER) throw new Error('Save revision exhausted');
     if (!replacing) {
       if (current === null && (save.sourceValue ?? null) !== prior) return LOCAL_SAVE_STALE;
       if (key === LOCAL_SAVE_KEY && prior !== null && !preserveUnreadableSave) {
@@ -744,7 +788,7 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
         return LOCAL_SAVE_REPLACED;
       if (preserveUnreadableSave) return LOCAL_SAVE_UNREADABLE;
     }
-    const next = serializeLocalSave(save, revision + 1);
+    const next = serializeLocalSave(save, replacing ? INITIAL_ROLE_REVISION : revision + 1);
     if (save.player.numericVersion === 3 && !replacing && prior) {
       const previous = JSON.parse(prior).player;
       const backupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-v3`;
