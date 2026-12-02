@@ -105,7 +105,7 @@ for (const [width, realm, slots] of [
     await page.screenshot({ path: testInfo.outputPath('arena.png') });
     const saved = await page.evaluate(
       () =>
-        JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!)
+        JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!)
           .player as sharedModule.PlayerState,
     );
     const dummy = g.SKILL_CONFIG.dummies[2];
@@ -265,8 +265,8 @@ for (const width of [375, 1366]) {
     player.spiritQi = 1000;
     player = g.joinSect(player, 'qingyun').nextState;
     await page.addInitScript((state) => {
-      if (!localStorage.getItem('xianxia-local-save-gongfa-v1'))
-        localStorage.setItem('xianxia-local-save-gongfa-v1', JSON.stringify({
+      if (!localStorage.getItem('xianxia-local-save-gongfa-v1-r1'))
+        localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({
           schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(),
         }));
     }, player);
@@ -275,7 +275,7 @@ for (const width of [375, 1366]) {
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     const library = page.getByRole('combobox', { name: '功法法库' });
-    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player as sharedModule.PlayerState);
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as sharedModule.PlayerState);
     await button('攻击功法').click();
     await library.selectOption('badao');
     const active = button('第 1 槽 · 流云御剑诀');
@@ -338,7 +338,7 @@ test('真实演武回放显示减伤来源与状态生效时钟', async ({ page 
   player.realm.realmId = 'foundation';
   player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
   player = g.joinSect(player, 'qingyun').nextState;
-  await page.addInitScript((state) => localStorage.setItem('xianxia-local-save-gongfa-v1', JSON.stringify({
+  await page.addInitScript((state) => localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({
     schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(),
   })), player);
   await page.goto('/');
@@ -375,4 +375,32 @@ test('真实演武回放显示减伤来源与状态生效时钟', async ({ page 
   const report = page.getByRole('dialog', { name: '演武战报' });
   await report.getByRole('button', { name: '跳过直达结算' }).click();
   await expect(report.locator('.battle-logs')).toContainText('清罡护剑诀 · 物理分量减伤');
+});
+
+test('公共及六派功法显示与门派表一致的来源', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/');
+  await toggleTheme(page);
+  await navigateTo(page, '功法');
+  await page.getByRole('button', { name: '攻击功法', exact: true }).click();
+  const library = page.getByRole('combobox', { name: '功法法库' });
+  await library.selectOption('common');
+  await page.getByRole('button', { name: /^凝炁玄芒诀 白阶/ }).click();
+  const common = page.getByRole('dialog', { name: '凝炁玄芒诀' });
+  await expect(common).toContainText('散修启蒙');
+  await expect(common).toContainText('来源 · 初入修行传授');
+  await page.keyboard.press('Escape');
+  for (const sect of g.SECTS) {
+    await library.selectOption(sect.id);
+    const book = g.GONGFA.find((skill) => skill.sectId === sect.id && skill.category === 'attack' &&
+      skill.manualTier === 'green')!;
+    await page.getByRole('button', { name: new RegExp(book.name) }).click();
+    const dialog = page.getByRole('dialog', { name: book.name });
+    await expect(dialog).toContainText(`${sect.name}藏经阁`);
+    if (sect.id === 'yingyue') {
+      await expect.poll(() => dialog.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512);
+      await page.screenshot({ path: testInfo.outputPath('canonical-sect-source.png') });
+    }
+    await page.keyboard.press('Escape');
+  }
 });

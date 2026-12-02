@@ -115,7 +115,7 @@ for (const width of [375, 1280])
       await page.evaluate(
         (player) =>
           localStorage.setItem(
-            'xianxia-local-save-gongfa-v1',
+            'xianxia-local-save-gongfa-v1-r1',
             JSON.stringify({
               schemaVersion: 7,
               player,
@@ -248,7 +248,7 @@ for (const success of [true, false]) {
     await result.getByRole('button', { name: success ? '稳固道心' : '静心疗伤' }).click();
     await expect(result).not.toBeVisible();
     const save = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!),
+      JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!),
     );
     expect(save.devNonce).toBe(nonce + 1);
     expect(save.player.breakthroughFailCount).toBe(success ? 0 : 1);

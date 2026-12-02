@@ -5,8 +5,11 @@ import type { PlayerState } from '@xianxia/shared';
 
 test.skip(!process.env.VITE_CULTIVATION_RULES_EFFECTIVE_AT, 'Use pnpm test:browser:cultivation-v12');
 
-function currentSave(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player);
+function currentSave(page: Page): Promise<PlayerState | null> {
+  return page.evaluate(() => {
+    const saved = localStorage.getItem('xianxia-local-save-gongfa-v1-r1');
+    return saved === null ? null : JSON.parse(saved).player;
+  });
 }
 
 for (const width of [375, 1280]) {

@@ -83,10 +83,12 @@ import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import {
   clearSectDeskSelections,
   LOCAL_SAVE_REPLACED,
+  LOCAL_SAVE_STALE,
   readLocalSave,
   replaceLocalSave,
   writeLocalSave,
 } from './localSave';
+import { canWriteLocalSave } from './localWriter';
 import {
   advanceSectDay,
   joinSect,
@@ -388,6 +390,7 @@ interface GameStore {
   sellManual: (instanceId: number, quantity: number) => ActionFeedback;
   inventorySaveEpoch: number;
   localSaveResetId?: string;
+  localSaveRevision: number;
   debugSectStart: () => void;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
@@ -398,8 +401,8 @@ interface GameStore {
   pills: Record<string, number>;
   initialize: () => void;
   advanceClock: (nowMs: number) => void;
-  saveLocal: () => void;
-  restoreLocalReset: () => void;
+  saveLocal: (change?: Partial<Pick<GameStore, 'player' | 'pills' | 'devNonce' | 'lastSummary' | 'offlineSummary'>>) => string | null;
+  refreshLocalSave: (force?: boolean) => void;
   simulateOffline: (seconds: number) => void;
   dismissOffline: () => void;
   dispatchServants: (
@@ -476,7 +479,8 @@ export const useGameStore = create<GameStore>()(
         if (online) return online;
         const result = equipTitle(get().player, titleId);
         if (!result.ok) return { ok: false, message: result.reason === 'title_locked' ? '称号尚未解锁' : '称号无效' };
-        set({ player: result.nextState }); get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return { ok: false, message: error };
         return { ok: true, message: '称号已佩戴' };
       },
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
@@ -553,11 +557,11 @@ export const useGameStore = create<GameStore>()(
             ok: false,
             message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
           };
-        set({
+        const error = get().saveLocal({
           player: result.nextState,
           pills: getInventoryPillCounts(result.nextState),
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         return {
           ok: true,
           message:
@@ -584,8 +588,8 @@ export const useGameStore = create<GameStore>()(
           ok: false,
           message: (result && ACTION_MESSAGES[result.reason]) ?? '此次商盟事务未能成行',
         };
-        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        if (error) return { ok: false, message: error };
         const detail = battle?.ok ? battle.detail : undefined;
         const message = detail ? (detail.won ? `破${getCommerceGolem(detail.golemId)?.name}，新楼层已开放` : '甲人尚未战胜，可整备后再试')
           : command.type === 'bribe' ? '门仪已收，筑基阁开放' : '交易完成，物品已收入纳戒';
@@ -605,11 +609,11 @@ export const useGameStore = create<GameStore>()(
               message:
                 ACTION_MESSAGES[r.reason] ?? '本期无法购入，请确认限购、灵石与纳戒容量',
             };
-          set({
+          const error = get().saveLocal({
             player: r.nextState,
             pills: getInventoryPillCounts(r.nextState),
           });
-          get().saveLocal();
+          if (error) return { ok: false, message: error };
           return {
             ok: true,
             message: `易宝入戒 · ${getItemConfig(command.itemId)?.name} ×${r.detail.quantity}`,
@@ -631,11 +635,11 @@ export const useGameStore = create<GameStore>()(
             message:
               ACTION_MESSAGES[r.reason] ?? '条件尚未齐备，请核对门槛、逐层进度与领取记录',
           };
-        set({
+        const error = get().saveLocal({
           player: r.nextState,
           pills: getInventoryPillCounts(r.nextState),
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         return {
           ok: true,
           message:
@@ -660,8 +664,7 @@ export const useGameStore = create<GameStore>()(
             ? c.cycleId * CYCLE_CONFIG.periodYears + CYCLE_CONFIG.calmYears
             : (c.cycleId + 1) * CYCLE_CONFIG.periodYears + CYCLE_CONFIG.calmYears;
         p.age = target;
-        set({ player: p });
-        get().saveLocal();
+        get().saveLocal({ player: p });
       },
       debugTrialRealm: (realm) => {
         if (syncClient.isOnline()) return;
@@ -687,8 +690,7 @@ export const useGameStore = create<GameStore>()(
         const coins =
           p.resources.spiritStone + unitsToMicros(CYCLE_CONFIG.debug.spiritStones);
         if (Number.isSafeInteger(coins)) p.resources.spiritStone = coins;
-        set({ player: p });
-        get().saveLocal();
+        get().saveLocal({ player: p });
       },
       growthAction: (command) => {
         const online = syncClient.queue({ kind: 'growth', command });
@@ -766,11 +768,11 @@ export const useGameStore = create<GameStore>()(
             ok: false,
             message: ACTION_MESSAGES[result.reason] ?? '当前无法进行此操作',
           };
-        set({
+        const error = get().saveLocal({
           player: result.nextState,
           pills: getInventoryPillCounts(result.nextState),
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         return { ok: true, message, patterned, failed };
       },
       debugGrowthStart: () => {
@@ -813,8 +815,7 @@ export const useGameStore = create<GameStore>()(
           const r = addItem(p, item.itemId, item.quantity);
           if (r.ok) p = r.nextState;
         }
-        set({ player: p, pills: getInventoryPillCounts(p) });
-        get().saveLocal();
+        get().saveLocal({ player: p, pills: getInventoryPillCounts(p) });
       },
       mapAction: (command) => {
         const online = syncClient.queue({ kind: 'map', command });
@@ -897,11 +898,11 @@ export const useGameStore = create<GameStore>()(
             ok: false,
             message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
           };
-        set({
+        const error = get().saveLocal({
           player: result.nextState,
           pills: getInventoryPillCounts(result.nextState),
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         if (detail) {
           const income = detail.reward.spiritStones
               ? ` · 灵石 +${formatGameNumber(detail.reward.spiritStones)}`
@@ -918,10 +919,9 @@ export const useGameStore = create<GameStore>()(
         if (!import.meta.env.DEV) return;
         get().advanceClock(Date.now());
         const player = get().player;
-        set({
+        get().saveLocal({
           player: applyDailyStaminaReset(player, player.stamina.lastResetDayKey + 1),
         });
-        get().saveLocal();
       },
       sectAction: (command) => {
         const online = syncClient.queue({ kind: 'sect', command });
@@ -1004,11 +1004,11 @@ export const useGameStore = create<GameStore>()(
             ok: false,
             message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
           };
-        set({
+        const error = get().saveLocal({
           player: result.nextState,
           pills: getInventoryPillCounts(result.nextState),
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         return { ok: true, message };
       },
       lockItem: (id) => {
@@ -1020,11 +1020,11 @@ export const useGameStore = create<GameStore>()(
             ok: false,
             message: ACTION_MESSAGES[result.reason] ?? '锁定失败',
           };
-        set({
+        const error = get().saveLocal({
           player: result.nextState,
           pills: getInventoryPillCounts(result.nextState),
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         return {
           ok: true,
           message: result.detail.locked ? '物品已锁定，出售与消耗均会跳过' : '物品已解锁',
@@ -1040,11 +1040,11 @@ export const useGameStore = create<GameStore>()(
             ok: false,
             message: ACTION_MESSAGES[result.reason] ?? '出售失败',
           };
-        set({
+        const error = get().saveLocal({
           player: result.nextState,
           pills: getInventoryPillCounts(result.nextState),
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         return {
           ok: true,
           message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(result.detail.spiritStones)}`,
@@ -1056,8 +1056,8 @@ export const useGameStore = create<GameStore>()(
         get().advanceClock(Date.now());
         const result = sellGongfaBook(get().player, instanceId, quantity);
         if (!result.ok) return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '秘籍无法出售' };
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return { ok: false, message: error };
         return { ok: true, message: '秘籍已售出' };
       },
       sellEquipment: (instanceIds) => {
@@ -1067,8 +1067,8 @@ export const useGameStore = create<GameStore>()(
           return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '藏物有变，请重新复核' };
         const online = syncClient.queue({ kind: 'sellEquipmentInstances', instanceIds });
         if (online) return online;
-        set({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) });
+        if (error) return { ok: false, message: error };
         return {
           ok: true,
           message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(resourceUnits(result.detail.spiritStoneMicro))}`,
@@ -1097,12 +1097,12 @@ export const useGameStore = create<GameStore>()(
         const balance =
           player.resources.spiritStone + unitsToMicros(SECT_CONFIG.debug.spiritStones);
         if (Number.isSafeInteger(balance)) player.resources.spiritStone = balance;
-        set({ player, pills: getInventoryPillCounts(player) });
-        get().saveLocal();
+        get().saveLocal({ player, pills: getInventoryPillCounts(player) });
       },
       clockAtMs: 0,
       pendingMs: 0,
       booted: false,
+      localSaveRevision: 0,
       inventorySaveEpoch: 0,
       storageMessage: null,
       pills: {},
@@ -1117,6 +1117,7 @@ export const useGameStore = create<GameStore>()(
           set({
             player: loaded.save.player,
             localSaveResetId: loaded.save.resetId,
+            localSaveRevision: loaded.save.revision ?? 0,
             inventorySaveEpoch: get().inventorySaveEpoch + 1,
             pills: loaded.save.pills,
             devNonce: loaded.save.devNonce,
@@ -1136,6 +1137,7 @@ export const useGameStore = create<GameStore>()(
             ),
             ...initialPlayerView,
             localSaveResetId: undefined,
+            localSaveRevision: loaded.revision ?? 0,
             inventorySaveEpoch: get().inventorySaveEpoch + 1,
             devNonce: 1,
             pendingMs: 0,
@@ -1145,7 +1147,7 @@ export const useGameStore = create<GameStore>()(
             booted: true,
           });
         if (loaded.error) set({ storageMessage: loaded.error });
-        get().saveLocal();
+        if (canWriteLocalSave()) get().saveLocal();
       },
       advanceClock: (nowMs) => {
         if (syncClient.isOnline()) {
@@ -1181,15 +1183,15 @@ export const useGameStore = create<GameStore>()(
             current.player.sect.currentSectId || current.player.sect.dayIndex > 0
               ? advanceSectDay(result.nextState, Math.floor(nowMs / 1000))
               : result.nextState,
-          lastSummary: result.summary,
+          lastSummary: deltaMs || migrateLocal || rulesCutover ? result.summary : current.lastSummary,
           clockAtMs: nowMs,
           pendingMs: result.nextState.numericVersion === 3 ? 0 : elapsed.pendingMilliseconds,
           ...(elapsed.wholeSeconds >= 7200 ? { offlineSummary: result.summary } : {}),
         });
       },
-      saveLocal: () => {
-        if (syncClient.isOnline()) return;
-        const state = get();
+      saveLocal: (change = {}) => {
+        if (syncClient.isOnline()) return null;
+        const state = { ...get(), ...change };
         const error = writeLocalSave({
           player: state.player,
           pills: state.pills,
@@ -1197,19 +1199,35 @@ export const useGameStore = create<GameStore>()(
           savedAtMs: state.clockAtMs || Date.now(),
           pendingMs: state.pendingMs,
           resetId: state.localSaveResetId,
+          revision: state.localSaveRevision,
         });
-        if (error === LOCAL_SAVE_REPLACED) {
-          get().restoreLocalReset();
-          return;
+        if (error) {
+          if (error === LOCAL_SAVE_REPLACED || error === LOCAL_SAVE_STALE) get().refreshLocalSave();
+          if (get().storageMessage !== error) set({ storageMessage: error });
+          return error;
         }
-        if (state.storageMessage !== error) set({ storageMessage: error });
+        set({ ...change, localSaveRevision: state.localSaveRevision + 1, storageMessage: null });
+        return null;
       },
-      restoreLocalReset: () => {
+      refreshLocalSave: (force = false) => {
         if (syncClient.isOnline()) return;
-        const { save } = readLocalSave(localCutoverReady(Date.now()));
-        if (!save?.resetId || save.resetId === get().localSaveResetId) return;
-        set({ ...initialPlayerView, booted: false });
-        get().initialize();
+        const now = Date.now();
+        const { save, error, revision: unreadableRevision } = readLocalSave(localCutoverReady(now));
+        if (error) set({ storageMessage: error, localSaveRevision: unreadableRevision ?? 0 });
+        if (!save) return;
+        const state = get();
+        const reset = save.resetId !== state.localSaveResetId;
+        const revision = save.revision ?? 0;
+        if ((!force || revision > 0) && !reset && revision === state.localSaveRevision) return;
+        if (reset) clearSectDeskSelections();
+        set({
+          ...(reset ? initialPlayerView : {}),
+          player: save.player, pills: save.pills, devNonce: save.devNonce,
+          clockAtMs: save.savedAtMs, pendingMs: save.pendingMs,
+          localSaveResetId: save.resetId, localSaveRevision: revision,
+          inventorySaveEpoch: state.inventorySaveEpoch + 1,
+          lastSummary: null, offlineSummary: null,
+        });
       },
       simulateOffline: (seconds) => {
         if (syncClient.isOnline()) return;
@@ -1217,12 +1235,11 @@ export const useGameStore = create<GameStore>()(
           return;
         get().advanceClock(Date.now());
         const result = applyTimeTick(get().player, seconds);
-        set({
+        get().saveLocal({
           player: result.nextState,
           lastSummary: result.summary,
           offlineSummary: result.summary,
         });
-        get().saveLocal();
       },
       dismissOffline: () => set({ offlineSummary: null }),
       dispatchServants: (baseline, target, { reactivate, syncNow = true } = {}) => {
@@ -1237,8 +1254,8 @@ export const useGameStore = create<GameStore>()(
           if (!online.ok || !syncNow) return online;
           return { ...online, message: '灵仆调配已提交', sync: syncClient.syncNow() };
         }
-        set({ player: plan.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: plan.nextState });
+        if (error) return { ok: false, message: error };
         return { ok: true, message: '灵仆分工已更新。' };
       },
       assign: (id, delta) => {
@@ -1256,16 +1273,16 @@ export const useGameStore = create<GameStore>()(
             state.player.caveServants[id] + delta,
           );
         if (!result.ok) return '分配未变：请检查设施上限与闲置灵仆';
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return error;
         return '灵仆分配已更新';
       },
       balance: () => {
         const online = syncClient.queue({ kind: 'balance' });
         if (online) return online.message;
         get().advanceClock(Date.now());
-        set({ player: autoBalanceFood(get().player).nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: autoBalanceFood(get().player).nextState });
+        if (error) return error;
         return '已配平灵粮，设施恢复运转';
       },
       preset: (id) => {
@@ -1274,8 +1291,8 @@ export const useGameStore = create<GameStore>()(
         get().advanceClock(Date.now());
         const result = applyCavePreset(get().player, id);
         if (!result.ok) return '未找到经营方案';
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return error;
         return '经营方案已应用';
       },
       upgradeFacility: (id) => {
@@ -1288,8 +1305,8 @@ export const useGameStore = create<GameStore>()(
         const result = upgradeCaveFacility(get().player, id);
         if (!result.ok)
           return result.reason === 'max_level' ? '设施已满级' : '升级材料不足';
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return error;
         return '设施升级完成，产速已提升';
       },
       refineAll: () => {
@@ -1312,8 +1329,8 @@ export const useGameStore = create<GameStore>()(
         );
         if (!result.ok || !result.detail)
           return { ok: false, message: '至少需要一颗完整原石，或随机操作序号已用尽' };
-        set({ player: result.nextState, devNonce: state.devNonce + amount });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState, devNonce: state.devNonce + amount });
+        if (error) return { ok: false, message: error };
         return { ok: true, message: '原石精炼完成', detail: result.detail };
       },
       chooseEncounter: (id, choice) => {
@@ -1333,8 +1350,8 @@ export const useGameStore = create<GameStore>()(
             message: ACTION_MESSAGES[result.reason ?? ''] ?? '机缘已处理或选择无效，请重新查看',
           };
         }
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return { ok: false, message: error };
         return { ok: true, message: formatEncounterReceipt(result.detail) };
       },
       grantPills: () => {
@@ -1351,8 +1368,7 @@ export const useGameStore = create<GameStore>()(
           if (!added.ok) return;
           player = added.nextState;
         }
-        set({ player, pills: getInventoryPillCounts(player) });
-        get().saveLocal();
+        get().saveLocal({ player, pills: getInventoryPillCounts(player) });
       },
       takeLongevity: () => {
         if (syncClient.isOnline()) {
@@ -1372,11 +1388,11 @@ export const useGameStore = create<GameStore>()(
         const result = useLongevityPill(state.player, pill.id);
         if (!result.ok) return '本境界延寿丹服用已达上限';
         const finalPlayer = consumePill(result.nextState, pill.id);
-        set({
+        const error = get().saveLocal({
           player: finalPlayer,
           pills: getInventoryPillCounts(finalPlayer),
         });
-        get().saveLocal();
+        if (error) return error;
         return `服用${pill.name}，寿元增加 ${pill.effectYears} 年`;
       },
       isDark: false,
@@ -1409,8 +1425,8 @@ export const useGameStore = create<GameStore>()(
             message: reasonText[result.reason ?? ''] ?? '不可测灵根',
           };
         }
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return { ok: false, message: error };
         const affinityNames = result.detail.affinity
           .map((el) => ELEMENT_NAMES[el])
           .join('、');
@@ -1438,8 +1454,8 @@ export const useGameStore = create<GameStore>()(
             message: reasonText[result.reason ?? ''] ?? '不可升级',
           };
         }
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return { ok: false, message: error };
         const elementName = ELEMENT_NAMES[element];
         const resonance = result.detail?.resonanceAfter;
         return {
@@ -1467,8 +1483,8 @@ export const useGameStore = create<GameStore>()(
             message: reasonText[result.reason ?? ''] ?? '不可升级',
           };
         }
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return { ok: false, message: error };
         return {
           ok: true,
           detail: result.detail,
@@ -1485,8 +1501,8 @@ export const useGameStore = create<GameStore>()(
         if (!result.ok) {
           return { ok: false, message: '修为未满，不可破境' };
         }
-        set({ player: result.nextState });
-        get().saveLocal();
+        const error = get().saveLocal({ player: result.nextState });
+        if (error) return { ok: false, message: error };
         announceBreakthrough(player, result.nextState, result.detail?.consumedCultivationMicro);
         return { ok: true, message: '气机圆满，破境成功' };
       },
@@ -1512,7 +1528,6 @@ export const useGameStore = create<GameStore>()(
           authoritativeRoll,
           ...options,
         });
-        if (result.ok) set({ devNonce: devNonce + 1 });
         if (!result.ok) {
           const reasonText: Record<string, string> = {
             missing_rng_params: '随机参数缺失',
@@ -1533,11 +1548,12 @@ export const useGameStore = create<GameStore>()(
           result.detail.pillUsedId
             ? consumePill(result.nextState, pillKey)
             : result.nextState;
-        set({
+        const error = get().saveLocal({
           player: finalPlayer,
           pills: getInventoryPillCounts(finalPlayer),
+          devNonce: devNonce + 1,
         });
-        get().saveLocal();
+        if (error) return { ok: false, message: error };
         const detail = result.detail;
         if (
           detail &&
@@ -1581,6 +1597,7 @@ export const useGameStore = create<GameStore>()(
           devNonce: 1,
           pills: {},
           resetId: crypto.getRandomValues(new Uint32Array(4)).join('-'),
+          revision: get().localSaveRevision,
         };
         const result = replaceLocalSave(save);
         if (!result.ok) return { ok: false, message: `重置失败。${result.error}` };
@@ -1593,6 +1610,7 @@ export const useGameStore = create<GameStore>()(
           pendingMs: save.pendingMs,
           devNonce: save.devNonce,
           localSaveResetId: save.resetId,
+          localSaveRevision: save.revision + 1,
           inventorySaveEpoch: get().inventorySaveEpoch + 1,
           storageMessage: result.warning,
           booted: true,

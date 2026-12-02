@@ -33,6 +33,7 @@ describe('本地闭环', () => {
       pendingMs: 0,
       devNonce: 1,
       resetId: useGameStore.getState().localSaveResetId,
+      revision: useGameStore.getState().localSaveRevision,
     });
     useGameStore.getState().initialize();
     const state = useGameStore.getState();
@@ -119,13 +120,13 @@ describe('本地闭环', () => {
     useGameStore.getState().resetPlayer();
     expect(readLocalSave().save?.player).toEqual(createInitialPlayerState());
   });
-  it('存储写入失败时给出可见错误且保留内存进度', () => {
+  it('存储写入失败时给出可见错误且不生效未提交的调配', () => {
     const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
-    useGameStore.getState().preset('balanced');
+    expect(useGameStore.getState().preset('balanced')).toContain('保存失败');
     expect(useGameStore.getState().storageMessage).toContain('保存失败');
-    expect(useGameStore.getState().player.caveServants.farm).toBe(4);
+    expect(useGameStore.getState().player.caveServants.farm).toBe(0);
     spy.mockRestore();
   });
   it('持久化重置成功后，持旧重置标识的标签页无法重新写入旧门派', () => {

@@ -2,6 +2,8 @@ import { MAP_START_NODE_ID, SECRET_REALM_IDS } from '../types/map';
 import type { PlayerState } from '../types/player';
 
 const legacyIds = ['qingshilin', 'baiyushan', 'zixiaodi', 'moyingu', 'jieyuan'];
+export const hasLegacyRealmSet = (realms: object) =>
+  Object.keys(realms).length === legacyIds.length && legacyIds.every((id) => Object.hasOwn(realms, id));
 
 /** Keep existing progress and encounters. Saves made before daily tracking start with no counted runs. */
 export function migrateMapProgress(state: PlayerState): PlayerState {
@@ -25,8 +27,7 @@ export function migrateMapProgress(state: PlayerState): PlayerState {
       },
     };
   }
-  const ids = Object.keys(map.realms);
-  if (ids.length !== legacyIds.length || !legacyIds.every((id) => ids.includes(id)))
+  if (!hasLegacyRealmSet(map.realms))
     return state;
   const realms = { ...map.realms };
   for (const id of SECRET_REALM_IDS)

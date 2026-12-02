@@ -1,6 +1,6 @@
 import type { PlayerState } from '../types/player';
 import { CAVE_FACILITIES, CAVE_SERVANTS_TOTAL_MAX } from './cave';
-import { REALMS } from './config';
+import { REALMS, TIME } from './config';
 import { validCommerceState } from './commerce';
 import { getCultivationStorageCap } from './cultivation';
 import { ENCOUNTERS } from './encounter';
@@ -8,12 +8,13 @@ import { validEventState } from './eventState';
 import { getGongfa } from './gongfaConfig';
 import { validLegacyGongfaSnapshot } from './gongfaMigration';
 import { validMapState } from './mapState';
-import { migrateMapProgress } from './mapMigration';
+import { hasLegacyRealmSet, migrateMapProgress } from './mapMigration';
 import { migrateNumericState, validNumericState, validSavedResources } from './numeric';
 import { validLoadoutState } from './skill';
 import { getLegacySkillConfig, SKILL_CONFIG } from './skillConfig';
+import { validSectDutyState } from './sectDuty';
 import { getSpiritArrayLevel, SPIRIT_ELEMENTS } from './spiritRoot';
-import { lobbyIdentityDefaults, migrateCommerceState, migrateSectDuty } from './state';
+import { createInitialPlayerState, lobbyIdentityDefaults, migrateCommerceState, migrateSectDuty } from './state';
 import { validIdentityState } from './title';
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -94,25 +95,75 @@ export function validPlayerSaveState(state: PlayerState): boolean {
   }
 }
 
-/** Obsolete cloud layouts predate modern versions. Whole missing feature groups
- * can identify those layouts. A partial group or malformed present value is corruption. */
+const identityKeys = ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'];
+const roundKeys = ['cultivationRoundProgressSec', 'cultivationRoundWork'];
+const eraKeys = new Set([...identityKeys, ...roundKeys, 'numericVersion', 'commerce',
+  'skillSystemVersion', 'migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance']);
+const sample = createInitialPlayerState();
+const requiredRoot = Object.keys(sample).filter((key) => !eraKeys.has(key));
+const requiredGroups = [
+  ...(['realm', 'lifespan', 'injury', 'spiritRoots', 'skills', 'equipmentSlots', 'encounter',
+    'fairPurchases', 'trials', 'natalArtifact', 'companions', 'stamina',
+    'caveServants', 'caveFacilityLevels'] as const).map((key) => ({
+      key, fields: Object.keys(sample[key]),
+    })),
+  { key: 'sect' as const, fields: Object.keys(sample.sect).filter((key) => key !== 'activeDuty' && key !== 'dutyHistory') },
+  { key: 'mapProgress' as const, fields: Object.keys(sample.mapProgress).filter(
+    (key) => !['currentMapNodeId', 'dailyRunsByRealm', 'visitedRealmIds'].includes(key)) },
+];
+
+function hasWholeGroup(value: object, keys: readonly string[]) {
+  const count = keys.filter((key) => Object.hasOwn(value, key)).length;
+  if (count !== 0 && count !== keys.length) throw new Error('Incomplete historical field group');
+  return count === keys.length;
+}
+
+/** Check the raw wire layout before either structural or numeric migration. */
+function cloudSaveEra(raw: PlayerState) {
+  if (!record(raw) || !requiredRoot.every((key) => Object.hasOwn(raw, key)) ||
+      !requiredGroups.every(({ key, fields }) =>
+        record(raw[key]) && fields.every((field) => Object.hasOwn(raw[key], field))) ||
+      !record(raw.mapProgress.realms) || !validSavedResources(raw.resources) ||
+      Object.values(raw.mapProgress.realms).some((realm) => !record(realm) ||
+        !['exploration', 'claimedMilestones', 'bossDefeated'].every((key) => Object.hasOwn(realm, key))))
+    throw new Error('Invalid raw player snapshot');
+  const identity = hasWholeGroup(raw, identityKeys);
+  const rounds = hasWholeGroup(raw, roundKeys);
+  const version: unknown = raw.numericVersion;
+  if (version !== undefined && version !== 1 && version !== 2 && version !== 3)
+    throw new Error('Unknown numeric version');
+  const numericV2 = version === 2 || version === 3;
+  if (rounds !== numericV2 || (numericV2 && (!integer(raw.cultivationRoundProgressSec) ||
+      raw.cultivationRoundProgressSec >= TIME.cultivationRoundSeconds || !integer(raw.cultivationRoundWork))) ||
+      (!numericV2 && (typeof raw.realm.cultivationMicro !== 'number' || !integer(raw.realm.cultivationMicro))) ||
+      (version !== 3 && (Object.hasOwn(raw, 'cultivationV3') || Object.hasOwn(raw, 'cultivationRulesVersion'))))
+    throw new Error('Invalid raw numeric layout');
+
+  const atlas = Object.hasOwn(raw.mapProgress, 'currentMapNodeId');
+  const atlasLedger = hasWholeGroup(raw.mapProgress, ['dailyRunsByRealm', 'visitedRealmIds']);
+  const duty = hasWholeGroup(raw.sect, ['activeDuty', 'dutyHistory']);
+  const commerce = Object.hasOwn(raw, 'commerce');
+  const gongfa = Object.hasOwn(raw, 'skillSystemVersion');
+  const layout = [identity, numericV2, atlas, atlasLedger, duty, commerce];
+  // Each release introduced the next group. Historical snapshots are prefixes
+  // of that sequence; V3 and Gongfa both require all groups.
+  if (layout.some((present, index) => present && index > 0 && !layout[index - 1]) ||
+      ((version === 3 || gongfa) && !commerce))
+    throw new Error('Inconsistent cloud save era');
+  if ((identity && !validIdentityState(raw)) || (duty && !validSectDutyState(raw.sect)) ||
+      (commerce && !validCommerceState(raw.commerce)) || (atlasLedger && !validMapState(raw)) ||
+      (!atlas && !hasLegacyRealmSet(raw.mapProgress.realms)))
+    throw new Error('Invalid fields in historical layout');
+  return { identity, atlasLedger, duty, commerce };
+}
+
 export function prepareCloudPlayerSave(raw: PlayerState) {
-  if (!validSavedResources(raw.resources)) throw new Error('Invalid saved resources');
+  const era = cloudSaveEra(raw);
   let prepared = raw;
-  if (raw.skillSystemVersion === undefined && raw.numericVersion !== 3) {
-    if (raw.numericVersion !== 2 && ![raw.cultivationRoundProgressSec, raw.cultivationRoundWork]
-      .every((value) => value === undefined || value === 0)) throw new Error('Invalid legacy cultivation progress');
-    const dutyAbsent = raw.sect?.activeDuty === undefined && raw.sect?.dutyHistory === undefined;
-    if (dutyAbsent && raw.commerce === undefined) prepared = migrateSectDuty(prepared);
-    // The atlas preceded sect duties, which preceded commerce.
-    if (dutyAbsent && raw.commerce === undefined &&
-        raw.mapProgress?.dailyRunsByRealm === undefined && raw.mapProgress?.visitedRealmIds === undefined)
-      prepared = migrateMapProgress(prepared);
-    if (prepared.sect?.activeDuty !== undefined && prepared.sect?.dutyHistory !== undefined)
-      prepared = migrateCommerceState(prepared);
-    if ([raw.immortalFate, raw.reputation, raw.equippedTitleId, raw.unlockedTitleIds].every((v) => v === undefined))
-      prepared = { ...prepared, ...lobbyIdentityDefaults(prepared) };
-  }
+  if (!era.atlasLedger) prepared = migrateMapProgress(prepared);
+  if (!era.duty) prepared = migrateSectDuty(prepared);
+  if (!era.commerce) prepared = migrateCommerceState(prepared);
+  if (!era.identity) prepared = { ...prepared, ...lobbyIdentityDefaults(prepared) };
   const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : raw;
   if (!validPlayerSaveState(state)) throw new Error('Invalid saved player');
   return { state, originalDenomination: prepared };

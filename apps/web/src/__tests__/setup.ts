@@ -4,6 +4,14 @@
  * 仅测试用，不影响浏览器行为。
  */
 
+import { vi } from 'vitest';
+
+vi.mock('../stores/localWriter', () => ({
+  canWriteLocalSave: () => true,
+  requestLocalWriter: () => () => {},
+  localWriterMessage: () => '本地存档写入暂不可用',
+}));
+
 const memory = new Map<string, string>();
 
 const localStorageMock = {

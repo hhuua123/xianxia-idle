@@ -80,7 +80,7 @@ for (const width of [375, 1280])
       ).toBeVisible();
       await settings.getByRole('button', { name: '手动保存', exact: true }).click();
       expect(
-        await page.evaluate(() => localStorage.getItem('xianxia-local-save-gongfa-v1')),
+        await page.evaluate(() => localStorage.getItem('xianxia-local-save-gongfa-v1-r1')),
       ).not.toBeNull();
       await expect(settings.getByLabel('后端服务器地址')).toBeVisible();
       await expect(settings.getByLabel('账号', { exact: true })).toBeVisible();

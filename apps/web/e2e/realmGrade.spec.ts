@@ -103,7 +103,7 @@ for (const width of [375,1280]) {
       .toHaveAttribute('data-realm-grade','1');
     await expect(dossier.getByRole('button',{name:'关闭'})).toBeInViewport();
     await capture(page,`${width}-sect-npc-dark`);
-    const inventory = await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player.inventory);
+    const inventory = await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.inventory);
     expect(inventory).toEqual(player.inventory);
 
   });

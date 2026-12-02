@@ -20,13 +20,13 @@ it('V3 本地存档的超安全整数余额、相位和余数无损往返，旧�
   next.realm.cultivationMicro='9007199254740993';
   next.cultivationV3!.ledger.openingMicro=next.realm.cultivationMicro;
   expect(validNumericState(next)).toBe(true);
-  expect(writeLocalSave({...legacy,player:next,pendingMs:0})).toBeNull();
+  expect(writeLocalSave({...legacy,player:next,pendingMs:0,revision:1})).toBeNull();
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v3`)).toBe(original);
   expect(readLocalSave().save?.player).toMatchObject({
     realm:{cultivationMicro:'9007199254740993'},
     cultivationV3:{phaseMs:376,remainder:{numerator:'4',denominator:'31'}},
   });
-  expect(writeLocalSave({...legacy,player:next,pendingMs:0})).toBeNull();
+  expect(writeLocalSave({...legacy,player:next,pendingMs:0,revision:2})).toBeNull();
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v3`)).toBe(original);
 });
 

@@ -162,4 +162,4 @@ xianxia-idle/
 
 `GET /health` 公告 `skillSystemVersion: "chuanguo-gongfa-v1"`。注册、登录和动作请求用 `clientSkillSystemVersion` 对齐。旧入口在收到旧版请求时于账户写入前返回 426。浏览器先保存无凭证的旧队列，随后以空请求读取新规则存档。服务端识别受支持的历史结构，补齐其尚未上线的字段组，在时间结算和功法转换前校验完整旧档，转换后校验完整新档。损坏的权威档返回 503 并保留原资料。PostgreSQL 通过存档版本 CAS 同时写入新存档与 `gongfa_migrations` 的唯一迁移回执、未经改写的源快照和 SHA-256。旧秘籍留原实例，允许学习的数量随消费、出售和断承原子扣减。
 
-当前单机写入器使用 `xianxia-local-save-gongfa-v1`。初次从 `xianxia-local-save-v1` 读入时，先将原始存档备份到 `xianxia-local-save-v1-pre-gongfa-slot`。独立主键一旦存在，当前读取器就使用该主键。旧版标签页的自动保存仍落在旧主键。
+当前单机写入器使用 `xianxia-local-save-gongfa-v1-r1`。初次写入前，优先归档上一版功法主键，仍支持从更早的 `xianxia-local-save-v1` 归档迁入。可见标签页通过本源独占 Web Lock 取得写权限，离页前完成持锁保存并释放。手动操作、自动保存和重置都在同一锁内比较修订号后发布，动作只有落盘后才反馈成功。其它标签页读取最新修订，可在获得锁后接管。旧版仍写各自的独立主键。

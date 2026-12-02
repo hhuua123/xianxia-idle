@@ -4,6 +4,7 @@ import * as g from '@xianxia/shared';
 import { buildApp } from '../src/app';
 import { initialSave, privateActionSeed, SyncService } from '../src/services/sync';
 import { beforeGongfa, MemoryStorage, MemoryLock } from './memory';
+import cloudHistory from '../../../packages/shared/tests/fixtures/gongfa/cloud-history.json';
 let db: MemoryStorage,
   locks: MemoryLock,
   app: FastifyInstance,
@@ -332,7 +333,7 @@ it('称号白名单服务端重放：未解锁原子拒绝，解锁后切换且�
 
 it('T4.4：服务端旧存档原子迁移，4秒不发修为，第5秒整轮入账且重试不重复迁移', async () => {
   const record = db.saves.get(userId)!;
-  const legacy = beforeGongfa(record.state);
+  const legacy = structuredClone(cloudHistory['9a9e336']) as unknown as g.PlayerState;
   Reflect.deleteProperty(legacy, 'numericVersion');
   Reflect.deleteProperty(legacy, 'cultivationRoundProgressSec');
   Reflect.deleteProperty(legacy, 'cultivationRoundWork');

@@ -6,7 +6,7 @@ import { navigateTo } from './lobbyHelpers';
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const savedPlayer = (page: Page) => page.evaluate(
-  () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player as PlayerState,
+  () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as PlayerState,
 );
 
 test('V3旧修为入口暂停，机缘可无奖励关闭或领取资源', async ({ page }, testInfo) => {

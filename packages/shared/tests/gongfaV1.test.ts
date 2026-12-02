@@ -69,6 +69,16 @@ it.each(['green', 'bogus', undefined])('checks source rank %s against manualTier
   expect(() => validateGongfaCatalog(unsafe)).toThrow(/gf_common_origin.*rank\/manualTier/);
 });
 
+it.each(['common', ...SECT_IDS])('requires the canonical display name for %s', (sectId) => {
+  for (const invalid of [undefined, ' ', '其它门派']) {
+    const unsafe = structuredClone(source);
+    const skill = unsafe.skills.find((candidate) => candidate.sectId === sectId)!;
+    if (invalid === undefined) Reflect.deleteProperty(skill, 'sectName');
+    else skill.sectName = invalid;
+    expect(() => validateGongfaCatalog(unsafe)).toThrow(new RegExp(`${skill.id}.*sectName`));
+  }
+});
+
 describe('evolution and stat sources', () => {
   it.each(GONGFA.filter((skill) => skill.evolution).map(({ id }) => [id]))('%s evolves exactly once without losing a combat parameter', (id) => {
     const skill = getGongfa(id)!;

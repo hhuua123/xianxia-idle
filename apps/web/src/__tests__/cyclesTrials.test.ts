@@ -42,7 +42,7 @@ it('真实schema6存档补齐两项活动记录、备份原文且读写刷新一
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v7`)).toBe(raw);
   expect(writeLocalSave(save)).toBeNull();
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
-  expect(readLocalSave().save).toEqual(save);
+  expect(readLocalSave().save).toEqual({ ...save, revision: 1 });
 });
 it('部分缺失schema7与伪造进度拒绝且不覆盖原档', () => {
   const p = createInitialPlayerState();

@@ -140,7 +140,7 @@ for (const count of [1, 3])
         expect(
           await page.evaluate(
             () =>
-              JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player.encounter
+              JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.encounter
                 .pending.length,
           ),
         ).toBe(count - 1);

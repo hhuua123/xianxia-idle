@@ -11,7 +11,7 @@ const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 const saved = (page: Page) =>
   page.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player as PlayerState,
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as PlayerState,
   );
 
 async function seed(page: Page, player: PlayerState) {

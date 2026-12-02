@@ -11,6 +11,7 @@ import { RedisSyncLock } from '../src/services/redisLock';
 import { initialSave, SyncService } from '../src/services/sync';
 import legacyGongfaFixtures from '../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
 import preSectDutyFixture from '../../../packages/shared/tests/fixtures/gongfa/pre-sect-duty-save.json';
+import cloudHistory from '../../../packages/shared/tests/fixtures/gongfa/cloud-history.json';
 
 /** Explicit test URLs only. Each run migrates and drops its own random schema. */
 async function main() {
@@ -407,6 +408,30 @@ async function main() {
     });
     assert.equal(await db.antiCheatFlag.count({ where: { userId: preduty.id } }), 0);
 
+    for (const [commit, state] of Object.entries(cloudHistory)) {
+      const fixture = await createFixture(`cloud_${commit}`, state);
+      const before = await storage.getSave(fixture.id);
+      assert.equal((await fixture.send()).statusCode, 200, commit);
+      const after = await storage.getSave(fixture.id);
+      assert.equal(after.version, 2);
+      assert.equal(after.state.realm.cultivationMicro, '0');
+      assert.equal(after.nonce, before.nonce);
+      const receipt = await db.gongfaMigration.findFirstOrThrow({ where: { userId: fixture.id } });
+      assert.deepEqual((receipt.backupJson as { state: unknown }).state, before.state);
+    }
+    const genuineV2 = structuredClone(historical);
+    genuineV2.realm.cultivationMicro = 57600;
+    const v2Fixture = await createFixture('balanced_v2_gongfa', genuineV2);
+    assert.equal((await v2Fixture.send()).statusCode, 200);
+    const v2After = await storage.getSave(v2Fixture.id);
+    assert.equal(v2After.state.cultivationV3?.migration.fromVersion, 2);
+    assert.equal(v2After.state.cultivationV3?.migration.oldBalanceMicro, '57600');
+    assert.equal(v2After.state.realm.cultivationMicro, '2400');
+    const missingNumeric = structuredClone(genuineV2);
+    Reflect.deleteProperty(missingNumeric, 'numericVersion');
+    const { immortalFate: _fate, reputation: _reputation, unlockedTitleIds: _titles,
+      equippedTitleId: _title, ...missingIdentity } = genuineV2;
+
     const { rawOre: _missingOre, ...incompleteResources } = originalGongfa.state.resources;
     const { activeDuty: _missingDuty, ...incompleteSect } = historical.sect;
     const { dutyHistory: _missingHistory, ...noDuties } = incompleteSect;
@@ -422,6 +447,8 @@ async function main() {
       { ...finalGongfa.state, resources: incompleteResources },
       { ...finalGongfa.state, caveFacilityLevels: { ...finalGongfa.state.caveFacilityLevels, vein: 0 } },
       invalidCultivationReceipt,
+      missingNumeric,
+      missingIdentity,
     ];
     for (const [index, state] of corrupted.entries()) {
       const invalid = await createFixture(`corrupt_gongfa_${index}`, state);
@@ -436,7 +463,8 @@ async function main() {
       assert.equal(await db.actionLog.count({ where: { userId: invalid.id } }), 0);
       assert.equal(await db.saveSnapshot.count({ where: { userId: invalid.id } }), 0);
     }
-    console.log('PASS PostgreSQL pre-duty migration preserves unmodified raw backup; eight corrupted old/current fixtures reject with zero writes or flags');
+    console.log('PASS PostgreSQL 11 historical factory layouts, raw backup equality and V2 57600 → 2400');
+    console.log(`PASS PostgreSQL ${corrupted.length} corrupted old/current fixtures reject with zero writes or flags`);
 
   } finally {
     await app.close();

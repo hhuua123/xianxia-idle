@@ -8,7 +8,7 @@ import { navigateTo, toggleTheme } from './lobbyHelpers';
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 const button = (page: Page, name: string) => page.getByRole('button',{name,exact:true});
 const saved = (page:Page):Promise<PlayerState> =>
-  page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player);
+  page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
 function fixture() {
   let s = g.createInitialPlayerState();
   s.realm = {realmId:'yuanying',periodIndex:0,layer:1,cultivationMicro:0};

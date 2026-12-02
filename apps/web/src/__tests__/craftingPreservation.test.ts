@@ -80,7 +80,7 @@ it('真实schema5补齐四项养成数据和全背包装备强化，满重图鉴
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v6`)).toBe(raw);
   expect(writeLocalSave(save)).toBeNull();
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
-  expect(readLocalSave().save).toEqual(save);
+  expect(readLocalSave().save).toEqual({ ...save, revision: 1 });
 });
 it('迁移备份失败保留原档，半损坏schema6与非法强化不静默补默认值', () => {
   const raw = put(legacy());

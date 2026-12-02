@@ -4,6 +4,7 @@ import growth from '../config/gongfa/gongfa_growth_matrix_v1.json';
 import arts from '../config/gongfa/art.json';
 import books from '../config/gongfa/gongfa_books_v1.json';
 import sources from '../config/gongfa/gongfa_acquisition_alternate_v1.json';
+import sects from '../config/sects.json';
 import { deepFreeze } from './configValidate';
 import { COMBAT_STAT_IDS, type StatBonuses } from '../types/combat';
 import { SECT_IDS, type SectId, type RealmId, type PlayerState } from '../types/player';
@@ -140,6 +141,7 @@ export interface GongfaDefinition {
 }
 
 const realms = rules.scope.playableRealms;
+const sectNames = new Map(sects.sects.map(({ id, name }) => [id, name]));
 const originStats: OriginStat[] = ['health', 'attack', 'physicalResist', 'magicResist'];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const validNumber = (n: unknown): n is number =>
@@ -222,6 +224,9 @@ export function validateGongfaCatalog(input: unknown) {
     const { id, category, manualTier, sectId, forms, evolution, acquisition } = skill;
     if (!Object.hasOwn(rules.tiers, manualTier) || skill.rank !== manualTier)
       fail(id, 'rank/manualTier');
+    const expectedSectName = sectId === 'common' ? '散修启蒙' : sectNames.get(sectId);
+    if (typeof skill.sectName !== 'string' || !skill.sectName.trim() || skill.sectName !== expectedSectName)
+      fail(id, 'sectName');
     const evolved = category !== 'origin' && manualTier === 'blue';
     const route = sectId === 'common' ? 'initial_character_grant'
       : (category === 'origin' ? manualTier === 'green' : manualTier === 'white')
