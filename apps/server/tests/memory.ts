@@ -56,6 +56,14 @@ export class MemoryStorage implements Storage {
   async committedActions(userId: string, version: number) {
     return structuredClone(this.actionHistory.get(userId + ':' + version) ?? []);
   }
+  async committedQiRequest(userId: string, requestId: string) {
+    for (const [key, receipts] of this.actionHistory) {
+      const [owner, version] = key.split(':');
+      if (owner === userId && receipts.some(receipt => receipt.qiRequestId === requestId))
+        return {version:Number(version), receipts:structuredClone(receipts)};
+    }
+    return null;
+  }
   async commit(
     expectedVersion: number,
     save: SaveRecord,

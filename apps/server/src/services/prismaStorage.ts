@@ -1,6 +1,6 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import { GONGFA_MIGRATION_ID, type PlayerState } from '@xianxia/shared';
-import type { Storage, SaveRecord, Audit, CultivationBackup, GongfaBackup } from './storage';
+import type { Storage, SaveRecord, Audit, ActionReceipt, CultivationBackup, GongfaBackup } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
@@ -57,7 +57,16 @@ export class PrismaStorage implements Storage {
     const rows = await this.db.actionLog.findMany({
       where: { userId, version }, orderBy: { nonce: 'asc' }, select: { payloadJson: true },
     });
-    return rows.map(row => row.payloadJson as unknown as Pick<Audit, 'action' | 'result' | 'qiRequestId'>);
+    return rows.map(row => row.payloadJson as unknown as ActionReceipt);
+  }
+  async committedQiRequest(userId: string, requestId: string) {
+    // Use the first commit if an older build left duplicate audit rows.
+    const [commit] = await this.db.$queryRaw<{version: number}[]>`
+      SELECT "version" FROM "action_logs"
+      WHERE "userId" = ${userId} AND "payloadJson"->>'qiRequestId' = ${requestId}
+      ORDER BY "version" LIMIT 1
+    `;
+    return commit ? {version:commit.version, receipts:await this.committedActions(userId, commit.version)} : null;
   }
   async commit(
     expectedVersion: number,

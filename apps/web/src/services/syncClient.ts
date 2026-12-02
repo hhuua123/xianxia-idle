@@ -1,7 +1,7 @@
 import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
-  clientActionSchema, qiRequestIdSchema, QI_SYNC_PROTOCOL,
+  clientActionSchema, qiActionQuote, qiRequestIdSchema, QI_SYNC_PROTOCOL,
   QI_ECONOMY_RULES_VERSION, validQiEconomyState, withQiActionQuote, hasQiActionQuote,
   ATTRIBUTE_RULES_VERSION,
   SKILL_SYSTEM_VERSION,
@@ -33,6 +33,7 @@ export interface Session {
   version: number;
   pendingActions: ClientAction[];
   qiRequestId?: string;
+  qiSpiritConfirmation?: {requestId: string; quote: string; expectation: SpiritExpectation};
   qiQuoteRefreshNeeded?: boolean;
   state: PlayerState | null;
   /** 401/403后持久暂停自动请求，重新登录成功才清除。兼容旧会话缺省false。 */
@@ -238,6 +239,18 @@ export class SyncClient {
     if (this.session) this.storage.setItem(SESSION_KEY, JSON.stringify(this.session));
     else this.storage.removeItem(SESSION_KEY);
   }
+  private persistSyncResult(next: Session, sentId: string | undefined) {
+    if (sentId) {
+      const raw = this.storage.getItem(SESSION_KEY);
+      if (raw === null) return;
+      const current = JSON.parse(raw) as Session;
+      // A delayed response must not replace another window's newer request or
+      // put a reduced request back after another window has already settled it.
+      if (current.user.id !== next.user.id || current.version > next.version ||
+          (current.qiRequestId !== sentId && (current.qiRequestId || next.pendingActions.length))) return;
+    }
+    this.storage.setItem(SESSION_KEY, JSON.stringify(next));
+  }
   attach(ports: Ports) {
     this.ports = ports;
   }
@@ -249,6 +262,7 @@ export class SyncClient {
     // Preserve old intentions and their source state, without copying credentials.
     const snapshot = JSON.stringify({
       baseVersion: session.version, actions: session.pendingActions, state: session.state, qiRequestId: session.qiRequestId,
+      qiSpiritConfirmation: session.qiSpiritConfirmation,
     });
     const previous = this.storage.getItem(key);
     if (previous === null) this.storage.setItem(key, snapshot);
@@ -279,6 +293,7 @@ export class SyncClient {
       clientCultivationRulesVersion: session.clientCultivationRulesVersion,
       pendingActions: session.pendingActions,
       qiRequestId: session.qiRequestId,
+      qiSpiritConfirmation: session.qiSpiritConfirmation,
       qiQuoteRefreshNeeded: session.qiQuoteRefreshNeeded,
     };
     try {
@@ -291,6 +306,7 @@ export class SyncClient {
         clientCultivationRulesVersion: CULTIVATION_RULES_VERSION,
         pendingActions: [],
         qiRequestId: undefined,
+        qiSpiritConfirmation: undefined,
         qiQuoteRefreshNeeded: undefined,
       });
       this.persist();
@@ -407,6 +423,7 @@ export class SyncClient {
           previous && previous.user.id === data.user.id ? previous.pendingActions : [],
         state: previous && previous.user.id === data.user.id ? previous.state : null,
         qiRequestId: sameAccount?.qiRequestId,
+        qiSpiritConfirmation: sameAccount?.qiSpiritConfirmation,
         qiQuoteRefreshNeeded: sameAccount?.qiQuoteRefreshNeeded,
         clientQiEconomyRulesVersion: sameAccount?.clientQiEconomyRulesVersion,
         needsReauth: false,
@@ -510,13 +527,21 @@ export class SyncClient {
         return { ok: false, message: '条件已变化，请重新核对报价' };
     }
     const previousRequestId = this.session.qiRequestId;
-    if (actions.some(hasQiActionQuote)) this.session.qiRequestId = requestId();
+    const previousConfirmation = this.session.qiSpiritConfirmation;
+    const quoted = actions.find(hasQiActionQuote);
+    if (quoted) {
+      const id = requestId();
+      this.session.qiRequestId = id;
+      this.session.qiSpiritConfirmation = spiritExpectation && 'quote' in quoted && quoted.quote
+        ? {requestId:id, quote:quoted.quote, expectation:spiritExpectation} : undefined;
+    }
     queue.push(...actions);
     try {
       this.persist();
     } catch {
       queue.length = previousLength;
       this.session.qiRequestId = previousRequestId;
+      this.session.qiSpiritConfirmation = previousConfirmation;
       return { ok: false, message: '无法保存操作队列，请检查浏览器存储' };
     }
     if (spiritExpectation) this.spiritIntent = { action: actions[0], expectation: spiritExpectation };
@@ -675,14 +700,22 @@ export class SyncClient {
           return;
         }
         const qiCommit = data.qiActionCommit;
-        const correlatedCommit = qiCommit?.version === baseVersion + 1 &&
+        const correlatedCommit = qiCommit && (prefixSync
+          ? Number.isSafeInteger(qiCommit.version) && qiCommit.version > 0
+          : qiCommit.version === baseVersion + 1) &&
           qiCommit.requestId === qiRequestId && data.version >= qiCommit.version &&
           data.actionResults.length === sent.length;
         if ((quoted || prefixSync) && r.ok && !correlatedCommit)
           throw new Error('操作回执无法核对，待查证请求已保留');
         const decoded = decodeSyncState(data.state);
-        const quotedSpiritExpectation = quotedSpirit && (spiritIntent?.action === quoted
-          ? spiritIntent.expectation : quotePlayer && describeSpiritAction(quotePlayer, quotedSpirit));
+        const storedConfirmation = session.qiSpiritConfirmation;
+        const quotedSpiritExpectation = quotedSpirit && 'quote' in quotedSpirit &&
+          (storedConfirmation && storedConfirmation.requestId === qiRequestId &&
+              storedConfirmation.quote === quotedSpirit.quote &&
+              storedConfirmation.expectation?.kind === quotedSpirit.kind
+            ? storedConfirmation.expectation
+            : quotePlayer && qiActionQuote(quotePlayer, quotedSpirit) === quotedSpirit.quote
+              ? describeSpiritAction(quotePlayer, quotedSpirit, false) : null);
         const quotedSpiritOutcome = r.ok && quotedSpiritExpectation && qiCommit
           ? matchSpiritReceipt(quotedSpiritExpectation, data.actionResults[quotedIndex], decoded, data.version > qiCommit.version)
           : null;
@@ -753,9 +786,9 @@ export class SyncClient {
           // Persist the exact reduced request before allowing it onto the wire.
           const reduced = {
             ...session, version: data.version, state: decoded, pendingActions: retained,
-            qiRequestId: qiRequestId ?? requestId(), qiQuoteRefreshNeeded: true,
+            qiRequestId: qiRequestId ?? requestId(), qiSpiritConfirmation: undefined, qiQuoteRefreshNeeded: true,
           };
-          try { this.storage.setItem(SESSION_KEY, JSON.stringify(reduced)); }
+          try { this.persistSyncResult(reduced, qiRequestId); }
           catch {
             needsFollowup = false;
             throw new Error('无法保存前序操作，原请求已保留，请检查浏览器存储后重试');
@@ -766,6 +799,7 @@ export class SyncClient {
           session.state = decoded;
           session.pendingActions = [];
           session.qiRequestId = undefined;
+          session.qiSpiritConfirmation = undefined;
           session.qiQuoteRefreshNeeded = refreshQuote || undefined;
         }
         if (sentSpirit) this.spiritIntent = null;
@@ -777,7 +811,7 @@ export class SyncClient {
         if (!awaitingGongfa) this.ports?.apply(decoded, data);
         let persisted = true;
         try {
-          if (!retained.length) this.persist();
+          if (!retained.length) this.persistSyncResult(session, qiRequestId);
         } catch {
           persisted = false;
         }

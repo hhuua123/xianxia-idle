@@ -21,6 +21,7 @@ export interface Audit {
   result: unknown;
   qiRequestId?: string;
 }
+export type ActionReceipt = Pick<Audit, 'action' | 'result' | 'qiRequestId'>;
 export type CultivationBackup = Pick<SaveRecord, 'state' | 'version' | 'lastSyncAt' | 'pendingMs'>;
 export type GongfaBackup = CultivationBackup & { sourceSnapshotHash: string };
 export interface Storage {
@@ -34,7 +35,8 @@ export interface Storage {
   findUser(username: string): Promise<UserRecord | null>;
   getUser(id: string): Promise<UserRecord | null>;
   getSave(id: string): Promise<SaveRecord>;
-  committedActions(userId: string, version: number): Promise<Pick<Audit, 'action' | 'result' | 'qiRequestId'>[]>;
+  committedActions(userId: string, version: number): Promise<ActionReceipt[]>;
+  committedQiRequest(userId: string, requestId: string): Promise<{ version: number; receipts: ActionReceipt[] } | null>;
   commit(
     expectedVersion: number,
     save: SaveRecord,

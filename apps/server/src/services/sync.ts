@@ -179,19 +179,42 @@ export class SyncService {
       const { baseVersion, actions, qiRequestId } = parsed.data;
       const quoted = qiActive && actions.some(g.hasQiActionQuote);
       const tracked = quoted || (qiActive && qiRequestId !== undefined && actions.length > 0);
+      const recover = (version: number, receipts: readonly {result: unknown}[]) => ({
+        status: 200, body: {
+          ...publicSave(before, before.lastSyncAt, undefined, economicVersion, economicRulesVersion),
+          qiActionCommit: {version, requestId:qiRequestId},
+          actionResults: receipts.map(receipt => receipt.result),
+        },
+      });
+      if (tracked && qiRequestId) {
+        const committed = await this.db.committedQiRequest(userId, qiRequestId);
+        if (committed) {
+          // A writer may have advanced after our snapshot if the lease expired.
+          if (committed.version > before.version)
+            return {status:423,body:publicSave(before,before.lastSyncAt,'存档正在更新，请重试',economicVersion,economicRulesVersion)};
+          const samePrefix = committed.receipts.every((receipt,index) =>
+            receipt.qiRequestId === qiRequestId && isDeepStrictEqual(receipt.action, actions[index]));
+          if (samePrefix && committed.receipts.length === actions.length)
+            return recover(committed.version, committed.receipts);
+          const last = actions.at(-1);
+          const needsNewQuote = samePrefix && committed.receipts.length === actions.length - 1 &&
+            last !== undefined && g.hasQiActionQuote(last);
+          return {status:409,body:{
+            ...publicSave(before,before.lastSyncAt, needsNewQuote
+              ? '前序操作已保存，请重新读取报价' : '请求与已保存的操作不匹配',economicVersion,economicRulesVersion),
+            ...(needsNewQuote && {qiQuoteRefresh:true}),
+          }};
+        }
+      }
       if (baseVersion !== before.version) {
-        // The requested base version identifies the exact write. Search that
-        // version even when another device has since advanced the live save.
+        // Older pending quotes may lack a request ID. Bind those to the
+        // original write version and exact action list.
         const commitVersion = baseVersion + 1;
-        if (tracked && commitVersion <= before.version) {
+        if (quoted && !qiRequestId && commitVersion <= before.version) {
           const receipts = await this.db.committedActions(userId, commitVersion);
           if (receipts.length === actions.length && receipts.every((receipt, index) =>
-            receipt.qiRequestId === qiRequestId && isDeepStrictEqual(receipt.action, actions[index])))
-            return { status: 200, body: {
-              ...publicSave(before, before.lastSyncAt, undefined, economicVersion, economicRulesVersion),
-              qiActionCommit: {version:commitVersion, requestId:qiRequestId},
-              actionResults: receipts.map(receipt => receipt.result),
-            } };
+            receipt.qiRequestId === undefined && isDeepStrictEqual(receipt.action, actions[index])))
+            return recover(commitVersion, receipts);
         }
         return {
           status: 409,

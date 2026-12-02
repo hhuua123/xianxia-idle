@@ -145,6 +145,15 @@ it('rejects a stale mixed quote atomically and recovers the retained prefix afte
   expect(recovered.body).toMatchObject({version:3,qiActionCommit:committed.body.qiActionCommit,
     actionResults:committed.body.actionResults,state:{spiritQi:902,caveServants:{mine:1}}});
   expect(await service.sync(user.id,{...prefix,actions:[{...assign,amount:2}]})).toMatchObject({status:409});
+  expect((await service.sync(user.id,{...prefix,baseVersion:3})).body).toMatchObject({
+    version:3,qiActionCommit:committed.body.qiActionCommit,actionResults:committed.body.actionResults,
+  });
+  expect(await service.sync(user.id,{...prefix,baseVersion:3,actions:[assign,withdraw]})).toMatchObject({
+    status:409,body:{version:3,qiQuoteRefresh:true,actionResults:[]},
+  });
   expect((await db.getSave(user.id)).nonce).toBe(1n);
   expect(db.logs).toHaveLength(1);
+  expect(await service.sync(user.id,{...prefix,baseVersion:3,qiRequestId:'cd'.repeat(16)})).toMatchObject({
+    status:200,body:{version:4,qiActionCommit:{version:4,requestId:'cd'.repeat(16)}},
+  });
 });

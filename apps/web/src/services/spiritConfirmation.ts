@@ -24,7 +24,9 @@ export function isSpiritAction(action: ClientAction): action is SpiritAction {
   return action.kind === 'testRoots' || action.kind === 'upgradeRoot' || action.kind === 'upgradeArray';
 }
 
-export function describeSpiritAction(state: PlayerState, action: SpiritAction): SpiritExpectation | null {
+export function describeSpiritAction(
+  state: PlayerState, action: SpiritAction, requireAffordable = true,
+): SpiritExpectation | null {
   if (action.kind === 'testRoots') {
     const valid = state.realm.realmId === 'mortal' && !state.spiritRoots.fateRemark &&
       SPIRIT_ELEMENTS.every(({id}) => state.spiritRoots.stages[id] === 0);
@@ -32,7 +34,8 @@ export function describeSpiritAction(state: PlayerState, action: SpiritAction): 
   }
   if (action.kind === 'upgradeRoot') {
     const p = getSpiritRootUpgradePlan(state, action.element);
-    return (state.qiEconomyRulesVersion || state.spiritRoots.fateRemark) && p.upgradeable && p.nextStage !== null
+    return (state.qiEconomyRulesVersion || state.spiritRoots.fateRemark) &&
+        (!requireAffordable || p.upgradeable) && p.nextStage !== null
       ? { kind: action.kind, plan: {
         element: action.element, stageBefore: p.stage, stageAfter: p.nextStage,
         qiCost: p.qiCost, discountApplied: p.discountApplied,
@@ -43,7 +46,7 @@ export function describeSpiritAction(state: PlayerState, action: SpiritAction): 
       : null;
   }
   const { level: fromLevel, cost, next, affordable } = getSpiritArrayUpgradePlan(state);
-  if (!cost || !next || !affordable) return null;
+  if (!cost || !next || (requireAffordable && !affordable)) return null;
   const toLevel = next.level;
   return { kind: action.kind, plan: { fromLevel, toLevel, cost,
     qiPerSecondAfter: next.qiPerSecond, poolCapacityAfter: next.poolCapacity } };
