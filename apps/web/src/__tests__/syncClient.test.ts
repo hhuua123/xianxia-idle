@@ -157,6 +157,35 @@ it.each(['identical replacement', 'legacy appended work', 'other account'])(
     expect(f.player.version).toBe(sent.version+1);
   },
 );
+it.each([true,false])('另一窗口代存后核对原队列回执再接受新派工（已核实 %s）', async (verified) => {
+  const f = fixture();
+  await f.client.authenticate('login','hero','password');
+  const earlier = {kind:'assign',facility:'mine',amount:2};
+  const later = {kind:'assign',facility:'mine',amount:3};
+  expect(f.client.queue(earlier)?.ok).toBe(true);
+  const old = JSON.parse(f.memory.get(SESSION_KEY)!);
+  const other = new SyncClient(f.storage,f.fetcher,()=>0,()=>0);
+  f.setResults([{servantsAfter:2}]);
+  other.restore();
+  await other.syncNow();
+  const committed = JSON.parse(f.memory.get(SESSION_KEY)!);
+  expect(committed.lastOrdinaryCommit).toMatchObject({baseVersion:old.version,version:old.version+1});
+  if (!verified) {
+    delete committed.lastOrdinaryCommit;
+    f.memory.set(SESSION_KEY,JSON.stringify(committed));
+    expect(f.client.queue(later)).toMatchObject({ok:false,message:expect.stringContaining('重新确认')});
+    await f.client.syncNow();
+    expect(f.requests.at(-1)?.body).toMatchObject({baseVersion:committed.version,actions:[]});
+    const archive = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
+    expect(JSON.parse(archive![1])).toMatchObject({actions:[earlier],baseVersion:old.version});
+  }
+  expect(f.client.queue(later)?.ok).toBe(true);
+  const next = JSON.parse(f.memory.get(SESSION_KEY)!);
+  expect(next.version).toBeGreaterThan(old.version);
+  expect(next.pendingActions).toEqual([later]);
+  await f.client.syncNow();
+  expect(f.requests.at(-1)?.body).toMatchObject({baseVersion:next.version,actions:[later]});
+});
 it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
   const f = fixture();
   await f.client.authenticate('login', 'hero', 'password');
