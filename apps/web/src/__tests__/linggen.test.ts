@@ -3,10 +3,17 @@ import {
   createInitialPlayerState, getSpiritRootUpgradePlan, replayAction, requiresImmediateSync,
   SPIRIT_ARRAY_LEVELS, testSpiritRoots, unitsToMicros, type ClientAction, type SyncResponse,
 } from '@xianxia/shared';
-import { arrayPlan, directEffects, getResonancePlan, materialCount } from '../components/linggen/linggenModel';
+import { arrayPlan, directEffects, getResonancePlan, materialCount, materialShortage } from '../components/linggen/linggenModel';
+import { formatEffectDelta } from '../components/linggen/LinggenPanels';
 import { SESSION_KEY, SyncClient } from '../services/syncClient';
 
 describe('灵根只读展示',()=>{
+  it('保留正负号、百分点、小于最小显示精度的变化和完整值',()=>{
+    expect(formatEffectDelta(3.03142,false)).toEqual({compact:'+3.03',exact:'+3.03142'});
+    expect(formatEffectDelta(-0.032,true)).toEqual({compact:'−0.03 个百分点',exact:'−0.032 个百分点'});
+    expect(formatEffectDelta(0.001,true).compact).toBe('+<0.01 个百分点');
+    expect(formatEffectDelta(-0,false)).toEqual({compact:'0',exact:'0'});
+  });
   it('使用真实贡献和百分点，并按最高共鸣给出下一目标',()=>{
     const player=createInitialPlayerState();
     expect(directEffects('earth',0,1).map(({delta,percent})=>[delta,!!percent])).toEqual([[1,false],[1,false]]);
@@ -32,7 +39,11 @@ describe('灵根只读展示',()=>{
     const plan=arrayPlan(player);
     expect(plan).toMatchObject({rate:1,baseFull:true,current:{qiPerSecond:4,poolCapacity:200000},next:{qiPerSecond:8,poolCapacity:400000}});
     expect(plan.missing).toMatchObject([{id:'wood',facility:'forest',missing:1}]);
-    expect(Number(materialCount(1))).toBeGreaterThan(0);
+    expect(materialCount(plan.materials[0].holding)).toBe('29');
+    expect(materialCount(unitsToMicros(30))).toBe('30');
+    expect(materialShortage(plan.missing[0].missing)).toBe('1');
+    expect(materialShortage(unitsToMicros(603)+1)).toBe('604');
+    expect(materialShortage(0)).toBe('0');
     player.spiritArrayLevel=SPIRIT_ARRAY_LEVELS.at(-1)!.level;
     expect(arrayPlan(player).next).toBeNull();
   });

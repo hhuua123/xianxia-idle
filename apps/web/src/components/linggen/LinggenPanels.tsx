@@ -4,21 +4,45 @@ import {
 } from '@xianxia/shared';
 import type { SpiritOutcome } from '../../services/spiritConfirmation';
 import { formatGameNumber } from '../../utils/formatNumber';
+import { formatAttribute } from '../game/AttributeNumber';
 import { ElementIcon, StageText } from './LinggenStage';
-import { arrayPlan, directEffects, elementName, getResonancePlan, materialCount, number, pct, stageName } from './linggenModel';
+import { arrayPlan, directEffects, elementName, getResonancePlan, materialCount, materialShortage, number, pct, stageName } from './linggenModel';
 
 type RootResult = Extract<SpiritOutcome,{kind:'upgradeRoot'}>;
 
+const exactEffect = new Intl.NumberFormat('zh-CN',{maximumSignificantDigits:21});
+
+export function formatEffectDelta(value: number, percent: boolean) {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  const unit = percent ? ' 个百分点' : '';
+  const magnitude = Math.abs(value);
+  return {
+    compact: sign + formatAttribute(magnitude) + unit,
+    exact: sign + exactEffect.format(magnitude) + unit,
+  };
+}
+
 function Effects({player,element,before,after,result=false}: {player:PlayerState;element:ElementId;before:number;after:number;result?:boolean}) {
-  return <section className="lg-effects" aria-label="本系直接贡献">
+  return <section className="lg-effects" aria-label={player.qiEconomyRulesVersion ? '属性变化' : '本系直接贡献'}>
     <h3>{player.qiEconomyRulesVersion ? '属性变化' : '本系直接贡献'}</h3>
     {player.qiEconomyRulesVersion && <p>灵根相对增幅 +{QI_ECONOMY.rootStages[before].bonusBp / 100}% → +{QI_ECONOMY.rootStages[after].bonusBp / 100}%</p>}
-    {directEffects(element,before,after,player).map((row)=>
-      <div className="lg-effect" key={row.id}>
-        <span>{row.name}</span><span>{number.format(row.before)}{row.percent?'%':''}</span>
-        <span aria-hidden="true">→</span><strong>{number.format(row.after)}{row.percent?'%':''}</strong>
-        <small>{row.delta>0?'+':''}{number.format(row.delta)}{row.percent?' 个百分点':''}</small>
-      </div>)}
+    {directEffects(element,before,after,player).map(row => {
+      const unit = row.percent ? '%' : '';
+      const delta = formatEffectDelta(row.delta, !!row.percent);
+      const exact = `当前 ${exactEffect.format(row.before)}${unit}，培养后 ${exactEffect.format(row.after)}${unit}，差值 ${delta.exact}`;
+      return <div className="lg-effect" key={row.id}>
+        <span>{row.name}</span>
+        <span className="sr-only">{exact}</span>
+        <span className="lg-effect-values" aria-hidden="true" title={exact}>
+          <span className="lg-effect-transition">
+            <span>{formatAttribute(row.before)}{unit}</span>
+            <span>→</span>
+            <strong>{formatAttribute(row.after)}{unit}</strong>
+          </span>
+          <small className="lg-effect-delta">{delta.compact}</small>
+        </span>
+      </div>;
+    })}
     <p>{player.qiEconomyRulesVersion ? '按当前配装和状态计算。' : result?'人物最终属性还受五行共鸣、寿元等状态影响。':'此处仅列所选灵根的直接贡献。'}</p>
   </section>;
 }
@@ -117,11 +141,11 @@ export function ArrayPanel({player,busy,onUpgrade,onSource}: {
       <section className="lg-materials"><h3>布阵材料 <small>持有 / 所需</small></h3>
         <div className="lg-material-grid">{a.materials.map((m)=><article key={m.id} data-missing={m.missing>0}>
           <header><ElementIcon id={m.element}/><span>{m.label}</span></header>
-          <p title={`${m.holding} / ${m.needed} 微单位`}>{materialCount(m.holding)} / {materialCount(m.needed)}</p>
+          <p className="lg-material-count" title={`${m.holding} / ${m.needed} 微单位`}>{materialCount(m.holding)} / {materialCount(m.needed)}</p>
           {m.capacity!==null && <p>仓容量 {materialCount(m.capacity)}</p>}
-          {m.capacityShortage>0 ? <><p className="lg-shortage">需 {m.minimumLevel} 级仓，容量差 {materialCount(m.capacityShortage)}</p>
+          {m.capacityShortage>0 ? <><p className="lg-shortage">需 {m.minimumLevel} 级仓，容量差 {materialShortage(m.capacityShortage)}</p>
             <button type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</button></>
-          : m.missing>0 ? <><p className="lg-shortage" title={`缺少 ${m.missing} 微单位`}>还差 {materialCount(m.missing)} 份</p>
+          : m.missing>0 ? <><p className="lg-shortage lg-material-shortage" title={`缺少 ${m.missing} 微单位`}>还差 {materialShortage(m.missing)} 份</p>
             <button type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</button>
           </>:<p>已备齐</p>}
         </article>)}</div>

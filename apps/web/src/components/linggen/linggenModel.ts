@@ -4,6 +4,7 @@ import {
   resourceUnits, SKILL_CONFIG, SPIRIT_ELEMENTS,
   type ElementId, type PlayerState,
 } from '@xianxia/shared';
+import { formatGameNumber } from '../../utils/formatNumber';
 
 export const equipmentMaterials = [
   {id:'wood', label:'灵木', facility:'forest', element:'wood'},
@@ -17,6 +18,8 @@ export const stageName = (stage: number, rules?: PlayerState['qiEconomyRulesVers
 };
 export const number = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:8});
 export const pct = (factor: number) => `${number.format(factor*100)}%`;
+export const materialCount = (micros: number) => formatGameNumber(resourceUnits(micros));
+export const materialShortage = (micros: number) => number.format(Math.ceil(resourceUnits(micros)));
 export function directEffects(element: ElementId, before: number, after: number, player?: PlayerState) {
   if (player?.qiEconomyRulesVersion) {
     const withStage = (stage: number) => ({...player, spiritRoots: {...player.spiritRoots,
@@ -76,4 +79,3 @@ export function getResonancePlan(player: PlayerState, requested?: string) {
   return {target, active, missing, tiers, count:SPIRIT_ELEMENTS.length-missing.length,
     complete:active?.thresholdId===tiers.at(-1)?.id};
 }
-export const materialCount = (micros: number) => number.format(resourceUnits(micros));
