@@ -10,6 +10,7 @@ import {
 } from '../types/player';
 import { REALMS } from './config';
 import { getItemConfig } from './itemConfig';
+import { GONGFA } from './gongfaConfig';
 import {
   deepFreeze,
   expectRecord,
@@ -411,7 +412,34 @@ export function validateSectsFile(raw: unknown) {
     debug: { spiritStones: int(debugRaw.spiritStones, 'debug spiritStones', 1) },
   });
 }
-export const SECT_CONFIG = validateSectsFile(file);
+export const LEGACY_SECT_CONFIG = validateSectsFile(file);
+export const SECT_CONFIG = deepFreeze({
+  ...LEGACY_SECT_CONFIG,
+  sects: LEGACY_SECT_CONFIG.sects.map((sect): SectConfig => {
+    const roster = GONGFA.filter((skill) => skill.sectId === sect.id);
+    const signature = (category: 'origin' | 'attack' | 'defense', tier: 'white' | 'green' | 'blue') => {
+      const skill = roster.find((candidate) => candidate.category === category && candidate.manualTier === tier)!;
+      return { skillId: skill.id, name: skill.name, summary: skill.coreEffectConcept };
+    };
+    return {
+      ...sect,
+      exclusiveManualId: signature('origin', 'green').skillId,
+      signatureSkills: {
+        origin: signature('origin', 'green'),
+        attack: signature('attack', 'white'),
+        defense: signature('defense', 'white'),
+        secret: signature('attack', 'blue'),
+      },
+      library: [
+        ...sect.library,
+        ...roster.filter((skill) => skill.acquisition.route === 'own_sect_library').map((skill) => ({
+          itemId: skill.manualItemId, spiritStonePrice: 0,
+          contributionPrice: skill.acquisition.priceContribution, minRank: 0,
+        })),
+      ],
+    };
+  }),
+});
 export const SECTS = SECT_CONFIG.sects;
 export const SECT_RANKS = SECT_CONFIG.ranks;
 export function getSectConfig(id: string): SectConfig | undefined {

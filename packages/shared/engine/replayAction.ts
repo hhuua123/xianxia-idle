@@ -19,6 +19,7 @@ export function replayAction(
     reason,
   });
   switch (a.kind) {
+    case 'sellGongfaBook': return g.sellGongfaBook(p, a.instanceId, a.quantity);
     case 'equipTitle': return g.equipTitle(p, a.titleId);
     case 'sect': {
       const c = a.command;
@@ -58,6 +59,8 @@ export function replayAction(
           return g.equipGear(p, c.instanceId);
         case 'upgrade':
           return g.upgradeSkill(p, c.skillId);
+        case 'evolve':
+          return g.evolveGongfa(p, c.skillId);
         case 'passive':
           return g.togglePassiveSkill(p, c.skillId);
         case 'origin':
@@ -107,11 +110,11 @@ export function replayAction(
         case 'sweep':
           return g.sweepSecretRealm(p, c.realmId, c.times, seed);
         case 'cityBuy':
-          return g.buyCityItem(p, c.itemId);
+          return g.buyCityItem(p, c.itemId, c.inheritance);
         case 'wandererGift':
           return g.claimWandererGift(p);
         case 'wandererTrade':
-          return g.buyWandererTrade(p);
+          return g.buyWandererTrade(p, c.inheritance);
         case 'appease':
           return g.appeaseCitySect(p, c.sectId, c.method);
       }
@@ -131,13 +134,13 @@ export function replayAction(
       const c = a.command;
       switch (c.type) {
         case 'forbidden':
-          return g.challengeSectForbidden(p, c.floor, seed);
+          return g.challengeSectForbidden(p, c.floor, seed, c.inheritance);
         case 'tower':
           return g.challengeWendingTower(p, c.floor, seed);
         case 'arena':
           return g.challengeSwordArena(p, c.sectId, seed);
         case 'fair':
-          return g.buyTianchuanFairItem(p, c.itemId);
+          return g.buyTianchuanFairItem(p, c.itemId, c.inheritance);
         case 'towerSalary':
           return g.claimWendingDailyReward(p, p.stamina.lastResetDayKey);
         case 'portal':

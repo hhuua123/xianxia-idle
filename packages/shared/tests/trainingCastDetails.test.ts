@@ -1,14 +1,15 @@
 import { expect, it } from 'vitest';
 import {
   createDummyCombatUnit,
-  createInitialPlayerState,
+  type PlayerState,
   createPlayerCombatUnit,
   runBattle,
   SKILL_CONFIG,
 } from '../index';
+import legacy from './fixtures/gongfa/legacy-saves.json';
 
 it('记录实际消耗与原计划槽位，保留普通战报输出结构', () => {
-  const player = createPlayerCombatUnit(createInitialPlayerState());
+  const player = createPlayerCombatUnit(structuredClone(legacy.initial) as PlayerState);
   player.skills = [
     { skillId: 'cloud_strike', level: 1 },
     { skillId: 'blaze', level: 1 },

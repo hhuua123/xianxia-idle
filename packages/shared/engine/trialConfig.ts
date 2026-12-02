@@ -5,6 +5,7 @@ import { SECT_IDS, type RealmId, type SectId } from '../types/player';
 import { COMBAT_STAT_IDS, type CombatStats } from '../types/combat';
 import type { MapReward } from '../types/map';
 import { getItemConfig } from './itemConfig';
+import { getGongfaSource } from './gongfaConfig';
 import { getSkillConfig } from './skillConfig';
 export interface TrialEnemy {
   name: string;
@@ -49,15 +50,16 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
     Array.isArray(e.activeSkillIds) &&
     e.activeSkillIds.length <= 6 &&
     e.activeSkillIds.every((id) => getSkillConfig(id)?.track === 'active');
-  const reward = (r: MapReward) =>
+  const reward = (r: MapReward, inheritance = false) =>
     r &&
     int(r.spiritStones) &&
     Array.isArray(r.items) &&
-    r.items.every((i) => getItemConfig(i.itemId) && int(i.quantity, 1));
-  const floors = (f: TrialFloor[], n: number) =>
+    r.items.every((i) => (getItemConfig(i.itemId) ||
+      (inheritance && getGongfaSource(i.itemId)?.file === 'packages/shared/config/trials.json')) && int(i.quantity, 1));
+  const floors = (f: TrialFloor[], n: number, forbidden = false) =>
     Array.isArray(f) &&
     f.length === n &&
-    f.every((e, i) => e.floor === i + 1 && enemy(e.enemy) && reward(e.reward));
+    f.every((e, i) => e.floor === i + 1 && enemy(e.enemy) && reward(e.reward, forbidden && e.floor === 5));
   if (
     !c ||
     !c.forbidden ||
@@ -67,7 +69,7 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
     !realm(c.forbidden.requiredRealm) ||
     c.forbidden.requiredRealm !== 'jindan' ||
     c.forbidden.minRank !== 3 ||
-    !floors(c.forbidden.floors, 6) ||
+    !floors(c.forbidden.floors, 6, true) ||
     !c.forbidden.floors
       .at(-1)!
       .reward.items.some((i) => i.itemId === c.portal.tokenItemId && i.quantity === 1) ||

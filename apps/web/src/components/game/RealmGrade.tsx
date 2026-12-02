@@ -1,5 +1,13 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { getItemConfig, REALMS, getRealmGrade, getRealmGradeById, type RealmGrade } from '@xianxia/shared';
+import { getItemConfig, GONGFA_RULES, REALMS, getRealmGrade, getRealmGradeById, type RealmGrade, type ManualTier } from '@xianxia/shared';
+
+export function ManualTierBadge({ tier }: { tier: ManualTier }) {
+  const rule = GONGFA_RULES.tiers[tier];
+  return <span className="grade-badge" data-manual-tier={tier}
+    style={{ backgroundColor: rule.color, color: '#16181a', borderColor: '#555b60' }}>
+    {rule.name}
+  </span>;
+}
 
 function gradeStyle(grade: RealmGrade | null | undefined): CSSProperties | undefined {
   const token = getRealmGrade(grade);
@@ -37,7 +45,8 @@ export function ItemName({ itemId, children }: { itemId: string; children?: Reac
 }
 
 export function ItemGrade({ itemId }: { itemId: string }) {
-  return <GradeBadge grade={getItemConfig(itemId)?.realmGrade} />;
+  const item = getItemConfig(itemId);
+  return item?.manualTier ? <ManualTierBadge tier={item.manualTier} /> : <GradeBadge grade={item?.realmGrade} />;
 }
 
 export function ItemGradeFrame({ itemId, className = '', children }: { itemId: string; className?: string; children: ReactNode }) {

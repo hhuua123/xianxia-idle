@@ -10,7 +10,7 @@ import {
   CRAFTING_CONFIG,
   SKILL_CONFIG,
   SECT_RANKS,
-  SKILLS,
+  getGongfa, getLegacySkillConfig, type ManualTier,
   getPillCraftPlan,
   getMaterialAmount,
   getEquipmentEnhancePlan,
@@ -512,25 +512,27 @@ export function CompanionPanel() {
 }
 export function DaoCodexPanel() {
   const p = useGameStore((s) => s.player);
+  const grants = Object.entries(p.legacyCodexGrants ?? {});
+  const legacyStats = grants.reduce((total, [, grant]) => ({
+    health: total.health + grant.health, attack: total.attack + grant.attack, spirit: total.spirit + grant.spirit,
+  }), { health: 0, attack: 0, spirit: 0 });
   return (
     <ScrollCard variant="gold">
       <h2 className="sect-subtitle">万法归宗 · 道藏图鉴</h2>
       <SealBadge variant="gold">已点亮 {p.daoCodex.length} 部</SealBadge>
-      <p className="growth-codex-total">
-        永久底蕴：<AttributeBonuses bonuses={Object.fromEntries(Object.entries(CRAFTING_CONFIG.codexBonusPerSkill).map(([id, value]) => [id, value * p.daoCodex.length]))} />
-      </p>
-      <p className="sect-intro">
-        功法满重即点亮，卸下仍有微量属性。叛门收回本门专属道藏，通用底蕴不失。
-      </p>
+      {grants.length > 0 && <section className="growth-codex-total">
+        <p>旧道藏底蕴 <AttributeBonuses bonuses={legacyStats} /></p>
+        <ul>{grants.map(([id]) => <li key={id}>{getLegacySkillConfig(id)?.name}</li>)}</ul>
+      </section>}
+      <p className="sect-intro">每种阶位修至圆满即可收藏。</p>
       <ul className="growth-codex-list">
-        {p.daoCodex.map((id) => (
-          <li key={id}>
-            {SKILLS.find((s) => s.id === id)?.name}
-            <SealBadge variant="jade">九重已悟</SealBadge>
-          </li>
-        ))}
+        {p.daoCodex.map((entry) => {
+          const [id, tier] = entry.split(':');
+          const form = getGongfa(id)?.forms.find((candidate) => candidate.tier === tier as ManualTier);
+          return <li key={entry}>{getGongfa(id)?.name}<SealBadge variant="jade">{form?.maxLevel} 层圆满</SealBadge></li>;
+        })}
       </ul>
-      {!p.daoCodex.length && <p className="sect-intro">尚未悟透一部功法，静候九重归一。</p>}
+      {!p.daoCodex.length && <p className="sect-intro">尚未收藏圆满功法。</p>}
     </ScrollCard>
   );
 }

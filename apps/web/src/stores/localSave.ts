@@ -20,6 +20,10 @@ import {
   SKILL_CONFIG,
   getSkillConfig,
   createInitialSkillsState,
+  createLegacySkillsState,
+  migrateLegacyGongfa,
+  validLegacyGongfaSnapshot,
+  SKILL_SYSTEM_VERSION,
   createInitialEquipmentSlots,
   validLoadoutState,
   createInitialSectState,
@@ -86,17 +90,21 @@ function matchesTemplate(v: unknown, sample: unknown): boolean {
     return typeof v === 'number' && Number.isFinite(v) && v >= (sample < 0 ? -1 : 0);
   return typeof v === typeof sample;
 }
-export function validLocalPlayer(raw: unknown): raw is PlayerState {
+export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw is PlayerState {
   if (!record(raw)) return false;
   let normalized: PlayerState;
   try {
-    normalized = migrateCommerceState(migrateMapProgress(migrateNumericState(raw as unknown as PlayerState)));
+    normalized = migrateCommerceState(migrateSectDuty(migrateMapProgress(migrateNumericState(raw as unknown as PlayerState))));
   } catch {
     return false;
   }
   // 特殊字段逐一校验；普通嵌套对象先按初始存档结构验证。
   const candidate = {
     ...normalized,
+    ...(allowLegacyGongfa && normalized.skillSystemVersion === undefined ? {
+      skillSystemVersion: SKILL_SYSTEM_VERSION, migrationStudyQiCredit: 0,
+      legacyCodexGrants: {}, legacyBookAllowance: {},
+    } : {}),
     ...lobbyIdentityDefaults(raw as Partial<PlayerState>),
     realm: {...normalized.realm, cultivationMicro: normalized.numericVersion === 3 ? 0 : normalized.realm.cultivationMicro},
     cultivationBuff: null,
@@ -125,7 +133,7 @@ export function validLocalPlayer(raw: unknown): raw is PlayerState {
       !validInventoryState(p) ||
       !validEventState(p) ||
       !validSectState(migrateSectDuty(raw as unknown as PlayerState).sect) ||
-      !validLoadoutState(p) ||
+      !(allowLegacyGongfa && p.skillSystemVersion === undefined ? validLegacyGongfaSnapshot(p) : validLoadoutState(p)) ||
       !validMapState(p) ||
       !validCommerceState(p.commerce)
     )
@@ -332,7 +340,7 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
       raw.player.skills === undefined &&
       raw.player.equipmentSlots === undefined
     ) {
-      const skills = createInitialSkillsState();
+      const skills = createLegacySkillsState();
       if (record(raw.player.sect) && record(raw.player.sect.manuals)) {
         for (const [id, progress] of Object.entries(raw.player.sect.manuals)) {
           const cfg = getSkillConfig(id);
@@ -374,7 +382,7 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
         sect: createInitialSectState(),
       };
       if (
-        !validLocalPlayer(candidate) ||
+        !validLocalPlayer(candidate, true) ||
         !record(raw.pills) ||
         !Object.values(raw.pills).every(integer)
       )
@@ -423,7 +431,7 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
         ...raw.player,
         sect: { ...old, welcomeGiftClaimed: provenNew ? [] : [...SECT_IDS] },
       };
-      if (!validLocalPlayer(candidate)) throw new Error('invalid_legacy_sect_save');
+      if (!validLocalPlayer(candidate, true)) throw new Error('invalid_legacy_sect_save');
       migratedPlayer = candidate;
     }
     const oldPlayer = migratedPlayer ?? (record(raw) ? raw.player : undefined);
@@ -433,13 +441,13 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
           ...lobbyIdentityDefaults(oldPlayer as Partial<PlayerState>),
         }
       : oldPlayer;
-    const player = identityPlayer
+    let player = identityPlayer
       ? migrateCommerceState(migrateSectDuty(migrateMapProgress(migrateNumericState(identityPlayer as PlayerState))))
       : undefined;
     if (
       !record(raw) ||
       ![1, 2, 3, 4, 5, 6, 7, 8].includes(raw.schemaVersion as number) ||
-      !validLocalPlayer(player) ||
+      !validLocalPlayer(player, true) ||
       !integer(raw.savedAtMs) ||
       !integer(raw.pendingMs) ||
       raw.pendingMs >= 1000 ||
@@ -451,6 +459,15 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
         (!record(raw.pills) || !Object.values(raw.pills).every(integer)))
     )
       throw new Error('invalid_save');
+    if (!player.skillSystemVersion) {
+      let checksum = 2166136261;
+      for (let i = 0; i < value.length; i++)
+        checksum = Math.imul(checksum ^ value.charCodeAt(i), 16777619);
+      const fingerprint = (checksum >>> 0).toString(16).padStart(8, '0');
+      const result = migrateLegacyGongfa(player, `local:${fingerprint}`);
+      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-gongfa-${fingerprint}`, value);
+      player = result;
+    }
     if (
       [1, 2].includes(raw.schemaVersion as number) &&
       !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`)

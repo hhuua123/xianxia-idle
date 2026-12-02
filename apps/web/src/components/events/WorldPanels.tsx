@@ -10,6 +10,7 @@ import {
   SECT_RANKS,
   getSkillConfig,
   getItemConfig,
+  getAlternateGongfa, getGongfaOfferQuote, getGongfaSource,
   isInsightPillPaused,
   getRealmConfig,
   realmMeets,
@@ -28,17 +29,20 @@ import {
   BattleReportModal,
   floatText,
 } from '../game';
-function rewardText(r: MapReward) {
+function rewardText(r: MapReward, player?: ReturnType<typeof useGameStore.getState>['player']) {
   if (!r.spiritStones && !r.items.length) return '攀登进度与每日俸禄提升';
   return (
     <>
       {r.spiritStones > 0 && <GameNumber value={r.spiritStones} suffix=" 灵石" />}
-      {r.items.map((item, index) => (
+      {r.items.map((item, index) => {
+        const alternate = player && getAlternateGongfa(player, item.itemId);
+        return (
         <span key={item.itemId}>
           {(r.spiritStones > 0 || index > 0) && ' · '}
-          <ItemName itemId={item.itemId} /> ×{item.quantity}
+          {alternate && !alternate.itemId ? '拜入宗门后可见传承' : <ItemName itemId={alternate?.itemId ?? item.itemId} />} ×{item.quantity}
         </span>
-      ))}
+        );
+      })}
     </>
   );
 }
@@ -121,30 +125,36 @@ export function FairPanel() {
       </p>
       <ul className="event-goods">
         {CYCLE_CONFIG.fairItems.map((g) => {
+          const alternate = getAlternateGongfa(p, g.itemId);
+          const offer = getGongfaOfferQuote(p, g.itemId);
+          const itemId = alternate?.itemId ?? g.itemId;
+          const countKey = getGongfaSource(g.itemId)?.legacyItemId ?? g.itemId;
           const count =
-            p.fairPurchases.cycleId === c.cycleId ? (p.fairPurchases.counts[g.itemId] ?? 0) : 0;
+            p.fairPurchases.cycleId === c.cycleId ? (p.fairPurchases.counts[countKey] ?? 0) : 0;
           return (
             <li key={g.itemId}>
               <div>
                 <h3>
-                  <ItemName itemId={g.itemId} /> ×{g.quantity} <ItemGrade itemId={g.itemId} />
+                  {alternate && !alternate.itemId ? '拜入宗门后可见传承' : <><ItemName itemId={itemId} /> ×{g.quantity} <ItemGrade itemId={itemId} /></>}
                 </h3>
                 <p>
                   <GameNumber value={g.price} suffix=" 灵石" /> · 每期限 {g.limit} 份
                   {active ? ` · 已购 ${count}` : ''}
-                  {isInsightPillPaused(p, g.itemId) ? ' · 用途调整中，暂停售卖' : ''}
+                  {isInsightPillPaused(p, itemId) ? ' · 用途调整中，暂停售卖' : ''}
+                  {alternate?.itemId && !offer && <> · <RealmLabel realmId={alternate.realmGate} />解锁</>}
                 </p>
               </div>
               <SealButton
                 variant="gold"
                 disabled={
                   !active ||
+                  (!!alternate && !offer) ||
                   isInsightPillPaused(p, g.itemId) ||
                   count >= g.limit ||
                   resourceUnits(p.resources.spiritStone) < g.price
                 }
-                aria-label={`易宝购入${getItemConfig(g.itemId)?.name}`}
-                onClick={() => run({ type: 'fair', itemId: g.itemId })}
+                aria-label={`易宝购入${getItemConfig(itemId)?.name ?? '宗门传承'}`}
+                onClick={() => run({ type: 'fair', itemId, inheritance: offer })}
               >
                 {active && count >= g.limit ? '本期售罄' : '购入'}
               </SealButton>
@@ -255,12 +265,16 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
                           : '未抵达'}
                     </SealBadge>
                   </div>
-                  <p className="sect-intro">首通：{rewardText(f.reward)}</p>
+                  <p className="sect-intro">首通：{rewardText(f.reward, p)}</p>
                   <SealButton
                     variant="jade"
                     disabled={locked || f.floor !== progress + 1}
                     aria-label={`挑战${name}第${f.floor}层`}
-                    onClick={() => run({ type: kind, floor: f.floor })}
+                    onClick={() => {
+                      const alternate = f.reward.items.find((item) => getGongfaSource(item.itemId));
+                      run(kind === 'forbidden' ? { type: kind, floor: f.floor,
+                        inheritance: alternate && getGongfaOfferQuote(p, alternate.itemId) } : { type: kind, floor: f.floor });
+                    }}
                   >
                     挑战守关
                   </SealButton>

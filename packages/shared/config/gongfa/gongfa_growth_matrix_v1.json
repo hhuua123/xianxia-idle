@@ -1,0 +1,587 @@
+{
+  "status": "FROZEN_DESIGN_MATRIX_ROOT_SELECTED",
+  "schemaVersion": 1,
+  "dataSourceSha256": "d30159d3c48f2edbde0b3949d5b0ea88e91fdceb6cd824f5f18fd9d51ee41e13",
+  "scope": "Design configuration; not a deployed game or actual engine balance test.",
+  "precisionDecimals": 6,
+  "rounding": "decimal70 half-up to6. Endpoints published to6, then interpolate once using unquantized Decimal growth factor. growthFactor field is explanatory only: never interpolate again using its rounded value.",
+  "growthExponent": 1.25,
+  "whiteGrowth": "linear",
+  "whiteOriginFixedDecision": "Selected common tutorial HP+1/ATK+0.12 at3, half at1; HP percent1/3. White resist alternatives are seed references for green L1 and must not enter common white origin.",
+  "fixedStatBudget": "For each chosen formal-origin stat, 2% neutral benefit at grade-entry naked reference. HP=.02H, ATK=.02A, single resist=(100+R)*.04/.98 for 50/50 physical/magic reference. Values are static and never rescale with wearer. Exact two chosen fields only.",
+  "percentScope": "Single equipped origin multiplies selected HP or ATK once after fixed sources, before preserved resonance/decay.",
+  "cooldown": "availableAt=castOrdinal+cooldown. CD4 cast1 then next5.",
+  "selection": "Cycle-scan from cursor; skip cooldown/unaffordable; first available casts and advances cursor. None=>basic; cursor unchanged.",
+  "grades": {
+    "white": {
+      "cap": 3,
+      "referenceRealm": "mortal",
+      "fullUpgradeQiCost": 240,
+      "levels": [
+        {
+          "level": 1,
+          "growthFactor": 0.0,
+          "originPercentPp": 1.0,
+          "attackFlat": 1.0,
+          "defenseTotalResist": 0.5,
+          "originFixedByChosenStat": {
+            "health": 0.5,
+            "attack": 0.06,
+            "physicalResist": 0.1,
+            "magicResist": 0.1
+          },
+          "upgradeToNextQiCost": 80
+        },
+        {
+          "level": 2,
+          "growthFactor": 0.5,
+          "originPercentPp": 2.0,
+          "attackFlat": 2.0,
+          "defenseTotalResist": 1.25,
+          "originFixedByChosenStat": {
+            "health": 0.75,
+            "attack": 0.09,
+            "physicalResist": 0.15,
+            "magicResist": 0.15
+          },
+          "upgradeToNextQiCost": 160
+        },
+        {
+          "level": 3,
+          "growthFactor": 1.0,
+          "originPercentPp": 3.0,
+          "attackFlat": 3.0,
+          "defenseTotalResist": 2.0,
+          "originFixedByChosenStat": {
+            "health": 1.0,
+            "attack": 0.12,
+            "physicalResist": 0.2,
+            "magicResist": 0.2
+          },
+          "upgradeToNextQiCost": null
+        }
+      ]
+    },
+    "green": {
+      "cap": 9,
+      "referenceRealm": "qi",
+      "fullUpgradeQiCost": 29200,
+      "levels": [
+        {
+          "level": 1,
+          "growthFactor": 0.0,
+          "originPercentPp": 4.0,
+          "attackFlat": 3.0,
+          "defenseTotalResist": 2.0,
+          "originFixedByChosenStat": {
+            "health": 1.0,
+            "attack": 0.12,
+            "physicalResist": 0.2,
+            "magicResist": 0.2
+          },
+          "upgradeToNextQiCost": 600
+        },
+        {
+          "level": 2,
+          "growthFactor": 0.074325,
+          "originPercentPp": 4.594604,
+          "attackFlat": 3.668929,
+          "defenseTotalResist": 2.297302,
+          "originFixedByChosenStat": {
+            "health": 1.520278,
+            "attack": 0.182433,
+            "physicalResist": 0.54204,
+            "magicResist": 0.54204
+          },
+          "upgradeToNextQiCost": 900
+        },
+        {
+          "level": 3,
+          "growthFactor": 0.176777,
+          "originPercentPp": 5.414214,
+          "attackFlat": 4.59099,
+          "defenseTotalResist": 2.707107,
+          "originFixedByChosenStat": {
+            "health": 2.237437,
+            "attack": 0.268492,
+            "physicalResist": 1.013512,
+            "magicResist": 1.013512
+          },
+          "upgradeToNextQiCost": 1350
+        },
+        {
+          "level": 4,
+          "growthFactor": 0.293453,
+          "originPercentPp": 6.347627,
+          "attackFlat": 5.64108,
+          "defenseTotalResist": 3.173813,
+          "originFixedByChosenStat": {
+            "health": 3.054174,
+            "attack": 0.366501,
+            "physicalResist": 1.550449,
+            "magicResist": 1.550449
+          },
+          "upgradeToNextQiCost": 2000
+        },
+        {
+          "level": 5,
+          "growthFactor": 0.420448,
+          "originPercentPp": 7.363586,
+          "attackFlat": 6.784034,
+          "defenseTotalResist": 3.681793,
+          "originFixedByChosenStat": {
+            "health": 3.943137,
+            "attack": 0.473176,
+            "physicalResist": 2.134869,
+            "magicResist": 2.134869
+          },
+          "upgradeToNextQiCost": 3000
+        },
+        {
+          "level": 6,
+          "growthFactor": 0.555712,
+          "originPercentPp": 8.445699,
+          "attackFlat": 8.001411,
+          "defenseTotalResist": 4.222849,
+          "originFixedByChosenStat": {
+            "health": 4.889986,
+            "attack": 0.586798,
+            "physicalResist": 2.757344,
+            "magicResist": 2.757344
+          },
+          "upgradeToNextQiCost": 4500
+        },
+        {
+          "level": 7,
+          "growthFactor": 0.697954,
+          "originPercentPp": 9.583629,
+          "attackFlat": 9.281583,
+          "defenseTotalResist": 4.791815,
+          "originFixedByChosenStat": {
+            "health": 5.885676,
+            "attack": 0.706281,
+            "physicalResist": 3.411928,
+            "magicResist": 3.411928
+          },
+          "upgradeToNextQiCost": 6750
+        },
+        {
+          "level": 8,
+          "growthFactor": 0.846272,
+          "originPercentPp": 10.770177,
+          "attackFlat": 10.61645,
+          "defenseTotalResist": 5.385089,
+          "originFixedByChosenStat": {
+            "health": 6.923905,
+            "attack": 0.830869,
+            "physicalResist": 4.094478,
+            "magicResist": 4.094478
+          },
+          "upgradeToNextQiCost": 10100
+        },
+        {
+          "level": 9,
+          "growthFactor": 1.0,
+          "originPercentPp": 12.0,
+          "attackFlat": 12.0,
+          "defenseTotalResist": 6.0,
+          "originFixedByChosenStat": {
+            "health": 8.0,
+            "attack": 0.96,
+            "physicalResist": 4.801921,
+            "magicResist": 4.801921
+          },
+          "upgradeToNextQiCost": null
+        }
+      ]
+    },
+    "blue": {
+      "cap": 9,
+      "referenceRealm": "jindan",
+      "fullUpgradeQiCost": 175200,
+      "levels": [
+        {
+          "level": 1,
+          "growthFactor": 0.0,
+          "originPercentPp": 12.0,
+          "attackFlat": 12.0,
+          "defenseTotalResist": 6.0,
+          "originFixedByChosenStat": {
+            "health": 8.0,
+            "attack": 0.96,
+            "physicalResist": 4.801921,
+            "magicResist": 4.801921
+          },
+          "upgradeToNextQiCost": 3600
+        },
+        {
+          "level": 2,
+          "growthFactor": 0.074325,
+          "originPercentPp": 12.594604,
+          "attackFlat": 14.675716,
+          "defenseTotalResist": 6.445953,
+          "originFixedByChosenStat": {
+            "health": 12.756828,
+            "attack": 1.530819,
+            "physicalResist": 4.832296,
+            "magicResist": 4.832296
+          },
+          "upgradeToNextQiCost": 5400
+        },
+        {
+          "level": 3,
+          "growthFactor": 0.176777,
+          "originPercentPp": 13.414214,
+          "attackFlat": 18.363961,
+          "defenseTotalResist": 7.06066,
+          "originFixedByChosenStat": {
+            "health": 19.313708,
+            "attack": 2.317645,
+            "physicalResist": 4.874165,
+            "magicResist": 4.874165
+          },
+          "upgradeToNextQiCost": 8100
+        },
+        {
+          "level": 4,
+          "growthFactor": 0.293453,
+          "originPercentPp": 14.347627,
+          "attackFlat": 22.564321,
+          "defenseTotalResist": 7.76072,
+          "originFixedByChosenStat": {
+            "health": 26.781015,
+            "attack": 3.213722,
+            "physicalResist": 4.921848,
+            "magicResist": 4.921848
+          },
+          "upgradeToNextQiCost": 12000
+        },
+        {
+          "level": 5,
+          "growthFactor": 0.420448,
+          "originPercentPp": 15.363586,
+          "attackFlat": 27.136135,
+          "defenseTotalResist": 8.522689,
+          "originFixedByChosenStat": {
+            "health": 34.908685,
+            "attack": 4.189042,
+            "physicalResist": 4.973747,
+            "magicResist": 4.973747
+          },
+          "upgradeToNextQiCost": 18000
+        },
+        {
+          "level": 6,
+          "growthFactor": 0.555712,
+          "originPercentPp": 16.445699,
+          "attackFlat": 32.005643,
+          "defenseTotalResist": 9.334274,
+          "originFixedByChosenStat": {
+            "health": 43.565588,
+            "attack": 5.227871,
+            "physicalResist": 5.029026,
+            "magicResist": 5.029026
+          },
+          "upgradeToNextQiCost": 27000
+        },
+        {
+          "level": 7,
+          "growthFactor": 0.697954,
+          "originPercentPp": 17.583629,
+          "attackFlat": 37.126331,
+          "defenseTotalResist": 10.187722,
+          "originFixedByChosenStat": {
+            "health": 52.669033,
+            "attack": 6.320284,
+            "physicalResist": 5.087157,
+            "magicResist": 5.087157
+          },
+          "upgradeToNextQiCost": 40500
+        },
+        {
+          "level": 8,
+          "growthFactor": 0.846272,
+          "originPercentPp": 18.770177,
+          "attackFlat": 42.465799,
+          "defenseTotalResist": 11.077633,
+          "originFixedByChosenStat": {
+            "health": 62.16142,
+            "attack": 7.45937,
+            "physicalResist": 5.14777,
+            "magicResist": 5.14777
+          },
+          "upgradeToNextQiCost": 60600
+        },
+        {
+          "level": 9,
+          "growthFactor": 1.0,
+          "originPercentPp": 20.0,
+          "attackFlat": 48.0,
+          "defenseTotalResist": 12.0,
+          "originFixedByChosenStat": {
+            "health": 72.0,
+            "attack": 8.64,
+            "physicalResist": 5.210595,
+            "magicResist": 5.210595
+          },
+          "upgradeToNextQiCost": null
+        }
+      ]
+    },
+    "purple": {
+      "cap": 9,
+      "referenceRealm": "yuanying",
+      "fullUpgradeQiCost": 1051200,
+      "levels": [
+        {
+          "level": 1,
+          "growthFactor": 0.0,
+          "originPercentPp": 20.0,
+          "attackFlat": 48.0,
+          "defenseTotalResist": 12.0,
+          "originFixedByChosenStat": {
+            "health": 72.0,
+            "attack": 8.64,
+            "physicalResist": 5.210595,
+            "magicResist": 5.210595
+          },
+          "upgradeToNextQiCost": 21600
+        },
+        {
+          "level": 2,
+          "growthFactor": 0.074325,
+          "originPercentPp": 20.743254,
+          "attackFlat": 60.486675,
+          "defenseTotalResist": 12.445953,
+          "originFixedByChosenStat": {
+            "health": 93.405728,
+            "attack": 11.208687,
+            "physicalResist": 5.216079,
+            "magicResist": 5.216079
+          },
+          "upgradeToNextQiCost": 32400
+        },
+        {
+          "level": 3,
+          "growthFactor": 0.176777,
+          "originPercentPp": 21.767767,
+          "attackFlat": 77.698485,
+          "defenseTotalResist": 13.06066,
+          "originFixedByChosenStat": {
+            "health": 122.911688,
+            "attack": 14.749403,
+            "physicalResist": 5.223638,
+            "magicResist": 5.223638
+          },
+          "upgradeToNextQiCost": 48600
+        },
+        {
+          "level": 4,
+          "growthFactor": 0.293453,
+          "originPercentPp": 22.934534,
+          "attackFlat": 97.300164,
+          "defenseTotalResist": 13.76072,
+          "originFixedByChosenStat": {
+            "health": 156.514567,
+            "attack": 18.781748,
+            "physicalResist": 5.232246,
+            "magicResist": 5.232246
+          },
+          "upgradeToNextQiCost": 72000
+        },
+        {
+          "level": 5,
+          "growthFactor": 0.420448,
+          "originPercentPp": 24.204482,
+          "attackFlat": 118.635299,
+          "defenseTotalResist": 14.522689,
+          "originFixedByChosenStat": {
+            "health": 193.089084,
+            "attack": 23.17069,
+            "physicalResist": 5.241616,
+            "magicResist": 5.241616
+          },
+          "upgradeToNextQiCost": 108000
+        },
+        {
+          "level": 6,
+          "growthFactor": 0.555712,
+          "originPercentPp": 25.557123,
+          "attackFlat": 141.359669,
+          "defenseTotalResist": 15.334274,
+          "originFixedByChosenStat": {
+            "health": 232.045147,
+            "attack": 27.845418,
+            "physicalResist": 5.251595,
+            "magicResist": 5.251595
+          },
+          "upgradeToNextQiCost": 162000
+        },
+        {
+          "level": 7,
+          "growthFactor": 0.697954,
+          "originPercentPp": 26.979536,
+          "attackFlat": 165.256212,
+          "defenseTotalResist": 16.187722,
+          "originFixedByChosenStat": {
+            "health": 273.01065,
+            "attack": 32.761278,
+            "physicalResist": 5.26209,
+            "magicResist": 5.26209
+          },
+          "upgradeToNextQiCost": 243000
+        },
+        {
+          "level": 8,
+          "growthFactor": 0.846272,
+          "originPercentPp": 28.462722,
+          "attackFlat": 190.173727,
+          "defenseTotalResist": 17.077633,
+          "originFixedByChosenStat": {
+            "health": 315.726389,
+            "attack": 37.887167,
+            "physicalResist": 5.273033,
+            "magicResist": 5.273033
+          },
+          "upgradeToNextQiCost": 363600
+        },
+        {
+          "level": 9,
+          "growthFactor": 1.0,
+          "originPercentPp": 30.0,
+          "attackFlat": 216.0,
+          "defenseTotalResist": 18.0,
+          "originFixedByChosenStat": {
+            "health": 360.0,
+            "attack": 43.2,
+            "physicalResist": 5.284375,
+            "magicResist": 5.284375
+          },
+          "upgradeToNextQiCost": null
+        }
+      ]
+    }
+  },
+  "economicCases": [
+    {
+      "grade": "white",
+      "costs": [
+        80,
+        160
+      ],
+      "total": 240,
+      "referenceQiPerSecond": 4,
+      "dedicatedMinimumSeconds": 60.0,
+      "maxSingleCost": 160,
+      "minimumPoolForAllLevels": 160,
+      "currentMinimumArrayLevelForAllSteps": 1,
+      "note": "Pure dedicated theoretical minimum. Existing root upgrades compete; production/offline/cap/decay unchanged."
+    },
+    {
+      "grade": "green",
+      "costs": [
+        600,
+        900,
+        1350,
+        2000,
+        3000,
+        4500,
+        6750,
+        10100
+      ],
+      "total": 29200,
+      "referenceQiPerSecond": 4,
+      "dedicatedMinimumSeconds": 7300.0,
+      "maxSingleCost": 10100,
+      "minimumPoolForAllLevels": 10100,
+      "currentMinimumArrayLevelForAllSteps": 1,
+      "note": "Pure dedicated theoretical minimum. Existing root upgrades compete; production/offline/cap/decay unchanged."
+    },
+    {
+      "grade": "blue",
+      "costs": [
+        3600,
+        5400,
+        8100,
+        12000,
+        18000,
+        27000,
+        40500,
+        60600
+      ],
+      "total": 175200,
+      "referenceQiPerSecond": 12,
+      "dedicatedMinimumSeconds": 14600.0,
+      "maxSingleCost": 60600,
+      "minimumPoolForAllLevels": 60600,
+      "currentMinimumArrayLevelForAllSteps": 1,
+      "note": "Pure dedicated theoretical minimum. Existing root upgrades compete; production/offline/cap/decay unchanged."
+    },
+    {
+      "grade": "purple",
+      "costs": [
+        21600,
+        32400,
+        48600,
+        72000,
+        108000,
+        162000,
+        243000,
+        363600
+      ],
+      "total": 1051200,
+      "referenceQiPerSecond": 24,
+      "dedicatedMinimumSeconds": 43800.0,
+      "maxSingleCost": 363600,
+      "minimumPoolForAllLevels": 363600,
+      "currentMinimumArrayLevelForAllSteps": 2,
+      "note": "Pure dedicated theoretical minimum. Existing root upgrades compete; production/offline/cap/decay unchanged."
+    }
+  ],
+  "unsafeExampleRisks": [
+    {
+      "realm": "qi",
+      "bareAttack": 48.0,
+      "bareResist": 17.647059,
+      "baseMitigation": 0.15,
+      "one650Mitigation": 0.869732,
+      "two650Mitigation": 0.929461,
+      "one650AdditionalIncomingDamageReduction": 0.846743,
+      "one500AttackVsBare": 10.416667,
+      "barePlusStandard10Attack": 96.0
+    },
+    {
+      "realm": "foundation",
+      "bareAttack": 144.0,
+      "bareResist": 25.0,
+      "baseMitigation": 0.2,
+      "one650Mitigation": 0.870968,
+      "two650Mitigation": 0.929825,
+      "one650AdditionalIncomingDamageReduction": 0.83871,
+      "one500AttackVsBare": 3.472222,
+      "barePlusStandard10Attack": 288.0
+    },
+    {
+      "realm": "jindan",
+      "bareAttack": 432.0,
+      "bareResist": 27.659574,
+      "baseMitigation": 0.216667,
+      "one650Mitigation": 0.871409,
+      "two650Mitigation": 0.929955,
+      "one650AdditionalIncomingDamageReduction": 0.835841,
+      "one500AttackVsBare": 1.157407,
+      "barePlusStandard10Attack": 710.319498
+    },
+    {
+      "realm": "yuanying",
+      "bareAttack": 2160.0,
+      "bareResist": 29.467176,
+      "baseMitigation": 0.227603,
+      "one650Mitigation": 0.871707,
+      "two650Mitigation": 0.930044,
+      "one650AdditionalIncomingDamageReduction": 0.833903,
+      "one500AttackVsBare": 0.231481,
+      "barePlusStandard10Attack": 3551.597494
+    }
+  ]
+}

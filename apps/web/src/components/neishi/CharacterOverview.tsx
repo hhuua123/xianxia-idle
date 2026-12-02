@@ -1,8 +1,8 @@
 import { AttributeNumber } from '../game/AttributeNumber';
 import { useId } from 'react';
 import {
-  SKILL_CONFIG, CRAFTING_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getSkillConfig, getSkillCapacity,
-  getOriginCultivationMultiplier, getItemConfig, realmMeets,
+  SKILL_CONFIG, CRAFTING_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getGongfa, getSkillCapacity,
+  getItemConfig, realmMeets,
   type CombatStatId, type EquipmentSlot, type PlayerState,
 } from '@xianxia/shared';
 import { RealmLabel } from '../game/RealmGrade';
@@ -30,7 +30,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
   const remaining = Math.max(0, cap - player.age);
   const ratio = lifespanRemainingRatio(player.age, cap);
   const roots = SPIRIT_ELEMENTS.filter((element) => player.spiritRoots.affinity.includes(element.id));
-  const origin = player.skills.originSkillId ? getSkillConfig(player.skills.originSkillId) : undefined;
+  const origin = player.skills.originSkillId ? getGongfa(player.skills.originSkillId) : undefined;
   const artifact = player.natalArtifact;
   const progress = getArtifactProgress(artifact);
   const lifeLabel = useId();
@@ -89,7 +89,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
         <h3>主修心法</h3>
         <button type="button" className="ns-origin-skill" onClick={() => onSkills(origin ? origin.id : undefined)}>
           <img src="/assets/ui/manual_book.png" alt="" />
-          <span><strong>{origin?.name || '尚未主修'}</strong><small>{origin && `${player.skills.learned[origin.id].level} 重 · ${player.numericVersion === 3 ? '战斗属性加成' : `修炼倍率 ×${getOriginCultivationMultiplier(player)}`} · `}查看功法 ›</small></span>
+          <span><strong>{origin?.name || '尚未主修'}</strong><small>{origin && `${player.skills.learned[origin.id].level} 层 · 战斗属性加成 · `}查看功法 ›</small></span>
         </button>
       </div>
       <div>
@@ -97,7 +97,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
         <div className="ns-active-skills" style={{ '--ns-skill-count':getSkillCapacity(player).active } as React.CSSProperties}>
           {Array.from({length:getSkillCapacity(player).active}, (_,index) => {
             const id = player.skills.activeSkillIds[index];
-            return <button key={index} type="button" onClick={() => onSkills(id)}><small>{index+1}</small><strong>{getSkillConfig(id)?.name ?? '＋ 待配招'}</strong></button>;
+            return <button key={index} type="button" onClick={() => onSkills(id)}><small>{index+1}</small><strong>{getGongfa(id)?.name ?? '＋ 待配招'}</strong></button>;
           })}
         </div>
       </div>

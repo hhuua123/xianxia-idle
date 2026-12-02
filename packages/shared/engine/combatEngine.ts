@@ -11,9 +11,28 @@ import type {
   TrainingDummy,
 } from '../types/combat';
 import { COMBAT_STAT_IDS } from '../types/combat';
-import { getSkillConfig, SKILL_CONFIG, scaleSkillDefinition } from './skillConfig';
+import { getLegacySkillConfig, SKILL_CONFIG, scaleSkillDefinition } from './skillConfig';
 import { isValidRngKeyPart, keyedUniform } from './prng';
+import { GONGFA_RULES, getGongfaLevel, SKILL_SYSTEM_VERSION } from './gongfaConfig';
+import { GongfaBattle } from './gongfaBattle';
+import enemyAdaptation from '../config/gongfa/enemy_skill_adaptation_v1.json';
+
+const ironShell = enemyAdaptation.rows[0];
+function resolveLegacySkill(unit: CombatUnit, slot: number, skillId: string) {
+  const skill = getLegacySkillConfig(skillId)!;
+  if (unit.legacyEnemyId === ironShell.enemyId && slot === ironShell.originalSkillIndex &&
+      skillId === ironShell.originalSkillId)
+    return { ...skill, id: ironShell.newLegacySkillId,
+      shieldCoefficient: ironShell.changes.shieldCoefficient.new,
+      defenseReduction: ironShell.changes.defenseReduction.new };
+  return skill;
+}
+
 function copyUnit(unit: CombatUnit): CombatUnit {
+  const modern = unit?.skillSystemVersion === SKILL_SYSTEM_VERSION;
+  const validGongfaSlots = (slots: CombatUnit['skills'], kind: 'attack' | 'defense', limit: number) =>
+    Array.isArray(slots) && slots.length <= limit && new Set(slots.map((s) => s.skillId)).size === slots.length &&
+    slots.every((s) => s.manualTier && getGongfaLevel(s.skillId, s.manualTier, s.level)?.skill.category === kind);
   if (
     !unit ||
     !unit.id ||
@@ -38,15 +57,17 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     ) ||
     unit.stats.health <= 0 ||
     !Array.isArray(unit.skills) ||
-    unit.skills.length >
-      Math.max(...Object.values(SKILL_CONFIG.capacity).map((c) => c.active)) ||
-    unit.skills.some(
-      (s) =>
-        getSkillConfig(s.skillId)?.track !== 'active' ||
+    (modern
+      ? !validGongfaSlots(unit.skills, 'attack', GONGFA_RULES.capacities.jindan.attack) ||
+        !validGongfaSlots(unit.defenses ?? [], 'defense', GONGFA_RULES.capacities.jindan.defense) || !!unit.legacyEnemyId
+      : unit.skillSystemVersion !== undefined || unit.defenses !== undefined ||
+        unit.skills.length > Math.max(...Object.values(SKILL_CONFIG.capacity).map((c) => c.active)) ||
+        unit.skills.some((s) =>
+        s.manualTier !== undefined || getLegacySkillConfig(s.skillId)?.track !== 'active' ||
         !Number.isSafeInteger(s.level) ||
         s.level < 1 ||
         s.level > SKILL_CONFIG.maxLevel,
-    ) ||
+        )) ||
     !Number.isFinite(unit.health) ||
     unit.health < 0 ||
     unit.health > unit.stats.health ||
@@ -71,6 +92,7 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     stats: { ...unit.stats },
     companions: unit.companions?.map((c) => ({ ...c })),
     skills: unit.skills.map((s) => ({ ...s })),
+    defenses: unit.defenses?.map((s) => ({ ...s })),
     buffs: unit.buffs.map((b) => ({ ...b })),
   };
 }
@@ -87,7 +109,7 @@ export function createDummyCombatUnit(dummy: TrainingDummy): CombatUnit {
     skills: dummy.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
   };
 }
-/** 纯函数：只修改深拷贝的 ctx。回合=双方各行动一次；每次行动消耗一个编排槽，缺神识不跳槽找技能。 */
+/** 纯函数：只修改深拷贝的 ctx。每回合双方各有一次行动机会。 */
 export function runBattle(
   playerUnit: CombatUnit,
   enemyUnit: CombatUnit,
@@ -102,6 +124,7 @@ export function runBattle(
     rule = SKILL_CONFIG.battle;
   if (player.id === enemy.id) throw new Error('[combat] duplicate unit ids');
   let nonce = 0;
+  let gongfa: GongfaBattle | undefined;
   const ctx: CombatContext = {
     turn: 0,
     player,
@@ -118,6 +141,7 @@ export function runBattle(
     maxSpirit: u.stats.spirit,
     shield: u.shield,
     buffs: u.buffs.map((b) => ({ ...b })),
+    ...(gongfa ? { gongfa: gongfa.snapshot(u) } : {}),
   });
   const log = (
     actor: string,
@@ -125,6 +149,7 @@ export function runBattle(
     text: string,
     kind: (typeof ctx.logs)[number]['kind'],
     cast?: (typeof ctx.logs)[number]['cast'],
+    origin?: (typeof ctx.logs)[number]['origin'],
   ) =>
     ctx.logs.push({
       round: ctx.turn,
@@ -133,14 +158,22 @@ export function runBattle(
       text,
       kind,
       ...(cast ? { cast } : {}),
+      ...(origin ? { origin } : {}),
       player: snapshot(player),
       enemy: snapshot(enemy),
     });
   const has = (u: CombatUnit, id: CombatBuffId) =>
     u.buffs.some((b) => b.id === id && b.remainingTurns > 0);
-  const buff = (u: CombatUnit, id: CombatBuffId, duration: number) => {
+  const buff = (u: CombatUnit, id: CombatBuffId, duration: number, source?: SkillDef) => {
     u.buffs = u.buffs.filter((b) => b.id !== id);
-    u.buffs.push({ id, remainingTurns: duration, appliedTurn: ctx.turn });
+    u.buffs.push({ id, remainingTurns: duration, appliedTurn: ctx.turn,
+      ...(gongfa && source ? { sourceSkillId: source.id } : {}),
+      ...(id === 'defense' && source?.defenseReduction !== undefined ? { defenseReduction: source.defenseReduction } : {}),
+    });
+  };
+  const legacyDefenseFactor = (unit: CombatUnit) => {
+    const defense = unit.buffs.find((b) => b.id === 'defense');
+    return defense ? 1 - (defense.defenseReduction ?? rule.defenseBuffReduction) : 1;
   };
   const sanitize = () => {
     for (const u of [player, enemy]) {
@@ -175,10 +208,31 @@ export function runBattle(
       actor === player ? enemy : player,
       (b) => b.id === 'shield' || b.id === 'defense',
     );
+    gongfa?.finish(actor, actor === player ? enemy : player);
   };
+  const damageEvent = (
+    actor: CombatUnit, target: CombatUnit, damage: number, name: string, critical: boolean,
+    origin: 'primary' | 'reflection',
+  ) => {
+    const absorbed = Math.min(target.shield, damage);
+    const dealt = Math.min(target.health, damage - absorbed);
+    target.shield -= absorbed;
+    target.health -= dealt;
+    for (const h of hooks) h.onAfterDamage?.(ctx, actor, target, dealt, gongfa ? origin : undefined);
+    sanitize();
+    log(actor.id, name,
+      `${origin === 'reflection' ? '反震！' : critical ? '暴击！' : ''}${target.name}受创 ${dealt}${absorbed ? `，护盾吸收 ${absorbed}` : ''}。`,
+      critical ? 'critical' : 'damage', undefined, gongfa ? origin : undefined);
+    return dealt;
+  };
+  if (player.skillSystemVersion || enemy.skillSystemVersion)
+    gongfa = new GongfaBattle([player, enemy], () => ctx.random(), (actor, skill, text, kind, origin) =>
+      log(actor, skill, text, kind, undefined, origin));
   for (const h of hooks) h.onBattleStart?.(ctx);
   sanitize();
   log(player.id, '入阵', '神识凝定，演武开始。', 'start');
+  gongfa?.start(player);
+  gongfa?.start(enemy);
   let rounds = 0;
   while (player.health > 0 && enemy.health > 0 && rounds < rule.maxRounds) {
     ctx.turn = ++rounds;
@@ -194,22 +248,32 @@ export function runBattle(
       sanitize();
       if (actor.health <= 0 || target.health <= 0) break;
       const buffsAtStart = [...actor.buffs];
+      gongfa?.begin(actor);
       const restored = Math.min(actor.stats.qiRecovery, actor.stats.spirit - actor.spirit);
       actor.spirit += restored;
       if (restored > 0) log(actor.id, '自然回神', `回神 +${restored.toFixed(1)}`, 'recover');
+      gongfa?.cleanseAtStart(actor);
       if (has(actor, 'stun')) {
         log(actor.id, '缚灵', '身形受缚，本次行动停滞。', 'control');
         finishAction(actor, buffsAtStart);
         continue;
       }
-      const slotIndex = actor.skills.length ? actor.skillCursor % actor.skills.length : null;
+      const preCastHp = target.health;
+      const choice = actor.skillSystemVersion ? gongfa!.choose(actor) : undefined;
+      const slotIndex = choice ? choice.slotIndex : actor.skills.length ? actor.skillCursor % actor.skills.length : null;
       const planned = slotIndex === null ? null : actor.skills[slotIndex];
-      if (planned) actor.skillCursor++;
-      let skill = planned
-        ? scaleSkillDefinition(getSkillConfig(planned.skillId)!, planned.level)
+      if (planned && !choice) actor.skillCursor++;
+      const selected = choice?.selected;
+      let skill: SkillDef = selected ? {
+        ...SKILL_CONFIG.basicAttack, id: selected.skill.id, name: selected.skill.name,
+        track: 'active', description: selected.skill.coreEffectConcept, lore: selected.skill.intro,
+        manualItemId: selected.skill.manualItemId, spiritCost: selected.form.spiritCost!,
+        damageCoefficient: selected.row.damageCoefficient!,
+      } : planned
+        ? scaleSkillDefinition(resolveLegacySkill(actor, slotIndex!, planned.skillId), planned.level)
         : scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
-      let fallback = skill.spiritCost > actor.spirit;
-      if (fallback) skill = scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
+      let fallback = choice ? !selected && choice.skipped.length > 0 : skill.spiritCost > actor.spirit;
+      if (!choice && fallback) skill = scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
       for (const h of hooks) h.onBeforeSkillCast?.(ctx, actor, skill);
       sanitize();
       if (
@@ -232,20 +296,26 @@ export function runBattle(
         )
           throw new Error('[combat] unaffordable fallback');
       }
+      const castGongfa = selected && skill.id === selected.skill.id ? selected : undefined;
+      if (castGongfa) gongfa!.cast(actor, slotIndex!, castGongfa);
       actor.spirit -= skill.spiritCost;
+      const skippedText = choice?.skipped.map(({ slotIndex, reason, availableAt }) =>
+        `槽${slotIndex + 1}${reason === 'cooldown' ? `冷却至第${availableAt}次` : '神识不足'}`).join('、');
       log(
         actor.id,
         skill.name,
-        `${fallback ? '神识不足，回退普攻。' : ''}${actor.name}施展「${skill.name}」。`,
+        `${skippedText ? `跳过${skippedText}。` : ''}${fallback ? choice ? '回退普攻。' : '神识不足，回退普攻。' : ''}${actor.name}施展「${skill.name}」。`,
         'cast',
-        options.recordCastDetails ? { slotIndex, spiritSpent: skill.spiritCost, fallback } : undefined,
+        options.recordCastDetails ? { slotIndex: choice && !castGongfa ? null : slotIndex,
+          spiritSpent: skill.spiritCost, fallback, ...(choice ? { skipped: choice.skipped } : {}) } : undefined,
+        gongfa ? 'primary' : undefined,
       );
       if (skill.spiritRestore > 0) {
         const amount = Math.min(skill.spiritRestore, actor.stats.spirit - actor.spirit);
         actor.spirit += amount;
         log(actor.id, skill.name, `凝神，神识 +${amount.toFixed(1)}`, 'recover');
       }
-      const effectiveAttack =
+      const effectiveAttack = gongfa ? gongfa.attack(actor) :
         actor.stats.attack * (has(actor, 'attackUp') ? rule.attackBuffFactor : 1);
       if (skill.shieldCoefficient > 0) {
         actor.shield = Math.max(
@@ -256,8 +326,26 @@ export function runBattle(
         log(actor.id, skill.name, `玉障凝成，护盾 ${actor.shield}`, 'shield');
       }
       let landed = skill.damageCoefficient === 0;
+      let hpDamage = 0;
       let armorBreakAtAttack: CombatUnit['buffs'][number] | undefined;
-      if (skill.damageCoefficient > 0) {
+      if (skill.damageCoefficient > 0 && gongfa) {
+        armorBreakAtAttack = target.buffs.find((b) => b.id === 'armorBreak');
+        const attack = gongfa.hitAndCrit(actor, target, castGongfa);
+        landed = attack.landed;
+        if (!landed) {
+          log(actor.id, skill.name, `${target.name}身形一错，避开锋芒。`, 'miss', undefined, 'primary');
+          gongfa.miss(actor, target);
+        } else {
+          const weights = castGongfa?.form.damageWeights ?? {
+            physical: skill.damageType === 'physical' ? 1 : 0,
+            magic: skill.damageType === 'magic' ? 1 : 0,
+          };
+          const damage = gongfa.damage(actor, target, effectiveAttack, skill.damageCoefficient,
+            weights, attack.critical, preCastHp, castGongfa);
+          hpDamage = damageEvent(actor, target, damage, skill.name, attack.critical, 'primary');
+          gongfa.afterHit(actor, target, hpDamage, skill.spiritCost, castGongfa);
+        }
+      } else if (skill.damageCoefficient > 0) {
         // 只消耗伤害判定时已存在的破甲实例；回神/被控没有进攻机会，
         // 伤害后新施加或刷新的实例不预扣。落空仍算一次可利用减抗的进攻机会。
         armorBreakAtAttack = target.buffs.find((b) => b.id === 'armorBreak');
@@ -292,7 +380,7 @@ export function runBattle(
               (critical ? rule.critMultiplier : 1) *
               rule.resistScale) /
               (rule.resistScale + resistance)) *
-            (has(target, 'defense') ? 1 - rule.defenseBuffReduction : 1);
+            legacyDefenseFactor(target);
           const damage = Math.max(rule.minimumDamage, Math.round(raw)),
             absorbed = Math.min(target.shield, damage),
             dealt = Math.min(target.health, damage - absorbed);
@@ -310,7 +398,7 @@ export function runBattle(
       }
       if (skill.buff && landed && target.health > 0) {
         const recipient = skill.buff === 'stun' || skill.buff === 'armorBreak' ? target : actor;
-        buff(recipient, skill.buff, skill.duration);
+        buff(recipient, skill.buff, skill.duration, skill);
         log(
           actor.id,
           skill.name,
@@ -318,6 +406,7 @@ export function runBattle(
           'buff',
         );
       }
+      if (landed) gongfa?.afterDamage(actor, target, hpDamage, damageEvent);
       if (armorBreakAtAttack) tickBuffs(target, (b) => b === armorBreakAtAttack);
       finishAction(actor, buffsAtStart);
     }
@@ -336,25 +425,28 @@ export function runBattle(
             companion.friendship * assist.friendshipGrowth);
         if (assist.kind === 'damage') {
           const armor = target.buffs.find((b) => b.id === 'armorBreak');
-          const resist = target.stats.physicalResist * (armor ? rule.armorBreakFactor : 1);
+          const resist = gongfa ? gongfa.companionResistance(target) :
+            target.stats.physicalResist * (armor ? rule.armorBreakFactor : 1);
           const damage = Math.max(
             rule.minimumDamage,
             Math.round(
               ((owner.stats.attack * factor * rule.resistScale) / (rule.resistScale + resist)) *
-                (has(target, 'defense') ? 1 - rule.defenseBuffReduction : 1),
+                legacyDefenseFactor(target),
             ),
           );
           const absorbed = Math.min(target.shield, damage),
             dealt = Math.min(target.health, damage - absorbed);
           target.shield -= absorbed;
           target.health -= dealt;
-          for (const h of hooks) h.onAfterDamage?.(ctx, owner, target, dealt);
+          for (const h of hooks) h.onAfterDamage?.(ctx, owner, target, dealt, gongfa ? 'companion' : undefined);
           sanitize();
           log(
             owner.id,
             `${cfg.name} · ${assist.name}`,
             `助战补刀，${target.name}受创 ${dealt}${absorbed ? `，护盾吸收 ${absorbed}` : ''}。`,
             'companion',
+            undefined,
+            gongfa ? 'companion' : undefined,
           );
           if (armor) tickBuffs(target, (b) => b === armor);
         } else if (assist.kind === 'heal') {
@@ -368,15 +460,23 @@ export function runBattle(
             `${cfg.name} · ${assist.name}`,
             `灵兽助战，生命恢复 ${heal}。`,
             'companion',
+            undefined,
+            gongfa ? 'companion' : undefined,
           );
         } else {
-          owner.shield = Math.max(owner.shield, Math.round(owner.stats.attack * factor));
-          buff(owner, 'shield', assist.intervalRounds);
+          if (owner.skillSystemVersion)
+            gongfa!.companionShield(owner, target, owner.stats.attack * factor, assist.intervalRounds);
+          else {
+            owner.shield = Math.max(owner.shield, Math.round(owner.stats.attack * factor));
+            buff(owner, 'shield', assist.intervalRounds);
+          }
           log(
             owner.id,
             `${cfg.name} · ${assist.name}`,
             `傀儡助战，护盾 ${owner.shield}。`,
             'companion',
+            undefined,
+            gongfa ? 'companion' : undefined,
           );
         }
       }
@@ -400,5 +500,5 @@ export function runBattle(
       : `鏖战${rounds}回合，平局收势。`,
     'end',
   );
-  return { winner, totalRounds: rounds, logs: ctx.logs };
+  return { winner, totalRounds: rounds, logs: ctx.logs, ...(gongfa ? { rngDraws: nonce } : {}) };
 }

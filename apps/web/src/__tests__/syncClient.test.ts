@@ -28,12 +28,12 @@ function fixture() {
   let actionResults: unknown[] = [];
   let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
-    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     const body = JSON.parse(opts!.body as string);
     requests.push({ url: String(url), body });
     if (String(url).includes('/auth/'))
       return Response.json({
-        attributeRulesVersion: 1,
+        skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
         token: 'test',
         user: { id: body.username === 'other' ? 'u2' : 'u1', username: body.username },
         version,
@@ -49,7 +49,7 @@ function fixture() {
     return Response.json(
       {
         version,
-        attributeRulesVersion: 1, serverNow: 1800000000000 + mono,
+        skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: 1800000000000 + mono,
         pendingMs: responsePendingMs,
         state,
         actionResults,
@@ -111,7 +111,7 @@ it('30分钟正常挂机只有6次同步，每秒视觉推演与排队不产生�
     await Promise.resolve();
   }
   await f.client.syncNow();
-  expect(f.requests.filter((r) => r.url === '/api/sync')).toHaveLength(6);
+  expect(f.requests.filter((r) => r.url === '/api/sync/gongfa-v1')).toHaveLength(6);
 });
 it('低价值操作本地预演+持久队列，手动同步请求只含版本与动作', async () => {
   const f = fixture();
@@ -122,7 +122,7 @@ it('低价值操作本地预演+持久队列，手动同步请求只含版本与
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toHaveLength(1);
   await f.client.syncNow();
   const body = f.requests.at(-1)!.body;
-  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientAttributeRulesVersion', 'clientCultivationRulesVersion', 'clientNumericVersion']);
+  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientAttributeRulesVersion', 'clientCultivationRulesVersion', 'clientNumericVersion', 'clientSkillSystemVersion']);
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([]);
 });
 it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
@@ -191,7 +191,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
     baseVersion: saved.version,
     actions: saved.pendingActions,
     clientNumericVersion: 3,
-    clientAttributeRulesVersion: 1,
+    clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1,
     clientCultivationRulesVersion: 2,
   });
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).version).toBeGreaterThan(saved.version);
@@ -396,7 +396,7 @@ it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttribute
   client.attach({getPlayer:()=>f.player,apply:()=>{},local:()=>{}});
   client.restore();
   await client.syncNow();
-  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3,clientCultivationRulesVersion:2,clientAttributeRulesVersion:1});
+  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1});
   const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(backup && JSON.parse(backup[1])).toEqual({
     baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,
@@ -433,14 +433,14 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
   const sent: {clientNumericVersion:number;baseVersion:number;actions:unknown[]}[] = [];
   const upgraded = migrateCultivationV3(original, 1000);
   const client = new SyncClient(f.storage,async (url, options)=>{
-    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     if (String(url).includes('/auth/'))
-      return Response.json({attributeRulesVersion: 1,token:'fixture',user:{id:'fixture',username:'fixture'},version:1});
+      return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,token:'fixture',user:{id:'fixture',username:'fixture'},version:1});
     const req = JSON.parse(options!.body as string) as typeof sent[number];
     sent.push(req);
     const status = activated && req.actions.length ? 409 : 200;
     const v3 = activated && status===200;
-    return Response.json({version: v3 ? 3 : 2,attributeRulesVersion: 1, serverNow:1000,economicVersion:activated?3:2,
+    return Response.json({version: v3 ? 3 : 2,skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow:1000,economicVersion:activated?3:2,
       state:v3?upgraded:original,actionResults:[]} satisfies SyncResponse,{status});
   });
   client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},local:()=>{}});

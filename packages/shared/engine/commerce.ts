@@ -81,6 +81,7 @@ export function challengeCommerceGolem(
     buffs: [],
     skills: guard.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
     skillCursor: 0,
+    ...(guard.id === 'iron' && floor.id === 'jindan' ? { legacyEnemyId: 'commerce/guard/iron' } : {}),
   };
   const report = runBattle(createPlayerCombatUnit(state), enemy, seed);
   const won = report.winner === 'player';

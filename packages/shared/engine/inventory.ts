@@ -12,6 +12,19 @@ import {
 } from './itemConfig';
 import { RESOURCE_MICROS_PER_UNIT } from './precision';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
+import legacyMigration from '../config/gongfa/legacy-migration.json';
+
+const legacyBooks = new Set(legacyMigration.rows.map((row) => row.legacyManualItemId));
+export function pruneLegacyBookAllowance(next: PlayerState) {
+  const allowance = next.legacyBookAllowance;
+  if (!allowance) return;
+  const inventory = new Map(next.inventory.map((entry) => [String(entry.instanceId), entry]));
+  for (const [id, allowed] of Object.entries(allowance)) {
+    const entry = inventory.get(id);
+    if (!entry) delete allowance[id];
+    else allowed.quantity = Math.min(allowed.quantity, entry.quantity);
+  }
+}
 export function validInventoryState(
   state: Pick<PlayerState, 'inventory' | 'inventoryNextId'>,
 ): boolean {
@@ -78,6 +91,7 @@ export function addItem(
 ): GameActionResult<{ instanceIds: number[]; quantity: number }> {
   const cfg = getItemConfig(itemId);
   if (!cfg) return rejectAction(state, 'unknown_item');
+  if (state.skillSystemVersion && legacyBooks.has(itemId)) return rejectAction(state, 'legacy_book_retired');
   if (!validInventoryState(state) || !Number.isSafeInteger(quantity) || quantity < 1)
     return rejectAction(state, 'invalid_quantity');
   const next = clonePlayerState(state),
@@ -139,6 +153,7 @@ export function removeItem(
     target = next.inventory.find((i) => i.instanceId === instanceId)!;
   target.quantity -= quantity;
   next.inventory = next.inventory.filter((i) => i.quantity > 0);
+  pruneLegacyBookAllowance(next);
   return succeedAction(next, { quantity });
 }
 export function toggleItemLock(
@@ -169,7 +184,8 @@ export function getBatchSalePlan(
   if (max < 0 || !validInventoryState(state)) return undefined;
   const selected = state.inventory.filter((i) => {
     const c = getItemConfig(i.itemId)!;
-    return !i.locked && c.sellPrice > 0 && ITEM_QUALITY_IDS.indexOf(c.quality) <= max;
+    return !i.locked && c.sellPrice > 0 && c.manualTier === undefined &&
+      ITEM_QUALITY_IDS.indexOf(c.quality) <= max;
   });
   const micro = selected.reduce(
     (sum, i) =>
@@ -202,6 +218,7 @@ export function batchSellByQuality(
   const next = clonePlayerState(state),
     ids = new Set(plan.instanceIds);
   next.inventory = next.inventory.filter((i) => !ids.has(i.instanceId));
+  pruneLegacyBookAllowance(next);
   next.resources.spiritStone += plan.spiritStoneMicro;
   return succeedAction(next, plan);
 }
@@ -304,4 +321,18 @@ export function getInventoryPillCounts(state: PlayerState): Record<string, numbe
     if (!entry.locked && getItemConfig(entry.itemId)?.category === 'pill')
       counts[entry.itemId] = (counts[entry.itemId] ?? 0) + entry.quantity;
   return counts;
+}
+
+export function sellGongfaBook(state: PlayerState, instanceId: number, quantity: number) {
+  const entry = state.inventory.find((item) => item.instanceId === instanceId);
+  const cfg = entry && getItemConfig(entry.itemId);
+  if (!entry || !cfg || (!cfg.manualTier && !legacyBooks.has(cfg.id)) || cfg.sellPrice <= 0)
+    return rejectAction(state, 'invalid_sale');
+  const removed = removeItem(state, instanceId, quantity);
+  if (!removed.ok) return removed;
+  const proceeds = cfg.sellPrice * quantity * RESOURCE_MICROS_PER_UNIT;
+  if (!Number.isSafeInteger(proceeds) || !Number.isSafeInteger(state.resources.spiritStone + proceeds))
+    return rejectAction(state, 'resource_overflow');
+  removed.nextState.resources.spiritStone += proceeds;
+  return succeedAction(removed.nextState, { itemId: cfg.id, instanceId, quantity, proceeds });
 }

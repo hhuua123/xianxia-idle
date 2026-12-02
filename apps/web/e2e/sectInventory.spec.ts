@@ -230,11 +230,11 @@ test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品�
   for (const [id, n] of [
     ['gift_sword', 2],
     ['healing_pill', 3],
-    ['manual_breath', 2],
+    ['book_gf_common_origin', 2],
     ['low_herb', 3],
     ['old_charm', 1],
     ['spirit_marrow', 1],
-    ['manual_star_chart', 1],
+    ['book_gf_qingyun_origin_blue', 1],
   ] as const)
     player = addItem(player, id, n).nextState;
   player.inventory[0].locked = true;
@@ -365,9 +365,11 @@ for (const width of [375, 1280]) {
     await button(page, '藏书阁').click();
     await button(page, '前往功法配招').click();
     await expect(
-      page.getByRole('button', { name: '功法配招', exact: true }).filter({ visible: true }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('heading', { name: '功法精研', exact: true })).toBeVisible();
+      page.getByRole('dialog', { name: '青冥御炁经' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(button(page, '功法配招')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('heading', { name: '修行总览', exact: true })).toBeVisible();
   });
 }
 
@@ -408,11 +410,18 @@ for (const width of [375, 1280]) {
     await page.screenshot({ path: `/private/tmp/xianxia-t410-sect-${width}.png` });
     await buildings.getByRole('button', { name: '藏书阁' }).click();
     const catalogue = page.getByRole('list', { name: '藏书目录' });
-    await catalogue.getByRole('button', { name: /离火诀/ }).click();
-    await button(page, '兑换并研习').click();
-    expect((await saved(page)).skills.learned.blaze?.level).toBe(1);
-    expect((await saved(page)).sect.contribution).toBe(88);
-    await expect(catalogue.getByRole('button', { name: /离火诀/ })).toContainText('已习得');
+    await catalogue.getByRole('button', { name: /凌霄破罡诀/ }).click();
+    await button(page, '兑换入纳戒').click();
+    const purchased = await saved(page);
+    expect(purchased.sect.contribution).toBe(76);
+    expect(purchased.inventory.some((item) => item.itemId === 'book_gf_qingyun_attack_green')).toBe(true);
+    await navigateTo(page, '纳戒');
+    await page.getByRole('button', { name: /^功法图纸/ }).click();
+    await page.getByRole('button', { name: /^查看凌霄破罡诀/ }).click();
+    await button(page, '研习秘籍').click();
+    expect((await saved(page)).skills.learned.gf_qingyun_attack_green?.level).toBe(1);
+    await navigateTo(page, '宗门');
+    await expect(catalogue.getByRole('button', { name: /凌霄破罡诀/ })).toContainText('已习得');
     await buildings.getByRole('button', { name: /宗门禁地/ }).click();
     await expect(page.locator('.sect-manor-npc img')).toHaveAttribute('src', /npc_spirit_/);
     await page.reload();

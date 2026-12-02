@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "status": "DESIGN_FOR_IMPLEMENTATION_NOT_DEPLOYED",
+  "mainAcquisition": "catalog skills[].acquisition unchanged",
+  "alternateSources": [
+    {
+      "offerId": "fair_star_chart_inheritance",
+      "file": "packages/shared/config/cycles.json",
+      "pointer": "/fairItems/0",
+      "legacyItemId": "manual_star_chart",
+      "targetRole": "currentSect.origin.blue",
+      "skillBySect": {
+        "qingyun": "gf_qingyun_origin_blue",
+        "badao": "gf_badao_origin_blue",
+        "yuling": "gf_yuling_origin_blue",
+        "zhenyue": "gf_zhenyue_origin_blue",
+        "xingluo": "gf_xingluo_origin_blue",
+        "yingyue": "gf_yingyue_origin_blue"
+      },
+      "bookBySect": {
+        "qingyun": "book_gf_qingyun_origin_blue",
+        "badao": "book_gf_badao_origin_blue",
+        "yuling": "book_gf_yuling_origin_blue",
+        "zhenyue": "book_gf_zhenyue_origin_blue",
+        "xingluo": "book_gf_xingluo_origin_blue",
+        "yingyue": "book_gf_yingyue_origin_blue"
+      },
+      "originalEconomicEntry": {
+        "itemId": "manual_star_chart",
+        "price": 360,
+        "limit": 1,
+        "quantity": 1
+      },
+      "realmGate": "jindan",
+      "binding": "resolve only from authoritative currentSectId; client may not choose sect",
+      "noSect": "no purchasable offer; display 拜入宗门后可见传承",
+      "preserve": [
+        "price",
+        "quantity",
+        "limit",
+        "cycle schedule",
+        "original source eligibility",
+        "existing claim/purchase counters",
+        "other rewards"
+      ],
+      "requestAndReceipt": [
+        "offerId",
+        "actual resolved itemId",
+        "skillSystemVersion",
+        "authoritative currentSectId",
+        "source cycle/claim identifier"
+      ],
+      "serverValidation": "re-resolve currentSectId and actual itemId at commit; verify own sect + catalog realmGate + original source conditions + original remaining limit; reject stale/mismatched offer without mutation",
+      "migrationStudyCredit": 0,
+      "acquisitionRole": "alternateSources appended to own_sect_library main route"
+    },
+    {
+      "offerId": "city_focus_inheritance",
+      "file": "packages/shared/config/map.json",
+      "pointer": "/cityShop/3",
+      "legacyItemId": "book_focus",
+      "targetRole": "currentSect.defense.green",
+      "skillBySect": {
+        "qingyun": "gf_qingyun_defense_green",
+        "badao": "gf_badao_defense_green",
+        "yuling": "gf_yuling_defense_green",
+        "zhenyue": "gf_zhenyue_defense_green",
+        "xingluo": "gf_xingluo_defense_green",
+        "yingyue": "gf_yingyue_defense_green"
+      },
+      "bookBySect": {
+        "qingyun": "book_gf_qingyun_defense_green",
+        "badao": "book_gf_badao_defense_green",
+        "yuling": "book_gf_yuling_defense_green",
+        "zhenyue": "book_gf_zhenyue_defense_green",
+        "xingluo": "book_gf_xingluo_defense_green",
+        "yingyue": "book_gf_yingyue_defense_green"
+      },
+      "originalEconomicEntry": {
+        "itemId": "book_focus",
+        "price": 50
+      },
+      "realmGate": "qi",
+      "binding": "resolve only from authoritative currentSectId; client may not choose sect",
+      "noSect": "no purchasable offer; display 拜入宗门后可见传承",
+      "preserve": [
+        "price",
+        "quantity",
+        "limit",
+        "cycle schedule",
+        "original source eligibility",
+        "existing claim/purchase counters",
+        "other rewards"
+      ],
+      "requestAndReceipt": [
+        "offerId",
+        "actual resolved itemId",
+        "skillSystemVersion",
+        "authoritative currentSectId",
+        "source cycle/claim identifier"
+      ],
+      "serverValidation": "re-resolve currentSectId and actual itemId at commit; verify own sect + catalog realmGate + original source conditions + original remaining limit; reject stale/mismatched offer without mutation",
+      "migrationStudyCredit": 0,
+      "acquisitionRole": "alternateSources appended to own_sect_library main route"
+    },
+    {
+      "offerId": "wanderer_clear_mind_inheritance",
+      "file": "packages/shared/config/map.json",
+      "pointer": "/wanderers/0/trade",
+      "legacyItemId": "book_clear_mind",
+      "targetRole": "currentSect.defense.green",
+      "skillBySect": {
+        "qingyun": "gf_qingyun_defense_green",
+        "badao": "gf_badao_defense_green",
+        "yuling": "gf_yuling_defense_green",
+        "zhenyue": "gf_zhenyue_defense_green",
+        "xingluo": "gf_xingluo_defense_green",
+        "yingyue": "gf_yingyue_defense_green"
+      },
+      "bookBySect": {
+        "qingyun": "book_gf_qingyun_defense_green",
+        "badao": "book_gf_badao_defense_green",
+        "yuling": "book_gf_yuling_defense_green",
+        "zhenyue": "book_gf_zhenyue_defense_green",
+        "xingluo": "book_gf_xingluo_defense_green",
+        "yingyue": "book_gf_yingyue_defense_green"
+      },
+      "originalEconomicEntry": {
+        "itemId": "book_clear_mind",
+        "price": 30
+      },
+      "realmGate": "qi",
+      "binding": "resolve only from authoritative currentSectId; client may not choose sect",
+      "noSect": "no purchasable offer; display 拜入宗门后可见传承",
+      "preserve": [
+        "price",
+        "quantity",
+        "limit",
+        "cycle schedule",
+        "original source eligibility",
+        "existing claim/purchase counters",
+        "other rewards"
+      ],
+      "requestAndReceipt": [
+        "offerId",
+        "actual resolved itemId",
+        "skillSystemVersion",
+        "authoritative currentSectId",
+        "source cycle/claim identifier"
+      ],
+      "serverValidation": "re-resolve currentSectId and actual itemId at commit; verify own sect + catalog realmGate + original source conditions + original remaining limit; reject stale/mismatched offer without mutation",
+      "migrationStudyCredit": 0,
+      "acquisitionRole": "alternateSources appended to own_sect_library main route"
+    },
+    {
+      "offerId": "wanderer_armor_break_inheritance",
+      "file": "packages/shared/config/map.json",
+      "pointer": "/wanderers/2/trade",
+      "legacyItemId": "book_armor_break",
+      "targetRole": "currentSect.attack.green",
+      "skillBySect": {
+        "qingyun": "gf_qingyun_attack_green",
+        "badao": "gf_badao_attack_green",
+        "yuling": "gf_yuling_attack_green",
+        "zhenyue": "gf_zhenyue_attack_green",
+        "xingluo": "gf_xingluo_attack_green",
+        "yingyue": "gf_yingyue_attack_green"
+      },
+      "bookBySect": {
+        "qingyun": "book_gf_qingyun_attack_green",
+        "badao": "book_gf_badao_attack_green",
+        "yuling": "book_gf_yuling_attack_green",
+        "zhenyue": "book_gf_zhenyue_attack_green",
+        "xingluo": "book_gf_xingluo_attack_green",
+        "yingyue": "book_gf_yingyue_attack_green"
+      },
+      "originalEconomicEntry": {
+        "itemId": "book_armor_break",
+        "price": 30
+      },
+      "realmGate": "qi",
+      "binding": "resolve only from authoritative currentSectId; client may not choose sect",
+      "noSect": "no purchasable offer; display 拜入宗门后可见传承",
+      "preserve": [
+        "price",
+        "quantity",
+        "limit",
+        "cycle schedule",
+        "original source eligibility",
+        "existing claim/purchase counters",
+        "other rewards"
+      ],
+      "requestAndReceipt": [
+        "offerId",
+        "actual resolved itemId",
+        "skillSystemVersion",
+        "authoritative currentSectId",
+        "source cycle/claim identifier"
+      ],
+      "serverValidation": "re-resolve currentSectId and actual itemId at commit; verify own sect + catalog realmGate + original source conditions + original remaining limit; reject stale/mismatched offer without mutation",
+      "migrationStudyCredit": 0,
+      "acquisitionRole": "alternateSources appended to own_sect_library main route"
+    },
+    {
+      "offerId": "forbidden_floor5_star_chart_inheritance",
+      "file": "packages/shared/config/trials.json",
+      "pointer": "/forbidden/floors/4/reward/items/2",
+      "legacyItemId": "manual_star_chart",
+      "targetRole": "currentSect.origin.blue",
+      "skillBySect": {
+        "qingyun": "gf_qingyun_origin_blue",
+        "badao": "gf_badao_origin_blue",
+        "yuling": "gf_yuling_origin_blue",
+        "zhenyue": "gf_zhenyue_origin_blue",
+        "xingluo": "gf_xingluo_origin_blue",
+        "yingyue": "gf_yingyue_origin_blue"
+      },
+      "bookBySect": {
+        "qingyun": "book_gf_qingyun_origin_blue",
+        "badao": "book_gf_badao_origin_blue",
+        "yuling": "book_gf_yuling_origin_blue",
+        "zhenyue": "book_gf_zhenyue_origin_blue",
+        "xingluo": "book_gf_xingluo_origin_blue",
+        "yingyue": "book_gf_yingyue_origin_blue"
+      },
+      "originalEconomicEntry": {
+        "itemId": "manual_star_chart",
+        "quantity": 1
+      },
+      "realmGate": "jindan",
+      "binding": "resolve only from authoritative currentSectId; client may not choose sect",
+      "noSect": "no purchasable offer; display 拜入宗门后可见传承",
+      "preserve": [
+        "price",
+        "quantity",
+        "limit",
+        "cycle schedule",
+        "original source eligibility",
+        "existing claim/purchase counters",
+        "other rewards"
+      ],
+      "requestAndReceipt": [
+        "offerId",
+        "actual resolved itemId",
+        "skillSystemVersion",
+        "authoritative currentSectId",
+        "source cycle/claim identifier"
+      ],
+      "serverValidation": "re-resolve currentSectId and actual itemId at commit; verify own sect + catalog realmGate + original source conditions + original remaining limit; reject stale/mismatched offer without mutation",
+      "migrationStudyCredit": 0,
+      "acquisitionRole": "alternateSources appended to own_sect_library main route",
+      "rewardAtomicity": "replace this one item only; preserve floor reward claim status and other items/stones; never re-grant already claimed floor"
+    }
+  ]
+}

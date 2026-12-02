@@ -1,5 +1,6 @@
 import type { CompanionState } from './growth';
 import type { RealmId, SectId } from './player';
+import type { GongfaEffectKind, ManualTier } from '../engine/gongfaConfig';
 export const COMBAT_STAT_IDS = [
   'health',
   'attack',
@@ -44,14 +45,19 @@ export interface SkillDef {
   buff: CombatBuffId | null;
   duration: number;
   damageType: 'physical' | 'magic';
+  defenseReduction?: number;
 }
 export interface BattleSkill {
   skillId: string;
   level: number;
+  manualTier?: ManualTier;
 }
 /** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
 export interface CombatUnit {
   companions?: CompanionState[];
+  skillSystemVersion?: 'chuanguo-gongfa-v1';
+  defenses?: BattleSkill[];
+  legacyEnemyId?: 'commerce/guard/iron';
   id: string;
   name: string;
   stats: CombatStats;
@@ -68,6 +74,8 @@ export interface CombatBuff {
    * 攻击增益按后续自身行动，加速按后续先手比较；均不在自身施放时预扣。 */
   remainingTurns: number;
   appliedTurn: number;
+  sourceSkillId?: string;
+  defenseReduction?: number;
 }
 export interface UnitSnapshot {
   id: string;
@@ -78,16 +86,23 @@ export interface UnitSnapshot {
   maxSpirit: number;
   shield: number;
   buffs: CombatBuff[];
+  gongfa?: {
+    opportunity: number;
+    cooldowns: Record<string, number>;
+    statuses: { kind: GongfaEffectKind; sourceSkillId: string; remaining: number; charges?: number }[];
+  };
 }
 export interface BattleCastDetails {
   /** Zero-based index in the equipped sequence; null for an unconfigured basic attack. */
   slotIndex: number | null;
   spiritSpent: number;
   fallback: boolean;
+  skipped?: { slotIndex: number; reason: 'cooldown' | 'spirit'; availableAt?: number }[];
 }
 export interface BattleLog {
   /** Opt-in training telemetry. Omitted from existing battle reports. */
   cast?: BattleCastDetails;
+  origin?: 'primary' | 'companion' | 'reflection' | 'environment';
   round: number;
   actor: string;
   skillName: string;
@@ -125,6 +140,7 @@ export interface CombatRuleHook {
     attacker: CombatUnit,
     target: CombatUnit,
     dmg: number,
+    origin?: BattleLog['origin'],
   ): void;
   onTurnEnd?(ctx: CombatContext): void;
 }
@@ -136,6 +152,7 @@ export interface BattleResult {
   winner: string | null;
   totalRounds: number;
   logs: BattleLog[];
+  rngDraws?: number;
 }
 export const EMPTY_COMBAT_RULE_HOOKS: CombatRuleHook[] = [];
 export interface TrainingDummy {

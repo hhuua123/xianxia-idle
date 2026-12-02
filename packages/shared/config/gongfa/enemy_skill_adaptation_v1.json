@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "balanceVersion": "chuanguo-gongfa-v1",
+  "status": "ADOPTED_DESIGN_ADAPTATION_NOT_IMPLEMENTED",
+  "sourceCommit": "61dd3e66336184a5862fb4a7882ef18b763b50b1",
+  "sourceSkillsSha256": "a41e7f0e055b744d61d980b98937779dc0407ae8d04a45ec9d5bcb32ba31c86d",
+  "scope": "Only commerce/guard/iron second legacy skill slot. Preserve all83 attributeV1 enemy stat vectors, all other legacy skills, gates, rewards, maxRounds and player coefficients.",
+  "rows": [
+    {
+      "enemyId": "commerce/guard/iron",
+      "sourceConfigPath": "packages/shared/config/commerce.json",
+      "sourceContext": {
+        "floorId": "jindan",
+        "guardId": "iron"
+      },
+      "originalSkillId": "shell",
+      "originalSkillIndex": 1,
+      "newLegacySkillId": "legacy_npc_iron_shell_gf_v1",
+      "originalDefinition": {
+        "id": "shell",
+        "name": "玄甲护身",
+        "track": "active",
+        "description": "结成护盾，同时减轻受到的伤害。",
+        "lore": "修补古甲的匠人曾将裂纹连成一张灵气行路图。后来传人不必真披重甲，亦可依图把护体灵力结成数层。",
+        "carrierIcon": "manual_book.png",
+        "manualItemId": "book_shell",
+        "statBonuses": {},
+        "spiritCost": 22,
+        "damageCoefficient": 0,
+        "shieldCoefficient": 3.5,
+        "spiritRestore": 0,
+        "duration": 2,
+        "buff": "defense",
+        "damageType": "physical",
+        "kind": "护盾/防御"
+      },
+      "changes": {
+        "shieldCoefficient": {
+          "old": 3.5,
+          "new": 1.25
+        },
+        "defenseReduction": {
+          "old": 0.35,
+          "new": 0.15,
+          "note": "Original value was global battle.defenseBuffReduction; new value belongs only to this NPC skill/buff instance, never change global .35."
+        }
+      },
+      "preserved": {
+        "spiritCost": 22,
+        "damageCoefficient": 0,
+        "spiritRestore": 0,
+        "duration": 2,
+        "buff": "defense",
+        "damageType": "physical",
+        "strictCursor": true,
+        "noCooldown": true
+      },
+      "reason": "New player low-flat/percentage origin and cooldown roster removes repeated legacy heavy_cut4.2. Iron original shell3.5+35% over-suppresses legal foundation green/white rotation. Narrow per-NPC skill variant restores graduation reachability while retaining challenge before graduation.",
+      "implementation": "Create immutable NPC-only variant in legacy resolver. Bind by stable enemy identity and source skill slot/id. Reject granting or equipping the NPC definition on a player. Preserve enemy legacy shield duration/strict cursor semantics; do not route through player20% shield cap.",
+      "evidence": {
+        "before": "balance_validation_final.json tag=iron_before",
+        "adaptedEntry": "balance_validation_final.json tag=iron_adapted_entry",
+        "adaptedGraduation": "balance_validation_final.json tag=iron_adapted_graduation"
+      },
+      "sixSectOrder": [
+        "qingyun",
+        "badao",
+        "yuling",
+        "zhenyue",
+        "xingluo",
+        "yingyue"
+      ],
+      "winsOutOf200": {
+        "before_entry_plus5": [
+          22,
+          21,
+          14,
+          31,
+          36,
+          26
+        ],
+        "after_entry_plus5": [
+          121,
+          136,
+          128,
+          125,
+          139,
+          98
+        ],
+        "after_graduation_plus10": [
+          191,
+          190,
+          199,
+          198,
+          195,
+          195
+        ]
+      }
+    }
+  ],
+  "unchangedChallenge": {
+    "enemyId": "commerce/guard/silver",
+    "decision": "No adaptation. Optional sealed-floor challenge; all six sects reach96%+ reference win rate at Yuan perfect10 +10 gear/purple max/no pets. Earlier peak1 +5 intentionally varies by matchup."
+  }
+}

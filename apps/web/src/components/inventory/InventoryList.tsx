@@ -2,7 +2,7 @@ import { AttributeNumber } from '../game/AttributeNumber';
 import { getEquipmentStatContribution } from '@xianxia/shared';
 import { type Ref } from 'react';
 import {
-  getEquipmentSaleBlock, getGearConfig, getItemConfig, realmGradeName, SKILL_CONFIG, type InventoryEntry,
+  getEquipmentSaleBlock, getGearConfig, getItemConfig, realmGradeName, SKILL_CONFIG, GONGFA_RULES, type InventoryEntry,
 } from '@xianxia/shared';
 import { ItemGrade, ItemGradeFrame, ItemName, GameNumber } from '../game';
 import { qualityName, slotName } from '../../lib/inventoryPresentation';
@@ -47,12 +47,12 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                 </ItemGradeFrame>
                 <span className="inventory-row-name">
                   <span className="inventory-name-line">
-                    <strong title={`${item.name} · ${realmGradeName(item.realmGrade)}`}><ItemName itemId={item.id} /></strong>
+                    <strong title={`${item.name} · ${item.manualTier ? GONGFA_RULES.tiers[item.manualTier].name : realmGradeName(item.realmGrade)}`}><ItemName itemId={item.id} /></strong>
                     {entry.locked && <InventoryLock decorative />}
                   </span>
                   {gear && <small>{slotName(gear.slot)} · #{entry.instanceId}</small>}
                 </span>
-                <span className="inventory-row-quality"><ItemGrade itemId={item.id} /><small>{qualityName(item.quality)}</small></span>
+                <span className="inventory-row-quality"><ItemGrade itemId={item.id} />{!item.manualTier && <small>{qualityName(item.quality)}</small>}</span>
                 {stat ? (
                   <span className="inventory-row-stat">{stat.name} <AttributeNumber value={getEquipmentStatContribution(item.id, entry.enhanceLevel).total[stat.id]!} signed suffix={stat.percent ? ' 个百分点' : ''} /></span>
                 ) : null}

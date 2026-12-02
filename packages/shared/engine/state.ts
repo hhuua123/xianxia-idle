@@ -18,6 +18,7 @@ import { MAP_START_NODE_ID, SECRET_REALM_IDS, type MapProgress } from '../types/
 
 import { INITIAL, getRealmConfig } from './config';
 import { SKILL_CONFIG } from './skillConfig';
+import { GONGFA, SKILL_SYSTEM_VERSION } from './gongfaConfig';
 import {
   EQUIPMENT_SLOT_IDS,
   type EquipmentSlot,
@@ -98,6 +99,16 @@ export function createInitialSectState(): SectState {
 
 export function createInitialSkillsState(): SkillsState {
   return {
+    learned: Object.fromEntries(GONGFA.filter((skill) => skill.sectId === 'common').map(
+      ({ id, manualTier }) => [id, { level: 1, manualTier }],
+    )),
+    originSkillId: 'gf_common_origin',
+    activeSkillIds: ['gf_common_attack'],
+    passiveSkillIds: ['gf_common_defense'],
+  };
+}
+export function createLegacySkillsState(): SkillsState {
+  return {
     learned: Object.fromEntries(
       SKILL_CONFIG.initialLearned.map((id) => [id, { level: 1 }]),
     ),
@@ -151,6 +162,10 @@ export function createInitialNatalArtifact() {
 /** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
   return {
+    skillSystemVersion: SKILL_SYSTEM_VERSION,
+    migrationStudyQiCredit: 0,
+    legacyCodexGrants: {},
+    legacyBookAllowance: {},
     version: 1,
     numericVersion: 2,
     cultivationRoundProgressSec: 0,
@@ -262,6 +277,17 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       activeIds: [...state.companions.activeIds],
     },
     daoCodex: [...state.daoCodex],
+    ...(state.gongfaMigration ? { gongfaMigration: {
+      ...state.gongfaMigration,
+      investments: { ...state.gongfaMigration.investments },
+      pendingBySkill: { ...state.gongfaMigration.pendingBySkill },
+    } } : {}),
+    ...(state.legacyCodexGrants ? { legacyCodexGrants: Object.fromEntries(
+      Object.entries(state.legacyCodexGrants).map(([id, grant]) => [id, { ...grant }]),
+    ) } : {}),
+    ...(state.legacyBookAllowance ? { legacyBookAllowance: Object.fromEntries(
+      Object.entries(state.legacyBookAllowance).map(([id, allowance]) => [id, { ...allowance }]),
+    ) } : {}),
     stamina: { ...state.stamina },
     mapProgress: {
       ...state.mapProgress,

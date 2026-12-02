@@ -1,159 +1,179 @@
 import { validGrowthState } from './growthState';
+import { validSectState } from './sect';
 import type { PlayerState, EquipmentSlot } from '../types/player';
 import { EQUIPMENT_SLOT_IDS } from '../types/player';
 import { clonePlayerState } from './state';
-import { getSkillConfig, getGearConfig, SKILL_CONFIG, SKILLS } from './skillConfig';
+import { getGearConfig } from './skillConfig';
 import { removeItem, validInventoryState, validEquipmentSlots } from './inventory';
 import { rejectAction, succeedAction } from './action';
 import { ITEM_CONFIG } from './itemConfig';
+import { getSpiritArrayLevel } from './spiritRoot';
+import {
+  GONGFA_RULES, SKILL_SYSTEM_VERSION, getGongfa, getGongfaByBook, getGongfaLevel,
+  meetsGongfaRealm, type GongfaCategory, type ManualTier,
+} from './gongfaConfig';
+import { grantGongfa, hasLegacyGongfaEntitlement, isLegacyGongfaBook, legacyBookTarget, validGongfaMigrationState } from './gongfaMigration';
+
 export function getSkillCapacity(state: PlayerState) {
-  return SKILL_CONFIG.capacity[state.realm.realmId];
+  const capacity = GONGFA_RULES.capacities[state.realm.realmId];
+  return { ...capacity, active: capacity.attack, passive: capacity.defense };
 }
+
 export function getPassiveCapacityUsed(state: PlayerState) {
-  return state.skills.passiveSkillIds.reduce(
-    (sum, id) => sum + (getSkillConfig(id)?.capacityCost ?? 0),
-    0,
-  );
+  return state.skills.passiveSkillIds.length;
 }
-/** 验证存档与关键操作共用，防止未学装配、跨轨、重复装配、识海超载与装备双份。 */
+
+export function getLearnedGongfa(state: PlayerState, id: string) {
+  const progress = Object.hasOwn(state.skills.learned, id) && state.skills.learned[id];
+  if (progress && progress.manualTier) return getGongfaLevel(id, progress.manualTier, progress.level);
+}
+
+export function canEquipGongfa(state: PlayerState, id: string, category: GongfaCategory) {
+  const details = getLearnedGongfa(state, id);
+  return !!details && details.skill.category === category &&
+    (details.skill.sectId === 'common' || details.skill.sectId === state.sect.currentSectId) &&
+    meetsGongfaRealm(state.realm.realmId, details.form.realmGate);
+}
+
 export function validLoadoutState(state: PlayerState): boolean {
   try {
-    const s = state.skills,
-      cap = getSkillCapacity(state);
-    if (
-      !s ||
-      !s.learned ||
-      typeof s.learned !== 'object' ||
-      Array.isArray(s.learned) ||
-      !cap ||
-      !validInventoryState(state) ||
-      !validGrowthState(state)
-    )
+    const s = state.skills;
+    const cap = getSkillCapacity(state);
+    if (state.skillSystemVersion !== SKILL_SYSTEM_VERSION || !s?.learned || typeof s.learned !== 'object' ||
+        Array.isArray(s.learned) || !validInventoryState(state) || !validGrowthState(state) ||
+        !validSectState(state.sect) || !validGongfaMigrationState(state))
       return false;
-    if (
-      !Object.entries(s.learned).every(([id, p]) => {
-        const cfg = getSkillConfig(id);
-        return (
-          cfg &&
-          p &&
-          Number.isSafeInteger(p.level) &&
-          p.level >= 1 &&
-          p.level <= SKILL_CONFIG.maxLevel &&
-          (!cfg.sectId ||
-            (cfg.sectId === state.sect.currentSectId &&
-              state.sect.manuals[id]?.level === p.level))
-        );
-      })
-    )
-      return false;
-    if (Object.entries(state.sect.manuals).some(([id, p]) => s.learned[id]?.level !== p.level))
-      return false;
-    const list = (ids: string[], track: string) =>
-      Array.isArray(ids) &&
-      new Set(ids).size === ids.length &&
-      ids.every((id) => getSkillConfig(id)?.track === track && !!s.learned[id]);
-    if (
-      (s.originSkillId !== null &&
-        (!s.learned[s.originSkillId] || getSkillConfig(s.originSkillId)?.track !== 'origin')) ||
-      !list(s.activeSkillIds, 'active') ||
-      s.activeSkillIds.length > cap.active ||
-      !list(s.passiveSkillIds, 'passive') ||
-      getPassiveCapacityUsed(state) > cap.passive
-    )
-      return false;
-    return validEquipmentSlots(state);
+    for (const [id, p] of Object.entries(s.learned)) {
+      const details = p && p.manualTier && getGongfaLevel(id, p.manualTier, p.level);
+      if (!details || !Number.isSafeInteger(p.level) ||
+          (details.skill.sectId !== 'common' &&
+            (details.skill.sectId !== state.sect.currentSectId || state.sect.manuals[id]?.level !== p.level)) ||
+          (p.legacyLocked !== undefined && (p.legacyLocked !== true || p.level !== 1 ||
+            p.manualTier !== details.skill.manualTier || !hasLegacyGongfaEntitlement(state, id))) ||
+          (details.skill.evolution && details.form.tier === 'purple' && !state.daoCodex.includes(`${id}:blue`)) ||
+          (!meetsGongfaRealm(state.realm.realmId, details.form.realmGate) && !p.legacyLocked) ||
+          (p.level === details.form.maxLevel && !state.daoCodex.includes(`${id}:${p.manualTier}`)))
+        return false;
+    }
+    if (Object.keys(state.sect.manuals).some((id) => !Object.hasOwn(s.learned, id))) return false;
+    if (!Array.isArray(state.daoCodex) || new Set(state.daoCodex).size !== state.daoCodex.length ||
+        state.daoCodex.some((entry) => {
+          if (typeof entry !== 'string') return true;
+          const [id, tier, extra] = entry.split(':');
+          const details = getLearnedGongfa(state, id);
+          if (!details || extra !== undefined) return true;
+          return !(details.form.tier === tier && details.row.level === details.form.maxLevel) &&
+            !(tier === 'blue' && details.form.tier === 'purple' && details.skill.evolution);
+        })) return false;
+    const validList = (ids: string[], category: GongfaCategory, max: number) =>
+      Array.isArray(ids) && ids.length <= max && new Set(ids).size === ids.length &&
+      ids.every((id) => canEquipGongfa(state, id, category));
+    return (s.originSkillId === null || canEquipGongfa(state, s.originSkillId, 'origin')) &&
+      validList(s.activeSkillIds, 'attack', cap.attack) &&
+      validList(s.passiveSkillIds, 'defense', cap.defense) && validEquipmentSlots(state);
   } catch {
     return false;
   }
 }
+
 export function learnSkillFromManual(state: PlayerState, itemInstanceId: number) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
-  const entry = state.inventory.find((i) => i.instanceId === itemInstanceId),
-    cfg = entry && SKILLS.find((s) => s.manualItemId === entry.itemId);
-  if (!cfg) return rejectAction(state, 'not_skill_manual');
-  if (cfg.sectId && cfg.sectId !== state.sect.currentSectId)
+  const item = state.inventory.find((entry) => entry.instanceId === itemInstanceId);
+  if (!item) return rejectAction(state, 'item_missing');
+  const old = isLegacyGongfaBook(item.itemId);
+  const target = old ? legacyBookTarget(item.itemId, state.sect.currentSectId) : undefined;
+  const skill = target ? getGongfa(target) : getGongfaByBook(item.itemId);
+  if (!skill) return rejectAction(state, old ? 'skill_sect_required' : 'not_skill_manual');
+  if (skill.sectId !== 'common' && skill.sectId !== state.sect.currentSectId)
     return rejectAction(state, 'skill_sect_required');
-  if (state.skills.learned[cfg.id]) return rejectAction(state, 'skill_already_learned');
+  if (state.skills.learned[skill.id]) return rejectAction(state, 'skill_already_learned');
+  if (!meetsGongfaRealm(state.realm.realmId, skill.forms[0].realmGate)) return rejectAction(state, 'skill_realm_required');
   const removed = removeItem(state, itemInstanceId, 1);
   if (!removed.ok) return removed;
-  const next = removed.nextState;
-  next.skills.learned[cfg.id] = { level: 1 };
-  if (cfg.sectId)
-    next.sect.manuals[cfg.id] = {
-      sectId: cfg.sectId,
-      level: 1,
-      cultivationMicro: 0,
-    };
-  return succeedAction(next, { skillId: cfg.id });
+  grantGongfa(removed.nextState, skill.id);
+  return succeedAction(removed.nextState, { skillId: skill.id, itemId: item.itemId, manualTier: skill.manualTier });
 }
+
 export function getSkillUpgradeCost(state: PlayerState, skillId: string) {
-  const level = state.skills.learned[skillId]?.level;
-  return level && level < SKILL_CONFIG.maxLevel
-    ? SKILL_CONFIG.upgradeQiByLevel[level - 1]
-    : null;
+  return getLearnedGongfa(state, skillId)?.row.upgradeToNextQiCost ?? null;
 }
+
+export function getGongfaPayment(state: PlayerState, cost: number) {
+  const creditSpent = Math.min(state.migrationStudyQiCredit ?? 0, cost);
+  const qiSpent = cost - creditSpent;
+  const poolCapacity = getSpiritArrayLevel(state.spiritArrayLevel).poolCapacity;
+  return { cost, creditSpent, qiSpent, poolCapacity, affordable: qiSpent <= poolCapacity && state.spiritQi >= qiSpent };
+}
+
+function improveGongfa(
+  state: PlayerState, skillId: string, cost: number, level: number, manualTier: ManualTier, contribution = 0,
+) {
+  const { creditSpent, qiSpent, poolCapacity } = getGongfaPayment(state, cost);
+  if (qiSpent > poolCapacity) return rejectAction(state, 'skill_spirit_pool_required');
+  if (!Number.isSafeInteger(state.spiritQi) || state.spiritQi < qiSpent) return rejectAction(state, 'insufficient_qi');
+  if (state.sect.contribution < contribution) return rejectAction(state, 'insufficient_currency');
+  const next = clonePlayerState(state);
+  next.spiritQi -= qiSpent;
+  next.migrationStudyQiCredit = next.migrationStudyQiCredit! - creditSpent;
+  next.sect.contribution -= contribution;
+  next.skills.learned[skillId] = { level, manualTier };
+  const mirror = next.sect.manuals[skillId];
+  if (mirror) mirror.level = level;
+  const collection = `${skillId}:${manualTier}`;
+  if (level === getGongfaLevel(skillId, manualTier, level)!.form.maxLevel && !next.daoCodex.includes(collection))
+    next.daoCodex.push(collection);
+  return succeedAction(next, { skillId, level, manualTier, qiSpent, creditSpent, contributionSpent: contribution });
+}
+
 export function upgradeSkill(state: PlayerState, skillId: string) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
-  const cost = getSkillUpgradeCost(state, skillId);
-  if (cost === null) return rejectAction(state, 'skill_unlearned_or_max');
-  if (!Number.isSafeInteger(state.spiritQi) || state.spiritQi < cost)
-    return rejectAction(state, 'insufficient_qi');
-  const next = clonePlayerState(state);
-  next.spiritQi -= cost;
-  next.skills.learned[skillId].level++;
-  if (
-    next.skills.learned[skillId].level === SKILL_CONFIG.maxLevel &&
-    !next.daoCodex.includes(skillId)
-  )
-    next.daoCodex.push(skillId);
-  if (next.sect.manuals[skillId])
-    next.sect.manuals[skillId].level = next.skills.learned[skillId].level;
-  return succeedAction(next, {
-    skillId,
-    level: next.skills.learned[skillId].level,
-    qiSpent: cost,
-  });
+  const details = getLearnedGongfa(state, skillId);
+  if (!details || details.row.upgradeToNextQiCost === null) return rejectAction(state, 'skill_unlearned_or_max');
+  if (!meetsGongfaRealm(state.realm.realmId, details.form.realmGate)) return rejectAction(state, 'skill_realm_required');
+  return improveGongfa(state, skillId, details.row.upgradeToNextQiCost, details.row.level + 1, details.form.tier);
 }
+
+export function evolveGongfa(state: PlayerState, skillId: string) {
+  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
+  const details = getLearnedGongfa(state, skillId);
+  const evolution = details?.skill.evolution;
+  if (!details || !evolution || details.form.tier !== evolution.requiredTier || details.row.level !== evolution.requiredLevel)
+    return rejectAction(state, 'skill_evolution_required');
+  if (!meetsGongfaRealm(state.realm.realmId, evolution.realmGate)) return rejectAction(state, 'skill_realm_required');
+  return improveGongfa(state, skillId, evolution.spiritQi, evolution.targetLevel, evolution.targetTier, evolution.contribution);
+}
+
 export function equipOriginSkill(state: PlayerState, skillId: string | null) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
-  if (
-    skillId !== null &&
-    (!state.skills.learned[skillId] || getSkillConfig(skillId)?.track !== 'origin')
-  )
+  if (skillId !== null && !canEquipGongfa(state, skillId, 'origin'))
     return rejectAction(state, 'skill_not_learned');
   const next = clonePlayerState(state);
   next.skills.originSkillId = skillId;
   return succeedAction(next, { skillId });
 }
+
 export function setActiveSkillOrder(state: PlayerState, orderedIds: string[]) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
-  if (
-    !Array.isArray(orderedIds) ||
-    orderedIds.length > getSkillCapacity(state).active ||
-    new Set(orderedIds).size !== orderedIds.length ||
-    orderedIds.some((id) => !state.skills.learned[id] || getSkillConfig(id)?.track !== 'active')
-  )
+  if (!Array.isArray(orderedIds) || orderedIds.length > getSkillCapacity(state).attack ||
+      new Set(orderedIds).size !== orderedIds.length || orderedIds.some((id) => !canEquipGongfa(state, id, 'attack')))
     return rejectAction(state, 'invalid_skill_order');
   const next = clonePlayerState(state);
   next.skills.activeSkillIds = [...orderedIds];
   return succeedAction(next, { orderedIds: [...orderedIds] });
 }
+
 export function togglePassiveSkill(state: PlayerState, skillId: string) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
-  const cfg = getSkillConfig(skillId);
-  if (!cfg || cfg.track !== 'passive' || !state.skills.learned[skillId])
-    return rejectAction(state, 'skill_not_learned');
-  const next = clonePlayerState(state),
-    equipped = next.skills.passiveSkillIds.includes(skillId);
-  if (equipped)
-    next.skills.passiveSkillIds = next.skills.passiveSkillIds.filter((id) => id !== skillId);
-  else {
-    if (getPassiveCapacityUsed(state) + cfg.capacityCost! > getSkillCapacity(state).passive)
-      return rejectAction(state, 'passive_capacity_full');
-    next.skills.passiveSkillIds.push(skillId);
-  }
+  if (!canEquipGongfa(state, skillId, 'defense')) return rejectAction(state, 'skill_not_learned');
+  const equipped = state.skills.passiveSkillIds.includes(skillId);
+  if (!equipped && getPassiveCapacityUsed(state) >= getSkillCapacity(state).defense)
+    return rejectAction(state, 'passive_capacity_full');
+  const next = clonePlayerState(state);
+  next.skills.passiveSkillIds = equipped ? next.skills.passiveSkillIds.filter((id) => id !== skillId)
+    : [...next.skills.passiveSkillIds, skillId].sort();
   return succeedAction(next, { skillId, equipped: !equipped });
 }
+
 export function equipGear(state: PlayerState, itemInstanceId: number) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
   const item = state.inventory.find((i) => i.instanceId === itemInstanceId),

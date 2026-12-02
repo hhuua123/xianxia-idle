@@ -198,7 +198,7 @@ test('真实 Fastify：免费测定和非首项培养只在权威确认后进入
   await expect(auth).not.toBeVisible();
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
   await navigateTo(page,'灵根');
-  const free=page.waitForResponse((r)=>r.url().endsWith('/api/sync') && r.request().postDataJSON().actions.some((a:{kind:string})=>a.kind==='testRoots'));
+  const free=page.waitForResponse((r)=>r.url().endsWith('/api/sync/gongfa-v1') && r.request().postDataJSON().actions.some((a:{kind:string})=>a.kind==='testRoots'));
   await button(page,'免费测灵根').click();
   const freeResponse=await free;
   expect(freeResponse.status()).toBe(200);
@@ -218,7 +218,7 @@ test('真实 Fastify：免费测定和非首项培养只在权威确认后进入
   let release!:()=>void;
   const hold=new Promise<void>((resolve)=>{release=resolve;});
   const payloads:unknown[]=[];
-  await page.route('**/api/sync',async(route)=>{
+  await page.route('**/api/sync/gongfa-v1',async(route)=>{
     const payload=route.request().postDataJSON();
     if(!payload.actions.some((a:{kind:string})=>a.kind==='upgradeRoot')) return route.continue();
     payloads.push(payload);
@@ -232,11 +232,11 @@ test('真实 Fastify：免费测定和非首项培养只在权威确认后进入
   await button(page,'返回大厅').click();
   await navigateTo(page,'灵根');
   await expect(page.getByRole('status').filter({hasText:'待同步'})).toBeVisible();
-  const finish=page.waitForResponse((r)=>r.url().endsWith('/api/sync') && r.request().postDataJSON().actions.length===2);
+  const finish=page.waitForResponse((r)=>r.url().endsWith('/api/sync/gongfa-v1') && r.request().postDataJSON().actions.length===2);
   release();
   const confirmed=await finish;
   expect(confirmed.status()).toBe(200);
-  expect(payloads).toEqual([{baseVersion:tested.version,clientNumericVersion:3,clientCultivationRulesVersion:2,clientAttributeRulesVersion:1,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
+  expect(payloads).toEqual([{baseVersion:tested.version,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
   const server=await confirmed.json();
   expect(server.actionResults[1]).toMatchObject({element,stageBefore:0,stageAfter:1,qiCost:26});
   await expect(page.getByRole('heading',{name:'✓ 觉醒完成'})).toBeVisible();

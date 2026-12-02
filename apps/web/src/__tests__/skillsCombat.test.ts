@@ -6,7 +6,7 @@ import {
   upgradeSkill,
   equipGear,
   computeCombatStats,
-  SKILL_CONFIG,
+  SKILL_CONFIG, createLegacySkillsState, type PlayerState,
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import {
@@ -17,6 +17,10 @@ import {
   LOCAL_SAVE_KEY,
 } from '../stores/localSave';
 const now = 1800000000000;
+function asLegacy(p = createInitialPlayerState()): PlayerState {
+  const { skillSystemVersion, migrationStudyQiCredit, legacyCodexGrants, legacyBookAllowance, ...old } = p;
+  return { ...old, skills: createLegacySkillsState() };
+}
 beforeEach(() => {
   vi.spyOn(Date, 'now').mockReturnValue(now);
   localStorage.clear();
@@ -30,8 +34,8 @@ it('schema3真实旧结构迁移装备/三轨，继承宗门心法重数，备�
   p.realm.realmId = 'qi';
   p.spiritQi = 1000;
   p = joinSect(p, 'qingyun').nextState;
-  p.sect.manuals.manual_qingyun.level = 4;
-  p.sect.manuals.manual_qingyun.cultivationMicro = 123;
+  p = asLegacy(p);
+  p.sect.manuals = {manual_qingyun: {sectId: 'qingyun', level: 4, cultivationMicro: 123}};
   const { skills, equipmentSlots, ...old } = p;
   const raw = JSON.stringify({
     schemaVersion: 3,
@@ -44,9 +48,9 @@ it('schema3真实旧结构迁移装备/三轨，继承宗门心法重数，备�
   useGameStore.getState().initialize();
   const s = useGameStore.getState();
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v4`)).toBe(raw);
-  expect(s.player.skills.learned.manual_qingyun.level).toBe(4);
-  expect(s.player.skills.originSkillId).toBe('manual_qingyun');
-  expect(s.player.sect.manuals.manual_qingyun.cultivationMicro).toBe(123);
+  expect(s.player.skills.learned.gf_qingyun_origin_green.level).toBe(1);
+  expect(s.player.skills.originSkillId).toBe('gf_qingyun_origin_green');
+  expect(s.player.migrationStudyQiCredit).toBe(560);
   expect(Object.values(s.player.equipmentSlots).every((s) => s === null)).toBe(true);
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
   useGameStore.setState({ booted: false });
@@ -55,7 +59,7 @@ it('schema3真实旧结构迁移装备/三轨，继承宗门心法重数，备�
   expect(useGameStore.getState().pendingMs).toBe(123);
 });
 it.each([1, 2])('schema%s真旧档迁移保留资源与赠礼保护，可继续学习装备', (schemaVersion) => {
-  const p = createInitialPlayerState();
+  const p = asLegacy();
   p.spiritQi = 500;
   const { skills, equipmentSlots, inventory, inventoryNextId, sect, ...phase1 } = p;
   const { welcomeGiftClaimed, ...oldSect } = sect;
@@ -75,22 +79,25 @@ it.each([1, 2])('schema%s真旧档迁移保留资源与赠礼保护，可继续�
   const loaded = readLocalSave();
   expect(loaded.error).toBeUndefined();
   expect(loaded.save!.player.spiritQi).toBe(500);
-  expect(loaded.save!.player.skills.learned.manual_breath.level).toBe(1);
+  expect(loaded.save!.player.skills.learned.gf_common_origin.level).toBe(1);
   expect(loaded.save!.player.sect.welcomeGiftClaimed).toEqual([]);
 });
 it('装备、学习、升重、出战顺序与被动通过关键操作保存，刷新属性一致且无重复实例', () => {
   let p = createInitialPlayerState();
+  p.realm.realmId = 'foundation';
+  p = joinSect(p, 'qingyun').nextState;
   p.spiritQi = 500;
-  for (const id of ['gift_sword', 'book_blaze', 'book_focus', 'book_iron_body'])
+  const gift = p.inventory[0].instanceId;
+  for (const id of ['book_gf_qingyun_attack_green', 'book_gf_qingyun_defense_green'])
     p = addItem(p, id).nextState;
   useGameStore.setState({ player: p });
   const s = useGameStore.getState();
-  s.skillAction({ type: 'gear', instanceId: p.inventory[0].instanceId });
+  s.skillAction({ type: 'gear', instanceId: gift });
   for (const i of p.inventory.slice(1))
     expect(s.skillAction({ type: 'learn', instanceId: i.instanceId }).ok).toBe(true);
-  expect(s.skillAction({ type: 'order', ids: ['focus', 'blaze'] }).ok).toBe(true);
-  expect(s.skillAction({ type: 'passive', skillId: 'iron_body' }).ok).toBe(true);
-  expect(s.skillAction({ type: 'upgrade', skillId: 'manual_breath' }).ok).toBe(true);
+  expect(s.skillAction({ type: 'order', ids: ['gf_qingyun_attack_green', 'gf_qingyun_attack_white'] }).ok).toBe(true);
+  expect(s.skillAction({ type: 'passive', skillId: 'gf_qingyun_defense_green' }).ok).toBe(true);
+  expect(s.skillAction({ type: 'upgrade', skillId: 'gf_common_origin' }).ok).toBe(true);
   const before = useGameStore.getState().player;
   expect(before.inventory).toHaveLength(0);
   expect(validLocalPlayer(before)).toBe(true);
@@ -160,10 +167,11 @@ it('重置只清数据：动作函数引用保持不变，重置后仍可学习�
   expect(after.setNeishiPanel).toBe(before.setNeishiPanel);
   expect(after.skillAction).toBe(before.skillAction);
   expect(after.neishiPanel).toBe('gear');
-  const p = addItem(after.player, 'book_focus').nextState;
+  const eligible = {...after.player, realm: {...after.player.realm, realmId: 'qi' as const}};
+  const p = addItem(joinSect(eligible, 'qingyun').nextState, 'book_gf_qingyun_attack_green').nextState;
   useGameStore.setState({ player: p });
-  expect(after.skillAction({ type: 'learn', instanceId: p.inventory[0].instanceId }).ok).toBe(
+  expect(after.skillAction({ type: 'learn', instanceId: p.inventory.at(-1)!.instanceId }).ok).toBe(
     true,
   );
-  expect(readLocalSave().save?.player.skills.learned.focus.level).toBe(1);
+  expect(readLocalSave().save?.player.skills.learned.gf_qingyun_attack_green.level).toBe(1);
 });

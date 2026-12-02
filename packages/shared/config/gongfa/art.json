@@ -1,0 +1,1262 @@
+[
+  {
+    "skillId": "gf_common_origin",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_common_origin.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 55934,
+        "sha256": "8349696a03ef2c18adf29f32998dc399d452691c300bd207e68a9509dcde9ec6"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_common_origin.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5200,
+        "sha256": "c5c2958c802218bf8034c1f4ca0a83cc99876139894b6f35316aa9ee28b3cf68"
+      }
+    }
+  },
+  {
+    "skillId": "gf_common_attack",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_common_attack.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 48508,
+        "sha256": "e939119c258cfd82f461201ba8748d5c2cd0f4b9d990f88344ebde48b1c59f11"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_common_attack.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4300,
+        "sha256": "102c3dbf5fec1339ba9b82adc7f4f3a0c5fde1c5067ab582b576b0fabcd40796"
+      }
+    }
+  },
+  {
+    "skillId": "gf_common_defense",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_common_defense.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 53478,
+        "sha256": "d61b96ed432db7883d2f3ed9977c8fe345223770197d3901729e898f113bd500"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_common_defense.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4902,
+        "sha256": "d6871da6d084533105f45eaa786cf63f6b3d523f691157fe4a63489f12a6fb22"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_origin_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_origin_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 51990,
+        "sha256": "93bc9494570f5976287e46b116f305895f8286e4e67c32c3153ad43be60d1d60"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_origin_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4948,
+        "sha256": "42adcb3c72827b89225b0977c4b0a5f0a09406bc584514114fc5858b653cd25a"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_origin_blue",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_origin_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 62496,
+        "sha256": "2dc9874d89f726b41bd1596362d2b947222eee306139d8aabb9ed9d4ad789102"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_origin_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5814,
+        "sha256": "14059e409ef7876b47f8550b7d4f931c96fb2231f03023d50026d4fa25df59b9"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_origin_purple",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_origin_purple.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 59114,
+        "sha256": "25e7e163940519505cf74c915471bf1c44e040298d0975b81e8a639db941bee0"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_origin_purple.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5760,
+        "sha256": "e0e04d051bff6fd4789439f54be36a2824131875bf1491e8102a26eec7eab902"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_attack_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_attack_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 44854,
+        "sha256": "dc3a9e1f6612199973eeab5c15a19447f2d7d67a8fa0f0b97d44f19f43285915"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_attack_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4278,
+        "sha256": "23643fc39dda541b26e5c75d93981f31c3040cf7b175f444f9412862c77055f1"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_attack_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_attack_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 33764,
+        "sha256": "60459e7f661ab5417b1d5c949948b00bda922826ecfe5b20a92d8b2a8860a7a6"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_attack_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3436,
+        "sha256": "b0b02b1d6b8ea54d5001fcfdb0202fb67e9796f8de56b1a7fbe307c8e994cf26"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_attack_blue_a",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_attack_blue_a.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 35746,
+        "sha256": "ee4260c3df3224c367cc77251546d14731da77e7b3bcbb9c569dfa2a19992ada"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_attack_blue_a.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3402,
+        "sha256": "b5deb6c9bd4a5683c56b228fca382d6c6db737aba97f8cff4dc83a402b42b632"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_attack_blue_b",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_attack_blue_b.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 28822,
+        "sha256": "55404c55a173fced4dab87c58bb3efab3e097f640424a3a335a05138dd29e410"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_attack_blue_b.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3064,
+        "sha256": "f2bd2f9b9cef9304fb53f2caadc8aa1e9ea36037dd9f67388a4a8c73627063e0"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_defense_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_defense_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 25978,
+        "sha256": "c68def7d9b38f8e58d610a90c03f4d253de8622d000d940c2aeee385b2339655"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_defense_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2776,
+        "sha256": "79c273d17998bd877df2217a76f7b7d42628cf566721c2388a2837050380218a"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_defense_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_defense_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 29394,
+        "sha256": "70cc3540f78fadfad2707bce8bc585bef60c273ffb39f601fefc757f6e8a799a"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_defense_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3374,
+        "sha256": "822f0fe0299b10a111f09c6720cfd4f00f8b564c52505fc10016ce3cf7de9ca4"
+      }
+    }
+  },
+  {
+    "skillId": "gf_qingyun_defense_blue",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_qingyun_defense_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 28434,
+        "sha256": "f96df9965acdd5ca842043fa97b5a226c73e870e922ac0e0ff8bf9f9203e9099"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_qingyun_defense_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2930,
+        "sha256": "c24a8e00656ad3eb3b6f6c800195df9fb6bcc3103d982d69a542218cb66ce052"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_origin_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_origin_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 31556,
+        "sha256": "d888d9a5b06f4772dda29b0540691135baf9900db42ee4b8aa0e13d226c7c1f7"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_origin_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2976,
+        "sha256": "64f26473dc6a599512fd336b7fd9abf0a10b427d35912d07a5a96d9981750ad9"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_origin_blue",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_origin_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 45504,
+        "sha256": "20647a39802282ab71cffc929af48e110e16530a4a437f4718b61fc699ab7fb4"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_origin_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4042,
+        "sha256": "3cac95816952563141d60aeb5c2f4da9fb30b7b3e3caaca3a981e9561a6a975c"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_origin_purple",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_origin_purple.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 32762,
+        "sha256": "b221adcf1ef97e82b22f83356833723f76fbe27e92f5fb2a49821f9c55253f47"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_origin_purple.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3258,
+        "sha256": "0d9b2f520d9090a019382c3be6a374ecfec28e38ac6c3d652aeb115187c8b1e7"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_attack_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_attack_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 36252,
+        "sha256": "17065808dbf000d12ed8d78684f1d680a309e72c0af1578abd63f40b8d6b0b77"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_attack_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3352,
+        "sha256": "2f407ec5ad5bfef2a369015aa0da6220ce5660ca6e7b696ed42ad87c9c1d8efd"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_attack_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_attack_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 33360,
+        "sha256": "89f79cf365b3c4560e72a4e4ed3433fcfe84a01c325cfe939cb81d9f078ca201"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_attack_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3092,
+        "sha256": "c8ba7e66c7761f40fdf51698faea8e6315f5a7f01045ddc6eb4249b273c8dcc0"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_attack_blue_a",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_attack_blue_a.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 46340,
+        "sha256": "41fba545e45489ed6ee278f41c9fbe7773199a6475ed8eae0e2cb1214da07776"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_attack_blue_a.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3924,
+        "sha256": "53e44e68cbae0024a0de02f9c59c8c8ac93e125c82c00b1a0dc5cd1f87afaf44"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_attack_blue_b",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_attack_blue_b.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 27308,
+        "sha256": "2ac3d2c3bcaeb6bfb4e850a4e46e686f99123244dc79f7873f98beb2d107fab1"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_attack_blue_b.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2680,
+        "sha256": "75f17ff6bf2b016f2f67dd774b2cac6a9b08b4da55e729a1f4ec242a334fbba1"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_defense_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_defense_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 44898,
+        "sha256": "4863a573be17b96acea5047d0ea473d14afe695fb406056aa1dcfb1261ba09a7"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_defense_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3942,
+        "sha256": "2c2e51561d751b3e7608f7d0968b17940829fc4b89c7a37ce8d2f475be248ae9"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_defense_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_defense_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 46104,
+        "sha256": "447fa6327772e32a421f4ce8540107dcd5e73449c1a97baef641ea03d6bec168"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_defense_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4026,
+        "sha256": "741e78a73acda1307df52774222f1721b83713b37daca7a322bfaaa0d0f60136"
+      }
+    }
+  },
+  {
+    "skillId": "gf_badao_defense_blue",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_badao_defense_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 44214,
+        "sha256": "4ea21ade4c256e4cf2ec430dd07f21d62331838668c9b1e6216b4bafc3bc254d"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_badao_defense_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4000,
+        "sha256": "4b85490cedab26081076e351336d7656e24d6ce94a67abaf4589e773df736e4b"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_origin_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_origin_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 33734,
+        "sha256": "a9f148e1b124feb27d31baf3d86a37c8c6bb20977d2051c080ff2cd2d51afc30"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_origin_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3522,
+        "sha256": "adff7b2b10f33c00d726cbc77cadae903c952e5681f55b7474c7a9c7d5251cf2"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_origin_blue",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_origin_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 79850,
+        "sha256": "740fb48dfc953849c1b30332a85c43b5569fc9a12c49c225f4700b9425db7e56"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_origin_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7150,
+        "sha256": "1332fe3c041cc84494c2f88da9ed4f8d58efae0eda685eda5504e77d384d1da1"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_origin_purple",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_origin_purple.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 70464,
+        "sha256": "5847c5b4d3213b1359693f2d8ffd01c5907b26e29a009e25c721d56c6419a8d2"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_origin_purple.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 6220,
+        "sha256": "69c90e8cc4c28579e3d5a968bc6f8e19fb1021da991715865a787a847eaba25c"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_attack_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_attack_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 48890,
+        "sha256": "6740b9c5b3d7f29dee15fe61de68e541664b110260e5b0badabcf16ece546dc0"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_attack_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5026,
+        "sha256": "c77292d112456d122ec5c8ec6aec94c5d74a26758b829848dbbc466593fe0a34"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_attack_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_attack_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42188,
+        "sha256": "c80c27ca290ae3274e25b57dc585afa379502d4300420947f22fb6663d59a13c"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_attack_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4506,
+        "sha256": "27e2d5de6216fa5f4406aecbff4537d61bb8989a723eba4d1cd2a155b6b174fc"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_attack_blue_a",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_attack_blue_a.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 60360,
+        "sha256": "18a6953906be507d9fb20cda48aa63e41123abb5eb6ddb722d710ba0df40a902"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_attack_blue_a.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5240,
+        "sha256": "6e0397a2c379fea99d4de247b67f3bb6878e4839a177caa4e819bbfdceb5cd74"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_attack_blue_b",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_attack_blue_b.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 22590,
+        "sha256": "d418e7c5af825a45d8aafeb843120517be6f4ce7f4b94afc9b7600950ab05448"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_attack_blue_b.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2360,
+        "sha256": "8a0363b4829d4c85bf79bdb6f3bea610a2e4baf477bfc885e096ad823bac525e"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_defense_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_defense_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42756,
+        "sha256": "bb174e9176c7b472831ce0deca009d5da771e78b8d8c756e170b7a7731856bcd"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_defense_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4124,
+        "sha256": "f4723ffd6702f8a833cc50494a339e3e187b2a50d08b737dd3161ad61eca1913"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_defense_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_defense_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 39508,
+        "sha256": "53a06a296c2a0db5c7e08b6046be2ed98445211a526c36a91ff83a3000a5f6b9"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_defense_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3840,
+        "sha256": "b81a69570df3414cfa4ca8b6d85c532a3ea08101e7b82ac847bc233a0db6562a"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yuling_defense_blue",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yuling_defense_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42884,
+        "sha256": "28f7fc2d0dbdf72545e9db524b95fbb9edbe4c3ed522bda50d2c0ab26a89a841"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yuling_defense_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3992,
+        "sha256": "45a936393233da6e3cc2117fce398f3c4b592adf8521d19cf08673fedf68ca64"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_origin_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_origin_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 37360,
+        "sha256": "804e8bb8114c18c9da0fdc517d407ff1d515d62a1e4bef38a786e38d3903cbe7"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_origin_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3544,
+        "sha256": "b03dce3cc951c5250e84a6e0be8a177babb8b4eb671d914dcd1df2604af0558c"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_origin_blue",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_origin_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 41368,
+        "sha256": "ef936e283aca88c677bdf3ce80e60d473861a264d1f2f19d162475c1ded27f70"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_origin_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3670,
+        "sha256": "35cb4800ac34afabf6ac9319933573dabf03f5bbf43f27f1a8927fcab0eae9bd"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_origin_purple",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_origin_purple.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 40110,
+        "sha256": "5e8dc57751684c5ef2c6ba431988359973a9067b09e5a3666690f63825538aff"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_origin_purple.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3568,
+        "sha256": "35a7f6df8beb0ed412798d6f67dd16998be794f9f451c660af046368ec76df0d"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_attack_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_attack_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 37088,
+        "sha256": "d26388bc5a7987b37b13a4fc3592cb8b9f38f246c2606a96e1aa345fdb55c21a"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_attack_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3374,
+        "sha256": "ba9e67835cd2f4f1450209f104edac1ba4c2ce1e5403c089e5f6be256553c9d1"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_attack_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_attack_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 36868,
+        "sha256": "93686fa14565e1dddb6b72f14e5ed96ced4a8172491f39db20792d89b652df40"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_attack_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3254,
+        "sha256": "be45174c4fa51aeab24772ddbb47f28323c64ba46c03fe36ddbab627ac7c0b64"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_attack_blue_a",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_attack_blue_a.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42586,
+        "sha256": "8d2fd82632e9df8f9abe8e902376150f502ea543ee7d2fbc0c0575dd5d287f99"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_attack_blue_a.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3648,
+        "sha256": "1db278b6aef26ef793fe7433dcbc72b032a61fbcc6d39cc188bc404f5b46ed21"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_attack_blue_b",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_attack_blue_b.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 33972,
+        "sha256": "8208400a55749cbfaa51eba126c75c8294064aeb2d4bb22a44efe07f8f124bfa"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_attack_blue_b.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3254,
+        "sha256": "c4b1f07973276a338d05f5e3e9bdd9c9f559882a7284f36a19ccd140406440f4"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_defense_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_defense_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 38828,
+        "sha256": "d37a8bd9bc9145aa843f83555bae50f07cdb0b24a2390883cdf2afacfef8c070"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_defense_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3474,
+        "sha256": "a5da972e5374092ca22189bb45e0d22ee0c6afbafdfbe72f1fd848191b1e7dff"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_defense_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_defense_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42484,
+        "sha256": "9f7afcba294fc43d7e5f0bf7eae772eb7df12643701744c1617664235eaf144a"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_defense_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3562,
+        "sha256": "ac8d43ad52168bbe3eb17e0d7e678f4c2f8baefda6812291e0f09bbe9b40889e"
+      }
+    }
+  },
+  {
+    "skillId": "gf_zhenyue_defense_blue",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_zhenyue_defense_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 37120,
+        "sha256": "a383b44253a6d28a043c1d84e11ff3d53cc8c9a993ac9a7349dc83e8d605a41a"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_zhenyue_defense_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3280,
+        "sha256": "52ef9a091ceffb9c6b5fd8c7ebe33c0d3eb86116649ec95020b51924dc9db4b3"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_origin_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_origin_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42810,
+        "sha256": "976e3baba366c76bdfde05de2a084e3cfa11f52dc694839f54e1595120c34cf9"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_origin_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4430,
+        "sha256": "facd0d28ab9b8794c51fa6b36825dab7f7a54783c008c3b0ddcb04576b216e8e"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_origin_blue",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_origin_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 53624,
+        "sha256": "7567c58e3d052ffb17239dd4d9befbc4b98c7deaf7d15a4845af4142f318ab43"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_origin_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5300,
+        "sha256": "2547c484d43a03cd27d21b8641c390750479381558c891bd227b10ecb79dedde"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_origin_purple",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_origin_purple.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 62926,
+        "sha256": "640044289b4b2d48ea8e7f959e2e7cd55595c0ff2c15340c0887bcec433ca4e6"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_origin_purple.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5550,
+        "sha256": "d17a9cbfe2390fde8e25fec170f6331908d51682ac74aa77aa6340c440112d18"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_attack_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_attack_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 37068,
+        "sha256": "7e5a5f4d2c0be95064d63418580e0357ba9ffbc308fb974d2fb0324523f6a316"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_attack_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3638,
+        "sha256": "a1c22b8501344841c0a659b46855dc3e13481f04da37fc33f30d3bcab8b8742a"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_attack_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_attack_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 54144,
+        "sha256": "ca2314f4a570e4f15bea2240f2e4960964af6f579afbcf5d8b41f812a3525e63"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_attack_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5466,
+        "sha256": "a0a4e86dd5d09a25fd65e618765706a965a7e8f988c3231158c239cc6de0b56f"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_attack_blue_a",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_attack_blue_a.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 55746,
+        "sha256": "04c5db514b181840f484d7be5c018a09ffee7ade4aea375726793549e5d46936"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_attack_blue_a.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5188,
+        "sha256": "e450f5aaef965af13a1330f1d755a6a4b1e026b07d7a865d870d38b56dffe40a"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_attack_blue_b",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_attack_blue_b.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42766,
+        "sha256": "10e359ae1201c5c893e1a6f7e64c757c83aba21872e102a20d559cb4a4b860dd"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_attack_blue_b.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4250,
+        "sha256": "24d1c63736256a04b25ecd83aac703f1bae83dbb75e2963d9cf1d239c2d2374c"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_defense_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_defense_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 42796,
+        "sha256": "2c4329aa59bf1861eb0f74b3e285108868dee9e7b985b7b92faed17242a0d9ec"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_defense_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4114,
+        "sha256": "15ec01b07384db2669c7c3d27d74220eb8ee531617134f441a3bd0594877932a"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_defense_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_defense_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 41846,
+        "sha256": "3c0bf4649ca0c3bfe630c4e94a390246649d13aeb14c6d7cd767c301816cc17e"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_defense_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 4078,
+        "sha256": "bfbdd7625e58b564f3d85d917b05bbcd026fd9843623dded897d06bab0273be1"
+      }
+    }
+  },
+  {
+    "skillId": "gf_xingluo_defense_blue",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_xingluo_defense_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 58278,
+        "sha256": "a4eb8bc4d69b62455980a9a47b09bb81752c401205d3e5c30ef282b3f93279ca"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_xingluo_defense_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5436,
+        "sha256": "d94a3024dfa8b72f957fd1f577796c60714cccd268248b391f6d7857896ab1a3"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_origin_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_origin_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 39600,
+        "sha256": "813d995a41ed4675a3dcc61241c7febb610b264853a9bb4ad0807f968d6b5993"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_origin_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3904,
+        "sha256": "1e6e4a216e4b749023b16f469cfd0f8ed4694103b3bee8c03836378ce46bbae1"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_origin_blue",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_origin_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 54446,
+        "sha256": "6054a171043d6633580888e84def4599e6a51e071dd1282532c45e9d76f90b96"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_origin_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5304,
+        "sha256": "607f134f4c0125cd83ff93a0a9b868a7e43f7c6651e99ab0914ed4bb783887fa"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_origin_purple",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_origin_purple.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 22218,
+        "sha256": "1a52f70bcb028da0ba0359489814b9c0a29edf82c71ac4529c263120f31e52b6"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_origin_purple.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2396,
+        "sha256": "5e8326c8032973b20870fef9f90a8dab646c28dbeea58cbea29add0c30587ba0"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_attack_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_attack_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 20458,
+        "sha256": "21a0014c2fd0b4656f3c55f0643fb074011b93e323854d84747b22476ff7154b"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_attack_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2374,
+        "sha256": "c870d87134273e50bfe2ad50f3464164a1df32affbc98bd4b98c5ae6202faebb"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_attack_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_attack_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 22474,
+        "sha256": "c820e78ee9d3cadbcdb7c79b40872fad2289775e199c5198f3444e8a0579fde6"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_attack_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2304,
+        "sha256": "80b5641bbc25ad34517d39a008b9476fda1bd5d83c313d2f193ae1981b73c305"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_attack_blue_a",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_attack_blue_a.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 28244,
+        "sha256": "857cfe410d05e8ceba792f9df3bfd44516a065f66852acdc453761751ba81321"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_attack_blue_a.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2778,
+        "sha256": "6f4f4ad888398cd36b2e3c2d8d9d052b2911422a95a7ad247c57b41d91fbfa73"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_attack_blue_b",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_attack_blue_b.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 34802,
+        "sha256": "8fef0931a1facb435cea3277423234fee44f96a5624ae3d68fe04c6ae7f0fe2c"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_attack_blue_b.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3438,
+        "sha256": "c8b233e730b848e4ed98a4c273b69203448acca1866017220470b3a98ea365b5"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_defense_white",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_defense_white.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 27656,
+        "sha256": "c779a7cdb337442c0976310492b6dcd976840ced8635bdc79c9ab11ddf5f3a7f"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_defense_white.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2824,
+        "sha256": "80e26d4a58014e64600f045b6fd04a5b16b2917c04fd2a9b1d52ca3e79664c0c"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_defense_green",
+    "evolutionReusesArtwork": false,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_defense_green.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 30110,
+        "sha256": "a837aaf6d99d1d7fcecf53a06a147ced9a7ce0b460a21a7e9c41fb12c55c6b42"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_defense_green.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 3222,
+        "sha256": "e2ee917f24bbe00aac473d29d017c2111df8f4f45e7e0419bfa121d4db232ed9"
+      }
+    }
+  },
+  {
+    "skillId": "gf_yingyue_defense_blue",
+    "evolutionReusesArtwork": true,
+    "variants": {
+      "main": {
+        "path": "assets/gongfa/gf_yingyue_defense_blue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 31218,
+        "sha256": "a9e05a5150b31607e3dffd86b146d7e2ec073cd2a358a5f88537d7768c349da5"
+      },
+      "thumb": {
+        "path": "assets/gongfa/thumbs/gf_yingyue_defense_blue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 2936,
+        "sha256": "e9b7222f241f1a083166934cc5506ac24ef585e32a85a31596da16c5b9c7f586"
+      }
+    }
+  }
+]

@@ -70,7 +70,6 @@
   border-radius: 0.25rem;
 }
 .gongfa-surface > h2,
-.gongfa-detail-body > h2,
 .gongfa-line h2 {
   font-size: 1.12rem;
   font-weight: 650;
@@ -104,10 +103,7 @@
   background: color-mix(in srgb, var(--gongfa-accent) 13%, var(--bg-card));
 }
 .gongfa-learned-title,
-.gongfa-overview h3,
-.gongfa-detail-body > h2,
-.gongfa-origin-stage h2,
-.gongfa-skill-name {
+.gongfa-origin-stage h2 {
   font-family: var(--font-realm);
   font-weight: 650;
 }
@@ -228,20 +224,6 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.65rem;
-}
-.gongfa-overview {
-  border-top: 1px solid var(--border-subtle);
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-}
-.gongfa-overview .gongfa-effects {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 0.6rem;
-}
-.gongfa-overview .gongfa-effects > div {
-  gap: 0.2rem;
-  font-size: 0.75rem;
 }
 .gongfa-training-link {
   width: 100%;
@@ -492,25 +474,11 @@
   .gongfa-track-tabs {
     align-self: start;
   }
-  .gongfa-config,
-  .gongfa-detail-body {
+  .gongfa-config {
     overflow: auto;
     overscroll-behavior: contain;
   }
-  .gongfa-detail {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding: 0;
-  }
-  .gongfa-detail-body {
-    padding: 1.1rem;
-  }
-  .gongfa-training-link {
-    flex: none;
-    width: auto;
-    margin: auto 1.1rem 1.1rem;
-  }
+  .gongfa-summary { align-self: start; }
 }
 @media (min-width: 1100px) {
   .arena-controls .gongfa-slots {
@@ -615,4 +583,82 @@
 }
 .arena-target-list small span {
   white-space: nowrap;
+}
+
+.gongfa-qi small {
+  display: block;
+  font-size: inherit;
+  white-space: nowrap;
+}
+.gongfa-summary .gongfa-training-link { margin-top: 0.9rem; }
+.gongfa-library-heading {
+  margin-top: 1rem;
+}
+.gongfa-library-heading select {
+  min-height: 44px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding-inline: 0.45rem;
+}
+.gongfa-book-select {
+  min-height: 44px;
+}
+.gongfa-book-select img,
+.gongfa-origin-stage img,
+.sect-manual-thumb {
+  flex: none;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: contain;
+  border-radius: 3px;
+}
+.sect-manual-thumb {
+  max-width: 96px;
+}
+.gongfa-manual-intro {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 0.8rem;
+  margin-bottom: 0.7rem;
+}
+.gongfa-manual-intro img {
+  width: 100%;
+  max-width: 190px;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: contain;
+  border-radius: 3px;
+}
+.gongfa-manual-intro > div {
+  min-width: 0;
+}
+.gongfa-manual-intro p {
+  margin-top: 0.35rem;
+  line-height: 1.6;
+}
+.gongfa-slots li > .gongfa-order-buttons {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.gongfa-order-buttons button {
+  justify-content: center;
+  width: min(50%, 66px);
+  min-height: 44px;
+}
+.gongfa-order-buttons button:disabled {
+  opacity: 0.35;
+}
+.gongfa-cooldown {
+  display: block;
+  color: var(--text-secondary);
+}
+@media (max-width: 440px) {
+  .gongfa-manual-intro { grid-template-columns: minmax(0, 1fr); }
+  .gongfa-manual-intro img { max-width: 148px; justify-self: center; }
 }

@@ -4,6 +4,7 @@ import { SECT_IDS, type SectId } from '../types/player';
 import { deepFreeze, expectRecord, expectArray, expectString, makeFail } from './configValidate';
 import { RESOURCE_MICROS_PER_UNIT } from './precision';
 import { BREAKTHROUGH_PILLS } from './config';
+import { GONGFA_BOOKS, getGongfaArt, getGongfaByBook, type ManualTier } from './gongfaConfig';
 export const ITEM_CATEGORY_IDS = ['equipment', 'pill', 'manual', 'material', 'misc'] as const;
 export const ITEM_QUALITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
 export type ItemCategory = (typeof ITEM_CATEGORY_IDS)[number];
@@ -20,6 +21,7 @@ export interface ItemConfig {
   icon: string;
   description: string;
   exclusiveSectId?: SectId;
+  manualTier?: ManualTier;
 }
 export function validateItemsFile(raw: unknown) {
   const fail = makeFail('items.json'),
@@ -69,9 +71,10 @@ export function validateItemsFile(raw: unknown) {
     )
       fail('破境丹与高阶秘籍必须标注核心禁售');
     const exclusiveSectId = i.exclusiveSectId as SectId | undefined;
+    const book = getGongfaByBook(id);
     if (
       exclusiveSectId !== undefined &&
-      (!SECT_IDS.includes(exclusiveSectId) || i.category !== 'manual' || !i.isSectCoreForbidden)
+      (!SECT_IDS.includes(exclusiveSectId) || i.category !== 'manual' || (!book && !i.isSectCoreForbidden))
     )
       fail('专属功法必须是宗门核心秘籍');
     return {
@@ -86,6 +89,7 @@ export function validateItemsFile(raw: unknown) {
       icon: expectString(i.icon, 'icon', fail),
       description: expectString(i.description, 'description', fail),
       ...(exclusiveSectId ? { exclusiveSectId } : {}),
+      ...(book ? { manualTier: book.manualTier } : {}),
     };
   });
   const byId = new Map(items.map((item) => [item.id, item]));
@@ -102,7 +106,14 @@ export function validateItemsFile(raw: unknown) {
   if (new Set(items.map((i) => i.id)).size !== items.length) fail('物品ID重复');
   return deepFreeze({ categories, qualities, limits, items });
 }
-export const ITEM_CONFIG = validateItemsFile(file);
+export const ITEM_CONFIG = validateItemsFile({
+  ...file,
+  items: [...file.items, ...GONGFA_BOOKS.map((book) => ({
+    ...book,
+    exclusiveSectId: book.exclusiveSectId ?? undefined,
+    icon: getGongfaArt(book.artId, 'thumb'),
+  }))],
+});
 export const ITEMS = ITEM_CONFIG.items;
 export const ITEM_CATEGORIES = ITEM_CONFIG.categories;
 export const ITEM_QUALITIES = ITEM_CONFIG.qualities;

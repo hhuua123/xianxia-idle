@@ -2,7 +2,7 @@ import { AttributeNumber } from '../game/AttributeNumber';
 import { ItemName, RealmLabel } from '../game/RealmGrade';
 import { useLayoutEffect, useState, type CSSProperties } from 'react';
 import {
-  computeCombatStatsWithBreakdown, getSkillConfig, SKILL_CONFIG, SPIRIT_ELEMENTS,
+  computeCombatStatsWithBreakdown, getGongfa, getLegacySkillConfig, SKILL_CONFIG, SPIRIT_ELEMENTS,
   type CombatStatId, type EquipmentSlot, type PlayerState, type StatSourceStep,
 } from '@xianxia/shared';
 import { NeishiDialog, NeishiNumber } from './NeishiPrimitives';
@@ -39,9 +39,9 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
         const gear = source.gear;
         return [<>{slotName(slot)} · {gear && <ItemName itemId={gear.itemId} />} · {gear?.component === 'enhancement' ? `强化 +${gear.enhanceLevel}` : '装备本体（+0）'}</>,()=>onSlot(slot)];
       }
-      case 'origin': case 'passive': return [`${source.kind === 'origin' ? '主修心法' : '被动功法'} · ${getSkillConfig(source.sourceId)?.name}`,()=>onSkills(source.sourceId)];
+      case 'origin': case 'passive': case 'attack': return [`${source.kind === 'origin' ? '主修心法' : source.kind === 'attack' ? '攻击功法' : '防御功法'} · ${getGongfa(source.sourceId)?.name}`,()=>onSkills(source.sourceId)];
       case 'artifact': return [player.natalArtifact.name,onArtifact];
-      case 'codex': return ['道藏底蕴',onCodex];
+      case 'codex': return [`旧道藏底蕴 · ${getLegacySkillConfig(source.sourceId)?.name ?? '已承传'}`,onCodex];
       case 'multiplier': return ['共鸣与衰朽结算'];
     }
   };
@@ -55,7 +55,8 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
           <strong><AttributeNumber value={source.operation === 'add' ? source.raw*source.factor : source.after}
             suffix={meta.percent ? source.operation==='add' ? ' 个百分点' : '%' : ''} signed={source.operation==='add'} /></strong></div>
           {source.operation==='multiply'
-            ? <p>前值 <NeishiNumber value={source.before} /> × 共鸣 <NeishiNumber value={source.resonanceFactor!} /> × 衰朽 <NeishiNumber value={source.decayFactor!} /></p>
+            ? source.kind === 'origin' ? <p>固定来源合计 <NeishiNumber value={source.before} /> ×（1 + {source.raw}%）</p>
+              : <p>前值 <NeishiNumber value={source.before} /> × 共鸣 <NeishiNumber value={source.resonanceFactor!} /> × 衰朽 <NeishiNumber value={source.decayFactor!} /></p>
             : <p>{source.operation==='base' ? '境界裸值' : '加算'} · <AttributeNumber value={source.raw} compact={false} suffix={meta.percent && source.operation === 'add' ? ' 个百分点' : ''} /> × <NeishiNumber value={source.factor} /></p>}
           {target && <button type="button" className="ns-link" onClick={target}>查看来源 ›</button>}
         </article>;

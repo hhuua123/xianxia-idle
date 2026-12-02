@@ -3,12 +3,14 @@ import { SECT_IDS, SECT_DUTY_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from '.
 import { ITEM_QUALITY_IDS } from '../engine/itemConfig';
 import { validEquipmentSaleIds } from '../engine/inventory';
 import type { TickSummary } from '../engine/tickEngine';
+import { SKILL_SYSTEM_VERSION } from '../engine/gongfaConfig';
 const id = z.string().min(1).max(100),
   int = z.number().int().min(0).max(1_000_000),
   instance = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
   sectId = z.enum(SECT_IDS),
   slot = z.enum(EQUIPMENT_SLOT_IDS);
 const method = z.enum(['compensation', 'intimidation']);
+const inheritance = z.strictObject({ offerId: id, itemId: id, sectId }).optional();
 const action = <K extends string, T extends z.ZodRawShape>(type: K, shape: T) =>
   z.strictObject({ type: z.literal(type), ...shape });
 // Strict objects reject client state, clock, seed and claimed random outcomes at every level.
@@ -36,9 +38,10 @@ const skill = z.discriminatedUnion('type', [
   action('learn', { instanceId: instance }),
   action('gear', { instanceId: instance }),
   action('upgrade', { skillId: id }),
+  action('evolve', { skillId: id }),
   action('passive', { skillId: id }),
   action('origin', { skillId: id.nullable() }),
-  action('order', { ids: z.array(id).max(6) }),
+  action('order', { ids: z.array(id).max(3) }),
   action('unequip', { slot }),
 ]);
 const growth = z.discriminatedUnion('type', [
@@ -59,9 +62,9 @@ const map = z.discriminatedUnion('type', [
   action('choice', { choiceIndex: int.max(1) }),
   action('chest', { realmId: id, milestone: int }),
   action('sweep', { realmId: id, times: int.min(1).max(80) }),
-  action('cityBuy', { itemId: id }),
+  action('cityBuy', { itemId: id, inheritance }),
   action('wandererGift', {}),
-  action('wandererTrade', {}),
+  action('wandererTrade', { inheritance }),
   action('appease', { sectId, method }),
 ]);
 const commerce = z.discriminatedUnion('type', [
@@ -70,10 +73,10 @@ const commerce = z.discriminatedUnion('type', [
   action('buy', { locationId: id, itemId: id }),
 ]);
 const world = z.discriminatedUnion('type', [
-  action('forbidden', { floor: int.min(1).max(6) }),
+  action('forbidden', { floor: int.min(1).max(6), inheritance }),
   action('tower', { floor: int.min(1).max(20) }),
   action('arena', { sectId }),
-  action('fair', { itemId: id }),
+  action('fair', { itemId: id, inheritance }),
   action('towerSalary', {}),
   action('portal', {}),
 ]);
@@ -117,6 +120,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('dismissEncounter'), instanceId: instance }),
   z.strictObject({ kind: z.literal('lockItem'), instanceId: instance }),
+  z.strictObject({ kind: z.literal('sellGongfaBook'), instanceId: instance, quantity: int.min(1) }),
   z.strictObject({
     kind: z.literal('sellEquipmentInstances'),
     instanceIds: z.array(instance).refine(validEquipmentSaleIds),
@@ -130,6 +134,7 @@ export type ClientAction = z.infer<typeof clientActionSchema>;
 export const CULTIVATION_NUMERIC_VERSION = 3 as const;
 export const ATTRIBUTE_RULES_VERSION = 1 as const;
 export const syncRequestSchema = z.strictObject({
+  clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
   clientAttributeRulesVersion: z.literal(ATTRIBUTE_RULES_VERSION),
   clientCultivationRulesVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   clientNumericVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
@@ -141,6 +146,7 @@ export const syncRequestSchema = z.strictObject({
   actions: z.array(clientActionSchema).max(100),
 });
 export interface SyncResponse {
+  skillSystemVersion: typeof SKILL_SYSTEM_VERSION;
   attributeRulesVersion: typeof ATTRIBUTE_RULES_VERSION;
   version: number;
   serverNow: number;
@@ -161,6 +167,7 @@ export const SYNC_HEARTBEAT_POLL_MS = 10000;
 export const SYNC_RETRY_MAX_MS = 30 * 60000;
 /** Random/valuable actions never receive a speculative success result. */
 export function requiresImmediateSync(a: ClientAction): boolean {
+  if (a.kind === 'skill' && a.command.type === 'evolve') return true;
   if (a.kind === 'map' && a.command.type === 'travel') return false;
   return ![
     'equipTitle',

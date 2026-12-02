@@ -128,7 +128,7 @@ describe('exact round and settlement', () => {
   it('uses each negative multiplier, and no origin, tide, or old buff increases V3 cultivation', () => {
     const p = at(0);
     p.age = 21;
-    p.skills.learned.manual_breath.level = 9;
+    p.skills.learned.gf_common_origin.level = 3;
     p.cultivationBuff = {efficiencyRate:2, remainingSeconds:86400};
     for (const [injured, decaying, result] of [[false,false,40], [true,false,20],
       [false,true,10], [true,true,5]] as const) {

@@ -33,7 +33,7 @@ function stock() {
     ['plain_armor', 1], ['gift_armor', 1], ['gift_sword', 2], ['gift_saber', 1],
     ['baiyushan_blade', 1], ['zixiaodi_blade', 1], ['moyingu_blade', 1], ['jieyuan_blade', 1],
     ['plain_helm', 1], ['plain_ring', 1], ['gift_boots', 1], ['plain_necklace', 1],
-    ['longevity_qi', 2], ['healing_pill', 2], ['book_focus', 1], ['low_herb', 800],
+    ['longevity_qi', 2], ['healing_pill', 2], ['book_gf_qingyun_defense_green', 1], ['low_herb', 800],
     ['longevity_yuanying:patterned', 1],
     ['ore_fragment', 79], ['gift_beast', 1], ['dajin_token', 1],
   ] as const) {
@@ -43,6 +43,8 @@ function stock() {
   }
   state = equipGear(state, 1).nextState;
   state.equipmentSlots.armor!.enhanceLevel = 2;
+  state.sect.welcomeGiftClaimed.push('qingyun');
+  state = shared.joinSect(state, 'qingyun').nextState;
   state.inventory.find((entry) => entry.instanceId === 4)!.locked = true;
   state.inventory.find((entry) => entry.itemId === 'zixiaodi_blade')!.enhanceLevel = 2;
   return state;
@@ -177,9 +179,9 @@ test('五分类真实服丹、研习、契约、材料锁定，以及空分类/�
   await btn(page, '服用丹药').click();
   expect((await saved(page)).lifespan.bonusYears).toBeGreaterThan(0);
   await category(page, '功法图纸').click();
-  await show(page, 'book_focus').click();
+  await show(page, 'book_gf_qingyun_defense_green').click();
   await btn(page, '研习秘籍').click();
-  expect((await saved(page)).skills.learned.focus?.level).toBe(1);
+  expect((await saved(page)).skills.learned.gf_qingyun_defense_green?.level).toBe(1);
   await expect(workspace(page)).toContainText('此类尚无藏物');
   await category(page, '材料原石').click();
   await show(page, 'low_herb').click();
@@ -297,7 +299,7 @@ for (const mode of ['retry','lost'] as const) {
     let failing = true;
     let release!: () => void;
     const wait = new Promise<void>((resolve) => { release = resolve; });
-    await page.route('**/api/sync', async (route) => {
+    await page.route('**/api/sync/gongfa-v1', async (route) => {
       const payload = route.request().postDataJSON();
       if (!payload.actions.some((action: {kind:string}) => action.kind === 'sellEquipmentInstances')) return route.continue();
       payloads.push(payload);

@@ -1,7 +1,7 @@
 import {
   ITEM_QUALITIES, SKILL_CONFIG, computeCombatStats, equipGear, getEquipmentSalePlan,
   getGearConfig, getItemConfig, type EquipmentSlot, type InventoryEntry, type ItemCategory,
-  realmGradeName, type RealmGrade, type ItemQuality, type PlayerState,
+  realmGradeName, GONGFA_RULES, type ManualTier, type RealmGrade, type ItemQuality, type PlayerState,
 } from '@xianxia/shared';
 
 export interface InventoryFilters {
@@ -10,11 +10,13 @@ export interface InventoryFilters {
   grades: (RealmGrade | null)[];
   locks: ('locked' | 'unlocked')[];
   enhancements: ('enhanced' | 'plain')[];
+  manualTiers?: ManualTier[];
 }
 export const emptyFilters: InventoryFilters = { slot: '', qualities: [], grades: [], locks: [], enhancements: [] };
 export type InventorySort = 'instance' | 'grade' | 'quality' | 'name' | 'price';
 const byName = new Intl.Collator('zh-CN');
 const qualityOrder = ITEM_QUALITIES.map((q) => q.id);
+export const manualTierOrder = Object.keys(GONGFA_RULES.tiers) as ManualTier[];
 export const qualityName = (id: ItemQuality) => ITEM_QUALITIES.find((quality) => quality.id === id)?.name;
 export const slotName = (id: EquipmentSlot | '') => SKILL_CONFIG.equipmentSlots.find((slot) => slot.id === id)?.name;
 
@@ -28,6 +30,7 @@ export function filterInventory(
     return (
       (!filters.grades.length || filters.grades.includes(item.realmGrade)) &&
       (!filters.qualities.length || filters.qualities.includes(item.quality)) &&
+      (!filters.manualTiers?.length || (item.manualTier && filters.manualTiers.includes(item.manualTier))) &&
       (!filters.locks.length || filters.locks.includes(entry.locked ? 'locked' : 'unlocked')) &&
       (category !== 'equipment' ||
         ((!filters.slot || getGearConfig(entry.itemId)?.slot === filters.slot) &&
@@ -40,7 +43,10 @@ export function sortInventory(entries: readonly InventoryEntry[], order: Invento
   return [...entries].sort((a, b) => {
     const first = getItemConfig(a.itemId)!;
     const second = getItemConfig(b.itemId)!;
-    const orderDelta = order === 'grade'
+    const orderDelta = (order === 'grade' || order === 'quality') && (first.manualTier || second.manualTier)
+      ? (second.manualTier ? manualTierOrder.indexOf(second.manualTier) : -1) -
+        (first.manualTier ? manualTierOrder.indexOf(first.manualTier) : -1)
+      : order === 'grade'
       ? (second.realmGrade ?? -1) - (first.realmGrade ?? -1)
       : order === 'quality'
       ? qualityOrder.indexOf(second.quality) - qualityOrder.indexOf(first.quality)
@@ -59,6 +65,7 @@ export function summarizeInventoryFilters(category: ItemCategory, query: string,
     category === 'equipment' && slotName(filters.slot),
     filters.grades.map(realmGradeName).join(' / '),
     filters.qualities.map(qualityName).join(' / '),
+    filters.manualTiers?.map((tier) => GONGFA_RULES.tiers[tier].name).join(' / '),
     filters.locks.map((lock) => lock === 'locked' ? '已锁定' : '未锁定').join(' / '),
     category === 'equipment' && filters.enhancements.map((enhance) => enhance === 'enhanced' ? '已强化' : '未强化').join(' / '),
   ].filter(Boolean).join(' · ') || '全部藏物';

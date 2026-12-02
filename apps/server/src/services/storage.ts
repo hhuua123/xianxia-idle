@@ -21,6 +21,7 @@ export interface Audit {
   result: unknown;
 }
 export type CultivationBackup = Pick<SaveRecord, 'state' | 'version' | 'lastSyncAt' | 'pendingMs'>;
+export type GongfaBackup = CultivationBackup & { sourceSnapshotHash: string };
 export interface Storage {
   /** Returns the already activated cutover or durably records the first eligible proposal. */
   cultivationEffectiveAt(proposedAt?: number, id?: 3 | 4): Promise<number | null>;
@@ -39,6 +40,7 @@ export interface Storage {
     snapshotReason: string | null,
     cultivationBackup?: CultivationBackup,
     rulesBackup?: CultivationBackup,
+    gongfaBackup?: GongfaBackup,
   ): Promise<boolean>;
   flag(userId: string, reason: string, detail: unknown): Promise<void>;
 }

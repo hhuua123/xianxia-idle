@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import {
-  createInitialPlayerState,
+  createInitialPlayerState, createLegacySkillsState,
   addItem,
   joinSect,
   equipGear,
@@ -32,10 +32,13 @@ function legacy() {
   p = joinSect(p, 'qingyun').nextState;
   p = addItem(p, 'plain_armor').nextState;
   p = equipGear(p, p.inventory.find((i) => i.itemId === 'plain_armor')!.instanceId).nextState;
+  p.skills = createLegacySkillsState();
   p.skills.learned.manual_breath.level = 9;
-  p.skills.learned.manual_qingyun.level = 9;
-  p.sect.manuals.manual_qingyun.level = 9;
-  const { natalArtifact, companions, daoCodex, craftingNonce, ...old } = p;
+  p.skills.learned.manual_qingyun = { level: 9 };
+  p.skills.originSkillId = 'manual_qingyun';
+  p.sect.manuals = { manual_qingyun: { level: 9, sectId: 'qingyun', cultivationMicro: 0 } };
+  const { natalArtifact, companions, daoCodex, craftingNonce, skillSystemVersion, migrationStudyQiCredit,
+    legacyCodexGrants, legacyBookAllowance, ...old } = p;
   const strip = (i: unknown) => {
     if (!i) return null;
     const { enhanceLevel, ...rest } = i as Record<string, unknown>;
@@ -66,7 +69,8 @@ it('真实schema5补齐四项养成数据和全背包装备强化，满重图鉴
   expect(result.error).toBeUndefined();
   const save = result.save!;
   expect(validLocalPlayer(save.player)).toBe(true);
-  expect(save.player.daoCodex).toEqual(['manual_breath', 'manual_qingyun']);
+  expect(Object.keys(save.player.legacyCodexGrants!)).toEqual(['manual_breath', 'manual_qingyun']);
+  expect(save.player.migrationStudyQiCredit).toBe(40800);
   expect(save.player.natalArtifact).toMatchObject({ unlocked: true, level: 1, experience: 0 });
   expect(save.player.companions).toEqual({ owned: [], activeIds: [] });
   expect(save.player.inventory.every((i) => i.enhanceLevel === 0)).toBe(true);

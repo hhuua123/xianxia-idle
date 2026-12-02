@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "balanceVersion": "chuanguo-gongfa-v1",
+  "status": "DESIGN_FOR_IMPLEMENTATION_NOT_DEPLOYED",
+  "scope": {
+    "worldLayer": "chuanguo",
+    "independentSkills": 63,
+    "formsIncludingPurpleEvolution": 81,
+    "levelRows": 639,
+    "images": 63,
+    "playableRealms": [
+      "mortal",
+      "body",
+      "qi",
+      "foundation",
+      "jindan",
+      "yuanying"
+    ]
+  },
+  "categories": [
+    "origin",
+    "attack",
+    "defense"
+  ],
+  "tiers": {
+    "white": {
+      "name": "白阶",
+      "color": "#F4F5F6",
+      "maxLevel": 3
+    },
+    "green": {
+      "name": "绿阶",
+      "color": "#4FA36B",
+      "maxLevel": 9
+    },
+    "blue": {
+      "name": "蓝阶",
+      "color": "#528FC9",
+      "maxLevel": 9
+    },
+    "purple": {
+      "name": "紫阶",
+      "color": "#9C75C9",
+      "maxLevel": 9
+    }
+  },
+  "capacities": {
+    "mortal": {
+      "origin": 1,
+      "attack": 1,
+      "defense": 1
+    },
+    "body": {
+      "origin": 1,
+      "attack": 1,
+      "defense": 1
+    },
+    "qi": {
+      "origin": 1,
+      "attack": 1,
+      "defense": 1
+    },
+    "foundation": {
+      "origin": 1,
+      "attack": 2,
+      "defense": 2
+    },
+    "jindan": {
+      "origin": 1,
+      "attack": 3,
+      "defense": 2
+    },
+    "yuanying": {
+      "origin": 1,
+      "attack": 3,
+      "defense": 2
+    }
+  },
+  "growth": {
+    "decimals": 6,
+    "rounding": "HALF_UP",
+    "white": "linear",
+    "other": "((level-1)/(maxLevel-1))^1.25",
+    "publishedRowsAreRuntimeTruth": true
+  },
+  "resource": {
+    "upgrade": "spiritQi",
+    "combatCost": "spirit",
+    "cultivationCurrencyAffected": false,
+    "newDailyCurrency": false,
+    "costs": {
+      "white": [
+        80,
+        160
+      ],
+      "green": [
+        600,
+        900,
+        1350,
+        2000,
+        3000,
+        4500,
+        6750,
+        10100
+      ],
+      "blue": [
+        3600,
+        5400,
+        8100,
+        12000,
+        18000,
+        27000,
+        40500,
+        60600
+      ],
+      "purple": [
+        21600,
+        32400,
+        48600,
+        72000,
+        108000,
+        162000,
+        243000,
+        363600
+      ]
+    }
+  },
+  "cooldown": {
+    "clock": "actor_action_opportunity_ordinal",
+    "firstOrdinal": 1,
+    "availableAt": "castOrdinal + cooldown",
+    "example": {
+      "cooldown": 4,
+      "cast": 1,
+      "nextAvailable": 5
+    },
+    "startsOnMiss": true,
+    "startsIfInsufficientSpirit": false,
+    "stunnedOpportunityAdvancesClock": true,
+    "companionActionAdvancesClock": false
+  },
+  "selection": {
+    "algorithm": "cycle_scan_from_cursor_first_ready_and_affordable",
+    "afterCast": "cursor=(castSlot+1)%slots",
+    "noneAvailable": "basic_attack_cursor_unchanged",
+    "legacyEnemies": "frozen_original_strict_cursor_no_cooldown"
+  },
+  "combat": {
+    "defaultTargetCount": 1,
+    "hit": "clamp((accuracy-evade)/100,0.05,0.99)",
+    "crit": "clamp((crit-critResist)/100,0,0.75)",
+    "critMultiplier": 1.5,
+    "resistance": "100/(100+max(0,effectiveResist))",
+    "mixedDamage": "one_hit_one_crit_split_by_damageWeights_mitigate_channels_sum_round_once_min1",
+    "basicCoefficient": 1,
+    "turnLimit": 30,
+    "speed": "initiative_only_no_extra_actions"
+  },
+  "source": {
+    "equippedOnly": true,
+    "origin": "exactly_2_distinct_fixed_stat_keys_plus_1_health_or_attack_percent",
+    "percentUnit": "percentage_points",
+    "percentScope": "all_character_fixed_sources_before_origin_percent_then_existing_resonance_decay",
+    "learnedUnslotted": false,
+    "defenseOrderIndependent": true
+  },
+  "evolution": {
+    "eligibleCategory": [
+      "attack",
+      "defense"
+    ],
+    "sourceTier": "blue",
+    "requiredSourceLevel": 9,
+    "targetTier": "purple",
+    "targetLevel": 1,
+    "realm": "yuanying",
+    "sameSkillId": true,
+    "sameImage": true,
+    "singleFormEquipped": true,
+    "nondecreasingAllCombatParametersAtTransition": true
+  },
+  "migration": {
+    "legacyInvestmentPrefix": [
+      0,
+      80,
+      240,
+      560,
+      1200,
+      2480,
+      5040,
+      10160,
+      20400
+    ],
+    "refund": "restricted_migrationStudyQiCredit",
+    "creditSpend": "skill_upgrade_and_evolve_only_credit_first_then_spiritQi",
+    "creditPoolCap": false,
+    "idempotent": true,
+    "grantLearningRights": true,
+    "preserveInventoryIdentity": true,
+    "legacyCodex": "preserve_by_legacy_id_existing_entitlement",
+    "newCodex": "collection_only_no_new_permanent_stat"
+  },
+  "nonGoals": [
+    "new_playable_realm",
+    "equipment_or_realm_rebalance",
+    "cultivation_speed_bonus",
+    "group_attack",
+    "speed_multi_attack",
+    "permanent_stun_lock",
+    "random_on_learn_affixes",
+    "replace_existing_daily_spiritQi",
+    "new_companion_summoning_action"
+  ],
+  "effectSemanticsFile": "effect_semantics_v1.json",
+  "exactEffectValues": "gongfa_catalog_v1.json",
+  "acquisitionAlternateSources": "gongfa_acquisition_alternate_v1.json"
+}

@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import * as g from '@xianxia/shared';
 import type { CultivationPolicy } from './cultivationPolicy';
 import type { Storage, SyncLock, SaveRecord, Audit, CultivationBackup } from './storage';
@@ -23,6 +23,7 @@ export function privateActionSeed(secret: string, nonce: bigint) {
   return { keyLow: b.readUInt32LE(0), keyHigh: b.readUInt32LE(4) };
 }
 const publicSave = (s: SaveRecord, now: number, message?: string, economicVersion?: 2 | 3, raw = false, economicRulesVersion?: 2): g.SyncResponse => ({
+  skillSystemVersion: g.SKILL_SYSTEM_VERSION,
   attributeRulesVersion: g.ATTRIBUTE_RULES_VERSION,
   version: s.version,
   serverNow: now,
@@ -110,6 +111,12 @@ export class SyncService {
     return initialSave(now, economicAt ?? undefined, rulesAt ?? undefined);
   }
   async sync(userId: string, body: unknown): Promise<{ status: number; body: g.SyncResponse }> {
+    const skillVersion = body && typeof body === 'object' && 'clientSkillSystemVersion' in body
+      ? body.clientSkillSystemVersion : undefined;
+    if (skillVersion !== g.SKILL_SYSTEM_VERSION) {
+      const save = await this.db.getSave(userId);
+      return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新功法规则', undefined, true) };
+    }
     const clientVersion = body && typeof body === 'object' && 'clientAttributeRulesVersion' in body
       ? body.clientAttributeRulesVersion : undefined;
     // A compatibility refusal is read-only and applies before acquiring a lock or registering cutovers.
@@ -168,15 +175,18 @@ export class SyncService {
         };
       const transitioning = economicVersion === 3 && before.state.numericVersion !== 3;
       const transitioningRules = economicRulesVersion === 2 && before.state.cultivationRulesVersion !== 2;
-      if ((transitioning || transitioningRules) && parsed.data.actions.length) {
+      const transitioningGongfa = before.state.skillSystemVersion === undefined;
+      if ((transitioning || transitioningRules || transitioningGongfa) && parsed.data.actions.length) {
         // First acquire the new authoritative plan. A V3-capable application may still
         // hold quotes and queued intentions produced under the old rules.
-        return {status:409,body:publicSave(before,now,'规则已调整，请读取最新存档后重新确认操作',3,false,economicRulesVersion)};
+        return {status:409,body:publicSave(before,now,'规则已调整，请读取最新存档后重新确认操作',economicVersion,true,economicRulesVersion)};
       }
       let validated: g.PlayerState;
       try {
         validated = g.migrateNumericState(before.state);
         if (!g.validNumericState(validated)) throw new Error('Invalid player numeric state');
+        if (transitioningGongfa ? !g.validLegacyGongfaSnapshot(validated) : !g.validLoadoutState(validated))
+          throw new Error('Invalid skill snapshot');
       } catch {
         throw Object.assign(new Error('存档格式无法读取，原数据已保留'), {statusCode:503});
       }
@@ -206,6 +216,15 @@ export class SyncService {
         g.getMapDayKey(Math.floor(now / 1000)),
       );
       state = g.advanceSectDay(state, Math.floor(now / 1000));
+      const sourceSnapshotHash = transitioningGongfa
+        ? createHash('sha256').update(JSON.stringify(backup)).digest('hex') : undefined;
+      if (sourceSnapshotHash) {
+        try {
+          state = g.migrateLegacyGongfa(state, sourceSnapshotHash);
+        } catch {
+          throw Object.assign(new Error('旧功法存档校验失败，原数据已保留'), { statusCode: 503 });
+        }
+      }
       const logs: Audit[] = [];
       let nonce = before.nonce;
       for (const [index, action] of parsed.data.actions.entries()) {
@@ -238,7 +257,8 @@ export class SyncService {
               g.getMapDayKey(Math.floor(before.lastSyncAt / 1000))
             ? 'daily'
             : null;
-      if (!(await this.db.commit(before.version, next, logs, snapshot, transitioning ? backup : undefined, transitioningRules ? backup : undefined)))
+      if (!(await this.db.commit(before.version, next, logs, snapshot, transitioning ? backup : undefined,
+        transitioningRules ? backup : undefined, sourceSnapshotHash ? { ...backup, sourceSnapshotHash } : undefined)))
         return {
           status: 409,
           body: publicSave(await this.db.getSave(userId), this.clock(), '存档版本已更新', economicVersion),
@@ -246,6 +266,7 @@ export class SyncService {
       return {
         status: 200,
         body: {
+          skillSystemVersion: g.SKILL_SYSTEM_VERSION,
           attributeRulesVersion: g.ATTRIBUTE_RULES_VERSION,
           version: next.version,
           serverNow: now,

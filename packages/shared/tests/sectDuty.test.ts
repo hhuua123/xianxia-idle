@@ -137,14 +137,15 @@ describe('宗门差事', () => {
   it('藏书兑换并研习原子扣贡献，已学、越级与非秘籍均不扣费', () => {
     const state = disciple();
     state.sect.contribution = 100;
-    const bought = redeemSectManual(state, 'book_blaze');
+    const bought = redeemSectManual(state, 'book_gf_qingyun_attack_green');
     expect(bought.ok).toBe(true);
-    expect(bought.nextState.sect.contribution).toBe(88);
-    expect(bought.nextState.skills.learned.blaze?.level).toBe(1);
+    expect(bought.nextState.sect.contribution).toBe(76);
+    expect(bought.nextState.skills.learned.gf_qingyun_attack_green?.level).toBe(1);
     expect(bought.nextState.inventory).toEqual(state.inventory);
+    expect(redeemSectManual(bought.nextState, 'book_gf_qingyun_attack_green').nextState).toBe(bought.nextState);
     for (const id of [
-      'manual_breath',
-      'manual_star_chart',
+      'book_gf_qingyun_origin_green',
+      'book_gf_qingyun_origin_blue',
       'sect_formula',
       'healing_pill',
     ]) {

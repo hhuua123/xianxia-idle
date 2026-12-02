@@ -158,18 +158,24 @@ test('真实战报依次击败四甲，第四层只展示云雾封印', async ({
   let player = g.createInitialPlayerState();
   player.realm = { realmId: 'yuanying', periodIndex: 4, layer: 10, cultivationMicro: 0 };
   player.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
-  player.skills.activeSkillIds = [
-    'armor_break',
-    'heavy_cut',
-    'jade_shield',
-    'spirit_bind',
-    'thunder',
-  ];
-  for (const id of player.skills.activeSkillIds) player.skills.learned[id] = { level: 8 };
+  player = g.joinSect(player, 'yuling').nextState;
+  for (const id of ['gf_yuling_origin_purple','gf_yuling_attack_blue_a','gf_yuling_attack_blue_b',
+    'gf_yuling_attack_green','gf_yuling_defense_blue','gf_yuling_defense_white']) {
+    g.grantGongfa(player,id);
+    const skill = g.getGongfa(id)!;
+    const form = skill.forms.at(-1)!;
+    player.skills.learned[id] = { level: form.maxLevel, manualTier: form.tier };
+    player.sect.manuals[id].level = form.maxLevel;
+    for (const ranked of skill.forms) player.daoCodex.push(id + ':' + ranked.tier);
+  }
+  player.skills.originSkillId = 'gf_yuling_origin_purple';
+  player.skills.activeSkillIds = ['gf_yuling_attack_green','gf_yuling_attack_blue_a','gf_yuling_attack_blue_b'];
+  player.skills.passiveSkillIds = ['gf_yuling_defense_blue','gf_yuling_defense_white'];
   for (const slot of g.EQUIPMENT_SLOT_IDS) {
     const r = g.addItem(player, `commerce_yuanying_${slot}`);
     if (!r.ok) throw new Error(r.reason);
     player = g.equipGear(r.nextState, r.detail.instanceIds[0]).nextState;
+    player.equipmentSlots[slot]!.enhanceLevel = 10;
   }
   await seed(page, player);
   await page.goto('/');
@@ -211,7 +217,7 @@ test('在线甲人战报使用真实服务端回执，刷新后保持入阁权�
   await navigateTo(page, '坊市');
   const response = page.waitForResponse(
     (r) =>
-      r.url().endsWith('/api/sync') &&
+      r.url().endsWith('/api/sync/gongfa-v1') &&
       r.request().method() === 'POST' &&
       (r.request().postData()?.includes('golemId') ?? false),
   );

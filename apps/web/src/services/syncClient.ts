@@ -3,6 +3,8 @@ import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema,
   ATTRIBUTE_RULES_VERSION,
+  SKILL_SYSTEM_VERSION,
+  validLoadoutState,
   CULTIVATION_NUMERIC_VERSION,
   CULTIVATION_RULES_VERSION,
   migrateNumericState,
@@ -35,6 +37,7 @@ export interface Session {
   clientNumericVersion?: number;
   clientAttributeRulesVersion?: number;
   clientCultivationRulesVersion?: number;
+  clientSkillSystemVersion?: string;
   needsUpdate?: boolean;
 }
 interface Ports {
@@ -211,7 +214,7 @@ export class SyncClient {
     if (!session.pendingActions.length) return false;
     const owner = encodeURIComponent(session.user.id);
     const server = encodeURIComponent(session.apiBaseUrl ?? '');
-    const key = `${SYNC_QUARANTINE_PREFIX}:${server}:${owner}:${session.version}:${session.clientAttributeRulesVersion ?? 0}`;
+    const key = `${SYNC_QUARANTINE_PREFIX}:${server}:${owner}:${session.version}:${session.clientAttributeRulesVersion ?? 0}:${session.clientSkillSystemVersion ?? 'legacy26'}`;
     // Preserve old intentions and their source state, without copying credentials.
     const snapshot = JSON.stringify({
       baseVersion: session.version, actions: session.pendingActions, state: session.state,
@@ -228,6 +231,7 @@ export class SyncClient {
   }
   private hasLegacyRules(session: Session) {
     return session.clientAttributeRulesVersion !== ATTRIBUTE_RULES_VERSION ||
+      session.clientSkillSystemVersion !== SKILL_SYSTEM_VERSION ||
       session.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
       session.clientCultivationRulesVersion !== CULTIVATION_RULES_VERSION;
   }
@@ -236,6 +240,7 @@ export class SyncClient {
     if (!this.hasLegacyRules(session)) return false;
     const marker = {
       clientAttributeRulesVersion: session.clientAttributeRulesVersion,
+      clientSkillSystemVersion: session.clientSkillSystemVersion,
       clientNumericVersion: session.clientNumericVersion,
       clientCultivationRulesVersion: session.clientCultivationRulesVersion,
       pendingActions: session.pendingActions,
@@ -244,6 +249,7 @@ export class SyncClient {
       const isolated = this.quarantine(session);
       Object.assign(session, {
         clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
+        clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
         clientNumericVersion: CULTIVATION_NUMERIC_VERSION,
         clientCultivationRulesVersion: CULTIVATION_RULES_VERSION,
         pendingActions: [],
@@ -265,7 +271,7 @@ export class SyncClient {
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     if (!response.ok) throw new Error('暂时无法核对云端属性规则，请稍后再试');
     const rules = await response.json().catch(() => null);
-    if (rules?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION)
+    if (rules?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || rules?.skillSystemVersion !== SKILL_SYSTEM_VERSION)
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
   }
   restore() {
@@ -288,7 +294,8 @@ export class SyncClient {
         (s.clientAttributeRulesVersion !== undefined && !Number.isSafeInteger(s.clientAttributeRulesVersion)) ||
         (s.clientNumericVersion !== undefined && !Number.isSafeInteger(s.clientNumericVersion)) ||
         (s.clientCultivationRulesVersion !== undefined && !Number.isSafeInteger(s.clientCultivationRulesVersion)) ||
-        !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success)
+        (s.clientSkillSystemVersion !== undefined && typeof s.clientSkillSystemVersion !== 'string') ||
+        (!this.hasLegacyRules(s) && !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success))
       )
         throw new Error('bad session');
       // Check the server before changing durable queue provenance.
@@ -325,11 +332,11 @@ export class SyncClient {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(20000),
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password, clientSkillSystemVersion: SKILL_SYSTEM_VERSION }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message ?? '登录失败');
-      if (data.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION) {
+      if (data.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || data.skillSystemVersion !== SKILL_SYSTEM_VERSION) {
         this.holdForUpdate();
         throw new AttributeRulesMismatch(UPDATE_MESSAGE);
       }
@@ -350,6 +357,7 @@ export class SyncClient {
         needsReauth: false,
         needsUpdate: false,
         clientAttributeRulesVersion: sameAccount ? sameAccount.clientAttributeRulesVersion : ATTRIBUTE_RULES_VERSION,
+        clientSkillSystemVersion: sameAccount ? sameAccount.clientSkillSystemVersion : SKILL_SYSTEM_VERSION,
         clientNumericVersion: sameAccount ? sameAccount.clientNumericVersion : CULTIVATION_NUMERIC_VERSION,
         clientCultivationRulesVersion: sameAccount ? sameAccount.clientCultivationRulesVersion : CULTIVATION_RULES_VERSION,
       };
@@ -503,17 +511,18 @@ export class SyncClient {
           : null;
         const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
         const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
-        const r = await this.fetcher(`${apiBaseUrl}/api/sync`, {
+        const r = await this.fetcher(`${apiBaseUrl}/api/sync/gongfa-v1`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${session.token}`,
           },
           signal: AbortSignal.timeout(20000),
-          body: JSON.stringify({ baseVersion, actions: sent, clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
+          body: JSON.stringify({ baseVersion, actions: sent, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
+            clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
         });
         if (!isCurrent()) return;
-        if (r.status === 426) {
+        if (r.status === 426 || r.status === 404) {
           this.holdForUpdate();
           return;
         }
@@ -526,7 +535,7 @@ export class SyncClient {
         const isAuthoritative = data && typeof data === 'object' &&
           ('attributeRulesVersion' in data || 'state' in data);
         if ((isAuthoritative || (data && [200, 409, 422].includes(r.status))) &&
-            data?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION) {
+            (data?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || data.skillSystemVersion !== SKILL_SYSTEM_VERSION)) {
           this.holdForUpdate();
           return;
         }
@@ -571,12 +580,15 @@ export class SyncClient {
         }
         const decoded = decodeSyncState(data.state);
         const rulesActive = data.economicRulesVersion === 2 || decoded.cultivationRulesVersion === 2;
+        const awaitingGongfa = decoded.skillSystemVersion === undefined && r.status === 409;
+        if (!awaitingGongfa && !validLoadoutState(decoded))
+          throw new Error('功法存档无法校验，操作已保留');
         const awaitingMigration = (data.economicVersion === 3 && decoded.numericVersion !== 3) ||
-          (rulesActive && decoded.cultivationRulesVersion !== 2);
+          (rulesActive && decoded.cultivationRulesVersion !== 2) || awaitingGongfa;
         const oldEconomyIntent = sent.length > 0 &&
           ((data.economicVersion === 3 && session.state?.numericVersion !== 3) ||
            (rulesActive && session.state?.cultivationRulesVersion !== 2));
-        if (oldEconomyIntent) this.quarantine(session);
+        if (oldEconomyIntent || awaitingGongfa) this.quarantine(session);
         refreshAfterCutover = awaitingMigration && allowUpgradeRefresh && r.status === 409;
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
         let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
@@ -616,7 +628,7 @@ export class SyncClient {
         this.lastSuccessfulSyncAt = this.receivedMono;
         this.retryFailures = 0;
         this.nextAutoSyncAt = this.lastSuccessfulSyncAt + SYNC_INTERVAL_MS;
-        this.ports?.apply(session.state, data);
+        if (!awaitingGongfa) this.ports?.apply(session.state, data);
         let persisted = true;
         try {
           this.persist();

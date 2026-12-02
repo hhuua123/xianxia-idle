@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { ATTRIBUTE_RULES_VERSION } from '@xianxia/shared';
+import { ATTRIBUTE_RULES_VERSION, SKILL_SYSTEM_VERSION } from '@xianxia/shared';
 import jwt from '@fastify/jwt';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -10,6 +10,7 @@ import type { CultivationPolicy } from './services/cultivationPolicy';
 import type { Storage, SyncLock } from './services/storage';
 import type Redis from 'ioredis';
 const credentials = z.strictObject({
+  clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
   username: z
     .string()
     .trim()
@@ -69,7 +70,7 @@ export async function buildApp(options: {
   });
   app.get('/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
-    return { status: 'ok', attributeRulesVersion: ATTRIBUTE_RULES_VERSION };
+    return { status: 'ok', attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
   });
   const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   for (const mode of ['register', 'login'] as const)
@@ -77,6 +78,9 @@ export async function buildApp(options: {
       `/api/auth/${mode}`,
       { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
       async (req, reply) => {
+        if (!req.body || typeof req.body !== 'object' || !('clientSkillSystemVersion' in req.body) ||
+            req.body.clientSkillSystemVersion !== SKILL_SYSTEM_VERSION)
+          return reply.code(426).send({ skillSystemVersion: SKILL_SYSTEM_VERSION, message: '需要更新客户端后才能使用新功法规则' });
         const data = credentials.safeParse(req.body);
         if (!data.success)
           return reply.code(400).send({ message: '账号需3–32位字母数字下划线，密码需10–64位' });
@@ -98,6 +102,7 @@ export async function buildApp(options: {
           return reply.code(403).send({ message: '账号当前不可用' });
         return {
           attributeRulesVersion: ATTRIBUTE_RULES_VERSION,
+          skillSystemVersion: SKILL_SYSTEM_VERSION,
           token: app.jwt.sign({ sub: user.id, iss: 'xianxia-idle' }),
           user: { id: user.id, username: user.username },
           version: (await options.storage.getSave(user.id)).version,
@@ -120,11 +125,13 @@ export async function buildApp(options: {
   };
   app.get('/api/auth/me', { preHandler: authenticate }, async (req) => {
     const u = await options.storage.getUser((req.user as { sub: string }).sub);
-    return { attributeRulesVersion: ATTRIBUTE_RULES_VERSION, user: { id: u!.id, username: u!.username } };
+    return { attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION,
+      user: { id: u!.id, username: u!.username } };
   });
-  app.post('/api/sync', { preHandler: authenticate }, async (req, reply) => {
-    const r = await service.sync((req.user as { sub: string }).sub, req.body);
-    return reply.code(r.status).send(r.body);
-  });
+  for (const path of ['/api/sync', '/api/sync/gongfa-v1'])
+    app.post(path, { preHandler: authenticate }, async (req, reply) => {
+      const r = await service.sync((req.user as { sub: string }).sub, req.body);
+      return reply.code(r.status).send(r.body);
+    });
   return app;
 }

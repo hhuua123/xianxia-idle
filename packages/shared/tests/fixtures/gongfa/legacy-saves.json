@@ -1,0 +1,755 @@
+{
+  "initial": {
+    "version": 1,
+    "numericVersion": 2,
+    "cultivationRoundProgressSec": 0,
+    "cultivationRoundWork": 0,
+    "immortalFate": 0,
+    "reputation": 0,
+    "equippedTitleId": "初入仙途",
+    "unlockedTitleIds": [
+      "初入仙途"
+    ],
+    "fairPurchases": {
+      "cycleId": -1,
+      "counts": {}
+    },
+    "trials": {
+      "sectForbiddenFloor": 0,
+      "wendingMaxFloor": 0,
+      "wendingLastRewardDay": -1,
+      "swordArenaClearedSects": [],
+      "dajinPortalReady": false
+    },
+    "natalArtifact": {
+      "unlocked": false,
+      "name": "青玉本命鼎",
+      "level": 1,
+      "experience": 0
+    },
+    "companions": {
+      "owned": [],
+      "activeIds": []
+    },
+    "daoCodex": [],
+    "craftingNonce": 0,
+    "stamina": {
+      "current": 20,
+      "dailyMax": 20,
+      "reserve": 0,
+      "reserveMax": 60,
+      "lastResetDayKey": -1
+    },
+    "mapProgress": {
+      "realms": {
+        "qingshilin": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "baiyushan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "cuiweihantan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "zixiaodi": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "youhuangjianzhong": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "chiyandangu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "moyingu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "chenxingguze": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "xuanmingshuangya": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "tianqueyixu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "jieyuan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        }
+      },
+      "currentMapNodeId": "tianchuan_city",
+      "dailyRunsByRealm": {},
+      "visitedRealmIds": [],
+      "currentRoomId": "gate",
+      "pendingSecretEncounter": null,
+      "actionNonce": 0,
+      "wandererGiftDay": -1,
+      "wandererTradeDay": -1
+    },
+    "skills": {
+      "learned": {
+        "manual_breath": {
+          "level": 1
+        },
+        "cloud_strike": {
+          "level": 1
+        }
+      },
+      "originSkillId": "manual_breath",
+      "activeSkillIds": [
+        "cloud_strike"
+      ],
+      "passiveSkillIds": []
+    },
+    "equipmentSlots": {
+      "weapon": null,
+      "armor": null,
+      "helm": null,
+      "ring": null,
+      "boots": null,
+      "necklace": null
+    },
+    "inventory": [],
+    "inventoryNextId": 1,
+    "sect": {
+      "activeDuty": null,
+      "dutyHistory": [],
+      "welcomeGiftClaimed": [],
+      "currentSectId": null,
+      "rank": null,
+      "contribution": 0,
+      "reputation": 0,
+      "sectRelations": {
+        "qingyun": "neutral",
+        "badao": "neutral",
+        "yuling": "neutral",
+        "zhenyue": "neutral",
+        "xingluo": "neutral",
+        "yingyue": "neutral"
+      },
+      "manuals": {},
+      "dayIndex": 0,
+      "salaryDay": -1,
+      "preachDay": -1,
+      "bountyDay": -1,
+      "completedBountyIds": []
+    },
+    "commerce": {
+      "unlockedFloor": 0,
+      "bribedGate": false,
+      "defeatedGolems": []
+    },
+    "worldLayer": "chuanguo",
+    "reincarnationCount": 0,
+    "realm": {
+      "realmId": "mortal",
+      "periodIndex": 0,
+      "layer": 1,
+      "cultivationMicro": 0
+    },
+    "age": 16,
+    "lifespan": {
+      "base": 80,
+      "bonusYears": 0
+    },
+    "injury": {
+      "active": false,
+      "healAtAge": 0
+    },
+    "breakthroughFailCount": 0,
+    "pillsUsedByRealm": {},
+    "spiritRoots": {
+      "stages": {
+        "metal": 0,
+        "wood": 0,
+        "water": 0,
+        "fire": 0,
+        "earth": 0
+      },
+      "affinity": [],
+      "fateRemark": ""
+    },
+    "spiritQi": 0,
+    "spiritArrayLevel": 1,
+    "resources": {
+      "spiritStone": 0,
+      "food": 0,
+      "wood": 0,
+      "iron": 0,
+      "herb": 0,
+      "rawOre": 0
+    },
+    "caveServants": {
+      "farm": 0,
+      "forest": 0,
+      "mine": 0,
+      "garden": 0,
+      "vein": 0
+    },
+    "caveFacilityLevels": {
+      "farm": 1,
+      "forest": 1,
+      "mine": 1,
+      "garden": 1,
+      "vein": 1
+    },
+    "caveHalted": false,
+    "cultivationBuff": null,
+    "encounter": {
+      "pending": [],
+      "elapsedCaveSeconds": 0,
+      "triggerCount": 0
+    },
+    "lastSyncAt": 0
+  },
+  "cultivationV12": {
+    "version": 1,
+    "numericVersion": 3,
+    "cultivationRoundProgressSec": 0,
+    "cultivationRoundWork": 0,
+    "immortalFate": 0,
+    "reputation": 0,
+    "equippedTitleId": "初入仙途",
+    "unlockedTitleIds": [
+      "初入仙途"
+    ],
+    "fairPurchases": {
+      "cycleId": -1,
+      "counts": {}
+    },
+    "trials": {
+      "sectForbiddenFloor": 0,
+      "wendingMaxFloor": 0,
+      "wendingLastRewardDay": -1,
+      "swordArenaClearedSects": [],
+      "dajinPortalReady": false
+    },
+    "natalArtifact": {
+      "unlocked": false,
+      "name": "青玉本命鼎",
+      "level": 1,
+      "experience": 0
+    },
+    "companions": {
+      "owned": [],
+      "activeIds": []
+    },
+    "daoCodex": [],
+    "craftingNonce": 0,
+    "stamina": {
+      "current": 20,
+      "dailyMax": 20,
+      "reserve": 0,
+      "reserveMax": 60,
+      "lastResetDayKey": -1
+    },
+    "mapProgress": {
+      "realms": {
+        "qingshilin": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "baiyushan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "cuiweihantan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "zixiaodi": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "youhuangjianzhong": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "chiyandangu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "moyingu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "chenxingguze": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "xuanmingshuangya": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "tianqueyixu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "jieyuan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        }
+      },
+      "currentMapNodeId": "tianchuan_city",
+      "dailyRunsByRealm": {},
+      "visitedRealmIds": [],
+      "currentRoomId": "gate",
+      "pendingSecretEncounter": null,
+      "actionNonce": 0,
+      "wandererGiftDay": -1,
+      "wandererTradeDay": -1
+    },
+    "skills": {
+      "learned": {
+        "manual_breath": {
+          "level": 1
+        },
+        "cloud_strike": {
+          "level": 1
+        }
+      },
+      "originSkillId": "manual_breath",
+      "activeSkillIds": [
+        "cloud_strike"
+      ],
+      "passiveSkillIds": []
+    },
+    "equipmentSlots": {
+      "weapon": null,
+      "armor": null,
+      "helm": null,
+      "ring": null,
+      "boots": null,
+      "necklace": null
+    },
+    "inventory": [],
+    "inventoryNextId": 1,
+    "sect": {
+      "activeDuty": null,
+      "dutyHistory": [],
+      "welcomeGiftClaimed": [],
+      "currentSectId": null,
+      "rank": null,
+      "contribution": 0,
+      "reputation": 0,
+      "sectRelations": {
+        "qingyun": "neutral",
+        "badao": "neutral",
+        "yuling": "neutral",
+        "zhenyue": "neutral",
+        "xingluo": "neutral",
+        "yingyue": "neutral"
+      },
+      "manuals": {},
+      "dayIndex": 0,
+      "salaryDay": -1,
+      "preachDay": -1,
+      "bountyDay": -1,
+      "completedBountyIds": []
+    },
+    "commerce": {
+      "unlockedFloor": 0,
+      "bribedGate": false,
+      "defeatedGolems": []
+    },
+    "worldLayer": "chuanguo",
+    "reincarnationCount": 0,
+    "realm": {
+      "realmId": "mortal",
+      "periodIndex": 0,
+      "layer": 1,
+      "cultivationMicro": "0"
+    },
+    "age": 16,
+    "lifespan": {
+      "base": 80,
+      "bonusYears": 0
+    },
+    "injury": {
+      "active": false,
+      "healAtAge": 0
+    },
+    "breakthroughFailCount": 0,
+    "pillsUsedByRealm": {},
+    "spiritRoots": {
+      "stages": {
+        "metal": 0,
+        "wood": 0,
+        "water": 0,
+        "fire": 0,
+        "earth": 0
+      },
+      "affinity": [],
+      "fateRemark": ""
+    },
+    "spiritQi": 0,
+    "spiritArrayLevel": 1,
+    "resources": {
+      "spiritStone": 0,
+      "food": 0,
+      "wood": 0,
+      "iron": 0,
+      "herb": 0,
+      "rawOre": 0
+    },
+    "caveServants": {
+      "farm": 0,
+      "forest": 0,
+      "mine": 0,
+      "garden": 0,
+      "vein": 0
+    },
+    "caveFacilityLevels": {
+      "farm": 1,
+      "forest": 1,
+      "mine": 1,
+      "garden": 1,
+      "vein": 1
+    },
+    "caveHalted": false,
+    "cultivationBuff": null,
+    "encounter": {
+      "pending": [],
+      "elapsedCaveSeconds": 0,
+      "triggerCount": 0
+    },
+    "lastSyncAt": 0,
+    "cultivationV3": {
+      "phaseMs": 0,
+      "work": "0",
+      "remainder": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "nonCultivationPendingMs": 0,
+      "ledger": {
+        "openingMicro": "0",
+        "naturalMicro": "0",
+        "spentMicro": "0",
+        "lostMicro": "0",
+        "rebalanceCreditMicro": "0",
+        "rebalanceDebitMicro": "0"
+      },
+      "migration": {
+        "effectiveAt": 0,
+        "fromVersion": 2,
+        "oldBalanceMicro": "0",
+        "oldCostPoints": "576",
+        "newReferenceCostPoints": "576",
+        "initialRemainder": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "phaseMs": 0,
+        "work": "0",
+        "originSkillId": "manual_breath",
+        "originSkillLevel": 1,
+        "cultivationBuff": null
+      },
+      "rulesMigration": {
+        "effectiveAt": 1,
+        "fromRulesVersion": 1,
+        "targetRulesVersion": 2,
+        "fromRealm": {
+          "realmId": "mortal",
+          "periodIndex": 0,
+          "layer": 1,
+          "cultivationMicro": "0"
+        },
+        "toRealm": {
+          "realmId": "mortal",
+          "periodIndex": 0,
+          "layer": 1,
+          "cultivationMicro": "0"
+        },
+        "oldCostPoints": "576",
+        "newCostPoints": "240",
+        "oldRemainder": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "newRemainder": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "phaseMs": 0,
+        "work": "0"
+      }
+    },
+    "cultivationRulesVersion": 2
+  },
+  "fullPoolLockedBooks": {
+    "version": 1,
+    "numericVersion": 2,
+    "cultivationRoundProgressSec": 0,
+    "cultivationRoundWork": 0,
+    "immortalFate": 0,
+    "reputation": 0,
+    "equippedTitleId": "初入仙途",
+    "unlockedTitleIds": [
+      "初入仙途"
+    ],
+    "fairPurchases": {
+      "cycleId": -1,
+      "counts": {}
+    },
+    "trials": {
+      "sectForbiddenFloor": 0,
+      "wendingMaxFloor": 0,
+      "wendingLastRewardDay": -1,
+      "swordArenaClearedSects": [],
+      "dajinPortalReady": false
+    },
+    "natalArtifact": {
+      "unlocked": false,
+      "name": "青玉本命鼎",
+      "level": 1,
+      "experience": 0
+    },
+    "companions": {
+      "owned": [],
+      "activeIds": []
+    },
+    "daoCodex": [
+      "blaze"
+    ],
+    "craftingNonce": 0,
+    "stamina": {
+      "current": 20,
+      "dailyMax": 20,
+      "reserve": 0,
+      "reserveMax": 60,
+      "lastResetDayKey": -1
+    },
+    "mapProgress": {
+      "realms": {
+        "qingshilin": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "baiyushan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "cuiweihantan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "zixiaodi": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "youhuangjianzhong": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "chiyandangu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "moyingu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "chenxingguze": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "xuanmingshuangya": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "tianqueyixu": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        },
+        "jieyuan": {
+          "exploration": 0,
+          "claimedMilestones": [],
+          "bossDefeated": false
+        }
+      },
+      "currentMapNodeId": "tianchuan_city",
+      "dailyRunsByRealm": {},
+      "visitedRealmIds": [],
+      "currentRoomId": "gate",
+      "pendingSecretEncounter": null,
+      "actionNonce": 0,
+      "wandererGiftDay": -1,
+      "wandererTradeDay": -1
+    },
+    "skills": {
+      "learned": {
+        "manual_breath": {
+          "level": 1
+        },
+        "cloud_strike": {
+          "level": 1
+        },
+        "blaze": {
+          "level": 9
+        },
+        "thunder": {
+          "level": 4
+        }
+      },
+      "originSkillId": "manual_breath",
+      "activeSkillIds": [
+        "cloud_strike",
+        "blaze",
+        "thunder"
+      ],
+      "passiveSkillIds": []
+    },
+    "equipmentSlots": {
+      "weapon": null,
+      "armor": null,
+      "helm": null,
+      "ring": null,
+      "boots": null,
+      "necklace": null
+    },
+    "inventory": [
+      {
+        "instanceId": 1,
+        "itemId": "book_thunder",
+        "quantity": 3,
+        "locked": true,
+        "enhanceLevel": 0
+      }
+    ],
+    "inventoryNextId": 2,
+    "sect": {
+      "activeDuty": null,
+      "dutyHistory": [],
+      "welcomeGiftClaimed": [],
+      "currentSectId": null,
+      "rank": null,
+      "contribution": 0,
+      "reputation": 0,
+      "sectRelations": {
+        "qingyun": "neutral",
+        "badao": "neutral",
+        "yuling": "neutral",
+        "zhenyue": "neutral",
+        "xingluo": "neutral",
+        "yingyue": "neutral"
+      },
+      "manuals": {},
+      "dayIndex": 0,
+      "salaryDay": -1,
+      "preachDay": -1,
+      "bountyDay": -1,
+      "completedBountyIds": []
+    },
+    "commerce": {
+      "unlockedFloor": 0,
+      "bribedGate": false,
+      "defeatedGolems": []
+    },
+    "worldLayer": "chuanguo",
+    "reincarnationCount": 0,
+    "realm": {
+      "realmId": "mortal",
+      "periodIndex": 0,
+      "layer": 1,
+      "cultivationMicro": 0
+    },
+    "age": 16,
+    "lifespan": {
+      "base": 80,
+      "bonusYears": 0
+    },
+    "injury": {
+      "active": false,
+      "healAtAge": 0
+    },
+    "breakthroughFailCount": 0,
+    "pillsUsedByRealm": {},
+    "spiritRoots": {
+      "stages": {
+        "metal": 0,
+        "wood": 0,
+        "water": 0,
+        "fire": 0,
+        "earth": 0
+      },
+      "affinity": [],
+      "fateRemark": ""
+    },
+    "spiritQi": 200000,
+    "spiritArrayLevel": 1,
+    "resources": {
+      "spiritStone": 0,
+      "food": 0,
+      "wood": 0,
+      "iron": 0,
+      "herb": 0,
+      "rawOre": 0
+    },
+    "caveServants": {
+      "farm": 0,
+      "forest": 0,
+      "mine": 0,
+      "garden": 0,
+      "vein": 0
+    },
+    "caveFacilityLevels": {
+      "farm": 1,
+      "forest": 1,
+      "mine": 1,
+      "garden": 1,
+      "vein": 1
+    },
+    "caveHalted": false,
+    "cultivationBuff": null,
+    "encounter": {
+      "pending": [],
+      "elapsedCaveSeconds": 0,
+      "triggerCount": 0
+    },
+    "lastSyncAt": 0
+  }
+}

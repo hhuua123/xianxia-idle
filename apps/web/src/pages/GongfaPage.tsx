@@ -36,6 +36,7 @@ export function GongfaPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <strong>
             <GameNumber value={player.spiritQi} />
           </strong>
+          {!!player.migrationStudyQiCredit && <small>迁移额度 <GameNumber value={player.migrationStudyQiCredit} /></small>}
         </span>
       </header>
       <div

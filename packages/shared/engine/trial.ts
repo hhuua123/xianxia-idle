@@ -13,12 +13,14 @@ import { grantMapReward } from './mapRewards';
 import { isValidRngKeyPart } from './prng';
 import { unitsToMicros } from './precision';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
+import { getGongfaSource, matchesGongfaOffer, SKILL_SYSTEM_VERSION, type GongfaOfferQuote } from './gongfaConfig';
 export interface TrialDetail {
   report?: BattleResult;
   won: boolean;
   reward: MapReward;
   reputation: number;
   title?: string;
+  inheritance?: GongfaOfferQuote & { skillSystemVersion: typeof SKILL_SYSTEM_VERSION; sourceClaimId: string };
 }
 const empty = (): MapReward => ({ spiritStones: 0, items: [] });
 function valid(p: PlayerState) {
@@ -75,6 +77,7 @@ export function challengeSectForbidden(
   state: PlayerState,
   floor: number,
   seed: BattleSeed,
+  inheritance?: GongfaOfferQuote,
 ) {
   if (!valid(state)) return rejectAction(state, 'invalid_event_state');
   const c = TRIAL_CONFIG.forbidden;
@@ -84,8 +87,18 @@ export function challengeSectForbidden(
   const f = c.floors.find((f) => f.floor === floor);
   if (!f || floor !== state.trials.sectForbiddenFloor + 1)
     return rejectAction(state, 'trial_floor_order');
-  return challenge(state, f.enemy, f.reward, seed, (p) => {
+  const alternate = f.reward.items.find((item) => getGongfaSource(item.itemId));
+  if (alternate ? !matchesGongfaOffer(state, alternate.itemId, inheritance) : !!inheritance)
+    return rejectAction(state, 'stale_skill_offer');
+  const reward = inheritance ? { ...f.reward, items: f.reward.items.map((item) =>
+    item === alternate ? { ...item, itemId: inheritance.itemId } : item) } : f.reward;
+  const result = challenge(state, f.enemy, reward, seed, (p) => {
     p.trials.sectForbiddenFloor = floor;
+  });
+  if (!result.ok || !result.detail.won || !inheritance) return result;
+  return succeedAction(result.nextState, {
+    ...result.detail, inheritance: { ...inheritance, skillSystemVersion: SKILL_SYSTEM_VERSION,
+      sourceClaimId: `forbidden/${floor}` },
   });
 }
 export function challengeWendingTower(state: PlayerState, floor: number, seed: BattleSeed) {

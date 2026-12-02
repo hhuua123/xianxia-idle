@@ -74,7 +74,7 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await page.goto('/');
     await navigateTo(page,'内视');
     await expect(page.locator('[data-ns-stat]')).toHaveCount(11);
-    await expect(page.locator('.ns-active-skills button')).toHaveCount(6);
+    await expect(page.locator('.ns-active-skills button')).toHaveCount(3);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await capture(page,`${width}-overview`);
     if(width===375){
@@ -228,7 +228,7 @@ for (const mode of ['retry','lost'] as const) {
     const before=await session();
     let finish!:()=>void;
     const deferred=new Promise<void>((resolve)=>{finish=resolve;});
-    await page.route('**/api/sync',async(route)=>{
+    await page.route('**/api/sync/gongfa-v1',async(route)=>{
       const body=route.request().postDataJSON();
       if(!body.actions.some((action:{kind:string;command?:{type:string}})=>action.kind==='growth'&&action.command?.type==='artifact'))
         return route.continue();

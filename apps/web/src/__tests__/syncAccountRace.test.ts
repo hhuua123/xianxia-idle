@@ -37,7 +37,7 @@ function harness() {
   const result = (age: number, version: number, time: number): SyncResponse => ({
     state: state(age),
     version,
-    attributeRulesVersion: 1, serverNow: 1800000000000 + time,
+    skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: 1800000000000 + time,
     pendingMs: 0,
     actionResults: [],
   });
@@ -58,14 +58,14 @@ function harness() {
       },
     },
     async (url, options) => {
-    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
       const token = new Headers(options?.headers).get('Authorization') ?? '';
       if (String(url).includes('/auth/')) {
         const { username } = JSON.parse(options!.body as string) as { username: string };
         requests.push({ url: String(url), username, token });
         if (username === 'A')
           return Response.json({
-            attributeRulesVersion: 1,
+            skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
             token: 'token-A',
             user: { id: 'A', username: 'A' },
             version: 1,
@@ -99,7 +99,7 @@ function harness() {
     },
     acceptB: () =>
       loginB.resolve(
-        Response.json({ attributeRulesVersion: 1, token: 'token-B', user: { id: 'B', username: 'B' }, version: 7 }),
+        Response.json({ skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, token: 'token-B', user: { id: 'B', username: 'B' }, version: 7 }),
       ),
     rejectB: () =>
       loginB.resolve(Response.json({ message: 'invalid credentials' }, { status: 401 })),
@@ -116,10 +116,10 @@ it('B认证请求未返回时阻止A心跳，B首同步必须独立请求且读�
   f.setMono(SYNC_INTERVAL_MS);
   f.client.heartbeat();
   await settle();
-  expect(f.requests.filter((r) => r.url === '/api/sync')).toHaveLength(1);
+  expect(f.requests.filter((r) => r.url === '/api/sync/gongfa-v1')).toHaveLength(1);
   expect(f.client.queue({ kind: 'preset', id: 'balanced' })?.ok).toBe(false);
   await f.client.syncNow();
-  expect(f.requests.filter((r) => r.url === '/api/sync')).toHaveLength(1);
+  expect(f.requests.filter((r) => r.url === '/api/sync/gongfa-v1')).toHaveLength(1);
   f.acceptB();
   await settle();
   expect(finished).toBe(false);

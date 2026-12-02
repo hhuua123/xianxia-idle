@@ -2801,7 +2801,7 @@
       "price": 6
     },
     {
-      "itemId": "book_focus",
+      "itemId": "city_focus_inheritance",
       "price": 50
     },
     {
@@ -2841,7 +2841,7 @@
         ]
       },
       "trade": {
-        "itemId": "book_clear_mind",
+        "itemId": "wanderer_clear_mind_inheritance",
         "price": 30
       }
     },
@@ -2879,7 +2879,7 @@
         ]
       },
       "trade": {
-        "itemId": "book_armor_break",
+        "itemId": "wanderer_armor_break_inheritance",
         "price": 30
       }
     }

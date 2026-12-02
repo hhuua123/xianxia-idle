@@ -1,6 +1,7 @@
 import type { PlayerState } from '../types/player';
 import { SECT_IDS } from '../types/player';
 import { CYCLE_CONFIG, getWorldCycleStatus } from './cycleConfig';
+import { getGongfaSource } from './gongfaConfig';
 import { TRIAL_CONFIG } from './trialConfig';
 export function createInitialFairPurchases() {
   return { cycleId: -1, counts: {} as Record<string, number> };
@@ -29,7 +30,7 @@ export function validEventState(p: PlayerState) {
       typeof f.counts === 'object' &&
       !Array.isArray(f.counts) &&
       Object.entries(f.counts).every(([id, n]) => {
-        const def = CYCLE_CONFIG.fairItems.find((g) => g.itemId === id);
+        const def = CYCLE_CONFIG.fairItems.find((g) => (getGongfaSource(g.itemId)?.legacyItemId ?? g.itemId) === id);
         return !!def && int(n) && n <= def.limit;
       }) &&
       (f.cycleId !== -1 || !Object.keys(f.counts).length) &&

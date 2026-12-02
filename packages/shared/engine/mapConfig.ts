@@ -2,6 +2,7 @@ import file from '../config/map.json';
 import { deepFreeze } from './configValidate';
 import { REALMS } from './config';
 import { getItemConfig } from './itemConfig';
+import { getGongfaSource } from './gongfaConfig';
 import { getSkillConfig } from './skillConfig';
 import { SECT_IDS, type RealmId } from '../types/player';
 import {
@@ -345,9 +346,9 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     new Set(c.cityShop.map((x) => x.itemId)).size !== c.cityShop.length ||
     !c.cityShop.every(
       (x) =>
-        getItemConfig(x.itemId) &&
+        (getItemConfig(x.itemId) || getGongfaSource(x.itemId)?.pointer.startsWith('/cityShop/')) &&
         int(x.price, 1) &&
-        x.price >= getItemConfig(x.itemId)!.sellPrice,
+        x.price >= (getItemConfig(x.itemId)?.sellPrice ?? 0),
     )
   )
     fail('city shop');
@@ -362,9 +363,9 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
         text(w.text) &&
         MUD_ROOM_IDS.includes(w.roomId) &&
         reward(w.reward) &&
-        getItemConfig(w.trade.itemId) &&
+        (getItemConfig(w.trade.itemId) || getGongfaSource(w.trade.itemId)?.pointer.startsWith('/wanderers/')) &&
         int(w.trade.price, 1) &&
-        w.trade.price >= getItemConfig(w.trade.itemId)!.sellPrice,
+        w.trade.price >= (getItemConfig(w.trade.itemId)?.sellPrice ?? 0),
     )
   )
     fail('wanderers');

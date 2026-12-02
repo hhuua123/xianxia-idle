@@ -8,6 +8,7 @@ import { clonePlayerState } from './state';
 import { appeaseSectHostility, validSectState } from './sect';
 import { unitsToMicros } from './precision';
 import { rejectAction, succeedAction } from './action';
+import { getGongfaSource, matchesGongfaOffer, SKILL_SYSTEM_VERSION, type GongfaOfferQuote } from './gongfaConfig';
 export function getDailyWanderer(state: PlayerState) {
   const day = state.stamina.lastResetDayKey;
   return day >= 0 ? MAP_CONFIG.wanderers[day % MAP_CONFIG.wanderers.length] : undefined;
@@ -27,13 +28,20 @@ function purchase(state: PlayerState, itemId: string, price: number) {
     ? succeedAction(grant.nextState, { text: '钱货两讫，所购已入纳戒。', reward })
     : rejectAction(state, grant.reason);
 }
-export function buyCityItem(state: PlayerState, itemId: string) {
+export function buyCityItem(state: PlayerState, itemId: string, inheritance?: GongfaOfferQuote) {
   if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
   if (state.mapProgress.currentRoomId !== 'market')
     return rejectAction(state, 'wrong_city_room');
-  const item = MAP_CONFIG.cityShop.find((g) => g.itemId === itemId);
+  const item = MAP_CONFIG.cityShop.find((g) => g.itemId === (inheritance?.offerId ?? itemId));
   if (!item) return rejectAction(state, 'city_item_missing');
-  return purchase(state, item.itemId, item.price);
+  const offerId = item.itemId;
+  if (!getGongfaSource(offerId)) return inheritance ? rejectAction(state, 'stale_skill_offer') : purchase(state, itemId, item.price);
+  if (!inheritance || itemId !== inheritance.itemId || !matchesGongfaOffer(state, offerId, inheritance))
+    return rejectAction(state, 'stale_skill_offer');
+  const bought = purchase(state, itemId, item.price);
+  return bought.ok ? succeedAction(bought.nextState, {
+    ...bought.detail, ...inheritance, skillSystemVersion: SKILL_SYSTEM_VERSION, sourceClaimId: 'city/market',
+  }) : bought;
 }
 export function claimWandererGift(state: PlayerState) {
   if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
@@ -50,17 +58,24 @@ export function claimWandererGift(state: PlayerState) {
     reward: guest.reward,
   });
 }
-export function buyWandererTrade(state: PlayerState) {
+export function buyWandererTrade(state: PlayerState, inheritance?: GongfaOfferQuote) {
   if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
   const guest = getDailyWanderer(state);
   if (!guest || guest.roomId !== state.mapProgress.currentRoomId)
     return rejectAction(state, 'wanderer_not_here');
   if (state.mapProgress.wandererTradeDay === state.stamina.lastResetDayKey)
     return rejectAction(state, 'wanderer_trade_exhausted');
-  const bought = purchase(state, guest.trade.itemId, guest.trade.price);
+  const offerId = guest.trade.itemId;
+  const alternate = getGongfaSource(offerId);
+  if (alternate ? !matchesGongfaOffer(state, offerId, inheritance) : !!inheritance)
+    return rejectAction(state, 'stale_skill_offer');
+  const bought = purchase(state, inheritance?.itemId ?? offerId, guest.trade.price);
   if (!bought.ok) return bought;
   bought.nextState.mapProgress.wandererTradeDay = state.stamina.lastResetDayKey;
-  return bought;
+  return inheritance ? succeedAction(bought.nextState, {
+    ...bought.detail, ...inheritance, skillSystemVersion: SKILL_SYSTEM_VERSION,
+    sourceClaimId: `wanderer/${guest.id}/${state.stamina.lastResetDayKey}`,
+  }) : bought;
 }
 export function appeaseCitySect(
   state: PlayerState,

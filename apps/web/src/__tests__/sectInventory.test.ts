@@ -190,9 +190,9 @@ it.each(['qingyun', 'badao', 'yuling', 'zhenyue', 'xingluo', 'yingyue'] as const
     expect(result.message).toContain('已领取');
     expect(useGameStore.getState().player.inventory).toEqual([]);
     expect(useGameStore.getState().player.resources.spiritStone).toBe(balance);
-    expect(Object.values(useGameStore.getState().player.sect.manuals)).toEqual([
-      { sectId: id, level: 1, cultivationMicro: 0 },
-    ]);
+    expect(Object.values(useGameStore.getState().player.sect.manuals)).toEqual(
+      Array.from({ length: 3 }, () => ({ sectId: id, level: 1, cultivationMicro: 0 })),
+    );
     expect(readLocalSave().save?.player.sect.welcomeGiftClaimed).toEqual([id]);
   },
 );

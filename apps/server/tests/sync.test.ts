@@ -23,7 +23,7 @@ beforeEach(async () => {
   const r = await app.inject({
     method: 'POST',
     url: '/api/auth/register',
-    payload: { username: 'test_hero', password: 'correct-horse-battery' },
+    payload: { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'test_hero', password: 'correct-horse-battery' },
   });
   expect(r.statusCode).toBe(200);
   userId = r.json().user.id;
@@ -40,13 +40,13 @@ const sync = (body: unknown) =>
       authorization: `Bearer ${token}`,
       'content-type': 'application/json',
     },
-    payload: JSON.stringify({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, ...(body as object) }),
+    payload: JSON.stringify({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, ...(body as object) }),
   });
 it('安全认证、唯一账号、拒绝错误密码与失效账号，不回传密码哈希/随机密钥', async () => {
   const user = await db.getUser(userId);
   expect(user!.passwordHash).not.toContain('correct-horse');
   expect((await app.inject({ url: '/api/auth/me' })).statusCode).toBe(401);
-  const auth = { username: 'test_hero', password: 'correct-horse-battery' };
+  const auth = { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'test_hero', password: 'correct-horse-battery' };
   expect(
     (
       await app.inject({
@@ -180,7 +180,7 @@ it('Redis租约同时失效时数据库CAS仍只提交一次', async () => {
     { acquire: async () => 'expired-lease', release: async () => {} },
     () => now,
   );
-  const request = { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, ...body };
+  const request = { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, ...body };
   const rs = await Promise.all([service.sync(userId, request), service.sync(userId, request)]);
   expect(rs.map((r) => r.status).sort()).toEqual([200, 409]);
   expect((await db.getSave(userId)).version).toBe(2);
@@ -229,7 +229,7 @@ it('账号接口限流防暴力刷取', async () => {
         await app.inject({
           method: 'POST',
           url: '/api/auth/login',
-          payload: { username: 'missing', password: 'invalid-password' },
+          payload: { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'missing', password: 'invalid-password' },
         })
       ).statusCode,
     );
@@ -390,7 +390,7 @@ it.each([
     expect(foundFailure).toBe(true);
     db.saves.set(userId, save);
     const service = new SyncService(db, locks, () => now);
-    const payload = { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [{ kind: 'realmBreakthrough' }] };
+    const payload = { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [{ kind: 'realmBreakthrough' }] };
     const r = await service.sync(userId, payload);
     expect(r.status).toBe(200);
     expect(r.body.actionResults[0]).toMatchObject({

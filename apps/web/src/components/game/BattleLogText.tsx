@@ -2,7 +2,7 @@ import { AttributeNumber } from './AttributeNumber';
 
 // Only current engine quantity phrases are formatted. Names, rounds and buff durations stay literal.
 const amounts =
-  /(?:回神 \+|神识 \+|护盾吸收 |护盾 |受创 |生命恢复 )(\d+(?:\.\d+)?)(?=，|。|$)/g;
+  /(?:回神 \+|神识 \+|护盾吸收 |护盾增加 |护盾 |受创 |生命恢复 |恢复生命 |恢复神识 )(\d+(?:\.\d+)?)(?=，|。|$)/g;
 
 export function BattleLogText({ text }: { text: string }) {
   let cursor = 0;

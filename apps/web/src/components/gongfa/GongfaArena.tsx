@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   createDummyCombatUnit,
   createPlayerCombatUnit,
-  getSkillConfig,
+  getGongfa,
+  gongfaEffectName,
   runBattle,
   SKILL_CONFIG,
   type BattleResult,
@@ -53,6 +54,13 @@ export function ArenaStatus({
           <AttributeNumber value={hit} prefix="−" />
         </span>
       )}
+      {unit.gongfa && <p className="gongfa-note">已历自身行动 {unit.gongfa.opportunity} 次</p>}
+      {!!unit.gongfa?.statuses.length && <p className="gongfa-note arena-status-overlays">
+        {unit.gongfa.statuses.map((status) =>
+          <span key={status.sourceSkillId} title={getGongfa(status.sourceSkillId)?.name}>
+            {gongfaEffectName(status.kind)} · 余{status.remaining}次{status.charges === undefined ? '' : ` / ${status.charges}次生效`}
+          </span>)}
+      </p>}
     </div>
   );
 }
@@ -184,9 +192,9 @@ export function GongfaArena({
         <div className="gongfa-surface arena-controls">
           <div className="gongfa-line">
             <h2>当前配招</h2>
-            <span>主修 {origin ? getSkillConfig(origin)?.name : '未设主修'}</span>
+            <span>主修 {origin ? getGongfa(origin)?.name : '未设主修'}</span>
           </div>
-          <LoadoutSlots player={visiblePlayer} highlighted={highlighted} />
+          <LoadoutSlots player={visiblePlayer} highlighted={highlighted} status={left.gongfa} />
           {!visiblePlayer.skills.activeSkillIds.length && (
             <p className="gongfa-note">尚未装配出战招式，将以普攻演武。</p>
           )}
@@ -283,7 +291,7 @@ export function ArenaDiagnosis({
           </dd>
         </div>
         <div>
-          <dt>神识不足转为普攻</dt>
+          <dt>无可用功法转为普攻</dt>
           <dd>{playerCasts.filter((log) => log.cast?.fallback).length} 次</dd>
         </div>
       </dl>

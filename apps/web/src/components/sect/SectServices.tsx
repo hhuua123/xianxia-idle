@@ -1,11 +1,11 @@
-import { ItemName } from '../game/RealmGrade';
+import { ItemName, ItemGrade, RealmLabel, ManualTierBadge } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
   getItemConfig,
   getSectShopOffer,
   ITEM_CONFIG,
   SECT_RANKS,
-  SKILLS,
+  GONGFA, getGongfaByBook, getGongfaArt, getLearnedGongfa,
   type ItemCategory,
   type PlayerState,
   type SectConfig,
@@ -27,19 +27,21 @@ export function SectLibrary({
   sect: SectConfig;
   run: (command: SectCommand) => void;
 }) {
-  const [selected, setSelected] = useState(sect.library[0].itemId);
+  const starters = GONGFA.filter((skill) => skill.sectId === sect.id &&
+    skill.acquisition.route === 'join_sect_direct_teaching');
+  const [selected, setSelected] = useState(starters[0].manualItemId);
   const openSkillLoadout = useGameStore((s) => s.openSkillLoadout);
   const item = getItemConfig(selected)!;
-  const skill = SKILLS.find((entry) => entry.manualItemId === selected);
-  const learned = skill ? player.skills.learned[skill.id] : undefined;
-  const offer = getSectShopOffer(player, sect.id, selected)!;
+  const skill = getGongfaByBook(selected);
+  const learned = skill ? getLearnedGongfa(player, skill.id) : undefined;
+  const offer = getSectShopOffer(player, sect.id, selected);
   return (
     <>
       <p className="sect-intro">专属传承在叛门时收回，锁定的秘籍副本也会收回。</p>
       <div className="sect-library">
         <ul className="sect-library-index" aria-label="藏书目录">
-          {sect.library.map((entry) => {
-            const book = SKILLS.find((s) => s.manualItemId === entry.itemId);
+          {[...starters.map((skill) => ({ itemId: skill.manualItemId, minRank: 0 })), ...sect.library].map((entry) => {
+            const book = getGongfaByBook(entry.itemId);
             const already = book && player.skills.learned[book.id];
             return (
               <li key={entry.itemId}>
@@ -49,10 +51,12 @@ export function SectLibrary({
                   onClick={() => setSelected(entry.itemId)}
                 >
                   <span><ItemName itemId={entry.itemId} /></span>
+                  {book && <ItemGrade itemId={entry.itemId} />}
                   <small>
                     {already
                       ? '已习得'
-                      : entry.minRank > (player.sect.rank ?? -1)
+                      : book?.acquisition.route === 'join_sect_direct_teaching' ? '入门传授'
+                      : getSectShopOffer(player, sect.id, entry.itemId)?.realmRequired || entry.minRank > (player.sect.rank ?? -1)
                         ? '待解锁'
                         : '可兑换'}
                   </small>
@@ -63,19 +67,20 @@ export function SectLibrary({
         </ul>
         <section className="sect-service-detail" aria-labelledby="sect-book-title">
           <h3 id="sect-book-title"><ItemName itemId={item.id} /></h3>
-          <p>{skill?.description ?? item.description}</p>
-          {skill?.lore && <p className="sect-intro">{skill.lore}</p>}
+          {skill && <img className="sect-manual-thumb" src={getGongfaArt(skill.id, 'thumb')} alt="" width="128" height="128" />}
+          <p>{skill?.intro ?? item.description}</p>
+          {skill && <p className="sect-intro">参悟境界 · <RealmLabel realmId={skill.forms[0].realmGate} /></p>}
           {item.exclusiveSectId && (
             <SealBadge variant="gold">本门专属 · 断承收回</SealBadge>
           )}
           {learned ? (
             <>
               <p>
-                已习得 · <GameNumber value={learned.level} suffix=" 重" />
+                <ManualTierBadge tier={learned.form.tier} /> · 已习得 <GameNumber value={learned.row.level} suffix=" 层" />
               </p>
-              <SealButton onClick={() => openSkillLoadout()}>前往功法配招</SealButton>
+              <SealButton onClick={() => openSkillLoadout(skill?.id)}>前往功法配招</SealButton>
             </>
-          ) : (
+          ) : offer ? (
             <>
               <p>
                 所需贡献 <GameNumber value={offer.price} /> · 持有{' '}
@@ -89,17 +94,13 @@ export function SectLibrary({
               <SealButton
                 disabled={!offer.affordable}
                 onClick={() =>
-                  run(
-                    skill
-                      ? { type: 'study', itemId: selected }
-                      : { type: 'buy', sectId: sect.id, itemId: selected },
-                  )
+                  run({ type: 'buy', sectId: sect.id, itemId: selected })
                 }
               >
-                {skill ? '兑换并研习' : '兑换配方'}
+                {skill ? '兑换入纳戒' : '兑换配方'}
               </SealButton>
             </>
-          )}
+          ) : <p>入门时直接传授。</p>}
         </section>
       </div>
     </>

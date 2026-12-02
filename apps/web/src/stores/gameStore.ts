@@ -108,6 +108,7 @@ import {
   toggleItemLock,
   batchSellByQuality,
   sellEquipmentInstances,
+  sellGongfaBook, evolveGongfa,
   getInventoryPillCounts,
   countUnlockedItem,
   clonePlayerState,
@@ -314,6 +315,9 @@ const ACTION_MESSAGES: Record<string, string> = {
   intimidation_realm_required: `需${SECT_RULE_LABELS.intimidationRealmName}及以上方可威慑`,
   item_locked: '物品已锁定，请先解锁',
   item_missing: '物品已不在纳戒中',
+  skill_realm_required: '境界尚未达到传承要求',
+  stale_skill_offer: '传承条件已变化，请核对门派与境界',
+  skill_spirit_pool_required: '当前聚灵阵容量无法支付实扣灵气',
   nothing_to_sell: '没有符合条件的可售物品',
   resource_overflow: '资源达到安全上限，操作未执行',
 };
@@ -323,24 +327,11 @@ function consumePill(player: PlayerState, id: string): PlayerState {
 }
 export type SkillCommand =
   | { type: 'learn' | 'gear'; instanceId: number }
-  | { type: 'upgrade' | 'passive'; skillId: string }
+  | { type: 'upgrade' | 'evolve' | 'passive'; skillId: string }
   | { type: 'origin'; skillId: string | null }
   | { type: 'order'; ids: string[] }
   | { type: 'unequip'; slot: EquipmentSlot };
-export type MapCommand =
-  | { type: 'travel'; nodeId: string }
-  | { type: 'move'; roomId: string }
-  | { type: 'explore'; realmId: string }
-  | { type: 'choice'; choiceIndex: number }
-  | { type: 'chest'; realmId: string; milestone: number }
-  | { type: 'sweep'; realmId: string; times: number }
-  | { type: 'cityBuy'; itemId: string }
-  | { type: 'wandererGift' | 'wandererTrade' }
-  | {
-      type: 'appease';
-      sectId: SectId;
-      method: 'compensation' | 'intimidation';
-    };
+export type MapCommand = Extract<ClientAction, { kind: 'map' }>['command'];
 export interface MapFeedback extends ActionFeedback {
   detail?: ExploreDetail;
 }
@@ -357,11 +348,7 @@ export interface GrowthFeedback extends ActionFeedback {
   patterned?: boolean;
   failed?: boolean;
 }
-export type WorldCommand =
-  | { type: 'forbidden' | 'tower'; floor: number }
-  | { type: 'arena'; sectId: SectId }
-  | { type: 'fair'; itemId: string }
-  | { type: 'towerSalary' | 'portal' };
+export type WorldCommand = Extract<ClientAction, { kind: 'world' }>['command'];
 export interface WorldFeedback extends ActionFeedback {
   detail?: TrialDetail;
 }
@@ -398,6 +385,7 @@ interface GameStore {
   lockItem: (instanceId: number) => ActionFeedback;
   sellInventory: (quality: ItemQuality) => ActionFeedback;
   sellEquipment: (instanceIds: readonly number[]) => ActionFeedback;
+  sellManual: (instanceId: number, quantity: number) => ActionFeedback;
   inventorySaveEpoch: number;
   localSaveResetId?: string;
   debugSectStart: () => void;
@@ -544,6 +532,9 @@ export const useGameStore = create<GameStore>()(
           case 'upgrade':
             result = upgradeSkill(player, command.skillId);
             break;
+          case 'evolve':
+            result = evolveGongfa(player, command.skillId);
+            break;
           case 'origin':
             result = equipOriginSkill(player, command.skillId);
             break;
@@ -570,6 +561,7 @@ export const useGameStore = create<GameStore>()(
         return {
           ok: true,
           message:
+            command.type === 'evolve' ? '功法已进阶至紫阶' :
             command.type === 'upgrade'
               ? '功法精进，重数已提升'
               : command.type === 'learn'
@@ -606,7 +598,7 @@ export const useGameStore = create<GameStore>()(
         const p = get().player,
           seed = { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH };
         if (command.type === 'fair') {
-          const r = buyTianchuanFairItem(p, command.itemId);
+          const r = buyTianchuanFairItem(p, command.itemId, command.inheritance);
           if (!r.ok)
             return {
               ok: false,
@@ -625,7 +617,7 @@ export const useGameStore = create<GameStore>()(
         }
         const r =
           command.type === 'forbidden'
-            ? challengeSectForbidden(p, command.floor, seed)
+            ? challengeSectForbidden(p, command.floor, seed, command.inheritance)
             : command.type === 'tower'
               ? challengeWendingTower(p, command.floor, seed)
               : command.type === 'arena'
@@ -867,7 +859,7 @@ export const useGameStore = create<GameStore>()(
             message = '街巷已转，眼前又是一番风景';
             break;
           case 'cityBuy': {
-            const r = buyCityItem(player, command.itemId);
+            const r = buyCityItem(player, command.itemId, command.inheritance);
             result = r;
             if (r.ok) message = r.detail.text;
             break;
@@ -890,7 +882,7 @@ export const useGameStore = create<GameStore>()(
             break;
           }
           case 'wandererTrade': {
-            const r = buyWandererTrade(player);
+            const r = buyWandererTrade(player, command.inheritance);
             result = r;
             if (r.ok) message = r.detail.text;
             break;
@@ -1057,6 +1049,16 @@ export const useGameStore = create<GameStore>()(
           ok: true,
           message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(result.detail.spiritStones)}`,
         };
+      },
+      sellManual: (instanceId, quantity) => {
+        const online = syncClient.queue({ kind: 'sellGongfaBook', instanceId, quantity });
+        if (online) return online;
+        get().advanceClock(Date.now());
+        const result = sellGongfaBook(get().player, instanceId, quantity);
+        if (!result.ok) return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '秘籍无法出售' };
+        set({ player: result.nextState });
+        get().saveLocal();
+        return { ok: true, message: '秘籍已售出' };
       },
       sellEquipment: (instanceIds) => {
         if (!syncClient.isOnline()) get().advanceClock(Date.now());

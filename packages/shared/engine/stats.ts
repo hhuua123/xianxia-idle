@@ -11,7 +11,9 @@ import {
 } from '../types/combat';
 import { SKILL_CONFIG, getSkillConfig, getGearConfig } from './skillConfig';
 import { getSpiritResonance } from './spiritRoot';
-export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'passive' | 'artifact' | 'codex' | 'multiplier';
+import { getLearnedGongfa, canEquipGongfa } from './skill';
+import { SKILL_SYSTEM_VERSION } from './gongfaConfig';
+export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'multiplier';
 export interface StatSourceStep {
   kind: StatSourceKind;
   sourceId: string;
@@ -73,17 +75,38 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
     }
   const skills = [
     { id: state.skills.originSkillId, kind: 'origin' as const },
-    ...state.skills.passiveSkillIds.map((id) => ({ id, kind: 'passive' as const })),
+    ...[...state.skills.activeSkillIds].sort().map((id) => ({ id, kind: 'attack' as const })),
+    ...[...state.skills.passiveSkillIds].sort().map((id) => ({ id, kind: 'passive' as const })),
   ];
+  const v1 = state.skillSystemVersion === SKILL_SYSTEM_VERSION;
   for (const { id, kind } of skills) {
-    const learned = id && state.skills.learned[id],
-      cfg = id && getSkillConfig(id);
-    if (id && learned && cfg)
-      add(kind, id, cfg.statBonuses, 1 + (learned.level - 1) * SKILL_CONFIG.levelStatGrowth);
+    if (!id) continue;
+    if (v1) {
+      if (!canEquipGongfa(state, id, kind === 'passive' ? 'defense' : kind)) continue;
+      const { row, form } = getLearnedGongfa(state, id)!;
+      add(kind, id, form.effect?.kind === 'constant_evade' ? { ...row.flatStats, evade: row.effectValues?.pp } : row.flatStats, 1);
+    } else if (kind !== 'attack') {
+      const learned = state.skills.learned[id], cfg = getSkillConfig(id);
+      if (learned && cfg)
+        add(kind, id, cfg.statBonuses, 1 + (learned.level - 1) * SKILL_CONFIG.levelStatGrowth);
+    }
   }
   if (state.natalArtifact.unlocked)
     add('artifact', 'natalArtifact', CRAFTING_CONFIG.artifact.statsPerLevel, state.natalArtifact.level);
-  add('codex', 'daoCodex', CRAFTING_CONFIG.codexBonusPerSkill, state.daoCodex.length);
+  if (v1) {
+    for (const [id, grant] of Object.entries(state.legacyCodexGrants ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+      add('codex', id, grant, 1);
+    const id = state.skills.originSkillId;
+    const percent = id && canEquipGongfa(state, id, 'origin') && getLearnedGongfa(state, id)?.row.originPercent;
+    if (id && percent) {
+      const before = result[percent.stat], factor = 1 + percent.pp / 100;
+      result[percent.stat] *= factor;
+      record?.(percent.stat, { kind: 'origin', sourceId: id, operation: 'multiply', raw: percent.pp,
+        factor, before, after: result[percent.stat] });
+    }
+  } else {
+    add('codex', 'daoCodex', CRAFTING_CONFIG.codexBonusPerSkill, state.daoCodex.length);
+  }
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
   const resonanceFactor = 1 + (getSpiritResonance(state)?.bonusRate ?? 0);
   const decayFactor = decaying ? SKILL_CONFIG.decayRate : 1;
@@ -114,7 +137,8 @@ export function computeCombatStatsWithBreakdown(state: PlayerState, attribute: C
 /** 配置保证叠加后的年修为为整数，保持既有逐秒/分批结算契约。一重不改变 Phase 1 基线。 */
 export function getOriginCultivationMultiplier(state: PlayerState) {
   const id = state.skills.originSkillId,
-    level = id && state.skills.learned[id]?.level;
+    level = state.skillSystemVersion === SKILL_SYSTEM_VERSION
+      ? state.gongfaMigration?.legacyOriginLevel : id && state.skills.learned[id]?.level;
   return level
     ? 1 +
         ((level - 1) * SKILL_CONFIG.originEfficiencyNumerator) /
@@ -133,7 +157,15 @@ export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
     skills: state.skills.activeSkillIds.map((skillId) => ({
       skillId,
       level: state.skills.learned[skillId].level,
+      ...(state.skillSystemVersion === SKILL_SYSTEM_VERSION
+        ? { manualTier: state.skills.learned[skillId].manualTier } : {}),
     })),
+    ...(state.skillSystemVersion === SKILL_SYSTEM_VERSION ? {
+      skillSystemVersion: SKILL_SYSTEM_VERSION,
+      defenses: [...state.skills.passiveSkillIds].sort().map((skillId) => ({
+        skillId, level: state.skills.learned[skillId].level, manualTier: state.skills.learned[skillId].manualTier,
+      })),
+    } : {}),
     health: stats.health,
     spirit: stats.spirit,
     shield: 0,

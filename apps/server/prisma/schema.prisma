@@ -19,8 +19,22 @@ model User {
   snapshots    SaveSnapshot[]
   cultivationMigration CultivationMigration?
   cultivationRulesMigrations CultivationRulesMigration[]
+  gongfaMigrations GongfaMigration[]
 
   @@map("users")
+}
+
+model GongfaMigration {
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  migrationId        String
+  sourceSnapshotHash String
+  migratedVersion    Int
+  backupJson         Json     @db.JsonB
+  createdAt          DateTime @default(now())
+
+  @@id([userId, migrationId])
+  @@map("gongfa_migrations")
 }
 
 model Save {

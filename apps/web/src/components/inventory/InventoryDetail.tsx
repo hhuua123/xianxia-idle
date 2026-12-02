@@ -2,7 +2,8 @@ import { AttributeNumber } from '../game/AttributeNumber';
 import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState } from 'react';
 import {
-  BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, SKILLS, getEquipmentSaleBlock,
+  BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getGongfaArt, getEquipmentSaleBlock,
+  isLegacyGongfaBook, legacyBookTarget, getGongfa, meetsGongfaRealm,
   getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
 } from '@xianxia/shared';
 import { ItemGrade, ItemGradeFrame, ItemName, GameNumber, SealButton, floatText } from '../game';
@@ -10,6 +11,7 @@ import { useGameStore } from '../../stores/gameStore';
 import { getInventoryArtwork } from '../../lib/inventoryAssets';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
 import { InventoryLock } from './InventoryLock';
+import { RealmLabel } from '../game/RealmGrade';
 
 const goodReasons: Record<string, string> = {
   item_locked: '已锁定',
@@ -96,17 +98,24 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const skillAction = useGameStore((s) => s.skillAction);
   const growthAction = useGameStore((s) => s.growthAction);
   const lock = useGameStore((s) => s.lockItem);
+  const sellManual = useGameStore((s) => s.sellManual);
+  const [confirmManualSale, setConfirmManualSale] = useState(false);
   const item = getItemConfig(entry.itemId)!;
   const compare = previewInventoryEquip(player, entry);
   const sellBlock = getEquipmentSaleBlock(entry);
-  const manual = SKILLS.some((s) => s.manualItemId === item.id);
+  const oldManual = isLegacyGongfaBook(item.id);
+  const target = legacyBookTarget(item.id, player.sect.currentSectId);
+  const book = getGongfaByBook(item.id) ?? (target ? getGongfa(target) : undefined);
+  const manual = !!book || oldManual;
+  const canLearn = book && (book.sectId === 'common' || book.sectId === player.sect.currentSectId) &&
+    meetsGongfaRealm(player.realm.realmId, book.forms[0].realmGate) && !player.skills.learned[book.id];
   const contract = CRAFTING_CONFIG.companions.some((c) => c.contractItemId === item.id);
   const breakthrough = BREAKTHROUGH_PILLS.some((pill) =>
     item.id === pill.id || item.id === pill.id + CRAFTING_CONFIG.patternedSuffix
   );
   const paused = isInsightPillPaused(player, item.id);
   const usablePill = item.category === 'pill' && !breakthrough && !paused;
-  const artwork = getInventoryArtwork(item);
+  const artwork = item.manualTier && book ? getGongfaArt(book.id, 'main')! : getInventoryArtwork(item);
 
   const useItem = () => {
     const result = compare || manual
@@ -115,8 +124,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
     onNotice(result.message);
     if (result.ok) {
       if (!result.pending) floatText(result.message, 'jade');
-      const learnedSkill = manual && SKILLS.find((definition) => definition.manualItemId === item.id);
-      if (learnedSkill) onLearn?.(learnedSkill.id);
+      if (book) onLearn?.(book.id);
       onClose();
     }
   };
@@ -128,7 +136,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
           {docked ? <h2 className="inventory-item-title">
             <ItemName itemId={item.id} />{entry.locked && <InventoryLock />}
           </h2> : null}
-          <p><ItemGrade itemId={item.id} /> <span>{qualityName(item.quality)}</span>
+          <p><ItemGrade itemId={item.id} /> {!item.manualTier && <span>{qualityName(item.quality)}</span>}
             {item.category === 'pill' && <> · {item.id.endsWith(CRAFTING_CONFIG.patternedSuffix) ? '丹纹丹' : '普通丹'}</>}
             {compare && <> · {slotName(compare.gear.slot)} · #{entry.instanceId} · 强化 +{entry.enhanceLevel}</>}
           </p>
@@ -144,6 +152,9 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
         {compare && !sellBlock && <> · 单件售价 <GameNumber value={item.sellPrice} suffix=" 灵石" /></>}
         {compare && sellBlock && sellBlock !== 'item_locked' && <> · {saleBlockLabel(sellBlock)}，不会进入出售清单</>}
       </p>
+      {book && <p className="inventory-hint">参悟 {book.name} · <RealmLabel realmId={book.forms[0].realmGate} /> · {book.sectName}
+        {player.skills.learned[book.id] ? ' · 已习得' : ''}</p>}
+      {oldManual && !book && <p className="inventory-hint">拜入符合资格的宗门后可参悟传承。</p>}
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
       {breakthrough && <p className="inventory-hint">此丹药可在渡劫准备台选用。</p>}
       {compare && <>
@@ -152,7 +163,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
       </>}
       <footer className="inventory-detail-actions">
         {(compare || manual || contract || usablePill) && (
-          <SealButton onClick={useItem} disabled={blocked || (compare ? !compare.equip.ok : entry.locked)}>
+          <SealButton onClick={useItem} disabled={blocked || (compare ? !compare.equip.ok : entry.locked || (manual && !canLearn))}>
             {compare ? '穿戴装备' : manual ? '研习秘籍' : contract ? '契约灵兽' : '服用丹药'}
           </SealButton>
         )}
@@ -161,6 +172,17 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
           onNotice(result.message);
         }}>{entry.locked ? '解锁物品' : '锁定物品'}</SealButton>
         {compare && !sellBlock && <SealButton variant="ink" disabled={blocked} onClick={onSell}>出售此件</SealButton>}
+        {manual && item.sellPrice > 0 && !entry.locked && <>
+          {confirmManualSale ? <>
+            <SealButton variant="ink" disabled={blocked} onClick={() => {
+              const result = sellManual(entry.instanceId, 1);
+              onNotice(result.message);
+              setConfirmManualSale(false);
+              if (result.ok) onClose();
+            }}>确认出售一本 · {item.sellPrice} 灵石</SealButton>
+            <SealButton variant="ink" onClick={() => setConfirmManualSale(false)}>取消出售</SealButton>
+          </> : <SealButton variant="ink" disabled={blocked} onClick={() => setConfirmManualSale(true)}>出售一本</SealButton>}
+        </>}
       </footer>
     </article>
   );

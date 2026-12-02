@@ -1,0 +1,425 @@
+{
+  "migrationId": "legacy26-to-chuanguo63-v1",
+  "legacyInvestmentByLevel": [
+    0,
+    80,
+    240,
+    560,
+    1200,
+    2480,
+    5040,
+    10160,
+    20400
+  ],
+  "starterGrants": {
+    "alwaysEnsureLearnedLevel1": [
+      "gf_common_origin",
+      "gf_common_attack",
+      "gf_common_defense"
+    ],
+    "currentSectEnsureLearnedLevel1": {
+      "qingyun": [
+        "gf_qingyun_origin_green",
+        "gf_qingyun_attack_white",
+        "gf_qingyun_defense_white"
+      ],
+      "badao": [
+        "gf_badao_origin_green",
+        "gf_badao_attack_white",
+        "gf_badao_defense_white"
+      ],
+      "yuling": [
+        "gf_yuling_origin_green",
+        "gf_yuling_attack_white",
+        "gf_yuling_defense_white"
+      ],
+      "zhenyue": [
+        "gf_zhenyue_origin_green",
+        "gf_zhenyue_attack_white",
+        "gf_zhenyue_defense_white"
+      ],
+      "xingluo": [
+        "gf_xingluo_origin_green",
+        "gf_xingluo_attack_white",
+        "gf_xingluo_defense_white"
+      ],
+      "yingyue": [
+        "gf_yingyue_origin_green",
+        "gf_yingyue_attack_white",
+        "gf_yingyue_defense_white"
+      ]
+    },
+    "existing": "preserve existing valid migrated/new progress; never reset or duplicate",
+    "directTeaching": true,
+    "tradeableBookGrant": false,
+    "cashCompensation": false,
+    "rejoin": "normal current-sect starter level1 restoration only after break-inheritance; no new tradeable item, compensation, migration refund or reclaimed pending right",
+    "scope": "run only after valid old snapshot, within same once-only migration transaction; initial-character creation separately follows catalog"
+  },
+  "rows": [
+    {
+      "legacySkillId": "manual_breath",
+      "legacySectId": null,
+      "legacyManualItemId": "manual_breath",
+      "targetBySect": {
+        "qingyun": "gf_common_origin",
+        "badao": "gf_common_origin",
+        "yuling": "gf_common_origin",
+        "zhenyue": "gf_common_origin",
+        "xingluo": "gf_common_origin",
+        "yingyue": "gf_common_origin"
+      },
+      "directTargetSkillId": "gf_common_origin"
+    },
+    {
+      "legacySkillId": "manual_qingyun",
+      "legacySectId": "qingyun",
+      "legacyManualItemId": "manual_qingyun",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_origin_green",
+        "badao": "gf_qingyun_origin_green",
+        "yuling": "gf_qingyun_origin_green",
+        "zhenyue": "gf_qingyun_origin_green",
+        "xingluo": "gf_qingyun_origin_green",
+        "yingyue": "gf_qingyun_origin_green"
+      },
+      "directTargetSkillId": "gf_qingyun_origin_green"
+    },
+    {
+      "legacySkillId": "manual_badao",
+      "legacySectId": "badao",
+      "legacyManualItemId": "manual_badao",
+      "targetBySect": {
+        "qingyun": "gf_badao_origin_green",
+        "badao": "gf_badao_origin_green",
+        "yuling": "gf_badao_origin_green",
+        "zhenyue": "gf_badao_origin_green",
+        "xingluo": "gf_badao_origin_green",
+        "yingyue": "gf_badao_origin_green"
+      },
+      "directTargetSkillId": "gf_badao_origin_green"
+    },
+    {
+      "legacySkillId": "manual_yuling",
+      "legacySectId": "yuling",
+      "legacyManualItemId": "manual_yuling",
+      "targetBySect": {
+        "qingyun": "gf_yuling_origin_green",
+        "badao": "gf_yuling_origin_green",
+        "yuling": "gf_yuling_origin_green",
+        "zhenyue": "gf_yuling_origin_green",
+        "xingluo": "gf_yuling_origin_green",
+        "yingyue": "gf_yuling_origin_green"
+      },
+      "directTargetSkillId": "gf_yuling_origin_green"
+    },
+    {
+      "legacySkillId": "manual_zhenyue",
+      "legacySectId": "zhenyue",
+      "legacyManualItemId": "manual_zhenyue",
+      "targetBySect": {
+        "qingyun": "gf_zhenyue_origin_green",
+        "badao": "gf_zhenyue_origin_green",
+        "yuling": "gf_zhenyue_origin_green",
+        "zhenyue": "gf_zhenyue_origin_green",
+        "xingluo": "gf_zhenyue_origin_green",
+        "yingyue": "gf_zhenyue_origin_green"
+      },
+      "directTargetSkillId": "gf_zhenyue_origin_green"
+    },
+    {
+      "legacySkillId": "manual_xingluo",
+      "legacySectId": "xingluo",
+      "legacyManualItemId": "manual_xingluo",
+      "targetBySect": {
+        "qingyun": "gf_xingluo_origin_green",
+        "badao": "gf_xingluo_origin_green",
+        "yuling": "gf_xingluo_origin_green",
+        "zhenyue": "gf_xingluo_origin_green",
+        "xingluo": "gf_xingluo_origin_green",
+        "yingyue": "gf_xingluo_origin_green"
+      },
+      "directTargetSkillId": "gf_xingluo_origin_green"
+    },
+    {
+      "legacySkillId": "manual_yingyue",
+      "legacySectId": "yingyue",
+      "legacyManualItemId": "manual_yingyue",
+      "targetBySect": {
+        "qingyun": "gf_yingyue_origin_green",
+        "badao": "gf_yingyue_origin_green",
+        "yuling": "gf_yingyue_origin_green",
+        "zhenyue": "gf_yingyue_origin_green",
+        "xingluo": "gf_yingyue_origin_green",
+        "yingyue": "gf_yingyue_origin_green"
+      },
+      "directTargetSkillId": "gf_yingyue_origin_green"
+    },
+    {
+      "legacySkillId": "cloud_strike",
+      "legacySectId": null,
+      "legacyManualItemId": "book_cloud_strike",
+      "targetBySect": {
+        "qingyun": "gf_common_attack",
+        "badao": "gf_common_attack",
+        "yuling": "gf_common_attack",
+        "zhenyue": "gf_common_attack",
+        "xingluo": "gf_common_attack",
+        "yingyue": "gf_common_attack"
+      },
+      "directTargetSkillId": "gf_common_attack"
+    },
+    {
+      "legacySkillId": "blaze",
+      "legacySectId": null,
+      "legacyManualItemId": "book_blaze",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_attack_blue_a",
+        "badao": "gf_badao_attack_blue_a",
+        "yuling": "gf_yuling_attack_blue_a",
+        "zhenyue": "gf_zhenyue_attack_blue_a",
+        "xingluo": "gf_xingluo_attack_blue_a",
+        "yingyue": "gf_yingyue_attack_blue_a"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "thunder",
+      "legacySectId": null,
+      "legacyManualItemId": "book_thunder",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_attack_blue_b",
+        "badao": "gf_badao_attack_blue_b",
+        "yuling": "gf_yuling_attack_blue_b",
+        "zhenyue": "gf_zhenyue_attack_blue_b",
+        "xingluo": "gf_xingluo_attack_blue_b",
+        "yingyue": "gf_yingyue_attack_blue_b"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "heavy_cut",
+      "legacySectId": null,
+      "legacyManualItemId": "book_heavy_cut",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_attack_blue_a",
+        "badao": "gf_badao_attack_blue_a",
+        "yuling": "gf_yuling_attack_blue_a",
+        "zhenyue": "gf_zhenyue_attack_blue_a",
+        "xingluo": "gf_xingluo_attack_blue_a",
+        "yingyue": "gf_yingyue_attack_blue_a"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "jade_shield",
+      "legacySectId": null,
+      "legacyManualItemId": "book_jade_shield",
+      "targetBySect": {
+        "qingyun": "gf_common_defense",
+        "badao": "gf_common_defense",
+        "yuling": "gf_common_defense",
+        "zhenyue": "gf_common_defense",
+        "xingluo": "gf_common_defense",
+        "yingyue": "gf_common_defense"
+      },
+      "directTargetSkillId": "gf_common_defense"
+    },
+    {
+      "legacySkillId": "mountain_guard",
+      "legacySectId": null,
+      "legacyManualItemId": "book_mountain_guard",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_white",
+        "badao": "gf_badao_defense_white",
+        "yuling": "gf_yuling_defense_white",
+        "zhenyue": "gf_zhenyue_defense_white",
+        "xingluo": "gf_xingluo_defense_white",
+        "yingyue": "gf_yingyue_defense_white"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "shell",
+      "legacySectId": null,
+      "legacyManualItemId": "book_shell",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_blue",
+        "badao": "gf_badao_defense_blue",
+        "yuling": "gf_yuling_defense_blue",
+        "zhenyue": "gf_zhenyue_defense_blue",
+        "xingluo": "gf_xingluo_defense_blue",
+        "yingyue": "gf_yingyue_defense_blue"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "spirit_bind",
+      "legacySectId": null,
+      "legacyManualItemId": "book_spirit_bind",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_attack_green",
+        "badao": "gf_badao_attack_green",
+        "yuling": "gf_yuling_attack_green",
+        "zhenyue": "gf_zhenyue_attack_green",
+        "xingluo": "gf_xingluo_attack_green",
+        "yingyue": "gf_yingyue_attack_green"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "armor_break",
+      "legacySectId": null,
+      "legacyManualItemId": "book_armor_break",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_attack_green",
+        "badao": "gf_badao_attack_green",
+        "yuling": "gf_yuling_attack_green",
+        "zhenyue": "gf_zhenyue_attack_green",
+        "xingluo": "gf_xingluo_attack_green",
+        "yingyue": "gf_yingyue_attack_green"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "focus",
+      "legacySectId": null,
+      "legacyManualItemId": "book_focus",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_green",
+        "badao": "gf_badao_defense_green",
+        "yuling": "gf_yuling_defense_green",
+        "zhenyue": "gf_zhenyue_defense_green",
+        "xingluo": "gf_xingluo_defense_green",
+        "yingyue": "gf_yingyue_defense_green"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "battle_will",
+      "legacySectId": null,
+      "legacyManualItemId": "book_battle_will",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_attack_white",
+        "badao": "gf_badao_attack_white",
+        "yuling": "gf_yuling_attack_white",
+        "zhenyue": "gf_zhenyue_attack_white",
+        "xingluo": "gf_xingluo_attack_white",
+        "yingyue": "gf_yingyue_attack_white"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "swift_step",
+      "legacySectId": null,
+      "legacyManualItemId": "book_swift_step",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_white",
+        "badao": "gf_badao_defense_white",
+        "yuling": "gf_yuling_defense_white",
+        "zhenyue": "gf_zhenyue_defense_white",
+        "xingluo": "gf_xingluo_defense_white",
+        "yingyue": "gf_yingyue_defense_white"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "iron_body",
+      "legacySectId": null,
+      "legacyManualItemId": "book_iron_body",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_white",
+        "badao": "gf_badao_defense_white",
+        "yuling": "gf_yuling_defense_white",
+        "zhenyue": "gf_zhenyue_defense_white",
+        "xingluo": "gf_xingluo_defense_white",
+        "yingyue": "gf_yingyue_defense_white"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "clear_mind",
+      "legacySectId": null,
+      "legacyManualItemId": "book_clear_mind",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_green",
+        "badao": "gf_badao_defense_green",
+        "yuling": "gf_yuling_defense_green",
+        "zhenyue": "gf_zhenyue_defense_green",
+        "xingluo": "gf_xingluo_defense_green",
+        "yingyue": "gf_yingyue_defense_green"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "keen_eye",
+      "legacySectId": null,
+      "legacyManualItemId": "book_keen_eye",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_attack_white",
+        "badao": "gf_badao_attack_white",
+        "yuling": "gf_yuling_attack_white",
+        "zhenyue": "gf_zhenyue_attack_white",
+        "xingluo": "gf_xingluo_attack_white",
+        "yingyue": "gf_yingyue_attack_white"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "swift_soul",
+      "legacySectId": null,
+      "legacyManualItemId": "book_swift_soul",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_green",
+        "badao": "gf_badao_defense_green",
+        "yuling": "gf_yuling_defense_green",
+        "zhenyue": "gf_zhenyue_defense_green",
+        "xingluo": "gf_xingluo_defense_green",
+        "yingyue": "gf_yingyue_defense_green"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "manual_star_chart",
+      "legacySectId": null,
+      "legacyManualItemId": "manual_star_chart",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_origin_blue",
+        "badao": "gf_badao_origin_blue",
+        "yuling": "gf_yuling_origin_blue",
+        "zhenyue": "gf_zhenyue_origin_blue",
+        "xingluo": "gf_xingluo_origin_blue",
+        "yingyue": "gf_yingyue_origin_blue"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "quiet_guard",
+      "legacySectId": null,
+      "legacyManualItemId": "book_quiet_guard",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_blue",
+        "badao": "gf_badao_defense_blue",
+        "yuling": "gf_yuling_defense_blue",
+        "zhenyue": "gf_zhenyue_defense_blue",
+        "xingluo": "gf_xingluo_defense_blue",
+        "yingyue": "gf_yingyue_defense_blue"
+      },
+      "directTargetSkillId": null
+    },
+    {
+      "legacySkillId": "spring_breath",
+      "legacySectId": null,
+      "legacyManualItemId": "book_spring_breath",
+      "targetBySect": {
+        "qingyun": "gf_qingyun_defense_green",
+        "badao": "gf_badao_defense_green",
+        "yuling": "gf_yuling_defense_green",
+        "zhenyue": "gf_zhenyue_defense_green",
+        "xingluo": "gf_xingluo_defense_green",
+        "yingyue": "gf_yingyue_defense_green"
+      },
+      "directTargetSkillId": null
+    }
+  ]
+}

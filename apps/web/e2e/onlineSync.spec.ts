@@ -75,11 +75,11 @@ for (const width of [375, 1280]) {
     await farm.getByRole('button', { name: '确认派遣', exact: true }).click();
     await page.getByRole('button', { name: '返回大厅', exact: true }).click();
     await expect(strip).toContainText('待存 1');
-    await page.route('**/api/sync', (route) => route.abort());
+    await page.route('**/api/sync/gongfa-v1', (route) => route.abort());
     await saveOnline(page);
     await expect(strip).toContainText('待存 1');
 
-    await page.unroute('**/api/sync');
+    await page.unroute('**/api/sync/gongfa-v1');
     await page.reload();
     await expect(strip).toContainText('已同步');
     const session = await page.evaluate(() =>
@@ -132,7 +132,7 @@ test('在线渡劫播放结束后等待真实回执，只提交一次并显示�
   const release = new Promise<void>((done) => {
     resolve = done;
   });
-  await page.route('**/api/sync', async (route) => {
+  await page.route('**/api/sync/gongfa-v1', async (route) => {
     const payload = route.request().postDataJSON();
     if (!payload.actions.some((a: { kind: string }) => a.kind === 'realmBreakthrough'))
       return route.continue();

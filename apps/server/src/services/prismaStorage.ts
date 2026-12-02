@@ -1,6 +1,6 @@
 import { PrismaClient, Prisma } from '@prisma/client';
-import type { PlayerState } from '@xianxia/shared';
-import type { Storage, SaveRecord, Audit, CultivationBackup } from './storage';
+import { GONGFA_MIGRATION_ID, type PlayerState } from '@xianxia/shared';
+import type { Storage, SaveRecord, Audit, CultivationBackup, GongfaBackup } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
@@ -60,6 +60,7 @@ export class PrismaStorage implements Storage {
     snapshotReason: string | null,
     cultivationBackup?: CultivationBackup,
     rulesBackup?: CultivationBackup,
+    gongfaBackup?: GongfaBackup,
   ) {
     return this.db.$transaction(
       async (tx) => {
@@ -82,6 +83,12 @@ export class PrismaStorage implements Storage {
         if (rulesBackup)
           await tx.cultivationRulesMigration.create({data:{
             userId:s.userId,targetRulesVersion:2,migratedVersion:s.version,backupJson:json(rulesBackup),
+          }});
+        if (gongfaBackup)
+          await tx.gongfaMigration.create({data:{
+            userId: s.userId, migrationId: GONGFA_MIGRATION_ID,
+            sourceSnapshotHash: gongfaBackup.sourceSnapshotHash,
+            migratedVersion: s.version, backupJson: json(gongfaBackup),
           }});
         if (logs.length)
           await tx.actionLog.createMany({

@@ -1,0 +1,113 @@
+{
+  "ruleVersion": 1,
+  "scope": "new_player_gongfa_only_unless_stated",
+  "eventKinds": [
+    "primary",
+    "companion",
+    "reflection",
+    "environment"
+  ],
+  "chance": {
+    "unit": "percentage_points",
+    "rng": "existing_shared_server_seeded_prng",
+    "rollOncePerEligibleEffectAttempt": true,
+    "noCandidateNoRoll": true,
+    "zeroChanceNoRoll": true,
+    "fullChanceNoRoll": true,
+    "ordering": "stable_effect_id_then_source_skill_id"
+  },
+  "durations": {
+    "own": "applied during own ordinal t; affects subsequent relevant events immediately, and expires after completion of next N own opportunities; application opportunity not counted",
+    "target": "applied after hit; expires after target completes next N opportunities; if target has not acted this round its upcoming opportunity counts",
+    "windows": "charges expire at end of holder/target next N opportunities even if no hit; stun also advances opportunities",
+    "openingReduction": "consume one charge on successful incoming primary hit with a positive matching damage channel, even if shields absorb all; misses and mismatched pure channel do not consume",
+    "orderedBuffPriority": "expiry_of_already_due_effects -> natural_regen -> start_cleanse -> control_check -> selection -> before_cast_effects -> hit -> crit -> primary_damage_commit -> source_self_after_hit/heal_if_alive -> target_after_hit_debuff_if_alive -> target_survival_defense/counter_if_alive -> end_opportunity -> winner_check",
+    "noCurrentRetrospective": true
+  },
+  "aggregate": {
+    "resistDown": "max strength per channel among new status instances; paired-channel instance cleansed together; new domain cap30%",
+    "penetration": "per-current-cast only; multiply remaining effective channel resistance by (1-pct/100); cap35% for new source",
+    "attackUp": "strongest new attack_up, cap20%; origin static percent is separate and applied before combat",
+    "attackDown": "strongest new attack_down, cap15%; never negative attack",
+    "outgoingReduction": "strongest new outgoing_damage_down, cap20%",
+    "damageInReduction": "sum distinct new incoming reduction sources then cap25%, per channel; legacy enemy35% defense remains separate, not clamped by this limit",
+    "probability": "same-family status takes strongest; constant_evade adds one bonus to dynamic evade_up, new combined evade bonus cap12pp; next_accuracy/next_crit charges do not stack",
+    "accuracyDownCapPp": 10,
+    "evadeDownCapPp": 12,
+    "critResistDownCapPp": 12,
+    "baseProbability": "debuffed raw evade and critResist floor0; accuracy floor0; hit and crit final clamps unchanged",
+    "legacyArmorBreak": "preserve original .5 factor on both channels in legacy resolver; does not share new configurable resistDown cap",
+    "sourceReplacement": "same-domain stronger new value replaces+fresh duration; same value refreshes to later expiry; weaker does not replace or extend stronger",
+    "resistUp": "strongest new resist_up per channel; based on immutable character panel resistance, cap15%; no recursive scaling from already buffed value",
+    "effectiveAttackFormula": "panelAttack*(1+maxNewAttackUp/100)*(1-maxNewAttackDown/100)*legacyAttackBuffFactorIfPresent; panelAttack already includes origin percent exactly once",
+    "effectiveResistanceFormula": "max(0,panelResistance*(1+maxNewResistUp/100)*(1-maxNewResistDown/100)*legacyArmorBreakFactorIfPresent*(1-thisCastChannelPenetration/100))",
+    "damageFormula": "effectiveAttack*coefficient*channelWeight*100/(100+effectiveResistance)*critChannelMultiplier*(1+conditionalCastDamagePct/100)*(1+consumedMarkPct/100)*(1-maxOutgoingDamageDown/100)*(1-newIncomingReductionCapped/100)*legacyDefenseFactorIfPresent; sum channels then round once and min1 only for successful primary damage"
+  },
+  "charges": {
+    "next_accuracy": "next primary cast including basic, consume before hit check even miss; not companions",
+    "next_crit": "next primary cast including basic, consume even miss; not companions",
+    "spirit_mark": "consume before damage of next successfully hitting caster primary including basic only; companion never consumes; all absorbed by shield still consumes, miss does not; one charge; no reflection or multiple marks",
+    "outgoing_damage_down": "consume on next successfully hitting primary including basic even fully shielded; miss does not consume; not companions/environment; still expires after stated target-opportunity window"
+  },
+  "cleanse": {
+    "priority": [
+      "stun",
+      "outgoing_damage_down",
+      "attack_down",
+      "resist_down",
+      "accuracy_down",
+      "crit_resist_down",
+      "evade_down"
+    ],
+    "sameType": "source_skill_id_lexical",
+    "eligible": "temporary negative combat status including legacy stun and armorBreak; legacy armorBreak belongs resist_down rank",
+    "noCandidate": "no RNG, no use, no ICD",
+    "eligibleAttempt": "one roll; consume use and start ICD on attempt including failure",
+    "blocked": "cannot cleanse cooldown, HP/SP cost, injury, decay, realm gates, rules, skill form, permanent stats"
+  },
+  "shields": {
+    "merge": "single pool max(currentRemaining,newProposed); new gongfa proposed value <=20%maxHP; never reduce preexisting larger lawful shield",
+    "lifetime": "new value wins => new source/lifetime; equal=>later lifetime; weaker ignored entirely, no lifetime refresh",
+    "startShield": "no time expiry, expires by depletion or battle end",
+    "finiteLifetime": "next N enemy primary action opportunities including stun; companion/reflection do not decrement",
+    "generatedCap": "sum actual positive increase of shield pool caused by this source; no-growth replacement doesn't consume quota",
+    "integer": "round proposed shield once using existing JS Math.round; cap also round once; cap/cumulative integer",
+    "legacy": "legacy enemy old shield and duration behavior frozen; new player source metadata applies also companion-produced shield merging while preserving companion coefficient/interval"
+  },
+  "healing": {
+    "basis": "actual HP damage after armor/reduction/shield and no overkill",
+    "integer": "round heal once then min(missingHp, per-cast cap, remaining source battle cap)",
+    "capScope": "each new gongfa's own healed-HP ledger only; not existing companion healing",
+    "opening": "fixed own opportunities2/4/6 end if alive; controlled opportunities still count; full HP does not postpone or store",
+    "lethal": "no heal or threshold shield after owner death"
+  },
+  "reflection": {
+    "raw": "min(actualHpDamage*pct/100,selfFinalPanelAttack*capPct/100,targetMaxHp*.03)",
+    "mitigation": "then target current effective physical resist and applicable damage reduction, then Math.round, then shield; reflection allows0 after rounding and0 creates no damage event; never minimum1; no hit or crit roll",
+    "trigger": "primary HP damage while alive only; never reflection/companion/environment",
+    "chain": "cannot trigger any attack/lifesteal/reflection/mark/defense proc; logs/hook observers may observe origin=reflection without reentering procs"
+  },
+  "icd": {
+    "clock": "owner_opportunity_ordinal",
+    "initial": 0,
+    "onEligibleTrigger": "next=ownerOrdinal+icd",
+    "noOwnerActionYet": "a hit at ordinal0 may trigger, next=icd; multiple hits at0 blocked after first",
+    "control": "opportunity still advances"
+  },
+  "critExtraReduction": "crit multiplier1+.5*(1-reductionPct/100) on selected matching channel only; noncrit multiplier1 unchanged",
+  "snapshot": "snapshot baseStats,equipped forms/levels,effects,companions at start; no mid-battle UI mutation; temp overlays logged separate from static source totals",
+  "companions": {
+    "preserveOldTimingAndAmounts": true,
+    "noAddedAction": true,
+    "shieldSourceMergeRetested": true,
+    "healsNotCappedByGongfaBudget": true,
+    "newProcEffectsTriggerOnlyPrimary": true,
+    "spiritMarkConsumesOnCompanion": false,
+    "targetResistanceStatusAppliesToMatchingCompanionDamage": true
+  },
+  "statDisplay": {
+    "constantEvade": "part of equipped defensive effect source in static breakdown; add exactly once; combat must not add again",
+    "conditional": "only combat status overlay; not permanently add to character stats"
+  },
+  "deathOrder": "primary damage commit first; source self-after-hit and lifesteal while source alive; then target after-hit debuffs only if target alive; then surviving target defensive responses incl reflect; an after-hit debuff already applied remains if reflection subsequently kills source; no postmortem shield/reflect/heal/resurrection; end/winner follows complete event transaction"
+}

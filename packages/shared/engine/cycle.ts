@@ -6,17 +6,22 @@ import { validInventoryState, addItem } from './inventory';
 import { clonePlayerState } from './state';
 import { unitsToMicros } from './precision';
 import { rejectAction, succeedAction } from './action';
-export function buyTianchuanFairItem(state: PlayerState, itemId: string) {
+import { getGongfaSource, matchesGongfaOffer, SKILL_SYSTEM_VERSION, type GongfaOfferQuote } from './gongfaConfig';
+export function buyTianchuanFairItem(state: PlayerState, itemId: string, inheritance?: GongfaOfferQuote) {
   if (!validEventState(state) || !validInventoryState(state))
     return rejectAction(state, 'invalid_event_state');
   const status = getWorldCycleStatus(state.age),
-    good = CYCLE_CONFIG.fairItems.find((g) => g.itemId === itemId);
+    good = CYCLE_CONFIG.fairItems.find((g) => g.itemId === (inheritance?.offerId ?? itemId));
   if (status.type !== 'tianchuan_fair') return rejectAction(state, 'fair_not_open');
   if (!good) return rejectAction(state, 'unknown_fair_item');
+  const alternate = getGongfaSource(good.itemId);
+  if (alternate ? itemId !== inheritance?.itemId || !matchesGongfaOffer(state, good.itemId, inheritance) : !!inheritance)
+    return rejectAction(state, 'stale_skill_offer');
+  const counterKey = alternate?.legacyItemId ?? itemId;
   if (isInsightPillPaused(state, itemId)) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   const count =
     state.fairPurchases.cycleId === status.cycleId
-      ? (state.fairPurchases.counts[itemId] ?? 0)
+      ? (state.fairPurchases.counts[counterKey] ?? 0)
       : 0;
   if (count >= good.limit) return rejectAction(state, 'fair_limit_reached');
   const price = unitsToMicros(good.price);
@@ -30,7 +35,7 @@ export function buyTianchuanFairItem(state: PlayerState, itemId: string) {
     cycleId: status.cycleId,
     counts: {
       ...(state.fairPurchases.cycleId === status.cycleId ? state.fairPurchases.counts : {}),
-      [itemId]: count + 1,
+      [counterKey]: count + 1,
     },
   };
   return succeedAction(added.nextState, {
@@ -38,5 +43,7 @@ export function buyTianchuanFairItem(state: PlayerState, itemId: string) {
     quantity: good.quantity,
     price,
     remaining: good.limit - count - 1,
+    ...(inheritance ? { ...inheritance, skillSystemVersion: SKILL_SYSTEM_VERSION,
+      sourceClaimId: `fair/${status.cycleId}` } : {}),
   });
 }

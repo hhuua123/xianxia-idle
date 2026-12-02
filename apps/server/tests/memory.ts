@@ -6,6 +6,7 @@ import type {
   UserRecord,
   Audit,
   CultivationBackup,
+  GongfaBackup,
 } from '../src/services/storage';
 export class MemoryStorage implements Storage {
   users = new Map<string, UserRecord>();
@@ -15,6 +16,7 @@ export class MemoryStorage implements Storage {
   snapshots: SaveRecord[] = [];
   cultivationBackups = new Map<string, CultivationBackup>();
   rulesBackups = new Map<string, CultivationBackup>();
+  gongfaBackups = new Map<string, GongfaBackup>();
   private activatedCultivationAt = new Map<number, number>();
   async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 = 3) {
     if (!this.activatedCultivationAt.has(id) && proposedAt !== undefined)
@@ -50,14 +52,17 @@ export class MemoryStorage implements Storage {
     snapshotReason: string | null,
     cultivationBackup?: CultivationBackup,
     rulesBackup?: CultivationBackup,
+    gongfaBackup?: GongfaBackup,
   ) {
     if (this.saves.get(save.userId)?.version !== expectedVersion) return false;
     if (rulesBackup && this.rulesBackups.has(save.userId)) throw new Error('Duplicate cultivation rules migration');
+    if (gongfaBackup && this.gongfaBackups.has(save.userId)) throw new Error('Duplicate gongfa migration');
     if (cultivationBackup) {
       if (this.cultivationBackups.has(save.userId)) throw new Error('Duplicate cultivation migration');
       this.cultivationBackups.set(save.userId, structuredClone(cultivationBackup));
     }
     if (rulesBackup) this.rulesBackups.set(save.userId, structuredClone(rulesBackup));
+    if (gongfaBackup) this.gongfaBackups.set(save.userId, structuredClone(gongfaBackup));
     this.saves.set(save.userId, structuredClone(save));
     this.logs.push(...structuredClone(logs));
     if (snapshotReason) this.snapshots.push(structuredClone(save));

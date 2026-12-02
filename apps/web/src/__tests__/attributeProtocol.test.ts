@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { ATTRIBUTE_RULES_VERSION, createInitialPlayerState, type ClientAction } from '@xianxia/shared';
+import { ATTRIBUTE_RULES_VERSION, SKILL_SYSTEM_VERSION, createInitialPlayerState, type ClientAction } from '@xianxia/shared';
 import { SESSION_KEY, SYNC_QUARANTINE_PREFIX, SyncClient, type Session } from '../services/syncClient';
 
 const action: ClientAction = {kind:'testRoots'};
@@ -8,12 +8,13 @@ function harness(current = false) {
     token:'private-credential', user:{id:'player',username:'hero'}, version:3,
     state:createInitialPlayerState(), pendingActions:[action],
     clientNumericVersion:3,clientCultivationRulesVersion:2,
-    clientAttributeRulesVersion:current ? ATTRIBUTE_RULES_VERSION : undefined,
+    clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:current ? ATTRIBUTE_RULES_VERSION : undefined,
   };
   const memory = new Map([[SESSION_KEY,JSON.stringify(session)]]);
   const urls: string[] = [];
   const sent: {baseVersion:number;actions:ClientAction[]}[] = [];
   let health: number | undefined = ATTRIBUTE_RULES_VERSION;
+  let skillRules: string | undefined = SKILL_SYSTEM_VERSION;
   let version: number | undefined = ATTRIBUTE_RULES_VERSION;
   let failArchive = false;
   let status = 200;
@@ -28,18 +29,39 @@ function harness(current = false) {
   }, async (input, options)=>{
     const url = String(input);
     urls.push(url);
-    if (url.endsWith('/health')) return Response.json({attributeRulesVersion:health});
+    if (url.endsWith('/health')) return Response.json({skillSystemVersion: skillRules, attributeRulesVersion:health});
     sent.push(JSON.parse(String(options?.body)));
-    return Response.json({attributeRulesVersion:version,version:4,serverNow:2000,
+    return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion:version,version:4,serverNow:2000,
       state:session.state,actionResults:[]}, {status});
   },()=>1000,()=>0);
   client.attach({getPlayer:createInitialPlayerState,apply:()=>{applied++;},local:()=>{}});
   return {client,memory,urls,sent,session,
     setHealth:(v:number|undefined)=>{health=v;},setVersion:(v:number|undefined)=>{version=v;},
+    setSkillRules:(v:string|undefined)=>{skillRules=v;},
     setStatus:(v:number)=>{status=v;},failArchive:(v:boolean)=>{failArchive=v;}, applied:()=>applied,
     saved:():Session=>JSON.parse(memory.get(SESSION_KEY)!),
   };
 }
+it('新客户端只读预检拦截已支持属性 V1 的旧服务器，旧功法队列保留', async () => {
+  const f = harness(true);
+  f.setSkillRules(undefined);
+  f.client.restore();
+  await f.client.syncNow();
+  expect(f.urls).toEqual(['/health']);
+  expect(f.saved().pendingActions).toEqual([action]);
+  expect(f.client.getSnapshot()).toMatchObject({ needsUpdate: true, authenticated: false });
+});
+it('旧六槽指令先完整无凭证归档，禁用旧规则重放', async () => {
+  const f = harness(true);
+  const order = { kind:'skill', command: { type:'order', ids:['focus','shell','blaze','thunder','heavy_cut','spirit_bind'] } };
+  f.memory.set(SESSION_KEY, JSON.stringify({ ...f.session, clientSkillSystemVersion: undefined, pendingActions: [order] }));
+  f.client.restore();
+  await f.client.syncNow();
+  const snapshot = [...f.memory].find(([key]) => key.startsWith(SYNC_QUARANTINE_PREFIX))?.[1];
+  expect(snapshot).not.toContain(f.session.token);
+  expect(JSON.parse(snapshot!).actions).toEqual([order]);
+  expect(f.sent.map((entry) => entry.actions)).toEqual([[]]);
+});
 it.each([undefined,2])('规则入口返回 %s 时保留旧会话和原队列，不提交写请求', async(value)=>{
   const f=harness();
   f.setHealth(value);

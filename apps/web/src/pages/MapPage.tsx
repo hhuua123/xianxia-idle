@@ -25,6 +25,7 @@ import {
   getSecretRealmConfig,
   getMudRoomConfig,
   getDailyWanderer,
+  getAlternateGongfa, getGongfaOfferQuote,
   getItemConfig,
   getRealmConfig,
   type MapReward,
@@ -101,6 +102,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const nextVisible = next && getRealmNodeStatus(player, next.id) !== 'hidden';
   const room = getMudRoomConfig(player.mapProgress.currentRoomId)!;
   const wanderer = getDailyWanderer(player);
+  const wandererBook = wanderer && getAlternateGongfa(player, wanderer.trade.itemId);
   const visible = getVisibleRealmNodes(player);
   const nextStop = visible.find(({ id }) => !isRealmNodeCleared(player, id));
   const encounter =
@@ -433,11 +435,14 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                       room.id !== wanderer.roomId ||
                       player.mapProgress.wandererTradeDay ===
                         player.stamina.lastResetDayKey ||
+                      (!!wandererBook && !wandererBook.eligible) ||
                       player.resources.spiritStone < unitsPrice(wanderer.trade.price)
                     }
-                    onClick={() => run({ type: 'wandererTrade' })}
+                    onClick={() => run({ type: 'wandererTrade', inheritance: getGongfaOfferQuote(player, wanderer.trade.itemId) })}
                   >
-                    散修特价 · <ItemName itemId={wanderer.trade.itemId} /> <ItemGrade itemId={wanderer.trade.itemId} /> ·{' '}
+                    散修特价 · {wandererBook && !wandererBook.itemId ? '拜入宗门后可见传承' : <>
+                      <ItemName itemId={wandererBook?.itemId ?? wanderer.trade.itemId} /> <ItemGrade itemId={wandererBook?.itemId ?? wanderer.trade.itemId} />
+                    </>} ·{' '}
                     <GameNumber value={wanderer.trade.price} suffix=" 灵石" />
                   </SealButton>
                 </div>
@@ -453,24 +458,28 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </p>
           )}
           <ul className="map-city-goods">
-            {MAP_CONFIG.cityShop.map((g) => (
+            {MAP_CONFIG.cityShop.map((g) => {
+              const alternate = getAlternateGongfa(player, g.itemId);
+              const itemId = alternate?.itemId ?? g.itemId;
+              return (
               <li key={g.itemId}>
                 <div>
-                  <h3><ItemName itemId={g.itemId} /> <ItemGrade itemId={g.itemId} /></h3>
+                  <h3>{alternate && !alternate.itemId ? '拜入宗门后可见传承' : <><ItemName itemId={itemId} /> <ItemGrade itemId={itemId} /></>}</h3>
                   <p>
-                    <GameNumber value={g.price} suffix=" 灵石" />
+                    <GameNumber value={g.price} suffix=" 灵石" />{alternate?.itemId && !alternate.eligible && <> · <RealmLabel realmId={alternate.realmGate} />解锁</>}
                   </p>
                 </div>
                 <SealButton
                   variant="jade"
-                  disabled={player.resources.spiritStone < unitsPrice(g.price)}
-                  aria-label={`购买${getItemConfig(g.itemId)?.name}`}
-                  onClick={() => run({ type: 'cityBuy', itemId: g.itemId })}
+                  disabled={player.resources.spiritStone < unitsPrice(g.price) || (!!alternate && !alternate.eligible)}
+                  aria-label={`购买${getItemConfig(itemId)?.name ?? '宗门传承'}`}
+                  onClick={() => run({ type: 'cityBuy', itemId, inheritance: getGongfaOfferQuote(player, g.itemId) })}
                 >
                   购入
                 </SealButton>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </ScrollModal>
         <ScrollModal

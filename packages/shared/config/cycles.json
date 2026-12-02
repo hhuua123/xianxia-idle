@@ -22,7 +22,7 @@
   ],
   "fairItems": [
     {
-      "itemId": "manual_star_chart",
+      "itemId": "fair_star_chart_inheritance",
       "price": 360,
       "limit": 1,
       "quantity": 1

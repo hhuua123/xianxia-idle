@@ -29,7 +29,7 @@ it('distinguishes zero, general and unknown; rejects missing/invalid/contradicto
   copy.items.find((item)=>item.id==='pill_zhuji:patterned')!.realmGrade=3;
   expect(() => validateItemsFile(copy)).toThrow(/同品/);
   expect(ITEMS.filter((item) => item.id.endsWith(':patterned'))).toHaveLength(11);
-  expect(ITEMS.filter((item) => item.realmGrade === null)).toHaveLength(41);
+  expect(ITEMS.filter((item) => item.realmGrade === null)).toHaveLength(104);
 });
 
 it('keeps realm and quality rules independent of the new presentation rank', () => {

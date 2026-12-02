@@ -2,7 +2,7 @@ import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import {
   createInitialPlayerState,
   addItem,
-  CYCLE_CONFIG,
+  CYCLE_CONFIG, getGongfaOfferQuote, joinSect,
   TRIAL_CONFIG,
   getWorldCycleStatus,
   unitsToMicros,
@@ -67,12 +67,13 @@ it('调试器跳时与升阶、商会限购、爬塔奖励、大晋标记均即�
   const s = () => useGameStore.getState();
   s().initialize();
   s().debugTrialRealm('yuanying');
-  let p = s().player;
+  let p = joinSect(s().player, 'qingyun').nextState;
   p.age = 33;
   useGameStore.setState({ player: p });
   const g = CYCLE_CONFIG.fairItems[0];
-  expect(s().worldAction({ type: 'fair', itemId: g.itemId }).ok).toBe(true);
-  expect(s().worldAction({ type: 'fair', itemId: g.itemId }).ok).toBe(false);
+  const quote = getGongfaOfferQuote(p, g.itemId)!;
+  expect(s().worldAction({ type: 'fair', itemId: quote.itemId, inheritance: quote }).ok).toBe(true);
+  expect(s().worldAction({ type: 'fair', itemId: quote.itemId, inheritance: quote }).ok).toBe(false);
   expect(s().worldAction({ type: 'tower', floor: 1 }).detail?.won).toBe(true);
   expect(s().worldAction({ type: 'towerSalary' }).ok).toBe(true);
   expect(s().worldAction({ type: 'towerSalary' }).ok).toBe(false);

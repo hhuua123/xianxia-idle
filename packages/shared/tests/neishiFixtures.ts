@@ -9,10 +9,9 @@ export function neishiFixtures(): Record<string, PlayerState> {
   equipped = equipGear(equipped, equipped.inventory[0].instanceId).nextState;
   equipped.equipmentSlots.weapon!.enhanceLevel = 3;
   equipped.spiritRoots.stages = { metal:2, wood:2, water:2, fire:2, earth:2 };
-  equipped.skills.learned.manual_breath.level = 9;
-  equipped.skills.learned.iron_body = { level:3 };
-  equipped.skills.passiveSkillIds = ['iron_body'];
-  equipped.daoCodex = ['manual_breath'];
+  equipped.skills.learned.gf_common_origin.level = 3;
+  equipped.skills.learned.gf_common_defense.level = 3;
+  equipped.daoCodex = ['gf_common_origin:white', 'gf_common_defense:white'];
   const active = structuredClone(equipped);
   active.natalArtifact = { ...active.natalArtifact, unlocked:true, level:2, experience:80 };
   const decayed = structuredClone(active);

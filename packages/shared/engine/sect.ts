@@ -1,13 +1,14 @@
 import { cultivationRewardMicro } from './numeric';
 import { validSectDutyState } from './sectDuty';
-import { learnSkillFromManual } from './skill';
+import { learnSkillFromManual, validLoadoutState } from './skill';
 import { grantCultivation } from './cultivation';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 /** T2.1 纯宗门事务。日序号仅由调用边界通过 advanceSectDay 注入，跨叛门保留领取记录。
  * Phase 4 必须由服务端注入当前时间/种子并校验版本，不能采信客户端同名字段。 */
 import type { PlayerState, SectId, ResourceId } from '../types/player';
 import { SECT_IDS } from '../types/player';
-import { SKILLS, SKILL_CONFIG } from './skillConfig';
+import { GONGFA, getGongfa, getGongfaByBook, meetsGongfaRealm } from './gongfaConfig';
+import { bindGongfaEntitlements, GONGFA_STARTERS, grantGongfa } from './gongfaMigration';
 import {
   SECTS,
   SECT_CONFIG,
@@ -16,7 +17,7 @@ import {
   type SectShopEntry,
 } from './sectConfig';
 import { getItemConfig } from './itemConfig';
-import { addItem } from './inventory';
+import { addItem, pruneLegacyBookAllowance } from './inventory';
 import { clonePlayerState } from './state';
 import { getRealmConfig, REALMS } from './config';
 import {
@@ -62,7 +63,7 @@ export function joinSect(
   giftGranted: boolean;
   manualId: string;
 }> {
-  if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
+  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_sect_state');
   const cfg = getSectConfig(sectId);
   if (!cfg) return rejectAction(state, 'unknown_sect');
   if (!realmMeets(state, 'qi')) return rejectAction(state, 'realm_too_low');
@@ -85,13 +86,12 @@ export function joinSect(
   next.sect.rank = 0;
   next.sect.contribution = 0;
   next.sect.sectRelations[sectId] = 'friendly';
-  next.sect.manuals[cfg.exclusiveManualId] = {
-    sectId,
-    level: 1,
-    cultivationMicro: 0,
-  };
-  next.skills.learned[cfg.exclusiveManualId] = { level: 1 };
-  next.skills.originSkillId = cfg.exclusiveManualId;
+  const [origin, attack, defense] = GONGFA_STARTERS.currentSectEnsureLearnedLevel1[sectId];
+  for (const id of [origin, attack, defense]) grantGongfa(next, id);
+  bindGongfaEntitlements(next, sectId);
+  if (next.skills.originSkillId === 'gf_common_origin') next.skills.originSkillId = origin;
+  next.skills.activeSkillIds = next.skills.activeSkillIds.map((id) => id === 'gf_common_attack' ? attack : id);
+  next.skills.passiveSkillIds = next.skills.passiveSkillIds.map((id) => id === 'gf_common_defense' ? defense : id).sort();
   return succeedAction(next, {
     sectId,
     giftItemId: cfg.giftItemId,
@@ -243,6 +243,7 @@ export interface SectShopOffer {
   forbidden: boolean;
   rankRequired: boolean;
   paused: boolean;
+  realmRequired: boolean;
   memberOnly: boolean;
   affordable: boolean;
 }
@@ -273,6 +274,8 @@ export function getSectShopOffer(
     memberOnly = !!library && !member;
   const rankRequired = member && (state.sect.rank === null || state.sect.rank < goods.minRank);
   const paused = isInsightPillPaused(state, itemId);
+  const gongfa = getGongfaByBook(itemId);
+  const realmRequired = !!gongfa && !meetsGongfaRealm(state.realm.realmId, gongfa.forms[0].realmGate);
   return {
     goods,
     currency,
@@ -283,11 +286,13 @@ export function getSectShopOffer(
     memberOnly,
     rankRequired,
     paused,
+    realmRequired,
     affordable:
       !paused &&
       !forbidden &&
       !memberOnly &&
       !rankRequired &&
+      !realmRequired &&
       (currency === 'contribution' ? state.sect.contribution : state.resources.spiritStone) >=
         priceMicro,
   };
@@ -308,6 +313,7 @@ export function buySectShopItem(
   if (offer.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (offer.forbidden) return rejectAction(state, 'sect_core_forbidden');
   if (offer.memberOnly) return rejectAction(state, 'library_members_only');
+  if (offer.realmRequired) return rejectAction(state, 'skill_realm_required');
   if (offer.rankRequired) return rejectAction(state, 'shop_rank_required');
   if (!offer.affordable) return rejectAction(state, 'insufficient_currency');
   const added = addItem(state, itemId);
@@ -326,7 +332,7 @@ export function redeemSectManual(state: PlayerState, itemId: string) {
   if (!id) return rejectAction(state, 'not_in_sect');
   if (!getSectConfig(id)?.library.some((entry) => entry.itemId === itemId))
     return rejectAction(state, 'unknown_goods');
-  if (!SKILLS.some((skill) => skill.manualItemId === itemId))
+  if (!getGongfaByBook(itemId))
     return rejectAction(state, 'not_skill_manual');
   const purchase = buySectShopItem(state, id, itemId);
   if (!purchase.ok) return purchase;
@@ -337,7 +343,7 @@ export function redeemSectManual(state: PlayerState, itemId: string) {
 export function betraySect(
   state: PlayerState,
 ): GameActionResult<{ sectId: SectId; removedManuals: string[] }> {
-  if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
+  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_sect_state');
   const old = state.sect.currentSectId;
   if (!old) return rejectAction(state, 'not_in_sect');
   const next = clonePlayerState(state),
@@ -349,16 +355,19 @@ export function betraySect(
   next.inventory = next.inventory.filter(
     (i) => getItemConfig(i.itemId)?.exclusiveSectId !== old,
   );
-  for (const skill of SKILLS.filter((s) => s.sectId === old)) {
+  pruneLegacyBookAllowance(next);
+  for (const skill of GONGFA.filter((s) => s.sectId === old)) {
     delete next.skills.learned[skill.id];
-    next.daoCodex = next.daoCodex.filter((id) => id !== skill.id);
+    next.daoCodex = next.daoCodex.filter((id) => !id.startsWith(`${skill.id}:`));
     if (next.skills.originSkillId === skill.id)
-      next.skills.originSkillId = next.skills.learned[SKILL_CONFIG.defaultOrigin]
-        ? SKILL_CONFIG.defaultOrigin
+      next.skills.originSkillId = next.skills.learned.gf_common_origin
+        ? 'gf_common_origin'
         : null;
     next.skills.activeSkillIds = next.skills.activeSkillIds.filter((id) => id !== skill.id);
     next.skills.passiveSkillIds = next.skills.passiveSkillIds.filter((id) => id !== skill.id);
   }
+  for (const [id, grant] of Object.entries(next.legacyCodexGrants ?? {}))
+    if (grant.legacySectId === old) delete next.legacyCodexGrants![id];
   next.sect.activeDuty = null;
   next.sect.dutyHistory = [];
   next.sect.currentSectId = null;
@@ -439,7 +448,7 @@ export function validSectState(value: unknown): boolean {
     ([id, p]) =>
       p &&
       typeof p === 'object' &&
-      getItemConfig(id)?.exclusiveSectId === p.sectId &&
+      (getGongfa(id)?.sectId ?? getItemConfig(id)?.exclusiveSectId) === p.sectId &&
       p.sectId === s.currentSectId &&
       Number.isSafeInteger(p.level) &&
       p.level >= 1 &&

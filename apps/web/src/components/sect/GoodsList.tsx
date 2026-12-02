@@ -1,7 +1,8 @@
-import { ItemName, ItemGrade } from '../game/RealmGrade';
+import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
   getItemConfig,
+  getGongfaByBook,
   getSectShopOffer,
   SECT_RANKS,
   type SectId,
@@ -51,6 +52,8 @@ export function GoodsList({
                   <SealBadge variant="ink">{SECT_RANKS[g.minRank].name}解锁</SealBadge>
                 ) : offer.memberOnly ? (
                   <SealBadge variant="ink">本门弟子专享</SealBadge>
+                ) : offer.realmRequired ? (
+                  <SealBadge variant="ink"><RealmLabel realmId={getGongfaByBook(g.itemId)!.forms[0].realmGate} />解锁</SealBadge>
                 ) : null}
               </div>
               <SealButton

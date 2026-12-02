@@ -3,9 +3,9 @@ import {
   ITEM_CATEGORIES, ITEM_CATEGORY_IDS, ITEM_QUALITY_IDS, SKILL_CONFIG, ITEMS, REALM_GRADES, getItemConfig, resourceUnits,
   type InventoryEntry, type ItemCategory,
 } from '@xianxia/shared';
-import { GradeBadge, ItemName, ItemGrade, GameNumber, ScrollModal, SealButton } from '../game';
+import { GradeBadge, ManualTierBadge, ItemName, ItemGrade, GameNumber, ScrollModal, SealButton } from '../game';
 import {
-  emptyFilters, filterInventory, qualityName, slotName,
+  emptyFilters, filterInventory, qualityName, slotName, manualTierOrder,
   type InventoryFilters, type SalePreview,
 } from '../../lib/inventoryPresentation';
 
@@ -57,7 +57,13 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
             </select>
           </label>
         )}
-        <fieldset><legend>品级</legend>
+        {category === 'manual' ? <fieldset><legend>功法阶位</legend>
+          {manualTierOrder.map((tier) => <label key={tier}>
+            <input type="checkbox" checked={draft.manualTiers?.includes(tier) ?? false}
+              onChange={() => setDraft({ ...draft, manualTiers: toggleValue(draft.manualTiers ?? [], tier) })} />
+            <ManualTierBadge tier={tier} />
+          </label>)}
+        </fieldset> : <><fieldset><legend>品级</legend>
           {[...REALM_GRADES.map((entry) => entry.grade), null]
             .filter((grade) => ITEMS.some((item) => item.category === category && item.realmGrade === grade))
             .map((grade) => <label key={grade ?? 'general'}>
@@ -73,7 +79,7 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
               <span>{qualityName(id)}</span>
             </label>
           ))}
-        </fieldset>
+        </fieldset></>}
         <fieldset><legend>锁定状态</legend>
           {(['locked', 'unlocked'] as const).map((id) => (
             <label key={id}><input type="checkbox" checked={draft.locks.includes(id)}

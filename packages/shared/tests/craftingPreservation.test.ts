@@ -165,7 +165,7 @@ describe('强化继承与本命温养', () => {
     expect(p.equipmentSlots.weapon?.enhanceLevel).toBe(1);
     expect(iron - p.resources.iron).toBe(unitsToMicros(10));
     expect(coins - p.resources.spiritStone).toBe(unitsToMicros(20));
-    expect(computeCombatStats(p).attack - before.attack).toBeCloseTo(0.461956, 8);
+    expect(computeCombatStats(p).attack - before.attack).toBeCloseTo(0.48043424, 8);
     p = item(p, 'gift_saber');
     const id = p.inventory[0].instanceId;
     deepFreeze(p);
@@ -217,23 +217,20 @@ describe('强化继承与本命温养', () => {
   });
 });
 describe('满重道藏与老物资', () => {
-  it('通用满重图鉴唯一且卸下仍永久增益，叛门只收回本门专属满重底蕴', () => {
+  it('新功法满层只入收藏，叛门只移除本门收藏', () => {
     let p = ready();
-    p.skills.learned.manual_breath.level = 8;
-    p = upgradeSkill(p, 'manual_breath').nextState;
-    expect(p.daoCodex).toEqual(['manual_breath']);
+    p.skills.learned.gf_common_origin.level = 2;
+    p = upgradeSkill(p, 'gf_common_origin').nextState;
+    expect(p.daoCodex).toEqual(['gf_common_origin:white']);
     p = equipOriginSkill(p, null).nextState;
-    const stats = computeCombatStats(p),
-      plain = clonePlayerState(p);
-    plain.daoCodex = [];
-    expect(stats.health - computeCombatStats(plain).health).toBe(2);
-    p.skills.learned.manual_qingyun.level = 8;
-    p.sect.manuals.manual_qingyun.level = 8;
-    p = upgradeSkill(p, 'manual_qingyun').nextState;
-    expect(p.daoCodex).toEqual(['manual_breath', 'manual_qingyun']);
+    expect(computeCombatStats(p)).toEqual(computeCombatStats({...p, daoCodex: []}));
+    p.skills.learned.gf_qingyun_origin_green.level = 8;
+    p.sect.manuals.gf_qingyun_origin_green.level = 8;
+    p = upgradeSkill(p, 'gf_qingyun_origin_green').nextState;
+    expect(p.daoCodex).toEqual(['gf_common_origin:white', 'gf_qingyun_origin_green:green']);
     const left = betraySect(p).nextState;
-    expect(left.daoCodex).toEqual(['manual_breath']);
-    expect(left.skills.learned.manual_qingyun).toBeUndefined();
+    expect(left.daoCodex).toEqual(['gf_common_origin:white']);
+    expect(left.skills.learned.gf_qingyun_origin_green).toBeUndefined();
     expect(validLoadoutState(left)).toBe(true);
   });
   it('资源与纳戒两条十合一路径保留余量，锁定材料不可消耗；捐献换贡献且无门派不能捐', () => {

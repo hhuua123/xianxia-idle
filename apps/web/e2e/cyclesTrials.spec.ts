@@ -91,7 +91,7 @@ for (const width of [375, 1280]) {
     await inspectAtlasNode(page, '天川主城');
     await button(page, '进入天川主城').click();
     const good = CYCLE_CONFIG.fairItems[0],
-      name = shared.getItemConfig(good.itemId)!.name;
+      name = shared.getItemConfig(shared.getGongfaSource(good.itemId)!.bookBySect.qingyun)!.name;
     await button(page, `易宝购入${name}`).click();
     await expect(button(page, `易宝购入${name}`)).toBeDisabled();
     const before = await saved(page);

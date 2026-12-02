@@ -18,7 +18,7 @@ it('V1属性面板、战斗和逐步来源一致，并保留衰朽倍率', () =>
       for (const step of steps) {
         expect(step.before).toBe(last);
         expect(step.after).toBe(step.operation==='add'
-          ? step.before + step.raw*step.factor : step.raw*step.factor);
+          ? step.before + step.raw*step.factor : step.operation === 'multiply' ? step.before*step.factor : step.raw*step.factor);
         last=step.after;
       }
     }

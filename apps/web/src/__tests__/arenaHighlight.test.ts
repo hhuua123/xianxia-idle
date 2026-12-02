@@ -12,7 +12,7 @@ it('真实战报只高亮当前玩家行动，受控前回神和后续轮次不�
   const player = createPlayerCombatUnit(createInitialPlayerState());
   player.health = player.stats.health = 10000;
   player.stats.speed = 1000;
-  player.skills.push({ skillId: 'blaze', level: 1 });
+  player.skills.push({ skillId: 'gf_qingyun_attack_white', level: 1, manualTier: 'white' });
   const enemy = createDummyCombatUnit(SKILL_CONFIG.dummies[0]);
   enemy.health = enemy.stats.health = 10000;
   const { logs } = runBattle(

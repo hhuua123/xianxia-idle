@@ -23,11 +23,13 @@ import {
   claimWendingDailyReward,
   prepareDajinPortal,
   buyTianchuanFairItem,
+  getGongfaOfferQuote, getGongfaSource,
   validEventState,
   REALMS,
   type PlayerState,
 } from '../index';
 import { deepFreeze } from './deepFreeze';
+import legacy from './fixtures/gongfa/legacy-saves.json';
 const seed = { keyLow: 1, keyHigh: 2 };
 function ready() {
   let p = createInitialPlayerState();
@@ -143,25 +145,27 @@ describe('12年轮换，9年囤货与3年绽放', () => {
   it('易宝限购跨期恢复，非当期/余款不足/满包原子拒绝，输入冻结与领取记录持久', () => {
     let p = ready();
     const g = CYCLE_CONFIG.fairItems[0];
-    expect(buyTianchuanFairItem(p, g.itemId).reason).toBe('fair_not_open');
+    const quote = getGongfaOfferQuote(p, g.itemId)!;
+    const buy = (state: PlayerState) => buyTianchuanFairItem(state, quote.itemId, quote);
+    expect(buy(p).reason).toBe('fair_not_open');
     p.age = 33;
     deepFreeze(p);
-    const r = buyTianchuanFairItem(p, g.itemId);
+    const r = buy(p);
     expect(r.ok).toBe(true);
     expect(r.nextState.resources.spiritStone).toBe(
       p.resources.spiritStone - unitsToMicros(g.price),
     );
-    expect(r.nextState.fairPurchases.counts[g.itemId]).toBe(1);
-    expect(buyTianchuanFairItem(r.nextState, g.itemId).reason).toBe('fair_limit_reached');
+    expect(r.nextState.fairPurchases.counts[getGongfaSource(g.itemId)!.legacyItemId]).toBe(1);
+    expect(buy(r.nextState).reason).toBe('fair_limit_reached');
     const next = clonePlayerState(r.nextState);
     next.age = 69;
-    expect(buyTianchuanFairItem(next, g.itemId).ok).toBe(true);
+    expect(buy(next).ok).toBe(true);
     const poor = clonePlayerState(p);
     poor.resources.spiritStone = unitsToMicros(g.price) - 1;
-    expect(buyTianchuanFairItem(poor, g.itemId).nextState).toBe(poor);
+    expect(buy(poor).nextState).toBe(poor);
     const full = withItem(p, 'gift_sword', 499);
     expect(full.inventory).toHaveLength(500);
-    expect(buyTianchuanFairItem(full, g.itemId).nextState).toBe(full);
+    expect(buy(full).nextState).toBe(full);
   });
 });
 describe('禁地、问鼎与论剑首通', () => {
@@ -177,7 +181,7 @@ describe('禁地、问鼎与论剑首通', () => {
     let next = p;
     deepFreeze(p);
     for (let i = 1; i <= 6; i++) {
-      const r = challengeSectForbidden(next, i, seed);
+      const r = challengeSectForbidden(next, i, seed, i === 5 ? getGongfaOfferQuote(next, TRIAL_CONFIG.forbidden.floors[4].reward.items[2].itemId) : undefined);
       expect(r.ok).toBe(true);
       expect(r.detail?.won).toBe(true);
       next = r.nextState;
@@ -225,10 +229,9 @@ describe('禁地、问鼎与论剑首通', () => {
     },
   );
   it('战败/平局不推进、不发奖；胜出但满包时连奖励和进度一起回滚', () => {
-    const p = ready();
-    p.realm.realmId = 'body';
+    const p = createInitialPlayerState();
+    p.realm.realmId = TRIAL_CONFIG.tower.requiredRealm;
     p.age = 1300;
-    p.sect.rank = 3;
     const lost = challengeWendingTower(
       { ...p, trials: { ...p.trials, wendingMaxFloor: 19 } },
       20,
@@ -289,7 +292,7 @@ it('216组境界×本源×衰朽×重伤×天象边界分批逐微一致', () =>
       for (const decay of [false, true])
         for (const injury of [false, true])
           for (const age of [20.75, 23.75, 32.75]) {
-            const p = createInitialPlayerState();
+            const p = structuredClone(legacy.initial) as PlayerState;
             p.realm.realmId = realm.id;
             p.age = age;
             p.lifespan.base = decay ? age + 0.2 : 5000;

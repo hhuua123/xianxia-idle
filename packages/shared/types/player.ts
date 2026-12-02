@@ -1,6 +1,7 @@
 import type { FairPurchases, TrialsState } from './events';
 import type { NatalArtifactState, CompanionsState } from './growth';
 import type { StaminaState, MapProgress } from './map';
+import type { ManualTier } from '../engine/gongfaConfig';
 /**
  * 玩家存档核心类型（PlayerState）。
  *
@@ -174,7 +175,7 @@ export const EQUIPMENT_SLOT_IDS = [
 ] as const;
 export type EquipmentSlot = (typeof EQUIPMENT_SLOT_IDS)[number];
 export interface SkillsState {
-  learned: Record<string, { level: number }>;
+  learned: Record<string, { level: number; manualTier?: ManualTier; legacyLocked?: true }>;
   originSkillId: string | null;
   activeSkillIds: string[];
   passiveSkillIds: string[];
@@ -227,6 +228,24 @@ export interface CultivationV3State {
 }
 
 export interface PlayerState {
+  skillSystemVersion?: 'chuanguo-gongfa-v1';
+  migrationStudyQiCredit?: number;
+  gongfaMigration?: {
+    id: string;
+    sourceSnapshotHash: string;
+    investments: Record<string, number>;
+    pendingBySkill: Record<string, SectId | null>;
+    legacyOriginLevel: number;
+    legacyOriginSkillId: string | null;
+  };
+  legacyCodexGrants?: Record<string, {
+    legacySectId: SectId | null;
+    health: number;
+    attack: number;
+    spirit: number;
+    sourceReceipt: string;
+  }>;
+  legacyBookAllowance?: Record<string, { itemId: string; quantity: number }>;
   numericVersion: 2 | 3;
   cultivationRulesVersion?: 1 | 2;
   cultivationV3?: CultivationV3State;

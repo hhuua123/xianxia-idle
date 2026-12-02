@@ -79,7 +79,7 @@ export function migrateCultivationV3(input: PlayerState, effectiveAt: number, le
     }
   }
   const phaseMs = old.cultivationRoundProgressSec * 1000 + legacyPendingMs;
-  const originSkillId = old.skills.originSkillId;
+  const originSkillId = old.gongfaMigration ? old.gongfaMigration.legacyOriginSkillId : old.skills.originSkillId;
   return {
     ...old,
     numericVersion: 3,
@@ -96,7 +96,8 @@ export function migrateCultivationV3(input: PlayerState, effectiveAt: number, le
         oldBalanceMicro: String(oldBalance),
         oldCostPoints: String(config.expPerLayer), newReferenceCostPoints: layer.migrationReferenceCostPoints,
         initialRemainder: {...remainder}, phaseMs, work: work.toString(),
-        originSkillId, originSkillLevel: originSkillId ? old.skills.learned[originSkillId]?.level ?? 0 : 0,
+        originSkillId, originSkillLevel: old.gongfaMigration?.legacyOriginLevel ??
+          (originSkillId ? old.skills.learned[originSkillId]?.level ?? 0 : 0),
         cultivationBuff: old.cultivationBuff ? {...old.cultivationBuff} : null,
       },
     },

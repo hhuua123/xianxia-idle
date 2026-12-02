@@ -1,16 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createInitialPlayerState,
-  createPlayerCombatUnit,
   runBattle,
   type CombatRuleHook,
   type CombatUnit,
 } from '../index';
 const seed = { keyLow: 1, keyHigh: 2 };
 function unit(id: string, speed: number): CombatUnit {
-  const u = createPlayerCombatUnit(createInitialPlayerState());
   return {
-    ...u,
     id,
     name: id,
     stats: {
@@ -28,6 +24,8 @@ function unit(id: string, speed: number): CombatUnit {
     },
     health: 1000000,
     spirit: 1000,
+    shield: 0,
+    skillCursor: 0,
     skills: [],
     buffs: [],
   };

@@ -1,6 +1,7 @@
 import file from '../config/cycles.json';
 import { deepFreeze } from './configValidate';
 import { getItemConfig } from './itemConfig';
+import { getGongfaSource } from './gongfaConfig';
 import { TIME } from './config';
 import type { WorldCycleKind } from '../types/events';
 export type CycleConfig = Omit<typeof file, 'order'> & {
@@ -25,7 +26,7 @@ export function validateCycleFile(raw: unknown): Readonly<CycleConfig> {
     new Set(c.fairItems.map((e) => e.itemId)).size !== c.fairItems.length ||
     !c.fairItems.every(
       (e) =>
-        getItemConfig(e.itemId) &&
+        (getItemConfig(e.itemId) || getGongfaSource(e.itemId)?.file === 'packages/shared/config/cycles.json') &&
         [e.price, e.limit, e.quantity].every(
           (n) => Number.isSafeInteger(n) && n > 0 && n < 1e6,
         ),

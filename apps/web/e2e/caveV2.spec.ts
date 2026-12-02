@@ -191,14 +191,14 @@ for (const retry of [false, true]) {
     const before = await session();
     const requests: { baseVersion: number; actions: shared.ClientAction[] }[] = [];
     page.on('request', (request) => {
-      if (request.url().endsWith('/api/sync')) requests.push(request.postDataJSON());
+      if (request.url().endsWith('/api/sync/gongfa-v1')) requests.push(request.postDataJSON());
     });
     let release!: () => void;
     const responseGate = new Promise<void>((resolve) => {
       release = resolve;
     });
     let syncCalls = 0;
-    await page.route('**/api/sync', async (route) => {
+    await page.route('**/api/sync/gongfa-v1', async (route) => {
       if (++syncCalls === 1) {
         await responseGate;
         if (retry) return route.fulfill({ status: 503 });
@@ -230,7 +230,7 @@ for (const retry of [false, true]) {
     expect(pending.version).toBe(before.version);
     expect(pending.pendingActions).toHaveLength(5);
     expect(pending.pendingActions.every((action) => action.kind === 'assign')).toBe(true);
-    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientNumericVersion: 3, clientCultivationRulesVersion: 2, clientAttributeRulesVersion: 1 };
+    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientNumericVersion: 3, clientCultivationRulesVersion: 2, clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1 };
     await expect.poll(() => requests).toEqual([payload]);
     release();
 

@@ -27,11 +27,14 @@ export * from './engine/commerceConfig';
 export * from './engine/commerce';
 
 export * from './engine/skillConfig';
+export * from './engine/gongfaConfig';
+export * from './engine/gongfaMigration';
 export * from './engine/skill';
 export * from './engine/stats';
 export * from './engine/attributeConfig';
 
 export * from './engine/combatEngine';
+export { gongfaEffectName } from './engine/gongfaBattle';
 
 export * from './engine/mapConfig';
 export * from './engine/stamina';

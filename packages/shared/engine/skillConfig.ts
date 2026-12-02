@@ -15,7 +15,8 @@ import {
   type EquipmentSlot,
   type RealmId,
 } from '../types/player';
-import { SECTS, SECT_CONFIG, SECT_SIGNATURE_ROLES } from './sectConfig';
+import { LEGACY_SECT_CONFIG as SECT_CONFIG, SECT_SIGNATURE_ROLES } from './sectConfig';
+const SECTS = SECT_CONFIG.sects;
 export type SkillsConfig = Omit<
   typeof file,
   | 'skills'
@@ -234,9 +235,11 @@ export function validateSkillsFile(raw: unknown): Readonly<SkillsConfig> {
 }
 export const SKILL_CONFIG = validateSkillsFile(file);
 export const SKILLS = SKILL_CONFIG.skills;
-export function getSkillConfig(id: string) {
+export function getLegacySkillConfig(id: string) {
   return SKILLS.find((s) => s.id === id);
 }
+/** Historical reports may resolve their immutable legacy skill names. */
+export const getSkillConfig = getLegacySkillConfig;
 export function getGearConfig(itemId: string) {
   return SKILL_CONFIG.gear.find((g) => g.itemId === itemId);
 }

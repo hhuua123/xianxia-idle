@@ -49,7 +49,7 @@ async function seed(page: Page) {
     p,
     p.inventory.find((i) => i.itemId === 'gift_sword')!.instanceId,
   ).nextState;
-  p.skills.learned.manual_breath.level = 8;
+  p.skills.learned.gf_common_origin.level = 2;
   for (let nonce = 0; nonce < 1000; nonce++) {
     p.craftingNonce = nonce;
     const r = craftPill(p, 'craft_healing_pill', true, {
@@ -165,10 +165,11 @@ for (const width of [375, 1280]) {
     });
     await btn(page, `出战${beast.name}`).click();
     await navigateTo(page, '功法');
-    await page.getByRole('button', {name:/归元吐纳诀/}).first().click();
-    await btn(page, '消耗灵气升重').click();
-    await btn(page, '确认升重').click();
-    expect((await saved(page)).daoCodex).toContain('manual_breath');
+    await page.getByRole('button', {name:/引元养真经/}).first().click();
+    await btn(page, '消耗灵气升层').click();
+    await page.getByRole('dialog',{name:'确认修炼功法'}).getByRole('button',{name:'确认',exact:true}).click();
+    await page.keyboard.press('Escape');
+    expect((await saved(page)).daoCodex).toContain('gf_common_origin:white');
     await navigateTo(page, '内视');
     await btn(page, '道藏').click();
     await expect(page.getByText('已点亮 1 部', { exact: true })).toBeVisible();

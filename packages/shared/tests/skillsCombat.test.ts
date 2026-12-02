@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   createInitialPlayerState,
   clonePlayerState,
-  createInitialSkillsState,
+  GONGFA, getGongfa, getLearnedGongfa, grantGongfa,
   SKILL_CONFIG,
   SKILLS,
   getSkillConfig,
@@ -38,6 +38,7 @@ import {
   type CombatRuleHook,
 } from '../index';
 import { deepFreeze } from './deepFreeze';
+import legacy from './fixtures/gongfa/legacy-saves.json';
 const seed = { keyLow: 1, keyHigh: 2 };
 function ready() {
   const s = createInitialPlayerState();
@@ -47,14 +48,14 @@ function ready() {
   return s;
 }
 function learn(state: PlayerState, id: string) {
-  const added = addItem(state, getSkillConfig(id)!.manualItemId);
+  const added = addItem(state, getGongfa(id)!.manualItemId);
   expect(added.ok).toBe(true);
   const r = learnSkillFromManual(added.nextState, added.detail!.instanceIds[0]);
   expect(r.ok).toBe(true);
   return r.nextState;
 }
 function unit(id: string): CombatUnit {
-  const u = createPlayerCombatUnit(ready());
+  const u = createPlayerCombatUnit(structuredClone(legacy.initial) as PlayerState);
   return {
     ...u,
     id,
@@ -81,16 +82,12 @@ function unit(id: string): CombatUnit {
   };
 }
 describe('配置与十一属性', () => {
-  it('六派本源与原门派配置一致，各重加权战力严格等值', () => {
-    for (const sect of SECTS)
-      expect(getSkillConfig(sect.exclusiveManualId)?.statBonuses).toEqual(sect.starterStats);
-    for (const level of [1, 5, 9]) {
-      const scores = SECTS.map((sect) => {
-        let s = joinSect(ready(), sect.id).nextState;
-        s.skills.learned[sect.exclusiveManualId].level = level;
-        return computeCombatStats(s).power;
-      });
-      expect(new Set(scores).size).toBe(1);
+  it('63本覆盖公共三轨与六派，保留冻结的12项旧敌方主动技', () => {
+    expect(GONGFA).toHaveLength(63);
+    for (const sect of SECTS) {
+      const state = joinSect(ready(), sect.id).nextState;
+      expect(getLearnedGongfa(state, sect.exclusiveManualId)?.skill.sectId).toBe(sect.id);
+      expect(GONGFA.filter((skill) => skill.sectId === sect.id)).toHaveLength(10);
     }
     expect(SKILLS.filter((s) => s.track === 'active')).toHaveLength(12);
   });
@@ -112,8 +109,8 @@ describe('配置与十一属性', () => {
     let s = ready();
     s.realm.periodIndex = 1;
     s.realm.layer = 3;
-    for (const id of ['iron_body', 'clear_mind']) s = learn(s, id);
-    s = togglePassiveSkill(s, 'iron_body').nextState;
+    s = joinSect(s, 'qingyun').nextState;
+    s = learn(s, 'gf_qingyun_defense_green');
     for (const g of SKILL_CONFIG.gear.filter((g) =>
       [
         'gift_sword',
@@ -138,8 +135,10 @@ describe('配置与十一属性', () => {
     for (const bonus of Object.values(SKILL_CONFIG.rootPerStage)) add(bonus, 10);
     for (const gear of Object.values(s.equipmentSlots))
       add(getGearConfig(gear!.itemId)!.statBonuses);
-    add(getSkillConfig(s.skills.originSkillId!)!.statBonuses);
-    add(getSkillConfig('iron_body')!.statBonuses);
+    for (const id of [s.skills.originSkillId!, ...s.skills.activeSkillIds, ...s.skills.passiveSkillIds])
+      add(getLearnedGongfa(s, id)!.row.flatStats);
+    const {stat, pp} = getLearnedGongfa(s, s.skills.originSkillId!)!.row.originPercent!;
+    expected[stat] *= 1 + pp/100;
     for (const id of COMBAT_STAT_IDS)
       expect(baseline[id]).toBeCloseTo(expected[id] * resonance, 8);
     const decay = clonePlayerState(s);
@@ -151,79 +150,69 @@ describe('配置与十一属性', () => {
       Math.round(SKILL_CONFIG.statMeta.reduce((n, m) => n + weakened[m.id] * m.weight, 0)),
     );
     const bare = createInitialPlayerState();
-    expect(computeCombatStats(bare).health).toBe(getRealmBaseAttributes(bare.realm).health + 12);
+    expect(computeCombatStats(bare).health).toBe((getRealmBaseAttributes(bare.realm).health + 0.5) * 1.01);
   });
 });
 describe('功法与装备原子操作', () => {
   it('秘籍学习一次消耗一本；重复/锁定/非秘籍拒绝且保持原引用', () => {
-    const a = addItem(ready(), 'book_blaze', 2);
+    const a = addItem(joinSect(ready(), 'qingyun').nextState, 'book_gf_qingyun_attack_green', 2);
     deepFreeze(a.nextState);
     const learned = learnSkillFromManual(a.nextState, a.detail!.instanceIds[0]);
     expect(learned.ok).toBe(true);
-    expect(learned.nextState.inventory[0].quantity).toBe(1);
-    expect(a.nextState.inventory[0].quantity).toBe(2);
+    expect(learned.nextState.inventory[1].quantity).toBe(1);
+    expect(a.nextState.inventory[1].quantity).toBe(2);
     expect(learnSkillFromManual(learned.nextState, a.detail!.instanceIds[0]).nextState).toBe(
       learned.nextState,
     );
     const locked = clonePlayerState(a.nextState);
-    locked.inventory[0].locked = true;
-    expect(learnSkillFromManual(locked, locked.inventory[0].instanceId).reason).toBe(
+    locked.inventory[1].locked = true;
+    expect(learnSkillFromManual(locked, locked.inventory[1].instanceId).reason).toBe(
       'item_locked',
     );
     const gift = addItem(ready(), 'gift_sword');
     expect(learnSkillFromManual(gift.nextState, gift.detail!.instanceIds[0]).ok).toBe(false);
-    const foreign = addItem(ready(), 'manual_qingyun');
+    const foreign = addItem(ready(), 'book_gf_qingyun_origin_green');
     expect(learnSkillFromManual(foreign.nextState, foreign.detail!.instanceIds[0]).reason).toBe(
       'skill_sect_required',
     );
   });
-  it('灵气升重1到9，灵气不足/满重原子拒绝；效率在分批tick下逐微一致', () => {
+  it('白阶三层，足额灵气培养且不改变修为分批产出', () => {
     let s = ready();
     const start = s.spiritQi;
-    for (let level = 2; level <= 9; level++) {
-      const r = upgradeSkill(s, 'manual_breath');
+    for (let level = 2; level <= 3; level++) {
+      const r = upgradeSkill(s, 'gf_common_origin');
       expect(r.ok).toBe(true);
       s = r.nextState;
-      expect(s.skills.learned.manual_breath.level).toBe(level);
+      expect(s.skills.learned.gf_common_origin.level).toBe(level);
     }
-    expect(start - s.spiritQi).toBe(SKILL_CONFIG.upgradeQiByLevel.reduce((a, b) => a + b, 0));
-    expect(upgradeSkill(s, 'manual_breath').nextState).toBe(s);
-    s = ready();
-    s.spiritQi = 79;
-    expect(upgradeSkill(s, 'manual_breath').nextState).toBe(s);
-    s = upgradeSkill(ready(), 'manual_breath').nextState;
-    expect(getOriginCultivationMultiplier(s)).toBe(1.1);
+    expect(start - s.spiritQi).toBe(240);
+    expect(upgradeSkill(s, 'gf_common_origin').nextState).toBe(s);
+    const poor = {...ready(), spiritQi: 79};
+    expect(upgradeSkill(poor, 'gf_common_origin').nextState).toBe(poor);
+    expect(getOriginCultivationMultiplier(s)).toBe(1);
     const once = applyTimeTick(s, 100).nextState;
     let many = s;
     for (let i = 0; i < 100; i++) many = applyTimeTick(many, 1).nextState;
     expect(many.realm).toEqual(once.realm);
   });
-  it('主动容量4到6、被动3到6；拒绝重复/未知/跨轨/未学和超限', () => {
-    let s = ready();
-    const passives = SKILLS.filter((s) => s.track === 'passive');
-    for (const p of passives) s = learn(s, p.id);
-    for (const p of passives.slice(0, 3)) s = togglePassiveSkill(s, p.id).nextState;
-    expect(getPassiveCapacityUsed(s)).toBe(3);
-    expect(togglePassiveSkill(s, passives[3].id).nextState).toBe(s);
-    s.realm.realmId = 'yuanying';
-    for (const p of passives.slice(3, 6)) s = togglePassiveSkill(s, p.id).nextState;
-    expect(getPassiveCapacityUsed(s)).toBe(6);
-    expect(togglePassiveSkill(s, passives[6].id).ok).toBe(false);
-    s = togglePassiveSkill(s, passives[0].id).nextState;
-    expect(getPassiveCapacityUsed(s)).toBe(5);
-    for (const a of SKILLS.filter((s) => s.track === 'active' && s.id !== 'cloud_strike'))
-      s = learn(s, a.id);
-    const ids = SKILLS.filter((s) => s.track === 'active')
-      .slice(0, 6)
-      .map((s) => s.id);
-    expect(setActiveSkillOrder(s, ids).ok).toBe(true);
-    s.realm.realmId = 'qi';
-    expect(getSkillCapacity(s).active).toBe(4);
+  it('按照境界限制攻防槽位，拒绝重复、未知、跨轨、未学与超限', () => {
+    let s = joinSect(ready(), 'qingyun').nextState;
+    grantGongfa(s, 'gf_qingyun_attack_green');
+    grantGongfa(s, 'gf_qingyun_defense_green');
+    const ids = ['gf_qingyun_attack_white', 'gf_qingyun_attack_green'];
+    expect(getSkillCapacity(s)).toMatchObject({origin: 1, attack: 1, defense: 1});
     expect(setActiveSkillOrder(s, ids).nextState).toBe(s);
-    for (const order of [['cloud_strike', 'cloud_strike'], ['unknown'], ['manual_breath']])
+    expect(togglePassiveSkill(s, 'gf_qingyun_defense_green').nextState).toBe(s);
+    s = {...s, realm: {...s.realm, realmId: 'foundation'}};
+    expect(setActiveSkillOrder(s, ids).ok).toBe(true);
+    s = togglePassiveSkill(s, 'gf_qingyun_defense_green').nextState;
+    expect(getPassiveCapacityUsed(s)).toBe(2);
+    expect(togglePassiveSkill(s, 'gf_common_defense').ok).toBe(false);
+    expect(getSkillCapacity({...s, realm: {...s.realm, realmId: 'jindan'}}).attack).toBe(3);
+    for (const order of [[ids[0], ids[0]], ['unknown'], ['gf_common_origin']])
       expect(setActiveSkillOrder(s, order).ok).toBe(false);
-    expect(equipOriginSkill(s, 'blaze').ok).toBe(false);
-    expect(togglePassiveSkill(s, 'blaze').ok).toBe(false);
+    expect(equipOriginSkill(s, ids[0]).ok).toBe(false);
+    expect(togglePassiveSkill(s, ids[0]).ok).toBe(false);
   });
   it.each(SECTS.map((s) => [s.id, s.exclusiveManualId] as const))(
     '%s 叛门同时清空专属功法重数/装配与旧进度，通用功法保留',
@@ -235,8 +224,8 @@ describe('功法与装备原子操作', () => {
       const left = betraySect(s).nextState;
       expect(left.skills.learned[manual]).toBeUndefined();
       expect(left.sect.manuals[manual]).toBeUndefined();
-      expect(left.skills.originSkillId).toBe('manual_breath');
-      expect(left.skills.learned.manual_breath.level).toBe(1);
+      expect(left.skills.originSkillId).toBe('gf_common_origin');
+      expect(left.skills.learned.gf_common_origin.level).toBe(1);
       expect(s.skills.learned[manual].level).toBe(2);
     },
   );

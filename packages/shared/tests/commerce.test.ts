@@ -10,6 +10,7 @@ import {
   equipGear,
   EQUIPMENT_SLOT_IDS,
   getGearConfig,
+  GONGFA, grantGongfa, joinSect, meetsGongfaRealm,
   getItemConfig,
   getRealmConfig,
   getSkillCapacity,
@@ -30,21 +31,36 @@ function funded(stones = 100_000) {
   return state;
 }
 function prepare(p: PlayerState, realmId: RealmId, periodIndex: number) {
-  const state = clonePlayerState(p);
+  let state = clonePlayerState(p);
   state.realm = { realmId, periodIndex, layer: 10, cultivationMicro: 0 };
   state.lifespan.base = getRealmConfig(realmId).baseLifespan;
-  state.skills.activeSkillIds = [
-    'armor_break',
-    'heavy_cut',
-    'jade_shield',
-    'spirit_bind',
-    'thunder',
-  ].slice(0, getSkillCapacity(state).active);
-  for (const id of state.skills.activeSkillIds) state.skills.learned[id] = { level: 4 };
+  if (!state.sect.currentSectId) state = joinSect(state, 'qingyun').nextState;
+  const eligible = GONGFA.filter((skill) => skill.sectId === 'qingyun' &&
+    meetsGongfaRealm(realmId, skill.forms[0].realmGate));
+  for (const skill of eligible) {
+    grantGongfa(state, skill.id);
+    const form = skill.forms.at(-1)!;
+    const current = meetsGongfaRealm(realmId, form.realmGate) ? form : skill.forms[0];
+    state.skills.learned[skill.id] = { level: current.maxLevel, manualTier: current.tier };
+    state.sect.manuals[skill.id].level = current.maxLevel;
+    for (const f of skill.forms.filter((f) => meetsGongfaRealm(realmId, f.realmGate))) {
+      const id = `${skill.id}:${f.tier}`;
+      if (!state.daoCodex.includes(id)) state.daoCodex.push(id);
+    }
+  }
+  const pick = (category: 'origin' | 'attack' | 'defense', n: number) =>
+    eligible.filter((skill) => skill.category === category).sort((a, b) =>
+      ['white', 'green', 'blue', 'purple'].indexOf(b.manualTier) -
+      ['white', 'green', 'blue', 'purple'].indexOf(a.manualTier)).slice(0, n).map((skill) => skill.id);
+  state.skills.originSkillId = pick('origin', 1)[0];
+  state.skills.activeSkillIds = pick('attack', getSkillCapacity(state).attack);
+  state.skills.passiveSkillIds = pick('defense', getSkillCapacity(state).defense);
   return EQUIPMENT_SLOT_IDS.reduce((player, slot) => {
     const added = addItem(player, `commerce_${realmId}_${slot}`);
     if (!added.ok) throw new Error(added.reason);
-    return equipGear(added.nextState, added.detail.instanceIds[0]).nextState;
+    const equipped = equipGear(added.nextState, added.detail.instanceIds[0]).nextState;
+    equipped.equipmentSlots[slot]!.enhanceLevel = 10;
+    return equipped;
   }, state);
 }
 

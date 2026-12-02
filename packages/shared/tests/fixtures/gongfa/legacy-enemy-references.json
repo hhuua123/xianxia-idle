@@ -1,0 +1,862 @@
+[
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/0/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "青矶石兽",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/0/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "林中零修",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/0/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "青石林守关者",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/0/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/1/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "白翎妖禽",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/1/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "逐药劫修",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/1/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "白羽山守关者",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/1/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/2/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "寒潭碧鳞",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/2/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "寒泉盗修",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/2/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "翠微潭主",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/2/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/3/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "绝壁灵猿",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/3/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "紫栈伏客",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/3/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "古栈阵灵",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/3/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/4/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "剑冢残魄",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/4/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "拾剑客",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/4/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "幽篁守剑人",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/4/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/5/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "赤岩火蜥",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/5/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "窃火丹修",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/5/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "丹谷炉灵",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/5/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/6/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "风窟魔蝠",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/6/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "摄魂劫修",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/6/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "荒谷啸魔",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/6/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/7/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "逐星泽鲛",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/7/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "溺泽古修",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/7/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "沉星泽君",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/7/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/8/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "玄冰雪狰",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/8/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "踏霜隐修",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/8/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "霜崖冰魄",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/8/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/9/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "玄阙殿傀",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/9/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "遗墟巡卫",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/9/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "天阙守殿傀",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/9/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/10/enemies/0/activeSkillIds",
+    "ownerId": "beast",
+    "ownerName": "界隙妖影",
+    "ids": [
+      "cloud_strike"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/10/enemies/1/activeSkillIds",
+    "ownerId": "outlaw",
+    "ownerName": "失序阵卫",
+    "ids": [
+      "cloud_strike",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/10/boss/activeSkillIds",
+    "ownerId": "boss",
+    "ownerName": "界渊镇阵灵",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/map.json",
+    "pointer": "/realms/10/enforcer/activeSkillIds",
+    "ownerId": "enforcer",
+    "ownerName": "执法弟子",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/commerce.json",
+    "pointer": "/floors/0/guard/activeSkillIds",
+    "ownerId": "wood",
+    "ownerName": "木甲人",
+    "ids": [
+      "cloud_strike",
+      "mountain_guard"
+    ]
+  },
+  {
+    "file": "packages/shared/config/commerce.json",
+    "pointer": "/floors/1/guard/activeSkillIds",
+    "ownerId": "iron",
+    "ownerName": "铁甲人",
+    "ids": [
+      "heavy_cut",
+      "shell",
+      "armor_break"
+    ]
+  },
+  {
+    "file": "packages/shared/config/commerce.json",
+    "pointer": "/floors/2/guard/activeSkillIds",
+    "ownerId": "copper",
+    "ownerName": "铜甲人",
+    "ids": [
+      "thunder",
+      "jade_shield",
+      "armor_break"
+    ]
+  },
+  {
+    "file": "packages/shared/config/commerce.json",
+    "pointer": "/floors/3/guard/activeSkillIds",
+    "ownerId": "silver",
+    "ownerName": "银甲人",
+    "ids": [
+      "heavy_cut",
+      "spirit_bind",
+      "shell",
+      "thunder"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/forbidden/floors/0/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "守炉铜人",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/forbidden/floors/1/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "玄木长老影",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/forbidden/floors/2/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "霜衣守关人",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/forbidden/floors/3/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "赤霄剑影",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/forbidden/floors/4/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "镇岳古傀",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/forbidden/floors/5/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "界域镇守",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/0/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第1层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/1/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第2层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/2/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第3层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/3/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第4层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/4/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第5层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/5/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第6层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/6/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第7层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/7/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第8层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/8/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第9层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/9/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第10层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/10/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第11层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/11/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第12层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/12/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第13层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/13/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第14层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/14/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第15层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/15/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第16层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/16/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第17层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/17/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第18层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/18/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第19层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/tower/floors/19/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "第20层守碑人",
+    "ids": [
+      "cloud_strike",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/arena/projections/0/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "青云剑宗历史投影",
+    "ids": [
+      "cloud_strike",
+      "armor_break",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/arena/projections/1/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "霸刀门历史投影",
+    "ids": [
+      "heavy_cut",
+      "battle_will",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/arena/projections/2/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "御灵谷历史投影",
+    "ids": [
+      "spirit_bind",
+      "focus",
+      "jade_shield"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/arena/projections/3/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "镇岳宗历史投影",
+    "ids": [
+      "mountain_guard",
+      "jade_shield",
+      "heavy_cut"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/arena/projections/4/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "星罗阁历史投影",
+    "ids": [
+      "thunder",
+      "focus",
+      "blaze"
+    ]
+  },
+  {
+    "file": "packages/shared/config/trials.json",
+    "pointer": "/arena/projections/5/enemy/activeSkillIds",
+    "ownerId": null,
+    "ownerName": "影月派历史投影",
+    "ids": [
+      "swift_step",
+      "cloud_strike",
+      "armor_break"
+    ]
+  },
+  {
+    "file": "packages/shared/config/skills.json",
+    "pointer": "/dummies/0/activeSkillIds",
+    "ownerId": "body",
+    "ownerName": "锻体木人",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/skills.json",
+    "pointer": "/dummies/1/activeSkillIds",
+    "ownerId": "qi",
+    "ownerName": "练气木人",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  },
+  {
+    "file": "packages/shared/config/skills.json",
+    "pointer": "/dummies/2/activeSkillIds",
+    "ownerId": "foundation",
+    "ownerName": "筑基木人",
+    "ids": [
+      "cloud_strike",
+      "jade_shield",
+      "focus"
+    ]
+  }
+]

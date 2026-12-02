@@ -136,7 +136,7 @@ describe('T2.1 配置与纳戒', () => {
     s = add(s, 'low_herb', 3);
     s = add(s, 'beast_fang', 2);
     s = add(s, 'spirit_marrow');
-    s = add(s, 'manual_qingyun');
+    s = add(s, 'book_gf_qingyun_origin_green');
     s = toggleItemLock(s, s.inventory.find((i) => i.itemId === 'gift_sword')!.instanceId).nextState;
     const before = s.resources.spiritStone;
     deepFreeze(s);
@@ -149,7 +149,7 @@ describe('T2.1 配置与纳戒', () => {
     expect(result.nextState.inventory.map((i) => i.itemId)).toEqual([
       'gift_sword',
       'spirit_marrow',
-      'manual_qingyun',
+      'book_gf_qingyun_origin_green',
     ]);
     expect(batchSellByQuality(result.nextState, 'uncommon').ok).toBe(false);
   });
@@ -195,11 +195,12 @@ describe('T2.1 六派加入与断承', () => {
     let s = member();
     s.sect.rank = 2;
     s.sect.contribution = 400;
-    s.sect.manuals.manual_qingyun = { sectId: 'qingyun', level: 7, cultivationMicro: 12345 };
-    s = add(s, 'manual_qingyun');
+    s.sect.manuals.gf_qingyun_origin_green = { sectId: 'qingyun', level: 7, cultivationMicro: 12345 };
+    s.skills.learned.gf_qingyun_origin_green.level = 7;
+    s = add(s, 'book_gf_qingyun_origin_green');
     s = toggleItemLock(
       s,
-      s.inventory.find((i) => i.itemId === 'manual_qingyun')!.instanceId,
+      s.inventory.find((i) => i.itemId === 'book_gf_qingyun_origin_green')!.instanceId,
     ).nextState;
     deepFreeze(s);
     const r = betraySect(s);
@@ -208,7 +209,7 @@ describe('T2.1 六派加入与断承', () => {
     expect(r.nextState.sect.rank).toBe(null);
     expect(r.nextState.sect.contribution).toBe(0);
     expect(r.nextState.sect.manuals).toEqual({});
-    expect(r.nextState.inventory.some((i) => i.itemId === 'manual_qingyun')).toBe(false);
+    expect(r.nextState.inventory.some((i) => i.itemId === 'book_gf_qingyun_origin_green')).toBe(false);
     expect(r.nextState.inventory.some((i) => i.itemId === 'gift_sword')).toBe(true);
     expect(r.nextState.sect.sectRelations.qingyun).toBe('hostile');
     expect(joinSect(r.nextState, 'qingyun').ok).toBe(false);
@@ -325,7 +326,7 @@ describe('T2.1 每日领取与交易防重复', () => {
       expect(bought.nextState.resources.spiritStone).toBe(
         hostile.resources.spiritStone - unitsToMicros(36),
       );
-      for (const item of ['pill_zhuji', 'manual_star_chart', 'sect_formula'])
+      for (const item of ['pill_zhuji', `book_gf_${id}_origin_blue`, 'sect_formula'])
         expect(buySectShopItem(hostile, id, item).reason).toBe('sect_core_forbidden');
       const washed = appeaseSectHostility(hostile, id, 'compensation');
       expect(washed.ok).toBe(true);
@@ -382,6 +383,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
         expect(sold.ok).toBe(cycle === 0);
         state = sold.nextState;
         state.sect.manuals[manualId].level = 7;
+        state.skills.learned[manualId].level = 7;
         state.sect.manuals[manualId].cultivationMicro = 123;
         const betrayed = betraySect(state);
         expect(betrayed.ok).toBe(true);
@@ -427,7 +429,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
     expect(rejoined.ok).toBe(true);
     expect(rejoined.detail?.giftGranted).toBe(false);
     expect(rejoined.nextState.inventory).toEqual(state.inventory);
-    expect(rejoined.nextState.sect.manuals.manual_qingyun).toEqual({
+    expect(rejoined.nextState.sect.manuals.gf_qingyun_origin_green).toEqual({
       sectId: 'qingyun',
       level: 1,
       cultivationMicro: 0,

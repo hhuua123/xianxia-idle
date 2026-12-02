@@ -49,7 +49,7 @@ for (const width of [375, 1280])
         await expect(page.getByRole('button', { name: '返回大厅', exact: true })).toBeVisible();
         await expect(page.getByRole('navigation', { name: '主导航' })).toHaveCount(0);
         if (name === '功法')
-          await expect(page.getByRole('heading', { name: '功法精研', exact: true })).toBeVisible();
+          await expect(page.getByRole('heading', { name: '修行总览', exact: true })).toBeVisible();
         if (name === '纳戒')
           await expect(page.getByRole('navigation', { name: '纳戒分类' })).toBeVisible();
         if (name === '坊市') {

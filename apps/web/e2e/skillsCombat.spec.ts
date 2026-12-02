@@ -10,7 +10,7 @@ const {
   addItem,
   joinSect,
   getRealmConfig,
-  getSkillConfig,
+  getGongfa,
   SKILL_CONFIG,
 } = shared;
 declare global {
@@ -27,12 +27,12 @@ async function saved(page: Page): Promise<PlayerState> {
 }
 async function seed(page: Page) {
   let p = createInitialPlayerState();
-  p.realm.realmId = 'qi';
-  p.lifespan.base = getRealmConfig('qi').baseLifespan;
+  p.realm.realmId = 'foundation';
+  p.lifespan.base = getRealmConfig('foundation').baseLifespan;
   p.spiritQi = 3000;
   p = joinSect(p, 'qingyun').nextState;
-  for (const id of ['focus', 'blaze', 'iron_body', 'clear_mind', 'keen_eye', 'swift_soul'])
-    p = addItem(p, getSkillConfig(id)!.manualItemId).nextState;
+  for (const id of ['gf_qingyun_attack_green', 'gf_qingyun_defense_green'])
+    p = addItem(p, getGongfa(id)!.manualItemId).nextState;
   for (const gear of SKILL_CONFIG.gear.filter((g) => g.itemId.startsWith('plain_')))
     p = addItem(p, gear.itemId).nextState;
   await page.addInitScript((player) => {
@@ -71,33 +71,26 @@ for (const width of [375, 1280]) {
       .getByRole('button', { name: /^功法图纸/ })
       .filter({ visible: true })
       .click();
-    for (const id of ['focus', 'blaze', 'iron_body', 'clear_mind', 'keen_eye', 'swift_soul']) {
-      await button(page, `查看${getSkillConfig(id)!.name}秘籍`).click();
+    for (const id of ['gf_qingyun_attack_green', 'gf_qingyun_defense_green']) {
+      await button(page, `查看${getGongfa(id)!.name}秘籍`).click();
       await button(page, '研习秘籍').click();
     }
     await button(page, '前往功法查看所学').click();
-    await expect(page.locator('.gongfa-skill-name')).toHaveText('游风诀');
-    await button(page, '出战招式').click();
-    for (const [index, name] of [[2,'凝神归一'],[3,'离火诀'],[1,'凝神归一'],[2,'离火诀']] as const) {
-      const target = page.getByRole('button', { name: new RegExp(`^第 ${index} 槽 ·`) });
-      const filled = !(await target.getAttribute('aria-label'))?.includes('配置招式');
-      await target.click();
-      if (filled) await button(page,'换位').click();
-      await button(page,`装配${name}`).click();
-    }
-    expect((await saved(page)).skills.activeSkillIds).toEqual(['focus','blaze','cloud_strike']);
-    await button(page, '识海秘法').click();
-    for (const name of ['铁骨经','澄心诀','观微法','游风诀']) {
-      await page.locator('.gongfa-book-select').filter({hasText:name}).click();
-      await button(page,'装配').click();
-    }
-    await expect(page.getByRole('status')).toContainText('识海容量已满');
-    expect((await saved(page)).skills.passiveSkillIds).toHaveLength(3);
+    await expect(page.getByRole('dialog',{name:'云篆定神障'})).toBeVisible();
+    await button(page, '装配').click();
+    await page.keyboard.press('Escape');
+    expect((await saved(page)).skills.passiveSkillIds).toHaveLength(2);
+    await button(page, '攻击功法').click();
+    await button(page, '第 2 槽 · + 配置招式').click();
+    await page.locator('.gongfa-choice').filter({hasText:'凌霄破罡诀'}).getByRole('button').click();
+    await button(page, '前移 凌霄破罡诀').press('Enter');
+    expect((await saved(page)).skills.activeSkillIds).toEqual(['gf_qingyun_attack_green','gf_qingyun_attack_white']);
     await button(page, '本源心法').click();
-    await page.locator('.gongfa-book-select').filter({hasText:'归元吐纳诀'}).click();
-    await button(page, '消耗灵气升重').click();
-    await button(page, '确认升重').click();
-    expect((await saved(page)).skills.learned.manual_breath.level).toBe(2);
+    await page.locator('.gongfa-book-select').filter({hasText:'引元养真经'}).click();
+    await button(page, '消耗灵气升层').click();
+    await page.getByRole('dialog',{name:'确认修炼功法'}).getByRole('button',{name:'确认',exact:true}).click();
+    await page.keyboard.press('Escape');
+    expect((await saved(page)).skills.learned.gf_common_origin.level).toBe(2);
     await page.screenshot({
       path: `/private/tmp/xianxia-t22-skills-${width}.png`,
       fullPage: true,

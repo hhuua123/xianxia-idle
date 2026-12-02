@@ -9,6 +9,7 @@ import { buildApp } from '../src/app';
 import { PrismaStorage } from '../src/services/prismaStorage';
 import { RedisSyncLock } from '../src/services/redisLock';
 import { initialSave, SyncService } from '../src/services/sync';
+import legacyGongfaFixtures from '../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
 
 /** Explicit test URLs only. Each run migrates and drops its own random schema. */
 async function main() {
@@ -65,7 +66,7 @@ async function main() {
     const auth = await app.inject({
       method: 'POST',
       url: '/api/auth/register',
-      payload: { username: 'integration_hero', password: 'integration-disposable-password' },
+      payload: { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'integration_hero', password: 'integration-disposable-password' },
     });
     assert.equal(auth.statusCode, 200);
     const user = auth.json().user as { id: string };
@@ -76,7 +77,7 @@ async function main() {
     };
     const before = await storage.getSave(user.id);
     const request = (body: unknown) =>
-      app.inject({ method: 'POST', url: '/api/sync', headers, payload: JSON.stringify(body) });
+      app.inject({ method: 'POST', url: '/api/sync', headers, payload: JSON.stringify({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, ...body as object }) });
     assert.ok((await storage.getUser(user.id))!.passwordHash.startsWith('$2b$12$'));
     assert.ok(!auth.body.includes('passwordHash'));
     now = start + 60000;
@@ -95,7 +96,7 @@ async function main() {
       { pendingMs: 999 },
       { actions: [{ kind: 'realmBreakthrough', authoritativeRoll: 0 }] },
     ]) {
-      const r = await request({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [], ...extra });
+      const r = await request({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [], ...extra });
       assert.equal(r.statusCode, 422);
       assert.deepEqual(r.json().state, before.state);
       assert.ok(!r.body.includes(before.rngSeed));
@@ -106,11 +107,11 @@ async function main() {
 
     now = start - 10000;
     assert.equal(
-      (await request({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [] })).json().tickSummary.appliedSeconds,
+      (await request({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [] })).json().tickSummary.appliedSeconds,
       0,
     );
     now = start + 30 * 86400000;
-    const capped = await request({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 2, actions: [] });
+    const capped = await request({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 2, actions: [] });
     assert.equal(capped.json().tickSummary.appliedSeconds, 86400);
     assert.equal(capped.json().state.age - before.state.age, 12);
     console.log('PASS server clock rollback and 24h cap');
@@ -122,7 +123,7 @@ async function main() {
     now += 600;
     const results = await Promise.all(
       Array.from({ length: 32 }, () =>
-        service.sync(concurrent.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: consume(cs.state) }),
+        service.sync(concurrent.id, { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: consume(cs.state) }),
       ),
     );
     assert.equal(results.filter((r) => r.status === 200).length, 1);
@@ -163,7 +164,7 @@ async function main() {
     );
     const competed = await Promise.all(
       Array.from({ length: 8 }, () =>
-        cas.sync(expired.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: consume(es.state) }),
+        cas.sync(expired.id, { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: consume(es.state) }),
       ),
     );
     assert.equal(competed.filter((r) => r.status === 200).length, 1);
@@ -179,7 +180,7 @@ async function main() {
       now = start;
       const u = await make(`rollback_${table}`);
       now += 600;
-      await service.sync(u.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [] });
+      await service.sync(u.id, { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [] });
       const original = await storage.getSave(u.id);
       await db.$executeRawUnsafe(
         `CREATE TRIGGER fail_insert BEFORE INSERT ON "${table}" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()`,
@@ -188,7 +189,7 @@ async function main() {
         now += 86400000;
         await assert.rejects(() =>
           service.sync(u.id, {
-            clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: original.version,
+            clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: original.version,
             actions: consume(original.state),
           }),
         );
@@ -209,7 +210,7 @@ async function main() {
     let applied = 0;
     for (let i = 1; i <= 100; i++) {
       now = start + i * 600;
-      const r = await service.sync(time.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: i, actions: [] });
+      const r = await service.sync(time.id, { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: i, actions: [] });
       assert.equal(r.status, 200);
       applied += r.body.tickSummary!.appliedSeconds;
       assert.equal((await storage.getSave(time.id)).pendingMs, (i * 600) % 1000);
@@ -250,8 +251,8 @@ async function main() {
     const original = await storage.getSave(player.id);
     const v3 = new SyncService(storage, locks, () => now, {effectiveAt:cutover});
     now = cutover;
-    const v3Request = {clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,clientNumericVersion:3,actions:[]};
-    assert.equal((await v3.sync(player.id,{clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,actions:[]})).status,426);
+    const v3Request = {clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,clientNumericVersion:3,actions:[]};
+    assert.equal((await v3.sync(player.id,{clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,actions:[]})).status,426);
     await db.$executeRawUnsafe(
       'CREATE TRIGGER fail_cultivation_snapshot BEFORE INSERT ON "cultivation_migrations" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()',
     );
@@ -271,7 +272,7 @@ async function main() {
     assert.equal(v3State.numericVersion,3);
     assert.equal(v3State.cultivationV3?.phaseMs,500);
     const sticky = new SyncService(storage,locks,()=>now);
-    assert.equal((await sticky.sync(player.id,{clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,actions:[]})).status,426);
+    assert.equal((await sticky.sync(player.id,{clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,actions:[]})).status,426);
 
     // Exact JSONB and action-log SQL roundtrip, with a real manual gate and its actual outcome.
     v3State.realm = {realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'9007199254740993'};
@@ -280,7 +281,7 @@ async function main() {
     await db.save.update({where:{userId:player.id},data:{stateJson:JSON.parse(JSON.stringify(v3State))}});
     assert.equal((await storage.getSave(player.id)).state.realm.cultivationMicro,'9007199254740993');
     const action = await sticky.sync(player.id,{
-      clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
+      clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
     });
     assert.equal(action.status,200);
     const wire = action.body.actionResults[0] as {consumedCultivationMicro:unknown; roll:number};
@@ -301,7 +302,7 @@ async function main() {
     const rulesAt = cutover + 1234;
     const rules = new SyncService(storage, locks, () => now, {rulesEffectiveAt:rulesAt});
     now = rulesAt;
-    const oldRequest = {clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:oldRules.version,clientNumericVersion:3,actions:[]};
+    const oldRequest = {clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:oldRules.version,clientNumericVersion:3,actions:[]};
     const newRequest = {...oldRequest,clientCultivationRulesVersion:2};
     assert.equal((await rules.sync(player.id,oldRequest)).status,426);
     assert.deepEqual(await storage.getSave(player.id),oldRules);
@@ -328,13 +329,54 @@ async function main() {
     assert.deepEqual((rulesRecord.backupJson as unknown as {state:g.PlayerState}).state,oldRules.state);
     assert.deepEqual(await db.cultivationMigration.findUniqueOrThrow({where:{userId:player.id}}),recorded);
     const stickyRules = new SyncService(storage,locks,()=>now);
-    assert.equal((await stickyRules.sync(player.id,{...oldRequest,clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:afterRules.version})).status,426);
+    assert.equal((await stickyRules.sync(player.id,{...oldRequest,clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:afterRules.version})).status,426);
     const nextBirth = await stickyRules.createInitialSave(now+12345);
     assert.equal(nextBirth.state.cultivationRulesVersion,2);
     assert.equal(nextBirth.state.realm.cultivationMicro,'0');
     assert.equal(nextBirth.lastSyncAt, now+12345);
     assert.equal(nextBirth.state.age,16);
     console.log('PASS PostgreSQL rules-2 latch, old protocol rejection, 16 competing requests, rollback and separate backups');
+
+    const originalGongfa = initialSave(now, cutover, rulesAt);
+    const historical = structuredClone(legacyGongfaFixtures.fullPoolLockedBooks) as g.PlayerState;
+    originalGongfa.state = g.migrateCultivationRulesV2(g.migrateCultivationV3(historical, cutover), rulesAt);
+    const oldPlayer = (await storage.createUser('legacy_gongfa', 'unused-test-hash', originalGongfa))!;
+    keys.add(`lock:sync:${oldPlayer.id}`);
+    const archived = await storage.getSave(oldPlayer.id);
+    const migrate = { ...newRequest, baseVersion: archived.version };
+    const purchase = { kind: 'skill', command: { type: 'upgrade', skillId: 'gf_common_origin' } };
+    assert.equal((await stickyRules.sync(oldPlayer.id, { ...migrate, clientSkillSystemVersion: undefined, actions: [purchase] })).status, 426);
+    assert.equal((await stickyRules.sync(oldPlayer.id, { ...migrate, actions: [purchase] })).status, 409);
+    assert.deepEqual(await storage.getSave(oldPlayer.id), archived);
+    assert.equal(await db.antiCheatFlag.count({ where: { userId: oldPlayer.id } }), 0);
+    await db.$executeRawUnsafe(
+      'CREATE TRIGGER fail_gongfa_snapshot BEFORE INSERT ON "gongfa_migrations" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()',
+    );
+    try {
+      await assert.rejects(() => stickyRules.sync(oldPlayer.id, migrate));
+      assert.deepEqual(await storage.getSave(oldPlayer.id), archived);
+    } finally {
+      await db.$executeRawUnsafe('DROP TRIGGER fail_gongfa_snapshot ON "gongfa_migrations"');
+    }
+    const migrations = await Promise.all(Array.from({length: 16}, () => stickyRules.sync(oldPlayer.id, migrate)));
+    assert.equal(migrations.filter((entry) => entry.status === 200).length, 1);
+    const migratedGongfa = await storage.getSave(oldPlayer.id);
+    assert.equal(migratedGongfa.state.migrationStudyQiCredit, 20960);
+    assert.equal(migratedGongfa.state.spiritQi, historical.spiritQi);
+    assert.deepEqual(migratedGongfa.state.inventory, archived.state.inventory);
+    assert.deepEqual(migratedGongfa.state.cultivationV3, archived.state.cultivationV3);
+    const entry = await db.gongfaMigration.findFirstOrThrow({ where: { userId: oldPlayer.id } });
+    assert.deepEqual((entry.backupJson as unknown as {state: g.PlayerState}).state, archived.state);
+    assert.equal(entry.sourceSnapshotHash, migratedGongfa.state.gongfaMigration?.sourceSnapshotHash);
+    const expenses = await Promise.all(Array.from({length: 16}, () =>
+      stickyRules.sync(oldPlayer.id, {...migrate, baseVersion: migratedGongfa.version, actions:[purchase]})));
+    assert.equal(expenses.filter((expense) => expense.status === 200).length, 1);
+    const finalGongfa = await storage.getSave(oldPlayer.id);
+    assert.equal(finalGongfa.state.migrationStudyQiCredit, 20880);
+    assert.equal(finalGongfa.state.spiritQi, historical.spiritQi);
+    assert.equal(finalGongfa.nonce, archived.nonce + 1n);
+    assert.equal(await db.gongfaMigration.count({where:{userId:oldPlayer.id}}),1);
+    console.log('PASS PostgreSQL gongfa preflight, full-pool 20960 credit, rollback, migration race and no double-spend');
 
   } finally {
     await app.close();

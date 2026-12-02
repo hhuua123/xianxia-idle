@@ -54,7 +54,7 @@ it.each([200, 401, 503])(
     memory.set(
       SESSION_KEY,
       JSON.stringify({
-        attributeRulesVersion: 1,
+        skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
         token: 'test',
         user: { id: 'u', username: 'hero' },
         version: 1,
@@ -76,7 +76,7 @@ it.each([200, 401, 503])(
         },
       },
       async (url, options) => {
-        if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
+        if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
         requests.push(Date.now());
         bodies.push(JSON.parse(options!.body as string));
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -84,7 +84,7 @@ it.each([200, 401, 503])(
           return new Response('temporarily unavailable', { status });
         return Response.json({
           version: ++version,
-          attributeRulesVersion: 1, serverNow: Date.now(),
+          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: Date.now(),
           pendingMs: 600,
           state: createInitialPlayerState(),
           actionResults: [],
