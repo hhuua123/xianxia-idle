@@ -12,7 +12,7 @@ import {
   getRealmConfig,
 } from '@xianxia/shared';
 import { EncounterEntry, LongevityControl } from '../components/LocalLoop';
-import { useGameStore } from '../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
 import {
@@ -87,7 +87,7 @@ export function CultivationScene() {
       ? Math.min(1, (realm.tribulation?.baseSuccessRate ?? 0) + failBonus + pillBonus)
       : 0;
 
-  const runTribulation = () => {
+  const runTribulation = async () => {
     if (submitted.current) return;
     submitted.current = true;
     setShowTribulation(false);
@@ -96,9 +96,9 @@ export function CultivationScene() {
       window.dispatchEvent(
         new CustomEvent(TRIBULATION_UNRESOLVED_EVENT, { detail: message }),
       );
-    const result = realmBreakthrough(
+    const result = await settledLocalAction(realmBreakthrough(
       selectedPill ? { pillId: selectedPill.id, pillQuality: effectiveQuality } : undefined,
-    );
+    ));
     if (!result.ok) unresolved(result.message);
     else if (result.pending) {
       void syncClient.syncNow().then(() => unresolved(syncClient.getSnapshot().message));
@@ -148,8 +148,8 @@ export function CultivationScene() {
           <SealButton
             variant="jade"
             className="w-full"
-            onClick={() => {
-              const result = testRoots();
+            onClick={async () => {
+              const result = await settledLocalAction(testRoots());
               setToast(result.message);
               if (result.ok && !result.pending) floatText('灵根已明', 'gold');
             }}
@@ -164,8 +164,8 @@ export function CultivationScene() {
             <SealButton
               variant="jade"
               className="w-full"
-              onClick={() => {
-                const result = midBreakthrough();
+              onClick={async () => {
+                const result = await settledLocalAction(midBreakthrough());
                 if (!result.ok || result.pending) setToast(result.message);
               }}
             >
@@ -178,8 +178,8 @@ export function CultivationScene() {
           <SealButton
             variant="jade"
             className="w-full"
-            onClick={() => {
-              const result = realmBreakthrough();
+            onClick={async () => {
+              const result = await settledLocalAction(realmBreakthrough());
               if (!result.ok || result.pending) setToast(result.message);
             }}
           >

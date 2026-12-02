@@ -1,3 +1,4 @@
+import { preIdentityLocalPlayer } from './historicalLocalFixture';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import * as g from '@xianxia/shared';
 import {
@@ -32,10 +33,7 @@ it('修为显示与提示保留大整数和微修为余额', () => {
   expect(formatCultivationMicro('873600')).toBe('15.16666');
 });
 it('旧schema7修为比例迁移一次；读写和刷新保留未完成轮，未知数值版本拒绝', () => {
-  const legacy = JSON.parse(JSON.stringify(g.createInitialPlayerState()));
-  delete legacy.numericVersion;
-  delete legacy.cultivationRoundProgressSec;
-  delete legacy.cultivationRoundWork;
+  const legacy = preIdentityLocalPlayer();
   legacy.realm.cultivationMicro = g.CULTIVATION_MICROS_PER_POINT;
   legacy.resources.spiritStone = g.unitsToMicros(4.75);
   localStorage.setItem(

@@ -6,7 +6,7 @@ import {
   equipOriginSkill, setActiveSkillOrder, togglePassiveSkill,
   type GongfaCategory, type GongfaDefinition, type PlayerState, type SectId,
 } from '@xianxia/shared';
-import { useGameStore, type SkillCommand } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore, type SkillCommand } from '../../stores/gameStore';
 import { AttributeNumber, exactAttribute, formatAttribute } from '../game/AttributeNumber';
 import { GameNumber, ScrollModal, SealButton } from '../game';
 import { ManualTierBadge, RealmLabel } from '../game/RealmGrade';
@@ -124,6 +124,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
   const [slot, setSlot] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<'upgrade' | 'evolve' | null>(null);
   const [notice, setNotice] = useState('');
+  const [saving, setSaving] = useState(false);
   const action = useGameStore((s) => s.skillAction);
   const { activeSkillIds: active, originSkillId: origin, passiveSkillIds: defense, learned } = player.skills;
   const capacity = getSkillCapacity(player);
@@ -135,8 +136,8 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
   const gateMet = !!current && meetsGongfaRealm(player.realm.realmId, current.form.realmGate);
   const equipped = (id: string) => origin === id || active.includes(id) || defense.includes(id);
 
-  const perform = (command: SkillCommand) => {
-    const result = action(command);
+  const perform = async (command: SkillCommand) => {
+    const result = await settledLocalAction(action(command));
     setNotice(result.message);
     return result;
   };
@@ -145,14 +146,14 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
     setNotice('');
     setDetailOpen(true);
   };
-  const pickSlot = (id: string, index: number) => {
+  const pickSlot = async (id: string, index: number) => {
     const ids = [...active];
     const from = ids.indexOf(id);
     if (from === index) return;
     if (from >= 0) ids.splice(from, 1);
     if (from < 0 && index < ids.length) ids[index] = id;
     else ids.splice(Math.min(index, ids.length), 0, id);
-    if (perform({ type: 'order', ids }).ok) {
+    if ((await perform({ type: 'order', ids })).ok) {
       setSelectedId(id);
       setSlot(null);
     }
@@ -302,7 +303,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
             </SealButton> : <SealButton onClick={() => setSlot(active.indexOf(selected.id))}>选择该槽功法</SealButton>}
           </>}
           {progress && payment && <SealButton variant="gold" disabled={!gateMet || !payment.affordable || !evolveRealm || !evolveFunds}
-            onClick={() => setConfirm(canEvolve ? 'evolve' : 'upgrade')}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
+            onClick={() => { setNotice(''); setConfirm(canEvolve ? 'evolve' : 'upgrade'); }}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
         </div>
         {notice && <p className="gongfa-note" role="status">{notice}</p>}
       </>}
@@ -316,15 +317,20 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
             </SealButton></div>)}
       </div>
     </ScrollModal>
-    <ScrollModal open={confirm !== null} title={confirm === 'evolve' ? '确认功法进阶' : '确认修炼功法'} focusTitle onClose={() => setConfirm(null)}>
+    <ScrollModal open={confirm !== null} title={confirm === 'evolve' ? '确认功法进阶' : '确认修炼功法'} focusTitle onClose={() => { if (!saving) setConfirm(null); }}>
       {selected && payment && <p>{selected.name} · 实扣灵气 <GameNumber value={payment.qiSpent} />
         {payment.creditSpent > 0 && <> · 迁移额度 <GameNumber value={payment.creditSpent} /></>}
         {confirm === 'evolve' && canEvolve && <> · 贡献 {canEvolve.contribution}</>}
       </p>}
-      <SealButton variant="gold" onClick={() => {
-        if (selected && confirm) perform({ type: confirm, skillId: selected.id });
-        setConfirm(null);
-      }}>确认</SealButton>
+      {notice && <p role="status">{notice}</p>}
+      <SealButton variant="gold" disabled={saving} onClick={async () => {
+        if (!selected || !confirm) return;
+        setNotice('');
+        setSaving(true);
+        const result = await perform({ type: confirm, skillId: selected.id });
+        setSaving(false);
+        if (result.ok) setConfirm(null);
+      }}>{saving ? '正在保存' : '确认'}</SealButton>
     </ScrollModal>
   </div>;
 }

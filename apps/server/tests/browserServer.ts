@@ -24,6 +24,12 @@ async function main() {
     await hash('browser-battle-password', 4),
     save,
   );
+  for (const account of ['browser_gongfa_locks', 'browser_gongfa_indexed', 'browser_gongfa_abort']) {
+    const cloud = initialSave(Date.now());
+    cloud.state.realm.realmId = 'yuanying';
+    cloud.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
+    await storage.createUser(account, await hash('browser-gongfa-password', 4), cloud);
+  }
   const commerceSave = initialSave(Date.now());
   commerceSave.state.realm.realmId = 'yuanying';
   commerceSave.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;

@@ -37,7 +37,7 @@ import {
   type SectId,
   type ExploreBattle,
 } from '@xianxia/shared';
-import { useGameStore, type MapCommand, type MapFeedback } from '../stores/gameStore';
+import { settledLocalAction, useGameStore, type MapCommand, type MapFeedback } from '../stores/gameStore';
 import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import {
   ScrollCard,
@@ -154,8 +154,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     window.addEventListener('xianxia-sync-results', receive);
     return () => window.removeEventListener('xianxia-sync-results', receive);
   }, []);
-  const run = (command: MapCommand) => {
-    const r = act(command);
+  const run = async (command: MapCommand) => {
+    const r = await settledLocalAction(act(command));
     const loot = r.detail?.reward.items;
     setNotice(loot?.length
       ? <>{r.message} · <RewardItems items={loot} /></>
@@ -187,8 +187,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     }
     return r;
   };
-  const travel = (id: string) => {
-    if (current !== id && !run({ type: 'travel', nodeId: id }).ok) return;
+  const travel = async (id: string) => {
+    if (current !== id && !(await run({ type: 'travel', nodeId: id })).ok) return;
     setSelected(id);
     setOpenedPath((path) => (path?.id === id ? null : path));
     const destination = getMapNodeConfig(id);
@@ -569,8 +569,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                   key={choice.label}
                   variant="jade"
                   className="w-full"
-                  onClick={() => {
-                    if (run({ type: 'choice', choiceIndex: i }).ok) setEncounterOpen(false);
+                  onClick={async () => {
+                    if ((await run({ type: 'choice', choiceIndex: i })).ok) setEncounterOpen(false);
                   }}
                 >
                   {choice.label}
@@ -612,7 +612,7 @@ function ItineraryRealm({
   pending: boolean;
   next?: SecretRealmConfig;
   hasNext: boolean;
-  onAction: (command: MapCommand) => MapFeedback;
+  onAction: (command: MapCommand) => Promise<MapFeedback>;
   onTravel: (id: string) => void;
 }) {
   const { id } = cfg;

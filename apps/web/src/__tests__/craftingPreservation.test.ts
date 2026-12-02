@@ -1,3 +1,4 @@
+import { earlyLocalPlayer } from './historicalLocalFixture';
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import {
   createInitialPlayerState, createLegacySkillsState,
@@ -38,18 +39,16 @@ function legacy() {
   p.skills.learned.manual_qingyun = { level: 9 };
   p.skills.originSkillId = 'manual_qingyun';
   p.sect.manuals = { manual_qingyun: { level: 9, sectId: 'qingyun', cultivationMicro: 0 } };
-  const { natalArtifact, companions, daoCodex, craftingNonce, skillSystemVersion, migrationStudyQiCredit,
-    legacyCodexGrants, legacyBookAllowance, ...old } = p;
   const strip = (i: unknown) => {
     if (!i) return null;
     const { enhanceLevel, ...rest } = i as Record<string, unknown>;
     return rest;
   };
   return {
-    ...old,
-    inventory: old.inventory.map(strip),
+    ...earlyLocalPlayer({ ...p, skillSystemVersion: undefined }, 5),
+    inventory: p.inventory.map(strip),
     equipmentSlots: Object.fromEntries(
-      Object.entries(old.equipmentSlots).map(([k, v]) => [k, strip(v)]),
+      Object.entries(p.equipmentSlots).map(([k, v]) => [k, strip(v)]),
     ),
   };
 }
@@ -80,7 +79,7 @@ it('真实schema5补齐四项养成数据和全背包装备强化，满重图鉴
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v6`)).toBe(raw);
   expect(writeLocalSave(save)).toBeNull();
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
-  expect(readLocalSave().save).toEqual({ ...save, revision: 1 });
+  expect(readLocalSave().save).toEqual({ ...save, sourceValue: undefined, revision: 1 });
 });
 it('迁移备份失败保留原档，半损坏schema6与非法强化不静默补默认值', () => {
   const raw = put(legacy());

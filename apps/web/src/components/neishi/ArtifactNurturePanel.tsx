@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   CRAFTING_CONFIG, getGearConfig, getItemConfig, getMaterialAmount, realmMeets, SKILL_CONFIG,
 } from '@xianxia/shared';
-import { useGameStore } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { syncClient, type SyncView } from '../../services/syncClient';
 import { GearArt, GearName, ItemBase, NeishiDialog, NeishiNumber } from './NeishiPrimitives';
 import { getArtifactProgress, previewArtifact, type ArtifactPreview } from './artifactPreview';
@@ -54,11 +54,11 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
   const clear = () => { setIds([]); setIron('0'); };
   const beginEdit = () => {setNotice(''); setOutcomeAtStart(sync.artifactFeedOutcome);};
   const changeIron = (value:string) => {beginEdit();setIron(value);};
-  const confirm = () => {
+  const confirm = async () => {
     if (!confirmation || syncClient.getSnapshot().artifactFeedPending) return;
     const current = previewArtifact(useGameStore.getState().player,ids,iron,includeEnhanced);
     if (!current.ok || current.signature !== confirmation.signature) return;
-    const action = run({type:'artifact',instanceIds:[...ids],iron:current.iron});
+    const action = await settledLocalAction(run({type:'artifact',instanceIds:[...ids],iron:current.iron}));
     if (!action.ok) {setNotice(action.message);setConfirmation(null);return;}
     if (!action.pending) clear();
     setConfirmation(null);

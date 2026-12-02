@@ -10,7 +10,7 @@ import {
   getCultivationTutorial,
   resourceUnits,
 } from '@xianxia/shared';
-import { useGameStore, type TabId } from '../stores/gameStore';
+import { settledLocalAction, useGameStore, type TabId } from '../stores/gameStore';
 import { RealmLabel } from './game/RealmGrade';
 import { realmDisplayName } from './shell';
 import { CultivationScene } from '../pages/CultivatePage';
@@ -219,7 +219,7 @@ export function Lobby() {
               </div>
               <SealButton
                 disabled={player.equippedTitleId === t.id}
-                onClick={() => setNotice(equip(t.id).message)}
+                onClick={async () => setNotice((await settledLocalAction(equip(t.id))).message)}
               >
                 {player.equippedTitleId === t.id ? '已佩戴' : '佩戴'}
               </SealButton>

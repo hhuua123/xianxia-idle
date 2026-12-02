@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 
 vi.mock('../stores/localWriter', () => ({
   canWriteLocalSave: () => true,
+  usesIndexedLocalSave: () => false,
   requestLocalWriter: () => () => {},
   localWriterMessage: () => '本地存档写入暂不可用',
 }));

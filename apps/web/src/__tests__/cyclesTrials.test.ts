@@ -1,3 +1,4 @@
+import { earlyLocalPlayer } from './historicalLocalFixture';
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import {
   createInitialPlayerState,
@@ -25,7 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 it('真实schema6存档补齐两项活动记录、备份原文且读写刷新一致', () => {
-  const { fairPurchases, trials, ...old } = createInitialPlayerState();
+  const old = earlyLocalPlayer(createInitialPlayerState(), 6);
   const raw = JSON.stringify({
     schemaVersion: 6,
     player: old,

@@ -12,6 +12,7 @@ import { initialSave, SyncService } from '../src/services/sync';
 import legacyGongfaFixtures from '../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
 import preSectDutyFixture from '../../../packages/shared/tests/fixtures/gongfa/pre-sect-duty-save.json';
 import cloudHistory from '../../../packages/shared/tests/fixtures/gongfa/cloud-history.json';
+import { legacyDenominationCases } from '../../../packages/shared/tests/fixtures/gongfa/save-era-cases';
 
 /** Explicit test URLs only. Each run migrates and drops its own random schema. */
 async function main() {
@@ -419,18 +420,18 @@ async function main() {
       const receipt = await db.gongfaMigration.findFirstOrThrow({ where: { userId: fixture.id } });
       assert.deepEqual((receipt.backupJson as { state: unknown }).state, before.state);
     }
-    const genuineV2 = structuredClone(historical);
-    genuineV2.realm.cultivationMicro = 57600;
+    const { v2: genuineV2, withoutVersion: missingNumeric, withoutIdentity: missingIdentity } = legacyDenominationCases();
     const v2Fixture = await createFixture('balanced_v2_gongfa', genuineV2);
     assert.equal((await v2Fixture.send()).statusCode, 200);
     const v2After = await storage.getSave(v2Fixture.id);
     assert.equal(v2After.state.cultivationV3?.migration.fromVersion, 2);
     assert.equal(v2After.state.cultivationV3?.migration.oldBalanceMicro, '57600');
     assert.equal(v2After.state.realm.cultivationMicro, '2400');
-    const missingNumeric = structuredClone(genuineV2);
-    Reflect.deleteProperty(missingNumeric, 'numericVersion');
-    const { immortalFate: _fate, reputation: _reputation, unlockedTitleIds: _titles,
-      equippedTitleId: _title, ...missingIdentity } = genuineV2;
+    assert.equal(v2After.state.migrationStudyQiCredit, 20_960);
+    const v2Receipt = await db.gongfaMigration.findFirstOrThrow({ where: { userId: v2Fixture.id } });
+    assert.deepEqual((v2Receipt.backupJson as { state: unknown }).state, genuineV2);
+    assert.equal((await v2Fixture.send()).statusCode, 409);
+    assert.deepEqual(await storage.getSave(v2Fixture.id), v2After);
 
     const { rawOre: _missingOre, ...incompleteResources } = originalGongfa.state.resources;
     const { activeDuty: _missingDuty, ...incompleteSect } = historical.sect;

@@ -109,12 +109,12 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
           <SealButton
             variant="ink"
             disabled={status.busy}
-            onClick={() => {
-              if (status.online) void syncClient.syncNow();
+            onClick={async () => {
+              if (status.online) await syncClient.syncNow();
               else {
-                useGameStore.getState().saveLocal();
-                if (!useGameStore.getState().storageMessage)
-                  floatText('本地进度已保存', 'jade');
+                const error = await useGameStore.getState().saveLocal();
+                setError(error ?? '');
+                if (!error) floatText('本地进度已保存', 'jade');
               }
             }}
           >

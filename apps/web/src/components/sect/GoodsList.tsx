@@ -8,7 +8,7 @@ import {
   type SectId,
   type SectShopEntry,
 } from '@xianxia/shared';
-import { useGameStore, type ActionFeedback } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore, type ActionFeedback } from '../../stores/gameStore';
 import { SECT_RULE_LABELS as labels } from '../../lib/sectPresentation';
 import { GameNumber, ScrollModal, SealBadge, SealButton } from '../game';
 
@@ -28,7 +28,7 @@ export function GoodsList({
   const [selected, setSelected] = useState<string | null>(null);
   const offer = selected && getSectShopOffer(player, sectId, selected);
   const item = selected && getItemConfig(selected);
-  const buy = (itemId: string) => onResult(act({ type: 'buy', sectId, itemId }));
+  const buy = async (itemId: string) => onResult(await settledLocalAction(act({ type: 'buy', sectId, itemId })));
   return (
     <>
       <ul className="sect-goods-list">

@@ -9,7 +9,7 @@ import {
   resourceUnits,
   LONGEVITY_PILLS,
 } from '@xianxia/shared';
-import { useGameStore } from '../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import {
   SealButton,
   ScrollModal,
@@ -50,9 +50,9 @@ export function EncounterEntry() {
   }, []);
   const current = pending[0],
     config = ENCOUNTERS.entries.find((e) => e.id === current?.encounterId);
-  const submit = (instanceId: number, choice: number | null) => {
+  const submit = async (instanceId: number, choice: number | null) => {
     if (submittedId.current !== null) return;
-    const feedback = choose(instanceId, choice);
+    const feedback = await settledLocalAction(choose(instanceId, choice));
     if (feedback.pending) {
       submittedId.current = instanceId;
       setNotice(feedback.message);
@@ -248,9 +248,10 @@ export function DevDebugger() {
               <SealButton
                 key={hours}
                 variant="ink"
-                onClick={() => {
-                  store.simulateOffline(hours * 3600);
-                  setOpen(false);
+                onClick={async () => {
+                  const error = await store.simulateOffline(hours * 3600);
+                  if (error) setNotice(error);
+                  else setOpen(false);
                 }}
               >
                 +{hours}小时
@@ -260,9 +261,9 @@ export function DevDebugger() {
           <SealButton
             variant="ink"
             className="w-full"
-            onClick={() => {
-              store.grantPills();
-              setNotice('已发放各品阶测试丹药，可在修炼页服用');
+            onClick={async () => {
+              const error = await store.grantPills();
+              setNotice(error ?? '已发放各品阶测试丹药，可在修炼页服用');
             }}
           >
             发放测试破境丹 / 延寿丹
@@ -270,9 +271,9 @@ export function DevDebugger() {
           <SealButton
             variant="gold"
             className="w-full"
-            onClick={() => {
-              store.debugSectStart();
-              setNotice('已快速提升至练气初期（不降级）并发放测试灵石');
+            onClick={async () => {
+              const error = await store.debugSectStart();
+              setNotice(error ?? '已快速提升至练气初期（不降级）并发放测试灵石');
             }}
           >
             快速升至练气初期 / 发放测试灵石
@@ -280,9 +281,9 @@ export function DevDebugger() {
           <SealButton
             variant="jade"
             className="w-full"
-            onClick={() => {
-              store.debugCrossDay();
-              setNotice('已跨日，精力刷新且结余转入储蓄壶；散修同步换日。');
+            onClick={async () => {
+              const error = await store.debugCrossDay();
+              setNotice(error ?? '已跨日，精力刷新且结余转入储蓄壶；散修同步换日。');
             }}
           >
             模拟跨日（刷新精力并触发{' '}
@@ -292,9 +293,9 @@ export function DevDebugger() {
           <SealButton
             variant="gold"
             className="w-full"
-            onClick={() => {
-              store.debugGrowthStart();
-              setNotice('已准备筑基真传、养成材料与灵兽契约');
+            onClick={async () => {
+              const error = await store.debugGrowthStart();
+              setNotice(error ?? '已准备筑基真传、养成材料与灵兽契约');
             }}
           >
             筑基真传与养成材料
@@ -302,9 +303,9 @@ export function DevDebugger() {
           <SealButton
             variant="gold"
             className="w-full"
-            onClick={() => {
-              store.debugNextCycle();
-              setNotice('已跳至下一绽放起点；仅调试年龄，不发放跳时收益。');
+            onClick={async () => {
+              const error = await store.debugNextCycle();
+              setNotice(error ?? '已跳至下一绽放起点；仅调试年龄，不发放跳时收益。');
             }}
           >
             快速跳至下一天象周期
@@ -312,9 +313,9 @@ export function DevDebugger() {
           <SealButton
             variant="jade"
             className="w-full"
-            onClick={() => {
-              store.debugTrialRealm('jindan');
-              setNotice('已准备金丹执事与试炼灵石。');
+            onClick={async () => {
+              const error = await store.debugTrialRealm('jindan');
+              setNotice(error ?? '已准备金丹执事与试炼灵石。');
             }}
           >
             升至金丹初期
@@ -322,9 +323,9 @@ export function DevDebugger() {
           <SealButton
             variant="jade"
             className="w-full"
-            onClick={() => {
-              store.debugTrialRealm('yuanying');
-              setNotice('已准备元婴初期与试炼灵石。');
+            onClick={async () => {
+              const error = await store.debugTrialRealm('yuanying');
+              setNotice(error ?? '已准备元婴初期与试炼灵石。');
             }}
           >
             升至元婴初期
@@ -332,7 +333,7 @@ export function DevDebugger() {
           <SealButton
             variant="ink"
             className="w-full"
-            onClick={() => setNotice(store.resetPlayer().message)}
+            onClick={async () => setNotice((await settledLocalAction(store.resetPlayer())).message)}
           >
             一键重置存档
           </SealButton>
@@ -367,7 +368,7 @@ export function LongevityControl() {
         variant="ink"
         className="w-full"
         disabled={!count}
-        onClick={() => setMessage(store.takeLongevity())}
+        onClick={async () => setMessage(await store.takeLongevity())}
       >
         服用<ItemName itemId={pill.id} /> <ItemGrade itemId={pill.id} /> · 持有 {count}
       </SealButton>

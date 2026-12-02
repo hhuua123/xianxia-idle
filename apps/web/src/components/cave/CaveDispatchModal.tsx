@@ -107,7 +107,7 @@ export function CaveDispatchModal({
     before: CaveAssignments,
     after: CaveAssignments,
     reactivate: boolean,
-  ) => { ok: boolean; message: string };
+  ) => Promise<{ ok: boolean; message: string }>;
   onClose: () => void;
 }) {
   const [baseline, setBaseline] = useState(player.caveServants);
@@ -219,8 +219,8 @@ export function CaveDispatchModal({
       <SealButton
         className="w-full"
         disabled={stale || !plan?.actions.length}
-        onClick={() => {
-          const result = onApply(baseline, draft, reactivate);
+        onClick={async () => {
+          const result = await onApply(baseline, draft, reactivate);
           if (result.ok) onClose();
           else setError(result.message);
         }}

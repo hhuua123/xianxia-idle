@@ -7,6 +7,10 @@ import {
   migrateMapProgress,
   validNumericState,
   validSavedResources,
+  inspectSavedDenomination,
+  inspectRawSaveShape,
+  prepareCloudPlayerSave,
+  hasLegacyRealmSet,
   lobbyIdentityDefaults,
   validIdentityState,
   getCultivationStorageCap,
@@ -52,8 +56,10 @@ export const PRE_REVISION_SAVE_KEY = 'xianxia-local-save-gongfa-v1';
 export const LOCAL_SAVE_KEY = 'xianxia-local-save-gongfa-v1-r1';
 const PREVIOUS_SLOT_BACKUP = `${LEGACY_LOCAL_SAVE_KEY}-pre-gongfa-slot`;
 const PRE_REVISION_BACKUP = `${PRE_REVISION_SAVE_KEY}-pre-r1`;
+const LOCK_SLOT_BACKUP = `${LOCAL_SAVE_KEY}-pre-indexed-db`;
 export const LOCAL_SAVE_REPLACED = '本地存档已在另一标签页重置。';
 export const LOCAL_SAVE_STALE = '本地存档已由另一标签页更新，本次操作未保存，请重新确认。';
+export const LOCAL_SAVE_FAILED = '本地保存失败，操作未提交。请检查浏览器存储空间后重试。';
 export const SECT_DESK_STORAGE_PREFIX = 'xianxia-sect-desk:';
 export interface LocalSave {
   player: PlayerState;
@@ -63,6 +69,8 @@ export interface LocalSave {
   /** Changes on explicit reset so an older tab cannot save over the new character. */
   resetId?: string;
   revision?: number;
+  /** Exact legacy input used to plan the first import in this storage backend. */
+  sourceValue?: string | null;
   /** 旧入口兼容的只读投影；schema7持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
@@ -249,20 +257,69 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
   }
 }
 let preserveUnreadableSave = false;
-export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave; error?: string; revision?: number } {
+export type SaveSlots = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
+export type LoadedLocalSave = { save?: LocalSave; error?: string; revision?: number };
+
+function saveSource(slots: SaveSlots) {
+  const current = slots.getItem(LOCAL_SAVE_KEY);
+  if (current !== null) return { current, value: current, backup: null };
+  const locked = slots !== localStorage ? localStorage.getItem(LOCAL_SAVE_KEY) : null;
+  if (locked !== null) return { current, value: locked, backup: LOCK_SLOT_BACKUP };
+  const previous = localStorage.getItem(PRE_REVISION_SAVE_KEY);
+  if (previous !== null) return { current, value: previous, backup: PRE_REVISION_BACKUP };
+  return { current, value: localStorage.getItem(LEGACY_LOCAL_SAVE_KEY), backup: PREVIOUS_SLOT_BACKUP };
+}
+
+function checkEarlyLocalLayout(player: Record<string, unknown>, schema: number) {
+  const raw = player as unknown as PlayerState;
+  const { identity, numericV2 } = inspectSavedDenomination(raw);
+  const groups = [
+    { since: 2, keys: ['inventory', 'inventoryNextId', 'sect'] },
+    { since: 4, keys: ['skills', 'equipmentSlots'] },
+    { since: 5, keys: ['mapProgress', 'stamina'] },
+    { since: 6, keys: ['natalArtifact', 'companions', 'daoCodex', 'craftingNonce'] },
+    { since: 7, keys: ['fairPurchases', 'trials'] },
+  ];
+  inspectRawSaveShape(raw, new Set(groups.filter(({ since }) => schema < since).flatMap(({ keys }) => keys)), schema >= 3);
+  if (identity || numericV2 || ['commerce', 'skillSystemVersion', 'migrationStudyQiCredit',
+    'legacyCodexGrants', 'legacyBookAllowance'].some((key) => Object.hasOwn(player, key)) ||
+      groups.some(({ since, keys }) => keys.some((key) => Object.hasOwn(player, key) !== (schema >= since))) ||
+      (schema >= 2 && (!record(raw.sect) || Object.hasOwn(raw.sect, 'welcomeGiftClaimed') !== (schema >= 3) ||
+        Object.hasOwn(raw.sect, 'activeDuty') || Object.hasOwn(raw.sect, 'dutyHistory'))) ||
+      (schema >= 2 && schema < 6 && (!Array.isArray(raw.inventory) ||
+        [...raw.inventory, ...Object.values(raw.equipmentSlots ?? {})].some((item) =>
+          item !== null && (!record(item) || Object.hasOwn(item, 'enhanceLevel'))))) ||
+      (schema >= 5 && (!record(raw.mapProgress) || !record(raw.mapProgress.realms) ||
+        !hasLegacyRealmSet(raw.mapProgress.realms) || ['currentMapNodeId', 'dailyRunsByRealm', 'visitedRealmIds']
+          .some((key) => Object.hasOwn(raw.mapProgress, key)))))
+    throw new Error('Inconsistent early local save era');
+}
+
+export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = localStorage,
+  archive = canWriteLocalSave()): LoadedLocalSave {
   let revision = 0;
   try {
-    const current = localStorage.getItem(LOCAL_SAVE_KEY);
-    const previous = current === null ? localStorage.getItem(PRE_REVISION_SAVE_KEY) : null;
-    const value = current ?? previous ?? localStorage.getItem(LEGACY_LOCAL_SAVE_KEY);
+    const { current, value, backup } = saveSource(slots);
     revision = storedRevision(current);
     if (value === null) {
       preserveUnreadableSave = false;
       return {};
     }
     let raw: unknown = JSON.parse(value);
-    const originalPlayer = record(raw) && record(raw.player) ? raw.player : null;
-    const originalV1 = originalPlayer &&
+    if (!record(raw) || !integer(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > 8 ||
+        !record(raw.player) || !integer(raw.savedAtMs) || !integer(raw.pendingMs) || raw.pendingMs >= 1000 ||
+        !integer(raw.devNonce) || raw.devNonce > 4294967295 ||
+        (Object.hasOwn(raw, 'revision') && !integer(raw.revision)) ||
+        (Object.hasOwn(raw, 'resetId') && typeof raw.resetId !== 'string') ||
+        (raw.schemaVersion === 1 && (!record(raw.pills) || !Object.values(raw.pills).every(integer))) ||
+        (raw.schemaVersion === 8 ? raw.player.numericVersion !== 3 || raw.pendingMs !== 0 : raw.player.numericVersion === 3))
+      throw new Error('Invalid local envelope');
+    const { schemaVersion, savedAtMs, pendingMs, devNonce, resetId } = raw;
+    const originalPlayer = raw.player;
+    const rawPlayer = originalPlayer as unknown as PlayerState;
+    const era = schemaVersion >= 7 ? prepareCloudPlayerSave(rawPlayer) : undefined;
+    if (!era) checkEarlyLocalLayout(originalPlayer, schemaVersion);
+    const originalV1 =
       (originalPlayer.numericVersion === undefined || originalPlayer.numericVersion === 1) &&
       record(originalPlayer.realm) && integer(originalPlayer.realm.cultivationMicro) &&
       record(originalPlayer.resources) && integer(originalPlayer.resources.spiritStone)
@@ -415,8 +472,6 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
         migratedPlayer = result.nextState;
       }
       // 升级前保留原始存档；备份失败则不覆盖旧档。
-      if (canWriteLocalSave() && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v2`))
-        localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v2`, value);
     }
     if (
       !migratedPlayer &&
@@ -461,62 +516,28 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
           ...lobbyIdentityDefaults(oldPlayer as Partial<PlayerState>),
         }
       : oldPlayer;
-    let player = identityPlayer
+    let player = era?.state ?? (identityPlayer
       ? migrateCommerceState(migrateSectDuty(migrateMapProgress(migrateNumericState(identityPlayer as PlayerState))))
-      : undefined;
-    if (
-      !record(raw) ||
-      ![1, 2, 3, 4, 5, 6, 7, 8].includes(raw.schemaVersion as number) ||
-      !validLocalPlayer(player, current === null) ||
-      !integer(raw.savedAtMs) ||
-      !integer(raw.pendingMs) ||
-      raw.pendingMs >= 1000 ||
-      (player.numericVersion === 3 && raw.pendingMs !== 0) ||
-      (raw.schemaVersion === 8 && player.numericVersion !== 3) ||
-      !integer(raw.devNonce) ||
-      raw.devNonce > 4294967295 ||
-      (raw.schemaVersion === 1 &&
-        (!record(raw.pills) || !Object.values(raw.pills).every(integer)))
-    )
-      throw new Error('invalid_save');
+      : undefined);
+    if (!validLocalPlayer(player, true)) throw new Error('Invalid prepared local save');
     if (!player.skillSystemVersion) {
       let checksum = 2166136261;
       for (let i = 0; i < value.length; i++)
         checksum = Math.imul(checksum ^ value.charCodeAt(i), 16777619);
       const fingerprint = (checksum >>> 0).toString(16).padStart(8, '0');
       const result = migrateLegacyGongfa(player, `local:${fingerprint}`);
-      if (canWriteLocalSave()) localStorage.setItem(`${LEGACY_LOCAL_SAVE_KEY}-pre-gongfa-${fingerprint}`, value);
+      if (archive) slots.setItem(`${LEGACY_LOCAL_SAVE_KEY}-pre-gongfa-${fingerprint}`, value);
       player = result;
     }
-    if (
-      canWriteLocalSave() && [1, 2].includes(raw.schemaVersion as number) &&
-      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`)
-    )
-      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v3`, value);
-    if (
-      canWriteLocalSave() && [1, 2, 3].includes(raw.schemaVersion as number) &&
-      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v4`)
-    )
-      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v4`, value);
-    if (
-      canWriteLocalSave() && [1, 2, 3, 4].includes(raw.schemaVersion as number) &&
-      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v5`)
-    )
-      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v5`, value);
-    if (
-      canWriteLocalSave() && [1, 2, 3, 4, 5].includes(raw.schemaVersion as number) &&
-      !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v6`)
-    )
-      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v6`, value);
-    if (canWriteLocalSave() && Number(raw.schemaVersion) < 7 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v7`))
-      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v7`, value);
-    if (canWriteLocalSave() && originalV1 && !localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`))
-      localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`, value);
+    if (archive) {
+      for (let target = schemaVersion + 1; target <= 7; target++)
+        if (!slots.getItem(`${LOCAL_SAVE_KEY}-pre-v${target}`)) slots.setItem(`${LOCAL_SAVE_KEY}-pre-v${target}`, value);
+      if (originalV1 && !slots.getItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`))
+        slots.setItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`, value);
+    }
     // The original slot remains writable by older builds. Confirm a durable copy
     // before a current writer can publish to its independent slot.
-    const backup = previous === null ? PREVIOUS_SLOT_BACKUP : PRE_REVISION_BACKUP;
-    if (canWriteLocalSave() && current === null && localStorage.getItem(backup) !== value)
-      localStorage.setItem(backup, value);
+    if (archive && backup && slots.getItem(backup) !== value) slots.setItem(backup, value);
     // Hydrate other historical fields normally, but feed the original denomination
     // into a direct V1→V3 cutover to retain the exact source amount in its ledger.
     const cutoverPlayer = preserveV1ForCutover && originalV1
@@ -530,11 +551,12 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
     return {
       save: {
         player:cutoverPlayer,
-        savedAtMs: raw.savedAtMs,
-        pendingMs: raw.pendingMs,
-        devNonce: raw.devNonce,
+        savedAtMs,
+        pendingMs,
+        devNonce,
         revision,
-        ...(typeof raw.resetId === 'string' ? { resetId: raw.resetId } : {}),
+        ...(current === null ? { sourceValue: value } : {}),
+        ...(typeof resetId === 'string' ? { resetId } : {}),
         pills: getInventoryPillCounts(player),
       },
     };
@@ -549,23 +571,23 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
 export function allowSaveReset() {
   preserveUnreadableSave = false;
 }
-export function writeLocalSave(save: LocalSave): string | null {
-  return persistLocalSave(save, false);
+export function writeLocalSave(save: LocalSave, slots: SaveSlots = localStorage): string | null {
+  return persistLocalSave(save, false, slots);
 }
 
-export function replaceLocalSave(save: LocalSave & { resetId: string }) {
-  const error = persistLocalSave(save, true);
+export function replaceLocalSave(save: LocalSave & { resetId: string }, slots: SaveSlots = localStorage) {
+  const error = persistLocalSave(save, true, slots);
   if (error) return { ok: false as const, error };
-  allowSaveReset();
-  return { ok: true as const, warning: clearLocalSaveBackups() };
+  if (slots === localStorage) allowSaveReset();
+  return { ok: true as const, warning: clearLocalSaveBackups(slots) };
 }
 
-function clearLocalSaveBackups(): string | null {
+function clearLocalSaveBackups(slots: SaveSlots): string | null {
   try {
-    const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+    const keys = Array.from({ length: slots.length }, (_, index) => slots.key(index));
     for (const key of keys) {
       if (key?.startsWith(`${LOCAL_SAVE_KEY}-pre-`) || key?.startsWith(`${LEGACY_LOCAL_SAVE_KEY}-pre-`) || key === PRE_REVISION_BACKUP)
-        localStorage.removeItem(key);
+        slots.removeItem(key);
     }
     return null;
   } catch {
@@ -573,12 +595,10 @@ function clearLocalSaveBackups(): string | null {
   }
 }
 
-function persistLocalSave(save: LocalSave, replacing: boolean): string | null {
-  if (!canWriteLocalSave()) return localWriterMessage();
+function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots): string | null {
+  if (slots === localStorage && !canWriteLocalSave()) return localWriterMessage();
   try {
-    const current = localStorage.getItem(LOCAL_SAVE_KEY);
-    const previous = current === null ? localStorage.getItem(PRE_REVISION_SAVE_KEY) : null;
-    const prior = current ?? previous ?? localStorage.getItem(LEGACY_LOCAL_SAVE_KEY);
+    const { current, value: prior, backup } = saveSource(slots);
     // Explicit reset can recover an unreadable main file. Every valid revision
     // still has to match, even for resets and lifecycle writes.
     let revision = 0;
@@ -587,35 +607,35 @@ function persistLocalSave(save: LocalSave, replacing: boolean): string | null {
     } catch (error) {
       if (!replacing || !preserveUnreadableSave) throw error;
     }
+    if (revision === 0 && replacing && preserveUnreadableSave) revision = save.revision ?? 0;
     if (revision !== (save.revision ?? 0)) return LOCAL_SAVE_STALE;
     if (revision === Number.MAX_SAFE_INTEGER) throw new Error('Save revision exhausted');
     if (!replacing) {
+      if (current === null && (save.sourceValue ?? null) !== prior) return LOCAL_SAVE_STALE;
       const currentResetId = getLocalSaveResetId(prior);
       if (currentResetId !== undefined && currentResetId !== save.resetId)
         return LOCAL_SAVE_REPLACED;
       if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
     }
-    const { pills: _legacyProjection, ...persisted } = save;
+    const { pills: _legacyProjection, sourceValue: _sourceValue, ...persisted } = save;
     const isV3 = save.player.numericVersion === 3;
     if (isV3) {
       if (!validNumericState(save.player) || save.pendingMs !== 0) throw new Error('Invalid cultivation save');
       const backupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-v3`;
       if (!replacing && prior) {
         const previous = JSON.parse(prior).player;
-        if (previous?.numericVersion !== 3 && !localStorage.getItem(backupKey))
-          localStorage.setItem(backupKey, prior);
+        if (previous?.numericVersion !== 3 && !slots.getItem(backupKey))
+          slots.setItem(backupKey, prior);
         const rulesBackupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-rules-v2`;
         if (save.player.cultivationRulesVersion === 2 && previous?.cultivationRulesVersion !== 2 &&
-            !localStorage.getItem(rulesBackupKey))
-          localStorage.setItem(rulesBackupKey, prior);
+            !slots.getItem(rulesBackupKey))
+          slots.setItem(rulesBackupKey, prior);
       }
     }
-    const backup = previous === null ? PREVIOUS_SLOT_BACKUP : PRE_REVISION_BACKUP;
-    if (!replacing && current === null && prior !== null && localStorage.getItem(backup) === null)
-      localStorage.setItem(backup, prior);
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: isV3 ? 8 : 7, ...persisted, revision: revision + 1 }));
+    if (!replacing && backup && prior !== null && slots.getItem(backup) !== prior) slots.setItem(backup, prior);
+    slots.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: isV3 ? 8 : 7, ...persisted, revision: revision + 1 }));
     return null;
   } catch {
-    return '本地保存失败，操作未提交。请检查浏览器存储空间后重试。';
+    return LOCAL_SAVE_FAILED;
   }
 }

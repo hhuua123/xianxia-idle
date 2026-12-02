@@ -43,7 +43,7 @@ export interface Session {
 interface Ports {
   getPlayer: () => PlayerState;
   apply: (state: PlayerState, response?: SyncResponse) => void;
-  local: () => void;
+  local?: () => void;
 }
 export interface SyncView {
   online: boolean;
@@ -164,7 +164,7 @@ export class SyncClient {
       busy: false,
       message: '服务器已切换，请重新登录',
     });
-    if (wasOnline) this.ports?.local();
+    if (wasOnline) this.ports?.local?.();
   }
   subscribe = (f: () => void) => {
     this.listeners.add(f);
@@ -396,7 +396,7 @@ export class SyncClient {
       message: '本地单机',
       busy: false,
     });
-    this.ports?.local();
+    this.ports?.local?.();
   }
   queue(raw: unknown): { ok: boolean; message: string; pending?: boolean } | undefined {
     return this.queueBatch([raw]);

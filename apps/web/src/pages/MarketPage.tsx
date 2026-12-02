@@ -16,7 +16,7 @@ import {
   type CommerceNpc,
   type PlayerState,
 } from '@xianxia/shared';
-import { useGameStore, type CommerceCommand } from '../stores/gameStore';
+import { settledLocalAction, useGameStore, type CommerceCommand } from '../stores/gameStore';
 import { syncClient } from '../services/syncClient';
 import { FairPanel } from '../components/events/WorldPanels';
 import {
@@ -34,7 +34,7 @@ const { bribeSpiritStones, locations, floors } = COMMERCE_CONFIG;
 const gate = locations.find((entry) => entry.id === 'gate')!;
 const gateGuard = floors[0].guard;
 const floorNames = ['一层', '二层', '三层', '四层'];
-type Run = (command: CommerceCommand) => boolean;
+type Run = (command: CommerceCommand) => Promise<boolean>;
 
 export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((state) => state.player);
@@ -72,8 +72,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     setMode(target);
     setNotice('');
   };
-  const run: Run = (command) => {
-    const result = act(command);
+  const run: Run = async (command) => {
+    const result = await settledLocalAction(act(command));
     setNotice(result.message);
     if (result.detail) setBattle(result.detail);
     if (result.ok && !result.pending && command.type === 'buy')
@@ -328,8 +328,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           disabled={
             unavailable || player.resources.spiritStone < unitsToMicros(bribeSpiritStones)
           }
-          onClick={() => {
-            if (run({ type: 'bribe' })) setBribeOpen(false);
+          onClick={async () => {
+            if (await run({ type: 'bribe' })) setBribeOpen(false);
           }}
         >
           确认交付门仪

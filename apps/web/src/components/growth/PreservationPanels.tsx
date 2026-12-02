@@ -27,7 +27,7 @@ import {
   getRealmConfig,
   type PlayerState,
 } from '@xianxia/shared';
-import { useGameStore, type GrowthCommand } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore, type GrowthCommand } from '../../stores/gameStore';
 import {
   ScrollCard,
   SealButton,
@@ -41,8 +41,8 @@ function useGrowthFeedback() {
     [notice, setNotice] = useState('');
   return {
     notice,
-    run: (command: GrowthCommand) => {
-      const result = act(command);
+    run: async (command: GrowthCommand) => {
+      const result = await settledLocalAction(act(command));
       setNotice(result.message);
       if (result.ok)
         floatText(

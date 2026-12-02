@@ -16,7 +16,7 @@ import {
   type SectConfig,
   type SectId,
 } from '@xianxia/shared';
-import { useGameStore, type SectCommand, type ActionFeedback } from '../stores/gameStore';
+import { settledLocalAction, useGameStore, type SectCommand, type ActionFeedback } from '../stores/gameStore';
 import { SECT_DESK_STORAGE_PREFIX } from '../stores/localSave';
 import { SECT_RULE_LABELS as labels } from '../lib/sectPresentation';
 import {
@@ -61,7 +61,8 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const sect = player.sect;
   const current = sect.currentSectId ? getSectConfig(sect.currentSectId) : undefined;
   const target = shopId ? getSectConfig(shopId) : undefined;
-  const notify = (result: ActionFeedback) => {
+  const notify = async (feedback: ActionFeedback) => {
+    const result = await settledLocalAction(feedback);
     setNotice(result.message);
     if (result.ok && !result.pending) floatText(result.message, 'jade');
   };

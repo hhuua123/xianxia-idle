@@ -118,15 +118,10 @@ function hasWholeGroup(value: object, keys: readonly string[]) {
   return count === keys.length;
 }
 
-/** Check the raw wire layout before either structural or numeric migration. */
-function cloudSaveEra(raw: PlayerState) {
-  if (!record(raw) || !requiredRoot.every((key) => Object.hasOwn(raw, key)) ||
-      !requiredGroups.every(({ key, fields }) =>
-        record(raw[key]) && fields.every((field) => Object.hasOwn(raw[key], field))) ||
-      !record(raw.mapProgress.realms) || !validSavedResources(raw.resources) ||
-      Object.values(raw.mapProgress.realms).some((realm) => !record(realm) ||
-        !['exploration', 'claimedMilestones', 'bossDefeated'].every((key) => Object.hasOwn(realm, key))))
-    throw new Error('Invalid raw player snapshot');
+/** Validate the denomination markers in the raw snapshot, before filling any defaults. */
+export function inspectSavedDenomination(raw: PlayerState) {
+  if (!record(raw.realm) || !validSavedResources(raw.resources))
+    throw new Error('Invalid raw resources or realm');
   const identity = hasWholeGroup(raw, identityKeys);
   const rounds = hasWholeGroup(raw, roundKeys);
   const version: unknown = raw.numericVersion;
@@ -138,6 +133,26 @@ function cloudSaveEra(raw: PlayerState) {
       (!numericV2 && (typeof raw.realm.cultivationMicro !== 'number' || !integer(raw.realm.cultivationMicro))) ||
       (version !== 3 && (Object.hasOwn(raw, 'cultivationV3') || Object.hasOwn(raw, 'cultivationRulesVersion'))))
     throw new Error('Invalid raw numeric layout');
+  return { identity, numericV2, version };
+}
+
+/** The local v1–6 envelopes identify which features had not shipped yet. */
+export function inspectRawSaveShape(raw: PlayerState, notIntroduced: ReadonlySet<string> = new Set(),
+  welcomeGiftRequired = true) {
+  if (!record(raw) || !requiredRoot.every((key) => notIntroduced.has(key) || Object.hasOwn(raw, key)) ||
+      !requiredGroups.every(({ key, fields }) => notIntroduced.has(key) ||
+        (record(raw[key]) && fields.every((field) => (key === 'sect' && field === 'welcomeGiftClaimed' && !welcomeGiftRequired) ||
+          Object.hasOwn(raw[key], field)))) ||
+      (!notIntroduced.has('mapProgress') && (!record(raw.mapProgress.realms) ||
+        Object.values(raw.mapProgress.realms).some((realm) => !record(realm) ||
+          !['exploration', 'claimedMilestones', 'bossDefeated'].every((key) => Object.hasOwn(realm, key))))))
+    throw new Error('Invalid raw player snapshot');
+}
+
+/** Check the raw wire layout before either structural or numeric migration. */
+function cloudSaveEra(raw: PlayerState) {
+  inspectRawSaveShape(raw);
+  const { identity, numericV2, version } = inspectSavedDenomination(raw);
 
   const atlas = Object.hasOwn(raw.mapProgress, 'currentMapNodeId');
   const atlasLedger = hasWholeGroup(raw.mapProgress, ['dailyRunsByRealm', 'visitedRealmIds']);
@@ -148,7 +163,8 @@ function cloudSaveEra(raw: PlayerState) {
   // Each release introduced the next group. Historical snapshots are prefixes
   // of that sequence; V3 and Gongfa both require all groups.
   if (layout.some((present, index) => present && index > 0 && !layout[index - 1]) ||
-      ((version === 3 || gongfa) && !commerce))
+      ((version === 3 || gongfa) && !commerce) || (!gongfa &&
+        ['migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance'].some((key) => Object.hasOwn(raw, key))))
     throw new Error('Inconsistent cloud save era');
   if ((identity && !validIdentityState(raw)) || (duty && !validSectDutyState(raw.sect)) ||
       (commerce && !validCommerceState(raw.commerce)) || (atlasLedger && !validMapState(raw)) ||

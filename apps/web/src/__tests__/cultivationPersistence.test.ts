@@ -1,3 +1,4 @@
+import { preIdentityLocalPlayer } from './historicalLocalFixture';
 import { beforeEach, expect, it } from 'vitest';
 import {
   applyCultivationTime, createInitialPlayerState, migrateCultivationV3, settleCultivationCutover, validNumericState,
@@ -41,9 +42,8 @@ it.each(['1.0','00','1e6','-1'])('坏金额 %s 保留原档并暂停覆盖', (am
 });
 
 it('已启用单机切版直接读取 V1 原档并保存真实来源，旧时段仍经 V2 历史解码',()=>{
-  const p=createInitialPlayerState();
+  const p=preIdentityLocalPlayer();
   p.realm={realmId:'yuanying',periodIndex:0,layer:1,cultivationMicro:57_600};
-  Reflect.deleteProperty(p,'numericVersion');
   const original=JSON.stringify({schemaVersion:7,player:p,savedAtMs:epoch,pendingMs:0,devNonce:1});
   localStorage.setItem(LOCAL_SAVE_KEY,original);
   expect(readLocalSave().save?.player.numericVersion).toBe(2);

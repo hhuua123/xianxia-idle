@@ -20,7 +20,7 @@ import {
   type SyncResponse,
 } from '@xianxia/shared';
 import { MaterialPanel } from '../components/growth/PreservationPanels';
-import { useGameStore } from '../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import {
   GameBackButton,
   GameNumber,
@@ -111,13 +111,13 @@ function FacilityPanel({
         <SealButton
           className="w-full"
           disabled={!fresh || amount === current}
-          onClick={() => {
+          onClick={async () => {
             if (!draft) return;
-            const result = useGameStore.getState().dispatchServants(
+            const result = await settledLocalAction(useGameStore.getState().dispatchServants(
               draft.baseline,
               { ...draft.baseline, [id]: draft.amount },
               { syncNow: false },
-            );
+            ));
             if (result.ok) setDraft(null);
             onNotice(result.message);
           }}
@@ -185,8 +185,8 @@ function FacilityPanel({
             <SealButton
               className="w-full"
               disabled={!plan.affordable}
-              onClick={() => {
-                onNotice(useGameStore.getState().upgradeFacility(id));
+              onClick={async () => {
+                onNotice(await useGameStore.getState().upgradeFacility(id));
                 if (useGameStore.getState().player.caveFacilityLevels[id] > plan.level)
                   floatText(`${facility.name}升阶`, 'gold');
               }}
@@ -264,9 +264,9 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     window.addEventListener('xianxia-sync-results', receive);
     return () => window.removeEventListener('xianxia-sync-results', receive);
   }, []);
-  const refine = () => {
+  const refine = async () => {
     if (refining) return;
-    const result = useGameStore.getState().refineAll();
+    const result = await settledLocalAction(useGameStore.getState().refineAll());
     if (result.detail) {
       setRefinement(result.detail);
       floatText(result.detail.marrowCount > 0 ? '切出极品灵髓！' : '原石炼成灵石', 'gold');
@@ -493,8 +493,8 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <CaveDispatchModal
           player={player}
           onClose={() => setDispatchOpen(false)}
-          onApply={(before, after, reactivate) => {
-            const result = dispatch(before, after, { reactivate });
+          onApply={async (before, after, reactivate) => {
+            const result = await settledLocalAction(dispatch(before, after, { reactivate }));
             if (result.ok) {
               setNotice(result.message);
               if (result.sync) {

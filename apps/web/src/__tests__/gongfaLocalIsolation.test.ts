@@ -55,7 +55,7 @@ it.each(['backup', 'publication'])('can recover after storage fails during %s', 
   const recovered = readLocalSave().save!;
   expect(recovered.player.migrationStudyQiCredit).toBe(20960);
   expect(writeLocalSave(recovered)).toBeNull();
-  expect(readLocalSave().save).toEqual({ ...recovered, revision: 1 });
+  expect(readLocalSave().save).toEqual({ ...recovered, sourceValue: undefined, revision: 1 });
 });
 
 it('refuses a stale snapshot within the writer lock and accepts a fresh revision', () => {

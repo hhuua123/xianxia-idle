@@ -52,10 +52,6 @@ export function startOnlineSync(client: SyncClient = syncClient) {
         window.dispatchEvent(new CustomEvent('xianxia-sync-results', { detail: response }));
       }
     },
-    local: () => {
-      useGameStore.setState({ booted: false });
-      useGameStore.getState().initialize();
-    },
   });
   client.restore();
   const timer = setInterval(() => {

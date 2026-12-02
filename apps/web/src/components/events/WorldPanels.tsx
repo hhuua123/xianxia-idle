@@ -19,7 +19,7 @@ import {
   type BattleResult,
   type MapReward,
 } from '@xianxia/shared';
-import { useGameStore, type WorldCommand } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore, type WorldCommand } from '../../stores/gameStore';
 import {
   ScrollCard,
   SealButton,
@@ -54,8 +54,8 @@ function useWorldAction() {
     notice,
     report,
     setReport,
-    run: (c: WorldCommand) => {
-      const r = act(c);
+    run: async (c: WorldCommand) => {
+      const r = await settledLocalAction(act(c));
       setNotice(r.message);
       if (r.ok) {
         floatText(r.message, r.detail?.report && !r.detail.won ? 'cinnabar' : 'gold');

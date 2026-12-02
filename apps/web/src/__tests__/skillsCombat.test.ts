@@ -1,3 +1,4 @@
+import { earlyLocalPlayer } from './historicalLocalFixture';
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import {
   createInitialPlayerState,
@@ -37,7 +38,7 @@ it('schema3真实旧结构迁移装备/三轨，继承宗门心法重数，备�
   p = joinSect(p, 'qingyun').nextState;
   p = asLegacy(p);
   p.sect.manuals = {manual_qingyun: {sectId: 'qingyun', level: 4, cultivationMicro: 123}};
-  const { skills, equipmentSlots, ...old } = p;
+  const old = earlyLocalPlayer(p, 3);
   const raw = JSON.stringify({
     schemaVersion: 3,
     player: old,
@@ -63,12 +64,7 @@ it('schema3真实旧结构迁移装备/三轨，继承宗门心法重数，备�
 it.each([1, 2])('schema%s真旧档迁移保留资源与赠礼保护，可继续学习装备', (schemaVersion) => {
   const p = asLegacy();
   p.spiritQi = 500;
-  const { skills, equipmentSlots, inventory, inventoryNextId, sect, ...phase1 } = p;
-  const { welcomeGiftClaimed, ...oldSect } = sect;
-  const player =
-    schemaVersion === 1
-      ? phase1
-      : { ...p, skills: undefined, equipmentSlots: undefined, sect: oldSect };
+  const player = earlyLocalPlayer(p, schemaVersion);
   const raw = JSON.stringify({
     schemaVersion,
     player,

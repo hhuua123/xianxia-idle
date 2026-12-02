@@ -6,7 +6,7 @@ import { ArrayPanel, GrowthPanel, MilestonePanel, ResonancePanel } from '../comp
 import { arrayPlan, elementName, getResonancePlan, number, pct } from '../components/linggen/linggenModel';
 import { describeSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritOutcome } from '../services/spiritConfirmation';
 import { syncClient } from '../services/syncClient';
-import { useGameStore } from '../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import '../components/linggen/linggen.css';
 
 type View = 'overview' | 'milestone' | 'array' | 'resonance';
@@ -73,7 +73,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
     return ()=>window.removeEventListener('keydown',close,true);
   },[visible]);
 
-  const perform = (action:SpiritAction) => {
+  const perform = async (action:SpiritAction) => {
     if(blocked || localAttempt.current || syncClient.getSnapshot().spiritPending) return;
     const store=useGameStore.getState();
     const shown=describeSpiritAction(player,action);
@@ -90,7 +90,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
     }
     localAttempt.current=true;
     try {
-      const result = action.kind==='testRoots'?store.testRoots():action.kind==='upgradeRoot'?store.upgradeRoot(action.element):store.upgradeArray();
+      const result = await settledLocalAction(action.kind==='testRoots'?store.testRoots():action.kind==='upgradeRoot'?store.upgradeRoot(action.element):store.upgradeArray());
       if(result.ok && result.detail) showResult(matchSpiritReceipt(shown,result.detail,useGameStore.getState().player));
       else setFeedback({scope,message:result.message,outcome:null});
     } finally { localAttempt.current=false; }

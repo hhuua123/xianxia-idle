@@ -7,7 +7,7 @@ import {
   getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
 } from '@xianxia/shared';
 import { ItemGrade, ItemGradeFrame, ItemName, GameNumber, SealButton, floatText } from '../game';
-import { useGameStore } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { getInventoryArtwork } from '../../lib/inventoryAssets';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
 import { InventoryLock } from './InventoryLock';
@@ -117,10 +117,10 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const usablePill = item.category === 'pill' && !breakthrough && !paused;
   const artwork = item.manualTier && book ? getGongfaArt(book.id, 'main')! : getInventoryArtwork(item);
 
-  const useItem = () => {
-    const result = compare || manual
+  const useItem = async () => {
+    const result = await settledLocalAction(compare || manual
       ? skillAction({ type: compare ? 'gear' : 'learn', instanceId: entry.instanceId })
-      : growthAction({ type: contract ? 'contract' : 'usePill', instanceId: entry.instanceId });
+      : growthAction({ type: contract ? 'contract' : 'usePill', instanceId: entry.instanceId }));
     onNotice(result.message);
     if (result.ok) {
       if (!result.pending) floatText(result.message, 'jade');
@@ -167,15 +167,15 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
             {compare ? '穿戴装备' : manual ? '研习秘籍' : contract ? '契约灵兽' : '服用丹药'}
           </SealButton>
         )}
-        <SealButton variant="ink" disabled={blocked} onClick={() => {
-          const result = lock(entry.instanceId);
+        <SealButton variant="ink" disabled={blocked} onClick={async () => {
+          const result = await settledLocalAction(lock(entry.instanceId));
           onNotice(result.message);
         }}>{entry.locked ? '解锁物品' : '锁定物品'}</SealButton>
         {compare && !sellBlock && <SealButton variant="ink" disabled={blocked} onClick={onSell}>出售此件</SealButton>}
         {manual && item.sellPrice > 0 && !entry.locked && <>
           {confirmManualSale ? <>
-            <SealButton variant="ink" disabled={blocked} onClick={() => {
-              const result = sellManual(entry.instanceId, 1);
+            <SealButton variant="ink" disabled={blocked} onClick={async () => {
+              const result = await settledLocalAction(sellManual(entry.instanceId, 1));
               onNotice(result.message);
               setConfirmManualSale(false);
               if (result.ok) onClose();

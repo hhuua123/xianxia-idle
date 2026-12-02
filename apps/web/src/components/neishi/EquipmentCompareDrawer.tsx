@@ -3,7 +3,7 @@ import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState, type KeyboardEvent } from 'react';
 import { getGearConfig, getItemConfig, SKILL_CONFIG, unequipGear, type EquipmentSlot, type PlayerState } from '@xianxia/shared';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
-import { useGameStore } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { GearArt, GearName, ItemBase, NeishiDialog } from './NeishiPrimitives';
 
@@ -45,12 +45,12 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
     const next = nodes[Math.max(0, Math.min(nodes.length-1, index + (event.key === 'ArrowUp' ? -1 : 1)))];
     select(Number(next.dataset.candidate)); next.focus();
   };
-  const submit = () => {
+  const submit = async () => {
     const fresh = quote(useGameStore.getState().player,id,slot);
     if (!fresh?.preview.equip.ok || fresh.signature !== signature) {
       setNotice('状态已变化，请重新确认候选。'); return;
     }
-    const result = skill({type:'gear',instanceId:fresh.entry.instanceId});
+    const result = await settledLocalAction(skill({type:'gear',instanceId:fresh.entry.instanceId}));
     if (result.ok) { onNotice(result.message); close(); }
     else setNotice(result.message);
   };
@@ -83,8 +83,8 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
             <div><small>已穿戴</small>{equipped ? <GearName entry={equipped} /> : <p>当前未穿戴</p>}</div>
             <div><small>候选</small>{current && <GearName entry={current.entry} />}</div>
           </div>
-          {equipped && <button className="ns-link" type="button" disabled={!unequip?.ok} onClick={() => {
-            const result = skill({type:'unequip',slot});
+          {equipped && <button className="ns-link" type="button" disabled={!unequip?.ok} onClick={async () => {
+            const result = await settledLocalAction(skill({type:'unequip',slot}));
             setNotice(result.message);
           }}>卸下装备</button>}
           {unequip && !unequip.ok && <p className="ns-warning">{equipmentError(unequip.reason)}</p>}

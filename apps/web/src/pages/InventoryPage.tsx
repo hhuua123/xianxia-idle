@@ -13,7 +13,7 @@ import {
   type InventoryFilters, type InventorySort, type SalePreview,
 } from '../lib/inventoryPresentation';
 import { syncClient, type SyncView } from '../services/syncClient';
-import { useGameStore } from '../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import './inventory.css';
 
 const compactQuery = '(max-width: 820px)';
@@ -182,7 +182,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     const next = previewEquipmentSale(useGameStore.getState().player, ids);
     setSalePreview(next.ok ? next : null);
   };
-  const confirmSale = () => {
+  const confirmSale = async () => {
     if (!salePreview || lockedActions) return;
     const ids = salePreview.detail.instanceIds;
     const authoritativePreview = previewEquipmentSale(useGameStore.getState().player, ids);
@@ -192,7 +192,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
       setSalePreview(null);
       return;
     }
-    const result = sell(ids);
+    const result = await settledLocalAction(sell(ids));
     setNotice(result.pending ? '' : result.message);
     if (!result.ok) {
       setSalePreview(null);

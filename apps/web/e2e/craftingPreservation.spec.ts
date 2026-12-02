@@ -64,7 +64,7 @@ async function seed(page: Page) {
     localStorage.setItem(
       'xianxia-local-save-v1',
       JSON.stringify({
-        schemaVersion: 6,
+        schemaVersion: 7,
         player,
         savedAtMs: Date.now(),
         pendingMs: 0,

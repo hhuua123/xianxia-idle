@@ -1,3 +1,4 @@
+import { earlyLocalPlayer } from './historicalLocalFixture';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import {
   createInitialPlayerState,
@@ -26,7 +27,7 @@ it('schema1旧档迁移保留进度并将丹药迁入纳戒，备份原始文件
   const p = createInitialPlayerState();
   p.age = 20;
   p.resources.wood = unitsToMicros(37);
-  const { inventory, inventoryNextId, sect, ...legacy } = p;
+  const legacy = earlyLocalPlayer(p, 1);
   const original = JSON.stringify({
     schemaVersion: 1,
     player: legacy,
@@ -155,7 +156,7 @@ it('schema2忽略旧丹药缓存，不能凭头部余额复制造物', () => {
     LOCAL_SAVE_KEY,
     JSON.stringify({
       schemaVersion: 2,
-      player,
+      player: earlyLocalPlayer(player, 2),
       pills: { longevity_mortal: 999 },
       devNonce: 1,
       savedAtMs: now,
@@ -208,7 +209,7 @@ it('旧schema2出售并消仇后无物品/无仇恨的档案也不能重新领�
   };
   const raw = JSON.stringify({
     schemaVersion: 2,
-    player: legacy,
+    player: earlyLocalPlayer(legacy as unknown as typeof initial, 2),
     savedAtMs: now,
     pendingMs: 0,
     devNonce: 1,
@@ -222,11 +223,10 @@ it('旧schema2出售并消仇后无物品/无仇恨的档案也不能重新领�
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
 });
 it('可证明尚无物品与宗门活动的schema2仍保留首次赠礼资格；Phase1迁移同样保留', () => {
-  const initial = createInitialPlayerState(),
-    { welcomeGiftClaimed, ...oldSect } = initial.sect;
+  const initial = createInitialPlayerState();
   const raw = JSON.stringify({
     schemaVersion: 2,
-    player: { ...initial, sect: oldSect },
+    player: earlyLocalPlayer(initial, 2),
     savedAtMs: now,
     pendingMs: 0,
     devNonce: 1,
@@ -243,7 +243,7 @@ it('schema3缺少领取记录视为损坏，不通过重新迁移重置资格', 
     { welcomeGiftClaimed, ...badSect } = initial.sect;
   const raw = JSON.stringify({
     schemaVersion: 3,
-    player: { ...initial, sect: badSect },
+    player: { ...earlyLocalPlayer(initial, 3), sect: badSect },
     savedAtMs: now,
     pendingMs: 0,
     devNonce: 1,
@@ -257,11 +257,11 @@ it('旧版当前门派与物品原样保留，无法确定的其他门派资格�
   const s = useGameStore.getState();
   s.debugSectStart();
   s.sectAction({ type: 'join', sectId: 'qingyun' });
-  const player = useGameStore.getState().player,
-    { welcomeGiftClaimed, ...oldSect } = player.sect;
+  const player = structuredClone(useGameStore.getState().player);
+  player.sect.manuals = { manual_qingyun: { sectId: 'qingyun', level: 1, cultivationMicro: 0 } };
   const raw = JSON.stringify({
     schemaVersion: 2,
-    player: { ...player, sect: oldSect },
+    player: earlyLocalPlayer(player, 2),
     savedAtMs: now,
     pendingMs: 0,
     devNonce: 1,

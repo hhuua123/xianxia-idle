@@ -1,3 +1,4 @@
+import { earlyLocalPlayer } from './historicalLocalFixture';
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import {
   createInitialPlayerState,
@@ -31,7 +32,7 @@ it.each([1, 2, 3, 4])(
   (schemaVersion) => {
     const p = createInitialPlayerState();
     p.resources.wood = unitsToMicros(37);
-    const { stamina, mapProgress, ...old } = p;
+    const old = earlyLocalPlayer(p, schemaVersion);
     const raw = JSON.stringify({
       schemaVersion,
       player: old,

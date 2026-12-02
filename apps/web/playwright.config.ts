@@ -19,7 +19,7 @@ export default defineConfig({
     },
     {
       command:
-        'API_PROXY_TARGET=http://127.0.0.1:3184 pnpm dev --host 127.0.0.1 --port 5184 --strictPort',
+        'API_PROXY_TARGET=http://127.0.0.1:3184 __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=gongfa-http.test pnpm dev --host 127.0.0.1 --port 5184 --strictPort',
       url: 'http://127.0.0.1:5184',
       reuseExistingServer: false,
     },

@@ -6,7 +6,7 @@ import {
   type PlayerState,
   type SectConfig,
 } from '@xianxia/shared';
-import { useGameStore } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { SECT_RULE_LABELS } from '../../lib/sectPresentation';
 import { GoodsList } from '../sect/GoodsList';
 import { ScrollModal, SealBadge, SealButton } from '../game';
@@ -77,12 +77,12 @@ export function SectItinerary({
         <SealButton
           variant="jade"
           disabled={!membership && !canJoin}
-          onClick={() => {
+          onClick={async () => {
             if (home) onReturn();
             else if (membership) {
               setNotice('');
               setDialog('visit');
-            } else setNotice(act({ type: 'join', sectId: sect.id }).message);
+            } else setNotice((await settledLocalAction(act({ type: 'join', sectId: sect.id }))).message);
           }}
         >
           {home ? '回到宗门' : membership ? '前往拜访' : '去拜入宗门'}

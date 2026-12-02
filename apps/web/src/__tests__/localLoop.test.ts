@@ -1,3 +1,4 @@
+import { preIdentityLocalPlayer } from './historicalLocalFixture';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createInitialPlayerState,
@@ -190,7 +191,7 @@ describe('本地闭环', () => {
   });
 });
 it('T4.3旧档补齐身份字段，声望迁移后刷新保留10倍蓄积与称号', () => {
-  const p = createInitialPlayerState();
+  const p = preIdentityLocalPlayer();
   p.sect.reputation = 77;
   const old: Record<string, unknown> = { ...p };
   for (const key of ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'])
