@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { migrateLegacyGongfa, upgradeSkill, type PlayerState } from '@xianxia/shared';
+import { betraySect, joinSect, migrateCultivationRulesV2, migrateCultivationV3, migrateLegacyGongfa, upgradeSkill,
+  type PlayerState } from '@xianxia/shared';
 import fixture from '../../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
 import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, LOCAL_SAVE_STALE, LOCAL_SAVE_UNREADABLE,
   PRE_REVISION_SAVE_KEY, readLocalSave, readSaveRecovery, restartLocalSave, writeLocalSave, type SaveSlots } from '../stores/localSave';
@@ -120,6 +121,62 @@ it('exports the historical input identified by a local migration receipt without
   expect(recovery.backups.length).toBe(2);
   expect(recovery.backups).toContainEqual({ key: backupKey, raw: historical, storage: 'localStorage' });
   expect(recovery.backups.every((entry: { raw: string }) => entry.raw === historical)).toBe(true);
+});
+
+it('recovers a pre-Gongfa schema 8 origin only from a slot that could contain it', () => {
+  const time = 1800000000000;
+  const player = migrateCultivationRulesV2(migrateCultivationV3(original, time), time);
+  const historical = JSON.stringify({ schemaVersion: 8, player, pendingMs: 0, devNonce: 1, savedAtMs: time });
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, historical);
+  const loaded = readLocalSave().save!;
+  expect(writeLocalSave(loaded)).toBeNull();
+  const published = JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!);
+  delete published.player.resources.rawOre;
+  localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(published));
+  const importBackup = LOCAL_SAVE_KEY + '-pre-indexed-db';
+  localStorage.setItem(importBackup, historical);
+
+  const source = readLocalSave().damaged!;
+  const migrationKey = LEGACY_LOCAL_SAVE_KEY + '-pre-gongfa-' + loaded.player.gongfaMigration!.sourceSnapshotHash.slice(6);
+  const result = readSaveRecovery(source);
+  expect(result.ok && result.bundle.backups.map(({ key }) => key).sort()).toEqual([backupKey, migrationKey].sort());
+  localStorage.removeItem(backupKey);
+  localStorage.removeItem(migrationKey);
+  const unproven = readSaveRecovery(source);
+  expect(unproven.ok && unproven.bundle.backups).toEqual([]);
+  expect(localStorage.getItem(importBackup)).toBe(historical);
+});
+
+it('retains only gift history prefixes when the migration has no pending sect bindings', () => {
+  const legacy = structuredClone(original);
+  legacy.realm.realmId = 'qi';
+  legacy.skills.learned = { manual_breath: { level: 1 }, cloud_strike: { level: 1 } };
+  legacy.skills.activeSkillIds = ['cloud_strike'];
+  legacy.daoCodex = [];
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, serialize(legacy));
+  const loaded = readLocalSave().save!;
+  expect(loaded.player.gongfaMigration?.pendingBySkill).toEqual({});
+  const first = joinSect(loaded.player, 'qingyun').nextState;
+  const fork = joinSect(loaded.player, 'badao').nextState;
+  const later = joinSect(betraySect(first).nextState, 'badao').nextState;
+  expect(later.sect.welcomeGiftClaimed).toEqual(['qingyun', 'badao']);
+  expect(fork.sect.welcomeGiftClaimed).toEqual(['badao']);
+  expect(writeLocalSave({ ...loaded, player: later })).toBeNull();
+
+  const before = PRE_REVISION_SAVE_KEY + '-pre-v5';
+  const joined = PRE_REVISION_SAVE_KEY + '-pre-v6';
+  const other = PRE_REVISION_SAVE_KEY + '-pre-v7';
+  localStorage.setItem(before, serialize(loaded.player));
+  localStorage.setItem(joined, serialize(first));
+  localStorage.setItem(other, serialize(fork));
+  const damaged = JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!);
+  delete damaged.player.resources.rawOre;
+  localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(damaged));
+  const result = readSaveRecovery(readLocalSave().damaged!);
+  const keys = result.ok && result.bundle.backups.map(({ key }) => key);
+  expect(keys).toEqual(expect.arrayContaining([before, joined]));
+  expect(keys).not.toContain(other);
+  expect(localStorage.getItem(other)).toBe(serialize(fork));
 });
 
 it('checks that the agreed source is damaged even when its historical bytes match', () => {
