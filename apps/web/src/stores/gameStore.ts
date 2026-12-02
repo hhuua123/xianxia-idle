@@ -278,9 +278,10 @@ function commitFeedback<T extends ActionFeedback>(result: LocalResult<string | n
 }
 
 function loadLocal(now: number): LocalResult<LoadedLocalSave> {
-  if (!usesIndexedLocalSave()) return readLocalSave(localCutoverReady(now));
+  const captureQiSource = Number.isSafeInteger(localQiAt) && now >= localQiAt;
+  if (!usesIndexedLocalSave()) return readLocalSave(localCutoverReady(now), localStorage, canWriteLocalSave(), captureQiSource);
   return withIndexedLocalSave('readonly', localSession.signal,
-    (slots) => readLocalSave(localCutoverReady(now), slots, false))
+    (slots) => readLocalSave(localCutoverReady(now), slots, false, captureQiSource))
     .catch(() => ({ error: LOCAL_SAVE_READ_FAILED }));
 }
 

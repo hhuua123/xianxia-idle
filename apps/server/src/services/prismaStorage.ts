@@ -57,7 +57,7 @@ export class PrismaStorage implements Storage {
     const rows = await this.db.actionLog.findMany({
       where: { userId, version }, orderBy: { nonce: 'asc' }, select: { payloadJson: true },
     });
-    return rows.map(row => row.payloadJson as unknown as Pick<Audit, 'action' | 'result'>);
+    return rows.map(row => row.payloadJson as unknown as Pick<Audit, 'action' | 'result' | 'qiRequestId'>);
   }
   async commit(
     expectedVersion: number,
@@ -107,7 +107,7 @@ export class PrismaStorage implements Storage {
               userId: s.userId,
               version: s.version,
               actionType: l.action.kind,
-              payloadJson: json({ action: l.action, result: l.result }),
+              payloadJson: json({ action: l.action, result: l.result, qiRequestId: l.qiRequestId }),
               nonce: l.nonce,
             })),
           });

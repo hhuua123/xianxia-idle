@@ -138,6 +138,8 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
 export type ClientAction = z.infer<typeof clientActionSchema>;
 export const CULTIVATION_NUMERIC_VERSION = 3 as const;
 export const ATTRIBUTE_RULES_VERSION = 1 as const;
+export const QI_SYNC_PROTOCOL = 2;
+export const qiRequestIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
 export const syncRequestSchema = z.strictObject({
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
   clientQiEconomyRulesVersion: z.literal(QI_ECONOMY_RULES_VERSION).optional(),
@@ -150,9 +152,13 @@ export const syncRequestSchema = z.strictObject({
     .min(1)
     .max(Number.MAX_SAFE_INTEGER - 1),
   actions: z.array(clientActionSchema).max(100),
+  qiRequestId: qiRequestIdSchema.optional(),
 });
 export interface SyncResponse {
   qiEconomyCapability?: 1;
+  qiQuoteRefresh?: true;
+  /** Original write version. The response snapshot can be from a later write. */
+  qiActionCommit?: { version: number; requestId?: string };
   qiEconomyRulesVersion?: 1;
   skillSystemVersion: typeof SKILL_SYSTEM_VERSION;
   attributeRulesVersion: typeof ATTRIBUTE_RULES_VERSION;

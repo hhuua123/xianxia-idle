@@ -42,6 +42,11 @@ export interface TickSummary {
   cultivationElapsedMs?: number;
   legacyCultivationElapsedMs?: number;
   nonCultivationElapsedMs?: number;
+  /** Full elapsed time under the new five-second Qi rules. */
+  qiV1ElapsedMs?: number;
+  /** Eligible whole seconds settled by the old Qi rules before migration. */
+  legacyQiElapsedMs?: number;
+  qiCutover?: true;
   /** 自动突破的小层数 */
   layersAdvanced: number;
   /** 结算后是否处于衰朽压制（寿元大限将至） */
@@ -239,6 +244,7 @@ function applyLegacyTimeTick(state: PlayerState, deltaSeconds: number, settleDut
       hitLayerCap,
       qiGained,
       qiCapped,
+      legacyQiElapsedMs: appliedSeconds * 1000,
       qiIncome: { base: qiGained, reserve: 0, lost: qiGainedRaw - qiGained, produced: qiGainedRaw },
       caveHalted: caveSettlement.halted,
       resourcesGainedMicro: caveSettlement.gainedMicro,
@@ -384,6 +390,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
       nonCultivationElapsedMs: economySeconds * 1000, layersAdvanced,
       isDecaying, healedInjury, hitLayerCap: progress.manual !== null && progress.ready,
       qiGained: qiIncome.base + qiIncome.reserve, qiCapped: qiIncome.lost > 0,
+      ...(state.qiEconomyRulesVersion ? {qiV1ElapsedMs:elapsedMs} : {legacyQiElapsedMs:economyMs}),
       qiIncome, qiRoundWork: next.qiEconomy?.roundWork, qiCarry: next.qiEconomy?.carry,
       materialsLostMicro: cave.lostMicro,
       caveHalted: cave.halted, resourcesGainedMicro: cave.gainedMicro,
@@ -434,6 +441,7 @@ function combineV3Time(first: TickResult, second: TickResult, elapsedMs: number)
       layersAdvanced: a.layersAdvanced + b.layersAdvanced,
       healedInjury: a.healedInjury || b.healedInjury,
       qiGained: a.qiGained + b.qiGained,
+      legacyQiElapsedMs: (a.legacyQiElapsedMs ?? 0) + (b.legacyQiElapsedMs ?? 0),
       qiCapped: a.qiCapped || b.qiCapped,
       qiIncome: { base: left.base + right.base, reserve: left.reserve + right.reserve,
         lost: left.lost + right.lost, produced: left.produced + right.produced },
@@ -465,6 +473,8 @@ export function settleQiEconomyCutover(
   const second = applyV3Time(migrated, elapsedMs - prefixMs, Math.min(elapsedMs - prefixMs, remainingBudget), false);
   const result = combineV3Time(first, second, Math.round(first.summary.appliedSeconds * 1000) + elapsedMs - prefixMs);
   result.summary.legacyCultivationElapsedMs = first.summary.legacyCultivationElapsedMs;
+  result.summary.cultivationElapsedMs = (first.summary.cultivationElapsedMs ?? 0) + (second.summary.cultivationElapsedMs ?? 0);
+  result.summary.qiCutover = true;
   result.nextState = settleSectDutyTick(result.nextState, result.summary.nonCultivationElapsedMs! / 1000);
   return result;
 }
@@ -525,6 +535,7 @@ export function settleCultivationCutover(
       layersAdvanced: oldSummary.layersAdvanced + summary.layersAdvanced,
       healedInjury: oldSummary.healedInjury || summary.healedInjury,
       qiGained: oldSummary.qiGained + summary.qiGained,
+      legacyQiElapsedMs: (oldSummary.legacyQiElapsedMs ?? 0) + (summary.legacyQiElapsedMs ?? 0),
       qiCapped: oldSummary.qiCapped || summary.qiCapped,
       qiIncome: {
         base: oldSummary.qiGained + (summary.qiIncome?.base ?? 0),

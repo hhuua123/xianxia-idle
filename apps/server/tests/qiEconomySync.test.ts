@@ -27,7 +27,10 @@ it('checks the live HTTP capability, rejects old writes, CAS-migrates once and r
     old.state.spiritRoots.fateRemark = '旧命格';
     const owner = (await db.createUser('qi_owner', 'fixture', old))!;
     const token = app.jwt.sign({sub:owner.id,iss:'xianxia-idle'});
-    const send = (payload: ReturnType<typeof request> | Omit<ReturnType<typeof request>,'clientQiEconomyRulesVersion'>) =>
+    const send = (payload: Omit<ReturnType<typeof request>, 'clientQiEconomyRulesVersion'> & {
+      clientQiEconomyRulesVersion?: number;
+      qiRequestId?: string;
+    }) =>
       app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{authorization:'Bearer '+token},payload});
     const before = await db.getSave(owner.id);
     expect((await app.inject('/health')).json()).toMatchObject({qiEconomyCapability:1});
@@ -65,17 +68,26 @@ it('checks the live HTTP capability, rejects old writes, CAS-migrates once and r
     expect(trained.statusCode).toBe(200);
     const available = trained.json<g.SyncResponse>().state;
     expect(available.spiritQi).toBe(920);
-    const payload = request(3,[g.withQiActionQuote(available,{kind:'withdrawQi',from:'escrow',resource:'qi',amount:80})]);
+    const payload = {...request(3,[g.withQiActionQuote(available,{kind:'withdrawQi',from:'escrow',resource:'qi',amount:80})]),
+      qiRequestId:'da'.repeat(16)};
     const applied = await send(payload);
     expect(applied.statusCode).toBe(200);
     expect(applied.json<g.SyncResponse>()).toMatchObject({version:4,state:{spiritQi:1000,qiEconomy:{escrow:{qi:198918}}},actionResults:[{transferred:80}]});
     const retried = await send(payload);
     expect(retried.statusCode).toBe(200);
     expect(retried.json().actionResults).toEqual(applied.json().actionResults);
+    expect((await send(request(4))).statusCode).toBe(200);
+    expect((await send({...payload,qiRequestId:'db'.repeat(16)})).statusCode).toBe(409);
+    expect((await send({...request(3,[g.withQiActionQuote(available,{kind:'withdrawQi',from:'escrow',resource:'qi',amount:79})]),
+      qiRequestId:payload.qiRequestId})).statusCode).toBe(409);
+    const olderReceipt = await send(payload);
+    expect(olderReceipt.statusCode).toBe(200);
+    expect(olderReceipt.json()).toMatchObject({version:5,qiActionCommit:{version:4,requestId:payload.qiRequestId}});
+    expect(olderReceipt.json().actionResults).toEqual(applied.json().actionResults);
     expect(db.logs).toHaveLength(2);
     expect(db.qiBackups.size).toBe(1);
     expect((await db.getSave(owner.id)).nonce).toBe(2n);
-    expect((await new SyncService(db,locks,()=>now).sync(owner.id,request(4))).body.state.qiEconomy)
+    expect((await new SyncService(db,locks,()=>now).sync(owner.id,request(5))).body.state.qiEconomy)
       .toEqual(applied.json<g.SyncResponse>().state.qiEconomy);
   } finally {
     await app.close();
@@ -93,6 +105,7 @@ it('carries one non-Qi window across historical cutovers and advances a full 48 
   const result = await service.sync(user.id,request(1));
   expect(result.status).toBe(200);
   expect(result.body.tickSummary).toMatchObject({
+    qiV1ElapsedMs:48*HOUR, legacyQiElapsedMs:12000, qiCutover:true,
     nonCultivationElapsedMs:24*HOUR, qiIncome:{base:1000,reserve:0,lost:68167,produced:69167},
   });
   expect(result.body.state.spiritQi).toBe(1000);

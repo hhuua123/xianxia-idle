@@ -186,7 +186,11 @@ export function OfflineReport() {
                 ['晋升消耗', cultivation(summary.cultivationSpentMicro)],
                 ['当前修为余额', cultivation(summary.cultivationBalanceMicro)],
                 [legacyPrefix ? '新版修为结算时间' : '修为结算时间', duration(elapsed)],
-                ['其他资源计收益时间', duration(summary.nonCultivationElapsedMs)],
+                ...(summary.qiV1ElapsedMs !== undefined ? [
+                  [summary.qiCutover ? '切版后灵气结算时间' : '灵气结算时间', duration(summary.qiV1ElapsedMs)],
+                  ...(summary.qiCutover ? [['切版前灵气计收益时间', duration(summary.legacyQiElapsedMs)]] : []),
+                  ['洞府、奇遇及差事计收益时间', duration(summary.nonCultivationElapsedMs)],
+                ] : [['其他资源计收益时间', duration(summary.nonCultivationElapsedMs)]]),
               ] : []),
               ...(legacyPrefix ? [['切换前计收益时间', duration(legacyPrefix)]] : []),
               ['自动突破', `${summary.layersAdvanced} 层`],
@@ -219,7 +223,11 @@ export function OfflineReport() {
             ))}
           </dl>
           <p className="text-xs text-[var(--text-secondary)]">
-            {modern
+            {summary.qiV1ElapsedMs !== undefined
+              ? (summary.qiCutover
+                ? '切版前的灵气与修为按当时规则结清。新版灵气与修为按完整适用时段结算。洞府、奇遇及差事合用原有收益窗口，最多计前 24 小时。'
+                : '灵气与修为按完整闭关时间结算。洞府、奇遇及差事合用原有收益窗口，最多计前 24 小时。')
+              : modern
               ? legacyPrefix
                 ? '切换前修为按当时规则结清，计入迁移后的余额。切换后修为按完整时间结算。其他资源按既有收益窗口结算，上限为前 24 小时。'
                 : '修为按完整闭关时间结算。其他资源按既有收益窗口结算，上限为前 24 小时。'

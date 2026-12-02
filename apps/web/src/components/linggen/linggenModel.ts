@@ -45,11 +45,25 @@ export function arrayPlan(player: PlayerState) {
   }));
   const array = player.qiEconomyRulesVersion ? getQiArrayLevel(plan.level) : null;
   const nextArray = player.qiEconomyRulesVersion && plan.next ? getQiArrayLevel(plan.next.level) : null;
-  return {...plan, factor, materials, array, nextArray,
+  const baseFull = player.spiritQi >= plan.current.poolCapacity;
+  const reserve = player.qiEconomy?.reserve ?? 0;
+  const reserveCapacity = array?.reserveCapacity ?? 0;
+  const reserveUnlocked = reserveCapacity > 0;
+  const reserveFull = reserveUnlocked && reserve >= reserveCapacity;
+  const storageTitle = !baseFull ? '灵气汇聚中'
+    : !array ? '已达储量上限'
+    : reserveFull ? '基础池与灵池已满'
+    : reserveUnlocked ? '基础池已满，灵池继续收集'
+    : '基础池已满，灵池尚未开启';
+  const storageHint = !baseFull ? '本轮灵气优先进入基础池。'
+    : reserveUnlocked && !reserveFull ? '基础池溢出的灵气流入灵池。'
+    : '后续溢出的灵气会损失。';
+  return {...plan, factor, materials, array, nextArray, baseFull, reserve, reserveCapacity, reserveUnlocked,
+    storageTitle, storageHint,
     bonusBp: getQiCultivationBonusBp(player),
     nextBonusBp: plan.next ? getQiCultivationBonusBp({...player, spiritArrayLevel: plan.next.level}) : null,
     missing: materials.filter(item => item.missing > 0 || item.capacityShortage > 0),
-    full: player.spiritQi >= plan.current.poolCapacity, rate: plan.current.qiPerSecond * factor};
+    rate: plan.current.qiPerSecond * factor};
 }
 
 export function getResonancePlan(player: PlayerState, requested?: string) {

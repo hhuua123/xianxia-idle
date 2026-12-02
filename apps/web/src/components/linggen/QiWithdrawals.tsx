@@ -19,7 +19,7 @@ function Withdrawal({player, from, resource, onReceipt}: {
   const stale = preview && (plan.arrayLevel !== preview.arrayLevel || plan.facilityLevel !== preview.facilityLevel);
   const [quantity, setQuantity] = useState('');
   const [localBusy, setLocalBusy] = useState(false);
-  const pending = status.qiActionPending || localBusy;
+  const pending = status.qiActionPending || status.qiQuoteRefreshNeeded || localBusy;
   const blocked = pending || (status.online && (status.busy || !status.authenticated));
   if (plan.sourceBalance === 0 && !pending) return null;
   const submit = async () => {
@@ -81,6 +81,10 @@ export function QiWithdrawals({player}: {player: PlayerState}) {
     {status.qiActionPending && <p role="status">操作待回执 · {status.message}
       {!status.busy && <button type="button" className="lg-link" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
     </p>}
-    {!status.qiActionPending && status.qiActionNotice && <p role="status">{status.qiActionNotice}</p>}
+    {!status.qiActionPending && (status.qiActionNotice || status.qiQuoteRefreshNeeded) &&
+      <p role="status">{status.qiActionNotice || '请刷新权威报价后再操作。'}
+      {status.qiQuoteRefreshNeeded && !status.busy &&
+        <button type="button" className="lg-link" onClick={() => void syncClient.syncNow()}>刷新报价</button>}
+    </p>}
   </section>;
 }

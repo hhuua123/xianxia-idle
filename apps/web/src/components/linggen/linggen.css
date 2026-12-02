@@ -329,3 +329,5 @@
 .lg-withdraw-row label { display: flex; align-items: center; gap: .5rem; }
 .lg-withdraw-row input { width: 8rem; padding: .2rem .4rem; border: 1px solid currentColor; border-radius: .25rem; background: transparent; }
 .lg-withdraw-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; }
+
+.lg-array-summary small { display: block; }

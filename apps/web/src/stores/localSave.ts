@@ -344,7 +344,7 @@ function localGongfaFingerprint(value: string) {
   return (checksum >>> 0).toString(16).padStart(8, '0');
 }
 
-function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCutover = false):
+function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCutover = false, captureQiSource = false):
   LoadedLocalSave & { archives?: { key: string; ifMissing?: boolean }[] } {
   const { key, current, value, backup, storage } = source;
   if (value === null) return {};
@@ -359,7 +359,7 @@ function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCu
       if (backup) archives.push({ key: backup });
       return { save: {
         player, savedAtMs, pendingMs, devNonce, revision,
-        ...(current === null ? { sourceValue: value } : {}),
+        ...(current === null || (captureQiSource && key === LOCAL_SAVE_KEY && schemaVersion < 9) ? { sourceValue: value } : {}),
         ...(typeof resetId === 'string' ? { resetId } : {}),
         pills: getInventoryPillCounts(player),
       }, archives };
@@ -600,11 +600,11 @@ function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCu
 }
 
 export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = localStorage,
-  archive = canWriteLocalSave()): LoadedLocalSave {
+  archive = canWriteLocalSave(), captureQiSource = false): LoadedLocalSave {
   let source: ReturnType<typeof saveSource>;
   try { source = saveSource(slots); }
   catch { return { error: LOCAL_SAVE_READ_FAILED }; }
-  const { archives, ...loaded } = inspectLocalSave(source, preserveV1ForCutover);
+  const { archives, ...loaded } = inspectLocalSave(source, preserveV1ForCutover, captureQiSource);
   preserveUnreadableSave = !!loaded.damaged;
   if (archive && source.value !== null) {
     try {
@@ -631,6 +631,25 @@ export function replaceLocalSave(save: LocalSave & { resetId: string }, slots: S
 }
 
 const INITIAL_ROLE_REVISION = 1;
+const qiBackupKey = `${LOCAL_SAVE_KEY}-pre-qi-economy-v1`;
+const qiBackupHistoryPrefix = `${qiBackupKey}-source-`;
+
+function retainQiBackup(slots: SaveSlots, raw: string) {
+  const revision = storedRevision(JSON.parse(raw));
+  const key = qiBackupHistoryPrefix + revision;
+  // Revisions can be reused after a role reset or on an imported lineage.
+  let ordinal = 0;
+  for (;;) {
+    const candidate = ordinal === 0 ? key : `${key}-${ordinal}`;
+    const existing = slots.getItem(candidate);
+    if (existing === raw) return candidate;
+    if (existing === null) {
+      slots.setItem(candidate, raw);
+      return candidate;
+    }
+    ordinal++;
+  }
+}
 const recoveryPrefix = `${LOCAL_SAVE_KEY}-recovery-`;
 const migrationBackupSuffixes = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'cultivation-v2', 'cultivation-v3', 'cultivation-rules-v2', 'qi-economy-v1'];
 const migrationBackupKeys = new Set([
@@ -770,14 +789,27 @@ function recoveryPayload(source: LocalSaveIdentity, slots: SaveSlots) {
   for (const origin of storageLayers(slots)) {
     const storage = origin === localStorage ? 'localStorage' : 'indexedDB';
     for (const name of slotKeys(origin).sort()) {
-      if (!name || !(migrationBackupKeys.has(name) || gongfaMigrationBackup.test(name))) continue;
+      if (!name || !(migrationBackupKeys.has(name) || name.startsWith(qiBackupHistoryPrefix) || gongfaMigrationBackup.test(name))) continue;
       const raw = origin.getItem(name);
       if (raw !== null) candidates.push({ key: name, raw, storage });
     }
   }
   const lineage = record(unidentified?.player) && findGongfaLineage(unidentified.player, candidates);
+  let qiSource: { key: string; revision: number } | undefined;
+  try {
+    const current: unknown = JSON.parse(source.raw);
+    if (record(current) && record(current.qiMigrationSource) &&
+        typeof current.qiMigrationSource.key === 'string' && current.qiMigrationSource.key.startsWith(qiBackupHistoryPrefix) &&
+        integer(current.qiMigrationSource.revision))
+      qiSource = {key:current.qiMigrationSource.key, revision:current.qiMigrationSource.revision};
+  } catch { /* Broken primary bytes may not expose their source link. */ }
+  const linkedQiSource = (entry: LocalSaveIdentity) => {
+    if (!qiSource || entry.key !== qiSource.key || entry.storage !== source.storage) return false;
+    try { return storedRevision(JSON.parse(entry.raw)) === qiSource.revision; }
+    catch { return false; }
+  };
   const backups = candidates.filter((entry) =>
-    entry.raw === source.raw || (resetId && getLocalSaveResetId(entry.raw) === resetId) ||
+    linkedQiSource(entry) || entry.raw === source.raw || (resetId && getLocalSaveResetId(entry.raw) === resetId) ||
     (lineage && (lineage.originals.has(entry) || provenGongfaProgress(entry, lineage))));
   return { format: 'xianxia-local-recovery-v1', source, backups };
 }
@@ -866,12 +898,12 @@ function clearLocalSaveBackups(slots: SaveSlots): string | null {
   }
 }
 
-function serializeLocalSave(save: LocalSave, revision: number) {
+function serializeLocalSave(save: LocalSave, revision: number, qiMigrationSource?: { key: string; revision: number }) {
   const { pills: _legacyProjection, sourceValue: _sourceValue, ...persisted } = save;
   const isV3 = save.player.numericVersion === 3;
   if (isV3 && (!validNumericState(save.player) || save.pendingMs !== 0)) throw new Error('Invalid cultivation save');
   if (!validQiEconomyState(save.player)) throw new Error('Invalid Qi economy save');
-  return JSON.stringify({ schemaVersion: save.player.qiEconomyRulesVersion ? 9 : isV3 ? 8 : 7, ...persisted, revision });
+  return JSON.stringify({ schemaVersion: save.player.qiEconomyRulesVersion ? 9 : isV3 ? 8 : 7, ...persisted, revision, ...(qiMigrationSource && { qiMigrationSource }) });
 }
 
 function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots): string | null {
@@ -905,22 +937,31 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
         return LOCAL_SAVE_REPLACED;
       if (preserveUnreadableSave) return LOCAL_SAVE_UNREADABLE;
     }
-    const next = serializeLocalSave(save, replacing ? INITIAL_ROLE_REVISION : revision + 1);
+    // Only a published primary can mark an archive as the source of a successful migration.
+    // Retain the immutable source bytes before publishing that link in the primary write.
+    let qiSource = !replacing && record(published) && record(published.qiMigrationSource) &&
+      typeof published.qiMigrationSource.key === 'string' && published.qiMigrationSource.key.startsWith(qiBackupHistoryPrefix) &&
+      integer(published.qiMigrationSource.revision)
+      ? {key: published.qiMigrationSource.key, revision: published.qiMigrationSource.revision} : undefined;
     if (save.player.numericVersion === 3 && !replacing && prior) {
       const previous = JSON.parse(prior).player;
       const backupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-v3`;
       if (previous?.numericVersion !== 3 && !slots.getItem(backupKey))
         slots.setItem(backupKey, prior);
-      const qiBackupKey = `${LOCAL_SAVE_KEY}-pre-qi-economy-v1`;
-      if (save.player.qiEconomyRulesVersion === 1 && previous?.qiEconomyRulesVersion !== 1 && !slots.getItem(qiBackupKey))
-        slots.setItem(qiBackupKey, prior);
+      if (save.player.qiEconomyRulesVersion === 1 && previous?.qiEconomyRulesVersion !== 1) {
+        if (save.sourceValue !== undefined && save.sourceValue !== prior) return LOCAL_SAVE_STALE;
+        const older = slots.getItem(qiBackupKey);
+        if (older !== null && older !== prior) retainQiBackup(slots, older);
+        qiSource = {key: retainQiBackup(slots, prior), revision: storedRevision(JSON.parse(prior))};
+        if (older !== prior) slots.setItem(qiBackupKey, prior);
+      }
       const rulesBackupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-rules-v2`;
       if (save.player.cultivationRulesVersion === 2 && previous?.cultivationRulesVersion !== 2 &&
           !slots.getItem(rulesBackupKey))
         slots.setItem(rulesBackupKey, prior);
     }
     if (!replacing && backup && prior !== null && slots.getItem(backup) !== prior) slots.setItem(backup, prior);
-    slots.setItem(LOCAL_SAVE_KEY, next);
+    slots.setItem(LOCAL_SAVE_KEY, serializeLocalSave(save, replacing ? INITIAL_ROLE_REVISION : revision + 1, qiSource));
     return null;
   } catch {
     return LOCAL_SAVE_FAILED;

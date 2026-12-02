@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { ATTRIBUTE_RULES_VERSION, QI_ECONOMY_RULES_VERSION, SKILL_SYSTEM_VERSION } from '@xianxia/shared';
+import { ATTRIBUTE_RULES_VERSION, QI_ECONOMY_RULES_VERSION, QI_SYNC_PROTOCOL, SKILL_SYSTEM_VERSION } from '@xianxia/shared';
 import jwt from '@fastify/jwt';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -72,7 +72,7 @@ export async function buildApp(options: {
   const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   app.get('/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
-    return { status: 'ok', qiEconomyCapability: QI_ECONOMY_RULES_VERSION,
+    return { status: 'ok', qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
       ...(await service.qiRulesDue(now()) && { qiEconomyRulesVersion: QI_ECONOMY_RULES_VERSION }), attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
   });
   for (const mode of ['register', 'login'] as const)
@@ -86,7 +86,8 @@ export async function buildApp(options: {
         const data = credentials.safeParse(req.body);
         if (!data.success)
           return reply.code(400).send({ message: '账号需3–32位字母数字下划线，密码需10–64位' });
-        if (!data.data.clientQiEconomyRulesVersion && await service.qiRulesDue(now()))
+        const requestTime = now();
+        if (!data.data.clientQiEconomyRulesVersion && await service.qiRulesDue(requestTime))
           return reply.code(426).send({ qiEconomyCapability: QI_ECONOMY_RULES_VERSION, message: '需要更新客户端后才能使用新灵气规则' });
         const { username, password } = data.data;
         let user;
@@ -94,7 +95,7 @@ export async function buildApp(options: {
           user = await options.storage.createUser(
             username,
             await hash(password, 12),
-            await service.createInitialSave(now()),
+            await service.createInitialSave(requestTime),
           );
           if (!user) return reply.code(409).send({ message: '账号不可用' });
         } else {

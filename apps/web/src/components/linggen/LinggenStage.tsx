@@ -58,7 +58,15 @@ export function OverviewSummaries({player,onArray,onResonance}: {player:PlayerSt
       <img src="/assets/ui/spirit_gathering_array.webp" alt="" />
       <div><h3>聚灵法阵 · 第 <b>{player.spiritArrayLevel}</b> 重</h3>
         <p>每 5 秒等值 +{number.format(array.rate*5)} 灵气</p>
-        <Pool player={player}/><small>{array.full?'灵气充盈 · 已达储量上限':`${formatGameNumber(player.spiritQi)} / ${formatGameNumber(array.current.poolCapacity)}`}</small>
+        <Pool player={player}/>
+        {array.array ? <>
+          <small>基础 {number.format(player.spiritQi)} / {number.format(array.current.poolCapacity)}</small>
+          <small>{array.reserveUnlocked
+            ? `灵池 ${number.format(array.reserve)} / ${number.format(array.reserveCapacity)}`
+            : `灵池第 ${QI_ECONOMY.pool.unlockLevel} 重开启`}</small>
+          {array.baseFull && <small>{array.storageTitle}</small>}
+        </> : <small>{array.baseFull ? '灵气充盈 · 已达储量上限'
+          : `${formatGameNumber(player.spiritQi)} / ${formatGameNumber(array.current.poolCapacity)}`}</small>}
       </div>
       <button type="button" className="lg-link" data-lg-return="array" onClick={onArray}>查看聚灵阵 ›</button>
     </section>
@@ -83,19 +91,20 @@ export function ArrayStage({player}: {player:PlayerState}) {
   const array=arrayPlan(player);
   return <div className="lg-array-art">
     <img src="/assets/ui/spirit_gathering_array.webp" alt="聚灵法阵台座" />
-    <div className="lg-array-storage"><h3>{array.full?'已达储量上限':'灵气汇聚中'}</h3>
+    <div className="lg-array-storage"><h3>{array.storageTitle}</h3>
       <p><span>{array.array ? '基础灵气' : '灵气储量'}</span><strong>{number.format(player.spiritQi)} / {number.format(array.current.poolCapacity)}</strong></p>
       <Pool player={player}/>
-      {array.array && (array.array.reserveCapacity ? <>
-        <p><span>灵池储备</span><strong>{number.format(player.qiEconomy!.reserve)} / {number.format(array.array.reserveCapacity)}</strong></p>
-        <div className="lg-pool" role="progressbar" aria-label="灵池储备" aria-valuenow={player.qiEconomy!.reserve}
-          aria-valuemin={0} aria-valuemax={array.array.reserveCapacity}>
-          <i style={{width:`${player.qiEconomy!.reserve / array.array.reserveCapacity * 100}%`}} />
+      {array.array && (array.reserveUnlocked ? <>
+        <p><span>灵池储备</span><strong>{number.format(array.reserve)} / {number.format(array.reserveCapacity)}</strong></p>
+        <div className="lg-pool" role="progressbar" aria-label="灵池储备" aria-valuenow={array.reserve}
+          aria-valuemin={0} aria-valuemax={array.reserveCapacity}>
+          <i style={{width:`${array.reserve / array.reserveCapacity * 100}%`}} />
         </div>
       </> : <p>第 {QI_ECONOMY.pool.unlockLevel} 重开启灵池</p>)}
-      {array.array && <p>{array.full && (player.qiEconomy!.reserve >= array.array.reserveCapacity
-        ? '容量已满，后续溢出会损失。' : '基础池已满，后续溢出流入灵池。')}
-        {' '}累计损失 {BigInt(player.qiEconomy!.lost).toLocaleString('zh-CN')} 灵气</p>}
+      {array.array && <>
+        <p>{array.storageHint}</p>
+        <p>累计损失 {BigInt(player.qiEconomy!.lost).toLocaleString('zh-CN')} 灵气</p>
+      </>}
       <p>聚灵产能 每 5 秒等值 +{number.format(array.rate*5)} 灵气{array.factor!==1 && (array.array
         ? ` · 衰朽，健康时每 5 秒 +${number.format(array.current.qiPerSecond * 5)}`
         : ` · 衰朽有效 ${number.format(array.rate)}/秒，基础 ${array.current.qiPerSecond}/秒`)}</p>

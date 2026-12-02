@@ -72,49 +72,32 @@ export class SyncService {
     if (qi !== undefined && (!Number.isSafeInteger(qi) || qi < (rules ?? 0)))
       throw new Error('Invalid Qi economy effective instant');
   }
-  private activatedAt: number | null = null;
-  private async activeCutover(now: number) {
-    if (this.activatedAt !== null) return this.activatedAt;
-    const planned = this.cultivation.effectiveAt;
-    const candidate = planned !== undefined && now >= planned ? planned : undefined;
-    const stored = await this.db.cultivationEffectiveAt(candidate);
-    // Another server may have activated while this lookup was in flight.
-    if (stored !== null) this.activatedAt = stored;
-    return this.activatedAt;
-  }
-  private activatedRulesAt: number | null = null;
-  private async activeRulesCutover(now: number, economicAt: number | null) {
-    if (this.activatedRulesAt !== null) return this.activatedRulesAt;
-    const planned = this.cultivation.rulesEffectiveAt;
-    if (planned !== undefined && economicAt !== null && planned < economicAt)
-      throw new Error('Cultivation rules cutover precedes the registered numeric cutover');
-    const candidate = planned !== undefined && economicAt !== null && now >= planned ? planned : undefined;
-    const stored = await this.db.cultivationEffectiveAt(candidate, 4);
-    if (stored !== null) {
-      if (economicAt === null || stored < economicAt) throw new Error('Invalid registered rules cutover');
-      this.activatedRulesAt = stored;
-    }
-    return this.activatedRulesAt;
-  }
-  private activatedQiAt: number | null = null;
-  private async activeQiCutover(now: number, rulesAt: number | null) {
-    if (this.activatedQiAt !== null) return this.activatedQiAt;
-    const proposed = this.cultivation.qiEffectiveAt;
-    const candidate = proposed !== undefined && now >= proposed && rulesAt !== null ? proposed : undefined;
-    const stored = await this.db.cultivationEffectiveAt(candidate, 5);
-    if (stored !== null && (rulesAt === null || stored < rulesAt))
-      throw new Error('Qi economy cutover precedes cultivation rules V2');
-    this.activatedQiAt = stored;
-    return stored;
+  private readonly registeredCutovers = new Map<3 | 4 | 5, number>();
+
+  private async resolveCutovers(now: number, register: boolean) {
+    const resolve = async (id: 3 | 4 | 5, planned?: number, prerequisite: number | null = 0) => {
+      if (prerequisite === null) return null;
+      const candidate = planned !== undefined && planned >= prerequisite && now >= planned ? planned : undefined;
+      const existing = this.registeredCutovers.get(id) ?? await this.db.cultivationEffectiveAt(undefined, id);
+      const stored = existing ?? (register && candidate !== undefined
+        ? await this.db.cultivationEffectiveAt(candidate, id)
+        : null);
+      if (stored !== null) {
+        if (stored < prerequisite) throw new Error('Invalid registered cutover order');
+        this.registeredCutovers.set(id, stored);
+      }
+      return stored ?? candidate ?? null;
+    };
+    const economicAt = await resolve(3, this.cultivation.effectiveAt);
+    const rulesAt = await resolve(4, this.cultivation.rulesEffectiveAt, economicAt);
+    const qiAt = await resolve(5, this.cultivation.qiEffectiveAt, rulesAt);
+    return {economicAt, rulesAt, qiAt};
   }
   async qiRulesDue(now: number) {
-    const planned = this.cultivation.qiEffectiveAt;
-    return (planned !== undefined && now >= planned) || (await this.db.cultivationEffectiveAt(undefined, 5)) !== null;
+    return (await this.resolveCutovers(now, false)).qiAt !== null;
   }
   async createInitialSave(now: number) {
-    const economicAt = await this.activeCutover(now);
-    const rulesAt = await this.activeRulesCutover(now, economicAt);
-    const qiAt = await this.activeQiCutover(now, rulesAt);
+    const {economicAt, rulesAt, qiAt} = await this.resolveCutovers(now, true);
     return initialSave(now, economicAt ?? undefined, rulesAt ?? undefined, qiAt ?? undefined);
   }
   async sync(userId: string, body: unknown): Promise<{ status: number; body: g.SyncResponse }> {
@@ -156,11 +139,11 @@ export class SyncService {
       } catch {
         throw unreadableSave();
       }
+      const requestTime = this.clock();
+      if (claimedQi !== g.QI_ECONOMY_RULES_VERSION && await this.qiRulesDue(requestTime))
+        return {status:426, body:publicSave(before, before.lastSyncAt, '需要更新客户端后才能使用新灵气规则')};
+      const {economicAt: effectiveAt, rulesAt, qiAt} = await this.resolveCutovers(requestTime, true);
       const validated = prepared.state,
-        requestTime = this.clock(),
-        effectiveAt = await this.activeCutover(requestTime),
-        rulesAt = await this.activeRulesCutover(requestTime, effectiveAt),
-        qiAt = await this.activeQiCutover(requestTime, rulesAt),
         economicRulesVersion = rulesAt !== null || before.state.cultivationRulesVersion === 2 ? 2 : undefined,
         now = Math.max(requestTime, before.lastSyncAt, effectiveAt ?? 0, rulesAt ?? 0, qiAt ?? 0),
         economicVersion = effectiveAt !== null || before.state.numericVersion === 3 ? 3 : 2;
@@ -193,23 +176,26 @@ export class SyncService {
             code: i.code,
           })),
         });
-      if (parsed.data.baseVersion !== before.version) {
-        // The previous response may have been lost after the CAS committed.
-        // Match the single quoted action, the account and the committed version.
-        const [action] = parsed.data.actions;
-        if (qiActive && parsed.data.actions.length === 1 && parsed.data.baseVersion + 1 === before.version &&
-            g.hasQiActionQuote(action)) {
-          const receipts = await this.db.committedActions(userId, before.version);
-          if (receipts.length === 1 && isDeepStrictEqual(receipts[0].action, action))
+      const { baseVersion, actions, qiRequestId } = parsed.data;
+      const quoted = qiActive && actions.some(g.hasQiActionQuote);
+      if (baseVersion !== before.version) {
+        // The requested base version identifies the exact write. Search that
+        // version even when another device has since advanced the live save.
+        const commitVersion = baseVersion + 1;
+        if (quoted && commitVersion <= before.version) {
+          const receipts = await this.db.committedActions(userId, commitVersion);
+          if (receipts.length === actions.length && receipts.every((receipt, index) =>
+            receipt.qiRequestId === qiRequestId && isDeepStrictEqual(receipt.action, actions[index])))
             return { status: 200, body: {
               ...publicSave(before, before.lastSyncAt, undefined, economicVersion, economicRulesVersion),
-              actionResults: [receipts[0].result],
+              qiActionCommit: {version:commitVersion, requestId:qiRequestId},
+              actionResults: receipts.map(receipt => receipt.result),
             } };
         }
         return {
           status: 409,
           body: { ...publicSave(before, before.lastSyncAt, '存档版本已更新，请确认最新进度', economicVersion, economicRulesVersion),
-            qiEconomyRulesVersion: qiActive ? 1 : undefined },
+            qiEconomyRulesVersion: qiActive ? 1 : undefined, ...(quoted && {qiQuoteRefresh:true}) },
         };
       }
       const transitioning = economicVersion === 3 && before.state.numericVersion !== 3;
@@ -275,7 +261,10 @@ export class SyncService {
             ['stale_qi_quote', 'insufficient_capacity', 'invalid_withdrawal', 'pool_locked',
               'insufficient_qi', 'skill_spirit_pool_required', 'insufficient_materials', 'realm_cap',
               'world_cap', 'max_stage', 'untested'].includes(result.reason ?? ''))
-          return { status: 409, body: publicSave(before, before.lastSyncAt, '操作条件已变化，请重新读取报价', economicVersion, economicRulesVersion) };
+          return { status: 409, body: {
+            ...publicSave(before, before.lastSyncAt, '操作条件已变化，请重新读取报价', economicVersion, economicRulesVersion),
+            ...(quoted && {qiQuoteRefresh:true}),
+          } };
         if (!result.ok || !g.validPlayerSaveState(result.nextState))
           return reject('illegal_action', {
             index,
@@ -283,7 +272,7 @@ export class SyncService {
             reason: result.reason ?? 'invalid_result',
           });
         state = result.nextState;
-        logs.push({ action, nonce, result: result.detail ?? null });
+        logs.push({ action, nonce, result: result.detail ?? null, ...(quoted && qiRequestId && {qiRequestId}) });
       }
       state.version = before.version + 1;
       state.lastSyncAt = Math.floor(now / 1000);
@@ -303,11 +292,14 @@ export class SyncService {
             ? 'daily'
             : null;
       if (!(await this.db.commit(before.version, next, logs, snapshot, transitioning ? backup : undefined,
-        transitioningRules ? backup : undefined, sourceSnapshotHash ? { ...backup, sourceSnapshotHash } : undefined, transitioningQi ? backup : undefined)))
+        transitioningRules ? backup : undefined, sourceSnapshotHash ? { ...backup, sourceSnapshotHash } : undefined, transitioningQi ? backup : undefined))) {
+        // Keep a potentially committed request retryable until its audit record can be checked.
+        const latest = await this.db.getSave(userId);
         return {
-          status: 409,
-          body: publicSave(await this.db.getSave(userId), this.clock(), '存档版本已更新', economicVersion),
+          status: quoted ? 423 : 409,
+          body: publicSave(latest, latest.lastSyncAt, '存档版本已更新', economicVersion, economicRulesVersion),
         };
+      }
       return {
         status: 200,
         body: {
@@ -325,6 +317,7 @@ export class SyncService {
             ...tick.summary, capped: totalLegacyMs > g.TIME.maxOfflineSeconds * 1000,
           },
           actionResults: logs.map((l) => l.result),
+          ...(quoted && {qiActionCommit:{version:next.version,requestId:qiRequestId}}),
         },
       };
     } finally {

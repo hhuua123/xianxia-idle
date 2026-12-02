@@ -129,6 +129,10 @@ test('375×812: 48 小时出关纪要分列基础、灵池、损失',async({page
   await expect(ledger).toContainText('基础灵气入账');
   await expect(ledger).toContainText('灵池储备入账');
   await expect(ledger).toContainText('灵气溢出损失');
+  await expect(ledger.getByText('灵气结算时间',{exact:true}).locator('..')).toContainText('48 小时');
+  await expect(ledger.getByText('修为结算时间',{exact:true}).locator('..')).toContainText('48 小时');
+  await expect(ledger.getByText('洞府、奇遇及差事计收益时间',{exact:true}).locator('..')).toContainText('24 小时');
+  await expect(ledger).not.toContainText('其他资源');
   await expect.poll(async()=>(await saved(page)).qiEconomy.lost).toBe('1110400');
   await capture(page,'08_offline_375x812');
   await ledger.getByRole('button',{name:'关闭'}).click();
@@ -137,4 +141,70 @@ test('375×812: 48 小时出关纪要分列基础、灵池、损失',async({page
   await expect(page.getByRole('progressbar',{name:'灵池储备'})).toHaveAttribute('aria-valuenow','1500000');
   await expect(page.getByText('累计损失 1,110,400 灵气',{exact:false})).toBeVisible();
   await capture(page,'09_full_pool_375x812');
+});
+
+test('阵19、20与双满分别展示收集去向和实际损失',async({browser})=>{
+  for (const [level, reserveBefore, loss, title] of [
+    [19,0,'0','基础池已满，灵池尚未开启'],
+    [20,0,'0','基础池已满，灵池继续收集'],
+    [20,75000,'0','基础池与灵池已满'],
+  ] as const) {
+    const context=await browser.newContext({viewport:{width:375,height:812},reducedMotion:'reduce'});
+    try {
+      const page=await context.newPage();
+      const player=qiBrowserFixtures().reserve.player;
+      const shared=await import('@xianxia/shared');
+      const g=('default' in shared ? shared.default : shared) as typeof shared;
+      const array=g.getQiArrayLevel(level);
+      player.spiritArrayLevel=level;
+      player.spiritQi=array.baseCapacity;
+      player.qiEconomy!.reserve=reserveBefore;
+      player.qiEconomy!.lost=loss;
+      await page.clock.install({time:qiFixtureClock-1000});
+      await page.clock.pauseAt(qiFixtureClock);
+      await page.addInitScript(({player,key})=>localStorage.setItem(key,JSON.stringify({
+        schemaVersion:9, player, revision:1, devNonce:1, pendingMs:0, savedAtMs:Date.now(),
+      })),{player,key:primary});
+      await page.goto('/');
+      await toggleTheme(page);
+      await navigateTo(page,'灵根');
+      await expect(page.getByText(title,{exact:true})).toBeVisible();
+      await capture(page,'r5-overview-'+level+'-'+reserveBefore);
+      await button(page,'查看聚灵阵 ›').click();
+      await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
+      await expect(page.getByText('累计损失 0 灵气')).toBeVisible();
+      await page.clock.runFor(5000);
+      if (level===20 && reserveBefore===0) {
+        await expect(page.getByRole('progressbar',{name:'灵池储备'})).toHaveAttribute('aria-valuenow','15');
+        await expect(page.getByText('累计损失 0 灵气')).toBeVisible();
+      } else {
+        await expect(page.getByText(/累计损失 (14|15) 灵气/)).toBeVisible();
+      }
+      await capture(page,'r5-detail-'+level+'-'+reserveBefore);
+    } finally {await context.close();}
+  }
+});
+
+test('跨灵气切点的出关纪要分列两段与实际受限渠道', async({page})=>{
+  const configured=Date.parse(process.env.VITE_QI_ECONOMY_EFFECTIVE_AT ?? '');
+  test.skip(!Number.isSafeInteger(configured),'需配置冻结预览的灵气切点');
+  const player=qiBrowserFixtures().offline.player;
+  delete player.qiEconomyRulesVersion;
+  delete player.qiEconomy;
+  player.spiritArrayLevel=1;
+  const hour=3600000;
+  await page.setViewportSize({width:1280,height:800});
+  await page.clock.install({time:configured+42*hour-1000});
+  await page.clock.pauseAt(configured+42*hour);
+  await page.addInitScript(({player,key,at})=>localStorage.setItem(key,JSON.stringify({
+    schemaVersion:8,player,revision:1,devNonce:1,pendingMs:0,savedAtMs:at,
+  })),{player,key:primary,at:configured-6*hour});
+  await page.goto('/');
+  const ledger=page.getByRole('dialog',{name:'出关纪要'});
+  await expect(ledger.getByText('修为结算时间',{exact:true}).locator('..')).toContainText('48 小时');
+  await expect(ledger.getByText('切版后灵气结算时间',{exact:true}).locator('..')).toContainText('42 小时');
+  await expect(ledger.getByText('切版前灵气计收益时间',{exact:true}).locator('..')).toContainText('6 小时');
+  await expect(ledger.getByText('洞府、奇遇及差事计收益时间',{exact:true}).locator('..')).toContainText('24 小时');
+  await expect(ledger).not.toContainText('其他资源');
+  await capture(page,'r6-cross-cutover-1280x800');
 });

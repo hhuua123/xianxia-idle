@@ -30,7 +30,7 @@ describe('灵根只读展示',()=>{
     player.age=player.lifespan.base;
     player.spiritQi=200000;
     const plan=arrayPlan(player);
-    expect(plan).toMatchObject({rate:1,full:true,current:{qiPerSecond:4,poolCapacity:200000},next:{qiPerSecond:8,poolCapacity:400000}});
+    expect(plan).toMatchObject({rate:1,baseFull:true,current:{qiPerSecond:4,poolCapacity:200000},next:{qiPerSecond:8,poolCapacity:400000}});
     expect(plan.missing).toMatchObject([{id:'wood',facility:'forest',missing:1}]);
     expect(Number(materialCount(1))).toBeGreaterThan(0);
     player.spiritArrayLevel=SPIRIT_ARRAY_LEVELS.at(-1)!.level;
