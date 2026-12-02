@@ -87,7 +87,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
         <h3>主修心法</h3>
         <button type="button" className="ns-origin-skill" onClick={() => onSkills(origin ? origin.id : undefined)}>
           <img src="/assets/ui/manual_book.png" alt="" />
-          <span><strong>{origin?.name || '尚未主修'}</strong><small>{origin && `${player.skills.learned[origin.id].level} 重 · 修炼倍率 ×${getOriginCultivationMultiplier(player)} · `}查看功法 ›</small></span>
+          <span><strong>{origin?.name || '尚未主修'}</strong><small>{origin && `${player.skills.learned[origin.id].level} 重 · ${player.numericVersion === 3 ? '战斗属性加成' : `修炼倍率 ×${getOriginCultivationMultiplier(player)}`} · `}查看功法 ›</small></span>
         </button>
       </div>
       <div>

@@ -22,7 +22,7 @@ it('复核只绑定所选字段，无关修为、余额和掉落不改变清单�
   expect(before.ok).toBe(true);
   state = addItem(state, 'gift_armor').nextState;
   state.resources.spiritStone += unitsToMicros(10);
-  state.realm.cultivationMicro += 1;
+  state.realm.cultivationMicro = 1;
   expect(previewEquipmentSale(state, [1,2])).toEqual(before);
   state.inventory[1].locked = true;
   expect(previewEquipmentSale(state, [1,2])).toEqual({ok:false, reason:'item_locked'});

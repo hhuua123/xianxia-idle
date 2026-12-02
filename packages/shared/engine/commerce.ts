@@ -1,3 +1,4 @@
+import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import type { CommerceState, PlayerState } from '../types/player';
 import type { BattleSeed, BattleResult, CombatUnit } from '../types/combat';
 import { COMMERCE_CONFIG } from './commerceConfig';
@@ -115,10 +116,12 @@ export function getCommerceOffer(
   const good = shop?.goods.find((g) => g.itemId === itemId);
   if (!good) return undefined;
   const unlocked = !floor || floor.level <= state.commerce.unlockedFloor;
+  const paused = isInsightPillPaused(state, itemId);
   return {
     ...good,
     unlocked,
-    affordable: unlocked && state.resources.spiritStone >= unitsToMicros(good.price),
+    paused,
+    affordable: !paused && unlocked && state.resources.spiritStone >= unitsToMicros(good.price),
   };
 }
 
@@ -131,6 +134,7 @@ export function buyCommerceItem(
     return rejectAction(state, 'invalid_commerce_state');
   const offer = getCommerceOffer(state, locationOrFloorId, itemId);
   if (!offer) return rejectAction(state, 'unknown_goods');
+  if (offer.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (!offer.unlocked) return rejectAction(state, 'commerce_floor_locked');
   if (!offer.affordable) return rejectAction(state, 'insufficient_currency');
   const added = addItem(state, itemId);

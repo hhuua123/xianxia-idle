@@ -221,10 +221,14 @@ test('晋升内门后可每日讲道，修为与领取记录真实入账', async
   await button(page, '聆听长老讲道').click();
   await expect(button(page, '今日已听讲道')).toBeDisabled();
   const after = await saved(page);
+  const previousMicro = player.realm.cultivationMicro;
+  const currentMicro = after.realm.cultivationMicro;
+  if (typeof previousMicro !== 'number' || typeof currentMicro !== 'number')
+    throw new Error('Legacy preach fixture must use numeric v2 balances');
   const gained =
     (after.realm.layer - player.realm.layer) * expPerLayerMicro(getRealmConfig('qi')) +
-    after.realm.cultivationMicro -
-    player.realm.cultivationMicro;
+    currentMicro -
+    previousMicro;
   expect(gained).toBeGreaterThanOrEqual(20 * CULTIVATION_MICROS_PER_POINT);
   await page.reload();
   await expect(button(page, '今日已听讲道')).toBeDisabled();

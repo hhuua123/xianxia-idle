@@ -115,6 +115,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
     instanceId: instance,
     choiceIndex: int.max(1),
   }),
+  z.strictObject({ kind: z.literal('dismissEncounter'), instanceId: instance }),
   z.strictObject({ kind: z.literal('lockItem'), instanceId: instance }),
   z.strictObject({
     kind: z.literal('sellEquipmentInstances'),
@@ -126,7 +127,9 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 export type ClientAction = z.infer<typeof clientActionSchema>;
+export const CULTIVATION_NUMERIC_VERSION = 3 as const;
 export const syncRequestSchema = z.strictObject({
+  clientNumericVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   baseVersion: z
     .number()
     .int()
@@ -137,6 +140,8 @@ export const syncRequestSchema = z.strictObject({
 export interface SyncResponse {
   version: number;
   serverNow: number;
+  /** Active rules can differ from a legacy snapshot awaiting the first empty migration sync. */
+  economicVersion?: 2 | 3;
   /** 服务端已结算时间保留的毫秒余量；旧响应缺省为0。请求不接受此字段。 */
   pendingMs?: number;
   state: PlayerState;

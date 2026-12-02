@@ -19,6 +19,7 @@ import { getRealmConfig, LONGEVITY_PILLS, BREAKTHROUGH_PILLS } from './config';
 import { isValidRngKeyPart, keyedUniform } from './prng';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 import { useLongevityPill } from './breakthrough';
+import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 export function hasSectWorkshop(state: PlayerState) {
   return (
     !!state.sect.currentSectId &&
@@ -71,6 +72,7 @@ export function getPillCraftPlan(state: PlayerState, recipeId: string, useSectFi
   const recipe = CRAFTING_CONFIG.recipes.find((r) => r.id === recipeId);
   if (!recipe) return undefined;
   const cycle = getWorldCycleStatus(state.age);
+  const paused = isInsightPillPaused(state, recipe.outputItemId);
   const fireEligible = hasSectWorkshop(state),
     successRate =
       recipe.successRate + (useSectFire ? CRAFTING_CONFIG.sectWorkshop.successBonus : 0),
@@ -86,7 +88,9 @@ export function getPillCraftPlan(state: PlayerState, recipeId: string, useSectFi
     fireEligible,
     successRate,
     patternedChance,
+    paused,
     available:
+      !paused &&
       realmMeets(state, recipe.realmId) &&
       (!useSectFire || fireEligible) &&
       recipe.materials.every((m) => getMaterialAmount(state, m.materialId) >= m.quantity),
@@ -109,6 +113,7 @@ export function craftPill(
     return rejectAction(state, 'invalid_crafting_state');
   const plan = getPillCraftPlan(state, recipeId, useSectFire);
   if (!plan) return rejectAction(state, 'unknown_recipe');
+  if (plan.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (!realmMeets(state, plan.recipe.realmId))
     return rejectAction(state, 'recipe_realm_required');
   if (useSectFire && !plan.fireEligible) return rejectAction(state, 'sect_workshop_required');
@@ -286,6 +291,7 @@ export function useCraftedPill(state: PlayerState, instanceId: number) {
   const item = state.inventory.find((i) => i.instanceId === instanceId);
   if (!item || getItemConfig(item.itemId)?.category !== 'pill')
     return rejectAction(state, 'item_missing');
+  if (isInsightPillPaused(state, item.itemId)) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (item.locked) return rejectAction(state, 'item_locked');
   const patterned = item.itemId.endsWith(CRAFTING_CONFIG.patternedSuffix),
     base = patterned

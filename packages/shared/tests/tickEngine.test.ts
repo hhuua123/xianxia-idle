@@ -1,3 +1,4 @@
+import { legacyCultivationAmount } from '../engine/cultivationMoney';
 import { describe, expect, it } from 'vitest';
 import { TIME, getRealmConfig } from '../engine/config';
 import { createInitialPlayerState } from '../engine/state';
@@ -364,7 +365,7 @@ describe('applyTimeTick：满层精确判定与分批一致性（复审 R2）', 
       let gained = 0;
       for (let i = 0; i < 288; i += 1) {
         const tick = applyTimeTick(state, 5);
-        gained += tick.summary.cultivationGainedMicro;
+        gained += legacyCultivationAmount(tick.summary.cultivationGainedMicro);
         state = tick.nextState;
       }
       return { state, gained };
@@ -486,7 +487,7 @@ describe('applyTimeTick：跨阈值的分批与整批结算一致性（复审 R2
     expect(first.summary.cultivationGainedMicro).toBe(1440000 * 576);
     expect(second.summary.cultivationGainedMicro).toBe(2880000 * 576);
     expect(
-      first.summary.cultivationGainedMicro + second.summary.cultivationGainedMicro,
+      legacyCultivationAmount(first.summary.cultivationGainedMicro) + legacyCultivationAmount(second.summary.cultivationGainedMicro),
     ).toBe(whole.summary.cultivationGainedMicro);
     expect(whole.summary.cultivationGainedMicro).toBe(4320000 * 576);
     expect(second.nextState.realm.layer).toBe(whole.nextState.realm.layer); // 4
@@ -506,12 +507,12 @@ describe('applyTimeTick：跨阈值的分批与整批结算一致性（复审 R2
     expect(first.summary.cultivationGainedMicro).toBe(2880000 * 288); // 大限前全额 800 微/秒
     expect(second.summary.cultivationGainedMicro).toBe(720000 * 288); // 大限后衰朽 200 微/秒
     expect(
-      first.summary.cultivationGainedMicro + second.summary.cultivationGainedMicro,
+      legacyCultivationAmount(first.summary.cultivationGainedMicro) + legacyCultivationAmount(second.summary.cultivationGainedMicro),
     ).toBe(
       whole.summary.cultivationGainedMicro, // 3,600,000 微 = 62.5 点
     );
     expect(whole.summary.cultivationGainedMicro).toBe(3600000 * 288);
-    expect(cultivationPoints(whole.summary.cultivationGainedMicro)).toBe(18000);
+    expect(cultivationPoints(legacyCultivationAmount(whole.summary.cultivationGainedMicro))).toBe(18000);
     expect(second.summary.isDecaying).toBe(true);
     expect(whole.summary.isDecaying).toBe(true);
     expect(second.nextState.age).toBe(whole.nextState.age); // 80.5

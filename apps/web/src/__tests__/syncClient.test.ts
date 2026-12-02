@@ -1,7 +1,8 @@
 import { it, expect } from 'vitest';
-import { SyncClient, SESSION_KEY } from '../services/syncClient';
+import { SyncClient, SESSION_KEY, SYNC_QUARANTINE_PREFIX } from '../services/syncClient';
 import {
   createInitialPlayerState,
+  migrateCultivationV3,
   unitsToMicros,
   SYNC_INTERVAL_MS,
   type PlayerState,
@@ -25,7 +26,7 @@ function fixture() {
   let version = 1;
   let responsePendingMs: number | undefined;
   let actionResults: unknown[] = [];
-  let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' = 'ok';
+  let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
     const body = JSON.parse(opts!.body as string);
     requests.push({ url: String(url), body });
@@ -36,6 +37,7 @@ function fixture() {
         version,
       });
     if (mode === 'offline') throw new Error('offline');
+    if (mode === 'update') return Response.json({message:'update'}, {status:426});
     if (mode === 'expired') return Response.json({}, {status:401});
     const state = { ...createInitialPlayerState(), version: ++version };
     if (mode === 'lost') {
@@ -118,7 +120,7 @@ it('低价值操作本地预演+持久队列，手动同步请求只含版本与
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toHaveLength(1);
   await f.client.syncNow();
   const body = f.requests.at(-1)!.body;
-  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion']);
+  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientNumericVersion']);
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([]);
 });
 it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
@@ -186,6 +188,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
   expect(f.requests.at(-1)!.body).toEqual({
     baseVersion: saved.version,
     actions: saved.pendingActions,
+    clientNumericVersion: 3,
   });
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).version).toBeGreaterThan(saved.version);
 });
@@ -376,4 +379,74 @@ it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹�
   expect(f.client.getSnapshot()).toMatchObject({needsReauth:false,artifactFeedPending:null,
     artifactFeedOutcome:{kind:'fed',receipt:feedReceipt},
   });
+});
+
+it('旧浏览器队列先原样备份，只发送空同步获取权威档', async () => {
+  const f = fixture();
+  await f.client.authenticate('login', 'hero', 'password');
+  f.client.queue({kind:'preset',id:'balanced'});
+  const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
+  delete saved.clientNumericVersion;
+  f.memory.set(SESSION_KEY,JSON.stringify(saved));
+  const client = new SyncClient(f.storage,f.fetcher,()=>0,()=>0);
+  client.attach({getPlayer:()=>f.player,apply:()=>{},local:()=>{}});
+  client.restore();
+  await client.syncNow();
+  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3});
+  const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
+  expect(backup && JSON.parse(backup[1])).toEqual({
+    baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,
+  });
+  expect(backup?.[1]).not.toContain('token');
+  expect(client.getSnapshot()).toMatchObject({pending:0,authenticated:true});
+});
+
+it('426 停止自动与人工重试，保留同一版需要核对的待提交操作', async () => {
+  const f = fixture();
+  await f.client.authenticate('login','hero','password');
+  f.client.queue({kind:'preset',id:'balanced'});
+  const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
+  f.setMode('update');
+  await f.client.syncNow();
+  const requests = f.requests.length;
+  expect(f.client.getSnapshot()).toMatchObject({online:true,authenticated:false,needsUpdate:true,pending:1});
+  expect(f.client.queue({kind:'preset',id:'balanced'})).toMatchObject({ok:false});
+  f.setMono(3600000);
+  await f.client.autoSync('heartbeat');
+  await f.client.autoSync('foreground');
+  await f.client.syncNow();
+  expect(f.requests).toHaveLength(requests);
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!)).toMatchObject({
+    needsUpdate:true,version:saved.version,pendingActions:saved.pendingActions,
+  });
+});
+
+it('新客户端切版前排入的旧意图收到切版响应后隔离并只空同步一次', async () => {
+  const f = fixture();
+  const original = createInitialPlayerState();
+  let player = original;
+  let activated = false;
+  const sent: {clientNumericVersion:number;baseVersion:number;actions:unknown[]}[] = [];
+  const upgraded = migrateCultivationV3(original, 1000);
+  const client = new SyncClient(f.storage,async (url, options)=>{
+    if (String(url).includes('/auth/'))
+      return Response.json({token:'fixture',user:{id:'fixture',username:'fixture'},version:1});
+    const req = JSON.parse(options!.body as string) as typeof sent[number];
+    sent.push(req);
+    const status = activated && req.actions.length ? 409 : 200;
+    const v3 = activated && status===200;
+    return Response.json({version: v3 ? 3 : 2,serverNow:1000,economicVersion:activated?3:2,
+      state:v3?upgraded:original,actionResults:[]} satisfies SyncResponse,{status});
+  });
+  client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},local:()=>{}});
+  await client.authenticate('login','fixture','password');
+  client.queue({kind:'preset',id:'balanced'});
+  activated = true;
+  await client.syncNow();
+  expect(sent.map((r)=>r.actions.length)).toEqual([0,1,0]);
+  expect(sent.map((r)=>r.baseVersion)).toEqual([1,2,2]);
+  expect(client.getSnapshot()).toMatchObject({authenticated:true,pending:0,needsUpdate:false});
+  expect(player.numericVersion).toBe(3);
+  const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
+  expect(backup && JSON.parse(backup[1]).actions).toEqual([{kind:'preset',id:'balanced'}]);
 });

@@ -5,6 +5,7 @@ import rateLimit from '@fastify/rate-limit';
 import { hash, compare } from 'bcryptjs';
 import { z } from 'zod';
 import { initialSave, SyncService } from './services/sync';
+import type { CultivationPolicy } from './services/cultivationPolicy';
 import type { Storage, SyncLock } from './services/storage';
 import type Redis from 'ioredis';
 const credentials = z.strictObject({
@@ -30,6 +31,7 @@ export async function buildApp(options: {
   logger?: boolean;
   corsOrigins?: string[];
   trustProxy?: number;
+  cultivation?: CultivationPolicy;
 }) {
   if (options.jwtSecret.length < 32)
     throw new Error('JWT_SECRET must contain at least 32 characters');
@@ -114,7 +116,7 @@ export async function buildApp(options: {
     const u = await options.storage.getUser((req.user as { sub: string }).sub);
     return { user: { id: u!.id, username: u!.username } };
   });
-  const service = new SyncService(options.storage, options.locks, now);
+  const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   app.post('/api/sync', { preHandler: authenticate }, async (req, reply) => {
     const r = await service.sync((req.user as { sub: string }).sub, req.body);
     return reply.code(r.status).send(r.body);

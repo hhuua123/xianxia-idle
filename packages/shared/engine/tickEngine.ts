@@ -2,52 +2,45 @@ import { migrateNumericState, CULTIVATION_WORK_SCALE } from './numeric';
 import { grantCultivation, getCultivationStorageCap } from './cultivation';
 import { getWorldCycleStatus, CYCLE_CONFIG, gameAgeSeconds } from './cycleConfig';
 /**
- * 确定性时间推演引擎（tickEngine，复审整改 R2-续：整数秒时间契约）。
- *
- * 前端基于 lastSyncServerTime 本地调用它做视觉推演，
- * 服务端在 POST /api/sync 时用权威 deltaSec 调用它做最终结算——
- * 两端复用同一纯函数，保证数值零漂移。
- *
- * 红线：无副作用、无 Math.random、无 Date.now、无 DOM/Node 依赖。
- *
- * ## 时间精度契约（见 engine/precision.ts）
- *
- * - deltaSeconds 只接受**非负整数秒**：小数秒入参一律在入口抛错拒绝，
- *   绝不逐次截断/四舍五入/静默丢弃（否则 60 次 1/60 秒与 1 次 1 秒
- *   会得到不同的破境资格）；
- * - 调用方时间源统一定义为**非负整数毫秒**（Date.now() / 服务端时间戳
- *   的天然单位）：零碎毫秒经 accumulateWholeSeconds 累计，整秒由累计
- *   总毫秒的整数除法一次性派生，全程无浮点重复加法、无累计漂移；
- * - 修为每满 5 秒结算一次整点，未满轮的时间与加权努力独立保留，
- *   每轮向下取整；任何整数分批（288×5 秒 vs 1×1440 秒等）结果一致；
- * - 分段边界以「相对起点的秒偏移」表达，收益不经过绝对年龄相减。
+ * Deterministic cultivation and economy time. Historical saves use the frozen
+ * whole-second engine. V3 uses exact milliseconds and a separate resource window.
  */
-
 import { getOriginCultivationMultiplier } from './stats';
 import { advanceEncounters } from './encounter';
-import { DECAY, INJURY, TIME, getRealmConfig } from './config';
+import { DECAY, INJURY, TIME, getLegacyRealmConfig } from './config';
 import { settleCaveProduction } from './cave';
 import { settleSectDutyTick } from './sectDuty';
 import { expPerLayerMicro, CULTIVATION_MICROS_PER_POINT } from './precision';
 import { getSpiritArrayLevel } from './spiritRoot';
 import { clonePlayerState } from './state';
+import { legacyCultivationAmount, parseCultivationAmount } from './cultivationMoney';
+import { getCultivationLayer } from './cultivationCurve';
+import {
+  advanceCultivationLayersV3, advanceCultivationV3, cultivationAgeMs, getLegacyCultivationWeight,
+  getV3RateMicro, migrateCultivationV3,
+} from './cultivationV3';
 import type { PlayerState, ResourceId } from '../types/player';
 
 /** 供《出关纪要》卡片展示的单次闭关结算摘要 */
 export interface TickSummary {
-  /** 实际结算的现实秒数（已按 24 小时离线上限封顶） */
+  /** 已结算现实秒数。仅旧规则前缀受 24 小时封顶。 */
   appliedSeconds: number;
   newEncounterCount: number;
   lifespanConsumedYears: number;
   lifespanRemainingYears: number;
-  /** 入参秒数是否超出离线上限被截断 */
+  /** 非修为渠道的单次外部结算窗口是否有截断。 */
   capped: boolean;
   /** 本次闭关经过的游戏年数 */
   closedYears: number;
-  /** 本次结算新增修为（定点整数，单位：微修为；展示换算用 cultivationPoints） */
-  cultivationGainedMicro: number;
+  /** V3 实际自然入账为精确微单位字符串；旧规则保留整数。 */
+  cultivationGainedMicro: number | string;
   /** 扣除末层封存溢出后的实际入账（出关纪要使用） */
-  cultivationAppliedMicro: number;
+  cultivationAppliedMicro: number | string;
+  cultivationSpentMicro?: string;
+  cultivationBalanceMicro?: string;
+  cultivationElapsedMs?: number;
+  legacyCultivationElapsedMs?: number;
+  nonCultivationElapsedMs?: number;
   /** 自动突破的小层数 */
   layersAdvanced: number;
   /** 结算后是否处于衰朽压制（寿元大限将至） */
@@ -71,18 +64,16 @@ export interface TickResult {
   summary: TickSummary;
 }
 
-/**
- * 应用一段现实时间，推演修为、年龄、重伤与寿元变化。
- *
- * - deltaSeconds 必须为**非负整数**（时间精度契约）：NaN / ±Infinity /
- *   小数秒一律抛错拒绝；不足一秒的时间由调用方经 accumulateWholeSeconds
- *   累计攒满整秒后传入；
- * - 强制封顶 24 小时（86400 秒 = 12 游戏年），有限负整数按 0 处理；
- * - 修为效率分段结算：重伤痊愈与寿元大限可能发生在闭关中途；
- * - 小层满修为自动无损晋升；末层满后封存，等待手动破境/渡劫；
- * - 寿元耗尽不删档：进入衰朽压制，修为获取效率大幅折扣。
- */
+/** Integer-second compatibility entry. V3 callers with exact clocks use applyCultivationTime. */
 export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickResult {
+  if (state.numericVersion === 3) {
+    if (!Number.isSafeInteger(deltaSeconds)) throw new Error('Tick duration must be integer seconds');
+    return applyCultivationTime(state, Math.max(0, deltaSeconds) * 1000);
+  }
+  return applyLegacyTimeTick(state, deltaSeconds, true);
+}
+
+function applyLegacyTimeTick(state: PlayerState, deltaSeconds: number, settleDuty: boolean): TickResult {
   if (!Number.isFinite(deltaSeconds)) {
     throw new Error(
       '[tickEngine] deltaSeconds 必须为有限实数，拒绝 NaN / Infinity 入参以免污染存档',
@@ -101,7 +92,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   const closedYears = appliedSeconds / TIME.realSecondsPerGameYear;
 
   let next = clonePlayerState(state);
-  const realmConfig = getRealmConfig(state.realm.realmId);
+  const realmConfig = getLegacyRealmConfig(state.realm.realmId);
 
   const startAge = state.age;
   const totalLifespanCap = state.lifespan.base + state.lifespan.bonusYears;
@@ -151,17 +142,8 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
     if (to <= from) continue;
     const injured = state.injury.active && from < healOffsetSeconds;
     const decaying = from >= capOffsetSeconds;
-    const multiplier =
-      (getWorldCycleStatus((cycleStartSeconds + from) / TIME.realSecondsPerGameYear).type ===
-      'spirit_tide'
-        ? CYCLE_CONFIG.spiritTideMultiplier
-        : 1) *
-      getOriginCultivationMultiplier(state) *
-      (from < buffEnd ? state.cultivationBuff!.efficiencyRate : 1) *
-      (injured ? INJURY.cultivationEfficiencyRate : 1) *
-      (decaying ? DECAY.cultivationEfficiencyRate : 1);
-    const weight = Math.floor(
-      realmConfig.cultivationPerRound * Math.round(multiplier * CULTIVATION_WORK_SCALE),
+    const weight = getLegacyCultivationWeight(
+      state, injured, decaying, (cycleStartSeconds + from) / TIME.realSecondsPerGameYear, from < buffEnd,
     );
     let seconds = to - from;
     while (seconds > 0) {
@@ -217,7 +199,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   const cultivationAppliedMicro = granted.cultivationGainedMicro;
   const hitLayerCap =
     next.realm.layer === realmConfig.layersPerPeriod &&
-    next.realm.cultivationMicro >= expPerLayerMicro(realmConfig);
+    legacyCultivationAmount(next.realm.cultivationMicro) >= expPerLayerMicro(realmConfig);
 
   // —— 聚灵阵产灵气：封顶灵气池上限，满池溢出封存（与末层修为同一封存策略） ——
   const qiPoolCapacity = arrayConfig.poolCapacity;
@@ -231,7 +213,7 @@ export function applyTimeTick(state: PlayerState, deltaSeconds: number): TickRes
   next.resources = caveSettlement.resourcesAfter;
   next.caveHalted = caveSettlement.halted;
 
-  next = settleSectDutyTick(next, appliedSeconds);
+  if (settleDuty) next = settleSectDutyTick(next, appliedSeconds);
   const encounterTick = advanceEncounters(next, appliedSeconds);
   const newEncounterCount = encounterTick.added;
   next.encounter = encounterTick.encounter;
@@ -319,9 +301,11 @@ export function accumulateWholeSeconds(
 
 /** Integer steady-state award for one round, using the same efficiency factors as settlement. */
 export function getCultivationPerRound(state: PlayerState): number {
+  if (state.numericVersion === 3) return Number(getV3RateMicro(state, getCultivationLayer(state.realm).basePerRoundPoints)) /
+    CULTIVATION_MICROS_PER_POINT;
   if (
-    state.realm.layer === getRealmConfig(state.realm.realmId).layersPerPeriod &&
-    state.realm.cultivationMicro >= getCultivationStorageCap(state)
+    state.realm.layer === getLegacyRealmConfig(state.realm.realmId).layersPerPeriod &&
+    legacyCultivationAmount(state.realm.cultivationMicro) >= getCultivationStorageCap(state)
   )
     return 0;
   const multiplier =
@@ -337,8 +321,138 @@ export function getCultivationPerRound(state: PlayerState): number {
       ? CYCLE_CONFIG.spiritTideMultiplier
       : 1);
   return Math.floor(
-    (getRealmConfig(state.realm.realmId).cultivationPerRound *
+    (getLegacyRealmConfig(state.realm.realmId).cultivationPerRound *
       Math.round(multiplier * CULTIVATION_WORK_SCALE)) /
       CULTIVATION_WORK_SCALE,
   );
+}
+
+const ECONOMY_WINDOW_MS = TIME.maxOfflineSeconds * 1000;
+
+/** V3 time is complete; only the first external window earns non-cultivation resources. */
+export function applyCultivationTime(state: PlayerState, elapsedMs: number, eligibleMs?: number): TickResult {
+  return applyV3Time(state, elapsedMs, eligibleMs, true);
+}
+
+function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number | undefined, settleDuty: boolean): TickResult {
+  const rawWindow = eligibleMs ?? elapsedMs;
+  if (!Number.isSafeInteger(elapsedMs) || elapsedMs < 0 ||
+      !Number.isSafeInteger(rawWindow) || rawWindow < 0 || rawWindow > elapsedMs)
+    throw new Error('Invalid cultivation settlement interval');
+  const pending = state.cultivationV3?.nonCultivationPendingMs ?? 0;
+  const windowMs = Math.min(rawWindow, ECONOMY_WINDOW_MS - pending);
+  const economySeconds = Math.floor((windowMs + pending) / 1000);
+  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent } = advanceCultivationV3(state, elapsedMs);
+
+  // During the eligible interval the age axis is still the interval's start, not the long-offline endpoint.
+  const economyStart = cultivationAgeMs(state.age) - pending;
+  const capAge = state.lifespan.base + state.lifespan.bonusYears;
+  const economyMs = economySeconds * 1000;
+  const healthyMs = Math.min(economyMs, Math.max(0, cultivationAgeMs(capAge) - economyStart));
+  const array = getSpiritArrayLevel(state.spiritArrayLevel);
+  const qiTotal = state.spiritQi + Math.round(healthyMs * array.qiPerSecond / 1000) +
+    Math.round((economyMs - healthyMs) * array.qiPerSecond * DECAY.cultivationEfficiencyRate / 1000);
+  next.spiritQi = Math.min(qiTotal, array.poolCapacity);
+  const cave = settleCaveProduction(state, economySeconds);
+  next.resources = cave.resourcesAfter;
+  next.caveHalted = cave.halted;
+  const encounters = advanceEncounters(next, economySeconds);
+  next.encounter = encounters.encounter;
+  next.cultivationV3!.nonCultivationPendingMs = windowMs === elapsedMs
+    ? (windowMs + pending) % 1000 : 0;
+  const progress = getCultivationProgress(next);
+  const closedYears = elapsedMs / (1000 * TIME.realSecondsPerGameYear);
+  return {
+    nextState: settleDuty ? settleSectDutyTick(next, economySeconds) : next,
+    summary: {
+      appliedSeconds: elapsedMs / 1000, newEncounterCount: encounters.added,
+      lifespanConsumedYears: closedYears, lifespanRemainingYears: Math.max(0, capAge - next.age),
+      capped: windowMs < elapsedMs, closedYears, cultivationGainedMicro: gained,
+      cultivationAppliedMicro: gained, cultivationSpentMicro: spent,
+      cultivationBalanceMicro: progress.balanceMicro, cultivationElapsedMs: elapsedMs,
+      nonCultivationElapsedMs: economySeconds * 1000, layersAdvanced,
+      isDecaying, healedInjury, hitLayerCap: progress.manual !== null && progress.ready,
+      qiGained: next.spiritQi - state.spiritQi, qiCapped: qiTotal > array.poolCapacity,
+      caveHalted: cave.halted, resourcesGainedMicro: cave.gainedMicro,
+    },
+  };
+}
+
+export function settleCultivationCutover(
+  state: PlayerState, elapsedMs: number, legacyPrefixMs: number, pendingMs: number, effectiveAt: number,
+): TickResult {
+  if (state.numericVersion === 3) return applyCultivationTime(state, elapsedMs);
+  if (!Number.isSafeInteger(elapsedMs) || !Number.isSafeInteger(legacyPrefixMs) ||
+      legacyPrefixMs < 0 || legacyPrefixMs > elapsedMs)
+    throw new Error('Invalid cutover interval');
+  const split = accumulateWholeSeconds(pendingMs, legacyPrefixMs);
+  if (pendingMs >= 1000) throw new Error('Invalid legacy time remainder');
+  const oldSeconds = Math.min(split.wholeSeconds, TIME.maxOfflineSeconds);
+  const oldTailMs = oldSeconds < TIME.maxOfflineSeconds ? split.pendingMilliseconds : 0;
+  const legacy = oldSeconds ? applyLegacyTimeTick(state, oldSeconds, false) : null;
+  const migrated = migrateCultivationV3(legacy?.nextState ?? state, effectiveAt, oldTailMs);
+  if (legacy && state.numericVersion !== 2) {
+    migrated.cultivationV3!.migration.fromVersion = 1;
+    migrated.cultivationV3!.migration.sourceV1BalanceMicro = String(legacyCultivationAmount(state.realm.cultivationMicro));
+  }
+  const openingLayers = advanceCultivationLayersV3(migrated);
+  const openingSpend = BigInt(migrated.cultivationV3!.ledger.spentMicro);
+  const suffix = elapsedMs - legacyPrefixMs;
+  const newEligibleMs = Math.min(suffix, ECONOMY_WINDOW_MS - oldSeconds * 1000 - oldTailMs);
+  const current = applyV3Time(migrated, suffix, newEligibleMs, false);
+  current.nextState = settleSectDutyTick(current.nextState,
+    oldSeconds + current.summary.nonCultivationElapsedMs! / 1000);
+  current.summary.layersAdvanced += openingLayers;
+  current.summary.cultivationSpentMicro = (BigInt(current.summary.cultivationSpentMicro!) + openingSpend).toString();
+  const legacyAppliedMs = oldSeconds * 1000 + oldTailMs;
+  current.summary.legacyCultivationElapsedMs = legacyAppliedMs;
+  const closedYears = current.summary.closedYears + legacyAppliedMs / (1000 * TIME.realSecondsPerGameYear);
+  current.summary.appliedSeconds += legacyAppliedMs / 1000;
+  current.summary.lifespanConsumedYears = closedYears;
+  current.summary.closedYears = closedYears;
+  current.summary.capped = elapsedMs > ECONOMY_WINDOW_MS - pendingMs;
+  if (!legacy) return current;
+  const oldSummary = legacy.summary;
+  const summary = current.summary;
+  return {
+    nextState: current.nextState,
+    summary: {
+      ...summary,
+      newEncounterCount: oldSummary.newEncounterCount + summary.newEncounterCount,
+      layersAdvanced: oldSummary.layersAdvanced + summary.layersAdvanced,
+      healedInjury: oldSummary.healedInjury || summary.healedInjury,
+      qiGained: oldSummary.qiGained + summary.qiGained,
+      qiCapped: oldSummary.qiCapped || summary.qiCapped,
+      nonCultivationElapsedMs: oldSeconds * 1000 + summary.nonCultivationElapsedMs!,
+      resourcesGainedMicro: Object.fromEntries(
+        Object.entries(summary.resourcesGainedMicro).map(([id, gain]) =>
+          [id, gain + oldSummary.resourcesGainedMicro[id as ResourceId]]),
+      ) as Record<ResourceId, number>,
+    },
+  };
+}
+
+/** UI-facing amount, current rate and next-step semantics, without converting a balance to Number. */
+export function getCultivationProgress(state: PlayerState) {
+  const layer = getCultivationLayer(state.realm);
+  const cfg = getLegacyRealmConfig(state.realm.realmId);
+  const v3 = state.numericVersion === 3;
+  const nextCostPoints = v3 ? layer.nextCostPoints : String(cfg.expPerLayer);
+  const balance = v3 ? parseCultivationAmount(state.realm.cultivationMicro)
+    : BigInt(legacyCultivationAmount(state.realm.cultivationMicro));
+  return {
+    ...layer,
+    nextCostPoints,
+    manual: v3 ? layer.manual : state.realm.layer === cfg.layersPerPeriod
+      ? state.realm.periodIndex < cfg.periodNames.length - 1 ? 'period' as const
+        : cfg.nextRealmId ? 'realm' as const : null
+      : null,
+    basePerRoundPoints: v3 ? layer.basePerRoundPoints : String(cfg.cultivationPerRound),
+    effectivePerRoundMicro: (v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
+      : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(),
+    nextCostMicro: nextCostPoints === null ? null : (BigInt(nextCostPoints) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(),
+    balanceMicro: balance.toString(),
+    phaseMs: v3 ? state.cultivationV3!.phaseMs : state.cultivationRoundProgressSec * 1000,
+    ready: nextCostPoints !== null && balance >= BigInt(nextCostPoints) * BigInt(CULTIVATION_MICROS_PER_POINT),
+  };
 }

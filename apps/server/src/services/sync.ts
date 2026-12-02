@@ -1,6 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import * as g from '@xianxia/shared';
-import type { Storage, SyncLock, SaveRecord, Audit } from './storage';
+import type { CultivationPolicy } from './cultivationPolicy';
+import type { Storage, SyncLock, SaveRecord, Audit, CultivationBackup } from './storage';
 export function initialSave(now: number): Omit<SaveRecord, 'userId'> {
   let state = g.createInitialPlayerState();
   state = g.applyDailyStaminaReset(state, g.getMapDayKey(Math.floor(now / 1000)));
@@ -19,19 +20,21 @@ export function privateActionSeed(secret: string, nonce: bigint) {
   const b = createHmac('sha256', secret).update(`action:${nonce}`).digest();
   return { keyLow: b.readUInt32LE(0), keyHigh: b.readUInt32LE(4) };
 }
-const publicSave = (s: SaveRecord, now: number, message?: string): g.SyncResponse => ({
+const publicSave = (s: SaveRecord, now: number, message?: string, economicVersion?: 2 | 3, raw = false): g.SyncResponse => ({
   version: s.version,
   serverNow: now,
   pendingMs: s.pendingMs,
-  state: g.clonePlayerState(s.state),
+  state: raw ? s.state : g.clonePlayerState(s.state),
   actionResults: [],
+  economicVersion,
   message,
 });
 function safeState(p: g.PlayerState) {
   return (
     g.validNumericState(p) &&
     g.validIdentityState(p) &&
-    p.realm.cultivationMicro <= g.getCultivationStorageCap(p) &&
+    (p.numericVersion === 3 ||
+      (typeof p.realm.cultivationMicro === 'number' && p.realm.cultivationMicro <= g.getCultivationStorageCap(p))) &&
     g.validLoadoutState(p) &&
     g.validSectState(p.sect) &&
     g.validMapState(p) &&
@@ -40,8 +43,7 @@ function safeState(p: g.PlayerState) {
     Object.values(p.resources).every((n) => Number.isSafeInteger(n) && n >= 0) &&
     Number.isSafeInteger(p.spiritQi) &&
     p.spiritQi >= 0 &&
-    Number.isSafeInteger(p.realm.cultivationMicro) &&
-    p.realm.cultivationMicro >= 0 &&
+
     Number.isFinite(p.age) &&
     p.age >= 0
   );
@@ -65,7 +67,22 @@ export class SyncService {
     private db: Storage,
     private locks: SyncLock,
     private clock = Date.now,
-  ) {}
+    private cultivation: CultivationPolicy = {},
+  ) {
+    if (cultivation.effectiveAt !== undefined &&
+        (!Number.isSafeInteger(cultivation.effectiveAt) || cultivation.effectiveAt < 0))
+      throw new Error('Invalid cultivation effective instant');
+  }
+  private activatedAt: number | null = null;
+  private async activeCutover(now: number) {
+    if (this.activatedAt !== null) return this.activatedAt;
+    const planned = this.cultivation.effectiveAt;
+    const candidate = planned !== undefined && now >= planned ? planned : undefined;
+    const stored = await this.db.cultivationEffectiveAt(candidate);
+    // Another server may have activated while this lookup was in flight.
+    if (stored !== null) this.activatedAt = stored;
+    return this.activatedAt;
+  }
   async sync(userId: string, body: unknown): Promise<{ status: number; body: g.SyncResponse }> {
     const token = await this.locks.acquire(userId);
     if (!token)
@@ -79,13 +96,23 @@ export class SyncService {
       };
     try {
       const before = await this.db.getSave(userId),
-        now = Math.max(this.clock(), before.lastSyncAt),
-        parsed = g.syncRequestSchema.safeParse(body);
+        requestTime = this.clock(),
+        effectiveAt = await this.activeCutover(requestTime),
+        now = Math.max(requestTime, before.lastSyncAt, effectiveAt ?? 0),
+        economicVersion = effectiveAt !== null || before.state.numericVersion === 3 ? 3 : 2;
+      const claimed = body && typeof body === 'object' && 'clientNumericVersion' in body
+        ? body.clientNumericVersion : undefined;
+      // This is client compatibility, not cheating. It precedes all player settlement/writes.
+      if (economicVersion === 3 && claimed !== g.CULTIVATION_NUMERIC_VERSION)
+        return { status: 426, body: publicSave(before, now, '需要更新客户端后才能继续修行', 3, true) };
+      if (this.cultivation.pauseWrites)
+        return { status: 503, body: publicSave(before, now, '修行结算暂时暂停，请稍后再试', economicVersion) };
+      const parsed = g.syncRequestSchema.safeParse(body);
       const reject = async (reason: string, detail: unknown) => {
         await this.db.flag(userId, reason, detail);
         return {
           status: 422,
-          body: publicSave(before, now, '操作未通过校验，已恢复权威存档'),
+          body: publicSave(before, now, '操作未通过校验，已恢复权威存档', economicVersion),
         };
       };
       if (!parsed.success)
@@ -98,16 +125,36 @@ export class SyncService {
       if (parsed.data.baseVersion !== before.version)
         return {
           status: 409,
-          body: publicSave(before, now, '存档版本已更新，请确认最新进度'),
+          body: publicSave(before, now, '存档版本已更新，请确认最新进度', economicVersion),
         };
+      const transitioning = economicVersion === 3 && before.state.numericVersion !== 3;
+      if (transitioning && parsed.data.actions.length) {
+        // First acquire the new authoritative plan. A V3-capable application may still
+        // hold quotes and queued intentions produced under the old rules.
+        return {status:409,body:publicSave(before,now,'规则已调整，请读取最新存档后重新确认操作',3)};
+      }
+      let validated: g.PlayerState;
+      try {
+        validated = g.migrateNumericState(before.state);
+        if (!g.validNumericState(validated)) throw new Error('Invalid player numeric state');
+      } catch {
+        throw Object.assign(new Error('存档格式无法读取，原数据已保留'), {statusCode:503});
+      }
       if (before.version >= 2147483647) return reject('version_exhausted', {});
       if (parsed.data.actions.slice(0, -1).some(isRandom))
         return reject('random_action_must_be_last', {});
-      // 余量独立存于服务端，不能由客户端上报；封顶只丢弃超额整秒。
-      const elapsedMs = now - before.lastSyncAt + before.pendingMs;
-      const delta = Math.min(Math.floor(elapsedMs / 1000), g.TIME.maxOfflineSeconds);
-      const pendingMs = elapsedMs % 1000;
-      const tick = g.applyTimeTick(before.state, delta);
+      const elapsedMs = now - before.lastSyncAt;
+      const totalLegacyMs = elapsedMs + before.pendingMs;
+      const tick = transitioning
+        ? g.settleCultivationCutover(before.state, elapsedMs,
+            Math.min(elapsedMs, Math.max(0, effectiveAt! - before.lastSyncAt)), before.pendingMs, effectiveAt!)
+        : economicVersion === 3
+          ? g.applyCultivationTime(validated, elapsedMs)
+          : g.applyTimeTick(validated, Math.min(Math.floor(totalLegacyMs / 1000), g.TIME.maxOfflineSeconds));
+      const pendingMs = economicVersion === 3 ? 0 : totalLegacyMs % 1000;
+      const cultivationBackup: CultivationBackup | undefined = transitioning ? {
+        state:before.state,version:before.version,lastSyncAt:before.lastSyncAt,pendingMs:before.pendingMs,
+      } : undefined;
       let state = g.applyDailyStaminaReset(
         tick.nextState,
         g.getMapDayKey(Math.floor(now / 1000)),
@@ -145,10 +192,10 @@ export class SyncService {
               g.getMapDayKey(Math.floor(before.lastSyncAt / 1000))
             ? 'daily'
             : null;
-      if (!(await this.db.commit(before.version, next, logs, snapshot)))
+      if (!(await this.db.commit(before.version, next, logs, snapshot, cultivationBackup)))
         return {
           status: 409,
-          body: publicSave(await this.db.getSave(userId), this.clock(), '存档版本已更新'),
+          body: publicSave(await this.db.getSave(userId), this.clock(), '存档版本已更新', economicVersion),
         };
       return {
         status: 200,
@@ -157,9 +204,9 @@ export class SyncService {
           serverNow: now,
           pendingMs,
           state,
-          tickSummary: {
-            ...tick.summary,
-            capped: elapsedMs > g.TIME.maxOfflineSeconds * 1000,
+          economicVersion,
+          tickSummary: economicVersion === 3 ? tick.summary : {
+            ...tick.summary, capped: totalLegacyMs > g.TIME.maxOfflineSeconds * 1000,
           },
           actionResults: logs.map((l) => l.result),
         },

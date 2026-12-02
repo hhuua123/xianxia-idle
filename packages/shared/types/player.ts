@@ -112,7 +112,7 @@ export interface RealmProgress {
    * 1 点修为 = CULTIVATION_MICROS_PER_POINT 微；整数记账永不丢失余量，
    * 自动晋层、满层判定与破境消耗共用同一精度契约（见 engine/precision.ts）。
    */
-  cultivationMicro: number;
+  cultivationMicro: number | string;
 }
 
 /**
@@ -179,8 +179,41 @@ export interface SkillsState {
   activeSkillIds: string[];
   passiveSkillIds: string[];
 }
+export interface CultivationRemainder {
+  numerator: string;
+  denominator: string;
+}
+
+export interface CultivationV3State {
+  phaseMs: number;
+  work: string;
+  remainder: CultivationRemainder;
+  nonCultivationPendingMs: number;
+  ledger: {
+    openingMicro: string;
+    naturalMicro: string;
+    spentMicro: string;
+    lostMicro: string;
+  };
+  migration: {
+    effectiveAt: number;
+    fromVersion: 1 | 2;
+    sourceV1BalanceMicro?: string;
+    oldBalanceMicro: string;
+    oldCostPoints: string;
+    newReferenceCostPoints: string;
+    initialRemainder: CultivationRemainder;
+    phaseMs: number;
+    work: string;
+    originSkillId: string | null;
+    originSkillLevel: number;
+    cultivationBuff: CultivationBuffState | null;
+  };
+}
+
 export interface PlayerState {
-  numericVersion: 2;
+  numericVersion: 2 | 3;
+  cultivationV3?: CultivationV3State;
   cultivationRoundProgressSec: number;
   /** Integer work numerator for the unfinished round; never spendable. */
   cultivationRoundWork: number;

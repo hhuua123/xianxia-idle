@@ -45,6 +45,7 @@ export * from './engine/craftingConfig';
 export * from './engine/growthState';
 
 export * from './engine/crafting';
+export * from './engine/cultivationPolicy';
 export * from './engine/companion';
 
 export * from './engine/cycleConfig';
@@ -59,3 +60,7 @@ export * from './engine/title';
 export * from './engine/cultivation';
 
 export * from './engine/numeric';
+
+export * from './engine/cultivationMoney';
+export * from './engine/cultivationCurve';
+export { migrateCultivationV3 } from './engine/cultivationV3';

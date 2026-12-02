@@ -2,6 +2,9 @@ import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAc
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema,
+  CULTIVATION_NUMERIC_VERSION,
+  migrateNumericState,
+  validNumericState,
   requiresImmediateSync,
   replayAction,
   isEquipmentSaleReceipt,
@@ -27,6 +30,8 @@ export interface Session {
   state: PlayerState | null;
   /** 401/403后持久暂停自动请求，重新登录成功才清除。兼容旧会话缺省false。 */
   needsReauth?: boolean;
+  clientNumericVersion?: number;
+  needsUpdate?: boolean;
 }
 interface Ports {
   getPlayer: () => PlayerState;
@@ -49,6 +54,7 @@ export interface SyncView {
   generation: number;
   authenticated: boolean;
   needsReauth: boolean;
+  needsUpdate: boolean;
 }
 export type EquipmentSaleOutcome =
   | { kind: 'sold'; receipt: EquipmentSaleReceipt }
@@ -59,6 +65,14 @@ export type ArtifactFeedOutcome =
 const isArtifactAction = (action: ClientAction) =>
   action.kind === 'growth' && action.command.type === 'artifact';
 export const SESSION_KEY = 'xianxia-online-session-v1';
+export const SYNC_QUARANTINE_PREFIX = `${SESSION_KEY}-quarantine`;
+const UPDATE_MESSAGE = '需要更新客户端后才能继续修行';
+
+function decodeSyncState(state: PlayerState) {
+  const numeric = migrateNumericState(state);
+  if (!validNumericState(numeric)) throw new Error('存档数值格式不受支持，原记录已保留');
+  return migrateCommerceState(migrateSectDuty(migrateMapProgress(numeric)));
+}
 export class SyncClient {
   private session: Session | null = null;
   private ports: Ports | null = null;
@@ -89,6 +103,7 @@ export class SyncClient {
     generation: 0,
     authenticated: false,
     needsReauth: false,
+    needsUpdate: false,
   };
   constructor(
     private storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
@@ -166,6 +181,7 @@ export class SyncClient {
         (action) => action.kind === 'sellEquipmentInstances',
       )?.instanceIds ?? null,
       generation: this.generation,
+      needsUpdate: !!this.session?.needsUpdate,
       artifactFeedPending: pendingFeed?.kind === 'growth' && pendingFeed.command.type === 'artifact'
         ? { instanceIds: [...pendingFeed.command.instanceIds], iron: pendingFeed.command.iron }
         : null,
@@ -184,6 +200,18 @@ export class SyncClient {
   attach(ports: Ports) {
     this.ports = ports;
   }
+  private quarantine(session: Session) {
+    if (!session.pendingActions.length) return false;
+    const owner = encodeURIComponent(session.user.id);
+    const server = encodeURIComponent(session.apiBaseUrl ?? '');
+    const key = `${SYNC_QUARANTINE_PREFIX}:${server}:${owner}:${session.version}`;
+    // Preserve old intentions and their source state, without copying credentials.
+    if (this.storage.getItem(key) === null)
+      this.storage.setItem(key, JSON.stringify({
+        baseVersion:session.version,actions:session.pendingActions,state:session.state,
+      }));
+    return true;
+  }
   restore() {
     if (this.authenticating || this.session || this.flight) return;
     try {
@@ -200,14 +228,23 @@ export class SyncClient {
         !Array.isArray(s.pendingActions) ||
         s.pendingActions.length > 100 ||
         (s.needsReauth !== undefined && typeof s.needsReauth !== 'boolean') ||
+        (s.needsUpdate !== undefined && typeof s.needsUpdate !== 'boolean') ||
+        (s.clientNumericVersion !== undefined && !Number.isSafeInteger(s.clientNumericVersion)) ||
         !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success)
       )
         throw new Error('bad session');
-      if (s.state) s.state = migrateCommerceState(migrateSectDuty(migrateMapProgress(s.state)));
+      const oldClient = s.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION;
+      const isolated = oldClient && this.quarantine(s);
+      if (isolated) s.pendingActions = [];
+      if (oldClient) s.needsUpdate = false;
+      if (s.state) s.state = decodeSyncState(s.state);
+      s.clientNumericVersion = CULTIVATION_NUMERIC_VERSION;
       this.session = s;
+      if (oldClient) this.persist();
       this.notify({
         needsReauth: !!s.needsReauth,
-        message: s.needsReauth ? '登录已失效，队列已保留，请重新登录' : '正在恢复云端存档',
+        message: s.needsUpdate ? UPDATE_MESSAGE : s.needsReauth ? '登录已失效，队列已保留，请重新登录'
+          : isolated ? '已保留旧操作记录，正在读取权威存档' : '正在恢复云端存档',
       });
       void this.autoSync('restore');
     } catch {
@@ -242,8 +279,10 @@ export class SyncClient {
           previous && previous.user.id === data.user.id ? previous.version : data.version,
         pendingActions:
           previous && previous.user.id === data.user.id ? previous.pendingActions : [],
-        state: null,
+        state: previous && previous.user.id === data.user.id ? previous.state : null,
         needsReauth: false,
+        needsUpdate: previous && previous.user.id === data.user.id ? previous.needsUpdate : false,
+        clientNumericVersion: CULTIVATION_NUMERIC_VERSION,
       };
       try {
         this.persist();
@@ -253,7 +292,7 @@ export class SyncClient {
       }
       this.retryFailures = 0;
       this.nextAutoSyncAt = this.monotonic();
-      this.notify({ authenticated: false, needsReauth: false, message: '正在读取云端存档' });
+      this.notify({ authenticated: false, needsReauth: false, message: this.session.needsUpdate ? UPDATE_MESSAGE : '正在读取云端存档' });
       this.serverEpoch = 0;
       this.receivedMono = 0;
       await this.syncSession();
@@ -307,6 +346,7 @@ export class SyncClient {
   ): { ok: boolean; message: string; pending?: boolean } | undefined {
     if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
+    if (this.session.needsUpdate) return {ok:false,message:UPDATE_MESSAGE};
     if (!this.view.authenticated) return { ok: false, message: '请先恢复登录与权威存档' };
     if (this.flight || this.session.pendingActions.some(requiresImmediateSync))
       return { ok: false, message: '正在确认上一笔操作，请稍候' };
@@ -359,9 +399,9 @@ export class SyncClient {
     if (this.authenticating) return this.flight ?? Promise.resolve();
     return this.syncSession();
   };
-  private syncSession(): Promise<void> {
+  private syncSession(allowUpgradeRefresh = true): Promise<void> {
     if (this.flight) return this.flight;
-    if (!this.session) return Promise.resolve();
+    if (!this.session || this.session.needsUpdate) return Promise.resolve();
     const epoch = this.generation,
       session = this.session,
       baseVersion = session.version,
@@ -383,6 +423,7 @@ export class SyncClient {
     this.notify({ busy: true, message: '同步中' });
     this.flight = (async () => {
       let retryAfterMs = 0;
+      let refreshAfterCutover = false;
       try {
         const r = await this.fetcher(`${apiBaseUrl}/api/sync`, {
           method: 'POST',
@@ -391,9 +432,13 @@ export class SyncClient {
             Authorization: `Bearer ${session.token}`,
           },
           signal: AbortSignal.timeout(20000),
-          body: JSON.stringify({ baseVersion, actions: sent }),
+          body: JSON.stringify({ baseVersion, actions: sent, clientNumericVersion:CULTIVATION_NUMERIC_VERSION }),
         });
         if (!isCurrent()) return;
+        if (r.status === 426) {
+          this.holdForUpdate();
+          return;
+        }
         if (r.status === 401 || r.status === 403) {
           session.needsReauth = true;
           // 缓存不可写时仍须在内存中暂停自动请求；队列和原版本不变。
@@ -426,6 +471,18 @@ export class SyncClient {
             (!Number.isInteger(data.pendingMs) || data.pendingMs < 0 || data.pendingMs >= 1000))
         )
           throw new Error('服务回执异常，操作已保留');
+        if ((data.economicVersion !== undefined && ![2,3].includes(data.economicVersion)) ||
+            (data.state.numericVersion !== undefined && ![1,2,3].includes(data.state.numericVersion)) ||
+            (session.state?.numericVersion === 3 && data.state.numericVersion !== 3)) {
+          this.holdForUpdate();
+          return;
+        }
+        const decoded = decodeSyncState(data.state);
+        const awaitingMigration = data.economicVersion === 3 && decoded.numericVersion !== 3;
+        const oldEconomyIntent = data.economicVersion === 3 &&
+          session.state?.numericVersion !== 3 && sent.length > 0;
+        if (oldEconomyIntent) this.quarantine(session);
+        refreshAfterCutover = awaitingMigration && allowUpgradeRefresh && r.status === 409;
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
         let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
         if (submittedFeed) {
@@ -457,7 +514,7 @@ export class SyncClient {
             : {kind: 'unconfirmed'};
         if (sentSpirit) this.spiritIntent = null;
         session.version = data.version;
-        session.state = migrateCommerceState(migrateSectDuty(migrateMapProgress(data.state)));
+        session.state = decoded;
         session.pendingActions = [];
         this.serverEpoch = data.serverNow;
         this.receivedMono = this.monotonic();
@@ -475,10 +532,11 @@ export class SyncClient {
           ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
           ...(artifactFeedOutcome ? { artifactFeedOutcome } : {}),
           ...(spiritOutcome ? { spiritOutcome } : {}),
-          authenticated: !session.needsReauth,
+          authenticated: !session.needsReauth && !awaitingMigration,
           needsReauth: !!session.needsReauth,
           message: !persisted
             ? '云端已保存，设备缓存写入失败，请检查浏览器存储'
+            : awaitingMigration || oldEconomyIntent ? '规则已调整，请核对最新进度后重新操作'
             : session.needsReauth
               ? '已读取权威存档，请重新登录以恢复自动同步'
               : r.ok
@@ -503,9 +561,20 @@ export class SyncClient {
       } finally {
         this.flight = null;
         if (isCurrent()) this.notify({ busy: this.authenticating });
+        if (refreshAfterCutover && isCurrent()) await this.syncSession(false);
       }
     })();
     return this.flight;
+  }
+  private holdForUpdate() {
+    if (!this.session) return;
+    this.session.needsUpdate = true;
+    try {
+      this.persist();
+    } catch {
+      /* The in-memory write gate remains closed. */
+    }
+    this.notify({authenticated:false,message:UPDATE_MESSAGE});
   }
   private retryAfter(response: Response): number {
     const raw = response.headers.get('Retry-After');
@@ -517,7 +586,7 @@ export class SyncClient {
   }
   /** 心跳遵守期限；正常前台恢复可即时拉取，故障期间仍须遵守退避。 */
   autoSync(trigger: 'heartbeat' | 'foreground' | 'restore' = 'heartbeat'): Promise<void> {
-    if (this.authenticating || !this.session || this.session.needsReauth)
+    if (this.authenticating || !this.session || (this.session.needsReauth || this.session.needsUpdate))
       return Promise.resolve();
     if (
       this.monotonic() < this.nextAutoSyncAt &&

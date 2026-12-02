@@ -9,6 +9,7 @@ import {
   SECT_RANKS,
   getSkillConfig,
   getItemConfig,
+  isInsightPillPaused,
   getRealmConfig,
   realmMeets,
   resourceUnits,
@@ -60,9 +61,13 @@ function useWorldAction() {
   };
 }
 export function CycleHud() {
-  const age = useGameStore((s) => s.player.age),
-    [open, setOpen] = useState(false),
-    c = getWorldCycleStatus(age);
+  const player = useGameStore((s) => s.player);
+  const [open, setOpen] = useState(false);
+  const c = getWorldCycleStatus(player.age);
+  const describe = (event: { id: string; description: string }) =>
+    event.id === 'spirit_tide' && player.numericVersion === 3
+      ? '天地灵息奔涌。当前潮汐不影响打坐修为，悟道丹用途调整中。'
+      : event.description;
   return (
     <div className="cycle-hud">
       <SealButton
@@ -78,7 +83,7 @@ export function CycleHud() {
         <p className="mud-flavor">
           第 {c.cycleId + 1} 轮 · {c.type === 'calm' ? '平缓囤货期' : c.event.name}
         </p>
-        <p>{c.event.description}</p>
+        <p>{describe(c.event)}</p>
         <p className="sect-meta">
           {c.type === 'calm' ? '距本轮绽放' : '本轮绽放剩余'} {c.remainingYears.toFixed(3)}{' '}
           游戏年
@@ -89,7 +94,7 @@ export function CycleHud() {
         </p>
         <p className="mud-flavor">
           {c.type === 'calm' ? '即将到来' : `下轮预告 · ${c.nextEvent.name}`}：
-          {c.type === 'calm' ? c.event.description : c.nextEvent.description}
+          {describe(c.type === 'calm' ? c.event : c.nextEvent)}
         </p>
       </ScrollModal>
     </div>
@@ -126,12 +131,14 @@ export function FairPanel() {
                 <p>
                   <GameNumber value={g.price} suffix=" 灵石" /> · 每期限 {g.limit} 份
                   {active ? ` · 已购 ${count}` : ''}
+                  {isInsightPillPaused(p, g.itemId) ? ' · 用途调整中，暂停售卖' : ''}
                 </p>
               </div>
               <SealButton
                 variant="gold"
                 disabled={
                   !active ||
+                  isInsightPillPaused(p, g.itemId) ||
                   count >= g.limit ||
                   resourceUnits(p.resources.spiritStone) < g.price
                 }

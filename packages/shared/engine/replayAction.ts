@@ -186,6 +186,8 @@ export function replayAction(
       return g.refineRawOre(p, a.amount, seed.keyLow, seed.keyHigh, 0);
     case 'encounter':
       return g.resolveEncounterChoice(p, a.instanceId, a.choiceIndex, seed.keyLow);
+    case 'dismissEncounter':
+      return g.dismissEncounter(p, a.instanceId);
     case 'lockItem':
       return g.toggleItemLock(p, a.instanceId);
     case 'sell':

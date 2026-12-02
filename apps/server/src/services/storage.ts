@@ -20,7 +20,10 @@ export interface Audit {
   nonce: bigint;
   result: unknown;
 }
+export type CultivationBackup = Pick<SaveRecord, 'state' | 'version' | 'lastSyncAt' | 'pendingMs'>;
 export interface Storage {
+  /** Returns the already activated cutover or durably records the first eligible proposal. */
+  cultivationEffectiveAt(proposedAt?: number): Promise<number | null>;
   createUser(
     username: string,
     passwordHash: string,
@@ -34,6 +37,7 @@ export interface Storage {
     save: SaveRecord,
     logs: Audit[],
     snapshotReason: string | null,
+    cultivationBackup?: CultivationBackup,
   ): Promise<boolean>;
   flag(userId: string, reason: string, detail: unknown): Promise<void>;
 }

@@ -1,3 +1,4 @@
+import { legacyCultivationAmount } from './cultivationMoney';
 import { wholeCultivationMicro, wholeSpiritStoneMicro } from './numeric';
 import type { PlayerState } from '../types/player';
 export type GameActionResult<Detail> =
@@ -16,7 +17,8 @@ export function succeedAction<Detail>(
       ...nextState,
       realm: {
         ...nextState.realm,
-        cultivationMicro: wholeCultivationMicro(nextState.realm.cultivationMicro),
+        cultivationMicro: nextState.numericVersion === 3 ? nextState.realm.cultivationMicro :
+          wholeCultivationMicro(legacyCultivationAmount(nextState.realm.cultivationMicro)),
       },
       resources: {
         ...nextState.resources,

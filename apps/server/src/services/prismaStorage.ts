@@ -1,9 +1,17 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import type { PlayerState } from '@xianxia/shared';
-import type { Storage, SaveRecord, Audit } from './storage';
+import type { Storage, SaveRecord, Audit, CultivationBackup } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
+  async cultivationEffectiveAt(proposedAt?: number) {
+    if (proposedAt === undefined)
+      return (await this.db.cultivationEconomy.findUnique({where:{id:3}}))?.effectiveAt.getTime() ?? null;
+    const effectiveAt = new Date(proposedAt);
+    await this.db.cultivationEconomy.createMany({data:[{id:3,effectiveAt}],skipDuplicates:true});
+    const row = await this.db.cultivationEconomy.findUniqueOrThrow({where:{id:3}});
+    return row.effectiveAt.getTime();
+  }
   async createUser(username: string, passwordHash: string, save: Omit<SaveRecord, 'userId'>) {
     try {
       return await this.db.user.create({
@@ -50,6 +58,7 @@ export class PrismaStorage implements Storage {
     s: SaveRecord,
     logs: Audit[],
     snapshotReason: string | null,
+    cultivationBackup?: CultivationBackup,
   ) {
     return this.db.$transaction(
       async (tx) => {
@@ -65,6 +74,10 @@ export class PrismaStorage implements Storage {
           },
         });
         if (updated.count !== 1) return false;
+        if (cultivationBackup)
+          await tx.cultivationMigration.create({data:{
+            userId:s.userId,migratedVersion:s.version,backupJson:json(cultivationBackup),
+          }});
         if (logs.length)
           await tx.actionLog.createMany({
             data: logs.map((l) => ({

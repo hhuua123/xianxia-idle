@@ -3,6 +3,7 @@ import * as g from '@xianxia/shared';
 import {
   announceBreakthrough,
   BREAKTHROUGH_EVENT,
+  TRIBULATION_FAILURE_EVENT,
 } from '../services/breakthroughPresentation';
 import {
   LOCAL_SAVE_KEY,
@@ -11,12 +12,25 @@ import {
   writeLocalSave,
 } from '../stores/localSave';
 import { useGameStore } from '../stores/gameStore';
+import {
+  cultivationPointsToMicro,
+  exactCultivationMicro,
+  formatCultivationMicro,
+} from '../lib/cultivationPresentation';
 beforeEach(() => {
   localStorage.clear();
   allowSaveReset();
   useGameStore.getState().resetPlayer();
 });
 afterEach(() => vi.restoreAllMocks());
+it('修为显示与提示保留大整数和微修为余额', () => {
+  const points = '9007199254740993';
+  const amount = (BigInt(cultivationPointsToMicro(points)) + 1n).toString();
+  expect(formatCultivationMicro(amount)).toBe('9,007.19兆');
+  expect(exactCultivationMicro(amount)).toBe('9,007,199,254,740,993 点 + 1 微修为');
+  expect(formatCultivationMicro('1')).toBe('0.00001');
+  expect(formatCultivationMicro('873600')).toBe('15.16666');
+});
 it('旧schema7修为比例迁移一次；读写和刷新保留未完成轮，未知数值版本拒绝', () => {
   const legacy = JSON.parse(JSON.stringify(g.createInitialPlayerState()));
   delete legacy.numericVersion;
@@ -82,7 +96,9 @@ it('在线回执仅成功动作触发演出，登录/恢复与拒绝纠偏不会
   const attach = vi.spyOn(syncClient, 'attach').mockImplementation(() => {});
   vi.spyOn(syncClient, 'restore').mockImplementation(() => {});
   const listener = vi.fn();
+  const failureListener = vi.fn();
   window.addEventListener(BREAKTHROUGH_EVENT, listener);
+  window.addEventListener(TRIBULATION_FAILURE_EVENT, failureListener);
   const stop = startOnlineSync();
   try {
     const port = attach.mock.calls[0][0],
@@ -114,9 +130,29 @@ it('在线回执仅成功动作触发演出，登录/恢复与拒绝纠偏不会
       actionResults: [],
     });
     expect(listener).toHaveBeenCalledTimes(1);
+    const modern = g.migrateCultivationV3(after, 0);
+    const eventResponse = {
+      state: modern,
+      serverNow: Date.now(),
+      actionResults: [
+        { kind: 'realm-tribulation', success: false, consumedCultivationMicro: 1 },
+      ],
+    };
+    port.apply(modern, { ...eventResponse, version: 5 });
+    expect(failureListener).not.toHaveBeenCalled();
+    port.apply(modern, {
+      ...eventResponse,
+      version: 6,
+      actionResults: [
+        { kind: 'realm-tribulation', success: false, consumedCultivationMicro: '9007199254740993' },
+      ],
+    });
+    expect(failureListener.mock.calls[0][0].detail.lostCultivationMicro)
+      .toBe('9007199254740993');
   } finally {
     stop();
     window.removeEventListener(BREAKTHROUGH_EVENT, listener);
+    window.removeEventListener(TRIBULATION_FAILURE_EVENT, failureListener);
     vi.unstubAllGlobals();
   }
 });

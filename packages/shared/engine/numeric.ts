@@ -1,5 +1,6 @@
-import { getRealmConfig, TIME } from './config';
+import { getLegacyRealmConfig, TIME } from './config';
 import { CULTIVATION_MICROS_PER_POINT, RESOURCE_MICROS_PER_UNIT } from './precision';
+import { validCultivationRealm, validCultivationV3 } from './cultivationMoney';
 import type { PlayerState } from '../types/player';
 /** Integer weight precision, not spendable cultivation. */
 export const CULTIVATION_WORK_SCALE = 1_000_000;
@@ -14,7 +15,7 @@ export function cultivationRewardMicro(
   state: Pick<PlayerState, 'realm'>,
   legacyPoints: number,
 ) {
-  const cfg = getRealmConfig(state.realm.realmId);
+  const cfg = getLegacyRealmConfig(state.realm.realmId);
   return (
     Number(
       (BigInt(Math.floor(legacyPoints * CULTIVATION_MICROS_PER_POINT)) *
@@ -25,17 +26,19 @@ export function cultivationRewardMicro(
 }
 /** Pure, idempotent JSON migration. Never reinterpret a current-version balance. */
 export function migrateNumericState(state: PlayerState): PlayerState {
-  if (state.numericVersion === 2) return state;
+  if (state.numericVersion === 2 || state.numericVersion === 3) return state;
   if (state.numericVersion !== undefined && (state.numericVersion as number) !== 1)
     throw new Error('Unknown numeric version');
   if (
+    !validCultivationRealm(state) ||
+    typeof state.realm.cultivationMicro !== 'number' ||
     !Number.isSafeInteger(state.realm.cultivationMicro) ||
     state.realm.cultivationMicro < 0 ||
     !Number.isSafeInteger(state.resources.spiritStone) ||
     state.resources.spiritStone < 0
   )
     throw new Error('Invalid legacy balances');
-  const cfg = getRealmConfig(state.realm.realmId);
+  const cfg = getLegacyRealmConfig(state.realm.realmId);
   const cultivationMicro =
     Number(
       (BigInt(state.realm.cultivationMicro) * BigInt(cfg.expPerLayer)) /
@@ -55,18 +58,20 @@ export function migrateNumericState(state: PlayerState): PlayerState {
 }
 export function validNumericState(state: PlayerState) {
   return (
-    state.numericVersion === 2 &&
-    Number.isSafeInteger(state.realm.cultivationMicro) &&
-    state.realm.cultivationMicro >= 0 &&
-    state.realm.cultivationMicro % CULTIVATION_MICROS_PER_POINT === 0 &&
     Number.isSafeInteger(state.resources.spiritStone) &&
     state.resources.spiritStone >= 0 &&
     state.resources.spiritStone % RESOURCE_MICROS_PER_UNIT === 0 &&
+    (state.numericVersion === 3 ? validCultivationV3(state) : state.numericVersion === 2 &&
+    validCultivationRealm(state) &&
+    typeof state.realm.cultivationMicro === 'number' &&
+    Number.isSafeInteger(state.realm.cultivationMicro) &&
+    state.realm.cultivationMicro >= 0 &&
+    state.realm.cultivationMicro % CULTIVATION_MICROS_PER_POINT === 0 &&
     Number.isInteger(state.cultivationRoundProgressSec) &&
     state.cultivationRoundProgressSec >= 0 &&
     state.cultivationRoundProgressSec < TIME.cultivationRoundSeconds &&
     Number.isSafeInteger(state.cultivationRoundWork) &&
     state.cultivationRoundWork >= 0 &&
-    (state.cultivationRoundProgressSec !== 0 || state.cultivationRoundWork === 0)
+    (state.cultivationRoundProgressSec !== 0 || state.cultivationRoundWork === 0))
   );
 }

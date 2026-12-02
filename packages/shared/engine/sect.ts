@@ -2,6 +2,7 @@ import { cultivationRewardMicro } from './numeric';
 import { validSectDutyState } from './sectDuty';
 import { learnSkillFromManual } from './skill';
 import { grantCultivation } from './cultivation';
+import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 /** T2.1 纯宗门事务。日序号仅由调用边界通过 advanceSectDay 注入，跨叛门保留领取记录。
  * Phase 4 必须由服务端注入当前时间/种子并校验版本，不能采信客户端同名字段。 */
 import type { PlayerState, SectId, ResourceId } from '../types/player';
@@ -211,6 +212,7 @@ export function doDailyPreach(state: PlayerState): GameActionResult<{
   cultivationGainedMicro: number;
   layersAdvanced: number;
 }> {
+  if (state.numericVersion === 3) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   if (!state.sect.currentSectId || state.sect.rank === null)
     return rejectAction(state, 'not_in_sect');
@@ -240,6 +242,7 @@ export interface SectShopOffer {
   hostile: boolean;
   forbidden: boolean;
   rankRequired: boolean;
+  paused: boolean;
   memberOnly: boolean;
   affordable: boolean;
 }
@@ -269,6 +272,7 @@ export function getSectShopOffer(
   const forbidden = hostile && item.isSectCoreForbidden,
     memberOnly = !!library && !member;
   const rankRequired = member && (state.sect.rank === null || state.sect.rank < goods.minRank);
+  const paused = isInsightPillPaused(state, itemId);
   return {
     goods,
     currency,
@@ -278,7 +282,9 @@ export function getSectShopOffer(
     forbidden,
     memberOnly,
     rankRequired,
+    paused,
     affordable:
+      !paused &&
       !forbidden &&
       !memberOnly &&
       !rankRequired &&
@@ -299,6 +305,7 @@ export function buySectShopItem(
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   const offer = getSectShopOffer(state, targetSectId, itemId);
   if (!offer) return rejectAction(state, 'unknown_goods');
+  if (offer.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (offer.forbidden) return rejectAction(state, 'sect_core_forbidden');
   if (offer.memberOnly) return rejectAction(state, 'library_members_only');
   if (offer.rankRequired) return rejectAction(state, 'shop_rank_required');

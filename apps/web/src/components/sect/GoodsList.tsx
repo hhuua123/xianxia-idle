@@ -42,7 +42,9 @@ export function GoodsList({
                   {offer.currency === 'contribution' ? '贡献' : '灵石'}
                   {offer.hostile ? ` · 原价 ${labels.hostileMultiplier}` : ''}
                 </span>
-                {offer.forbidden ? (
+                {offer.paused ? (
+                  <SealBadge variant="ink">用途调整中，暂停售卖</SealBadge>
+                ) : offer.forbidden ? (
                   <SealBadge variant="cinnabar">仇恨核心禁售</SealBadge>
                 ) : offer.rankRequired ? (
                   <SealBadge variant="ink">{SECT_RANKS[g.minRank].name}解锁</SealBadge>

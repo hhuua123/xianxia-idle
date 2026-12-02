@@ -7,11 +7,13 @@ import {
   countUnlockedItem,
   TRIBULATION,
   getBreakthroughStatus,
+  getCultivationProgress,
   getRealmConfig,
 } from '@xianxia/shared';
 import { EncounterEntry, LongevityControl } from '../components/LocalLoop';
 import { useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
+import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
 import {
   SealButton,
   ScrollCard,
@@ -45,6 +47,8 @@ export function CultivationScene() {
 
   const realm = getRealmConfig(player.realm.realmId);
   const status = getBreakthroughStatus(player);
+  const progress = player.numericVersion === 3 ? getCultivationProgress(player) : null;
+  const breakthroughCost = progress?.nextCostMicro ?? null;
 
   const untested = player.spiritRoots.fateRemark === '';
   const failBonus =
@@ -201,6 +205,14 @@ export function CultivationScene() {
       >
         <div className="space-y-4">
           <div className="space-y-1 text-sm">
+            {breakthroughCost !== null && (
+              <p className="flex justify-between">
+                <span>成功所需修为</span>
+                <span title={exactCultivationMicro(breakthroughCost)}>
+                  {formatCultivationMicro(breakthroughCost)}
+                </span>
+              </p>
+            )}
             <p className="flex justify-between">
               <span className="text-[var(--text-secondary)]">基础成功率</span>
               <span className="tabular-nums">
@@ -257,7 +269,7 @@ export function CultivationScene() {
           {previewRate < 1 && (
             <p className="tribulation-warning">
               当前渡劫成功率不足
-              100%，失败将扣除修为并陷入重伤。建议服用破境丹或积攒历劫底蕴。
+              100%，失败将按{progress ? '本关所需修为' : '积存修为'}扣去一部分，并陷入重伤。建议服用破境丹或积攒历劫底蕴。
             </p>
           )}
           <SealButton variant="cinnabar" className="w-full" onClick={runTribulation}>
@@ -280,6 +292,9 @@ export function CultivatePage() {
     realm = getRealmConfig(player.realm.realmId);
   const cap = player.lifespan.base + player.lifespan.bonusYears;
   const remaining = lifespanRemainingRatio(player.age, cap);
+  const modern = player.numericVersion === 3;
+  const cultivation = modern ? getCultivationProgress(player) : null;
+  const requirement = cultivation?.nextCostMicro ?? null;
   return (
     <>
       <div className="mobile-cultivation-scene">
@@ -304,6 +319,22 @@ export function CultivatePage() {
             <dt>寿元余量</dt>
             <dd>{fmtPercent(remaining)}</dd>
           </div>
+          {cultivation && (
+            <div>
+              <dt>修为余额</dt>
+              <dd title={exactCultivationMicro(cultivation.balanceMicro)}>
+                {formatCultivationMicro(cultivation.balanceMicro)}
+              </dd>
+            </div>
+          )}
+          {cultivation && (
+            <div>
+              <dt>{requirement === null ? '晋升状态' : '本层晋升所需'}</dt>
+              <dd title={requirement === null ? undefined : exactCultivationMicro(requirement)}>
+                {requirement === null ? '已至川国之巅' : formatCultivationMicro(requirement)}
+              </dd>
+            </div>
+          )}
         </dl>
         <div className="cultivation-status">
           <SealBadge
@@ -320,7 +351,7 @@ export function CultivatePage() {
           {player.injury.active && (
             <SealBadge variant="cinnabar">重伤未愈 · 静养中</SealBadge>
           )}
-          {player.cultivationBuff && (
+          {!modern && player.cultivationBuff && (
             <SealBadge variant="jade">
               机缘加持 ×{player.cultivationBuff.efficiencyRate} · 余{' '}
               {Math.ceil(player.cultivationBuff.remainingSeconds / 60)} 分钟
@@ -334,7 +365,9 @@ export function CultivatePage() {
         )}
         <LongevityControl />
         <p className="mt-5 text-xs leading-6 text-[var(--text-secondary)]">
-          小层修为圆满时自动晋升。中阶段需手动破境，大境界需历经天雷。
+          {modern
+            ? '小层修为足够时自动晋升。练气及以后的小期自动晋升，大境界仍需主动突破，等待期间照常积存修为。'
+            : '小层修为圆满时自动晋升。中阶段需手动破境，大境界需历经天雷。'}
         </p>
       </ScrollCard>
     </>

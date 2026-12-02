@@ -235,9 +235,9 @@ for (const success of [true, false]) {
       await expect(result).toContainText('寿元上限');
       await expect(result).toContainText('本命法宝');
     } else {
-      const lost = g.cultivationPoints(
-        p.realm.cultivationMicro - expected.nextState.realm.cultivationMicro,
-      );
+      const lost = (
+        BigInt(p.realm.cultivationMicro) - BigInt(expected.nextState.realm.cultivationMicro)
+      ) / BigInt(g.CULTIVATION_MICROS_PER_POINT);
       await expect(result).toContainText(`修为扣除 ${lost.toLocaleString('zh-CN')}`);
       await expect(result).toContainText('下次渡劫基础成功率永久 +10%');
     }

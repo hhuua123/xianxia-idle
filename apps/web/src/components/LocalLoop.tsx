@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { formatEncounterReceipt, isEncounterReceipt } from '../lib/encounterPresentation';
 import {
   MAP_CONFIG,
   type SyncResponse,
   ENCOUNTERS,
-  cultivationPoints,
+  isEncounterChoiceAvailable,
+  canDismissEncounter,
   resourceUnits,
   LONGEVITY_PILLS,
 } from '@xianxia/shared';
@@ -16,34 +18,48 @@ import {
   GameNumber,
   floatText,
 } from './game';
+import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
 
 export function EncounterEntry() {
   const pending = useGameStore((s) => s.player.encounter.pending),
+    numericVersion = useGameStore((s) => s.player.numericVersion),
     choose = useGameStore((s) => s.chooseEncounter);
   const [open, setOpen] = useState(false),
-    [result, setResult] = useState('');
+    [result, setResult] = useState(''),
+    [notice, setNotice] = useState(''),
+    submittedId = useRef<number | null>(null);
   useEffect(() => {
-    if (!open) return;
     const receipt = (event: Event) => {
+      const id = submittedId.current;
+      if (id === null) return;
       const response = (event as CustomEvent<SyncResponse>).detail;
-      for (const detail of response.actionResults) {
-        if (
-          detail &&
-          typeof detail === 'object' &&
-          'resultText' in detail &&
-          typeof detail.resultText === 'string'
-        ) {
-          setResult(detail.resultText);
-          return;
-        }
+      const detail = response.actionResults.find((value) => isEncounterReceipt(value, id));
+      if (isEncounterReceipt(detail, id)) {
+        submittedId.current = null;
+        setNotice('');
+        setResult(formatEncounterReceipt(detail));
+      } else {
+        submittedId.current = null;
+        setNotice(response.message ?? '本次机缘未确认，请核对当前进度。');
       }
-      if (response.message) setResult(response.message);
     };
     window.addEventListener('xianxia-sync-results', receipt);
     return () => window.removeEventListener('xianxia-sync-results', receipt);
-  }, [open]);
+  }, []);
   const current = pending[0],
     config = ENCOUNTERS.entries.find((e) => e.id === current?.encounterId);
+  const submit = (instanceId: number, choice: number | null) => {
+    if (submittedId.current !== null) return;
+    const feedback = choose(instanceId, choice);
+    if (feedback.pending) {
+      submittedId.current = instanceId;
+      setNotice(feedback.message);
+    } else if (feedback.ok) {
+      setNotice('');
+      setResult(feedback.message);
+      if (choice !== null) floatText('机缘入怀', 'gold');
+    } else setNotice(feedback.message);
+  };
   return (
     <>
       <button
@@ -58,6 +74,7 @@ export function EncounterEntry() {
         onClick={() => {
           setOpen(true);
           setResult('');
+          if (submittedId.current === null) setNotice('');
         }}
       >
         <svg
@@ -91,24 +108,36 @@ export function EncounterEntry() {
         ) : config && current ? (
           <div className="space-y-4">
             <p className="text-sm leading-7 text-[var(--text-secondary)]">{config.text}</p>
-            {config.choices.map((choice, index) => (
-              <SealButton
-                key={choice.label}
-                variant="ink"
-                className="w-full"
-                onClick={() => {
-                  const count = useGameStore.getState().player.encounter.pending.length;
-                  setResult(choose(current.instanceId, index));
-                  if (useGameStore.getState().player.encounter.pending.length < count)
-                    floatText('机缘入怀', 'gold');
-                }}
-              >
-                {choice.label}
-              </SealButton>
-            ))}
+            {canDismissEncounter({ numericVersion }, config) ? (
+              <>
+                <p className="text-sm">旧修为奖励已停用，可以无奖励了结这段见闻。</p>
+                <SealButton
+                  variant="ink"
+                  className="w-full"
+                  disabled={submittedId.current !== null}
+                  onClick={() => submit(current.instanceId, null)}
+                >
+                  无奖励关闭
+                </SealButton>
+              </>
+            ) : config.choices.map((choice, index) => {
+              const available = isEncounterChoiceAvailable({ numericVersion }, choice);
+              return (
+                <SealButton
+                  key={choice.label}
+                  variant="ink"
+                  className="w-full"
+                  disabled={!available || submittedId.current !== null}
+                  onClick={() => submit(current.instanceId, index)}
+                >
+                  {choice.label}{available ? '' : '（旧修为奖励已停用）'}
+                </SealButton>
+              );
+            })}
+            {notice && <p role="status" className="text-sm">{notice}</p>}
           </div>
         ) : (
-          <p>当前没有待处理奇遇。</p>
+          <p role={notice ? 'status' : undefined}>{notice || '当前没有待处理奇遇。'}</p>
         )}
       </ScrollModal>
     </>
@@ -117,6 +146,22 @@ export function EncounterEntry() {
 export function OfflineReport() {
   const summary = useGameStore((s) => s.offlineSummary),
     dismiss = useGameStore((s) => s.dismissOffline);
+  const elapsed = summary?.cultivationElapsedMs;
+  const modern = elapsed !== undefined;
+  const legacyPrefix = summary?.legacyCultivationElapsedMs;
+  const duration = (milliseconds: number | undefined) => {
+    if (milliseconds === undefined) return '—';
+    const seconds = Math.floor(milliseconds / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    const remainder = seconds % 60;
+    const tail = milliseconds % 1000;
+    const fraction = tail ? `.${String(tail).padStart(3, '0')}` : '';
+    return `${hours ? `${hours.toLocaleString('zh-CN')} 小时 ` : ''}${minutes} 分 ${remainder}${fraction} 秒`;
+  };
+  const cultivation = (value: number | string | undefined) => value === undefined ? '—' : (
+    <span title={exactCultivationMicro(value)}>{formatCultivationMicro(value)}</span>
+  );
   return (
     <ScrollModal open={!!summary} title="出关纪要" onClose={dismiss}>
       {summary && (
@@ -124,7 +169,7 @@ export function OfflineReport() {
           <p className="text-center font-title text-xl">
             闭关 {summary.closedYears.toFixed(2)} 年
           </p>
-          {summary.appliedSeconds >= 86400 && (
+          {!modern && summary.appliedSeconds >= 86400 && (
             <p className="text-center text-sm text-[var(--accent-gold)]">
               已达单次闭关上限 12 年
             </p>
@@ -132,9 +177,16 @@ export function OfflineReport() {
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             {[
               [
-                '修为增量',
-                <GameNumber value={cultivationPoints(summary.cultivationAppliedMicro)} />,
+                legacyPrefix ? '新版自然修为入账' : modern ? '自然修为入账' : '修为增量',
+                cultivation(summary.cultivationAppliedMicro),
               ],
+              ...(modern ? [
+                ['晋升消耗', cultivation(summary.cultivationSpentMicro)],
+                ['当前修为余额', cultivation(summary.cultivationBalanceMicro)],
+                [legacyPrefix ? '新版修为结算时间' : '修为结算时间', duration(elapsed)],
+                ['其他资源计收益时间', duration(summary.nonCultivationElapsedMs)],
+              ] : []),
+              ...(legacyPrefix ? [['切换前计收益时间', duration(legacyPrefix)]] : []),
               ['自动突破', `${summary.layersAdvanced} 层`],
               ['灵气入账', <GameNumber value={summary.qiGained} />],
               ['消耗寿元', `${summary.lifespanConsumedYears.toFixed(2)} 年`],
@@ -158,7 +210,12 @@ export function OfflineReport() {
             ))}
           </dl>
           <p className="text-xs text-[var(--text-secondary)]">
-            修为、灵气均为实际入账；满层与满池溢出不计入。奇遇最多保留{' '}
+            {modern
+              ? legacyPrefix
+                ? '切换前修为按当时规则结清，计入迁移后的余额。切换后修为按完整时间结算。其他资源按既有收益窗口结算，上限为前 24 小时。'
+                : '修为按完整闭关时间结算。其他资源按既有收益窗口结算，上限为前 24 小时。'
+              : '修为、灵气均为实际入账；满层与满池溢出不计入。'}
+            {' '}奇遇最多保留{' '}
             {ENCOUNTERS.maxPending} 条。
           </p>
           <SealButton className="w-full" onClick={dismiss}>

@@ -1,3 +1,4 @@
+import { legacyCultivationAmount } from '../engine/cultivationMoney';
 import { describe, expect, it } from 'vitest';
 import * as g from '../index';
 import { deepFreeze } from './deepFreeze';
@@ -50,7 +51,7 @@ describe('T4.4：整数修为与5秒轮次', () => {
             for (const sec of [1, 3, 2, 8, 1, 22]) {
               const r = g.applyTimeTick(split, sec);
               split = r.nextState;
-              gain += r.summary.cultivationGainedMicro;
+              gain += legacyCultivationAmount(r.summary.cultivationGainedMicro);
             }
             expect(split.realm).toEqual(whole.nextState.realm);
             expect(split.cultivationRoundProgressSec).toBe(2);
@@ -100,6 +101,6 @@ describe('T4.4：整数修为与5秒轮次', () => {
     if (failed.detail?.kind === 'realm-tribulation')
       expect(failed.detail.success).toBe(false);
     expect(failed.nextState.cultivationRoundProgressSec).toBe(4);
-    expect(failed.nextState.realm.cultivationMicro % M).toBe(0);
+    expect(legacyCultivationAmount(failed.nextState.realm.cultivationMicro) % M).toBe(0);
   });
 });

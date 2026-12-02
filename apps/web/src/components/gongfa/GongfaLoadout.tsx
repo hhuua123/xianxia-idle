@@ -120,7 +120,7 @@ export function GongfaLoadout({
   });
   const comparison = selected && (
     <dl className="gongfa-effects">
-      {selected.track === 'origin' && (
+      {selected.track === 'origin' && player.numericVersion !== 3 && (
         <div>
           <dt>主修修炼效率</dt>
           <dd>
@@ -304,7 +304,7 @@ export function GongfaLoadout({
                       </span>
                     </span>
                   ))}
-                  {skill.track === 'origin' && (
+                  {skill.track === 'origin' && player.numericVersion !== 3 && (
                     <> · 修炼效率 ×{originEfficiencyAtLevel(player, skill.id, rank)}</>
                   )}
                 </p>
@@ -439,10 +439,14 @@ export function GongfaLoadout({
                   </dd>
                 </div>
               ))}
-              <div>
-                <dt>总修炼效率</dt>
-                <dd>×{fmtMultiplier(getOriginCultivationMultiplier(player))}</dd>
-              </div>
+              {player.numericVersion === 3 ? (
+                <div><dt>主修心法</dt><dd>保留战斗属性加成</dd></div>
+              ) : (
+                <div>
+                  <dt>总修炼效率</dt>
+                  <dd>×{fmtMultiplier(getOriginCultivationMultiplier(player))}</dd>
+                </div>
+              )}
               <div>
                 <dt>万法归宗</dt>
                 <dd>{player.daoCodex.length} 门满重</dd>

@@ -107,7 +107,7 @@
     },
     {
       "id": "yuanying",
-      "name": "元婴初期",
+      "name": "元婴",
       "periodNames": ["前期", "中期", "后期", "巅峰", "圆满"],
       "layersPerPeriod": 10,
       "expPerLayer": 892800,
