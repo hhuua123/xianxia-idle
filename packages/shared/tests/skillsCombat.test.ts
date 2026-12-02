@@ -7,6 +7,7 @@ import {
   SKILLS,
   getSkillConfig,
   getGearConfig,
+  getRealmBaseAttributes,
   validateSkillsFile,
   COMBAT_STAT_IDS,
   computeCombatStats,
@@ -130,9 +131,7 @@ describe('配置与十一属性', () => {
       s.spiritRoots.stages[k] = 10;
     const baseline = computeCombatStats(s),
       resonance = 1 + getSpiritResonance(s)!.bonusRate;
-    const expected = { ...SKILL_CONFIG.realmBase.qi };
-    for (const id of COMBAT_STAT_IDS)
-      expected[id] *= 1 + SKILL_CONFIG.periodGrowth + 2 * SKILL_CONFIG.layerGrowth;
+    const expected = { ...getRealmBaseAttributes(s.realm) };
     const add = (bonus: Partial<typeof expected>, factor = 1) => {
       for (const id of COMBAT_STAT_IDS) expected[id] += (bonus[id] ?? 0) * factor;
     };
@@ -152,7 +151,7 @@ describe('配置与十一属性', () => {
       Math.round(SKILL_CONFIG.statMeta.reduce((n, m) => n + weakened[m.id] * m.weight, 0)),
     );
     const bare = createInitialPlayerState();
-    expect(computeCombatStats(bare).health).toBe(SKILL_CONFIG.realmBase.mortal.health + 12);
+    expect(computeCombatStats(bare).health).toBe(getRealmBaseAttributes(bare.realm).health + 12);
   });
 });
 describe('功法与装备原子操作', () => {

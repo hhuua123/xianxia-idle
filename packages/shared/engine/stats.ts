@@ -1,4 +1,5 @@
-import { getCultivationTutorial } from './cultivationCurve';
+import { getRealmBaseAttributes } from './attributeConfig';
+import { validCultivationRealm } from './cultivationMoney';
 import { CRAFTING_CONFIG, enhancementMultiplier } from './craftingConfig';
 import type { PlayerState } from '../types/player';
 import {
@@ -21,36 +22,55 @@ export interface StatSourceStep {
   after: number;
   resonanceFactor?: number;
   decayFactor?: number;
+  gear?: { component: 'base' | 'enhancement'; itemId: string; instanceId: number; enhanceLevel: number };
 }
 type StatsResult = CombatStats & { power: number; decaying: boolean };
 
-/** 展示可采集同一路径的中间值，结算只保留原算式及运算顺序。 */
+/** 同一装备数值供结算、来源和预览读取。 */
+export function getEquipmentStatContribution(itemId: string, enhanceLevel: number) {
+  const base = getGearConfig(itemId)?.statBonuses;
+  if (!base) throw new RangeError(`Unknown equipment ${itemId}`);
+  const factor = enhancementMultiplier(enhanceLevel) - 1;
+  const enhancement: StatBonuses = {};
+  const total: StatBonuses = {};
+  for (const id of COMBAT_STAT_IDS) {
+    const value = base[id];
+    if (value === undefined) continue;
+    const increment = value * factor;
+    enhancement[id] = increment;
+    total[id] = value + increment;
+  }
+  return { base, enhancement, total };
+}
+
 function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, step: StatSourceStep) => void): StatsResult {
-  const tutorial = getCultivationTutorial(state);
-  const growth = tutorial ? Number(tutorial.combatBaseFactor) :
-    1 +
-    state.realm.periodIndex * SKILL_CONFIG.periodGrowth +
-    (state.realm.layer - 1) * SKILL_CONFIG.layerGrowth;
-  const result = Object.fromEntries(COMBAT_STAT_IDS.map((key) => {
-    const raw = SKILL_CONFIG.realmBase[state.realm.realmId][key];
-    const after = raw * growth;
-    record?.(key, { kind: 'realm', sourceId: state.realm.realmId, operation: 'base', raw, factor: growth, before: 0, after });
-    return [key, after];
-  })) as CombatStats;
-  const add = (kind: StatSourceKind, sourceId: string, bonus: StatBonuses, factor: number) => {
+  const { realm } = state;
+  // 历史成长规则允许教学层数。对应期仍使用同一个静态教学节点。
+  const historicalTeaching = state.cultivationRulesVersion !== 2 &&
+    (realm.realmId === 'mortal' || realm.realmId === 'body') && validCultivationRealm(state);
+  const base = getRealmBaseAttributes(historicalTeaching ? { ...realm, layer: 1 } : realm);
+  const result = { ...base };
+  for (const key of COMBAT_STAT_IDS)
+    record?.(key, { kind: 'realm', sourceId: realm.realmId, operation: 'base', raw: base[key], factor: 1, before: 0, after: base[key] });
+
+  const add = (kind: StatSourceKind, sourceId: string, bonus: StatBonuses, factor: number, gear?: StatSourceStep['gear']) => {
     for (const key of COMBAT_STAT_IDS) {
       const before = result[key];
       const raw = bonus[key] ?? 0;
       const amount = raw * factor;
       result[key] += amount;
-      if (amount !== 0) record?.(key, { kind, sourceId, operation: 'add', raw, factor, before, after: result[key] });
+      if (amount !== 0) record?.(key, { kind, sourceId, operation: 'add', raw, factor, before, after: result[key], gear });
     }
   };
   for (const [element, stage] of Object.entries(state.spiritRoots.stages))
     add('root', element, SKILL_CONFIG.rootPerStage[element], stage);
   for (const [slot, gear] of Object.entries(state.equipmentSlots))
-    if (gear)
-      add('gear', slot, getGearConfig(gear.itemId)!.statBonuses, enhancementMultiplier(gear.enhanceLevel));
+    if (gear) {
+      const contribution = getEquipmentStatContribution(gear.itemId, gear.enhanceLevel);
+      const { itemId, instanceId, enhanceLevel } = gear;
+      add('gear', slot, contribution.base, 1, { component: 'base', itemId, instanceId, enhanceLevel });
+      add('gear', slot, contribution.enhancement, 1, { component: 'enhancement', itemId, instanceId, enhanceLevel });
+    }
   const skills = [
     { id: state.skills.originSkillId, kind: 'origin' as const },
     ...state.skills.passiveSkillIds.map((id) => ({ id, kind: 'passive' as const })),

@@ -79,13 +79,23 @@ async function main() {
       app.inject({ method: 'POST', url: '/api/sync', headers, payload: JSON.stringify(body) });
     assert.ok((await storage.getUser(user.id))!.passwordHash.startsWith('$2b$12$'));
     assert.ok(!auth.body.includes('passwordHash'));
+    now = start + 60000;
+    for (const clientAttributeRulesVersion of [undefined,0,2]) {
+      const denied = await request({clientAttributeRulesVersion,baseVersion:before.version,actions:[{kind:'testRoots'}]});
+      assert.equal(denied.statusCode,426);
+      assert.equal(denied.json().attributeRulesVersion,g.ATTRIBUTE_RULES_VERSION);
+      assert.deepEqual(await storage.getSave(user.id),before);
+      assert.equal(await db.antiCheatFlag.count({where:{userId:user.id}}),0);
+    }
+    console.log('PASS attribute protocol rejects incompatible clients before state, nonce, clock and audit writes');
+
     for (const extra of [
       { state: {} },
       { serverNow: now + 30 * 86400000 },
       { pendingMs: 999 },
       { actions: [{ kind: 'realmBreakthrough', authoritativeRoll: 0 }] },
     ]) {
-      const r = await request({ baseVersion: 1, actions: [], ...extra });
+      const r = await request({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [], ...extra });
       assert.equal(r.statusCode, 422);
       assert.deepEqual(r.json().state, before.state);
       assert.ok(!r.body.includes(before.rngSeed));
@@ -96,11 +106,11 @@ async function main() {
 
     now = start - 10000;
     assert.equal(
-      (await request({ baseVersion: 1, actions: [] })).json().tickSummary.appliedSeconds,
+      (await request({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [] })).json().tickSummary.appliedSeconds,
       0,
     );
     now = start + 30 * 86400000;
-    const capped = await request({ baseVersion: 2, actions: [] });
+    const capped = await request({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 2, actions: [] });
     assert.equal(capped.json().tickSummary.appliedSeconds, 86400);
     assert.equal(capped.json().state.age - before.state.age, 12);
     console.log('PASS server clock rollback and 24h cap');
@@ -112,7 +122,7 @@ async function main() {
     now += 600;
     const results = await Promise.all(
       Array.from({ length: 32 }, () =>
-        service.sync(concurrent.id, { baseVersion: 1, actions: consume(cs.state) }),
+        service.sync(concurrent.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: consume(cs.state) }),
       ),
     );
     assert.equal(results.filter((r) => r.status === 200).length, 1);
@@ -153,7 +163,7 @@ async function main() {
     );
     const competed = await Promise.all(
       Array.from({ length: 8 }, () =>
-        cas.sync(expired.id, { baseVersion: 1, actions: consume(es.state) }),
+        cas.sync(expired.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: consume(es.state) }),
       ),
     );
     assert.equal(competed.filter((r) => r.status === 200).length, 1);
@@ -169,7 +179,7 @@ async function main() {
       now = start;
       const u = await make(`rollback_${table}`);
       now += 600;
-      await service.sync(u.id, { baseVersion: 1, actions: [] });
+      await service.sync(u.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [] });
       const original = await storage.getSave(u.id);
       await db.$executeRawUnsafe(
         `CREATE TRIGGER fail_insert BEFORE INSERT ON "${table}" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()`,
@@ -178,7 +188,7 @@ async function main() {
         now += 86400000;
         await assert.rejects(() =>
           service.sync(u.id, {
-            baseVersion: original.version,
+            clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: original.version,
             actions: consume(original.state),
           }),
         );
@@ -199,7 +209,7 @@ async function main() {
     let applied = 0;
     for (let i = 1; i <= 100; i++) {
       now = start + i * 600;
-      const r = await service.sync(time.id, { baseVersion: i, actions: [] });
+      const r = await service.sync(time.id, { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: i, actions: [] });
       assert.equal(r.status, 200);
       applied += r.body.tickSummary!.appliedSeconds;
       assert.equal((await storage.getSave(time.id)).pendingMs, (i * 600) % 1000);
@@ -240,8 +250,8 @@ async function main() {
     const original = await storage.getSave(player.id);
     const v3 = new SyncService(storage, locks, () => now, {effectiveAt:cutover});
     now = cutover;
-    const v3Request = {baseVersion:1,clientNumericVersion:3,actions:[]};
-    assert.equal((await v3.sync(player.id,{baseVersion:1,actions:[]})).status,426);
+    const v3Request = {clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,clientNumericVersion:3,actions:[]};
+    assert.equal((await v3.sync(player.id,{clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,actions:[]})).status,426);
     await db.$executeRawUnsafe(
       'CREATE TRIGGER fail_cultivation_snapshot BEFORE INSERT ON "cultivation_migrations" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()',
     );
@@ -261,7 +271,7 @@ async function main() {
     assert.equal(v3State.numericVersion,3);
     assert.equal(v3State.cultivationV3?.phaseMs,500);
     const sticky = new SyncService(storage,locks,()=>now);
-    assert.equal((await sticky.sync(player.id,{baseVersion:2,actions:[]})).status,426);
+    assert.equal((await sticky.sync(player.id,{clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,actions:[]})).status,426);
 
     // Exact JSONB and action-log SQL roundtrip, with a real manual gate and its actual outcome.
     v3State.realm = {realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'9007199254740993'};
@@ -270,7 +280,7 @@ async function main() {
     await db.save.update({where:{userId:player.id},data:{stateJson:JSON.parse(JSON.stringify(v3State))}});
     assert.equal((await storage.getSave(player.id)).state.realm.cultivationMicro,'9007199254740993');
     const action = await sticky.sync(player.id,{
-      baseVersion:2,clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
+      clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
     });
     assert.equal(action.status,200);
     const wire = action.body.actionResults[0] as {consumedCultivationMicro:unknown; roll:number};
@@ -291,7 +301,7 @@ async function main() {
     const rulesAt = cutover + 1234;
     const rules = new SyncService(storage, locks, () => now, {rulesEffectiveAt:rulesAt});
     now = rulesAt;
-    const oldRequest = {baseVersion:oldRules.version,clientNumericVersion:3,actions:[]};
+    const oldRequest = {clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:oldRules.version,clientNumericVersion:3,actions:[]};
     const newRequest = {...oldRequest,clientCultivationRulesVersion:2};
     assert.equal((await rules.sync(player.id,oldRequest)).status,426);
     assert.deepEqual(await storage.getSave(player.id),oldRules);
@@ -318,7 +328,7 @@ async function main() {
     assert.deepEqual((rulesRecord.backupJson as unknown as {state:g.PlayerState}).state,oldRules.state);
     assert.deepEqual(await db.cultivationMigration.findUniqueOrThrow({where:{userId:player.id}}),recorded);
     const stickyRules = new SyncService(storage,locks,()=>now);
-    assert.equal((await stickyRules.sync(player.id,{...oldRequest,baseVersion:afterRules.version})).status,426);
+    assert.equal((await stickyRules.sync(player.id,{...oldRequest,clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:afterRules.version})).status,426);
     const nextBirth = await stickyRules.createInitialSave(now+12345);
     assert.equal(nextBirth.state.cultivationRulesVersion,2);
     assert.equal(nextBirth.state.realm.cultivationMicro,'0');

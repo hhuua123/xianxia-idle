@@ -270,3 +270,36 @@ for (const mode of ['retry','lost'] as const) {
     if(mode==='lost') await expect(page.getByText(/温养完成/)).toHaveCount(0);
   });
 }
+
+for (const width of [375,1280]) {
+  test(`属性 V1 前期小数、来源和强化比较 ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:width===375 ? 812 : 800});
+    const state=fixture();
+    state.realm={realmId:'qi',periodIndex:0,layer:2,cultivationMicro:0};
+    state.lifespan.base=g.getRealmConfig('qi').baseLifespan;
+    await seed(page,state);
+    await page.goto('/');
+    await navigateTo(page,'内视');
+    const attack=page.locator('[data-ns-stat="attack"] .ns-number');
+    const formatted=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+    const correct=g.computeCombatStats(state).attack;
+    await expect(attack).toHaveText(formatted.format(correct));
+    expect(correct - Math.floor(correct)).toBeGreaterThan(0);
+    await button(page,'查看攻击来源').click();
+    const trace=page.getByRole('dialog',{name:'攻击来源'});
+    await expect(trace).toContainText('装备本体（+0）');
+    await expect(trace).toContainText('强化 +2');
+    await expect(trace).toContainText('48.36');
+    await capture(page,`attribute-${width}-attack-sources`);
+    await page.keyboard.press('Escape');
+    await expect(button(page,'查看攻击来源')).toBeFocused();
+    await button(page,'管理武器').click();
+    const candidate=state.inventory.find((item)=>item.itemId==='baiyushan_blade')!;
+    await button(page,`比较白羽飞剑 #${candidate.instanceId}`).click();
+    const compare=page.getByRole('dialog',{name:'更换武器'});
+    await expect(compare).toContainText('当前贡献');
+    await expect(compare).toContainText('新装备继承 +2');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await capture(page,`attribute-${width}-gear-compare`);
+  });
+}

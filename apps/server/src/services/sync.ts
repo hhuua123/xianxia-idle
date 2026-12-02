@@ -23,6 +23,7 @@ export function privateActionSeed(secret: string, nonce: bigint) {
   return { keyLow: b.readUInt32LE(0), keyHigh: b.readUInt32LE(4) };
 }
 const publicSave = (s: SaveRecord, now: number, message?: string, economicVersion?: 2 | 3, raw = false, economicRulesVersion?: 2): g.SyncResponse => ({
+  attributeRulesVersion: g.ATTRIBUTE_RULES_VERSION,
   version: s.version,
   serverNow: now,
   pendingMs: s.pendingMs,
@@ -109,6 +110,13 @@ export class SyncService {
     return initialSave(now, economicAt ?? undefined, rulesAt ?? undefined);
   }
   async sync(userId: string, body: unknown): Promise<{ status: number; body: g.SyncResponse }> {
+    const clientVersion = body && typeof body === 'object' && 'clientAttributeRulesVersion' in body
+      ? body.clientAttributeRulesVersion : undefined;
+    // A compatibility refusal is read-only and applies before acquiring a lock or registering cutovers.
+    if (clientVersion !== g.ATTRIBUTE_RULES_VERSION) {
+      const save = await this.db.getSave(userId);
+      return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新属性规则', undefined, true) };
+    }
     const token = await this.locks.acquire(userId);
     if (!token)
       return {
@@ -238,6 +246,7 @@ export class SyncService {
       return {
         status: 200,
         body: {
+          attributeRulesVersion: g.ATTRIBUTE_RULES_VERSION,
           version: next.version,
           serverNow: now,
           pendingMs,

@@ -257,7 +257,7 @@ test('合法换装回包，锁定新装备仍可穿戴，并保留继承级别',
   await page.goto('/');
   await navigateTo(page, '纳戒');
   await show(page, 'plain_helm').click();
-  await expect(compare(page).getByRole('row', { name: /抗暴/ })).toContainText('+2 个百分点');
+  await expect(compare(page).getByRole('row', { name: /抗暴/ })).toContainText('+0.4 个百分点');
   await btn(page, '关闭详情').click();
   await show(page, 'zixiaodi_blade').click();
   await expect(compare(page)).toContainText('新旧装备均已强化');

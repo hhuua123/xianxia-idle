@@ -1,4 +1,4 @@
-import { GameNumber } from './GameNumber';
+import { AttributeNumber } from './AttributeNumber';
 
 // Only current engine quantity phrases are formatted. Names, rounds and buff durations stay literal.
 const amounts =
@@ -14,7 +14,7 @@ export function BattleLogText({ text }: { text: string }) {
     return (
       <span key={index}>
         {label}
-        <GameNumber value={Number(amount)} />
+        <AttributeNumber value={Number(amount)} />
       </span>
     );
   });

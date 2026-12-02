@@ -125,88 +125,6 @@
       "weight": 10
     }
   ],
-  "realmBase": {
-    "mortal": {
-      "health": 100,
-      "attack": 12,
-      "spirit": 30,
-      "qiRecovery": 4,
-      "physicalResist": 4,
-      "magicResist": 4,
-      "crit": 5,
-      "accuracy": 90,
-      "critResist": 2,
-      "evade": 4,
-      "speed": 10
-    },
-    "body": {
-      "health": 200,
-      "attack": 24,
-      "spirit": 60,
-      "qiRecovery": 8,
-      "physicalResist": 8,
-      "magicResist": 8,
-      "crit": 5,
-      "accuracy": 90,
-      "critResist": 2,
-      "evade": 4,
-      "speed": 20
-    },
-    "qi": {
-      "health": 400,
-      "attack": 48,
-      "spirit": 120,
-      "qiRecovery": 16,
-      "physicalResist": 16,
-      "magicResist": 16,
-      "crit": 5,
-      "accuracy": 90,
-      "critResist": 2,
-      "evade": 4,
-      "speed": 40
-    },
-    "foundation": {
-      "health": 1000,
-      "attack": 120,
-      "spirit": 300,
-      "qiRecovery": 40,
-      "physicalResist": 40,
-      "magicResist": 40,
-      "crit": 5,
-      "accuracy": 90,
-      "critResist": 2,
-      "evade": 4,
-      "speed": 100
-    },
-    "jindan": {
-      "health": 2500,
-      "attack": 300,
-      "spirit": 750,
-      "qiRecovery": 100,
-      "physicalResist": 100,
-      "magicResist": 100,
-      "crit": 5,
-      "accuracy": 90,
-      "critResist": 2,
-      "evade": 4,
-      "speed": 250
-    },
-    "yuanying": {
-      "health": 6000,
-      "attack": 720,
-      "spirit": 1800,
-      "qiRecovery": 240,
-      "physicalResist": 240,
-      "magicResist": 240,
-      "crit": 5,
-      "accuracy": 90,
-      "critResist": 2,
-      "evade": 4,
-      "speed": 600
-    }
-  },
-  "periodGrowth": 0.12,
-  "layerGrowth": 0.02,
   "decayRate": 0.25,
   "rootPerStage": {
     "metal": {
@@ -769,297 +687,301 @@
       "itemId": "gift_sword",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 5
+        "attack": 4.61956
       }
     },
     {
       "itemId": "gift_saber",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 5
+        "attack": 4.61956
       }
     },
     {
       "itemId": "gift_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 30,
-        "physicalResist": 3
+        "health": 29.193051,
+        "physicalResist": 1.291399
       }
     },
     {
       "itemId": "gift_boots",
       "slot": "boots",
       "statBonuses": {
-        "speed": 5
+        "speed": 2.277462
       }
     },
     {
       "itemId": "plain_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 20,
-        "critResist": 2
+        "health": 17.964954,
+        "critResist": 0.4
       }
     },
     {
       "itemId": "plain_ring",
       "slot": "ring",
       "statBonuses": {
-        "attack": 3,
-        "spirit": 5
+        "attack": 2.30978,
+        "spirit": 5.356796
       }
     },
     {
       "itemId": "plain_necklace",
       "slot": "necklace",
       "statBonuses": {
-        "qiRecovery": 1
+        "qiRecovery": 0.904577
       }
     },
     {
       "itemId": "plain_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 20,
-        "physicalResist": 2
+        "health": 20.852179,
+        "physicalResist": 0.922428
       }
     },
     {
       "itemId": "plain_boots",
       "slot": "boots",
       "statBonuses": {
-        "speed": 3
+        "speed": 1.518308
       }
     },
     {
       "itemId": "gift_pearl",
       "slot": "necklace",
       "statBonuses": {
-        "spirit": 10
+        "spirit": 10.713592
       }
     },
     {
       "itemId": "qingshilin_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 8
+        "attack": 9.239119
       }
     },
     {
       "itemId": "baiyushan_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 16
+        "attack": 17.214881
       }
     },
     {
       "itemId": "zixiaodi_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 32
+        "attack": 34.646697
       }
     },
     {
       "itemId": "moyingu_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 64
+        "attack": 125.243774
       }
     },
     {
       "itemId": "jieyuan_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 128
+        "attack": 626.218872
       }
     },
     {
       "itemId": "commerce_qi_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 28
+        "attack": 24.0,
+        "crit": 2.0
       }
     },
     {
       "itemId": "commerce_qi_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 105,
-        "physicalResist": 10
+        "health": 130.0,
+        "physicalResist": 4.44209
       }
     },
     {
       "itemId": "commerce_qi_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 60,
-        "critResist": 2
+        "health": 70.0,
+        "critResist": 1.0
       }
     },
     {
       "itemId": "commerce_qi_ring",
       "slot": "ring",
       "statBonuses": {
-        "spirit": 22,
-        "accuracy": 1
+        "spirit": 24.254815,
+        "accuracy": 2.0
       }
     },
     {
       "itemId": "commerce_qi_boots",
       "slot": "boots",
       "statBonuses": {
-        "speed": 18,
-        "evade": 1
+        "speed": 3.278984,
+        "evade": 1.5
       }
     },
     {
       "itemId": "commerce_qi_necklace",
       "slot": "necklace",
       "statBonuses": {
-        "qiRecovery": 7,
-        "magicResist": 11
+        "qiRecovery": 1.869746,
+        "magicResist": 4.44209
       }
     },
     {
       "itemId": "commerce_foundation_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 76
+        "attack": 72.0,
+        "crit": 2.0
       }
     },
     {
       "itemId": "commerce_foundation_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 265,
-        "physicalResist": 26
+        "health": 390.0,
+        "physicalResist": 5.298254
       }
     },
     {
       "itemId": "commerce_foundation_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 152,
-        "critResist": 6
+        "health": 210.0,
+        "critResist": 1.0
       }
     },
     {
       "itemId": "commerce_foundation_ring",
       "slot": "ring",
       "statBonuses": {
-        "spirit": 59,
-        "accuracy": 4
+        "spirit": 31.254815,
+        "accuracy": 2.0
       }
     },
     {
       "itemId": "commerce_foundation_boots",
       "slot": "boots",
       "statBonuses": {
-        "speed": 46,
-        "evade": 3
+        "speed": 3.878984,
+        "evade": 1.5
       }
     },
     {
       "itemId": "commerce_foundation_necklace",
       "slot": "necklace",
       "statBonuses": {
-        "qiRecovery": 18,
-        "magicResist": 22
+        "qiRecovery": 2.019746,
+        "magicResist": 5.298254
       }
     },
     {
       "itemId": "commerce_jindan_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 132
+        "attack": 139.159749,
+        "crit": 2.0
       }
     },
     {
       "itemId": "commerce_jindan_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 440,
-        "physicalResist": 44
+        "health": 753.781976,
+        "physicalResist": 5.554901
       }
     },
     {
       "itemId": "commerce_jindan_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 245,
-        "critResist": 10
+        "health": 405.882603,
+        "critResist": 1.0
       }
     },
     {
       "itemId": "commerce_jindan_ring",
       "slot": "ring",
       "statBonuses": {
-        "spirit": 100,
-        "accuracy": 7
+        "spirit": 35.453471,
+        "accuracy": 2.0
       }
     },
     {
       "itemId": "commerce_jindan_boots",
       "slot": "boots",
       "statBonuses": {
-        "speed": 75,
-        "evade": 5
+        "speed": 4.238869,
+        "evade": 1.5
       }
     },
     {
       "itemId": "commerce_jindan_necklace",
       "slot": "necklace",
       "statBonuses": {
-        "qiRecovery": 26,
-        "magicResist": 30
+        "qiRecovery": 2.109717,
+        "magicResist": 5.554901
       }
     },
     {
       "itemId": "commerce_yuanying_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 223
+        "attack": 695.798747,
+        "crit": 2.0
       }
     },
     {
       "itemId": "commerce_yuanying_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 725,
-        "physicalResist": 72
+        "health": 3768.90988,
+        "physicalResist": 5.904177
       }
     },
     {
       "itemId": "commerce_yuanying_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 395,
-        "critResist": 16
+        "health": 2029.413013,
+        "critResist": 1.0
       }
     },
     {
       "itemId": "commerce_yuanying_ring",
       "slot": "ring",
       "statBonuses": {
-        "spirit": 163,
-        "accuracy": 12
+        "spirit": 45.708285,
+        "accuracy": 2.0
       }
     },
     {
       "itemId": "commerce_yuanying_boots",
       "slot": "boots",
       "statBonuses": {
-        "speed": 124,
-        "evade": 8
+        "speed": 5.117853,
+        "evade": 1.5
       }
     },
     {
       "itemId": "commerce_yuanying_necklace",
       "slot": "necklace",
       "statBonuses": {
-        "qiRecovery": 43,
-        "magicResist": 47
+        "qiRecovery": 2.329463,
+        "magicResist": 5.904177
       }
     }
   ],
@@ -1068,17 +990,17 @@
       "id": "body",
       "name": "锻体木人",
       "stats": {
-        "health": 200,
-        "attack": 24,
-        "spirit": 60,
-        "qiRecovery": 8,
-        "physicalResist": 8,
-        "magicResist": 8,
-        "crit": 5,
-        "accuracy": 90,
-        "critResist": 2,
-        "evade": 4,
-        "speed": 20
+        "health": 236.0,
+        "attack": 28.32,
+        "spirit": 70.8,
+        "qiRecovery": 9.44,
+        "physicalResist": 9.44,
+        "magicResist": 9.44,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 23.6
       },
       "activeSkillIds": [
         "cloud_strike",
@@ -1090,17 +1012,17 @@
       "id": "qi",
       "name": "练气木人",
       "stats": {
-        "health": 400,
-        "attack": 48,
-        "spirit": 120,
-        "qiRecovery": 16,
-        "physicalResist": 16,
-        "magicResist": 16,
-        "crit": 5,
-        "accuracy": 90,
-        "critResist": 2,
-        "evade": 4,
-        "speed": 40
+        "health": 400.0,
+        "attack": 48.0,
+        "spirit": 120.0,
+        "qiRecovery": 12.0,
+        "physicalResist": 17.647059,
+        "magicResist": 17.647059,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.0
       },
       "activeSkillIds": [
         "cloud_strike",
@@ -1112,17 +1034,17 @@
       "id": "foundation",
       "name": "筑基木人",
       "stats": {
-        "health": 1000,
-        "attack": 120,
-        "spirit": 300,
-        "qiRecovery": 40,
-        "physicalResist": 40,
-        "magicResist": 40,
-        "crit": 5,
-        "accuracy": 90,
-        "critResist": 2,
-        "evade": 4,
-        "speed": 100
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.0
       },
       "activeSkillIds": [
         "cloud_strike",

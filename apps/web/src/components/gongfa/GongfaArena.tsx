@@ -1,6 +1,6 @@
 import { BattleLogText } from '../game/BattleLogText';
-import { formatGameNumber } from '../../utils/formatNumber';
-import { GameNumber } from '../game/GameNumber';
+import { formatAttribute, exactAttribute } from '../game/AttributeNumber';
+import { AttributeNumber } from '../game/AttributeNumber';
 import { useEffect, useRef, useState } from 'react';
 import {
   createDummyCombatUnit,
@@ -12,7 +12,6 @@ import {
   type PlayerState,
   type UnitSnapshot,
 } from '@xianxia/shared';
-import { fmtInt } from '../../lib/format';
 import { BattleReportModal, JadeProgressBar, SealButton } from '../game';
 import { LoadoutSlots } from './LoadoutSlots';
 import { activeArenaSlot } from './arenaHighlight';
@@ -32,26 +31,26 @@ export function ArenaStatus({
         <strong>{name}</strong>
         {unit.shield > 0 && (
           <span>
-            护盾 <GameNumber value={unit.shield} />
+            护盾 <AttributeNumber value={unit.shield} />
           </span>
         )}
       </div>
       <JadeProgressBar
         label="气血"
         ratio={unit.health / unit.maxHealth}
-        valueText={`${formatGameNumber(unit.health)} / ${formatGameNumber(unit.maxHealth)}`}
-        valueTitle={`${fmtInt(unit.health)} / ${fmtInt(unit.maxHealth)}`}
+        valueText={`${formatAttribute(unit.health)} / ${formatAttribute(unit.maxHealth)}`}
+        valueTitle={`${exactAttribute(unit.health)} / ${exactAttribute(unit.maxHealth)}`}
       />
       <JadeProgressBar
         label="神识"
         ratio={unit.maxSpirit ? unit.spirit / unit.maxSpirit : 0}
-        valueText={`${formatGameNumber(unit.spirit)} / ${formatGameNumber(unit.maxSpirit)}`}
-        valueTitle={`${fmtInt(unit.spirit)} / ${fmtInt(unit.maxSpirit)}`}
+        valueText={`${formatAttribute(unit.spirit)} / ${formatAttribute(unit.maxSpirit)}`}
+        valueTitle={`${exactAttribute(unit.spirit)} / ${exactAttribute(unit.maxSpirit)}`}
         className="arena-spirit"
       />
       {hit > 0 && (
-        <span className="arena-hit" aria-label={`受创 ${formatGameNumber(hit)}`}>
-          <GameNumber value={hit} prefix="−" />
+        <span className="arena-hit" aria-label={`受创 ${formatAttribute(hit)}`}>
+          <AttributeNumber value={hit} prefix="−" />
         </span>
       )}
     </div>
@@ -142,13 +141,13 @@ export function GongfaArena({
                 <strong>{item.name}</strong>
                 <small>
                   <span>
-                    气血 <GameNumber value={item.stats.health} />
+                    气血 <AttributeNumber value={item.stats.health} />
                   </span>
                   <span>
-                    攻击 <GameNumber value={item.stats.attack} />
+                    攻击 <AttributeNumber value={item.stats.attack} />
                   </span>
                   <span>
-                    神识 <GameNumber value={item.stats.spirit} />
+                    神识 <AttributeNumber value={item.stats.spirit} />
                   </span>
                 </small>
               </span>
@@ -269,13 +268,13 @@ export function ArenaDiagnosis({
         <div>
           <dt>剩余气血</dt>
           <dd>
-            <GameNumber value={left.health} /> / <GameNumber value={left.maxHealth} />
+            <AttributeNumber value={left.health} /> / <AttributeNumber value={left.maxHealth} />
           </dd>
         </div>
         <div>
           <dt>总神识消耗</dt>
           <dd>
-            <GameNumber
+            <AttributeNumber
               value={playerCasts.reduce(
                 (sum, log) => sum + (log.cast?.spiritSpent ?? 0),
                 0,

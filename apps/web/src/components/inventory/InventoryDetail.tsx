@@ -1,3 +1,5 @@
+import { AttributeNumber } from '../game/AttributeNumber';
+import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState } from 'react';
 import {
   BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, SKILLS, getEquipmentSaleBlock,
@@ -15,16 +17,6 @@ const goodReasons: Record<string, string> = {
   equipment_sale_no_price: '无出售价格',
 };
 export const saleBlockLabel = (reason: string) => goodReasons[reason] ?? '当前不可出售';
-const fixed = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
-const statText = (value: number) => fixed.format(Math.round(value * 100) / 100);
-function StatValue({ value, signed = false }: { value: number; signed?: boolean }) {
-  const prefix = signed && value > 0 ? '+' : '';
-  const rounded = Math.round(value * 100) / 100;
-  return Number.isInteger(rounded)
-    ? <GameNumber value={rounded} prefix={prefix} />
-    : <span title={`${prefix}${value}`}>{prefix}{statText(value)}</span>;
-}
-
 function Artwork({ src, fallback }: { src: string; fallback: string }) {
   const [failed, setFailed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -61,12 +53,10 @@ function GearComparison({ comparison }: { comparison: NonNullable<ReturnType<typ
                 return (
                   <tr key={id}>
                     <th scope="row">{name}</th>
-                    <td>{percent ? `${statText(before[id])}%` : <StatValue value={before[id]} />}</td>
-                    <td>{percent ? `${statText(after[id])}%` : <StatValue value={after[id]} />}</td>
+                    <td><AttributeNumber value={before[id]} suffix={percent ? '%' : ''} /></td>
+                    <td><AttributeNumber value={after[id]} suffix={percent ? '%' : ''} /></td>
                     <td data-change={Math.sign(change)}>
-                      {change === 0 ? '不变' : percent
-                        ? `${change > 0 ? '+' : ''}${statText(change)} 个百分点`
-                        : <StatValue value={change} signed />}
+                      {change === 0 ? '不变' : <AttributeNumber value={change} signed suffix={percent ? ' 个百分点' : ''} />}
                     </td>
                   </tr>
                 );
@@ -156,7 +146,10 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
       </p>
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
       {breakthrough && <p className="inventory-hint">此丹药可在渡劫准备台选用。</p>}
-      {compare && <GearComparison key={entry.instanceId} comparison={compare} />}
+      {compare && <>
+        <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} />
+        <GearComparison key={entry.instanceId} comparison={compare} />
+      </>}
       <footer className="inventory-detail-actions">
         {(compare || manual || contract || usablePill) && (
           <SealButton onClick={useItem} disabled={blocked || (compare ? !compare.equip.ok : entry.locked)}>

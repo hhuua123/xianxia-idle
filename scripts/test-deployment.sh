@@ -19,7 +19,7 @@ curl --fail --silent "$BASE_URL/api/auth/register" -H 'Content-Type: application
 TOKEN=$(jq -er '.token' "$TEST_DIR/auth.json")
 VERSION=$(jq -er '.version' "$TEST_DIR/auth.json")
 curl --fail --silent "$BASE_URL/api/sync" -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' --data "{\"baseVersion\":$VERSION,\"actions\":[]}" \
+  -H 'Content-Type: application/json' --data "{\"clientAttributeRulesVersion\":1,\"baseVersion\":$VERSION,\"actions\":[]}" \
   | jq -e '.state and (.version > 0) and (has("rngSeed") | not)'
 for attempt in {1..8}; do BACKUP_DIR="$TEST_DIR/backups" ./scripts/backup-local-db.sh; done
 [[ "$(find "$TEST_DIR/backups" -name '*.sql.gz' | wc -l | tr -d ' ')" = 7 ]]

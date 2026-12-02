@@ -15,12 +15,14 @@ function fixture(defaultUrl = '') {
     },
   };
   const fetcher: typeof fetch = async (url, options) => {
+    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
     requests.push({
       url: String(url),
       token: new Headers(options?.headers).get('Authorization'),
     });
     return String(url).includes('/auth/')
       ? Response.json({
+          attributeRulesVersion: 1,
           token: `token-${url}`,
           user: { id: 'same-id', username: 'hero' },
           version: 1,
@@ -28,7 +30,7 @@ function fixture(defaultUrl = '') {
       : Response.json({
           state: createInitialPlayerState(),
           version: 2,
-          serverNow: 1800000000000,
+          attributeRulesVersion: 1, serverNow: 1800000000000,
           actionResults: [],
         });
   };

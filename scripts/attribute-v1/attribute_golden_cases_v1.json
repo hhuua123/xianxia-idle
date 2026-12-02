@@ -1,0 +1,3014 @@
+{
+  "goldenSnapshots": [
+    {
+      "key": "mortal:0:1",
+      "expectedStats": {
+        "health": 118.0,
+        "attack": 14.16,
+        "spirit": 35.4,
+        "qiRecovery": 4.72,
+        "physicalResist": 4.72,
+        "magicResist": 4.72,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 11.8
+      },
+      "expectedStatsMicros": {
+        "health": 118000000,
+        "attack": 14160000,
+        "spirit": 35400000,
+        "qiRecovery": 4720000,
+        "physicalResist": 4720000,
+        "magicResist": 4720000,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 11800000
+      }
+    },
+    {
+      "key": "body:0:1",
+      "expectedStats": {
+        "health": 236.0,
+        "attack": 28.32,
+        "spirit": 70.8,
+        "qiRecovery": 9.44,
+        "physicalResist": 9.44,
+        "magicResist": 9.44,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 23.6
+      },
+      "expectedStatsMicros": {
+        "health": 236000000,
+        "attack": 28320000,
+        "spirit": 70800000,
+        "qiRecovery": 9440000,
+        "physicalResist": 9440000,
+        "magicResist": 9440000,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 23600000
+      }
+    },
+    {
+      "key": "body:1:1",
+      "expectedStats": {
+        "health": 260.0,
+        "attack": 31.2,
+        "spirit": 78.0,
+        "qiRecovery": 10.4,
+        "physicalResist": 10.4,
+        "magicResist": 10.4,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 26.0
+      },
+      "expectedStatsMicros": {
+        "health": 260000000,
+        "attack": 31200000,
+        "spirit": 78000000,
+        "qiRecovery": 10400000,
+        "physicalResist": 10400000,
+        "magicResist": 10400000,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 26000000
+      }
+    },
+    {
+      "key": "body:2:1",
+      "expectedStats": {
+        "health": 284.0,
+        "attack": 34.08,
+        "spirit": 85.2,
+        "qiRecovery": 11.36,
+        "physicalResist": 11.36,
+        "magicResist": 11.36,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 28.4
+      },
+      "expectedStatsMicros": {
+        "health": 284000000,
+        "attack": 34080000,
+        "spirit": 85200000,
+        "qiRecovery": 11360000,
+        "physicalResist": 11360000,
+        "magicResist": 11360000,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 28400000
+      }
+    },
+    {
+      "key": "qi:0:1",
+      "expectedStats": {
+        "health": 400.0,
+        "attack": 48.0,
+        "spirit": 120.0,
+        "qiRecovery": 12.0,
+        "physicalResist": 17.647059,
+        "magicResist": 17.647059,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.0
+      },
+      "expectedStatsMicros": {
+        "health": 400000000,
+        "attack": 48000000,
+        "spirit": 120000000,
+        "qiRecovery": 12000000,
+        "physicalResist": 17647059,
+        "magicResist": 17647059,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 40000000
+      }
+    },
+    {
+      "key": "qi:0:2",
+      "expectedStats": {
+        "health": 402.990859,
+        "attack": 48.358903,
+        "spirit": 120.271227,
+        "qiRecovery": 12.006781,
+        "physicalResist": 17.740351,
+        "magicResist": 17.740351,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.054245
+      },
+      "expectedStatsMicros": {
+        "health": 402990859,
+        "attack": 48358903,
+        "spirit": 120271227,
+        "qiRecovery": 12006781,
+        "physicalResist": 17740351,
+        "magicResist": 17740351,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 40054245
+      }
+    },
+    {
+      "key": "qi:0:10",
+      "expectedStats": {
+        "health": 427.737004,
+        "attack": 51.32844,
+        "spirit": 122.441043,
+        "qiRecovery": 12.061026,
+        "physicalResist": 18.448553,
+        "magicResist": 18.448553,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.488209
+      },
+      "expectedStatsMicros": {
+        "health": 427737004,
+        "attack": 51328440,
+        "spirit": 122441043,
+        "qiRecovery": 12061026,
+        "physicalResist": 18448553,
+        "magicResist": 18448553,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 40488209
+      }
+    },
+    {
+      "key": "qi:1:1",
+      "expectedStats": {
+        "health": 491.897554,
+        "attack": 59.027707,
+        "spirit": 127.529715,
+        "qiRecovery": 12.188243,
+        "physicalResist": 19.881383,
+        "magicResist": 19.881383,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.505943
+      },
+      "expectedStatsMicros": {
+        "health": 491897554,
+        "attack": 59027707,
+        "spirit": 127529715,
+        "qiRecovery": 12188243,
+        "physicalResist": 19881383,
+        "magicResist": 19881383,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 41505943
+      }
+    },
+    {
+      "key": "qi:2:10",
+      "expectedStats": {
+        "health": 666.666667,
+        "attack": 80.0,
+        "spirit": 138.598941,
+        "qiRecovery": 12.464974,
+        "physicalResist": 22.210452,
+        "magicResist": 22.210452,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.719788
+      },
+      "expectedStatsMicros": {
+        "health": 666666667,
+        "attack": 80000000,
+        "spirit": 138598941,
+        "qiRecovery": 12464974,
+        "physicalResist": 22210452,
+        "magicResist": 22210452,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 43719788
+      }
+    },
+    {
+      "key": "foundation:0:1",
+      "expectedStats": {
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.0
+      },
+      "expectedStatsMicros": {
+        "health": 1200000000,
+        "attack": 144000000,
+        "spirit": 160000000,
+        "qiRecovery": 13000000,
+        "physicalResist": 25000000,
+        "magicResist": 25000000,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 48000000
+      }
+    },
+    {
+      "key": "foundation:2:10",
+      "expectedStats": {
+        "health": 2000.0,
+        "attack": 240.0,
+        "spirit": 178.598941,
+        "qiRecovery": 13.464974,
+        "physicalResist": 26.491271,
+        "magicResist": 26.491271,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.719788
+      },
+      "expectedStatsMicros": {
+        "health": 2000000000,
+        "attack": 240000000,
+        "spirit": 178598941,
+        "qiRecovery": 13464974,
+        "physicalResist": 26491271,
+        "magicResist": 26491271,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 51719788
+      }
+    },
+    {
+      "key": "jindan:0:1",
+      "expectedStats": {
+        "health": 3600.0,
+        "attack": 432.0,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.0
+      },
+      "expectedStatsMicros": {
+        "health": 3600000000,
+        "attack": 432000000,
+        "spirit": 200000000,
+        "qiRecovery": 14000000,
+        "physicalResist": 27659574,
+        "magicResist": 27659574,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 56000000
+      }
+    },
+    {
+      "key": "jindan:4:10",
+      "expectedStats": {
+        "health": 10000.0,
+        "attack": 1200.0,
+        "spirit": 237.197882,
+        "qiRecovery": 14.929947,
+        "physicalResist": 28.958105,
+        "magicResist": 28.958105,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.439576
+      },
+      "expectedStatsMicros": {
+        "health": 10000000000,
+        "attack": 1200000000,
+        "spirit": 237197882,
+        "qiRecovery": 14929947,
+        "physicalResist": 28958105,
+        "magicResist": 28958105,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 63439576
+      }
+    },
+    {
+      "key": "yuanying:0:1",
+      "expectedStats": {
+        "health": 18000.0,
+        "attack": 2160.0,
+        "spirit": 258.598941,
+        "qiRecovery": 15.464974,
+        "physicalResist": 29.467176,
+        "magicResist": 29.467176,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 67.719788
+      },
+      "expectedStatsMicros": {
+        "health": 18000000000,
+        "attack": 2160000000,
+        "spirit": 258598941,
+        "qiRecovery": 15464974,
+        "physicalResist": 29467176,
+        "magicResist": 29467176,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 67719788
+      }
+    },
+    {
+      "key": "yuanying:1:1",
+      "expectedStats": {
+        "health": 22226.904425,
+        "attack": 2667.228531,
+        "spirit": 266.278873,
+        "qiRecovery": 15.656972,
+        "physicalResist": 29.622134,
+        "magicResist": 29.622134,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.255775
+      },
+      "expectedStatsMicros": {
+        "health": 22226904425,
+        "attack": 2667228531,
+        "spirit": 266278873,
+        "qiRecovery": 15656972,
+        "physicalResist": 29622134,
+        "magicResist": 29622134,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 69255775
+      }
+    },
+    {
+      "key": "yuanying:4:10",
+      "expectedStats": {
+        "health": 50000.0,
+        "attack": 6000.0,
+        "spirit": 295.796822,
+        "qiRecovery": 16.394921,
+        "physicalResist": 30.11753,
+        "magicResist": 30.11753,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 75.159364
+      },
+      "expectedStatsMicros": {
+        "health": 50000000000,
+        "attack": 6000000000,
+        "spirit": 295796822,
+        "qiRecovery": 16394921,
+        "physicalResist": 30117530,
+        "magicResist": 30117530,
+        "crit": 5000000,
+        "accuracy": 90000000,
+        "critResist": 2000000,
+        "evade": 4000000,
+        "speed": 75159364
+      }
+    }
+  ],
+  "stageBudgetFixtures": [
+    {
+      "anchorKey": "qi:0:10",
+      "realmStats": {
+        "health": 427.737004,
+        "attack": 51.32844,
+        "spirit": 122.441043,
+        "qiRecovery": 12.061026,
+        "physicalResist": 18.448553,
+        "magicResist": 18.448553,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.488209
+      },
+      "fullSetBaseBudget": {
+        "health": 128.321101,
+        "attack": 15.398532,
+        "spirit": 21.427183,
+        "qiRecovery": 1.809154,
+        "physicalResist": 3.689711,
+        "magicResist": 3.689711,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.036616
+      },
+      "fullSetAt10": {
+        "health": 256.642202,
+        "attack": 30.797064,
+        "spirit": 42.854366,
+        "qiRecovery": 3.618308,
+        "physicalResist": 7.379422,
+        "magicResist": 7.379422,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 6.073232
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 15.398532,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 83.408716,
+          "physicalResist": 3.689711
+        },
+        "helm": {
+          "health": 44.912385,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 21.427183,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 3.036616,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 1.809154,
+          "magicResist": 3.689711
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "qi:1:10",
+      "realmStats": {
+        "health": 531.323494,
+        "attack": 63.758819,
+        "spirit": 130.336913,
+        "qiRecovery": 12.258423,
+        "physicalResist": 20.559704,
+        "magicResist": 20.559704,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 42.067383
+      },
+      "fullSetBaseBudget": {
+        "health": 159.397048,
+        "attack": 19.127646,
+        "spirit": 22.80896,
+        "qiRecovery": 1.838763,
+        "physicalResist": 4.111941,
+        "magicResist": 4.111941,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.155054
+      },
+      "fullSetAt10": {
+        "health": 318.794096,
+        "attack": 38.255292,
+        "spirit": 45.61792,
+        "qiRecovery": 3.677526,
+        "physicalResist": 8.223882,
+        "magicResist": 8.223882,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 6.310108
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 19.127646,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 103.608081,
+          "physicalResist": 4.111941
+        },
+        "helm": {
+          "health": 55.788967,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 22.80896,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 3.155054,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 1.838763,
+          "magicResist": 4.111941
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "qi:2:10",
+      "realmStats": {
+        "health": 666.666667,
+        "attack": 80.0,
+        "spirit": 138.598941,
+        "qiRecovery": 12.464974,
+        "physicalResist": 22.210452,
+        "magicResist": 22.210452,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.719788
+      },
+      "fullSetBaseBudget": {
+        "health": 200.0,
+        "attack": 24.0,
+        "spirit": 24.254815,
+        "qiRecovery": 1.869746,
+        "physicalResist": 4.44209,
+        "magicResist": 4.44209,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.278984
+      },
+      "fullSetAt10": {
+        "health": 400.0,
+        "attack": 48.0,
+        "spirit": 48.50963,
+        "qiRecovery": 3.739492,
+        "physicalResist": 8.88418,
+        "magicResist": 8.88418,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 6.557968
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 24.0,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 130.0,
+          "physicalResist": 4.44209
+        },
+        "helm": {
+          "health": 70.0,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 24.254815,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 3.278984,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 1.869746,
+          "magicResist": 4.44209
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "foundation:0:10",
+      "realmStats": {
+        "health": 1283.211011,
+        "attack": 153.985321,
+        "spirit": 162.441043,
+        "qiRecovery": 13.061026,
+        "physicalResist": 25.231754,
+        "magicResist": 25.231754,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.488209
+      },
+      "fullSetBaseBudget": {
+        "health": 384.963303,
+        "attack": 46.195596,
+        "spirit": 28.427183,
+        "qiRecovery": 1.959154,
+        "physicalResist": 5.046351,
+        "magicResist": 5.046351,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.636616
+      },
+      "fullSetAt10": {
+        "health": 769.926606,
+        "attack": 92.391192,
+        "spirit": 56.854366,
+        "qiRecovery": 3.918308,
+        "physicalResist": 10.092702,
+        "magicResist": 10.092702,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 7.273232
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 46.195596,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 250.226147,
+          "physicalResist": 5.046351
+        },
+        "helm": {
+          "health": 134.737156,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 28.427183,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 3.636616,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 1.959154,
+          "magicResist": 5.046351
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "foundation:1:10",
+      "realmStats": {
+        "health": 1593.970481,
+        "attack": 191.276458,
+        "spirit": 170.336913,
+        "qiRecovery": 13.258423,
+        "physicalResist": 25.900394,
+        "magicResist": 25.900394,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 50.067383
+      },
+      "fullSetBaseBudget": {
+        "health": 478.191144,
+        "attack": 57.382937,
+        "spirit": 29.80896,
+        "qiRecovery": 1.988763,
+        "physicalResist": 5.180079,
+        "magicResist": 5.180079,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.755054
+      },
+      "fullSetAt10": {
+        "health": 956.382288,
+        "attack": 114.765874,
+        "spirit": 59.61792,
+        "qiRecovery": 3.977526,
+        "physicalResist": 10.360158,
+        "magicResist": 10.360158,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 7.510108
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 57.382937,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 310.824244,
+          "physicalResist": 5.180079
+        },
+        "helm": {
+          "health": 167.3669,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 29.80896,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 3.755054,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 1.988763,
+          "magicResist": 5.180079
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "foundation:2:10",
+      "realmStats": {
+        "health": 2000.0,
+        "attack": 240.0,
+        "spirit": 178.598941,
+        "qiRecovery": 13.464974,
+        "physicalResist": 26.491271,
+        "magicResist": 26.491271,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.719788
+      },
+      "fullSetBaseBudget": {
+        "health": 600.0,
+        "attack": 72.0,
+        "spirit": 31.254815,
+        "qiRecovery": 2.019746,
+        "physicalResist": 5.298254,
+        "magicResist": 5.298254,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.878984
+      },
+      "fullSetAt10": {
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 62.50963,
+        "qiRecovery": 4.039492,
+        "physicalResist": 10.596508,
+        "magicResist": 10.596508,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 7.757968
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 72.0,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 390.0,
+          "physicalResist": 5.298254
+        },
+        "helm": {
+          "health": 210.0,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 31.254815,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 3.878984,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.019746,
+          "magicResist": 5.298254
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "jindan:0:10",
+      "realmStats": {
+        "health": 3865.548596,
+        "attack": 463.865831,
+        "spirit": 202.591261,
+        "qiRecovery": 14.064782,
+        "physicalResist": 27.774503,
+        "magicResist": 27.774503,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.518252
+      },
+      "fullSetBaseBudget": {
+        "health": 1159.664579,
+        "attack": 139.159749,
+        "spirit": 35.453471,
+        "qiRecovery": 2.109717,
+        "physicalResist": 5.554901,
+        "magicResist": 5.554901,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 4.238869
+      },
+      "fullSetAt10": {
+        "health": 2319.329158,
+        "attack": 278.319498,
+        "spirit": 70.906942,
+        "qiRecovery": 4.219434,
+        "physicalResist": 11.109802,
+        "magicResist": 11.109802,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 8.477738
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 139.159749,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 753.781976,
+          "physicalResist": 5.554901
+        },
+        "helm": {
+          "health": 405.882603,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 35.453471,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 4.238869,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.109717,
+          "magicResist": 5.554901
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "jindan:1:10",
+      "realmStats": {
+        "health": 4824.517764,
+        "attack": 578.942132,
+        "spirit": 210.659882,
+        "qiRecovery": 14.266497,
+        "physicalResist": 28.104314,
+        "magicResist": 28.104314,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 58.131976
+      },
+      "fullSetBaseBudget": {
+        "health": 1447.355329,
+        "attack": 173.68264,
+        "spirit": 36.865479,
+        "qiRecovery": 2.139975,
+        "physicalResist": 5.620863,
+        "magicResist": 5.620863,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 4.359898
+      },
+      "fullSetAt10": {
+        "health": 2894.710658,
+        "attack": 347.36528,
+        "spirit": 73.730958,
+        "qiRecovery": 4.27995,
+        "physicalResist": 11.241726,
+        "magicResist": 11.241726,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 8.719796
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 173.68264,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 940.780964,
+          "physicalResist": 5.620863
+        },
+        "helm": {
+          "health": 506.574365,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 36.865479,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 4.359898,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.139975,
+          "magicResist": 5.620863
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "jindan:2:10",
+      "realmStats": {
+        "health": 6086.014429,
+        "attack": 730.321732,
+        "spirit": 219.117193,
+        "qiRecovery": 14.47793,
+        "physicalResist": 28.410464,
+        "magicResist": 28.410464,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.823439
+      },
+      "fullSetBaseBudget": {
+        "health": 1825.804329,
+        "attack": 219.09652,
+        "spirit": 38.345509,
+        "qiRecovery": 2.17169,
+        "physicalResist": 5.682093,
+        "magicResist": 5.682093,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 4.486758
+      },
+      "fullSetAt10": {
+        "health": 3651.608658,
+        "attack": 438.19304,
+        "spirit": 76.691018,
+        "qiRecovery": 4.34338,
+        "physicalResist": 11.364186,
+        "magicResist": 11.364186,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 8.973516
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 219.09652,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 1186.772814,
+          "physicalResist": 5.682093
+        },
+        "helm": {
+          "health": 639.031515,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 38.345509,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 4.486758,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.17169,
+          "magicResist": 5.682093
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "jindan:3:10",
+      "realmStats": {
+        "health": 7759.760926,
+        "attack": 931.171311,
+        "spirit": 227.963193,
+        "qiRecovery": 14.69908,
+        "physicalResist": 28.694539,
+        "magicResist": 28.694539,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.592639
+      },
+      "fullSetBaseBudget": {
+        "health": 2327.928278,
+        "attack": 279.351393,
+        "spirit": 39.893559,
+        "qiRecovery": 2.204862,
+        "physicalResist": 5.738908,
+        "magicResist": 5.738908,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 4.619448
+      },
+      "fullSetAt10": {
+        "health": 4655.856556,
+        "attack": 558.702786,
+        "spirit": 79.787118,
+        "qiRecovery": 4.409724,
+        "physicalResist": 11.477816,
+        "magicResist": 11.477816,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 9.238896
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 279.351393,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 1513.153381,
+          "physicalResist": 5.738908
+        },
+        "helm": {
+          "health": 814.774897,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 39.893559,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 4.619448,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.204862,
+          "magicResist": 5.738908
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "jindan:4:10",
+      "realmStats": {
+        "health": 10000.0,
+        "attack": 1200.0,
+        "spirit": 237.197882,
+        "qiRecovery": 14.929947,
+        "physicalResist": 28.958105,
+        "magicResist": 28.958105,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.439576
+      },
+      "fullSetBaseBudget": {
+        "health": 3000.0,
+        "attack": 360.0,
+        "spirit": 41.509629,
+        "qiRecovery": 2.239492,
+        "physicalResist": 5.791621,
+        "magicResist": 5.791621,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 4.757968
+      },
+      "fullSetAt10": {
+        "health": 6000.0,
+        "attack": 720.0,
+        "spirit": 83.019258,
+        "qiRecovery": 4.478984,
+        "physicalResist": 11.583242,
+        "magicResist": 11.583242,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 9.515936
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 360.0,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 1950.0,
+          "physicalResist": 5.791621
+        },
+        "helm": {
+          "health": 1050.0,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 41.509629,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 4.757968,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.239492,
+          "magicResist": 5.791621
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "yuanying:0:10",
+      "realmStats": {
+        "health": 19327.742978,
+        "attack": 2319.329157,
+        "spirit": 261.190201,
+        "qiRecovery": 15.529755,
+        "physicalResist": 29.520886,
+        "magicResist": 29.520886,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 68.23804
+      },
+      "fullSetBaseBudget": {
+        "health": 5798.322893,
+        "attack": 695.798747,
+        "spirit": 45.708285,
+        "qiRecovery": 2.329463,
+        "physicalResist": 5.904177,
+        "magicResist": 5.904177,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 5.117853
+      },
+      "fullSetAt10": {
+        "health": 11596.645786,
+        "attack": 1391.597494,
+        "spirit": 91.41657,
+        "qiRecovery": 4.658926,
+        "physicalResist": 11.808354,
+        "magicResist": 11.808354,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.235706
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 695.798747,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 3768.90988,
+          "physicalResist": 5.904177
+        },
+        "helm": {
+          "health": 2029.413013,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 45.708285,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 5.117853,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.329463,
+          "magicResist": 5.904177
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "yuanying:1:10",
+      "realmStats": {
+        "health": 24122.588818,
+        "attack": 2894.710658,
+        "spirit": 269.258823,
+        "qiRecovery": 15.731471,
+        "physicalResist": 29.678967,
+        "magicResist": 29.678967,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.851765
+      },
+      "fullSetBaseBudget": {
+        "health": 7236.776645,
+        "attack": 868.413197,
+        "spirit": 47.120294,
+        "qiRecovery": 2.359721,
+        "physicalResist": 5.935793,
+        "magicResist": 5.935793,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 5.238882
+      },
+      "fullSetAt10": {
+        "health": 14473.55329,
+        "attack": 1736.826394,
+        "spirit": 94.240588,
+        "qiRecovery": 4.719442,
+        "physicalResist": 11.871586,
+        "magicResist": 11.871586,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.477764
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 868.413197,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 4703.904819,
+          "physicalResist": 5.935793
+        },
+        "helm": {
+          "health": 2532.871826,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 47.120294,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 5.238882,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.359721,
+          "magicResist": 5.935793
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "yuanying:2:10",
+      "realmStats": {
+        "health": 30430.072147,
+        "attack": 3651.608658,
+        "spirit": 277.716134,
+        "qiRecovery": 15.942903,
+        "physicalResist": 29.831176,
+        "magicResist": 29.831176,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.543227
+      },
+      "fullSetBaseBudget": {
+        "health": 9129.021644,
+        "attack": 1095.482597,
+        "spirit": 48.600323,
+        "qiRecovery": 2.391435,
+        "physicalResist": 5.966235,
+        "magicResist": 5.966235,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 5.365742
+      },
+      "fullSetAt10": {
+        "health": 18258.043288,
+        "attack": 2190.965194,
+        "spirit": 97.200646,
+        "qiRecovery": 4.78287,
+        "physicalResist": 11.93247,
+        "magicResist": 11.93247,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.731484
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 1095.482597,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 5933.864069,
+          "physicalResist": 5.966235
+        },
+        "helm": {
+          "health": 3195.157575,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 48.600323,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 5.365742,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.391435,
+          "magicResist": 5.966235
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "yuanying:3:10",
+      "realmStats": {
+        "health": 38798.804632,
+        "attack": 4655.856556,
+        "spirit": 286.562134,
+        "qiRecovery": 16.164053,
+        "physicalResist": 29.977381,
+        "magicResist": 29.977381,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 73.312427
+      },
+      "fullSetBaseBudget": {
+        "health": 11639.64139,
+        "attack": 1396.756967,
+        "spirit": 50.148373,
+        "qiRecovery": 2.424608,
+        "physicalResist": 5.995476,
+        "magicResist": 5.995476,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 5.498432
+      },
+      "fullSetAt10": {
+        "health": 23279.28278,
+        "attack": 2793.513934,
+        "spirit": 100.296746,
+        "qiRecovery": 4.849216,
+        "physicalResist": 11.990952,
+        "magicResist": 11.990952,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.996864
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 1396.756967,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 7565.766904,
+          "physicalResist": 5.995476
+        },
+        "helm": {
+          "health": 4073.874486,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 50.148373,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 5.498432,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.424608,
+          "magicResist": 5.995476
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    },
+    {
+      "anchorKey": "yuanying:4:10",
+      "realmStats": {
+        "health": 50000.0,
+        "attack": 6000.0,
+        "spirit": 295.796822,
+        "qiRecovery": 16.394921,
+        "physicalResist": 30.11753,
+        "magicResist": 30.11753,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 75.159364
+      },
+      "fullSetBaseBudget": {
+        "health": 15000.0,
+        "attack": 1800.0,
+        "spirit": 51.764444,
+        "qiRecovery": 2.459238,
+        "physicalResist": 6.023506,
+        "magicResist": 6.023506,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 5.636952
+      },
+      "fullSetAt10": {
+        "health": 30000.0,
+        "attack": 3600.0,
+        "spirit": 103.528888,
+        "qiRecovery": 4.918476,
+        "physicalResist": 12.047012,
+        "magicResist": 12.047012,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 11.273904
+      },
+      "slotBaseTemplate": {
+        "weapon": {
+          "attack": 1800.0,
+          "crit": 2.0
+        },
+        "armor": {
+          "health": 9750.0,
+          "physicalResist": 6.023506
+        },
+        "helm": {
+          "health": 5250.0,
+          "critResist": 1.0
+        },
+        "ring": {
+          "spirit": 51.764444,
+          "accuracy": 2.0
+        },
+        "boots": {
+          "speed": 5.636952,
+          "evade": 1.5
+        },
+        "necklace": {
+          "qiRecovery": 2.459238,
+          "magicResist": 6.023506
+        }
+      },
+      "meaning": "Template fixture only, not new production items. No runtime scaling by player realm."
+    }
+  ],
+  "sameOldGearBoundaryFixtures": [
+    {
+      "event": "period",
+      "from": "qi:0:10",
+      "to": "qi:1:1",
+      "sameGear": {
+        "health": 256.642202,
+        "attack": 30.797064,
+        "spirit": 42.854366,
+        "qiRecovery": 3.618308,
+        "physicalResist": 7.379422,
+        "magicResist": 7.379422,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 6.073232
+      },
+      "statsBefore": {
+        "health": 427.737004,
+        "attack": 51.32844,
+        "spirit": 122.441043,
+        "qiRecovery": 12.061026,
+        "physicalResist": 18.448553,
+        "magicResist": 18.448553,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.488209
+      },
+      "statsAfter": {
+        "health": 491.897554,
+        "attack": 59.027707,
+        "spirit": 127.529715,
+        "qiRecovery": 12.188243,
+        "physicalResist": 19.881383,
+        "magicResist": 19.881383,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.505943
+      },
+      "totalBefore": {
+        "health": 684.379206,
+        "attack": 82.125504,
+        "spirit": 165.295409,
+        "qiRecovery": 15.679334,
+        "physicalResist": 25.827975,
+        "magicResist": 25.827975,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 46.561441
+      },
+      "totalAfter": {
+        "health": 748.539756,
+        "attack": 89.824771,
+        "spirit": 170.384081,
+        "qiRecovery": 15.806551,
+        "physicalResist": 27.260805,
+        "magicResist": 27.260805,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 47.579175
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999917808724,
+        "attack": 0.09375001217648539,
+        "spirit": 0.03078531963340857,
+        "qiRecovery": 0.008113673705783676,
+        "physicalResist": 0.05547589387089,
+        "magicResist": 0.05547589387089,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.02185787162386147
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.7077520631517423e-09,
+        "attack": 1.4231267478507864e-08
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "qi:1:10",
+      "to": "qi:2:1",
+      "sameGear": {
+        "health": 318.794096,
+        "attack": 38.255292,
+        "spirit": 45.61792,
+        "qiRecovery": 3.677526,
+        "physicalResist": 8.223882,
+        "magicResist": 8.223882,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 6.310108
+      },
+      "statsBefore": {
+        "health": 531.323494,
+        "attack": 63.758819,
+        "spirit": 130.336913,
+        "qiRecovery": 12.258423,
+        "physicalResist": 20.559704,
+        "magicResist": 20.559704,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 42.067383
+      },
+      "statsAfter": {
+        "health": 611.022018,
+        "attack": 73.322642,
+        "spirit": 135.425586,
+        "qiRecovery": 12.38564,
+        "physicalResist": 21.629519,
+        "magicResist": 21.629519,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.085117
+      },
+      "totalBefore": {
+        "health": 850.11759,
+        "attack": 102.014111,
+        "spirit": 175.954833,
+        "qiRecovery": 15.935949,
+        "physicalResist": 28.783586,
+        "magicResist": 28.783586,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 48.377491
+      },
+      "totalAfter": {
+        "health": 929.816114,
+        "attack": 111.577934,
+        "spirit": 181.043506,
+        "qiRecovery": 16.063166,
+        "physicalResist": 29.853401,
+        "magicResist": 29.853401,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 49.395225
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999992648075,
+        "attack": 0.09375000091899051,
+        "spirit": 0.02892033661843207,
+        "qiRecovery": 0.007983020025980253,
+        "physicalResist": 0.03716753708172429,
+        "magicResist": 0.03716753708172429,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.0210373456531675
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.3748098081641693e-09,
+        "attack": 1.1456748550509818e-08
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "foundation:0:10",
+      "to": "foundation:1:1",
+      "sameGear": {
+        "health": 769.926606,
+        "attack": 92.391192,
+        "spirit": 56.854366,
+        "qiRecovery": 3.918308,
+        "physicalResist": 10.092702,
+        "magicResist": 10.092702,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 7.273232
+      },
+      "statsBefore": {
+        "health": 1283.211011,
+        "attack": 153.985321,
+        "spirit": 162.441043,
+        "qiRecovery": 13.061026,
+        "physicalResist": 25.231754,
+        "magicResist": 25.231754,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.488209
+      },
+      "statsAfter": {
+        "health": 1475.692663,
+        "attack": 177.08312,
+        "spirit": 167.529715,
+        "qiRecovery": 13.188243,
+        "physicalResist": 25.675701,
+        "magicResist": 25.675701,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.505943
+      },
+      "totalBefore": {
+        "health": 2053.137617,
+        "attack": 246.376513,
+        "spirit": 219.295409,
+        "qiRecovery": 16.979334,
+        "physicalResist": 35.324456,
+        "magicResist": 35.324456,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 55.761441
+      },
+      "totalAfter": {
+        "health": 2245.619269,
+        "attack": 269.474312,
+        "spirit": 224.384081,
+        "qiRecovery": 17.106551,
+        "physicalResist": 35.768403,
+        "magicResist": 35.768403,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 56.779175
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09375000019786789,
+        "attack": 0.09375000367831328,
+        "spirit": 0.023204644471148048,
+        "qiRecovery": 0.007492461129511911,
+        "physicalResist": 0.012567695310014115,
+        "magicResist": 0.012567695310014115,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.018251572802790373
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 5.692506876063439e-10,
+        "attack": 4.74375575685456e-09
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "foundation:1:10",
+      "to": "foundation:2:1",
+      "sameGear": {
+        "health": 956.382288,
+        "attack": 114.765874,
+        "spirit": 59.61792,
+        "qiRecovery": 3.977526,
+        "physicalResist": 10.360158,
+        "magicResist": 10.360158,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 7.510108
+      },
+      "statsBefore": {
+        "health": 1593.970481,
+        "attack": 191.276458,
+        "spirit": 170.336913,
+        "qiRecovery": 13.258423,
+        "physicalResist": 25.900394,
+        "magicResist": 25.900394,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 50.067383
+      },
+      "statsAfter": {
+        "health": 1833.066053,
+        "attack": 219.967926,
+        "spirit": 175.425586,
+        "qiRecovery": 13.38564,
+        "physicalResist": 26.275783,
+        "magicResist": 26.275783,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.085117
+      },
+      "totalBefore": {
+        "health": 2550.352769,
+        "attack": 306.042332,
+        "spirit": 229.954833,
+        "qiRecovery": 17.235949,
+        "physicalResist": 36.260552,
+        "magicResist": 36.260552,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 57.577491
+      },
+      "totalAfter": {
+        "health": 2789.448341,
+        "attack": 334.7338,
+        "spirit": 235.043506,
+        "qiRecovery": 17.363166,
+        "physicalResist": 36.635941,
+        "magicResist": 36.635941,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 58.595225
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999996324038,
+        "attack": 0.09374999795779886,
+        "spirit": 0.022129010874061515,
+        "qiRecovery": 0.007380910676864964,
+        "physicalResist": 0.010352545101905785,
+        "magicResist": 0.010352545101905785,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.01767590046603455
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 4.5826993598284756e-10,
+        "attack": 3.818916138581062e-09
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "jindan:0:10",
+      "to": "jindan:1:1",
+      "sameGear": {
+        "health": 2319.329158,
+        "attack": 278.319498,
+        "spirit": 70.906942,
+        "qiRecovery": 4.219434,
+        "physicalResist": 11.109802,
+        "magicResist": 11.109802,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 8.477738
+      },
+      "statsBefore": {
+        "health": 3865.548596,
+        "attack": 463.865831,
+        "spirit": 202.591261,
+        "qiRecovery": 14.064782,
+        "physicalResist": 27.774503,
+        "magicResist": 27.774503,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.518252
+      },
+      "statsAfter": {
+        "health": 4445.380885,
+        "attack": 533.445706,
+        "spirit": 207.679933,
+        "qiRecovery": 14.191998,
+        "physicalResist": 27.987166,
+        "magicResist": 27.987166,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.535987
+      },
+      "totalBefore": {
+        "health": 6184.877754,
+        "attack": 742.185329,
+        "spirit": 273.498203,
+        "qiRecovery": 18.284216,
+        "physicalResist": 38.884305,
+        "magicResist": 38.884305,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 64.99599
+      },
+      "totalAfter": {
+        "health": 6764.710043,
+        "attack": 811.765204,
+        "spirit": 278.586875,
+        "qiRecovery": 18.411432,
+        "physicalResist": 39.096968,
+        "magicResist": 39.096968,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 66.013725
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999992926294,
+        "attack": 0.09375000054737002,
+        "spirit": 0.01860586996251672,
+        "qiRecovery": 0.00695769509614194,
+        "physicalResist": 0.005469121796056275,
+        "magicResist": 0.005469121796056275,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.015658427542991498
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.889689734786885e-10,
+        "attack": 1.5747414492881961e-09
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "jindan:1:10",
+      "to": "jindan:2:1",
+      "sameGear": {
+        "health": 2894.710658,
+        "attack": 347.36528,
+        "spirit": 73.730958,
+        "qiRecovery": 4.27995,
+        "physicalResist": 11.241726,
+        "magicResist": 11.241726,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 8.719796
+      },
+      "statsBefore": {
+        "health": 4824.517764,
+        "attack": 578.942132,
+        "spirit": 210.659882,
+        "qiRecovery": 14.266497,
+        "physicalResist": 28.104314,
+        "magicResist": 28.104314,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 58.131976
+      },
+      "statsAfter": {
+        "health": 5548.195428,
+        "attack": 665.783451,
+        "spirit": 215.748554,
+        "qiRecovery": 14.393714,
+        "physicalResist": 28.292919,
+        "magicResist": 28.292919,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.149711
+      },
+      "totalBefore": {
+        "health": 7719.228422,
+        "attack": 926.307412,
+        "spirit": 284.39084,
+        "qiRecovery": 18.546447,
+        "physicalResist": 39.34604,
+        "magicResist": 39.34604,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 66.851772
+      },
+      "totalAfter": {
+        "health": 8442.906086,
+        "attack": 1013.148731,
+        "spirit": 289.479512,
+        "qiRecovery": 18.673664,
+        "physicalResist": 39.534645,
+        "magicResist": 39.534645,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 67.869507
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999992713003,
+        "attack": 0.09374999905538918,
+        "spirit": 0.01789323453596466,
+        "qiRecovery": 0.006859373118743444,
+        "physicalResist": 0.004793493830637085,
+        "magicResist": 0.004793493830637085,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.01522375502626916
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.5140761954392709e-10,
+        "attack": 1.2617301633673146e-09
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "jindan:2:10",
+      "to": "jindan:3:1",
+      "sameGear": {
+        "health": 3651.608658,
+        "attack": 438.19304,
+        "spirit": 76.691018,
+        "qiRecovery": 4.34338,
+        "physicalResist": 11.364186,
+        "magicResist": 11.364186,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 8.973516
+      },
+      "statsBefore": {
+        "health": 6086.014429,
+        "attack": 730.321732,
+        "spirit": 219.117193,
+        "qiRecovery": 14.47793,
+        "physicalResist": 28.410464,
+        "magicResist": 28.410464,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.823439
+      },
+      "statsAfter": {
+        "health": 6998.916594,
+        "attack": 839.869991,
+        "spirit": 224.205865,
+        "qiRecovery": 14.605147,
+        "physicalResist": 28.577984,
+        "magicResist": 28.577984,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 60.841173
+      },
+      "totalBefore": {
+        "health": 9737.623087,
+        "attack": 1168.514772,
+        "spirit": 295.808211,
+        "qiRecovery": 18.82131,
+        "physicalResist": 39.77465,
+        "magicResist": 39.77465,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 68.796955
+      },
+      "totalAfter": {
+        "health": 10650.525252,
+        "attack": 1278.063031,
+        "spirit": 300.896883,
+        "qiRecovery": 18.948527,
+        "physicalResist": 39.94217,
+        "magicResist": 39.94217,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 69.814689
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09375000006097484,
+        "attack": 0.09374999925118618,
+        "spirit": 0.017202605643695267,
+        "qiRecovery": 0.006759200076934071,
+        "physicalResist": 0.004211727821615024,
+        "magicResist": 0.004211727821615024,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.014793300081377149
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.2002415679369976e-10,
+        "attack": 1.0002013066552507e-09
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "jindan:3:10",
+      "to": "jindan:4:1",
+      "sameGear": {
+        "health": 4655.856556,
+        "attack": 558.702786,
+        "spirit": 79.787118,
+        "qiRecovery": 4.409724,
+        "physicalResist": 11.477816,
+        "magicResist": 11.477816,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 9.238896
+      },
+      "statsBefore": {
+        "health": 7759.760926,
+        "attack": 931.171311,
+        "spirit": 227.963193,
+        "qiRecovery": 14.69908,
+        "physicalResist": 28.694539,
+        "magicResist": 28.694539,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.592639
+      },
+      "statsAfter": {
+        "health": 8923.725065,
+        "attack": 1070.847008,
+        "spirit": 233.051865,
+        "qiRecovery": 14.826297,
+        "physicalResist": 28.843576,
+        "magicResist": 28.843576,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 62.610373
+      },
+      "totalBefore": {
+        "health": 12415.617482,
+        "attack": 1489.874097,
+        "spirit": 307.750311,
+        "qiRecovery": 19.108804,
+        "physicalResist": 40.172355,
+        "magicResist": 40.172355,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 70.831535
+      },
+      "totalAfter": {
+        "health": 13579.581621,
+        "attack": 1629.549794,
+        "spirit": 312.838983,
+        "qiRecovery": 19.236021,
+        "physicalResist": 40.321392,
+        "magicResist": 40.321392,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 71.849269
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09375000000503399,
+        "attack": 0.09375000027267405,
+        "spirit": 0.01653506696212567,
+        "qiRecovery": 0.006657507188832959,
+        "physicalResist": 0.0037099393351472673,
+        "magicResist": 0.0037099393351472673,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.014368374199429676
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 9.413547105701574e-11,
+        "attack": 7.844622593729039e-10
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "yuanying:0:10",
+      "to": "yuanying:1:1",
+      "sameGear": {
+        "health": 11596.645786,
+        "attack": 1391.597494,
+        "spirit": 91.41657,
+        "qiRecovery": 4.658926,
+        "physicalResist": 11.808354,
+        "magicResist": 11.808354,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.235706
+      },
+      "statsBefore": {
+        "health": 19327.742978,
+        "attack": 2319.329157,
+        "spirit": 261.190201,
+        "qiRecovery": 15.529755,
+        "physicalResist": 29.520886,
+        "magicResist": 29.520886,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 68.23804
+      },
+      "statsAfter": {
+        "health": 22226.904425,
+        "attack": 2667.228531,
+        "spirit": 266.278873,
+        "qiRecovery": 15.656972,
+        "physicalResist": 29.622134,
+        "magicResist": 29.622134,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.255775
+      },
+      "totalBefore": {
+        "health": 30924.388764,
+        "attack": 3710.926651,
+        "spirit": 352.606771,
+        "qiRecovery": 20.188681,
+        "physicalResist": 41.32924,
+        "magicResist": 41.32924,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 78.473746
+      },
+      "totalAfter": {
+        "health": 33823.550211,
+        "attack": 4058.826025,
+        "spirit": 357.695443,
+        "qiRecovery": 20.315898,
+        "physicalResist": 41.430488,
+        "magicResist": 41.430488,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 79.491481
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09375000001212636,
+        "attack": 0.09375000012631615,
+        "spirit": 0.014431577662472057,
+        "qiRecovery": 0.006301402256046346,
+        "physicalResist": 0.002449790995430838,
+        "magicResist": 0.002449790995430838,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.012969114536726715
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 3.7793794694759994e-11,
+        "attack": 3.1494828924657145e-10
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "yuanying:1:10",
+      "to": "yuanying:2:1",
+      "sameGear": {
+        "health": 14473.55329,
+        "attack": 1736.826394,
+        "spirit": 94.240588,
+        "qiRecovery": 4.719442,
+        "physicalResist": 11.871586,
+        "magicResist": 11.871586,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.477764
+      },
+      "statsBefore": {
+        "health": 24122.588818,
+        "attack": 2894.710658,
+        "spirit": 269.258823,
+        "qiRecovery": 15.731471,
+        "physicalResist": 29.678967,
+        "magicResist": 29.678967,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.851765
+      },
+      "statsAfter": {
+        "health": 27740.97714,
+        "attack": 3328.917257,
+        "spirit": 274.347495,
+        "qiRecovery": 15.858687,
+        "physicalResist": 29.772095,
+        "magicResist": 29.772095,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 70.869499
+      },
+      "totalBefore": {
+        "health": 38596.142108,
+        "attack": 4631.537052,
+        "spirit": 363.499411,
+        "qiRecovery": 20.450913,
+        "physicalResist": 41.550553,
+        "magicResist": 41.550553,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 80.329529
+      },
+      "totalAfter": {
+        "health": 42214.53043,
+        "attack": 5065.743651,
+        "spirit": 368.588083,
+        "qiRecovery": 20.578129,
+        "physicalResist": 41.643681,
+        "magicResist": 41.643681,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 81.347263
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999998380668,
+        "attack": 0.09375000008096664,
+        "spirit": 0.01399912034520463,
+        "qiRecovery": 0.0062205535762633185,
+        "physicalResist": 0.00224131794346997,
+        "magicResist": 0.00224131794346997,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.0126694879538009
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 3.0281523908157754e-11,
+        "attack": 2.5234603262987544e-10
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "yuanying:2:10",
+      "to": "yuanying:3:1",
+      "sameGear": {
+        "health": 18258.043288,
+        "attack": 2190.965194,
+        "spirit": 97.200646,
+        "qiRecovery": 4.78287,
+        "physicalResist": 11.93247,
+        "magicResist": 11.93247,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.731484
+      },
+      "statsBefore": {
+        "health": 30430.072147,
+        "attack": 3651.608658,
+        "spirit": 277.716134,
+        "qiRecovery": 15.942903,
+        "physicalResist": 29.831176,
+        "magicResist": 29.831176,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.543227
+      },
+      "statsAfter": {
+        "health": 34994.582969,
+        "attack": 4199.349956,
+        "spirit": 282.804806,
+        "qiRecovery": 16.07012,
+        "physicalResist": 29.916799,
+        "magicResist": 29.916799,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 72.560961
+      },
+      "totalBefore": {
+        "health": 48688.115435,
+        "attack": 5842.573852,
+        "spirit": 374.91678,
+        "qiRecovery": 20.725773,
+        "physicalResist": 41.763646,
+        "magicResist": 41.763646,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 82.274711
+      },
+      "totalAfter": {
+        "health": 53252.626257,
+        "attack": 6390.31515,
+        "spirit": 380.005452,
+        "qiRecovery": 20.85299,
+        "physicalResist": 41.849269,
+        "magicResist": 41.849269,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 83.292445
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999999935817,
+        "attack": 0.0937499998930266,
+        "spirit": 0.013572804076680697,
+        "qiRecovery": 0.00613810640500598,
+        "physicalResist": 0.0020501801973898544,
+        "magicResist": 0.0020501801973898544,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.012369949254516373
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 2.4004831355190116e-11,
+        "attack": 2.0004026130365943e-10
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "period",
+      "from": "yuanying:3:10",
+      "to": "yuanying:4:1",
+      "sameGear": {
+        "health": 23279.28278,
+        "attack": 2793.513934,
+        "spirit": 100.296746,
+        "qiRecovery": 4.849216,
+        "physicalResist": 11.990952,
+        "magicResist": 11.990952,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.996864
+      },
+      "statsBefore": {
+        "health": 38798.804632,
+        "attack": 4655.856556,
+        "spirit": 286.562134,
+        "qiRecovery": 16.164053,
+        "physicalResist": 29.977381,
+        "magicResist": 29.977381,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 73.312427
+      },
+      "statsAfter": {
+        "health": 44618.625326,
+        "attack": 5354.235039,
+        "spirit": 291.650806,
+        "qiRecovery": 16.29127,
+        "physicalResist": 30.056084,
+        "magicResist": 30.056084,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.330161
+      },
+      "totalBefore": {
+        "health": 62078.087412,
+        "attack": 7449.37049,
+        "spirit": 386.85888,
+        "qiRecovery": 21.013269,
+        "physicalResist": 41.968333,
+        "magicResist": 41.968333,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 84.309291
+      },
+      "totalAfter": {
+        "health": 67897.908106,
+        "attack": 8147.748973,
+        "spirit": 391.947552,
+        "qiRecovery": 21.140486,
+        "physicalResist": 42.047036,
+        "magicResist": 42.047036,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 85.327025
+      },
+      "actualTotalGainByStat": {
+        "health": 0.09374999998590484,
+        "attack": 0.0937499999412702,
+        "spirit": 0.013153819811503358,
+        "qiRecovery": 0.006054127037539947,
+        "physicalResist": 0.0018752948800706477,
+        "magicResist": 0.0018752948800706477,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.012071433503099914
+      },
+      "coreIdealTargetGain": 0.09375,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.8827094209219526e-11,
+        "attack": 1.5689245175663822e-10
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "major",
+      "from": "qi:2:10",
+      "to": "foundation:0:1",
+      "sameGear": {
+        "health": 400.0,
+        "attack": 48.0,
+        "spirit": 48.50963,
+        "qiRecovery": 3.739492,
+        "physicalResist": 8.88418,
+        "magicResist": 8.88418,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 6.557968
+      },
+      "statsBefore": {
+        "health": 666.666667,
+        "attack": 80.0,
+        "spirit": 138.598941,
+        "qiRecovery": 12.464974,
+        "physicalResist": 22.210452,
+        "magicResist": 22.210452,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.719788
+      },
+      "statsAfter": {
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.0
+      },
+      "totalBefore": {
+        "health": 1066.666667,
+        "attack": 128.0,
+        "spirit": 187.108571,
+        "qiRecovery": 16.204466,
+        "physicalResist": 31.094632,
+        "magicResist": 31.094632,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 50.277756
+      },
+      "totalAfter": {
+        "health": 1600.0,
+        "attack": 192.0,
+        "spirit": 208.50963,
+        "qiRecovery": 16.739492,
+        "physicalResist": 33.88418,
+        "magicResist": 33.88418,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 54.557968
+      },
+      "actualTotalGainByStat": {
+        "health": 0.49999999953125,
+        "attack": 0.5,
+        "spirit": 0.11437775878262679,
+        "qiRecovery": 0.033017194148822926,
+        "physicalResist": 0.08971156178982918,
+        "magicResist": 0.08971156178982918,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.08513132527235305
+      },
+      "coreIdealTargetGain": 0.5,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.7812500007792968e-09,
+        "attack": 1.4843750115966798e-08
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "major",
+      "from": "foundation:2:10",
+      "to": "jindan:0:1",
+      "sameGear": {
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 62.50963,
+        "qiRecovery": 4.039492,
+        "physicalResist": 10.596508,
+        "magicResist": 10.596508,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 7.757968
+      },
+      "statsBefore": {
+        "health": 2000.0,
+        "attack": 240.0,
+        "spirit": 178.598941,
+        "qiRecovery": 13.464974,
+        "physicalResist": 26.491271,
+        "magicResist": 26.491271,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.719788
+      },
+      "statsAfter": {
+        "health": 3600.0,
+        "attack": 432.0,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.0
+      },
+      "totalBefore": {
+        "health": 3200.0,
+        "attack": 384.0,
+        "spirit": 241.108571,
+        "qiRecovery": 17.504466,
+        "physicalResist": 37.087779,
+        "magicResist": 37.087779,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 59.477756
+      },
+      "totalAfter": {
+        "health": 4800.0,
+        "attack": 576.0,
+        "spirit": 262.50963,
+        "qiRecovery": 18.039492,
+        "physicalResist": 38.256082,
+        "magicResist": 38.256082,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 63.757968
+      },
+      "actualTotalGainByStat": {
+        "health": 0.5,
+        "attack": 0.5,
+        "spirit": 0.08876108763466563,
+        "qiRecovery": 0.030565114068603978,
+        "physicalResist": 0.0315010235581915,
+        "magicResist": 0.0315010235581915,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.07196323950083121
+      },
+      "coreIdealTargetGain": 0.5,
+      "coreAllowedQuantizationRateError": {
+        "health": 5.937500001855469e-10,
+        "attack": 4.947916679551867e-09
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    },
+    {
+      "event": "major",
+      "from": "jindan:4:10",
+      "to": "yuanying:0:1",
+      "sameGear": {
+        "health": 6000.0,
+        "attack": 720.0,
+        "spirit": 83.019258,
+        "qiRecovery": 4.478984,
+        "physicalResist": 11.583242,
+        "magicResist": 11.583242,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 9.515936
+      },
+      "statsBefore": {
+        "health": 10000.0,
+        "attack": 1200.0,
+        "spirit": 237.197882,
+        "qiRecovery": 14.929947,
+        "physicalResist": 28.958105,
+        "magicResist": 28.958105,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.439576
+      },
+      "statsAfter": {
+        "health": 18000.0,
+        "attack": 2160.0,
+        "spirit": 258.598941,
+        "qiRecovery": 15.464974,
+        "physicalResist": 29.467176,
+        "magicResist": 29.467176,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 67.719788
+      },
+      "totalBefore": {
+        "health": 16000.0,
+        "attack": 1920.0,
+        "spirit": 320.21714,
+        "qiRecovery": 19.408931,
+        "physicalResist": 40.541347,
+        "magicResist": 40.541347,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 72.955512
+      },
+      "totalAfter": {
+        "health": 24000.0,
+        "attack": 2880.0,
+        "spirit": 341.618199,
+        "qiRecovery": 19.943958,
+        "physicalResist": 41.050418,
+        "magicResist": 41.050418,
+        "crit": 9.0,
+        "accuracy": 94.0,
+        "critResist": 4.0,
+        "evade": 7.0,
+        "speed": 77.235724
+      },
+      "actualTotalGainByStat": {
+        "health": 0.5,
+        "attack": 0.5,
+        "spirit": 0.06683295903523466,
+        "qiRecovery": 0.0275660210240327,
+        "physicalResist": 0.012556834877736055,
+        "magicResist": 0.012556834877736055,
+        "crit": 0.0,
+        "accuracy": 0.0,
+        "critResist": 0.0,
+        "evade": 0.0,
+        "speed": 0.05866879530637795
+      },
+      "coreIdealTargetGain": 0.5,
+      "coreAllowedQuantizationRateError": {
+        "health": 1.1875000000742188e-10,
+        "attack": 9.895833338487413e-10
+      },
+      "otherSources": 0,
+      "commonMultiplier": 1
+    }
+  ],
+  "futureBoundaryReferenceOnly": {
+    "kind": "generator_boundary_only",
+    "from": "yuanying:4:10",
+    "hypotheticalNextHealth": 90000,
+    "hypotheticalNextAttack": 10800,
+    "newRealmOpened": false,
+    "runtimeNext": null
+  },
+  "fixedOtherSourceExamples": [
+    {
+      "name": "bare_plus_old_full_gear",
+      "beforeHealth": 3200,
+      "afterHealth": 4800,
+      "gainRate": 0.5
+    },
+    {
+      "name": "same_plus_200_fixed_other_source",
+      "beforeHealth": 3400,
+      "afterHealth": 5000,
+      "gainRate": 0.47058823529411764
+    },
+    {
+      "name": "same_plus_200_and_common_1_2_multiplier",
+      "beforeHealth": 4080,
+      "afterHealth": 6000,
+      "gainRate": 0.47058823529411764
+    }
+  ],
+  "invalidLookupInputs": [
+    {
+      "realmId": "mortal",
+      "periodIndex": 0,
+      "layer": 2
+    },
+    {
+      "realmId": "mortal",
+      "periodIndex": 1,
+      "layer": 1
+    },
+    {
+      "realmId": "body",
+      "periodIndex": 0,
+      "layer": 10
+    },
+    {
+      "realmId": "body",
+      "periodIndex": 3,
+      "layer": 1
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 0
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 3,
+      "layer": 1
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 5,
+      "layer": 1
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 11
+    },
+    {
+      "realmId": "huashen",
+      "periodIndex": 0,
+      "layer": 1
+    }
+  ],
+  "forbiddenConfigurationMutations": [
+    "missing row",
+    "duplicate tuple",
+    "missing any one of 11 stats",
+    "extra unknown stat",
+    "negative number",
+    "NaN/Infinity",
+    "precision beyond 6 decimals",
+    "future realm row",
+    "wrong stat ID qiRecover or spiritRegen",
+    "old tutorial layer 10 fallback",
+    "unvalidated player-supplied stats"
+  ]
+}

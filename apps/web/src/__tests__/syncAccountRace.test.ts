@@ -37,7 +37,7 @@ function harness() {
   const result = (age: number, version: number, time: number): SyncResponse => ({
     state: state(age),
     version,
-    serverNow: 1800000000000 + time,
+    attributeRulesVersion: 1, serverNow: 1800000000000 + time,
     pendingMs: 0,
     actionResults: [],
   });
@@ -58,12 +58,14 @@ function harness() {
       },
     },
     async (url, options) => {
+    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
       const token = new Headers(options?.headers).get('Authorization') ?? '';
       if (String(url).includes('/auth/')) {
         const { username } = JSON.parse(options!.body as string) as { username: string };
         requests.push({ url: String(url), username, token });
         if (username === 'A')
           return Response.json({
+            attributeRulesVersion: 1,
             token: 'token-A',
             user: { id: 'A', username: 'A' },
             version: 1,
@@ -97,7 +99,7 @@ function harness() {
     },
     acceptB: () =>
       loginB.resolve(
-        Response.json({ token: 'token-B', user: { id: 'B', username: 'B' }, version: 7 }),
+        Response.json({ attributeRulesVersion: 1, token: 'token-B', user: { id: 'B', username: 'B' }, version: 7 }),
       ),
     rejectB: () =>
       loginB.resolve(Response.json({ message: 'invalid credentials' }, { status: 401 })),

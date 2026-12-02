@@ -1,0 +1,2972 @@
+{
+  "schemaVersion": 1,
+  "balanceVersion": "realm-attributes-v1",
+  "precisionDecimals": 6,
+  "statIds": [
+    "health",
+    "attack",
+    "spirit",
+    "qiRecovery",
+    "physicalResist",
+    "magicResist",
+    "crit",
+    "accuracy",
+    "critResist",
+    "evade",
+    "speed"
+  ],
+  "rows": [
+    {
+      "realmId": "mortal",
+      "periodIndex": 0,
+      "layer": 1,
+      "stats": {
+        "health": 118.0,
+        "attack": 14.16,
+        "spirit": 35.4,
+        "qiRecovery": 4.72,
+        "physicalResist": 4.72,
+        "magicResist": 4.72,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 11.8
+      }
+    },
+    {
+      "realmId": "body",
+      "periodIndex": 0,
+      "layer": 1,
+      "stats": {
+        "health": 236.0,
+        "attack": 28.32,
+        "spirit": 70.8,
+        "qiRecovery": 9.44,
+        "physicalResist": 9.44,
+        "magicResist": 9.44,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 23.6
+      }
+    },
+    {
+      "realmId": "body",
+      "periodIndex": 1,
+      "layer": 1,
+      "stats": {
+        "health": 260.0,
+        "attack": 31.2,
+        "spirit": 78.0,
+        "qiRecovery": 10.4,
+        "physicalResist": 10.4,
+        "magicResist": 10.4,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 26.0
+      }
+    },
+    {
+      "realmId": "body",
+      "periodIndex": 2,
+      "layer": 1,
+      "stats": {
+        "health": 284.0,
+        "attack": 34.08,
+        "spirit": 85.2,
+        "qiRecovery": 11.36,
+        "physicalResist": 11.36,
+        "magicResist": 11.36,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 28.4
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 1,
+      "stats": {
+        "health": 400.0,
+        "attack": 48.0,
+        "spirit": 120.0,
+        "qiRecovery": 12.0,
+        "physicalResist": 17.647059,
+        "magicResist": 17.647059,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.0
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 2,
+      "stats": {
+        "health": 402.990859,
+        "attack": 48.358903,
+        "spirit": 120.271227,
+        "qiRecovery": 12.006781,
+        "physicalResist": 17.740351,
+        "magicResist": 17.740351,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.054245
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 3,
+      "stats": {
+        "health": 406.00408,
+        "attack": 48.72049,
+        "spirit": 120.542454,
+        "qiRecovery": 12.013561,
+        "physicalResist": 17.83254,
+        "magicResist": 17.83254,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.108491
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 4,
+      "stats": {
+        "health": 409.039832,
+        "attack": 49.08478,
+        "spirit": 120.813681,
+        "qiRecovery": 12.020342,
+        "physicalResist": 17.923645,
+        "magicResist": 17.923645,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.162736
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 5,
+      "stats": {
+        "health": 412.098283,
+        "attack": 49.451794,
+        "spirit": 121.084908,
+        "qiRecovery": 12.027123,
+        "physicalResist": 18.013685,
+        "magicResist": 18.013685,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.216982
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 6,
+      "stats": {
+        "health": 415.179603,
+        "attack": 49.821552,
+        "spirit": 121.356135,
+        "qiRecovery": 12.033903,
+        "physicalResist": 18.10268,
+        "magicResist": 18.10268,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.271227
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 7,
+      "stats": {
+        "health": 418.283961,
+        "attack": 50.194075,
+        "spirit": 121.627362,
+        "qiRecovery": 12.040684,
+        "physicalResist": 18.190646,
+        "magicResist": 18.190646,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.325472
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 8,
+      "stats": {
+        "health": 421.411532,
+        "attack": 50.569384,
+        "spirit": 121.898589,
+        "qiRecovery": 12.047465,
+        "physicalResist": 18.277602,
+        "magicResist": 18.277602,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.379718
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 9,
+      "stats": {
+        "health": 424.562488,
+        "attack": 50.947499,
+        "spirit": 122.169816,
+        "qiRecovery": 12.054245,
+        "physicalResist": 18.363565,
+        "magicResist": 18.363565,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.433963
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 0,
+      "layer": 10,
+      "stats": {
+        "health": 427.737004,
+        "attack": 51.32844,
+        "spirit": 122.441043,
+        "qiRecovery": 12.061026,
+        "physicalResist": 18.448553,
+        "magicResist": 18.448553,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.488209
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 1,
+      "stats": {
+        "health": 491.897554,
+        "attack": 59.027707,
+        "spirit": 127.529715,
+        "qiRecovery": 12.188243,
+        "physicalResist": 19.881383,
+        "magicResist": 19.881383,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.505943
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 2,
+      "stats": {
+        "health": 496.12961,
+        "attack": 59.535553,
+        "spirit": 127.841626,
+        "qiRecovery": 12.196041,
+        "physicalResist": 19.960288,
+        "magicResist": 19.960288,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.568325
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 3,
+      "stats": {
+        "health": 500.398076,
+        "attack": 60.047769,
+        "spirit": 128.153537,
+        "qiRecovery": 12.203838,
+        "physicalResist": 20.038274,
+        "magicResist": 20.038274,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.630707
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 4,
+      "stats": {
+        "health": 504.703266,
+        "attack": 60.564392,
+        "spirit": 128.465448,
+        "qiRecovery": 12.211636,
+        "physicalResist": 20.115355,
+        "magicResist": 20.115355,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.69309
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 5,
+      "stats": {
+        "health": 509.045496,
+        "attack": 61.08546,
+        "spirit": 128.777359,
+        "qiRecovery": 12.219434,
+        "physicalResist": 20.191548,
+        "magicResist": 20.191548,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.755472
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 6,
+      "stats": {
+        "health": 513.425085,
+        "attack": 61.61101,
+        "spirit": 129.08927,
+        "qiRecovery": 12.227232,
+        "physicalResist": 20.266867,
+        "magicResist": 20.266867,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.817854
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 7,
+      "stats": {
+        "health": 517.842353,
+        "attack": 62.141082,
+        "spirit": 129.401181,
+        "qiRecovery": 12.23503,
+        "physicalResist": 20.341328,
+        "magicResist": 20.341328,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.880236
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 8,
+      "stats": {
+        "health": 522.297626,
+        "attack": 62.675715,
+        "spirit": 129.713092,
+        "qiRecovery": 12.242827,
+        "physicalResist": 20.414945,
+        "magicResist": 20.414945,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 41.942618
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 9,
+      "stats": {
+        "health": 526.791229,
+        "attack": 63.214947,
+        "spirit": 130.025002,
+        "qiRecovery": 12.250625,
+        "physicalResist": 20.487732,
+        "magicResist": 20.487732,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 42.005
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 1,
+      "layer": 10,
+      "stats": {
+        "health": 531.323494,
+        "attack": 63.758819,
+        "spirit": 130.336913,
+        "qiRecovery": 12.258423,
+        "physicalResist": 20.559704,
+        "magicResist": 20.559704,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 42.067383
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 1,
+      "stats": {
+        "health": 611.022018,
+        "attack": 73.322642,
+        "spirit": 135.425586,
+        "qiRecovery": 12.38564,
+        "physicalResist": 21.629519,
+        "magicResist": 21.629519,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.085117
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 2,
+      "stats": {
+        "health": 616.967979,
+        "attack": 74.036157,
+        "spirit": 135.778181,
+        "qiRecovery": 12.394455,
+        "physicalResist": 21.697046,
+        "magicResist": 21.697046,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.155636
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 3,
+      "stats": {
+        "health": 622.971802,
+        "attack": 74.756616,
+        "spirit": 136.130776,
+        "qiRecovery": 12.403269,
+        "physicalResist": 21.763799,
+        "magicResist": 21.763799,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.226155
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 4,
+      "stats": {
+        "health": 629.034048,
+        "attack": 75.484086,
+        "spirit": 136.483371,
+        "qiRecovery": 12.412084,
+        "physicalResist": 21.82979,
+        "magicResist": 21.82979,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.296674
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 5,
+      "stats": {
+        "health": 635.155288,
+        "attack": 76.218635,
+        "spirit": 136.835966,
+        "qiRecovery": 12.420899,
+        "physicalResist": 21.895033,
+        "magicResist": 21.895033,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.367193
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 6,
+      "stats": {
+        "health": 641.336094,
+        "attack": 76.960331,
+        "spirit": 137.188561,
+        "qiRecovery": 12.429714,
+        "physicalResist": 21.95954,
+        "magicResist": 21.95954,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.437712
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 7,
+      "stats": {
+        "health": 647.577047,
+        "attack": 77.709246,
+        "spirit": 137.541156,
+        "qiRecovery": 12.438529,
+        "physicalResist": 22.023323,
+        "magicResist": 22.023323,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.508231
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 8,
+      "stats": {
+        "health": 653.878732,
+        "attack": 78.465448,
+        "spirit": 137.893751,
+        "qiRecovery": 12.447344,
+        "physicalResist": 22.086395,
+        "magicResist": 22.086395,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.57875
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 9,
+      "stats": {
+        "health": 660.24174,
+        "attack": 79.229009,
+        "spirit": 138.246346,
+        "qiRecovery": 12.456159,
+        "physicalResist": 22.148767,
+        "magicResist": 22.148767,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.649269
+      }
+    },
+    {
+      "realmId": "qi",
+      "periodIndex": 2,
+      "layer": 10,
+      "stats": {
+        "health": 666.666667,
+        "attack": 80.0,
+        "spirit": 138.598941,
+        "qiRecovery": 12.464974,
+        "physicalResist": 22.210452,
+        "magicResist": 22.210452,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 43.719788
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 1,
+      "stats": {
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.0
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 2,
+      "stats": {
+        "health": 1208.972576,
+        "attack": 145.076709,
+        "spirit": 160.271227,
+        "qiRecovery": 13.006781,
+        "physicalResist": 25.026403,
+        "magicResist": 25.026403,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.054245
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 3,
+      "stats": {
+        "health": 1218.012241,
+        "attack": 146.161469,
+        "spirit": 160.542454,
+        "qiRecovery": 13.013561,
+        "physicalResist": 25.052639,
+        "magicResist": 25.052639,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.108491
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 4,
+      "stats": {
+        "health": 1227.119497,
+        "attack": 147.25434,
+        "spirit": 160.813681,
+        "qiRecovery": 13.020342,
+        "physicalResist": 25.07871,
+        "magicResist": 25.07871,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.162736
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 5,
+      "stats": {
+        "health": 1236.29485,
+        "attack": 148.355382,
+        "spirit": 161.084908,
+        "qiRecovery": 13.027123,
+        "physicalResist": 25.104618,
+        "magicResist": 25.104618,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.216982
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 6,
+      "stats": {
+        "health": 1245.538808,
+        "attack": 149.464657,
+        "spirit": 161.356135,
+        "qiRecovery": 13.033903,
+        "physicalResist": 25.130363,
+        "magicResist": 25.130363,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.271227
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 7,
+      "stats": {
+        "health": 1254.851884,
+        "attack": 150.582226,
+        "spirit": 161.627362,
+        "qiRecovery": 13.040684,
+        "physicalResist": 25.155948,
+        "magicResist": 25.155948,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.325472
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 8,
+      "stats": {
+        "health": 1264.234596,
+        "attack": 151.708151,
+        "spirit": 161.898589,
+        "qiRecovery": 13.047465,
+        "physicalResist": 25.181374,
+        "magicResist": 25.181374,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.379718
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 9,
+      "stats": {
+        "health": 1273.687463,
+        "attack": 152.842496,
+        "spirit": 162.169816,
+        "qiRecovery": 13.054245,
+        "physicalResist": 25.206642,
+        "magicResist": 25.206642,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.433963
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 0,
+      "layer": 10,
+      "stats": {
+        "health": 1283.211011,
+        "attack": 153.985321,
+        "spirit": 162.441043,
+        "qiRecovery": 13.061026,
+        "physicalResist": 25.231754,
+        "magicResist": 25.231754,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.488209
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 1,
+      "stats": {
+        "health": 1475.692663,
+        "attack": 177.08312,
+        "spirit": 167.529715,
+        "qiRecovery": 13.188243,
+        "physicalResist": 25.675701,
+        "magicResist": 25.675701,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.505943
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 2,
+      "stats": {
+        "health": 1488.38883,
+        "attack": 178.60666,
+        "spirit": 167.841626,
+        "qiRecovery": 13.196041,
+        "physicalResist": 25.701335,
+        "magicResist": 25.701335,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.568325
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 3,
+      "stats": {
+        "health": 1501.194228,
+        "attack": 180.143307,
+        "spirit": 168.153537,
+        "qiRecovery": 13.203838,
+        "physicalResist": 25.726799,
+        "magicResist": 25.726799,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.630707
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 4,
+      "stats": {
+        "health": 1514.109799,
+        "attack": 181.693176,
+        "spirit": 168.465448,
+        "qiRecovery": 13.211636,
+        "physicalResist": 25.752093,
+        "magicResist": 25.752093,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.69309
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 5,
+      "stats": {
+        "health": 1527.136489,
+        "attack": 183.256379,
+        "spirit": 168.777359,
+        "qiRecovery": 13.219434,
+        "physicalResist": 25.777219,
+        "magicResist": 25.777219,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.755472
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 6,
+      "stats": {
+        "health": 1540.275254,
+        "attack": 184.83303,
+        "spirit": 169.08927,
+        "qiRecovery": 13.227232,
+        "physicalResist": 25.80218,
+        "magicResist": 25.80218,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.817854
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 7,
+      "stats": {
+        "health": 1553.527059,
+        "attack": 186.423247,
+        "spirit": 169.401181,
+        "qiRecovery": 13.23503,
+        "physicalResist": 25.826976,
+        "magicResist": 25.826976,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.880236
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 8,
+      "stats": {
+        "health": 1566.892877,
+        "attack": 188.027145,
+        "spirit": 169.713092,
+        "qiRecovery": 13.242827,
+        "physicalResist": 25.851609,
+        "magicResist": 25.851609,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 49.942618
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 9,
+      "stats": {
+        "health": 1580.373687,
+        "attack": 189.644842,
+        "spirit": 170.025002,
+        "qiRecovery": 13.250625,
+        "physicalResist": 25.876082,
+        "magicResist": 25.876082,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 50.005
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 1,
+      "layer": 10,
+      "stats": {
+        "health": 1593.970481,
+        "attack": 191.276458,
+        "spirit": 170.336913,
+        "qiRecovery": 13.258423,
+        "physicalResist": 25.900394,
+        "magicResist": 25.900394,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 50.067383
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 1,
+      "stats": {
+        "health": 1833.066053,
+        "attack": 219.967926,
+        "spirit": 175.425586,
+        "qiRecovery": 13.38564,
+        "physicalResist": 26.275783,
+        "magicResist": 26.275783,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.085117
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 2,
+      "stats": {
+        "health": 1850.903937,
+        "attack": 222.108472,
+        "spirit": 175.778181,
+        "qiRecovery": 13.394455,
+        "physicalResist": 26.300394,
+        "magicResist": 26.300394,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.155636
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 3,
+      "stats": {
+        "health": 1868.915405,
+        "attack": 224.269849,
+        "spirit": 176.130776,
+        "qiRecovery": 13.403269,
+        "physicalResist": 26.324834,
+        "magicResist": 26.324834,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.226155
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 4,
+      "stats": {
+        "health": 1887.102145,
+        "attack": 226.452257,
+        "spirit": 176.483371,
+        "qiRecovery": 13.412084,
+        "physicalResist": 26.349105,
+        "magicResist": 26.349105,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.296674
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 5,
+      "stats": {
+        "health": 1905.465864,
+        "attack": 228.655904,
+        "spirit": 176.835966,
+        "qiRecovery": 13.420899,
+        "physicalResist": 26.373208,
+        "magicResist": 26.373208,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.367193
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 6,
+      "stats": {
+        "health": 1924.008283,
+        "attack": 230.880994,
+        "spirit": 177.188561,
+        "qiRecovery": 13.429714,
+        "physicalResist": 26.397146,
+        "magicResist": 26.397146,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.437712
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 7,
+      "stats": {
+        "health": 1942.731142,
+        "attack": 233.127737,
+        "spirit": 177.541156,
+        "qiRecovery": 13.438529,
+        "physicalResist": 26.420919,
+        "magicResist": 26.420919,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.508231
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 8,
+      "stats": {
+        "health": 1961.636196,
+        "attack": 235.396344,
+        "spirit": 177.893751,
+        "qiRecovery": 13.447344,
+        "physicalResist": 26.44453,
+        "magicResist": 26.44453,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.57875
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 9,
+      "stats": {
+        "health": 1980.725219,
+        "attack": 237.687026,
+        "spirit": 178.246346,
+        "qiRecovery": 13.456159,
+        "physicalResist": 26.46798,
+        "magicResist": 26.46798,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.649269
+      }
+    },
+    {
+      "realmId": "foundation",
+      "periodIndex": 2,
+      "layer": 10,
+      "stats": {
+        "health": 2000.0,
+        "attack": 240.0,
+        "spirit": 178.598941,
+        "qiRecovery": 13.464974,
+        "physicalResist": 26.491271,
+        "magicResist": 26.491271,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 51.719788
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 1,
+      "stats": {
+        "health": 3600.0,
+        "attack": 432.0,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.0
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 2,
+      "stats": {
+        "health": 3628.580762,
+        "attack": 435.429691,
+        "spirit": 200.287918,
+        "qiRecovery": 14.007198,
+        "physicalResist": 27.672578,
+        "magicResist": 27.672578,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.057584
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 3,
+      "stats": {
+        "health": 3657.38843,
+        "attack": 438.886612,
+        "spirit": 200.575836,
+        "qiRecovery": 14.014396,
+        "physicalResist": 27.685523,
+        "magicResist": 27.685523,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.115167
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 4,
+      "stats": {
+        "health": 3686.424805,
+        "attack": 442.370977,
+        "spirit": 200.863754,
+        "qiRecovery": 14.021594,
+        "physicalResist": 27.698408,
+        "magicResist": 27.698408,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.172751
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 5,
+      "stats": {
+        "health": 3715.691702,
+        "attack": 445.883004,
+        "spirit": 201.151671,
+        "qiRecovery": 14.028792,
+        "physicalResist": 27.711235,
+        "magicResist": 27.711235,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.230334
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 6,
+      "stats": {
+        "health": 3745.190952,
+        "attack": 449.422914,
+        "spirit": 201.439589,
+        "qiRecovery": 14.03599,
+        "physicalResist": 27.724004,
+        "magicResist": 27.724004,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.287918
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 7,
+      "stats": {
+        "health": 3774.9244,
+        "attack": 452.990928,
+        "spirit": 201.727507,
+        "qiRecovery": 14.043188,
+        "physicalResist": 27.736714,
+        "magicResist": 27.736714,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.345501
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 8,
+      "stats": {
+        "health": 3804.893905,
+        "attack": 456.587269,
+        "spirit": 202.015425,
+        "qiRecovery": 14.050386,
+        "physicalResist": 27.749368,
+        "magicResist": 27.749368,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.403085
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 9,
+      "stats": {
+        "health": 3835.10134,
+        "attack": 460.212161,
+        "spirit": 202.303343,
+        "qiRecovery": 14.057584,
+        "physicalResist": 27.761964,
+        "magicResist": 27.761964,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.460669
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 0,
+      "layer": 10,
+      "stats": {
+        "health": 3865.548596,
+        "attack": 463.865831,
+        "spirit": 202.591261,
+        "qiRecovery": 14.064782,
+        "physicalResist": 27.774503,
+        "magicResist": 27.774503,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.518252
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 1,
+      "stats": {
+        "health": 4445.380885,
+        "attack": 533.445706,
+        "spirit": 207.679933,
+        "qiRecovery": 14.191998,
+        "physicalResist": 27.987166,
+        "magicResist": 27.987166,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.535987
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 2,
+      "stats": {
+        "health": 4485.991172,
+        "attack": 538.318941,
+        "spirit": 208.011038,
+        "qiRecovery": 14.200276,
+        "physicalResist": 28.000441,
+        "magicResist": 28.000441,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.602208
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 3,
+      "stats": {
+        "health": 4526.97245,
+        "attack": 543.236694,
+        "spirit": 208.342144,
+        "qiRecovery": 14.208554,
+        "physicalResist": 28.013651,
+        "magicResist": 28.013651,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.668429
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 4,
+      "stats": {
+        "health": 4568.328108,
+        "attack": 548.199373,
+        "spirit": 208.673249,
+        "qiRecovery": 14.216831,
+        "physicalResist": 28.026795,
+        "magicResist": 28.026795,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.73465
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 5,
+      "stats": {
+        "health": 4610.061566,
+        "attack": 553.207388,
+        "spirit": 209.004355,
+        "qiRecovery": 14.225109,
+        "physicalResist": 28.039874,
+        "magicResist": 28.039874,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.800871
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 6,
+      "stats": {
+        "health": 4652.176275,
+        "attack": 558.261153,
+        "spirit": 209.33546,
+        "qiRecovery": 14.233387,
+        "physicalResist": 28.052889,
+        "magicResist": 28.052889,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.867092
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 7,
+      "stats": {
+        "health": 4694.675719,
+        "attack": 563.361086,
+        "spirit": 209.666566,
+        "qiRecovery": 14.241664,
+        "physicalResist": 28.06584,
+        "magicResist": 28.06584,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.933313
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 8,
+      "stats": {
+        "health": 4737.563412,
+        "attack": 568.507609,
+        "spirit": 209.997671,
+        "qiRecovery": 14.249942,
+        "physicalResist": 28.078727,
+        "magicResist": 28.078727,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 57.999534
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 9,
+      "stats": {
+        "health": 4780.8429,
+        "attack": 573.701148,
+        "spirit": 210.328777,
+        "qiRecovery": 14.258219,
+        "physicalResist": 28.091552,
+        "magicResist": 28.091552,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 58.065755
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 1,
+      "layer": 10,
+      "stats": {
+        "health": 4824.517764,
+        "attack": 578.942132,
+        "spirit": 210.659882,
+        "qiRecovery": 14.266497,
+        "physicalResist": 28.104314,
+        "magicResist": 28.104314,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 58.131976
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 1,
+      "stats": {
+        "health": 5548.195428,
+        "attack": 665.783451,
+        "spirit": 215.748554,
+        "qiRecovery": 14.393714,
+        "physicalResist": 28.292919,
+        "magicResist": 28.292919,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.149711
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 2,
+      "stats": {
+        "health": 5605.52548,
+        "attack": 672.663058,
+        "spirit": 216.122847,
+        "qiRecovery": 14.403071,
+        "physicalResist": 28.306256,
+        "magicResist": 28.306256,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.224569
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 3,
+      "stats": {
+        "health": 5663.447928,
+        "attack": 679.613751,
+        "spirit": 216.497141,
+        "qiRecovery": 14.412429,
+        "physicalResist": 28.319523,
+        "magicResist": 28.319523,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.299428
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 4,
+      "stats": {
+        "health": 5721.968895,
+        "attack": 686.636267,
+        "spirit": 216.871434,
+        "qiRecovery": 14.421786,
+        "physicalResist": 28.33272,
+        "magicResist": 28.33272,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.374287
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 5,
+      "stats": {
+        "health": 5781.094566,
+        "attack": 693.731348,
+        "spirit": 217.245727,
+        "qiRecovery": 14.431143,
+        "physicalResist": 28.345847,
+        "magicResist": 28.345847,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.449145
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 6,
+      "stats": {
+        "health": 5840.831187,
+        "attack": 700.899742,
+        "spirit": 217.62002,
+        "qiRecovery": 14.440501,
+        "physicalResist": 28.358906,
+        "magicResist": 28.358906,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.524004
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 7,
+      "stats": {
+        "health": 5901.185073,
+        "attack": 708.142209,
+        "spirit": 217.994313,
+        "qiRecovery": 14.449858,
+        "physicalResist": 28.371896,
+        "magicResist": 28.371896,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.598863
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 8,
+      "stats": {
+        "health": 5962.162601,
+        "attack": 715.459512,
+        "spirit": 218.368607,
+        "qiRecovery": 14.459215,
+        "physicalResist": 28.384819,
+        "magicResist": 28.384819,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.673721
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 9,
+      "stats": {
+        "health": 6023.770217,
+        "attack": 722.852426,
+        "spirit": 218.7429,
+        "qiRecovery": 14.468572,
+        "physicalResist": 28.397675,
+        "magicResist": 28.397675,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.74858
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 2,
+      "layer": 10,
+      "stats": {
+        "health": 6086.014429,
+        "attack": 730.321732,
+        "spirit": 219.117193,
+        "qiRecovery": 14.47793,
+        "physicalResist": 28.410464,
+        "magicResist": 28.410464,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 59.823439
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 1,
+      "stats": {
+        "health": 6998.916594,
+        "attack": 839.869991,
+        "spirit": 224.205865,
+        "qiRecovery": 14.605147,
+        "physicalResist": 28.577984,
+        "magicResist": 28.577984,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 60.841173
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 2,
+      "stats": {
+        "health": 7079.629705,
+        "attack": 849.555565,
+        "spirit": 224.623346,
+        "qiRecovery": 14.615584,
+        "physicalResist": 28.591223,
+        "magicResist": 28.591223,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 60.924669
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 3,
+      "stats": {
+        "health": 7161.273619,
+        "attack": 859.352834,
+        "spirit": 225.040827,
+        "qiRecovery": 14.626021,
+        "physicalResist": 28.604388,
+        "magicResist": 28.604388,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.008165
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 4,
+      "stats": {
+        "health": 7243.859069,
+        "attack": 869.263088,
+        "spirit": 225.458308,
+        "qiRecovery": 14.636458,
+        "physicalResist": 28.617481,
+        "magicResist": 28.617481,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.091662
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 5,
+      "stats": {
+        "health": 7327.396913,
+        "attack": 879.28763,
+        "spirit": 225.875788,
+        "qiRecovery": 14.646895,
+        "physicalResist": 28.630501,
+        "magicResist": 28.630501,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.175158
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 6,
+      "stats": {
+        "health": 7411.898135,
+        "attack": 889.427776,
+        "spirit": 226.293269,
+        "qiRecovery": 14.657332,
+        "physicalResist": 28.64345,
+        "magicResist": 28.64345,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.258654
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 7,
+      "stats": {
+        "health": 7497.373844,
+        "attack": 899.684861,
+        "spirit": 226.71075,
+        "qiRecovery": 14.667769,
+        "physicalResist": 28.656327,
+        "magicResist": 28.656327,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.34215
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 8,
+      "stats": {
+        "health": 7583.835279,
+        "attack": 910.060233,
+        "spirit": 227.128231,
+        "qiRecovery": 14.678206,
+        "physicalResist": 28.669134,
+        "magicResist": 28.669134,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.425646
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 9,
+      "stats": {
+        "health": 7671.293807,
+        "attack": 920.555257,
+        "spirit": 227.545712,
+        "qiRecovery": 14.688643,
+        "physicalResist": 28.681871,
+        "magicResist": 28.681871,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.509142
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 3,
+      "layer": 10,
+      "stats": {
+        "health": 7759.760926,
+        "attack": 931.171311,
+        "spirit": 227.963193,
+        "qiRecovery": 14.69908,
+        "physicalResist": 28.694539,
+        "magicResist": 28.694539,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 61.592639
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 1,
+      "stats": {
+        "health": 8923.725065,
+        "attack": 1070.847008,
+        "spirit": 233.051865,
+        "qiRecovery": 14.826297,
+        "physicalResist": 28.843576,
+        "magicResist": 28.843576,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 62.610373
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 2,
+      "stats": {
+        "health": 9037.348921,
+        "attack": 1084.481871,
+        "spirit": 233.512533,
+        "qiRecovery": 14.837813,
+        "physicalResist": 28.856597,
+        "magicResist": 28.856597,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 62.702507
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 3,
+      "stats": {
+        "health": 9152.419525,
+        "attack": 1098.290343,
+        "spirit": 233.973202,
+        "qiRecovery": 14.84933,
+        "physicalResist": 28.869542,
+        "magicResist": 28.869542,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 62.79464
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 4,
+      "stats": {
+        "health": 9268.955298,
+        "attack": 1112.274636,
+        "spirit": 234.43387,
+        "qiRecovery": 14.860847,
+        "physicalResist": 28.882413,
+        "magicResist": 28.882413,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 62.886774
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 5,
+      "stats": {
+        "health": 9386.974895,
+        "attack": 1126.436987,
+        "spirit": 234.894539,
+        "qiRecovery": 14.872363,
+        "physicalResist": 28.89521,
+        "magicResist": 28.89521,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 62.978908
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 6,
+      "stats": {
+        "health": 9506.49721,
+        "attack": 1140.779665,
+        "spirit": 235.355208,
+        "qiRecovery": 14.88388,
+        "physicalResist": 28.907933,
+        "magicResist": 28.907933,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.071042
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 7,
+      "stats": {
+        "health": 9627.541377,
+        "attack": 1155.304965,
+        "spirit": 235.815876,
+        "qiRecovery": 14.895397,
+        "physicalResist": 28.920584,
+        "magicResist": 28.920584,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.163175
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 8,
+      "stats": {
+        "health": 9750.126774,
+        "attack": 1170.015213,
+        "spirit": 236.276545,
+        "qiRecovery": 14.906914,
+        "physicalResist": 28.933162,
+        "magicResist": 28.933162,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.255309
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 9,
+      "stats": {
+        "health": 9874.273023,
+        "attack": 1184.912763,
+        "spirit": 236.737213,
+        "qiRecovery": 14.91843,
+        "physicalResist": 28.945669,
+        "magicResist": 28.945669,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.347443
+      }
+    },
+    {
+      "realmId": "jindan",
+      "periodIndex": 4,
+      "layer": 10,
+      "stats": {
+        "health": 10000.0,
+        "attack": 1200.0,
+        "spirit": 237.197882,
+        "qiRecovery": 14.929947,
+        "physicalResist": 28.958105,
+        "magicResist": 28.958105,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 63.439576
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 1,
+      "stats": {
+        "health": 18000.0,
+        "attack": 2160.0,
+        "spirit": 258.598941,
+        "qiRecovery": 15.464974,
+        "physicalResist": 29.467176,
+        "magicResist": 29.467176,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 67.719788
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 2,
+      "stats": {
+        "health": 18142.903811,
+        "attack": 2177.148457,
+        "spirit": 258.886859,
+        "qiRecovery": 15.472171,
+        "physicalResist": 29.473218,
+        "magicResist": 29.473218,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 67.777372
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 3,
+      "stats": {
+        "health": 18286.94215,
+        "attack": 2194.433058,
+        "spirit": 259.174776,
+        "qiRecovery": 15.479369,
+        "physicalResist": 29.479242,
+        "magicResist": 29.479242,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 67.834955
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 4,
+      "stats": {
+        "health": 18432.124023,
+        "attack": 2211.854883,
+        "spirit": 259.462694,
+        "qiRecovery": 15.486567,
+        "physicalResist": 29.485247,
+        "magicResist": 29.485247,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 67.892539
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 5,
+      "stats": {
+        "health": 18578.45851,
+        "attack": 2229.415021,
+        "spirit": 259.750612,
+        "qiRecovery": 15.493765,
+        "physicalResist": 29.491233,
+        "magicResist": 29.491233,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 67.950122
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 6,
+      "stats": {
+        "health": 18725.954762,
+        "attack": 2247.114571,
+        "spirit": 260.03853,
+        "qiRecovery": 15.500963,
+        "physicalResist": 29.4972,
+        "magicResist": 29.4972,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 68.007706
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 7,
+      "stats": {
+        "health": 18874.622,
+        "attack": 2264.95464,
+        "spirit": 260.326448,
+        "qiRecovery": 15.508161,
+        "physicalResist": 29.503149,
+        "magicResist": 29.503149,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 68.06529
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 8,
+      "stats": {
+        "health": 19024.469523,
+        "attack": 2282.936343,
+        "spirit": 260.614366,
+        "qiRecovery": 15.515359,
+        "physicalResist": 29.50908,
+        "magicResist": 29.50908,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 68.122873
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 9,
+      "stats": {
+        "health": 19175.506701,
+        "attack": 2301.060804,
+        "spirit": 260.902283,
+        "qiRecovery": 15.522557,
+        "physicalResist": 29.514992,
+        "magicResist": 29.514992,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 68.180457
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 0,
+      "layer": 10,
+      "stats": {
+        "health": 19327.742978,
+        "attack": 2319.329157,
+        "spirit": 261.190201,
+        "qiRecovery": 15.529755,
+        "physicalResist": 29.520886,
+        "magicResist": 29.520886,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 68.23804
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 1,
+      "stats": {
+        "health": 22226.904425,
+        "attack": 2667.228531,
+        "spirit": 266.278873,
+        "qiRecovery": 15.656972,
+        "physicalResist": 29.622134,
+        "magicResist": 29.622134,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.255775
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 2,
+      "stats": {
+        "health": 22429.95586,
+        "attack": 2691.594703,
+        "spirit": 266.609979,
+        "qiRecovery": 15.665249,
+        "physicalResist": 29.628536,
+        "magicResist": 29.628536,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.321996
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 3,
+      "stats": {
+        "health": 22634.86225,
+        "attack": 2716.18347,
+        "spirit": 266.941084,
+        "qiRecovery": 15.673527,
+        "physicalResist": 29.634916,
+        "magicResist": 29.634916,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.388217
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 4,
+      "stats": {
+        "health": 22841.64054,
+        "attack": 2740.996865,
+        "spirit": 267.27219,
+        "qiRecovery": 15.681805,
+        "physicalResist": 29.641274,
+        "magicResist": 29.641274,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.454438
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 5,
+      "stats": {
+        "health": 23050.30783,
+        "attack": 2766.03694,
+        "spirit": 267.603295,
+        "qiRecovery": 15.690082,
+        "physicalResist": 29.64761,
+        "magicResist": 29.64761,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.520659
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 6,
+      "stats": {
+        "health": 23260.881377,
+        "attack": 2791.305765,
+        "spirit": 267.934401,
+        "qiRecovery": 15.69836,
+        "physicalResist": 29.653924,
+        "magicResist": 29.653924,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.58688
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 7,
+      "stats": {
+        "health": 23473.378595,
+        "attack": 2816.805431,
+        "spirit": 268.265506,
+        "qiRecovery": 15.706638,
+        "physicalResist": 29.660217,
+        "magicResist": 29.660217,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.653101
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 8,
+      "stats": {
+        "health": 23687.817058,
+        "attack": 2842.538047,
+        "spirit": 268.596612,
+        "qiRecovery": 15.714915,
+        "physicalResist": 29.666488,
+        "magicResist": 29.666488,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.719322
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 9,
+      "stats": {
+        "health": 23904.214501,
+        "attack": 2868.50574,
+        "spirit": 268.927717,
+        "qiRecovery": 15.723193,
+        "physicalResist": 29.672738,
+        "magicResist": 29.672738,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.785543
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 1,
+      "layer": 10,
+      "stats": {
+        "health": 24122.588818,
+        "attack": 2894.710658,
+        "spirit": 269.258823,
+        "qiRecovery": 15.731471,
+        "physicalResist": 29.678967,
+        "magicResist": 29.678967,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 69.851765
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 1,
+      "stats": {
+        "health": 27740.97714,
+        "attack": 3328.917257,
+        "spirit": 274.347495,
+        "qiRecovery": 15.858687,
+        "physicalResist": 29.772095,
+        "magicResist": 29.772095,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 70.869499
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 2,
+      "stats": {
+        "health": 28027.627398,
+        "attack": 3363.315288,
+        "spirit": 274.721788,
+        "qiRecovery": 15.868045,
+        "physicalResist": 29.778757,
+        "magicResist": 29.778757,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 70.944358
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 3,
+      "stats": {
+        "health": 28317.239642,
+        "attack": 3398.068757,
+        "spirit": 275.096081,
+        "qiRecovery": 15.877402,
+        "physicalResist": 29.785395,
+        "magicResist": 29.785395,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.019216
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 4,
+      "stats": {
+        "health": 28609.844477,
+        "attack": 3433.181337,
+        "spirit": 275.470375,
+        "qiRecovery": 15.886759,
+        "physicalResist": 29.792009,
+        "magicResist": 29.792009,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.094075
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 5,
+      "stats": {
+        "health": 28905.472828,
+        "attack": 3468.656739,
+        "spirit": 275.844668,
+        "qiRecovery": 15.896117,
+        "physicalResist": 29.798597,
+        "magicResist": 29.798597,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.168934
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 6,
+      "stats": {
+        "health": 29204.155935,
+        "attack": 3504.498712,
+        "spirit": 276.218961,
+        "qiRecovery": 15.905474,
+        "physicalResist": 29.805162,
+        "magicResist": 29.805162,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.243792
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 7,
+      "stats": {
+        "health": 29505.925364,
+        "attack": 3540.711044,
+        "spirit": 276.593254,
+        "qiRecovery": 15.914831,
+        "physicalResist": 29.811701,
+        "magicResist": 29.811701,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.318651
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 8,
+      "stats": {
+        "health": 29810.813006,
+        "attack": 3577.297561,
+        "spirit": 276.967547,
+        "qiRecovery": 15.924189,
+        "physicalResist": 29.818217,
+        "magicResist": 29.818217,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.393509
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 9,
+      "stats": {
+        "health": 30118.851083,
+        "attack": 3614.26213,
+        "spirit": 277.341841,
+        "qiRecovery": 15.933546,
+        "physicalResist": 29.824709,
+        "magicResist": 29.824709,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.468368
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 2,
+      "layer": 10,
+      "stats": {
+        "health": 30430.072147,
+        "attack": 3651.608658,
+        "spirit": 277.716134,
+        "qiRecovery": 15.942903,
+        "physicalResist": 29.831176,
+        "magicResist": 29.831176,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 71.543227
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 1,
+      "stats": {
+        "health": 34994.582969,
+        "attack": 4199.349956,
+        "spirit": 282.804806,
+        "qiRecovery": 16.07012,
+        "physicalResist": 29.916799,
+        "magicResist": 29.916799,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 72.560961
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 2,
+      "stats": {
+        "health": 35398.148527,
+        "attack": 4247.777823,
+        "spirit": 283.222287,
+        "qiRecovery": 16.080557,
+        "physicalResist": 29.923638,
+        "magicResist": 29.923638,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 72.644457
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 3,
+      "stats": {
+        "health": 35806.368094,
+        "attack": 4296.764171,
+        "spirit": 283.639768,
+        "qiRecovery": 16.090994,
+        "physicalResist": 29.93045,
+        "magicResist": 29.93045,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 72.727954
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 4,
+      "stats": {
+        "health": 36219.295344,
+        "attack": 4346.315441,
+        "spirit": 284.057248,
+        "qiRecovery": 16.101431,
+        "physicalResist": 29.937234,
+        "magicResist": 29.937234,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 72.81145
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 5,
+      "stats": {
+        "health": 36636.984565,
+        "attack": 4396.438148,
+        "spirit": 284.474729,
+        "qiRecovery": 16.111868,
+        "physicalResist": 29.943992,
+        "magicResist": 29.943992,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 72.894946
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 6,
+      "stats": {
+        "health": 37059.490674,
+        "attack": 4447.138881,
+        "spirit": 284.89221,
+        "qiRecovery": 16.122305,
+        "physicalResist": 29.950723,
+        "magicResist": 29.950723,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 72.978442
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 7,
+      "stats": {
+        "health": 37486.86922,
+        "attack": 4498.424306,
+        "spirit": 285.309691,
+        "qiRecovery": 16.132742,
+        "physicalResist": 29.957427,
+        "magicResist": 29.957427,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 73.061938
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 8,
+      "stats": {
+        "health": 37919.176394,
+        "attack": 4550.301167,
+        "spirit": 285.727172,
+        "qiRecovery": 16.143179,
+        "physicalResist": 29.964105,
+        "magicResist": 29.964105,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 73.145434
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 9,
+      "stats": {
+        "health": 38356.469033,
+        "attack": 4602.776284,
+        "spirit": 286.144653,
+        "qiRecovery": 16.153616,
+        "physicalResist": 29.970756,
+        "magicResist": 29.970756,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 73.228931
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 3,
+      "layer": 10,
+      "stats": {
+        "health": 38798.804632,
+        "attack": 4655.856556,
+        "spirit": 286.562134,
+        "qiRecovery": 16.164053,
+        "physicalResist": 29.977381,
+        "magicResist": 29.977381,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 73.312427
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 1,
+      "stats": {
+        "health": 44618.625326,
+        "attack": 5354.235039,
+        "spirit": 291.650806,
+        "qiRecovery": 16.29127,
+        "physicalResist": 30.056084,
+        "magicResist": 30.056084,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.330161
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 2,
+      "stats": {
+        "health": 45186.744605,
+        "attack": 5422.409353,
+        "spirit": 292.111474,
+        "qiRecovery": 16.302787,
+        "physicalResist": 30.063027,
+        "magicResist": 30.063027,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.422295
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 3,
+      "stats": {
+        "health": 45762.097624,
+        "attack": 5491.451715,
+        "spirit": 292.572143,
+        "qiRecovery": 16.314304,
+        "physicalResist": 30.069941,
+        "magicResist": 30.069941,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.514429
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 4,
+      "stats": {
+        "health": 46344.776488,
+        "attack": 5561.373179,
+        "spirit": 293.032811,
+        "qiRecovery": 16.32582,
+        "physicalResist": 30.076825,
+        "magicResist": 30.076825,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.606562
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 5,
+      "stats": {
+        "health": 46934.874475,
+        "attack": 5632.184937,
+        "spirit": 293.49348,
+        "qiRecovery": 16.337337,
+        "physicalResist": 30.083681,
+        "magicResist": 30.083681,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.698696
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 6,
+      "stats": {
+        "health": 47532.486052,
+        "attack": 5703.898326,
+        "spirit": 293.954148,
+        "qiRecovery": 16.348854,
+        "physicalResist": 30.090507,
+        "magicResist": 30.090507,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.79083
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 7,
+      "stats": {
+        "health": 48137.706887,
+        "attack": 5776.524826,
+        "spirit": 294.414817,
+        "qiRecovery": 16.36037,
+        "physicalResist": 30.097306,
+        "magicResist": 30.097306,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.882963
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 8,
+      "stats": {
+        "health": 48750.633869,
+        "attack": 5850.076064,
+        "spirit": 294.875485,
+        "qiRecovery": 16.371887,
+        "physicalResist": 30.104075,
+        "magicResist": 30.104075,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 74.975097
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 9,
+      "stats": {
+        "health": 49371.365116,
+        "attack": 5924.563814,
+        "spirit": 295.336154,
+        "qiRecovery": 16.383404,
+        "physicalResist": 30.110817,
+        "magicResist": 30.110817,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 75.067231
+      }
+    },
+    {
+      "realmId": "yuanying",
+      "periodIndex": 4,
+      "layer": 10,
+      "stats": {
+        "health": 50000.0,
+        "attack": 6000.0,
+        "spirit": 295.796822,
+        "qiRecovery": 16.394921,
+        "physicalResist": 30.11753,
+        "magicResist": 30.11753,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 75.159364
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { AttributeBonuses } from '../components/game/EquipmentAttributes';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../components/game/RealmGrade';
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
@@ -423,15 +424,7 @@ function Shelf({
                 <div>
                   <strong><ItemName itemId={item.id} /></strong> <ItemGrade itemId={item.id} />
                   {gear ? (
-                    <p>
-                      {Object.entries(gear.statBonuses).map(([id, amount], index) => (
-                        <span key={id}>
-                          {index > 0 && ' · '}
-                          {SKILL_CONFIG.statMeta.find((entry) => entry.id === id)?.name} +
-                          <GameNumber value={amount} />
-                        </span>
-                      ))}
-                    </p>
+                    <p>装备本体（+0） · <AttributeBonuses bonuses={gear.statBonuses} /></p>
                   ) : (
                     <p>{offer.paused ? '悟道丹用途调整中，暂停售卖。' : item.description}</p>
                   )}

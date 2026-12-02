@@ -1,3 +1,5 @@
+import { AttributeNumber } from '../game/AttributeNumber';
+import { getEquipmentStatContribution } from '@xianxia/shared';
 import { type Ref } from 'react';
 import {
   getEquipmentSaleBlock, getGearConfig, getItemConfig, realmGradeName, SKILL_CONFIG, type InventoryEntry,
@@ -52,7 +54,7 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                 </span>
                 <span className="inventory-row-quality"><ItemGrade itemId={item.id} /><small>{qualityName(item.quality)}</small></span>
                 {stat ? (
-                  <span className="inventory-row-stat">{stat.name} <GameNumber value={gear.statBonuses[stat.id]!} prefix="+" suffix={stat.percent ? '%' : ''} /></span>
+                  <span className="inventory-row-stat">{stat.name} <AttributeNumber value={getEquipmentStatContribution(item.id, entry.enhanceLevel).total[stat.id]!} signed suffix={stat.percent ? ' 个百分点' : ''} /></span>
                 ) : null}
                 <span className="inventory-row-state">
                   {entry.enhanceLevel > 0

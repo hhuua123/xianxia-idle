@@ -165,7 +165,7 @@ describe('强化继承与本命温养', () => {
     expect(p.equipmentSlots.weapon?.enhanceLevel).toBe(1);
     expect(iron - p.resources.iron).toBe(unitsToMicros(10));
     expect(coins - p.resources.spiritStone).toBe(unitsToMicros(20));
-    expect(computeCombatStats(p).attack - before.attack).toBeCloseTo(0.5);
+    expect(computeCombatStats(p).attack - before.attack).toBeCloseTo(0.461956, 8);
     p = item(p, 'gift_saber');
     const id = p.inventory[0].instanceId;
     deepFreeze(p);

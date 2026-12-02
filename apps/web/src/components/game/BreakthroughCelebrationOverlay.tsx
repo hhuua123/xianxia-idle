@@ -1,5 +1,5 @@
 import { RealmLabel } from './RealmGrade';
-import { GameNumber } from './GameNumber';
+import { AttributeNumber } from './AttributeNumber';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -96,9 +96,9 @@ function Success({ event }: { event: BreakthroughPresentation }) {
           <div key={id}>
             <dt>{['生命', '攻击', '神识', '速度'][i]}</dt>
             <dd>
-              <GameNumber value={old[id]} /> →{' '}
+              <AttributeNumber value={old[id]} /> →{' '}
               <strong>
-                <GameNumber value={next[id]} />
+                <AttributeNumber value={next[id]} />
               </strong>
             </dd>
           </div>

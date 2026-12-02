@@ -4,7 +4,6 @@ import { REALMS } from './config';
 import { getItemConfig } from './itemConfig';
 import {
   COMBAT_STAT_IDS,
-  type CombatStats,
   SKILL_CARRIER_ICONS,
   type SkillDef,
   type StatBonuses,
@@ -23,7 +22,6 @@ export type SkillsConfig = Omit<
   | 'gear'
   | 'dummies'
   | 'basicAttack'
-  | 'realmBase'
   | 'rootPerStage'
   | 'statMeta'
   | 'equipmentSlots'
@@ -33,7 +31,6 @@ export type SkillsConfig = Omit<
   gear: { itemId: string; slot: EquipmentSlot; statBonuses: StatBonuses }[];
   dummies: TrainingDummy[];
   basicAttack: SkillDef;
-  realmBase: Record<RealmId, CombatStats>;
   rootPerStage: Record<string, StatBonuses>;
   statMeta: {
     id: (typeof COMBAT_STAT_IDS)[number];
@@ -78,8 +75,6 @@ export function validateSkillsFile(raw: unknown): Readonly<SkillsConfig> {
     ) ||
     !nonneg(cfg.levelEffectGrowth) ||
     !nonneg(cfg.levelStatGrowth) ||
-    !nonneg(cfg.periodGrowth) ||
-    !nonneg(cfg.layerGrowth) ||
     cfg.decayRate !== 0.25
   )
     fail();
@@ -157,14 +152,8 @@ export function validateSkillsFile(raw: unknown): Readonly<SkillsConfig> {
   )
     fail();
   for (const realm of REALMS) {
-    const b = cfg.realmBase?.[realm.id],
-      c = cfg.capacity?.[realm.id];
+    const c = cfg.capacity?.[realm.id];
     if (
-      !b ||
-      !COMBAT_STAT_IDS.every((k) => nonneg(b[k])) ||
-      !b.health ||
-      !b.spirit ||
-      !b.speed ||
       !c ||
       !integer(c.active) ||
       c.active < 4 ||

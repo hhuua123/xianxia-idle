@@ -1,4 +1,5 @@
 import Fastify from 'fastify';
+import { ATTRIBUTE_RULES_VERSION } from '@xianxia/shared';
 import jwt from '@fastify/jwt';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -66,7 +67,10 @@ export async function buildApp(options: {
     timeWindow: '1 minute',
     ...(options.redis ? { redis: options.redis } : {}),
   });
-  app.get('/health', async () => ({ status: 'ok' }));
+  app.get('/health', async (_, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return { status: 'ok', attributeRulesVersion: ATTRIBUTE_RULES_VERSION };
+  });
   const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   for (const mode of ['register', 'login'] as const)
     app.post(
@@ -93,6 +97,7 @@ export async function buildApp(options: {
         if (user.status !== 'active')
           return reply.code(403).send({ message: '账号当前不可用' });
         return {
+          attributeRulesVersion: ATTRIBUTE_RULES_VERSION,
           token: app.jwt.sign({ sub: user.id, iss: 'xianxia-idle' }),
           user: { id: user.id, username: user.username },
           version: (await options.storage.getSave(user.id)).version,
@@ -115,7 +120,7 @@ export async function buildApp(options: {
   };
   app.get('/api/auth/me', { preHandler: authenticate }, async (req) => {
     const u = await options.storage.getUser((req.user as { sub: string }).sub);
-    return { user: { id: u!.id, username: u!.username } };
+    return { attributeRulesVersion: ATTRIBUTE_RULES_VERSION, user: { id: u!.id, username: u!.username } };
   });
   app.post('/api/sync', { preHandler: authenticate }, async (req, reply) => {
     const r = await service.sync((req.user as { sub: string }).sub, req.body);

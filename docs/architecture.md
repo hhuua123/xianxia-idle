@@ -149,3 +149,9 @@ xianxia-idle/
 ### 境界品级的展示数据
 
 `packages/shared/config/realmGrades.json` 提供境界映射与昼夜 token。`ItemConfig.realmGrade` 是静态配置字段，0 为不入品，null 为通用，缺失及非法值在配置校验报错。库存和装备实例按既有 itemId 查值。旧 quality 枚举及其同步协议、价格、用途和资格持续使用。未来境界只进入展示目录。详见[品级规范](realm_grade_spec_v1.md)。
+
+### 属性规则 V1
+
+境界基础值由共享引擎从 `realm_attributes_v1.json` 按境界、时期和小层精确读取。装备本体、强化增量、其他来源及最终倍率共同进入属性与来源计算，内视、预览和战斗沿用同一路径。装备实例继续保存 itemId 与强化等级，历史战报继续读取已存的快照。历史凡人、锻体的合法层级用对应教学节点派生属性，修为档本身按原规则处理。
+
+在线能力由 `GET /health` 公告 `attributeRulesVersion: 1`。客户端认证、恢复前读取能力，动作请求带 `clientAttributeRulesVersion: 1`，权威状态回执再次校验。服务端在锁、结算、风控与事务前以 426 拒绝缺少或不兼容的版本。兼容服务器确认后，浏览器先保存无凭证的旧队列副本，再发空同步。属性规则号独立于修为金额版本与切点。见 [属性系统 V1](attribute_system_v1_spec.md)。

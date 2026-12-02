@@ -28,10 +28,12 @@ function fixture() {
   let actionResults: unknown[] = [];
   let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
+    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
     const body = JSON.parse(opts!.body as string);
     requests.push({ url: String(url), body });
     if (String(url).includes('/auth/'))
       return Response.json({
+        attributeRulesVersion: 1,
         token: 'test',
         user: { id: body.username === 'other' ? 'u2' : 'u1', username: body.username },
         version,
@@ -47,7 +49,7 @@ function fixture() {
     return Response.json(
       {
         version,
-        serverNow: 1800000000000 + mono,
+        attributeRulesVersion: 1, serverNow: 1800000000000 + mono,
         pendingMs: responsePendingMs,
         state,
         actionResults,
@@ -120,7 +122,7 @@ it('低价值操作本地预演+持久队列，手动同步请求只含版本与
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toHaveLength(1);
   await f.client.syncNow();
   const body = f.requests.at(-1)!.body;
-  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientCultivationRulesVersion', 'clientNumericVersion']);
+  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientAttributeRulesVersion', 'clientCultivationRulesVersion', 'clientNumericVersion']);
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([]);
 });
 it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
@@ -189,6 +191,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
     baseVersion: saved.version,
     actions: saved.pendingActions,
     clientNumericVersion: 3,
+    clientAttributeRulesVersion: 1,
     clientCultivationRulesVersion: 2,
   });
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).version).toBeGreaterThan(saved.version);
@@ -382,7 +385,7 @@ it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹�
   });
 });
 
-it.each(['clientNumericVersion','clientCultivationRulesVersion'])('旧浏览器缺 %s 时备份队列并发送空同步', async (missing) => {
+it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttributeRulesVersion'])('旧浏览器缺 %s 时备份队列并发送空同步', async (missing) => {
   const f = fixture();
   await f.client.authenticate('login', 'hero', 'password');
   f.client.queue({kind:'preset',id:'balanced'});
@@ -393,7 +396,7 @@ it.each(['clientNumericVersion','clientCultivationRulesVersion'])('旧浏览器�
   client.attach({getPlayer:()=>f.player,apply:()=>{},local:()=>{}});
   client.restore();
   await client.syncNow();
-  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3,clientCultivationRulesVersion:2});
+  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3,clientCultivationRulesVersion:2,clientAttributeRulesVersion:1});
   const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(backup && JSON.parse(backup[1])).toEqual({
     baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,
@@ -430,13 +433,14 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
   const sent: {clientNumericVersion:number;baseVersion:number;actions:unknown[]}[] = [];
   const upgraded = migrateCultivationV3(original, 1000);
   const client = new SyncClient(f.storage,async (url, options)=>{
+    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
     if (String(url).includes('/auth/'))
-      return Response.json({token:'fixture',user:{id:'fixture',username:'fixture'},version:1});
+      return Response.json({attributeRulesVersion: 1,token:'fixture',user:{id:'fixture',username:'fixture'},version:1});
     const req = JSON.parse(options!.body as string) as typeof sent[number];
     sent.push(req);
     const status = activated && req.actions.length ? 409 : 200;
     const v3 = activated && status===200;
-    return Response.json({version: v3 ? 3 : 2,serverNow:1000,economicVersion:activated?3:2,
+    return Response.json({version: v3 ? 3 : 2,attributeRulesVersion: 1, serverNow:1000,economicVersion:activated?3:2,
       state:v3?upgraded:original,actionResults:[]} satisfies SyncResponse,{status});
   });
   client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},local:()=>{}});

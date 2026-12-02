@@ -1,3 +1,5 @@
+import { AttributeNumber } from '../game/AttributeNumber';
+import { AttributeBonuses, EquipmentAttributes } from '../game/EquipmentAttributes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { ArtifactNurturePanel } from '../neishi/ArtifactNurturePanel';
 import { GameNumber } from '../game/GameNumber';
@@ -12,6 +14,9 @@ import {
   getPillCraftPlan,
   getMaterialAmount,
   getEquipmentEnhancePlan,
+  computeCombatStats,
+  enhanceEquipment,
+  getEquipmentStatContribution,
   equipGearWithInherit,
   getGearConfig,
   getItemConfig,
@@ -54,14 +59,6 @@ function Notice({ text }: { text: string }) {
       {text}
     </p>
   ) : null;
-}
-function statText(b: Record<string, number | undefined>, factor = 1) {
-  return Object.entries(b)
-    .map(
-      ([id, n]) =>
-        `${SKILL_CONFIG.statMeta.find((s) => s.id === id)?.name} +${(n! * factor).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`,
-    )
-    .join(' · ');
 }
 export function PillWorkshop() {
   const p = useGameStore((s) => s.player),
@@ -193,6 +190,7 @@ function InheritancePreview({ player }: { player: PlayerState }) {
 export function GearWorkshop() {
   const p = useGameStore((s) => s.player),
     { notice, run } = useGrowthFeedback();
+  const stats = computeCombatStats(p);
   return (
     <>
       <ScrollCard variant="gold">
@@ -205,6 +203,8 @@ export function GearWorkshop() {
           {SKILL_CONFIG.equipmentSlots.map((slot) => {
             const gear = p.equipmentSlots[slot.id],
               cost = getEquipmentEnhancePlan(p, slot.id);
+            const preview = cost ? enhanceEquipment(p, slot.id) : null;
+            const after = preview?.ok ? computeCombatStats(preview.nextState) : null;
             return (
               <div key={slot.id}>
                 <h3>
@@ -222,6 +222,16 @@ export function GearWorkshop() {
                     ' · 无可用强化'
                   )}
                 </p>
+                {gear && <EquipmentAttributes itemId={gear.itemId} level={gear.enhanceLevel} />}
+                {gear && cost && <p>下一级贡献 · <AttributeBonuses bonuses={getEquipmentStatContribution(gear.itemId, gear.enhanceLevel + 1).total} /></p>}
+                {after && <div className="equipment-attributes">
+                  {SKILL_CONFIG.statMeta.filter(({id}) => Math.abs(after[id] - stats[id]) > 1e-9).map(({id,name,percent}) => (
+                    <div key={id}>面板{name} <AttributeNumber value={stats[id]} suffix={percent ? '%' : ''} />
+                      {' → '}<AttributeNumber value={after[id]} suffix={percent ? '%' : ''} />
+                      {' · '}<AttributeNumber value={after[id]-stats[id]} signed suffix={percent ? ' 个百分点' : ''} />
+                    </div>
+                  ))}
+                </div>}
                 <SealButton
                   variant="jade"
                   disabled={
@@ -507,7 +517,7 @@ export function DaoCodexPanel() {
       <h2 className="sect-subtitle">万法归宗 · 道藏图鉴</h2>
       <SealBadge variant="gold">已点亮 {p.daoCodex.length} 部</SealBadge>
       <p className="growth-codex-total">
-        永久底蕴：{statText(CRAFTING_CONFIG.codexBonusPerSkill, p.daoCodex.length)}
+        永久底蕴：<AttributeBonuses bonuses={Object.fromEntries(Object.entries(CRAFTING_CONFIG.codexBonusPerSkill).map(([id, value]) => [id, value * p.daoCodex.length]))} />
       </p>
       <p className="sect-intro">
         功法满重即点亮，卸下仍有微量属性。叛门收回本门专属道藏，通用底蕴不失。

@@ -1,19 +1,18 @@
 import { expect, it } from 'vitest';
 import {
-  addItem, computeCombatStats, computeCombatStatsWithBreakdown, equipGear, feedNatalArtifact,
+  addItem, createPlayerCombatUnit, computeCombatStats, computeCombatStatsWithBreakdown, equipGear, feedNatalArtifact,
   isArtifactFeedReceipt, unitsToMicros, COMBAT_STAT_IDS, validLoadoutState, unequipGear,
 } from '../index';
 import { neishiFixtures } from './neishiFixtures';
-import baseline from './neishiStatsBaseline.json';
 
-it('共享来源链保持旧基线的11项数值、战力与衰朽完全一致', () => {
-  for (const [key, player] of Object.entries(neishiFixtures())) {
+it('V1属性面板、战斗和逐步来源一致，并保留衰朽倍率', () => {
+  for (const player of Object.values(neishiFixtures())) {
     expect(validLoadoutState(player)).toBe(true);
-    const expected = baseline[key as keyof typeof baseline];
-    expect(computeCombatStats(player)).toEqual(expected);
+    const {power: _power, decaying: _decaying, ...expected} = computeCombatStats(player);
+    expect(createPlayerCombatUnit(player).stats).toEqual(expected);
     for (const id of COMBAT_STAT_IDS) {
       const { stats, steps } = computeCombatStatsWithBreakdown(player,id);
-      expect(stats).toEqual(expected);
+      expect(stats).toMatchObject(expected);
       expect(steps.at(-1)?.after).toBe(expected[id]);
       let last = 0;
       for (const step of steps) {
@@ -25,7 +24,7 @@ it('共享来源链保持旧基线的11项数值、战力与衰朽完全一致',
     }
   }
   const { steps } = computeCombatStatsWithBreakdown(neishiFixtures().decayed,'attack');
-  expect(steps.some((step)=>step.kind==='gear' && step.factor>1)).toBe(true);
+  expect(steps.some((step)=>step.gear?.component==='enhancement')).toBe(true);
   expect(steps.at(-1)).toMatchObject({operation:'multiply',decayFactor:.25});
 });
 

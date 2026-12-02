@@ -1,7 +1,6 @@
 import { BattleLogText } from './BattleLogText';
-import { GameNumber } from './GameNumber';
-import { fmtInt } from '../../lib/format';
-import { formatGameNumber } from '../../utils/formatNumber';
+import { AttributeNumber } from './AttributeNumber';
+import { formatAttribute, exactAttribute } from './AttributeNumber';
 import { useEffect, useRef, useState } from 'react';
 import { SKILL_CONFIG, type BattleResult, type UnitSnapshot } from '@xianxia/shared';
 import { ScrollModal } from './ScrollModal';
@@ -15,21 +14,21 @@ function UnitHud({ unit }: { unit: UnitSnapshot }) {
       <JadeProgressBar
         label={`${unit.name}生命`}
         ratio={unit.health / unit.maxHealth}
-        valueText={`${formatGameNumber(Math.ceil(unit.health))} / ${formatGameNumber(Math.ceil(unit.maxHealth))}`}
-        valueTitle={`${fmtInt(Math.ceil(unit.health))} / ${fmtInt(Math.ceil(unit.maxHealth))}`}
+        valueText={`${formatAttribute(unit.health)} / ${formatAttribute(unit.maxHealth)}`}
+        valueTitle={`${exactAttribute(unit.health)} / ${exactAttribute(unit.maxHealth)}`}
         variant="cinnabar"
       />
       <JadeProgressBar
         label={`${unit.name}神识`}
         ratio={unit.maxSpirit ? unit.spirit / unit.maxSpirit : 0}
-        valueText={`${formatGameNumber(unit.spirit)} / ${formatGameNumber(unit.maxSpirit)}`}
-        valueTitle={`${fmtInt(unit.spirit)} / ${fmtInt(unit.maxSpirit)}`}
+        valueText={`${formatAttribute(unit.spirit)} / ${formatAttribute(unit.maxSpirit)}`}
+        valueTitle={`${exactAttribute(unit.spirit)} / ${exactAttribute(unit.maxSpirit)}`}
         className="spirit-progress"
       />
       <div className="battle-buffs">
         {unit.shield > 0 && (
           <SealBadge variant="gold">
-            护盾 <GameNumber value={unit.shield} />
+            护盾 <AttributeNumber value={unit.shield} />
           </SealBadge>
         )}
         {unit.buffs

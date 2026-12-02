@@ -62,8 +62,9 @@ function connection(){
   let mode: number | 'lost' | 'mismatch' | 'timeout' = 200;
   const requests:Request[]=[];
   const fetcher:typeof fetch=async(url,options)=>{
+    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
     const body=JSON.parse(options!.body as string);
-    if(String(url).includes('/auth/')) return Response.json({version,token:'fixture',user:{id:body.username,username:body.username}});
+    if(String(url).includes('/auth/')) return Response.json({attributeRulesVersion: 1,version,token:'fixture',user:{id:body.username,username:body.username}});
     requests.push(body);
     if(mode==='timeout') throw new DOMException('aborted','TimeoutError');
     if(typeof mode==='number' && [401,403,423,429,503].includes(mode)) return Response.json({}, {status:mode});
@@ -80,7 +81,7 @@ function connection(){
       if(mode==='lost'){mode=200;throw new Error('response lost');}
       if(mode==='mismatch') actionResults.reverse();
     }
-    return Response.json({state:authority,version,serverNow:1000000,actionResults} satisfies SyncResponse,{status});
+    return Response.json({state:authority,version,attributeRulesVersion: 1, serverNow:1000000,actionResults} satisfies SyncResponse,{status});
   };
   const client=new SyncClient(storage,fetcher);
   client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},local:()=>{player=createInitialPlayerState();}});

@@ -128,7 +128,9 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
 ]);
 export type ClientAction = z.infer<typeof clientActionSchema>;
 export const CULTIVATION_NUMERIC_VERSION = 3 as const;
+export const ATTRIBUTE_RULES_VERSION = 1 as const;
 export const syncRequestSchema = z.strictObject({
+  clientAttributeRulesVersion: z.literal(ATTRIBUTE_RULES_VERSION),
   clientCultivationRulesVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   clientNumericVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   baseVersion: z
@@ -139,6 +141,7 @@ export const syncRequestSchema = z.strictObject({
   actions: z.array(clientActionSchema).max(100),
 });
 export interface SyncResponse {
+  attributeRulesVersion: typeof ATTRIBUTE_RULES_VERSION;
   version: number;
   serverNow: number;
   /** Active rules can differ from a legacy snapshot awaiting the first empty migration sync. */

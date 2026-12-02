@@ -31,11 +31,12 @@ function harness() {
     },
   };
   const fetcher: typeof fetch = async (url, options) => {
+    if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
     if (String(url).includes('/auth/')) {
       const credentials = JSON.parse(options!.body as string) as { password: string };
       return credentials.password === 'wrong'
         ? Response.json({ message: 'invalid credentials' }, { status: 401 })
-        : Response.json({ token: 'test', user: { id: 'u', username: 'hero' }, version });
+        : Response.json({ attributeRulesVersion: 1, token: 'test', user: { id: 'u', username: 'hero' }, version });
     }
     const body = syncRequestSchema.parse(JSON.parse(options!.body as string));
     requests.push({ at: mono, body });
@@ -51,7 +52,7 @@ function harness() {
         {
           version,
           state: { ...server, version },
-          serverNow: 1800000000000 + mono,
+          attributeRulesVersion: 1, serverNow: 1800000000000 + mono,
           pendingMs: 0,
           actionResults: [],
         } satisfies SyncResponse,

@@ -1,0 +1,137 @@
+{
+  "status": "FROZEN_ATTRIBUTE_V1_DISPATCH_CONTRACT_NOT_IMPLEMENTED",
+  "productionFile": "realm_attributes_v1.json",
+  "productionSha256": "3a877c8f5fe7810a37cfe403db3662b9004e35e8b256a6133d123bd67638b004",
+  "nodeCount": 164,
+  "tutorialCount": 4,
+  "formalCount": 160,
+  "statCount": 11,
+  "numericCells": 1804,
+  "productionShape": {
+    "schemaVersion": 1,
+    "balanceVersion": "realm-attributes-v1",
+    "precisionDecimals": 6,
+    "statIds": [
+      "health",
+      "attack",
+      "spirit",
+      "qiRecovery",
+      "physicalResist",
+      "magicResist",
+      "crit",
+      "accuracy",
+      "critResist",
+      "evade",
+      "speed"
+    ],
+    "rowFields": [
+      "realmId",
+      "periodIndex",
+      "layer",
+      "stats"
+    ],
+    "extraFieldsRejected": true
+  },
+  "storage": "Only stats in attribute units (6 decimal places); no statsMicros in production, no stored derived stats in PlayerState.",
+  "lookup": {
+    "key": [
+      "realmId",
+      "periodIndex",
+      "layer"
+    ],
+    "tutorial": "mortal:0:1, body:0:1, body:1:1, body:2:1",
+    "formalStarts": {
+      "qi": 0,
+      "foundation": 30,
+      "jindan": 60,
+      "yuanying": 110
+    },
+    "formalFormula": "n=start[realmId]+10*periodIndex+layer-1",
+    "formalLast": 159,
+    "futureRealmLookupRejected": true,
+    "silentFallbackForbidden": true
+  },
+  "precision": {
+    "scale": 1000000,
+    "rounding": "Decimal ROUND_HALF_UP once per finished stat field",
+    "generatorDigits": 70,
+    "quantizationAbsolutePerField": 5e-07,
+    "multiplyOrAccumulateRounding": "None added. Preserve existing combat rounding sites.",
+    "runtimeNumericTolerance": "abs(a-b) <= 1e-9 + 1e-12*max(1,abs(expected)) against published values",
+    "periodAbsoluteErrorBound": 1.075e-06,
+    "majorAbsoluteErrorBound": 1.4e-06,
+    "plusFloatingTolerance": true,
+    "microIntegerPeriodInvariant": "abs(20*nextMicro - 23*previousMicro) <= 22",
+    "microIntegerMajorInvariant": "abs(5*nextMicro - 9*previousMicro) <= 7",
+    "coreAttackHealthInvariant": "abs(25*attackMicro-3*healthMicro)<=14"
+  },
+  "monotonicity": {
+    "all164RowsSevenAbsoluteStrictlyIncreasing": true,
+    "probabilityFourConstant": true,
+    "formalNormalEdges": 144,
+    "normalCoreAbsoluteDeltasStrictlyIncreasingAcrossAll144Edges": true,
+    "livePhaseEdges": 12,
+    "liveMajorEdges": 3,
+    "tutorialEdges": 4,
+    "formalLastNoNext": true,
+    "notRequired": [
+      "functional-stat layer deltas increasing",
+      "probability stats increasing",
+      "all-stat 15/80 percent break jumps",
+      "every successive event jump increasing",
+      "display-rounded deltas strictly increasing"
+    ]
+  },
+  "equipmentContract": {
+    "ratioAppliesTo": [
+      "health",
+      "attack",
+      "spirit",
+      "qiRecovery",
+      "physicalResist",
+      "magicResist",
+      "speed"
+    ],
+    "fullToBareAtAnchor": {
+      "health": 0.6,
+      "attack": 0.6,
+      "spirit": 0.35,
+      "qiRecovery": 0.3,
+      "physicalResist": 0.4,
+      "magicResist": 0.4,
+      "speed": 0.15
+    },
+    "probabilityBudgetPp": {
+      "crit": 4.0,
+      "accuracy": 4.0,
+      "critResist": 2.0,
+      "evade": 3.0
+    },
+    "budgetGeneration": "Round +0 total budget to 6 places; HP split65/35 with residual closure; +10 exactly2×sum(+0).",
+    "fullBudgetErrorAgainstRatioMax": 1e-06,
+    "sameOldGear": true,
+    "twoSourceCorePhaseGainIdeal": 0.09375,
+    "twoSourceCoreMajorGainIdeal": 0.5,
+    "forbidUniversalClaim": "No fixed claim for actual players with different old gear, other addends, changing multipliers, or any non-core attribute."
+  },
+  "researchInputDifferences": [
+    "4 tutorial rows must be added from approved explicit table.",
+    "No direct import of research JSON.",
+    "Research includes old interpolation, old snapshot, hypothetical huashen case, and analytical mirror formulas; none belongs in runtime config.",
+    "Research stat field is realm not realmId; production uses existing RealmId IDs.",
+    "Formal slow formulas only for F>=1; never evaluate on tutorial nodes."
+  ],
+  "verification": {
+    "allAssertionsPassed": true,
+    "maximumPerFieldQuantizationError": 4.999137393804706e-07,
+    "maximumPublishedVsResearchDifference": 4.999137104277906e-07,
+    "maxRuntimeValue": 50000.0,
+    "noRuntimeBigIntNeeded": true,
+    "noGameCodeChanged": true,
+    "nodeJsonNumberGridAndBoundaryCheck": {
+      "status": "PASS",
+      "fields": 1804,
+      "maximumScaledGridDistance": 4.76837158203125e-07
+    }
+  }
+}

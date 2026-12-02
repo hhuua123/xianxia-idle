@@ -1,0 +1,2411 @@
+{
+  "schemaVersion": 1,
+  "balanceVersion": "realm-attributes-v1",
+  "status": "FROZEN_ATTRIBUTE_V1_DISPATCH_EQUIPMENT_VALUES_NOT_IMPLEMENTED",
+  "sourceCommit": "61dd3e66336184a5862fb4a7882ef18b763b50b1",
+  "decision": "Current architect adopts these 39 static item profiles for V1 implementation. These item-level decisions complete, rather than misrepresent, prior research V0.1.",
+  "budgetSource": "Published 6-decimal realm_attributes_v1.json plus attribute_golden_cases_v1.json stageBudgetFixtures. Do not regenerate from unquantized research values.",
+  "precisionDecimals": 6,
+  "rounding": {
+    "baseDecimalPlaces": 6,
+    "method": "positive half up",
+    "budgetAnchor": "published six-decimal realm node; use independently frozen stageBudgetFixtures template",
+    "healthSplit": "round total +0 first, armor=round(total*.65), helm=total-armor; retains exact standard set sum",
+    "profile": "multiply frozen published slotBaseTemplate by explicit profile fraction, then ROUND_HALF_UP once to 6 decimal places",
+    "full10": "two times frozen +0, do not independently normalize full10 or round at each level",
+    "allowedFullBudgetErrorRelativeToPublishedAnchor": 1e-06
+  },
+  "runtimeFormula": "item stat contribution = frozen item +0 statBonuses × enhancementMultiplier(instance.enhanceLevel); never × player realm scale",
+  "rows": [
+    {
+      "itemId": "gift_sword",
+      "slot": "weapon",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "赠礼武器，首阶段标准武器攻击的30%；保留单攻击词条",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.3
+        }
+      },
+      "oldBaseStats": {
+        "attack": 5
+      },
+      "newBaseStats": {
+        "attack": 4.61956
+      },
+      "full10Stats": {
+        "attack": 9.23912
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "gift_sword",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "crafting.json",
+          "jsonPath": "$.debug.items[4].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[0].giftItemId"
+        }
+      ]
+    },
+    {
+      "itemId": "gift_saber",
+      "slot": "weapon",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "与赠礼飞剑维持相同属性；不新增武器伤害类型",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.3
+        }
+      },
+      "oldBaseStats": {
+        "attack": 5
+      },
+      "newBaseStats": {
+        "attack": 4.61956
+      },
+      "full10Stats": {
+        "attack": 9.23912
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "gift_saber",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[1].giftItemId"
+        }
+      ]
+    },
+    {
+      "itemId": "gift_armor",
+      "slot": "armor",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "赠礼护甲，首阶段护甲预算35%",
+      "profile": {
+        "health": {
+          "sourceSlot": "armor",
+          "sourceStat": "health",
+          "fraction": 0.35
+        },
+        "physicalResist": {
+          "sourceSlot": "armor",
+          "sourceStat": "physicalResist",
+          "fraction": 0.35
+        }
+      },
+      "oldBaseStats": {
+        "health": 30,
+        "physicalResist": 3
+      },
+      "newBaseStats": {
+        "health": 29.193051,
+        "physicalResist": 1.291399
+      },
+      "full10Stats": {
+        "health": 58.386102,
+        "physicalResist": 2.582798
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "gift_armor",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_armor.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[3].giftItemId"
+        }
+      ]
+    },
+    {
+      "itemId": "gift_boots",
+      "slot": "boots",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "赠礼靴，首阶段标准速度词条75%，保持优于素制靴",
+      "profile": {
+        "speed": {
+          "sourceSlot": "boots",
+          "sourceStat": "speed",
+          "fraction": 0.75
+        }
+      },
+      "oldBaseStats": {
+        "speed": 5
+      },
+      "newBaseStats": {
+        "speed": 2.277462
+      },
+      "full10Stats": {
+        "speed": 4.554924
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "gift_boots",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_boots.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[5].giftItemId"
+        }
+      ]
+    },
+    {
+      "itemId": "plain_helm",
+      "slot": "helm",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "不入品基础头冠，首阶段标准头冠预算40%",
+      "profile": {
+        "health": {
+          "sourceSlot": "helm",
+          "sourceStat": "health",
+          "fraction": 0.4
+        },
+        "critResist": {
+          "sourceSlot": "helm",
+          "sourceStat": "critResist",
+          "fraction": 0.4
+        }
+      },
+      "oldBaseStats": {
+        "health": 20,
+        "critResist": 2
+      },
+      "newBaseStats": {
+        "health": 17.964954,
+        "critResist": 0.4
+      },
+      "full10Stats": {
+        "health": 35.929908,
+        "critResist": 0.8
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "plain_helm",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_helm.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.cityShop[4].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[0].shop[7].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[1].shop[7].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[2].shop[7].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[3].shop[7].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[4].shop[7].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[5].shop[7].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "plain_ring",
+      "slot": "ring",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "保留特殊攻击+神识两词条，换掉标准戒指的命中与大部分神识",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.15
+        },
+        "spirit": {
+          "sourceSlot": "ring",
+          "sourceStat": "spirit",
+          "fraction": 0.25
+        }
+      },
+      "oldBaseStats": {
+        "attack": 3,
+        "spirit": 5
+      },
+      "newBaseStats": {
+        "attack": 2.30978,
+        "spirit": 5.356796
+      },
+      "full10Stats": {
+        "attack": 4.61956,
+        "spirit": 10.713592
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "plain_ring",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_ring.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.cityShop[6].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[0].shop[8].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[1].shop[8].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[2].shop[8].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[3].shop[8].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[4].shop[8].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[5].shop[8].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "plain_necklace",
+      "slot": "necklace",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "不入品基础项链，仅保留回神，标准词条50%",
+      "profile": {
+        "qiRecovery": {
+          "sourceSlot": "necklace",
+          "sourceStat": "qiRecovery",
+          "fraction": 0.5
+        }
+      },
+      "oldBaseStats": {
+        "qiRecovery": 1
+      },
+      "newBaseStats": {
+        "qiRecovery": 0.904577
+      },
+      "full10Stats": {
+        "qiRecovery": 1.809154
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "plain_necklace",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_necklace.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.cityShop[8].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[0].shop[9].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[1].shop[9].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[2].shop[9].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[3].shop[9].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[4].shop[9].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[5].shop[9].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "plain_armor",
+      "slot": "armor",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "不入品基础护甲，首阶段标准护甲预算25%",
+      "profile": {
+        "health": {
+          "sourceSlot": "armor",
+          "sourceStat": "health",
+          "fraction": 0.25
+        },
+        "physicalResist": {
+          "sourceSlot": "armor",
+          "sourceStat": "physicalResist",
+          "fraction": 0.25
+        }
+      },
+      "oldBaseStats": {
+        "health": 20,
+        "physicalResist": 2
+      },
+      "newBaseStats": {
+        "health": 20.852179,
+        "physicalResist": 0.922428
+      },
+      "full10Stats": {
+        "health": 41.704358,
+        "physicalResist": 1.844856
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "plain_armor",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_armor.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.cityShop[5].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[0].shop[10].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[1].shop[10].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[2].shop[10].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[3].shop[10].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[4].shop[10].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[5].shop[10].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "plain_boots",
+      "slot": "boots",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "不入品基础靴，仅速度，首阶段标准词条50%",
+      "profile": {
+        "speed": {
+          "sourceSlot": "boots",
+          "sourceStat": "speed",
+          "fraction": 0.5
+        }
+      },
+      "oldBaseStats": {
+        "speed": 3
+      },
+      "newBaseStats": {
+        "speed": 1.518308
+      },
+      "full10Stats": {
+        "speed": 3.036616
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "plain_boots",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_boots.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.cityShop[7].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[0].shop[11].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[1].shop[11].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[2].shop[11].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[3].shop[11].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[4].shop[11].itemId"
+        },
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[5].shop[11].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "gift_pearl",
+      "slot": "necklace",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "保留项链位神识专长；换掉项链位回神与仙抗，不增加隐藏效果",
+      "profile": {
+        "spirit": {
+          "sourceSlot": "ring",
+          "sourceStat": "spirit",
+          "fraction": 0.5
+        }
+      },
+      "oldBaseStats": {
+        "spirit": 10
+      },
+      "newBaseStats": {
+        "spirit": 10.713592
+      },
+      "full10Stats": {
+        "spirit": 21.427184
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "gift_pearl",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 5,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_necklace.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "sects.json",
+          "jsonPath": "$.sects[4].giftItemId"
+        }
+      ]
+    },
+    {
+      "itemId": "qingshilin_blade",
+      "slot": "weapon",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "练气前期地图攻击武器，首阶段标准武器60%",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.6
+        }
+      },
+      "oldBaseStats": {
+        "attack": 8
+      },
+      "newBaseStats": {
+        "attack": 9.239119
+      },
+      "full10Stats": {
+        "attack": 18.478238
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "qingshilin_blade",
+        "category": "equipment",
+        "quality": "common",
+        "sellPrice": 15,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[0].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[0].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[0].chests[2].reward.items[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "baiyushan_blade",
+      "slot": "weapon",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "periodName": "中期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "练气中期地图攻击武器，第二阶段标准武器90%；后期同ID掉落仍同值",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.9
+        }
+      },
+      "oldBaseStats": {
+        "attack": 16
+      },
+      "newBaseStats": {
+        "attack": 17.214881
+      },
+      "full10Stats": {
+        "attack": 34.429762
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "baiyushan_blade",
+        "category": "equipment",
+        "quality": "uncommon",
+        "sellPrice": 35,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[1].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[1].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[1].chests[2].reward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[2].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[2].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[2].chests[2].reward.items[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "zixiaodi_blade",
+      "slot": "weapon",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "筑基前期地图攻击武器，首阶段标准武器75%；全筑基重复掉落不变值",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.75
+        }
+      },
+      "oldBaseStats": {
+        "attack": 32
+      },
+      "newBaseStats": {
+        "attack": 34.646697
+      },
+      "full10Stats": {
+        "attack": 69.293394
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "zixiaodi_blade",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 80,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[3].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[3].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[3].chests[2].reward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[4].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[4].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[4].chests[2].reward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[5].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[5].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[5].chests[2].reward.items[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "moyingu_blade",
+      "slot": "weapon",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "金丹前期地图攻击武器，首阶段标准武器90%，低于同期商盟并无暴击词条",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.9
+        }
+      },
+      "oldBaseStats": {
+        "attack": 64
+      },
+      "newBaseStats": {
+        "attack": 125.243774
+      },
+      "full10Stats": {
+        "attack": 250.487548
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "moyingu_blade",
+        "category": "equipment",
+        "quality": "epic",
+        "sellPrice": 180,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[6].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[6].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[6].chests[2].reward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[7].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[7].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[7].chests[2].reward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[8].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[8].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[8].chests[2].reward.items[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "jieyuan_blade",
+      "slot": "weapon",
+      "group": "explicit_existing_item_override",
+      "designAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "元婴前期地图攻击武器，首阶段标准武器90%；巅峰同ID掉落不变值",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 0.9
+        }
+      },
+      "oldBaseStats": {
+        "attack": 128
+      },
+      "newBaseStats": {
+        "attack": 626.218872
+      },
+      "full10Stats": {
+        "attack": 1252.437744
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "jieyuan_blade",
+        "category": "equipment",
+        "quality": "legendary",
+        "sellPrice": 400,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[9].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[9].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[9].chests[2].reward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[10].drops.items[2].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[10].bossReward.items[0].itemId"
+        },
+        {
+          "file": "map.json",
+          "jsonPath": "$.realms[10].chests[2].reward.items[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_qi_weapon",
+      "slot": "weapon",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 1
+        },
+        "crit": {
+          "sourceSlot": "weapon",
+          "sourceStat": "crit",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "attack": 28
+      },
+      "newBaseStats": {
+        "attack": 24.0,
+        "crit": 2.0
+      },
+      "full10Stats": {
+        "attack": 48.0,
+        "crit": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_qi_weapon",
+        "category": "equipment",
+        "quality": "uncommon",
+        "sellPrice": 156,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.locations[0].goods[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_qi_armor",
+      "slot": "armor",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "armor",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "physicalResist": {
+          "sourceSlot": "armor",
+          "sourceStat": "physicalResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 105,
+        "physicalResist": 10
+      },
+      "newBaseStats": {
+        "health": 130.0,
+        "physicalResist": 4.44209
+      },
+      "full10Stats": {
+        "health": 260.0,
+        "physicalResist": 8.88418
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_qi_armor",
+        "category": "equipment",
+        "quality": "uncommon",
+        "sellPrice": 144,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_armor.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.locations[0].goods[1].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_qi_helm",
+      "slot": "helm",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "helm",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "critResist": {
+          "sourceSlot": "helm",
+          "sourceStat": "critResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 60,
+        "critResist": 2
+      },
+      "newBaseStats": {
+        "health": 70.0,
+        "critResist": 1.0
+      },
+      "full10Stats": {
+        "health": 140.0,
+        "critResist": 2.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_qi_helm",
+        "category": "equipment",
+        "quality": "uncommon",
+        "sellPrice": 96,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_helm.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.locations[0].goods[2].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_qi_ring",
+      "slot": "ring",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "spirit": {
+          "sourceSlot": "ring",
+          "sourceStat": "spirit",
+          "fraction": 1
+        },
+        "accuracy": {
+          "sourceSlot": "ring",
+          "sourceStat": "accuracy",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "spirit": 22,
+        "accuracy": 1
+      },
+      "newBaseStats": {
+        "spirit": 24.254815,
+        "accuracy": 2.0
+      },
+      "full10Stats": {
+        "spirit": 48.50963,
+        "accuracy": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_qi_ring",
+        "category": "equipment",
+        "quality": "uncommon",
+        "sellPrice": 104,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_ring.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.locations[0].goods[3].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_qi_boots",
+      "slot": "boots",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "speed": {
+          "sourceSlot": "boots",
+          "sourceStat": "speed",
+          "fraction": 1
+        },
+        "evade": {
+          "sourceSlot": "boots",
+          "sourceStat": "evade",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "speed": 18,
+        "evade": 1
+      },
+      "newBaseStats": {
+        "speed": 3.278984,
+        "evade": 1.5
+      },
+      "full10Stats": {
+        "speed": 6.557968,
+        "evade": 3.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_qi_boots",
+        "category": "equipment",
+        "quality": "uncommon",
+        "sellPrice": 110,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_boots.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.locations[0].goods[4].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_qi_necklace",
+      "slot": "necklace",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "qiRecovery": {
+          "sourceSlot": "necklace",
+          "sourceStat": "qiRecovery",
+          "fraction": 1
+        },
+        "magicResist": {
+          "sourceSlot": "necklace",
+          "sourceStat": "magicResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "qiRecovery": 7,
+        "magicResist": 11
+      },
+      "newBaseStats": {
+        "qiRecovery": 1.869746,
+        "magicResist": 4.44209
+      },
+      "full10Stats": {
+        "qiRecovery": 3.739492,
+        "magicResist": 8.88418
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_qi_necklace",
+        "category": "equipment",
+        "quality": "uncommon",
+        "sellPrice": 120,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_necklace.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.locations[0].goods[5].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_foundation_weapon",
+      "slot": "weapon",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 1
+        },
+        "crit": {
+          "sourceSlot": "weapon",
+          "sourceStat": "crit",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "attack": 76
+      },
+      "newBaseStats": {
+        "attack": 72.0,
+        "crit": 2.0
+      },
+      "full10Stats": {
+        "attack": 144.0,
+        "crit": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_foundation_weapon",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 720,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[0].goods[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_foundation_armor",
+      "slot": "armor",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "armor",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "physicalResist": {
+          "sourceSlot": "armor",
+          "sourceStat": "physicalResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 265,
+        "physicalResist": 26
+      },
+      "newBaseStats": {
+        "health": 390.0,
+        "physicalResist": 5.298254
+      },
+      "full10Stats": {
+        "health": 780.0,
+        "physicalResist": 10.596508
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_foundation_armor",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 660,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_armor.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[0].goods[1].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_foundation_helm",
+      "slot": "helm",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "helm",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "critResist": {
+          "sourceSlot": "helm",
+          "sourceStat": "critResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 152,
+        "critResist": 6
+      },
+      "newBaseStats": {
+        "health": 210.0,
+        "critResist": 1.0
+      },
+      "full10Stats": {
+        "health": 420.0,
+        "critResist": 2.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_foundation_helm",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 440,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_helm.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[0].goods[2].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_foundation_ring",
+      "slot": "ring",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "spirit": {
+          "sourceSlot": "ring",
+          "sourceStat": "spirit",
+          "fraction": 1
+        },
+        "accuracy": {
+          "sourceSlot": "ring",
+          "sourceStat": "accuracy",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "spirit": 59,
+        "accuracy": 4
+      },
+      "newBaseStats": {
+        "spirit": 31.254815,
+        "accuracy": 2.0
+      },
+      "full10Stats": {
+        "spirit": 62.50963,
+        "accuracy": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_foundation_ring",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 520,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_ring.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[0].goods[3].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_foundation_boots",
+      "slot": "boots",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "speed": {
+          "sourceSlot": "boots",
+          "sourceStat": "speed",
+          "fraction": 1
+        },
+        "evade": {
+          "sourceSlot": "boots",
+          "sourceStat": "evade",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "speed": 46,
+        "evade": 3
+      },
+      "newBaseStats": {
+        "speed": 3.878984,
+        "evade": 1.5
+      },
+      "full10Stats": {
+        "speed": 7.757968,
+        "evade": 3.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_foundation_boots",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 460,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_boots.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[0].goods[4].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_foundation_necklace",
+      "slot": "necklace",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "periodName": "后期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界毕业六件标准预算",
+      "profile": {
+        "qiRecovery": {
+          "sourceSlot": "necklace",
+          "sourceStat": "qiRecovery",
+          "fraction": 1
+        },
+        "magicResist": {
+          "sourceSlot": "necklace",
+          "sourceStat": "magicResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "qiRecovery": 18,
+        "magicResist": 22
+      },
+      "newBaseStats": {
+        "qiRecovery": 2.019746,
+        "magicResist": 5.298254
+      },
+      "full10Stats": {
+        "qiRecovery": 4.039492,
+        "magicResist": 10.596508
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_foundation_necklace",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 580,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_necklace.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[0].goods[5].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_jindan_weapon",
+      "slot": "weapon",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 1
+        },
+        "crit": {
+          "sourceSlot": "weapon",
+          "sourceStat": "crit",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "attack": 132
+      },
+      "newBaseStats": {
+        "attack": 139.159749,
+        "crit": 2.0
+      },
+      "full10Stats": {
+        "attack": 278.319498,
+        "crit": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_jindan_weapon",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 2340,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[1].goods[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_jindan_armor",
+      "slot": "armor",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "armor",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "physicalResist": {
+          "sourceSlot": "armor",
+          "sourceStat": "physicalResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 440,
+        "physicalResist": 44
+      },
+      "newBaseStats": {
+        "health": 753.781976,
+        "physicalResist": 5.554901
+      },
+      "full10Stats": {
+        "health": 1507.563952,
+        "physicalResist": 11.109802
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_jindan_armor",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 2120,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_armor.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[1].goods[1].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_jindan_helm",
+      "slot": "helm",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "helm",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "critResist": {
+          "sourceSlot": "helm",
+          "sourceStat": "critResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 245,
+        "critResist": 10
+      },
+      "newBaseStats": {
+        "health": 405.882603,
+        "critResist": 1.0
+      },
+      "full10Stats": {
+        "health": 811.765206,
+        "critResist": 2.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_jindan_helm",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 1460,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_helm.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[1].goods[2].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_jindan_ring",
+      "slot": "ring",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "spirit": {
+          "sourceSlot": "ring",
+          "sourceStat": "spirit",
+          "fraction": 1
+        },
+        "accuracy": {
+          "sourceSlot": "ring",
+          "sourceStat": "accuracy",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "spirit": 100,
+        "accuracy": 7
+      },
+      "newBaseStats": {
+        "spirit": 35.453471,
+        "accuracy": 2.0
+      },
+      "full10Stats": {
+        "spirit": 70.906942,
+        "accuracy": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_jindan_ring",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 1640,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_ring.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[1].goods[3].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_jindan_boots",
+      "slot": "boots",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "speed": {
+          "sourceSlot": "boots",
+          "sourceStat": "speed",
+          "fraction": 1
+        },
+        "evade": {
+          "sourceSlot": "boots",
+          "sourceStat": "evade",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "speed": 75,
+        "evade": 5
+      },
+      "newBaseStats": {
+        "speed": 4.238869,
+        "evade": 1.5
+      },
+      "full10Stats": {
+        "speed": 8.477738,
+        "evade": 3.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_jindan_boots",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 1540,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_boots.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[1].goods[4].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_jindan_necklace",
+      "slot": "necklace",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "qiRecovery": {
+          "sourceSlot": "necklace",
+          "sourceStat": "qiRecovery",
+          "fraction": 1
+        },
+        "magicResist": {
+          "sourceSlot": "necklace",
+          "sourceStat": "magicResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "qiRecovery": 26,
+        "magicResist": 30
+      },
+      "newBaseStats": {
+        "qiRecovery": 2.109717,
+        "magicResist": 5.554901
+      },
+      "full10Stats": {
+        "qiRecovery": 4.219434,
+        "magicResist": 11.109802
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_jindan_necklace",
+        "category": "equipment",
+        "quality": "rare",
+        "sellPrice": 1840,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_necklace.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[1].goods[5].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_yuanying_weapon",
+      "slot": "weapon",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "attack": {
+          "sourceSlot": "weapon",
+          "sourceStat": "attack",
+          "fraction": 1
+        },
+        "crit": {
+          "sourceSlot": "weapon",
+          "sourceStat": "crit",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "attack": 223
+      },
+      "newBaseStats": {
+        "attack": 695.798747,
+        "crit": 2.0
+      },
+      "full10Stats": {
+        "attack": 1391.597494,
+        "crit": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_yuanying_weapon",
+        "category": "equipment",
+        "quality": "epic",
+        "sellPrice": 5600,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_weapon.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[2].goods[0].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_yuanying_armor",
+      "slot": "armor",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "armor",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "physicalResist": {
+          "sourceSlot": "armor",
+          "sourceStat": "physicalResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 725,
+        "physicalResist": 72
+      },
+      "newBaseStats": {
+        "health": 3768.90988,
+        "physicalResist": 5.904177
+      },
+      "full10Stats": {
+        "health": 7537.81976,
+        "physicalResist": 11.808354
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_yuanying_armor",
+        "category": "equipment",
+        "quality": "epic",
+        "sellPrice": 5100,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_armor.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[2].goods[1].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_yuanying_helm",
+      "slot": "helm",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "health": {
+          "sourceSlot": "helm",
+          "sourceStat": "health",
+          "fraction": 1
+        },
+        "critResist": {
+          "sourceSlot": "helm",
+          "sourceStat": "critResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "health": 395,
+        "critResist": 16
+      },
+      "newBaseStats": {
+        "health": 2029.413013,
+        "critResist": 1.0
+      },
+      "full10Stats": {
+        "health": 4058.826026,
+        "critResist": 2.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_yuanying_helm",
+        "category": "equipment",
+        "quality": "epic",
+        "sellPrice": 3380,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_helm.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[2].goods[2].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_yuanying_ring",
+      "slot": "ring",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "spirit": {
+          "sourceSlot": "ring",
+          "sourceStat": "spirit",
+          "fraction": 1
+        },
+        "accuracy": {
+          "sourceSlot": "ring",
+          "sourceStat": "accuracy",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "spirit": 163,
+        "accuracy": 12
+      },
+      "newBaseStats": {
+        "spirit": 45.708285,
+        "accuracy": 2.0
+      },
+      "full10Stats": {
+        "spirit": 91.41657,
+        "accuracy": 4.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_yuanying_ring",
+        "category": "equipment",
+        "quality": "epic",
+        "sellPrice": 3960,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_ring.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[2].goods[3].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_yuanying_boots",
+      "slot": "boots",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "speed": {
+          "sourceSlot": "boots",
+          "sourceStat": "speed",
+          "fraction": 1
+        },
+        "evade": {
+          "sourceSlot": "boots",
+          "sourceStat": "evade",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "speed": 124,
+        "evade": 8
+      },
+      "newBaseStats": {
+        "speed": 5.117853,
+        "evade": 1.5
+      },
+      "full10Stats": {
+        "speed": 10.235706,
+        "evade": 3.0
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_yuanying_boots",
+        "category": "equipment",
+        "quality": "epic",
+        "sellPrice": 3500,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_boots.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[2].goods[4].itemId"
+        }
+      ]
+    },
+    {
+      "itemId": "commerce_yuanying_necklace",
+      "slot": "necklace",
+      "group": "standard_commerce_set",
+      "designAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "periodName": "前期",
+        "layer": 10
+      },
+      "anchorMeaning": "Configuration generation reference only; not a live scaling source, equip requirement, item grade, or acquisition change.",
+      "reason": "本境界前期过渡六件标准预算",
+      "profile": {
+        "qiRecovery": {
+          "sourceSlot": "necklace",
+          "sourceStat": "qiRecovery",
+          "fraction": 1
+        },
+        "magicResist": {
+          "sourceSlot": "necklace",
+          "sourceStat": "magicResist",
+          "fraction": 1
+        }
+      },
+      "oldBaseStats": {
+        "qiRecovery": 43,
+        "magicResist": 47
+      },
+      "newBaseStats": {
+        "qiRecovery": 2.329463,
+        "magicResist": 5.904177
+      },
+      "full10Stats": {
+        "qiRecovery": 4.658926,
+        "magicResist": 11.808354
+      },
+      "baselineMetadataForAuditOnly": {
+        "id": "commerce_yuanying_necklace",
+        "category": "equipment",
+        "quality": "epic",
+        "sellPrice": 4800,
+        "stackable": false,
+        "isSectCoreForbidden": false,
+        "icon": "/assets/icons/gear_necklace.png"
+      },
+      "preserveLatestApprovedMetadata": true,
+      "existingConfigReferences": [
+        {
+          "file": "commerce.json",
+          "jsonPath": "$.floors[2].goods[5].itemId"
+        }
+      ]
+    }
+  ],
+  "standardSets": [
+    {
+      "realm": "qi",
+      "periodIndex": 2,
+      "baseSum": {
+        "health": 200.0,
+        "attack": 24.0,
+        "spirit": 24.254815,
+        "qiRecovery": 1.869746,
+        "physicalResist": 4.44209,
+        "magicResist": 4.44209,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.278984
+      },
+      "fullSum": {
+        "health": 400.0,
+        "attack": 48.0,
+        "spirit": 48.50963,
+        "qiRecovery": 3.739492,
+        "physicalResist": 8.88418,
+        "magicResist": 8.88418,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 6.557968
+      },
+      "matchesQuantizedBaseBudgetExactly": true,
+      "maxFullBudgetQuantizationError": 8e-07
+    },
+    {
+      "realm": "foundation",
+      "periodIndex": 2,
+      "baseSum": {
+        "health": 600.0,
+        "attack": 72.0,
+        "spirit": 31.254815,
+        "qiRecovery": 2.019746,
+        "physicalResist": 5.298254,
+        "magicResist": 5.298254,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 3.878984
+      },
+      "fullSum": {
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 62.50963,
+        "qiRecovery": 4.039492,
+        "physicalResist": 10.596508,
+        "magicResist": 10.596508,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 7.757968
+      },
+      "matchesQuantizedBaseBudgetExactly": true,
+      "maxFullBudgetQuantizationError": 6.5e-07
+    },
+    {
+      "realm": "jindan",
+      "periodIndex": 0,
+      "baseSum": {
+        "health": 1159.664579,
+        "attack": 139.159749,
+        "spirit": 35.453471,
+        "qiRecovery": 2.109717,
+        "physicalResist": 5.554901,
+        "magicResist": 5.554901,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 4.238869
+      },
+      "fullSum": {
+        "health": 2319.329158,
+        "attack": 278.319498,
+        "spirit": 70.906942,
+        "qiRecovery": 4.219434,
+        "physicalResist": 11.109802,
+        "magicResist": 11.109802,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 8.477738
+      },
+      "matchesQuantizedBaseBudgetExactly": true,
+      "maxFullBudgetQuantizationError": 8e-07
+    },
+    {
+      "realm": "yuanying",
+      "periodIndex": 0,
+      "baseSum": {
+        "health": 5798.322893,
+        "attack": 695.798747,
+        "spirit": 45.708285,
+        "qiRecovery": 2.329463,
+        "physicalResist": 5.904177,
+        "magicResist": 5.904177,
+        "crit": 2.0,
+        "accuracy": 2.0,
+        "critResist": 1.0,
+        "evade": 1.5,
+        "speed": 5.117853
+      },
+      "fullSum": {
+        "health": 11596.645786,
+        "attack": 1391.597494,
+        "spirit": 91.41657,
+        "qiRecovery": 4.658926,
+        "physicalResist": 11.808354,
+        "magicResist": 11.808354,
+        "crit": 4.0,
+        "accuracy": 4.0,
+        "critResist": 2.0,
+        "evade": 3.0,
+        "speed": 10.235706
+      },
+      "matchesQuantizedBaseBudgetExactly": true,
+      "maxFullBudgetQuantizationError": 8e-07
+    }
+  ],
+  "mixedExistingSpecialties": {
+    "plainRingWithQiGraduationWeapon": {
+      "attackFull": 52.61956,
+      "tradeoff": "Gains small flat attack; loses standard ring accuracy and most standard ring spirit. It is an intentional existing off-slot alternative, not a standard full-set benchmark."
+    },
+    "giftPearlWithQiGraduationRing": {
+      "spiritFull": 69.936814,
+      "tradeoff": "More spirit than standard set; loses standard necklace qiRecovery and magicResist. Do not apply a silent total gear budget cap to invalidate the existing item specialty."
+    }
+  },
+  "preservedBehavior": {
+    "inventoryDataMigration": "none for gear stat values; InventoryEntry contains no stats",
+    "doNotChange": [
+      "instanceId",
+      "itemId",
+      "quantity",
+      "locked",
+      "enhanceLevel",
+      "equipmentSlots",
+      "inventoryNextId",
+      "quality",
+      "approved realmGrade and colors",
+      "sellPrice",
+      "buy/crafting costs",
+      "drop tables and weights",
+      "shop conditions",
+      "equip conditions",
+      "artifact feeding exp"
+    ],
+    "effect": "old equipped and unequipped instances read the same new item definition as newly awarded/bought instances after the approved attribute rules release; panel may rise or fall but no legacy stat copy is retained",
+    "versioning": "parent architecture owns attribute capability/version/rollout; do not mutate cultivation versions or add a separate equipment-migration clock from this item plan",
+    "inheritance": "preserve equipGear: old positive & new zero inherits; old becomes zero; both positive rejects; lock/instance identities preserved",
+    "staticGiftText": "5 equipment gift starterGiftDetail.attributes strings must be refreshed from shared gear stats; gift_beast contract description remains non-gear. starterStats is origin-skill stats, not gift stats.",
+    "noNewGearItems": true,
+    "noSetBonus": true,
+    "noNewProcEffects": true
+  },
+  "validation": {
+    "gearCount": 39,
+    "standardCommerceItems": 24,
+    "explicitOtherOverrides": 15,
+    "standardSetChecks": 4,
+    "allStageFixturesCheckedAgainstPublishedNodes": 16,
+    "allProfilesRecomputedFromPublishedTemplates": 39,
+    "newStatKeyCount": 4,
+    "allExistingStatKeysPreserved": true,
+    "allGearDefinitionsAreFlatStatsOnly": true,
+    "sourceItemIdsUnchanged": true
+  }
+}

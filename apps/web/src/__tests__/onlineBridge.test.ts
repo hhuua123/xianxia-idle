@@ -54,6 +54,7 @@ it.each([200, 401, 503])(
     memory.set(
       SESSION_KEY,
       JSON.stringify({
+        attributeRulesVersion: 1,
         token: 'test',
         user: { id: 'u', username: 'hero' },
         version: 1,
@@ -74,7 +75,8 @@ it.each([200, 401, 503])(
           memory.delete(k);
         },
       },
-      async (_url, options) => {
+      async (url, options) => {
+        if (String(url).endsWith('/health')) return Response.json({attributeRulesVersion: 1});
         requests.push(Date.now());
         bodies.push(JSON.parse(options!.body as string));
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -82,7 +84,7 @@ it.each([200, 401, 503])(
           return new Response('temporarily unavailable', { status });
         return Response.json({
           version: ++version,
-          serverNow: Date.now(),
+          attributeRulesVersion: 1, serverNow: Date.now(),
           pendingMs: 600,
           state: createInitialPlayerState(),
           actionResults: [],

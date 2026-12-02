@@ -1,6 +1,7 @@
+import { AttributeNumber } from '../game/AttributeNumber';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../game/RealmGrade';
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { getGearConfig, getItemConfig, SKILL_CONFIG, type InventoryEntry, type StatBonuses } from '@xianxia/shared';
+import { getEquipmentStatContribution, getItemConfig, SKILL_CONFIG, type InventoryEntry, type StatBonuses } from '@xianxia/shared';
 import { getInventoryArtwork } from '../../lib/inventoryAssets';
 import { formatGameNumber } from '../../utils/formatNumber';
 
@@ -30,7 +31,7 @@ export function BonusList({ bonuses, factor = 1, primary = false }: {
 }) {
   const stats = SKILL_CONFIG.statMeta.filter(({id}) => (bonuses[id] ?? 0) !== 0);
   return <>{(primary ? stats.slice(0, 2) : stats).map(({id, name, percent}) => (
-    <span key={id} className="ns-bonus">{name} <NeishiNumber value={bonuses[id]! * factor} signed suffix={percent ? ' 个百分点' : ''} /></span>
+    <span key={id} className="ns-bonus">{name} <AttributeNumber value={bonuses[id]! * factor} signed suffix={percent ? ' 个百分点' : ''} /></span>
   ))}</>;
 }
 
@@ -41,7 +42,7 @@ export function GearName({ entry }: { entry: InventoryEntry }) {
 }
 
 export function ItemBase({ entry }: { entry: InventoryEntry }) {
-  return <BonusList bonuses={getGearConfig(entry.itemId)?.statBonuses ?? {}} />;
+  return <BonusList bonuses={getEquipmentStatContribution(entry.itemId, 0).base} />;
 }
 
 export function NeishiDialog({ title, subtitle, className, style, close, children }: {

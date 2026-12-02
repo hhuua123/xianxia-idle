@@ -8,7 +8,7 @@ const DAY = 86_400_000;
 const START = 1_800_000_000_000;
 const CUTOVER = START + 1500;
 const request = (baseVersion: number, actions: g.ClientAction[] = []) =>
-  ({ baseVersion, actions, clientNumericVersion: 3 });
+  ({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion, actions, clientNumericVersion: 3 });
 
 async function fixture() {
   const db = new MemoryStorage();
@@ -27,12 +27,12 @@ it('配置为空默认旧经济，UTC 精确时刻显式启用',()=>{
 it('切点前兼容旧客户端，切点以后先拒绝不兼容与旧意图，随后空同步精确迁移',async()=>{
   const f=await fixture();
   f.at(START+1250);
-  const old=await f.service.sync(f.id,{baseVersion:1,actions:[]});
+  const old=await f.service.sync(f.id,{clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,actions:[]});
   expect(old).toMatchObject({status:200,body:{economicVersion:2,pendingMs:250,state:{numericVersion:2}}});
   const before=await f.db.getSave(f.id);
   f.at(CUTOVER);
   for(const clientNumericVersion of [undefined,2,4]){
-    const no=await f.service.sync(f.id,{baseVersion:2,clientNumericVersion,actions:[{kind:'testRoots'}]});
+    const no=await f.service.sync(f.id,{clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,clientNumericVersion,actions:[{kind:'testRoots'}]});
     expect(no).toMatchObject({status:426,body:{economicVersion:3,state:{numericVersion:2}}});
     expect(await f.db.getSave(f.id)).toEqual(before);
   }
@@ -56,7 +56,7 @@ it('持久切点跨服务重建/移除配置不变，紧急暂停只拒绝写入
   f.at(CUTOVER);
   expect((await f.service.sync(f.id,request(1))).status).toBe(200);
   const restarted=new SyncService(f.db,f.locks,()=>CUTOVER+1,{effectiveAt:CUTOVER+DAY});
-  expect((await restarted.sync(second!.id,{baseVersion:1,actions:[]})).status).toBe(426);
+  expect((await restarted.sync(second!.id,{clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,actions:[]})).status).toBe(426);
   const paused=new SyncService(f.db,f.locks,()=>CUTOVER+DAY,{pauseWrites:true});
   expect((await paused.sync(second!.id,request(1))).status).toBe(503);
   expect((await f.db.getSave(second!.id)).state.numericVersion).toBe(2);

@@ -2,6 +2,7 @@ import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAc
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema,
+  ATTRIBUTE_RULES_VERSION,
   CULTIVATION_NUMERIC_VERSION,
   CULTIVATION_RULES_VERSION,
   migrateNumericState,
@@ -32,6 +33,7 @@ export interface Session {
   /** 401/403后持久暂停自动请求，重新登录成功才清除。兼容旧会话缺省false。 */
   needsReauth?: boolean;
   clientNumericVersion?: number;
+  clientAttributeRulesVersion?: number;
   clientCultivationRulesVersion?: number;
   needsUpdate?: boolean;
 }
@@ -68,6 +70,7 @@ const isArtifactAction = (action: ClientAction) =>
   action.kind === 'growth' && action.command.type === 'artifact';
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export const SYNC_QUARANTINE_PREFIX = `${SESSION_KEY}-quarantine`;
+class AttributeRulesMismatch extends Error {}
 const UPDATE_MESSAGE = '需要更新客户端后才能继续修行';
 
 function decodeSyncState(state: PlayerState) {
@@ -80,6 +83,7 @@ export class SyncClient {
   private ports: Ports | null = null;
   private flight: Promise<void> | null = null;
   private authenticating = false;
+  private confirmedAttributeRules = false;
   private apiBaseUrl = '';
   private generation = 0;
   private spiritIntent: { action: ClientAction; expectation: SpiritExpectation } | null = null;
@@ -146,6 +150,7 @@ export class SyncClient {
     this.generation++;
     this.session = null;
     this.apiBaseUrl = next;
+    this.confirmedAttributeRules = false;
     this.serverEpoch = 0;
     this.receivedMono = 0;
     this.retryFailures = 0;
@@ -206,13 +211,62 @@ export class SyncClient {
     if (!session.pendingActions.length) return false;
     const owner = encodeURIComponent(session.user.id);
     const server = encodeURIComponent(session.apiBaseUrl ?? '');
-    const key = `${SYNC_QUARANTINE_PREFIX}:${server}:${owner}:${session.version}`;
+    const key = `${SYNC_QUARANTINE_PREFIX}:${server}:${owner}:${session.version}:${session.clientAttributeRulesVersion ?? 0}`;
     // Preserve old intentions and their source state, without copying credentials.
-    if (this.storage.getItem(key) === null)
-      this.storage.setItem(key, JSON.stringify({
-        baseVersion:session.version,actions:session.pendingActions,state:session.state,
-      }));
+    const snapshot = JSON.stringify({
+      baseVersion: session.version, actions: session.pendingActions, state: session.state,
+    });
+    const previous = this.storage.getItem(key);
+    if (previous === null) this.storage.setItem(key, snapshot);
+    else if (previous !== snapshot) {
+      // An earlier rules transition can have archived a different queue with the same baseVersion.
+      let index = 1;
+      while (this.storage.getItem(`${key}:${index}`) !== null) index++;
+      this.storage.setItem(`${key}:${index}`, snapshot);
+    }
     return true;
+  }
+  private hasLegacyRules(session: Session) {
+    return session.clientAttributeRulesVersion !== ATTRIBUTE_RULES_VERSION ||
+      session.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
+      session.clientCultivationRulesVersion !== CULTIVATION_RULES_VERSION;
+  }
+
+  private isolateLegacyQueue(session: Session) {
+    if (!this.hasLegacyRules(session)) return false;
+    const marker = {
+      clientAttributeRulesVersion: session.clientAttributeRulesVersion,
+      clientNumericVersion: session.clientNumericVersion,
+      clientCultivationRulesVersion: session.clientCultivationRulesVersion,
+      pendingActions: session.pendingActions,
+    };
+    try {
+      const isolated = this.quarantine(session);
+      Object.assign(session, {
+        clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
+        clientNumericVersion: CULTIVATION_NUMERIC_VERSION,
+        clientCultivationRulesVersion: CULTIVATION_RULES_VERSION,
+        pendingActions: [],
+      });
+      this.persist();
+      return isolated;
+    } catch {
+      Object.assign(session, marker);
+      throw new Error('无法隔离旧操作，原队列已保留，请检查浏览器存储后重试');
+    }
+  }
+
+  private async checkAttributeRules(apiBaseUrl: string) {
+    const response = await this.fetcher(`${apiBaseUrl}/health`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(20000),
+    });
+    if (response.status === 404 || response.status === 426)
+      throw new AttributeRulesMismatch(UPDATE_MESSAGE);
+    if (!response.ok) throw new Error('暂时无法核对云端属性规则，请稍后再试');
+    const rules = await response.json().catch(() => null);
+    if (rules?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION)
+      throw new AttributeRulesMismatch(UPDATE_MESSAGE);
   }
   restore() {
     if (this.authenticating || this.session || this.flight) return;
@@ -231,30 +285,25 @@ export class SyncClient {
         s.pendingActions.length > 100 ||
         (s.needsReauth !== undefined && typeof s.needsReauth !== 'boolean') ||
         (s.needsUpdate !== undefined && typeof s.needsUpdate !== 'boolean') ||
+        (s.clientAttributeRulesVersion !== undefined && !Number.isSafeInteger(s.clientAttributeRulesVersion)) ||
         (s.clientNumericVersion !== undefined && !Number.isSafeInteger(s.clientNumericVersion)) ||
         (s.clientCultivationRulesVersion !== undefined && !Number.isSafeInteger(s.clientCultivationRulesVersion)) ||
         !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success)
       )
         throw new Error('bad session');
-      const oldClient = s.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
-        s.clientCultivationRulesVersion !== CULTIVATION_RULES_VERSION;
-      const isolated = oldClient && this.quarantine(s);
-      if (isolated) s.pendingActions = [];
-      if (oldClient) s.needsUpdate = false;
-      if (s.state) s.state = decodeSyncState(s.state);
-      s.clientNumericVersion = CULTIVATION_NUMERIC_VERSION;
-      s.clientCultivationRulesVersion = CULTIVATION_RULES_VERSION;
+      // Check the server before changing durable queue provenance.
+      if (s.state) decodeSyncState(s.state);
+      if (this.hasLegacyRules(s)) s.needsUpdate = false;
       this.session = s;
-      if (oldClient) this.persist();
       this.notify({
         needsReauth: !!s.needsReauth,
         message: s.needsUpdate ? UPDATE_MESSAGE : s.needsReauth ? '登录已失效，队列已保留，请重新登录'
-          : isolated ? '已保留旧操作记录，正在读取权威存档' : '正在恢复云端存档',
+          : '正在恢复云端存档',
       });
       void this.autoSync('restore');
     } catch {
       this.session = null;
-      this.notify({ message: '在线会话无法读取，请重新登录' });
+      this.notify({ message: '在线会话无法恢复，原队列已保留，请检查浏览器存储后刷新' });
     }
   }
   async authenticate(mode: 'login' | 'register', username: string, password: string) {
@@ -264,6 +313,14 @@ export class SyncClient {
     this.authenticating = true;
     this.notify({ busy: true });
     try {
+      this.confirmedAttributeRules = false;
+      try {
+        await this.checkAttributeRules(this.apiBaseUrl);
+      } catch (error) {
+        if (error instanceof AttributeRulesMismatch) this.holdForUpdate();
+        throw error;
+      }
+      this.confirmedAttributeRules = true;
       const response = await this.fetcher(`${this.apiBaseUrl}/api/auth/${mode}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -272,9 +329,14 @@ export class SyncClient {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message ?? '登录失败');
+      if (data.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION) {
+        this.holdForUpdate();
+        throw new AttributeRulesMismatch(UPDATE_MESSAGE);
+      }
       const previous = this.session;
       if (previous?.pendingActions.length && previous.user.id !== data.user.id)
         throw new Error('当前账号仍有待同步操作，请先保存再切换账号');
+      const sameAccount = previous?.user.id === data.user.id ? previous : null;
       this.generation++;
       this.session = {
         apiBaseUrl: this.apiBaseUrl,
@@ -286,9 +348,10 @@ export class SyncClient {
           previous && previous.user.id === data.user.id ? previous.pendingActions : [],
         state: previous && previous.user.id === data.user.id ? previous.state : null,
         needsReauth: false,
-        needsUpdate: previous && previous.user.id === data.user.id ? previous.needsUpdate : false,
-        clientNumericVersion: CULTIVATION_NUMERIC_VERSION,
-        clientCultivationRulesVersion: CULTIVATION_RULES_VERSION,
+        needsUpdate: false,
+        clientAttributeRulesVersion: sameAccount ? sameAccount.clientAttributeRulesVersion : ATTRIBUTE_RULES_VERSION,
+        clientNumericVersion: sameAccount ? sameAccount.clientNumericVersion : CULTIVATION_NUMERIC_VERSION,
+        clientCultivationRulesVersion: sameAccount ? sameAccount.clientCultivationRulesVersion : CULTIVATION_RULES_VERSION,
       };
       try {
         this.persist();
@@ -411,18 +474,7 @@ export class SyncClient {
     const epoch = this.generation,
       session = this.session,
       baseVersion = session.version,
-      apiBaseUrl = this.apiBaseUrl,
-      sent = [...session.pendingActions];
-    const spiritIntent = this.spiritIntent;
-    const spiritIndex = spiritIntent ? sent.indexOf(spiritIntent.action) : -1;
-    const sentSpirit = sent.some(isSpiritAction);
-    const feedIndex = sent.findIndex(isArtifactAction);
-    const feed = sent[feedIndex];
-    const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
-      ? { ids: new Set(feed.command.instanceIds), iron: feed.command.iron }
-      : null;
-    const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
-    const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
+      apiBaseUrl = this.apiBaseUrl;
     const isCurrent = () => epoch === this.generation && session === this.session && apiBaseUrl === this.apiBaseUrl;
     // 自动冷却按真实请求推进，不能只按最后成功时间判断。人工重试可越过冷却。
     this.nextAutoSyncAt = this.monotonic() + SYNC_INTERVAL_MS;
@@ -431,6 +483,26 @@ export class SyncClient {
       let retryAfterMs = 0;
       let refreshAfterCutover = false;
       try {
+        if (!this.confirmedAttributeRules) {
+          await this.checkAttributeRules(apiBaseUrl);
+          if (!isCurrent()) return;
+          this.confirmedAttributeRules = true;
+        }
+        // Storage failures must pass through the same queued-flight cleanup as network failures.
+        if (this.hasLegacyRules(session)) await Promise.resolve();
+        const isolatedLegacy = this.isolateLegacyQueue(session);
+        if (isolatedLegacy) this.notify({ message: '已保留旧操作记录，正在读取权威存档' });
+        const sent = [...session.pendingActions];
+        const spiritIntent = this.spiritIntent;
+        const spiritIndex = spiritIntent ? sent.indexOf(spiritIntent.action) : -1;
+        const sentSpirit = sent.some(isSpiritAction);
+        const feedIndex = sent.findIndex(isArtifactAction);
+        const feed = sent[feedIndex];
+        const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
+          ? { ids: new Set(feed.command.instanceIds), iron: feed.command.iron }
+          : null;
+        const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
+        const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
         const r = await this.fetcher(`${apiBaseUrl}/api/sync`, {
           method: 'POST',
           headers: {
@@ -438,7 +510,7 @@ export class SyncClient {
             Authorization: `Bearer ${session.token}`,
           },
           signal: AbortSignal.timeout(20000),
-          body: JSON.stringify({ baseVersion, actions: sent, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
+          body: JSON.stringify({ baseVersion, actions: sent, clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
         });
         if (!isCurrent()) return;
         if (r.status === 426) {
@@ -467,6 +539,10 @@ export class SyncClient {
         const data = (await r.json()) as SyncResponse;
         // json() 也是异步边界；过期会话不得应用存档、时钟或认证状态。
         if (!isCurrent()) return;
+        if (data?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION) {
+          this.holdForUpdate();
+          return;
+        }
         if (
           ![200, 409, 422].includes(r.status) ||
           !data.state ||
@@ -548,7 +624,7 @@ export class SyncClient {
           needsReauth: !!session.needsReauth,
           message: !persisted
             ? '云端已保存，设备缓存写入失败，请检查浏览器存储'
-            : awaitingMigration || oldEconomyIntent ? '规则已调整，请核对最新进度后重新操作'
+            : awaitingMigration || oldEconomyIntent || isolatedLegacy ? '规则已调整，请核对最新进度后重新操作'
             : session.needsReauth
               ? '已读取权威存档，请重新登录以恢复自动同步'
               : r.ok
@@ -556,7 +632,9 @@ export class SyncClient {
                 : (data.message ?? '已恢复云端进度，未确认的操作已撤销'),
         });
       } catch (e) {
-        if (isCurrent()) {
+        if (isCurrent() && e instanceof AttributeRulesMismatch) {
+          this.holdForUpdate();
+        } else if (isCurrent()) {
           this.retryFailures = Math.min(this.retryFailures + 1, 32);
           const delay = Math.min(
             SYNC_RETRY_MAX_MS,
@@ -580,6 +658,7 @@ export class SyncClient {
   }
   private holdForUpdate() {
     if (!this.session) return;
+    this.confirmedAttributeRules = false;
     this.session.needsUpdate = true;
     try {
       this.persist();

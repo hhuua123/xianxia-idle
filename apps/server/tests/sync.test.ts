@@ -40,7 +40,7 @@ const sync = (body: unknown) =>
       authorization: `Bearer ${token}`,
       'content-type': 'application/json',
     },
-    payload: JSON.stringify(body),
+    payload: JSON.stringify({ clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, ...(body as object) }),
   });
 it('安全认证、唯一账号、拒绝错误密码与失效账号，不回传密码哈希/随机密钥', async () => {
   const user = await db.getUser(userId);
@@ -180,7 +180,8 @@ it('Redis租约同时失效时数据库CAS仍只提交一次', async () => {
     { acquire: async () => 'expired-lease', release: async () => {} },
     () => now,
   );
-  const rs = await Promise.all([service.sync(userId, body), service.sync(userId, body)]);
+  const request = { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, ...body };
+  const rs = await Promise.all([service.sync(userId, request), service.sync(userId, request)]);
   expect(rs.map((r) => r.status).sort()).toEqual([200, 409]);
   expect((await db.getSave(userId)).version).toBe(2);
   expect((await db.getSave(userId)).state.inventory[0].quantity).toBe(1);
@@ -389,7 +390,7 @@ it.each([
     expect(foundFailure).toBe(true);
     db.saves.set(userId, save);
     const service = new SyncService(db, locks, () => now);
-    const payload = { baseVersion: 1, actions: [{ kind: 'realmBreakthrough' }] };
+    const payload = { clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [{ kind: 'realmBreakthrough' }] };
     const r = await service.sync(userId, payload);
     expect(r.status).toBe(200);
     expect(r.body.actionResults[0]).toMatchObject({
@@ -624,4 +625,26 @@ it('温养回执保持动作索引、实例和真实消耗，重复请求无法�
   expect((await sync({baseVersion:1,actions})).statusCode).toBe(409);
   expect((await sync({baseVersion:2,actions})).statusCode).toBe(422);
   expect((await db.getSave(userId)).state.natalArtifact.experience).toBe(40);
+});
+
+it('GET health 与认证声明属性规则；旧或未知客户端在读档、时间和动作写入之前收到 426', async () => {
+  const h = await app.inject({url:'/health'});
+  expect(h.json()).toMatchObject({attributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, status:'ok'});
+  expect(h.headers['cache-control']).toBe('no-store');
+  const before = structuredClone(await db.getSave(userId));
+  const logsBefore = db.logs.length;
+  now += 60 * 60 * 1000;
+  for (const clientAttributeRulesVersion of [undefined,0,2,'1']) {
+    const denied = await sync({clientAttributeRulesVersion, baseVersion:before.version,
+      actions:[{kind:'testRoots'}]});
+    expect(denied.statusCode).toBe(426);
+    expect(denied.json()).toMatchObject({attributeRulesVersion:1,version:before.version,actionResults:[]});
+    expect(await db.getSave(userId)).toEqual(before);
+    expect(db.flags).toHaveLength(0);
+    expect(db.logs).toHaveLength(logsBefore);
+  }
+  const current = await sync({baseVersion:before.version,actions:[{kind:'testRoots'}]});
+  expect(current.statusCode).toBe(200);
+  expect(current.json().attributeRulesVersion).toBe(1);
+  expect((await db.getSave(userId)).version).toBe(before.version+1);
 });

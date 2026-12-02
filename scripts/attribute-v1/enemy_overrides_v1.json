@@ -1,0 +1,6774 @@
+{
+  "status": "FROZEN_ATTRIBUTE_V1_DISPATCH_COMPATIBILITY_VALUES_NOT_FULL_BALANCE_PASS",
+  "date": "2026-12-02",
+  "sourceCommit": "61dd3e66336184a5862fb4a7882ef18b763b50b1",
+  "scope": "Freeze old source denominators and apply to the actual latest approved integration branch; do not reset branch or overwrite newer non-stat changes. No runtime player scaling. No new realms/rewards/gates.",
+  "rounding": "ROUND_HALF_UP to 6 decimal places. Quantize newAnchor first; each seven-field ratio is computed using the exact frozen oldAnchor and quantized newAnchor recorded here, then quantize once.",
+  "normalizationFormula": "newEnemy[k] = round6(oldEnemy[k] * newAnchor[k] / oldAnchor[k]) for seven absolute fields. Four probability fields retain exact old values. Dummies use direct new bare node.",
+  "absoluteStatIds": [
+    "health",
+    "attack",
+    "spirit",
+    "qiRecovery",
+    "physicalResist",
+    "magicResist",
+    "speed"
+  ],
+  "probabilityStatIds": [
+    "crit",
+    "accuracy",
+    "critResist",
+    "evade"
+  ],
+  "counts": {
+    "total": 83,
+    "map": 44,
+    "commerce": 4,
+    "forbidden": 6,
+    "tower": 20,
+    "arena": 6,
+    "dummy": 3
+  },
+  "rows": [
+    {
+      "id": "map/qingshilin/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/0/enemies/0",
+      "entityName": "青矶石兽",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "qingshilin",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 130,
+        "attack": 16,
+        "spirit": 60,
+        "qiRecovery": 8,
+        "physicalResist": 8,
+        "magicResist": 8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16
+      },
+      "newStats": {
+        "health": 130.0,
+        "attack": 16.0,
+        "spirit": 60.0,
+        "qiRecovery": 6.0,
+        "physicalResist": 8.82353,
+        "magicResist": 8.82353,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/qingshilin/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/0/enemies/1",
+      "entityName": "林中零修",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "qingshilin",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 160,
+        "attack": 17,
+        "spirit": 60,
+        "qiRecovery": 8,
+        "physicalResist": 8,
+        "magicResist": 8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16
+      },
+      "newStats": {
+        "health": 160.0,
+        "attack": 17.0,
+        "spirit": 60.0,
+        "qiRecovery": 6.0,
+        "physicalResist": 8.82353,
+        "magicResist": 8.82353,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/qingshilin/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/0/boss",
+      "entityName": "青石林守关者",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "qingshilin",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 220,
+        "attack": 23,
+        "spirit": 60,
+        "qiRecovery": 8,
+        "physicalResist": 8,
+        "magicResist": 8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16
+      },
+      "newStats": {
+        "health": 220.0,
+        "attack": 23.0,
+        "spirit": 60.0,
+        "qiRecovery": 6.0,
+        "physicalResist": 8.82353,
+        "magicResist": 8.82353,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/qingshilin/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/0/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "qingshilin",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 190,
+        "attack": 22,
+        "spirit": 60,
+        "qiRecovery": 8,
+        "physicalResist": 8,
+        "magicResist": 8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16
+      },
+      "newStats": {
+        "health": 190.0,
+        "attack": 22.0,
+        "spirit": 60.0,
+        "qiRecovery": 6.0,
+        "physicalResist": 8.82353,
+        "magicResist": 8.82353,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/baiyushan/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/1/enemies/0",
+      "entityName": "白翎妖禽",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "baiyushan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 448.0,
+          "attack": 53.76,
+          "spirit": 134.4,
+          "qiRecovery": 17.92,
+          "physicalResist": 17.92,
+          "magicResist": 17.92,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 44.8
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 491.897554,
+          "attack": 59.027707,
+          "spirit": 127.529715,
+          "qiRecovery": 12.188243,
+          "physicalResist": 19.881383,
+          "magicResist": 19.881383,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 41.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 260,
+        "attack": 31,
+        "spirit": 120,
+        "qiRecovery": 16,
+        "physicalResist": 16,
+        "magicResist": 16,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 32
+      },
+      "newStats": {
+        "health": 285.476259,
+        "attack": 34.037554,
+        "spirit": 113.865817,
+        "qiRecovery": 10.88236,
+        "physicalResist": 17.751235,
+        "magicResist": 17.751235,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 29.647102
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/baiyushan/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/1/enemies/1",
+      "entityName": "逐药劫修",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "baiyushan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 448.0,
+          "attack": 53.76,
+          "spirit": 134.4,
+          "qiRecovery": 17.92,
+          "physicalResist": 17.92,
+          "magicResist": 17.92,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 44.8
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 491.897554,
+          "attack": 59.027707,
+          "spirit": 127.529715,
+          "qiRecovery": 12.188243,
+          "physicalResist": 19.881383,
+          "magicResist": 19.881383,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 41.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 320,
+        "attack": 34,
+        "spirit": 120,
+        "qiRecovery": 16,
+        "physicalResist": 16,
+        "magicResist": 16,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 32
+      },
+      "newStats": {
+        "health": 351.355396,
+        "attack": 37.331511,
+        "spirit": 113.865817,
+        "qiRecovery": 10.88236,
+        "physicalResist": 17.751235,
+        "magicResist": 17.751235,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 29.647102
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/baiyushan/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/1/boss",
+      "entityName": "白羽山守关者",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "baiyushan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 448.0,
+          "attack": 53.76,
+          "spirit": 134.4,
+          "qiRecovery": 17.92,
+          "physicalResist": 17.92,
+          "magicResist": 17.92,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 44.8
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 491.897554,
+          "attack": 59.027707,
+          "spirit": 127.529715,
+          "qiRecovery": 12.188243,
+          "physicalResist": 19.881383,
+          "magicResist": 19.881383,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 41.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 440,
+        "attack": 46,
+        "spirit": 120,
+        "qiRecovery": 16,
+        "physicalResist": 16,
+        "magicResist": 16,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 32
+      },
+      "newStats": {
+        "health": 483.113669,
+        "attack": 50.507339,
+        "spirit": 113.865817,
+        "qiRecovery": 10.88236,
+        "physicalResist": 17.751235,
+        "magicResist": 17.751235,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 29.647102
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/baiyushan/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/1/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "baiyushan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 448.0,
+          "attack": 53.76,
+          "spirit": 134.4,
+          "qiRecovery": 17.92,
+          "physicalResist": 17.92,
+          "magicResist": 17.92,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 44.8
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 491.897554,
+          "attack": 59.027707,
+          "spirit": 127.529715,
+          "qiRecovery": 12.188243,
+          "physicalResist": 19.881383,
+          "magicResist": 19.881383,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 41.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 380,
+        "attack": 43,
+        "spirit": 120,
+        "qiRecovery": 16,
+        "physicalResist": 16,
+        "magicResist": 16,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 32
+      },
+      "newStats": {
+        "health": 417.234532,
+        "attack": 47.213382,
+        "spirit": 113.865817,
+        "qiRecovery": 10.88236,
+        "physicalResist": 17.751235,
+        "magicResist": 17.751235,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 29.647102
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/cuiweihantan/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/2/enemies/0",
+      "entityName": "寒潭碧鳞",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "cuiweihantan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 496.0,
+          "attack": 59.52,
+          "spirit": 148.8,
+          "qiRecovery": 19.84,
+          "physicalResist": 19.84,
+          "magicResist": 19.84,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 49.6
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 611.022018,
+          "attack": 73.322642,
+          "spirit": 135.425586,
+          "qiRecovery": 12.38564,
+          "physicalResist": 21.629519,
+          "magicResist": 21.629519,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 43.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 416,
+        "attack": 50,
+        "spirit": 192,
+        "qiRecovery": 26,
+        "physicalResist": 26,
+        "magicResist": 26,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 51
+      },
+      "newStats": {
+        "health": 512.47008,
+        "attack": 61.594961,
+        "spirit": 174.742692,
+        "qiRecovery": 16.231181,
+        "physicalResist": 28.345136,
+        "magicResist": 28.345136,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.301229
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/cuiweihantan/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/2/enemies/1",
+      "entityName": "寒泉盗修",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "cuiweihantan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 496.0,
+          "attack": 59.52,
+          "spirit": 148.8,
+          "qiRecovery": 19.84,
+          "physicalResist": 19.84,
+          "magicResist": 19.84,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 49.6
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 611.022018,
+          "attack": 73.322642,
+          "spirit": 135.425586,
+          "qiRecovery": 12.38564,
+          "physicalResist": 21.629519,
+          "magicResist": 21.629519,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 43.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 512,
+        "attack": 54,
+        "spirit": 192,
+        "qiRecovery": 26,
+        "physicalResist": 26,
+        "magicResist": 26,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 51
+      },
+      "newStats": {
+        "health": 630.732406,
+        "attack": 66.522558,
+        "spirit": 174.742692,
+        "qiRecovery": 16.231181,
+        "physicalResist": 28.345136,
+        "magicResist": 28.345136,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.301229
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/cuiweihantan/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/2/boss",
+      "entityName": "翠微潭主",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "cuiweihantan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 496.0,
+          "attack": 59.52,
+          "spirit": 148.8,
+          "qiRecovery": 19.84,
+          "physicalResist": 19.84,
+          "magicResist": 19.84,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 49.6
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 611.022018,
+          "attack": 73.322642,
+          "spirit": 135.425586,
+          "qiRecovery": 12.38564,
+          "physicalResist": 21.629519,
+          "magicResist": 21.629519,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 43.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 704,
+        "attack": 73,
+        "spirit": 192,
+        "qiRecovery": 26,
+        "physicalResist": 26,
+        "magicResist": 26,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 51
+      },
+      "newStats": {
+        "health": 867.257058,
+        "attack": 89.928644,
+        "spirit": 174.742692,
+        "qiRecovery": 16.231181,
+        "physicalResist": 28.345136,
+        "magicResist": 28.345136,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.301229
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/cuiweihantan/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/2/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "cuiweihantan",
+        "requiredRealmPreserved": "qi",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 496.0,
+          "attack": 59.52,
+          "spirit": 148.8,
+          "qiRecovery": 19.84,
+          "physicalResist": 19.84,
+          "magicResist": 19.84,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 49.6
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 611.022018,
+          "attack": 73.322642,
+          "spirit": 135.425586,
+          "qiRecovery": 12.38564,
+          "physicalResist": 21.629519,
+          "magicResist": 21.629519,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 43.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 608,
+        "attack": 69,
+        "spirit": 192,
+        "qiRecovery": 26,
+        "physicalResist": 26,
+        "magicResist": 26,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 51
+      },
+      "newStats": {
+        "health": 748.994732,
+        "attack": 85.001047,
+        "spirit": 174.742692,
+        "qiRecovery": 16.231181,
+        "physicalResist": 28.345136,
+        "magicResist": 28.345136,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.301229
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/zixiaodi/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/3/enemies/0",
+      "entityName": "绝壁灵猿",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "zixiaodi",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 650,
+        "attack": 78,
+        "spirit": 300,
+        "qiRecovery": 40,
+        "physicalResist": 40,
+        "magicResist": 40,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 80
+      },
+      "newStats": {
+        "health": 780.0,
+        "attack": 93.6,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 38.4
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/zixiaodi/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/3/enemies/1",
+      "entityName": "紫栈伏客",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "zixiaodi",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 800,
+        "attack": 84,
+        "spirit": 300,
+        "qiRecovery": 40,
+        "physicalResist": 40,
+        "magicResist": 40,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 80
+      },
+      "newStats": {
+        "health": 960.0,
+        "attack": 100.8,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 38.4
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/zixiaodi/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/3/boss",
+      "entityName": "古栈阵灵",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "zixiaodi",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1100,
+        "attack": 114,
+        "spirit": 300,
+        "qiRecovery": 40,
+        "physicalResist": 40,
+        "magicResist": 40,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 80
+      },
+      "newStats": {
+        "health": 1320.0,
+        "attack": 136.8,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 38.4
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/zixiaodi/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/3/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "zixiaodi",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 950,
+        "attack": 108,
+        "spirit": 300,
+        "qiRecovery": 40,
+        "physicalResist": 40,
+        "magicResist": 40,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 80
+      },
+      "newStats": {
+        "health": 1140.0,
+        "attack": 129.6,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 38.4
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/youhuangjianzhong/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/4/enemies/0",
+      "entityName": "剑冢残魄",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "youhuangjianzhong",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1120.0,
+          "attack": 134.4,
+          "spirit": 336.0,
+          "qiRecovery": 44.8,
+          "physicalResist": 44.8,
+          "magicResist": 44.8,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 112.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 1475.692663,
+          "attack": 177.08312,
+          "spirit": 167.529715,
+          "qiRecovery": 13.188243,
+          "physicalResist": 25.675701,
+          "magicResist": 25.675701,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 49.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 819,
+        "attack": 98,
+        "spirit": 378,
+        "qiRecovery": 50,
+        "physicalResist": 50,
+        "magicResist": 50,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 101
+      },
+      "newStats": {
+        "health": 1079.10026,
+        "attack": 129.123108,
+        "spirit": 188.470929,
+        "qiRecovery": 14.719021,
+        "physicalResist": 28.655916,
+        "magicResist": 28.655916,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.643752
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/youhuangjianzhong/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/4/enemies/1",
+      "entityName": "拾剑客",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "youhuangjianzhong",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1120.0,
+          "attack": 134.4,
+          "spirit": 336.0,
+          "qiRecovery": 44.8,
+          "physicalResist": 44.8,
+          "magicResist": 44.8,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 112.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 1475.692663,
+          "attack": 177.08312,
+          "spirit": 167.529715,
+          "qiRecovery": 13.188243,
+          "physicalResist": 25.675701,
+          "magicResist": 25.675701,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 49.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1008,
+        "attack": 106,
+        "spirit": 378,
+        "qiRecovery": 50,
+        "physicalResist": 50,
+        "magicResist": 50,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 101
+      },
+      "newStats": {
+        "health": 1328.123397,
+        "attack": 139.66377,
+        "spirit": 188.470929,
+        "qiRecovery": 14.719021,
+        "physicalResist": 28.655916,
+        "magicResist": 28.655916,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.643752
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/youhuangjianzhong/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/4/boss",
+      "entityName": "幽篁守剑人",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "youhuangjianzhong",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1120.0,
+          "attack": 134.4,
+          "spirit": 336.0,
+          "qiRecovery": 44.8,
+          "physicalResist": 44.8,
+          "magicResist": 44.8,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 112.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 1475.692663,
+          "attack": 177.08312,
+          "spirit": 167.529715,
+          "qiRecovery": 13.188243,
+          "physicalResist": 25.675701,
+          "magicResist": 25.675701,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 49.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1386,
+        "attack": 144,
+        "spirit": 378,
+        "qiRecovery": 50,
+        "physicalResist": 50,
+        "magicResist": 50,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 101
+      },
+      "newStats": {
+        "health": 1826.16967,
+        "attack": 189.731914,
+        "spirit": 188.470929,
+        "qiRecovery": 14.719021,
+        "physicalResist": 28.655916,
+        "magicResist": 28.655916,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.643752
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/youhuangjianzhong/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/4/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "youhuangjianzhong",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1120.0,
+          "attack": 134.4,
+          "spirit": 336.0,
+          "qiRecovery": 44.8,
+          "physicalResist": 44.8,
+          "magicResist": 44.8,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 112.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 1475.692663,
+          "attack": 177.08312,
+          "spirit": 167.529715,
+          "qiRecovery": 13.188243,
+          "physicalResist": 25.675701,
+          "magicResist": 25.675701,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 49.505943
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1197,
+        "attack": 136,
+        "spirit": 378,
+        "qiRecovery": 50,
+        "physicalResist": 50,
+        "magicResist": 50,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 101
+      },
+      "newStats": {
+        "health": 1577.146534,
+        "attack": 179.191252,
+        "spirit": 188.470929,
+        "qiRecovery": 14.719021,
+        "physicalResist": 28.655916,
+        "magicResist": 28.655916,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.643752
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/chiyandangu/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/5/enemies/0",
+      "entityName": "赤岩火蜥",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "chiyandangu",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1240.0,
+          "attack": 148.8,
+          "spirit": 372.0,
+          "qiRecovery": 49.6,
+          "physicalResist": 49.6,
+          "magicResist": 49.6,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 124.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 1833.066053,
+          "attack": 219.967926,
+          "spirit": 175.425586,
+          "qiRecovery": 13.38564,
+          "physicalResist": 26.275783,
+          "magicResist": 26.275783,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 51.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1040,
+        "attack": 125,
+        "spirit": 480,
+        "qiRecovery": 64,
+        "physicalResist": 64,
+        "magicResist": 64,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 128
+      },
+      "newStats": {
+        "health": 1537.410238,
+        "attack": 184.784884,
+        "spirit": 226.355595,
+        "qiRecovery": 17.271794,
+        "physicalResist": 33.904236,
+        "magicResist": 33.904236,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 52.733024
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/chiyandangu/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/5/enemies/1",
+      "entityName": "窃火丹修",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "chiyandangu",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1240.0,
+          "attack": 148.8,
+          "spirit": 372.0,
+          "qiRecovery": 49.6,
+          "physicalResist": 49.6,
+          "magicResist": 49.6,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 124.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 1833.066053,
+          "attack": 219.967926,
+          "spirit": 175.425586,
+          "qiRecovery": 13.38564,
+          "physicalResist": 26.275783,
+          "magicResist": 26.275783,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 51.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1280,
+        "attack": 134,
+        "spirit": 480,
+        "qiRecovery": 64,
+        "physicalResist": 64,
+        "magicResist": 64,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 128
+      },
+      "newStats": {
+        "health": 1892.197216,
+        "attack": 198.089396,
+        "spirit": 226.355595,
+        "qiRecovery": 17.271794,
+        "physicalResist": 33.904236,
+        "magicResist": 33.904236,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 52.733024
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/chiyandangu/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/5/boss",
+      "entityName": "丹谷炉灵",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "chiyandangu",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1240.0,
+          "attack": 148.8,
+          "spirit": 372.0,
+          "qiRecovery": 49.6,
+          "physicalResist": 49.6,
+          "magicResist": 49.6,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 124.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 1833.066053,
+          "attack": 219.967926,
+          "spirit": 175.425586,
+          "qiRecovery": 13.38564,
+          "physicalResist": 26.275783,
+          "magicResist": 26.275783,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 51.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1760,
+        "attack": 182,
+        "spirit": 480,
+        "qiRecovery": 64,
+        "physicalResist": 64,
+        "magicResist": 64,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 128
+      },
+      "newStats": {
+        "health": 2601.771172,
+        "attack": 269.046791,
+        "spirit": 226.355595,
+        "qiRecovery": 17.271794,
+        "physicalResist": 33.904236,
+        "magicResist": 33.904236,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 52.733024
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/chiyandangu/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/5/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "chiyandangu",
+        "requiredRealmPreserved": "foundation",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1240.0,
+          "attack": 148.8,
+          "spirit": 372.0,
+          "qiRecovery": 49.6,
+          "physicalResist": 49.6,
+          "magicResist": 49.6,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 124.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 1833.066053,
+          "attack": 219.967926,
+          "spirit": 175.425586,
+          "qiRecovery": 13.38564,
+          "physicalResist": 26.275783,
+          "magicResist": 26.275783,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 51.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1520,
+        "attack": 173,
+        "spirit": 480,
+        "qiRecovery": 64,
+        "physicalResist": 64,
+        "magicResist": 64,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 128
+      },
+      "newStats": {
+        "health": 2246.984194,
+        "attack": 255.74228,
+        "spirit": 226.355595,
+        "qiRecovery": 17.271794,
+        "physicalResist": 33.904236,
+        "magicResist": 33.904236,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 52.733024
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/moyingu/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/6/enemies/0",
+      "entityName": "风窟魔蝠",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "moyingu",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1625,
+        "attack": 195,
+        "spirit": 750,
+        "qiRecovery": 100,
+        "physicalResist": 100,
+        "magicResist": 100,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 200
+      },
+      "newStats": {
+        "health": 2340.0,
+        "attack": 280.8,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.8
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/moyingu/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/6/enemies/1",
+      "entityName": "摄魂劫修",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "moyingu",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2000,
+        "attack": 210,
+        "spirit": 750,
+        "qiRecovery": 100,
+        "physicalResist": 100,
+        "magicResist": 100,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 200
+      },
+      "newStats": {
+        "health": 2880.0,
+        "attack": 302.4,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.8
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/moyingu/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/6/boss",
+      "entityName": "荒谷啸魔",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "moyingu",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2750,
+        "attack": 285,
+        "spirit": 750,
+        "qiRecovery": 100,
+        "physicalResist": 100,
+        "magicResist": 100,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 200
+      },
+      "newStats": {
+        "health": 3960.0,
+        "attack": 410.4,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.8
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/moyingu/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/6/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "moyingu",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2375,
+        "attack": 270,
+        "spirit": 750,
+        "qiRecovery": 100,
+        "physicalResist": 100,
+        "magicResist": 100,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 200
+      },
+      "newStats": {
+        "health": 3420.0,
+        "attack": 388.8,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.8
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/chenxingguze/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/7/enemies/0",
+      "entityName": "逐星泽鲛",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "chenxingguze",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2800.0,
+          "attack": 336.0,
+          "spirit": 840.0,
+          "qiRecovery": 112.0,
+          "physicalResist": 112.0,
+          "magicResist": 112.0,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 280.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 4445.380885,
+          "attack": 533.445706,
+          "spirit": 207.679933,
+          "qiRecovery": 14.191998,
+          "physicalResist": 27.987166,
+          "magicResist": 27.987166,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 57.535987
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2015,
+        "attack": 242,
+        "spirit": 930,
+        "qiRecovery": 124,
+        "physicalResist": 124,
+        "magicResist": 124,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 248
+      },
+      "newStats": {
+        "health": 3199.086601,
+        "attack": 384.207919,
+        "spirit": 229.931354,
+        "qiRecovery": 15.712569,
+        "physicalResist": 30.985791,
+        "magicResist": 30.985791,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 50.960446
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/chenxingguze/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/7/enemies/1",
+      "entityName": "溺泽古修",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "chenxingguze",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2800.0,
+          "attack": 336.0,
+          "spirit": 840.0,
+          "qiRecovery": 112.0,
+          "physicalResist": 112.0,
+          "magicResist": 112.0,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 280.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 4445.380885,
+          "attack": 533.445706,
+          "spirit": 207.679933,
+          "qiRecovery": 14.191998,
+          "physicalResist": 27.987166,
+          "magicResist": 27.987166,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 57.535987
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2480,
+        "attack": 260,
+        "spirit": 930,
+        "qiRecovery": 124,
+        "physicalResist": 124,
+        "magicResist": 124,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 248
+      },
+      "newStats": {
+        "health": 3937.337355,
+        "attack": 412.785368,
+        "spirit": 229.931354,
+        "qiRecovery": 15.712569,
+        "physicalResist": 30.985791,
+        "magicResist": 30.985791,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 50.960446
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/chenxingguze/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/7/boss",
+      "entityName": "沉星泽君",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "chenxingguze",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2800.0,
+          "attack": 336.0,
+          "spirit": 840.0,
+          "qiRecovery": 112.0,
+          "physicalResist": 112.0,
+          "magicResist": 112.0,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 280.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 4445.380885,
+          "attack": 533.445706,
+          "spirit": 207.679933,
+          "qiRecovery": 14.191998,
+          "physicalResist": 27.987166,
+          "magicResist": 27.987166,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 57.535987
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 3410,
+        "attack": 353,
+        "spirit": 930,
+        "qiRecovery": 124,
+        "physicalResist": 124,
+        "magicResist": 124,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 248
+      },
+      "newStats": {
+        "health": 5413.838864,
+        "attack": 560.435519,
+        "spirit": 229.931354,
+        "qiRecovery": 15.712569,
+        "physicalResist": 30.985791,
+        "magicResist": 30.985791,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 50.960446
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/chenxingguze/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/7/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "chenxingguze",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2800.0,
+          "attack": 336.0,
+          "spirit": 840.0,
+          "qiRecovery": 112.0,
+          "physicalResist": 112.0,
+          "magicResist": 112.0,
+          "crit": 5.6,
+          "accuracy": 100.8,
+          "critResist": 2.24,
+          "evade": 4.48,
+          "speed": 280.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 1,
+        "layer": 1,
+        "stats": {
+          "health": 4445.380885,
+          "attack": 533.445706,
+          "spirit": 207.679933,
+          "qiRecovery": 14.191998,
+          "physicalResist": 27.987166,
+          "magicResist": 27.987166,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 57.535987
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2945,
+        "attack": 335,
+        "spirit": 930,
+        "qiRecovery": 124,
+        "physicalResist": 124,
+        "magicResist": 124,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 248
+      },
+      "newStats": {
+        "health": 4675.588109,
+        "attack": 531.85807,
+        "spirit": 229.931354,
+        "qiRecovery": 15.712569,
+        "physicalResist": 30.985791,
+        "magicResist": 30.985791,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 50.960446
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/xuanmingshuangya/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/8/enemies/0",
+      "entityName": "玄冰雪狰",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "xuanmingshuangya",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 3100.0,
+          "attack": 372.0,
+          "spirit": 930.0,
+          "qiRecovery": 124.0,
+          "physicalResist": 124.0,
+          "magicResist": 124.0,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 310.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 5548.195428,
+          "attack": 665.783451,
+          "spirit": 215.748554,
+          "qiRecovery": 14.393714,
+          "physicalResist": 28.292919,
+          "magicResist": 28.292919,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 59.149711
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2470,
+        "attack": 296,
+        "spirit": 1140,
+        "qiRecovery": 152,
+        "physicalResist": 152,
+        "magicResist": 152,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 304
+      },
+      "newStats": {
+        "health": 4420.658938,
+        "attack": 529.763176,
+        "spirit": 264.465969,
+        "qiRecovery": 17.643907,
+        "physicalResist": 34.681643,
+        "magicResist": 34.681643,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.004878
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/xuanmingshuangya/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/8/enemies/1",
+      "entityName": "踏霜隐修",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "xuanmingshuangya",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 3100.0,
+          "attack": 372.0,
+          "spirit": 930.0,
+          "qiRecovery": 124.0,
+          "physicalResist": 124.0,
+          "magicResist": 124.0,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 310.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 5548.195428,
+          "attack": 665.783451,
+          "spirit": 215.748554,
+          "qiRecovery": 14.393714,
+          "physicalResist": 28.292919,
+          "magicResist": 28.292919,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 59.149711
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 3040,
+        "attack": 319,
+        "spirit": 1140,
+        "qiRecovery": 152,
+        "physicalResist": 152,
+        "magicResist": 152,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 304
+      },
+      "newStats": {
+        "health": 5440.811,
+        "attack": 570.927207,
+        "spirit": 264.465969,
+        "qiRecovery": 17.643907,
+        "physicalResist": 34.681643,
+        "magicResist": 34.681643,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.004878
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/xuanmingshuangya/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/8/boss",
+      "entityName": "霜崖冰魄",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "xuanmingshuangya",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 3100.0,
+          "attack": 372.0,
+          "spirit": 930.0,
+          "qiRecovery": 124.0,
+          "physicalResist": 124.0,
+          "magicResist": 124.0,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 310.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 5548.195428,
+          "attack": 665.783451,
+          "spirit": 215.748554,
+          "qiRecovery": 14.393714,
+          "physicalResist": 28.292919,
+          "magicResist": 28.292919,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 59.149711
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 4180,
+        "attack": 433,
+        "spirit": 1140,
+        "qiRecovery": 152,
+        "physicalResist": 152,
+        "magicResist": 152,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 304
+      },
+      "newStats": {
+        "health": 7481.115125,
+        "attack": 774.957619,
+        "spirit": 264.465969,
+        "qiRecovery": 17.643907,
+        "physicalResist": 34.681643,
+        "magicResist": 34.681643,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.004878
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/xuanmingshuangya/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/8/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "xuanmingshuangya",
+        "requiredRealmPreserved": "jindan",
+        "requiredPeriodPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 3100.0,
+          "attack": 372.0,
+          "spirit": 930.0,
+          "qiRecovery": 124.0,
+          "physicalResist": 124.0,
+          "magicResist": 124.0,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 310.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 5548.195428,
+          "attack": 665.783451,
+          "spirit": 215.748554,
+          "qiRecovery": 14.393714,
+          "physicalResist": 28.292919,
+          "magicResist": 28.292919,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 59.149711
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 3610,
+        "attack": 410,
+        "spirit": 1140,
+        "qiRecovery": 152,
+        "physicalResist": 152,
+        "magicResist": 152,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 304
+      },
+      "newStats": {
+        "health": 6460.963063,
+        "attack": 733.793588,
+        "spirit": 264.465969,
+        "qiRecovery": 17.643907,
+        "physicalResist": 34.681643,
+        "magicResist": 34.681643,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.004878
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/tianqueyixu/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/9/enemies/0",
+      "entityName": "玄阙殿傀",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "tianqueyixu",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 6000.0,
+          "attack": 720.0,
+          "spirit": 1800.0,
+          "qiRecovery": 240.0,
+          "physicalResist": 240.0,
+          "magicResist": 240.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 600.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 18000.0,
+          "attack": 2160.0,
+          "spirit": 258.598941,
+          "qiRecovery": 15.464974,
+          "physicalResist": 29.467176,
+          "magicResist": 29.467176,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 67.719788
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 3120,
+        "attack": 374,
+        "spirit": 1440,
+        "qiRecovery": 192,
+        "physicalResist": 192,
+        "magicResist": 192,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 384
+      },
+      "newStats": {
+        "health": 9360.0,
+        "attack": 1122.0,
+        "spirit": 206.879153,
+        "qiRecovery": 12.371979,
+        "physicalResist": 23.573741,
+        "magicResist": 23.573741,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 43.340664
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/tianqueyixu/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/9/enemies/1",
+      "entityName": "遗墟巡卫",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "tianqueyixu",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 6000.0,
+          "attack": 720.0,
+          "spirit": 1800.0,
+          "qiRecovery": 240.0,
+          "physicalResist": 240.0,
+          "magicResist": 240.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 600.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 18000.0,
+          "attack": 2160.0,
+          "spirit": 258.598941,
+          "qiRecovery": 15.464974,
+          "physicalResist": 29.467176,
+          "magicResist": 29.467176,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 67.719788
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 3840,
+        "attack": 403,
+        "spirit": 1440,
+        "qiRecovery": 192,
+        "physicalResist": 192,
+        "magicResist": 192,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 384
+      },
+      "newStats": {
+        "health": 11520.0,
+        "attack": 1209.0,
+        "spirit": 206.879153,
+        "qiRecovery": 12.371979,
+        "physicalResist": 23.573741,
+        "magicResist": 23.573741,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 43.340664
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/tianqueyixu/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/9/boss",
+      "entityName": "天阙守殿傀",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "tianqueyixu",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 6000.0,
+          "attack": 720.0,
+          "spirit": 1800.0,
+          "qiRecovery": 240.0,
+          "physicalResist": 240.0,
+          "magicResist": 240.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 600.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 18000.0,
+          "attack": 2160.0,
+          "spirit": 258.598941,
+          "qiRecovery": 15.464974,
+          "physicalResist": 29.467176,
+          "magicResist": 29.467176,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 67.719788
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 5280,
+        "attack": 547,
+        "spirit": 1440,
+        "qiRecovery": 192,
+        "physicalResist": 192,
+        "magicResist": 192,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 384
+      },
+      "newStats": {
+        "health": 15840.0,
+        "attack": 1641.0,
+        "spirit": 206.879153,
+        "qiRecovery": 12.371979,
+        "physicalResist": 23.573741,
+        "magicResist": 23.573741,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 43.340664
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/tianqueyixu/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/9/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "tianqueyixu",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 0
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 6000.0,
+          "attack": 720.0,
+          "spirit": 1800.0,
+          "qiRecovery": 240.0,
+          "physicalResist": 240.0,
+          "magicResist": 240.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 600.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 18000.0,
+          "attack": 2160.0,
+          "spirit": 258.598941,
+          "qiRecovery": 15.464974,
+          "physicalResist": 29.467176,
+          "magicResist": 29.467176,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 67.719788
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 4560,
+        "attack": 518,
+        "spirit": 1440,
+        "qiRecovery": 192,
+        "physicalResist": 192,
+        "magicResist": 192,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 384
+      },
+      "newStats": {
+        "health": 13680.0,
+        "attack": 1554.0,
+        "spirit": 206.879153,
+        "qiRecovery": 12.371979,
+        "physicalResist": 23.573741,
+        "magicResist": 23.573741,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 43.340664
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "map/jieyuan/enemy/beast",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/10/enemies/0",
+      "entityName": "界隙妖影",
+      "existingEntityId": "beast",
+      "context": {
+        "mapId": "jieyuan",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 3
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 8160.0,
+          "attack": 979.2,
+          "spirit": 2448.0,
+          "qiRecovery": 326.4,
+          "physicalResist": 326.4,
+          "magicResist": 326.4,
+          "crit": 6.8,
+          "accuracy": 122.4,
+          "critResist": 2.72,
+          "evade": 5.44,
+          "speed": 816.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "stats": {
+          "health": 34994.582969,
+          "attack": 4199.349956,
+          "spirit": 282.804806,
+          "qiRecovery": 16.07012,
+          "physicalResist": 29.916799,
+          "magicResist": 29.916799,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 72.560961
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 4030,
+        "attack": 484,
+        "spirit": 1860,
+        "qiRecovery": 248,
+        "physicalResist": 248,
+        "magicResist": 248,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 496
+      },
+      "newStats": {
+        "health": 17282.863893,
+        "attack": 2075.659088,
+        "spirit": 214.876201,
+        "qiRecovery": 12.21014,
+        "physicalResist": 22.730901,
+        "magicResist": 22.730901,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.105682
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike"
+      ]
+    },
+    {
+      "id": "map/jieyuan/enemy/outlaw",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/10/enemies/1",
+      "entityName": "失序阵卫",
+      "existingEntityId": "outlaw",
+      "context": {
+        "mapId": "jieyuan",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 3
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 8160.0,
+          "attack": 979.2,
+          "spirit": 2448.0,
+          "qiRecovery": 326.4,
+          "physicalResist": 326.4,
+          "magicResist": 326.4,
+          "crit": 6.8,
+          "accuracy": 122.4,
+          "critResist": 2.72,
+          "evade": 5.44,
+          "speed": 816.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "stats": {
+          "health": 34994.582969,
+          "attack": 4199.349956,
+          "spirit": 282.804806,
+          "qiRecovery": 16.07012,
+          "physicalResist": 29.916799,
+          "magicResist": 29.916799,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 72.560961
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 4960,
+        "attack": 521,
+        "spirit": 1860,
+        "qiRecovery": 248,
+        "physicalResist": 248,
+        "magicResist": 248,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 496
+      },
+      "newStats": {
+        "health": 21271.217099,
+        "attack": 2234.335506,
+        "spirit": 214.876201,
+        "qiRecovery": 12.21014,
+        "physicalResist": 22.730901,
+        "magicResist": 22.730901,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.105682
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "map/jieyuan/boss/boss",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/10/boss",
+      "entityName": "界渊镇阵灵",
+      "existingEntityId": "boss",
+      "context": {
+        "mapId": "jieyuan",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 3
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 8160.0,
+          "attack": 979.2,
+          "spirit": 2448.0,
+          "qiRecovery": 326.4,
+          "physicalResist": 326.4,
+          "magicResist": 326.4,
+          "crit": 6.8,
+          "accuracy": 122.4,
+          "critResist": 2.72,
+          "evade": 5.44,
+          "speed": 816.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "stats": {
+          "health": 34994.582969,
+          "attack": 4199.349956,
+          "spirit": 282.804806,
+          "qiRecovery": 16.07012,
+          "physicalResist": 29.916799,
+          "magicResist": 29.916799,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 72.560961
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 6820,
+        "attack": 707,
+        "spirit": 1860,
+        "qiRecovery": 248,
+        "physicalResist": 248,
+        "magicResist": 248,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 496
+      },
+      "newStats": {
+        "health": 29247.923511,
+        "attack": 3032.006147,
+        "spirit": 214.876201,
+        "qiRecovery": 12.21014,
+        "physicalResist": 22.730901,
+        "magicResist": 22.730901,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.105682
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "map/jieyuan/enforcer/enforcer",
+      "category": "map",
+      "sourceJsonPointer": "packages/shared/config/map.json#/realms/10/enforcer",
+      "entityName": "执法弟子",
+      "existingEntityId": "enforcer",
+      "context": {
+        "mapId": "jieyuan",
+        "requiredRealmPreserved": "yuanying",
+        "requiredPeriodPreserved": 3
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 8160.0,
+          "attack": 979.2,
+          "spirit": 2448.0,
+          "qiRecovery": 326.4,
+          "physicalResist": 326.4,
+          "magicResist": 326.4,
+          "crit": 6.8,
+          "accuracy": 122.4,
+          "critResist": 2.72,
+          "evade": 5.44,
+          "speed": 816.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "stats": {
+          "health": 34994.582969,
+          "attack": 4199.349956,
+          "spirit": 282.804806,
+          "qiRecovery": 16.07012,
+          "physicalResist": 29.916799,
+          "magicResist": 29.916799,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 72.560961
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 5890,
+        "attack": 670,
+        "spirit": 1860,
+        "qiRecovery": 248,
+        "physicalResist": 248,
+        "magicResist": 248,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 496
+      },
+      "newStats": {
+        "health": 25259.570305,
+        "attack": 2873.329729,
+        "spirit": 214.876201,
+        "qiRecovery": 12.21014,
+        "physicalResist": 22.730901,
+        "magicResist": 22.730901,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.105682
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "commerce/guard/wood",
+      "category": "commerce",
+      "sourceJsonPointer": "packages/shared/config/commerce.json#/floors/0/guard",
+      "entityName": "木甲人",
+      "existingEntityId": "wood",
+      "context": {
+        "floorId": "foundation",
+        "floorLevelPreserved": 1
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 496.0,
+          "attack": 59.52,
+          "spirit": 148.8,
+          "qiRecovery": 19.84,
+          "physicalResist": 19.84,
+          "magicResist": 19.84,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 49.6
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 611.022018,
+          "attack": 73.322642,
+          "spirit": 135.425586,
+          "qiRecovery": 12.38564,
+          "physicalResist": 21.629519,
+          "magicResist": 21.629519,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 43.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 620,
+        "attack": 76,
+        "spirit": 159,
+        "qiRecovery": 21,
+        "physicalResist": 26,
+        "magicResist": 19,
+        "crit": 6,
+        "accuracy": 91,
+        "critResist": 3,
+        "evade": 5,
+        "speed": 50
+      },
+      "newStats": {
+        "health": 763.777523,
+        "attack": 93.624341,
+        "spirit": 144.708791,
+        "qiRecovery": 13.1098,
+        "physicalResist": 28.345136,
+        "magicResist": 20.713753,
+        "crit": 6,
+        "accuracy": 91,
+        "critResist": 3,
+        "evade": 5,
+        "speed": 43.432578
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "mountain_guard"
+      ]
+    },
+    {
+      "id": "commerce/guard/iron",
+      "category": "commerce",
+      "sourceJsonPointer": "packages/shared/config/commerce.json#/floors/1/guard",
+      "entityName": "铁甲人",
+      "existingEntityId": "iron",
+      "context": {
+        "floorId": "jindan",
+        "floorLevelPreserved": 2
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1240.0,
+          "attack": 148.8,
+          "spirit": 372.0,
+          "qiRecovery": 49.6,
+          "physicalResist": 49.6,
+          "magicResist": 49.6,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 124.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 1833.066053,
+          "attack": 219.967926,
+          "spirit": 175.425586,
+          "qiRecovery": 13.38564,
+          "physicalResist": 26.275783,
+          "magicResist": 26.275783,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 51.085117
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1560,
+        "attack": 174,
+        "spirit": 410,
+        "qiRecovery": 55,
+        "physicalResist": 75,
+        "magicResist": 57,
+        "crit": 7,
+        "accuracy": 93,
+        "critResist": 5,
+        "evade": 6,
+        "speed": 126
+      },
+      "newStats": {
+        "health": 2306.115357,
+        "attack": 257.220559,
+        "spirit": 193.345404,
+        "qiRecovery": 14.842948,
+        "physicalResist": 39.731527,
+        "magicResist": 30.19596,
+        "crit": 7,
+        "accuracy": 93,
+        "critResist": 5,
+        "evade": 6,
+        "speed": 51.909071
+      },
+      "activeSkillIdsPreserved": [
+        "heavy_cut",
+        "shell",
+        "armor_break"
+      ]
+    },
+    {
+      "id": "commerce/guard/copper",
+      "category": "commerce",
+      "sourceJsonPointer": "packages/shared/config/commerce.json#/floors/2/guard",
+      "entityName": "铜甲人",
+      "existingEntityId": "copper",
+      "context": {
+        "floorId": "yuanying",
+        "floorLevelPreserved": 3
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 3100.0,
+          "attack": 372.0,
+          "spirit": 930.0,
+          "qiRecovery": 124.0,
+          "physicalResist": 124.0,
+          "magicResist": 124.0,
+          "crit": 6.2,
+          "accuracy": 111.6,
+          "critResist": 2.48,
+          "evade": 4.96,
+          "speed": 310.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 2,
+        "layer": 1,
+        "stats": {
+          "health": 5548.195428,
+          "attack": 665.783451,
+          "spirit": 215.748554,
+          "qiRecovery": 14.393714,
+          "physicalResist": 28.292919,
+          "magicResist": 28.292919,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 59.149711
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 3900,
+        "attack": 446,
+        "spirit": 1000,
+        "qiRecovery": 136,
+        "physicalResist": 156,
+        "magicResist": 139,
+        "crit": 9,
+        "accuracy": 94,
+        "critResist": 6,
+        "evade": 7,
+        "speed": 320
+      },
+      "newStats": {
+        "health": 6979.987797,
+        "attack": 798.224245,
+        "spirit": 231.987692,
+        "qiRecovery": 15.786654,
+        "physicalResist": 35.594317,
+        "magicResist": 31.71545,
+        "crit": 9,
+        "accuracy": 94,
+        "critResist": 6,
+        "evade": 7,
+        "speed": 61.057766
+      },
+      "activeSkillIdsPreserved": [
+        "thunder",
+        "jade_shield",
+        "armor_break"
+      ]
+    },
+    {
+      "id": "commerce/guard/silver",
+      "category": "commerce",
+      "sourceJsonPointer": "packages/shared/config/commerce.json#/floors/3/guard",
+      "entityName": "银甲人",
+      "existingEntityId": "silver",
+      "context": {
+        "floorId": "sealed",
+        "floorLevelPreserved": 4
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 8160.0,
+          "attack": 979.2,
+          "spirit": 2448.0,
+          "qiRecovery": 326.4,
+          "physicalResist": 326.4,
+          "magicResist": 326.4,
+          "crit": 6.8,
+          "accuracy": 122.4,
+          "critResist": 2.72,
+          "evade": 5.44,
+          "speed": 816.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "yuanying",
+        "periodIndex": 3,
+        "layer": 1,
+        "stats": {
+          "health": 34994.582969,
+          "attack": 4199.349956,
+          "spirit": 282.804806,
+          "qiRecovery": 16.07012,
+          "physicalResist": 29.916799,
+          "magicResist": 29.916799,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 72.560961
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 9780,
+        "attack": 1110,
+        "spirit": 2650,
+        "qiRecovery": 312,
+        "physicalResist": 370,
+        "magicResist": 347,
+        "crit": 12,
+        "accuracy": 96,
+        "critResist": 8,
+        "evade": 8,
+        "speed": 825
+      },
+      "newStats": {
+        "health": 41942.036941,
+        "attack": 4760.292536,
+        "spirit": 306.140823,
+        "qiRecovery": 15.361144,
+        "physicalResist": 33.913038,
+        "magicResist": 31.80493,
+        "crit": 12,
+        "accuracy": 96,
+        "critResist": 8,
+        "evade": 8,
+        "speed": 73.361266
+      },
+      "activeSkillIdsPreserved": [
+        "heavy_cut",
+        "spirit_bind",
+        "shell",
+        "thunder"
+      ]
+    },
+    {
+      "id": "trial/forbidden/floor/1",
+      "category": "forbidden",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/forbidden/floors/0/enemy",
+      "entityName": "守炉铜人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 1,
+        "requiredRealmPreserved": "jindan"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1300.0,
+        "attack": 156.0,
+        "spirit": 390.0,
+        "qiRecovery": 52.0,
+        "physicalResist": 52.0,
+        "magicResist": 52.0,
+        "crit": 2.6,
+        "accuracy": 46.8,
+        "critResist": 1.04,
+        "evade": 2.08,
+        "speed": 130.0
+      },
+      "newStats": {
+        "health": 1872.0,
+        "attack": 224.64,
+        "spirit": 104.0,
+        "qiRecovery": 7.28,
+        "physicalResist": 14.382978,
+        "magicResist": 14.382978,
+        "crit": 2.6,
+        "accuracy": 46.8,
+        "critResist": 1.04,
+        "evade": 2.08,
+        "speed": 29.12
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/forbidden/floor/2",
+      "category": "forbidden",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/forbidden/floors/1/enemy",
+      "entityName": "玄木长老影",
+      "existingEntityId": null,
+      "context": {
+        "floor": 2,
+        "requiredRealmPreserved": "jindan"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1600.0,
+        "attack": 192.0,
+        "spirit": 480.0,
+        "qiRecovery": 64.0,
+        "physicalResist": 64.0,
+        "magicResist": 64.0,
+        "crit": 3.2,
+        "accuracy": 57.6,
+        "critResist": 1.28,
+        "evade": 2.56,
+        "speed": 160.0
+      },
+      "newStats": {
+        "health": 2304.0,
+        "attack": 276.48,
+        "spirit": 128.0,
+        "qiRecovery": 8.96,
+        "physicalResist": 17.702127,
+        "magicResist": 17.702127,
+        "crit": 3.2,
+        "accuracy": 57.6,
+        "critResist": 1.28,
+        "evade": 2.56,
+        "speed": 35.84
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/forbidden/floor/3",
+      "category": "forbidden",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/forbidden/floors/2/enemy",
+      "entityName": "霜衣守关人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 3,
+        "requiredRealmPreserved": "jindan"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1900.0,
+        "attack": 228.0,
+        "spirit": 570.0,
+        "qiRecovery": 76.0,
+        "physicalResist": 76.0,
+        "magicResist": 76.0,
+        "crit": 3.8,
+        "accuracy": 68.4,
+        "critResist": 1.52,
+        "evade": 3.04,
+        "speed": 190.0
+      },
+      "newStats": {
+        "health": 2736.0,
+        "attack": 328.32,
+        "spirit": 152.0,
+        "qiRecovery": 10.64,
+        "physicalResist": 21.021276,
+        "magicResist": 21.021276,
+        "crit": 3.8,
+        "accuracy": 68.4,
+        "critResist": 1.52,
+        "evade": 3.04,
+        "speed": 42.56
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/forbidden/floor/4",
+      "category": "forbidden",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/forbidden/floors/3/enemy",
+      "entityName": "赤霄剑影",
+      "existingEntityId": null,
+      "context": {
+        "floor": 4,
+        "requiredRealmPreserved": "jindan"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2200.0,
+        "attack": 264.0,
+        "spirit": 660.0,
+        "qiRecovery": 88.0,
+        "physicalResist": 88.0,
+        "magicResist": 88.0,
+        "crit": 4.4,
+        "accuracy": 79.2,
+        "critResist": 1.76,
+        "evade": 3.52,
+        "speed": 220.0
+      },
+      "newStats": {
+        "health": 3168.0,
+        "attack": 380.16,
+        "spirit": 176.0,
+        "qiRecovery": 12.32,
+        "physicalResist": 24.340425,
+        "magicResist": 24.340425,
+        "crit": 4.4,
+        "accuracy": 79.2,
+        "critResist": 1.76,
+        "evade": 3.52,
+        "speed": 49.28
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/forbidden/floor/5",
+      "category": "forbidden",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/forbidden/floors/4/enemy",
+      "entityName": "镇岳古傀",
+      "existingEntityId": null,
+      "context": {
+        "floor": 5,
+        "requiredRealmPreserved": "jindan"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2500.0,
+        "attack": 300.0,
+        "spirit": 750.0,
+        "qiRecovery": 100.0,
+        "physicalResist": 100.0,
+        "magicResist": 100.0,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 250.0
+      },
+      "newStats": {
+        "health": 3600.0,
+        "attack": 432.0,
+        "spirit": 200.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 27.659574,
+        "magicResist": 27.659574,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 56.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/forbidden/floor/6",
+      "category": "forbidden",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/forbidden/floors/5/enemy",
+      "entityName": "界域镇守",
+      "existingEntityId": null,
+      "context": {
+        "floor": 6,
+        "requiredRealmPreserved": "jindan"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2800.0,
+        "attack": 336.0,
+        "spirit": 840.0,
+        "qiRecovery": 112.0,
+        "physicalResist": 112.0,
+        "magicResist": 112.0,
+        "crit": 5.6,
+        "accuracy": 100.8,
+        "critResist": 2.24,
+        "evade": 4.48,
+        "speed": 280.0
+      },
+      "newStats": {
+        "health": 4032.0,
+        "attack": 483.84,
+        "spirit": 224.0,
+        "qiRecovery": 15.68,
+        "physicalResist": 30.978723,
+        "magicResist": 30.978723,
+        "crit": 5.6,
+        "accuracy": 100.8,
+        "critResist": 2.24,
+        "evade": 4.48,
+        "speed": 62.72
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/1",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/0/enemy",
+      "entityName": "第1层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 1,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.650"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 200.0,
+          "attack": 24.0,
+          "spirit": 60.0,
+          "qiRecovery": 8.0,
+          "physicalResist": 8.0,
+          "magicResist": 8.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 20.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 236.0,
+          "attack": 28.32,
+          "spirit": 70.8,
+          "qiRecovery": 9.44,
+          "physicalResist": 9.44,
+          "magicResist": 9.44,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 23.6
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 130.0,
+        "attack": 15.6,
+        "spirit": 39.0,
+        "qiRecovery": 5.2,
+        "physicalResist": 5.2,
+        "magicResist": 5.2,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 13.0
+      },
+      "newStats": {
+        "health": 153.4,
+        "attack": 18.408,
+        "spirit": 46.02,
+        "qiRecovery": 6.136,
+        "physicalResist": 6.136,
+        "magicResist": 6.136,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 15.34
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/2",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/1/enemy",
+      "entityName": "第2层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 2,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.725"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 200.0,
+          "attack": 24.0,
+          "spirit": 60.0,
+          "qiRecovery": 8.0,
+          "physicalResist": 8.0,
+          "magicResist": 8.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 20.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 236.0,
+          "attack": 28.32,
+          "spirit": 70.8,
+          "qiRecovery": 9.44,
+          "physicalResist": 9.44,
+          "magicResist": 9.44,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 23.6
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 145.0,
+        "attack": 17.4,
+        "spirit": 43.5,
+        "qiRecovery": 5.8,
+        "physicalResist": 5.8,
+        "magicResist": 5.8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 14.5
+      },
+      "newStats": {
+        "health": 171.1,
+        "attack": 20.532,
+        "spirit": 51.33,
+        "qiRecovery": 6.844,
+        "physicalResist": 6.844,
+        "magicResist": 6.844,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 17.11
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/3",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/2/enemy",
+      "entityName": "第3层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 3,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.800"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 200.0,
+          "attack": 24.0,
+          "spirit": 60.0,
+          "qiRecovery": 8.0,
+          "physicalResist": 8.0,
+          "magicResist": 8.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 20.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 236.0,
+          "attack": 28.32,
+          "spirit": 70.8,
+          "qiRecovery": 9.44,
+          "physicalResist": 9.44,
+          "magicResist": 9.44,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 23.6
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 160.0,
+        "attack": 19.2,
+        "spirit": 48.0,
+        "qiRecovery": 6.4,
+        "physicalResist": 6.4,
+        "magicResist": 6.4,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 16.0
+      },
+      "newStats": {
+        "health": 188.8,
+        "attack": 22.656,
+        "spirit": 56.64,
+        "qiRecovery": 7.552,
+        "physicalResist": 7.552,
+        "magicResist": 7.552,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 18.88
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/4",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/3/enemy",
+      "entityName": "第4层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 4,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.875"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 200.0,
+          "attack": 24.0,
+          "spirit": 60.0,
+          "qiRecovery": 8.0,
+          "physicalResist": 8.0,
+          "magicResist": 8.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 20.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 236.0,
+          "attack": 28.32,
+          "spirit": 70.8,
+          "qiRecovery": 9.44,
+          "physicalResist": 9.44,
+          "magicResist": 9.44,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 23.6
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 175.0,
+        "attack": 21.0,
+        "spirit": 52.5,
+        "qiRecovery": 7.0,
+        "physicalResist": 7.0,
+        "magicResist": 7.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 17.5
+      },
+      "newStats": {
+        "health": 206.5,
+        "attack": 24.78,
+        "spirit": 61.95,
+        "qiRecovery": 8.26,
+        "physicalResist": 8.26,
+        "magicResist": 8.26,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 20.65
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/5",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/4/enemy",
+      "entityName": "第5层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 5,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.950"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 200.0,
+          "attack": 24.0,
+          "spirit": 60.0,
+          "qiRecovery": 8.0,
+          "physicalResist": 8.0,
+          "magicResist": 8.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 20.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 236.0,
+          "attack": 28.32,
+          "spirit": 70.8,
+          "qiRecovery": 9.44,
+          "physicalResist": 9.44,
+          "magicResist": 9.44,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 23.6
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 190.0,
+        "attack": 22.8,
+        "spirit": 57.0,
+        "qiRecovery": 7.6,
+        "physicalResist": 7.6,
+        "magicResist": 7.6,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 19.0
+      },
+      "newStats": {
+        "health": 224.2,
+        "attack": 26.904,
+        "spirit": 67.26,
+        "qiRecovery": 8.968,
+        "physicalResist": 8.968,
+        "magicResist": 8.968,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 22.42
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/6",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/5/enemy",
+      "entityName": "第6层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 6,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.650"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 260.0,
+        "attack": 31.2,
+        "spirit": 78.0,
+        "qiRecovery": 10.4,
+        "physicalResist": 10.4,
+        "magicResist": 10.4,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 26.0
+      },
+      "newStats": {
+        "health": 260.0,
+        "attack": 31.2,
+        "spirit": 78.0,
+        "qiRecovery": 7.8,
+        "physicalResist": 11.470588,
+        "magicResist": 11.470588,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 26.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/7",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/6/enemy",
+      "entityName": "第7层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 7,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.725"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 290.0,
+        "attack": 34.8,
+        "spirit": 87.0,
+        "qiRecovery": 11.6,
+        "physicalResist": 11.6,
+        "magicResist": 11.6,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 29.0
+      },
+      "newStats": {
+        "health": 290.0,
+        "attack": 34.8,
+        "spirit": 87.0,
+        "qiRecovery": 8.7,
+        "physicalResist": 12.794118,
+        "magicResist": 12.794118,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 29.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/8",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/7/enemy",
+      "entityName": "第8层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 8,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.800"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 320.0,
+        "attack": 38.4,
+        "spirit": 96.0,
+        "qiRecovery": 12.8,
+        "physicalResist": 12.8,
+        "magicResist": 12.8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 32.0
+      },
+      "newStats": {
+        "health": 320.0,
+        "attack": 38.4,
+        "spirit": 96.0,
+        "qiRecovery": 9.6,
+        "physicalResist": 14.117647,
+        "magicResist": 14.117647,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 32.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/9",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/8/enemy",
+      "entityName": "第9层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 9,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.875"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 350.0,
+        "attack": 42.0,
+        "spirit": 105.0,
+        "qiRecovery": 14.0,
+        "physicalResist": 14.0,
+        "magicResist": 14.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 35.0
+      },
+      "newStats": {
+        "health": 350.0,
+        "attack": 42.0,
+        "spirit": 105.0,
+        "qiRecovery": 10.5,
+        "physicalResist": 15.441177,
+        "magicResist": 15.441177,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 35.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/10",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/9/enemy",
+      "entityName": "第10层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 10,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.950"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 380.0,
+        "attack": 45.6,
+        "spirit": 114.0,
+        "qiRecovery": 15.2,
+        "physicalResist": 15.2,
+        "magicResist": 15.2,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 38.0
+      },
+      "newStats": {
+        "health": 380.0,
+        "attack": 45.6,
+        "spirit": 114.0,
+        "qiRecovery": 11.4,
+        "physicalResist": 16.764706,
+        "magicResist": 16.764706,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 38.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/11",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/10/enemy",
+      "entityName": "第11层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 11,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.650"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 650.0,
+        "attack": 78.0,
+        "spirit": 195.0,
+        "qiRecovery": 26.0,
+        "physicalResist": 26.0,
+        "magicResist": 26.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 65.0
+      },
+      "newStats": {
+        "health": 780.0,
+        "attack": 93.6,
+        "spirit": 104.0,
+        "qiRecovery": 8.45,
+        "physicalResist": 16.25,
+        "magicResist": 16.25,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 31.2
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/12",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/11/enemy",
+      "entityName": "第12层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 12,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.725"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 725.0,
+        "attack": 87.0,
+        "spirit": 217.5,
+        "qiRecovery": 29.0,
+        "physicalResist": 29.0,
+        "magicResist": 29.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 72.5
+      },
+      "newStats": {
+        "health": 870.0,
+        "attack": 104.4,
+        "spirit": 116.0,
+        "qiRecovery": 9.425,
+        "physicalResist": 18.125,
+        "magicResist": 18.125,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 34.8
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/13",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/12/enemy",
+      "entityName": "第13层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 13,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.800"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 800.0,
+        "attack": 96.0,
+        "spirit": 240.0,
+        "qiRecovery": 32.0,
+        "physicalResist": 32.0,
+        "magicResist": 32.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 80.0
+      },
+      "newStats": {
+        "health": 960.0,
+        "attack": 115.2,
+        "spirit": 128.0,
+        "qiRecovery": 10.4,
+        "physicalResist": 20.0,
+        "magicResist": 20.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 38.4
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/14",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/13/enemy",
+      "entityName": "第14层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 14,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.875"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 875.0,
+        "attack": 105.0,
+        "spirit": 262.5,
+        "qiRecovery": 35.0,
+        "physicalResist": 35.0,
+        "magicResist": 35.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 87.5
+      },
+      "newStats": {
+        "health": 1050.0,
+        "attack": 126.0,
+        "spirit": 140.0,
+        "qiRecovery": 11.375,
+        "physicalResist": 21.875,
+        "magicResist": 21.875,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/15",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/14/enemy",
+      "entityName": "第15层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 15,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.950"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 950.0,
+        "attack": 114.0,
+        "spirit": 285.0,
+        "qiRecovery": 38.0,
+        "physicalResist": 38.0,
+        "magicResist": 38.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 95.0
+      },
+      "newStats": {
+        "health": 1140.0,
+        "attack": 136.8,
+        "spirit": 152.0,
+        "qiRecovery": 12.35,
+        "physicalResist": 23.75,
+        "magicResist": 23.75,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.6
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/16",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/15/enemy",
+      "entityName": "第16层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 16,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.650"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1625.0,
+        "attack": 195.0,
+        "spirit": 487.5,
+        "qiRecovery": 65.0,
+        "physicalResist": 65.0,
+        "magicResist": 65.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 162.5
+      },
+      "newStats": {
+        "health": 2340.0,
+        "attack": 280.8,
+        "spirit": 130.0,
+        "qiRecovery": 9.1,
+        "physicalResist": 17.978723,
+        "magicResist": 17.978723,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 36.4
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/17",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/16/enemy",
+      "entityName": "第17层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 17,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.725"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 1812.5,
+        "attack": 217.5,
+        "spirit": 543.75,
+        "qiRecovery": 72.5,
+        "physicalResist": 72.5,
+        "magicResist": 72.5,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 181.25
+      },
+      "newStats": {
+        "health": 2610.0,
+        "attack": 313.2,
+        "spirit": 145.0,
+        "qiRecovery": 10.15,
+        "physicalResist": 20.053191,
+        "magicResist": 20.053191,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.6
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/18",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/17/enemy",
+      "entityName": "第18层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 18,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.800"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2000.0,
+        "attack": 240.0,
+        "spirit": 600.0,
+        "qiRecovery": 80.0,
+        "physicalResist": 80.0,
+        "magicResist": 80.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 200.0
+      },
+      "newStats": {
+        "health": 2880.0,
+        "attack": 345.6,
+        "spirit": 160.0,
+        "qiRecovery": 11.2,
+        "physicalResist": 22.127659,
+        "magicResist": 22.127659,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 44.8
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/19",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/18/enemy",
+      "entityName": "第19层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 19,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.875"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2187.5,
+        "attack": 262.5,
+        "spirit": 656.25,
+        "qiRecovery": 87.5,
+        "physicalResist": 87.5,
+        "magicResist": 87.5,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 218.75
+      },
+      "newStats": {
+        "health": 3150.0,
+        "attack": 378.0,
+        "spirit": 175.0,
+        "qiRecovery": 12.25,
+        "physicalResist": 24.202127,
+        "magicResist": 24.202127,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 49.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/tower/floor/20",
+      "category": "tower",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/tower/floors/19/enemy",
+      "entityName": "第20层守碑人",
+      "existingEntityId": null,
+      "context": {
+        "floor": 20,
+        "requiredRealmPreserved": "body",
+        "oldAbsoluteCoefficient": "0.950"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 2500.0,
+          "attack": 300.0,
+          "spirit": 750.0,
+          "qiRecovery": 100.0,
+          "physicalResist": 100.0,
+          "magicResist": 100.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 250.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "jindan",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 3600.0,
+          "attack": 432.0,
+          "spirit": 200.0,
+          "qiRecovery": 14.0,
+          "physicalResist": 27.659574,
+          "magicResist": 27.659574,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 56.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 2375.0,
+        "attack": 285.0,
+        "spirit": 712.5,
+        "qiRecovery": 95.0,
+        "physicalResist": 95.0,
+        "magicResist": 95.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 237.5
+      },
+      "newStats": {
+        "health": 3420.0,
+        "attack": 410.4,
+        "spirit": 190.0,
+        "qiRecovery": 13.3,
+        "physicalResist": 26.276595,
+        "magicResist": 26.276595,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.2
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/arena/qingyun",
+      "category": "arena",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/arena/projections/0/enemy",
+      "entityName": "青云剑宗历史投影",
+      "existingEntityId": null,
+      "context": {
+        "sectId": "qingyun",
+        "requiredRealmPreserved": "qi",
+        "note": "qi is eligibility only; foundation is fixed compatibility design anchor, not an added use condition"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 550.0,
+        "attack": 66.0,
+        "spirit": 165.0,
+        "qiRecovery": 22.0,
+        "physicalResist": 22.0,
+        "magicResist": 22.0,
+        "crit": 2.75,
+        "accuracy": 49.5,
+        "critResist": 1.1,
+        "evade": 2.2,
+        "speed": 55.0
+      },
+      "newStats": {
+        "health": 660.0,
+        "attack": 79.2,
+        "spirit": 88.0,
+        "qiRecovery": 7.15,
+        "physicalResist": 13.75,
+        "magicResist": 13.75,
+        "crit": 2.75,
+        "accuracy": 49.5,
+        "critResist": 1.1,
+        "evade": 2.2,
+        "speed": 26.4
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "armor_break",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/arena/badao",
+      "category": "arena",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/arena/projections/1/enemy",
+      "entityName": "霸刀门历史投影",
+      "existingEntityId": null,
+      "context": {
+        "sectId": "badao",
+        "requiredRealmPreserved": "qi",
+        "note": "qi is eligibility only; foundation is fixed compatibility design anchor, not an added use condition"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 610.0,
+        "attack": 73.2,
+        "spirit": 183.0,
+        "qiRecovery": 24.4,
+        "physicalResist": 24.4,
+        "magicResist": 24.4,
+        "crit": 3.05,
+        "accuracy": 54.9,
+        "critResist": 1.22,
+        "evade": 2.44,
+        "speed": 61.0
+      },
+      "newStats": {
+        "health": 732.0,
+        "attack": 87.84,
+        "spirit": 97.6,
+        "qiRecovery": 7.93,
+        "physicalResist": 15.25,
+        "magicResist": 15.25,
+        "crit": 3.05,
+        "accuracy": 54.9,
+        "critResist": 1.22,
+        "evade": 2.44,
+        "speed": 29.28
+      },
+      "activeSkillIdsPreserved": [
+        "heavy_cut",
+        "battle_will",
+        "focus"
+      ]
+    },
+    {
+      "id": "trial/arena/yuling",
+      "category": "arena",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/arena/projections/2/enemy",
+      "entityName": "御灵谷历史投影",
+      "existingEntityId": null,
+      "context": {
+        "sectId": "yuling",
+        "requiredRealmPreserved": "qi",
+        "note": "qi is eligibility only; foundation is fixed compatibility design anchor, not an added use condition"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 670.0,
+        "attack": 80.4,
+        "spirit": 201.0,
+        "qiRecovery": 26.8,
+        "physicalResist": 26.8,
+        "magicResist": 26.8,
+        "crit": 3.35,
+        "accuracy": 60.3,
+        "critResist": 1.34,
+        "evade": 2.68,
+        "speed": 67.0
+      },
+      "newStats": {
+        "health": 804.0,
+        "attack": 96.48,
+        "spirit": 107.2,
+        "qiRecovery": 8.71,
+        "physicalResist": 16.75,
+        "magicResist": 16.75,
+        "crit": 3.35,
+        "accuracy": 60.3,
+        "critResist": 1.34,
+        "evade": 2.68,
+        "speed": 32.16
+      },
+      "activeSkillIdsPreserved": [
+        "spirit_bind",
+        "focus",
+        "jade_shield"
+      ]
+    },
+    {
+      "id": "trial/arena/zhenyue",
+      "category": "arena",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/arena/projections/3/enemy",
+      "entityName": "镇岳宗历史投影",
+      "existingEntityId": null,
+      "context": {
+        "sectId": "zhenyue",
+        "requiredRealmPreserved": "qi",
+        "note": "qi is eligibility only; foundation is fixed compatibility design anchor, not an added use condition"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 730.0,
+        "attack": 87.6,
+        "spirit": 219.0,
+        "qiRecovery": 29.2,
+        "physicalResist": 29.2,
+        "magicResist": 29.2,
+        "crit": 3.65,
+        "accuracy": 65.7,
+        "critResist": 1.46,
+        "evade": 2.92,
+        "speed": 73.0
+      },
+      "newStats": {
+        "health": 876.0,
+        "attack": 105.12,
+        "spirit": 116.8,
+        "qiRecovery": 9.49,
+        "physicalResist": 18.25,
+        "magicResist": 18.25,
+        "crit": 3.65,
+        "accuracy": 65.7,
+        "critResist": 1.46,
+        "evade": 2.92,
+        "speed": 35.04
+      },
+      "activeSkillIdsPreserved": [
+        "mountain_guard",
+        "jade_shield",
+        "heavy_cut"
+      ]
+    },
+    {
+      "id": "trial/arena/xingluo",
+      "category": "arena",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/arena/projections/4/enemy",
+      "entityName": "星罗阁历史投影",
+      "existingEntityId": null,
+      "context": {
+        "sectId": "xingluo",
+        "requiredRealmPreserved": "qi",
+        "note": "qi is eligibility only; foundation is fixed compatibility design anchor, not an added use condition"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 790.0,
+        "attack": 94.8,
+        "spirit": 237.0,
+        "qiRecovery": 31.6,
+        "physicalResist": 31.6,
+        "magicResist": 31.6,
+        "crit": 3.95,
+        "accuracy": 71.1,
+        "critResist": 1.58,
+        "evade": 3.16,
+        "speed": 79.0
+      },
+      "newStats": {
+        "health": 948.0,
+        "attack": 113.76,
+        "spirit": 126.4,
+        "qiRecovery": 10.27,
+        "physicalResist": 19.75,
+        "magicResist": 19.75,
+        "crit": 3.95,
+        "accuracy": 71.1,
+        "critResist": 1.58,
+        "evade": 3.16,
+        "speed": 37.92
+      },
+      "activeSkillIdsPreserved": [
+        "thunder",
+        "focus",
+        "blaze"
+      ]
+    },
+    {
+      "id": "trial/arena/yingyue",
+      "category": "arena",
+      "sourceJsonPointer": "packages/shared/config/trials.json#/arena/projections/5/enemy",
+      "entityName": "影月派历史投影",
+      "existingEntityId": null,
+      "context": {
+        "sectId": "yingyue",
+        "requiredRealmPreserved": "qi",
+        "note": "qi is eligibility only; foundation is fixed compatibility design anchor, not an added use condition"
+      },
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "seven_absolute_fields_ratio; four_probability_fields_preserved",
+      "oldStats": {
+        "health": 850.0,
+        "attack": 102.0,
+        "spirit": 255.0,
+        "qiRecovery": 34.0,
+        "physicalResist": 34.0,
+        "magicResist": 34.0,
+        "crit": 4.25,
+        "accuracy": 76.5,
+        "critResist": 1.7,
+        "evade": 3.4,
+        "speed": 85.0
+      },
+      "newStats": {
+        "health": 1020.0,
+        "attack": 122.4,
+        "spirit": 136.0,
+        "qiRecovery": 11.05,
+        "physicalResist": 21.25,
+        "magicResist": 21.25,
+        "crit": 4.25,
+        "accuracy": 76.5,
+        "critResist": 1.7,
+        "evade": 3.4,
+        "speed": 40.8
+      },
+      "activeSkillIdsPreserved": [
+        "swift_step",
+        "cloud_strike",
+        "armor_break"
+      ]
+    },
+    {
+      "id": "training/dummy/body",
+      "category": "dummy",
+      "sourceJsonPointer": "packages/shared/config/skills.json#/dummies/0",
+      "entityName": "锻体木人",
+      "existingEntityId": "body",
+      "context": {},
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 200.0,
+          "attack": 24.0,
+          "spirit": 60.0,
+          "qiRecovery": 8.0,
+          "physicalResist": 8.0,
+          "magicResist": 8.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 20.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "body",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 236.0,
+          "attack": 28.32,
+          "spirit": 70.8,
+          "qiRecovery": 9.44,
+          "physicalResist": 9.44,
+          "magicResist": 9.44,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 23.6
+        }
+      },
+      "method": "direct_new_bare_node",
+      "oldStats": {
+        "health": 200,
+        "attack": 24,
+        "spirit": 60,
+        "qiRecovery": 8,
+        "physicalResist": 8,
+        "magicResist": 8,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 20
+      },
+      "newStats": {
+        "health": 236.0,
+        "attack": 28.32,
+        "spirit": 70.8,
+        "qiRecovery": 9.44,
+        "physicalResist": 9.44,
+        "magicResist": 9.44,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 23.6
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "training/dummy/qi",
+      "category": "dummy",
+      "sourceJsonPointer": "packages/shared/config/skills.json#/dummies/1",
+      "entityName": "练气木人",
+      "existingEntityId": "qi",
+      "context": {},
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 16.0,
+          "physicalResist": 16.0,
+          "magicResist": 16.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "qi",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 400.0,
+          "attack": 48.0,
+          "spirit": 120.0,
+          "qiRecovery": 12.0,
+          "physicalResist": 17.647059,
+          "magicResist": 17.647059,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 40.0
+        }
+      },
+      "method": "direct_new_bare_node",
+      "oldStats": {
+        "health": 400,
+        "attack": 48,
+        "spirit": 120,
+        "qiRecovery": 16,
+        "physicalResist": 16,
+        "magicResist": 16,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40
+      },
+      "newStats": {
+        "health": 400.0,
+        "attack": 48.0,
+        "spirit": 120.0,
+        "qiRecovery": 12.0,
+        "physicalResist": 17.647059,
+        "magicResist": 17.647059,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 40.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    },
+    {
+      "id": "training/dummy/foundation",
+      "category": "dummy",
+      "sourceJsonPointer": "packages/shared/config/skills.json#/dummies/2",
+      "entityName": "筑基木人",
+      "existingEntityId": "foundation",
+      "context": {},
+      "anchorDecision": "explicit_architecture_compatibility_anchor_not_new_unlock_requirement",
+      "oldAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "formula": "skills.realmBase * (1 + periodIndex * .12 + (layer - 1) * .02), frozen source SHA",
+        "stats": {
+          "health": 1000.0,
+          "attack": 120.0,
+          "spirit": 300.0,
+          "qiRecovery": 40.0,
+          "physicalResist": 40.0,
+          "magicResist": 40.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 100.0
+        }
+      },
+      "newAnchor": {
+        "realmId": "foundation",
+        "periodIndex": 0,
+        "layer": 1,
+        "stats": {
+          "health": 1200.0,
+          "attack": 144.0,
+          "spirit": 160.0,
+          "qiRecovery": 13.0,
+          "physicalResist": 25.0,
+          "magicResist": 25.0,
+          "crit": 5.0,
+          "accuracy": 90.0,
+          "critResist": 2.0,
+          "evade": 4.0,
+          "speed": 48.0
+        }
+      },
+      "method": "direct_new_bare_node",
+      "oldStats": {
+        "health": 1000,
+        "attack": 120,
+        "spirit": 300,
+        "qiRecovery": 40,
+        "physicalResist": 40,
+        "magicResist": 40,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 100
+      },
+      "newStats": {
+        "health": 1200.0,
+        "attack": 144.0,
+        "spirit": 160.0,
+        "qiRecovery": 13.0,
+        "physicalResist": 25.0,
+        "magicResist": 25.0,
+        "crit": 5.0,
+        "accuracy": 90.0,
+        "critResist": 2.0,
+        "evade": 4.0,
+        "speed": 48.0
+      },
+      "activeSkillIdsPreserved": [
+        "cloud_strike",
+        "jade_shield",
+        "focus"
+      ]
+    }
+  ],
+  "checks": {
+    "uniqueAuditIds": true,
+    "sevenFinitePositiveAbsoluteValues": true,
+    "probabilityPreservedFor80NonDummy": true,
+    "towerHealthAttackStrictMonotonic": true,
+    "actualBattleSimulationPerformed": false
+  },
+  "balanceVersion": "realm-attributes-v1",
+  "sourcePointerWarning": "Pointers describe the audit snapshot. Resolve stable entity ID plus content context in the actual latest branch; do not blindly apply old array indices."
+}

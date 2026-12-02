@@ -233,7 +233,7 @@
       },
       "starterGiftDetail": {
         "name": "飞剑",
-        "attributes": "攻击 +5",
+        "attributes": "攻击 +4.61956",
         "origin": "北岭剑炉以初炼之铁锻成，每柄都由传功堂试过剑锋。"
       },
       "keyFigures": [
@@ -629,7 +629,7 @@
       },
       "starterGiftDetail": {
         "name": "玄铁刀",
-        "attributes": "攻击 +5",
+        "attributes": "攻击 +4.61956",
         "origin": "以护商旧刀重锻而成，其脊留有一道未磨去的旧纹。"
       },
       "keyFigures": [
@@ -1421,7 +1421,7 @@
       },
       "starterGiftDetail": {
         "name": "护体甲",
-        "attributes": "生命 +30、物抗 +3",
+        "attributes": "生命 +29.1931、物抗 +1.2914",
         "origin": "西崖弟子以薄玄铁叠甲，赠予新入门者试行山道。"
       },
       "keyFigures": [
@@ -1817,7 +1817,7 @@
       },
       "starterGiftDetail": {
         "name": "法珠",
-        "attributes": "神识 +10",
+        "attributes": "神识 +10.7136",
         "origin": "取校星余石琢磨，珠内所留星点恰与观星台方位相应。"
       },
       "keyFigures": [
@@ -2213,7 +2213,7 @@
       },
       "starterGiftDetail": {
         "name": "轻云靴",
-        "attributes": "速度 +5",
+        "attributes": "速度 +2.27746",
         "origin": "由夜行递信人传下的靴样制成，靴底缀有用于消声的软纱。"
       },
       "keyFigures": [

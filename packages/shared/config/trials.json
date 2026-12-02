@@ -8,17 +8,17 @@
         "enemy": {
           "name": "守炉铜人",
           "stats": {
-            "health": 1300.0,
-            "attack": 156.0,
-            "spirit": 390.0,
-            "qiRecovery": 52.0,
-            "physicalResist": 52.0,
-            "magicResist": 52.0,
+            "health": 1872.0,
+            "attack": 224.64,
+            "spirit": 104.0,
+            "qiRecovery": 7.28,
+            "physicalResist": 14.382978,
+            "magicResist": 14.382978,
             "crit": 2.6,
             "accuracy": 46.8,
             "critResist": 1.04,
             "evade": 2.08,
-            "speed": 130.0
+            "speed": 29.12
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -45,17 +45,17 @@
         "enemy": {
           "name": "玄木长老影",
           "stats": {
-            "health": 1600.0,
-            "attack": 192.0,
-            "spirit": 480.0,
-            "qiRecovery": 64.0,
-            "physicalResist": 64.0,
-            "magicResist": 64.0,
+            "health": 2304.0,
+            "attack": 276.48,
+            "spirit": 128.0,
+            "qiRecovery": 8.96,
+            "physicalResist": 17.702127,
+            "magicResist": 17.702127,
             "crit": 3.2,
             "accuracy": 57.6,
             "critResist": 1.28,
             "evade": 2.56,
-            "speed": 160.0
+            "speed": 35.84
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -82,17 +82,17 @@
         "enemy": {
           "name": "霜衣守关人",
           "stats": {
-            "health": 1900.0,
-            "attack": 228.0,
-            "spirit": 570.0,
-            "qiRecovery": 76.0,
-            "physicalResist": 76.0,
-            "magicResist": 76.0,
+            "health": 2736.0,
+            "attack": 328.32,
+            "spirit": 152.0,
+            "qiRecovery": 10.64,
+            "physicalResist": 21.021276,
+            "magicResist": 21.021276,
             "crit": 3.8,
             "accuracy": 68.4,
             "critResist": 1.52,
             "evade": 3.04,
-            "speed": 190.0
+            "speed": 42.56
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -119,17 +119,17 @@
         "enemy": {
           "name": "赤霄剑影",
           "stats": {
-            "health": 2200.0,
-            "attack": 264.0,
-            "spirit": 660.0,
-            "qiRecovery": 88.0,
-            "physicalResist": 88.0,
-            "magicResist": 88.0,
+            "health": 3168.0,
+            "attack": 380.16,
+            "spirit": 176.0,
+            "qiRecovery": 12.32,
+            "physicalResist": 24.340425,
+            "magicResist": 24.340425,
             "crit": 4.4,
             "accuracy": 79.2,
             "critResist": 1.76,
             "evade": 3.52,
-            "speed": 220.0
+            "speed": 49.28
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -156,17 +156,17 @@
         "enemy": {
           "name": "镇岳古傀",
           "stats": {
-            "health": 2500.0,
-            "attack": 300.0,
-            "spirit": 750.0,
-            "qiRecovery": 100.0,
-            "physicalResist": 100.0,
-            "magicResist": 100.0,
+            "health": 3600.0,
+            "attack": 432.0,
+            "spirit": 200.0,
+            "qiRecovery": 14.0,
+            "physicalResist": 27.659574,
+            "magicResist": 27.659574,
             "crit": 5.0,
             "accuracy": 90.0,
             "critResist": 2.0,
             "evade": 4.0,
-            "speed": 250.0
+            "speed": 56.0
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -197,17 +197,17 @@
         "enemy": {
           "name": "界域镇守",
           "stats": {
-            "health": 2800.0,
-            "attack": 336.0,
-            "spirit": 840.0,
-            "qiRecovery": 112.0,
-            "physicalResist": 112.0,
-            "magicResist": 112.0,
+            "health": 4032.0,
+            "attack": 483.84,
+            "spirit": 224.0,
+            "qiRecovery": 15.68,
+            "physicalResist": 30.978723,
+            "magicResist": 30.978723,
             "crit": 5.6,
             "accuracy": 100.8,
             "critResist": 2.24,
             "evade": 4.48,
-            "speed": 280.0
+            "speed": 62.72
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -245,17 +245,17 @@
         "enemy": {
           "name": "第1层守碑人",
           "stats": {
-            "health": 130.0,
-            "attack": 15.6,
-            "spirit": 39.0,
-            "qiRecovery": 5.2,
-            "physicalResist": 5.2,
-            "magicResist": 5.2,
+            "health": 153.4,
+            "attack": 18.408,
+            "spirit": 46.02,
+            "qiRecovery": 6.136,
+            "physicalResist": 6.136,
+            "magicResist": 6.136,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 13.0
+            "speed": 15.34
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -272,17 +272,17 @@
         "enemy": {
           "name": "第2层守碑人",
           "stats": {
-            "health": 145.0,
-            "attack": 17.4,
-            "spirit": 43.5,
-            "qiRecovery": 5.8,
-            "physicalResist": 5.8,
-            "magicResist": 5.8,
+            "health": 171.1,
+            "attack": 20.532,
+            "spirit": 51.33,
+            "qiRecovery": 6.844,
+            "physicalResist": 6.844,
+            "magicResist": 6.844,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 14.5
+            "speed": 17.11
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -299,17 +299,17 @@
         "enemy": {
           "name": "第3层守碑人",
           "stats": {
-            "health": 160.0,
-            "attack": 19.2,
-            "spirit": 48.0,
-            "qiRecovery": 6.4,
-            "physicalResist": 6.4,
-            "magicResist": 6.4,
+            "health": 188.8,
+            "attack": 22.656,
+            "spirit": 56.64,
+            "qiRecovery": 7.552,
+            "physicalResist": 7.552,
+            "magicResist": 7.552,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 16.0
+            "speed": 18.88
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -326,17 +326,17 @@
         "enemy": {
           "name": "第4层守碑人",
           "stats": {
-            "health": 175.0,
-            "attack": 21.0,
-            "spirit": 52.5,
-            "qiRecovery": 7.0,
-            "physicalResist": 7.0,
-            "magicResist": 7.0,
+            "health": 206.5,
+            "attack": 24.78,
+            "spirit": 61.95,
+            "qiRecovery": 8.26,
+            "physicalResist": 8.26,
+            "magicResist": 8.26,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 17.5
+            "speed": 20.65
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -353,17 +353,17 @@
         "enemy": {
           "name": "第5层守碑人",
           "stats": {
-            "health": 190.0,
-            "attack": 22.8,
-            "spirit": 57.0,
-            "qiRecovery": 7.6,
-            "physicalResist": 7.6,
-            "magicResist": 7.6,
+            "health": 224.2,
+            "attack": 26.904,
+            "spirit": 67.26,
+            "qiRecovery": 8.968,
+            "physicalResist": 8.968,
+            "magicResist": 8.968,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 19.0
+            "speed": 22.42
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -388,9 +388,9 @@
             "health": 260.0,
             "attack": 31.2,
             "spirit": 78.0,
-            "qiRecovery": 10.4,
-            "physicalResist": 10.4,
-            "magicResist": 10.4,
+            "qiRecovery": 7.8,
+            "physicalResist": 11.470588,
+            "magicResist": 11.470588,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
@@ -415,9 +415,9 @@
             "health": 290.0,
             "attack": 34.8,
             "spirit": 87.0,
-            "qiRecovery": 11.6,
-            "physicalResist": 11.6,
-            "magicResist": 11.6,
+            "qiRecovery": 8.7,
+            "physicalResist": 12.794118,
+            "magicResist": 12.794118,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
@@ -442,9 +442,9 @@
             "health": 320.0,
             "attack": 38.4,
             "spirit": 96.0,
-            "qiRecovery": 12.8,
-            "physicalResist": 12.8,
-            "magicResist": 12.8,
+            "qiRecovery": 9.6,
+            "physicalResist": 14.117647,
+            "magicResist": 14.117647,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
@@ -469,9 +469,9 @@
             "health": 350.0,
             "attack": 42.0,
             "spirit": 105.0,
-            "qiRecovery": 14.0,
-            "physicalResist": 14.0,
-            "magicResist": 14.0,
+            "qiRecovery": 10.5,
+            "physicalResist": 15.441177,
+            "magicResist": 15.441177,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
@@ -496,9 +496,9 @@
             "health": 380.0,
             "attack": 45.6,
             "spirit": 114.0,
-            "qiRecovery": 15.2,
-            "physicalResist": 15.2,
-            "magicResist": 15.2,
+            "qiRecovery": 11.4,
+            "physicalResist": 16.764706,
+            "magicResist": 16.764706,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
@@ -525,17 +525,17 @@
         "enemy": {
           "name": "第11层守碑人",
           "stats": {
-            "health": 650.0,
-            "attack": 78.0,
-            "spirit": 195.0,
-            "qiRecovery": 26.0,
-            "physicalResist": 26.0,
-            "magicResist": 26.0,
+            "health": 780.0,
+            "attack": 93.6,
+            "spirit": 104.0,
+            "qiRecovery": 8.45,
+            "physicalResist": 16.25,
+            "magicResist": 16.25,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 65.0
+            "speed": 31.2
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -552,17 +552,17 @@
         "enemy": {
           "name": "第12层守碑人",
           "stats": {
-            "health": 725.0,
-            "attack": 87.0,
-            "spirit": 217.5,
-            "qiRecovery": 29.0,
-            "physicalResist": 29.0,
-            "magicResist": 29.0,
+            "health": 870.0,
+            "attack": 104.4,
+            "spirit": 116.0,
+            "qiRecovery": 9.425,
+            "physicalResist": 18.125,
+            "magicResist": 18.125,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 72.5
+            "speed": 34.8
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -579,17 +579,17 @@
         "enemy": {
           "name": "第13层守碑人",
           "stats": {
-            "health": 800.0,
-            "attack": 96.0,
-            "spirit": 240.0,
-            "qiRecovery": 32.0,
-            "physicalResist": 32.0,
-            "magicResist": 32.0,
+            "health": 960.0,
+            "attack": 115.2,
+            "spirit": 128.0,
+            "qiRecovery": 10.4,
+            "physicalResist": 20.0,
+            "magicResist": 20.0,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 80.0
+            "speed": 38.4
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -606,17 +606,17 @@
         "enemy": {
           "name": "第14层守碑人",
           "stats": {
-            "health": 875.0,
-            "attack": 105.0,
-            "spirit": 262.5,
-            "qiRecovery": 35.0,
-            "physicalResist": 35.0,
-            "magicResist": 35.0,
+            "health": 1050.0,
+            "attack": 126.0,
+            "spirit": 140.0,
+            "qiRecovery": 11.375,
+            "physicalResist": 21.875,
+            "magicResist": 21.875,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 87.5
+            "speed": 42.0
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -633,17 +633,17 @@
         "enemy": {
           "name": "第15层守碑人",
           "stats": {
-            "health": 950.0,
-            "attack": 114.0,
-            "spirit": 285.0,
-            "qiRecovery": 38.0,
-            "physicalResist": 38.0,
-            "magicResist": 38.0,
+            "health": 1140.0,
+            "attack": 136.8,
+            "spirit": 152.0,
+            "qiRecovery": 12.35,
+            "physicalResist": 23.75,
+            "magicResist": 23.75,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 95.0
+            "speed": 45.6
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -665,17 +665,17 @@
         "enemy": {
           "name": "第16层守碑人",
           "stats": {
-            "health": 1625.0,
-            "attack": 195.0,
-            "spirit": 487.5,
-            "qiRecovery": 65.0,
-            "physicalResist": 65.0,
-            "magicResist": 65.0,
+            "health": 2340.0,
+            "attack": 280.8,
+            "spirit": 130.0,
+            "qiRecovery": 9.1,
+            "physicalResist": 17.978723,
+            "magicResist": 17.978723,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 162.5
+            "speed": 36.4
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -692,17 +692,17 @@
         "enemy": {
           "name": "第17层守碑人",
           "stats": {
-            "health": 1812.5,
-            "attack": 217.5,
-            "spirit": 543.75,
-            "qiRecovery": 72.5,
-            "physicalResist": 72.5,
-            "magicResist": 72.5,
+            "health": 2610.0,
+            "attack": 313.2,
+            "spirit": 145.0,
+            "qiRecovery": 10.15,
+            "physicalResist": 20.053191,
+            "magicResist": 20.053191,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 181.25
+            "speed": 40.6
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -719,17 +719,17 @@
         "enemy": {
           "name": "第18层守碑人",
           "stats": {
-            "health": 2000.0,
-            "attack": 240.0,
-            "spirit": 600.0,
-            "qiRecovery": 80.0,
-            "physicalResist": 80.0,
-            "magicResist": 80.0,
+            "health": 2880.0,
+            "attack": 345.6,
+            "spirit": 160.0,
+            "qiRecovery": 11.2,
+            "physicalResist": 22.127659,
+            "magicResist": 22.127659,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 200.0
+            "speed": 44.8
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -746,17 +746,17 @@
         "enemy": {
           "name": "第19层守碑人",
           "stats": {
-            "health": 2187.5,
-            "attack": 262.5,
-            "spirit": 656.25,
-            "qiRecovery": 87.5,
-            "physicalResist": 87.5,
-            "magicResist": 87.5,
+            "health": 3150.0,
+            "attack": 378.0,
+            "spirit": 175.0,
+            "qiRecovery": 12.25,
+            "physicalResist": 24.202127,
+            "magicResist": 24.202127,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 218.75
+            "speed": 49.0
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -773,17 +773,17 @@
         "enemy": {
           "name": "第20层守碑人",
           "stats": {
-            "health": 2375.0,
-            "attack": 285.0,
-            "spirit": 712.5,
-            "qiRecovery": 95.0,
-            "physicalResist": 95.0,
-            "magicResist": 95.0,
+            "health": 3420.0,
+            "attack": 410.4,
+            "spirit": 190.0,
+            "qiRecovery": 13.3,
+            "physicalResist": 26.276595,
+            "magicResist": 26.276595,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 237.5
+            "speed": 53.2
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -812,17 +812,17 @@
         "enemy": {
           "name": "青云剑宗历史投影",
           "stats": {
-            "health": 550.0,
-            "attack": 66.0,
-            "spirit": 165.0,
-            "qiRecovery": 22.0,
-            "physicalResist": 22.0,
-            "magicResist": 22.0,
+            "health": 660.0,
+            "attack": 79.2,
+            "spirit": 88.0,
+            "qiRecovery": 7.15,
+            "physicalResist": 13.75,
+            "magicResist": 13.75,
             "crit": 2.75,
             "accuracy": 49.5,
             "critResist": 1.1,
             "evade": 2.2,
-            "speed": 55.0
+            "speed": 26.4
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -847,17 +847,17 @@
         "enemy": {
           "name": "霸刀门历史投影",
           "stats": {
-            "health": 610.0,
-            "attack": 73.2,
-            "spirit": 183.0,
-            "qiRecovery": 24.4,
-            "physicalResist": 24.4,
-            "magicResist": 24.4,
+            "health": 732.0,
+            "attack": 87.84,
+            "spirit": 97.6,
+            "qiRecovery": 7.93,
+            "physicalResist": 15.25,
+            "magicResist": 15.25,
             "crit": 3.05,
             "accuracy": 54.9,
             "critResist": 1.22,
             "evade": 2.44,
-            "speed": 61.0
+            "speed": 29.28
           },
           "activeSkillIds": [
             "heavy_cut",
@@ -882,17 +882,17 @@
         "enemy": {
           "name": "御灵谷历史投影",
           "stats": {
-            "health": 670.0,
-            "attack": 80.4,
-            "spirit": 201.0,
-            "qiRecovery": 26.8,
-            "physicalResist": 26.8,
-            "magicResist": 26.8,
+            "health": 804.0,
+            "attack": 96.48,
+            "spirit": 107.2,
+            "qiRecovery": 8.71,
+            "physicalResist": 16.75,
+            "magicResist": 16.75,
             "crit": 3.35,
             "accuracy": 60.3,
             "critResist": 1.34,
             "evade": 2.68,
-            "speed": 67.0
+            "speed": 32.16
           },
           "activeSkillIds": [
             "spirit_bind",
@@ -917,17 +917,17 @@
         "enemy": {
           "name": "镇岳宗历史投影",
           "stats": {
-            "health": 730.0,
-            "attack": 87.6,
-            "spirit": 219.0,
-            "qiRecovery": 29.2,
-            "physicalResist": 29.2,
-            "magicResist": 29.2,
+            "health": 876.0,
+            "attack": 105.12,
+            "spirit": 116.8,
+            "qiRecovery": 9.49,
+            "physicalResist": 18.25,
+            "magicResist": 18.25,
             "crit": 3.65,
             "accuracy": 65.7,
             "critResist": 1.46,
             "evade": 2.92,
-            "speed": 73.0
+            "speed": 35.04
           },
           "activeSkillIds": [
             "mountain_guard",
@@ -952,17 +952,17 @@
         "enemy": {
           "name": "星罗阁历史投影",
           "stats": {
-            "health": 790.0,
-            "attack": 94.8,
-            "spirit": 237.0,
-            "qiRecovery": 31.6,
-            "physicalResist": 31.6,
-            "magicResist": 31.6,
+            "health": 948.0,
+            "attack": 113.76,
+            "spirit": 126.4,
+            "qiRecovery": 10.27,
+            "physicalResist": 19.75,
+            "magicResist": 19.75,
             "crit": 3.95,
             "accuracy": 71.1,
             "critResist": 1.58,
             "evade": 3.16,
-            "speed": 79.0
+            "speed": 37.92
           },
           "activeSkillIds": [
             "thunder",
@@ -987,17 +987,17 @@
         "enemy": {
           "name": "影月派历史投影",
           "stats": {
-            "health": 850.0,
-            "attack": 102.0,
-            "spirit": 255.0,
-            "qiRecovery": 34.0,
-            "physicalResist": 34.0,
-            "magicResist": 34.0,
+            "health": 1020.0,
+            "attack": 122.4,
+            "spirit": 136.0,
+            "qiRecovery": 11.05,
+            "physicalResist": 21.25,
+            "magicResist": 21.25,
             "crit": 4.25,
             "accuracy": 76.5,
             "critResist": 1.7,
             "evade": 3.4,
-            "speed": 85.0
+            "speed": 40.8
           },
           "activeSkillIds": [
             "swift_step",

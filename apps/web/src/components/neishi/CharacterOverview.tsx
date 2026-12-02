@@ -1,3 +1,4 @@
+import { AttributeNumber } from '../game/AttributeNumber';
 import { useId } from 'react';
 import {
   SKILL_CONFIG, CRAFTING_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getSkillConfig, getSkillCapacity,
@@ -37,7 +38,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
     const meta = SKILL_CONFIG.statMeta.find((entry) => entry.id === id)!;
     return <button key={id} type="button" data-ns-stat={id} data-selected={activeStat===id} title={`查看${meta.name}来源`}
       aria-label={`查看${meta.name}来源`} onClick={(e) => onStat(id, e.currentTarget)}>
-      <span>{meta.name}</span><NeishiNumber value={stats[id]} suffix={meta.percent ? '%' : ''} /><span aria-hidden="true">›</span>
+      <span>{meta.name}</span><AttributeNumber className="ns-number" value={stats[id]} suffix={meta.percent ? '%' : ''} /><span aria-hidden="true">›</span>
     </button>;
   };
   return <div className="ns-overview">

@@ -29,6 +29,7 @@ export * from './engine/commerce';
 export * from './engine/skillConfig';
 export * from './engine/skill';
 export * from './engine/stats';
+export * from './engine/attributeConfig';
 
 export * from './engine/combatEngine';
 

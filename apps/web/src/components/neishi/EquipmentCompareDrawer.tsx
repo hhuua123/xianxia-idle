@@ -1,9 +1,11 @@
+import { AttributeNumber } from '../game/AttributeNumber';
+import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState, type KeyboardEvent } from 'react';
 import { getGearConfig, getItemConfig, SKILL_CONFIG, unequipGear, type EquipmentSlot, type PlayerState } from '@xianxia/shared';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
 import { useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
-import { GearArt, GearName, ItemBase, NeishiDialog, NeishiNumber } from './NeishiPrimitives';
+import { GearArt, GearName, ItemBase, NeishiDialog } from './NeishiPrimitives';
 
 const equipmentError = (reason: string) => reason === 'enhancement_inherit_conflict'
   ? '新旧装备均已强化，无法继承'
@@ -54,7 +56,7 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
   };
   const after = current?.preview.after;
   const before = current?.preview.before;
-  const rows = SKILL_CONFIG.statMeta.filter(({id:key}) => expanded || (before && after && after[key] !== before[key]));
+  const rows = SKILL_CONFIG.statMeta.filter(({id:key}) => expanded || (before && after && Math.abs(after[key] - before[key]) > 1e-9));
   return <NeishiDialog title={`更换${slotName(slot)}`} subtitle={`来自纳戒 · ${slotName(slot)} ${options.length} 件`}
     className="ns-compare" close={close}>
     <div className="ns-compare-grid">
@@ -89,14 +91,20 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
           {current ? <>
             {current.entry.locked && current.preview.equip.ok && <span className="ns-subtle">锁定 · 可穿戴</span>}
             <div className="ns-compare-art"><GearArt entry={current.entry} /></div>
-            <div className="ns-gear-baselines"><p>当前装备本体 {equipped ? <ItemBase entry={equipped} /> : '无'}</p><p>候选装备本体 <ItemBase entry={current.entry} /></p></div>
+            <div className="ns-gear-baselines">
+              {equipped && <div>当前装备 <EquipmentAttributes itemId={equipped.itemId} level={equipped.enhanceLevel} /></div>}
+              <div>{current.preview.equip.ok ? '候选装备 · 换装后' : '候选装备'}
+                <EquipmentAttributes itemId={current.entry.itemId}
+                  level={current.preview.equip.ok ? current.preview.inheritedLevel : current.entry.enhanceLevel} />
+              </div>
+            </div>
             {before && after ? <>
               <h3>穿戴后角色面板</h3>
               <table><thead><tr><th>属性</th><th>当前</th><th>换后</th><th>变化</th></tr></thead>
                 <tbody>{rows.map(({id:key,name,percent}) => <tr key={key}><th scope="row">{name}</th>
-                  <td><NeishiNumber value={before[key]} suffix={percent ? '%' : ''} /></td>
-                  <td><NeishiNumber value={after[key]} suffix={percent ? '%' : ''} /></td>
-                  <td data-delta={Math.sign(after[key]-before[key])}>{after[key] === before[key] ? '不变' : <NeishiNumber value={after[key]-before[key]} signed suffix={percent ? ' 个百分点' : ''} />}</td></tr>)}</tbody>
+                  <td><AttributeNumber value={before[key]} suffix={percent ? '%' : ''} /></td>
+                  <td><AttributeNumber value={after[key]} suffix={percent ? '%' : ''} /></td>
+                  <td data-delta={Math.sign(after[key]-before[key])}>{Math.abs(after[key] - before[key]) <= 1e-9 ? '不变' : <AttributeNumber value={after[key]-before[key]} signed suffix={percent ? ' 个百分点' : ''} />}</td></tr>)}</tbody>
               </table>
               <button type="button" className="ns-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? '收起不变属性' : `其余 ${SKILL_CONFIG.statMeta.length-rows.length} 项不变 · 展开`}</button>
               {equipped && equipped.enhanceLevel > 0 && <p>新装备继承 +{current.preview.inheritedLevel}，旧装备归零为 +0 回到纳戒。</p>}

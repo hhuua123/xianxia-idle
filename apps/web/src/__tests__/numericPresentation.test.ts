@@ -111,7 +111,7 @@ it('在线回执仅成功动作触发演出，登录/恢复与拒绝纠偏不会
     port.apply(after, {
       state: after,
       version: 2,
-      serverNow: Date.now(),
+      attributeRulesVersion: 1 as const, serverNow: Date.now(),
       actionResults: [],
     });
     expect(listener).not.toHaveBeenCalled();
@@ -119,21 +119,21 @@ it('在线回执仅成功动作触发演出，登录/恢复与拒绝纠偏不会
     port.apply(after, {
       state: after,
       version: 3,
-      serverNow: Date.now(),
+      attributeRulesVersion: 1 as const, serverNow: Date.now(),
       actionResults: [{ kind: 'mid-stage' }],
     });
     expect(listener).toHaveBeenCalledTimes(1);
     port.apply(after, {
       state: after,
       version: 4,
-      serverNow: Date.now(),
+      attributeRulesVersion: 1 as const, serverNow: Date.now(),
       actionResults: [],
     });
     expect(listener).toHaveBeenCalledTimes(1);
     const modern = g.migrateCultivationV3(after, 0);
     const eventResponse = {
       state: modern,
-      serverNow: Date.now(),
+      attributeRulesVersion: 1 as const, serverNow: Date.now(),
       actionResults: [
         { kind: 'realm-tribulation', success: false, consumedCultivationMicro: 1 },
       ],

@@ -124,13 +124,14 @@ export function validateCommerceFile(value: unknown) {
     const stats = Object.fromEntries(
       COMBAT_STAT_IDS.map((key) => [
         key,
-        integer(
-          rawStats[key],
-          key,
-          key === 'health' || key === 'attack' || key === 'spirit' || key === 'speed'
-            ? 1
-            : 0,
-        ),
+        (() => {
+          const value = rawStats[key];
+          const min = ['health', 'attack', 'spirit', 'speed'].includes(key) ? 1 : 0;
+          if (typeof value !== 'number' || !Number.isFinite(value) || value < min ||
+              value > 1e9 || value !== Math.round(value * 1e6) / 1e6)
+            return fail(`${key} 需为至多六位小数的有效属性`);
+          return value;
+        })(),
       ]),
     ) as unknown as CombatStats;
     const activeSkillIds = expectArray(row.activeSkillIds, '甲人招式', fail).map((v) =>

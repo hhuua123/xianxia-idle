@@ -124,17 +124,17 @@
         "benchmark": "练气巅峰",
         "avatar": "/assets/npc/golem_wood.webp",
         "stats": {
-          "health": 620,
-          "attack": 76,
-          "spirit": 159,
-          "qiRecovery": 21,
-          "physicalResist": 26,
-          "magicResist": 19,
+          "health": 763.777523,
+          "attack": 93.624341,
+          "spirit": 144.708791,
+          "qiRecovery": 13.1098,
+          "physicalResist": 28.345136,
+          "magicResist": 20.713753,
           "crit": 6,
           "accuracy": 91,
           "critResist": 3,
           "evade": 5,
-          "speed": 50
+          "speed": 43.432578
         },
         "activeSkillIds": [
           "cloud_strike",
@@ -199,17 +199,17 @@
         "benchmark": "筑基后期",
         "avatar": "/assets/npc/golem_iron.webp",
         "stats": {
-          "health": 1560,
-          "attack": 174,
-          "spirit": 410,
-          "qiRecovery": 55,
-          "physicalResist": 75,
-          "magicResist": 57,
+          "health": 2306.115357,
+          "attack": 257.220559,
+          "spirit": 193.345404,
+          "qiRecovery": 14.842948,
+          "physicalResist": 39.731527,
+          "magicResist": 30.19596,
           "crit": 7,
           "accuracy": 93,
           "critResist": 5,
           "evade": 6,
-          "speed": 126
+          "speed": 51.909071
         },
         "activeSkillIds": [
           "heavy_cut",
@@ -275,17 +275,17 @@
         "benchmark": "金丹后期",
         "avatar": "/assets/npc/golem_copper.webp",
         "stats": {
-          "health": 3900,
-          "attack": 446,
-          "spirit": 1000,
-          "qiRecovery": 136,
-          "physicalResist": 156,
-          "magicResist": 139,
+          "health": 6979.987797,
+          "attack": 798.224245,
+          "spirit": 231.987692,
+          "qiRecovery": 15.786654,
+          "physicalResist": 35.594317,
+          "magicResist": 31.71545,
           "crit": 9,
           "accuracy": 94,
           "critResist": 6,
           "evade": 7,
-          "speed": 320
+          "speed": 61.057766
         },
         "activeSkillIds": [
           "thunder",
@@ -358,17 +358,17 @@
         "benchmark": "元婴巅峰",
         "avatar": "/assets/npc/golem_silver.webp",
         "stats": {
-          "health": 9780,
-          "attack": 1110,
-          "spirit": 2650,
-          "qiRecovery": 312,
-          "physicalResist": 370,
-          "magicResist": 347,
+          "health": 41942.036941,
+          "attack": 4760.292536,
+          "spirit": 306.140823,
+          "qiRecovery": 15.361144,
+          "physicalResist": 33.913038,
+          "magicResist": 31.80493,
           "crit": 12,
           "accuracy": 96,
           "critResist": 8,
           "evade": 8,
-          "speed": 825
+          "speed": 73.361266
         },
         "activeSkillIds": [
           "heavy_cut",

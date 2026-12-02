@@ -1,4 +1,4 @@
-import { formatGameNumber } from '../../utils/formatNumber';
+import { AttributeNumber, exactAttribute, formatAttribute } from '../game/AttributeNumber';
 import { GameNumber } from '../game/GameNumber';
 import { useRef, useState } from 'react';
 import {
@@ -47,8 +47,8 @@ function skillEffects(skill: SkillDef) {
         ? [
             {
               name,
-              value: `+${percent ? fmtInt(skill.statBonuses[id]!) : formatGameNumber(skill.statBonuses[id]!)}${percent ? '%' : ''}`,
-              exact: `+${fmtInt(skill.statBonuses[id]!)}${percent ? '%' : ''}`,
+              value: `+${formatAttribute(skill.statBonuses[id]!)}${percent ? ' 个百分点' : ''}`,
+              exact: `+${exactAttribute(skill.statBonuses[id]!)}${percent ? ' 个百分点' : ''}`,
             },
           ]
         : [],
@@ -115,8 +115,8 @@ export function GongfaLoadout({
     daoCodex: [],
   });
   const bonuses = SKILL_CONFIG.statMeta.flatMap(({ id, name, percent }) => {
-    const delta = Math.floor(fullStats[id]) - Math.floor(baseStats[id]);
-    return delta > 0 ? [{ name, delta, percent }] : [];
+    const delta = fullStats[id] - baseStats[id];
+    return delta > 1e-9 ? [{ name, delta, percent }] : [];
   });
   const comparison = selected && (
     <dl className="gongfa-effects">
@@ -431,11 +431,7 @@ export function GongfaLoadout({
                 <div key={name}>
                   <dt>{name}</dt>
                   <dd>
-                    {percent ? (
-                      `+${fmtInt(delta)}%`
-                    ) : (
-                      <GameNumber value={delta} prefix="+" />
-                    )}
+                    <AttributeNumber value={delta} signed suffix={percent ? ' 个百分点' : ''} />
                   </dd>
                 </div>
               ))}
