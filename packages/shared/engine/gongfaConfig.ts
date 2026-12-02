@@ -55,6 +55,12 @@ const effectFields = {
 
 export type GongfaEffectKind = keyof typeof effectFields;
 type EffectValue = (typeof effectFields)[GongfaEffectKind][number];
+export const GONGFA_CONDITIONS = deepFreeze({
+  target_hp_pct_lte_40_before_cast: { sample: 'before_cast', targetHpPp: 40 },
+  target_has_physical_resist_down: { sample: 'before_damage', channel: 'physical' },
+} as const);
+
+const markConsumer = 'caster_primary_including_basic_only_companion_never_consumes';
 export interface GongfaEffect {
   kind: GongfaEffectKind;
   event: EffectEvent;
@@ -76,8 +82,8 @@ export interface GongfaEffect {
   cleanseCount?: number;
   opportunities?: number[];
   damageChannel?: 'physical';
-  consumer?: string;
-  predicate?: 'target_has_physical_resist_down' | 'target_hp_pct_lte_40_before_cast';
+  consumer?: typeof markConsumer;
+  predicate?: keyof typeof GONGFA_CONDITIONS;
 }
 export interface GongfaLevel {
   level: number;
@@ -106,6 +112,7 @@ export interface GongfaDefinition {
   sectName: string;
   category: GongfaCategory;
   manualTier: ManualTier;
+  rank: ManualTier;
   artId: string;
   manualItemId: string;
   realmGrade: null;
@@ -138,14 +145,69 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const validNumber = (n: unknown): n is number =>
   typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1e7;
 
+const effectRequirements = {
+  spirit_refund_on_hit: ['self'],
+  next_accuracy: ['self', 'windowOwnOpportunities', 'charges'],
+  resist_down: ['enemy', 'channels', 'durationTargetOpportunities'],
+  attack_up: ['self', 'durationOwnOpportunities'],
+  conditional_damage: ['self', 'predicate'],
+  penetration: ['enemy', 'channels'],
+  attack_down: ['enemy', 'durationTargetOpportunities'],
+  life_steal: ['self', 'battleHealCapPctMaxHp'],
+  spirit_mark: ['enemy', 'windowTargetOpportunities', 'charges', 'consumer'],
+  resist_up: ['self', 'channels', 'durationOwnOpportunities'],
+  outgoing_damage_down: ['enemy', 'windowTargetOpportunities', 'charges'],
+  shield_on_hit: ['self', 'shieldLifetimeEnemyOpportunities', 'battleShieldGeneratedCapPctMaxHp'],
+  cast_accuracy: ['self'],
+  next_crit: ['self', 'windowOwnOpportunities', 'charges'],
+  accuracy_down: ['enemy', 'durationTargetOpportunities'],
+  evade_down: ['enemy', 'durationTargetOpportunities'],
+  crit_resist_down: ['enemy', 'durationTargetOpportunities'],
+  evade_up: ['self', 'durationOwnOpportunities'],
+  start_shield: ['self', 'uses'],
+  opening_reduction: ['self', 'channels', 'charges'],
+  crit_extra_reduction: ['self', 'channels'],
+  cleanse_start: ['self', 'cleanseCount', 'icd', 'uses'],
+  threshold_shield: ['self', 'thresholdHpPp', 'uses'],
+  opening_heal: ['self', 'opportunities', 'uses'],
+  constant_reduction: ['self', 'channels'],
+  reflect: ['enemy', 'icd', 'damageChannel', 'enemyMaxHpCapPp'],
+  mana_on_damage: ['self', 'icd', 'uses'],
+  mana_condition_reduction: ['self', 'channels', 'thresholdSpiritPp'],
+  constant_evade: ['self'],
+  shield_on_evade: ['self', 'icd', 'uses', 'shieldLifetimeEnemyOpportunities'],
+  cleanse_on_evade: ['self', 'cleanseCount', 'icd', 'uses'],
+} as const satisfies Record<GongfaEffectKind, readonly [GongfaEffect['target'], ...(keyof GongfaEffect)[]]>;
+
+function validEffectParameter(effect: GongfaEffect, key: keyof GongfaEffect): boolean {
+  const value: unknown = effect[key];
+  switch (key) {
+    case 'channels':
+      return Array.isArray(value) && value.length > 0 && new Set(value).size === value.length &&
+        value.every((channel) => channel === 'physical' || channel === 'magic');
+    case 'opportunities':
+      return Array.isArray(value) && value.length > 0 && value.length === effect.uses &&
+        value.every((n, i) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 1 && n <= 30 &&
+          (i === 0 || n > value[i - 1]));
+    case 'predicate': return typeof value === 'string' && Object.hasOwn(GONGFA_CONDITIONS, value);
+    case 'consumer': return value === markConsumer;
+    case 'damageChannel': return value === 'physical';
+    case 'cleanseCount': return value === 1;
+    default:
+      return typeof value === 'number' && Number.isSafeInteger(value) &&
+        value >= 1 && value <= (key.endsWith('Pp') || key.includes('Pct') ? 100 : 30);
+  }
+}
+
 export function validateGongfaCatalog(input: unknown) {
-  const { skills } = input as { skills: GongfaDefinition[] };
+  const skills = (input as { skills?: GongfaDefinition[] } | null)?.skills;
   const fail = (id: string, field: string): never => {
     throw new Error(`[gongfa] ${id}: invalid ${field}`);
   };
   if (!Array.isArray(skills) || skills.length !== rules.scope.independentSkills ||
+      skills.some((skill) => !skill || typeof skill !== 'object') ||
       new Set(skills.map((s) => s.id)).size !== skills.length)
-    fail('catalog', 'skill count or duplicate id');
+    return fail('catalog', 'skill count or duplicate id');
 
   for (const sect of ['common', ...SECT_IDS]) {
     const group = skills.filter((skill) => skill.sectId === sect);
@@ -158,6 +220,8 @@ export function validateGongfaCatalog(input: unknown) {
   }
   for (const skill of skills) {
     const { id, category, manualTier, sectId, forms, evolution, acquisition } = skill;
+    if (!Object.hasOwn(rules.tiers, manualTier) || skill.rank !== manualTier)
+      fail(id, 'rank/manualTier');
     const evolved = category !== 'origin' && manualTier === 'blue';
     const route = sectId === 'common' ? 'initial_character_grant'
       : (category === 'origin' ? manualTier === 'green' : manualTier === 'white')
@@ -187,15 +251,19 @@ export function validateGongfaCatalog(input: unknown) {
           !Number.isSafeInteger(form.spiritCost) || !form.spiritCost || form.spiritCost < 0 ||
           !Number.isSafeInteger(form.cooldown) || !form.cooldown || form.cooldown < 1))
         fail(id, 'attack parameters');
-      const signature = effect && effectFields[effect.kind];
-      if (effect && (!signature || effect.event !== signature[0] ||
-          !['self', 'enemy'].includes(effect.target) ||
-          (category === 'attack') !== ['after_hit', 'before_damage', 'before_hit_test', 'after_primary_hp_damage_dealt'].includes(effect.event) ||
-          (effect.channels && (!effect.channels.length || new Set(effect.channels).size !== effect.channels.length ||
-            effect.channels.some((channel) => channel !== 'physical' && channel !== 'magic'))) ||
-          Object.entries(effect).some(([key, value]) => typeof value === 'number' &&
-            (!Number.isSafeInteger(value) || value < 1 || value > (key.endsWith('Pp') || key.includes('Pct') ? 100 : 30)))))
-        fail(id, 'effect');
+      const signature = effect && Object.hasOwn(effectFields, effect.kind) ? effectFields[effect.kind] : undefined;
+      if (effect !== undefined) {
+        if (!signature || !effect || effect.event !== signature[0] ||
+            (category === 'attack') !== ['after_hit', 'before_damage', 'before_hit_test', 'after_primary_hp_damage_dealt'].includes(effect.event))
+          fail(id, 'effect kind or event');
+        const [target, ...parameters] = effectRequirements[effect.kind];
+        if (effect.target !== target) fail(id, `effect ${effect.kind}.target`);
+        for (const parameter of parameters)
+          if (!Object.hasOwn(effect, parameter) || !validEffectParameter(effect, parameter))
+            fail(id, `effect ${effect.kind}.${parameter}`);
+        if (Object.keys(effect).length !== parameters.length + 3)
+          fail(id, `effect ${effect.kind} unexpected fields`);
+      }
       for (const [i, row] of form.levels.entries()) {
         const reference = growth.grades[form.tier].levels[i];
         const flat = Object.keys(row.flatStats ?? {});
@@ -217,10 +285,10 @@ export function validateGongfaCatalog(input: unknown) {
         if (category === 'defense' && (flat.some((key) => key !== 'physicalResist' && key !== 'magicResist') ||
             Math.abs((row.flatStats.physicalResist ?? 0) + (row.flatStats.magicResist ?? 0) - reference.defenseTotalResist) > 0.0000011))
           fail(id, 'defense budget');
-        if (signature && (!row.effectValues ||
+        if (signature ? (!row.effectValues ||
             !same(Object.keys(row.effectValues).sort(), signature.slice(1).sort()) ||
             !Object.values(row.effectValues).every(validNumber) ||
-            (row.effectValues.chancePp ?? 0) > 100))
+            (row.effectValues.chancePp ?? 0) > 100) : row.effectValues !== undefined)
           fail(id, 'effect values');
       }
     }

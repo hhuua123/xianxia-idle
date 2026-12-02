@@ -24,7 +24,7 @@ const main = (page: Page) =>
   page.getByRole('navigation', { name: '主导航' }).filter({ visible: true });
 async function saved(page: Page): Promise<PlayerState> {
   return page.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player,
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player,
   );
 }
 function ready() {

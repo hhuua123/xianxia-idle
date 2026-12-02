@@ -10,6 +10,7 @@ import { PrismaStorage } from '../src/services/prismaStorage';
 import { RedisSyncLock } from '../src/services/redisLock';
 import { initialSave, SyncService } from '../src/services/sync';
 import legacyGongfaFixtures from '../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
+import preSectDutyFixture from '../../../packages/shared/tests/fixtures/gongfa/pre-sect-duty-save.json';
 
 /** Explicit test URLs only. Each run migrates and drops its own random schema. */
 async function main() {
@@ -377,6 +378,65 @@ async function main() {
     assert.equal(finalGongfa.nonce, archived.nonce + 1n);
     assert.equal(await db.gongfaMigration.count({where:{userId:oldPlayer.id}}),1);
     console.log('PASS PostgreSQL gongfa preflight, full-pool 20960 credit, rollback, migration race and no double-spend');
+
+    const createFixture = async (name: string, state: unknown) => {
+      const user = (await storage.createUser(name, 'unused-test-hash', { ...initialSave(now), state: state as g.PlayerState }))!;
+      keys.add(`lock:sync:${user.id}`);
+      const authorization = `Bearer ${app.jwt.sign({ sub: user.id, iss: 'xianxia-idle' })}`;
+      return {
+        ...user,
+        send: (actions: unknown[] = []) => app.inject({
+          method: 'POST', url: '/api/sync/gongfa-v1', headers: { authorization },
+          payload: { ...newRequest, baseVersion: 1, actions },
+        }),
+      };
+    };
+    const preduty = await createFixture('pre_duty_gongfa', preSectDutyFixture);
+    const predutyBefore = await storage.getSave(preduty.id);
+    assert.equal((await preduty.send()).statusCode, 200);
+    const predutyAfter = await storage.getSave(preduty.id);
+    assert.equal(predutyAfter.version, 2);
+    assert.equal(predutyAfter.state.skillSystemVersion, g.SKILL_SYSTEM_VERSION);
+    assert.equal(predutyAfter.state.sect.activeDuty, null);
+    assert.deepEqual(predutyAfter.state.sect.dutyHistory, []);
+    assert.deepEqual(predutyAfter.state.commerce, g.createInitialCommerce());
+    const predutyReceipt = await db.gongfaMigration.findFirstOrThrow({ where: { userId: preduty.id } });
+    assert.deepEqual(predutyReceipt.backupJson, {
+      state: predutyBefore.state, version: predutyBefore.version, lastSyncAt: predutyBefore.lastSyncAt,
+      pendingMs: predutyBefore.pendingMs, sourceSnapshotHash: predutyReceipt.sourceSnapshotHash,
+    });
+    assert.equal(await db.antiCheatFlag.count({ where: { userId: preduty.id } }), 0);
+
+    const { rawOre: _missingOre, ...incompleteResources } = originalGongfa.state.resources;
+    const { activeDuty: _missingDuty, ...incompleteSect } = historical.sect;
+    const { dutyHistory: _missingHistory, ...noDuties } = incompleteSect;
+    const { commerce: _missingCommerce, ...obsoleteV3 } = originalGongfa.state;
+    const invalidCultivationReceipt = structuredClone(finalGongfa.state);
+    Reflect.deleteProperty(invalidCultivationReceipt.cultivationV3!.migration, 'originSkillLevel');
+    const corrupted = [
+      { ...originalGongfa.state, resources: incompleteResources },
+      { ...originalGongfa.state, resources: { ...originalGongfa.state.resources, rawOre: -1 } },
+      { ...historical, sect: incompleteSect },
+      { ...historical, sect: noDuties },
+      obsoleteV3,
+      { ...finalGongfa.state, resources: incompleteResources },
+      { ...finalGongfa.state, caveFacilityLevels: { ...finalGongfa.state.caveFacilityLevels, vein: 0 } },
+      invalidCultivationReceipt,
+    ];
+    for (const [index, state] of corrupted.entries()) {
+      const invalid = await createFixture(`corrupt_gongfa_${index}`, state);
+      const before = await storage.getSave(invalid.id);
+      assert.equal((await invalid.send()).statusCode, 503, `corrupt fixture ${index}`);
+      assert.equal((await invalid.send([{ kind: 'not_a_valid_action' }])).statusCode, 503);
+      assert.deepEqual(await storage.getSave(invalid.id), before);
+      assert.equal(await db.gongfaMigration.count({ where: { userId: invalid.id } }), 0);
+      assert.equal(await db.cultivationMigration.count({ where: { userId: invalid.id } }), 0);
+      assert.equal(await db.cultivationRulesMigration.count({ where: { userId: invalid.id } }), 0);
+      assert.equal(await db.antiCheatFlag.count({ where: { userId: invalid.id } }), 0);
+      assert.equal(await db.actionLog.count({ where: { userId: invalid.id } }), 0);
+      assert.equal(await db.saveSnapshot.count({ where: { userId: invalid.id } }), 0);
+    }
+    console.log('PASS PostgreSQL pre-duty migration preserves unmodified raw backup; eight corrupted old/current fixtures reject with zero writes or flags');
 
   } finally {
     await app.close();

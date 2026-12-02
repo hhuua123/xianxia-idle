@@ -23,7 +23,7 @@ const main = (page: Page) =>
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true });
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player);
 }
 async function seed(page: Page) {
   let p = createInitialPlayerState();

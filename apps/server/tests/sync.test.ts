@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import * as g from '@xianxia/shared';
 import { buildApp } from '../src/app';
 import { initialSave, privateActionSeed, SyncService } from '../src/services/sync';
-import { MemoryStorage, MemoryLock } from './memory';
+import { beforeGongfa, MemoryStorage, MemoryLock } from './memory';
 let db: MemoryStorage,
   locks: MemoryLock,
   app: FastifyInstance,
@@ -332,12 +332,12 @@ it('称号白名单服务端重放：未解锁原子拒绝，解锁后切换且�
 
 it('T4.4：服务端旧存档原子迁移，4秒不发修为，第5秒整轮入账且重试不重复迁移', async () => {
   const record = db.saves.get(userId)!;
-  const legacy = JSON.parse(JSON.stringify(record.state));
-  delete legacy.numericVersion;
-  delete legacy.cultivationRoundProgressSec;
-  delete legacy.cultivationRoundWork;
-  legacy.realm.cultivationMicro = g.CULTIVATION_MICROS_PER_POINT;
-  legacy.resources.spiritStone = g.unitsToMicros(12.75);
+  const legacy = beforeGongfa(record.state);
+  Reflect.deleteProperty(legacy, 'numericVersion');
+  Reflect.deleteProperty(legacy, 'cultivationRoundProgressSec');
+  Reflect.deleteProperty(legacy, 'cultivationRoundWork');
+  legacy.realm = { ...legacy.realm, cultivationMicro: g.CULTIVATION_MICROS_PER_POINT };
+  legacy.resources = { ...legacy.resources, spiritStone: g.unitsToMicros(12.75) };
   record.state = legacy;
   now += 4000;
   const first = await sync({ baseVersion: 1, actions: [] });
@@ -416,6 +416,7 @@ it.each([
 
 it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并原子回放合法行程', async () => {
   const save = await db.getSave(userId);
+  save.state = beforeGongfa(save.state);
   save.state.realm.realmId = 'qi';
   save.state.realm.periodIndex = 1;
   save.state.lifespan.base = g.getRealmConfig('qi').baseLifespan;
@@ -425,25 +426,31 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
     claimedMilestones: [15, 30],
   };
   Reflect.deleteProperty(save.state.mapProgress, 'currentMapNodeId');
+  Reflect.deleteProperty(save.state.mapProgress, 'dailyRunsByRealm');
+  Reflect.deleteProperty(save.state.mapProgress, 'visitedRealmIds');
+  Reflect.deleteProperty(save.state.sect, 'activeDuty');
+  Reflect.deleteProperty(save.state.sect, 'dutyHistory');
+  Reflect.deleteProperty(save.state, 'commerce');
   const legacy = ['qingshilin', 'baiyushan', 'zixiaodi', 'moyingu', 'jieyuan'];
   for (const id of Object.keys(save.state.mapProgress.realms)) {
     if (!legacy.includes(id)) Reflect.deleteProperty(save.state.mapProgress.realms, id);
   }
   db.saves.set(userId, save);
+  expect((await sync({ baseVersion: 1, actions: [] })).statusCode).toBe(200);
   for (const command of [
     { type: 'travel', nodeId: 'baiyushan' },
     { type: 'travel', nodeId: 'tianqueyixu' },
     { type: 'explore', realmId: 'qingshilin' },
   ]) {
-    const denied = await sync({ baseVersion: 1, actions: [{ kind: 'map', command }] });
+    const denied = await sync({ baseVersion: 2, actions: [{ kind: 'map', command }] });
     expect(denied.statusCode).toBe(422);
     expect(denied.json().state.mapProgress.currentMapNodeId).toBe('tianchuan_city');
     expect(Object.keys(denied.json().state.mapProgress.realms)).toHaveLength(11);
-    expect((await db.getSave(userId)).version).toBe(1);
+    expect((await db.getSave(userId)).version).toBe(2);
   }
 
   const reply = await sync({
-    baseVersion: 1,
+    baseVersion: 2,
     actions: [
       { kind: 'map', command: { type: 'travel', nodeId: 'qingshilin' } },
       { kind: 'map', command: { type: 'explore', realmId: 'qingshilin' } },
@@ -452,7 +459,7 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
   expect(reply.statusCode).toBe(200);
   expect(reply.body).not.toContain(save.rngSeed);
   const saved = await db.getSave(userId);
-  expect(saved.version).toBe(2);
+  expect(saved.version).toBe(3);
   expect(saved.state.mapProgress.currentMapNodeId).toBe('qingshilin');
   expect(saved.state.mapProgress.realms.qingshilin.exploration).toBe(31);
   expect(saved.state.mapProgress.realms.qingshilin.claimedMilestones).toEqual([15, 30]);

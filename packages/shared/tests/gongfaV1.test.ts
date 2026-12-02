@@ -7,7 +7,7 @@ import {
   upgradeSkill, validLoadoutState, validLegacyGongfaSnapshot, validInventoryState, getGongfaOfferQuote,
   buyTianchuanFairItem, buyCityItem, unitsToMicros, buyWandererTrade, MAP_CONFIG, CYCLE_CONFIG, getGongfaSource,
   canEquipGongfa, getBatchSalePlan, grantGongfa, keyedUniform, type BattleSeed, type CombatRuleHook,
-  type CombatUnit, type ManualTier, type PlayerState, type RealmId,
+  validateGongfaCatalog, type CombatUnit, type ManualTier, type PlayerState, type RealmId,
 } from '../index';
 import source from '../config/gongfa/gongfa_catalog_v1.json';
 import legacySaves from './fixtures/gongfa/legacy-saves.json';
@@ -39,6 +39,34 @@ it('publication has 63 books, 81 forms and 639 exact runtime rows, each at its o
     expect(getGongfaLevel(id, tier, 0)).toBeUndefined();
     expect(getGongfaLevel(id, tier, form.maxLevel + 1)).toBeUndefined();
   }
+});
+
+it.each([
+  ['gf_qingyun_attack_green', 'durationTargetOpportunities', undefined],
+  ['gf_qingyun_attack_green', 'durationTargetOpportunities', '2'],
+  ['gf_qingyun_attack_green', 'target', 'self'],
+  ['gf_qingyun_attack_green', 'channels', ['physical', 'physical']],
+  ['gf_badao_attack_blue_b', 'predicate', undefined],
+  ['gf_badao_attack_blue_b', 'predicate', 'typo'],
+  ['gf_yuling_attack_blue_a', 'battleHealCapPctMaxHp', undefined],
+  ['gf_yuling_attack_blue_b', 'consumer', 'any_hit'],
+  ['gf_yuling_defense_white', 'opportunities', [2, 6, 4]],
+  ['gf_qingyun_defense_blue', 'cleanseCount', 2],
+] as const)('rejects malformed config for %s / %s at load', (id, field, value) => {
+  const unsafe = structuredClone(source);
+  const book = unsafe.skills.find((skill) => skill.id === id)!;
+  for (const form of book.forms) {
+    if (!('effect' in form) || !form.effect) throw new Error(`Missing fixture effect for ${id}`);
+    if (value === undefined) Reflect.deleteProperty(form.effect!, field);
+    else Reflect.set(form.effect!, field, value);
+  }
+  expect(() => validateGongfaCatalog(unsafe)).toThrow(new RegExp(`${id}.*${field}`));
+});
+
+it.each(['green', 'bogus', undefined])('checks source rank %s against manualTier', (rank) => {
+  const unsafe = structuredClone(source);
+  Reflect.set(unsafe.skills[0], 'rank', rank);
+  expect(() => validateGongfaCatalog(unsafe)).toThrow(/gf_common_origin.*rank\/manualTier/);
 });
 
 describe('evolution and stat sources', () => {
@@ -332,5 +360,109 @@ describe('production battle scheduling, effects and companions', () => {
     const heal = fox.logs.findIndex((log) => log.origin === 'companion');
     expect(fox.logs[heal].round).toBe(3);
     expect(fox.logs[heal].player.health - fox.logs[heal-1].player.health).toBe(120);
+  });
+  it('rounds only proposed healing before applying exact missing HP and source caps', () => {
+    const p = fighter('player', true), e = fighter('enemy');
+    p.stats.health = 105;
+    p.health = 60;
+    p.stats.attack = 500;
+    p.skills = [cast('gf_yuling_attack_blue_a', 'blue')];
+    e.stats.health = e.health = 100000;
+    e.stats.attack = 2;
+    const amounts = (health: number) => play({ ...p, health }, e, { keyLow: 1004, keyHigh: 685851 })
+      .logs.filter((log) => log.actor === p.id && log.kind === 'recover' && log.text.startsWith('恢复生命'))
+      .map((log) => Number(log.text.slice('恢复生命 '.length, -1)));
+    const heals = amounts(60);
+    expect(heals[0]).toBeCloseTo(1.575, 10);
+    expect(heals.every((heal) => heal <= 1.575)).toBe(true);
+    expect(heals.reduce((total, heal) => total + heal, 0)).toBeCloseTo(12.6, 10);
+    expect(amounts(104.625)[0]).toBe(0.375);
+  });
+
+  it('applies damage conditions using pre-cast HP or existing physical resistance down', () => {
+    const p = fighter('player', true), e = fighter('enemy');
+    e.health = 400;
+    e.stats.health = 1000;
+    const fixed: CombatRuleHook = { id: 'fixed-hit', onBattleStart(ctx) { ctx.random = () => .2; } };
+    const firstHit = (hooks: CombatRuleHook[] = []) => play(p, e, seed, [fixed, ...hooks]).logs
+      .find((log) => log.actor === p.id && log.kind === 'damage')!;
+    p.skills = [cast('gf_badao_attack_blue_b', 'blue')];
+    const base = p.stats.attack * getGongfaLevel(p.skills[0].skillId, 'blue', 1)!.row.damageCoefficient!;
+    expect(firstHit().enemy.health).toBe(400 - Math.round(base * 1.12));
+    e.health = 401;
+    expect(firstHit([{
+      id: 'change-at-cast', onBeforeSkillCast(ctx, actor) { if (actor.id === p.id) ctx.enemy.health = 400; },
+    }]).enemy.health).toBe(400 - Math.round(base));
+
+    p.skills = [cast('gf_qingyun_attack_blue_b', 'blue')];
+    const normal = firstHit().enemy.health;
+    e.buffs = [{ id: 'armorBreak', remainingTurns: 2, appliedTurn: 0 }];
+    expect(firstHit().enemy.health).toBeLessThan(normal);
+  });
+
+  it('counts target opportunities at application, during action and after expiration', () => {
+    const p = fighter('player', true), e = fighter('enemy');
+    p.skills = [cast('gf_yuling_attack_white', 'white')];
+    const battle = play(p, e, seed, [{
+      id: 'single-status',
+      onBattleStart(ctx) { ctx.random = () => .2; },
+      onAfterDamage(_ctx, actor) { if (actor.id === p.id) actor.skills = []; },
+    }]);
+    const targetLogs = (round: number) => battle.logs.filter((log) => log.actor === e.id && log.round === round);
+    const status = (log: (typeof battle.logs)[number]) =>
+      log.enemy.gongfa?.statuses.find(({ kind }) => kind === 'attack_down');
+    const applied = battle.logs.find((log) => log.text.includes('获得攻击降低'))!;
+    expect(applied.enemy.gongfa).toMatchObject({ phase: 'between', opportunity: 0 });
+    expect(status(applied)?.remaining).toBe(2);
+    expect(targetLogs(1)[0].enemy.gongfa?.phase).toBe('acting');
+    expect(status(targetLogs(1)[0])?.remaining).toBe(2);
+    expect(status(targetLogs(1).at(-1)!)?.remaining).toBe(1);
+    expect(status(targetLogs(2)[0])?.remaining).toBe(1);
+    expect(status(targetLogs(2).at(-1)!)).toBeUndefined();
+  });
+
+  it.each([
+    ['gf_qingyun_attack_white', 'white', 'next_accuracy'],
+    ['gf_xingluo_attack_blue_a', 'blue', 'next_crit'],
+  ] as const)('clears %s from the miss frame when the charge is consumed', (id, tier, kind) => {
+    const p = fighter('player', true), e = fighter('enemy');
+    p.skills = [cast(id, tier)];
+    const battle = play(p, e, seed, [{
+      id: 'miss-on-second-action',
+      onTurnStart(ctx, actor) { ctx.random = () => actor.id === p.id && ctx.turn === 2 ? .999 : .2; },
+    }]);
+    const status = (log: (typeof battle.logs)[number]) =>
+      log.player.gongfa?.statuses.find((entry) => entry.kind === kind);
+    expect(status(battle.logs.find((log) => log.round === 1 && !!status(log))!)).toMatchObject({ remaining: 3, charges: 1 });
+    const miss = battle.logs.find((log) => log.round === 2 && log.actor === p.id && log.kind === 'miss')!;
+    expect(miss.skillName).toBe(SKILL_CONFIG.basicAttack.name);
+    expect(status(miss)).toBeUndefined();
+  });
+
+  it('logs only applicable mitigation sources with one aggregate per damage channel', () => {
+    const p = fighter('player', true), e = fighter('enemy', true);
+    p.skills = [cast('gf_qingyun_attack_blue_a', 'blue')];
+    p.stats.crit = 100;
+    e.defenses = [cast('gf_qingyun_defense_green', 'green')];
+    const fixed: CombatRuleHook = { id: 'fixed-crit', onBattleStart(ctx) { ctx.random = () => .2; } };
+    const critical = play(p, e, seed, [fixed]).logs.filter((log) => log.round === 1);
+    const extra = critical.filter((log) => log.mitigation?.kind === 'critical_extra');
+    expect(extra).toHaveLength(1);
+    expect(extra[0]).toMatchObject({ skillName: '云篆定神障', mitigation: {
+      channel: 'magic', totalPct: 12, sources: [{ skillId: 'gf_qingyun_defense_green', name: '云篆定神障', pct: 12 }],
+    } });
+    expect(critical.find((log) => log.kind === 'critical')?.enemy.health).toBe(30000 - 275);
+    e.defenses.push(cast('gf_badao_defense_green', 'green'));
+    const mixed = play(p, e, seed, [fixed]).logs
+      .filter((log) => log.round === 1 && log.mitigation?.kind === 'critical_extra');
+    expect(mixed.map((log) => [log.mitigation?.channel, log.skillName]))
+      .toEqual([['physical', '赤炉护魄经'], ['magic', '云篆定神障']]);
+
+    e.defenses = [cast('gf_xingluo_defense_blue', 'purple', 9), cast('gf_xingluo_defense_white', 'white', 3)];
+    const incoming = play(p, e, seed, [fixed]).logs.filter((log) => log.round === 1 && log.mitigation?.kind === 'incoming');
+    expect(incoming.map((log) => [log.mitigation?.channel, log.mitigation?.totalPct, log.mitigation?.sources.length]))
+      .toEqual([['physical', 14, 1], ['magic', 22, 2]]);
+    expect(incoming[1].skillName).toContain('太微垣界法');
+    expect(incoming[1].skillName).toContain('星纱护识诀');
   });
 });

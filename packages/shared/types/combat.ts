@@ -1,6 +1,6 @@
 import type { CompanionState } from './growth';
 import type { RealmId, SectId } from './player';
-import type { GongfaEffectKind, ManualTier } from '../engine/gongfaConfig';
+import type { DamageChannel, GongfaEffectKind, ManualTier } from '../engine/gongfaConfig';
 export const COMBAT_STAT_IDS = [
   'health',
   'attack',
@@ -88,6 +88,7 @@ export interface UnitSnapshot {
   buffs: CombatBuff[];
   gongfa?: {
     opportunity: number;
+    phase?: 'acting' | 'between';
     cooldowns: Record<string, number>;
     statuses: { kind: GongfaEffectKind; sourceSkillId: string; remaining: number; charges?: number }[];
   };
@@ -103,6 +104,12 @@ export interface BattleLog {
   /** Opt-in training telemetry. Omitted from existing battle reports. */
   cast?: BattleCastDetails;
   origin?: 'primary' | 'companion' | 'reflection' | 'environment';
+  mitigation?: {
+    channel: DamageChannel;
+    kind: 'incoming' | 'critical_extra';
+    totalPct: number;
+    sources: { skillId: string; name: string; pct: number }[];
+  };
   round: number;
   actor: string;
   skillName: string;

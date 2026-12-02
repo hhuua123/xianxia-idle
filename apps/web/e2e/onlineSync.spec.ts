@@ -44,7 +44,7 @@ for (const width of [375, 1280]) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
-    const local = await page.evaluate(() => localStorage.getItem('xianxia-local-save-v1'));
+    const local = await page.evaluate(() => localStorage.getItem('xianxia-local-save-gongfa-v1'));
     await page.getByRole('button', { name: '设置', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '系统设置' });
     await dialog.getByRole('button', { name: '创建新账号' }).click();
@@ -66,7 +66,7 @@ for (const width of [375, 1280]) {
           .affinity,
     );
     expect(roots.length).toBeGreaterThan(0);
-    expect(await page.evaluate(() => localStorage.getItem('xianxia-local-save-v1'))).toBe(
+    expect(await page.evaluate(() => localStorage.getItem('xianxia-local-save-gongfa-v1'))).toBe(
       local,
     );
     await navigateTo(page, '洞府');

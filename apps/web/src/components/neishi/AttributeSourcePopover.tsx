@@ -51,9 +51,12 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
     <div className="ns-source-list">
       {steps.map((source,index) => {
         const [name,target] = label(source);
+        const originPercent = source.kind === 'origin' && source.operation === 'multiply';
         return <article key={index}><div><h3>{name}</h3>
-          <strong><AttributeNumber value={source.operation === 'add' ? source.raw*source.factor : source.after}
-            suffix={meta.percent ? source.operation==='add' ? ' 个百分点' : '%' : ''} signed={source.operation==='add'} /></strong></div>
+          <strong><AttributeNumber value={originPercent ? source.after - source.before :
+            source.operation === 'add' ? source.raw * source.factor : source.after}
+            suffix={meta.percent ? source.operation==='add' ? ' 个百分点' : '%' : ''}
+            signed={originPercent || source.operation==='add'} showExact={originPercent} /></strong></div>
           {source.operation==='multiply'
             ? source.kind === 'origin' ? <p>固定来源合计 <NeishiNumber value={source.before} /> ×（1 + {source.raw}%）</p>
               : <p>前值 <NeishiNumber value={source.before} /> × 共鸣 <NeishiNumber value={source.resonanceFactor!} /> × 衰朽 <NeishiNumber value={source.decayFactor!} /></p>

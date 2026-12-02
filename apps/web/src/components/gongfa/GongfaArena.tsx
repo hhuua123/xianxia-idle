@@ -1,4 +1,5 @@
 import { BattleLogText } from '../game/BattleLogText';
+import { GongfaStatusList } from '../game/GongfaStatusList';
 import { formatAttribute, exactAttribute } from '../game/AttributeNumber';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +7,6 @@ import {
   createDummyCombatUnit,
   createPlayerCombatUnit,
   getGongfa,
-  gongfaEffectName,
   runBattle,
   SKILL_CONFIG,
   type BattleResult,
@@ -54,13 +54,10 @@ export function ArenaStatus({
           <AttributeNumber value={hit} prefix="−" />
         </span>
       )}
-      {unit.gongfa && <p className="gongfa-note">已历自身行动 {unit.gongfa.opportunity} 次</p>}
-      {!!unit.gongfa?.statuses.length && <p className="gongfa-note arena-status-overlays">
-        {unit.gongfa.statuses.map((status) =>
-          <span key={status.sourceSkillId} title={getGongfa(status.sourceSkillId)?.name}>
-            {gongfaEffectName(status.kind)} · 余{status.remaining}次{status.charges === undefined ? '' : ` / ${status.charges}次生效`}
-          </span>)}
-      </p>}
+      {unit.gongfa && <p className="gongfa-note">{unit.gongfa.phase === 'acting'
+        ? `自身第 ${unit.gongfa.opportunity} 次行动`
+        : `已历自身行动 ${unit.gongfa.opportunity} 次`}</p>}
+      <GongfaStatusList unit={unit} />
     </div>
   );
 }
@@ -200,7 +197,7 @@ export function GongfaArena({
           )}
           {playing && (
             <p className="arena-event" aria-live="off">
-              第 {event?.round} 回合 · <BattleLogText text={event?.text ?? ''} />
+              第 {event?.round} 回合 · <BattleLogText text={event?.text ?? ''} mitigation={event?.mitigation} />
             </p>
           )}
           <div className="gongfa-actions arena-buttons">
@@ -300,7 +297,7 @@ export function ArenaDiagnosis({
         <ol className="arena-history">
           {battle.logs.map((log, i) => (
             <li key={i}>
-              第 {log.round} 回合 · <BattleLogText text={log.text} />
+              第 {log.round} 回合 · <BattleLogText text={log.text} mitigation={log.mitigation} />
             </li>
           ))}
         </ol>

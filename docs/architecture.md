@@ -160,4 +160,6 @@ xianxia-idle/
 
 `packages/shared/config/gongfa/` 提供学习、升级、进阶、属性与战斗共用的逐层目录及效果合同。静态属性先加固定来源，再乘本源百分比，最后结算共鸣与衰朽。战斗开场冻结配置和伙伴。新功法冷却与临时状态使用本场行动机会时钟。旧敌技继续从冻结的旧技能定义解析，铁甲金丹阁守卫的第二槽按专属变体配置计算。
 
-`GET /health` 公告 `skillSystemVersion: "chuanguo-gongfa-v1"`。注册、登录和动作请求用 `clientSkillSystemVersion` 对齐。旧入口在收到旧版请求时于账户写入前返回 426。浏览器先保存无凭证的旧队列，随后以空请求读取新规则存档。对认证后的旧权威档先校验旧数据，再迁移到新严格结构。PostgreSQL 通过存档版本 CAS 同时写入新存档与 `gongfa_migrations` 的唯一迁移回执、源快照和 SHA-256。旧秘籍留原实例，允许学习的数量随消费、出售和断承原子扣减。
+`GET /health` 公告 `skillSystemVersion: "chuanguo-gongfa-v1"`。注册、登录和动作请求用 `clientSkillSystemVersion` 对齐。旧入口在收到旧版请求时于账户写入前返回 426。浏览器先保存无凭证的旧队列，随后以空请求读取新规则存档。服务端识别受支持的历史结构，补齐其尚未上线的字段组，在时间结算和功法转换前校验完整旧档，转换后校验完整新档。损坏的权威档返回 503 并保留原资料。PostgreSQL 通过存档版本 CAS 同时写入新存档与 `gongfa_migrations` 的唯一迁移回执、未经改写的源快照和 SHA-256。旧秘籍留原实例，允许学习的数量随消费、出售和断承原子扣减。
+
+当前单机写入器使用 `xianxia-local-save-gongfa-v1`。初次从 `xianxia-local-save-v1` 读入时，先将原始存档备份到 `xianxia-local-save-v1-pre-gongfa-slot`。独立主键一旦存在，当前读取器就使用该主键。旧版标签页的自动保存仍落在旧主键。

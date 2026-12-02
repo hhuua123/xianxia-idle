@@ -7,6 +7,7 @@ import { ScrollModal } from './ScrollModal';
 import { JadeProgressBar } from './JadeProgressBar';
 import { SealBadge } from './SealBadge';
 import { SealButton } from './SealButton';
+import { GongfaStatusList } from './GongfaStatusList';
 function UnitHud({ unit }: { unit: UnitSnapshot }) {
   return (
     <section className="battle-unit" aria-label={unit.name}>
@@ -42,6 +43,7 @@ function UnitHud({ unit }: { unit: UnitSnapshot }) {
             </SealBadge>
           ))}
       </div>
+      <GongfaStatusList unit={unit} />
     </section>
   );
 }

@@ -3,7 +3,7 @@ import * as shared from '@xianxia/shared';
 import { navigateTo } from './lobbyHelpers';
 
 const g = ('default' in shared ? shared.default : shared) as typeof shared;
-const saveKey = 'xianxia-local-save-v1';
+const saveKey = 'xianxia-local-save-gongfa-v1';
 
 async function seed(page: Page, player: shared.PlayerState, dark: boolean) {
   const time = new Date('2026-11-30T08:00:00Z');

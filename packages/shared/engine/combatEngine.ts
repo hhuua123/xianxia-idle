@@ -150,6 +150,7 @@ export function runBattle(
     kind: (typeof ctx.logs)[number]['kind'],
     cast?: (typeof ctx.logs)[number]['cast'],
     origin?: (typeof ctx.logs)[number]['origin'],
+    mitigation?: (typeof ctx.logs)[number]['mitigation'],
   ) =>
     ctx.logs.push({
       round: ctx.turn,
@@ -159,6 +160,7 @@ export function runBattle(
       kind,
       ...(cast ? { cast } : {}),
       ...(origin ? { origin } : {}),
+      ...(mitigation ? { mitigation } : {}),
       player: snapshot(player),
       enemy: snapshot(enemy),
     });
@@ -208,7 +210,13 @@ export function runBattle(
       actor === player ? enemy : player,
       (b) => b.id === 'shield' || b.id === 'defense',
     );
-    gongfa?.finish(actor, actor === player ? enemy : player);
+    if (gongfa) {
+      gongfa.finish(actor, actor === player ? enemy : player);
+      // End-of-opportunity changes belong on this action's last replay frame.
+      const frame = ctx.logs.at(-1)!;
+      frame.player = snapshot(player);
+      frame.enemy = snapshot(enemy);
+    }
   };
   const damageEvent = (
     actor: CombatUnit, target: CombatUnit, damage: number, name: string, critical: boolean,
@@ -226,8 +234,8 @@ export function runBattle(
     return dealt;
   };
   if (player.skillSystemVersion || enemy.skillSystemVersion)
-    gongfa = new GongfaBattle([player, enemy], () => ctx.random(), (actor, skill, text, kind, origin) =>
-      log(actor, skill, text, kind, undefined, origin));
+    gongfa = new GongfaBattle([player, enemy], () => ctx.random(), (actor, skill, text, kind, origin, mitigation) =>
+      log(actor, skill, text, kind, undefined, origin, mitigation));
   for (const h of hooks) h.onBattleStart?.(ctx);
   sanitize();
   log(player.id, '入阵', '神识凝定，演武开始。', 'start');

@@ -6,7 +6,7 @@ import type { PlayerState } from '@xianxia/shared';
 test.skip(!process.env.VITE_CULTIVATION_RULES_EFFECTIVE_AT, 'Use pnpm test:browser:cultivation-v12');
 
 function currentSave(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player);
 }
 
 for (const width of [375, 1280]) {

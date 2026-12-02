@@ -15,6 +15,7 @@ import {
   allowSaveReset,
   validLocalPlayer,
   LOCAL_SAVE_KEY,
+  LEGACY_LOCAL_SAVE_KEY,
 } from '../stores/localSave';
 const now = 1800000000000;
 function asLegacy(p = createInitialPlayerState()): PlayerState {
@@ -44,7 +45,8 @@ it('schema3真实旧结构迁移装备/三轨，继承宗门心法重数，备�
     pendingMs: 123,
     devNonce: 7,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   useGameStore.getState().initialize();
   const s = useGameStore.getState();
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v4`)).toBe(raw);
@@ -75,7 +77,8 @@ it.each([1, 2])('schema%s真旧档迁移保留资源与赠礼保护，可继续�
     pendingMs: 0,
     devNonce: 1,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   const loaded = readLocalSave();
   expect(loaded.error).toBeUndefined();
   expect(loaded.save!.player.spiritQi).toBe(500);
@@ -127,7 +130,8 @@ it('schema4缺少字段/超载/双份实例/未学招式不静默迁移或覆盖
       pendingMs: 0,
       devNonce: 1,
     });
-    localStorage.setItem(LOCAL_SAVE_KEY, raw);
+    localStorage.removeItem(LOCAL_SAVE_KEY);
+    localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
     expect(readLocalSave().error).toBeTruthy();
     expect(
       writeLocalSave({
@@ -138,7 +142,7 @@ it('schema4缺少字段/超载/双份实例/未学招式不静默迁移或覆盖
         pills: {},
       }),
     ).toBeTruthy();
-    expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+    expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(raw);
   }
   allowSaveReset();
   const { equipmentSlots, ...old } = missing;
@@ -149,14 +153,15 @@ it('schema4缺少字段/超载/双份实例/未学招式不静默迁移或覆盖
     pendingMs: 0,
     devNonce: 1,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   const write = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
     if (key.endsWith('pre-v4')) throw new Error('quota');
     write(key, value);
   });
   expect(readLocalSave().error).toBeTruthy();
-  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+  expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(raw);
 });
 
 it('重置只清数据：动作函数引用保持不变，重置后仍可学习与保存', () => {

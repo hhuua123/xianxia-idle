@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import * as g from '@xianxia/shared';
 import { initialSave, SyncService } from '../src/services/sync';
-import { MemoryLock, MemoryStorage } from './memory';
+import { beforeGongfa, MemoryLock, MemoryStorage } from './memory';
 import { cultivationPolicyFromEnv } from '../src/services/cultivationPolicy';
 
 const DAY = 86_400_000;
@@ -92,6 +92,7 @@ it('迁移 CAS 失败保留旧档和流水；长离线修为真实走满并只�
 it('V1 按冻表晋两次数值版本，保存源档；超安全整数写回和回执均精确',async()=>{
   const f=await fixture();
   const save=await f.db.getSave(f.id);
+  save.state=beforeGongfa(save.state);
   save.state.realm={realmId:'yuanying',periodIndex:4,layer:10,cultivationMicro:57_600};
   save.state.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;
   Reflect.deleteProperty(save.state,'numericVersion');

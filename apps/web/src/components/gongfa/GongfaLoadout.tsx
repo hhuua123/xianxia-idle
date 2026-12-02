@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  GONGFA, GONGFA_ALTERNATE_SOURCES, SECTS, SKILL_CONFIG,
+  GONGFA, GONGFA_ALTERNATE_SOURCES, GONGFA_CONDITIONS, SECTS, SKILL_CONFIG,
   canEquipGongfa, computeCombatStats, getGongfa, getGongfaArt, getGongfaLevel,
   getGongfaPayment, getLearnedGongfa, getSkillCapacity, gongfaEffectName, meetsGongfaRealm,
   equipOriginSkill, setActiveSkillOrder, togglePassiveSkill,
@@ -83,6 +83,7 @@ function SkillSource({ skill }: { skill: GongfaDefinition }) {
 function EffectWindow({ details }: { details: Details }) {
   const { form } = details;
   const effect = form.effect;
+  const condition = effect?.predicate ? GONGFA_CONDITIONS[effect.predicate] : undefined;
   const own = effect?.durationOwnOpportunities ?? effect?.windowOwnOpportunities;
   const target = effect?.durationTargetOpportunities ?? effect?.windowTargetOpportunities;
   return <>
@@ -106,6 +107,9 @@ function EffectWindow({ details }: { details: Details }) {
       {effect.thresholdHpPp && ` · 气血不高于 ${effect.thresholdHpPp}%`}
       {effect.thresholdSpiritPp && ` · 神识不低于 ${effect.thresholdSpiritPp}%`}
     </p>}
+    {condition && <p className="gongfa-note">{condition.sample === 'before_cast'
+      ? `施法前取样 · 目标当前生命 ≤ ${condition.targetHpPp}% 时增伤。`
+      : '本次伤害结算前取样 · 目标须已有物抗降低（包括旧破甲）。'}</p>}
   </>;
 }
 
@@ -125,7 +129,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
   const capacity = getSkillCapacity(player);
   const roster = GONGFA.filter((skill) => skill.category === track &&
     (librarySect === 'learned' ? !!learned[skill.id] : skill.sectId === librarySect));
-  const selected = roster.find((skill) => skill.id === selectedId) ?? roster[0];
+  const selected = selectedId ? getGongfa(selectedId) : roster[0];
   const current = selected && (getLearnedGongfa(player, selected.id) ?? getGongfaLevel(selected.id, selected.manualTier, 1));
   const progress = !!selected && learned[selected.id];
   const gateMet = !!current && meetsGongfaRealm(player.realm.realmId, current.form.realmGate);
@@ -255,7 +259,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
       <SealButton className="gongfa-training-link" onClick={onTraining}>前往演武试招</SealButton>
     </aside>
 
-    <ScrollModal open={detailOpen && !!current && confirm === null && slot === null}
+    <ScrollModal open={detailOpen && !!current}
       title={selected?.name ?? '功法精研'} focusTitle onClose={() => setDetailOpen(false)} className="gongfa-manual-modal">
       {current && selected && <>
         <div className="gongfa-manual-intro">

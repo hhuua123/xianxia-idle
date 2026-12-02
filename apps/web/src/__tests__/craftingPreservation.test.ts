@@ -14,6 +14,7 @@ import {
   writeLocalSave,
   allowSaveReset,
   LOCAL_SAVE_KEY,
+  LEGACY_LOCAL_SAVE_KEY,
   validLocalPlayer,
 } from '../stores/localSave';
 const now = 1800000000000;
@@ -60,7 +61,8 @@ function put(player: unknown, version = 5) {
     pendingMs: 123,
     devNonce: 7,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   return raw;
 }
 it('真实schema5补齐四项养成数据和全背包装备强化，满重图鉴保留且备份后刷新一致', () => {
@@ -86,7 +88,7 @@ it('迁移备份失败保留原档，半损坏schema6与非法强化不静默补
     throw new Error('quota');
   });
   expect(readLocalSave().error).toBeTruthy();
-  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+  expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(raw);
   set.mockRestore();
   allowSaveReset();
   const p = createInitialPlayerState();
@@ -96,7 +98,7 @@ it('迁移备份失败保留原档，半损坏schema6与非法强化不静默补
   expect(
     writeLocalSave({ player: p, savedAtMs: now, pendingMs: 0, devNonce: 0, pills: {} }),
   ).toBeTruthy();
-  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(broken);
+  expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(broken);
   allowSaveReset();
   const bad = addItem(p, 'gift_sword').nextState;
   bad.inventory[0].enhanceLevel = CRAFTING_CONFIG.enhancement.maxLevel + 1;

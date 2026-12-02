@@ -24,7 +24,7 @@ async function nav(p: Page, name: string) {
 }
 async function saved(p: Page): Promise<PlayerState> {
   return p.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player,
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player,
   );
 }
 async function seed(page: Page) {

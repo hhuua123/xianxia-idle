@@ -1,7 +1,7 @@
 import { getLegacyRealmConfig, TIME } from './config';
 import { CULTIVATION_MICROS_PER_POINT, RESOURCE_MICROS_PER_UNIT } from './precision';
 import { validCultivationRealm, validCultivationV3 } from './cultivationMoney';
-import type { PlayerState } from '../types/player';
+import { RESOURCE_IDS, type PlayerState } from '../types/player';
 /** Integer weight precision, not spendable cultivation. */
 export const CULTIVATION_WORK_SCALE = 1_000_000;
 export function wholeCultivationMicro(value: number) {
@@ -77,4 +77,11 @@ export function validNumericState(state: PlayerState) {
     state.cultivationRoundWork >= 0 &&
     (state.cultivationRoundProgressSec !== 0 || state.cultivationRoundWork === 0))
   );
+}
+
+export function validSavedResources(value: PlayerState['resources']) {
+  return !!value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === RESOURCE_IDS.length &&
+    RESOURCE_IDS.every((id) => Object.hasOwn(value, id) &&
+      Number.isSafeInteger(value[id]) && value[id] >= 0);
 }

@@ -12,6 +12,7 @@ import { clonePlayerState } from './state';
 import { validSectState } from './sect';
 import { validLoadoutState } from './skill';
 import { getSpiritArrayLevel } from './spiritRoot';
+import { validSavedResources } from './numeric';
 
 const legacyRows = deepFreeze(migration.rows);
 const legacyBySkill = new Map(legacyRows.map((row) => [row.legacySkillId, row]));
@@ -78,6 +79,7 @@ export function hasLegacyGongfaEntitlement(state: PlayerState, skillId: string) 
 
 const integer = (n: unknown): n is number =>
   typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+const record = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value);
 const receipt = (migration: NonNullable<PlayerState['gongfaMigration']>, id: string) =>
   `${migration.id}:${migration.sourceSnapshotHash}:${id}`;
 
@@ -85,17 +87,18 @@ export function validGongfaMigrationState(state: PlayerState) {
   const packet = state.gongfaMigration;
   const grants = state.legacyCodexGrants;
   const allowance = state.legacyBookAllowance;
-  if (!integer(state.migrationStudyQiCredit) || !grants || Array.isArray(grants) || !allowance || Array.isArray(allowance))
+  if (!integer(state.migrationStudyQiCredit) || !grants || !record(grants) || !allowance || !record(allowance))
     return false;
   const oldBooks = state.inventory.filter((item) => isLegacyGongfaBook(item.itemId));
-  if (!packet)
+  if (packet === undefined)
     return state.migrationStudyQiCredit === 0 && !Object.keys(grants).length &&
       !Object.keys(allowance).length && !oldBooks.length;
-  if (packet.id !== GONGFA_MIGRATION_ID || !/^(?:[a-f0-9]{64}|local:[a-f0-9]{8})$/.test(packet.sourceSnapshotHash) ||
+  if (!record(packet) || packet.id !== GONGFA_MIGRATION_ID || typeof packet.sourceSnapshotHash !== 'string' ||
+      !/^(?:[a-f0-9]{64}|local:[a-f0-9]{8})$/.test(packet.sourceSnapshotHash) ||
       !integer(packet.legacyOriginLevel) || packet.legacyOriginLevel > 9 ||
       (packet.legacyOriginSkillId === null ? packet.legacyOriginLevel !== 0 :
         getLegacySkillConfig(packet.legacyOriginSkillId)?.track !== 'origin' || packet.legacyOriginLevel < 1) ||
-      !packet.investments || Array.isArray(packet.investments) || !packet.pendingBySkill || Array.isArray(packet.pendingBySkill))
+      !record(packet.investments) || !record(packet.pendingBySkill))
     return false;
   const paid = Object.entries(packet.investments);
   if (!paid.every(([id, cost]) => legacyBySkill.has(id) && migration.legacyInvestmentByLevel.includes(cost)) ||
@@ -130,7 +133,7 @@ export function validLegacyGongfaSnapshot(state: PlayerState) {
       state.legacyCodexGrants === undefined && validSectState(state.sect) &&
       validLegacyLoadoutState(state) && integer(state.spiritQi) &&
       state.spiritQi <= getSpiritArrayLevel(state.spiritArrayLevel).poolCapacity &&
-      Object.values(state.resources).every(integer) &&
+      validSavedResources(state.resources) &&
       Object.values(state.skills.learned).every((p) => Object.keys(p).length === 1) &&
       state.inventory.every((item) => !item.itemId.startsWith('book_gf_'));
   } catch {

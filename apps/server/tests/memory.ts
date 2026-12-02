@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createLegacySkillsState, type PlayerState } from '@xianxia/shared';
 import type {
   Storage,
   SyncLock,
@@ -8,6 +9,11 @@ import type {
   CultivationBackup,
   GongfaBackup,
 } from '../src/services/storage';
+
+export function beforeGongfa(state: PlayerState): PlayerState {
+  const { skillSystemVersion, migrationStudyQiCredit, legacyCodexGrants, legacyBookAllowance, ...old } = state;
+  return { ...old, skills: createLegacySkillsState() };
+}
 export class MemoryStorage implements Storage {
   users = new Map<string, UserRecord>();
   saves = new Map<string, SaveRecord>();

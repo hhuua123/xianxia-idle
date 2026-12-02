@@ -10,6 +10,7 @@ export * from './engine/config';
 export * from './engine/prng';
 export * from './engine/precision';
 export * from './engine/state';
+export * from './engine/playerSave';
 export * from './engine/tickEngine';
 export * from './engine/breakthrough';
 export * from './engine/spiritRoot';

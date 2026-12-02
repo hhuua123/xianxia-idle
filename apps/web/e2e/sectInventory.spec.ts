@@ -52,7 +52,7 @@ async function seed(page: Page, player: PlayerState) {
 }
 async function saved(page: Page): Promise<PlayerState> {
   return page.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player,
+    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player,
   );
 }
 const button = (page: Page, name: string) =>
@@ -72,9 +72,9 @@ test('天道调试器重置门派进度、会话选择和旧标签页存档', as
   await buildings.getByRole('button', { name: '藏书阁' }).click();
   await expect(buildings.getByRole('button', { name: '藏书阁' })).toHaveAttribute('aria-pressed', 'true');
   const migrationBackups = () => page.evaluate(() =>
-    Object.keys(localStorage).filter((key) => key.startsWith('xianxia-local-save-v1-pre-')),
+    Object.keys(localStorage).filter((key) => key.startsWith('xianxia-local-save-gongfa-v1-pre-')),
   );
-  expect(await migrationBackups()).toContain('xianxia-local-save-v1-pre-v5');
+  expect(await migrationBackups()).toContain('xianxia-local-save-gongfa-v1-pre-v5');
 
   const staleTab = await context.newPage();
   await staleTab.goto('/');

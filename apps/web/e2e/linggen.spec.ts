@@ -31,7 +31,7 @@ async function start(page:Page,p:PlayerState,width:number,height:number){
   await page.goto('/');
   await navigateTo(page,'灵根');
 }
-const saved=(page:Page):Promise<PlayerState>=>page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+const saved=(page:Page):Promise<PlayerState>=>page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player);
 
 const files={LG01:'01_overview',LG02:'02_milestone_result',LG03:'03_array_upgrade',LG04:'04_resonance'} as const;
 type Case=keyof typeof files;

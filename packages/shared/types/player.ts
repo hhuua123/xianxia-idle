@@ -21,7 +21,8 @@ export type RealmId = 'mortal' | 'body' | 'qi' | 'foundation' | 'jindan' | 'yuan
 export type ElementId = 'metal' | 'wood' | 'water' | 'fire' | 'earth';
 
 /** 核心资源：灵石与洞府产出（原石经精炼变为灵石） */
-export type ResourceId = 'spiritStone' | 'food' | 'wood' | 'iron' | 'herb' | 'rawOre';
+export const RESOURCE_IDS = ['spiritStone', 'food', 'wood', 'iron', 'herb', 'rawOre'] as const;
+export type ResourceId = (typeof RESOURCE_IDS)[number];
 
 /** 洞府五大设施：灵田/林场/矿场/药园/灵脉 */
 export type CaveFacilityId = 'farm' | 'forest' | 'mine' | 'garden' | 'vein';

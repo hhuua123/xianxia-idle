@@ -1,5 +1,5 @@
 import type { BattleCastDetails, BattleLog, BattleSkill, CombatUnit, UnitSnapshot } from '../types/combat';
-import { getGongfa, getGongfaLevel, type DamageChannel, type GongfaEffectKind } from './gongfaConfig';
+import { GONGFA_CONDITIONS, getGongfa, getGongfaLevel, type DamageChannel, type GongfaEffectKind } from './gongfaConfig';
 import { SKILL_CONFIG } from './skillConfig';
 import semantics from '../config/gongfa/effect_semantics_v1.json';
 
@@ -9,6 +9,7 @@ type Status = {
   kind: GongfaEffectKind;
   sourceId: string;
   casterId: string;
+  appliedAt: number;
   expires: number;
   value: number;
   channels?: DamageChannel[];
@@ -16,6 +17,7 @@ type Status = {
 };
 interface ActorState {
   ordinal: number;
+  acting: boolean;
   defenses: Effect[];
   statuses: Status[];
   cooldowns: Map<string, number>;
@@ -38,7 +40,11 @@ const enabledEffect = (slot: BattleSkill): Effect | undefined => {
     return { skill: row.skill, effect: row.form.effect, values: row.row.effectValues };
 };
 
-type Log = (actor: string, skill: string, text: string, kind: BattleLog['kind'], origin?: BattleLog['origin']) => void;
+type Mitigation = NonNullable<BattleLog['mitigation']>;
+type Log = (
+  actor: string, skill: string, text: string, kind: BattleLog['kind'],
+  origin?: BattleLog['origin'], mitigation?: Mitigation,
+) => void;
 type Damage = (actor: CombatUnit, target: CombatUnit, amount: number, name: string, critical: boolean, origin: 'primary' | 'reflection') => number;
 
 /** Session-local overlay. Legacy buff objects and their opportunity clocks stay owned by runBattle. */
@@ -50,7 +56,7 @@ export class GongfaBattle {
       const defenses = (unit.defenses ?? []).flatMap((slot) => enabledEffect(slot) ?? []);
       defenses.sort((a, b) => order(a.effect.kind, b.effect.kind) || order(a.skill.id, b.skill.id));
       this.actors.set(unit.id, {
-        ordinal: 0, defenses, statuses: [], cooldowns: new Map(), spent: new Map(),
+        ordinal: 0, acting: false, defenses, statuses: [], cooldowns: new Map(), spent: new Map(),
         nextProc: new Map(), generated: new Map(), healed: new Map(),
         shieldUntil: unit.buffs.find((buff) => buff.id === 'shield')?.remainingTurns ?? Infinity,
       });
@@ -65,11 +71,15 @@ export class GongfaBattle {
     const s = this.state(unit);
     return {
       opportunity: s.ordinal,
+      phase: s.acting ? 'acting' : 'between',
       cooldowns: Object.fromEntries(s.cooldowns),
-      statuses: s.statuses.map((status) => ({
-        kind: status.kind, sourceSkillId: status.sourceId,
-        remaining: status.expires - s.ordinal + 1, charges: status.charges,
-      })),
+      statuses: s.statuses.flatMap((status) => {
+        const includesCurrent = s.acting && status.appliedAt < s.ordinal;
+        const remaining = status.expires - s.ordinal + Number(includesCurrent);
+        return remaining > 0 && status.charges !== 0 ? [{
+          kind: status.kind, sourceSkillId: status.sourceId, remaining, charges: status.charges,
+        }] : [];
+      }),
     };
   }
 
@@ -79,7 +89,9 @@ export class GongfaBattle {
   }
 
   begin(unit: CombatUnit) {
-    this.state(unit).ordinal++;
+    const state = this.state(unit);
+    state.ordinal++;
+    state.acting = true;
   }
 
   cleanseAtStart(unit: CombatUnit) {
@@ -89,14 +101,15 @@ export class GongfaBattle {
 
   finish(unit: CombatUnit, enemy: CombatUnit) {
     const state = this.state(unit);
+    state.acting = false;
+    state.statuses = state.statuses.filter((status) => status.expires > state.ordinal);
+    if (this.state(enemy).shieldUntil <= state.ordinal) enemy.shield = 0;
     if (unit.health > 0) for (const item of state.defenses) {
       if (item.effect.kind !== 'opening_heal' || !item.effect.opportunities?.includes(state.ordinal)) continue;
       if (!this.ready(unit, item)) continue;
       this.spend(unit, item);
       this.heal(unit, item, unit.stats.health * ratio(item.values.healPctMaxHp));
     }
-    state.statuses = state.statuses.filter((status) => status.expires > state.ordinal && status.charges !== 0);
-    if (this.state(enemy).shieldUntil <= state.ordinal) enemy.shield = 0;
   }
 
   choose(unit: CombatUnit) {
@@ -132,6 +145,10 @@ export class GongfaBattle {
     const status = this.strongest(unit, kind, undefined, casterId);
     if (!status) return 0;
     status.charges = (status.charges ?? 1) - 1;
+    if (status.charges === 0) {
+      const state = this.state(unit);
+      state.statuses = state.statuses.filter((entry) => entry !== status);
+    }
     return status.value;
   }
 
@@ -149,7 +166,7 @@ export class GongfaBattle {
       channels.every((channel) => matches(status, channel) === matches(effect, channel)));
     if (current && current.value > value) return;
     const status: Status = {
-      kind: effect.kind, sourceId: skill.id, casterId: caster.id, expires, value,
+      kind: effect.kind, sourceId: skill.id, casterId: caster.id, appliedAt: state.ordinal, expires, value,
       channels: effect.channels, charges: effect.charges,
     };
     if (current) {
@@ -233,36 +250,52 @@ export class GongfaBattle {
   }
 
   private reduction(unit: CombatUnit, channel: DamageChannel, critical: boolean, primary: boolean) {
-    let reduction = 0, extra = 0;
+    const sources: Mitigation['sources'] = [];
+    let strongestExtra: Mitigation['sources'][number] | undefined;
     for (const item of this.state(unit).defenses) {
-      const { effect, values } = item;
-      if (!matches(effect, channel)) continue;
+      const { effect, values, skill } = item;
+      const pct = values.pct ?? 0;
+      if (!matches(effect, channel) || pct <= 0) continue;
       if (effect.kind === 'constant_reduction' ||
           (effect.kind === 'mana_condition_reduction' && unit.stats.spirit > 0 &&
             unit.spirit / unit.stats.spirit >= ratio(effect.thresholdSpiritPp)) ||
           (primary && effect.kind === 'opening_reduction' && this.ready(unit, item)))
-        reduction += values.pct!;
-      if (primary && critical && effect.kind === 'crit_extra_reduction')
-        extra = Math.max(extra, values.pct!);
+        sources.push({ skillId: skill.id, name: skill.name, pct });
+      if (primary && critical && effect.kind === 'crit_extra_reduction' && pct > (strongestExtra?.pct ?? 0))
+        strongestExtra = { skillId: skill.id, name: skill.name, pct };
     }
+    const capped = Math.min(25, sources.reduce((total, source) => total + source.pct, 0));
+    const extra = strongestExtra?.pct ?? 0;
     const legacy = unit.buffs.find((buff) => buff.id === 'defense');
     const legacyFactor = legacy ? 1 - (legacy.defenseReduction ?? rules.defenseBuffReduction) : 1;
-    return {
-      factor: legacyFactor * (1 - ratio(Math.min(25, reduction))),
-      gongfaReduction: Math.min(25, reduction),
-      critReduction: extra,
-      crit: critical ? 1 + (rules.critMultiplier - 1) * (1 - ratio(extra)) : 1,
+    const criticalExtra: Mitigation | undefined = strongestExtra && {
+      channel, kind: 'critical_extra', totalPct: extra, sources: [strongestExtra],
     };
+    return {
+      factor: legacyFactor * (1 - ratio(capped)),
+      crit: critical ? 1 + (rules.critMultiplier - 1) * (1 - ratio(extra)) : 1,
+      incoming: { channel, kind: 'incoming', totalPct: capped, sources } as const,
+      criticalExtra,
+    };
+  }
+
+  private logReduction(unit: CombatUnit, reduction: Mitigation, origin: 'primary' | 'reflection') {
+    if (!reduction.sources.length) return;
+    const name = reduction.channel === 'physical' ? '物理' : '仙术';
+    const label = reduction.kind === 'incoming' ? '分量减伤' : '额外暴伤削减';
+    this.log(unit.id, reduction.sources.map((source) => source.name).join('、'),
+      `${name}${label} ${reduction.totalPct}%。`, 'buff', origin, reduction);
   }
 
   damage(actor: CombatUnit, target: CombatUnit, effectiveAttack: number, coefficient: number,
       weights: Record<DamageChannel, number>, critical: boolean, preCastHp: number, selected?: Details) {
     const effect = selected?.form.effect, values = selected?.row.effectValues;
-    const conditional = effect?.kind === 'conditional_damage' && (
-      effect.predicate === 'target_hp_pct_lte_40_before_cast'
-        ? preCastHp / target.stats.health <= 0.4
-        : !!this.strongest(target, 'resist_down', 'physical') || target.buffs.some((buff) => buff.id === 'armorBreak')
-    ) ? values?.pct : 0;
+    const condition = effect?.kind === 'conditional_damage' ? GONGFA_CONDITIONS[effect.predicate!] : undefined;
+    const applies = condition?.sample === 'before_cast'
+      ? preCastHp / target.stats.health <= ratio(condition.targetHpPp)
+      : condition?.sample === 'before_damage' &&
+        (!!this.strongest(target, 'resist_down', condition.channel) || target.buffs.some((buff) => buff.id === 'armorBreak'));
+    const conditional = applies ? values?.pct : 0;
     const markSource = this.strongest(target, 'spirit_mark', undefined, actor.id);
     const mark = this.consume(target, 'spirit_mark', actor.id);
     if (markSource) this.log(actor.id, getGongfa(markSource.sourceId)!.name, `灵契印触发，本次伤害 +${mark}%。`, 'buff', 'primary');
@@ -273,12 +306,9 @@ export class GongfaBattle {
     for (const channel of channels) {
       if (!weights[channel]) continue;
       const penetration = effect?.kind === 'penetration' && matches(effect, channel) ? values?.pct : 0;
-      const { factor, crit, gongfaReduction, critReduction } = this.reduction(target, channel, critical, true);
-      const name = channel === 'physical' ? '物理' : '仙术';
-      if (gongfaReduction > 0)
-        this.log(target.id, '护体功法', `${name}分量减伤 ${gongfaReduction}%。`, 'buff', 'primary');
-      if (critReduction > 0)
-        this.log(target.id, '护体功法', `${name}额外暴伤削减 ${critReduction}%。`, 'buff', 'primary');
+      const { factor, crit, incoming, criticalExtra } = this.reduction(target, channel, critical, true);
+      this.logReduction(target, incoming, 'primary');
+      if (criticalExtra) this.logReduction(target, criticalExtra, 'primary');
       sum += common * weights[channel] * rules.resistScale /
         (rules.resistScale + this.resistance(target, channel, penetration)) * crit * factor;
     }
@@ -333,8 +363,12 @@ export class GongfaBattle {
         const raw = Math.min(hpDamage * ratio(values.pctActualHpDamage),
           target.stats.attack * ratio(values.capPctSelfAttack), actor.stats.health * ratio(effect.enemyMaxHpCapPp));
         const mitigation = rules.resistScale / (rules.resistScale + this.resistance(actor, 'physical'));
-        const damage = Math.round(raw * mitigation * this.reduction(actor, 'physical', false, false).factor);
-        if (damage > 0) commit(target, actor, damage, skill.name, false, 'reflection');
+        const reduction = this.reduction(actor, 'physical', false, false);
+        const damage = Math.round(raw * mitigation * reduction.factor);
+        if (damage > 0) {
+          this.logReduction(actor, reduction.incoming, 'reflection');
+          commit(target, actor, damage, skill.name, false, 'reflection');
+        }
       }
     }
   }
@@ -377,8 +411,8 @@ export class GongfaBattle {
     const healed = s.healed.get(id) ?? 0;
     const cap = item.effect.battleHealCapPctMaxHp;
     const amount = Math.min(Math.round(proposed), max - unit.health,
-      perCastCap === undefined ? Infinity : Math.round(max * ratio(perCastCap)),
-      cap === undefined ? Infinity : Math.max(0, Math.round(max * ratio(cap)) - healed));
+      perCastCap === undefined ? Infinity : max * ratio(perCastCap),
+      cap === undefined ? Infinity : Math.max(0, max * ratio(cap) - healed));
     if (amount > 0) {
       unit.health += amount;
       s.healed.set(id, healed + amount);

@@ -105,7 +105,7 @@ for (const [width, realm, slots] of [
     await page.screenshot({ path: testInfo.outputPath('arena.png') });
     const saved = await page.evaluate(
       () =>
-        JSON.parse(localStorage.getItem('xianxia-local-save-v1')!)
+        JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!)
           .player as sharedModule.PlayerState,
     );
     const dummy = g.SKILL_CONFIG.dummies[2];
@@ -255,3 +255,124 @@ for (const speed of [1, 2]) {
     await expect(active).toHaveCount(0);
   });
 }
+
+for (const width of [375, 1366]) {
+  test(`跨法库槽位与条件详情 ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    let player = g.createInitialPlayerState();
+    player.realm.realmId = 'foundation';
+    player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
+    player.spiritQi = 1000;
+    player = g.joinSect(player, 'qingyun').nextState;
+    await page.addInitScript((state) => {
+      if (!localStorage.getItem('xianxia-local-save-gongfa-v1'))
+        localStorage.setItem('xianxia-local-save-gongfa-v1', JSON.stringify({
+          schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(),
+        }));
+    }, player);
+    await page.goto('/');
+    if (width > 375) await toggleTheme(page);
+    await navigateTo(page, '功法');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    const library = page.getByRole('combobox', { name: '功法法库' });
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player as sharedModule.PlayerState);
+    await button('攻击功法').click();
+    await library.selectOption('badao');
+    const active = button('第 1 槽 · 流云御剑诀');
+    await active.press('Enter');
+    const attack = page.getByRole('dialog', { name: '流云御剑诀' });
+    await expect(attack).toBeVisible();
+    await attack.getByRole('button', { name: '消耗灵气升层' }).click();
+    await page.getByRole('dialog', { name: '确认修炼功法' }).getByRole('button', { name: '确认', exact: true }).click();
+    await expect(attack).toContainText('2/3 层');
+    expect((await saved()).skills.learned.gf_qingyun_attack_white.level).toBe(2);
+    await page.keyboard.press('Escape');
+    await expect(active).toBeFocused();
+
+    await page.getByRole('button', { name: /烬海归寂斩/ }).click();
+    const health = page.getByRole('dialog', { name: '烬海归寂斩' });
+    await expect(health).toContainText('施法前取样 · 目标当前生命 ≤ 40%');
+    await page.screenshot({ path: testInfo.outputPath('condition-health.png') });
+    await page.keyboard.press('Escape');
+    await library.selectOption('qingyun');
+    await page.getByRole('button', { name: /照隙天剑诀/ }).click();
+    const resist = page.getByRole('dialog', { name: '照隙天剑诀' });
+    await expect(resist).toContainText('本次伤害结算前取样 · 目标须已有物抗降低');
+    await page.screenshot({ path: testInfo.outputPath('condition-resistance.png') });
+    await page.keyboard.press('Escape');
+
+    await button('防御功法').click();
+    await library.selectOption('badao');
+    const defenseSlot = button('清罡护剑诀');
+    await defenseSlot.click();
+    const defense = page.getByRole('dialog', { name: '清罡护剑诀' });
+    await expect(defense).toBeVisible();
+    await expect(defense.getByRole('heading')).toBeFocused();
+    await page.screenshot({ path: testInfo.outputPath('cross-library-defense.png') });
+    await defense.getByRole('button', { name: '卸下', exact: true }).click();
+    await page.keyboard.press('Escape');
+    expect((await saved()).skills.passiveSkillIds).not.toContain('gf_qingyun_defense_white');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+
+  test(`内视精确显示本源生命增量 ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    if (width > 375) await toggleTheme(page);
+    await navigateTo(page, '内视');
+    await page.getByRole('button', { name: '查看生命来源' }).click();
+    const source = page.getByRole('dialog', { name: '生命来源' }).locator('article').filter({ hasText: '固定来源合计' });
+    await expect(source).toContainText('引元养真经');
+    await expect(source).toContainText('+1.185');
+    await page.screenshot({ path: testInfo.outputPath('origin-exact-delta.png') });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test('真实演武回放显示减伤来源与状态生效时钟', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  const at = new Date('2026-11-30T08:00:00Z');
+  await page.clock.install({ time: at });
+  await page.clock.pauseAt(new Date(at.getTime() + 1000));
+  let player = g.createInitialPlayerState();
+  player.realm.realmId = 'foundation';
+  player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
+  player = g.joinSect(player, 'qingyun').nextState;
+  await page.addInitScript((state) => localStorage.setItem('xianxia-local-save-gongfa-v1', JSON.stringify({
+    schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(),
+  })), player);
+  await page.goto('/');
+  await navigateTo(page, '功法');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('前往演武试招').click();
+  await page.getByRole('radio', { name: /筑基木人/ }).check();
+  await button('开始演武').click();
+  const battle = g.runBattle(g.createPlayerCombatUnit(player), g.createDummyCombatUnit(g.SKILL_CONFIG.dummies[2]), g.SKILL_CONFIG.battle.trainingSeed);
+  const firstReduction = battle.logs.findIndex((entry) => entry.mitigation?.sources.some((source) => source.name === '清罡护剑诀'));
+  const firstStatus = battle.logs.findIndex((entry) => entry.player.gongfa?.statuses.some((status) => status.kind === 'next_accuracy'));
+  const consumed = battle.logs.findIndex((entry, index) => index > firstStatus &&
+    !entry.player.gongfa?.statuses.some((status) => status.kind === 'next_accuracy'));
+  expect(Math.min(firstStatus, firstReduction, consumed)).toBeGreaterThan(0);
+  let index = 0;
+  for (const checkpoint of [firstReduction, firstStatus, consumed].sort((a, b) => a - b)) {
+    while (index < checkpoint) {
+      await page.clock.runFor(480);
+      index++;
+    }
+    const status = page.locator('.arena-status-overlays').filter({ hasText: '下次命中提升' });
+    if (checkpoint === firstReduction)
+      await expect(page.locator('.arena-event')).toContainText('清罡护剑诀 · 物理分量减伤');
+    if (checkpoint === firstStatus) {
+      await expect(status).toContainText('余3次');
+      await page.screenshot({ path: testInfo.outputPath('arena-status-clock.png') });
+    }
+    if (checkpoint === consumed) await expect(status).toHaveCount(0);
+  }
+  await button('瞬间跳过').click();
+  await page.getByText('详细演武记录').click();
+  await expect(page.locator('.arena-history')).toContainText('清罡护剑诀 · 物理分量减伤');
+  await button('演武战报回放').click();
+  const report = page.getByRole('dialog', { name: '演武战报' });
+  await report.getByRole('button', { name: '跳过直达结算' }).click();
+  await expect(report.locator('.battle-logs')).toContainText('清罡护剑诀 · 物理分量减伤');
+});

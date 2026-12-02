@@ -22,36 +22,20 @@ export function privateActionSeed(secret: string, nonce: bigint) {
   const b = createHmac('sha256', secret).update(`action:${nonce}`).digest();
   return { keyLow: b.readUInt32LE(0), keyHigh: b.readUInt32LE(4) };
 }
-const publicSave = (s: SaveRecord, now: number, message?: string, economicVersion?: 2 | 3, raw = false, economicRulesVersion?: 2): g.SyncResponse => ({
+const publicSave = (s: SaveRecord, now: number, message?: string, economicVersion?: 2 | 3, economicRulesVersion?: 2): g.SyncResponse => ({
   skillSystemVersion: g.SKILL_SYSTEM_VERSION,
   attributeRulesVersion: g.ATTRIBUTE_RULES_VERSION,
   version: s.version,
   serverNow: now,
   pendingMs: s.pendingMs,
-  state: raw ? s.state : g.clonePlayerState(s.state),
+  state: s.state,
   actionResults: [],
   economicVersion,
   economicRulesVersion,
   message,
 });
-function safeState(p: g.PlayerState) {
-  return (
-    g.validNumericState(p) &&
-    g.validIdentityState(p) &&
-    (p.numericVersion === 3 ||
-      (typeof p.realm.cultivationMicro === 'number' && p.realm.cultivationMicro <= g.getCultivationStorageCap(p))) &&
-    g.validLoadoutState(p) &&
-    g.validSectState(p.sect) &&
-    g.validMapState(p) &&
-    g.validEventState(p) &&
-    g.validCommerceState(p.commerce) &&
-    Object.values(p.resources).every((n) => Number.isSafeInteger(n) && n >= 0) &&
-    Number.isSafeInteger(p.spiritQi) &&
-    p.spiritQi >= 0 &&
-
-    Number.isFinite(p.age) &&
-    p.age >= 0
-  );
+function unreadableSave() {
+  return Object.assign(new Error('存档格式无法读取，原数据已保留'), { statusCode: 503 });
 }
 /** Random action must be last: a deliberately failing dependent action must not become a free RNG oracle. */
 export function isRandom(a: g.ClientAction) {
@@ -115,14 +99,14 @@ export class SyncService {
       ? body.clientSkillSystemVersion : undefined;
     if (skillVersion !== g.SKILL_SYSTEM_VERSION) {
       const save = await this.db.getSave(userId);
-      return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新功法规则', undefined, true) };
+      return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新功法规则') };
     }
     const clientVersion = body && typeof body === 'object' && 'clientAttributeRulesVersion' in body
       ? body.clientAttributeRulesVersion : undefined;
     // A compatibility refusal is read-only and applies before acquiring a lock or registering cutovers.
     if (clientVersion !== g.ATTRIBUTE_RULES_VERSION) {
       const save = await this.db.getSave(userId);
-      return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新属性规则', undefined, true) };
+      return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新属性规则') };
     }
     const token = await this.locks.acquire(userId);
     if (!token)
@@ -135,7 +119,14 @@ export class SyncService {
         ),
       };
     try {
-      const before = await this.db.getSave(userId),
+      const before = await this.db.getSave(userId);
+      let prepared: ReturnType<typeof g.prepareCloudPlayerSave>;
+      try {
+        prepared = g.prepareCloudPlayerSave(before.state);
+      } catch {
+        throw unreadableSave();
+      }
+      const validated = prepared.state,
         requestTime = this.clock(),
         effectiveAt = await this.activeCutover(requestTime),
         rulesAt = await this.activeRulesCutover(requestTime, effectiveAt),
@@ -146,11 +137,11 @@ export class SyncService {
         ? body.clientNumericVersion : undefined;
       // This is client compatibility, not cheating. It precedes all player settlement/writes.
       if (economicVersion === 3 && claimed !== g.CULTIVATION_NUMERIC_VERSION)
-        return { status: 426, body: publicSave(before, now, '需要更新客户端后才能继续修行', 3, true) };
+        return { status: 426, body: publicSave(before, now, '需要更新客户端后才能继续修行', 3) };
       const claimedRules = body && typeof body === 'object' && 'clientCultivationRulesVersion' in body
         ? body.clientCultivationRulesVersion : undefined;
       if (economicRulesVersion === 2 && claimedRules !== g.CULTIVATION_RULES_VERSION)
-        return {status:426,body:publicSave(before,now,'需要更新客户端后才能继续修行',3,true,2)};
+        return {status:426,body:publicSave(before,now,'需要更新客户端后才能继续修行',3,2)};
       if (this.cultivation.pauseWrites)
         return { status: 503, body: publicSave(before, now, '修行结算暂时暂停，请稍后再试', economicVersion) };
       const parsed = g.syncRequestSchema.safeParse(body);
@@ -171,7 +162,7 @@ export class SyncService {
       if (parsed.data.baseVersion !== before.version)
         return {
           status: 409,
-          body: publicSave(before, now, '存档版本已更新，请确认最新进度', economicVersion, false, economicRulesVersion),
+          body: publicSave(before, now, '存档版本已更新，请确认最新进度', economicVersion, economicRulesVersion),
         };
       const transitioning = economicVersion === 3 && before.state.numericVersion !== 3;
       const transitioningRules = economicRulesVersion === 2 && before.state.cultivationRulesVersion !== 2;
@@ -179,16 +170,7 @@ export class SyncService {
       if ((transitioning || transitioningRules || transitioningGongfa) && parsed.data.actions.length) {
         // First acquire the new authoritative plan. A V3-capable application may still
         // hold quotes and queued intentions produced under the old rules.
-        return {status:409,body:publicSave(before,now,'规则已调整，请读取最新存档后重新确认操作',economicVersion,true,economicRulesVersion)};
-      }
-      let validated: g.PlayerState;
-      try {
-        validated = g.migrateNumericState(before.state);
-        if (!g.validNumericState(validated)) throw new Error('Invalid player numeric state');
-        if (transitioningGongfa ? !g.validLegacyGongfaSnapshot(validated) : !g.validLoadoutState(validated))
-          throw new Error('Invalid skill snapshot');
-      } catch {
-        throw Object.assign(new Error('存档格式无法读取，原数据已保留'), {statusCode:503});
+        return {status:409,body:publicSave(before,now,'规则已调整，请读取最新存档后重新确认操作',economicVersion,economicRulesVersion)};
       }
       if (before.version >= 2147483647) return reject('version_exhausted', {});
       if (parsed.data.actions.slice(0, -1).some(isRandom))
@@ -200,7 +182,7 @@ export class SyncService {
         prefixMs: Math.min(elapsedMs, Math.max(0, rulesAt! - before.lastSyncAt)),
       } : undefined;
       const tick = transitioning
-        ? g.settleCultivationCutover(before.state, elapsedMs,
+        ? g.settleCultivationCutover(prepared.originalDenomination, elapsedMs,
             Math.min(elapsedMs, Math.max(0, effectiveAt! - before.lastSyncAt)), before.pendingMs, effectiveAt!, rulesCutover)
         : rulesCutover
           ? g.settleCultivationRulesCutover(validated, elapsedMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
@@ -218,19 +200,21 @@ export class SyncService {
       state = g.advanceSectDay(state, Math.floor(now / 1000));
       const sourceSnapshotHash = transitioningGongfa
         ? createHash('sha256').update(JSON.stringify(backup)).digest('hex') : undefined;
+      if (!g.validPlayerSaveState(state)) throw unreadableSave();
       if (sourceSnapshotHash) {
         try {
           state = g.migrateLegacyGongfa(state, sourceSnapshotHash);
         } catch {
-          throw Object.assign(new Error('旧功法存档校验失败，原数据已保留'), { statusCode: 503 });
+          throw unreadableSave();
         }
+        if (!g.validPlayerSaveState(state)) throw unreadableSave();
       }
       const logs: Audit[] = [];
       let nonce = before.nonce;
       for (const [index, action] of parsed.data.actions.entries()) {
         nonce++;
         const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce));
-        if (!result.ok || !safeState(result.nextState))
+        if (!result.ok || !g.validPlayerSaveState(result.nextState))
           return reject('illegal_action', {
             index,
             kind: action.kind,
@@ -239,7 +223,6 @@ export class SyncService {
         state = result.nextState;
         logs.push({ action, nonce, result: result.detail ?? null });
       }
-      if (!safeState(state)) return reject('invalid_tick_result', {});
       state.version = before.version + 1;
       state.lastSyncAt = Math.floor(now / 1000);
       const next = {

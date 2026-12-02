@@ -58,7 +58,7 @@ async function seed(page: Page, player: PlayerState) {
   }, player);
 }
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-v1')!).player);
+  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1')!).player);
 }
 
 for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080]]) {
