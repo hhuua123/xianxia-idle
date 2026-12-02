@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   createDummyCombatUnit,
   createPlayerCombatUnit,
+  canEquipGongfa,
   getGongfa,
+  getSkillCapacity,
   runBattle,
   SKILL_CONFIG,
   type BattleResult,
@@ -237,7 +239,7 @@ export function GongfaArena({
             </SealButton>
           </div>
         </div>
-        {battle && !playing && <ArenaDiagnosis battle={battle} left={left} right={right} />}
+        {battle && !playing && <ArenaDiagnosis battle={battle} left={left} right={right} player={visiblePlayer} onLoadout={onLoadout} />}
         {report && <BattleReportModal report={report} title="演武战报" onClose={() => setReport(null)} />}
       </section>
     </div>
@@ -248,13 +250,30 @@ export function ArenaDiagnosis({
   battle,
   left,
   right,
+  player,
+  onLoadout,
 }: {
   battle: BattleResult;
   left: UnitSnapshot;
   right: UnitSnapshot;
+  player?: PlayerState;
+  onLoadout?: () => void;
 }) {
   const winner = battle.winner;
   const playerCasts = battle.logs.filter((log) => log.actor === left.id && log.cast);
+  const fallback = playerCasts.filter((log) => log.cast?.fallback).length;
+  const attackSlots = player?.skills.activeSkillIds ?? [];
+  const empty = player ? getSkillCapacity(player).attack - attackSlots.length : 0;
+  const tiers = ['white', 'green', 'blue', 'purple'] as const;
+  const tierIndex = (id: string) => tiers.indexOf(player?.skills.learned[id]?.manualTier ?? 'white');
+  const lowestTier = Math.min(...attackSlots.map(tierIndex), tiers.length);
+  const stronger = player && Object.keys(player.skills.learned).find((id) =>
+    !attackSlots.includes(id) && tierIndex(id) > lowestTier && canEquipGongfa(player, id, 'attack'));
+  const advice = [
+    empty > 0 && `还有 ${empty} 个出战槽可装配功法`,
+    stronger && `试试已习的更高阶功法「${getGongfa(stronger)?.name}」`,
+    playerCasts.length > 0 && fallback / playerCasts.length >= 0.3 && '至少三成出招转为普攻，可调整出战顺序或尝试冷却较短、耗神较少的功法',
+  ].filter(Boolean);
   return (
     <section
       className="gongfa-surface arena-diagnosis"
@@ -289,9 +308,15 @@ export function ArenaDiagnosis({
         </div>
         <div>
           <dt>无可用功法转为普攻</dt>
-          <dd>{playerCasts.filter((log) => log.cast?.fallback).length} 次</dd>
+          <dd>{fallback} 次</dd>
         </div>
       </dl>
+      {onLoadout && advice.length > 0 && <section className="arena-advice" aria-label="配招建议">
+        <h3>配招建议</h3>
+        <ul>{advice.map((item) => <li key={String(item)}>
+          <button type="button" className="gongfa-link" onClick={onLoadout}>{item}</button>
+        </li>)}</ul>
+      </section>}
       <details>
         <summary>详细演武记录</summary>
         <ol className="arena-history">

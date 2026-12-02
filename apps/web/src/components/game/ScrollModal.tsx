@@ -12,6 +12,7 @@ export interface ScrollModalProps {
   focusTitle?: boolean;
   titleClassName?: string;
   titleAdornment?: ReactNode;
+  restoreFocus?: () => void;
 }
 /** 原生 dialog 保留焦点圈定、Escape 与关闭后焦点恢复，装饰轴杆不进入辅助技术树。 */
 export function ScrollModal({
@@ -25,6 +26,7 @@ export function ScrollModal({
   focusTitle = false,
   titleClassName = '',
   titleAdornment,
+  restoreFocus,
 }: ScrollModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -38,14 +40,17 @@ export function ScrollModal({
         dialog.scrollTop = 0;
       }
     }
-    if (!open && dialog.open) dialog.close();
-  }, [open, focusTitle]);
+    if (!open && dialog.open) {
+      dialog.close();
+      restoreFocus?.();
+    }
+  }, [open, focusTitle, restoreFocus]);
   return createPortal(
     <dialog
       ref={ref}
       aria-label={title}
       className={`scroll-modal ${className}`}
-      onCancel={onClose}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && (event.repeat || event.nativeEvent.isComposing))
           event.preventDefault();

@@ -19,10 +19,11 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
   const player = useGameStore((s)=>s.player);
   const setTab = useGameStore((s)=>s.setActiveTab);
   const journey = useGameStore((s)=>s.rootJourney);
+  const arrayRequested = useGameStore((s)=>s.gongfaDestination === 'array');
   const saveEpoch = useGameStore((s)=>s.inventorySaveEpoch);
   const sync = useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
   const returned = journey?.returning && journey.generation===sync.generation && journey.saveEpoch===saveEpoch ? journey : null;
-  const [view,setView] = useState<View>(returned?'array':'overview');
+  const [view,setView] = useState<View>(returned || arrayRequested ? 'array' : 'overview');
   const [selected,setSelected] = useState<ElementId>(returned?.element ?? player.spiritRoots.affinity[0] ?? SPIRIT_ELEMENTS[0].id);
   const [target,setTarget] = useState<string>();
   const [feedback,setFeedback] = useState<{scope:string; message:string; outcome:SpiritOutcome | null}>();

@@ -17,6 +17,7 @@ import { GongfaPage } from './pages/GongfaPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { MarketPage } from './pages/MarketPage';
 import { CompanionPanel } from './components/growth/PreservationPanels';
+import { LocalSaveNotice } from './components/LocalSaveNotice';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
@@ -41,6 +42,7 @@ export default function App() {
     syncClient.getSnapshot,
   );
   const online = sync.online;
+  const temporary = useGameStore((s) => s.localSaveUnreadable) && !online;
   const dark = useGameStore((s) => s.isDark),
     message = useGameStore((s) => s.storageMessage),
     tab = useGameStore((s) => s.activeTab),
@@ -83,14 +85,10 @@ export default function App() {
   }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray]);
   useMeditationFeedback();
   return (
-    <div className="lobby-shell">
+    <div className="lobby-shell" data-save-notice={!!(message || temporary) || undefined}>
       <div className="lobby-background" aria-hidden="true" />
       <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory' || tab === 'roots'} />
-      {message && (
-        <p role="alert" className="lobby-storage-message">
-          {message}
-        </p>
-      )}
+      {(message || temporary) && <LocalSaveNotice message={message} temporary={temporary} />}
       {tab === 'cultivate' ? (
         <Lobby key={`lobby-${saveEpoch}`} />
       ) : (

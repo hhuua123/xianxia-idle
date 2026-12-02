@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { legacyDenominationCases } from '../../../packages/shared/tests/fixtures/gongfa/save-era-cases';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -124,6 +125,121 @@ async function installClock(page: Page) {
 for (const indexed of [false, true]) {
   const origin = indexed ? 'http://gongfa-http.test:5184' : 'http://127.0.0.1:5184';
   test.describe(indexed ? 'ordinary HTTP IndexedDB' : 'secure origin Web Locks', () => {
+    test('exports only the affected character and replaces it only after a durable confirmed backup', async ({ page, context }, info) => {
+      const savedAtMs = await installClock(page);
+      const envelope = { schemaVersion: 8, player: oldR2Player, savedAtMs, devNonce: 1, pendingMs: 0, resetId: 'affected', revision: 42 };
+      const raw = JSON.stringify(envelope, null, 2) + '\n';
+      const related = JSON.stringify({ ...envelope, revision: 41 }, null, 1);
+      const unrelated = JSON.stringify({ ...envelope, resetId: 'another-character' });
+      const relatedKey = mainKey + '-pre-cultivation-v3';
+      const unrelatedKey = mainKey + '-pre-v7';
+      await page.goto(origin + away);
+      await page.evaluate(({ mainKey, raw, relatedKey, related, unrelatedKey, unrelated }) => {
+        localStorage.setItem(mainKey, raw);
+        localStorage.setItem(relatedKey, related);
+        localStorage.setItem(unrelatedKey, unrelated);
+        localStorage.setItem('synthetic-credential', 'excluded-from-export');
+      }, { mainKey, raw, relatedKey, related, unrelatedKey, unrelated });
+      await page.goto(origin);
+      const banner = page.getByRole('complementary', { name: '本地存档' });
+      await expect(banner).toContainText('临时进度 · 不保存');
+      await page.screenshot({ path: info.outputPath('recovery-banner.png') });
+      const downloadEvent = page.waitForEvent('download');
+      await banner.getByRole('button', { name: '导出原存档' }).click();
+      const file = await (await downloadEvent).path();
+      const downloaded = JSON.parse(await readFile(file, 'utf8'));
+      expect(downloaded).toEqual({
+        format: 'xianxia-local-recovery-v1',
+        source: { key: mainKey, raw },
+        backups: [{ key: relatedKey, raw: related, storage: 'localStorage' }],
+      });
+      const openRecovery = () => banner.getByRole('button', { name: '重新开始…' }).click();
+      const dialog = page.getByRole('dialog', { name: '确认重新开始' });
+      const submit = dialog.getByRole('button', { name: '备份并创建新角色' });
+      const source = () => page.evaluate((key) => localStorage.getItem(key), mainKey);
+      const archives = () => page.evaluate(async ({ mainKey, indexed }) => {
+        const prefix = mainKey + '-recovery-';
+        if (!indexed) return Object.entries(localStorage).filter(([key]) => key.startsWith(prefix));
+        return new Promise<[string, string][]>((resolve, reject) => {
+          const open = indexedDB.open('xianxia-local-save', 1);
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction('character', 'readonly');
+            const request = tx.objectStore('character').get('slots');
+            request.onsuccess = () => resolve((request.result ?? []).filter(([key]: [string]) => key.startsWith(prefix)));
+            request.onerror = () => reject(request.error);
+            tx.oncomplete = () => db.close();
+          };
+        });
+      }, { mainKey, indexed });
+      await openRecovery();
+      await expect(submit).toBeDisabled();
+      await dialog.getByRole('button', { name: '取消' }).click();
+      await expect(dialog).toBeHidden();
+      expect(await source()).toBe(raw);
+      expect(await archives()).toEqual([]);
+      await page.clock.runFor(6_000);
+      await page.goto(origin + away);
+      expect(await source()).toBe(raw);
+      await page.goto(origin);
+      await expect(banner).toBeVisible();
+
+      if (!indexed) {
+        await page.evaluate((mainKey) => {
+          const setItem = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (key, value) {
+            if (key.startsWith(mainKey + '-recovery-')) throw new DOMException('Synthetic full storage', 'QuotaExceededError');
+            setItem.call(this, key, value);
+          };
+          window.addEventListener('qa-storage-repair', () => { Storage.prototype.setItem = setItem; }, { once: true });
+        }, mainKey);
+        await openRecovery();
+        await dialog.getByRole('checkbox').check();
+        await submit.click();
+        await expect(dialog.getByRole('alert')).toContainText('无法备份原存档');
+        expect(await source()).toBe(raw);
+        expect(await archives()).toEqual([]);
+        await dialog.getByRole('button', { name: '取消' }).click();
+        await page.evaluate(() => window.dispatchEvent(new Event('qa-storage-repair')));
+      }
+      await injectWriteFailure(page, indexed);
+      await openRecovery();
+      await dialog.getByRole('checkbox').check();
+      await submit.click();
+      await expect(dialog.getByRole('alert')).toContainText('本地保存失败');
+      expect(await source()).toBe(raw);
+      const afterFailure = await archives();
+      if (indexed) expect(afterFailure).toEqual([]);
+      else expect(JSON.parse(afterFailure[0][1])).toEqual(downloaded);
+      await page.evaluate(() => window.dispatchEvent(new Event('qa-storage-repair')));
+
+      const other = await context.newPage();
+      await installClock(other);
+      await other.goto(origin);
+      const otherBanner = other.getByRole('complementary', { name: '本地存档' });
+      await expect(otherBanner).toContainText('临时进度 · 不保存');
+      await otherBanner.getByRole('button', { name: '重新开始…' }).click();
+      const otherDialog = other.getByRole('dialog', { name: '确认重新开始' });
+      await otherDialog.getByRole('checkbox').check();
+      await submit.click();
+      await expect(banner).toBeHidden();
+      const published = await storage(page, indexed);
+      expect(published).toMatchObject({ revision: 43, level: 1, credit: 0 });
+      expect(published.resetId).not.toBe('affected');
+      expect((await archives()).map(([, value]) => JSON.parse(value))).toContainEqual(downloaded);
+      if (await otherDialog.isVisible()) {
+        await otherDialog.getByRole('button', { name: '备份并创建新角色' }).click();
+      }
+      expect((await storage(page, indexed)).resetId).toBe(published.resetId);
+      await page.goto(origin + away);
+      await page.goto(origin);
+      await expect(banner).toBeHidden();
+      expect((await storage(page, indexed)).resetId).toBe(published.resetId);
+      expect(await page.evaluate((key) => localStorage.getItem(key), relatedKey)).toBe(related);
+      expect(await page.evaluate((key) => localStorage.getItem(key), unrelatedKey)).toBe(unrelated);
+    });
+
     test('keeps a published R1 with a replaced pre-Gongfa player through boot, autosave and pagehide', async ({ page }, info) => {
       if (!indexed) await page.setViewportSize({ width: 1366, height: 900 });
       const savedAtMs = await installClock(page);
@@ -309,6 +425,33 @@ for (const [sourceKey, backupKey] of [[previousKey, previousKey + '-pre-r1'], [m
     expect(await page.evaluate((key) => localStorage.getItem(key), sourceKey)).toBe(raw);
   });
 }
+
+test('ordinary HTTP can retry a confirmed restart after an aborted write with a malformed original', async ({ page }) => {
+  const origin = 'http://gongfa-http.test:5184';
+  const raw = '{ "schemaVersion": 8, "player":\n';
+  await installClock(page);
+  await page.goto(origin + away);
+  await page.evaluate(({ mainKey, raw }) => localStorage.setItem(mainKey, raw), { mainKey, raw });
+  await page.goto(origin);
+  await expect(page.getByText('临时进度 · 不保存')).toBeVisible();
+  await page.getByRole('button', { name: '重新开始…' }).click();
+  const dialog = page.getByRole('dialog', { name: '确认重新开始' });
+  const submit = dialog.getByRole('button', { name: '备份并创建新角色' });
+  await dialog.getByRole('checkbox').check();
+  await injectWriteFailure(page, true);
+  await submit.click();
+  await expect(dialog.getByRole('alert')).toContainText('本地保存失败');
+  expect((await storage(page, true)).raw).toBeNull();
+  expect(await page.evaluate((key) => localStorage.getItem(key), mainKey)).toBe(raw);
+  await page.evaluate(() => window.dispatchEvent(new Event('qa-storage-repair')));
+  await submit.click();
+  await expect(dialog).toBeHidden();
+  expect(await storage(page, true)).toMatchObject({ revision: 1, credit: 0, level: 1 });
+  expect(await page.evaluate((key) => localStorage.getItem(key), mainKey)).toBe(raw);
+  await page.reload();
+  await expect(page.getByText('临时进度 · 不保存')).toHaveCount(0);
+  expect(await storage(page, true)).toMatchObject({ credit: 0, level: 1 });
+});
 
 test('ordinary HTTP rejects a mixed R1 localStorage import even with a valid historical fallback', async ({ page }) => {
   const origin = 'http://gongfa-http.test:5184';

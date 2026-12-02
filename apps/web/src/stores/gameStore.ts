@@ -81,14 +81,18 @@ import {
 } from '@xianxia/shared';
 import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import {
+  allowSaveReset,
   clearSectDeskSelections,
   LOCAL_SAVE_FAILED,
   LOCAL_SAVE_KEY,
   LOCAL_SAVE_REPLACED,
   type LoadedLocalSave,
   LOCAL_SAVE_STALE,
+  LOCAL_SAVE_UNREADABLE,
   readLocalSave,
+  readSaveRecovery,
   replaceLocalSave,
+  restartLocalSave,
   writeLocalSave,
 } from './localSave';
 import { canWriteLocalSave, localWriterMessage, usesIndexedLocalSave } from './localWriter';
@@ -185,6 +189,7 @@ const initialPlayerView = {
   cultivateView: 'meditate',
   neishiPanel: 'gear',
   gongfaFocusId: null,
+  gongfaDestination: null,
   gearJourney: null,
   rootJourney: null,
   lastSummary: null,
@@ -467,6 +472,8 @@ interface GameStore {
   setNeishiPanel: (panel: 'gear' | 'skills' | 'companions' | 'training') => void;
   openSkillLoadout: (skillId?: string) => void;
   gongfaFocusId: string | null;
+  gongfaDestination: 'library' | 'duties' | 'array' | number | null;
+  visitGongfaDestination: (destination: 'library' | 'duties' | 'array' | number) => void;
   gearJourney: { slot: EquipmentSlot; candidateId: number | null; generation: number; saveEpoch: number; returning: boolean } | null;
   visitGearBag: (slot: EquipmentSlot, candidateId: number | null) => void;
   returnToGear: () => void;
@@ -543,7 +550,8 @@ interface GameStore {
   }) => ActionFeedback & {
     feedback?: TribulationFeedback;
   };
-  resetPlayer: () => ActionFeedback;
+  resetPlayer: (original?: string) => ActionFeedback;
+  readRecovery: () => Promise<string | null>;
 }
 
 export const useGameStore = create<GameStore>()(
@@ -566,10 +574,16 @@ export const useGameStore = create<GameStore>()(
           activeTab: 'skills',
           neishiPanel: 'skills',
           gongfaFocusId: skillId ?? null,
+          gongfaDestination: null,
           gearJourney: null,
         }),
+      visitGongfaDestination: (gongfaDestination) => {
+        const activeTab = typeof gongfaDestination === 'number' ? 'bag' : gongfaDestination === 'array' ? 'roots' : 'sect';
+        set({ activeTab, gongfaDestination, gearJourney: null, rootJourney: null, gongfaFocusId: null });
+      },
       visitGearBag: (slot, candidateId) => set({
         activeTab: 'bag',
+        gongfaDestination: null,
         gearJourney: { slot, candidateId, generation: syncClient.getSnapshot().generation,
           saveEpoch: get().inventorySaveEpoch, returning: false },
       }),
@@ -1256,8 +1270,10 @@ export const useGameStore = create<GameStore>()(
             return error ? '已切换游戏模式，本次操作未提交。' : '操作已保存至本地，返回单机后查看。';
           if (error) {
             const conflict = error === LOCAL_SAVE_REPLACED || error === LOCAL_SAVE_STALE;
-            if ((!conflict || manual) && get().storageMessage !== error) set({ storageMessage: error });
-            if (conflict) {
+            const unreadable = error === LOCAL_SAVE_UNREADABLE;
+            if (unreadable) set({ storageMessage: error, localSaveUnreadable: true });
+            else if ((!conflict || manual) && get().storageMessage !== error) set({ storageMessage: error });
+            if (conflict || unreadable) {
               const refresh = get().refreshLocalSave(true);
               if (refresh instanceof Promise) return refresh.then(() => error);
             }
@@ -1287,7 +1303,7 @@ export const useGameStore = create<GameStore>()(
         const apply = ({ save, error, revision: unreadableRevision }: LoadedLocalSave) => {
           if (session.signal.aborted || syncClient.isOnline() || get().localSaveRevision !== startedAtRevision) return;
           if (error) {
-            set({ storageMessage: error });
+            set({ storageMessage: error, ...(error === LOCAL_SAVE_UNREADABLE ? { localSaveUnreadable: true } : {}) });
             if (unreadableRevision !== undefined) set({ localSaveRevision: unreadableRevision });
           }
           if (!save) return;
@@ -1304,6 +1320,7 @@ export const useGameStore = create<GameStore>()(
             localSaveResetId: save.resetId, localSaveRevision: revision,
             localSaveSource: save.sourceValue,
             localSaveUnreadable: false,
+            storageMessage: null,
             inventorySaveEpoch: state.inventorySaveEpoch + 1,
             lastSummary: null, offlineSummary: null,
           });
@@ -1482,7 +1499,7 @@ export const useGameStore = create<GameStore>()(
         set({ player: nextState, lastSummary: summary });
       },
 
-      setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, rootJourney: null, gongfaFocusId: null }),
+      setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
@@ -1665,9 +1682,19 @@ export const useGameStore = create<GameStore>()(
         });
       },
 
-      resetPlayer: () => {
-        if (!import.meta.env.DEV || syncClient.isOnline())
-          return { ok: false, message: '仅可在开发模式下重置本地单机存档。' };
+      readRecovery: async () => {
+        if (syncClient.isOnline() || !get().localSaveUnreadable) return null;
+        const session = localSession;
+        const data = usesIndexedLocalSave()
+          ? await withIndexedLocalSave('readonly', session.signal, readSaveRecovery)
+          : readSaveRecovery();
+        return session.signal.aborted || syncClient.isOnline() ? null : data;
+      },
+      resetPlayer: (original) => {
+        if (syncClient.isOnline() || (original && !get().localSaveUnreadable))
+          return { ok: false, message: '当前没有需要恢复的本地存档。' };
+        if (!original && !import.meta.env.DEV)
+          return { ok: false, message: '请从本地存档提示确认重新开始。' };
         if (pendingLocalWrite || (usesIndexedLocalSave() && !get().booted))
           return { ok: false, message: localWriterMessage() };
         const now = Date.now();
@@ -1688,6 +1715,7 @@ export const useGameStore = create<GameStore>()(
             if (result.error === LOCAL_SAVE_STALE) void get().refreshLocalSave(true);
             return { ok: false, message: `重置失败。${result.error}` };
           }
+          allowSaveReset();
           clearSectDeskSelections();
           set({
             ...initialPlayerView,
@@ -1704,10 +1732,11 @@ export const useGameStore = create<GameStore>()(
             storageMessage: result.warning,
             booted: true,
           });
-          return { ok: true, message: result.warning ?? '本地存档已重置，已返回大厅。' };
+          return { ok: true, message: original ? '原存档已备份，新角色已创建。' : result.warning ?? '本地存档已重置，已返回大厅。' };
         };
-        if (!usesIndexedLocalSave()) return finish(replaceLocalSave(save));
-        const saving = withIndexedLocalSave('readwrite', session.signal, (slots) => replaceLocalSave(save, slots),
+        if (!usesIndexedLocalSave()) return finish(original ? restartLocalSave(save, original) : replaceLocalSave(save));
+        const saving = withIndexedLocalSave('readwrite', session.signal, (slots) =>
+          original ? restartLocalSave(save, original, slots) : replaceLocalSave(save, slots),
           (result) => result.ok).catch(() => ({ ok: false as const, error: LOCAL_SAVE_FAILED })).then(finish)
           .finally(() => { if (pendingLocalWrite === saving) pendingLocalWrite = undefined; });
         pendingLocalWrite = saving;

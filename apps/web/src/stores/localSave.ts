@@ -26,6 +26,7 @@ import {
   getSkillConfig,
   createInitialSkillsState,
   createLegacySkillsState,
+  GONGFA_MIGRATION_ID,
   migrateLegacyGongfa,
   validLegacyGongfaSnapshot,
   SKILL_SYSTEM_VERSION,
@@ -60,7 +61,7 @@ const LOCK_SLOT_BACKUP = `${LOCAL_SAVE_KEY}-pre-indexed-db`;
 export const LOCAL_SAVE_REPLACED = '本地存档已在另一标签页重置。';
 export const LOCAL_SAVE_STALE = '本地存档已由另一标签页更新，本次操作未保存，请重新确认。';
 export const LOCAL_SAVE_FAILED = '本地保存失败，操作未提交。请检查浏览器存储空间后重试。';
-export const LOCAL_SAVE_UNREADABLE = '本地存档无法读取，原数据已保留；当前使用临时进度。可在调试器重置存档。';
+export const LOCAL_SAVE_UNREADABLE = '本地存档无法读取，原数据已保留。自动保存已暂停，关闭页面后临时进度不会保存。';
 export const SECT_DESK_STORAGE_PREFIX = 'xianxia-sect-desk:';
 export interface LocalSave {
   player: PlayerState;
@@ -320,6 +321,13 @@ function checkEarlyLocalLayout(player: Record<string, unknown>, schema: number) 
     throw new Error('Inconsistent early local save era');
 }
 
+function localGongfaFingerprint(value: string) {
+  let checksum = 2166136261;
+  for (let i = 0; i < value.length; i++)
+    checksum = Math.imul(checksum ^ value.charCodeAt(i), 16777619);
+  return (checksum >>> 0).toString(16).padStart(8, '0');
+}
+
 export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = localStorage,
   archive = canWriteLocalSave()): LoadedLocalSave {
   let revision = 0;
@@ -551,10 +559,7 @@ export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = l
       : undefined);
     if (!validLocalPlayer(player, true)) throw new Error('Invalid prepared local save');
     if (!player.skillSystemVersion) {
-      let checksum = 2166136261;
-      for (let i = 0; i < value.length; i++)
-        checksum = Math.imul(checksum ^ value.charCodeAt(i), 16777619);
-      const fingerprint = (checksum >>> 0).toString(16).padStart(8, '0');
+      const fingerprint = localGongfaFingerprint(value);
       const result = migrateLegacyGongfa(player, `local:${fingerprint}`);
       if (archive) slots.setItem(`${LEGACY_LOCAL_SAVE_KEY}-pre-gongfa-${fingerprint}`, value);
       player = result;
@@ -595,6 +600,50 @@ export function replaceLocalSave(save: LocalSave & { resetId: string }, slots: S
   if (error) return { ok: false as const, error };
   if (slots === localStorage) allowSaveReset();
   return { ok: true as const, warning: clearLocalSaveBackups(slots) };
+}
+
+const recoveryBackup = /^(?:xianxia-local-save-v1-pre-(?:gongfa-slot|gongfa-[0-9a-f]{8})|xianxia-local-save-gongfa-v1-pre-r1|xianxia-local-save-gongfa-v1-r1-pre-(?:indexed-db|v[2-7]|cultivation-v[23]|cultivation-rules-v2))$/;
+
+function archivedGongfaSource(value: string) {
+  try {
+    const source: unknown = JSON.parse(value);
+    const receipt = record(source) && record(source.player) && source.player.gongfaMigration;
+    if (record(receipt) && receipt.id === GONGFA_MIGRATION_ID &&
+        typeof receipt.sourceSnapshotHash === 'string' && /^local:[0-9a-f]{8}$/.test(receipt.sourceSnapshotHash))
+      return receipt.sourceSnapshotHash;
+  } catch { /* A truncated original can still be exported as-is. */ }
+}
+
+export function readSaveRecovery(slots: SaveSlots = localStorage) {
+  const { key, value } = saveSource(slots);
+  if (value === null) return null;
+  const resetId = getLocalSaveResetId(value);
+  const sourceFingerprint = !resetId && archivedGongfaSource(value);
+  const backups: { key: string; raw: string; storage: 'localStorage' | 'indexedDB' }[] = [];
+  for (const origin of slots === localStorage ? [localStorage] : [slots, localStorage]) {
+    const storage = origin === localStorage ? 'localStorage' : 'indexedDB';
+    for (const name of Array.from({ length: origin.length }, (_, index) => origin.key(index)).sort()) {
+      if (!name || !recoveryBackup.test(name)) continue;
+      const raw = origin.getItem(name);
+      if (raw !== null && (raw === value || (resetId && getLocalSaveResetId(raw) === resetId) ||
+          (sourceFingerprint && sourceFingerprint === `local:${localGongfaFingerprint(raw)}`)))
+        backups.push({ key: name, raw, storage });
+    }
+  }
+  return JSON.stringify({ format: 'xianxia-local-recovery-v1', source: { key, raw: value }, backups });
+}
+
+export function restartLocalSave(save: LocalSave & { resetId: string }, original: string, slots: SaveSlots = localStorage) {
+  if (slots === localStorage && !canWriteLocalSave()) return { ok: false as const, error: localWriterMessage() };
+  try {
+    if (readSaveRecovery(slots) !== original) return { ok: false as const, error: LOCAL_SAVE_STALE };
+    slots.setItem(`${LOCAL_SAVE_KEY}-recovery-${save.resetId}`, original);
+  } catch {
+    return { ok: false as const, error: '无法备份原存档，尚未重新开始。请检查存储空间后重试。' };
+  }
+  const error = persistLocalSave(save, true, slots);
+  if (error) return { ok: false as const, error };
+  return { ok: true as const, warning: null };
 }
 
 function clearLocalSaveBackups(slots: SaveSlots): string | null {
@@ -639,7 +688,7 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
       const currentResetId = getLocalSaveResetId(prior);
       if (currentResetId !== undefined && currentResetId !== save.resetId)
         return LOCAL_SAVE_REPLACED;
-      if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
+      if (preserveUnreadableSave) return LOCAL_SAVE_UNREADABLE;
     }
     const { pills: _legacyProjection, sourceValue: _sourceValue, ...persisted } = save;
     const isV3 = save.player.numericVersion === 3;

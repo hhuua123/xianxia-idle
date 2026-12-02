@@ -382,7 +382,16 @@ function SectResidence({
   onBetray: () => void;
 }) {
   const key = `${SECT_DESK_STORAGE_PREFIX}${current.id}`;
-  const [desk, setDesk] = useState(() => readDesk(key));
+  const destination = useGameStore((state) => state.gongfaDestination);
+  const [desk, setDesk] = useState(() => {
+    const saved = readDesk(key);
+    if (destination === 'library') return { ...saved, building: 'library' as const };
+    if (destination === 'duties') return {
+      ...saved, building: 'hall' as const, npcs: { ...saved.npcs, hall: 'steward' },
+      tasks: { ...saved.tasks, steward: '宗门差事' },
+    };
+    return saved;
+  });
   const service = useRef<HTMLElement>(null);
   const [dutyDialog, setDutyDialog] = useState<'record' | 'manage' | null>(null);
   const { sect } = player;

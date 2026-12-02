@@ -53,7 +53,7 @@ for (const [width, realm, slots] of [
     await expect(detail).toContainText(g.getGongfa('gf_common_origin')!.intro);
     await expect(detail.locator('img')).toHaveAttribute('src', '/assets/gongfa/gf_common_origin.webp');
     await expect(detail).toContainText('第 1 层 → 第 2 层');
-    await expect(detail).toContainText('本次灵气 80');
+    await expect(detail).toContainText('本次费用 80 灵气');
     await button('消耗灵气升层').click();
     await page.getByRole('dialog',{name:'确认修炼功法'}).getByRole('button',{name:'确认',exact:true}).click();
     await expect(detail).toContainText('2/3 层');
@@ -137,7 +137,7 @@ for (const [width, realm, slots] of [
       `${casts.filter((log) => log.cast!.fallback).length} 次`,
     );
     await diagnosis.getByText('详细演武记录').click();
-    await expect(diagnosis.locator('li')).toHaveCount(expected.logs.length);
+    await expect(diagnosis.locator('.arena-history li')).toHaveCount(expected.logs.length);
     await expect(diagnosis.locator('.arena-history')).toContainText('施展');
     await button('再演一次').click();
     await button('回到配招').click();
@@ -291,23 +291,23 @@ for (const width of [375, 1366]) {
 
     await page.getByRole('button', { name: /烬海归寂斩/ }).click();
     const health = page.getByRole('dialog', { name: '烬海归寂斩' });
-    await expect(health).toContainText('施法前取样 · 目标当前生命 ≤ 40%');
+    await expect(health).toContainText('施放本招前，若目标气血不高于 40%');
     await page.screenshot({ path: testInfo.outputPath('condition-health.png') });
     await page.keyboard.press('Escape');
     await library.selectOption('qingyun');
     await page.getByRole('button', { name: /照隙天剑诀/ }).click();
     const resist = page.getByRole('dialog', { name: '照隙天剑诀' });
-    await expect(resist).toContainText('本次伤害结算前取样 · 目标须已有物抗降低');
+    await expect(resist).toContainText('本招结算伤害前，若目标已被破甲或已有物抗降低');
     await page.screenshot({ path: testInfo.outputPath('condition-resistance.png') });
     await page.keyboard.press('Escape');
 
     await button('防御功法').click();
     await library.selectOption('badao');
-    const defenseSlot = button('清罡护剑诀');
+    const defenseSlot = page.locator('.gongfa-passive-equipped').getByRole('button', { name: '清罡护剑诀', exact: true });
     await defenseSlot.click();
     const defense = page.getByRole('dialog', { name: '清罡护剑诀' });
     await expect(defense).toBeVisible();
-    await expect(defense.getByRole('heading')).toBeFocused();
+    await expect(defense.getByRole('heading', { name: '清罡护剑诀', exact: true })).toBeFocused();
     await page.screenshot({ path: testInfo.outputPath('cross-library-defense.png') });
     await defense.getByRole('button', { name: '卸下', exact: true }).click();
     await page.keyboard.press('Escape');
@@ -396,7 +396,7 @@ test('公共及六派功法显示与门派表一致的来源', async ({ page }, 
       skill.manualTier === 'green')!;
     await page.getByRole('button', { name: new RegExp(book.name) }).click();
     const dialog = page.getByRole('dialog', { name: book.name });
-    await expect(dialog).toContainText(`${sect.name}藏经阁`);
+    await expect(dialog).toContainText(`${sect.name}藏书阁`);
     if (sect.id === 'yingyue') {
       await expect.poll(() => dialog.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512);
       await page.screenshot({ path: testInfo.outputPath('canonical-sect-source.png') });

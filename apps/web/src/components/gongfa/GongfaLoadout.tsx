@@ -1,16 +1,18 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  GONGFA, GONGFA_ALTERNATE_SOURCES, GONGFA_CONDITIONS, SECTS, SKILL_CONFIG,
+  GONGFA, GONGFA_CONDITIONS, SECTS, SKILL_CONFIG,
   canEquipGongfa, computeCombatStats, getGongfa, getGongfaArt, getGongfaLevel,
   getGongfaPayment, getLearnedGongfa, getSkillCapacity, gongfaEffectName, meetsGongfaRealm,
   equipOriginSkill, setActiveSkillOrder, togglePassiveSkill,
-  type GongfaCategory, type GongfaDefinition, type PlayerState, type SectId,
+  type GongfaCategory, type PlayerState, type SectId,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type SkillCommand } from '../../stores/gameStore';
 import { AttributeNumber, exactAttribute, formatAttribute } from '../game/AttributeNumber';
-import { GameNumber, ScrollModal, SealButton } from '../game';
+import { ScrollModal, SealButton } from '../game';
 import { ManualTierBadge, RealmLabel } from '../game/RealmGrade';
 import { LoadoutSlots } from './LoadoutSlots';
+import { GongfaRequirements, gongfaNumber } from './GongfaRequirements';
+import { GongfaSource } from './GongfaSource';
 
 const tracks = [
   ['origin', '本源心法', 'manual_book.png', 'gongfa_desk_bg.webp'],
@@ -18,23 +20,32 @@ const tracks = [
   ['defense', '防御功法', 'manual_jade_slip.png', 'gongfa_mind_bg.webp'],
 ] as const;
 
-const effectValues: Record<string, [string, string]> = {
-  pp: ['概率属性', ' 个百分点'], chancePp: ['触发概率', '%'], pct: ['效果强度', '%'],
-  amount: ['神识回复', ''], shieldPctMaxHp: ['护盾 · 最大生命', '%'],
-  healPctMaxHp: ['治疗 · 最大生命', '%'], pctActualHpDamage: ['基于实际生命伤害', '%'],
-  castCapPctMaxHp: ['单次上限 · 最大生命', '%'], capPctSelfAttack: ['上限 · 自身攻击', '%'],
-  nextDamagePct: ['下次命中增伤', '%'],
+const effectQualifier: Record<string, string> = {
+  chancePp: '触发概率',
+  shieldPctMaxHp: '最大生命',
+  healPctMaxHp: '最大生命',
+  pctActualHpDamage: '实际生命伤害',
+  castCapPctMaxHp: '单次上限 · 最大生命',
+  capPctSelfAttack: '上限 · 自身攻击',
+  nextDamagePct: '下次命中增伤',
 };
-const sourceNames: Record<string, string> = {
-  city_focus_inheritance: '天川城商肆',
-  fair_star_chart_inheritance: '天川集市',
-  wanderer_clear_mind_inheritance: '散修游商',
-  wanderer_armor_break_inheritance: '散修游商',
-  forbidden_floor5_star_chart_inheritance: '宗门禁地第五层',
+const effectTiming: Record<NonNullable<Details['form']['effect']>['event'], string> = {
+  after_hit: '本招命中后',
+  before_hit_test: '本招判定命中前',
+  before_damage: '本招伤害结算前',
+  after_primary_hp_damage_dealt: '本体攻击造成生命伤害后',
+  after_primary_hp_damage_if_surviving: '受到本体攻击的生命伤害且存活时',
+  after_enemy_primary_miss: '闪避敌方本体攻击后',
+  own_opportunity_start_after_regen_before_control: '自身行动开始，回神后、判定受控前',
+  own_opportunity_end_if_alive: '自身行动结束且存活时',
+  battle_start: '开战时',
+  before_incoming_primary_damage: '承受敌方本体攻击伤害前',
+  combat_stat_overlay: '装配后常驻',
 };
+
 type Details = NonNullable<ReturnType<typeof getGongfaLevel>>;
 
-function statRows(details: Details) {
+function statRows(details: Details): { label: string; value: number; suffix: string; direction?: string }[] {
   const { row, form } = details;
   const bonuses = { ...row.flatStats, ...(form.effect?.kind === 'constant_evade' ? { evade: row.effectValues?.pp } : {}) };
   return [
@@ -47,8 +58,20 @@ function statRows(details: Details) {
     ...(row.damageCoefficient ? [{ label: '伤害倍率', value: row.damageCoefficient * 100, suffix: '%' }] : []),
     ...Object.entries(row.effectValues ?? {}).flatMap(([key, value]) => {
       if (key === 'pp' && form.effect?.kind === 'constant_evade') return [];
-      const [label, suffix] = effectValues[key];
-      return [{ label, value, suffix }];
+      const effect = form.effect!;
+      if (key === 'pct' && effect.kind === 'conditional_damage') return [{ label: '满足条件时，本招伤害', value, suffix: '%', direction: '+' }];
+      const name = gongfaEffectName(effect.kind);
+      const qualifier = effectQualifier[key];
+      const channels = key === 'pp' && effect.channels?.length
+        ? `（${effect.channels.map((channel) => channel === 'physical' ? '物理' : '仙术').join('、')}）` : '';
+      const window = ['pp', 'pct'].includes(key) && effect.durationOwnOpportunities
+        ? ` · 自身 ${effect.durationOwnOpportunities} 次行动`
+        : ['pp', 'pct'].includes(key) && effect.durationTargetOpportunities
+          ? ` · 目标 ${effect.durationTargetOpportunities} 次行动` : '';
+      const unit = key === 'pp' ? ' 个百分点' : key === 'amount' ? '' : '%';
+      const direction = ['pp', 'pct'].includes(key) && effect.kind.endsWith('_down') ? '−'
+        : ['pp', 'pct'].includes(key) && (effect.kind.endsWith('_up') || effect.kind.startsWith('next_')) ? '+' : '';
+      return [{ label: name + channels + (qualifier ? ` · ${qualifier}` : '') + window, value, suffix: unit, direction }];
     }),
   ];
 }
@@ -56,28 +79,15 @@ function statRows(details: Details) {
 function StatComparison({ current, next }: { current: Details; next?: Details }) {
   const upgrades = next && statRows(next);
   return <dl className="gongfa-effects">
-    {statRows(current).map(({ label, value, suffix }) => {
+    {statRows(current).map(({ label, value, suffix, direction }) => {
       const after = upgrades?.find((entry) => entry.label === label)?.value;
       return <div key={label}><dt>{label}</dt><dd title={after === undefined ? exactAttribute(value) :
         `${exactAttribute(value)} → ${exactAttribute(after)}`}>
-        {formatAttribute(value)}{suffix}
-        {after !== undefined && after !== value && <> → {formatAttribute(after)}{suffix}</>}
+        {direction}{formatAttribute(value)}{suffix}
+        {after !== undefined && after !== value && <> → {direction}{formatAttribute(after)}{suffix}</>}
       </dd></div>;
     })}
   </dl>;
-}
-
-function SkillSource({ skill }: { skill: GongfaDefinition }) {
-  const source = skill.acquisition;
-  const alternates = [...new Set(GONGFA_ALTERNATE_SOURCES.filter((entry) =>
-    skill.sectId !== 'common' && entry.skillBySect[skill.sectId] === skill.id,
-  ).map((entry) => sourceNames[entry.offerId]))];
-  return <p className="gongfa-note">
-    来源 · {source.route === 'initial_character_grant' ? '初入修行传授'
-      : source.route === 'join_sect_direct_teaching' ? `拜入${skill.sectName}传授`
-      : `${skill.sectName}藏经阁 · ${source.priceContribution} 贡献`}
-    {alternates.length > 0 && <> · {alternates.join('、')}</>}
-  </p>;
 }
 
 function EffectWindow({ details }: { details: Details }) {
@@ -92,7 +102,7 @@ function EffectWindow({ details }: { details: Details }) {
     </p>}
     {form.cooldown && <p className="gongfa-note">第 1 次施法后，第 {form.cooldown + 1} 次可再次施放。</p>}
     {effect && <p className="gongfa-note">
-      {gongfaEffectName(effect.kind)}
+      {gongfaEffectName(effect.kind)} · {effectTiming[effect.event]}
       {own && ` · 后续 ${own} 次自身行动机会`}
       {target && ` · 后续 ${target} 次目标行动机会`}
       {effect.shieldLifetimeEnemyOpportunities && ` · 护盾持续 ${effect.shieldLifetimeEnemyOpportunities} 次敌方行动机会`}
@@ -108,16 +118,16 @@ function EffectWindow({ details }: { details: Details }) {
       {effect.thresholdSpiritPp && ` · 神识不低于 ${effect.thresholdSpiritPp}%`}
     </p>}
     {condition && <p className="gongfa-note">{condition.sample === 'before_cast'
-      ? `施法前取样 · 目标当前生命 ≤ ${condition.targetHpPp}% 时增伤。`
-      : '本次伤害结算前取样 · 目标须已有物抗降低（包括旧破甲）。'}</p>}
+      ? `施放本招前，若目标气血不高于 ${condition.targetHpPp}%，本招伤害提高 ${gongfaNumber(details.row.effectValues!.pct!)}%。`
+      : `本招结算伤害前，若目标已被破甲或已有物抗降低，本招伤害提高 ${gongfaNumber(details.row.effectValues!.pct!)}%。`}</p>}
   </>;
 }
 
-export function GongfaLoadout({ player, onTraining, initialSkillId }: {
-  player: PlayerState; onTraining: () => void; initialSkillId?: string | null;
+export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack }: {
+  player: PlayerState; onTraining: () => void; initialSkillId?: string | null; initialTrack?: GongfaCategory;
 }) {
   const focus = initialSkillId ? getGongfa(initialSkillId) : undefined;
-  const [track, setTrack] = useState<GongfaCategory>(focus?.category ?? 'origin');
+  const [track, setTrack] = useState<GongfaCategory>(focus?.category ?? initialTrack ?? 'origin');
   const [librarySect, setLibrarySect] = useState<'learned' | 'common' | SectId>('learned');
   const [selectedId, setSelectedId] = useState(focus?.id ?? player.skills.originSkillId);
   const [detailOpen, setDetailOpen] = useState(!!focus);
@@ -125,8 +135,17 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
   const [confirm, setConfirm] = useState<'upgrade' | 'evolve' | null>(null);
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
+  const [orderNotice, setOrderNotice] = useState('');
+  const improveTrigger = useRef<HTMLButtonElement>(null);
+  const confirmSucceeded = useRef(false);
+  const ordering = useRef(false);
   const action = useGameStore((s) => s.skillAction);
   const { activeSkillIds: active, originSkillId: origin, passiveSkillIds: defense, learned } = player.skills;
+  const equippedGroups = [
+    { category: 'origin', label: '主修', ids: origin ? [origin] : [] },
+    { category: 'attack', label: '出战', ids: active },
+    { category: 'defense', label: '防御', ids: defense },
+  ] as const;
   const capacity = getSkillCapacity(player);
   const roster = GONGFA.filter((skill) => skill.category === track &&
     (librarySect === 'learned' ? !!learned[skill.id] : skill.sectId === librarySect));
@@ -141,7 +160,8 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
     setNotice(result.message);
     return result;
   };
-  const select = (id: string) => {
+  const select = (id: string, category?: GongfaCategory) => {
+    if (category) setTrack(category);
     setSelectedId(id);
     setNotice('');
     setDetailOpen(true);
@@ -159,14 +179,32 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
     }
   };
 
+  const reorder = async (from: number, to: number) => {
+    if (ordering.current || from === to || !active[from] || !active[to]) return false;
+    const ids = [...active];
+    const [id] = ids.splice(from, 1);
+    ids.splice(to, 0, id);
+    ordering.current = true;
+    try {
+      const result = await settledLocalAction(action({ type: 'order', ids }));
+      setOrderNotice(result.ok && !result.pending
+        ? `${getGongfa(id)?.name} 移至第 ${to + 1} 位` : result.message);
+      return result.ok && !result.pending;
+    } finally {
+      ordering.current = false;
+    }
+  };
+
   const upgrade = current?.row.upgradeToNextQiCost ?? null;
   const canEvolve = current?.form.tier === 'blue' && current.row.level === current.form.maxLevel && selected?.evolution;
-  const next = current && upgrade !== null
+  const next = progress && current && upgrade !== null
     ? getGongfaLevel(current.skill.id, current.form.tier, current.row.level + 1)
-    : current && canEvolve ? getGongfaLevel(current.skill.id, 'purple', 1) : undefined;
+    : progress && current && canEvolve ? getGongfaLevel(current.skill.id, canEvolve.targetTier, canEvolve.targetLevel) : undefined;
+  const purpleSecond = canEvolve && current && getGongfaLevel(current.skill.id, canEvolve.targetTier, canEvolve.targetLevel + 1);
   const nextCost = upgrade ?? (canEvolve ? canEvolve.spiritQi : null);
   const payment = nextCost === null ? null : getGongfaPayment(player, nextCost);
-  const evolveRealm = !canEvolve || meetsGongfaRealm(player.realm.realmId, canEvolve.realmGate);
+  const actionRealm = canEvolve ? canEvolve.realmGate : current?.form.realmGate;
+  const actionRealmMet = !!actionRealm && meetsGongfaRealm(player.realm.realmId, actionRealm);
   const evolveFunds = !canEvolve || player.sect.contribution >= canEvolve.contribution;
   const [, , , backdrop] = tracks.find(([id]) => id === track)!;
 
@@ -175,7 +213,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
     ...player, skills: { ...player.skills, originSkillId: null, activeSkillIds: [], passiveSkillIds: [] },
   });
   const netBonuses = SKILL_CONFIG.statMeta.filter(({ id }) => panelStats[id] - baseline[id] > 1e-9);
-  const upgradedStats = progress && next && selected && equipped(selected.id) && evolveRealm
+  const upgradedStats = progress && next && selected && equipped(selected.id) && actionRealmMet
     ? computeCombatStats({ ...player, skills: { ...player.skills, learned: {
       ...learned, [selected.id]: { level: next.row.level, manualTier: next.form.tier },
     } } }) : null;
@@ -208,19 +246,31 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
         {track === 'attack' && <div className="gongfa-stage-controls">
           <div className="gongfa-line"><h3>出战顺序</h3><span>{active.length} / {capacity.attack} 槽</span></div>
           <LoadoutSlots player={player} onSelect={(index, id) => id ? select(id) : setSlot(index)}
-            move={(index, delta) => pickSlot(active[index], index + delta)} />
+            reorder={reorder} />
+          {active.length > 1 && <p className="gongfa-order-announcement" role="status">
+            {orderNotice || '按住把手拖动，或用箭头调整顺序。'}
+          </p>}
         </div>}
         {track === 'defense' && <div className="gongfa-stage-controls">
           <div className="gongfa-line"><h3>防御装配</h3><span>{defense.length} / {capacity.defense} 槽</span></div>
           <div className="gongfa-passive-equipped">
-            {defense.map((id) => <SealButton key={id} variant="ink" onClick={() => select(id)}>{getGongfa(id)?.name}</SealButton>)}
+            {defense.map((id) => <SealButton key={id} variant="ink" onClick={() => select(id)}>{getGongfa(id)?.name}
+              {getLearnedGongfa(player, id)?.form.tier === 'purple' && <span className="gongfa-evolved-mark">已进阶</span>}
+            </SealButton>)}
             {!defense.length && <p className="gongfa-note">防御位空缺</p>}
           </div>
         </div>}
       </div>
+      <div className="gongfa-equipped-overview" aria-label="当前装配">
+        {equippedGroups.map(({ category, label, ids }) => <div key={category}>
+          <span>{label}</span>
+          {ids.length ? ids.map((id) => <button key={id} type="button" className="gongfa-link"
+            onClick={() => select(id, category)}>{getGongfa(id)?.name}</button>) : <small>空缺</small>}
+        </div>)}
+      </div>
       <div className="gongfa-line gongfa-library-heading">
         <h2>{librarySect === 'learned' ? '已习功法' : '传承图鉴'}</h2>
-        <label className="gongfa-note">法库 <select aria-label="功法法库" value={librarySect}
+        <label className="gongfa-note gongfa-library-choice">浏览六派图鉴 <select aria-label="功法法库" value={librarySect}
           onChange={(event) => setLibrarySect(event.currentTarget.value as typeof librarySect)}>
           <option value="learned">我的功法</option>
           <option value="common">散修启蒙</option>
@@ -238,14 +288,16 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
               aria-haspopup="dialog" onClick={() => select(skill.id)}>
               <img src={getGongfaArt(skill.id, 'thumb')} alt="" width="128" height="128" loading="lazy" />
               <span><strong>{skill.name}</strong><small>
-                <ManualTierBadge tier={form.tier} />{known ? ` ${known.row.level}/${form.maxLevel} 层` : ''} · {text}
+                <span><ManualTierBadge tier={form.tier} />{known ? ` ${known.row.level}/${form.maxLevel} 层` : ''}</span>
+                {form.tier === 'purple' && skill.evolution && <span className="gongfa-evolved-mark">已进阶</span>}
+                <span className="gongfa-book-status">{text}</span>
               </small></span>
             </button>
           </li>;
         })}
       </ul>
       {!roster.length && <div className="gongfa-empty">
-        <p className="gongfa-note">可在本门藏经阁兑换秘籍，于纳戒参悟。</p>
+        <p className="gongfa-note">可在本门藏书阁兑换秘籍，于纳戒参悟。</p>
         <button className="gongfa-link" type="button" onClick={() => useGameStore.getState().setActiveTab('bag')}>前往纳戒</button>
       </div>}
     </section>
@@ -268,22 +320,27 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
           <div><ManualTierBadge tier={current.form.tier} /><p>{selected.sectName} · {current.row.level}/{current.form.maxLevel} 层</p>
           <p>{selected.intro}</p></div>
         </div>
-        <SkillSource skill={selected} />
+        <GongfaSource skill={selected} player={player} />
         <p className="gongfa-note">境界门槛 · <RealmLabel realmId={current.form.realmGate} /></p>
         <EffectWindow details={current} />
-        <p className="gongfa-level-preview">{next ? canEvolve ? '蓝九层 → 紫一层' : `第 ${current.row.level} 层 → 第 ${next.row.level} 层` : '本阶圆满'}</p>
-        <StatComparison current={current} next={next} />
+        <p className="gongfa-level-preview">{!progress ? '初学（第 1 层）效果'
+          : next ? canEvolve ? '蓝九层 → 紫一层' : `第 ${current.row.level} 层 → 第 ${next.row.level} 层` : '本阶圆满'}</p>
+        {canEvolve && next && <p className="gongfa-note">紫一层沿用蓝九层的战斗参数，之后还能培养 {next.form.maxLevel - next.row.level} 次。</p>}
+        <StatComparison current={current} next={canEvolve ? undefined : next} />
+        {purpleSecond && next && <>
+          <p className="gongfa-level-preview">进阶后预览 · 紫一层 → 紫二层</p>
+          <StatComparison current={next} next={purpleSecond} />
+        </>}
+        {!progress && <>
+          <p className="gongfa-level-preview">满层（第 {current.form.maxLevel} 层）效果</p>
+          <StatComparison current={getGongfaLevel(selected.id, current.form.tier, current.form.maxLevel)!} />
+        </>}
         {upgradeDelta && upgradeDelta.length > 0 && <p className="gongfa-note">装配后人物增量 · {upgradeDelta.map(({ id, name }) =>
           `${name} +${formatAttribute(upgradedStats![id] - panelStats[id])}`).join(' · ')}</p>}
         {plannedStats && equipDelta && equipDelta.length > 0 && <p className="gongfa-note">装配预览 · {equipDelta.map(({ id, name, percent }) =>
           <span key={id}>{name} <AttributeNumber value={plannedStats[id] - panelStats[id]} signed suffix={percent ? ' 个百分点' : ''} />　</span>)}</p>}
-        {progress && payment && <>
-          <p className="gongfa-note">本次灵气 <GameNumber value={payment.cost} />
-            {payment.creditSpent > 0 && <> · 迁移额度 <GameNumber value={payment.creditSpent} /> · 实扣灵气 <GameNumber value={payment.qiSpent} /></>}
-            {canEvolve && <> · 贡献 {canEvolve.contribution} · <RealmLabel realmId={canEvolve.realmGate} /></>}
-          </p>
-          {payment.qiSpent > payment.poolCapacity && <p className="gongfa-note">实扣灵气超过当前池容量 {payment.poolCapacity.toLocaleString('zh-CN')}，需先提升聚灵阵。</p>}
-        </>}
+        {progress && payment && actionRealm && <GongfaRequirements player={player} payment={payment}
+          realm={actionRealm} contribution={canEvolve ? canEvolve.contribution : undefined} />}
         <div className="gongfa-actions">
           {progress && gateMet && selected.category === 'origin' && <SealButton onClick={() =>
             perform({ type: 'origin', skillId: origin === selected.id ? null : selected.id })}>
@@ -302,8 +359,8 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
               {active.length >= capacity.attack ? `替换第 ${capacity.attack} 槽` : '装配'}
             </SealButton> : <SealButton onClick={() => setSlot(active.indexOf(selected.id))}>选择该槽功法</SealButton>}
           </>}
-          {progress && payment && <SealButton variant="gold" disabled={!gateMet || !payment.affordable || !evolveRealm || !evolveFunds}
-            onClick={() => { setNotice(''); setConfirm(canEvolve ? 'evolve' : 'upgrade'); }}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
+          {progress && payment && <SealButton ref={improveTrigger} variant="gold" disabled={!actionRealmMet || !payment.affordable || !evolveFunds}
+            onClick={() => { setNotice(''); confirmSucceeded.current = false; setConfirm(canEvolve ? 'evolve' : 'upgrade'); }}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
         </div>
         {notice && <p className="gongfa-note" role="status">{notice}</p>}
       </>}
@@ -317,10 +374,17 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
             </SealButton></div>)}
       </div>
     </ScrollModal>
-    <ScrollModal open={confirm !== null} title={confirm === 'evolve' ? '确认功法进阶' : '确认修炼功法'} focusTitle onClose={() => { if (!saving) setConfirm(null); }}>
-      {selected && payment && <p>{selected.name} · 实扣灵气 <GameNumber value={payment.qiSpent} />
-        {payment.creditSpent > 0 && <> · 迁移额度 <GameNumber value={payment.creditSpent} /></>}
-        {confirm === 'evolve' && canEvolve && <> · 贡献 {canEvolve.contribution}</>}
+    <ScrollModal open={confirm !== null} title={confirm === 'evolve' ? '确认功法进阶' : '确认修炼功法'} focusTitle
+      onClose={() => { if (!saving) setConfirm(null); }}
+      restoreFocus={() => {
+        if (!confirmSucceeded.current && improveTrigger.current && !improveTrigger.current.disabled) {
+          improveTrigger.current.focus();
+        } else document.querySelector<HTMLElement>('.gongfa-manual-modal[open] .scroll-modal-title')?.focus();
+      }}>
+      {selected && payment && <p>{selected.name}
+        {payment.creditSpent > 0 && <> · 迁移额度先抵扣 {gongfaNumber(payment.creditSpent)}</>}
+        <> · 实扣灵气 {gongfaNumber(payment.qiSpent)}</>
+        {confirm === 'evolve' && canEvolve && <> · 贡献 {gongfaNumber(canEvolve.contribution)}</>}
       </p>}
       {notice && <p role="status">{notice}</p>}
       <SealButton variant="gold" disabled={saving} onClick={async () => {
@@ -329,7 +393,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId }: {
         setSaving(true);
         const result = await perform({ type: confirm, skillId: selected.id });
         setSaving(false);
-        if (result.ok) setConfirm(null);
+        if (result.ok) { confirmSucceeded.current = true; setConfirm(null); }
       }}>{saving ? '正在保存' : '确认'}</SealButton>
     </ScrollModal>
   </div>;

@@ -1,0 +1,58 @@
+import { REALMS, getGongfaPayment, meetsGongfaRealm, type PlayerState, type RealmId } from '@xianxia/shared';
+import { useGameStore } from '../../stores/gameStore';
+import { RealmLabel } from '../game/RealmGrade';
+
+const numbers = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 });
+export const gongfaNumber = (value: number) => numbers.format(value);
+
+function BalanceRow({ label, current, required, onward, action }: {
+  label: string; current: number; required: number; onward?: string; action?: () => void;
+}) {
+  const gap = Math.max(0, required - current);
+  return <div data-missing={gap > 0}>
+    <dt>{label}</dt>
+    <dd>
+      <span>当前 {gongfaNumber(current)} / 需 {gongfaNumber(required)}</span>
+      {gap > 0 ? <strong> · 差 {gongfaNumber(gap)}</strong> : <span> · 已满足</span>}
+      {gap > 0 && onward && <button type="button" className="gongfa-link" onClick={action}>{onward}</button>}
+    </dd>
+  </div>;
+}
+
+export function GongfaRequirements({ player, payment, realm, contribution }: {
+  player: PlayerState; payment: ReturnType<typeof getGongfaPayment>; realm: RealmId; contribution?: number;
+}) {
+  const visit = useGameStore((s) => s.visitGongfaDestination);
+  const meditate = () => useGameStore.getState().setActiveTab('cultivate');
+  const actualRealm = player.realm.realmId;
+  const realmMet = meetsGongfaRealm(actualRealm, realm);
+  const realmGap = REALMS.findIndex(({ id }) => id === realm) - REALMS.findIndex(({ id }) => id === actualRealm);
+  const poolTooSmall = payment.qiSpent > payment.poolCapacity;
+
+  return <section className="gongfa-requirements" aria-label="修炼条件与费用">
+    <h3>修炼条件与费用</h3>
+    <p>本次费用 {gongfaNumber(payment.cost)} 灵气</p>
+    {(payment.creditSpent > 0 || (player.migrationStudyQiCredit ?? 0) > 0) &&
+      <p>迁移额度余额 {gongfaNumber(player.migrationStudyQiCredit ?? 0)} · 先抵扣 {gongfaNumber(payment.creditSpent)}</p>}
+    <p><strong>剩余实扣灵气 {gongfaNumber(payment.qiSpent)}</strong></p>
+    <dl className="gongfa-requirement-list">
+      <BalanceRow label="灵气储备" current={player.spiritQi} required={payment.qiSpent}
+        onward={poolTooSmall ? '前往聚灵阵' : '前往修行'} action={poolTooSmall ? () => visit('array') : meditate} />
+      <BalanceRow label="聚灵阵容量" current={payment.poolCapacity} required={payment.qiSpent}
+        onward="前往聚灵阵" action={() => visit('array')} />
+      {contribution !== undefined && <BalanceRow label="宗门贡献" current={player.sect.contribution} required={contribution}
+        onward={player.sect.currentSectId ? '前往师门领差事' : '查看师门'}
+        action={player.sect.currentSectId ? () => visit('duties') : () => useGameStore.getState().setActiveTab('sect')} />}
+      <div data-missing={!realmMet}>
+        <dt>境界</dt>
+        <dd>
+          当前 <RealmLabel realmId={actualRealm} /> / 需 <RealmLabel realmId={realm} />
+          {realmMet ? ' · 已满足' : <>
+            <strong> · 尚差 {realmGap} 个大境界</strong>
+            <button type="button" className="gongfa-link" onClick={meditate}>前往修行突破</button>
+          </>}
+        </dd>
+      </div>
+    </dl>
+  </section>;
+}

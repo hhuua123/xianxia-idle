@@ -67,7 +67,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const player = useGameStore((s) => s.player);
   const sell = useGameStore((s) => s.sellEquipment);
   const mobile = useSyncExternalStore(subscribeLayout, compact);
-  const [category, setCategory] = useState<ItemCategory>('equipment');
+  const destination = useGameStore((s) => s.gongfaDestination);
+  const manualId = typeof destination === 'number' ? destination : null;
+  const [category, setCategory] = useState<ItemCategory>(manualId !== null ? 'manual' : 'equipment');
   const journey = useGameStore((s) => s.gearJourney);
   const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
   const [filters, setFilters] = useState(() => journey && journey.generation === sync.generation &&
@@ -76,7 +78,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const [draftQuery, setDraftQuery] = useState('');
   const [sort, setSort] = useState<InventorySort>('instance');
   const [knownIds, setKnownIds] = useState(() => new Set(player.inventory.map((entry) => entry.instanceId)));
-  const [activeId, setActiveId] = useState<number | null>(null);
+  const [activeId, setActiveId] = useState<number | null>(manualId);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
   const [salePreview, setSalePreview] = useState<SalePreview | null>(null);
   const [batch, setBatch] = useState(false);

@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { migrateLegacyGongfa, upgradeSkill, type PlayerState } from '@xianxia/shared';
 import fixture from '../../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
 import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, LOCAL_SAVE_STALE, LOCAL_SAVE_UNREADABLE,
-  PRE_REVISION_SAVE_KEY, readLocalSave, writeLocalSave } from '../stores/localSave';
+  PRE_REVISION_SAVE_KEY, readLocalSave, readSaveRecovery, writeLocalSave } from '../stores/localSave';
 
 const original = fixture.fullPoolLockedBooks as PlayerState;
 const book = 'gf_common_attack';
@@ -95,4 +95,23 @@ it.each(['legacy character', 'missing current resource', 'missing revision'])('k
     expect(localStorage.getItem(backupKey)).toBe('existing backup');
     expect(localStorage.length).toBe(3);
   }
+});
+
+it('exports the historical input identified by a local migration receipt without a reset ID', () => {
+  const historical = serialize(original);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, historical);
+  const loaded = readLocalSave().save!;
+  expect(writeLocalSave(loaded)).toBeNull();
+  const published = JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!);
+  delete published.player.resources.rawOre;
+  const raw = JSON.stringify(published, null, 2);
+  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.setItem(LOCAL_SAVE_KEY + '-pre-v7', historical + '\n');
+  localStorage.setItem('unrelated-token', historical);
+
+  const recovery = JSON.parse(readSaveRecovery()!);
+  expect(recovery.source).toEqual({ key: LOCAL_SAVE_KEY, raw });
+  expect(recovery.backups.length).toBe(2);
+  expect(recovery.backups).toContainEqual({ key: backupKey, raw: historical, storage: 'localStorage' });
+  expect(recovery.backups.every((entry: { raw: string }) => entry.raw === historical)).toBe(true);
 });
