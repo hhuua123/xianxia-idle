@@ -16,6 +16,7 @@ function harness(current = false) {
   let health: number | undefined = ATTRIBUTE_RULES_VERSION;
   let version: number | undefined = ATTRIBUTE_RULES_VERSION;
   let failArchive = false;
+  let status = 200;
   let applied = 0;
   const client = new SyncClient({
     getItem:k=>memory.get(k) ?? null,
@@ -30,12 +31,12 @@ function harness(current = false) {
     if (url.endsWith('/health')) return Response.json({attributeRulesVersion:health});
     sent.push(JSON.parse(String(options?.body)));
     return Response.json({attributeRulesVersion:version,version:4,serverNow:2000,
-      state:session.state,actionResults:[]});
+      state:session.state,actionResults:[]}, {status});
   },()=>1000,()=>0);
   client.attach({getPlayer:createInitialPlayerState,apply:()=>{applied++;},local:()=>{}});
   return {client,memory,urls,sent,session,
     setHealth:(v:number|undefined)=>{health=v;},setVersion:(v:number|undefined)=>{version=v;},
-    failArchive:(v:boolean)=>{failArchive=v;}, applied:()=>applied,
+    setStatus:(v:number)=>{status=v;},failArchive:(v:boolean)=>{failArchive=v;}, applied:()=>applied,
     saved:():Session=>JSON.parse(memory.get(SESSION_KEY)!),
   };
 }
@@ -74,4 +75,16 @@ it.each([undefined,2])('滚动节点返回规则 %s 时不应用状态、版本�
   expect(f.client.now()).toBe(1000);
   expect(f.saved()).toMatchObject({pendingActions:[action],version:3});
   expect(f.client.getSnapshot()).toMatchObject({needsUpdate:true,authenticated:false});
+});
+
+it.each([423,503])('服务端带不兼容元数据的 %s 优先进入版本停用，禁止重发', async(status)=>{
+  const f=harness(true);
+  f.setStatus(status);
+  f.setVersion(2);
+  f.client.restore();
+  await f.client.syncNow();
+  expect(f.client.getSnapshot()).toMatchObject({needsUpdate:true,authenticated:false});
+  expect(f.saved()).toMatchObject({pendingActions:[action],version:3});
+  await f.client.syncNow();
+  expect(f.sent).toHaveLength(1);
 });

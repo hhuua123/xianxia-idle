@@ -111,6 +111,9 @@ for (const width of [375,1280]) {
 
 test('渡劫准备与仪式结果独立读取当前、目标及筑基丹品级', async ({page}) => {
   await page.setViewportSize({width:1280,height:800});
+  const at = new Date('2026-11-30T08:00:00Z');
+  await page.clock.install({time:at});
+  await page.clock.pauseAt(new Date(at.getTime()+1000));
   const state = g.createInitialPlayerState();
   state.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:g.expPerLayerMicro(g.getLegacyRealmConfig('qi'))};
   state.lifespan.base=g.getRealmConfig('qi').baseLifespan;
@@ -129,7 +132,8 @@ test('渡劫准备与仪式结果独立读取当前、目标及筑基丹品级',
   await expect(preparation.getByText('筑基',{exact:true})).toHaveAttribute('data-realm-grade','2');
   await expect(preparation.getByText('筑基丹',{exact:true})).toHaveAttribute('data-realm-grade','2');
   await capture(page,'1280-tribulation-light');
-  await button(page,'迎接天雷').click();
+  await preparation.getByRole('button',{name:'迎接天雷',exact:true}).click();
+  await page.clock.runFor(2600);
   const ceremony=page.getByRole('dialog',{name:'境界晋升'});
   await expect(ceremony.getByRole('heading',{name:'渡劫成道'})).toBeVisible();
   await expect(ceremony.locator('.tribulation-path .grade-text').first()).toHaveAttribute('data-realm-grade','1');

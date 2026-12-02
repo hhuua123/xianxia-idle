@@ -517,6 +517,19 @@ export class SyncClient {
           this.holdForUpdate();
           return;
         }
+        const data = (await r.json().catch((error: unknown) => {
+          if (!(error instanceof SyntaxError)) throw error;
+          return null;
+        })) as SyncResponse | null;
+        // json() is also an async boundary. Check the same session before touching clocks or flags.
+        if (!isCurrent()) return;
+        const isAuthoritative = data && typeof data === 'object' &&
+          ('attributeRulesVersion' in data || 'state' in data);
+        if ((isAuthoritative || (data && [200, 409, 422].includes(r.status))) &&
+            data?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION) {
+          this.holdForUpdate();
+          return;
+        }
         if (r.status === 401 || r.status === 403) {
           session.needsReauth = true;
           // 缓存不可写时仍须在内存中暂停自动请求；队列和原版本不变。
@@ -533,19 +546,13 @@ export class SyncClient {
           return;
         }
         if (r.status === 423 || r.status === 429 || r.status >= 500) {
+          if (!isAuthoritative) this.confirmedAttributeRules = false;
           retryAfterMs = this.retryAfter(r);
           throw new Error('服务暂忙，操作已保留，将退避重试；也可手动保存');
         }
-        const data = (await r.json()) as SyncResponse;
-        // json() 也是异步边界；过期会话不得应用存档、时钟或认证状态。
-        if (!isCurrent()) return;
-        if (data?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION) {
-          this.holdForUpdate();
-          return;
-        }
         if (
           ![200, 409, 422].includes(r.status) ||
-          !data.state ||
+          !data?.state ||
           !Array.isArray(data.actionResults) ||
           !Number.isSafeInteger(data.version) ||
           !Number.isSafeInteger(data.serverNow) ||

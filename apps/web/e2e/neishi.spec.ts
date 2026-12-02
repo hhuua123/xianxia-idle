@@ -274,9 +274,13 @@ for (const mode of ['retry','lost'] as const) {
 for (const width of [375,1280]) {
   test(`属性 V1 前期小数、来源和强化比较 ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:width===375 ? 812 : 800});
-    const state=fixture();
+    let state=g.createInitialPlayerState();
     state.realm={realmId:'qi',periodIndex:0,layer:2,cultivationMicro:0};
     state.lifespan.base=g.getRealmConfig('qi').baseLifespan;
+    state=g.joinSect(state,'qingyun').nextState;
+    state=g.equipGear(state,state.inventory.find((item)=>item.itemId==='gift_sword')!.instanceId).nextState;
+    state.equipmentSlots.weapon!.enhanceLevel=2;
+    state=g.addItem(state,'baiyushan_blade').nextState;
     await seed(page,state);
     await page.goto('/');
     await navigateTo(page,'内视');

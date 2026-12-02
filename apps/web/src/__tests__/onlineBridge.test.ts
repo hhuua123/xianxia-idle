@@ -128,6 +128,7 @@ it.each([200, 401, 503])(
       document.visibilityState = 'visible';
       document.dispatchEvent(new Event('visibilitychange'));
       window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+      await vi.advanceTimersByTimeAsync(0);
       expect(requests).toHaveLength(count + (status === 401 ? 0 : 1));
       await vi.advanceTimersByTimeAsync(100);
     } finally {
