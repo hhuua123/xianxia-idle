@@ -63,8 +63,8 @@ for (const width of [375, 1280]) {
     await navigateTo(page, '内视');
     await expect(page.locator('[data-ns-stat]')).toHaveCount(11);
     await button(page, '管理武器').click();
-    await page.getByRole('button', {name:/^比较白色飞剑 #/}).click();
-    await button(page, '换上白色飞剑').click();
+    await page.getByRole('button', {name:/^比较飞剑 #/}).click();
+    await button(page, '换上飞剑').click();
     expect((await saved(page)).equipmentSlots.weapon?.itemId).toBe('gift_sword');
     await navigateTo(page, '纳戒');
     await page

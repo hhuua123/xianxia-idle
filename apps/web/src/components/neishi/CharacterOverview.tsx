@@ -1,9 +1,10 @@
 import { useId } from 'react';
 import {
   SKILL_CONFIG, CRAFTING_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getSkillConfig, getSkillCapacity,
-  getOriginCultivationMultiplier, getItemConfig, realmMeets, getRealmConfig,
+  getOriginCultivationMultiplier, getItemConfig, realmMeets,
   type CombatStatId, type EquipmentSlot, type PlayerState,
 } from '@xianxia/shared';
+import { RealmLabel } from '../game/RealmGrade';
 import { realmDisplayName } from '../shell';
 import { lifespanRemainingRatio } from '../../lib/format';
 import { GearArt, GearName, NeishiNumber } from './NeishiPrimitives';
@@ -43,7 +44,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
     <section className="ns-stage" aria-label="人物与装备">
       <header className="ns-identity">
         <h2>无名散修</h2>
-        <p className="ns-realm">{realmDisplayName(player)}</p>
+        <p className="ns-realm"><RealmLabel realmId={player.realm.realmId}>{realmDisplayName(player)}</RealmLabel></p>
         <p className="ns-root">{roots.length ? `先天${roots.map(({name})=>name).join('、')}亲和` : '先天灵根未测定'}</p>
       </header>
       <section className="ns-lifespan" data-danger={ratio < .15} aria-labelledby={lifeLabel}>
@@ -104,7 +105,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
       <img src="/assets/neishi/jade_life_cauldron.webp" alt="" />
       <div><small>本命法宝</small><h3>{artifact.name}</h3>
         <p>{artifact.unlocked ? `${artifact.level} 阶 · ${progress.max ? '已满阶' : `器灵经验 ${progress.current} / ${progress.goal}`}`
-          : realmMeets(player, CRAFTING_CONFIG.artifact.unlockRealm) ? '尚未激活' : `${getRealmConfig(CRAFTING_CONFIG.artifact.unlockRealm).name}解锁`}</p>
+          : realmMeets(player, CRAFTING_CONFIG.artifact.unlockRealm) ? '尚未激活' : <><RealmLabel realmId={CRAFTING_CONFIG.artifact.unlockRealm} />解锁</>}</p>
       </div>
       <button type="button" onClick={onArtifact}>进入温养 ›</button>
     </section>

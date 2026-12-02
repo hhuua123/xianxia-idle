@@ -1,6 +1,6 @@
+import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
-  getRealmConfig,
   realmMeets,
   SECT_RANKS,
   type PlayerState,
@@ -46,7 +46,7 @@ export function SectItinerary({
       <dl className="atlas-preview">
         <div>
           <dt>入门见面礼</dt>
-          <dd>{sect.starterGiftDetail.name}</dd>
+          <dd><ItemName itemId={sect.giftItemId} /> <ItemGrade itemId={sect.giftItemId} /></dd>
         </div>
         <div>
           <dt>主修心法</dt>
@@ -54,7 +54,7 @@ export function SectItinerary({
         </div>
       </dl>
       {!membership && !qualified && (
-        <p className="sect-intro">需达{getRealmConfig(entry.realmId).name}期方可拜师。</p>
+        <p className="sect-intro">需达<RealmLabel realmId={entry.realmId}>练气期</RealmLabel>方可拜师。</p>
       )}
       {!membership && hostile && (
         <p className="sect-intro">山门拒绝叛门者拜师。可前往天川商盟化解仇恨。</p>

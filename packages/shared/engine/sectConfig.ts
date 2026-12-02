@@ -1,3 +1,4 @@
+import { getRealmGradeById, type DisplayRealmId } from './realmGrade';
 import file from '../config/sects.json';
 import {
   SECT_IDS,
@@ -76,6 +77,7 @@ interface SectFigure {
   name: string;
   role: string;
   realm: string;
+  realmId: DisplayRealmId;
   bio: string;
   avatar: string;
 }
@@ -280,10 +282,13 @@ export function validateSectsFile(raw: unknown) {
     if (giftName !== getItemConfig(giftItemId)?.name) fail('详录入门礼与物品名不符');
     const keyFigures = expectArray(s.keyFigures, 'keyFigures', fail).map((entry) => {
       const person = expectRecord(entry, 'figure', fail);
+      const realmId = expectString(person.realmId, 'figure realmId', fail);
+      if (!getRealmGradeById(realmId)) fail(`未知人物境界：${realmId}`);
       return {
         name: expectString(person.name, 'figure name', fail),
         role: expectString(person.role, 'figure role', fail),
         realm: expectString(person.realm, 'figure realm', fail),
+        realmId: realmId as DisplayRealmId,
         bio: expectString(person.bio, 'figure bio', fail),
         avatar: avatar(person.avatar),
       };

@@ -105,7 +105,7 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await button(page,'查看攻击来源').click();
     const traced=page.getByRole('dialog',{name:'攻击来源'});
     await expect(traced).toContainText('境界与基础');
-    await expect(traced).toContainText('武器 · 白色飞剑');
+    await expect(traced).toContainText('武器 · 飞剑');
     await capture(page,`${width}-sources`);
     await page.keyboard.press('Escape');
     await expect(traced).toHaveCount(0);
@@ -132,7 +132,7 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
       }
     }
     const materials=original.inventory.filter((item)=>item.itemId==='gift_sword');
-    for (const item of materials) await page.getByRole('checkbox',{name:`吞噬选择白色飞剑实例${item.instanceId}`}).check();
+    for (const item of materials) await page.getByRole('checkbox',{name:`吞噬选择飞剑实例${item.instanceId}`}).check();
     await iron.fill('10');
     await expect(page.getByRole('region',{name:'温养材料'})).toContainText('+40');
     await expect(page.locator('.ns-experience')).toContainText('温养后本阶 30 / 100');
@@ -243,7 +243,7 @@ for (const mode of ['retry','lost'] as const) {
       });
       return route.abort();
     });
-    for (const id of [1,2]) await page.getByRole('checkbox',{name:`吞噬选择白色飞剑实例${id}`}).check();
+    for (const id of [1,2]) await page.getByRole('checkbox',{name:`吞噬选择飞剑实例${id}`}).check();
     await page.getByRole('textbox',{name:'投入玄铁'}).fill('10');
     await button(page,'复核温养').click();
     await button(page,'确认温养').click();

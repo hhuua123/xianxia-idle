@@ -1,3 +1,4 @@
+import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { GameNumber } from '../game/GameNumber';
 import { useState } from 'react';
 import {
@@ -35,7 +36,7 @@ function rewardText(r: MapReward) {
       {r.items.map((item, index) => (
         <span key={item.itemId}>
           {(r.spiritStones > 0 || index > 0) && ' · '}
-          {getItemConfig(item.itemId)?.name} ×{item.quantity}
+          <ItemName itemId={item.itemId} /> ×{item.quantity}
         </span>
       ))}
     </>
@@ -125,8 +126,8 @@ export function FairPanel() {
           return (
             <li key={g.itemId}>
               <div>
-                <h3 style={{ color: `var(--quality-${getItemConfig(g.itemId)?.quality})` }}>
-                  {getItemConfig(g.itemId)?.name} ×{g.quantity}
+                <h3>
+                  <ItemName itemId={g.itemId} /> ×{g.quantity} <ItemGrade itemId={g.itemId} />
                 </h3>
                 <p>
                   <GameNumber value={g.price} suffix=" 灵石" /> · 每期限 {g.limit} 份
@@ -176,7 +177,7 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
         <div className="event-heading">
           <h2>{name}</h2>
           <SealBadge variant={locked ? 'ink' : 'jade'}>
-            需{getRealmConfig(config.requiredRealm).name}
+            需<RealmLabel realmId={config.requiredRealm} />
             {kind === 'forbidden'
               ? ` · ${SECT_RANKS[TRIAL_CONFIG.forbidden.minRank].name}`
               : ''}
@@ -296,9 +297,9 @@ export function PortalPanel() {
           <li key={r.id}>
             <span>
               {r.id === 'realm'
-                ? `${getRealmConfig(c.requiredRealm).name} · ${getRealmConfig(c.requiredRealm).periodNames[c.requiredPeriod]}`
+                ? <RealmLabel realmId={c.requiredRealm}>{getRealmConfig(c.requiredRealm).name} · {getRealmConfig(c.requiredRealm).periodNames[c.requiredPeriod]}</RealmLabel>
                 : r.id === 'token'
-                  ? getItemConfig(c.tokenItemId)?.name
+                  ? <ItemName itemId={c.tokenItemId} />
                   : r.label}
             </span>
             <SealBadge variant={p.trials.dajinPortalReady || r.met ? 'jade' : 'ink'}>

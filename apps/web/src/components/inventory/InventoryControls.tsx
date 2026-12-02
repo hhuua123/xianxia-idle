@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  ITEM_CATEGORIES, ITEM_CATEGORY_IDS, ITEM_QUALITY_IDS, SKILL_CONFIG, getGearConfig, getItemConfig, resourceUnits,
+  ITEM_CATEGORIES, ITEM_CATEGORY_IDS, ITEM_QUALITY_IDS, SKILL_CONFIG, ITEMS, REALM_GRADES, getItemConfig, resourceUnits,
   type InventoryEntry, type ItemCategory,
 } from '@xianxia/shared';
-import { GameNumber, ScrollModal, SealButton } from '../game';
+import { GradeBadge, ItemName, ItemGrade, GameNumber, ScrollModal, SealButton } from '../game';
 import {
   emptyFilters, filterInventory, qualityName, slotName,
   type InventoryFilters, type SalePreview,
@@ -57,11 +57,20 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
             </select>
           </label>
         )}
+        <fieldset><legend>品级</legend>
+          {[...REALM_GRADES.map((entry) => entry.grade), null]
+            .filter((grade) => ITEMS.some((item) => item.category === category && item.realmGrade === grade))
+            .map((grade) => <label key={grade ?? 'general'}>
+              <input type="checkbox" checked={draft.grades.includes(grade)}
+                onChange={() => setDraft({ ...draft, grades: toggleValue(draft.grades, grade) })} />
+              <GradeBadge grade={grade} />
+            </label>)}
+        </fieldset>
         <fieldset><legend>品质</legend>
           {ITEM_QUALITY_IDS.map((id) => (
             <label key={id}><input type="checkbox" checked={draft.qualities.includes(id)}
               onChange={() => setDraft({ ...draft, qualities: toggleValue(draft.qualities, id) })} />
-              <span data-quality={id}>{qualityName(id)}</span>
+              <span>{qualityName(id)}</span>
             </label>
           ))}
         </fieldset>
@@ -108,7 +117,7 @@ export function InventorySaleDialog({ preview, condition, outdated, busy, remove
       <ul className="inventory-review-list" aria-label="待售装备实例">
         {preview.rows.map(({ instanceId, itemId, name, price }) => (
           <li key={instanceId}>
-            <span><span className="inventory-review-name" data-quality={getGearConfig(itemId)?.slot === 'weapon' ? getItemConfig(itemId)?.quality : undefined}>{name}</span> <small>#{instanceId}</small></span>
+            <span><ItemName itemId={itemId} /> <ItemGrade itemId={itemId} /> <small>#{instanceId}</small></span>
             <GameNumber value={price} suffix=" 灵石" />
             <button type="button" className="inventory-text-button" aria-label={`移出 ${name} #${instanceId}`} disabled={outdated} onClick={() => remove(instanceId)}>移出</button>
           </li>

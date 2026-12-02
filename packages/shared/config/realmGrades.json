@@ -1,0 +1,213 @@
+[
+  {
+    "grade": 0,
+    "gradeLabel": "不入品",
+    "realmIds": [
+      "mortal",
+      "body"
+    ],
+    "realmLabel": "凡人 / 锻体",
+    "colorName": "灰",
+    "solid": "#8B9198",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#5F676F",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#ADB4BC",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 1,
+    "gradeLabel": "一品",
+    "realmIds": [
+      "qi"
+    ],
+    "realmLabel": "练气",
+    "colorName": "白",
+    "solid": "#F4F5F6",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#F4F5F6",
+      "nameSurface": "#29383D",
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#F4F5F6",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 2,
+    "gradeLabel": "二品",
+    "realmIds": [
+      "foundation"
+    ],
+    "realmLabel": "筑基",
+    "colorName": "绿",
+    "solid": "#4FA36B",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#2E7049",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#83C994",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 3,
+    "gradeLabel": "三品",
+    "realmIds": [
+      "jindan"
+    ],
+    "realmLabel": "金丹",
+    "colorName": "蓝",
+    "solid": "#528FC9",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#2F6298",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#8ABAE7",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 4,
+    "gradeLabel": "四品",
+    "realmIds": [
+      "yuanying"
+    ],
+    "realmLabel": "元婴",
+    "colorName": "紫",
+    "solid": "#9C75C9",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#744C99",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#C0A0E4",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 5,
+    "gradeLabel": "五品",
+    "realmIds": [
+      "huashen"
+    ],
+    "realmLabel": "化神",
+    "colorName": "金",
+    "solid": "#D7B45C",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#806016",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#E4C875",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 6,
+    "gradeLabel": "六品",
+    "realmIds": [
+      "lianxu"
+    ],
+    "realmLabel": "炼虚",
+    "colorName": "淡青",
+    "solid": "#B7E3E0",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#B7E3E0",
+      "nameSurface": "#29383D",
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#B7E3E0",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 7,
+    "gradeLabel": "七品",
+    "realmIds": [
+      "heti"
+    ],
+    "realmLabel": "合体",
+    "colorName": "深青",
+    "solid": "#246F78",
+    "onSolid": "#FFFFFF",
+    "light": {
+      "ink": "#205E66",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#68B5BF",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 8,
+    "gradeLabel": "八品",
+    "realmIds": [
+      "dacheng"
+    ],
+    "realmLabel": "大乘",
+    "colorName": "红",
+    "solid": "#C95F56",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#A33F37",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#EC938A",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  },
+  {
+    "grade": 9,
+    "gradeLabel": "九品",
+    "realmIds": [
+      "dujie"
+    ],
+    "realmLabel": "渡劫",
+    "colorName": "橙",
+    "solid": "#E09547",
+    "onSolid": "#0B1418",
+    "light": {
+      "ink": "#95551C",
+      "nameSurface": null,
+      "outline": "#64717A"
+    },
+    "dark": {
+      "ink": "#F2B372",
+      "nameSurface": null,
+      "outline": "#9DA8AE"
+    }
+  }
+]

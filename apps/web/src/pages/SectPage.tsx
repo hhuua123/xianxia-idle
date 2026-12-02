@@ -1,3 +1,4 @@
+import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
 import { useRef, useState, type Ref } from 'react';
 import {
   SECTS,
@@ -5,7 +6,6 @@ import {
   SECT_CONFIG,
   TRIAL_CONFIG,
   getSectConfig,
-  getItemConfig,
   getSectPromotionPlan,
   getRealmConfig,
   hasSectWorkshop,
@@ -116,7 +116,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <p className="text-sm leading-7 text-[var(--accent-cinnabar)]">
             原宗门将视你为仇敌，坊市价格
             {labels.hostileMultiplier}，核心丹药与秘籍禁售；需赔罪或
-            {labels.intimidationRealmName}
+            <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{labels.intimidationRealmName}</RealmLabel>
             威慑才能重返山门。每日领取记录不会重置。正在执行的差事和排队指令也会清除。
           </p>
           <SealButton
@@ -157,7 +157,7 @@ function SectRoster({ player, run }: { player: PlayerState; run: Run }) {
     <>
       <p className="sect-intro">六派各有传承，入门功法战力等值。选一处山门，续一段仙缘。</p>
       {!realmMeets(player, 'qi') && (
-        <SealBadge variant="cinnabar">需达练气期方可拜师</SealBadge>
+        <SealBadge variant="cinnabar">需达<RealmLabel realmId={SECT_RANKS[0].realmId}>练气期</RealmLabel>方可拜师</SealBadge>
       )}
       <div className="sect-roster">
         {SECTS.map((s) => (
@@ -183,7 +183,7 @@ function SectRoster({ player, run }: { player: PlayerState; run: Run }) {
                 .map(([key]) => SECT_CONFIG.statNames[key])
                 .join(' · ')}
               <br />
-              入门礼：{getItemConfig(s.giftItemId)?.name}
+              入门礼：<ItemName itemId={s.giftItemId} /> <ItemGrade itemId={s.giftItemId} />
               {sect.welcomeGiftClaimed.includes(s.id) && '（已领取，重入不再发放）'}
             </p>
             <SealButton
@@ -271,7 +271,7 @@ function SectRelations({
     <>
       <p className="sect-intro">
         仇恨宗门坊市价格为原价 {labels.hostileMultiplier}，核心商品直接禁售。赔罪或
-        {labels.intimidationRealmName}威慑可恢复中立。
+        <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{labels.intimidationRealmName}</RealmLabel>威慑可恢复中立。
       </p>
       <ul className="sect-relations">
         {SECTS.map((s) => {
@@ -326,7 +326,7 @@ function SectRelations({
                         run({ type: 'appease', sectId: s.id, method: 'intimidation' })
                       }
                     >
-                      {labels.intimidationRealmName}威慑
+                      <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{labels.intimidationRealmName}</RealmLabel>威慑
                     </SealButton>
                   </>
                 )}
@@ -670,7 +670,7 @@ function SectTask({
           <h3>晋升{rank.name}</h3>
           <ul className="sect-service-rules">
             <li>
-              境界 · {realm.name} · {realm.periodNames[rank.periodIndex]}{' '}
+              境界 · <RealmLabel realmId={rank.realmId}>{realm.name} · {realm.periodNames[rank.periodIndex]}</RealmLabel>{' '}
               <SealBadge
                 variant={
                   realmMeets(player, rank.realmId, rank.periodIndex) ? 'jade' : 'ink'

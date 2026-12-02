@@ -3,7 +3,7 @@ import {
   BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, SKILLS, getEquipmentSaleBlock,
   getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
 } from '@xianxia/shared';
-import { GameNumber, SealButton, floatText } from '../game';
+import { ItemGrade, ItemGradeFrame, ItemName, GameNumber, SealButton, floatText } from '../game';
 import { useGameStore } from '../../stores/gameStore';
 import { getInventoryArtwork } from '../../lib/inventoryAssets';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
@@ -49,7 +49,7 @@ function GearComparison({ comparison }: { comparison: NonNullable<ReturnType<typ
   return (
     <section className="inventory-comparison" aria-label="同部位比较">
       <h3>同部位比较 <small>{slotName(gear.slot)}</small></h3>
-      <p>当前装备 · {equipped ? `${getItemConfig(equipped.itemId)?.name} +${equipped.enhanceLevel}` : '当前未穿戴'}</p>
+      <p>当前装备 · {equipped ? <><ItemName itemId={equipped.itemId} /> +{equipped.enhanceLevel}</> : '当前未穿戴'}</p>
       {after ? (
         <>
           <table>
@@ -135,17 +135,18 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
     <article className="inventory-detail" aria-label="物品详情">
       <header className="inventory-detail-title">
         <div>
-          {docked ? <h2 className="inventory-item-title" data-quality={compare?.gear.slot === 'weapon' ? item.quality : undefined}>
-            {item.name}{entry.locked && <InventoryLock />}
+          {docked ? <h2 className="inventory-item-title">
+            <ItemName itemId={item.id} />{entry.locked && <InventoryLock />}
           </h2> : null}
-          <p><span data-quality={item.quality}>{qualityName(item.quality)}</span>
+          <p><ItemGrade itemId={item.id} /> <span>{qualityName(item.quality)}</span>
+            {item.category === 'pill' && <> · {item.id.endsWith(CRAFTING_CONFIG.patternedSuffix) ? '丹纹丹' : '普通丹'}</>}
             {compare && <> · {slotName(compare.gear.slot)} · #{entry.instanceId} · 强化 +{entry.enhanceLevel}</>}
           </p>
         </div>
         {docked && <button type="button" className="inventory-text-button" onClick={onClose}>关闭详情</button>}
       </header>
       <div className="inventory-artwork" data-small-art={artwork === item.icon}>
-        <Artwork key={artwork + item.icon} src={artwork} fallback={item.icon} />
+        <ItemGradeFrame itemId={item.id}><Artwork key={artwork + item.icon} src={artwork} fallback={item.icon} /></ItemGradeFrame>
       </div>
       <p className="inventory-description">{paused ? '悟道丹用途调整中，暂不可服用。已持有的丹药仍保留。' : item.description}</p>
       <p className="inventory-hint">

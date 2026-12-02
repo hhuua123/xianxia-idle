@@ -1,3 +1,4 @@
+import { ItemName, ItemGrade } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
   getItemConfig,
@@ -36,7 +37,7 @@ export function GoodsList({
           return (
             <li key={g.itemId}>
               <div className="sect-goods-copy">
-                <strong>{item.name}</strong>
+                <strong><ItemName itemId={item.id} /></strong> <ItemGrade itemId={item.id} />
                 <span>
                   <GameNumber value={offer.price} />{' '}
                   {offer.currency === 'contribution' ? '贡献' : '灵石'}
@@ -69,7 +70,7 @@ export function GoodsList({
           {item && offer && selected && (
             <>
               <p className="sect-intro">
-                兑换 {item.name}一份，消耗{' '}
+                兑换 <ItemName itemId={item.id} /> <ItemGrade itemId={item.id} /> 一份，消耗{' '}
                 <GameNumber
                   value={offer.price}
                   suffix={offer.currency === 'contribution' ? ' 贡献' : ' 灵石'}

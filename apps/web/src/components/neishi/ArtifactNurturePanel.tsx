@@ -1,6 +1,7 @@
+import { RealmLabel } from '../game/RealmGrade';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
-  CRAFTING_CONFIG, getGearConfig, getItemConfig, getMaterialAmount, getRealmConfig, realmMeets, SKILL_CONFIG,
+  CRAFTING_CONFIG, getGearConfig, getItemConfig, getMaterialAmount, realmMeets, SKILL_CONFIG,
 } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
 import { syncClient, type SyncView } from '../../services/syncClient';
@@ -9,7 +10,7 @@ import { getArtifactProgress, previewArtifact, type ArtifactPreview } from './ar
 import './neishi.css';
 
 const config = CRAFTING_CONFIG.artifact;
-const unlockName = getRealmConfig(config.unlockRealm).name;
+
 export function ArtifactNurturePanel({embedded = false}: {embedded?:boolean}) {
   const sync = useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
   const epoch = useGameStore((s) => s.inventorySaveEpoch);
@@ -65,7 +66,7 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
   };
   return <div className={`ns-nurture${embedded ? ' ns-embedded' : ''}`}>
     <section className="ns-vessel">
-      <header><h2>{artifact.name}</h2><span className="ns-tier">{artifact.unlocked ? `${artifact.level} 阶` : eligible ? '待激活' : `${unlockName}解锁`}</span>
+      <header><h2>{artifact.name}</h2><span className="ns-tier">{artifact.unlocked ? `${artifact.level} 阶` : eligible ? '待激活' : <><RealmLabel realmId={config.unlockRealm} />解锁</>}</span>
         <p>纳旧器之灵，温养本命。</p>
       </header>
       <div className="ns-vessel-art"><div aria-hidden="true" /><img src="/assets/neishi/jade_life_cauldron.webp" alt={artifact.name} data-ns-anchor="cauldron" /></div>
@@ -132,7 +133,7 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
           <p>玄铁剩余 <NeishiNumber value={preview.ironRemaining} /> · {artifact.level} 阶 → {preview.next.level} 阶 · {artifact.experience} → {preview.next.experience} 累计经验</p>
           {!artifact.unlocked && <p>本次温养会激活法宝属性。</p>}
           {artifact.unlocked && preview.next.level===artifact.level && <p>本次未升阶，法宝属性不变。</p>}
-        </> : <p>{!eligible ? `本命法宝需${unlockName}解锁` : progress.max ? '本命法宝已满阶' : result.ok ? '' : result.reason}</p>}
+        </> : <p>{!eligible ? <>本命法宝需<RealmLabel realmId={config.unlockRealm} />解锁</> : progress.max ? '本命法宝已满阶' : result.ok ? '' : result.reason}</p>}
       </div>
       {(sync.artifactFeedPending || outcome || notice) && <div className="ns-feed-status" role="status">
         {pending ? <>正在等待温养回执 · {pending.instanceIds.length} 件装备 / {pending.iron} 份玄铁 · {sync.message}

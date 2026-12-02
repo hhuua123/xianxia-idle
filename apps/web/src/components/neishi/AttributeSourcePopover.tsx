@@ -1,6 +1,7 @@
+import { ItemName, RealmLabel } from '../game/RealmGrade';
 import { useLayoutEffect, useState, type CSSProperties } from 'react';
 import {
-  computeCombatStatsWithBreakdown, getItemConfig, getSkillConfig, SKILL_CONFIG, SPIRIT_ELEMENTS, getRealmConfig,
+  computeCombatStatsWithBreakdown, getSkillConfig, SKILL_CONFIG, SPIRIT_ELEMENTS,
   type CombatStatId, type EquipmentSlot, type PlayerState, type StatSourceStep,
 } from '@xianxia/shared';
 import { NeishiDialog, NeishiNumber } from './NeishiPrimitives';
@@ -28,14 +29,14 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
   }, [anchor]);
   const meta = SKILL_CONFIG.statMeta.find(({id:key})=>key===id)!;
   const {stats,steps} = computeCombatStatsWithBreakdown(player,id);
-  const label = (source: StatSourceStep): [string, (()=>void)?] => {
+  const label = (source: StatSourceStep): [React.ReactNode, (()=>void)?] => {
     switch (source.kind) {
-      case 'realm': return [`境界与基础 · ${getRealmConfig(player.realm.realmId).name}`];
+      case 'realm': return [<>境界与基础 · <RealmLabel realmId={player.realm.realmId} /></>];
       case 'root': return [`${SPIRIT_ELEMENTS.find(({id})=>id===source.sourceId)?.name ?? source.sourceId}`,onRoots];
       case 'gear': {
         const slot = source.sourceId as EquipmentSlot;
         const entry = player.equipmentSlots[slot];
-        return [`${slotName(slot)} · ${entry ? getItemConfig(entry.itemId)?.name : ''}`,()=>onSlot(slot)];
+        return [<>{slotName(slot)} · {entry && <ItemName itemId={entry.itemId} />}</>,()=>onSlot(slot)];
       }
       case 'origin': case 'passive': return [`${source.kind === 'origin' ? '主修心法' : '被动功法'} · ${getSkillConfig(source.sourceId)?.name}`,()=>onSkills(source.sourceId)];
       case 'artifact': return [player.natalArtifact.name,onArtifact];

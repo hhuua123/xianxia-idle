@@ -8,3 +8,4 @@ export * from './FloatingTextLayer';
 export * from './BattleReportModal';
 export * from './GameBackButton';
 export * from './GameNumber';
+export * from './RealmGrade';

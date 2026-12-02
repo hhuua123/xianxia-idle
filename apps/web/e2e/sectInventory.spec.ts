@@ -131,12 +131,12 @@ for (const width of [375, 1280]) {
       page.getByText('外门弟子', { exact: true }).filter({ visible: true }),
     ).toBeVisible();
     await navigateTo(page, '纳戒');
-    await button(page, '查看白色飞剑').click();
+    await button(page, '查看飞剑').click();
     await button(page, '锁定物品').click();
     await button(page, '关闭详情').click();
     await expect(button(page, '批量出售装备')).toBeDisabled();
     await page.reload();
-    await button(page, '查看白色飞剑').click();
+    await button(page, '查看飞剑').click();
     await expect(button(page, '解锁物品')).toBeVisible();
     await button(page, '解锁物品').click();
     await button(page, '出售此件').click();
@@ -146,7 +146,7 @@ for (const width of [375, 1280]) {
     await button(page, '确认出售').click();
     expect((await saved(page)).inventory).toHaveLength(0);
     await page.reload();
-    await expect(button(page, '查看白色飞剑')).toHaveCount(0);
+    await expect(button(page, '查看飞剑')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
   test(`叛门确认、1.8倍交易、核心禁售、洗白、跨派防重领 ${width}px`, async ({ page }) => {
@@ -173,6 +173,7 @@ for (const width of [375, 1280]) {
     await button(page, '关闭').click();
     expect((await saved(page)).sect.currentSectId).toBe('qingyun');
     await button(page, '叛离青云剑宗').click();
+    await expect(page.getByRole('dialog', { name: '叛门 · 一念断承' }).locator('.grade-text')).toHaveAttribute('data-realm-grade','4');
     await expect(page.getByRole('dialog', { name: '叛门 · 一念断承' })).toContainText(
       '进度将立即清除',
     );
@@ -250,7 +251,7 @@ test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品�
   await page.getByRole('button', { name: /^装备法宝/ }).click();
   await button(page, '筛选').click();
   const filters = page.getByRole('dialog', { name: '筛选藏物' });
-  for (const quality of ['凡品', '良品', '上品', '珍品', '灵品'])
+  for (const quality of ['普通', '精良', '上乘', '珍稀', '灵珍'])
     await filters.getByRole('checkbox', { name: quality }).check();
   await filters.getByRole('button', { name: '应用筛选' }).click();
   await button(page, '批量出售装备').click();
@@ -308,7 +309,7 @@ for (const sect of SECTS) {
     await navigateTo(page, '纳戒');
     if (sect.id === 'yuling') {
       await page.getByRole('button', { name: /^奇物信物/ }).click();
-      await button(page, '查看白色灵兽契约').click();
+      await button(page, '查看白灵兽契约').click();
       await button(page, '契约灵兽').click();
       expect((await saved(page)).companions.owned).toHaveLength(1);
     } else {

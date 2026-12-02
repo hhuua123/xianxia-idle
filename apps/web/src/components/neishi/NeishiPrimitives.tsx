@@ -1,3 +1,4 @@
+import { ItemName, ItemGrade, ItemGradeFrame } from '../game/RealmGrade';
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { getGearConfig, getItemConfig, SKILL_CONFIG, type InventoryEntry, type StatBonuses } from '@xianxia/shared';
 import { getInventoryArtwork } from '../../lib/inventoryAssets';
@@ -18,7 +19,10 @@ export function GearArt({ entry, emptyIcon, thumbnail = false }: {
 }) {
   const item = entry && getItemConfig(entry.itemId);
   if (!item && !emptyIcon) return null;
-  return <img alt="" className={item ? undefined : 'ns-empty-gear'} src={item ? thumbnail ? item.icon : getInventoryArtwork(item) : emptyIcon} />;
+  if (!item) return <img alt="" className="ns-empty-gear" src={emptyIcon} />;
+  return <ItemGradeFrame itemId={item.id} className="ns-gear-frame">
+    <img alt="" src={thumbnail ? item.icon : getInventoryArtwork(item)} />
+  </ItemGradeFrame>;
 }
 
 export function BonusList({ bonuses, factor = 1, primary = false }: {
@@ -31,9 +35,8 @@ export function BonusList({ bonuses, factor = 1, primary = false }: {
 }
 
 export function GearName({ entry }: { entry: InventoryEntry }) {
-  const item = getItemConfig(entry.itemId)!;
-  return <span className="ns-item-name" style={{color: `var(--quality-${item.quality})`}}>
-    {item.name} {entry.enhanceLevel === 0 ? <span className="ns-number">+0</span> : <NeishiNumber value={entry.enhanceLevel} signed />}
+  return <span className="ns-item-name">
+    <ItemName itemId={entry.itemId} /> <ItemGrade itemId={entry.itemId} /> {entry.enhanceLevel === 0 ? <span className="ns-number">+0</span> : <NeishiNumber value={entry.enhanceLevel} signed />}
   </span>;
 }
 

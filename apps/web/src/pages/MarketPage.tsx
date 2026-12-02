@@ -1,3 +1,4 @@
+import { ItemName, ItemGrade, ItemGradeFrame } from '../components/game/RealmGrade';
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
   COMMERCE_CONFIG,
@@ -418,11 +419,9 @@ function Shelf({
           return (
             <li key={item.id}>
               <div className="commerce-product">
-                <img src={item.icon} alt="" />
+                <ItemGradeFrame itemId={item.id}><img src={item.icon} alt="" /></ItemGradeFrame>
                 <div>
-                  <strong style={{ color: `var(--quality-${item.quality})` }}>
-                    {item.name}
-                  </strong>
+                  <strong><ItemName itemId={item.id} /></strong> <ItemGrade itemId={item.id} />
                   {gear ? (
                     <p>
                       {Object.entries(gear.statBonuses).map(([id, amount], index) => (

@@ -4,6 +4,7 @@ import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 import { RESOURCE_MICROS_PER_UNIT, type PlayerState } from '@xianxia/shared';
 import { getRealmConfig } from '@xianxia/shared';
 import { JadeProgressBar, SealButton, GameNumber } from './game';
+import { RealmLabel } from './game/RealmGrade';
 import { Icon } from './ui';
 export function realmDisplayName(state: Pick<PlayerState, 'realm' | 'cultivationRulesVersion'>): string {
   const realm = getRealmConfig(state.realm.realmId),
@@ -24,7 +25,7 @@ export function StatusBar() {
     <header className="game-hud" aria-label="修行状态">
       <div className="hud-identity">
         <span className="hud-name">无名散修</span>
-        <h1 className="hud-realm">{realmDisplayName(player)}</h1>
+        <h1 className="hud-realm"><RealmLabel realmId={player.realm.realmId}>{realmDisplayName(player)}</RealmLabel></h1>
       </div>
       <div className="hud-resources">
         <div className="hud-resource">

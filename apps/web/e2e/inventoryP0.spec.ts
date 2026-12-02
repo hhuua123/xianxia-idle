@@ -74,16 +74,9 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     await expect(workspace(page)).toBeVisible();
     await expect(rows(page)).toHaveCount(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    const rareWeapon = show(page, 'zixiaodi_blade').locator('strong');
-    const rarityColor = await rareWeapon.evaluate((element) => {
-      const swatch = document.createElement('span');
-      swatch.style.color = 'var(--quality-rare)';
-      element.append(swatch);
-      const expected = getComputedStyle(swatch).color;
-      swatch.remove();
-      return expected;
-    });
-    await expect(rareWeapon).toHaveCSS('color', rarityColor);
+    const foundationWeapon = show(page, 'zixiaodi_blade').locator('strong .grade-text');
+    await expect(foundationWeapon).toHaveAttribute('data-realm-grade','2');
+    await expect(foundationWeapon).toHaveCSS('color', 'rgb(46, 112, 73)');
     const lockedSword = page.locator('[data-instance-id="4"]');
     await expect(lockedSword.locator('.inventory-name-line .inventory-lock')).toBeVisible();
     await expect(lockedSword).not.toContainText('已锁定');
@@ -101,7 +94,7 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     expect(image.x).toBeGreaterThanOrEqual(0);
     expect(image.x + image.width).toBeLessThanOrEqual(width);
     if (mobile) {
-      await expect(page.getByRole('dialog', { name: '白色护体甲' })).toBeVisible();
+      await expect(page.getByRole('dialog', { name: '护体甲' })).toBeVisible();
       await capture(page, '375-light-compare');
       await page.keyboard.press('Escape');
       await expect(show(page, 'gift_armor')).toBeFocused();
@@ -130,22 +123,23 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     }
 
     await btn(page, '批量出售装备').click();
-    await page.getByRole('checkbox', { name: '勾选 白色飞剑 #3' }).check();
-    await expect(page.getByRole('checkbox', { name: '勾选 白色飞剑 #4' })).toBeDisabled();
+    await page.getByRole('checkbox', { name: '勾选 飞剑 #3' }).check();
+    await expect(page.getByRole('checkbox', { name: '勾选 飞剑 #4' })).toBeDisabled();
     await page.getByLabel('排序').selectOption('price');
-    await expect(page.getByRole('checkbox', { name: '勾选 白色飞剑 #3' })).toBeChecked();
+    await page.getByLabel('排序').selectOption('grade');
+    await expect(page.getByRole('checkbox', { name: '勾选 飞剑 #3' })).toBeChecked();
     await btn(page, '筛选').click();
     const filter = page.getByRole('dialog', { name: '筛选藏物' });
     await filter.getByRole('combobox', { name: '部位' }).selectOption('weapon');
-    await filter.getByRole('checkbox', { name: '凡品' }).check();
+    await filter.getByRole('checkbox', { name: '普通' }).check();
     await filter.getByRole('checkbox', { name: '未锁定' }).check();
     await expect(filter.getByText(/符合条件/)).toContainText('2 条');
     if (width === 1366) await capture(page, '1366-dark-filter');
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('checkbox', { name: '勾选 白色飞剑 #3' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: '勾选 飞剑 #3' })).toBeChecked();
     await btn(page, '筛选').click();
     await filter.getByRole('combobox', { name: '部位' }).selectOption('weapon');
-    await filter.getByRole('checkbox', { name: '凡品' }).check();
+    await filter.getByRole('checkbox', { name: '普通' }).check();
     await filter.getByRole('button', { name: '应用筛选' }).click();
     await expect(btn(page, '复核出售')).toBeDisabled();
     await expect(page.getByRole('status').filter({hasText:'条件已更新'})).toBeVisible();
@@ -216,7 +210,7 @@ test('合法500条按完整结果全选，复核移出单件，新掉落及变�
   await btn(page, '选中全部可售 500 件').click();
   await btn(page, '复核出售').click();
   await expect(review(page)).toContainText('共 500 件');
-  await review(page).getByRole('button', {name:'移出 白色飞剑 #1', exact:true}).click();
+  await review(page).getByRole('button', {name:'移出 飞剑 #1', exact:true}).click();
   await expect(review(page)).toContainText('共 499 件');
 
   // Load the same dev module as Vite, so this simulates an intervening engine update

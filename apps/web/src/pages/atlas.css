@@ -278,6 +278,11 @@
 .atlas-sect-modal .scroll-modal-title:focus {
   outline: none;
 }
+.atlas-dossier-body {
+  max-height: calc(100dvh - 245px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .atlas-sect-profile {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
@@ -320,7 +325,7 @@
   background: color-mix(in srgb, var(--accent-jade) 6%, var(--bg-card));
 }
 .atlas-dossier-grid dt,
-.atlas-figures span {
+.atlas-figures .sect-dossier-person > div > span {
   color: var(--text-secondary);
   font-size: 0.72rem;
 }
@@ -331,14 +336,14 @@
   display: grid;
   gap: 0.35rem;
 }
-.atlas-figures span {
+.atlas-figures .sect-dossier-person > div > span {
   margin-left: 0.5rem;
 }
 @media (min-width: 620px) {
   .atlas-figures {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .atlas-figures span {
+  .atlas-figures .sect-dossier-person > div > span {
     display: block;
     margin-left: 0;
     margin-bottom: 0.2rem;

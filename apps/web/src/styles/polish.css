@@ -68,7 +68,6 @@ h2,
   font-family: var(--font-realm);
   font-size: 22px;
   font-weight: 600;
-  color: var(--accent-gold);
 }
 .lobby-stat--cultivation strong {
   font-variant-numeric: tabular-nums;

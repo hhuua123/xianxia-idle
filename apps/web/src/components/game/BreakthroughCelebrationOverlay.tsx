@@ -1,3 +1,4 @@
+import { RealmLabel } from './RealmGrade';
 import { GameNumber } from './GameNumber';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -68,8 +69,8 @@ function Success({ event }: { event: BreakthroughPresentation }) {
       </span>
       <h1>{tribulation ? '渡劫成道' : event.major ? '境界晋升' : '破境成功'}</h1>
       <p className="tribulation-path">
-        {realmDisplayName(event.before)} <span aria-hidden>→</span>{' '}
-        <strong>{realmDisplayName(event.after)}</strong>
+        <RealmLabel realmId={event.before.realm.realmId}>{realmDisplayName(event.before)}</RealmLabel> <span aria-hidden>→</span>{' '}
+        <strong><RealmLabel realmId={event.after.realm.realmId}>{realmDisplayName(event.after)}</RealmLabel></strong>
       </p>
       <p>
         寿元上限{' '}

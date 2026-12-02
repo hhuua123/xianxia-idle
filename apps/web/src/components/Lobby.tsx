@@ -11,6 +11,7 @@ import {
   resourceUnits,
 } from '@xianxia/shared';
 import { useGameStore, type TabId } from '../stores/gameStore';
+import { RealmLabel } from './game/RealmGrade';
 import { realmDisplayName } from './shell';
 import { CultivationScene } from '../pages/CultivatePage';
 import { ScrollModal, SealButton } from './game';
@@ -105,7 +106,7 @@ export function Lobby() {
         id: 'realm',
         name: '境界',
         icon: 'stat_realm.png',
-        value: realmDisplayName(player),
+        value: <RealmLabel realmId={player.realm.realmId}>{realmDisplayName(player)}</RealmLabel>,
       },
       {
         id: 'age',

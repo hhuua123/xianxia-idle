@@ -197,18 +197,18 @@
 .inventory-row-stat, .inventory-row-state { color: var(--text-secondary); text-align: end; }
 .inventory-row-state { grid-column: 5; }
 .inventory-row-quality { white-space: nowrap; }
-.inventory-workspace [data-quality='uncommon'], .inventory-dialog [data-quality='uncommon'] { color: var(--quality-uncommon); }
-.inventory-workspace [data-quality='rare'], .inventory-dialog [data-quality='rare'] { color: var(--quality-rare); }
-.inventory-workspace [data-quality='epic'], .inventory-dialog [data-quality='epic'] { color: var(--quality-epic); }
-.inventory-workspace [data-quality='legendary'], .inventory-dialog [data-quality='legendary'] { color: var(--quality-legendary); }
-.inventory-row-name strong[data-quality='common'],
-.inventory-item-title[data-quality='common'],
-.inventory-review-name[data-quality='common'],
-.inventory-mobile-detail .inventory-weapon-common { color: var(--quality-common); }
-.inventory-mobile-detail .inventory-weapon-uncommon { color: var(--quality-uncommon); }
-.inventory-mobile-detail .inventory-weapon-rare { color: var(--quality-rare); }
-.inventory-mobile-detail .inventory-weapon-epic { color: var(--quality-epic); }
-.inventory-mobile-detail .inventory-weapon-legendary { color: var(--quality-legendary); }
+.inventory-row-quality { display:grid; justify-items:start; }
+.inventory-row-quality small { color: var(--text-secondary); font-size: 11px; }
+.inventory-artwork > .grade-frame {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+}
+.inventory-artwork[data-small-art='true'] > .grade-frame { width: 115px; height: 115px; }
 
 .inventory-dock {
   min-width: 0;
@@ -240,7 +240,7 @@
 .inventory-comparison :is(td, th) { padding: 4px 2px; border-block-end: 1px solid var(--border-subtle); }
 .inventory-comparison th:first-child { text-align: start; }
 .inventory-comparison thead th { font-weight: 500; color: var(--text-secondary); }
-.inventory-comparison [data-change='1'] { color: var(--quality-uncommon); }
+.inventory-comparison [data-change='1'] { color: var(--stat-increase); }
 .inventory-comparison [data-change='-1'], .inventory-alert { color: var(--accent-cinnabar); }
 .inventory-detail-actions {
   display: flex;

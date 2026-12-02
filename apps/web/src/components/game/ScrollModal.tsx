@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 export interface ScrollModalProps {
   open: boolean;
   title: string;
+  titleContent?: ReactNode;
   children: ReactNode;
   onClose: () => void;
   className?: string;
@@ -16,6 +17,7 @@ export interface ScrollModalProps {
 export function ScrollModal({
   open,
   title,
+  titleContent,
   children,
   onClose,
   className = '',
@@ -59,7 +61,7 @@ export function ScrollModal({
           tabIndex={focusTitle ? -1 : undefined}
           className={`scroll-modal-title ${titleClassName}`}
         >
-          {title}{titleAdornment}
+          {titleContent ?? title}{titleAdornment}
         </h2>
         {open && children}
         <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">

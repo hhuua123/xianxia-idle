@@ -1,3 +1,4 @@
+import type { InventoryFilters } from '../lib/inventoryPresentation';
 import { expect, it } from 'vitest';
 import { addItem, createInitialPlayerState, equipGear, getItemConfig, unitsToMicros } from '@xianxia/shared';
 import { getInventoryArtwork } from '../lib/inventoryAssets';
@@ -57,4 +58,18 @@ it('使用显式部位、矿材、信物映射，灵草、灵兽和武器用各�
     expect(getInventoryArtwork(getItemConfig(id)!)).toBe('/assets/inventory/qinglan_sword.webp');
   for (const id of ['gift_saber','qingshilin_blade','gift_beast','low_herb','manual_breath'])
     expect(getInventoryArtwork(getItemConfig(id)!)).toBe(getItemConfig(id)!.icon);
+});
+
+it('keeps grade 0 and general separate, sorts numerically, and combines quality independently', () => {
+  let player = createInitialPlayerState();
+  for (const id of ['plain_helm','gift_armor','jieyuan_blade','gift_sword','low_herb'])
+    player = addItem(player,id,1).nextState;
+  const byGrade = (grades: InventoryFilters['grades'], category: 'equipment' | 'material') =>
+    filterInventory(player.inventory,category,'',{...emptyFilters,grades}).map((entry)=>entry.itemId);
+  expect(byGrade([0],'equipment')).toEqual(['plain_helm']);
+  expect(byGrade([null],'equipment')).toEqual([]);
+  expect(byGrade([null],'material')).toEqual(['low_herb']);
+  expect(sortInventory(player.inventory,'grade').map((entry)=>entry.itemId))
+    .toEqual(['jieyuan_blade','gift_armor','gift_sword','plain_helm','low_herb']);
+  expect(filterInventory(player.inventory,'equipment','',{...emptyFilters,grades:[1],qualities:['rare']})).toEqual([]);
 });

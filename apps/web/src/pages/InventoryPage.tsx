@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
-  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getGearConfig, getItemConfig, resourceUnits,
+  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
   type EquipmentSlot, type ItemCategory,
 } from '@xianxia/shared';
-import { GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
+import { ItemName, GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
 import { InventoryCategories, InventoryFilterDialog, InventorySaleDialog } from '../components/inventory/InventoryControls';
 import { InventoryDetail, saleBlockLabel } from '../components/inventory/InventoryDetail';
 import { InventoryList } from '../components/inventory/InventoryList';
@@ -24,7 +24,7 @@ function subscribeLayout(listener: () => void) {
   return () => query.removeEventListener('change', listener);
 }
 const sorts: Record<InventorySort, string> = {
-  instance: '入藏顺序', quality: '品质由高到低', name: '名称', price: '售价由高到低',
+  instance: '入藏顺序', quality: '品质由高到低', grade: '品级由高到低', name: '名称', price: '售价由高到低',
 };
 
 function SyncSaleStatus({ sync, notice }: { sync: SyncView; notice: string }) {
@@ -95,7 +95,6 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const eligibleIds = new Set(eligible.map((entry) => entry.instanceId));
   const active = current.find((entry) => entry.instanceId === activeId);
   const activeItem = active ? getItemConfig(active.itemId) : undefined;
-  const weaponQuality = activeItem && getGearConfig(activeItem.id)?.slot === 'weapon' ? activeItem.quality : undefined;
   const previewNow = salePreview ? previewEquipmentSale(player, salePreview.detail.instanceIds) : null;
   const outdated = !!salePreview && (previewNow?.ok !== true || previewNow.signature !== salePreview.signature);
   const pending = !!sync.equipmentSalePending;
@@ -128,6 +127,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     if (selectedIds.size) setNotice('条件已更新，请重新选择要出售的装备。');
     else setNotice('');
     setSelectedIds(new Set());
+    setSalePreview(null);
     setActiveId(null);
     scroll.current?.scrollTo(0, 0);
   };
@@ -144,6 +144,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     setFilterOpen(false);
     if (
       next.slot === filters.slot &&
+      next.grades.length === filters.grades.length &&
+      next.grades.every((grade) => filters.grades.includes(grade)) &&
       next.qualities.length === filters.qualities.length &&
       next.qualities.every((quality) => filters.qualities.includes(quality)) &&
       next.locks.length === filters.locks.length &&
@@ -302,7 +304,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         {!mobile && <aside className="inventory-dock">{detail ?? <p className="inventory-empty-state">选择一件藏物，查看详情。</p>}</aside>}
       </div>
       {mobile && active && activeItem && <ScrollModal open title={activeItem.name} onClose={closeDetail}
-        titleClassName={weaponQuality ? `inventory-weapon-${weaponQuality}` : undefined}
+        titleContent={<ItemName itemId={activeItem.id} />}
         titleAdornment={active.locked && <InventoryLock />}
         className="inventory-dialog inventory-mobile-detail" closeLabel="关闭详情" focusTitle>
         {notice && <p className="inventory-notice" role="status">{notice}</p>}

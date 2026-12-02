@@ -115,7 +115,7 @@ for (const width of [375, 1280]) {
       dossier.getByRole('heading', { name: '宗门志 · 青云剑宗' }),
     ).toBeInViewport();
     await expect(dossier).toContainText('沈照云');
-    await expect(dossier).toContainText('白色飞剑');
+    await expect(dossier).toContainText('飞剑');
     await dossier.getByRole('button', { name: '关闭' }).click();
     await inspectAtlasNode(page, '天川主城');
     await button(page, '进入天川主城').click();

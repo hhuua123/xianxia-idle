@@ -3,3 +3,4 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @import './styles/lobby.css';
 @import './styles/polish.css';
+@import './styles/realm-grade.css';

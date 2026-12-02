@@ -144,3 +144,8 @@ xianxia-idle/
 金额继续使用 numericVersion 3。旧 V3 存档缺 cultivationRulesVersion 时使用历史成长规则 1。服务端独立持久登记数值切点 T0 与成长切点 T1，要求 T1 不早于 T0。跨切点先按各自规则结清时间，再按精确余额及阶段内已付费用折合。两个迁移备份按目标分别以玩家 CAS 事务提交，非修为结算共享一次首 24 小时窗口。
 
 客户端声明 clientNumericVersion 3 和 clientCultivationRulesVersion 2。成长切点后不兼容客户端收到 426，旧报价队列隔离并先空同步。生产切点配置留空不会提前启用，已登记切点由数据库继续保持。七类新修为来源处于设计阶段，见 [修为数值规范 V1.2](cultivation_balance_v1.md)。
+
+
+### 境界品级的展示数据
+
+`packages/shared/config/realmGrades.json` 提供境界映射与昼夜 token。`ItemConfig.realmGrade` 是静态配置字段，0 为不入品，null 为通用，缺失及非法值在配置校验报错。库存和装备实例按既有 itemId 查值。旧 quality 枚举及其同步协议、价格、用途和资格持续使用。未来境界只进入展示目录。详见[品级规范](realm_grade_spec_v1.md)。

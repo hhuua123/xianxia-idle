@@ -17,6 +17,9 @@ import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
 import {
   SealButton,
+  RealmLabel,
+  ItemName,
+  ItemGrade,
   ScrollCard,
   ScrollModal,
   SealBadge,
@@ -195,7 +198,7 @@ export function CultivationScene() {
               setShowTribulation(true);
             }}
           >
-            渡劫 · {realm.name} → {targetRealmId ? getRealmConfig(targetRealmId).name : ''}
+            渡劫 · <RealmLabel realmId={realm.id} /> → {targetRealmId && <RealmLabel realmId={targetRealmId} />}
           </SealButton>
         )}
       </div>
@@ -204,10 +207,12 @@ export function CultivationScene() {
       <ScrollModal
         open={showTribulation}
         title={`渡劫准备 · ${realm.name}`}
+        titleContent={<>渡劫准备 · <RealmLabel realmId={realm.id} /></>}
         onClose={() => setShowTribulation(false)}
       >
         <div className="space-y-4">
           <div className="space-y-1 text-sm">
+            {targetRealmId && <p><RealmLabel realmId={realm.id} /> → <RealmLabel realmId={targetRealmId} /></p>}
             {breakthroughCost !== null && (
               <p className="flex justify-between">
                 <span>成功所需修为</span>
@@ -239,7 +244,7 @@ export function CultivationScene() {
                       checked={!!selectedPill}
                       onChange={(e) => setUsePill(e.target.checked)}
                     />
-                    {pill.name}
+                    <ItemName itemId={pill.id} /> <ItemGrade itemId={pill.id} />
                   </label>
                   {selectedPill && (
                     <select
@@ -312,7 +317,7 @@ export function CultivatePage() {
         <dl className="inner-state">
           <div>
             <dt>当前境界</dt>
-            <dd>{realm.name}</dd>
+            <dd><RealmLabel realmId={realm.id} /></dd>
           </div>
           <div>
             <dt>行年</dt>

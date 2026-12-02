@@ -64,3 +64,5 @@ export * from './engine/numeric';
 export * from './engine/cultivationMoney';
 export * from './engine/cultivationCurve';
 export { migrateCultivationV3, migrateCultivationRulesV2 } from './engine/cultivationV3';
+
+export * from './engine/realmGrade';

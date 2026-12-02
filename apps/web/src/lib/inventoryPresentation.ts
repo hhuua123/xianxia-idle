@@ -1,17 +1,18 @@
 import {
   ITEM_QUALITIES, SKILL_CONFIG, computeCombatStats, equipGear, getEquipmentSalePlan,
   getGearConfig, getItemConfig, type EquipmentSlot, type InventoryEntry, type ItemCategory,
-  type ItemQuality, type PlayerState,
+  realmGradeName, type RealmGrade, type ItemQuality, type PlayerState,
 } from '@xianxia/shared';
 
 export interface InventoryFilters {
   slot: EquipmentSlot | '';
   qualities: ItemQuality[];
+  grades: (RealmGrade | null)[];
   locks: ('locked' | 'unlocked')[];
   enhancements: ('enhanced' | 'plain')[];
 }
-export const emptyFilters: InventoryFilters = { slot: '', qualities: [], locks: [], enhancements: [] };
-export type InventorySort = 'instance' | 'quality' | 'name' | 'price';
+export const emptyFilters: InventoryFilters = { slot: '', qualities: [], grades: [], locks: [], enhancements: [] };
+export type InventorySort = 'instance' | 'grade' | 'quality' | 'name' | 'price';
 const byName = new Intl.Collator('zh-CN');
 const qualityOrder = ITEM_QUALITIES.map((q) => q.id);
 export const qualityName = (id: ItemQuality) => ITEM_QUALITIES.find((quality) => quality.id === id)?.name;
@@ -25,6 +26,7 @@ export function filterInventory(
     const item = getItemConfig(entry.itemId);
     if (item?.category !== category || !item.name.toLocaleLowerCase().includes(search)) return false;
     return (
+      (!filters.grades.length || filters.grades.includes(item.realmGrade)) &&
       (!filters.qualities.length || filters.qualities.includes(item.quality)) &&
       (!filters.locks.length || filters.locks.includes(entry.locked ? 'locked' : 'unlocked')) &&
       (category !== 'equipment' ||
@@ -38,7 +40,9 @@ export function sortInventory(entries: readonly InventoryEntry[], order: Invento
   return [...entries].sort((a, b) => {
     const first = getItemConfig(a.itemId)!;
     const second = getItemConfig(b.itemId)!;
-    const orderDelta = order === 'quality'
+    const orderDelta = order === 'grade'
+      ? (second.realmGrade ?? -1) - (first.realmGrade ?? -1)
+      : order === 'quality'
       ? qualityOrder.indexOf(second.quality) - qualityOrder.indexOf(first.quality)
       : order === 'price'
         ? second.sellPrice - first.sellPrice
@@ -53,6 +57,7 @@ export function summarizeInventoryFilters(category: ItemCategory, query: string,
   return [
     query.trim() && `“${query.trim()}”`,
     category === 'equipment' && slotName(filters.slot),
+    filters.grades.map(realmGradeName).join(' / '),
     filters.qualities.map(qualityName).join(' / '),
     filters.locks.map((lock) => lock === 'locked' ? '已锁定' : '未锁定').join(' / '),
     category === 'equipment' && filters.enhancements.map((enhance) => enhance === 'enhanced' ? '已强化' : '未强化').join(' / '),

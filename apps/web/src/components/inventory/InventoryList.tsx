@@ -1,8 +1,8 @@
 import { type Ref } from 'react';
 import {
-  getEquipmentSaleBlock, getGearConfig, getItemConfig, SKILL_CONFIG, type InventoryEntry,
+  getEquipmentSaleBlock, getGearConfig, getItemConfig, realmGradeName, SKILL_CONFIG, type InventoryEntry,
 } from '@xianxia/shared';
-import { GameNumber } from '../game';
+import { ItemGrade, ItemGradeFrame, ItemName, GameNumber } from '../game';
 import { qualityName, slotName } from '../../lib/inventoryPresentation';
 import { saleBlockLabel } from './InventoryDetail';
 import { InventoryLock } from './InventoryLock';
@@ -40,17 +40,17 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                 aria-description={entry.locked ? '已锁定' : undefined}
                 aria-current={entry.instanceId === activeId ? 'true' : undefined}
                 onClick={() => onView(entry.instanceId)}>
-                <span className="inventory-thumbnail">
+                <ItemGradeFrame itemId={item.id} className="inventory-thumbnail">
                   <img src={item.icon} alt="" width="40" height="40" loading="lazy" />
-                </span>
+                </ItemGradeFrame>
                 <span className="inventory-row-name">
                   <span className="inventory-name-line">
-                    <strong title={item.name} data-quality={gear?.slot === 'weapon' ? item.quality : undefined}>{item.name}</strong>
+                    <strong title={`${item.name} · ${realmGradeName(item.realmGrade)}`}><ItemName itemId={item.id} /></strong>
                     {entry.locked && <InventoryLock decorative />}
                   </span>
                   {gear && <small>{slotName(gear.slot)} · #{entry.instanceId}</small>}
                 </span>
-                <span className="inventory-row-quality" data-quality={item.quality}>{qualityName(item.quality)}</span>
+                <span className="inventory-row-quality"><ItemGrade itemId={item.id} /><small>{qualityName(item.quality)}</small></span>
                 {stat ? (
                   <span className="inventory-row-stat">{stat.name} <GameNumber value={gear.statBonuses[stat.id]!} prefix="+" suffix={stat.percent ? '%' : ''} /></span>
                 ) : null}

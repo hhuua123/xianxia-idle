@@ -232,7 +232,7 @@
         }
       },
       "starterGiftDetail": {
-        "name": "白色飞剑",
+        "name": "飞剑",
         "attributes": "攻击 +5",
         "origin": "北岭剑炉以初炼之铁锻成，每柄都由传功堂试过剑锋。"
       },
@@ -241,6 +241,7 @@
           "name": "沈照云",
           "role": "掌门",
           "realm": "金丹后期",
+          "realmId": "jindan",
           "bio": "曾一剑止住北岭山洪。每逢初雪，仍亲自教新弟子握剑。",
           "avatar": "/assets/npc/npc_elder_m1.webp"
         },
@@ -248,6 +249,7 @@
           "name": "顾横川",
           "role": "执法长老",
           "realm": "金丹中期",
+          "realmId": "jindan",
           "bio": "守北岭剑门近百年，问责时先问缘由，再论门规。",
           "avatar": "/assets/npc/npc_elder_m6.webp"
         },
@@ -255,6 +257,7 @@
           "name": "陆听鹤",
           "role": "传功长老",
           "realm": "筑基后期",
+          "realmId": "foundation",
           "bio": "常携弟子观云练剑，能从一道剑痕看出出招时的迟疑。",
           "avatar": "/assets/npc/npc_mid_m7.webp"
         },
@@ -262,6 +265,7 @@
           "name": "宋怀卷",
           "role": "掌卷弟子",
           "realm": "练气后期",
+          "realmId": "qi",
           "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
           "avatar": "/assets/npc/npc_youth_m5.webp"
         },
@@ -269,6 +273,7 @@
           "name": "周听松",
           "role": "巡山弟子",
           "realm": "练气中期",
+          "realmId": "qi",
           "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
           "avatar": "/assets/npc/npc_youth_m11.webp"
         }
@@ -623,7 +628,7 @@
         }
       },
       "starterGiftDetail": {
-        "name": "白色玄铁刀",
+        "name": "玄铁刀",
         "attributes": "攻击 +5",
         "origin": "以护商旧刀重锻而成，其脊留有一道未磨去的旧纹。"
       },
@@ -632,6 +637,7 @@
           "name": "秦问锋",
           "role": "掌门",
           "realm": "金丹后期",
+          "realmId": "jindan",
           "bio": "出身古道镖队，继任后仍每年押一次长镖。",
           "avatar": "/assets/npc/npc_elder_m2.webp"
         },
@@ -639,6 +645,7 @@
           "name": "杜铁衣",
           "role": "执法长老",
           "realm": "金丹中期",
+          "realmId": "jindan",
           "bio": "曾独守赤岩栈桥三日，只罚仗刀欺人的弟子。",
           "avatar": "/assets/npc/npc_elder_m7.webp"
         },
@@ -646,6 +653,7 @@
           "name": "韩砺石",
           "role": "传功长老",
           "realm": "筑基后期",
+          "realmId": "foundation",
           "bio": "教刀只用三块磨石，让弟子先学会收势。",
           "avatar": "/assets/npc/npc_mid_f7.webp"
         },
@@ -653,6 +661,7 @@
           "name": "盛入岫",
           "role": "掌卷弟子",
           "realm": "练气后期",
+          "realmId": "qi",
           "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
           "avatar": "/assets/npc/npc_youth_m6.webp"
         },
@@ -660,6 +669,7 @@
           "name": "钟晚锋",
           "role": "巡山弟子",
           "realm": "练气中期",
+          "realmId": "qi",
           "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
           "avatar": "/assets/npc/npc_youth_m12.webp"
         }
@@ -1014,7 +1024,7 @@
         }
       },
       "starterGiftDetail": {
-        "name": "白色灵兽契约",
+        "name": "白灵兽契约",
         "attributes": "契约白灵兽，可助战施展灵爪补刀",
         "origin": "由御灵谷育兽苑颁发，契纸上压着一枚谷中兽爪印。"
       },
@@ -1023,6 +1033,7 @@
           "name": "闻鹿生",
           "role": "掌门",
           "realm": "金丹后期",
+          "realmId": "jindan",
           "bio": "幼年被山鹿从林火中引出，此后定下灵兽自愿结契的谷规。",
           "avatar": "/assets/npc/npc_elder_m3.webp"
         },
@@ -1030,6 +1041,7 @@
           "name": "曲寒枝",
           "role": "执法长老",
           "realm": "金丹中期",
+          "realmId": "jindan",
           "bio": "常与墨羽鸦巡视谷界，擅循兽迹查私猎。",
           "avatar": "/assets/npc/npc_elder_f2.webp"
         },
@@ -1037,6 +1049,7 @@
           "name": "白采苓",
           "role": "传功长老",
           "realm": "筑基后期",
+          "realmId": "foundation",
           "bio": "悉心照料初契灵兽，讲课时总让弟子先学分辨兽鸣。",
           "avatar": "/assets/npc/npc_mid_m8.webp"
         },
@@ -1044,6 +1057,7 @@
           "name": "游芷青",
           "role": "掌卷弟子",
           "realm": "练气后期",
+          "realmId": "qi",
           "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
           "avatar": "/assets/npc/npc_youth_m7.webp"
         },
@@ -1051,6 +1065,7 @@
           "name": "程苔舟",
           "role": "巡山弟子",
           "realm": "练气中期",
+          "realmId": "qi",
           "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
           "avatar": "/assets/npc/npc_youth_m13.webp"
         }
@@ -1405,7 +1420,7 @@
         }
       },
       "starterGiftDetail": {
-        "name": "白色护体甲",
+        "name": "护体甲",
         "attributes": "生命 +30、物抗 +3",
         "origin": "西崖弟子以薄玄铁叠甲，赠予新入门者试行山道。"
       },
@@ -1414,6 +1429,7 @@
           "name": "石怀岳",
           "role": "掌门",
           "realm": "金丹后期",
+          "realmId": "jindan",
           "bio": "曾以肉身撑住塌崖，为山民争得撤离之时。",
           "avatar": "/assets/npc/npc_elder_m4.webp"
         },
@@ -1421,6 +1437,7 @@
           "name": "崔雪壁",
           "role": "执法长老",
           "realm": "金丹中期",
+          "realmId": "jindan",
           "bio": "镇守西崖石阶，擅察劲力失控所留下的痕迹。",
           "avatar": "/assets/npc/npc_elder_m8.webp"
         },
@@ -1428,6 +1445,7 @@
           "name": "许归岩",
           "role": "传功长老",
           "realm": "筑基后期",
+          "realmId": "foundation",
           "bio": "以溪水深浅教弟子辨明呼吸，门人都记得他的石阶课。",
           "avatar": "/assets/npc/npc_mid_f8.webp"
         },
@@ -1435,6 +1453,7 @@
           "name": "冉止水",
           "role": "掌卷弟子",
           "realm": "练气后期",
+          "realmId": "qi",
           "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
           "avatar": "/assets/npc/npc_youth_m8.webp"
         },
@@ -1442,6 +1461,7 @@
           "name": "康青阶",
           "role": "巡山弟子",
           "realm": "练气中期",
+          "realmId": "qi",
           "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
           "avatar": "/assets/npc/npc_youth_m14.webp"
         }
@@ -1796,7 +1816,7 @@
         }
       },
       "starterGiftDetail": {
-        "name": "白色法珠",
+        "name": "法珠",
         "attributes": "神识 +10",
         "origin": "取校星余石琢磨，珠内所留星点恰与观星台方位相应。"
       },
@@ -1805,6 +1825,7 @@
           "name": "简天枢",
           "role": "掌门",
           "realm": "金丹后期",
+          "realmId": "jindan",
           "bio": "将历年旱涝记在星图背面，阁中弟子常奉命循图巡河。",
           "avatar": "/assets/npc/npc_elder_m5.webp"
         },
@@ -1812,6 +1833,7 @@
           "name": "纪清衡",
           "role": "执法长老",
           "realm": "金丹中期",
+          "realmId": "jindan",
           "bio": "严审外传星图，查案前习惯重新测定天时。",
           "avatar": "/assets/npc/npc_elder_f3.webp"
         },
@@ -1819,6 +1841,7 @@
           "name": "温望舒",
           "role": "传功长老",
           "realm": "筑基后期",
+          "realmId": "foundation",
           "bio": "能就一盏油灯讲清四时星移，常在露台授课至天晓。",
           "avatar": "/assets/npc/npc_youth_f7.webp"
         },
@@ -1826,6 +1849,7 @@
           "name": "喻新历",
           "role": "掌卷弟子",
           "realm": "练气后期",
+          "realmId": "qi",
           "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
           "avatar": "/assets/npc/npc_youth_m9.webp"
         },
@@ -1833,6 +1857,7 @@
           "name": "卜念星",
           "role": "巡山弟子",
           "realm": "练气中期",
+          "realmId": "qi",
           "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
           "avatar": "/assets/npc/npc_youth_m15.webp"
         }
@@ -2187,7 +2212,7 @@
         }
       },
       "starterGiftDetail": {
-        "name": "白色轻云靴",
+        "name": "轻云靴",
         "attributes": "速度 +5",
         "origin": "由夜行递信人传下的靴样制成，靴底缀有用于消声的软纱。"
       },
@@ -2196,6 +2221,7 @@
           "name": "裴见微",
           "role": "掌门",
           "realm": "金丹后期",
+          "realmId": "jindan",
           "bio": "早年踏月送信三千里。接掌山门后，为旧驿道重绘了夜行图。",
           "avatar": "/assets/npc/npc_elder_f1.webp"
         },
@@ -2203,6 +2229,7 @@
           "name": "柳藏星",
           "role": "执法长老",
           "realm": "金丹中期",
+          "realmId": "jindan",
           "bio": "善辨风声中的脚步，常在事主开口前已查清来路。",
           "avatar": "/assets/npc/npc_elder_f4.webp"
         },
@@ -2210,6 +2237,7 @@
           "name": "苏无尘",
           "role": "传功长老",
           "realm": "筑基后期",
+          "realmId": "foundation",
           "bio": "教新弟子拎着满盏茶走山道，以茶纹验步法。",
           "avatar": "/assets/npc/npc_youth_f8.webp"
         },
@@ -2217,6 +2245,7 @@
           "name": "慕秋叶",
           "role": "掌卷弟子",
           "realm": "练气后期",
+          "realmId": "qi",
           "bio": "负责抄校古卷和补记师门训示。阁内每次整理都由其核对残页。",
           "avatar": "/assets/npc/npc_youth_m10.webp"
         },
@@ -2224,6 +2253,7 @@
           "name": "单踏雪",
           "role": "巡山弟子",
           "realm": "练气中期",
+          "realmId": "qi",
           "bio": "常沿山道巡查护阵，与山下村人熟识。雨后总是先去查看旧石桥。",
           "avatar": "/assets/npc/npc_youth_m16.webp"
         }

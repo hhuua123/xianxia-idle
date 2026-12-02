@@ -1,3 +1,4 @@
+import { isRealmGrade, getRealmGradeById, type RealmGrade } from './realmGrade';
 import file from '../config/items.json';
 import { SECT_IDS, type SectId } from '../types/player';
 import { deepFreeze, expectRecord, expectArray, expectString, makeFail } from './configValidate';
@@ -12,6 +13,7 @@ export interface ItemConfig {
   name: string;
   category: ItemCategory;
   quality: ItemQuality;
+  realmGrade: RealmGrade | null;
   sellPrice: number;
   stackable: boolean;
   isSectCoreForbidden: boolean;
@@ -56,6 +58,8 @@ export function validateItemsFile(raw: unknown) {
       fail('未知物品分类/品质');
     if (typeof i.stackable !== 'boolean' || typeof i.isSectCoreForbidden !== 'boolean')
       fail('物品布尔字段非法');
+    const realmGrade = i.realmGrade;
+    if (realmGrade !== null && !isRealmGrade(realmGrade)) fail(`${id}: realmGrade 必须是 0–9 或 null`);
     const sellPrice = safeInt(i.sellPrice, 'sellPrice');
     if (!Number.isSafeInteger(sellPrice * RESOURCE_MICROS_PER_UNIT)) fail('售价微单位越界');
     if (
@@ -75,6 +79,7 @@ export function validateItemsFile(raw: unknown) {
       name: expectString(i.name, 'name', fail),
       category: i.category as ItemCategory,
       quality: i.quality as ItemQuality,
+      realmGrade: realmGrade as RealmGrade | null,
       sellPrice,
       stackable: i.stackable as boolean,
       isSectCoreForbidden: i.isSectCoreForbidden as boolean,
@@ -83,6 +88,17 @@ export function validateItemsFile(raw: unknown) {
       ...(exclusiveSectId ? { exclusiveSectId } : {}),
     };
   });
+  const byId = new Map(items.map((item) => [item.id, item]));
+  for (const item of items) {
+    if (item.id.endsWith(':patterned')) {
+      const base = byId.get(item.id.slice(0, -':patterned'.length));
+      if (!base || base.realmGrade !== item.realmGrade) fail(`${item.id}: 丹纹和普通丹药必须同品`);
+    }
+  }
+  for (const pill of BREAKTHROUGH_PILLS) {
+    if (byId.get(pill.id)?.realmGrade !== getRealmGradeById(pill.targetRealmId)?.grade)
+      fail(`${pill.id}: 破境丹品级必须对应目标境界`);
+  }
   if (new Set(items.map((i) => i.id)).size !== items.length) fail('物品ID重复');
   return deepFreeze({ categories, qualities, limits, items });
 }
@@ -92,4 +108,8 @@ export const ITEM_CATEGORIES = ITEM_CONFIG.categories;
 export const ITEM_QUALITIES = ITEM_CONFIG.qualities;
 export function getItemConfig(id: string): ItemConfig | undefined {
   return ITEMS.find((i) => i.id === id);
+}
+
+export function getItemRealmGrade(id: string): RealmGrade | null | undefined {
+  return getItemConfig(id)?.realmGrade;
 }

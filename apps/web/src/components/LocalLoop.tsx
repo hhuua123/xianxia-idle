@@ -16,6 +16,8 @@ import {
   ScrollCard,
   SealBadge,
   GameNumber,
+  ItemName,
+  ItemGrade,
   floatText,
 } from './game';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
@@ -367,7 +369,7 @@ export function LongevityControl() {
         disabled={!count}
         onClick={() => setMessage(store.takeLongevity())}
       >
-        服用{pill.name} · 持有 {count}
+        服用<ItemName itemId={pill.id} /> <ItemGrade itemId={pill.id} /> · 持有 {count}
       </SealButton>
       {message && (
         <p role="status" className="text-xs">

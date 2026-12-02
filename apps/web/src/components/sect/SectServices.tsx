@@ -1,3 +1,4 @@
+import { ItemName } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
   getItemConfig,
@@ -47,7 +48,7 @@ export function SectLibrary({
                   aria-pressed={selected === entry.itemId}
                   onClick={() => setSelected(entry.itemId)}
                 >
-                  <span>{getItemConfig(entry.itemId)?.name}</span>
+                  <span><ItemName itemId={entry.itemId} /></span>
                   <small>
                     {already
                       ? '已习得'
@@ -61,7 +62,7 @@ export function SectLibrary({
           })}
         </ul>
         <section className="sect-service-detail" aria-labelledby="sect-book-title">
-          <h3 id="sect-book-title">{item.name}</h3>
+          <h3 id="sect-book-title"><ItemName itemId={item.id} /></h3>
           <p>{skill?.description ?? item.description}</p>
           {skill?.lore && <p className="sect-intro">{skill.lore}</p>}
           {item.exclusiveSectId && (

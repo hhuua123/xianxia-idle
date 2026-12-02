@@ -1,3 +1,4 @@
+import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
 import { ScrollAtlas } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
@@ -26,6 +27,8 @@ import {
   getDailyWanderer,
   getItemConfig,
   getRealmConfig,
+  type MapReward,
+  type SyncResponse,
   unitsToMicros as unitsPrice,
   realmMeets,
   resourceUnits,
@@ -50,6 +53,23 @@ function requirementLabel(cfg: SecretRealmConfig) {
   return `${realm.name}${cfg.requiredPeriod === 0 ? '初期' : realm.periodNames[cfg.requiredPeriod]}`;
 }
 
+function RewardItems({ items }: { items: MapReward['items'] }) {
+  return <>{items.map(({itemId,quantity}, index) =>
+    <span key={`${itemId}-${index}`}>{index > 0 && '、'}<ItemName itemId={itemId} /> ×{quantity}</span>
+  )}</>;
+}
+
+// Only authoritative structured exploration receipts can supply the item IDs.
+function explorationLoot(value: unknown): MapReward['items'] {
+  if (typeof value !== 'object' || value === null || !('staminaSpent' in value) ||
+      !('reward' in value) || typeof value.reward !== 'object' || value.reward === null ||
+      !('items' in value.reward) || !Array.isArray(value.reward.items)) return [];
+  return value.reward.items.filter((item: unknown): item is MapReward['items'][number] =>
+    typeof item === 'object' && item !== null && 'itemId' in item && typeof item.itemId === 'string' &&
+    !!getItemConfig(item.itemId) && 'quantity' in item && typeof item.quantity === 'number' &&
+    Number.isSafeInteger(item.quantity) && item.quantity > 0);
+}
+
 export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.mapAction),
@@ -59,7 +79,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena'>('atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
-    [notice, setNotice] = useState(''),
+    [notice, setNotice] = useState<React.ReactNode>(''),
     [preview, setPreview] = useState(''),
     [shopOpen, setShopOpen] = useState(false),
     [appeaseOpen, setAppeaseOpen] = useState(false),
@@ -123,9 +143,21 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       setEncounterOpen(true);
     }
   }, [pending?.instanceId, pending?.realmId]);
+  useEffect(() => {
+    const receive = (event: Event) => {
+      const { actionResults } = (event as CustomEvent<SyncResponse>).detail;
+      const items = actionResults.flatMap(explorationLoot);
+      if (items.length) setNotice(<>藏物入戒 · <RewardItems items={items} /></>);
+    };
+    window.addEventListener('xianxia-sync-results', receive);
+    return () => window.removeEventListener('xianxia-sync-results', receive);
+  }, []);
   const run = (command: MapCommand) => {
     const r = act(command);
-    setNotice(r.message);
+    const loot = r.detail?.reward.items;
+    setNotice(loot?.length
+      ? <>{r.message} · <RewardItems items={loot} /></>
+      : r.message);
     if (r.ok) {
       if (r.detail) {
         const d = r.detail;
@@ -405,7 +437,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                     }
                     onClick={() => run({ type: 'wandererTrade' })}
                   >
-                    散修特价 · {getItemConfig(wanderer.trade.itemId)?.name} ·{' '}
+                    散修特价 · <ItemName itemId={wanderer.trade.itemId} /> <ItemGrade itemId={wanderer.trade.itemId} /> ·{' '}
                     <GameNumber value={wanderer.trade.price} suffix=" 灵石" />
                   </SealButton>
                 </div>
@@ -424,11 +456,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             {MAP_CONFIG.cityShop.map((g) => (
               <li key={g.itemId}>
                 <div>
-                  <h3
-                    style={{ color: `var(--quality-${getItemConfig(g.itemId)?.quality})` }}
-                  >
-                    {getItemConfig(g.itemId)?.name}
-                  </h3>
+                  <h3><ItemName itemId={g.itemId} /> <ItemGrade itemId={g.itemId} /></h3>
                   <p>
                     <GameNumber value={g.price} suffix=" 灵石" />
                   </p>
@@ -452,7 +480,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         >
           <p className="sect-intro">
             仇恨坊市价格 {SECT_RULE_LABELS.hostileMultiplier}，核心禁售。赔罪或
-            {SECT_RULE_LABELS.intimidationRealmName}威慑可恢复中立。
+            <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{SECT_RULE_LABELS.intimidationRealmName}</RealmLabel>威慑可恢复中立。
           </p>
           {notice && (
             <p role="status" className="sect-notice">
@@ -503,7 +531,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                         run({ type: 'appease', sectId: s.id, method: 'intimidation' })
                       }
                     >
-                      {SECT_RULE_LABELS.intimidationRealmName}威慑
+                      <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{SECT_RULE_LABELS.intimidationRealmName}</RealmLabel>威慑
                     </SealButton>
                   </div>
                 )}
@@ -589,29 +617,27 @@ function ItineraryRealm({
     remaining,
     Math.floor((player.stamina.current + player.stamina.reserve) / cost),
   );
-  const drops = [
-    ...new Set(cfg.drops.items.map(({ itemId }) => getItemConfig(itemId)?.name)),
-  ]
-    .filter(Boolean)
-    .slice(0, 3);
+  const drops = [...new Set(cfg.drops.items.map(({ itemId }) => itemId))].slice(0, 3);
   const chapters = [
     ...(previous
       ? [
           {
             label: `前置副本：${previous.name} ${player.mapProgress.realms[previous.id].exploration}/${maximum}`,
             met: isRealmNodeCleared(player, previous.id),
+            kind: 'previous',
           },
         ]
       : []),
     {
       label: `推荐境界：${requirementLabel(cfg)}`,
       met: meetsRealmNodeRequirement(player, cfg),
+      kind: 'realm',
     },
   ];
   return (
     <>
       <div className="atlas-tags">
-        <SealBadge variant="ink">{requirementLabel(cfg)}</SealBadge>
+        <SealBadge variant="ink"><RealmLabel realmId={cfg.requiredRealm}>{requirementLabel(cfg)}</RealmLabel></SealBadge>
         <SealBadge variant={locked ? 'ink' : 'jade'}>
           {locked ? '尚未解锁' : atDestination ? '当前所在' : '已解锁'}
         </SealBadge>
@@ -639,7 +665,7 @@ function ItineraryRealm({
         <p className="sect-intro atlas-loot">
           主要产出 · <GameNumber value={cfg.drops.spiritStoneMin} />–
           <GameNumber value={cfg.drops.spiritStoneMax} suffix=" 灵石" />
-          {drops.length > 0 && ` · ${drops.join('、')}`}
+          {drops.map((itemId, index) => <span key={itemId}>{index === 0 ? ' · ' : '、'}<ItemName itemId={itemId} /></span>)}
         </p>
       </div>
       <div className="map-chests">
@@ -669,7 +695,7 @@ function ItineraryRealm({
             <>
               <p>{next.name}</p>
               <small>
-                达{requirementLabel(next)} · 通关{cfg.name}
+                达<RealmLabel realmId={next.requiredRealm}>{requirementLabel(next)}</RealmLabel> · 通关{cfg.name}
               </small>
             </>
           ) : (
@@ -679,9 +705,11 @@ function ItineraryRealm({
       )}
       {locked && (
         <ul className="atlas-requirements" aria-label="解锁条件">
-          {chapters.map(({ label, met }) => (
+          {chapters.map(({ label, met, kind }) => (
             <li key={label}>
-              <span>{label}</span>
+              <span>{kind === 'realm'
+                ? <>推荐境界：<RealmLabel realmId={cfg.requiredRealm}>{requirementLabel(cfg)}</RealmLabel></>
+                : label}</span>
               <SealBadge variant={met ? 'jade' : 'ink'}>
                 {met ? '已达成' : '未达成'}
               </SealBadge>

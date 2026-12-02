@@ -24,23 +24,23 @@
   "qualities": [
     {
       "id": "common",
-      "name": "凡品"
+      "name": "普通"
     },
     {
       "id": "uncommon",
-      "name": "良品"
+      "name": "精良"
     },
     {
       "id": "rare",
-      "name": "上品"
+      "name": "上乘"
     },
     {
       "id": "epic",
-      "name": "珍品"
+      "name": "珍稀"
     },
     {
       "id": "legendary",
-      "name": "灵品"
+      "name": "灵珍"
     }
   ],
   "limits": {
@@ -50,14 +50,15 @@
   "items": [
     {
       "id": "gift_sword",
-      "name": "白色飞剑",
+      "name": "飞剑",
       "category": "equipment",
       "quality": "common",
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "白色飞剑，可收入纳戒。"
+      "description": "飞剑，可收入纳戒。",
+      "realmGrade": 1
     },
     {
       "id": "manual_qingyun",
@@ -69,18 +70,20 @@
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
       "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
-      "exclusiveSectId": "qingyun"
+      "exclusiveSectId": "qingyun",
+      "realmGrade": null
     },
     {
       "id": "gift_saber",
-      "name": "白色玄铁刀",
+      "name": "玄铁刀",
       "category": "equipment",
       "quality": "common",
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "白色玄铁刀，可收入纳戒。"
+      "description": "玄铁刀，可收入纳戒。",
+      "realmGrade": 1
     },
     {
       "id": "manual_badao",
@@ -92,18 +95,20 @@
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
       "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
-      "exclusiveSectId": "badao"
+      "exclusiveSectId": "badao",
+      "realmGrade": null
     },
     {
       "id": "gift_beast",
-      "name": "白色灵兽契约",
+      "name": "白灵兽契约",
       "category": "misc",
       "quality": "common",
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_beast.png",
-      "description": "白色灵兽契约，可收入纳戒。"
+      "description": "白灵兽契约，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "manual_yuling",
@@ -115,18 +120,20 @@
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
       "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
-      "exclusiveSectId": "yuling"
+      "exclusiveSectId": "yuling",
+      "realmGrade": null
     },
     {
       "id": "gift_armor",
-      "name": "白色护体甲",
+      "name": "护体甲",
       "category": "equipment",
       "quality": "common",
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "白色护体甲，可收入纳戒。"
+      "description": "护体甲，可收入纳戒。",
+      "realmGrade": 1
     },
     {
       "id": "manual_zhenyue",
@@ -138,18 +145,20 @@
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
       "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
-      "exclusiveSectId": "zhenyue"
+      "exclusiveSectId": "zhenyue",
+      "realmGrade": null
     },
     {
       "id": "gift_pearl",
-      "name": "白色法珠",
+      "name": "法珠",
       "category": "equipment",
       "quality": "common",
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "白色法珠，可收入纳戒。"
+      "description": "法珠，可收入纳戒。",
+      "realmGrade": 1
     },
     {
       "id": "manual_xingluo",
@@ -161,18 +170,20 @@
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
       "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
-      "exclusiveSectId": "xingluo"
+      "exclusiveSectId": "xingluo",
+      "realmGrade": null
     },
     {
       "id": "gift_boots",
-      "name": "白色轻云靴",
+      "name": "轻云靴",
       "category": "equipment",
       "quality": "common",
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "白色轻云靴，可收入纳戒。"
+      "description": "轻云靴，可收入纳戒。",
+      "realmGrade": 1
     },
     {
       "id": "manual_yingyue",
@@ -184,7 +195,8 @@
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
       "description": "本门传承心法。叛门时收回全部副本与修炼进度。",
-      "exclusiveSectId": "yingyue"
+      "exclusiveSectId": "yingyue",
+      "realmGrade": null
     },
     {
       "id": "longevity_mortal",
@@ -195,7 +207,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 5 年寿元，每境界限 3 次。"
+      "description": "同境界服用增加 5 年寿元，每境界限 3 次。",
+      "realmGrade": 0
     },
     {
       "id": "longevity_body",
@@ -206,7 +219,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 10 年寿元，每境界限 3 次。"
+      "description": "同境界服用增加 10 年寿元，每境界限 3 次。",
+      "realmGrade": 0
     },
     {
       "id": "longevity_qi",
@@ -217,7 +231,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 12 年寿元，每境界限 3 次。"
+      "description": "同境界服用增加 12 年寿元，每境界限 3 次。",
+      "realmGrade": 1
     },
     {
       "id": "longevity_foundation",
@@ -228,7 +243,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 30 年寿元，每境界限 3 次。"
+      "description": "同境界服用增加 30 年寿元，每境界限 3 次。",
+      "realmGrade": 2
     },
     {
       "id": "longevity_jindan",
@@ -239,7 +255,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 60 年寿元，每境界限 3 次。"
+      "description": "同境界服用增加 60 年寿元，每境界限 3 次。",
+      "realmGrade": 3
     },
     {
       "id": "longevity_yuanying",
@@ -250,7 +267,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 100 年寿元，每境界限 3 次。"
+      "description": "同境界服用增加 100 年寿元，每境界限 3 次。",
+      "realmGrade": 4
     },
     {
       "id": "pill_zhuji",
@@ -261,7 +279,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_pill.png",
-      "description": "对应大境界渡劫时服用，增加成功率。"
+      "description": "对应大境界渡劫时服用，增加成功率。",
+      "realmGrade": 2
     },
     {
       "id": "pill_zhuji:patterned",
@@ -272,7 +291,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_pill.png",
-      "description": "丹纹极品破境丹，对应大境界渡劫时服用。"
+      "description": "丹纹极品破境丹，对应大境界渡劫时服用。",
+      "realmGrade": 2
     },
     {
       "id": "pill_jiejin",
@@ -283,7 +303,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_pill.png",
-      "description": "对应大境界渡劫时服用，增加成功率。"
+      "description": "对应大境界渡劫时服用，增加成功率。",
+      "realmGrade": 3
     },
     {
       "id": "pill_jiejin:patterned",
@@ -294,7 +315,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_pill.png",
-      "description": "丹纹极品破境丹，对应大境界渡劫时服用。"
+      "description": "丹纹极品破境丹，对应大境界渡劫时服用。",
+      "realmGrade": 3
     },
     {
       "id": "pill_ningying",
@@ -305,7 +327,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_pill.png",
-      "description": "对应大境界渡劫时服用，增加成功率。"
+      "description": "对应大境界渡劫时服用，增加成功率。",
+      "realmGrade": 4
     },
     {
       "id": "pill_ningying:patterned",
@@ -316,7 +339,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_pill.png",
-      "description": "丹纹极品破境丹，对应大境界渡劫时服用。"
+      "description": "丹纹极品破境丹，对应大境界渡劫时服用。",
+      "realmGrade": 4
     },
     {
       "id": "healing_pill",
@@ -327,7 +351,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "服用后解除重伤，恢复修炼气机。"
+      "description": "服用后解除重伤，恢复修炼气机。",
+      "realmGrade": 0
     },
     {
       "id": "manual_breath",
@@ -338,7 +363,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "川国常见的吐纳入门手抄本。"
+      "description": "川国常见的吐纳入门手抄本。",
+      "realmGrade": null
     },
     {
       "id": "manual_star_chart",
@@ -349,7 +375,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "周天星图残卷，可收入纳戒。"
+      "description": "周天星图残卷，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "spirit_marrow",
@@ -360,7 +387,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_raw_ore.png",
-      "description": "极品灵髓，可收入纳戒。"
+      "description": "极品灵髓，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "low_herb",
@@ -371,7 +399,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_herb.png",
-      "description": "低阶灵草，可收入纳戒。"
+      "description": "低阶灵草，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "ore_fragment",
@@ -382,7 +411,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_raw_ore.png",
-      "description": "玄铁碎片，可收入纳戒。"
+      "description": "玄铁碎片，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "beast_fang",
@@ -393,7 +423,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_raw_ore.png",
-      "description": "山兽利齿，可收入纳戒。"
+      "description": "山兽利齿，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "old_charm",
@@ -404,7 +435,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "古旧护符，可收入纳戒。"
+      "description": "古旧护符，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "sect_formula",
@@ -415,7 +447,8 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "珍稀丹方，可收入纳戒。"
+      "description": "珍稀丹方，可收入纳戒。",
+      "realmGrade": null
     },
     {
       "id": "book_cloud_strike",
@@ -426,7 +459,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "流云斩，静心领悟，随重数精进。"
+      "description": "流云斩，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_blaze",
@@ -437,7 +471,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "离火诀，静心领悟，随重数精进。"
+      "description": "离火诀，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_thunder",
@@ -448,7 +483,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "惊雷引，静心领悟，随重数精进。"
+      "description": "惊雷引，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_heavy_cut",
@@ -459,7 +495,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "断岳斩，静心领悟，随重数精进。"
+      "description": "断岳斩，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_jade_shield",
@@ -470,7 +507,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "青玉障，静心领悟，随重数精进。"
+      "description": "青玉障，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_mountain_guard",
@@ -481,7 +519,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "镇山势，静心领悟，随重数精进。"
+      "description": "镇山势，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_shell",
@@ -492,7 +531,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "玄甲护身，静心领悟，随重数精进。"
+      "description": "玄甲护身，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_spirit_bind",
@@ -503,7 +543,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "缚灵术，静心领悟，随重数精进。"
+      "description": "缚灵术，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_armor_break",
@@ -514,7 +555,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "破甲诀，静心领悟，随重数精进。"
+      "description": "破甲诀，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_focus",
@@ -525,7 +567,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "凝神归一，静心领悟，随重数精进。"
+      "description": "凝神归一，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_battle_will",
@@ -536,7 +579,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "战意诀，静心领悟，随重数精进。"
+      "description": "战意诀，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_swift_step",
@@ -547,7 +591,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "轻云步，静心领悟，随重数精进。"
+      "description": "轻云步，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_iron_body",
@@ -558,7 +603,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "铁骨经，静心领悟，随重数精进。"
+      "description": "铁骨经，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_clear_mind",
@@ -569,7 +615,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "澄心诀，静心领悟，随重数精进。"
+      "description": "澄心诀，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_keen_eye",
@@ -580,7 +627,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "观微法，静心领悟，随重数精进。"
+      "description": "观微法，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_swift_soul",
@@ -591,7 +639,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "游风诀，静心领悟，随重数精进。"
+      "description": "游风诀，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_quiet_guard",
@@ -602,7 +651,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "守一诀，静心领悟，随重数精进。"
+      "description": "守一诀，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "book_spring_breath",
@@ -613,7 +663,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "长春诀，静心领悟，随重数精进。"
+      "description": "长春诀，静心领悟，随重数精进。",
+      "realmGrade": null
     },
     {
       "id": "plain_helm",
@@ -624,7 +675,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_helm.png",
-      "description": "修士日常使用的素制头冠。"
+      "description": "修士日常使用的素制头冠。",
+      "realmGrade": 0
     },
     {
       "id": "plain_ring",
@@ -635,7 +687,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_ring.png",
-      "description": "修士日常使用的素制戒指。"
+      "description": "修士日常使用的素制戒指。",
+      "realmGrade": 0
     },
     {
       "id": "plain_necklace",
@@ -646,7 +699,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "修士日常使用的素制项链。"
+      "description": "修士日常使用的素制项链。",
+      "realmGrade": 0
     },
     {
       "id": "plain_armor",
@@ -657,7 +711,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "修士日常使用的素制护甲。"
+      "description": "修士日常使用的素制护甲。",
+      "realmGrade": 0
     },
     {
       "id": "plain_boots",
@@ -668,7 +723,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "修士日常使用的素制靴子。"
+      "description": "修士日常使用的素制靴子。",
+      "realmGrade": 0
     },
     {
       "id": "qingshilin_blade",
@@ -679,7 +735,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "青石林中寻得的兵刃，带着山川灵息。"
+      "description": "青石林中寻得的兵刃，带着山川灵息。",
+      "realmGrade": 1
     },
     {
       "id": "baiyushan_blade",
@@ -690,7 +747,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "白羽山中寻得的兵刃，带着山川灵息。"
+      "description": "白羽山中寻得的兵刃，带着山川灵息。",
+      "realmGrade": 1
     },
     {
       "id": "zixiaodi_blade",
@@ -701,7 +759,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "紫霄地中寻得的兵刃，带着山川灵息。"
+      "description": "紫霄地中寻得的兵刃，带着山川灵息。",
+      "realmGrade": 2
     },
     {
       "id": "moyingu_blade",
@@ -712,7 +771,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "魔音谷中寻得的兵刃，带着山川灵息。"
+      "description": "魔音谷中寻得的兵刃，带着山川灵息。",
+      "realmGrade": 3
     },
     {
       "id": "jieyuan_blade",
@@ -723,7 +783,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "界渊外围中寻得的兵刃，带着山川灵息。"
+      "description": "界渊外围中寻得的兵刃，带着山川灵息。",
+      "realmGrade": 4
     },
     {
       "id": "refined_herb",
@@ -734,7 +795,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_herb.png",
-      "description": "低阶灵材十合一提纯所得，供高阶配方与温养使用。"
+      "description": "低阶灵材十合一提纯所得，供高阶配方与温养使用。",
+      "realmGrade": null
     },
     {
       "id": "refined_iron",
@@ -745,7 +807,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_raw_ore.png",
-      "description": "低阶灵材十合一提纯所得，供高阶配方与温养使用。"
+      "description": "低阶灵材十合一提纯所得，供高阶配方与温养使用。",
+      "realmGrade": null
     },
     {
       "id": "longevity_mortal:patterned",
@@ -756,7 +819,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "凡阶延寿丹的丹纹极品，效果提升30%。"
+      "description": "凡阶延寿丹的丹纹极品，效果提升30%。",
+      "realmGrade": 0
     },
     {
       "id": "longevity_body:patterned",
@@ -767,7 +831,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "锻体阶延寿丹的丹纹极品，效果提升30%。"
+      "description": "锻体阶延寿丹的丹纹极品，效果提升30%。",
+      "realmGrade": 0
     },
     {
       "id": "longevity_qi:patterned",
@@ -778,7 +843,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "练气阶延寿丹的丹纹极品，效果提升30%。"
+      "description": "练气阶延寿丹的丹纹极品，效果提升30%。",
+      "realmGrade": 1
     },
     {
       "id": "longevity_foundation:patterned",
@@ -789,7 +855,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "筑基阶延寿丹的丹纹极品，效果提升30%。"
+      "description": "筑基阶延寿丹的丹纹极品，效果提升30%。",
+      "realmGrade": 2
     },
     {
       "id": "longevity_jindan:patterned",
@@ -800,7 +867,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "金丹阶延寿丹的丹纹极品，效果提升30%。"
+      "description": "金丹阶延寿丹的丹纹极品，效果提升30%。",
+      "realmGrade": 3
     },
     {
       "id": "longevity_yuanying:patterned",
@@ -811,7 +879,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "元婴阶延寿丹的丹纹极品，效果提升30%。"
+      "description": "元婴阶延寿丹的丹纹极品，效果提升30%。",
+      "realmGrade": 4
     },
     {
       "id": "healing_pill:patterned",
@@ -822,7 +891,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "回春疗伤丹的丹纹极品，效果提升30%。"
+      "description": "回春疗伤丹的丹纹极品，效果提升30%。",
+      "realmGrade": 0
     },
     {
       "id": "insight_pill",
@@ -833,7 +903,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "服用后获得修为，满修为时不消耗。"
+      "description": "服用后获得修为，满修为时不消耗。",
+      "realmGrade": 1
     },
     {
       "id": "insight_pill:patterned",
@@ -844,7 +915,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "澄心悟道丹的丹纹极品，效果提升30%。"
+      "description": "澄心悟道丹的丹纹极品，效果提升30%。",
+      "realmGrade": 1
     },
     {
       "id": "contract_jade_fox",
@@ -855,7 +927,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_beast.png",
-      "description": "契约后可在内视安排助战，以过期低阶丹药温养。"
+      "description": "契约后可在内视安排助战，以过期低阶丹药温养。",
+      "realmGrade": null
     },
     {
       "id": "contract_stone_puppet",
@@ -866,7 +939,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_beast.png",
-      "description": "契约后可在内视安排助战，以过期低阶丹药温养。"
+      "description": "契约后可在内视安排助战，以过期低阶丹药温养。",
+      "realmGrade": null
     },
     {
       "id": "contract_cloud_crane",
@@ -877,7 +951,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_beast.png",
-      "description": "契约后可在内视安排助战，以过期低阶丹药温养。"
+      "description": "契约后可在内视安排助战，以过期低阶丹药温养。",
+      "realmGrade": null
     },
     {
       "id": "dajin_token",
@@ -888,7 +963,8 @@
       "stackable": false,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/item_artifact.png",
-      "description": "宗门禁地顶层首通所得，大晋古传送阵筹备信物。"
+      "description": "宗门禁地顶层首通所得，大晋古传送阵筹备信物。",
+      "realmGrade": null
     },
     {
       "id": "commerce_qi_weapon",
@@ -899,7 +975,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "realmGrade": 1
     },
     {
       "id": "commerce_qi_armor",
@@ -910,7 +987,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "realmGrade": 1
     },
     {
       "id": "commerce_qi_helm",
@@ -921,7 +999,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_helm.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "realmGrade": 1
     },
     {
       "id": "commerce_qi_ring",
@@ -932,7 +1011,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_ring.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "realmGrade": 1
     },
     {
       "id": "commerce_qi_boots",
@@ -943,7 +1023,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "realmGrade": 1
     },
     {
       "id": "commerce_qi_necklace",
@@ -954,7 +1035,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。"
+      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "realmGrade": 1
     },
     {
       "id": "commerce_foundation_weapon",
@@ -965,7 +1047,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+      "description": "万宝商盟所藏，定位为筑基毕业配装。",
+      "realmGrade": 2
     },
     {
       "id": "commerce_foundation_armor",
@@ -976,7 +1059,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+      "description": "万宝商盟所藏，定位为筑基毕业配装。",
+      "realmGrade": 2
     },
     {
       "id": "commerce_foundation_helm",
@@ -987,7 +1071,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_helm.png",
-      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+      "description": "万宝商盟所藏，定位为筑基毕业配装。",
+      "realmGrade": 2
     },
     {
       "id": "commerce_foundation_ring",
@@ -998,7 +1083,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_ring.png",
-      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+      "description": "万宝商盟所藏，定位为筑基毕业配装。",
+      "realmGrade": 2
     },
     {
       "id": "commerce_foundation_boots",
@@ -1009,7 +1095,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+      "description": "万宝商盟所藏，定位为筑基毕业配装。",
+      "realmGrade": 2
     },
     {
       "id": "commerce_foundation_necklace",
@@ -1020,7 +1107,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "万宝商盟所藏，定位为筑基毕业配装。"
+      "description": "万宝商盟所藏，定位为筑基毕业配装。",
+      "realmGrade": 2
     },
     {
       "id": "commerce_jindan_weapon",
@@ -1031,7 +1119,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "realmGrade": 3
     },
     {
       "id": "commerce_jindan_armor",
@@ -1042,7 +1131,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "realmGrade": 3
     },
     {
       "id": "commerce_jindan_helm",
@@ -1053,7 +1143,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_helm.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "realmGrade": 3
     },
     {
       "id": "commerce_jindan_ring",
@@ -1064,7 +1155,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_ring.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "realmGrade": 3
     },
     {
       "id": "commerce_jindan_boots",
@@ -1075,7 +1167,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "realmGrade": 3
     },
     {
       "id": "commerce_jindan_necklace",
@@ -1086,7 +1179,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。"
+      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "realmGrade": 3
     },
     {
       "id": "commerce_yuanying_weapon",
@@ -1097,7 +1191,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "realmGrade": 4
     },
     {
       "id": "commerce_yuanying_armor",
@@ -1108,7 +1203,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "realmGrade": 4
     },
     {
       "id": "commerce_yuanying_helm",
@@ -1119,7 +1215,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_helm.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "realmGrade": 4
     },
     {
       "id": "commerce_yuanying_ring",
@@ -1130,7 +1227,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_ring.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "realmGrade": 4
     },
     {
       "id": "commerce_yuanying_boots",
@@ -1141,7 +1239,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "realmGrade": 4
     },
     {
       "id": "commerce_yuanying_necklace",
@@ -1152,7 +1251,8 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。"
+      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "realmGrade": 4
     },
     {
       "id": "commerce_realm_fragment",
@@ -1163,7 +1263,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/ui/nav_map.png",
-      "description": "不知何人描下的旧山川，墨线止于雾中。现可收入纳戒收藏。"
+      "description": "不知何人描下的旧山川，墨线止于雾中。现可收入纳戒收藏。",
+      "realmGrade": null
     },
     {
       "id": "commerce_sumeru_charm",
@@ -1174,7 +1275,8 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/ui/market_tab_ferry.png",
-      "description": "一枚刻有水纹的渡引。渡口尚未启用，可暂存纳戒。"
+      "description": "一枚刻有水纹的渡引。渡口尚未启用，可暂存纳戒。",
+      "realmGrade": null
     }
   ]
 }

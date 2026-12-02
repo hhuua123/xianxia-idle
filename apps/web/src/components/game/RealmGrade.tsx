@@ -1,0 +1,48 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { getItemConfig, REALMS, getRealmGrade, getRealmGradeById, type RealmGrade } from '@xianxia/shared';
+
+function gradeStyle(grade: RealmGrade | null | undefined): CSSProperties | undefined {
+  const token = getRealmGrade(grade);
+  if (!token) return undefined;
+  return {
+    '--grade-solid': token.solid, '--grade-on-solid': token.onSolid,
+    '--grade-day-ink': token.light.ink, '--grade-night-ink': token.dark.ink,
+    '--grade-day-surface': token.light.nameSurface ?? 'transparent',
+    '--grade-night-surface': token.dark.nameSurface ?? 'transparent',
+    '--grade-day-outline': token.light.outline, '--grade-night-outline': token.dark.outline,
+  } as CSSProperties;
+}
+
+export function GradeBadge({ grade }: { grade: RealmGrade | null | undefined }) {
+  const token = getRealmGrade(grade);
+  return <span className="grade-badge" data-realm-grade={grade ?? undefined} style={gradeStyle(grade)}>
+    {token?.gradeLabel ?? (grade === null ? '通用' : '品级未知')}
+  </span>;
+}
+
+function GradeText({ grade, children }: { grade: RealmGrade | null | undefined; children: ReactNode }) {
+  return <span className="grade-text" data-realm-grade={grade ?? undefined} style={gradeStyle(grade)}>{children}</span>;
+}
+
+export function RealmLabel({ realmId, children }: { realmId: string; children?: ReactNode }) {
+  const token = getRealmGradeById(realmId);
+  // Active names come from realm configuration; future ids are presentation-only.
+  const fallback = REALMS.find((realm) => realm.id === realmId)?.name ?? token?.realmLabel;
+  return <GradeText grade={token?.grade}>{children ?? fallback ?? '境界未知'}</GradeText>;
+}
+
+export function ItemName({ itemId, children }: { itemId: string; children?: ReactNode }) {
+  const item = getItemConfig(itemId);
+  return <GradeText grade={item?.realmGrade}>{children ?? item?.name ?? '未知物品'}</GradeText>;
+}
+
+export function ItemGrade({ itemId }: { itemId: string }) {
+  return <GradeBadge grade={getItemConfig(itemId)?.realmGrade} />;
+}
+
+export function ItemGradeFrame({ itemId, className = '', children }: { itemId: string; className?: string; children: ReactNode }) {
+  const grade = getItemConfig(itemId)?.realmGrade;
+  return <span className={`grade-frame ${className}`} data-realm-grade={grade ?? undefined} style={gradeStyle(grade)}>
+    {children}
+  </span>;
+}

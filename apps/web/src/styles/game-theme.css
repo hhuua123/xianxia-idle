@@ -8,11 +8,8 @@
   --accent-jade: #2e7d6b;
   --accent-cinnabar: #b83b32;
   --accent-gold: #9b722b;
-  --quality-common: #6e7275;
-  --quality-uncommon: #2e7d5b;
-  --quality-rare: #2c6496;
-  --quality-epic: #7a4296;
-  --quality-legendary: #b8821e;
+  --stat-increase: #2e7d5b;
+  --combat-spirit: #2c6496;
   --font-scroll: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
   --hud-surface: rgb(252 251 248 / 84%);
   --slot-bg: #deddd2;
@@ -31,11 +28,8 @@
   --accent-jade: #78baa6;
   --accent-cinnabar: #ec8174;
   --accent-gold: #d4b575;
-  --quality-common: #a0a6aa;
-  --quality-uncommon: #4caf82;
-  --quality-rare: #5394d0;
-  --quality-epic: #b072d0;
-  --quality-legendary: #e5b043;
+  --stat-increase: #4caf82;
+  --combat-spirit: #5394d0;
   --hud-surface: rgb(31 35 38 / 89%);
   --slot-bg: #101719;
   --button-jade: #306d5e;
@@ -1352,7 +1346,7 @@ input {
   flex-wrap: wrap;
 }
 .spirit-progress .jade-progress-fill {
-  background: var(--quality-rare);
+  background: var(--combat-spirit);
 }
 .battle-buffs {
   display: flex;
@@ -1476,7 +1470,7 @@ input {
 /* 玉牌切换继承令牌的浅字，避免旧的墨线子导航样式覆盖。 */
 .game-subnav .seal-jade[aria-pressed='true'] { color: #fffdf5; }
 .neishi-gear-slot.seal-jade { background: color-mix(in srgb, var(--accent-jade) 8%, var(--bg-card)); color: var(--text-primary); border-color: var(--accent-jade); }
-.spirit-progress { --tone: var(--quality-rare); }
+.spirit-progress { --tone: var(--combat-spirit); }
 
 /* 川国舆图与MUD街区：节点坐标只消费 map.json，画布严格保留9:16。 */
 .map-page { font-variant-numeric: tabular-nums; }

@@ -1,3 +1,4 @@
+import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { ArtifactNurturePanel } from '../neishi/ArtifactNurturePanel';
 import { GameNumber } from '../game/GameNumber';
 import { fmtMultiplier } from '../../lib/format';
@@ -86,7 +87,7 @@ export function PillWorkshop() {
             aria-pressed={r.id === recipeId}
             onClick={() => setRecipe(r.id)}
           >
-            {r.name}
+            <ItemName itemId={r.outputItemId} />
           </SealButton>
         ))}
       </div>
@@ -95,8 +96,9 @@ export function PillWorkshop() {
       ) : (
         <>
           <div className="growth-plan">
-            <h3>{plan.recipe.name}</h3>
-            <SealBadge variant="ink">需{getRealmConfig(plan.recipe.realmId).name}</SealBadge>
+            <h3><ItemName itemId={plan.recipe.outputItemId} /> <ItemGrade itemId={plan.recipe.outputItemId} /></h3>
+            <p>丹纹产物 · <ItemName itemId={plan.recipe.outputItemId + CRAFTING_CONFIG.patternedSuffix} /> <ItemGrade itemId={plan.recipe.outputItemId + CRAFTING_CONFIG.patternedSuffix} /></p>
+            <SealBadge variant="ink">需<RealmLabel realmId={plan.recipe.realmId} /></SealBadge>
             <ul>
               {plan.recipe.materials.map((m) => (
                 <li key={m.materialId}>
@@ -166,7 +168,7 @@ function InheritancePreview({ player }: { player: PlayerState }) {
             <option value="">选择一件装备</option>
             {candidates.map((entry) => (
               <option key={entry.instanceId} value={entry.instanceId}>
-                {getItemConfig(entry.itemId)?.name} +{entry.enhanceLevel} · #
+                <ItemName itemId={entry.itemId} /> +{entry.enhanceLevel} · #
                 {entry.instanceId}
               </option>
             ))}
@@ -177,8 +179,8 @@ function InheritancePreview({ player }: { player: PlayerState }) {
       )}
       {preview?.ok && current ? (
         <p>
-          {getItemConfig(current.itemId)?.name} +{current.enhanceLevel} → +0 退回纳戒。
-          {getItemConfig(preview.detail.itemId)?.name}将以 +
+          <ItemName itemId={current.itemId} /> +{current.enhanceLevel} → +0 退回纳戒。
+          <ItemName itemId={preview.detail.itemId} />将以 +
           {preview.nextState.equipmentSlots[preview.detail.slot]?.enhanceLevel} 穿戴。
         </p>
       ) : (
@@ -206,7 +208,7 @@ export function GearWorkshop() {
             return (
               <div key={slot.id}>
                 <h3>
-                  {slot.name} · {gear ? getItemConfig(gear.itemId)?.name : '未穿戴'}
+                  {slot.name} · {gear ? <ItemName itemId={gear.itemId} /> : '未穿戴'}
                 </h3>
                 <p className="sect-meta">
                   强化 +{gear?.enhanceLevel ?? 0}
@@ -254,7 +256,7 @@ export function SectWorkshop({ kind }: { kind: 'pill' | 'gear' }) {
     <ScrollCard>
       <h2 className="sect-subtitle">{kind === 'pill' ? '炼丹房' : '炼器房'}</h2>
       <SealBadge variant="ink">
-        需{getRealmConfig(CRAFTING_CONFIG.sectWorkshop.realmId).name} ·{' '}
+        需<RealmLabel realmId={CRAFTING_CONFIG.sectWorkshop.realmId} /> ·{' '}
         {SECT_RANKS[CRAFTING_CONFIG.sectWorkshop.minRank].name}及以上
       </SealBadge>
       <p className="sect-intro">先晋升职务，再借本门地火精进丹器。</p>
@@ -294,7 +296,7 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
                 <p className="sect-meta">
                   可用 <GameNumber value={amount} /> ·{' '}
                   {mode === 'refine'
-                    ? `${m.refineRatio} → ${getItemConfig(m.outputItemId!)?.name}`
+                    ? <>{m.refineRatio} → <ItemName itemId={m.outputItemId!} /></>
                     : `每份贡献 +${m.contributionPerUnit}`}
                 </p>
               </div>
@@ -450,7 +452,7 @@ export function CompanionPanel() {
             }
             onClick={() => run({ type: 'contract', instanceId: i.instanceId })}
           >
-            契约{getItemConfig(i.itemId)?.name}
+            契约<ItemName itemId={i.itemId} />
           </SealButton>
         ))}
       </div>
@@ -469,7 +471,7 @@ export function CompanionPanel() {
             return (
               <li key={i.instanceId}>
                 <p>
-                  {getItemConfig(i.itemId)?.name} ×{i.quantity}
+                  <ItemName itemId={i.itemId} /> <ItemGrade itemId={i.itemId} /> ×{i.quantity}
                 </p>
                 <p className="sect-meta">
                   经验 +{f.experience} · 亲密 +{f.friendship}

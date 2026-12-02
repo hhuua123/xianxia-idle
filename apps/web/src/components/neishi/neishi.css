@@ -48,7 +48,7 @@
 .ns-stage { grid-area:stage; position:relative; min-width:0; min-height:620px; }
 .ns-identity { position:absolute; top:0; left:2.55%; }
 .ns-identity h2 { font-size:35px; line-height:1.2; }
-.ns-realm { margin-top:4px; font-size:24px; color:var(--ns-jade); }
+.ns-realm { margin-top:4px; font-size:24px; }
 .ns-root { background:var(--ns-tint); margin-top:7px; color:var(--ns-jade); width:max-content; max-width:100%; padding:3px 12px; font-size:14px; }
 .ns-lifespan { position:absolute; top:4px; right:4.3%; text-align:end; display:grid; gap:3px; width:216px; color:var(--ns-muted); }
 .ns-lifespan strong { font-weight:500; font-size:32px; color:var(--ns-gold); line-height:1.25; }

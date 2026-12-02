@@ -91,7 +91,7 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).equipmentSlots.weapon?.enhanceLevel).toBe(1);
     await page.getByText('换装无损继承预览', { exact: true }).click();
     await page.getByLabel('纳戒中的同部位替换装备').selectOption({ index: 1 });
-    await expect(page.locator('.sect-inheritance')).toContainText('白色玄铁刀将以 +1 穿戴');
+    await expect(page.locator('.sect-inheritance')).toContainText('玄铁刀将以 +1 穿戴');
     expect((await saved(page)).equipmentSlots.weapon?.itemId).toBe('gift_sword');
     await btn(page, '宗门大殿').click();
     await page.getByRole('button', { name: /内务执事/ }).click();
@@ -128,8 +128,8 @@ for (const width of [375, 1280]) {
     ).toBe(1);
     await nav(page, '内视');
     await btn(page, '管理武器').click();
-    await page.getByRole('button', { name: /^比较白色玄铁刀 #/ }).click();
-    await btn(page, '换上白色玄铁刀').click();
+    await page.getByRole('button', { name: /^比较玄铁刀 #/ }).click();
+    await btn(page, '换上玄铁刀').click();
     expect((await saved(page)).equipmentSlots.weapon).toMatchObject({
       itemId: 'gift_saber',
       enhanceLevel: 1,
@@ -193,13 +193,13 @@ for (const width of [375, 1280]) {
     await expect(page.locator('.log-companion')).not.toHaveCount(0);
     await btn(page, '关闭').click();
     await navigateTo(page, '纳戒');
-    await btn(page, '查看白色玄铁刀').click();
+    await btn(page, '查看玄铁刀').click();
     await btn(page, '锁定物品').click();
     await btn(page, '关闭详情').click();
     await navigateTo(page, '内视');
     await btn(page, '本命法宝').click();
     const locked = (await saved(page)).inventory.find((i) => i.itemId === 'gift_saber')!;
-    await expect(page.getByRole('checkbox', {name:`吞噬选择白色玄铁刀实例${locked.instanceId}`})).toBeDisabled();
+    await expect(page.getByRole('checkbox', {name:`吞噬选择玄铁刀实例${locked.instanceId}`})).toBeDisabled();
     const before = await saved(page);
     await page.reload();
     await nav(page, '内视');
