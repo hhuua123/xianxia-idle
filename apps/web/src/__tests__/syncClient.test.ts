@@ -26,6 +26,7 @@ function fixture() {
   let version = 1;
   let responsePendingMs: number | undefined;
   let actionResults: unknown[] = [];
+  let nextSyncGate: Promise<void> | undefined;
   let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
     if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
@@ -41,6 +42,9 @@ function fixture() {
     if (mode === 'offline') throw new Error('offline');
     if (mode === 'update') return Response.json({message:'update'}, {status:426});
     if (mode === 'expired') return Response.json({}, {status:401});
+    const gate = nextSyncGate;
+    nextSyncGate = undefined;
+    if (gate) await gate;
     const state = { ...createInitialPlayerState(), version: ++version };
     if (mode === 'lost') {
       mode = 'conflict';
@@ -94,6 +98,11 @@ function fixture() {
       mode = v;
     },
     fetcher,
+    holdSync: () => {
+      let release!: () => void;
+      nextSyncGate = new Promise<void>((resolve) => { release = resolve; });
+      return release;
+    },
     setResults: (results: unknown[]) => { actionResults = results; },
     setPendingMs: (v: number) => {
       responsePendingMs = v;
@@ -125,6 +134,29 @@ it('低价值操作本地预演+持久队列，手动同步请求只含版本与
   expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientAttributeRulesVersion', 'clientCultivationRulesVersion', 'clientNumericVersion', 'clientSkillSystemVersion']);
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([]);
 });
+it.each(['identical replacement', 'legacy appended work', 'other account'])(
+  '迟到的普通同步回执保留共享队列 %s', async (change) => {
+    const f = fixture();
+    await f.client.authenticate('login', 'hero', 'password');
+    expect(f.client.queue({ kind: 'assign', facility: 'mine', amount: 1 })?.ok).toBe(true);
+    const sent = JSON.parse(f.memory.get(SESSION_KEY)!);
+    expect(sent.qiRequestId).toBeUndefined();
+    const release = f.holdSync();
+    const flight = f.client.syncNow();
+    expect(f.requests.at(-1)!.body).toMatchObject({baseVersion:sent.version,actions:sent.pendingActions});
+    const shared = JSON.stringify(change === 'identical replacement'
+      ? {...sent,pendingQueueId:'ab'.repeat(16)}
+      : change === 'legacy appended work'
+        ? {...sent,pendingQueueId:undefined,pendingActions:[...sent.pendingActions,{kind:'assign',facility:'mine',amount:2}]}
+        : {...sent,user:{id:'u2',username:'other'}});
+    f.memory.set(SESSION_KEY,shared);
+    release();
+    await flight;
+    expect(f.memory.get(SESSION_KEY)).toBe(shared);
+    expect(f.client.getSnapshot()).toMatchObject({authenticated:true,pending:0});
+    expect(f.player.version).toBe(sent.version+1);
+  },
+);
 it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
   const f = fixture();
   await f.client.authenticate('login', 'hero', 'password');
@@ -399,7 +431,7 @@ it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttribute
   expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1});
   const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(backup && JSON.parse(backup[1])).toEqual({
-    baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,
+    baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,pendingQueueId:saved.pendingQueueId,
   });
   expect(backup?.[1]).not.toContain('token');
   expect(client.getSnapshot()).toMatchObject({pending:0,authenticated:true});

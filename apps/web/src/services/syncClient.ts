@@ -32,6 +32,8 @@ export interface Session {
   user: { id: string; username: string };
   version: number;
   pendingActions: ClientAction[];
+  /** Distinguishes independently edited queues, even when their actions are equal. */
+  pendingQueueId?: string;
   qiRequestId?: string;
   qiSpiritConfirmation?: {requestId: string; quote: string; expectation: SpiritExpectation};
   qiQuoteRefreshNeeded?: boolean;
@@ -96,6 +98,9 @@ const isArtifactAction = (action: ClientAction) =>
   action.kind === 'growth' && action.command.type === 'artifact';
 const requestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
   byte => byte.toString(16).padStart(2, '0')).join('');
+const queueStamp = (session: Session) => JSON.stringify([
+  session.pendingQueueId, session.qiRequestId, session.qiQuoteRefreshNeeded === true, session.pendingActions,
+]);
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export const SYNC_QUARANTINE_PREFIX = `${SESSION_KEY}-quarantine`;
 class AttributeRulesMismatch extends Error {}
@@ -239,16 +244,20 @@ export class SyncClient {
     if (this.session) this.storage.setItem(SESSION_KEY, JSON.stringify(this.session));
     else this.storage.removeItem(SESSION_KEY);
   }
-  private persistSyncResult(next: Session, sentId: string | undefined) {
-    if (sentId) {
-      const raw = this.storage.getItem(SESSION_KEY);
-      if (raw === null) return;
-      const current = JSON.parse(raw) as Session;
-      // A delayed response must not replace another window's newer request or
-      // put a reduced request back after another window has already settled it.
-      if (current.user.id !== next.user.id || current.version > next.version ||
-          (current.qiRequestId !== sentId && (current.qiRequestId || next.pendingActions.length))) return;
-    }
+  private sharedSession(session: Session) {
+    const raw = this.storage.getItem(SESSION_KEY);
+    if (raw === null) return null;
+    const current = JSON.parse(raw) as Session;
+    return current.user.id === session.user.id &&
+      normalizeApiBaseUrl(current.apiBaseUrl ?? '') === this.apiBaseUrl ? current : null;
+  }
+  private persistSyncResult(next: Session, baseVersion: number, sentStamp: string) {
+    const current = this.sharedSession(next);
+    if (!current || current.version > next.version) return;
+    const hasQueuedWork = current.pendingActions.length || current.qiQuoteRefreshNeeded || next.pendingActions.length;
+    // Only consume the exact queue sent by this window. Empty snapshots may
+    // still move forward after a second window has already consumed that queue.
+    if (hasQueuedWork && (current.version !== baseVersion || queueStamp(current) !== sentStamp)) return;
     this.storage.setItem(SESSION_KEY, JSON.stringify(next));
   }
   attach(ports: Ports) {
@@ -262,6 +271,7 @@ export class SyncClient {
     // Preserve old intentions and their source state, without copying credentials.
     const snapshot = JSON.stringify({
       baseVersion: session.version, actions: session.pendingActions, state: session.state, qiRequestId: session.qiRequestId,
+      pendingQueueId: session.pendingQueueId,
       qiSpiritConfirmation: session.qiSpiritConfirmation,
     });
     const previous = this.storage.getItem(key);
@@ -292,6 +302,7 @@ export class SyncClient {
       clientNumericVersion: session.clientNumericVersion,
       clientCultivationRulesVersion: session.clientCultivationRulesVersion,
       pendingActions: session.pendingActions,
+      pendingQueueId: session.pendingQueueId,
       qiRequestId: session.qiRequestId,
       qiSpiritConfirmation: session.qiSpiritConfirmation,
       qiQuoteRefreshNeeded: session.qiQuoteRefreshNeeded,
@@ -305,6 +316,7 @@ export class SyncClient {
         clientNumericVersion: CULTIVATION_NUMERIC_VERSION,
         clientCultivationRulesVersion: CULTIVATION_RULES_VERSION,
         pendingActions: [],
+        pendingQueueId: undefined,
         qiRequestId: undefined,
         qiSpiritConfirmation: undefined,
         qiQuoteRefreshNeeded: undefined,
@@ -352,6 +364,7 @@ export class SyncClient {
         !Number.isSafeInteger(s.version) ||
         !Array.isArray(s.pendingActions) ||
         s.pendingActions.length > 100 ||
+        (s.pendingQueueId !== undefined && !qiRequestIdSchema.safeParse(s.pendingQueueId).success) ||
         (s.qiRequestId !== undefined && !qiRequestIdSchema.safeParse(s.qiRequestId).success) ||
         (s.qiQuoteRefreshNeeded !== undefined && typeof s.qiQuoteRefreshNeeded !== 'boolean') ||
         (s.needsReauth !== undefined && typeof s.needsReauth !== 'boolean') ||
@@ -422,6 +435,7 @@ export class SyncClient {
         pendingActions:
           previous && previous.user.id === data.user.id ? previous.pendingActions : [],
         state: previous && previous.user.id === data.user.id ? previous.state : null,
+        pendingQueueId: sameAccount?.pendingQueueId,
         qiRequestId: sameAccount?.qiRequestId,
         qiSpiritConfirmation: sameAccount?.qiSpiritConfirmation,
         qiQuoteRefreshNeeded: sameAccount?.qiQuoteRefreshNeeded,
@@ -527,10 +541,12 @@ export class SyncClient {
         return { ok: false, message: '条件已变化，请重新核对报价' };
     }
     const previousRequestId = this.session.qiRequestId;
+    const previousQueueId = this.session.pendingQueueId;
     const previousConfirmation = this.session.qiSpiritConfirmation;
     const quoted = actions.find(hasQiActionQuote);
+    this.session.pendingQueueId = requestId();
     if (quoted) {
-      const id = requestId();
+      const id = this.session.pendingQueueId;
       this.session.qiRequestId = id;
       this.session.qiSpiritConfirmation = spiritExpectation && 'quote' in quoted && quoted.quote
         ? {requestId:id, quote:quoted.quote, expectation:spiritExpectation} : undefined;
@@ -540,6 +556,7 @@ export class SyncClient {
       this.persist();
     } catch {
       queue.length = previousLength;
+      this.session.pendingQueueId = previousQueueId;
       this.session.qiRequestId = previousRequestId;
       this.session.qiSpiritConfirmation = previousConfirmation;
       return { ok: false, message: '无法保存操作队列，请检查浏览器存储' };
@@ -571,7 +588,6 @@ export class SyncClient {
     if (!this.session || this.session.needsUpdate) return Promise.resolve();
     const epoch = this.generation,
       session = this.session,
-      baseVersion = session.version,
       apiBaseUrl = this.apiBaseUrl;
     const isCurrent = () => epoch === this.generation && session === this.session && apiBaseUrl === this.apiBaseUrl;
     // 自动冷却按真实请求推进，不能只按最后成功时间判断。人工重试可越过冷却。
@@ -586,12 +602,23 @@ export class SyncClient {
           if (!isCurrent()) return;
           this.confirmedAttributeRules = true;
         }
+        // An idle window can manually save work added by another window
+        // without first sending an empty sync against the shared base version.
+        if (!session.pendingActions.length && !session.qiQuoteRefreshNeeded) {
+          const current = this.sharedSession(session);
+          if (current && current.version >= session.version) {
+            const {version, state, pendingActions, pendingQueueId, qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded} = current;
+            Object.assign(session, {version, state, pendingActions, pendingQueueId, qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded});
+          }
+        }
+        const baseVersion = session.version;
         // Storage failures must pass through the same queued-flight cleanup as network failures.
         if (this.hasLegacyRules(session)) await Promise.resolve();
         const isolatedLegacy = this.isolateLegacyQueue(session);
         if (isolatedLegacy) this.notify({ message: '已保留旧操作记录，正在读取权威存档' });
         const refreshingQuote = session.qiQuoteRefreshNeeded === true;
         const sent = [...session.pendingActions];
+        const sentStamp = queueStamp(session);
         const qiRequestId = session.qiRequestId;
         const quotedIndex = sent.findIndex(hasQiActionQuote);
         const quoted = sent[quotedIndex];
@@ -662,7 +689,7 @@ export class SyncClient {
           session.needsReauth = true;
           // 缓存不可写时仍须在内存中暂停自动请求；队列和原版本不变。
           try {
-            this.persist();
+            this.persistSyncResult(session, baseVersion, sentStamp);
           } catch {
             /* 不以存储失败解除登录失效标记。 */
           }
@@ -788,7 +815,7 @@ export class SyncClient {
             ...session, version: data.version, state: decoded, pendingActions: retained,
             qiRequestId: qiRequestId ?? requestId(), qiSpiritConfirmation: undefined, qiQuoteRefreshNeeded: true,
           };
-          try { this.persistSyncResult(reduced, qiRequestId); }
+          try { this.persistSyncResult(reduced, baseVersion, sentStamp); }
           catch {
             needsFollowup = false;
             throw new Error('无法保存前序操作，原请求已保留，请检查浏览器存储后重试');
@@ -798,6 +825,7 @@ export class SyncClient {
           session.version = data.version;
           session.state = decoded;
           session.pendingActions = [];
+          session.pendingQueueId = undefined;
           session.qiRequestId = undefined;
           session.qiSpiritConfirmation = undefined;
           session.qiQuoteRefreshNeeded = refreshQuote || undefined;
@@ -811,7 +839,7 @@ export class SyncClient {
         if (!awaitingGongfa) this.ports?.apply(decoded, data);
         let persisted = true;
         try {
-          if (!retained.length) this.persistSyncResult(session, qiRequestId);
+          if (!retained.length) this.persistSyncResult(session, baseVersion, sentStamp);
         } catch {
           persisted = false;
         }
@@ -861,7 +889,7 @@ export class SyncClient {
     this.confirmedAttributeRules = false;
     this.session.needsUpdate = true;
     try {
-      this.persist();
+      this.persistSyncResult(this.session, this.session.version, queueStamp(this.session));
     } catch {
       /* The in-memory write gate remains closed. */
     }
