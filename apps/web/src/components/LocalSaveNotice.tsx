@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { syncClient } from '../services/syncClient';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import { sameSaveIdentity, type LocalSaveIdentity, type LocalSaveProblem } from '../stores/localSave';
 import { ScrollModal, SealButton } from './game';
@@ -12,12 +13,18 @@ function downloadBackup(raw: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function LocalSaveNotice({ message, problem }: { message: string | null; problem: LocalSaveProblem | null }) {
+export function LocalSaveNotice({ message, problem, onRecovery }: {
+  message: string | null;
+  problem: LocalSaveProblem | null;
+  onRecovery: (message: string) => void;
+}) {
   const [original, setOriginal] = useState<{ raw: string; source: LocalSaveIdentity } | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [retryResult, setRetryResult] = useState<{ count: number; message: string } | null>(null);
+  const restart = useRef<HTMLButtonElement>(null);
+  const restoreRestartFocus = useCallback(() => restart.current?.focus(), []);
   const source = problem?.damaged;
   const open = !!original && sameSaveIdentity(original.source, source);
   useEffect(() => {
@@ -29,6 +36,7 @@ export function LocalSaveNotice({ message, problem }: { message: string | null; 
   const read = async (mode: 'export' | 'restart') => {
     if (!source || busy) return;
     setFeedback('');
+    setRetryResult(null);
     setBusy(true);
     try {
       const result = await useGameStore.getState().readRecovery(source);
@@ -50,33 +58,38 @@ export function LocalSaveNotice({ message, problem }: { message: string | null; 
       </svg>
       临时进度 · 不保存
     </strong>}
-    {(message || problem) && <p role="alert">
+    <p role="alert">
       {message ?? problem?.error}
       {problem && !source && ' 当前为临时角色。此次失败期间，游戏未改写原存档。读回原存档后会接续原角色。'}
-    </p>}
+    </p>
     {problem && <>
       <div className="lobby-storage-actions">
         {source && <>
           <SealButton variant="ink" disabled={busy} onClick={() => read('export')}>导出原存档</SealButton>
-          <SealButton variant="ink" disabled={busy} onClick={() => read('restart')}>重新开始…</SealButton>
+          <SealButton ref={restart} variant="ink" disabled={busy} onClick={() => read('restart')}>重新开始…</SealButton>
         </>}
         <SealButton variant="ink" disabled={busy} onClick={async () => {
           setBusy(true);
           setOriginal(null);
           setFeedback('');
           try {
-            await useGameStore.getState().retryReadLocalSave();
-            const failed = useGameStore.getState().localSaveProblem;
-            if (failed) setRetryResult((previous) => ({
-              count: (previous?.count ?? 0) + 1,
-              message: failed.damaged ? '原存档仍无法正常载入。' : '仍无法接续本地存档。',
-            }));
+            const resumed = await useGameStore.getState().retryReadLocalSave();
+            if (resumed) {
+              setRetryResult(null);
+              onRecovery('已读回原存档，接续原角色。');
+            } else {
+              const failed = useGameStore.getState().localSaveProblem;
+              if (failed) setRetryResult((previous) => ({
+                count: (previous?.count ?? 0) + 1,
+                message: failed.damaged ? '原存档仍无法正常载入。' : '仍无法接续本地存档。',
+              }));
+            }
           } finally { setBusy(false); }
         }}>重试读取本地存档</SealButton>
       </div>
       <p role="status">{!open && (feedback || (retryResult &&
         `第 ${retryResult.count} 次重试：${retryResult.message}`))}</p>
-      <ScrollModal open={open} title="确认重新开始" focusTitle closeLabel="取消"
+      <ScrollModal open={open} title="确认重新开始" focusTitle closeLabel="取消" restoreFocus={restoreRestartFocus}
         onClose={() => { if (!busy) setOriginal(null); }}>
         <p>游戏会先在本机持久备份原档及关联备份，再创建新角色。本页的临时进度会清空。你可以先导出一份下载文件。</p>
         <label className="lobby-recovery-confirm">
@@ -92,6 +105,7 @@ export function LocalSaveNotice({ message, problem }: { message: string | null; 
             const result = await settledLocalAction(useGameStore.getState().resetPlayer(original));
             if (result.ok || result.invalidated) setOriginal(null);
             if (!result.ok) setFeedback(result.message);
+            else if (!syncClient.isOnline() && !useGameStore.getState().localSaveProblem) onRecovery(result.message);
           } finally { setBusy(false); }
         }}>{busy ? '正在保存备份' : '备份并创建新角色'}</SealButton>
       </ScrollModal>

@@ -639,30 +639,78 @@ const gongfaMigrationBackup = /^xianxia-local-save-v1-pre-gongfa-[0-9a-f]{8}$/;
 const storageLayers = (slots: SaveSlots) => slots === localStorage ? [localStorage] : [slots, localStorage];
 const slotKeys = (slots: SaveSlots) => Array.from({ length: slots.length }, (_, index) => slots.key(index));
 
-function archivedGongfaSource(value: string) {
+type GongfaReceipt = NonNullable<PlayerState['gongfaMigration']>;
+
+function readSaveWithoutResetId(value: string) {
   try {
-    const source: unknown = JSON.parse(value);
-    const receipt = record(source) && record(source.player) && source.player.gongfaMigration;
-    if (record(receipt) && receipt.id === GONGFA_MIGRATION_ID &&
-        typeof receipt.sourceSnapshotHash === 'string' && /^local:[0-9a-f]{8}$/.test(receipt.sourceSnapshotHash))
-      return receipt.sourceSnapshotHash;
+    const raw: unknown = JSON.parse(value);
+    if (record(raw) && !Object.hasOwn(raw, 'resetId')) return raw;
   } catch { /* A truncated original can still be exported as-is. */ }
+}
+
+function matchingFields(left: unknown, right: object) {
+  const entries = Object.entries(right);
+  return record(left) && Object.keys(left).length === entries.length &&
+    entries.every(([key, value]) => Object.hasOwn(left, key) && left[key] === value);
+}
+
+function matchesGongfaReceipt(value: unknown, receipt: GongfaReceipt) {
+  return record(value) && Object.keys(value).length === Object.keys(receipt).length &&
+    value.id === receipt.id && value.sourceSnapshotHash === receipt.sourceSnapshotHash &&
+    value.legacyOriginLevel === receipt.legacyOriginLevel && value.legacyOriginSkillId === receipt.legacyOriginSkillId &&
+    matchingFields(value.investments, receipt.investments) && matchingFields(value.pendingBySkill, receipt.pendingBySkill);
+}
+
+function provenGongfaProgress(sourceReceipt: unknown, backup: LocalSaveIdentity, ancestor: GongfaReceipt) {
+  const raw = readSaveWithoutResetId(backup.raw);
+  try {
+    const envelope = validateSaveEnvelope(raw);
+    if (envelope.schemaVersion < 7 || envelope.player.skillSystemVersion !== SKILL_SYSTEM_VERSION) return false;
+    const player = envelope.player as unknown as PlayerState;
+    prepareCloudPlayerSave(player);
+    const receipt = player.gongfaMigration;
+    // Joining a sect can bind the original pending IDs. The shared validator
+    // checks the binding values and both progressed copies must agree on them.
+    return !!receipt && matchesGongfaReceipt(sourceReceipt, receipt) &&
+      matchesGongfaReceipt({ ...receipt, pendingBySkill:
+        Object.fromEntries(Object.keys(receipt.pendingBySkill).map((id) => [id, null])),
+      }, ancestor);
+  } catch { return false; }
 }
 
 function recoveryPayload(source: LocalSaveIdentity, slots: SaveSlots) {
   const resetId = getLocalSaveResetId(source.raw);
-  const sourceFingerprint = !resetId && archivedGongfaSource(source.raw);
-  const backups: LocalSaveIdentity[] = [];
+  const unidentified = readSaveWithoutResetId(source.raw);
+  const receipt = record(unidentified?.player) && unidentified.player.gongfaMigration;
+  const fingerprint = record(receipt) && receipt.id === GONGFA_MIGRATION_ID &&
+    typeof receipt.sourceSnapshotHash === 'string' && /^local:[0-9a-f]{8}$/.test(receipt.sourceSnapshotHash)
+    ? receipt.sourceSnapshotHash : undefined;
+  const candidates: LocalSaveIdentity[] = [];
   for (const origin of storageLayers(slots)) {
     const storage = origin === localStorage ? 'localStorage' : 'indexedDB';
     for (const name of slotKeys(origin).sort()) {
       if (!name || !(migrationBackupKeys.has(name) || gongfaMigrationBackup.test(name))) continue;
       const raw = origin.getItem(name);
-      if (raw !== null && (raw === source.raw || (resetId && getLocalSaveResetId(raw) === resetId) ||
-          (sourceFingerprint && sourceFingerprint === `local:${localGongfaFingerprint(raw)}`)))
-        backups.push({ key: name, raw, storage });
+      if (raw !== null) candidates.push({ key: name, raw, storage });
     }
   }
+  const original = new Set(fingerprint ? candidates.filter(({ raw }) =>
+    fingerprint === `local:${localGongfaFingerprint(raw)}` && !!readSaveWithoutResetId(raw)) : []);
+  const originalBytes = new Set([...original].map(({ raw }) => raw));
+  let ancestor: GongfaReceipt | undefined;
+  // Replay the exact schema-6 origin from a known archive without publishing.
+  // The short fingerprint by itself cannot establish ownership of progressed copies.
+  if (originalBytes.size === 1) {
+    const [entry] = original;
+    if (readSaveWithoutResetId(entry.raw)?.schemaVersion === 6) {
+      ancestor = inspectLocalSave({
+        key: LEGACY_LOCAL_SAVE_KEY, current: entry.raw, backup: null, value: entry.raw, storage: entry.storage,
+      }).save?.player.gongfaMigration;
+    }
+  }
+  const backups = candidates.filter((entry) =>
+    entry.raw === source.raw || (resetId && getLocalSaveResetId(entry.raw) === resetId) || original.has(entry) ||
+    (ancestor && provenGongfaProgress(receipt, entry, ancestor)));
   return { format: 'xianxia-local-recovery-v1', source, backups };
 }
 

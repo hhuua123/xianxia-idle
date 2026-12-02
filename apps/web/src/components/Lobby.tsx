@@ -1,6 +1,6 @@
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 import { formatGameNumber } from '../utils/formatNumber';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore, type Ref } from 'react';
 import {
   TITLES,
   SECT_RANKS,
@@ -68,7 +68,7 @@ export function SystemBar({ hidden = false }: { hidden?: boolean }) {
     </header>
   );
 }
-export function Lobby() {
+export function Lobby({ recoveryRef }: { recoveryRef?: Ref<HTMLElement> }) {
   const player = useGameStore((s) => s.player),
     setTab = useGameStore((s) => s.setActiveTab),
     equip = useGameStore((s) => s.equipPlayerTitle);
@@ -149,7 +149,7 @@ export function Lobby() {
     setTab(id);
   };
   return (
-    <main className="lobby" aria-label="四象大厅">
+    <main className="lobby" aria-label="四象大厅" tabIndex={-1} ref={recoveryRef}>
       <div className="lobby-identity">
         <span className="lobby-title">
           {TITLES.find((t) => t.id === player.equippedTitleId)?.name}

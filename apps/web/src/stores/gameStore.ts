@@ -83,6 +83,7 @@ import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import {
   allowSaveReset,
   clearSectDeskSelections,
+  getLocalSaveResetId,
   LOCAL_SAVE_FAILED,
   LOCAL_SAVE_KEY,
   LOCAL_SAVE_READ_FAILED,
@@ -513,7 +514,7 @@ interface GameStore {
   leaveLocalSession: () => void;
   advanceClock: (nowMs: number) => void;
   saveLocal: (change?: LocalChange) => LocalResult<string | null>;
-  refreshLocalSave: (force?: boolean) => LocalResult<void>;
+  refreshLocalSave: (force?: boolean) => LocalResult<boolean>;
   simulateOffline: (seconds: number) => LocalResult<string | null | undefined>;
   dismissOffline: () => void;
   dispatchServants: (
@@ -560,7 +561,7 @@ interface GameStore {
   };
   resetPlayer: (confirmed?: { source: LocalSaveIdentity; raw: string }) => RecoveryFeedback;
   readRecovery: (source: LocalSaveIdentity) => Promise<ReturnType<typeof readSaveRecovery>>;
-  retryReadLocalSave: () => Promise<void>;
+  retryReadLocalSave: () => Promise<boolean>;
 }
 
 export const useGameStore = create<GameStore>()(
@@ -1307,32 +1308,33 @@ export const useGameStore = create<GameStore>()(
         return saving;
       },
       refreshLocalSave: (force = false) => {
-        if (syncClient.isOnline() || !get().booted) return;
+        if (syncClient.isOnline() || !get().booted) return false;
         const session = localSession;
         const started = get();
         const apply = ({ save, error, damaged, revision: unreadableRevision }: LoadedLocalSave) => {
           const state = get();
           if (session.signal.aborted || syncClient.isOnline() || state.localSaveRevision !== started.localSaveRevision ||
-              state.localSaveResetId !== started.localSaveResetId || state.localSaveProblem !== started.localSaveProblem) return;
+              state.localSaveResetId !== started.localSaveResetId || state.localSaveProblem !== started.localSaveProblem) return false;
           if (error) {
             const previous = state.localSaveProblem;
             const problem = previous?.error === error && previous.revision === unreadableRevision &&
               sameSaveIdentity(previous.damaged, damaged) ? previous : { error, damaged, revision: unreadableRevision };
             set({ storageMessage: error, localSaveProblem: problem,
               ...(unreadableRevision === undefined ? {} : { localSaveRevision: unreadableRevision }) });
-            return;
+            return false;
           }
           if (!save) {
             if (state.localSaveProblem) {
               set({ booted: false });
-              return get().initialize();
+              const initializing = get().initialize();
+              if (initializing instanceof Promise) return initializing.then(() => false);
             }
-            return;
+            return false;
           }
           const reset = save.resetId !== state.localSaveResetId;
           const revision = save.revision ?? 0;
           if (!reset && !state.localSaveProblem && (revision < state.localSaveRevision ||
-              (!force || revision > 0) && revision === state.localSaveRevision)) return;
+              (!force || revision > 0) && revision === state.localSaveRevision)) return false;
           if (reset) clearSectDeskSelections();
           set({
             ...(reset ? initialPlayerView : {}),
@@ -1345,16 +1347,24 @@ export const useGameStore = create<GameStore>()(
             inventorySaveEpoch: state.inventorySaveEpoch + 1,
             lastSummary: null, offlineSummary: null,
           });
+          return true;
         };
         const loaded = loadLocal(Date.now());
         return loaded instanceof Promise ? loaded.then(apply) : apply(loaded);
       },
       retryReadLocalSave: async () => {
         const session = localSession;
-        await get().refreshLocalSave(true);
-        if (session.signal.aborted || syncClient.isOnline() || get().localSaveProblem) return;
+        const { localSaveProblem, localSaveResetId } = get();
+        const damaged = localSaveProblem?.damaged;
+        const expectedResetId = damaged ? getLocalSaveResetId(damaged.raw) : localSaveResetId;
+        const resumed = await get().refreshLocalSave(true);
+        if (session.signal.aborted || syncClient.isOnline() || get().localSaveProblem) return false;
         get().advanceClock(Date.now());
         if (usesIndexedLocalSave() || canWriteLocalSave()) await get().saveLocal();
+        const active = get();
+        const sameCharacter = (damaged === undefined && expectedResetId === undefined) ||
+          active.localSaveResetId === expectedResetId;
+        return resumed && sameCharacter && !session.signal.aborted && !syncClient.isOnline() && !active.localSaveProblem;
       },
       simulateOffline: (seconds) => {
         if (syncClient.isOnline()) return;

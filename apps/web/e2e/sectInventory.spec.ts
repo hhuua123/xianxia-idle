@@ -82,7 +82,7 @@ test('天道调试器重置门派进度、会话选择和旧标签页存档', as
   await page.bringToFront();
   await button(page, '天道调试器').click();
   await button(page, '一键重置存档').click();
-  await expect(page.getByRole('status')).toContainText('本地存档已重置，已返回大厅。');
+  await expect(page.getByRole('status').filter({ hasText: '本地存档已重置，已返回大厅。' })).toBeVisible();
   await expect(page.getByRole('main', { name: '四象大厅' })).toContainText('无门无派');
 
   await staleTab.evaluate(() => window.dispatchEvent(new Event('pagehide')));

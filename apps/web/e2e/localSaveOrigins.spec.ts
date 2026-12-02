@@ -144,14 +144,17 @@ for (const indexed of [false, true]) {
       }, { mainKey, raw, relatedKey, related, oldKeys, unrelatedKey, unrelated });
       await page.goto(origin);
       const banner = page.getByRole('complementary', { name: '本地存档' });
+      const outcome = page.getByRole('status', { name: '本地角色恢复结果' });
+      const retry = banner.getByRole('button', { name: '重试读取本地存档' });
       await expect(banner).toContainText('临时进度 · 不保存');
+      await expect(outcome).toBeEmpty();
       await page.screenshot({ path: info.outputPath('recovery-banner.png') });
       for (const attempt of [1, 2]) {
-        await banner.getByRole('button', { name: '重试读取本地存档' }).click();
+        await retry.press('Enter');
         await expect(banner.getByRole('status')).toHaveText(`第 ${attempt} 次重试：原存档仍无法正常载入。`);
       }
       const downloadEvent = page.waitForEvent('download');
-      await banner.getByRole('button', { name: '导出原存档' }).click();
+      await banner.getByRole('button', { name: '导出原存档' }).press('Enter');
       const file = await (await downloadEvent).path();
       const downloaded = JSON.parse(await readFile(file, 'utf8'));
       expect(downloaded).toEqual({
@@ -159,7 +162,11 @@ for (const indexed of [false, true]) {
         source: { key: mainKey, raw, storage: 'localStorage' },
         backups: [relatedKey, ...oldKeys].sort().map((key) => ({ key, raw: related, storage: 'localStorage' })),
       });
-      const openRecovery = () => banner.getByRole('button', { name: '重新开始…' }).click();
+      await expect(banner.getByRole('status')).toHaveText('已请求下载原存档。');
+      await retry.press('Enter');
+      await expect(banner.getByRole('status')).toHaveText('第 1 次重试：原存档仍无法正常载入。');
+      const restart = banner.getByRole('button', { name: '重新开始…' });
+      const openRecovery = () => restart.press('Enter');
       const dialog = page.getByRole('dialog', { name: '确认重新开始' });
       const submit = dialog.getByRole('button', { name: '备份并创建新角色' });
       const source = () => page.evaluate((key) => localStorage.getItem(key), mainKey);
@@ -181,8 +188,14 @@ for (const indexed of [false, true]) {
       }, { mainKey, indexed });
       await openRecovery();
       await expect(submit).toBeDisabled();
-      await dialog.getByRole('button', { name: '取消' }).click();
+      await expect(dialog.getByRole('heading')).toBeFocused();
+      await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
+      await expect(restart).toBeFocused();
+      await expect(banner.getByRole('status')).toBeEmpty();
+      await expect(outcome).toBeEmpty();
+      await retry.press('Enter');
+      await expect(banner.getByRole('status')).toHaveText('第 1 次重试：原存档仍无法正常载入。');
       expect(await source()).toBe(raw);
       expect(await archives()).toEqual([]);
       await page.clock.runFor(6_000);
@@ -214,6 +227,7 @@ for (const indexed of [false, true]) {
       await dialog.getByRole('checkbox').check();
       await submit.click();
       await expect(dialog.getByRole('alert')).toContainText('本地保存失败');
+      await expect(outcome).toBeEmpty();
       expect(await source()).toBe(raw);
       const afterFailure = await archives();
       if (indexed) expect(afterFailure).toEqual([]);
@@ -228,15 +242,21 @@ for (const indexed of [false, true]) {
       await otherBanner.getByRole('button', { name: '重新开始…' }).click();
       const otherDialog = other.getByRole('dialog', { name: '确认重新开始' });
       await otherDialog.getByRole('checkbox').check();
-      await submit.click();
+      await submit.press('Enter');
       await expect(banner).toBeHidden();
+      await expect(outcome).toHaveText('原存档已备份，新角色已创建。');
+      await expect(page.getByRole('main', { name: '四象大厅' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: '称号', exact: true })).toBeFocused();
       const published = await storage(page, indexed);
       expect(published).toMatchObject({ revision: 1, level: 1, credit: 0 });
       expect(published.resetId).not.toBe('affected');
       expect((await archives()).map(([, value]) => JSON.parse(value))).toEqual([downloaded]);
-      if (await otherDialog.isVisible()) {
+      if (indexed && await otherDialog.isVisible()) {
         await otherDialog.getByRole('button', { name: '备份并创建新角色' }).click();
       }
+      await expect(otherDialog).toBeHidden();
+      await expect(other.getByRole('status', { name: '本地角色恢复结果' })).toBeEmpty();
       expect((await storage(page, indexed)).resetId).toBe(published.resetId);
       await page.goto(origin + away);
       await page.goto(origin);
@@ -272,6 +292,9 @@ for (const indexed of [false, true]) {
       }, { indexed, legacyKey });
       await page.goto(origin);
       const notice = page.getByRole('complementary', { name: '本地存档' });
+      const outcome = page.getByRole('status', { name: '本地角色恢复结果' });
+      await expect(outcome).toBeEmpty();
+      const region = await outcome.elementHandle();
       await expect(notice.getByRole('alert')).toContainText(indexed ? '暂时无法读取' : '暂时无法备份');
       await expect(notice.getByRole('alert')).toContainText('当前为临时角色。此次失败期间，游戏未改写原存档。读回原存档后会接续原角色。');
       await expect(notice.getByRole('button', { name: '导出原存档' })).toHaveCount(0);
@@ -279,13 +302,19 @@ for (const indexed of [false, true]) {
       expect(await page.evaluate((key) => localStorage.getItem(key), legacyKey)).toBe(raw);
       const retry = notice.getByRole('button', { name: '重试读取本地存档' });
       for (const attempt of [1, 2]) {
-        await retry.click();
+        await retry.press('Enter');
         await expect(notice.getByRole('status')).toHaveText(`第 ${attempt} 次重试：仍无法接续本地存档。`);
+        await expect(outcome).toBeEmpty();
         expect(await page.evaluate((key) => localStorage.getItem(key), legacyKey)).toBe(raw);
       }
       await page.evaluate(() => window.dispatchEvent(new Event('qa-read-repair')));
-      await retry.click();
+      await retry.press('Enter');
       await expect(notice).toBeHidden();
+      await expect(outcome).toHaveText('已读回原存档，接续原角色。');
+      expect(await region?.evaluate((node) => node.isConnected)).toBe(true);
+      await expect(page.getByRole('main', { name: '四象大厅' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: '称号', exact: true })).toBeFocused();
       await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, resetId: 'retry-real-history' });
       await page.reload();
       await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, resetId: 'retry-real-history' });

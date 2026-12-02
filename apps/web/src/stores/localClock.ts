@@ -9,7 +9,7 @@ interface ClockActions {
   leaveLocalSession: () => void;
   advanceClock: (nowMs: number) => void;
   saveLocal: () => unknown;
-  refreshLocalSave: (force?: boolean) => void | Promise<void>;
+  refreshLocalSave: (force?: boolean) => unknown;
 }
 interface PageLifecycle {
   isVisible: () => boolean;

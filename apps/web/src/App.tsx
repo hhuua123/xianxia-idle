@@ -1,5 +1,5 @@
 import { BreakthroughCelebrationOverlay } from './components/game/BreakthroughCelebrationOverlay';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startOnlineSync } from './services/onlineBridge';
 import { syncClient } from './services/syncClient';
 import { useGameStore } from './stores/gameStore';
@@ -49,6 +49,12 @@ export default function App() {
     tab = useGameStore((s) => s.activeTab),
     setTab = useGameStore((s) => s.setActiveTab);
   const back = useRef<HTMLButtonElement>(null);
+  const lobby = useRef<HTMLElement>(null);
+  const [localRecovery, setLocalRecovery] = useState('');
+  useEffect(() => {
+    if (problem) setLocalRecovery('');
+    else if (localRecovery) (lobby.current ?? back.current)?.focus();
+  }, [problem, localRecovery]);
   const inventoryOpen = tab === 'bag';
   const journey = useGameStore((s) => s.gearJourney);
   const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
@@ -89,9 +95,10 @@ export default function App() {
     <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>
       <div className="lobby-background" aria-hidden="true" />
       <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory' || tab === 'roots'} />
-      {(message || problem) && <LocalSaveNotice message={message} problem={problem} />}
+      <p className="sr-only" role="status" aria-atomic="true" aria-label="本地角色恢复结果">{localRecovery}</p>
+      {(message || problem) && <LocalSaveNotice message={message} problem={problem} onRecovery={setLocalRecovery} />}
       {tab === 'cultivate' ? (
-        <Lobby key={`lobby-${saveEpoch}`} />
+        <Lobby key={`lobby-${saveEpoch}`} recoveryRef={lobby} />
       ) : (
         <section
           className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : ''}`}

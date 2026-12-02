@@ -173,7 +173,7 @@ test('五分类真实服丹、研习、契约、材料锁定，以及空分类/�
   await category(page, '丹药').click();
   await show(page, 'healing_pill').click();
   await btn(page, '服用丹药').click();
-  await expect(page.getByRole('status')).toContainText('当前没有需要疗愈的伤势');
+  await expect(workspace(page).getByRole('status')).toContainText('当前没有需要疗愈的伤势');
   expect((await saved(page)).inventory.find((entry) => entry.itemId === 'healing_pill')?.quantity).toBe(2);
   await show(page, 'longevity_qi').click();
   await btn(page, '服用丹药').click();
