@@ -748,14 +748,14 @@ function provenGongfaProgress(backup: LocalSaveIdentity, lineage: NonNullable<Re
       : prepareCloudPlayerSave(envelope.player as unknown as PlayerState).state;
     const binding = readFirstSectBinding(player.gongfaMigration, lineage.ancestor);
     if (binding !== null && binding !== lineage.binding) return false;
-    if (Object.keys(lineage.ancestor.pendingBySkill).length) return true;
 
-    // With no binding to distinguish forks, gift history advances by appending
-    // within one world and reincarnation. Joining and leaving never reorder it.
+    // Matching first bindings can still fork at a later sect. Compare the
+    // append-only gifts whenever both snapshots record the same lifetime.
     const before = readSectGiftHistory(player);
     const { currentGifts, originalGifts } = lineage;
-    return !!before && !!currentGifts && sameGiftHistoryGeneration(before, currentGifts) &&
-      isGiftHistoryPrefix(before, currentGifts) &&
+    if (!before || !currentGifts || !sameGiftHistoryGeneration(before, currentGifts))
+      return Object.keys(lineage.ancestor.pendingBySkill).length > 0;
+    return isGiftHistoryPrefix(before, currentGifts) &&
       (!originalGifts || !sameGiftHistoryGeneration(originalGifts, before) || isGiftHistoryPrefix(originalGifts, before));
   } catch { return false; }
 }

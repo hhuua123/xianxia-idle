@@ -147,20 +147,24 @@ it('recovers a pre-Gongfa schema 8 origin only from a slot that could contain it
   expect(localStorage.getItem(importBackup)).toBe(historical);
 });
 
-it('retains only gift history prefixes when the migration has no pending sect bindings', () => {
+it.each([false, true])('retains compatible gift history with pending bindings: %s', (hasPending) => {
   const legacy = structuredClone(original);
   legacy.realm.realmId = 'qi';
-  legacy.skills.learned = { manual_breath: { level: 1 }, cloud_strike: { level: 1 } };
-  legacy.skills.activeSkillIds = ['cloud_strike'];
-  legacy.daoCodex = [];
+  if (!hasPending) {
+    legacy.skills.learned = { manual_breath: { level: 1 }, cloud_strike: { level: 1 } };
+    legacy.skills.activeSkillIds = ['cloud_strike'];
+    legacy.daoCodex = [];
+  }
   localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, serialize(legacy));
   const loaded = readLocalSave().save!;
-  expect(loaded.player.gongfaMigration?.pendingBySkill).toEqual({});
+  expect(loaded.player.gongfaMigration?.pendingBySkill).toEqual(hasPending ? { blaze: null, thunder: null } : {});
   const first = joinSect(loaded.player, 'qingyun').nextState;
-  const fork = joinSect(loaded.player, 'badao').nextState;
-  const later = joinSect(betraySect(first).nextState, 'badao').nextState;
+  const afterLeaving = betraySect(first).nextState;
+  const fork = hasPending ? joinSect(afterLeaving, 'yuling').nextState : joinSect(loaded.player, 'badao').nextState;
+  const later = joinSect(afterLeaving, 'badao').nextState;
   expect(later.sect.welcomeGiftClaimed).toEqual(['qingyun', 'badao']);
-  expect(fork.sect.welcomeGiftClaimed).toEqual(['badao']);
+  expect(fork.sect.welcomeGiftClaimed).toEqual(hasPending ? ['qingyun', 'yuling'] : ['badao']);
+  expect(fork.gongfaMigration).toEqual(later.gongfaMigration);
   expect(writeLocalSave({ ...loaded, player: later })).toBeNull();
 
   const before = PRE_REVISION_SAVE_KEY + '-pre-v5';
