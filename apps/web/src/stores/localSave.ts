@@ -50,6 +50,7 @@ import {
   getSpiritArrayLevel,
   expPerLayerMicro,
   type PlayerState,
+  type SectId,
 } from '@xianxia/shared';
 import { canWriteLocalSave, localWriterMessage } from './localWriter';
 export const LEGACY_LOCAL_SAVE_KEY = 'xianxia-local-save-v1';
@@ -654,27 +655,51 @@ function matchingFields(left: unknown, right: object) {
     entries.every(([key, value]) => Object.hasOwn(left, key) && left[key] === value);
 }
 
-function matchesGongfaReceipt(value: unknown, receipt: GongfaReceipt) {
-  return record(value) && Object.keys(value).length === Object.keys(receipt).length &&
-    value.id === receipt.id && value.sourceSnapshotHash === receipt.sourceSnapshotHash &&
-    value.legacyOriginLevel === receipt.legacyOriginLevel && value.legacyOriginSkillId === receipt.legacyOriginSkillId &&
-    matchingFields(value.investments, receipt.investments) && matchingFields(value.pendingBySkill, receipt.pendingBySkill);
+// The migration leaves every pending skill unbound. The first sect enrolment
+// binds all of those skills to one school; later transfers do not rebind them.
+function readFirstSectBinding(value: unknown, ancestor: GongfaReceipt): SectId | null | undefined {
+  if (!record(value) || Object.keys(value).length !== Object.keys(ancestor).length ||
+      value.id !== ancestor.id || value.sourceSnapshotHash !== ancestor.sourceSnapshotHash ||
+      value.legacyOriginLevel !== ancestor.legacyOriginLevel || value.legacyOriginSkillId !== ancestor.legacyOriginSkillId ||
+      !matchingFields(value.investments, ancestor.investments) || !record(value.pendingBySkill)) return;
+  const keys = Object.keys(ancestor.pendingBySkill);
+  const pending = value.pendingBySkill;
+  if (Object.keys(pending).length !== keys.length) return;
+  const binding = keys.length ? pending[keys[0]] : null;
+  if (binding !== null && !SECT_IDS.includes(binding as SectId)) return;
+  if (keys.every((id) => Object.hasOwn(pending, id) && pending[id] === binding)) return binding as SectId | null;
 }
 
-function provenGongfaProgress(sourceReceipt: unknown, backup: LocalSaveIdentity, ancestor: GongfaReceipt) {
+function findGongfaLineage(receipt: unknown, candidates: LocalSaveIdentity[]) {
+  if (!record(receipt) || receipt.id !== GONGFA_MIGRATION_ID ||
+      typeof receipt.sourceSnapshotHash !== 'string' || !/^local:[0-9a-f]{8}$/.test(receipt.sourceSnapshotHash)) return;
+  const originals = new Map(candidates.filter(({ raw }) =>
+    receipt.sourceSnapshotHash === `local:${localGongfaFingerprint(raw)}` && !!readSaveWithoutResetId(raw))
+    .map((entry) => [entry.raw, entry]));
+  if (originals.size !== 1) return;
+  const [{ raw, storage }] = originals.values();
+  const original = readSaveWithoutResetId(raw);
+  if (!original || !integer(original.schemaVersion) || original.schemaVersion < 1 || original.schemaVersion > 7 ||
+      !record(original.player) || Object.hasOwn(original.player, 'skillSystemVersion')) return;
+  // Use the same validation and conversion as the legacy slot. This probe
+  // only decodes the original bytes and does not publish a save or a backup.
+  const ancestor = inspectLocalSave({
+    key: LEGACY_LOCAL_SAVE_KEY, current: raw, backup: null, value: raw, storage,
+  }).save?.player.gongfaMigration;
+  if (!ancestor) return;
+  const binding = readFirstSectBinding(receipt, ancestor);
+  if (binding !== undefined) return { raw, ancestor, binding };
+}
+
+function provenGongfaProgress(backup: LocalSaveIdentity, lineage: NonNullable<ReturnType<typeof findGongfaLineage>>) {
   const raw = readSaveWithoutResetId(backup.raw);
   try {
     const envelope = validateSaveEnvelope(raw);
     if (envelope.schemaVersion < 7 || envelope.player.skillSystemVersion !== SKILL_SYSTEM_VERSION) return false;
     const player = envelope.player as unknown as PlayerState;
     prepareCloudPlayerSave(player);
-    const receipt = player.gongfaMigration;
-    // Joining a sect can bind the original pending IDs. The shared validator
-    // checks the binding values and both progressed copies must agree on them.
-    return !!receipt && matchesGongfaReceipt(sourceReceipt, receipt) &&
-      matchesGongfaReceipt({ ...receipt, pendingBySkill:
-        Object.fromEntries(Object.keys(receipt.pendingBySkill).map((id) => [id, null])),
-      }, ancestor);
+    const binding = readFirstSectBinding(player.gongfaMigration, lineage.ancestor);
+    return binding === null || binding === lineage.binding;
   } catch { return false; }
 }
 
@@ -682,9 +707,6 @@ function recoveryPayload(source: LocalSaveIdentity, slots: SaveSlots) {
   const resetId = getLocalSaveResetId(source.raw);
   const unidentified = readSaveWithoutResetId(source.raw);
   const receipt = record(unidentified?.player) && unidentified.player.gongfaMigration;
-  const fingerprint = record(receipt) && receipt.id === GONGFA_MIGRATION_ID &&
-    typeof receipt.sourceSnapshotHash === 'string' && /^local:[0-9a-f]{8}$/.test(receipt.sourceSnapshotHash)
-    ? receipt.sourceSnapshotHash : undefined;
   const candidates: LocalSaveIdentity[] = [];
   for (const origin of storageLayers(slots)) {
     const storage = origin === localStorage ? 'localStorage' : 'indexedDB';
@@ -694,23 +716,10 @@ function recoveryPayload(source: LocalSaveIdentity, slots: SaveSlots) {
       if (raw !== null) candidates.push({ key: name, raw, storage });
     }
   }
-  const original = new Set(fingerprint ? candidates.filter(({ raw }) =>
-    fingerprint === `local:${localGongfaFingerprint(raw)}` && !!readSaveWithoutResetId(raw)) : []);
-  const originalBytes = new Set([...original].map(({ raw }) => raw));
-  let ancestor: GongfaReceipt | undefined;
-  // Replay the exact schema-6 origin from a known archive without publishing.
-  // The short fingerprint by itself cannot establish ownership of progressed copies.
-  if (originalBytes.size === 1) {
-    const [entry] = original;
-    if (readSaveWithoutResetId(entry.raw)?.schemaVersion === 6) {
-      ancestor = inspectLocalSave({
-        key: LEGACY_LOCAL_SAVE_KEY, current: entry.raw, backup: null, value: entry.raw, storage: entry.storage,
-      }).save?.player.gongfaMigration;
-    }
-  }
+  const lineage = findGongfaLineage(receipt, candidates);
   const backups = candidates.filter((entry) =>
-    entry.raw === source.raw || (resetId && getLocalSaveResetId(entry.raw) === resetId) || original.has(entry) ||
-    (ancestor && provenGongfaProgress(receipt, entry, ancestor)));
+    entry.raw === source.raw || (resetId && getLocalSaveResetId(entry.raw) === resetId) ||
+    (lineage && (entry.raw === lineage.raw || provenGongfaProgress(entry, lineage))));
   return { format: 'xianxia-local-recovery-v1', source, backups };
 }
 

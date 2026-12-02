@@ -58,17 +58,18 @@ for (const width of [375, 1280])
         page.getByRole('progressbar', { name: '修炼中 · 5秒一轮' }),
       ).toBeVisible();
       await expect(page.locator('.cultivation-round-progress')).toContainText('+20 / 轮');
+      const nameSize = await page.getByRole('heading', { name: '无名散修' })
+        .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
       const styles = await page.evaluate(() => {
         const style = (selector: string) =>
           getComputedStyle(document.querySelector(selector)!);
         return {
-          name: parseFloat(style('.lobby-identity strong').fontSize),
           ui: style('.lobby-plaque span').fontFamily,
           title: style('.lobby-system h1').fontFamily,
           outline: style('.lobby-plaque').outlineStyle,
         };
       });
-      expect(styles.name).toBeGreaterThanOrEqual(20);
+      expect(nameSize).toBeGreaterThanOrEqual(20);
       expect(styles.ui).toContain('PingFang');
       expect(styles.title).toContain('Serif');
       expect(styles.outline).toBe('none');

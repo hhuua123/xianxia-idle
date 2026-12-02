@@ -245,7 +245,7 @@ for (const indexed of [false, true]) {
       await submit.press('Enter');
       await expect(banner).toBeHidden();
       await expect(outcome).toHaveText('原存档已备份，新角色已创建。');
-      await expect(page.getByRole('main', { name: '四象大厅' })).toBeFocused();
+      await expect(page.getByRole('heading', { name: '无名散修' })).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(page.getByRole('button', { name: '称号', exact: true })).toBeFocused();
       const published = await storage(page, indexed);
@@ -310,15 +310,42 @@ for (const indexed of [false, true]) {
       await page.evaluate(() => window.dispatchEvent(new Event('qa-read-repair')));
       await retry.press('Enter');
       await expect(notice).toBeHidden();
-      await expect(outcome).toHaveText('已读回原存档，接续原角色。');
+      // Web Locks can read the character before attempting its first backup.
+      // The IndexedDB read fault prevented the page from seeing an identity.
+      await expect(outcome).toHaveText(indexed ? '已读取当前本地角色。' : '已读回原存档，接续原角色。');
       expect(await region?.evaluate((node) => node.isConnected)).toBe(true);
-      await expect(page.getByRole('main', { name: '四象大厅' })).toBeFocused();
+      await expect(page.getByRole('heading', { name: '无名散修' })).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(page.getByRole('button', { name: '称号', exact: true })).toBeFocused();
       await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, resetId: 'retry-real-history' });
       await page.reload();
       await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, resetId: 'retry-real-history' });
       expect(await page.evaluate((key) => localStorage.getItem(key), legacyKey)).toBe(raw);
+    });
+
+    test('only announces resuming the original role when its reset identity matches', async ({ page }) => {
+      const savedAtMs = await installClock(page);
+      const raw = JSON.stringify({ schemaVersion: 8, player: oldR2Player, savedAtMs, devNonce: 1, pendingMs: 0, resetId: 'retry-known-role' });
+      await page.goto(origin + away);
+      await page.evaluate(({ legacyKey, raw }) => localStorage.setItem(legacyKey, raw), { legacyKey, raw });
+      await page.goto(origin);
+      await expect.poll(() => storage(page, indexed)).toMatchObject({ resetId: 'retry-known-role' });
+      await page.goto(origin + away);
+      const valid = (await storage(page, indexed)).raw!;
+      const damaged = JSON.parse(valid);
+      delete damaged.player.resources.rawOre;
+      await replacePublishedPlayer(page, indexed, JSON.stringify(damaged));
+      await page.goto(origin);
+      const outcome = page.getByRole('status', { name: '本地角色恢复结果' });
+      await expect(page.getByRole('button', { name: '导出原存档' })).toBeVisible();
+      await expect(outcome).toBeEmpty();
+      await replacePublishedPlayer(page, indexed, valid);
+      await page.getByRole('button', { name: '重试读取本地存档' }).press('Enter');
+      await expect(outcome).toHaveText('已读回原存档，接续原角色。');
+      await expect(page.getByRole('heading', { name: '无名散修' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: '称号', exact: true })).toBeFocused();
+      expect((await storage(page, indexed)).resetId).toBe('retry-known-role');
     });
 
     for (const damagedRevision of [42, Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER]) {

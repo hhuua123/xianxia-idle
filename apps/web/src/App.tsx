@@ -49,11 +49,11 @@ export default function App() {
     tab = useGameStore((s) => s.activeTab),
     setTab = useGameStore((s) => s.setActiveTab);
   const back = useRef<HTMLButtonElement>(null);
-  const lobby = useRef<HTMLElement>(null);
+  const characterTitle = useRef<HTMLHeadingElement>(null);
   const [localRecovery, setLocalRecovery] = useState('');
   useEffect(() => {
     if (problem) setLocalRecovery('');
-    else if (localRecovery) (lobby.current ?? back.current)?.focus();
+    else if (localRecovery) (characterTitle.current ?? back.current)?.focus();
   }, [problem, localRecovery]);
   const inventoryOpen = tab === 'bag';
   const journey = useGameStore((s) => s.gearJourney);
@@ -98,7 +98,7 @@ export default function App() {
       <p className="sr-only" role="status" aria-atomic="true" aria-label="本地角色恢复结果">{localRecovery}</p>
       {(message || problem) && <LocalSaveNotice message={message} problem={problem} onRecovery={setLocalRecovery} />}
       {tab === 'cultivate' ? (
-        <Lobby key={`lobby-${saveEpoch}`} recoveryRef={lobby} />
+        <Lobby key={`lobby-${saveEpoch}`} characterTitleRef={characterTitle} />
       ) : (
         <section
           className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : ''}`}

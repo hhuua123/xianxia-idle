@@ -68,7 +68,7 @@ export function SystemBar({ hidden = false }: { hidden?: boolean }) {
     </header>
   );
 }
-export function Lobby({ recoveryRef }: { recoveryRef?: Ref<HTMLElement> }) {
+export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadingElement> }) {
   const player = useGameStore((s) => s.player),
     setTab = useGameStore((s) => s.setActiveTab),
     equip = useGameStore((s) => s.equipPlayerTitle);
@@ -149,7 +149,7 @@ export function Lobby({ recoveryRef }: { recoveryRef?: Ref<HTMLElement> }) {
     setTab(id);
   };
   return (
-    <main className="lobby" aria-label="四象大厅" tabIndex={-1} ref={recoveryRef}>
+    <main className="lobby" aria-label="四象大厅">
       <div className="lobby-identity">
         <span className="lobby-title">
           {TITLES.find((t) => t.id === player.equippedTitleId)?.name}
@@ -157,7 +157,7 @@ export function Lobby({ recoveryRef }: { recoveryRef?: Ref<HTMLElement> }) {
         <span className="lobby-role">
           【{sect ? `${sect.name}·${SECT_RANKS[player.sect.rank ?? 0].name}` : '无门无派'}】
         </span>
-        <strong>无名散修</strong>
+        <h2 className="lobby-character-name" tabIndex={-1} ref={characterTitleRef}>无名散修</h2>
         <SealButton variant="ink" onClick={() => setTitlesOpen(true)}>
           称号
         </SealButton>

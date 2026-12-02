@@ -561,7 +561,7 @@ interface GameStore {
   };
   resetPlayer: (confirmed?: { source: LocalSaveIdentity; raw: string }) => RecoveryFeedback;
   readRecovery: (source: LocalSaveIdentity) => Promise<ReturnType<typeof readSaveRecovery>>;
-  retryReadLocalSave: () => Promise<boolean>;
+  retryReadLocalSave: () => Promise<'same-character' | 'current-character' | null>;
 }
 
 export const useGameStore = create<GameStore>()(
@@ -1358,13 +1358,12 @@ export const useGameStore = create<GameStore>()(
         const damaged = localSaveProblem?.damaged;
         const expectedResetId = damaged ? getLocalSaveResetId(damaged.raw) : localSaveResetId;
         const resumed = await get().refreshLocalSave(true);
-        if (session.signal.aborted || syncClient.isOnline() || get().localSaveProblem) return false;
+        if (session.signal.aborted || syncClient.isOnline() || get().localSaveProblem) return null;
         get().advanceClock(Date.now());
         if (usesIndexedLocalSave() || canWriteLocalSave()) await get().saveLocal();
         const active = get();
-        const sameCharacter = (damaged === undefined && expectedResetId === undefined) ||
-          active.localSaveResetId === expectedResetId;
-        return resumed && sameCharacter && !session.signal.aborted && !syncClient.isOnline() && !active.localSaveProblem;
+        if (!resumed || session.signal.aborted || syncClient.isOnline() || active.localSaveProblem) return null;
+        return expectedResetId && active.localSaveResetId === expectedResetId ? 'same-character' : 'current-character';
       },
       simulateOffline: (seconds) => {
         if (syncClient.isOnline()) return;

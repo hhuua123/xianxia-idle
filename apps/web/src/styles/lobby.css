@@ -95,7 +95,8 @@
   color: var(--accent-gold);
   font-size: 15px;
 }
-.lobby-identity strong {
+.lobby-character-name {
+  margin: 0;
   font-size: 21px;
   font-weight: 500;
 }
@@ -441,7 +442,7 @@
     flex-wrap: wrap;
     gap: 4px 6px;
   }
-  .lobby-identity strong {
+  .lobby-character-name {
     font-size: 17px;
   }
   .lobby-title {

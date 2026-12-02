@@ -31,7 +31,7 @@ h2,
   line-height: 1.35;
   gap: 10px;
 }
-.lobby-identity strong,
+.lobby-character-name,
 .lobby-title,
 .lobby-role {
   font-family: var(--font-ui);
@@ -160,7 +160,7 @@ h2,
     grid-row: 1;
     font-size: 20px;
   }
-  .lobby-identity strong {
+  .lobby-character-name {
     grid-column: 2;
     grid-row: 1;
     font-size: 20px;

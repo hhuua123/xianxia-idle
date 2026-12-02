@@ -76,7 +76,7 @@ export function LocalSaveNotice({ message, problem, onRecovery }: {
             const resumed = await useGameStore.getState().retryReadLocalSave();
             if (resumed) {
               setRetryResult(null);
-              onRecovery('已读回原存档，接续原角色。');
+              onRecovery(resumed === 'same-character' ? '已读回原存档，接续原角色。' : '已读取当前本地角色。');
             } else {
               const failed = useGameStore.getState().localSaveProblem;
               if (failed) setRetryResult((previous) => ({
