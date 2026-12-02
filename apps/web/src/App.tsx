@@ -92,7 +92,7 @@ export default function App() {
         </p>
       )}
       {tab === 'cultivate' ? (
-        <Lobby />
+        <Lobby key={`lobby-${saveEpoch}`} />
       ) : (
         <section
           className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : ''}`}
@@ -129,8 +129,8 @@ export default function App() {
       )}
       <OfflineReport />
       {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && tab !== 'roots' && !inventoryOpen && <DevDebugger />}
-      <FloatingTextLayer allowMeditation={tab === 'cultivate'} />
-      <BreakthroughCelebrationOverlay />
+      <FloatingTextLayer key={`floating-${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
+      <BreakthroughCelebrationOverlay key={`breakthrough-${saveEpoch}`} />
     </div>
   );
 }

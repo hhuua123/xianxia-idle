@@ -19,9 +19,9 @@ async function fixture() {
   return { db, locks, id:user!.id, service:makeService(), makeService, at:(ms:number)=>{now=ms;} };
 }
 it('配置为空默认旧经济，UTC 精确时刻显式启用',()=>{
-  expect(cultivationPolicyFromEnv({})).toEqual({effectiveAt:undefined,pauseWrites:false});
+  expect(cultivationPolicyFromEnv({})).toEqual({effectiveAt:undefined,rulesEffectiveAt:undefined,pauseWrites:false});
   expect(cultivationPolicyFromEnv({CULTIVATION_BALANCE_EFFECTIVE_AT:new Date(CUTOVER).toISOString()}))
-    .toEqual({effectiveAt:CUTOVER,pauseWrites:false});
+    .toEqual({effectiveAt:CUTOVER,rulesEffectiveAt:undefined,pauseWrites:false});
   expect(()=>cultivationPolicyFromEnv({CULTIVATION_BALANCE_EFFECTIVE_AT:'2026-02-30T00:00:00Z'})).toThrow();
 });
 it('切点前兼容旧客户端，切点以后先拒绝不兼容与旧意图，随后空同步精确迁移',async()=>{
@@ -111,4 +111,62 @@ it('V1 按冻表晋两次数值版本，保存源档；超安全整数写回和�
   expect((await f.db.getSave(f.id)).state.realm.cultivationMicro).toBe('9007199254740993');
   expect(f.db.logs).toHaveLength(1);
   expect(f.db.cultivationBackups.size).toBe(1);
+});
+
+it('第二切点要求规则能力、空同步与独立备份，先后时段共享一个收益窗口', async () => {
+  const f = await fixture();
+  const rulesAt = START + DAY + 1234;
+  const service = new SyncService(f.db,f.locks,() => now,{effectiveAt:CUTOVER,rulesEffectiveAt:rulesAt});
+  let now = CUTOVER;
+  const legacy = await f.db.getSave(f.id);
+  expect((await service.sync(f.id,request(1))).body.state.numericVersion).toBe(3);
+  const v3 = await f.db.getSave(f.id);
+  now = rulesAt + DAY;
+  expect((await service.sync(f.id,request(2))).status).toBe(426);
+  expect(await f.db.getSave(f.id)).toEqual(v3);
+  const oldIntent = await service.sync(f.id,{...request(2,[{kind:'testRoots'}]),clientCultivationRulesVersion:2});
+  expect(oldIntent).toMatchObject({status:409,body:{economicRulesVersion:2,version:2}});
+  expect(await f.db.getSave(f.id)).toEqual(v3);
+  const latest = await service.sync(f.id,{...request(2),clientCultivationRulesVersion:2});
+  expect(latest).toMatchObject({status:200,body:{economicRulesVersion:2,state:{cultivationRulesVersion:2},
+    tickSummary:{nonCultivationElapsedMs:DAY}}});
+  expect(f.db.cultivationBackups.get(f.id)?.state).toEqual(legacy.state);
+  expect(f.db.rulesBackups.get(f.id)?.state).toEqual(v3.state);
+  const newborn = await service.createInitialSave(now);
+  expect(newborn).toMatchObject({lastSyncAt:now,state:{age:16,numericVersion:3,cultivationRulesVersion:2,
+    realm:{realmId:'mortal',cultivationMicro:'0'}}});
+});
+
+it('新云籍走权威 24 分钟教学与首次入宗，测试丹药参数不改变存档', async () => {
+  const db = new MemoryStorage();
+  let now = START + DAY;
+  const service = new SyncService(db, new MemoryLock(), () => now, {
+    effectiveAt: START, rulesEffectiveAt: START + 1234,
+  });
+  const user = (await db.createUser('tutorial_route', 'fixture', await service.createInitialSave(now)))!;
+  let version = 1;
+  const act = async (action: g.ClientAction) => {
+    const result = await service.sync(user.id, {...request(version,[action]),clientCultivationRulesVersion:2});
+    if (result.status === 200) version = result.body.version;
+    return result;
+  };
+  expect((await act({kind:'testRoots'})).status).toBe(200);
+  expect((await act({kind:'testRoots'})).status).toBe(422);
+  for (const [seconds, kind, realmId, periodIndex] of [
+    [60,'realmBreakthrough','body',0], [240,'midBreakthrough','body',1],
+    [420,'midBreakthrough','body',2], [720,'realmBreakthrough','qi',0],
+  ] as const) {
+    now += seconds * 1000;
+    if (kind === 'realmBreakthrough') {
+      const before = await db.getSave(user.id);
+      expect((await act({kind,pillQuality:'normal'})).status).toBe(422);
+      expect(await db.getSave(user.id)).toEqual(before);
+    }
+    expect(await act({kind})).toMatchObject({status:200,body:{state:{
+      realm:{realmId,periodIndex,layer:1,cultivationMicro:'0'},injury:{active:false},
+    }}});
+  }
+  expect((await db.getSave(user.id)).state).toMatchObject({age:16.2,cultivationV3:{ledger:{spentMicro:'518400000'}}});
+  expect(await act({kind:'sect',command:{type:'join',sectId:'qingyun'}})).toMatchObject({status:200,
+    body:{state:{sect:{currentSectId:'qingyun'},inventory:[{itemId:'gift_sword'}]}}});
 });

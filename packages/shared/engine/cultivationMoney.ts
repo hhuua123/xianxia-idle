@@ -41,13 +41,14 @@ function validRemainder(value: CultivationRemainder | undefined): boolean {
     gcd(BigInt(value.numerator), BigInt(value.denominator)) === 1n;
 }
 
-export function validCultivationRealm(state: Pick<PlayerState, 'realm'>): boolean {
+export function validCultivationRealm(state: Pick<PlayerState, 'realm' | 'cultivationRulesVersion'>): boolean {
   if (!state.realm) return false;
   try {
     const cfg = getRealmConfig(state.realm.realmId);
+    const teaching = state.cultivationRulesVersion === 2 && (cfg.id === 'mortal' || cfg.id === 'body');
     return Number.isInteger(state.realm.periodIndex) && state.realm.periodIndex >= 0 &&
       state.realm.periodIndex < cfg.periodNames.length && Number.isInteger(state.realm.layer) &&
-      state.realm.layer > 0 && state.realm.layer <= cfg.layersPerPeriod;
+      state.realm.layer > 0 && state.realm.layer <= (teaching ? 1 : cfg.layersPerPeriod);
   } catch {
     return false;
   }
@@ -74,6 +75,27 @@ export function validCultivationV3(state: PlayerState): boolean {
       !isCultivationAmount(v.migration.work) || !Number.isInteger(v.migration.phaseMs) ||
       v.migration.phaseMs < 0 || v.migration.phaseMs >= CULTIVATION_ROUND_MS ||
       !validRemainder(v.migration.initialRemainder)) return false;
-  return BigInt(openingMicro) + BigInt(naturalMicro) - BigInt(spentMicro) - BigInt(lostMicro) ===
+  const rules = state.cultivationRulesVersion;
+  const credit = v.ledger.rebalanceCreditMicro ?? '0';
+  const debit = v.ledger.rebalanceDebitMicro ?? '0';
+  const migration = v.rulesMigration;
+  if (rules === 2) {
+    if (!migration || migration.fromRulesVersion !== 1 || migration.targetRulesVersion !== 2 ||
+        !Number.isSafeInteger(migration.effectiveAt) || migration.effectiveAt < v.migration.effectiveAt ||
+        !isCultivationAmount(credit) || !isCultivationAmount(debit) ||
+        !validRemainder(migration.oldRemainder) || !validRemainder(migration.newRemainder) ||
+        !validCultivationRealm({realm: migration.fromRealm}) ||
+        !validCultivationRealm({realm: migration.toRealm, cultivationRulesVersion: 2}) ||
+        ![migration.fromRealm.cultivationMicro, migration.toRealm.cultivationMicro,
+          migration.oldCostPoints, migration.newCostPoints, migration.work].every(isCultivationAmount) ||
+        migration.oldCostPoints === '0' || migration.newCostPoints === '0' ||
+        !Number.isInteger(migration.phaseMs) || migration.phaseMs < 0 ||
+        migration.phaseMs >= CULTIVATION_ROUND_MS || (migration.phaseMs === 0 && migration.work !== '0') ||
+        BigInt(credit) - BigInt(debit) !==
+          BigInt(migration.toRealm.cultivationMicro) - BigInt(migration.fromRealm.cultivationMicro))
+      return false;
+  } else if ((rules !== undefined && rules !== 1) || migration !== undefined ||
+      v.ledger.rebalanceCreditMicro !== undefined || v.ledger.rebalanceDebitMicro !== undefined) return false;
+  return BigInt(credit) - BigInt(debit) + BigInt(openingMicro) + BigInt(naturalMicro) - BigInt(spentMicro) - BigInt(lostMicro) ===
     BigInt(state.realm.cultivationMicro);
 }

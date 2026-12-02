@@ -238,6 +238,13 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     ...(state.cultivationV3 ? { cultivationV3: {
       ...state.cultivationV3, ledger: {...state.cultivationV3.ledger},
       remainder: {...state.cultivationV3.remainder},
+      ...(state.cultivationV3.rulesMigration ? {rulesMigration: {
+        ...state.cultivationV3.rulesMigration,
+        fromRealm: {...state.cultivationV3.rulesMigration.fromRealm},
+        toRealm: {...state.cultivationV3.rulesMigration.toRealm},
+        oldRemainder: {...state.cultivationV3.rulesMigration.oldRemainder},
+        newRemainder: {...state.cultivationV3.rulesMigration.newRemainder},
+      }} : {}),
       migration: {...state.cultivationV3.migration,
         initialRemainder: {...state.cultivationV3.migration.initialRemainder},
         cultivationBuff: state.cultivationV3.migration.cultivationBuff

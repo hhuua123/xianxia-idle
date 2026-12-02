@@ -26,7 +26,9 @@ export function cultivationRewardMicro(
 }
 /** Pure, idempotent JSON migration. Never reinterpret a current-version balance. */
 export function migrateNumericState(state: PlayerState): PlayerState {
-  if (state.numericVersion === 2 || state.numericVersion === 3) return state;
+  if (state.numericVersion === 3) return state;
+  if (state.cultivationRulesVersion !== undefined) throw new Error('Unexpected cultivation rules version');
+  if (state.numericVersion === 2) return state;
   if (state.numericVersion !== undefined && (state.numericVersion as number) !== 1)
     throw new Error('Unknown numeric version');
   if (
@@ -62,6 +64,7 @@ export function validNumericState(state: PlayerState) {
     state.resources.spiritStone >= 0 &&
     state.resources.spiritStone % RESOURCE_MICROS_PER_UNIT === 0 &&
     (state.numericVersion === 3 ? validCultivationV3(state) : state.numericVersion === 2 &&
+    state.cultivationRulesVersion === undefined &&
     validCultivationRealm(state) &&
     typeof state.realm.cultivationMicro === 'number' &&
     Number.isSafeInteger(state.realm.cultivationMicro) &&

@@ -330,10 +330,7 @@ export function DevDebugger() {
           <SealButton
             variant="ink"
             className="w-full"
-            onClick={() => {
-              store.resetPlayer();
-              setNotice('存档已重置');
-            }}
+            onClick={() => setNotice(store.resetPlayer().message)}
           >
             一键重置存档
           </SealButton>

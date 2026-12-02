@@ -137,3 +137,10 @@ xianxia-idle/
 3. **纯函数隔离**：`packages/shared/engine/` 下所有函数必须是**无副作用纯函数**（输入 state + params，输出新 state + events），严禁引入 `window`、`document`、`Math.random()` 或任何 Node 原生模块。
 4. **单次任务边界**：每次只按总指挥 GPT 派发的单个 Milestone/Ticket 修改对应目录文件，严禁顺手重构无关模块或擅自修改 `docs/` 规范。
 5. **测试先行**：`packages/shared/engine/` 每新增一个计算模块，必须同步提交 Vitest 单元测试并全部通过。
+
+
+### 修为成长规则 2
+
+金额继续使用 numericVersion 3。旧 V3 存档缺 cultivationRulesVersion 时使用历史成长规则 1。服务端独立持久登记数值切点 T0 与成长切点 T1，要求 T1 不早于 T0。跨切点先按各自规则结清时间，再按精确余额及阶段内已付费用折合。两个迁移备份按目标分别以玩家 CAS 事务提交，非修为结算共享一次首 24 小时窗口。
+
+客户端声明 clientNumericVersion 3 和 clientCultivationRulesVersion 2。成长切点后不兼容客户端收到 426，旧报价队列隔离并先空同步。生产切点配置留空不会提前启用，已登记切点由数据库继续保持。七类新修为来源处于设计阶段，见 [修为数值规范 V1.2](cultivation_balance_v1.md)。

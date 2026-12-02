@@ -8,6 +8,7 @@ import {
   TRIBULATION,
   getBreakthroughStatus,
   getCultivationProgress,
+  getCultivationTutorial,
   getRealmConfig,
 } from '@xianxia/shared';
 import { EncounterEntry, LongevityControl } from '../components/LocalLoop';
@@ -30,6 +31,7 @@ import {
 
 export function CultivationScene() {
   const player = useGameStore((s) => s.player);
+  const setActiveTab = useGameStore((s) => s.setActiveTab);
   const testRoots = useGameStore((s) => s.testRoots);
   const midBreakthrough = useGameStore((s) => s.midBreakthrough);
   const realmBreakthrough = useGameStore((s) => s.realmBreakthrough);
@@ -46,6 +48,7 @@ export function CultivationScene() {
   const submitted = useRef(false);
 
   const realm = getRealmConfig(player.realm.realmId);
+  const tutorial = getCultivationTutorial(player);
   const status = getBreakthroughStatus(player);
   const progress = player.numericVersion === 3 ? getCultivationProgress(player) : null;
   const breakthroughCost = progress?.nextCostMicro ?? null;
@@ -130,6 +133,14 @@ export function CultivationScene() {
       </div>
       <div className="scene-controls space-y-3">
         <CultivationRoundBar player={player} />
+        {tutorial && breakthroughCost && (
+          <p className="cultivation-base-rate" title={exactCultivationMicro(breakthroughCost)}>
+            本阶段需 {formatCultivationMicro(breakthroughCost)} 修为 · 手动确认必成
+          </p>
+        )}
+        {player.cultivationRulesVersion === 2 && progress?.index === 0 && !player.sect.currentSectId && (
+          <SealButton variant="jade" onClick={() => setActiveTab('sect')}>初入练气 · 前往选宗</SealButton>
+        )}
         {player.realm.realmId === 'mortal' && untested && (
           <SealButton
             variant="jade"
@@ -155,30 +166,22 @@ export function CultivationScene() {
                 if (!result.ok || result.pending) setToast(result.message);
               }}
             >
-              破境 · {realm.periodNames[player.realm.periodIndex]} →{' '}
-              {realm.periodNames[player.realm.periodIndex + 1]}
+              {tutorial?.label ?? `破境 · ${realm.periodNames[player.realm.periodIndex]} → ${realm.periodNames[player.realm.periodIndex + 1]}`}
             </SealButton>
           )}
 
-        {status.ready && status.kind === 'realm-instant' && !untested && (
-          <>
-            <SealButton
-              variant="jade"
-              className="w-full"
-              disabled={untested}
-              onClick={() => {
-                const result = realmBreakthrough();
-                if (!result.ok) setToast(result.message);
-              }}
-            >
-              {untested ? '引气入体（须先测灵根）' : '引气入体 · 拜入修行'}
-            </SealButton>
-            {untested && (
-              <p className="text-center text-xs text-[var(--text-secondary)]">
-                天机未测，灵根未明——请先点击上方「测灵根 · 窥探天机」。
-              </p>
-            )}
-          </>
+        {status.ready && status.kind === 'realm-instant' &&
+          !(player.realm.realmId === 'mortal' && untested) && (
+          <SealButton
+            variant="jade"
+            className="w-full"
+            onClick={() => {
+              const result = realmBreakthrough();
+              if (!result.ok || result.pending) setToast(result.message);
+            }}
+          >
+            {tutorial?.label ?? '引气入体 · 拜入修行'}
+          </SealButton>
         )}
 
         {status.ready && status.kind === 'realm-tribulation' && (

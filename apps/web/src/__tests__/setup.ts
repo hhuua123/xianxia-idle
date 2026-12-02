@@ -7,6 +7,10 @@
 const memory = new Map<string, string>();
 
 const localStorageMock = {
+  get length() {
+    return memory.size;
+  },
+  key: (index: number) => Array.from(memory.keys())[index] ?? null,
   getItem: (key: string) => memory.get(key) ?? null,
   setItem: (key: string, value: string) => {
     memory.set(key, value);

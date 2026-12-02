@@ -2,10 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createInitialPlayerState,
   applyTimeTick,
+  joinSect,
   unitsToMicros,
   LONGEVITY_PILLS,
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
+import { SESSION_KEY, syncClient } from '../services/syncClient';
 import {
   readLocalSave,
   writeLocalSave,
@@ -30,6 +32,7 @@ describe('本地闭环', () => {
       savedAtMs: now - 7200000,
       pendingMs: 0,
       devNonce: 1,
+      resetId: useGameStore.getState().localSaveResetId,
     });
     useGameStore.getState().initialize();
     const state = useGameStore.getState();
@@ -124,6 +127,65 @@ describe('本地闭环', () => {
     expect(useGameStore.getState().storageMessage).toContain('保存失败');
     expect(useGameStore.getState().player.caveServants.farm).toBe(4);
     spy.mockRestore();
+  });
+  it('持久化重置成功后，持旧重置标识的标签页无法重新写入旧门派', () => {
+    const before = useGameStore.getState();
+    const player = createInitialPlayerState();
+    player.realm.realmId = 'qi';
+    const joined = joinSect(player, 'qingyun');
+    expect(joined.ok).toBe(true);
+    useGameStore.setState({ player: joined.nextState, devNonce: 27, pendingMs: 400 });
+    useGameStore.getState().saveLocal();
+    const oldSave = readLocalSave().save!;
+    localStorage.setItem(`${LOCAL_SAVE_KEY}-pre-v2`, JSON.stringify(oldSave));
+    localStorage.setItem(SESSION_KEY, '保留在线会话');
+    expect(useGameStore.getState().resetPlayer().ok).toBe(true);
+    const reset = readLocalSave().save!;
+    expect(reset.resetId).not.toBe(before.localSaveResetId);
+    expect(reset.player).toEqual(createInitialPlayerState());
+    expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v2`)).toBeNull();
+    expect(localStorage.getItem(SESSION_KEY)).toBe('保留在线会话');
+
+    useGameStore.setState({ player: oldSave.player, localSaveResetId: oldSave.resetId });
+    useGameStore.getState().saveLocal();
+    const current = useGameStore.getState();
+    expect(current.localSaveResetId).toBe(reset.resetId);
+    expect(current.player.sect).toEqual(createInitialPlayerState().sect);
+    expect(current.player.inventory).toEqual([]);
+    expect(current.devNonce).toBe(1);
+    expect(current.pendingMs).toBe(0);
+    expect(readLocalSave().save?.player).toEqual(current.player);
+  });
+  it('重置写盘失败或处于在线模式时保留原存档与进度', () => {
+    useGameStore.getState().debugSectStart();
+    useGameStore.getState().sectAction({ type: 'join', sectId: 'qingyun' });
+    const before = useGameStore.getState().player;
+    const raw = localStorage.getItem(LOCAL_SAVE_KEY);
+    const write = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+    expect(useGameStore.getState().resetPlayer()).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('重置失败'),
+    });
+    write.mockRestore();
+    vi.spyOn(syncClient, 'isOnline').mockReturnValue(true);
+    expect(useGameStore.getState().resetPlayer().ok).toBe(false);
+    expect(useGameStore.getState().player).toBe(before);
+    expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+  });
+  it('从在线角色退出且没有本地存档时，新建凡人而不保存在线进度', () => {
+    const onlinePlayer = createInitialPlayerState();
+    onlinePlayer.realm.realmId = 'qi';
+    const joined = joinSect(onlinePlayer, 'qingyun');
+    expect(joined.ok).toBe(true);
+    localStorage.removeItem(LOCAL_SAVE_KEY);
+    useGameStore.setState({ player: joined.nextState, booted: false, devNonce: 19 });
+    useGameStore.getState().initialize();
+    expect(readLocalSave().save).toMatchObject({
+      devNonce: 1,
+      player: { realm: { realmId: 'mortal' }, sect: { currentSectId: null }, inventory: [] },
+    });
   });
 });
 it('T4.3旧档补齐身份字段，声望迁移后刷新保留10倍蓄积与称号', () => {

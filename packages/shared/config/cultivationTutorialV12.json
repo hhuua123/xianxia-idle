@@ -1,0 +1,38 @@
+[
+  {
+    "realmId": "mortal",
+    "periodIndex": 0,
+    "basePerRoundPoints": "20",
+    "nextCostPoints": "240",
+    "combatBaseFactor": "1.18",
+    "requiresSpiritRootsTest": true,
+    "label": "踏入锻体"
+  },
+  {
+    "realmId": "body",
+    "periodIndex": 0,
+    "basePerRoundPoints": "25",
+    "nextCostPoints": "1200",
+    "combatBaseFactor": "1.18",
+    "requiresSpiritRootsTest": false,
+    "label": "突破至锻体中期"
+  },
+  {
+    "realmId": "body",
+    "periodIndex": 1,
+    "basePerRoundPoints": "30",
+    "nextCostPoints": "2520",
+    "combatBaseFactor": "1.30",
+    "requiresSpiritRootsTest": false,
+    "label": "突破至锻体后期"
+  },
+  {
+    "realmId": "body",
+    "periodIndex": 2,
+    "basePerRoundPoints": "35",
+    "nextCostPoints": "5040",
+    "combatBaseFactor": "1.42",
+    "requiresSpiritRootsTest": false,
+    "label": "引气入体 · 踏入练气"
+  }
+]

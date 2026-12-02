@@ -14,11 +14,12 @@ export class MemoryStorage implements Storage {
   logs: Audit[] = [];
   snapshots: SaveRecord[] = [];
   cultivationBackups = new Map<string, CultivationBackup>();
-  private activatedCultivationAt: number | null = null;
-  async cultivationEffectiveAt(proposedAt?: number) {
-    if (this.activatedCultivationAt === null && proposedAt !== undefined)
-      this.activatedCultivationAt = proposedAt;
-    return this.activatedCultivationAt;
+  rulesBackups = new Map<string, CultivationBackup>();
+  private activatedCultivationAt = new Map<number, number>();
+  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 = 3) {
+    if (!this.activatedCultivationAt.has(id) && proposedAt !== undefined)
+      this.activatedCultivationAt.set(id, proposedAt);
+    return this.activatedCultivationAt.get(id) ?? null;
   }
   async createUser(
     username: string,
@@ -48,12 +49,15 @@ export class MemoryStorage implements Storage {
     logs: Audit[],
     snapshotReason: string | null,
     cultivationBackup?: CultivationBackup,
+    rulesBackup?: CultivationBackup,
   ) {
     if (this.saves.get(save.userId)?.version !== expectedVersion) return false;
+    if (rulesBackup && this.rulesBackups.has(save.userId)) throw new Error('Duplicate cultivation rules migration');
     if (cultivationBackup) {
       if (this.cultivationBackups.has(save.userId)) throw new Error('Duplicate cultivation migration');
       this.cultivationBackups.set(save.userId, structuredClone(cultivationBackup));
     }
+    if (rulesBackup) this.rulesBackups.set(save.userId, structuredClone(rulesBackup));
     this.saves.set(save.userId, structuredClone(save));
     this.logs.push(...structuredClone(logs));
     if (snapshotReason) this.snapshots.push(structuredClone(save));

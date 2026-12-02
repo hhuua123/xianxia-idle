@@ -3,6 +3,7 @@ import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema,
   CULTIVATION_NUMERIC_VERSION,
+  CULTIVATION_RULES_VERSION,
   migrateNumericState,
   validNumericState,
   requiresImmediateSync,
@@ -31,6 +32,7 @@ export interface Session {
   /** 401/403后持久暂停自动请求，重新登录成功才清除。兼容旧会话缺省false。 */
   needsReauth?: boolean;
   clientNumericVersion?: number;
+  clientCultivationRulesVersion?: number;
   needsUpdate?: boolean;
 }
 interface Ports {
@@ -230,15 +232,18 @@ export class SyncClient {
         (s.needsReauth !== undefined && typeof s.needsReauth !== 'boolean') ||
         (s.needsUpdate !== undefined && typeof s.needsUpdate !== 'boolean') ||
         (s.clientNumericVersion !== undefined && !Number.isSafeInteger(s.clientNumericVersion)) ||
+        (s.clientCultivationRulesVersion !== undefined && !Number.isSafeInteger(s.clientCultivationRulesVersion)) ||
         !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success)
       )
         throw new Error('bad session');
-      const oldClient = s.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION;
+      const oldClient = s.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
+        s.clientCultivationRulesVersion !== CULTIVATION_RULES_VERSION;
       const isolated = oldClient && this.quarantine(s);
       if (isolated) s.pendingActions = [];
       if (oldClient) s.needsUpdate = false;
       if (s.state) s.state = decodeSyncState(s.state);
       s.clientNumericVersion = CULTIVATION_NUMERIC_VERSION;
+      s.clientCultivationRulesVersion = CULTIVATION_RULES_VERSION;
       this.session = s;
       if (oldClient) this.persist();
       this.notify({
@@ -283,6 +288,7 @@ export class SyncClient {
         needsReauth: false,
         needsUpdate: previous && previous.user.id === data.user.id ? previous.needsUpdate : false,
         clientNumericVersion: CULTIVATION_NUMERIC_VERSION,
+        clientCultivationRulesVersion: CULTIVATION_RULES_VERSION,
       };
       try {
         this.persist();
@@ -432,7 +438,7 @@ export class SyncClient {
             Authorization: `Bearer ${session.token}`,
           },
           signal: AbortSignal.timeout(20000),
-          body: JSON.stringify({ baseVersion, actions: sent, clientNumericVersion:CULTIVATION_NUMERIC_VERSION }),
+          body: JSON.stringify({ baseVersion, actions: sent, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
         });
         if (!isCurrent()) return;
         if (r.status === 426) {
@@ -471,16 +477,22 @@ export class SyncClient {
             (!Number.isInteger(data.pendingMs) || data.pendingMs < 0 || data.pendingMs >= 1000))
         )
           throw new Error('服务回执异常，操作已保留');
-        if ((data.economicVersion !== undefined && ![2,3].includes(data.economicVersion)) ||
+        if ((data.economicRulesVersion !== undefined && data.economicRulesVersion !== CULTIVATION_RULES_VERSION) ||
+            (data.state.cultivationRulesVersion !== undefined && ![1,2].includes(data.state.cultivationRulesVersion)) ||
+            (session.state?.cultivationRulesVersion === 2 && data.state.cultivationRulesVersion !== 2) ||
+            (data.economicVersion !== undefined && ![2,3].includes(data.economicVersion)) ||
             (data.state.numericVersion !== undefined && ![1,2,3].includes(data.state.numericVersion)) ||
             (session.state?.numericVersion === 3 && data.state.numericVersion !== 3)) {
           this.holdForUpdate();
           return;
         }
         const decoded = decodeSyncState(data.state);
-        const awaitingMigration = data.economicVersion === 3 && decoded.numericVersion !== 3;
-        const oldEconomyIntent = data.economicVersion === 3 &&
-          session.state?.numericVersion !== 3 && sent.length > 0;
+        const rulesActive = data.economicRulesVersion === 2 || decoded.cultivationRulesVersion === 2;
+        const awaitingMigration = (data.economicVersion === 3 && decoded.numericVersion !== 3) ||
+          (rulesActive && decoded.cultivationRulesVersion !== 2);
+        const oldEconomyIntent = sent.length > 0 &&
+          ((data.economicVersion === 3 && session.state?.numericVersion !== 3) ||
+           (rulesActive && session.state?.cultivationRulesVersion !== 2));
         if (oldEconomyIntent) this.quarantine(session);
         refreshAfterCutover = awaitingMigration && allowUpgradeRefresh && r.status === 409;
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;

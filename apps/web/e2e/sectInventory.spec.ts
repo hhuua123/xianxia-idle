@@ -10,6 +10,7 @@ const {
   createInitialPlayerState,
   advanceSectDay,
   joinSect,
+  startSectDuty,
   addItem,
   getInventoryPillCounts,
   getRealmConfig,
@@ -56,6 +57,66 @@ async function saved(page: Page): Promise<PlayerState> {
 }
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true });
+
+test('天道调试器重置门派进度、会话选择和旧标签页存档', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const player = startSectDuty(joinSect(ready(), 'qingyun').nextState, 'patrol').nextState;
+  player.sect.contribution = 100;
+  player.sect.sectRelations.badao = 'hostile';
+  await seed(page, player);
+  await page.goto('/');
+  await toggleTheme(page);
+  await navigateTo(page, '宗门');
+  await expect(page.getByRole('region', { name: '挂机差事' })).toContainText('巡山护阵');
+  const buildings = page.getByRole('navigation', { name: '宗门建筑' });
+  await buildings.getByRole('button', { name: '藏书阁' }).click();
+  await expect(buildings.getByRole('button', { name: '藏书阁' })).toHaveAttribute('aria-pressed', 'true');
+  const migrationBackups = () => page.evaluate(() =>
+    Object.keys(localStorage).filter((key) => key.startsWith('xianxia-local-save-v1-pre-')),
+  );
+  expect(await migrationBackups()).toContain('xianxia-local-save-v1-pre-v5');
+
+  const staleTab = await context.newPage();
+  await staleTab.goto('/');
+  await expect(staleTab.locator('.sect-manor-banner')).toContainText('青云剑宗');
+  await page.bringToFront();
+  await button(page, '天道调试器').click();
+  await button(page, '一键重置存档').click();
+  await expect(page.getByRole('status')).toContainText('本地存档已重置，已返回大厅。');
+  await expect(page.getByRole('main', { name: '四象大厅' })).toContainText('无门无派');
+
+  await staleTab.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await expect(staleTab.getByRole('main', { name: '四象大厅' })).toContainText('无门无派');
+  await staleTab.close();
+  await page.reload();
+  await expect(page.getByRole('main', { name: '四象大厅' })).toContainText('无门无派');
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  expect(await migrationBackups()).toEqual([]);
+  const fresh = await saved(page);
+  expect(fresh.realm.realmId).toBe('mortal');
+  expect(fresh.sect).toMatchObject({
+    currentSectId: null,
+    rank: null,
+    contribution: 0,
+    activeDuty: null,
+    dutyHistory: [],
+    welcomeGiftClaimed: [],
+    manuals: {},
+    sectRelations: { qingyun: 'neutral', badao: 'neutral' },
+  });
+  expect(fresh.inventory).toEqual([]);
+  expect(fresh.resources.spiritStone).toBe(0);
+
+  await navigateTo(page, '宗门');
+  await expect(button(page, '拜入青云剑宗')).toBeDisabled();
+  await button(page, '天道调试器').click();
+  await button(page, '快速升至练气初期 / 发放测试灵石').click();
+  await button(page, '收起调试器').click();
+  await button(page, '拜入青云剑宗').click();
+  await expect(buildings.getByRole('button', { name: '宗门大殿' })).toHaveAttribute('aria-pressed', 'true');
+  expect((await saved(page)).inventory).toMatchObject([{ itemId: 'gift_sword', quantity: 1 }]);
+});
+
 for (const width of [375, 1280]) {
   test(`拜师与新手纳戒锁定、出售、刷新闭环 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

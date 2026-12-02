@@ -287,6 +287,45 @@ async function main() {
     assert.ok(Math.abs(loggedRoll-wireRoll)<=Number.EPSILON);
     console.log('PASS PostgreSQL cultivation latch, atomic backup and exact JSONB / audit roundtrip');
 
+    const oldRules = await storage.getSave(player.id);
+    const rulesAt = cutover + 1234;
+    const rules = new SyncService(storage, locks, () => now, {rulesEffectiveAt:rulesAt});
+    now = rulesAt;
+    const oldRequest = {baseVersion:oldRules.version,clientNumericVersion:3,actions:[]};
+    const newRequest = {...oldRequest,clientCultivationRulesVersion:2};
+    assert.equal((await rules.sync(player.id,oldRequest)).status,426);
+    assert.deepEqual(await storage.getSave(player.id),oldRules);
+    await db.$executeRawUnsafe(
+      'CREATE TRIGGER fail_rules_snapshot BEFORE INSERT ON "cultivation_rules_migrations" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()',
+    );
+    try {
+      await assert.rejects(() => rules.sync(player.id,newRequest));
+      assert.deepEqual(await storage.getSave(player.id),oldRules);
+      assert.equal(await db.cultivationRulesMigration.count({where:{userId:player.id}}),0);
+    } finally {
+      await db.$executeRawUnsafe('DROP TRIGGER fail_rules_snapshot ON "cultivation_rules_migrations"');
+    }
+    const attempted = await Promise.all(Array.from({length:16},()=>rules.sync(player.id,newRequest)));
+    assert.equal(attempted.filter((receipt)=>receipt.status===200).length,1);
+    const afterRules = await storage.getSave(player.id);
+    assert.equal(afterRules.state.cultivationRulesVersion,2);
+    assert.ok(g.validNumericState(afterRules.state));
+    assert.equal(afterRules.lastSyncAt,rulesAt);
+    const rulesRecord = await db.cultivationRulesMigration.findUniqueOrThrow({
+      where:{userId_targetRulesVersion:{userId:player.id,targetRulesVersion:2}},
+    });
+    assert.equal(rulesRecord.migratedVersion,afterRules.version);
+    assert.deepEqual((rulesRecord.backupJson as unknown as {state:g.PlayerState}).state,oldRules.state);
+    assert.deepEqual(await db.cultivationMigration.findUniqueOrThrow({where:{userId:player.id}}),recorded);
+    const stickyRules = new SyncService(storage,locks,()=>now);
+    assert.equal((await stickyRules.sync(player.id,{...oldRequest,baseVersion:afterRules.version})).status,426);
+    const nextBirth = await stickyRules.createInitialSave(now+12345);
+    assert.equal(nextBirth.state.cultivationRulesVersion,2);
+    assert.equal(nextBirth.state.realm.cultivationMicro,'0');
+    assert.equal(nextBirth.lastSyncAt, now+12345);
+    assert.equal(nextBirth.state.age,16);
+    console.log('PASS PostgreSQL rules-2 latch, old protocol rejection, 16 competing requests, rollback and separate backups');
+
   } finally {
     await app.close();
     await db.$disconnect();

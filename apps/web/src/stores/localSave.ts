@@ -42,16 +42,38 @@ import {
   type PlayerState,
 } from '@xianxia/shared';
 export const LOCAL_SAVE_KEY = 'xianxia-local-save-v1';
+export const LOCAL_SAVE_REPLACED = '本地存档已在另一标签页重置。';
+export const SECT_DESK_STORAGE_PREFIX = 'xianxia-sect-desk:';
 export interface LocalSave {
   player: PlayerState;
   savedAtMs: number;
   pendingMs: number;
   devNonce: number;
+  /** Changes on explicit reset so an older tab cannot save over the new character. */
+  resetId?: string;
   /** 旧入口兼容的只读投影；schema7持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
 }
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
+export function getLocalSaveResetId(value: string | null): string | undefined {
+  if (!value) return undefined;
+  try {
+    const raw: unknown = JSON.parse(value);
+    return record(raw) && typeof raw.resetId === 'string' ? raw.resetId : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function clearSectDeskSelections() {
+  try {
+    for (const id of SECT_IDS) sessionStorage.removeItem(`${SECT_DESK_STORAGE_PREFIX}${id}`);
+  } catch {
+    // Session preferences are optional even when player storage is available.
+  }
+}
+
 const integer = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
 function matchesTemplate(v: unknown, sample: unknown): boolean {
   if (sample === null) return v === null;
@@ -206,7 +228,10 @@ let preserveUnreadableSave = false;
 export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave; error?: string } {
   try {
     const value = localStorage.getItem(LOCAL_SAVE_KEY);
-    if (!value) return {};
+    if (!value) {
+      preserveUnreadableSave = false;
+      return {};
+    }
     let raw: unknown = JSON.parse(value);
     const originalPlayer = record(raw) && record(raw.player) ? raw.player : null;
     const originalV1 = originalPlayer &&
@@ -466,6 +491,7 @@ export function readLocalSave(preserveV1ForCutover = false): { save?: LocalSave;
         savedAtMs: raw.savedAtMs,
         pendingMs: raw.pendingMs,
         devNonce: raw.devNonce,
+        ...(typeof raw.resetId === 'string' ? { resetId: raw.resetId } : {}),
         pills: getInventoryPillCounts(player),
       },
     };
@@ -480,16 +506,51 @@ export function allowSaveReset() {
   preserveUnreadableSave = false;
 }
 export function writeLocalSave(save: LocalSave): string | null {
-  if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
+  return persistLocalSave(save, false);
+}
+
+export function replaceLocalSave(save: LocalSave & { resetId: string }) {
+  const error = persistLocalSave(save, true);
+  if (error) return { ok: false as const, error };
+  allowSaveReset();
+  return { ok: true as const, warning: clearLocalSaveBackups() };
+}
+
+function clearLocalSaveBackups(): string | null {
   try {
+    for (let index = localStorage.length - 1; index >= 0; index--) {
+      const key = localStorage.key(index);
+      if (key?.startsWith(`${LOCAL_SAVE_KEY}-pre-`)) localStorage.removeItem(key);
+    }
+    return null;
+  } catch {
+    return '本地角色已重置，部分旧存档备份未能清除。';
+  }
+}
+
+function persistLocalSave(save: LocalSave, replacing: boolean): string | null {
+  try {
+    const prior = localStorage.getItem(LOCAL_SAVE_KEY);
+    if (!replacing) {
+      const currentResetId = getLocalSaveResetId(prior);
+      if (currentResetId !== undefined && currentResetId !== save.resetId)
+        return LOCAL_SAVE_REPLACED;
+      if (preserveUnreadableSave) return '原存档无法读取，自动保存已暂停；重置存档可恢复。';
+    }
     const { pills: _legacyProjection, ...persisted } = save;
     const isV3 = save.player.numericVersion === 3;
     if (isV3) {
       if (!validNumericState(save.player) || save.pendingMs !== 0) throw new Error('Invalid cultivation save');
-      const prior = localStorage.getItem(LOCAL_SAVE_KEY);
       const backupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-v3`;
-      if (prior && !localStorage.getItem(backupKey) && JSON.parse(prior).player?.numericVersion !== 3)
-        localStorage.setItem(backupKey, prior);
+      if (!replacing && prior) {
+        const previous = JSON.parse(prior).player;
+        if (previous?.numericVersion !== 3 && !localStorage.getItem(backupKey))
+          localStorage.setItem(backupKey, prior);
+        const rulesBackupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-rules-v2`;
+        if (save.player.cultivationRulesVersion === 2 && previous?.cultivationRulesVersion !== 2 &&
+            !localStorage.getItem(rulesBackupKey))
+          localStorage.setItem(rulesBackupKey, prior);
+      }
     }
     localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ schemaVersion: isV3 ? 8 : 7, ...persisted }));
     return null;

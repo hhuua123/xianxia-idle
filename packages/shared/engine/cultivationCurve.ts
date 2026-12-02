@@ -1,4 +1,6 @@
 import curve from '../config/cultivationCurve.json';
+import curveV12 from '../config/cultivationCurveV12.json';
+import tutorialV12 from '../config/cultivationTutorialV12.json';
 import { getLegacyRealmConfig } from './config';
 import { isCultivationAmount } from './cultivationMoney';
 import type { PlayerState, RealmId } from '../types/player';
@@ -19,7 +21,8 @@ export type CultivationCurveRow = {
   balanceStatus: string;
 };
 
-export function validateCultivationCurve(raw: unknown): readonly CultivationCurveRow[] {
+export const CULTIVATION_RULES_VERSION = 2;
+export function validateCultivationCurve(raw: unknown, rules: 1 | 2 = 1): readonly CultivationCurveRow[] {
   if (!Array.isArray(raw) || raw.length !== TERMINAL_INDEX + 1)
     throw new Error('[cultivationCurve] expected every currently playable layer');
   let totalRounds = 0;
@@ -51,7 +54,7 @@ export function validateCultivationCurve(raw: unknown): readonly CultivationCurv
       throw new Error('[cultivationCurve] non-increasing curve');
     rows.push(Object.freeze({ ...row }));
   }
-  if (totalRounds !== 259200 || totalCosts !== 1031794339n)
+  if (totalRounds !== 259200 || totalCosts !== (rules === 1 ? 1031794339n : 1170544158n))
     throw new Error('[cultivationCurve] incorrect timing budget');
   if (rows[0].basePerRoundPoints !== '40' || rows[120].basePerRoundPoints !== '15000' ||
       rows[120].runtimeNextCostPoints !== '76000000' || rows[159].basePerRoundPoints !== '20631' ||
@@ -62,7 +65,16 @@ export function validateCultivationCurve(raw: unknown): readonly CultivationCurv
 
 export const CULTIVATION_CURVE = validateCultivationCurve(curve);
 
-export function getCultivationIndex(realm: Pick<PlayerState['realm'], 'realmId' | 'layer' | 'periodIndex'>) {
+export const CULTIVATION_CURVE_V12 = validateCultivationCurve(curveV12, 2);
+
+type CultivationRealm = Pick<PlayerState['realm'], 'realmId' | 'layer' | 'periodIndex'>;
+type CultivationProfileState = {realm: CultivationRealm; cultivationRulesVersion?: 1 | 2};
+export function getCultivationTutorial(state: CultivationProfileState) {
+  if (state.cultivationRulesVersion !== 2) return undefined;
+  return tutorialV12.find((row) => row.realmId === state.realm.realmId && row.periodIndex === state.realm.periodIndex);
+}
+
+export function getCultivationIndex(realm: CultivationRealm) {
   if (!Object.hasOwn(START, realm.realmId)) return null;
   const row = CULTIVATION_CURVE[START[realm.realmId as IndexedRealm] + 10 * realm.periodIndex + realm.layer - 1];
   if (!row || row.realmId !== realm.realmId || row.periodIndex !== realm.periodIndex || row.layer !== realm.layer)
@@ -70,7 +82,7 @@ export function getCultivationIndex(realm: Pick<PlayerState['realm'], 'realmId' 
   return row.n;
 }
 
-export function getCultivationLayer(realm: Pick<PlayerState['realm'], 'realmId' | 'layer' | 'periodIndex'>): {
+export function getCultivationLayer(realm: CultivationRealm, rules: 1 | 2 = 1): {
   index: number | null;
   basePerRoundPoints: string;
   nextCostPoints: string | null;
@@ -79,10 +91,16 @@ export function getCultivationLayer(realm: Pick<PlayerState['realm'], 'realmId' 
   manual: 'period' | 'realm' | null;
 } {
   const index = getCultivationIndex(realm);
+  const tutorial = getCultivationTutorial({ realm, cultivationRulesVersion: rules });
   const config = getLegacyRealmConfig(realm.realmId as RealmId);
+  if (tutorial) return {
+    index, basePerRoundPoints: tutorial.basePerRoundPoints, nextCostPoints: tutorial.nextCostPoints,
+    migrationReferenceCostPoints: tutorial.nextCostPoints, balanceStatus: 'teaching_v12',
+    manual: realm.periodIndex < config.periodNames.length - 1 ? 'period' : 'realm',
+  };
   const endOfPeriod = realm.layer === config.layersPerPeriod;
   const endOfRealm = endOfPeriod && realm.periodIndex === config.periodNames.length - 1;
-  const row = index === null ? null : CULTIVATION_CURVE[index];
+  const row = index === null ? null : (rules === 2 ? CULTIVATION_CURVE_V12 : CULTIVATION_CURVE)[index];
   return {
     index,
     basePerRoundPoints: row?.basePerRoundPoints ?? String(config.cultivationPerRound),

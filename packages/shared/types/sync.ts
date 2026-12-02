@@ -129,6 +129,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
 export type ClientAction = z.infer<typeof clientActionSchema>;
 export const CULTIVATION_NUMERIC_VERSION = 3 as const;
 export const syncRequestSchema = z.strictObject({
+  clientCultivationRulesVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   clientNumericVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   baseVersion: z
     .number()
@@ -141,6 +142,7 @@ export interface SyncResponse {
   version: number;
   serverNow: number;
   /** Active rules can differ from a legacy snapshot awaiting the first empty migration sync. */
+  economicRulesVersion?: 2;
   economicVersion?: 2 | 3;
   /** 服务端已结算时间保留的毫秒余量；旧响应缺省为0。请求不接受此字段。 */
   pendingMs?: number;

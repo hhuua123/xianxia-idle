@@ -4,12 +4,12 @@ import type { Storage, SaveRecord, Audit, CultivationBackup } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
-  async cultivationEffectiveAt(proposedAt?: number) {
+  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 = 3) {
     if (proposedAt === undefined)
-      return (await this.db.cultivationEconomy.findUnique({where:{id:3}}))?.effectiveAt.getTime() ?? null;
+      return (await this.db.cultivationEconomy.findUnique({where:{id}}))?.effectiveAt.getTime() ?? null;
     const effectiveAt = new Date(proposedAt);
-    await this.db.cultivationEconomy.createMany({data:[{id:3,effectiveAt}],skipDuplicates:true});
-    const row = await this.db.cultivationEconomy.findUniqueOrThrow({where:{id:3}});
+    await this.db.cultivationEconomy.createMany({data:[{id,effectiveAt}],skipDuplicates:true});
+    const row = await this.db.cultivationEconomy.findUniqueOrThrow({where:{id}});
     return row.effectiveAt.getTime();
   }
   async createUser(username: string, passwordHash: string, save: Omit<SaveRecord, 'userId'>) {
@@ -59,6 +59,7 @@ export class PrismaStorage implements Storage {
     logs: Audit[],
     snapshotReason: string | null,
     cultivationBackup?: CultivationBackup,
+    rulesBackup?: CultivationBackup,
   ) {
     return this.db.$transaction(
       async (tx) => {
@@ -77,6 +78,10 @@ export class PrismaStorage implements Storage {
         if (cultivationBackup)
           await tx.cultivationMigration.create({data:{
             userId:s.userId,migratedVersion:s.version,backupJson:json(cultivationBackup),
+          }});
+        if (rulesBackup)
+          await tx.cultivationRulesMigration.create({data:{
+            userId:s.userId,targetRulesVersion:2,migratedVersion:s.version,backupJson:json(rulesBackup),
           }});
         if (logs.length)
           await tx.actionLog.createMany({

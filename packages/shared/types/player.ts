@@ -194,6 +194,21 @@ export interface CultivationV3State {
     naturalMicro: string;
     spentMicro: string;
     lostMicro: string;
+    rebalanceCreditMicro?: string;
+    rebalanceDebitMicro?: string;
+  };
+  rulesMigration?: {
+    effectiveAt: number;
+    fromRulesVersion: 1;
+    targetRulesVersion: 2;
+    fromRealm: RealmProgress;
+    toRealm: RealmProgress;
+    oldCostPoints: string;
+    newCostPoints: string;
+    oldRemainder: CultivationRemainder;
+    newRemainder: CultivationRemainder;
+    phaseMs: number;
+    work: string;
   };
   migration: {
     effectiveAt: number;
@@ -213,6 +228,7 @@ export interface CultivationV3State {
 
 export interface PlayerState {
   numericVersion: 2 | 3;
+  cultivationRulesVersion?: 1 | 2;
   cultivationV3?: CultivationV3State;
   cultivationRoundProgressSec: number;
   /** Integer work numerator for the unfinished round; never spendable. */

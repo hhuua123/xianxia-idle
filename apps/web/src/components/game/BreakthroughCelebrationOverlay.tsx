@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import {
   computeCombatStats,
   getRealmConfig,
+  getCultivationTutorial,
   getRealmNodeStatus,
   getVisibleRealmNodes,
   TRIAL_CONFIG,
@@ -58,7 +59,7 @@ function Success({ event }: { event: BreakthroughPresentation }) {
     realm === TRIAL_CONFIG.portal.requiredRealm ? '大晋古阵筹备' : null,
   ].filter(Boolean);
   const tribulation =
-    event.major && !!getRealmConfig(event.before.realm.realmId).tribulation;
+    event.major && !getCultivationTutorial(event.before) && !!getRealmConfig(event.before.realm.realmId).tribulation;
   const remaining = event.after.realm.cultivationMicro;
   return (
     <>

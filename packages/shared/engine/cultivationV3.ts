@@ -103,6 +103,45 @@ export function migrateCultivationV3(input: PlayerState, effectiveAt: number, le
   };
 }
 
+/** Reprice posted progress once. Unposted work remains denominated in exact micro-units. */
+export function migrateCultivationRulesV2(state: PlayerState, effectiveAt: number): PlayerState {
+  if (state.numericVersion !== 3 || !validNumericState(state))
+    throw new Error('Invalid source cultivation state');
+  if (state.cultivationRulesVersion === 2) return state;
+  if (!Number.isSafeInteger(effectiveAt) || effectiveAt < state.cultivationV3!.migration.effectiveAt)
+    throw new Error('Invalid cultivation rules cutover');
+
+  const next = clonePlayerState(state);
+  const v3 = next.cultivationV3!;
+  const oldProfile = getCultivationLayer(state.realm, 1);
+  const teaching = oldProfile.index === null;
+  if (teaching) next.realm.layer = 1;
+  const oldCost = oldProfile.migrationReferenceCostPoints;
+  const newCost = getCultivationLayer(next.realm, 2).migrationReferenceCostPoints;
+  const oldAmount = parseCultivationAmount(state.realm.cultivationMicro);
+  const carry = BigInt(v3.remainder.denominator);
+  const layers = getLegacyRealmConfig(state.realm.realmId).layersPerPeriod;
+  const completed = teaching ? BigInt(state.realm.layer - 1) * cultivationCostMicro(oldCost) : 0n;
+  const { integer, remainder } = splitCultivationFraction(
+    ((oldAmount + completed) * carry + BigInt(v3.remainder.numerator)) * BigInt(newCost),
+    carry * BigInt(oldCost) * BigInt(teaching ? layers : 1),
+  );
+  next.realm.cultivationMicro = integer.toString();
+  next.cultivationRulesVersion = 2;
+  v3.ledger.rebalanceCreditMicro = (integer > oldAmount ? integer - oldAmount : 0n).toString();
+  v3.ledger.rebalanceDebitMicro = (integer < oldAmount ? oldAmount - integer : 0n).toString();
+  v3.rulesMigration = {
+    effectiveAt, fromRulesVersion: 1, targetRulesVersion: 2,
+    fromRealm: { ...state.realm }, toRealm: { ...next.realm },
+    oldCostPoints: oldCost, newCostPoints: newCost,
+    oldRemainder: { ...v3.remainder }, newRemainder: { ...remainder },
+    phaseMs: v3.phaseMs, work: v3.work,
+  };
+  v3.remainder = remainder;
+  if (!validNumericState(next)) throw new Error('Invalid target cultivation state');
+  return next;
+}
+
 export function cultivationCostMicro(nextCostPoints: string): bigint {
   return BigInt(nextCostPoints) * MICRO;
 }
@@ -120,7 +159,7 @@ export function debitCultivationV3(state: PlayerState, amount: bigint, loss = fa
 export function advanceCultivationLayersV3(state: PlayerState): number {
   let count = 0;
   while (true) {
-    const step = getCultivationLayer(state.realm);
+    const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
     if (step.manual || step.nextCostPoints === null) return count;
     const cost = cultivationCostMicro(step.nextCostPoints);
     if (parseCultivationAmount(state.realm.cultivationMicro) < cost) return count;
@@ -155,7 +194,7 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
   const v3 = state.cultivationV3!;
   let layers = 0;
   while (remainingMs > 0) {
-    const step = getCultivationLayer(state.realm);
+    const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
     const rateMicro = BigInt(step.basePerRoundPoints) * MICRO * penalty / 8n;
     if (v3.phaseMs !== 0 || remainingMs < CULTIVATION_ROUND_MS) {
       const slice = Math.min(remainingMs, CULTIVATION_ROUND_MS - v3.phaseMs);

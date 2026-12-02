@@ -1,3 +1,4 @@
+import { getCultivationTutorial } from './cultivationCurve';
 import { CRAFTING_CONFIG, enhancementMultiplier } from './craftingConfig';
 import type { PlayerState } from '../types/player';
 import {
@@ -25,7 +26,8 @@ type StatsResult = CombatStats & { power: number; decaying: boolean };
 
 /** 展示可采集同一路径的中间值，结算只保留原算式及运算顺序。 */
 function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, step: StatSourceStep) => void): StatsResult {
-  const growth =
+  const tutorial = getCultivationTutorial(state);
+  const growth = tutorial ? Number(tutorial.combatBaseFactor) :
     1 +
     state.realm.periodIndex * SKILL_CONFIG.periodGrowth +
     (state.realm.layer - 1) * SKILL_CONFIG.layerGrowth;

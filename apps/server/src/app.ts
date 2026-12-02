@@ -4,7 +4,7 @@ import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import { hash, compare } from 'bcryptjs';
 import { z } from 'zod';
-import { initialSave, SyncService } from './services/sync';
+import { SyncService } from './services/sync';
 import type { CultivationPolicy } from './services/cultivationPolicy';
 import type { Storage, SyncLock } from './services/storage';
 import type Redis from 'ioredis';
@@ -67,6 +67,7 @@ export async function buildApp(options: {
     ...(options.redis ? { redis: options.redis } : {}),
   });
   app.get('/health', async () => ({ status: 'ok' }));
+  const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   for (const mode of ['register', 'login'] as const)
     app.post(
       `/api/auth/${mode}`,
@@ -81,7 +82,7 @@ export async function buildApp(options: {
           user = await options.storage.createUser(
             username,
             await hash(password, 12),
-            initialSave(now()),
+            await service.createInitialSave(now()),
           );
           if (!user) return reply.code(409).send({ message: '账号不可用' });
         } else {
@@ -116,7 +117,6 @@ export async function buildApp(options: {
     const u = await options.storage.getUser((req.user as { sub: string }).sub);
     return { user: { id: u!.id, username: u!.username } };
   });
-  const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   app.post('/api/sync', { preHandler: authenticate }, async (req, reply) => {
     const r = await service.sync((req.user as { sub: string }).sub, req.body);
     return reply.code(r.status).send(r.body);

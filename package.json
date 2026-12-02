@@ -13,7 +13,10 @@
     "dev:server": "pnpm --filter @xianxia/server dev",
     "build:web": "pnpm --filter @xianxia/web build",
     "dev:mac": "pnpm --filter @xianxia/desktop dev",
-    "build:mac": "pnpm --filter @xianxia/desktop build"
+    "build:mac": "pnpm --filter @xianxia/desktop build",
+    "dev:cultivation-v12": "VITE_CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z VITE_CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm dev:web",
+    "dev:server:cultivation-v12": "CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm dev:server",
+    "test:browser:cultivation-v12": "VITE_CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z VITE_CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm --filter web test:browser cultivationV12.spec.ts"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

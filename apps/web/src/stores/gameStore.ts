@@ -80,7 +80,13 @@ import {
   type EquipmentSlot,
 } from '@xianxia/shared';
 import { SECT_RULE_LABELS } from '../lib/sectPresentation';
-import { readLocalSave, writeLocalSave, allowSaveReset } from './localSave';
+import {
+  clearSectDeskSelections,
+  LOCAL_SAVE_REPLACED,
+  readLocalSave,
+  replaceLocalSave,
+  writeLocalSave,
+} from './localSave';
 import {
   advanceSectDay,
   joinSect,
@@ -116,6 +122,10 @@ import {
   applyTimeTick,
   accumulateWholeSeconds,
   applyCultivationTime,
+  migrateCultivationV3,
+  migrateCultivationRulesV2,
+  getCultivationTutorial,
+  settleCultivationRulesCutover,
   settleCultivationCutover,
   assignServants,
   autoBalanceFood,
@@ -151,6 +161,28 @@ import {
 // A standalone install activates only for an explicitly configured build. Cloud
 // projection always follows the last server-confirmed state, never this instant.
 const localCutoverMs = Date.parse(import.meta.env.VITE_CULTIVATION_BALANCE_EFFECTIVE_AT ?? '');
+const localRulesAt = Date.parse(import.meta.env.VITE_CULTIVATION_RULES_EFFECTIVE_AT ?? '');
+const localRulesReady = (now: number, numericAt: number) =>
+  Number.isSafeInteger(localRulesAt) && localRulesAt >= numericAt && now >= localRulesAt;
+const localCutoverReady = (now: number) =>
+  Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && now >= localCutoverMs;
+function createLocalPlayer(now: number) {
+  const player = createInitialPlayerState();
+  if (!localCutoverReady(now)) return player;
+  const modern = migrateCultivationV3(player, localCutoverMs);
+  return localRulesReady(now, localCutoverMs) ? migrateCultivationRulesV2(modern, localRulesAt) : modern;
+}
+
+const initialPlayerView = {
+  activeTab: 'cultivate',
+  cultivateView: 'meditate',
+  neishiPanel: 'gear',
+  gongfaFocusId: null,
+  gearJourney: null,
+  rootJourney: null,
+  lastSummary: null,
+  offlineSummary: null,
+} as const;
 
 /** 本地占位密钥（Phase 4 由服务端私有密钥替代） */
 const DEV_KEY_LOW = 0x1a2b3c4d;
@@ -367,6 +399,7 @@ interface GameStore {
   sellInventory: (quality: ItemQuality) => ActionFeedback;
   sellEquipment: (instanceIds: readonly number[]) => ActionFeedback;
   inventorySaveEpoch: number;
+  localSaveResetId?: string;
   debugSectStart: () => void;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
@@ -378,6 +411,7 @@ interface GameStore {
   initialize: () => void;
   advanceClock: (nowMs: number) => void;
   saveLocal: () => void;
+  restoreLocalReset: () => void;
   simulateOffline: (seconds: number) => void;
   dismissOffline: () => void;
   dispatchServants: (
@@ -441,13 +475,14 @@ interface GameStore {
     feedback?: TribulationFeedback;
     message: string;
   };
-  resetPlayer: () => void;
+  resetPlayer: () => ActionFeedback;
 }
 
 export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
       player: createInitialPlayerState(),
+      ...initialPlayerView,
       equipPlayerTitle: (titleId) => {
         const online = syncClient.queue({ kind: 'equipTitle', titleId });
         if (online) return online;
@@ -456,9 +491,7 @@ export const useGameStore = create<GameStore>()(
         set({ player: result.nextState }); get().saveLocal();
         return { ok: true, message: '称号已佩戴' };
       },
-      neishiPanel: 'gear',
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
-      gongfaFocusId: null,
       openSkillLoadout: (skillId) =>
         set({
           activeTab: 'skills',
@@ -466,7 +499,6 @@ export const useGameStore = create<GameStore>()(
           gongfaFocusId: skillId ?? null,
           gearJourney: null,
         }),
-      gearJourney: null,
       visitGearBag: (slot, candidateId) => set({
         activeTab: 'bag',
         gearJourney: { slot, candidateId, generation: syncClient.getSnapshot().generation,
@@ -482,7 +514,6 @@ export const useGameStore = create<GameStore>()(
         set({ activeTab: 'inventory', gearJourney: { ...journey, returning: true } });
       },
       clearGearJourney: () => set({ gearJourney: null }),
-      rootJourney: null,
       visitRootMaterialSource: (facility, element) => set({
         activeTab: 'cave', rootJourney: { facility, element, returning: false,
           generation: syncClient.getSnapshot().generation, saveEpoch: get().inventorySaveEpoch },
@@ -1067,7 +1098,6 @@ export const useGameStore = create<GameStore>()(
         set({ player, pills: getInventoryPillCounts(player) });
         get().saveLocal();
       },
-      offlineSummary: null,
       clockAtMs: 0,
       pendingMs: 0,
       booted: false,
@@ -1077,25 +1107,38 @@ export const useGameStore = create<GameStore>()(
       initialize: () => {
         if (get().booted) return;
         const now = Date.now();
-        const cutoverReady = Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && now >= localCutoverMs;
-        const loaded = readLocalSave(cutoverReady);
+        const loaded = readLocalSave(localCutoverReady(now));
         if (loaded.save) {
+          const previous = get();
+          if (previous.clockAtMs > 0 && loaded.save.resetId && loaded.save.resetId !== previous.localSaveResetId)
+            clearSectDeskSelections();
           set({
             player: loaded.save.player,
+            localSaveResetId: loaded.save.resetId,
             inventorySaveEpoch: get().inventorySaveEpoch + 1,
             pills: loaded.save.pills,
             devNonce: loaded.save.devNonce,
             pendingMs: loaded.save.pendingMs,
             clockAtMs: loaded.save.savedAtMs,
+            lastSummary: null,
+            offlineSummary: null,
+            storageMessage: null,
             booted: true,
           });
           get().advanceClock(now);
         } else
           set({
             player: applyDailyStaminaReset(
-              get().player,
+              createLocalPlayer(now),
               getMapDayKey(Math.floor(now / 1000)),
             ),
+            ...initialPlayerView,
+            localSaveResetId: undefined,
+            inventorySaveEpoch: get().inventorySaveEpoch + 1,
+            devNonce: 1,
+            pendingMs: 0,
+            pills: {},
+            storageMessage: null,
             clockAtMs: now,
             booted: true,
           });
@@ -1111,14 +1154,21 @@ export const useGameStore = create<GameStore>()(
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
         const deltaMs = nowMs - current.clockAtMs;
         const elapsed = accumulateWholeSeconds(current.pendingMs, deltaMs);
-        const migrateLocal = !syncClient.isOnline() && current.player.numericVersion !== 3 &&
-          Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && nowMs >= localCutoverMs;
+        const migrateLocal = !syncClient.isOnline() && current.player.numericVersion !== 3 && localCutoverReady(nowMs);
+        const numericAt = current.player.cultivationV3?.migration.effectiveAt ?? localCutoverMs;
+        const rulesCutover = !syncClient.isOnline() && current.player.cultivationRulesVersion !== 2 &&
+          localRulesReady(nowMs, numericAt) ? {
+            prefixMs: Math.min(deltaMs, Math.max(0, localRulesAt - current.clockAtMs)),
+            effectiveAt: localRulesAt,
+          } : undefined;
         const result = current.player.numericVersion === 3
-          ? applyCultivationTime(current.player, deltaMs)
+          ? rulesCutover
+            ? settleCultivationRulesCutover(current.player, deltaMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
+            : applyCultivationTime(current.player, deltaMs)
           : migrateLocal
             ? settleCultivationCutover(current.player, deltaMs,
                 Math.min(deltaMs, Math.max(0, localCutoverMs - current.clockAtMs)),
-                current.pendingMs, localCutoverMs)
+                current.pendingMs, localCutoverMs, rulesCutover)
             : applyTimeTick(current.player, elapsed.wholeSeconds);
         result.nextState = applyDailyStaminaReset(
           result.nextState,
@@ -1144,8 +1194,20 @@ export const useGameStore = create<GameStore>()(
           devNonce: state.devNonce,
           savedAtMs: state.clockAtMs || Date.now(),
           pendingMs: state.pendingMs,
+          resetId: state.localSaveResetId,
         });
-        if (error && state.storageMessage !== error) set({ storageMessage: error });
+        if (error === LOCAL_SAVE_REPLACED) {
+          get().restoreLocalReset();
+          return;
+        }
+        if (state.storageMessage !== error) set({ storageMessage: error });
+      },
+      restoreLocalReset: () => {
+        if (syncClient.isOnline()) return;
+        const { save } = readLocalSave(localCutoverReady(Date.now()));
+        if (!save?.resetId || save.resetId === get().localSaveResetId) return;
+        set({ ...initialPlayerView, booted: false });
+        get().initialize();
       },
       simulateOffline: (seconds) => {
         if (syncClient.isOnline()) return;
@@ -1315,9 +1377,6 @@ export const useGameStore = create<GameStore>()(
         get().saveLocal();
         return `服用${pill.name}，寿元增加 ${pill.effectYears} 年`;
       },
-      lastSummary: null,
-      activeTab: 'cultivate',
-      cultivateView: 'meditate',
       isDark: false,
       devNonce: 1,
 
@@ -1489,7 +1548,7 @@ export const useGameStore = create<GameStore>()(
         if (detail?.kind === 'realm-instant') {
           return {
             ok: true,
-            message: '引气入体，正式踏入修行之路',
+            message: getCultivationTutorial(player)?.label ?? '引气入体，正式踏入修行之路',
           };
         }
         if (detail?.kind === 'realm-tribulation' && detail.success) {
@@ -1510,21 +1569,33 @@ export const useGameStore = create<GameStore>()(
       },
 
       resetPlayer: () => {
-        if (syncClient.isOnline()) return;
-        allowSaveReset();
-        set({
-          player: createInitialPlayerState(),
-          inventorySaveEpoch: get().inventorySaveEpoch + 1,
-          neishiPanel: 'gear',
-          lastSummary: null,
-          offlineSummary: null,
-          clockAtMs: Date.now(),
+        if (!import.meta.env.DEV || syncClient.isOnline())
+          return { ok: false, message: '仅可在开发模式下重置本地单机存档。' };
+        const now = Date.now();
+        const save = {
+          player: createLocalPlayer(now),
+          savedAtMs: now,
           pendingMs: 0,
           devNonce: 1,
           pills: {},
-          storageMessage: null,
+          resetId: crypto.getRandomValues(new Uint32Array(4)).join('-'),
+        };
+        const result = replaceLocalSave(save);
+        if (!result.ok) return { ok: false, message: `重置失败。${result.error}` };
+        clearSectDeskSelections();
+        set({
+          ...initialPlayerView,
+          player: save.player,
+          pills: save.pills,
+          clockAtMs: save.savedAtMs,
+          pendingMs: save.pendingMs,
+          devNonce: save.devNonce,
+          localSaveResetId: save.resetId,
+          inventorySaveEpoch: get().inventorySaveEpoch + 1,
+          storageMessage: result.warning,
+          booted: true,
         });
-        get().saveLocal();
+        return { ok: true, message: result.warning ?? '本地存档已重置，已返回大厅。' };
       },
     }),
     {

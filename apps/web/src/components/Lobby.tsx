@@ -7,6 +7,7 @@ import {
   getSectConfig,
   getCultivationStorageCap,
   getCultivationProgress,
+  getCultivationTutorial,
   resourceUnits,
 } from '@xianxia/shared';
 import { useGameStore, type TabId } from '../stores/gameStore';
@@ -82,9 +83,9 @@ export function Lobby() {
     : getCultivationStorageCap(player).toString();
   let cultivationHint: string | undefined;
   if (modern) {
-    cultivationHint = '余额 / 本层晋升所需';
+    cultivationHint = getCultivationTutorial(player) ? '余额 / 本阶段晋升所需' : '余额 / 本层晋升所需';
     if (threshold === null) cultivationHint = '已至川国之巅 · 修为继续积存';
-    else if (cultivation.manual === 'realm' && cultivation.ready)
+    else if (!getCultivationTutorial(player) && cultivation.manual === 'realm' && cultivation.ready)
       cultivationHint = '大境界待突破 · 修为继续积存';
   } else if (threshold !== null && BigInt(balance) * 10n >= 9n * BigInt(threshold)) {
     cultivationHint = BigInt(balance) >= BigInt(threshold)

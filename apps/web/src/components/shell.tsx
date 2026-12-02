@@ -5,12 +5,14 @@ import { RESOURCE_MICROS_PER_UNIT, type PlayerState } from '@xianxia/shared';
 import { getRealmConfig } from '@xianxia/shared';
 import { JadeProgressBar, SealButton, GameNumber } from './game';
 import { Icon } from './ui';
-export function realmDisplayName(state: Pick<PlayerState, 'realm'>): string {
+export function realmDisplayName(state: Pick<PlayerState, 'realm' | 'cultivationRulesVersion'>): string {
   const realm = getRealmConfig(state.realm.realmId),
     period = realm.periodNames[state.realm.periodIndex] ?? '';
   return state.realm.realmId === 'mortal'
     ? realm.name
-    : `${realm.name}·${period} 第 ${state.realm.layer} 层`;
+    : state.cultivationRulesVersion === 2 && realm.id === 'body'
+      ? `${realm.name}·${period}`
+      : `${realm.name}·${period} 第 ${state.realm.layer} 层`;
 }
 export function StatusBar() {
   const player = useGameStore((s) => s.player),

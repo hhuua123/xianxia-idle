@@ -1,3 +1,4 @@
+import { getCultivationTutorial } from './cultivationCurve';
 import * as g from '../index';
 import type { ClientAction } from '../types/sync';
 export interface ReplayResult {
@@ -148,6 +149,8 @@ export function replayAction(
     case 'midBreakthrough':
       return g.attemptMidStageBreakthrough(p);
     case 'realmBreakthrough': {
+      if (getCultivationTutorial(p) && (a.pillId !== undefined || a.pillQuality !== undefined))
+        return reject('invalid_pill_for_realm');
       let item: g.PlayerState['inventory'][number] | undefined;
       if (a.pillId) {
         item = p.inventory.find(

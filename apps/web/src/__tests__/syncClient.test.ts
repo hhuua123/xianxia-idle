@@ -120,7 +120,7 @@ it('低价值操作本地预演+持久队列，手动同步请求只含版本与
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toHaveLength(1);
   await f.client.syncNow();
   const body = f.requests.at(-1)!.body;
-  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientNumericVersion']);
+  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientCultivationRulesVersion', 'clientNumericVersion']);
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([]);
 });
 it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
@@ -189,6 +189,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
     baseVersion: saved.version,
     actions: saved.pendingActions,
     clientNumericVersion: 3,
+    clientCultivationRulesVersion: 2,
   });
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).version).toBeGreaterThan(saved.version);
 });
@@ -381,18 +382,18 @@ it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹�
   });
 });
 
-it('旧浏览器队列先原样备份，只发送空同步获取权威档', async () => {
+it.each(['clientNumericVersion','clientCultivationRulesVersion'])('旧浏览器缺 %s 时备份队列并发送空同步', async (missing) => {
   const f = fixture();
   await f.client.authenticate('login', 'hero', 'password');
   f.client.queue({kind:'preset',id:'balanced'});
   const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
-  delete saved.clientNumericVersion;
+  delete saved[missing];
   f.memory.set(SESSION_KEY,JSON.stringify(saved));
   const client = new SyncClient(f.storage,f.fetcher,()=>0,()=>0);
   client.attach({getPlayer:()=>f.player,apply:()=>{},local:()=>{}});
   client.restore();
   await client.syncNow();
-  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3});
+  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientNumericVersion:3,clientCultivationRulesVersion:2});
   const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(backup && JSON.parse(backup[1])).toEqual({
     baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,

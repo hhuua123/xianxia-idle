@@ -18,6 +18,7 @@ model User {
   flags        AntiCheatFlag[]
   snapshots    SaveSnapshot[]
   cultivationMigration CultivationMigration?
+  cultivationRulesMigrations CultivationRulesMigration[]
 
   @@map("users")
 }
@@ -93,4 +94,15 @@ model CultivationMigration {
   migratedVersion Int
 
   @@map("cultivation_migrations")
+}
+
+model CultivationRulesMigration {
+  userId             String
+  user               User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRulesVersion Int
+  backupJson         Json @db.JsonB
+  migratedVersion    Int
+
+  @@id([userId, targetRulesVersion])
+  @@map("cultivation_rules_migrations")
 }

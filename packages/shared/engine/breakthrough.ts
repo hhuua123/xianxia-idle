@@ -42,7 +42,7 @@ import {
 import { isValidAuthoritativeRoll } from './prng';
 import { expPerLayerMicro, CULTIVATION_MICROS_PER_POINT } from './precision';
 import { clonePlayerState } from './state';
-import { getCultivationLayer } from './cultivationCurve';
+import { getCultivationLayer, getCultivationTutorial } from './cultivationCurve';
 import { advanceCultivationLayersV3, cultivationCostMicro, debitCultivationV3 } from './cultivationV3';
 import { legacyCultivationAmount, parseCultivationAmount } from './cultivationMoney';
 import type { PlayerState, RealmId } from '../types/player';
@@ -62,12 +62,12 @@ export interface BreakthroughStatus {
 /** 判定当前是否可手动破境及类型（供 UI 点亮破境按钮） */
 export function getBreakthroughStatus(state: PlayerState): BreakthroughStatus {
   if (state.numericVersion === 3) {
-    const step = getCultivationLayer(state.realm);
+    const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
     if (step.nextCostPoints === null) return { ready: false, kind: 'none', reason: 'terminal_realm' };
     if (!step.manual || parseCultivationAmount(state.realm.cultivationMicro) < cultivationCostMicro(step.nextCostPoints))
       return { ready: false, kind: 'none', reason: 'cultivation_not_full' };
     if (step.manual === 'period') return { ready: true, kind: 'mid-stage' };
-    return { ready: true, kind: getRealmConfig(state.realm.realmId).tribulation === null ? 'realm-instant' : 'realm-tribulation' };
+    return { ready: true, kind: (getCultivationTutorial(state) || getRealmConfig(state.realm.realmId).tribulation === null) ? 'realm-instant' : 'realm-tribulation' };
   }
   const realm = getRealmConfig(state.realm.realmId);
   const atFinalLayer = state.realm.layer === realm.layersPerPeriod;
@@ -89,7 +89,7 @@ export function getBreakthroughStatus(state: PlayerState): BreakthroughStatus {
 
 function transitionCultivation(next: PlayerState, destination: Omit<PlayerState['realm'], 'cultivationMicro'>) {
   if (next.numericVersion === 3) {
-    const current = getCultivationLayer(next.realm);
+    const current = getCultivationLayer(next.realm, next.cultivationRulesVersion);
     const cost = cultivationCostMicro(current.nextCostPoints!);
     debitCultivationV3(next, cost);
     next.realm = { ...destination, cultivationMicro: next.realm.cultivationMicro };
@@ -228,7 +228,10 @@ export function attemptRealmBreakthrough(
 
   // —— 凡人 → 锻体前置：必须先测灵根（GDD 凡人期测灵根，复审 B2） ——
   // 仅作用于首次大境界直通；后续境界的渡劫不受此前置拦截。
-  if (status.kind === 'realm-instant' && state.spiritRoots.fateRemark === '') {
+  const tutorial = getCultivationTutorial(state);
+  if (tutorial && (options?.pillId !== undefined || options?.pillQuality !== undefined))
+    return { ok: false, nextState: state, reason: 'invalid_pill_for_realm' };
+  if ((tutorial?.requiresSpiritRootsTest ?? realm.id === 'mortal') && state.spiritRoots.fateRemark === '') {
     return { ok: false, nextState: state, reason: 'spirit_roots_untested' };
   }
 
@@ -268,8 +271,10 @@ export function attemptRealmBreakthrough(
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
     if (meetsGrowthRealm(next, CRAFTING_CONFIG.artifact.unlockRealm))
       next.natalArtifact.unlocked = true;
-    next.breakthroughFailCount = 0;
-    next.injury = { active: false, healAtAge: 0 };
+    if (!tutorial) {
+      next.breakthroughFailCount = 0;
+      next.injury = { active: false, healAtAge: 0 };
+    }
     return {
       ok: true,
       nextState: next,
@@ -283,7 +288,7 @@ export function attemptRealmBreakthrough(
         fromRealmId: realm.id,
         toRealmId,
         consumedCultivationMicro,
-        failCountAfter: 0,
+        failCountAfter: next.breakthroughFailCount,
         ...(pillUsedId !== undefined ? { pillUsedId } : {}),
       },
     };
@@ -327,7 +332,7 @@ export function attemptRealmBreakthrough(
         fromRealmId: realm.id,
         toRealmId,
         consumedCultivationMicro,
-        failCountAfter: 0,
+        failCountAfter: next.breakthroughFailCount,
         ...(pillUsedId !== undefined ? { pillUsedId } : {}),
       },
     };
@@ -339,7 +344,7 @@ export function attemptRealmBreakthrough(
   const numerator = BigInt(tribulation.failCultivationLossNumerator);
   let consumedCultivationMicro: string | number;
   if (next.numericVersion === 3) {
-    const step = getCultivationLayer(next.realm);
+    const step = getCultivationLayer(next.realm, next.cultivationRulesVersion);
     const balance = parseCultivationAmount(next.realm.cultivationMicro);
     const loss = cultivationFailureLoss(balance, cultivationCostMicro(step.nextCostPoints!), numerator, denominator);
     debitCultivationV3(next, loss, true);

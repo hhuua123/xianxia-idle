@@ -17,6 +17,7 @@ import {
   type SectId,
 } from '@xianxia/shared';
 import { useGameStore, type SectCommand, type ActionFeedback } from '../stores/gameStore';
+import { SECT_DESK_STORAGE_PREFIX } from '../stores/localSave';
 import { SECT_RULE_LABELS as labels } from '../lib/sectPresentation';
 import {
   GameBackButton,
@@ -379,7 +380,7 @@ function SectResidence({
   openShop: OpenShop;
   onBetray: () => void;
 }) {
-  const key = `xianxia-sect-desk:${current.id}`;
+  const key = `${SECT_DESK_STORAGE_PREFIX}${current.id}`;
   const [desk, setDesk] = useState(() => readDesk(key));
   const service = useRef<HTMLElement>(null);
   const [dutyDialog, setDutyDialog] = useState<'record' | 'manage' | null>(null);

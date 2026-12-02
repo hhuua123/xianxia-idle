@@ -17,7 +17,7 @@ import { legacyCultivationAmount, parseCultivationAmount } from './cultivationMo
 import { getCultivationLayer } from './cultivationCurve';
 import {
   advanceCultivationLayersV3, advanceCultivationV3, cultivationAgeMs, getLegacyCultivationWeight,
-  getV3RateMicro, migrateCultivationV3,
+  getV3RateMicro, migrateCultivationV3, migrateCultivationRulesV2,
 } from './cultivationV3';
 import type { PlayerState, ResourceId } from '../types/player';
 
@@ -301,7 +301,7 @@ export function accumulateWholeSeconds(
 
 /** Integer steady-state award for one round, using the same efficiency factors as settlement. */
 export function getCultivationPerRound(state: PlayerState): number {
-  if (state.numericVersion === 3) return Number(getV3RateMicro(state, getCultivationLayer(state.realm).basePerRoundPoints)) /
+  if (state.numericVersion === 3) return Number(getV3RateMicro(state, getCultivationLayer(state.realm, state.cultivationRulesVersion).basePerRoundPoints)) /
     CULTIVATION_MICROS_PER_POINT;
   if (
     state.realm.layer === getLegacyRealmConfig(state.realm.realmId).layersPerPeriod &&
@@ -378,10 +378,66 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   };
 }
 
-export function settleCultivationCutover(
-  state: PlayerState, elapsedMs: number, legacyPrefixMs: number, pendingMs: number, effectiveAt: number,
+interface RulesCutover {
+  prefixMs: number;
+  effectiveAt: number;
+}
+
+function settleV3RulesWindow(
+  state: PlayerState, elapsedMs: number, eligibleMs: number, cutover?: RulesCutover,
 ): TickResult {
-  if (state.numericVersion === 3) return applyCultivationTime(state, elapsedMs);
+  if (!cutover || state.cultivationRulesVersion === 2)
+    return applyV3Time(state, elapsedMs, eligibleMs, false);
+  eligibleMs = Math.min(eligibleMs, ECONOMY_WINDOW_MS - (state.cultivationV3?.nonCultivationPendingMs ?? 0));
+  const prefix = cutover.prefixMs;
+  if (!Number.isSafeInteger(prefix) || prefix < 0 || prefix > elapsedMs)
+    throw new Error('Invalid cultivation rules interval');
+  const first = applyV3Time(state, prefix, Math.min(prefix, eligibleMs), false);
+  const migrated = migrateCultivationRulesV2(first.nextState, cutover.effectiveAt);
+  const second = applyV3Time(migrated, elapsedMs - prefix, Math.max(0, eligibleMs - prefix), false);
+  const a = first.summary;
+  const b = second.summary;
+  const sumAmount = (left: string | number, right: string | number) => (BigInt(left) + BigInt(right)).toString();
+  return {
+    nextState: second.nextState,
+    summary: {
+      ...b,
+      appliedSeconds: elapsedMs / 1000,
+      closedYears: elapsedMs / (TIME.realSecondsPerGameYear * 1000),
+      lifespanConsumedYears: elapsedMs / (TIME.realSecondsPerGameYear * 1000),
+      cultivationElapsedMs: elapsedMs,
+      cultivationGainedMicro: sumAmount(a.cultivationGainedMicro, b.cultivationGainedMicro),
+      cultivationAppliedMicro: sumAmount(a.cultivationAppliedMicro, b.cultivationAppliedMicro),
+      cultivationSpentMicro: sumAmount(a.cultivationSpentMicro!, b.cultivationSpentMicro!),
+      nonCultivationElapsedMs: a.nonCultivationElapsedMs! + b.nonCultivationElapsedMs!,
+      capped: a.capped || b.capped,
+      newEncounterCount: a.newEncounterCount + b.newEncounterCount,
+      layersAdvanced: a.layersAdvanced + b.layersAdvanced,
+      healedInjury: a.healedInjury || b.healedInjury,
+      qiGained: a.qiGained + b.qiGained,
+      qiCapped: a.qiCapped || b.qiCapped,
+      resourcesGainedMicro: Object.fromEntries(
+        Object.entries(b.resourcesGainedMicro).map(([id, gain]) =>
+          [id, gain + a.resourcesGainedMicro[id as ResourceId]]),
+      ) as Record<ResourceId, number>,
+    },
+  };
+}
+
+export function settleCultivationRulesCutover(
+  state: PlayerState, elapsedMs: number, prefixMs: number, effectiveAt: number,
+): TickResult {
+  const result = settleV3RulesWindow(state, elapsedMs, elapsedMs, { prefixMs, effectiveAt });
+  result.nextState = settleSectDutyTick(result.nextState, result.summary.nonCultivationElapsedMs! / 1000);
+  return result;
+}
+
+export function settleCultivationCutover(
+  state: PlayerState, elapsedMs: number, legacyPrefixMs: number, pendingMs: number, effectiveAt: number, rulesCutover?: RulesCutover,
+): TickResult {
+  if (state.numericVersion === 3) return rulesCutover
+    ? settleCultivationRulesCutover(state, elapsedMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
+    : applyCultivationTime(state, elapsedMs);
   if (!Number.isSafeInteger(elapsedMs) || !Number.isSafeInteger(legacyPrefixMs) ||
       legacyPrefixMs < 0 || legacyPrefixMs > elapsedMs)
     throw new Error('Invalid cutover interval');
@@ -399,7 +455,9 @@ export function settleCultivationCutover(
   const openingSpend = BigInt(migrated.cultivationV3!.ledger.spentMicro);
   const suffix = elapsedMs - legacyPrefixMs;
   const newEligibleMs = Math.min(suffix, ECONOMY_WINDOW_MS - oldSeconds * 1000 - oldTailMs);
-  const current = applyV3Time(migrated, suffix, newEligibleMs, false);
+  const current = settleV3RulesWindow(migrated, suffix, newEligibleMs, rulesCutover && {
+    ...rulesCutover, prefixMs: Math.max(0, rulesCutover.prefixMs - legacyPrefixMs),
+  });
   current.nextState = settleSectDutyTick(current.nextState,
     oldSeconds + current.summary.nonCultivationElapsedMs! / 1000);
   current.summary.layersAdvanced += openingLayers;
@@ -434,7 +492,7 @@ export function settleCultivationCutover(
 
 /** UI-facing amount, current rate and next-step semantics, without converting a balance to Number. */
 export function getCultivationProgress(state: PlayerState) {
-  const layer = getCultivationLayer(state.realm);
+  const layer = getCultivationLayer(state.realm, state.cultivationRulesVersion);
   const cfg = getLegacyRealmConfig(state.realm.realmId);
   const v3 = state.numericVersion === 3;
   const nextCostPoints = v3 ? layer.nextCostPoints : String(cfg.expPerLayer);
