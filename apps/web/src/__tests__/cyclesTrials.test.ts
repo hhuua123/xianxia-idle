@@ -13,6 +13,7 @@ import {
   readLocalSave,
   writeLocalSave,
   allowSaveReset,
+  LEGACY_LOCAL_SAVE_KEY,
   LOCAL_SAVE_KEY,
   validLocalPlayer,
 } from '../stores/localSave';
@@ -34,7 +35,8 @@ it('真实schema6存档补齐两项活动记录、备份原文且读写刷新一
     pendingMs: 0,
     devNonce: 1,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   const save = readLocalSave().save!;
   expect(save).toBeTruthy();
   expect(save.player.fairPurchases).toEqual({ cycleId: -1, counts: {} });
@@ -43,7 +45,7 @@ it('真实schema6存档补齐两项活动记录、备份原文且读写刷新一
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v7`)).toBe(raw);
   expect(writeLocalSave(save)).toBeNull();
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
-  expect(readLocalSave().save).toEqual({ ...save, revision: 1 });
+  expect(readLocalSave().save).toEqual({ ...save, sourceValue: undefined, revision: 1 });
 });
 it('部分缺失schema7与伪造进度拒绝且不覆盖原档', () => {
   const p = createInitialPlayerState();

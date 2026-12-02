@@ -267,7 +267,7 @@ for (const width of [375, 1366]) {
     await page.addInitScript((state) => {
       if (!localStorage.getItem('xianxia-local-save-gongfa-v1-r1'))
         localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({
-          schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(),
+          schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(), revision: 1,
         }));
     }, player);
     await page.goto('/');
@@ -339,7 +339,7 @@ test('真实演武回放显示减伤来源与状态生效时钟', async ({ page 
   player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
   player = g.joinSect(player, 'qingyun').nextState;
   await page.addInitScript((state) => localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({
-    schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(),
+    schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(), revision: 1,
   })), player);
   await page.goto('/');
   await navigateTo(page, '功法');

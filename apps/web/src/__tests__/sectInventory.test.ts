@@ -9,6 +9,7 @@ import {
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import {
+  LEGACY_LOCAL_SAVE_KEY,
   LOCAL_SAVE_KEY,
   readLocalSave,
   allowSaveReset,
@@ -36,7 +37,8 @@ it('schema1旧档迁移保留进度并将丹药迁入纳戒，备份原始文件
     savedAtMs: now,
     pendingMs: 500,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, original);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, original);
   useGameStore.getState().initialize();
   const state = useGameStore.getState();
   expect(state.player.age).toBe(20);
@@ -73,10 +75,12 @@ it('损坏新增字段和未知物品不能混入存档，不覆盖原始数据'
     pendingMs: 0,
     devNonce: 1,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   expect(readLocalSave().error).toBeTruthy();
   useGameStore.getState().saveLocal();
-  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+  expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(raw);
+  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBeNull();
 });
 it('拜师、领俸、悬赏、叛门、转派、洗白和购买结果均可刷新保留', () => {
   const s = useGameStore.getState();
@@ -152,8 +156,9 @@ it('宗门日历在真实时间边界换日，闭关模拟不凭角色年龄重�
 
 it('schema2忽略旧丹药缓存，不能凭头部余额复制造物', () => {
   const player = createInitialPlayerState();
+  localStorage.removeItem(LOCAL_SAVE_KEY);
   localStorage.setItem(
-    LOCAL_SAVE_KEY,
+    LEGACY_LOCAL_SAVE_KEY,
     JSON.stringify({
       schemaVersion: 2,
       player: earlyLocalPlayer(player, 2),
@@ -214,7 +219,8 @@ it('旧schema2出售并消仇后无物品/无仇恨的档案也不能重新领�
     pendingMs: 0,
     devNonce: 1,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   useGameStore.getState().initialize();
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v3`)).toBe(raw);
   expect(useGameStore.getState().player.sect.welcomeGiftClaimed).toHaveLength(6);
@@ -231,7 +237,8 @@ it('可证明尚无物品与宗门活动的schema2仍保留首次赠礼资格；
     pendingMs: 0,
     devNonce: 1,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   useGameStore.getState().initialize();
   expect(useGameStore.getState().player.sect.welcomeGiftClaimed).toEqual([]);
   useGameStore.getState().debugSectStart();
@@ -266,7 +273,8 @@ it('旧版当前门派与物品原样保留，无法确定的其他门派资格�
     pendingMs: 0,
     devNonce: 1,
   });
-  localStorage.setItem(LOCAL_SAVE_KEY, raw);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
   const write = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
     if (key.endsWith('pre-v3')) throw new Error('quota');
@@ -274,7 +282,8 @@ it('旧版当前门派与物品原样保留，无法确定的其他门派资格�
   });
   expect(readLocalSave().error).toBeTruthy();
   s.saveLocal();
-  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
+  expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(raw);
+  expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBeNull();
   vi.restoreAllMocks();
   expect(readLocalSave().save?.player.inventory).toEqual(player.inventory);
   expect(readLocalSave().save?.player.sect.currentSectId).toBe('qingyun');

@@ -60,6 +60,7 @@ const LOCK_SLOT_BACKUP = `${LOCAL_SAVE_KEY}-pre-indexed-db`;
 export const LOCAL_SAVE_REPLACED = '本地存档已在另一标签页重置。';
 export const LOCAL_SAVE_STALE = '本地存档已由另一标签页更新，本次操作未保存，请重新确认。';
 export const LOCAL_SAVE_FAILED = '本地保存失败，操作未提交。请检查浏览器存储空间后重试。';
+export const LOCAL_SAVE_UNREADABLE = '本地存档无法读取，原数据已保留；当前使用临时进度。可在调试器重置存档。';
 export const SECT_DESK_STORAGE_PREFIX = 'xianxia-sect-desk:';
 export interface LocalSave {
   player: PlayerState;
@@ -69,7 +70,7 @@ export interface LocalSave {
   /** Changes on explicit reset so an older tab cannot save over the new character. */
   resetId?: string;
   revision?: number;
-  /** Exact legacy input used to plan the first import in this storage backend. */
+  /** Exact source bytes used to plan the first import in this storage backend. */
   sourceValue?: string | null;
   /** 旧入口兼容的只读投影；schema7持久化仅以 player.inventory 为准。 */
   pills: Record<string, number>;
@@ -95,9 +96,7 @@ export function clearSectDeskSelections() {
 }
 
 const integer = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
-function storedRevision(value: string | null) {
-  if (value === null) return 0;
-  const parsed: unknown = JSON.parse(value);
+function storedRevision(parsed: unknown) {
   if (!record(parsed)) throw new Error('Invalid save envelope');
   if (!Object.hasOwn(parsed, 'revision')) return 0;
   if (!integer(parsed.revision)) throw new Error('Invalid save revision');
@@ -262,12 +261,38 @@ export type LoadedLocalSave = { save?: LocalSave; error?: string; revision?: num
 
 function saveSource(slots: SaveSlots) {
   const current = slots.getItem(LOCAL_SAVE_KEY);
-  if (current !== null) return { current, value: current, backup: null };
+  if (current !== null) return { key: LOCAL_SAVE_KEY, current, value: current, backup: null };
   const locked = slots !== localStorage ? localStorage.getItem(LOCAL_SAVE_KEY) : null;
-  if (locked !== null) return { current, value: locked, backup: LOCK_SLOT_BACKUP };
+  if (locked !== null) return { key: LOCAL_SAVE_KEY, current, value: locked, backup: LOCK_SLOT_BACKUP };
   const previous = localStorage.getItem(PRE_REVISION_SAVE_KEY);
-  if (previous !== null) return { current, value: previous, backup: PRE_REVISION_BACKUP };
-  return { current, value: localStorage.getItem(LEGACY_LOCAL_SAVE_KEY), backup: PREVIOUS_SLOT_BACKUP };
+  if (previous !== null) return { key: PRE_REVISION_SAVE_KEY, current, value: previous, backup: PRE_REVISION_BACKUP };
+  return { key: LEGACY_LOCAL_SAVE_KEY, current, value: localStorage.getItem(LEGACY_LOCAL_SAVE_KEY), backup: PREVIOUS_SLOT_BACKUP };
+}
+
+function validateSaveEnvelope(raw: unknown) {
+  if (!record(raw) || !integer(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > 8 ||
+      !record(raw.player) || !integer(raw.savedAtMs) || !integer(raw.pendingMs) || raw.pendingMs >= 1000 ||
+      !integer(raw.devNonce) || raw.devNonce > 4294967295 ||
+      (Object.hasOwn(raw, 'revision') && !integer(raw.revision)) ||
+      (Object.hasOwn(raw, 'resetId') && typeof raw.resetId !== 'string') ||
+      (raw.schemaVersion === 1 && (!record(raw.pills) || !Object.values(raw.pills).every(integer))) ||
+      (raw.schemaVersion === 8 ? raw.player.numericVersion !== 3 || raw.pendingMs !== 0 : raw.player.numericVersion === 3))
+    throw new Error('Invalid local envelope');
+  return {
+    ...raw, schemaVersion: raw.schemaVersion, player: raw.player, savedAtMs: raw.savedAtMs,
+    pendingMs: raw.pendingMs, devNonce: raw.devNonce, resetId: raw.resetId, revision: raw.revision,
+  };
+}
+
+function publishedPlayer(envelope: ReturnType<typeof validateSaveEnvelope>) {
+  if (envelope.schemaVersion < 7 || !integer(envelope.revision) || envelope.revision < 1 ||
+      envelope.player.skillSystemVersion !== SKILL_SYSTEM_VERSION)
+    throw new Error('Inconsistent published local save');
+  const player = envelope.player as unknown as PlayerState;
+  // The explicit current stamp selects the shared validation-only branch.
+  // Both an installed primary and its IndexedDB import obey the same contract.
+  prepareCloudPlayerSave(player);
+  return player;
 }
 
 function checkEarlyLocalLayout(player: Record<string, unknown>, schema: number) {
@@ -299,23 +324,28 @@ export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = l
   archive = canWriteLocalSave()): LoadedLocalSave {
   let revision = 0;
   try {
-    const { current, value, backup } = saveSource(slots);
-    revision = storedRevision(current);
+    const { key, current, value, backup } = saveSource(slots);
     if (value === null) {
       preserveUnreadableSave = false;
       return {};
     }
-    let raw: unknown = JSON.parse(value);
-    if (!record(raw) || !integer(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > 8 ||
-        !record(raw.player) || !integer(raw.savedAtMs) || !integer(raw.pendingMs) || raw.pendingMs >= 1000 ||
-        !integer(raw.devNonce) || raw.devNonce > 4294967295 ||
-        (Object.hasOwn(raw, 'revision') && !integer(raw.revision)) ||
-        (Object.hasOwn(raw, 'resetId') && typeof raw.resetId !== 'string') ||
-        (raw.schemaVersion === 1 && (!record(raw.pills) || !Object.values(raw.pills).every(integer))) ||
-        (raw.schemaVersion === 8 ? raw.player.numericVersion !== 3 || raw.pendingMs !== 0 : raw.player.numericVersion === 3))
-      throw new Error('Invalid local envelope');
-    const { schemaVersion, savedAtMs, pendingMs, devNonce, resetId } = raw;
-    const originalPlayer = raw.player;
+    const parsed: unknown = JSON.parse(value);
+    if (key === LOCAL_SAVE_KEY) revision = storedRevision(parsed);
+    const envelope = validateSaveEnvelope(parsed);
+    const { schemaVersion, savedAtMs, pendingMs, devNonce, resetId, player: originalPlayer } = envelope;
+    const load = (player: PlayerState): LoadedLocalSave => {
+      if (archive && backup && slots.getItem(backup) !== value) slots.setItem(backup, value);
+      preserveUnreadableSave = false;
+      return { save: {
+        player, savedAtMs, pendingMs, devNonce, revision,
+        ...(current === null ? { sourceValue: value } : {}),
+        ...(typeof resetId === 'string' ? { resetId } : {}),
+        pills: getInventoryPillCounts(player),
+      } };
+    };
+    if (key === LOCAL_SAVE_KEY) return load(publishedPlayer(envelope));
+
+    let raw: unknown = envelope;
     const rawPlayer = originalPlayer as unknown as PlayerState;
     const era = schemaVersion >= 7 ? prepareCloudPlayerSave(rawPlayer) : undefined;
     if (!era) checkEarlyLocalLayout(originalPlayer, schemaVersion);
@@ -535,9 +565,6 @@ export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = l
       if (originalV1 && !slots.getItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`))
         slots.setItem(`${LOCAL_SAVE_KEY}-pre-cultivation-v2`, value);
     }
-    // The original slot remains writable by older builds. Confirm a durable copy
-    // before a current writer can publish to its independent slot.
-    if (archive && backup && slots.getItem(backup) !== value) slots.setItem(backup, value);
     // Hydrate other historical fields normally, but feed the original denomination
     // into a direct V1→V3 cutover to retain the exact source amount in its ledger.
     const cutoverPlayer = preserveV1ForCutover && originalV1
@@ -547,23 +574,11 @@ export function readLocalSave(preserveV1ForCutover = false, slots: SaveSlots = l
         resources:{...player.resources,spiritStone:originalV1.stones},
       })
       : player;
-    preserveUnreadableSave = false;
-    return {
-      save: {
-        player:cutoverPlayer,
-        savedAtMs,
-        pendingMs,
-        devNonce,
-        revision,
-        ...(current === null ? { sourceValue: value } : {}),
-        ...(typeof resetId === 'string' ? { resetId } : {}),
-        pills: getInventoryPillCounts(player),
-      },
-    };
+    return load(cutoverPlayer);
   } catch {
     preserveUnreadableSave = true;
     return {
-      error: '本地存档无法读取，原数据已保留；当前使用临时进度。可在调试器重置存档。',
+      error: LOCAL_SAVE_UNREADABLE,
       revision,
     };
   }
@@ -598,20 +613,29 @@ function clearLocalSaveBackups(slots: SaveSlots): string | null {
 function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots): string | null {
   if (slots === localStorage && !canWriteLocalSave()) return localWriterMessage();
   try {
-    const { current, value: prior, backup } = saveSource(slots);
+    const { key, current, value: prior, backup } = saveSource(slots);
     // Explicit reset can recover an unreadable main file. Every valid revision
     // still has to match, even for resets and lifecycle writes.
     let revision = 0;
+    let published: unknown;
     try {
-      revision = current === null && replacing ? save.revision ?? 0 : storedRevision(current);
+      if (key === LOCAL_SAVE_KEY && prior !== null) {
+        published = JSON.parse(prior) as unknown;
+        revision = storedRevision(published);
+      } else if (replacing) revision = save.revision ?? 0;
     } catch (error) {
-      if (!replacing || !preserveUnreadableSave) throw error;
+      if (!replacing) return LOCAL_SAVE_UNREADABLE;
+      if (!preserveUnreadableSave) throw error;
     }
     if (revision === 0 && replacing && preserveUnreadableSave) revision = save.revision ?? 0;
     if (revision !== (save.revision ?? 0)) return LOCAL_SAVE_STALE;
     if (revision === Number.MAX_SAFE_INTEGER) throw new Error('Save revision exhausted');
     if (!replacing) {
       if (current === null && (save.sourceValue ?? null) !== prior) return LOCAL_SAVE_STALE;
+      if (key === LOCAL_SAVE_KEY && prior !== null && !preserveUnreadableSave) {
+        try { publishedPlayer(validateSaveEnvelope(published)); }
+        catch { preserveUnreadableSave = true; return LOCAL_SAVE_UNREADABLE; }
+      }
       const currentResetId = getLocalSaveResetId(prior);
       if (currentResetId !== undefined && currentResetId !== save.resetId)
         return LOCAL_SAVE_REPLACED;

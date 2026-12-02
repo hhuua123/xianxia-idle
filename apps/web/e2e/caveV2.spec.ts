@@ -20,6 +20,7 @@ async function seed(page: Page, player: shared.PlayerState, dark: boolean) {
             savedAtMs: Date.now(),
             pendingMs: 0,
             devNonce: 1,
+            revision: 1,
           }),
         );
       if (!localStorage.getItem('xianxia-ui-prefs'))

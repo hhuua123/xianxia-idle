@@ -1,7 +1,8 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { migrateLegacyGongfa, upgradeSkill, type PlayerState } from '@xianxia/shared';
 import fixture from '../../../../packages/shared/tests/fixtures/gongfa/legacy-saves.json';
-import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, LOCAL_SAVE_STALE, PRE_REVISION_SAVE_KEY, readLocalSave, writeLocalSave } from '../stores/localSave';
+import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, LOCAL_SAVE_STALE, LOCAL_SAVE_UNREADABLE,
+  PRE_REVISION_SAVE_KEY, readLocalSave, writeLocalSave } from '../stores/localSave';
 
 const original = fixture.fullPoolLockedBooks as PlayerState;
 const book = 'gf_common_attack';
@@ -71,4 +72,27 @@ it('refuses a stale snapshot within the writer lock and accepts a fresh revision
   expect(readLocalSave().save).toMatchObject({
     revision: 2, player: { migrationStudyQiCredit: 20720, skills: { learned: { [book]: { level: 3 } } } },
   });
+});
+
+it.each(['legacy character', 'missing current resource', 'missing revision'])('keeps a published slot with %s byte-for-byte', (defect) => {
+  const modern = migrateLegacyGongfa(original, 'a'.repeat(64));
+  const envelope = { schemaVersion: 7, player: modern, pendingMs: 0, devNonce: 1, savedAtMs: 1800000000000, revision: 12 };
+  localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(envelope));
+  const staleWriter = readLocalSave().save!;
+  if (defect === 'legacy character') envelope.player = original;
+  if (defect === 'missing current resource') Reflect.deleteProperty(envelope.player.resources, 'rawOre');
+  if (defect === 'missing revision') Reflect.deleteProperty(envelope, 'revision');
+  const invalid = JSON.stringify(envelope, null, 2);
+  const historical = serialize(original);
+  localStorage.setItem(LOCAL_SAVE_KEY, invalid);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, historical);
+  localStorage.setItem(backupKey, 'existing backup');
+  if (defect !== 'missing revision') expect(writeLocalSave(staleWriter)).toBe(LOCAL_SAVE_UNREADABLE);
+  for (let open = 0; open < 2; open++) {
+    expect(readLocalSave()).toEqual({ error: LOCAL_SAVE_UNREADABLE, revision: envelope.revision ?? 0 });
+    expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(invalid);
+    expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(historical);
+    expect(localStorage.getItem(backupKey)).toBe('existing backup');
+    expect(localStorage.length).toBe(3);
+  }
 });

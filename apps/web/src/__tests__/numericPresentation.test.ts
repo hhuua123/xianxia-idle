@@ -7,6 +7,7 @@ import {
   TRIBULATION_FAILURE_EVENT,
 } from '../services/breakthroughPresentation';
 import {
+  LEGACY_LOCAL_SAVE_KEY,
   LOCAL_SAVE_KEY,
   allowSaveReset,
   readLocalSave,
@@ -36,8 +37,9 @@ it('旧schema7修为比例迁移一次；读写和刷新保留未完成轮，未
   const legacy = preIdentityLocalPlayer();
   legacy.realm.cultivationMicro = g.CULTIVATION_MICROS_PER_POINT;
   legacy.resources.spiritStone = g.unitsToMicros(4.75);
+  localStorage.removeItem(LOCAL_SAVE_KEY);
   localStorage.setItem(
-    LOCAL_SAVE_KEY,
+    LEGACY_LOCAL_SAVE_KEY,
     JSON.stringify({
       schemaVersion: 7,
       player: legacy,

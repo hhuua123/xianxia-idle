@@ -122,6 +122,7 @@ for (const width of [375, 1280])
               savedAtMs: Date.now(),
               pendingMs: 0,
               devNonce: 1,
+              revision: 1,
             }),
           ),
         mortal,

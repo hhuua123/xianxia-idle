@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from 'vitest';
 import {
   applyCultivationTime, createInitialPlayerState, migrateCultivationV3, settleCultivationCutover, validNumericState,
 } from '@xianxia/shared';
-import { allowSaveReset, LOCAL_SAVE_KEY, readLocalSave, writeLocalSave } from '../stores/localSave';
+import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, readLocalSave, writeLocalSave } from '../stores/localSave';
 
 beforeEach(()=>{
   allowSaveReset();
@@ -45,7 +45,7 @@ it('已启用单机切版直接读取 V1 原档并保存真实来源，旧时段
   const p=preIdentityLocalPlayer();
   p.realm={realmId:'yuanying',periodIndex:0,layer:1,cultivationMicro:57_600};
   const original=JSON.stringify({schemaVersion:7,player:p,savedAtMs:epoch,pendingMs:0,devNonce:1});
-  localStorage.setItem(LOCAL_SAVE_KEY,original);
+  localStorage.setItem(LEGACY_LOCAL_SAVE_KEY,original);
   expect(readLocalSave().save?.player.numericVersion).toBe(2);
   const loaded=readLocalSave(true).save!;
   const result=settleCultivationCutover(loaded.player,1500,500,0,epoch+500);

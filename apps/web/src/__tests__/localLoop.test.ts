@@ -12,6 +12,7 @@ import { SESSION_KEY, syncClient } from '../services/syncClient';
 import {
   readLocalSave,
   writeLocalSave,
+  LEGACY_LOCAL_SAVE_KEY,
   LOCAL_SAVE_KEY,
   validLocalPlayer,
   allowSaveReset,
@@ -196,8 +197,9 @@ it('T4.3旧档补齐身份字段，声望迁移后刷新保留10倍蓄积与称�
   const old: Record<string, unknown> = { ...p };
   for (const key of ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'])
     delete old[key];
+  localStorage.removeItem(LOCAL_SAVE_KEY);
   localStorage.setItem(
-    LOCAL_SAVE_KEY,
+    LEGACY_LOCAL_SAVE_KEY,
     JSON.stringify({
       schemaVersion: 7,
       player: old,

@@ -15,6 +15,7 @@ import {
   readLocalSave,
   writeLocalSave,
   allowSaveReset,
+  LEGACY_LOCAL_SAVE_KEY,
   LOCAL_SAVE_KEY,
   validLocalPlayer,
 } from '../stores/localSave';
@@ -41,7 +42,8 @@ it.each([1, 2, 3, 4])(
       pendingMs: 0,
       devNonce: 1,
     });
-    localStorage.setItem(LOCAL_SAVE_KEY, raw);
+    localStorage.removeItem(LOCAL_SAVE_KEY);
+    localStorage.setItem(LEGACY_LOCAL_SAVE_KEY, raw);
     useGameStore.getState().initialize();
     expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v5`)).toBe(raw);
     expect(useGameStore.getState().player.resources.wood).toBe(p.resources.wood);

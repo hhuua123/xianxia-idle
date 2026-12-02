@@ -12,6 +12,7 @@ const snapshot = { level: 1, credit: 20_960, qi: 200_000 };
 const away = '/assets/realm/realm_mortal.webp';
 const cases = legacyDenominationCases();
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
+const oldR2Player = g.migrateCultivationRulesV2(g.migrateCultivationV3(cases.v2, 1_700_000_000_000), 1_700_000_100_000);
 
 test.use({ launchOptions: { args: ['--host-resolver-rules=MAP gongfa-http.test 127.0.0.1', '--no-proxy-server'] } });
 
@@ -45,7 +46,7 @@ function storage(page: Page, indexed: boolean) {
       };
     }) : new Map(Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)!])));
     const raw = slots.get(mainKey);
-    const stored = raw ? JSON.parse(raw) as { player: PlayerState; revision: number } : null;
+    const stored = raw ? JSON.parse(raw) as { player: PlayerState; revision: number; resetId?: string } : null;
     return {
       raw: raw ?? null,
       source: stored?.player.cultivationV3?.migration.fromVersion,
@@ -53,12 +54,42 @@ function storage(page: Page, indexed: boolean) {
       balance: stored?.player.realm.cultivationMicro,
       round: stored?.player.cultivationRoundWork,
       revision: stored?.revision,
-      level: stored?.player.skills.learned[book].level,
+      resetId: stored?.resetId,
+      level: stored?.player.skills.learned[book]?.level,
       credit: stored?.player.migrationStudyQiCredit,
       qi: stored?.player.spiritQi,
+      receipt: stored?.player.gongfaMigration,
       backups: [...slots].filter(([key]) => key.includes('-pre-')),
     };
   }, { indexed, mainKey, book });
+}
+
+function replacePublishedPlayer(page: Page, indexed: boolean, raw: string) {
+  return page.evaluate(async ({ indexed, mainKey, raw }) => {
+    if (!indexed) {
+      localStorage.setItem(mainKey, raw);
+      return;
+    }
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const open = indexedDB.open('xianxia-local-save', 1);
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('character', 'readwrite');
+        const store = tx.objectStore('character');
+        const get = store.get('slots');
+        get.onsuccess = () => {
+          const slots = new Map<string, string>(get.result);
+          slots.set(mainKey, raw);
+          store.put([...slots], 'slots');
+        };
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally { db.close(); }
+  }, { indexed, mainKey, raw });
 }
 
 function injectWriteFailure(page: Page, indexed: boolean) {
@@ -93,6 +124,42 @@ async function installClock(page: Page) {
 for (const indexed of [false, true]) {
   const origin = indexed ? 'http://gongfa-http.test:5184' : 'http://127.0.0.1:5184';
   test.describe(indexed ? 'ordinary HTTP IndexedDB' : 'secure origin Web Locks', () => {
+    test('keeps a published R1 with a replaced pre-Gongfa player through boot, autosave and pagehide', async ({ page }, info) => {
+      if (!indexed) await page.setViewportSize({ width: 1366, height: 900 });
+      const savedAtMs = await installClock(page);
+      const original = JSON.stringify({ schemaVersion: 8, player: oldR2Player, savedAtMs, devNonce: 1, pendingMs: 0 });
+      await page.goto(origin + away);
+      await page.evaluate(({ legacyKey, original }) => localStorage.setItem(legacyKey, original), { legacyKey, original });
+      await page.goto(origin);
+      await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, balance: '2400' });
+      await openAttack(page);
+      await (await promptUpgrade(page)).click();
+      await expect(confirmation(page)).toBeHidden();
+      await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, level: 2, credit: 20_880 });
+      await page.reload();
+      await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, level: 2, credit: 20_880, balance: '2400' });
+      await page.goto(origin + away);
+      const before = await storage(page, indexed);
+      expect(before.backups).toContainEqual([legacyKey + '-pre-gongfa-slot', original]);
+      const mixed = JSON.stringify({ ...JSON.parse(before.raw!), player: oldR2Player }, null, 2);
+      await replacePublishedPlayer(page, indexed, mixed);
+      const changed = await storage(page, indexed);
+      expect(changed).toMatchObject({ raw: mixed, revision: before.revision, backups: before.backups, balance: '2400', qi: 200_000 });
+      expect(changed.credit).toBeUndefined();
+      expect(changed.receipt).toBeUndefined();
+      for (let visit = 0; visit < 2; visit++) {
+        await page.goto(origin);
+        await expect(page.getByRole('alert')).toContainText('本地存档无法读取，原数据已保留');
+        expect(await storage(page, indexed)).toEqual(changed);
+        await page.clock.runFor(6000);
+        expect(await storage(page, indexed)).toEqual(changed);
+        if (!visit) await page.screenshot({ path: info.outputPath('corrupt-r1-preserved.png') });
+        await page.goto(origin + away);
+        expect(await storage(page, indexed)).toEqual(changed);
+        expect(await page.evaluate((key) => localStorage.getItem(key), legacyKey)).toBe(original);
+      }
+    });
+
     test('both windows confirm through the UI, failed transaction rolls back and restart keeps the winner', async ({ context }, info) => {
       const savedAtMs = Date.now();
       const raw = JSON.stringify({ schemaVersion: 7, player: cases.v2, savedAtMs, devNonce: 1, pendingMs: 0 });
@@ -209,9 +276,10 @@ for (const indexed of [false, true]) {
 for (const [sourceKey, backupKey] of [[previousKey, previousKey + '-pre-r1'], [mainKey, mainKey + '-pre-indexed-db']]) {
   test(`ordinary HTTP can retry an aborted first import of ${sourceKey} without partial archives`, async ({ page }) => {
     const origin = 'http://gongfa-http.test:5184';
-    const upgraded = g.upgradeSkill(g.migrateLegacyGongfa(cases.v2, 'a'.repeat(64)), book);
+    const savedAtMs = await installClock(page);
+    const upgraded = g.upgradeSkill(g.migrateLegacyGongfa(oldR2Player, 'a'.repeat(64)), book);
     expect(upgraded.ok).toBe(true);
-    const raw = JSON.stringify({ schemaVersion: 7, player: upgraded.nextState, savedAtMs: Date.now(), devNonce: 1,
+    const raw = JSON.stringify({ schemaVersion: 8, player: upgraded.nextState, savedAtMs, devNonce: 1,
       pendingMs: 0, ...(sourceKey === mainKey ? { revision: 257, resetId: 'prior-role' } : {}) });
     await page.addInitScript(({ sourceKey, raw }) => {
       localStorage.setItem(sourceKey, raw);
@@ -229,10 +297,42 @@ for (const [sourceKey, backupKey] of [[previousKey, previousKey + '-pre-r1'], [m
     expect(await page.evaluate((key) => localStorage.getItem(key), sourceKey)).toBe(raw);
     await page.evaluate(() => sessionStorage.setItem('qa-storage-repaired', 'true'));
     await page.reload();
-    await expect.poll(() => storage(page, true)).toMatchObject({ ...snapshot, level: 2, credit: 20_880 });
-    expect((await storage(page, true)).backups).toContainEqual([backupKey, raw]);
+    const expected = { ...snapshot, level: 2, credit: 20_880, balance: '2400', receipt: upgraded.nextState.gongfaMigration };
+    await expect.poll(() => storage(page, true)).toMatchObject(expected);
+    const first = await storage(page, true);
+    expect(first.backups).toEqual([[backupKey, raw]]);
+    if (sourceKey === mainKey) expect(first).toMatchObject({ revision: 258, resetId: 'prior-role' });
+    await page.goto(origin + away);
+    await page.goto(origin);
+    await expect.poll(() => storage(page, true)).toMatchObject(expected);
+    expect((await storage(page, true)).backups).toEqual(first.backups);
+    expect(await page.evaluate((key) => localStorage.getItem(key), sourceKey)).toBe(raw);
   });
 }
+
+test('ordinary HTTP rejects a mixed R1 localStorage import even with a valid historical fallback', async ({ page }) => {
+  const origin = 'http://gongfa-http.test:5184';
+  const savedAtMs = await installClock(page);
+  const original = { schemaVersion: 8, player: oldR2Player, savedAtMs, devNonce: 1, pendingMs: 0 };
+  const raw = JSON.stringify({ ...original, revision: 257, resetId: 'prior-role' }, null, 2);
+  const legacy = JSON.stringify(original);
+  const retained = `${mainKey}-pre-cultivation-v3`;
+  await page.goto(origin + away);
+  await page.evaluate(({ mainKey, raw, legacyKey, legacy, retained }) => {
+    localStorage.setItem(mainKey, raw);
+    localStorage.setItem(legacyKey, legacy);
+    localStorage.setItem(retained, 'existing backup');
+  }, { mainKey, raw, legacyKey, legacy, retained });
+  for (let visit = 0; visit < 2; visit++) {
+    await page.goto(origin);
+    await expect(page.getByRole('alert')).toContainText('本地存档无法读取，原数据已保留');
+    await page.clock.runFor(6000);
+    await page.goto(origin + away);
+    expect(await storage(page, true)).toMatchObject({ raw: null, backups: [] });
+    expect(await page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), [mainKey, legacyKey, retained]))
+      .toEqual([raw, legacy, 'existing backup']);
+  }
+});
 
 test('ordinary HTTP cancels a queued local autosave when cloud authentication completes', async ({ context }) => {
   test.skip(!process.env.GONGFA_TEST_CLOUD_WRITER, 'Run alone against the isolated auth rate-limit bucket');
