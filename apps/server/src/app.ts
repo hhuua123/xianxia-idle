@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { ATTRIBUTE_RULES_VERSION, SKILL_SYSTEM_VERSION } from '@xianxia/shared';
+import { ATTRIBUTE_RULES_VERSION, QI_ECONOMY_RULES_VERSION, SKILL_SYSTEM_VERSION } from '@xianxia/shared';
 import jwt from '@fastify/jwt';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -11,6 +11,7 @@ import type { Storage, SyncLock } from './services/storage';
 import type Redis from 'ioredis';
 const credentials = z.strictObject({
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
+  clientQiEconomyRulesVersion: z.literal(QI_ECONOMY_RULES_VERSION).optional(),
   username: z
     .string()
     .trim()
@@ -68,11 +69,12 @@ export async function buildApp(options: {
     timeWindow: '1 minute',
     ...(options.redis ? { redis: options.redis } : {}),
   });
+  const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   app.get('/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
-    return { status: 'ok', attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
+    return { status: 'ok', qiEconomyCapability: QI_ECONOMY_RULES_VERSION,
+      ...(await service.qiRulesDue(now()) && { qiEconomyRulesVersion: QI_ECONOMY_RULES_VERSION }), attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
   });
-  const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   for (const mode of ['register', 'login'] as const)
     app.post(
       `/api/auth/${mode}`,
@@ -84,6 +86,8 @@ export async function buildApp(options: {
         const data = credentials.safeParse(req.body);
         if (!data.success)
           return reply.code(400).send({ message: '账号需3–32位字母数字下划线，密码需10–64位' });
+        if (!data.data.clientQiEconomyRulesVersion && await service.qiRulesDue(now()))
+          return reply.code(426).send({ qiEconomyCapability: QI_ECONOMY_RULES_VERSION, message: '需要更新客户端后才能使用新灵气规则' });
         const { username, password } = data.data;
         let user;
         if (mode === 'register') {
@@ -101,6 +105,7 @@ export async function buildApp(options: {
         if (user.status !== 'active')
           return reply.code(403).send({ message: '账号当前不可用' });
         return {
+          qiEconomyCapability: QI_ECONOMY_RULES_VERSION,
           attributeRulesVersion: ATTRIBUTE_RULES_VERSION,
           skillSystemVersion: SKILL_SYSTEM_VERSION,
           token: app.jwt.sign({ sub: user.id, iss: 'xianxia-idle' }),

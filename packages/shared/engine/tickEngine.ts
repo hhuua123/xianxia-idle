@@ -1,3 +1,4 @@
+import { emptyQiIncome, migrateQiEconomyV1, type QiIncome } from './qiEconomy';
 import { migrateNumericState, CULTIVATION_WORK_SCALE } from './numeric';
 import { grantCultivation, getCultivationStorageCap } from './cultivation';
 import { getWorldCycleStatus, CYCLE_CONFIG, gameAgeSeconds } from './cycleConfig';
@@ -51,6 +52,10 @@ export interface TickSummary {
   hitLayerCap: boolean;
   /** 本次结算实际入账的灵气（满池溢出部分不计入） */
   qiGained: number;
+  qiIncome?: QiIncome;
+  qiRoundWork?: number;
+  qiCarry?: number;
+  materialsLostMicro?: Partial<Record<ResourceId, number>>;
   /** 灵气池是否已满（溢出部分封存丢弃） */
   qiCapped: boolean;
   /** 结算后洞府停产状态（持续状态；恢复仅由洞府管理动作触发，复审 B1） */
@@ -234,6 +239,7 @@ function applyLegacyTimeTick(state: PlayerState, deltaSeconds: number, settleDut
       hitLayerCap,
       qiGained,
       qiCapped,
+      qiIncome: { base: qiGained, reserve: 0, lost: qiGainedRaw - qiGained, produced: qiGainedRaw },
       caveHalted: caveSettlement.halted,
       resourcesGainedMicro: caveSettlement.gainedMicro,
     },
@@ -342,17 +348,22 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const pending = state.cultivationV3?.nonCultivationPendingMs ?? 0;
   const windowMs = Math.min(rawWindow, ECONOMY_WINDOW_MS - pending);
   const economySeconds = Math.floor((windowMs + pending) / 1000);
-  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent } = advanceCultivationV3(state, elapsedMs);
+  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent, qiIncome } = advanceCultivationV3(state, elapsedMs);
 
   // During the eligible interval the age axis is still the interval's start, not the long-offline endpoint.
   const economyStart = cultivationAgeMs(state.age) - pending;
   const capAge = state.lifespan.base + state.lifespan.bonusYears;
   const economyMs = economySeconds * 1000;
   const healthyMs = Math.min(economyMs, Math.max(0, cultivationAgeMs(capAge) - economyStart));
-  const array = getSpiritArrayLevel(state.spiritArrayLevel);
-  const qiTotal = state.spiritQi + Math.round(healthyMs * array.qiPerSecond / 1000) +
-    Math.round((economyMs - healthyMs) * array.qiPerSecond * DECAY.cultivationEfficiencyRate / 1000);
-  next.spiritQi = Math.min(qiTotal, array.poolCapacity);
+  if (!state.qiEconomyRulesVersion) {
+    const array = getSpiritArrayLevel(state.spiritArrayLevel);
+    const produced = Math.round(healthyMs * array.qiPerSecond / 1000) +
+      Math.round((economyMs - healthyMs) * array.qiPerSecond * DECAY.cultivationEfficiencyRate / 1000);
+    next.spiritQi = Math.min(state.spiritQi + produced, array.poolCapacity);
+    qiIncome.produced = produced;
+    qiIncome.base = next.spiritQi - state.spiritQi;
+    qiIncome.lost = produced - qiIncome.base;
+  }
   const cave = settleCaveProduction(state, economySeconds);
   next.resources = cave.resourcesAfter;
   next.caveHalted = cave.halted;
@@ -372,7 +383,9 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
       cultivationBalanceMicro: progress.balanceMicro, cultivationElapsedMs: elapsedMs,
       nonCultivationElapsedMs: economySeconds * 1000, layersAdvanced,
       isDecaying, healedInjury, hitLayerCap: progress.manual !== null && progress.ready,
-      qiGained: next.spiritQi - state.spiritQi, qiCapped: qiTotal > array.poolCapacity,
+      qiGained: qiIncome.base + qiIncome.reserve, qiCapped: qiIncome.lost > 0,
+      qiIncome, qiRoundWork: next.qiEconomy?.roundWork, qiCarry: next.qiEconomy?.carry,
+      materialsLostMicro: cave.lostMicro,
       caveHalted: cave.halted, resourcesGainedMicro: cave.gainedMicro,
     },
   };
@@ -395,8 +408,14 @@ function settleV3RulesWindow(
   const first = applyV3Time(state, prefix, Math.min(prefix, eligibleMs), false);
   const migrated = migrateCultivationRulesV2(first.nextState, cutover.effectiveAt);
   const second = applyV3Time(migrated, elapsedMs - prefix, Math.max(0, eligibleMs - prefix), false);
+  return combineV3Time(first, second, elapsedMs);
+}
+
+function combineV3Time(first: TickResult, second: TickResult, elapsedMs: number): TickResult {
   const a = first.summary;
   const b = second.summary;
+  const left = a.qiIncome ?? emptyQiIncome();
+  const right = b.qiIncome ?? emptyQiIncome();
   const sumAmount = (left: string | number, right: string | number) => (BigInt(left) + BigInt(right)).toString();
   return {
     nextState: second.nextState,
@@ -416,12 +435,38 @@ function settleV3RulesWindow(
       healedInjury: a.healedInjury || b.healedInjury,
       qiGained: a.qiGained + b.qiGained,
       qiCapped: a.qiCapped || b.qiCapped,
+      qiIncome: { base: left.base + right.base, reserve: left.reserve + right.reserve,
+        lost: left.lost + right.lost, produced: left.produced + right.produced },
       resourcesGainedMicro: Object.fromEntries(
         Object.entries(b.resourcesGainedMicro).map(([id, gain]) =>
           [id, gain + a.resourcesGainedMicro[id as ResourceId]]),
       ) as Record<ResourceId, number>,
     },
   };
+}
+
+/** One external economy budget across the historical cultivation and Qi cutovers. */
+export function settleQiEconomyCutover(
+  state: PlayerState, elapsedMs: number, cutover: RulesCutover,
+  historical?: { numeric?: RulesCutover; rules?: RulesCutover; pendingMs: number },
+): TickResult {
+  const { prefixMs, effectiveAt } = cutover;
+  if (!Number.isSafeInteger(prefixMs) || prefixMs < 0 || prefixMs > elapsedMs)
+    throw new Error('Invalid Qi economy interval');
+  if (state.qiEconomyRulesVersion) return applyCultivationTime(state, elapsedMs);
+  const numeric = historical?.numeric;
+  const budget = ECONOMY_WINDOW_MS - (state.cultivationV3?.nonCultivationPendingMs ?? historical?.pendingMs ?? 0);
+  const first = numeric
+    ? settleCultivationCutover(state, prefixMs, Math.min(prefixMs, numeric.prefixMs),
+        historical?.pendingMs ?? 0, numeric.effectiveAt, historical?.rules, false)
+    : settleV3RulesWindow(state, prefixMs, Math.min(prefixMs, budget), historical?.rules);
+  const migrated = migrateQiEconomyV1(first.nextState, effectiveAt);
+  const remainingBudget = Math.max(0, budget - prefixMs);
+  const second = applyV3Time(migrated, elapsedMs - prefixMs, Math.min(elapsedMs - prefixMs, remainingBudget), false);
+  const result = combineV3Time(first, second, Math.round(first.summary.appliedSeconds * 1000) + elapsedMs - prefixMs);
+  result.summary.legacyCultivationElapsedMs = first.summary.legacyCultivationElapsedMs;
+  result.nextState = settleSectDutyTick(result.nextState, result.summary.nonCultivationElapsedMs! / 1000);
+  return result;
 }
 
 export function settleCultivationRulesCutover(
@@ -433,7 +478,7 @@ export function settleCultivationRulesCutover(
 }
 
 export function settleCultivationCutover(
-  state: PlayerState, elapsedMs: number, legacyPrefixMs: number, pendingMs: number, effectiveAt: number, rulesCutover?: RulesCutover,
+  state: PlayerState, elapsedMs: number, legacyPrefixMs: number, pendingMs: number, effectiveAt: number, rulesCutover?: RulesCutover, settleDuty = true,
 ): TickResult {
   if (state.numericVersion === 3) return rulesCutover
     ? settleCultivationRulesCutover(state, elapsedMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
@@ -458,7 +503,7 @@ export function settleCultivationCutover(
   const current = settleV3RulesWindow(migrated, suffix, newEligibleMs, rulesCutover && {
     ...rulesCutover, prefixMs: Math.max(0, rulesCutover.prefixMs - legacyPrefixMs),
   });
-  current.nextState = settleSectDutyTick(current.nextState,
+  if (settleDuty) current.nextState = settleSectDutyTick(current.nextState,
     oldSeconds + current.summary.nonCultivationElapsedMs! / 1000);
   current.summary.layersAdvanced += openingLayers;
   current.summary.cultivationSpentMicro = (BigInt(current.summary.cultivationSpentMicro!) + openingSpend).toString();
@@ -481,6 +526,12 @@ export function settleCultivationCutover(
       healedInjury: oldSummary.healedInjury || summary.healedInjury,
       qiGained: oldSummary.qiGained + summary.qiGained,
       qiCapped: oldSummary.qiCapped || summary.qiCapped,
+      qiIncome: {
+        base: oldSummary.qiGained + (summary.qiIncome?.base ?? 0),
+        reserve: summary.qiIncome?.reserve ?? 0,
+        lost: (oldSummary.qiIncome?.lost ?? 0) + (summary.qiIncome?.lost ?? 0),
+        produced: (oldSummary.qiIncome?.produced ?? 0) + (summary.qiIncome?.produced ?? 0),
+      },
       nonCultivationElapsedMs: oldSeconds * 1000 + summary.nonCultivationElapsedMs!,
       resourcesGainedMicro: Object.fromEntries(
         Object.entries(summary.resourcesGainedMicro).map(([id, gain]) =>

@@ -1,3 +1,5 @@
+import { getQiCultivationBonusBp } from './qiConfig';
+import { emptyQiIncome, postQiWork, qiWorkFor, type QiIncome } from './qiEconomy';
 import { DECAY, getLegacyRealmConfig, INJURY, TIME } from './config';
 import { getCultivationLayer } from './cultivationCurve';
 import {
@@ -22,7 +24,11 @@ export const cultivationAgeMs = (years: number) => {
 export function getV3RateMicro(state: PlayerState, basePoints: string): bigint {
   const injury = state.injury.active && cultivationAgeMs(state.age) < cultivationAgeMs(state.injury.healAtAge);
   const decaying = cultivationAgeMs(state.age) >= cultivationAgeMs(state.lifespan.base + state.lifespan.bonusYears);
-  return BigInt(basePoints) * MICRO * penaltyEighths(injury, decaying) / 8n;
+  return rateWithPenalty(state, basePoints, penaltyEighths(injury, decaying));
+}
+
+function rateWithPenalty(state: PlayerState, basePoints: string, penalty: bigint) {
+  return BigInt(basePoints) * MICRO * BigInt(10_000 + getQiCultivationBonusBp(state)) * penalty / 80_000n;
 }
 
 function penaltyEighths(injury: boolean, decaying: boolean): bigint {
@@ -191,22 +197,26 @@ export function integrateCultivationRate(rateMicro: bigint, durationMs: number):
   return rateMicro * (CULTIVATION_WORK_DENOMINATOR / BigInt(CULTIVATION_ROUND_MS)) * BigInt(durationMs);
 }
 
-function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint): number {
+function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome): number {
   const v3 = state.cultivationV3!;
   let layers = 0;
   while (remainingMs > 0) {
     const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
-    const rateMicro = BigInt(step.basePerRoundPoints) * MICRO * penalty / 8n;
+    const rateMicro = rateWithPenalty(state, step.basePerRoundPoints, penalty);
+    const qi = state.qiEconomy;
     if (v3.phaseMs !== 0 || remainingMs < CULTIVATION_ROUND_MS) {
       const slice = Math.min(remainingMs, CULTIVATION_ROUND_MS - v3.phaseMs);
       const work = BigInt(v3.work) + integrateCultivationRate(rateMicro, slice);
+      const qiWork = qi ? BigInt(qi.roundWork) + qiWorkFor(state, slice, decaying) : 0n;
       v3.phaseMs += slice;
       remainingMs -= slice;
       if (v3.phaseMs < CULTIVATION_ROUND_MS) {
         v3.work = work.toString();
+        if (qi) qi.roundWork = Number(qiWork);
         continue;
       }
       awardWork(state, work);
+      if (qi) postQiWork(state, qiWork, income);
       v3.phaseMs = 0;
       v3.work = '0';
     } else {
@@ -222,7 +232,9 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
         if (untilPromotion < rounds) rounds = untilPromotion;
       }
       awardWork(state, roundWork * rounds);
-      remainingMs -= Number(rounds) * CULTIVATION_ROUND_MS;
+      const elapsed = Number(rounds) * CULTIVATION_ROUND_MS;
+      if (qi) postQiWork(state, qiWorkFor(state, elapsed, decaying), income);
+      remainingMs -= elapsed;
     }
     layers += advanceCultivationLayersV3(state);
   }
@@ -241,17 +253,18 @@ export function advanceCultivationV3(state: PlayerState, elapsedMs: number) {
   const heal = state.injury.active ? cultivationAgeMs(state.injury.healAtAge) : Number.POSITIVE_INFINITY;
   const cuts = [start, end, cap, heal].filter((ms) => ms >= start && ms <= end).sort((a, b) => a - b);
   let layersAdvanced = 0;
+  const qiIncome = emptyQiIncome();
   for (let j = 1; j < cuts.length; j++) {
     const from = cuts[j - 1];
     layersAdvanced += completeSegment(next, cuts[j] - from,
-      penaltyEighths(state.injury.active && from < heal, from >= cap));
+      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome);
   }
   next.age = end / AGE_MS_PER_YEAR;
   const healedInjury = state.injury.active && end >= heal;
   if (healedInjury) next.injury = {active:false,healAtAge:0};
   const previous = state.cultivationV3.ledger;
   const current = next.cultivationV3!.ledger;
-  return { next, layersAdvanced, healedInjury, isDecaying: end >= cap,
+  return { next, layersAdvanced, healedInjury, qiIncome, isDecaying: end >= cap,
     gained: (BigInt(current.naturalMicro) - BigInt(previous.naturalMicro)).toString(),
     spent: (BigInt(current.spentMicro) - BigInt(previous.spentMicro)).toString() };
 }

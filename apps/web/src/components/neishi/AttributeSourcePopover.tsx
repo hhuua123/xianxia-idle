@@ -57,7 +57,9 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
             source.operation === 'add' ? source.raw * source.factor : source.after}
             suffix={meta.percent ? source.operation==='add' ? ' 个百分点' : '%' : ''}
             signed={originPercent || source.operation==='add'} showExact={originPercent} /></strong></div>
-          {source.operation==='multiply'
+          {source.relativeBonusBp !== undefined
+            ? <p>固定合计 × 相对增益 {source.relativeBonusBp / 100}%</p>
+            : source.operation==='multiply'
             ? source.kind === 'origin' ? <p>固定来源合计 <NeishiNumber value={source.before} /> ×（1 + {source.raw}%）</p>
               : <p>前值 <NeishiNumber value={source.before} /> × 共鸣 <NeishiNumber value={source.resonanceFactor!} /> × 衰朽 <NeishiNumber value={source.decayFactor!} /></p>
             : <p>{source.operation==='base' ? '境界裸值' : '加算'} · <AttributeNumber value={source.raw} compact={false} suffix={meta.percent && source.operation === 'add' ? ' 个百分点' : ''} /> × <NeishiNumber value={source.factor} /></p>}

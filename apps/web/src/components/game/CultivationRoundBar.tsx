@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from 'react';
 import {
   getCultivationPerRound,
   getCultivationProgress,
+  getQiCultivationBonusBp,
   getCultivationStorageCap,
   CULTIVATION_ROUND_MS,
   TIME,
@@ -47,6 +48,7 @@ export function CultivationRoundBar({ player }: { player: PlayerState }) {
     const progress = getCultivationProgress(player);
     const base = cultivationPointsToMicro(progress.basePerRoundPoints);
     const effective = progress.effectivePerRoundMicro;
+    const arrayBonus = getQiCultivationBonusBp(player);
     return (
       <div className="cultivation-round-progress is-precise">
         <JadeProgressBar
@@ -57,6 +59,7 @@ export function CultivationRoundBar({ player }: { player: PlayerState }) {
         />
         <p className="cultivation-base-rate" title={`基础产率 +${exactCultivationMicro(base)} / 轮`}>
           基础 +{formatCultivationMicro(base)} / 轮
+          {player.qiEconomyRulesVersion && <> · 聚灵阵 +{arrayBonus / 100}%（+{formatCultivationMicro((BigInt(base) * BigInt(arrayBonus) / 10000n).toString())} / 轮）</>}
         </p>
       </div>
     );

@@ -467,6 +467,52 @@ async function main() {
     console.log('PASS PostgreSQL 11 historical factory layouts, raw backup equality and V2 57600 → 2400');
     console.log(`PASS PostgreSQL ${corrupted.length} corrupted old/current fixtures reject with zero writes or flags`);
 
+    // Qi uses the same authoritative storage path with its own persistent activation and backup.
+    const qiAt = now + 2000;
+    const qiOld = initialSave(now, cutover, rulesAt);
+    qiOld.state.spiritQi = 199990;
+    qiOld.state.resources.wood = g.unitsToMicros(1200) + 1;
+    const qiUser = (await storage.createUser('qi_cutover_test', 'unused-test-hash', qiOld))!;
+    keys.add(`lock:sync:${qiUser.id}`);
+    const qiOriginal = await storage.getSave(qiUser.id);
+    const qiService = new SyncService(storage, locks, () => now, {qiEffectiveAt:qiAt});
+    const qiRequest = {...newRequest,clientQiEconomyRulesVersion:1,baseVersion:1,actions:[] as g.ClientAction[]};
+    now = qiAt + 3000;
+    assert.equal((await qiService.sync(qiUser.id, {...qiRequest,clientQiEconomyRulesVersion:undefined})).status,426);
+    assert.deepEqual(await storage.getSave(qiUser.id),qiOriginal);
+    const qiMigrated = await qiService.sync(qiUser.id,qiRequest);
+    assert.equal(qiMigrated.status,200);
+    assert.equal(qiMigrated.body.state.spiritQi,1000);
+    assert.equal(qiMigrated.body.state.qiEconomy?.escrow.qi,198998);
+    assert.equal(qiMigrated.body.state.qiEconomy?.escrow.wood,1);
+    assert.equal(qiMigrated.body.state.qiEconomy?.carry,400000);
+    const backup = await db.qiEconomyMigration.findUniqueOrThrow({where:{userId:qiUser.id}});
+    assert.deepEqual(backup.backupJson,{
+      state:qiOriginal.state, version:qiOriginal.version,lastSyncAt:qiOriginal.lastSyncAt,pendingMs:0,
+    });
+    const restartedQi = new SyncService(new PrismaStorage(db), new RedisSyncLock(redis), () => now);
+    const training = await restartedQi.sync(qiUser.id,{...qiRequest,baseVersion:2,actions:[
+      g.withQiActionQuote(qiMigrated.body.state,{kind:'skill',command:{type:'upgrade',skillId:'gf_common_origin'}}),
+    ]});
+    assert.equal(training.status,200);
+    assert.equal(training.body.state.spiritQi,920);
+    const quote = {...qiRequest,baseVersion:3,actions:[
+      g.withQiActionQuote(training.body.state,{kind:'withdrawQi',from:'escrow',resource:'qi',amount:80}),
+    ]};
+    const simultaneous = await Promise.all(Array.from({length:8},()=>restartedQi.sync(qiUser.id,quote)));
+    const success = simultaneous.find(response=>response.status===200);
+    assert.ok(success);
+    const recovered = await restartedQi.sync(qiUser.id,quote);
+    assert.equal(recovered.status,200);
+    assert.deepEqual(recovered.body.actionResults,success.body.actionResults);
+    assert.equal(recovered.body.state.qiEconomy?.escrow.qi,198918);
+    assert.equal(recovered.body.state.spiritQi,1000);
+    assert.equal((await storage.getSave(qiUser.id)).nonce,2n);
+    assert.equal(await db.actionLog.count({where:{userId:qiUser.id}}),2);
+    assert.equal(await db.qiEconomyMigration.count({where:{userId:qiUser.id}}),1);
+    assert.equal(await db.antiCheatFlag.count({where:{userId:qiUser.id}}),0);
+    console.log('PASS PostgreSQL + Redis Qi cutover, migrated 199998 total Qi and one wood micro-unit, parallel transfer, durable receipt on retry');
+
   } finally {
     await app.close();
     await db.$disconnect();
@@ -477,7 +523,7 @@ async function main() {
   }
 }
 main().catch((error: unknown) => {
-  if (error instanceof assert.AssertionError) console.error(error);
+  if (error instanceof assert.AssertionError || error instanceof TypeError) console.error(error);
   else console.error(error instanceof Error ? error.name : 'unknown error');
   console.error(
     'PostgreSQL/Redis integration failed; check isolated services and assertion output.',

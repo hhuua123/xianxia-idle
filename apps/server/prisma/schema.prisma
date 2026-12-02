@@ -20,6 +20,7 @@ model User {
   cultivationMigration CultivationMigration?
   cultivationRulesMigrations CultivationRulesMigration[]
   gongfaMigrations GongfaMigration[]
+  qiEconomyMigration QiEconomyMigration?
 
   @@map("users")
 }
@@ -62,6 +63,7 @@ model ActionLog {
   createdAt   DateTime @default(now())
 
   @@index([userId, createdAt])
+  @@index([userId, version, nonce])
   @@map("action_logs")
 }
 
@@ -119,4 +121,13 @@ model CultivationRulesMigration {
 
   @@id([userId, targetRulesVersion])
   @@map("cultivation_rules_migrations")
+}
+
+model QiEconomyMigration {
+  userId          String @id
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  migratedVersion Int
+  backupJson      Json   @db.JsonB
+
+  @@map("qi_economy_migrations")
 }

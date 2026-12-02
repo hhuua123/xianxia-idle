@@ -4,7 +4,7 @@ import type { Storage, SaveRecord, Audit, CultivationBackup, GongfaBackup } from
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
-  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 = 3) {
+  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 | 5 = 3) {
     if (proposedAt === undefined)
       return (await this.db.cultivationEconomy.findUnique({where:{id}}))?.effectiveAt.getTime() ?? null;
     const effectiveAt = new Date(proposedAt);
@@ -53,6 +53,12 @@ export class PrismaStorage implements Storage {
       nonce: s.nonce,
     };
   }
+  async committedActions(userId: string, version: number) {
+    const rows = await this.db.actionLog.findMany({
+      where: { userId, version }, orderBy: { nonce: 'asc' }, select: { payloadJson: true },
+    });
+    return rows.map(row => row.payloadJson as unknown as Pick<Audit, 'action' | 'result'>);
+  }
   async commit(
     expectedVersion: number,
     s: SaveRecord,
@@ -61,6 +67,7 @@ export class PrismaStorage implements Storage {
     cultivationBackup?: CultivationBackup,
     rulesBackup?: CultivationBackup,
     gongfaBackup?: GongfaBackup,
+    qiBackup?: CultivationBackup,
   ) {
     return this.db.$transaction(
       async (tx) => {
@@ -90,6 +97,10 @@ export class PrismaStorage implements Storage {
             sourceSnapshotHash: gongfaBackup.sourceSnapshotHash,
             migratedVersion: s.version, backupJson: json(gongfaBackup),
           }});
+        if (qiBackup)
+          await tx.qiEconomyMigration.create({ data: {
+            userId: s.userId, migratedVersion: s.version, backupJson: json(qiBackup),
+          } });
         if (logs.length)
           await tx.actionLog.createMany({
             data: logs.map((l) => ({

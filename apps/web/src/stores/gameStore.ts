@@ -141,7 +141,8 @@ import {
   migrateCultivationV3,
   migrateCultivationRulesV2,
   getCultivationTutorial,
-  settleCultivationRulesCutover,
+  settleCultivationRulesCutover, settleQiEconomyCutover, migrateQiEconomyV1,
+  creditResourceMicro, withdrawQiEconomy, type QiEscrowResource, withQiActionQuote,
   settleCultivationCutover,
   assignServants,
   autoBalanceFood,
@@ -177,6 +178,8 @@ import {
 // A standalone install activates only for an explicitly configured build. Cloud
 // projection always follows the last server-confirmed state, never this instant.
 const localCutoverMs = Date.parse(import.meta.env.VITE_CULTIVATION_BALANCE_EFFECTIVE_AT ?? '');
+const localQiAt = Date.parse(import.meta.env.VITE_QI_ECONOMY_EFFECTIVE_AT ?? '');
+const localQiReady = (now: number, rulesAt: number) => Number.isSafeInteger(localQiAt) && localQiAt >= rulesAt && now >= localQiAt;
 const localRulesAt = Date.parse(import.meta.env.VITE_CULTIVATION_RULES_EFFECTIVE_AT ?? '');
 const localRulesReady = (now: number, numericAt: number) =>
   Number.isSafeInteger(localRulesAt) && localRulesAt >= numericAt && now >= localRulesAt;
@@ -186,7 +189,9 @@ function createLocalPlayer(now: number) {
   const player = createInitialPlayerState();
   if (!localCutoverReady(now)) return player;
   const modern = migrateCultivationV3(player, localCutoverMs);
-  return localRulesReady(now, localCutoverMs) ? migrateCultivationRulesV2(modern, localRulesAt) : modern;
+  if (!localRulesReady(now, localCutoverMs)) return modern;
+  const playerV2 = migrateCultivationRulesV2(modern, localRulesAt);
+  return localQiReady(now, localRulesAt) ? migrateQiEconomyV1(playerV2, localQiAt) : playerV2;
 }
 
 const initialPlayerView = {
@@ -418,13 +423,13 @@ function debugGrowthPlayer(initial: PlayerState) {
   for (const id of ['herb', 'iron', 'spiritStone'] as const) {
     const total =
       p.resources[id] + unitsToMicros(CRAFTING_CONFIG.debug.resourceUnits);
-    if (Number.isSafeInteger(total)) p.resources[id] = total;
+    if (Number.isSafeInteger(total)) creditResourceMicro(p, p.resources, id, unitsToMicros(CRAFTING_CONFIG.debug.resourceUnits));
   }
   p.spiritQi = Math.max(
     p.spiritQi,
     Math.min(
       CRAFTING_CONFIG.debug.spiritQi,
-      getSpiritArrayLevel(p.spiritArrayLevel).poolCapacity,
+      getSpiritArrayLevel(p.spiritArrayLevel, p.qiEconomyRulesVersion).poolCapacity,
     ),
   );
   for (const item of CRAFTING_CONFIG.debug.items) {
@@ -526,6 +531,7 @@ interface GameStore {
   balance: () => LocalResult<string>;
   preset: (id: string) => LocalResult<string>;
   upgradeFacility: (id: CaveFacilityId) => LocalResult<string>;
+  withdrawQi: (from: 'pool' | 'escrow', resource: QiEscrowResource, amount: number) => ActionFeedback;
   refineAll: () => ActionFeedback & {
     detail?: NonNullable<ReturnType<typeof refineRawOre>['detail']>;
   };
@@ -622,7 +628,7 @@ export const useGameStore = create<GameStore>()(
       },
       clearRootJourney: () => set({rootJourney:null}),
       skillAction: (command) => {
-        const online = syncClient.queue({ kind: 'skill', command });
+        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'skill', command }));
         if (online) return online;
         get().advanceClock(Date.now());
         const player = get().player;
@@ -1234,7 +1240,18 @@ export const useGameStore = create<GameStore>()(
             prefixMs: Math.min(deltaMs, Math.max(0, localRulesAt - current.clockAtMs)),
             effectiveAt: localRulesAt,
           } : undefined;
-        const result = current.player.numericVersion === 3
+        const rulesAt = current.player.cultivationV3?.rulesMigration?.effectiveAt ?? localRulesAt;
+        const qiCutover = !syncClient.isOnline() && !current.player.qiEconomyRulesVersion &&
+          (current.player.cultivationRulesVersion === 2 || rulesCutover) && localQiReady(nowMs, rulesAt) ? {
+            effectiveAt: localQiAt, prefixMs: Math.min(deltaMs, Math.max(0, localQiAt - current.clockAtMs)),
+          } : undefined;
+        const result = qiCutover
+          ? settleQiEconomyCutover(current.player, deltaMs, qiCutover, {
+              pendingMs: current.pendingMs, rules: rulesCutover,
+              numeric: migrateLocal ? { effectiveAt: localCutoverMs,
+                prefixMs: Math.min(deltaMs, Math.max(0, localCutoverMs - current.clockAtMs)) } : undefined,
+            })
+          : current.player.numericVersion === 3
           ? rulesCutover
             ? settleCultivationRulesCutover(current.player, deltaMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
             : applyCultivationTime(current.player, deltaMs)
@@ -1252,7 +1269,7 @@ export const useGameStore = create<GameStore>()(
             current.player.sect.currentSectId || current.player.sect.dayIndex > 0
               ? advanceSectDay(result.nextState, Math.floor(nowMs / 1000))
               : result.nextState,
-          lastSummary: deltaMs || migrateLocal || rulesCutover ? result.summary : current.lastSummary,
+          lastSummary: deltaMs || migrateLocal || rulesCutover || qiCutover ? result.summary : current.lastSummary,
           clockAtMs: nowMs,
           pendingMs: result.nextState.numericVersion === 3 ? 0 : elapsed.pendingMilliseconds,
           ...(elapsed.wholeSeconds >= 7200 ? { offlineSummary: result.summary } : {}),
@@ -1429,17 +1446,22 @@ export const useGameStore = create<GameStore>()(
         return save instanceof Promise ? save.then((error) => error ?? '经营方案已应用') : save ?? '经营方案已应用';
       },
       upgradeFacility: (id) => {
-        const online = syncClient.queue({
-          kind: 'upgradeFacility',
-          facility: id,
-        });
+        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeFacility', facility: id }));
         if (online) return online.message;
         get().advanceClock(Date.now());
         const result = upgradeCaveFacility(get().player, id);
         if (!result.ok)
-          return result.reason === 'max_level' ? '设施已满级' : '升级材料不足';
+          return result.reason === 'max_level' ? '设施已满级' : result.reason === 'insufficient_capacity' ? '材料仓容量不足' : '升级材料不足';
         const save = get().saveLocal({ player: result.nextState });
         return save instanceof Promise ? save.then((error) => error ?? '设施升级完成，产速已提升') : save ?? '设施升级完成，产速已提升';
+      },
+      withdrawQi: (from, resource, amount) => {
+        const online = syncClient.queue(withQiActionQuote(get().player, {kind:'withdrawQi', from, resource, amount}));
+        if (online) return online;
+        get().advanceClock(Date.now());
+        const result = withdrawQiEconomy(get().player, from, resource, amount);
+        if (!result.ok) return { ok: false, message: '可提取数量已变化，请重新确认。' };
+        return commitFeedback(get().saveLocal({ player: result.nextState }), () => ({ ok: true, message: '已完成提取。' }));
       },
       refineAll: () => {
         const online = syncClient.queue({
@@ -1570,7 +1592,7 @@ export const useGameStore = create<GameStore>()(
       },
 
       upgradeRoot: (element) => {
-        const online = syncClient.queue({ kind: 'upgradeRoot', element });
+        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeRoot', element }));
         if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();
@@ -1578,7 +1600,10 @@ export const useGameStore = create<GameStore>()(
         if (!result.ok) {
           const reasonText: Record<string, string> = {
             unknown_element: '未知灵根',
-            max_stage: '已达中品圆满，静待后续境界',
+            max_stage: '已达川国灵根上限',
+            realm_cap: '当前境界不可继续培养',
+            untested: '请先测灵根',
+            insufficient_capacity: '基础灵气池容量不足',
             insufficient_qi: '灵气不足',
           };
           return {
@@ -1600,7 +1625,7 @@ export const useGameStore = create<GameStore>()(
       },
 
       upgradeArray: () => {
-        const online = syncClient.queue({ kind: 'upgradeArray' });
+        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeArray' }));
         if (online) return online;
         get().advanceClock(Date.now());
         const { player } = get();
@@ -1608,6 +1633,9 @@ export const useGameStore = create<GameStore>()(
         if (!result.ok) {
           const reasonText: Record<string, string> = {
             max_level: '聚灵阵已至当前境界极致',
+            world_cap: '聚灵阵已达川国上限',
+            realm_cap: '聚灵阵已达当前境界上限',
+            insufficient_capacity: '材料仓容量不足',
             insufficient_materials: '洞府材料不足（需灵木/玄铁/灵草）',
           };
           return {

@@ -1,3 +1,4 @@
+import { QI_ECONOMY_RULES_VERSION } from '../engine/qiConfig';
 import { z } from 'zod';
 import { SECT_IDS, SECT_DUTY_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
 import { ITEM_QUALITY_IDS } from '../engine/itemConfig';
@@ -11,6 +12,7 @@ const id = z.string().min(1).max(100),
   slot = z.enum(EQUIPMENT_SLOT_IDS);
 const method = z.enum(['compensation', 'intimidation']);
 const inheritance = z.strictObject({ offerId: id, itemId: id, sectId }).optional();
+const quote = z.string().min(1).max(300).optional();
 const action = <K extends string, T extends z.ZodRawShape>(type: K, shape: T) =>
   z.strictObject({ type: z.literal(type), ...shape });
 // Strict objects reject client state, clock, seed and claimed random outcomes at every level.
@@ -37,8 +39,8 @@ const sect = z.discriminatedUnion('type', [
 const skill = z.discriminatedUnion('type', [
   action('learn', { instanceId: instance }),
   action('gear', { instanceId: instance }),
-  action('upgrade', { skillId: id }),
-  action('evolve', { skillId: id }),
+  action('upgrade', { skillId: id, quote }),
+  action('evolve', { skillId: id, quote }),
   action('passive', { skillId: id }),
   action('origin', { skillId: id.nullable() }),
   action('order', { ids: z.array(id).max(3) }),
@@ -98,9 +100,10 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({
     kind: z.literal('upgradeRoot'),
+    quote,
     element: z.enum(['metal', 'wood', 'water', 'fire', 'earth']),
   }),
-  z.strictObject({ kind: z.literal('upgradeArray') }),
+  z.strictObject({ kind: z.literal('upgradeArray'), quote }),
   z.strictObject({
     kind: z.literal('assign'),
     facility,
@@ -111,7 +114,9 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
     kind: z.literal('preset'),
     id: z.enum(['balanced', 'array_focus', 'herb_focus']),
   }),
-  z.strictObject({ kind: z.literal('upgradeFacility'), facility }),
+  z.strictObject({ kind: z.literal('upgradeFacility'), facility, quote }),
+  z.strictObject({ kind: z.literal('withdrawQi'), from: z.enum(['pool', 'escrow']),
+    resource: z.enum(['qi', 'reserve', 'wood', 'iron', 'herb']), amount: instance, quote }),
   z.strictObject({ kind: z.literal('refineOre'), amount: int.min(1) }),
   z.strictObject({
     kind: z.literal('encounter'),
@@ -135,6 +140,7 @@ export const CULTIVATION_NUMERIC_VERSION = 3 as const;
 export const ATTRIBUTE_RULES_VERSION = 1 as const;
 export const syncRequestSchema = z.strictObject({
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
+  clientQiEconomyRulesVersion: z.literal(QI_ECONOMY_RULES_VERSION).optional(),
   clientAttributeRulesVersion: z.literal(ATTRIBUTE_RULES_VERSION),
   clientCultivationRulesVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   clientNumericVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
@@ -146,6 +152,8 @@ export const syncRequestSchema = z.strictObject({
   actions: z.array(clientActionSchema).max(100),
 });
 export interface SyncResponse {
+  qiEconomyCapability?: 1;
+  qiEconomyRulesVersion?: 1;
   skillSystemVersion: typeof SKILL_SYSTEM_VERSION;
   attributeRulesVersion: typeof ATTRIBUTE_RULES_VERSION;
   version: number;
@@ -166,7 +174,11 @@ export const SYNC_HEARTBEAT_POLL_MS = 10000;
 /** 自动故障重试：6/12/24分钟，之后最多每30分钟一次。 */
 export const SYNC_RETRY_MAX_MS = 30 * 60000;
 /** Random/valuable actions never receive a speculative success result. */
+export function hasQiActionQuote(action: ClientAction) {
+  return action.kind === 'skill' ? 'quote' in action.command && !!action.command.quote : 'quote' in action && !!action.quote;
+}
 export function requiresImmediateSync(a: ClientAction): boolean {
+  if (a.kind === 'withdrawQi' || hasQiActionQuote(a)) return true;
   if (a.kind === 'skill' && a.command.type === 'evolve') return true;
   if (a.kind === 'map' && a.command.type === 'travel') return false;
   return ![

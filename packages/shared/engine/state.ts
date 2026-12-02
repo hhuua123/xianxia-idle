@@ -249,6 +249,16 @@ export function clonePlayerState(state: PlayerState): PlayerState {
   state = migrateCommerceState(migrateSectDuty(migrateMapProgress(migrateNumericState(state))));
   return {
     ...state,
+    ...(state.qiEconomy && { qiEconomy: {
+      ...state.qiEconomy,
+      escrow: { ...state.qiEconomy.escrow },
+      migration: {
+        ...state.qiEconomy.migration,
+        rootStages: { ...state.qiEconomy.migration.rootStages },
+        facilityLevels: { ...state.qiEconomy.migration.facilityLevels },
+        source: { ...state.qiEconomy.migration.source },
+      },
+    } }),
     ...lobbyIdentityDefaults(state),
     ...(state.cultivationV3 ? { cultivationV3: {
       ...state.cultivationV3, ledger: {...state.cultivationV3.ledger},

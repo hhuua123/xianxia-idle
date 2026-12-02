@@ -5,6 +5,7 @@ interface EncounterReceipt {
   encounterInstanceId: number;
   resultText: string;
   resourcesGainedMicro?: Partial<Record<ResourceId, number>>;
+  resourcesLostMicro?: Partial<Record<ResourceId, number>>;
   cultivationGainedMicro?: number;
   buff?: { efficiencyRate: number; durationSeconds: number };
 }
@@ -22,11 +23,12 @@ export function isEncounterReceipt(value: unknown, instanceId: number): value is
   if (!value || typeof value !== 'object') return false;
   if (!('encounterInstanceId' in value) || value.encounterInstanceId !== instanceId ||
       !('resultText' in value) || typeof value.resultText !== 'string') return false;
-  if ('resourcesGainedMicro' in value && (!value.resourcesGainedMicro ||
-      typeof value.resourcesGainedMicro !== 'object' ||
-      !Object.entries(value.resourcesGainedMicro).every(([key, amount]) =>
-        Object.hasOwn(resourceNames, key) && Number.isSafeInteger(amount) && amount > 0)))
-    return false;
+  for (const key of ['resourcesGainedMicro', 'resourcesLostMicro'] as const) {
+    const resources = (value as Record<string, unknown>)[key];
+    if (Object.hasOwn(value, key) && (!resources || typeof resources !== 'object' ||
+      !Object.entries(resources).every(([id, amount]) => Object.hasOwn(resourceNames, id) &&
+        Number.isSafeInteger(amount) && amount >= 0))) return false;
+  }
   if ('cultivationGainedMicro' in value && (typeof value.cultivationGainedMicro !== 'number' ||
       !Number.isSafeInteger(value.cultivationGainedMicro) || value.cultivationGainedMicro < 0))
     return false;
@@ -40,6 +42,8 @@ export function formatEncounterReceipt(detail: EncounterReceipt) {
   const gains = Object.entries(detail.resourcesGainedMicro ?? {}).map(([key, amount]) =>
     `${resourceNames[key as ResourceId]} +${formatGameNumber(resourceUnits(amount))}`,
   );
+  for (const [key, amount] of Object.entries(detail.resourcesLostMicro ?? {}))
+    if (amount) gains.push(`${resourceNames[key as ResourceId]}仓满，损失 ${resourceUnits(amount).toLocaleString('zh-CN', {maximumFractionDigits:8})}`);
   if (detail.cultivationGainedMicro)
     gains.push(`修为 +${formatGameNumber(detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT)}`);
   if (detail.buff)

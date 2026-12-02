@@ -3,7 +3,7 @@ import {
   GONGFA, GONGFA_CONDITIONS, SECTS, SKILL_CONFIG,
   canEquipGongfa, computeCombatStats, getGongfa, getGongfaArt, getGongfaLevel,
   getGongfaPayment, getLearnedGongfa, getSkillCapacity, gongfaEffectName, meetsGongfaRealm,
-  equipOriginSkill, setActiveSkillOrder, togglePassiveSkill,
+  equipOriginSkill, qiActionQuote, setActiveSkillOrder, togglePassiveSkill,
   type GongfaCategory, type PlayerState, type SectId,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type SkillCommand } from '../../stores/gameStore';
@@ -140,6 +140,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const [orderSync, setOrderSync] = useState('');
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const improveTrigger = useRef<HTMLButtonElement>(null);
+  const confirmationQuote = useRef<string | null>(null);
   const confirmSucceeded = useRef(false);
   const ordering = useRef(false);
   const action = useGameStore((s) => s.skillAction);
@@ -232,6 +233,10 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const equipDelta = plannedStats && SKILL_CONFIG.statMeta.filter(({ id }) => Math.abs(plannedStats[id] - panelStats[id]) > 1e-9);
 
   return <div className="gongfa-layout">
+    {player.qiEconomyRulesVersion && (sync.qiActionPending || sync.qiActionNotice) && <p role="status" className="gongfa-note">
+      {sync.qiActionPending ? '操作待回执 · ' + sync.message : sync.qiActionNotice}
+      {sync.qiActionPending && !sync.busy && <button className="gongfa-link" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
+    </p>}
     <nav className="gongfa-track-tabs" aria-label="功法类别">
       {tracks.map(([id, name, icon]) => (
         <button type="button" key={id} aria-pressed={track === id} onClick={() => {
@@ -365,10 +370,19 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
               {active.length >= capacity.attack ? `替换第 ${capacity.attack} 槽` : '装配'}
             </SealButton> : <SealButton onClick={() => setSlot(active.indexOf(selected.id))}>选择该槽功法</SealButton>}
           </>}
-          {progress && payment && <SealButton ref={improveTrigger} variant="gold" disabled={!actionRealmMet || !payment.affordable || !evolveFunds}
-            onClick={() => { setNotice(''); confirmSucceeded.current = false; setConfirm(canEvolve ? 'evolve' : 'upgrade'); }}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
+          {progress && payment && <SealButton ref={improveTrigger} variant="gold" disabled={sync.qiActionPending || !actionRealmMet || !payment.affordable || !evolveFunds}
+            onClick={() => {
+              const type = canEvolve ? 'evolve' : 'upgrade';
+              confirmationQuote.current = qiActionQuote(player, {kind:'skill',command:{type,skillId:selected.id}});
+              setNotice('');
+              confirmSucceeded.current = false;
+              setConfirm(type);
+            }}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
         </div>
-        {notice && <p className="gongfa-note" role="status">{notice}</p>}
+        {(sync.qiActionPending || sync.qiActionNotice) && player.qiEconomyRulesVersion
+          ? <p className="gongfa-note" role="status">{sync.qiActionPending ? '操作待回执 · ' + sync.message : sync.qiActionNotice}
+            {sync.qiActionPending && !sync.busy && <button className="gongfa-link" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
+          </p> : notice && <p className="gongfa-note" role="status">{notice}</p>}
       </>}
     </ScrollModal>
     <ScrollModal open={slot !== null} title={`配置第 ${(slot ?? 0) + 1} 槽`} focusTitle onClose={() => setSlot(null)}>
@@ -393,11 +407,18 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
         {confirm === 'evolve' && canEvolve && <> · 贡献 {gongfaNumber(canEvolve.contribution)}</>}
       </p>}
       {notice && <p role="status">{notice}</p>}
-      <SealButton variant="gold" disabled={saving} onClick={async () => {
+      <SealButton variant="gold" disabled={saving || sync.qiActionPending} onClick={async () => {
         if (!selected || !confirm) return;
+        const command = {type:confirm,skillId:selected.id};
+        const latest = qiActionQuote(useGameStore.getState().player, {kind:'skill',command});
+        if (latest !== confirmationQuote.current) {
+          setNotice('报价已变化，请重新打开预览。');
+          setConfirm(null);
+          return;
+        }
         setNotice('');
         setSaving(true);
-        const result = await perform({ type: confirm, skillId: selected.id });
+        const result = await perform(command);
         setSaving(false);
         if (result.ok) { confirmSucceeded.current = true; setConfirm(null); }
       }}>{saving ? '正在保存' : '确认'}</SealButton>

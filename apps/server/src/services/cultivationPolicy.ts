@@ -2,6 +2,7 @@ export interface CultivationPolicy {
   /** A fixed UTC epoch in milliseconds. Absent in normal predeployment. */
   effectiveAt?: number;
   rulesEffectiveAt?: number;
+  qiEffectiveAt?: number;
   pauseWrites?: boolean;
 }
 
@@ -16,9 +17,11 @@ function readInstant(raw: string | undefined, name: string) {
 }
 
 export function cultivationPolicyFromEnv(env: NodeJS.ProcessEnv): CultivationPolicy {
+  const qiEffectiveAt = readInstant(env.QI_ECONOMY_EFFECTIVE_AT, 'QI_ECONOMY_EFFECTIVE_AT');
   return {
     effectiveAt: readInstant(env.CULTIVATION_BALANCE_EFFECTIVE_AT, 'CULTIVATION_BALANCE_EFFECTIVE_AT'),
     rulesEffectiveAt: readInstant(env.CULTIVATION_RULES_EFFECTIVE_AT, 'CULTIVATION_RULES_EFFECTIVE_AT'),
+    ...(qiEffectiveAt !== undefined && { qiEffectiveAt }),
     pauseWrites: env.CULTIVATION_PAUSE_WRITES === '1',
   };
 }

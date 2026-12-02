@@ -12,6 +12,7 @@ import {
   facilityFoodMicroPerSecond,
   getFacilityConfig,
   getFacilityUpgradePlan,
+  warehouseCapacityMicro,
   getFoodNetMicroPerSecond,
   resourceUnits,
   refineRawOre,
@@ -71,11 +72,13 @@ function FacilityPanel({
   id,
   onJump,
   onNotice,
+  pending,
 }: {
   player: PlayerState;
   id: CaveFacilityId;
   onJump: (id: CaveFacilityId) => void;
   onNotice: (message: string) => void;
+  pending: boolean;
 }) {
   const facility = getFacilityConfig(id);
   const plan = getFacilityUpgradePlan(player, id);
@@ -89,6 +92,9 @@ function FacilityPanel({
   const amount = fresh ? draft.amount : current;
   const idle = CAVE_SERVANTS_TOTAL_MAX - assignedServants(player.caveServants);
   const halted = player.caveHalted && id !== 'farm';
+  const producedResource = facility.output;
+  const warehouseFull = !!player.qiEconomyRulesVersion && (producedResource === 'wood' || producedResource === 'iron' || producedResource === 'herb') &&
+    player.resources[producedResource] >= warehouseCapacityMicro(player, producedResource);
   const foodPerServant = hourly(facilityFoodMicroPerSecond(facility));
   return (
     <section className="cave-panel" aria-label={`${facility.name}详情`}>
@@ -130,9 +136,10 @@ function FacilityPanel({
           <dt>当前{CAVE_RESOURCE_NAMES[facility.output]}产出</dt>
           <dd>
             <GameNumber
-              value={halted ? 0 : hourly(plan.outputMicroPerSecond)}
+              value={halted || warehouseFull ? 0 : hourly(plan.outputMicroPerSecond)}
               suffix=" / 时"
             />
+            {warehouseFull && <small> 满仓 · 产能 {hourly(plan.outputMicroPerSecond)} / 时</small>}
           </dd>
         </div>
         <div>
@@ -157,16 +164,18 @@ function FacilityPanel({
                 const resource = key as keyof typeof CAVE_RESOURCE_NAMES;
                 const available = resourceUnits(player.resources[resource]);
                 const shortfall = Math.max(0, Math.ceil(needed - available));
+                const warehouse = plan.materials.find(item => item.material === resource);
                 const source = resourceSources[resource as keyof typeof resourceSources];
                 return (
                   <li key={key}>
                     <span>
                       {CAVE_RESOURCE_NAMES[resource]} <GameNumber value={available} /> /{' '}
                       <GameNumber value={needed} />
+                      {warehouse?.capacity !== null && warehouse?.capacity !== undefined && <> · 仓容量 {resourceUnits(warehouse.capacity).toLocaleString('zh-CN')}</>}
                     </span>
                     {shortfall > 0 && (
                       <span className="cave-shortage">
-                        缺 <GameNumber value={shortfall} />
+                        {warehouse?.capacityShortage ? <>需 {warehouse.minimumLevel} 级仓</> : <>缺 <GameNumber value={shortfall} /></>}
                       </span>
                     )}
                     {shortfall > 0 && source && source !== id && (
@@ -184,7 +193,7 @@ function FacilityPanel({
             </ul>
             <SealButton
               className="w-full"
-              disabled={!plan.affordable}
+              disabled={!plan.affordable || pending}
               onClick={async () => {
                 onNotice(await useGameStore.getState().upgradeFacility(id));
                 if (useGameStore.getState().player.caveFacilityLevels[id] > plan.level)
@@ -294,6 +303,9 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               <dt>{CAVE_RESOURCE_NAMES[id]}</dt>
               <dd>
                 <GameNumber value={resourceUnits(player.resources[id])} />
+                {player.qiEconomyRulesVersion && (id === 'wood' || id === 'iron' || id === 'herb') && <>
+                  {' / '}<GameNumber value={resourceUnits(warehouseCapacityMicro(player, id))} />
+                </>}
               </dd>
               {id === 'food' && (
                 <dd
@@ -353,6 +365,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               key={facility}
               player={player}
               id={facility}
+              pending={syncStatus.qiActionPending || syncStatus.busy}
               onJump={jump}
               onNotice={setNotice}
             />
@@ -411,6 +424,12 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               )}
             </section>
           </div>
+        )}
+        {player.qiEconomyRulesVersion && (syncStatus.qiActionPending || syncStatus.qiActionNotice) && (
+          <p className="cave-notice" role="status">
+            {syncStatus.qiActionPending ? '操作待回执 · ' + syncStatus.message : syncStatus.qiActionNotice}
+            {syncStatus.qiActionPending && !syncStatus.busy && <button className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
+          </p>
         )}
         {notice && (
           <p className="cave-notice" role="status">

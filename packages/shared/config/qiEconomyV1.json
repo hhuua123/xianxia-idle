@@ -1,0 +1,1703 @@
+{
+  "version": "qiEconomy-v1",
+  "status": "implementation-contract; construction costs provisional until cave design",
+  "scope": {
+    "arrayMaxChuanguo": 60,
+    "arrayFinalMax": 220,
+    "arrayFinalAt": "大乘中期",
+    "rootMaxChuanguo": 40,
+    "rootFinalMax": 70,
+    "facilityMaxChuanguo": 6,
+    "facilityFutureDesignMax": 22
+  },
+  "time": {
+    "roundMs": 5000,
+    "qiRateUnit": "centiQi/5s",
+    "qiWorkDenominator": 2000000,
+    "decayNumerator": 1,
+    "decayDenominator": 4,
+    "normalNumerator": 4,
+    "nonQiNonCultivationOfflineCapSeconds": 86400
+  },
+  "arrayAnchors": [
+    [
+      1,
+      1000,
+      2
+    ],
+    [
+      5,
+      3600,
+      5
+    ],
+    [
+      10,
+      8500,
+      8
+    ],
+    [
+      12,
+      11000,
+      9
+    ],
+    [
+      15,
+      16000,
+      11
+    ],
+    [
+      20,
+      25000,
+      15
+    ],
+    [
+      25,
+      40000,
+      20
+    ],
+    [
+      30,
+      60000,
+      25
+    ],
+    [
+      35,
+      90000,
+      32
+    ],
+    [
+      40,
+      140000,
+      40
+    ],
+    [
+      45,
+      200000,
+      50
+    ],
+    [
+      50,
+      280000,
+      60
+    ],
+    [
+      55,
+      370000,
+      75
+    ],
+    [
+      60,
+      500000,
+      90
+    ]
+  ],
+  "arrayLevels": [
+    {
+      "level": 1,
+      "baseCapacity": 1000,
+      "qiCentiPer5s": 200,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": null,
+      "landmark": false
+    },
+    {
+      "level": 2,
+      "baseCapacity": 1650,
+      "qiCentiPer5s": 275,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 3,
+      "baseCapacity": 2300,
+      "qiCentiPer5s": 350,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 4,
+      "baseCapacity": 2950,
+      "qiCentiPer5s": 425,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 5,
+      "baseCapacity": 3600,
+      "qiCentiPer5s": 500,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 6,
+      "baseCapacity": 4580,
+      "qiCentiPer5s": 560,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 7,
+      "baseCapacity": 5560,
+      "qiCentiPer5s": 620,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 8,
+      "baseCapacity": 6540,
+      "qiCentiPer5s": 680,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 9,
+      "baseCapacity": 7520,
+      "qiCentiPer5s": 740,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 10,
+      "baseCapacity": 8500,
+      "qiCentiPer5s": 800,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 36,
+        "iron": 30,
+        "herb": 24
+      },
+      "landmark": false
+    },
+    {
+      "level": 11,
+      "baseCapacity": 9750,
+      "qiCentiPer5s": 850,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 1300,
+        "iron": 1300,
+        "herb": 1300
+      },
+      "landmark": true
+    },
+    {
+      "level": 12,
+      "baseCapacity": 11000,
+      "qiCentiPer5s": 900,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 13,
+      "baseCapacity": 12667,
+      "qiCentiPer5s": 967,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 14,
+      "baseCapacity": 14333,
+      "qiCentiPer5s": 1033,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 15,
+      "baseCapacity": 16000,
+      "qiCentiPer5s": 1100,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 16,
+      "baseCapacity": 17800,
+      "qiCentiPer5s": 1180,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 17,
+      "baseCapacity": 19600,
+      "qiCentiPer5s": 1260,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 18,
+      "baseCapacity": 21400,
+      "qiCentiPer5s": 1340,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 19,
+      "baseCapacity": 23200,
+      "qiCentiPer5s": 1420,
+      "reserveCapacity": 0,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 20,
+      "baseCapacity": 25000,
+      "qiCentiPer5s": 1500,
+      "reserveCapacity": 75000,
+      "costToEnterProvisional": {
+        "wood": 72,
+        "iron": 60,
+        "herb": 48
+      },
+      "landmark": false
+    },
+    {
+      "level": 21,
+      "baseCapacity": 28000,
+      "qiCentiPer5s": 1600,
+      "reserveCapacity": 84000,
+      "costToEnterProvisional": {
+        "wood": 2500,
+        "iron": 2500,
+        "herb": 2500
+      },
+      "landmark": true
+    },
+    {
+      "level": 22,
+      "baseCapacity": 31000,
+      "qiCentiPer5s": 1700,
+      "reserveCapacity": 93000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 23,
+      "baseCapacity": 34000,
+      "qiCentiPer5s": 1800,
+      "reserveCapacity": 102000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 24,
+      "baseCapacity": 37000,
+      "qiCentiPer5s": 1900,
+      "reserveCapacity": 111000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 25,
+      "baseCapacity": 40000,
+      "qiCentiPer5s": 2000,
+      "reserveCapacity": 120000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 26,
+      "baseCapacity": 44000,
+      "qiCentiPer5s": 2100,
+      "reserveCapacity": 132000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 27,
+      "baseCapacity": 48000,
+      "qiCentiPer5s": 2200,
+      "reserveCapacity": 144000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 28,
+      "baseCapacity": 52000,
+      "qiCentiPer5s": 2300,
+      "reserveCapacity": 156000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 29,
+      "baseCapacity": 56000,
+      "qiCentiPer5s": 2400,
+      "reserveCapacity": 168000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 30,
+      "baseCapacity": 60000,
+      "qiCentiPer5s": 2500,
+      "reserveCapacity": 180000,
+      "costToEnterProvisional": {
+        "wood": 126,
+        "iron": 105,
+        "herb": 84
+      },
+      "landmark": false
+    },
+    {
+      "level": 31,
+      "baseCapacity": 66000,
+      "qiCentiPer5s": 2640,
+      "reserveCapacity": 198000,
+      "costToEnterProvisional": {
+        "wood": 4300,
+        "iron": 4300,
+        "herb": 4300
+      },
+      "landmark": true
+    },
+    {
+      "level": 32,
+      "baseCapacity": 72000,
+      "qiCentiPer5s": 2780,
+      "reserveCapacity": 216000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 33,
+      "baseCapacity": 78000,
+      "qiCentiPer5s": 2920,
+      "reserveCapacity": 234000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 34,
+      "baseCapacity": 84000,
+      "qiCentiPer5s": 3060,
+      "reserveCapacity": 252000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 35,
+      "baseCapacity": 90000,
+      "qiCentiPer5s": 3200,
+      "reserveCapacity": 270000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 36,
+      "baseCapacity": 100000,
+      "qiCentiPer5s": 3360,
+      "reserveCapacity": 300000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 37,
+      "baseCapacity": 110000,
+      "qiCentiPer5s": 3520,
+      "reserveCapacity": 330000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 38,
+      "baseCapacity": 120000,
+      "qiCentiPer5s": 3680,
+      "reserveCapacity": 360000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 39,
+      "baseCapacity": 130000,
+      "qiCentiPer5s": 3840,
+      "reserveCapacity": 390000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 40,
+      "baseCapacity": 140000,
+      "qiCentiPer5s": 4000,
+      "reserveCapacity": 420000,
+      "costToEnterProvisional": {
+        "wood": 198,
+        "iron": 165,
+        "herb": 132
+      },
+      "landmark": false
+    },
+    {
+      "level": 41,
+      "baseCapacity": 152000,
+      "qiCentiPer5s": 4200,
+      "reserveCapacity": 456000,
+      "costToEnterProvisional": {
+        "wood": 6700,
+        "iron": 6700,
+        "herb": 6700
+      },
+      "landmark": true
+    },
+    {
+      "level": 42,
+      "baseCapacity": 164000,
+      "qiCentiPer5s": 4400,
+      "reserveCapacity": 492000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 43,
+      "baseCapacity": 176000,
+      "qiCentiPer5s": 4600,
+      "reserveCapacity": 528000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 44,
+      "baseCapacity": 188000,
+      "qiCentiPer5s": 4800,
+      "reserveCapacity": 564000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 45,
+      "baseCapacity": 200000,
+      "qiCentiPer5s": 5000,
+      "reserveCapacity": 600000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 46,
+      "baseCapacity": 216000,
+      "qiCentiPer5s": 5200,
+      "reserveCapacity": 648000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 47,
+      "baseCapacity": 232000,
+      "qiCentiPer5s": 5400,
+      "reserveCapacity": 696000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 48,
+      "baseCapacity": 248000,
+      "qiCentiPer5s": 5600,
+      "reserveCapacity": 744000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 49,
+      "baseCapacity": 264000,
+      "qiCentiPer5s": 5800,
+      "reserveCapacity": 792000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 50,
+      "baseCapacity": 280000,
+      "qiCentiPer5s": 6000,
+      "reserveCapacity": 840000,
+      "costToEnterProvisional": {
+        "wood": 288,
+        "iron": 240,
+        "herb": 192
+      },
+      "landmark": false
+    },
+    {
+      "level": 51,
+      "baseCapacity": 298000,
+      "qiCentiPer5s": 6300,
+      "reserveCapacity": 894000,
+      "costToEnterProvisional": {
+        "wood": 9700,
+        "iron": 9700,
+        "herb": 9700
+      },
+      "landmark": true
+    },
+    {
+      "level": 52,
+      "baseCapacity": 316000,
+      "qiCentiPer5s": 6600,
+      "reserveCapacity": 948000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 53,
+      "baseCapacity": 334000,
+      "qiCentiPer5s": 6900,
+      "reserveCapacity": 1002000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 54,
+      "baseCapacity": 352000,
+      "qiCentiPer5s": 7200,
+      "reserveCapacity": 1056000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 55,
+      "baseCapacity": 370000,
+      "qiCentiPer5s": 7500,
+      "reserveCapacity": 1110000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 56,
+      "baseCapacity": 396000,
+      "qiCentiPer5s": 7800,
+      "reserveCapacity": 1188000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 57,
+      "baseCapacity": 422000,
+      "qiCentiPer5s": 8100,
+      "reserveCapacity": 1266000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 58,
+      "baseCapacity": 448000,
+      "qiCentiPer5s": 8400,
+      "reserveCapacity": 1344000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 59,
+      "baseCapacity": 474000,
+      "qiCentiPer5s": 8700,
+      "reserveCapacity": 1422000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    },
+    {
+      "level": 60,
+      "baseCapacity": 500000,
+      "qiCentiPer5s": 9000,
+      "reserveCapacity": 1500000,
+      "costToEnterProvisional": {
+        "wood": 396,
+        "iron": 330,
+        "herb": 264
+      },
+      "landmark": false
+    }
+  ],
+  "arrayRealmCaps": [
+    [
+      0,
+      15
+    ],
+    [
+      30,
+      25
+    ],
+    [
+      60,
+      40
+    ],
+    [
+      110,
+      50
+    ],
+    [
+      120,
+      60
+    ]
+  ],
+  "tutorialArrayCap": 1,
+  "rootRealmCaps": [
+    [
+      0,
+      10
+    ],
+    [
+      30,
+      20
+    ],
+    [
+      60,
+      30
+    ],
+    [
+      110,
+      40
+    ]
+  ],
+  "tutorialRootCap": 10,
+  "cultivationBonusMilestones": [
+    {
+      "arrayLevel": 1,
+      "minGlobalLayerIndex": 0,
+      "bonusBp": 200
+    },
+    {
+      "arrayLevel": 5,
+      "minGlobalLayerIndex": 10,
+      "bonusBp": 400
+    },
+    {
+      "arrayLevel": 10,
+      "minGlobalLayerIndex": 20,
+      "bonusBp": 600
+    },
+    {
+      "arrayLevel": 16,
+      "minGlobalLayerIndex": 30,
+      "bonusBp": 800
+    },
+    {
+      "arrayLevel": 20,
+      "minGlobalLayerIndex": 40,
+      "bonusBp": 1000
+    },
+    {
+      "arrayLevel": 25,
+      "minGlobalLayerIndex": 50,
+      "bonusBp": 1200
+    },
+    {
+      "arrayLevel": 30,
+      "minGlobalLayerIndex": 60,
+      "bonusBp": 1400
+    },
+    {
+      "arrayLevel": 35,
+      "minGlobalLayerIndex": 80,
+      "bonusBp": 1600
+    },
+    {
+      "arrayLevel": 40,
+      "minGlobalLayerIndex": 100,
+      "bonusBp": 1800
+    },
+    {
+      "arrayLevel": 50,
+      "minGlobalLayerIndex": 110,
+      "bonusBp": 2000
+    }
+  ],
+  "futureWorldPlanningOnly": [
+    {
+      "realm": "huaShen",
+      "arrayCap": 100,
+      "rootCap": 50
+    },
+    {
+      "realm": "lianXu",
+      "arrayCap": 140,
+      "rootCap": 55
+    },
+    {
+      "realm": "heTi",
+      "arrayCap": 180,
+      "rootCap": 60
+    },
+    {
+      "realm": "daCheng",
+      "period": "前期",
+      "arrayCap": 200,
+      "rootCap": 65
+    },
+    {
+      "realm": "daCheng",
+      "period": "中期",
+      "arrayCap": 220,
+      "rootCap": 65
+    },
+    {
+      "realm": "duJie",
+      "arrayCap": 220,
+      "rootCap": 70
+    }
+  ],
+  "pool": {
+    "unlockLevel": 20,
+    "reserveCapacityMultiplier": 3,
+    "captureOverflowBp": 10000,
+    "directSpend": false,
+    "autoWithdraw": false,
+    "shopStatus": "DEFERRED"
+  },
+  "rootStages": [
+    {
+      "stage": 0,
+      "grade": "未觉醒",
+      "step": 0,
+      "bonusBp": 0,
+      "costToEnter": 0,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 1,
+      "grade": "废品",
+      "step": 1,
+      "bonusBp": 50,
+      "costToEnter": 100,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 2,
+      "grade": "废品",
+      "step": 2,
+      "bonusBp": 100,
+      "costToEnter": 150,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 3,
+      "grade": "废品",
+      "step": 3,
+      "bonusBp": 150,
+      "costToEnter": 210,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 4,
+      "grade": "废品",
+      "step": 4,
+      "bonusBp": 200,
+      "costToEnter": 310,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 5,
+      "grade": "废品",
+      "step": 5,
+      "bonusBp": 250,
+      "costToEnter": 450,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 6,
+      "grade": "废品",
+      "step": 6,
+      "bonusBp": 300,
+      "costToEnter": 660,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 7,
+      "grade": "废品",
+      "step": 7,
+      "bonusBp": 350,
+      "costToEnter": 970,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 8,
+      "grade": "废品",
+      "step": 8,
+      "bonusBp": 400,
+      "costToEnter": 1410,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 9,
+      "grade": "废品",
+      "step": 9,
+      "bonusBp": 450,
+      "costToEnter": 2060,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 10,
+      "grade": "废品",
+      "step": 10,
+      "bonusBp": 500,
+      "costToEnter": 3000,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 11,
+      "grade": "下品",
+      "step": 1,
+      "bonusBp": 570,
+      "costToEnter": 3500,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 12,
+      "grade": "下品",
+      "step": 2,
+      "bonusBp": 640,
+      "costToEnter": 4200,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 13,
+      "grade": "下品",
+      "step": 3,
+      "bonusBp": 710,
+      "costToEnter": 5040,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 14,
+      "grade": "下品",
+      "step": 4,
+      "bonusBp": 780,
+      "costToEnter": 6040,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 15,
+      "grade": "下品",
+      "step": 5,
+      "bonusBp": 850,
+      "costToEnter": 7250,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 16,
+      "grade": "下品",
+      "step": 6,
+      "bonusBp": 920,
+      "costToEnter": 8690,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 17,
+      "grade": "下品",
+      "step": 7,
+      "bonusBp": 990,
+      "costToEnter": 10430,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 18,
+      "grade": "下品",
+      "step": 8,
+      "bonusBp": 1060,
+      "costToEnter": 12510,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 19,
+      "grade": "下品",
+      "step": 9,
+      "bonusBp": 1130,
+      "costToEnter": 15010,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 20,
+      "grade": "下品",
+      "step": 10,
+      "bonusBp": 1200,
+      "costToEnter": 18000,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 21,
+      "grade": "中品",
+      "step": 1,
+      "bonusBp": 1280,
+      "costToEnter": 20000,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 22,
+      "grade": "中品",
+      "step": 2,
+      "bonusBp": 1360,
+      "costToEnter": 22990,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 23,
+      "grade": "中品",
+      "step": 3,
+      "bonusBp": 1440,
+      "costToEnter": 26420,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 24,
+      "grade": "中品",
+      "step": 4,
+      "bonusBp": 1520,
+      "costToEnter": 30370,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 25,
+      "grade": "中品",
+      "step": 5,
+      "bonusBp": 1600,
+      "costToEnter": 34900,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 26,
+      "grade": "中品",
+      "step": 6,
+      "bonusBp": 1680,
+      "costToEnter": 40110,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 27,
+      "grade": "中品",
+      "step": 7,
+      "bonusBp": 1760,
+      "costToEnter": 46100,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 28,
+      "grade": "中品",
+      "step": 8,
+      "bonusBp": 1840,
+      "costToEnter": 52990,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 29,
+      "grade": "中品",
+      "step": 9,
+      "bonusBp": 1920,
+      "costToEnter": 60900,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 30,
+      "grade": "中品",
+      "step": 10,
+      "bonusBp": 2000,
+      "costToEnter": 70000,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 31,
+      "grade": "上品",
+      "step": 1,
+      "bonusBp": 2100,
+      "costToEnter": 80000,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 32,
+      "grade": "上品",
+      "step": 2,
+      "bonusBp": 2200,
+      "costToEnter": 92660,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 33,
+      "grade": "上品",
+      "step": 3,
+      "bonusBp": 2300,
+      "costToEnter": 107310,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 34,
+      "grade": "上品",
+      "step": 4,
+      "bonusBp": 2400,
+      "costToEnter": 124290,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 35,
+      "grade": "上品",
+      "step": 5,
+      "bonusBp": 2500,
+      "costToEnter": 143950,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 36,
+      "grade": "上品",
+      "step": 6,
+      "bonusBp": 2600,
+      "costToEnter": 166720,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 37,
+      "grade": "上品",
+      "step": 7,
+      "bonusBp": 2700,
+      "costToEnter": 193100,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 38,
+      "grade": "上品",
+      "step": 8,
+      "bonusBp": 2800,
+      "costToEnter": 223640,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 39,
+      "grade": "上品",
+      "step": 9,
+      "bonusBp": 2900,
+      "costToEnter": 259020,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 40,
+      "grade": "上品",
+      "step": 10,
+      "bonusBp": 3000,
+      "costToEnter": 300000,
+      "enabledInChuanguo": true
+    },
+    {
+      "stage": 41,
+      "grade": "真品",
+      "step": 1,
+      "bonusBp": 3120,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 42,
+      "grade": "真品",
+      "step": 2,
+      "bonusBp": 3240,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 43,
+      "grade": "真品",
+      "step": 3,
+      "bonusBp": 3360,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 44,
+      "grade": "真品",
+      "step": 4,
+      "bonusBp": 3480,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 45,
+      "grade": "真品",
+      "step": 5,
+      "bonusBp": 3600,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 46,
+      "grade": "真品",
+      "step": 6,
+      "bonusBp": 3720,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 47,
+      "grade": "真品",
+      "step": 7,
+      "bonusBp": 3840,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 48,
+      "grade": "真品",
+      "step": 8,
+      "bonusBp": 3960,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 49,
+      "grade": "真品",
+      "step": 9,
+      "bonusBp": 4080,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 50,
+      "grade": "真品",
+      "step": 10,
+      "bonusBp": 4200,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 51,
+      "grade": "灵品",
+      "step": 1,
+      "bonusBp": 4340,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 52,
+      "grade": "灵品",
+      "step": 2,
+      "bonusBp": 4480,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 53,
+      "grade": "灵品",
+      "step": 3,
+      "bonusBp": 4620,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 54,
+      "grade": "灵品",
+      "step": 4,
+      "bonusBp": 4760,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 55,
+      "grade": "灵品",
+      "step": 5,
+      "bonusBp": 4900,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 56,
+      "grade": "灵品",
+      "step": 6,
+      "bonusBp": 5040,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 57,
+      "grade": "灵品",
+      "step": 7,
+      "bonusBp": 5180,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 58,
+      "grade": "灵品",
+      "step": 8,
+      "bonusBp": 5320,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 59,
+      "grade": "灵品",
+      "step": 9,
+      "bonusBp": 5460,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 60,
+      "grade": "灵品",
+      "step": 10,
+      "bonusBp": 5600,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 61,
+      "grade": "仙品",
+      "step": 1,
+      "bonusBp": 5760,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 62,
+      "grade": "仙品",
+      "step": 2,
+      "bonusBp": 5920,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 63,
+      "grade": "仙品",
+      "step": 3,
+      "bonusBp": 6080,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 64,
+      "grade": "仙品",
+      "step": 4,
+      "bonusBp": 6240,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 65,
+      "grade": "仙品",
+      "step": 5,
+      "bonusBp": 6400,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 66,
+      "grade": "仙品",
+      "step": 6,
+      "bonusBp": 6560,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 67,
+      "grade": "仙品",
+      "step": 7,
+      "bonusBp": 6720,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 68,
+      "grade": "仙品",
+      "step": 8,
+      "bonusBp": 6880,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 69,
+      "grade": "仙品",
+      "step": 9,
+      "bonusBp": 7040,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    },
+    {
+      "stage": 70,
+      "grade": "仙品",
+      "step": 10,
+      "bonusBp": 7200,
+      "costToEnter": null,
+      "enabledInChuanguo": false
+    }
+  ],
+  "rootAttributes": {
+    "metal": [
+      "attack"
+    ],
+    "wood": [
+      "health"
+    ],
+    "water": [
+      "evade"
+    ],
+    "fire": [
+      "accuracy"
+    ],
+    "earth": [
+      "physicalResist",
+      "magicResist"
+    ]
+  },
+  "affinity": {
+    "preserveExistingOneOrTwoElements": true,
+    "targetStageFrom": 1,
+    "targetStageTo": 10,
+    "discountBp": 1500
+  },
+  "resonance": {
+    "discountTiers": [
+      {
+        "allFiveAtLeast": 10,
+        "discountBp": 200
+      },
+      {
+        "allFiveAtLeast": 20,
+        "discountBp": 400
+      },
+      {
+        "allFiveAtLeast": 30,
+        "discountBp": 600
+      },
+      {
+        "allFiveAtLeast": 40,
+        "discountBp": 800
+      },
+      {
+        "allFiveAtLeast": 50,
+        "discountBp": 1000
+      },
+      {
+        "allFiveAtLeast": 60,
+        "discountBp": 1200
+      }
+    ],
+    "finalAchievementStage": 70,
+    "discountStack": "max",
+    "oldCombatMultiplierRemoved": true
+  },
+  "fiveElementsBodyFuture": {
+    "enabled": false,
+    "discountBp": 5000,
+    "effectMultiplierBp": 15000,
+    "discountStack": "max"
+  },
+  "facilities": {
+    "ids": [
+      "forest",
+      "mine",
+      "garden"
+    ],
+    "resourceKeys": [
+      "wood",
+      "iron",
+      "herb"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "capacity": 1200,
+        "outputPerWorkerPerHour": 120,
+        "outputMultiplierBp": 10000,
+        "nextUpgradeCostProvisional": {
+          "wood": 144,
+          "iron": 144,
+          "herb": 144
+        }
+      },
+      {
+        "level": 2,
+        "capacity": 2400,
+        "outputPerWorkerPerHour": 168,
+        "outputMultiplierBp": 14000,
+        "nextUpgradeCostProvisional": {
+          "wood": 288,
+          "iron": 288,
+          "herb": 288
+        }
+      },
+      {
+        "level": 3,
+        "capacity": 4200,
+        "outputPerWorkerPerHour": 216,
+        "outputMultiplierBp": 18000,
+        "nextUpgradeCostProvisional": {
+          "wood": 504,
+          "iron": 504,
+          "herb": 504
+        }
+      },
+      {
+        "level": 4,
+        "capacity": 6600,
+        "outputPerWorkerPerHour": 264,
+        "outputMultiplierBp": 22000,
+        "nextUpgradeCostProvisional": {
+          "wood": 792,
+          "iron": 792,
+          "herb": 792
+        }
+      },
+      {
+        "level": 5,
+        "capacity": 9600,
+        "outputPerWorkerPerHour": 312,
+        "outputMultiplierBp": 26000,
+        "nextUpgradeCostProvisional": {
+          "wood": 1152,
+          "iron": 1152,
+          "herb": 1152
+        }
+      },
+      {
+        "level": 6,
+        "capacity": 13200,
+        "outputPerWorkerPerHour": 360,
+        "outputMultiplierBp": 30000,
+        "nextUpgradeCostProvisional": null
+      }
+    ],
+    "productionScope": "per-facility; farm and vein unchanged",
+    "constructionCostsStatus": "PROVISIONAL"
+  },
+  "skillUpgradeCostsUnchanged": {
+    "white": [
+      80,
+      160
+    ],
+    "green": [
+      600,
+      900,
+      1350,
+      2000,
+      3000,
+      4500,
+      6750,
+      10100
+    ],
+    "blue": [
+      3600,
+      5400,
+      8100,
+      12000,
+      18000,
+      27000,
+      40500,
+      60600
+    ],
+    "purple": [
+      21600,
+      32400,
+      48600,
+      72000,
+      108000,
+      162000,
+      243000,
+      363600
+    ]
+  },
+  "blueToPurpleUnchanged": {
+    "qi": 60000,
+    "contribution": 120
+  },
+  "migration": {
+    "preserveHistoricalLevels": true,
+    "keepOversizedAssetsInLegacyEscrow": true,
+    "escrowIsNotSpendable": true,
+    "oldRootStageAboveCurrentCap": "grandfather_owned_and_effective; no_new_upgrade_until_eligible"
+  }
+}

@@ -190,7 +190,11 @@ export function OfflineReport() {
               ] : []),
               ...(legacyPrefix ? [['切换前计收益时间', duration(legacyPrefix)]] : []),
               ['自动突破', `${summary.layersAdvanced} 层`],
-              ['灵气入账', <GameNumber value={summary.qiGained} />],
+              ...(summary.qiRoundWork !== undefined && summary.qiIncome ? [
+                ['基础灵气入账', <GameNumber value={summary.qiIncome.base} />],
+                ['灵池储备入账', <GameNumber value={summary.qiIncome.reserve} />],
+                ['灵气溢出损失', <GameNumber value={summary.qiIncome.lost} />],
+              ] : [['灵气入账', <GameNumber value={summary.qiGained} />]]),
               ['消耗寿元', `${summary.lifespanConsumedYears.toFixed(2)} 年`],
               ['剩余寿元', `${summary.lifespanRemainingYears.toFixed(2)} 年`],
               ['新触发奇遇', `${summary.newEncounterCount} 条`],
@@ -202,7 +206,10 @@ export function OfflineReport() {
                   herb: '灵草',
                   rawOre: '原石',
                 }[id],
-                <GameNumber value={resourceUnits(summary.resourcesGainedMicro[id])} />,
+                <>
+                  <GameNumber value={resourceUnits(summary.resourcesGainedMicro[id])} />
+                  {!!summary.materialsLostMicro?.[id] && <small> 溢出 {resourceUnits(summary.materialsLostMicro[id]!)}</small>}
+                </>,
               ]),
             ].map(([label, value]) => (
               <div key={String(label)}>

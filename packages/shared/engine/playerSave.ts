@@ -1,5 +1,7 @@
+import { validQiEconomyState } from './qiEconomy';
+import { QI_ECONOMY } from './qiConfig';
 import type { PlayerState } from '../types/player';
-import { CAVE_FACILITIES, CAVE_SERVANTS_TOTAL_MAX } from './cave';
+import { CAVE_FACILITIES, CAVE_SERVANTS_TOTAL_MAX, facilityMaxLevel } from './cave';
 import { REALMS, TIME } from './config';
 import { validCommerceState } from './commerce';
 import { getCultivationStorageCap } from './cultivation';
@@ -52,6 +54,7 @@ export function validPlayerSaveState(state: PlayerState): boolean {
     if (
       !validSavedResources(state.resources) ||
       !validSavedCultivation(state) ||
+      !validQiEconomyState(state) ||
       !validIdentityState(state) ||
       !(state.skillSystemVersion === undefined ? validLegacyGongfaSnapshot(state) : validLoadoutState(state)) ||
       !validMapState(state) || !validEventState(state) || !validCommerceState(state.commerce) ||
@@ -62,9 +65,9 @@ export function validPlayerSaveState(state: PlayerState): boolean {
       !nonnegative(state.age) ||
       !nonnegative(lifespan.base) || lifespan.base === 0 || !nonnegative(lifespan.bonusYears) ||
       typeof injury.active !== 'boolean' || !nonnegative(injury.healAtAge) ||
-      !integer(state.spiritQi) || state.spiritQi > getSpiritArrayLevel(state.spiritArrayLevel).poolCapacity ||
+      !integer(state.spiritQi) || state.spiritQi > getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity ||
       !record(spiritRoots.stages) || Object.keys(spiritRoots.stages).length !== SPIRIT_ELEMENTS.length ||
-      !SPIRIT_ELEMENTS.every(({ id }) => integer(spiritRoots.stages[id]) && spiritRoots.stages[id] <= 20) ||
+      !SPIRIT_ELEMENTS.every(({ id }) => integer(spiritRoots.stages[id]) && spiritRoots.stages[id] <= (state.qiEconomyRulesVersion ? QI_ECONOMY.scope.rootMaxChuanguo : 20)) ||
       !Array.isArray(spiritRoots.affinity) || spiritRoots.affinity.length > 2 ||
       new Set(spiritRoots.affinity).size !== spiritRoots.affinity.length ||
       !spiritRoots.affinity.every((id) => SPIRIT_ELEMENTS.some((element) => element.id === id)) ||
@@ -75,10 +78,12 @@ export function validPlayerSaveState(state: PlayerState): boolean {
       !record(state.caveServants) || Object.keys(state.caveServants).length !== CAVE_FACILITIES.length ||
       !record(state.caveFacilityLevels) || Object.keys(state.caveFacilityLevels).length !== CAVE_FACILITIES.length ||
       typeof state.caveHalted !== 'boolean' ||
-      CAVE_FACILITIES.some(({ id, maxServants, upgradeCosts }) =>
-        !integer(state.caveServants[id]) || state.caveServants[id] > maxServants ||
+      CAVE_FACILITIES.some(facility => {
+        const { id, maxServants } = facility;
+        return !integer(state.caveServants[id]) || state.caveServants[id] > maxServants ||
         !integer(state.caveFacilityLevels[id]) || state.caveFacilityLevels[id] < 1 ||
-        state.caveFacilityLevels[id] > upgradeCosts.length + 1) ||
+        state.caveFacilityLevels[id] > facilityMaxLevel(facility, state.qiEconomyRulesVersion);
+      }) ||
       Object.values(state.caveServants).reduce((sum, servants) => sum + servants, 0) > CAVE_SERVANTS_TOTAL_MAX ||
       !validSavedCultivationBuff(cultivationBuff) ||
       !integer(encounter.elapsedCaveSeconds) ||

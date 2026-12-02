@@ -42,6 +42,7 @@ import {
   addItem,
   getInventoryPillCounts,
   CAVE_FACILITIES,
+  facilityMaxLevel, validQiEconomyState, QI_ECONOMY,
   CAVE_SERVANTS_TOTAL_MAX,
   ENCOUNTERS,
   REALMS,
@@ -188,16 +189,16 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
       !integer(p.lastSyncAt)
     )
       return false;
-    if (!validSavedResources(p.resources)) return false;
+    if (!validSavedResources(p.resources) || !validQiEconomyState(p)) return false;
     if (
       !integer(p.spiritArrayLevel) ||
       p.spiritArrayLevel < 1 ||
       !integer(p.spiritQi) ||
-      p.spiritQi > getSpiritArrayLevel(p.spiritArrayLevel).poolCapacity
+      p.spiritQi > getSpiritArrayLevel(p.spiritArrayLevel, p.qiEconomyRulesVersion).poolCapacity
     )
       return false;
     if (
-      !Object.values(p.spiritRoots.stages).every((v) => integer(v) && v <= 20) ||
+      !Object.values(p.spiritRoots.stages).every((v) => integer(v) && v <= (p.qiEconomyRulesVersion ? QI_ECONOMY.scope.rootMaxChuanguo : 20)) ||
       p.spiritRoots.affinity.some(
         (v) => !['metal', 'wood', 'water', 'fire', 'earth'].includes(v),
       ) ||
@@ -218,7 +219,7 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
           p.caveServants[f.id] > f.maxServants ||
           !integer(p.caveFacilityLevels[f.id]) ||
           p.caveFacilityLevels[f.id] < 1 ||
-          p.caveFacilityLevels[f.id] > f.upgradeCosts.length + 1,
+          p.caveFacilityLevels[f.id] > facilityMaxLevel(f, p.qiEconomyRulesVersion),
       ) ||
       Object.values(p.caveServants).reduce((a, b) => a + b, 0) > CAVE_SERVANTS_TOTAL_MAX
     )
@@ -285,13 +286,14 @@ export const sameSaveIdentity = (left?: LocalSaveIdentity, right?: LocalSaveIden
   left?.key === right?.key && left?.raw === right?.raw && left?.storage === right?.storage;
 
 function validateSaveEnvelope(raw: unknown) {
-  if (!record(raw) || !integer(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > 8 ||
+  if (!record(raw) || !integer(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > 9 ||
       !record(raw.player) || !integer(raw.savedAtMs) || !integer(raw.pendingMs) || raw.pendingMs >= 1000 ||
       !integer(raw.devNonce) || raw.devNonce > 4294967295 ||
       (Object.hasOwn(raw, 'revision') && !integer(raw.revision)) ||
       (Object.hasOwn(raw, 'resetId') && typeof raw.resetId !== 'string') ||
       (raw.schemaVersion === 1 && (!record(raw.pills) || !Object.values(raw.pills).every(integer))) ||
-      (raw.schemaVersion === 8 ? raw.player.numericVersion !== 3 || raw.pendingMs !== 0 : raw.player.numericVersion === 3))
+      (raw.schemaVersion >= 8 ? raw.player.numericVersion !== 3 || raw.pendingMs !== 0 : raw.player.numericVersion === 3) ||
+      (raw.schemaVersion === 9 ? raw.player.qiEconomyRulesVersion !== 1 : Object.hasOwn(raw.player, 'qiEconomyRulesVersion')))
     throw new Error('Invalid local envelope');
   return {
     ...raw, schemaVersion: raw.schemaVersion, player: raw.player, savedAtMs: raw.savedAtMs,
@@ -630,7 +632,7 @@ export function replaceLocalSave(save: LocalSave & { resetId: string }, slots: S
 
 const INITIAL_ROLE_REVISION = 1;
 const recoveryPrefix = `${LOCAL_SAVE_KEY}-recovery-`;
-const migrationBackupSuffixes = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'cultivation-v2', 'cultivation-v3', 'cultivation-rules-v2'];
+const migrationBackupSuffixes = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'cultivation-v2', 'cultivation-v3', 'cultivation-rules-v2', 'qi-economy-v1'];
 const migrationBackupKeys = new Set([
   PREVIOUS_SLOT_BACKUP, PRE_REVISION_BACKUP, LOCK_SLOT_BACKUP,
   ...[LEGACY_LOCAL_SAVE_KEY, PRE_REVISION_SAVE_KEY, LOCAL_SAVE_KEY].flatMap((key) =>
@@ -682,6 +684,7 @@ function inspectGongfaOrigin(entry: LocalSaveIdentity, fingerprint: string) {
   if (entry.key.endsWith('-pre-cultivation-v2') && parsed.player.numericVersion !== undefined &&
       parsed.player.numericVersion !== 1) return;
   if (entry.key.endsWith('-pre-cultivation-v3') && parsed.player.numericVersion === 3) return;
+  if (entry.key.endsWith('-pre-qi-economy-v1') && parsed.player.qiEconomyRulesVersion === 1) return;
   if (entry.key.endsWith('-pre-cultivation-rules-v2') && parsed.player.cultivationRulesVersion === 2) return;
 
   const result = inspectLocalSave({ key, current: entry.raw, backup: null, value: entry.raw, storage: entry.storage });
@@ -867,7 +870,8 @@ function serializeLocalSave(save: LocalSave, revision: number) {
   const { pills: _legacyProjection, sourceValue: _sourceValue, ...persisted } = save;
   const isV3 = save.player.numericVersion === 3;
   if (isV3 && (!validNumericState(save.player) || save.pendingMs !== 0)) throw new Error('Invalid cultivation save');
-  return JSON.stringify({ schemaVersion: isV3 ? 8 : 7, ...persisted, revision });
+  if (!validQiEconomyState(save.player)) throw new Error('Invalid Qi economy save');
+  return JSON.stringify({ schemaVersion: save.player.qiEconomyRulesVersion ? 9 : isV3 ? 8 : 7, ...persisted, revision });
 }
 
 function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots): string | null {
@@ -907,6 +911,9 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
       const backupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-v3`;
       if (previous?.numericVersion !== 3 && !slots.getItem(backupKey))
         slots.setItem(backupKey, prior);
+      const qiBackupKey = `${LOCAL_SAVE_KEY}-pre-qi-economy-v1`;
+      if (save.player.qiEconomyRulesVersion === 1 && previous?.qiEconomyRulesVersion !== 1 && !slots.getItem(qiBackupKey))
+        slots.setItem(qiBackupKey, prior);
       const rulesBackupKey = `${LOCAL_SAVE_KEY}-pre-cultivation-rules-v2`;
       if (save.player.cultivationRulesVersion === 2 && previous?.cultivationRulesVersion !== 2 &&
           !slots.getItem(rulesBackupKey))

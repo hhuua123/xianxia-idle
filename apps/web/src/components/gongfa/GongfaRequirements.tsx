@@ -27,7 +27,7 @@ export function GongfaRequirements({ player, payment, realm, contribution }: {
   const actualRealm = player.realm.realmId;
   const realmMet = meetsGongfaRealm(actualRealm, realm);
   const realmGap = REALMS.findIndex(({ id }) => id === realm) - REALMS.findIndex(({ id }) => id === actualRealm);
-  const poolTooSmall = payment.qiSpent > payment.poolCapacity;
+  const poolTooSmall = payment.capacityBlocked;
 
   return <section className="gongfa-requirements" aria-label="修炼条件与费用">
     <h3>修炼条件与费用</h3>
@@ -36,10 +36,11 @@ export function GongfaRequirements({ player, payment, realm, contribution }: {
       <p>迁移额度余额 {gongfaNumber(player.migrationStudyQiCredit ?? 0)} · 先抵扣 {gongfaNumber(payment.creditSpent)}</p>}
     <p><strong>剩余实扣灵气 {gongfaNumber(payment.qiSpent)}</strong></p>
     <dl className="gongfa-requirement-list">
-      <BalanceRow label="灵气储备" current={player.spiritQi} required={payment.qiSpent}
+      <BalanceRow label={player.qiEconomyRulesVersion ? '可支付基础灵气' : '灵气储备'} current={player.spiritQi} required={payment.qiSpent}
         onward={poolTooSmall ? '前往聚灵阵' : '前往修行'} action={poolTooSmall ? () => visit('array') : meditate} />
-      <BalanceRow label="聚灵阵容量" current={payment.poolCapacity} required={payment.qiSpent}
+      <BalanceRow label="聚灵阵容量" current={payment.poolCapacity} required={player.qiEconomyRulesVersion ? payment.cost : payment.qiSpent}
         onward="前往聚灵阵" action={() => visit('array')} />
+      {poolTooSmall && payment.requiredArrayLevel !== null && <p>基础池容量至少需聚灵阵第 {payment.requiredArrayLevel} 重。</p>}
       {contribution !== undefined && <BalanceRow label="宗门贡献" current={player.sect.contribution} required={contribution}
         onward={player.sect.currentSectId ? '前往师门领差事' : '查看师门'}
         action={player.sect.currentSectId ? () => visit('duties') : () => useGameStore.getState().setActiveTab('sect')} />}

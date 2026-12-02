@@ -1,3 +1,4 @@
+import { creditResourceMicro } from './qiEconomy';
 import { cultivationRewardMicro } from './numeric';
 import { grantCultivation } from './cultivation';
 import { CULTIVATION_SOURCE_PAUSED } from './cultivationPolicy';
@@ -181,11 +182,14 @@ export function resolveEncounterChoice(
   const legacy = state.numericVersion !== 3;
   let next = clonePlayerState(state);
   const resourcesGainedMicro: Partial<Record<ResourceId, number>> = {};
+  const resourcesLostMicro: Partial<Record<ResourceId, number>> = {};
   for (const key of Object.keys(choice.reward.resources ?? {}) as ResourceId[]) {
     const gain = unitsToMicros(choice.reward.resources![key]!);
-    if (!Number.isSafeInteger(next.resources[key] + gain)) return reject('resource_overflow');
-    next.resources[key] += gain;
-    resourcesGainedMicro[key] = gain;
+    if ((!state.qiEconomyRulesVersion || (key !== 'wood' && key !== 'iron' && key !== 'herb')) &&
+        !Number.isSafeInteger(next.resources[key] + gain)) return reject('resource_overflow');
+    const { credited, lost } = creditResourceMicro(state, next.resources, key, gain);
+    resourcesGainedMicro[key] = credited;
+    if (lost > 0) resourcesLostMicro[key] = lost;
   }
   let cultivationGainedMicro = 0;
   let layersAdvanced = 0;
@@ -212,6 +216,7 @@ export function resolveEncounterChoice(
       encounterInstanceId,
       resultText: legacy ? choice.resultText : '已收取此段机缘中的资源。',
       resourcesGainedMicro,
+      ...(state.qiEconomyRulesVersion && { resourcesLostMicro }),
       cultivationGainedMicro,
       layersAdvanced,
       buff: legacy ? choice.reward.buff : undefined,

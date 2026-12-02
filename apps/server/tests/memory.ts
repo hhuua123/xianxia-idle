@@ -19,12 +19,14 @@ export class MemoryStorage implements Storage {
   saves = new Map<string, SaveRecord>();
   flags: { userId: string; reason: string; detail: unknown }[] = [];
   logs: Audit[] = [];
+  private actionHistory = new Map<string, Audit[]>();
   snapshots: SaveRecord[] = [];
   cultivationBackups = new Map<string, CultivationBackup>();
   rulesBackups = new Map<string, CultivationBackup>();
+  qiBackups = new Map<string, CultivationBackup>();
   gongfaBackups = new Map<string, GongfaBackup>();
   private activatedCultivationAt = new Map<number, number>();
-  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 = 3) {
+  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 | 5 = 3) {
     if (!this.activatedCultivationAt.has(id) && proposedAt !== undefined)
       this.activatedCultivationAt.set(id, proposedAt);
     return this.activatedCultivationAt.get(id) ?? null;
@@ -51,6 +53,9 @@ export class MemoryStorage implements Storage {
     if (!s) throw new Error('missing save');
     return structuredClone(s);
   }
+  async committedActions(userId: string, version: number) {
+    return structuredClone(this.actionHistory.get(userId + ':' + version) ?? []);
+  }
   async commit(
     expectedVersion: number,
     save: SaveRecord,
@@ -59,18 +64,22 @@ export class MemoryStorage implements Storage {
     cultivationBackup?: CultivationBackup,
     rulesBackup?: CultivationBackup,
     gongfaBackup?: GongfaBackup,
+    qiBackup?: CultivationBackup,
   ) {
     if (this.saves.get(save.userId)?.version !== expectedVersion) return false;
     if (rulesBackup && this.rulesBackups.has(save.userId)) throw new Error('Duplicate cultivation rules migration');
+    if (qiBackup && this.qiBackups.has(save.userId)) throw new Error('Duplicate Qi migration');
     if (gongfaBackup && this.gongfaBackups.has(save.userId)) throw new Error('Duplicate gongfa migration');
     if (cultivationBackup) {
       if (this.cultivationBackups.has(save.userId)) throw new Error('Duplicate cultivation migration');
       this.cultivationBackups.set(save.userId, structuredClone(cultivationBackup));
     }
     if (rulesBackup) this.rulesBackups.set(save.userId, structuredClone(rulesBackup));
+    if (qiBackup) this.qiBackups.set(save.userId, structuredClone(qiBackup));
     if (gongfaBackup) this.gongfaBackups.set(save.userId, structuredClone(gongfaBackup));
     this.saves.set(save.userId, structuredClone(save));
     this.logs.push(...structuredClone(logs));
+    if (logs.length) this.actionHistory.set(save.userId + ':' + save.version, structuredClone(logs));
     if (snapshotReason) this.snapshots.push(structuredClone(save));
     return true;
   }

@@ -1,5 +1,5 @@
 import {
-  getSpiritArrayLevel, getSpiritResonance, getSpiritRootUpgradePlan, SPIRIT_ELEMENTS,
+  getSpiritArrayUpgradePlan, getSpiritResonance, getSpiritRootUpgradePlan, SPIRIT_ELEMENTS,
   type ClientAction, type PlayerState, type TestSpiritRootsResult,
   type UpgradeSpiritArrayResult, type UpgradeSpiritRootResult,
 } from '@xianxia/shared';
@@ -32,18 +32,16 @@ export function describeSpiritAction(state: PlayerState, action: SpiritAction): 
   }
   if (action.kind === 'upgradeRoot') {
     const p = getSpiritRootUpgradePlan(state, action.element);
-    return state.spiritRoots.fateRemark && p.upgradeable && p.nextStage !== null
+    return (state.qiEconomyRulesVersion || state.spiritRoots.fateRemark) && p.upgradeable && p.nextStage !== null
       ? { kind: action.kind, plan: {
         element: action.element, stageBefore: p.stage, stageAfter: p.nextStage,
         qiCost: p.qiCost, discountApplied: p.discountApplied,
       }, resonanceBefore: getSpiritResonance(state)?.thresholdId }
       : null;
   }
-  const fromLevel = state.spiritArrayLevel;
-  const cost = getSpiritArrayLevel(fromLevel).upgradeCost;
-  if (!cost) return null;
-  const toLevel = fromLevel + 1;
-  const next = getSpiritArrayLevel(toLevel);
+  const { level: fromLevel, cost, next, affordable } = getSpiritArrayUpgradePlan(state);
+  if (!cost || !next || !affordable) return null;
+  const toLevel = next.level;
   return { kind: action.kind, plan: { fromLevel, toLevel, cost,
     qiPerSecondAfter: next.qiPerSecond, poolCapacityAfter: next.poolCapacity } };
 }

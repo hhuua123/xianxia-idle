@@ -95,7 +95,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
   }
   const stones = resourceUnits(player.resources.spiritStone);
   const resources = [
-    ['spiritQi', '灵气储备', 'stat_spirit_qi.svg', player.spiritQi],
+    ['spiritQi', player.qiEconomyRulesVersion ? '基础灵气' : '灵气储备', 'stat_spirit_qi.svg', player.spiritQi],
     ['spiritStone', '灵石', 'stat_spirit_stone.svg', stones],
     ['fate', '仙缘', 'stat_fate.png', player.immortalFate],
     ['reputation', '声望', 'stat_reputation.png', player.reputation],

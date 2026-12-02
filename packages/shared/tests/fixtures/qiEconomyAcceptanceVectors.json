@@ -1,0 +1,186 @@
+{
+  "status": "design arithmetic only; not engine acceptance",
+  "capacityMinArrayLevelsNoDiscount": {
+    "160": 1,
+    "10100": 12,
+    "60600": 31,
+    "60000": 30,
+    "243000": 48,
+    "363600": 55,
+    "3000": 5,
+    "18000": 17,
+    "70000": 32,
+    "300000": 52
+  },
+  "rootCostsCumulative": [
+    9320,
+    99990,
+    504770,
+    2195460
+  ],
+  "arrayConstructionCostProvisional": {
+    "wood": 34544,
+    "iron": 32870,
+    "herb": 31196
+  },
+  "threeFacilitiesConstructionCostProvisional": {
+    "wood": 8640,
+    "iron": 8640,
+    "herb": 8640
+  },
+  "combinedConstructionCostProvisional": {
+    "wood": 43184,
+    "iron": 41510,
+    "herb": 39836
+  },
+  "incomeExamples": [
+    {
+      "level": 1,
+      "baseBefore": 999,
+      "reserveBefore": 0,
+      "newWholeQi": 2,
+      "expected": {
+        "baseAfter": 1000,
+        "reserveAfter": 0,
+        "baseGain": 1,
+        "reserveGain": 0,
+        "lost": 1
+      }
+    },
+    {
+      "level": 20,
+      "baseBefore": 24998,
+      "reserveBefore": 74998,
+      "newWholeQi": 15,
+      "expected": {
+        "baseAfter": 25000,
+        "reserveAfter": 75000,
+        "baseGain": 2,
+        "reserveGain": 2,
+        "lost": 11
+      }
+    },
+    {
+      "level": 35,
+      "baseBefore": 0,
+      "reserveBefore": 0,
+      "newWholeQi": 276480,
+      "expected": {
+        "baseAfter": 90000,
+        "reserveAfter": 186480,
+        "baseGain": 90000,
+        "reserveGain": 186480,
+        "lost": 0
+      }
+    },
+    {
+      "level": 60,
+      "baseBefore": 0,
+      "reserveBefore": 0,
+      "newWholeQi": 3110400,
+      "expected": {
+        "baseAfter": 500000,
+        "reserveAfter": 1500000,
+        "baseGain": 500000,
+        "reserveGain": 1500000,
+        "lost": 1110400
+      }
+    }
+  ],
+  "partialRoundExample": {
+    "segments": [
+      {
+        "rateCenti": 200,
+        "ms": 2000,
+        "factorNumerator": 4
+      },
+      {
+        "rateCenti": 500,
+        "ms": 3000,
+        "factorNumerator": 4
+      }
+    ],
+    "expected": {
+      "wholeQi": 3,
+      "carryNumerator": 1600000
+    }
+  },
+  "decayExample": {
+    "rateCenti": 200,
+    "twoFullRoundsWholeQi": 1,
+    "firstRoundCarryNumerator": 1000000
+  },
+  "withdrawalExample": {
+    "level": 35,
+    "baseBefore": 10000,
+    "reserveBefore": 200000,
+    "amount": 80000,
+    "baseAfter": 90000,
+    "reserveAfter": 120000,
+    "rejectedNextCost": 108000
+  },
+  "realmBonusExamples": [
+    {
+      "arrayLevel": 15,
+      "n": 0,
+      "expectedBp": 200
+    },
+    {
+      "arrayLevel": 15,
+      "n": 20,
+      "expectedBp": 600
+    },
+    {
+      "arrayLevel": 40,
+      "n": 60,
+      "expectedBp": 1400
+    },
+    {
+      "arrayLevel": 50,
+      "n": 110,
+      "expectedBp": 2000
+    }
+  ],
+  "rootQuoteExamples": [
+    {
+      "target": 1,
+      "affinity": true,
+      "discountBp": 1500,
+      "base": 100,
+      "expectedCost": 85
+    },
+    {
+      "target": 11,
+      "affinity": true,
+      "allFiveMinBefore": 10,
+      "discountBp": 200,
+      "base": 3500,
+      "expectedCost": 3430
+    },
+    {
+      "target": 21,
+      "allFiveMinBefore": 20,
+      "discountBp": 400,
+      "base": 20000,
+      "expectedCost": 19200
+    }
+  ],
+  "statsExamples": [
+    {
+      "fixedAttack": 1000,
+      "metalRootBp": 2000,
+      "originBp": 2000,
+      "expectedAttackBeforeExistingLaterMultipliers": 1400
+    },
+    {
+      "fixedAccuracy": 90,
+      "fireRootBp": 3000,
+      "expectedAccuracyBeforeExistingLaterMultipliers": 117
+    },
+    {
+      "fixedEvade": 4,
+      "waterRootBp": 3000,
+      "expectedEvadeBeforeExistingLaterMultipliers": 5.2
+    }
+  ]
+}

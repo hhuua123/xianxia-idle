@@ -228,6 +228,24 @@ export interface CultivationV3State {
   };
 }
 
+export type QiEscrowResource = 'qi' | 'reserve' | 'wood' | 'iron' | 'herb';
+
+/** Material amounts are in the ordinary wallet's exact micro-units. */
+export interface QiEconomyState {
+  reserve: number;
+  roundWork: number;
+  carry: number;
+  lost: string;
+  escrow: Record<QiEscrowResource, number>;
+  migration: {
+    effectiveAt: number;
+    arrayLevel: number;
+    rootStages: Record<ElementId, number>;
+    facilityLevels: Record<CaveFacilityId, number>;
+    source: Record<QiEscrowResource, number>;
+  };
+}
+
 export interface PlayerState {
   skillSystemVersion?: 'chuanguo-gongfa-v1';
   migrationStudyQiCredit?: number;
@@ -295,6 +313,8 @@ export interface PlayerState {
   spiritRoots: SpiritRootsState;
   /** 灵气池当前值（聚灵阵产出，封顶于当前等级池容量，消耗于灵根升级） */
   spiritQi: number;
+  qiEconomyRulesVersion?: 1;
+  qiEconomy?: QiEconomyState;
   /** 聚灵法阵等级（1 起；每级提升每秒灵气产速与池上限，上限兜住 12–24 小时产出） */
   spiritArrayLevel: number;
   /** 资源存量（定点整数微单位，1 单位 = 57600 微）：灵石/灵粮/灵木/玄铁/灵草/原石 */

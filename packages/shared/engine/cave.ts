@@ -1,3 +1,5 @@
+import { QI_ECONOMY } from './qiConfig';
+import { creditResourceMicro, materialCostPlan } from './qiEconomy';
 /**
  * 洞府经营引擎（Ticket 1.2，GDD §4）。
  *
@@ -298,7 +300,15 @@ export function getCavePreset(id: string): CavePresetConfig | undefined {
 }
 
 /** 某设施每灵仆每秒产出的微资源数（每年产量 × 8 微/秒网格） */
-export function facilityOutputMicroPerSecond(facility: CaveFacilityConfig, level = 1): number {
+export function facilityMaxLevel(facility: CaveFacilityConfig, rules?: PlayerState['qiEconomyRulesVersion']) {
+  return rules && isMaterialFacility(facility.id) ? QI_ECONOMY.facilities.levels.length : facility.upgradeCosts.length + 1;
+}
+function isMaterialFacility(id: CaveFacilityId) {
+  return id === 'forest' || id === 'mine' || id === 'garden';
+}
+export function facilityOutputMicroPerSecond(facility: CaveFacilityConfig, level = 1, rules?: PlayerState['qiEconomyRulesVersion']): number {
+  if (rules && isMaterialFacility(facility.id))
+    return unitsToMicros(QI_ECONOMY.facilities.levels[level - 1].outputPerWorkerPerHour) / 3600;
   const multiplier = VALIDATED.levelOutputMultipliers[level - 1];
   if (multiplier === undefined) throw new Error('非法设施等级');
   return facility.perServantPerYear * 8 * multiplier;
@@ -390,7 +400,7 @@ export function getFoodNetMicroPerSecond(state: PlayerState): number {
     const servants = state.caveServants[facility.id];
     net +=
       facility.id === 'farm'
-        ? servants * facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id])
+        ? servants * facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id], state.qiEconomyRulesVersion)
         : -servants * facilityFoodMicroPerSecond(facility);
   }
   return net;
@@ -574,6 +584,7 @@ export interface CaveSettlement {
   resourcesAfter: Record<ResourceId, number>;
   /** 本次结算各资源增量（微单位；food 可为负） */
   gainedMicro: Record<ResourceId, number>;
+  lostMicro?: Partial<Record<ResourceId, number>>;
   /** 结算后的停产状态（停产为持续状态，恢复仅由洞府管理动作触发） */
   halted: boolean;
 }
@@ -640,13 +651,19 @@ export function settleCaveProduction(state: PlayerState, appliedSeconds: number)
       if (facility.id === 'farm') continue;
       const rateMicro =
         servants[facility.id] *
-        facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id]);
+        facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id], state.qiEconomyRulesVersion);
       if (rateMicro > 0) {
         gained[facility.output] += rateMicro * seconds;
       }
     }
   };
 
+  if (state.qiEconomyRulesVersion && appliedSeconds === 0)
+    return { resourcesAfter: { ...state.resources }, gainedMicro: gained, halted, lostMicro: {} };
+  if (state.qiEconomyRulesVersion && !halted && state.resources.food < 0 && farmRateMicro < consumeMicro) {
+    // Existing debt persists. With insufficient net supply, non-farm production pauses immediately.
+    halted = true;
+  }
   if (halted) {
     // 停产持续：仅灵田运转，灵粮只增不减，等待玩家调整人力
     gained.food = farmRateMicro * appliedSeconds;
@@ -667,7 +684,7 @@ export function settleCaveProduction(state: PlayerState, appliedSeconds: number)
         if (facility.id === 'farm') continue;
         const rateMicro =
           servants[facility.id] *
-          facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id]);
+          facilityOutputMicroPerSecond(facility, state.caveFacilityLevels[facility.id], state.qiEconomyRulesVersion);
         if (rateMicro > 0) {
           gained[facility.output] = exactRationalGain(
             state.resources.food,
@@ -688,29 +705,36 @@ export function settleCaveProduction(state: PlayerState, appliedSeconds: number)
   }
 
   const resourcesAfter: Record<ResourceId, number> = { ...state.resources };
+  const lostMicro: Partial<Record<ResourceId, number>> = {};
   for (const key of Object.keys(gained) as ResourceId[]) {
-    if (gained[key] !== 0) {
-      resourcesAfter[key] = state.resources[key] + gained[key];
+    if (gained[key] <= 0) resourcesAfter[key] += gained[key];
+    else {
+      const { credited, lost } = creditResourceMicro(state, resourcesAfter, key, gained[key]);
+      gained[key] = credited;
+      if (lost > 0) lostMicro[key] = lost;
     }
   }
-  return { resourcesAfter, gainedMicro: gained, halted };
+  return { resourcesAfter, gainedMicro: gained, halted, ...(state.qiEconomyRulesVersion && { lostMicro }) };
 }
 
 /** UI与实际扣费共享同一升级预览；升级不自动解除既有停产。 */
 export function getFacilityUpgradePlan(state: PlayerState, id: CaveFacilityId) {
   const facility = getFacilityConfig(id),
     level = state.caveFacilityLevels[id];
-  const upgrade = facility.upgradeCosts.find((c) => c.level === level + 1);
-  const affordable =
-    !!upgrade &&
-    Object.entries(upgrade.cost).every(
-      ([key, units]) => state.resources[key as ResourceId] >= unitsToMicros(units),
-    );
+  const newMaterialFacility = state.qiEconomyRulesVersion && isMaterialFacility(id);
+  const newCost = newMaterialFacility ? QI_ECONOMY.facilities.levels[level - 1].nextUpgradeCostProvisional : null;
+  const upgrade = newMaterialFacility
+    ? newCost ? { level: level + 1, cost: newCost } : undefined
+    : facility.upgradeCosts.find((c) => c.level === level + 1);
+  const materials = newCost ? materialCostPlan(state, newCost) : [];
+  const capacityBlocked = materials.some(item => item.capacityShortage > 0);
+  const affordable = !capacityBlocked && !!upgrade && Object.entries(upgrade.cost).every(
+    ([key, units]) => state.resources[key as ResourceId] >= unitsToMicros(units),
+  );
   return {
-    level,
-    upgrade,
-    affordable,
-    outputMicroPerSecond: facilityOutputMicroPerSecond(facility, level) * state.caveServants[id],
+    level, upgrade, affordable, materials, capacityBlocked,
+    outputMicroPerSecond: facilityOutputMicroPerSecond(facility, level, state.qiEconomyRulesVersion) *
+      state.caveServants[id] * (state.qiEconomyRulesVersion && state.caveHalted && id !== 'farm' ? 0 : 1),
   };
 }
 export function upgradeCaveFacility(state: PlayerState, id: CaveFacilityId) {
@@ -721,11 +745,11 @@ export function upgradeCaveFacility(state: PlayerState, id: CaveFacilityId) {
     return {
       ok: false,
       nextState: state,
-      reason: plan.upgrade ? 'insufficient_materials' : 'max_level',
+      reason: plan.upgrade ? plan.capacityBlocked ? 'insufficient_capacity' : 'insufficient_materials' : 'max_level',
     };
   const next = clonePlayerState(state);
   for (const [key, units] of Object.entries(plan.upgrade.cost))
     next.resources[key as ResourceId] -= unitsToMicros(units);
   next.caveFacilityLevels[id] += 1;
-  return { ok: true, nextState: next, reason: undefined };
+  return { ok: true, nextState: next, reason: undefined, detail: { id, fromLevel: plan.level, toLevel: plan.upgrade.level, cost: plan.upgrade.cost } };
 }

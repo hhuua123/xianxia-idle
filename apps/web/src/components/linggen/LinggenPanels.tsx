@@ -1,5 +1,5 @@
 import {
-  getFacilityConfig, getSpiritRootUpgradePlan, RESONANCE_THRESHOLDS, SPIRIT_ELEMENTS,
+  getFacilityConfig, getSpiritRootUpgradePlan, QI_ECONOMY, CULTIVATION_CURVE_V12, getRealmConfig, SPIRIT_ELEMENTS,
   type CaveFacilityId, type ElementId, type PlayerState,
 } from '@xianxia/shared';
 import type { SpiritOutcome } from '../../services/spiritConfirmation';
@@ -9,16 +9,17 @@ import { arrayPlan, directEffects, elementName, getResonancePlan, materialCount,
 
 type RootResult = Extract<SpiritOutcome,{kind:'upgradeRoot'}>;
 
-function Effects({element,before,after,result=false}: {element:ElementId;before:number;after:number;result?:boolean}) {
+function Effects({player,element,before,after,result=false}: {player:PlayerState;element:ElementId;before:number;after:number;result?:boolean}) {
   return <section className="lg-effects" aria-label="本系直接贡献">
-    <h3>本系直接贡献</h3>
-    {directEffects(element,before,after).map((row)=>
+    <h3>{player.qiEconomyRulesVersion ? '属性变化' : '本系直接贡献'}</h3>
+    {player.qiEconomyRulesVersion && <p>灵根相对增幅 +{QI_ECONOMY.rootStages[before].bonusBp / 100}% → +{QI_ECONOMY.rootStages[after].bonusBp / 100}%</p>}
+    {directEffects(element,before,after,player).map((row)=>
       <div className="lg-effect" key={row.id}>
         <span>{row.name}</span><span>{number.format(row.before)}{row.percent?'%':''}</span>
         <span aria-hidden="true">→</span><strong>{number.format(row.after)}{row.percent?'%':''}</strong>
         <small>{row.delta>0?'+':''}{number.format(row.delta)}{row.percent?' 个百分点':''}</small>
       </div>)}
-    <p>{result?'人物最终属性还受五行共鸣、寿元等状态影响。':'此处仅列所选灵根的直接贡献。'}</p>
+    <p>{player.qiEconomyRulesVersion ? '按当前配装和状态计算。' : result?'人物最终属性还受五行共鸣、寿元等状态影响。':'此处仅列所选灵根的直接贡献。'}</p>
   </section>;
 }
 
@@ -26,7 +27,8 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
   player:PlayerState; element:ElementId; busy:boolean; onTest:()=>void; onGrow:()=>void; onRecover:()=>void; online:boolean;
 }) {
   const p=getSpiritRootUpgradePlan(player,element);
-  const tested=!!player.spiritRoots.fateRemark;
+  const tested=!!player.spiritRoots.fateRemark || (!!player.qiEconomyRulesVersion && p.insufficientReason!=='untested' &&
+    (player.spiritRoots.affinity.length>0 || Object.values(player.spiritRoots.stages).some(stage=>stage>0)));
   const canTest=!tested && player.realm.realmId==='mortal' && SPIRIT_ELEMENTS.every(({id})=>player.spiritRoots.stages[id]===0);
   const affinity=player.spiritRoots.affinity.includes(element);
   return <>
@@ -41,23 +43,25 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
       {canTest?<button type="button" className="lg-primary" disabled={busy} onClick={onTest}>免费测灵根</button>
         :online?<button type="button" className="lg-secondary" onClick={onRecover}>重新读取云籍</button>:null}
     </div> : <>
-      <div className="lg-stage-line"><div><small>当前</small><strong><StageText stage={p.stage}/></strong></div>{p.nextStage!==null && <>
-        <span aria-hidden="true">→</span><div><small>培养后</small><strong><StageText stage={p.nextStage}/></strong></div></>}</div>
-      <Effects element={element} before={p.stage} after={p.nextStage??p.stage}/>
+      <div className="lg-stage-line"><div><small>当前</small><strong><StageText stage={p.stage} rules={player.qiEconomyRulesVersion}/></strong></div>{p.nextStage!==null && <>
+        <span aria-hidden="true">→</span><div><small>培养后</small><strong><StageText stage={p.nextStage} rules={player.qiEconomyRulesVersion}/></strong></div></>}</div>
+      <Effects player={player} element={element} before={p.stage} after={p.nextStage??p.stage}/>
       <div className="lg-growth-cost">
-        {p.atMaxStage ? <p>已达中品圆满。</p> :
+        {p.atMaxStage ? <p>{player.qiEconomyRulesVersion ? '已达川国灵根上限。' : '已达中品圆满。'}</p> :
         <><p>本次消耗 <strong>{number.format(p.qiCost)} <small>灵气</small></strong></p>
-          <small>{p.discountApplied?`已计入${p.discountGradeName}亲和减免 ${pct(p.discountRate)}，原需 ${p.baseCost}`:
+          <small>{p.discountApplied?`已计入${p.discountSource==='resonance'?'五行共鸣':p.discountGradeName+'亲和'}减免 ${pct(p.discountRate)}，原需 ${p.baseCost}`:
             affinity?`亲和仅在${p.discountGradeName}阶段减免，本次按原价`:'按本阶基础费用结算'}</small>
         </>}
       </div>
       {!p.atMaxStage && <button type="button" data-lg-anchor="primary" className="lg-primary lg-growth-button" disabled={busy||!p.upgradeable} onClick={onGrow}>
         {p.stage===0?'觉醒':'培养'}{elementName(element)} · {number.format(p.qiCost)} 灵气
       </button>}
-      {!p.atMaxStage && <p className="lg-balance">{p.insufficientReason==='insufficient_qi' ?
+      {!p.atMaxStage && <p className="lg-balance">{p.insufficientReason==='realm_cap' ? `当前境界最多培养至第 ${p.maxStage} 阶${p.inherited?'，已有阶位继续生效':''}。`
+        : p.insufficientReason==='insufficient_capacity' ? `基础灵气容量不足，需聚灵阵第 ${p.requiredArrayLevel} 重。`
+        : p.insufficientReason==='insufficient_qi' ?
         `灵气不足，还需 ${number.format(p.qiCost-player.spiritQi)}` :
         `预计剩余 ${number.format(player.spiritQi-p.qiCost)} 灵气`}</p>}
-      <p className="lg-panel-foot">各系可分别培养。先天亲和与五行共鸣分别结算。</p>
+      <p className="lg-panel-foot">{player.qiEconomyRulesVersion ? '先天亲和与五行共鸣取优惠较高的一档。' : '各系可分别培养。先天亲和与五行共鸣分别结算。'}</p>
     </>}
   </>;
 }
@@ -66,15 +70,15 @@ export function MilestonePanel({result,onBack,onInsight,player}: {result:RootRes
   const r=result.receipt;
   return <>
     <header className="lg-detail-head"><h2>✓ {r.stageBefore===0?'觉醒完成':'跨品完成'}</h2>
-      <p>{elementName(r.element)}由{stageName(r.stageBefore)}晋入{stageName(r.stageAfter)}</p></header>
-    <Effects element={r.element} before={r.stageBefore} after={r.stageAfter} result />
+      <p>{elementName(r.element)}由{stageName(r.stageBefore, player.qiEconomyRulesVersion)}晋入{stageName(r.stageAfter, player.qiEconomyRulesVersion)}</p></header>
+    <Effects player={player} element={r.element} before={r.stageBefore} after={r.stageAfter} result />
     <section className="lg-settlement"><h3>修炼结算</h3><p>消耗灵气 <strong>−{number.format(r.qiCost)}</strong></p>
       <p>结算时灵气 <strong>{number.format(result.balance)}</strong></p>
-      {r.discountApplied && <small>先天亲和减免已计入本次消耗。</small>}
+      {r.discountApplied && <small>培养减免已计入本次消耗。</small>}
     </section>
     <div className="lg-milestone-note">
       {result.resonanceChanged && r.resonanceAfter
-        ? `新激活${r.resonanceAfter.name} · 11 项战斗属性 +${pct(r.resonanceAfter.bonusRate)}`
+        ? `新激活${r.resonanceAfter.name} · ${player.qiEconomyRulesVersion?'后续培养减免':'11 项战斗属性 +'}${pct(r.resonanceAfter.bonusRate)}`
         : `共鸣进度 ${getResonancePlan(player).count} / ${SPIRIT_ELEMENTS.length} · 本次未改变已生效共鸣`}
     </div>
     <button type="button" data-lg-anchor="primary" className="lg-primary lg-milestone-button" onClick={onBack}>返回培养</button>
@@ -89,28 +93,42 @@ export function ArrayPanel({player,busy,onUpgrade,onSource}: {
   const source=a.missing[0];
   return <>
     <header className="lg-detail-head"><h2>{a.next?<>升至第 <b>{a.next.level}</b> 重</>:'聚灵法阵 · 圆满'}</h2>
-      <p>{a.next?'扩充灵池，增强引灵之力。升级不补满灵气。':'当前法阵已达最高配置档。'}</p></header>
+      <p>{a.next?'扩充灵池，增强引灵之力。升级不补满灵气。':'已达川国聚灵阵上限。'}</p></header>
+    {a.array && <p>当前境界上限第 {a.realmCap} 重 · 修为基础产率加成 +{a.bonusBp / 100}%</p>}
+    {a.array && <p>{(() => {
+      const tier = QI_ECONOMY.cultivationBonusMilestones.find(row => row.bonusBp > a.bonusBp);
+      const node = tier && CULTIVATION_CURVE_V12[tier.minGlobalLayerIndex];
+      const realm = node && getRealmConfig(node.realmId);
+      return tier && node && realm ? `下一档 +${tier.bonusBp / 100}% 需阵 ${tier.arrayLevel} 重、${realm.name}${realm.periodNames[node.periodIndex] ?? ''}${node.layer} 层` : '修为加成已达川国上限';
+    })()}</p>}
     {a.next && <>
       <div className="lg-array-table">
         <p><span>当前</span><span>升级后</span></p>
         <div><span>每 5 秒等值灵气</span><strong>{number.format(a.rate*5)}</strong><span>→</span><strong>{number.format(a.next.qiPerSecond*a.factor*5)} 灵气</strong></div>
-        <div><span>灵池容量</span><strong>{formatGameNumber(a.current.poolCapacity)}</strong><span>→</span><strong>{formatGameNumber(a.next.poolCapacity)}</strong></div>
-        {a.factor!==1 && <small>衰朽时显示有效产能。基础 {a.current.qiPerSecond} → {a.next.qiPerSecond} / 秒。</small>}
+        <div><span>{a.array ? '基础池容量' : '灵池容量'}</span><strong>{formatGameNumber(a.current.poolCapacity)}</strong><span>→</span><strong>{formatGameNumber(a.next.poolCapacity)}</strong></div>
+        {a.array && a.nextArray && <>
+          <div><span>灵池容量</span><strong>{number.format(a.array.reserveCapacity)}</strong><span>→</span><strong>{number.format(a.nextArray.reserveCapacity)}</strong></div>
+          <div><span>基础修为加成</span><strong>{a.bonusBp / 100}%</strong><span>→</span><strong>{(a.nextBonusBp ?? 0) / 100}%</strong></div>
+        </>}
+        {a.factor!==1 && <small>衰朽时显示有效产能。基础 {a.current.qiPerSecond} → {a.next.qiPerSecond} 等值产气/秒。</small>}
       </div>
       <section className="lg-materials"><h3>布阵材料 <small>持有 / 所需</small></h3>
         <div className="lg-material-grid">{a.materials.map((m)=><article key={m.id} data-missing={m.missing>0}>
           <header><ElementIcon id={m.element}/><span>{m.label}</span></header>
           <p title={`${m.holding} / ${m.needed} 微单位`}>{materialCount(m.holding)} / {materialCount(m.needed)}</p>
-          {m.missing>0 ? <><p className="lg-shortage" title={`缺少 ${m.missing} 微单位`}>还差 {materialCount(m.missing)} 份</p>
+          {m.capacity!==null && <p>仓容量 {materialCount(m.capacity)}</p>}
+          {m.capacityShortage>0 ? <><p className="lg-shortage">需 {m.minimumLevel} 级仓，容量差 {materialCount(m.capacityShortage)}</p>
+            <button type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</button></>
+          : m.missing>0 ? <><p className="lg-shortage" title={`缺少 ${m.missing} 微单位`}>还差 {materialCount(m.missing)} 份</p>
             <button type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</button>
           </>:<p>已备齐</p>}
         </article>)}</div>
       </section>
       <div className="lg-array-actions">
-        <p>{source?`${a.missing.map((m)=>m.label).join('、')}不足，布阵材料尚未备齐。`:'材料已备齐。'}</p>
-        <button type="button" data-lg-anchor="primary" className="lg-primary" disabled={busy||!!source} onClick={onUpgrade}>升级聚灵阵</button>
+        <p>{a.reason==='realm_cap'?'已达当前境界上限，破境后可继续升级。':a.reason==='insufficient_capacity'?'材料仓容量不足，请先扩仓。':source?`${a.missing.map((m)=>m.label).join('、')}不足，布阵材料尚未备齐。`:'材料已备齐。'}</p>
+        <button type="button" data-lg-anchor="primary" className="lg-primary" disabled={busy||!a.affordable} onClick={onUpgrade}>升级聚灵阵</button>
         {source && <button type="button" data-lg-anchor="source" className="lg-secondary" onClick={()=>onSource(source.facility)}>前往洞府 · {getFacilityConfig(source.facility).name}</button>}
-        <small>材料来自洞府。产能按整秒结算。</small>
+        <small>{a.array ? '建设费用采用暂定配置。' : '材料来自洞府。'}</small>
       </div>
     </>}
   </>;
@@ -125,23 +143,23 @@ export function ResonancePanel({player,requested,onTarget,onCultivate}: {
     <header className="lg-detail-head"><h2>{r.target.name}</h2><p>五行各达 {r.target.minStage} 阶 · 目标进度 {r.count} / {SPIRIT_ELEMENTS.length}</p></header>
     <section className="lg-res-effect">
       <h3>同气连枝</h3>
-      <p>目标效果：11 项战斗属性 +{pct(r.target.bonusRate)}。</p>
-      <p>{r.active?`当前生效：${r.active.name} +${pct(r.active.bonusRate)}${r.complete?' · 圆满':''}`:'当前尚未激活共鸣。'} 取最高档，自动生效。</p>
+      <p>{player.qiEconomyRulesVersion ? '后续培养减免 ' : '目标效果为 11 项战斗属性 +'}{pct(r.target.bonusRate)}。</p>
+      <p>{r.active?`当前生效：${r.active.name} ${player.qiEconomyRulesVersion?'减免':'+'}${pct(r.active.bonusRate)}${r.complete?' · 圆满':''}`:'当前尚未激活共鸣。'} 取最高档，自动生效。</p>
       <div role="group" aria-label="共鸣目标">
-        {RESONANCE_THRESHOLDS.map(({id,name})=><button key={id} type="button" className="lg-link" aria-pressed={r.target.id===id} onClick={()=>onTarget(id)}>{name}</button>)}
+        {r.tiers.map(({id,name})=><button key={id} type="button" className="lg-link" aria-pressed={r.target.id===id} onClick={()=>onTarget(id)}>{name}</button>)}
       </div>
     </section>
     <section className="lg-missing" data-count={r.missing.length}>
       <h3>{first?'尚待圆满':'此档已达标'} <small>{first?`还差 ${r.missing.length} 系`:''}</small></h3>
       {first && <div className="lg-missing-grid">{r.missing.map(({id,name})=>{
         const p=getSpiritRootUpgradePlan(player,id);
-        return <article key={id}><header><span className="lg-element-mark" data-element={id}><ElementIcon id={id}/></span><div><h4>{name}</h4><p><StageText stage={p.stage}/></p></div></header>
+        return <article key={id}><header><span className="lg-element-mark" data-element={id}><ElementIcon id={id}/></span><div><h4>{name}</h4><p><StageText stage={p.stage} rules={player.qiEconomyRulesVersion}/></p></div></header>
           <p>目标第 {r.target.minStage} 阶</p><small>下一阶需 {number.format(p.qiCost)} 灵气</small>
           <button type="button" className="lg-link" onClick={()=>onCultivate(id)}>培养{name} ›</button>
         </article>;
       })}</div>}
       {first && <button type="button" data-lg-anchor="primary" className="lg-primary" onClick={()=>onCultivate(first.id)}>前往{first.name}</button>}
-      {!first && <p>五系均已达要求。实际加成以当前最高达标档为准。</p>}
+      {!first && <p>五系均已达要求。当前最高达标档自动生效。</p>}
       <p className="lg-panel-foot">培养费用按下一阶计算。共鸣随五行成长自动更新。</p>
     </section>
   </>;

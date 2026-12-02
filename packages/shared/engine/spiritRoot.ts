@@ -1,3 +1,5 @@
+import { getQiArrayLevel, getQiRealmCaps, minimumQiArrayLevel, QI_ECONOMY } from './qiConfig';
+import { inheritedRoot, materialCostPlan } from './qiEconomy';
 /**
  * 五行灵根与聚灵法阵引擎（Ticket 1.2）。
  *
@@ -338,7 +340,12 @@ export const UPGRADE_QI_COST_BY_STAGE: readonly number[] = VALIDATED.upgradeQiCo
 export const SPIRIT_ARRAY_LEVELS: readonly SpiritArrayLevelConfig[] =
   VALIDATED.spiritArray.levels;
 
-export function getSpiritArrayLevel(level: number): SpiritArrayLevelConfig {
+export function getSpiritArrayLevel(level: number, rules?: PlayerState['qiEconomyRulesVersion']): SpiritArrayLevelConfig {
+  if (rules === 1) {
+    const row = getQiArrayLevel(level);
+    return { level, qiPerSecond: row.qiCentiPer5s / 500, poolCapacity: row.baseCapacity,
+      upgradeCost: QI_ECONOMY.arrayLevels[level]?.costToEnterProvisional ?? null };
+  }
   const config = SPIRIT_ARRAY_LEVELS.find((l) => l.level === level);
   if (!config) {
     throw new Error(`[shared/spiritRoot] 未知的聚灵阵等级：${level}`);
@@ -348,8 +355,13 @@ export function getSpiritArrayLevel(level: number): SpiritArrayLevelConfig {
 
 /** 某阶所属品阶；0 阶（未觉醒）返回 null */
 export function getSpiritGradeOfStage(
-  stage: number,
+  stage: number, rules?: PlayerState['qiEconomyRulesVersion'],
 ): SpiritGradeConfig | null {
+  if (rules === 1) {
+    const row = QI_ECONOMY.rootStages[stage];
+    if (!row || stage === 0) return null;
+    return { id: String(Math.ceil(stage / 10)), name: row.grade, stageFrom: stage - row.step + 1, stageTo: stage - row.step + 10 };
+  }
   return SPIRIT_GRADES.find((g) => stage >= g.stageFrom && stage <= g.stageTo) ?? null;
 }
 
@@ -365,10 +377,19 @@ export interface SpiritResonanceInfo {
 }
 
 /** 判定当前激活的五行共鸣（取满足条件的最高门槛；未激活返回 null） */
+export function spiritResonanceTiers(state: PlayerState): readonly ResonanceThresholdConfig[] {
+  if (!state.qiEconomyRulesVersion) return RESONANCE_THRESHOLDS;
+  return QI_ECONOMY.resonance.discountTiers
+    .filter(row => row.allFiveAtLeast <= QI_ECONOMY.scope.rootMaxChuanguo)
+    .map(row => ({ id: String(row.allFiveAtLeast), name: QI_ECONOMY.rootStages[row.allFiveAtLeast].grade + '共鸣',
+      minStage: row.allFiveAtLeast, bonusRate: row.discountBp / 10_000 }));
+}
+
 export function getSpiritResonance(state: PlayerState): SpiritResonanceInfo | null {
   const stages = state.spiritRoots.stages;
-  for (let i = RESONANCE_THRESHOLDS.length - 1; i >= 0; i -= 1) {
-    const threshold = RESONANCE_THRESHOLDS[i];
+  const tiers = spiritResonanceTiers(state);
+  for (let i = tiers.length - 1; i >= 0; i -= 1) {
+    const threshold = tiers[i];
     const allReached = SPIRIT_ELEMENTS.every((el) => stages[el.id] >= threshold.minStage);
     if (allReached) {
       return {
@@ -412,6 +433,7 @@ export function testSpiritRoots(
   }
   const alreadyTested =
     state.spiritRoots.fateRemark !== '' ||
+    (!!state.qiEconomyRulesVersion && state.spiritRoots.affinity.length > 0) ||
     ELEMENT_IDS.some((el) => state.spiritRoots.stages[el] > 0);
   if (alreadyTested) {
     return { ok: false, nextState: state, reason: 'already_tested' };
@@ -465,6 +487,9 @@ export function testSpiritRoots(
 export type UpgradeSpiritRootReason =
   | 'unknown_element'
   | 'max_stage'
+  | 'realm_cap'
+  | 'untested'
+  | 'insufficient_capacity'
   | 'insufficient_qi';
 
 /**
@@ -504,6 +529,11 @@ export interface SpiritRootUpgradePlan {
   readonly gradePips: number;
   /** 当前锋内已点亮的格数 */
   readonly gradePipsFilled: number;
+  readonly bonusBp?: number;
+  readonly nextBonusBp?: number;
+  readonly inherited?: boolean;
+  readonly requiredArrayLevel?: number | null;
+  readonly discountSource?: 'affinity' | 'resonance' | null;
 }
 
 /**
@@ -514,6 +544,36 @@ export function getSpiritRootUpgradePlan(
   state: PlayerState,
   element: ElementId,
 ): SpiritRootUpgradePlan {
+  if (state.qiEconomyRulesVersion === 1) {
+    const stage = state.spiritRoots.stages[element];
+    const current = QI_ECONOMY.rootStages[stage];
+    const atMaxStage = stage >= QI_ECONOMY.scope.rootMaxChuanguo;
+    const target = atMaxStage ? null : QI_ECONOMY.rootStages[stage + 1];
+    const maxStage = getQiRealmCaps(state).root;
+    const baseCost = target?.costToEnter ?? 0;
+    const affinity = target && target.stage >= QI_ECONOMY.affinity.targetStageFrom &&
+      target.stage <= QI_ECONOMY.affinity.targetStageTo && state.spiritRoots.affinity.includes(element)
+      ? QI_ECONOMY.affinity.discountBp : 0;
+    const minimumStage = Math.min(...Object.values(state.spiritRoots.stages));
+    const resonance = QI_ECONOMY.resonance.discountTiers.filter(row => row.allFiveAtLeast <= minimumStage).at(-1)?.discountBp ?? 0;
+    const discountBp = Math.max(affinity, resonance);
+    const qiCost = target ? Math.max(1, Math.floor((baseCost * (10_000 - discountBp) + 5_000) / 10_000)) : 0;
+    const tested = state.spiritRoots.fateRemark !== '' || state.spiritRoots.affinity.length > 0 ||
+      Object.values(state.spiritRoots.stages).some(value => value > 0);
+    const insufficientReason = !target ? 'max_stage' : !tested ? 'untested' :
+      target.stage > maxStage ? 'realm_cap' :
+      qiCost > getQiArrayLevel(state.spiritArrayLevel).baseCapacity ? 'insufficient_capacity' :
+      state.spiritQi < qiCost ? 'insufficient_qi' : null;
+    return {
+      element, stage, maxStage, atMaxStage, nextStage: target?.stage ?? null,
+      nextGradeId: target && String(Math.ceil(target.stage / 10)), nextGradeName: target?.grade ?? null,
+      baseCost, qiCost, discountApplied: discountBp > 0, discountRate: discountBp / 10_000, discountGradeName: '废品',
+      discountSource: discountBp === 0 ? null : affinity >= resonance ? 'affinity' : 'resonance',
+      upgradeable: insufficientReason === null, insufficientReason, displayGradeName: current.grade,
+      gradePips: 10, gradePipsFilled: current.step, bonusBp: current.bonusBp, nextBonusBp: target?.bonusBp,
+      inherited: inheritedRoot(state, element), requiredArrayLevel: minimumQiArrayLevel(qiCost),
+    };
+  }
   const stage = state.spiritRoots.stages[element] ?? 0;
   const atMaxStage = stage >= MAX_SPIRIT_ROOT_STAGE;
   const nextStage = atMaxStage ? null : stage + 1;
@@ -597,7 +657,7 @@ export function upgradeSpiritRoot(
     return { ok: false, nextState: state, reason: 'max_stage' };
   }
   if (!plan.upgradeable || plan.nextStage === null) {
-    return { ok: false, nextState: state, reason: 'insufficient_qi' };
+    return { ok: false, nextState: state, reason: plan.insufficientReason ?? 'insufficient_qi' };
   }
 
   const next = clonePlayerState(state);
@@ -620,7 +680,22 @@ export function upgradeSpiritRoot(
   };
 }
 
-export type UpgradeSpiritArrayReason = 'max_level' | 'insufficient_materials';
+export type UpgradeSpiritArrayReason = 'max_level' | 'realm_cap' | 'world_cap' | 'insufficient_materials' | 'insufficient_capacity';
+
+export function getSpiritArrayUpgradePlan(state: PlayerState) {
+  const level = state.spiritArrayLevel;
+  const rules = state.qiEconomyRulesVersion;
+  const current = getSpiritArrayLevel(level, rules);
+  const cost = current.upgradeCost;
+  const next = cost ? getSpiritArrayLevel(level + 1, rules) : null;
+  const materials = cost ? materialCostPlan(state, cost) : [];
+  const realmCap = rules ? getQiRealmCaps(state).array : SPIRIT_ARRAY_LEVELS.length;
+  const reason: UpgradeSpiritArrayReason | null = !cost ? rules ? 'world_cap' : 'max_level'
+    : level >= realmCap ? 'realm_cap'
+    : materials.some(item => item.capacityShortage > 0) ? 'insufficient_capacity'
+    : materials.some(item => item.shortage > 0) ? 'insufficient_materials' : null;
+  return { level, current, next, cost, realmCap, materials, reason, affordable: reason === null };
+}
 
 export interface UpgradeSpiritArrayResult {
   ok: boolean;
@@ -641,18 +716,9 @@ export interface UpgradeSpiritArrayResult {
  * 每级同步提升每秒灵气产速与灵气池上限，容量始终兜住 12–24 小时产出。
  */
 export function upgradeSpiritArray(state: PlayerState): UpgradeSpiritArrayResult {
-  const currentLevel = state.spiritArrayLevel;
-  const current = getSpiritArrayLevel(currentLevel);
-  const cost = current.upgradeCost;
-  if (cost === null) {
-    return { ok: false, nextState: state, reason: 'max_level' };
-  }
-  const materialIds: readonly ('wood' | 'iron' | 'herb')[] = ['wood', 'iron', 'herb'];
-  for (const material of materialIds) {
-    if (state.resources[material] < cost[material] * RESOURCE_MICROS_PER_UNIT) {
-      return { ok: false, nextState: state, reason: 'insufficient_materials' };
-    }
-  }
+  const { level: currentLevel, cost, reason } = getSpiritArrayUpgradePlan(state);
+  if (!cost || reason) return { ok: false, nextState: state, reason: reason ?? 'max_level' };
+  const materialIds = ['wood', 'iron', 'herb'] as const;
 
   const next = clonePlayerState(state);
   next.resources = { ...next.resources };
@@ -660,7 +726,7 @@ export function upgradeSpiritArray(state: PlayerState): UpgradeSpiritArrayResult
     next.resources[material] -= cost[material] * RESOURCE_MICROS_PER_UNIT;
   }
   next.spiritArrayLevel = currentLevel + 1;
-  const nextConfig = getSpiritArrayLevel(next.spiritArrayLevel);
+  const nextConfig = getSpiritArrayLevel(next.spiritArrayLevel, next.qiEconomyRulesVersion);
   return {
     ok: true,
     nextState: next,

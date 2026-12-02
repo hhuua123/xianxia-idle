@@ -1,3 +1,4 @@
+import { getQiWithdrawalPlan, withdrawQiEconomy } from './qiEconomy';
 import { getCultivationTutorial } from './cultivationCurve';
 import * as g from '../index';
 import type { ClientAction } from '../types/sync';
@@ -8,6 +9,57 @@ export interface ReplayResult {
   detail?: unknown;
 }
 /** The caller supplies a private per-action seed; this function never accepts a reported result. */
+/** Bind the confirmed intent to the economy version and its exact target/price. */
+export function qiActionQuote(state: g.PlayerState, action: ClientAction): string | null {
+  if (!state.qiEconomyRulesVersion) return null;
+  let fields: unknown[];
+  switch (action.kind) {
+    case 'upgradeRoot': {
+      const plan = g.getSpiritRootUpgradePlan(state, action.element);
+      fields = [action.element, plan.stage, plan.nextStage, plan.qiCost, plan.discountRate];
+      break;
+    }
+    case 'upgradeArray': {
+      const plan = g.getSpiritArrayUpgradePlan(state);
+      fields = [plan.level, plan.next?.level, plan.cost];
+      break;
+    }
+    case 'upgradeFacility': {
+      const plan = g.getFacilityUpgradePlan(state, action.facility);
+      fields = [action.facility, plan.level, plan.upgrade?.level, plan.upgrade?.cost];
+      break;
+    }
+    case 'withdrawQi': {
+      const plan = getQiWithdrawalPlan(state, action.from, action.resource);
+      fields = [action.from, action.resource, action.amount, plan.arrayLevel, plan.facilityLevel];
+      break;
+    }
+    case 'skill': {
+      const command = action.command;
+      if (command.type !== 'upgrade' && command.type !== 'evolve') return null;
+      const learned = g.getLearnedGongfa(state, command.skillId);
+      const cost = command.type === 'upgrade' ? learned?.row.upgradeToNextQiCost : learned?.skill.evolution?.spiritQi;
+      const payment = typeof cost === 'number' ? g.getGongfaPayment(state, cost) : null;
+      fields = [command.type, command.skillId, learned?.form.tier, learned?.row.level, cost, payment?.creditSpent];
+      break;
+    }
+    default: return null;
+  }
+  return JSON.stringify([state.qiEconomyRulesVersion, action.kind, ...fields]);
+}
+
+export function withQiActionQuote(state: g.PlayerState, action: ClientAction): ClientAction {
+  const quote = qiActionQuote(state, action);
+  if (!quote) return action;
+  if (action.kind === 'skill' && (action.command.type === 'upgrade' || action.command.type === 'evolve'))
+    return { ...action, command: { ...action.command, quote } };
+  switch (action.kind) {
+    case 'upgradeRoot': case 'upgradeArray': case 'upgradeFacility': case 'withdrawQi':
+      return { ...action, quote };
+    default: return action;
+  }
+}
+
 export function replayAction(
   p: g.PlayerState,
   a: ClientAction,
@@ -18,6 +70,11 @@ export function replayAction(
     nextState: p,
     reason,
   });
+  const expectedQuote = qiActionQuote(p, a);
+  const receivedQuote = a.kind === 'skill'
+    ? ('quote' in a.command ? a.command.quote : undefined)
+    : ('quote' in a ? a.quote : undefined);
+  if (expectedQuote !== (receivedQuote ?? null)) return reject('stale_qi_quote');
   switch (a.kind) {
     case 'sellGongfaBook': return g.sellGongfaBook(p, a.instanceId, a.quantity);
     case 'equipTitle': return g.equipTitle(p, a.titleId);
@@ -188,6 +245,8 @@ export function replayAction(
       return g.applyCavePreset(p, a.id);
     case 'upgradeFacility':
       return g.upgradeCaveFacility(p, a.facility);
+    case 'withdrawQi':
+      return withdrawQiEconomy(p, a.from, a.resource, a.amount);
     case 'refineOre':
       return g.refineRawOre(p, a.amount, seed.keyLow, seed.keyHigh, 0);
     case 'encounter':

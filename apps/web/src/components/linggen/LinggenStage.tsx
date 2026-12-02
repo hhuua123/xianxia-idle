@@ -1,11 +1,11 @@
-import { getSpiritGradeOfStage, getSpiritRootUpgradePlan, SPIRIT_ELEMENTS, type ElementId, type PlayerState } from '@xianxia/shared';
+import { getSpiritGradeOfStage, getSpiritRootUpgradePlan, QI_ECONOMY, SPIRIT_ELEMENTS, type ElementId, type PlayerState } from '@xianxia/shared';
 import { formatGameNumber } from '../../utils/formatNumber';
 import { arrayPlan, elementName, getResonancePlan, number, pct } from './linggenModel';
 import type { SpiritOutcome } from '../../services/spiritConfirmation';
 
-export function StageText({stage}: {stage:number}) {
-  const grade=getSpiritGradeOfStage(stage);
-  return grade?<>{grade.name}第 <b>{stage}</b> 阶</>:'未觉醒';
+export function StageText({stage,rules}: {stage:number;rules?:PlayerState['qiEconomyRulesVersion']}) {
+  const grade=getSpiritGradeOfStage(stage,rules);
+  return grade?<>{grade.name}第 <b>{rules ? stage-grade.stageFrom+1 : stage}</b> 阶</>:'未觉醒';
 }
 
 export function ElementIcon({id}: {id: ElementId}) {
@@ -29,14 +29,17 @@ export function Orbit({player,selected,onSelect,mode,threshold,count}: {
     <div className="lg-orbit-decoration" aria-hidden="true"><Core /></div>
     {SPIRIT_ELEMENTS.map(({id,name,bonusDesc})=>{
       const stage=player.spiritRoots.stages[id];
+      const rootDescription = player.qiEconomyRulesVersion
+        ? `${({metal:'攻击',wood:'生命',water:'闪避',fire:'命中',earth:'双抗'} as const)[id]} +${QI_ECONOMY.rootStages[stage].bonusBp / 100}%`
+        : bonusDesc;
       const reached=stage>=threshold;
       const plan=getSpiritRootUpgradePlan(player,id);
       const affinity=player.spiritRoots.affinity.includes(id);
       return <button type="button" key={id} className="lg-node" data-element={id} aria-pressed={selected===id}
         aria-label={name} onClick={()=>onSelect(id)}>
         <span className="lg-element-mark" data-lg-anchor={`node-${id}`}><ElementIcon id={id}/>{reached && <i>✓</i>}</span>
-        <span className="lg-node-copy"><strong>{name}</strong><small><StageText stage={stage}/></small>
-          <small className={mode==='overview'?'lg-node-bonus':undefined}>{mode==='resonance' ? reached ? '已达门槛' : '尚未达标' : bonusDesc}</small>
+        <span className="lg-node-copy"><strong>{name}</strong><small><StageText stage={stage} rules={player.qiEconomyRulesVersion}/></small>
+          <small className={mode==='overview'?'lg-node-bonus':undefined}>{mode==='resonance' ? reached ? '已达门槛' : '尚未达标' : rootDescription}</small>
           {mode==='overview' && player.spiritRoots.fateRemark && <small className="lg-node-cost">{plan.atMaxStage?'圆满':`${plan.qiCost} 灵气`}</small>}
           {affinity && <small className="lg-affinity-text">先天亲和</small>}
         </span>
@@ -63,17 +66,17 @@ export function OverviewSummaries({player,onArray,onResonance}: {player:PlayerSt
       <header><h3>{resonance.complete?'五行共鸣 · 圆满':resonance.target.name}</h3><b>{resonance.count} / {SPIRIT_ELEMENTS.length}</b></header>
       <p className="lg-mini-elements">{SPIRIT_ELEMENTS.map(({id,name})=>
         <span key={id} data-reached={!resonance.missing.some((item)=>item.id===id)} title={name}>{name[0]}</span>)}</p>
-      <p>{resonance.active && `当前生效 +${pct(resonance.active.bonusRate)}`}
+      <p>{resonance.active && (player.qiEconomyRulesVersion ? `后续培养减免 ${pct(resonance.active.bonusRate)}` : `当前生效 +${pct(resonance.active.bonusRate)}`)}
         <button type="button" className="lg-link" data-lg-return="resonance" onClick={onResonance}>查看共鸣详情 ›</button></p>
     </section>
   </div>;
 }
 
-export function MilestoneStage({receipt}: {receipt:Extract<SpiritOutcome,{kind:'upgradeRoot'}>['receipt']}) {
+export function MilestoneStage({receipt,rules}: {receipt:Extract<SpiritOutcome,{kind:'upgradeRoot'}>['receipt'];rules?:PlayerState['qiEconomyRulesVersion']}) {
   return <div className="lg-milestone-art">
     <Core />
     <span className="lg-element-mark" data-element={receipt.element} data-lg-anchor="result-mark"><ElementIcon id={receipt.element}/><i>✓</i></span>
-    <p><StageText stage={receipt.stageAfter}/> · 已培养</p>
+    <p><StageText stage={receipt.stageAfter} rules={rules}/> · 已培养</p>
   </div>;
 }
 export function ArrayStage({player}: {player:PlayerState}) {
@@ -81,9 +84,21 @@ export function ArrayStage({player}: {player:PlayerState}) {
   return <div className="lg-array-art">
     <img src="/assets/ui/spirit_gathering_array.webp" alt="聚灵法阵台座" />
     <div className="lg-array-storage"><h3>{array.full?'已达储量上限':'灵气汇聚中'}</h3>
-      <p><span>灵气储量</span><strong>{number.format(player.spiritQi)} / {number.format(array.current.poolCapacity)}</strong></p>
+      <p><span>{array.array ? '基础灵气' : '灵气储量'}</span><strong>{number.format(player.spiritQi)} / {number.format(array.current.poolCapacity)}</strong></p>
       <Pool player={player}/>
-      <p>聚灵产能 每 5 秒等值 +{number.format(array.rate*5)} 灵气{array.factor!==1 && ` · 衰朽有效 ${number.format(array.rate)}/秒，基础 ${array.current.qiPerSecond}/秒`}</p>
+      {array.array && (array.array.reserveCapacity ? <>
+        <p><span>灵池储备</span><strong>{number.format(player.qiEconomy!.reserve)} / {number.format(array.array.reserveCapacity)}</strong></p>
+        <div className="lg-pool" role="progressbar" aria-label="灵池储备" aria-valuenow={player.qiEconomy!.reserve}
+          aria-valuemin={0} aria-valuemax={array.array.reserveCapacity}>
+          <i style={{width:`${player.qiEconomy!.reserve / array.array.reserveCapacity * 100}%`}} />
+        </div>
+      </> : <p>第 {QI_ECONOMY.pool.unlockLevel} 重开启灵池</p>)}
+      {array.array && <p>{array.full && (player.qiEconomy!.reserve >= array.array.reserveCapacity
+        ? '容量已满，后续溢出会损失。' : '基础池已满，后续溢出流入灵池。')}
+        {' '}累计损失 {BigInt(player.qiEconomy!.lost).toLocaleString('zh-CN')} 灵气</p>}
+      <p>聚灵产能 每 5 秒等值 +{number.format(array.rate*5)} 灵气{array.factor!==1 && (array.array
+        ? ` · 衰朽，健康时每 5 秒 +${number.format(array.current.qiPerSecond * 5)}`
+        : ` · 衰朽有效 ${number.format(array.rate)}/秒，基础 ${array.current.qiPerSecond}/秒`)}</p>
     </div>
   </div>;
 }

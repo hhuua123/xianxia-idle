@@ -1,3 +1,4 @@
+import { QI_ECONOMY } from './qiConfig';
 import { getRealmBaseAttributes } from './attributeConfig';
 import { validCultivationRealm } from './cultivationMoney';
 import { CRAFTING_CONFIG, enhancementMultiplier } from './craftingConfig';
@@ -23,6 +24,7 @@ export interface StatSourceStep {
   before: number;
   after: number;
   resonanceFactor?: number;
+  relativeBonusBp?: number;
   decayFactor?: number;
   gear?: { component: 'base' | 'enhancement'; itemId: string; instanceId: number; enhanceLevel: number };
 }
@@ -64,8 +66,10 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
       if (amount !== 0) record?.(key, { kind, sourceId, operation: 'add', raw, factor, before, after: result[key], gear });
     }
   };
-  for (const [element, stage] of Object.entries(state.spiritRoots.stages))
-    add('root', element, SKILL_CONFIG.rootPerStage[element], stage);
+  if (!state.qiEconomyRulesVersion) {
+    for (const [element, stage] of Object.entries(state.spiritRoots.stages))
+      add('root', element, SKILL_CONFIG.rootPerStage[element], stage);
+  }
   for (const [slot, gear] of Object.entries(state.equipmentSlots))
     if (gear) {
       const contribution = getEquipmentStatContribution(gear.itemId, gear.enhanceLevel);
@@ -93,12 +97,14 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
   }
   if (state.natalArtifact.unlocked)
     add('artifact', 'natalArtifact', CRAFTING_CONFIG.artifact.statsPerLevel, state.natalArtifact.level);
+  let originPercent: { id: string; stat: CombatStatId; pp: number } | undefined;
   if (v1) {
     for (const [id, grant] of Object.entries(state.legacyCodexGrants ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
       add('codex', id, grant, 1);
     const id = state.skills.originSkillId;
     const percent = id && canEquipGongfa(state, id, 'origin') && getLearnedGongfa(state, id)?.row.originPercent;
-    if (id && percent) {
+    if (id && percent && state.qiEconomyRulesVersion) originPercent = { id, ...percent };
+    else if (id && percent) {
       const before = result[percent.stat], factor = 1 + percent.pp / 100;
       result[percent.stat] *= factor;
       record?.(percent.stat, { kind: 'origin', sourceId: id, operation: 'multiply', raw: percent.pp,
@@ -107,8 +113,25 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
   } else {
     add('codex', 'daoCodex', CRAFTING_CONFIG.codexBonusPerSkill, state.daoCodex.length);
   }
+  if (state.qiEconomyRulesVersion) {
+    for (const element of Object.keys(QI_ECONOMY.rootAttributes) as (keyof typeof QI_ECONOMY.rootAttributes)[]) {
+      const rootBp = QI_ECONOMY.rootStages[state.spiritRoots.stages[element]].bonusBp;
+      for (const name of QI_ECONOMY.rootAttributes[element]) {
+        const stat = name as CombatStatId;
+        const fixed = result[stat];
+        const origin = originPercent?.stat === stat ? originPercent : undefined;
+        const rootGain = fixed * rootBp / 10_000;
+        const originGain = fixed * (origin?.pp ?? 0) / 100;
+        if (rootBp) record?.(stat, { kind: 'root', sourceId: element, operation: 'add', raw: fixed,
+          factor: rootBp / 10_000, relativeBonusBp: rootBp, before: fixed, after: fixed + rootGain });
+        if (origin) record?.(stat, { kind: 'origin', sourceId: origin.id, operation: 'add', raw: fixed,
+          factor: origin.pp / 100, relativeBonusBp: origin.pp * 100, before: fixed + rootGain, after: fixed + rootGain + originGain });
+        result[stat] = fixed + rootGain + originGain;
+      }
+    }
+  }
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
-  const resonanceFactor = 1 + (getSpiritResonance(state)?.bonusRate ?? 0);
+  const resonanceFactor = state.qiEconomyRulesVersion ? 1 : 1 + (getSpiritResonance(state)?.bonusRate ?? 0);
   const decayFactor = decaying ? SKILL_CONFIG.decayRate : 1;
   const multiplier = resonanceFactor * decayFactor;
   for (const key of COMBAT_STAT_IDS) {

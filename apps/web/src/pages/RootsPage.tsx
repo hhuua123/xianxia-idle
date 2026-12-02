@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
-import { getSpiritGradeOfStage, SPIRIT_ELEMENTS, type ElementId } from '@xianxia/shared';
+import { SPIRIT_ELEMENTS, type ElementId } from '@xianxia/shared';
 import { GameBackButton } from '../components/game';
 import { ArrayStage, MilestoneStage, Orbit, OverviewSummaries, resultTitle } from '../components/linggen/LinggenStage';
 import { ArrayPanel, GrowthPanel, MilestonePanel, ResonancePanel } from '../components/linggen/LinggenPanels';
 import { arrayPlan, elementName, getResonancePlan, number, pct } from '../components/linggen/linggenModel';
 import { describeSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritOutcome } from '../services/spiritConfirmation';
+import { QiWithdrawals } from '../components/linggen/QiWithdrawals';
 import { syncClient } from '../services/syncClient';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import '../components/linggen/linggen.css';
@@ -13,7 +14,7 @@ type View = 'overview' | 'milestone' | 'array' | 'resonance';
 type RootResult = Extract<SpiritOutcome,{kind:'upgradeRoot'}>;
 const isMilestone = (result: SpiritOutcome | null): result is RootResult =>
   result?.kind === 'upgradeRoot' && (result.receipt.stageBefore===0 ||
-    getSpiritGradeOfStage(result.receipt.stageBefore)?.id!==getSpiritGradeOfStage(result.receipt.stageAfter)?.id);
+    [11,21,31].includes(result.receipt.stageAfter));
 
 export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
   const player = useGameStore((s)=>s.player);
@@ -37,7 +38,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
   const resonance = getResonancePlan(player,visible==='resonance'?target:undefined);
   const array = arrayPlan(player);
   const pending = sync.spiritPending;
-  const blocked = !!pending || (sync.online && (!sync.authenticated || sync.busy));
+  const blocked = !!pending || sync.qiActionPending || (sync.online && (!sync.authenticated || sync.busy));
   const changeView = (next:View, restore=false, element?:ElementId) => {
     nextFocus.current = element ? `.lg-node[data-element="${element}"]`
       : restore && (visible==='array'||visible==='resonance') ? `[data-lg-return="${visible}"]`
@@ -124,7 +125,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
           }} onResonance={()=>{
             setTarget(undefined);changeView('resonance');
           }}/>}
-          {visible==='milestone' && isMilestone(outcome) && <MilestoneStage receipt={outcome.receipt}/>}
+          {visible==='milestone' && isMilestone(outcome) && <MilestoneStage receipt={outcome.receipt} rules={player.qiEconomyRulesVersion}/>}
           {visible==='array' && <ArrayStage player={player}/>}
         </section>
         <section className="lg-panel" data-lg-anchor="panel" aria-label={visible==='overview'?'灵根培养':visible==='array'?'法阵升级':visible==='resonance'?'共鸣详情':'培养结果'}>
@@ -132,6 +133,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
             onGrow={()=>perform({kind:'upgradeRoot',element:selected})} onTest={()=>perform({kind:'testRoots'})} onRecover={()=>void syncClient.syncNow()}/>}
           {visible==='array' && <ArrayPanel player={player} busy={blocked} onUpgrade={()=>perform({kind:'upgradeArray'})}
             onSource={(id)=>useGameStore.getState().visitRootMaterialSource(id,selected)}/>}
+          {visible==='array' && <QiWithdrawals player={player}/>}
           {visible==='resonance' && <ResonancePanel player={player} requested={target} onTarget={setTarget}
             onCultivate={(id)=>{setSelected(id);changeView('overview',true,id);}}/>}
           {visible==='milestone' && isMilestone(outcome) && <MilestonePanel player={player} result={outcome}
