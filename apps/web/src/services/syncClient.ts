@@ -255,7 +255,7 @@ export class SyncClient {
     return current.user.id === session.user.id &&
       normalizeApiBaseUrl(current.apiBaseUrl ?? '') === this.apiBaseUrl ? current : null;
   }
-  private reconcileOrdinaryQueue(session: Session): 'same' | 'updated' | 'review' {
+  private reconcileSharedQueue(session: Session, attemptedActions?: readonly ClientAction[]): 'same' | 'updated' | 'review' {
     const current = this.sharedSession(session);
     if (!current) throw new Error('共享云籍已切换，请重新登录后操作');
     if (current.version < session.version) {
@@ -267,20 +267,23 @@ export class SyncClient {
     const unverified = session.pendingActions.length > 0 && !(receipt &&
       receipt.baseVersion === session.version && receipt.version > session.version && receipt.version <= current.version &&
       receipt.stamp === queueStamp(session));
-    if (unverified) this.quarantine(session);
+    if (unverified) this.quarantine(session, attemptedActions);
     const {version, state, pendingActions, pendingQueueId, lastOrdinaryCommit,
       qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded} = current;
     Object.assign(session, {version, state, pendingActions, pendingQueueId, lastOrdinaryCommit,
       qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded});
     return unverified ? 'review' : 'updated';
   }
-  private persistSyncResult(next: Session, baseVersion: number, sentStamp: string) {
+  private persistSyncResult(next: Session, baseVersion: number, sentStamp: string, recoveredPrefix = false) {
     const current = this.sharedSession(next);
     if (!current || current.version > next.version) return;
     const hasQueuedWork = current.pendingActions.length || current.qiQuoteRefreshNeeded || next.pendingActions.length;
     // Only consume the exact queue sent by this window. Empty snapshots may
     // still move forward after a second window has already consumed that queue.
-    if (hasQueuedWork && (current.version !== baseVersion || queueStamp(current) !== sentStamp)) return;
+    // A correlated prefix receipt can settle the same reduced request even if
+    // its other window stored it against an earlier revision.
+    const matchesBase = current.version === baseVersion || (recoveredPrefix && current.version < baseVersion);
+    if (hasQueuedWork && (!matchesBase || queueStamp(current) !== sentStamp)) return;
     const receipt = current.lastOrdinaryCommit;
     if (receipt && receipt.version > (next.lastOrdinaryCommit?.version ?? 0)) next.lastOrdinaryCommit = receipt;
     this.storage.setItem(SESSION_KEY, JSON.stringify(next));
@@ -288,7 +291,7 @@ export class SyncClient {
   attach(ports: Ports) {
     this.ports = ports;
   }
-  private quarantine(session: Session) {
+  private quarantine(session: Session, attemptedActions?: readonly ClientAction[]) {
     if (!session.pendingActions.length) return false;
     const owner = encodeURIComponent(session.user.id);
     const server = encodeURIComponent(session.apiBaseUrl ?? '');
@@ -298,6 +301,7 @@ export class SyncClient {
       baseVersion: session.version, actions: session.pendingActions, state: session.state, qiRequestId: session.qiRequestId,
       pendingQueueId: session.pendingQueueId,
       qiSpiritConfirmation: session.qiSpiritConfirmation,
+      attemptedActions,
     });
     const previous = this.storage.getItem(key);
     if (previous === null) this.storage.setItem(key, snapshot);
@@ -549,41 +553,63 @@ export class SyncClient {
     const immediate = actions.some(requiresImmediateSync);
     if (!actions.length || (immediate && actions.length !== 1))
       return { ok: false, message: '操作参数无效' };
-    let sharedUpdated = false;
-    if (!immediate) {
-      try {
-        const reconciliation = this.reconcileOrdinaryQueue(this.session);
-        sharedUpdated = reconciliation !== 'same';
-        if (reconciliation === 'review') {
-          void this.syncSession(true, true);
-          return {ok:false,message:REVIEW_QUEUE};
-        }
-      } catch (error) {
-        return {ok:false,message:error instanceof Error ? error.message : '无法核对共享进度，操作未加入队列'};
+    let sharedUpdated: boolean;
+    try {
+      const reconciliation = this.reconcileSharedQueue(this.session, actions);
+      sharedUpdated = reconciliation !== 'same';
+      if (reconciliation === 'review') {
+        void this.syncSession(true, true);
+        return {ok:false,message:REVIEW_QUEUE};
       }
-      if (!ordinaryQueue(this.session)) return {ok:false,message:'请先同步另一窗口的待办，再确认本次操作'};
+    } catch (error) {
+      return {ok:false,message:error instanceof Error ? error.message : '无法核对共享进度，操作未加入队列'};
     }
+    if (!ordinaryQueue(this.session)) return {ok:false,message:'请先同步另一窗口的待办，再确认本次操作'};
     const queue = this.session.pendingActions;
     const previousLength = queue.length;
     if (previousLength + actions.length > 100)
       return { ok: false, message: '待同步操作已满，请先手动保存' };
-    let preview = immediate ? undefined : sharedUpdated ? this.session.state ?? undefined : this.ports?.getPlayer();
+    const quoted = actions.find(hasQiActionQuote);
+    let player = sharedUpdated ? this.session.state : this.ports?.getPlayer();
+    if (player && sharedUpdated) {
+      for (const action of queue) {
+        const result = replayAction(player, action, {keyLow:0,keyHigh:0});
+        if (!result.ok) {
+          void this.syncNow();
+          return {ok:false,message:'请先同步另一窗口的待办，再确认本次操作'};
+        }
+        player = result.nextState;
+      }
+    }
+    let preview = immediate ? undefined : player ?? undefined;
     if (preview) {
-      for (const action of sharedUpdated ? [...queue, ...actions] : actions) {
+      for (const action of actions) {
         const result = replayAction(preview, action, { keyLow: 0, keyHigh: 0 });
         if (!result.ok) return { ok: false, message: '条件不足，操作未加入队列' };
         preview = result.nextState;
       }
     }
-    if (immediate && actions.some(hasQiActionQuote)) {
-      const state = this.ports?.getPlayer();
-      if (!state || !replayAction(state, actions[0], { keyLow: 0, keyHigh: 0 }).ok)
-        return { ok: false, message: '条件已变化，请重新核对报价' };
+    if (quoted) {
+      const expectation = player && isSpiritAction(quoted) ? describeSpiritAction(player, quoted) : null;
+      if (!player || !replayAction(player, quoted, {keyLow:0,keyHigh:0}).ok ||
+          (spiritExpectation && JSON.stringify(expectation) !== JSON.stringify(spiritExpectation))) {
+        if (sharedUpdated) void this.syncNow();
+        return {ok:false,message:'条件已变化，请重新核对并确认报价'};
+      }
+      spiritExpectation = expectation ?? spiritExpectation;
+    }
+    try {
+      const current = this.sharedSession(this.session);
+      if (!current || current.version > this.session.version || queueStamp(current) !== queueStamp(this.session)) {
+        void this.syncNow();
+        return {ok:false,message:'共享待办已更新，请同步后重新确认'};
+      }
+    } catch {
+      return {ok:false,message:'无法核对共享进度，操作未加入队列'};
     }
     const previousRequestId = this.session.qiRequestId;
     const previousQueueId = this.session.pendingQueueId;
     const previousConfirmation = this.session.qiSpiritConfirmation;
-    const quoted = actions.find(hasQiActionQuote);
     this.session.pendingQueueId = requestId();
     if (quoted) {
       const id = this.session.pendingQueueId;
@@ -642,8 +668,17 @@ export class SyncClient {
           if (!isCurrent()) return;
           this.confirmedAttributeRules = true;
         }
-        if (ordinaryQueue(session) && !this.hasLegacyRules(session)) {
-          try { review = this.reconcileOrdinaryQueue(session) === 'review' || review; }
+        if (!this.hasLegacyRules(session)) {
+          try {
+            const current = this.sharedSession(session);
+            if (!current) throw new Error('共享云籍已切换，请重新登录后操作');
+            // On an advanced base the original quoted request may still recover
+            // its receipt. Never resubmit a replaced quote on an equal base.
+            if (ordinaryQueue(session) || (!session.qiQuoteRefreshNeeded &&
+                current.version === session.version && queueStamp(current) !== queueStamp(session))) {
+              review = this.reconcileSharedQueue(session) === 'review' || review;
+            }
+          }
           catch (error) {
             // Let syncSession install the flight before a local storage error unwinds it.
             await Promise.resolve();
@@ -807,12 +842,27 @@ export class SyncClient {
         if (r.ok && sentOrdinary && data.version === baseVersion + 1 && data.actionResults.length === sent.length)
           session.lastOrdinaryCommit = {baseVersion, version:data.version, stamp:sentStamp};
         if (this.qiCapability) session.clientQiEconomyRulesVersion = QI_ECONOMY_RULES_VERSION;
-        const refreshQuote = r.status === 409 && !awaitingMigration && !oldEconomyIntent &&
+        const checkedShared = r.status === 409 && quoted ? this.sharedSession(session) : null;
+        const provenPrefix = !!qiCommit && qiCommit.requestId === qiRequestId && qiCommit.version <= data.version;
+        const replacedQuote = r.status === 409 && !!quoted && (!checkedShared ||
+          (queueStamp(checkedShared) !== sentStamp && !provenPrefix));
+        if (replacedQuote && checkedShared && checkedShared.version > data.version && allowFollowup) {
+          // That 409 was sent before the other window advanced. Query the
+          // unchanged request at its old base so it can only recover a receipt.
+          needsFollowup = true;
+          return;
+        }
+        if (replacedQuote) {
+          this.quarantine(session);
+          review = true;
+        }
+        const refreshQuote = r.status === 409 && !replacedQuote && !awaitingMigration && !oldEconomyIntent &&
           (data.qiQuoteRefresh === true || (refreshingQuote && (!prefixSync || data.version !== baseVersion)));
         // A 409 proves the quoted batch did not commit. Keep the earlier actions
         // together with their ID so a dropped response can be recovered separately.
         const retained = refreshQuote ? (quoted ? sent.slice(0, quotedIndex) : prefixSync ? sent : []) : [];
-        needsFollowup = allowFollowup && r.status === 409 && (awaitingMigration || refreshQuote);
+        needsFollowup = (allowFollowup || (!!quoted && provenPrefix && retained.length > 0)) &&
+          r.status === 409 && (awaitingMigration || refreshQuote);
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
         let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
         if (submittedFeed) {
@@ -837,7 +887,7 @@ export class SyncClient {
               ? { kind: 'sold', receipt }
               : { kind: 'unconfirmed' };
         }
-        const qiActionNotice = refreshQuote
+        const qiActionNotice = replacedQuote ? REVIEW_QUEUE : refreshQuote
           ? retained.length ? '报价已失效，前序操作已保留，正在同步。' : '操作条件已变化，正在读取最新报价。'
           : refreshingQuote && r.ok
             ? (prefixSync ? '前序操作已同步。' : '') + '报价已更新，请重新预览并确认金额。'
@@ -884,7 +934,8 @@ export class SyncClient {
         if (!awaitingGongfa) this.ports?.apply(decoded, data);
         let persisted = true;
         try {
-          if (!retained.length) this.persistSyncResult(session, baseVersion, sentStamp);
+          if (!retained.length)
+            this.persistSyncResult(session, baseVersion, sentStamp, !!(prefixSync && r.ok && correlatedCommit));
         } catch {
           persisted = false;
         }

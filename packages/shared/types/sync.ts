@@ -157,7 +157,7 @@ export const syncRequestSchema = z.strictObject({
 export interface SyncResponse {
   qiEconomyCapability?: 1;
   qiQuoteRefresh?: true;
-  /** Original write version. The response snapshot can be from a later write. */
+  /** Original write version. A quote-refresh conflict may certify just the committed prefix. */
   qiActionCommit?: { version: number; requestId?: string };
   qiEconomyRulesVersion?: 1;
   skillSystemVersion: typeof SKILL_SYSTEM_VERSION;

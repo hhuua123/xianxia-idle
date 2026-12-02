@@ -202,7 +202,7 @@ export class SyncService {
           return {status:409,body:{
             ...publicSave(before,before.lastSyncAt, needsNewQuote
               ? '前序操作已保存，请重新读取报价' : '请求与已保存的操作不匹配',economicVersion,economicRulesVersion),
-            ...(needsNewQuote && {qiQuoteRefresh:true}),
+            ...(needsNewQuote && {qiQuoteRefresh:true,qiActionCommit:{version:committed.version,requestId:qiRequestId}}),
           }};
         }
       }

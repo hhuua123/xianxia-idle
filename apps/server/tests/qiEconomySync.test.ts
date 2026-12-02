@@ -149,7 +149,7 @@ it('rejects a stale mixed quote atomically and recovers the retained prefix afte
     version:3,qiActionCommit:committed.body.qiActionCommit,actionResults:committed.body.actionResults,
   });
   expect(await service.sync(user.id,{...prefix,baseVersion:3,actions:[assign,withdraw]})).toMatchObject({
-    status:409,body:{version:3,qiQuoteRefresh:true,actionResults:[]},
+    status:409,body:{version:3,qiQuoteRefresh:true,qiActionCommit:committed.body.qiActionCommit,actionResults:[]},
   });
   expect((await db.getSave(user.id)).nonce).toBe(1n);
   expect(db.logs).toHaveLength(1);
