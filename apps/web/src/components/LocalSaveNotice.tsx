@@ -17,6 +17,7 @@ export function LocalSaveNotice({ message, problem }: { message: string | null; 
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [retryResult, setRetryResult] = useState<{ count: number; message: string } | null>(null);
   const source = problem?.damaged;
   const open = !!original && sameSaveIdentity(original.source, source);
   useEffect(() => {
@@ -49,7 +50,10 @@ export function LocalSaveNotice({ message, problem }: { message: string | null; 
       </svg>
       临时进度 · 不保存
     </strong>}
-    {message && <p role="alert">{message}</p>}
+    {(message || problem) && <p role="alert">
+      {message ?? problem?.error}
+      {problem && !source && ' 当前为临时角色。此次失败期间，游戏未改写原存档。读回原存档后会接续原角色。'}
+    </p>}
     {problem && <>
       <div className="lobby-storage-actions">
         {source && <>
@@ -60,11 +64,18 @@ export function LocalSaveNotice({ message, problem }: { message: string | null; 
           setBusy(true);
           setOriginal(null);
           setFeedback('');
-          try { await useGameStore.getState().retryReadLocalSave(); }
-          finally { setBusy(false); }
+          try {
+            await useGameStore.getState().retryReadLocalSave();
+            const failed = useGameStore.getState().localSaveProblem;
+            if (failed) setRetryResult((previous) => ({
+              count: (previous?.count ?? 0) + 1,
+              message: failed.damaged ? '原存档仍无法正常载入。' : '仍无法接续本地存档。',
+            }));
+          } finally { setBusy(false); }
         }}>重试读取本地存档</SealButton>
       </div>
-      {!open && feedback && <p role="status">{feedback}</p>}
+      <p role="status">{!open && (feedback || (retryResult &&
+        `第 ${retryResult.count} 次重试：${retryResult.message}`))}</p>
       <ScrollModal open={open} title="确认重新开始" focusTitle closeLabel="取消"
         onClose={() => { if (!busy) setOriginal(null); }}>
         <p>游戏会先在本机持久备份原档及关联备份，再创建新角色。本页的临时进度会清空。你可以先导出一份下载文件。</p>

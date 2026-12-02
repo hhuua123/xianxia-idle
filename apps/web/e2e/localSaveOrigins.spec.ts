@@ -146,6 +146,10 @@ for (const indexed of [false, true]) {
       const banner = page.getByRole('complementary', { name: '本地存档' });
       await expect(banner).toContainText('临时进度 · 不保存');
       await page.screenshot({ path: info.outputPath('recovery-banner.png') });
+      for (const attempt of [1, 2]) {
+        await banner.getByRole('button', { name: '重试读取本地存档' }).click();
+        await expect(banner.getByRole('status')).toHaveText(`第 ${attempt} 次重试：原存档仍无法正常载入。`);
+      }
       const downloadEvent = page.waitForEvent('download');
       await banner.getByRole('button', { name: '导出原存档' }).click();
       const file = await (await downloadEvent).path();
@@ -269,11 +273,18 @@ for (const indexed of [false, true]) {
       await page.goto(origin);
       const notice = page.getByRole('complementary', { name: '本地存档' });
       await expect(notice.getByRole('alert')).toContainText(indexed ? '暂时无法读取' : '暂时无法备份');
+      await expect(notice.getByRole('alert')).toContainText('当前为临时角色。此次失败期间，游戏未改写原存档。读回原存档后会接续原角色。');
       await expect(notice.getByRole('button', { name: '导出原存档' })).toHaveCount(0);
       await expect(notice.getByRole('button', { name: '重新开始…' })).toHaveCount(0);
       expect(await page.evaluate((key) => localStorage.getItem(key), legacyKey)).toBe(raw);
+      const retry = notice.getByRole('button', { name: '重试读取本地存档' });
+      for (const attempt of [1, 2]) {
+        await retry.click();
+        await expect(notice.getByRole('status')).toHaveText(`第 ${attempt} 次重试：仍无法接续本地存档。`);
+        expect(await page.evaluate((key) => localStorage.getItem(key), legacyKey)).toBe(raw);
+      }
       await page.evaluate(() => window.dispatchEvent(new Event('qa-read-repair')));
-      await notice.getByRole('button', { name: '重试读取本地存档' }).click();
+      await retry.click();
       await expect(notice).toBeHidden();
       await expect.poll(() => storage(page, indexed)).toMatchObject({ ...snapshot, resetId: 'retry-real-history' });
       await page.reload();
