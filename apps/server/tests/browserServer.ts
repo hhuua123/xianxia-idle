@@ -12,6 +12,10 @@ import {
   ENCOUNTERS,
   addItem,
   unitsToMicros,
+  joinSect,
+  executePetAction,
+  queryPetOffer,
+  type PetCommand,
 } from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
@@ -90,6 +94,34 @@ async function main() {
     const rootsSave = initialSave(Date.now());
     rootsSave.state.spiritQi = getSpiritArrayLevel(rootsSave.state.spiritArrayLevel).poolCapacity;
     await storage.createUser(account, await hash('browser-linggen-password', 4), rootsSave);
+  }
+  // 灵兽待核对故障注入：筑基、已入宗。buy_* 只备灵石；evolve_* 已领狼并培养/吸纳到可突破。
+  const petBase = () => {
+    const pet = initialSave(Date.now());
+    pet.state.realm.realmId = 'foundation';
+    pet.state.lifespan.base = getRealmConfig('foundation').baseLifespan;
+    pet.state = joinSect(pet.state, 'qingyun').nextState;
+    pet.state.spiritArrayLevel = 8;
+    pet.state.spiritQi = getSpiritArrayLevel(8).poolCapacity;
+    pet.state.resources.spiritStone = unitsToMicros(1000);
+    return pet;
+  };
+  const petAccounts = ['buy_375', 'buy_1280', 'buy_dark375', 'buy_dark1280', 'buy_switch', 'buy_other', 'buy_codes', 'buy_auth', 'buy_busy'];
+  for (const name of petAccounts)
+    await storage.createUser(`browser_pet_${name}`, await hash('browser-pet-password', 4), petBase());
+  for (const name of ['evolve_375', 'evolve_1280']) {
+    const pet = petBase();
+    for (const [id, count] of Object.entries({ pet_feed_qi: 12, pet_essence: 10, pet_fragment: 6, pet_break_qi: 2 }))
+      pet.state = addItem(pet.state, id, count).nextState;
+    for (const command of [
+      { type: 'starter', speciesId: 'wolf' }, { type: 'active', petId: 1 },
+      { type: 'train', petId: 1, quantity: 12 }, { type: 'absorb', petId: 1, quantity: 10 },
+    ] satisfies PetCommand[]) {
+      const result = executePetAction(pet.state, queryPetOffer(pet.state, command).action);
+      if (!result.ok) throw new Error(`pet fixture ${command.type}: ${result.reason}`);
+      pet.state = result.nextState;
+    }
+    await storage.createUser(`browser_pet_${name}`, await hash('browser-pet-password', 4), pet);
   }
   const app = await buildApp({
     storage,

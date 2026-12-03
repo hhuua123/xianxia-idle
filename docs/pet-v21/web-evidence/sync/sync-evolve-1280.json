@@ -1,0 +1,58 @@
+{
+  "before": {
+    "version": 2,
+    "pending": 0,
+    "serial": 4,
+    "coupon": 6,
+    "stones": 57600000,
+    "pet": {
+      "petId": 1,
+      "speciesId": "wolf",
+      "bloodStage": 1
+    }
+  },
+  "after": {
+    "version": 3,
+    "pending": 0,
+    "serial": 5,
+    "coupon": 6,
+    "stones": 14976000,
+    "pet": {
+      "petId": 1,
+      "speciesId": "wolf",
+      "bloodStage": 2
+    }
+  },
+  "requests": [
+    {
+      "at": 1796320616730,
+      "fault": "empty-results",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "4fa5aa1663f62f864cc5f8c5d17bfee5",
+      "pet": {
+        "actionId": 5,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",null,{\"type\":\"breakthrough\",\"petId\":1,\"sacrifice\":{\"type\":\"fragments\"}},1,{\"qi\":1800,\"stones\":740,\"items\":{\"pet_break_qi\":2,\"pet_fragment\":6}},{\"petId\":1,\"speciesId\":\"wolf\",\"nickname\":\"\",\"bloodStage\":2,\"periodIndex\":0,\"progress\":0,\"blood\":0,\"paidEssence\":0,\"aptitudes\":{\"attack\":0,\"health\":0,\"accuracy\":0,\"crit\":0,\"physicalResist\":0,\"magicResist\":0},\"king\":false,\"emperor\":false,\"locked\":false},{}]",
+        "command": "breakthrough"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    },
+    {
+      "at": 1796320616904,
+      "fault": "pass",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "4fa5aa1663f62f864cc5f8c5d17bfee5",
+      "pet": {
+        "actionId": 5,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",null,{\"type\":\"breakthrough\",\"petId\":1,\"sacrifice\":{\"type\":\"fragments\"}},1,{\"qi\":1800,\"stones\":740,\"items\":{\"pet_break_qi\":2,\"pet_fragment\":6}},{\"petId\":1,\"speciesId\":\"wolf\",\"nickname\":\"\",\"bloodStage\":2,\"periodIndex\":0,\"progress\":0,\"blood\":0,\"paidEssence\":0,\"aptitudes\":{\"attack\":0,\"health\":0,\"accuracy\":0,\"crit\":0,\"physicalResist\":0,\"magicResist\":0},\"king\":false,\"emperor\":false,\"locked\":false},{}]",
+        "command": "breakthrough"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    }
+  ]
+}

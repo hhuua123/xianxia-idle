@@ -15,7 +15,7 @@ import { BreakthroughConfirmBody, CodexDetail, EvolutionReveal, PetConfirm, PetD
 import { PetLegacyArchiveView, PetLockedIntro, PetMigrationPanel, PetStarterPicker } from '../components/pet/PetOnboarding';
 import { CompanionPanel } from '../components/growth/PreservationPanels';
 import { consumePetNav } from '../components/pet/PetEntryLinks';
-import { itemName, materialSources, petReason, petWalletSnapshot, walletChanges, type MaterialSource } from '../lib/petPresentation';
+import { itemName, materialSources, petReason, type MaterialSource } from '../lib/petPresentation';
 import './pet-yard.css';
 
 type View = 'partners' | 'sources' | 'codex' | 'legacy';
@@ -30,11 +30,20 @@ const COMMAND_LABEL: Partial<Record<PetCommand['type'], string>> = {
   dispose: '处置', starter: '领养', claimPending: '领取待领灵兽', active: '出战调整', lock: '锁定调整', migrate: '迁入',
 };
 
+function ReceiptCost({ cost }: { cost: PetReceipt['cost'] }) {
+  const parts: { id: string; label: string; n: number }[] = [
+    { id: 'qi', label: '灵气', n: cost.qi }, { id: 'stones', label: '灵石', n: cost.stones },
+    ...Object.entries(cost.items).map(([id, n]) => ({ id, label: itemName(id), n })),
+  ].filter((p) => p.n > 0);
+  if (!parts.length) return null;
+  return <> · 消耗 {parts.map((p, i) => <span key={p.id}>{i > 0 && '、'}{p.label} <GameNumber value={p.n} /></span>)}</>;
+}
+
 export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player);
   const setTab = useGameStore((s) => s.setActiveTab);
   const yard = useMemo(() => getPetYard(player), [player]);
-  const { state, submit, dismiss, busy, message } = usePetSubmit();
+  const { state, submit, dismiss, busy, message, check, checking, syncMessage, needsReauth, authorityMissing } = usePetSubmit();
   const [initialNav] = useState(consumePetNav);
   const [view, setView] = useState<View>(initialNav?.view ?? 'partners');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -134,8 +143,7 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const capacity = getSpiritArrayLevel(player.spiritArrayLevel, player.qiEconomyRulesVersion).poolCapacity;
   const migrateOffer = yard.version !== 2 ? queryPetOffer(player, { type: 'migrate' }) : null;
   const joined = yard.species[0]!.unlocked;
-  const archive = yard.version === 2 && yard.legacy && (yard.legacy.companions.owned.length > 0 || yard.legacy.contracts.length > 0)
-    ? yard.legacy : null;
+  const archive = yard.legacyAccess?.mode === 'archive' ? yard.legacyAccess.data : null;
   const pendingOffer = yard.pendingStarter ? queryPetOffer(player, { type: 'claimPending' }) : null;
 
   const resources: [string, string, number, string?][] = [
@@ -155,7 +163,9 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <GameBackButton ref={backRef} label="返回大厅" onClick={() => setTab('cultivate')} />
           <h1>川国修仙录 · 灵兽苑</h1>
         </div>
-        <dl className="pet-resources" aria-label="灵兽资源">
+        {authorityMissing ? (
+          <p className="pet-resources pet-resources--pending" role="note">云端存档尚未恢复：为避免把本机数据当作云端资产，余额与灵兽暂不显示。</p>
+        ) : <dl className="pet-resources" aria-label="灵兽资源">
           {resources.map(([id, label, value, suffix]) => (
             <div key={id} className="pet-resource">
               <dt>{label}</dt>
@@ -165,7 +175,7 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               </dd>
             </div>
           ))}
-        </dl>
+        </dl>}
         <nav className="pet-views" role="tablist" aria-label="灵兽苑分区">
           {([['partners', '伙伴'], ['sources', '材料与日常'], ['codex', '图鉴'], ...(archive ? [['legacy', '旧档']] as const : [])] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}
@@ -179,34 +189,56 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       </header>
 
       <div className="pet-status-line" role="status" aria-live="polite">
-        {state.phase === 'pending' && <p className="pet-banner" data-tone="pending">提交中… 正在等待结算回执，结果确认前不会改变灵兽状态</p>}
+        {state.phase === 'pending' && (
+          <div className="pet-banner" data-tone="pending" data-state="pending">
+            <p>
+              <b>{COMMAND_LABEL[state.command] ?? '灵兽事务'}提交中</b>
+              {state.actionId !== null && <span className="pet-muted"> · 动作 #{state.actionId}</span>}
+              ：{state.inFlight ? '正在等待服务器结算回执，确认前不会改变灵兽与资源。' : <>原请求已保留在同步队列，尚未取得结果{syncMessage && `（${syncMessage}）`}。</>}
+            </p>
+            {!state.inFlight && (
+              <button type="button" className="pet-btn pet-btn--small" disabled={checking} onClick={() => void check()}>
+                {checking ? '同步中…' : '同步原请求'}
+              </button>
+            )}
+          </div>
+        )}
+        {state.phase === 'unconfirmed' && (
+          <div className="pet-banner pet-banner--unconfirmed" data-tone="unconfirmed" data-state="unconfirmed" role="alert" aria-labelledby="pet-unconfirmed-title">
+            <p id="pet-unconfirmed-title">
+              <b>{COMMAND_LABEL[state.command] ?? '灵兽事务'}结果待核对</b>
+              <span className="pet-muted"> · 动作 #{state.actionId} · 存档 v{state.baseVersion}</span>
+            </p>
+            <p>请求结果尚未确认，服务器<b>可能已经执行扣费与发放</b>，回执尚未核实。原请求已保留，核对完成前不能发起新的灵兽操作，也不要重新购买。</p>
+            {state.before ? (
+              <ul className="pet-wallet-diff" aria-label="提交前本机余额">
+                {Object.entries(state.before).filter(([key, v]) => key === 'stone' || key === 'qi' || v.value > 0).map(([key, v]) => (
+                  <li key={key}>{v.label} <GameNumber value={v.value} /></li>
+                ))}
+              </ul>
+            ) : <p className="pet-muted">页面重新打开后没有提交前的可信余额记录，暂无可比较数据；以核对后的服务器回执为准。</p>}
+            {state.before && <p className="pet-muted">以上为提交前余额；服务器最新结果在核对成功后显示。</p>}
+            {needsReauth
+              ? <p className="pet-error">登录已失效：原请求与待核对记录已保留，请在“设置”中重新登录同一账号后再核对。</p>
+              : syncMessage && syncMessage !== '同步中' && syncMessage !== '已同步' && <p className="pet-muted" data-role="sync-message">同步状态：{syncMessage}</p>}
+            <button type="button" className="pet-btn pet-btn--primary pet-btn--small" disabled={checking || needsReauth} onClick={() => void check()}
+              title={needsReauth ? '请先重新登录' : undefined}>
+              {checking ? '核对中…' : '同步核对'}
+            </button>
+          </div>
+        )}
         {state.phase === 'failed' && (
-          <p className="pet-banner" data-tone={state.stale ? 'stale' : 'error'}>
-            {COMMAND_LABEL[state.command] ?? '操作'}未完成：{message}{state.stale ? '' : '。资源未扣除，选择已保留。'}
+          <p className="pet-banner" data-tone={state.stale ? 'stale' : 'error'} data-state="failed">
+            {COMMAND_LABEL[state.command] ?? '操作'}未结算：{message}{state.stale ? '' : '。本次未扣除资源，选择已保留。'}
             <button type="button" className="pet-link" onClick={dismiss}>知道了</button>
           </p>
         )}
-        {state.phase === 'unconfirmed' && (() => {
-          const label = COMMAND_LABEL[state.command] ?? '操作';
-          const changes = walletChanges(state.before, petWalletSnapshot(player));
-          return (
-            <div className="pet-banner pet-banner--unconfirmed" data-tone="unconfirmed" role="alert">
-              <p><b>{label}结果未确认</b>：请求已送达，但{message}。请先核对下方服务器最新存档，不要据此认定未扣费。</p>
-              {changes.length > 0 ? (
-                <ul className="pet-wallet-diff" aria-label="与提交前相比">
-                  {changes.map((c) => <li key={c.key}>{c.label} <GameNumber value={c.before} /> → <GameNumber value={c.after} /></li>)}
-                </ul>
-              ) : <p className="pet-muted">与提交前相比暂未看到余额变化，同步完成后可能更新。</p>}
-              <p className="pet-muted">核对后若仍需{label}，将作为一笔新的操作重新报价结算。</p>
-              <button type="button" className="pet-btn pet-btn--small" onClick={dismiss}>我已核对</button>
-            </div>
-          );
-        })()}
         {state.phase === 'done' && (
-          <p className="pet-banner" data-tone="ok">
-            {COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '操作'}成功
+          <p className="pet-banner" data-tone="ok" data-state="done">
+            {COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '操作'}{state.adopted ? '已核对确认' : '成功'}
             {state.receipt.count > 1 && ` ×${state.receipt.count}`}
             {state.receipt.stopReason && `（停止：${petReason(state.receipt.stopReason)}）`}
+            <ReceiptCost cost={state.receipt.cost} />
             {Object.keys(state.receipt.grant).length > 0 && <> · 获得 <GrantList grant={state.receipt.grant} /></>}
           </p>
         )}
@@ -221,7 +253,14 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       </div>
 
       <main className="pet-main" data-view={view}>
-        {yard.version !== 2 && migrateOffer ? (
+        {authorityMissing ? (
+          <div className="pet-onboard" data-state="authority-missing">
+            <h2>{needsReauth ? '登录已失效' : '正在恢复云端存档'}</h2>
+            <p className="pet-muted">{needsReauth
+              ? '原请求与待核对记录已保留。请在“设置”中重新登录同一账号，再回到灵兽苑核对。'
+              : '取得服务器权威存档后才显示灵兽与资源。若上方有待核对的灵兽事务，请先同步核对。'}</p>
+          </div>
+        ) : yard.version !== 2 && migrateOffer ? (
           <div className="pet-legacy-layout">
             {/* 迁入前：旧伙伴仍按旧规则助战/喂丹（复用原有旧伙伴面板与业务动作）。 */}
             <CompanionPanel />

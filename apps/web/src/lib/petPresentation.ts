@@ -3,7 +3,7 @@
  * 所有成本、成长、面板数值都来自共享业务查询（getPetYard / queryPetOffer），这里不复制公式。
  */
 import {
-  PET_CONFIG, PET_REALMS, PET_SPECIES, REALMS, countUnlockedItem, getItemConfig, isLegacyPetContract, resourceUnits,
+  PET_CONFIG, PET_REALMS, PET_SPECIES, REALMS, countUnlockedItem, getItemConfig, getLegacyPetContractAvailability, resourceUnits,
   type PetAptitude, type PetInstance, type PetRealm, type PetSpecies, type PlayerState,
 } from '@xianxia/shared';
 import type { TabId } from '../stores/gameStore';
@@ -232,8 +232,8 @@ export function walletChanges(before: PetWalletSnapshot, after: PetWalletSnapsho
   });
 }
 
-/** V2 存档中旧版兽契不再可用（与业务层 legacy_pet_retired 的判定一致）。 */
+/** V2 存档中旧版兽契只作历史资产（读业务层 getLegacyPetContractAvailability）。 */
 export const isRetiredPetContract = (player: PlayerState, itemId: string) =>
-  player.petSystemVersion === 2 && isLegacyPetContract(itemId);
+  getLegacyPetContractAvailability(player, itemId) === 'historical-only';
 
 export const MILESTONE_NAMES = { join: '拜入宗门', foundation: '首次筑基', jindan: '首次结丹', yuanying: '首次元婴' } as const;

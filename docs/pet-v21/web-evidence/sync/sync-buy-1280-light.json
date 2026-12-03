@@ -1,0 +1,117 @@
+{
+  "before": {
+    "version": 2,
+    "pending": 0,
+    "serial": 0,
+    "coupon": 0,
+    "stones": 57600000
+  },
+  "held": {
+    "version": 2,
+    "pending": 1,
+    "petReceiptVersion": 3,
+    "serial": 0,
+    "coupon": 0,
+    "stones": 57600000
+  },
+  "after": {
+    "version": 3,
+    "pending": 0,
+    "serial": 1,
+    "coupon": 1,
+    "stones": 53337600
+  },
+  "stoneDeltaMicros": 4262400,
+  "requests": [
+    {
+      "at": 1796320558164,
+      "fault": "empty-results",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "8d3852c47ae9137c6f01c9878bdf0298",
+      "pet": {
+        "actionId": 1,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",20791,{\"type\":\"buyMaterial\",\"itemId\":\"pet_coupon\",\"quantity\":1},1,{\"qi\":0,\"stones\":74,\"items\":{}},null,{\"pet_coupon\":1}]",
+        "command": "buyMaterial"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    },
+    {
+      "at": 1796320558328,
+      "fault": "wrong-action",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "8d3852c47ae9137c6f01c9878bdf0298",
+      "pet": {
+        "actionId": 1,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",20791,{\"type\":\"buyMaterial\",\"itemId\":\"pet_coupon\",\"quantity\":1},1,{\"qi\":0,\"stones\":74,\"items\":{}},null,{\"pet_coupon\":1}]",
+        "command": "buyMaterial"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    },
+    {
+      "at": 1796320558406,
+      "fault": "wrong-quote",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "8d3852c47ae9137c6f01c9878bdf0298",
+      "pet": {
+        "actionId": 1,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",20791,{\"type\":\"buyMaterial\",\"itemId\":\"pet_coupon\",\"quantity\":1},1,{\"qi\":0,\"stones\":74,\"items\":{}},null,{\"pet_coupon\":1}]",
+        "command": "buyMaterial"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    },
+    {
+      "at": 1796320558472,
+      "fault": "wrong-price",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "8d3852c47ae9137c6f01c9878bdf0298",
+      "pet": {
+        "actionId": 1,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",20791,{\"type\":\"buyMaterial\",\"itemId\":\"pet_coupon\",\"quantity\":1},1,{\"qi\":0,\"stones\":74,\"items\":{}},null,{\"pet_coupon\":1}]",
+        "command": "buyMaterial"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    },
+    {
+      "at": 1796320558694,
+      "fault": "empty-results",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "8d3852c47ae9137c6f01c9878bdf0298",
+      "pet": {
+        "actionId": 1,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",20791,{\"type\":\"buyMaterial\",\"itemId\":\"pet_coupon\",\"quantity\":1},1,{\"qi\":0,\"stones\":74,\"items\":{}},null,{\"pet_coupon\":1}]",
+        "command": "buyMaterial"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    },
+    {
+      "at": 1796320558988,
+      "fault": "pass",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "8d3852c47ae9137c6f01c9878bdf0298",
+      "pet": {
+        "actionId": 1,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",20791,{\"type\":\"buyMaterial\",\"itemId\":\"pet_coupon\",\"quantity\":1},1,{\"qi\":0,\"stones\":74,\"items\":{}},null,{\"pet_coupon\":1}]",
+        "command": "buyMaterial"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    }
+  ]
+}

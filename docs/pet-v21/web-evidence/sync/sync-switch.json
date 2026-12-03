@@ -1,0 +1,56 @@
+{
+  "first": {
+    "version": 2,
+    "pending": 0,
+    "serial": 0,
+    "coupon": 0,
+    "stones": 57600000
+  },
+  "other": {
+    "version": 2,
+    "pending": 0,
+    "serial": 0,
+    "coupon": 0,
+    "stones": 57600000
+  },
+  "back": {
+    "version": 4,
+    "pending": 0,
+    "serial": 1,
+    "coupon": 1,
+    "stones": 53337600
+  },
+  "requests": [
+    {
+      "at": 1796320563099,
+      "fault": "pass",
+      "status": 200,
+      "baseVersion": 2,
+      "requestId": "155810ab884588f52020190b87111853",
+      "pet": {
+        "actionId": 1,
+        "priceVersion": "pet-stone-v2.1-r1",
+        "petQuote": "[\"pet-stone-v2.1-r1\",2,\"foundation\",0,\"qingyun\",20791,{\"type\":\"buyMaterial\",\"itemId\":\"pet_coupon\",\"quantity\":1},1,{\"qi\":0,\"stones\":74,\"items\":{}},null,{\"pet_coupon\":1}]",
+        "command": "buyMaterial"
+      },
+      "responseVersion": 3,
+      "actionResults": 1
+    },
+    {
+      "at": 1796320566248,
+      "fault": "pass",
+      "status": 200,
+      "baseVersion": 1,
+      "responseVersion": 2,
+      "actionResults": 0
+    },
+    {
+      "at": 1796320614730,
+      "fault": "pass",
+      "status": 200,
+      "baseVersion": 3,
+      "responseVersion": 4,
+      "actionResults": 0
+    }
+  ]
+}

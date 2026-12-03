@@ -157,3 +157,89 @@
 - `pnpm test`：shared 665、web 214、server 41，全部通过。web 新增 2 项：未确认判定与余额差异、旧兽契判定。
 - 全量 e2e（`PLAYWRIGHT_CHANNEL=chrome`）：201 项通过，1 项失败。失败的是 `lobbyIntegerDisplay` “375px 夜”，单独重跑该文件 6/6 通过，判断为满负载下的偶发失败，与灵兽改动无关。原来的 4 个旧契约失败已按 V2 拆分改写，现在全部通过。
 - 未覆盖：在线真实服务端下的未确认回执复现（被 R1 阻塞），以及经授权的真实历史存档（R5）。
+
+## 8. R2 待核对页面闭环（与 Codex 同步合同联调）
+
+### 版本与整合
+
+| 项 | 值 |
+| --- | --- |
+| 原功能 BASE | `fb5f7c4655a6f2a56215f185c9f21a73a1fb1495` |
+| 上一轮已审 Web | `feat/pet-v21-web@13779db` |
+| 所用后端 | `codex/pet-v21-backend@32604d84dc045b659d3ef3dbc8f151ac1fd6e8b2`（含 `petUnconfirmed`、`petOutcome.kind`、`legacyAccess`、`getLegacyPetContractAvailability`） |
+| 整合方式 | Claude 为本候选唯一整合负责人：在 `feat/pet-v21-web` 上 `--no-ff` 合并 `32604d8`，得到 `40bf761`，无冲突。之后的页面修复都基于它开发和联调。没有合并 main，没有部署。 |
+| 本节提交 | 见分支上 `40bf761` 之后的提交 |
+
+本节没有修改经济、战斗、迁移补偿、服务端幂等规则或 syncClient。服务端只改了浏览器验收夹具 `apps/server/tests/browserServer.ts`，新增若干隔离的灵兽账号。
+
+### 页面行为
+
+- **四种状态，各有来源**（`usePetSubmit`）：
+  - **等待**：`sync.petPending`。区分请求在途，和网络失败后原请求已保留（此时显示“同步原请求”）。
+  - **结果待核对**：`sync.petUnconfirmed`，从持久会话恢复。首次进入、刷新、关闭重开、切页重入都会重新出现。
+  - **确认成功**：`petOutcome.kind==='confirmed'`。
+  - **权威拒绝**：`petOutcome.kind==='rejected'`。
+  - 页面不从 toast 文案推断状态，也不在本地 dismiss 待核对状态。
+- **回执归属**：只接受 actionId 与正在跟踪的原动作一致、且同步代际（账号/后端）相同的 `petOutcome`。刷新后从持久队列重新认领原动作。成功动画只在提交该动作的页面实例里播放。切页重入或刷新后才确认的，横幅显示“已核对确认”和真实的次数、消耗与获得，不补播动画。
+- **待核对横幅**：
+  - 内容：动作编号、存档版本、“服务器已收到请求，可能已经执行扣费与发放”、同步层状态，以及“同步核对”按钮（调用 `syncClient.syncNow()`，进行中显示“核对中…”）。
+  - 不显示“资源未扣除”，也不提前播放成功动画或更换形态。
+  - 同一页面实例内能显示提交前本机余额。刷新后写明“暂无可比较数据”，不伪造。
+- **业务锁**：原请求还在队列中时，所有灵兽事务按钮都禁用（宗门“灵兽日供”入口也一样，改为“前往灵兽苑核对”）。横幅固定在滚动区上方，禁用原因始终可见。
+- **缺少权威存档时**：在线但本页还没拿到权威存档（例如刷新后首个同步被待核对挡住），页面隐藏余额和灵兽，显示“正在恢复云端存档”或“登录已失效”，不拿本机新角色冒充云端资产。
+- **登录失效（401/403）**：横幅说明队列已保留，需要重新登录同一账号，核对按钮禁用并说明原因。
+- **网络错误**：浏览器原生的英文错误改为“网络连接中断，原请求已保留”。
+- **顺带修复**：进化揭示层按 Esc 会同时触发全局“返回大厅”。现在在捕获阶段处理，Esc 只关闭揭示层。
+- **改用 Codex 新接口**：旧档页签改用 `getPetYard().legacyAccess`，旧兽契判定改用 `getLegacyPetContractAvailability`。R3 的旧伙伴操作与只读档案、V2 历史契约禁用、御灵谷赠礼幂等、纳戒按实例出售都保留，回归通过。
+
+### 故障注入（真实隔离 Fastify + 浏览器网络层改写真实响应）
+
+新增 `apps/web/e2e/petSync.spec.ts`，共 8 项，开发服务和生产构建预览都通过。每次请求都记录 actionId、qiRequestId、baseVersion、返回版本和 actionResults 条数，不记录 Token。
+
+| 场景 | 结果（摘自 `web-evidence/sync/*.json`） |
+| --- | --- |
+| 已成交但 HTTP 200 的 actionResults=[]（购买，375/1280×明暗共 4 项） | 显示待核对；队列 pending=1，petReceiptVersion=3；本地余额与券不变；购买按钮禁用；双击购买只有 1 个 actionId |
+| 错误 actionId、petQuote、priceVersion | 仍待核对，不算成功、不提前换图，原请求保留 |
+| 刷新后与切页重入 | 待核对与核对入口恢复；显示“暂无可比较数据”；不显示本机余额 |
+| 去掉故障后就地核对（双击核对） | 恢复原回执：version 2→3，serial 0→1，兑换券 0→1，灵石只扣一次；锁解除，今日限购 1 |
+| 服务器已提交但连接被重置 | 显示“提交中 · 原请求已保留”，可同步原请求；之后恢复的是同一 actionId 与 requestId |
+| 待核对后返回 409、422、503 | 一律仍待核对，不显示“未扣除”，队列保持 1 |
+| 待核对后返回 401 | 提示重新登录；重新登录同一账号后待核对恢复，核对后只结算一次 |
+| 请求在途时切账号，旧响应迟到 | 新账号无提示、无动画，资产为 0；切回原账号后以服务器为准，serial=1、券=1，只结算一次 |
+| 突破：回执缺失（375 刷新后核对；1280 同页核对） | 待核对期间仍是青狼与 `pet_wolf_01`，没有揭示层；核对后同一 #1 变为逐风灵狼与 `pet_wolf_02`，bloodStage 2，serial 4→5。只有同页核对会播放可跳过的揭示，Esc 关闭后仍留在灵兽苑 |
+
+全部请求日志显示，同一笔事务的所有重试使用同一个 actionId、同一个 requestId、同一个 baseVersion=2，服务器每次返回 version=3。证明扣费与发放只发生一次。
+
+截图在 `web-evidence/sync/`：
+
+- `sync-unconfirmed-{375,1280}-{light,dark}.png`
+- `sync-restored-*.png`
+- `sync-confirmed-*.png`
+- `sync-dropped-375.png`
+- `sync-reauth-375.png`
+- `sync-switched-375.png`
+- `sync-evolve-{unconfirmed,confirmed}-{375,1280}.png`
+
+这一组截图来自生产构建预览的最后一次运行。
+
+### 门禁
+
+仓库忽略 `*.log`，完整日志保留在本机 `/private/tmp/pet-v21-web-evidence/gates/`（typecheck、test、build-web、build-server、browser-chrome、e2e-full），下表为摘要。
+
+| 命令 | 结果 |
+| --- | --- |
+| `pnpm typecheck` | 通过 |
+| `pnpm test` | shared 667、web 218、server 41，全部通过 |
+| `pnpm build:web` | 通过（有体积提示） |
+| `pnpm --filter server build` | 通过 |
+| `PLAYWRIGHT_CHANNEL=chrome pnpm --filter web exec playwright test petYard.spec.ts craftingPreservation.spec.ts inventoryP0.spec.ts sectInventory.spec.ts petSync.spec.ts` | 43 通过 |
+| 生产构建预览：`playwright test -c playwright.preview.config.ts petSync.spec.ts petYard.spec.ts` | 12 通过 |
+| 全量 e2e（开发服务） | 209 通过、1 失败：`lobbyIntegerDisplay` “1280px 夜”，单独重跑该文件 6/6 通过。与上一轮同属满负载下的偶发失败，与灵兽无关 |
+
+### 需要 Codex 知悉或决定
+
+1. **刷新后不应用本地会话存档**：`syncClient.restore()` 不把 `session.state` 交给 store，要等首个同步成功才应用。待核对挡住首个同步时，大厅等其他页面会继续显示本机角色。灵兽苑已改为隐藏数据并提示，但这是同步层的整体问题。
+2. **请求在途时允许切换账号**：在途请求不阻止登录另一账号。迟到响应会被正确丢弃，原账号的服务器结算仍只有一次。但原账号本地的待核对队列会被新会话覆盖，回到原账号后只能以服务器存档为准。是否需要在途时也禁止切号，请 Codex 决定。
+3. **qi-economy V1 存档无法从全新浏览器登录**：存档的 `qiEconomyRulesVersion=1`、`/health` 不给 `qiEconomyRulesVersion` 时，全新浏览器首个同步会得到 426，被当作“需要更新客户端”。所以浏览器夹具账号没有做这项迁移。
+
+R4（经济路线）与 R5（真实旧档）不在本节范围，没有改动或宣称。本节自测完成，**提交独立复审**，不是全模块 PASS。
