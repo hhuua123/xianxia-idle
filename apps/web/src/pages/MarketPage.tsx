@@ -31,6 +31,8 @@ import {
   floatText,
 } from '../components/game';
 import './commerce.css';
+import { PetShopLink } from '../components/pet/PetEntryLinks';
+import { isRetiredPetContract } from '../lib/petPresentation';
 
 const { bribeSpiritStones, locations, floors } = COMMERCE_CONFIG;
 const gate = locations.find((entry) => entry.id === 'gate')!;
@@ -90,6 +92,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <GameBackButton ref={backRef} onClick={() => openLobby('cultivate')} />
         <h1>川国修仙录 · 商盟</h1>
         <div className="commerce-wallet">
+          <PetShopLink />
           <span>
             灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)} />
           </span>
@@ -420,6 +423,7 @@ function Shelf({
           const gear = getGearConfig(good.itemId);
           const manual = getGongfaByBook(item.id);
           const offer = getCommerceOffer(player, locationId, item.id)!;
+          const retired = isRetiredPetContract(player, item.id);
           return (
             <li key={item.id}>
               <div className="commerce-product">
@@ -432,18 +436,18 @@ function Shelf({
                   {gear ? (
                     <p>装备本体（+0） · <AttributeBonuses bonuses={gear.statBonuses} /></p>
                   ) : (
-                    <p>{offer.paused ? '悟道丹用途调整中，暂停售卖。' : item.description}</p>
+                    <p>{retired ? '旧版兽契：灵兽苑焕新后停售，新灵兽请在灵兽苑领养或兑换。' : offer.paused ? '悟道丹用途调整中，暂停售卖。' : item.description}</p>
                   )}
                 </div>
               </div>
               <div className="commerce-price">
                 <GameNumber value={offer.price} suffix=" 灵石" />
                 <SealButton
-                  disabled={unavailable || !offer.affordable}
+                  disabled={unavailable || retired || !offer.affordable}
                   aria-label={`购入${item.name}`}
                   onClick={() => run({ type: 'buy', locationId, itemId: item.id })}
                 >
-                  {offer.paused ? '暂停售卖' : '购入'}
+                  {retired ? '已停售' : offer.paused ? '暂停售卖' : '购入'}
                 </SealButton>
               </div>
             </li>

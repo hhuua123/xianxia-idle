@@ -310,8 +310,11 @@ for (const sect of SECTS) {
     if (sect.id === 'yuling') {
       await page.getByRole('button', { name: /^奇物信物/ }).click();
       await button(page, '查看白灵兽契约').click();
-      await button(page, '契约灵兽').click();
-      expect((await saved(page)).companions.owned).toHaveLength(1);
+      // V2 存档：旧版兽契作为历史物品保留，不能再契约，也不可借此领取 V2 灵兽。
+      await expect(page.getByText('旧版兽契：灵兽苑焕新后不能再契约', { exact: false })).toBeVisible();
+      await expect(button(page, '契约灵兽')).toHaveCount(0);
+      expect((await saved(page)).companions.owned).toHaveLength(0);
+      await page.keyboard.press('Escape');
     } else {
       await button(page, `查看${sect.starterGiftDetail.name}`).click();
       await button(page, '出售此件').click();
@@ -341,8 +344,11 @@ for (const sect of SECTS) {
       await expect(page.locator('.sect-notice')).toContainText('已领取');
       const after = await saved(page);
       expect(after.resources.spiritStone).toBe(proceeds);
-      expect(after.inventory).toHaveLength(0);
-      if (sect.id === 'yuling') expect(after.companions.owned).toHaveLength(1);
+      // 御灵谷赠礼（旧版兽契）原样保留为历史物品，重入不再增发；其他宗门赠礼已出售。
+      const gifts = after.inventory.filter((i) => i.itemId === 'gift_beast');
+      expect(after.inventory.length - gifts.length).toBe(0);
+      expect(gifts.reduce((n, i) => n + i.quantity, 0)).toBeLessThanOrEqual(sect.id === 'yuling' ? 1 : 0);
+      expect(after.companions.owned).toHaveLength(0);
       expect(after.sect.welcomeGiftClaimed).toEqual([sect.id]);
       expect(after.sect.manuals[sect.exclusiveManualId]).toEqual({
         sectId: sect.id,

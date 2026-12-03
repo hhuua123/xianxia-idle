@@ -17,15 +17,13 @@ import { NeishiPage } from './pages/NeishiPage';
 import { GongfaPage } from './pages/GongfaPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { MarketPage } from './pages/MarketPage';
-import { CompanionPanel } from './components/growth/PreservationPanels';
+import { PetYardPage } from './pages/PetYardPage';
 import { LocalSaveNotice } from './components/LocalSaveNotice';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
     case 'bag':
       return <InventoryPage />;
-    case 'beasts':
-      return <CompanionPanel />;
     case 'friends':
       return (
         <ScrollCard variant="jade">
@@ -96,14 +94,14 @@ export default function App() {
   return (
     <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory' || tab === 'roots'} />
+      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory' || tab === 'roots' || tab === 'beasts'} />
       <p className="sr-only" role="status" aria-atomic="true" aria-label="本地角色恢复结果">{localRecovery}</p>
       {(message || problem) && <LocalSaveNotice message={message} problem={problem} onRecovery={setLocalRecovery} />}
       {tab === 'cultivate' ? (
         <Lobby key={`lobby-${saveEpoch}`} characterTitleRef={characterTitle} />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : ''}`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : tab === 'beasts' ? ' pet-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
           data-inventory-shell={inventoryOpen || undefined}
         >
@@ -121,6 +119,8 @@ export default function App() {
             <NeishiPage backRef={back} />
           ) : tab === 'roots' ? (
             <RootsPage backRef={back} />
+          ) : tab === 'beasts' ? (
+            <PetYardPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">

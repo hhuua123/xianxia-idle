@@ -1,4 +1,5 @@
 import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
+import { PetSectDaily } from '../components/pet/PetEntryLinks';
 import { useRef, useState, type Ref } from 'react';
 import {
   SECTS,
@@ -747,6 +748,7 @@ function SectTask({
               </>
             )}
           </SealButton>
+          <PetSectDaily />
         </>
       );
     }

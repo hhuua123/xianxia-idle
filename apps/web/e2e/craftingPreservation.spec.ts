@@ -27,7 +27,8 @@ async function saved(p: Page): Promise<PlayerState> {
 async function nav(p: Page, name: string) {
   await navigateTo(p, name);
 }
-async function seed(page: Page) {
+/** legacy：未迁入灵兽 V2 的旧档（已有旧伙伴），旧规则仍可契约、喂丹、助战。 */
+async function seed(page: Page, legacy = false) {
   let p = createInitialPlayerState();
   p.realm.realmId = 'foundation';
   p.lifespan.base = getRealmConfig('foundation').baseLifespan;
@@ -57,6 +58,11 @@ async function seed(page: Page) {
       keyHigh: 0x5e6f7081,
     });
     if (r.ok && r.detail.patterned) break;
+  }
+  if (legacy) {
+    delete p.petSystemVersion;
+    delete p.pets;
+    p.companions = { owned: [{ id: 'jade_fox', level: 1, experience: 0, friendship: 0 }], activeIds: [] };
   }
   await page.addInitScript((player) => {
     if (localStorage.getItem('growth-seeded')) return;
@@ -144,9 +150,9 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).natalArtifact).toEqual(before.natalArtifact);
     await expect(btn(page, '管理武器')).toContainText('+1');
   });
-  test(`契约喂丹、助战战报、满重道藏与锁定吞噬 ${width}px`, async ({ page }) => {
+  test(`未迁入旧档：契约喂丹、助战战报、满重道藏与锁定吞噬 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await seed(page);
+    await seed(page, true);
     await page.goto('/');
     await nav(page, '内视');
     await btn(page, '灵兽').click();
@@ -159,7 +165,7 @@ for (const width of [375, 1280]) {
     await btn(page, `喂丹 · ${beast.name}`).click();
     await btn(page, '喂食凡阶延寿丹').click();
     await btn(page, '关闭').click();
-    expect((await saved(page)).companions.owned[0]).toMatchObject({
+    expect((await saved(page)).companions.owned.find((c) => c.id === 'white_beast')).toMatchObject({
       experience: 10,
       friendship: 3,
     });

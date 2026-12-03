@@ -12,6 +12,8 @@ import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { getInventoryArtwork } from '../../lib/inventoryAssets';
 import { previewInventoryEquip, qualityName, slotName } from '../../lib/inventoryPresentation';
 import { InventoryLock } from './InventoryLock';
+import { isRetiredPetContract } from '../../lib/petPresentation';
+import { openPetYard } from '../pet/PetEntryLinks';
 import { RealmLabel } from '../game/RealmGrade';
 
 const goodReasons: Record<string, string> = {
@@ -111,7 +113,9 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const manual = !!book || oldManual;
   const canLearn = book && (book.sectId === 'common' || book.sectId === player.sect.currentSectId) &&
     meetsGongfaRealm(player.realm.realmId, book.forms[0].realmGate) && !player.skills.learned[book.id];
-  const contract = CRAFTING_CONFIG.companions.some((c) => c.contractItemId === item.id);
+  // V2 存档中旧版兽契只作历史物品，不再给出“契约灵兽”操作。
+  const retiredContract = isRetiredPetContract(player, item.id);
+  const contract = !retiredContract && CRAFTING_CONFIG.companions.some((c) => c.contractItemId === item.id);
   const breakthrough = BREAKTHROUGH_PILLS.some((pill) =>
     item.id === pill.id || item.id === pill.id + CRAFTING_CONFIG.patternedSuffix
   );
@@ -162,6 +166,8 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
       {oldManual && !book && <p className="inventory-hint">拜入符合资格的宗门后可参悟传承。</p>}
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
       {breakthrough && <p className="inventory-hint">此丹药可在渡劫准备台选用。</p>}
+      {retiredContract && <p className="inventory-alert">旧版兽契：灵兽苑焕新后不能再契约，作为历史物品保留。迁入记录可在灵兽苑“旧伙伴档案”查看；新灵兽请在灵兽苑领养。
+        {' '}<button type="button" className="pet-link" onClick={() => { onClose(); openPetYard('legacy'); }}>前往灵兽苑</button></p>}
       {compare && <>
         <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} />
         <GearComparison key={entry.instanceId} comparison={compare} />
