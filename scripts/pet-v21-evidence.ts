@@ -18,7 +18,11 @@ function setRealm(p: PlayerState, realm: PetRealm, periodIndex: number) {
 function petAction(p: PlayerState, command: PetCommand, seed = 19) {
   return g.executePetAction(p,g.createPetAction(p,command),{}, {keyLow:seed,keyHigh:8001});
 }
-function routeReport() {
+type CavePolicy = 'balanced' | 'materials';
+function routeReport(checksPerDay = 4, cavePolicy: CavePolicy = 'balanced') {
+  const intervalSeconds = 86400 / checksPerDay;
+  if (!Number.isSafeInteger(intervalSeconds) || intervalSeconds < 5 || intervalSeconds % 5 !== 0)
+    throw new Error('Check-in interval must divide a world day on five-second boundaries');
   let p = settle(g.testSpiritRoots(base(),17,39));
   const startDay = 20000;
   const worldStart = startDay * 86400 - 28800;
@@ -30,8 +34,12 @@ function routeReport() {
   let secondPetOrbs = 0;
   let yuanyingMiddleAt: number | null = null;
   const lastRealm = () => p.realm.realmId === 'yuanying' && p.realm.periodIndex >= 1;
+  const assignment = cavePolicy === 'materials'
+    ? {farm:4,forest:2,mine:2,garden:1,vein:1} as const
+    : {farm:3,forest:1,mine:1,garden:1,vein:1} as const;
   for (const facility of ['farm','forest','mine','garden','vein'] as const)
-    p = settle(g.assignServants(p,facility,facility === 'farm' ? 3 : 1));
+    p = settle(g.assignServants(p,facility,assignment[facility]));
+  if (g.getFoodNetMicroPerSecond(p) < 0) throw new Error('Selected staffing cannot sustain its food needs');
 
   for (let index=0; index<30; index++) {
     const day = startDay + index;
@@ -133,9 +141,9 @@ function routeReport() {
         for (const id of materialIds) facilityMaterials[id] += before.resources[id]-p.resources[id];
       }
     };
-    for (let check=0; check<4; check++) {
+    for (let check=0; check<checksPerDay; check++) {
       if (p.sect.currentSectId && (!p.sect.activeDuty || p.sect.activeDuty.paused)) p = settle(g.startSectDuty(p,'patrol'));
-      advance(21600);
+      advance(intervalSeconds);
       if (!p.sect.currentSectId) continue;
       upgradeArray();
       if (check === 0) {
@@ -230,7 +238,8 @@ function routeReport() {
       inventory:p.inventory.map(({itemId,quantity,locked})=>({itemId,quantity,locked})),attempts});
     if (secondPetOrbs>=2 && lastRealm()) break;
   }
-  return {milestones,yuanyingMiddleAt,days:ledger};
+  return {checksPerDay,intervalSeconds,assignment,cavePolicy,worldStart,seedList,firstAttemptBreakthroughRoll:0,
+    milestones,yuanyingMiddleAt,days:ledger};
 }
 
 function combatReport() {
@@ -331,6 +340,16 @@ function naturalProgression() {
 
 const mode = process.argv[2];
 if (mode === 'combat') console.log(JSON.stringify({price,seedKeyHigh:8001, matrix:combatReport()}));
-else if (mode === 'economy') console.log(JSON.stringify({price,pricing:g.PET_CONFIG.stonePricing, ...routeReport()},null,2));
+else if (mode === 'economy') {
+  const checks = process.argv[3] === undefined ? 4 : Number(process.argv[3]);
+  const policy = process.argv[4] ?? 'balanced';
+  if (policy !== 'balanced' && policy !== 'materials') throw new Error('Use balanced or materials staffing');
+  console.log(JSON.stringify({price,pricing:g.PET_CONFIG.stonePricing,...routeReport(checks,policy)},null,2));
+} else if (mode === 'economy-search') {
+  const reports = [];
+  for (const checks of [1,2,4,8,24]) for (const cave of ['balanced','materials'] as const)
+    reports.push(routeReport(checks,cave));
+  console.log(JSON.stringify({price,pricing:g.PET_CONFIG.stonePricing,reports},null,2));
+}
 else if (mode === 'natural') console.log(JSON.stringify({price,milestones:naturalProgression()},null,2));
-else throw new Error('Use combat, economy or natural');
+else throw new Error('Use combat, economy, economy-search or natural');

@@ -1,5 +1,5 @@
 import { matchPetReceipt } from '../services/petActions';
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
 import { SyncClient, SESSION_KEY, SYNC_QUARANTINE_PREFIX } from '../services/syncClient';
 import {
   createInitialPlayerState,
@@ -591,6 +591,9 @@ it.each(['missing','id','quote','price'] as const)('灵兽回执 %s：保留原�
   reopened.restore();
   await reopened.syncNow();
   expect(reopened.getSnapshot()).toMatchObject({petPending:action,petOutcome:null,petUnconfirmed:{baseVersion:2}});
+  f.setMode('reject');
+  await reopened.syncNow();
+  expect(reopened.getSnapshot()).toMatchObject({petPending:action,petOutcome:null,petUnconfirmed:{baseVersion:2}});
   f.setMode('ok');
   f.setResults([good]);
   await reopened.syncNow();
@@ -599,4 +602,67 @@ it.each(['missing','id','quote','price'] as const)('灵兽回执 %s：保留原�
   const stored = JSON.parse(f.memory.get(SESSION_KEY)!);
   expect(stored.state.resources.spiritStone).toBe(settled.nextState.resources.spiritStone);
   expect(stored.state.inventory).toEqual(settled.nextState.inventory);
+});
+
+
+it('灵兽请求在持久化失败时不发送，送达后缓存失败也可凭原请求恢复', async () => {
+  const f=fixture();
+  const fresh=createInitialPlayerState();
+  fresh.realm.realmId='qi';
+  fresh.lifespan.base=130;
+  f.setState(joinSect(fresh,'qingyun').nextState);
+  await f.client.authenticate('login','hero','password');
+  const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
+  const receipt=executePetAction(f.player,action);
+  expect(receipt.ok).toBe(true);
+  const before = f.requests.length;
+  const storage = vi.spyOn(f.storage,'setItem').mockImplementationOnce(()=>{throw new Error('disk full');});
+  expect(f.client.queue(action)).toMatchObject({ok:false});
+  expect(f.requests).toHaveLength(before);
+  expect(f.client.getSnapshot().petPending).toBeNull();
+
+  const release=f.holdSync();
+  f.setState(receipt.nextState);
+  f.setResults([receipt.detail]);
+  expect(f.client.queue(action)).toMatchObject({pending:true});
+  const original=f.requests.at(-1)?.body;
+  storage.mockImplementationOnce(()=>{throw new Error('disk full');});
+  release();
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().petOutcome?.kind).toBe('confirmed');
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!)).toMatchObject({version:2,pendingActions:[action]});
+  storage.mockRestore();
+  const reopened=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);
+  reopened.attach({getPlayer:()=>f.player,apply:()=>{}});
+  reopened.restore();
+  await reopened.syncNow();
+  expect(f.requests.at(-1)?.body).toEqual(original);
+  expect(reopened.getSnapshot()).toMatchObject({petPending:null,petOutcome:{kind:'confirmed',actionId:1}});
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!)).toMatchObject({pendingActions:[],state:{pets:{actionSerial:1}}});
+});
+
+it('另一标签页的旧快照不能覆盖同账号待核对交易或另下新单', async () => {
+  const f=fixture();
+  const fresh=createInitialPlayerState();
+  fresh.realm.realmId='qi';
+  fresh.lifespan.base=130;
+  f.setState(joinSect(fresh,'qingyun').nextState);
+  await f.client.authenticate('login','hero','password');
+  const stale=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);
+  stale.attach({getPlayer:()=>f.player,apply:()=>{}});
+  stale.restore();
+  await stale.syncNow();
+  const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
+  const result=executePetAction(f.player,action);
+  expect(result.ok).toBe(true);
+  f.setState(result.nextState);
+  f.setResults([]);
+  expect(f.client.queue(action)).toMatchObject({pending:true});
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().petUnconfirmed?.action).toEqual(action);
+  const persisted=f.memory.get(SESSION_KEY);
+  const before=f.requests.length;
+  expect(stale.queue(createPetAction(f.player,{type:'starter',speciesId:'snake'}))).toMatchObject({ok:false});
+  expect(f.requests).toHaveLength(before);
+  expect(f.memory.get(SESSION_KEY)).toBe(persisted);
 });
