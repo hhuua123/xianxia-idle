@@ -20,6 +20,11 @@ for (const count of [1, 3])
         // Genuine offline settlement, rather than manually injecting a pending list.
         player = g.applyTimeTick(player, count * g.ENCOUNTERS.intervalSeconds).nextState;
         expect(player.encounter.pending).toHaveLength(count);
+        // 四项资源都有值，首页右列满员，覆盖最拥挤的布局。
+        player.spiritQi = Math.max(player.spiritQi, 1);
+        player.resources.spiritStone = Math.max(player.resources.spiritStone, g.unitsToMicros(1));
+        player.immortalFate = Math.max(player.immortalFate, 1);
+        player.reputation = Math.max(player.reputation, 1);
         await page.setViewportSize(viewport);
         await page.addInitScript(
           ({ player, dark }) => {

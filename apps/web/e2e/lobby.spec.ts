@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { navigateTo } from './lobbyHelpers';
 for (const width of [375, 1280])
   for (const dark of [false, true]) {
-    test(`四象大厅与10个独立入口、设置收纳、称号和ESC ${width}px ${dark ? '夜' : '昼'}`, async ({
+    test(`四象大厅与9个已开放入口、仙途纪年、设置收纳、称号和ESC ${width}px ${dark ? '夜' : '昼'}`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: width === 1280 ? 800 : 812 });
@@ -18,9 +18,17 @@ for (const width of [375, 1280])
       const header = page.locator('.lobby-system');
       expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      await expect(page.locator('.lobby-stat')).toHaveCount(8);
+      await expect(page.locator('.lobby-stats-left .lobby-stat')).toHaveCount(4);
+      for (const stat of ['spiritStone', 'fate', 'reputation'])
+        await expect(page.locator(`[data-stat=${stat}]`)).toHaveCount(0);
+      await expect(page.locator('[data-stat=age] strong')).toHaveText('16 岁');
+      await expect(page.locator('.lobby-calendar')).toHaveText(/^仙途 第一年 · (孟|仲|季)春$/);
+      await expect(page.locator('.lobby-system time')).toHaveCount(0);
       await expect(page.locator('.lobby-plaque')).toHaveCount(4);
-      await expect(page.locator('.lobby-token')).toHaveCount(6);
+      await expect(page.locator('.lobby-token')).toHaveCount(5);
+      await expect(
+        page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '道友' }),
+      ).toHaveCount(0);
       await expect(page.getByRole('button', { name: /服用延寿丹/ })).toHaveCount(0);
       await expect(page.getByRole('button', { name: '手动保存' })).toHaveCount(0);
       await expect(page.getByRole('img', { name: '凡人打坐图' })).toBeVisible();
@@ -43,7 +51,6 @@ for (const width of [375, 1280])
         '内视',
         '灵根',
         '灵兽',
-        '道友',
       ]) {
         await navigateTo(page, name);
         await expect(page.getByRole('button', { name: '返回大厅', exact: true })).toBeVisible();
@@ -58,8 +65,6 @@ for (const width of [375, 1280])
             page.getByRole('heading', { name: '天川易宝会', exact: true }),
           ).toBeVisible();
         }
-        if (name === '道友')
-          await expect(page.getByText('道友系统待开启。', { exact: false })).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(page.getByLabel('四象大厅')).toBeVisible();
       }

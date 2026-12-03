@@ -1,6 +1,6 @@
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 import { formatGameNumber } from '../utils/formatNumber';
-import { useEffect, useState, useSyncExternalStore, type Ref } from 'react';
+import { useState, useSyncExternalStore, type Ref } from 'react';
 import {
   TITLES,
   SECT_RANKS,
@@ -19,11 +19,18 @@ import { AuthModal } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
 import { syncClient } from '../services/syncClient';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
+import {
+  formatJourneyCalendar,
+  formatLobbyAge,
+  visibleLobbyResources,
+} from '../lib/lobbyPresentation';
 export const LOBBY_ENTRIES: {
   id: TabId;
   name: string;
   icon: string;
   primary?: boolean;
+  /** 系统尚未开放：不在首页出现，避免点进“待开启”空页。 */
+  comingSoon?: boolean;
 }[] = [
   { id: 'skills', name: '功法', icon: 'nav_gongfa', primary: true },
   { id: 'cave', name: '洞府', icon: 'nav_dongfu', primary: true },
@@ -34,15 +41,11 @@ export const LOBBY_ENTRIES: {
   { id: 'inventory', name: '内视', icon: 'sub_neishi' },
   { id: 'roots', name: '灵根', icon: 'sub_root' },
   { id: 'beasts', name: '灵兽', icon: 'sub_beast' },
-  { id: 'friends', name: '道友', icon: 'sub_companion' },
+  { id: 'friends', name: '道友', icon: 'sub_companion', comingSoon: true },
 ];
 export function SystemBar({ hidden = false }: { hidden?: boolean }) {
-  const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
-    [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const calendar = useGameStore((s) => formatJourneyCalendar(s.player.age).text);
   return (
     <header className="lobby-system" hidden={hidden}>
       <div className="lobby-clock">
@@ -56,9 +59,9 @@ export function SystemBar({ hidden = false }: { hidden?: boolean }) {
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>
-        <time dateTime={now.toISOString()}>
-          {now.toLocaleTimeString('zh-CN', { hour12: false })}
-        </time>
+        <span className="lobby-calendar" aria-label={`川国纪年 ${calendar}`}>
+          {calendar}
+        </span>
       </div>
       <h1>川国修仙录</h1>
       <div className="lobby-system-actions">
@@ -94,6 +97,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
       : '修为将蓄满，请尽快破境';
   }
   const stones = resourceUnits(player.resources.spiritStone);
+  const age = formatLobbyAge(player.age);
   const resources = [
     ['spiritQi', player.qiEconomyRulesVersion ? '基础灵气' : '灵气储备', 'stat_spirit_qi.svg', player.spiritQi],
     ['spiritStone', '灵石', 'stat_spirit_stone.svg', stones],
@@ -112,7 +116,8 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         id: 'age',
         name: '年龄',
         icon: 'stat_lifespan.png',
-        value: `${player.age.toFixed(1)} 岁`,
+        value: age.text,
+        tooltip: age.exact,
       },
       {
         id: 'lifespan',
@@ -133,7 +138,9 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         hint: cultivationHint,
       },
     ],
-    resources.map(([id, name, icon, value]) => ({
+    visibleLobbyResources(
+      resources.map(([id, name, icon, value]) => ({ id, name, icon, value })),
+    ).map(({ id, name, icon, value }) => ({
       id,
       name,
       icon,
@@ -199,7 +206,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
           ))}
         </div>
         <div className="lobby-tray">
-          {LOBBY_ENTRIES.filter((e) => !e.primary).map((e) => (
+          {LOBBY_ENTRIES.filter((e) => !e.primary && !e.comingSoon).map((e) => (
             <button className="lobby-token" key={e.id} onClick={() => navigate(e.id)}>
               <img src={`/assets/ui/${e.icon}.png`} alt="" />
               <span>{e.name}</span>

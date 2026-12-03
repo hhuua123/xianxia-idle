@@ -241,8 +241,17 @@ h2,
 .dark {
   --accent-gold: #d4b575;
 }
+/* Night: entries are translucent ink panels instead of solid black squares. */
 .dark .lobby-plaque {
-  background: color-mix(in srgb, var(--bg-canvas) 84%, transparent);
+  background: color-mix(in srgb, var(--bg-card) 34%, transparent);
+  backdrop-filter: blur(3px);
+}
+.dark .lobby-plaque:hover {
+  background: color-mix(in srgb, var(--accent-jade) 12%, color-mix(in srgb, var(--bg-card) 60%, transparent));
+}
+.dark .lobby-tray {
+  background: color-mix(in srgb, var(--bg-card) 40%, transparent);
+  backdrop-filter: blur(3px);
 }
 /* Action receipts are brief feedback, never an invisible input barrier over navigation. */
 .lobby .cultivation-scene > .game-notice {

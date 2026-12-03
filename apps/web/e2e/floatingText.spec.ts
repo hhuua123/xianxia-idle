@@ -53,7 +53,8 @@ test('夜间大厅数值与子页入口在手机和桌面均可见，无旧装�
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.scene-calligraphy')).toHaveCount(0);
-    await expect(page.locator('.lobby-stat')).toHaveCount(8);
+    // 新档灵石、仙缘、声望为 0，首页先不显示；左列四项始终可见。
+    await expect(page.locator('.lobby-stats-left .lobby-stat')).toHaveCount(4);
     await expect(page.getByRole('heading', { name: '川国修仙录' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }

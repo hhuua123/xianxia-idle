@@ -42,6 +42,13 @@
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
+.lobby-calendar {
+  font-family: 'Noto Serif SC', 'Songti SC', STSong, serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
 .sync-dot {
   width: 6px;
   height: 6px;
@@ -434,6 +441,10 @@
     gap: 5px;
     font-size: 10px;
   }
+  .lobby-calendar {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
   .lobby {
     min-height: 0;
   }
@@ -529,8 +540,9 @@
   }
   .lobby-plaque span {
     font-size: 15px;
-    writing-mode: vertical-rl;
     letter-spacing: 0.08em;
+    padding-left: 0;
+    white-space: nowrap;
   }
   .plaque-0 {
     grid-column: 1;
@@ -636,9 +648,21 @@
   }
 }
 
-/* Ink scrims protect labels from the light paper inside advanced-realm art. */
+/* Night: soft ink halos keep labels readable over light art without hard boxes. */
 .dark .lobby-stat > div,
 .dark .lobby .jade-progress-caption {
-  background: color-mix(in srgb, var(--bg-canvas) 94%, transparent);
-  border-radius: 2px;
+  text-shadow:
+    0 0 4px var(--bg-canvas),
+    0 0 10px var(--bg-canvas),
+    0 0 18px var(--bg-canvas);
+}
+/* Night: let the paper of the illustration fall off early so it reads as moonlight, not a spotlight disc. */
+.dark .lobby .meditation-art img {
+  mask-image: radial-gradient(
+    ellipse 42% 44% at 50% 58%,
+    black 12%,
+    rgb(0 0 0 / 0.5) 42%,
+    transparent 70%
+  );
+  filter: brightness(0.74) saturate(0.85);
 }

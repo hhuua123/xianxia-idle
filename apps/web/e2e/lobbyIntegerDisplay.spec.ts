@@ -12,6 +12,9 @@ for (const width of [375, 1280])
       p.realm.layer = 10;
       p.realm.cultivationMicro = 12345 * g.CULTIVATION_MICROS_PER_POINT;
       p.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+      p.spiritQi = 1;
+      p.immortalFate = 1;
+      p.reputation = 1;
       await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
       const at = new Date('2026-11-30T08:00:00Z');
       await page.clock.install({ time: at });
@@ -55,9 +58,9 @@ for (const width of [375, 1280])
         '寿元上限',
         '修为',
       ]);
+      // 灵石为 0，首页先不显示；其余资源有值时按原顺序出现。
       await expect(columns.nth(1).locator('[data-stat] > div > span')).toHaveText([
         '灵气储备',
-        '灵石',
         '仙缘',
         '声望',
       ]);
