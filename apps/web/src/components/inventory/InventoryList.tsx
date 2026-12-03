@@ -1,8 +1,9 @@
+import { GongfaArtwork } from '../gongfa/GongfaArtwork';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { getEquipmentStatContribution } from '@xianxia/shared';
 import { type Ref } from 'react';
 import {
-  getEquipmentSaleBlock, getGearConfig, getItemConfig, realmGradeName, SKILL_CONFIG, GONGFA_RULES, type InventoryEntry,
+  getEquipmentSaleBlock, getGearConfig, getGongfaByBook, getItemConfig, realmGradeName, SKILL_CONFIG, GONGFA_RULES, type InventoryEntry,
 } from '@xianxia/shared';
 import { ItemGrade, ItemGradeFrame, ItemName, GameNumber } from '../game';
 import { qualityName, slotName } from '../../lib/inventoryPresentation';
@@ -24,6 +25,7 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
       <ul className="inventory-list" aria-label="藏物清单">
         {rows.map((entry) => {
           const item = getItemConfig(entry.itemId)!;
+          const manual = getGongfaByBook(item.id);
           const gear = getGearConfig(entry.itemId);
           const saleBlock = gear && getEquipmentSaleBlock(entry);
           const stat = gear && SKILL_CONFIG.statMeta.find(({ id }) => gear.statBonuses[id]);
@@ -43,7 +45,8 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                 aria-current={entry.instanceId === activeId ? 'true' : undefined}
                 onClick={() => onView(entry.instanceId)}>
                 <ItemGradeFrame itemId={item.id} className="inventory-thumbnail">
-                  <img src={item.icon} alt="" width="40" height="40" loading="lazy" />
+                  {manual ? <GongfaArtwork skillId={manual.id} size="thumb" width="40" height="40" loading="lazy" />
+                    : <img src={item.icon} alt="" width="40" height="40" loading="lazy" />}
                 </ItemGradeFrame>
                 <span className="inventory-row-name">
                   <span className="inventory-name-line">

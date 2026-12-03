@@ -1,7 +1,8 @@
+import { GongfaArtwork } from './GongfaArtwork';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import {
   GONGFA, GONGFA_CONDITIONS, SECTS, SKILL_CONFIG,
-  canEquipGongfa, computeCombatStats, getGongfa, getGongfaArt, getGongfaLevel,
+  canEquipGongfa, computeCombatStats, getGongfa, getGongfaLevel,
   getGongfaPayment, getLearnedGongfa, getSkillCapacity, gongfaEffectName, meetsGongfaRealm,
   equipOriginSkill, qiActionQuote, setActiveSkillOrder, togglePassiveSkill,
   type GongfaCategory, type PlayerState, type SectId,
@@ -250,7 +251,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       <div className={`gongfa-stage gongfa-stage-${track}`}>
         <img className="gongfa-stage-background" src={`/assets/ui/${backdrop}`} alt="" />
         {track === 'origin' && <div className="gongfa-origin-stage">
-          {origin && <img src={getGongfaArt(origin, 'thumb')} alt="" width="128" height="128" />}
+          {origin && <GongfaArtwork skillId={origin} size="main" width="512" height="512" />}
           <div><h2>{origin ? getGongfa(origin)?.name : '主修位空缺'}</h2><span>主修 · {origin ? '1' : '0'} / 1</span></div>
         </div>}
         {track === 'attack' && <div className="gongfa-stage-controls">
@@ -297,7 +298,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           return <li key={skill.id}>
             <button type="button" className="gongfa-book-select" aria-pressed={detailOpen && selected?.id === skill.id}
               aria-haspopup="dialog" onClick={() => select(skill.id)}>
-              <img src={getGongfaArt(skill.id, 'thumb')} alt="" width="128" height="128" loading="lazy" />
+              <GongfaArtwork skillId={skill.id} size="thumb" width="128" height="128" loading="lazy" />
               <span><strong>{skill.name}</strong><small>
                 <span><ManualTierBadge tier={form.tier} />{known ? ` ${known.row.level}/${form.maxLevel} 层` : ''}</span>
                 {form.tier === 'purple' && skill.evolution && <span className="gongfa-evolved-mark">已进阶</span>}
@@ -327,7 +328,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       title={selected?.name ?? '功法精研'} focusTitle onClose={() => setDetailOpen(false)} className="gongfa-manual-modal">
       {current && selected && <>
         <div className="gongfa-manual-intro">
-          <img src={getGongfaArt(selected.id, 'main')} alt="" width="512" height="512" />
+          {detailOpen && <GongfaArtwork skillId={selected.id} size="main" width="512" height="512" />}
           <div><ManualTierBadge tier={current.form.tier} /><p>{selected.sectName} · {current.row.level}/{current.form.maxLevel} 层</p>
           <p>{selected.intro}</p></div>
         </div>

@@ -1,8 +1,9 @@
+import { GongfaArtwork } from '../gongfa/GongfaArtwork';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState } from 'react';
 import {
-  BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getGongfaArt, getEquipmentSaleBlock,
+  BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getEquipmentSaleBlock,
   isLegacyGongfaBook, legacyBookTarget, getGongfa, meetsGongfaRealm,
   getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
 } from '@xianxia/shared';
@@ -105,7 +106,8 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const sellBlock = getEquipmentSaleBlock(entry);
   const oldManual = isLegacyGongfaBook(item.id);
   const target = legacyBookTarget(item.id, player.sect.currentSectId);
-  const book = getGongfaByBook(item.id) ?? (target ? getGongfa(target) : undefined);
+  const canonicalBook = getGongfaByBook(item.id);
+  const book = canonicalBook ?? (target ? getGongfa(target) : undefined);
   const manual = !!book || oldManual;
   const canLearn = book && (book.sectId === 'common' || book.sectId === player.sect.currentSectId) &&
     meetsGongfaRealm(player.realm.realmId, book.forms[0].realmGate) && !player.skills.learned[book.id];
@@ -115,7 +117,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   );
   const paused = isInsightPillPaused(player, item.id);
   const usablePill = item.category === 'pill' && !breakthrough && !paused;
-  const artwork = item.manualTier && book ? getGongfaArt(book.id, 'main')! : getInventoryArtwork(item);
+  const artwork = getInventoryArtwork(item);
 
   const useItem = async () => {
     const result = await settledLocalAction(compare || manual
@@ -144,7 +146,10 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
         {docked && <button type="button" className="inventory-text-button" onClick={onClose}>关闭详情</button>}
       </header>
       <div className="inventory-artwork" data-small-art={artwork === item.icon}>
-        <ItemGradeFrame itemId={item.id}><Artwork key={artwork + item.icon} src={artwork} fallback={item.icon} /></ItemGradeFrame>
+        <ItemGradeFrame itemId={item.id}>
+          {canonicalBook ? <GongfaArtwork skillId={canonicalBook.id} size="main" width="512" height="512" data-inventory-art />
+            : <Artwork key={artwork + item.icon} src={artwork} fallback={item.icon} />}
+        </ItemGradeFrame>
       </div>
       <p className="inventory-description">{paused ? '悟道丹用途调整中，暂不可服用。已持有的丹药仍保留。' : item.description}</p>
       <p className="inventory-hint">

@@ -1,0 +1,214 @@
+{
+  "gf_qingyun_origin_green": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_origin_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_origin_green.webp"
+  },
+  "gf_qingyun_origin_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_origin_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_origin_blue.webp"
+  },
+  "gf_qingyun_origin_purple": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_origin_purple.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_origin_purple.webp"
+  },
+  "gf_qingyun_attack_white": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_attack_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_attack_white.webp"
+  },
+  "gf_qingyun_attack_green": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_attack_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_attack_green.webp"
+  },
+  "gf_qingyun_attack_blue_a": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_attack_blue_a.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_attack_blue_a.webp"
+  },
+  "gf_qingyun_attack_blue_b": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_attack_blue_b.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_attack_blue_b.webp"
+  },
+  "gf_qingyun_defense_white": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_defense_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_defense_white.webp"
+  },
+  "gf_qingyun_defense_green": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_defense_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_defense_green.webp"
+  },
+  "gf_qingyun_defense_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_qingyun_defense_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_qingyun_defense_blue.webp"
+  },
+  "gf_badao_origin_green": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_origin_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_origin_green.webp"
+  },
+  "gf_badao_origin_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_origin_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_origin_blue.webp"
+  },
+  "gf_badao_origin_purple": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_origin_purple.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_origin_purple.webp"
+  },
+  "gf_badao_attack_white": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_attack_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_attack_white.webp"
+  },
+  "gf_badao_attack_green": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_attack_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_attack_green.webp"
+  },
+  "gf_badao_attack_blue_a": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_attack_blue_a.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_attack_blue_a.webp"
+  },
+  "gf_badao_attack_blue_b": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_attack_blue_b.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_attack_blue_b.webp"
+  },
+  "gf_badao_defense_white": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_defense_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_defense_white.webp"
+  },
+  "gf_badao_defense_green": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_defense_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_defense_green.webp"
+  },
+  "gf_badao_defense_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_badao_defense_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_badao_defense_blue.webp"
+  },
+  "gf_yuling_origin_green": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_origin_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_origin_green.webp"
+  },
+  "gf_yuling_origin_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_origin_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_origin_blue.webp"
+  },
+  "gf_yuling_origin_purple": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_origin_purple.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_origin_purple.webp"
+  },
+  "gf_yuling_attack_white": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_attack_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_attack_white.webp"
+  },
+  "gf_yuling_attack_green": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_attack_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_attack_green.webp"
+  },
+  "gf_yuling_attack_blue_a": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_attack_blue_a.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_attack_blue_a.webp"
+  },
+  "gf_yuling_attack_blue_b": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_attack_blue_b.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_attack_blue_b.webp"
+  },
+  "gf_yuling_defense_white": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_defense_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_defense_white.webp"
+  },
+  "gf_yuling_defense_green": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_defense_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_defense_green.webp"
+  },
+  "gf_yuling_defense_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_yuling_defense_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yuling_defense_blue.webp"
+  },
+  "gf_zhenyue_origin_green": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_origin_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_origin_green.webp"
+  },
+  "gf_zhenyue_origin_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_origin_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_origin_blue.webp"
+  },
+  "gf_zhenyue_origin_purple": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_origin_purple.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_origin_purple.webp"
+  },
+  "gf_zhenyue_attack_white": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_attack_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_attack_white.webp"
+  },
+  "gf_zhenyue_attack_green": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_attack_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_attack_green.webp"
+  },
+  "gf_zhenyue_attack_blue_a": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_attack_blue_a.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_attack_blue_a.webp"
+  },
+  "gf_zhenyue_attack_blue_b": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_attack_blue_b.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_attack_blue_b.webp"
+  },
+  "gf_zhenyue_defense_white": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_defense_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_defense_white.webp"
+  },
+  "gf_zhenyue_defense_green": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_defense_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_defense_green.webp"
+  },
+  "gf_zhenyue_defense_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_zhenyue_defense_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_zhenyue_defense_blue.webp"
+  },
+  "gf_xingluo_origin_green": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_origin_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_origin_green.webp"
+  },
+  "gf_xingluo_origin_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_origin_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_origin_blue.webp"
+  },
+  "gf_xingluo_origin_purple": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_origin_purple.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_origin_purple.webp"
+  },
+  "gf_xingluo_attack_white": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_attack_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_attack_white.webp"
+  },
+  "gf_xingluo_attack_green": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_attack_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_attack_green.webp"
+  },
+  "gf_xingluo_attack_blue_a": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_attack_blue_a.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_attack_blue_a.webp"
+  },
+  "gf_xingluo_attack_blue_b": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_attack_blue_b.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_attack_blue_b.webp"
+  },
+  "gf_xingluo_defense_white": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_defense_white.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_defense_white.webp"
+  },
+  "gf_xingluo_defense_green": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_defense_green.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_defense_green.webp"
+  },
+  "gf_xingluo_defense_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_xingluo_defense_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_xingluo_defense_blue.webp"
+  },
+  "gf_yingyue_attack_blue_a": {
+    "main": "assets/gongfa/manuals_v2/gf_yingyue_attack_blue_a.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yingyue_attack_blue_a.webp"
+  },
+  "gf_yingyue_attack_blue_b": {
+    "main": "assets/gongfa/manuals_v2/gf_yingyue_attack_blue_b.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yingyue_attack_blue_b.webp"
+  },
+  "gf_yingyue_defense_blue": {
+    "main": "assets/gongfa/manuals_v2/gf_yingyue_defense_blue.webp",
+    "thumb": "assets/gongfa/manuals_v2/thumbs/gf_yingyue_defense_blue.webp"
+  }
+}

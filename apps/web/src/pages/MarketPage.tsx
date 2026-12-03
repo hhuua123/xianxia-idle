@@ -1,3 +1,4 @@
+import { GongfaArtwork } from '../components/gongfa/GongfaArtwork';
 import { AttributeBonuses } from '../components/game/EquipmentAttributes';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../components/game/RealmGrade';
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
@@ -7,6 +8,7 @@ import {
   getCommerceOffer,
   getGearConfig,
   getItemConfig,
+  getGongfaByBook,
   getWorldCycleStatus,
   resourceUnits,
   unitsToMicros,
@@ -416,11 +418,15 @@ function Shelf({
         {goods.map((good) => {
           const item = getItemConfig(good.itemId)!;
           const gear = getGearConfig(good.itemId);
+          const manual = getGongfaByBook(item.id);
           const offer = getCommerceOffer(player, locationId, item.id)!;
           return (
             <li key={item.id}>
               <div className="commerce-product">
-                <ItemGradeFrame itemId={item.id}><img src={item.icon} alt="" /></ItemGradeFrame>
+                <ItemGradeFrame itemId={item.id}>
+                  {manual ? <GongfaArtwork skillId={manual.id} size="thumb" width="128" height="128" loading="lazy" />
+                    : <img src={item.icon} alt="" />}
+                </ItemGradeFrame>
                 <div>
                   <strong><ItemName itemId={item.id} /></strong> <ItemGrade itemId={item.id} />
                   {gear ? (

@@ -1,3 +1,4 @@
+import { GongfaArtwork } from '../gongfa/GongfaArtwork';
 import { ItemName, ItemGrade, RealmLabel, ManualTierBadge } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
@@ -5,7 +6,7 @@ import {
   getSectShopOffer,
   ITEM_CONFIG,
   SECT_RANKS,
-  GONGFA, getGongfaByBook, getGongfaArt, getLearnedGongfa,
+  GONGFA, getGongfaByBook, getLearnedGongfa,
   type ItemCategory,
   type PlayerState,
   type SectConfig,
@@ -67,7 +68,7 @@ export function SectLibrary({
         </ul>
         <section className="sect-service-detail" aria-labelledby="sect-book-title">
           <h3 id="sect-book-title"><ItemName itemId={item.id} /></h3>
-          {skill && <img className="sect-manual-thumb" src={getGongfaArt(skill.id, 'thumb')} alt="" width="128" height="128" />}
+          {skill && <GongfaArtwork className="sect-manual-thumb" skillId={skill.id} size="main" width="512" height="512" />}
           <p>{skill?.intro ?? item.description}</p>
           {skill && <p className="sect-intro">参悟境界 · <RealmLabel realmId={skill.forms[0].realmGate} /></p>}
           {item.exclusiveSectId && (

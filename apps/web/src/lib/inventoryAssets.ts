@@ -1,4 +1,5 @@
-import { getGearConfig, type ItemConfig } from '@xianxia/shared';
+import { getGearConfig, getGongfaByBook, type ItemConfig } from '@xianxia/shared';
+import { resolveGongfaArtwork } from './gongfaAssets';
 
 const gearArtwork = {
   armor: 'detail_armor.webp',
@@ -11,6 +12,8 @@ const gearArtwork = {
 const swordArtworkIds = new Set(['gift_sword', 'baiyushan_blade', 'zixiaodi_blade']);
 
 export function getInventoryArtwork(item: ItemConfig): string {
+  const skill = getGongfaByBook(item.id);
+  if (skill) return resolveGongfaArtwork(skill.id, 'main')?.src ?? item.icon;
   if (swordArtworkIds.has(item.id)) return '/assets/inventory/qinglan_sword.webp';
   const gear = getGearConfig(item.id);
   const image = gear

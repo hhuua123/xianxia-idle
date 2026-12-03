@@ -43,8 +43,11 @@ for (const [width, realm, slots] of [
     await expect(
       page.locator('.gongfa-stage-origin .gongfa-stage-background'),
     ).toHaveAttribute('src', '/assets/ui/gongfa_desk_bg.webp');
-    await expect(page.locator('.gongfa-origin-stage img')).toHaveAttribute('src', /gongfa\/thumbs\//);
-    await expect(page.locator('[src="/assets/gongfa/gf_common_origin.webp"]')).toHaveCount(0);
+    const currentOrigin = player.skills.originSkillId!;
+    const currentArt = currentOrigin === 'gf_common_origin'
+      ? '/assets/gongfa/gf_common_origin.webp'
+      : '/assets/gongfa/manuals_v2/gf_qingyun_origin_green.webp';
+    await expect(page.locator('.gongfa-origin-stage img')).toHaveAttribute('src', currentArt);
     await expect(page.getByText('修行总览')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('gongfa-origin.png') });
     const origin = page.locator('.gongfa-book-select').filter({hasText:'引元养真经'});

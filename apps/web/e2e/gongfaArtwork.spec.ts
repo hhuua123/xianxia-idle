@@ -1,0 +1,119 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import * as sharedModule from '@xianxia/shared';
+import { navigateTo, toggleTheme } from './lobbyHelpers';
+
+const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
+const ids = ['gf_qingyun_origin_green', 'gf_qingyun_attack_white',
+  'gf_qingyun_defense_white', 'gf_qingyun_origin_purple'] as const;
+const filename = (id: string, size: 'main' | 'thumb') =>
+  `/assets/gongfa/manuals_v2/${size === 'thumb' ? 'thumbs/' : ''}${id}.webp`;
+
+async function seed(page: Page) {
+  let player = g.createInitialPlayerState();
+  player.realm = {realmId:'yuanying',periodIndex:0,layer:1,cultivationMicro:0};
+  player.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
+  player = g.joinSect(player, 'qingyun').nextState;
+  for (const id of ids)
+    player = g.addItem(player, g.getGongfa(id)!.manualItemId).nextState;
+  await page.addInitScript((state) => {
+    if (localStorage.getItem('xianxia-local-save-v1')) return;
+    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
+      schemaVersion:7, player:state, savedAtMs:Date.now(), pendingMs:0, devNonce:1,
+    }));
+  }, player);
+}
+
+async function artwork(image: Locator, path: string, size: number) {
+  await expect(image).toHaveAttribute('src', path);
+  await image.evaluate(async (element) => {
+    if (!(element instanceof HTMLImageElement)) throw Error('Expected manual artwork');
+    await element.decode();
+  });
+  const layout = await image.evaluate((element: HTMLImageElement) => {
+    const rect = element.getBoundingClientRect(), css = getComputedStyle(element);
+    return { pixels:[element.naturalWidth, element.naturalHeight], ratio:rect.width / rect.height,
+      fit:css.objectFit, filter:css.filter, blend:css.mixBlendMode };
+  });
+  expect(layout.pixels).toEqual([size,size]);
+  expect(layout.ratio).toBeCloseTo(1, 1);
+  expect(layout).toMatchObject({fit:'contain',filter:'none',blend:'normal'});
+}
+
+for (const width of [375,1280]) for (const night of [false,true]) {
+  test(`典籍 ${width} ${night ? '夜' : '昼'}：书、卷、简、纳戒与藏书阁`, async ({page}, info) => {
+    await page.setViewportSize({width,height:width===375 ? 812 : 800});
+    await seed(page);
+    const requests: string[] = [], bad: string[] = [];
+    page.on('response', (r) => {
+      const path = new URL(r.url()).pathname;
+      if (/\/assets\/gongfa\//.test(path)) {
+        requests.push(path);
+        if (r.status() >= 400) bad.push(path);
+      }
+    });
+    await page.goto('/');
+    if (night) await toggleTheme(page);
+    await navigateTo(page,'功法');
+    const stage = page.locator('.gongfa-origin-stage img');
+    const onStage = await stage.getAttribute('data-gongfa-art');
+    expect(onStage).toBeTruthy();
+    await artwork(stage, onStage === 'gf_common_origin' ? '/assets/gongfa/gf_common_origin.webp'
+      : filename(onStage!, 'main'), 512);
+    expect(requests.filter((path) => path.includes('/manuals_v2/') && !path.includes('/thumbs/')).length).toBeLessThanOrEqual(1);
+
+    await page.getByLabel('功法法库').selectOption('qingyun');
+    for (const [index, [id, tab]] of [
+      [ids[0],'本源心法'], [ids[1],'攻击功法'], [ids[2],'防御功法'], [ids[3],'本源心法'],
+    ].entries()) {
+      const name = g.getGongfa(id)!.name;
+      if (index) await page.getByRole('button',{name:tab,exact:true}).click();
+      const row = page.locator('.gongfa-book-select').filter({hasText:name});
+      await row.scrollIntoViewIfNeeded();
+      await artwork(row.locator('img'), filename(id,'thumb'), 128);
+      await row.click();
+      const detail = page.getByRole('dialog',{name,exact:true});
+      await artwork(detail.locator('img[data-gongfa-art]'), filename(id,'main'), 512);
+      expect(await detail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await page.screenshot({path:info.outputPath(`${id}.png`),animations:'disabled'});
+      await page.keyboard.press('Escape');
+    }
+
+    await page.getByRole('button',{name:'返回大厅',exact:true}).click();
+    await navigateTo(page,'纳戒');
+    await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button',{name:/^功法图纸/}).click();
+    const name = g.getItemConfig(g.getGongfa(ids[2])!.manualItemId)!.name;
+    const item = page.getByRole('button',{name:`查看${name}`,exact:true});
+    await artwork(item.locator('img'), filename(ids[2],'thumb'), 128);
+    await item.click();
+    await artwork(page.locator('img[data-inventory-art]'), filename(ids[2],'main'), 512);
+    await page.screenshot({path:info.outputPath('bag.png'),animations:'disabled'});
+    if (width === 375) await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'返回大厅',exact:true}).click();
+    await navigateTo(page,'宗门');
+    await page.getByRole('button',{name:'藏书阁',exact:true}).click();
+    await artwork(page.locator('.sect-service-detail img[data-gongfa-art]'), filename(ids[0],'main'), 512);
+    await page.screenshot({path:info.outputPath('sect.png'),animations:'disabled'});
+    expect(bad).toEqual([]);
+    expect(requests.every((path)=>path.endsWith('.webp'))).toBe(true);
+  });
+}
+
+test('藏书阁主图失败一次回到同 ID 旧图，连续切换后恢复 V2',async({page})=>{
+  await seed(page);
+  let calls = 0;
+  await page.route(`**${filename(ids[0],'main')}`, (route) => {
+    calls++;
+    return calls === 1 ? route.abort() : route.continue();
+  });
+  await page.goto('/');
+  await navigateTo(page,'宗门');
+  await page.getByRole('button',{name:'藏书阁',exact:true}).click();
+  const image = page.locator('.sect-service-detail img[data-gongfa-art]');
+  await artwork(image, `/assets/gongfa/${ids[0]}.webp`, 512);
+  const list = page.getByRole('list',{name:'藏书目录'});
+  await list.getByRole('button',{name:new RegExp(g.getGongfa(ids[1])!.name)}).click();
+  await artwork(image, filename(ids[1],'main'),512);
+  await list.getByRole('button',{name:new RegExp(g.getGongfa(ids[0])!.name)}).click();
+  await artwork(image, filename(ids[0],'main'),512);
+  expect(calls).toBe(2);
+});
