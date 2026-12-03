@@ -147,7 +147,7 @@ it('内视来源与战斗使用同一光环前后值，物种面板不吃主人�
 it('皇级与灵根百分比以同一个含旧道藏的固定值为基数', () => {
   const state = migrateQiEconomyV1(migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(),0),1),2);
   state.realm.realmId = 'jindan';
-  state.legacyCodexGrants = {manual_breath:{attack:0.2, health:2}};
+  state.legacyCodexGrants = {manual_breath:{attack:0.2, health:2, spirit:0, legacySectId:null, sourceReceipt:'fixture:manual_breath'}};
   state.spiritRoots.stages.metal = state.spiritRoots.stages.wood = 1;
   for (const [species, key] of [['wolf','attack'],['ape','health']] as const) {
     const pet = {...makePet(species),bloodStage:3,king:true,emperor:true} as const;
