@@ -743,6 +743,31 @@ export class SyncClient {
           : null;
         const petIndex = sent.findIndex(action => action.kind === 'pet');
         const petAction = sent[petIndex];
+        if (petAction && session.petReceiptVersion === undefined) {
+          let current: Session | null;
+          try {
+            current = this.sharedSession(session);
+          } catch {
+            await Promise.resolve();
+            throw new Error('无法读取灵兽交易恢复信息，原操作尚未发送');
+          }
+          if (!current || current.version !== baseVersion || queueStamp(current) !== sentStamp) {
+            await Promise.resolve();
+            throw new Error('灵兽原请求已在另一窗口更新，请核对该窗口的同步结果');
+          }
+          if (current.petReceiptVersion !== undefined) session.petReceiptVersion = current.petReceiptVersion;
+        }
+        const previouslySentPet = session.petReceiptVersion !== undefined;
+        if (petAction && !previouslySentPet) {
+          try {
+            // A tab can disappear before any response or failure callback runs.
+            this.storage.setItem(SESSION_KEY, JSON.stringify({...session, petReceiptVersion: null}));
+          } catch {
+            await Promise.resolve();
+            throw new Error('无法保存灵兽交易恢复信息，原操作尚未发送');
+          }
+          session.petReceiptVersion = null;
+        }
         const holdPetReceipt = (version?: number): never => {
           if (isCurrent()) {
             const observed = typeof version === 'number' && Number.isSafeInteger(version) && version > baseVersion
@@ -863,7 +888,7 @@ export class SyncClient {
              !matchPetReceipt(petAction, data.actionResults[petIndex]) ||
              (data.state.pets?.actionSerial ?? 0) < petAction.actionId || !validPetSave(data.state)))
           holdPetReceipt(data.version);
-        if (petAction && session.petReceiptVersion !== undefined && r.status !== 200)
+        if (petAction && previouslySentPet && r.status !== 200)
           throw new Error(PET_RECEIPT_UNCONFIRMED);
         if ((quoted || prefixSync) && r.ok && !correlatedCommit)
           throw new Error('操作回执无法核对，待查证请求已保留');

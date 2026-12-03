@@ -32,7 +32,7 @@ function fixture() {
   let actionResults: unknown[] = [];
   let responseState: PlayerState | undefined;
   let nextSyncGate: Promise<void> | undefined;
-  let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
+  let mode: 'ok' | 'offline' | 'proxy-failure' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
     if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     const body = JSON.parse(opts!.body as string);
@@ -45,6 +45,7 @@ function fixture() {
         version,
       });
     if (mode === 'offline') throw new Error('offline');
+    if (mode === 'proxy-failure') return Response.json({}, {status:502});
     if (mode === 'update') return Response.json({message:'update'}, {status:426});
     if (mode === 'expired') return Response.json({}, {status:401});
     const gate = nextSyncGate;
@@ -525,7 +526,7 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
   expect(backup && JSON.parse(backup[1]).actions).toEqual([{kind:'preset',id:'balanced'}]);
 });
 
-it('在线灵兽失败保留请求及版本，权威匹配回执前不显示已领养', async () => {
+it.each(['offline','proxy-failure'] as const)('在线灵兽 %s 保留请求及版本，权威匹配回执前不显示已领养', async failure => {
   const f = fixture();
   const initial = createInitialPlayerState();
   initial.realm.realmId = 'qi';
@@ -538,7 +539,7 @@ it('在线灵兽失败保留请求及版本，权威匹配回执前不显示已�
   expect(committed.ok).toBe(true);
   expect(matchPetReceipt(action,{...committed.detail,petQuote:'different'})).toBeUndefined();
   expect(matchPetReceipt(action,{...committed.detail,cost:undefined})).toBeUndefined();
-  f.setMode('offline');
+  f.setMode(failure);
   expect(f.client.queue(action)).toMatchObject({pending:true});
   await f.client.syncNow();
   expect(f.client.getSnapshot()).toMatchObject({petPending:action,petOutcome:null,
@@ -566,6 +567,21 @@ it('在线灵兽失败保留请求及版本，权威匹配回执前不显示已�
   expect(recoveredPlayer.pets?.owned[0].speciesId).toBe('wolf');
 });
 
+it('首次灵兽请求收到权威拒绝时，清除待核对标记且保留资产', async () => {
+  const f=fixture();
+  const fresh=createInitialPlayerState();
+  fresh.realm.realmId='qi';
+  fresh.lifespan.base=130;
+  f.setState(joinSect(fresh,'qingyun').nextState);
+  await f.client.authenticate('login','hero','password');
+  const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
+  f.setMode('reject');
+  expect(f.client.queue(action)).toMatchObject({pending:true});
+  await f.client.syncNow();
+  expect(f.client.getSnapshot()).toMatchObject({petPending:null,petUnconfirmed:null,
+    petOutcome:{kind:'rejected',actionId:1}});
+  expect(f.player.pets?.owned).toEqual([]);
+});
 
 it.each(['missing','id','quote','price'] as const)('灵兽回执 %s：保留原报价和版本，刷新恢复同一笔购买', async damage => {
   const f = fixture();
@@ -633,10 +649,17 @@ it('灵兽请求在持久化失败时不发送，送达后缓存失败也可凭�
   expect(f.requests).toHaveLength(before);
   expect(f.client.getSnapshot().petPending).toBeNull();
 
+  storage.mockImplementationOnce((key,value)=>{f.memory.set(key,value);})
+    .mockImplementationOnce(()=>{throw new Error('disk full');});
+  expect(f.client.queue(action)).toMatchObject({pending:true});
+  await f.client.syncNow();
+  expect(f.requests).toHaveLength(before);
+  expect(f.client.getSnapshot()).toMatchObject({petPending:action,petUnconfirmed:null});
+
   const release=f.holdSync();
   f.setState(receipt.nextState);
   f.setResults([receipt.detail]);
-  expect(f.client.queue(action)).toMatchObject({pending:true});
+  void f.client.syncNow();
   const original=f.requests.at(-1)?.body;
   storage.mockImplementationOnce(()=>{throw new Error('disk full');});
   release();
@@ -651,6 +674,45 @@ it('灵兽请求在持久化失败时不发送，送达后缓存失败也可凭�
   expect(f.requests.at(-1)?.body).toEqual(original);
   expect(reopened.getSnapshot()).toMatchObject({petPending:null,petOutcome:{kind:'confirmed',actionId:1}});
   expect(JSON.parse(f.memory.get(SESSION_KEY)!)).toMatchObject({pendingActions:[],state:{pets:{actionSerial:1}}});
+});
+
+it('首个灵兽请求仍在传输时刷新，409 不会撤销已发送的原始请求', async () => {
+  const f=fixture();
+  const fresh=createInitialPlayerState();
+  fresh.realm.realmId='qi';
+  fresh.lifespan.base=130;
+  f.setState(joinSect(fresh,'qingyun').nextState);
+  await f.client.authenticate('login','hero','password');
+  const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
+  const result=executePetAction(f.player,action);
+  expect(result.ok).toBe(true);
+  const release=f.holdSync();
+  expect(f.client.queue(action)).toMatchObject({pending:true});
+  const original=f.requests.at(-1)?.body;
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!)).toMatchObject({
+    version:2,pendingActions:[action],petReceiptVersion:null,
+  });
+
+  const reopened=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);
+  reopened.attach({getPlayer:()=>f.player,apply:()=>{}});
+  try {
+    f.setMode('conflict');
+    f.setState(result.nextState);
+    reopened.restore();
+    await reopened.syncNow();
+    expect(f.requests.at(-1)?.body).toEqual(original);
+    expect(reopened.getSnapshot()).toMatchObject({petOutcome:null,
+      petUnconfirmed:{action,baseVersion:2,observedVersion:null}});
+  } finally {
+    release();
+    await f.client.syncNow();
+  }
+  f.setMode('ok');
+  f.setResults([result.detail]);
+  await reopened.syncNow();
+  expect(f.requests.at(-1)?.body).toEqual(original);
+  expect(reopened.getSnapshot()).toMatchObject({petPending:null,petUnconfirmed:null,
+    petOutcome:{kind:'confirmed',actionId:1}});
 });
 
 it('另一标签页的旧快照不能覆盖同账号待核对交易或另下新单', async () => {
