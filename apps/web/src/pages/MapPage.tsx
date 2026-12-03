@@ -3,6 +3,7 @@ import { ScrollAtlas } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
 import './atlas.css';
+import { PetHuntLink } from '../components/pet/PetEntryLinks';
 import { formatGameNumber } from '../utils/formatNumber';
 import { GameNumber } from '../components/game/GameNumber';
 import { TrialPanel, FairPanel, PortalPanel } from '../components/events/WorldPanels';
@@ -210,6 +211,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         )}
         <h1>川国修仙录 · 山河舆图</h1>
         <div className="atlas-stamina" aria-label="远行精力">
+          <PetHuntLink />
           <span>
             当日精力{' '}
             <strong>

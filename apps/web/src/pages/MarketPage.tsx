@@ -31,6 +31,7 @@ import {
   floatText,
 } from '../components/game';
 import './commerce.css';
+import { PetShopLink } from '../components/pet/PetEntryLinks';
 
 const { bribeSpiritStones, locations, floors } = COMMERCE_CONFIG;
 const gate = locations.find((entry) => entry.id === 'gate')!;
@@ -90,6 +91,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <GameBackButton ref={backRef} onClick={() => openLobby('cultivate')} />
         <h1>川国修仙录 · 商盟</h1>
         <div className="commerce-wallet">
+          <PetShopLink />
           <span>
             灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)} />
           </span>
