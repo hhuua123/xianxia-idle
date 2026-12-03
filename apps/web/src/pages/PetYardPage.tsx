@@ -12,12 +12,13 @@ import { PetCombatCard, PetHero, PetPath, PetRoster } from '../components/pet/Pe
 import { PetGrowthPanel, petGuidance, type GrowthHandlers, type GrowthTab, type Sacrifice } from '../components/pet/PetGrowth';
 import { PetCodexView, PetSourcesView, type SourceAnchor } from '../components/pet/PetSources';
 import { BreakthroughConfirmBody, CodexDetail, EvolutionReveal, PetConfirm, PetDisposeDialog } from '../components/pet/PetDialogs';
-import { PetLockedIntro, PetMigrationPanel, PetStarterPicker } from '../components/pet/PetOnboarding';
+import { PetLegacyArchiveView, PetLockedIntro, PetMigrationPanel, PetStarterPicker } from '../components/pet/PetOnboarding';
+import { CompanionPanel } from '../components/growth/PreservationPanels';
 import { consumePetNav } from '../components/pet/PetEntryLinks';
-import { itemName, materialSources, petReason, type MaterialSource } from '../lib/petPresentation';
+import { itemName, materialSources, petReason, petWalletSnapshot, walletChanges, type MaterialSource } from '../lib/petPresentation';
 import './pet-yard.css';
 
-type View = 'partners' | 'sources' | 'codex';
+type View = 'partners' | 'sources' | 'codex' | 'legacy';
 type ConfirmKind = 'breakthrough' | 'refine' | 'potential';
 interface ConfirmState { kind: ConfirmKind; offer: PetOffer; sacrifice?: Sacrifice }
 interface RevealState { from: { speciesId: PetSpecies; bloodStage: 1 | 2 | 3 | 4; formName: string }; receipt: PetReceipt }
@@ -60,6 +61,10 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     const t = window.setTimeout(dismiss, 4000);
     return () => window.clearTimeout(t);
   }, [state, dismiss]);
+  useEffect(() => {
+    // 结果未确认：收起确认框，让玩家直接核对最新权威余额。
+    if (state.phase === 'unconfirmed') setConfirm(null);
+  }, [state.phase]);
   useEffect(() => {
     if (view !== 'sources' || !pendingAnchor.current) return;
     const el = document.getElementById(`pet-src-${pendingAnchor.current}`);
@@ -129,6 +134,8 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const capacity = getSpiritArrayLevel(player.spiritArrayLevel, player.qiEconomyRulesVersion).poolCapacity;
   const migrateOffer = yard.version !== 2 ? queryPetOffer(player, { type: 'migrate' }) : null;
   const joined = yard.species[0]!.unlocked;
+  const archive = yard.version === 2 && yard.legacy && (yard.legacy.companions.owned.length > 0 || yard.legacy.contracts.length > 0)
+    ? yard.legacy : null;
   const pendingOffer = yard.pendingStarter ? queryPetOffer(player, { type: 'claimPending' }) : null;
 
   const resources: [string, string, number, string?][] = [
@@ -160,8 +167,9 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           ))}
         </dl>
         <nav className="pet-views" role="tablist" aria-label="灵兽苑分区">
-          {([['partners', '伙伴'], ['sources', '材料与日常'], ['codex', '图鉴']] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}>
+          {([['partners', '伙伴'], ['sources', '材料与日常'], ['codex', '图鉴'], ...(archive ? [['legacy', '旧档']] as const : [])] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}
+              aria-label={id === 'legacy' ? '旧伙伴档案' : undefined}>
               {label}
               {id === 'sources' && claimable > 0 && <span className="pet-badge" aria-label={`${claimable} 项可领取`}>{claimable}</span>}
               {id === 'codex' && <small> {yard.codex.length}/24</small>}
@@ -178,6 +186,22 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             <button type="button" className="pet-link" onClick={dismiss}>知道了</button>
           </p>
         )}
+        {state.phase === 'unconfirmed' && (() => {
+          const label = COMMAND_LABEL[state.command] ?? '操作';
+          const changes = walletChanges(state.before, petWalletSnapshot(player));
+          return (
+            <div className="pet-banner pet-banner--unconfirmed" data-tone="unconfirmed" role="alert">
+              <p><b>{label}结果未确认</b>：请求已送达，但{message}。请先核对下方服务器最新存档，不要据此认定未扣费。</p>
+              {changes.length > 0 ? (
+                <ul className="pet-wallet-diff" aria-label="与提交前相比">
+                  {changes.map((c) => <li key={c.key}>{c.label} <GameNumber value={c.before} /> → <GameNumber value={c.after} /></li>)}
+                </ul>
+              ) : <p className="pet-muted">与提交前相比暂未看到余额变化，同步完成后可能更新。</p>}
+              <p className="pet-muted">核对后若仍需{label}，将作为一笔新的操作重新报价结算。</p>
+              <button type="button" className="pet-btn pet-btn--small" onClick={dismiss}>我已核对</button>
+            </div>
+          );
+        })()}
         {state.phase === 'done' && (
           <p className="pet-banner" data-tone="ok">
             {COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '操作'}成功
@@ -198,7 +222,13 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
 
       <main className="pet-main" data-view={view}>
         {yard.version !== 2 && migrateOffer ? (
-          <PetMigrationPanel yard={yard} offer={migrateOffer} busy={busy} onMigrate={() => submitOffer(migrateOffer)} />
+          <div className="pet-legacy-layout">
+            {/* 迁入前：旧伙伴仍按旧规则助战/喂丹（复用原有旧伙伴面板与业务动作）。 */}
+            <CompanionPanel />
+            <PetMigrationPanel yard={yard} offer={migrateOffer} busy={busy} onMigrate={() => submitOffer(migrateOffer)} />
+          </div>
+        ) : view === 'legacy' && archive ? (
+          <PetLegacyArchiveView legacy={archive} />
         ) : view === 'codex' ? (
           <PetCodexView yard={yard} onOpen={(speciesId, stage) => setCodex({ speciesId, stage })} />
         ) : view === 'sources' ? (

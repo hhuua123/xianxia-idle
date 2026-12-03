@@ -9,7 +9,7 @@ import { GrantList } from './PetBits';
 import { petReason } from '../../lib/petPresentation';
 import type { SourceAnchor } from './PetSources';
 
-type PetView = 'partners' | 'sources' | 'codex';
+type PetView = 'partners' | 'sources' | 'codex' | 'legacy';
 let pending: { view: PetView; anchor?: SourceAnchor } | null = null;
 
 export function openPetYard(view: PetView = 'partners', anchor?: SourceAnchor) {

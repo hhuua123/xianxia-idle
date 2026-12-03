@@ -3,12 +3,14 @@ import type { PetAction, PetCommand } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import type { PetReceipt } from '../../services/petActions';
-import { STALE_REASONS, petReason } from '../../lib/petPresentation';
+import { STALE_REASONS, isDefiniteRejection, petReason, petWalletSnapshot, type PetWalletSnapshot } from '../../lib/petPresentation';
 
 export type PetSubmitState =
   | { phase: 'idle' }
   | { phase: 'pending'; command: PetCommand['type']; actionId: number | null }
   | { phase: 'failed'; reason: string; stale: boolean; command: PetCommand['type'] }
+  /** 已送达但回执未能核实：服务器可能已执行，不能告诉玩家“未扣费”。 */
+  | { phase: 'unconfirmed'; reason: string; command: PetCommand['type']; actionId: number | null; before: PetWalletSnapshot }
   | { phase: 'done'; receipt: PetReceipt; command: PetCommand['type'] };
 
 export interface PetSubmitOptions {
@@ -24,6 +26,7 @@ export function usePetSubmit() {
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const [state, setState] = useState<PetSubmitState>({ phase: 'idle' });
   const settled = useRef<PetSubmitOptions['onSettled']>(undefined);
+  const before = useRef<PetWalletSnapshot | null>(null);
 
   useEffect(() => {
     if (state.phase !== 'pending' || !sync.petOutcome) return;
@@ -34,13 +37,17 @@ export function usePetSubmit() {
       settled.current?.(outcome.receipt);
     } else {
       const reason = outcome.reason ?? 'pet_receipt_unconfirmed';
-      setState({ phase: 'failed', reason, stale: STALE_REASONS.has(reason) || reason.startsWith('stale'), command: state.command });
+      if (isDefiniteRejection(reason))
+        setState({ phase: 'failed', reason, stale: STALE_REASONS.has(reason) || reason.startsWith('stale'), command: state.command });
+      else setState({ phase: 'unconfirmed', reason, command: state.command, actionId: state.actionId,
+        before: before.current ?? petWalletSnapshot(useGameStore.getState().player) });
     }
   }, [sync.petOutcome, state]);
 
   const submit = useCallback((intent: PetCommand | PetAction, options: PetSubmitOptions = {}) => {
     const command = 'kind' in intent ? intent.command.type : intent.type;
     settled.current = options.onSettled;
+    before.current = petWalletSnapshot(useGameStore.getState().player);
     const result = useGameStore.getState().petAction(intent);
     if (!result.ok) {
       setState({ phase: 'failed', reason: result.message, stale: STALE_REASONS.has(result.message), command });
@@ -58,6 +65,7 @@ export function usePetSubmit() {
   }, []);
 
   const dismiss = useCallback(() => setState({ phase: 'idle' }), []);
-  const busy = state.phase === 'pending' || sync.petPending !== null;
-  return { state, submit, dismiss, busy, message: state.phase === 'failed' ? petReason(state.reason) : '' };
+  // 未确认期间先让玩家核对，再允许下一笔（避免把可能已成交的购买当成失败重下）。
+  const busy = state.phase === 'pending' || state.phase === 'unconfirmed' || sync.petPending !== null;
+  return { state, submit, dismiss, busy, message: state.phase === 'failed' || state.phase === 'unconfirmed' ? petReason(state.reason) : '' };
 }

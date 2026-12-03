@@ -5,7 +5,9 @@ import {
   PET_CONFIG, PET_SPECIES, addItem, createInitialPlayerState, executePetAction, getPetYard, getRealmConfig, joinSect,
   queryPetOffer, unitsToMicros, type PetCommand, type PlayerState,
 } from '@xianxia/shared';
-import { materialSources, petPortrait, petReason, speciesAssist } from '../lib/petPresentation';
+import {
+  isDefiniteRejection, isRetiredPetContract, materialSources, petPortrait, petReason, petWalletSnapshot, speciesAssist, walletChanges,
+} from '../lib/petPresentation';
 import { petGuidance } from '../components/pet/PetGrowth';
 
 const root = resolve(__dirname, '../../../..');
@@ -61,6 +63,26 @@ describe('灵兽展示层', () => {
     expect(speciesAssist('snake')).toMatchObject({ multiplier: '80%', channel: '仙伤' });
     expect(speciesAssist('peng').auraFor('qi')).toBeNull();
     expect(speciesAssist('ape').auraFor('jindan')).toContain('3%');
+  });
+
+  it('只有业务层明确拒绝才可声称未扣费；回执缺失或未知消息一律视为未确认', () => {
+    expect(isDefiniteRejection('pet_stones_insufficient')).toBe(true);
+    expect(isDefiniteRejection('stale_pet_quote')).toBe(true);
+    expect(isDefiniteRejection('pet_receipt_unconfirmed')).toBe(false);
+    expect(isDefiniteRejection('服务器繁忙')).toBe(false);
+    expect(isDefiniteRejection(undefined)).toBe(false);
+    const before = petWalletSnapshot(joinedQi());
+    const after = petWalletSnapshot(grant(joinedQi(), 'pet_coupon', 1));
+    expect(walletChanges(before, after)).toEqual([{ key: 'pet_coupon', label: '兽元丹兑换券', before: 0, after: 1 }]);
+  });
+
+  it('旧版兽契只在 V2 存档中视为历史物品', () => {
+    const v2 = createInitialPlayerState();
+    expect(isRetiredPetContract(v2, 'gift_beast')).toBe(true);
+    expect(isRetiredPetContract(v2, 'pet_coupon')).toBe(false);
+    const legacy = { ...v2 };
+    delete legacy.petSystemVersion;
+    expect(isRetiredPetContract(legacy, 'gift_beast')).toBe(false);
   });
 
   it('突破丹来源写明适用的灵兽境界，而不是只说“同阶”', () => {

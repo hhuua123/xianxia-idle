@@ -3,8 +3,8 @@
  * 所有成本、成长、面板数值都来自共享业务查询（getPetYard / queryPetOffer），这里不复制公式。
  */
 import {
-  PET_CONFIG, PET_REALMS, PET_SPECIES, REALMS, getItemConfig,
-  type PetAptitude, type PetInstance, type PetRealm, type PetSpecies,
+  PET_CONFIG, PET_REALMS, PET_SPECIES, REALMS, countUnlockedItem, getItemConfig, isLegacyPetContract, resourceUnits,
+  type PetAptitude, type PetInstance, type PetRealm, type PetSpecies, type PlayerState,
 } from '@xianxia/shared';
 import type { TabId } from '../stores/gameStore';
 
@@ -195,12 +195,45 @@ const REASONS: Record<string, string> = {
   stale_pet_action: '状态已更新，请重新确认',
   invalid_pet_action: '操作无效',
   pet_confirmation_required: '此操作需要确认报价',
-  pet_receipt_unconfirmed: '未收到结算回执，请刷新后查看结果',
+  pet_receipt_unconfirmed: '回执未能核实，服务器可能已经执行',
+  legacy_pet_retired: '旧版灵兽契约已停用，作为历史物品保留',
 };
 export const STALE_REASONS = new Set(['stale_pet_price', 'stale_pet_quote', 'stale_pet_action']);
 export function petReason(code: string | null | undefined) {
   if (!code) return '';
   return REASONS[code] ?? code;
 }
+
+/**
+ * 只有业务层明确拒绝（已知短码）才能断定“未提交、未扣费”。
+ * 回执缺失、与请求对不上或其他未知消息，一律视为“结果未确认”。
+ */
+export function isDefiniteRejection(code: string | null | undefined) {
+  return !!code && code !== 'pet_receipt_unconfirmed' && code in REASONS;
+}
+
+/** 提交前后对比用：取权威存档中的可见余额，不推算任何结算。 */
+export type PetWalletSnapshot = Record<string, { label: string; value: number }>;
+const WALLET_ITEMS = ['pet_coupon', 'pet_essence', 'pet_fragment', 'pet_marrow', 'pet_orb',
+  ...PET_REALMS.map((r) => `pet_feed_${r}`), ...PET_REALMS.filter((r) => r !== 'yuanying').map((r) => `pet_break_${r}`)];
+export function petWalletSnapshot(player: PlayerState): PetWalletSnapshot {
+  const snap: PetWalletSnapshot = {
+    stone: { label: '灵石', value: resourceUnits(player.resources.spiritStone) },
+    qi: { label: '灵气主池', value: player.spiritQi },
+    pets: { label: '灵兽数量', value: player.pets?.owned.length ?? 0 },
+  };
+  for (const id of WALLET_ITEMS) snap[id] = { label: itemName(id), value: countUnlockedItem(player, id) };
+  return snap;
+}
+export function walletChanges(before: PetWalletSnapshot, after: PetWalletSnapshot) {
+  return Object.entries(after).flatMap(([key, now]) => {
+    const was = before[key]?.value ?? 0;
+    return was === now.value ? [] : [{ key, label: now.label, before: was, after: now.value }];
+  });
+}
+
+/** V2 存档中旧版兽契不再可用（与业务层 legacy_pet_retired 的判定一致）。 */
+export const isRetiredPetContract = (player: PlayerState, itemId: string) =>
+  player.petSystemVersion === 2 && isLegacyPetContract(itemId);
 
 export const MILESTONE_NAMES = { join: '拜入宗门', foundation: '首次筑基', jindan: '首次结丹', yuanying: '首次元婴' } as const;

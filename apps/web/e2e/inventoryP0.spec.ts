@@ -165,7 +165,7 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
   });
 }
 
-test('五分类真实服丹、研习、契约、材料锁定，以及空分类/全部强化保护', async ({ page }) => {
+test('五分类真实服丹、研习、旧兽契历史保留、材料锁定，以及空分类/全部强化保护', async ({ page }) => {
   await page.setViewportSize({ width:1280, height:800 });
   await seed(page, stock());
   await page.goto('/');
@@ -189,8 +189,12 @@ test('五分类真实服丹、研习、契约、材料锁定，以及空分类/�
   expect((await saved(page)).inventory.find((entry) => entry.itemId === 'low_herb')).toMatchObject({locked:true,quantity:800});
   await category(page, '奇物信物').click();
   await show(page, 'gift_beast').click();
-  await btn(page, '契约灵兽').click();
-  expect((await saved(page)).companions.owned).toHaveLength(1);
+  // V2 存档：旧版兽契只作历史物品保留，不再给出契约操作。
+  await expect(workspace(page)).toContainText('旧版兽契：灵兽苑焕新后不能再契约');
+  await expect(btn(page, '契约灵兽')).toHaveCount(0);
+  expect((await saved(page)).companions.owned).toHaveLength(0);
+  expect((await saved(page)).inventory.some((entry) => entry.itemId === 'gift_beast')).toBe(true);
+  await btn(page, '关闭详情').click();
   await category(page, '装备法宝').click();
   await btn(page, '筛选').click();
   await page.getByRole('checkbox', { name:'已强化' }).check();

@@ -158,6 +158,34 @@
   animation: pet-spin 0.8s linear infinite;
 }
 @keyframes pet-spin { to { transform: rotate(360deg); } }
+.pet-banner[data-tone='unconfirmed'] {
+  background: color-mix(in srgb, var(--accent-gold) 18%, var(--bg-card));
+  border-left: 4px solid var(--accent-gold);
+}
+.pet-banner--unconfirmed p { margin: 0; flex-basis: 100%; }
+.pet-wallet-diff { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.pet-wallet-diff li { padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+
+/* 旧伙伴：迁入前旧规则面板 / 迁入后只读档案 */
+.pet-legacy-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; padding: 1rem 1.3rem 2rem; align-items: start; }
+.pet-legacy-layout > * { min-width: 0; }
+.pet-legacy-layout > .pet-onboard { margin: 0; max-width: none; }
+.pet-legacy-archive { padding: 1rem 1.3rem 2rem; max-width: 880px; margin: 0 auto; }
+.pet-legacy-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.pet-legacy-table th, .pet-legacy-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+.pet-legacy-table td, .pet-legacy-table th { white-space: nowrap; }
+.pet-legacy-layout .pet-onboard { text-align: left; align-items: stretch; }
+.pet-legacy-layout .pet-onboard h2 { font-size: 1.35rem; }
+.pet-legacy-subhead { margin: 1rem 0 0.4rem; font-size: 0.95rem; }
+.pet-legacy-table th { font-weight: 600; color: var(--text-secondary, inherit); font-size: 0.8rem; }
+.pet-legacy-note { font-size: 0.82rem; }
+.pet-legacy-scroll { overflow-x: auto; max-width: 100%; }
+@media (max-width: 860px) {
+  .pet-legacy-layout { grid-template-columns: minmax(0, 1fr); padding: 0.75rem; }
+  .pet-legacy-archive { padding: 0.75rem; }
+  .pet-legacy-scroll { overflow-x: auto; }
+  .pet-legacy-table td, .pet-legacy-table th { padding: 0.35rem 0.4rem; }
+}
 
 /* ── 主体 ── */
 .pet-main {
@@ -697,7 +725,7 @@
   .pet-resource dt { font-size: 0.66rem; }
   .pet-resource dd { font-size: 0.82rem; }
   .pet-views { padding: 0 0.4rem; }
-  .pet-views button { flex: 1; padding: 0.3rem 0.4rem; font-size: 0.92rem; }
+  .pet-views button { flex: 1; padding: 0.3rem 0.3rem; font-size: 0.92rem; white-space: nowrap; }
   .pet-layout { display: flex; flex-direction: column; height: auto; }
   .pet-layout > * { overflow: visible; }
   .pet-layout > .pet-center { display: contents; }
