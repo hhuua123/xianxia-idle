@@ -1,3 +1,4 @@
+import { executePetAction } from './pet';
 import { getQiWithdrawalPlan, withdrawQiEconomy } from './qiEconomy';
 import { getCultivationTutorial } from './cultivationCurve';
 import * as g from '../index';
@@ -76,7 +77,7 @@ export function replayAction(
     : ('quote' in a ? a.quote : undefined);
   if (expectedQuote !== (receivedQuote ?? null)) return reject('stale_qi_quote');
   switch (a.kind) {
-    case 'pet': return g.executePetAction(p, a, {}, seed);
+    case 'pet': return executePetAction(p, a, {}, seed);
     case 'sellGongfaBook': return g.sellGongfaBook(p, a.instanceId, a.quantity);
     case 'equipTitle': return g.equipTitle(p, a.titleId);
     case 'sect': {

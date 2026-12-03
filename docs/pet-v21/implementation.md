@@ -54,7 +54,7 @@ const result = useGameStore.getState().petAction(offer.action);
 
 ## 固定经济标定
 
-每日按现实24小时。基础路径在洞府放1灵仆于一级灵脉，一级灵田最少1名保障供粮。每世界日1440原石 ×5 块保底精炼 = 7200；散修礼的配置下限12；正常任职轮次固定俸禄，有八小时差事暂停后重新领班及晋升。排除切石灵髓、掉落期望、首通和实时钱包。现有必需的角色破境、测根、入宗、基础聚灵阵、功法随门派取得均没有灵石收费。阵法升级耗灵木/玄铁/灵草，逐日单列；走主角培养线不强制购买装备或破境丹。问鼎、大晋传送阵、跨主体限购是独立可选开销。
+每日按现实24小时。基础路径在洞府放1灵仆于一级灵脉，一级灵田最少1名保障供粮。每世界日1440原石 ×5 块保底精炼 = 7200；散修礼的配置下限12；参考定价按正常任职轮次固定俸禄，含八小时差事暂停后重新领班及晋升。表中停留日是定价假设，实际路线见 evidence.md。排除切石灵髓、掉落期望、首通和实时钱包。现有必需的角色破境、测根、入宗、基础聚灵阵、功法随门派取得均没有灵石收费。阵法升级耗灵木/玄铁/灵草，逐日单列；走主角培养线不强制购买装备或破境丹。问鼎、大晋传送阵、跨主体限购是独立可选开销。
 
 | 档 | 参考停留日 | 灵脉 | 保底散修 | 俸禄基线 | 必需灵石/日 | D | 突破费按进入档 | 一阶宠 | 券 | 血精 / 洗髓 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -68,3 +68,13 @@ const result = useGameStore.getState().petAction(offer.action);
 ## 复验
 
 从根目录运行 `pnpm typecheck`、`pnpm test`、`pnpm build:web`、`pnpm --filter server build`。生成战斗矩阵和日账本的详细粒度见 `scripts/pet-v21-evidence.ts`。合并双方功能之前须重新运行真实浏览器流程和独立最终审核。
+
+## 最终审核返修的 Claude 接口
+
+- `syncClient.getSnapshot().petUnconfirmed` 代表服务器返回过成功响应，但灵兽回执缺失或无法匹配。原操作、报价、基线及请求标识留在持久队列，`petPending` 在刷新后也继续阻止提交。提供“同步核对”调用 `syncClient.syncNow()`，提示订单可能已结算。在这一状态禁止显示“资源未扣除”、成功动画或重新购买入口。
+- `petOutcome.kind` 只发布 `confirmed` 或 `rejected`。确认后从匹配回执取结果；权威拒绝才展示未结算。网络错误保留原 pending。请在业务 hook 将 `petUnconfirmed` 显式映射为独立阶段，不从全局 toast 推断。
+- `getPetYard(player).legacyAccess` 给出 `active`、`archive` 或 null。旧规则开放时取 `activeSlots` 并调用既有 `growthAction` 的 `companions`、`feedCompanion`、`contract`。迁入后展示同样的身份、等级、经验、亲密、原出战、契约实例及锁定记录，使用 `archive.data` 展示快照。
+- 纳戒可通过 `getLegacyPetContractAvailability(player,itemId)` 区分未迁入可操作、历史资产及普通物品。宗门和商盟报价另提供 `legacyContract`；`historical-only` 报价不可支付。
+- 更新旧浏览器用例时，旧喂丹回归应加载未迁入的真实旧引擎夹具。V2 契约用例应断言历史态保留且不可用，再继续验证御灵谷赠礼幂等。旧入口的版本门禁仍生效。
+
+生产旧档复验需要实际数据持有方提供授权脱敏导出。仅支持本地授权样本的审计命令为 `(cd apps/server && node --import tsx ../../scripts/pet-legacy-audit.ts /path/to/authorized-save.json)`。脚本输出来源 SHA-256、版本、记录数量和补偿数，原文件不写入。

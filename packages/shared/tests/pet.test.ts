@@ -217,3 +217,41 @@ it('坏档归档和同时携带两套伙伴严格拒绝；物种解锁与真实�
   expect(g.validPetSave(invalidLive)).toBe(false);
   expect(g.createPlayerCombatUnit(invalidLive).companions).toBeUndefined();
 });
+
+it('旧档业务查询区分可操作与只读归档，V2 契约商品不可购买', () => {
+  const {pets:_,petSystemVersion:__,...legacy} = player('foundation');
+  const old = fund(legacy,{contract_cloud_crane:1});
+  old.companions = {activeIds:['white_beast'],owned:[{id:'white_beast',level:1,experience:10,friendship:5}]};
+  old.inventory.find(item=>item.itemId==='contract_cloud_crane')!.locked=true;
+  expect(g.getLegacyPetContractAvailability(old,'contract_cloud_crane')).toBe('legacy-usable');
+  const live = g.getPetYard(old).legacyAccess;
+  expect(live).toMatchObject({mode:'active',activeSlots:2,data:{
+    companions:old.companions,contracts:[{itemId:'contract_cloud_crane',locked:true}],
+  }});
+  const current = commit(old,{type:'migrate'});
+  const archived = g.getPetYard(current).legacyAccess;
+  expect(archived).toMatchObject({mode:'archive',activeSlots:0,data:live?.data});
+  archived!.data.contracts.length = 0;
+  expect(current.pets?.legacy?.contracts).toHaveLength(1);
+  expect(g.getLegacyPetContractAvailability(current,'gift_sword')).toBe('not-legacy');
+  expect(g.getLegacyPetContractAvailability(current,'contract_cloud_crane')).toBe('historical-only');
+  expect(g.getCommerceOffer(current,'curio','contract_cloud_crane')).toMatchObject({
+    affordable:false,legacyContract:'historical-only',
+  });
+  expect(g.getSectShopOffer(current,'qingyun','contract_cloud_crane')).toMatchObject({
+    affordable:false,legacyContract:'historical-only',
+  });
+  expect(g.buyCommerceItem(current,'curio','contract_cloud_crane').nextState).toBe(current);
+  expect(g.buySectShopItem(current,'qingyun','contract_cloud_crane').nextState).toBe(current);
+});
+
+it('旧档满纳戒时补偿不能发放，迁入整笔拒绝并继续保有旧伙伴', () => {
+  const {pets:_,petSystemVersion:__,...legacy} = player('foundation');
+  legacy.companions = {activeIds:['white_beast'],owned:[{id:'white_beast',level:1,experience:10,friendship:5}]};
+  const full = fund(legacy,{plain_armor:g.ITEM_CONFIG.limits.maxEntries-legacy.inventory.length});
+  const result = act(full,{type:'migrate'});
+  expect(result.reason).toBe('inventory_full');
+  expect(result.nextState).toBe(full);
+  expect(g.getPetYard(full).legacyAccess?.mode).toBe('active');
+  expect(g.createPlayerCombatUnit(full).companions).toHaveLength(1);
+});

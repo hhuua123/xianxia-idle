@@ -62,6 +62,8 @@ function fixture() {
         pendingMs: responsePendingMs,
         state,
         actionResults,
+        ...(body.qiRequestId && body.actions.some((a: {kind:string})=>a.kind==='pet')
+          ? {qiActionCommit:{requestId:body.qiRequestId,version:body.baseVersion+1}} : {}),
         message: '已恢复权威存档',
       } satisfies SyncResponse,
       { status: mode === 'conflict' ? 409 : mode === 'reject' ? 422 : 200 },
@@ -550,4 +552,51 @@ it('在线灵兽失败保留请求及版本，权威匹配回执前不显示已�
   expect(f.client.getSnapshot()).toMatchObject({petPending:null,petOutcome:{actionId:1,
     receipt:{actionId:1,kind:'pet-action'}}});
   expect(f.player.pets?.owned[0].speciesId).toBe('wolf');
+});
+
+
+it.each(['missing','id','quote','price'] as const)('灵兽回执 %s：保留原报价和版本，刷新恢复同一笔购买', async damage => {
+  const f = fixture();
+  const player = createInitialPlayerState();
+  player.realm.realmId = 'qi';
+  player.resources.spiritStone = unitsToMicros(1000);
+  const initial = joinSect(player,'qingyun').nextState;
+  initial.lifespan.base = 130;
+  initial.stamina.lastResetDayKey = 20833;
+  initial.pets!.day.key = 20833;
+  f.setState(initial);
+  await f.client.authenticate('login','hero','password');
+  const action = createPetAction(f.player,{type:'buyMaterial',itemId:'pet_coupon',quantity:1});
+  const settled = executePetAction(f.player,action);
+  expect(settled.ok).toBe(true);
+  const good = settled.detail!;
+  const changed = damage === 'missing' ? [] : [{...good,
+    ...(damage === 'id' ? {actionId:good.actionId+1} :
+      damage === 'quote' ? {petQuote:'wrong'} : {priceVersion:'wrong'})}];
+  f.setState(settled.nextState);
+  f.setResults(changed);
+  expect(f.client.queue(action)).toMatchObject({pending:true});
+  await f.client.syncNow();
+  const original = f.requests.at(-1)?.body;
+  expect(f.client.getSnapshot()).toMatchObject({petPending:action,petOutcome:null,petUnconfirmed:{action,baseVersion:2}});
+  expect(f.player.resources.spiritStone).toBe(initial.resources.spiritStone);
+  expect(f.client.queue(action)?.ok).toBe(false);
+  const persisted = JSON.parse(f.memory.get(SESSION_KEY)!);
+  expect(persisted).toMatchObject({version:2,petReceiptVersion:3,pendingActions:[action]});
+  expect(persisted.qiRequestId).toBeTruthy();
+
+  const reopened = new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);
+  reopened.attach({getPlayer:()=>f.player,apply:()=>{}});
+  f.setMode('conflict');
+  reopened.restore();
+  await reopened.syncNow();
+  expect(reopened.getSnapshot()).toMatchObject({petPending:action,petOutcome:null,petUnconfirmed:{baseVersion:2}});
+  f.setMode('ok');
+  f.setResults([good]);
+  await reopened.syncNow();
+  expect(f.requests.at(-1)?.body).toEqual(original);
+  expect(reopened.getSnapshot()).toMatchObject({petPending:null,petUnconfirmed:null,petOutcome:{kind:'confirmed',receipt:JSON.parse(JSON.stringify(good))}});
+  const stored = JSON.parse(f.memory.get(SESSION_KEY)!);
+  expect(stored.state.resources.spiritStone).toBe(settled.nextState.resources.spiritStone);
+  expect(stored.state.inventory).toEqual(settled.nextState.inventory);
 });

@@ -1,11 +1,15 @@
 import { executePetAction, type PetAction } from '@xianxia/shared';
 
 export type PetReceipt = NonNullable<ReturnType<typeof executePetAction>['detail']>;
-export interface PetActionOutcome {
-  actionId: number;
-  version: number;
-  receipt?: PetReceipt;
-  reason?: string;
+export type PetActionOutcome =
+  | {kind: 'confirmed'; actionId: number; version: number; receipt: PetReceipt; reason?: never}
+  | {kind: 'rejected'; actionId: number; version: number; receipt?: never; reason: string};
+
+export interface UnconfirmedPetAction {
+  action: PetAction;
+  baseVersion: number;
+  observedVersion: number;
+  requestId?: string;
 }
 
 const natural = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;

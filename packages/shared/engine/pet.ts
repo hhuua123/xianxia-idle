@@ -13,7 +13,7 @@ import { unitsToMicros } from './precision';
 import { minimumQiArrayLevel } from './qiConfig';
 import { getSpiritArrayLevel, SPIRIT_ARRAY_LEVELS } from './spiritRoot';
 import { PET_CONFIG as config, PET_PRICE_VERSION, PET_SYSTEM_VERSION, petCapacity, petForm, petNode, petQiPrices, petRealm, petRealmIndex, petStonePrices } from './petConfig';
-import { copyPetCollection, freshPets, hasPetPotential, legacyPetArchive, normalizePets, petPermission } from './petState';
+import { copyPetCollection, freshPets, getLegacyPetAccess, hasPetPotential, legacyPetArchive, normalizePets, petPermission } from './petState';
 import { getPetAttributeSources, getPetAura, getPetPanel } from './petStats';
 
 type Cost = {qi: number; stones: number; items: Record<string, number>};
@@ -453,6 +453,7 @@ export function getPetYard(state: PlayerState) {
     claims: pets.claims, rewardEligible: pets.rewardEligible, today: pets.day,
     pendingHuntWins: pets.pendingHuntWins, pendingMilestones: (['join', 'foundation', 'jindan', 'yuanying'] as const)
       .filter(id => !pets.claims.includes(id) && (id === 'join' ? everJoined(current) : index >= petRealmIndex(id))),
+    legacyAccess: getLegacyPetAccess(current),
     legacy: pets.legacy ?? (current.petSystemVersion === undefined ? legacyPetArchive(current) : undefined),
     species: PET_SPECIES.map((speciesId, i) => {
       const realmEligible = index >= (i < 3 ? 0 : 1);
