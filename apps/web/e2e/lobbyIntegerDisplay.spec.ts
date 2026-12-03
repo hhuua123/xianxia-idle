@@ -54,12 +54,11 @@ for (const width of [375, 1280])
       const columns = page.locator('.lobby-stat-column');
       await expect(columns.nth(0).locator('[data-stat] > div > span')).toHaveText([
         '境界',
-        '年龄',
-        '寿元上限',
+        '寿元',
         '修为',
       ]);
-      // 灵石为 0，首页先不显示；其余资源有值时按原顺序出现。
-      await expect(columns.nth(1).locator('[data-stat] > div > span')).toHaveText([
+      // 灵石为 0，首页先不显示；其余资源有值时按原顺序出现在顶部资源栏。
+      await expect(page.locator('.lobby-resources [data-stat] > span')).toHaveText([
         '灵气储备',
         '仙缘',
         '声望',
@@ -95,7 +94,7 @@ for (const [width, height] of [[375, 667], [1280, 800]]) {
     const realm = page.locator('[data-stat=realm] strong');
     await expect(realm).toHaveText('元婴·前期 第 2 层');
     const realmBounds = (await realm.boundingBox())!;
-    const ageBounds = (await page.locator('[data-stat=age] span').boundingBox())!;
+    const ageBounds = (await page.locator('[data-stat=lifespan] > div > span').boundingBox())!;
     expect(ageBounds.y - (realmBounds.y + realmBounds.height)).toBeGreaterThanOrEqual(3);
   });
 }

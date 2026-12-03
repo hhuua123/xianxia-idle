@@ -41,8 +41,8 @@ for (const width of [375, 1280])
       await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
       await seed(page, p, dark);
       await page.goto('/');
-      await expect(page.locator('[data-stat=age]')).toContainText('年龄');
-      await expect(page.locator('[data-stat=lifespan]')).toContainText('寿元上限');
+      await expect(page.locator('[data-stat=lifespan]')).toContainText('寿元');
+      await expect(page.locator('[data-stat=lifespan]')).toHaveAttribute('title', /寿元上限/);
       await expect(page.locator('[data-stat=spiritQi]')).toHaveAttribute(
         'title',
         /用于升级灵根与功法/,

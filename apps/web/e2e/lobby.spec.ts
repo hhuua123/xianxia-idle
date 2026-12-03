@@ -18,10 +18,13 @@ for (const width of [375, 1280])
       const header = page.locator('.lobby-system');
       expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      await expect(page.locator('.lobby-stats-left .lobby-stat')).toHaveCount(4);
+      await expect(page.locator('.lobby-stats-left .lobby-stat')).toHaveCount(3);
       for (const stat of ['spiritStone', 'fate', 'reputation'])
         await expect(page.locator(`[data-stat=${stat}]`)).toHaveCount(0);
-      await expect(page.locator('[data-stat=age] strong')).toHaveText('16 岁');
+      await expect(page.locator('[data-stat=lifespan] strong')).toHaveText('16 / 80 岁');
+      await expect(page.locator('.lobby-guide')).toHaveText('第一步：测灵根，窥探天机');
+      await expect(page.locator('.lobby-journal li').first()).toHaveText(/青石/);
+      await expect(page.getByRole('img', { name: /^修为进度 \d+%$/ })).toBeVisible();
       await expect(page.locator('.lobby-calendar')).toHaveText(/^仙途 第一年 · (孟|仲|季)春$/);
       await expect(page.locator('.lobby-system time')).toHaveCount(0);
       await expect(page.locator('.lobby-plaque')).toHaveCount(4);

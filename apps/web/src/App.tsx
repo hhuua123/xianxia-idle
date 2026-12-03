@@ -4,6 +4,7 @@ import { startOnlineSync } from './services/onlineBridge';
 import { syncClient } from './services/syncClient';
 import { useGameStore } from './stores/gameStore';
 import { startLocalClock } from './stores/localClock';
+import { startLobbyJournal } from './stores/lobbyJournal';
 import { FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
 import { OfflineReport, DevDebugger } from './components/LocalLoop';
@@ -79,6 +80,7 @@ export default function App() {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
   useEffect(() => startLocalClock(useGameStore.getState), []);
+  useEffect(() => startLobbyJournal(useGameStore), []);
   useEffect(() => startOnlineSync(), []);
   useEffect(() => {
     if (tab !== 'cultivate') back.current?.focus();

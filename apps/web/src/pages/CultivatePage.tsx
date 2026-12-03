@@ -1,7 +1,7 @@
 import { CultivationRoundBar } from '../components/game/CultivationRoundBar';
 /** 修炼页：境界插画、修为/寿元进度、测灵根、破境与渡劫（GDD §9） */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   BREAKTHROUGH_PILLS,
   countUnlockedItem,
@@ -11,10 +11,11 @@ import {
   getCultivationTutorial,
   getRealmConfig,
 } from '@xianxia/shared';
-import { EncounterEntry, LongevityControl } from '../components/LocalLoop';
+import { LongevityControl } from '../components/LocalLoop';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
+import { cultivationGauge } from '../lib/lobbyPresentation';
 import {
   SealButton,
   RealmLabel,
@@ -57,6 +58,15 @@ export function CultivationScene() {
   const breakthroughCost = progress?.nextCostMicro ?? null;
 
   const untested = player.spiritRoots.fateRemark === '';
+  const gauge = cultivationGauge(player);
+  const lifespanCap = player.lifespan.base + player.lifespan.bonusYears;
+  const decaying = player.age >= lifespanCap;
+  const artState = [
+    player.injury.active ? 'is-injured' : '',
+    decaying ? 'is-decaying' : '',
+    gauge.full ? 'is-full' : '',
+  ].filter(Boolean).join(' ');
+  const layerKey = `${player.realm.realmId}:${player.realm.periodIndex}:${player.realm.layer}`;
   const failBonus =
     Math.min(player.breakthroughFailCount, TRIBULATION.maxFailBonusStacks) *
     TRIBULATION.failBonusPerFail;
@@ -107,7 +117,17 @@ export function CultivationScene() {
 
   return (
     <div className="cultivation-scene">
-      <div className="meditation-art">
+      <div className={`meditation-art ${artState}`}>
+        <div
+          className="qi-ring"
+          role="img"
+          aria-label={`修为进度 ${Math.floor(gauge.ratio * 100)}%`}
+          style={{ '--qi-progress': gauge.ratio } as CSSProperties}
+        >
+          <span className="qi-ring-track" aria-hidden="true" />
+          <span className="qi-ring-fill" aria-hidden="true" />
+          <span className="qi-ring-flash" key={layerKey} aria-hidden="true" />
+        </div>
         <img
           src={`/assets/realm/realm_${player.realm.realmId}.webp`}
           alt={`${realm.name}打坐图`}
@@ -130,9 +150,6 @@ export function CultivationScene() {
             style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${-i * 1.1}s` }}
           />
         ))}
-      </div>
-      <div className="scene-encounter" data-pending-count={player.encounter.pending.length}>
-        <EncounterEntry />
       </div>
       <div className="scene-controls space-y-3">
         <CultivationRoundBar player={player} />

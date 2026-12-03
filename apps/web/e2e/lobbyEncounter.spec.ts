@@ -57,7 +57,10 @@ for (const count of [1, 3])
         });
         await expect(entry).toBeVisible();
         await expect(page.locator('html')).toHaveClass(dark ? /dark/ : /^(?!.*dark)/);
-        await expect(page.locator('.lobby-stat')).toHaveCount(8);
+        await expect(page.locator('.lobby-stat')).toHaveCount(3);
+        await expect(page.locator('.lobby-resource')).toHaveCount(4);
+        // 机缘待选时，顶部指引让位给机缘入口，不重复提示。
+        await expect(page.locator('.lobby-guide')).toHaveCount(0);
         await expect(page.locator('.scene-controls > button')).toHaveCount(1);
         const rect = (await entry.boundingBox())!;
         expect(rect.x).toBeGreaterThanOrEqual(0);
@@ -66,7 +69,7 @@ for (const count of [1, 3])
         expect(rect.y + rect.height).toBeLessThanOrEqual(viewport.height);
         // Include actual content boxes: a narrow parent can conceal overflowing text.
         const protectedElements = page.locator(
-          '.lobby-stat, .lobby-stat img, .lobby-stat strong, .lobby-stat small, .lobby-identity, .scene-controls, .lobby-plaque, .lobby-token',
+          '.lobby-stat, .lobby-stat img, .lobby-stat strong, .lobby-stat small, .lobby-identity, .lobby-resource, .lobby-journal, .scene-controls, .lobby-plaque, .lobby-token',
         );
         for (const element of await protectedElements.all()) {
           const other = (await element.boundingBox())!;
@@ -128,7 +131,7 @@ for (const count of [1, 3])
             .evaluateAll((nodes) =>
               nodes.every(
                 (node) =>
-                  node.getAttribute('src')?.startsWith('/assets/ui/') &&
+                  /^\/assets\/(ui|lobby)\//.test(node.getAttribute('src') ?? '') &&
                   (node as HTMLImageElement).naturalWidth > 0,
               ),
             ),

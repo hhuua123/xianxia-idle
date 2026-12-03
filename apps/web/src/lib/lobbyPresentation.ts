@@ -1,4 +1,12 @@
-import { INITIAL } from '@xianxia/shared';
+import {
+  CULTIVATION_ROUND_MS,
+  INITIAL,
+  getBreakthroughStatus,
+  getCultivationProgress,
+  getCultivationStorageCap,
+  getCultivationTutorial,
+  type PlayerState,
+} from '@xianxia/shared';
 
 /** 十二月古称：一个名字同时给出季节与月份。仅供展示。 */
 const MONTH_NAMES = [
@@ -53,4 +61,81 @@ export function formatLobbyAge(age: number) {
 /** 首页资源栏：数值为 0 的资源先不出现，获得后再显示。 */
 export function visibleLobbyResources<T extends { value: number }>(resources: readonly T[]) {
   return resources.filter((r) => r.value > 0);
+}
+
+/** 修为环：与首页修为数值使用同一组余额与门槛。 */
+export function cultivationGauge(player: PlayerState) {
+  const progress = getCultivationProgress(player);
+  const balance = BigInt(progress.balanceMicro);
+  const threshold =
+    player.numericVersion === 3
+      ? progress.nextCostMicro === null ? null : BigInt(progress.nextCostMicro)
+      : BigInt(getCultivationStorageCap(player));
+  const ratio =
+    threshold === null || threshold <= 0n
+      ? 1
+      : Number((balance >= threshold ? threshold : balance) * 10000n / threshold) / 10000;
+  return {
+    balance,
+    threshold,
+    ratio,
+    full: threshold === null || balance >= threshold,
+    perRoundMicro: BigInt(progress.effectivePerRoundMicro),
+  };
+}
+
+/** 现实时长（展示用）：分钟以下合并为“不足一分钟”。 */
+export function formatEta(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 60) return '不足 1 分钟';
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return `约 ${minutes} 分钟`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `约 ${hours} 小时 ${rest} 分` : `约 ${hours} 小时`;
+}
+
+export function formatLifespan(age: number, cap: number) {
+  return {
+    text: `${Math.floor(age)} / ${Math.floor(cap)} 岁`,
+    exact: `年龄 ${age.toFixed(2)} 岁 · 寿元上限 ${cap} 岁`,
+    remaining: cap > 0 ? Math.max(0, Math.min(1, (cap - age) / cap)) : 0,
+  };
+}
+
+export type GuideIcon = 'guide' | 'encounter';
+export interface PathGuide {
+  icon: GuideIcon;
+  text: string;
+  tone: 'normal' | 'ready' | 'warning';
+}
+
+/** 道途指引：始终给出一个明确的下一步。只读状态与共享引擎输出。 */
+export function pathGuide(player: PlayerState): PathGuide {
+  if (player.realm.realmId === 'mortal' && player.spiritRoots.fateRemark === '')
+    return { icon: 'guide', text: '第一步：测灵根，窥探天机', tone: 'ready' };
+  const pending = player.encounter.pending.length;
+  if (pending > 0) return { icon: 'encounter', text: `有 ${pending} 桩机缘待你抉择`, tone: 'ready' };
+  const status = getBreakthroughStatus(player);
+  const tutorial = getCultivationTutorial(player);
+  if (status.ready && status.kind === 'realm-tribulation')
+    return { icon: 'guide', text: '修为圆满，可择机渡劫', tone: 'ready' };
+  if (status.ready)
+    return { icon: 'guide', text: tutorial?.label ? `修为已足：${tutorial.label}` : '修为已足，可破境晋升', tone: 'ready' };
+  if (status.kind === 'none' && status.reason === 'terminal_realm')
+    return { icon: 'guide', text: '已至川国之巅，静待跨界之机', tone: 'normal' };
+  if (player.cultivationRulesVersion === 2 && player.numericVersion === 3 &&
+      getCultivationProgress(player).index === 0 && !player.sect.currentSectId)
+    return { icon: 'guide', text: '初入练气，可前往师门择宗', tone: 'ready' };
+  const gauge = cultivationGauge(player);
+  if (gauge.full) return { icon: 'guide', text: '修为已蓄满，静待破境', tone: 'normal' };
+  if (gauge.perRoundMicro <= 0n || gauge.threshold === null)
+    return { icon: 'guide', text: '气息停滞，修为暂无进益', tone: 'warning' };
+  const rounds = (gauge.threshold - gauge.balance + gauge.perRoundMicro - 1n) / gauge.perRoundMicro;
+  const seconds = Number(rounds) * (CULTIVATION_ROUND_MS / 1000);
+  const label = tutorial ? '距本阶段圆满' : player.numericVersion === 3 ? '距下一层' : '距修为蓄满';
+  return {
+    icon: 'guide',
+    text: `${label}${formatEta(seconds)}`,
+    tone: player.injury.active ? 'warning' : 'normal',
+  };
 }
