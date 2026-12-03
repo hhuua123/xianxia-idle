@@ -1,3 +1,5 @@
+import { executePetAction, queryPetOffer, type PetCommand } from '@xianxia/shared';
+import { buildPetAction, type PetReceipt } from '../services/petActions';
 import { formatEncounterReceipt } from '../lib/encounterPresentation';
 import { formatGameNumber } from '../utils/formatNumber';
 import {
@@ -478,6 +480,7 @@ interface GameStore {
   debugNextCycle: () => LocalResult<string | null | undefined>;
   debugTrialRealm: (realm: 'jindan' | 'yuanying') => LocalResult<string | null | undefined>;
 
+  petAction: (command: PetCommand) => {ok: boolean; message: string; pending?: boolean; receipt?: PetReceipt};
   growthAction: (command: GrowthCommand) => GrowthFeedback;
   debugGrowthStart: () => LocalResult<string | null | undefined>;
   mapAction: (command: MapCommand) => MapFeedback;
@@ -799,6 +802,22 @@ export const useGameStore = create<GameStore>()(
           p.resources.spiritStone + unitsToMicros(CYCLE_CONFIG.debug.spiritStones);
         if (Number.isSafeInteger(coins)) p.resources.spiritStone = coins;
         return get().saveLocal({ player: p });
+      },
+      petAction: (command) => {
+        if (!syncClient.isOnline()) get().advanceClock(Date.now());
+        const player = get().player;
+        const offer = queryPetOffer(player, command);
+        if (!offer.count) return {ok: false, message: offer.stopReason ?? 'invalid_pet_action'};
+        const action = buildPetAction(player, command);
+        const online = syncClient.queue(action);
+        if (online) return online;
+        const result = executePetAction(player, action, {}, {
+          keyLow: DEV_KEY_LOW, keyHigh: (DEV_KEY_HIGH ^ action.actionId) >>> 0,
+        });
+        if (!result.ok) return {ok: false, message: result.reason};
+        return commitFeedback(get().saveLocal({player: result.nextState,
+          pills: getInventoryPillCounts(result.nextState)}),
+        () => ({ok: true, message: '灵兽事务已结算', receipt: result.detail}));
       },
       growthAction: (command) => {
         const online = syncClient.queue({ kind: 'growth', command });

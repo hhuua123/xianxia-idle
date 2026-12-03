@@ -44,6 +44,7 @@ function unreadableSave() {
 /** Random action must be last: a deliberately failing dependent action must not become a free RNG oracle. */
 export function isRandom(a: g.ClientAction) {
   return (
+    (a.kind === 'pet' && a.command.type === 'hunt') ||
     a.kind === 'realmBreakthrough' ||
     a.kind === 'testRoots' ||
     a.kind === 'refineOre' ||
@@ -177,8 +178,9 @@ export class SyncService {
           })),
         });
       const { baseVersion, actions, qiRequestId } = parsed.data;
+      const hasPetAction = actions.some(action => action.kind === 'pet');
       const quoted = qiActive && actions.some(g.hasQiActionQuote);
-      const tracked = quoted || (qiActive && qiRequestId !== undefined && actions.length > 0);
+      const tracked = quoted || ((qiActive || hasPetAction) && qiRequestId !== undefined && actions.length > 0);
       const recover = (version: number, receipts: readonly {result: unknown}[]) => ({
         status: 200, body: {
           ...publicSave(before, before.lastSyncAt, undefined, economicVersion, economicRulesVersion),
@@ -210,7 +212,7 @@ export class SyncService {
         // Older pending quotes may lack a request ID. Bind those to the
         // original write version and exact action list.
         const commitVersion = baseVersion + 1;
-        if (quoted && !qiRequestId && commitVersion <= before.version) {
+        if ((quoted || hasPetAction) && !qiRequestId && commitVersion <= before.version) {
           const receipts = await this.db.committedActions(userId, commitVersion);
           if (receipts.length === actions.length && receipts.every((receipt, index) =>
             receipt.qiRequestId === undefined && isDeepStrictEqual(receipt.action, actions[index])))
@@ -281,6 +283,9 @@ export class SyncService {
       for (const [index, action] of parsed.data.actions.entries()) {
         nonce++;
         const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce));
+        if (!result.ok && action.kind === 'pet' && result.reason !== 'invalid_pet_action')
+          return {status: 409, body: {...publicSave(before, before.lastSyncAt, result.reason,
+            economicVersion, economicRulesVersion)}};
         if (!result.ok && state.qiEconomyRulesVersion &&
             ['stale_qi_quote', 'insufficient_capacity', 'invalid_withdrawal', 'pool_locked',
               'insufficient_qi', 'skill_spirit_pool_required', 'insufficient_materials', 'realm_cap',
@@ -320,7 +325,7 @@ export class SyncService {
         // Keep a potentially committed request retryable until its audit record can be checked.
         const latest = await this.db.getSave(userId);
         return {
-          status: tracked ? 423 : 409,
+          status: tracked || hasPetAction ? 423 : 409,
           body: publicSave(latest, latest.lastSyncAt, '存档版本已更新', economicVersion, economicRulesVersion),
         };
       }

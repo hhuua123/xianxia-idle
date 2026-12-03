@@ -6,6 +6,7 @@ import { removeItem } from './inventory';
 import { REALMS } from './config';
 import { rejectAction, succeedAction } from './action';
 export function hatchOrContractCompanion(state: PlayerState, itemInstanceId: number) {
+  if (state.petSystemVersion === 2) return rejectAction(state, 'legacy_pet_retired');
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
   const item = state.inventory.find((i) => i.instanceId === itemInstanceId),
     cfg = item && CRAFTING_CONFIG.companions.find((c) => c.contractItemId === item.itemId);
@@ -23,6 +24,7 @@ export function hatchOrContractCompanion(state: PlayerState, itemInstanceId: num
   return succeedAction(removed.nextState, { companionId: cfg.id });
 }
 export function setActiveCompanions(state: PlayerState, companionIds: string[]) {
+  if (state.petSystemVersion === 2) return rejectAction(state, 'legacy_pet_retired');
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
   if (
     !Array.isArray(companionIds) ||
@@ -40,6 +42,7 @@ export function feedPillToCompanion(
   companionId: string,
   pillInstanceId: number,
 ) {
+  if (state.petSystemVersion === 2) return rejectAction(state, 'legacy_pet_retired');
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
   const companion = state.companions.owned.find((c) => c.id === companionId),
     item = state.inventory.find((i) => i.instanceId === pillInstanceId),

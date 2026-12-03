@@ -1,3 +1,4 @@
+import { isLegacyPetContract } from './petState';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import type { CommerceState, PlayerState } from '../types/player';
 import type { BattleSeed, BattleResult, CombatUnit } from '../types/combat';
@@ -133,6 +134,8 @@ export function buyCommerceItem(
 ) {
   if (!validCommerceState(state.commerce) || !validWallet(state))
     return rejectAction(state, 'invalid_commerce_state');
+  if (state.petSystemVersion === 2 && isLegacyPetContract(itemId))
+    return rejectAction(state, 'legacy_pet_retired');
   const offer = getCommerceOffer(state, locationOrFloorId, itemId);
   if (!offer) return rejectAction(state, 'unknown_goods');
   if (offer.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);

@@ -1,3 +1,4 @@
+import { getActivePet, getPetAura, getPetBattleInput } from './petStats';
 import { QI_ECONOMY } from './qiConfig';
 import { getRealmBaseAttributes } from './attributeConfig';
 import { validCultivationRealm } from './cultivationMoney';
@@ -14,7 +15,7 @@ import { SKILL_CONFIG, getSkillConfig, getGearConfig } from './skillConfig';
 import { getSpiritResonance } from './spiritRoot';
 import { getLearnedGongfa, canEquipGongfa } from './skill';
 import { SKILL_SYSTEM_VERSION } from './gongfaConfig';
-export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'multiplier';
+export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'pet' | 'multiplier';
 export interface StatSourceStep {
   kind: StatSourceKind;
   sourceId: string;
@@ -47,7 +48,7 @@ export function getEquipmentStatContribution(itemId: string, enhanceLevel: numbe
   return { base, enhancement, total };
 }
 
-function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, step: StatSourceStep) => void): StatsResult {
+function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, step: StatSourceStep) => void, includePet = true): StatsResult {
   const { realm } = state;
   // 历史成长规则允许教学层数。对应期仍使用同一个静态教学节点。
   const historicalTeaching = state.cultivationRulesVersion !== 2 &&
@@ -97,6 +98,9 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
   }
   if (state.natalArtifact.unlocked)
     add('artifact', 'natalArtifact', CRAFTING_CONFIG.artifact.statsPerLevel, state.natalArtifact.level);
+  const activePet = includePet ? getActivePet(state) : undefined;
+  const aura = getPetAura(activePet);
+  const fixedPetBasis = aura?.percent ? result[aura.stat] : 0;
   let originPercent: { id: string; stat: CombatStatId; pp: number } | undefined;
   if (v1) {
     for (const [id, grant] of Object.entries(state.legacyCodexGrants ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
@@ -129,6 +133,11 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
         result[stat] = fixed + rootGain + originGain;
       }
     }
+  }
+  if (activePet && aura) {
+    const raw = aura.percent ? fixedPetBasis : aura.value;
+    const factor = aura.percent ? aura.value / 100 : 1;
+    add('pet', String(activePet.petId), {[aura.stat]: raw}, factor);
   }
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
   const resonanceFactor = state.qiEconomyRulesVersion ? 1 : 1 + (getSpiritResonance(state)?.bonusRate ?? 0);
@@ -170,11 +179,17 @@ export function getOriginCultivationMultiplier(state: PlayerState) {
 }
 export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
   const { power: _power, decaying: _decaying, ...stats } = computeCombatStats(state);
+  const pet = getActivePet(state);
+  const aura = getPetAura(pet);
+  const auraDelta = aura ? stats[aura.stat] - calculateCombatStats(state, undefined, false)[aura.stat] : 0;
   return {
     id: 'player',
-    companions: state.companions.activeIds.map((id) => ({
+    ...(state.petSystemVersion === 2 ? {
+      petSystemVersion: 2 as const,
+      ...(pet ? {activePet: getPetBattleInput(pet), ...(aura ? {petAura: {stat: aura.stat, delta: auraDelta}} : {})} : {}),
+    } : { companions: state.companions.activeIds.map((id) => ({
       ...state.companions.owned.find((c) => c.id === id)!,
-    })),
+    })) }),
     name: '无名散修',
     stats,
     skills: state.skills.activeSkillIds.map((skillId) => ({

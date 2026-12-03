@@ -1,3 +1,4 @@
+import { normalizePets } from './petState';
 import type { PlayerState } from '../types/player';
 import type { StaminaState } from '../types/map';
 import { MAP_CONFIG } from './mapConfig';
@@ -55,7 +56,7 @@ export function applyDailyStaminaReset(
     next.mapProgress.dailyRunsByRealm = {};
   }
   next.stamina.lastResetDayKey = currentDayKey;
-  return next;
+  return normalizePets(next, false);
 }
 export function consumeStamina(state: PlayerState, cost: number) {
   if (!validStaminaState(state.stamina) || !Number.isSafeInteger(cost) || cost < 0)

@@ -2,6 +2,9 @@ import { it, expect } from 'vitest';
 import { SyncClient, SESSION_KEY, SYNC_QUARANTINE_PREFIX } from '../services/syncClient';
 import {
   createInitialPlayerState,
+  createPetAction,
+  executePetAction,
+  joinSect,
   migrateCultivationV3,
   unitsToMicros,
   SYNC_INTERVAL_MS,
@@ -26,6 +29,7 @@ function fixture() {
   let version = 1;
   let responsePendingMs: number | undefined;
   let actionResults: unknown[] = [];
+  let responseState: PlayerState | undefined;
   let nextSyncGate: Promise<void> | undefined;
   let mode: 'ok' | 'offline' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
@@ -45,7 +49,7 @@ function fixture() {
     const gate = nextSyncGate;
     nextSyncGate = undefined;
     if (gate) await gate;
-    const state = { ...createInitialPlayerState(), version: ++version };
+    const state = { ...(responseState ?? createInitialPlayerState()), version: ++version };
     if (mode === 'lost') {
       mode = 'conflict';
       throw new Error('lost response');
@@ -103,6 +107,7 @@ function fixture() {
       nextSyncGate = new Promise<void>((resolve) => { release = resolve; });
       return release;
     },
+    setState: (state: PlayerState) => { responseState = state; },
     setResults: (results: unknown[]) => { actionResults = results; },
     setPendingMs: (v: number) => {
       responsePendingMs = v;
@@ -515,4 +520,31 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
   expect(player.numericVersion).toBe(3);
   const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(backup && JSON.parse(backup[1]).actions).toEqual([{kind:'preset',id:'balanced'}]);
+});
+
+it('在线灵兽失败保留请求及版本，权威匹配回执前不显示已领养', async () => {
+  const f = fixture();
+  const initial = createInitialPlayerState();
+  initial.realm.realmId = 'qi';
+  initial.lifespan.base = 130;
+  const state = joinSect(initial,'qingyun').nextState;
+  f.setState(state);
+  await f.client.authenticate('login','hero','password');
+  const action = createPetAction(f.player,{type:'starter',speciesId:'wolf'});
+  const committed = executePetAction(f.player, action);
+  expect(committed.ok).toBe(true);
+  f.setMode('offline');
+  expect(f.client.queue(action)).toMatchObject({pending:true});
+  await f.client.syncNow();
+  expect(f.client.getSnapshot()).toMatchObject({petPending:action,petOutcome:null});
+  expect(f.player.pets?.owned).toEqual([]);
+  const first = f.requests.at(-1)?.body;
+  f.setMode('ok');
+  f.setState(committed.nextState);
+  f.setResults([committed.detail]);
+  await f.client.syncNow();
+  expect(f.requests.at(-1)?.body).toEqual(first);
+  expect(f.client.getSnapshot()).toMatchObject({petPending:null,petOutcome:{actionId:1,
+    receipt:{actionId:1,kind:'pet-action'}}});
+  expect(f.player.pets?.owned[0].speciesId).toBe('wolf');
 });

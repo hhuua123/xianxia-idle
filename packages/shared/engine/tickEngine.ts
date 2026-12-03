@@ -1,3 +1,4 @@
+import { normalizePets } from './petState';
 import { emptyQiIncome, migrateQiEconomyV1, type QiIncome } from './qiEconomy';
 import { migrateNumericState, CULTIVATION_WORK_SCALE } from './numeric';
 import { grantCultivation, getCultivationStorageCap } from './cultivation';
@@ -228,7 +229,7 @@ function applyLegacyTimeTick(state: PlayerState, deltaSeconds: number, settleDut
   const newEncounterCount = encounterTick.added;
   next.encounter = encounterTick.encounter;
   return {
-    nextState: next,
+    nextState: normalizePets(next, false),
     summary: {
       appliedSeconds,
       newEncounterCount,
@@ -380,7 +381,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const progress = getCultivationProgress(next);
   const closedYears = elapsedMs / (1000 * TIME.realSecondsPerGameYear);
   return {
-    nextState: settleDuty ? settleSectDutyTick(next, economySeconds) : next,
+    nextState: normalizePets(settleDuty ? settleSectDutyTick(next, economySeconds) : next, false),
     summary: {
       appliedSeconds: elapsedMs / 1000, newEncounterCount: encounters.added,
       lifespanConsumedYears: closedYears, lifespanRemainingYears: Math.max(0, capAge - next.age),

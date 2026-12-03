@@ -1,3 +1,4 @@
+import { normalizePets } from './petState';
 import { meetsGrowthRealm } from './growthState';
 import { CRAFTING_CONFIG } from './craftingConfig';
 /**
@@ -151,7 +152,7 @@ export function attemptMidStageBreakthrough(state: PlayerState): BreakthroughAct
     periodIndex: state.realm.periodIndex + 1, layer: 1 });
   return {
     ok: true,
-    nextState: next,
+    nextState: normalizePets(next, false),
     detail: {
       kind: 'mid-stage',
       realmId: realm.id,
@@ -277,7 +278,7 @@ export function attemptRealmBreakthrough(
     }
     return {
       ok: true,
-      nextState: next,
+      nextState: normalizePets(next, false),
       detail: {
         kind: 'realm-instant',
         success: true,
@@ -321,7 +322,7 @@ export function attemptRealmBreakthrough(
     next.injury = { active: false, healAtAge: 0 };
     return {
       ok: true,
-      nextState: next,
+      nextState: normalizePets(next, false),
       detail: {
         kind: 'realm-tribulation',
         success: true,
@@ -361,7 +362,7 @@ export function attemptRealmBreakthrough(
   next.breakthroughFailCount = state.breakthroughFailCount + 1;
   return {
     ok: true,
-    nextState: next,
+    nextState: normalizePets(next, false),
     detail: {
       kind: 'realm-tribulation',
       success: false,
@@ -435,7 +436,7 @@ export function useLongevityPill(
   };
   return {
     ok: true,
-    nextState: next,
+    nextState: normalizePets(next, false),
     detail: {
       pillId: pill.id,
       effectYears,

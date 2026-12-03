@@ -1,3 +1,4 @@
+import { recordPetHuntWin } from './pet';
 import type { PlayerState, SectId } from '../types/player';
 import type { SecretRealmId, MapReward, SecretEncounterInstance } from '../types/map';
 import type { BattleResult, BattleSeed } from '../types/combat';
@@ -185,7 +186,7 @@ function battle(
     }
     const granted = grantMapReward(next, d.reward);
     if (!granted.ok) return granted;
-    next = granted.nextState;
+    next = kind === 'battle' ? recordPetHuntWin(granted.nextState, cfg.id, enemy.id) : granted.nextState;
     next.sect.reputation += d.reputationGained;
     next.reputation += d.reputationGained;
     if (kind === 'boss') next.mapProgress.realms[cfg.id].bossDefeated = true;

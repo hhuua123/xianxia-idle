@@ -258,9 +258,13 @@ describe('满重道藏与老物资', () => {
     expect(donateMaterialsToSect(outsider, 'herb', 1).reason).toBe('not_in_sect');
   });
 });
-describe('契约、过期喂丹与战斗助战', () => {
+describe('契约、过期喂丹与战斗助战 · 旧规则', () => {
+  const legacy = () => {
+    const {petSystemVersion: _version, pets: _pets, ...player} = ready();
+    return player;
+  };
   it('契约严格消费且不重复同种；练气仅一槽、筑基两槽；低阶丹药转经验和亲密度', () => {
-    let p = ready();
+    let p = legacy();
     for (const id of ['gift_beast', 'contract_jade_fox', 'contract_stone_puppet']) {
       p = item(p, id);
       p = hatchOrContractCompanion(
@@ -296,7 +300,7 @@ describe('契约、过期喂丹与战斗助战', () => {
   it.each(['white_beast', 'jade_fox', 'stone_puppet', 'cloud_crane'])(
     '%s助战按配置2–3回合触发且写实时战报、同种子一致',
     (id) => {
-      let p = ready();
+      let p = legacy();
       const cfg = CRAFTING_CONFIG.companions.find((c) => c.id === id)!;
       p = item(p, cfg.contractItemId);
       p = hatchOrContractCompanion(p, p.inventory[0].instanceId).nextState;

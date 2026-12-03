@@ -1,3 +1,5 @@
+import { matchPetReceipt, type PetActionOutcome } from './petActions';
+import type { PetAction } from '@xianxia/shared';
 import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
@@ -64,6 +66,8 @@ export interface SyncView {
   equipmentSaleOutcome: EquipmentSaleOutcome | null;
   artifactFeedPending: { instanceIds: readonly number[]; iron: number } | null;
   artifactFeedOutcome: ArtifactFeedOutcome | null;
+  petPending: PetAction | null;
+  petOutcome: PetActionOutcome | null;
   spiritPending: SpiritAction | null;
   spiritOutcome: SpiritOutcome | null;
   qiActionPending: boolean;
@@ -143,6 +147,8 @@ export class SyncClient {
     equipmentSaleOutcome: null,
     artifactFeedPending: null,
     artifactFeedOutcome: null,
+    petPending: null,
+    petOutcome: null,
     spiritPending: null,
     qiActionPending: false,
     qiQuoteRefreshNeeded: false,
@@ -236,9 +242,10 @@ export class SyncClient {
         : null,
       qiActionPending: this.session?.pendingActions.some(hasQiActionQuote) ?? false,
       qiQuoteRefreshNeeded: this.session?.qiQuoteRefreshNeeded === true,
+      petPending: this.session?.pendingActions.find((action) => action.kind === 'pet') ?? null,
       spiritPending: this.session?.pendingActions.find(isSpiritAction) ?? null,
       ...(this.view.generation === this.generation ? {} : {
-        equipmentSaleOutcome: null, artifactFeedOutcome: null, spiritOutcome: null, qiActionNotice: '',
+        equipmentSaleOutcome: null, artifactFeedOutcome: null, petOutcome: null, spiritOutcome: null, qiActionNotice: '',
       }),
       ...patch,
     };
@@ -633,6 +640,7 @@ export class SyncClient {
       message: '待同步',
       ...(actions.some(hasQiActionQuote) ? { qiActionNotice: '' } : {}),
       ...(spiritExpectation ? { spiritOutcome: null } : {}),
+      ...(actions.some(action => action.kind === 'pet') ? {petOutcome: null} : {}),
       ...(actions.some(isArtifactAction) ? { artifactFeedOutcome: null } : {}),
       ...(actions.some((action) => action.kind === 'sellEquipmentInstances')
         ? { equipmentSaleOutcome: null }
@@ -717,6 +725,8 @@ export class SyncClient {
         const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
           ? { ids: new Set(feed.command.instanceIds), iron: feed.command.iron }
           : null;
+        const petIndex = sent.findIndex(action => action.kind === 'pet');
+        const petAction = sent[petIndex];
         const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
         const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
         const r = await this.fetcher(`${apiBaseUrl}/api/sync/gongfa-v1`, {
@@ -863,6 +873,14 @@ export class SyncClient {
         const retained = refreshQuote ? (quoted ? sent.slice(0, quotedIndex) : prefixSync ? sent : []) : [];
         needsFollowup = (allowFollowup || (!!quoted && provenPrefix && retained.length > 0)) &&
           r.status === 409 && (awaitingMigration || refreshQuote);
+        let petOutcome: PetActionOutcome | null = null;
+        if (petAction?.kind === 'pet') {
+          const receipt = r.status === 200 && data.actionResults.length === sent.length &&
+            (decoded.pets?.actionSerial ?? 0) >= petAction.actionId
+              ? matchPetReceipt(petAction, data.actionResults[petIndex]) : undefined;
+          petOutcome = {actionId: petAction.actionId, version: data.version, receipt,
+            reason: receipt ? undefined : data.message ?? 'pet_receipt_unconfirmed'};
+        }
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
         let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
         if (submittedFeed) {
@@ -940,6 +958,7 @@ export class SyncClient {
           persisted = false;
         }
         this.notify({
+          ...(petOutcome ? {petOutcome} : {}),
           ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
           ...(artifactFeedOutcome ? { artifactFeedOutcome } : {}),
           ...(spiritOutcome ? { spiritOutcome } : {}),

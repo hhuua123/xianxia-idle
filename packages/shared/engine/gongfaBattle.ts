@@ -233,11 +233,15 @@ export class GongfaBattle {
       (1 - ratio(Math.min(35, penetration))));
   }
 
-  hitAndCrit(actor: CombatUnit, target: CombatUnit, selected?: Details) {
+  hitAndCrit(actor: CombatUnit, target: CombatUnit, selected?: Details, petAccuracy = 0) {
     const castAccuracy = selected?.form.effect?.kind === 'cast_accuracy' ? selected.row.effectValues?.pp ?? 0 : 0;
     const accuracy = Math.max(0, actor.stats.accuracy - Math.min(10, this.strongest(actor, 'accuracy_down')?.value ?? 0))
-      + castAccuracy + this.consume(actor, 'next_accuracy');
+      + castAccuracy + petAccuracy + this.consume(actor, 'next_accuracy');
     const nextCrit = this.consume(actor, 'next_crit');
+    return this.rollAttack(target, accuracy, actor.stats.crit + nextCrit);
+  }
+
+  rollAttack(target: CombatUnit, accuracy: number, critical: number) {
     const constant = this.state(target).defenses.reduce((sum, def) =>
       sum + (def.effect.kind === 'constant_evade' ? def.values.pp! : 0), 0);
     const evadeUp = Math.min(Math.max(0, 12 - constant), this.strongest(target, 'evade_up')?.value ?? 0);
@@ -245,8 +249,14 @@ export class GongfaBattle {
     const hit = Math.max(rules.hitMin, Math.min(rules.hitMax, ratio(accuracy - evade)));
     if (this.random() >= hit) return { landed: false, critical: false };
     const critResist = Math.max(0, target.stats.critResist - Math.min(12, this.strongest(target, 'crit_resist_down')?.value ?? 0));
-    const crit = Math.max(0, Math.min(rules.critMax, ratio(actor.stats.crit + nextCrit - critResist)));
+    const crit = Math.max(0, Math.min(rules.critMax, ratio(critical - critResist)));
     return { landed: true, critical: this.random() < crit };
+  }
+
+  petDamage(target: CombatUnit, channel: DamageChannel, attack: number, critical: boolean) {
+    const {factor, crit} = this.reduction(target, channel, critical, false);
+    return Math.max(rules.minimumDamage, Math.round(
+      attack * rules.resistScale / (rules.resistScale + this.resistance(target, channel)) * factor * crit));
   }
 
   private reduction(unit: CombatUnit, channel: DamageChannel, critical: boolean, primary: boolean) {
@@ -288,7 +298,8 @@ export class GongfaBattle {
   }
 
   damage(actor: CombatUnit, target: CombatUnit, effectiveAttack: number, coefficient: number,
-      weights: Record<DamageChannel, number>, critical: boolean, preCastHp: number, selected?: Details) {
+      weights: Record<DamageChannel, number>, critical: boolean, preCastHp: number, selected?: Details,
+      observeRaw?: (raw: Record<DamageChannel, number>) => void, magicFactor = 1) {
     const effect = selected?.form.effect, values = selected?.row.effectValues;
     const condition = effect?.kind === 'conditional_damage' ? GONGFA_CONDITIONS[effect.predicate!] : undefined;
     const applies = condition?.sample === 'before_cast'
@@ -302,6 +313,7 @@ export class GongfaBattle {
     const outgoing = Math.min(20, this.consume(actor, 'outgoing_damage_down'));
     const common = effectiveAttack * coefficient *
       (1 + ratio(conditional)) * (1 + ratio(mark)) * (1 - ratio(outgoing));
+    observeRaw?.({physical: common * weights.physical, magic: common * weights.magic});
     let sum = 0;
     for (const channel of channels) {
       if (!weights[channel]) continue;
@@ -310,7 +322,7 @@ export class GongfaBattle {
       this.logReduction(target, incoming, 'primary');
       if (criticalExtra) this.logReduction(target, criticalExtra, 'primary');
       sum += common * weights[channel] * rules.resistScale /
-        (rules.resistScale + this.resistance(target, channel, penetration)) * crit * factor;
+        (rules.resistScale + this.resistance(target, channel, penetration)) * crit * factor * (channel === 'magic' ? magicFactor : 1);
     }
     for (const item of this.state(target).defenses)
       if (item.effect.kind === 'opening_reduction' && this.ready(target, item) &&

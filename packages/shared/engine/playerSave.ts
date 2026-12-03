@@ -1,3 +1,4 @@
+import { normalizePets, validPetSave } from './petState';
 import { validQiEconomyState } from './qiEconomy';
 import { QI_ECONOMY } from './qiConfig';
 import type { PlayerState } from '../types/player';
@@ -50,6 +51,7 @@ function validSavedCultivation(state: PlayerState) {
 /** Validate a complete snapshot as stored, without filling in any defaults. */
 export function validPlayerSaveState(state: PlayerState): boolean {
   try {
+    if (!validPetSave(state)) return false;
     const { lifespan, injury, spiritRoots, encounter, cultivationBuff } = state;
     if (
       !validSavedResources(state.resources) ||
@@ -103,7 +105,7 @@ export function validPlayerSaveState(state: PlayerState): boolean {
 const identityKeys = ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'];
 const roundKeys = ['cultivationRoundProgressSec', 'cultivationRoundWork'];
 const eraKeys = new Set([...identityKeys, ...roundKeys, 'numericVersion', 'commerce',
-  'skillSystemVersion', 'migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance']);
+  'skillSystemVersion', 'migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance', 'pets', 'petSystemVersion']);
 const sample = createInitialPlayerState();
 const requiredRoot = Object.keys(sample).filter((key) => !eraKeys.has(key));
 const requiredGroups = [
@@ -187,5 +189,5 @@ export function prepareCloudPlayerSave(raw: PlayerState) {
   if (!era.identity) prepared = { ...prepared, ...lobbyIdentityDefaults(prepared) };
   const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : raw;
   if (!validPlayerSaveState(state)) throw new Error('Invalid saved player');
-  return { state, originalDenomination: prepared };
+  return { state: normalizePets(state), originalDenomination: prepared };
 }

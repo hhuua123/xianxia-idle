@@ -1,3 +1,4 @@
+import { isLegacyPetContract } from './petState';
 import { cultivationRewardMicro } from './numeric';
 import { validSectDutyState } from './sectDuty';
 import { learnSkillFromManual, validLoadoutState } from './skill';
@@ -308,6 +309,8 @@ export function buySectShopItem(
   instanceId: number;
 }> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
+  if (state.petSystemVersion === 2 && isLegacyPetContract(itemId))
+    return rejectAction(state, 'legacy_pet_retired');
   const offer = getSectShopOffer(state, targetSectId, itemId);
   if (!offer) return rejectAction(state, 'unknown_goods');
   if (offer.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);

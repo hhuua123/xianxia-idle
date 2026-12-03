@@ -1,3 +1,4 @@
+import { copyPetCollection, freshPets } from './petState';
 import { legacyCultivationAmount } from './cultivationMoney';
 import { migrateMapProgress } from './mapMigration';
 import {
@@ -178,6 +179,8 @@ export function createInitialPlayerState(): PlayerState {
     trials: createInitialTrials(),
     natalArtifact: createInitialNatalArtifact(),
     companions: { owned: [], activeIds: [] },
+    petSystemVersion: 2,
+    pets: freshPets(),
     daoCodex: [],
     craftingNonce: 0,
     stamina: createInitialStaminaState(),
@@ -286,6 +289,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       owned: state.companions.owned.map((c) => ({ ...c })),
       activeIds: [...state.companions.activeIds],
     },
+    ...(state.pets ? {pets: copyPetCollection(state.pets)} : {}),
     daoCodex: [...state.daoCodex],
     ...(state.gongfaMigration ? { gongfaMigration: {
       ...state.gongfaMigration,

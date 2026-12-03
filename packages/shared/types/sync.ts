@@ -1,3 +1,4 @@
+import { petActionSchema } from './petAction';
 import { QI_ECONOMY_RULES_VERSION } from '../engine/qiConfig';
 import { z } from 'zod';
 import { SECT_IDS, SECT_DUTY_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
@@ -84,6 +85,7 @@ const world = z.discriminatedUnion('type', [
 ]);
 const facility = z.enum(['farm', 'forest', 'mine', 'garden', 'vein']);
 export const clientActionSchema = z.discriminatedUnion('kind', [
+  petActionSchema,
   z.strictObject({ kind: z.literal('equipTitle'), titleId: id }),
   z.strictObject({ kind: z.literal('sect'), command: sect }),
   z.strictObject({ kind: z.literal('skill'), command: skill }),

@@ -1,0 +1,812 @@
+{
+  "growth": {
+    "stageOrder": [
+      "tongling",
+      "ningmai",
+      "huaxuan",
+      "fanzu"
+    ],
+    "qualityBasisPoints": [
+      10000,
+      10800,
+      11600,
+      12400
+    ],
+    "stageColors": [
+      "green",
+      "blue",
+      "purple",
+      "gold"
+    ],
+    "realmIds": [
+      "qi",
+      "foundation",
+      "jindan",
+      "yuanying"
+    ],
+    "realmNodes": [
+      {
+        "petRealmId": "qi",
+        "petPeriodIndex": 0,
+        "bloodStage": 1,
+        "representativeNode": {
+          "realmId": "qi",
+          "periodIndex": 0,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 4,
+        "terminal": false,
+        "crossRealmAtFull": false
+      },
+      {
+        "petRealmId": "qi",
+        "petPeriodIndex": 1,
+        "bloodStage": 1,
+        "representativeNode": {
+          "realmId": "qi",
+          "periodIndex": 1,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 4,
+        "terminal": false,
+        "crossRealmAtFull": false
+      },
+      {
+        "petRealmId": "qi",
+        "petPeriodIndex": 2,
+        "bloodStage": 1,
+        "representativeNode": {
+          "realmId": "qi",
+          "periodIndex": 2,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 4,
+        "terminal": false,
+        "crossRealmAtFull": true
+      },
+      {
+        "petRealmId": "foundation",
+        "petPeriodIndex": 0,
+        "bloodStage": 2,
+        "representativeNode": {
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 6,
+        "terminal": false,
+        "crossRealmAtFull": false
+      },
+      {
+        "petRealmId": "foundation",
+        "petPeriodIndex": 1,
+        "bloodStage": 2,
+        "representativeNode": {
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 6,
+        "terminal": false,
+        "crossRealmAtFull": false
+      },
+      {
+        "petRealmId": "foundation",
+        "petPeriodIndex": 2,
+        "bloodStage": 2,
+        "representativeNode": {
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 6,
+        "terminal": false,
+        "crossRealmAtFull": true
+      },
+      {
+        "petRealmId": "jindan",
+        "petPeriodIndex": 0,
+        "bloodStage": 3,
+        "representativeNode": {
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 8,
+        "terminal": false,
+        "crossRealmAtFull": false
+      },
+      {
+        "petRealmId": "jindan",
+        "petPeriodIndex": 1,
+        "bloodStage": 3,
+        "representativeNode": {
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 8,
+        "terminal": false,
+        "crossRealmAtFull": false
+      },
+      {
+        "petRealmId": "jindan",
+        "petPeriodIndex": 2,
+        "bloodStage": 3,
+        "representativeNode": {
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 8,
+        "terminal": false,
+        "crossRealmAtFull": true
+      },
+      {
+        "petRealmId": "yuanying",
+        "petPeriodIndex": 0,
+        "bloodStage": 4,
+        "representativeNode": {
+          "realmId": "yuanying",
+          "periodIndex": 0,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 10,
+        "terminal": false,
+        "crossRealmAtFull": false
+      },
+      {
+        "petRealmId": "yuanying",
+        "petPeriodIndex": 1,
+        "bloodStage": 4,
+        "representativeNode": {
+          "realmId": "yuanying",
+          "periodIndex": 1,
+          "layer": 1
+        },
+        "feedRequiredToCompleteSegment": 0,
+        "terminal": true,
+        "crossRealmAtFull": false
+      }
+    ],
+    "playerPeriodPermission": "qi/foundation 0/1/2; jindan 3/4 grant pet late permission; yuanying capped at period 1",
+    "bagCapacityByPlayerRealm": {
+      "qi": 3,
+      "foundation": 5,
+      "jindan": 6,
+      "yuanying": 8
+    },
+    "activeSlots": 1,
+    "totalCultivationPills": 64,
+    "breakthroughPills": [
+      2,
+      3,
+      4
+    ],
+    "fullProgressBlockedByOwner": "keep paid progress; automatically promote small stage when permitted without further cost",
+    "crossRealm": "explicit atomic blood breakthrough only"
+  },
+  "blood": {
+    "maxProgress": 100,
+    "progressPerEssence": [
+      10,
+      9,
+      7,
+      5
+    ],
+    "essenceToFull": [
+      10,
+      12,
+      15,
+      20
+    ],
+    "sacrificeFragments": [
+      6,
+      8,
+      10
+    ],
+    "alternateSacrifice": "same species, stage1, no investment, unlocked, inactive, not main instance",
+    "maxAttackHealthBonusBp": 500,
+    "dissolveBaseEssence": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "dissolveCurrentStagePaidEssenceRefundPercent": 30
+  },
+  "aptitude": {
+    "stats": [
+      "attack",
+      "health",
+      "accuracy",
+      "crit",
+      "physicalResist",
+      "magicResist"
+    ],
+    "levels": [
+      0,
+      1,
+      2
+    ],
+    "attackHealthPercent": [
+      0,
+      3,
+      6
+    ],
+    "accuracyCritPercentagePoints": [
+      0,
+      1,
+      2
+    ],
+    "resistanceValues": [
+      0,
+      3,
+      6
+    ],
+    "marrowPillCostByTransition": [
+      1,
+      2
+    ],
+    "ownerUnlockRealms": [
+      "foundation",
+      "jindan"
+    ]
+  },
+  "potential": {
+    "king": {
+      "allAptitudesAtLeast": 1,
+      "minimumPetRealm": "foundation",
+      "minimumOwnerRealm": "foundation",
+      "orbCost": 1,
+      "attackHealthMultiplierBp": 10500
+    },
+    "emperor": {
+      "allAptitudesAtLeast": 1,
+      "goldCountAtLeast": 4,
+      "minimumPetRealm": "jindan",
+      "minimumOwnerRealm": "jindan",
+      "requiresKing": true,
+      "orbCost": 1
+    },
+    "imperialTierEnabled": false,
+    "firstQualificationOrbs": {
+      "king": 1,
+      "emperor": 1,
+      "scope": "once per character each; permanent rewardEligible; claim before or after activation"
+    },
+    "additionalOrbExchange": {
+      "fragments": 6,
+      "orbs": 1,
+      "perCharacterWorldDayLimit": 1,
+      "minimumOwnerRealm": "foundation"
+    }
+  },
+  "combat": {
+    "attackBaseBp": 3800,
+    "healthBaseBp": 5500,
+    "resistanceBaseBp": 7000,
+    "ownerActionInterval": 2,
+    "enemyDirectActionSplashInterval": 3,
+    "splashRawRatioBp": 3000,
+    "criticalMultiplierSource": "existing combat rule (observed 1.5)",
+    "probabilityBoundsSource": "existing combat rules",
+    "maxRoundsSource": "existing engine (30)",
+    "petCannotTriggerOwnerSkillEffects": true,
+    "noPetConsumesNoNewRng": true,
+    "fullHealthAtEachBattleStart": true,
+    "species": [
+      {
+        "speciesId": "wolf",
+        "damageChannel": "physical",
+        "damageCoefficientBp": 11000,
+        "auraStat": "attack",
+        "auraByPetRealm": {
+          "jindan": 3,
+          "yuanying": 4
+        },
+        "auraUnit": "percent"
+      },
+      {
+        "speciesId": "snake",
+        "damageChannel": "magic",
+        "damageCoefficientBp": 8000,
+        "effect": "owner next active damage hit +4pp",
+        "auraStat": "accuracy",
+        "auraByPetRealm": {
+          "jindan": 2,
+          "yuanying": 3
+        },
+        "auraUnit": "percentage_points"
+      },
+      {
+        "speciesId": "ape",
+        "damageChannel": "physical",
+        "damageCoefficientBp": 7000,
+        "effect": "heal 2% H0; cap actual healing 6% H0",
+        "auraStat": "health",
+        "auraByPetRealm": {
+          "jindan": 3,
+          "yuanying": 4
+        },
+        "auraUnit": "percent"
+      },
+      {
+        "speciesId": "tiger",
+        "damageChannel": "physical",
+        "damageCoefficientBp": 10000,
+        "effect": "this pet assist crit +5pp",
+        "auraStat": "crit",
+        "auraByPetRealm": {
+          "jindan": 2,
+          "yuanying": 3
+        },
+        "auraUnit": "percentage_points"
+      },
+      {
+        "speciesId": "turtle",
+        "damageChannel": "physical",
+        "damageCoefficientBp": 6000,
+        "effect": "generate shield 3% H0; cumulative generation cap 9% H0",
+        "auraStat": "physicalResist",
+        "auraByPetRealm": {
+          "jindan": 3,
+          "yuanying": 4
+        },
+        "auraUnit": "resistance_points"
+      },
+      {
+        "speciesId": "peng",
+        "damageChannel": "magic",
+        "damageCoefficientBp": 9000,
+        "effect": "next incoming positive direct magic component x0.92",
+        "auraStat": "magicResist",
+        "auraByPetRealm": {
+          "jindan": 3,
+          "yuanying": 4
+        },
+        "auraUnit": "resistance_points"
+      }
+    ],
+    "bloodOrPotentialDoesNotUseOwnerEquipment": true,
+    "petDeathRemovesOnlyOwnAuraTokensShield": true
+  },
+  "qiPricing": {
+    "version": "pet-qi-cost-v2.1",
+    "sourceConfig": "packages/shared/config/qiEconomyV1.json",
+    "sourceConfigGitBlobSha": "eff5863b4dc75d4274d98fb98cb49c5fed96efc7",
+    "sourceCommit": "02c01e8e78bf599d46566b678694b65bc977b0f1",
+    "referenceLevelsAreNotUnlockRequirements": true,
+    "costIndex": "pet current realm",
+    "currencyUnit": "whole qi points",
+    "reserveDirectSpend": false,
+    "autoReserveWithdrawal": false,
+    "generationRule": "dailyQi=qiCentiPer5s*17280/100; feed=max(1,min(ceil(12*G/1000),floor(15*C/100))); break=max(1,min(ceil(6*G/100),floor(C/2)))",
+    "rows": [
+      {
+        "realmId": "qi",
+        "referenceArrayLevel": 5,
+        "referenceQiCentiPer5s": 500,
+        "referenceDailyQi": 86400,
+        "referenceCapacity": 3600,
+        "feedQi": 540,
+        "breakthroughQi": 1800,
+        "minimumArrayLevelByCapacityForFeed": 1,
+        "minimumArrayLevelByCapacityForBreakthrough": 3
+      },
+      {
+        "realmId": "foundation",
+        "referenceArrayLevel": 20,
+        "referenceQiCentiPer5s": 1500,
+        "referenceDailyQi": 259200,
+        "referenceCapacity": 25000,
+        "feedQi": 3111,
+        "breakthroughQi": 12500,
+        "minimumArrayLevelByCapacityForFeed": 5,
+        "minimumArrayLevelByCapacityForBreakthrough": 13
+      },
+      {
+        "realmId": "jindan",
+        "referenceArrayLevel": 35,
+        "referenceQiCentiPer5s": 3200,
+        "referenceDailyQi": 552960,
+        "referenceCapacity": 90000,
+        "feedQi": 6636,
+        "breakthroughQi": 33178,
+        "minimumArrayLevelByCapacityForFeed": 9,
+        "minimumArrayLevelByCapacityForBreakthrough": 23
+      },
+      {
+        "realmId": "yuanying",
+        "referenceArrayLevel": 50,
+        "referenceQiCentiPer5s": 6000,
+        "referenceDailyQi": 1036800,
+        "referenceCapacity": 280000,
+        "feedQi": 12442,
+        "breakthroughQi": null,
+        "minimumArrayLevelByCapacityForFeed": 13,
+        "minimumArrayLevelByCapacityForBreakthrough": null
+      }
+    ],
+    "totalRealmLineQi": 393640
+  },
+  "rewards": {
+    "worldDay": {
+      "secondsPerDay": 86400,
+      "utcOffsetSeconds": 28800,
+      "timeSource": "authoritative unix seconds"
+    },
+    "daily": {
+      "sectCoupons": 4,
+      "firstTwoQualifiedHuntsTotal": {
+        "coupons": 4,
+        "essence": 4,
+        "fragments": 2
+      },
+      "marrowPillsFromFoundation": 2
+    },
+    "milestones": {
+      "joinSect": {
+        "coupons": 6,
+        "essence": 5
+      },
+      "foundation": {
+        "coupons": 4,
+        "essence": 5,
+        "fragments": 4,
+        "breakthroughPillsOfPriorRealm": 2,
+        "marrowPills": 3
+      },
+      "jindan": {
+        "coupons": 4,
+        "essence": 6,
+        "fragments": 4,
+        "breakthroughPillsOfPriorRealm": 3,
+        "marrowPills": 3
+      },
+      "yuanying": {
+        "coupons": 4,
+        "essence": 8,
+        "fragments": 4,
+        "breakthroughPillsOfPriorRealm": 4
+      }
+    },
+    "dailyShopLimits": {
+      "coupons": 4,
+      "essence": 2,
+      "marrowPills": 2,
+      "petsPerSpecies": 1,
+      "petsTotal": 2
+    },
+    "speciesClaimFragments": 10,
+    "rewardTier": "lock at first pet daily reward claim of the world day",
+    "allClaimsIdempotent": true
+  },
+  "forms": [
+    {
+      "ordinal": 1,
+      "speciesId": "wolf",
+      "bloodStage": 1,
+      "formName": "青狼",
+      "portraitKey": "pet_wolf_01",
+      "main": "assets/pets/pet_wolf_01.webp",
+      "thumb": "assets/pets/thumbs/pet_wolf_01.webp"
+    },
+    {
+      "ordinal": 2,
+      "speciesId": "wolf",
+      "bloodStage": 2,
+      "formName": "逐风灵狼",
+      "portraitKey": "pet_wolf_02",
+      "main": "assets/pets/pet_wolf_02.webp",
+      "thumb": "assets/pets/thumbs/pet_wolf_02.webp"
+    },
+    {
+      "ordinal": 3,
+      "speciesId": "wolf",
+      "bloodStage": 3,
+      "formName": "啸月玄狼",
+      "portraitKey": "pet_wolf_03",
+      "main": "assets/pets/pet_wolf_03.webp",
+      "thumb": "assets/pets/thumbs/pet_wolf_03.webp"
+    },
+    {
+      "ordinal": 4,
+      "speciesId": "wolf",
+      "bloodStage": 4,
+      "formName": "天罡啸月狼",
+      "portraitKey": "pet_wolf_04",
+      "main": "assets/pets/pet_wolf_04.webp",
+      "thumb": "assets/pets/thumbs/pet_wolf_04.webp"
+    },
+    {
+      "ordinal": 5,
+      "speciesId": "snake",
+      "bloodStage": 1,
+      "formName": "灵蛇",
+      "portraitKey": "pet_snake_01",
+      "main": "assets/pets/pet_snake_01.webp",
+      "thumb": "assets/pets/thumbs/pet_snake_01.webp"
+    },
+    {
+      "ordinal": 6,
+      "speciesId": "snake",
+      "bloodStage": 2,
+      "formName": "碧鳞灵蛇",
+      "portraitKey": "pet_snake_02",
+      "main": "assets/pets/pet_snake_02.webp",
+      "thumb": "assets/pets/thumbs/pet_snake_02.webp"
+    },
+    {
+      "ordinal": 7,
+      "speciesId": "snake",
+      "bloodStage": 3,
+      "formName": "玄鳞幽蟒",
+      "portraitKey": "pet_snake_03",
+      "main": "assets/pets/pet_snake_03.webp",
+      "thumb": "assets/pets/thumbs/pet_snake_03.webp"
+    },
+    {
+      "ordinal": 8,
+      "speciesId": "snake",
+      "bloodStage": 4,
+      "formName": "太阴玄蛟",
+      "portraitKey": "pet_snake_04",
+      "main": "assets/pets/pet_snake_04.webp",
+      "thumb": "assets/pets/thumbs/pet_snake_04.webp"
+    },
+    {
+      "ordinal": 9,
+      "speciesId": "ape",
+      "bloodStage": 1,
+      "formName": "山猿",
+      "portraitKey": "pet_ape_01",
+      "main": "assets/pets/pet_ape_01.webp",
+      "thumb": "assets/pets/thumbs/pet_ape_01.webp"
+    },
+    {
+      "ordinal": 10,
+      "speciesId": "ape",
+      "bloodStage": 2,
+      "formName": "铁臂灵猿",
+      "portraitKey": "pet_ape_02",
+      "main": "assets/pets/pet_ape_02.webp",
+      "thumb": "assets/pets/thumbs/pet_ape_02.webp"
+    },
+    {
+      "ordinal": 11,
+      "speciesId": "ape",
+      "bloodStage": 3,
+      "formName": "撼山玄猿",
+      "portraitKey": "pet_ape_03",
+      "main": "assets/pets/pet_ape_03.webp",
+      "thumb": "assets/pets/thumbs/pet_ape_03.webp"
+    },
+    {
+      "ordinal": 12,
+      "speciesId": "ape",
+      "bloodStage": 4,
+      "formName": "镇岳金刚猿",
+      "portraitKey": "pet_ape_04",
+      "main": "assets/pets/pet_ape_04.webp",
+      "thumb": "assets/pets/thumbs/pet_ape_04.webp"
+    },
+    {
+      "ordinal": 13,
+      "speciesId": "tiger",
+      "bloodStage": 1,
+      "formName": "赤虎",
+      "portraitKey": "pet_tiger_01",
+      "main": "assets/pets/pet_tiger_01.webp",
+      "thumb": "assets/pets/thumbs/pet_tiger_01.webp"
+    },
+    {
+      "ordinal": 14,
+      "speciesId": "tiger",
+      "bloodStage": 2,
+      "formName": "赤焰灵虎",
+      "portraitKey": "pet_tiger_02",
+      "main": "assets/pets/pet_tiger_02.webp",
+      "thumb": "assets/pets/thumbs/pet_tiger_02.webp"
+    },
+    {
+      "ordinal": 15,
+      "speciesId": "tiger",
+      "bloodStage": 3,
+      "formName": "赤霄玄虎",
+      "portraitKey": "pet_tiger_03",
+      "main": "assets/pets/pet_tiger_03.webp",
+      "thumb": "assets/pets/thumbs/pet_tiger_03.webp"
+    },
+    {
+      "ordinal": 16,
+      "speciesId": "tiger",
+      "bloodStage": 4,
+      "formName": "焚天赤霄虎",
+      "portraitKey": "pet_tiger_04",
+      "main": "assets/pets/pet_tiger_04.webp",
+      "thumb": "assets/pets/thumbs/pet_tiger_04.webp"
+    },
+    {
+      "ordinal": 17,
+      "speciesId": "turtle",
+      "bloodStage": 1,
+      "formName": "玄龟",
+      "portraitKey": "pet_turtle_01",
+      "main": "assets/pets/pet_turtle_01.webp",
+      "thumb": "assets/pets/thumbs/pet_turtle_01.webp"
+    },
+    {
+      "ordinal": 18,
+      "speciesId": "turtle",
+      "bloodStage": 2,
+      "formName": "负岳灵龟",
+      "portraitKey": "pet_turtle_02",
+      "main": "assets/pets/pet_turtle_02.webp",
+      "thumb": "assets/pets/thumbs/pet_turtle_02.webp"
+    },
+    {
+      "ordinal": 19,
+      "speciesId": "turtle",
+      "bloodStage": 3,
+      "formName": "镇海玄龟",
+      "portraitKey": "pet_turtle_03",
+      "main": "assets/pets/pet_turtle_03.webp",
+      "thumb": "assets/pets/thumbs/pet_turtle_03.webp"
+    },
+    {
+      "ordinal": 20,
+      "speciesId": "turtle",
+      "bloodStage": 4,
+      "formName": "北冥镇海龟",
+      "portraitKey": "pet_turtle_04",
+      "main": "assets/pets/pet_turtle_04.webp",
+      "thumb": "assets/pets/thumbs/pet_turtle_04.webp"
+    },
+    {
+      "ordinal": 21,
+      "speciesId": "peng",
+      "bloodStage": 1,
+      "formName": "云鹏",
+      "portraitKey": "pet_peng_01",
+      "main": "assets/pets/pet_peng_01.webp",
+      "thumb": "assets/pets/thumbs/pet_peng_01.webp"
+    },
+    {
+      "ordinal": 22,
+      "speciesId": "peng",
+      "bloodStage": 2,
+      "formName": "乘风灵鹏",
+      "portraitKey": "pet_peng_02",
+      "main": "assets/pets/pet_peng_02.webp",
+      "thumb": "assets/pets/thumbs/pet_peng_02.webp"
+    },
+    {
+      "ordinal": 23,
+      "speciesId": "peng",
+      "bloodStage": 3,
+      "formName": "裂空玄鹏",
+      "portraitKey": "pet_peng_03",
+      "main": "assets/pets/pet_peng_03.webp",
+      "thumb": "assets/pets/thumbs/pet_peng_03.webp"
+    },
+    {
+      "ordinal": 24,
+      "speciesId": "peng",
+      "bloodStage": 4,
+      "formName": "九霄金翅鹏",
+      "portraitKey": "pet_peng_04",
+      "main": "assets/pets/pet_peng_04.webp",
+      "thumb": "assets/pets/thumbs/pet_peng_04.webp"
+    }
+  ],
+  "version": "pet-v2.1-20261203",
+  "huntEnemyIds": {
+    "qi": [
+      "qingshilin/beast",
+      "qingshilin/outlaw",
+      "baiyushan/beast",
+      "baiyushan/outlaw",
+      "cuiweihantan/beast",
+      "cuiweihantan/outlaw"
+    ],
+    "foundation": [
+      "zixiaodi/beast",
+      "zixiaodi/outlaw",
+      "youhuangjianzhong/beast",
+      "youhuangjianzhong/outlaw",
+      "chiyandangu/beast",
+      "chiyandangu/outlaw"
+    ],
+    "jindan": [
+      "moyingu/beast",
+      "moyingu/outlaw",
+      "chenxingguze/beast",
+      "chenxingguze/outlaw",
+      "xuanmingshuangya/beast",
+      "xuanmingshuangya/outlaw"
+    ],
+    "yuanying": [
+      "tianqueyixu/beast",
+      "tianqueyixu/outlaw",
+      "jieyuan/beast",
+      "jieyuan/outlaw"
+    ]
+  },
+  "stonePricing": {
+    "version": "pet-stone-v2.1-r1",
+    "baselineCommit": "fb5f7c4655a6f2a56215f185c9f21a73a1fb1495",
+    "route": [
+      {
+        "realmId": "qi",
+        "days": 2,
+        "oreDaily": 1440,
+        "oreStonesDaily": 7200,
+        "wandererGiftFloor": 12,
+        "sectSalary": 50,
+        "mandatoryDailyStone": 0,
+        "mandatoryOneOffStone": 0,
+        "D": 7262,
+        "breakthrough": 727,
+        "pet": 1453,
+        "coupon": 73,
+        "essence": 146,
+        "marrow": 146
+      },
+      {
+        "realmId": "foundation",
+        "days": 2,
+        "oreDaily": 1440,
+        "oreStonesDaily": 7200,
+        "wandererGiftFloor": 12,
+        "sectSalary": 180,
+        "mandatoryDailyStone": 0,
+        "mandatoryOneOffStone": 0,
+        "D": 7392,
+        "breakthrough": 740,
+        "pet": 1479,
+        "coupon": 74,
+        "essence": 148,
+        "marrow": 148
+      },
+      {
+        "realmId": "jindan",
+        "days": 3,
+        "oreDaily": 1440,
+        "oreStonesDaily": 7200,
+        "wandererGiftFloor": 12,
+        "sectSalary": 300,
+        "mandatoryDailyStone": 0,
+        "mandatoryOneOffStone": 0,
+        "D": 7512,
+        "breakthrough": 752,
+        "pet": 1503,
+        "coupon": 76,
+        "essence": 151,
+        "marrow": 151
+      },
+      {
+        "realmId": "yuanying",
+        "days": 1,
+        "oreDaily": 1440,
+        "oreStonesDaily": 7200,
+        "wandererGiftFloor": 12,
+        "sectSalary": 500,
+        "mandatoryDailyStone": 0,
+        "mandatoryOneOffStone": 0,
+        "D": 7712,
+        "breakthrough": 772,
+        "pet": 1543,
+        "coupon": 78,
+        "essence": 155,
+        "marrow": 155
+      }
+    ]
+  },
+  "patrolEnemyByRealm": {
+    "qi": "qingshilin/beast",
+    "foundation": "zixiaodi/beast",
+    "jindan": "moyingu/beast",
+    "yuanying": "tianqueyixu/beast"
+  }
+}

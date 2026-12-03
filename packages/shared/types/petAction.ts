@@ -1,0 +1,46 @@
+import { z } from 'zod';
+import { PET_APTITUDES, PET_REALMS, PET_SHOP_MATERIALS, PET_SPECIES } from './pet';
+
+const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
+const units = z.number().int().min(1).max(64);
+const speciesId = z.enum(PET_SPECIES);
+const realmId = z.enum(PET_REALMS);
+const potential = z.enum(['king', 'emperor']);
+const command = <K extends string, S extends z.ZodRawShape>(type: K, shape: S) =>
+  z.strictObject({type: z.literal(type), ...shape});
+
+export const petCommandSchema = z.discriminatedUnion('type', [
+  command('migrate', {}),
+  command('starter', {speciesId}),
+  command('claimPending', {}),
+  command('active', {petId: id.nullable()}),
+  command('lock', {petId: id, locked: z.boolean()}),
+  command('train', {petId: id, quantity: units}),
+  command('absorb', {petId: id, quantity: units}),
+  command('breakthrough', {petId: id, sacrifice: z.discriminatedUnion('type', [
+    command('fragments', {}), command('pet', {petId: id}),
+  ])}),
+  command('refine', {petId: id, aptitude: z.enum(PET_APTITUDES)}),
+  command('activatePotential', {petId: id, potential}),
+  command('claimPotential', {potential}),
+  command('claimSect', {}),
+  command('claimHunts', {}),
+  command('hunt', {}),
+  command('claimMilestone', {milestone: z.enum(['join', 'foundation', 'jindan', 'yuanying'])}),
+  command('buyPet', {speciesId}),
+  command('exchangePet', {speciesId}),
+  command('buyMaterial', {itemId: z.enum(PET_SHOP_MATERIALS), quantity: units}),
+  command('exchangeFeed', {realmId, quantity: units}),
+  command('exchangeOrb', {}),
+  command('dispose', {petId: id, mode: z.enum(['release','dissolve'])}),
+]);
+
+export const petActionSchema = z.strictObject({
+  kind: z.literal('pet'),
+  actionId: id,
+  priceVersion: z.string().min(1).max(80),
+  petQuote: z.string().min(1).max(900),
+  command: petCommandSchema,
+});
+export type PetCommand = z.infer<typeof petCommandSchema>;
+export type PetAction = z.infer<typeof petActionSchema>;

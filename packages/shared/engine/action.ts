@@ -1,3 +1,4 @@
+import { normalizePets } from './petState';
 import { legacyCultivationAmount } from './cultivationMoney';
 import { wholeCultivationMicro, wholeSpiritStoneMicro } from './numeric';
 import type { PlayerState } from '../types/player';
@@ -13,7 +14,7 @@ export function succeedAction<Detail>(
 ): GameActionResult<Detail> {
   return {
     ok: true,
-    nextState: {
+    nextState: normalizePets({
       ...nextState,
       realm: {
         ...nextState.realm,
@@ -24,7 +25,7 @@ export function succeedAction<Detail>(
         ...nextState.resources,
         spiritStone: wholeSpiritStoneMicro(nextState.resources.spiritStone),
       },
-    },
+    }, false),
     detail,
   };
 }

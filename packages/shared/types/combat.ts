@@ -1,3 +1,4 @@
+import type { PetBattleInput } from '../engine/petStats';
 import type { CompanionState } from './growth';
 import type { RealmId, SectId } from './player';
 import type { DamageChannel, GongfaEffectKind, ManualTier } from '../engine/gongfaConfig';
@@ -55,6 +56,9 @@ export interface BattleSkill {
 /** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
 export interface CombatUnit {
   companions?: CompanionState[];
+  petSystemVersion?: 2;
+  activePet?: PetBattleInput;
+  petAura?: {stat: CombatStatId; delta: number};
   skillSystemVersion?: 'chuanguo-gongfa-v1';
   defenses?: BattleSkill[];
   legacyEnemyId?: 'commerce/guard/iron';
@@ -78,6 +82,7 @@ export interface CombatBuff {
   defenseReduction?: number;
 }
 export interface UnitSnapshot {
+  pet?: {petId: number; name: string; health: number; maxHealth: number; shield: number};
   id: string;
   name: string;
   health: number;
@@ -101,6 +106,8 @@ export interface BattleCastDetails {
   skipped?: { slotIndex: number; reason: 'cooldown' | 'spirit'; availableAt?: number }[];
 }
 export interface BattleLog {
+  /** Primary hit only. Before crit, defender resistance, reduction and shields. */
+  rawBeforeTargetMitigationByType?: Record<DamageChannel, number>;
   /** Opt-in training telemetry. Omitted from existing battle reports. */
   cast?: BattleCastDetails;
   origin?: 'primary' | 'companion' | 'reflection' | 'environment';
@@ -156,6 +163,7 @@ export interface BattleSeed {
   keyHigh: number;
 }
 export interface BattleResult {
+  petSystemVersion?: 2;
   winner: string | null;
   totalRounds: number;
   logs: BattleLog[];

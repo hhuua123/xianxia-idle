@@ -1,3 +1,4 @@
+import type { PetCollection } from './pet';
 import type { FairPurchases, TrialsState } from './events';
 import type { NatalArtifactState, CompanionsState } from './growth';
 import type { StaminaState, MapProgress } from './map';
@@ -279,6 +280,8 @@ export interface PlayerState {
   trials: TrialsState;
   natalArtifact: NatalArtifactState;
   companions: CompanionsState;
+  petSystemVersion?: 2;
+  pets?: PetCollection;
   daoCodex: string[];
   craftingNonce: number;
   stamina: StaminaState;

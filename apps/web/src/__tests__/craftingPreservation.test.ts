@@ -104,7 +104,7 @@ it('迁移备份失败保留原档，半损坏schema6与非法强化不静默补
   put(bad, 6);
   expect(readLocalSave().error).toBeTruthy();
 });
-it('调试器开局后强化、换装、提纯、契约、喂丹、出战和温养关键操作即时保存', () => {
+it('调试器开局后强化、换装、提纯、灵兽和温养关键操作即时保存', () => {
   useGameStore.getState().initialize();
   useGameStore.getState().debugGrowthStart();
   const s = () => useGameStore.getState();
@@ -119,16 +119,11 @@ it('调试器开局后强化、换装、提纯、契约、喂丹、出战和温�
     true,
   );
   const contract = s().player.inventory.find((i) => i.itemId === 'gift_beast')!;
-  expect(s().growthAction({ type: 'contract', instanceId: contract.instanceId }).ok).toBe(true);
-  const pill = s().player.inventory.find((i) => i.itemId === 'longevity_mortal')!;
-  expect(
-    s().growthAction({
-      type: 'feedCompanion',
-      companionId: 'white_beast',
-      pillInstanceId: pill.instanceId,
-    }).ok,
-  ).toBe(true);
-  expect(s().growthAction({ type: 'companions', ids: ['white_beast'] }).ok).toBe(true);
+  expect(s().growthAction({ type: 'contract', instanceId: contract.instanceId }).ok).toBe(false);
+  expect(s().petAction({type:'starter', speciesId:'ape'}).receipt?.count).toBe(1);
+  expect(s().petAction({type:'exchangeFeed', realmId:'qi', quantity:1}).ok).toBe(true);
+  expect(s().petAction({type:'train', petId:1, quantity:1}).receipt?.cost.qi).toBe(540);
+  expect(s().petAction({type:'active', petId:1}).ok).toBe(true);
   expect(s().growthAction({ type: 'artifact', instanceIds: [], iron: 50 }).ok).toBe(true);
   const before = s().player;
   expect(validLocalPlayer(before)).toBe(true);

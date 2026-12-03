@@ -74,3 +74,10 @@ export * from './engine/realmGrade';
 
 export * from './engine/qiConfig';
 export * from './engine/qiEconomy';
+
+export * from './types/pet';
+export * from './types/petAction';
+export * from './engine/petConfig';
+export * from './engine/petState';
+export * from './engine/petStats';
+export * from './engine/pet';
