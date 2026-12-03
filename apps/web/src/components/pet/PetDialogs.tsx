@@ -114,9 +114,12 @@ export function EvolutionReveal({ from, receipt, onClose }: {
   const open = !!(from && result);
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    // 捕获阶段先处理：Esc 只关闭揭示层，不触发全局“返回大厅”。
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onClose(); }
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
   }, [open, onClose]);
   if (!open) return null;
   const stage = result.pet.bloodStage;
