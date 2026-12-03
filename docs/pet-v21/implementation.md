@@ -71,7 +71,7 @@ const result = useGameStore.getState().petAction(offer.action);
 
 ## 最终审核返修的 Claude 接口
 
-- `syncClient.getSnapshot().petUnconfirmed` 代表服务器返回过成功响应，但灵兽回执缺失或无法匹配。原操作、报价、基线及请求标识留在持久队列，`petPending` 在刷新后也继续阻止提交。提供“同步核对”调用 `syncClient.syncNow()`，提示订单可能已结算。在这一状态禁止显示“资源未扣除”、成功动画或重新购买入口。
+- `syncClient.getSnapshot().petUnconfirmed` 表示请求已发起，但缺少可核对的回执。首个响应丢失、响应体读取中断、成功响应缺回执或回执不匹配都进入此状态。`observedVersion` 为已观察到的高于原基线的版本，未观察到时为 `null`。原操作、报价、基线及请求标识留在持久队列，`petPending` 在刷新后也继续阻止提交。提供“同步核对”调用 `syncClient.syncNow()`，提示订单可能已结算。在这一状态禁止显示“资源未扣除”、成功动画或重新购买入口。
 - `petOutcome.kind` 只发布 `confirmed` 或 `rejected`。确认后从匹配回执取结果；权威拒绝才展示未结算。网络错误保留原 pending。请在业务 hook 将 `petUnconfirmed` 显式映射为独立阶段，不从全局 toast 推断。
 - `getPetYard(player).legacyAccess` 给出 `active`、`archive` 或 null。旧规则开放时取 `activeSlots` 并调用既有 `growthAction` 的 `companions`、`feedCompanion`、`contract`。迁入后展示同样的身份、等级、经验、亲密、原出战、契约实例及锁定记录，使用 `archive.data` 展示快照。
 - 纳戒可通过 `getLegacyPetContractAvailability(player,itemId)` 区分未迁入可操作、历史资产及普通物品。宗门和商盟报价另提供 `legacyContract`；`historical-only` 报价不可支付。

@@ -39,8 +39,8 @@ export interface Session {
   pendingQueueId?: string;
   lastOrdinaryCommit?: { baseVersion: number; version: number; stamp: string };
   qiRequestId?: string;
-  /** A successful HTTP response was received without a verifiable pet receipt. */
-  petReceiptVersion?: number;
+  /** A sent pet action is unresolved. Null means no version was observed. */
+  petReceiptVersion?: number | null;
   qiSpiritConfirmation?: {requestId: string; quote: string; expectation: SpiritExpectation};
   qiQuoteRefreshNeeded?: boolean;
   state: PlayerState | null;
@@ -413,8 +413,9 @@ export class SyncClient {
         s.pendingActions.length > 100 ||
         (s.pendingQueueId !== undefined && !qiRequestIdSchema.safeParse(s.pendingQueueId).success) ||
         (s.qiRequestId !== undefined && !qiRequestIdSchema.safeParse(s.qiRequestId).success) ||
-        (s.petReceiptVersion !== undefined && (!Number.isSafeInteger(s.petReceiptVersion) ||
-          s.petReceiptVersion <= s.version || !s.pendingActions.some(action => action.kind === 'pet'))) ||
+        (s.petReceiptVersion !== undefined && (
+          (s.petReceiptVersion !== null && (!Number.isSafeInteger(s.petReceiptVersion) || s.petReceiptVersion <= s.version)) ||
+          !s.pendingActions.some(action => action.kind === 'pet'))) ||
         (s.qiQuoteRefreshNeeded !== undefined && typeof s.qiQuoteRefreshNeeded !== 'boolean') ||
         (s.needsReauth !== undefined && typeof s.needsReauth !== 'boolean') ||
         (s.needsUpdate !== undefined && typeof s.needsUpdate !== 'boolean') ||
@@ -742,6 +743,22 @@ export class SyncClient {
           : null;
         const petIndex = sent.findIndex(action => action.kind === 'pet');
         const petAction = sent[petIndex];
+        const holdPetReceipt = (version?: number): never => {
+          if (isCurrent()) {
+            const observed = typeof version === 'number' && Number.isSafeInteger(version) && version > baseVersion
+              ? version : undefined;
+            session.petReceiptVersion = observed === undefined
+              ? session.petReceiptVersion ?? null
+              : Math.max(session.petReceiptVersion ?? 0, observed);
+            try {
+              this.persistSyncResult(session, baseVersion, sentStamp);
+            } catch {
+              // The original queue was persisted before sending.
+            }
+            this.notify({petOutcome: null});
+          }
+          throw new Error(PET_RECEIPT_UNCONFIRMED);
+        };
         const saleAction = sent.find((action) => action.kind === 'sellEquipmentInstances');
         const submittedSaleIds = saleAction ? new Set(saleAction.instanceIds) : null;
         const r = await this.fetcher(`${apiBaseUrl}/api/sync/gongfa-v1`, {
@@ -755,6 +772,9 @@ export class SyncClient {
             clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
             clientQiEconomyRulesVersion: this.qiRulesDue || session.state?.qiEconomyRulesVersion
               ? QI_ECONOMY_RULES_VERSION : undefined, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
+        }).catch((error: unknown) => {
+          if (petAction) holdPetReceipt();
+          throw error;
         });
         if (!isCurrent()) return;
         if (r.status === 426 || r.status === 404) {
@@ -772,7 +792,10 @@ export class SyncClient {
           return;
         }
         const data = (await r.json().catch((error: unknown) => {
-          if (!(error instanceof SyntaxError)) throw error;
+          if (!(error instanceof SyntaxError)) {
+            if (petAction && r.ok) holdPetReceipt();
+            throw error;
+          }
           return null;
         })) as SyncResponse | null;
         // json() is also an async boundary. Check the same session before touching clocks or flags.
@@ -805,17 +828,6 @@ export class SyncClient {
           retryAfterMs = this.retryAfter(r);
           throw new Error('服务暂忙，操作已保留，将退避重试；也可手动保存');
         }
-        const holdPetReceipt = (version?: number): never => {
-          session.petReceiptVersion = Math.max(session.petReceiptVersion ?? 0, baseVersion + 1,
-            Number.isSafeInteger(version) ? version! : 0);
-          try {
-            this.persistSyncResult(session, baseVersion, sentStamp);
-          } catch {
-            // The original queue was persisted before sending and still blocks a new purchase.
-          }
-          this.notify({petOutcome: null});
-          throw new Error(PET_RECEIPT_UNCONFIRMED);
-        };
         if (petAction && r.status === 200 && (!data?.state || !Array.isArray(data.actionResults)))
           holdPetReceipt(data?.version);
         if (

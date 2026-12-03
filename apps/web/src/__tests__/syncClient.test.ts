@@ -541,17 +541,29 @@ it('在线灵兽失败保留请求及版本，权威匹配回执前不显示已�
   f.setMode('offline');
   expect(f.client.queue(action)).toMatchObject({pending:true});
   await f.client.syncNow();
-  expect(f.client.getSnapshot()).toMatchObject({petPending:action,petOutcome:null});
+  expect(f.client.getSnapshot()).toMatchObject({petPending:action,petOutcome:null,
+    petUnconfirmed:{action,baseVersion:2,observedVersion:null}});
   expect(f.player.pets?.owned).toEqual([]);
   const first = f.requests.at(-1)?.body;
+  const reopened = new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);
+  let recoveredPlayer = f.player;
+  reopened.attach({getPlayer:()=>recoveredPlayer,apply:player=>{recoveredPlayer=player;}});
+  f.setMode('conflict');
+  reopened.restore();
+  await reopened.syncNow();
+  expect(reopened.getSnapshot()).toMatchObject({petPending:action,petOutcome:null,
+    petUnconfirmed:{action,baseVersion:2,observedVersion:null}});
+  f.setMode('reject');
+  await reopened.syncNow();
+  expect(reopened.getSnapshot().petUnconfirmed?.action).toEqual(action);
   f.setMode('ok');
   f.setState(committed.nextState);
   f.setResults([committed.detail]);
-  await f.client.syncNow();
+  await reopened.syncNow();
   expect(f.requests.at(-1)?.body).toEqual(first);
-  expect(f.client.getSnapshot()).toMatchObject({petPending:null,petOutcome:{actionId:1,
+  expect(reopened.getSnapshot()).toMatchObject({petPending:null,petUnconfirmed:null,petOutcome:{actionId:1,
     receipt:{actionId:1,kind:'pet-action'}}});
-  expect(f.player.pets?.owned[0].speciesId).toBe('wolf');
+  expect(recoveredPlayer.pets?.owned[0].speciesId).toBe('wolf');
 });
 
 

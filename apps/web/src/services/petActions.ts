@@ -8,7 +8,7 @@ export type PetActionOutcome =
 export interface UnconfirmedPetAction {
   action: PetAction;
   baseVersion: number;
-  observedVersion: number;
+  observedVersion: number | null;
   requestId?: string;
 }
 
