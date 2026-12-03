@@ -1,7 +1,5 @@
 import { executePetAction, type PetAction } from '@xianxia/shared';
 
-export { createPetAction as buildPetAction } from '@xianxia/shared';
-
 export type PetReceipt = NonNullable<ReturnType<typeof executePetAction>['detail']>;
 export interface PetActionOutcome {
   actionId: number;
@@ -10,10 +8,20 @@ export interface PetActionOutcome {
   reason?: string;
 }
 
+const natural = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+const itemCounts = (value: unknown) => value !== null && typeof value === 'object' && !Array.isArray(value)
+  && Object.values(value).every(natural);
+
 export function matchPetReceipt(action: PetAction, value: unknown): PetReceipt | undefined {
   const receipt = value as Partial<PetReceipt> | undefined;
+  const maxCount = action.command.type === 'train' || action.command.type === 'absorb' ? action.command.quantity : 1;
   if (receipt?.kind === 'pet-action' && receipt.actionId === action.actionId &&
-    receipt.priceVersion === action.priceVersion && receipt.command === action.command.type &&
-    Number.isSafeInteger(receipt.count) && receipt.count! > 0)
+    receipt.priceVersion === action.priceVersion && receipt.command === action.command.type && receipt.petQuote === action.petQuote &&
+    natural(receipt.count) && receipt.count! > 0 && receipt.count! <= maxCount &&
+    receipt.cost && natural(receipt.cost.qi) && natural(receipt.cost.stones) && itemCounts(receipt.cost.items) &&
+    itemCounts(receipt.grant) && Array.isArray(receipt.claimIds) &&
+    receipt.claimIds.every(id => typeof id === 'string') &&
+    (receipt.stopReason === null || typeof receipt.stopReason === 'string') &&
+    (receipt.activePetId === null || (natural(receipt.activePetId) && receipt.activePetId! > 0)))
     return receipt as PetReceipt;
 }

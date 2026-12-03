@@ -383,8 +383,10 @@ export function getPetOffer(state: PlayerState, command: PetCommand, context: Co
 }
 
 export function queryPetOffer(state: PlayerState, command: PetCommand, context: Context = {}) {
-  const {next: _, ...offer} = getPetOffer(state, command, context);
-  return {...offer, nextActionId: (state.pets?.actionSerial ?? 0) + 1, priceVersion: PET_PRICE_VERSION};
+  const normalizedCommand = petActionSchema.shape.command.parse(command);
+  const calculation = getPetOffer(state, normalizedCommand, context);
+  const {next: _, ...offer} = calculation;
+  return {...offer, action: actionForOffer(state, normalizedCommand, calculation)};
 }
 
 function quoteSignature(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>) {
@@ -395,11 +397,12 @@ function quoteSignature(state: PlayerState, command: PetCommand, offer: ReturnTy
     offer.cost, offer.preview?.pet, offer.grant]);
 }
 
-export function createPetAction(state: PlayerState, command: PetCommand): PetAction {
-  const parsed = petActionSchema.shape.command.parse(command);
-  const offer = getPetOffer(state, parsed);
+function actionForOffer(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>): PetAction {
   return {kind:'pet', actionId:(state.pets?.actionSerial ?? 0) + 1, priceVersion: PET_PRICE_VERSION,
-    petQuote: quoteSignature(state, parsed, offer), command: parsed};
+    petQuote: quoteSignature(state, command, offer), command};
+}
+export function createPetAction(state: PlayerState, command: PetCommand): PetAction {
+  return queryPetOffer(state, command).action;
 }
 
 export function executePetAction(state: PlayerState, action: PetAction, context: Context = {}, seed?: BattleSeed) {
@@ -434,7 +437,7 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
   if (action.command.type === 'migrate') claims.push('migration:pet-v2');
   return {ok: true as const, nextState: {...next, pets}, reason: undefined,
     detail: {kind: 'pet-action' as const, actionId: action.actionId, priceVersion: PET_PRICE_VERSION,
-      command: action.command.type, count: offer.count, stopReason: offer.stopReason,
+      command: action.command.type, petQuote: action.petQuote, count: offer.count, stopReason: offer.stopReason,
       cost: offer.cost, grant: offer.grant, claimIds: claims, activePetId: pets.activePetId, result: offer.preview,
       ...(report ? {report, staminaSpent: 1} : {})}};
 }
@@ -451,7 +454,11 @@ export function getPetYard(state: PlayerState) {
     pendingHuntWins: pets.pendingHuntWins, pendingMilestones: (['join', 'foundation', 'jindan', 'yuanying'] as const)
       .filter(id => !pets.claims.includes(id) && (id === 'join' ? everJoined(current) : index >= petRealmIndex(id))),
     legacy: pets.legacy ?? (current.petSystemVersion === undefined ? legacyPetArchive(current) : undefined),
-    species: PET_SPECIES.map((speciesId, i) => ({...petForm(speciesId, 1), unlocked: index >= (i < 3 ? 0 : 1)})),
+    species: PET_SPECIES.map((speciesId, i) => {
+      const realmEligible = index >= (i < 3 ? 0 : 1);
+      return {...petForm(speciesId, 1), realmEligible,
+        unlocked: realmEligible && (everJoined(current) || pets.claims.includes('join'))};
+    }),
     owned: pets.owned.map(pet => ({pet, realmId: petRealm(pet), form: petForm(pet.speciesId, pet.bloodStage),
       panel: getPetPanel(pet), sources: getPetAttributeSources(pet), aura: getPetAura(pet), progress: petNode(pet),
       canActivate: {king: hasPetPotential(current, pet, 'king'), emperor: hasPetPotential(current, pet, 'emperor')}})),

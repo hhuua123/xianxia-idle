@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createPlayerCombatUnit, createInitialPlayerState, createDummyCombatUnit, getPetBattleInput, getPetPanel,
-  computeCombatStatsWithBreakdown, freshPets, PET_SPECIES, runBattle, SKILL_CONFIG, type PetInstance, type CombatUnit } from '../index';
+  computeCombatStatsWithBreakdown, migrateCultivationV3, migrateCultivationRulesV2, migrateQiEconomyV1, freshPets, PET_SPECIES, runBattle, SKILL_CONFIG, type PetInstance, type CombatUnit } from '../index';
 import { BattlePet } from '../engine/petBattle';
 
 const seed = {keyLow:9,keyHigh:994};
@@ -142,4 +142,44 @@ it('内视来源与战斗使用同一光环前后值，物种面板不吃主人�
   expect(display.stats.attack).toBe(battle.stats.attack);
   expect(display.steps.some(step => step.kind === 'pet')).toBe(true);
   expect(battle.activePet?.stats).toEqual(getPetPanel(pet));
+});
+
+it('皇级与灵根百分比以同一个含旧道藏的固定值为基数', () => {
+  const state = migrateQiEconomyV1(migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(),0),1),2);
+  state.realm.realmId = 'jindan';
+  state.legacyCodexGrants = {manual_breath:{attack:0.2, health:2}};
+  state.spiritRoots.stages.metal = state.spiritRoots.stages.wood = 1;
+  for (const [species, key] of [['wolf','attack'],['ape','health']] as const) {
+    const pet = {...makePet(species),bloodStage:3,king:true,emperor:true} as const;
+    state.pets = {...freshPets(), owned:[pet],activePetId:1,nextPetId:2};
+    const {steps} = computeCombatStatsWithBreakdown(state,key);
+    const codex = steps.find(step => step.kind === 'codex')!;
+    const root = steps.find(step => step.kind === 'root')!;
+    const aura = steps.find(step => step.kind === 'pet')!;
+    expect(aura.raw).toBe(root.raw);
+    expect(aura.raw).toBe(codex.after);
+    expect(aura.after-aura.before).toBeCloseTo(codex.after * 0.03,10);
+  }
+});
+
+it.each(['shield','defense','armorBreak'] as const)('主人动作全部收尾后助攻，不继承已到期的 %s', buff => {
+  const [player,target] = pair();
+  player.stats.speed = 30;
+  activate(player,'wolf');
+  player.activePet!.stats.attack = 100;
+  if (buff === 'armorBreak') target.stats.physicalResist = 100;
+  const battle = runBattle(player,target,{keyLow:1,keyHigh:994},[{
+    id:'one-opportunity',
+    onBeforeSkillCast(ctx, actor) {
+      if (actor.id === 'player' && ctx.turn === 2) {
+        const enemy = ctx.enemy;
+        enemy.buffs.push({id:buff,remainingTurns:1,appliedTurn:1});
+        if (buff === 'shield') enemy.shield = 300;
+      }
+    },
+  }]);
+  const strike = battle.logs.find(log => log.round === 2 && log.origin === 'companion' &&
+    log.actor === 'player' && log.skillName === '青狼')!;
+  expect(strike.text).toContain(`受创 ${buff === 'armorBreak' ? 55 : 110}`);
+  expect(strike.enemy.buffs.some(row => row.id === buff)).toBe(false);
 });

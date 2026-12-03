@@ -199,3 +199,21 @@ describe('灵兽 V2.1 事务', () => {
     }
   });
 });
+
+it('坏档归档和同时携带两套伙伴严格拒绝；物种解锁与真实入宗条件同源', () => {
+  const initial = g.createInitialPlayerState();
+  initial.realm.realmId = 'qi';
+  expect(g.getPetYard(initial).species[0]).toMatchObject({realmEligible:true,unlocked:false});
+  expect(g.queryPetOffer(initial,{type:'exchangePet',speciesId:'wolf'}).plan.missing)
+    .toContain('pet_join_sect_required');
+  const joined = g.joinSect(initial,'qingyun').nextState;
+  expect(g.getPetYard(joined).species[0].unlocked).toBe(true);
+  const invalidArchive = structuredClone(initial);
+  Object.assign(invalidArchive.pets!,{legacy:{}});
+  expect(g.validPetSave(invalidArchive)).toBe(false);
+  expect(() => g.prepareCloudPlayerSave(invalidArchive)).toThrow();
+  const invalidLive = structuredClone(initial);
+  invalidLive.companions = {activeIds:['white_beast'],owned:[{id:'white_beast',level:1,experience:0,friendship:0}]};
+  expect(g.validPetSave(invalidLive)).toBe(false);
+  expect(g.createPlayerCombatUnit(invalidLive).companions).toBeUndefined();
+});

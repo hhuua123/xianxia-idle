@@ -446,6 +446,8 @@ export function runBattle(
         );
       }
       if (landed) gongfa?.afterDamage(actor, target, hpDamage, damageEvent);
+      if (armorBreakAtAttack) tickBuffs(target, (b) => b === armorBreakAtAttack);
+      finishAction(actor, buffsAtStart);
       if (actor.health > 0 && target.health > 0 && rawBeforeTargetMitigationByType)
         targetPet?.receiveEnemyAction(rawBeforeTargetMitigationByType,
           (name, text) => log(target.id, name, text, 'companion', undefined, 'companion'));
@@ -467,8 +469,6 @@ export function runBattle(
         },
         (damage, name, critical) => { damageEvent(actor, target, damage, name, critical, 'companion'); },
         (name, text) => log(actor.id, name, text, 'companion', undefined, 'companion'));
-      if (armorBreakAtAttack) tickBuffs(target, (b) => b === armorBreakAtAttack);
-      finishAction(actor, buffsAtStart);
     }
     // 助战在完整回合末触发，不占用出战槽，也不会复活已倒下的主人。
     for (const owner of order) {

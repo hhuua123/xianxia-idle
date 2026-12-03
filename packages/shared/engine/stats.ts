@@ -100,22 +100,23 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
     add('artifact', 'natalArtifact', CRAFTING_CONFIG.artifact.statsPerLevel, state.natalArtifact.level);
   const activePet = includePet ? getActivePet(state) : undefined;
   const aura = getPetAura(activePet);
-  const fixedPetBasis = aura?.percent ? result[aura.stat] : 0;
   let originPercent: { id: string; stat: CombatStatId; pp: number } | undefined;
   if (v1) {
     for (const [id, grant] of Object.entries(state.legacyCodexGrants ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
       add('codex', id, grant, 1);
     const id = state.skills.originSkillId;
     const percent = id && canEquipGongfa(state, id, 'origin') && getLearnedGongfa(state, id)?.row.originPercent;
-    if (id && percent && state.qiEconomyRulesVersion) originPercent = { id, ...percent };
-    else if (id && percent) {
-      const before = result[percent.stat], factor = 1 + percent.pp / 100;
-      result[percent.stat] *= factor;
-      record?.(percent.stat, { kind: 'origin', sourceId: id, operation: 'multiply', raw: percent.pp,
-        factor, before, after: result[percent.stat] });
-    }
+    if (id && percent) originPercent = { id, ...percent };
   } else {
     add('codex', 'daoCodex', CRAFTING_CONFIG.codexBonusPerSkill, state.daoCodex.length);
+  }
+  const fixedPetBasis = aura?.percent ? result[aura.stat] : 0;
+  if (originPercent && !state.qiEconomyRulesVersion) {
+    const {id, stat, pp} = originPercent;
+    const before = result[stat], factor = 1 + pp / 100;
+    result[stat] *= factor;
+    record?.(stat, { kind: 'origin', sourceId: id, operation: 'multiply', raw: pp,
+      factor, before, after: result[stat] });
   }
   if (state.qiEconomyRulesVersion) {
     for (const element of Object.keys(QI_ECONOMY.rootAttributes) as (keyof typeof QI_ECONOMY.rootAttributes)[]) {

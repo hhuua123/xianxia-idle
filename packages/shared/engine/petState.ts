@@ -1,7 +1,7 @@
 import type { PlayerState } from '../types/player';
 import { PET_APTITUDES, PET_REALMS, PET_SPECIES, type PetCollection, type PetInstance, type PetLegacyArchive } from '../types/pet';
 import { PET_CONFIG, PET_SYSTEM_VERSION, petCapacity, petNode, petRealmIndex } from './petConfig';
-import { CRAFTING_CONFIG } from './craftingConfig';
+import { CRAFTING_CONFIG, getCompanionDef, levelFromExperience } from './craftingConfig';
 
 export const freshPets = (): PetCollection => ({
   owned: [], nextPetId: 1, activePetId: null, pendingStarter: null, codex: [], claims: [],
@@ -29,6 +29,12 @@ export function copyPetCollection(pets: PetCollection): PetCollection {
 export const isLegacyPetContract = (itemId: string) =>
   CRAFTING_CONFIG.companions.some((entry) => entry.contractItemId === itemId);
 
+const safe = (n: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): n is number =>
+  typeof n === 'number' && Number.isSafeInteger(n) && n >= min && n <= max;
+
+const essenceCompensation = (owned: PetLegacyArchive['companions']['owned']) =>
+  owned.reduce((sum, pet) => sum + pet.level + Math.floor(pet.friendship / 5), 0);
+
 export function legacyPetArchive(state: PlayerState): PetLegacyArchive {
   return {
     companions: {
@@ -38,8 +44,7 @@ export function legacyPetArchive(state: PlayerState): PetLegacyArchive {
     contracts: state.inventory.filter(item => isLegacyPetContract(item.itemId))
       .map(({instanceId, itemId, quantity, locked}) => ({instanceId, itemId, quantity, locked})),
     // Preserve paid progress without minting spendable qi or duplicating the unused contracts.
-    compensationEssence: state.companions.owned.reduce((sum, pet) =>
-      sum + pet.level + Math.floor(pet.friendship / 5), 0),
+    compensationEssence: essenceCompensation(state.companions.owned),
   };
 }
 
@@ -81,12 +86,40 @@ export function normalizePets(state: PlayerState, allowAutoMigration = true): Pl
   return {...state, pets: {...pets, owned, rewardEligible, day}};
 }
 
+function validLegacyArchive(archive: PetLegacyArchive | undefined): boolean {
+  if (archive === undefined) return true;
+  const companions = archive?.companions;
+  const contracts = archive?.contracts;
+  if (!Array.isArray(companions?.owned) || !Array.isArray(companions.activeIds) ||
+      !Array.isArray(contracts) || companions.owned.length > CRAFTING_CONFIG.companions.length ||
+      new Set(companions.owned.map(pet => pet.id)).size !== companions.owned.length ||
+      companions.activeIds.length > 2 || new Set(companions.activeIds).size !== companions.activeIds.length ||
+      !companions.activeIds.every(id => companions.owned.some(pet => pet.id === id)) ||
+      contracts.length > 500 || new Set(contracts.map(item => item.instanceId)).size !== contracts.length)
+    return false;
+  return companions.owned.every(pet => getCompanionDef(pet.id) && safe(pet.experience) &&
+    pet.level === levelFromExperience(pet.experience, CRAFTING_CONFIG.companionExperienceThresholds) &&
+    safe(pet.friendship, 0, CRAFTING_CONFIG.friendshipMax)) &&
+    contracts.every(item => safe(item.instanceId, 1) && safe(item.quantity, 1) &&
+      typeof item.locked === 'boolean' && isLegacyPetContract(item.itemId)) &&
+    archive.compensationEssence === essenceCompensation(companions.owned);
+}
+
 export function validPetSave(state: PlayerState): boolean {
-  const safe = (n: number, min = 0, max = Number.MAX_SAFE_INTEGER) =>
-    Number.isSafeInteger(n) && n >= min && n <= max;
+  try {
+    return validatePetSave(state);
+  } catch {
+    return false;
+  }
+}
+
+function validatePetSave(state: PlayerState): boolean {
   const pets = state.pets;
   if (state.petSystemVersion === undefined) return pets === undefined;
   if (state.petSystemVersion !== PET_SYSTEM_VERSION || !pets || !Array.isArray(pets.owned) ||
+      !Array.isArray(state.companions.owned) || state.companions.owned.length !== 0 ||
+      !Array.isArray(state.companions.activeIds) || state.companions.activeIds.length !== 0 ||
+      !validLegacyArchive(pets.legacy) ||
       pets.owned.length > petCapacity(state.realm.realmId) || !safe(pets.nextPetId, 1) || !safe(pets.actionSerial) ||
       new Set(pets.owned.map(p => p.petId)).size !== pets.owned.length ||
       (pets.activePetId !== null && !pets.owned.some(p => p.petId === pets.activePetId)) ||

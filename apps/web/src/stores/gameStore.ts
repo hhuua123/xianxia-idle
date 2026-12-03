@@ -1,5 +1,5 @@
-import { executePetAction, queryPetOffer, type PetCommand } from '@xianxia/shared';
-import { buildPetAction, type PetReceipt } from '../services/petActions';
+import { executePetAction, queryPetOffer, type PetAction, type PetCommand } from '@xianxia/shared';
+import type { PetReceipt } from '../services/petActions';
 import { formatEncounterReceipt } from '../lib/encounterPresentation';
 import { formatGameNumber } from '../utils/formatNumber';
 import {
@@ -480,7 +480,7 @@ interface GameStore {
   debugNextCycle: () => LocalResult<string | null | undefined>;
   debugTrialRealm: (realm: 'jindan' | 'yuanying') => LocalResult<string | null | undefined>;
 
-  petAction: (command: PetCommand) => {ok: boolean; message: string; pending?: boolean; receipt?: PetReceipt};
+  petAction: (intent: PetCommand | PetAction) => {ok: boolean; message: string; pending?: boolean; receipt?: PetReceipt};
   growthAction: (command: GrowthCommand) => GrowthFeedback;
   debugGrowthStart: () => LocalResult<string | null | undefined>;
   mapAction: (command: MapCommand) => MapFeedback;
@@ -803,16 +803,24 @@ export const useGameStore = create<GameStore>()(
         if (Number.isSafeInteger(coins)) p.resources.spiritStone = coins;
         return get().saveLocal({ player: p });
       },
-      petAction: (command) => {
+      petAction: (intent) => {
         if (!syncClient.isOnline()) get().advanceClock(Date.now());
         const player = get().player;
+        const action = 'kind' in intent ? intent : null;
+        const command = 'kind' in intent ? intent.command : intent;
+        if (!action && !['starter', 'claimPending', 'active', 'lock', 'claimPotential',
+          'claimSect', 'claimHunts', 'hunt', 'claimMilestone'].includes(command.type))
+          return {ok: false, message: 'pet_confirmation_required'};
         const offer = queryPetOffer(player, command);
+        if (action && (action.actionId !== offer.action.actionId ||
+            action.priceVersion !== offer.action.priceVersion || action.petQuote !== offer.action.petQuote))
+          return {ok: false, message: 'stale_pet_quote'};
         if (!offer.count) return {ok: false, message: offer.stopReason ?? 'invalid_pet_action'};
-        const action = buildPetAction(player, command);
-        const online = syncClient.queue(action);
+        const submitted = action ?? offer.action;
+        const online = syncClient.queue(submitted);
         if (online) return online;
-        const result = executePetAction(player, action, {}, {
-          keyLow: DEV_KEY_LOW, keyHigh: (DEV_KEY_HIGH ^ action.actionId) >>> 0,
+        const result = executePetAction(player, submitted, {}, {
+          keyLow: DEV_KEY_LOW, keyHigh: (DEV_KEY_HIGH ^ submitted.actionId) >>> 0,
         });
         if (!result.ok) return {ok: false, message: result.reason};
         return commitFeedback(get().saveLocal({player: result.nextState,

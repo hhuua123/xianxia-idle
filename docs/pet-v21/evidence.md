@@ -46,7 +46,11 @@
 |16|2|4|1|
 |17|2|0|2|
 
-补充边界：本路线出战默认无宠，固定种子成功取得巡猎日常。该路线中灵池提取尝试均无实际转入，逐日原始账本仍分别记主池、储备、恢复和溢失。玩家手动提取、主线实测到境节奏及不同在线频次还需联合 Web 最终审核。
+补充边界：本路线出战默认无宠，固定种子成功取得巡猎日常。该路线中灵池提取尝试均无实际转入，逐日原始账本仍分别记主池、储备、恢复和溢失。玩家手动提取以及不同在线频次还需联合 Web 最终审核。
+
+## 当前真实修为路径边界
+
+另从全新人物执行修为 V1.2 四次教学确认与三次正式大境界渡劫，正式渡劫以首次成功的固定校验种子（roll=0）对齐旧标定。真实共享引擎在累计 1,440 秒入练气，72,315 秒入筑基，274,955 秒入金丹，1,059,345 秒入元婴，1,297,440 秒到元婴中期。约 15 日又 24 分钟。当前仓库冻结七类辅助来源，因此无法把十日假设账本当作全新角色 7–10 日通关证据；本次未改变修为曲线和收益门禁。
 
 ## 重跑
 
@@ -57,6 +61,7 @@ pnpm build:web
 pnpm --filter server build
 (cd apps/server && node --import tsx ../../scripts/pet-v21-evidence.ts economy) > pet-economy.json
 (cd apps/server && node --import tsx ../../scripts/pet-v21-evidence.ts combat) > pet-battle-matrix.json
+(cd apps/server && node --import tsx ../../scripts/pet-v21-evidence.ts natural) > pet-natural.json
 ```
 
 脚本输出为开发证据，未加入运行时产物。

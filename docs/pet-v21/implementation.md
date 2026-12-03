@@ -8,7 +8,7 @@
 | --- | --- |
 | 灵兽苑总览 | `getPetYard(player)` 返回真实只读展示数据。使用 `petId` 作为行键，`speciesId:bloodStage` 作为图鉴键。各阶头像路径由 `form.main`、`form.thumb` 提供，路径需经过 Web 资源基 URL 工具。 |
 | 养成与事务预览 | `queryPetOffer(player, command)` 返回 `plan.missing`、单次费用、主池余额与容量、所需阵法等级、可用物品数量，以及整批可完成次数、停因、合计费用和最终成长预演。物品余量按未锁定栈计。 |
-| 提交与回执 | `useGameStore.getState().petAction(command)`。单机返回持久化后的 `receipt`。联机返回 `pending`，订阅 `syncClient.getSnapshot().petPending/petOutcome`。只有匹配 `actionId` 与 `priceVersion` 且 `petOutcome.receipt` 有效时才展示结果。请求失败时可按现有同步重试流程恢复；权威拒绝后重新预览。 |
+| 提交与回执 | `useGameStore.getState().petAction(offer.action)`。保留玩家确认时所见报价，仅无确认的一键动作直接传 command。单机返回持久化后的 `receipt`。联机返回 `pending`，订阅 `syncClient.getSnapshot().petPending/petOutcome`。只有匹配 `actionId` 与 `priceVersion` 且规范化原报价与完整回执字段相符时才展示结果。请求失败时可按现有同步重试流程恢复；权威拒绝后重新预览。 |
 | 内视 | 沿用 `computeCombatStatsWithBreakdown`，新增 `kind: 'pet'` 的实际光环来源。 |
 | 西市、宗门、地图 | 同一组灵兽动作，无需创建平行接口。宗门领取、免费领养、境界补领、野外狩猎、易购短缺分别由相应命令提供。 |
 | 开发预览 | `createPetDevExample()` 位于 Web service，显式调用后返回未持久化样例。它具有合法领养、出战、兽元丹库存和可支付一轮的灵气。严禁把它写入玩家存档或同步。 |
@@ -20,7 +20,7 @@ const command = {type: 'train', petId: 1, quantity: 4} as const;
 const yard = getPetYard(player);
 const offer = queryPetOffer(player, command);
 // 用 offer 进行确认，条件变化时重新报价。
-const result = useGameStore.getState().petAction(command);
+const result = useGameStore.getState().petAction(offer.action);
 ```
 
 ## 命令、权限和失败原因

@@ -45,3 +45,29 @@ it('权威战斗回执携带首胜但拒绝伪造时间、战报、星级及过�
   expect((await f.db.getSave(f.userId)).state.pets!.pendingHuntWins).toBe(1);
   expect(f.db.logs).toHaveLength(1);
 });
+
+it('已拥有旧伙伴的权威存档保留历史快照，只能补偿迁入一次', async () => {
+  const f = await setup();
+  const record = await f.db.getSave(f.userId);
+  const {pets: _, petSystemVersion: __, ...legacy} = record.state;
+  legacy.realm.realmId = 'foundation';
+  legacy.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
+  legacy.companions = {
+    owned: ['white_beast','jade_fox','stone_puppet','cloud_crane'].map(id=>({id,level:1,experience:0,friendship:5})),
+    activeIds: ['white_beast','jade_fox'],
+  };
+  f.db.saves.set(f.userId,{...record,state:legacy});
+  const oldBattle = g.createPlayerCombatUnit(legacy);
+  expect(oldBattle.companions).toHaveLength(2);
+  const action = g.createPetAction(legacy,{type:'migrate'});
+  const committed = await f.service.sync(f.userId,request(1,action));
+  expect(committed).toMatchObject({status:200,body:{version:2,actionResults:[{claimIds:['migration:pet-v2']}] }});
+  const migrated = (await f.db.getSave(f.userId)).state;
+  expect(g.validPlayerSaveState(migrated)).toBe(true);
+  expect(migrated.pets!.legacy?.companions).toEqual(legacy.companions);
+  expect(g.countUnlockedItem(migrated,'pet_essence')).toBe(8);
+  expect(g.createPlayerCombatUnit(migrated).companions).toBeUndefined();
+  const duplicate = g.createPetAction(migrated,{type:'migrate'});
+  expect((await f.service.sync(f.userId,request(2,duplicate))).status).toBe(409);
+  expect((await f.db.getSave(f.userId)).state).toEqual(migrated);
+});

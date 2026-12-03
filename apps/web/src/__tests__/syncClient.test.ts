@@ -1,3 +1,4 @@
+import { matchPetReceipt } from '../services/petActions';
 import { it, expect } from 'vitest';
 import { SyncClient, SESSION_KEY, SYNC_QUARANTINE_PREFIX } from '../services/syncClient';
 import {
@@ -533,6 +534,8 @@ it('在线灵兽失败保留请求及版本，权威匹配回执前不显示已�
   const action = createPetAction(f.player,{type:'starter',speciesId:'wolf'});
   const committed = executePetAction(f.player, action);
   expect(committed.ok).toBe(true);
+  expect(matchPetReceipt(action,{...committed.detail,petQuote:'different'})).toBeUndefined();
+  expect(matchPetReceipt(action,{...committed.detail,cost:undefined})).toBeUndefined();
   f.setMode('offline');
   expect(f.client.queue(action)).toMatchObject({pending:true});
   await f.client.syncNow();

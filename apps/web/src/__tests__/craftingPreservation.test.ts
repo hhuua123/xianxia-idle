@@ -5,6 +5,7 @@ import {
   addItem,
   joinSect,
   equipGear,
+  queryPetOffer,
   CRAFTING_CONFIG,
   validLoadoutState,
   computeCombatStats,
@@ -121,8 +122,11 @@ it('调试器开局后强化、换装、提纯、灵兽和温养关键操作即�
   const contract = s().player.inventory.find((i) => i.itemId === 'gift_beast')!;
   expect(s().growthAction({ type: 'contract', instanceId: contract.instanceId }).ok).toBe(false);
   expect(s().petAction({type:'starter', speciesId:'ape'}).receipt?.count).toBe(1);
-  expect(s().petAction({type:'exchangeFeed', realmId:'qi', quantity:1}).ok).toBe(true);
-  expect(s().petAction({type:'train', petId:1, quantity:1}).receipt?.cost.qi).toBe(540);
+  const exchange = queryPetOffer(s().player, {type:'exchangeFeed', realmId:'qi', quantity:1});
+  expect(s().petAction(exchange.action).ok).toBe(true);
+  const train = queryPetOffer(s().player,{type:'train', petId:1, quantity:1});
+  expect(s().petAction({...train.action,petQuote:'invalid'})).toMatchObject({ok:false,message:'stale_pet_quote'});
+  expect(s().petAction(train.action).receipt?.cost.qi).toBe(540);
   expect(s().petAction({type:'active', petId:1}).ok).toBe(true);
   expect(s().growthAction({ type: 'artifact', instanceIds: [], iron: 50 }).ok).toBe(true);
   const before = s().player;

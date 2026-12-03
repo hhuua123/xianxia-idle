@@ -249,7 +249,27 @@ function combatReport() {
   return result;
 }
 
+function naturalProgression() {
+  let p = settle(g.testSpiritRoots(base(),17,39));
+  let elapsedSec = 0;
+  const milestones = [];
+  for (const seconds of [60,240,420,720,70875,202640,784390,238095]) {
+    p = g.applyCultivationTime(p, seconds * 1000).nextState;
+    elapsedSec += seconds;
+    const status = g.getBreakthroughStatus(p);
+    if (seconds !== 238095) {
+      if (!status.ready) throw new Error('Natural progression did not hit expected gate');
+      p = settle(status.kind === 'mid-stage'
+        ? g.attemptMidStageBreakthrough(p) : g.attemptRealmBreakthrough(p,{authoritativeRoll:0}));
+    }
+    milestones.push({elapsedSec, realmId:p.realm.realmId, period:p.realm.periodIndex,
+      layer:p.realm.layer, remaining:p.realm.cultivationMicro, ledger:p.cultivationV3?.ledger});
+  }
+  return milestones;
+}
+
 const mode = process.argv[2];
 if (mode === 'combat') console.log(JSON.stringify({price,seedKeyHigh:8001, matrix:combatReport()}));
 else if (mode === 'economy') console.log(JSON.stringify({price,pricing:g.PET_CONFIG.stonePricing, days:routeReport()},null,2));
-else throw new Error('Use combat or economy');
+else if (mode === 'natural') console.log(JSON.stringify({price,milestones:naturalProgression()},null,2));
+else throw new Error('Use combat, economy or natural');
