@@ -35,6 +35,22 @@ const safe = (n: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): n is number =
 const essenceCompensation = (owned: PetLegacyArchive['companions']['owned']) =>
   owned.reduce((sum, pet) => sum + pet.level + Math.floor(pet.friendship / 5), 0);
 
+export function getLegacyPetContractAvailability(state: PlayerState, itemId: string) {
+  if (!isLegacyPetContract(itemId)) return 'not-legacy' as const;
+  return state.petSystemVersion === PET_SYSTEM_VERSION ? 'historical-only' as const : 'legacy-usable' as const;
+}
+
+export function getLegacyPetAccess(state: PlayerState) {
+  if (state.petSystemVersion === PET_SYSTEM_VERSION) {
+    const archive = state.pets?.legacy;
+    if (!archive || (!archive.companions.owned.length && !archive.contracts.length)) return null;
+    return {mode: 'archive' as const, data: copyPetCollection(state.pets!).legacy!, activeSlots: 0};
+  }
+  if (!state.companions.owned.length) return null;
+  return {mode: 'active' as const, data: legacyPetArchive(state),
+    activeSlots: CRAFTING_CONFIG.companionCapacity[state.realm.realmId]};
+}
+
 export function legacyPetArchive(state: PlayerState): PetLegacyArchive {
   return {
     companions: {

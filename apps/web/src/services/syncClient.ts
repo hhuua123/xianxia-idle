@@ -1,4 +1,4 @@
-import { matchPetReceipt, type PetActionOutcome } from './petActions';
+import { matchPetReceipt, type PetActionOutcome, type UnconfirmedPetAction } from './petActions';
 import type { PetAction } from '@xianxia/shared';
 import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
@@ -8,6 +8,7 @@ import {
   ATTRIBUTE_RULES_VERSION,
   SKILL_SYSTEM_VERSION,
   validLoadoutState,
+  validPetSave,
   CULTIVATION_NUMERIC_VERSION,
   CULTIVATION_RULES_VERSION,
   migrateNumericState,
@@ -38,6 +39,8 @@ export interface Session {
   pendingQueueId?: string;
   lastOrdinaryCommit?: { baseVersion: number; version: number; stamp: string };
   qiRequestId?: string;
+  /** A successful HTTP response was received without a verifiable pet receipt. */
+  petReceiptVersion?: number;
   qiSpiritConfirmation?: {requestId: string; quote: string; expectation: SpiritExpectation};
   qiQuoteRefreshNeeded?: boolean;
   state: PlayerState | null;
@@ -68,6 +71,7 @@ export interface SyncView {
   artifactFeedOutcome: ArtifactFeedOutcome | null;
   petPending: PetAction | null;
   petOutcome: PetActionOutcome | null;
+  petUnconfirmed: UnconfirmedPetAction | null;
   spiritPending: SpiritAction | null;
   spiritOutcome: SpiritOutcome | null;
   qiActionPending: boolean;
@@ -112,11 +116,12 @@ const REVIEW_QUEUE = '云端进度已更新，未核对的操作已备份，请�
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export const SYNC_QUARANTINE_PREFIX = `${SESSION_KEY}-quarantine`;
 class AttributeRulesMismatch extends Error {}
+const PET_RECEIPT_UNCONFIRMED = '灵兽操作的扣费与结果仍待核对，原请求已保留。请同步核对，避免重新购买。';
 const UPDATE_MESSAGE = '需要更新客户端后才能继续修行';
 
 function decodeSyncState(state: PlayerState) {
   const numeric = migrateNumericState(state);
-  if (!validNumericState(numeric) || !validQiEconomyState(numeric)) throw new Error('存档数值格式不受支持，原记录已保留');
+  if (!validNumericState(numeric) || !validQiEconomyState(numeric) || !validPetSave(numeric)) throw new Error('存档数值格式不受支持，原记录已保留');
   return migrateCommerceState(migrateSectDuty(migrateMapProgress(numeric)));
 }
 export class SyncClient {
@@ -149,6 +154,7 @@ export class SyncClient {
     artifactFeedOutcome: null,
     petPending: null,
     petOutcome: null,
+    petUnconfirmed: null,
     spiritPending: null,
     qiActionPending: false,
     qiQuoteRefreshNeeded: false,
@@ -225,6 +231,8 @@ export class SyncClient {
       : this.clock();
   private notify(patch: Partial<SyncView> = {}) {
     const pendingFeed = this.session?.pendingActions.find(isArtifactAction);
+    const session = this.session;
+    const petPending = session?.pendingActions.find(action => action.kind === 'pet') ?? null;
     this.view = {
       ...this.view,
       online: !!this.session,
@@ -242,7 +250,10 @@ export class SyncClient {
         : null,
       qiActionPending: this.session?.pendingActions.some(hasQiActionQuote) ?? false,
       qiQuoteRefreshNeeded: this.session?.qiQuoteRefreshNeeded === true,
-      petPending: this.session?.pendingActions.find((action) => action.kind === 'pet') ?? null,
+      petPending,
+      petUnconfirmed: session && petPending && session.petReceiptVersion !== undefined
+        ? {action: petPending, baseVersion: session.version, observedVersion: session.petReceiptVersion,
+          requestId: session.qiRequestId} : null,
       spiritPending: this.session?.pendingActions.find(isSpiritAction) ?? null,
       ...(this.view.generation === this.generation ? {} : {
         equipmentSaleOutcome: null, artifactFeedOutcome: null, petOutcome: null, spiritOutcome: null, qiActionNotice: '',
@@ -276,9 +287,9 @@ export class SyncClient {
       receipt.stamp === queueStamp(session));
     if (unverified) this.quarantine(session, attemptedActions);
     const {version, state, pendingActions, pendingQueueId, lastOrdinaryCommit,
-      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded} = current;
+      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion} = current;
     Object.assign(session, {version, state, pendingActions, pendingQueueId, lastOrdinaryCommit,
-      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded});
+      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion});
     return unverified ? 'review' : 'updated';
   }
   private persistSyncResult(next: Session, baseVersion: number, sentStamp: string, recoveredPrefix = false) {
@@ -330,7 +341,7 @@ export class SyncClient {
   }
 
   private isolateLegacyQueue(session: Session) {
-    if (!this.hasLegacyRules(session)) return false;
+    if (!this.hasLegacyRules(session) || session.petReceiptVersion !== undefined) return false;
     const marker = {
       clientAttributeRulesVersion: session.clientAttributeRulesVersion,
       clientQiEconomyRulesVersion: session.clientQiEconomyRulesVersion,
@@ -402,6 +413,8 @@ export class SyncClient {
         s.pendingActions.length > 100 ||
         (s.pendingQueueId !== undefined && !qiRequestIdSchema.safeParse(s.pendingQueueId).success) ||
         (s.qiRequestId !== undefined && !qiRequestIdSchema.safeParse(s.qiRequestId).success) ||
+        (s.petReceiptVersion !== undefined && (!Number.isSafeInteger(s.petReceiptVersion) ||
+          s.petReceiptVersion <= s.version || !s.pendingActions.some(action => action.kind === 'pet'))) ||
         (s.qiQuoteRefreshNeeded !== undefined && typeof s.qiQuoteRefreshNeeded !== 'boolean') ||
         (s.needsReauth !== undefined && typeof s.needsReauth !== 'boolean') ||
         (s.needsUpdate !== undefined && typeof s.needsUpdate !== 'boolean') ||
@@ -474,6 +487,7 @@ export class SyncClient {
         pendingQueueId: sameAccount?.pendingQueueId,
         lastOrdinaryCommit: sameAccount?.lastOrdinaryCommit,
         qiRequestId: sameAccount?.qiRequestId,
+        petReceiptVersion: sameAccount?.petReceiptVersion,
         qiSpiritConfirmation: sameAccount?.qiSpiritConfirmation,
         qiQuoteRefreshNeeded: sameAccount?.qiQuoteRefreshNeeded,
         clientQiEconomyRulesVersion: sameAccount?.clientQiEconomyRulesVersion,
@@ -548,6 +562,7 @@ export class SyncClient {
     if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
     if (this.session.needsUpdate) return {ok:false,message:UPDATE_MESSAGE};
+    if (this.session.petReceiptVersion !== undefined) return {ok:false,message:PET_RECEIPT_UNCONFIRMED};
     if (!this.view.authenticated) return { ok: false, message: '请先恢复登录与权威存档' };
     if (this.flight || this.session.qiQuoteRefreshNeeded || this.session.pendingActions.some(requiresImmediateSync))
       return { ok: false, message: '正在确认上一笔操作，请稍候' };
@@ -618,10 +633,10 @@ export class SyncClient {
     const previousQueueId = this.session.pendingQueueId;
     const previousConfirmation = this.session.qiSpiritConfirmation;
     this.session.pendingQueueId = requestId();
-    if (quoted) {
+    if (quoted || actions.some(action => action.kind === 'pet')) {
       const id = this.session.pendingQueueId;
       this.session.qiRequestId = id;
-      this.session.qiSpiritConfirmation = spiritExpectation && 'quote' in quoted && quoted.quote
+      this.session.qiSpiritConfirmation = spiritExpectation && quoted && 'quote' in quoted && quoted.quote
         ? {requestId:id, quote:quoted.quote, expectation:spiritExpectation} : undefined;
     }
     queue.push(...actions);
@@ -790,6 +805,19 @@ export class SyncClient {
           retryAfterMs = this.retryAfter(r);
           throw new Error('服务暂忙，操作已保留，将退避重试；也可手动保存');
         }
+        const holdPetReceipt = (version?: number): never => {
+          session.petReceiptVersion = Math.max(session.petReceiptVersion ?? 0, baseVersion + 1,
+            Number.isSafeInteger(version) ? version! : 0);
+          try {
+            this.persistSyncResult(session, baseVersion, sentStamp);
+          } catch {
+            // The original queue was persisted before sending and still blocks a new purchase.
+          }
+          this.notify({petOutcome: null});
+          throw new Error(PET_RECEIPT_UNCONFIRMED);
+        };
+        if (petAction && r.status === 200 && (!data?.state || !Array.isArray(data.actionResults)))
+          holdPetReceipt(data?.version);
         if (
           ![200, 409, 422].includes(r.status) ||
           !data?.state ||
@@ -817,6 +845,14 @@ export class SyncClient {
           : qiCommit.version === baseVersion + 1) &&
           qiCommit.requestId === qiRequestId && data.version >= qiCommit.version &&
           data.actionResults.length === sent.length;
+        if (petAction?.kind === 'pet' && r.status === 200 &&
+            (data.version < baseVersion + 1 || (qiRequestId !== undefined && !correlatedCommit) ||
+             data.actionResults.length !== sent.length ||
+             !matchPetReceipt(petAction, data.actionResults[petIndex]) ||
+             (data.state.pets?.actionSerial ?? 0) < petAction.actionId || !validPetSave(data.state)))
+          holdPetReceipt(data.version);
+        if (petAction && session.petReceiptVersion !== undefined && r.status !== 200)
+          throw new Error(PET_RECEIPT_UNCONFIRMED);
         if ((quoted || prefixSync) && r.ok && !correlatedCommit)
           throw new Error('操作回执无法核对，待查证请求已保留');
         const decoded = decodeSyncState(data.state);
@@ -878,8 +914,10 @@ export class SyncClient {
           const receipt = r.status === 200 && data.actionResults.length === sent.length &&
             (decoded.pets?.actionSerial ?? 0) >= petAction.actionId
               ? matchPetReceipt(petAction, data.actionResults[petIndex]) : undefined;
-          petOutcome = {actionId: petAction.actionId, version: data.version, receipt,
-            reason: receipt ? undefined : data.message ?? 'pet_receipt_unconfirmed'};
+          petOutcome = receipt
+            ? {kind:'confirmed', actionId:petAction.actionId, version:data.version, receipt}
+            : {kind:'rejected', actionId:petAction.actionId, version:data.version, reason:data.message ?? 'pet_rejected'};
+          session.petReceiptVersion = undefined;
         }
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
         let artifactFeedOutcome: ArtifactFeedOutcome | null = null;

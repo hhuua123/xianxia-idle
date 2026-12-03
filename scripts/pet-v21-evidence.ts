@@ -19,157 +19,218 @@ function petAction(p: PlayerState, command: PetCommand, seed = 19) {
   return g.executePetAction(p,g.createPetAction(p,command),{}, {keyLow:seed,keyHigh:8001});
 }
 function routeReport() {
-  const schedule = [
-    ['qi',0,5],['qi',2,13],['foundation',0,13],['foundation',2,20],
-    ['jindan',0,23],['jindan',2,30],['jindan',4,35],['yuanying',1,50],
-    ['yuanying',1,50],['yuanying',1,50],
-  ] as const;
-  let p = setRealm(settle(g.testSpiritRoots(base(),17,39)), 'qi', 0);
+  let p = settle(g.testSpiritRoots(base(),17,39));
+  const startDay = 20000;
+  const worldStart = startDay * 86400 - 28800;
+  const ledger = [];
+  const milestones: {elapsedSec:number; node:PlayerState['realm']}[] = [];
+  const grossGrants = {coupons:0, essence:0, fragments:0};
+  const materialIds = ['wood','iron','herb'] as const;
+  let elapsedSec = 0;
+  let secondPetOrbs = 0;
+  let yuanyingMiddleAt: number | null = null;
+  const lastRealm = () => p.realm.realmId === 'yuanying' && p.realm.periodIndex >= 1;
   for (const facility of ['farm','forest','mine','garden','vein'] as const)
     p = settle(g.assignServants(p,facility,facility === 'farm' ? 3 : 1));
-  p = settle(g.joinSect(p,'qingyun'));
-  p = settle(petAction(p,{type:'starter',speciesId:'wolf'}));
-  const ledger = [];
-  let couponsGranted = 6, essenceGranted = 5, fragmentsGranted = 0;
-  for (const [index,[realm,period,level]] of schedule.entries()) {
-    const day = 20000 + index;
-    const utc8Midnight = day * 86400 - 28800;
-    p = setRealm(p,realm,period);
-    // Script this input independently of pets. Array level is a published
-    // scenario assumption; the costs of reaching it are captured below.
-    const arrayFrom = p.spiritArrayLevel;
-    const arrayCost = {wood:0, iron:0, herb:0};
-    for (let l = arrayFrom + 1;l <= level;l++) {
-      const cost = g.getQiArrayLevel(l).costToEnterProvisional;
-      for (const res of ['wood','iron','herb'] as const) arrayCost[res] += cost[res];
-    }
-    p.spiritArrayLevel = level;
-    const qiStart = p.spiritQi, reserveStart = p.qiEconomy!.reserve;
-    const wallet = p.resources.spiritStone;
-    const costs = {qi:0,stones:0};
-    const attempts: {command: string; count: number; reason?: string}[] = [];
+
+  for (let index=0; index<30; index++) {
+    const day = startDay + index;
+    p = g.advanceSectDay(g.applyDailyStaminaReset(p,day),worldStart + elapsedSec);
+    const start = {node:{...p.realm}, array:p.spiritArrayLevel, wallet:p.resources.spiritStone,
+      qi:p.spiritQi, reserve:p.qiEconomy!.reserve, resources:{...p.resources}};
+    const attempts: {command:string; count:number; reason?:string; detail?:unknown}[] = [];
+    const qiIncome = {base:0,reserve:0,lost:0,produced:0};
+    const warehouseLost = {wood:0,iron:0,herb:0}, warehouseCredit = {...warehouseLost};
+    const arrayMaterials = {wood:0,iron:0,herb:0}, facilityMaterials = {...arrayMaterials};
+    const petCosts = {qi:0,stones:0,items:{} as Record<string,number>};
+    let rootSpent=0, skillSpent=0, reserveTaken=0, huntsWon=0, unassistedHuntsWon=0, salary=0;
     const act = (command: PetCommand, seed?: number) => {
       const result = petAction(p,command,seed);
       if (result.ok) {
         p = result.nextState;
-        costs.qi += result.detail.cost.qi;
-        costs.stones += result.detail.cost.stones;
-        if (['claimSect','claimHunts','claimMilestone'].includes(command.type)) {
-          couponsGranted += result.detail.grant.pet_coupon ?? 0;
-          essenceGranted += result.detail.grant.pet_essence ?? 0;
-          fragmentsGranted += result.detail.grant.pet_fragment ?? 0;
-        }
+        petCosts.qi += result.detail.cost.qi;
+        petCosts.stones += result.detail.cost.stones;
+        for (const [id,count] of Object.entries(result.detail.cost.items))
+          petCosts.items[id] = (petCosts.items[id] ?? 0)+count;
+        grossGrants.coupons += result.detail.grant.pet_coupon ?? 0;
+        grossGrants.essence += result.detail.grant.pet_essence ?? 0;
+        grossGrants.fragments += result.detail.grant.pet_fragment ?? 0;
       }
       attempts.push({command:command.type,count:result.detail?.count??0,
-        reason:result.reason ?? result.detail?.stopReason ?? undefined});
+        reason:result.reason ?? result.detail?.stopReason ?? undefined,
+        detail:result.ok ? {command, cost:result.detail.cost, grant:result.detail.grant,
+          winner:result.detail.report?.winner} : command});
       return result;
     };
-    p = g.applyDailyStaminaReset(p,day);
-    p = g.advanceSectDay(p,utc8Midnight);
-    for (let i=0; i<4; i++) {
-      const promoted = g.promoteSectRank(p);
-      if (!promoted.ok) break;
-      p = promoted.nextState;
-    }
-    const salary = g.claimSectSalary(p);
-    p = settle(salary);
-    for (const milestone of g.getPetYard(p).pendingMilestones)
-      if (milestone !== 'join') act({type:'claimMilestone',milestone});
-    act({type:'claimSect'});
-    for (let attempt=0; attempt<8 && p.pets!.day.hunts<2;attempt++)
-      act({type:'hunt'},seedList[attempt]);
-    act({type:'claimHunts'});
-    const qiGain = {base:0,reserve:0,lost:0,produced:0};
-    let rootSpent = 0, skillSpent = 0, reserveTaken = 0;
-    const withdraw = () => {
-      const plan = g.getQiWithdrawalPlan(p,'pool','reserve');
-      if (plan.maximum < 1) return;
-      const before = p.spiritQi;
-      const result = g.withdrawQiEconomy(p,'pool','reserve',plan.maximum);
-      if (result.ok) {
-        p = result.nextState;
-        reserveTaken += p.spiritQi - before;
+    const advance = (duration: number) => {
+      let left = duration;
+      while (left > 0) {
+        let step = left;
+        let tick = g.applyCultivationTime(p,step*1000);
+        // Find the first playable five-second boundary at which the gate opens.
+        // Speculative probes are discarded and never credited to the ledger.
+        if (g.getBreakthroughStatus(tick.nextState).ready) {
+          let low = 1, high = step/5;
+          while (low < high) {
+            const middle = Math.floor((low+high)/2);
+            if (g.getBreakthroughStatus(g.applyCultivationTime(p,middle*5000).nextState).ready) high = middle;
+            else low = middle+1;
+          }
+          step = low*5;
+          if (step !== left) tick = g.applyCultivationTime(p,step*1000);
+        }
+        if (yuanyingMiddleAt === null && tick.nextState.realm.realmId === 'yuanying' && tick.nextState.realm.periodIndex >= 1) {
+          let low = 1, high = step/5;
+          while (low < high) {
+            const middle=Math.floor((low+high)/2);
+            const trial=g.applyCultivationTime(p,middle*5000).nextState;
+            if (trial.realm.realmId === 'yuanying' && trial.realm.periodIndex >= 1) high=middle;
+            else low=middle+1;
+          }
+          yuanyingMiddleAt=elapsedSec+low*5;
+        }
+        p = tick.nextState;
+        elapsedSec += step;
+        left -= step;
+        for (const key of ['base','reserve','lost','produced'] as const)
+          qiIncome[key] += tick.summary.qiIncome?.[key] ?? 0;
+        for (const key of materialIds) {
+          warehouseLost[key] += tick.summary.materialsLostMicro?.[key] ?? 0;
+          warehouseCredit[key] += tick.summary.resourcesGainedMicro[key];
+        }
+        const gate = g.getBreakthroughStatus(p);
+        if (!gate.ready) continue;
+        p = settle(gate.kind === 'mid-stage' ? g.attemptMidStageBreakthrough(p)
+          : g.attemptRealmBreakthrough(p,{authoritativeRoll:0}));
+        milestones.push({elapsedSec,node:{...p.realm}});
+        if (p.realm.realmId === 'qi' && !p.sect.currentSectId) {
+          p = settle(g.joinSect(p,'qingyun'));
+          act({type:'starter',speciesId:'wolf'});
+        }
       }
     };
-    // Two check-ins. Both advance actual Qi and cave production. Spell and
-    // root upgrades use the normal prerequisites and compete for main Qi.
-    for (let checkin=0;checkin<2;checkin++) {
-      if (!p.sect.activeDuty || p.sect.activeDuty.paused) p = settle(g.startSectDuty(p,'patrol'));
-      withdraw();
-      const tick = g.applyTimeTick(p,43200);
-      p = tick.nextState;
-      for (const key of ['base','reserve','lost','produced'] as const)
-        qiGain[key] += tick.summary.qiIncome?.[key] ?? 0;
-      if (checkin === 0) {
-        const before = p.spiritQi;
-        const root = g.upgradeSpiritRoot(p,'metal');
-        if (root.ok) { p = root.nextState; rootSpent += before - p.spiritQi; }
-        const training = g.upgradeSkill(p,p.skills.activeSkillIds[0]);
-        if (training.ok) { skillSpent += p.spiritQi - training.nextState.spiritQi; p = training.nextState; }
-        withdraw();
+    const upgradeArray = () => {
+      for (let attempt=0;attempt<60;attempt++) {
+        const before = p;
+        const upgraded = g.upgradeSpiritArray(p);
+        if (upgraded.ok) {
+          p = upgraded.nextState;
+          for (const id of materialIds)
+            arrayMaterials[id] += before.resources[id]-p.resources[id];
+          continue;
+        }
+        attempts.push({command:'upgradeArray',count:0,reason:upgraded.reason,detail:g.getSpiritArrayUpgradePlan(p).materials});
+        if (upgraded.reason !== 'insufficient_capacity') break;
+        const blocker = g.getSpiritArrayUpgradePlan(p).materials.find(item=>item.capacityShortage>0);
+        const facility = blocker && {wood:'forest',iron:'mine',herb:'garden'}[blocker.material] as g.CaveFacilityId;
+        if (!facility) break;
+        const facilityResult = g.upgradeCaveFacility(p,facility);
+        if (!facilityResult.ok) {
+          attempts.push({command:'upgradeFacility',count:0,reason:facilityResult.reason,detail:facility});
+          break;
+        }
+        p = facilityResult.nextState;
+        for (const id of materialIds) facilityMaterials[id] += before.resources[id]-p.resources[id];
       }
-      let pet = p.pets!.owned[0];
-      for (let i=0;i<2;i++) {
-        const r = g.petRealm(pet);
-        const have = g.countUnlockedItem(p,'pet_coupon');
-        if (have && !g.petNode(pet).terminal)
-          act({type:'exchangeFeed',realmId:r,quantity:Math.min(have,g.petNode(pet).feedRequiredToCompleteSegment)});
-        act({type:'train',petId:1,quantity:64});
-        act({type:'absorb',petId:1,quantity:64});
-        pet = p.pets!.owned[0];
-        if (!g.petNode(pet).crossRealmAtFull) break;
-        const br = act({type:'breakthrough',petId:1,sacrifice:{type:'fragments'}});
-        pet = p.pets!.owned[0];
-        if (!br.ok) break;
+    };
+    for (let check=0; check<4; check++) {
+      if (p.sect.currentSectId && (!p.sect.activeDuty || p.sect.activeDuty.paused)) p = settle(g.startSectDuty(p,'patrol'));
+      advance(21600);
+      if (!p.sect.currentSectId) continue;
+      upgradeArray();
+      if (check === 0) {
+        for (let n=0;n<4;n++) {
+          const promoted=g.promoteSectRank(p);
+          if (!promoted.ok) break;
+          p=promoted.nextState;
+        }
+        const paid = g.claimSectSalary(p);
+        if (paid.ok) {p=paid.nextState;salary=paid.detail.spiritStones;}
+        for (const milestone of g.getPetYard(p).pendingMilestones) act({type:'claimMilestone',milestone});
+        act({type:'claimSect'});
+        for (const seed of seedList) {
+          if (p.pets!.day.hunts >= 2) break;
+          const outcome=act({type:'hunt'},seed+index*11);
+          if (outcome.detail?.report?.winner === 'player') {
+            huntsWon++;
+            if (!p.pets!.activePetId) unassistedHuntsWon++;
+          }
+        }
+        if (p.pets!.pendingHuntWins) act({type:'claimHunts'});
+        const root=g.upgradeSpiritRoot(p,'metal');
+        if (root.ok) { rootSpent+=p.spiritQi-root.nextState.spiritQi;p=root.nextState; }
+        else attempts.push({command:'upgradeRoot',count:0,reason:root.reason});
+        const skill=g.upgradeSkill(p,p.skills.activeSkillIds[0]);
+        if (skill.ok) {skillSpent+=p.spiritQi-skill.nextState.spiritQi;p=skill.nextState;}
+        else attempts.push({command:'upgradeSkill',count:0,reason:skill.reason});
+      }
+      const plan=g.getQiWithdrawalPlan(p,'pool','qi');
+      if (plan.maximum > 0) {
+        const withdrawal=g.withdrawQiEconomy(p,'pool','qi',plan.maximum);
+        if (withdrawal.ok) {reserveTaken+=withdrawal.nextState.spiritQi-p.spiritQi;p=withdrawal.nextState;}
+        else attempts.push({command:'withdrawReserve',count:0,reason:withdrawal.reason});
       }
 
-    }
-    if (index === schedule.length - 1) {
-      // A later repeatable route uses the same actual reward flow. It cannot
-      // withdraw the fragments already committed to the main pet.
-      const nextDay = 20000 + schedule.length;
-      let second = p;
-      const branch = [];
-      for (let d=nextDay; d<nextDay+12; d++) {
-        second = g.applyDailyStaminaReset(second,d);
-        for (let tries=0; tries<seedList.length && second.pets!.day.hunts<2; tries++) {
-          const hunt = petAction(second,{type:'hunt'},seedList[tries]);
-          second = settle(hunt);
-        }
-        second = settle(petAction(second,{type:'claimHunts'}));
-        const owned = second.pets!.owned.length > 1;
-        const candidate = owned ? {type:'exchangeOrb' as const} : {type:'exchangePet' as const,speciesId:'snake' as const};
-        const exchanged = petAction(second,candidate);
-        if (exchanged.ok) second = exchanged.nextState;
-        branch.push({day:d-19999,owned:second.pets!.owned.length,fragments:g.countUnlockedItem(second,'pet_fragment'),
-          orbs:g.countUnlockedItem(second,'pet_orb')});
-        if (g.countUnlockedItem(second,'pet_orb') >= 2) break;
+      const pet=p.pets!.owned[0];
+      const realm=g.petRealm(pet);
+      const feedId=`pet_feed_${realm}`;
+      const toFeed = [12,18,24,10][pet.bloodStage-1] -
+        pet.periodIndex*g.petNode(pet).feedRequiredToCompleteSegment-pet.progress-g.countUnlockedItem(p,feedId);
+      const coupons=g.countUnlockedItem(p,'pet_coupon');
+      if (toFeed > 0 && coupons > 0 && !g.petNode(pet).terminal)
+        act({type:'exchangeFeed',realmId:realm,quantity:Math.min(toFeed,coupons)});
+      if (!g.petNode(pet).terminal) act({type:'train',petId:pet.petId,quantity:64});
+      if (pet.blood < 100 && g.countUnlockedItem(p,'pet_essence')) act({type:'absorb',petId:pet.petId,quantity:64});
+      const trained=p.pets!.owned[0];
+      if (g.petNode(trained).crossRealmAtFull && trained.blood===100 &&
+          trained.progress===g.petNode(trained).feedRequiredToCompleteSegment)
+        act({type:'breakthrough',petId:trained.petId,sacrifice:{type:'fragments'}});
+      const now=p.pets!.owned[0];
+      if (now.bloodStage>=2) {
+        for (const aptitude of g.PET_APTITUDES)
+          if (now.aptitudes[aptitude]===0) act({type:'refine',petId:now.petId,aptitude});
+        if (p.pets!.rewardEligible.king && !p.pets!.claims.includes('king')) act({type:'claimPotential',potential:'king'});
+        if (!now.king) act({type:'activatePotential',petId:now.petId,potential:'king'});
       }
-      console.error(JSON.stringify({secondPet:branch}));
+      if (now.bloodStage>=3 && p.pets!.owned[0].king) {
+        for (const aptitude of g.PET_APTITUDES)
+          if (p.pets!.owned[0].aptitudes[aptitude]===1) act({type:'refine',petId:now.petId,aptitude});
+        if (p.pets!.rewardEligible.emperor && !p.pets!.claims.includes('emperor')) act({type:'claimPotential',potential:'emperor'});
+        if (!now.emperor) act({type:'activatePotential',petId:now.petId,potential:'emperor'});
+      }
+      if (now.bloodStage===4 && now.periodIndex===1 && now.blood===100 && now.emperor) {
+        if (p.pets!.owned.length===1 && g.countUnlockedItem(p,'pet_fragment')>=10)
+          act({type:'exchangePet',speciesId:'snake'});
+        if (p.pets!.owned.length>1 && secondPetOrbs<2 && g.countUnlockedItem(p,'pet_fragment')>=6 &&
+            !p.pets!.day.purchases.pet_orb && act({type:'exchangeOrb'}).ok) secondPetOrbs++;
+      }
     }
-    const ore = Math.floor(p.resources.rawOre / g.RESOURCE_MICROS_PER_UNIT);
-    const refined = g.refineRawOre(p,ore,19,index+1,0);
-    p = settle(refined);
-    // The minimum guaranteed lift is separately tracked; random marrow
-    // appears only in actual wallet closing balance, never in D.
-    const wanderer = g.getDailyWanderer(p)!;
-    if (p.mapProgress.currentRoomId !== 'gate')
-      p = settle(g.moveMudRoom(p,'gate'));
-    if (wanderer.roomId !== 'gate') p = settle(g.moveMudRoom(p,wanderer.roomId));
-    const gift = g.claimWandererGift(p);
-    p = settle(gift);
-    const counts = Object.fromEntries(['pet_coupon','pet_essence','pet_fragment','pet_marrow','pet_orb',
-      ...g.PET_REALMS.map(r=>`pet_feed_${r}`)].map(id=>[id,g.countUnlockedItem(p,id)]));
-    ledger.push({day:index+1,player:{realmId:realm,periodIndex:period,arrayLevel:level},
-      arrayScenarioCost:arrayCost, ore, salary:salary.detail?.spiritStones,
-      actualWanderer:gift.detail?.reward.spiritStones, baseOreStones:refined.detail?.spiritStonesFromOre,
-      incomeQi:qiGain, rootSpent, skillSpent, reserveTaken, qiStart, qiEnd:p.spiritQi,
-      reserveStart,reserveEnd:p.qiEconomy!.reserve,walletStart:g.resourceUnits(wallet),
-      walletEnd:g.resourceUnits(p.resources.spiritStone),petSpent:costs,counts,
-      grossGrants:{coupons:couponsGranted,essence:essenceGranted,fragments:fragmentsGranted},
-      pet:{...p.pets!.owned[0]},attempts});
+    const ore=Math.floor(p.resources.rawOre/g.RESOURCE_MICROS_PER_UNIT);
+    const refined=ore ? g.refineRawOre(p,ore,19,index+1,0) : null;
+    if (refined) p=settle(refined);
+    const wanderer=g.getDailyWanderer(p)!;
+    if (p.mapProgress.currentRoomId!=='gate') p=settle(g.moveMudRoom(p,'gate'));
+    if (wanderer.roomId!=='gate') p=settle(g.moveMudRoom(p,wanderer.roomId));
+    const gift=g.claimWandererGift(p);
+    p=settle(gift);
+    const stoneEarnings = salary + (refined?.detail?.spiritStonesGained ?? 0) + gift.detail.reward.spiritStones;
+    if (p.resources.spiritStone !== start.wallet + g.unitsToMicros(stoneEarnings - petCosts.stones) ||
+        p.spiritQi !== start.qi + qiIncome.base + reserveTaken - rootSpent - skillSpent - petCosts.qi ||
+        p.qiEconomy!.reserve !== start.reserve + qiIncome.reserve - reserveTaken ||
+        materialIds.some(id=>p.resources[id] !== start.resources[id] + warehouseCredit[id] -
+          arrayMaterials[id] - facilityMaterials[id]))
+      throw new Error(`Day ${index+1} ledger does not reconcile`);
+    if (!g.validPlayerSaveState(p)) throw new Error(`Day ${index+1} produced an invalid player save`);
+    ledger.push({day:index+1,elapsedSec,start,
+      end:{node:{...p.realm}, array:p.spiritArrayLevel, qi:p.spiritQi, reserve:p.qiEconomy!.reserve, resources:{...p.resources}},
+      salary,ore,baseOreStones:refined?.detail?.spiritStonesFromOre,
+      randomOreStones:refined?.detail?.spiritStonesFromMarrow,wanderer:gift.detail?.reward.spiritStones,
+      qiIncome,warehouseLost,warehouseCredit,arrayMaterials,facilityMaterials,rootSpent,skillSpent,reserveTaken,
+      petCosts,huntsWon,unassistedHuntsWon,pet:p.pets!.owned[0],secondPetOrbs,grossGrants:{...grossGrants},
+      inventory:p.inventory.map(({itemId,quantity,locked})=>({itemId,quantity,locked})),attempts});
+    if (secondPetOrbs>=2 && lastRealm()) break;
   }
-  return ledger;
+  return {milestones,yuanyingMiddleAt,days:ledger};
 }
 
 function combatReport() {
@@ -270,6 +331,6 @@ function naturalProgression() {
 
 const mode = process.argv[2];
 if (mode === 'combat') console.log(JSON.stringify({price,seedKeyHigh:8001, matrix:combatReport()}));
-else if (mode === 'economy') console.log(JSON.stringify({price,pricing:g.PET_CONFIG.stonePricing, days:routeReport()},null,2));
+else if (mode === 'economy') console.log(JSON.stringify({price,pricing:g.PET_CONFIG.stonePricing, ...routeReport()},null,2));
 else if (mode === 'natural') console.log(JSON.stringify({price,milestones:naturalProgression()},null,2));
 else throw new Error('Use combat, economy or natural');
