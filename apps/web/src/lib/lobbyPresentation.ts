@@ -111,7 +111,7 @@ export interface PathGuide {
 
 /** 道途指引：始终给出一个明确的下一步。只读状态与共享引擎输出。 */
 export function pathGuide(player: PlayerState): PathGuide {
-  if (player.realm.realmId === 'mortal' && player.spiritRoots.fateRemark === '')
+  if (player.realm.realmId === 'mortal' && !(player.qiV2?.rootTested ?? (player.spiritRoots.fateRemark !== '')))
     return { icon: 'guide', text: '第一步：测灵根，窥探天机', tone: 'ready' };
   const pending = player.encounter.pending.length;
   if (pending > 0) return { icon: 'encounter', text: `有 ${pending} 桩机缘待你抉择`, tone: 'ready' };

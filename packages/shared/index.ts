@@ -81,3 +81,6 @@ export * from './engine/petConfig';
 export * from './engine/petState';
 export * from './engine/petStats';
 export * from './engine/pet';
+export * from './engine/qiV2Config';
+export * from './engine/qiV2';
+export * from './engine/caveV2';

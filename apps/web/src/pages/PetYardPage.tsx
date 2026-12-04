@@ -147,7 +147,7 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const pendingOffer = yard.pendingStarter ? queryPetOffer(player, { type: 'claimPending' }) : null;
 
   const resources: [string, string, number, string?][] = [
-    ['qi', '灵气主池', player.spiritQi, `/ ${capacity}`],
+    ['qi', player.qiV2 ? '主阵灵气' : '灵气主池', player.spiritQi, `/ ${capacity}`],
     ['stone', '灵石', resourceUnits(player.resources.spiritStone)],
     ['pet_coupon', itemName('pet_coupon'), countUnlockedItem(player, 'pet_coupon')],
     ['pet_essence', itemName('pet_essence'), countUnlockedItem(player, 'pet_essence')],

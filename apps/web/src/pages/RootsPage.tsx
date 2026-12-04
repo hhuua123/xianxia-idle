@@ -9,6 +9,7 @@ import { QiWithdrawals } from '../components/linggen/QiWithdrawals';
 import { syncClient } from '../services/syncClient';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import '../components/linggen/linggen.css';
+import { RootEconomyPage } from '../components/linggen/RootEconomyPage';
 
 type View = 'overview' | 'milestone' | 'array' | 'resonance';
 type RootResult = Extract<SpiritOutcome,{kind:'upgradeRoot'}>;
@@ -53,7 +54,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
   },[visible]);
   const showResult = (result: SpiritOutcome) => {
     setFeedback({scope,message:'',outcome:result});
-    if (isMilestone(result) && view==='overview' && result.receipt.element===selected)
+    if (!player.qiV2 && isMilestone(result) && view==='overview' && result.receipt.element===selected)
       changeView('milestone');
   };
   useEffect(()=>{
@@ -67,13 +68,13 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
   useEffect(()=>{
     const close=(e:KeyboardEvent)=>{
       if(e.key!=='Escape' || e.defaultPrevented || e.repeat || e.isComposing ||
-        visible==='overview' || document.querySelector('dialog[open]')) return;
+        player.qiV2 || visible==='overview' || document.querySelector('dialog[open]')) return;
       e.preventDefault();
       changeView('overview',true);
     };
     window.addEventListener('keydown',close,true);
     return ()=>window.removeEventListener('keydown',close,true);
-  },[visible]);
+  },[visible,player.qiV2]);
 
   const perform = async (action:SpiritAction) => {
     if(blocked || localAttempt.current || syncClient.getSnapshot().spiritPending) return;
@@ -106,6 +107,11 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
       : outcome?.kind==='reselect' ? `已读取权威存档，请重新核对。${outcome.message??''}`
       : outcome?.kind==='unconfirmed' ? '未能确认本次结果。权威存档已更新，请核对后再操作。'
       : sync.online && (!sync.authenticated || sync.busy) ? sync.message : '');
+  if (player.qiV2) return <RootEconomyPage player={player} selected={selected} onSelect={setSelected}
+    focusArray={arrayRequested} sourceFocus={returned?.facility} backRef={backRef}
+    onBack={()=>arrayRequested ? useGameStore.getState().returnToGongfaFromArray() : setTab('cultivate')}
+    onSource={id=>useGameStore.getState().visitRootMaterialSource(id,selected)}
+    onAction={action=>void perform(action)} blocked={blocked} feedback={feedbackText}/>;
   return <>
     <header className="lg-header">
       <GameBackButton ref={backRef} onClick={back} label={visible==='overview'?'返回大厅':'返回五行'}/>

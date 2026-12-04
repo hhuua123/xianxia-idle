@@ -1,6 +1,6 @@
 import {
   DECAY, getSpiritArrayUpgradePlan, getSpiritGradeOfStage, getSpiritResonance, getQiArrayLevel, getQiCultivationBonusBp,
-  computeCombatStats, QI_ECONOMY, spiritResonanceTiers,
+  computeCombatStats, computeCombatStatsWithBreakdown, QI_ECONOMY, spiritResonanceTiers,
   resourceUnits, SKILL_CONFIG, SPIRIT_ELEMENTS,
   type ElementId, type PlayerState,
 } from '@xianxia/shared';
@@ -24,6 +24,19 @@ export function directEffects(element: ElementId, before: number, after: number,
   if (player?.qiEconomyRulesVersion) {
     const withStage = (stage: number) => ({...player, spiritRoots: {...player.spiritRoots,
       stages: {...player.spiritRoots.stages, [element]: stage}}});
+    if (player.qiV2) {
+      const value = (stage: number, stat: typeof SKILL_CONFIG.statMeta[number]['id']) => {
+        const {steps} = computeCombatStatsWithBreakdown(withStage(stage),stat);
+        const root = steps.find(step=>step.kind==='root'&&step.sourceId===element);
+        const final = steps.find(step=>step.kind==='multiplier'&&step.sourceId==='final');
+        return root ? (root.after-root.before)*(final?.factor??1) : 0;
+      };
+      const ids: readonly string[] = QI_ECONOMY.rootAttributes[element];
+      return SKILL_CONFIG.statMeta.filter(meta=>ids.includes(meta.id)).map(meta=>{
+        const old=value(before,meta.id), next=value(after,meta.id);
+        return {...meta,before:old,after:next,delta:next-old};
+      });
+    }
     const current = computeCombatStats(withStage(before));
     const next = computeCombatStats(withStage(after));
     const affected: readonly string[] = QI_ECONOMY.rootAttributes[element];
@@ -46,8 +59,8 @@ export function arrayPlan(player: PlayerState) {
     holding: item.held, needed: item.required, missing: item.shortage,
     capacity: item.capacity, capacityShortage: item.capacityShortage, minimumLevel: item.minimumLevel,
   }));
-  const array = player.qiEconomyRulesVersion ? getQiArrayLevel(plan.level) : null;
-  const nextArray = player.qiEconomyRulesVersion && plan.next ? getQiArrayLevel(plan.next.level) : null;
+  const array = player.qiEconomyRulesVersion === 1 ? getQiArrayLevel(plan.level) : null;
+  const nextArray = player.qiEconomyRulesVersion === 1 && plan.next ? getQiArrayLevel(plan.next.level) : null;
   const baseFull = player.spiritQi >= plan.current.poolCapacity;
   const reserve = player.qiEconomy?.reserve ?? 0;
   const reserveCapacity = array?.reserveCapacity ?? 0;

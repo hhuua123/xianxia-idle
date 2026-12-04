@@ -24,9 +24,10 @@ export class MemoryStorage implements Storage {
   cultivationBackups = new Map<string, CultivationBackup>();
   rulesBackups = new Map<string, CultivationBackup>();
   qiBackups = new Map<string, CultivationBackup>();
+  qiV2Backups = new Map<string, CultivationBackup>();
   gongfaBackups = new Map<string, GongfaBackup>();
   private activatedCultivationAt = new Map<number, number>();
-  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 | 5 = 3) {
+  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 | 5 | 6 = 3) {
     if (!this.activatedCultivationAt.has(id) && proposedAt !== undefined)
       this.activatedCultivationAt.set(id, proposedAt);
     return this.activatedCultivationAt.get(id) ?? null;
@@ -73,9 +74,11 @@ export class MemoryStorage implements Storage {
     rulesBackup?: CultivationBackup,
     gongfaBackup?: GongfaBackup,
     qiBackup?: CultivationBackup,
+    qiV2Backup?: CultivationBackup,
   ) {
     if (this.saves.get(save.userId)?.version !== expectedVersion) return false;
     if (rulesBackup && this.rulesBackups.has(save.userId)) throw new Error('Duplicate cultivation rules migration');
+    if (qiV2Backup && this.qiV2Backups.has(save.userId)) throw new Error("Duplicate Qi V2 migration");
     if (qiBackup && this.qiBackups.has(save.userId)) throw new Error('Duplicate Qi migration');
     if (gongfaBackup && this.gongfaBackups.has(save.userId)) throw new Error('Duplicate gongfa migration');
     if (cultivationBackup) {
@@ -83,6 +86,7 @@ export class MemoryStorage implements Storage {
       this.cultivationBackups.set(save.userId, structuredClone(cultivationBackup));
     }
     if (rulesBackup) this.rulesBackups.set(save.userId, structuredClone(rulesBackup));
+    if (qiV2Backup) this.qiV2Backups.set(save.userId,structuredClone(qiV2Backup));
     if (qiBackup) this.qiBackups.set(save.userId, structuredClone(qiBackup));
     if (gongfaBackup) this.gongfaBackups.set(save.userId, structuredClone(gongfaBackup));
     this.saves.set(save.userId, structuredClone(save));

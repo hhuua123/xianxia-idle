@@ -262,6 +262,19 @@ export function clonePlayerState(state: PlayerState): PlayerState {
         source: { ...state.qiEconomy.migration.source },
       },
     } }),
+    ...(state.qiV2 && { qiV2: {
+      ...state.qiV2,
+      warehouseEscrow: { ...state.qiV2.warehouseEscrow },
+      lastPayroll: state.qiV2.lastPayroll && { ...state.qiV2.lastPayroll },
+      exchange: { ...state.qiV2.exchange, counts: { ...state.qiV2.exchange.counts } },
+      migration: {
+        ...state.qiV2.migration,
+        sourceWarehouses: { ...state.qiV2.migration.sourceWarehouses },
+        sourceWarehouseEscrow: { ...state.qiV2.migration.sourceWarehouseEscrow },
+        sourceRootStages: { ...state.qiV2.migration.sourceRootStages },
+        sourceFacilities: { ...state.qiV2.migration.sourceFacilities },
+      },
+    }}),
     ...lobbyIdentityDefaults(state),
     ...(state.cultivationV3 ? { cultivationV3: {
       ...state.cultivationV3, ledger: {...state.cultivationV3.ledger},

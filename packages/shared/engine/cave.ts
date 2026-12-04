@@ -1,3 +1,6 @@
+import { getCaveV2Upgrade } from './caveV2';
+import { getCaveServantTotal } from './qiV2';
+import { QI_V2 } from './qiV2Config';
 import { QI_ECONOMY } from './qiConfig';
 import { creditResourceMicro, materialCostPlan } from './qiEconomy';
 /**
@@ -301,12 +304,14 @@ export function getCavePreset(id: string): CavePresetConfig | undefined {
 
 /** 某设施每灵仆每秒产出的微资源数（每年产量 × 8 微/秒网格） */
 export function facilityMaxLevel(facility: CaveFacilityConfig, rules?: PlayerState['qiEconomyRulesVersion']) {
+  if (rules === 2) return QI_V2.cave.futureLevelCap;
   return rules && isMaterialFacility(facility.id) ? QI_ECONOMY.facilities.levels.length : facility.upgradeCosts.length + 1;
 }
 function isMaterialFacility(id: CaveFacilityId) {
   return id === 'forest' || id === 'mine' || id === 'garden';
 }
 export function facilityOutputMicroPerSecond(facility: CaveFacilityConfig, level = 1, rules?: PlayerState['qiEconomyRulesVersion']): number {
+  if (rules === 2) return unitsToMicros(QI_V2.cave.output) / 10;
   if (rules && isMaterialFacility(facility.id))
     return unitsToMicros(QI_ECONOMY.facilities.levels[level - 1].outputPerWorkerPerHour) / 3600;
   const multiplier = VALIDATED.levelOutputMultipliers[level - 1];
@@ -363,14 +368,14 @@ export function assignServants(
     return { ok: false, nextState: state, reason: 'invalid_count' };
   }
   const facilityConfig = getFacilityConfig(facility);
-  if (count > facilityConfig.maxServants) {
+  if (!state.qiV2 && count > facilityConfig.maxServants) {
     return { ok: false, nextState: state, reason: 'facility_overflow' };
   }
   const otherTotal = FACILITY_IDS.filter((id) => id !== facility).reduce(
     (sum, id) => sum + state.caveServants[id],
     0,
   );
-  if (otherTotal + count > CAVE_SERVANTS_TOTAL_MAX) {
+  if (otherTotal + count > getCaveServantTotal(state)) {
     return { ok: false, nextState: state, reason: 'servants_exhausted' };
   }
 
@@ -378,7 +383,7 @@ export function assignServants(
   const next = clonePlayerState(state);
   next.caveServants = { ...next.caveServants, [facility]: count };
   // 复审 B1 恢复规则：调整人力使灵粮净产出 ≥ 0 时解除停产（GDD §4.1）
-  if (getFoodNetMicroPerSecond(next) >= 0) {
+  if (!next.qiV2 && getFoodNetMicroPerSecond(next) >= 0) {
     next.caveHalted = false;
   }
   return {
@@ -395,6 +400,8 @@ export function assignServants(
 
 /** 灵粮净产速（微/秒）：灵田产出减去非灵田设施消耗 */
 export function getFoodNetMicroPerSecond(state: PlayerState): number {
+  if (state.qiV2) return unitsToMicros(Object.entries(QI_V2.cave.facilities).reduce((sum,[id,row]) =>
+    sum + state.caveServants[id as CaveFacilityId] * (id === 'farm' ? QI_V2.cave.output : -row.wage),0))/10;
   let net = 0;
   for (const facility of CAVE_FACILITIES) {
     const servants = state.caveServants[facility.id];
@@ -427,7 +434,10 @@ export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
   const nonFarmIds = FACILITY_IDS.filter((id) => id !== 'farm');
   const servants = { ...state.caveServants };
 
-  const farmMicro = facilityOutputMicroPerSecond(farm, state.caveFacilityLevels.farm);
+  const farmMicro = state.qiV2 ? QI_V2.cave.output : facilityOutputMicroPerSecond(farm, state.caveFacilityLevels.farm);
+  const wage = (id: CaveFacilityId) => state.qiV2 ? QI_V2.cave.facilities[id].wage : facilityFoodMicroPerSecond(getFacilityConfig(id));
+  const total = getCaveServantTotal(state);
+  const farmLimit = state.qiV2 ? total : farm.maxServants;
   const trimNonFarm = (): void => {
     // 削减人力最多的非灵田设施；并列时取 canonical 顺序靠后者（确定性）
     let target = nonFarmIds[0];
@@ -443,11 +453,11 @@ export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
     for (;;) {
       let consumeMicro = 0;
       for (const id of nonFarmIds) {
-        consumeMicro += servants[id] * facilityFoodMicroPerSecond(getFacilityConfig(id));
+        consumeMicro += servants[id] * wage(id);
       }
       farmNeeded = Math.ceil(consumeMicro / farmMicro);
-      const overTotal = farmNeeded + nonFarmTotal > CAVE_SERVANTS_TOTAL_MAX;
-      const overFacility = farmNeeded > farm.maxServants;
+      const overTotal = farmNeeded + nonFarmTotal > total;
+      const overFacility = farmNeeded > farmLimit;
       if (!overTotal && !overFacility) break;
       if (nonFarmTotal === 0) break; // 已无可削减，farmNeeded 必为 0
       trimNonFarm();
@@ -459,7 +469,7 @@ export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
   const next = clonePlayerState(state);
   next.caveServants = servants;
   // 配平结果保证净产出 ≥ 0：解除停产（复审 B1 恢复规则）
-  next.caveHalted = false;
+  if (!next.qiV2) next.caveHalted = false;
   return {
     ok: true,
     nextState: next,
@@ -495,9 +505,14 @@ export function applyCavePreset(state: PlayerState, presetType: string): ApplyCa
     return { ok: false, nextState: state, reason: 'unknown_preset' };
   }
   const next = clonePlayerState(state);
-  next.caveServants = { ...preset.servants };
+  const v2Presets = {
+    balanced: QI_V2.cave.initialAssignments,
+    array_focus: { farm:8,forest:0,mine:1,garden:1,vein:0 },
+    herb_focus: { farm:8,forest:0,mine:0,garden:2,vein:0 },
+  };
+  next.caveServants = { ...(state.qiV2 ? v2Presets[preset.id as CavePresetId] : preset.servants) };
   // 预设已校验灵粮净产出 ≥ 0：应用即解除停产（复审 B1 恢复规则）
-  next.caveHalted = false;
+  if (!next.qiV2) next.caveHalted = false;
   return {
     ok: true,
     nextState: next,
@@ -719,6 +734,7 @@ export function settleCaveProduction(state: PlayerState, appliedSeconds: number)
 
 /** UI与实际扣费共享同一升级预览；升级不自动解除既有停产。 */
 export function getFacilityUpgradePlan(state: PlayerState, id: CaveFacilityId) {
+  if (state.qiV2) return getCaveV2Upgrade(state,id);
   const facility = getFacilityConfig(id),
     level = state.caveFacilityLevels[id];
   const newMaterialFacility = state.qiEconomyRulesVersion && isMaterialFacility(id);

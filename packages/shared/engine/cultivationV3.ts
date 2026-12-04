@@ -1,3 +1,4 @@
+import { QI_V2, qiV2Array } from './qiV2Config';
 import { getQiCultivationBonusBp } from './qiConfig';
 import { emptyQiIncome, postQiWork, qiWorkFor, type QiIncome } from './qiEconomy';
 import { DECAY, getLegacyRealmConfig, INJURY, TIME } from './config';
@@ -197,6 +198,24 @@ export function integrateCultivationRate(rateMicro: bigint, durationMs: number):
   return rateMicro * (CULTIVATION_WORK_DENOMINATOR / BigInt(CULTIVATION_ROUND_MS)) * BigInt(durationMs);
 }
 
+function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
+  const row = qiV2Array(state.spiritArrayLevel);
+  const produced = row.perRound * rounds;
+  if (!Number.isSafeInteger(income.produced + produced)) throw new Error('Qi income exceeds range');
+  const base = Math.min(produced, Math.max(0,row.capacity-state.spiritQi));
+  const overflow = produced-base;
+  state.spiritQi += base;
+  if (row.level >= QI_V2.array.poolUnlock) {
+    state.qiV2!.pool = (BigInt(state.qiV2!.pool) + BigInt(overflow)).toString();
+    income.reserve += overflow;
+  } else {
+    state.qiV2!.lost = (BigInt(state.qiV2!.lost) + BigInt(overflow)).toString();
+    income.lost += overflow;
+  }
+  income.base += base;
+  income.produced += produced;
+}
+
 function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome): number {
   const v3 = state.cultivationV3!;
   let layers = 0;
@@ -217,6 +236,7 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
       }
       awardWork(state, work);
       if (qi) postQiWork(state, qiWork, income);
+      if (state.qiV2) postQiV2(state,1,income);
       v3.phaseMs = 0;
       v3.work = '0';
     } else {
@@ -234,6 +254,7 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
       awardWork(state, roundWork * rounds);
       const elapsed = Number(rounds) * CULTIVATION_ROUND_MS;
       if (qi) postQiWork(state, qiWorkFor(state, elapsed, decaying), income);
+      if (state.qiV2) postQiV2(state,Number(rounds),income);
       remainingMs -= elapsed;
     }
     layers += advanceCultivationLayersV3(state);

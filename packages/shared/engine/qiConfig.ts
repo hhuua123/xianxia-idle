@@ -98,7 +98,7 @@ export function getQiRealmCaps(state: Pick<PlayerState, 'realm' | 'cultivationRu
 }
 
 export function getQiCultivationBonusBp(state: Pick<PlayerState, 'realm' | 'cultivationRulesVersion' | 'qiEconomyRulesVersion' | 'spiritArrayLevel'>) {
-  if (state.qiEconomyRulesVersion !== QI_ECONOMY_RULES_VERSION) return 0;
+  if (!state.qiEconomyRulesVersion) return 0;
   const { n } = getQiRealmCaps(state);
   if (n === null) return 0;
   return QI_ECONOMY.cultivationBonusMilestones.filter(row =>

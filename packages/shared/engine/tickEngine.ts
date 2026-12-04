@@ -1,3 +1,5 @@
+import { settleCaveV2 } from './caveV2';
+import { migrateQiEconomyV2 } from './qiV2';
 import { normalizePets } from './petState';
 import { emptyQiIncome, migrateQiEconomyV1, type QiIncome } from './qiEconomy';
 import { migrateNumericState, CULTIVATION_WORK_SCALE } from './numeric';
@@ -48,6 +50,8 @@ export interface TickSummary {
   /** Eligible whole seconds settled by the old Qi rules before migration. */
   legacyQiElapsedMs?: number;
   qiCutover?: true;
+  caveRounds?: number;
+  cavePaidRounds?: number;
   /** 自动突破的小层数 */
   layersAdvanced: number;
   /** 结算后是否处于衰朽压制（寿元大限将至） */
@@ -371,7 +375,8 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
     qiIncome.base = next.spiritQi - state.spiritQi;
     qiIncome.lost = produced - qiIncome.base;
   }
-  const cave = settleCaveProduction(state, economySeconds);
+  const payroll = state.qiV2 ? settleCaveV2(state,next,elapsedMs,windowMs) : null;
+  const cave = payroll ?? settleCaveProduction(state, economySeconds);
   next.resources = cave.resourcesAfter;
   next.caveHalted = cave.halted;
   const encounters = advanceEncounters(next, economySeconds);
@@ -394,6 +399,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
       ...(state.qiEconomyRulesVersion ? {qiV1ElapsedMs:elapsedMs} : {legacyQiElapsedMs:economyMs}),
       qiIncome, qiRoundWork: next.qiEconomy?.roundWork, qiCarry: next.qiEconomy?.carry,
       materialsLostMicro: cave.lostMicro,
+      ...(payroll && {caveRounds: payroll.rounds, cavePaidRounds: payroll.paidRounds}),
       caveHalted: cave.halted, resourcesGainedMicro: cave.gainedMicro,
     },
   };
@@ -576,4 +582,30 @@ export function getCultivationProgress(state: PlayerState) {
     phaseMs: v3 ? state.cultivationV3!.phaseMs : state.cultivationRoundProgressSec * 1000,
     ready: nextCostPoints !== null && balance >= BigInt(nextCostPoints) * BigInt(CULTIVATION_MICROS_PER_POINT),
   };
+}
+
+/** V1 and V2 share the original non-cultivation budget across the transition. */
+export function settleQiV2Cutover(
+  state: PlayerState, elapsedMs: number, cutover: RulesCutover,
+  historical?: { numeric?: RulesCutover; rules?: RulesCutover; qi?: RulesCutover; pendingMs: number },
+): TickResult {
+  const {prefixMs,effectiveAt}=cutover;
+  if (!Number.isSafeInteger(prefixMs) || prefixMs < 0 || prefixMs > elapsedMs)
+    throw new Error('Invalid Qi V2 interval');
+  if (state.qiV2) return applyCultivationTime(state,elapsedMs);
+  const budget = ECONOMY_WINDOW_MS - (state.cultivationV3?.nonCultivationPendingMs ?? historical?.pendingMs ?? 0);
+  const covered = Math.min(budget,prefixMs);
+  const first = historical?.qi && !state.qiEconomyRulesVersion
+    ? settleQiEconomyCutover(state,prefixMs,historical.qi,historical)
+    : historical?.numeric
+      ? settleCultivationCutover(state,prefixMs,historical.numeric.prefixMs,historical.pendingMs,
+          historical.numeric.effectiveAt,historical.rules,false)
+      : settleV3RulesWindow(state,prefixMs,covered,historical?.rules);
+  const migrated = migrateQiEconomyV2(first.nextState,effectiveAt);
+  const second = applyV3Time(migrated,elapsedMs-prefixMs,Math.min(elapsedMs-prefixMs,budget-covered),false);
+  const result = combineV3Time(first,second,elapsedMs);
+  const dutyTime = historical?.qi && !state.qiEconomyRulesVersion
+    ? second.summary.nonCultivationElapsedMs! : result.summary.nonCultivationElapsedMs!;
+  result.nextState = settleSectDutyTick(result.nextState,dutyTime/1000);
+  return result;
 }

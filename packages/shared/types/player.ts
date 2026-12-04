@@ -229,7 +229,8 @@ export interface CultivationV3State {
   };
 }
 
-export type QiEscrowResource = 'qi' | 'reserve' | 'wood' | 'iron' | 'herb';
+export type QiEscrowResource = 'qi' | 'reserve' | 'wood' | 'iron' | 'herb' | 'food' | 'rawOre';
+type LegacyQiEscrowResource = Exclude<QiEscrowResource, 'food' | 'rawOre'>;
 
 /** Material amounts are in the ordinary wallet's exact micro-units. */
 export interface QiEconomyState {
@@ -237,13 +238,13 @@ export interface QiEconomyState {
   roundWork: number;
   carry: number;
   lost: string;
-  escrow: Record<QiEscrowResource, number>;
+  escrow: Record<LegacyQiEscrowResource, number>;
   migration: {
     effectiveAt: number;
     arrayLevel: number;
     rootStages: Record<ElementId, number>;
     facilityLevels: Record<CaveFacilityId, number>;
-    source: Record<QiEscrowResource, number>;
+    source: Record<LegacyQiEscrowResource, number>;
   };
 }
 
@@ -316,7 +317,32 @@ export interface PlayerState {
   spiritRoots: SpiritRootsState;
   /** 灵气池当前值（聚灵阵产出，封顶于当前等级池容量，消耗于灵根升级） */
   spiritQi: number;
-  qiEconomyRulesVersion?: 1;
+  qiEconomyRulesVersion?: 1 | 2;
+  qiV2?: {
+    pool: string;
+    frozen: string;
+    lost: string;
+    rootTested: boolean;
+    rootAllowance: number;
+    recruited: number;
+    cavePhaseMs: number;
+    lastPayroll: { wages: number; paid: boolean } | null;
+    warehouseEscrow: Record<Exclude<QiEscrowResource, 'qi' | 'reserve'>, number>;
+    exchange: { day: number; counts: Partial<Record<'healing_pill' | 'insight_pill', number>> };
+    migration: {
+      effectiveAt: number;
+      sourceRules: 0 | 1;
+      sourceQi: number;
+      sourceReserve: number;
+      sourceFrozen: string;
+      sourceWarehouses: Record<Exclude<QiEscrowResource, 'qi' | 'reserve'>, number>;
+      sourceWarehouseEscrow: Record<Exclude<QiEscrowResource, 'qi' | 'reserve'>, number>;
+      sourceRootStages: Record<ElementId, number>;
+      sourceFacilities: Record<CaveFacilityId, number>;
+      sourceArrayLevel: number;
+      transferredHistorical: string;
+    };
+  };
   qiEconomy?: QiEconomyState;
   /** 聚灵法阵等级（1 起；每级提升每秒灵气产速与池上限，上限兜住 12–24 小时产出） */
   spiritArrayLevel: number;

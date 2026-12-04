@@ -1,0 +1,18 @@
+{
+  "version": "qi-economy-v2",
+  "array": { "maxLevel": 220, "capacityBase": 150, "growth": 106, "growthDenominator": 100, "costGrowth": 10887, "costDenominator": 10000, "materialBase": { "iron": 50, "wood": 40, "herb": 80 }, "poolUnlock": 88, "maxRootUses": 345 },
+  "futureRealmCaps": { "huashen": 100, "lianxu": 140, "heti": 180, "dachengEarly": 200, "dachengMiddle": 220 },
+  "exchange": { "healing_pill": { "price": 57600, "daily": 3 }, "insight_pill": { "price": 172800, "daily": 1 } },
+  "cave": {
+    "roundMs": 10000, "output": 5, "initialServants": 10, "recruitStep": 100, "recruitMaximum": 3000,
+    "chuanguoLevelCap": 15, "futureLevelCap": 55, "growth": 14, "denominator": 10,
+    "initialAssignments": { "farm": 7, "forest": 1, "garden": 1, "mine": 1, "vein": 0 },
+    "facilities": {
+      "farm": { "resource": "food", "capacity": 480, "wage": 0, "upgrade": 144 },
+      "forest": { "resource": "wood", "capacity": 240, "wage": 10, "upgrade": 120 },
+      "garden": { "resource": "herb", "capacity": 120, "wage": 20, "upgrade": 72 },
+      "mine": { "resource": "iron", "capacity": 120, "wage": 20, "upgrade": 72 },
+      "vein": { "resource": "rawOre", "capacity": 960, "wage": 50, "upgrade": 216 }
+    }
+  }
+}

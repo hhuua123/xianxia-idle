@@ -123,6 +123,11 @@ async function main() {
     }
     await storage.createUser(`browser_pet_${name}`, await hash('browser-pet-password', 4), pet);
   }
+  const freshAt=Date.now();
+  const qiV2=initialSave(freshAt,freshAt,freshAt,undefined,freshAt);
+  qiV2.state.spiritQi=150;
+  qiV2.state.resources.food=unitsToMicros(250);
+  await storage.createUser('browser_qi_v2',await hash('browser-qiv2-password',4),qiV2);
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),

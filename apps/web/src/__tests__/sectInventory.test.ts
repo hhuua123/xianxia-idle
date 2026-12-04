@@ -289,3 +289,6 @@ it('旧版当前门派与物品原样保留，无法确定的其他门派资格�
   expect(readLocalSave().save?.player.sect.currentSectId).toBe('qingyun');
   expect(readLocalSave().save?.player.sect.welcomeGiftClaimed).toHaveLength(6);
 });
+
+// These cases exercise roles created before the cultivation and Qi cutovers.
+vi.hoisted(() => vi.stubEnv('VITE_CULTIVATION_BALANCE_EFFECTIVE_AT','2099-01-01T00:00:00Z'));

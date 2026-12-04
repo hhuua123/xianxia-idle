@@ -19,10 +19,11 @@ async function fixture() {
   const user = await db.createUser('cutover_fixture', 'fixture', initialSave(now));
   return { db, locks, id:user!.id, service:makeService(), makeService, at:(ms:number)=>{now=ms;} };
 }
-it('配置为空默认旧经济，UTC 精确时刻显式启用',()=>{
-  expect(cultivationPolicyFromEnv({})).toEqual({effectiveAt:undefined,rulesEffectiveAt:undefined,pauseWrites:false});
+it('空配置不启动旧档切版，新注册要求新版客户端，UTC 切点显式启用',()=>{
+  expect(cultivationPolicyFromEnv({})).toEqual({effectiveAt:undefined,rulesEffectiveAt:undefined,qiV2EffectiveAt:undefined,requireQiV2Registration:true,pauseWrites:false});
   expect(cultivationPolicyFromEnv({CULTIVATION_BALANCE_EFFECTIVE_AT:new Date(CUTOVER).toISOString()}))
-    .toEqual({effectiveAt:CUTOVER,rulesEffectiveAt:undefined,pauseWrites:false});
+    .toEqual({effectiveAt:CUTOVER,rulesEffectiveAt:undefined,qiV2EffectiveAt:undefined,requireQiV2Registration:true,pauseWrites:false});
+  expect(cultivationPolicyFromEnv({QI_ECONOMY_V2_EFFECTIVE_AT:new Date(CUTOVER).toISOString()}).qiV2EffectiveAt).toBe(CUTOVER);
   expect(()=>cultivationPolicyFromEnv({CULTIVATION_BALANCE_EFFECTIVE_AT:'2026-02-30T00:00:00Z'})).toThrow();
 });
 it('切点前兼容旧客户端，切点以后先拒绝不兼容与旧意图，随后空同步精确迁移',async()=>{

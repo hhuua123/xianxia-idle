@@ -4,7 +4,7 @@ import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAc
 import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema, qiActionQuote, qiRequestIdSchema, QI_SYNC_PROTOCOL,
-  QI_ECONOMY_RULES_VERSION, validQiEconomyState, withQiActionQuote, hasQiActionQuote,
+  QI_ECONOMY_RULES_VERSION, QI_V2, validQiEconomyState, withQiActionQuote, hasQiActionQuote,
   ATTRIBUTE_RULES_VERSION,
   SKILL_SYSTEM_VERSION,
   validLoadoutState,
@@ -93,6 +93,20 @@ function matchesQiReceipt(action: ClientAction, expected: unknown, actual: unkno
   const receipt = actual as Record<string, unknown>;
   if (action.kind === 'withdrawQi')
     return receipt.from === action.from && receipt.resource === action.resource && receipt.transferred === action.amount;
+  if (action.kind === 'recruitServant' || action.kind === 'exchangeQiPool' || action.kind === 'upgradeFacility') {
+    if (!action.quote) return false;
+    const quote: unknown = JSON.parse(action.quote);
+    if (!Array.isArray(quote)) return false;
+    if (quote[0] === 2 && action.kind === 'recruitServant')
+      return receipt.cost === quote[3] && receipt.owned === quote[2]+QI_V2.cave.initialServants+1;
+    if (quote[0] === 2 && action.kind === 'exchangeQiPool')
+      return receipt.itemId === action.itemId && receipt.quantity === action.quantity &&
+        receipt.cost === quote[4] && receipt.day === quote[5] &&
+        Array.isArray(receipt.instanceIds) && receipt.instanceIds.length > 0;
+    if (quote[0] === 2 && action.kind === 'upgradeFacility')
+      return receipt.id === action.facility && receipt.fromLevel === quote[3] &&
+        receipt.toLevel === quote[4] && JSON.stringify(receipt.cost) === JSON.stringify(quote[5]);
+  }
   if (!expected || typeof expected !== 'object') return false;
   const matches = (left: unknown, right: unknown): boolean => {
     if (left === right) return true;
@@ -132,6 +146,8 @@ export class SyncClient {
   private confirmedAttributeRules = false;
   private qiCapability = false;
   private qiRulesDue = false;
+  private qiV2Capability = false;
+  private qiV2Due = false;
   private apiBaseUrl = '';
   private generation = 0;
   private spiritIntent: { action: ClientAction; expectation: SpiritExpectation } | null = null;
@@ -336,8 +352,9 @@ export class SyncClient {
       session.clientSkillSystemVersion !== SKILL_SYSTEM_VERSION ||
       session.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
       session.clientCultivationRulesVersion !== CULTIVATION_RULES_VERSION ||
+      (this.qiV2Due && session.state?.qiEconomyRulesVersion !== 2 && session.pendingActions.length > 0) ||
       (this.qiRulesDue && (session.clientQiEconomyRulesVersion !== QI_ECONOMY_RULES_VERSION ||
-        (session.state?.qiEconomyRulesVersion !== 1 && session.pendingActions.length > 0)));
+        (!session.state?.qiEconomyRulesVersion && session.pendingActions.length > 0)));
   }
 
   private isolateLegacyQueue(session: Session) {
@@ -388,10 +405,15 @@ export class SyncClient {
     if (rules?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || rules?.skillSystemVersion !== SKILL_SYSTEM_VERSION)
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     if ((rules.qiEconomyCapability !== undefined && rules.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION) ||
-        (rules.qiEconomyRulesVersion !== undefined && rules.qiEconomyRulesVersion !== QI_ECONOMY_RULES_VERSION))
+        (rules.qiEconomyRulesVersion !== undefined && ![1,2].includes(rules.qiEconomyRulesVersion)) ||
+        (rules.qiV2Capability !== undefined && rules.qiV2Capability !== 2))
+      throw new AttributeRulesMismatch(UPDATE_MESSAGE);
+    this.qiV2Capability = rules.qiV2Capability === 2;
+    this.qiV2Due = rules.qiEconomyRulesVersion === 2;
+    if ((this.qiV2Due || this.session?.state?.qiV2) && !this.qiV2Capability)
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     this.qiCapability = rules.qiEconomyCapability === QI_ECONOMY_RULES_VERSION;
-    this.qiRulesDue = rules.qiEconomyRulesVersion === QI_ECONOMY_RULES_VERSION;
+    this.qiRulesDue = this.qiV2Due || rules.qiEconomyRulesVersion === QI_ECONOMY_RULES_VERSION;
     if ((this.qiRulesDue || this.session?.state?.qiEconomyRulesVersion) &&
         (!this.qiCapability || rules.qiSyncProtocol !== QI_SYNC_PROTOCOL))
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
@@ -462,12 +484,14 @@ export class SyncClient {
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({ username, password, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
+          clientQiV2:this.qiV2Capability ? 2 : undefined,
           clientQiEconomyRulesVersion: this.qiCapability ? QI_ECONOMY_RULES_VERSION : undefined }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message ?? '登录失败');
       if (data.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || data.skillSystemVersion !== SKILL_SYSTEM_VERSION ||
-          (this.qiCapability && data.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION)) {
+          (this.qiCapability && data.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION) ||
+          (this.qiV2Capability && data.qiV2Capability !== 2)) {
         this.holdForUpdate();
         throw new AttributeRulesMismatch(UPDATE_MESSAGE);
       }
@@ -795,6 +819,7 @@ export class SyncClient {
           signal: AbortSignal.timeout(20000),
           body: JSON.stringify({ baseVersion, actions: sent, qiRequestId, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
             clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
+            clientQiV2:this.qiV2Capability ? 2 : undefined,
             clientQiEconomyRulesVersion: this.qiRulesDue || session.state?.qiEconomyRulesVersion
               ? QI_ECONOMY_RULES_VERSION : undefined, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
         }).catch((error: unknown) => {
@@ -803,12 +828,13 @@ export class SyncClient {
         });
         if (!isCurrent()) return;
         if (r.status === 426 || r.status === 404) {
-          if (r.status === 426 && this.qiCapability && !this.qiRulesDue && allowFollowup) {
+          if (r.status === 426 && this.qiCapability && !this.qiV2Due && allowFollowup) {
+            const wasDue = this.qiRulesDue;
             // The server may have crossed its fixed instant since the cached preflight.
             // Refresh read-only, then quarantine and issue an empty migration sync.
             await this.checkAttributeRules(apiBaseUrl);
             if (!isCurrent()) return;
-            if (this.qiRulesDue) {
+            if (this.qiV2Due || (!wasDue && this.qiRulesDue)) {
               needsFollowup = true;
               return;
             }
@@ -865,8 +891,9 @@ export class SyncClient {
             (!Number.isInteger(data.pendingMs) || data.pendingMs < 0 || data.pendingMs >= 1000))
         )
           throw new Error('服务回执异常，操作已保留');
-        if ((data.qiEconomyRulesVersion !== undefined && data.qiEconomyRulesVersion !== QI_ECONOMY_RULES_VERSION) ||
-            (session.state?.qiEconomyRulesVersion === 1 && data.state.qiEconomyRulesVersion !== 1) ||
+        if ((data.qiEconomyRulesVersion !== undefined && ![1,2].includes(data.qiEconomyRulesVersion))
+            || (this.qiV2Capability && data.qiV2Capability !== 2) ||
+            ((session.state?.qiEconomyRulesVersion ?? 0) > (data.state.qiEconomyRulesVersion ?? 0)) ||
             (data.economicRulesVersion !== undefined && data.economicRulesVersion !== CULTIVATION_RULES_VERSION) ||
             (data.state.cultivationRulesVersion !== undefined && ![1,2].includes(data.state.cultivationRulesVersion)) ||
             (session.state?.cultivationRulesVersion === 2 && data.state.cultivationRulesVersion !== 2) ||
@@ -892,6 +919,10 @@ export class SyncClient {
           throw new Error(PET_RECEIPT_UNCONFIRMED);
         if ((quoted || prefixSync) && r.ok && !correlatedCommit)
           throw new Error('操作回执无法核对，待查证请求已保留');
+        if (r.ok && quoted && (quoted.kind === 'recruitServant' || quoted.kind === 'exchangeQiPool' ||
+            (quotePlayer?.qiV2 && quoted.kind === 'upgradeFacility')) &&
+            (!correlatedCommit || !matchesQiReceipt(quoted,predicted,data.actionResults[quotedIndex])))
+          throw new Error('洞府或灵池回执仍待核对，原请求已保留');
         const decoded = decodeSyncState(data.state);
         const storedConfirmation = session.qiSpiritConfirmation;
         const quotedSpiritExpectation = quotedSpirit && 'quote' in quotedSpirit &&
@@ -910,17 +941,19 @@ export class SyncClient {
         const awaitingGongfa = decoded.skillSystemVersion === undefined && r.status === 409;
         if (!awaitingGongfa && !validLoadoutState(decoded))
           throw new Error('功法存档无法校验，操作已保留');
-        const qiActive = data.qiEconomyRulesVersion === 1 || decoded.qiEconomyRulesVersion === 1;
+        const qiVersion = data.qiEconomyRulesVersion ?? decoded.qiEconomyRulesVersion;
+        const qiActive = qiVersion !== undefined;
+        this.qiV2Due ||= qiVersion === 2;
         this.qiRulesDue ||= qiActive;
-        const awaitingMigration = (qiActive && !decoded.qiEconomyRulesVersion) || (data.economicVersion === 3 && decoded.numericVersion !== 3) ||
+        const awaitingMigration = (qiActive && qiVersion !== decoded.qiEconomyRulesVersion) || (data.economicVersion === 3 && decoded.numericVersion !== 3) ||
           (rulesActive && decoded.cultivationRulesVersion !== 2) || awaitingGongfa;
         const oldEconomyIntent = sent.length > 0 &&
           ((data.economicVersion === 3 && session.state?.numericVersion !== 3) ||
            (rulesActive && session.state?.cultivationRulesVersion !== 2) ||
-           (qiActive && session.state?.qiEconomyRulesVersion !== 1));
+           (qiActive && session.state?.qiEconomyRulesVersion !== qiVersion));
         if (oldEconomyIntent || awaitingGongfa) this.quarantine(session);
         const staleOrdinary = r.status === 409 && sentOrdinary && !oldEconomyIntent && !awaitingMigration &&
-          decoded.qiEconomyRulesVersion === 1 && data.version !== baseVersion;
+          !!decoded.qiEconomyRulesVersion && data.version !== baseVersion;
         if (staleOrdinary) this.quarantine(session);
         if (r.ok && sentOrdinary && data.version === baseVersion + 1 && data.actionResults.length === sent.length)
           session.lastOrdinaryCommit = {baseVersion, version:data.version, stamp:sentStamp};
@@ -989,7 +1022,8 @@ export class SyncClient {
           : quoted
             ? r.status !== 200 ? data.message ?? '权威存档已更新，请核对操作结果。'
               : quotedSpiritOutcome || matchesQiReceipt(quoted, predicted, data.actionResults[quotedIndex])
-                ? quoted.kind === 'withdrawQi' ? '提取已确认。' : '升级已确认。'
+                ? quoted.kind === 'withdrawQi' ? '取回已确认。' : quoted.kind === 'recruitServant' ? '招募已确认。'
+                  : quoted.kind === 'exchangeQiPool' ? '兑换已确认，丹药已入纳戒。' : '升级已确认。'
                 : '回执未能确认，请核对最新存档后再操作。'
             : undefined;
         const spiritOutcome: SpiritOutcome | null = !sentSpirit ? null

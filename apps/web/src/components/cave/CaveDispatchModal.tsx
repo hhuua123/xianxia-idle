@@ -5,7 +5,7 @@ import {
   assignServants,
   CAVE_FACILITIES,
   CAVE_PRESETS,
-  CAVE_SERVANTS_TOTAL_MAX,
+  getCaveServantTotal, getCavePayroll, getCaveV2Forecast,
   getFacilityUpgradePlan,
   getFoodNetMicroPerSecond,
   resourceUnits,
@@ -72,11 +72,20 @@ export function ServantStepper({
 }
 
 function estimates(player: PlayerState) {
+  if (player.qiV2) {
+    const payroll = getCavePayroll(player);
+    return [
+      {key:'idle',label:'待命灵仆',value:getCaveServantTotal(player)-assignedServants(player.caveServants),suffix:' 人'},
+      {key:'net',label:'灵粮计划净额',value:payroll.gross-payroll.wages,suffix:' / 轮'},
+      ...CAVE_FACILITIES.map(({id,output})=>({key:id,label:CAVE_RESOURCE_NAMES[output],
+        value:id==='farm'||payroll.canPay ? getCaveV2Forecast(player,id).output : 0,suffix:' / 轮'})),
+    ];
+  }
   return [
     {
       key: 'idle',
       label: '待命灵仆',
-      value: CAVE_SERVANTS_TOTAL_MAX - assignedServants(player.caveServants),
+      value: getCaveServantTotal(player) - assignedServants(player.caveServants),
       suffix: ' 人',
     },
     {
@@ -118,7 +127,8 @@ export function CaveDispatchModal({
   const plan = planCaveAssignments(player, draft, reactivate);
   const current = estimates(player);
   const prospective = estimates(plan?.nextState ?? player);
-  const idle = CAVE_SERVANTS_TOTAL_MAX - assignedServants(draft);
+  const total = getCaveServantTotal(player);
+  const idle = total - assignedServants(draft);
   const stale = !sameAssignments(baseline, player.caveServants);
   const choosePlan = (next: PlayerState, recover = false) => {
     setReactivate(recover);
@@ -172,8 +182,8 @@ export function CaveDispatchModal({
               <ServantStepper
                 name={name}
                 value={draft[id]}
-                max={maxServants}
-                limit={Math.min(maxServants, draft[id] + idle)}
+                max={player.qiV2 ? total : maxServants}
+                limit={Math.min(player.qiV2 ? total : maxServants, draft[id] + idle)}
                 onChange={(value) => change(id, value)}
               />
             </div>

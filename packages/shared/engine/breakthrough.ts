@@ -232,7 +232,7 @@ export function attemptRealmBreakthrough(
   const tutorial = getCultivationTutorial(state);
   if (tutorial && (options?.pillId !== undefined || options?.pillQuality !== undefined))
     return { ok: false, nextState: state, reason: 'invalid_pill_for_realm' };
-  if ((tutorial?.requiresSpiritRootsTest ?? realm.id === 'mortal') && state.spiritRoots.fateRemark === '') {
+  if ((tutorial?.requiresSpiritRootsTest ?? realm.id === 'mortal') && !(state.qiV2?.rootTested ?? (state.spiritRoots.fateRemark !== ''))) {
     return { ok: false, nextState: state, reason: 'spirit_roots_untested' };
   }
 

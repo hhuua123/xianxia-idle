@@ -4,7 +4,7 @@ import type { Storage, SaveRecord, Audit, ActionReceipt, CultivationBackup, Gong
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
-  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 | 5 = 3) {
+  async cultivationEffectiveAt(proposedAt?: number, id: 3 | 4 | 5 | 6 = 3) {
     if (proposedAt === undefined)
       return (await this.db.cultivationEconomy.findUnique({where:{id}}))?.effectiveAt.getTime() ?? null;
     const effectiveAt = new Date(proposedAt);
@@ -77,6 +77,7 @@ export class PrismaStorage implements Storage {
     rulesBackup?: CultivationBackup,
     gongfaBackup?: GongfaBackup,
     qiBackup?: CultivationBackup,
+    qiV2Backup?: CultivationBackup,
   ) {
     return this.db.$transaction(
       async (tx) => {
@@ -109,6 +110,10 @@ export class PrismaStorage implements Storage {
         if (qiBackup)
           await tx.qiEconomyMigration.create({ data: {
             userId: s.userId, migratedVersion: s.version, backupJson: json(qiBackup),
+          } });
+        if (qiV2Backup)
+          await tx.qiEconomyV2Migration.create({ data: {
+            userId: s.userId, migratedVersion: s.version, backupJson: json(qiV2Backup),
           } });
         if (logs.length)
           await tx.actionLog.createMany({

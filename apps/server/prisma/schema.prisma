@@ -21,6 +21,7 @@ model User {
   cultivationRulesMigrations CultivationRulesMigration[]
   gongfaMigrations GongfaMigration[]
   qiEconomyMigration QiEconomyMigration?
+  qiEconomyV2Migration QiEconomyV2Migration?
 
   @@map("users")
 }
@@ -130,4 +131,13 @@ model QiEconomyMigration {
   backupJson      Json   @db.JsonB
 
   @@map("qi_economy_migrations")
+}
+
+model QiEconomyV2Migration {
+  userId          String @id
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  migratedVersion Int
+  backupJson      Json   @db.JsonB
+
+  @@map("qi_economy_v2_migrations")
 }

@@ -34,7 +34,7 @@ export function GongfaPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           </button>
         </nav>
         <span className="gongfa-qi">
-          {player.qiEconomyRulesVersion ? '基础灵气' : '灵气储备'}{' '}
+          {player.qiV2 ? '主阵灵气' : player.qiEconomyRulesVersion ? '基础灵气' : '灵气储备'}{' '}
           <strong>
             {gongfaNumber(player.spiritQi)}
           </strong>

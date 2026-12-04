@@ -1,3 +1,4 @@
+import { qiV2GongfaPrice, qiV2MinArray } from './qiV2Config';
 import { minimumQiArrayLevel } from './qiConfig';
 import { validGrowthState } from './growthState';
 import { validSectState } from './sect';
@@ -100,13 +101,14 @@ export function getSkillUpgradeCost(state: PlayerState, skillId: string) {
 }
 
 export function getGongfaPayment(state: PlayerState, cost: number) {
+  if (state.qiV2) cost = qiV2GongfaPrice(cost);
   const creditSpent = Math.min(state.migrationStudyQiCredit ?? 0, cost);
   const qiSpent = cost - creditSpent;
   const poolCapacity = getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity;
   const capacityCost = state.qiEconomyRulesVersion ? cost : qiSpent;
   const capacityBlocked = capacityCost > poolCapacity;
   return { cost, creditSpent, qiSpent, poolCapacity, capacityBlocked,
-    requiredArrayLevel: state.qiEconomyRulesVersion ? minimumQiArrayLevel(cost) : null,
+    requiredArrayLevel: state.qiV2 ? qiV2MinArray(cost) : state.qiEconomyRulesVersion ? minimumQiArrayLevel(cost) : null,
     affordable: !capacityBlocked && state.spiritQi >= qiSpent };
 }
 

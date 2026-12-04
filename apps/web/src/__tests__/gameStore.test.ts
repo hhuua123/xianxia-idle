@@ -4,7 +4,7 @@
  * 覆盖 UI 状态仓库驱动的交互路径，无需 DOM。
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createInitialPlayerState,
   getBreakthroughStatus,
@@ -97,3 +97,6 @@ describe('gameStore：测灵根前置与首次突破完整流程（复审 B2）'
     expect(useGameStore.getState().player.realm.cultivationMicro).toBe(20 * 57600);
   });
 });
+
+// These cases exercise roles created before the cultivation and Qi cutovers.
+vi.hoisted(() => vi.stubEnv('VITE_CULTIVATION_BALANCE_EFFECTIVE_AT','2099-01-01T00:00:00Z'));

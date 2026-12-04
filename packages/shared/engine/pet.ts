@@ -1,3 +1,4 @@
+import { qiV2MinArray } from './qiV2Config';
 import type { BattleResult, BattleSeed } from '../types/combat';
 import { createPlayerCombatUnit } from './stats';
 import { createDummyCombatUnit, runBattle } from './combatEngine';
@@ -12,7 +13,7 @@ import { addItem, countUnlockedItem, removeItem } from './inventory';
 import { unitsToMicros } from './precision';
 import { minimumQiArrayLevel } from './qiConfig';
 import { getSpiritArrayLevel, SPIRIT_ARRAY_LEVELS } from './spiritRoot';
-import { PET_CONFIG as config, PET_PRICE_VERSION, PET_SYSTEM_VERSION, petCapacity, petForm, petNode, petQiPrices, petRealm, petRealmIndex, petStonePrices } from './petConfig';
+import { PET_CONFIG as config, PET_PRICE_VERSION, PET_QI_V2_PRICE_VERSION, PET_SYSTEM_VERSION, petCapacity, petForm, petNode, petQiPrices, petRealm, petRealmIndex, petStonePrices } from './petConfig';
 import { copyPetCollection, freshPets, getLegacyPetAccess, hasPetPotential, legacyPetArchive, normalizePets, petPermission } from './petState';
 import { getPetAttributeSources, getPetAura, getPetPanel } from './petStats';
 
@@ -105,7 +106,7 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
       const node = petNode(next);
       require(!node.terminal, 'pet_terminal');
       require(next.progress < node.feedRequiredToCompleteSegment, node.crossRealmAtFull ? 'pet_blood_bottleneck' : 'pet_owner_phase_blocked');
-      cost.qi = petQiPrices(realm).feedQi;
+      cost.qi = petQiPrices(realm,state.qiEconomyRulesVersion).feedQi;
       cost.items[feedItem(realm)] = 1;
       if (next.progress < node.feedRequiredToCompleteSegment) next.progress++;
       if (!node.crossRealmAtFull && !node.terminal && next.progress === node.feedRequiredToCompleteSegment &&
@@ -131,7 +132,7 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
       require(petPermission(state, stage + 1, 0), 'pet_owner_realm_required');
       require(node.crossRealmAtFull && next.progress === node.feedRequiredToCompleteSegment, 'pet_training_incomplete');
       require(next.blood === 100, 'pet_blood_incomplete');
-      cost.qi = petQiPrices(realm).breakthroughQi!;
+      cost.qi = petQiPrices(realm,state.qiEconomyRulesVersion).breakthroughQi!;
       cost.stones = petStonePrices(target).breakthrough;
       cost.items[breakItem(realm)] = config.growth.breakthroughPills[stage];
       if (cmd.sacrifice.type === 'fragments') cost.items.pet_fragment = config.blood.sacrificeFragments[stage];
@@ -256,7 +257,7 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
     cost, grant, missing, target: next,
     capacity: {used: pets.owned.length, maximum: capacity},
     qi: {cost: cost.qi, available: state.spiritQi, capacity: mainCapacity(state), minArrayLevel: cost.qi === 0 ? null : state.qiEconomyRulesVersion
-      ? minimumQiArrayLevel(cost.qi) : SPIRIT_ARRAY_LEVELS.find(row => row.poolCapacity >= cost.qi)?.level ?? null},
+      ? (state.qiV2 ? qiV2MinArray(cost.qi) : minimumQiArrayLevel(cost.qi)) : SPIRIT_ARRAY_LEVELS.find(row => row.poolCapacity >= cost.qi)?.level ?? null},
     stones: {cost: cost.stones, costMicro: unitsToMicros(cost.stones), availableMicro: state.resources.spiritStone},
     inventory,
     current: pet && {form: petForm(pet.speciesId, pet.bloodStage), stats: getPetPanel(pet)},
@@ -389,16 +390,19 @@ export function queryPetOffer(state: PlayerState, command: PetCommand, context: 
   return {...offer, action: actionForOffer(state, normalizedCommand, calculation)};
 }
 
+const petPriceVersion = (state: PlayerState) => state.qiV2
+  ? `${PET_PRICE_VERSION}+${PET_QI_V2_PRICE_VERSION}` : PET_PRICE_VERSION;
+
 function quoteSignature(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>) {
   const dayBound = ['hunt', 'claimSect', 'buyMaterial', 'buyPet', 'exchangeOrb'].includes(command.type);
-  return JSON.stringify([PET_PRICE_VERSION, state.petSystemVersion ?? 1,
+  return JSON.stringify([petPriceVersion(state), state.petSystemVersion ?? 1,
     state.realm.realmId, state.realm.periodIndex, state.sect.currentSectId,
     dayBound ? state.stamina.lastResetDayKey : null, command, offer.count,
     offer.cost, offer.preview?.pet, offer.grant]);
 }
 
 function actionForOffer(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>): PetAction {
-  return {kind:'pet', actionId:(state.pets?.actionSerial ?? 0) + 1, priceVersion: PET_PRICE_VERSION,
+  return {kind:'pet', actionId:(state.pets?.actionSerial ?? 0) + 1, priceVersion: petPriceVersion(state),
     petQuote: quoteSignature(state, command, offer), command};
 }
 export function createPetAction(state: PlayerState, command: PetCommand): PetAction {
@@ -409,7 +413,7 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
   const parsed = petActionSchema.safeParse(action);
   if (!parsed.success) return rejectAction(state, 'invalid_pet_action');
   action = parsed.data;
-  if (action.priceVersion !== PET_PRICE_VERSION) return rejectAction(state, 'stale_pet_price');
+  if (action.priceVersion !== petPriceVersion(state)) return rejectAction(state, 'stale_pet_price');
   if (action.actionId !== (state.pets?.actionSerial ?? 0) + 1) return rejectAction(state, 'stale_pet_action');
   const offer = getPetOffer(state, action.command, context);
   if (offer.count === 0) return rejectAction(state, offer.stopReason ?? 'invalid_pet_action');
@@ -436,7 +440,7 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
   }
   if (action.command.type === 'migrate') claims.push('migration:pet-v2');
   return {ok: true as const, nextState: {...next, pets}, reason: undefined,
-    detail: {kind: 'pet-action' as const, actionId: action.actionId, priceVersion: PET_PRICE_VERSION,
+    detail: {kind: 'pet-action' as const, actionId: action.actionId, priceVersion: petPriceVersion(state),
       command: action.command.type, petQuote: action.petQuote, count: offer.count, stopReason: offer.stopReason,
       cost: offer.cost, grant: offer.grant, claimIds: claims, activePetId: pets.activePetId, result: offer.preview,
       ...(report ? {report, staminaSpent: 1} : {})}};
@@ -447,7 +451,7 @@ export function getPetYard(state: PlayerState) {
   const pets = current.pets ? copyPetCollection(current.pets) : freshPets();
   const index = petRealmIndex(current.realm.realmId);
   return {
-    version: current.petSystemVersion ?? 1, priceVersion: PET_PRICE_VERSION,
+    version: current.petSystemVersion ?? 1, priceVersion: petPriceVersion(current),
     nextActionId: pets.actionSerial + 1, capacity: petCapacity(current.realm.realmId),
     activePetId: pets.activePetId, pendingStarter: pets.pendingStarter, codex: pets.codex,
     claims: pets.claims, rewardEligible: pets.rewardEligible, today: pets.day,

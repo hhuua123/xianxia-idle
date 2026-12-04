@@ -351,7 +351,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           `${name} +${formatAttribute(upgradedStats![id] - panelStats[id])}`).join(' · ')}</p>}
         {plannedStats && equipDelta && equipDelta.length > 0 && <p className="gongfa-note">装配预览 · {equipDelta.map(({ id, name, percent }) =>
           <span key={id}>{name} <AttributeNumber value={plannedStats[id] - panelStats[id]} signed suffix={percent ? ' 个百分点' : ''} />　</span>)}</p>}
-        {progress && payment && actionRealm && <GongfaRequirements player={player} payment={payment}
+        {progress && payment && actionRealm && <GongfaRequirements skillId={current?.skill.id ?? focus?.id} player={player} payment={payment}
           realm={actionRealm} contribution={canEvolve ? canEvolve.contribution : undefined} />}
         <div className="gongfa-actions">
           {progress && gateMet && selected.category === 'origin' && <SealButton onClick={() =>

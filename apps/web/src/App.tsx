@@ -60,6 +60,8 @@ export default function App() {
   const rootJourney = useGameStore((s) => s.rootJourney);
   const clearRootJourney = useGameStore((s) => s.clearRootJourney);
   const returnToRootArray = useGameStore((s) => s.returnToRootArray);
+  const canReturnToGongfa = useGameStore(s => s.activeTab === 'roots' && !!s.player.qiV2 && s.gongfaDestination === 'array');
+  const returnToGongfa = useGameStore(s => s.returnToGongfaFromArray);
   const canReturnToArray = tab === 'cave' && rootJourney && !rootJourney.returning &&
     rootJourney.generation === sync.generation && rootJourney.saveEpoch === saveEpoch;
   useEffect(() => {
@@ -85,11 +87,11 @@ export default function App() {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat && !e.isComposing &&
           !document.querySelector('dialog[open]'))
-        canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : setTab('cultivate');
+        canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : canReturnToGongfa ? returnToGongfa() : setTab('cultivate');
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray]);
+  }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray, canReturnToGongfa, returnToGongfa]);
   useMeditationFeedback();
   return (
     <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>

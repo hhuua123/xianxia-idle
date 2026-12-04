@@ -99,3 +99,6 @@ it('调试器跳时与升阶、商会限购、爬塔奖励、大晋标记均即�
   expect(getWorldCycleStatus(s().player.age).type).toBe('alchemy_day');
   expect(s().player.trials).toEqual(before.trials);
 });
+
+// These cases exercise roles created before the cultivation and Qi cutovers.
+vi.hoisted(() => vi.stubEnv('VITE_CULTIVATION_BALANCE_EFFECTIVE_AT','2099-01-01T00:00:00Z'));

@@ -1,3 +1,4 @@
+import { qiV2Array, qiV2MinArray } from './qiV2Config';
 import file from '../config/pets.json';
 import { PET_REALMS, PET_SPECIES, type PetInstance, type PetRealm, type PetSpecies } from '../types/pet';
 import type { RealmProgress } from '../types/player';
@@ -16,8 +17,20 @@ export const petSpecies = (species: PetSpecies) =>
   PET_CONFIG.combat.species.find((row) => row.speciesId === species)!;
 export const petStonePrices = (realm: PetRealm) =>
   PET_CONFIG.stonePricing.route[petRealmIndex(realm)];
-export const petQiPrices = (realm: PetRealm) =>
-  PET_CONFIG.qiPricing.rows[petRealmIndex(realm)];
+export const PET_QI_V2_PRICE_VERSION = 'pet-qi-cost-v3';
+export const PET_QI_V2_PRICES = PET_CONFIG.qiPricing.rows.map((old,index) => {
+  const row = qiV2Array([5,20,35,50][index]);
+  const daily = row.perRound * 17280;
+  const feedQi = Math.ceil(Math.min(12*daily/1000,15*row.capacity/100));
+  const breakthroughQi = index === 3 ? null : Math.ceil(Math.min(6*daily/100,row.capacity/2));
+  const minimumArrayLevelByCapacityForFeed=qiV2MinArray(feedQi);
+  const minimumArrayLevelByCapacityForBreakthrough=breakthroughQi===null?null:qiV2MinArray(breakthroughQi);
+  return {realmId:old.realmId,referenceArrayLevel:row.level,referenceQiCentiPer5s:row.perRound*100,
+    referenceDailyQi:daily,referenceCapacity:row.capacity,feedQi,breakthroughQi,
+    minimumArrayLevelByCapacityForFeed,minimumArrayLevelByCapacityForBreakthrough};
+});
+export const petQiPrices = (realm: PetRealm, rules?: number) =>
+  (rules === 2 ? PET_QI_V2_PRICES : PET_CONFIG.qiPricing.rows)[petRealmIndex(realm)];
 export const petNode = (pet: PetInstance) =>
   PET_CONFIG.growth.realmNodes.find((node) =>
     node.petRealmId === petRealm(pet) && node.petPeriodIndex === pet.periodIndex)!;

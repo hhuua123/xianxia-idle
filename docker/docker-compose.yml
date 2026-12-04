@@ -6,6 +6,7 @@ services:
       dockerfile: docker/Dockerfile.web
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        VITE_QI_ECONOMY_V2_EFFECTIVE_AT: ${VITE_QI_ECONOMY_V2_EFFECTIVE_AT:-}
     ports:
       - "${WEB_PORT:-80}:80"
       # - "443:443" # Mount certificates read-only and enable TLS in nginx.conf.
@@ -31,6 +32,7 @@ services:
       CULTIVATION_BALANCE_EFFECTIVE_AT: ${CULTIVATION_BALANCE_EFFECTIVE_AT:-}
       CULTIVATION_RULES_EFFECTIVE_AT: ${CULTIVATION_RULES_EFFECTIVE_AT:-}
       QI_ECONOMY_EFFECTIVE_AT: ${QI_ECONOMY_EFFECTIVE_AT:-}
+      QI_ECONOMY_V2_EFFECTIVE_AT: ${QI_ECONOMY_V2_EFFECTIVE_AT:-}
       CULTIVATION_PAUSE_WRITES: ${CULTIVATION_PAUSE_WRITES:-0}
       HOST: 0.0.0.0
       PORT: "3000"

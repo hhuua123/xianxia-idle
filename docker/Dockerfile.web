@@ -9,6 +9,8 @@ COPY packages/shared packages/shared
 COPY apps/web apps/web
 ARG VITE_API_BASE_URL=""
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_QI_ECONOMY_V2_EFFECTIVE_AT=""
+ENV VITE_QI_ECONOMY_V2_EFFECTIVE_AT=$VITE_QI_ECONOMY_V2_EFFECTIVE_AT
 RUN pnpm --filter @xianxia/web build
 
 FROM nginx:stable-alpine AS runtime

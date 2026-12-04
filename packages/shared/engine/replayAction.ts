@@ -1,3 +1,5 @@
+import { getServantRecruitPlan, recruitCaveServant } from './caveV2';
+import { getQiPoolExchangePlan, exchangeQiPool } from './qiV2';
 import { executePetAction } from './pet';
 import { getQiWithdrawalPlan, withdrawQiEconomy } from './qiEconomy';
 import { getCultivationTutorial } from './cultivationCurve';
@@ -30,6 +32,16 @@ export function qiActionQuote(state: g.PlayerState, action: ClientAction): strin
       fields = [action.facility, plan.level, plan.upgrade?.level, plan.upgrade?.cost];
       break;
     }
+    case 'recruitServant': {
+      const plan = getServantRecruitPlan(state);
+      fields = [plan.paid,plan.cost];
+      break;
+    }
+    case 'exchangeQiPool': {
+      const plan = getQiPoolExchangePlan(state,action.itemId,action.quantity);
+      fields = [plan.itemId,plan.quantity,plan.cost,plan.day,plan.remaining];
+      break;
+    }
     case 'withdrawQi': {
       const plan = getQiWithdrawalPlan(state, action.from, action.resource);
       fields = [action.from, action.resource, action.amount, plan.arrayLevel, plan.facilityLevel];
@@ -41,7 +53,7 @@ export function qiActionQuote(state: g.PlayerState, action: ClientAction): strin
       const learned = g.getLearnedGongfa(state, command.skillId);
       const cost = command.type === 'upgrade' ? learned?.row.upgradeToNextQiCost : learned?.skill.evolution?.spiritQi;
       const payment = typeof cost === 'number' ? g.getGongfaPayment(state, cost) : null;
-      fields = [command.type, command.skillId, learned?.form.tier, learned?.row.level, cost, payment?.creditSpent];
+      fields = [command.type, command.skillId, learned?.form.tier, learned?.row.level, payment?.cost, payment?.creditSpent];
       break;
     }
     default: return null;
@@ -55,7 +67,7 @@ export function withQiActionQuote(state: g.PlayerState, action: ClientAction): C
   if (action.kind === 'skill' && (action.command.type === 'upgrade' || action.command.type === 'evolve'))
     return { ...action, command: { ...action.command, quote } };
   switch (action.kind) {
-    case 'upgradeRoot': case 'upgradeArray': case 'upgradeFacility': case 'withdrawQi':
+    case 'upgradeRoot': case 'upgradeArray': case 'upgradeFacility': case 'withdrawQi': case 'recruitServant': case 'exchangeQiPool':
       return { ...action, quote };
     default: return action;
   }
@@ -247,6 +259,8 @@ export function replayAction(
       return g.applyCavePreset(p, a.id);
     case 'upgradeFacility':
       return g.upgradeCaveFacility(p, a.facility);
+    case 'recruitServant': return recruitCaveServant(p);
+    case 'exchangeQiPool': return exchangeQiPool(p,a.itemId,a.quantity);
     case 'withdrawQi':
       return withdrawQiEconomy(p, a.from, a.resource, a.amount);
     case 'refineOre':

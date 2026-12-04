@@ -180,3 +180,6 @@ it('schema5缺字段/损坏进度/超额精力保留原档，旧档备份失败�
   expect(readLocalSave().error).toBeTruthy();
   expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
 });
+
+// These cases exercise roles created before the cultivation and Qi cutovers.
+vi.hoisted(() => vi.stubEnv('VITE_CULTIVATION_BALANCE_EFFECTIVE_AT','2099-01-01T00:00:00Z'));

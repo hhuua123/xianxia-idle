@@ -1,3 +1,4 @@
+import { CAVE_V2_RECRUIT_CAP } from '../engine/qiV2Config';
 import { petActionSchema } from './petAction';
 import { QI_ECONOMY_RULES_VERSION } from '../engine/qiConfig';
 import { z } from 'zod';
@@ -109,7 +110,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('assign'),
     facility,
-    amount: int.max(1000),
+    amount: int.max(CAVE_V2_RECRUIT_CAP),
   }),
   z.strictObject({ kind: z.literal('balance') }),
   z.strictObject({
@@ -118,7 +119,9 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('upgradeFacility'), facility, quote }),
   z.strictObject({ kind: z.literal('withdrawQi'), from: z.enum(['pool', 'escrow']),
-    resource: z.enum(['qi', 'reserve', 'wood', 'iron', 'herb']), amount: instance, quote }),
+    resource: z.enum(['qi', 'reserve', 'wood', 'iron', 'herb', 'food', 'rawOre']), amount: instance, quote }),
+  z.strictObject({kind:z.literal('recruitServant'),quote}),
+  z.strictObject({kind:z.literal('exchangeQiPool'),itemId:z.enum(['healing_pill','insight_pill']),quantity:int.min(1).max(3),quote}),
   z.strictObject({ kind: z.literal('refineOre'), amount: int.min(1) }),
   z.strictObject({
     kind: z.literal('encounter'),
@@ -144,6 +147,7 @@ export const QI_SYNC_PROTOCOL = 4;
 export const qiRequestIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
 export const syncRequestSchema = z.strictObject({
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
+  clientQiV2: z.literal(2).optional(),
   clientQiEconomyRulesVersion: z.literal(QI_ECONOMY_RULES_VERSION).optional(),
   clientAttributeRulesVersion: z.literal(ATTRIBUTE_RULES_VERSION),
   clientCultivationRulesVersion: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
@@ -161,7 +165,8 @@ export interface SyncResponse {
   qiQuoteRefresh?: true;
   /** Original write version. A quote-refresh conflict may certify just the committed prefix. */
   qiActionCommit?: { version: number; requestId?: string };
-  qiEconomyRulesVersion?: 1;
+  qiEconomyRulesVersion?: 1 | 2;
+  qiV2Capability?: 2;
   skillSystemVersion: typeof SKILL_SYSTEM_VERSION;
   attributeRulesVersion: typeof ATTRIBUTE_RULES_VERSION;
   version: number;
@@ -186,7 +191,7 @@ export function hasQiActionQuote(action: ClientAction) {
   return action.kind === 'skill' ? 'quote' in action.command && !!action.command.quote : 'quote' in action && !!action.quote;
 }
 export function requiresImmediateSync(a: ClientAction): boolean {
-  if (a.kind === 'withdrawQi' || hasQiActionQuote(a)) return true;
+  if (a.kind === 'recruitServant' || a.kind === 'exchangeQiPool' || a.kind === 'withdrawQi' || hasQiActionQuote(a)) return true;
   if (a.kind === 'skill' && a.command.type === 'evolve') return true;
   if (a.kind === 'map' && a.command.type === 'travel') return false;
   return ![

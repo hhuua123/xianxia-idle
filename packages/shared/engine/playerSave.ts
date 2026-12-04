@@ -1,5 +1,6 @@
 import { normalizePets, validPetSave } from './petState';
 import { validQiEconomyState } from './qiEconomy';
+import { getCaveServantTotal } from './qiV2';
 import { QI_ECONOMY } from './qiConfig';
 import type { PlayerState } from '../types/player';
 import { CAVE_FACILITIES, CAVE_SERVANTS_TOTAL_MAX, facilityMaxLevel } from './cave';
@@ -69,7 +70,7 @@ export function validPlayerSaveState(state: PlayerState): boolean {
       typeof injury.active !== 'boolean' || !nonnegative(injury.healAtAge) ||
       !integer(state.spiritQi) || state.spiritQi > getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity ||
       !record(spiritRoots.stages) || Object.keys(spiritRoots.stages).length !== SPIRIT_ELEMENTS.length ||
-      !SPIRIT_ELEMENTS.every(({ id }) => integer(spiritRoots.stages[id]) && spiritRoots.stages[id] <= (state.qiEconomyRulesVersion ? QI_ECONOMY.scope.rootMaxChuanguo : 20)) ||
+      !SPIRIT_ELEMENTS.every(({ id }) => integer(spiritRoots.stages[id]) && spiritRoots.stages[id] <= (state.qiV2 ? 70 : state.qiEconomyRulesVersion ? QI_ECONOMY.scope.rootMaxChuanguo : 20)) ||
       !Array.isArray(spiritRoots.affinity) || spiritRoots.affinity.length > 2 ||
       new Set(spiritRoots.affinity).size !== spiritRoots.affinity.length ||
       !spiritRoots.affinity.every((id) => SPIRIT_ELEMENTS.some((element) => element.id === id)) ||
@@ -82,11 +83,11 @@ export function validPlayerSaveState(state: PlayerState): boolean {
       typeof state.caveHalted !== 'boolean' ||
       CAVE_FACILITIES.some(facility => {
         const { id, maxServants } = facility;
-        return !integer(state.caveServants[id]) || state.caveServants[id] > maxServants ||
+        return !integer(state.caveServants[id]) || (!state.qiV2 && state.caveServants[id] > maxServants) ||
         !integer(state.caveFacilityLevels[id]) || state.caveFacilityLevels[id] < 1 ||
         state.caveFacilityLevels[id] > facilityMaxLevel(facility, state.qiEconomyRulesVersion);
       }) ||
-      Object.values(state.caveServants).reduce((sum, servants) => sum + servants, 0) > CAVE_SERVANTS_TOTAL_MAX ||
+      Object.values(state.caveServants).reduce((sum, servants) => sum + servants, 0) > (state.qiV2 ? getCaveServantTotal(state) : CAVE_SERVANTS_TOTAL_MAX) ||
       !validSavedCultivationBuff(cultivationBuff) ||
       !integer(encounter.elapsedCaveSeconds) ||
       encounter.triggerCount !== Math.floor(encounter.elapsedCaveSeconds / ENCOUNTERS.intervalSeconds) ||

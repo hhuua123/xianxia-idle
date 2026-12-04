@@ -19,8 +19,8 @@ function BalanceRow({ label, current, required, onward, action }: {
   </div>;
 }
 
-export function GongfaRequirements({ player, payment, realm, contribution }: {
-  player: PlayerState; payment: ReturnType<typeof getGongfaPayment>; realm: RealmId; contribution?: number;
+export function GongfaRequirements({ player, payment, realm, contribution, skillId }: {
+  player: PlayerState; payment: ReturnType<typeof getGongfaPayment>; realm: RealmId; contribution?: number; skillId?: string;
 }) {
   const visit = useGameStore((s) => s.visitGongfaDestination);
   const meditate = () => useGameStore.getState().setActiveTab('cultivate');
@@ -36,10 +36,10 @@ export function GongfaRequirements({ player, payment, realm, contribution }: {
       <p>迁移额度余额 {gongfaNumber(player.migrationStudyQiCredit ?? 0)} · 先抵扣 {gongfaNumber(payment.creditSpent)}</p>}
     <p><strong>剩余实扣灵气 {gongfaNumber(payment.qiSpent)}</strong></p>
     <dl className="gongfa-requirement-list">
-      <BalanceRow label={player.qiEconomyRulesVersion ? '可支付基础灵气' : '灵气储备'} current={player.spiritQi} required={payment.qiSpent}
-        onward={poolTooSmall ? '前往聚灵阵' : '前往修行'} action={poolTooSmall ? () => visit('array') : meditate} />
+      <BalanceRow label={player.qiV2 ? '可用主阵灵气' : player.qiEconomyRulesVersion ? '可支付基础灵气' : '灵气储备'} current={player.spiritQi} required={payment.qiSpent}
+        onward={poolTooSmall ? '前往聚灵阵' : '前往修行'} action={poolTooSmall ? () => visit('array',skillId) : meditate} />
       <BalanceRow label="聚灵阵容量" current={payment.poolCapacity} required={player.qiEconomyRulesVersion ? payment.cost : payment.qiSpent}
-        onward="前往聚灵阵" action={() => visit('array')} />
+        onward="前往聚灵阵" action={() => visit('array',skillId)} />
       {poolTooSmall && payment.requiredArrayLevel !== null && <p>基础池容量至少需聚灵阵第 {payment.requiredArrayLevel} 重。</p>}
       {contribution !== undefined && <BalanceRow label="宗门贡献" current={player.sect.contribution} required={contribution}
         onward={player.sect.currentSectId ? '前往师门领差事' : '查看师门'}

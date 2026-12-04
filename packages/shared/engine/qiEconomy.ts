@@ -1,3 +1,5 @@
+import { caveV2Capacity, validQiV2 } from './qiV2';
+import { CAVE_V2_LEVELS, CAVE_WAREHOUSE_FACILITY, CAVE_WAREHOUSES, type CaveWarehouse } from './qiV2Config';
 import { getQiArrayLevel, getQiRealmCaps, MATERIAL_FACILITY, QI_ECONOMY, QI_ECONOMY_RULES_VERSION, WAREHOUSE_MATERIALS, type MaterialCost, type WarehouseMaterial } from './qiConfig';
 import { unitsToMicros } from './precision';
 import { clonePlayerState } from './state';
@@ -8,6 +10,7 @@ const hasV1 = (state: PlayerState) => state.qiEconomyRulesVersion === QI_ECONOMY
 const denominator = BigInt(QI_ECONOMY.time.qiWorkDenominator);
 
 export function warehouseCapacityMicro(state: PlayerState, material: WarehouseMaterial) {
+  if (state.qiV2) return caveV2Capacity(state, material);
   return unitsToMicros(QI_ECONOMY.facilities.levels[state.caveFacilityLevels[MATERIAL_FACILITY[material]] - 1].capacity);
 }
 
@@ -15,12 +18,13 @@ export function materialCostPlan(state: PlayerState, cost: MaterialCost) {
   return WAREHOUSE_MATERIALS.map(material => {
     const required = unitsToMicros(cost[material]);
     const held = state.resources[material];
-    const capacity = hasV1(state) ? warehouseCapacityMicro(state, material) : null;
+    const capacity = state.qiEconomyRulesVersion ? warehouseCapacityMicro(state, material) : null;
     return {
       material, held, required, capacity,
       shortage: Math.max(0, required - held),
       capacityShortage: capacity === null ? 0 : Math.max(0, required - capacity),
-      minimumLevel: QI_ECONOMY.facilities.levels.find(row => row.capacity >= cost[material])?.level ?? null,
+      minimumLevel: state.qiV2 ? CAVE_V2_LEVELS.findIndex(row => row[MATERIAL_FACILITY[material]].capacity >= cost[material]) + 1 || null
+        : QI_ECONOMY.facilities.levels.find(row => row.capacity >= cost[material])?.level ?? null,
     };
   });
 }
@@ -28,8 +32,10 @@ export function materialCostPlan(state: PlayerState, cost: MaterialCost) {
 /** Caller supplies a cloned wallet. Food keeps its existing signed-balance semantics. */
 export function creditResourceMicro(state: PlayerState, wallet: PlayerState['resources'], key: ResourceId, requested: number) {
   if (!Number.isSafeInteger(requested) || requested < 0) throw new Error('Invalid resource credit');
-  const capacity = hasV1(state) && WAREHOUSE_MATERIALS.some(material => material === key)
-    ? warehouseCapacityMicro(state, key as WarehouseMaterial) : Number.MAX_SAFE_INTEGER;
+  const capacity = state.qiV2 && CAVE_WAREHOUSES.some(material => material === key)
+    ? caveV2Capacity(state, key as CaveWarehouse)
+    : hasV1(state) && WAREHOUSE_MATERIALS.some(material => material === key)
+      ? warehouseCapacityMicro(state, key as WarehouseMaterial) : Number.MAX_SAFE_INTEGER;
   const credited = Math.min(requested, Math.max(0, capacity - wallet[key]));
   const lost = requested - credited;
   wallet[key] += credited;
@@ -98,6 +104,8 @@ export function migrateQiEconomyV1(state: PlayerState, effectiveAt: number): Pla
 }
 
 export function validQiEconomyState(state: PlayerState): boolean {
+  if (state.qiEconomyRulesVersion === 2) return validQiV2(state);
+  if (state.qiV2) return false;
   if (state.qiEconomyRulesVersion === undefined) return state.qiEconomy === undefined;
   if (!hasV1(state) || !state.qiEconomy || state.numericVersion !== 3 || state.cultivationRulesVersion !== 2) return false;
   const { reserve, roundWork, carry, lost, escrow, migration } = state.qiEconomy;
@@ -130,7 +138,19 @@ export function validQiEconomyState(state: PlayerState): boolean {
 }
 
 export function getQiWithdrawalPlan(state: PlayerState, from: 'pool' | 'escrow', resource: QiEscrowResource) {
+  if (state.qiV2) {
+    const target = from === 'pool' ? 'qi' : resource;
+    const warehouse = target !== 'qi' && target !== 'reserve' ? target : null;
+    const capacity = warehouse ? caveV2Capacity(state,warehouse) : 0;
+    const balance = warehouse ? state.resources[warehouse] : 0;
+    const sourceBalance = warehouse ? state.qiV2.warehouseEscrow[warehouse] : 0;
+    const space = Math.max(0,capacity-balance);
+    return {from,resource,target,capacity,balance,sourceBalance,space,maximum:Math.min(space,sourceBalance),
+      arrayLevel:state.spiritArrayLevel,facilityLevel:warehouse ? state.caveFacilityLevels[CAVE_WAREHOUSE_FACILITY[warehouse]] : null};
+  }
   const economy = state.qiEconomy;
+  if (resource === 'food' || resource === 'rawOre') return {from,resource,target:resource,capacity:0,balance:0,sourceBalance:0,
+    space:0,maximum:0,arrayLevel:state.spiritArrayLevel,facilityLevel:null};
   const array = getQiArrayLevel(state.spiritArrayLevel);
   const target = from === 'pool' ? 'qi' : resource;
   const capacity = target === 'qi' ? array.baseCapacity : target === 'reserve' ? array.reserveCapacity
@@ -145,6 +165,18 @@ export function getQiWithdrawalPlan(state: PlayerState, from: 'pool' | 'escrow',
 }
 
 export function withdrawQiEconomy(state: PlayerState, from: 'pool' | 'escrow', resource: QiEscrowResource, amount: number) {
+  if (state.qiV2) {
+    if (from !== 'escrow' || resource === 'qi' || resource === 'reserve')
+      return {ok:false,nextState:state,reason:'pool_exchange_only'};
+    const plan = getQiWithdrawalPlan(state,from,resource);
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > plan.maximum)
+      return {ok:false,nextState:state,reason:amount > plan.space ? 'insufficient_capacity' : 'invalid_withdrawal'};
+    const next = clonePlayerState(state);
+    next.qiV2!.warehouseEscrow[resource] -= amount;
+    next.resources[resource] += amount;
+    return {ok:true,nextState:next,detail:{...plan,transferred:amount}};
+  }
+  if (resource === 'food' || resource === 'rawOre') return {ok:false,nextState:state,reason:'invalid_withdrawal'};
   if (!hasV1(state) || (from === 'pool' && (resource !== 'qi' || state.spiritArrayLevel < QI_ECONOMY.pool.unlockLevel)))
     return {ok: false, nextState: state, reason: 'pool_locked'};
   const plan = getQiWithdrawalPlan(state, from, resource);

@@ -143,7 +143,8 @@ import {
   migrateCultivationV3,
   migrateCultivationRulesV2,
   getCultivationTutorial,
-  settleCultivationRulesCutover, settleQiEconomyCutover, migrateQiEconomyV1,
+  settleCultivationRulesCutover, settleQiEconomyCutover, migrateQiEconomyV1, settleQiV2Cutover, migrateQiEconomyV2,
+  replayAction,
   creditResourceMicro, withdrawQiEconomy, type QiEscrowResource, withQiActionQuote,
   settleCultivationCutover,
   assignServants,
@@ -180,6 +181,7 @@ import {
 // A standalone install activates only for an explicitly configured build. Cloud
 // projection always follows the last server-confirmed state, never this instant.
 const localCutoverMs = Date.parse(import.meta.env.VITE_CULTIVATION_BALANCE_EFFECTIVE_AT ?? '');
+const localQiV2At = Date.parse(import.meta.env.VITE_QI_ECONOMY_V2_EFFECTIVE_AT ?? '');
 const localQiAt = Date.parse(import.meta.env.VITE_QI_ECONOMY_EFFECTIVE_AT ?? '');
 const localQiReady = (now: number, rulesAt: number) => Number.isSafeInteger(localQiAt) && localQiAt >= rulesAt && now >= localQiAt;
 const localRulesAt = Date.parse(import.meta.env.VITE_CULTIVATION_RULES_EFFECTIVE_AT ?? '');
@@ -189,11 +191,17 @@ const localCutoverReady = (now: number) =>
   Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && now >= localCutoverMs;
 function createLocalPlayer(now: number) {
   const player = createInitialPlayerState();
+  if (!Number.isFinite(localCutoverMs) && !Number.isFinite(localRulesAt) && !Number.isFinite(localQiAt) &&
+      (!Number.isFinite(localQiV2At) || now >= localQiV2At)) {
+    return migrateQiEconomyV2(migrateCultivationRulesV2(migrateCultivationV3(player,now),now),now,true);
+  }
   if (!localCutoverReady(now)) return player;
   const modern = migrateCultivationV3(player, localCutoverMs);
   if (!localRulesReady(now, localCutoverMs)) return modern;
   const playerV2 = migrateCultivationRulesV2(modern, localRulesAt);
-  return localQiReady(now, localRulesAt) ? migrateQiEconomyV1(playerV2, localQiAt) : playerV2;
+  const initial = localQiReady(now,localRulesAt) ? migrateQiEconomyV1(playerV2,localQiAt) : playerV2;
+  return Number.isSafeInteger(localQiV2At) && now >= localQiV2At && localQiV2At >= (initial.qiEconomy?.migration.effectiveAt ?? localRulesAt)
+    ? migrateQiEconomyV2(initial,localQiV2At,true) : initial;
 }
 
 const initialPlayerView = {
@@ -380,13 +388,11 @@ function consumePill(player: PlayerState, id: string): PlayerState {
   return entry ? removeItem(player, entry.instanceId, 1).nextState : player;
 }
 function debugSectPlayer(initial: PlayerState) {
-  const player = clonePlayerState(initial);
-  if (!player.spiritRoots.fateRemark)
-    player.spiritRoots = testSpiritRoots(
-      createInitialPlayerState(),
-      DEV_KEY_LOW,
-      DEV_KEY_HIGH,
-    ).nextState.spiritRoots;
+  let player = clonePlayerState(initial);
+  if (player.qiV2 && !player.qiV2.rootTested)
+    player = testSpiritRoots(player,DEV_KEY_LOW,DEV_KEY_HIGH).nextState;
+  else if (!player.qiV2 && !player.spiritRoots.fateRemark)
+    player.spiritRoots = testSpiritRoots(createInitialPlayerState(),DEV_KEY_LOW,DEV_KEY_HIGH).nextState.spiritRoots;
   if (!realmMeets(player, 'qi')) {
     player.realm = {
       realmId: 'qi',
@@ -491,7 +497,7 @@ interface GameStore {
   openSkillLoadout: (skillId?: string) => void;
   gongfaFocusId: string | null;
   gongfaDestination: 'library' | 'duties' | 'array' | number | null;
-  visitGongfaDestination: (destination: 'library' | 'duties' | 'array' | number) => void;
+  visitGongfaDestination: (destination: 'library' | 'duties' | 'array' | number, fromSkill?:string) => void;
   gearJourney: { slot: EquipmentSlot; candidateId: number | null; generation: number; saveEpoch: number; returning: boolean } | null;
   visitGearBag: (slot: EquipmentSlot, candidateId: number | null) => void;
   returnToGear: () => void;
@@ -500,6 +506,7 @@ interface GameStore {
   visitRootMaterialSource: (facility: CaveFacilityId, element: ElementId) => void;
   returnToRootArray: () => void;
   clearRootJourney: () => void;
+  returnToGongfaFromArray: () => void;
   player: PlayerState;
   sectAction: (command: SectCommand) => ActionFeedback;
   lockItem: (instanceId: number) => ActionFeedback;
@@ -535,6 +542,7 @@ interface GameStore {
   balance: () => LocalResult<string>;
   preset: (id: string) => LocalResult<string>;
   upgradeFacility: (id: CaveFacilityId) => LocalResult<string>;
+  economyV2Action: (action: Extract<ClientAction,{kind:'recruitServant'|'exchangeQiPool'}>) => ActionFeedback;
   withdrawQi: (from: 'pool' | 'escrow', resource: QiEscrowResource, amount: number) => ActionFeedback;
   refineAll: () => ActionFeedback & {
     detail?: NonNullable<ReturnType<typeof refineRawOre>['detail']>;
@@ -597,9 +605,9 @@ export const useGameStore = create<GameStore>()(
           gongfaDestination: null,
           gearJourney: null,
         }),
-      visitGongfaDestination: (gongfaDestination) => {
+      visitGongfaDestination: (gongfaDestination, fromSkill) => {
         const activeTab = typeof gongfaDestination === 'number' ? 'bag' : gongfaDestination === 'array' ? 'roots' : 'sect';
-        set({ activeTab, gongfaDestination, gearJourney: null, rootJourney: null, gongfaFocusId: null });
+        set({ activeTab, gongfaDestination, gearJourney: null, rootJourney: null, gongfaFocusId: gongfaDestination==='array' ? fromSkill??null : null });
       },
       visitGearBag: (slot, candidateId) => set({
         activeTab: 'bag',
@@ -631,6 +639,7 @@ export const useGameStore = create<GameStore>()(
         set({activeTab:'roots',rootJourney:{...journey,returning:true}});
       },
       clearRootJourney: () => set({rootJourney:null}),
+      returnToGongfaFromArray: () => set({activeTab:'skills',rootJourney:null,gongfaDestination:null}),
       skillAction: (command) => {
         const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'skill', command }));
         if (online) return online;
@@ -1261,19 +1270,25 @@ export const useGameStore = create<GameStore>()(
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
         const deltaMs = nowMs - current.clockAtMs;
         const elapsed = accumulateWholeSeconds(current.pendingMs, deltaMs);
-        const migrateLocal = !syncClient.isOnline() && current.player.numericVersion !== 3 && localCutoverReady(nowMs);
-        const numericAt = current.player.cultivationV3?.migration.effectiveAt ?? localCutoverMs;
+        const qiV2Due = !syncClient.isOnline() && !current.player.qiV2 && Number.isSafeInteger(localQiV2At) && nowMs >= localQiV2At;
+        const migrateLocal = !syncClient.isOnline() && current.player.numericVersion !== 3 && (localCutoverReady(nowMs) || qiV2Due);
+        const numericAt = current.player.cultivationV3?.migration.effectiveAt ?? (localCutoverReady(nowMs) ? localCutoverMs : localQiV2At);
         const rulesCutover = !syncClient.isOnline() && current.player.cultivationRulesVersion !== 2 &&
-          localRulesReady(nowMs, numericAt) ? {
-            prefixMs: Math.min(deltaMs, Math.max(0, localRulesAt - current.clockAtMs)),
-            effectiveAt: localRulesAt,
+          (localRulesReady(nowMs,numericAt) || qiV2Due) ? {
+            prefixMs:Math.min(deltaMs,Math.max(0,(localRulesReady(nowMs,numericAt) ? localRulesAt : localQiV2At)-current.clockAtMs)),
+            effectiveAt:localRulesReady(nowMs,numericAt) ? localRulesAt : localQiV2At,
           } : undefined;
         const rulesAt = current.player.cultivationV3?.rulesMigration?.effectiveAt ?? localRulesAt;
         const qiCutover = !syncClient.isOnline() && !current.player.qiEconomyRulesVersion &&
           (current.player.cultivationRulesVersion === 2 || rulesCutover) && localQiReady(nowMs, rulesAt) ? {
             effectiveAt: localQiAt, prefixMs: Math.min(deltaMs, Math.max(0, localQiAt - current.clockAtMs)),
           } : undefined;
-        const result = qiCutover
+        const result = qiV2Due
+          ? settleQiV2Cutover(current.player,deltaMs,{
+              effectiveAt:localQiV2At,prefixMs:Math.min(deltaMs,Math.max(0,localQiV2At-current.clockAtMs)),
+            },{pendingMs:current.pendingMs,rules:rulesCutover,qi:qiCutover,
+              numeric:migrateLocal ? {effectiveAt:numericAt,prefixMs:Math.min(deltaMs,Math.max(0,numericAt-current.clockAtMs))} : undefined})
+          : qiCutover
           ? settleQiEconomyCutover(current.player, deltaMs, qiCutover, {
               pendingMs: current.pendingMs, rules: rulesCutover,
               numeric: migrateLocal ? { effectiveAt: localCutoverMs,
@@ -1481,7 +1496,17 @@ export const useGameStore = create<GameStore>()(
         if (!result.ok)
           return result.reason === 'max_level' ? '设施已满级' : result.reason === 'insufficient_capacity' ? '材料仓容量不足' : '升级材料不足';
         const save = get().saveLocal({ player: result.nextState });
-        return save instanceof Promise ? save.then((error) => error ?? '设施升级完成，产速已提升') : save ?? '设施升级完成，产速已提升';
+        return save instanceof Promise ? save.then((error) => error ?? '设施升级完成') : save ?? '设施升级完成';
+      },
+      economyV2Action: action => {
+        const online = syncClient.queue(withQiActionQuote(get().player,action));
+        if (online) return online;
+        get().advanceClock(Date.now());
+        const player = get().player;
+        const result = replayAction(player,withQiActionQuote(player,action),{keyLow:0,keyHigh:0});
+        if (!result.ok) return {ok:false,message:ACTION_MESSAGES[result.reason ?? ''] ?? '条件已变化，请核对后重试。'};
+        return commitFeedback(get().saveLocal({player:result.nextState,pills:getInventoryPillCounts(result.nextState)}),
+          () => ({ok:true,message:action.kind==='recruitServant'?'招募成功，新灵仆正在待命。':'兑换成功，丹药已入纳戒。'}));
       },
       withdrawQi: (from, resource, amount) => {
         const online = syncClient.queue(withQiActionQuote(get().player, {kind:'withdrawQi', from, resource, amount}));
@@ -1631,6 +1656,7 @@ export const useGameStore = create<GameStore>()(
             max_stage: '已达川国灵根上限',
             realm_cap: '当前境界不可继续培养',
             untested: '请先测灵根',
+            root_allowance: '本阵培养额度已用完，请先升阵',
             insufficient_capacity: '基础灵气池容量不足',
             insufficient_qi: '灵气不足',
           };

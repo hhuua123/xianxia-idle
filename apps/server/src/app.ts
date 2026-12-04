@@ -11,6 +11,7 @@ import type { Storage, SyncLock } from './services/storage';
 import type Redis from 'ioredis';
 const credentials = z.strictObject({
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
+  clientQiV2: z.literal(2).optional(),
   clientQiEconomyRulesVersion: z.literal(QI_ECONOMY_RULES_VERSION).optional(),
   username: z
     .string()
@@ -72,8 +73,9 @@ export async function buildApp(options: {
   const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   app.get('/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
-    return { status: 'ok', qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
-      ...(await service.qiRulesDue(now()) && { qiEconomyRulesVersion: QI_ECONOMY_RULES_VERSION }), attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
+    const qiV2 = await service.qiV2Due(now());
+    return { status: 'ok', qiV2Capability:2, qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
+      ...(qiV2 ? {qiEconomyRulesVersion:2} : await service.qiRulesDue(now()) ? {qiEconomyRulesVersion:QI_ECONOMY_RULES_VERSION} : {}), attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
   });
   for (const mode of ['register', 'login'] as const)
     app.post(
@@ -87,7 +89,9 @@ export async function buildApp(options: {
         if (!data.success)
           return reply.code(400).send({ message: '账号需3–32位字母数字下划线，密码需10–64位' });
         const requestTime = now();
-        if (!data.data.clientQiEconomyRulesVersion && await service.qiRulesDue(requestTime))
+        if (!data.data.clientQiV2 && ((mode === 'register' && options.cultivation?.requireQiV2Registration) || await service.qiV2Due(requestTime)))
+          return reply.code(426).send({qiV2Capability:2,message:"需要更新客户端后才能使用新灵气规则"});
+        if (!data.data.clientQiV2 && !data.data.clientQiEconomyRulesVersion && await service.qiRulesDue(requestTime))
           return reply.code(426).send({ qiEconomyCapability: QI_ECONOMY_RULES_VERSION, message: '需要更新客户端后才能使用新灵气规则' });
         const { username, password } = data.data;
         let user;
@@ -95,7 +99,7 @@ export async function buildApp(options: {
           user = await options.storage.createUser(
             username,
             await hash(password, 12),
-            await service.createInitialSave(requestTime),
+            await service.createInitialSave(requestTime,data.data.clientQiV2 === 2),
           );
           if (!user) return reply.code(409).send({ message: '账号不可用' });
         } else {
@@ -106,6 +110,7 @@ export async function buildApp(options: {
         if (user.status !== 'active')
           return reply.code(403).send({ message: '账号当前不可用' });
         return {
+          qiV2Capability: 2,
           qiEconomyCapability: QI_ECONOMY_RULES_VERSION,
           attributeRulesVersion: ATTRIBUTE_RULES_VERSION,
           skillSystemVersion: SKILL_SYSTEM_VERSION,

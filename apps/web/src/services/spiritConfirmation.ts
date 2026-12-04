@@ -28,7 +28,7 @@ export function describeSpiritAction(
   state: PlayerState, action: SpiritAction, requireAffordable = true,
 ): SpiritExpectation | null {
   if (action.kind === 'testRoots') {
-    const valid = state.realm.realmId === 'mortal' && !state.spiritRoots.fateRemark &&
+    const valid = state.qiV2 ? !state.qiV2.rootTested : state.realm.realmId === 'mortal' && !state.spiritRoots.fateRemark &&
       SPIRIT_ELEMENTS.every(({id}) => state.spiritRoots.stages[id] === 0);
     return valid ? {kind: 'testRoots'} : null;
   }
@@ -69,7 +69,7 @@ export function matchSpiritReceipt(
         detail.affinity.length !== actual.affinity.length || new Set(detail.affinity).size !== detail.affinity.length ||
         !detail.affinity.every((id) => SPIRIT_ELEMENTS.some((element) => element.id === id) && actual.affinity.includes(id)) ||
         typeof detail.fateRemark !== 'string' || !detail.fateRemark || detail.fateRemark !== actual.fateRemark ||
-        SPIRIT_ELEMENTS.some(({id}) => actual.stages[id] !== 0)) return unconfirmed;
+        (state.qiV2 ? !state.qiV2.rootTested : SPIRIT_ELEMENTS.some(({id}) => actual.stages[id] !== 0))) return unconfirmed;
     return {kind: expected.kind, receipt: {affinity: detail.affinity, fateRemark: detail.fateRemark}};
   }
   if (expected.kind === 'upgradeRoot') {

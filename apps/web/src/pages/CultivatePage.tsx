@@ -59,7 +59,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
   const progress = player.numericVersion === 3 ? getCultivationProgress(player) : null;
   const breakthroughCost = progress?.nextCostMicro ?? null;
 
-  const untested = player.spiritRoots.fateRemark === '';
+  const untested = !(player.qiV2?.rootTested ?? (player.spiritRoots.fateRemark !== ''));
   const gauge = cultivationGauge(player);
   const lifespanCap = player.lifespan.base + player.lifespan.bonusYears;
   const decaying = player.age >= lifespanCap;

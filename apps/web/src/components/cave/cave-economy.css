@@ -1,0 +1,58 @@
+.cave-economy-payroll { display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; font-variant-numeric:tabular-nums; }
+.cave-economy-payroll div { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.cave-economy-payroll strong { font-size:1.08em; }
+.cave-economy-payroll [data-balance=surplus] { color:#2e7d6b; }
+.cave-economy-payroll [data-balance=deficit] { color:#ac3d34; }
+.dark .cave-economy-payroll [data-balance=surplus] { color:#a0d4bf; }
+.dark .cave-economy-payroll [data-balance=deficit] { color:#f59084; }
+.cave-economy-payroll small { display:block; flex-basis:100%; }
+.cave-economy-facility { align-content:start; }
+.cave-economy-facility h2,.cave-economy-facility p { margin:0; }
+.cave-economy-facts { display:grid; gap:6px; margin:12px 0; }
+.cave-economy-facts div { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.cave-economy-facts dd { margin:0; text-align:right; }
+.cave-economy-control,.cave-economy-upgrade,.cave-economy-escrow {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+  border-top:1px solid #81948160; padding-block:8px;
+}
+.cave-economy-recruit { display:grid; gap:10px; }
+.cave-economy-recruit p { margin:0; }
+.cave-landmark .cave-economy-eta { font-size:11px; }
+.cave-workforce:has(.cave-economy-recruit) { flex-wrap:wrap; }
+@media(max-width:600px) {
+  .cave-landmark small.cave-economy-eta { display:block; max-width:76px; overflow-wrap:anywhere; font-size:10px; }
+  .cave-economy-payroll { font-size:11px; gap:2px 6px; }
+  .cave-economy-payroll div { gap:3px; }
+}
+.cave-landmark:has(.cave-economy-eta) {
+  flex-direction:column;
+  gap:2px;
+  max-width:min(140px,25%);
+  line-height:1.15;
+}
+.cave-landmark small.cave-economy-eta {
+  display:block;
+  max-width:100%;
+  white-space:normal;
+  text-align:center;
+  text-wrap:balance;
+}
+@media(max-width:780px) {
+  .cave-shell .cave-command.cave-economy-command {
+    position:relative;
+    inset:auto;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);
+  }
+  .cave-economy-command .cave-economy-payroll { grid-column:1/-1; grid-row:auto; }
+  .cave-economy-command .cave-workforce { flex-wrap:wrap; min-width:0; }
+  .cave-economy-command .cave-workforce > span { max-width:none; width:100%; }
+  .cave-economy-command .cave-workforce .seal-button { min-width:0; padding-inline:6px; font-size:12px; }
+  .cave-shell .cave-main:has(+ .cave-economy-command) { padding-bottom:0; scroll-padding-bottom:0; }
+}
+@media(max-width:780px) {
+  .cave-economy-command .cave-economy-payroll { grid-row:1; }
+  .cave-economy-command .cave-views { grid-row:2; grid-column:1; }
+  .cave-economy-command .cave-workforce { grid-row:2; grid-column:2; }
+  .cave-economy-command:has(.cave-dispatch-sync) .cave-economy-payroll { grid-row:2; }
+  .cave-economy-command:has(.cave-dispatch-sync) :is(.cave-views,.cave-workforce) { grid-row:3; }
+}

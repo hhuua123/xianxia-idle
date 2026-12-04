@@ -1,3 +1,5 @@
+import { caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
+import { CaveEconomyFacility, CaveEconomyPayroll, CaveRecruit, caveEtaText } from '../components/cave/CaveEconomy';
 import {
   useEffect,
   useLayoutEffect,
@@ -302,12 +304,13 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             <div key={id} className={`cave-resource cave-resource-${id}`}>
               <dt>{CAVE_RESOURCE_NAMES[id]}</dt>
               <dd>
-                <GameNumber value={resourceUnits(player.resources[id])} />
-                {player.qiEconomyRulesVersion && (id === 'wood' || id === 'iron' || id === 'herb') && <>
+                <GameNumber value={player.qiV2 ? Math.floor(resourceUnits(player.resources[id])) : resourceUnits(player.resources[id])} />
+                {player.qiV2 && CAVE_WAREHOUSES.some(key=>key===id) && <> / <GameNumber value={resourceUnits(caveV2Capacity(player,id as CaveWarehouse))}/></>}
+                {!player.qiV2 && player.qiEconomyRulesVersion && (id === 'wood' || id === 'iron' || id === 'herb') && <>
                   {' / '}<GameNumber value={resourceUnits(warehouseCapacityMicro(player, id))} />
                 </>}
               </dd>
-              {id === 'food' && (
+              {id === 'food' && !player.qiV2 && (
                 <dd
                   className={`cave-net${player.caveHalted || net < 0 ? ' cave-shortage' : ''}`}
                 >
@@ -349,6 +352,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                     >
                       {name}
                       <small>{player.caveFacilityLevels[id]} 级</small>
+                      {player.qiV2 && <small className="cave-economy-eta">{caveEtaText(getCaveV2Forecast(player,id).eta)}</small>}
                     </button>
                   );
                 })}
@@ -361,14 +365,16 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 </button>
               </div>
             </div>
-            <FacilityPanel
+            {player.qiV2 ? <CaveEconomyFacility key={facility} player={player} id={facility}
+              pending={syncStatus.qiActionPending || syncStatus.busy || (syncStatus.online && !syncStatus.authenticated)}
+              onJump={jump} onNotice={setNotice}/> : <FacilityPanel
               key={facility}
               player={player}
               id={facility}
               pending={syncStatus.qiActionPending || syncStatus.busy}
               onJump={jump}
               onNotice={setNotice}
-            />
+            />}
           </div>
         ) : (
           <div className="cave-layout cave-workshop-layout">
@@ -437,7 +443,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           </p>
         )}
       </div>
-      <footer className="cave-command">
+      <footer className={`cave-command${player.qiV2 ? " cave-economy-command" : ""}`}>
         {syncStatus.caveAssignmentsPending && (
           <div className="cave-dispatch-sync">
             <span role="status">
@@ -478,7 +484,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </button>
           ))}
         </nav>
-        <div
+        {player.qiV2 ? <CaveEconomyPayroll player={player}/> : <div
           className={`cave-supply${player.caveHalted || net < 0 ? ' cave-shortage' : ''}`}
         >
           <span>灵粮供需预估</span>
@@ -488,12 +494,14 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <small>
             {player.caveHalted ? '缺粮停产' : net < 0 ? '供粮不足' : '供粮稳定'}
           </small>
-        </div>
+        </div>}
         <div className="cave-workforce">
           <span>
-            待命 <strong>{CAVE_SERVANTS_TOTAL_MAX - assigned}</strong> · 已派遣{' '}
+            {player.qiV2 && <>灵仆 <strong>{getCaveServantTotal(player)}</strong> · </>}待命 <strong>{getCaveServantTotal(player) - assigned}</strong> · 已派遣{' '}
             <strong>{assigned}</strong>
           </span>
+          {player.qiV2 && <CaveRecruit player={player} pending={syncStatus.qiActionPending || syncStatus.busy || (syncStatus.online && !syncStatus.authenticated)}
+            onNotice={setNotice}/>}
           <SealButton
             ref={dispatchButton}
             aria-haspopup="dialog"

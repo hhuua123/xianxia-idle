@@ -218,3 +218,6 @@ it('T4.3旧档补齐身份字段，声望迁移后刷新保留10倍蓄积与称�
     useGameStore.getState().player.realm.cultivationMicro,
   );
 });
+
+// These cases exercise roles created before the cultivation and Qi cutovers.
+vi.hoisted(() => vi.stubEnv('VITE_CULTIVATION_BALANCE_EFFECTIVE_AT','2099-01-01T00:00:00Z'));

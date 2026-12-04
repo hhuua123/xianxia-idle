@@ -3,6 +3,8 @@ export interface CultivationPolicy {
   effectiveAt?: number;
   rulesEffectiveAt?: number;
   qiEffectiveAt?: number;
+  qiV2EffectiveAt?: number;
+  requireQiV2Registration?: boolean;
   pauseWrites?: boolean;
 }
 
@@ -22,6 +24,8 @@ export function cultivationPolicyFromEnv(env: NodeJS.ProcessEnv): CultivationPol
     effectiveAt: readInstant(env.CULTIVATION_BALANCE_EFFECTIVE_AT, 'CULTIVATION_BALANCE_EFFECTIVE_AT'),
     rulesEffectiveAt: readInstant(env.CULTIVATION_RULES_EFFECTIVE_AT, 'CULTIVATION_RULES_EFFECTIVE_AT'),
     ...(qiEffectiveAt !== undefined && { qiEffectiveAt }),
+    requireQiV2Registration:true,
+    qiV2EffectiveAt: readInstant(env.QI_ECONOMY_V2_EFFECTIVE_AT, 'QI_ECONOMY_V2_EFFECTIVE_AT'),
     pauseWrites: env.CULTIVATION_PAUSE_WRITES === '1',
   };
 }

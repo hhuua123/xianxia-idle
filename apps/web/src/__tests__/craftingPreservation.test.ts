@@ -138,3 +138,6 @@ it('调试器开局后强化、换装、提纯、灵兽和温养关键操作即�
   expect(computeCombatStats(s().player).power).toBe(power);
   expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).player).toEqual(before);
 });
+
+// These cases exercise roles created before the cultivation and Qi cutovers.
+vi.hoisted(() => vi.stubEnv('VITE_CULTIVATION_BALANCE_EFFECTIVE_AT','2099-01-01T00:00:00Z'));

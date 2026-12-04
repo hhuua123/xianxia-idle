@@ -4,7 +4,7 @@ import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { number } from './linggenModel';
 
-const labels = { qi: '基础灵气', reserve: '灵池储备', wood: '灵木', iron: '玄铁', herb: '灵草' };
+const labels = { qi: '基础灵气', reserve: '灵池储备', wood: '灵木', iron: '玄铁', herb: '灵草', food: '灵粮', rawOre: '原石' };
 const formatAmount = (resource: QiEscrowResource, amount: number) =>
   number.format(resource === 'qi' || resource === 'reserve' ? amount : resourceUnits(amount));
 
