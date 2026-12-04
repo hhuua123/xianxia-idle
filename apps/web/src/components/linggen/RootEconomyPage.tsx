@@ -226,6 +226,11 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
               <p><strong>{formatGameNumber(player.spiritQi)}</strong><span> / {formatGameNumber(row.capacity)}</span>
                 {arrival && <em key={arrival.id} className="re-arrival" aria-hidden="true">+{formatGameNumber(arrival.amount)}</em>}</p>
               <span className="re-rate">每 5 秒 +{formatGameNumber(row.perRound)}{full && <b className="re-tag re-tag-warm">已满</b>}</span>
+              {/* 放在读数列第 4 行（图片右侧本有余高），常驻占位只切换透明度，避免整卡上下跳动 */}
+              <small className="re-income" aria-live="polite" data-show={income?.produced ? '' : undefined}>
+                {income?.produced ? <>本次入主阵 {formatGameNumber(income.base)}
+                  {!!income.reserve && ` · 入灵池 ${formatGameNumber(income.reserve)}`}
+                  {!!income.lost && ` · 散失 ${formatGameNumber(income.lost)}`}</> : '\u00a0'}</small>
             </div>
             <div className="lg-pool re-meter" role="meter" aria-label="主阵灵气" aria-valuemin={0}
               aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
@@ -233,9 +238,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           <p className="re-pool">{poolOpen
             ? <>溢出入灵池 <b>{big(qi.pool)}</b><button type="button" className="lg-link" onClick={event=>openDetails('pool',event)}>兑换 ›</button></>
             : '阵满后灵气散去 · 88级开启灵池'}</p>
-          {!!income?.produced && <p className="re-income" aria-live="polite">本次入主阵 {formatGameNumber(income.base)}
-            {!!income.reserve && ` · 入灵池 ${formatGameNumber(income.reserve)}`}
-            {!!income.lost && ` · 散失 ${formatGameNumber(income.lost)}`}</p>}
+
 
           {nextRow ? <>
             <h4 className="re-sub">升至 {nextRow.level} 级后</h4>

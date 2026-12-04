@@ -1589,3 +1589,9 @@ input {
 .auth-form {display:grid;gap:1rem;margin-block:1.2rem;}
 .auth-form label {display:grid;gap:.4rem;}
 .auth-form input {min-width:0;width:100%;padding:.7rem;border:1px solid var(--border-subtle);background:var(--bg-canvas);color:var(--text-primary);font:inherit;}
+
+/* 页面级滚动区预留滚动条位置：内容增减导致滚动条出现/消失时，页面宽度不再跳变 */
+:is(.lobby-subview-content, .commerce-work, .atlas-content,
+  .inventory-list-scroll, .inventory-dock, .pet-main, .pet-layout > *, .sect-manor-roster) {
+  scrollbar-gutter: stable;
+}
