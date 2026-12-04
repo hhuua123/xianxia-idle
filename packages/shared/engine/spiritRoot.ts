@@ -584,7 +584,8 @@ export function getSpiritRootUpgradePlan(
       Object.values(state.spiritRoots.stages).some(value => value > 0));
     const insufficientReason = !target ? 'max_stage' : !tested ? 'untested' :
       target.stage > maxStage ? 'realm_cap' :
-      allowance && allowance.available === 0 ? 'root_allowance' :
+      // 不再按阵级限制五行培养次数（root_allowance）：只受单根境界上限与主阵灵气上限约束。
+      // 价格仍随累计培养次数上涨，报价超出主阵上限时由 insufficient_capacity 拦截。
       qiCost > getSpiritArrayLevel(state.spiritArrayLevel,state.qiEconomyRulesVersion).poolCapacity ? 'insufficient_capacity' :
       state.spiritQi < qiCost ? 'insufficient_qi' : null;
     return {

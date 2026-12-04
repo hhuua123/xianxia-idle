@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
-  getItemConfig, getQiPoolExchangePlan, getRootAllowance, getSpiritResonance, getSpiritRootUpgradePlan,
+  getItemConfig, getQiPoolExchangePlan, getSpiritResonance, getSpiritRootUpgradePlan,
   qiV2Array, QI_V2, SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
 } from '@xianxia/shared';
 import { GameBackButton, ScrollModal } from '../game';
@@ -22,7 +22,6 @@ const big = (value: string) => BigInt(value).toLocaleString('zh-CN');
 function rootReason(reason: string | null, maxStage: number) {
   switch (reason) {
     case 'untested': return '先免费测灵根';
-    case 'root_allowance': return '本阵培养额度已用完，请先升阵';
     case 'max_stage': return '已达本卷最高阶';
     case 'realm_cap': return `当前境界单根上限第 ${maxStage} 阶，破境后可继续`;
     case 'insufficient_capacity': return '主阵容量装不下此价，请先升阵';
@@ -100,7 +99,6 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
   const qi = player.qiV2!;
   const income = useGameStore(s=>s.lastSummary?.qiIncome);
   const root = getSpiritRootUpgradePlan(player,selected);
-  const allowance = getRootAllowance(player);
   const resonance = getSpiritResonance(player);
   const array = arrayPlan(player);
   const row = qiV2Array(array.level);
@@ -147,10 +145,6 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           <div className="re-scene">
             <header className="re-scene-head">
               <h2>五行灵根{tested && player.spiritRoots.fateRemark && <small className="re-fate">{player.spiritRoots.fateRemark}</small>}</h2>
-              <p className="re-allowance" aria-live="polite">
-                本阵可培养 <strong>{allowance.available}</strong> 次
-                {nextRow && allowance.nextIncrease>0 && <small> · 升阵再 +{allowance.nextIncrease}</small>}
-              </p>
             </header>
             <div className="re-orbit" role="group" aria-label="选择灵根">
               <div className="re-orbit-ring" aria-hidden="true">
@@ -200,11 +194,6 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
               </ul>
               <p className="re-bonus">灵根增幅 +{(root.bonusBp ?? 0)/100}%{root.nextBonusBp!==undefined && root.nextStage!==null && <> → <b>+{root.nextBonusBp/100}%</b></>}</p>
             </>}
-            <div className="re-quota" aria-label="五行培养额度">
-              <p><span>五行培养额度</span><span>已用 {allowance.used} · <b>可用 {allowance.available}</b></span></p>
-              <div className="lg-pool" aria-hidden="true"><i style={{width:`${allowance.used+allowance.available ? allowance.used/(allowance.used+allowance.available)*100 : 0}%`}}/></div>
-              <small>{nextRow ? `每次培养占一次额度 · 升至 ${nextRow.level} 级共 ${nextRow.rootUses} 次` : '额度已至顶'}</small>
-            </div>
             <footer className="re-growth-foot">
               {tested && !root.atMaxStage && <p className="re-cost">
                 <span>本次消耗</span><strong>{formatGameNumber(root.qiCost)}</strong><small>主阵灵气</small>
@@ -253,7 +242,6 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
             <dl className="re-compare" aria-label={`升至 ${nextRow.level} 级后`}>
               <div><dt>主阵上限</dt><dd>{formatGameNumber(row.capacity)}<i aria-hidden="true">→</i><b>{formatGameNumber(nextRow.capacity)}</b></dd></div>
               <div><dt>每 5 秒</dt><dd>{formatGameNumber(row.perRound)}<i aria-hidden="true">→</i><b>{formatGameNumber(nextRow.perRound)}</b></dd></div>
-              <div><dt>培养总次数</dt><dd>{row.rootUses}<i aria-hidden="true">→</i><b>{nextRow.rootUses}</b></dd></div>
             </dl>
             <h4 className="re-sub">布阵材料 <small>持有 / 所需 · 点按前往洞府</small></h4>
             <div className="re-materials" role="group" aria-label="布阵材料 持有 / 所需">

@@ -31,10 +31,7 @@
 /* —— 五行环 —— */
 .re-scene { position:relative; min-width:0; display:flex; flex-direction:column; }
 .re-scene-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:0 4px; }
-.re-allowance { color:var(--lg-muted); }
 .re-fate { display:block; font-family:var(--lg-sans); font-size:13px; color:var(--lg-muted); margin-top:2px; }
-.re-allowance strong { font-size:26px; color:var(--lg-jade); margin-inline:2px; }
-.re-allowance small { color:var(--lg-muted); }
 .re-orbit { position:relative; flex:1; min-height:300px; }
 .re-orbit-ring {
   position:absolute; left:50%; top:50%; translate:-50% -50%;
@@ -160,11 +157,6 @@
 .re-sub + .re-compare { margin-top:0; border-top:0; padding-top:2px; }
 .re-bonus { padding:7px 0 0; color:var(--lg-muted); font-size:14px; text-align:right; }
 .re-bonus b { color:var(--lg-jade); }
-.re-quota { margin-top:12px; padding:10px 12px; background:var(--lg-tint); border-radius:3px; display:grid; gap:5px; }
-.re-quota p { display:flex; justify-content:space-between; gap:8px; font-size:14px; }
-.re-quota p span:first-child { color:var(--lg-muted); }
-.re-quota b { color:var(--lg-jade); }
-.re-quota small { color:var(--lg-muted); font-size:12px; }
 
 /* —— 底栏：回执与快捷键 —— */
 .re-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
@@ -215,7 +207,6 @@
   .re-material { min-height:35px; }
   .re-qi img { max-height:78px; }
   .re-sub { margin-top:0; }
-  .re-quota { margin-top:8px; padding:8px 10px; }
   .re-hint { margin-top:2px; }
 }
 /* 大屏：放大节点与读数 */
@@ -272,7 +263,6 @@
   .re-layout,.re-roots { grid-template-columns:minmax(0,1fr); gap:8px; }
   .re-layout { align-content:start; }
   .re-scene h2 { font-size:19px; }
-  .re-allowance strong { font-size:20px; }
   .re-orbit { flex:none; min-height:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding-top:4px; }
   .re-orbit-ring,.re-origin { display:none; }
   .re-node { position:relative; left:auto; top:auto; translate:none; min-width:0; gap:2px; }
@@ -346,7 +336,7 @@
   .re-material-count { grid-area:count; font-size:11px; }
   .re-material-count b { font-size:13px; }
   .re-material-go { display:none; }
-  .re-sub,.re-bonus,.re-quota { display:none; }
+  .re-sub,.re-bonus { display:none; }
   .re-footer { min-height:26px; font-size:12px; }
   .re-footer>span { display:none; }
 }

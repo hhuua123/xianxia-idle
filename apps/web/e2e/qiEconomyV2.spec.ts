@@ -85,7 +85,9 @@ test('新档五根一阶，免费测试恰一次，首培扣150',async({page})=>
   await expect(button(page,'培养 · 150 灵气')).toBeEnabled();
   await button(page,'培养 · 150 灵气').click();
   await expect(page.getByRole('status').filter({hasText:'消耗 150 灵气'})).toBeVisible();
-  await expect(page.getByText('本阵培养额度已用完，请先升阵')).toBeVisible();
+  // 不再有培养次数额度：已二阶的土灵根下一价 159 超出 1 级主阵上限，只由灵气上限拦截
+  await expect(page.getByText('主阵容量装不下此价，请先升阵')).toBeVisible();
+  await expect(page.getByText('本阵培养额度已用完，请先升阵')).toHaveCount(0);
   await expect(button(page,'免费测灵根')).toHaveCount(0);
 });
 

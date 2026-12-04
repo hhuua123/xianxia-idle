@@ -153,7 +153,7 @@ describe('新版灵气与洞府合同', () => {
     expect(exchangeQiPool(tomorrow,'healing_pill',1).ok).toBe(true);
   });
 
-  it('首次测灵和首升独立，升阵释放额度，所有根的一阶→二阶固定150', () => {
+  it('首次测灵和首升独立，不限培养次数只受主阵上限，所有根的一阶→二阶固定150', () => {
     const untested=fresh();
     expect(Object.values(untested.spiritRoots.stages)).toEqual([1,1,1,1,1]);
     expect(getSpiritRootUpgradePlan(untested,'earth').insufficientReason).toBe('untested');
@@ -164,8 +164,11 @@ describe('新版灵气与洞府合同', () => {
       expect(getSpiritRootUpgradePlan(measured,id).qiCost).toBe(150);
     const raised=upgradeSpiritRoot(measured,'earth').nextState;
     raised.spiritQi=150;
+    // 额度已用完也不再拦截：其他根的一阶→二阶仍按 150 可培养
     expect(getRootAllowance(raised).available).toBe(0);
-    expect(getSpiritRootUpgradePlan(raised,'wood').insufficientReason).toBe('root_allowance');
+    expect(getSpiritRootUpgradePlan(raised,'wood')).toMatchObject({qiCost:150,upgradeable:true,insufficientReason:null});
+    // 已二阶的根按累计次数报价 159，超出 1 级主阵上限 150 → 只由灵气上限拦截
+    expect(getSpiritRootUpgradePlan(raised,'earth')).toMatchObject({qiCost:159,insufficientReason:'insufficient_capacity'});
     raised.spiritArrayLevel=2;
     raised.spiritRoots.affinity=[];
     expect(getSpiritRootUpgradePlan(raised,'earth').qiCost).toBe(159);
