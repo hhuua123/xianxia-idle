@@ -57,14 +57,18 @@ for (const width of [375,1280]) for (const night of [false,true]) {
     const stage = page.locator('.gongfa-origin-stage img');
     const onStage = await stage.getAttribute('data-gongfa-art');
     expect(onStage).toBeTruthy();
-    await artwork(stage, onStage === 'gf_common_origin' ? '/assets/gongfa/gf_common_origin.webp'
-      : filename(onStage!, 'main'), 512);
+    await artwork(stage, filename(onStage!, 'main'), 512);
     expect(requests.filter((path) => path.includes('/manuals_v2/') && !path.includes('/thumbs/')).length).toBeLessThanOrEqual(1);
 
-    await page.getByLabel('功法法库').selectOption('qingyun');
     for (const [index, [id, tab]] of [
       [ids[0],'本源心法'], [ids[1],'攻击功法'], [ids[2],'防御功法'], [ids[3],'本源心法'],
+      ['gf_common_origin','本源心法'], ['gf_common_attack','攻击功法'], ['gf_common_defense','防御功法'],
+      ['gf_yingyue_origin_green','本源心法'], ['gf_yingyue_origin_blue','本源心法'],
+      ['gf_yingyue_origin_purple','本源心法'], ['gf_yingyue_attack_white','攻击功法'],
+      ['gf_yingyue_attack_green','攻击功法'], ['gf_yingyue_defense_white','防御功法'],
+      ['gf_yingyue_defense_green','防御功法'],
     ].entries()) {
+      await page.getByLabel('功法法库').selectOption(g.getGongfa(id)!.sectId ?? 'common');
       const name = g.getGongfa(id)!.name;
       if (index) await page.getByRole('button',{name:tab,exact:true}).click();
       const row = page.locator('.gongfa-book-select').filter({hasText:name});
