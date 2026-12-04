@@ -53,22 +53,21 @@ for(const [width,height] of [[1280,720],[1440,900],[375,667],[390,844]] as const
     await expect(roots).toBeInViewport({ratio:1});
     await expect(array).toBeInViewport({ratio:1});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-    expect(await page.locator('.root-economy-grid').evaluate(node=>node.scrollHeight-node.clientHeight)).toBeLessThanOrEqual(1);
+    expect(await page.locator('.re-main').evaluate(node=>node.scrollHeight-node.clientHeight)).toBeLessThanOrEqual(1);
     for(const name of ['金','木','水','火','土']) {
       const item=roots.getByRole('button',{name:new RegExp(name)});
       await item.click();
       await expect(item).toHaveAttribute('aria-pressed','true');
       await expect(button(page,'培养 · 150 灵气')).toBeInViewport({ratio:1});
-      await expect(button(page,'查看升阵')).toBeInViewport({ratio:1});
+      await expect(button(page,'升阵至 2 级')).toBeInViewport({ratio:1});
     }
     await screenshot(page,`roots-${width}-light`);
     await button(page,'返回大厅').click();
     await toggleTheme(page);
     await navigateTo(page,'灵根');
     await screenshot(page,`roots-${width}-dark`);
-    await button(page,'查看升阵').click();
-    await expect(page.getByRole('dialog',{name:'聚灵阵升阶'})).toContainText('150 → 159');
-    await button(page,'确认升阵').click();
+    await expect(array).toContainText('150→159');
+    await button(page,'升阵至 2 级').click();
     await expect(array).toContainText('2 级');
     await expect(page.getByRole('status').filter({hasText:'聚灵阵已升至'})).toBeVisible();
     expect(missing).toEqual([]);
@@ -79,7 +78,7 @@ test('新档五根一阶，免费测试恰一次，首培扣150',async({page})=>
   await start(page);
   await navigateTo(page,'灵根');
   await expect(page.getByRole('group',{name:'选择灵根'}).getByRole('button')).toHaveCount(5);
-  await expect(page.getByRole('group',{name:'选择灵根'})).toContainText('废品 1阶');
+  await expect(page.getByRole('group',{name:'选择灵根'})).toContainText('废品第 1 阶');
   await button(page,'免费测灵根').click();
   await expect(page.getByRole('status').filter({hasText:'测灵根完成'})).toBeVisible();
   await page.clock.fastForward(750000);
@@ -93,14 +92,13 @@ test('新档五根一阶，免费测试恰一次，首培扣150',async({page})=>
 test('升阵缺灵草 → 药园并恢复材料来源焦点',async({page})=>{
   await start(page,fixture({herb:0}));
   await navigateTo(page,'灵根');
-  await button(page,'查看升阵').click();
-  await expect(button(page,'确认升阵')).toBeDisabled();
-  await button(page,'前往药园').click();
+  await expect(button(page,'升阵至 2 级')).toBeDisabled();
+  await button(page,/^前往药园/).click();
   await expect(page.getByRole('region',{name:'药园',exact:true})).toContainText('灵草仓');
   await expect(page.getByRole('region',{name:'药园',exact:true}).getByText('约6分后满仓')).toBeVisible();
   await button(page,'返回聚灵阵').click();
-  await expect(page.getByRole('dialog',{name:'聚灵阵升阶'})).toBeVisible();
-  await expect(button(page,'前往药园')).toBeFocused();
+  await expect(page.getByRole('region',{name:'聚灵阵',exact:true})).toBeVisible();
+  await expect(button(page,/^前往药园/)).toBeFocused();
 });
 
 test('洞府亏粮续产、独立招募、桌面和手机实屏',async({page})=>{
@@ -140,7 +138,7 @@ test('功法容量不足进入合并页，聚灵阵与返回功法保留上下�
   await expect(page.getByText('聚灵阵容量',{exact:true})).toBeVisible();
   await button(page,'前往聚灵阵').last().click();
   await expect(page.getByRole('region',{name:'五行灵根'})).toBeVisible();
-  await expect(button(page,'查看升阵')).toBeFocused();
+  await expect(button(page,'升阵至 2 级')).toBeFocused();
   await button(page,'返回功法').click();
   await expect(page.getByRole('heading',{name:skill.name,exact:true}).last()).toBeVisible();
 });
@@ -190,7 +188,7 @@ test('新版联机培养 503→核对原请求，显示真实扣费与回执',as
   });
   await button(page,'培养 · 150 灵气').click();
   await expect(page.getByRole('status').filter({hasText:'服务暂忙'})).toBeVisible();
-  await expect(page.getByRole('button',{name:/废品 2阶/})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/废品第 2 阶/})).toHaveCount(0);
   unavailable=false;
   const response=page.waitForResponse(reply=>reply.request().postDataJSON()?.actions?.some((action:{kind:string})=>action.kind==='upgradeRoot') && reply.status()===200);
   await button(page,'核对同步').click();

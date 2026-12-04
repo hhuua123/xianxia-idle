@@ -1,75 +1,114 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
-  getItemConfig, getQiPoolExchangePlan, getRootAllowance, getSpiritArrayUpgradePlan,
-  getSpiritResonance, getSpiritRootUpgradePlan, qiV2Array, QI_V2, resourceUnits,
-  SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
+  getItemConfig, getQiPoolExchangePlan, getRootAllowance, getSpiritResonance, getSpiritRootUpgradePlan,
+  qiV2Array, QI_V2, SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
 } from '@xianxia/shared';
-import { GameBackButton, GameNumber, ScrollModal, SealButton } from '../game';
+import { GameBackButton, ScrollModal } from '../game';
+import { formatAttribute } from '../game/AttributeNumber';
 import { formatGameNumber } from '../../utils/formatNumber';
 import { syncClient } from '../../services/syncClient';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
-import { directEffects, elementName, equipmentMaterials } from './linggenModel';
+import { arrayPlan, directEffects, elementName, materialCount, materialShortage, pct } from './linggenModel';
+import { ElementIcon, StageText } from './LinggenStage';
 import { ResonancePanel } from './LinggenPanels';
 import { useEconomyRoundTiming } from './useEconomyRoundTiming';
 import type { SpiritAction } from '../../services/spiritConfirmation';
 import './root-economy.css';
 
-const rootReason: Record<string,string> = {
-  untested:'先免费测灵根',root_allowance:'本阵培养额度已用完，请先升阵',max_stage:'已达本卷最高阶',
-  realm_cap:'当前境界暂不可升此阶',insufficient_capacity:'主阵容量不足',insufficient_qi:'主阵灵气尚未攒够',
-};
-const arrayReason: Record<string,string> = {
-  world_cap:'法阵已至顶级',max_level:'法阵已至顶级',realm_cap:'当前境界暂不可升阵',
-  insufficient_capacity:'材料仓容不足',insufficient_materials:'升阵材料尚未备齐',
-};
+const ROOT_STAT = {metal:'攻击',wood:'生命',water:'闪避',fire:'命中',earth:'双抗'} as const;
+const FACILITY_NAME = {forest:'林场',mine:'矿场',garden:'药园'} as const;
+const big = (value: string) => BigInt(value).toLocaleString('zh-CN');
+
+function rootReason(reason: string | null, maxStage: number) {
+  switch (reason) {
+    case 'untested': return '先免费测灵根';
+    case 'root_allowance': return '本阵培养额度已用完，请先升阵';
+    case 'max_stage': return '已达本卷最高阶';
+    case 'realm_cap': return `当前境界单根上限第 ${maxStage} 阶，破境后可继续`;
+    case 'insufficient_capacity': return '主阵容量装不下此价，请先升阵';
+    case 'insufficient_qi': return '主阵灵气尚未攒够';
+    default: return '';
+  }
+}
+
+/** 五秒一轮的真实倒计时：环只负责显示，到账由共享结算决定。 */
+function RoundRing({ms,period}: {ms:number;period:number}) {
+  const seconds = Math.max(1,Math.ceil(ms/1000));
+  const progress = 1 - Math.min(period,Math.max(0,ms))/period;
+  const circumference = 2*Math.PI*15;
+  return <span className="re-ring" role="timer" aria-label={`下次产出还有 ${seconds} 秒`}>
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r="15" className="re-ring-track"/>
+      <circle cx="18" cy="18" r="15" className="re-ring-arc" strokeDasharray={circumference}
+        strokeDashoffset={circumference*(1-progress)}/>
+    </svg>
+    <b aria-hidden="true">{seconds}</b>
+  </span>;
+}
+
+/** 主阵每次到账时浮出一次增量，便于看清“正在攒”。 */
+function useArrival(value: number) {
+  const last = useRef(value);
+  const [arrival,setArrival] = useState<{id:number;amount:number}|null>(null);
+  useEffect(()=>{
+    if (value > last.current) setArrival(prev=>({id:(prev?.id ?? 0)+1,amount:value-last.current}));
+    last.current = value;
+  },[value]);
+  return arrival;
+}
 
 export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus,backRef,onBack,onSource,onAction,blocked,feedback}:{
   player:PlayerState; selected:ElementId; onSelect:(id:ElementId)=>void; focusArray:boolean;
   sourceFocus?:CaveFacilityId; backRef:Ref<HTMLButtonElement>; onBack:()=>void; onSource:(id:CaveFacilityId)=>void;
   onAction:(action:SpiritAction)=>void; blocked:boolean; feedback:string;
 }) {
-  const [details,setDetails]=useState<'array'|'resonance'|'pool'|null>(sourceFocus ? 'array' : null);
-  const [returnedFacility] = useState(sourceFocus);
+  const [details,setDetails]=useState<'resonance'|'pool'|null>(null);
   const [resonanceTarget,setResonanceTarget]=useState<string>();
   const [notice,setNotice]=useState('');
   const [localBusy,setLocalBusy]=useState(false);
   const [exchange,setExchange]=useState<PoolExchangeItem>();
   const sync = useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
-  const arrayButton = useRef<HTMLButtonElement>(null);
+  const upgradeButton = useRef<HTMLButtonElement>(null);
   const sourceButtons = useRef<Partial<Record<CaveFacilityId,HTMLButtonElement|null>>>({});
-  const returnFocus=useRef<HTMLElement|null>(null);
-  const restoreFocus=useRef(false);
+  const returnFocus = useRef<HTMLElement|null>(null);
+  const [initialFocus] = useState<CaveFacilityId | 'array' | null>(()=>sourceFocus ?? (focusArray ? 'array' : null));
   useLayoutEffect(()=>{
-    if (focusArray) queueMicrotask(()=>arrayButton.current?.focus({preventScroll:true}));
-  },[focusArray]);
-  useLayoutEffect(()=>{
-    if(returnedFacility) {
-      setDetails('array');
-      restoreFocus.current=true;
-    }
-  },[returnedFacility]);
-  useEffect(()=>{
-    if (details==='array' && returnedFacility && restoreFocus.current) {
-      sourceButtons.current[returnedFacility]?.focus();
-      restoreFocus.current=false;
-    }
-  },[details,returnedFacility]);
-  const toggleDetails=(next:typeof details,event?:React.MouseEvent<HTMLButtonElement>)=>{
-    if (next && event) returnFocus.current=event.currentTarget;
+    if (!initialFocus) return;
+    const target = initialFocus==='array' ? upgradeButton.current : sourceButtons.current[initialFocus];
+    queueMicrotask(()=>target?.focus({preventScroll:true}));
+  },[initialFocus]);
+  const openDetails = (next:'resonance'|'pool', event:React.MouseEvent<HTMLButtonElement>) => {
+    returnFocus.current = event.currentTarget;
     setDetails(next);
-    if (!next) restoreFocus.current = false;
   };
-  useEffect(()=>{ if (!details) returnFocus.current?.focus(); },[details]);
+  const closeDetails = () => {
+    setDetails(null);
+    setExchange(undefined);
+    queueMicrotask(()=>returnFocus.current?.focus());
+  };
+
   const timing = useEconomyRoundTiming();
   const qi = player.qiV2!;
   const income = useGameStore(s=>s.lastSummary?.qiIncome);
   const root = getSpiritRootUpgradePlan(player,selected);
-  const array = getSpiritArrayUpgradePlan(player);
-  const row = qiV2Array(array.level);
   const allowance = getRootAllowance(player);
   const resonance = getSpiritResonance(player);
-  const fill = Math.min(100,player.spiritQi / row.capacity * 100);
+  const array = arrayPlan(player);
+  const row = qiV2Array(array.level);
+  const nextRow = array.next ? qiV2Array(array.next.level) : null;
+  const arrival = useArrival(player.spiritQi);
+  const fill = Math.min(100,player.spiritQi/row.capacity*100);
+  const full = player.spiritQi >= row.capacity;
+  const poolOpen = row.level >= QI_V2.array.poolUnlock;
+  const tested = qi.rootTested;
+  const affinity = player.spiritRoots.affinity.includes(selected);
   const effects = directEffects(selected,root.stage,root.nextStage ?? root.stage,player);
+  const missing = array.materials.filter(m=>m.missing>0);
+  const arrayReason = array.reason==='realm_cap' ? `当前境界阵级上限 ${array.realmCap} 级，破境后可继续升阵`
+    : array.reason==='world_cap' || array.reason==='max_level' ? '法阵已至此界顶级'
+    : array.reason==='insufficient_capacity' ? '材料仓容装不下所需数量，请先扩仓'
+    : array.reason ? `${missing.map(m=>m.label).join('、') || '布阵材料'}尚未备齐`
+    : '材料已备齐，可以升阵';
   const plan = exchange ? getQiPoolExchangePlan(player,exchange,1) : null;
   const buy = async () => {
     if (!plan || plan.reason || blocked || localBusy) return;
@@ -77,105 +116,188 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
     try {
       const result = await settledLocalAction(useGameStore.getState().economyV2Action({kind:'exchangeQiPool',itemId:plan.itemId,quantity:1}));
       setNotice(result.message);
-      if(result.ok) setExchange(undefined);
-    } finally {setLocalBusy(false);}
+      if (result.ok) setExchange(undefined);
+    } finally { setLocalBusy(false); }
   };
-  return <div className="root-economy">
-    <header className="root-economy-header">
+  const status = sync.qiActionPending ? sync.message : feedback || sync.qiActionNotice || notice;
+
+  return <>
+    <header className="lg-header re-header">
       <GameBackButton ref={backRef} onClick={onBack} label={focusArray && !sourceFocus ? '返回功法' : '返回大厅'}/>
-      <h1>灵根与聚灵阵</h1>
-      <button className="root-economy-link" onClick={event=>toggleDetails('resonance',event)}>{resonance?.name ?? '五行共鸣'}</button>
+      <h1>灵根 · 聚灵阵</h1>
+      <p>五行同修 · 立阵引灵</p>
+      <button type="button" className="re-resonance" onClick={event=>openDetails('resonance',event)}>
+        <span>五行共鸣</span><b>{resonance ? `${resonance.name} · 减免 ${pct(resonance.bonusRate)}` : '尚未激活'}</b>
+      </button>
     </header>
-    <div className="root-economy-grid">
-      <section className="root-economy-roots" aria-label="五行灵根">
-        <header><h2>五行灵根</h2><p>可培养 <strong>{allowance.available}</strong> 次</p></header>
-        <div className="root-economy-elements" role="group" aria-label="选择灵根">
-          {SPIRIT_ELEMENTS.map(({id,name})=>{
-            const rootPlan=getSpiritRootUpgradePlan(player,id);
-            return <button type="button" key={id} aria-pressed={selected===id} onClick={()=>onSelect(id)}>
-              <img src={`/assets/icons/root_${id}.png`} width="32" height="32" alt=""/>
-              <strong>{name}</strong>
-              <small>{rootPlan.displayGradeName} {rootPlan.stage}阶</small>
-            </button>;
-          })}
-        </div>
-        <div className="root-economy-cultivate">
-          <h3>{elementName(selected)}{player.spiritRoots.affinity.includes(selected) && <small>先天亲和</small>}</h3>
-          <div className="root-economy-effects">
-            {effects.map(effect=><span key={effect.id}>{effect.name}{' '}
-              <b>{effect.percent ? `${(effect.before*100).toFixed(2)} 个百分点` : effect.before.toLocaleString('zh-CN',{maximumFractionDigits:2})}</b>
-              {root.nextStage!==null && <em> → {effect.percent ? `${(effect.after*100).toFixed(2)} 个百分点` : effect.after.toLocaleString('zh-CN',{maximumFractionDigits:2})}</em>}
-            </span>)}
+
+    <main className="lg-main re-main">
+      <div className="re-layout">
+        <section className="re-roots" aria-label="五行灵根">
+          <div className="re-scene">
+            <header className="re-scene-head">
+              <h2>五行灵根{tested && player.spiritRoots.fateRemark && <small className="re-fate">{player.spiritRoots.fateRemark}</small>}</h2>
+              <p className="re-allowance" aria-live="polite">
+                本阵可培养 <strong>{allowance.available}</strong> 次
+                {nextRow && allowance.nextIncrease>0 && <small> · 升阵再 +{allowance.nextIncrease}</small>}
+              </p>
+            </header>
+            <div className="re-orbit" role="group" aria-label="选择灵根">
+              <div className="re-orbit-ring" aria-hidden="true">
+                <img className="re-orbit-core" src="/assets/ui/spirit_root_core.webp" alt="" draggable={false}/>
+              </div>
+              <span className="re-origin" aria-hidden="true">本　源</span>
+              {SPIRIT_ELEMENTS.map(({id,name})=>{
+                const stage = player.spiritRoots.stages[id];
+                const nodePlan = getSpiritRootUpgradePlan(player,id);
+                return <button type="button" key={id} className="re-node" data-element={id} aria-pressed={selected===id}
+                  onClick={()=>onSelect(id)}>
+                  <span className="lg-element-mark" data-element={id}><ElementIcon id={id}/>
+                    {nodePlan.upgradeable && <span className="re-node-ready" aria-hidden="true"/>}</span>
+                  <span className="re-node-copy">
+                    <strong>{name}</strong>
+                    <small><StageText stage={stage} rules={player.qiEconomyRulesVersion}/></small>
+                    {player.spiritRoots.affinity.includes(id) && <small className="re-node-affinity">先天亲和</small>}
+                  </span>
+                </button>;
+              })}
+            </div>
           </div>
-          <div className="root-economy-actions">
-            {!qi.rootTested ? <SealButton variant="jade" disabled={blocked} onClick={()=>onAction({kind:'testRoots'})}>免费测灵根</SealButton>
-              : <SealButton variant="jade" disabled={blocked||!root.upgradeable} onClick={()=>onAction({kind:'upgradeRoot',element:selected})}>
-                {root.atMaxStage ? '已满阶' : `培养 · ${formatGameNumber(root.qiCost)} 灵气`}
-              </SealButton>}
-            <small>{root.insufficientReason ? rootReason[root.insufficientReason] : root.discountApplied ? '已采用当前最高折扣' : `升至 ${root.nextStage} 阶`}</small>
+
+          <article className="re-card re-growth" data-element={selected} aria-label={`${elementName(selected)}培养`}>
+            <header className="re-growth-head">
+              <span className="lg-element-mark" data-element={selected}><ElementIcon id={selected}/></span>
+              <div>
+                <h3>{elementName(selected)} {affinity && <b className="re-tag">先天亲和</b>}</h3>
+                <p>主{ROOT_STAT[selected]} · {tested ? '已测灵' : '尚未测灵'}</p>
+              </div>
+            </header>
+            {!tested ? <div className="re-untested">
+              <p>首次测灵免费且仅此一次，测定先天亲和与命格，不提升阶数。五行初始均为废品一阶。</p>
+            </div> : <>
+              <div className="re-stage-line">
+                <div><small>当前</small><strong><StageText stage={root.stage} rules={player.qiEconomyRulesVersion}/></strong></div>
+                {root.nextStage!==null && <><span aria-hidden="true">→</span>
+                  <div><small>培养后</small><strong><StageText stage={root.nextStage} rules={player.qiEconomyRulesVersion}/></strong></div></>}
+              </div>
+              <ul className="re-effects" aria-label="属性变化">
+                {effects.map(effect=>{
+                  const unit = effect.percent ? '%' : '';
+                  return <li key={effect.id}><span>{effect.name}</span>
+                    <span className="re-effect-values">{formatAttribute(effect.before)}{unit}
+                      {root.nextStage!==null && <> <i aria-hidden="true">→</i> <strong>{formatAttribute(effect.after)}{unit}</strong></>}</span></li>;
+                })}
+              </ul>
+              <p className="re-bonus">灵根增幅 +{(root.bonusBp ?? 0)/100}%{root.nextBonusBp!==undefined && root.nextStage!==null && <> → <b>+{root.nextBonusBp/100}%</b></>}</p>
+            </>}
+            <div className="re-quota" aria-label="五行培养额度">
+              <p><span>五行培养额度</span><span>已用 {allowance.used} · <b>可用 {allowance.available}</b></span></p>
+              <div className="lg-pool" aria-hidden="true"><i style={{width:`${allowance.used+allowance.available ? allowance.used/(allowance.used+allowance.available)*100 : 0}%`}}/></div>
+              <small>{nextRow ? `每次培养占一次额度 · 升至 ${nextRow.level} 级共 ${nextRow.rootUses} 次` : '额度已至顶'}</small>
+            </div>
+            <footer className="re-growth-foot">
+              {tested && !root.atMaxStage && <p className="re-cost">
+                <span>本次消耗</span><strong>{formatGameNumber(root.qiCost)}</strong><small>主阵灵气</small>
+                {root.discountApplied && <em>已减 {pct(root.discountRate)} · 原 {formatGameNumber(root.baseCost)}</em>}
+              </p>}
+              {!tested
+                ? <button type="button" className="lg-primary" disabled={blocked} onClick={()=>onAction({kind:'testRoots'})}>免费测灵根</button>
+                : <button type="button" className="lg-primary" disabled={blocked||!root.upgradeable}
+                    onClick={()=>onAction({kind:'upgradeRoot',element:selected})}>
+                    {root.atMaxStage ? '已满阶' : `培养 · ${formatGameNumber(root.qiCost)} 灵气`}</button>}
+              <p className="re-hint" data-blocked={!!root.insufficientReason && tested}>
+                {!tested ? '测灵后即可用主阵灵气培养任意一根'
+                  : root.insufficientReason ? rootReason(root.insufficientReason,root.maxStage)
+                  : root.stage===1 ? '一阶升二阶固定 150，不计折扣' : `每次只升${elementName(selected)}一阶`}
+              </p>
+            </footer>
+          </article>
+        </section>
+
+        <section className="re-card re-array" aria-label="聚灵阵">
+          <header className="re-array-head">
+            <h2>聚灵阵 <span>{array.level} 级</span></h2>
+            <RoundRing ms={timing.qiMs} period={5000}/>
+          </header>
+          <div className="re-qi">
+            <img src="/assets/ui/spirit_gathering_array.webp" alt="" draggable={false}/>
+            <div className="re-qi-read">
+              <small>主阵灵气</small>
+              <p><strong>{formatGameNumber(player.spiritQi)}</strong><span> / {formatGameNumber(row.capacity)}</span>
+                {arrival && <em key={arrival.id} className="re-arrival" aria-hidden="true">+{formatGameNumber(arrival.amount)}</em>}</p>
+              <span className="re-rate">每 5 秒 +{formatGameNumber(row.perRound)}{full && <b className="re-tag re-tag-warm">已满</b>}</span>
+            </div>
+            <div className="lg-pool re-meter" role="meter" aria-label="主阵灵气" aria-valuemin={0}
+              aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
           </div>
-        </div>
-      </section>
-      <section className="root-economy-array" aria-label="聚灵阵">
-        <header><h2>聚灵阵 <span>{array.level} 级</span></h2><span className="root-economy-cycle">下轮 {Math.ceil(timing.qiMs/1000)} 秒</span></header>
-        <div className="root-economy-qi">
-          <div><label>主阵灵气</label><strong><GameNumber value={player.spiritQi}/> <small>/ <GameNumber value={row.capacity}/></small></strong></div>
-          <span>+<GameNumber value={row.perRound}/> / 5 秒</span>
-          <div className="root-economy-meter" role="meter" aria-label="主阵灵气" aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
-        </div>
-        <p className="root-economy-pool-note">{row.level < QI_V2.array.poolUnlock ? '阵满后灵气散去 · 88级开启灵池' : <>溢出进入灵池 <button onClick={event=>toggleDetails('pool',event)}>{BigInt(qi.pool).toLocaleString('zh-CN')} · 兑换</button></>}</p>
-        {!!income?.produced && <p className="root-economy-pool-note">
-          本次入主阵 {formatGameNumber(income.base)}
-          {!!income.reserve && ` · 入灵池 ${formatGameNumber(income.reserve)}`}
-          {!!income.lost && ` · 散失 ${formatGameNumber(income.lost)}`}
-        </p>}
-        <div className="root-economy-actions">
-          <SealButton ref={arrayButton} variant="jade" onClick={event=>toggleDetails('array',event)}>{array.next?'查看升阵':'法阵详情'}</SealButton>
-          <small>{array.reason ? arrayReason[array.reason] : `升至 ${array.next?.level} 级 · 培养额度 +${allowance.nextIncrease}`}</small>
-        </div>
-      </section>
-    </div>
-    {(feedback || notice || sync.qiActionNotice) && <div className="root-economy-feedback" role="status">
-      {sync.qiActionPending ? sync.message : feedback || sync.qiActionNotice || notice}
-      {(sync.qiActionPending || sync.spiritPending) && !sync.busy && <button onClick={()=>void syncClient.syncNow()}>核对同步</button>}
-    </div>}
-    {details==='array' && <ScrollModal open title="聚灵阵升阶" onClose={()=>toggleDetails(null)}>
-      <div className="root-economy-modal">
-        {qi.frozen !== '0' && <p>历史兑换凭据 <strong>{BigInt(qi.frozen).toLocaleString('zh-CN')}</strong> · 阵至 88 级转入灵池。</p>}
-        <p>{array.level} 级{array.next ? ` → ${array.next.level} 级` : ' · 已满级'}</p>
-        {array.next && <p>主阵 <GameNumber value={row.capacity}/> → <GameNumber value={array.next.poolCapacity}/> · 每 5 秒 {row.perRound} → {qiV2Array(array.next.level).perRound} · 培养 +{allowance.nextIncrease} 次</p>}
-        {array.materials.map(material=>{
-          const info=equipmentMaterials.find(entry=>entry.id===material.material)!;
-          return <div key={info.id} className="root-economy-material">
-            <div><strong>{info.label}</strong> <GameNumber value={resourceUnits(material.held)}/> / <GameNumber value={resourceUnits(material.required)}/>
-              <small>{material.capacityShortage ? `仓容不足 · ${material.minimumLevel}级可容下` : material.shortage ? '库存不足' : '已备齐'}</small>
-            </div><button ref={node=>{sourceButtons.current[info.facility]=node;}} onClick={()=>onSource(info.facility)}>前往{{forest:"林场",mine:"矿场",garden:"药园"}[info.facility]}</button>
-          </div>;
-        })}
-        <SealButton variant="jade" disabled={blocked||!array.affordable} onClick={()=>{toggleDetails(null);onAction({kind:'upgradeArray'});}}>确认升阵</SealButton>
-        {array.reason && <p>{arrayReason[array.reason]}</p>}
+          <p className="re-pool">{poolOpen
+            ? <>溢出入灵池 <b>{big(qi.pool)}</b><button type="button" className="lg-link" onClick={event=>openDetails('pool',event)}>兑换 ›</button></>
+            : '阵满后灵气散去 · 88级开启灵池'}</p>
+          {!!income?.produced && <p className="re-income" aria-live="polite">本次入主阵 {formatGameNumber(income.base)}
+            {!!income.reserve && ` · 入灵池 ${formatGameNumber(income.reserve)}`}
+            {!!income.lost && ` · 散失 ${formatGameNumber(income.lost)}`}</p>}
+
+          {nextRow ? <>
+            <h4 className="re-sub">升至 {nextRow.level} 级后</h4>
+            <dl className="re-compare" aria-label={`升至 ${nextRow.level} 级后`}>
+              <div><dt>主阵上限</dt><dd>{formatGameNumber(row.capacity)}<i aria-hidden="true">→</i><b>{formatGameNumber(nextRow.capacity)}</b></dd></div>
+              <div><dt>每 5 秒</dt><dd>{formatGameNumber(row.perRound)}<i aria-hidden="true">→</i><b>{formatGameNumber(nextRow.perRound)}</b></dd></div>
+              <div><dt>培养总次数</dt><dd>{row.rootUses}<i aria-hidden="true">→</i><b>{nextRow.rootUses}</b></dd></div>
+            </dl>
+            <h4 className="re-sub">布阵材料 <small>持有 / 所需 · 点按前往洞府</small></h4>
+            <div className="re-materials" role="group" aria-label="布阵材料 持有 / 所需">
+              {array.materials.map(m=>{
+                const state = m.capacityShortage>0 ? `仓容不足 · 需${m.minimumLevel}级` : m.missing>0 ? `还差 ${materialShortage(m.missing)}` : '已备齐';
+                return <button type="button" key={m.id} className="re-material" data-state={m.capacityShortage>0 ? 'capacity' : m.missing>0 ? 'short' : 'ready'}
+                  ref={node=>{sourceButtons.current[m.facility]=node;}} onClick={()=>onSource(m.facility)}
+                  aria-label={`前往${FACILITY_NAME[m.facility]} · ${m.label} ${materialCount(m.holding)} / ${materialCount(m.needed)} · ${state}`}>
+                  <span className="re-material-icon" data-element={m.element}><ElementIcon id={m.element}/></span>
+                  <span className="re-material-name"><span>{m.label}</span><small>{state}</small></span>
+                  <span className="re-material-count"><b>{materialCount(m.holding)}</b> / {materialCount(m.needed)}</span>
+                  <span className="re-material-go">{FACILITY_NAME[m.facility]} ›</span>
+                </button>;
+              })}
+            </div>
+            <button type="button" ref={upgradeButton} className="lg-primary re-upgrade" disabled={blocked||!array.affordable}
+              onClick={()=>onAction({kind:'upgradeArray'})}>升阵至 {nextRow.level} 级</button>
+            <p className="re-hint" data-blocked={!!array.reason}>{arrayReason}</p>
+          </> : <p className="re-hint">法阵已至顶级</p>}
+          {qi.frozen !== '0' && <p className="re-frozen">历史兑换凭据 {big(qi.frozen)} · 阵至 88 级转入灵池</p>}
+        </section>
+      </div>
+    </main>
+
+    <footer className="lg-footer re-footer">
+      <div className="re-status" role="status">
+        <span title={status}>{status}</span>
+        {(sync.qiActionPending || sync.spiritPending) && !sync.busy && !sync.needsReauth &&
+          <button type="button" className="lg-link" onClick={()=>void syncClient.syncNow()}>核对同步</button>}
+      </div>
+      <span>Esc {focusArray && !sourceFocus ? '返回功法' : '返回大厅'}</span>
+    </footer>
+
+    {details==='resonance' && <ScrollModal open title="五行共鸣" onClose={closeDetails}>
+      <div className="re-modal">
+        <ResonancePanel player={player} requested={resonanceTarget} onTarget={setResonanceTarget}
+          onCultivate={id=>{onSelect(id);setDetails(null);}}/>
       </div>
     </ScrollModal>}
-    {details==='resonance' && <ScrollModal open title="五行共鸣" onClose={()=>toggleDetails(null)}>
-      <ResonancePanel player={player} requested={resonanceTarget} onTarget={setResonanceTarget}
-        onCultivate={id=>{onSelect(id);toggleDetails(null);}}/>
-    </ScrollModal>}
-    {details==='pool' && <ScrollModal open title="灵池兑换" onClose={()=>{setExchange(undefined);toggleDetails(null);}}>
-      <div className="root-economy-modal">
-        <p>灵池余额 <strong>{BigInt(qi.pool).toLocaleString('zh-CN')}</strong>，只用于兑换。</p>
-        {qi.migration.transferredHistorical !== '0' &&
-          <p>由历史兑换凭据转入 {BigInt(qi.migration.transferredHistorical).toLocaleString('zh-CN')}</p>}
+    {details==='pool' && <ScrollModal open title="灵池兑换" onClose={closeDetails}>
+      <div className="re-modal">
+        <p>灵池余额 <strong>{big(qi.pool)}</strong> · 只用于兑换，不可用于培养或回提主阵。</p>
+        {qi.migration.transferredHistorical !== '0' && <p>其中由历史兑换凭据转入 {big(qi.migration.transferredHistorical)}</p>}
         {(Object.keys(QI_V2.exchange) as PoolExchangeItem[]).map(itemId=>{
-          const item=getQiPoolExchangePlan(player,itemId,1);
-          return <div key={itemId} className="root-economy-material">
+          const item = getQiPoolExchangePlan(player,itemId,1);
+          return <div key={itemId} className="re-exchange" aria-current={exchange===itemId}>
             <div><strong>{getItemConfig(itemId)?.name}</strong><small>{formatGameNumber(item.price)} 灵气 · 今日剩 {item.remaining} 枚</small></div>
-            <SealButton variant="ink" disabled={!!item.reason||blocked||localBusy} onClick={()=>setExchange(itemId)}>选择</SealButton>
+            <button type="button" className="lg-secondary" disabled={!!item.reason||blocked||localBusy} onClick={()=>setExchange(itemId)}>选择</button>
           </div>;
         })}
-        {plan && <SealButton variant="jade" disabled={!!plan.reason||blocked||localBusy} onClick={()=>void buy()}>消耗 {formatGameNumber(plan.cost)} 兑换 1 枚</SealButton>}
+        {plan && <button type="button" className="lg-primary" disabled={!!plan.reason||blocked||localBusy} onClick={()=>void buy()}>
+          消耗 {formatGameNumber(plan.cost)} 兑换 1 枚</button>}
         <p role="status">{sync.qiActionPending ? sync.message : sync.qiActionNotice || notice}</p>
-        {sync.qiActionPending && !sync.busy && <SealButton variant="ink" onClick={()=>void syncClient.syncNow()}>核对兑换</SealButton>}
+        {sync.qiActionPending && !sync.busy && <button type="button" className="lg-secondary" onClick={()=>void syncClient.syncNow()}>核对兑换</button>}
       </div>
     </ScrollModal>}
-  </div>;
+  </>;
 }
