@@ -150,7 +150,8 @@ test('未来测试角色87级散失，88级可兑换并受每日配额限制',as
   await navigateTo(page,'灵根');
   await expect(page.getByRole('region',{name:'聚灵阵',exact:true})).toContainText('87 级');
   await page.clock.fastForward(5000);
-  await expect(page.locator('.root-economy-pool-note')).toContainText('阵满后灵气散去');
+  await expect(page.getByText('阵满后灵气散去 · 88级开启灵池')).toBeVisible();
+  await expect(page.getByText('本次入主阵 0 · 散失 151')).toBeVisible();
   await screenshot(page,'qi-pool-87');
   // browser.newPage creates a separate context for the second character.
   const target=await page.context().browser()!.newPage();
