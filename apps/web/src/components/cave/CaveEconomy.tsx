@@ -46,19 +46,17 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
   const warehouse = getCaveV2Forecast(player,id);
   const plan = getFacilityUpgradePlan(player,id);
   const people = getServantRecruitPlan(player);
-  const [target,setTarget] = useState(warehouse.workers);
   const [busy,setBusy] = useState(false);
   const held = Math.floor(resourceUnits(warehouse.held));
   const capacity = resourceUnits(warehouse.capacity);
-  const apply = async ()=>{
-    if (busy) return;
+  const apply = async (target:number)=>{
+    if (busy || pending || target===warehouse.workers) return;
     setBusy(true);
     try {
       const store = useGameStore.getState();
       const before=player.caveServants;
       const result=await settledLocalAction(store.dispatchServants(before,{...before,[id]:target}));
-      onNotice(result.message);
-      if(result.sync) await result.sync;
+      if(!result.ok) onNotice(result.message);
     } finally {setBusy(false);}
   };
   const historical = player.qiV2?.warehouseEscrow[warehouse.key] ?? 0;
@@ -71,9 +69,10 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
       <div><dt>每轮应付粮饷</dt><dd><GameNumber value={warehouse.wages}/></dd></div>
     </dl>
     <div className="cave-economy-control">
-      <ServantStepper name={facilityName(id)} value={target} max={people.owned}
-        limit={people.idle+warehouse.workers} onChange={setTarget}/>
-      <SealButton variant="jade" disabled={pending||busy||target===warehouse.workers} onClick={()=>void apply()}>确认派遣</SealButton>
+      <span>驻守灵仆</span>
+      <ServantStepper name={facilityName(id)} value={warehouse.workers} max={people.owned}
+        limit={pending||busy ? warehouse.workers : people.idle+warehouse.workers}
+        onChange={(next)=>void apply(next)}/>
     </div>
     <div className="cave-economy-upgrade">
       {plan.upgrade ? <>

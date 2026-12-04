@@ -1,4 +1,5 @@
 import { caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
+import { CaveResourceIcon } from '../components/cave/CaveResourceIcon';
 import { CaveEconomyFacility, CaveEconomyPayroll, CaveRecruit, caveEtaText } from '../components/cave/CaveEconomy';
 import {
   useEffect,
@@ -237,6 +238,11 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [refining, setRefining] = useState(false);
   const waitingOre = useRef(false);
   const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 4500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   const main = useRef<HTMLDivElement>(null);
   const landmarkRefs = useRef<Partial<Record<CaveFacilityId, HTMLButtonElement | null>>>(
     {},
@@ -302,7 +308,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <dl className="cave-resources" aria-label="洞府资源">
           {resourceIds.map((id) => (
             <div key={id} className={`cave-resource cave-resource-${id}`}>
-              <dt>{CAVE_RESOURCE_NAMES[id]}</dt>
+              <dt><CaveResourceIcon id={id}/>{CAVE_RESOURCE_NAMES[id]}</dt>
               <dd>
                 <GameNumber value={player.qiV2 ? Math.floor(resourceUnits(player.resources[id])) : resourceUnits(player.resources[id])} />
                 {player.qiV2 && CAVE_WAREHOUSES.some(key=>key===id) && <> / <GameNumber value={resourceUnits(caveV2Capacity(player,id as CaveWarehouse))}/></>}
@@ -320,6 +326,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </div>
           ))}
         </dl>
+        {player.qiV2 && <CaveEconomyPayroll player={player}/>}
       </header>
       <div className="cave-main" ref={main}>
         {view === 'estate' ? (
@@ -431,17 +438,19 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </section>
           </div>
         )}
-        {player.qiEconomyRulesVersion && (syncStatus.qiActionPending || syncStatus.qiActionNotice) && (
-          <p className="cave-notice" role="status">
-            {syncStatus.qiActionPending ? '操作待回执 · ' + syncStatus.message : syncStatus.qiActionNotice}
-            {syncStatus.qiActionPending && !syncStatus.busy && <button className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
-          </p>
-        )}
-        {notice && (
-          <p className="cave-notice" role="status">
-            {notice}
-          </p>
-        )}
+        <div className="cave-toasts">
+          {player.qiEconomyRulesVersion && (syncStatus.qiActionPending || syncStatus.qiActionNotice) && (
+            <p className="cave-notice" role="status">
+              {syncStatus.qiActionPending ? '操作待回执 · ' + syncStatus.message : syncStatus.qiActionNotice}
+              {syncStatus.qiActionPending && !syncStatus.busy && <button className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
+            </p>
+          )}
+          {notice && (
+            <p className="cave-notice" role="status">
+              {notice}
+            </p>
+          )}
+        </div>
       </div>
       <footer className={`cave-command${player.qiV2 ? " cave-economy-command" : ""}`}>
         {syncStatus.caveAssignmentsPending && (
@@ -484,7 +493,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </button>
           ))}
         </nav>
-        {player.qiV2 ? <CaveEconomyPayroll player={player}/> : <div
+        {!player.qiV2 && <div
           className={`cave-supply${player.caveHalted || net < 0 ? ' cave-shortage' : ''}`}
         >
           <span>灵粮供需预估</span>

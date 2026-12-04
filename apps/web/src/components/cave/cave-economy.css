@@ -56,3 +56,53 @@
   .cave-economy-command:has(.cave-dispatch-sync) .cave-economy-payroll { grid-row:2; }
   .cave-economy-command:has(.cave-dispatch-sync) :is(.cave-views,.cave-workforce) { grid-row:3; }
 }
+
+/* 页头资源图标 */
+.cave-resource dt { display:inline-flex; align-items:center; gap:4px; }
+.cave-resource-icon { flex:none; width:18px; height:18px; }
+.cave-resource-icon-food { color:#b88a2c; }
+.cave-resource-icon-wood { color:#8a5a33; }
+.cave-resource-icon-iron { color:#5f6f7c; }
+.cave-resource-icon-herb { color:#3f8a5c; }
+.cave-resource-icon-rawOre { color:#7d6a58; }
+.cave-resource-icon-spiritStone { color:#3a8fa3; }
+.dark .cave-resource-icon-food { color:#e2bb63; }
+.dark .cave-resource-icon-wood { color:#c99468; }
+.dark .cave-resource-icon-iron { color:#a9b8c4; }
+.dark .cave-resource-icon-herb { color:#86c99c; }
+.dark .cave-resource-icon-rawOre { color:#c2ad98; }
+.dark .cave-resource-icon-spiritStone { color:#7fd0e0; }
+
+/* 粮账移到页头资源栏下方 */
+.cave-header .cave-economy-payroll {
+  justify-content:center;
+  padding:6px 1rem;
+  border-bottom:1px solid var(--border-subtle);
+  background:color-mix(in srgb, var(--accent-jade) 4%, var(--bg-card));
+  font-size:0.84rem;
+}
+.cave-header .cave-economy-payroll small { flex-basis:auto; color:var(--text-secondary); }
+.cave-header .cave-economy-payroll small::before { content:'· '; }
+.cave-resource dd { white-space:nowrap; }
+.cave-resources .cave-resource { flex-wrap:nowrap; align-items:center; min-width:0; }
+@media(min-width:781px) {
+  .cave-header:has(.cave-economy-payroll) .cave-resources { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .cave-economy-command .cave-workforce > span { white-space:nowrap; }
+}
+.cave-economy-command { grid-template-columns:auto 1fr; }
+.cave-economy-command .cave-workforce { justify-content:flex-end; }
+.cave-economy-control > span { color:var(--text-secondary); font-size:0.85rem; }
+@media(max-width:780px) {
+  .cave-resource-icon { width:15px; height:15px; }
+  .cave-resource dt { gap:2px; }
+  .cave-header .cave-economy-payroll { padding:4px 0.5rem; gap:2px 10px; font-size:0.74rem; }
+  .cave-resources .cave-resource { gap:0 0.3rem; padding-inline:0.35rem; font-size:0.78rem; }
+  .cave-resources .cave-resource dt { font-size:0.7rem; }
+  .cave-header .cave-economy-payroll small { flex-basis:100%; text-align:center; }
+  .cave-header .cave-economy-payroll small::before { content:none; }
+  .cave-shell .cave-command.cave-economy-command { grid-template-columns:auto minmax(0,1fr); }
+  .cave-economy-command .cave-views,
+  .cave-economy-command:has(.cave-dispatch-sync) .cave-views { grid-row:auto; grid-column:1; }
+  .cave-economy-command .cave-workforce,
+  .cave-economy-command:has(.cave-dispatch-sync) .cave-workforce { grid-row:auto; grid-column:2; }
+}
