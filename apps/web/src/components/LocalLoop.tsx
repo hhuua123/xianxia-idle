@@ -1,3 +1,4 @@
+import { syncClient } from '../services/syncClient';
 import { useEffect, useRef, useState } from 'react';
 import { formatEncounterReceipt, isEncounterReceipt } from '../lib/encounterPresentation';
 import {
@@ -259,6 +260,14 @@ export function DevDebugger() {
           <p className="text-xs text-[var(--text-secondary)]">
             本地演示 · 时间与奖励可调，不作为线上结算依据
           </p>
+          <div className="grid grid-cols-3 gap-2" aria-label="调试时间倍率">
+            {([1, 10, 20] as const).map(scale => <SealButton key={scale}
+              variant={store.debugTimeScale === scale ? 'jade' : 'ink'}
+              aria-pressed={store.debugTimeScale === scale}
+              disabled={syncClient.isOnline()}
+              onClick={() => store.setDebugTimeScale(scale)}>{scale}倍速</SealButton>)}
+          </div>
+          <p className="text-xs">单机时间加速：修为、灵气与洞府统一推进，寿元与耗粮也同步推进。在线模式不可用。</p>
           <div className="grid grid-cols-2 gap-2">
             {[2, 6, 24, 72].map((hours) => (
               <SealButton

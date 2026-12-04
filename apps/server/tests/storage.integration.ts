@@ -254,7 +254,7 @@ async function main() {
     const original = await storage.getSave(player.id);
     const v3 = new SyncService(storage, locks, () => now, {effectiveAt:cutover});
     now = cutover;
-    const v3Request = {clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,clientNumericVersion:3,actions:[]};
+    const v3Request = {clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,clientTribulationRulesVersion: 1, clientNumericVersion:3,actions:[]};
     assert.equal((await v3.sync(player.id,{clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:1,actions:[]})).status,426);
     await db.$executeRawUnsafe(
       'CREATE TRIGGER fail_cultivation_snapshot BEFORE INSERT ON "cultivation_migrations" FOR EACH ROW EXECUTE FUNCTION review_fail_insert()',
@@ -284,7 +284,7 @@ async function main() {
     await db.save.update({where:{userId:player.id},data:{stateJson:JSON.parse(JSON.stringify(v3State))}});
     assert.equal((await storage.getSave(player.id)).state.realm.cultivationMicro,'9007199254740993');
     const action = await sticky.sync(player.id,{
-      clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
+      clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:2,clientTribulationRulesVersion: 1, clientNumericVersion:3,actions:[{kind:'realmBreakthrough'}],
     });
     assert.equal(action.status,200);
     const wire = action.body.actionResults[0] as {consumedCultivationMicro:unknown; roll:number};
@@ -305,7 +305,7 @@ async function main() {
     const rulesAt = cutover + 1234;
     const rules = new SyncService(storage, locks, () => now, {rulesEffectiveAt:rulesAt});
     now = rulesAt;
-    const oldRequest = {clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:oldRules.version,clientNumericVersion:3,actions:[]};
+    const oldRequest = {clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion:oldRules.version,clientTribulationRulesVersion: 1, clientNumericVersion:3,actions:[]};
     const newRequest = {...oldRequest,clientCultivationRulesVersion:2};
     assert.equal((await rules.sync(player.id,oldRequest)).status,426);
     assert.deepEqual(await storage.getSave(player.id),oldRules);

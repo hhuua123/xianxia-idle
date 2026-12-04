@@ -9,7 +9,7 @@ const DAY = 86_400_000;
 const START = 1_800_000_000_000;
 const CUTOVER = START + 1500;
 const request = (baseVersion: number, actions: g.ClientAction[] = []) =>
-  ({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion, actions, clientNumericVersion: 3 });
+  ({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion, actions, clientTribulationRulesVersion: 1, clientNumericVersion: 3 });
 
 async function fixture() {
   const db = new MemoryStorage();

@@ -46,6 +46,7 @@ export interface Session {
   state: PlayerState | null;
   /** 401/403后持久暂停自动请求，重新登录成功才清除。兼容旧会话缺省false。 */
   needsReauth?: boolean;
+  clientTribulationRulesVersion?: number;
   clientNumericVersion?: number;
   clientAttributeRulesVersion?: number;
   clientCultivationRulesVersion?: number;
@@ -348,7 +349,8 @@ export class SyncClient {
     return true;
   }
   private hasLegacyRules(session: Session) {
-    return session.clientAttributeRulesVersion !== ATTRIBUTE_RULES_VERSION ||
+    return (session.clientTribulationRulesVersion !== 1 && session.pendingActions.some(a => a.kind === 'midBreakthrough' || a.kind === 'realmBreakthrough')) ||
+      session.clientAttributeRulesVersion !== ATTRIBUTE_RULES_VERSION ||
       session.clientSkillSystemVersion !== SKILL_SYSTEM_VERSION ||
       session.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
       session.clientCultivationRulesVersion !== CULTIVATION_RULES_VERSION ||
@@ -360,6 +362,7 @@ export class SyncClient {
   private isolateLegacyQueue(session: Session) {
     if (!this.hasLegacyRules(session) || session.petReceiptVersion !== undefined) return false;
     const marker = {
+      clientTribulationRulesVersion: session.clientTribulationRulesVersion,
       clientAttributeRulesVersion: session.clientAttributeRulesVersion,
       clientQiEconomyRulesVersion: session.clientQiEconomyRulesVersion,
       clientSkillSystemVersion: session.clientSkillSystemVersion,
@@ -374,6 +377,7 @@ export class SyncClient {
     try {
       const isolated = this.quarantine(session);
       Object.assign(session, {
+        clientTribulationRulesVersion: 1,
         clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
         clientQiEconomyRulesVersion: this.qiCapability ? QI_ECONOMY_RULES_VERSION : undefined,
         clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
@@ -407,6 +411,8 @@ export class SyncClient {
     if ((rules.qiEconomyCapability !== undefined && rules.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION) ||
         (rules.qiEconomyRulesVersion !== undefined && ![1,2].includes(rules.qiEconomyRulesVersion)) ||
         (rules.qiV2Capability !== undefined && rules.qiV2Capability !== 2))
+      throw new AttributeRulesMismatch(UPDATE_MESSAGE);
+    if (rules.tribulationRulesVersion !== undefined && rules.tribulationRulesVersion !== 1)
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     this.qiV2Capability = rules.qiV2Capability === 2;
     this.qiV2Due = rules.qiEconomyRulesVersion === 2;
@@ -518,6 +524,7 @@ export class SyncClient {
         clientQiEconomyRulesVersion: sameAccount?.clientQiEconomyRulesVersion,
         needsReauth: false,
         needsUpdate: false,
+        clientTribulationRulesVersion: sameAccount ? sameAccount.clientTribulationRulesVersion : 1,
         clientAttributeRulesVersion: sameAccount ? sameAccount.clientAttributeRulesVersion : ATTRIBUTE_RULES_VERSION,
         clientSkillSystemVersion: sameAccount ? sameAccount.clientSkillSystemVersion : SKILL_SYSTEM_VERSION,
         clientNumericVersion: sameAccount ? sameAccount.clientNumericVersion : CULTIVATION_NUMERIC_VERSION,
@@ -818,7 +825,8 @@ export class SyncClient {
           },
           signal: AbortSignal.timeout(20000),
           body: JSON.stringify({ baseVersion, actions: sent, qiRequestId, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
-            clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
+            clientTribulationRulesVersion: 1,
+        clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
             clientQiV2:this.qiV2Capability ? 2 : undefined,
             clientQiEconomyRulesVersion: this.qiRulesDue || session.state?.qiEconomyRulesVersion
               ? QI_ECONOMY_RULES_VERSION : undefined, clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION }),
@@ -853,6 +861,9 @@ export class SyncClient {
         if (!isCurrent()) return;
         const isAuthoritative = data && typeof data === 'object' &&
           ('attributeRulesVersion' in data || 'state' in data);
+        if (data?.state?.numericVersion === 3 && data.tribulationRulesVersion !== 1) {
+          this.holdForUpdate(); return;
+        }
         if ((isAuthoritative || (data && [200, 409, 422].includes(r.status))) &&
             (data?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || data.skillSystemVersion !== SKILL_SYSTEM_VERSION ||
               (this.qiCapability && data.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION))) {
@@ -957,6 +968,7 @@ export class SyncClient {
         if (staleOrdinary) this.quarantine(session);
         if (r.ok && sentOrdinary && data.version === baseVersion + 1 && data.actionResults.length === sent.length)
           session.lastOrdinaryCommit = {baseVersion, version:data.version, stamp:sentStamp};
+        session.clientTribulationRulesVersion = 1;
         if (this.qiCapability) session.clientQiEconomyRulesVersion = QI_ECONOMY_RULES_VERSION;
         const checkedShared = r.status === 409 && quoted ? this.sharedSession(session) : null;
         const provenPrefix = !!qiCommit && qiCommit.requestId === qiRequestId && qiCommit.version <= data.version;

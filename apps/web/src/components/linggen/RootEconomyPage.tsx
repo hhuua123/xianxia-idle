@@ -222,7 +222,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
             <img src="/assets/ui/spirit_gathering_array.webp" alt="" draggable={false}/>
             <div className="re-qi-read">
               <small>主阵灵气</small>
-              {incomeFloat && <small key={incomeFloat.id} className="re-income" aria-live="polite">本次入主阵 {formatGameNumber(incomeFloat.income.base)}
+              {incomeFloat && <small key={incomeFloat.id} className="re-income" aria-live="polite">灵气 +{formatGameNumber(incomeFloat.income.base)}
                 {!!incomeFloat.income.reserve && ` · 入灵池 ${formatGameNumber(incomeFloat.income.reserve)}`}
                 {!!incomeFloat.income.lost && ` · 散失 ${formatGameNumber(incomeFloat.income.lost)}`}</small>}
               <p><strong>{formatGameNumber(player.spiritQi)}</strong><span> / {formatGameNumber(row.capacity)}</span>

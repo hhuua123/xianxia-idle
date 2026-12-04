@@ -8,3 +8,7 @@
   .tribulation-preview-tools > span { display:none; }
   .tribulation-preview-tools button,.tribulation-preview-tools a { padding:10px 7px; min-height:44px; }
 }
+@media(max-width:700px) {
+  .tribulation-preview-tools { flex-wrap:wrap; justify-content:center; }
+  .tribulation-preview:has(.tribulation-process) .tribulation-preview-tools { inset:auto 8px max(8px,env(safe-area-inset-bottom)); }
+}

@@ -146,6 +146,7 @@ export const ATTRIBUTE_RULES_VERSION = 1 as const;
 export const QI_SYNC_PROTOCOL = 4;
 export const qiRequestIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
 export const syncRequestSchema = z.strictObject({
+  clientTribulationRulesVersion: z.literal(1).optional(),
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
   clientQiV2: z.literal(2).optional(),
   clientQiEconomyRulesVersion: z.literal(QI_ECONOMY_RULES_VERSION).optional(),
@@ -161,6 +162,7 @@ export const syncRequestSchema = z.strictObject({
   qiRequestId: qiRequestIdSchema.optional(),
 });
 export interface SyncResponse {
+  tribulationRulesVersion?: 1;
   qiEconomyCapability?: 1;
   qiQuoteRefresh?: true;
   /** Original write version. A quote-refresh conflict may certify just the committed prefix. */

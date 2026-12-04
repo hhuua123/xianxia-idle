@@ -1,3 +1,4 @@
+import { realmLayerText } from './realmPresentation';
 import { getRealmConfig, getSectConfig, gameAgeSeconds, type PlayerState } from '@xianxia/shared';
 import { lifespanRemainingRatio } from './format';
 import narrative from './lobby_narrative.json';
@@ -62,7 +63,7 @@ export function journalEvents(prev: JournalPlayer, next: JournalPlayer): Journal
       tone: 'event',
     });
   else if (next.realm.layer > prev.realm.layer)
-    out.push({ text: fill(e.layerUp, { layer: next.realm.layer }), tone: 'event' });
+    out.push({ text: fill(e.layerUp, { layer: realmLayerText(next.realm.layer) }), tone: 'event' });
 
   if (!prev.injury.active && next.injury.active) out.push({ text: e.injured, tone: 'warning' });
   if (prev.injury.active && !next.injury.active) out.push({ text: e.healed, tone: 'event' });

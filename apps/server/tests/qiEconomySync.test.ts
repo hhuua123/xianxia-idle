@@ -10,7 +10,7 @@ const HOUR = 3_600_000;
 const policy = {effectiveAt:T0-2000,rulesEffectiveAt:T0-1000,qiEffectiveAt:CUT};
 const request = (baseVersion: number, actions: g.ClientAction[] = []) => ({
   baseVersion, actions, clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION, clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,
-  clientNumericVersion:3, clientCultivationRulesVersion:2, clientQiEconomyRulesVersion:1,
+  clientTribulationRulesVersion: 1, clientNumericVersion:3, clientCultivationRulesVersion:2, clientQiEconomyRulesVersion:1,
 });
 
 it('checks the live HTTP capability, rejects old writes, CAS-migrates once and recovers a quoted transfer receipt', async () => {

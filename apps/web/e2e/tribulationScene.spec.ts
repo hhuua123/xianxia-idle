@@ -11,22 +11,26 @@ for(const [width,height] of [[375,667],[390,844],[1280,720],[1440,900]]) for(con
     page.on('pageerror',e=>errors.push(e.message));
     const requests:string[]=[];
     page.on('request',r=>{if(r.url().includes('/api/')) requests.push(r.url());});
-    await page.goto('/',{waitUntil:'networkidle'});
+    await page.goto('/?tribulationPreview=1',{waitUntil:'networkidle'});
     await page.clock.runFor(400);
     await page.getByRole('button',{name:'重播',exact:true}).click();
-    await expect(page.getByText('天雷将至',{exact:true})).toBeVisible();
+    await expect(page.getByText('叩玄初雷',{exact:true})).toBeVisible();
     if(dark) await page.getByRole('button',{name:'深色',exact:true}).click();
     const baseline=await page.evaluate(()=>JSON.stringify(localStorage));
-    await page.clock.runFor(900);
+    await page.clock.runFor(1300);
     await expect(page.locator('.tribulation-marks .is-lit')).toHaveCount(1);
     await page.screenshot({animations:'disabled',path:`${out}/${width}-${height}-${dark?'dark':'light'}-process.png`});
-    await page.clock.runFor(1800);
+    await page.clock.runFor(16700);
+  // React commits the final strike before scheduling its visual tail.
+  await page.clock.runFor(900);
     await expect(page.getByRole('heading',{name:'渡劫成道'})).toBeVisible();
     await expect(page.getByRole('button',{name:'稳固道心'})).toBeInViewport();
     await expect(page.locator('.tribulation-content')).toContainText('本命法宝温养');
     await page.screenshot({animations:'disabled',path:`${out}/${width}-${height}-${dark?'dark':'light'}-success.png`});
     await page.getByRole('button',{name:'受挫',exact:true}).click();
-    await page.clock.runFor(2700);
+    await page.clock.runFor(18000);
+  // React commits the final strike before scheduling its visual tail.
+  await page.clock.runFor(900);
     await expect(page.getByRole('heading',{name:'渡劫受挫 · 道体受损'})).toBeVisible();
     await expect(page.getByRole('button',{name:'静心疗伤'})).toBeInViewport();
     await page.screenshot({animations:'disabled',path:`${out}/${width}-${height}-${dark?'dark':'light'}-fail.png`});
@@ -39,11 +43,13 @@ for(const [width,height] of [[375,667],[390,844],[1280,720],[1440,900]]) for(con
 test('等待回执、低动效与重播计时隔离',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();await page.clock.pauseAt(new Date());
-  await page.goto('/',{waitUntil:'networkidle'});
+  await page.goto('/?tribulationPreview=1',{waitUntil:'networkidle'});
     await page.clock.runFor(400);
     await page.getByRole('button',{name:'重播',exact:true}).click();
   await page.getByRole('button',{name:'等待回执'}).click();
-  await page.clock.runFor(2700);
+  await page.clock.runFor(18000);
+  // React commits the final strike before scheduling its visual tail.
+  await page.clock.runFor(900);
   await expect(page.getByText('静候天道回执。')).toBeVisible();
   await expect(page.getByRole('button',{name:'返回大厅'})).toHaveCount(0);
   await expect(page.locator('.tribulation-strike')).toHaveCSS('display','none');
@@ -52,9 +58,11 @@ test('等待回执、低动效与重播计时隔离',async({page})=>{
   await page.getByRole('button',{name:'成道',exact:true}).click();
   await page.clock.runFor(1000);
   await page.getByRole('button',{name:'受挫',exact:true}).click();
-  await page.clock.runFor(1700);
-  await expect(page.getByRole('heading',{name:'天雷将至'})).toBeVisible();
-  await page.clock.runFor(1000);
+  await page.clock.runFor(1500);
+  await expect(page.getByRole('heading',{name:'叩玄初雷'})).toBeVisible();
+  await page.clock.runFor(18000);
+  // React commits the final strike before scheduling its visual tail.
+  await page.clock.runFor(900);
   await expect(page.getByRole('heading',{name:'渡劫受挫 · 道体受损'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'渡劫成道'})).toHaveCount(0);
 });
@@ -66,7 +74,7 @@ test('真实游戏演出：迟回执不伪造成败，超时返回',async({page}
   await page.evaluate(()=>window.dispatchEvent(new Event('xianxia-tribulation-process')));
   const dialog=page.getByRole('dialog',{name:'渡劫天雷',exact:true});
   await expect(dialog).toBeVisible();
-  await page.clock.runFor(2700);
+  await page.clock.runFor(6000);await page.clock.runFor(900);
   await expect(dialog).toContainText('静候天道回执');
   await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
   await page.clock.runFor(9400);
@@ -86,18 +94,77 @@ for (const success of [true,false]) test(`真实本地渡劫结算与演出 ${su
   while ((g.keyedUniform(0x1a2b3c4d,0x5e6f7081,devNonce)<rate)!==success) devNonce++;
   await page.addInitScript(({player,devNonce})=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,devNonce,pendingMs:0,savedAtMs:Date.now()})),{player,devNonce});
   await page.goto('/?game=1',{waitUntil:'networkidle'});await page.clock.runFor(400);
-  await page.getByRole('button',{name:/^渡劫 ·/}).click();
-  await page.getByRole('button',{name:'迎接天雷',exact:true}).click();
+  await page.getByRole('button',{name:/^9道天雷/}).click();
+  await page.getByRole('button',{name:'确认渡劫',exact:true}).click();
   const process=page.getByRole('dialog',{name:'渡劫天雷',exact:true});
   await expect(process).toBeVisible();
-  await page.clock.runFor(1700);await expect(process).toBeVisible();
+  await page.clock.runFor(3300);await expect(process).toBeVisible();
   await expect(process.locator('.tribulation-marks .is-lit')).toHaveCount(2);
-  await page.clock.runFor(1000);
+  await page.clock.runFor(18000);
+  // React commits the final strike before scheduling its visual tail.
+  await page.clock.runFor(900);
   const result=page.getByRole('dialog',{name:success?'境界晋升':'渡劫受挫',exact:true});
   await expect(result).toBeVisible();
   await result.getByRole('button',{name:success?'稳固道心':'静心疗伤'}).click();
   await expect(result).not.toBeVisible();
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
   expect(saved.realm.realmId).toBe(success?'foundation':'qi');
-  expect(saved.injury.active).toBe(!success);
+  expect(saved.injury.active).toBe(false);
+  expect(saved.tribulation.weaknessRemainingMs>0).toBe(!success);
 });
+
+test('预览三六九雷切换：真实节点、雷数与重播隔离',async({page})=>{
+ await page.setViewportSize({width:375,height:812});
+ await page.clock.install();await page.clock.pauseAt(new Date());
+ await page.goto('/?tribulationPreview=1&thunder=3',{waitUntil:'networkidle'});
+ await page.clock.runFor(400);
+ const baseline=await page.evaluate(()=>JSON.stringify(localStorage));
+ for(const [label,count,source] of [['三雷 · 晋层',3,'练气前期一层'],['六雷 · 破境',6,'练气前期十层'],['九雷 · 渡劫',9,'练气后期十层']] as const) {
+  await page.getByRole('button',{name:label,exact:true}).click();
+  await expect(page.locator('.tribulation-marks > span')).toHaveCount(count);
+  await expect(page.locator('.tribulation-process-path')).toContainText(source);
+  await expect(page.locator('.tribulation-marks .is-lit')).toHaveCount(0);
+  await page.clock.runFor(1300);
+  await expect(page.locator('.tribulation-marks .is-lit')).toHaveCount(1);
+ }
+ await page.getByRole('button',{name:'三雷 · 晋层',exact:true}).click();
+ await page.clock.runFor(6000);await page.clock.runFor(900);
+ await expect(page.getByRole('heading',{name:'破境成功',exact:true})).toBeVisible();
+ await page.clock.runFor(10000);
+ await expect(page.getByRole('heading',{name:'渡劫成道',exact:true})).toHaveCount(0);
+ expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(baseline);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+ test(`逐雷名号与两秒节拍 ${reducedMotion}`,async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.emulateMedia({reducedMotion});
+  await page.clock.install();await page.clock.pauseAt(new Date());
+  await page.goto('/?tribulationPreview=1&thunder=9',{waitUntil:'networkidle'});
+  await page.clock.runFor(400);
+  await page.getByRole('button',{name:'重播',exact:true}).click();
+  const names=['叩玄初雷','洗髓青雷','淬骨罡雷','照心赤雷','破妄紫雷','归元真雷','太虚寂雷','阴阳劫雷','九霄问道雷'];
+  const descriptions=new Set<string>();
+  for(let i=0;i<names.length;i++) {
+   const verse=page.locator('.tribulation-verse');
+   await expect(verse.getByRole('heading',{name:names[i],exact:true})).toBeVisible();
+   await expect(verse).toHaveAttribute('data-phase','gathering');
+   await expect(page.locator('.tribulation-marks .is-lit')).toHaveCount(i);
+   const lore=await verse.locator('.tribulation-lore').innerText();
+   expect(lore.length).toBeGreaterThan(30);descriptions.add(lore);
+   await expect(verse.locator('.tribulation-lore')).toBeInViewport();
+   await page.clock.runFor(1199);
+   await expect(page.locator('.tribulation-marks .is-lit')).toHaveCount(i);
+   await page.clock.runFor(1);
+   await expect(page.locator('.tribulation-marks .is-lit')).toHaveCount(i+1);
+   await expect(verse).toHaveAttribute('data-phase','echo');
+   await page.clock.runFor(799);
+   await expect(verse.getByRole('heading',{name:names[i],exact:true})).toBeVisible();
+   await expect(page.getByRole('heading',{name:'渡劫成道',exact:true})).toHaveCount(0);
+   await page.clock.runFor(1);
+  }
+  expect(descriptions.size).toBe(9);
+  await expect(page.getByRole('heading',{name:'渡劫成道',exact:true})).toBeVisible();
+ });
+}

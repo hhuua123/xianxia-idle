@@ -188,6 +188,8 @@ export interface CultivationRemainder {
 }
 
 export interface CultivationV3State {
+  /** Completed randomized rounds; no secret material is serialized. Missing old-save value means zero. */
+  randomRound?: number;
   phaseMs: number;
   work: string;
   remainder: CultivationRemainder;
@@ -305,6 +307,8 @@ export interface PlayerState {
   age: number;
   lifespan: LifespanState;
   injury: InjuryState;
+  /** Whole-encounter manual tribulations; real elapsed ms, independent of age/injury. */
+  tribulation?: { version: 1; weaknessRemainingMs: number };
   /**
    * 当前大境界渡劫连续失败次数（历劫悟道保底）：
    * 每次失败为本次渡劫永久叠加 +10% 基础成功率，最多叠加 3 次；

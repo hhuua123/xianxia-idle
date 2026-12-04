@@ -96,7 +96,7 @@ for (const width of [375, 1280])
       await page.locator('.scene-controls>button').click();
       const modal = page.getByRole('dialog', { name: '破境成功', exact: true });
       await expect(modal).toBeVisible();
-      await expect(modal).toContainText('练气·中期');
+      await expect(modal).toContainText('练气中期');
       await expect(modal).toContainText('生命');
       await page.screenshot({
         path: testInfo.outputPath('mid-celebration.png'),

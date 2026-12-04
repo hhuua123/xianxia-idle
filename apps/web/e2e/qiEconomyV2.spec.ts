@@ -108,11 +108,16 @@ test('洞府亏粮续产、独立招募、桌面和手机实屏',async({page})=>
   await start(page,fixture({herb:0}));
   await navigateTo(page,'洞府');
   await expect(page.locator('.cave-economy-payroll')).toContainText('50｜35');
-  await expect(page.locator('.cave-economy-payroll')).toContainText('非灵田停产');
+  await expect(page.locator('.cave-economy-payroll')).toContainText('灵粮消耗：');
+  await expect(page.locator('.cave-economy-payroll')).toHaveAttribute('data-payable','false');
+  await expect(page.locator('.cave-payroll-countdown .jade-progress-track-text')).toHaveText('00:10');
+  await page.clock.runFor(1000);
+  await expect(page.locator('.cave-payroll-countdown .jade-progress-track-text')).toHaveText('00:09');
+  await expect(page.locator('.cave-payroll-countdown [role=progressbar]')).toHaveAttribute('aria-valuenow','90');
   await page.clock.fastForward(10000);
-  await expect(page.locator('.cave-economy-payroll')).toContainText('下轮恢复生产');
+  await expect(page.locator('.cave-economy-payroll')).toHaveAttribute('data-payable','true');
   await page.clock.fastForward(10000);
-  await expect(page.locator('.cave-economy-payroll')).toContainText('本轮可生产');
+  await expect(page.locator('.cave-economy-payroll')).not.toContainText('本轮可生产');
   await screenshot(page,'cave-1280-light');
   await button(page,'招募灵仆').click();
   await expect(button(page,'确认招募 1 人')).toBeDisabled();
@@ -151,7 +156,7 @@ test('未来测试角色87级散失，88级可兑换并受每日配额限制',as
   await expect(page.getByRole('region',{name:'聚灵阵',exact:true})).toContainText('87 级');
   await page.clock.fastForward(5000);
   await expect(page.getByText('阵满后灵气散去 · 88级开启灵池')).toBeVisible();
-  await expect(page.getByText('本次入主阵 0 · 散失 151')).toBeVisible();
+  await expect(page.getByText('灵气 +0 · 散失 453')).toBeVisible();
   await screenshot(page,'qi-pool-87');
   // browser.newPage creates a separate context for the second character.
   const target=await page.context().browser()!.newPage();

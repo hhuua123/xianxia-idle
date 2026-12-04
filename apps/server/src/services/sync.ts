@@ -11,6 +11,7 @@ export function initialSave(now: number, economicAt?: number, rulesAt?: number, 
   if (qiV2At !== undefined) state = g.migrateQiEconomyV2(state,qiV2At,true);
   state = g.applyDailyStaminaReset(state, g.getMapDayKey(Math.floor(now / 1000)));
   state = g.advanceSectDay(state, Math.floor(now / 1000));
+  state = g.enableManualTribulation(state);
   state.lastSyncAt = Math.floor(now / 1000);
   return {
     version: 1,
@@ -25,7 +26,12 @@ export function privateActionSeed(secret: string, nonce: bigint) {
   const b = createHmac('sha256', secret).update(`action:${nonce}`).digest();
   return { keyLow: b.readUInt32LE(0), keyHigh: b.readUInt32LE(4) };
 }
+export function privateCultivationSeed(secret: string) {
+  const b = createHmac('sha256', secret).update('cultivation-rounds:v1').digest();
+  return { keyLow: b.readUInt32LE(0), keyHigh: b.readUInt32LE(4) };
+}
 const publicSave = (s: SaveRecord, now: number, message?: string, economicVersion?: 2 | 3, economicRulesVersion?: 2): g.SyncResponse => ({
+  tribulationRulesVersion: g.TRIBULATION_RULES_VERSION,
   qiV2Capability: 2,
   qiEconomyCapability: g.QI_ECONOMY_RULES_VERSION,
   qiEconomyRulesVersion: s.state.qiEconomyRulesVersion,
@@ -166,7 +172,7 @@ export class SyncService {
       const {economicAt: configuredAt, rulesAt: configuredRulesAt, qiAt, qiV2At} = await this.resolveCutovers(requestTime, true);
       const effectiveAt = configuredAt ?? qiV2At;
       const rulesAt = configuredRulesAt ?? qiV2At;
-      const validated = prepared.state,
+      const validated = g.enableManualTribulation(prepared.state),
         economicRulesVersion = rulesAt !== null || before.state.cultivationRulesVersion === 2 ? 2 : undefined,
         now = Math.max(requestTime, before.lastSyncAt, effectiveAt ?? 0, rulesAt ?? 0, qiAt ?? 0, qiV2At ?? 0),
         economicVersion = effectiveAt !== null || before.state.numericVersion === 3 ? 3 : 2;
@@ -178,6 +184,10 @@ export class SyncService {
       // This is client compatibility, not cheating. It precedes all player settlement/writes.
       if (economicVersion === 3 && claimed !== g.CULTIVATION_NUMERIC_VERSION)
         return { status: 426, body: publicSave(before, now, '需要更新客户端后才能继续修行', 3) };
+      const claimedTribulation = body && typeof body === 'object' && 'clientTribulationRulesVersion' in body
+        ? body.clientTribulationRulesVersion : undefined;
+      if (economicVersion === 3 && claimedTribulation !== g.TRIBULATION_RULES_VERSION)
+        return {status:426,body:publicSave(before,now,'渡劫规则已更新，请更新客户端',3)};
       const claimedRules = body && typeof body === 'object' && 'clientCultivationRulesVersion' in body
         ? body.clientCultivationRulesVersion : undefined;
       if (economicRulesVersion === 2 && claimedRules !== g.CULTIVATION_RULES_VERSION)
@@ -246,12 +256,13 @@ export class SyncService {
             qiEconomyRulesVersion: qiV2At !== null || before.state.qiV2 ? 2 : qiActive ? 1 : undefined, ...(quoted && {qiQuoteRefresh:true}) },
         };
       }
+      const transitioningTribulation = economicVersion === 3 && !before.state.tribulation;
       const transitioning = economicVersion === 3 && before.state.numericVersion !== 3;
       const transitioningRules = economicRulesVersion === 2 && before.state.cultivationRulesVersion !== 2;
       const transitioningGongfa = before.state.skillSystemVersion === undefined;
       const transitioningQiV2 = qiV2At !== null && !before.state.qiV2;
       const transitioningQi = qiAt !== null && !before.state.qiEconomyRulesVersion;
-      if ((transitioning || transitioningRules || transitioningGongfa || transitioningQi || transitioningQiV2) && parsed.data.actions.length) {
+      if ((transitioningTribulation || transitioning || transitioningRules || transitioningGongfa || transitioningQi || transitioningQiV2) && parsed.data.actions.length) {
         // First acquire the new authoritative plan. A V3-capable application may still
         // hold quotes and queued intentions produced under the old rules.
         return {status:409,body:{...publicSave(before,now,'规则已调整，请读取最新存档后重新确认操作',economicVersion,economicRulesVersion),
@@ -272,7 +283,7 @@ export class SyncService {
       const qiCutover = (at:number) => ({effectiveAt:at,prefixMs:Math.min(elapsedMs,Math.max(0,at-before.lastSyncAt))});
       const tick = transitioningQiV2
         ? g.settleQiV2Cutover(transitioning ? prepared.originalDenomination : validated,elapsedMs,qiCutover(qiV2At!),
-            {numeric:numericCutover,rules:rulesCutover,qi:transitioningQi ? qiCutover(qiAt!) : undefined,pendingMs:before.pendingMs})
+            {numeric:numericCutover,rules:rulesCutover,qi:transitioningQi ? qiCutover(qiAt!) : undefined,pendingMs:before.pendingMs},privateCultivationSeed(before.rngSeed))
         : transitioningQi
         ? g.settleQiEconomyCutover(transitioning ? prepared.originalDenomination : validated, elapsedMs,
             { effectiveAt: qiAt!, prefixMs: Math.min(elapsedMs, Math.max(0, qiAt! - before.lastSyncAt)) },
@@ -283,14 +294,14 @@ export class SyncService {
         : rulesCutover
           ? g.settleCultivationRulesCutover(validated, elapsedMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
           : economicVersion === 3
-          ? g.applyCultivationTime(validated, elapsedMs)
+          ? g.applyCultivationTime(validated, elapsedMs, undefined, privateCultivationSeed(before.rngSeed))
           : g.applyTimeTick(validated, Math.min(Math.floor(totalLegacyMs / 1000), g.TIME.maxOfflineSeconds));
       const pendingMs = economicVersion === 3 ? 0 : totalLegacyMs % 1000;
       const backup: CultivationBackup = {
         state:before.state,version:before.version,lastSyncAt:before.lastSyncAt,pendingMs:before.pendingMs,
       };
       let state = g.applyDailyStaminaReset(
-        tick.nextState,
+        g.enableManualTribulation(tick.nextState),
         g.getMapDayKey(Math.floor(now / 1000)),
       );
       state = g.advanceSectDay(state, Math.floor(now / 1000));
@@ -360,6 +371,7 @@ export class SyncService {
       return {
         status: 200,
         body: {
+          tribulationRulesVersion: g.TRIBULATION_RULES_VERSION,
           qiV2Capability: 2,
           qiEconomyCapability: g.QI_ECONOMY_RULES_VERSION,
           qiEconomyRulesVersion: state.qiEconomyRulesVersion,

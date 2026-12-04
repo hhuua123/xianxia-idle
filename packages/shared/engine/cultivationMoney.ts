@@ -64,6 +64,7 @@ export function validCultivationV3(state: PlayerState): boolean {
       !isCultivationAmount(v.work) || (v.phaseMs === 0 && v.work !== '0') ||
       !validRemainder(v.remainder) || !v.ledger || !v.migration)
     return false;
+  if (v.randomRound !== undefined && (!Number.isSafeInteger(v.randomRound) || v.randomRound < 0)) return false;
   const { openingMicro, naturalMicro, spentMicro, lostMicro } = v.ledger;
   if (![openingMicro, naturalMicro, spentMicro, lostMicro].every(isCultivationAmount) ||
       ![1, 2].includes(v.migration.fromVersion) ||

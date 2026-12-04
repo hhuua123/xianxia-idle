@@ -1,5 +1,5 @@
 .cave-economy-payroll { display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; font-variant-numeric:tabular-nums; }
-.cave-economy-payroll div { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.cave-economy-payroll > div { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
 .cave-economy-payroll strong { font-size:1.08em; }
 .cave-economy-payroll [data-balance=surplus] { color:#2e7d6b; }
 .cave-economy-payroll [data-balance=deficit] { color:#ac3d34; }
@@ -22,7 +22,7 @@
 @media(max-width:600px) {
   .cave-landmark small.cave-economy-eta { display:block; max-width:76px; overflow-wrap:anywhere; font-size:10px; }
   .cave-economy-payroll { font-size:11px; gap:2px 6px; }
-  .cave-economy-payroll div { gap:3px; }
+  .cave-economy-payroll > div { gap:3px; }
 }
 .cave-landmark:has(.cave-economy-eta) {
   flex-direction:column;
@@ -118,4 +118,13 @@
   .cave-economy-command:has(.cave-dispatch-sync) .cave-views { grid-row:auto; grid-column:1; }
   .cave-economy-command .cave-workforce,
   .cave-economy-command:has(.cave-dispatch-sync) .cave-workforce { grid-row:auto; grid-column:2; }
+}
+
+/* 简洁粮账与从满格递减的生产计时条。 */
+.cave-header .cave-economy-payroll { grid-template-columns:auto auto; justify-content:center; gap:12px; }
+.cave-economy-payroll > .cave-payroll-countdown { display:block; width:180px; }
+.cave-payroll-countdown .jade-progress-track { position:relative; height:24px; border-radius:3px; overflow:hidden; }
+.cave-payroll-countdown .jade-progress-fill { transition:none; }
+@media(max-width:780px) {
+  .cave-economy-payroll > .cave-payroll-countdown { width:130px; }
 }

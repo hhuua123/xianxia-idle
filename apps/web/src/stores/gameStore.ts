@@ -1,3 +1,4 @@
+import { enableManualTribulation } from '@xianxia/shared';
 import { executePetAction, queryPetOffer, type PetAction, type PetCommand } from '@xianxia/shared';
 import type { PetReceipt } from '../services/petActions';
 import { formatEncounterReceipt } from '../lib/encounterPresentation';
@@ -189,7 +190,7 @@ const localRulesReady = (now: number, numericAt: number) =>
   Number.isSafeInteger(localRulesAt) && localRulesAt >= numericAt && now >= localRulesAt;
 const localCutoverReady = (now: number) =>
   Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && now >= localCutoverMs;
-function createLocalPlayer(now: number) {
+function createLocalPlayerBeforeTribulation(now: number) {
   const player = createInitialPlayerState();
   if (!Number.isFinite(localCutoverMs) && !Number.isFinite(localRulesAt) && !Number.isFinite(localQiAt) &&
       (!Number.isFinite(localQiV2At) || now >= localQiV2At)) {
@@ -203,6 +204,8 @@ function createLocalPlayer(now: number) {
   return Number.isSafeInteger(localQiV2At) && now >= localQiV2At && localQiV2At >= (initial.qiEconomy?.migration.effectiveAt ?? localRulesAt)
     ? migrateQiEconomyV2(initial,localQiV2At,true) : initial;
 }
+
+function createLocalPlayer(now: number) { return enableManualTribulation(createLocalPlayerBeforeTribulation(now)); }
 
 const initialPlayerView = {
   activeTab: 'cultivate',
@@ -556,6 +559,8 @@ interface GameStore {
   isDark: boolean;
   devNonce: number;
   /** 每秒一次：整数秒入账（本地推演） */
+  debugTimeScale: 1 | 10 | 20;
+  setDebugTimeScale: (scale: 1 | 10 | 20) => void;
   tick: () => void;
   setActiveTab: (tab: TabId) => void;
   setCultivateView: (view: CultivateView) => void;
@@ -1210,7 +1215,7 @@ export const useGameStore = create<GameStore>()(
             if (previous.clockAtMs > 0 && loaded.save.resetId && loaded.save.resetId !== previous.localSaveResetId)
               clearSectDeskSelections();
             set({
-              player: loaded.save.player,
+              player: enableManualTribulation(loaded.save.player),
               localSaveResetId: loaded.save.resetId,
               localSaveRevision: loaded.save.revision ?? 0,
               localSaveSource: loaded.save.sourceValue,
@@ -1239,6 +1244,7 @@ export const useGameStore = create<GameStore>()(
               localSaveProblem: loaded.error ? { error: loaded.error, damaged: loaded.damaged, revision: loaded.revision } : null,
               inventorySaveEpoch: get().inventorySaveEpoch + 1,
               devNonce: 1,
+              debugTimeScale: 1,
               pendingMs: 0,
               pills: {},
               storageMessage: null,
@@ -1268,7 +1274,7 @@ export const useGameStore = create<GameStore>()(
         } else if ((usesIndexedLocalSave() && !get().booted) || pendingLocalWrite) return;
         const current = get();
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
-        const deltaMs = nowMs - current.clockAtMs;
+        const deltaMs = (nowMs - current.clockAtMs) * (import.meta.env.DEV && !syncClient.isOnline() ? current.debugTimeScale : 1);
         const elapsed = accumulateWholeSeconds(current.pendingMs, deltaMs);
         const qiV2Due = !syncClient.isOnline() && !current.player.qiV2 && Number.isSafeInteger(localQiV2At) && nowMs >= localQiV2At;
         const migrateLocal = !syncClient.isOnline() && current.player.numericVersion !== 3 && (localCutoverReady(nowMs) || qiV2Due);
@@ -1304,7 +1310,7 @@ export const useGameStore = create<GameStore>()(
                 current.pendingMs, localCutoverMs, rulesCutover)
             : applyTimeTick(current.player, elapsed.wholeSeconds);
         result.nextState = applyDailyStaminaReset(
-          result.nextState,
+          syncClient.isOnline() ? result.nextState : enableManualTribulation(result.nextState),
           getMapDayKey(Math.floor(nowMs / 1000)),
         );
         set({
@@ -1398,7 +1404,7 @@ export const useGameStore = create<GameStore>()(
           if (reset) clearSectDeskSelections();
           set({
             ...(reset ? initialPlayerView : {}),
-            player: save.player, pills: save.pills, devNonce: save.devNonce,
+            player: enableManualTribulation(save.player), pills: save.pills, devNonce: save.devNonce,
             clockAtMs: save.savedAtMs, pendingMs: save.pendingMs,
             localSaveResetId: save.resetId, localSaveRevision: revision,
             localSaveSource: save.sourceValue,
@@ -1603,10 +1609,16 @@ export const useGameStore = create<GameStore>()(
       },
       isDark: false,
       devNonce: 1,
+      debugTimeScale: 1,
+      setDebugTimeScale: (scale) => {
+        if (!import.meta.env.DEV || syncClient.isOnline() || ![1, 10, 20].includes(scale)) return;
+        get().advanceClock(Date.now());
+        set({ debugTimeScale: scale });
+      },
 
       tick: () => {
         const { player } = get();
-        const { nextState, summary } = applyTimeTick(player, 1);
+        const { nextState, summary } = applyTimeTick(player, import.meta.env.DEV && !syncClient.isOnline() ? get().debugTimeScale : 1);
         set({ player: nextState, lastSummary: summary });
       },
 
@@ -1749,6 +1761,7 @@ export const useGameStore = create<GameStore>()(
             invalid_pill_for_realm: '此丹药与此番渡劫不合',
             terminal_realm: '已是川国极致',
             cultivation_not_full: '修为未满，不可渡劫',
+            tribulation_weakness: '虚弱尚未消退，暂不可再次渡劫',
             spirit_roots_untested: '须先测灵根，方可引气入体',
           };
           return {
@@ -1843,11 +1856,12 @@ export const useGameStore = create<GameStore>()(
           clearSectDeskSelections();
           set({
             ...initialPlayerView,
-            player: save.player,
+            player: enableManualTribulation(save.player),
             pills: save.pills,
             clockAtMs: save.savedAtMs,
             pendingMs: save.pendingMs,
             devNonce: save.devNonce,
+            debugTimeScale: 1,
             localSaveResetId: save.resetId,
             localSaveRevision: result.revision,
             localSaveSource: undefined,

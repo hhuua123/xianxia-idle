@@ -1,10 +1,11 @@
+import '../components/game/tribulation-preparation.css';
+import { getTribulationPlan } from '@xianxia/shared';
+import { formatRealmNode } from '../lib/realmPresentation';
 import { CultivationRoundBar } from '../components/game/CultivationRoundBar';
 /** 修炼页：境界插画、修为/寿元进度、测灵根、破境与渡劫（GDD §9） */
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
-  BREAKTHROUGH_PILLS,
-  countUnlockedItem,
   TRIBULATION,
   getBreakthroughStatus,
   getCultivationProgress,
@@ -20,14 +21,11 @@ import { realmFigure } from '../lib/lobbyScene';
 import {
   SealButton,
   RealmLabel,
-  ItemName,
-  ItemGrade,
   ScrollCard,
   ScrollModal,
   SealBadge,
   floatText,
 } from '../components/game';
-import type { PillQuality } from '@xianxia/shared';
 import { syncClient } from '../services/syncClient';
 import {
   TRIBULATION_PROCESS_EVENT,
@@ -49,16 +47,15 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
     return () => clearTimeout(timer);
   }, [toast]);
   const [showTribulation, setShowTribulation] = useState(false);
-  const [pillQuality, setPillQuality] = useState<PillQuality>('normal');
-  const [usePill, setUsePill] = useState(false);
   const submitted = useRef(false);
 
   const realm = getRealmConfig(player.realm.realmId);
   const tutorial = getCultivationTutorial(player);
+  const plan = getTribulationPlan(player);
   const status = getBreakthroughStatus(player);
   const progress = player.numericVersion === 3 ? getCultivationProgress(player) : null;
-  const breakthroughCost = progress?.nextCostMicro ?? null;
 
+  const breakthroughCost = progress?.nextCostMicro ?? null;
   const untested = !(player.qiV2?.rootTested ?? (player.spiritRoots.fateRemark !== ''));
   const gauge = cultivationGauge(player);
   const lifespanCap = player.lifespan.base + player.lifespan.bonusYears;
@@ -71,34 +68,11 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
   const figure = stage ? realmFigure(player.realm.realmId) : { cutout: false, src: `/assets/realm/realm_${player.realm.realmId}.webp` };
   const layerKey = `${player.realm.realmId}:${player.realm.periodIndex}:${player.realm.layer}`;
   const failBonus =
-    Math.min(player.breakthroughFailCount, TRIBULATION.maxFailBonusStacks) *
+    plan?.failBonus ?? Math.min(player.breakthroughFailCount, TRIBULATION.maxFailBonusStacks) *
     TRIBULATION.failBonusPerFail;
   const targetRealmId = realm.nextRealmId;
-  const pill =
-    targetRealmId === null
-      ? undefined
-      : BREAKTHROUGH_PILLS.find((p) => p.targetRealmId === targetRealmId);
-  const normalPills = pill ? countUnlockedItem(player, pill.id) : 0;
-  const patternedPills = pill ? countUnlockedItem(player, `${pill.id}:patterned`) : 0;
-  const effectiveQuality =
-    pillQuality === 'normal'
-      ? normalPills > 0
-        ? 'normal'
-        : 'patterned'
-      : patternedPills > 0
-        ? 'patterned'
-        : 'normal';
-  const selectedPill =
-    usePill && pill && normalPills + patternedPills > 0 ? pill : undefined;
-  const pillBonus = selectedPill
-    ? effectiveQuality === 'patterned'
-      ? selectedPill.patternedBonus
-      : selectedPill.bonus
-    : 0;
-  const previewRate =
-    status.kind === 'realm-tribulation'
-      ? Math.min(1, (realm.tribulation?.baseSuccessRate ?? 0) + failBonus + pillBonus)
-      : 0;
+  const previewRate = plan?.successRate ?? (status.kind === 'realm-tribulation'
+    ? Math.min(1, (realm.tribulation?.baseSuccessRate ?? 0) + failBonus) : 1);
 
   const runTribulation = async () => {
     if (submitted.current) return;
@@ -109,9 +83,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
       window.dispatchEvent(
         new CustomEvent(TRIBULATION_UNRESOLVED_EVENT, { detail: message }),
       );
-    const result = await settledLocalAction(realmBreakthrough(
-      selectedPill ? { pillId: selectedPill.id, pillQuality: effectiveQuality } : undefined,
-    ));
+    const result = await settledLocalAction(realmBreakthrough());
     if (!result.ok) unresolved(result.message);
     else if (result.pending) {
       void syncClient.syncNow().then(() => unresolved(syncClient.getSnapshot().message));
@@ -156,11 +128,6 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
       </div>
       <div className="scene-controls space-y-3">
         <CultivationRoundBar player={player} />
-        {tutorial && breakthroughCost && (
-          <p className="cultivation-base-rate" title={exactCultivationMicro(breakthroughCost)}>
-            本阶段需 {formatCultivationMicro(breakthroughCost)} 修为 · 手动确认必成
-          </p>
-        )}
         {player.cultivationRulesVersion === 2 && progress?.index === 0 && !player.sect.currentSectId && (
           <SealButton variant="jade" onClick={() => setActiveTab('sect')}>初入练气 · 前往选宗</SealButton>
         )}
@@ -178,6 +145,10 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
           </SealButton>
         )}
 
+        {(!status.ready || (player.realm.realmId === 'mortal' && untested)) && <div className="breakthrough-wait">
+          <SealButton variant="jade" className="w-full" disabled>突破</SealButton>
+          <small>{!status.ready && status.reason === 'terminal_realm' ? '已至当前境界终点' : status.reason === 'tribulation_weakness' ? `虚弱调息中 · ${Math.ceil((plan?.weaknessRemainingMs ?? 0) / 1000)}秒` : status.ready ? '请先测灵根' : '修为不足突破'}</small>
+        </div>}
         {status.ready &&
           status.kind === 'mid-stage' &&
           !(player.realm.realmId === 'mortal' && untested) && (
@@ -213,12 +184,10 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
             className="w-full"
             onClick={() => {
               submitted.current = false;
-              setUsePill(false);
-              setPillQuality('normal');
               setShowTribulation(true);
             }}
           >
-            渡劫 · <RealmLabel realmId={realm.id} /> → {targetRealmId && <RealmLabel realmId={targetRealmId} />}
+            {plan ? `${plan.thunderCount}道天雷 · ${plan.gate === "layer" ? "晋层" : plan.gate === "period" ? "破境" : "渡劫"}` : <>渡劫 · <RealmLabel realmId={realm.id} /> → {targetRealmId && <RealmLabel realmId={targetRealmId} />}</>}
           </SealButton>
         )}
       </div>
@@ -226,83 +195,25 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
       {/* 渡劫弹窗：基础成功率 + 历劫保底 + 破境丹 */}
       <ScrollModal
         open={showTribulation}
+        className="tribulation-preparation"
+        closeLabel="再想想"
         title={`渡劫准备 · ${realm.name}`}
         titleContent={<>渡劫准备 · <RealmLabel realmId={realm.id} /></>}
         onClose={() => setShowTribulation(false)}
       >
-        <div className="space-y-4">
-          <div className="space-y-1 text-sm">
-            {targetRealmId && <p><RealmLabel realmId={realm.id} /> → <RealmLabel realmId={targetRealmId} /></p>}
-            {breakthroughCost !== null && (
-              <p className="flex justify-between">
-                <span>成功所需修为</span>
-                <span title={exactCultivationMicro(breakthroughCost)}>
-                  {formatCultivationMicro(breakthroughCost)}
-                </span>
-              </p>
-            )}
-            <p className="flex justify-between">
-              <span className="text-[var(--text-secondary)]">基础成功率</span>
-              <span className="tabular-nums">
-                {fmtPercent(realm.tribulation?.baseSuccessRate ?? 0)}
-              </span>
-            </p>
-            <p className="flex justify-between">
-              <span className="text-[var(--text-secondary)]">历劫悟道保底</span>
-              <span className="tabular-nums">
-                +{fmtPercent(failBonus)}（败 {player.breakthroughFailCount} 次）
-              </span>
-            </p>
-            {pill && (
-              <div className="flex items-center justify-between">
-                <span className="text-[var(--text-secondary)]">破境丹</span>
-                <div className="flex items-center gap-2 text-xs">
-                  <label className="flex items-center gap-1">
-                    <input
-                      type="checkbox"
-                      disabled={normalPills + patternedPills === 0}
-                      checked={!!selectedPill}
-                      onChange={(e) => setUsePill(e.target.checked)}
-                    />
-                    <ItemName itemId={pill.id} /> <ItemGrade itemId={pill.id} />
-                  </label>
-                  {selectedPill && (
-                    <select
-                      value={effectiveQuality}
-                      onChange={(e) => setPillQuality(e.target.value as PillQuality)}
-                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 py-0.5"
-                    >
-                      <option value="normal" disabled={!normalPills}>
-                        普通 · {normalPills} 颗
-                      </option>
-                      <option value="patterned" disabled={!patternedPills}>
-                        丹纹极品 · {patternedPills} 颗
-                      </option>
-                    </select>
-                  )}
-                </div>
-              </div>
-            )}
-            <p className="flex justify-between">
-              <span>破境丹加成</span>
-              <span>+{fmtPercent(pillBonus)}</span>
-            </p>
-            <p className="flex justify-between border-t border-[var(--border-subtle)] pt-2 font-semibold">
-              <span>合计成功率</span>
-              <span className="tabular-nums text-[var(--accent-gold)]">
-                {fmtPercent(previewRate)}
-              </span>
-            </p>
-          </div>
-          {previewRate < 1 && (
-            <p className="tribulation-warning">
-              当前渡劫成功率不足
-              100%，失败将按{progress ? '本关所需修为' : '积存修为'}扣去一部分，并陷入重伤。建议服用破境丹或积攒历劫底蕴。
-            </p>
-          )}
-          <SealButton variant="cinnabar" className="w-full" onClick={runTribulation}>
-            迎接天雷
-          </SealButton>
+        <div className="tribulation-invitation">
+          <p className="tribulation-invitation-route">{formatRealmNode(player.realm)}{plan && <> → {formatRealmNode(plan.target)}</>}</p>
+          <p className="tribulation-invitation-caption">{plan?.thunderCount ?? 9} 道天雷 · 叩问天关</p>
+          <div className="tribulation-chance"><span>突破成功率</span><strong>{fmtPercent(previewRate)}</strong></div>
+          <p className="tribulation-chance-source">基础 {fmtPercent(plan?.baseRate ?? realm.tribulation?.baseSuccessRate ?? 1)} · 历劫底蕴 +{fmtPercent(failBonus)}</p>
+          {previewRate < 1 && <section className="tribulation-risk" role="note">
+            <h3>天威难测，此行可能失败</h3>
+            <p>失败将扣除本次突破所需修为的 <b>20%</b>{plan && <>（<span title={exactCultivationMicro(plan.failureLossMicro)}>{formatCultivationMicro(plan.failureLossMicro)}</span>）</>}。</p>
+            <p>随后虚弱 <b>10 分钟</b>，期间无法再次渡劫。</p>
+          </section>}
+          {breakthroughCost !== null && <p className="tribulation-invitation-cost">成功消耗修为 <b title={exactCultivationMicro(breakthroughCost)}>{formatCultivationMicro(breakthroughCost)}</b></p>}
+          <label className="tribulation-pill-reserved"><input type="checkbox" disabled checked={false} readOnly /><span>使用渡劫丹提高成功率<small>丹位暂空 · 炼丹功能开放后可用</small></span></label>
+          <SealButton variant="jade" className="w-full" disabled={!status.ready} onClick={runTribulation}>确认渡劫</SealButton>
         </div>
       </ScrollModal>
 

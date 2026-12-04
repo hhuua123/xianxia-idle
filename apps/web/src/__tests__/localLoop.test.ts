@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createInitialPlayerState,
   applyTimeTick,
+  applyCultivationTime, migrateCultivationV3, migrateCultivationRulesV2, migrateQiEconomyV2,
   joinSect,
   unitsToMicros,
   LONGEVITY_PILLS,
@@ -221,3 +222,23 @@ it('T4.3旧档补齐身份字段，声望迁移后刷新保留10倍蓄积与称�
 
 // These cases exercise roles created before the cultivation and Qi cutovers.
 vi.hoisted(() => vi.stubEnv('VITE_CULTIVATION_BALANCE_EFFECTIVE_AT','2099-01-01T00:00:00Z'));
+
+it.each([10, 20] as const)('debug %s倍 advances all local resources once and keeps a real wall clock', scale => {
+  const player = migrateQiEconomyV2(migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(),now),now),now,true);
+  useGameStore.setState({ player, booted: true, clockAtMs: now, pendingMs: 0, debugTimeScale: 1 });
+  useGameStore.getState().setDebugTimeScale(scale);
+  useGameStore.getState().advanceClock(now + 1000);
+  const expected = applyCultivationTime(player, scale * 1000).nextState;
+  const actual = useGameStore.getState();
+  expect(actual.player.realm).toEqual(expected.realm);
+  expect(actual.player.resources).toEqual(expected.resources);
+  expect(actual.player.spiritQi).toBe(expected.spiritQi);
+  expect(actual.player.age).toBe(expected.age);
+  expect(actual.clockAtMs).toBe(now + 1000);
+  useGameStore.getState().advanceClock(now + 1000);
+  expect(useGameStore.getState().player).toEqual(actual.player);
+  vi.mocked(Date.now).mockReturnValue(now + 1000);
+  useGameStore.getState().setDebugTimeScale(1);
+  useGameStore.getState().advanceClock(now + 6000);
+  expect(useGameStore.getState().player.realm).toEqual(applyCultivationTime(expected,5000).nextState.realm);
+});

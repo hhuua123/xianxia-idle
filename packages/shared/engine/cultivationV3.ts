@@ -1,8 +1,9 @@
+import { keyedUniform, isValidRngKeyPart } from './prng';
 import { QI_V2, qiV2Array } from './qiV2Config';
 import { getQiCultivationBonusBp } from './qiConfig';
 import { emptyQiIncome, postQiWork, qiWorkFor, type QiIncome } from './qiEconomy';
 import { DECAY, getLegacyRealmConfig, INJURY, TIME } from './config';
-import { getCultivationLayer } from './cultivationCurve';
+import { getCultivationLayer, getCultivationPeriodCapPoints } from './cultivationCurve';
 import {
   CULTIVATION_ROUND_MS, CULTIVATION_WORK_DENOMINATOR, legacyCultivationAmount,
   parseCultivationAmount, splitCultivationFraction, validCultivationRealm,
@@ -13,6 +14,25 @@ import { CULTIVATION_MICROS_PER_POINT } from './precision';
 import { clonePlayerState } from './state';
 import { getOriginCultivationMultiplier } from './stats';
 import type { PlayerState } from '../types/player';
+
+export type CultivationRandomSeed = { keyLow: number; keyHigh: number };
+// Public local-only simulation key. Online settlement explicitly supplies a server-private key.
+const LOCAL_CULTIVATION_SEED: CultivationRandomSeed = {keyLow: 0x3a97bc12, keyHigh: 0x65d18ef0};
+export function cultivationVarianceBounds(baseMicro: string, enabled = true) {
+  const { minBasisPoints, maxBasisPoints } = QI_V2.cultivationVariance;
+  return { minMicro: (BigInt(baseMicro) * BigInt(enabled ? minBasisPoints : 10000) / 10000n).toString(),
+    maxMicro: (BigInt(baseMicro) * BigInt(enabled ? maxBasisPoints : 10000) / 10000n).toString() };
+}
+function roundFactor(state: PlayerState, seed: CultivationRandomSeed) {
+  if (!state.qiV2) return 10000n;
+  const v = state.cultivationV3!;
+  const round = v.randomRound ?? 0;
+  if (!Number.isSafeInteger(round) || round < 0 || round >= Number.MAX_SAFE_INTEGER) throw new Error('Invalid cultivation round');
+  const { minBasisPoints, maxBasisPoints } = QI_V2.cultivationVariance;
+  const roll = keyedUniform(seed.keyLow, seed.keyHigh, round % 0x100000000);
+  v.randomRound = round + 1;
+  return BigInt(minBasisPoints + Math.floor(roll * (maxBasisPoints - minBasisPoints + 1)));
+}
 
 const MICRO = BigInt(CULTIVATION_MICROS_PER_POINT);
 const AGE_MS_PER_YEAR = TIME.realSecondsPerGameYear * 1000;
@@ -26,6 +46,22 @@ export function getV3RateMicro(state: PlayerState, basePoints: string): bigint {
   const injury = state.injury.active && cultivationAgeMs(state.age) < cultivationAgeMs(state.injury.healAtAge);
   const decaying = cultivationAgeMs(state.age) >= cultivationAgeMs(state.lifespan.base + state.lifespan.bonusYears);
   return rateWithPenalty(state, basePoints, penaltyEighths(injury, decaying));
+}
+
+/** The UI reads the same exact rates as settlement; no duplicate gain formulas in React. */
+export function getCultivationRateSources(state: PlayerState) {
+  const base = getCultivationLayer(state.realm, state.cultivationRulesVersion).basePerRoundPoints;
+  const raw = BigInt(base) * MICRO;
+  const boosted = rateWithPenalty(state, base, 8n);
+  const injured = state.injury.active && cultivationAgeMs(state.age) < cultivationAgeMs(state.injury.healAtAge);
+  const afterInjury = rateWithPenalty(state, base, penaltyEighths(injured, false));
+  const effective = getV3RateMicro(state, base);
+  return [
+    { id: 'base', name: '基础修炼', micro: raw.toString() },
+    { id: 'array', name: '聚灵阵加成', micro: (boosted - raw).toString() },
+    ...(injured ? [{ id: 'injury', name: '重伤减益', micro: (afterInjury - boosted).toString() }] : []),
+    ...(effective !== afterInjury ? [{ id: 'decay', name: '寿元衰朽', micro: (effective - afterInjury).toString() }] : []),
+  ];
 }
 
 function rateWithPenalty(state: PlayerState, basePoints: string, penalty: bigint) {
@@ -165,6 +201,7 @@ export function debitCultivationV3(state: PlayerState, amount: bigint, loss = fa
 
 /** Only layers within the current major realm can be traversed with one action. */
 export function advanceCultivationLayersV3(state: PlayerState): number {
+  if (state.tribulation?.version === 1) return 0;
   let count = 0;
   while (true) {
     const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
@@ -180,12 +217,12 @@ export function advanceCultivationLayersV3(state: PlayerState): number {
   }
 }
 
-function awardWork(state: PlayerState, work: bigint): void {
+function awardWork(state: PlayerState, work: bigint, factor = 10000n): void {
   const v3 = state.cultivationV3!;
   const denominator = BigInt(v3.remainder.denominator);
   const { integer, remainder } = splitCultivationFraction(
-    work * denominator + BigInt(v3.remainder.numerator) * CULTIVATION_WORK_DENOMINATOR,
-    CULTIVATION_WORK_DENOMINATOR * denominator,
+    work * denominator * factor + BigInt(v3.remainder.numerator) * CULTIVATION_WORK_DENOMINATOR * 10000n,
+    CULTIVATION_WORK_DENOMINATOR * denominator * 10000n,
   );
   v3.remainder = remainder;
   v3.ledger.naturalMicro = (BigInt(v3.ledger.naturalMicro) + integer).toString();
@@ -216,7 +253,7 @@ function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
   income.produced += produced;
 }
 
-function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome): number {
+function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome, seed: CultivationRandomSeed): number {
   const v3 = state.cultivationV3!;
   let layers = 0;
   while (remainingMs > 0) {
@@ -234,15 +271,15 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
         if (qi) qi.roundWork = Number(qiWork);
         continue;
       }
-      awardWork(state, work);
+      awardWork(state, work, roundFactor(state, seed));
       if (qi) postQiWork(state, qiWork, income);
       if (state.qiV2) postQiV2(state,1,income);
       v3.phaseMs = 0;
       v3.work = '0';
     } else {
-      let rounds = BigInt(Math.floor(remainingMs / CULTIVATION_ROUND_MS));
+      let rounds = state.qiV2 ? 1n : BigInt(Math.floor(remainingMs / CULTIVATION_ROUND_MS));
       const roundWork = integrateCultivationRate(rateMicro, CULTIVATION_ROUND_MS);
-      if (!step.manual && step.nextCostPoints !== null) {
+      if (!state.tribulation && !step.manual && step.nextCostPoints !== null) {
         const target = cultivationCostMicro(step.nextCostPoints) - parseCultivationAmount(state.realm.cultivationMicro);
         const carryDenominator = BigInt(v3.remainder.denominator);
         const missingWork = (target * carryDenominator - BigInt(v3.remainder.numerator)) *
@@ -251,22 +288,31 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
         const untilPromotion = missingWork <= 0n ? 1n : (missingWork + oneRound - 1n) / oneRound;
         if (untilPromotion < rounds) rounds = untilPromotion;
       }
-      awardWork(state, roundWork * rounds);
+      awardWork(state, roundWork * rounds, roundFactor(state, seed));
       const elapsed = Number(rounds) * CULTIVATION_ROUND_MS;
       if (qi) postQiWork(state, qiWorkFor(state, elapsed, decaying), income);
       if (state.qiV2) postQiV2(state,Number(rounds),income);
       remainingMs -= elapsed;
     }
     layers += advanceCultivationLayersV3(state);
+    const storageCap = cultivationCostMicro(getCultivationPeriodCapPoints(state));
+    const overflow = parseCultivationAmount(state.realm.cultivationMicro) - storageCap;
+    if (overflow >= 0n) {
+      if (overflow > 0n) debitCultivationV3(state, overflow, true);
+      // Fractional work beyond a full store cannot be reclaimed after breakthrough.
+      v3.remainder = { numerator: '0', denominator: '1' };
+    }
   }
   return layers;
 }
 
-export function advanceCultivationV3(state: PlayerState, elapsedMs: number) {
+export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed = LOCAL_CULTIVATION_SEED) {
+  if (!isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh)) throw new Error("Invalid cultivation seed");
   if (state.numericVersion !== 3 || !state.cultivationV3 ||
       !Number.isSafeInteger(elapsedMs) || elapsedMs < 0)
     throw new Error('Invalid cultivation v3 interval');
   const next = clonePlayerState(state);
+  if (next.tribulation) next.tribulation.weaknessRemainingMs = Math.max(0, next.tribulation.weaknessRemainingMs - elapsedMs);
   const start = cultivationAgeMs(state.age);
   const end = start + elapsedMs;
   if (!Number.isSafeInteger(end)) throw new Error('Cultivation age exceeds safe range');
@@ -278,7 +324,7 @@ export function advanceCultivationV3(state: PlayerState, elapsedMs: number) {
   for (let j = 1; j < cuts.length; j++) {
     const from = cuts[j - 1];
     layersAdvanced += completeSegment(next, cuts[j] - from,
-      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome);
+      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome, seed);
   }
   next.age = end / AGE_MS_PER_YEAR;
   const healedInjury = state.injury.active && end >= heal;
@@ -286,6 +332,10 @@ export function advanceCultivationV3(state: PlayerState, elapsedMs: number) {
   const previous = state.cultivationV3.ledger;
   const current = next.cultivationV3!.ledger;
   return { next, layersAdvanced, healedInjury, qiIncome, isDecaying: end >= cap,
-    gained: (BigInt(current.naturalMicro) - BigInt(previous.naturalMicro)).toString(),
+    gained: (() => {
+      const admitted = BigInt(current.naturalMicro) - BigInt(previous.naturalMicro)
+        - (BigInt(current.lostMicro) - BigInt(previous.lostMicro));
+      return (admitted > 0n ? admitted : 0n).toString();
+    })(),
     spent: (BigInt(current.spentMicro) - BigInt(previous.spentMicro)).toString() };
 }

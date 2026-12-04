@@ -2,8 +2,8 @@ import { REALMS, getGongfaPayment, meetsGongfaRealm, type PlayerState, type Real
 import { useGameStore } from '../../stores/gameStore';
 import { RealmLabel } from '../game/RealmGrade';
 
-const numbers = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 });
-export const gongfaNumber = (value: number) => numbers.format(value);
+export { formatGameNumber as gongfaNumber } from '../../utils/formatNumber';
+import { formatGameNumber as gongfaNumber } from '../../utils/formatNumber';
 
 function BalanceRow({ label, current, required, onward, action }: {
   label: string; current: number; required: number; onward?: string; action?: () => void;

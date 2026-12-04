@@ -41,7 +41,7 @@
     ]
   },
   "events": {
-    "layerUp": "修为精进，晋入第{layer}层。",
+    "layerUp": "修为精进，晋入{layer}。",
     "periodUp": "{period}已成，修行更进一步。",
     "realmUp": "破境功成，踏入{realm}之境。",
     "injured": "经脉受创，气息紊乱，需静养调息。",

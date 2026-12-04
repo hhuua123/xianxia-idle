@@ -117,6 +117,8 @@ export function pathGuide(player: PlayerState): PathGuide {
   if (pending > 0) return { icon: 'encounter', text: `有 ${pending} 桩机缘待你抉择`, tone: 'ready' };
   const status = getBreakthroughStatus(player);
   const tutorial = getCultivationTutorial(player);
+  if (status.reason === 'tribulation_weakness')
+    return {icon:'guide',text:'天劫余威未散，静养后再叩天关',tone:'warning'};
   if (status.ready && status.kind === 'realm-tribulation')
     return { icon: 'guide', text: '修为圆满，可择机渡劫', tone: 'ready' };
   if (status.ready)

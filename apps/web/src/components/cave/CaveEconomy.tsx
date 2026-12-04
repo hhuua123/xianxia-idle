@@ -1,9 +1,9 @@
 import { useState, type Ref } from 'react';
 import {
-  CAVE_FACILITIES, getCavePayroll, getCaveV2Forecast, getFacilityUpgradePlan, getServantRecruitPlan,
+  QI_V2, CAVE_FACILITIES, getCavePayroll, getCaveV2Forecast, getFacilityUpgradePlan, getServantRecruitPlan,
   resourceUnits, type CaveFacilityId, type PlayerState,
 } from '@xianxia/shared';
-import { GameNumber, ScrollModal, SealButton } from '../game';
+import { GameNumber, JadeProgressBar, ScrollModal, SealButton } from '../game';
 import { CAVE_RESOURCE_NAMES, ServantStepper } from './CaveDispatchModal';
 import { useEconomyRoundTiming } from '../linggen/useEconomyRoundTiming';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
@@ -26,17 +26,15 @@ export function caveEtaText(eta: ReturnType<typeof getCaveV2Forecast>['eta']) {
 export function CaveEconomyPayroll({player}: {player:PlayerState}) {
   const {gross,wages,canPay} = getCavePayroll(player);
   const round = useEconomyRoundTiming();
-  const last = player.qiV2?.lastPayroll;
-  const summary = useGameStore(s=>s.lastSummary);
-  return <div className="cave-economy-payroll">
-    <div data-balance={gross>wages?'surplus':gross<wages?'deficit':'even'}>
-      <span>灵粮（耗｜产，每10秒）</span>
+  return <div className="cave-economy-payroll" data-payable={canPay}>
+    <div data-balance={gross>wages?'surplus':gross<wages?'deficit':'even'} title="每轮消耗｜每轮产出">
+      <span>灵粮消耗：</span>
       <strong><GameNumber value={wages}/>｜<GameNumber value={gross}/></strong>
-      <b>{gross>wages?'有余':gross<wages?'入不敷出':'持平'}</b>
     </div>
-    <div><span>生产倒计时</span><strong>{Math.ceil(round.caveMs/1000)} 秒</strong></div>
-    <small>{!canPay ? '本轮粮饷不足，非灵田停产，下一轮自动重试' : last && !last.paid ? '粮饷已备齐，下轮恢复生产' : '本轮可生产'}
-      {summary?.caveRounds ? ` · 上次结算付薪 ${summary.cavePaidRounds}/${summary.caveRounds} 轮` : ''}</small>
+    <JadeProgressBar className="cave-payroll-countdown"
+      ratio={round.caveMs / QI_V2.cave.roundMs}
+      valueTitle={canPay ? '洞府生产倒计时' : '灵粮不足，非灵田暂停生产'}
+      trackText={`00:${String(Math.ceil(round.caveMs/1000)).padStart(2,'0')}`}/>
   </div>;
 }
 

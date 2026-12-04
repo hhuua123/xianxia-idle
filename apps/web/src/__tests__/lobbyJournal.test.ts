@@ -1,3 +1,4 @@
+import { realmLayerText } from '../lib/realmPresentation';
 import { describe, expect, it } from 'vitest';
 import { create } from 'zustand';
 import { createInitialPlayerState, ENCOUNTERS, type PlayerState } from '@xianxia/shared';
@@ -19,7 +20,7 @@ describe('修行日志事件', () => {
     const texts = journalEvents(prev, next).map((l) => l.text);
     expect(texts).toEqual([
       '闭关3个月，出关时山色依旧。',
-      `修为精进，晋入第${next.realm.layer}层。`,
+      `修为精进，晋入${realmLayerText(next.realm.layer)}。`,
       '经脉受创，气息紊乱，需静养调息。',
       '灵根已明，天机初窥。',
     ]);

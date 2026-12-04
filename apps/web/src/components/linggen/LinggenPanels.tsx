@@ -1,3 +1,4 @@
+import { formatRealmNode } from '../../lib/realmPresentation';
 import {
   getFacilityConfig, getSpiritRootUpgradePlan, QI_ECONOMY, CULTIVATION_CURVE_V12, getRealmConfig, SPIRIT_ELEMENTS,
   type CaveFacilityId, type ElementId, type PlayerState,
@@ -125,7 +126,7 @@ export function ArrayPanel({player,busy,onUpgrade,onSource}: {
       const tier = QI_ECONOMY.cultivationBonusMilestones.find(row => row.bonusBp > a.bonusBp);
       const node = tier && CULTIVATION_CURVE_V12[tier.minGlobalLayerIndex];
       const realm = node && getRealmConfig(node.realmId);
-      return tier && node && realm ? `下一档 +${tier.bonusBp / 100}% 需阵 ${tier.arrayLevel} 重、${realm.name}${realm.periodNames[node.periodIndex] ?? ''}${node.layer} 层` : '修为加成已达川国上限';
+      return tier && node && realm ? `下一档 +${tier.bonusBp / 100}% 需阵 ${tier.arrayLevel} 重、${formatRealmNode(node)}` : '修为加成已达川国上限';
     })()}</p>}
     {a.next && <>
       <div className="lg-array-table">

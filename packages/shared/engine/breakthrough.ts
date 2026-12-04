@@ -1,35 +1,13 @@
 import { normalizePets } from './petState';
+import { getTribulationPlan, attemptManualTribulation } from './tribulation';
 import { meetsGrowthRealm } from './growthState';
 import { CRAFTING_CONFIG } from './craftingConfig';
 /**
- * 破境引擎（breakthrough）：分层突破三类规则（GDD §2.3）。
- *
- * 1. 小层（1–10 层）：由 tickEngine 自动无损晋升，不在本文件；
- * 2. 中阶段（前→中→后→巅峰→圆满）：手动破境，100% 成功；
- * 3. 大境界（锻体→练气→筑基→金丹→元婴）：高仪式渡劫，
- *    基础成功率 + 破境丹加成 + 历劫悟道保底（每次失败永久 +10%，上限 3 次）；
- *    失败扣除 25%–30% 当前修为并进入重伤状态（修炼效率减半）。
- *
- * 另含延寿丹服用校验：仅可服用同境界品阶，每个大境界限服 3 次。
- *
- * ## 随机契约（复审整改 R1）
- *
- * 渡劫结果由**服务端权威随机值 authoritativeRoll** 决定：
- * - 由同步服务在服务端边界生成（CSPRNG 或私有密钥 + 操作序号经
- *   keyedUniform 派生），持久化于 action_logs 供重放校验；
- * - 严禁采信客户端 payload 携带的随机值——引擎无法辨别值的来源，
- *   防作弊由「值只能在服务端产生」的同步协议保证；
- * - 渡劫路径必须显式携带合法 roll（有限实数 ∈ [0, 1)），
- *   缺失或非法一律拒绝受理，严禁静默回退零值导致必定成功。
- *
- * ## 精度契约
- *
- * 修为判定统一使用整数微修为（见 engine/precision.ts）：
- * 满层判定 `cultivationMicro >= expPerLayerMicro`、渡劫失败扣除
- * `Math.floor(剩余修为点数) × 微单位刻度`，无任何散落 epsilon。
- *
- * 红线：无副作用、无 Math.random；校验不通过时原样返回入参引用
- * （nextState === state）。
+ * Manual teaching / tribulation entry points.
+ * tribulation.version=1 routes all formal layers, periods and realms through
+ * the workbook-backed whole-encounter engine. Unversioned snapshots retain the
+ * historical rules solely for historical cutover settlement and regression.
+ * Inputs are immutable; RNG is explicit and supplied by the server boundary.
  */
 
 import {
@@ -52,6 +30,7 @@ export type BreakthroughKind = 'mid-stage' | 'realm-instant' | 'realm-tribulatio
 
 export type BreakthroughNotReadyReason =
   | 'cultivation_not_full' // 修为未满（未到末层或未积满）
+  | 'tribulation_weakness'
   | 'terminal_realm'; // 元婴初期圆满为版本终点，无下一境界
 
 export interface BreakthroughStatus {
@@ -62,6 +41,11 @@ export interface BreakthroughStatus {
 
 /** 判定当前是否可手动破境及类型（供 UI 点亮破境按钮） */
 export function getBreakthroughStatus(state: PlayerState): BreakthroughStatus {
+  const plan = getTribulationPlan(state);
+  if (plan) {
+    if (plan.weaknessRemainingMs > 0) return {ready:false,kind:'realm-tribulation',reason:'tribulation_weakness'};
+    return {ready:plan.ready,kind:'realm-tribulation',...(!plan.ready ? {reason:'cultivation_not_full' as const} : {})};
+  }
   if (state.numericVersion === 3) {
     const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
     if (step.nextCostPoints === null) return { ready: false, kind: 'none', reason: 'terminal_realm' };
@@ -183,6 +167,8 @@ export interface TribulationOptions {
 
 export interface RealmBreakthroughDetail {
   kind: 'realm-instant' | 'realm-tribulation';
+  gate?: 'layer' | 'period' | 'realm';
+  thunderCount?: number;
   success: boolean;
   /** 渡劫总成功率；realm-instant 为 null（必定成功） */
   successRate: number | null;
@@ -209,6 +195,7 @@ export function attemptRealmBreakthrough(
   state: PlayerState,
   options?: TribulationOptions,
 ): BreakthroughActionResult {
+  if (getTribulationPlan(state)) return attemptManualTribulation(state, options);
   // —— 1. 状态判定 ——
   const status = getBreakthroughStatus(state);
   if (

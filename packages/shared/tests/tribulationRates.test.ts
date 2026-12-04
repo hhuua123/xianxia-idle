@@ -1,0 +1,89 @@
+import { describe,expect,it } from 'vitest';
+import * as g from '../index';
+const make = (realmId:g.RealmId='qi',periodIndex=0,layer=1) => {
+  const p=g.enableManualTribulation(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),1),1));
+  p.realm={realmId,periodIndex,layer,cultivationMicro:'0'};
+  p.lifespan.base=g.getRealmConfig(realmId).baseLifespan;
+  const step=g.getCultivationLayer(p.realm,2);
+  p.realm.cultivationMicro=(BigInt(step.nextCostPoints ?? '100')*BigInt(g.CULTIVATION_MICROS_PER_POINT)*2n).toString();
+  p.cultivationV3!.ledger.openingMicro=p.realm.cultivationMicro;
+  return p;
+};
+const rates=[['qi',[95,94,93],[80,79],70],['foundation',[90,88,86],[75,73],60],
+  ['jindan',[79,76,73,70,67],[65,62,59,56],48],['yuanying',[63,59,55,51,47],[52,48,44,40],32]] as const;
+describe('XLSX whole-encounter probabilities and manual gates',()=>{
+ for(const [realm,layers,periods,major] of rates) for(let period=0;period<layers.length;period++) for(let layer=1;layer<=10;layer++) {
+  it(`${realm}:${period}:${layer} uses source-period probability and exactly one next node`,()=>{
+   const p=make(realm,period,layer),plan=g.getTribulationPlan(p);
+   if(realm==='yuanying' && period===4 && layer===10) {
+    expect(plan).toBeNull();expect(g.getBreakthroughStatus(p).reason).toBe('terminal_realm');return;
+   }
+   const percent=layer<10?layers[period]:period<layers.length-1?periods[period]:major;
+   expect(plan?.baseRate).toBe(percent/100);
+   expect(plan?.thunderCount).toBe(layer<10?3:period<layers.length-1?6:9);
+   const frozen=structuredClone(p);
+   const success=g.attemptRealmBreakthrough(p,{authoritativeRoll:percent/100-0.000001});
+   expect(success.ok).toBe(true);expect(success.detail).toMatchObject({success:true,successRate:percent/100});
+   expect(success.nextState.realm).toMatchObject(plan!.target);
+   expect(BigInt(success.nextState.realm.cultivationMicro)).toBe(BigInt(p.realm.cultivationMicro)-BigInt(plan!.costMicro));
+   const fail=g.attemptRealmBreakthrough(p,{authoritativeRoll:percent/100});
+   expect(fail.detail).toMatchObject({success:false});
+   expect(fail.nextState.realm).toMatchObject({realmId:realm,periodIndex:period,layer});
+   expect(BigInt(fail.nextState.realm.cultivationMicro)).toBe(BigInt(p.realm.cultivationMicro)-BigInt(plan!.costMicro)/5n);
+   expect(fail.nextState.tribulation?.weaknessRemainingMs).toBe(600000);
+   expect(fail.nextState.injury.active).toBe(false);
+   expect(p).toEqual(frozen);
+   expect(g.validPlayerSaveState(success.nextState)).toBe(true);
+   expect(g.validPlayerSaveState(fail.nextState)).toBe(true);
+  });
+ }
+ it('formal layers never auto-advance, keep accruing to period cap; long/split settlement agrees',()=>{
+  const p=make();const before=structuredClone(p);
+  const one=g.applyCultivationTime(p,86400000).nextState;
+  let split=p;for(let i=0;i<24;i++) split=g.applyCultivationTime(split,3600000).nextState;
+  expect(one.realm).toEqual(split.realm);expect(one.cultivationV3).toEqual(split.cultivationV3);
+  expect(one.realm).toMatchObject({realmId:'qi',periodIndex:0,layer:1});
+  expect(one.realm.cultivationMicro).toBe((BigInt(g.getCultivationPeriodCapPoints(p))*BigInt(g.CULTIVATION_MICROS_PER_POINT)).toString());
+  expect(BigInt(one.cultivationV3!.ledger.lostMicro)).toBeGreaterThan(0n);
+  expect(p).toEqual(before);
+ });
+ it('cooldown survives JSON reload, cannot be bypassed by either action, expires exactly at 600000ms',()=>{
+  const p=g.attemptRealmBreakthrough(make(),{authoritativeRoll:0.999}).nextState;
+  const reload=JSON.parse(JSON.stringify(p));expect(g.validPlayerSaveState(reload)).toBe(true);
+  const early=g.applyCultivationTime(reload,599999).nextState;
+  expect(early.tribulation?.weaknessRemainingMs).toBe(1);
+  expect(g.attemptRealmBreakthrough(early,{authoritativeRoll:0})).toMatchObject({ok:false,nextState:early,reason:'tribulation_weakness'});
+  expect(g.attemptMidStageBreakthrough(early).ok).toBe(false);
+  const ready=g.applyCultivationTime(early,1).nextState;
+  expect(g.attemptRealmBreakthrough(ready,{authoritativeRoll:0}).detail).toMatchObject({success:true});
+  expect(g.applyCultivationTime(reload,172800000).nextState.tribulation?.weaknessRemainingMs).toBe(0);
+ });
+ it('exact fifth of required amount, not wallet; old period action/pills/invalid random cannot bypass',()=>{
+  for(const layer of [1,10]) {
+   const p=make('qi',0,layer);const copy=structuredClone(p);
+   expect(g.attemptMidStageBreakthrough(p).ok).toBe(false);
+   for(const roll of [undefined,NaN,-1,1,Infinity]) expect(g.attemptRealmBreakthrough(p,roll===undefined?undefined:{authoritativeRoll:roll}).ok).toBe(false);
+   expect(g.attemptRealmBreakthrough(p,{authoritativeRoll:0,pillId:'foundation_pill'}).ok).toBe(false);
+   expect(p).toEqual(copy);
+  }
+ });
+ it('migration is idempotent and preserves inventory, current progress, injury and all assets',()=>{
+  const modern=make();delete modern.tribulation;modern.injury={active:true,healAtAge:18};
+  const original=structuredClone(modern);const next=g.enableManualTribulation(modern);
+  const {tribulation,...rest}=next;expect(rest).toEqual(original);expect(g.enableManualTribulation(next)).toBe(next);
+  expect(g.validPlayerSaveState({...next,tribulation:{version:1,weaknessRemainingMs:-1}})).toBe(false);
+  expect(g.validPlayerSaveState({...next,tribulation:{version:1,weaknessRemainingMs:600001}})).toBe(false);
+ });
+ it('four tutorial confirmations stay guaranteed and pill-free, root test remains required and free once',()=>{
+  let p=make('mortal');expect(g.attemptRealmBreakthrough(p).reason).toBe('spirit_roots_untested');
+  p=g.testSpiritRoots(p,1,2).nextState;expect(g.testSpiritRoots(p,1,2).ok).toBe(false);
+  for(let i=0;i<4;i++) {
+   const cost=BigInt(g.getCultivationLayer(p.realm,2).nextCostPoints!)*BigInt(g.CULTIVATION_MICROS_PER_POINT);
+   p.realm.cultivationMicro=cost.toString();p.cultivationV3!.ledger.openingMicro=(cost+BigInt(p.cultivationV3!.ledger.spentMicro)).toString();
+   expect(g.getTribulationPlan(p)).toBeNull();
+   const r=g.getBreakthroughStatus(p).kind==='mid-stage'?g.attemptMidStageBreakthrough(p):g.attemptRealmBreakthrough(p);
+   expect(r.ok).toBe(true);p=r.nextState;expect(p.realm.layer).toBe(1);
+  }
+  expect(p.realm).toMatchObject({realmId:'qi',periodIndex:0,layer:1});
+ });
+});

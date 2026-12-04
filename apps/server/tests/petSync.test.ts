@@ -6,7 +6,7 @@ import { MemoryLock, MemoryStorage } from './memory';
 const epoch = 1_800_000_000_000;
 const request = (baseVersion: number, ...actions: g.ClientAction[]) => ({
   baseVersion, actions, clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION,
-  clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, clientNumericVersion: 3,
+  clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, clientTribulationRulesVersion: 1, clientNumericVersion: 3,
 });
 async function setup() {
   const record = initialSave(epoch);

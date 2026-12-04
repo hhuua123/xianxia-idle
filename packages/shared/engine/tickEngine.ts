@@ -1,3 +1,4 @@
+import { cultivationVarianceBounds, type CultivationRandomSeed } from './cultivationV3';
 import { settleCaveV2 } from './caveV2';
 import { migrateQiEconomyV2 } from './qiV2';
 import { normalizePets } from './petState';
@@ -347,11 +348,11 @@ export function getCultivationPerRound(state: PlayerState): number {
 const ECONOMY_WINDOW_MS = TIME.maxOfflineSeconds * 1000;
 
 /** V3 time is complete; only the first external window earns non-cultivation resources. */
-export function applyCultivationTime(state: PlayerState, elapsedMs: number, eligibleMs?: number): TickResult {
-  return applyV3Time(state, elapsedMs, eligibleMs, true);
+export function applyCultivationTime(state: PlayerState, elapsedMs: number, eligibleMs?: number, seed?: CultivationRandomSeed): TickResult {
+  return applyV3Time(state, elapsedMs, eligibleMs, true, seed);
 }
 
-function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number | undefined, settleDuty: boolean): TickResult {
+function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number | undefined, settleDuty: boolean, seed?: CultivationRandomSeed): TickResult {
   const rawWindow = eligibleMs ?? elapsedMs;
   if (!Number.isSafeInteger(elapsedMs) || elapsedMs < 0 ||
       !Number.isSafeInteger(rawWindow) || rawWindow < 0 || rawWindow > elapsedMs)
@@ -359,7 +360,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const pending = state.cultivationV3?.nonCultivationPendingMs ?? 0;
   const windowMs = Math.min(rawWindow, ECONOMY_WINDOW_MS - pending);
   const economySeconds = Math.floor((windowMs + pending) / 1000);
-  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent, qiIncome } = advanceCultivationV3(state, elapsedMs);
+  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent, qiIncome } = advanceCultivationV3(state, elapsedMs, seed);
 
   // During the eligible interval the age axis is still the interval's start, not the long-offline endpoint.
   const economyStart = cultivationAgeMs(state.age) - pending;
@@ -574,6 +575,8 @@ export function getCultivationProgress(state: PlayerState) {
       ? state.realm.periodIndex < cfg.periodNames.length - 1 ? 'period' as const
         : cfg.nextRealmId ? 'realm' as const : null
       : null,
+    perRoundRange: cultivationVarianceBounds((v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
+      : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(), !!state.qiV2),
     basePerRoundPoints: v3 ? layer.basePerRoundPoints : String(cfg.cultivationPerRound),
     effectivePerRoundMicro: (v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
       : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(),
@@ -588,11 +591,12 @@ export function getCultivationProgress(state: PlayerState) {
 export function settleQiV2Cutover(
   state: PlayerState, elapsedMs: number, cutover: RulesCutover,
   historical?: { numeric?: RulesCutover; rules?: RulesCutover; qi?: RulesCutover; pendingMs: number },
+  seed?: CultivationRandomSeed,
 ): TickResult {
   const {prefixMs,effectiveAt}=cutover;
   if (!Number.isSafeInteger(prefixMs) || prefixMs < 0 || prefixMs > elapsedMs)
     throw new Error('Invalid Qi V2 interval');
-  if (state.qiV2) return applyCultivationTime(state,elapsedMs);
+  if (state.qiV2) return applyCultivationTime(state,elapsedMs,undefined,seed);
   const budget = ECONOMY_WINDOW_MS - (state.cultivationV3?.nonCultivationPendingMs ?? historical?.pendingMs ?? 0);
   const covered = Math.min(budget,prefixMs);
   const first = historical?.qi && !state.qiEconomyRulesVersion
@@ -602,7 +606,7 @@ export function settleQiV2Cutover(
           historical.numeric.effectiveAt,historical.rules,false)
       : settleV3RulesWindow(state,prefixMs,covered,historical?.rules);
   const migrated = migrateQiEconomyV2(first.nextState,effectiveAt);
-  const second = applyV3Time(migrated,elapsedMs-prefixMs,Math.min(elapsedMs-prefixMs,budget-covered),false);
+  const second = applyV3Time(migrated,elapsedMs-prefixMs,Math.min(elapsedMs-prefixMs,budget-covered),false,seed);
   const result = combineV3Time(first,second,elapsedMs);
   const dutyTime = historical?.qi && !state.qiEconomyRulesVersion
     ? second.summary.nonCultivationElapsedMs! : result.summary.nonCultivationElapsedMs!;

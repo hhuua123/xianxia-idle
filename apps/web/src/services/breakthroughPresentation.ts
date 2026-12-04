@@ -34,7 +34,8 @@ export function announceBreakthrough(
     !major &&
     !(
       before.realm.realmId === after.realm.realmId &&
-      after.realm.periodIndex > before.realm.periodIndex
+      (after.realm.periodIndex > before.realm.periodIndex ||
+        (after.realm.periodIndex === before.realm.periodIndex && after.realm.layer > before.realm.layer))
     )
   )
     return;

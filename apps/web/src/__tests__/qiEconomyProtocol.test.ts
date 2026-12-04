@@ -25,7 +25,7 @@ it('archives an active account’s old Qi intent before sending an empty sync, i
     },
     removeItem:key=>{memory.delete(key);},
   }, async (input,init) => {
-    const capabilities = {attributeRulesVersion:ATTRIBUTE_RULES_VERSION,skillSystemVersion:SKILL_SYSTEM_VERSION,
+    const capabilities = {tribulationRulesVersion:1,attributeRulesVersion:ATTRIBUTE_RULES_VERSION,skillSystemVersion:SKILL_SYSTEM_VERSION,
       qiEconomyCapability:1,qiEconomyRulesVersion:1,qiSyncProtocol:QI_SYNC_PROTOCOL};
     if (String(input).endsWith('/health')) return Response.json(capabilities);
     posted.push(JSON.parse(String(init?.body)));

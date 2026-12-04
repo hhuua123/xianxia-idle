@@ -13,6 +13,7 @@ export * from './engine/state';
 export * from './engine/playerSave';
 export * from './engine/tickEngine';
 export * from './engine/breakthrough';
+export * from './engine/tribulation';
 export * from './engine/spiritRoot';
 export * from './engine/cave';
 export { SHARED_VERSION } from './version';
@@ -68,7 +69,7 @@ export * from './engine/numeric';
 
 export * from './engine/cultivationMoney';
 export * from './engine/cultivationCurve';
-export { migrateCultivationV3, migrateCultivationRulesV2 } from './engine/cultivationV3';
+export { migrateCultivationV3, migrateCultivationRulesV2, getCultivationRateSources } from './engine/cultivationV3';
 
 export * from './engine/realmGrade';
 

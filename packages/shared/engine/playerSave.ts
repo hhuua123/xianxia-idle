@@ -1,3 +1,4 @@
+import tribulationRates from '../config/tribulationRates.json';
 import { normalizePets, validPetSave } from './petState';
 import { validQiEconomyState } from './qiEconomy';
 import { getCaveServantTotal } from './qiV2';
@@ -53,6 +54,9 @@ function validSavedCultivation(state: PlayerState) {
 export function validPlayerSaveState(state: PlayerState): boolean {
   try {
     if (!validPetSave(state)) return false;
+    if (state.tribulation !== undefined && (!record(state.tribulation) || state.numericVersion !== 3 ||
+        state.tribulation.version !== 1 || !integer(state.tribulation.weaknessRemainingMs) ||
+        state.tribulation.weaknessRemainingMs > tribulationRates.weaknessMs)) return false;
     const { lifespan, injury, spiritRoots, encounter, cultivationBuff } = state;
     if (
       !validSavedResources(state.resources) ||

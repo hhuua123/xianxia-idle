@@ -110,3 +110,11 @@ export function getCultivationLayer(realm: CultivationRealm, rules: 1 | 2 = 1): 
     manual: endOfRealm && config.nextRealmId ? 'realm' : !row && endOfPeriod && !endOfRealm ? 'period' : null,
   };
 }
+
+/** Storage is ten times the last-layer transition cost of the current period. */
+export function getCultivationPeriodCapPoints(state: CultivationProfileState): string {
+  const tutorial = getCultivationTutorial(state);
+  const config = getLegacyRealmConfig(state.realm.realmId);
+  const finalLayer = getCultivationLayer({ ...state.realm, layer: config.layersPerPeriod }, state.cultivationRulesVersion);
+  return (BigInt(tutorial?.nextCostPoints ?? finalLayer.migrationReferenceCostPoints) * 10n).toString();
+}

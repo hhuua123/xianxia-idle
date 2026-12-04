@@ -1,3 +1,4 @@
+import { getTribulationPlan } from '@xianxia/shared';
 import { RealmLabel } from './RealmGrade';
 import { AttributeNumber } from './AttributeNumber';
 import { useEffect, useRef, useState } from 'react';
@@ -27,14 +28,9 @@ import { GameBackButton } from './GameBackButton';
 import { formatRealmNode } from '../../lib/realmPresentation';
 import { TribulationBackdrop } from './TribulationBackdrop';
 import { exactCultivationMicro, formatCultivationMicro } from '../../lib/cultivationPresentation';
+import { TRIBULATION_VERSES } from './tribulationRitual';
+import { useTribulationSequence, type TribulationPhase } from './useTribulationSequence';
 import './tribulation.css';
-
-export const TRIBULATION_BEATS = [820, 1640, 2500];
-const STORY = [
-  '浓云压境，灵息归于一脉。',
-  '天雷落下，护身法阵摇动。',
-  '雷声渐远，静候道种回响。',
-];
 
 export type TribulationResult = BreakthroughPresentation | TribulationFailure;
 interface Ceremony {
@@ -120,6 +116,7 @@ function Success({ event }: { event: BreakthroughPresentation }) {
 }
 
 function Failure({ result }: { result: TribulationFailure }) {
+  const plan = getTribulationPlan(result.after);
   const gained = result.after.breakthroughFailCount <= TRIBULATION.maxFailBonusStacks;
   const remaining = result.after.realm.cultivationMicro;
   return (
@@ -142,9 +139,9 @@ function Failure({ result }: { result: TribulationFailure }) {
           </strong>
         </p>
       )}
-      <p className="tribulation-note">已陷入重伤，静养期间修炼速度减半。</p>
+      <p className="tribulation-note">{plan ? "气息虚弱，静养10分钟后可再次渡劫。" : "已陷入重伤，静养期间修炼速度减半。"}</p>
       <p className="tribulation-pity">
-        {gained
+        {plan && plan.gate !== "realm" ? "守住道心，调息后再叩天关。" : gained
           ? `历劫悟道：下次渡劫基础成功率永久 +${fmtPercent(TRIBULATION.failBonusPerFail)}`
           : `历劫悟道已圆满，下次渡劫保留 +${fmtPercent(TRIBULATION.failBonusPerFail * TRIBULATION.maxFailBonusStacks)} 保底。`}
       </p>
@@ -154,22 +151,20 @@ function Failure({ result }: { result: TribulationFailure }) {
 
 export function BreakthroughCelebrationOverlay() {
   const [ceremony, setCeremony] = useState<Ceremony | null>(null);
-  const [beat, setBeat] = useState(0);
-  const [delayed, setDelayed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const active = ceremony !== null;
   const process = ceremony?.process === true;
+  const thunderCount = (ceremony?.before && getTribulationPlan(ceremony.before)?.thunderCount) ?? 3;
+  const { beat, verseIndex, phase, sequenceComplete, delayed } = useTribulationSequence(process, thunderCount, ceremony?.run);
   const result =
-    ceremony && (!process || beat === STORY.length) ? ceremony.result : undefined;
+    ceremony && (!process || sequenceComplete) ? ceremony.result : undefined;
   const failure = result && 'lostCultivationMicro' in result ? result : undefined;
   const success = result && 'major' in result ? result : undefined;
-  const canReturn = process && beat === STORY.length && (!!ceremony?.unresolved || delayed);
+  const canReturn = process && sequenceComplete && (!!ceremony?.unresolved || delayed);
   const close = () => setCeremony(null);
 
   useEffect(() => {
     const start = (e: Event) => {
-      setBeat(0);
-      setDelayed(false);
       setCeremony(current => ({ process: true, before: (e as CustomEvent<{ before?: BreakthroughPresentation['before'] }>).detail?.before, run: (current?.run ?? 0) + 1 }));
     };
     const receive = (e: Event) => {
@@ -198,16 +193,6 @@ export function BreakthroughCelebrationOverlay() {
     if (active && !node?.open) node?.showModal();
     if (!active && node?.open) node.close();
   }, [active]);
-  useEffect(() => {
-    if (!process) return;
-    const timers = TRIBULATION_BEATS.map((ms, i) => setTimeout(() => setBeat(i + 1), ms));
-    const waiting = setTimeout(() => setDelayed(true), 12000);
-    return () => {
-      timers.forEach(clearTimeout);
-      clearTimeout(waiting);
-    };
-  }, [process, ceremony?.run]);
-
   const mode = success ? 'success' : failure ? 'fail' : 'process';
   const label = success
     ? success.major
@@ -226,7 +211,7 @@ export function BreakthroughCelebrationOverlay() {
         if (result || canReturn) close();
       }}
     >
-      {active && <TribulationSceneContent result={result} beat={beat} before={ceremony.before}
+      {active && <TribulationSceneContent result={result} beat={beat} verseIndex={verseIndex} phase={phase} before={ceremony.before}
         unresolved={ceremony.unresolved} canReturn={canReturn} onClose={close} />}
 
     </dialog>,
@@ -234,14 +219,18 @@ export function BreakthroughCelebrationOverlay() {
   );
 }
 
-export function TribulationSceneContent({ result, beat, before, unresolved, canReturn, onClose }: {
-  result?: TribulationResult; beat: number; before?: BreakthroughPresentation['before'];
+export function TribulationSceneContent({ result, beat, verseIndex, phase, before, unresolved, canReturn, onClose }: {
+  result?: TribulationResult; beat: number; verseIndex: number; phase: TribulationPhase; before?: BreakthroughPresentation['before'];
   unresolved?: string; canReturn: boolean; onClose: () => void;
 }) {
   const failure = result && 'lostCultivationMicro' in result ? result : undefined;
   const success = result && 'major' in result ? result : undefined;
   const mode = success ? 'success' : failure ? 'fail' : 'process';
   const from = before && getRealmConfig(before.realm.realmId);
+  const plan = before && getTribulationPlan(before);
+  const thunderCount = plan?.thunderCount ?? 3;
+  const verse = TRIBULATION_VERSES[verseIndex];
+  const waiting = phase === 'waiting';
   return <>
     <TribulationBackdrop mode={mode} beat={beat} />
     <article className="tribulation-content" key={mode}>
@@ -250,18 +239,27 @@ export function TribulationSceneContent({ result, beat, before, unresolved, canR
       {result ? <SealButton variant="jade" autoFocus onClick={onClose}>
         {failure ? '静心疗伤' : '稳固道心'}
       </SealButton> : <>
-        <span className="tribulation-process-kicker">叩问天门</span>
-        <h1>{beat < 3 ? '天雷将至' : '静候天道'}</h1>
+        <span className="tribulation-process-kicker">{thunderCount === 3 ? '三雷炼身' : thunderCount === 6 ? '六雷炼神' : '九雷问道'}</span>
         {before && from && <p className="tribulation-process-path">{formatRealmNode(before.realm)}
-          {from.nextRealmId && <> <span>→</span> {getRealmConfig(from.nextRealmId).name}</>}
+          {plan ? <> <span>→</span> {formatRealmNode(plan.target)}</> : from.nextRealmId && <> <span>→</span> {getRealmConfig(from.nextRealmId).name}</>}
         </p>}
+        <section className="tribulation-verse" key={verseIndex} aria-live="polite" aria-atomic="true" data-phase={phase}>
+          <div className="tribulation-verse-caption">
+            <span>第{verse.ordinal}道</span><span>{verse.theme}</span>
+          </div>
+          <h1>{verse.name}</h1>
+          <p className="tribulation-lore">{verse.lore}</p>
+          <div className="tribulation-breath" aria-hidden="true"><i /></div>
+        </section>
         <div className="tribulation-marks" aria-label={`已承受 ${beat} 道天雷`}>
-          {['一', '二', '三'].map((n,i) => <span key={n} className={i < beat ? 'is-lit' : ''}>
-            <b>雷</b><small>{n}</small>
+          {TRIBULATION_VERSES.slice(0,thunderCount).map((v,i) => <span key={v.name}
+            title={`第${v.ordinal}道 · ${v.name}`} aria-label={`第${v.ordinal}道 ${v.name}${i < beat ? '，已承受' : '，未至'}`}
+            className={`${i < beat ? 'is-lit' : ''} ${!waiting && i === verseIndex ? 'is-current' : ''}`}>
+            <b>{v.ordinal}</b>
           </span>)}
         </div>
-        <p className="tribulation-broadcast" role="status"><span key={beat}>
-          {STORY[beat] ?? (unresolved || '静候天道回执。')}
+        <p className="tribulation-broadcast" role="status"><span key={`${verseIndex}-${phase}`}>
+          {waiting ? (unresolved || '静候天道回执。') : phase === 'gathering' ? '凝神守一，静迎此雷。' : '雷意入身，抱元守心。'}
         </span></p>
         {canReturn && <GameBackButton onClick={onClose} />}
       </>}

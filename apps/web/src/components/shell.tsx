@@ -1,3 +1,4 @@
+import { formatRealmNode } from '../lib/realmPresentation';
 import { CycleHud } from './events/WorldPanels';
 import { useGameStore } from '../stores/gameStore';
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
@@ -7,13 +8,7 @@ import { JadeProgressBar, SealButton, GameNumber } from './game';
 import { RealmLabel } from './game/RealmGrade';
 import { Icon } from './ui';
 export function realmDisplayName(state: Pick<PlayerState, 'realm' | 'cultivationRulesVersion'>): string {
-  const realm = getRealmConfig(state.realm.realmId),
-    period = realm.periodNames[state.realm.periodIndex] ?? '';
-  return state.realm.realmId === 'mortal'
-    ? realm.name
-    : state.cultivationRulesVersion === 2 && realm.id === 'body'
-      ? `${realm.name}·${period}`
-      : `${realm.name}·${period} 第 ${state.realm.layer} 层`;
+  return formatRealmNode(state.realm);
 }
 export function StatusBar() {
   const player = useGameStore((s) => s.player),

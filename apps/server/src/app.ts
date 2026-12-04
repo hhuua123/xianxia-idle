@@ -74,7 +74,7 @@ export async function buildApp(options: {
   app.get('/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
     const qiV2 = await service.qiV2Due(now());
-    return { status: 'ok', qiV2Capability:2, qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
+    return { status: 'ok', tribulationRulesVersion:1, qiV2Capability:2, qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
       ...(qiV2 ? {qiEconomyRulesVersion:2} : await service.qiRulesDue(now()) ? {qiEconomyRulesVersion:QI_ECONOMY_RULES_VERSION} : {}), attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
   });
   for (const mode of ['register', 'login'] as const)

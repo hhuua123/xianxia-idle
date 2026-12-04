@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "source": "tribulation_rates_v1.xlsx",
+  "failureLoss": {
+    "numerator": 1,
+    "denominator": 5
+  },
+  "weaknessMs": 600000,
+  "thunderCounts": {
+    "layer": 3,
+    "period": 6,
+    "realm": 9
+  },
+  "realms": {
+    "qi": {
+      "layerPercent": [
+        95,
+        94,
+        93
+      ],
+      "periodPercent": [
+        80,
+        79
+      ],
+      "realmPercent": 70
+    },
+    "foundation": {
+      "layerPercent": [
+        90,
+        88,
+        86
+      ],
+      "periodPercent": [
+        75,
+        73
+      ],
+      "realmPercent": 60
+    },
+    "jindan": {
+      "layerPercent": [
+        79,
+        76,
+        73,
+        70,
+        67
+      ],
+      "periodPercent": [
+        65,
+        62,
+        59,
+        56
+      ],
+      "realmPercent": 48
+    },
+    "yuanying": {
+      "layerPercent": [
+        63,
+        59,
+        55,
+        51,
+        47
+      ],
+      "periodPercent": [
+        52,
+        48,
+        44,
+        40
+      ],
+      "realmPercent": 32
+    }
+  },
+  "reserved": {
+    "huashen": {
+      "layerPercent": [
+        42,
+        36,
+        29,
+        22,
+        15
+      ],
+      "periodPercent": [
+        33,
+        27,
+        21,
+        14
+      ],
+      "realmPercent": 10
+    },
+    "lianxu": {
+      "layerPercent": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "periodPercent": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "realmPercent": 10
+    },
+    "heti": {
+      "layerPercent": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "periodPercent": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "realmPercent": 10
+    },
+    "dacheng": {
+      "layerPercent": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "periodPercent": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "realmPercent": 10
+    },
+    "dujie": {
+      "layerPercent": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "periodPercent": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "realmPercent": null
+    }
+  }
+}

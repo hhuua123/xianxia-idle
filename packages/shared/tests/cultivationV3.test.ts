@@ -154,7 +154,7 @@ describe('exact round and settlement', () => {
     expect(BigInt(success.nextState.realm.cultivationMicro)).toBeGreaterThan(0n);
     const terminal = applyCultivationTime(at(159, balance), 5000).nextState;
     expect(getCultivationIndex(terminal.realm)).toBe(159);
-    expect(terminal.realm.cultivationMicro).toBe(points(10000020631n));
+    expect(terminal.realm.cultivationMicro).toBe(points(1265806590n));
     expect(getBreakthroughStatus(terminal).reason).toBe('terminal_realm');
     expect(cultivationFailureLoss(576000000n, 57600000n, 1n, 4n)).toBe(14400000n);
   });

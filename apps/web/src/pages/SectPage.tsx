@@ -681,7 +681,7 @@ function SectTask({
           <h3>晋升{rank.name}</h3>
           <ul className="sect-service-rules">
             <li>
-              境界 · <RealmLabel realmId={rank.realmId}>{realm.name} · {realm.periodNames[rank.periodIndex]}</RealmLabel>{' '}
+              境界 · <RealmLabel realmId={rank.realmId}>{realm.name}{realm.periodNames[rank.periodIndex]}</RealmLabel>{' '}
               <SealBadge
                 variant={
                   realmMeets(player, rank.realmId, rank.periodIndex) ? 'jade' : 'ink'

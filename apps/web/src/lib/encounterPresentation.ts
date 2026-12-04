@@ -43,7 +43,7 @@ export function formatEncounterReceipt(detail: EncounterReceipt) {
     `${resourceNames[key as ResourceId]} +${formatGameNumber(resourceUnits(amount))}`,
   );
   for (const [key, amount] of Object.entries(detail.resourcesLostMicro ?? {}))
-    if (amount) gains.push(`${resourceNames[key as ResourceId]}仓满，损失 ${resourceUnits(amount).toLocaleString('zh-CN', {maximumFractionDigits:8})}`);
+    if (amount) gains.push(`${resourceNames[key as ResourceId]}仓满，损失 ${Math.floor(resourceUnits(amount)).toLocaleString('zh-CN')}`);
   if (detail.cultivationGainedMicro)
     gains.push(`修为 +${formatGameNumber(detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT)}`);
   if (detail.buff)

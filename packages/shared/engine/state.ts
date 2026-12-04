@@ -375,6 +375,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     },
     lifespan: { ...state.lifespan },
     injury: { ...state.injury },
+    ...(state.tribulation ? {tribulation:{...state.tribulation}} : {}),
     pillsUsedByRealm: { ...state.pillsUsedByRealm },
     spiritRoots: {
       ...state.spiritRoots,

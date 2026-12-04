@@ -92,7 +92,7 @@ describe('V1.2 production engine', () => {
     expect(getCultivationIndex(applyCultivationTime(before.nextState, 1).nextState.realm)).toBe(1);
     const offline = applyCultivationTime(start, 36 * HOUR);
     expect(getCultivationIndex(offline.nextState.realm)).toBe(29);
-    expect(offline.nextState.realm.cultivationMicro).toBe(points(2110248));
+    expect(offline.nextState.realm.cultivationMicro).toBe(points(1370880));
     expect(offline.nextState.cultivationV3?.ledger.spentMicro).toBe(points(1333766));
     expect(offline.summary.nonCultivationElapsedMs).toBe(24 * HOUR);
   });
@@ -140,7 +140,7 @@ describe('V1.2 production engine', () => {
     player = testSpiritRoots(player, 1, 2).nextState;
     player = applyCultivationTime(player, 60*60_000).nextState;
     const body = attemptRealmBreakthrough(player).nextState;
-    expect(body.realm).toEqual({realmId:'body',periodIndex:0,layer:1,cultivationMicro:points(14160)});
+    expect(body.realm).toEqual({realmId:'body',periodIndex:0,layer:1,cultivationMicro:points(2160)});
     expect(attemptMidStageBreakthrough(body).nextState.realm.periodIndex).toBe(1);
     const invalid: PlayerState = {...body, realm:{...body.realm,layer:2}};
     expect(validNumericState(invalid)).toBe(false);

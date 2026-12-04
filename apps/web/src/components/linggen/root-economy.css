@@ -114,16 +114,16 @@
 .re-qi-read { position:relative; }
 .re-qi-read .re-income {
   position:absolute; z-index:2; top:-3px; left:-4px; max-width:calc(100% + 4px);
-  padding:2px 9px; border:1px solid var(--lg-line); border-radius:999px;
-  background:var(--lg-panel); box-shadow:0 3px 10px rgb(0 0 0 / .08);
-  color:var(--lg-muted); font-size:12px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  padding:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none;
+  color:var(--lg-jade); font-size:16px; font-weight:600; line-height:22px; white-space:nowrap;
   pointer-events:none; animation:re-income-float 2.8s ease-out forwards;
 }
 @keyframes re-income-float {
   from { opacity:0; transform:translateY(6px); }
   12% { opacity:1; transform:none; }
-  70% { opacity:1; transform:none; }
-  to { opacity:0; transform:translateY(-10px); }
+  50% { opacity:.85; transform:translateY(-12px); }
+  to { opacity:0; transform:translateY(-30px); }
 }
 @keyframes re-income-fade { from,to { opacity:0; } 12%,70% { opacity:1; } }
 .re-pool b { color:var(--lg-jade); }
@@ -340,3 +340,6 @@
   .re-footer { min-height:26px; font-size:12px; }
   .re-footer>span { display:none; }
 }
+
+.re-qi-read .re-income { background: transparent; border: 0; padding: 0; box-shadow: none; }
+@media (prefers-reduced-motion:reduce) { .re-qi-read .re-income { animation-name:re-income-fade; } }

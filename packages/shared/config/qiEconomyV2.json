@@ -1,6 +1,7 @@
 {
   "version": "qi-economy-v2",
-  "array": { "maxLevel": 220, "capacityBase": 150, "growth": 106, "growthDenominator": 100, "costGrowth": 10887, "costDenominator": 10000, "materialBase": { "iron": 50, "wood": 40, "herb": 80 }, "poolUnlock": 88, "maxRootUses": 345 },
+  "cultivationVariance": { "minBasisPoints": 10000, "maxBasisPoints": 11000 },
+  "array": { "productionMultiplier": 3, "maxLevel": 220, "capacityBase": 150, "growth": 106, "growthDenominator": 100, "costGrowth": 10887, "costDenominator": 10000, "materialBase": { "iron": 50, "wood": 40, "herb": 80 }, "poolUnlock": 88, "maxRootUses": 345 },
   "futureRealmCaps": { "huashen": 100, "lianxu": 140, "heti": 180, "dachengEarly": 200, "dachengMiddle": 220 },
   "exchange": { "healing_pill": { "price": 57600, "daily": 3 }, "insight_pill": { "price": 172800, "daily": 1 } },
   "cave": {

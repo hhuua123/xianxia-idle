@@ -32,7 +32,7 @@ describe('新版灵气与洞府合同', () => {
     ];
     for (const [level,cap,rate,uses,iron,wood,herb] of expected) {
       const row = qiV2Array(level);
-      expect([row.capacity,row.perRound,row.rootUses]).toEqual([cap,rate,uses]);
+      expect([row.capacity,row.perRound,row.rootUses]).toEqual([cap,rate * 3,uses]);
       expect(row.upgradeCost).toEqual(iron === undefined ? null : {iron,wood,herb});
     }
     expect(QI_V2_ARRAY.every((row,i)=>!i || row.capacity>QI_V2_ARRAY[i-1].capacity &&
@@ -57,12 +57,12 @@ describe('新版灵气与洞府合同', () => {
     expect(validPlayerSaveState(p)).toBe(true);
     const almost = applyCultivationTime(p,4999).nextState;
     expect(almost.spiritQi).toBe(0);
-    expect(applyCultivationTime(almost,1).nextState.spiritQi).toBe(1);
+    expect(applyCultivationTime(almost,1).nextState.spiritQi).toBe(3);
     expect(applyCultivationTime(p,9999).nextState.resources.food).toBe(0);
     expect(applyCultivationTime(p,10000).nextState.resources.food).toBe(micros(35));
-    const full = applyCultivationTime(p,750000).nextState;
+    const full = applyCultivationTime(p,250000).nextState;
     expect([full.spiritQi,full.qiV2?.lost]).toEqual([150,'0']);
-    expect(applyCultivationTime(full,5000).nextState.qiV2?.lost).toBe('1');
+    expect(applyCultivationTime(full,5000).nextState.qiV2?.lost).toBe('3');
   });
 
   it('开局第23轮备齐升阵，缺粮自动续产且ETA使用实际付薪轮', () => {
@@ -126,18 +126,18 @@ describe('新版灵气与洞府合同', () => {
   it('独立储池、整轮溢出、跨日与满包原子兑换', () => {
     const prior = future(87);
     prior.spiritQi=qiV2Array(87).capacity;
-    expect(applyCultivationTime(prior,5000).summary.qiIncome).toEqual({base:0,reserve:0,lost:151,produced:151});
+    expect(applyCultivationTime(prior,5000).summary.qiIncome).toEqual({base:0,reserve:0,lost:453,produced:453});
     const p = future(88);
     p.spiritQi=23859;
     const after=applyCultivationTime(p,5000);
-    expect(after.summary.qiIncome).toEqual({base:3,reserve:157,lost:0,produced:160});
+    expect(after.summary.qiIncome).toEqual({base:3,reserve:477,lost:0,produced:480});
     const batch=applyCultivationTime(after.nextState,3600000).nextState;
-    expect(batch.qiV2?.pool).toBe('115357');
+    expect(batch.qiV2?.pool).toBe('346077');
     let online=after.nextState;
     for(let k=0;k<720;k++) online=applyCultivationTime(online,5000).nextState;
     expect(online.qiV2?.pool).toBe(batch.qiV2?.pool);
     const long=applyCultivationTime(batch,90000000);
-    expect(long.summary.qiIncome?.produced).toBe(2880000);
+    expect(long.summary.qiIncome?.produced).toBe(8640000);
     expect(long.summary.caveRounds).toBe(8640);
     expect(withdrawQiEconomy(batch,'pool','qi',1).nextState).toBe(batch);
     batch.qiV2!.pool='900000';

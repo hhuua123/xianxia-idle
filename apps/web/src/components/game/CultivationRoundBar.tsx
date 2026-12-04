@@ -1,10 +1,11 @@
+import { InfoPopover } from './InfoPopover';
 import { fmtInt } from '../../lib/format';
 import { formatGameNumber } from '../../utils/formatNumber';
 import { useState, type CSSProperties } from 'react';
 import {
   getCultivationPerRound,
   getCultivationProgress,
-  getQiCultivationBonusBp,
+  getCultivationRateSources,
   getCultivationStorageCap,
   CULTIVATION_ROUND_MS,
   TIME,
@@ -28,16 +29,17 @@ function Round({ player }: { player: PlayerState }) {
         {
           '--round-duration': `${TIME.cultivationRoundSeconds}s`,
           '--round-delay': `-${start}s`,
-          '--round-static-width': `${(capped ? 1 : player.cultivationRoundProgressSec / TIME.cultivationRoundSeconds) * 100}%`,
+          '--round-static-width': `${(capped ? 1 : 1 - player.cultivationRoundProgressSec / TIME.cultivationRoundSeconds) * 100}%`,
         } as CSSProperties
       }
     >
       <JadeProgressBar
-        label={capped ? '修为已蓄满' : `修炼中 · ${TIME.cultivationRoundSeconds}秒一轮`}
+        label={capped ? '修为已蓄满' : '修炼效率'}
+        trackText={`00:${String(Math.ceil(TIME.cultivationRoundSeconds - player.cultivationRoundProgressSec)).padStart(2, '0')}`}
         valueText={`+${formatGameNumber(rate)} / 轮`}
         valueTitle={`+${fmtInt(rate)} / 轮`}
         ratio={
-          capped ? 1 : player.cultivationRoundProgressSec / TIME.cultivationRoundSeconds
+          capped ? 1 : 1 - player.cultivationRoundProgressSec / TIME.cultivationRoundSeconds
         }
       />
     </div>
@@ -46,21 +48,26 @@ function Round({ player }: { player: PlayerState }) {
 export function CultivationRoundBar({ player }: { player: PlayerState }) {
   if (player.numericVersion === 3) {
     const progress = getCultivationProgress(player);
-    const base = cultivationPointsToMicro(progress.basePerRoundPoints);
     const effective = progress.effectivePerRoundMicro;
-    const arrayBonus = getQiCultivationBonusBp(player);
+
     return (
       <div className="cultivation-round-progress is-precise">
+
         <JadeProgressBar
-          label={`修炼中 · ${CULTIVATION_ROUND_MS / 1000}秒一轮`}
-          valueText={`有效 +${formatCultivationMicro(effective)} / 轮`}
+          labelPrefix={<InfoPopover label="修为来源详情">
+          <b>每轮修为来源</b>
+          {getCultivationRateSources(player).map(source => <span key={source.id}>
+            {source.name}：{BigInt(source.micro) >= 0n ? '+' : '−'}{formatCultivationMicro((BigInt(source.micro) < 0n ? -BigInt(source.micro) : BigInt(source.micro)).toString())}
+          </span>)}
+          <span>每轮浮动：100%–110%</span>
+          <strong>总计：{formatCultivationMicro(progress.perRoundRange.minMicro)}–{formatCultivationMicro(progress.perRoundRange.maxMicro)}</strong>
+        </InfoPopover>}
+          label={`修炼效率：${formatCultivationMicro(progress.perRoundRange.minMicro)}–${formatCultivationMicro(progress.perRoundRange.maxMicro)}`}
+          trackText={`00:${String(Math.ceil((CULTIVATION_ROUND_MS - progress.phaseMs) / 1000)).padStart(2, '0')}`}
           valueTitle={`当前有效产率 +${exactCultivationMicro(effective)} / 轮`}
-          ratio={progress.phaseMs / CULTIVATION_ROUND_MS}
+          ratio={1 - progress.phaseMs / CULTIVATION_ROUND_MS}
         />
-        <p className="cultivation-base-rate" title={`基础产率 +${exactCultivationMicro(base)} / 轮`}>
-          基础 +{formatCultivationMicro(base)} / 轮
-          {player.qiEconomyRulesVersion && <> · 聚灵阵 +{arrayBonus / 100}%（+{formatCultivationMicro((BigInt(base) * BigInt(arrayBonus) / 10000n).toString())} / 轮）</>}
-        </p>
+
       </div>
     );
   }

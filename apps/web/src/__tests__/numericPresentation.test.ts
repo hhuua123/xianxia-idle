@@ -28,10 +28,10 @@ afterEach(() => vi.restoreAllMocks());
 it('修为显示与提示保留大整数和微修为余额', () => {
   const points = '9007199254740993';
   const amount = (BigInt(cultivationPointsToMicro(points)) + 1n).toString();
-  expect(formatCultivationMicro(amount)).toBe('9,007.19兆');
+  expect(formatCultivationMicro(amount)).toBe('9,007,199,254,740,993');
   expect(exactCultivationMicro(amount)).toBe('9,007,199,254,740,993 点 + 1 微修为');
-  expect(formatCultivationMicro('1')).toBe('0.00001');
-  expect(formatCultivationMicro('873600')).toBe('15.16666');
+  expect(formatCultivationMicro('1')).toBe('0');
+  expect(formatCultivationMicro('873600')).toBe('15');
 });
 it('旧schema7修为比例迁移一次；读写和刷新保留未完成轮，未知数值版本拒绝', () => {
   const legacy = preIdentityLocalPlayer();

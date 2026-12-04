@@ -45,7 +45,7 @@ async function main() {
         'content-type':'application/json',authorization:'Bearer '+token},
         body:JSON.stringify({baseVersion:current.version,actions:[action],qiRequestId:requestId,
           clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,
-          clientNumericVersion:3,clientCultivationRulesVersion:2,clientQiEconomyRulesVersion:1})});
+          clientTribulationRulesVersion: 1, clientNumericVersion:3,clientCultivationRulesVersion:2,clientQiEconomyRulesVersion:1})});
       const lost = await send();
       assert.equal(lost.status,200,await lost.clone().text());
       // Discard the successful body and recover from the original version and request ID.

@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
 import * as g from '@xianxia/shared';
 import { buildApp } from '../src/app';
-import { initialSave, SyncService } from '../src/services/sync';
+import { initialSave, SyncService, privateCultivationSeed } from '../src/services/sync';
 import { MemoryLock, MemoryStorage } from './memory';
 
 const start = 1800000000000;
 const request = (baseVersion:number,actions:g.ClientAction[]=[],qiRequestId?:string) => ({
   baseVersion,actions,qiRequestId,clientQiV2:2,clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,
-  clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientNumericVersion:3,clientCultivationRulesVersion:2,
+  clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientTribulationRulesVersion: 1, clientNumericVersion:3,clientCultivationRulesVersion:2,
 });
 it('HTTP新号在旧开关缺省时直接领新版配置，旧客户端同步零写入',async()=>{
   const db=new MemoryStorage();
@@ -28,7 +28,7 @@ it('HTTP新号在旧开关缺省时直接领新版配置，旧客户端同步零
     now+=4999;
     expect((await send(request(1))).json().state.spiritQi).toBe(0);
     now++;
-    expect((await send(request(2))).json().state.spiritQi).toBe(1);
+    expect((await send(request(2))).json().state.spiritQi).toBe(3);
   } finally { await app.close(); }
 });
 it('第二切点只迁移一次，新招募CAS及同ID历史回执只扣一次',async()=>{
@@ -64,4 +64,23 @@ it('第二切点只迁移一次，新招募CAS及同ID历史回执只扣一次',
   expect(replay.body.state.qiV2?.recruited).toBe(1);
   expect(db.qiV2Backups.size).toBe(1);
   expect(db.logs).toHaveLength(1);
+});
+
+it('server-private cultivation stream matches authoritative gains and stale retries cannot award again',async()=>{
+ const db=new MemoryStorage(); let now=start+10000;
+ const srv=new SyncService(db,new MemoryLock(),()=>now,{effectiveAt:start-30000,rulesEffectiveAt:start-20000,qiEffectiveAt:start-10000,qiV2EffectiveAt:start});
+ const save=initialSave(start,start-30000,start-20000,start-10000,start);
+ save.state.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'0'};
+ save.state.lifespan.base=130;
+ const user=(await db.createUser('variance','fixture',save))!;
+ const expected=g.applyCultivationTime(save.state,10000,undefined,privateCultivationSeed(save.rngSeed));
+ const response=await srv.sync(user.id,request(1));
+ expect(response.status).toBe(200);
+ expect(response.body.state.realm).toEqual(expected.nextState.realm);
+ expect(response.body.state.cultivationV3!.randomRound).toBe(2);
+ expect(JSON.stringify(response.body)).not.toContain(save.rngSeed);
+ expect(JSON.stringify(response.body)).not.toContain('keyLow');
+ const committed=await db.getSave(user.id);
+ expect((await srv.sync(user.id,request(1))).status).toBe(409);
+ expect(await db.getSave(user.id)).toEqual(committed);
 });

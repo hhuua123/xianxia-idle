@@ -142,10 +142,10 @@ h2,
 }
 @keyframes cultivation-round-fill {
   from {
-    width: 0;
+    width: 100%;
   }
   to {
-    width: 100%;
+    width: 0;
   }
 }
 @media (max-width: 1023px) {

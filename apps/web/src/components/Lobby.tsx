@@ -1,3 +1,4 @@
+import { InfoPopover } from './game/InfoPopover';
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 import { formatGameNumber } from '../utils/formatNumber';
 import { useState, useSyncExternalStore, type CSSProperties, type Ref } from 'react';
@@ -5,9 +6,8 @@ import {
   TITLES,
   SECT_RANKS,
   getSectConfig,
-  getCultivationStorageCap,
+  getCultivationPeriodCapPoints,
   getCultivationProgress,
-  getCultivationTutorial,
   resourceUnits,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type TabId } from '../stores/gameStore';
@@ -123,21 +123,6 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
     cap = player.lifespan.base + player.lifespan.bonusYears;
   const cultivation = getCultivationProgress(player);
   const balance = cultivation.balanceMicro;
-  const modern = player.numericVersion === 3;
-  const threshold = modern
-    ? cultivation.nextCostMicro
-    : getCultivationStorageCap(player).toString();
-  let cultivationHint: string | undefined;
-  if (modern) {
-    cultivationHint = getCultivationTutorial(player) ? '余额 / 本阶段晋升所需' : '余额 / 本层晋升所需';
-    if (threshold === null) cultivationHint = '已至川国之巅 · 修为继续积存';
-    else if (!getCultivationTutorial(player) && cultivation.manual === 'realm' && cultivation.ready)
-      cultivationHint = '大境界待突破 · 修为继续积存';
-  } else if (threshold !== null && BigInt(balance) * 10n >= 9n * BigInt(threshold)) {
-    cultivationHint = BigInt(balance) >= BigInt(threshold)
-      ? '修为已蓄满，请尽快破境'
-      : '修为将蓄满，请尽快破境';
-  }
   const stones = resourceUnits(player.resources.spiritStone);
   const lifespan = formatLifespan(player.age, cap);
   const guide = pathGuide(player);
@@ -172,7 +157,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
           <img className="lifespan-incense-censer" src="/assets/lobby/lifespan_censer.png" alt="" />
         </span>
       ),
-      value: lifespan.text,
+      value: `${Math.max(0, Math.floor(cap - player.age))} 岁`,
       tooltip: lifespan.exact,
       warn: lifespanRemainingRatio(player.age, cap) < 0.15,
     },
@@ -180,11 +165,8 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
       id: 'cultivation',
       name: '修为',
       icon: <img src="/assets/ui/stat_cultivation.png" alt="" />,
-      tooltip: threshold === null ? exactCultivationMicro(balance)
-        : `${exactCultivationMicro(balance)} / ${exactCultivationMicro(threshold)}`,
-      value: threshold === null ? formatCultivationMicro(balance)
-        : `${formatCultivationMicro(balance)} / ${formatCultivationMicro(threshold)}`,
-      hint: cultivationHint,
+      tooltip: exactCultivationMicro(balance),
+      value: formatCultivationMicro(balance),
     },
   ];
   const navigate = (id: TabId) => {
@@ -248,9 +230,21 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
           >
             {stat.icon}
             <div>
-              <span>{stat.name}</span>
+              <span className="lobby-stat-label"><span>{stat.name}</span>
+                {stat.id === 'lifespan' && <InfoPopover label="寿元详情">
+                  <b>寿元详情</b><span>年龄：{Math.floor(player.age)} 岁</span>
+                  <span>基础寿元：{fmtInt(player.lifespan.base)} 岁</span>
+                  <span>延寿增益：{fmtInt(player.lifespan.bonusYears)} 岁</span>
+                  <span>寿元上限：{fmtInt(cap)} 岁</span>
+                  <span>剩余寿元：{Math.max(0, Math.floor(cap - player.age))} 岁</span>
+                </InfoPopover>}
+                {stat.id === 'cultivation' && <InfoPopover label="修为详情">
+                  <b>修为详情</b><span>已积累：{formatCultivationMicro(balance)}</span>
+                  {cultivation.nextCostMicro && <span>本层晋升所需：{formatCultivationMicro(cultivation.nextCostMicro)}</span>}
+                  <span>储量上限：{BigInt(getCultivationPeriodCapPoints(player)).toLocaleString('zh-CN')}</span>
+                  <span>达到突破需求后继续积攒，超出储量上限的修为散失。</span>
+                </InfoPopover>}</span>
               <strong>{stat.value}</strong>
-              {'hint' in stat && stat.hint && <small>{stat.hint}</small>}
             </div>
           </div>
         ))}

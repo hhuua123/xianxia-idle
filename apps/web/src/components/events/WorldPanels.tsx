@@ -311,7 +311,7 @@ export function PortalPanel() {
           <li key={r.id}>
             <span>
               {r.id === 'realm'
-                ? <RealmLabel realmId={c.requiredRealm}>{getRealmConfig(c.requiredRealm).name} · {getRealmConfig(c.requiredRealm).periodNames[c.requiredPeriod]}</RealmLabel>
+                ? <RealmLabel realmId={c.requiredRealm}>{getRealmConfig(c.requiredRealm).name}{getRealmConfig(c.requiredRealm).periodNames[c.requiredPeriod]}</RealmLabel>
                 : r.id === 'token'
                   ? <ItemName itemId={c.tokenItemId} />
                   : r.label}

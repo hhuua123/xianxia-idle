@@ -24,7 +24,7 @@ export const QI_V2_ARRAY = deepFreeze(Array.from({ length: QI_V2.array.maxLevel 
   return {
     level: i + 1,
     capacity: scale(capacityBase, growth, growthDenominator, i),
-    perRound: scale(1, growth, growthDenominator, i),
+    perRound: scale(1, growth, growthDenominator, i) * QI_V2.array.productionMultiplier,
     rootUses: 1 + Math.floor((maxRootUses - 1) * i / (QI_V2.array.maxLevel - 1)),
     upgradeCost: i + 1 < QI_V2.array.maxLevel ? { iron: cost(materialBase.iron), wood: cost(materialBase.wood), herb: cost(materialBase.herb) } : null,
   };
