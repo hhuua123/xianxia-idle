@@ -69,7 +69,7 @@ for (const count of [1, 3])
         expect(rect.y + rect.height).toBeLessThanOrEqual(viewport.height);
         // Include actual content boxes: a narrow parent can conceal overflowing text.
         const protectedElements = page.locator(
-          '.lobby-stat, .lobby-stat img, .lobby-stat strong, .lobby-stat small, .lobby-identity, .lobby-resource, .lobby-journal, .scene-controls, .lobby-plaque, .lobby-token',
+          '.lobby-stat, .lobby-stat img, .lobby-stat strong, .lobby-stat small, .lobby-identity, .lobby-resource, .lobby-journal, .scene-controls, .lobby-prop, .lobby-token',
         );
         for (const element of await protectedElements.all()) {
           const other = (await element.boundingBox())!;
@@ -85,7 +85,7 @@ for (const count of [1, 3])
         }
         for (const stat of await page.locator('.lobby-stat').all()) {
           const statRect = (await stat.boundingBox())!;
-          for (const action of await page.locator('.lobby-plaque, .scene-controls').all()) {
+          for (const action of await page.locator('.lobby-prop, .scene-controls').all()) {
             const actionRect = (await action.boundingBox())!;
             const w = Math.max(
               0,

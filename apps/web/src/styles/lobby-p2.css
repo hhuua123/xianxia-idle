@@ -1,0 +1,330 @@
+/*
+ * Lobby P2: one full-bleed painted stage.
+ * The stage keeps the art's aspect ratio, covers the viewport and is anchored to the bottom, so the
+ * terrace never crops away; extra height is lost from the empty sky. Everything that must sit on the
+ * painting (figure, props) is placed in stage fractions through --stage-w / --stage-h.
+ */
+:root {
+  --stage-w: max(100vw, calc(100svh * 1.5));
+  --stage-h: calc(var(--stage-w) / 1.5);
+}
+@media (orientation: portrait) {
+  :root {
+    --stage-w: max(100vw, calc(100svh * 2 / 3));
+    --stage-h: calc(var(--stage-w) * 1.5);
+  }
+}
+
+/* The header must stay above the full-bleed stage. */
+.lobby-system {
+  position: relative;
+  z-index: 5;
+}
+.lobby-scene,
+.lobby-props {
+  position: fixed;
+  left: calc(50vw - var(--stage-w) / 2);
+  bottom: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  pointer-events: none;
+}
+.lobby-scene {
+  z-index: 0;
+  background: var(--bg-canvas);
+}
+.lobby-scene-layer {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  animation: scene-fade 2.4s ease both;
+}
+.lobby-scene-layer[data-phase='dawn'] { background-image: url('/assets/lobby/scene_dawn.webp'); }
+.lobby-scene-layer[data-phase='day'] { background-image: url('/assets/lobby/scene_day.webp'); }
+.lobby-scene-layer[data-phase='dusk'] { background-image: url('/assets/lobby/scene_dusk.webp'); }
+.lobby-scene-layer[data-phase='night'] { background-image: url('/assets/lobby/scene_night.webp'); }
+@media (orientation: portrait) {
+  .lobby-scene-layer[data-phase='dawn'] { background-image: url('/assets/lobby/scene_dawn_portrait.webp'); }
+  .lobby-scene-layer[data-phase='day'] { background-image: url('/assets/lobby/scene_day_portrait.webp'); }
+  .lobby-scene-layer[data-phase='dusk'] { background-image: url('/assets/lobby/scene_dusk_portrait.webp'); }
+  .lobby-scene-layer[data-phase='night'] { background-image: url('/assets/lobby/scene_night_portrait.webp'); }
+}
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Entry props on the painting ---------- */
+.lobby-props {
+  z-index: 1;
+}
+.lobby-prop {
+  --x: var(--lx);
+  --y: var(--ly);
+  --w: var(--lw);
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  width: calc(var(--w) * 100%);
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.lobby-prop > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+.lobby-prop > span {
+  margin-top: 4px;
+  padding: 1px 10px 2px 12px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-canvas) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 40%, transparent);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.lobby-prop:hover > img,
+.lobby-prop:focus-visible > img {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent-gold) 55%, transparent));
+}
+.lobby-prop:hover > span,
+.lobby-prop:focus-visible > span {
+  border-color: var(--accent-gold);
+}
+.lobby-prop:active > img {
+  transform: scale(0.97);
+}
+.lobby-prop:focus-visible {
+  outline: none;
+}
+.lobby-prop:focus-visible > span {
+  outline: 2px solid var(--accent-jade);
+  outline-offset: 3px;
+}
+.lobby-prop.is-locked {
+  cursor: default;
+}
+.lobby-prop.is-locked > img:first-child {
+  filter: grayscale(0.7) opacity(0.6);
+}
+.lobby-prop .lobby-prop-veil {
+  position: absolute;
+  left: -30%;
+  top: -10%;
+  width: 160%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+.lobby-prop.is-locked > span {
+  position: relative;
+  color: var(--text-secondary);
+}
+.lobby-prop > small {
+  position: relative;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+/* Props are painted in daylight; let them take the scene's light. */
+.lobby[data-phase='dawn'] .lobby-prop > img {
+  filter: saturate(0.85) brightness(1.02) hue-rotate(-4deg);
+}
+.lobby[data-phase='dusk'] .lobby-prop > img {
+  filter: sepia(0.28) saturate(1.05) brightness(0.96);
+}
+.lobby[data-phase='night'] .lobby-prop > img {
+  filter: brightness(0.55) saturate(0.7) contrast(1.05);
+}
+.lobby[data-phase='night'] .lobby-prop:hover > img,
+.lobby[data-phase='night'] .lobby-prop:focus-visible > img {
+  filter: brightness(0.85) saturate(0.8) drop-shadow(0 0 10px rgb(200 214 220 / 0.45));
+}
+
+/* ---------- Figure on the terrace ---------- */
+.lobby .cultivation-scene {
+  pointer-events: none;
+}
+.lobby .cultivation-scene .scene-controls,
+.lobby .cultivation-scene .game-notice {
+  pointer-events: auto;
+}
+.lobby .meditation-art {
+  --fig-w: 0.46;
+  --fig-b: 0.04;
+  position: fixed;
+  left: 50vw;
+  top: auto;
+  bottom: calc(var(--fig-b) * var(--stage-h));
+  width: calc(var(--fig-w) * var(--stage-w));
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+/* Realms still waiting for a cutout: feather the painted paper away around the figure. */
+.lobby .meditation-art:not(.is-cutout) img,
+.dark .lobby .meditation-art:not(.is-cutout) img {
+  transform: none;
+  mask-image: radial-gradient(ellipse 34% 38% at 48% 58%, black 40%, transparent 100%);
+}
+.lobby .meditation-art:not(.is-cutout) .qi-ring {
+  left: 48.5%;
+  top: 58%;
+  width: 78%;
+}
+.lobby .meditation-art.is-cutout img,
+.dark .lobby .meditation-art.is-cutout img {
+  mask-image: none;
+  transform: none;
+}
+.dark .lobby .meditation-art.is-cutout img {
+  filter: brightness(0.66) saturate(0.8);
+}
+.lobby[data-phase='dusk'] .meditation-art.is-cutout img {
+  filter: sepia(0.18) saturate(1.05);
+}
+.lobby .meditation-art.is-cutout .qi-ring {
+  left: 48.5%;
+  top: 60%;
+  width: 74%;
+}
+.lobby .meditation-art.is-cutout .meditation-aura {
+  inset: 32% 22% 12%;
+}
+
+/* Controls sit on the front edge of the terrace, under the figure. */
+.lobby .scene-controls {
+  position: fixed;
+  left: 50vw;
+  bottom: 14px;
+  width: 300px;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+.lobby .scene-controls > .seal-button {
+  margin-top: 8px;
+}
+.lobby .scene-controls .jade-progress-caption {
+  text-shadow:
+    0 0 4px var(--bg-canvas),
+    0 0 10px var(--bg-canvas);
+}
+
+/* Passive cultivation floats rise from just above the head. */
+.floating-text.is-meditation {
+  top: calc(100svh - var(--stage-h) * 0.5 - 40px + var(--float-lane, 0) * 30px);
+}
+
+/* ---------- Stats top-left, keepsakes down the right edge ---------- */
+.lobby-stat-column.lobby-stats-left {
+  top: 64px;
+  left: 32px;
+  right: auto;
+}
+.lobby-stat > div {
+  text-shadow:
+    0 0 4px var(--bg-canvas),
+    0 0 10px var(--bg-canvas);
+}
+.lobby-tray,
+.dark .lobby-tray {
+  position: fixed;
+  left: auto;
+  right: 14px;
+  top: 50%;
+  bottom: auto;
+  width: auto;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  backdrop-filter: none;
+  z-index: 3;
+}
+.lobby-token:not(:last-child) {
+  border: 0;
+  padding: 0;
+}
+.lobby-token img {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 0 6px var(--bg-canvas));
+}
+.lobby-token span {
+  text-shadow:
+    0 0 4px var(--bg-canvas),
+    0 0 10px var(--bg-canvas);
+}
+
+/* ---------- Phone / portrait ---------- */
+@media (orientation: portrait) {
+  .lobby-prop {
+    --x: var(--px);
+    --y: var(--py);
+    --w: var(--pw);
+  }
+  .lobby .meditation-art {
+    --fig-w: 0.62;
+    --fig-b: 0.16;
+  }
+}
+@media (max-width: 1023px) {
+  .lobby-prop > span {
+    padding: 0 6px 1px 8px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+  .lobby .scene-controls {
+    bottom: 74px;
+    width: 196px;
+  }
+  .lobby-tray,
+  .dark .lobby-tray {
+    top: auto;
+    bottom: 6px;
+    left: 0;
+    right: 0;
+    transform: none;
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 0;
+    padding: 14px 0 0;
+    bottom: 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg-canvas) 82%, transparent) 55%, transparent);
+  }
+  .lobby-token img {
+    width: 34px;
+    height: 34px;
+  }
+  .lobby-stat-column.lobby-stats-left {
+    top: 148px;
+    left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-scene-layer {
+    animation: none;
+  }
+  .lobby-prop > img {
+    transition: none;
+  }
+}

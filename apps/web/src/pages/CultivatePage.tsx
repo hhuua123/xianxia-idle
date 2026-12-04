@@ -16,6 +16,7 @@ import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
 import { cultivationGauge } from '../lib/lobbyPresentation';
+import { realmFigure } from '../lib/lobbyScene';
 import {
   SealButton,
   RealmLabel,
@@ -33,7 +34,8 @@ import {
   TRIBULATION_UNRESOLVED_EVENT,
 } from '../services/breakthroughPresentation';
 
-export function CultivationScene() {
+/** stage：大厅里人物坐在场景平台上，有透明抠图时用抠图。 */
+export function CultivationScene({ stage = false }: { stage?: boolean }) {
   const player = useGameStore((s) => s.player);
   const setActiveTab = useGameStore((s) => s.setActiveTab);
   const testRoots = useGameStore((s) => s.testRoots);
@@ -66,6 +68,7 @@ export function CultivationScene() {
     decaying ? 'is-decaying' : '',
     gauge.full ? 'is-full' : '',
   ].filter(Boolean).join(' ');
+  const figure = stage ? realmFigure(player.realm.realmId) : { cutout: false, src: `/assets/realm/realm_${player.realm.realmId}.webp` };
   const layerKey = `${player.realm.realmId}:${player.realm.periodIndex}:${player.realm.layer}`;
   const failBonus =
     Math.min(player.breakthroughFailCount, TRIBULATION.maxFailBonusStacks) *
@@ -117,7 +120,7 @@ export function CultivationScene() {
 
   return (
     <div className="cultivation-scene">
-      <div className={`meditation-art ${artState}`}>
+      <div className={`meditation-art ${artState}${figure.cutout ? ' is-cutout' : ''}`}>
         <div
           className="qi-ring"
           role="img"
@@ -129,7 +132,7 @@ export function CultivationScene() {
           <span className="qi-ring-flash" key={layerKey} aria-hidden="true" />
         </div>
         <img
-          src={`/assets/realm/realm_${player.realm.realmId}.webp`}
+          src={figure.src}
           alt={`${realm.name}打坐图`}
           className="dark:brightness-90"
         />

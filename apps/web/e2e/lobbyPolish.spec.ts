@@ -64,9 +64,9 @@ for (const width of [375, 1280])
         const style = (selector: string) =>
           getComputedStyle(document.querySelector(selector)!);
         return {
-          ui: style('.lobby-plaque span').fontFamily,
+          ui: style('.lobby-prop span').fontFamily,
           title: style('.lobby-system h1').fontFamily,
-          outline: style('.lobby-plaque').outlineStyle,
+          outline: style('.lobby-prop').outlineStyle,
         };
       });
       expect(nameSize).toBeGreaterThanOrEqual(20);

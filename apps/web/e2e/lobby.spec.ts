@@ -27,7 +27,20 @@ for (const width of [375, 1280])
       await expect(page.getByRole('img', { name: /^修为进度 \d+%$/ })).toBeVisible();
       await expect(page.locator('.lobby-calendar')).toHaveText(/^仙途 第一年 · (孟|仲|季)春$/);
       await expect(page.locator('.lobby-system time')).toHaveCount(0);
-      await expect(page.locator('.lobby-plaque')).toHaveCount(4);
+      await expect(page.locator('.lobby-prop')).toHaveCount(4);
+      // P2：全屏山水场景按主题取时段，四个入口是画中物件且完整落在视口内。
+      await expect(page.locator('.lobby-scene')).toHaveAttribute('data-phase', dark ? 'night' : 'day');
+      for (const prop of await page.locator('.lobby-prop').all()) {
+        const box = (await prop.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.y).toBeGreaterThanOrEqual(44);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.y + box.height).toBeLessThanOrEqual(width === 1280 ? 800 : 812);
+      }
+      await expect(page.getByRole('img', { name: '凡人打坐图' })).toHaveAttribute(
+        'src',
+        '/assets/realm/cutout/realm_mortal.webp',
+      );
       await expect(page.locator('.lobby-token')).toHaveCount(5);
       await expect(
         page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '道友' }),

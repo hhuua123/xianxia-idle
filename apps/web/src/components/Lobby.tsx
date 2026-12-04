@@ -28,6 +28,7 @@ import {
 } from '../lib/lobbyPresentation';
 import { JOURNAL } from '../lib/lobbyJournal';
 import { useLobbyJournal } from '../stores/lobbyJournal';
+import { LOBBY_SCENE, propState, scenePhase, type ScenePhase } from '../lib/lobbyScene';
 export const LOBBY_ENTRIES: {
   id: TabId;
   name: string;
@@ -75,6 +76,23 @@ export function SystemBar({ hidden = false }: { hidden?: boolean }) {
     </header>
   );
 }
+/** 全屏山水场景：按时段换底图，切换时新图淡入盖住旧图。 */
+function LobbyScene({ phase }: { phase: ScenePhase }) {
+  const [layers, setLayers] = useState<ScenePhase[]>([phase]);
+  if (layers.at(-1) !== phase) setLayers([...layers.slice(-1), phase]);
+  return (
+    <div className="lobby-scene" data-phase={phase} aria-hidden="true">
+      {layers.map((p) => (
+        <div
+          key={p}
+          className="lobby-scene-layer"
+          data-phase={p}
+          onAnimationEnd={() => setLayers((l) => (l.length > 1 ? l.slice(-1) : l))}
+        />
+      ))}
+    </div>
+  );
+}
 function LobbyJournal() {
   const entries = useLobbyJournal((s) => s.entries);
   const visible = entries.slice(-JOURNAL.visibleEntries);
@@ -97,7 +115,8 @@ function LobbyJournal() {
 export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadingElement> }) {
   const player = useGameStore((s) => s.player),
     setTab = useGameStore((s) => s.setActiveTab),
-    equip = useGameStore((s) => s.equipPlayerTitle);
+    equip = useGameStore((s) => s.equipPlayerTitle),
+    dark = useGameStore((s) => s.isDark);
   const [titlesOpen, setTitlesOpen] = useState(false),
     [notice, setNotice] = useState('');
   const sect = player.sect.currentSectId && getSectConfig(player.sect.currentSectId),
@@ -122,6 +141,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
   const stones = resourceUnits(player.resources.spiritStone);
   const lifespan = formatLifespan(player.age, cap);
   const guide = pathGuide(player);
+  const phase = scenePhase(player.age, dark);
   const resources = visibleLobbyResources(
     (
       [
@@ -175,7 +195,8 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
     setTab(id);
   };
   return (
-    <main className="lobby" aria-label="四象大厅">
+    <main className="lobby" aria-label="四象大厅" data-phase={phase}>
+      <LobbyScene phase={phase} />
       <div className="lobby-top">
         <div className="lobby-identity">
           <span className="lobby-title">
@@ -216,7 +237,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
           </p>
         )}
       </div>
-      <CultivationScene />
+      <CultivationScene stage />
       <div className="lobby-stat-column lobby-stats-left">
         {stats.map((stat) => (
           <div
@@ -236,17 +257,30 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
       </div>
       <LobbyJournal />
       <nav aria-label="主导航" className="lobby-navigation">
-        <div className="lobby-primary">
-          {LOBBY_ENTRIES.filter((e) => e.primary).map((e, i) => (
-            <button
-              className={`lobby-plaque plaque-${i}`}
-              key={e.id}
-              onClick={() => navigate(e.id)}
-            >
-              <img src={`/assets/ui/${e.icon}.png`} alt="" />
-              <span>{e.name}</span>
-            </button>
-          ))}
+        <div className="lobby-props">
+          {LOBBY_SCENE.props.map((prop) => {
+            const state = propState(player, prop);
+            const at = (k: 'landscape' | 'portrait', p: string) => ({
+              [`--${p}x`]: prop[k].x,
+              [`--${p}y`]: prop[k].y,
+              [`--${p}w`]: prop[k].w,
+            });
+            return (
+              <button
+                key={prop.id}
+                className={`lobby-prop lobby-prop--${prop.id}${state.locked ? ' is-locked' : ''}`}
+                style={{ ...at('landscape', 'l'), ...at('portrait', 'p') } as CSSProperties}
+                disabled={state.locked}
+                title={state.locked ? state.hint : undefined}
+                onClick={() => navigate(prop.tab)}
+              >
+                <img src={`/assets/lobby/prop_${prop.id}.webp`} alt="" />
+                {state.locked && <img className="lobby-prop-veil" src="/assets/lobby/veil_mist.webp" alt="" />}
+                <span>{prop.name}</span>
+                {state.locked && <small>{state.hint}</small>}
+              </button>
+            );
+          })}
         </div>
         <div className="lobby-tray">
           {LOBBY_ENTRIES.filter((e) => !e.primary && !e.comingSoon).map((e) => (
