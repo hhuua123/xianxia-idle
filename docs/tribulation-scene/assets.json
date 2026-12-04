@@ -1,0 +1,56 @@
+[
+  {
+    "path": "apps/web/public/assets/tribulation/fail_tall.webp",
+    "size": [
+      900,
+      1600
+    ],
+    "bytes": 116822,
+    "sha256": "53ef77bfdd93ad3b47b8ee71b7f488a10e4fabc7c3b24166e0a1056e8d4af74e"
+  },
+  {
+    "path": "apps/web/public/assets/tribulation/fail_wide.webp",
+    "size": [
+      1600,
+      1000
+    ],
+    "bytes": 133066,
+    "sha256": "d499a89b5e244cf7160ce61cf34547978c6e62beab9552288af819a83b269e00"
+  },
+  {
+    "path": "apps/web/public/assets/tribulation/process_tall.webp",
+    "size": [
+      900,
+      1600
+    ],
+    "bytes": 127674,
+    "sha256": "6261ec7f6477667f8412024d5b237eb499645ef9c256031b4a92a3e14fd1c99b"
+  },
+  {
+    "path": "apps/web/public/assets/tribulation/process_wide.webp",
+    "size": [
+      1600,
+      1000
+    ],
+    "bytes": 143556,
+    "sha256": "54d87edbcb88b917bd51c7b0c76263215ff351e88f326e0184ee2a7be2ab48b0"
+  },
+  {
+    "path": "apps/web/public/assets/tribulation/success_tall.webp",
+    "size": [
+      900,
+      1600
+    ],
+    "bytes": 113856,
+    "sha256": "29548950d9dcb7eb69aad8085c282e2c55db9a6c41623addf1fe6641037b3c8e"
+  },
+  {
+    "path": "apps/web/public/assets/tribulation/success_wide.webp",
+    "size": [
+      1600,
+      1000
+    ],
+    "bytes": 114444,
+    "sha256": "010f14b065d7c449068d2a1b9e4454603f6b665979ae44b818298fd93c518bf4"
+  }
+]

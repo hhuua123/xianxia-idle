@@ -1,204 +1,102 @@
-.tribulation-warning,
-.tribulation-pity {
-  border-inline-start: 3px solid currentColor;
-  padding: 0.65rem 0.85rem;
-  line-height: 1.65;
-}
-.tribulation-warning {
-  color: var(--accent-cinnabar);
-  background: color-mix(in srgb, var(--accent-cinnabar) 10%, var(--bg-card));
-  font-weight: 650;
-  font-size: 0.875rem;
-}
+.tribulation-warning,.tribulation-pity { border-inline-start:3px solid currentColor; padding:.65rem .85rem; line-height:1.65; }
+.tribulation-warning { color:var(--accent-cinnabar); background:color-mix(in srgb,var(--accent-cinnabar) 10%,var(--bg-card)); font-weight:650; font-size:.875rem; }
 .tribulation-overlay {
-  position: fixed;
-  inset: 0;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem;
-  overflow-y: auto;
-  background:
-    var(--tribulation-wash),
-    var(--tribulation-image) center / cover no-repeat,
-    var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: var(--font-ui);
+  position:fixed; inset:0; box-sizing:border-box; width:100%; height:100dvh; max-width:none; max-height:none;
+  margin:0; border:0; padding:0; overflow:hidden; background:#202a29; color:#f7f2e8;
+  font-family:var(--font-ui); isolation:isolate;
 }
-.tribulation-overlay[open] {
-  display: grid;
-  grid-template-rows: minmax(min-content, 1fr);
-  justify-items: center;
-  align-items: center;
+.tribulation-overlay[open],.tribulation-preview-stage { display:flex; align-items:center; }
+.tribulation-overlay::backdrop { background:#202a29; }
+.tribulation-scene,.tribulation-painting,.tribulation-legibility,.tribulation-mist,.tribulation-rain,.tribulation-strike,.tribulation-flash,.tribulation-golden-air {
+  position:absolute; inset:0; pointer-events:none;
 }
-.tribulation-overlay::backdrop {
-  background: #1a2322;
-}
-.tribulation-process {
-  --tribulation-wash: linear-gradient(180deg, #15262865, #172120a6 70%);
-  --tribulation-image: url('/assets/ui/tribulation_process.webp');
-  color: #fff6df;
-}
-.tribulation-success {
-  --tribulation-image: url('/assets/ui/tribulation_success.webp');
-  --tribulation-wash: linear-gradient(#bfa26d17, #261c1026);
-  --tribulation-tone: #77501d;
-}
-.tribulation-fail {
-  --tribulation-image: url('/assets/ui/tribulation_fail.webp');
-  --tribulation-wash: linear-gradient(#29202439, #1d151848);
-  --tribulation-tone: var(--accent-cinnabar);
-}
+.tribulation-scene { z-index:-1; overflow:hidden; }
+.tribulation-painting { opacity:0; transition:opacity 400ms ease; }
+.tribulation-painting.is-visible { opacity:1; }
+.tribulation-painting img { width:100%; height:100%; object-fit:cover; object-position:70% 55%; }
+.tribulation-legibility { background:linear-gradient(90deg,#0f1414e6,#0f1414bd 30%,transparent 60%); }
 .tribulation-content {
-  position: relative;
-  isolation: isolate;
-  width: min(100%, 620px);
-  display: grid;
-  justify-items: center;
-  gap: clamp(0.6rem, 1.7vh, 1.15rem);
-  padding: clamp(1rem, 4vw, 3rem);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+  position:relative; width:420px; max-width:44vw; margin-left:6vw; padding:26px;
+  display:flex; flex-direction:column; align-items:flex-start; gap:18px; text-align:left;
+  font-variant-numeric:tabular-nums; max-height:calc(100dvh - 90px); overflow:auto;
 }
-:is(.tribulation-success, .tribulation-fail) .tribulation-content {
-  border: 1px solid color-mix(in srgb, var(--tribulation-tone) 65%, var(--border-subtle));
-  background:
-    linear-gradient(var(--tribulation-tone), var(--tribulation-tone)) 8px 8px / 26px 1px,
-    linear-gradient(var(--tribulation-tone), var(--tribulation-tone)) 8px 8px / 1px 26px,
-    linear-gradient(var(--tribulation-tone), var(--tribulation-tone)) calc(100% - 8px)
-      calc(100% - 8px) / 26px 1px,
-    linear-gradient(var(--tribulation-tone), var(--tribulation-tone)) calc(100% - 8px)
-      calc(100% - 8px) / 1px 26px,
-    color-mix(in srgb, var(--bg-card) 92%, transparent);
-  background-repeat: no-repeat;
-  box-shadow: 0 14px 60px #21191440;
-  animation: tribulation-reveal 520ms ease-out both;
+.tribulation-content p { margin:0; line-height:1.75; }
+.tribulation-content h1 { margin:0; font:600 clamp(32px,3.5vw,52px)/1.3 var(--font-realm); letter-spacing:.1em; color:#f9f2dd; }
+.tribulation-process .tribulation-content { padding-inline:0; text-shadow:0 2px 10px #0f141480; }
+.tribulation-process-kicker { letter-spacing:.5em; font:16px var(--font-realm); color:#d3c6ae; }
+.tribulation-process-path { color:#eee8da; font:18px var(--font-realm); }
+.tribulation-process-path span { margin-inline:8px; color:#cab88c; }
+.tribulation-marks { display:flex; gap:24px; margin-block:24px 16px; }
+.tribulation-marks > span { display:grid; justify-items:center; gap:7px; color:#b5b3ad; }
+.tribulation-marks b { display:grid; place-items:center; width:44px; height:48px; border:1px solid #d4c7b04d; border-radius:45% 45% 2px 2px; font:500 24px var(--font-realm); transition:color .18s,background .18s; }
+.tribulation-marks small { font:12px var(--font-realm); }
+.tribulation-marks .is-lit b { color:#fff1de; border-color:#e59678; background:#a83f32; box-shadow:0 0 20px #b83b3240; }
+.tribulation-broadcast { min-height:3.5em; font:17px/1.75 var(--font-realm); color:#f0ece2; }
+.tribulation-broadcast span { animation:tribulation-text-in .3s ease both; }
+:is(.tribulation-success,.tribulation-fail) .tribulation-content {
+  background:color-mix(in srgb,var(--bg-card) 15%,transparent); backdrop-filter:blur(6px);
+  border-block:1px solid #dfc38c55; animation:tribulation-text-in .4s ease both;
 }
-.dark .tribulation-success {
-  --tribulation-tone: #dfb77a;
+.tribulation-success { --tribulation-tone:#f0d399; }
+.tribulation-fail { --tribulation-tone:#f0a58d; }
+.tribulation-success .tribulation-content h1 { color:var(--tribulation-tone); }
+.tribulation-fail .tribulation-content h1 { color:var(--tribulation-tone); font-size:30px; letter-spacing:.05em; }
+.tribulation-seal { display:grid; place-items:center; width:48px; height:48px; color:var(--tribulation-tone); border:1px solid currentColor; outline:1px solid currentColor; outline-offset:-4px; font:600 27px var(--font-realm); transform:rotate(-4deg); animation:tribulation-stamp .5s ease both; }
+.tribulation-path { font-family:var(--font-realm); font-size:17px; }
+.tribulation-content .grade-text { color:var(--grade-night-ink); background:var(--grade-night-surface); text-shadow:none; }
+.tribulation-path strong { color:#f0d399; font-weight:600; }
+.tribulation-stats { display:grid; width:100%; grid-template-columns:1fr 1fr; gap:16px 20px; border-block:1px solid #dfc38c40; padding-block:16px; margin:0; }
+.tribulation-stats dt { color:#dbd5c9; font-size:12px; margin-bottom:4px; }
+.tribulation-stats dd { margin:0; font-size:16px; }
+.tribulation-stats strong { color:#f0d399; }
+.tribulation-content .tribulation-note { color:#ded8ca; font-size:13px; }
+.tribulation-pity { color:#c7edda; background:#16433799; font-size:14px; }
+.tribulation-content .seal-button { min-height:46px; min-width:180px; color:#f5f2eb; background:#286c5b; margin-top:2px; }
+.tribulation-content .game-back { color:#f7f2e8; }
+.tribulation-mist { inset:20% -10% -10%; background:radial-gradient(ellipse at 10% 70%,#eee8d122,transparent 50%),radial-gradient(ellipse at 80% 85%,#eee8d130,transparent 45%); filter:blur(20px); animation:tribulation-cloud-drift 12s ease-in-out infinite alternate; }
+.tribulation-strike svg { position:absolute; inset:0; width:100%; height:100%; opacity:0; animation:tribulation-bolt 180ms ease-out; }
+.tribulation-strike path { fill:none; stroke:#fff5cd; stroke-width:3; filter:drop-shadow(0 0 9px #fff3ba); }
+.tribulation-flash { background:#fffdf0; opacity:0; animation:tribulation-white 80ms ease-out; }
+.tribulation-strike { animation:tribulation-shake 120ms linear; }
+.tribulation-golden-air { background:radial-gradient(ellipse at 63% 50%,#e9bc5d28,transparent 30%); animation:tribulation-gold-breathe 5s ease-in-out infinite; }
+.tribulation-golden-air i { position:absolute; top:75%; width:3px; height:3px; border-radius:50%; background:#ffe3a0; box-shadow:0 0 10px #e3be6b; animation:tribulation-embers 6s linear infinite; }
+.tribulation-rain { inset:-50%; opacity:.22; background:repeating-linear-gradient(112deg,transparent 0 41px,#d7e0e6 42px,transparent 43px 68px); mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent); animation:tribulation-rain-fall 1.2s linear infinite; }
+@keyframes tribulation-text-in { from { opacity:0; } to { opacity:1; } }
+@keyframes tribulation-stamp { from {opacity:0;transform:rotate(-9deg) scale(1.25);} to {opacity:1;transform:rotate(-4deg) scale(1);} }
+@keyframes tribulation-white { from {opacity:.85;} to {opacity:0;} }
+@keyframes tribulation-bolt { 0%,35% {opacity:1;} 65% {opacity:.2;} 75% {opacity:.8;} 100% {opacity:0;} }
+@keyframes tribulation-shake { 25% {transform:translate(2px,0);} 75% {transform:translate(-2px,1px);} }
+@keyframes tribulation-cloud-drift { to {transform:translate(3%,1%);} }
+@keyframes tribulation-gold-breathe { 50% {opacity:.9;} }
+@keyframes tribulation-embers { 0% {opacity:0;transform:translateY(0);} 15% {opacity:.8;} 100% {opacity:0;transform:translate(15px,-250px);} }
+@keyframes tribulation-rain-fall { to {transform:translate(-34px,80px);} }
+@media(max-width:700px) {
+  .tribulation-painting img { object-position:50% 62%; }
+  .tribulation-overlay[open],.tribulation-preview-stage { align-items:flex-start; }
+  .tribulation-legibility { background:linear-gradient(#0f1414d9,transparent 43%,#0f141444); }
+  .tribulation-content { width:auto; max-width:none; margin:0; padding:28px; max-height:58dvh; gap:12px; }
+  .tribulation-process .tribulation-content { padding:calc(74px + env(safe-area-inset-top)) 28px 12px; width:100%; }
+  .tribulation-content h1 { font-size:34px; }
+  .tribulation-process-path { font-size:14px; }
+  .tribulation-marks { gap:20px; margin:8px 0; }
+  .tribulation-marks b { width:34px; height:38px; font-size:21px; }
+  .tribulation-marks small { display:none; }
+  .tribulation-broadcast { font-size:15px; }
+  :is(.tribulation-success,.tribulation-fail) .tribulation-content { position:absolute; inset:auto 0 0; max-height:58dvh; padding:20px 24px max(20px,env(safe-area-inset-bottom)); background:color-mix(in srgb,var(--bg-card) 15%,#17231ff2); border-top:1px solid #dfc38c55; border-bottom:0; }
+  .tribulation-seal { position:absolute; right:24px; top:23px; width:34px; height:36px; font-size:21px; }
+  .tribulation-success .tribulation-content h1,.tribulation-fail .tribulation-content h1 { font-size:25px; padding-right:36px; }
+  .tribulation-stats { gap:10px 14px; padding-block:12px; }
+  .tribulation-stats dd { font-size:14px; }
+  .tribulation-content p { font-size:13px; }
+  .tribulation-content .seal-button { width:100%; flex-shrink:0; }
+  .tribulation-strike svg { width:178%; left:-60%; }
 }
-.tribulation-content h1 {
-  margin: 0;
-  font: 700 clamp(1.65rem, 5vw, 3.3rem) / 1.18 var(--font-realm);
-  letter-spacing: 0.09em;
-  color: var(--tribulation-tone, #fff6df);
+@media(prefers-reduced-motion:reduce) {
+  .tribulation-overlay * { animation:none !important; transition:none !important; }
+  .tribulation-strike,.tribulation-mist,.tribulation-rain,.tribulation-golden-air { display:none; }
 }
-.tribulation-seal {
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: 1px solid currentColor;
-  outline: 1px solid currentColor;
-  outline-offset: -4px;
-  font: 700 1.15rem var(--font-realm);
-  color: var(--tribulation-tone);
-  animation: tribulation-reveal 440ms ease-out 110ms both;
-}
-.tribulation-path strong {
-  font: 650 clamp(1.1rem, 3vw, 1.6rem) var(--font-realm);
-}
-.tribulation-stats {
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.4rem;
-  border-block: 1px solid var(--border-subtle);
-  padding-block: 0.75rem;
-  margin: 0;
-}
-.tribulation-stats dt,
-.tribulation-note {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-}
-.tribulation-stats dd {
-  margin: 0.18rem 0 0;
-}
-.tribulation-pity {
-  color: var(--accent-jade);
-  background: color-mix(in srgb, var(--accent-jade) 11%, var(--bg-card));
-  font-weight: 650;
-}
-.tribulation-process:not(:has(button))::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: #e4eff7;
-  pointer-events: none;
-  animation: tribulation-lightning 2.5s ease-out both;
-}
-.tribulation-process .tribulation-content {
-  text-shadow: 0 2px 7px #111b1c;
-}
-.tribulation-array {
-  display: grid;
-  place-items: center;
-  color: #f3e4b6;
-  width: clamp(105px, 19vw, 180px);
-  aspect-ratio: 1;
-  font: 650 1.3rem var(--font-realm);
-  border: 1px dashed currentColor;
-  outline: 1px solid #f3e4b67f;
-  outline-offset: 6px;
-  border-radius: 50%;
-  animation: tribulation-rotate 16s linear infinite;
-}
-.tribulation-array span {
-  opacity: 0.7;
-}
-.tribulation-broadcast {
-  min-height: 1.65em;
-}
-.tribulation-broadcast span {
-  display: inline-block;
-  animation: tribulation-reveal 420ms ease-out both;
-}
-@keyframes tribulation-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes tribulation-lightning {
-  0%,
-  21%,
-  29%,
-  41%,
-  57%,
-  65%,
-  100% {
-    opacity: 0;
-  }
-  24%,
-  60% {
-    opacity: 0.18;
-  }
-}
-@keyframes tribulation-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (max-width: 520px) {
-  .tribulation-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tribulation-overlay *,
-  .tribulation-process::after {
-    animation: none !important;
-  }
-  .tribulation-process::after {
-    opacity: 0;
-  }
+@media(max-width:700px) {
+  .tribulation-painting img { transition:transform 400ms ease; }
+  /* Raise the painted subject with the result drawer so its face stays in view. */
+  :is(.tribulation-success,.tribulation-fail) .tribulation-painting img { transform:translateY(-29%); }
 }

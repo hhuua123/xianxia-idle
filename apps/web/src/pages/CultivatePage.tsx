@@ -104,7 +104,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
     if (submitted.current) return;
     submitted.current = true;
     setShowTribulation(false);
-    window.dispatchEvent(new Event(TRIBULATION_PROCESS_EVENT));
+    window.dispatchEvent(new CustomEvent(TRIBULATION_PROCESS_EVENT, { detail: { before: player } }));
     const unresolved = (message: string) =>
       window.dispatchEvent(
         new CustomEvent(TRIBULATION_UNRESOLVED_EVENT, { detail: message }),

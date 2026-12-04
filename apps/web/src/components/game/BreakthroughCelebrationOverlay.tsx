@@ -24,20 +24,24 @@ import {
 import { fmtPercent } from '../../lib/format';
 import { SealButton } from './SealButton';
 import { GameBackButton } from './GameBackButton';
-import { realmDisplayName } from '../shell';
+import { formatRealmNode } from '../../lib/realmPresentation';
+import { TribulationBackdrop } from './TribulationBackdrop';
 import { exactCultivationMicro, formatCultivationMicro } from '../../lib/cultivationPresentation';
 import './tribulation.css';
 
+export const TRIBULATION_BEATS = [820, 1640, 2500];
 const STORY = [
   '浓云压境，灵息归于一脉。',
   '天雷落下，护身法阵摇动。',
   '雷声渐远，静候道种回响。',
 ];
 
-type Result = BreakthroughPresentation | TribulationFailure;
+export type TribulationResult = BreakthroughPresentation | TribulationFailure;
 interface Ceremony {
   process: boolean;
-  result?: Result;
+  result?: TribulationResult;
+  before?: BreakthroughPresentation['before'];
+  run?: number;
   unresolved?: string;
 }
 
@@ -69,8 +73,8 @@ function Success({ event }: { event: BreakthroughPresentation }) {
       </span>
       <h1>{tribulation ? '渡劫成道' : event.major ? '境界晋升' : '破境成功'}</h1>
       <p className="tribulation-path">
-        <RealmLabel realmId={event.before.realm.realmId}>{realmDisplayName(event.before)}</RealmLabel> <span aria-hidden>→</span>{' '}
-        <strong><RealmLabel realmId={event.after.realm.realmId}>{realmDisplayName(event.after)}</RealmLabel></strong>
+        <RealmLabel realmId={event.before.realm.realmId}>{formatRealmNode(event.before.realm)}</RealmLabel> <span aria-hidden>→</span>{' '}
+        <strong><RealmLabel realmId={event.after.realm.realmId}>{formatRealmNode(event.after.realm)}</RealmLabel></strong>
       </p>
       <p>
         寿元上限{' '}
@@ -163,14 +167,14 @@ export function BreakthroughCelebrationOverlay() {
   const close = () => setCeremony(null);
 
   useEffect(() => {
-    const start = () => {
+    const start = (e: Event) => {
       setBeat(0);
       setDelayed(false);
-      setCeremony({ process: true });
+      setCeremony(current => ({ process: true, before: (e as CustomEvent<{ before?: BreakthroughPresentation['before'] }>).detail?.before, run: (current?.run ?? 0) + 1 }));
     };
     const receive = (e: Event) => {
-      const detail = (e as CustomEvent<Result>).detail;
-      setCeremony((current) => ({ process: current?.process ?? false, result: detail }));
+      const detail = (e as CustomEvent<TribulationResult>).detail;
+      setCeremony((current) => ({ ...current, process: current?.process ?? false, result: detail }));
     };
     const unresolved = (e: Event) => {
       const detail = (e as CustomEvent<string>).detail;
@@ -196,13 +200,13 @@ export function BreakthroughCelebrationOverlay() {
   }, [active]);
   useEffect(() => {
     if (!process) return;
-    const timers = [820, 1640, 2500].map((ms, i) => setTimeout(() => setBeat(i + 1), ms));
+    const timers = TRIBULATION_BEATS.map((ms, i) => setTimeout(() => setBeat(i + 1), ms));
     const waiting = setTimeout(() => setDelayed(true), 12000);
     return () => {
       timers.forEach(clearTimeout);
       clearTimeout(waiting);
     };
-  }, [process]);
+  }, [process, ceremony?.run]);
 
   const mode = success ? 'success' : failure ? 'fail' : 'process';
   const label = success
@@ -222,31 +226,45 @@ export function BreakthroughCelebrationOverlay() {
         if (result || canReturn) close();
       }}
     >
-      {active && (
-        <article className="tribulation-content">
-          {success && <Success event={success} />}
-          {failure && <Failure result={failure} />}
-          {result ? (
-            <SealButton variant="jade" autoFocus onClick={close}>
-              {failure ? '静心疗伤' : '稳固道心'}
-            </SealButton>
-          ) : (
-            <>
-              <div className="tribulation-array" aria-hidden="true">
-                乾<span>坤</span>
-              </div>
-              <h1>天雷将至</h1>
-              <p className="tribulation-broadcast" role="status">
-                <span key={beat}>
-                  {STORY[beat] ?? (ceremony.unresolved || '静候天道回执。')}
-                </span>
-              </p>
-              {canReturn && <GameBackButton onClick={close} />}
-            </>
-          )}
-        </article>
-      )}
+      {active && <TribulationSceneContent result={result} beat={beat} before={ceremony.before}
+        unresolved={ceremony.unresolved} canReturn={canReturn} onClose={close} />}
+
     </dialog>,
     document.body,
   );
+}
+
+export function TribulationSceneContent({ result, beat, before, unresolved, canReturn, onClose }: {
+  result?: TribulationResult; beat: number; before?: BreakthroughPresentation['before'];
+  unresolved?: string; canReturn: boolean; onClose: () => void;
+}) {
+  const failure = result && 'lostCultivationMicro' in result ? result : undefined;
+  const success = result && 'major' in result ? result : undefined;
+  const mode = success ? 'success' : failure ? 'fail' : 'process';
+  const from = before && getRealmConfig(before.realm.realmId);
+  return <>
+    <TribulationBackdrop mode={mode} beat={beat} />
+    <article className="tribulation-content" key={mode}>
+      {success && <Success event={success} />}
+      {failure && <Failure result={failure} />}
+      {result ? <SealButton variant="jade" autoFocus onClick={onClose}>
+        {failure ? '静心疗伤' : '稳固道心'}
+      </SealButton> : <>
+        <span className="tribulation-process-kicker">叩问天门</span>
+        <h1>{beat < 3 ? '天雷将至' : '静候天道'}</h1>
+        {before && from && <p className="tribulation-process-path">{formatRealmNode(before.realm)}
+          {from.nextRealmId && <> <span>→</span> {getRealmConfig(from.nextRealmId).name}</>}
+        </p>}
+        <div className="tribulation-marks" aria-label={`已承受 ${beat} 道天雷`}>
+          {['一', '二', '三'].map((n,i) => <span key={n} className={i < beat ? 'is-lit' : ''}>
+            <b>雷</b><small>{n}</small>
+          </span>)}
+        </div>
+        <p className="tribulation-broadcast" role="status"><span key={beat}>
+          {STORY[beat] ?? (unresolved || '静候天道回执。')}
+        </span></p>
+        {canReturn && <GameBackButton onClick={onClose} />}
+      </>}
+    </article>
+  </>;
 }
