@@ -109,12 +109,26 @@
 .re-rate { display:block; color:var(--lg-jade); font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .re-arrival { position:absolute; left:0; top:-6px; color:var(--lg-gold); font-style:normal; font-weight:600; font-size:15px; animation:re-arrive 1.1s ease-out forwards; pointer-events:none; }
 @keyframes re-arrive { from { opacity:0; transform:translateY(8px); } 25% { opacity:1; } to { opacity:0; transform:translateY(-14px); } }
-@media (prefers-reduced-motion:reduce) { .re-arrival { display:none; } .re-ring-arc,.re-node .lg-element-mark { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .re-arrival { display:none; } .re-qi-read .re-income { animation-name:re-income-fade; } .re-ring-arc,.re-node .lg-element-mark { transition:none; } }
 .re-meter { grid-column:1/-1; height:7px; }
 .re-pool,.re-income,.re-frozen { color:var(--lg-muted); font-size:14px; }
 .re-pool { display:flex; align-items:center; gap:6px; min-height:24px; }
-.re-qi-read .re-income { display:block; font-size:12px; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:0; transition:opacity .25s; }
-.re-qi-read .re-income[data-show] { opacity:1; }
+/* 到账明细：浮在“主阵灵气”标签行上（短暂遮住静态标签），不占版面，浮出后自行淡去 */
+.re-qi-read { position:relative; }
+.re-qi-read .re-income {
+  position:absolute; z-index:2; top:-3px; left:-4px; max-width:calc(100% + 4px);
+  padding:2px 9px; border:1px solid var(--lg-line); border-radius:999px;
+  background:var(--lg-panel); box-shadow:0 3px 10px rgb(0 0 0 / .08);
+  color:var(--lg-muted); font-size:12px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  pointer-events:none; animation:re-income-float 2.8s ease-out forwards;
+}
+@keyframes re-income-float {
+  from { opacity:0; transform:translateY(6px); }
+  12% { opacity:1; transform:none; }
+  70% { opacity:1; transform:none; }
+  to { opacity:0; transform:translateY(-10px); }
+}
+@keyframes re-income-fade { from,to { opacity:0; } 12%,70% { opacity:1; } }
 .re-pool b { color:var(--lg-jade); }
 .re-pool .lg-link { min-height:32px; font-size:14px; }
 .re-compare { margin:2px 0 0; padding:8px 0; border-block:1px solid var(--lg-line); display:grid; gap:2px; }
@@ -197,7 +211,6 @@
   .re-qi-read p strong { font-size:32px; line-height:1.05; }
   .re-qi-read small { line-height:1.25; }
   .re-rate { line-height:1.3; }
-  .re-qi-read .re-income { line-height:14px; }
   .re-compare { padding:5px 0; }
   .re-material { min-height:35px; }
   .re-qi img { max-height:78px; }
@@ -311,9 +324,9 @@
   .re-qi-read { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; column-gap:8px; }
   .re-qi-read p strong { font-size:22px; }
   .re-qi-read p span { font-size:14px; }
-  .re-rate,.re-qi-read .re-income { grid-column:1/-1; }
+  .re-rate { grid-column:1/-1; }
   .re-rate,.re-pool,.re-frozen { font-size:12px; }
-  .re-qi-read .re-income { font-size:11px; line-height:14px; }
+  .re-qi-read .re-income { left:auto; right:0; top:auto; bottom:-1px; max-width:56%; font-size:11px; line-height:16px; padding:1px 7px; }
   .re-meter { height:5px; }
   .re-pool { min-height:18px; }
   .re-pool .lg-link { min-height:28px; font-size:12px; }
@@ -336,8 +349,4 @@
   .re-sub,.re-bonus,.re-quota { display:none; }
   .re-footer { min-height:26px; font-size:12px; }
   .re-footer>span { display:none; }
-}
-/* 极矮手机：到账明细收起，改由读数浮字提示，保证主要操作一屏 */
-@media (max-width:759px) and (max-height:700px) {
-  .re-qi-read .re-income { display:none; }
 }

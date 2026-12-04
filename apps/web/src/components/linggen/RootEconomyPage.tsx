@@ -57,6 +57,15 @@ function useArrival(value: number) {
   return arrival;
 }
 
+/** 每次结算有产出时浮出一次到账明细，不占版面。 */
+function useIncomeFloat<T extends {produced?:number}>(income: T | undefined) {
+  const [float,setFloat] = useState<{id:number;income:T}|null>(null);
+  useEffect(()=>{
+    if (income?.produced) setFloat(prev=>({id:(prev?.id ?? 0)+1,income}));
+  },[income]);
+  return float;
+}
+
 export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus,backRef,onBack,onSource,onAction,blocked,feedback}:{
   player:PlayerState; selected:ElementId; onSelect:(id:ElementId)=>void; focusArray:boolean;
   sourceFocus?:CaveFacilityId; backRef:Ref<HTMLButtonElement>; onBack:()=>void; onSource:(id:CaveFacilityId)=>void;
@@ -97,6 +106,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
   const row = qiV2Array(array.level);
   const nextRow = array.next ? qiV2Array(array.next.level) : null;
   const arrival = useArrival(player.spiritQi);
+  const incomeFloat = useIncomeFloat(income);
   const fill = Math.min(100,player.spiritQi/row.capacity*100);
   const full = player.spiritQi >= row.capacity;
   const poolOpen = row.level >= QI_V2.array.poolUnlock;
@@ -223,14 +233,12 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
             <img src="/assets/ui/spirit_gathering_array.webp" alt="" draggable={false}/>
             <div className="re-qi-read">
               <small>主阵灵气</small>
+              {incomeFloat && <small key={incomeFloat.id} className="re-income" aria-live="polite">本次入主阵 {formatGameNumber(incomeFloat.income.base)}
+                {!!incomeFloat.income.reserve && ` · 入灵池 ${formatGameNumber(incomeFloat.income.reserve)}`}
+                {!!incomeFloat.income.lost && ` · 散失 ${formatGameNumber(incomeFloat.income.lost)}`}</small>}
               <p><strong>{formatGameNumber(player.spiritQi)}</strong><span> / {formatGameNumber(row.capacity)}</span>
                 {arrival && <em key={arrival.id} className="re-arrival" aria-hidden="true">+{formatGameNumber(arrival.amount)}</em>}</p>
               <span className="re-rate">每 5 秒 +{formatGameNumber(row.perRound)}{full && <b className="re-tag re-tag-warm">已满</b>}</span>
-              {/* 放在读数列第 4 行（图片右侧本有余高），常驻占位只切换透明度，避免整卡上下跳动 */}
-              <small className="re-income" aria-live="polite" data-show={income?.produced ? '' : undefined}>
-                {income?.produced ? <>本次入主阵 {formatGameNumber(income.base)}
-                  {!!income.reserve && ` · 入灵池 ${formatGameNumber(income.reserve)}`}
-                  {!!income.lost && ` · 散失 ${formatGameNumber(income.lost)}`}</> : '\u00a0'}</small>
             </div>
             <div className="lg-pool re-meter" role="meter" aria-label="主阵灵气" aria-valuemin={0}
               aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
