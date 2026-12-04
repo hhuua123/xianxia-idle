@@ -8,7 +8,7 @@ const child = spawn(
     '--filter',
     '@xianxia/web',
     mode,
-    ...(mode === 'dev' ? ['--host', '127.0.0.1', '--strictPort'] : []),
+    ...(mode === 'dev' ? ['--host', 'localhost', '--strictPort'] : []),
   ],
   {
     cwd: fileURLToPath(new URL('../', import.meta.url)),

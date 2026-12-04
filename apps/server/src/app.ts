@@ -52,8 +52,8 @@ export async function buildApp(options: {
   await app.register(cors, {
     origin: options.corsOrigins ?? [
       'tauri://localhost',
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
+      'http://localhost:5190',
+      'http://127.0.0.1:5190',
     ],
     methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

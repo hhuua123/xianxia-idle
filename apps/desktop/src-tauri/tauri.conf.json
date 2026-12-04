@@ -6,7 +6,7 @@
   "identifier": "com.hhuua.xianxia-idle",
   "build": {
     "beforeDevCommand": "node ../../scripts/desktop-web.mjs dev",
-    "devUrl": "http://127.0.0.1:5173",
+    "devUrl": "http://localhost:5190",
     "beforeBuildCommand": "node ../../scripts/desktop-web.mjs build",
     "frontendDist": "../../web/dist"
   },

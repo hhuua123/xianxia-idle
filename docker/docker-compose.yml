@@ -37,7 +37,7 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       TRUST_PROXY: "1"
-      CORS_ORIGINS: ${CORS_ORIGINS:-tauri://localhost,http://localhost:5173,http://127.0.0.1:5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-tauri://localhost,http://localhost:5190,http://127.0.0.1:5190}
       RUN_MIGRATIONS: "true"
     depends_on:
       postgres:

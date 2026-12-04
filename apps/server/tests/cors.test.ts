@@ -10,8 +10,8 @@ it('Mac WebView和明确允许的开发来源可预检，外部来源不获得�
   try {
     for (const origin of [
       'tauri://localhost',
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
+      'http://localhost:5190',
+      'http://127.0.0.1:5190',
     ]) {
       const r = await app.inject({
         method: 'OPTIONS',

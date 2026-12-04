@@ -6,7 +6,9 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5173,
+    host: 'localhost',
+    port: 5190,
+    strictPort: true,
     proxy: Object.fromEntries(['/api', '/health'].map((path) =>
       [path, process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3000'],
     )),

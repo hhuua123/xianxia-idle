@@ -22,7 +22,7 @@ pnpm dev:web
 curl --fail http://127.0.0.1:3000/health
 ```
 
-浏览器访问 `http://localhost:5173`，默认由 Vite 代理 `/api` 到本地 3000。已有 `.env` 时请保留自己的配置。`VITE_API_BASE_URL` 可写入 `apps/web/.env.local`；留空表示同源 API。HTTPS 页面连接 HTTP 远端会受到浏览器混合内容限制，应使用 HTTPS 后端或同源代理。
+浏览器访问 `http://localhost:5190`，默认由 Vite 代理 `/api` 到本地 3000。已有 `.env` 时请保留自己的配置。`VITE_API_BASE_URL` 可写入 `apps/web/.env.local`；留空表示同源 API。HTTPS 页面连接 HTTP 远端会受到浏览器混合内容限制，应使用 HTTPS 后端或同源代理。
 
 ## 2. 单台 4 核 4G 服务器
 
@@ -99,7 +99,7 @@ open apps/desktop/src-tauri/target/release/bundle
 
 Mac 默认连接 `http://127.0.0.1:3000`（本地后端需按第 1 节另行启动）；打包不内嵌数据库或 API。登录弹窗的“后端服务器地址”可随时填写 `http(s)://主机[:端口]`，点击“保存服务器地址”或直接登录生效，重启后保留。留空在 Web 中使用同源 API，Mac 内请填写完整地址。切换会退出旧会话，待同步队列未保存则拒绝切换；Token、缓存存档绑定原服务器，禁止跨服续传。切换本地/远端后需重新登录该服务器上的账号。
 
-后端 `CORS_ORIGINS` 默认精确允许 `tauri://localhost` 和本地 Vite 5173 两个来源；额外浏览器前端必须自行加入完整来源，不使用 `*`。应用 CSP 仅为用户选择的后端放行 HTTP(S) 连接，不给远程页面文件系统或 shell 权限。内测包允许 HTTP WebView 连接，正式分发应使用 HTTPS。未配置 Apple Developer 签名/公证；这是本机开发产物，不声明已具备正式商店或外部分发资格。
+后端 `CORS_ORIGINS` 默认精确允许 `tauri://localhost` 和本地 Vite 5190 两个来源；额外浏览器前端必须自行加入完整来源，不使用 `*`。应用 CSP 仅为用户选择的后端放行 HTTP(S) 连接，不给远程页面文件系统或 shell 权限。内测包允许 HTTP WebView 连接，正式分发应使用 HTTPS。未配置 Apple Developer 签名/公证；这是本机开发产物，不声明已具备正式商店或外部分发资格。
 
 ### 提交前检查
 
