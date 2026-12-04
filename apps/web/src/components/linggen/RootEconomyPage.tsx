@@ -62,6 +62,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
   useEffect(()=>{ if (!details) returnFocus.current?.focus(); },[details]);
   const timing = useEconomyRoundTiming();
   const qi = player.qiV2!;
+  const income = useGameStore(s=>s.lastSummary?.qiIncome);
   const root = getSpiritRootUpgradePlan(player,selected);
   const array = getSpiritArrayUpgradePlan(player);
   const row = qiV2Array(array.level);
@@ -123,6 +124,11 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           <div className="root-economy-meter" role="meter" aria-label="主阵灵气" aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
         </div>
         <p className="root-economy-pool-note">{row.level < QI_V2.array.poolUnlock ? '阵满后灵气散去 · 88级开启灵池' : <>溢出进入灵池 <button onClick={event=>toggleDetails('pool',event)}>{BigInt(qi.pool).toLocaleString('zh-CN')} · 兑换</button></>}</p>
+        {!!income?.produced && <p className="root-economy-pool-note">
+          本次入主阵 {formatGameNumber(income.base)}
+          {!!income.reserve && ` · 入灵池 ${formatGameNumber(income.reserve)}`}
+          {!!income.lost && ` · 散失 ${formatGameNumber(income.lost)}`}
+        </p>}
         <div className="root-economy-actions">
           <SealButton ref={arrayButton} variant="jade" onClick={event=>toggleDetails('array',event)}>{array.next?'查看升阵':'法阵详情'}</SealButton>
           <small>{array.reason ? arrayReason[array.reason] : `升至 ${array.next?.level} 级 · 培养额度 +${allowance.nextIncrease}`}</small>
@@ -135,6 +141,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
     </div>}
     {details==='array' && <ScrollModal open title="聚灵阵升阶" onClose={()=>toggleDetails(null)}>
       <div className="root-economy-modal">
+        {qi.frozen !== '0' && <p>历史兑换凭据 <strong>{BigInt(qi.frozen).toLocaleString('zh-CN')}</strong> · 阵至 88 级转入灵池。</p>}
         <p>{array.level} 级{array.next ? ` → ${array.next.level} 级` : ' · 已满级'}</p>
         {array.next && <p>主阵 <GameNumber value={row.capacity}/> → <GameNumber value={array.next.poolCapacity}/> · 每 5 秒 {row.perRound} → {qiV2Array(array.next.level).perRound} · 培养 +{allowance.nextIncrease} 次</p>}
         {array.materials.map(material=>{
@@ -156,6 +163,8 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
     {details==='pool' && <ScrollModal open title="灵池兑换" onClose={()=>{setExchange(undefined);toggleDetails(null);}}>
       <div className="root-economy-modal">
         <p>灵池余额 <strong>{BigInt(qi.pool).toLocaleString('zh-CN')}</strong>，只用于兑换。</p>
+        {qi.migration.transferredHistorical !== '0' &&
+          <p>由历史兑换凭据转入 {BigInt(qi.migration.transferredHistorical).toLocaleString('zh-CN')}</p>}
         {(Object.keys(QI_V2.exchange) as PoolExchangeItem[]).map(itemId=>{
           const item=getQiPoolExchangePlan(player,itemId,1);
           return <div key={itemId} className="root-economy-material">

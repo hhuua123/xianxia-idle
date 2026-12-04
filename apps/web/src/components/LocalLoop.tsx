@@ -196,7 +196,7 @@ export function OfflineReport() {
               ['自动突破', `${summary.layersAdvanced} 层`],
               ...((summary.qiRoundWork !== undefined || summary.caveRounds !== undefined) && summary.qiIncome ? [
                 [summary.caveRounds !== undefined ? '主阵灵气入账' : '基础灵气入账', <GameNumber value={summary.qiIncome.base} />],
-                ['灵池入账', <GameNumber value={summary.qiIncome.reserve} />],
+                [summary.caveRounds !== undefined ? '灵池入账' : '灵池储备入账', <GameNumber value={summary.qiIncome.reserve} />],
                 ['灵气溢出损失', <GameNumber value={summary.qiIncome.lost} />],
               ] : [['灵气入账', <GameNumber value={summary.qiGained} />]]),
               ...(summary.caveRounds ? [['洞府付薪', `${summary.cavePaidRounds} / ${summary.caveRounds} 轮`]] : []),

@@ -210,28 +210,28 @@ for (const retry of [false, true]) {
     const dispatch = button('灵仆调度');
     const modal = page.getByRole('dialog', { name: '灵仆调度' });
     await dispatch.click();
-    await modal.getByRole('button', { name: '均衡发展' }).click();
+    await modal.getByRole('button', { name: '全速采药' }).click();
     expect((await session()).pendingActions).toEqual([]);
     await modal.getByRole('button', { name: '取消' }).click();
     expect((await session()).state.caveServants).toEqual(before.state.caveServants);
     await dispatch.click();
-    await modal.getByRole('button', { name: '均衡发展' }).click();
+    await modal.getByRole('button', { name: '全速采药' }).click();
     await page.keyboard.press('Escape');
     expect((await session()).pendingActions).toEqual([]);
     expect((await session()).version).toBe(before.version);
     expect(requests).toEqual([]);
 
     await dispatch.click();
-    await modal.getByRole('button', { name: '均衡发展' }).click();
+    await modal.getByRole('button', { name: '全速采药' }).click();
     await modal.getByRole('button', { name: '应用调配方案' }).click();
     await expect(dispatch).toBeDisabled();
     await expect(page.getByText('灵仆调配同步中')).toBeVisible();
     await expect(page.locator('.cave-workforce')).toContainText('待命 0');
     const pending = await session();
     expect(pending.version).toBe(before.version);
-    expect(pending.pendingActions).toHaveLength(5);
+    expect(pending.pendingActions).toHaveLength(4);
     expect(pending.pendingActions.every((action) => action.kind === 'assign')).toBe(true);
-    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientQiV2: 2, clientNumericVersion: 3, clientCultivationRulesVersion: 2, clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1 };
+    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientQiV2: 2, clientQiEconomyRulesVersion: 1, clientNumericVersion: 3, clientCultivationRulesVersion: 2, clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1 };
     await expect.poll(() => requests).toEqual([payload]);
     release();
 
@@ -244,7 +244,7 @@ for (const retry of [false, true]) {
     }
     await expect.poll(async () => (await session()).version).toBe(before.version + 1);
     expect(requests).toEqual(retry ? [payload, payload] : [payload]);
-    const expected = g.applyCavePreset(before.state, 'balanced').nextState.caveServants;
+    const expected = g.applyCavePreset(before.state, 'herb_focus').nextState.caveServants;
     expect((await session()).state.caveServants).toEqual(expected);
     expect((await session()).version).toBe(before.version + 1);
     expect((await session()).pendingActions).toEqual([]);

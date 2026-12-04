@@ -320,6 +320,10 @@ for (const width of [375, 1366]) {
 
   test(`内视精确显示本源生命增量 ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
+    // Keep this exact source-value regression on its historical ruleset.
+    await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({
+      schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1,revision:1,
+    })),g.createInitialPlayerState());
     await page.goto('/');
     if (width > 375) await toggleTheme(page);
     await navigateTo(page, '内视');

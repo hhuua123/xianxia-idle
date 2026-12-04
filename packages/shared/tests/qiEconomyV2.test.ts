@@ -172,6 +172,24 @@ describe('新版灵气与洞府合同', () => {
     expect(getSpiritRootUpgradePlan(raised,'wood').qiCost).toBe(150);
   });
 
+  it('旧档超额度只固化保留额度，新的解锁阵级不会重复收费', () => {
+    const old=migrateQiEconomyV1(legacy(),now);
+    qiRealm(old);
+    old.spiritArrayLevel=15;
+    old.spiritRoots.stages={metal:7,wood:7,water:7,fire:7,earth:7};
+    old.spiritRoots.affinity=['fire'];
+    const p=migrateQiEconomyV2(old,now+1000);
+    expect(p.qiV2).toMatchObject({rootTested:true,rootAllowance:8});
+    expect(getRootAllowance(p)).toMatchObject({used:30,total:22,available:0});
+    p.spiritArrayLevel=16;
+    expect(getRootAllowance(p)).toMatchObject({used:30,total:24,available:2,nextUse:23});
+    const base=getSpiritRootUpgradePlan(p,'metal');
+    const discounted=getSpiritRootUpgradePlan(p,'fire');
+    expect(base.baseCost).toBe(qiV2Array(16).capacity);
+    expect(discounted.qiCost).toBe(Math.ceil(base.baseCost*85/100));
+    expect(discounted.discountSource).toBe('affinity');
+  });
+
   it('保留独立V1切点、旧余额、负粮与微单位尾数并可重放', () => {
     const old=migrateQiEconomyV1(legacy(),now);
     old.spiritQi=1000;
