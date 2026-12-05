@@ -344,6 +344,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       <BattleReportModal
         report={battle?.report ?? null}
         title={`${battleName ?? '商盟甲人'}战报`}
+        scene={{ id: `commerce.${COMMERCE_CONFIG.floors.find((f) => f.guard.id === battle?.golemId)?.id ?? 'foundation'}`, kind: 'commerce' }}
         settlementNote={
           battle?.won ? `第 ${battle.unlockedFloor} 层已解锁。` : '备好功法装备，再来挑战。'
         }

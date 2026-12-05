@@ -1,4 +1,5 @@
-import { BattlePet, type PetDamageComponents } from './petBattle';
+import { createPetCombatUnit, PetBondEffects, petStrikeBase, petStrikeCrit, type PetDamageComponents } from './petBattle';
+import { PET_CONFIG, petSpecies } from './petConfig';
 import { PET_SPECIES } from '../types/pet';
 import { CRAFTING_CONFIG, getCompanionDef } from './craftingConfig';
 import type {
@@ -7,15 +8,18 @@ import type {
   CombatContext,
   BattleSeed,
   BattleResult,
+  BattleLog,
+  BattleRosterEntry,
+  BattleSide,
   UnitSnapshot,
   SkillDef,
   CombatBuffId,
   TrainingDummy,
 } from '../types/combat';
-import { COMBAT_STAT_IDS } from '../types/combat';
+import { COMBAT_STAT_IDS, TEAM_BATTLE_MAX_PER_SIDE, TEAM_BATTLE_VERSION } from '../types/combat';
 import { getLegacySkillConfig, SKILL_CONFIG, scaleSkillDefinition } from './skillConfig';
 import { isValidRngKeyPart, keyedUniform } from './prng';
-import { GONGFA_RULES, getGongfaLevel, SKILL_SYSTEM_VERSION } from './gongfaConfig';
+import { GONGFA_RULES, getGongfaLevel, SKILL_SYSTEM_VERSION, type DamageChannel } from './gongfaConfig';
 import { GongfaBattle } from './gongfaBattle';
 import enemyAdaptation from '../config/gongfa/enemy_skill_adaptation_v1.json';
 
@@ -40,6 +44,8 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     !unit.id ||
     !unit.name ||
     !unit.stats ||
+    (unit.kind !== undefined && !['cultivator', 'pet', 'monster', 'puppet'].includes(unit.kind)) ||
+    (unit.portrait !== undefined && (typeof unit.portrait !== 'string' || unit.portrait.length > 200)) ||
     (unit.petSystemVersion !== undefined && unit.petSystemVersion !== 2) ||
     (unit.petSystemVersion === 2 && (unit.companions?.length ?? 0) > 0) ||
     (!!unit.petAura && (!unit.activePet || !COMBAT_STAT_IDS.includes(unit.petAura.stat) ||
@@ -122,7 +128,13 @@ export function createDummyCombatUnit(dummy: Pick<TrainingDummy, 'name' | 'stats
     skills: dummy.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
   };
 }
-/** 纯函数：只修改深拷贝的 ctx。每回合双方各有一次行动机会。 */
+export interface TeamBattleInput {
+  /** 我方 1–6 名（灵兽由携带者的 activePet 自动展开，计入人数）。首位为兼容旧判定的“玩家”。 */
+  allies: CombatUnit[];
+  /** 敌方 1–6 名。首位为兼容旧判定的“敌人”。 */
+  enemies: CombatUnit[];
+}
+/** 纯函数：只修改深拷贝的 ctx。单挑为双主体战斗的兼容入口。 */
 export function runBattle(
   playerUnit: CombatUnit,
   enemyUnit: CombatUnit,
@@ -130,19 +142,66 @@ export function runBattle(
   hooks: CombatRuleHook[] = [],
   options: { recordCastDetails?: boolean } = {},
 ): BattleResult {
+  return runTeamBattle({ allies: [playerUnit], enemies: [enemyUnit] }, seed, hooks, options);
+}
+/** 纯函数：1–6 人/侧队伍战斗。
+ * - 每回合开始按有效速度从高到低锁定全场出手顺序；同速我方在前，再按阵位。
+ * - 每个单位出手时对存活敌方单位做种子随机选择；只有一名候选时不消耗随机数（单挑与旧结果一致）。
+ * - 护盾/防御等“按对方行动机会”计时的效果，对方阵营在每回合首次有人行动时计一次。
+ * - 灵兽由主人 activePet 展开为独立单位，按速度出手、可被攻击；主人倒下时灵兽退场。 */
+export function runTeamBattle(
+  input: TeamBattleInput,
+  seed: BattleSeed,
+  hooks: CombatRuleHook[] = [],
+  options: { recordCastDetails?: boolean } = {},
+): BattleResult {
   if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh))
     throw new Error('[combat] invalid seed');
-  const player = copyUnit(playerUnit),
-    enemy = copyUnit(enemyUnit),
-    rule = SKILL_CONFIG.battle;
-  if (player.id === enemy.id) throw new Error('[combat] duplicate unit ids');
+  if (!input || !Array.isArray(input.allies) || !Array.isArray(input.enemies) ||
+      !input.allies.length || !input.enemies.length)
+    throw new Error('[combat] invalid teams');
+  const rule = SKILL_CONFIG.battle;
+  const expand = (units: CombatUnit[]) => units.flatMap((source) => {
+    if (source?.petBond) throw new Error('[combat] invalid unit');
+    const unit = copyUnit(source);
+    return unit.activePet ? [unit, createPetCombatUnit(unit)] : [unit];
+  });
+  const allies = expand(input.allies), enemies = expand(input.enemies);
+  if (allies.length > TEAM_BATTLE_MAX_PER_SIDE || enemies.length > TEAM_BATTLE_MAX_PER_SIDE)
+    throw new Error('[combat] team too large');
+  const units = [...allies, ...enemies];
+  if (new Set(units.map((u) => u.id)).size !== units.length) throw new Error('[combat] duplicate unit ids');
+  const player = allies[0], enemy = enemies[0];
+  const sides = new Map<string, BattleSide>(units.map((u) => [u.id, allies.includes(u) ? 'ally' : 'enemy']));
+  const slots = new Map<CombatUnit, number>(units.map((u) => [u, (allies.includes(u) ? allies : enemies).indexOf(u) + 1]));
+  const team = (side: BattleSide) => (side === 'ally' ? allies : enemies);
+  const opponents = (u: CombatUnit) => team(sides.get(u.id) === 'ally' ? 'enemy' : 'ally');
+  const living = (list: readonly CombatUnit[]) => list.filter((u) => u.health > 0);
+  const multi = units.length > 2;
+  const roster: BattleRosterEntry[] = units.map((u) => ({
+    id: u.id,
+    name: u.name,
+    side: sides.get(u.id)!,
+    slot: slots.get(u)!,
+    kind: u.kind ?? (u.petBond ? 'pet' : 'cultivator'),
+    speed: u.stats.speed,
+    maxHealth: u.stats.health,
+    maxSpirit: u.stats.spirit,
+    ...(u.petBond ? { ownerId: u.petBond.ownerId, petId: u.petBond.petId, speciesId: u.petBond.speciesId } : {}),
+    ...(u.portrait ? { portrait: u.portrait } : {}),
+  }));
+  const turnOrders: string[][] = [];
   let nonce = 0;
   let gongfa: GongfaBattle | undefined;
-  const pets = new Map<CombatUnit, BattlePet>();
+  const bonds = new Map<CombatUnit, PetBondEffects>();
+  const petOwner = new Map<CombatUnit, CombatUnit>();
+  for (const pet of units) if (pet.petBond) petOwner.set(pet, units.find((u) => u.id === pet.petBond!.ownerId)!);
   const ctx: CombatContext = {
     turn: 0,
     player,
     enemy,
+    allies,
+    enemies,
     logs: [],
     random: () => keyedUniform(seed.keyLow, seed.keyHigh, nonce++),
   };
@@ -153,32 +212,39 @@ export function runBattle(
     spirit: u.spirit,
     maxHealth: u.stats.health,
     maxSpirit: u.stats.spirit,
-    shield: u.shield + (pets.get(u)?.snapshot().shield ?? 0),
-    ...(pets.has(u) ? {pet: pets.get(u)!.snapshot()} : {}),
+    shield: u.shield + (bonds.get(u)?.shieldValue ?? 0),
     buffs: u.buffs.map((b) => ({ ...b })),
     ...(gongfa ? { gongfa: gongfa.snapshot(u) } : {}),
   });
+  const stamp = (frame: BattleLog) => {
+    frame.player = snapshot(player);
+    frame.enemy = snapshot(enemy);
+    if (multi) frame.units = units.map(snapshot);
+  };
   const log = (
     actor: string,
     skillName: string,
     text: string,
-    kind: (typeof ctx.logs)[number]['kind'],
-    cast?: (typeof ctx.logs)[number]['cast'],
-    origin?: (typeof ctx.logs)[number]['origin'],
-    mitigation?: (typeof ctx.logs)[number]['mitigation'],
-  ) =>
-    ctx.logs.push({
+    kind: BattleLog['kind'],
+    cast?: BattleLog['cast'],
+    origin?: BattleLog['origin'],
+    mitigation?: BattleLog['mitigation'],
+    target?: string,
+  ) => {
+    const frame = {
       round: ctx.turn,
       actor,
       skillName,
       text,
       kind,
+      ...(target ? { target } : {}),
       ...(cast ? { cast } : {}),
       ...(origin ? { origin } : {}),
       ...(mitigation ? { mitigation } : {}),
-      player: snapshot(player),
-      enemy: snapshot(enemy),
-    });
+    } as BattleLog;
+    stamp(frame);
+    ctx.logs.push(frame);
+  };
   const has = (u: CombatUnit, id: CombatBuffId) =>
     u.buffs.some((b) => b.id === id && b.remainingTurns > 0);
   const buff = (u: CombatUnit, id: CombatBuffId, duration: number, source?: SkillDef) => {
@@ -193,7 +259,7 @@ export function runBattle(
     return defense ? 1 - (defense.defenseReduction ?? rule.defenseBuffReduction) : 1;
   };
   const sanitize = () => {
-    for (const u of [player, enemy]) {
+    for (const u of units) {
       if (
         !COMBAT_STAT_IDS.every(
           (k) => Number.isFinite(u.stats[k]) && u.stats[k] >= 0 && u.stats[k] <= 1e12,
@@ -215,22 +281,39 @@ export function runBattle(
     if (unit.buffs.some((b) => b.id === 'shield' && b.remainingTurns <= 0)) unit.shield = 0;
     unit.buffs = unit.buffs.filter((b) => b.remainingTurns > 0);
   };
-  /** 防御/护盾按对方的行动机会计时，先后手变换也不提前失去保护。
+  /** 灵兽倒下撤销光环；主人倒下时灵兽随之退场。可重复调用。 */
+  const settleFalls = () => {
+    for (const [pet, owner] of petOwner) {
+      const bond = bonds.get(owner);
+      if (!bond) continue;
+      if (pet.health <= 0 && bond.retire())
+        log(pet.id, pet.name, '灵兽退战，专属光环和余效散去。', 'companion', undefined, 'companion', undefined, pet.id);
+      else if (owner.health <= 0 && pet.health > 0 && PET_CONFIG.combat.independentAction.retreatWhenOwnerFalls) {
+        pet.health = 0;
+        pet.shield = 0;
+        bond.retire();
+        log(pet.id, pet.name, '主人倒下，灵兽护主退场。', 'companion', undefined, 'companion', undefined, pet.id);
+      }
+    }
+  };
+  /** 种子随机选择存活敌方单位；仅一名候选时不消耗随机数。 */
+  const pickTarget = (actor: CombatUnit) => {
+    const candidates = living(opponents(actor));
+    if (candidates.length <= 1) return candidates[0];
+    return candidates[Math.min(candidates.length - 1, Math.floor(ctx.random() * candidates.length))];
+  };
+  /** 防御/护盾按对方阵营的行动机会计时（每回合首次行动计一次），先后手变换也不提前失去保护。
    * 眩晕按受控者行动计时；破甲只在后续进攻机会结算后扣减。
    * 攻击增益只消耗行动开始时已存在的实例，
    * 本次施放/刷新的自身增益不扣次数。加速在下次先手比较真实使用后单独计时。 */
-  const finishAction = (actor: CombatUnit, atStart: readonly CombatUnit['buffs'][number][]) => {
+  const finishAction = (actor: CombatUnit, atStart: readonly CombatUnit['buffs'][number][], firstOfSide: boolean) => {
     tickBuffs(actor, (b) => b.id === 'stun' || (b.id === 'attackUp' && atStart.includes(b)));
-    tickBuffs(
-      actor === player ? enemy : player,
-      (b) => b.id === 'shield' || b.id === 'defense',
-    );
+    if (firstOfSide)
+      for (const other of opponents(actor)) tickBuffs(other, (b) => b.id === 'shield' || b.id === 'defense');
     if (gongfa) {
-      gongfa.finish(actor, actor === player ? enemy : player);
+      gongfa.finish(actor, opponents(actor));
       // End-of-opportunity changes belong on this action's last replay frame.
-      const frame = ctx.logs.at(-1)!;
-      frame.player = snapshot(player);
-      frame.enemy = snapshot(enemy);
+      stamp(ctx.logs.at(-1)!);
     }
   };
   const damageEvent = (
@@ -238,7 +321,7 @@ export function runBattle(
     origin: 'primary' | 'reflection' | 'companion',
     raw?: PetDamageComponents,
   ) => {
-    const petAbsorbed = pets.get(target)?.absorbDamage(damage) ?? 0;
+    const petAbsorbed = bonds.get(target)?.absorbDamage(damage) ?? 0;
     const absorbed = Math.min(target.shield, damage - petAbsorbed);
     const dealt = Math.min(target.health, damage - absorbed - petAbsorbed);
     target.shield -= absorbed;
@@ -247,42 +330,98 @@ export function runBattle(
     sanitize();
     log(actor.id, name,
       `${origin === 'reflection' ? '反震！' : critical ? '暴击！' : ''}${target.name}受创 ${dealt}${absorbed + petAbsorbed ? `，护盾吸收 ${absorbed + petAbsorbed}` : ''}。`,
-      critical ? 'critical' : 'damage', undefined, gongfa || origin === 'companion' ? origin : undefined);
+      critical ? 'critical' : 'damage', undefined, gongfa || origin === 'companion' ? origin : undefined, undefined,
+      multi ? target.id : undefined);
     if (raw) ctx.logs.at(-1)!.rawBeforeTargetMitigationByType = raw;
+    settleFalls();
     return dealt;
   };
-  if (player.skillSystemVersion || enemy.skillSystemVersion)
-    gongfa = new GongfaBattle([player, enemy], () => ctx.random(), (actor, skill, text, kind, origin, mitigation) =>
+  const legacyRoll = (target: CombatUnit, accuracy: number, crit: number) => {
+    const hit = Math.max(rule.hitMin, Math.min(rule.hitMax, (accuracy - target.stats.evade) / rule.percentScale));
+    if (ctx.random() >= hit) return { landed: false, critical: false };
+    return { landed: true, critical: ctx.random() < Math.max(0,
+      Math.min(rule.critMax, (crit - target.stats.critResist) / rule.percentScale)) };
+  };
+  const legacyPetDamage = (target: CombatUnit, channel: DamageChannel, base: number, critical: boolean) => {
+    const panel = channel === 'physical' ? target.stats.physicalResist : target.stats.magicResist;
+    const resist = panel * (has(target, 'armorBreak') ? rule.armorBreakFactor : 1);
+    return Math.max(rule.minimumDamage, Math.round(base * rule.resistScale /
+      (rule.resistScale + resist) * legacyDefenseFactor(target) * (critical ? rule.critMultiplier : 1)));
+  };
+  /** 灵兽独立出手：物种伤害 + 每隔数次为主人触发物种余效。不触发主人功法效果，不耗神识。 */
+  const petStrike = (pet: CombatUnit, target: CombatUnit) => {
+    const owner = petOwner.get(pet)!;
+    const profile = petSpecies(pet.petBond!.speciesId);
+    const origin = gongfa ? 'primary' as const : undefined;
+    log(pet.id, profile.skillName, `${pet.name}施展「${profile.skillName}」。`, 'cast', undefined, origin, undefined, target.id);
+    const armor = target.buffs.find((b) => b.id === 'armorBreak');
+    const roll = gongfa
+      ? gongfa.rollAttack(target, pet.stats.accuracy, petStrikeCrit(pet))
+      : legacyRoll(target, pet.stats.accuracy, petStrikeCrit(pet));
+    if (!roll.landed) {
+      log(pet.id, profile.skillName, `${target.name}身形一错，避开锋芒。`, 'miss', undefined, origin, undefined, target.id);
+      gongfa?.miss(pet, target);
+    } else {
+      const channel = profile.damageChannel as DamageChannel;
+      const base = petStrikeBase(pet);
+      let damage = gongfa ? gongfa.petDamage(target, channel, base, roll.critical) : legacyPetDamage(target, channel, base, roll.critical);
+      const guard = bonds.get(target);
+      if (guard && channel === 'magic') damage = Math.max(rule.minimumDamage, Math.round(damage * guard.magicFactor(1)));
+      const dealt = damageEvent(pet, target, damage, profile.skillName, roll.critical, 'primary');
+      gongfa?.afterDamage(pet, target, dealt, damageEvent);
+    }
+    if (armor) tickBuffs(target, (b) => b === armor);
+    bonds.get(owner)?.afterStrike((text) =>
+      log(pet.id, profile.skillName, text, 'companion', undefined, 'companion', undefined, owner.id));
+  };
+  if (units.some((u) => u.skillSystemVersion))
+    gongfa = new GongfaBattle(units, sides, () => ctx.random(), (actor, skill, text, kind, origin, mitigation) =>
       log(actor, skill, text, kind, undefined, origin, mitigation));
   for (const h of hooks) h.onBattleStart?.(ctx);
   sanitize();
-  for (const u of [player, enemy]) if (u.activePet) pets.set(u, new BattlePet(u, u.activePet));
+  for (const [pet, owner] of petOwner) bonds.set(owner, new PetBondEffects(owner, pet));
   log(player.id, '入阵', '神识凝定，演武开始。', 'start');
-  gongfa?.start(player);
-  gongfa?.start(enemy);
+  for (const u of units) gongfa?.start(u);
   let rounds = 0;
-  while (player.health > 0 && enemy.health > 0 && rounds < rule.maxRounds) {
+  while (living(allies).length && living(enemies).length && rounds < rule.maxRounds) {
     ctx.turn = ++rounds;
+    gongfa?.roundStart();
     const speed = (u: CombatUnit) =>
       u.stats.speed * (has(u, 'speedUp') ? rule.speedBuffFactor : 1);
-    const order = speed(player) >= speed(enemy) ? [player, enemy] : [enemy, player];
+    const order = living(units).sort((a, b) =>
+      speed(b) - speed(a) ||
+      Number(sides.get(a.id) === 'enemy') - Number(sides.get(b.id) === 'enemy') ||
+      slots.get(a)! - slots.get(b)!);
+    turnOrders.push(order.map((u) => u.id));
     // 先锁定本轮行动顺序，再消费这一次加速；不改写已锁定的顺序。
-    for (const unit of [player, enemy]) tickBuffs(unit, (b) => b.id === 'speedUp');
+    for (const unit of units) tickBuffs(unit, (b) => b.id === 'speedUp');
+    const sidesActed = new Set<BattleSide>();
     for (const actor of order) {
-      const target = actor === player ? enemy : player;
-      if (actor.health <= 0 || target.health <= 0) break;
+      if (!living(opponents(actor)).length) break;
+      if (actor.health <= 0) continue;
       for (const h of hooks) h.onTurnStart?.(ctx, actor);
       sanitize();
-      if (actor.health <= 0 || target.health <= 0) break;
+      settleFalls();
+      if (!living(opponents(actor)).length) break;
+      if (actor.health <= 0) continue;
+      const side = sides.get(actor.id)!;
+      const firstOfSide = !sidesActed.has(side);
+      sidesActed.add(side);
       const buffsAtStart = [...actor.buffs];
       gongfa?.begin(actor);
       const restored = Math.min(actor.stats.qiRecovery, actor.stats.spirit - actor.spirit);
       actor.spirit += restored;
-      if (restored > 0) log(actor.id, '自然回神', `回神 +${restored.toFixed(1)}`, 'recover');
+      if (restored > 0) log(actor.id, '自然回神', `回神 +${restored.toFixed(1)}`, 'recover', undefined, undefined, undefined, multi ? actor.id : undefined);
       gongfa?.cleanseAtStart(actor);
       if (has(actor, 'stun')) {
-        log(actor.id, '缚灵', '身形受缚，本次行动停滞。', 'control');
-        finishAction(actor, buffsAtStart);
+        log(actor.id, '缚灵', '身形受缚，本次行动停滞。', 'control', undefined, undefined, undefined, multi ? actor.id : undefined);
+        finishAction(actor, buffsAtStart, firstOfSide);
+        continue;
+      }
+      const target = pickTarget(actor)!;
+      if (actor.petBond) {
+        petStrike(actor, target);
+        finishAction(actor, buffsAtStart, firstOfSide);
         continue;
       }
       const preCastHp = target.health;
@@ -336,11 +475,13 @@ export function runBattle(
         options.recordCastDetails ? { slotIndex: choice && !castGongfa ? null : slotIndex,
           spiritSpent: skill.spiritCost, fallback, ...(choice ? { skipped: choice.skipped } : {}) } : undefined,
         gongfa ? 'primary' : undefined,
+        undefined,
+        multi ? target.id : undefined,
       );
       if (skill.spiritRestore > 0) {
         const amount = Math.min(skill.spiritRestore, actor.stats.spirit - actor.spirit);
         actor.spirit += amount;
-        log(actor.id, skill.name, `凝神，神识 +${amount.toFixed(1)}`, 'recover');
+        log(actor.id, skill.name, `凝神，神识 +${amount.toFixed(1)}`, 'recover', undefined, undefined, undefined, multi ? actor.id : undefined);
       }
       const effectiveAttack = gongfa ? gongfa.attack(actor) :
         actor.stats.attack * (has(actor, 'attackUp') ? rule.attackBuffFactor : 1);
@@ -350,11 +491,11 @@ export function runBattle(
           Math.round(effectiveAttack * skill.shieldCoefficient),
         );
         buff(actor, 'shield', skill.duration);
-        log(actor.id, skill.name, `玉障凝成，护盾 ${actor.shield}`, 'shield');
+        log(actor.id, skill.name, `玉障凝成，护盾 ${actor.shield}`, 'shield', undefined, undefined, undefined, multi ? actor.id : undefined);
       }
       let landed = skill.damageCoefficient === 0;
       let rawBeforeTargetMitigationByType: PetDamageComponents | undefined;
-      const actorPet = pets.get(actor), targetPet = pets.get(target);
+      const actorPet = bonds.get(actor), targetPet = bonds.get(target);
       const petAccuracy = skill.damageCoefficient > 0 ? actorPet?.nextHitAccuracy() ?? 0 : 0;
       let hpDamage = 0;
       let armorBreakAtAttack: CombatUnit['buffs'][number] | undefined;
@@ -363,7 +504,7 @@ export function runBattle(
         const attack = gongfa.hitAndCrit(actor, target, castGongfa, petAccuracy);
         landed = attack.landed;
         if (!landed) {
-          log(actor.id, skill.name, `${target.name}身形一错，避开锋芒。`, 'miss', undefined, 'primary');
+          log(actor.id, skill.name, `${target.name}身形一错，避开锋芒。`, 'miss', undefined, 'primary', undefined, multi ? target.id : undefined);
           gongfa.miss(actor, target);
         } else {
           const weights = castGongfa?.form.damageWeights ?? {
@@ -389,7 +530,7 @@ export function runBattle(
           ),
         );
         if (ctx.random() >= chance)
-          log(actor.id, skill.name, `${target.name}身形一错，避开锋芒。`, 'miss');
+          log(actor.id, skill.name, `${target.name}身形一错，避开锋芒。`, 'miss', undefined, undefined, undefined, multi ? target.id : undefined);
         else {
           landed = true;
           const critical =
@@ -430,9 +571,11 @@ export function runBattle(
             skill.name,
             `${critical ? '暴击！' : ''}${target.name}受创 ${dealt}${absorbed + petAbsorbed ? `，护盾吸收 ${absorbed + petAbsorbed}` : ''}。`,
             critical ? 'critical' : 'damage',
+            undefined, undefined, undefined, multi ? target.id : undefined,
           );
           if (rawBeforeTargetMitigationByType)
             ctx.logs.at(-1)!.rawBeforeTargetMitigationByType = rawBeforeTargetMitigationByType;
+          settleFalls();
         }
       }
       if (skill.buff && landed && target.health > 0) {
@@ -443,38 +586,17 @@ export function runBattle(
           skill.name,
           `${recipient.name}获得「${SKILL_CONFIG.buffNames[skill.buff]}」${skill.duration} 回合。`,
           'buff',
+          undefined, undefined, undefined, multi ? recipient.id : undefined,
         );
       }
       if (landed) gongfa?.afterDamage(actor, target, hpDamage, damageEvent);
       if (armorBreakAtAttack) tickBuffs(target, (b) => b === armorBreakAtAttack);
-      finishAction(actor, buffsAtStart);
-      if (actor.health > 0 && target.health > 0 && rawBeforeTargetMitigationByType)
-        targetPet?.receiveEnemyAction(rawBeforeTargetMitigationByType,
-          (name, text) => log(target.id, name, text, 'companion', undefined, 'companion'));
-      const effectiveAction = skill.damageCoefficient > 0 || skill.shieldCoefficient > 0 || skill.buff !== null;
-      if (effectiveAction) actorPet?.assist(target,
-        (accuracy, crit) => {
-          if (gongfa) return gongfa.rollAttack(target, accuracy, crit);
-          const hit = Math.max(rule.hitMin, Math.min(rule.hitMax, (accuracy - target.stats.evade) / rule.percentScale));
-          if (ctx.random() >= hit) return {landed: false, critical: false};
-          return {landed: true, critical: ctx.random() < Math.max(0,
-            Math.min(rule.critMax, (crit - target.stats.critResist) / rule.percentScale))};
-        },
-        (channel, base, critical) => {
-          if (gongfa) return gongfa.petDamage(target, channel, base, critical);
-          const panel = channel === 'physical' ? target.stats.physicalResist : target.stats.magicResist;
-          const resist = panel * (has(target, 'armorBreak') ? rule.armorBreakFactor : 1);
-          return Math.max(rule.minimumDamage, Math.round(base * rule.resistScale /
-            (rule.resistScale + resist) * legacyDefenseFactor(target) * (critical ? rule.critMultiplier : 1)));
-        },
-        (damage, name, critical) => { damageEvent(actor, target, damage, name, critical, 'companion'); },
-        (name, text) => log(actor.id, name, text, 'companion', undefined, 'companion'));
+      finishAction(actor, buffsAtStart, firstOfSide);
     }
     // 助战在完整回合末触发，不占用出战槽，也不会复活已倒下的主人。
     for (const owner of order) {
-      const target = owner === player ? enemy : player;
       for (const companion of owner.companions ?? []) {
-        if (owner.health <= 0 || target.health <= 0) break;
+        if (owner.health <= 0 || !living(opponents(owner)).length) break;
         const cfg = getCompanionDef(companion.id)!,
           assist = cfg.assist;
         if (ctx.turn % assist.intervalRounds !== 0) continue;
@@ -484,6 +606,7 @@ export function runBattle(
             (companion.level - 1) * assist.levelGrowth +
             companion.friendship * assist.friendshipGrowth);
         if (assist.kind === 'damage') {
+          const target = pickTarget(owner)!;
           const armor = target.buffs.find((b) => b.id === 'armorBreak');
           const resist = gongfa ? gongfa.companionResistance(target) :
             target.stats.physicalResist * (armor ? rule.armorBreakFactor : 1);
@@ -494,7 +617,7 @@ export function runBattle(
                 legacyDefenseFactor(target),
             ),
           );
-          const petShield = pets.get(target)?.absorbDamage(damage) ?? 0;
+          const petShield = bonds.get(target)?.absorbDamage(damage) ?? 0;
           const absorbed = Math.min(target.shield, damage - petShield),
             dealt = Math.min(target.health, damage - absorbed - petShield);
           target.shield -= absorbed;
@@ -508,7 +631,10 @@ export function runBattle(
             'companion',
             undefined,
             gongfa ? 'companion' : undefined,
+            undefined,
+            multi ? target.id : undefined,
           );
+          settleFalls();
           if (armor) tickBuffs(target, (b) => b === armor);
         } else if (assist.kind === 'heal') {
           const heal = Math.min(
@@ -523,10 +649,12 @@ export function runBattle(
             'companion',
             undefined,
             gongfa ? 'companion' : undefined,
+            undefined,
+            multi ? owner.id : undefined,
           );
         } else {
           if (owner.skillSystemVersion)
-            gongfa!.companionShield(owner, target, owner.stats.attack * factor, assist.intervalRounds);
+            gongfa!.companionShield(owner, owner.stats.attack * factor, assist.intervalRounds);
           else {
             owner.shield = Math.max(owner.shield, Math.round(owner.stats.attack * factor));
             buff(owner, 'shield', assist.intervalRounds);
@@ -538,29 +666,37 @@ export function runBattle(
             'companion',
             undefined,
             gongfa ? 'companion' : undefined,
+            undefined,
+            multi ? owner.id : undefined,
           );
         }
       }
     }
     for (const h of hooks) h.onTurnEnd?.(ctx);
     sanitize();
+    settleFalls();
   }
-  const winner =
-    player.health <= 0 && enemy.health <= 0
-      ? null
-      : player.health <= 0
-        ? enemy.id
-        : enemy.health <= 0
-          ? player.id
-          : null;
+  const alliesStanding = living(allies).length > 0, enemiesStanding = living(enemies).length > 0;
+  const winnerSide: BattleSide | null =
+    !alliesStanding && !enemiesStanding ? null : !alliesStanding ? 'enemy' : !enemiesStanding ? 'ally' : null;
+  const winner = winnerSide === 'ally' ? player.id : winnerSide === 'enemy' ? enemy.id : null;
   log(
     winner ?? player.id,
     '结算',
     winner
-      ? `${winner === player.id ? player.name : enemy.name}胜出。`
+      ? `${winner === player.id ? player.name : enemy.name}${team(winnerSide!).length > 1 ? '一方' : ''}胜出。`
       : `鏖战${rounds}回合，平局收势。`,
     'end',
   );
-  return { winner, totalRounds: rounds, logs: ctx.logs, ...(gongfa ? { rngDraws: nonce } : {}),
-    ...(pets.size ? {petSystemVersion: 2 as const} : {}) };
+  return {
+    winner,
+    winnerSide,
+    totalRounds: rounds,
+    logs: ctx.logs,
+    teamVersion: TEAM_BATTLE_VERSION,
+    roster,
+    order: turnOrders,
+    ...(gongfa ? { rngDraws: nonce } : {}),
+    ...(bonds.size ? { petSystemVersion: 2 as const } : {}),
+  };
 }

@@ -210,7 +210,7 @@ export function validateSkillsFile(raw: unknown): Readonly<SkillsConfig> {
     b.trainingSeed.keyLow > 0xffffffff ||
     !integer(b.trainingSeed?.keyHigh) ||
     b.trainingSeed.keyHigh > 0xffffffff ||
-    b.speeds.join('/') !== '1/2'
+    b.speeds.join('/') !== '0.5/1/2/4'
   )
     fail();
   if (

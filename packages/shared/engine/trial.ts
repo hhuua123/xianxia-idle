@@ -1,13 +1,14 @@
 import { getRealmNodeStatus, isRealmNodeCleared } from './explore';
 import type { PlayerState, SectId } from '../types/player';
-import type { BattleSeed, BattleResult, CombatUnit } from '../types/combat';
+import type { BattleSeed, BattleResult } from '../types/combat';
 import type { MapReward } from '../types/map';
 import { TRIAL_CONFIG, type TrialEnemy } from './trialConfig';
 import { validEventState } from './eventState';
 import { validLoadoutState } from './skill';
 import { realmMeets, validSectState } from './sect';
 import { clonePlayerState } from './state';
-import { runBattle } from './combatEngine';
+import { runTeamBattle } from './combatEngine';
+import { BATTLE_FORMATIONS, createEnemyUnit } from './battleFormations';
 import { createPlayerCombatUnit } from './stats';
 import { grantMapReward } from './mapRewards';
 import { isValidRngKeyPart } from './prng';
@@ -27,18 +28,10 @@ function valid(p: PlayerState) {
   return validEventState(p) && validLoadoutState(p) && validSectState(p.sect);
 }
 function fight(p: PlayerState, e: TrialEnemy, seed: BattleSeed) {
-  const enemy: CombatUnit = {
-    id: 'enemy',
-    name: e.name,
-    stats: { ...e.stats },
-    health: e.stats.health,
-    spirit: e.stats.spirit,
-    skills: e.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
-    shield: 0,
-    buffs: [],
-    skillCursor: 0,
-  };
-  return runBattle(createPlayerCombatUnit(p), enemy, seed);
+  const f = BATTLE_FORMATIONS.trial;
+  const enemies = [createEnemyUnit(e, 0, { kind: 'cultivator', scaleBp: f.escortNames.length ? f.leaderScaleBp : 10000 }),
+    ...f.escortNames.map((name, i) => createEnemyUnit(e, i + 1, { name, kind: 'cultivator', scaleBp: f.escortScaleBp }))];
+  return runTeamBattle({ allies: [createPlayerCombatUnit(p)], enemies }, seed);
 }
 function challenge(
   state: PlayerState,

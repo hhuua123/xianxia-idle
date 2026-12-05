@@ -1,0 +1,72 @@
+import file from '../config/battleFormations.json';
+import type { BattleSeed, BattleUnitKind, CombatStats, CombatUnit } from '../types/combat';
+import { TEAM_BATTLE_MAX_PER_SIDE } from '../types/combat';
+import { deepFreeze } from './configValidate';
+import { keyedUniform } from './prng';
+
+/** 多敌人编组的静态配置。业务数值只在 battleFormations.json 中调整。 */
+export const BATTLE_FORMATIONS = deepFreeze(file);
+const bp = (n: unknown) => Number.isSafeInteger(n) && (n as number) > 0 && (n as number) <= 10000;
+const weights = (list: readonly number[]) =>
+  Array.isArray(list) && list.length >= 1 && list.length <= TEAM_BATTLE_MAX_PER_SIDE &&
+  list.every((w) => Number.isSafeInteger(w) && w >= 0) && list.some((w) => w > 0);
+{
+  const f = BATTLE_FORMATIONS;
+  if (f.version !== 1 ||
+      ![1, 2, 3].every((k) => bp(f.groupScaleBp[String(k) as '1' | '2' | '3'])) ||
+      !weights(f.map.battleSizeWeights) || f.map.battleSizeWeights.length > 3 ||
+      !weights(f.petHunt.sizeWeights) || f.petHunt.sizeWeights.length > 3 ||
+      ![1, 2, 3].includes(f.map.ambush.size) ||
+      !bp(f.map.boss.leaderScaleBp) || !bp(f.map.boss.escortScaleBp) || f.map.boss.escorts < 0 || f.map.boss.escorts > 5 ||
+      !bp(f.trial.leaderScaleBp) || !bp(f.trial.escortScaleBp) || f.trial.escortNames.length > 5 ||
+      !bp(f.commerce.leaderScaleBp) || !bp(f.commerce.escortScaleBp) || !f.commerce.escortSuffix ||
+      !Number.isSafeInteger(f.petHunt.randomNonce) || f.petHunt.randomNonce < 65536)
+    throw new Error('[battleFormations] invalid config');
+}
+
+export interface EnemySource {
+  name: string;
+  stats: CombatStats;
+  activeSkillIds: readonly string[];
+}
+/** 第 1 名敌人保留旧 ID `enemy`（兼容旧判定与钩子），其余为 `enemy-2`… */
+export const enemySlotId = (index: number) => (index === 0 ? 'enemy' : `enemy-${index + 1}`);
+/** 由静态配置生成敌方单位；scaleBp 同时缩放气血与攻击，保留整数气血。 */
+export function createEnemyUnit(source: EnemySource, index: number, options: {
+  name?: string; kind?: BattleUnitKind; scaleBp?: number; legacyEnemyId?: CombatUnit['legacyEnemyId'];
+} = {}): CombatUnit {
+  const scale = (options.scaleBp ?? 10000) / 10000;
+  const stats = { ...source.stats };
+  if (scale !== 1) {
+    stats.health = Math.max(1, Math.round(stats.health * scale));
+    stats.attack = Math.round(stats.attack * scale * 1e6) / 1e6;
+  }
+  return {
+    id: enemySlotId(index),
+    name: options.name ?? source.name,
+    kind: options.kind ?? 'monster',
+    stats,
+    health: stats.health,
+    spirit: stats.spirit,
+    shield: 0,
+    buffs: [],
+    skillCursor: 0,
+    skills: source.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
+    ...(options.legacyEnemyId ? { legacyEnemyId: options.legacyEnemyId } : {}),
+  };
+}
+/** 按权重从 [1..n] 取人数；roll ∈ [0,1)。 */
+export function pickGroupSize(sizeWeights: readonly number[], roll: number) {
+  const total = sizeWeights.reduce((s, w) => s + w, 0);
+  let pick = roll * total;
+  for (const [index, weight] of sizeWeights.entries()) {
+    pick -= weight;
+    if (pick < 0) return index + 1;
+  }
+  return sizeWeights.length;
+}
+export const groupScaleBp = (size: number) =>
+  BATTLE_FORMATIONS.groupScaleBp[String(Math.min(3, Math.max(1, size))) as '1' | '2' | '3'];
+/** 不占战斗随机流的编组随机数：使用与战斗 nonce 不相交的高位通道。 */
+export const formationRoll = (seed: BattleSeed, lane: number) =>
+  keyedUniform(seed.keyLow, seed.keyHigh, BATTLE_FORMATIONS.petHunt.randomNonce + lane);

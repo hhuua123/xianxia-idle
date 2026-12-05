@@ -1,3 +1,4 @@
+import { setBattleMotion, useBattleMotion, type BattleMotionPref } from './battle/battlePrefs';
 import { useGameStore } from '../stores/gameStore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { syncClient } from '../services/syncClient';
@@ -128,6 +129,7 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
         >
           切换昼夜主题
         </SealButton>
+        <BattleMotionSetting />
         <p className="sect-intro">云端账号独立保存进度，本地单机存档仍保留在此设备。</p>
         <div className="auth-form" role="group" aria-label="后端服务器设置">
           <label>
@@ -244,5 +246,22 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
         onClose={() => setReports((r) => r.slice(1))}
       />
     </>
+  );
+}
+
+function BattleMotionSetting() {
+  const { pref } = useBattleMotion();
+  const options: [BattleMotionPref, string][] = [['system', '跟随系统'], ['full', '完整演出'], ['reduced', '减少动态']];
+  return (
+    <div className="auth-form" role="radiogroup" aria-label="战斗演出动态">
+      <span>战斗演出动态</span>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {options.map(([value, label]) => (
+          <SealButton key={value} variant={pref === value ? 'jade' : 'ink'} role="radio" aria-checked={pref === value}
+            onClick={() => setBattleMotion(value)}>{label}</SealButton>
+        ))}
+      </div>
+      <small className="sect-intro">减少动态时头像不再突进，仍显示出手者、招式和数值。只保存在本机。</small>
+    </div>
   );
 }

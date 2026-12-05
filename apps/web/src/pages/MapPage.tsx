@@ -585,6 +585,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           key={reportKey}
           report={battles[0]?.report ?? null}
           title={battles[0]?.title ?? '历练战报'}
+          scene={{ id: `map.${battles[0]?.realmId ?? selected}`, kind: battles[0]?.kind ?? 'battle' }}
           settlementNote="历练结果已结算，回放不会重复发放奖励。"
           onClose={() => {
             setBattles((q) => q.slice(1));

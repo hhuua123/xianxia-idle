@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { createDummyCombatUnit, runBattle, runTeamBattle, SKILL_CONFIG, type BattleResult, type CombatUnit } from '@xianxia/shared';
+import { buildTimeline, pendingActors } from '../components/battle/battleTimeline';
+import { buildSchedule, playbackAt } from '../components/battle/battleSchedule';
+import { BattleClock, BEAT_TIMING } from '../components/battle/battleClock';
+import { resolveBattleScene } from '../lib/battleScenes';
+
+const seed = { keyLow: 5, keyHigh: 77 };
+const unit = (id: string, speed: number, dummy = 1): CombatUnit => {
+  const u = createDummyCombatUnit(SKILL_CONFIG.dummies[dummy]);
+  return { ...u, id, name: id, stats: { ...u.stats, speed } };
+};
+const team = () => runTeamBattle({ allies: [unit('player', 30), unit('a2', 25)], enemies: [unit('enemy', 28), unit('e2', 20), unit('e3', 10)] }, seed);
+
+describe('星罗阵时间轴', () => {
+  it('队伍战报：每个出手者一个动作，目标为真实受击者，数值来自快照', () => {
+    const report = team();
+    const t = buildTimeline(report);
+    expect(t.units.map((u) => u.id)).toEqual(['player', 'a2', 'enemy', 'e2', 'e3']);
+    const casts = report.logs.filter((l) => l.kind === 'cast');
+    expect(t.beats.filter((b) => b.kind === 'action')).toHaveLength(casts.length);
+    for (const beat of t.beats.filter((b) => b.kind === 'action')) {
+      const cast = report.logs[beat.castAt];
+      expect(cast.kind).toBe('cast');
+      expect(beat.actorId).toBe(cast.actor);
+      expect(beat.targetId).toBe(cast.target);
+      if (beat.outcome.kind === 'damage') {
+        const before = t.frames[beat.castAt][beat.targetId!].health;
+        const after = t.frames[beat.hitAt][beat.targetId!].health;
+        expect(before - after).toBe(beat.outcome.amount);
+      }
+    }
+    expect(t.rounds).toEqual(report.order);
+    expect(t.winnerSide).toBe(report.winnerSide);
+  });
+
+  it('动作区间连续覆盖全部战报，自然回神并入随后的出手', () => {
+    const t = buildTimeline(team());
+    for (let i = 1; i < t.beats.length; i++) expect(t.beats[i].from).toBe(t.beats[i - 1].to + 1);
+    for (const beat of t.beats)
+      for (let i = beat.from; i < beat.castAt; i++) expect(t.logs[i].actor).toBe(beat.actorId);
+  });
+
+  it('旧双主体战报（无名单）仍可播放，并标出未知与无神识池', () => {
+    const report = runBattle(unit('player', 30), unit('enemy', 20), seed);
+    const legacy: BattleResult = { winner: report.winner, totalRounds: report.totalRounds, logs: report.logs };
+    const t = buildTimeline(legacy);
+    expect(t.legacy).toBe(true);
+    expect(t.units.map((u) => [u.id, u.side])).toEqual([['player', 'ally'], ['enemy', 'enemy']]);
+    expect(t.beats.every((b) => b.kind !== 'action' || b.targetId === (b.actorId === 'player' ? 'enemy' : 'player'))).toBe(true);
+    expect(t.rounds.length).toBe(report.totalRounds);
+    const broken = { ...legacy, logs: legacy.logs.map((l) => ({ ...l, player: { ...l.player, spirit: undefined as unknown as number } })) };
+    expect(buildTimeline(broken).frames[1].player.spirit).toBeUndefined();
+  });
+
+  it('灵兽单位的神识为“无独立神识池”，不借用主人数值', () => {
+    const owner = unit('player', 30);
+    owner.petSystemVersion = 2;
+    owner.activePet = { petId: 1, speciesId: 'wolf', name: '青狼',
+      stats: { health: 300, attack: 10, accuracy: 90, crit: 0, physicalResist: 0, magicResist: 0 } };
+    const t = buildTimeline(runBattle(owner, unit('enemy', 20), seed));
+    const pet = t.units.find((u) => u.kind === 'pet')!;
+    expect(pet.ownerId).toBe('player');
+    expect(t.frames.at(-1)![pet.id].spirit).toBeNull();
+    expect(t.frames.at(-1)!.player.spirit).not.toBeNull();
+  });
+
+  it('待出手队列只含本回合之后的独立出手者', () => {
+    const t = buildTimeline(team());
+    const first = t.beats[0];
+    const pending = pendingActors(t, 0);
+    expect(pending).not.toContain(first.actorId);
+    expect(new Set(pending).size).toBe(pending.length);
+  });
+});
+
+describe('播放排期与时钟', () => {
+  it('同一时刻得到同一画面：改速只改变推进速度，不重复命中、不跳招', () => {
+    const t = buildTimeline(team());
+    const s = buildSchedule(t, false);
+    let wall = 0;
+    const clock = new BattleClock(0.5, () => wall);
+    const seen: number[] = [];
+    let last = -1;
+    for (let step = 0; step < 20000 && !playbackAt(t, s, clock.now()).done; step++) {
+      wall += 16;
+      if (step === 40) clock.setRate(4);
+      if (step === 300) clock.setRate(1);
+      const state = playbackAt(t, s, clock.now());
+      if (state.settled !== last) {
+        expect(state.settled).toBe(last + 1);
+        last = state.settled;
+        seen.push(last);
+      }
+    }
+    expect(seen).toEqual(t.beats.map((_, i) => i));
+  });
+
+  it('四档倍速的单招时长比例为 2 : 1 : 0.5 : 0.25', () => {
+    const durations = [0.5, 1, 2, 4].map((rate) => {
+      let wall = 0;
+      const clock = new BattleClock(rate, () => wall);
+      wall = BEAT_TIMING.strike;
+      return clock.now();
+    });
+    expect(durations.map((d) => BEAT_TIMING.strike / d)).toEqual([2, 1, 0.5, 0.25]);
+  });
+
+  it('改速保留已走进度；暂停期间改速仍停在原处', () => {
+    let wall = 0;
+    const clock = new BattleClock(1, () => wall);
+    wall = 500;
+    clock.setRate(4);
+    expect(clock.now()).toBe(500);
+    wall = 600;
+    expect(clock.now()).toBe(900);
+    clock.pause('manual');
+    clock.setRate(0.5);
+    wall = 5000;
+    expect(clock.now()).toBe(900);
+    clock.resume('manual');
+    wall = 5200;
+    expect(clock.now()).toBe(1000);
+  });
+
+  it('跳过直达终局，展示最后一条战报', () => {
+    const t = buildTimeline(team());
+    const s = buildSchedule(t, true);
+    const end = playbackAt(t, s, s.total);
+    expect(end.done).toBe(true);
+    expect(end.applied).toBe(t.logs.length - 1);
+    expect(playbackAt(t, s, 0)).toMatchObject({ beatIndex: -1, done: false });
+  });
+});
+
+describe('战斗场景', () => {
+  it('按入口取名称与阵营称谓，未交付背景时回退夜景', () => {
+    const scene = resolveBattleScene({ id: 'map.qingshilin', kind: 'battle' });
+    expect(scene.name).toBe('青石林');
+    expect(scene.label('enemy', '青矶石兽', 3)).toBe('青矶石兽一伙');
+    expect(scene.label('ally', '无名散修', 1)).toBe('无名散修');
+    expect(scene.background).toBe(scene.fallbackBackground);
+    expect(resolveBattleScene({ id: 'map.qingshilin', kind: 'hunt' }).subtitle).toBe('灵兽巡猎');
+    expect(resolveBattleScene({ id: 'missing' }).id).toBe('generic');
+  });
+});

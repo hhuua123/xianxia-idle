@@ -1,7 +1,8 @@
 import { qiV2MinArray } from './qiV2Config';
 import type { BattleResult, BattleSeed } from '../types/combat';
 import { createPlayerCombatUnit } from './stats';
-import { createDummyCombatUnit, runBattle } from './combatEngine';
+import { runTeamBattle } from './combatEngine';
+import { BATTLE_FORMATIONS, createEnemyUnit, formationRoll, groupScaleBp, pickGroupSize } from './battleFormations';
 import { getSecretRealmConfig } from './mapConfig';
 import { consumeStamina } from './stamina';
 import type { PetAction, PetCommand } from '../types/petAction';
@@ -427,7 +428,9 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
     const stamina = consumeStamina(next, 1);
     if (!stamina.ok) return rejectAction(state, stamina.reason);
     next = stamina.nextState;
-    report = runBattle(createPlayerCombatUnit(next), createDummyCombatUnit(enemy), seed);
+    const size = pickGroupSize(BATTLE_FORMATIONS.petHunt.sizeWeights, formationRoll(seed, 0));
+    report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: Array.from({ length: size }, (_, i) =>
+      createEnemyUnit(enemy, i, { scaleBp: groupScaleBp(size) })) }, seed);
     if (report.winner === 'player') next = recordPetHuntWin(next, realmId, enemyId);
   }
   const pets = {...next.pets!, actionSerial: action.actionId};

@@ -13,11 +13,6 @@ const {
   getGongfa,
   SKILL_CONFIG,
 } = shared;
-declare global {
-  interface Window {
-    battleTimerCount: () => number;
-  }
-}
 const main = (page: Page) =>
   page.getByRole('navigation', { name: '主导航' }).filter({ visible: true });
 const button = (page: Page, name: string) =>
@@ -131,22 +126,19 @@ for (const width of [375, 1280]) {
     await replayDummy(page, '练气');
     const modal = page.getByRole('dialog', { name: '演武战报' });
     await expect(modal).toBeVisible();
-    await expect(modal.getByRole('progressbar')).toHaveCount(4);
-    await button(page, '暂停回放').click();
+    await expect(modal.locator('.xl-seal')).toHaveCount(2);
+    await modal.getByRole('button', { name: '暂停回放', exact: true }).click();
     const count = await page.locator('.battle-log').count();
     await page.waitForTimeout(800);
     expect(await page.locator('.battle-log').count()).toBe(count);
-    await button(page, '2x').click();
-    await expect(button(page, '2x')).toHaveAttribute('aria-pressed', 'true');
-    await button(page, '继续回放').click();
+    await modal.getByRole('button', { name: '2 倍速', exact: true }).click();
+    await expect(modal.getByRole('button', { name: '2 倍速', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await modal.getByRole('button', { name: '继续回放', exact: true }).click();
     await expect.poll(() => page.locator('.battle-log').count()).toBeGreaterThan(count);
-    await button(page, '跳过直达结算').click();
+    await modal.getByRole('button', { name: '跳过直达结算', exact: true }).click();
     await expect(page.locator('.battle-settlement')).toBeVisible();
-    await expect(button(page, '跳过直达结算')).toBeDisabled();
-    const last = await page
-      .locator('.battle-logs')
-      .evaluate((e) => e.scrollTop + e.clientHeight >= e.scrollHeight - 2);
-    expect(last).toBe(true);
+    await expect(modal.getByRole('button', { name: '跳过直达结算', exact: true })).toBeDisabled();
+    await expect(modal.locator('.xl-win')).toBeVisible();
     await page.screenshot({
       path: `/private/tmp/xianxia-t22-report-${width}.png`,
     });
@@ -164,49 +156,40 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
-test('减少动态效果模式直接显示完整战报，无延时播放', async ({ page }) => {
+test('减少动态效果模式照常逐招回放，但不做突进飞行', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page);
   await page.goto('/');
   await navigateTo(page, '内视');
   await button(page, '演武').click();
   await replayDummy(page, '锻体');
+  const modal = page.getByRole('dialog', { name: '演武战报' });
+  await expect(modal.locator('.xl-stage')).toHaveAttribute('data-reduced', 'true');
+  await expect(modal.getByRole('button', { name: '暂停回放', exact: true })).toBeEnabled();
+  const start = await modal.locator('.battle-log').count();
+  for (let i = 0; i < 8; i++) {
+    await expect(modal.locator('.xl-fx-on')).toHaveCount(0);
+    await page.waitForTimeout(150);
+  }
+  await expect.poll(() => modal.locator('.battle-log').count()).toBeGreaterThan(start);
+  await modal.getByRole('button', { name: '跳过直达结算', exact: true }).click();
   await expect(page.locator('.battle-settlement')).toBeVisible();
-  await expect(button(page, '暂停回放')).toBeDisabled();
 });
 
-test('关闭战报清理真实回放定时器，重新打开仅注册一个', async ({ page }) => {
-  await page.addInitScript((interval) => {
-    const pending = new Set<number>(),
-      originalSet = window.setTimeout.bind(window),
-      originalClear = window.clearTimeout.bind(window);
-    window.setTimeout = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
-      const tracked = timeout === interval || timeout === interval / 2;
-      const id = originalSet(() => {
-        pending.delete(id);
-        if (typeof handler === 'function') handler(...args);
-      }, timeout);
-      if (tracked) pending.add(id);
-      return id;
-    }) as typeof window.setTimeout;
-    window.clearTimeout = ((id?: number) => {
-      if (id !== undefined) pending.delete(id);
-      originalClear(id);
-    }) as typeof window.clearTimeout;
-    window.battleTimerCount = () => pending.size;
-  }, SKILL_CONFIG.battle.replayIntervalMs);
+test('关闭战报卸载回放时钟，重新打开从头播放且不残留结算', async ({ page }) => {
   await seed(page);
   await page.goto('/');
   await navigateTo(page, '内视');
   await button(page, '演武').click();
   await replayDummy(page, '筑基');
-  await expect.poll(() => page.evaluate(() => window.battleTimerCount())).toBe(1);
+  const modal = page.getByRole('dialog', { name: '演武战报' });
+  await modal.getByRole('button', { name: '跳过直达结算', exact: true }).click();
+  await expect(page.locator('.battle-settlement')).toBeVisible();
   await button(page, '关闭').click();
-  expect(await page.evaluate(() => window.battleTimerCount())).toBe(0);
-  await page.waitForTimeout(800);
-  expect(await page.evaluate(() => window.battleTimerCount())).toBe(0);
+  await expect(page.locator('.battle-report .xl-stage')).toHaveCount(0);
   await replayDummy(page, '练气');
-  expect(await page.evaluate(() => window.battleTimerCount())).toBe(1);
+  await expect(page.locator('.battle-settlement')).toHaveCount(0);
+  await expect(page.locator('.battle-report .xl-stage')).toHaveCount(1);
   await page.keyboard.press('Escape');
-  expect(await page.evaluate(() => window.battleTimerCount())).toBe(0);
+  await expect(page.locator('.battle-report .xl-stage')).toHaveCount(0);
 });

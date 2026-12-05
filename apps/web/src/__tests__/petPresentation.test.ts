@@ -58,9 +58,9 @@ describe('灵兽展示层', () => {
     expect(petReason('pet_bag_full')).not.toBe(petReason('inventory_full'));
   });
 
-  it('助攻说明的倍率与伤害类型读取物种配置', () => {
-    expect(speciesAssist('wolf')).toMatchObject({ multiplier: '110%', channel: '物伤' });
-    expect(speciesAssist('snake')).toMatchObject({ multiplier: '80%', channel: '仙伤' });
+  it('独立出手说明的倍率、招式与伤害类型读取物种配置', () => {
+    expect(speciesAssist('wolf')).toMatchObject({ multiplier: '60.5%', channel: '物伤', skillName: '裂风扑击', effectEvery: 2, speedPct: 95 });
+    expect(speciesAssist('snake')).toMatchObject({ multiplier: '44%', channel: '仙伤' });
     expect(speciesAssist('peng').auraFor('qi')).toBeNull();
     expect(speciesAssist('ape').auraFor('jindan')).toContain('3%');
   });

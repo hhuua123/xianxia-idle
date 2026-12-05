@@ -286,14 +286,18 @@
     "attackBaseBp": 3800,
     "healthBaseBp": 5500,
     "resistanceBaseBp": 7000,
-    "ownerActionInterval": 2,
-    "enemyDirectActionSplashInterval": 3,
-    "splashRawRatioBp": 3000,
+    "independentAction": {
+      "speedOfOwnerBp": 9500,
+      "damageScaleBp": 5500,
+      "effectEveryActions": 2,
+      "evade": 0,
+      "critResist": 0,
+      "retreatWhenOwnerFalls": true
+    },
     "criticalMultiplierSource": "existing combat rule (observed 1.5)",
     "probabilityBoundsSource": "existing combat rules",
     "maxRoundsSource": "existing engine (30)",
     "petCannotTriggerOwnerSkillEffects": true,
-    "noPetConsumesNoNewRng": true,
     "fullHealthAtEachBattleStart": true,
     "species": [
       {
@@ -305,7 +309,8 @@
           "jindan": 3,
           "yuanying": 4
         },
-        "auraUnit": "percent"
+        "auraUnit": "percent",
+        "skillName": "裂风扑击"
       },
       {
         "speciesId": "snake",
@@ -317,7 +322,8 @@
           "jindan": 2,
           "yuanying": 3
         },
-        "auraUnit": "percentage_points"
+        "auraUnit": "percentage_points",
+        "skillName": "鳞影缠袭"
       },
       {
         "speciesId": "ape",
@@ -329,7 +335,8 @@
           "jindan": 3,
           "yuanying": 4
         },
-        "auraUnit": "percent"
+        "auraUnit": "percent",
+        "skillName": "撼山重捶"
       },
       {
         "speciesId": "tiger",
@@ -341,7 +348,8 @@
           "jindan": 2,
           "yuanying": 3
         },
-        "auraUnit": "percentage_points"
+        "auraUnit": "percentage_points",
+        "skillName": "虎啸裂爪"
       },
       {
         "speciesId": "turtle",
@@ -353,7 +361,8 @@
           "jindan": 3,
           "yuanying": 4
         },
-        "auraUnit": "resistance_points"
+        "auraUnit": "resistance_points",
+        "skillName": "玄甲撞岳"
       },
       {
         "speciesId": "peng",
@@ -365,7 +374,8 @@
           "jindan": 3,
           "yuanying": 4
         },
-        "auraUnit": "resistance_points"
+        "auraUnit": "resistance_points",
+        "skillName": "垂云搏击"
       }
     ],
     "bloodOrPotentialDoesNotUseOwnerEquipment": true,

@@ -53,8 +53,21 @@ export interface BattleSkill {
   level: number;
   manualTier?: ManualTier;
 }
+export type BattleSide = 'ally' | 'enemy';
+export type BattleUnitKind = 'cultivator' | 'pet' | 'monster' | 'puppet';
+/** 独立出手的灵兽与主人的绑定。只由引擎从 activePet 展开，外部输入不得携带。 */
+export interface PetBond {
+  ownerId: string;
+  petId: number;
+  speciesId: PetBattleInput['speciesId'];
+}
 /** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
 export interface CombatUnit {
+  /** 展示用类别；缺省按修士处理。不参与结算。 */
+  kind?: BattleUnitKind;
+  /** 头像素材键或路径；缺省时前端显示名字印章。不参与结算。 */
+  portrait?: string;
+  petBond?: PetBond;
   companions?: CompanionState[];
   petSystemVersion?: 2;
   activePet?: PetBattleInput;
@@ -106,6 +119,10 @@ export interface BattleCastDetails {
   skipped?: { slotIndex: number; reason: 'cooldown' | 'spirit'; availableAt?: number }[];
 }
 export interface BattleLog {
+  /** 本条事件作用的单位（受击/受益者）；旧战报缺省。 */
+  target?: string;
+  /** 多于两名参战者时，本条事件后全部参战者的快照，顺序同 BattleResult.roster。 */
+  units?: UnitSnapshot[];
   /** Primary hit only. Before crit, defender resistance, reduction and shields. */
   rawBeforeTargetMitigationByType?: Record<DamageChannel, number>;
   /** Opt-in training telemetry. Omitted from existing battle reports. */
@@ -133,13 +150,19 @@ export interface BattleLog {
     | 'recover'
     | 'control'
     | 'end';
+  /** 我方首位（旧战报的玩家）。 */
   player: UnitSnapshot;
+  /** 敌方首位（旧战报的敌人）。 */
   enemy: UnitSnapshot;
 }
 export interface CombatContext {
   turn: number;
+  /** 我方首位，兼容旧钩子。 */
   player: CombatUnit;
+  /** 敌方首位，兼容旧钩子。 */
   enemy: CombatUnit;
+  allies: CombatUnit[];
+  enemies: CombatUnit[];
   logs: BattleLog[];
   /** 只读于输入种子派生的确定性随机源，供大晋钩子复用。 */
   random: () => number;
@@ -162,8 +185,34 @@ export interface BattleSeed {
   keyLow: number;
   keyHigh: number;
 }
+export interface BattleRosterEntry {
+  id: string;
+  name: string;
+  side: BattleSide;
+  /** 本方阵位，从 1 起。 */
+  slot: number;
+  kind: BattleUnitKind;
+  /** 开战时的面板速度（不含临时增益）。 */
+  speed: number;
+  maxHealth: number;
+  /** 0 表示无独立神识池。 */
+  maxSpirit: number;
+  ownerId?: string;
+  petId?: number;
+  speciesId?: PetBond['speciesId'];
+  portrait?: string;
+}
+export const TEAM_BATTLE_VERSION = 1;
+export const TEAM_BATTLE_MAX_PER_SIDE = 6;
 export interface BattleResult {
   petSystemVersion?: 2;
+  /** 1–6 人/侧的队伍战报。旧战报缺省，只含 player/enemy 双主体。 */
+  teamVersion?: typeof TEAM_BATTLE_VERSION;
+  roster?: BattleRosterEntry[];
+  /** 每回合开始时锁定的出手顺序（单位 ID），下标 0 为第 1 回合。 */
+  order?: string[][];
+  winnerSide?: BattleSide | null;
+  /** 胜方首位单位 ID（兼容旧判定：我方胜为玩家 ID）。 */
   winner: string | null;
   totalRounds: number;
   logs: BattleLog[];

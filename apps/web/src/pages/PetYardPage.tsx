@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'rea
 import {
   countUnlockedItem, getPetYard, getSpiritArrayLevel, queryPetOffer, resourceUnits,
   type BattleResult, type PetCommand, type PetSpecies,
+  PET_CONFIG,
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { BattleReportModal, GameBackButton, GameNumber, ScrollModal, floatText } from '../components/game';
@@ -54,7 +55,7 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [reveal, setReveal] = useState<RevealState | null>(null);
   const [codex, setCodex] = useState<{ speciesId: PetSpecies; stage: 1 | 2 | 3 | 4 } | null>(null);
   const [sourceItem, setSourceItem] = useState<string | null>(null);
-  const [report, setReport] = useState<{ key: number; result: BattleResult } | null>(null);
+  const [report, setReport] = useState<{ key: number; result: BattleResult; realmId?: string } | null>(null);
   const pendingAnchor = useRef<SourceAnchor | null>(initialNav?.anchor ?? null);
 
   const entry: PetEntry | undefined = yard.owned.find((o) => o.pet.petId === selectedId)
@@ -90,7 +91,12 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     const name = COMMAND_LABEL[receipt.command as PetCommand['type']] ?? '灵兽事务';
     const count = receipt.count > 1 ? ` ×${receipt.count}` : '';
     floatText(`${name}${count}${receipt.stopReason ? ' · 已停止' : ' · 已结算'}`, 'jade');
-    if (receipt.report) setReport({ key: receipt.actionId, result: receipt.report });
+    if (receipt.report) {
+      const now = useGameStore.getState().player;
+      const tier = (now.pets?.day.rewardRealm ?? now.realm.realmId) as keyof typeof PET_CONFIG.patrolEnemyByRealm;
+      const realmId = PET_CONFIG.patrolEnemyByRealm[tier]?.split('/')[0];
+      setReport({ key: receipt.actionId, result: receipt.report, realmId });
+    }
     if (['starter', 'claimPending', 'buyPet', 'exchangePet'].includes(receipt.command)) {
       const latest = useGameStore.getState().player.pets?.owned;
       const newest = latest?.reduce((a, b) => (b.petId > a.petId ? b : a), latest[0]!);
@@ -333,7 +339,8 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       {codex && <CodexDetail open speciesId={codex.speciesId} stage={codex.stage}
         got={yard.codex.includes(`${codex.speciesId}:${codex.stage}`)} onClose={() => setCodex(null)} />}
       <EvolutionReveal from={reveal?.from ?? null} receipt={reveal?.receipt ?? null} onClose={() => setReveal(null)} />
-      <BattleReportModal key={report?.key ?? 0} report={report?.result ?? null} onClose={() => setReport(null)} title="巡猎战报" />
+      <BattleReportModal key={report?.key ?? 0} report={report?.result ?? null} onClose={() => setReport(null)} title="巡猎战报"
+        scene={{ id: `map.${report?.realmId ?? 'qingshilin'}`, kind: 'hunt' }} />
     </>
   );
 }

@@ -138,6 +138,7 @@ describe('万宝商盟', () => {
         expect(challengeCommerceGolem(player, other.guard.id, seed).nextState).toBe(player);
       const won = challengeCommerceGolem(player, guard.id, seed);
       expect(won.detail?.report.winner).toBe('player');
+      expect(won.detail?.report.roster?.filter((u) => u.side === 'enemy')).toHaveLength(2);
       expect(won.nextState.commerce.unlockedFloor).toBe(index + 1);
       expect(won.nextState.commerce.defeatedGolems).toEqual(
         COMMERCE_CONFIG.floors.slice(0, index + 1).map((entry) => entry.guard.id),

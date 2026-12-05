@@ -196,7 +196,7 @@ for (const width of [375, 1280]) {
     await page.getByRole('radio', { name: /筑基木人/ }).check();
     await btn(page, '开始演武').click();
     await btn(page, '演武战报回放').click();
-    await btn(page, '跳过直达结算').click();
+    await page.getByRole('dialog', { name: '演武战报' }).getByRole('button', { name: '跳过直达结算' }).click();
     await expect(page.locator('.log-companion')).not.toHaveCount(0);
     await btn(page, '关闭').click();
     await navigateTo(page, '纳戒');

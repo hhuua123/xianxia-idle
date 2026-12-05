@@ -161,8 +161,10 @@
     "speedBuffFactor": 1.3,
     "replayIntervalMs": 650,
     "speeds": [
+      0.5,
       1,
-      2
+      2,
+      4
     ],
     "trainingSeed": {
       "keyLow": 1,

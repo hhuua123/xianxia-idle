@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { createPlayerCombatUnit, createInitialPlayerState, createDummyCombatUnit, getPetBattleInput, getPetPanel,
   computeCombatStatsWithBreakdown, migrateCultivationV3, migrateCultivationRulesV2, migrateQiEconomyV1, freshPets, PET_SPECIES, runBattle, SKILL_CONFIG, type PetInstance, type CombatUnit } from '../index';
-import { BattlePet } from '../engine/petBattle';
+import { createPetCombatUnit, PetBondEffects } from '../engine/petBattle';
+import { PET_CONFIG, petSpecies } from '../engine/petConfig';
 
 const seed = {keyLow:9,keyHigh:994};
 const makePet = (speciesId: PetInstance['speciesId'] = 'wolf'): PetInstance => ({
@@ -35,71 +36,63 @@ it('无宠路径原日志和随机消耗完全一致', () => {
   delete player.petSystemVersion;
   expect(runBattle(player,enemy,seed)).toEqual(withSystem);
 });
-it('主人落空仍计，受控与纯回神不计，普攻最多只计一次', () => {
+it('灵兽展开为独立参战者：自有阵位、无神识池、速度跟随主人', () => {
   const [player, enemy] = pair();
-  player.stats.accuracy = 0;
-  player.stats.speed = 30;
+  player.stats.speed = 40;
   activate(player,'wolf');
-  const r = runBattle(player,enemy,seed,[{
-    id:'timing',
-    onTurnStart(ctx, unit) {
-      if (unit.id === 'player' && ctx.turn === 2)
-        unit.buffs.push({id:'stun',remainingTurns:1,appliedTurn:ctx.turn});
-    },
-    onBeforeSkillCast(ctx, unit, skill) {
-      if (unit.id === 'player' && ctx.turn === 3) {
-        skill.damageCoefficient = 0;
-        skill.spiritRestore = 1;
-      }
-    },
-  }]);
-  const assists = r.logs.filter(log=> log.origin === 'companion' && log.actor === player.id && !log.text.includes('承伤'));
-  expect(assists[0].round).toBe(4);
-  expect(assists[1].round).toBe(6);
-  expect(r.logs.filter(log => log.actor === 'player' && log.round < 4 && log.kind === 'miss').length).toBeGreaterThan(0);
+  const r = runBattle(player,enemy,seed);
+  const pet = r.roster!.find(u => u.kind === 'pet')!;
+  expect(pet).toMatchObject({id:'player~pet', side:'ally', slot:2, ownerId:'player', maxSpirit:0,
+    speed:Math.round(40*PET_CONFIG.combat.independentAction.speedOfOwnerBp/10000)});
+  expect(r.order![0]).toEqual(['player','player~pet','enemy']);
+  const casts = r.logs.filter(log => log.kind === 'cast' && log.actor === pet.id);
+  expect(casts.length).toBeGreaterThan(0);
+  expect(casts.every(log => log.target === 'enemy' && log.skillName === petSpecies('wolf').skillName)).toBe(true);
+  expect(r.logs.every(log => log.units?.length === 3)).toBe(true);
+  expect(r.logs.at(-1)!.units!.find(u => u.id === pet.id)!.maxSpirit).toBe(0);
 });
-it('护盾全挡仍计合格直伤，物仙拆分抗性后仅汇总一次', () => {
+it('敌方以种子随机在主人与灵兽之间选目标，结果可复现', () => {
+  const [player, enemy] = pair();
+  enemy.stats.attack = 30;
+  activate(player,'turtle');
+  player.activePet!.stats.health = 5000;
+  const r = runBattle(player,enemy,seed);
+  const targets = new Set(r.logs.filter(log => log.actor === 'enemy' && log.kind === 'cast').map(log => log.target));
+  expect(targets).toEqual(new Set(['player','player~pet']));
+  expect(runBattle(player,enemy,seed)).toEqual(r);
+});
+it('灵兽每两次出手触发一次物种余效；蛇、鹏标记一次消耗', () => {
   const [player] = pair();
-  activate(player,'wolf');
-  player.activePet!.stats.physicalResist = 100;
-  player.activePet!.stats.magicResist = 0;
-  const pet = new BattlePet(player,player.activePet!);
-  for (const amount of [0,100,100]) pet.receiveEnemyAction({physical:amount,magic:0},noLog);
-  expect(pet.snapshot().health).toBe(220);
-  pet.receiveEnemyAction({physical:100,magic:200},noLog);
-  expect(pet.snapshot().health).toBe(145);
-});
-it('混伤中云鹏只减仙伤；灵蛇一次标记消耗，辅助可以在助攻未命中时生效', () => {
-  const [player,target] = pair();
   for (const species of ['snake','peng'] as const) {
     activate(player,species);
-    const pet = new BattlePet(player,player.activePet!);
-    for (let i=0;i<2;i++) pet.assist(target,()=>({landed:false,critical:false}),()=>0,noLog,noLog);
+    const fx = new PetBondEffects(player, createPetCombatUnit(player));
+    fx.afterStrike(noLog);
+    expect(fx.nextHitAccuracy() + fx.magicFactor(1)).toBe(1);
+    fx.afterStrike(noLog);
     if (species === 'peng') {
-      expect(pet.magicFactor(0)).toBe(1);
-      expect(100+100*pet.magicFactor(1)).toBe(192);
-      expect(pet.magicFactor(1)).toBe(1);
+      expect(fx.magicFactor(0)).toBe(1);
+      expect(100+100*fx.magicFactor(1)).toBe(192);
+      expect(fx.magicFactor(1)).toBe(1);
     } else {
-      expect(pet.nextHitAccuracy()).toBe(4);
-      expect(pet.nextHitAccuracy()).toBe(0);
+      expect(fx.nextHitAccuracy()).toBe(4);
+      expect(fx.nextHitAccuracy()).toBe(0);
     }
   }
 });
 it('猿实际回血 6% 与龟累计盾 9% 上限，过期不用退款', () => {
-  const [player,target] = pair();
+  const [player] = pair();
   for (const species of ['ape','turtle'] as const) {
     activate(player,species);
-    const pet = new BattlePet(player,player.activePet!);
+    const fx = new PetBondEffects(player, createPetCombatUnit(player));
     let actual = 0;
     const shields = [];
     for (let i=0;i<5;i++) {
       player.health = i === 0 ? 1000 : 910;
       const before = player.health;
-      const miss = () => ({landed:false,critical:false});
-      pet.assist(target,miss,()=>0,noLog,noLog);
-      pet.assist(target,miss,()=>0,noLog,noLog);
+      fx.afterStrike(noLog);
+      fx.afterStrike(noLog);
       actual += player.health-before;
-      shields.push(pet.snapshot().shield);
+      shields.push(fx.shieldValue);
     }
     if (species === 'ape') expect(actual).toBe(60);
     else expect(shields).toEqual([30,30,30,0,0]);
@@ -112,14 +105,30 @@ it.each([900,1020])('宠阵亡撤销气血光环，当前气血 %s 只裁剪', h
   player.shield = 55;
   activate(player,'ape');
   player.petAura = {stat:'health', delta:30};
-  const pet = new BattlePet(player,player.activePet!);
-  for (let i=0;i<3;i++) pet.receiveEnemyAction({physical:10000,magic:10000},noLog);
-  expect(pet.snapshot().health).toBe(0);
+  const fx = new PetBondEffects(player, createPetCombatUnit(player));
+  expect(fx.retire()).toBe(true);
+  expect(fx.retire()).toBe(false);
   expect(player.stats.health).toBe(1000);
   expect(player.health).toBe(Math.min(hp,1000));
   expect(player.shield).toBe(55);
 });
-it('实际战斗里六系都有独立助攻，宠杀敌即结算，快照不污染下一战', () => {
+it('灵兽倒下记录退战并撤销光环；主人倒下时灵兽随之退场', () => {
+  const [player, enemy] = pair();
+  enemy.stats.attack = 400;
+  activate(player,'wolf');
+  player.petAura = {stat:'attack', delta:0.5};
+  player.stats.attack = 1.5;
+  player.activePet!.stats.health = 10;
+  const r = runBattle(player,enemy,seed);
+  expect(r.winnerSide).toBe('enemy');
+  expect(r.winner).toBe('enemy');
+  const exit = r.logs.filter(log => log.actor === 'player~pet' && log.kind === 'companion' && /退战|退场/.test(log.text));
+  expect(exit).toHaveLength(1);
+  const last = r.logs.at(-1)!.units!;
+  expect(last.find(u => u.id === 'player~pet')!.health).toBe(0);
+  expect(last.find(u => u.id === 'player')!.health).toBe(0);
+});
+it('六系灵兽都能独立出手击杀，快照不污染下一战', () => {
   for (const species of PET_SPECIES) {
     const [player,target] = pair();
     activate(player,species);
@@ -127,7 +136,8 @@ it('实际战斗里六系都有独立助攻，宠杀敌即结算，快照不污�
     player.activePet!.stats.health = 1e5;
     const report = runBattle(player,target,seed);
     expect(report.winner).toBe('player');
-    expect(report.logs.at(-2)?.origin).toBe('companion');
+    expect(report.winnerSide).toBe('ally');
+    expect(report.logs.some(log => log.actor === 'player~pet' && (log.kind === 'damage' || log.kind === 'critical'))).toBe(true);
     expect(report.petSystemVersion).toBe(2);
     expect(runBattle(player,target,seed)).toEqual(report);
   }
@@ -160,26 +170,4 @@ it('皇级与灵根百分比以同一个含旧道藏的固定值为基数', () =
     expect(aura.raw).toBe(codex.after);
     expect(aura.after-aura.before).toBeCloseTo(codex.after * 0.03,10);
   }
-});
-
-it.each(['shield','defense','armorBreak'] as const)('主人动作全部收尾后助攻，不继承已到期的 %s', buff => {
-  const [player,target] = pair();
-  player.stats.speed = 30;
-  activate(player,'wolf');
-  player.activePet!.stats.attack = 100;
-  if (buff === 'armorBreak') target.stats.physicalResist = 100;
-  const battle = runBattle(player,target,{keyLow:1,keyHigh:994},[{
-    id:'one-opportunity',
-    onBeforeSkillCast(ctx, actor) {
-      if (actor.id === 'player' && ctx.turn === 2) {
-        const enemy = ctx.enemy;
-        enemy.buffs.push({id:buff,remainingTurns:1,appliedTurn:1});
-        if (buff === 'shield') enemy.shield = 300;
-      }
-    },
-  }]);
-  const strike = battle.logs.find(log => log.round === 2 && log.origin === 'companion' &&
-    log.actor === 'player' && log.skillName === '青狼')!;
-  expect(strike.text).toContain(`受创 ${buff === 'armorBreak' ? 55 : 110}`);
-  expect(strike.enemy.buffs.some(row => row.id === buff)).toBe(false);
 });

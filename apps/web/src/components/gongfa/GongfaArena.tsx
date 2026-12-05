@@ -2,7 +2,7 @@ import { BattleLogText } from '../game/BattleLogText';
 import { GongfaStatusList } from '../game/GongfaStatusList';
 import { formatAttribute, exactAttribute } from '../game/AttributeNumber';
 import { AttributeNumber } from '../game/AttributeNumber';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   createDummyCombatUnit,
   createPlayerCombatUnit,
@@ -16,6 +16,8 @@ import {
   type UnitSnapshot,
 } from '@xianxia/shared';
 import { BattleReportModal, JadeProgressBar, SealButton } from '../game';
+import { XingluoBattle } from '../battle/XingluoBattle';
+import { resolveBattleScene } from '../../lib/battleScenes';
 import { LoadoutSlots } from './LoadoutSlots';
 import { activeArenaSlot } from './arenaHighlight';
 
@@ -77,16 +79,14 @@ export function GongfaArena({
     null,
   );
   const [index, setIndex] = useState(0);
-  const [speed, setSpeed] = useState(1);
+  const [finished, setFinished] = useState(false);
   const [report, setReport] = useState<BattleResult | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clearTimer = () => {
-    if (timer.current !== null) clearTimeout(timer.current);
-    timer.current = null;
-  };
+  const scene = useMemo(() => resolveBattleScene({ id: 'arena', kind: 'arena' }), []);
+  const onProgress = useCallback((i: number) => setIndex(i), []);
+  const onDone = useCallback(() => setFinished(true), []);
   const battle = run?.battle;
   const last = battle ? battle.logs.length - 1 : 0;
-  const playing = !!battle && index < last;
+  const playing = !!battle && !finished;
   const visiblePlayer = run?.player ?? player;
   const currentUnit = createPlayerCombatUnit(visiblePlayer);
   const opponent = createDummyCombatUnit(dummy);
@@ -106,7 +106,6 @@ export function GongfaArena({
   const right = event?.enemy ?? fallbackSnapshot(opponent);
   const highlighted = playing ? activeArenaSlot(battle.logs, index, currentUnit.id) : null;
   const start = () => {
-    clearTimer();
     const battle = runBattle(
       createPlayerCombatUnit(player),
       createDummyCombatUnit(dummy),
@@ -116,13 +115,8 @@ export function GongfaArena({
     );
     setRun({ battle, player });
     setIndex(0);
+    setFinished(false);
   };
-
-  useEffect(() => {
-    if (!playing) return;
-    timer.current = setTimeout(() => setIndex((previous) => previous + 1), 480 / speed);
-    return clearTimer;
-  }, [battle, index, playing, speed]);
 
   const origin = visiblePlayer.skills.originSkillId;
   return (
@@ -138,8 +132,8 @@ export function GongfaArena({
                 name="arena-target"
                 checked={item.id === targetId}
                 onChange={() => {
-                  clearTimer();
                   setRun(null);
+                  setFinished(false);
                   setIndex(0);
                   setTargetId(item.id);
                 }}
@@ -164,7 +158,10 @@ export function GongfaArena({
         <p className="gongfa-note">每场重置生命与神识，不消耗资源、不获得奖励。</p>
       </aside>
       <section className="arena-field" aria-label="青云演武场">
-        <div className="arena-stage">
+        {battle ? (
+          <XingluoBattle report={battle} scene={scene}
+            onProgress={onProgress} onDone={onDone} showFullLog={false} ended={finished} />
+        ) : <div className="arena-stage">
           <img
             src="/assets/ui/arena_stage_bg.webp"
             alt="修士与木人相对而立的水墨演武场"
@@ -187,7 +184,7 @@ export function GongfaArena({
               }
             />
           </div>
-        </div>
+        </div>}
         <div className="gongfa-surface arena-controls">
           <div className="gongfa-line">
             <h2>当前配招</h2>
@@ -206,32 +203,9 @@ export function GongfaArena({
             <SealButton onClick={start} disabled={playing}>
               {playing ? '演武进行中' : battle ? '再演一次' : '开始演武'}
             </SealButton>
-            {playing && (
-              <>
-                {[1, 2].map((value) => (
-                  <SealButton
-                    key={value}
-                    variant={speed === value ? 'jade' : 'ink'}
-                    aria-pressed={speed === value}
-                    onClick={() => setSpeed(value)}
-                  >
-                    {value}x
-                  </SealButton>
-                ))}
-                <SealButton
-                  variant="ink"
-                  onClick={() => {
-                    clearTimer();
-                    setIndex(last);
-                  }}
-                >
-                  瞬间跳过
-                </SealButton>
-              </>
-            )}
             {battle && <SealButton variant="ink" onClick={() => {
-              clearTimer();
               setIndex(last);
+              setFinished(true);
               setReport(battle);
             }}>演武战报回放</SealButton>}
             <SealButton variant="ink" onClick={onLoadout}>
@@ -240,7 +214,7 @@ export function GongfaArena({
           </div>
         </div>
         {battle && !playing && <ArenaDiagnosis battle={battle} left={left} right={right} player={visiblePlayer} onLoadout={onLoadout} />}
-        {report && <BattleReportModal report={report} title="演武战报" onClose={() => setReport(null)} />}
+        {report && <BattleReportModal report={report} title="演武战报" scene={{ id: 'arena', kind: 'arena' }} onClose={() => setReport(null)} />}
       </section>
     </div>
   );

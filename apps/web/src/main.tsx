@@ -10,8 +10,12 @@ const query = new URLSearchParams(location.search);
 const preview = query.get('tribulationPreview') === '1' ||
   (import.meta.env.VITE_TRIBULATION_PREVIEW === '1' && query.get('game') !== '1');
 const TribulationPreview = lazy(() => import('./preview/TribulationPreview'));
+const battlePreview = query.get('battlePreview') === '1';
+const BattlePreview = lazy(() => import('./preview/BattlePreview'));
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>{preview
+  <StrictMode>{battlePreview
+    ? <Suspense fallback={<div style={{background:'#202a29',height:'100dvh'}} />}><BattlePreview /></Suspense>
+    : preview
     ? <Suspense fallback={<div style={{background:'#202a29',height:'100dvh'}} />}><TribulationPreview /></Suspense>
     : <App />}</StrictMode>,
 );

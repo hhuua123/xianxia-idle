@@ -67,7 +67,7 @@ export const SPECIES_COPY: Record<PetSpecies, { role: string; motto: string; eff
   wolf: { role: '攻伐', motto: '迅捷凶猛，单纯堆叠输出', effect: '无附加效果，倍率最高', auraName: '攻击' },
   snake: { role: '灵巧', motto: '仙伤缠袭，助主人命中', effect: '主人下一次主动伤害命中 +4 个百分点', auraName: '命中' },
   ape: { role: '护持', motto: '稳扎稳打，战中回血', effect: '为主人回复战斗初始生命的 2%，整场至多 6%', auraName: '生命' },
-  tiger: { role: '爆发', motto: '一击重创，暴击更高', effect: '本次助攻暴击率 +5 个百分点（仍受上限）', auraName: '暴击' },
+  tiger: { role: '爆发', motto: '一击重创，暴击更高', effect: '自身出手暴击率常驻 +5 个百分点（仍受上限）', auraName: '暴击' },
   turtle: { role: '坚守', motto: '厚甲护主，生成护盾', effect: '生成战斗初始生命 3% 的护盾，整场累计至多 9%', auraName: '物抗' },
   peng: { role: '御灵', motto: '乘风御气，化解仙伤', effect: '主人下一次受到的直接仙伤分量减少 8%', auraName: '仙抗' },
 };
@@ -79,8 +79,10 @@ export function speciesAssist(speciesId: PetSpecies) {
   return {
     channel: row.damageChannel === 'magic' ? '仙伤' : '物伤',
     channelTone: row.damageChannel === 'magic' ? 'magic' : 'physical',
-    multiplier: `${row.damageCoefficientBp / 100}%`,
-    interval: PET_CONFIG.combat.ownerActionInterval,
+    multiplier: `${(row.damageCoefficientBp * PET_CONFIG.combat.independentAction.damageScaleBp / 1e6).toFixed(1).replace(/\.0$/, '')}%`,
+    skillName: row.skillName,
+    effectEvery: PET_CONFIG.combat.independentAction.effectEveryActions,
+    speedPct: PET_CONFIG.combat.independentAction.speedOfOwnerBp / 100,
     auraText: `皇级光环：主人${SPECIES_COPY[speciesId].auraName} 金丹 +${aura.jindan ?? 0}${unit} / 元婴 +${aura.yuanying ?? 0}${unit}`,
     auraFor: (realm: PetRealm) => (aura[realm] === undefined ? null : `主人${SPECIES_COPY[speciesId].auraName} +${aura[realm]}${unit}`),
   };

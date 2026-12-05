@@ -163,11 +163,11 @@ export function PetCombatCard({ entry, active }: { entry: PetEntry; active: bool
       )}
       <div className="pet-assist">
         <p className="pet-assist-line">
-          <span className="pet-assist-cycle">主人每 <b>{assist.interval}</b> 次有效主动行动</span>
+          <span className="pet-assist-cycle">独立参战 · 速度为主人的 <b>{assist.speedPct}%</b></span>
           <span aria-hidden="true">→</span>
-          <span>助攻 <b>{assist.multiplier}</b> 灵兽攻击 · <span className="pet-dmg" data-channel={assist.channelTone}>{assist.channel}</span></span>
+          <span>{assist.skillName} <b>{assist.multiplier}</b> 灵兽攻击 · <span className="pet-dmg" data-channel={assist.channelTone}>{assist.channel}</span></span>
         </p>
-        <p><span className="pet-assist-label">物种辅助</span>{copy.effect}</p>
+        <p><span className="pet-assist-label">物种辅助</span>每出手 {assist.effectEvery} 次：{copy.effect}</p>
         <p data-off={!aura || undefined}>
           <span className="pet-assist-label">皇级光环</span>
           {aura ? <>已生效：{auraNow}</>
@@ -176,8 +176,8 @@ export function PetCombatCard({ entry, active }: { entry: PetEntry; active: bool
         </p>
       </div>
       <p className="pet-battle-rules">
-        敌方每第 {PET_CONFIG.combat.enemyDirectActionSplashInterval} 次有效直击，灵兽承受 {PET_CONFIG.combat.splashRawRatioBp / 100}% 余波。
-        灵兽倒下只退出当场战斗（光环与余效随之消散），战后满血归来，不会死亡。
+        灵兽在阵中占一个阵位，按速度独立出手，也会被敌方选为目标；无神识池。
+        灵兽倒下或主人倒下时退出当场战斗（光环与余效随之消散），战后满血归来，不会死亡。
       </p>
     </section>
   );

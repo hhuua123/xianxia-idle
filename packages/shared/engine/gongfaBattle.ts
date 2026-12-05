@@ -1,4 +1,4 @@
-import type { BattleCastDetails, BattleLog, BattleSkill, CombatUnit, UnitSnapshot } from '../types/combat';
+import type { BattleCastDetails, BattleLog, BattleSide, BattleSkill, CombatUnit, UnitSnapshot } from '../types/combat';
 import { GONGFA_CONDITIONS, getGongfa, getGongfaLevel, type DamageChannel, type GongfaEffectKind } from './gongfaConfig';
 import { SKILL_CONFIG } from './skillConfig';
 import semantics from '../config/gongfa/effect_semantics_v1.json';
@@ -47,11 +47,15 @@ type Log = (
 ) => void;
 type Damage = (actor: CombatUnit, target: CombatUnit, amount: number, name: string, critical: boolean, origin: 'primary' | 'reflection') => number;
 
-/** Session-local overlay. Legacy buff objects and their opportunity clocks stay owned by runBattle. */
+/** Session-local overlay. Legacy buff objects and their opportunity clocks stay owned by runBattle.
+ * 「对方行动机会」按阵营计：一方在某回合首次有人行动时，该阵营机会 +1（单挑时等同对手的行动次数）。 */
 export class GongfaBattle {
   private actors = new Map<string, ActorState>();
+  private sideOrdinals = new Map<BattleSide, number>();
+  private sidesActed = new Set<BattleSide>();
 
-  constructor(units: CombatUnit[], private random: () => number, private log: Log) {
+  constructor(units: CombatUnit[], private sides: ReadonlyMap<string, BattleSide>,
+      private random: () => number, private log: Log) {
     for (const unit of units) {
       const defenses = (unit.defenses ?? []).flatMap((slot) => enabledEffect(slot) ?? []);
       defenses.sort((a, b) => order(a.effect.kind, b.effect.kind) || order(a.skill.id, b.skill.id));
@@ -65,6 +69,18 @@ export class GongfaBattle {
 
   private state(unit: CombatUnit) {
     return this.actors.get(unit.id)!;
+  }
+
+  private sideOrdinal(unit: CombatUnit) {
+    return this.sideOrdinals.get(this.sides.get(unit.id)!) ?? 0;
+  }
+
+  private opposingOrdinal(unit: CombatUnit) {
+    return this.sideOrdinals.get(this.sides.get(unit.id) === 'ally' ? 'enemy' : 'ally') ?? 0;
+  }
+
+  roundStart() {
+    this.sidesActed.clear();
   }
 
   snapshot(unit: CombatUnit): UnitSnapshot['gongfa'] {
@@ -92,6 +108,11 @@ export class GongfaBattle {
     const state = this.state(unit);
     state.ordinal++;
     state.acting = true;
+    const side = this.sides.get(unit.id)!;
+    if (!this.sidesActed.has(side)) {
+      this.sidesActed.add(side);
+      this.sideOrdinals.set(side, (this.sideOrdinals.get(side) ?? 0) + 1);
+    }
   }
 
   cleanseAtStart(unit: CombatUnit) {
@@ -99,11 +120,11 @@ export class GongfaBattle {
       if (item.effect.kind === 'cleanse_start') this.cleanse(unit, item);
   }
 
-  finish(unit: CombatUnit, enemy: CombatUnit) {
+  finish(unit: CombatUnit, opponents: readonly CombatUnit[]) {
     const state = this.state(unit);
     state.acting = false;
     state.statuses = state.statuses.filter((status) => status.expires > state.ordinal);
-    if (this.state(enemy).shieldUntil <= state.ordinal) enemy.shield = 0;
+    for (const enemy of opponents) if (this.state(enemy).shieldUntil <= this.sideOrdinal(unit)) enemy.shield = 0;
     if (unit.health > 0) for (const item of state.defenses) {
       if (item.effect.kind !== 'opening_heal' || !item.effect.opportunities?.includes(state.ordinal)) continue;
       if (!this.ready(unit, item)) continue;
@@ -337,7 +358,7 @@ export class GongfaBattle {
       if (item.effect.kind === 'cleanse_on_evade') this.cleanse(target, item);
       if (item.effect.kind === 'shield_on_evade') {
         this.spend(target, item);
-        this.shield(target, item, this.state(actor).ordinal + item.effect.shieldLifetimeEnemyOpportunities!);
+        this.shield(target, item, this.sideOrdinal(actor) + item.effect.shieldLifetimeEnemyOpportunities!);
       }
     }
   }
@@ -351,7 +372,7 @@ export class GongfaBattle {
     } else if (effect.kind === 'spirit_refund_on_hit') {
       this.restore(actor, skill.name, Math.min(spiritSpent, values.amount!));
     } else if (effect.event === 'after_hit' && effect.kind === 'shield_on_hit') {
-      this.shield(actor, item, this.state(target).ordinal + effect.shieldLifetimeEnemyOpportunities!);
+      this.shield(actor, item, this.sideOrdinal(target) + effect.shieldLifetimeEnemyOpportunities!);
     } else if (effect.event === 'after_hit' && (effect.target === 'self' || target.health > 0) &&
         this.roll(values.chancePp ?? 100)) {
       this.applyStatus(actor, effect.target === 'self' ? actor : target, item);
@@ -389,8 +410,8 @@ export class GongfaBattle {
     return this.resistance(target, 'physical');
   }
 
-  companionShield(owner: CombatUnit, enemy: CombatUnit, proposed: number, duration: number) {
-    this.mergeShield(owner, Math.round(proposed), this.state(enemy).ordinal + duration);
+  companionShield(owner: CombatUnit, proposed: number, duration: number) {
+    this.mergeShield(owner, Math.round(proposed), this.opposingOrdinal(owner) + duration);
   }
 
   private mergeShield(unit: CombatUnit, proposed: number, until: number) {

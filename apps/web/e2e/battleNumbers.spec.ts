@@ -21,15 +21,14 @@ test('真实战报和演武以万、亿、兆显示战斗数值，保留原始�
 
   await page.getByRole('button', { name: '打开战报' }).click();
   const report = page.getByRole('dialog', { name: '战斗纪要' });
-  await expect(report.getByRole('progressbar', { name: '试阵木人神识' })).toHaveAttribute(
-    'aria-valuetext',
-    '1.24万 / 1.24万',
+  await expect(report.locator('.xl-seal', { hasText: '试阵木人' })).toHaveAttribute(
+    'aria-label',
+    /神识 12,400 \/ 12,400/,
   );
-  await expect(report.getByRole('progressbar', { name: '试阵修士神识' })).toHaveAttribute(
-    'title',
-    '1,000,000,000,000 / 1,000,000,000,000',
+  await expect(report.locator('.xl-seal', { hasText: '试阵修士' })).toHaveAttribute(
+    'aria-label',
+    /神识 [\d,]+ \/ 1,000,000,000,000/,
   );
-  await expect(report.locator('.battle-buffs [title="120,000"]')).toHaveText('12万');
   await report.getByRole('button', { name: '跳过直达结算' }).click();
   for (const list of [
     report.locator('.battle-logs'),

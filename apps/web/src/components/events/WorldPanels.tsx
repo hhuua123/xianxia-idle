@@ -1,3 +1,4 @@
+import type { BattleSceneRef } from '../../lib/battleScenes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { GameNumber } from '../game/GameNumber';
 import { useState } from 'react';
@@ -175,6 +176,7 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
     { notice, run, report, setReport } = useWorldAction(),
     config = TRIAL_CONFIG[kind],
     name = kind === 'forbidden' ? '宗门禁地' : kind === 'tower' ? '问鼎碑' : '论剑台';
+  const [scene, setScene] = useState<BattleSceneRef>();
   const locked =
     !realmMeets(p, config.requiredRealm) ||
     (kind === 'forbidden' &&
@@ -244,7 +246,7 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
                       variant="jade"
                       disabled={locked || cleared}
                       aria-label={`论剑${sect.name}`}
-                      onClick={() => run({ type: 'arena', sectId: e.sectId })}
+                      onClick={() => { setScene({ id: `swordArena.${e.sectId}`, kind: 'trial' }); run({ type: 'arena', sectId: e.sectId }); }}
                     >
                       {cleared ? '首胜已铭' : '挑战投影'}
                     </SealButton>
@@ -272,6 +274,8 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
                     aria-label={`挑战${name}第${f.floor}层`}
                     onClick={() => {
                       const alternate = f.reward.items.find((item) => getGongfaSource(item.itemId));
+                      setScene(kind === 'forbidden' ? { id: `forbidden.${f.floor}`, kind: 'trial' }
+                        : { id: 'tower', kind: 'trial', subtitle: `第 ${f.floor} 层` });
                       run(kind === 'forbidden' ? { type: kind, floor: f.floor,
                         inheritance: alternate && getGongfaOfferQuote(p, alternate.itemId) } : { type: kind, floor: f.floor });
                     }}
@@ -290,6 +294,7 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
       <BattleReportModal
         report={report}
         title={`${name}战报`}
+        scene={scene}
         settlementNote="结果已入档，回放不会重复发奖。平局视为未通关。"
         onClose={() => setReport(null)}
       />

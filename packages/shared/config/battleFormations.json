@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "note": "多敌人编组。scaleBp 同时作用于气血与攻击（其余属性不变）；每组气血、攻击总量约等于原单体（1.0–1.02 倍），奖励按场次不变。数值待策划复核。",
+  "groupScaleBp": {
+    "1": 10000,
+    "2": 5000,
+    "3": 3400
+  },
+  "map": {
+    "battleSizeWeights": [
+      5,
+      3,
+      2
+    ],
+    "ambush": {
+      "size": 2
+    },
+    "boss": {
+      "leaderScaleBp": 6000,
+      "escorts": 2,
+      "escortScaleBp": 2000
+    }
+  },
+  "trial": {
+    "leaderScaleBp": 6000,
+    "escortScaleBp": 2000,
+    "escortNames": [
+      "守关护法·左",
+      "守关护法·右"
+    ]
+  },
+  "commerce": {
+    "leaderScaleBp": 6500,
+    "escortScaleBp": 3500,
+    "escortSuffix": "·副傀"
+  },
+  "petHunt": {
+    "sizeWeights": [
+      4,
+      4,
+      2
+    ],
+    "randomNonce": 1048576
+  }
+}

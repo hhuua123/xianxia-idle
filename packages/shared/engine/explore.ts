@@ -1,7 +1,7 @@
 import { recordPetHuntWin } from './pet';
 import type { PlayerState, SectId } from '../types/player';
 import type { SecretRealmId, MapReward, SecretEncounterInstance } from '../types/map';
-import type { BattleResult, BattleSeed } from '../types/combat';
+import type { BattleResult, BattleSeed, CombatUnit } from '../types/combat';
 import { RESOURCE_MICROS_PER_UNIT } from './precision';
 import {
   MAP_CONFIG,
@@ -20,7 +20,8 @@ import { SECTS } from './sectConfig';
 import { clonePlayerState } from './state';
 import { consumeStamina } from './stamina';
 import { keyedHash32, keyedUniform, isValidRngKeyPart } from './prng';
-import { runBattle } from './combatEngine';
+import { runTeamBattle } from './combatEngine';
+import { BATTLE_FORMATIONS, createEnemyUnit, groupScaleBp, pickGroupSize } from './battleFormations';
 import { createPlayerCombatUnit } from './stats';
 import { grantMapReward } from './mapRewards';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
@@ -29,6 +30,8 @@ export interface ExploreBattle {
   title: string;
   report: BattleResult;
   sectId?: SectId;
+  /** 战斗发生的秘境，用于选择战斗场景；旧记录缺省。 */
+  realmId?: SecretRealmId;
 }
 export interface ExploreDetail {
   kind:
@@ -148,26 +151,36 @@ function battle(
   random: ReturnType<typeof rng>,
   sectId?: SectId,
 ): GameActionResult<ExploreDetail> {
-  const foe = {
-    id: 'enemy',
-    name: sectId ? `${SECTS.find((s) => s.id === sectId)!.name}执法弟子` : enemy.name,
-    stats: { ...enemy.stats },
-    health: enemy.stats.health,
-    spirit: enemy.stats.spirit,
-    shield: 0,
-    buffs: [],
-    skillCursor: 0,
-    skills: enemy.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
-  };
-  const report = runBattle(createPlayerCombatUnit(next), foe, random.battleSeed),
+  const formation = BATTLE_FORMATIONS.map;
+  const disciple = sectId ? `${SECTS.find((s) => s.id === sectId)!.name}执法弟子` : undefined;
+  let foes: CombatUnit[];
+  if (kind === 'ambush') {
+    const size = formation.ambush.size, scale = groupScaleBp(size);
+    foes = Array.from({ length: size }, (_, i) => createEnemyUnit(enemy, i, {
+      name: disciple ? (size > 1 ? `${disciple}·${'甲乙丙'[i]}` : disciple) : enemy.name,
+      kind: 'cultivator', scaleBp: scale,
+    }));
+  } else if (kind === 'boss') {
+    const escorts = cfg.enemies.slice(0, formation.boss.escorts);
+    foes = [createEnemyUnit(enemy, 0, { scaleBp: escorts.length ? formation.boss.leaderScaleBp : 10000 }),
+      ...escorts.map((row, i) => createEnemyUnit(row, i + 1, { scaleBp: formation.boss.escortScaleBp }))];
+  } else {
+    // 随机通道 9 取人数，10/11 取随从；不影响既有通道 0–8。
+    const size = pickGroupSize(formation.battleSizeWeights, random.roll(9)), scale = groupScaleBp(size);
+    foes = [enemy, ...Array.from({ length: size - 1 }, (_, i) =>
+      cfg.enemies[Math.floor(random.roll(10 + i) * cfg.enemies.length)])]
+      .map((row, i) => createEnemyUnit(row, i, { scaleBp: scale }));
+  }
+  const report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: foes }, random.battleSeed),
     d = detail(
       kind,
       report.winner === 'player' ? '战意收束，战利品归入纳戒。' : '暂避锋芒，负伤归来。',
     );
   d.battles.push({
     kind,
-    title: kind === 'ambush' ? '执法弟子截杀' : kind === 'boss' ? '守关 Boss' : enemy.name,
+    title: kind === 'ambush' ? '执法弟子截杀' : kind === 'boss' ? '守关 Boss' : foes.length > 1 ? `${enemy.name}等 ${foes.length} 敌` : enemy.name,
     report,
+    realmId: cfg.id,
     ...(sectId ? { sectId } : {}),
   });
   if (report.winner === 'player') {

@@ -121,14 +121,14 @@ for (const [width, realm, slots] of [
     );
     const casts = expected.logs.filter((log) => log.actor === 'player' && log.cast);
     await button('开始演武').click();
-    await button('2x').click();
+    await button('2 倍速').click();
     await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
     await page.getByRole('radio', { name: /筑基木人/ }).check();
     await expect(button('开始演武')).toBeEnabled();
     await expect(page.locator('.arena-event')).toHaveCount(0);
     await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
     await button('开始演武').click();
-    await button('瞬间跳过').click();
+    await button('跳过直达结算').click();
     const diagnosis = page.locator('.arena-diagnosis');
     await expect(diagnosis.getByText('总回合').locator('..')).toContainText(
       String(expected.totalRounds),
@@ -151,55 +151,52 @@ for (const [width, realm, slots] of [
   });
 }
 
-test('复用移动端低动效回放并清理切换目标、页签与退出的计时器', async ({ page }) => {
+test('移动端低动效回放无突进，切换目标、页签与退出时卸载演出', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => {
-    const active = new Set<number>();
-    const browserWindow: Window = window;
-    const schedule = browserWindow.setTimeout.bind(browserWindow);
-    const cancel = browserWindow.clearTimeout.bind(browserWindow);
-    browserWindow.setTimeout = (fn, delay, ...args: unknown[]) => {
-      if (typeof fn !== 'function' || (delay !== 480 && delay !== 240))
-        return schedule(fn, delay, ...args);
-      const id = schedule(() => {
-        active.delete(id);
-        fn(...args);
-      }, delay);
-      active.add(id);
-      return id;
-    };
-    browserWindow.clearTimeout = (id) => {
-      if (typeof id === 'number') active.delete(id);
-      cancel(id);
-    };
-    Object.defineProperty(window, 'arenaPendingReplay', { get: () => active.size });
-  });
+  await page.goto('/');
+  await navigateTo(page, '功法');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const stage = page.locator('.xl-stage');
+  await button('前往演武试招').click();
+  await button('开始演武').click();
+  await expect(stage).toHaveAttribute('data-reduced', 'true');
+  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
+  for (let i = 0; i < 6; i++) {
+    await expect(page.locator('.xl-fx-on')).toHaveCount(0);
+    await page.waitForTimeout(150);
+  }
+  await page.getByRole('radio', { name: /练气木人/ }).check();
+  await expect(stage).toHaveCount(0);
+  await button('开始演武').click();
+  await expect(stage).toHaveCount(1);
+  await button('回到配招').click();
+  await expect(stage).toHaveCount(0);
+  await button('前往演武试招').click();
+  await button('开始演武').click();
+  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
+  await button('返回大厅').click();
+  await expect(stage).toHaveCount(0);
+  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test('演武中打开战报回放时内联演出直接收势，不与弹窗同时播放', async ({ page }) => {
   await page.goto('/');
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('前往演武试招').click();
-  const pending = () => page.evaluate(() => Reflect.get(window, 'arenaPendingReplay'));
   await button('开始演武').click();
-  await expect.poll(pending).toBe(1);
-  await page.getByRole('radio', { name: /练气木人/ }).check();
-  await expect.poll(pending).toBe(0);
-  await button('开始演武').click();
-  await expect.poll(pending).toBe(1);
-  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
-  await button('回到配招').click();
-  await expect.poll(pending).toBe(0);
-  await button('前往演武试招').click();
-  await button('开始演武').click();
-  await expect.poll(pending).toBe(1);
-  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
-  await button('返回大厅').click();
-  await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
-  await expect.poll(pending).toBe(0);
+  await button('演武战报回放').click();
+  const report = page.getByRole('dialog', { name: '演武战报' });
+  await expect(report.locator('.xl-stage')).toHaveCount(1);
+  await expect(page.locator('.arena-field > .xl-wrap .xl-win')).toBeVisible();
+  await expect(page.locator('.arena-field > .xl-wrap').getByRole('button', { name: '跳过直达结算' })).toBeDisabled();
+  await expect(report.locator('.battle-settlement')).toHaveCount(0);
 });
 
-for (const speed of [1, 2]) {
-  test(`默认演武 ${speed}x 玩家出招与木人接手逐帧切换高亮`, async ({ page }) => {
+for (const speed of [1, 4]) {
+  test(`默认演武 ${speed} 倍速：出招与木人接手按排期切换高亮`, async ({ page }) => {
     const at = new Date('2026-11-30T08:00:00Z');
     await page.clock.install({ time: at });
     await page.clock.pauseAt(new Date(at.getTime() + 1000));
@@ -208,52 +205,36 @@ for (const speed of [1, 2]) {
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await button('前往演武试招').click();
     await button('开始演武').click();
-    await button(`${speed}x`).click();
+    await button(`${speed} 倍速`).click();
+    await expect(button(`${speed} 倍速`)).toHaveAttribute('aria-pressed', 'true');
     const active = page.locator('.gongfa-slots li[data-active="true"]');
-    const event = page.locator('.arena-event');
-    const interval = 480 / speed;
-    await page.clock.runFor(interval - 1);
-    await expect(event).toContainText('演武开始');
-    await page.clock.runFor(1);
-    await expect(event).not.toContainText('演武开始');
-    const unit = g.createPlayerCombatUnit(g.createInitialPlayerState());
-    const dummy = g.createDummyCombatUnit(g.SKILL_CONFIG.dummies[0]);
-    const { logs } = g.runBattle(unit, dummy, g.SKILL_CONFIG.battle.trainingSeed);
-    const checkpoints = [
-      {
-        index: logs.findIndex(
-          (log) => log.round === 1 && log.actor === unit.id && log.kind === 'cast',
-        ),
-        name: '无名散修施展「凝炁玄芒诀」',
-        count: 1,
-      },
-      {
-        index: logs.findIndex(
-          (log) => log.round === 2 && log.actor === dummy.id && log.kind === 'cast',
-        ),
-        name: '锻体木人施展「青玉障」',
-        count: 0,
-      },
-      {
-        index: logs.findIndex(
-          (log) => log.round === 2 && log.actor === unit.id && log.kind === 'cast',
-        ),
-        name: '回退普攻',
-        count: 0,
-      },
-    ];
-    let index = 1;
-    for (const checkpoint of checkpoints) {
-      expect(checkpoint.index).toBeGreaterThanOrEqual(index);
-      while (index < checkpoint.index) {
-        await page.clock.runFor(interval);
-        index++;
-      }
-      await expect(event).toContainText(`第 ${logs[index].round} 回合`);
-      await expect(event).toContainText(checkpoint.name);
-      await expect(active).toHaveCount(checkpoint.count);
+    const line = page.locator('.arena-field .xl-last');
+    // 开场 550ms（1× 演出时间）内仍是就位状态；木人速度更快先出手（突进一招 1720ms + 间隔 570ms），
+    // 玩家首招在落点亮名（本招 29%）时高亮配招。全部时长按倍速等比缩短。
+    await page.clock.runFor(Math.floor(500 / speed));
+    await expect(line).toHaveText('双方就位');
+    await expect(active).toHaveCount(0);
+    let elapsed = Math.floor(500 / speed);
+    const step = 20;
+    while ((await active.count()) === 0 && elapsed < 6000) {
+      await page.clock.runFor(step);
+      elapsed += step;
     }
-    await button('瞬间跳过').click();
+    await expect(line).toContainText('锻体木人 · 流云斩 → 无名散修');
+    const firstCast = (550 + 1720 + 570 + 0.29 * 1720) / speed;
+    expect(elapsed).toBeGreaterThanOrEqual(firstCast - step);
+    expect(elapsed).toBeLessThanOrEqual(firstCast + 4 * step);
+    const until = async (text: string) => {
+      for (let i = 0; i < 600 && !((await line.textContent()) ?? '').includes(text); i++)
+        await page.clock.runFor(step);
+      await expect(line).toContainText(text);
+    };
+    await until('无名散修 · 凝炁玄芒诀 → 锻体木人');
+    await until('锻体木人 · 青玉障');
+    await expect(active).toHaveCount(0);
+    await until(`无名散修 · ${g.SKILL_CONFIG.basicAttack.name}`);
+    await expect(active).toHaveCount(0);
+    await button('跳过直达结算').click();
     await expect(page.getByRole('heading', { name: '实战诊断' })).toBeVisible();
     await expect(active).toHaveCount(0);
   });
@@ -336,7 +317,7 @@ for (const width of [375, 1366]) {
   });
 }
 
-test('真实演武回放显示减伤来源与状态生效时钟', async ({ page }, testInfo) => {
+test('真实演武回放后诊断与战报全文显示减伤来源', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   const at = new Date('2026-11-30T08:00:00Z');
   await page.clock.install({ time: at });
@@ -360,22 +341,8 @@ test('真实演武回放显示减伤来源与状态生效时钟', async ({ page 
   const consumed = battle.logs.findIndex((entry, index) => index > firstStatus &&
     !entry.player.gongfa?.statuses.some((status) => status.kind === 'next_accuracy'));
   expect(Math.min(firstStatus, firstReduction, consumed)).toBeGreaterThan(0);
-  let index = 0;
-  for (const checkpoint of [firstReduction, firstStatus, consumed].sort((a, b) => a - b)) {
-    while (index < checkpoint) {
-      await page.clock.runFor(480);
-      index++;
-    }
-    const status = page.locator('.arena-status-overlays').filter({ hasText: '下次命中提升' });
-    if (checkpoint === firstReduction)
-      await expect(page.locator('.arena-event')).toContainText('清罡护剑诀 · 物理分量减伤');
-    if (checkpoint === firstStatus) {
-      await expect(status).toContainText('余3次');
-      await page.screenshot({ path: testInfo.outputPath('arena-status-clock.png') });
-    }
-    if (checkpoint === consumed) await expect(status).toHaveCount(0);
-  }
-  await button('瞬间跳过').click();
+  // 星罗阵演出不再逐条展示状态浮层；减伤来源与状态以战报全文和实战诊断为准。
+  await page.getByRole('button', { name: '跳过直达结算' }).click();
   await page.getByText('详细演武记录').click();
   await expect(page.locator('.arena-history')).toContainText('清罡护剑诀 · 物理分量减伤');
   await button('演武战报回放').click();

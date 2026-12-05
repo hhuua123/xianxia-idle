@@ -1,14 +1,15 @@
 import { getLegacyPetContractAvailability } from './petState';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import type { CommerceState, PlayerState } from '../types/player';
-import type { BattleSeed, BattleResult, CombatUnit } from '../types/combat';
+import type { BattleSeed, BattleResult } from '../types/combat';
 import { COMMERCE_CONFIG } from './commerceConfig';
 import { unitsToMicros } from './precision';
 import { clonePlayerState } from './state';
 import { isValidRngKeyPart } from './prng';
 import { validLoadoutState } from './skill';
 import { createPlayerCombatUnit } from './stats';
-import { runBattle } from './combatEngine';
+import { runTeamBattle } from './combatEngine';
+import { BATTLE_FORMATIONS, createEnemyUnit } from './battleFormations';
 import { addItem } from './inventory';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 
@@ -72,19 +73,13 @@ export function challengeCommerceGolem(
   if (!floor || floor.guard.id !== golemId)
     return rejectAction(state, 'commerce_floor_order');
   const { guard } = floor;
-  const enemy: CombatUnit = {
-    id: 'enemy',
-    name: guard.name,
-    stats: { ...guard.stats },
-    health: guard.stats.health,
-    spirit: guard.stats.spirit,
-    shield: 0,
-    buffs: [],
-    skills: guard.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
-    skillCursor: 0,
-    ...(guard.id === 'iron' && floor.id === 'jindan' ? { legacyEnemyId: 'commerce/guard/iron' } : {}),
-  };
-  const report = runBattle(createPlayerCombatUnit(state), enemy, seed);
+  const f = BATTLE_FORMATIONS.commerce;
+  const legacyEnemyId = guard.id === 'iron' && floor.id === 'jindan' ? 'commerce/guard/iron' as const : undefined;
+  const enemies = [
+    createEnemyUnit(guard, 0, { kind: 'puppet', scaleBp: f.leaderScaleBp, legacyEnemyId }),
+    createEnemyUnit(guard, 1, { kind: 'puppet', scaleBp: f.escortScaleBp, name: `${guard.name}${f.escortSuffix}`, legacyEnemyId }),
+  ];
+  const report = runTeamBattle({ allies: [createPlayerCombatUnit(state)], enemies }, seed);
   const won = report.winner === 'player';
   if (!won)
     return succeedAction(state, {
