@@ -99,61 +99,61 @@
       "name": "沉星古泽",
       "subtitle": "秘境历练",
       "file": "map_chenxingguze.webp",
-      "ready": false
+      "ready": true
     },
     "map.xuanmingshuangya": {
       "name": "玄冥霜崖",
       "subtitle": "秘境历练",
       "file": "map_xuanmingshuangya.webp",
-      "ready": false
+      "ready": true
     },
     "map.tianqueyixu": {
       "name": "天阙遗墟",
       "subtitle": "秘境历练",
       "file": "map_tianqueyixu.webp",
-      "ready": false
+      "ready": true
     },
     "map.jieyuan": {
       "name": "界渊古阵",
       "subtitle": "秘境历练",
       "file": "map_jieyuan.webp",
-      "ready": false
+      "ready": true
     },
     "forbidden.1": {
       "name": "宗门禁地",
       "subtitle": "第1重 · 守炉铜人",
       "file": "forbidden_1.webp",
-      "ready": false
+      "ready": true
     },
     "forbidden.2": {
       "name": "宗门禁地",
       "subtitle": "第2重 · 玄木长老影",
       "file": "forbidden_2.webp",
-      "ready": false
+      "ready": true
     },
     "forbidden.3": {
       "name": "宗门禁地",
       "subtitle": "第3重 · 霜衣守关人",
       "file": "forbidden_3.webp",
-      "ready": false
+      "ready": true
     },
     "forbidden.4": {
       "name": "宗门禁地",
       "subtitle": "第4重 · 赤霄剑影",
       "file": "forbidden_4.webp",
-      "ready": false
+      "ready": true
     },
     "forbidden.5": {
       "name": "宗门禁地",
       "subtitle": "第5重 · 镇岳古傀",
       "file": "forbidden_5.webp",
-      "ready": false
+      "ready": true
     },
     "forbidden.6": {
       "name": "宗门禁地",
       "subtitle": "第6重 · 界域镇守",
       "file": "forbidden_6.webp",
-      "ready": false
+      "ready": true
     },
     "tower": {
       "name": "问鼎碑",
@@ -165,67 +165,67 @@
       "name": "论剑台",
       "subtitle": "青云剑宗投影",
       "file": "sword_arena_qingyun.webp",
-      "ready": false
+      "ready": true
     },
     "swordArena.badao": {
       "name": "论剑台",
       "subtitle": "霸刀门投影",
       "file": "sword_arena_badao.webp",
-      "ready": false
+      "ready": true
     },
     "swordArena.yuling": {
       "name": "论剑台",
       "subtitle": "御灵谷投影",
       "file": "sword_arena_yuling.webp",
-      "ready": false
+      "ready": true
     },
     "swordArena.zhenyue": {
       "name": "论剑台",
       "subtitle": "镇岳宗投影",
       "file": "sword_arena_zhenyue.webp",
-      "ready": false
+      "ready": true
     },
     "swordArena.xingluo": {
       "name": "论剑台",
       "subtitle": "星罗阁投影",
       "file": "sword_arena_xingluo.webp",
-      "ready": false
+      "ready": true
     },
     "swordArena.yingyue": {
       "name": "论剑台",
       "subtitle": "影月派投影",
       "file": "sword_arena_yingyue.webp",
-      "ready": false
+      "ready": true
     },
     "commerce.foundation": {
       "name": "万宝商盟",
       "subtitle": "筑基阁",
       "file": "commerce_foundation.webp",
-      "ready": false
+      "ready": true
     },
     "commerce.jindan": {
       "name": "万宝商盟",
       "subtitle": "金丹阁",
       "file": "commerce_jindan.webp",
-      "ready": false
+      "ready": true
     },
     "commerce.yuanying": {
       "name": "万宝商盟",
       "subtitle": "元婴阁",
       "file": "commerce_yuanying.webp",
-      "ready": false
+      "ready": true
     },
     "commerce.sealed": {
       "name": "万宝商盟",
       "subtitle": "云雾封印",
       "file": "commerce_sealed.webp",
-      "ready": false
+      "ready": true
     },
     "generic": {
       "name": "斗法",
       "subtitle": "战报回放",
       "file": "generic.webp",
-      "ready": false
+      "ready": true
     }
   }
 }

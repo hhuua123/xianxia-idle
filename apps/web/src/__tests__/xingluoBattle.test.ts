@@ -4,6 +4,7 @@ import { buildTimeline, pendingActors } from '../components/battle/battleTimelin
 import { buildSchedule, playbackAt } from '../components/battle/battleSchedule';
 import { BattleClock, BEAT_TIMING } from '../components/battle/battleClock';
 import { resolveBattleScene } from '../lib/battleScenes';
+import sceneConfig from '../lib/battle_scenes.json';
 
 const seed = { keyLow: 5, keyHigh: 77 };
 const unit = (id: string, speed: number, dummy = 1): CombatUnit => {
@@ -141,9 +142,11 @@ describe('战斗场景', () => {
     expect(scene.label('enemy', '青矶石兽', 3)).toBe('青矶石兽一伙');
     expect(scene.label('ally', '无名散修', 1)).toBe('无名散修');
     expect(scene.background).toBe('/assets/battle/scenes/map_qingshilin.webp');
-    // 尚未交付正式背景的场景（如禁地）回退统一夜景
-    const pending = resolveBattleScene({ id: 'forbidden.1' });
-    expect(pending.background).toBe(pending.fallbackBackground);
+    // 30 个场景均已交付正式背景；配置里 ready 为 false 的场景仍会回退统一夜景
+    expect(Object.values(sceneConfig.scenes).every((row) => row.ready)).toBe(true);
+    const sceneFiles = Object.keys(import.meta.glob('/public/assets/battle/scenes/*.webp'));
+    expect(Object.values(sceneConfig.scenes).filter((row) => !sceneFiles.includes(`/public/assets/battle/scenes/${row.file}`))).toEqual([]);
+    expect(resolveBattleScene({ id: 'forbidden.1' }).background).toBe('/assets/battle/scenes/forbidden_1.webp');
     expect(resolveBattleScene({ id: 'map.qingshilin', kind: 'hunt' }).subtitle).toBe('灵兽巡猎');
     expect(resolveBattleScene({ id: 'missing' }).id).toBe('generic');
   });
