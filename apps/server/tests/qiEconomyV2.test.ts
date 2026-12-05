@@ -52,7 +52,7 @@ it('第二切点只迁移一次，新招募CAS及同ID历史回执只扣一次',
   expect(migrated.body.state.qiEconomyRulesVersion).toBe(2);
   expect(db.qiV2Backups.get(user.id)).toMatchObject({state:before.state,lastSyncAt:start});
   const state=migrated.body.state;
-  const recruit=g.withQiActionQuote(state,{kind:'recruitServant'});
+  const recruit=g.withQiActionQuote(state,{kind:'recruitServant',quantity:2});
   const payload=request(2,[recruit],'1d'.repeat(16));
   const pair=await Promise.all([srv.sync(user.id,payload),srv.sync(user.id,payload)]);
   expect(pair.map(x=>x.status).sort()).toEqual([200,423]);
@@ -60,8 +60,8 @@ it('第二切点只迁移一次，新招募CAS及同ID历史回执只扣一次',
   now++;
   const replay=await srv.sync(user.id,payload);
   expect(replay.body.actionResults).toEqual(initial.body.actionResults);
-  expect(replay.body.state.resources.food).toBe(state.resources.food-g.unitsToMicros(100));
-  expect(replay.body.state.qiV2?.recruited).toBe(1);
+  expect(replay.body.state.resources.food).toBe(state.resources.food-g.unitsToMicros(300));
+  expect(replay.body.state.qiV2?.recruited).toBe(2);
   expect(db.qiV2Backups.size).toBe(1);
   expect(db.logs).toHaveLength(1);
 });

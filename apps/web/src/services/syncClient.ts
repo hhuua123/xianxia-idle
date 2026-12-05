@@ -99,7 +99,7 @@ function matchesQiReceipt(action: ClientAction, expected: unknown, actual: unkno
     const quote: unknown = JSON.parse(action.quote);
     if (!Array.isArray(quote)) return false;
     if (quote[0] === 2 && action.kind === 'recruitServant')
-      return receipt.cost === quote[3] && receipt.owned === quote[2]+QI_V2.cave.initialServants+1;
+      return receipt.cost === quote[3] && receipt.owned === quote[2]+QI_V2.cave.initialServants+(action.quantity ?? 1) && (action.quantity === undefined || receipt.quantity === action.quantity);
     if (quote[0] === 2 && action.kind === 'exchangeQiPool')
       return receipt.itemId === action.itemId && receipt.quantity === action.quantity &&
         receipt.cost === quote[4] && receipt.day === quote[5] &&

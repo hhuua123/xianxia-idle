@@ -9,6 +9,11 @@ export function ManualTierBadge({ tier }: { tier: ManualTier }) {
   </span>;
 }
 
+export function ManualName({ tier, children }: { tier: ManualTier; children: ReactNode }) {
+  return <span className="manual-tier-name" data-tier={tier}
+    style={{color:GONGFA_RULES.tiers[tier].color}}>{children}</span>;
+}
+
 function gradeStyle(grade: RealmGrade | null | undefined): CSSProperties | undefined {
   const token = getRealmGrade(grade);
   if (!token) return undefined;
@@ -41,6 +46,7 @@ export function RealmLabel({ realmId, children }: { realmId: string; children?: 
 
 export function ItemName({ itemId, children }: { itemId: string; children?: ReactNode }) {
   const item = getItemConfig(itemId);
+  if (item?.manualTier) return <ManualName tier={item.manualTier}>{children ?? item.name}</ManualName>;
   return <GradeText grade={item?.realmGrade}>{children ?? item?.name ?? '未知物品'}</GradeText>;
 }
 

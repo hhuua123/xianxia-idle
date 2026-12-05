@@ -133,7 +133,7 @@ export function EncounterEntry() {
                   disabled={!available || submittedId.current !== null}
                   onClick={() => submit(current.instanceId, index)}
                 >
-                  {choice.label}{available ? '' : '（旧修为奖励已停用）'}
+                  {choice.label}
                 </SealButton>
               );
             })}

@@ -135,12 +135,12 @@ describe('realms.json 数据驱动配置校验', () => {
     }
   });
 
-  it('压制与保底常量符合 GDD：衰朽 25%、重伤减半且静养 0.5 年、保底 +10%×3', () => {
+  it('压制与保底常量符合 GDD：衰朽 25%、重伤减半且静养 0.5 年、保底 +5%×20', () => {
     expect(DECAY.cultivationEfficiencyRate).toBe(0.25);
     expect(INJURY.cultivationEfficiencyRate).toBe(0.5);
     expect(INJURY.healYears).toBe(0.5);
-    expect(TRIBULATION.failBonusPerFail).toBe(0.1);
-    expect(TRIBULATION.maxFailBonusStacks).toBe(3);
+    expect(TRIBULATION.failBonusPerFail).toBe(0.05);
+    expect(TRIBULATION.maxFailBonusStacks).toBe(20);
   });
 
   it('延寿丹：每境界一款同阶丹、每大境界限服 3 次、效果为正', () => {

@@ -1,8 +1,8 @@
 /** Presentation only: original xianxia lore, never probabilities or settlement rules. */
-export const TRIBULATION_ROUND_MS = 2000;
-export const TRIBULATION_CHARGE_MS = 1200;
+export const TRIBULATION_ROUND_MS = 1000;
+export const TRIBULATION_CHARGE_MS = 400;
 // Count from the final committed bolt render, so an early receipt cannot hide it.
-export const TRIBULATION_REVEAL_DELAY_MS = 800;
+export const TRIBULATION_REVEAL_DELAY_MS = 600;
 export const TRIBULATION_RECEIPT_WAIT_MS = 8000;
 
 export const TRIBULATION_VERSES = [

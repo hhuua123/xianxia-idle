@@ -1,4 +1,4 @@
-import { useState, type Ref } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import {
   QI_V2, CAVE_FACILITIES, getCavePayroll, getCaveV2Forecast, getFacilityUpgradePlan, getServantRecruitPlan,
   resourceUnits, type CaveFacilityId, type PlayerState,
@@ -71,6 +71,7 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
       <ServantStepper name={facilityName(id)} value={warehouse.workers} max={people.owned}
         limit={pending||busy ? warehouse.workers : people.idle+warehouse.workers}
         onChange={(next)=>void apply(next)}/>
+      <small className="cave-staff-availability">{pending||busy ? '正在调配…' : <>待命 {people.idle} 人 · 其他设施 {people.assigned-warehouse.workers} 人</>}</small>
     </div>
     <div className="cave-economy-upgrade">
       {plan.upgrade ? <>
@@ -95,12 +96,15 @@ export function CaveRecruit({player,buttonRef,pending,onNotice}:{
 }) {
   const [open,setOpen] = useState(false);
   const [busy,setBusy] = useState(false);
-  const plan = getServantRecruitPlan(player);
+  const [quantity,setQuantity] = useState(1);
+  const maximum = getServantRecruitPlan(player).maxQuantity;
+  const selectedQuantity = Math.max(1,Math.min(quantity,maximum));
+  const plan = getServantRecruitPlan(player,selectedQuantity);
   const recruit = async ()=>{
     if(plan.reason||busy||pending) return;
     setBusy(true);
     try {
-      const result=await settledLocalAction(useGameStore.getState().economyV2Action({kind:'recruitServant'}));
+      const result=await settledLocalAction(useGameStore.getState().economyV2Action({kind:'recruitServant',quantity:selectedQuantity}));
       onNotice(result.message);
       if(result.ok) setOpen(false);
     } finally {setBusy(false);}
@@ -110,12 +114,37 @@ export function CaveRecruit({player,buttonRef,pending,onNotice}:{
     {open && <ScrollModal open title="招募灵仆" onClose={()=>setOpen(false)}>
       <div className="cave-economy-recruit">
         <p>当前 {plan.owned} 人 · {plan.assigned} 人驻守 · {plan.idle} 人待命</p>
-        <p>下一名消耗 <GameNumber value={plan.cost}/> 灵粮</p>
+        <div className="cave-recruit-selector" role="group" aria-label="招募人数">
+          <SealButton variant="ink" disabled={busy||pending} onClick={()=>setQuantity(1)}>重置</SealButton>
+          <div className="cave-recruit-count">
+            <button type="button" aria-label="减少招募人数" disabled={busy||pending||selectedQuantity<=1} onClick={()=>setQuantity(selectedQuantity-1)}>−</button>
+            <output aria-label="已选人数与最大可招募人数">{maximum ? selectedQuantity : 0}<span> / {maximum}</span></output>
+            <button type="button" aria-label="增加招募人数" disabled={busy||pending||selectedQuantity>=maximum} onClick={()=>setQuantity(selectedQuantity+1)}>+</button>
+          </div>
+          <SealButton variant="jade" disabled={busy||pending||maximum===0} onClick={()=>setQuantity(maximum)}>最大</SealButton>
+        </div>
+        <p>依次递增计价，合计 <GameNumber value={plan.cost}/> 灵粮</p>
         <p>灵粮 <GameNumber value={plan.available}/> / <GameNumber value={plan.capacity}/></p>
         {plan.reason && <p>{plan.reason==='insufficient_capacity'?'粮仓上限不足，请扩建灵田'
           :plan.reason==='insufficient_food'?'灵粮不足':'暂不可继续招募'}</p>}
-        <SealButton variant="jade" disabled={!!plan.reason||busy||pending} onClick={()=>void recruit()}>确认招募 1 人</SealButton>
+        <SealButton variant="jade" disabled={!!plan.reason||busy||pending} onClick={()=>void recruit()}>确认招募 {maximum ? selectedQuantity : 0} 人</SealButton>
       </div>
     </ScrollModal>}
   </>;
+}
+
+/** Only actual tick receipts trigger production feedback, never purchases or transfers. */
+export function CaveIncomeFloat({id}:{id:CaveFacilityId}) {
+  const summary = useGameStore(s=>s.lastSummary);
+  const previousSummary = useRef(summary);
+  const [arrival,setArrival] = useState<{key:number;amount:number}|null>(null);
+  useEffect(()=>{
+    if (summary === previousSummary.current) return;
+    previousSummary.current = summary;
+    const resource = QI_V2.cave.facilities[id].resource;
+    const gain = summary?.resourcesGainedMicro[resource as keyof PlayerState['resources']] ?? 0;
+    if (gain <= 0) return;
+    setArrival(previous=>({key:(previous?.key??0)+1,amount:Math.floor(resourceUnits(gain))}));
+  },[summary,id]);
+  return arrival && arrival.amount>0 ? <span key={arrival.key} className="cave-income-float" aria-hidden="true">+<GameNumber value={arrival.amount}/></span> : null;
 }

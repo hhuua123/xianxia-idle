@@ -9,7 +9,7 @@ for (const count of [3,6,9]) for (const success of [true,false]) {
   const mod=await import('@xianxia/shared');const g=('default' in mod?mod.default:mod) as typeof mod;
   const at=Date.now();
   const player=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),at),at),at,true));
-  player.realm={realmId:'qi',periodIndex:count===9?2:0,layer:count===3?1:10,cultivationMicro:'0'};player.lifespan.base=130;
+  player.realm={realmId:'qi',periodIndex:count===9?2:0,layer:count===3?1:10,cultivationMicro:'0'};player.lifespan.base=130; player.qiV2!.rootTested=true;
   const plan=g.getTribulationPlan(player)!;
   player.realm.cultivationMicro=(BigInt(plan.costMicro)*2n).toString();
   player.cultivationV3!.ledger.openingMicro=player.realm.cultivationMicro;

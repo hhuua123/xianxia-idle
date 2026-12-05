@@ -66,6 +66,8 @@ export function validCultivationV3(state: PlayerState): boolean {
     return false;
   if (v.randomRound !== undefined && (!Number.isSafeInteger(v.randomRound) || v.randomRound < 0)) return false;
   const { openingMicro, naturalMicro, spentMicro, lostMicro } = v.ledger;
+  const encounterMicro = v.ledger.encounterMicro ?? '0';
+  if (!isCultivationAmount(encounterMicro)) return false;
   if (![openingMicro, naturalMicro, spentMicro, lostMicro].every(isCultivationAmount) ||
       ![1, 2].includes(v.migration.fromVersion) ||
       (v.migration.fromVersion === 1 && !isCultivationAmount(v.migration.sourceV1BalanceMicro)) ||
@@ -97,6 +99,6 @@ export function validCultivationV3(state: PlayerState): boolean {
       return false;
   } else if ((rules !== undefined && rules !== 1) || migration !== undefined ||
       v.ledger.rebalanceCreditMicro !== undefined || v.ledger.rebalanceDebitMicro !== undefined) return false;
-  return BigInt(credit) - BigInt(debit) + BigInt(openingMicro) + BigInt(naturalMicro) - BigInt(spentMicro) - BigInt(lostMicro) ===
+  return BigInt(credit) - BigInt(debit) + BigInt(openingMicro) + BigInt(naturalMicro) + BigInt(encounterMicro) - BigInt(spentMicro) - BigInt(lostMicro) ===
     BigInt(state.realm.cultivationMicro);
 }

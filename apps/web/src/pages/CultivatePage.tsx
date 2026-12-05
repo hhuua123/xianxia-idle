@@ -28,6 +28,7 @@ import {
 } from '../components/game';
 import { syncClient } from '../services/syncClient';
 import {
+  CONTINUE_BREAKTHROUGH_EVENT,
   TRIBULATION_PROCESS_EVENT,
   TRIBULATION_UNRESOLVED_EVENT,
 } from '../services/breakthroughPresentation';
@@ -90,6 +91,25 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
     }
   };
 
+  useEffect(() => {
+    const continueBreakthrough = () => {
+      const current = useGameStore.getState();
+      const next = getBreakthroughStatus(current.player);
+      if (!next.ready) return;
+      submitted.current = false;
+      if (next.kind === 'realm-tribulation') setShowTribulation(true);
+      else {
+        const action = next.kind === 'mid-stage' ? current.midBreakthrough : current.realmBreakthrough;
+        void Promise.resolve(settledLocalAction(action())).then(result => {
+          if (!result.ok || result.pending) setToast(result.message);
+          if (result.pending) void syncClient.syncNow();
+        });
+      }
+    };
+    window.addEventListener(CONTINUE_BREAKTHROUGH_EVENT, continueBreakthrough);
+    return () => window.removeEventListener(CONTINUE_BREAKTHROUGH_EVENT, continueBreakthrough);
+  }, []);
+
   return (
     <div className="cultivation-scene">
       <div className={`meditation-art ${artState}${figure.cutout ? ' is-cutout' : ''}`}>
@@ -145,13 +165,13 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
           </SealButton>
         )}
 
-        {(!status.ready || (player.realm.realmId === 'mortal' && untested)) && <div className="breakthrough-wait">
+        {!untested && !status.ready && <div className="breakthrough-wait">
           <SealButton variant="jade" className="w-full" disabled>突破</SealButton>
-          <small>{!status.ready && status.reason === 'terminal_realm' ? '已至当前境界终点' : status.reason === 'tribulation_weakness' ? `虚弱调息中 · ${Math.ceil((plan?.weaknessRemainingMs ?? 0) / 1000)}秒` : status.ready ? '请先测灵根' : '修为不足突破'}</small>
+          <small>{!status.ready && status.reason === 'terminal_realm' ? '已至当前境界终点' : status.reason === 'tribulation_weakness' ? `虚弱调息中 · ${Math.ceil((plan?.weaknessRemainingMs ?? 0) / 1000)}秒` : '修为不足突破'}</small>
         </div>}
         {status.ready &&
           status.kind === 'mid-stage' &&
-          !(player.realm.realmId === 'mortal' && untested) && (
+          !untested && (
             <SealButton
               variant="jade"
               className="w-full"
@@ -165,7 +185,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
           )}
 
         {status.ready && status.kind === 'realm-instant' &&
-          !(player.realm.realmId === 'mortal' && untested) && (
+          !untested && (
           <SealButton
             variant="jade"
             className="w-full"
@@ -178,7 +198,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
           </SealButton>
         )}
 
-        {status.ready && status.kind === 'realm-tribulation' && (
+        {!untested && status.ready && status.kind === 'realm-tribulation' && (
           <SealButton
             variant="cinnabar"
             className="w-full"

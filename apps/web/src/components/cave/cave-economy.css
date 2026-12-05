@@ -128,3 +128,45 @@
 @media(max-width:780px) {
   .cave-economy-payroll > .cave-payroll-countdown { width:130px; }
 }
+
+.cave-income-float{position:absolute;left:50%;top:0;pointer-events:none;color:#2E7D6B;font-weight:700;font-size:20px;white-space:nowrap;text-shadow:0 1px 3px #f5f2eb;animation:cave-income-rise 1.8s ease-out both}
+@keyframes cave-income-rise{0%{opacity:0;transform:translate(-50%,0) scale(.85)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-64px) scale(1.3)}}
+@media(prefers-reduced-motion:reduce){.cave-income-float{animation-name:cave-income-fade}@keyframes cave-income-fade{0%,80%{opacity:1}100%{opacity:0}}}
+
+.cave-recruit-selector{display:flex;align-items:center;justify-content:center;gap:12px;padding:18px 0;border-block:1px solid var(--border-subtle)}
+.cave-recruit-count{display:flex;flex-shrink:0;align-items:center;gap:8px;color:var(--accent-jade);font-variant-numeric:tabular-nums}
+.cave-recruit-count output{min-width:72px;text-align:center;font-size:24px;font-weight:600;white-space:nowrap}
+.cave-recruit-count output span{font-size:16px;color:var(--text-secondary)}
+.cave-recruit-count button{flex:0 0 44px;width:44px;height:44px;border:0;background:transparent;color:var(--accent-jade);font-size:24px;cursor:pointer;transition:transform .15s}
+.cave-recruit-count button:active{transform:scale(.9)}
+.cave-recruit-count button:disabled{opacity:.3;cursor:default}
+@media(max-width:480px){.cave-recruit-selector{gap:4px}.cave-recruit-selector>.seal-button{padding-inline:10px}.cave-recruit-count output{min-width:60px;font-size:22px}}
+
+/* Match the jade dispatch seal for both staffing and recruitment steppers. */
+.cave-stepper button[type="button"],
+.cave-recruit-count button[type="button"] {
+  position:relative;
+  color:#fffdf5;
+  background:var(--button-jade);
+  border:1px solid var(--accent-jade);
+  border-radius:3px;
+  font-weight:600;
+  box-shadow:0 2px 0 #173d3326;
+}
+.cave-stepper button[type="button"]::before,
+.cave-recruit-count button[type="button"]::before {
+  content:"";position:absolute;inset:3px;
+  border:1px solid #fffdf547;pointer-events:none;
+}
+.cave-stepper button[type="button"]:not(:disabled):hover,
+.cave-recruit-count button[type="button"]:not(:disabled):hover {
+  color:#fffdf5;filter:brightness(1.08);
+}
+.cave-stepper button[type="button"]:disabled,
+.cave-recruit-count button[type="button"]:disabled {
+  color:#fffdf5; background:var(--button-jade);opacity:.45;box-shadow:none;
+}
+
+.cave-recruit-selector{flex-wrap:wrap}
+
+.cave-staff-availability{flex-basis:100%;text-align:right;color:var(--text-secondary);font-size:12px;line-height:1.6}

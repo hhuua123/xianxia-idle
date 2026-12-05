@@ -45,3 +45,6 @@ export function announceBreakthrough(
     }),
   );
 }
+
+/** Ask the mounted cultivation scene to use its normal preparation/submit flow. */
+export const CONTINUE_BREAKTHROUGH_EVENT = 'xianxia-continue-breakthrough';

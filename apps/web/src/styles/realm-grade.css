@@ -50,3 +50,11 @@
 .dark .seal-button:is([data-variant="jade"], [data-variant="gold"], [data-variant="cinnabar"]) .grade-text[data-realm-grade] {
   background: var(--bg-card);
 }
+
+/* White manual lettering remains white, with an ink edge rather than a backing tile. */
+.manual-tier-name[data-tier=white] {
+  background:transparent;
+  -webkit-text-stroke:1.8px #27332d;
+  paint-order:stroke fill;
+  text-shadow:0 1px 1px #27332d;
+}

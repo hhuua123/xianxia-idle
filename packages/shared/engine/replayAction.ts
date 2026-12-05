@@ -33,8 +33,8 @@ export function qiActionQuote(state: g.PlayerState, action: ClientAction): strin
       break;
     }
     case 'recruitServant': {
-      const plan = getServantRecruitPlan(state);
-      fields = [plan.paid,plan.cost];
+      const plan = getServantRecruitPlan(state,action.quantity);
+      fields = [plan.paid,plan.cost,...(action.quantity === undefined ? [] : [action.quantity])];
       break;
     }
     case 'exchangeQiPool': {
@@ -259,7 +259,7 @@ export function replayAction(
       return g.applyCavePreset(p, a.id);
     case 'upgradeFacility':
       return g.upgradeCaveFacility(p, a.facility);
-    case 'recruitServant': return recruitCaveServant(p);
+    case 'recruitServant': return recruitCaveServant(p,a.quantity);
     case 'exchangeQiPool': return exchangeQiPool(p,a.itemId,a.quantity);
     case 'withdrawQi':
       return withdrawQiEconomy(p, a.from, a.resource, a.amount);

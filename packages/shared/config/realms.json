@@ -15,8 +15,8 @@
     "cultivationEfficiencyRate": 0.5
   },
   "tribulation": {
-    "failBonusPerFail": 0.1,
-    "maxFailBonusStacks": 3
+    "failBonusPerFail": 0.05,
+    "maxFailBonusStacks": 20
   },
   "realms": [
     {

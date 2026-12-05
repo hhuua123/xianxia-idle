@@ -749,3 +749,55 @@
 @media (max-width: 335px) {
   .gongfa-order-buttons button { min-width: 0; }
 }
+
+/* Bamboo scroll: the book is the focal point, with live progression slots above. */
+.gongfa-tier-name { font-family:var(--font-realm); }
+
+.gongfa-manual-modal.manual-title-white .scroll-modal-title { color:#f4f5f6; background:transparent; -webkit-text-stroke:1.8px #27332d; paint-order:stroke fill; text-shadow:0 1px 1px #27332d; }
+.gongfa-manual-modal.manual-title-green .scroll-modal-title { color:#4fa36b; }
+.gongfa-manual-modal.manual-title-blue .scroll-modal-title { color:#528fc9; }
+.gongfa-manual-modal.manual-title-purple .scroll-modal-title { color:#9c75c9; }
+.gongfa-config .gongfa-scroll-stage { min-height:0; padding:0; border:1px solid #aaa17c; border-radius:0; background:#f9efda url('/assets/ui/gongfa_formation_scroll.webp') center/100% 100%; overflow:visible; position:relative; }
+.gongfa-scroll-stage::before,.gongfa-scroll-stage::after { content:''; position:absolute; top:-4px; bottom:-4px; width:5px; background:linear-gradient(90deg,#8e815b,#c8bc91 45%,#91865f); border-radius:2px; z-index:1; pointer-events:none; }
+.gongfa-scroll-stage::before { left:-3px; }.gongfa-scroll-stage::after { right:-3px; }
+.gongfa-formation { position:relative; padding:10px 14px 12px; color:#25473e; }
+.gongfa-formation header { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:0 8px; }
+.gongfa-formation header h3 { font-family:var(--font-realm); font-size:clamp(21px,2vw,30px); font-weight:600; }
+.gongfa-formation header>span { font-size:12px; color:#6b7864; }
+.gongfa-formation header small { margin-left:auto; border:1px solid #a5b59a; padding:4px 8px; font-size:12px; background:#f8f6e5a8; }
+.gongfa-formation-slots { display:grid; gap:14px; padding:6px 0 0; list-style:none; }
+.gongfa-formation-slots>li { position:relative; display:flex; flex-direction:column; align-items:center; min-width:0; text-align:center; }
+.gongfa-form-number { color:#6c806c; font-family:var(--font-realm); letter-spacing:.1em; font-size:15px; margin-bottom:10px; }
+.gongfa-form-orb { width:min(80%,110px); aspect-ratio:1; border-radius:50%; border:1px solid #8ca482; outline:1px solid #b8c3a2; outline-offset:5px; background:#f1efdabb; position:relative; padding:0; overflow:visible; display:grid; place-items:center; }
+.gongfa-form-orb img { position:absolute; width:130%; height:130%; max-width:none; left:-15%; top:-15%; pointer-events:none; object-fit:contain; filter:drop-shadow(0 4px 3px #5a472025); }
+.gongfa-form-orb svg { width:74%; height:74%; color:#a1a58e; }
+.gongfa-form-orb:disabled { opacity:1; border-style:dashed; border-color:#b9bba3; outline-color:#b9bba3; cursor:default; }
+.gongfa-form-orb:focus-visible { outline:2px solid var(--accent-jade); }
+.gongfa-form-orb:hover:not(:disabled) { background:#eef2d9; }
+.gongfa-form-seal { position:absolute; right:10%; bottom:4%; width:11px; height:11px; transform:rotate(45deg); background:#a94732; border:2px solid #fff5d8; outline:1px solid #a94732; }
+.gongfa-formation-slots>li+li::before { content:'›'; position:absolute; left:-14px; top:42%; width:20px; color:#9b8b64; font-size:25px; }
+.gongfa-formation h4 { font-size:clamp(15px,1.5vw,21px); font-family:var(--font-realm); margin:12px 0 5px; font-weight:500; overflow-wrap:anywhere; }
+.gongfa-formation p { color:#7a7e6d; font-size:12px; }
+.gongfa-form-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+.gongfa-form-actions>button,.gongfa-equip-link { border:1px solid #648d76; border-radius:2px; padding:5px 10px; min-height:32px; color:var(--gongfa-accent); background:color-mix(in srgb,var(--gongfa-paper) 85%,transparent); white-space:nowrap; }
+.gongfa-form-reorder { display:flex; gap:4px; }.gongfa-form-reorder button { padding:3px 8px; color:#315e4e; }.gongfa-form-reorder button:disabled { opacity:.3; }
+.gongfa-formation [data-dragging=true] { opacity:.6; }
+.gongfa-library-heading { justify-content:flex-start; align-items:baseline; gap:12px; margin:20px 0 12px; }
+.gongfa-library-heading h2 { margin:0; font-size:23px; font-family:var(--font-realm); }
+.gongfa-learned-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.gongfa-learned-list>li { display:flex; align-items:center; gap:7px; padding:10px; border-radius:0; background:color-mix(in srgb,var(--bg-card) 55%,transparent); border:1px solid var(--border-subtle); }
+.gongfa-learned-list>li[data-equipped=true] { border-left:3px solid var(--accent-jade); background:color-mix(in srgb,var(--accent-jade) 5%,var(--gongfa-paper)); }
+.gongfa-learned-list .gongfa-book-select { flex:1; min-width:0; gap:8px; }.gongfa-learned-list .gongfa-book-select>span { min-width:0; }
+.gongfa-learned-list .gongfa-book-select img { width:60px; height:76px; flex:none; }
+.gongfa-learned-list .gongfa-book-select strong { font-size:16px; margin-bottom:5px; font-weight:500; }
+.gongfa-learned-list .gongfa-book-select small { font-size:11px; display:block; }
+.gongfa-equipped-tag { color:var(--accent-jade); font-size:11px; white-space:nowrap; }
+.gongfa-equip-link { font-size:12px; }.gongfa-equip-link:disabled { opacity:.5; }
+.dark .gongfa-config .gongfa-scroll-stage { background-image:linear-gradient(#101c19c9,#101c19c9),url('/assets/ui/gongfa_formation_scroll.webp'); }
+.dark .gongfa-formation { color:#c5d8c7; }.dark .gongfa-form-number,.dark .gongfa-formation header>span { color:#aebda6; }
+.dark .gongfa-form-orb { background:#26372eb0; border-color:#78957d; outline-color:#617160; }.dark .gongfa-form-orb:hover:not(:disabled) { background:#304c3b; }
+.dark .gongfa-formation header small { background:#253c32cc; border-color:#617160; }
+.dark .gongfa-formation p { color:#acb6a2; }
+@media(min-width:1100px) { .gongfa-layout { grid-template-columns:130px minmax(0,1fr) 230px; } }
+@media(min-width:1600px) { .gongfa-form-orb { width:128px; }.gongfa-formation { padding:10px 28px 12px; }.gongfa-formation-slots { padding-top:8px; gap:55px; }.gongfa-learned-list .gongfa-book-select strong {font-size:21px;}.gongfa-learned-list .gongfa-book-select img {width:84px;height:96px;} }
+@media(max-width:650px) { .gongfa-formation {padding:8px 9px 10px;}.gongfa-formation header {gap:5px;padding:0;}.gongfa-formation header h3 {font-size:21px;}.gongfa-formation header small {font-size:10px;padding:3px 5px;}.gongfa-formation header>span {display:none;}.gongfa-formation-slots {gap:15px;padding-top:8px;}.gongfa-form-number {font-size:12px;letter-spacing:0;}.gongfa-formation h4 {font-size:14px;margin-top:10px;min-height:34px;}.gongfa-form-actions>button {font-size:12px;min-height:44px;padding:4px 6px;}.gongfa-formation-slots>li+li::before {left:-15px;width:14px;font-size:19px;}.gongfa-learned-list {grid-template-columns:1fr;}.gongfa-learned-list .gongfa-book-select img {width:64px;height:72px;}.gongfa-learned-list .gongfa-book-select strong {font-size:18px;}.gongfa-equip-link {min-height:44px;} }

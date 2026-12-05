@@ -1,18 +1,18 @@
-import { GongfaArtwork } from './GongfaArtwork';
+import { GongfaArtwork, GongfaName } from './GongfaArtwork';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import {
-  GONGFA, GONGFA_CONDITIONS, SECTS, SKILL_CONFIG,
+  GONGFA, GONGFA_CONDITIONS, SKILL_CONFIG,
   canEquipGongfa, computeCombatStats, getGongfa, getGongfaLevel,
   getGongfaPayment, getLearnedGongfa, getSkillCapacity, gongfaEffectName, meetsGongfaRealm,
   equipOriginSkill, qiActionQuote, setActiveSkillOrder, togglePassiveSkill,
-  type GongfaCategory, type PlayerState, type SectId,
+  type GongfaCategory, type PlayerState,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type SkillCommand } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { AttributeNumber, exactAttribute, formatAttribute } from '../game/AttributeNumber';
 import { ScrollModal, SealButton } from '../game';
 import { ManualTierBadge, RealmLabel } from '../game/RealmGrade';
-import { LoadoutSlots } from './LoadoutSlots';
+import { GongfaFormation } from './GongfaFormation';
 import { GongfaRequirements, gongfaNumber } from './GongfaRequirements';
 import { GongfaSource } from './GongfaSource';
 
@@ -130,7 +130,6 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
 }) {
   const focus = initialSkillId ? getGongfa(initialSkillId) : undefined;
   const [track, setTrack] = useState<GongfaCategory>(focus?.category ?? initialTrack ?? 'origin');
-  const [librarySect, setLibrarySect] = useState<'learned' | 'common' | SectId>('learned');
   const [selectedId, setSelectedId] = useState(focus?.id ?? player.skills.originSkillId);
   const [detailOpen, setDetailOpen] = useState(!!focus);
   const [slot, setSlot] = useState<number | null>(null);
@@ -153,7 +152,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   ] as const;
   const capacity = getSkillCapacity(player);
   const roster = GONGFA.filter((skill) => skill.category === track &&
-    (librarySect === 'learned' ? !!learned[skill.id] : skill.sectId === librarySect));
+    !!learned[skill.id]);
   const selected = selectedId ? getGongfa(selectedId) : roster[0];
   const current = selected && (getLearnedGongfa(player, selected.id) ?? getGongfaLevel(selected.id, selected.manualTier, 1));
   const progress = !!selected && learned[selected.id];
@@ -248,63 +247,51 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       ))}
     </nav>
     <section className="gongfa-config" aria-label={tracks.find(([id]) => id === track)?.[1]}>
-      <div className={`gongfa-stage gongfa-stage-${track}`}>
-        <img className="gongfa-stage-background" src={`/assets/ui/${backdrop}`} alt="" />
+      <div className={`gongfa-stage gongfa-stage-${track}${track !== 'origin' ? ' gongfa-scroll-stage' : ''}`}>
+        {track === 'origin' && <img className="gongfa-stage-background" src={`/assets/ui/${backdrop}`} alt="" />}
         {track === 'origin' && <div className="gongfa-origin-stage">
           {origin && <GongfaArtwork skillId={origin} size="main" width="512" height="512" />}
-          <div><h2>{origin ? getGongfa(origin)?.name : '主修位空缺'}</h2><span>主修 · {origin ? '1' : '0'} / 1</span></div>
+          <div><h2>{origin ? <GongfaName skillId={origin} player={player} /> : '主修位空缺'}</h2><span>主修 · {origin ? '1' : '0'} / 1</span></div>
         </div>}
-        {track === 'attack' && <div className="gongfa-stage-controls">
-          <div className="gongfa-line"><h3>出战顺序</h3><span>{active.length} / {capacity.attack} 槽</span></div>
-          <LoadoutSlots player={player} onSelect={(index, id) => id ? select(id) : setSlot(index)}
-            reorder={reorder} />
-          {active.length > 1 && <p className="gongfa-order-announcement" role="status">
-            {orderNotice || '按住把手拖动，或用箭头调整顺序。'}
-          </p>}
-          {orderSync && sync.online && sync.pending > 0 && <p className="gongfa-note">{sync.busy ? sync.message : orderSync}</p>}
-        </div>}
-        {track === 'defense' && <div className="gongfa-stage-controls">
-          <div className="gongfa-line"><h3>防御装配</h3><span>{defense.length} / {capacity.defense} 槽</span></div>
-          <div className="gongfa-passive-equipped">
-            {defense.map((id) => <SealButton key={id} variant="ink" onClick={() => select(id)}>{getGongfa(id)?.name}
-              {getLearnedGongfa(player, id)?.form.tier === 'purple' && <span className="gongfa-evolved-mark">已进阶</span>}
-            </SealButton>)}
-            {!defense.length && <p className="gongfa-note">防御位空缺</p>}
-          </div>
-        </div>}
+        {track !== 'origin' && <GongfaFormation player={player} category={track}
+          onSelect={select} onConfigure={(index) => setSlot(index)} reorder={reorder} />}
+        {track === 'attack' && (orderNotice || orderSync) && <p className="gongfa-order-announcement" role="status">
+          {orderNotice}{orderSync && sync.online && sync.pending > 0 ? ` · ${sync.busy ? sync.message : orderSync}` : ''}
+        </p>}
       </div>
       {track === 'origin' && <div className="gongfa-equipped-overview" aria-label="当前装配">
         {equippedGroups.map(({ category, label, ids }) => <div key={category}>
           <span>{label}</span>
           {ids.length ? ids.map((id) => <button key={id} type="button" className="gongfa-link"
-            onClick={() => select(id, category)}>{getGongfa(id)?.name}</button>) : <small>空缺</small>}
+            onClick={() => select(id, category)}><GongfaName skillId={id} player={player} /></button>) : <small>空缺</small>}
         </div>)}
       </div>}
       <div className="gongfa-line gongfa-library-heading">
-        <h2>{librarySect === 'learned' ? '已习功法' : '传承图鉴'}</h2>
-        <label className="gongfa-note gongfa-library-choice">浏览六派图鉴 <select aria-label="功法法库" value={librarySect}
-          onChange={(event) => setLibrarySect(event.currentTarget.value as typeof librarySect)}>
-          <option value="learned">我的功法</option>
-          <option value="common">散修启蒙</option>
-          {SECTS.map((sect) => <option value={sect.id} key={sect.id}>{sect.name}</option>)}
-        </select></label>
+        <h2>已习功法</h2><span className="gongfa-note">共 {roster.length} 部</span>
       </div>
-      <ul className="gongfa-books">
+      <ul className="gongfa-books gongfa-learned-list">
         {roster.map((skill) => {
-          const known = getLearnedGongfa(player, skill.id);
-          const form = known?.form ?? skill.forms[0];
-          const text = !known ? '未参悟' : !meetsGongfaRealm(player.realm.realmId, form.realmGate)
-            ? '已传承 · 待境界' : equipped(skill.id) ? track === 'origin' ? '主修' : '已装配' : '已学未装配';
-          return <li key={skill.id}>
+          const known = getLearnedGongfa(player, skill.id)!;
+          const form = known.form;
+          const worn = equipped(skill.id);
+          const eligible = canEquipGongfa(player, skill.id, track);
+          return <li key={skill.id} data-equipped={worn}>
             <button type="button" className="gongfa-book-select" aria-pressed={detailOpen && selected?.id === skill.id}
               aria-haspopup="dialog" onClick={() => select(skill.id)}>
               <GongfaArtwork skillId={skill.id} size="thumb" width="128" height="128" loading="lazy" />
-              <span><strong>{skill.name}</strong><small>
-                <span><ManualTierBadge tier={form.tier} />{known ? ` ${known.row.level}/${form.maxLevel} 层` : ''}</span>
-                {form.tier === 'purple' && skill.evolution && <span className="gongfa-evolved-mark">已进阶</span>}
-                <span className="gongfa-book-status">{text}</span>
-              </small></span>
+              <span><strong><GongfaName skillId={skill.id} player={player} /></strong>
+                <small>{skill.sectName} · <ManualTierBadge tier={form.tier} /> · {known.row.level}/{form.maxLevel} 层</small>
+              </span>
             </button>
+            {worn ? <span className="gongfa-equipped-tag">{track === 'origin' ? '主修' : track === 'attack'
+              ? `已上阵 · ${['壹','贰','叁'][active.indexOf(skill.id)]}` : '已护持'}</span>
+              : <button type="button" className="gongfa-equip-link" disabled={sync.qiActionPending || !eligible}
+                onClick={() => {
+                  if (track === 'origin') void perform({type:'origin',skillId:skill.id});
+                  else if (track === 'attack' && active.length < capacity.attack) void pickSlot(skill.id, active.length);
+                  else if (track === 'defense' && defense.length < capacity.defense) void perform({type:'passive',skillId:skill.id});
+                  else {setSlot(0);}
+                }}>{!eligible ? '待境界' : track === 'origin' ? '主修' : track === 'attack' ? '上阵' : '护持'}</button>}
           </li>;
         })}
       </ul>
@@ -325,7 +312,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
     </aside>
 
     <ScrollModal open={detailOpen && !!current}
-      title={selected?.name ?? '功法精研'} focusTitle onClose={() => setDetailOpen(false)} className="gongfa-manual-modal">
+      title={selected?.name ?? '功法精研'} focusTitle onClose={() => setDetailOpen(false)} className={`gongfa-manual-modal manual-title-${current?.form.tier ?? 'white'}`}>
       {current && selected && <>
         <div className="gongfa-manual-intro">
           {detailOpen && <GongfaArtwork skillId={selected.id} size="main" width="512" height="512" />}
@@ -388,10 +375,16 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
     </ScrollModal>
     <ScrollModal open={slot !== null} title={`配置第 ${(slot ?? 0) + 1} 槽`} focusTitle onClose={() => setSlot(null)}>
       <div className="gongfa-dialog">
-        {slot !== null && GONGFA.filter((skill) => canEquipGongfa(player, skill.id, 'attack')).map((skill) =>
-          <div className="gongfa-choice" key={skill.id}><strong>{skill.name}</strong>
-            <SealButton disabled={active[slot] === skill.id} onClick={() => pickSlot(skill.id, slot)}>
-              {active[slot] === skill.id ? '当前装配' : '装入此槽'}
+        {slot !== null && GONGFA.filter((skill) => canEquipGongfa(player, skill.id, track)).map((skill) =>
+          <div className="gongfa-choice" key={skill.id}><strong><GongfaName skillId={skill.id} player={player} /></strong>
+            <SealButton disabled={saving || sync.qiActionPending || (track === 'attack' ? active[slot] === skill.id : !defense.includes(skill.id) && defense.length >= capacity.defense)} onClick={async () => {
+              if (track === 'attack') { await pickSlot(skill.id, slot); return; }
+              setSaving(true);
+              try {
+                if ((await perform({type:'passive',skillId:skill.id})).ok) setSlot(null);
+              } finally { setSaving(false); }
+            }}>
+              {track === 'defense' ? defense.includes(skill.id) ? '卸下' : defense.length >= capacity.defense ? '护持位已满' : '装入此槽' : active[slot] === skill.id ? '当前装配' : '装入此槽'}
             </SealButton></div>)}
       </div>
     </ScrollModal>
@@ -402,7 +395,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           improveTrigger.current.focus();
         } else document.querySelector<HTMLElement>('.gongfa-manual-modal[open] .scroll-modal-title')?.focus();
       }}>
-      {selected && payment && <p>{selected.name}
+      {selected && payment && <p><GongfaName skillId={selected.id} player={player} />
         {payment.creditSpent > 0 && <> · 迁移额度先抵扣 {gongfaNumber(payment.creditSpent)}</>}
         <> · 实扣灵气 {gongfaNumber(payment.qiSpent)}</>
         {confirm === 'evolve' && canEvolve && <> · 贡献 {gongfaNumber(canEvolve.contribution)}</>}

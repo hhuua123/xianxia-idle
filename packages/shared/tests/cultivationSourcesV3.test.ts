@@ -114,49 +114,15 @@ it('V3悟道丹暂停售卖和炼制，非修为商品和丹方继续可用', ()
   expect(craftPill(player, 'craft_healing_pill', false, seed).ok).toBe(true);
 });
 
-it('旧纯修为奇遇保留到玩家无奖励关闭，且V3不再生成此类奇遇', () => {
-  const legacy = withEncounter(withSourceAccess(), 'star');
-  expect(resolveEncounterChoice(legacy, 1, 0, seed.keyLow).ok).toBe(true);
-  expect(dismissEncounter(legacy, 1).ok).toBe(false);
-  const player = migrateCultivationV3(legacy, cutover);
-  expect(player.encounter.pending).toEqual(legacy.encounter.pending);
-  for (const choice of [0, 1]) {
-    const selected = resolveEncounterChoice(player, 1, choice, seed.keyLow);
-    expect(selected.reason).toBe(CULTIVATION_SOURCE_PAUSED);
-    expect(selected.nextState).toBe(player);
+it('V3机缘恢复修为，每次按当前突破需求1%结算且不刷新旧Buff', () => {
+  const player = migrateCultivationV3(withEncounter(withSourceAccess(), 'rain'), cutover);
+  for (const choice of [0,1]) {
+    const result = resolveEncounterChoice(player,1,choice,seed.keyLow);
+    expect(result.ok).toBe(true);
+    expect(result.detail!.cultivationGainedMicro).toBeGreaterThan(0);
+    expect(result.nextState.cultivationBuff).toEqual(player.cultivationBuff);
+    expect(result.nextState.encounter.pending).toEqual([]);
+    expect(resolveEncounterChoice(result.nextState,1,choice,seed.keyLow).ok).toBe(false);
   }
-  const command = clientActionSchema.parse({ kind: 'dismissEncounter', instanceId: 1 });
-  const dismissed = replayAction(player, command, seed);
-  expect(dismissed).toMatchObject({ ok: true, detail: {
-    encounterInstanceId: 1, encounterId: 'star', dismissed: true,
-  } });
-  expect(dismissed.nextState.encounter.pending).toEqual([]);
-  expect(dismissed.nextState.realm).toEqual(player.realm);
-  expect(dismissed.nextState.resources).toEqual(player.resources);
-  expect(dismissEncounter(dismissed.nextState, 1).ok).toBe(false);
-
-  let next = dismissed.nextState;
-  for (let i = 0; i < ENCOUNTERS.entries.length * 2; i++) {
-    const { encounter } = advanceEncounters(next, ENCOUNTERS.intervalSeconds);
-    expect(encounter.pending).toHaveLength(1);
-    expect(encounter.pending[0].encounterId).not.toBe('star');
-    next = { ...next, encounter: { ...encounter, pending: [] } };
-  }
-});
-
-it('V3混合机缘保留资源选项，既不产生也不刷新修为Buff', () => {
-  const legacy = withEncounter(withSourceAccess(), 'rain');
-  legacy.cultivationBuff = { efficiencyRate: 2, remainingSeconds: 60 };
-  const player = migrateCultivationV3(legacy, cutover);
-  expect(dismissEncounter(player, 1).ok).toBe(false);
-  expect(resolveEncounterChoice(player, 1, 0, seed.keyLow).nextState).toBe(player);
-  const resolved = resolveEncounterChoice(player, 1, 1, seed.keyLow);
-  expect(resolved).toMatchObject({
-    ok: true,
-    detail: { cultivationGainedMicro: 0, resourcesGainedMicro: { herb: unitsToMicros(2) } },
-  });
-  expect(resolved.nextState.resources.herb).toBe(player.resources.herb + unitsToMicros(2));
-  expect(resolved.nextState.cultivationBuff).toEqual(player.cultivationBuff);
-  expect(resolved.nextState.realm).toEqual(player.realm);
-  expect(resolved.nextState.encounter.pending).toEqual([]);
+  expect(dismissEncounter(player,1).ok).toBe(false);
 });

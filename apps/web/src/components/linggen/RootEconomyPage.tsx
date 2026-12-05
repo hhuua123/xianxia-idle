@@ -24,7 +24,7 @@ function rootReason(reason: string | null, maxStage: number) {
     case 'untested': return '先免费测灵根';
     case 'max_stage': return '已达本卷最高阶';
     case 'realm_cap': return `当前境界单根上限第 ${maxStage} 阶，破境后可继续`;
-    case 'insufficient_capacity': return '主阵容量装不下此价，请先升阵';
+    case 'insufficient_capacity': return '请先升级聚灵阵';
     case 'insufficient_qi': return '主阵灵气尚未攒够';
     default: return '';
   }
@@ -186,10 +186,10 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
               </div>
               <ul className="re-effects" aria-label="属性变化">
                 {effects.map(effect=>{
-                  const unit = effect.percent ? '%' : '';
+                  const unit = '%';
                   return <li key={effect.id}><span>{effect.name}</span>
-                    <span className="re-effect-values">{formatAttribute(effect.before)}{unit}
-                      {root.nextStage!==null && <> <i aria-hidden="true">→</i> <strong>{formatAttribute(effect.after)}{unit}</strong></>}</span></li>;
+                    <span className="re-effect-values">+{(root.bonusBp ?? 0)/100}{unit}
+                      {root.nextStage!==null && <> <i aria-hidden="true">→</i> <strong>+{(root.nextBonusBp ?? root.bonusBp ?? 0)/100}{unit}</strong></>}</span></li>;
                 })}
               </ul>
               <p className="re-bonus">灵根增幅 +{(root.bonusBp ?? 0)/100}%{root.nextBonusBp!==undefined && root.nextStage!==null && <> → <b>+{root.nextBonusBp/100}%</b></>}</p>

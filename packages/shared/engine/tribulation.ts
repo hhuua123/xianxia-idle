@@ -41,10 +41,10 @@ export function getTribulationPlan(state: PlayerState, pill?: Pick<TribulationOp
   const target = {realmId:nextRealm,periodIndex:gate === 'realm' ? 0 : periodIndex + (gate === 'period' ? 1 : 0),layer:gate === 'layer' ? layer+1 : 1};
   const rates = data.realms[realmId];
   const basePercent = gate === 'layer' ? rates.layerPercent[periodIndex] : gate === 'period' ? rates.periodPercent[periodIndex] : rates.realmPercent;
-  // Existing pills and accumulated major-realm pity stay major-only. Small failures cannot farm major pity.
+  // Pills remain major-only; every failed gate grants five percentage points until success.
   const pillConfig = gate === 'realm' && pill?.pillId ? getBreakthroughPill(pill.pillId) : undefined;
   const pillBonus = pillConfig?.targetRealmId === nextRealm ? (pill?.pillQuality === 'patterned' ? pillConfig.patternedBonus : pillConfig.bonus) : 0;
-  const failBonus = gate === 'realm' ? Math.min(state.breakthroughFailCount,TRIBULATION.maxFailBonusStacks)*TRIBULATION.failBonusPerFail : 0;
+  const failBonus = Math.min(state.breakthroughFailCount,TRIBULATION.maxFailBonusStacks)*TRIBULATION.failBonusPerFail;
   const cost = cultivationCostMicro(step.nextCostPoints);
   const loss = cost * BigInt(data.failureLoss.numerator) / BigInt(data.failureLoss.denominator);
   return {gate,target,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
@@ -70,6 +70,7 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
   const amount = BigInt(success ? plan.costMicro : plan.failureLossMicro);
   debitCultivationV3(next,amount,!success);
   if (success) {
+    next.breakthroughFailCount = 0;
     next.realm = {...plan.target,cultivationMicro:next.realm.cultivationMicro};
     if (plan.gate === 'realm') {
       next.lifespan = {...next.lifespan,base:getRealmConfig(plan.target.realmId).baseLifespan};
@@ -79,7 +80,7 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
     }
   } else {
     next.tribulation!.weaknessRemainingMs = data.weaknessMs;
-    if (plan.gate === 'realm') next.breakthroughFailCount++;
+    next.breakthroughFailCount++;
   }
   return {ok:true,nextState:normalizePets(next,false),detail:{kind:'realm-tribulation',gate:plan.gate,
     thunderCount:plan.thunderCount,success,successRate:plan.successRate,roll:options.authoritativeRoll,

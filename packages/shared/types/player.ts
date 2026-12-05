@@ -197,6 +197,7 @@ export interface CultivationV3State {
   ledger: {
     openingMicro: string;
     naturalMicro: string;
+    encounterMicro?: string;
     spentMicro: string;
     lostMicro: string;
     rebalanceCreditMicro?: string;

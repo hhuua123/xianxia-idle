@@ -6,7 +6,7 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   const mod=await import('@xianxia/shared');const g=('default' in mod?mod.default:mod) as typeof mod;
   const stamp=1800000000000;await page.clock.install({time:stamp});await page.clock.pauseAt(new Date(stamp));
   const player=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),stamp),stamp),stamp,true));
-  player.realm={realmId:'qi',periodIndex:gate==='realm'?2:0,layer:gate==='layer'?1:10,cultivationMicro:'0'};player.lifespan.base=130;
+  player.realm={realmId:'qi',periodIndex:gate==='realm'?2:0,layer:gate==='layer'?1:10,cultivationMicro:'0'};player.lifespan.base=130; player.qiV2!.rootTested=true;
   const plan=g.getTribulationPlan(player)!;
   const amount=BigInt(plan.costMicro)*2n;player.realm.cultivationMicro=amount.toString();player.cultivationV3!.ledger.openingMicro=amount.toString();
   // Light = success; dark = failure. Seeds only belong to test fixtures, never production UI.
@@ -31,10 +31,10 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   await prep.getByRole('button',{name:'确认渡劫',exact:true}).click();
   const process=page.getByRole('dialog',{name:'渡劫天雷',exact:true});
   await expect(process.locator('.tribulation-marks > span')).toHaveCount(plan.thunderCount);
-  await page.clock.runFor(1300);
+  await page.clock.runFor(500);
   await expect(process.locator('.is-lit')).toHaveCount(1);
   await page.screenshot({path:`${out}/${gate}-${width}-${dark?'dark':'light'}-process.png`,animations:'disabled'});
-  await page.clock.runFor(plan.thunderCount * 2000);
+  await page.clock.runFor(plan.thunderCount * 1000);
   // React commits the final strike before scheduling its visual tail.
   await page.clock.runFor(900);
   const result=page.getByRole('dialog',{name:success?(gate==='realm'?'境界晋升':'破境成功'):'渡劫受挫',exact:true});

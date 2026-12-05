@@ -1,3 +1,4 @@
+import { isLegacyPetContract } from '@xianxia/shared';
 import { GongfaArtwork } from '../components/gongfa/GongfaArtwork';
 import { AttributeBonuses } from '../components/game/EquipmentAttributes';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../components/game/RealmGrade';
@@ -418,7 +419,7 @@ function Shelf({
     <section className="commerce-shelf" aria-label={title}>
       <h3>{title}</h3>
       <ul>
-        {goods.map((good) => {
+        {goods.filter(good=>!isLegacyPetContract(good.itemId)).map((good) => {
           const item = getItemConfig(good.itemId)!;
           const gear = getGearConfig(good.itemId);
           const manual = getGongfaByBook(item.id);

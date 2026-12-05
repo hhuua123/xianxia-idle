@@ -1,6 +1,6 @@
 import { caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
 import { CaveResourceIcon } from '../components/cave/CaveResourceIcon';
-import { CaveEconomyFacility, CaveEconomyPayroll, CaveRecruit, caveEtaText } from '../components/cave/CaveEconomy';
+import { CaveIncomeFloat, CaveEconomyFacility, CaveEconomyPayroll, CaveRecruit, caveEtaText } from '../components/cave/CaveEconomy';
 import {
   useEffect,
   useLayoutEffect,
@@ -358,6 +358,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                       }}
                     >
                       {name}
+                      <CaveIncomeFloat id={id}/>
                       <small>{player.caveFacilityLevels[id]} 级</small>
                       {player.qiV2 && <small className="cave-economy-eta">{caveEtaText(getCaveV2Forecast(player,id).eta)}</small>}
                     </button>

@@ -54,7 +54,7 @@
 .tribulation-content .seal-button { min-height:46px; min-width:180px; color:#f5f2eb; background:#286c5b; margin-top:2px; }
 .tribulation-content .game-back { color:#f7f2e8; }
 .tribulation-mist { inset:20% -10% -10%; background:radial-gradient(ellipse at 10% 70%,#eee8d122,transparent 50%),radial-gradient(ellipse at 80% 85%,#eee8d130,transparent 45%); filter:blur(20px); animation:tribulation-cloud-drift 12s ease-in-out infinite alternate; }
-.tribulation-strike svg { position:absolute; inset:0; width:100%; height:100%; opacity:0; animation:tribulation-bolt 600ms ease-out; }
+.tribulation-strike svg { position:absolute; inset:0; width:100%; height:100%; opacity:0; animation:tribulation-bolt 450ms ease-out; }
 .tribulation-strike path { fill:none; stroke:#fff5cd; stroke-width:3; filter:drop-shadow(0 0 9px #fff3ba); }
 .tribulation-flash { background:#fffdf0; opacity:0; animation:tribulation-white 80ms ease-out; }
 .tribulation-strike { animation:tribulation-shake 120ms linear; }
@@ -111,7 +111,7 @@
 .tribulation-verse h1 { margin-block:12px 18px; color:#f2dfb7; font-size:clamp(34px,3.3vw,48px); letter-spacing:.12em; }
 .tribulation-verse .tribulation-lore { max-width:28em; min-height:5.7em; color:#ede7d9; font:15px/1.9 var(--font-ui); text-wrap:pretty; }
 .tribulation-breath { margin-top:22px; height:1px; width:120px; background:#d1b88030; overflow:hidden; }
-.tribulation-breath i { display:block; width:100%; height:100%; background:#d6bc85; transform-origin:left; animation:tribulation-gather 1200ms ease-in both; }
+.tribulation-breath i { display:block; width:100%; height:100%; background:#d6bc85; transform-origin:left; animation:tribulation-gather 400ms ease-in both; }
 .tribulation-verse[data-phase=echo] .tribulation-breath { opacity:.45; transition:opacity 800ms ease; }
 .tribulation-marks { flex-wrap:nowrap; gap:10px; margin-block:8px 0; }
 .tribulation-marks b { width:30px; height:34px; border-radius:45% 45% 3px 3px; font-size:17px; color:#b9b5a9; }
@@ -136,3 +136,5 @@
 @media(prefers-reduced-motion:reduce) {
   .tribulation-breath { display:none; }
 }
+
+.tribulation-result-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; }

@@ -15,25 +15,36 @@ export function getCavePayroll(state: PlayerState) {
   return {gross,wages,capacity,food,canPay:Math.min(capacity,food+gross)>=wages};
 }
 
-export function getServantRecruitPlan(state: PlayerState) {
+export function getServantRecruitPlan(state: PlayerState, quantity = 1) {
   const owned = getCaveServantTotal(state);
   const paid = state.qiV2?.recruited ?? 0;
-  const cost = Math.min(cave.recruitStep * (paid+1),cave.recruitMaximum);
+  const validQuantity = Number.isSafeInteger(quantity) && quantity > 0 && quantity <= CAVE_V2_RECRUIT_CAP;
+  const batchCost = (count:number) => {
+    const rising = Math.min(count,Math.max(0,Math.ceil(cave.recruitMaximum/cave.recruitStep)-1-paid));
+    return cave.recruitStep*rising*(2*paid+rising+1)/2+(count-rising)*cave.recruitMaximum;
+  };
+  const cost = validQuantity ? batchCost(quantity) : 0;
   const capacity = caveV2Capacity(state,'food') / MICRO;
   const available = Math.floor(state.resources.food / MICRO);
   const assigned = people(state);
-  const reason = !state.qiV2 ? 'rules_required' : owned >= CAVE_V2_RECRUIT_CAP ? 'servant_limit'
+  let maxQuantity = 0, upper = state.qiV2 ? Math.max(0,CAVE_V2_RECRUIT_CAP-owned) : 0;
+  while (maxQuantity < upper) {
+    const middle = Math.ceil((maxQuantity+upper)/2);
+    if (batchCost(middle) <= Math.min(capacity,available)) maxQuantity = middle;
+    else upper = middle-1;
+  }
+  const reason = !validQuantity ? 'invalid_quantity' : !state.qiV2 ? 'rules_required' : owned + quantity > CAVE_V2_RECRUIT_CAP ? 'servant_limit'
     : capacity < cost ? 'insufficient_capacity' : available < cost ? 'insufficient_food' : null;
-  return {owned,paid,assigned,idle:owned-assigned,cost,capacity,available,reason};
+  return {owned,paid,assigned,idle:owned-assigned,cost,capacity,available,reason,maxQuantity};
 }
 
-export function recruitCaveServant(state: PlayerState) {
-  const plan = getServantRecruitPlan(state);
+export function recruitCaveServant(state: PlayerState, quantity = 1) {
+  const plan = getServantRecruitPlan(state, quantity);
   if (plan.reason) return {ok:false,nextState:state,reason:plan.reason};
   const next = clonePlayerState(state);
   next.resources.food -= unitsToMicros(plan.cost);
-  next.qiV2!.recruited += 1;
-  return {ok:true,nextState:next,detail:{cost:plan.cost,owned:plan.owned+1}};
+  next.qiV2!.recruited += quantity;
+  return {ok:true,nextState:next,detail:{cost:plan.cost,owned:plan.owned+quantity,quantity}};
 }
 
 export function getCaveV2Upgrade(state: PlayerState, id: CaveFacilityId) {

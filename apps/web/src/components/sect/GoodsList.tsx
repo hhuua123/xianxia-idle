@@ -1,7 +1,7 @@
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
-  getItemConfig,
+  isLegacyPetContract, getItemConfig,
   getGongfaByBook,
   getSectShopOffer,
   SECT_RANKS,
@@ -33,7 +33,7 @@ export function GoodsList({
   return (
     <>
       <ul className="sect-goods-list">
-        {goods.map((g) => {
+        {goods.filter(g=>!isLegacyPetContract(g.itemId)).map((g) => {
           const item = getItemConfig(g.itemId)!,
             offer = getSectShopOffer(player, sectId, g.itemId)!,
             retired = isRetiredPetContract(player, g.itemId);

@@ -1,3 +1,6 @@
+import { getCultivationLayer, getCultivationPeriodCapPoints } from './cultivationCurve';
+import { cultivationCostMicro } from './cultivationV3';
+import { parseCultivationAmount } from './cultivationMoney';
 import { creditResourceMicro } from './qiEconomy';
 import { cultivationRewardMicro } from './numeric';
 import { grantCultivation } from './cultivation';
@@ -102,14 +105,12 @@ export function validateEncounters(raw: unknown) {
   if (!entries.some((entry) => entry.choices.some(hasResourceReward))) fail('至少一条奇遇包含资源奖励');
   return deepFreeze({ intervalSeconds, maxPending, entries });
 }
-export const ENCOUNTERS = validateEncounters(file);
 function hasResourceReward(choice: EncounterConfig['choices'][number]) {
   return Object.keys(choice.reward.resources ?? {}).length > 0;
 }
-const availableEntries = ENCOUNTERS.entries.filter((entry) => entry.choices.some(hasResourceReward));
-
-export function isEncounterChoiceAvailable(state: Pick<PlayerState, 'numericVersion'>, choice: EncounterConfig['choices'][number]) {
-  return state.numericVersion !== 3 || hasResourceReward(choice);
+export const ENCOUNTERS = validateEncounters(file);
+export function isEncounterChoiceAvailable(_state: Pick<PlayerState, 'numericVersion'>, _choice: EncounterConfig['choices'][number]) {
+  return true;
 }
 export function canDismissEncounter(state: Pick<PlayerState, 'numericVersion'>, config: EncounterConfig) {
   return config.choices.every((choice) => !isEncounterChoiceAvailable(state, choice));
@@ -140,7 +141,7 @@ export function advanceEncounters(state: PlayerState, seconds: number) {
   const due =
     Math.floor(after / ENCOUNTERS.intervalSeconds) -
     Math.floor(before / ENCOUNTERS.intervalSeconds);
-  const entries = state.numericVersion === 3 ? availableEntries : ENCOUNTERS.entries;
+  const entries = ENCOUNTERS.entries;
   let added = 0;
   for (let i = 0; i < due; i += 1) {
     encounter.triggerCount += 1;
@@ -193,6 +194,17 @@ export function resolveEncounterChoice(
   }
   let cultivationGainedMicro = 0;
   let layersAdvanced = 0;
+  if (!legacy) {
+    const step = getCultivationLayer(next.realm,next.cultivationRulesVersion);
+    const requested = step.nextCostPoints === null ? 0n : cultivationCostMicro(step.nextCostPoints)/100n;
+    const balance = parseCultivationAmount(next.realm.cultivationMicro);
+    const room = cultivationCostMicro(getCultivationPeriodCapPoints(next))-balance;
+    const credited = room <= 0n ? 0n : requested < room ? requested : room;
+    if (credited > BigInt(Number.MAX_SAFE_INTEGER)) return reject('cultivation_overflow');
+    cultivationGainedMicro = Number(credited);
+    next.realm.cultivationMicro = (balance+credited).toString();
+    next.cultivationV3!.ledger.encounterMicro = (BigInt(next.cultivationV3!.ledger.encounterMicro ?? '0')+credited).toString();
+  }
   if (legacy) {
     const granted = grantCultivation(
       next,
@@ -214,7 +226,7 @@ export function resolveEncounterChoice(
     reason: undefined,
     detail: {
       encounterInstanceId,
-      resultText: legacy ? choice.resultText : '已收取此段机缘中的资源。',
+      resultText: choice.resultText,
       resourcesGainedMicro,
       ...(state.qiEconomyRulesVersion && { resourcesLostMicro }),
       cultivationGainedMicro,

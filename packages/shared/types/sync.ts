@@ -120,7 +120,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('upgradeFacility'), facility, quote }),
   z.strictObject({ kind: z.literal('withdrawQi'), from: z.enum(['pool', 'escrow']),
     resource: z.enum(['qi', 'reserve', 'wood', 'iron', 'herb', 'food', 'rawOre']), amount: instance, quote }),
-  z.strictObject({kind:z.literal('recruitServant'),quote}),
+  z.strictObject({kind:z.literal('recruitServant'),quantity:z.number().int().positive().max(CAVE_V2_RECRUIT_CAP).optional(),quote}),
   z.strictObject({kind:z.literal('exchangeQiPool'),itemId:z.enum(['healing_pill','insight_pill']),quantity:int.min(1).max(3),quote}),
   z.strictObject({ kind: z.literal('refineOre'), amount: int.min(1) }),
   z.strictObject({

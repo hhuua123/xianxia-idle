@@ -265,15 +265,15 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
     const state = fullQiFinalState();
     state.breakthroughFailCount = 2;
     state.injury = { active: true, healAtAge: 16.5 };
-    // 0.70 高于基础成功率 0.55，仅靠 2 次失败保底（0.55 + 0.20 = 0.75）才能命中
-    const result = attemptRealmBreakthrough(state, { authoritativeRoll: 0.7 });
+    // 0.64 高于基础成功率 0.55，仅靠 2 次失败保底（0.55 + 0.10 = 0.65）才能命中
+    const result = attemptRealmBreakthrough(state, { authoritativeRoll: 0.64 });
 
     expect(result.ok).toBe(true);
     const detail = expectTribulationDetail(result.detail);
     expect(detail.success).toBe(true);
-    expect(detail.successRate).toBeCloseTo(0.75);
-    expect(detail.failBonusApplied).toBeCloseTo(0.2);
-    expect(detail.roll).toBe(0.7);
+    expect(detail.successRate).toBeCloseTo(0.65);
+    expect(detail.failBonusApplied).toBeCloseTo(0.1);
+    expect(detail.roll).toBe(0.64);
     expect(detail.consumedCultivationMicro).toBe(QI_EXP_MICRO);
     expect(detail.failCountAfter).toBe(0);
     expect(result.nextState.realm.realmId).toBe('foundation');
@@ -288,7 +288,7 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
     expect(result.nextState.injury.active).toBe(false);
   });
 
-  it('roll >= 成功率 → 渡劫失败：扣 25% 修为、进重伤、叠 +10% 保底', () => {
+  it('roll >= 成功率 → 渡劫失败：扣 25% 修为、进重伤、叠 +5% 保底', () => {
     const state = fullQiFinalState();
     const result = attemptRealmBreakthrough(state, { authoritativeRoll: 0.6 });
 
@@ -320,7 +320,7 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
     expect(a.nextState).toEqual(b.nextState);
   });
 
-  it('连续失败保底叠加：失败扣修为后需重新修满，第 2 次成功率 0.65', () => {
+  it('连续失败保底叠加：失败扣修为后需重新修满，第 2 次成功率 0.60', () => {
     const first = attemptRealmBreakthrough(fullQiFinalState(), { authoritativeRoll: 0.6 });
     expect(first.ok).toBe(true);
     let state = first.nextState;
@@ -332,30 +332,30 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
     expect(tooEarly.ok).toBe(false);
     expect(tooEarly.reason).toBe('cultivation_not_full');
 
-    // 重新修满后再次渡劫：保底生效（0.65），roll 0.64 命中
+    // 重新修满后再次渡劫：保底生效（0.60），roll 0.59 命中
     state = { ...state, realm: { ...state.realm, cultivationMicro: QI_EXP_MICRO } };
-    const second = attemptRealmBreakthrough(state, { authoritativeRoll: 0.64 });
+    const second = attemptRealmBreakthrough(state, { authoritativeRoll: 0.59 });
     const detail = expectTribulationDetail(second.detail);
-    expect(detail.successRate).toBeCloseTo(0.65); // 0.55 + 0.10
+    expect(detail.successRate).toBeCloseTo(0.60); // 0.55 + 0.05
     expect(detail.success).toBe(true);
     expect(second.nextState.realm.realmId).toBe('foundation');
   });
 
-  it('历劫悟道保底上限 3 次：失败 5 次后成功率仍为 0.55 + 0.30', () => {
+  it('历劫悟道保底逐次累计：失败 5 次后成功率仍为 0.55 + 0.25', () => {
     const state = fullQiFinalState();
     state.breakthroughFailCount = 5;
-    const result = attemptRealmBreakthrough(state, { authoritativeRoll: 0.84 });
+    const result = attemptRealmBreakthrough(state, { authoritativeRoll: 0.79 });
     const detail = expectTribulationDetail(result.detail);
-    expect(detail.successRate).toBeCloseTo(0.85);
-    expect(detail.failBonusApplied).toBeCloseTo(0.3);
-    expect(detail.success).toBe(true); // 0.84 < 0.85
+    expect(detail.successRate).toBeCloseTo(0.80);
+    expect(detail.failBonusApplied).toBeCloseTo(0.25);
+    expect(detail.success).toBe(true); // 0.79 < 0.80
     // 计数不清零（未成功），但下次失败也只累加计数
     const failed = attemptRealmBreakthrough(
       { ...state, breakthroughFailCount: 5 },
       { authoritativeRoll: 0.99 },
     );
     const failedDetail = expectTribulationDetail(failed.detail);
-    expect(failedDetail.successRate).toBeCloseTo(0.85); // 加成封顶于 0.30
+    expect(failedDetail.successRate).toBeCloseTo(0.80); // 五次失败累计 0.25
     expect(failed.nextState.breakthroughFailCount).toBe(6);
   });
 

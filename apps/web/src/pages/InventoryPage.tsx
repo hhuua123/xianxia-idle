@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
-  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
+  isLegacyPetContract, ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
   type EquipmentSlot, type ItemCategory,
 } from '@xianxia/shared';
 import { ItemName, GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
@@ -89,8 +89,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const listFocus = useRef<HTMLElement | null>(null);
   const selectionScope = useRef<'batch' | 'single'>('batch');
 
-  const visibleEntries = player.inventory.filter((entry) => knownIds.has(entry.instanceId));
-  const additions = player.inventory.length - visibleEntries.length;
+  const availableEntries = player.inventory.filter(entry=>!isLegacyPetContract(entry.itemId));
+  const visibleEntries = availableEntries.filter((entry) => knownIds.has(entry.instanceId));
+  const additions = availableEntries.length - visibleEntries.length;
   const current = filterInventory(visibleEntries, category, query, filters);
   const rows = sortInventory(current, sort);
   const eligible = category === 'equipment' ? current.filter((entry) => !getEquipmentSaleBlock(entry)) : [];
@@ -235,7 +236,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
       {learnedId && player.skills.learned[learnedId] && <div className="inventory-notice"><SealButton variant="ink"
         onClick={() => useGameStore.getState().openSkillLoadout(learnedId)}>前往功法查看所学</SealButton></div>}
       <div className="inventory-columns">
-        <InventoryCategories category={category} entries={player.inventory} onCategory={changeCategory} />
+        <InventoryCategories category={category} entries={availableEntries} onCategory={changeCategory} />
         <section className="inventory-ledger" aria-label="纳戒列表">
           <div className="inventory-toolbar">
             <h2>{ITEM_CATEGORIES.find(({ id }) => id === category)?.name}</h2>

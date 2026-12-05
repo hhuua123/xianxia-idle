@@ -165,24 +165,49 @@
 .cave-rates dt {
   color: var(--text-secondary);
 }
+/* Keep the complete count between two fixed-size jade controls. */
 .cave-stepper {
   display: grid;
-  grid-template-columns: 40px minmax(62px, 1fr) 40px;
+  grid-template-columns: 44px max-content 44px;
+  column-gap: 8px;
+  padding: 3px;
+  width: max-content;
+  flex: 0 0 auto;
   align-items: center;
   text-align: center;
   border: 1px solid var(--border-subtle);
   border-radius: 3px;
+  background: color-mix(in srgb, var(--bg-card) 45%, transparent);
 }
 .cave-stepper button {
-  min-height: 40px;
+  min-height: 44px;
+  border: 0;
   font-size: 1.15rem;
   color: var(--accent-jade);
-  background: color-mix(in srgb, var(--accent-jade) 7%, var(--bg-card));
+  background: transparent;
+  transition: color .15s, transform .15s;
+}
+.cave-stepper button:not(:disabled):hover {
+  color: var(--text-primary);
+}
+.cave-stepper button:not(:disabled):active {
+  transform: scale(.9);
+}
+.cave-stepper button:focus-visible {
+  outline: 1px solid var(--accent-jade);
+  outline-offset: -4px;
+  border-radius: 3px;
 }
 .cave-stepper button:disabled {
-  opacity: 0.36;
+  opacity: 1;
+  color: color-mix(in srgb, var(--text-secondary) 40%, transparent);
+  background: transparent;
 }
 .cave-stepper output {
+  min-width: 86px;
+  padding-inline: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   font-size: 0.86rem;
   font-weight: 650;
 }

@@ -1,4 +1,6 @@
+import { ManualName } from '../game/RealmGrade';
 import { useState, type ComponentPropsWithoutRef } from 'react';
+import { getGongfa, type PlayerState } from '@xianxia/shared';
 import { resolveGongfaArtwork, type GongfaArtSize } from '../../lib/gongfaAssets';
 
 type ImageProps = Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'srcSet' | 'alt' | 'onError'>;
@@ -22,11 +24,18 @@ function ResolvedArtwork({ artwork, skillId, style, ...props }: ImageProps & {
   const src = failure === 'primary' ? artwork.fallback! : artwork.src;
 
   return <img {...props} data-gongfa-art={skillId} src={src} alt=""
-    style={{ ...style, aspectRatio: '1 / 1', objectFit: 'contain',
-      ...(artwork.isV2 && failure === 'none' ? {backgroundColor:'#f0e7d7'} : {}) }}
+    style={{ ...style, aspectRatio: '1 / 1', objectFit: 'contain', backgroundColor: 'transparent' }}
     onError={() => {
       if (import.meta.env.DEV && artwork.isV2)
         console.error(`[功法典籍] ${skillId} 图片加载失败：${src}`);
       setFailure(failure === 'none' && artwork.fallback ? 'primary' : 'unavailable');
     }} />;
+}
+
+/** Names follow the learned manual tier, sharing the same treatment as inventory/shop manuals. */
+export function GongfaName({ skillId, player }: {skillId: string; player: PlayerState}) {
+  const skill = getGongfa(skillId);
+  if (!skill) return null;
+  const tier = player.skills.learned[skillId]?.manualTier ?? skill.manualTier;
+  return <span className="gongfa-tier-name" data-tier={tier}><ManualName tier={tier}>{skill.name}</ManualName></span>;
 }

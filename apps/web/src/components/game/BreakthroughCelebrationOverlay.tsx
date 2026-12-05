@@ -1,4 +1,5 @@
-import { getTribulationPlan } from '@xianxia/shared';
+import { getBreakthroughStatus, getTribulationPlan } from '@xianxia/shared';
+import { useGameStore } from '../../stores/gameStore';
 import { RealmLabel } from './RealmGrade';
 import { AttributeNumber } from './AttributeNumber';
 import { useEffect, useRef, useState } from 'react';
@@ -15,6 +16,7 @@ import {
   TRIBULATION,
 } from '@xianxia/shared';
 import {
+  CONTINUE_BREAKTHROUGH_EVENT,
   BREAKTHROUGH_EVENT,
   TRIBULATION_FAILURE_EVENT,
   TRIBULATION_PROCESS_EVENT,
@@ -141,8 +143,8 @@ function Failure({ result }: { result: TribulationFailure }) {
       )}
       <p className="tribulation-note">{plan ? "气息虚弱，静养10分钟后可再次渡劫。" : "已陷入重伤，静养期间修炼速度减半。"}</p>
       <p className="tribulation-pity">
-        {plan && plan.gate !== "realm" ? "守住道心，调息后再叩天关。" : gained
-          ? `历劫悟道：下次渡劫基础成功率永久 +${fmtPercent(TRIBULATION.failBonusPerFail)}`
+        {gained
+          ? `历劫悟道：下次渡劫成功率 +${fmtPercent(TRIBULATION.failBonusPerFail)}`
           : `历劫悟道已圆满，下次渡劫保留 +${fmtPercent(TRIBULATION.failBonusPerFail * TRIBULATION.maxFailBonusStacks)} 保底。`}
       </p>
     </>
@@ -150,6 +152,7 @@ function Failure({ result }: { result: TribulationFailure }) {
 }
 
 export function BreakthroughCelebrationOverlay() {
+  const player = useGameStore(s => s.player);
   const [ceremony, setCeremony] = useState<Ceremony | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const active = ceremony !== null;
@@ -212,16 +215,20 @@ export function BreakthroughCelebrationOverlay() {
       }}
     >
       {active && <TribulationSceneContent result={result} beat={beat} verseIndex={verseIndex} phase={phase} before={ceremony.before}
-        unresolved={ceremony.unresolved} canReturn={canReturn} onClose={close} />}
+        unresolved={ceremony.unresolved} canReturn={canReturn} onClose={close}
+        onContinue={success && getBreakthroughStatus(player).ready ? () => {
+          close();
+          window.dispatchEvent(new Event(CONTINUE_BREAKTHROUGH_EVENT));
+        } : undefined} />}
 
     </dialog>,
     document.body,
   );
 }
 
-export function TribulationSceneContent({ result, beat, verseIndex, phase, before, unresolved, canReturn, onClose }: {
+export function TribulationSceneContent({ result, beat, verseIndex, phase, before, unresolved, canReturn, onClose, onContinue }: {
   result?: TribulationResult; beat: number; verseIndex: number; phase: TribulationPhase; before?: BreakthroughPresentation['before'];
-  unresolved?: string; canReturn: boolean; onClose: () => void;
+  unresolved?: string; canReturn: boolean; onClose: () => void; onContinue?: () => void;
 }) {
   const failure = result && 'lostCultivationMicro' in result ? result : undefined;
   const success = result && 'major' in result ? result : undefined;
@@ -236,9 +243,9 @@ export function TribulationSceneContent({ result, beat, verseIndex, phase, befor
     <article className="tribulation-content" key={mode}>
       {success && <Success event={success} />}
       {failure && <Failure result={failure} />}
-      {result ? <SealButton variant="jade" autoFocus onClick={onClose}>
+      {result ? <div className="tribulation-result-actions"><SealButton variant="jade" autoFocus onClick={onClose}>
         {failure ? '静心疗伤' : '稳固道心'}
-      </SealButton> : <>
+      </SealButton>{success && onContinue && <SealButton variant="jade" onClick={onContinue}>继续突破</SealButton>}</div> : <>
         <span className="tribulation-process-kicker">{thunderCount === 3 ? '三雷炼身' : thunderCount === 6 ? '六雷炼神' : '九雷问道'}</span>
         {before && from && <p className="tribulation-process-path">{formatRealmNode(before.realm)}
           {plan ? <> <span>→</span> {formatRealmNode(plan.target)}</> : from.nextRealmId && <> <span>→</span> {getRealmConfig(from.nextRealmId).name}</>}

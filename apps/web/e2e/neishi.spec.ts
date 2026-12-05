@@ -112,24 +112,18 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await expect(button(page,'查看攻击来源')).toBeFocused();
     await button(page,'本命法宝').click();
     const iron = page.getByRole('textbox',{name:'投入玄铁'});
-    if(width===1920){
-      const geometry = [
-        ['iron-quantity',1121,729,184,39],
-        ['iron-input',1160,729,106,39],
-        ['iron-preset-10',1333,729,91,39],
-        ['iron-preset-50',1437,729,91,39],
-        ['iron-preset-100',1541,729,91,39],
-      ] as const;
-      for(const [anchor,x,y,anchorWidth,anchorHeight] of geometry){
-        const bounds = await page.locator(`[data-ns-anchor="${anchor}"]`).boundingBox();
-        if(!bounds) throw new Error(`Missing layout anchor: ${anchor}`);
-        const expectedBox = {x,y,width:anchorWidth,height:anchorHeight};
-        for(const key of ['x','y','width','height'] as const){
-          const expected = expectedBox[key];
-          const actual = bounds[key];
-          expect(Math.abs(actual-expected),`${anchor} ${key}: ${actual}, expected ${expected}`).toBeLessThanOrEqual(8);
-        }
+    if(width>=951){
+      // The compact desktop layout supersedes the old 1920-only fixed coordinates.
+      expect(await page.locator('.ns-main').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
+      const anchors=['iron-quantity','iron-preset-10','iron-preset-50','iron-preset-100'];
+      const bounds=await Promise.all(anchors.map(anchor=>page.locator(`[data-ns-anchor="${anchor}"]`).boundingBox()));
+      for(let i=0;i<bounds.length;i++){
+        const box=bounds[i]!;
+        expect(box.height).toBeGreaterThanOrEqual(39);
+        expect(box.y+box.height).toBeLessThan(height);
+        if(i) expect(box.x).toBeGreaterThanOrEqual(bounds[i-1]!.x+bounds[i-1]!.width+5);
       }
+      expect((await iron.boundingBox())!.width).toBeGreaterThanOrEqual(72);
     }
     const materials=original.inventory.filter((item)=>item.itemId==='gift_sword');
     for (const item of materials) await page.getByRole('checkbox',{name:`吞噬选择飞剑实例${item.instanceId}`}).check();
