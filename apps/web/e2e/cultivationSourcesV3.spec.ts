@@ -9,7 +9,7 @@ const savedPlayer = (page: Page) => page.evaluate(
   () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as PlayerState,
 );
 
-test('V3旧修为入口暂停，机缘可无奖励关闭或领取资源', async ({ page }, testInfo) => {
+test('V3机缘修为与资源选项均可领取，旧修为入口保持暂停', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const now = new Date('2026-12-02T08:00:00Z');
   await page.clock.install({ time: now });
@@ -40,12 +40,13 @@ test('V3旧修为入口暂停，机缘可无奖励关闭或领取资源', async 
   await page.getByRole('button', { name: /查看机缘/ }).click();
   const star = page.getByRole('dialog', { name: '夜观星河' });
   await expect(star).toBeVisible();
-  await expect(star.getByRole('button', { name: '推演星轨' })).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath('legacy-encounter-dismissal.png') });
-  await button(page, '无奖励关闭').click();
-  await expect(page.getByRole('status').filter({ hasText: '本次没有奖励' })).toBeVisible();
+  // 机缘选项现已全部开放：修为类选择按下一层所需的 1% 入账。
+  await expect(button(page, '推演星轨')).toBeEnabled();
+  await page.screenshot({ path: testInfo.outputPath('encounter-cultivation.png') });
+  await button(page, '推演星轨').click();
+  await expect(page.getByRole('status').filter({ hasText: /修为 \+[\d,]+/ })).toBeVisible();
   await button(page, '查看下一条机缘').click();
-  await expect(button(page, '循声运气（旧修为奖励已停用）')).toBeDisabled();
+  await expect(button(page, '循声运气')).toBeEnabled();
   await button(page, '采下檐草').click();
   await expect(page.getByRole('status').filter({ hasText: /灵草 \+2/ })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
@@ -74,7 +75,7 @@ test('V3旧修为入口暂停，机缘可无奖励关闭或领取资源', async 
   await expect(button(page, '服用丹药')).toHaveCount(0);
   const after = await savedPlayer(page);
   expect(after.encounter.pending).toHaveLength(0);
-  expect(after.realm.cultivationMicro).toBe(player.realm.cultivationMicro);
+  expect(BigInt(after.realm.cultivationMicro)).toBeGreaterThan(BigInt(player.realm.cultivationMicro));
   expect(after.resources.herb).toBe(player.resources.herb + g.unitsToMicros(2));
   expect(after.resources.spiritStone).toBe(player.resources.spiritStone);
   expect(after.sect.preachDay).toBe(player.sect.preachDay);

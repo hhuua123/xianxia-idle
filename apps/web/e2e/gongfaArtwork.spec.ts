@@ -5,6 +5,9 @@ import { navigateTo, toggleTheme } from './lobbyHelpers';
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 const ids = ['gf_qingyun_origin_green', 'gf_qingyun_attack_white',
   'gf_qingyun_defense_white', 'gf_qingyun_origin_purple'] as const;
+// 功法页只列出已习功法（六派图鉴浏览已移除），本门与公共功法预先授予为已习；
+// 存档只允许本门派传承，故不再在同一存档内覆盖他派图鉴。
+const browsed = [...ids, 'gf_common_origin', 'gf_common_attack', 'gf_common_defense'];
 const filename = (id: string, size: 'main' | 'thumb') =>
   `/assets/gongfa/manuals_v2/${size === 'thumb' ? 'thumbs/' : ''}${id}.webp`;
 
@@ -15,6 +18,7 @@ async function seed(page: Page) {
   player = g.joinSect(player, 'qingyun').nextState;
   for (const id of ids)
     player = g.addItem(player, g.getGongfa(id)!.manualItemId).nextState;
+  for (const id of browsed) g.grantGongfa(player, id);
   await page.addInitScript((state) => {
     if (localStorage.getItem('xianxia-local-save-v1')) return;
     localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
@@ -23,7 +27,7 @@ async function seed(page: Page) {
   }, player);
 }
 
-async function artwork(image: Locator, path: string, size: number) {
+async function artwork(image: Locator, path: string, size: number, squareBox = true) {
   await expect(image).toHaveAttribute('src', path);
   await image.evaluate(async (element) => {
     if (!(element instanceof HTMLImageElement)) throw Error('Expected manual artwork');
@@ -35,7 +39,8 @@ async function artwork(image: Locator, path: string, size: number) {
       fit:css.objectFit, filter:css.filter, blend:css.mixBlendMode };
   });
   expect(layout.pixels).toEqual([size,size]);
-  expect(layout.ratio).toBeCloseTo(1, 1);
+  // 已习列表缩略图框为竖版（object-fit: contain 不变形），其余位置为方框。
+  if (squareBox) expect(layout.ratio).toBeCloseTo(1, 1);
   expect(layout).toMatchObject({fit:'contain',filter:'none',blend:'normal'});
 }
 
@@ -63,17 +68,12 @@ for (const width of [375,1280]) for (const night of [false,true]) {
     for (const [index, [id, tab]] of [
       [ids[0],'本源心法'], [ids[1],'攻击功法'], [ids[2],'防御功法'], [ids[3],'本源心法'],
       ['gf_common_origin','本源心法'], ['gf_common_attack','攻击功法'], ['gf_common_defense','防御功法'],
-      ['gf_yingyue_origin_green','本源心法'], ['gf_yingyue_origin_blue','本源心法'],
-      ['gf_yingyue_origin_purple','本源心法'], ['gf_yingyue_attack_white','攻击功法'],
-      ['gf_yingyue_attack_green','攻击功法'], ['gf_yingyue_defense_white','防御功法'],
-      ['gf_yingyue_defense_green','防御功法'],
     ].entries()) {
-      await page.getByLabel('功法法库').selectOption(g.getGongfa(id)!.sectId ?? 'common');
       const name = g.getGongfa(id)!.name;
       if (index) await page.getByRole('button',{name:tab,exact:true}).click();
       const row = page.locator('.gongfa-book-select').filter({hasText:name});
       await row.scrollIntoViewIfNeeded();
-      await artwork(row.locator('img'), filename(id,'thumb'), 128);
+      await artwork(row.locator('img'), filename(id,'thumb'), 128, false);
       await row.click();
       const detail = page.getByRole('dialog',{name,exact:true});
       await artwork(detail.locator('img[data-gongfa-art]'), filename(id,'main'), 512);

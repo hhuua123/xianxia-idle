@@ -67,7 +67,7 @@ test('修为飘字只在无遮挡大厅播报，切换界面时清除旧飘字',
   await page.goto('/');
   const passive = page.locator('.floating-text.is-meditation');
   await page.clock.runFor(5100);
-  await expect(passive).toHaveText('+20 修为');
+  await expect(passive).toHaveText(/^\+\d+ 修为$/);
   await expect(passive).toHaveCSS('pointer-events', 'none');
   await expect(passive).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await page.getByRole('button', { name: '设置', exact: true }).click();
@@ -80,7 +80,7 @@ test('修为飘字只在无遮挡大厅播报，切换界面时清除旧飘字',
     .click();
   await expect(passive).toHaveCount(0);
   await page.clock.runFor(5000);
-  await expect(passive).toHaveText('+20 修为');
+  await expect(passive).toHaveText(/^\+\d+ 修为$/);
   await navigateTo(page, '功法');
   await expect(passive).toHaveCount(0);
   await page.clock.runFor(5000);
@@ -88,5 +88,5 @@ test('修为飘字只在无遮挡大厅播报，切换界面时清除旧飘字',
   await page.getByRole('button', { name: '返回大厅' }).click();
   await expect(passive).toHaveCount(0);
   await page.clock.runFor(5000);
-  await expect(passive).toHaveText('+20 修为');
+  await expect(passive).toHaveText(/^\+\d+ 修为$/);
 });

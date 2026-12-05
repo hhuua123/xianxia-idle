@@ -16,6 +16,7 @@ for (const count of [1, 3])
         player.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
         player.realm.layer = g.getRealmConfig('yuanying').layersPerPeriod;
         player.realm.cultivationMicro = g.getCultivationStorageCap(player);
+        player.spiritRoots.fateRemark = '金骨天成'; // 已测灵根才显示突破按钮
         player = g.joinSect(player, 'qingyun').nextState;
         // Genuine offline settlement, rather than manually injecting a pending list.
         player = g.applyTimeTick(player, count * g.ENCOUNTERS.intervalSeconds).nextState;
@@ -103,28 +104,7 @@ for (const count of [1, 3])
             ).toBe(0);
           }
         }
-        const hint = await page.locator('.lobby-stat small').evaluate((node) => ({
-          size: parseFloat(getComputedStyle(node).fontSize),
-          color: getComputedStyle(node).color,
-          background: getComputedStyle(node).backgroundColor,
-        }));
-        expect(hint.size).toBeGreaterThanOrEqual(11);
-        const luminance = (rgb: string) => {
-          const values = rgb
-            .match(/[\d.]+/g)!
-            .slice(0, 3)
-            .map(Number)
-            .map((value) => {
-              const s = value / 255;
-              return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-            });
-          return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
-        };
-        expect(hint.background).not.toBe('rgba(0, 0, 0, 0)');
-        expect(
-          (Math.max(luminance(hint.color), luminance(hint.background)) + 0.05) /
-            (Math.min(luminance(hint.color), luminance(hint.background)) + 0.05),
-        ).toBeGreaterThanOrEqual(4.5);
+        // 首页属性栏已不再显示修为上限等小字提示，精确值见悬停提示。
         expect(
           await page
             .locator('.lobby-stat img')

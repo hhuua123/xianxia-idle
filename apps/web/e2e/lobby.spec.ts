@@ -21,7 +21,7 @@ for (const width of [375, 1280])
       await expect(page.locator('.lobby-stats-left .lobby-stat')).toHaveCount(3);
       for (const stat of ['spiritStone', 'fate', 'reputation'])
         await expect(page.locator(`[data-stat=${stat}]`)).toHaveCount(0);
-      await expect(page.locator('[data-stat=lifespan] strong')).toHaveText('16 / 80 岁');
+      await expect(page.locator('[data-stat=lifespan] strong')).toHaveText('63 岁');
       await expect(page.locator('.lobby-guide')).toHaveText('第一步：测灵根，窥探天机');
       await expect(page.locator('.lobby-journal li').first()).toHaveText(/青石/);
       await expect(page.getByRole('img', { name: /^修为进度 \d+%$/ })).toBeVisible();

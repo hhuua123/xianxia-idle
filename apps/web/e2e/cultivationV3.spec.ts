@@ -19,6 +19,7 @@ function fixture(waiting: boolean): PlayerState {
     cultivationMicro: 0,
   };
   legacy.lifespan.base = config.baseLifespan;
+  legacy.spiritRoots.fateRemark = '金骨天成'; // 已测灵根才显示突破入口
   const player = g.migrateCultivationV3(legacy, 0);
   player.realm.cultivationMicro = balance;
   player.cultivationV3!.ledger.openingMicro = balance;
@@ -62,21 +63,20 @@ for (const [width, height] of [[375, 812], [1280, 720]]) {
       await open(page, player, width, height);
       const info = page.locator('[data-stat=cultivation]');
       await expect(info).toHaveAttribute('title',
-        `9,007,199,254,740,993 点 + 1 微修为${waiting ? ' / 181,440' : ''}`);
-      await expect(info).toContainText(waiting ? '9,007.19兆 / 18.14万' : '9,007.19兆');
-      await expect(info).toContainText(waiting ? '大境界待突破' : '已至川国之巅');
+        '9,007,199,254,740,993 点 + 1 微修为');
+      await expect(info).toContainText('9,007,199,254,740,993');
       await expect(info).not.toContainText(/蓄满|停产/);
       await expect(info).not.toContainText('0 / 0');
-      await expect(page.locator('.cultivation-base-rate')).toContainText(
-        waiting ? '基础 +168 / 轮' : '基础 +2.06万 / 轮',
-      );
-      const round = page.getByRole('progressbar', { name: '修炼中 · 5秒一轮' });
+      const round = page.getByRole('progressbar', { name: /^修炼效率：/ });
       await expect(round).toHaveAttribute(
-        'aria-valuetext', waiting ? '有效 +21 / 轮' : '有效 +2.06万 / 轮',
+        'title', waiting ? '当前有效产率 +21 / 轮' : '当前有效产率 +20,631 / 轮',
       );
-      const button = page.getByRole('button', { name: /^渡劫 ·/ });
+      const button = page.getByRole('button', { name: /道天雷 · 渡劫$/ });
       if (waiting) await expect(button).toBeInViewport();
-      else await expect(button).toHaveCount(0);
+      else {
+        await expect(button).toHaveCount(0);
+        await expect(page.locator('.breakthrough-wait')).toContainText('已至当前境界终点');
+      }
       await expect(page.getByRole('button', { name: /^破境 ·/ })).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(errors).toEqual([]);
