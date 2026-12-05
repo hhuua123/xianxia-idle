@@ -139,7 +139,10 @@ describe('战斗场景', () => {
     expect(scene.name).toBe('青石林');
     expect(scene.label('enemy', '青矶石兽', 3)).toBe('青矶石兽一伙');
     expect(scene.label('ally', '无名散修', 1)).toBe('无名散修');
-    expect(scene.background).toBe(scene.fallbackBackground);
+    expect(scene.background).toBe('/assets/battle/scenes/map_qingshilin.webp');
+    // 尚未交付正式背景的场景（如禁地）回退统一夜景
+    const pending = resolveBattleScene({ id: 'forbidden.1' });
+    expect(pending.background).toBe(pending.fallbackBackground);
     expect(resolveBattleScene({ id: 'map.qingshilin', kind: 'hunt' }).subtitle).toBe('灵兽巡猎');
     expect(resolveBattleScene({ id: 'missing' }).id).toBe('generic');
   });

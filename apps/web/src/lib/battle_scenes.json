@@ -51,49 +51,49 @@
       "name": "青云演武场",
       "subtitle": "演武",
       "file": "arena.webp",
-      "ready": false
+      "ready": true
     },
     "map.qingshilin": {
       "name": "青石林",
       "subtitle": "秘境历练",
       "file": "map_qingshilin.webp",
-      "ready": false
+      "ready": true
     },
     "map.baiyushan": {
       "name": "白羽山",
       "subtitle": "秘境历练",
       "file": "map_baiyushan.webp",
-      "ready": false
+      "ready": true
     },
     "map.cuiweihantan": {
       "name": "翠微寒潭",
       "subtitle": "秘境历练",
       "file": "map_cuiweihantan.webp",
-      "ready": false
+      "ready": true
     },
     "map.zixiaodi": {
       "name": "紫霄古栈",
       "subtitle": "秘境历练",
       "file": "map_zixiaodi.webp",
-      "ready": false
+      "ready": true
     },
     "map.youhuangjianzhong": {
       "name": "幽篁剑冢",
       "subtitle": "秘境历练",
       "file": "map_youhuangjianzhong.webp",
-      "ready": false
+      "ready": true
     },
     "map.chiyandangu": {
       "name": "赤焰丹谷",
       "subtitle": "秘境历练",
       "file": "map_chiyandangu.webp",
-      "ready": false
+      "ready": true
     },
     "map.moyingu": {
       "name": "魔音荒谷",
       "subtitle": "秘境历练",
       "file": "map_moyingu.webp",
-      "ready": false
+      "ready": true
     },
     "map.chenxingguze": {
       "name": "沉星古泽",
@@ -159,7 +159,7 @@
       "name": "问鼎碑",
       "subtitle": "问鼎",
       "file": "tower.webp",
-      "ready": false
+      "ready": true
     },
     "swordArena.qingyun": {
       "name": "论剑台",
