@@ -76,8 +76,8 @@ export function challengeCommerceGolem(
   const f = BATTLE_FORMATIONS.commerce;
   const legacyEnemyId = guard.id === 'iron' && floor.id === 'jindan' ? 'commerce/guard/iron' as const : undefined;
   const enemies = [
-    createEnemyUnit(guard, 0, { kind: 'puppet', scaleBp: f.leaderScaleBp, legacyEnemyId }),
-    createEnemyUnit(guard, 1, { kind: 'puppet', scaleBp: f.escortScaleBp, name: `${guard.name}${f.escortSuffix}`, legacyEnemyId }),
+    createEnemyUnit(guard, 0, { kind: 'puppet', scaleBp: f.leaderScaleBp, legacyEnemyId, portrait: guard.avatar }),
+    createEnemyUnit(guard, 1, { kind: 'puppet', scaleBp: f.escortScaleBp, name: `${guard.name}${f.escortSuffix}`, legacyEnemyId, portrait: guard.avatar }),
   ];
   const report = runTeamBattle({ allies: [createPlayerCombatUnit(state)], enemies }, seed);
   const won = report.winner === 'player';

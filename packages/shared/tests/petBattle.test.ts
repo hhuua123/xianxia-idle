@@ -25,6 +25,17 @@ const activate = (owner: CombatUnit, speciesId: PetInstance['speciesId']) => {
 };
 const noLog = () => {};
 
+it('血脉阶段只用于头像：写入名单，不改变战斗过程', () => {
+  const [player, enemy] = pair();
+  activate(player,'tiger');
+  const staged = runBattle(player,enemy,seed);
+  const plain = runBattle({...player, activePet:{...player.activePet!, bloodStage:undefined}},enemy,seed);
+  expect(staged.roster!.find(u => u.kind === 'pet')!.bloodStage).toBe(1);
+  expect(plain.roster!.find(u => u.kind === 'pet')!.bloodStage).toBeUndefined();
+  expect(staged.logs).toEqual(plain.logs);
+  expect(() => runBattle({...player, activePet:{...player.activePet!, bloodStage:5 as 1}},enemy,seed)).toThrow();
+});
+
 it.each([[1,220,18],[2,713,59],[3,2297,190],[4,12276,1018]] as const)(
   '形态 %s 裸态黄金生命与攻击', (bloodStage,health,attack) => {
     expect(getPetPanel({...makePet(),bloodStage})).toMatchObject({health,attack});
@@ -42,7 +53,7 @@ it('灵兽展开为独立参战者：自有阵位、无神识池、速度跟随�
   activate(player,'wolf');
   const r = runBattle(player,enemy,seed);
   const pet = r.roster!.find(u => u.kind === 'pet')!;
-  expect(pet).toMatchObject({id:'player~pet', side:'ally', slot:2, ownerId:'player', maxSpirit:0,
+  expect(pet).toMatchObject({id:'player~pet', side:'ally', slot:2, ownerId:'player', maxSpirit:0, speciesId:'wolf', bloodStage:1,
     speed:Math.round(40*PET_CONFIG.combat.independentAction.speedOfOwnerBp/10000)});
   expect(r.order![0]).toEqual(['player','player~pet','enemy']);
   const casts = r.logs.filter(log => log.kind === 'cast' && log.actor === pet.id);

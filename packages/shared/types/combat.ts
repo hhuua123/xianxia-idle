@@ -60,6 +60,7 @@ export interface PetBond {
   ownerId: string;
   petId: number;
   speciesId: PetBattleInput['speciesId'];
+  bloodStage?: PetBattleInput['bloodStage'];
 }
 /** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
 export interface CombatUnit {
@@ -202,6 +203,8 @@ export interface BattleRosterEntry {
   ownerId?: string;
   petId?: number;
   speciesId?: PetBond['speciesId'];
+  /** 灵兽血脉阶段（展示用）。 */
+  bloodStage?: PetBond['bloodStage'];
   portrait?: string;
   monsterId?: string;
 }

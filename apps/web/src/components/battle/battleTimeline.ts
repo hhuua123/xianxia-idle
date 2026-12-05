@@ -7,6 +7,7 @@ import {
   type UnitSnapshot,
 } from '@xianxia/shared';
 import { monsterPortrait } from '../../lib/monsterAssets';
+import { petPortrait } from '../../lib/petPresentation';
 
 /** 一名参战者的展示信息（来自队伍战报名单，或由旧双主体战报还原）。 */
 export interface BattleUnitView {
@@ -130,7 +131,10 @@ export function buildTimeline(report: BattleResult): BattleTimeline {
           ...(r.ownerId ? { ownerId: r.ownerId } : {}),
           ...(r.speciesId ? { speciesId: r.speciesId } : {}),
           ...(r.monsterId ? { monsterId: r.monsterId } : {}),
-          ...(art ? { portrait: art.battle, thumb: art.thumb } : r.portrait ? { portrait: r.portrait } : {}),
+          ...(art ? { portrait: art.battle, thumb: art.thumb }
+            : r.kind === 'pet' && r.speciesId && r.bloodStage
+              ? { portrait: petPortrait(r.speciesId, r.bloodStage).src, thumb: petPortrait(r.speciesId, r.bloodStage, 'thumb').src }
+              : r.portrait ? { portrait: r.portrait } : {}),
         };
       });
   const byId = Object.fromEntries(units.map((u) => [u.id, u]));

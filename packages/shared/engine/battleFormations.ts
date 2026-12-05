@@ -38,6 +38,8 @@ export const enemySlotId = (index: number) => (index === 0 ? 'enemy' : `enemy-${
 export function createEnemyUnit(source: EnemySource, index: number, options: {
   name?: string; kind?: BattleUnitKind; scaleBp?: number; legacyEnemyId?: CombatUnit['legacyEnemyId'];
   monsterId?: string;
+  /** 现成头像路径（如商盟傀儡）；不参与结算。 */
+  portrait?: string;
 } = {}): CombatUnit {
   const scale = (options.scaleBp ?? 10000) / 10000;
   const stats = { ...source.stats };
@@ -60,6 +62,7 @@ export function createEnemyUnit(source: EnemySource, index: number, options: {
     skills: source.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
     ...(options.legacyEnemyId ? { legacyEnemyId: options.legacyEnemyId } : {}),
     ...(monsterId ? { monsterId } : {}),
+    ...(options.portrait ? { portrait: options.portrait } : {}),
   };
 }
 /** 按权重从 [1..n] 取人数；roll ∈ [0,1)。 */

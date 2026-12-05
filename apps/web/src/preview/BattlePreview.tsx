@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
-import { runTeamBattle, SKILL_CONFIG, createDummyCombatUnit, getMonster, monsterUnitKind, type CombatUnit } from '@xianxia/shared';
+import { runTeamBattle, SKILL_CONFIG, createDummyCombatUnit, getMonster, getPetBattleInput, monsterUnitKind, PET_SPECIES, type CombatUnit, type PetInstance } from '@xianxia/shared';
 import { XingluoBattle } from '../components/battle/XingluoBattle';
 import { resolveBattleScene, type BattleSceneRef } from '../lib/battleScenes';
 import '../index.css';
 
 /** 演出预览：`?battlePreview=1&ally=3&enemy=6&scene=map.qingshilin`；
- * 加 `&monsters=CGM_001,CGM_091` 时敌方改用怪物库条目（名称、类别与头像）。
+ * 加 `&monsters=CGM_001,CGM_091` 时敌方改用怪物库条目（名称、类别与头像）；
+ * `&pet=tiger:3` 给我方首位带出战灵兽（物种:血脉 1–4）；`&golem=wood` 让敌方首位换成商盟傀儡头像。
  * 战报由真实队伍引擎按固定种子生成，只用于校验 1–6 人/侧的布局与演出，不读写存档。 */
 const ALLY = ['沈青岚', '叶知微', '陆含章', '松岑真人', '顾云舟', '苍月灵狼'];
 const ENEMY = ['玄渊长老', '紫霄使', '寒潭灵蟒', '铁甲傀', '墨衡', '玉衡散人'];
@@ -26,14 +27,26 @@ export default function BattlePreview() {
   const picked = (q.get('monsters') ?? '').split(',').map((id) => getMonster(id.trim())).filter((m) => !!m).slice(0, 6);
   const enemy = picked.length || count('enemy', 3);
   const monsterKey = picked.map((m) => m.id).join(',');
+  const [petSpecies, petStage] = (q.get('pet') ?? '').split(':');
+  const stage = Number(petStage) as PetInstance['bloodStage'];
+  const pet = (PET_SPECIES as readonly string[]).includes(petSpecies) && [1, 2, 3, 4].includes(stage)
+    ? getPetBattleInput({ speciesId: petSpecies as PetInstance['speciesId'], petId: 1, nickname: '', periodIndex: 0, bloodStage: stage,
+        progress: 0, blood: 0, paidEssence: 0, aptitudes: { attack: 0, health: 0, accuracy: 0, crit: 0, physicalResist: 0, magicResist: 0 },
+        king: false, emperor: false, locked: false })
+    : undefined;
+  const golem = ['wood', 'iron', 'copper', 'silver'].includes(q.get('golem') ?? '') ? q.get('golem') : null;
   const report = useMemo(() => runTeamBattle({
-    allies: ALLY.slice(0, ally).map((n, i) => unit(i ? `ally-${i + 1}` : 'player', n, i, false)),
+    allies: ALLY.slice(0, ally).map((n, i) => {
+      const u = unit(i ? `ally-${i + 1}` : 'player', n, i, false);
+      return i === 0 && pet ? { ...u, petSystemVersion: 2 as const, companions: [], activePet: pet } : u;
+    }),
     enemies: Array.from({ length: enemy }, (_, i) => {
       const base = unit(i ? `enemy-${i + 1}` : 'enemy', ENEMY[i], i, true);
       const m = picked[i];
+      if (i === 0 && golem) return { ...base, name: ({ wood: '木甲人', iron: '铁甲人', copper: '铜甲人', silver: '银甲人' } as Record<string, string>)[golem], kind: 'puppet' as const, portrait: `/assets/npc/golem_${golem}.webp` };
       return m ? { ...base, name: m.name, kind: monsterUnitKind(m), monsterId: m.id } : base;
     }),
-  }, { keyLow: 11, keyHigh: 2026 }), [ally, enemy, monsterKey]);
+  }, { keyLow: 11, keyHigh: 2026 }), [ally, enemy, monsterKey, pet?.speciesId, pet?.bloodStage, golem]);
   const ref: BattleSceneRef = { id: q.get('scene') ?? 'arena', kind: 'battle' };
   return (
     <main style={{ padding: 12, minHeight: '100dvh', background: '#e9e6dd' }}>

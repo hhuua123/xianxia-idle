@@ -54,6 +54,7 @@ function copyUnit(unit: CombatUnit): CombatUnit {
       !Number.isFinite(unit.petAura.delta) || unit.petAura.delta < 0 || unit.petAura.delta >= unit.stats[unit.petAura.stat])) ||
     (!!unit.activePet && (unit.petSystemVersion !== 2 ||
       !PET_SPECIES.includes(unit.activePet.speciesId) ||
+      (unit.activePet.bloodStage !== undefined && ![1, 2, 3, 4].includes(unit.activePet.bloodStage)) ||
       !Number.isSafeInteger(unit.activePet.petId) || unit.activePet.petId < 1 ||
       !Number.isSafeInteger(unit.activePet.stats.health) || unit.activePet.stats.health <= 0 ||
       !Object.values(unit.activePet.stats).every(n => Number.isFinite(n) && n >= 0 && n <= 1e12))) ||
@@ -190,6 +191,7 @@ export function runTeamBattle(
     maxHealth: u.stats.health,
     maxSpirit: u.stats.spirit,
     ...(u.petBond ? { ownerId: u.petBond.ownerId, petId: u.petBond.petId, speciesId: u.petBond.speciesId } : {}),
+    ...(u.petBond?.bloodStage ? { bloodStage: u.petBond.bloodStage } : {}),
     ...(u.portrait ? { portrait: u.portrait } : {}),
     ...(u.monsterId ? { monsterId: u.monsterId } : {}),
   }));

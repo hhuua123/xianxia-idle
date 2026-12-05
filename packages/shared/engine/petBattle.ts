@@ -29,7 +29,7 @@ export function createPetCombatUnit(owner: CombatUnit): CombatUnit {
     id: petUnitId(owner.id),
     name: pet.name,
     kind: 'pet',
-    petBond: { ownerId: owner.id, petId: pet.petId, speciesId: pet.speciesId },
+    petBond: { ownerId: owner.id, petId: pet.petId, speciesId: pet.speciesId, ...(pet.bloodStage ? { bloodStage: pet.bloodStage } : {}) },
     stats,
     health: stats.health,
     spirit: 0,

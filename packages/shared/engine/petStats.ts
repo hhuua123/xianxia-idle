@@ -59,9 +59,11 @@ export interface PetBattleInput {
   petId: number;
   speciesId: PetSpecies;
   name: string;
+  /** 血脉阶段，只用于战斗头像（同一物种按阶段换形象），不参与结算。 */
+  bloodStage?: PetInstance['bloodStage'];
   stats: ReturnType<typeof getPetPanel>;
 }
 export function getPetBattleInput(pet: PetInstance): PetBattleInput {
-  return {petId: pet.petId, speciesId: pet.speciesId,
+  return {petId: pet.petId, speciesId: pet.speciesId, bloodStage: pet.bloodStage,
     name: pet.nickname || petForm(pet.speciesId, pet.bloodStage).formName, stats: getPetPanel(pet)};
 }

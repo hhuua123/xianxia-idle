@@ -161,3 +161,17 @@ describe('怪物库头像', () => {
     expect(t.byId.player.portrait).toBeUndefined();
   });
 });
+
+describe('灵兽与傀儡头像', () => {
+  it('灵兽按物种与血脉取形象，名单自带路径的单位（商盟傀儡）原样使用', () => {
+    const report = runTeamBattle({
+      allies: [unit('player', 30)],
+      enemies: [{ ...unit('enemy', 20), kind: 'puppet', portrait: '/assets/npc/golem_wood.webp' }],
+    }, seed);
+    report.roster!.push({ id: 'player~pet', name: '虎', side: 'ally', slot: 2, kind: 'pet', speed: 1, maxHealth: 1, maxSpirit: 0,
+      ownerId: 'player', speciesId: 'tiger', bloodStage: 3 });
+    const t = buildTimeline(report);
+    expect(t.byId['player~pet']).toMatchObject({ portrait: '/assets/pets/pet_tiger_03.webp', thumb: '/assets/pets/thumbs/pet_tiger_03.webp' });
+    expect(t.byId.enemy.portrait).toBe('/assets/npc/golem_wood.webp');
+  });
+});
