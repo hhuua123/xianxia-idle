@@ -565,14 +565,14 @@
 /* ---------- 右侧随身玉简 ---------- */
 .lv2-quick {
   position: absolute;
-  right: 2.1%;
-  top: 21.3%;
-  width: 6.5%;
+  right: 1.6%;
+  top: 14.5%;
+  width: 10%;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(12 * var(--u));
+  gap: calc(6 * var(--u));
   color: var(--lv2-fg);
 }
 .lv2-quick-item {
@@ -581,9 +581,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(2 * var(--u));
+  gap: calc(4 * var(--u));
   width: 100%;
-  min-height: max(44px, calc(86 * var(--u)));
+  min-height: max(44px, calc(170 * var(--u)));
   padding: calc(6 * var(--u)) 0 calc(8 * var(--u));
   border: 0;
   background: transparent;
@@ -593,8 +593,8 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  width: calc(61 * var(--u));
-  height: calc(61 * var(--u));
+  width: calc(120 * var(--u));
+  height: calc(120 * var(--u));
   background: rgb(246 244 233 / 0.82);
   clip-path: polygon(23% 0, 77% 0, 100% 23%, 100% 77%, 77% 100%, 23% 100%, 0 77%, 0 23%);
   transition: background 0.2s;
@@ -608,14 +608,14 @@
   clip-path: inherit;
 }
 .lv2-slip img {
-  width: calc(48 * var(--u));
-  height: calc(48 * var(--u));
+  width: calc(94 * var(--u));
+  height: calc(94 * var(--u));
   object-fit: contain;
 }
 .lv2-quick-label {
-  padding: 0 6px;
+  padding: 0 10px;
   background: radial-gradient(ellipse, rgb(249 246 238 / 0.7), transparent 85%);
-  font: 500 calc(18 * var(--u)) / 1.4 var(--lv2-serif);
+  font: 500 calc(30 * var(--u)) / 1.4 var(--lv2-serif);
   letter-spacing: 0.13em;
   transition: color 0.2s;
 }
