@@ -23,6 +23,7 @@ import { keyedHash32, keyedUniform, isValidRngKeyPart } from './prng';
 import { runTeamBattle } from './combatEngine';
 import { BATTLE_FORMATIONS, createEnemyUnit, groupScaleBp, pickGroupSize } from './battleFormations';
 import { createPlayerCombatUnit } from './stats';
+import { battlePortraitPath } from './portraits';
 import { grantMapReward } from './mapRewards';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 export interface ExploreBattle {
@@ -159,6 +160,7 @@ function battle(
     foes = Array.from({ length: size }, (_, i) => createEnemyUnit(enemy, i, {
       name: disciple ? (size > 1 ? `${disciple}·${'甲乙丙'[i]}` : disciple) : enemy.name,
       kind: 'cultivator', scaleBp: scale,
+      ...(sectId ? { portrait: battlePortraitPath(formation.ambush.enforcerPortraits[sectId]) } : {}),
     }));
   } else if (kind === 'boss') {
     const escorts = cfg.enemies.slice(0, formation.boss.escorts);

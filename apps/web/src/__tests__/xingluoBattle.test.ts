@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDummyCombatUnit, runBattle, runTeamBattle, SKILL_CONFIG, type BattleResult, type CombatUnit } from '@xianxia/shared';
+import { BATTLE_FORMATIONS, createDummyCombatUnit, runBattle, runTeamBattle, SKILL_CONFIG, TRIAL_CONFIG, type BattleResult, type CombatUnit } from '@xianxia/shared';
 import { buildTimeline, pendingActors } from '../components/battle/battleTimeline';
 import { buildSchedule, playbackAt } from '../components/battle/battleSchedule';
 import { BattleClock, BEAT_TIMING } from '../components/battle/battleClock';
@@ -7,7 +7,8 @@ import { resolveBattleScene } from '../lib/battleScenes';
 
 const seed = { keyLow: 5, keyHigh: 77 };
 const unit = (id: string, speed: number, dummy = 1): CombatUnit => {
-  const u = createDummyCombatUnit(SKILL_CONFIG.dummies[dummy]);
+  // 通用测试单位不带木人头像，便于单独验证各来源的头像
+  const { portrait: _portrait, ...u } = createDummyCombatUnit(SKILL_CONFIG.dummies[dummy]);
   return { ...u, id, name: id, stats: { ...u.stats, speed } };
 };
 const team = () => runTeamBattle({ allies: [unit('player', 30), unit('a2', 25)], enemies: [unit('enemy', 28), unit('e2', 20), unit('e3', 10)] }, seed);
@@ -176,5 +177,38 @@ describe('灵兽与傀儡头像', () => {
     const t = buildTimeline(report);
     expect(t.byId['player~pet']).toMatchObject({ portrait: '/assets/pets/pet_tiger_03.webp', thumb: '/assets/pets/thumbs/pet_tiger_03.webp' });
     expect(t.byId.enemy.portrait).toBe('/assets/npc/golem_wood.webp');
+  });
+});
+
+describe('头像库（assets/portraits）', () => {
+  it('配置引用的每个素材键都有主图与缩略图', () => {
+    const files = (dir: string) => new Set(Object.keys(import.meta.glob('/public/assets/portraits/*/*.webp'))
+      .filter((p) => p.startsWith(`/public/assets/portraits/${dir}/`))
+      .map((p) => p.slice(`/public/assets/portraits/${dir}/`.length, -'.webp'.length)));
+    const battle = files('battle'), thumb = files('thumb');
+    const keys = [
+      BATTLE_FORMATIONS.playerPortrait,
+      ...BATTLE_FORMATIONS.trial.escortPortraits,
+      ...Object.values(BATTLE_FORMATIONS.map.ambush.enforcerPortraits),
+      ...SKILL_CONFIG.dummies.map((d) => d.portrait!),
+      ...TRIAL_CONFIG.forbidden.floors.map((f) => f.enemy.portrait),
+      ...TRIAL_CONFIG.tower.floors.map((f) => f.enemy.portrait),
+      ...TRIAL_CONFIG.arena.projections.map((p) => p.enemy.portrait),
+    ];
+    expect(keys.length).toBeGreaterThan(30);
+    expect(keys.filter((k) => !battle.has(k) || !thumb.has(k))).toEqual([]);
+  });
+
+  it('阵中用主图，出手次序用同名缩略图；其他来源头像沿用主图', () => {
+    const dummy = createDummyCombatUnit(SKILL_CONFIG.dummies[1]);
+    const report = runTeamBattle({ allies: [unit('player', 30)], enemies: [dummy] }, seed);
+    expect(buildTimeline(report).byId.enemy).toMatchObject({
+      portrait: '/assets/portraits/battle/dummy_qi.webp',
+      thumb: '/assets/portraits/thumb/dummy_qi.webp',
+    });
+    const golem = runTeamBattle({ allies: [unit('player', 30)], enemies: [{ ...unit('enemy', 20), portrait: '/assets/npc/golem_iron.webp' }] }, seed);
+    const view = buildTimeline(golem).byId.enemy;
+    expect(view.portrait).toBe('/assets/npc/golem_iron.webp');
+    expect(view.thumb).toBeUndefined();
   });
 });

@@ -1,4 +1,5 @@
 import { createPetCombatUnit, PetBondEffects, petStrikeBase, petStrikeCrit, type PetDamageComponents } from './petBattle';
+import { battlePortraitPath } from './portraits';
 import { isMonsterId } from './bestiary';
 import { PET_CONFIG, petSpecies } from './petConfig';
 import { PET_SPECIES } from '../types/pet';
@@ -118,10 +119,11 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     buffs: unit.buffs.map((b) => ({ ...b })),
   };
 }
-export function createDummyCombatUnit(dummy: Pick<TrainingDummy, 'name' | 'stats' | 'activeSkillIds'>): CombatUnit {
+export function createDummyCombatUnit(dummy: Pick<TrainingDummy, 'name' | 'stats' | 'activeSkillIds'> & { portrait?: string }): CombatUnit {
   return {
     id: 'enemy',
     name: dummy.name,
+    ...(dummy.portrait ? { portrait: battlePortraitPath(dummy.portrait) } : {}),
     stats: { ...dummy.stats },
     health: dummy.stats.health,
     spirit: dummy.stats.spirit,

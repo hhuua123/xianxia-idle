@@ -1,4 +1,6 @@
 import { getActivePet, getPetAura, getPetBattleInput } from './petStats';
+import { BATTLE_FORMATIONS } from './battleFormations';
+import { battlePortraitPath } from './portraits';
 import { QI_ECONOMY } from './qiConfig';
 import { getRealmBaseAttributes } from './attributeConfig';
 import { validCultivationRealm } from './cultivationMoney';
@@ -192,6 +194,7 @@ export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
       ...state.companions.owned.find((c) => c.id === id)!,
     })) }),
     name: '无名散修',
+    portrait: battlePortraitPath(BATTLE_FORMATIONS.playerPortrait),
     stats,
     skills: state.skills.activeSkillIds.map((skillId) => ({
       skillId,

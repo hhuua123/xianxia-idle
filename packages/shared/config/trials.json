@@ -24,7 +24,8 @@
             "cloud_strike",
             "jade_shield",
             "focus"
-          ]
+          ],
+          "portrait": "forbidden_1"
         },
         "reward": {
           "spiritStones": 90,
@@ -61,7 +62,8 @@
             "cloud_strike",
             "jade_shield",
             "focus"
-          ]
+          ],
+          "portrait": "forbidden_2"
         },
         "reward": {
           "spiritStones": 180,
@@ -98,7 +100,8 @@
             "cloud_strike",
             "jade_shield",
             "focus"
-          ]
+          ],
+          "portrait": "forbidden_3"
         },
         "reward": {
           "spiritStones": 270,
@@ -135,7 +138,8 @@
             "cloud_strike",
             "jade_shield",
             "focus"
-          ]
+          ],
+          "portrait": "forbidden_4"
         },
         "reward": {
           "spiritStones": 360,
@@ -172,7 +176,8 @@
             "cloud_strike",
             "jade_shield",
             "focus"
-          ]
+          ],
+          "portrait": "forbidden_5"
         },
         "reward": {
           "spiritStones": 450,
@@ -213,7 +218,8 @@
             "cloud_strike",
             "jade_shield",
             "focus"
-          ]
+          ],
+          "portrait": "forbidden_6"
         },
         "reward": {
           "spiritStones": 540,
@@ -260,7 +266,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_1"
         },
         "reward": {
           "spiritStones": 0,
@@ -287,7 +294,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_1"
         },
         "reward": {
           "spiritStones": 0,
@@ -314,7 +322,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_1"
         },
         "reward": {
           "spiritStones": 0,
@@ -341,7 +350,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_1"
         },
         "reward": {
           "spiritStones": 0,
@@ -368,7 +378,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_1"
         },
         "reward": {
           "spiritStones": 125,
@@ -400,7 +411,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_2"
         },
         "reward": {
           "spiritStones": 0,
@@ -427,7 +439,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_2"
         },
         "reward": {
           "spiritStones": 0,
@@ -454,7 +467,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_2"
         },
         "reward": {
           "spiritStones": 0,
@@ -481,7 +495,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_2"
         },
         "reward": {
           "spiritStones": 0,
@@ -508,7 +523,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_2"
         },
         "reward": {
           "spiritStones": 250,
@@ -540,7 +556,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_3"
         },
         "reward": {
           "spiritStones": 0,
@@ -567,7 +584,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_3"
         },
         "reward": {
           "spiritStones": 0,
@@ -594,7 +612,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_3"
         },
         "reward": {
           "spiritStones": 0,
@@ -621,7 +640,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_3"
         },
         "reward": {
           "spiritStones": 0,
@@ -648,7 +668,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_3"
         },
         "reward": {
           "spiritStones": 375,
@@ -680,7 +701,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_4"
         },
         "reward": {
           "spiritStones": 0,
@@ -707,7 +729,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_4"
         },
         "reward": {
           "spiritStones": 0,
@@ -734,7 +757,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_4"
         },
         "reward": {
           "spiritStones": 0,
@@ -761,7 +785,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_4"
         },
         "reward": {
           "spiritStones": 0,
@@ -788,7 +813,8 @@
           "activeSkillIds": [
             "cloud_strike",
             "focus"
-          ]
+          ],
+          "portrait": "tower_4"
         },
         "reward": {
           "spiritStones": 500,
@@ -828,7 +854,8 @@
             "cloud_strike",
             "armor_break",
             "focus"
-          ]
+          ],
+          "portrait": "arena_qingyun"
         },
         "reward": {
           "spiritStones": 240,
@@ -863,7 +890,8 @@
             "heavy_cut",
             "battle_will",
             "focus"
-          ]
+          ],
+          "portrait": "arena_badao"
         },
         "reward": {
           "spiritStones": 240,
@@ -898,7 +926,8 @@
             "spirit_bind",
             "focus",
             "jade_shield"
-          ]
+          ],
+          "portrait": "arena_yuling"
         },
         "reward": {
           "spiritStones": 240,
@@ -933,7 +962,8 @@
             "mountain_guard",
             "jade_shield",
             "heavy_cut"
-          ]
+          ],
+          "portrait": "arena_zhenyue"
         },
         "reward": {
           "spiritStones": 240,
@@ -968,7 +998,8 @@
             "thunder",
             "focus",
             "blaze"
-          ]
+          ],
+          "portrait": "arena_xingluo"
         },
         "reward": {
           "spiritStones": 240,
@@ -1003,7 +1034,8 @@
             "swift_step",
             "cloud_strike",
             "armor_break"
-          ]
+          ],
+          "portrait": "arena_yingyue"
         },
         "reward": {
           "spiritStones": 240,

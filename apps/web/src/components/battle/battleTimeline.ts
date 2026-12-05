@@ -118,6 +118,11 @@ const absorbedText = /护盾吸收 (\d+)/;
 const healText = /(?:生命恢复|恢复生命) (\d+)/;
 const shieldText = /护盾(?:增加)? (\d+)/;
 
+const PORTRAIT_BATTLE_DIR = '/assets/portraits/battle/';
+/** 头像库（assets/portraits）的缩略图与主图同名放在 thumb/；其他来源的头像没有缩略图，沿用主图。 */
+const portraitThumb = (src: string) =>
+  src.startsWith(PORTRAIT_BATTLE_DIR) ? { thumb: `/assets/portraits/thumb/${src.slice(PORTRAIT_BATTLE_DIR.length)}` } : {};
+
 /** 把引擎战报（队伍版或旧双主体版）整理成可播放的时间轴。只读，不推断战报未记录的数值。 */
 export function buildTimeline(report: BattleResult): BattleTimeline {
   const logs = report.logs;
@@ -134,7 +139,7 @@ export function buildTimeline(report: BattleResult): BattleTimeline {
           ...(art ? { portrait: art.battle, thumb: art.thumb }
             : r.kind === 'pet' && r.speciesId && r.bloodStage
               ? { portrait: petPortrait(r.speciesId, r.bloodStage).src, thumb: petPortrait(r.speciesId, r.bloodStage, 'thumb').src }
-              : r.portrait ? { portrait: r.portrait } : {}),
+              : r.portrait ? { portrait: r.portrait, ...portraitThumb(r.portrait) } : {}),
         };
       });
   const byId = Object.fromEntries(units.map((u) => [u.id, u]));

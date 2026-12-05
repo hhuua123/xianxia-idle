@@ -7,10 +7,13 @@ import type { MapReward } from '../types/map';
 import { getItemConfig } from './itemConfig';
 import { getGongfaSource } from './gongfaConfig';
 import { getSkillConfig } from './skillConfig';
+import { isPortraitKey } from './portraits';
 export interface TrialEnemy {
   name: string;
   stats: CombatStats;
   activeSkillIds: string[];
+  /** 头像素材键（见 portraits.ts），仅展示。 */
+  portrait: string;
 }
 export interface TrialFloor {
   floor: number;
@@ -47,6 +50,7 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
       (k) => Number.isFinite(e.stats[k]) && e.stats[k] >= 0 && e.stats[k] <= 1e9,
     ) &&
     e.stats.health > 0 &&
+    isPortraitKey(e.portrait) &&
     Array.isArray(e.activeSkillIds) &&
     e.activeSkillIds.length <= 6 &&
     e.activeSkillIds.every((id) => getSkillConfig(id)?.track === 'active');

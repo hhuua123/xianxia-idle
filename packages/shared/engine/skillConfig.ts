@@ -15,6 +15,7 @@ import {
   type EquipmentSlot,
   type RealmId,
 } from '../types/player';
+import { isPortraitKey } from './portraits';
 import { LEGACY_SECT_CONFIG as SECT_CONFIG, SECT_SIGNATURE_ROLES } from './sectConfig';
 const SECTS = SECT_CONFIG.sects;
 export type SkillsConfig = Omit<
@@ -219,7 +220,8 @@ export function validateSkillsFile(raw: unknown): Readonly<SkillsConfig> {
       (d) =>
         REALMS.some((r) => r.id === d.id) &&
         COMBAT_STAT_IDS.every((k) => nonneg(d.stats[k])) &&
-        d.activeSkillIds.every((id) => find(id)?.track === 'active'),
+        d.activeSkillIds.every((id) => find(id)?.track === 'active') &&
+        isPortraitKey(d.portrait),
     )
   )
     fail();

@@ -184,6 +184,13 @@ describe('禁地、问鼎与论剑首通', () => {
       const r = challengeSectForbidden(next, i, seed, i === 5 ? getGongfaOfferQuote(next, TRIAL_CONFIG.forbidden.floors[4].reward.items[2].itemId) : undefined);
       expect(r.ok).toBe(true);
       expect(r.detail?.won).toBe(true);
+      // 头像只作展示：守关者按层取图，左右护法与玩家固定
+      expect(r.detail?.report?.roster?.map((u) => u.portrait)).toEqual([
+        '/assets/portraits/battle/player_wuming.webp',
+        `/assets/portraits/battle/forbidden_${i}.webp`,
+        '/assets/portraits/battle/guardian_left.webp',
+        '/assets/portraits/battle/guardian_right.webp',
+      ]);
       next = r.nextState;
       expect(next.trials.sectForbiddenFloor).toBe(i);
     }

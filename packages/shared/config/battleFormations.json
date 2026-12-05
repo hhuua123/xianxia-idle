@@ -1,6 +1,7 @@
 {
   "version": 1,
   "note": "多敌人编组。scaleBp 同时作用于气血与攻击（其余属性不变）；每组气血、攻击总量约等于原单体（1.0–1.02 倍），奖励按场次不变。数值待策划复核。",
+  "playerPortrait": "player_wuming",
   "groupScaleBp": {
     "1": 10000,
     "2": 5000,
@@ -13,7 +14,15 @@
       2
     ],
     "ambush": {
-      "size": 2
+      "size": 2,
+      "enforcerPortraits": {
+        "qingyun": "enforcer_qingyun",
+        "badao": "enforcer_badao",
+        "yuling": "enforcer_yuling",
+        "zhenyue": "enforcer_zhenyue",
+        "xingluo": "enforcer_xingluo",
+        "yingyue": "enforcer_yingyue"
+      }
     },
     "boss": {
       "leaderScaleBp": 6000,
@@ -27,6 +36,10 @@
     "escortNames": [
       "守关护法·左",
       "守关护法·右"
+    ],
+    "escortPortraits": [
+      "guardian_left",
+      "guardian_right"
     ]
   },
   "commerce": {

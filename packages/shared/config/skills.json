@@ -1008,7 +1008,8 @@
         "cloud_strike",
         "jade_shield",
         "focus"
-      ]
+      ],
+      "portrait": "dummy_body"
     },
     {
       "id": "qi",
@@ -1030,7 +1031,8 @@
         "cloud_strike",
         "jade_shield",
         "focus"
-      ]
+      ],
+      "portrait": "dummy_qi"
     },
     {
       "id": "foundation",
@@ -1052,7 +1054,8 @@
         "cloud_strike",
         "jade_shield",
         "focus"
-      ]
+      ],
+      "portrait": "dummy_foundation"
     }
   ],
   "equipmentSlots": [

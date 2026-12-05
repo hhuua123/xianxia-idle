@@ -230,4 +230,6 @@ export interface TrainingDummy {
   name: string;
   stats: CombatStats;
   activeSkillIds: string[];
+  /** 头像素材键（见 engine/portraits.ts），仅展示。 */
+  portrait?: string;
 }

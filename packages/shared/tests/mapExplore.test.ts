@@ -317,6 +317,8 @@ describe('叛门截杀与商盟', () => {
     expect(r.ok).toBe(true);
     expect(r).toEqual(exploreSecretRealm(s, 'qingshilin', key));
     expect(r.detail?.battles[0].sectId).toBe('qingyun');
+    expect(r.detail?.battles[0].report.roster?.filter((u) => u.side === 'enemy').map((u) => u.portrait))
+      .toEqual(['/assets/portraits/battle/enforcer_qingyun.webp', '/assets/portraits/battle/enforcer_qingyun.webp']);
     expect(r.detail?.reputationGained).toBe(5);
     expect(r.detail?.reward.spiritStones).toBeGreaterThanOrEqual(75);
     const neutral = clonePlayerState(s);

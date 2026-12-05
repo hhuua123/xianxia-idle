@@ -9,6 +9,7 @@ import { realmMeets, validSectState } from './sect';
 import { clonePlayerState } from './state';
 import { runTeamBattle } from './combatEngine';
 import { BATTLE_FORMATIONS, createEnemyUnit } from './battleFormations';
+import { battlePortraitPath } from './portraits';
 import { createPlayerCombatUnit } from './stats';
 import { grantMapReward } from './mapRewards';
 import { isValidRngKeyPart } from './prng';
@@ -29,8 +30,12 @@ function valid(p: PlayerState) {
 }
 function fight(p: PlayerState, e: TrialEnemy, seed: BattleSeed) {
   const f = BATTLE_FORMATIONS.trial;
-  const enemies = [createEnemyUnit(e, 0, { kind: 'cultivator', scaleBp: f.escortNames.length ? f.leaderScaleBp : 10000 }),
-    ...f.escortNames.map((name, i) => createEnemyUnit(e, i + 1, { name, kind: 'cultivator', scaleBp: f.escortScaleBp }))];
+  const enemies = [createEnemyUnit(e, 0, {
+    kind: 'cultivator', scaleBp: f.escortNames.length ? f.leaderScaleBp : 10000, portrait: battlePortraitPath(e.portrait),
+  }),
+  ...f.escortNames.map((name, i) => createEnemyUnit(e, i + 1, {
+    name, kind: 'cultivator', scaleBp: f.escortScaleBp, portrait: battlePortraitPath(f.escortPortraits[i]),
+  }))];
   return runTeamBattle({ allies: [createPlayerCombatUnit(p)], enemies }, seed);
 }
 function challenge(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BESTIARY, MAP_CONFIG, createDummyCombatUnit, createEnemyUnit, getMonster, isMonsterId, monsterUnitKind,
-  runBattle, runTeamBattle, SKILL_CONFIG,
+  runBattle, runTeamBattle, SKILL_CONFIG, TRIAL_CONFIG, isPortraitKey, battlePortraitPath,
 } from '../index';
 
 const seed = { keyLow: 3, keyHigh: 2026 };
@@ -60,5 +60,21 @@ describe('川国异闻录怪物库', () => {
     // 散修位使用修士条目，星罗阵显示为修士。
     expect(createEnemyUnit(MAP_CONFIG.realms[0].enemies[1], 1)).toMatchObject({ name: '听砂散人', kind: 'cultivator', monsterId: 'CGM_095' });
     expect(createEnemyUnit(MAP_CONFIG.realms[0].enemies[0], 0)).toMatchObject({ name: '石花壁虎', kind: 'monster', monsterId: 'CGM_006' });
+  });
+});
+
+describe('战斗头像素材键', () => {
+  it('问鼎碑按每 5 层一段取图，论剑台按宗门取图，木人按境界取图', () => {
+    expect(TRIAL_CONFIG.tower.floors.map((f) => f.enemy.portrait)).toEqual(
+      Array.from({ length: 20 }, (_, i) => `tower_${Math.floor(i / 5) + 1}`));
+    expect(TRIAL_CONFIG.arena.projections.every((p) => p.enemy.portrait === `arena_${p.sectId}`)).toBe(true);
+    expect(SKILL_CONFIG.dummies.map((d) => createDummyCombatUnit(d).portrait)).toEqual(
+      ['body', 'qi', 'foundation'].map((id) => `/assets/portraits/battle/dummy_${id}.webp`));
+  });
+
+  it('素材键格式受校验，路径固定在头像库目录', () => {
+    expect(isPortraitKey('forbidden_1')).toBe(true);
+    for (const bad of ['', '../x', 'A_b', 'a/b', 'a.webp', 'x'.repeat(41)]) expect(isPortraitKey(bad)).toBe(false);
+    expect(battlePortraitPath('tower_4')).toBe('/assets/portraits/battle/tower_4.webp');
   });
 });

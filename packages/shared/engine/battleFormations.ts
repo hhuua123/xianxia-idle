@@ -4,6 +4,8 @@ import { TEAM_BATTLE_MAX_PER_SIDE } from '../types/combat';
 import { deepFreeze } from './configValidate';
 import { keyedUniform } from './prng';
 import { getMonster, monsterUnitKind } from './bestiary';
+import { isPortraitKey } from './portraits';
+import { SECT_IDS } from '../types/player';
 
 /** 多敌人编组的静态配置。业务数值只在 battleFormations.json 中调整。 */
 export const BATTLE_FORMATIONS = deepFreeze(file);
@@ -20,6 +22,9 @@ const weights = (list: readonly number[]) =>
       ![1, 2, 3].includes(f.map.ambush.size) ||
       !bp(f.map.boss.leaderScaleBp) || !bp(f.map.boss.escortScaleBp) || f.map.boss.escorts < 0 || f.map.boss.escorts > 5 ||
       !bp(f.trial.leaderScaleBp) || !bp(f.trial.escortScaleBp) || f.trial.escortNames.length > 5 ||
+      f.trial.escortPortraits.length !== f.trial.escortNames.length || !f.trial.escortPortraits.every(isPortraitKey) ||
+      !isPortraitKey(f.playerPortrait) ||
+      !SECT_IDS.every((id) => isPortraitKey(f.map.ambush.enforcerPortraits[id])) ||
       !bp(f.commerce.leaderScaleBp) || !bp(f.commerce.escortScaleBp) || !f.commerce.escortSuffix ||
       !Number.isSafeInteger(f.petHunt.randomNonce) || f.petHunt.randomNonce < 65536)
     throw new Error('[battleFormations] invalid config');

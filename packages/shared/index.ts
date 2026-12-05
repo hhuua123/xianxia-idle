@@ -38,6 +38,7 @@ export * from './engine/attributeConfig';
 export * from './engine/combatEngine';
 export * from './engine/battleFormations';
 export * from './engine/bestiary';
+export * from './engine/portraits';
 export { gongfaEffectName } from './engine/gongfaBattle';
 
 export * from './engine/mapConfig';
