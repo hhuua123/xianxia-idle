@@ -302,7 +302,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
     {details==='pool' && <ScrollModal open title="灵池" onClose={closeDetails}>
       <div className="re-modal">
         <p>灵池余额 <strong>{big(qi.pool)}</strong>{poolCapacity!==null && <> / {formatGameNumber(poolCapacity)} · 可存八小时产量</>}</p>
-        {qi.balanceVersion===1 ? <>
+        {qi.balanceVersion ? <>
           <p>主阵满后流入灵池；需手动提取后使用，不会自动挪用。</p>
           <button type="button" className="lg-primary" disabled={blocked||localBusy||withdrawal.maximum===0}
             onClick={()=>void withdraw('pool')}>{withdrawal.maximum ? `提取 ${formatGameNumber(withdrawal.maximum)} 至主阵`:'主阵已满或灵池暂无可提取灵气'}</button>

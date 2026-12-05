@@ -26,13 +26,15 @@ it('旧仓容云档原子迁移：旧报价409不扣费，空同步保全超仓�
  const migrated=await srv.sync(user.id,request(1));expect(migrated.status).toBe(200);
  expect(migrated.body.state.qiV2?.warehouseRulesVersion).toBe(1);
  expect(migrated.body.state.resources.wood+migrated.body.state.qiV2!.warehouseEscrow.wood).toBe(initial.state.resources.wood);
- const action=g.withQiActionQuote(migrated.body.state,{kind:'upgradeFacility',facility:'forest'});
- const cost=g.getCaveV2Upgrade(migrated.body.state,'forest').upgrade!.cost.wood;
+ // Balance V2 prices forest 15→16 above the old level-15 warehouse, so the paid step upgrades farm 1→2.
+ const action=g.withQiActionQuote(migrated.body.state,{kind:'upgradeFacility',facility:'farm'});
+ const cost=g.getCaveV2Upgrade(migrated.body.state,'farm').upgrade!.cost.wood;
+ expect(migrated.body.state.qiV2?.balanceVersion).toBe(2);expect(cost).toBe(144);
  const payload=request(2,[action],'ab'.repeat(16));
  const paid=await srv.sync(user.id,payload);expect(paid.status).toBe(200);
  const repeat=await srv.sync(user.id,payload);expect(repeat.status).toBe(200);
  expect(repeat.body.actionResults).toEqual(paid.body.actionResults);
- expect(repeat.body.state.caveFacilityLevels.forest).toBe(16);
+ expect(repeat.body.state.caveFacilityLevels.farm).toBe(2);expect(repeat.body.state.caveFacilityLevels.forest).toBe(15);
  expect(repeat.body.state.resources.wood).toBe(migrated.body.state.resources.wood-g.unitsToMicros(cost));
  expect(repeat.body.state.qiV2?.warehouseEscrow).toEqual(migrated.body.state.qiV2?.warehouseEscrow);
 });

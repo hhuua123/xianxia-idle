@@ -64,7 +64,8 @@ describe('历史200级阶段仓储及向联合方案迁移',()=>{
   expect(g.validPlayerSaveState(migrated)).toBe(true);
   for(const key of keys) {
    expect(migrated.resources[key]+migrated.qiV2!.warehouseEscrow[key]).toBe(p.resources[key]+123);
-   expect(migrated.resources[key]).toBe(g.caveV2Capacity(migrated,key));
+   // Version 1 moved the overflow; version 2 capacity at level 15 is larger and keeps it.
+   expect(migrated.resources[key]).toBe(g.unitsToMicros(g.JOINT_CAVE_LEVELS[14][facilities[keys.indexOf(key)]].capacity));
   }
   expect(migrated.resources.food).toBe(37);expect(migrated.spiritQi).toBe(p.spiritQi);
   expect(migrated.caveFacilityLevels).toEqual(p.caveFacilityLevels);

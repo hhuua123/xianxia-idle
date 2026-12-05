@@ -327,8 +327,13 @@ export interface PlayerState {
     /** Absent means the historical 40%-per-level warehouse curve. Food is independent. */
     warehouseRulesVersion?: 1;
     /** Joint cave/array prices, staffing and capped withdrawable reserve. */
-    balanceVersion?: 1;
+    balanceVersion?: 1 | 2;
     poolEscrow?: string;
+    /** Version 1 → 2 (灵粮约束版): warehouse amounts above the new capacity moved into escrow. */
+    balanceV2Migration?: {
+      sourceBalances: Record<Exclude<QiEscrowResource, 'qi'|'reserve'>,number>;
+      transferred: Record<Exclude<QiEscrowResource, 'qi'|'reserve'>,number>;
+    };
     balanceMigration?: {
       sourceBalances: Record<Exclude<QiEscrowResource, 'qi'|'reserve'>,number>;
       sourceEscrow: Record<Exclude<QiEscrowResource, 'qi'|'reserve'>,number>;

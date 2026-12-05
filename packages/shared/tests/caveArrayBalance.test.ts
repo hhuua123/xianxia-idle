@@ -4,7 +4,11 @@ import * as g from '../index';
 import vectors from './fixtures/cave-array-approved.json';
 const now=1800000000000;
 const micro=g.unitsToMicros;
-const create=()=>g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true);
+// These frozen vectors pin balance version 1; version 2 (灵粮约束版) is covered by caveBalanceV2.test.ts.
+const create=()=>{
+ const p=g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true);
+ p.qiV2!.balanceVersion=1;delete p.qiV2!.balanceV2Migration;return p;
+};
 const legacy=()=>{const p=create();delete p.qiV2!.balanceVersion;delete p.qiV2!.balanceMigration;delete p.qiV2!.poolEscrow;return p;};
 const setCave=(p:g.PlayerState,level:number)=>{for(const id of g.CAVE_V2_IDS)p.caveFacilityLevels[id]=level;};
 const fundArray=(p:g.PlayerState)=>{
@@ -103,27 +107,29 @@ describe('Approved joint cave/array economy',()=>{
    for(const key of g.CAVE_WAREHOUSES){p.resources[key]=g.caveV2Capacity(p,key)-17;p.qiV2!.warehouseEscrow[key]=123;}
    p.inventory=[{instanceId:1,itemId:'healing_pill',quantity:3,locked:true,enhanceLevel:0}];p.inventoryNextId=2;
    expect(g.validPlayerSaveState(p)).toBe(true);
-   const before=JSON.stringify(p),result=g.prepareCloudPlayerSave(p).state;
+   const before=JSON.stringify(p),cloud=g.prepareCloudPlayerSave(p).state,result=g.migrateCaveArrayBalanceV1(p);
+   expect(cloud.qiV2?.balanceVersion).toBe(2);expect(g.migrateCaveBalanceV2(result)).toEqual(cloud);
    for(const key of g.CAVE_WAREHOUSES)expect(result.resources[key]+result.qiV2!.warehouseEscrow[key]).toBe(p.resources[key]+123);
    expect(result.caveServants.farm).toBe(36);expect(result.qiV2?.balanceMigration?.returnedToIdle.farm).toBe(14);
    expect(g.getCaveServantTotal(result)).toBe(60);
    expect(BigInt(result.qiV2!.pool)+BigInt(result.qiV2!.poolEscrow!)+BigInt(result.qiV2!.frozen)).toBe(1000000000000000000n);
    expect(result.inventory).toEqual(p.inventory);expect(result.realm).toEqual(p.realm);
    expect(g.validPlayerSaveState(result)).toBe(true);expect(JSON.stringify(p)).toBe(before);
-   expect(g.migrateCaveArrayBalance(result)).toBe(result);
-   expect(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(result))).state).toEqual(result);
+   expect(g.migrateCaveArrayBalanceV1(result)).toBe(result);
+   expect(g.migrateCaveArrayBalance(cloud)).toBe(cloud);
+   expect(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(cloud))).state).toEqual(cloud);
    const recovered=g.withdrawQiEconomy(result,'escrow','qi',g.qiV2Array(40).capacity);
    expect(recovered.ok).toBe(true);
    expect(BigInt(recovered.nextState.qiV2!.poolEscrow!)+BigInt(recovered.nextState.spiritQi)).toBe(BigInt(result.qiV2!.poolEscrow!));
   }
   const open=legacy();open.worldLayer='dajin';open.spiritArrayLevel=88;open.qiV2!.pool='9999999';
-  const p=g.migrateCaveArrayBalance(open);expect(BigInt(p.qiV2!.pool)+BigInt(p.qiV2!.poolEscrow!)).toBe(9999999n);
+  const p=g.migrateCaveArrayBalanceV1(open);expect(BigInt(p.qiV2!.pool)+BigInt(p.qiV2!.poolEscrow!)).toBe(9999999n);
  });
  it('invalid versions and escrow overflow refuse without mutating, all historical quotes expire',()=>{
   const old=legacy();setCave(old,15);old.resources.food=g.caveV2Capacity(old,'food');
   old.qiV2!.warehouseEscrow.food=Number.MAX_SAFE_INTEGER;
   const before=JSON.stringify(old);expect(()=>g.migrateCaveArrayBalance(old)).toThrow('safe range');expect(JSON.stringify(old)).toBe(before);
-  for(const version of [0,2,null]){const bad=JSON.parse(JSON.stringify(create()));bad.qiV2.balanceVersion=version;expect(g.validPlayerSaveState(bad)).toBe(false);}
+  for(const version of [0,3,null]){const bad=JSON.parse(JSON.stringify(create()));bad.qiV2.balanceVersion=version;expect(g.validPlayerSaveState(bad)).toBe(false);}
   const oldValid=legacy(),current=g.migrateCaveArrayBalance(oldValid);
   for(const a of [{kind:'upgradeArray'},{kind:'upgradeFacility',facility:'farm'},{kind:'recruitServant',quantity:1},
    {kind:'withdrawQi',from:'pool',resource:'qi',amount:1}] satisfies g.ClientAction[])

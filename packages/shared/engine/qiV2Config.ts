@@ -1,6 +1,7 @@
 import file from '../config/qiEconomyV2.json';
 import storageFile from '../config/caveStorage.json';
 import balanceFile from '../config/caveArrayBalance.json';
+import balanceV2File from '../config/caveBalanceV2.json';
 import type { CaveFacilityId, PlayerState } from '../types/player';
 import { deepFreeze } from './configValidate';
 import { QI_ECONOMY } from './qiConfig';
@@ -79,17 +80,19 @@ export const CAVE_V2_LEVELS = deepFreeze(Array.from({length:CAVE_STORAGE.maxLeve
 }));
 
 export const caveV2Levels = (state: Pick<PlayerState,'qiV2'>) =>
+  state.qiV2?.balanceVersion === 2 ? CAVE_BALANCE_V2_LEVELS :
   state.qiV2?.balanceVersion === 1 ? JOINT_CAVE_LEVELS :
   state.qiV2 && state.qiV2.warehouseRulesVersion !== 1 ? LEGACY_CAVE_V2_LEVELS : CAVE_V2_LEVELS;
 
 export const caveV2LevelCap = (state: Pick<PlayerState, 'worldLayer'|'qiV2'>, id: CaveFacilityId = 'forest') =>
+  state.qiV2?.balanceVersion === 2 ? CAVE_BALANCE_V2.maxCaveLevel :
   state.qiV2?.balanceVersion === 1 ? CAVE_ARRAY_BALANCE.maxCaveLevel :
   id !== 'farm' && state.qiV2?.warehouseRulesVersion === 1 ? CAVE_STORAGE.maxLevel :
     state.worldLayer === 'chuanguo' ? QI_V2.cave.chuanguoLevelCap : QI_V2.cave.futureLevelCap;
 
 /** 洞府设施驻守上限：初始容量 + 每升一级的增量，与灵仆总数无关。 */
 export const caveV2StaffCap = (state: Pick<PlayerState, 'caveFacilityLevels' | 'qiV2'>, id: CaveFacilityId) => {
-  const { staffBase, staffPerLevel } = state.qiV2?.balanceVersion === 1
+  const { staffBase, staffPerLevel } = jointBalance(state)
     ? CAVE_ARRAY_BALANCE.facilities[id] : QI_V2.cave.facilities[id];
   return staffBase + staffPerLevel * (state.caveFacilityLevels[id] - 1);
 };
@@ -108,7 +111,11 @@ export function qiV2GongfaPrice(legacy: number) {
 
 /** Approved joint economy. Legacy tables above remain immutable for historical validation. */
 export const CAVE_ARRAY_BALANCE = deepFreeze(balanceFile);
-export const CAVE_ARRAY_RULES_VERSION = 1;
+/** Current cave balance written by migrations and fresh saves. Version 1 stays for validating older saves. */
+export const CAVE_ARRAY_RULES_VERSION = 2;
+/** Versions 1 and 2 share joint array prices, staffing and the withdrawable reserve. */
+export const jointBalance = (state: Pick<PlayerState,'qiV2'>) =>
+  state.qiV2?.balanceVersion === 1 || state.qiV2?.balanceVersion === 2;
 const balance = CAVE_ARRAY_BALANCE;
 const safePositive = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
 if (balance.version !== 1 || balance.maxCaveLevel !== 200 || balance.stageSize !== 20 ||
@@ -157,11 +164,50 @@ export function jointArrayUpgradeCost(currentLevel:number) {
     herb:price(row.garden.capacity,balance.array.herbPercent),spiritStone:iron*balance.array.spiritStonePerIron};
 }
 export const caveV2Output = (state:Pick<PlayerState,'qiV2'>,id:CaveFacilityId) =>
+  state.qiV2?.balanceVersion === 2 ? CAVE_BALANCE_V2.facilities[id].output :
   state.qiV2?.balanceVersion === 1 ? balance.facilities[id].output : QI_V2.cave.output;
 export const caveV2Wage = (state:Pick<PlayerState,'qiV2'>,id:CaveFacilityId) =>
+  state.qiV2?.balanceVersion === 2 ? CAVE_BALANCE_V2.facilities[id].wage :
   state.qiV2?.balanceVersion === 1 ? balance.facilities[id].wage : QI_V2.cave.facilities[id].wage;
 export const qiV2PoolUnlock = (state:Pick<PlayerState,'qiV2'>) =>
-  state.qiV2?.balanceVersion === 1 ? balance.array.poolUnlock : QI_V2.array.poolUnlock;
+  jointBalance(state) ? balance.array.poolUnlock : QI_V2.array.poolUnlock;
 export const qiV2PoolCapacity = (state:Pick<PlayerState,'qiV2'|'spiritArrayLevel'>) =>
   state.spiritArrayLevel < qiV2PoolUnlock(state) ? 0 :
-    state.qiV2?.balanceVersion === 1 ? qiV2Array(state.spiritArrayLevel).perRound*balance.array.poolRounds : null;
+    jointBalance(state) ? qiV2Array(state.spiritArrayLevel).perRound*balance.array.poolRounds : null;
+
+/**
+ * Cave balance V2 (灵粮约束版). Capacity and wood upgrade price share one level multiplier m(L):
+ * within each 20-level stage m rises by 1.5 per level; the first level of a new stage is
+ * 2 × (previous stage's last m + 1.5); m(1) is floored to 1. Capacity = capacityBase × m(L),
+ * upgrade L→L+1 = upgradeBase × m(L), rounded up. Array prices keep the version 1 table above.
+ */
+export const CAVE_BALANCE_V2 = deepFreeze(balanceV2File);
+{
+  const v2 = CAVE_BALANCE_V2, c = v2.curve;
+  if (v2.version !== 2 || v2.maxCaveLevel !== balance.maxCaveLevel || v2.stageSize !== balance.stageSize ||
+      ![c.stepNumerator,c.stepDenominator,c.stageMultiplier].every(safePositive) ||
+      CAVE_V2_IDS.some(id=>{const f=v2.facilities[id];return !f || !safePositive(f.output) || !safePositive(f.capacityBase) ||
+        !safePositive(f.upgradeBase) || !Number.isSafeInteger(f.wage) || f.wage < 0;}))
+    throw new Error('Invalid cave balance V2 configuration');
+}
+
+/** m(L) as an exact fraction numerator over curve.stepDenominator, indexed by level - 1. */
+export const CAVE_BALANCE_V2_MULTIPLIERS = deepFreeze((() => {
+  const {stageSize, maxCaveLevel, curve} = CAVE_BALANCE_V2;
+  const step = BigInt(curve.stepNumerator), floor = BigInt(curve.stepDenominator);
+  const out: bigint[] = [];
+  let g = 0n;
+  for (let level = 1; level <= maxCaveLevel; level++) {
+    if (level > 1) g = (level - 1) % stageSize === 0 ? (g + step) * BigInt(curve.stageMultiplier) : g + step;
+    out.push(g < floor ? floor : g);
+  }
+  return out.map(n => n.toString());
+})());
+
+export const CAVE_BALANCE_V2_LEVELS = deepFreeze(CAVE_BALANCE_V2_MULTIPLIERS.map(m => {
+  const scaled = (base: number) => ceilRatio(BigInt(base) * BigInt(m), BigInt(CAVE_BALANCE_V2.curve.stepDenominator));
+  return Object.fromEntries(CAVE_V2_IDS.map(id => [id, {
+    capacity: scaled(CAVE_BALANCE_V2.facilities[id].capacityBase),
+    upgrade: scaled(CAVE_BALANCE_V2.facilities[id].upgradeBase),
+  }])) as Record<CaveFacilityId,{capacity:number;upgrade:number}>;
+}));

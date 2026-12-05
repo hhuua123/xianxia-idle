@@ -1,4 +1,4 @@
-import { QI_V2, jointArrayUpgradeCost, qiV2Array, qiV2MinArray, qiV2RootUnlock } from './qiV2Config';
+import { QI_V2, jointArrayUpgradeCost, jointBalance, qiV2Array, qiV2MinArray, qiV2RootUnlock } from './qiV2Config';
 import { releaseHistoricalQi } from './qiV2';
 import { getQiArrayLevel, getQiRealmCaps, minimumQiArrayLevel, QI_ECONOMY } from './qiConfig';
 import { inheritedRoot, materialCostPlan } from './qiEconomy';
@@ -710,7 +710,7 @@ export function getSpiritArrayUpgradePlan(state: PlayerState) {
   const level = state.spiritArrayLevel;
   const rules = state.qiEconomyRulesVersion;
   const current = getSpiritArrayLevel(level, rules);
-  const cost = state.qiV2?.balanceVersion===1 ? jointArrayUpgradeCost(level) : current.upgradeCost;
+  const cost = jointBalance(state) ? jointArrayUpgradeCost(level) : current.upgradeCost;
   const next = cost ? getSpiritArrayLevel(level + 1, rules) : null;
   const materials = cost ? materialCostPlan(state, cost) : [];
   const spiritStoneCost=cost?.spiritStone ?? 0;

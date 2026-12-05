@@ -5,7 +5,7 @@ import { getMapDayKey } from './stamina';
 import { RESOURCE_MICROS_PER_UNIT as MICRO, unitsToMicros } from './precision';
 import {
   caveV2Levels, CAVE_V2_RECRUIT_CAP, CAVE_WAREHOUSES, CAVE_WAREHOUSE_FACILITY,
-  QI_V2, CAVE_V2_IDS, caveV2StaffCap, qiV2PoolCapacity, qiV2PoolUnlock, caveV2LevelCap, qiV2Array, type CaveWarehouse, type PoolExchangeItem,
+  QI_V2, CAVE_V2_IDS, caveV2StaffCap, qiV2PoolCapacity, qiV2PoolUnlock, caveV2LevelCap, qiV2Array, jointBalance, type CaveWarehouse, type PoolExchangeItem,
 } from './qiV2Config';
 
 const warehouses = <T>(fn: (key: CaveWarehouse) => T) =>
@@ -105,7 +105,7 @@ export function releaseHistoricalQi(state: PlayerState) {
   const capacity=qiV2PoolCapacity(state);
   const held=capacity===null?total:BigInt(capacity)<total?BigInt(capacity):total;
   qi.pool=held.toString();
-  if(qi.balanceVersion===1) qi.poolEscrow=(BigInt(qi.poolEscrow!)+total-held).toString();
+  if(jointBalance(state)) qi.poolEscrow=(BigInt(qi.poolEscrow!)+total-held).toString();
   qi.migration.transferredHistorical = qi.frozen;
   qi.frozen = '0';
 }
@@ -181,23 +181,57 @@ export function migrateCaveStorage(state: PlayerState): PlayerState {
 
 function validBalanceState(state:PlayerState) {
   const q=state.qiV2!;
-  if(q.balanceVersion===undefined) return q.poolEscrow===undefined && q.balanceMigration===undefined;
-  if(q.balanceVersion!==1 || q.warehouseRulesVersion!==1 || typeof q.poolEscrow!=='string' ||
+  if(q.balanceVersion===undefined) return q.poolEscrow===undefined && q.balanceMigration===undefined && q.balanceV2Migration===undefined;
+  if((q.balanceVersion!==1 && q.balanceVersion!==2) || q.warehouseRulesVersion!==1 || typeof q.poolEscrow!=='string' ||
       !/^(0|[1-9][0-9]{0,39})$/.test(q.poolEscrow) || typeof q.pool!=='string' || !/^(0|[1-9][0-9]{0,39})$/.test(q.pool)) return false;
   const cap=qiV2PoolCapacity(state);
   if(cap===null || BigInt(q.pool)>BigInt(cap)) return false;
+  const whole=(n:unknown):n is number=>typeof n==='number' && Number.isSafeInteger(n) && n>=0;
+  const v2=q.balanceV2Migration;
+  if(v2!==undefined && (q.balanceVersion!==2 ||
+      !CAVE_WAREHOUSES.every(key=>whole(v2.sourceBalances?.[key]) && whole(v2.transferred?.[key]) && v2.transferred[key]<=v2.sourceBalances[key])))
+    return false;
   const m=q.balanceMigration;
   if(!m) return true;
-  const whole=(n:unknown):n is number=>typeof n==='number' && Number.isSafeInteger(n) && n>=0;
   return [m.sourcePool,m.sourceFrozen].every(n=>typeof n==='string' && /^(0|[1-9][0-9]{0,39})$/.test(n)) &&
     CAVE_WAREHOUSES.every(key=>[m.sourceBalances?.[key],m.sourceEscrow?.[key],m.transferred?.[key]].every(whole) &&
       m.transferred[key]<=m.sourceBalances[key]) &&
     CAVE_V2_IDS.every(id=>whole(m.sourceAssignments?.[id]) && whole(m.returnedToIdle?.[id]) && m.returnedToIdle[id]<=m.sourceAssignments[id]);
 }
 
-/** Validate legacy rules first, then migrate on a clone; never discard resources or workers. */
+/** Bring any Qi V2 save to the current cave balance (version 2), one validated step at a time. */
 export function migrateCaveArrayBalance(state:PlayerState):PlayerState {
-  if(!state.qiV2 || state.qiV2.balanceVersion===1) return state;
+  if(!state.qiV2 || state.qiV2.balanceVersion===2) return state;
+  return migrateCaveBalanceV2(migrateCaveArrayBalanceV1(state));
+}
+
+/**
+ * Version 1 → 2 (灵粮约束版): new output, food wages, capacity and wood price curve.
+ * Levels, servants, assignments and the qi pool stay untouched. A few farm levels hold less
+ * food than before, so any amount above the new capacity moves into escrow, never deleted.
+ */
+export function migrateCaveBalanceV2(state:PlayerState):PlayerState {
+  if(!state.qiV2 || state.qiV2.balanceVersion===2) return state;
+  if(state.qiV2.balanceVersion!==1 || !validQiV2(state)) throw new Error('Invalid cave balance V1 state');
+  const next=clonePlayerState(state),q=next.qiV2!;
+  q.balanceVersion=2;
+  const transferred=warehouses(k=>Math.max(0,state.resources[k]-caveV2Capacity(next,k)));
+  // Only a save that actually lost room keeps a receipt; fresh and ordinary saves stay clean.
+  if(CAVE_WAREHOUSES.some(k=>transferred[k]>0)) q.balanceV2Migration={sourceBalances:warehouses(k=>state.resources[k]),transferred};
+  for(const key of CAVE_WAREHOUSES) {
+    const moved=transferred[key];
+    const escrow=BigInt(q.warehouseEscrow[key])+BigInt(moved);
+    if(escrow>BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Warehouse escrow exceeds safe range');
+    q.warehouseEscrow[key]=Number(escrow);next.resources[key]-=moved;
+  }
+  // The last payroll was priced under version 1 wages.
+  q.lastPayroll=null;
+  return next;
+}
+
+/** Validate legacy rules first, then migrate on a clone; never discard resources or workers. */
+export function migrateCaveArrayBalanceV1(state:PlayerState):PlayerState {
+  if(!state.qiV2 || state.qiV2.balanceVersion===1 || state.qiV2.balanceVersion===2) return state;
   if(!validQiV2(state)) throw new Error('Invalid legacy cave/array state');
   const staged=migrateCaveStorage(state);
   const next=clonePlayerState(staged),q=next.qiV2!;
