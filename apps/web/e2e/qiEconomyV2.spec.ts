@@ -105,9 +105,13 @@ test('升阵缺灵草 → 药园并恢复材料来源焦点',async({page})=>{
 
 test('洞府新工资持续供养、独立招募、桌面和手机实屏',async({page})=>{
   await page.setViewportSize({width:1280,height:720});
-  await start(page,fixture({herb:0}));
+  // Balance V2: 7 farm hands grow 14 food a round against 10 food wages; seed the first recruit fee.
+  const player=fixture({herb:0,food:100});
+  const payroll=g.getCavePayroll(player);
+  expect([payroll.wages,payroll.gross]).toEqual([10,14]);
+  await start(page,player);
   await navigateTo(page,'洞府');
-  await expect(page.locator('.cave-economy-payroll')).toContainText('8｜35');
+  await expect(page.locator('.cave-economy-payroll')).toContainText(`${payroll.wages}｜${payroll.gross}`);
   await expect(page.locator('.cave-economy-payroll')).toContainText('灵粮消耗：');
   await expect(page.locator('.cave-economy-payroll')).toHaveAttribute('data-payable','true');
   await expect(page.locator('.cave-payroll-countdown .jade-progress-track-text')).toHaveText('00:10');

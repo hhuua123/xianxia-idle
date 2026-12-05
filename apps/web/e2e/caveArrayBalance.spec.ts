@@ -3,12 +3,14 @@ import * as shared from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
 const g=('default'in shared?shared.default:shared) as typeof shared;
 const now=1800000000000,key='xianxia-local-save-gongfa-v1-r1';
+const farmCost=g.CAVE_BALANCE_V2_LEVELS[10].farm.upgrade,fmt=(n:number)=>n.toLocaleString('en-US');
 function create(){
  const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
  p.realm={...p.realm,realmId:'foundation',periodIndex:0,layer:1};p.lifespan.base=220;p.spiritArrayLevel=20;
  p.spiritQi=100;p.qiV2!.rootTested=true;p.qiV2!.pool='1000';p.qiV2!.poolEscrow='222';
  for(const id of g.CAVE_V2_IDS)p.caveFacilityLevels[id]=11;
- p.resources={...p.resources,wood:g.unitsToMicros(266),iron:g.unitsToMicros(133),herb:g.unitsToMicros(133),spiritStone:g.unitsToMicros(505)};
+ // Balance V2: farm 11→12 costs 2,160 wood; 199 wood remains for the (unchanged) array price.
+ p.resources={...p.resources,wood:g.unitsToMicros(farmCost+199),iron:g.unitsToMicros(133),herb:g.unitsToMicros(133),spiritStone:g.unitsToMicros(505)};
  return p;
 }
 async function start(page:Page,p:shared.PlayerState){
@@ -21,8 +23,8 @@ for(const width of [375,1280])for(const dark of [false,true])test(`joint prices 
  await start(page,create());if(dark)await toggleTheme(page);
  await navigateTo(page,'洞府');await page.getByRole('button',{name:'灵田',exact:true}).click();
  const farm=page.getByRole('region',{name:'灵田',exact:true});
- await expect(farm.getByText('灵木 266 / 67 · 驻守上限 +2',{exact:true})).toBeVisible();
- await expect(farm).toContainText('5,760');
+ await expect(farm.getByText(`灵木 ${fmt(farmCost+199)} / ${fmt(farmCost)} · 驻守上限 +2`,{exact:true})).toBeVisible();
+ await expect(farm).toContainText(fmt(g.CAVE_BALANCE_V2_LEVELS[10].farm.capacity));
  await page.screenshot({path:`/private/tmp/joint-cave-${width}-${dark}.png`,fullPage:true});
  await farm.getByRole('button',{name:'扩建仓储',exact:true}).click();
  await expect(farm.getByRole('heading')).toContainText('12 级');
