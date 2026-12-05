@@ -39,3 +39,10 @@ describe('大厅场景', () => {
       }
   });
 });
+
+describe('大厅竖屏底图', () => {
+  it('昼夜各有一张竖图，竖屏条件与样式一致', () => {
+    expect(Object.keys(LOBBY_SCENE.portraitBackdrops).sort()).toEqual(['day', 'night']);
+    expect(LOBBY_SCENE.portraitMedia).toBe('(max-width: 900px) and (max-aspect-ratio: 4/3)');
+  });
+});

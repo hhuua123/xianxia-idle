@@ -24,6 +24,9 @@ export interface LobbyProp {
 export const LOBBY_SCENE = scene as {
   assetBase: string;
   backdrops: Record<LobbyBackdrop, string>;
+  /** 手机竖屏的独立竖图；portraitMedia 与样式里的竖屏布局条件一致。 */
+  portraitBackdrops: Record<LobbyBackdrop, string>;
+  portraitMedia: string;
   actor: { default: string; cutouts: Record<string, string> };
   realmFx: Record<string, RealmFx[]>;
   props: LobbyProp[];

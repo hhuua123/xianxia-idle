@@ -4,6 +4,11 @@
     "day": "backgrounds/lobby_bg_composite.webp",
     "night": "backgrounds/lobby_bg_night_composite.webp"
   },
+  "portraitBackdrops": {
+    "day": "backgrounds/lobby_bg_portrait.webp",
+    "night": "backgrounds/lobby_bg_night_portrait.webp"
+  },
+  "portraitMedia": "(max-width: 900px) and (max-aspect-ratio: 4/3)",
   "actor": {
     "default": "actors/actor_base.webp",
     "cutouts": {

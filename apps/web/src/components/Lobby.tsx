@@ -219,8 +219,16 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
       <div className="lv2-stage">
         {/* 背景 → 天象 → 云雾：纯装饰，不拦截点击 */}
         <div className="lv2-scene" aria-hidden="true">
-          <img className="lv2-bg is-day" src={lobbyAsset(LOBBY_SCENE.backdrops.day)} alt="" />
-          <img className="lv2-bg is-night" src={lobbyAsset(LOBBY_SCENE.backdrops.night)} alt="" loading={dark ? 'eager' : 'lazy'} />
+          {(['day', 'night'] as const).map((b) => (
+            <picture className={`lv2-bg is-${b}`} key={b}>
+              <source media={LOBBY_SCENE.portraitMedia} srcSet={lobbyAsset(LOBBY_SCENE.portraitBackdrops[b])} />
+              <img
+                src={lobbyAsset(LOBBY_SCENE.backdrops[b])}
+                alt=""
+                loading={b === 'night' && !dark ? 'lazy' : 'eager'}
+              />
+            </picture>
+          ))}
           <span className="lv2-shade" />
           {mode === 'tribulation' && (
             <img className="lv2-cloud" src={lobbyAsset('fx/tribulation_cloud_overlay.webp')} alt="" />
