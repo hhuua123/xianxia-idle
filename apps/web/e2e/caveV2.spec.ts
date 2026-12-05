@@ -51,9 +51,7 @@ for (const width of [375, 1280]) {
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await expect(page.locator('.cave-header .game-back')).toHaveText('返回大厅');
     await expect(page.getByRole('heading', { name: '川国修仙录 · 洞府' })).toBeVisible();
-    await expect(page.locator('.cave-resource-food dd [title="12,400"]')).toHaveText(
-      '1.24万',
-    );
+    await expect(page.locator('.cave-resource-food dd [title="12,400"]')).toHaveText('12,400');
     const hotspots = page.locator('.cave-landmark');
     await expect(hotspots).toHaveCount(6);
     const spotBounds = await Promise.all(
@@ -231,7 +229,7 @@ for (const retry of [false, true]) {
     expect(pending.version).toBe(before.version);
     expect(pending.pendingActions).toHaveLength(4);
     expect(pending.pendingActions.every((action) => action.kind === 'assign')).toBe(true);
-    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientQiV2: 2, clientQiEconomyRulesVersion: 1, clientNumericVersion: 3, clientCultivationRulesVersion: 2, clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1 };
+    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientQiV2: 2, clientQiEconomyRulesVersion: 1, clientTribulationRulesVersion: 1, clientNumericVersion: 3, clientCultivationRulesVersion: 2, clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1 };
     await expect.poll(() => requests).toEqual([payload]);
     release();
 

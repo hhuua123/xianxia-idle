@@ -436,3 +436,10 @@
 .jade-progress-track-text { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; color: #203e32; font: 600 13px/1 system-ui; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #f5f2eb; }
 .dark .jade-progress-track-text { color: #f1f5ee; text-shadow: 0 1px 2px #14291e; }
 @media (max-width: 600px) { .lobby .cultivation-round-progress .jade-progress-track { width: 210px; } }
+
+/* Portrait: keep the cultivation controls inside the gap between the cave and map props
+   (props sit at stage x .26/.74 with ~.12 width), so they never cover the entries. */
+@media (orientation: portrait) {
+  .lobby .scene-controls { width: min(260px, calc(var(--stage-w) * 0.34)); }
+  .lobby .scene-controls > .seal-button .seal-button-label { font-size: 15px; letter-spacing: .06em; white-space: nowrap; }
+}
