@@ -4,9 +4,11 @@ export async function navigateTo(page: Page, name: string) {
   if (await back.isVisible()) await back.click();
   const target = name === '宗门' ? '师门' : name === '大地图' ? '地图' : name;
   if (target === '修炼') return;
+  // Lobby v2 splits entries into 主导航 and 随身玉简; desktop labels add a subtitle ("洞府 经营修行").
+  const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await page
-    .getByRole('navigation', { name: '主导航' })
-    .getByRole('button', { name: target, exact: true })
+    .getByRole('navigation', { name: /^(主导航|随身玉简)$/ })
+    .getByRole('button', { name: new RegExp(`^${escaped}( |$)`) })
     .click();
 }
 export async function toggleTheme(page: Page) {
