@@ -96,7 +96,8 @@ export default function App() {
   return (
     <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>
       <div className="lobby-background" aria-hidden="true" />
-      <SystemBar hidden={tab === 'skills' || tab === 'cave' || tab === 'map' || tab === 'sect' || tab === 'market' || tab === 'inventory' || tab === 'roots' || tab === 'beasts'} />
+      {/* 大厅自带天时 HUD；只有纳戒、道友这类通用子页沿用系统栏。 */}
+      <SystemBar hidden={tab !== 'bag' && tab !== 'friends'} />
       <p className="sr-only" role="status" aria-atomic="true" aria-label="本地角色恢复结果">{localRecovery}</p>
       {(message || problem) && <LocalSaveNotice message={message} problem={problem} onRecovery={setLocalRecovery} />}
       {tab === 'cultivate' ? (

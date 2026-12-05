@@ -1,89 +1,58 @@
 {
-  "phaseCycleYears": 0.25,
-  "phases": [
-    {
-      "id": "day",
-      "until": 0.6
-    },
-    {
-      "id": "dusk",
-      "until": 0.8
-    },
-    {
-      "id": "dawn",
-      "until": 1
+  "assetBase": "/assets/lobby_v2",
+  "backdrops": {
+    "day": "backgrounds/lobby_bg_composite.webp",
+    "night": "backgrounds/lobby_bg_night_composite.webp"
+  },
+  "actor": {
+    "default": "actors/actor_base.webp",
+    "cutouts": {
+      "body": "/assets/realm/cutout/realm_body.webp",
+      "jindan": "/assets/realm/cutout/realm_jindan.webp"
     }
-  ],
-  "darkPhase": "night",
-  "cutouts": [
-    "mortal",
-    "body",
-    "jindan"
-  ],
+  },
+  "realmFx": {
+    "qi": ["ring"],
+    "foundation": ["ring", "platform"],
+    "jindan": ["ring", "glow"],
+    "yuanying": ["ring", "glow"]
+  },
   "props": [
     {
-      "id": "gate",
+      "id": "sect",
       "tab": "sect",
       "name": "师门",
+      "desc": "宗门修行",
       "unlockRealm": null,
-      "landscape": {
-        "x": 0.2,
-        "y": 0.64,
-        "w": 0.09
-      },
-      "portrait": {
-        "x": 0.74,
-        "y": 0.57,
-        "w": 0.14
-      }
-    },
-    {
-      "id": "manual",
-      "tab": "skills",
-      "name": "功法",
-      "unlockRealm": null,
-      "landscape": {
-        "x": 0.33,
-        "y": 0.86,
-        "w": 0.05
-      },
-      "portrait": {
-        "x": 0.26,
-        "y": 0.7,
-        "w": 0.09
-      }
+      "landscape": { "x": 0.27, "y": 0.395, "w": 0.151 },
+      "portrait": { "x": 0.16, "y": 0.28, "w": 0.27 }
     },
     {
       "id": "cave",
       "tab": "cave",
       "name": "洞府",
+      "desc": "经营修行",
       "unlockRealm": null,
-      "landscape": {
-        "x": 0.13,
-        "y": 0.95,
-        "w": 0.1
-      },
-      "portrait": {
-        "x": 0.26,
-        "y": 0.85,
-        "w": 0.12
-      }
+      "landscape": { "x": 0.208, "y": 0.652, "w": 0.162 },
+      "portrait": { "x": 0.16, "y": 0.52, "w": 0.27 }
     },
     {
       "id": "map",
       "tab": "map",
       "name": "地图",
+      "desc": "游历山河",
       "unlockRealm": null,
-      "landscape": {
-        "x": 0.71,
-        "y": 0.94,
-        "w": 0.084
-      },
-      "portrait": {
-        "x": 0.74,
-        "y": 0.85,
-        "w": 0.127
-      }
+      "landscape": { "x": 0.75, "y": 0.395, "w": 0.151 },
+      "portrait": { "x": 0.84, "y": 0.28, "w": 0.27 }
+    },
+    {
+      "id": "gongfa",
+      "tab": "skills",
+      "name": "功法",
+      "desc": "参悟配招",
+      "unlockRealm": null,
+      "landscape": { "x": 0.78, "y": 0.652, "w": 0.156 },
+      "portrait": { "x": 0.84, "y": 0.52, "w": 0.27 }
     }
   ]
 }

@@ -1,7 +1,7 @@
 import '../components/game/tribulation-preparation.css';
 import { getTribulationPlan } from '@xianxia/shared';
 import { formatRealmNode } from '../lib/realmPresentation';
-import { CultivationRoundBar } from '../components/game/CultivationRoundBar';
+import { InfoPopover } from '../components/game/InfoPopover';
 /** 修炼页：境界插画、修为/寿元进度、测灵根、破境与渡劫（GDD §9） */
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -9,6 +9,7 @@ import {
   TRIBULATION,
   getBreakthroughStatus,
   getCultivationProgress,
+  getCultivationRateSources,
   getCultivationTutorial,
   getRealmConfig,
 } from '@xianxia/shared';
@@ -16,8 +17,8 @@ import { LongevityControl } from '../components/LocalLoop';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
-import { cultivationGauge } from '../lib/lobbyPresentation';
-import { realmFigure } from '../lib/lobbyScene';
+import { cultivationGauge, lobbyActionMode, pathGuide } from '../lib/lobbyPresentation';
+import { lobbyAsset, realmActor, realmFx } from '../lib/lobbyScene';
 import {
   SealButton,
   RealmLabel,
@@ -33,8 +34,8 @@ import {
   TRIBULATION_UNRESOLVED_EVENT,
 } from '../services/breakthroughPresentation';
 
-/** stage：大厅里人物坐在场景平台上，有透明抠图时用抠图。 */
-export function CultivationScene({ stage = false }: { stage?: boolean }) {
+/** 大厅中央修炼轴：透明人物 + 境界灵气，底部修为状态与唯一主操作；渡劫准备弹窗。 */
+export function CultivationScene() {
   const player = useGameStore((s) => s.player);
   const setActiveTab = useGameStore((s) => s.setActiveTab);
   const testRoots = useGameStore((s) => s.testRoots);
@@ -48,16 +49,18 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
     return () => clearTimeout(timer);
   }, [toast]);
   const [showTribulation, setShowTribulation] = useState(false);
+  const [busy, setBusy] = useState(false);
   const submitted = useRef(false);
 
   const realm = getRealmConfig(player.realm.realmId);
   const tutorial = getCultivationTutorial(player);
   const plan = getTribulationPlan(player);
   const status = getBreakthroughStatus(player);
-  const progress = player.numericVersion === 3 ? getCultivationProgress(player) : null;
+  const progress = getCultivationProgress(player);
+  const mode = lobbyActionMode(player);
+  const guide = pathGuide(player);
 
-  const breakthroughCost = progress?.nextCostMicro ?? null;
-  const untested = !(player.qiV2?.rootTested ?? (player.spiritRoots.fateRemark !== ''));
+  const breakthroughCost = player.numericVersion === 3 ? progress.nextCostMicro : null;
   const gauge = cultivationGauge(player);
   const lifespanCap = player.lifespan.base + player.lifespan.bonusYears;
   const decaying = player.age >= lifespanCap;
@@ -66,12 +69,12 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
     decaying ? 'is-decaying' : '',
     gauge.full ? 'is-full' : '',
   ].filter(Boolean).join(' ');
-  const figure = stage ? realmFigure(player.realm.realmId) : { cutout: false, src: `/assets/realm/realm_${player.realm.realmId}.webp` };
+  const actor = realmActor(player.realm.realmId);
+  const fx = realmFx(player.realm.realmId);
   const layerKey = `${player.realm.realmId}:${player.realm.periodIndex}:${player.realm.layer}`;
   const failBonus =
     plan?.failBonus ?? Math.min(player.breakthroughFailCount, TRIBULATION.maxFailBonusStacks) *
     TRIBULATION.failBonusPerFail;
-  const targetRealmId = realm.nextRealmId;
   const previewRate = plan?.successRate ?? (status.kind === 'realm-tribulation'
     ? Math.min(1, (realm.tribulation?.baseSuccessRate ?? 0) + failBonus) : 1);
 
@@ -110,107 +113,103 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
     return () => window.removeEventListener(CONTINUE_BREAKTHROUGH_EVENT, continueBreakthrough);
   }, []);
 
+  /** 防重：一次只允许一个提交在途。 */
+  const once = (fn: () => Promise<void>) => async () => {
+    if (busy) return;
+    setBusy(true);
+    try { await fn(); } finally { setBusy(false); }
+  };
+  const gateWord = plan?.gate === 'layer' ? '晋层' : plan?.gate === 'period' ? '破境' : '破关';
+  const weakSeconds = Math.ceil((plan?.weaknessRemainingMs ?? 0) / 1000);
+  const action: { title: string; label: string; note: string; onClick?: () => void } = (() => {
+    switch (mode) {
+      case 'untested':
+        return {
+          title: '凡躯初定 · 天机未测', label: '测灵根 · 窥探天机', note: guide.text,
+          onClick: once(async () => {
+            const result = await settledLocalAction(testRoots());
+            setToast(result.message);
+            if (result.ok && !result.pending) floatText('灵根已明', 'gold');
+          }),
+        };
+      case 'sect':
+        return { title: '初入练气 · 择宗问道', label: '初入练气 · 前往选宗', note: guide.text, onClick: () => setActiveTab('sect') };
+      case 'ready':
+        return {
+          title: '修为圆满 · 晋层在即',
+          label: tutorial?.label ?? (status.kind === 'mid-stage'
+            ? `破境 · ${realm.periodNames[player.realm.periodIndex]} → ${realm.periodNames[player.realm.periodIndex + 1]}`
+            : '引气入体 · 拜入修行'),
+          note: breakthroughCost !== null ? `晋升消耗 ${formatCultivationMicro(breakthroughCost)} 修为` : guide.text,
+          onClick: once(async () => {
+            const result = await settledLocalAction(status.kind === 'mid-stage' ? midBreakthrough() : realmBreakthrough());
+            if (!result.ok || result.pending) setToast(result.message);
+          }),
+        };
+      case 'tribulation':
+        return {
+          title: '修为圆满 · 天劫将至', label: `渡劫${gateWord}`,
+          note: `${plan?.thunderCount ?? 9}道天雷 · 成功率 ${fmtPercent(previewRate)}`,
+          onClick: () => { submitted.current = false; setShowTribulation(true); },
+        };
+      case 'weak':
+        return { title: '天劫余威 · 静养调息', label: '调息之中', note: `虚弱调息中 · ${weakSeconds}秒` };
+      case 'terminal':
+        return { title: '已至川国之巅', label: '静心修炼中', note: '已至当前境界终点' };
+      default:
+        return {
+          title: '凝神聚气 · 静心修炼', label: '静心修炼中',
+          note: guide.icon === 'guide' ? `持续吐纳 · ${guide.text}` : guide.text,
+        };
+    }
+  })();
+  const percent = Math.floor(gauge.ratio * 100);
+  const range = progress.perRoundRange;
+  const rateText = `${formatCultivationMicro(range.minMicro)}–${formatCultivationMicro(range.maxMicro)}`;
+
   return (
-    <div className="cultivation-scene">
-      <div className={`meditation-art ${artState}${figure.cutout ? ' is-cutout' : ''}`}>
-        <div
-          className="qi-ring"
-          role="img"
-          aria-label={`修为进度 ${Math.floor(gauge.ratio * 100)}%`}
-          style={{ '--qi-progress': gauge.ratio } as CSSProperties}
-        >
-          <span className="qi-ring-track" aria-hidden="true" />
-          <span className="qi-ring-fill" aria-hidden="true" />
-          <span className="qi-ring-flash" key={layerKey} aria-hidden="true" />
+    <>
+      <div className={`lv2-actor ${artState}${actor.cutout ? ' is-cutout' : ''}`} key={layerKey}>
+        <span className="lv2-actor-shadow" aria-hidden="true" />
+        {fx.includes('platform') && <img className="lv2-fx lv2-fx-platform" src={lobbyAsset('fx/cultivation_platform_foundation.webp')} alt="" />}
+        <img className="lv2-actor-img" src={actor.src} alt={`${realm.name}打坐图`} />
+        {fx.includes('glow') && <img className="lv2-fx lv2-fx-glow" src={lobbyAsset('fx/cultivation_jindan_glow.webp')} alt="" />}
+        {fx.includes('ring') && <img className="lv2-fx lv2-fx-ring" src={lobbyAsset('fx/cultivation_ring_qi.webp')} alt="" />}
+        {fx.length > 0 && [1, 2, 3].map((i) => <span key={i} className={`lv2-spark s${i}`} aria-hidden="true" />)}
+      </div>
+      <section className="lv2-action" aria-label="修炼操作" data-mode={mode}>
+        <div className="lv2-action-title">{action.title}</div>
+        <div className="lv2-prog-meta">
+          <span>修为进度</span>
+          <strong title={gauge.threshold === null ? undefined : `${exactCultivationMicro(gauge.balance.toString())} / ${exactCultivationMicro(gauge.threshold.toString())}`}>
+            {gauge.full ? '圆满' : `${percent}%`}
+          </strong>
         </div>
-        <img
-          src={figure.src}
-          alt={`${realm.name}打坐图`}
-          className="dark:brightness-90"
-        />
-        <div className="meditation-aura" aria-hidden="true" />
-        {[
-          { x: 32, y: 72 },
-          { x: 70, y: 67 },
-          { x: 24, y: 58 },
-          { x: 62, y: 79 },
-          { x: 77, y: 48 },
-          { x: 45, y: 83 },
-          { x: 55, y: 65 },
-        ].map((p, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className="spirit-particle"
-            style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${-i * 1.1}s` }}
-          />
-        ))}
-      </div>
-      <div className="scene-controls space-y-3">
-        <CultivationRoundBar player={player} />
-        {player.cultivationRulesVersion === 2 && progress?.index === 0 && !player.sect.currentSectId && (
-          <SealButton variant="jade" onClick={() => setActiveTab('sect')}>初入练气 · 前往选宗</SealButton>
-        )}
-        {player.realm.realmId === 'mortal' && untested && (
-          <SealButton
-            variant="jade"
-            className="w-full"
-            onClick={async () => {
-              const result = await settledLocalAction(testRoots());
-              setToast(result.message);
-              if (result.ok && !result.pending) floatText('灵根已明', 'gold');
-            }}
-          >
-            测灵根 · 窥探天机
-          </SealButton>
-        )}
-
-        {!untested && !status.ready && <div className="breakthrough-wait">
-          <SealButton variant="jade" className="w-full" disabled>突破</SealButton>
-          <small>{!status.ready && status.reason === 'terminal_realm' ? '已至当前境界终点' : status.reason === 'tribulation_weakness' ? `虚弱调息中 · ${Math.ceil((plan?.weaknessRemainingMs ?? 0) / 1000)}秒` : breakthroughCost !== null ? `修为不足突破 · 需 ${formatCultivationMicro(breakthroughCost)} 修为` : '修为不足突破'}</small>
-        </div>}
-        {status.ready &&
-          status.kind === 'mid-stage' &&
-          !untested && (
-            <SealButton
-              variant="jade"
-              className="w-full"
-              onClick={async () => {
-                const result = await settledLocalAction(midBreakthrough());
-                if (!result.ok || result.pending) setToast(result.message);
-              }}
-            >
-              {tutorial?.label ?? `破境 · ${realm.periodNames[player.realm.periodIndex]} → ${realm.periodNames[player.realm.periodIndex + 1]}`}
-            </SealButton>
-          )}
-
-        {status.ready && status.kind === 'realm-instant' &&
-          !untested && (
-          <SealButton
-            variant="jade"
-            className="w-full"
-            onClick={async () => {
-              const result = await settledLocalAction(realmBreakthrough());
-              if (!result.ok || result.pending) setToast(result.message);
-            }}
-          >
-            {tutorial?.label ?? '引气入体 · 拜入修行'}
-          </SealButton>
-        )}
-
-        {!untested && status.ready && status.kind === 'realm-tribulation' && (
-          <SealButton
-            variant="cinnabar"
-            className="w-full"
-            onClick={() => {
-              submitted.current = false;
-              setShowTribulation(true);
-            }}
-          >
-            {plan ? `${plan.thunderCount}道天雷 · ${plan.gate === "layer" ? "晋层" : plan.gate === "period" ? "破境" : "渡劫"}` : <>渡劫 · <RealmLabel realmId={realm.id} /> → {targetRealmId && <RealmLabel realmId={targetRealmId} />}</>}
-          </SealButton>
-        )}
-      </div>
+        <div className="lv2-progress" role="progressbar" aria-label="修为进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={gauge.full ? 100 : percent}>
+          <span style={{ '--lv2-progress': gauge.full ? 1 : gauge.ratio } as CSSProperties} />
+        </div>
+        <div className="lv2-rate">
+          修炼效率 <b title="每轮修为">{rateText}</b>
+          <InfoPopover label="修为来源详情">
+            <b>每轮修为来源</b>
+            {getCultivationRateSources(player).map(source => <span key={source.id}>
+              {source.name}：{BigInt(source.micro) >= 0n ? '+' : '−'}{formatCultivationMicro((BigInt(source.micro) < 0n ? -BigInt(source.micro) : BigInt(source.micro)).toString())}
+            </span>)}
+            <strong>每轮总计：{rateText}</strong>
+          </InfoPopover>
+        </div>
+        <button
+          type="button"
+          className="lv2-primary"
+          data-variant={mode === 'tribulation' ? 'cinnabar' : 'jade'}
+          disabled={!action.onClick || busy}
+          aria-busy={busy || undefined}
+          onClick={action.onClick}
+        >
+          {action.label}
+        </button>
+        <div className="lv2-action-note">{action.note}</div>
+      </section>
 
       {/* 渡劫弹窗：基础成功率 + 历劫保底 + 破境丹 */}
       <ScrollModal
@@ -222,6 +221,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
         onClose={() => setShowTribulation(false)}
       >
         <div className="tribulation-invitation">
+          <img className="tribulation-invitation-art" src={lobbyAsset('tribulation/tribulation_entry_scene.webp')} alt="" />
           <p className="tribulation-invitation-route">{formatRealmNode(player.realm)}{plan && <> → {formatRealmNode(plan.target)}</>}</p>
           <p className="tribulation-invitation-caption">{plan?.thunderCount ?? 9} 道天雷 · 叩问天关</p>
           <div className="tribulation-chance"><span>突破成功率</span><strong>{fmtPercent(previewRate)}</strong></div>
@@ -242,7 +242,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
           {toast}
         </div>
       )}
-    </div>
+    </>
   );
 }
 

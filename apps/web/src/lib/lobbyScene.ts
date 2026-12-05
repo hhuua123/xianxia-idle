@@ -1,50 +1,56 @@
-/** 大厅场景：时段、入口物件与境界人物。全部为展示推导，不参与结算。 */
-import { INITIAL, getRealmConfig, realmMeets, type PlayerState, type RealmId } from '@xianxia/shared';
+/** 大厅场景：底图、入口地标与中央人物。全部为展示推导，不参与结算。 */
+import { getRealmConfig, realmMeets, type PlayerState, type RealmId } from '@xianxia/shared';
 import scene from './lobby_scene.json';
 
-export type ScenePhase = 'dawn' | 'day' | 'dusk' | 'night';
+export type LobbyBackdrop = 'day' | 'night';
+export type RealmFx = 'ring' | 'platform' | 'glow';
 export interface PropPlacement {
   x: number;
   y: number;
   w: number;
 }
 export interface LobbyProp {
-  id: 'gate' | 'manual' | 'cave' | 'map';
+  id: 'sect' | 'cave' | 'map' | 'gongfa';
   tab: 'sect' | 'skills' | 'cave' | 'map';
   name: string;
+  desc: string;
   /** 为空表示始终开放；解锁节点由总策划定稿后写入此处。 */
   unlockRealm: RealmId | null;
+  /** 桌面横屏与手机竖屏的锚点（中心点，占画面比例）。 */
   landscape: PropPlacement;
   portrait: PropPlacement;
 }
 
 export const LOBBY_SCENE = scene as {
-  phaseCycleYears: number;
-  phases: { id: Exclude<ScenePhase, 'night'>; until: number }[];
-  darkPhase: ScenePhase;
-  cutouts: string[];
+  assetBase: string;
+  backdrops: Record<LobbyBackdrop, string>;
+  actor: { default: string; cutouts: Record<string, string> };
+  realmFx: Record<string, RealmFx[]>;
   props: LobbyProp[];
 };
 
-/**
- * 场景时段：深色主题固定为夜；浅色主题按仙途年岁在昼、暮、晨之间循环（开局为昼）。
- * 一个循环 = phaseCycleYears 游戏年（默认一季，约现实 30 分钟）。
- */
-export function scenePhase(age: number, dark: boolean, startAge: number = INITIAL.startAge): ScenePhase {
-  if (dark) return LOBBY_SCENE.darkPhase;
-  const elapsed = Number.isFinite(age) ? Math.max(0, age - startAge) : 0;
-  const cycle = LOBBY_SCENE.phaseCycleYears;
-  const t = cycle > 0 ? (elapsed / cycle) % 1 : 0.5;
-  return (LOBBY_SCENE.phases.find((p) => t < p.until) ?? LOBBY_SCENE.phases.at(-1)!).id;
+export const lobbyAsset = (path: string) =>
+  path.startsWith('/') ? path : `${LOBBY_SCENE.assetBase}/${path}`;
+
+/** 昼夜只跟随深浅主题：夜间是同构调色底图，不影响修炼。 */
+export function lobbyBackdrop(dark: boolean): LobbyBackdrop {
+  return dark ? 'night' : 'day';
 }
 
-/** 有透明抠图的境界站在场景平台上；其余境界暂用完整插画。 */
-export function realmFigure(realmId: string) {
-  const cutout = LOBBY_SCENE.cutouts.includes(realmId);
-  return {
-    cutout,
-    src: cutout ? `/assets/realm/cutout/realm_${realmId}.webp` : `/assets/realm/realm_${realmId}.webp`,
-  };
+/**
+ * 中央打坐人物：有境界专属透明抠图时用抠图（画幅留白较多，需放大对齐），
+ * 其余境界统一用大厅透明人物，不把带背景的境界插画叠在场景上。
+ */
+export function realmActor(realmId: string) {
+  const cutout = LOBBY_SCENE.actor.cutouts[realmId];
+  return cutout
+    ? { src: cutout, cutout: true as const }
+    : { src: lobbyAsset(LOBBY_SCENE.actor.default), cutout: false as const };
+}
+
+/** 境界灵气特效：未配置的境界不加额外特效。 */
+export function realmFx(realmId: string): RealmFx[] {
+  return LOBBY_SCENE.realmFx[realmId] ?? [];
 }
 
 export function propState(player: PlayerState, prop: LobbyProp) {

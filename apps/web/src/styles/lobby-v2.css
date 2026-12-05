@@ -1,0 +1,1018 @@
+/*
+ * 大厅 V2 · 一轴两翼 / 云山问道
+ * 以 1920×1200 为逻辑画布：--u = 1 个逻辑像素，按容器等比缩放（16:9 时背景 cover，人物等比）。
+ * 层级：背景 → 天象 → 云雾 → 人物/道台 → 灵气 → 地标 → HUD → 主操作 → 日志 → 弹窗。
+ */
+.lobby-v2 {
+  --lv2-paper: #f5f2eb;
+  --lv2-fg: #29342e;
+  --lv2-muted: #645f56;
+  --lv2-rule: rgb(130 119 93 / 0.27);
+  --lv2-bar: rgb(249 246 237 / 0.89);
+  --lv2-accent: #2e7d6b;
+  --lv2-gold: #b58938;
+  --lv2-cinnabar: #b83b32;
+  --lv2-wash: 245 242 235;
+  --lv2-serif: 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC', STSong, serif;
+  --lv2-sans: 'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  position: relative;
+  height: 100svh;
+  /* clip 而非 hidden：容器不可被焦点或 scrollIntoView 卷动 */
+  overflow: clip;
+  isolation: isolate;
+  container: lobby / size;
+  background: var(--lv2-paper);
+  color: var(--lv2-fg);
+  font-family: var(--lv2-sans);
+}
+.lobby-v2[data-night] {
+  --lv2-paper: #16181a;
+  --lv2-fg: #f3efe3;
+  --lv2-muted: #d7d6cf;
+  --lv2-rule: rgb(215 213 191 / 0.22);
+  --lv2-bar: rgb(27 35 43 / 0.87);
+  --lv2-accent: #a7d3bd;
+  --lv2-gold: #d4a853;
+  --lv2-cinnabar: #d6554b;
+  --lv2-wash: 23 34 42;
+}
+.lobby-shell[data-save-notice] .lobby-v2 {
+  height: auto;
+  flex: 1;
+  min-height: 520px;
+}
+.lv2-stage {
+  --u: calc(min(100cqw, 160cqh) / 1920);
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  font-size: calc(19 * var(--u));
+}
+.lv2-stage img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lv2-stage button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.lv2-stage button:disabled {
+  cursor: default;
+}
+.lv2-stage button:focus-visible {
+  outline: 2px solid var(--lv2-accent);
+  outline-offset: 5px;
+}
+
+/* ---------- 场景 ---------- */
+.lv2-scene,
+.lv2-scene > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lv2-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: opacity 0.8s;
+}
+.lv2-bg.is-night {
+  opacity: 0;
+}
+.lobby-v2[data-night] .lv2-bg.is-night {
+  opacity: 1;
+}
+.lv2-shade {
+  background: linear-gradient(180deg, rgb(245 242 235 / 0.32), transparent 27%, transparent 70%, rgb(245 242 235 / 0.18));
+}
+.lobby-v2[data-night] .lv2-shade {
+  background: linear-gradient(180deg, rgb(17 27 35 / 0.3), transparent 40%, rgb(17 27 35 / 0.16));
+}
+.lv2-cloud {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.67;
+}
+.lobby-v2[data-night] .lv2-cloud {
+  opacity: 0.37;
+}
+.lv2-scene > .lv2-mist {
+  inset: auto;
+  width: 48%;
+  left: 29%;
+  top: 45%;
+  opacity: 0.33;
+  animation: lv2-mist 24s ease-in-out infinite alternate;
+}
+.lobby-v2[data-night] .lv2-mist {
+  opacity: 0.12;
+}
+
+/* ---------- 上方天时 HUD ---------- */
+.lv2-topbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 20;
+  height: calc(66 * var(--u));
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(34 * var(--u));
+  background: var(--lv2-bar);
+  border-bottom: 1px solid var(--lv2-rule);
+  color: var(--lv2-fg);
+}
+.lv2-time {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-size: max(12px, calc(17 * var(--u)));
+  color: var(--lv2-muted);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.lv2-sync {
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  min-width: 5px;
+  min-height: 5px;
+  border-radius: 50%;
+  background: var(--lv2-gold);
+}
+.lv2-sync.is-online {
+  background: var(--lv2-accent);
+}
+.lv2-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font: 600 max(18px, calc(29 * var(--u))) / 1 var(--lv2-serif);
+  letter-spacing: 0.29em;
+  white-space: nowrap;
+}
+.lv2-resources {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  font-size: max(12px, calc(16 * var(--u)));
+  white-space: nowrap;
+}
+.lv2-resource-list {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lv2-resource {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+}
+.lv2-resource img {
+  width: max(17px, calc(26 * var(--u)));
+  height: max(17px, calc(26 * var(--u)));
+  object-fit: contain;
+}
+.lv2-resource strong {
+  font-size: max(13px, calc(20 * var(--u)));
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+/* 天象：沿用天地天象弹窗，外观收成一行细字 */
+.lv2-weather {
+  border-left: 1px solid var(--lv2-rule);
+  padding-left: calc(18 * var(--u));
+}
+.lv2-weather .seal-button,
+.lv2-topbar .lobby-settings.seal-button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--lv2-muted);
+}
+.lv2-weather .seal-button::before,
+.lv2-weather .seal-button::after,
+.lv2-topbar .lobby-settings.seal-button::before,
+.lv2-topbar .lobby-settings.seal-button::after {
+  display: none;
+}
+.lv2-weather .seal-badge {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 400 max(12px, calc(16 * var(--u))) / 1.4 var(--lv2-sans);
+  letter-spacing: 0.04em;
+}
+.lv2-weather .seal-button:hover .seal-badge {
+  color: var(--lv2-accent);
+}
+.lv2-topbar .lobby-settings.seal-button {
+  width: max(32px, calc(40 * var(--u)));
+  height: max(32px, calc(40 * var(--u)));
+  display: grid;
+  place-items: center;
+  color: var(--lv2-fg);
+}
+.lv2-topbar .lobby-settings svg {
+  width: max(20px, calc(26 * var(--u)));
+  height: max(20px, calc(26 * var(--u)));
+}
+
+/* ---------- 左侧命笺 ---------- */
+.lv2-ledger {
+  position: absolute;
+  left: 3.1%;
+  top: 11.3%;
+  width: 19%;
+  z-index: 10;
+  padding: calc(15 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)) 0;
+  background: linear-gradient(90deg, rgb(var(--lv2-wash) / 0.68), rgb(var(--lv2-wash) / 0.4) 72%, transparent);
+  color: var(--lv2-fg);
+}
+.lv2-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  color: var(--lv2-muted);
+  font: 500 calc(16 * var(--u)) / 1.5 var(--lv2-serif);
+  letter-spacing: 0.16em;
+}
+.lv2-eyebrow::before {
+  content: '';
+  width: calc(17 * var(--u));
+  height: 1px;
+  background: var(--lv2-gold);
+}
+.lv2-identity {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin: calc(10 * var(--u)) 0 calc(4 * var(--u));
+  white-space: nowrap;
+}
+.lv2-identity h2 {
+  margin: 0;
+  font: 600 calc(34 * var(--u)) / 1.4 var(--lv2-serif);
+  letter-spacing: 0.05em;
+}
+.lv2-identity h2:focus {
+  outline: none;
+}
+.lv2-identity h2:focus-visible {
+  outline: 2px solid var(--lv2-accent);
+}
+.lv2-title-seal {
+  border: 1px solid rgb(181 137 56 / 0.58);
+  color: #92703a;
+  background: rgb(245 242 235 / 0.72);
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
+  font: 400 calc(14 * var(--u)) / 1 var(--lv2-serif) !important;
+  clip-path: polygon(6% 0, 94% 0, 100% 18%, 100% 82%, 94% 100%, 6% 100%, 0 82%, 0 18%);
+}
+.lv2-stage .lv2-title-seal {
+  color: #92703a;
+}
+.lv2-title-seal:hover {
+  background: rgb(250 244 228 / 0.95);
+}
+.lobby-v2[data-night] .lv2-title-seal {
+  color: #f0d8a3;
+  background: #354039;
+}
+.lv2-sectline {
+  font-size: calc(18 * var(--u));
+  color: var(--lv2-muted);
+}
+.lv2-divider {
+  width: 90%;
+  height: calc(18 * var(--u));
+  object-fit: fill;
+  margin: calc(18 * var(--u)) 0 calc(14 * var(--u));
+  opacity: 0.85;
+}
+.lv2-realm-label,
+.lv2-stat-label {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  color: var(--lv2-muted);
+  font: 400 calc(16 * var(--u)) / 1.4 var(--lv2-serif);
+}
+.lv2-realm-label img,
+.lv2-stat-label img {
+  width: calc(25 * var(--u));
+  height: calc(25 * var(--u));
+  object-fit: contain;
+}
+.lv2-realm {
+  margin: calc(6 * var(--u)) 0 calc(19 * var(--u));
+  font: 600 calc(31 * var(--u)) / 1.55 var(--lv2-serif);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.lv2-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  width: 90%;
+  border-top: 1px solid var(--lv2-rule);
+  padding: calc(14 * var(--u)) 0;
+}
+.lv2-stat-row strong {
+  font-size: calc(24 * var(--u));
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lv2-stat-row strong small {
+  font-size: 0.72em;
+  font-weight: 400;
+}
+.lv2-stat-row.is-warning strong {
+  color: var(--lv2-cinnabar);
+}
+.lv2-stat-label .game-info-trigger {
+  width: max(18px, calc(22 * var(--u)));
+  height: max(18px, calc(22 * var(--u)));
+  opacity: 0.7;
+}
+.lv2-stat-label .game-info-trigger img {
+  width: 100%;
+  height: 100%;
+}
+.lv2-encounter .encounter-beacon {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  margin-top: calc(6 * var(--u));
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  min-height: 32px;
+  border: 1px solid rgb(181 137 56 / 0.5);
+  background: rgb(var(--lv2-wash) / 0.7);
+  color: var(--lv2-fg);
+  font: 500 max(12px, calc(16 * var(--u))) / 1.3 var(--lv2-serif);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.lv2-encounter .encounter-beacon svg {
+  width: max(14px, calc(20 * var(--u)));
+  height: max(14px, calc(20 * var(--u)));
+}
+.lv2-encounter .encounter-beacon:disabled {
+  display: none;
+}
+
+/* ---------- 中央修炼轴 ---------- */
+.lv2-actor {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  z-index: 2;
+  width: min(30.8%, calc(600 * var(--u)));
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.lv2-actor > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lv2-actor-img {
+  z-index: 2;
+  filter: drop-shadow(0 calc(7 * var(--u)) calc(8 * var(--u)) rgb(74 66 48 / 0.14));
+}
+/* 境界抠图画幅留白多：放大到与大厅人物同一足底与身高 */
+.lv2-actor.is-cutout .lv2-actor-img {
+  transform: scale(1.8);
+  transform-origin: 47.5% 72.5%;
+}
+.lv2-actor-shadow {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  bottom: 5%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(67 63 48 / 0.21), transparent 70%);
+  filter: blur(5px);
+}
+.lobby-v2[data-night] .lv2-actor-img {
+  filter: brightness(0.86) saturate(0.78) drop-shadow(0 0 12px rgb(178 218 185 / 0.15));
+}
+.lv2-actor.is-injured .lv2-actor-img {
+  filter: saturate(0.6) brightness(0.96) drop-shadow(0 calc(7 * var(--u)) calc(8 * var(--u)) rgb(74 66 48 / 0.14));
+}
+.lv2-actor.is-decaying .lv2-actor-img {
+  filter: grayscale(0.45) sepia(0.15);
+}
+/* 筑基道台位于人物后方，与足底对齐 */
+.lv2-actor > .lv2-fx-platform {
+  z-index: 1;
+  top: 18%;
+  opacity: 0.85;
+}
+.lv2-actor > .lv2-fx-glow {
+  z-index: 3;
+  top: 8%;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  animation: lv2-breathe 4s ease-in-out infinite;
+}
+.lv2-actor > .lv2-fx-ring {
+  z-index: 3;
+  width: 109%;
+  height: 109%;
+  left: -4.5%;
+  top: -3%;
+  opacity: 0.7;
+  mix-blend-mode: multiply;
+  animation: lv2-breathe 4s ease-in-out infinite;
+}
+.lobby-v2[data-night] .lv2-fx-ring,
+.lobby-v2[data-night] .lv2-fx-glow {
+  mix-blend-mode: screen;
+  opacity: 0.87;
+}
+.lobby-v2:is([data-mode='ready'], [data-mode='tribulation']) .lv2-fx-ring {
+  filter: sepia(0.18) hue-rotate(346deg) saturate(1.2);
+  opacity: 0.95;
+}
+.lv2-actor.is-injured .lv2-fx-ring,
+.lv2-actor.is-decaying .lv2-fx-ring {
+  filter: grayscale(0.6);
+  opacity: 0.4;
+}
+.lv2-spark {
+  position: absolute;
+  z-index: 3;
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 50%;
+  background: #91bba5;
+  box-shadow: 0 0 8px #c0dfbe;
+  opacity: 0.5;
+  animation: lv2-rise 7s ease-in-out infinite;
+}
+.lv2-spark.s1 { left: 24%; top: 54%; }
+.lv2-spark.s2 { left: 78%; top: 41%; animation-delay: -2s; }
+.lv2-spark.s3 { left: 70%; top: 68%; animation-delay: -4s; }
+
+/* ---------- 四处场景地标 ---------- */
+.lv2-landmarks {
+  display: contents;
+}
+.lv2-landmark {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  color: var(--lv2-fg);
+  text-align: center;
+  isolation: isolate;
+}
+.lv2-landmark > img:first-child {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgb(67 63 48 / 0.13));
+  transition: transform 0.2s, filter 0.2s;
+}
+.lv2-landmark-veil {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.lv2-landmark-label {
+  position: relative;
+  padding: calc(4 * var(--u)) calc(18 * var(--u)) calc(7 * var(--u));
+  background: radial-gradient(ellipse, rgb(250 247 238 / 0.92), rgb(250 247 238 / 0.45) 58%, transparent 78%);
+  font: 600 calc(26 * var(--u)) / 1.3 var(--lv2-serif);
+  letter-spacing: 0.17em;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.lv2-landmark-label::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lv2-gold), transparent);
+}
+.lv2-landmark-desc {
+  margin-top: calc(6 * var(--u));
+  padding: 2px 12px;
+  background: radial-gradient(ellipse, rgb(249 246 238 / 0.78), transparent 76%);
+  color: var(--lv2-muted);
+  font-size: calc(15 * var(--u));
+}
+.lv2-landmark.is-sect { left: 27%; top: 39.5%; width: 15.1%; }
+.lv2-landmark.is-cave { left: 20.8%; top: 65.2%; width: 16.2%; }
+.lv2-landmark.is-map { left: 75%; top: 39.5%; width: 15.1%; }
+.lv2-landmark.is-gongfa { left: 78%; top: 65.2%; width: 15.6%; }
+.lv2-landmark:is(.is-sect, .is-map) .lv2-landmark-label { margin-top: calc(-65 * var(--u)); }
+.lv2-landmark:is(.is-cave, .is-gongfa) .lv2-landmark-label { margin-top: calc(-42 * var(--u)); }
+.lv2-landmark:not(:disabled):is(:hover, :focus-visible) > img:first-child {
+  transform: translateY(calc(-5 * var(--u)));
+  filter: brightness(1.07) saturate(1.04) drop-shadow(0 5px 8px rgb(62 92 70 / 0.2));
+}
+.lv2-landmark:not(:disabled):is(:hover, :focus-visible) .lv2-landmark-label {
+  color: var(--lv2-accent);
+}
+.lv2-landmark.is-locked > img:first-child {
+  filter: grayscale(0.7) opacity(0.7);
+}
+.lv2-landmark.is-locked .lv2-landmark-label {
+  color: var(--lv2-muted);
+}
+.lobby-v2[data-night] .lv2-landmark > img:first-child {
+  filter: brightness(0.84) saturate(0.75) drop-shadow(0 0 8px rgb(198 199 148 / 0.12));
+}
+.lobby-v2[data-night] :is(.lv2-landmark-label, .lv2-landmark-desc) {
+  background: radial-gradient(ellipse, rgb(27 42 51 / 0.9), rgb(27 42 51 / 0.52) 54%, transparent 80%);
+}
+
+/* ---------- 右侧随身玉简 ---------- */
+.lv2-quick {
+  position: absolute;
+  right: 2.1%;
+  top: 21.3%;
+  width: 6.5%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  color: var(--lv2-fg);
+}
+.lv2-quick-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(2 * var(--u));
+  width: 100%;
+  min-height: max(44px, calc(86 * var(--u)));
+  padding: calc(6 * var(--u)) 0 calc(8 * var(--u));
+  border: 0;
+  background: transparent;
+}
+.lv2-slip {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: calc(61 * var(--u));
+  height: calc(61 * var(--u));
+  background: rgb(246 244 233 / 0.82);
+  clip-path: polygon(23% 0, 77% 0, 100% 23%, 100% 77%, 77% 100%, 23% 100%, 0 77%, 0 23%);
+  transition: background 0.2s;
+}
+.lv2-slip::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: linear-gradient(135deg, rgb(255 254 247 / 0.8), rgb(210 220 205 / 0.36));
+  clip-path: inherit;
+}
+.lv2-slip img {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  object-fit: contain;
+}
+.lv2-quick-label {
+  padding: 0 6px;
+  background: radial-gradient(ellipse, rgb(249 246 238 / 0.7), transparent 85%);
+  font: 500 calc(18 * var(--u)) / 1.4 var(--lv2-serif);
+  letter-spacing: 0.13em;
+  transition: color 0.2s;
+}
+.lv2-quick-item:is(:hover, :focus-visible) .lv2-slip {
+  background: #d9e6d7;
+}
+.lv2-quick-item:is(:hover, :focus-visible) .lv2-quick-label {
+  color: var(--lv2-accent);
+}
+.lobby-v2[data-night] .lv2-slip {
+  background: rgb(213 224 203 / 0.84);
+}
+.lobby-v2[data-night] .lv2-quick-label {
+  background: radial-gradient(ellipse, rgb(22 35 44 / 0.76), transparent 85%);
+}
+
+/* ---------- 底部修炼操作 ---------- */
+.lv2-action {
+  position: absolute;
+  left: 50%;
+  bottom: 8.5%;
+  z-index: 12;
+  width: 35%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(13 * var(--u)) calc(24 * var(--u)) calc(3 * var(--u));
+  background: radial-gradient(ellipse at center, rgb(248 244 231 / 0.92), rgb(248 244 231 / 0.72) 48%, transparent 78%);
+  color: var(--lv2-fg);
+  text-align: center;
+}
+.lobby-v2[data-night] .lv2-action {
+  background: radial-gradient(ellipse at center, rgb(23 36 44 / 0.9), rgb(23 36 44 / 0.64) 48%, transparent 79%);
+}
+.lv2-action-title {
+  font: 600 calc(28 * var(--u)) / 1.5 var(--lv2-serif);
+  letter-spacing: 0.12em;
+  color: var(--lv2-accent);
+}
+.lv2-action:is([data-mode='ready'], [data-mode='tribulation']) .lv2-action-title {
+  color: #936c2d;
+}
+.lobby-v2[data-night] .lv2-action:is([data-mode='ready'], [data-mode='tribulation']) .lv2-action-title {
+  color: #f0d29a;
+}
+.lv2-action[data-mode='weak'] .lv2-action-title {
+  color: var(--lv2-cinnabar);
+}
+.lv2-prog-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 88%;
+  margin-top: calc(12 * var(--u));
+  font-size: calc(16 * var(--u));
+  color: var(--lv2-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lv2-prog-meta strong {
+  font-weight: 600;
+  color: var(--lv2-fg);
+}
+.lv2-progress {
+  width: 88%;
+  height: calc(10 * var(--u));
+  min-height: 6px;
+  margin: calc(6 * var(--u)) 0 calc(10 * var(--u));
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(108 113 93 / 0.2);
+  background: rgb(103 111 93 / 0.19);
+  box-shadow: inset 0 1px 3px rgb(69 70 53 / 0.1);
+}
+.lv2-progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  transform: scaleX(var(--lv2-progress, 0));
+  transform-origin: left center;
+  background: linear-gradient(90deg, #589887, #2e7d6b);
+  transition: transform 0.4s, background 0.3s;
+}
+.lv2-action:is([data-mode='ready'], [data-mode='tribulation']) .lv2-progress > span,
+.lv2-actor.is-full ~ .lv2-action .lv2-progress > span {
+  background: linear-gradient(90deg, #b58938, #dbbe78);
+}
+.lv2-rate {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: calc(16 * var(--u));
+  color: var(--lv2-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lv2-rate b {
+  font-weight: 600;
+  color: var(--lv2-fg);
+}
+.lv2-rate .game-info-trigger {
+  width: max(18px, calc(22 * var(--u)));
+  height: max(18px, calc(22 * var(--u)));
+  opacity: 0.7;
+}
+.lv2-rate .game-info-trigger img {
+  width: 100%;
+  height: 100%;
+}
+.lv2-primary {
+  min-width: calc(330 * var(--u));
+  height: calc(70 * var(--u));
+  min-height: 44px;
+  margin-top: calc(13 * var(--u));
+  padding: 0 calc(36 * var(--u));
+  border: 0;
+  background: transparent url('/assets/lobby_v2/panels/seal_breakthrough.png') center / 100% 100% no-repeat;
+  font: 600 calc(27 * var(--u)) / 1 var(--lv2-serif) !important;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 4px rgb(82 65 44 / 0.17));
+  transition: filter 0.2s, transform 0.2s;
+}
+.lv2-stage .lv2-primary {
+  color: #fff9ea;
+}
+.lv2-primary[data-variant='cinnabar'] {
+  background-image: url('/assets/lobby_v2/panels/tribulation_button_bg.png');
+}
+.lv2-primary:not(:disabled):hover {
+  filter: brightness(1.1) drop-shadow(0 4px 7px rgb(82 65 44 / 0.2));
+  transform: translateY(-2px);
+}
+.lv2-primary:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+.lv2-primary:disabled {
+  opacity: 0.78;
+  filter: none;
+}
+.lv2-action-note {
+  min-height: calc(24 * var(--u));
+  margin-top: calc(6 * var(--u));
+  font-size: calc(16 * var(--u));
+  color: var(--lv2-muted);
+}
+.lv2-action[data-mode='weak'] .lv2-action-note {
+  color: var(--lv2-cinnabar);
+}
+.lv2-action > .game-notice,
+.lobby-v2 .game-notice {
+  z-index: 45;
+}
+
+/* ---------- 最底修行见闻 ---------- */
+.lv2-log {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: calc(53 * var(--u));
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: calc(13 * var(--u));
+  padding: 0 calc(34 * var(--u));
+  background: var(--lv2-bar);
+  border-top: 1px solid var(--lv2-rule);
+  color: var(--lv2-muted);
+  font-size: max(12px, calc(16 * var(--u)));
+}
+.lv2-log-dot {
+  flex: none;
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  min-width: 5px;
+  min-height: 5px;
+  border-radius: 50%;
+  background: var(--lv2-accent);
+}
+.lv2-log-name {
+  flex: none;
+  font: 600 max(12px, calc(18 * var(--u))) / 1 var(--lv2-serif);
+  color: var(--lv2-fg);
+  letter-spacing: 0.08em;
+}
+.lv2-log-entry {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lv2-log-entry.is-event {
+  color: var(--lv2-accent);
+}
+.lv2-log-entry.is-warning {
+  color: var(--lv2-cinnabar);
+}
+.lv2-log-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1em;
+  min-height: 32px;
+  padding: 0 calc(10 * var(--u));
+  border: 0;
+  background: none;
+  font-size: max(12px, calc(17 * var(--u)));
+}
+.lv2-log-toggle:hover {
+  color: var(--lv2-accent);
+}
+.lv2-log-drawer {
+  position: absolute;
+  right: 2%;
+  bottom: max(32px, calc(53 * var(--u)));
+  z-index: 30;
+  width: min(500px, 90%);
+  max-height: 50%;
+  overflow: auto;
+  padding: 24px;
+  background: #f7f3e9;
+  color: #29342e;
+  border: 1px solid #c6b99c;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.13);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.lv2-log-drawer[hidden] {
+  display: none;
+}
+.lv2-log-drawer h3 {
+  margin: 0 0 14px;
+  font: 600 21px var(--lv2-serif);
+}
+.lv2-log-drawer ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lv2-log-drawer li + li {
+  margin-top: 10px;
+}
+.lv2-log-drawer li.is-event {
+  color: #205e4f;
+}
+.lv2-log-drawer li.is-warning {
+  color: #b83b32;
+}
+.lobby-v2[data-night] .lv2-log-drawer {
+  background: #1d262c;
+  color: #e8e4dc;
+  border-color: #3a4549;
+}
+.lobby-v2[data-night] .lv2-log-drawer li.is-event {
+  color: #9edbc1;
+}
+
+/* ---------- 渡劫准备：入场插图 ---------- */
+.tribulation-invitation-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1024 / 640;
+  max-height: min(150px, 18svh);
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+/* ---------- 动画 ---------- */
+@keyframes lv2-breathe {
+  0%, 100% { opacity: 0.58; transform: scale(0.985); }
+  50% { opacity: 0.87; transform: scale(1.015); }
+}
+@keyframes lv2-mist {
+  from { transform: translateX(-2%); }
+  to { transform: translateX(2%); }
+}
+@keyframes lv2-rise {
+  0%, 100% { opacity: 0.18; transform: translateY(8px); }
+  50% { opacity: 0.75; transform: translateY(-11px); }
+}
+
+/* 矮宽窗口（16:9 小屏）：整体略上移，给底部操作留空 */
+@container lobby (max-height: 660px) and (min-aspect-ratio: 4/3) {
+  .lv2-quick { gap: 0; }
+  .lv2-action { bottom: 8%; }
+  .lv2-actor { top: 22%; }
+  .lv2-ledger { top: 11%; }
+}
+
+/* ---------- 竖屏 / 手机 ---------- */
+@container lobby (max-width: 900px) and (max-aspect-ratio: 4/3) {
+  .lv2-stage { font-size: 15px; }
+  .lv2-topbar { height: 49px; padding: 0 13px; }
+  .lv2-time { font-size: 10px; letter-spacing: 0; gap: 6px; }
+  .lv2-title { font-size: 18px; letter-spacing: 0.14em; }
+  .lv2-resources, .lv2-resource-list { gap: 8px; font-size: 12px; }
+  .lv2-resource img { width: 17px; height: 17px; }
+  .lv2-resource strong { font-size: 12px; }
+  .lv2-resource-name, .lv2-weather { display: none; }
+  .lv2-resource:nth-child(n + 3) { display: none; }
+  .lv2-topbar .lobby-settings.seal-button { width: 32px; height: 32px; }
+  .lv2-topbar .lobby-settings svg { width: 20px; height: 20px; }
+
+  .lv2-ledger {
+    top: 7.2%;
+    left: 5%;
+    width: 90%;
+    padding: 0;
+    background: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .lv2-eyebrow { grid-column: 1; grid-row: 1; font-size: 11px; }
+  .lv2-identity { grid-column: 1; grid-row: 2; margin: 0; gap: 8px; }
+  .lv2-identity h2 { font-size: 23px; }
+  .lv2-title-seal { font-size: 11px !important; padding: 4px 7px; min-height: 0; }
+  .lv2-sectline { grid-column: 1; grid-row: 3; font-size: 12px; }
+  .lv2-ledger .lv2-divider { display: none; }
+  .lv2-realm-label { grid-column: 2; grid-row: 1; justify-content: flex-end; font-size: 11px; }
+  .lv2-realm-label img { width: 20px; height: 20px; }
+  .lv2-realm { grid-column: 2; grid-row: 2; margin: 0; font-size: 20px; text-align: right; }
+  .lv2-stat-row { grid-column: 2; justify-content: flex-end; width: 100%; padding: 0; gap: 6px; border: 0; }
+  .lv2-stat-row[data-stat='lifespan'] { grid-row: 3; }
+  .lv2-stat-row[data-stat='cultivation'] { grid-row: 4; }
+  .lv2-stat-label { font-size: 11px; gap: 4px; }
+  .lv2-stat-label > img { display: none; }
+  .lv2-stat-row strong { font-size: 14px; }
+  .lv2-encounter { grid-column: 1; grid-row: 4; }
+  .lv2-encounter .encounter-beacon { margin: 0; font-size: 12px; min-height: 28px; padding: 2px 8px; }
+
+  .lv2-actor { top: 28%; width: 66%; }
+  .lv2-landmark { width: 27% !important; }
+  .lv2-landmark.is-sect { left: 16%; top: 28%; }
+  .lv2-landmark.is-map { left: 84%; top: 28%; }
+  .lv2-landmark.is-cave { left: 16%; top: 52%; }
+  .lv2-landmark.is-gongfa { left: 84%; top: 52%; }
+  .lv2-landmark .lv2-landmark-label { margin-top: -18px !important; padding: 2px 10px; font-size: 17px; }
+  .lv2-landmark-desc { display: none; }
+
+  .lv2-quick {
+    top: auto;
+    bottom: 4.8%;
+    left: 4%;
+    right: 4%;
+    width: 92%;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .lv2-quick-item { flex: 1; min-height: 52px; padding: 4px 0; }
+  .lv2-slip { width: 39px; height: 39px; }
+  .lv2-slip img { width: 31px; height: 31px; }
+  .lv2-quick-label { font-size: 12px; }
+
+  .lv2-action { width: 84%; bottom: 16%; padding: 9px 8px 3px; }
+  .lv2-action-title { font-size: 20px; }
+  .lv2-prog-meta { margin-top: 5px; font-size: 12px; }
+  .lv2-progress { height: 7px; margin: 5px 0; }
+  .lv2-rate { font-size: 12px; }
+  .lv2-primary { min-width: 200px; height: 44px; margin-top: 8px; padding: 0 22px; font-size: 19px !important; letter-spacing: 0.1em; }
+  .lv2-action-note { min-height: 18px; margin-top: 3px; font-size: 11px; }
+
+  .lv2-log { height: 31px; min-height: 0; gap: 6px; padding: 0 10px; font-size: 10px; }
+  .lv2-log-name { font-size: 11px; }
+  .lv2-log-toggle { font-size: 11px; padding: 4px; gap: 6px; }
+  .lv2-log-drawer { bottom: 31px; }
+}
+
+/* 被动修为飘字：从人物头顶升起，不压在脸上 */
+.lobby-shell:has(.lobby-v2) .floating-text.is-meditation {
+  top: calc(19% + var(--float-lane, 0) * 32px);
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .lobby-shell:has(.lobby-v2) .floating-text.is-meditation {
+    top: calc(26% + var(--float-lane, 0) * 28px);
+  }
+}
+
+/* 窄屏（≤ 400px）：天时只留年月，游戏名收紧，避免与资源相撞 */
+@container lobby (max-width: 400px) and (max-aspect-ratio: 4/3) {
+  .lv2-time-prefix { display: none; }
+  .lv2-topbar { gap: 6px; }
+  .lv2-title { position: static; transform: none; flex: 1; min-width: 0; text-align: center; font-size: 16px; letter-spacing: 0.08em; }
+  .lv2-resources, .lv2-resource-list { gap: 6px; }
+  .lv2-resource { gap: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-v2 *,
+  .lobby-v2 *::before,
+  .lobby-v2 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

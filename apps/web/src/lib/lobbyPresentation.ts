@@ -141,3 +141,24 @@ export function pathGuide(player: PlayerState): PathGuide {
     tone: player.injury.active ? 'warning' : 'normal',
   };
 }
+
+/**
+ * 大厅底部唯一主操作的状态：只读共享引擎的突破判定，不另立规则。
+ * - untested：凡人未测灵根；sect：初入练气且未入宗门；
+ * - ready：可直接晋层/破境；tribulation：须渡劫；
+ * - weak：渡劫失败虚弱中；terminal：已至终点；normal：修为未满，照常修炼。
+ */
+export type LobbyActionMode = 'untested' | 'sect' | 'ready' | 'tribulation' | 'weak' | 'terminal' | 'normal';
+export function lobbyActionMode(player: PlayerState): LobbyActionMode {
+  if (!(player.qiV2?.rootTested ?? (player.spiritRoots.fateRemark !== ''))) {
+    if (player.realm.realmId === 'mortal') return 'untested';
+  }
+  const status = getBreakthroughStatus(player);
+  if (status.ready) return status.kind === 'realm-tribulation' ? 'tribulation' : 'ready';
+  if (player.cultivationRulesVersion === 2 && player.numericVersion === 3 &&
+      getCultivationProgress(player).index === 0 && !player.sect.currentSectId)
+    return 'sect';
+  if (status.reason === 'tribulation_weakness') return 'weak';
+  if (status.reason === 'terminal_realm') return 'terminal';
+  return 'normal';
+}

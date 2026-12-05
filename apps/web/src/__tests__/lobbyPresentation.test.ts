@@ -44,3 +44,15 @@ describe('首页数值', () => {
     expect(visibleLobbyResources(list).map((r) => r.id)).toEqual(['qi', 'fate']);
   });
 });
+
+describe('大厅主操作状态', () => {
+  it('凡人未测灵根时主操作是测灵根，测过之后照常修炼', async () => {
+    const { createInitialPlayerState } = await import('@xianxia/shared');
+    const { lobbyActionMode } = await import('../lib/lobbyPresentation');
+    const player = createInitialPlayerState();
+    expect(lobbyActionMode(player)).toBe('untested');
+    player.spiritRoots.fateRemark = '金骨天成';
+    if (player.qiV2) player.qiV2.rootTested = true;
+    expect(['normal', 'ready']).toContain(lobbyActionMode(player));
+  });
+});

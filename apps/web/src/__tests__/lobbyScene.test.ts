@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialPlayerState, INITIAL } from '@xianxia/shared';
-import { LOBBY_SCENE, propState, realmFigure, scenePhase } from '../lib/lobbyScene';
+import { createInitialPlayerState } from '@xianxia/shared';
+import { LOBBY_SCENE, lobbyBackdrop, propState, realmActor, realmFx } from '../lib/lobbyScene';
 
 describe('大厅场景', () => {
-  const at = (fraction: number) => INITIAL.startAge + LOBBY_SCENE.phaseCycleYears * fraction;
-
-  it('深色主题固定为夜；浅色按仙途年岁在昼、暮、晨之间循环，开局为昼', () => {
-    expect(scenePhase(at(0.3), true)).toBe('night');
-    expect(scenePhase(INITIAL.startAge, false)).toBe('day');
-    expect(scenePhase(at(0.65), false)).toBe('dusk');
-    expect(scenePhase(at(0.9), false)).toBe('dawn');
-    expect(scenePhase(at(1.1), false)).toBe('day');
-    expect(scenePhase(Number.NaN, false)).toBe('day');
+  it('昼夜只跟随深浅主题', () => {
+    expect(lobbyBackdrop(true)).toBe('night');
+    expect(lobbyBackdrop(false)).toBe('day');
   });
 
-  it('有抠图的境界用抠图，其余沿用完整插画', () => {
-    expect(realmFigure('mortal')).toEqual({ cutout: true, src: '/assets/realm/cutout/realm_mortal.webp' });
-    expect(realmFigure('qi')).toEqual({ cutout: false, src: '/assets/realm/realm_qi.webp' });
+  it('有境界抠图的用抠图，其余统一用大厅透明人物', () => {
+    expect(realmActor('body')).toEqual({ cutout: true, src: '/assets/realm/cutout/realm_body.webp' });
+    expect(realmActor('qi')).toEqual({ cutout: false, src: '/assets/lobby_v2/actors/actor_base.webp' });
+    expect(realmActor('mortal').cutout).toBe(false);
+  });
+
+  it('未配置的境界没有额外灵气特效', () => {
+    expect(realmFx('mortal')).toEqual([]);
+    expect(realmFx('qi')).toEqual(['ring']);
+    expect(realmFx('foundation')).toContain('platform');
   });
 
   it('入口默认全部开放；配置了境界门槛时按境界判断并给出提示', () => {
@@ -28,7 +29,8 @@ describe('大厅场景', () => {
     expect(propState(player, gated).locked).toBe(false);
   });
 
-  it('每个入口在横竖两种构图下都落在画面之内', () => {
+  it('四个入口固定为师门、洞府、地图、功法，横竖两种构图都落在画面之内', () => {
+    expect(LOBBY_SCENE.props.map((p) => p.tab).sort()).toEqual(['cave', 'map', 'sect', 'skills']);
     for (const prop of LOBBY_SCENE.props)
       for (const p of [prop.landscape, prop.portrait]) {
         expect(p.x - p.w / 2).toBeGreaterThanOrEqual(0);
