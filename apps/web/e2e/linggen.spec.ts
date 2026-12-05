@@ -97,7 +97,7 @@ for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[375,812]] as con
         await button(page,'查看聚灵阵 ›').click();
         await expect(button(page,'升级聚灵阵')).toBeDisabled();
         await expect(page.getByText('40 灵气',{exact:true})).toBeVisible();
-        await expect(page.getByText('40万',{exact:true})).toBeVisible();
+        await expect(page.getByText('400,000',{exact:true})).toBeVisible();
         await expect(page.getByText('还差 12 份',{exact:true})).toBeVisible();
       } else {
         await button(page,'查看共鸣详情 ›').click();
@@ -236,7 +236,7 @@ test('真实 Fastify：免费测定和非首项培养只在权威确认后进入
   release();
   const confirmed=await finish;
   expect(confirmed.status()).toBe(200);
-  expect(payloads).toEqual([{baseVersion:tested.version,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
+  expect(payloads).toEqual([{baseVersion:tested.version,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1,clientTribulationRulesVersion:1,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
   const server=await confirmed.json();
   expect(server.actionResults[1]).toMatchObject({element,stageBefore:0,stageAfter:1,qiCost:26});
   await expect(page.getByRole('heading',{name:'✓ 觉醒完成'})).toBeVisible();

@@ -97,7 +97,7 @@ export default function App() {
     <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>
       <div className="lobby-background" aria-hidden="true" />
       {/* 大厅自带天时 HUD；只有纳戒、道友这类通用子页沿用系统栏。 */}
-      <SystemBar hidden={tab !== 'bag' && tab !== 'friends'} />
+      <SystemBar hidden={tab !== 'bag' && tab !== 'friends'} lobbyActive={tab === 'cultivate'} />
       <p className="sr-only" role="status" aria-atomic="true" aria-label="本地角色恢复结果">{localRecovery}</p>
       {(message || problem) && <LocalSaveNotice message={message} problem={problem} onRecovery={setLocalRecovery} />}
       {tab === 'cultivate' ? (

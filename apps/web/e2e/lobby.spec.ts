@@ -1,53 +1,55 @@
 import { expect, test } from '@playwright/test';
-import { navigateTo } from './lobbyHelpers';
+import { navigateTo, toggleTheme } from './lobbyHelpers';
 for (const width of [375, 1280])
   for (const dark of [false, true]) {
-    test(`四象大厅与9个已开放入口、仙途纪年、设置收纳、称号和ESC ${width}px ${dark ? '夜' : '昼'}`, async ({
+    test(`云山大厅与9个已开放入口、仙途纪年、设置收纳、称号和ESC ${width}px ${dark ? '夜' : '昼'}`, async ({
       page,
     }, testInfo) => {
-      await page.setViewportSize({ width, height: width === 1280 ? 800 : 812 });
+      const height = width === 1280 ? 800 : 812;
+      await page.setViewportSize({ width, height });
       await page.goto('/');
-      if (dark) {
-        await page.getByRole('button', { name: '设置', exact: true }).click();
-        await page.getByRole('button', { name: '切换昼夜主题' }).click();
-        await page
-          .getByRole('dialog', { name: '系统设置' })
-          .getByRole('button', { name: '关闭', exact: true })
-          .click();
-      }
-      const header = page.locator('.lobby-system');
-      expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
+      if (dark) await toggleTheme(page);
+      const lobby = page.getByLabel('云山大厅');
+      await expect(lobby).toHaveAttribute('data-backdrop', dark ? 'night' : 'day');
+      // 顶栏：天时 · 游戏名 · 设置；新档无可显示资源，资源条不出现。
+      const topbar = (await page.locator('.lv2-topbar').boundingBox())!;
+      expect(topbar.height).toBeLessThanOrEqual(width === 1280 ? 44 : 49);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      await expect(page.locator('.lobby-stats-left .lobby-stat')).toHaveCount(3);
+      await expect(page.locator('.lv2-time')).toContainText(/第一年 · (孟|仲|季)春$/);
+      await expect(page.getByLabel(/^川国纪年 仙途 第一年 · (孟|仲|季)春$/)).toBeVisible();
+      await expect(page.getByRole('list', { name: '随身资源' })).toHaveCount(0);
       for (const stat of ['spiritStone', 'fate', 'reputation'])
         await expect(page.locator(`[data-stat=${stat}]`)).toHaveCount(0);
-      await expect(page.locator('[data-stat=lifespan] strong')).toHaveText('63 岁');
-      await expect(page.locator('.lobby-guide')).toHaveText('第一步：测灵根，窥探天机');
-      await expect(page.locator('.lobby-journal li').first()).toHaveText(/青石/);
-      await expect(page.getByRole('img', { name: /^修为进度 \d+%$/ })).toBeVisible();
-      await expect(page.locator('.lobby-calendar')).toHaveText(/^仙途 第一年 · (孟|仲|季)春$/);
-      await expect(page.locator('.lobby-system time')).toHaveCount(0);
-      await expect(page.locator('.lobby-prop')).toHaveCount(4);
-      // P2：全屏山水场景按主题取时段，四个入口是画中物件且完整落在视口内。
-      await expect(page.locator('.lobby-scene')).toHaveAttribute('data-phase', dark ? 'night' : 'day');
-      for (const prop of await page.locator('.lobby-prop').all()) {
-        const box = (await prop.boundingBox())!;
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.y).toBeGreaterThanOrEqual(44);
-        expect(box.x + box.width).toBeLessThanOrEqual(width);
-        expect(box.y + box.height).toBeLessThanOrEqual(width === 1280 ? 800 : 812);
-      }
+      // 命笺：境界、寿元、修为三行。
+      const ledger = page.getByRole('complementary', { name: '修士命笺' });
+      await expect(ledger.locator('[data-stat]')).toHaveCount(3);
+      await expect(ledger.locator('[data-stat=realm]')).toHaveText('凡人');
+      await expect(ledger.locator('[data-stat=lifespan] strong')).toHaveText('63 岁');
+      // 中轴：打坐图、修为进度与唯一主操作，最底一行修行见闻。
       await expect(page.getByRole('img', { name: '凡人打坐图' })).toHaveAttribute(
         'src',
-        '/assets/realm/cutout/realm_mortal.webp',
+        '/assets/lobby_v2/actors/actor_base.webp',
       );
-      await expect(page.locator('.lobby-token')).toHaveCount(5);
-      await expect(
-        page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '道友' }),
-      ).toHaveCount(0);
+      await expect(page.getByRole('img', { name: '凡人打坐图' })).toBeVisible();
+      const action = page.getByRole('region', { name: '修炼操作' });
+      await expect(action.getByRole('progressbar', { name: '修为进度' })).toBeVisible();
+      await expect(action.getByRole('button', { name: '测灵根 · 窥探天机', exact: true })).toBeEnabled();
+      await expect(page.locator('.lv2-log-entry')).toHaveText(/青石/);
+      // 主导航四处画中地标、随身玉简五枚，全部完整落在顶栏与视口之间。
+      const landmarks = page.getByRole('navigation', { name: '主导航' }).getByRole('button');
+      await expect(landmarks).toHaveCount(4);
+      const quick = page.getByRole('navigation', { name: '随身玉简' }).getByRole('button');
+      await expect(quick).toHaveCount(5);
+      for (const button of [...(await landmarks.all()), ...(await quick.all())]) {
+        const box = (await button.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.y).toBeGreaterThanOrEqual(topbar.height);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+      }
+      await expect(page.getByRole('button', { name: /^道友/ })).toHaveCount(0);
       await expect(page.getByRole('button', { name: /服用延寿丹/ })).toHaveCount(0);
       await expect(page.getByRole('button', { name: '手动保存' })).toHaveCount(0);
-      await expect(page.getByRole('img', { name: '凡人打坐图' })).toBeVisible();
       await page.getByRole('button', { name: '称号', exact: true }).click();
       const titles = page.getByRole('dialog', { name: '仙途称号' });
       await expect(titles).toContainText('已佩戴');
@@ -82,11 +84,12 @@ for (const width of [375, 1280])
           ).toBeVisible();
         }
         await page.keyboard.press('Escape');
-        await expect(page.getByLabel('四象大厅')).toBeVisible();
+        await expect(lobby).toBeVisible();
       }
+      // 另一时段的背景按需懒加载，不计入；其余大厅图片须全部解码成功。
       expect(
         await page
-          .locator('.lobby img')
+          .locator('.lobby-v2 img:not([loading=lazy])')
           .evaluateAll((nodes) =>
             nodes.every(
               (n) =>

@@ -15,7 +15,7 @@ import { RealmLabel } from './game/RealmGrade';
 import { realmDisplayName } from './shell';
 import { CultivationScene } from '../pages/CultivatePage';
 import { ScrollModal, SealButton } from './game';
-import { AuthModal } from './AuthModal';
+import { AuthModal, SettingsButton } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
 import { EncounterEntry } from './LocalLoop';
 import { syncClient } from '../services/syncClient';
@@ -49,7 +49,11 @@ export const LOBBY_ENTRIES: {
   { id: 'beasts', name: '灵兽', icon: 'icons/quick_beast.png' },
   { id: 'friends', name: '道友', icon: '', comingSoon: true },
 ];
-export function SystemBar({ hidden = false }: { hidden?: boolean }) {
+/**
+ * 通用系统栏。大厅自带天时 HUD 与同步点；大厅显示时传 `lobbyActive`，
+ * 让隐藏的系统栏让出"云端同步状态""川国纪年"这些可访问名称，避免同一状态被读出两次。
+ */
+export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: boolean; lobbyActive?: boolean }) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const calendar = useGameStore((s) => formatJourneyCalendar(s.player.age).text);
   return (
@@ -57,7 +61,7 @@ export function SystemBar({ hidden = false }: { hidden?: boolean }) {
       <div className="lobby-clock">
         <span
           className={`sync-dot ${status.online ? 'is-online' : ''}`}
-          aria-label="云端同步状态"
+          aria-label={lobbyActive ? undefined : '云端同步状态'}
           title={status.message}
         >
           <span className="sr-only">
@@ -65,7 +69,7 @@ export function SystemBar({ hidden = false }: { hidden?: boolean }) {
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>
-        <span className="lobby-calendar" aria-label={`川国纪年 ${calendar}`}>
+        <span className="lobby-calendar" aria-label={lobbyActive ? undefined : `川国纪年 ${calendar}`}>
           {calendar}
         </span>
       </div>
@@ -130,7 +134,7 @@ function LobbyTopbar() {
         <div className="lv2-weather">
           <CycleHud />
         </div>
-        <AuthModal settingsOnly />
+        <SettingsButton />
       </div>
     </header>
   );

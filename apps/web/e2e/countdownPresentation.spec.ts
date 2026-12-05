@@ -15,11 +15,10 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`opaque trib
  await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),player);
  await page.goto('/');await page.clock.runFor(300);
  if(dark) await toggleTheme(page);
- const fill=page.locator('.cultivation-round-progress .jade-progress-fill');
- const values:number[]=[];
- for(let i=0;i<4;i++){await page.clock.runFor(64);values.push(await fill.evaluate(el=>el.getBoundingClientRect().width));}
- expect(values[0]).toBeGreaterThan(values[1]);expect(values[1]).toBeGreaterThan(values[2]);expect(values[2]).toBeGreaterThan(values[3]);
- await page.getByRole('button',{name:/^3道天雷/}).click();
+ // 大厅 v2 不再有每轮倒计时条：主按钮直接是“渡劫”，天雷数写在按钮下的说明里。
+ const action=page.getByRole('region',{name:'修炼操作'});
+ await expect(action).toContainText('3道天雷');
+ await action.getByRole('button',{name:/^渡劫/}).click();
  const dialog=page.locator('.tribulation-preparation');await expect(dialog).toBeVisible();
  await expect(dialog).toHaveCSS('background-color','rgb(238, 231, 214)');
  expect(await dialog.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('/assets/tribulation/preparation.webp');
@@ -39,8 +38,9 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`opaque trib
  const duty=page.getByRole('progressbar',{name:'本轮差事进度'});
  const dutyBefore=await duty.getAttribute('value');await page.clock.runFor(64);
  expect(await duty.getAttribute('value')).not.toBe(dutyBefore);
- await navigateTo(page,'修炼');
+ // 减少动效时倒计时仍要连续推进（原先验大厅每轮条，v2 已移除，改验洞府薪俸倒计时）。
  await page.emulateMedia({reducedMotion:'reduce'});
- const c=await fill.evaluate(el=>el.getBoundingClientRect().width);await page.clock.runFor(64);
- expect(await fill.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThan(c);
+ await navigateTo(page,'洞府');
+ const c=await cave.evaluate(el=>el.getBoundingClientRect().width);await page.clock.runFor(64);
+ expect(await cave.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThan(c);
 });

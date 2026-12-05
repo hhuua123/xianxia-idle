@@ -6,6 +6,38 @@ import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from
 import { getCommerceGolem, type BattleResult, type SyncResponse } from '@xianxia/shared';
 
 type SyncBattle = { report: BattleResult; title?: string };
+const OPEN_SETTINGS_EVENT = 'xianxia-open-settings';
+/**
+ * 全局只挂一份 AuthModal（系统栏里，不随大厅重挂而卸载）。
+ * 别处的齿轮只发这个事件打开它，避免同步回执的飘字与战报被多份实例重复处理。
+ */
+export function openSettings() {
+  window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT));
+}
+/** 设置齿轮印章。大厅顶栏等处直接用它，点击打开全局唯一的系统设置。 */
+export function SettingsButton({ onClick = openSettings }: { onClick?: () => void }) {
+  return (
+    <SealButton
+      className="lobby-settings"
+      aria-label="设置"
+      variant="ink"
+      onClick={onClick}
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="3" />
+        <path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z" />
+      </svg>
+    </SealButton>
+  );
+}
 export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
     [open, setOpen] = useState(false),
@@ -16,6 +48,12 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [reports, setReports] = useState<SyncBattle[]>([]);
+  useEffect(() => {
+    if (!settingsOnly) return;
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_SETTINGS_EVENT, show);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, show);
+  }, [settingsOnly]);
   useEffect(() => {
     const listener = (event: Event) => {
       const response = (event as CustomEvent<SyncResponse>).detail;
@@ -55,25 +93,7 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
   return (
     <>
       {settingsOnly ? (
-        <SealButton
-          className="lobby-settings"
-          aria-label="设置"
-          variant="ink"
-          onClick={() => setOpen(true)}
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z" />
-          </svg>
-        </SealButton>
+        <SettingsButton onClick={() => setOpen(true)} />
       ) : (
         <SealButton variant="ink" onClick={() => setOpen(true)}>
           登录 / 注册
