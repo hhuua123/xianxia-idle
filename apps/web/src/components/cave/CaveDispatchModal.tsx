@@ -5,6 +5,7 @@ import {
   assignServants,
   CAVE_FACILITIES,
   CAVE_PRESETS,
+  facilityStaffCap,
   getCaveServantTotal, getCavePayroll, getCaveV2Forecast,
   getFacilityUpgradePlan,
   getFoodNetMicroPerSecond,
@@ -176,14 +177,14 @@ export function CaveDispatchModal({
       <div className="cave-dispatch-grid">
         <section aria-label="设施调配">
           <h3>各处驻守</h3>
-          {CAVE_FACILITIES.map(({ id, name, maxServants }) => (
+          {CAVE_FACILITIES.map(({ id, name }) => (
             <div className="cave-assign-row" key={id}>
               <span>{name}</span>
               <ServantStepper
                 name={name}
                 value={draft[id]}
-                max={player.qiV2 ? total : maxServants}
-                limit={Math.min(player.qiV2 ? total : maxServants, draft[id] + idle)}
+                max={facilityStaffCap(player, id)}
+                limit={Math.min(facilityStaffCap(player, id), draft[id] + idle)}
                 onChange={(value) => change(id, value)}
               />
             </div>

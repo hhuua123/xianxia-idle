@@ -50,6 +50,12 @@ export const CAVE_V2_LEVELS = deepFreeze(Array.from({ length: QI_V2.cave.futureL
 export const caveV2LevelCap = (state: Pick<PlayerState, 'worldLayer'>) =>
   state.worldLayer === 'chuanguo' ? QI_V2.cave.chuanguoLevelCap : QI_V2.cave.futureLevelCap;
 
+/** 洞府设施驻守上限：初始容量 + 每升一级的增量，与灵仆总数无关。 */
+export const caveV2StaffCap = (state: Pick<PlayerState, 'caveFacilityLevels'>, id: CaveFacilityId) => {
+  const { staffBase, staffPerLevel } = QI_V2.cave.facilities[id];
+  return staffBase + staffPerLevel * (state.caveFacilityLevels[id] - 1);
+};
+
 export const CAVE_V2_RECRUIT_CAP = Math.floor(Number.MAX_SAFE_INTEGER / (57600 * 8640 * 50));
 
 /** Map between the exact legacy capacity anchors and their V2 equivalents. */

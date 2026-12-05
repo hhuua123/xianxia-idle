@@ -53,6 +53,7 @@ import {
   expPerLayerMicro,
   type PlayerState,
   type SectId,
+  caveV2StaffCap,
 } from '@xianxia/shared';
 import { canWriteLocalSave, localWriterMessage } from './localWriter';
 export const LEGACY_LOCAL_SAVE_KEY = 'xianxia-local-save-v1';
@@ -220,7 +221,7 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
       CAVE_FACILITIES.some(
         (f) =>
           !integer(p.caveServants[f.id]) ||
-          (!p.qiV2 && p.caveServants[f.id] > f.maxServants) ||
+          p.caveServants[f.id] > (p.qiV2 ? caveV2StaffCap(p, f.id) : f.maxServants) ||
           !integer(p.caveFacilityLevels[f.id]) ||
           p.caveFacilityLevels[f.id] < 1 ||
           p.caveFacilityLevels[f.id] > facilityMaxLevel(f, p.qiEconomyRulesVersion),

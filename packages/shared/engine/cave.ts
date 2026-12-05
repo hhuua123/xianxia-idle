@@ -1,6 +1,6 @@
 import { getCaveV2Upgrade } from './caveV2';
 import { getCaveServantTotal } from './qiV2';
-import { QI_V2 } from './qiV2Config';
+import { QI_V2, caveV2StaffCap } from './qiV2Config';
 import { QI_ECONOMY } from './qiConfig';
 import { creditResourceMicro, materialCostPlan } from './qiEconomy';
 /**
@@ -356,6 +356,11 @@ export interface AssignServantsResult {
  * 校验单设施上限与灵仆总量上限；灵粮是否配平不做强制
  * （玩家自由调配，autoBalanceFood 提供一键保底方案）。
  */
+/** 单设施驻守上限：灵气经济 V2 按设施等级扩容，旧规则沿用固定上限。 */
+export function facilityStaffCap(state: PlayerState, facility: CaveFacilityId): number {
+  return state.qiV2 ? caveV2StaffCap(state, facility) : getFacilityConfig(facility).maxServants;
+}
+
 export function assignServants(
   state: PlayerState,
   facility: CaveFacilityId,
@@ -367,8 +372,7 @@ export function assignServants(
   if (!Number.isInteger(count) || count < 0) {
     return { ok: false, nextState: state, reason: 'invalid_count' };
   }
-  const facilityConfig = getFacilityConfig(facility);
-  if (!state.qiV2 && count > facilityConfig.maxServants) {
+  if (count > facilityStaffCap(state, facility)) {
     return { ok: false, nextState: state, reason: 'facility_overflow' };
   }
   const otherTotal = FACILITY_IDS.filter((id) => id !== facility).reduce(
@@ -437,7 +441,7 @@ export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
   const farmMicro = state.qiV2 ? QI_V2.cave.output : facilityOutputMicroPerSecond(farm, state.caveFacilityLevels.farm);
   const wage = (id: CaveFacilityId) => state.qiV2 ? QI_V2.cave.facilities[id].wage : facilityFoodMicroPerSecond(getFacilityConfig(id));
   const total = getCaveServantTotal(state);
-  const farmLimit = state.qiV2 ? total : farm.maxServants;
+  const farmLimit = facilityStaffCap(state, 'farm');
   const trimNonFarm = (): void => {
     // 削减人力最多的非灵田设施；并列时取 canonical 顺序靠后者（确定性）
     let target = nonFarmIds[0];

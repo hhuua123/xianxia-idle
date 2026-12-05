@@ -48,12 +48,12 @@ for(const width of [375,1280]) test(`staffing count never overlaps jade buttons 
  await page.setViewportSize({width,height:900});
  const now=Date.now();
  const p=g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true);
- p.qiV2!.recruited=32;p.caveServants={farm:39,forest:3,mine:0,garden:0,vein:0};
+ p.qiV2!.recruited=32;p.caveFacilityLevels.farm=11;p.caveServants={farm:38,forest:3,mine:0,garden:0,vein:0};
  await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
  await page.goto('/');await navigateTo(page,'洞府');
  const control=page.getByRole('group',{name:'灵田驻守人数'});
- await expect(control.locator('output')).toHaveText('39 / 42 人');
- await expect(page.locator('.cave-staff-availability')).toHaveText('待命 0 人 · 其他设施 3 人');
+ await expect(control.locator('output')).toHaveText('38 / 38 人');
+ await expect(page.locator('.cave-staff-availability')).toHaveText('待命 1 人 · 其他设施 3 人');
  await expect(control.getByRole('button',{name:'灵田灵仆+1',exact:true})).toBeDisabled();
  const geometry=await control.evaluate(el=>{
   const buttons=el.querySelectorAll('button');const output=el.querySelector('output')!;

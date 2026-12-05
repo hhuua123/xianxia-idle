@@ -2,7 +2,7 @@ import type { CaveFacilityId, PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
 import { RESOURCE_MICROS_PER_UNIT as MICRO, unitsToMicros } from './precision';
 import { caveV2Capacity, getCaveServantTotal } from './qiV2';
-import { CAVE_V2_IDS, CAVE_V2_LEVELS, CAVE_V2_RECRUIT_CAP, QI_V2, caveV2LevelCap, type CaveWarehouse } from './qiV2Config';
+import { CAVE_V2_IDS, CAVE_V2_LEVELS, CAVE_V2_RECRUIT_CAP, QI_V2, caveV2LevelCap, caveV2StaffCap, type CaveWarehouse } from './qiV2Config';
 
 const cave = QI_V2.cave;
 const people = (state: PlayerState) => CAVE_V2_IDS.reduce((n,id) => n + state.caveServants[id],0);
@@ -56,7 +56,9 @@ export function getCaveV2Upgrade(state: PlayerState, id: CaveFacilityId) {
   const required = unitsToMicros(cost);
   const capacityBlocked = !!upgrade && capacity < required;
   const held = state.resources.wood;
-  return { level, upgrade, affordable: !!upgrade && !capacityBlocked && held >= required, capacityBlocked,
+  const staffCap = caveV2StaffCap(state, id);
+  const nextStaffCap = upgrade ? staffCap + cave.facilities[id].staffPerLevel : staffCap;
+  return { level, upgrade, staffCap, nextStaffCap, affordable: !!upgrade && !capacityBlocked && held >= required, capacityBlocked,
     materials: upgrade ? [{material:'wood' as const,held,required,capacity,shortage:Math.max(0,required-held),
       capacityShortage:Math.max(0,required-capacity),minimumLevel:CAVE_V2_LEVELS.findIndex(row=>row.forest.capacity>=cost)+1}] : [],
     outputMicroPerSecond: unitsToMicros(cave.output * state.caveServants[id]) / 10,
@@ -136,5 +138,5 @@ export function getCaveV2Forecast(state: PlayerState, id: CaveFacilityId) {
       eta = wait(elapsed > BigInt(paid) ? elapsed : paid);
     }
   }
-  return {id,key,capacity,held,workers,output,wages:workers*facility.wage,eta};
+  return {id,key,capacity,held,workers,staffCap:caveV2StaffCap(state,id),output,wages:workers*facility.wage,eta};
 }

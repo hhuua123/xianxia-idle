@@ -9,11 +9,11 @@
     "chuanguoLevelCap": 15, "futureLevelCap": 55, "growth": 14, "denominator": 10,
     "initialAssignments": { "farm": 7, "forest": 1, "garden": 1, "mine": 1, "vein": 0 },
     "facilities": {
-      "farm": { "resource": "food", "capacity": 480, "wage": 0, "upgrade": 144 },
-      "forest": { "resource": "wood", "capacity": 240, "wage": 10, "upgrade": 120 },
-      "garden": { "resource": "herb", "capacity": 120, "wage": 20, "upgrade": 72 },
-      "mine": { "resource": "iron", "capacity": 120, "wage": 20, "upgrade": 72 },
-      "vein": { "resource": "rawOre", "capacity": 960, "wage": 50, "upgrade": 216 }
+      "farm": { "resource": "food", "staffBase": 8, "staffPerLevel": 3, "capacity": 480, "wage": 0, "upgrade": 144 },
+      "forest": { "resource": "wood", "staffBase": 4, "staffPerLevel": 2, "capacity": 240, "wage": 10, "upgrade": 120 },
+      "garden": { "resource": "herb", "staffBase": 2, "staffPerLevel": 1, "capacity": 120, "wage": 20, "upgrade": 72 },
+      "mine": { "resource": "iron", "staffBase": 2, "staffPerLevel": 1, "capacity": 120, "wage": 20, "upgrade": 72 },
+      "vein": { "resource": "rawOre", "staffBase": 2, "staffPerLevel": 1, "capacity": 960, "wage": 50, "upgrade": 216 }
     }
   }
 }

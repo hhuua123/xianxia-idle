@@ -2,6 +2,7 @@ import tribulationRates from '../config/tribulationRates.json';
 import { normalizePets, validPetSave } from './petState';
 import { validQiEconomyState } from './qiEconomy';
 import { getCaveServantTotal } from './qiV2';
+import { caveV2StaffCap } from './qiV2Config';
 import { QI_ECONOMY } from './qiConfig';
 import type { PlayerState } from '../types/player';
 import { CAVE_FACILITIES, CAVE_SERVANTS_TOTAL_MAX, facilityMaxLevel } from './cave';
@@ -87,7 +88,7 @@ export function validPlayerSaveState(state: PlayerState): boolean {
       typeof state.caveHalted !== 'boolean' ||
       CAVE_FACILITIES.some(facility => {
         const { id, maxServants } = facility;
-        return !integer(state.caveServants[id]) || (!state.qiV2 && state.caveServants[id] > maxServants) ||
+        return !integer(state.caveServants[id]) || state.caveServants[id] > (state.qiV2 ? caveV2StaffCap(state, id) : maxServants) ||
         !integer(state.caveFacilityLevels[id]) || state.caveFacilityLevels[id] < 1 ||
         state.caveFacilityLevels[id] > facilityMaxLevel(facility, state.qiEconomyRulesVersion);
       }) ||

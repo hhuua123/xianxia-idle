@@ -68,14 +68,14 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
     </dl>
     <div className="cave-economy-control">
       <span>驻守灵仆</span>
-      <ServantStepper name={facilityName(id)} value={warehouse.workers} max={people.owned}
-        limit={pending||busy ? warehouse.workers : people.idle+warehouse.workers}
+      <ServantStepper name={facilityName(id)} value={warehouse.workers} max={warehouse.staffCap}
+        limit={pending||busy ? warehouse.workers : Math.min(warehouse.staffCap,people.idle+warehouse.workers)}
         onChange={(next)=>void apply(next)}/>
       <small className="cave-staff-availability">{pending||busy ? '正在调配…' : <>待命 {people.idle} 人 · 其他设施 {people.assigned-warehouse.workers} 人</>}</small>
     </div>
     <div className="cave-economy-upgrade">
       {plan.upgrade ? <>
-        <div><strong>扩建至 {plan.upgrade.level} 级</strong><p>灵木 <GameNumber value={Math.floor(resourceUnits(player.resources.wood))}/> / <GameNumber value={plan.upgrade.cost.wood ?? 0}/></p></div>
+        <div><strong>扩建至 {plan.upgrade.level} 级</strong><p>灵木 <GameNumber value={Math.floor(resourceUnits(player.resources.wood))}/> / <GameNumber value={plan.upgrade.cost.wood ?? 0}/> · 驻守上限 +{QI_V2.cave.facilities[id].staffPerLevel}</p></div>
         <SealButton disabled={!plan.affordable||pending} onClick={async()=>onNotice(await useGameStore.getState().upgradeFacility(id))}>扩建仓储</SealButton>
         {(!plan.affordable) && <p>{plan.capacityBlocked ? `林场仓容不足 · ${plan.materials[0]?.minimumLevel || '更高'}级可容下` : '灵木不足'}
           {id!=='forest' && <button type="button" className="cave-jump" onClick={()=>onJump('forest')}>前往林场</button>}</p>}
