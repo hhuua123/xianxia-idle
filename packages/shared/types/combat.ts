@@ -67,6 +67,8 @@ export interface CombatUnit {
   kind?: BattleUnitKind;
   /** 头像素材键或路径；缺省时前端显示名字印章。不参与结算。 */
   portrait?: string;
+  /** 怪物库条目（如 CGM_001），前端据此取头像与图鉴。不参与结算。 */
+  monsterId?: string;
   petBond?: PetBond;
   companions?: CompanionState[];
   petSystemVersion?: 2;
@@ -201,6 +203,7 @@ export interface BattleRosterEntry {
   petId?: number;
   speciesId?: PetBond['speciesId'];
   portrait?: string;
+  monsterId?: string;
 }
 export const TEAM_BATTLE_VERSION = 1;
 export const TEAM_BATTLE_MAX_PER_SIDE = 6;

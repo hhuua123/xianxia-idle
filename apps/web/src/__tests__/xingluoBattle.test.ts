@@ -144,3 +144,20 @@ describe('战斗场景', () => {
     expect(resolveBattleScene({ id: 'missing' }).id).toBe('generic');
   });
 });
+
+describe('怪物库头像', () => {
+  it('名单带 monsterId 时阵中用主图、出手次序用缩略图，未知条目回退名字印章', () => {
+    const report = runTeamBattle({
+      allies: [unit('player', 30)],
+      enemies: [{ ...unit('enemy', 20), name: '苔眉麂', kind: 'monster', monsterId: 'CGM_001' }, unit('e2', 10)],
+    }, seed);
+    const t = buildTimeline(report);
+    expect(t.byId.enemy).toMatchObject({
+      monsterId: 'CGM_001',
+      portrait: '/assets/monsters/battle/CGM_001.webp',
+      thumb: '/assets/monsters/thumb/CGM_001.webp',
+    });
+    expect(t.byId.e2.portrait).toBeUndefined();
+    expect(t.byId.player.portrait).toBeUndefined();
+  });
+});

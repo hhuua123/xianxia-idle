@@ -6,6 +6,7 @@ import {
   type BattleUnitKind,
   type UnitSnapshot,
 } from '@xianxia/shared';
+import { monsterPortrait } from '../../lib/monsterAssets';
 
 /** 一名参战者的展示信息（来自队伍战报名单，或由旧双主体战报还原）。 */
 export interface BattleUnitView {
@@ -17,6 +18,9 @@ export interface BattleUnitView {
   ownerId?: string;
   speciesId?: string;
   portrait?: string;
+  /** 小尺寸头像（出手次序）；缺省时沿用 portrait。 */
+  thumb?: string;
+  monsterId?: string;
   /** 旧战报里附属于主人的灵兽：无独立回合，只有气血。 */
   attached?: boolean;
 }
@@ -119,12 +123,16 @@ export function buildTimeline(report: BattleResult): BattleTimeline {
   const legacy = !report.roster?.length;
   const units: BattleUnitView[] = legacy
     ? (logs[0] ? legacyUnits(logs[0]) : [])
-    : report.roster!.map((r) => ({
-        id: r.id, name: r.name, side: r.side, slot: r.slot, kind: r.kind,
-        ...(r.ownerId ? { ownerId: r.ownerId } : {}),
-        ...(r.speciesId ? { speciesId: r.speciesId } : {}),
-        ...(r.portrait ? { portrait: r.portrait } : {}),
-      }));
+    : report.roster!.map((r) => {
+        const art = monsterPortrait(r.monsterId);
+        return {
+          id: r.id, name: r.name, side: r.side, slot: r.slot, kind: r.kind,
+          ...(r.ownerId ? { ownerId: r.ownerId } : {}),
+          ...(r.speciesId ? { speciesId: r.speciesId } : {}),
+          ...(r.monsterId ? { monsterId: r.monsterId } : {}),
+          ...(art ? { portrait: art.battle, thumb: art.thumb } : r.portrait ? { portrait: r.portrait } : {}),
+        };
+      });
   const byId = Object.fromEntries(units.map((u) => [u.id, u]));
   const frames = logs.map((log) => {
     if (log.units?.length) {

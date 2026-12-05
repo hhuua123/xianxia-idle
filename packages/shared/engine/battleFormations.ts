@@ -34,6 +34,7 @@ export const enemySlotId = (index: number) => (index === 0 ? 'enemy' : `enemy-${
 /** 由静态配置生成敌方单位；scaleBp 同时缩放气血与攻击，保留整数气血。 */
 export function createEnemyUnit(source: EnemySource, index: number, options: {
   name?: string; kind?: BattleUnitKind; scaleBp?: number; legacyEnemyId?: CombatUnit['legacyEnemyId'];
+  monsterId?: string;
 } = {}): CombatUnit {
   const scale = (options.scaleBp ?? 10000) / 10000;
   const stats = { ...source.stats };
@@ -53,6 +54,7 @@ export function createEnemyUnit(source: EnemySource, index: number, options: {
     skillCursor: 0,
     skills: source.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
     ...(options.legacyEnemyId ? { legacyEnemyId: options.legacyEnemyId } : {}),
+    ...(options.monsterId ? { monsterId: options.monsterId } : {}),
   };
 }
 /** 按权重从 [1..n] 取人数；roll ∈ [0,1)。 */

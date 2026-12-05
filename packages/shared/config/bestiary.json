@@ -1,0 +1,2080 @@
+{
+  "version": 1,
+  "release": "川国异闻录 V1.0",
+  "note": "图鉴文案与头像来自交付包。signature 为招牌神通的设计文案，尚未绑定战斗技能；drops 暂为空，掉落待奖励表设计时再定。",
+  "labels": {
+    "category": {
+      "beast": "妖兽",
+      "plant": "草木精怪",
+      "elemental": "天地异灵",
+      "ghost": "阴魂",
+      "corpse": "尸煞",
+      "puppet": "灵傀",
+      "cultivator": "修士",
+      "demon": "魔祟"
+    },
+    "realm": {
+      "qi": "练气",
+      "foundation": "筑基",
+      "jindan": "金丹",
+      "yuanying": "元婴"
+    },
+    "rank": {
+      "common": "寻常",
+      "elite": "精英",
+      "lord": "领主",
+      "overlord": "霸主",
+      "forbidden": "禁忌"
+    },
+    "role": {
+      "striker": "强攻",
+      "caster": "术攻",
+      "guardian": "御守",
+      "healer": "回生",
+      "mind": "摄魂",
+      "skirmisher": "疾袭"
+    }
+  },
+  "monsters": [
+    {
+      "id": "CGM_001",
+      "no": 1,
+      "name": "苔眉麂",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "栖霞岭背阴坡",
+      "visual": "棕红小麂胸像，短直角、眉上一对厚青苔斑，黑鼻白喉",
+      "lore": "入春后，麂群沿山阴舔食石上的灵苔。老采药人隔雾看不见蹄印，只凭林间两抹会走的青色辨它们的去向。",
+      "signature": {
+        "name": "苔间掠影",
+        "effect": "以灵苔敛去气息，提升自身闪避一回合。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_002",
+      "no": 2,
+      "name": "抱砂獭",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "黄砂渡浅滩",
+      "visual": "圆耳灰褐水獭，两爪合抱一枚黄砂卵石，长白须",
+      "lore": "此獭择砂心最暖的卵石随身携抱，连熟睡也不撒爪。春汛冲来时，獭窝前成排的暖石会先冒出白汽。",
+      "signature": {
+        "name": "温砂护心",
+        "effect": "收紧双爪，以砂中灵息为自身结一道护盾。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_003",
+      "no": 3,
+      "name": "朱喙啄玉雀",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "striker",
+      "habitat": "鸣玉涧外坡",
+      "visual": "翠背啄木鸟，细长朱喙、浓墨眼带，胸前玉白",
+      "lore": "它叩击裸露的玉脉，以回声分辨石中灵虫。山民听见三声短啄便知附近有空心玉，第四声多半是它在啄窥巢者。",
+      "signature": {
+        "name": "点玉喙",
+        "effect": "集中啄击一个目标，目标已有护盾时对护盾造成额外损耗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_004",
+      "no": 4,
+      "name": "伏瓮蟾",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "旧窑洼地",
+      "visual": "宽扁泥黄蟾蜍，大嘴合拢，背鼓似倒扣陶瓮，一对铜色圆眼",
+      "lore": "灵瓮烧废后堆在窑脚，春雨浸出一汪温水。此蟾伏在断瓮口捕食飞蠓，鼓背的纹理已与陶片难分彼此。",
+      "signature": {
+        "name": "伏瓮敛息",
+        "effect": "缩身鼓背，降低自己受到的下一次物理伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_005",
+      "no": 5,
+      "name": "剪雾燕",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "白练峡雾口",
+      "visual": "墨蓝小燕张开双翼，喉下双弯白斑，细长深叉尾",
+      "lore": "崖下水雾厚得能打湿符纸，唯有剪雾燕往来时能剪出一线晴空。它每年都沿着同一道雾缝归巢。",
+      "signature": {
+        "name": "双尾裁雾",
+        "effect": "突袭单个目标，若自身速度较高则提高本次命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_006",
+      "no": 6,
+      "name": "石花壁虎",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "斑石窟外壁",
+      "visual": "淡赭壁虎，宽趾盘，左颊鲜明五瓣白石花，尾尖内卷",
+      "lore": "夜半壁上亮起白色石花，天一亮却挪了位置。那是壁虎吃下石乳后透出的颊纹，身子能贴合崖面细小的起伏。",
+      "signature": {
+        "name": "石花隐迹",
+        "effect": "贴壁藏形，短暂提高闪避，出手后解除。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_007",
+      "no": 7,
+      "name": "衔蒲狸",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "mind",
+      "habitat": "芦衣泽蒲荡",
+      "visual": "青灰野狸，短圆耳、黑色面纹，口衔一截棕褐蒲棒",
+      "lore": "泽狸爱把熟蒲衔回窝里晒。修士点灯露宿时，它就在灯下抖松蒲絮，等对方睡熟，再来翻找鱼篓。",
+      "signature": {
+        "name": "蒲絮迷眸",
+        "effect": "朝一个目标扬出蒲絮，短时降低其命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_008",
+      "no": 8,
+      "name": "鱼灯螺",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "caster",
+      "habitat": "温珠湾回水潭",
+      "visual": "螺形水妖，挺起双触角、琥珀灯芯样软足，深青盘壳有三点乳白斑",
+      "lore": "螺壳夜里泛起三点灯斑，引小鱼游入触须之间。走夜船的人若看见一串灯斑逆流，便知此处水脉正在回涌。",
+      "signature": {
+        "name": "螺灯引流",
+        "effect": "以壳中微光牵引水流，对单个目标造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_009",
+      "no": 9,
+      "name": "踏露山兔",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "青皋晨草坡",
+      "visual": "砂白野兔双长耳，一耳直立一耳折垂，耳缘青黛，眉心一颗圆露",
+      "lore": "雾散之前，山兔专挑草尖露珠落脚。它怕惊碎眉间那一颗宿露，受惊时耳尖先垂，随后才从草叶间弹身而起。",
+      "signature": {
+        "name": "踏露折返",
+        "effect": "一次迅捷物理攻击后，提高自身下一次闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_010",
+      "no": 10,
+      "name": "织雨蛾",
+      "category": "beast",
+      "realm": "qi",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "蚕溪桑林",
+      "visual": "侧展双翼的绢白大蛾，篦齿铜色触须、前翼各一浓墨雨滴纹",
+      "lore": "山雨落下前，蛾群张翼承接第一层水气。深夜若有人晾晒法衣，衣上常会留下几枚湿润的墨滴翅印。",
+      "signature": {
+        "name": "绢雨覆识",
+        "effect": "振落湿鳞粉，使一个目标下一次仙术出手的命中降低。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_011",
+      "no": 11,
+      "name": "眠沙白鹭",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "caster",
+      "habitat": "沉金沙汀",
+      "visual": "微俯首的白鹭，二缕长冠垂过后颈，喙尖裹着一小段赭金砂晶",
+      "lore": "白鹭单足立在逆流处，先将灵砂含在长喙上，待一夜潮水退净才吐掉。清晨沙上留下的不是足印，是一串细亮的砂珠。",
+      "signature": {
+        "name": "吐砂成线",
+        "effect": "将喙中细砂拧作一线，对单个目标造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_012",
+      "no": 12,
+      "name": "披霜岩羊",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "折霜崖",
+      "visual": "灰蓝岩羊胸像，巨大横卷双角，角棱凝三道厚白霜",
+      "lore": "岩羊常年在冰缝边磨角，磨去旧霜才露出下一层新霜。雪崩未至，群羊便以双角顶住迎风坡，在身后留下一片安静的雪面。",
+      "signature": {
+        "name": "横角拒霜",
+        "effect": "收角抵住来势，为自身获得可承受物理攻击的盾。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_013",
+      "no": 13,
+      "name": "铜铃蝠",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "mind",
+      "habitat": "回铜洞",
+      "visual": "棕黑尖脸山蝠展开一侧皮翼，双耳外翻，耳侧各垂一枚小铜铃。",
+      "lore": "它的双耳会随着矿脉空腔一同颤动。夜行者听见背后响起一声铜铃，回头时，往往正把自己送进第二道回声里。",
+      "signature": {
+        "name": "铜腔返响",
+        "effect": "以回声侵扰单个目标，降低其短时命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_014",
+      "no": 14,
+      "name": "蜡炬蝉",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "caster",
+      "habitat": "丹蜡山阴",
+      "visual": "青黛蝉头胸，背上朱砂色钝柱形蜡冠，一对竖拢的云母薄翼",
+      "lore": "幼蝉只饮渗着地火的松脂，蜕壳时额上总留一截朱蜡。暑热过盛，它便把蜡封在枝头，等第一场秋雨冲凉。",
+      "signature": {
+        "name": "融蜡鸣",
+        "effect": "令额蜡振鸣，造成一次仙术伤害并短暂降低目标仙抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_015",
+      "no": 15,
+      "name": "穿砾鳞鲮",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "断砾坡灵矿",
+      "visual": "黄褐穿山甲前身，披大块扇形石鳞，长吻上嵌一列乌色小鳞",
+      "lore": "每逢雨季，鳞鲮把矿屑压入鳞片之间，掘水道时碎石沿背滑开。老矿工见到空鳞留在洞顶，便知前方还有通气口。",
+      "signature": {
+        "name": "合鳞成砾",
+        "effect": "合拢扇形鳞片，短暂提高自身物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_016",
+      "no": 16,
+      "name": "漱月蚌",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "healer",
+      "habitat": "月缺潭",
+      "visual": "扇形青白河蚌半开，内有弯月形银白珠，壳缘五道深靛放射纹",
+      "lore": "初一闭壳，十五开壳。蚌腹里的月牙珠每月才添一线光，受损的水族爱在开壳之夜挨着它过潮。",
+      "signature": {
+        "name": "吐月还津",
+        "effect": "以月珠积蓄的水精治疗一名气血最低的友方。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_017",
+      "no": 17,
+      "name": "衔星乌",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "skirmisher",
+      "habitat": "落星岭旧坑",
+      "visual": "乌黑渡鸦，喙夹一块星形黛银陨砂，颈羽有白霜环",
+      "lore": "渡鸦爱收陨坑里最冷的砂粒，每拾一枚都要飞上高枝迎星一夜。远望颈边那圈白霜，往往比看见陨坑更早。",
+      "signature": {
+        "name": "投星掠翎",
+        "effect": "投出喙中陨砂攻击单体，随后提升自身闪避一回合。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_018",
+      "no": 18,
+      "name": "绯耳雷狲",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "striker",
+      "habitat": "雷枣沟",
+      "visual": "赭金色猕猴，腮部到耳尖的两簇朱红毛扇开，眉间细白闪纹",
+      "lore": "雷狲的腮毛一炸开，同群就知道雷雨将至。它们借树冠里的余电争夺枣果，林子上空总比天边早响半声霹雳。",
+      "signature": {
+        "name": "绯耳引霆",
+        "effect": "聚拢双耳间的静电拍击单个目标，暴击时附加一次微弱仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_019",
+      "no": 19,
+      "name": "墨斗鲤",
+      "category": "beast",
+      "realm": "foundation",
+      "rank": "lord",
+      "role": "mind",
+      "habitat": "砚溪深塘",
+      "visual": "墨黑鲤鱼昂首，金眼长须，鳃盖一半雪白，背鳍形似墨山",
+      "lore": "砚坊洗石的细墨日积月累，在溪底养出一尾金眼大鲤。它一翻鳃，鱼群便循着水中的白斑潜入深塘。",
+      "signature": {
+        "name": "泼墨藏鳞",
+        "effect": "向目标吐出灵墨，降低其命中并提高自身短时闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_020",
+      "no": 20,
+      "name": "窑火獾",
+      "category": "beast",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "striker",
+      "habitat": "三叠窑地火口",
+      "visual": "敦实宽面獾，鼻梁一道白瓷釉裂纹，双颊与耳后生赤陶色硬毛",
+      "lore": "獾群曾在冷窑筑穴，一头老獾却学会把熄去的底火含在腮下。如今每到梅雨，它过处的残砖总有一角是干的。",
+      "signature": {
+        "name": "叩瓷迸火",
+        "effect": "以陶颊相击喷出地火，对单体先造成物理冲击，再附少量仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_021",
+      "no": 21,
+      "name": "守潮鼋",
+      "category": "beast",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "双汐江石闸",
+      "visual": "苍绿巨鳖胸像，扁圆头、极宽裙边甲与瓶青色同心潮纹",
+      "lore": "大鼋在废闸下伏了百年，每逢水脉逆冲便撑开裙甲。舟师见水面现出青圆潮纹，就知道上游的渡船还能过。",
+      "signature": {
+        "name": "裙甲守潮",
+        "effect": "展开裙甲，给自身和一名气血较低的友方附加护盾。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_022",
+      "no": 22,
+      "name": "伏钟夔牛",
+      "category": "beast",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "caster",
+      "habitat": "钟鸣谷地脉",
+      "visual": "苍黑夔牛正面宽首，额顶生出铜钟形角冠，侧角内卷，颈鬃赭红。",
+      "lore": "此牛仅一足，落蹄时谷底的旧铜矿会跟着鸣响。它靠回音辨识灵脉断处，连牧灵人也要等余声散去才敢接近。",
+      "signature": {
+        "name": "一蹄鸣谷",
+        "effect": "以蹄震动地脉，对单个目标造成仙术伤害并短暂削弱物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_023",
+      "no": 23,
+      "name": "岚骨山魈",
+      "category": "beast",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "striker",
+      "habitat": "迷岚骨岭",
+      "visual": "青灰山魈头肩，骨白面纹横连双眼，耳后各一弯扁骨突",
+      "lore": "山魈吃岩缝中的白芝长成，颧骨上的白纹远远望去像第二双眼。山中雾起时，行人难辨它是正面逼近，还是回首示警。",
+      "signature": {
+        "name": "翻岚掼石",
+        "effect": "突入目标阵位猛击，若目标命中已受损则提高本招伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_024",
+      "no": 24,
+      "name": "栖梧三翎雉",
+      "category": "beast",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "healer",
+      "habitat": "梧鸣台古木",
+      "visual": "长颈山雉胸像，三枚高低分明的青金冠翎，栗褐颈羽上有细梧叶纹",
+      "lore": "老梧桐被雷劈空后，此雉仍每夜归栖。它把三枚冠翎依次贴在树皮上，数十年间烧焦的树心竟抽出一圈碧芽。",
+      "signature": {
+        "name": "三翎引生",
+        "effect": "以冠翎导出木息，先治疗一名友方，再给予短暂的缓慢恢复。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_025",
+      "no": 25,
+      "name": "雪脊猞猁",
+      "category": "beast",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "skirmisher",
+      "habitat": "白脊雪线",
+      "visual": "银灰猞猁，黑色长耳簇笔直，鼻至脊背一条雪白长鬃",
+      "lore": "猞猁常伏在风口的雪脊下，只露两撮黑耳。人们以为雪坡上多出两截烧焦的松枝，直到那道白色长鬃随风立起。",
+      "signature": {
+        "name": "越脊无声",
+        "effect": "绕过风口扑向单体，自身速度占优时提高本次暴击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_026",
+      "no": 26,
+      "name": "湔石犀",
+      "category": "beast",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "湔石滩",
+      "visual": "古青色双角犀，前角瓷白弯起有水蚀孔，披砂岩褶皮",
+      "lore": "每逢水脉改道，石犀便用前角把堵塞的河石顶回原位。角上孔洞积了几代河砂，靠近时能听见沉在石里的流水声。",
+      "signature": {
+        "name": "涤石卸劲",
+        "effect": "借角中水声卸去冲力，降低自身所受的下一次物理伤害并回敬少量伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_027",
+      "no": 27,
+      "name": "负岳玄鼍",
+      "category": "beast",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "guardian",
+      "habitat": "沉岳泽古河床",
+      "visual": "棕黑古鳄胸像，脊生三座微缩灰岩峰，钝宽长吻与温金眼",
+      "lore": "三座孤岩竟在枯水季向下游移了半里，舟人才识得那是古鼍的背。它每十年迁一次巢，迁巢那夜满泽的鱼都会沉底。",
+      "signature": {
+        "name": "岳脊压流",
+        "effect": "抬起岩脊为自身筑起厚盾，盾存续时提升物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_028",
+      "no": 28,
+      "name": "烛汀白泽",
+      "category": "beast",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "healer",
+      "habitat": "烛汀古渡",
+      "visual": "狮身瑞兽胸像，银白长鬃、低平青铜双角，眉心一枚朱色纵目",
+      "lore": "当地方志把这支白鬃异兽称作白泽支裔。夜里渡口灯火尽灭，汀上若有修士动了真元，它眉间的朱目便会率先睁开。",
+      "signature": {
+        "name": "明汀照魄",
+        "effect": "辨出友方神魂蒙尘处，为一名友方解除一项命中或闪避减益。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_029",
+      "no": 29,
+      "name": "匣月玄狐",
+      "category": "beast",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "mind",
+      "habitat": "匣月峰石隙",
+      "visual": "玄黑长脸狐，银白月牙耳尖，三扇宽尾从肩后合围，眸色淡金",
+      "lore": "月落入石隙的一瞬，这只玄狐会合起三尾，将半缕月光束在尾间。深夜遇见的人总误以为山后又升了一轮月。",
+      "signature": {
+        "name": "三尾匣月",
+        "effect": "以尾间幻月扰乱单个目标，使其一次攻击降低命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_030",
+      "no": 30,
+      "name": "浮梁云鲸",
+      "category": "beast",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "caster",
+      "habitat": "浮梁峡上空",
+      "visual": "巨鲸昂起的灰蓝圆额与胸鳍，颈侧三道云白弧褶，嘴角悬长须",
+      "lore": "山间的长云每隔七年向同一处倒卷，那是云鲸回旧水脉换息。人若在它的须下听雨，可以先听见明日才落进峡中的水声。",
+      "signature": {
+        "name": "倒卷云河",
+        "effect": "吸纳水气后于下一次行动吐息，对单个目标造成蓄力仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_031",
+      "no": 31,
+      "name": "听泉玉螭",
+      "category": "beast",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "mind",
+      "habitat": "九曲潜泉眼",
+      "visual": "无角青白螭首，杯形双耳向前张开，颈侧叠三枚水滴状玉鳃",
+      "lore": "这支无角玉螭能从水声中辨出一丝神识波动。潜泉眼一次只许一螭栖身，两头相遇时，会隔着九道暗渠互听一夜。",
+      "signature": {
+        "name": "叩泉听神",
+        "effect": "借泉音锁定一名敌人，削减其少量当前神识；无独立神识池时只造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_032",
+      "no": 32,
+      "name": "岑火毕方",
+      "category": "beast",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "caster",
+      "habitat": "岑火峰古雷木",
+      "visual": "单足高挑的青羽神鸟，白喙、额前短朱冠，红云样肩斑，一足收于胸前",
+      "lore": "川人以毕方称这支独足火鸟。它只肯在雷木将枯时回山，枯皮被肩上朱火一燎，来年便从树桩旁生出一圈耐火的幼苗。",
+      "signature": {
+        "name": "一足留薪",
+        "effect": "以朱火焚击单个目标，残留薪火于后续回合造成持续伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_033",
+      "no": 33,
+      "name": "扣石苔童",
+      "category": "plant",
+      "realm": "qi",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "石扣泉潮壁",
+      "visual": "矮圆孩童状苔团，顶着一枚灰白圆石盖，短绿绒、黑豆眼、双根足",
+      "lore": "小苔精怕风，靠圆石压住轻软的根足。水涨时一排石盖浮起又落下，泉边采苔的童子便给它们起了这个名字。",
+      "signature": {
+        "name": "扣石藏身",
+        "effect": "压紧石盖，降低下一次受到的物理伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_034",
+      "no": 34,
+      "name": "抱瓷参娃",
+      "category": "plant",
+      "realm": "qi",
+      "rank": "elite",
+      "role": "healer",
+      "habitat": "弃盏药圃",
+      "visual": "微胖人形土黄参根，细长白须，顶生三颗红参果，抱一片青白碎瓷",
+      "lore": "废药圃的碎盏能留住一点丹香，参根便抱着碎瓷化形成娃。若有人把碎盏捡去，它会循着气味走到那人门前。",
+      "signature": {
+        "name": "瓷露养根",
+        "effect": "将碎瓷凹处攒下的药露分给气血最低的一名友方。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_035",
+      "no": 35,
+      "name": "叩露铃兰",
+      "category": "plant",
+      "realm": "qi",
+      "rank": "common",
+      "role": "mind",
+      "habitat": "白铃坞阴坡",
+      "visual": "弯枝上三枚乳白铃兰花，各花萼各自收口，叶片像并拢小手",
+      "lore": "三朵铃花各收一滴晨露，风过时响声从低到高。采药人听见第三声还不肯退，它便把露珠震散，令人一时看不清山径。",
+      "signature": {
+        "name": "三铃散露",
+        "effect": "以露珠与铃声干扰单个目标，短暂降低命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_036",
+      "no": 36,
+      "name": "苇笠蒲精",
+      "category": "plant",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "苇笠浅湾",
+      "visual": "淡青水蒲小精，顶戴折成斗笠的枯苇叶，脸由直立的棕色蒲棒形成",
+      "lore": "每年割苇过后，蒲精才挨个戴上剩下的苇叶。风掀掉别家的笠，它便趁机顺水挪窝，第二天整片蒲荡都像换过位置。",
+      "signature": {
+        "name": "借叶渡波",
+        "effect": "掀起苇叶借风移身，提高自身短时闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_037",
+      "no": 37,
+      "name": "悬壶藤翁",
+      "category": "plant",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "healer",
+      "habitat": "悬壶涧老药棚",
+      "visual": "粗老灰绿藤根团成老人头肩，一侧垂葫芦形水囊，藤须如胡",
+      "lore": "藤根顺着旧药棚结成一绺长须，雨水流过根须便贮进葫囊。旱季的病兽从不啃它，只在藤翁垂下葫囊时仰头接一口。",
+      "signature": {
+        "name": "倾壶济脉",
+        "effect": "引出一囊木液，为单个友方恢复气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_038",
+      "no": 38,
+      "name": "照井铜荷",
+      "category": "plant",
+      "realm": "foundation",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "照井池遗址",
+      "visual": "铜绿莲蓬作冠的碧眼女相，身后披着一片阔圆荷叶，颊侧垂着两枚莲实。",
+      "lore": "废井的铜辘轳沉入池底后，荷叶渐渐泛出铜绿。池面若映着陌生的月影，莲蓬碧眼便翻开来看究竟是谁在借井施术。",
+      "signature": {
+        "name": "翻荷照影",
+        "effect": "翻起铜叶，为友方一人抵消部分下一次仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_039",
+      "no": 39,
+      "name": "栖印槐魅",
+      "category": "plant",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "落印驿槐院",
+      "visual": "深褐古槐树面，额心天然方印形树瘤，黑树洞眼，肩头白槐花",
+      "lore": "旧驿封闭后，悬印的木钉慢慢长进槐心。驿卒早已散尽，槐魅仍在夜里把影子排成等候验印的队列。",
+      "signature": {
+        "name": "槐印拘影",
+        "effect": "以树瘤投下方影，短时削弱目标闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_040",
+      "no": 40,
+      "name": "丹砂石斛",
+      "category": "plant",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "caster",
+      "habitat": "丹砂壁",
+      "visual": "朱红石斛兰花冠下露出偏侧女相，颈侧可见分节的淡色兰茎，弯叶抱肩。",
+      "lore": "从前炼丹师将残砂扫入石罅，一株石斛竟循砂气开出朱花。日晒不褪其色，只有法术击过岩壁时，花蕊才会落一点金粉。",
+      "signature": {
+        "name": "绛蕊飞砂",
+        "effect": "把蓄在茎节的砂气化为仙术飞砂，命中后短暂削弱目标仙抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_041",
+      "no": 41,
+      "name": "织霞桑母",
+      "category": "plant",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "healer",
+      "habitat": "晚霞蚕谷",
+      "visual": "银白桑皮树面，绯色桑椹垂在颊边，发冠为三枚宽阔的蚕齿桑叶",
+      "lore": "灵蚕吐尽的空绢年年缠满老桑，雨后绢上便浮出霞光。谷中抽丝的人只拾落地的绢，枝上的一层留给桑母护着病叶。",
+      "signature": {
+        "name": "霞绢续叶",
+        "effect": "将薄绢缠在气血最低的友方身上，提供持续恢复。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_042",
+      "no": 42,
+      "name": "守更烛蕈",
+      "category": "plant",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "caster",
+      "habitat": "三更朽木林",
+      "visual": "墨紫菌盖层叠成冠，盖下显出淡色人面，杏黄菌褶上顶着三簇象牙白菌烛。",
+      "lore": "林下潮深难见日月，行人靠菌褶明暗辨更。烛蕈每熄一枚菌烛便老一层，整株重明之夜，林中积蓄的腐木灵气也随之翻涌。",
+      "signature": {
+        "name": "三更燃褶",
+        "effect": "点亮菌褶积蓄木息，下一次行动向单个敌人释放增强的仙术攻击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_043",
+      "no": 43,
+      "name": "回澜水杉君",
+      "category": "plant",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "guardian",
+      "habitat": "回澜泽旧杉林",
+      "visual": "赤褐水杉树首，额上四支挺直笋状气根成冠，黛绿细叶垂过双颊",
+      "lore": "水杉的气根从淹没的古林中竖起，年年替两岸削去一层洪峰。只有四根同时露出水面，林子才显出一张布满水痕的苍老树脸。",
+      "signature": {
+        "name": "四根镇澜",
+        "effect": "以气根分担水压，为一名友方提供护盾并提高自身仙抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_044",
+      "no": 44,
+      "name": "寄雷空心柏",
+      "category": "plant",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "caster",
+      "habitat": "空心柏雷坪",
+      "visual": "劈开成双弓轮廓的银灰老柏，空心中夹一颗暗金雷核，一侧新生青枝",
+      "lore": "古柏遭雷劈成双弓，中间的空隙足以透见天色。伤处蓄雷数百年，一侧枝头始终留有一抹新绿；山民只要那枝仍绿便不迁祠。",
+      "signature": {
+        "name": "空木寄霆",
+        "effect": "先以木心贮雷，再对单个目标施放高伤仙术；蓄雷征兆可由玩家辨认。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_045",
+      "no": 45,
+      "name": "砾中星",
+      "category": "elemental",
+      "realm": "qi",
+      "rank": "common",
+      "role": "caster",
+      "habitat": "落星滩砾床",
+      "visual": "赭色三瓣裂石，内嵌一枚暗金星砂眼",
+      "lore": "夜雨冲开滩石时，渔人偶能在石缝里看见一颗眨动的金点。它以星辉为食，天亮便合拢三瓣外壳。",
+      "signature": {
+        "name": "砾隙流星",
+        "effect": "张开石壳射出一线星砂，对单体造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_046",
+      "no": 46,
+      "name": "泣泉珠",
+      "category": "elemental",
+      "realm": "qi",
+      "rank": "common",
+      "role": "healer",
+      "habitat": "滴翠崖悬泉",
+      "visual": "水滴形半透明水首，花瓣状泉水翻边，乳白珠核",
+      "lore": "灵泉一滴在石乳上挂满百日，落地时便有了一只眼。泉珠总往破损的石脉滚去，守泉人据此寻找山中的渗漏。",
+      "signature": {
+        "name": "泉眼回甘",
+        "effect": "为一名受伤友方恢复气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_047",
+      "no": 47,
+      "name": "炉耳火",
+      "category": "elemental",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "青瓦窑地火眼",
+      "visual": "两簇兔耳般的淡朱炉火围着黑炭脸",
+      "lore": "废窑熄火后，旧灰里有时会竖起一对火耳。它能听见灵木中树脂爆裂的细响，扑得比添柴的手还快。",
+      "signature": {
+        "name": "听薪扑焰",
+        "effect": "迅速扑向单体，命中后短时提高自身速度。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_048",
+      "no": 48,
+      "name": "卷沙婆",
+      "category": "elemental",
+      "realm": "qi",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "卧沙岭背风坳",
+      "visual": "浅褐细砂老妇面，头顶高高盘起一股旋沙",
+      "lore": "行脚修士见沙坡上有老妇盘发，切莫替她抖落头上的沙。那团旋沙借人的气息越卷越大，能叫归途在眼前平移数丈。",
+      "signature": {
+        "name": "旋沙迷目",
+        "effect": "卷起细砂干扰一名敌人的命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_049",
+      "no": 49,
+      "name": "霜钟魄",
+      "category": "elemental",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "寒钟洞滴水台",
+      "visual": "覆霜青玉钟形头颅，钟沿垂三枚长短冰牙",
+      "lore": "废寺的铜钟早被运走，钟座下的寒气却年年结成一口冰钟。有人敲过之后，三枚冰牙会依次转向敲钟人的方向。",
+      "signature": {
+        "name": "凝霜叩钟",
+        "effect": "结成寒霜护盾，缓冲下一次来袭。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_050",
+      "no": 50,
+      "name": "青磁双生",
+      "category": "elemental",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "引针涧磁砂滩",
+      "visual": "两枚额头相抵的深青磁石人面，一长一短",
+      "lore": "两个石灵总是额头相抵，任谁也拆不开；涧中飞剑却往往被它们轻易引偏。矿工把这对石面的朝向记在勘脉图上。",
+      "signature": {
+        "name": "两极牵锋",
+        "effect": "为己方一名同伴减轻下一次物理冲击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_051",
+      "no": 51,
+      "name": "叠岫童",
+      "category": "elemental",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "striker",
+      "habitat": "叠翠峡回声壁",
+      "visual": "灰青三重山峰叠成孩童头脸，额中有石窍",
+      "lore": "峡中三重回音若叠得分毫不差，山壁便会应出一声童笑。它从脱落的岩片里探头，最爱学采石人捶击岩面的节奏。",
+      "signature": {
+        "name": "叠岫三响",
+        "effect": "对同一目标施展连续的碎岩冲击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_052",
+      "no": 52,
+      "name": "回潮翁",
+      "category": "elemental",
+      "realm": "foundation",
+      "rank": "lord",
+      "role": "healer",
+      "habitat": "逆潮渡回水湾",
+      "visual": "青灰海沫老叟，潮纹宽额，一缕反卷的白浪作须",
+      "lore": "逆潮渡退潮时仍有一脉水往上游走，水头常露出雪白的卷须。船家知道那是潮翁领着搁浅的鱼苗归湾，便收桨让路。",
+      "signature": {
+        "name": "白浪还湾",
+        "effect": "用回卷的水浪为受伤友方补回气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_053",
+      "no": 53,
+      "name": "赭脉山母",
+      "category": "elemental",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "朱砂岭断层",
+      "visual": "厚重赤赭岩质母神半身，肩头环叠的圆形地层",
+      "lore": "雨后裸露的赭色地层像老妇的指纹。山民把崩落的石块放回纹路，第二天常能听见整座山缓慢翻身的声音。",
+      "signature": {
+        "name": "合脉成垣",
+        "effect": "以地层为一名友方生成护盾，并短时提升物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_054",
+      "no": 54,
+      "name": "酿雷君",
+      "category": "elemental",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "caster",
+      "habitat": "栖雷峰石臼",
+      "visual": "雷积云化成的鸟喙灵首，顶生两根分叉青铜雷簪",
+      "lore": "引雷台塌后，一窝雷云滞在山顶石臼中。每逢湿风过境，云里的鸟喙便将新雷啄碎，藏进两根铜簪。",
+      "signature": {
+        "name": "启瓮春雷",
+        "effect": "蓄起雷意后对单体释放仙术重击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_055",
+      "no": 55,
+      "name": "盐镜玄姬",
+      "category": "elemental",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "白卤坪镜泽",
+      "visual": "平整方形白盐晶冠，秀窄晶面与银灰半透明颈部",
+      "lore": "盐湖停风时，整片镜面只会多映出一名女子。她循修士的倒影辨认来者，脚一旦离开盐壳，镜中的眼睛便失去焦点。",
+      "signature": {
+        "name": "卤镜凝影",
+        "effect": "以盐晶映住敌人的身形，短时降低其闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_056",
+      "no": 56,
+      "name": "虹髓蜃灵",
+      "category": "elemental",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "caster",
+      "habitat": "虹贝洲合蚌滩",
+      "visual": "弯月形珍珠母壳承一只大眼，三束短绢虹从壳边垂下",
+      "lore": "满月退潮后，河湾里偶有一弯贝壳自行张眼。旧采珠人说那枚明珠吞过七年的水上虹，只肯沿着逆光的方向吐出。",
+      "signature": {
+        "name": "蜃虹折照",
+        "effect": "折射一道虹光打击单体，并扰乱其命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_057",
+      "no": 57,
+      "name": "倒瀑真灵",
+      "category": "elemental",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "healer",
+      "habitat": "悬川峡倒流瀑",
+      "visual": "一束水瀑倒卷成高冠，瀑下凝聚一张青白石面",
+      "lore": "悬川枯水之年，一段瀑布仍从潭底逆流上崖。源头的石面在为深山取水，沿途断流的细泉会跟着短暂复苏。",
+      "signature": {
+        "name": "倒悬归源",
+        "effect": "牵回散逸水息，为一名友方恢复气血并消除一种减益。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_058",
+      "no": 58,
+      "name": "吞日烬胎",
+      "category": "elemental",
+      "realm": "yuanying",
+      "rank": "forbidden",
+      "role": "caster",
+      "habitat": "晦日岭熄火口",
+      "visual": "炭黑卵体中心一轮暗橙日核，缺口外拱两瓣灰白烬壳",
+      "lore": "山腹的黑卵每隔数年裂开一线，附近的日晷便会一齐失影。封岩石匠留下记录，卵中所含乃一轮未能燃尽的地火之日。",
+      "signature": {
+        "name": "烬中蚀日",
+        "effect": "收敛火光蓄力，随后对单体造成高额仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_059",
+      "no": 59,
+      "name": "太素雪胎",
+      "category": "elemental",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "无声雪坪",
+      "visual": "浅蓝六棱雪冠环抱瓷白幼面，肩如层层积雪",
+      "lore": "整片雪坪的头一片雪会落在这张幼面眉间，末一片才从它肩头融去。途经者若看见六棱雪冠低下，便知道新的雪季将至。",
+      "signature": {
+        "name": "六棱封寒",
+        "effect": "为自身结出层叠冰盾，承受多段攻击时逐层消耗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_060",
+      "no": 60,
+      "name": "河图负碑灵",
+      "category": "elemental",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "guardian",
+      "habitat": "古河床界碑丛",
+      "visual": "青黑方碑与龟形石首一体，碑肩有凹陷河道纹",
+      "lore": "古河改道数百年，界碑上的水纹却仍在移动。遇到洪水，背碑的石首就从泥中抬起，照着旧河道替两岸分水。",
+      "signature": {
+        "name": "勒石分洪",
+        "effect": "给一名友方施加护盾，并提高其短时仙抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_061",
+      "no": 61,
+      "name": "拾灯魂",
+      "category": "ghost",
+      "realm": "qi",
+      "rank": "common",
+      "role": "healer",
+      "habitat": "梨花渡旧灯埠",
+      "visual": "透明薄灰童魂，额前贴一枚梨形纸灯，袖口虚散",
+      "lore": "每年河灯散尽，渡口总多出一个低头拾灯的孩子。它会把最后一点灯油留给最暗的那盏，待天亮才随灯纸淡去。",
+      "signature": {
+        "name": "梨灯续芯",
+        "effect": "点亮灯芯，恢复一名气血偏低友方的生命。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_062",
+      "no": 62,
+      "name": "苇渡舟魂",
+      "category": "ghost",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "苇渡沉舟汊",
+      "visual": "老艄公魂首，窄长苇叶斗笠呈梭形，两颊水雾消散",
+      "lore": "渡口挪走多年，湿苇上仍偶尔传来撑篙声。来魂若肯在岸边等一等，戴苇笠的老人就会领它绕开夺魄的回水涡。",
+      "signature": {
+        "name": "一篙过汊",
+        "effect": "以轻捷魂影击向单体，并短时提高自身闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_063",
+      "no": 63,
+      "name": "漏声客",
+      "category": "ghost",
+      "realm": "qi",
+      "rank": "common",
+      "role": "mind",
+      "habitat": "漏刻台底层",
+      "visual": "空青道袍胸像，半透明侧脸，头冠上横卧小铜漏壶",
+      "lore": "守台修士死前把最后一壶水添满，残魂便和漏声一起留下。屋里若有人数错滴数，侧耳听水的客人就会转过脸来。",
+      "signature": {
+        "name": "漏尽催神",
+        "effect": "以接连不断的滴声消磨一名敌人的神识。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_064",
+      "no": 64,
+      "name": "寻簪女魂",
+      "category": "ghost",
+      "realm": "qi",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "白石簪渡",
+      "visual": "淡青女魂歪头，空心发髻横贯一枚折断的白骨色玉簪",
+      "lore": "每逢涨水，滩上总留下整齐的一排玉簪，唯独其中一支断成两截。女魂以簪试探生人记忆，叫得出失主小名的人才能过渡。",
+      "signature": {
+        "name": "残簪系念",
+        "effect": "以残念牵住一名敌人，使其短时减速。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_065",
+      "no": 65,
+      "name": "护炉余念",
+      "category": "ghost",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "healer",
+      "habitat": "栖霞废丹房",
+      "visual": "灰白年长丹修遗念，烟状双鬓托一只翻扣的丹炉盖",
+      "lore": "炉盖自己轻轻起伏时，采药人就知道老丹修还在听火。他已记不起生前配过哪些药，却总认得出哪一缕丹气将要散尽。",
+      "signature": {
+        "name": "温炉养魄",
+        "effect": "把微弱药息引给一名友方，分数次恢复气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_066",
+      "no": 66,
+      "name": "牵潮引魂使",
+      "category": "ghost",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "回潮埠沉绳洲",
+      "visual": "纤长青灰魂面，发间束一枚月牙形苍白鱼骨梳",
+      "lore": "涨潮夜若听见岸上有人梳头，水中的游魂便会向声源聚拢。引魂使用鱼骨梳分开水线，只收走误入岔潮的那一缕神念。",
+      "signature": {
+        "name": "分潮摄念",
+        "effect": "抽去一名敌人的少量神识，补入自身神识池。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_067",
+      "no": 67,
+      "name": "纸月书魂",
+      "category": "ghost",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "caster",
+      "habitat": "晒经崖残纸坡",
+      "visual": "纸白书生魂影，额后浮半圆缺月纸页，发梢如毛边",
+      "lore": "雨水洇坏经卷那夜，晒经童把最后一页铺在月下。后来纸上总多出一个人的影子，只要有人朗读到缺字，影子便抬手续笔。",
+      "signature": {
+        "name": "补月残章",
+        "effect": "以纸上月影作术，对单体造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_068",
+      "no": 68,
+      "name": "磬底归魂",
+      "category": "ghost",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "空翠观埋磬廊",
+      "visual": "青铜扁磬形头冠，磬下两层错位的半透明魂面",
+      "lore": "道观搬迁时留下一架裂磬。埋在土下的两半仍各带一道魂声，修士若只听清其中一声，另一声便会绕到背后。",
+      "signature": {
+        "name": "双磬失律",
+        "effect": "令单体神识失衡，短时削弱其仙抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_069",
+      "no": 69,
+      "name": "忘川听更人",
+      "category": "ghost",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "mind",
+      "habitat": "忘川汊旧更楼",
+      "visual": "双眼闭合的白发魂首，鬓旁一大一小两只裂铜铃",
+      "lore": "更楼的两枚铜铃一枚报来魂，一枚报归魂。双目已闭的更人只凭余响认路，最忌有人在魂过桥时抢先报更。",
+      "signature": {
+        "name": "更鼓绝念",
+        "effect": "打断敌人的宁神之势，对其神识施加削减。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_070",
+      "no": 70,
+      "name": "照魄镜姑",
+      "category": "ghost",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "瑶镜潭荒祠",
+      "visual": "挽高髻的老妪魂影，额前悬一面椭圆乌铜镜遮住左眼",
+      "lore": "祠中老妪像失去左眼后，潭边多出一面常年不起锈的乌镜。镜姑将过路亡魂的容貌逐一印入镜背，遇到劫魂者才肯翻面。",
+      "signature": {
+        "name": "乌镜护魄",
+        "effect": "将护魂镜光施于一名友方，减轻其所受仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_071",
+      "no": 71,
+      "name": "百灯归一君",
+      "category": "ghost",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "healer",
+      "habitat": "莲灯洲归魂浦",
+      "visual": "淡金独目魂君，头冠由五盏白莲形素灯环拱",
+      "lore": "渡口收殓的无名魂共用一盏长明灯，积年才在灯上生出独目。灯君能识得每一缕失散的魂息，远远照亮它们回来的水路。",
+      "signature": {
+        "name": "莲火归魂",
+        "effect": "以莲火为一名濒危友方大量回生，消耗自身神识。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_072",
+      "no": 72,
+      "name": "逆水渡真",
+      "category": "ghost",
+      "realm": "yuanying",
+      "rank": "forbidden",
+      "role": "mind",
+      "habitat": "断川尽头逆水津",
+      "visual": "侧面向后的苍白渡者魂首，冠上双舟首相背，水线从衣领逆流",
+      "lore": "没人见过渡者正面登岸。他的舟首总朝向来途，误随其回望的修士，会忘记自己刚刚在何处掐过最后一道法诀。",
+      "signature": {
+        "name": "逆水忘诀",
+        "effect": "使单体流失神识，并短时降低其命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_073",
+      "no": 73,
+      "name": "封窑泥尸",
+      "category": "corpse",
+      "realm": "qi",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "青瓦废窑内窑",
+      "visual": "封着赭色窑泥的修士遗蜕，面部仅露闭眼与下半片陶壳",
+      "lore": "窑师坐化后徒弟依遗嘱用余泥封住肉身。后来地火改道，窑中的泥衣自行升温，每逢点窑便撑开眼皮巡视火色。",
+      "signature": {
+        "name": "温泥结甲",
+        "effect": "泥壳受热收紧，短时提升自身物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_074",
+      "no": 74,
+      "name": "抱瓮尸",
+      "category": "corpse",
+      "realm": "qi",
+      "rank": "common",
+      "role": "striker",
+      "habitat": "白陶岭旧藏水洞",
+      "visual": "青瓷瓮抱在瘦削遗蜕胸前，脑后垂长条灰麻布",
+      "lore": "洞中遗蜕双手箍着一口水瓮，旱年仍会沿石阶向泉口挪动。若有人夺瓮，它便将瓮中积水倾出，借那股重量迎头压来。",
+      "signature": {
+        "name": "沉瓮压泉",
+        "effect": "以瓮蓄劲，对单体造成物理伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_075",
+      "no": 75,
+      "name": "铁衣盐尸",
+      "category": "corpse",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "铁卤山封盐窖",
+      "visual": "铁青结晶覆盖的枯面，颧骨两侧长出阶梯状方盐片",
+      "lore": "矿道塌陷后，盐卤在守窖人的法衣上结了上百层晶壳。脚步越重，镶在尸衣上的铁盐就合得越紧。",
+      "signature": {
+        "name": "方晶披甲",
+        "effect": "为自身披上护盾，抵挡物理攻势。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_076",
+      "no": 76,
+      "name": "锁井铜尸",
+      "category": "corpse",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "striker",
+      "habitat": "青铜井枯井底",
+      "visual": "铜绿遗蜕高髻，肩颈套一道断开的古井铜箍",
+      "lore": "井下铜箍原是镇住地脉的锁环，井水枯竭后反将一具修士遗蜕唤醒。尸身循井绳上下牵引，专攻击震动井壁的来客。",
+      "signature": {
+        "name": "铜箍叩井",
+        "effect": "敲动断箍向单体施以物理重击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_077",
+      "no": 77,
+      "name": "眠玉蜕",
+      "category": "corpse",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "眠玉谷石胎洞",
+      "visual": "半边玉质半边灰白的修士遗蜕，胸前层叠两片玉色蜕壳",
+      "lore": "闭关人坐化时已将半身炼成玉质，遗蜕仍层层生出旧壳。探洞者每取走一片，内侧便显露一张比先前更清晰的睡脸。",
+      "signature": {
+        "name": "玉蜕替身",
+        "effect": "耗去一层玉蜕抵挡下一次伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_078",
+      "no": 78,
+      "name": "负瓮旱魃",
+      "category": "corpse",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "striker",
+      "habitat": "枯苇坡断水渠",
+      "visual": "砂黄色枯面，肩背双耳裂水瓮，额上横一道龟裂旱纹",
+      "lore": "旧渠被两口镇水瓮截断，旱气沿瓮柄爬满一具负水遗蜕。它走过的土却少有龟裂，因为最后一点潮气都被藏进肩后的瓮中。",
+      "signature": {
+        "name": "旱瓮倾沙",
+        "effect": "倾倒晒干的灵砂，对目标造成物理伤害并削弱其命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_079",
+      "no": 79,
+      "name": "地衣不朽身",
+      "category": "corpse",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "healer",
+      "habitat": "青衣岩闭关台",
+      "visual": "石灰色坐化道者，头肩铺成扇状的青白地衣，双眼紧闭",
+      "lore": "道人封潭坐化的传闻仍在，当年披在肩上的地衣却从未枯过。每当遗蜕受创，附近石壁上的地衣都会一圈一圈地褪色。",
+      "signature": {
+        "name": "衣岩返青",
+        "effect": "消耗覆体地衣，分数次恢复自身气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_080",
+      "no": 80,
+      "name": "归墟沉棺主",
+      "category": "corpse",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "guardian",
+      "habitat": "沉舟泽旧棺湾",
+      "visual": "乌青遗蜕半身，面覆扁长素玉盖，肩后两片潜舟状棺木翘角",
+      "lore": "泽底的渡船朽尽，唯有一具舟棺始终船头朝下。潮头掀开棺盖时，蒙玉面的遗蜕就会探身，将仍浮在水上的东西依次压回去。",
+      "signature": {
+        "name": "沉棺压浪",
+        "effect": "立起沉木护盾，抵御冲击并反震近身的攻击者。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_081",
+      "no": 81,
+      "name": "竹骨鹊",
+      "category": "puppet",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "青篁观晒符架",
+      "visual": "削竹条编成喜鹊胸头像，墨竹长喙，透空网格胸腹",
+      "lore": "观中执事曾以废竹篾编鹊巡视符纸。道观迁走后它们仍会叼回被风掀起的纸角，连生人的袖口也要啄个仔细。",
+      "signature": {
+        "name": "竹喙衔符",
+        "effect": "迅速啄击单体，短时干扰其闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_082",
+      "no": 82,
+      "name": "折水纸童",
+      "category": "puppet",
+      "realm": "qi",
+      "rank": "common",
+      "role": "healer",
+      "habitat": "折水坊渠首",
+      "visual": "一张蓝灰符纸折成的童子，清楚的山折边和三角双髻",
+      "lore": "修渠人投下的纸童本为检验水势，独有一只遇水始终不散。它会把裂开的水纹折回平处，连灵脉中的细小创口也能缝合。",
+      "signature": {
+        "name": "折水补脉",
+        "effect": "折起一线水息，恢复一名友方的气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_083",
+      "no": 83,
+      "name": "石磨门俑",
+      "category": "puppet",
+      "realm": "qi",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "石粟仓南门",
+      "visual": "圆形石磨作肩的粗砂石头俑，额中心一个方形轴孔",
+      "lore": "旧粮仓的门轴遗失后，门俑将石磨扛上肩膀代行开合。它仍记得谷仓收粮时的口令，听到碾磨声便会立定护门。",
+      "signature": {
+        "name": "磨盘镇门",
+        "effect": "为一名友方架起抵挡物理攻击的石盾。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_084",
+      "no": 84,
+      "name": "铜匣巡蜂",
+      "category": "puppet",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "skirmisher",
+      "habitat": "六棱铜坊遗址",
+      "visual": "古铜六棱匣构成的机关蜂胸像，两侧透明薄玉翅明显短于蜂身",
+      "lore": "炼器学徒曾把矿脉图藏进蜂腹，让它自动返回勘矿处。如今地图早已锈穿，巡蜂仍沿六边形路线飞行，追逐带着铜屑的人。",
+      "signature": {
+        "name": "六棱巡刺",
+        "effect": "绕行后刺击单体，短时提高自身闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_085",
+      "no": 85,
+      "name": "缫丝木姬",
+      "category": "puppet",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "mind",
+      "habitat": "旧桑园缫丝室",
+      "visual": "桑木女傀头胸，脑后伸出梭状发簪，额边白蚕丝盘绕",
+      "lore": "丝室中的木姬日日抽出无蚕之丝，机括却从未响过。顺着这些白线走到尽头，常会在一面旧木梭上找到当年织工留下的结。",
+      "signature": {
+        "name": "白丝绊影",
+        "effect": "以灵丝缠住一名敌人，短时降低其速度。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_086",
+      "no": 86,
+      "name": "墨斗量山傀",
+      "category": "puppet",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "界石岭测山亭",
+      "visual": "黑檀木方额人傀，两肩一横枣木墨斗，斗口垂线坠",
+      "lore": "测山亭里留着一具量山用的木傀，眼睛永远望向垂线落点。有人挪动界桩，它便弹出一道黑线，把那人的影子钉在原处。",
+      "signature": {
+        "name": "墨线定界",
+        "effect": "用墨线限制单体移动，短时削弱其闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_087",
+      "no": 87,
+      "name": "白瓷护经童",
+      "category": "puppet",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "瓷泉院护经阁",
+      "visual": "米白瓷胎童俑，抱一卷青色竹简，右颊两线开片",
+      "lore": "护经童记得每卷竹简该放在哪一格。经阁焚毁后，它把最后一卷抱在怀里，只有遇见带着旧阁书香的气息才肯让出道路。",
+      "signature": {
+        "name": "瓷衣护简",
+        "effect": "以瓷衣替一位同伴分担下一次伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_088",
+      "no": 88,
+      "name": "鸣砂铜驼",
+      "category": "puppet",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "caster",
+      "habitat": "鸣砂道旧驼站",
+      "visual": "绿锈黄铜驼首，耳形似小铙钹，颈侧铆有两只小铜铃",
+      "lore": "古驼队用铜驼在风沙里探查灵井，驼铃找着水才会同声响起。如今两只铃只肯错开半拍，沙丘下的藏阵便依次醒来。",
+      "signature": {
+        "name": "双铃涌砂",
+        "effect": "以铃声震起矿砂，对单体造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_089",
+      "no": 89,
+      "name": "垂衡玉判",
+      "category": "puppet",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "分水台玉衡殿",
+      "visual": "青玉面具人傀，头顶横衡，两耳悬不等大的玉权",
+      "lore": "分水台曾用玉权称两条支脉的灵流。坏了一边的砝码后，玉判便把过路修士的护体灵光也放上了秤，执意将两端调平。",
+      "signature": {
+        "name": "玉衡匀势",
+        "effect": "短时削弱目标攻势，并为一名友方添上护盾。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_090",
+      "no": 90,
+      "name": "十二节镇渊傀",
+      "category": "puppet",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "striker",
+      "habitat": "镇渊涧古闸",
+      "visual": "玄铁蛇形颈骨托青铜圆首，多节颈环，眼为一枚嵌绿松石",
+      "lore": "铸闸师给守傀装了十二道活动颈环，水涨一尺，便有一环离开水面。闸下涨潮百年不退，十二道颈环终于同时抬起。",
+      "signature": {
+        "name": "十二环震闸",
+        "effect": "依次收紧颈环后对单体发动重击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_091",
+      "no": 91,
+      "name": "周天列宿仪",
+      "category": "puppet",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "caster",
+      "habitat": "观星台坠仪坑",
+      "visual": "三道相互穿插的古铜浑仪环，中间一颗青玉面形星核",
+      "lore": "观星台倒塌那夜，浑仪自行补全了星官缺失的一宿。仪心从此睁眼，每逢天上群星被云遮蔽，地下铜环反倒转得最快。",
+      "signature": {
+        "name": "列宿回环",
+        "effect": "转动浑仪蓄积星辉，对单体释放仙术重击。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_092",
+      "no": 92,
+      "name": "山河合契主",
+      "category": "puppet",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "striker",
+      "habitat": "合契关古矿门",
+      "visual": "乌木与白玉两片虎符从中合出虎首，两片肩甲相扣如榫",
+      "lore": "两半虎符原由矿门内外分别保管，矿脉沉降才让它们在百年后重新相合。守傀认得榫齿的咬合声，常把来人的护身法器一并锁入符缝。",
+      "signature": {
+        "name": "合契锁锋",
+        "effect": "合拢虎符对单体造成物理伤害，并短时削弱其物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_093",
+      "no": 93,
+      "name": "守井符生",
+      "category": "cultivator",
+      "realm": "qi",
+      "rank": "common",
+      "role": "guardian",
+      "habitat": "照井坳·山门古井",
+      "visual": "少年男修，青衣短髻，额上夹一枚三叠鹅黄符，肩侧露出素铜井钥",
+      "lore": "照井坳的井水只在卯时泛青。师父失踪后，少年仍把井钥挂在肩上，凡要汲第三瓢水的人，都得先接过他的一纸镇井符。",
+      "signature": {
+        "name": "三折封泉",
+        "effect": "叠符为自己结一层护盾，护盾未破时提高物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_094",
+      "no": 94,
+      "name": "采露女冠",
+      "category": "cultivator",
+      "realm": "qi",
+      "rank": "common",
+      "role": "healer",
+      "habitat": "莲盏泽·荷埂",
+      "visual": "年轻女冠，灰绿色道衣，双环低髻，鬓边一片露珠凝成的圆荷叶",
+      "lore": "她替药圃收集荷叶将合未合时的那滴灵露，每片荷只取一滴。踏翻荷埂的人会看见露珠回到她掌中，连被压低的荷茎也重新挺直。",
+      "signature": {
+        "name": "荷心还露",
+        "effect": "将积蓄的灵露送给气血最低的友方，若目标是自身则一并驱散一项持续损伤。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_095",
+      "no": 95,
+      "name": "听砂散人",
+      "category": "cultivator",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "鸣砂滩·旧灵砂渡",
+      "visual": "面色深褐的中年男修，棕衣短胡，左耳覆半扇赭色螺壳，领口缀细砂",
+      "lore": "涨水时渡口的灵砂会随河底暗流移动。他把河螺贴在耳上找砂，每逢有人抢先打捞，便循着对方脚下第一声砂响赶到。",
+      "signature": {
+        "name": "踏砂应声",
+        "effect": "短时提高速度，下次物理攻击命中时削弱目标闪避。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_096",
+      "no": 96,
+      "name": "养烟道童",
+      "category": "cultivator",
+      "realm": "qi",
+      "rank": "common",
+      "role": "caster",
+      "habitat": "白石观·旧香寮",
+      "visual": "圆脸小道童，朱褐双丫髻，肩停一枚灰釉小香兽，炉鼻弯烟成钩",
+      "lore": "山观封了香寮，却漏下一个替师兄看火的小童。他把日日喂养的炉烟唤作阿灰，见生人来收炉，便轻敲肩上香兽的鼻尖。",
+      "signature": {
+        "name": "香兽吐岚",
+        "effect": "放出一缕丹烟造成仙术伤害，并短时扰乱目标命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_097",
+      "no": 97,
+      "name": "补月婆婆",
+      "category": "cultivator",
+      "realm": "qi",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "照井坳·废窑坡",
+      "visual": "白发女修，青灰旧袄，发髻插一弯缺口白瓷月梳，领边露瓷片",
+      "lore": "月食那夜，废窑整排月白瓷都开了口。婆婆收走所有碎片补一枚瓷月；夜里有人踏过窑灰时，瓷上便多一条新裂，她总会循纹追来。",
+      "signature": {
+        "name": "合瓷缝月",
+        "effect": "将碎月瓷缀成护罩，抵消一次伤害后破裂。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_098",
+      "no": 98,
+      "name": "引萍客",
+      "category": "cultivator",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "莲盏泽·浮叶汊",
+      "visual": "壮年女修，墨绿短发，发顶三瓣浮萍并蒂，耳边一粒青白水珠",
+      "lore": "她把细小灵脉种在浮萍根下，每年都随散开的萍叶迁居。过汊的人若带走一片萍，头顶三叶就会转向那片萍消失的方向。",
+      "signature": {
+        "name": "萍根度水",
+        "effect": "以萍影换位，短时提高闪避，随后对一名敌人造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_099",
+      "no": 99,
+      "name": "抱瓮道人",
+      "category": "cultivator",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "guardian",
+      "habitat": "沉瓮滩·回龙湾",
+      "visual": "蓬头赤须老道，窄肩黄褐袍，肩前抱一只黑釉小瓮，瓮沿有三颗白钉",
+      "lore": "河湾有三处漏眼，老道用黑瓮堵去两处，自己夜夜抱守最后一只。外人只听到瓮里有灵泉，却听不到他一松手便会响起的倒灌声。",
+      "signature": {
+        "name": "瓮收逆流",
+        "effect": "蓄一层水盾，水盾破碎时向击破者回返仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_100",
+      "no": 100,
+      "name": "悬针女史",
+      "category": "cultivator",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "悬针峰·磁母石室",
+      "visual": "淡银道袍的中年女修，头戴窄黑巾，发后一弯黑玉上悬三枚长银针",
+      "lore": "她替川西诸观校正歪斜的寻脉针，见不得有人从石室偷采磁母。来客的飞剑往往先向她一偏，随后三枚细针才在黑玉钩上齐齐转头。",
+      "signature": {
+        "name": "三针引偏",
+        "effect": "以磁针牵动对手法器，降低一名目标的命中与仙抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_101",
+      "no": 101,
+      "name": "折光散修",
+      "category": "cultivator",
+      "realm": "foundation",
+      "rank": "common",
+      "role": "caster",
+      "habitat": "石镜岭·云母断层",
+      "visual": "褐肤年轻男修，薄紫领袍，半面罩一片斜切浅金云母镜，另一眼裸露",
+      "lore": "那片云母是他在石镜岭换得的半张洞府图，午光照上去才能看清脉线。凡有人在同一时辰登上山头，他总疑心对方已经看全了另一半。",
+      "signature": {
+        "name": "镜棱分晖",
+        "effect": "以云母分出两束仙光，对同一目标分段造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_102",
+      "no": 102,
+      "name": "听葭道人",
+      "category": "cultivator",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "healer",
+      "habitat": "鸣砂滩·葭声浅渚",
+      "visual": "长脸老道，灰白长眉，鬓侧横插开叉芦管，青褐道袍肩有芦穗",
+      "lore": "浅渚的芦苇每年只开一夜白花。道人把病苇的气息引入芦管，自家肺腑常有潮音，遇到乱采花穗的修士便闭渚试法。",
+      "signature": {
+        "name": "葭管回息",
+        "effect": "吹管引来水脉清气，使一名友方连续恢复气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_103",
+      "no": 103,
+      "name": "养砚先生",
+      "category": "cultivator",
+      "realm": "foundation",
+      "rank": "lord",
+      "role": "caster",
+      "habitat": "眠墨潭·洗砚石",
+      "visual": "乌发微胖文士，鸦青袍，头戴方形石砚低冠，一滴浓墨从冠沿垂在颊侧",
+      "lore": "川国写坏的符纸几乎都顺溪流进眠墨潭。他守着一方石砚，夜里用残符喂墨；若有人舀墨另起符阵，先前废符便会一齐从纸上醒来。",
+      "signature": {
+        "name": "残篆出砚",
+        "effect": "打出墨篆造成仙术伤害，并使目标所受的下一次仙术伤害提高。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_104",
+      "no": 104,
+      "name": "栖鹭真人",
+      "category": "cultivator",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "skirmisher",
+      "habitat": "莲盏泽·白鹭洲",
+      "visual": "银发女修，青玉长领，侧髻簪一只翘喙白瓷鹭，额前一点鸦青",
+      "lore": "她闭关时借瓷鹭观水，十年未曾亲自出过洲。新来的渡船惊散一洲白鹭，她也就第一次睁开双眼，循最迟归巢的那只追了过去。",
+      "signature": {
+        "name": "鹭影点汀",
+        "effect": "短时提高自身速度，对目标迅速施展单体仙术。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_105",
+      "no": 105,
+      "name": "沉钟上人",
+      "category": "cultivator",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "striker",
+      "habitat": "沉瓮滩·沉钟潭眼",
+      "visual": "宽脸壮年男修，赭色衣，头后斜悬开裂的哑铜小钟，耳垂缀铜环",
+      "lore": "他从潭底打捞起一口古钟，钟哑了三百年，惟能记住触过钟身的手。如今每逢有人私撬潭眼封石，钟舌便在他耳边落下一声。",
+      "signature": {
+        "name": "哑钟叩脉",
+        "effect": "以钟身共振打击目标，造成物理伤害并削弱物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_106",
+      "no": 106,
+      "name": "守蜕真人",
+      "category": "cultivator",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "healer",
+      "habitat": "重蜕崖·空蝉窟",
+      "visual": "苍瘦女修，鬓发霜白，身披浅褐半透明蝉蜕肩帔，冠似一对叠翅",
+      "lore": "真人每救起一只渡劫失败的灵蝉，就替它收好一具空蜕。她把救命的蜕衣留给下一只蝉，拿走空壳的人往往以为自己只捡了一件无主之物。",
+      "signature": {
+        "name": "借蜕还生",
+        "effect": "消耗积留的蜕衣，为气血最低的友方治疗并赋予薄盾。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_107",
+      "no": 107,
+      "name": "汲星子",
+      "category": "cultivator",
+      "realm": "jindan",
+      "rank": "elite",
+      "role": "caster",
+      "habitat": "星斗涧·七眼石潭",
+      "visual": "中年男修，靛色高领，鬓角雪白，头侧悬一只勺底带星孔的黄铜斗杓",
+      "lore": "七眼潭里少了一颗星的倒影，他便做了有七孔的斗杓，逐潭打捞。别人来汲水或许只是解渴，在他眼里却是从天图上抹去一笔。",
+      "signature": {
+        "name": "斗杓挹辰",
+        "effect": "收取星辉蓄势，下一次仙术命中时附加一段伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_108",
+      "no": 108,
+      "name": "商陆丹师",
+      "category": "cultivator",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "mind",
+      "habitat": "紫实坞·夜药圃",
+      "visual": "红褐肤色的老妪，紫棕药布包髻，鬓簪下垂一穗墨紫商陆果",
+      "lore": "她用商陆的浆汁记账，账页一到月下才浮出欠方。每个欠下灵药的采客都说她记错了名，直到自己在陌生的药圃里走了整整三夜。",
+      "signature": {
+        "name": "朱实迷径",
+        "effect": "以药香削弱目标命中，并使其一段时间内承受持续伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_109",
+      "no": 109,
+      "name": "返照真君",
+      "category": "cultivator",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "caster",
+      "habitat": "石镜岭·返照崖",
+      "visual": "面庞一半年轻一半苍老的女修，发分乌白两半，冠顶一片扁圆铜日",
+      "lore": "当年她在返照崖割舍半生寿元，为一村人把朝阳延迟了一刻。此后山上每多立一面照日镜，她年轻的半边脸便老去一分；镜前斗法，相当于拿走她所余的时辰。",
+      "signature": {
+        "name": "两仪返照",
+        "effect": "先以阴光削弱目标仙抗，再以阳光造成仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_110",
+      "no": 110,
+      "name": "藏潮真君",
+      "category": "cultivator",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "沉瓮滩·闭海旧隧",
+      "visual": "黝黑高颧老修，月白袍与靛蓝领，发间嵌巨蛤双瓣玉冠，眼眸浅灰",
+      "lore": "闭海旧隧通往一片早已干涸的海，他将海潮藏进一枚巨蛤玉冠，每日放出一线滋养河湾。冠缝内仍有整片海的声响，使夺冠的人从未断过。",
+      "signature": {
+        "name": "双壳纳潮",
+        "effect": "以双层潮障提高双抗，第一层破碎时为自身恢复少量气血。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_111",
+      "no": 111,
+      "name": "剪云祖师",
+      "category": "cultivator",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "skirmisher",
+      "habitat": "重蜕崖·悬云坪",
+      "visual": "银发束髻的老妇，青白云纱袍，髻后两片窄玉剪刃交成燕尾",
+      "lore": "她为失去雷劫的幼兽剪开云路，让它们各自寻回该受的天雷。偷渡此路的修士总在半途看见一截银发，随后脚下的云就断成两片。",
+      "signature": {
+        "name": "燕剪裁罡",
+        "effect": "剪断护体灵气，使一次物理突袭对有盾目标造成额外伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_112",
+      "no": 112,
+      "name": "负碑道人",
+      "category": "cultivator",
+      "realm": "yuanying",
+      "rank": "lord",
+      "role": "guardian",
+      "habitat": "鸣砂滩·负碑旧驿",
+      "visual": "眉骨高的老道，沉墨道袍，龟纹驼背肩头竖起一方磨蚀的青石断碑",
+      "lore": "迁河那年，各村把沉在水底的祖地刻在一块碑上托他背走。他每停留一次，断碑便重上几分；若有人拿凿子来改碑上地名，他终会放下拐杖。",
+      "signature": {
+        "name": "故土镇川",
+        "effect": "借碑沉地，为友方施加护盾，自身承受的物理伤害短时降低。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_113",
+      "no": 113,
+      "name": "吞灯絮",
+      "category": "demon",
+      "realm": "qi",
+      "rank": "common",
+      "role": "skirmisher",
+      "habitat": "白石观·弃灯廊",
+      "visual": "无面蛾形魔祟，黑灰灯絮两翼向内卷，头部为一节暗红短灯芯",
+      "lore": "废灯的灯芯年年无人挑剪，渐渐生出两片绒翼。它先咬熄进廊者的影灯，再把自己当作最后一点火，诱人捧进袖里。",
+      "signature": {
+        "name": "扑焰藏形",
+        "effect": "短时提高闪避，扑击时扰乱一名目标的命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_114",
+      "no": 114,
+      "name": "倒影蠹",
+      "category": "demon",
+      "realm": "qi",
+      "rank": "common",
+      "role": "mind",
+      "habitat": "照井坳·双影井",
+      "visual": "薄片状青黑蠹虫，侧脸有两套上下倒置的白眼，背甲如裂开的水镜",
+      "lore": "落雨时双影井里能映出两个月亮。先被石子打散的那个会游到井壁上生出薄甲，一旦学会倒着认人脸，便肯离井逐影。",
+      "signature": {
+        "name": "啮影错目",
+        "effect": "咬合目标倒影，暂时削弱其命中。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_115",
+      "no": 115,
+      "name": "叩瓦祟",
+      "category": "demon",
+      "realm": "qi",
+      "rank": "elite",
+      "role": "striker",
+      "habitat": "青檐祠·漏雨偏殿",
+      "visual": "三角青瓦兽面，额心空孔，脸颊两片缺角瓦舌，细铜色瓦钉似眼",
+      "lore": "重修青檐祠时，一枚镇檐钉让工匠砸歪了。此后夜雨总敲同一片瓦；有人撑伞应声，瓦兽便把他的回音当成请自己落地的许可。",
+      "signature": {
+        "name": "瓦鸣叩骨",
+        "effect": "汇集三声瓦响，对一名目标造成物理伤害并削弱物抗。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_116",
+      "no": 116,
+      "name": "窃音胎",
+      "category": "demon",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "mind",
+      "habitat": "百窍洞·哑泉",
+      "visual": "苍白的非人形螺囊，两圈宽扁耳廓绕着封闭的黑唇，无人类五官",
+      "lore": "修士把不能出口的誓言说给哑泉，泉底渐渐长出一个只听不说的螺囊。它最爱顺着人说到半截的一口气向上攀，叫人忘记法诀的末一个字。",
+      "signature": {
+        "name": "缄声入窍",
+        "effect": "抽去一名有神识池的目标部分神识，无池目标只受仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_117",
+      "no": 117,
+      "name": "蚀契螟",
+      "category": "demon",
+      "realm": "foundation",
+      "rank": "elite",
+      "role": "skirmisher",
+      "habitat": "折契台·埋印坑",
+      "visual": "头戴两瓣赤蜡封壳的灰白夜螟，短须如开叉契绳，眼斑为两点朱砂",
+      "lore": "宗门把解去的道契埋在台下，纸烂尽时，有些约定还活在旧印泥里。蚀契螟趁人轻许誓言落上肩头，循话里的破绽寻下一顿食。",
+      "signature": {
+        "name": "噬印脱壳",
+        "effect": "咬蚀目标护盾并提高自身闪避，优先侵蚀已有的盾。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_118",
+      "no": 118,
+      "name": "蜃漏",
+      "category": "demon",
+      "realm": "jindan",
+      "rank": "lord",
+      "role": "caster",
+      "habitat": "沉瓮滩·蜃灰暗穴",
+      "visual": "倾斜的灰蓝海螺状魔躯，壳口长出三层反卷蜃唇，内部一粒黑珠",
+      "lore": "暗穴石壁曾封着一场持续百年的海市，漏出来的第一滴水却沿壁往上走。等到最后一片蜃景流尽，空壳中只剩一粒黑珠，仍在等过客望它一眼。",
+      "signature": {
+        "name": "漏景凝潮",
+        "effect": "在目标身上留下蜃印，延后引发一次仙术伤害。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_119",
+      "no": 119,
+      "name": "空龛祟母",
+      "category": "demon",
+      "realm": "yuanying",
+      "rank": "forbidden",
+      "role": "mind",
+      "habitat": "青檐祠·无主龛",
+      "visual": "空心青瓷神龛作头，龛中悬一颗反向白瞳，开裂的重瓣瓷领围肩",
+      "lore": "旧祠迁走神像后，供桌前仍不断有人叩首。没有归处的祈愿在青瓷空龛里睁开一只眼，每答应一个愿望，便从许愿者梦里搬走一张脸。",
+      "signature": {
+        "name": "空龛受愿",
+        "effect": "降低一名目标的仙抗；若目标有独立神识池，下次仙术命中时汲取少量神识。"
+      },
+      "drops": []
+    },
+    {
+      "id": "CGM_120",
+      "no": 120,
+      "name": "截梦之茧",
+      "category": "demon",
+      "realm": "yuanying",
+      "rank": "overlord",
+      "role": "guardian",
+      "habitat": "眠墨潭·沉梦织室",
+      "visual": "垂立的靛黑巨茧，面上纵裂一道银白月隙，边缘三圈乳白细丝剥开",
+      "lore": "从前的织梦师把所有噩梦剪断封在同一个茧里，唯独忘了剪断自己醒来的路。此茧至今按那人的呼吸涨缩，碰到它的人总会梦见远处有人等着换班。",
+      "signature": {
+        "name": "截梦归茧",
+        "effect": "把首次受到的重击折入梦丝化为护盾，盾破后失去此层守护。"
+      },
+      "drops": []
+    }
+  ]
+}

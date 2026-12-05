@@ -53,8 +53,9 @@ function Gauge({ m, kind }: { m: Meter; kind: 'health' | 'spirit' }) {
 }
 
 function Face({ unit, size }: { unit: BattleUnitView; size?: 'q' }) {
-  return unit.portrait
-    ? <img src={unit.portrait} alt="" draggable={false} />
+  const src = size === 'q' ? unit.thumb ?? unit.portrait : unit.portrait;
+  return src
+    ? <img src={src} alt="" draggable={false} decoding="async" />
     : <span className={`xl-glyph${size ? ' xl-glyph-q' : ''}`} aria-hidden="true">{Array.from(unit.name)[0]}</span>;
 }
 

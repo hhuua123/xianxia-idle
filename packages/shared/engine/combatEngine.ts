@@ -1,4 +1,5 @@
 import { createPetCombatUnit, PetBondEffects, petStrikeBase, petStrikeCrit, type PetDamageComponents } from './petBattle';
+import { isMonsterId } from './bestiary';
 import { PET_CONFIG, petSpecies } from './petConfig';
 import { PET_SPECIES } from '../types/pet';
 import { CRAFTING_CONFIG, getCompanionDef } from './craftingConfig';
@@ -46,6 +47,7 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     !unit.stats ||
     (unit.kind !== undefined && !['cultivator', 'pet', 'monster', 'puppet'].includes(unit.kind)) ||
     (unit.portrait !== undefined && (typeof unit.portrait !== 'string' || unit.portrait.length > 200)) ||
+    (unit.monsterId !== undefined && !isMonsterId(unit.monsterId)) ||
     (unit.petSystemVersion !== undefined && unit.petSystemVersion !== 2) ||
     (unit.petSystemVersion === 2 && (unit.companions?.length ?? 0) > 0) ||
     (!!unit.petAura && (!unit.activePet || !COMBAT_STAT_IDS.includes(unit.petAura.stat) ||
@@ -189,6 +191,7 @@ export function runTeamBattle(
     maxSpirit: u.stats.spirit,
     ...(u.petBond ? { ownerId: u.petBond.ownerId, petId: u.petBond.petId, speciesId: u.petBond.speciesId } : {}),
     ...(u.portrait ? { portrait: u.portrait } : {}),
+    ...(u.monsterId ? { monsterId: u.monsterId } : {}),
   }));
   const turnOrders: string[][] = [];
   let nonce = 0;
