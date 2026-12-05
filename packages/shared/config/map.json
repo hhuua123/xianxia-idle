@@ -286,7 +286,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "青矶石兽",
+          "name": "石花壁虎",
+          "monsterId": "CGM_006",
           "stats": {
             "health": 130.0,
             "attack": 16.0,
@@ -306,7 +307,8 @@
         },
         {
           "id": "outlaw",
-          "name": "林中零修",
+          "name": "听砂散人",
+          "monsterId": "CGM_095",
           "stats": {
             "health": 160.0,
             "attack": 17.0,
@@ -328,7 +330,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "青石林守关者",
+        "name": "卷沙婆",
+        "monsterId": "CGM_048",
         "stats": {
           "health": 220.0,
           "attack": 23.0,
@@ -514,7 +517,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "白翎妖禽",
+          "name": "剪雾燕",
+          "monsterId": "CGM_005",
           "stats": {
             "health": 285.476259,
             "attack": 34.037554,
@@ -534,7 +538,8 @@
         },
         {
           "id": "outlaw",
-          "name": "逐药劫修",
+          "name": "养烟道童",
+          "monsterId": "CGM_096",
           "stats": {
             "health": 351.355396,
             "attack": 37.331511,
@@ -556,7 +561,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "白羽山守关者",
+        "name": "织雨蛾",
+        "monsterId": "CGM_010",
         "stats": {
           "health": 483.113669,
           "attack": 50.507339,
@@ -742,7 +748,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "寒潭碧鳞",
+          "name": "鱼灯螺",
+          "monsterId": "CGM_008",
           "stats": {
             "health": 512.47008,
             "attack": 61.594961,
@@ -762,7 +769,8 @@
         },
         {
           "id": "outlaw",
-          "name": "寒泉盗修",
+          "name": "引萍客",
+          "monsterId": "CGM_098",
           "stats": {
             "health": 630.732406,
             "attack": 66.522558,
@@ -784,7 +792,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "翠微潭主",
+        "name": "寻簪女魂",
+        "monsterId": "CGM_064",
         "stats": {
           "health": 867.257058,
           "attack": 89.928644,
@@ -970,7 +979,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "绝壁灵猿",
+          "name": "绯耳雷狲",
+          "monsterId": "CGM_018",
           "stats": {
             "health": 780.0,
             "attack": 93.6,
@@ -990,7 +1000,8 @@
         },
         {
           "id": "outlaw",
-          "name": "紫栈伏客",
+          "name": "悬针女史",
+          "monsterId": "CGM_100",
           "stats": {
             "health": 960.0,
             "attack": 100.8,
@@ -1012,7 +1023,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "古栈阵灵",
+        "name": "墨斗量山傀",
+        "monsterId": "CGM_086",
         "stats": {
           "health": 1320.0,
           "attack": 136.8,
@@ -1198,7 +1210,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "剑冢残魄",
+          "name": "锁井铜尸",
+          "monsterId": "CGM_076",
           "stats": {
             "health": 1079.10026,
             "attack": 129.123108,
@@ -1218,7 +1231,8 @@
         },
         {
           "id": "outlaw",
-          "name": "拾剑客",
+          "name": "折光散修",
+          "monsterId": "CGM_101",
           "stats": {
             "health": 1328.123397,
             "attack": 139.66377,
@@ -1240,7 +1254,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "幽篁守剑人",
+        "name": "养砚先生",
+        "monsterId": "CGM_103",
         "stats": {
           "health": 1826.16967,
           "attack": 189.731914,
@@ -1426,7 +1441,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "赤岩火蜥",
+          "name": "蜡炬蝉",
+          "monsterId": "CGM_014",
           "stats": {
             "health": 1537.410238,
             "attack": 184.784884,
@@ -1446,7 +1462,8 @@
         },
         {
           "id": "outlaw",
-          "name": "窃火丹修",
+          "name": "听葭道人",
+          "monsterId": "CGM_102",
           "stats": {
             "health": 1892.197216,
             "attack": 198.089396,
@@ -1468,7 +1485,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "丹谷炉灵",
+        "name": "护炉余念",
+        "monsterId": "CGM_065",
         "stats": {
           "health": 2601.771172,
           "attack": 269.046791,
@@ -1654,7 +1672,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "风窟魔蝠",
+          "name": "岚骨山魈",
+          "monsterId": "CGM_023",
           "stats": {
             "health": 2340.0,
             "attack": 280.8,
@@ -1674,7 +1693,8 @@
         },
         {
           "id": "outlaw",
-          "name": "摄魂劫修",
+          "name": "商陆丹师",
+          "monsterId": "CGM_108",
           "stats": {
             "health": 2880.0,
             "attack": 302.4,
@@ -1696,7 +1716,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "荒谷啸魔",
+        "name": "伏钟夔牛",
+        "monsterId": "CGM_022",
         "stats": {
           "health": 3960.0,
           "attack": 410.4,
@@ -1882,7 +1903,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "逐星泽鲛",
+          "name": "盐镜玄姬",
+          "monsterId": "CGM_055",
           "stats": {
             "health": 3199.086601,
             "attack": 384.207919,
@@ -1902,7 +1924,8 @@
         },
         {
           "id": "outlaw",
-          "name": "溺泽古修",
+          "name": "汲星子",
+          "monsterId": "CGM_107",
           "stats": {
             "health": 3937.337355,
             "attack": 412.785368,
@@ -1924,7 +1947,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "沉星泽君",
+        "name": "守潮鼋",
+        "monsterId": "CGM_021",
         "stats": {
           "health": 5413.838864,
           "attack": 560.435519,
@@ -2110,7 +2134,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "玄冰雪狰",
+          "name": "雪脊猞猁",
+          "monsterId": "CGM_025",
           "stats": {
             "health": 4420.658938,
             "attack": 529.763176,
@@ -2130,7 +2155,8 @@
         },
         {
           "id": "outlaw",
-          "name": "踏霜隐修",
+          "name": "守蜕真人",
+          "monsterId": "CGM_106",
           "stats": {
             "health": 5440.811,
             "attack": 570.927207,
@@ -2152,7 +2178,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "霜崖冰魄",
+        "name": "太素雪胎",
+        "monsterId": "CGM_059",
         "stats": {
           "health": 7481.115125,
           "attack": 774.957619,
@@ -2338,7 +2365,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "玄阙殿傀",
+          "name": "山河合契主",
+          "monsterId": "CGM_092",
           "stats": {
             "health": 9360.0,
             "attack": 1122.0,
@@ -2358,7 +2386,8 @@
         },
         {
           "id": "outlaw",
-          "name": "遗墟巡卫",
+          "name": "负碑道人",
+          "monsterId": "CGM_112",
           "stats": {
             "health": 11520.0,
             "attack": 1209.0,
@@ -2380,7 +2409,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "天阙守殿傀",
+        "name": "周天列宿仪",
+        "monsterId": "CGM_091",
         "stats": {
           "health": 15840.0,
           "attack": 1641.0,
@@ -2566,7 +2596,8 @@
       "enemies": [
         {
           "id": "beast",
-          "name": "界隙妖影",
+          "name": "匣月玄狐",
+          "monsterId": "CGM_029",
           "stats": {
             "health": 17282.863893,
             "attack": 2075.659088,
@@ -2586,7 +2617,8 @@
         },
         {
           "id": "outlaw",
-          "name": "失序阵卫",
+          "name": "藏潮真君",
+          "monsterId": "CGM_110",
           "stats": {
             "health": 21271.217099,
             "attack": 2234.335506,
@@ -2608,7 +2640,8 @@
       ],
       "boss": {
         "id": "boss",
-        "name": "界渊镇阵灵",
+        "name": "河图负碑灵",
+        "monsterId": "CGM_060",
         "stats": {
           "health": 29247.923511,
           "attack": 3032.006147,

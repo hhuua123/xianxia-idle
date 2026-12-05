@@ -1,5 +1,6 @@
 import file from '../config/map.json';
 import { deepFreeze } from './configValidate';
+import { getMonster, isMonsterId } from './bestiary';
 import { REALMS } from './config';
 import { getItemConfig } from './itemConfig';
 import { getGongfaSource } from './gongfaConfig';
@@ -18,6 +19,8 @@ import { RESOURCE_MICROS_PER_UNIT } from './precision';
 export interface MapEnemy {
   id: string;
   name: string;
+  /** 怪物库条目，决定头像与图鉴；数值仍以本配置为准。秘境小怪与首领必填，执法弟子不填。 */
+  monsterId?: string;
   stats: CombatStats;
   activeSkillIds: string[];
 }
@@ -99,10 +102,11 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     Number.isSafeInteger(r.spiritStones * RESOURCE_MICROS_PER_UNIT) &&
     Array.isArray(r.items) &&
     r.items.every((i) => getItemConfig(i.itemId) && int(i.quantity, 1));
-  const enemy = (e: MapEnemy) =>
+  const enemy = (e: MapEnemy, bestiary = true) =>
     e &&
     text(e.id) &&
     text(e.name) &&
+    (bestiary ? isMonsterId(e.monsterId) && getMonster(e.monsterId)!.name === e.name : e.monsterId === undefined) &&
     e.stats &&
     COMBAT_STAT_IDS.every(
       (k) =>
@@ -289,9 +293,9 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       !text(r.name) ||
       !text(r.text) ||
       !r.enemies.length ||
-      !r.enemies.every(enemy) ||
+      !r.enemies.every((e) => enemy(e)) ||
       !enemy(r.boss) ||
-      !enemy(r.enforcer) ||
+      !enemy(r.enforcer, false) ||
       !reward(r.bossReward) ||
       !int(r.ambushBonus.reputation) ||
       !int(r.ambushBonus.spiritStones)

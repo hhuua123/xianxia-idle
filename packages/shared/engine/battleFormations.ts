@@ -3,6 +3,7 @@ import type { BattleSeed, BattleUnitKind, CombatStats, CombatUnit } from '../typ
 import { TEAM_BATTLE_MAX_PER_SIDE } from '../types/combat';
 import { deepFreeze } from './configValidate';
 import { keyedUniform } from './prng';
+import { getMonster, monsterUnitKind } from './bestiary';
 
 /** 多敌人编组的静态配置。业务数值只在 battleFormations.json 中调整。 */
 export const BATTLE_FORMATIONS = deepFreeze(file);
@@ -26,6 +27,8 @@ const weights = (list: readonly number[]) =>
 
 export interface EnemySource {
   name: string;
+  /** 怪物库条目；有则默认带入单位用于头像（可被 options 覆盖）。 */
+  monsterId?: string;
   stats: CombatStats;
   activeSkillIds: readonly string[];
 }
@@ -42,10 +45,12 @@ export function createEnemyUnit(source: EnemySource, index: number, options: {
     stats.health = Math.max(1, Math.round(stats.health * scale));
     stats.attack = Math.round(stats.attack * scale * 1e6) / 1e6;
   }
+  const monsterId = options.monsterId ?? source.monsterId;
+  const entry = monsterId ? getMonster(monsterId) : undefined;
   return {
     id: enemySlotId(index),
     name: options.name ?? source.name,
-    kind: options.kind ?? 'monster',
+    kind: options.kind ?? (entry ? monsterUnitKind(entry) : 'monster'),
     stats,
     health: stats.health,
     spirit: stats.spirit,
@@ -54,7 +59,7 @@ export function createEnemyUnit(source: EnemySource, index: number, options: {
     skillCursor: 0,
     skills: source.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
     ...(options.legacyEnemyId ? { legacyEnemyId: options.legacyEnemyId } : {}),
-    ...(options.monsterId ? { monsterId: options.monsterId } : {}),
+    ...(monsterId ? { monsterId } : {}),
   };
 }
 /** 按权重从 [1..n] 取人数；roll ∈ [0,1)。 */

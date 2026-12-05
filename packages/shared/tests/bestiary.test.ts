@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BESTIARY, createDummyCombatUnit, createEnemyUnit, getMonster, isMonsterId, monsterUnitKind,
+  BESTIARY, MAP_CONFIG, createDummyCombatUnit, createEnemyUnit, getMonster, isMonsterId, monsterUnitKind,
   runBattle, runTeamBattle, SKILL_CONFIG,
 } from '../index';
 
@@ -44,5 +44,21 @@ describe('川国异闻录怪物库', () => {
     expect(b.logs).toEqual(a.logs);
     expect(b.roster?.find((r) => r.id === 'enemy')?.monsterId).toBe('CGM_001');
     expect(() => runBattle(player, { ...tagged, monsterId: 'CGM_999' }, seed)).toThrow();
+  });
+
+  it('秘境 33 个敌人位均接入怪物库：名称一致、编号不重复、境界对齐（霜崖首领为已确认的例外）', () => {
+    const slots = MAP_CONFIG.realms.flatMap((r) => [...r.enemies, r.boss].map((e) => ({ realm: r, e })));
+    expect(slots).toHaveLength(33);
+    expect(new Set(slots.map((x) => x.e.monsterId)).size).toBe(33);
+    const crossRealm = slots.filter(({ realm, e }) => {
+      const m = getMonster(e.monsterId!)!;
+      expect(m.name).toBe(e.name);
+      return m.realm !== realm.requiredRealm;
+    }).map(({ realm, e }) => `${realm.id}/${e.id}`);
+    expect(crossRealm).toEqual(['xuanmingshuangya/boss']);
+    expect(MAP_CONFIG.realms.every((r) => r.enforcer.monsterId === undefined)).toBe(true);
+    // 散修位使用修士条目，星罗阵显示为修士。
+    expect(createEnemyUnit(MAP_CONFIG.realms[0].enemies[1], 1)).toMatchObject({ name: '听砂散人', kind: 'cultivator', monsterId: 'CGM_095' });
+    expect(createEnemyUnit(MAP_CONFIG.realms[0].enemies[0], 0)).toMatchObject({ name: '石花壁虎', kind: 'monster', monsterId: 'CGM_006' });
   });
 });

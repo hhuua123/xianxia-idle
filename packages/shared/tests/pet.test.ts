@@ -194,6 +194,9 @@ describe('灵兽 V2.1 事务', () => {
     for (let i = 1; i <= 12; i++) {
       const result = act(p,{type:'hunt'},{keyLow:i,keyHigh:21});
       expect(result.detail?.report?.winner).toBe('player');
+      const [realmId, enemyId] = g.PET_CONFIG.patrolEnemyByRealm[realm].split('/');
+      const source = g.getSecretRealmConfig(realmId)!.enemies.find(e => e.id === enemyId)!;
+      expect(result.detail!.report!.roster!.filter(u => u.side === 'enemy').every(u => u.monsterId === source.monsterId && u.name === source.name)).toBe(true);
       expect(result.nextState.stamina.current).toBe(p.stamina.current-1);
       expect(result.nextState.pets!.day.hunts).toBe(1);
     }

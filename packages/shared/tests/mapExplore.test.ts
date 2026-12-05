@@ -251,6 +251,10 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     const r = exploreSecretRealm(s, 'qingshilin', seed);
     expect(r.detail?.kind).toBe('boss');
     expect(r.detail?.battles[0].report.winner).toBe('player');
+    // 守关首领与随从均带怪物库头像，首领为卷沙婆。
+    const foes = r.detail!.battles[0].report.roster!.filter((u) => u.side === 'enemy');
+    expect(foes[0]).toMatchObject({ name: '卷沙婆', monsterId: 'CGM_048' });
+    expect(foes.every((u) => u.monsterId)).toBe(true);
     expect(r.nextState.mapProgress.realms.qingshilin.bossDefeated).toBe(true);
     expect(claimMilestoneChest(r.nextState, 'qingshilin', 50).ok).toBe(true);
     const swept = sweepSecretRealm(r.nextState, 'qingshilin', 5, seed);
@@ -346,6 +350,8 @@ describe('叛门截杀与商盟', () => {
     const key = findSeed(s, 'ambush'),
       r = exploreSecretRealm(s, 'qingshilin', key);
     expect(r.nextState.mapProgress.realms.qingshilin.bossDefeated).toBe(false);
+    // 执法弟子不是怪物库生灵，不带怪物头像。
+    expect(r.detail!.battles[0].report.roster!.some((u) => u.monsterId)).toBe(false);
     const cleared = clonePlayerState(s);
     cleared.mapProgress.realms.qingshilin.exploration = 50;
     cleared.mapProgress.realms.qingshilin.bossDefeated = true;
