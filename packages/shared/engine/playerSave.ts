@@ -1,7 +1,7 @@
 import tribulationRates from '../config/tribulationRates.json';
 import { normalizePets, validPetSave } from './petState';
 import { validQiEconomyState } from './qiEconomy';
-import { getCaveServantTotal } from './qiV2';
+import { getCaveServantTotal, migrateCaveArrayBalance } from './qiV2';
 import { caveV2StaffCap } from './qiV2Config';
 import { QI_ECONOMY } from './qiConfig';
 import type { PlayerState } from '../types/player';
@@ -195,5 +195,7 @@ export function prepareCloudPlayerSave(raw: PlayerState) {
   if (!era.identity) prepared = { ...prepared, ...lobbyIdentityDefaults(prepared) };
   const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : raw;
   if (!validPlayerSaveState(state)) throw new Error('Invalid saved player');
-  return { state: normalizePets(state), originalDenomination: prepared };
+  const migrated=normalizePets(migrateCaveArrayBalance(state));
+  if (!validPlayerSaveState(migrated)) throw new Error('Invalid migrated player');
+  return { state: migrated, originalDenomination: prepared };
 }

@@ -1,5 +1,5 @@
 import { keyedUniform, isValidRngKeyPart } from './prng';
-import { QI_V2, qiV2Array } from './qiV2Config';
+import { QI_V2, qiV2Array, qiV2PoolUnlock, qiV2PoolCapacity } from './qiV2Config';
 import { getQiCultivationBonusBp } from './qiConfig';
 import { emptyQiIncome, postQiWork, qiWorkFor, type QiIncome } from './qiEconomy';
 import { DECAY, getLegacyRealmConfig, INJURY, TIME } from './config';
@@ -242,9 +242,13 @@ function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
   const base = Math.min(produced, Math.max(0,row.capacity-state.spiritQi));
   const overflow = produced-base;
   state.spiritQi += base;
-  if (row.level >= QI_V2.array.poolUnlock) {
-    state.qiV2!.pool = (BigInt(state.qiV2!.pool) + BigInt(overflow)).toString();
-    income.reserve += overflow;
+  if (row.level >= qiV2PoolUnlock(state)) {
+    const cap=qiV2PoolCapacity(state);
+    const room=cap===null?BigInt(overflow):BigInt(cap)-BigInt(state.qiV2!.pool);
+    const stored=Number(room<BigInt(overflow)?room:BigInt(overflow));
+    state.qiV2!.pool=(BigInt(state.qiV2!.pool)+BigInt(stored)).toString();
+    income.reserve+=stored;income.lost+=overflow-stored;
+    state.qiV2!.lost=(BigInt(state.qiV2!.lost)+BigInt(overflow-stored)).toString();
   } else {
     state.qiV2!.lost = (BigInt(state.qiV2!.lost) + BigInt(overflow)).toString();
     income.lost += overflow;

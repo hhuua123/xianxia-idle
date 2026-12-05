@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "maxCaveLevel": 200,
+  "stageSize": 20,
+  "initialUnitCapacity": 120,
+  "withinStageNumerator": 6,
+  "withinStageDenominator": 5,
+  "stageBreakMultiplier": 2,
+  "capacityRatios": {
+    "forest": 2,
+    "mine": 1,
+    "garden": 1,
+    "vein": 8
+  },
+  "upgrade": {
+    "ordinaryPercent": 40,
+    "breakPercent": 80,
+    "farmPercent": 25
+  },
+  "food": {
+    "minimumCapacity": 480,
+    "bufferBaseRounds": 12,
+    "bufferPerLevel": 2
+  },
+  "facilities": {
+    "farm": {
+      "output": 5,
+      "wage": 0,
+      "staffBase": 8,
+      "staffPerLevel": 2
+    },
+    "forest": {
+      "output": 3,
+      "wage": 2,
+      "staffBase": 4,
+      "staffPerLevel": 2
+    },
+    "mine": {
+      "output": 2,
+      "wage": 3,
+      "staffBase": 2,
+      "staffPerLevel": 1
+    },
+    "garden": {
+      "output": 2,
+      "wage": 3,
+      "staffBase": 2,
+      "staffPerLevel": 1
+    },
+    "vein": {
+      "output": 1,
+      "wage": 5,
+      "staffBase": 2,
+      "staffPerLevel": 1
+    }
+  },
+  "array": {
+    "woodPercent": 40,
+    "ironPercent": 70,
+    "herbPercent": 70,
+    "spiritStonePerIron": 5,
+    "poolUnlock": 20,
+    "poolRounds": 5760
+  }
+}

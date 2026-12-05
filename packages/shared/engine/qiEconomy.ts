@@ -1,5 +1,5 @@
 import { caveV2Capacity, validQiV2 } from './qiV2';
-import { CAVE_V2_LEVELS, CAVE_WAREHOUSE_FACILITY, CAVE_WAREHOUSES, type CaveWarehouse } from './qiV2Config';
+import { qiV2Array, qiV2PoolUnlock, caveV2Levels, CAVE_WAREHOUSE_FACILITY, CAVE_WAREHOUSES, type CaveWarehouse } from './qiV2Config';
 import { getQiArrayLevel, getQiRealmCaps, MATERIAL_FACILITY, QI_ECONOMY, QI_ECONOMY_RULES_VERSION, WAREHOUSE_MATERIALS, type MaterialCost, type WarehouseMaterial } from './qiConfig';
 import { unitsToMicros } from './precision';
 import { clonePlayerState } from './state';
@@ -23,7 +23,7 @@ export function materialCostPlan(state: PlayerState, cost: MaterialCost) {
       material, held, required, capacity,
       shortage: Math.max(0, required - held),
       capacityShortage: capacity === null ? 0 : Math.max(0, required - capacity),
-      minimumLevel: state.qiV2 ? CAVE_V2_LEVELS.findIndex(row => row[MATERIAL_FACILITY[material]].capacity >= cost[material]) + 1 || null
+      minimumLevel: state.qiV2 ? caveV2Levels(state).findIndex(row => row[MATERIAL_FACILITY[material]].capacity >= cost[material]) + 1 || null
         : QI_ECONOMY.facilities.levels.find(row => row.capacity >= cost[material])?.level ?? null,
     };
   });
@@ -139,6 +139,14 @@ export function validQiEconomyState(state: PlayerState): boolean {
 
 export function getQiWithdrawalPlan(state: PlayerState, from: 'pool' | 'escrow', resource: QiEscrowResource) {
   if (state.qiV2) {
+    if(state.qiV2.balanceVersion===1 && resource==='qi') {
+      const open=state.spiritArrayLevel>=qiV2PoolUnlock(state);
+      const capacity=qiV2Array(state.spiritArrayLevel).capacity,balance=state.spiritQi,space=Math.max(0,capacity-balance);
+      const exact=open?BigInt(from==='pool'?state.qiV2.pool:state.qiV2.poolEscrow!):0n;
+      const sourceBalance=Number(exact>BigInt(Number.MAX_SAFE_INTEGER)?BigInt(Number.MAX_SAFE_INTEGER):exact);
+      return {from,resource,target:'qi' as const,capacity,balance,sourceBalance,space,maximum:Math.min(space,sourceBalance),
+        arrayLevel:state.spiritArrayLevel,facilityLevel:null};
+    }
     const target = from === 'pool' ? 'qi' : resource;
     const warehouse = target !== 'qi' && target !== 'reserve' ? target : null;
     const capacity = warehouse ? caveV2Capacity(state,warehouse) : 0;
@@ -166,6 +174,15 @@ export function getQiWithdrawalPlan(state: PlayerState, from: 'pool' | 'escrow',
 
 export function withdrawQiEconomy(state: PlayerState, from: 'pool' | 'escrow', resource: QiEscrowResource, amount: number) {
   if (state.qiV2) {
+    if(state.qiV2.balanceVersion===1 && resource==='qi') {
+      if(state.spiritArrayLevel<qiV2PoolUnlock(state)) return {ok:false,nextState:state,reason:'pool_locked'};
+      const plan=getQiWithdrawalPlan(state,from,resource);
+      if(!Number.isSafeInteger(amount) || amount<=0 || amount>plan.maximum)
+        return {ok:false,nextState:state,reason:amount>plan.space?'insufficient_capacity':'invalid_withdrawal'};
+      const next=clonePlayerState(state),key=from==='pool'?'pool':'poolEscrow';
+      next.qiV2![key]=(BigInt(next.qiV2![key]!)-BigInt(amount)).toString();next.spiritQi+=amount;
+      return {ok:true,nextState:next,detail:{...plan,transferred:amount}};
+    }
     if (from !== 'escrow' || resource === 'qi' || resource === 'reserve')
       return {ok:false,nextState:state,reason:'pool_exchange_only'};
     const plan = getQiWithdrawalPlan(state,from,resource);

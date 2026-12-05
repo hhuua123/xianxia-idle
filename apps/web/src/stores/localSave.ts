@@ -1,4 +1,4 @@
-import { normalizePets, validPetSave, freshPets } from '@xianxia/shared';
+import { migrateCaveArrayBalance, normalizePets, validPetSave, freshPets } from '@xianxia/shared';
 /** Phase 1 本地临时存档：可被本机修改，不提供防作弊保证。
  * Phase 4 用服务端权威存档/时间/随机与版本重放替换本适配层。
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
@@ -363,7 +363,7 @@ function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCu
     const load = (player: PlayerState) => {
       if (backup) archives.push({ key: backup });
       return { save: {
-        player: normalizePets(player), savedAtMs, pendingMs, devNonce, revision,
+        player: normalizePets(migrateCaveArrayBalance(player)), savedAtMs, pendingMs, devNonce, revision,
         ...(current === null || (captureQiSource && key === LOCAL_SAVE_KEY && schemaVersion < 9) ? { sourceValue: value } : {}),
         ...(typeof resetId === 'string' ? { resetId } : {}),
         pills: getInventoryPillCounts(player),

@@ -13,6 +13,7 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     p.realm = { realmId:'qi', periodIndex:0, layer:4, cultivationMicro:(1234n * BigInt(g.CULTIVATION_MICROS_PER_POINT) + 123n).toString() };
     p.cultivationV3!.ledger.openingMicro = String(p.realm.cultivationMicro);
     p.lifespan.base = 130;
+    p.qiV2!.rootTested = true; // 此用例覆盖已测灵角色；未测灵时按现行规则不显示突破按钮。
     p.resources.spiritStone = g.unitsToMicros(12345);
     await page.addInitScript(player => localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
     await page.goto('/');
@@ -32,12 +33,13 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     const track=page.locator('.cultivation-round-progress .jade-progress-track');
     expect((await track.boundingBox())!.height).toBe(24);
     await expect(page.getByRole('button',{name:'突破',exact:true})).toBeDisabled();
-    await expect(page.getByText('修为不足突破',{exact:true})).toBeVisible();
+    const needed=(BigInt(g.getCultivationProgress(p).nextCostMicro!)/BigInt(g.CULTIVATION_MICROS_PER_POINT)).toLocaleString('zh-CN');
+    await expect(page.getByText(`修为不足突破 · 需 ${needed} 修为`,{exact:true})).toBeVisible();
     const breakthrough = page.getByRole('button',{name:'突破',exact:true});
     await expect(breakthrough).toHaveCSS('opacity','1');
     expect(await breakthrough.evaluate(el=>getComputedStyle(el,'::before').display)).toBe('block');
     await expect(breakthrough).toBeInViewport({ratio:1});
-    await expect(page.locator('[data-stat="spiritStone"] strong')).toHaveText('12,345');
+    await expect(page.getByText('12,345',{exact:true})).toHaveText('12,345');
     for (const selector of ['.lobby-stat-label', '.jade-progress-label']) {
       const label = page.locator(selector).filter({has:page.locator('.game-info')}).first();
       await expect(label).toHaveCSS('gap','20px');

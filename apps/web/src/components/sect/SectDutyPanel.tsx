@@ -1,3 +1,4 @@
+import { usePresentationElapsed } from '../../hooks/usePresentationElapsed';
 import { useState } from 'react';
 import { getSectDuty, SECT_CONFIG, type SectDutyId, type SectState } from '@xianxia/shared';
 import type { SectCommand } from '../../stores/gameStore';
@@ -7,6 +8,7 @@ type Run = (command: SectCommand) => void;
 type DutyDialog = 'record' | 'manage';
 
 function countdown(seconds: number) {
+  seconds = Math.ceil(seconds);
   return [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, '0'))
     .join(':');
@@ -23,6 +25,7 @@ export function SectDutyStrip({
   onOpen: (dialog: DutyDialog) => void;
   run: Run;
 }) {
+  const elapsed = usePresentationElapsed();
   const current = sect.activeDuty;
   if (!current)
     return (
@@ -37,6 +40,8 @@ export function SectDutyStrip({
       </section>
     );
   const def = getSectDuty(current.dutyId)!;
+  const visualElapsed = current.paused ? current.elapsedSec :
+    Math.min(def.roundSeconds, current.elapsedSec + elapsed / 1000);
   return (
     <section className="sect-duty-strip" aria-label="挂机差事">
       <strong>{def.name}</strong>
@@ -46,11 +51,11 @@ export function SectDutyStrip({
       <div className="sect-duty-timer">
         <progress
           max={def.roundSeconds}
-          value={current.elapsedSec}
+          value={visualElapsed}
           aria-label="本轮差事进度"
         />
         <span>
-          {current.paused ? '已暂停' : countdown(def.roundSeconds - current.elapsedSec)}
+          {current.paused ? '已暂停' : countdown(def.roundSeconds - visualElapsed)}
         </span>
       </div>
       {current.pendingAction && <SealBadge variant="ink">已排队</SealBadge>}

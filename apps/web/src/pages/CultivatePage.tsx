@@ -167,7 +167,7 @@ export function CultivationScene({ stage = false }: { stage?: boolean }) {
 
         {!untested && !status.ready && <div className="breakthrough-wait">
           <SealButton variant="jade" className="w-full" disabled>突破</SealButton>
-          <small>{!status.ready && status.reason === 'terminal_realm' ? '已至当前境界终点' : status.reason === 'tribulation_weakness' ? `虚弱调息中 · ${Math.ceil((plan?.weaknessRemainingMs ?? 0) / 1000)}秒` : '修为不足突破'}</small>
+          <small>{!status.ready && status.reason === 'terminal_realm' ? '已至当前境界终点' : status.reason === 'tribulation_weakness' ? `虚弱调息中 · ${Math.ceil((plan?.weaknessRemainingMs ?? 0) / 1000)}秒` : breakthroughCost !== null ? `修为不足突破 · 需 ${formatCultivationMicro(breakthroughCost)} 修为` : '修为不足突破'}</small>
         </div>}
         {status.ready &&
           status.kind === 'mid-stage' &&

@@ -128,6 +128,15 @@ async function main() {
   qiV2.state.spiritQi=150;
   qiV2.state.resources.food=unitsToMicros(250);
   await storage.createUser('browser_qi_v2',await hash('browser-qiv2-password',4),qiV2);
+  // Isolated joint-economy browser fixture; never used by runtime saves.
+  const joint=initialSave(freshAt,freshAt,freshAt,undefined,freshAt);
+  joint.state.realm={...joint.state.realm,realmId:'foundation',periodIndex:0,layer:1};
+  joint.state.lifespan.base=220;joint.state.spiritArrayLevel=20;joint.state.spiritQi=100;
+  joint.state.caveServants={farm:0,forest:0,mine:0,garden:0,vein:0};
+  joint.state.qiV2!.rootTested=true;joint.state.qiV2!.pool='1000';
+  joint.state.resources={...joint.state.resources,wood:unitsToMicros(115),iron:unitsToMicros(101),
+    herb:unitsToMicros(101),spiritStone:unitsToMicros(505)};
+  await storage.createUser('browser_joint_economy',await hash('browser-joint-password',4),joint);
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),

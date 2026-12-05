@@ -2,14 +2,14 @@ import type { CaveFacilityId, PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
 import { RESOURCE_MICROS_PER_UNIT as MICRO, unitsToMicros } from './precision';
 import { caveV2Capacity, getCaveServantTotal } from './qiV2';
-import { CAVE_V2_IDS, CAVE_V2_LEVELS, CAVE_V2_RECRUIT_CAP, QI_V2, caveV2LevelCap, caveV2StaffCap, type CaveWarehouse } from './qiV2Config';
+import { CAVE_V2_IDS, CAVE_STORAGE, caveV2Levels, CAVE_V2_RECRUIT_CAP, QI_V2, caveV2LevelCap, caveV2StaffCap, caveV2Output, caveV2Wage, type CaveWarehouse } from './qiV2Config';
 
 const cave = QI_V2.cave;
 const people = (state: PlayerState) => CAVE_V2_IDS.reduce((n,id) => n + state.caveServants[id],0);
 
 export function getCavePayroll(state: PlayerState) {
-  const gross = cave.output * state.caveServants.farm;
-  const wages = CAVE_V2_IDS.reduce((sum,id) => sum + state.caveServants[id] * cave.facilities[id].wage,0);
+  const gross = caveV2Output(state,'farm') * state.caveServants.farm;
+  const wages = CAVE_V2_IDS.reduce((sum,id) => sum + state.caveServants[id] * caveV2Wage(state,id),0);
   const capacity = caveV2Capacity(state,'food') / MICRO;
   const food = Math.floor(state.resources.food / MICRO);
   return {gross,wages,capacity,food,canPay:Math.min(capacity,food+gross)>=wages};
@@ -49,19 +49,26 @@ export function recruitCaveServant(state: PlayerState, quantity = 1) {
 
 export function getCaveV2Upgrade(state: PlayerState, id: CaveFacilityId) {
   const level = state.caveFacilityLevels[id];
-  const table = CAVE_V2_LEVELS[level - 1][id];
+  const levels = caveV2Levels(state);
+  const table = levels[level - 1][id];
   const cost = table.upgrade;
-  const upgrade = level < caveV2LevelCap(state) ? {level:level+1,cost:{wood:cost}} : undefined;
+  const upgrade = level < caveV2LevelCap(state,id) ? {level:level+1,cost:{wood:cost}} : undefined;
   const capacity = caveV2Capacity(state,'wood');
   const required = unitsToMicros(cost);
   const capacityBlocked = !!upgrade && capacity < required;
   const held = state.resources.wood;
   const staffCap = caveV2StaffCap(state, id);
-  const nextStaffCap = upgrade ? staffCap + cave.facilities[id].staffPerLevel : staffCap;
-  return { level, upgrade, staffCap, nextStaffCap, affordable: !!upgrade && !capacityBlocked && held >= required, capacityBlocked,
+  const nextStaffCap = upgrade ? caveV2StaffCap({...state,caveFacilityLevels:{...state.caveFacilityLevels,[id]:level+1}},id) : staffCap;
+  const nextCapacity = upgrade ? levels[level][id].capacity : null;
+  const staged = id !== 'farm' && state.qiV2?.warehouseRulesVersion === 1;
+  const nextStageLevel = (Math.floor((level - 1) / CAVE_STORAGE.stageSize) + 1) * CAVE_STORAGE.stageSize + 1;
+  const nextStage = staged && nextStageLevel <= CAVE_STORAGE.maxLevel
+    ? {level:nextStageLevel,capacity:levels[nextStageLevel - 1][id].capacity} : null;
+  const doublesCapacity = staged && !!upgrade && (upgrade.level - 1) % CAVE_STORAGE.stageSize === 0;
+  return { level, upgrade, capacity:table.capacity, nextCapacity, nextStage, doublesCapacity, staffCap, nextStaffCap, affordable: !!upgrade && !capacityBlocked && held >= required, capacityBlocked,
     materials: upgrade ? [{material:'wood' as const,held,required,capacity,shortage:Math.max(0,required-held),
-      capacityShortage:Math.max(0,required-capacity),minimumLevel:CAVE_V2_LEVELS.findIndex(row=>row.forest.capacity>=cost)+1}] : [],
-    outputMicroPerSecond: unitsToMicros(cave.output * state.caveServants[id]) / 10,
+      capacityShortage:Math.max(0,required-capacity),minimumLevel:levels.findIndex(row=>row.forest.capacity>=cost)+1}] : [],
+    outputMicroPerSecond: unitsToMicros(caveV2Output(state,id) * state.caveServants[id]) / 10,
   };
 }
 
@@ -94,7 +101,7 @@ export function settleCaveV2(state: PlayerState,next:PlayerState, elapsedMs: num
   for (const id of CAVE_V2_IDS) {
     if (id === 'farm') continue;
     const key = cave.facilities[id].resource as CaveWarehouse;
-    const produced = unitsToMicros(cave.output*state.caveServants[id]*paid);
+    const produced = unitsToMicros(caveV2Output(state,id)*state.caveServants[id]*paid);
     const credited = Math.min(produced,caveV2Capacity(state,key)-state.resources[key]);
     resourcesAfter[key] += credited;
     gainedMicro[key] = credited;
@@ -115,7 +122,7 @@ export function getCaveV2Forecast(state: PlayerState, id: CaveFacilityId) {
   const workers = state.caveServants[id];
   const {capacity:foodCap,gross,wages} = getCavePayroll(state);
   const food = state.resources.food;
-  const output = cave.output * workers;
+  const output = caveV2Output(state,id) * workers;
   const wait = (rounds: number | bigint): WarehouseEta => {
     const elapsed = BigInt(rounds) * BigInt(cave.roundMs) - BigInt(state.qiV2!.cavePhaseMs);
     return {status:'waiting',milliseconds:elapsed <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(elapsed) : elapsed.toString()};
@@ -138,5 +145,5 @@ export function getCaveV2Forecast(state: PlayerState, id: CaveFacilityId) {
       eta = wait(elapsed > BigInt(paid) ? elapsed : paid);
     }
   }
-  return {id,key,capacity,held,workers,staffCap:caveV2StaffCap(state,id),output,wages:workers*facility.wage,eta};
+  return {id,key,capacity,held,workers,staffCap:caveV2StaffCap(state,id),output,wages:workers*caveV2Wage(state,id),eta};
 }

@@ -1,3 +1,4 @@
+import { usePresentationElapsed } from '../../hooks/usePresentationElapsed';
 import { InfoPopover } from './InfoPopover';
 import { fmtInt } from '../../lib/format';
 import { formatGameNumber } from '../../utils/formatNumber';
@@ -46,9 +47,11 @@ function Round({ player }: { player: PlayerState }) {
   );
 }
 export function CultivationRoundBar({ player }: { player: PlayerState }) {
+  const elapsed = usePresentationElapsed();
   if (player.numericVersion === 3) {
     const progress = getCultivationProgress(player);
     const effective = progress.effectivePerRoundMicro;
+    const phaseMs = (progress.phaseMs + elapsed) % CULTIVATION_ROUND_MS;
 
     return (
       <div className="cultivation-round-progress is-precise">
@@ -63,9 +66,9 @@ export function CultivationRoundBar({ player }: { player: PlayerState }) {
           <strong>总计：{formatCultivationMicro(progress.perRoundRange.minMicro)}–{formatCultivationMicro(progress.perRoundRange.maxMicro)}</strong>
         </InfoPopover>}
           label={`修炼效率：${formatCultivationMicro(progress.perRoundRange.minMicro)}–${formatCultivationMicro(progress.perRoundRange.maxMicro)}`}
-          trackText={`00:${String(Math.ceil((CULTIVATION_ROUND_MS - progress.phaseMs) / 1000)).padStart(2, '0')}`}
+          trackText={`00:${String(Math.ceil((CULTIVATION_ROUND_MS - phaseMs) / 1000)).padStart(2, '0')}`}
           valueTitle={`当前有效产率 +${exactCultivationMicro(effective)} / 轮`}
-          ratio={1 - progress.phaseMs / CULTIVATION_ROUND_MS}
+          ratio={1 - phaseMs / CULTIVATION_ROUND_MS}
         />
 
       </div>

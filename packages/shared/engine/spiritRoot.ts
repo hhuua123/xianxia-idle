@@ -1,4 +1,4 @@
-import { QI_V2, qiV2Array, qiV2MinArray, qiV2RootUnlock } from './qiV2Config';
+import { QI_V2, jointArrayUpgradeCost, qiV2Array, qiV2MinArray, qiV2RootUnlock } from './qiV2Config';
 import { releaseHistoricalQi } from './qiV2';
 import { getQiArrayLevel, getQiRealmCaps, minimumQiArrayLevel, QI_ECONOMY } from './qiConfig';
 import { inheritedRoot, materialCostPlan } from './qiEconomy';
@@ -72,7 +72,7 @@ export interface SpiritArrayLevelConfig {
   /** 灵气池上限：兜住 12–24 小时产出（校验强制） */
   readonly poolCapacity: number;
   /** 升级到下一等级的材料消耗；最高等级为 null */
-  readonly upgradeCost: Readonly<{ wood: number; iron: number; herb: number }> | null;
+  readonly upgradeCost: Readonly<{ wood: number; iron: number; herb: number; spiritStone?:number }> | null;
 }
 
 export interface SpiritRootsFileShape {
@@ -710,15 +710,17 @@ export function getSpiritArrayUpgradePlan(state: PlayerState) {
   const level = state.spiritArrayLevel;
   const rules = state.qiEconomyRulesVersion;
   const current = getSpiritArrayLevel(level, rules);
-  const cost = current.upgradeCost;
+  const cost = state.qiV2?.balanceVersion===1 ? jointArrayUpgradeCost(level) : current.upgradeCost;
   const next = cost ? getSpiritArrayLevel(level + 1, rules) : null;
   const materials = cost ? materialCostPlan(state, cost) : [];
+  const spiritStoneCost=cost?.spiritStone ?? 0;
+  const spiritStoneShortage=Math.max(0,spiritStoneCost*RESOURCE_MICROS_PER_UNIT-state.resources.spiritStone);
   const realmCap = rules ? getQiRealmCaps(state).array : SPIRIT_ARRAY_LEVELS.length;
   const reason: UpgradeSpiritArrayReason | null = !cost ? rules ? 'world_cap' : 'max_level'
     : level >= realmCap ? 'realm_cap'
     : materials.some(item => item.capacityShortage > 0) ? 'insufficient_capacity'
-    : materials.some(item => item.shortage > 0) ? 'insufficient_materials' : null;
-  return { level, current, next, cost, realmCap, materials, reason, affordable: reason === null };
+    : materials.some(item => item.shortage > 0) || spiritStoneShortage>0 ? 'insufficient_materials' : null;
+  return { level, current:{...current,upgradeCost:cost}, next, cost, realmCap, materials, spiritStoneCost, spiritStoneShortage, reason, affordable: reason === null };
 }
 
 export interface UpgradeSpiritArrayResult {
@@ -728,7 +730,7 @@ export interface UpgradeSpiritArrayResult {
   detail?: {
     fromLevel: number;
     toLevel: number;
-    cost: { wood: number; iron: number; herb: number };
+    cost: { wood: number; iron: number; herb: number; spiritStone?:number };
     /** 升级后的产速与池上限 */
     qiPerSecondAfter: number;
     poolCapacityAfter: number;
@@ -736,8 +738,8 @@ export interface UpgradeSpiritArrayResult {
 }
 
 /**
- * 消耗灵木/玄铁/灵草升级聚灵阵（GDD §3.2）：
- * 每级同步提升每秒灵气产速与灵气池上限，容量始终兜住 12–24 小时产出。
+ * 使用当前规则报价原子扣费；联合方案同时收取固定灵石布阵费。
+ * 保留主阵产率/容量曲线，20级开放的独立灵池储存八小时产量。
  */
 export function upgradeSpiritArray(state: PlayerState): UpgradeSpiritArrayResult {
   const { level: currentLevel, cost, reason } = getSpiritArrayUpgradePlan(state);
@@ -749,6 +751,7 @@ export function upgradeSpiritArray(state: PlayerState): UpgradeSpiritArrayResult
   for (const material of materialIds) {
     next.resources[material] -= cost[material] * RESOURCE_MICROS_PER_UNIT;
   }
+  next.resources.spiritStone-=(cost.spiritStone ?? 0)*RESOURCE_MICROS_PER_UNIT;
   next.spiritArrayLevel = currentLevel + 1;
   releaseHistoricalQi(next);
   const nextConfig = getSpiritArrayLevel(next.spiritArrayLevel, next.qiEconomyRulesVersion);
@@ -758,7 +761,7 @@ export function upgradeSpiritArray(state: PlayerState): UpgradeSpiritArrayResult
     detail: {
       fromLevel: currentLevel,
       toLevel: next.spiritArrayLevel,
-      cost: { wood: cost.wood, iron: cost.iron, herb: cost.herb },
+      cost: { ...cost },
       qiPerSecondAfter: nextConfig.qiPerSecond,
       poolCapacityAfter: nextConfig.poolCapacity,
     },

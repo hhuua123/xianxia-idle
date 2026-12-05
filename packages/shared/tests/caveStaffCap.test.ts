@@ -11,8 +11,8 @@ it('facility staff caps follow base plus per-level growth, independent of servan
   const p = fresh();
   expect(g.CAVE_V2_IDS.map(id => g.caveV2StaffCap(p, id))).toEqual([8, 4, 2, 2, 2]);
   p.caveFacilityLevels = { farm: 3, forest: 3, garden: 3, mine: 3, vein: 3 };
-  expect(g.CAVE_V2_IDS.map(id => g.caveV2StaffCap(p, id))).toEqual([14, 8, 4, 4, 4]);
-  expect(g.getCaveV2Forecast(p, 'farm').staffCap).toBe(14);
+  expect(g.CAVE_V2_IDS.map(id => g.caveV2StaffCap(p, id))).toEqual([12, 8, 4, 4, 4]);
+  expect(g.getCaveV2Forecast(p, 'farm').staffCap).toBe(12);
   expect(g.getCaveV2Upgrade(p, 'forest')).toMatchObject({ staffCap: 8, nextStaffCap: 10 });
 });
 

@@ -1,6 +1,6 @@
 import { getCaveV2Upgrade } from './caveV2';
 import { getCaveServantTotal } from './qiV2';
-import { QI_V2, caveV2StaffCap } from './qiV2Config';
+import { QI_V2, CAVE_STORAGE, caveV2StaffCap, caveV2Output, caveV2Wage } from './qiV2Config';
 import { QI_ECONOMY } from './qiConfig';
 import { creditResourceMicro, materialCostPlan } from './qiEconomy';
 /**
@@ -304,7 +304,7 @@ export function getCavePreset(id: string): CavePresetConfig | undefined {
 
 /** 某设施每灵仆每秒产出的微资源数（每年产量 × 8 微/秒网格） */
 export function facilityMaxLevel(facility: CaveFacilityConfig, rules?: PlayerState['qiEconomyRulesVersion']) {
-  if (rules === 2) return QI_V2.cave.futureLevelCap;
+  if (rules === 2) return CAVE_STORAGE.maxLevel;
   return rules && isMaterialFacility(facility.id) ? QI_ECONOMY.facilities.levels.length : facility.upgradeCosts.length + 1;
 }
 function isMaterialFacility(id: CaveFacilityId) {
@@ -404,8 +404,8 @@ export function assignServants(
 
 /** 灵粮净产速（微/秒）：灵田产出减去非灵田设施消耗 */
 export function getFoodNetMicroPerSecond(state: PlayerState): number {
-  if (state.qiV2) return unitsToMicros(Object.entries(QI_V2.cave.facilities).reduce((sum,[id,row]) =>
-    sum + state.caveServants[id as CaveFacilityId] * (id === 'farm' ? QI_V2.cave.output : -row.wage),0))/10;
+  if (state.qiV2) return unitsToMicros(Object.keys(QI_V2.cave.facilities).reduce((sum,id) =>
+    sum + state.caveServants[id as CaveFacilityId] * (id === 'farm' ? caveV2Output(state,'farm') : -caveV2Wage(state,id as CaveFacilityId)),0))/10;
   let net = 0;
   for (const facility of CAVE_FACILITIES) {
     const servants = state.caveServants[facility.id];
@@ -438,8 +438,8 @@ export function autoBalanceFood(state: PlayerState): AutoBalanceFoodResult {
   const nonFarmIds = FACILITY_IDS.filter((id) => id !== 'farm');
   const servants = { ...state.caveServants };
 
-  const farmMicro = state.qiV2 ? QI_V2.cave.output : facilityOutputMicroPerSecond(farm, state.caveFacilityLevels.farm);
-  const wage = (id: CaveFacilityId) => state.qiV2 ? QI_V2.cave.facilities[id].wage : facilityFoodMicroPerSecond(getFacilityConfig(id));
+  const farmMicro = state.qiV2 ? caveV2Output(state,'farm') : facilityOutputMicroPerSecond(farm, state.caveFacilityLevels.farm);
+  const wage = (id: CaveFacilityId) => state.qiV2 ? caveV2Wage(state,id) : facilityFoodMicroPerSecond(getFacilityConfig(id));
   const total = getCaveServantTotal(state);
   const farmLimit = facilityStaffCap(state, 'farm');
   const trimNonFarm = (): void => {

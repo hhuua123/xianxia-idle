@@ -29,7 +29,7 @@ export function qiActionQuote(state: g.PlayerState, action: ClientAction): strin
     }
     case 'upgradeFacility': {
       const plan = g.getFacilityUpgradePlan(state, action.facility);
-      fields = [action.facility, plan.level, plan.upgrade?.level, plan.upgrade?.cost];
+      fields = [action.facility, plan.level, plan.upgrade?.level, plan.upgrade?.cost, ...(state.qiV2?.warehouseRulesVersion ? [state.qiV2.warehouseRulesVersion] : [])];
       break;
     }
     case 'recruitServant': {
@@ -58,7 +58,8 @@ export function qiActionQuote(state: g.PlayerState, action: ClientAction): strin
     }
     default: return null;
   }
-  return JSON.stringify([state.qiEconomyRulesVersion, action.kind, ...fields]);
+  return JSON.stringify([state.qiEconomyRulesVersion, action.kind, ...fields,
+    ...(state.qiV2?.balanceVersion ? [{caveArrayBalance:state.qiV2.balanceVersion}] : [])]);
 }
 
 export function withQiActionQuote(state: g.PlayerState, action: ClientAction): ClientAction {

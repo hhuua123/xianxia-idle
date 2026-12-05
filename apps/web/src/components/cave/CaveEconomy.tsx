@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
-  QI_V2, CAVE_FACILITIES, getCavePayroll, getCaveV2Forecast, getFacilityUpgradePlan, getServantRecruitPlan,
+  QI_V2, CAVE_FACILITIES, getCavePayroll, getCaveV2Forecast, getCaveV2Upgrade, getServantRecruitPlan,
   resourceUnits, type CaveFacilityId, type PlayerState,
 } from '@xianxia/shared';
 import { GameNumber, JadeProgressBar, ScrollModal, SealButton } from '../game';
@@ -42,7 +42,7 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
   player:PlayerState;id:CaveFacilityId;pending:boolean;onJump:(id:CaveFacilityId)=>void;onNotice:(text:string)=>void;
 }) {
   const warehouse = getCaveV2Forecast(player,id);
-  const plan = getFacilityUpgradePlan(player,id);
+  const plan = getCaveV2Upgrade(player,id);
   const people = getServantRecruitPlan(player);
   const [busy,setBusy] = useState(false);
   const held = Math.floor(resourceUnits(warehouse.held));
@@ -75,7 +75,10 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
     </div>
     <div className="cave-economy-upgrade">
       {plan.upgrade ? <>
-        <div><strong>扩建至 {plan.upgrade.level} 级</strong><p>灵木 <GameNumber value={Math.floor(resourceUnits(player.resources.wood))}/> / <GameNumber value={plan.upgrade.cost.wood ?? 0}/> · 驻守上限 +{QI_V2.cave.facilities[id].staffPerLevel}</p></div>
+        <div className="cave-warehouse-growth"><strong>扩建至 {plan.upgrade.level} 级</strong><p>灵木 <GameNumber value={Math.floor(resourceUnits(player.resources.wood))}/> / <GameNumber value={plan.upgrade.cost.wood ?? 0}/> · 驻守上限 +{plan.nextStaffCap-plan.staffCap}</p>
+        <p>仓容 <GameNumber value={plan.capacity}/> → <GameNumber value={plan.nextCapacity!}/>{plan.doublesCapacity && <strong> · 仓容翻倍</strong>}</p>
+        {plan.nextStage && !plan.doublesCapacity && <p>{plan.nextStage.level} 级仓容翻倍至 <GameNumber value={plan.nextStage.capacity}/></p>}
+        </div>
         <SealButton disabled={!plan.affordable||pending} onClick={async()=>onNotice(await useGameStore.getState().upgradeFacility(id))}>扩建仓储</SealButton>
         {(!plan.affordable) && <p>{plan.capacityBlocked ? `林场仓容不足 · ${plan.materials[0]?.minimumLevel || '更高'}级可容下` : '灵木不足'}
           {id!=='forest' && <button type="button" className="cave-jump" onClick={()=>onJump('forest')}>前往林场</button>}</p>}

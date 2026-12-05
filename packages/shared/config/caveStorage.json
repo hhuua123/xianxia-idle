@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "maxLevel": 200,
+  "stageSize": 20,
+  "stageMultiplier": 3,
+  "withinStage": {
+    "start": 2,
+    "end": 3,
+    "denominator": 2
+  },
+  "cost": {
+    "normalStart": 3,
+    "normalEnd": 5,
+    "breakthrough": 9,
+    "denominator": 10
+  },
+  "facilities": [
+    "forest",
+    "mine",
+    "garden",
+    "vein"
+  ]
+}

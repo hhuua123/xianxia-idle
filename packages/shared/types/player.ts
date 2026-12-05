@@ -324,6 +324,25 @@ export interface PlayerState {
   spiritQi: number;
   qiEconomyRulesVersion?: 1 | 2;
   qiV2?: {
+    /** Absent means the historical 40%-per-level warehouse curve. Food is independent. */
+    warehouseRulesVersion?: 1;
+    /** Joint cave/array prices, staffing and capped withdrawable reserve. */
+    balanceVersion?: 1;
+    poolEscrow?: string;
+    balanceMigration?: {
+      sourceBalances: Record<Exclude<QiEscrowResource, 'qi'|'reserve'>,number>;
+      sourceEscrow: Record<Exclude<QiEscrowResource, 'qi'|'reserve'>,number>;
+      transferred: Record<Exclude<QiEscrowResource, 'qi'|'reserve'>,number>;
+      sourceAssignments: Record<CaveFacilityId,number>;
+      returnedToIdle: Record<CaveFacilityId,number>;
+      sourcePool: string;
+      sourceFrozen: string;
+    };
+    warehouseMigration?: {
+      sourceBalances: Record<'wood'|'iron'|'herb'|'rawOre', number>;
+      sourceEscrow: Record<'wood'|'iron'|'herb'|'rawOre', number>;
+      transferred: Record<'wood'|'iron'|'herb'|'rawOre', number>;
+    };
     pool: string;
     frozen: string;
     lost: string;

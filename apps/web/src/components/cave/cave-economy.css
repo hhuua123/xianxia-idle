@@ -170,3 +170,5 @@
 .cave-recruit-selector{flex-wrap:wrap}
 
 .cave-staff-availability{flex-basis:100%;text-align:right;color:var(--text-secondary);font-size:12px;line-height:1.6}
+
+.cave-warehouse-growth { flex-basis:100%; display:grid; gap:4px; }

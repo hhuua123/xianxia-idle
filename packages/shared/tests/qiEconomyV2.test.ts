@@ -10,7 +10,12 @@ import {
 const now = 1700000000000;
 const micros = unitsToMicros;
 const legacy = () => migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(),now),now);
-const fresh = () => applyDailyStaminaReset(migrateQiEconomyV2(legacy(),now,true),20000);
+// Historical V2 goldens remain frozen; joint rules have their own economic/migration suite.
+const fresh = () => {
+  const p=applyDailyStaminaReset(migrateQiEconomyV2(legacy(),now,true),20000);
+  delete p.qiV2!.balanceVersion; delete p.qiV2!.poolEscrow; delete p.qiV2!.balanceMigration;
+  return p;
+};
 function future(level: number) {
   const player = fresh();
   player.worldLayer = 'dajin';
@@ -22,7 +27,7 @@ function qiRealm(player: PlayerState) {
   player.lifespan.base = 130;
 }
 
-describe('新版灵气与洞府合同', () => {
+describe('历史灵气与洞府V2合同', () => {
   it('精确曲线、价格与安全范围', () => {
     const expected = [
       [1,150,1,1,50,40,80],[2,159,2,2,55,44,88],[3,169,2,4,60,48,95],

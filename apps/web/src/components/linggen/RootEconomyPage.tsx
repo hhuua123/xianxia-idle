@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
   getItemConfig, getQiPoolExchangePlan, getSpiritResonance, getSpiritRootUpgradePlan,
-  qiV2Array, QI_V2, SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
+  getQiWithdrawalPlan, qiV2PoolCapacity, qiV2PoolUnlock, qiV2Array, QI_V2, SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
 } from '@xianxia/shared';
 import { GameBackButton, ScrollModal } from '../game';
 import { formatAttribute } from '../game/AttributeNumber';
@@ -107,7 +107,18 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
   const incomeFloat = useIncomeFloat(income);
   const fill = Math.min(100,player.spiritQi/row.capacity*100);
   const full = player.spiritQi >= row.capacity;
-  const poolOpen = row.level >= QI_V2.array.poolUnlock;
+  const poolUnlock=qiV2PoolUnlock(player);
+  const poolOpen = row.level >= poolUnlock;
+  const poolCapacity=qiV2PoolCapacity(player);
+  const withdrawal=getQiWithdrawalPlan(player,'pool','qi');
+  const escrowWithdrawal=getQiWithdrawalPlan(player,'escrow','qi');
+  const withdraw=async(from:'pool'|'escrow')=>{
+    const plan=getQiWithdrawalPlan(player,from,'qi');
+    if(blocked || localBusy || !plan.maximum) return;
+    setLocalBusy(true);
+    try {const result=await settledLocalAction(useGameStore.getState().withdrawQi(from,'qi',plan.maximum));setNotice(result.message);}
+    finally {setLocalBusy(false);}
+  };
   const tested = qi.rootTested;
   const affinity = player.spiritRoots.affinity.includes(selected);
   const effects = directEffects(selected,root.stage,root.nextStage ?? root.stage,player);
@@ -115,7 +126,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
   const arrayReason = array.reason==='realm_cap' ? `当前境界阵级上限 ${array.realmCap} 级，破境后可继续升阵`
     : array.reason==='world_cap' || array.reason==='max_level' ? '法阵已至此界顶级'
     : array.reason==='insufficient_capacity' ? '材料仓容装不下所需数量，请先扩仓'
-    : array.reason ? `${missing.map(m=>m.label).join('、') || '布阵材料'}尚未备齐`
+    : array.reason ? `${[...missing.map(m=>m.label),...(array.spiritStoneShortage>0?['灵石']:[])].join('、') || '布阵材料'}尚未备齐`
     : '材料已备齐，可以升阵';
   const plan = exchange ? getQiPoolExchangePlan(player,exchange,1) : null;
   const buy = async () => {
@@ -233,8 +244,8 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
               aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
           </div>
           <p className="re-pool">{poolOpen
-            ? <>溢出入灵池 <b>{big(qi.pool)}</b><button type="button" className="lg-link" onClick={event=>openDetails('pool',event)}>兑换 ›</button></>
-            : '阵满后灵气散去 · 88级开启灵池'}</p>
+            ? <>溢出入灵池 <b>{big(qi.pool)}{poolCapacity!==null && ` / ${formatGameNumber(poolCapacity)}`}</b><button type="button" className="lg-link" onClick={event=>openDetails('pool',event)}>提取 / 兑换 ›</button></>
+            : `阵满后灵气散去 · ${poolUnlock}级开启灵池`}</p>
 
 
           {nextRow ? <>
@@ -256,12 +267,19 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
                   <span className="re-material-go">{FACILITY_NAME[m.facility]} ›</span>
                 </button>;
               })}
+              {array.spiritStoneCost>0 && <button type="button" className="re-material" data-state={array.spiritStoneShortage>0?'short':'ready'}
+                ref={node=>{sourceButtons.current.vein=node;}} onClick={()=>onSource('vein')} aria-label="前往灵脉筹备布阵灵石">
+                <span className="re-material-icon" data-element="metal"><img src="/assets/icons/item_spirit_stone.png" alt=""/></span>
+                <span className="re-material-name"><span>灵石</span><small>{array.spiritStoneShortage>0?`还差 ${materialShortage(array.spiritStoneShortage)}`:'已备齐'}</small></span>
+                <span className="re-material-count"><b>{materialCount(player.resources.spiritStone)}</b> / {formatGameNumber(array.spiritStoneCost)}</span>
+                <span className="re-material-go">灵脉 ›</span>
+              </button>}
             </div>
             <button type="button" ref={upgradeButton} className="lg-primary re-upgrade" disabled={blocked||!array.affordable}
               onClick={()=>onAction({kind:'upgradeArray'})}>升阵至 {nextRow.level} 级</button>
             <p className="re-hint" data-blocked={!!array.reason}>{arrayReason}</p>
           </> : <p className="re-hint">法阵已至顶级</p>}
-          {qi.frozen !== '0' && <p className="re-frozen">历史兑换凭据 {big(qi.frozen)} · 阵至 88 级转入灵池</p>}
+          {qi.frozen !== '0' && <p className="re-frozen">历史兑换凭据 {big(qi.frozen)} · 阵至 {poolUnlock} 级转入灵池</p>}
         </section>
       </div>
     </main>
@@ -281,9 +299,19 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           onCultivate={id=>{onSelect(id);setDetails(null);}}/>
       </div>
     </ScrollModal>}
-    {details==='pool' && <ScrollModal open title="灵池兑换" onClose={closeDetails}>
+    {details==='pool' && <ScrollModal open title="灵池" onClose={closeDetails}>
       <div className="re-modal">
-        <p>灵池余额 <strong>{big(qi.pool)}</strong> · 只用于兑换，不可用于培养或回提主阵。</p>
+        <p>灵池余额 <strong>{big(qi.pool)}</strong>{poolCapacity!==null && <> / {formatGameNumber(poolCapacity)} · 可存八小时产量</>}</p>
+        {qi.balanceVersion===1 ? <>
+          <p>主阵满后流入灵池；需手动提取后使用，不会自动挪用。</p>
+          <button type="button" className="lg-primary" disabled={blocked||localBusy||withdrawal.maximum===0}
+            onClick={()=>void withdraw('pool')}>{withdrawal.maximum ? `提取 ${formatGameNumber(withdrawal.maximum)} 至主阵`:'主阵已满或灵池暂无可提取灵气'}</button>
+          {qi.poolEscrow!=='0' && <>
+            <p>历史暂存 {big(qi.poolEscrow!)} · 超出新容量的既有灵气完整保留</p>
+            <button type="button" className="lg-secondary" disabled={blocked||localBusy||escrowWithdrawal.maximum===0}
+              onClick={()=>void withdraw('escrow')}>取回历史灵气 {formatGameNumber(escrowWithdrawal.maximum)}</button>
+          </>}
+        </> : <p>旧规则灵池仅用于兑换。</p>}
         {qi.migration.transferredHistorical !== '0' && <p>其中由历史兑换凭据转入 {big(qi.migration.transferredHistorical)}</p>}
         {(Object.keys(QI_V2.exchange) as PoolExchangeItem[]).map(itemId=>{
           const item = getQiPoolExchangePlan(player,itemId,1);
@@ -295,7 +323,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
         {plan && <button type="button" className="lg-primary" disabled={!!plan.reason||blocked||localBusy} onClick={()=>void buy()}>
           消耗 {formatGameNumber(plan.cost)} 兑换 1 枚</button>}
         <p role="status">{sync.qiActionPending ? sync.message : sync.qiActionNotice || notice}</p>
-        {sync.qiActionPending && !sync.busy && <button type="button" className="lg-secondary" onClick={()=>void syncClient.syncNow()}>核对兑换</button>}
+        {sync.qiActionPending && !sync.busy && <button type="button" className="lg-secondary" onClick={()=>void syncClient.syncNow()}>核对同步</button>}
       </div>
     </ScrollModal>}
   </>;
