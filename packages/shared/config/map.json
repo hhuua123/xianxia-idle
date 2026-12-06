@@ -12,8 +12,15 @@
     "fog": "/assets/ui/map_fog_cloud.png"
   },
   "stamina": {
-    "dailyMax": 20,
-    "reserveMax": 60,
+    "dailyMaxByRealm": {
+      "mortal": 100,
+      "body": 100,
+      "qi": 100,
+      "foundation": 120,
+      "jindan": 140,
+      "yuanying": 160
+    },
+    "reserveDays": 3,
     "carryNumerator": 7,
     "carryDenominator": 10
   },
@@ -28,7 +35,8 @@
   "injuryYears": 0.1,
   "randomStride": 16,
   "sweepPresets": [
-    5
+    5,
+    10
   ],
   "milestones": [
     15,

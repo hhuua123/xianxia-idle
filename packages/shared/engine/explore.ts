@@ -398,7 +398,7 @@ export function sweepSecretRealm(
   if (
     !Number.isSafeInteger(times) ||
     times < 1 ||
-    times > MAP_CONFIG.stamina.dailyMax + MAP_CONFIG.stamina.reserveMax
+    times > MAP_CONFIG.dailyRunLimit
   )
     return rejectAction(state, 'invalid_sweep_count');
   if (times > getRemainingRealmRuns(state, cfg.id))

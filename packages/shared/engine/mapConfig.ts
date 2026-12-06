@@ -126,8 +126,14 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
   if (
     !c ||
     !c.stamina ||
-    c.stamina.dailyMax !== 20 ||
-    c.stamina.reserveMax !== 60 ||
+    !c.stamina.dailyMaxByRealm ||
+    Object.keys(c.stamina.dailyMaxByRealm).join('/') !== REALMS.map((r) => r.id).join('/') ||
+    !REALMS.every(
+      (r, i) =>
+        int(c.stamina.dailyMaxByRealm[r.id], 1) &&
+        (i === 0 || c.stamina.dailyMaxByRealm[r.id] >= c.stamina.dailyMaxByRealm[REALMS[i - 1].id]),
+    ) ||
+    !int(c.stamina.reserveDays, 1) ||
     c.stamina.carryNumerator !== 7 ||
     c.stamina.carryDenominator !== 10
   )
@@ -148,7 +154,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     typeof c.injuryYears !== 'number' ||
     c.injuryYears <= 0 ||
     !Array.isArray(c.sweepPresets) ||
-    !c.sweepPresets.every((n) => int(n, 1) && n <= 80) ||
+    !c.sweepPresets.every((n) => int(n, 1) && n <= c.dailyRunLimit) ||
     c.milestones?.join('/') !== '15/30/50'
   )
     fail('rules');

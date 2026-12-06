@@ -62,28 +62,28 @@ describe('精力、日历与储蓄壶', () => {
     p = consumeStamina(p, 3).nextState;
     p = applyDailyStaminaReset(p, 101);
     expect(p.stamina).toEqual({
-      current: 20,
-      dailyMax: 20,
-      reserve: 11,
-      reserveMax: 60,
+      current: 100,
+      dailyMax: 100,
+      reserve: 67,
+      reserveMax: 300,
       lastResetDayKey: 101,
     });
-    const r = consumeStamina(p, 23);
+    const r = consumeStamina(p, 103);
     expect(r.ok).toBe(true);
     expect(r.nextState.stamina.current).toBe(0);
-    expect(r.nextState.stamina.reserve).toBe(8);
-    expect(consumeStamina(p, 32).nextState).toBe(p);
+    expect(r.nextState.stamina.reserve).toBe(64);
+    expect(consumeStamina(p, 168).nextState).toBe(p);
     expect(consumeStamina(p, -1).nextState).toBe(p);
     expect(consumeStamina(p, 0.5).ok).toBe(false);
   });
-  it('跨多日与逐日结算一致，储蓄最多三天份60点，超长间隔不循环', () => {
+  it('跨多日与逐日结算一致，储蓄最多三天份（元婴 480 点），超长间隔不循环', () => {
     const s = ready();
     let split = s;
     for (let i = 101; i <= 110; i++) split = applyDailyStaminaReset(split, i);
     const once = applyDailyStaminaReset(s, 110);
     expect(split.stamina).toEqual(once.stamina);
-    expect(once.stamina.reserve).toBe(60);
-    expect(applyDailyStaminaReset(s, 0xffffffff).stamina.reserve).toBe(60);
+    expect(once.stamina.reserve).toBe(480);
+    expect(applyDailyStaminaReset(s, 0xffffffff).stamina.reserve).toBe(480);
     expect(() => applyDailyStaminaReset(s, NaN)).toThrow();
     expect(getMapDayKey(86400 - 28800 - 1)).toBe(0);
     expect(getMapDayKey(86400 - 28800)).toBe(1);
@@ -205,7 +205,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
       expect(a.ok).toBe(true);
       expect(a.nextState.mapProgress.actionNonce).toBe(1);
       expect(s.mapProgress.actionNonce).toBe(0);
-      expect(a.nextState.stamina.current).toBe(19);
+      expect(a.nextState.stamina.current).toBe(159);
       expect(a.nextState.mapProgress.realms.qingshilin.exploration).toBe(1);
       expect(validMapState(a.nextState)).toBe(true);
     }
@@ -259,7 +259,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     expect(claimMilestoneChest(r.nextState, 'qingshilin', 50).ok).toBe(true);
     const swept = sweepSecretRealm(r.nextState, 'qingshilin', 5, seed);
     expect(swept.ok).toBe(true);
-    expect(swept.nextState.stamina.current).toBe(14);
+    expect(swept.nextState.stamina.current).toBe(154);
     expect(swept.detail?.reward.spiritStones).toBeGreaterThanOrEqual(5 * SECRET_REALMS[0].drops.spiritStoneMin);
     expect(swept.nextState.mapProgress.actionNonce).toBe(6);
     const poor = ready('qi');
@@ -402,7 +402,9 @@ it('地图配置与状态损坏拒绝，扩展世界字段保留', () => {
   expect(s.reincarnationCount).toBe(0);
   for (const patch of [
     { explorationMax: 51 },
-    { stamina: { ...MAP_CONFIG.stamina, reserveMax: 61 } },
+    { stamina: { ...MAP_CONFIG.stamina, reserveDays: 0 } },
+    { stamina: { ...MAP_CONFIG.stamina, dailyMaxByRealm: { ...MAP_CONFIG.stamina.dailyMaxByRealm, jindan: 110 } } },
+    { sweepPresets: [51] },
     { nodes: [] },
   ])
     expect(() => validateMapFile({ ...MAP_CONFIG, ...patch })).toThrow();
@@ -541,7 +543,7 @@ describe('秘境每日次数', () => {
     });
     const swept = sweepSecretRealm(before, 'qingshilin', 1, seed).nextState;
     expect(swept.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 50 });
-    expect(swept.stamina.current).toBe(18);
+    expect(swept.stamina.current).toBe(158);
     expect(exploreSecretRealm(swept, 'qingshilin', seed)).toMatchObject({
       ok: false,
       reason: 'realm_daily_limit',

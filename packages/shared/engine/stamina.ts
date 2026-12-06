@@ -14,11 +14,26 @@ export function getMapDayKey(epochSeconds: number) {
   if (day > 0xffffffff) throw new Error('[stamina] day overflow');
   return day;
 }
+/**
+ * 精力加成预留接口：精力丹、称号等系统接入后在这里汇总，返回额外的每日上限。
+ * 目前没有任何加成来源，恒为 0。
+ */
+export function getStaminaBonus(_state: PlayerState): number {
+  return 0;
+}
+/** 每日精力随境界提高，储蓄上限为若干天份；均为整数。 */
+export function getStaminaLimits(state: PlayerState) {
+  const c = MAP_CONFIG.stamina;
+  const dailyMax = (c.dailyMaxByRealm[state.realm.realmId] ?? c.dailyMaxByRealm.mortal) + getStaminaBonus(state);
+  return { dailyMax, reserveMax: dailyMax * c.reserveDays };
+}
 export function validStaminaState(s: StaminaState): boolean {
   return (
     !!s &&
-    s.dailyMax === MAP_CONFIG.stamina.dailyMax &&
-    s.reserveMax === MAP_CONFIG.stamina.reserveMax &&
+    Number.isSafeInteger(s.dailyMax) &&
+    s.dailyMax >= 1 &&
+    Number.isSafeInteger(s.reserveMax) &&
+    s.reserveMax >= 0 &&
     Number.isSafeInteger(s.current) &&
     s.current >= 0 &&
     s.current <= s.dailyMax &&
@@ -30,7 +45,8 @@ export function validStaminaState(s: StaminaState): boolean {
     s.lastResetDayKey <= 0xffffffff
   );
 }
-/** 首次只锚定日序号；以后累计跨过的完整日，每日结余各自取整，幂等且不信任角色年龄。 */
+/** 首次只锚定日序号；以后累计跨过的完整日，每日结余各自取整，幂等且不信任角色年龄。
+ *  上限随境界变化：结余按旧上限计算，入账后换成当前境界的新上限；同日内境界变化也会同步上限。 */
 export function applyDailyStaminaReset(
   state: PlayerState,
   currentDayKey: number,
@@ -42,18 +58,34 @@ export function applyDailyStaminaReset(
     currentDayKey > 0xffffffff
   )
     throw new Error('[stamina] invalid reset');
-  const prev = state.stamina;
-  if (currentDayKey <= prev.lastResetDayKey) return state;
+  const prev = state.stamina,
+    limits = getStaminaLimits(state);
+  if (currentDayKey <= prev.lastResetDayKey) {
+    if (prev.dailyMax === limits.dailyMax && prev.reserveMax === limits.reserveMax) return state;
+    const synced = clonePlayerState(state);
+    synced.stamina = {
+      ...prev,
+      ...limits,
+      current: Math.min(prev.current, limits.dailyMax),
+      reserve: Math.min(prev.reserve, limits.reserveMax),
+    };
+    return synced;
+  }
   const next = clonePlayerState(state);
+  next.stamina.dailyMax = limits.dailyMax;
+  next.stamina.reserveMax = limits.reserveMax;
   if (prev.lastResetDayKey >= 0) {
     const days = currentDayKey - prev.lastResetDayKey,
       c = MAP_CONFIG.stamina;
     const carry =
       Math.floor((prev.current * c.carryNumerator) / c.carryDenominator) +
-      (days - 1) * Math.floor((c.dailyMax * c.carryNumerator) / c.carryDenominator);
-    next.stamina.reserve = Math.min(prev.reserveMax, prev.reserve + carry);
-    next.stamina.current = prev.dailyMax;
+      (days - 1) * Math.floor((prev.dailyMax * c.carryNumerator) / c.carryDenominator);
+    next.stamina.reserve = Math.min(limits.reserveMax, prev.reserve + carry);
+    next.stamina.current = limits.dailyMax;
     next.mapProgress.dailyRunsByRealm = {};
+  } else {
+    next.stamina.current = limits.dailyMax;
+    next.stamina.reserve = Math.min(prev.reserve, limits.reserveMax);
   }
   next.stamina.lastResetDayKey = currentDayKey;
   return normalizePets(next, false);

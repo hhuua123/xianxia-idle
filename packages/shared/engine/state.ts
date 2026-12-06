@@ -148,10 +148,10 @@ export function createInitialMapProgress(): MapProgress {
 }
 export function createInitialStaminaState() {
   return {
-    current: MAP_CONFIG.stamina.dailyMax,
-    dailyMax: MAP_CONFIG.stamina.dailyMax,
+    current: MAP_CONFIG.stamina.dailyMaxByRealm.mortal,
+    dailyMax: MAP_CONFIG.stamina.dailyMaxByRealm.mortal,
     reserve: 0,
-    reserveMax: MAP_CONFIG.stamina.reserveMax,
+    reserveMax: MAP_CONFIG.stamina.dailyMaxByRealm.mortal * MAP_CONFIG.stamina.reserveDays,
     lastResetDayKey: -1,
   };
 }

@@ -162,7 +162,7 @@ for (const width of [375, 1280]) {
       .click();
     await button(page, '收起调试器').click();
     const after = await saved(page);
-    expect(after.stamina.reserve).toBe(14);
+    expect(after.stamina.reserve).toBe(70);
     expect(after.stamina.lastResetDayKey).toBe(old.stamina.lastResetDayKey + 1);
     await page.reload();
     expect((await saved(page)).stamina).toEqual(after.stamina);
@@ -194,9 +194,9 @@ for (const width of [375, 1280]) {
     await button(page, '领取100%宝箱').click();
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
     await button(page, '一键历练 ×5').click();
-    expect((await saved(page)).stamina.current).toBe(14);
+    expect((await saved(page)).stamina.current).toBe(94);
     await button(page, '一键历练 · 全部').click();
-    expect((await saved(page)).stamina.current).toBe(0);
+    expect((await saved(page)).stamina.current).toBe(50);
     await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
     await page.screenshot({
       path: `/private/tmp/xianxia-t23-secret-${width}.png`,
@@ -407,7 +407,7 @@ test('当日剩余次数少于精力时，扫荡全部只补到 50 次并保留�
   await button(page, '一键历练 · 全部').click();
   await expect(marker).toContainText('今日 50/50');
   await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
-  expect((await saved(page)).stamina.current).toBe(18);
+  expect((await saved(page)).stamina.current).toBe(98);
   await page.reload();
   await expect(page.locator('.atlas-itinerary')).toContainText('今日 50 / 50 次');
 });

@@ -67,7 +67,7 @@ const map = z.discriminatedUnion('type', [
   action('explore', { realmId: id }),
   action('choice', { choiceIndex: int.max(1) }),
   action('chest', { realmId: id, milestone: int }),
-  action('sweep', { realmId: id, times: int.min(1).max(80) }),
+  action('sweep', { realmId: id, times: int.min(1).max(50) }),
   action('cityBuy', { itemId: id, inheritance }),
   action('wandererGift', {}),
   action('wandererTrade', { inheritance }),

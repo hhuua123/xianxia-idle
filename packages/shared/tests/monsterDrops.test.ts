@@ -25,8 +25,7 @@ function swept(realmId: SecretRealmId, keyLow: number, hostile = false) {
   s.mapProgress.currentMapNodeId = realmId;
   if (hostile) s.sect.sectRelations.qingyun = 'hostile';
   const p = applyDailyStaminaReset(s, 100);
-  p.stamina.current = MAP_CONFIG.stamina.dailyMax;
-  p.stamina.reserve = 50 - MAP_CONFIG.stamina.dailyMax;
+  p.stamina.current = 50;
   return sweepSecretRealm(p, realmId, 50, { keyLow, keyHigh: 7 });
 }
 

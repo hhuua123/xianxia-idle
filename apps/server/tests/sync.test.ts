@@ -101,7 +101,7 @@ it('伪造客户端时间/新state/结果/seed拒绝入库并记风控；真实�
   expect(r.json().tickSummary.appliedSeconds).toBe(86400);
   expect(r.json().tickSummary.capped).toBe(true);
   expect(r.json().state.age - before.state.age).toBe(12);
-  expect(r.json().state.stamina.reserve).toBe(60);
+  expect(r.json().state.stamina.reserve).toBe(300);
   expect(db.snapshots).toHaveLength(1);
   const next = await sync({ baseVersion: 2, actions: [] });
   expect(next.json().tickSummary.appliedSeconds).toBe(0);
@@ -464,7 +464,7 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
   expect(saved.state.mapProgress.currentMapNodeId).toBe('qingshilin');
   expect(saved.state.mapProgress.realms.qingshilin.exploration).toBe(31);
   expect(saved.state.mapProgress.realms.qingshilin.claimedMilestones).toEqual([15, 30]);
-  expect(saved.state.stamina.current).toBe(19);
+  expect(saved.state.stamina.current).toBe(99);
 });
 
 it('权威回放原子计入每日探索与扫荡次数，独立日界重置后可以再战', async () => {

@@ -47,7 +47,7 @@ it.each([1, 2, 3, 4])(
     useGameStore.getState().initialize();
     expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v5`)).toBe(raw);
     expect(useGameStore.getState().player.resources.wood).toBe(p.resources.wood);
-    expect(useGameStore.getState().player.stamina.current).toBe(20);
+    expect(useGameStore.getState().player.stamina.current).toBe(100);
     expect(useGameStore.getState().player.stamina.reserve).toBe(0);
     expect(useGameStore.getState().player.mapProgress.realms.qingshilin.exploration).toBe(0);
     expect(JSON.parse(localStorage.getItem(LOCAL_SAVE_KEY)!).schemaVersion).toBe(7);
@@ -87,7 +87,7 @@ it('跨日调试只推进精力/散修日历，储蓄70%且刷新不重复；闭
   s.debugCrossDay();
   const after = useGameStore.getState().player;
   expect(after.stamina.reserve).toBe(6);
-  expect(after.stamina.current).toBe(20);
+  expect(after.stamina.current).toBe(100);
   expect(after.stamina.lastResetDayKey).toBe(before.stamina.lastResetDayKey + 1);
   expect(after.age).toBe(before.age);
   expect(after.sect.dayIndex).toBe(before.sect.dayIndex);
@@ -105,10 +105,10 @@ it('真实跨日遵循调用边界，72小时离线修为仍封顶24h，精力�
   s.advanceClock(later);
   const after = useGameStore.getState();
   expect(after.lastSummary?.appliedSeconds).toBe(86400);
-  expect(after.player.stamina.reserve).toBe(42);
+  expect(after.player.stamina.reserve).toBe(210);
   expect(after.player.stamina.lastResetDayKey - p.stamina.lastResetDayKey).toBe(3);
   s.advanceClock(later);
-  expect(useGameStore.getState().player.stamina.reserve).toBe(42);
+  expect(useGameStore.getState().player.stamina.reserve).toBe(210);
 });
 it('城内移动、交易、散修日记录与宝箱标记关键保存，刷新不重领', () => {
   const s = useGameStore.getState();
