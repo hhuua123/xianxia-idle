@@ -23,7 +23,7 @@
           "quantity": 8
         },
         {
-          "materialId": "low_herb",
+          "materialId": "lingcao_1",
           "quantity": 1
         }
       ]
@@ -40,7 +40,7 @@
           "quantity": 16
         },
         {
-          "materialId": "low_herb",
+          "materialId": "lingcao_1",
           "quantity": 2
         }
       ]
@@ -176,7 +176,7 @@
           "quantity": 8
         },
         {
-          "materialId": "low_herb",
+          "materialId": "lingcao_1",
           "quantity": 1
         }
       ]
@@ -193,7 +193,7 @@
           "quantity": 16
         },
         {
-          "materialId": "low_herb",
+          "materialId": "lingcao_1",
           "quantity": 2
         }
       ]
@@ -511,19 +511,19 @@
       "contributionPerUnit": 1
     },
     {
-      "id": "low_herb",
-      "name": "低阶灵草",
+      "id": "lingcao_1",
+      "name": "一品灵草",
       "source": "inventory",
-      "token": "low_herb",
+      "token": "lingcao_1",
       "refineRatio": 10,
       "outputItemId": "refined_herb",
       "contributionPerUnit": 1
     },
     {
-      "id": "ore_fragment",
-      "name": "碎灵矿",
+      "id": "yaogu_1",
+      "name": "一品妖骨",
       "source": "inventory",
-      "token": "ore_fragment",
+      "token": "yaogu_1",
       "refineRatio": 10,
       "outputItemId": "refined_iron",
       "contributionPerUnit": 1
@@ -562,11 +562,11 @@
     "spiritQi": 20000,
     "items": [
       {
-        "itemId": "low_herb",
+        "itemId": "lingcao_1",
         "quantity": 100
       },
       {
-        "itemId": "ore_fragment",
+        "itemId": "yaogu_1",
         "quantity": 100
       },
       {

@@ -79,7 +79,7 @@ async function main() {
   for (const account of ['browser_inventory_retry', 'browser_inventory_lost']) {
     const inventorySave = initialSave(Date.now());
     inventorySave.state = addItem(inventorySave.state, 'gift_sword', 2).nextState;
-    inventorySave.state = addItem(inventorySave.state, 'low_herb', 3).nextState;
+    inventorySave.state = addItem(inventorySave.state, 'lingcao_1', 3).nextState;
     await storage.createUser(account, await hash('browser-inventory-password', 4), inventorySave);
   }
   for (const account of ['browser_nurture_retry', 'browser_nurture_lost']) {

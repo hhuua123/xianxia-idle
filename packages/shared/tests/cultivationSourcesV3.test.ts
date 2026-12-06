@@ -38,7 +38,7 @@ function withSourceAccess() {
   player.spiritQi = 10000;
   const joined = joinSect(player, 'qingyun');
   expect(joined.ok).toBe(true);
-  const state = addItem(joined.nextState, 'low_herb', 100).nextState;
+  const state = addItem(joined.nextState, 'lingcao_1', 100).nextState;
   state.sect.rank = SECT_CONFIG.preachMinRank;
   state.commerce = {
     unlockedFloor: 2,

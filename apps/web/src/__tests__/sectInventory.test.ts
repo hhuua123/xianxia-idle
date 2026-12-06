@@ -130,7 +130,7 @@ it('丹药只有纳戒一份库存：锁定不能服用，解锁可服用，出�
 });
 it('锁定物品刷新后仍不会误卖，所有五分页由配置分类', () => {
   let player = createInitialPlayerState();
-  for (const id of ['gift_sword', 'healing_pill', 'manual_breath', 'low_herb', 'old_charm'])
+  for (const id of ['gift_sword', 'healing_pill', 'manual_breath', 'lingcao_1', 'old_charm'])
     player = addItem(player, id).nextState;
   useGameStore.setState({ player });
   const s = useGameStore.getState();

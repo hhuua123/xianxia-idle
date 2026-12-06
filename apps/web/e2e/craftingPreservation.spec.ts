@@ -40,7 +40,7 @@ async function seed(page: Page, legacy = false) {
   p.sect.rank = 2;
   for (const [id, n] of [
     ['gift_saber', 1],
-    ['low_herb', 30],
+    ['lingcao_1', 30],
     ['longevity_mortal', 3],
   ] as const)
     p = addItem(p, id, n).nextState;

@@ -22,7 +22,7 @@ function ready(): PlayerState {
 /** 模拟删物品之前写下的老存档：纳戒、装备栏与灵兽旧档案里都还留着已下架物品。 */
 function oldSave(): PlayerState {
   let p = addItem(ready(), 'gift_sword').nextState;
-  p = addItem(p, 'low_herb', 3).nextState;
+  p = addItem(p, 'lingcao_1', 3).nextState;
   const next = p.inventoryNextId;
   return {
     ...p,
@@ -60,7 +60,7 @@ describe('已下架物品', () => {
     const before = structuredClone(save);
     const { state, removed } = purgeRetiredItemsWithReport(save);
     expect(save).toEqual(before);
-    expect(state.inventory.map((i) => i.itemId)).toEqual(['gift_sword', 'low_herb']);
+    expect(state.inventory.map((i) => i.itemId)).toEqual(['gift_sword', 'lingcao_1']);
     expect(state.equipmentSlots.ring).toBeNull();
     expect(state.pets!.legacy!.contracts).toEqual([]);
     expect(removed).toEqual([

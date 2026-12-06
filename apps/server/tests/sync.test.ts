@@ -505,7 +505,7 @@ it('权威回放原子计入每日探索与扫荡次数，独立日界重置后�
 it('按明确装备实例重放出售、拒绝金额和混入材料，旧版本重试不会重复结算', async () => {
   const save = await db.getSave(userId);
   save.state = g.addItem(save.state, 'gift_sword', 2).nextState;
-  save.state = g.addItem(save.state, 'ore_fragment').nextState;
+  save.state = g.addItem(save.state, 'yaogu_1').nextState;
   db.saves.set(userId, save);
   const [left, sold, material] = save.state.inventory;
   const sale = { kind: 'sellEquipmentInstances', instanceIds: [sold.instanceId] };

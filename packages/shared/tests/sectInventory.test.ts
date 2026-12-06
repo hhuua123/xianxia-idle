@@ -95,8 +95,8 @@ describe('T2.1 配置与纳戒', () => {
   it('堆叠合并、非堆叠独立实例、删除后实例号不复用，冻结输入不变', () => {
     const s = ready();
     deepFreeze(s);
-    let next = add(s, 'low_herb', 2);
-    next = add(next, 'low_herb', 3);
+    let next = add(s, 'lingcao_1', 2);
+    next = add(next, 'lingcao_1', 3);
     expect(next.inventory).toHaveLength(1);
     expect(next.inventory[0].quantity).toBe(5);
     const id = next.inventory[0].instanceId;
@@ -107,11 +107,11 @@ describe('T2.1 配置与纳戒', () => {
     expect(s.inventory).toEqual([]);
   });
   it('锁定堆叠不被消耗，新收益生成独立未锁定堆叠', () => {
-    let s = add(ready(), 'low_herb', 4);
+    let s = add(ready(), 'lingcao_1', 4);
     const id = s.inventory[0].instanceId;
     s = toggleItemLock(s, id).nextState;
     expect(removeItem(s, id).ok).toBe(false);
-    s = add(s, 'low_herb', 1);
+    s = add(s, 'lingcao_1', 1);
     expect(s.inventory).toHaveLength(2);
     expect(s.inventory[0].quantity).toBe(4);
     expect(s.inventory[1].locked).toBe(false);
@@ -124,7 +124,7 @@ describe('T2.1 配置与纳戒', () => {
     },
   );
   it('未知物品/实例、超量移除与非法品质不会改动状态', () => {
-    const s = add(ready(), 'low_herb', 2);
+    const s = add(ready(), 'lingcao_1', 2);
     expect(addItem(s, 'missing').nextState).toBe(s);
     expect(removeItem(s, 999).nextState).toBe(s);
     expect(removeItem(s, s.inventory[0].instanceId, 3).nextState).toBe(s);
@@ -133,7 +133,7 @@ describe('T2.1 配置与纳戒', () => {
   });
   it('批量出售严格跳过锁定/高品质/零售价，预览与入账一致，全分页参与', () => {
     let s = add(ready(), 'gift_sword');
-    s = add(s, 'low_herb', 3);
+    s = add(s, 'lingcao_1', 3);
     s = add(s, 'beast_fang', 2);
     s = add(s, 'spirit_marrow');
     s = add(s, 'book_gf_qingyun_origin_green');
@@ -145,7 +145,7 @@ describe('T2.1 配置与纳戒', () => {
     expect(result.ok).toBe(true);
     expect(preview.soldCount).toBe(5);
     expect(result.detail).toEqual(preview);
-    expect(result.nextState.resources.spiritStone - before).toBe(unitsToMicros(14));
+    expect(result.nextState.resources.spiritStone - before).toBe(unitsToMicros(17));
     expect(result.nextState.inventory.map((i) => i.itemId)).toEqual([
       'gift_sword',
       'spirit_marrow',

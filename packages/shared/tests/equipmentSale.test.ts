@@ -8,7 +8,7 @@ import * as items from '../engine/itemConfig';
 
 function stock() {
   let state = createInitialPlayerState();
-  for (const id of ['gift_sword', 'gift_sword', 'gift_armor', 'gift_boots', 'ore_fragment', 'old_charm', 'gift_pearl']) {
+  for (const id of ['gift_sword', 'gift_sword', 'gift_armor', 'gift_boots', 'yaogu_1', 'old_charm', 'gift_pearl']) {
     const result = addItem(state, id);
     expect(result.ok).toBe(true);
     state = result.nextState;

@@ -84,7 +84,7 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     ).toThrow();
   });
   it('丹火为+15个百分点，潮汐只翻倍悟道丹与修为，不翻倍疗伤或灵气', () => {
-    let p = withItem(ready(), 'low_herb', 20);
+    let p = withItem(ready(), 'lingcao_1', 20);
     p.age = 8;
     const before = getPillCraftPlan(p, 'craft_healing_pill', true)!;
     p.age = 9;

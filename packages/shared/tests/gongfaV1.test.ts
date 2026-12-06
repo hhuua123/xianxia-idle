@@ -235,7 +235,7 @@ describe('legacy migration and acquisition', () => {
     expect(bought.nextState.fairPurchases.counts[getGongfaSource(id)!.legacyItemId]).toBe(1);
     expect(buyTianchuanFairItem(bought.nextState, offer.itemId, offer).reason).toBe('fair_limit_reached');
     p.mapProgress.currentRoomId = 'market';
-    const city = getGongfaOfferQuote(p, MAP_CONFIG.cityShop[3].itemId)!;
+    const city = getGongfaOfferQuote(p, MAP_CONFIG.cityShop.find((entry) => entry.itemId === 'city_focus_inheritance')!.itemId)!;
     expect(buyCityItem(p, city.itemId, city)).toMatchObject({ ok: true, detail: city });
     for (const day of [0, 2]) {
       p.stamina.lastResetDayKey = day;

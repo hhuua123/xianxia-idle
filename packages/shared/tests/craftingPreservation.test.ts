@@ -51,7 +51,7 @@ function item(p: PlayerState, id: string, n = 1) {
   return r.nextState;
 }
 function craftReady() {
-  return item(ready(), 'low_herb', 100);
+  return item(ready(), 'lingcao_1', 100);
 }
 function craftSeed(p: PlayerState, want: 'pattern' | 'plain' | 'failure') {
   for (let i = 0; i < 1000; i++) {
@@ -82,7 +82,7 @@ describe('炼丹与丹纹统一1.3倍', () => {
       expect(a.nextState.craftingNonce).toBe(1);
       expect(p.craftingNonce).toBe(0);
       expect(resourceUnits(p.resources.herb - a.nextState.resources.herb)).toBe(8);
-      expect(a.nextState.inventory.find((i) => i.itemId === 'low_herb')?.quantity).toBe(99);
+      expect(a.nextState.inventory.find((i) => i.itemId === 'lingcao_1')?.quantity).toBe(99);
       if (kind === 'failure') expect(a.detail?.itemId).toBeNull();
       else
         expect(a.detail?.itemId).toBe(
@@ -242,9 +242,9 @@ describe('满重道藏与老物资', () => {
       itemId: 'refined_herb',
       quantity: 2,
     });
-    p = item(p, 'ore_fragment', 21);
-    const refined = refineMaterialTier(p, 'ore_fragment', 2);
-    expect(refined.nextState.inventory.find((i) => i.itemId === 'ore_fragment')?.quantity).toBe(
+    p = item(p, 'yaogu_1', 21);
+    const refined = refineMaterialTier(p, 'yaogu_1', 2);
+    expect(refined.nextState.inventory.find((i) => i.itemId === 'yaogu_1')?.quantity).toBe(
       1,
     );
     const donation = donateMaterialsToSect(refined.nextState, 'refined_iron', 1);
@@ -252,7 +252,7 @@ describe('满重道藏与老物资', () => {
     expect(donation.nextState.sect.contribution).toBe(15);
     const locked = clonePlayerState(p);
     locked.inventory[0].locked = true;
-    expect(refineMaterialTier(locked, 'ore_fragment', 1).nextState).toBe(locked);
+    expect(refineMaterialTier(locked, 'yaogu_1', 1).nextState).toBe(locked);
     const outsider = createInitialPlayerState();
     expect(donateMaterialsToSect(outsider, 'herb', 1).reason).toBe('not_in_sect');
   });

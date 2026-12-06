@@ -231,7 +231,7 @@ test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品�
     ['gift_sword', 2],
     ['healing_pill', 3],
     ['book_gf_common_origin', 2],
-    ['low_herb', 3],
+    ['lingcao_1', 3],
     ['old_charm', 1],
     ['spirit_marrow', 1],
     ['book_gf_qingyun_origin_blue', 1],

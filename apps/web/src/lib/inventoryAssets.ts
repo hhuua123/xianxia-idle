@@ -20,7 +20,7 @@ export function getInventoryArtwork(item: ItemConfig): string {
     ? gearArtwork[gear.slot]
     : item.category === 'pill'
       ? 'detail_pill.webp'
-      : ['ore_fragment', 'refined_iron'].includes(item.id)
+      : ['refined_iron'].includes(item.id)
         ? 'detail_ore.webp'
         : item.id === 'dajin_token'
           ? 'detail_curio.webp'

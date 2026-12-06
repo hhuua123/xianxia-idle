@@ -398,18 +398,6 @@
           "minRank": 0
         },
         {
-          "itemId": "low_herb",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
-          "itemId": "ore_fragment",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
           "itemId": "pill_jiejin",
           "spiritStonePrice": 240,
           "contributionPrice": 80,
@@ -647,18 +635,6 @@
           "itemId": "pill_zhuji",
           "spiritStonePrice": 120,
           "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "low_herb",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
-          "itemId": "ore_fragment",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
           "minRank": 0
         },
         {
@@ -902,18 +878,6 @@
           "minRank": 0
         },
         {
-          "itemId": "low_herb",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
-          "itemId": "ore_fragment",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
           "itemId": "pill_jiejin",
           "spiritStonePrice": 240,
           "contributionPrice": 80,
@@ -1151,18 +1115,6 @@
           "itemId": "pill_zhuji",
           "spiritStonePrice": 120,
           "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "low_herb",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
-          "itemId": "ore_fragment",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
           "minRank": 0
         },
         {
@@ -1406,18 +1358,6 @@
           "minRank": 0
         },
         {
-          "itemId": "low_herb",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
-          "itemId": "ore_fragment",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
           "itemId": "pill_jiejin",
           "spiritStonePrice": 240,
           "contributionPrice": 80,
@@ -1655,18 +1595,6 @@
           "itemId": "pill_zhuji",
           "spiritStonePrice": 120,
           "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "low_herb",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
-          "minRank": 0
-        },
-        {
-          "itemId": "ore_fragment",
-          "spiritStonePrice": 5,
-          "contributionPrice": 2,
           "minRank": 0
         },
         {

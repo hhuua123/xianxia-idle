@@ -33,9 +33,9 @@ function stock() {
     ['plain_armor', 1], ['gift_armor', 1], ['gift_sword', 2], ['gift_saber', 1],
     ['baiyushan_blade', 1], ['zixiaodi_blade', 1], ['moyingu_blade', 1], ['jieyuan_blade', 1],
     ['plain_helm', 1], ['plain_ring', 1], ['gift_boots', 1], ['plain_necklace', 1],
-    ['longevity_qi', 2], ['healing_pill', 2], ['book_gf_qingyun_defense_green', 1], ['low_herb', 800],
+    ['longevity_qi', 2], ['healing_pill', 2], ['book_gf_qingyun_defense_green', 1], ['lingcao_1', 800],
     ['longevity_yuanying:patterned', 1],
-    ['ore_fragment', 79], ['dajin_token', 1],
+    ['yaogu_1', 79], ['dajin_token', 1],
   ] as const) {
     const result = addItem(state, id, quantity);
     if (!result.ok) throw new Error(result.reason);
@@ -187,9 +187,9 @@ test('五分类真实服丹、研习、已下架兽契读档清理、材料锁�
   expect((await saved(page)).skills.learned.gf_qingyun_defense_green?.level).toBe(1);
   await expect(workspace(page)).toContainText('此类尚无藏物');
   await category(page, '材料原石').click();
-  await show(page, 'low_herb').click();
+  await show(page, 'lingcao_1').click();
   await btn(page, '锁定物品').click();
-  expect((await saved(page)).inventory.find((entry) => entry.itemId === 'low_herb')).toMatchObject({locked:true,quantity:800});
+  expect((await saved(page)).inventory.find((entry) => entry.itemId === 'lingcao_1')).toMatchObject({locked:true,quantity:800});
   await category(page, '奇物信物').click();
   // 已下架的兽契在读档时清掉：纳戒不显示，存档里也不再有。
   await expect(btn(page, '查看白灵兽契约')).toHaveCount(0);

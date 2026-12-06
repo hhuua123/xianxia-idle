@@ -993,6 +993,198 @@
         "qiRecovery": 2.329463,
         "magicResist": 5.904177
       }
+    },
+    {
+      "itemId": "starter_1_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 12.0,
+        "crit": 1.0
+      }
+    },
+    {
+      "itemId": "starter_1_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 65.0,
+        "physicalResist": 2.221045
+      }
+    },
+    {
+      "itemId": "starter_1_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 35.0,
+        "critResist": 0.5
+      }
+    },
+    {
+      "itemId": "starter_1_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 12.127408,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "itemId": "starter_1_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 1.639492,
+        "evade": 0.75
+      }
+    },
+    {
+      "itemId": "starter_1_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 0.934873,
+        "magicResist": 2.221045
+      }
+    },
+    {
+      "itemId": "starter_2_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 36.0,
+        "crit": 1.0
+      }
+    },
+    {
+      "itemId": "starter_2_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 195.0,
+        "physicalResist": 2.649127
+      }
+    },
+    {
+      "itemId": "starter_2_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 105.0,
+        "critResist": 0.5
+      }
+    },
+    {
+      "itemId": "starter_2_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 15.627408,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "itemId": "starter_2_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 1.939492,
+        "evade": 0.75
+      }
+    },
+    {
+      "itemId": "starter_2_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 1.009873,
+        "magicResist": 2.649127
+      }
+    },
+    {
+      "itemId": "starter_3_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 69.579875,
+        "crit": 1.0
+      }
+    },
+    {
+      "itemId": "starter_3_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 376.890988,
+        "physicalResist": 2.777451
+      }
+    },
+    {
+      "itemId": "starter_3_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 202.941302,
+        "critResist": 0.5
+      }
+    },
+    {
+      "itemId": "starter_3_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 17.726736,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "itemId": "starter_3_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 2.119435,
+        "evade": 0.75
+      }
+    },
+    {
+      "itemId": "starter_3_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 1.054858,
+        "magicResist": 2.777451
+      }
+    },
+    {
+      "itemId": "starter_4_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 347.899374,
+        "crit": 1.0
+      }
+    },
+    {
+      "itemId": "starter_4_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 1884.45494,
+        "physicalResist": 2.952088
+      }
+    },
+    {
+      "itemId": "starter_4_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 1014.706507,
+        "critResist": 0.5
+      }
+    },
+    {
+      "itemId": "starter_4_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 22.854142,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "itemId": "starter_4_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 2.558927,
+        "evade": 0.75
+      }
+    },
+    {
+      "itemId": "starter_4_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 1.164732,
+        "magicResist": 2.952088
+      }
     }
   ],
   "dummies": [
