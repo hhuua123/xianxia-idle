@@ -238,12 +238,12 @@
 /* ---------- 左侧命笺 ---------- */
 .lv2-ledger {
   position: absolute;
-  left: 1.6%;
+  left: 1%;
   top: 9.6%;
   width: 20.4%;
   z-index: 10;
   /* 命笺底纸：左缘金边与左上印章各占一角，正文让开它们；右下松针压在最末行之下。 */
-  padding: calc(82 * var(--u)) calc(34 * var(--u)) calc(64 * var(--u)) calc(50 * var(--u));
+  padding: calc(82 * var(--u)) calc(46 * var(--u)) calc(64 * var(--u)) calc(40 * var(--u));
   background: url('/assets/lobby_v2/panels/panel_mingjian_bg_day.webp') center / 100% 100% no-repeat;
   color: var(--lv2-fg);
 }
@@ -947,7 +947,7 @@
   .lv2-ledger .lv2-divider { display: none; }
   .lv2-realm-label { grid-column: 2; grid-row: 1; justify-content: flex-end; font-size: 11px; }
   .lv2-realm-label img { width: 20px; height: 20px; }
-  .lv2-realm { grid-column: 2; grid-row: 2; margin: 0; font-size: 20px; text-align: right; }
+  .lv2-realm { grid-column: 2; grid-row: 2; margin: 0 0 3px; font-size: 20px; text-align: right; }
   .lv2-stat-row { grid-column: 2; justify-content: flex-end; width: 100%; padding: 0; gap: 6px; border: 0; }
   .lv2-stat-row[data-stat='lifespan'] { grid-row: 3; }
   .lv2-stat-row[data-stat='cultivation'] { grid-row: 4; }
@@ -993,6 +993,11 @@
   .lv2-log-name { font-size: 11px; }
   .lv2-log-toggle { font-size: 11px; padding: 4px; gap: 6px; }
   .lv2-log-drawer { bottom: 31px; }
+}
+
+/* 矮竖屏（如 375×667）：命笺四行占满顶部，上排地标下移让出机缘玉简与修为行 */
+@container lobby (max-width: 900px) and (max-aspect-ratio: 4/3) and (min-aspect-ratio: 1/2) {
+  .lv2-landmark.is-sect, .lv2-landmark.is-map { top: 32%; }
 }
 
 /* 被动修为飘字：从人物头顶升起，不压在脸上 */

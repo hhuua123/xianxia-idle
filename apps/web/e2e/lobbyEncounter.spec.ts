@@ -58,20 +58,23 @@ for (const count of [1, 3])
         });
         await expect(entry).toBeVisible();
         await expect(page.locator('html')).toHaveClass(dark ? /dark/ : /^(?!.*dark)/);
-        await expect(page.locator('.lobby-stat')).toHaveCount(3);
-        await expect(page.locator('.lobby-resource')).toHaveCount(4);
-        // 机缘待选时，顶部指引让位给机缘入口，不重复提示。
-        await expect(page.locator('.lobby-guide')).toHaveCount(0);
-        await expect(page.locator('.scene-controls > button')).toHaveCount(1);
+        const stats = page.locator('.lv2-ledger [data-stat]');
+        await expect(stats).toHaveCount(3);
+        // 四项资源都在 DOM 中；手机顶栏只露前两项。
+        await expect(page.locator('.lv2-resource')).toHaveCount(4);
+        await expect(page.getByRole('region', { name: '修炼操作' }).locator('.lv2-primary')).toHaveCount(1);
+        const topbar = (await page.locator('.lv2-topbar').boundingBox())!;
         const rect = (await entry.boundingBox())!;
         expect(rect.x).toBeGreaterThanOrEqual(0);
-        expect(rect.y).toBeGreaterThanOrEqual(44);
+        expect(rect.y).toBeGreaterThanOrEqual(topbar.height);
         expect(rect.x + rect.width).toBeLessThanOrEqual(viewport.width);
         expect(rect.y + rect.height).toBeLessThanOrEqual(viewport.height);
         // Include actual content boxes: a narrow parent can conceal overflowing text.
-        const protectedElements = page.locator(
-          '.lobby-stat, .lobby-stat img, .lobby-stat strong, .lobby-stat small, .lobby-identity, .lobby-resource, .lobby-journal, .scene-controls, .lobby-prop, .lobby-token',
-        );
+        const protectedElements = page
+          .locator(
+            '.lv2-ledger [data-stat], .lv2-ledger [data-stat] img, .lv2-ledger [data-stat] strong, .lv2-identity, .lv2-sectline, .lv2-resource, .lv2-log, .lv2-action, .lv2-landmark, .lv2-quick-item',
+          )
+          .filter({ visible: true });
         for (const element of await protectedElements.all()) {
           const other = (await element.boundingBox())!;
           const width = Math.max(
@@ -84,9 +87,9 @@ for (const count of [1, 3])
           );
           expect(width * height, `overlap with ${await element.getAttribute('class')}`).toBe(0);
         }
-        for (const stat of await page.locator('.lobby-stat').all()) {
+        for (const stat of await stats.all()) {
           const statRect = (await stat.boundingBox())!;
-          for (const action of await page.locator('.lobby-prop, .scene-controls').all()) {
+          for (const action of await page.locator('.lv2-landmark, .lv2-action').all()) {
             const actionRect = (await action.boundingBox())!;
             const w = Math.max(
               0,
@@ -107,11 +110,11 @@ for (const count of [1, 3])
         // 首页属性栏已不再显示修为上限等小字提示，精确值见悬停提示。
         expect(
           await page
-            .locator('.lobby-stat img')
+            .locator('.lv2-ledger img')
             .evaluateAll((nodes) =>
               nodes.every(
                 (node) =>
-                  /^\/assets\/(ui|lobby)\//.test(node.getAttribute('src') ?? '') &&
+                  /^\/assets\/(ui|lobby|lobby_v2)\//.test(node.getAttribute('src') ?? '') &&
                   (node as HTMLImageElement).naturalWidth > 0,
               ),
             ),

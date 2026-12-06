@@ -44,23 +44,17 @@ for (const width of [375, 1280])
       await page.goto('/');
       const value = page.locator('[data-stat=cultivation] strong');
       await expect(value).toHaveText('12,345');
-      await expect(page.locator('[data-stat=cultivation]')).toHaveAttribute(
-        'title',
-        '12,345',
-      );
+      await expect(value).toHaveAttribute('title', '12,345');
       // 首屏可能在存档迁移后重挂载一次，等元素稳定再取几何。
       await expect.poll(() => value.boundingBox()).not.toBeNull();
       const bounds = (await value.boundingBox())!;
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-      const columns = page.locator('.lobby-stat-column');
-      await expect(columns.nth(0).locator('[data-stat] > div > span')).toHaveText([
-        '境界',
-        '寿元',
-        '修为',
-      ]);
+      const ledger = page.getByRole('complementary', { name: '修士命笺' });
+      await expect(ledger.locator('.lv2-realm-label')).toHaveText('当前境界');
+      await expect(ledger.locator('.lv2-stat-label')).toContainText(['寿元', '修为']);
       // 灵石为 0，首页先不显示；其余资源有值时按原顺序出现在顶部资源栏。
-      await expect(page.locator('.lobby-resources [data-stat] > span')).toHaveText([
+      await expect(page.locator('.lv2-resource-name')).toHaveText([
         '灵气储备',
         '仙缘',
         '声望',
@@ -93,10 +87,10 @@ for (const [width, height] of [[375, 667], [1280, 800]]) {
     }, player);
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    const realm = page.locator('[data-stat=realm] strong');
+    const realm = page.locator('[data-stat=realm]');
     await expect(realm).toHaveText('元婴前期二层');
     const realmBounds = (await realm.boundingBox())!;
-    const ageBounds = (await page.locator('[data-stat=lifespan] > div > span').boundingBox())!;
+    const ageBounds = (await page.locator('[data-stat=lifespan] .lv2-stat-label').boundingBox())!;
     expect(ageBounds.y - (realmBounds.y + realmBounds.height)).toBeGreaterThanOrEqual(3);
   });
 }
