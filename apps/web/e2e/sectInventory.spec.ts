@@ -185,7 +185,7 @@ for (const width of [375, 1280]) {
     await button(page, '查看青云剑宗坊市').click();
     const shop = page.getByRole('dialog', { name: '青云剑宗 · 坊市' });
     await expect(shop).toContainText('36 灵石');
-    await expect(button(page, '购买筑基丹')).toBeDisabled();
+    await expect(shop.getByRole('button', { name: /^购买.*(筑基丹|破境丹)$/ })).toHaveCount(0);
     const before = await saved(page);
     await shop.getByRole('button', { name: '购买回春疗伤丹', exact: true }).click();
     expect((await saved(page)).resources.spiritStone).toBe(
@@ -202,8 +202,8 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).sect.sectRelations.qingyun).toBe('neutral');
     await button(page, '查看青云剑宗坊市').click();
     await expect(shop).toContainText('20 灵石');
-    await expect(button(page, '购买筑基丹')).toBeEnabled();
-    await button(page, '购买筑基丹').click();
+    await expect(shop.getByRole('button', { name: '购买回春疗伤丹', exact: true })).toBeEnabled();
+    await shop.getByRole('button', { name: '购买回春疗伤丹', exact: true }).click();
     await button(page, '关闭').click();
     await button(page, '拜入霸刀门').click();
     await expect(button(page, '今日俸禄已领')).toBeDisabled();

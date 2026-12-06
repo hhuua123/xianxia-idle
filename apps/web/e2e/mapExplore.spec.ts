@@ -194,8 +194,21 @@ for (const width of [375, 1280]) {
     await button(page, '领取100%宝箱').click();
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
     await button(page, '一键历练 ×5').click();
+    const loot = page.getByRole('dialog', { name: '历练所得' });
+    await expect(loot).toContainText('历练 5 次 · 耗精力 5');
+    await expect(loot.locator('.sweep-loot-stones strong')).toHaveText(/^\+[\d,]+$/);
     expect((await saved(page)).stamina.current).toBe(94);
+    await loot.getByRole('button', { name: '收入行囊' }).click();
+    await expect(loot).toBeHidden();
     await button(page, '一键历练 · 全部').click();
+    await expect(loot).toContainText('历练 44 次');
+    // 同物合并：每个物品只出现一行，数量与存档一致。
+    const names = await loot.locator('.sweep-loot-group li').allTextContents();
+    expect(new Set(names.map((n) => n.replace(/×\d+$/, ''))).size).toBe(names.length);
+    await expect(loot.getByRole('region', { name: /^炼丹材料/ })).toBeVisible();
+    await page.screenshot({ path: `/private/tmp/xianxia-d5-sweep-${width}.png` });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await loot.getByRole('button', { name: '收入行囊' }).click();
     expect((await saved(page)).stamina.current).toBe(50);
     await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
     await page.screenshot({
@@ -375,7 +388,8 @@ test('宗门节点透底徽章、在地图拜师、本宗返回和敌对客访�
   await expect(page.getByRole('dialog', { name: '霸刀门 · 坊市' })).toContainText(
     '36 灵石',
   );
-  await expect(button(page, '购买筑基丹')).toBeDisabled();
+  // 破境丹只出自炼丹，宗门坊市不再售卖突破丹。
+  await expect(page.getByRole('button', { name: /^购买.*(筑基丹|破境丹)$/ })).toHaveCount(0);
   await button(page, '购买回春疗伤丹').click();
   expect((await saved(page)).resources.spiritStone).toBe(
     state.resources.spiritStone - unitsToMicros(36),
@@ -405,6 +419,7 @@ test('当日剩余次数少于精力时，扫荡全部只补到 50 次并保留�
   await expect(page.locator('.atlas-summary')).toContainText('1/11');
   await expect(button(page, '一键历练 ×5')).toBeDisabled();
   await button(page, '一键历练 · 全部').click();
+  await page.getByRole('dialog', { name: '历练所得' }).getByRole('button', { name: '收入行囊' }).click();
   await expect(marker).toContainText('今日 50/50');
   await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
   expect((await saved(page)).stamina.current).toBe(98);

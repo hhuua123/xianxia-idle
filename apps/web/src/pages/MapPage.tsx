@@ -2,6 +2,7 @@ import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
 import { ScrollAtlas } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
+import { SweepLootModal, type SweepLoot } from '../components/map/SweepLootModal';
 import './atlas.css';
 import { PetHuntLink } from '../components/pet/PetEntryLinks';
 import { formatGameNumber } from '../utils/formatNumber';
@@ -72,6 +73,17 @@ function explorationLoot(value: unknown): MapReward['items'] {
     Number.isSafeInteger(item.quantity) && item.quantity > 0);
 }
 
+// 联网时扫荡结算只在同步回执中到达，只认带 kind 'sweep' 的结构化回执。
+function sweepReceipt(value: unknown): SweepLoot | null {
+  if (typeof value !== 'object' || value === null || !('kind' in value) || value.kind !== 'sweep') return null;
+  const items = explorationLoot(value);
+  const reward = (value as { reward?: { spiritStones?: unknown } }).reward;
+  const stones = typeof reward?.spiritStones === 'number' && Number.isSafeInteger(reward.spiritStones) ? reward.spiritStones : 0;
+  const stamina = (value as { staminaSpent?: unknown }).staminaSpent;
+  const spent = typeof stamina === 'number' && Number.isSafeInteger(stamina) ? stamina : 0;
+  return { times: Math.round(spent / MAP_CONFIG.exploreCost), staminaSpent: spent, reward: { spiritStones: stones, items } };
+}
+
 export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.mapAction),
@@ -82,6 +94,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useState<React.ReactNode>(''),
+    [sweepLoot, setSweepLoot] = useState<SweepLoot | null>(null),
     [preview, setPreview] = useState(''),
     [shopOpen, setShopOpen] = useState(false),
     [appeaseOpen, setAppeaseOpen] = useState(false),
@@ -149,6 +162,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   useEffect(() => {
     const receive = (event: Event) => {
       const { actionResults } = (event as CustomEvent<SyncResponse>).detail;
+      const sweep = actionResults.map(sweepReceipt).find((x) => x);
+      if (sweep) { setSweepLoot(sweep); return; }
       const items = actionResults.flatMap(explorationLoot);
       if (items.length) setNotice(<>藏物入戒 · <RewardItems items={items} /></>);
     };
@@ -158,11 +173,19 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const run = async (command: MapCommand) => {
     const r = await settledLocalAction(act(command));
     const loot = r.detail?.reward.items;
-    setNotice(loot?.length
+    if (command.type === 'sweep' && r.ok && r.detail) {
+      const d = r.detail;
+      setSweepLoot({ realmName: getSecretRealmConfig(command.realmId)?.name, times: command.times,
+        staminaSpent: d.staminaSpent, reward: d.reward });
+      setNotice(`${r.message} · 藏物 ${d.reward.items.reduce((n, i) => n + i.quantity, 0)} 件`);
+    } else setNotice(loot?.length
       ? <>{r.message} · <RewardItems items={loot} /></>
       : r.message);
     if (r.ok) {
-      if (r.detail) {
+      // 一键历练由结算单统一呈现，不再叠加飘字。
+      if (command.type === 'sweep' && r.detail) {
+        // 结算单已展示灵石与藏物。
+      } else if (r.detail) {
         const d = r.detail;
         if (d.reward.spiritStones)
           floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
@@ -581,6 +604,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </div>
           )}
         </ScrollModal>
+        <SweepLootModal loot={sweepLoot} onClose={() => setSweepLoot(null)} />
         <BattleReportModal
           key={reportKey}
           report={battles[0]?.report ?? null}
