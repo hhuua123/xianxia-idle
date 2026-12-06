@@ -862,7 +862,7 @@ export const useGameStore = create<GameStore>()(
               patterned = r.detail.patterned;
               failed = !r.detail.success;
               message = r.detail.success
-                ? `${patterned ? '丹纹极品丹！' : '开炉成丹 · '}${getItemConfig(r.detail.itemId!)?.name}`
+                ? `${patterned ? '丹纹极品丹！' : '开炉成丹 · '}${getItemConfig(r.detail.itemId!)?.name}${r.detail.quantity > 1 ? ` ×${r.detail.quantity}` : ''}`
                 : '炉火散去，未能成丹；本炉材料已消耗';
             }
             break;

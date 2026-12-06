@@ -66,6 +66,10 @@ export function PillWorkshop() {
     [fire, setFire] = useState(true),
     { notice, run } = useGrowthFeedback();
   const plan = getPillCraftPlan(p, recipeId, fire)!;
+  const patternedId = plan.recipe.outputItemId + CRAFTING_CONFIG.patternedSuffix;
+  // 破境丹等没有丹纹品的丹方不展示丹纹产物与丹纹概率。
+  const patternable = !!getItemConfig(patternedId);
+  const batch = plan.recipe.outputQuantity ?? 1;
   return (
     <ScrollCard variant="gold">
       <h2 className="sect-subtitle">炼丹房</h2>
@@ -93,8 +97,10 @@ export function PillWorkshop() {
       ) : (
         <>
           <div className="growth-plan">
-            <h3><ItemName itemId={plan.recipe.outputItemId} /> <ItemGrade itemId={plan.recipe.outputItemId} /></h3>
-            <p>丹纹产物 · <ItemName itemId={plan.recipe.outputItemId + CRAFTING_CONFIG.patternedSuffix} /> <ItemGrade itemId={plan.recipe.outputItemId + CRAFTING_CONFIG.patternedSuffix} /></p>
+            <h3><ItemName itemId={plan.recipe.outputItemId} /> <ItemGrade itemId={plan.recipe.outputItemId} />{batch > 1 && <> · 每炉 <GameNumber value={batch} /> 颗</>}</h3>
+            {patternable
+              ? <p>丹纹产物 · <ItemName itemId={patternedId} /> <ItemGrade itemId={patternedId} /></p>
+              : <p>此丹无丹纹品</p>}
             <SealBadge variant="ink">需<RealmLabel realmId={plan.recipe.realmId} /></SealBadge>
             <ul>
               {plan.recipe.materials.map((m) => (
@@ -106,15 +112,15 @@ export function PillWorkshop() {
               ))}
             </ul>
             <p>
-              成丹率 {(plan.successRate * 100).toFixed(0)}% · 成丹后丹纹率{' '}
-              {(plan.patternedChance * 100).toFixed(0)}%
+              成丹率 {(plan.successRate * 100).toFixed(0)}%
+              {patternable && <> · 成丹后丹纹率 {(plan.patternedChance * 100).toFixed(0)}%</>}
             </p>
-            <p
+            {patternable && <p
               className="sect-intro"
               title={`每炉丹纹概率 ${(plan.successRate * plan.patternedChance * 100).toFixed(1)}%`}
             >
               每炉丹纹概率约 {Math.round(plan.successRate * plan.patternedChance * 100)}%
-            </p>
+            </p>}
           </div>
           <div className="map-action-row">
             <SealButton
