@@ -1,0 +1,868 @@
+{
+ "version": 1,
+ "surnames": [
+  {
+   "name": "王",
+   "weight": 3
+  },
+  {
+   "name": "李",
+   "weight": 3
+  },
+  {
+   "name": "张",
+   "weight": 3
+  },
+  {
+   "name": "刘",
+   "weight": 3
+  },
+  {
+   "name": "陈",
+   "weight": 3
+  },
+  {
+   "name": "杨",
+   "weight": 3
+  },
+  {
+   "name": "赵",
+   "weight": 3
+  },
+  {
+   "name": "黄",
+   "weight": 3
+  },
+  {
+   "name": "周",
+   "weight": 3
+  },
+  {
+   "name": "吴",
+   "weight": 3
+  },
+  {
+   "name": "徐",
+   "weight": 3
+  },
+  {
+   "name": "孙",
+   "weight": 3
+  },
+  {
+   "name": "胡",
+   "weight": 3
+  },
+  {
+   "name": "朱",
+   "weight": 3
+  },
+  {
+   "name": "高",
+   "weight": 3
+  },
+  {
+   "name": "林",
+   "weight": 3
+  },
+  {
+   "name": "何",
+   "weight": 3
+  },
+  {
+   "name": "郭",
+   "weight": 3
+  },
+  {
+   "name": "马",
+   "weight": 3
+  },
+  {
+   "name": "罗",
+   "weight": 3
+  },
+  {
+   "name": "梁",
+   "weight": 3
+  },
+  {
+   "name": "宋",
+   "weight": 3
+  },
+  {
+   "name": "郑",
+   "weight": 3
+  },
+  {
+   "name": "谢",
+   "weight": 3
+  },
+  {
+   "name": "韩",
+   "weight": 3
+  },
+  {
+   "name": "唐",
+   "weight": 3
+  },
+  {
+   "name": "冯",
+   "weight": 3
+  },
+  {
+   "name": "于",
+   "weight": 3
+  },
+  {
+   "name": "董",
+   "weight": 3
+  },
+  {
+   "name": "萧",
+   "weight": 3
+  },
+  {
+   "name": "程",
+   "weight": 3
+  },
+  {
+   "name": "曹",
+   "weight": 3
+  },
+  {
+   "name": "袁",
+   "weight": 3
+  },
+  {
+   "name": "邓",
+   "weight": 3
+  },
+  {
+   "name": "许",
+   "weight": 3
+  },
+  {
+   "name": "傅",
+   "weight": 3
+  },
+  {
+   "name": "沈",
+   "weight": 3
+  },
+  {
+   "name": "曾",
+   "weight": 3
+  },
+  {
+   "name": "彭",
+   "weight": 3
+  },
+  {
+   "name": "吕",
+   "weight": 3
+  },
+  {
+   "name": "苏",
+   "weight": 3
+  },
+  {
+   "name": "卢",
+   "weight": 3
+  },
+  {
+   "name": "蒋",
+   "weight": 3
+  },
+  {
+   "name": "蔡",
+   "weight": 3
+  },
+  {
+   "name": "贾",
+   "weight": 3
+  },
+  {
+   "name": "丁",
+   "weight": 3
+  },
+  {
+   "name": "魏",
+   "weight": 3
+  },
+  {
+   "name": "薛",
+   "weight": 3
+  },
+  {
+   "name": "叶",
+   "weight": 3
+  },
+  {
+   "name": "阎",
+   "weight": 3
+  },
+  {
+   "name": "余",
+   "weight": 3
+  },
+  {
+   "name": "潘",
+   "weight": 3
+  },
+  {
+   "name": "杜",
+   "weight": 3
+  },
+  {
+   "name": "戴",
+   "weight": 3
+  },
+  {
+   "name": "夏",
+   "weight": 3
+  },
+  {
+   "name": "钟",
+   "weight": 3
+  },
+  {
+   "name": "汪",
+   "weight": 3
+  },
+  {
+   "name": "田",
+   "weight": 3
+  },
+  {
+   "name": "任",
+   "weight": 3
+  },
+  {
+   "name": "姜",
+   "weight": 3
+  },
+  {
+   "name": "范",
+   "weight": 3
+  },
+  {
+   "name": "方",
+   "weight": 3
+  },
+  {
+   "name": "石",
+   "weight": 3
+  },
+  {
+   "name": "姚",
+   "weight": 3
+  },
+  {
+   "name": "谭",
+   "weight": 3
+  },
+  {
+   "name": "廖",
+   "weight": 3
+  },
+  {
+   "name": "邹",
+   "weight": 3
+  },
+  {
+   "name": "熊",
+   "weight": 3
+  },
+  {
+   "name": "金",
+   "weight": 3
+  },
+  {
+   "name": "陆",
+   "weight": 3
+  },
+  {
+   "name": "郝",
+   "weight": 3
+  },
+  {
+   "name": "孔",
+   "weight": 3
+  },
+  {
+   "name": "白",
+   "weight": 3
+  },
+  {
+   "name": "崔",
+   "weight": 3
+  },
+  {
+   "name": "康",
+   "weight": 3
+  },
+  {
+   "name": "毛",
+   "weight": 3
+  },
+  {
+   "name": "邱",
+   "weight": 3
+  },
+  {
+   "name": "秦",
+   "weight": 3
+  },
+  {
+   "name": "江",
+   "weight": 3
+  },
+  {
+   "name": "史",
+   "weight": 3
+  },
+  {
+   "name": "顾",
+   "weight": 3
+  },
+  {
+   "name": "侯",
+   "weight": 3
+  },
+  {
+   "name": "邵",
+   "weight": 3
+  },
+  {
+   "name": "孟",
+   "weight": 3
+  },
+  {
+   "name": "龙",
+   "weight": 3
+  },
+  {
+   "name": "万",
+   "weight": 3
+  },
+  {
+   "name": "段",
+   "weight": 3
+  },
+  {
+   "name": "雷",
+   "weight": 3
+  },
+  {
+   "name": "钱",
+   "weight": 3
+  },
+  {
+   "name": "汤",
+   "weight": 3
+  },
+  {
+   "name": "尹",
+   "weight": 3
+  },
+  {
+   "name": "黎",
+   "weight": 3
+  },
+  {
+   "name": "易",
+   "weight": 3
+  },
+  {
+   "name": "常",
+   "weight": 3
+  },
+  {
+   "name": "武",
+   "weight": 3
+  },
+  {
+   "name": "乔",
+   "weight": 3
+  },
+  {
+   "name": "贺",
+   "weight": 3
+  },
+  {
+   "name": "赖",
+   "weight": 3
+  },
+  {
+   "name": "龚",
+   "weight": 3
+  },
+  {
+   "name": "文",
+   "weight": 3
+  },
+  {
+   "name": "庞",
+   "weight": 1
+  },
+  {
+   "name": "樊",
+   "weight": 1
+  },
+  {
+   "name": "兰",
+   "weight": 1
+  },
+  {
+   "name": "殷",
+   "weight": 1
+  },
+  {
+   "name": "施",
+   "weight": 1
+  },
+  {
+   "name": "陶",
+   "weight": 1
+  },
+  {
+   "name": "洪",
+   "weight": 1
+  },
+  {
+   "name": "翟",
+   "weight": 1
+  },
+  {
+   "name": "安",
+   "weight": 1
+  },
+  {
+   "name": "颜",
+   "weight": 1
+  },
+  {
+   "name": "倪",
+   "weight": 1
+  },
+  {
+   "name": "严",
+   "weight": 1
+  },
+  {
+   "name": "温",
+   "weight": 1
+  },
+  {
+   "name": "季",
+   "weight": 1
+  },
+  {
+   "name": "俞",
+   "weight": 1
+  },
+  {
+   "name": "章",
+   "weight": 1
+  },
+  {
+   "name": "鲁",
+   "weight": 1
+  },
+  {
+   "name": "葛",
+   "weight": 1
+  },
+  {
+   "name": "伍",
+   "weight": 1
+  },
+  {
+   "name": "韦",
+   "weight": 1
+  },
+  {
+   "name": "申",
+   "weight": 1
+  },
+  {
+   "name": "尤",
+   "weight": 1
+  },
+  {
+   "name": "毕",
+   "weight": 1
+  },
+  {
+   "name": "聂",
+   "weight": 1
+  },
+  {
+   "name": "焦",
+   "weight": 1
+  },
+  {
+   "name": "向",
+   "weight": 1
+  },
+  {
+   "name": "柳",
+   "weight": 1
+  },
+  {
+   "name": "邢",
+   "weight": 1
+  },
+  {
+   "name": "路",
+   "weight": 1
+  },
+  {
+   "name": "岳",
+   "weight": 1
+  },
+  {
+   "name": "齐",
+   "weight": 1
+  },
+  {
+   "name": "梅",
+   "weight": 1
+  },
+  {
+   "name": "莫",
+   "weight": 1
+  },
+  {
+   "name": "庄",
+   "weight": 1
+  },
+  {
+   "name": "辛",
+   "weight": 1
+  },
+  {
+   "name": "管",
+   "weight": 1
+  },
+  {
+   "name": "祝",
+   "weight": 1
+  },
+  {
+   "name": "左",
+   "weight": 1
+  },
+  {
+   "name": "谷",
+   "weight": 1
+  },
+  {
+   "name": "祁",
+   "weight": 1
+  },
+  {
+   "name": "时",
+   "weight": 1
+  },
+  {
+   "name": "舒",
+   "weight": 1
+  },
+  {
+   "name": "耿",
+   "weight": 1
+  },
+  {
+   "name": "卜",
+   "weight": 1
+  },
+  {
+   "name": "詹",
+   "weight": 1
+  },
+  {
+   "name": "关",
+   "weight": 1
+  },
+  {
+   "name": "苗",
+   "weight": 1
+  },
+  {
+   "name": "凌",
+   "weight": 1
+  },
+  {
+   "name": "费",
+   "weight": 1
+  },
+  {
+   "name": "纪",
+   "weight": 1
+  },
+  {
+   "name": "靳",
+   "weight": 1
+  },
+  {
+   "name": "盛",
+   "weight": 1
+  },
+  {
+   "name": "童",
+   "weight": 1
+  },
+  {
+   "name": "甄",
+   "weight": 1
+  },
+  {
+   "name": "项",
+   "weight": 1
+  },
+  {
+   "name": "曲",
+   "weight": 1
+  },
+  {
+   "name": "成",
+   "weight": 1
+  },
+  {
+   "name": "游",
+   "weight": 1
+  },
+  {
+   "name": "裴",
+   "weight": 1
+  },
+  {
+   "name": "席",
+   "weight": 1
+  },
+  {
+   "name": "卫",
+   "weight": 1
+  },
+  {
+   "name": "屈",
+   "weight": 1
+  },
+  {
+   "name": "鲍",
+   "weight": 1
+  },
+  {
+   "name": "霍",
+   "weight": 1
+  },
+  {
+   "name": "翁",
+   "weight": 1
+  },
+  {
+   "name": "隋",
+   "weight": 1
+  },
+  {
+   "name": "甘",
+   "weight": 1
+  },
+  {
+   "name": "景",
+   "weight": 1
+  },
+  {
+   "name": "单",
+   "weight": 1
+  },
+  {
+   "name": "柏",
+   "weight": 1
+  },
+  {
+   "name": "宁",
+   "weight": 1
+  },
+  {
+   "name": "柯",
+   "weight": 1
+  },
+  {
+   "name": "阮",
+   "weight": 1
+  },
+  {
+   "name": "桂",
+   "weight": 1
+  },
+  {
+   "name": "闵",
+   "weight": 1
+  },
+  {
+   "name": "柴",
+   "weight": 1
+  },
+  {
+   "name": "华",
+   "weight": 1
+  },
+  {
+   "name": "车",
+   "weight": 1
+  },
+  {
+   "name": "冉",
+   "weight": 1
+  },
+  {
+   "name": "房",
+   "weight": 1
+  },
+  {
+   "name": "边",
+   "weight": 1
+  },
+  {
+   "name": "吉",
+   "weight": 1
+  },
+  {
+   "name": "饶",
+   "weight": 1
+  },
+  {
+   "name": "戚",
+   "weight": 1
+  },
+  {
+   "name": "古",
+   "weight": 1
+  },
+  {
+   "name": "米",
+   "weight": 1
+  },
+  {
+   "name": "池",
+   "weight": 1
+  },
+  {
+   "name": "滕",
+   "weight": 1
+  },
+  {
+   "name": "苑",
+   "weight": 1
+  },
+  {
+   "name": "宫",
+   "weight": 1
+  }
+ ],
+ "compoundSurnames": [
+  "欧阳",
+  "上官",
+  "慕容",
+  "司马",
+  "端木",
+  "南宫",
+  "东方",
+  "独孤"
+ ],
+ "compoundSurnameBp": 500,
+ "singleGivenBp": 3000,
+ "sectCharBp": 4000,
+ "given": {
+  "male": "之远平安明文武正守恒修德承启怀谦和嘉允思景舟川野岩林松柏楠杉竹尘寻言行知书诚仁信义骞驰逍晏朗弘毅度观鸿鹏鹤墨砚屹渊泓潜樵牧",
+  "female": "婉柔素雪婵娟秋春兰蕙芸菱荷莲萍茵芊苒若依语瑶琳琼瑾嫣妍姝婷绾绮黛眉莺燕蝶晚晴初筠漪澄汐沅湘映微念欢予栖",
+  "neutral": "云风雨露星辰光华晨夕歌声宁然一心白青玄舒遥乔南北清"
+ },
+ "sectChars": {
+  "qingyun": {
+   "male": "锋玄寒逸霄凛翊铮锐凌明朔衍涯冽昭",
+   "female": "云澜霁岚晗澈曦翎清羽昭凌"
+  },
+  "badao": {
+   "male": "岳雄钧磐啸骁刚烽彪擎悍铎戟钺铁崖嵩震威猎",
+   "female": "烈峥焰烁炎昂飒英缨岚"
+  },
+  "yuling": {
+   "male": "鹿鸣禾溪桐苇蒲藤葵灵",
+   "female": "灵鹿芷萤禾溪桐翠苓荇蘅雀鹊蕊萝菁茸鸾鹂"
+  },
+  "zhenyue": {
+   "male": "山石垣厚崇岱坤固磊峙岩墉坚稳敦笃钟壁岗",
+   "female": "岱峦恒笃坤垣磬岚"
+  },
+  "xingluo": {
+   "male": "星衡宸弈珩墨枢玑象辰律历韬策睿哲穹",
+   "female": "星璇宸珩玑辰纬律渺穹"
+  },
+  "yingyue": {
+   "male": "影霜隐弦夜寂宵烟潇杳",
+   "female": "月影霜绮弦夜汐寂宵烟霏絮宛潇杳翩蝉缈"
+  }
+ },
+ "blockedNames": [
+  "韩立",
+  "李白",
+  "杜甫",
+  "白居易",
+  "王维",
+  "苏轼",
+  "李清照",
+  "诸葛亮",
+  "曹操",
+  "刘备",
+  "关羽",
+  "张飞",
+  "孙权",
+  "岳飞",
+  "秦桧",
+  "萧炎",
+  "林动",
+  "叶凡",
+  "石昊",
+  "唐三",
+  "罗峰",
+  "王林",
+  "孟浩",
+  "白小纯",
+  "方源",
+  "李逍遥",
+  "赵灵儿",
+  "林月如",
+  "张无忌",
+  "令狐冲",
+  "郭靖",
+  "黄蓉",
+  "杨过",
+  "段誉",
+  "乔峰",
+  "萧峰",
+  "虚竹",
+  "韦小宝",
+  "陈近南",
+  "南宫婉",
+  "王语嫣",
+  "周芷若",
+  "东方不败",
+  "独孤求败",
+  "慕容复",
+  "欧阳锋",
+  "上官婉儿",
+  "司马懿",
+  "司马迁",
+  "杜子腾",
+  "范统",
+  "史珍香",
+  "朱逸群",
+  "秦寿生",
+  "吴仁耀",
+  "沈照云"
+ ],
+ "blockedChars": "死尸亡鬼魔妖淫贱屎尿"
+}
