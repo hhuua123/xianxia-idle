@@ -31,6 +31,7 @@ import {
 } from '../components/game';
 import { Icon } from '../components/ui';
 import { GoodsList } from '../components/sect/GoodsList';
+import { SectRosterBook } from '../components/sect/SectRosterBook';
 import { SectLibrary, SectMarket } from '../components/sect/SectServices';
 import {
   SectDutyStrip,
@@ -343,7 +344,7 @@ function SectRelations({
 
 const services: Record<string, readonly string[]> = {
   master: ['请安领俸', '考核晋升', '六派往来', '门规与去留'],
-  steward: ['宗门差事', '今日悬赏', '灵材捐献'],
+  steward: ['宗门差事', '今日悬赏', '灵材捐献', '同门名录'],
   mentor: ['聆听讲道', '宗门闭关'],
 };
 type DeskSelection = {
@@ -723,6 +724,8 @@ function SectTask({
       return <SectDutyOptions sect={sect} run={run} />;
     case '今日悬赏':
       return <SectBounties current={current} player={player} run={run} />;
+    case '同门名录':
+      return <SectRosterBook sectId={current.id} sectName={current.name} />;
     case '灵材捐献':
       return <MaterialPanel mode="donate" />;
     default: {

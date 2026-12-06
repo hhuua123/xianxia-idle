@@ -540,3 +540,188 @@
     font-size: 0.8rem;
   }
 }
+
+/* ---------- 同门名录 ---------- */
+.sect-mingce-head p {
+  margin-top: 0.3rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+.sect-mingce-head strong {
+  color: var(--text-primary);
+  font: 700 1rem var(--font-realm);
+}
+.sect-mingce-head h3 .seal-badge {
+  vertical-align: middle;
+}
+.sect-mingce-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+.sect-mingce-tabs {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sect-mingce-tabs button {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  min-height: 34px;
+  padding: 0.3rem 0.62rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+.sect-mingce-tabs small {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.sect-mingce-tabs button[aria-pressed='true'] {
+  border-color: var(--accent-jade);
+  color: var(--accent-jade);
+  background: color-mix(in srgb, var(--accent-jade) 10%, var(--bg-card));
+  font-weight: 700;
+}
+.sect-mingce-search {
+  flex: 0 1 11rem;
+  min-width: 8rem;
+  min-height: 34px;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.84rem;
+}
+.sect-mingce-search:focus-visible,
+.sect-mingce-tabs button:focus-visible,
+.sect-mingce-list button:focus-visible,
+.sect-mingce-more:focus-visible {
+  outline: 2px solid var(--accent-jade);
+  outline-offset: 1px;
+}
+.sect-mingce-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.sect-mingce-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  text-align: left;
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  background: var(--bg-card);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.sect-mingce-list button:hover {
+  border-color: var(--accent-jade);
+  background: color-mix(in srgb, var(--accent-jade) 6%, var(--bg-card));
+}
+.sect-mingce-list img {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+}
+.sect-mingce-list span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.sect-mingce-list strong {
+  font: 650 0.95rem var(--font-realm);
+}
+.sect-mingce-list small,
+.sect-mingce-list em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-style: normal;
+  color: var(--text-secondary);
+}
+.sect-mingce-list small[data-realm='yuanying'] {
+  color: var(--accent-cinnabar);
+}
+.sect-mingce-list small[data-realm='jindan'] {
+  color: var(--accent-gold);
+}
+.sect-mingce-empty {
+  margin-top: 0.8rem;
+  color: var(--text-secondary);
+}
+.sect-mingce-more {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 0.6rem;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 5px;
+  color: var(--accent-jade);
+  font-size: 0.85rem;
+}
+.sect-mingce-profile {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+.sect-mingce-profile > img {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+.sect-mingce-profile > div {
+  min-width: 0;
+  flex: 1;
+}
+.sect-mingce-realm {
+  font: 650 1.05rem var(--font-realm);
+  color: var(--accent-jade);
+}
+.sect-mingce-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-block: 0.4rem 0.6rem;
+}
+@media (max-width: 430px) {
+  .sect-mingce-search {
+    flex: 1 1 100%;
+  }
+  .sect-mingce-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sect-mingce-list img {
+    width: 36px;
+    height: 36px;
+  }
+  .sect-mingce-profile {
+    flex-direction: column;
+    align-items: center;
+  }
+  .sect-mingce-profile > div {
+    width: 100%;
+  }
+}
