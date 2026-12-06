@@ -223,7 +223,7 @@ describe('attemptRealmBreakthrough：权威随机值契约（复审 R1）', () =
     expect(emptyOptions.nextState).toBe(state);
     // 只带丹药不带随机值同样拒绝
     const pillOnly = attemptRealmBreakthrough(state, {
-      pillId: 'pill_zhuji',
+      pillCount: 1,
     } as unknown as TribulationOptions);
     expect(pillOnly.ok).toBe(false);
     expect(pillOnly.reason).toBe('missing_rng_params');
@@ -384,64 +384,14 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
   });
 });
 
-describe('attemptRealmBreakthrough：破境丹加成', () => {
-  it('筑基丹（普通）提升练气 → 筑基渡劫成功率至 0.75', () => {
+describe('attemptRealmBreakthrough：旧路径不收破境丹', () => {
+  it('非正式渡劫路径带丹数直接拒绝：返回原引用', () => {
     const state = fullQiFinalState();
-    // roll 0.70：无丹（成功率 0.55）失败，服丹（0.75）成功
-    const without = attemptRealmBreakthrough(state, { authoritativeRoll: 0.7 });
-    expectTribulationDetail(without.detail);
-    expect(without.detail?.kind === 'realm-tribulation' && without.detail.success).toBe(false);
-
-    const withPill = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.7,
-      pillId: 'pill_zhuji',
-    });
-    const detail = expectTribulationDetail(withPill.detail);
-    expect(detail.successRate).toBeCloseTo(0.75);
-    expect(detail.pillBonusApplied).toBe(0.2);
-    expect(detail.pillUsedId).toBe('pill_zhuji');
-    expect(detail.success).toBe(true);
-  });
-
-  it('丹纹极品筑基丹效果+30%：成功率 0.81', () => {
-    const state = fullQiFinalState();
-    // roll 0.80：普通丹（0.75）失败，丹纹极品（0.81）成功
-    const normal = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.8,
-      pillId: 'pill_zhuji',
-      pillQuality: 'normal',
-    });
-    expect(expectTribulationDetail(normal.detail).success).toBe(false);
-
-    const patterned = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.8,
-      pillId: 'pill_zhuji',
-      pillQuality: 'patterned',
-    });
-    const detail = expectTribulationDetail(patterned.detail);
-    expect(detail.successRate).toBeCloseTo(0.81);
-    expect(detail.pillBonusApplied).toBe(0.26);
-    expect(detail.success).toBe(true);
-  });
-
-  it('品阶不符的破境丹直接拒绝：返回原引用', () => {
-    const state = fullQiFinalState();
-    const result = attemptRealmBreakthrough(state, {
-      authoritativeRoll: 0.1,
-      pillId: 'pill_jiejin', // 结金丹用于筑基→金丹，不可在练气→筑基服用
-    });
+    const result = attemptRealmBreakthrough(state, { authoritativeRoll: 0.1, pillCount: 1 });
     expect(result.ok).toBe(false);
     expect(result.reason).toBe('invalid_pill_for_realm');
     expect(result.nextState).toBe(state);
-  });
-
-  it('不存在的丹药 ID 拒绝受理', () => {
-    const result = attemptRealmBreakthrough(fullQiFinalState(), {
-      authoritativeRoll: 0.1,
-      pillId: 'pill_nonsense',
-    });
-    expect(result.ok).toBe(false);
-    expect(result.reason).toBe('invalid_pill_for_realm');
+    expect(attemptRealmBreakthrough(state, { authoritativeRoll: 0.1, pillCount: 0 }).ok).toBe(true);
   });
 });
 
@@ -604,7 +554,7 @@ describe('纯函数红线：深冻结输入逐路径验证不变性（审核问�
 
     const badPill = attemptRealmBreakthrough(full, {
       authoritativeRoll: 0.1,
-      pillId: 'pill_jiejin',
+      pillCount: 1,
     });
     expect(badPill.ok).toBe(false);
     expect(badPill.nextState).toBe(full);

@@ -100,8 +100,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('midBreakthrough') }),
   z.strictObject({
     kind: z.literal('realmBreakthrough'),
-    pillId: id.optional(),
-    pillQuality: z.enum(['normal', 'patterned']).optional(),
+    pillCount: int.min(0).max(10).optional(),
   }),
   z.strictObject({
     kind: z.literal('upgradeRoot'),

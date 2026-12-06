@@ -1,7 +1,7 @@
 import file from '../config/crafting.json';
 import { deepFreeze } from './configValidate';
 import { getItemConfig } from './itemConfig';
-import { REALMS, BREAKTHROUGH_PILLS } from './config';
+import { REALMS } from './config';
 import { COMBAT_STAT_IDS, type StatBonuses } from '../types/combat';
 import type { RealmId, ResourceId } from '../types/player';
 export interface MaterialDef {
@@ -17,6 +17,8 @@ export interface PillRecipe {
   id: string;
   name: string;
   outputItemId: string;
+  /** 一炉产出数量，缺省为 1 */
+  outputQuantity?: number;
   realmId: RealmId;
   successRate: number;
   materials: { materialId: string; quantity: number }[];
@@ -133,7 +135,8 @@ export function validateCraftingFile(raw: unknown): Readonly<CraftingConfig> {
         r.name &&
         realm(r.realmId) &&
         getItemConfig(r.outputItemId)?.category === 'pill' &&
-        getItemConfig(r.outputItemId + c.patternedSuffix)?.category === 'pill' &&
+        (r.outputQuantity === undefined || int(r.outputQuantity, 1)) &&
+        [undefined, 'pill'].includes(getItemConfig(r.outputItemId + c.patternedSuffix)?.category) &&
         r.successRate > 0 &&
         r.successRate + c.sectWorkshop.successBonus <= 1 &&
         r.materials.length &&
@@ -201,12 +204,6 @@ export function validateCraftingFile(raw: unknown): Readonly<CraftingConfig> {
     )
   )
     fail('pill feed');
-  for (const p of BREAKTHROUGH_PILLS)
-    if (
-      Math.abs(p.patternedBonus - (p.bonus * c.patternedNumerator) / c.patternedDenominator) >
-      Number.EPSILON
-    )
-      fail('breakthrough pattern multiplier');
   return deepFreeze(c);
 }
 export const CRAFTING_CONFIG = validateCraftingFile(file);

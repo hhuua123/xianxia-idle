@@ -3,7 +3,7 @@ import { AttributeNumber } from '../game/AttributeNumber';
 import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState } from 'react';
 import {
-  BREAKTHROUGH_PILLS, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getEquipmentSaleBlock,
+  isPojingPill, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getEquipmentSaleBlock,
   isLegacyGongfaBook, legacyBookTarget, getGongfa, meetsGongfaRealm,
   getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
 } from '@xianxia/shared';
@@ -111,9 +111,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const manual = !!book || oldManual;
   const canLearn = book && (book.sectId === 'common' || book.sectId === player.sect.currentSectId) &&
     meetsGongfaRealm(player.realm.realmId, book.forms[0].realmGate) && !player.skills.learned[book.id];
-  const breakthrough = BREAKTHROUGH_PILLS.some((pill) =>
-    item.id === pill.id || item.id === pill.id + CRAFTING_CONFIG.patternedSuffix
-  );
+  const breakthrough = isPojingPill(item.id);
   const paused = isInsightPillPaused(player, item.id);
   const usablePill = item.category === 'pill' && !breakthrough && !paused;
   const artwork = getInventoryArtwork(item);

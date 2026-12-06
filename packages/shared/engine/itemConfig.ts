@@ -3,7 +3,7 @@ import file from '../config/items.json';
 import { SECT_IDS, type SectId } from '../types/player';
 import { deepFreeze, expectRecord, expectArray, expectString, makeFail } from './configValidate';
 import { RESOURCE_MICROS_PER_UNIT } from './precision';
-import { BREAKTHROUGH_PILLS } from './config';
+import { POJING } from './config';
 import { GONGFA_BOOKS, getGongfaArt, getGongfaByBook, type ManualTier } from './gongfaConfig';
 export const ITEM_CATEGORY_IDS = ['equipment', 'pill', 'manual', 'material', 'misc'] as const;
 export const ITEM_QUALITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
@@ -65,7 +65,7 @@ export function validateItemsFile(raw: unknown) {
     const sellPrice = safeInt(i.sellPrice, 'sellPrice');
     if (!Number.isSafeInteger(sellPrice * RESOURCE_MICROS_PER_UNIT)) fail('售价微单位越界');
     if (
-      (BREAKTHROUGH_PILLS.some((p) => id === p.id || id === `${p.id}:patterned`) ||
+      (POJING.pills.some((p) => id === p.id) ||
         (i.category === 'manual' && ITEM_QUALITY_IDS.indexOf(i.quality as ItemQuality) >= 3)) &&
       !i.isSectCoreForbidden
     )
@@ -99,9 +99,9 @@ export function validateItemsFile(raw: unknown) {
       if (!base || base.realmGrade !== item.realmGrade) fail(`${item.id}: 丹纹和普通丹药必须同品`);
     }
   }
-  for (const pill of BREAKTHROUGH_PILLS) {
-    if (byId.get(pill.id)?.realmGrade !== getRealmGradeById(pill.targetRealmId)?.grade)
-      fail(`${pill.id}: 破境丹品级必须对应目标境界`);
+  for (const pill of POJING.pills) {
+    if (byId.get(pill.id)?.category !== 'pill' || byId.get(pill.id)?.realmGrade !== getRealmGradeById(pill.realmId)?.grade)
+      fail(`${pill.id}: 破境丹品级必须对应所在境界`);
   }
   if (new Set(items.map((i) => i.id)).size !== items.length) fail('物品ID重复');
   return deepFreeze({ categories, qualities, limits, items });

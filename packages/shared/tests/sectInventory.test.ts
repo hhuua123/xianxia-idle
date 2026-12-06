@@ -77,7 +77,7 @@ describe('T2.1 配置与纳戒', () => {
       validateItemsFile({
         ...itemsFile,
         items: itemsFile.items.map((i) =>
-          i.id === 'pill_zhuji' ? { ...i, isSectCoreForbidden: false } : i,
+          i.id === 'pojing_pill_1' ? { ...i, isSectCoreForbidden: false } : i,
         ),
       }),
     ).toThrow(/核心禁售/);
@@ -326,13 +326,13 @@ describe('T2.1 每日领取与交易防重复', () => {
       expect(bought.nextState.resources.spiritStone).toBe(
         hostile.resources.spiritStone - unitsToMicros(36),
       );
-      for (const item of ['pill_zhuji', `book_gf_${id}_origin_blue`, 'sect_formula'])
+      for (const item of [`book_gf_${id}_origin_blue`, 'sect_formula'])
         expect(buySectShopItem(hostile, id, item).reason).toBe('sect_core_forbidden');
       const washed = appeaseSectHostility(hostile, id, 'compensation');
       expect(washed.ok).toBe(true);
       expect(washed.nextState.sect.sectRelations[id]).toBe('neutral');
       expect(getSectShopOffer(washed.nextState, id, 'healing_pill')?.price).toBe(20);
-      expect(buySectShopItem(washed.nextState, id, 'pill_zhuji').ok).toBe(true);
+      expect(buySectShopItem(washed.nextState, id, 'healing_pill').ok).toBe(true);
       expect(appeaseSectHostility(washed.nextState, id, 'compensation').ok).toBe(false);
     },
   );

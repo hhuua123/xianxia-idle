@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import realmsJson from '../config/realms.json';
 import pillsJson from '../config/pills.json';
 import {
-  BREAKTHROUGH_PILLS,
+  POJING,
+  getPojingPillForRealm,
   DECAY,
   INJURY,
   LONGEVITY_PILLS,
@@ -152,20 +153,14 @@ describe('realms.json 数据驱动配置校验', () => {
     }
   });
 
-  it('破境丹：筑基丹/结金丹/凝婴丹分别对应筑基/金丹/元婴渡劫，丹纹极品加成更高', () => {
-    expect(BREAKTHROUGH_PILLS.map((p) => p.id)).toEqual([
-      'pill_zhuji',
-      'pill_jiejin',
-      'pill_ningying',
-    ]);
-    expect(BREAKTHROUGH_PILLS.map((p) => p.targetRealmId)).toEqual([
-      'foundation',
-      'jindan',
-      'yuanying',
-    ] as RealmId[]);
-    for (const pill of BREAKTHROUGH_PILLS) {
-      expect(pill.patternedBonus).toBeGreaterThan(pill.bonus);
-    }
+  it('破境丹：一至四品对应练气/筑基/金丹/元婴，每颗 +5%，小关 6 颗、大境界 10 颗封顶', () => {
+    expect(POJING.pills.map((p) => p.id)).toEqual(['pojing_pill_1', 'pojing_pill_2', 'pojing_pill_3', 'pojing_pill_4']);
+    expect(POJING.pills.map((p) => p.realmId)).toEqual(['qi', 'foundation', 'jindan', 'yuanying'] as RealmId[]);
+    expect(POJING.bonusPerPill).toBe(0.05);
+    expect(POJING.maxPerMinorGate).toBe(6);
+    expect(POJING.maxPerRealmGate).toBe(10);
+    expect(getPojingPillForRealm('body')).toBeUndefined();
+    expect(getPojingPillForRealm('jindan')?.id).toBe('pojing_pill_3');
   });
 });
 
@@ -256,18 +251,19 @@ describe('配置运行时校验：错误配置尽早报错（审核问题 7）',
     expect(() => validatePillsFile(fixture, validated)).toThrow(/缺少/);
   });
 
-  it('破境丹目标境界无带渡劫的前驱 → 报错', () => {
+  it('破境丹同境界重复 → 报错', () => {
     const validated = validateRealmsFile(realmsJson);
     const fixture = pillsFixture();
-    (fixture.breakthroughPills as Array<Record<string, unknown>>)[0].targetRealmId = 'body';
-    expect(() => validatePillsFile(fixture, validated)).toThrow(/前驱境界/);
+    const pojing = fixture.pojingPills as { pills: Array<Record<string, unknown>> };
+    pojing.pills[1].realmId = 'qi';
+    expect(() => validatePillsFile(fixture, validated)).toThrow(/境界重复/);
   });
 
-  it('丹纹极品加成不高于普通加成 → 报错', () => {
+  it('破境丹大境界上限小于小关上限 → 报错', () => {
     const validated = validateRealmsFile(realmsJson);
     const fixture = pillsFixture();
-    (fixture.breakthroughPills as Array<Record<string, unknown>>)[0].patternedBonus = 0.1;
-    expect(() => validatePillsFile(fixture, validated)).toThrow(/丹纹极品加成/);
+    (fixture.pojingPills as Record<string, unknown>).maxPerRealmGate = 3;
+    expect(() => validatePillsFile(fixture, validated)).toThrow(/单次上限/);
   });
 });
 
@@ -390,7 +386,7 @@ describe('配置不可变性：深冻结防篡改（审核问题 7）', () => {
     expect(Object.isFrozen(REALMS[0])).toBe(true);
     expect(Object.isFrozen(REALMS[0].periodNames)).toBe(true);
     expect(Object.isFrozen(LONGEVITY_PILLS[0])).toBe(true);
-    expect(Object.isFrozen(BREAKTHROUGH_PILLS[0])).toBe(true);
+    expect(Object.isFrozen(POJING.pills[0])).toBe(true);
   });
 
   it('运行时篡改全局结算规则直接抛 TypeError', () => {

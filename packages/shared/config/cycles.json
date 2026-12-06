@@ -34,12 +34,6 @@
       "quantity": 3
     },
     {
-      "itemId": "pill_ningying",
-      "price": 500,
-      "limit": 1,
-      "quantity": 1
-    },
-    {
       "itemId": "longevity_yuanying",
       "price": 600,
       "limit": 1,

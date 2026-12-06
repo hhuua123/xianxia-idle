@@ -159,7 +159,7 @@ import {
   dismissEncounter,
   upgradeCaveFacility,
   useLongevityPill,
-  BREAKTHROUGH_PILLS,
+  POJING,
   LONGEVITY_PILLS,
   CULTIVATION_MICROS_PER_POINT,
   isValidRngKeyPart,
@@ -580,10 +580,7 @@ interface GameStore {
     detail?: UpgradeSpiritArrayResult['detail'];
   };
   midBreakthrough: () => ActionFeedback;
-  realmBreakthrough: (options?: {
-    pillId?: string;
-    pillQuality?: 'normal' | 'patterned';
-  }) => ActionFeedback & {
+  realmBreakthrough: (options?: { pillCount?: number }) => ActionFeedback & {
     feedback?: TribulationFeedback;
   };
   resetPlayer: (confirmed?: { source: LocalSaveIdentity; raw: string }) => RecoveryFeedback;
@@ -1587,13 +1584,13 @@ export const useGameStore = create<GameStore>()(
         if (syncClient.isOnline()) return;
         if (!import.meta.env.DEV) return;
         let player = get().player;
-        for (const pill of [...BREAKTHROUGH_PILLS, ...LONGEVITY_PILLS]) {
+        for (const pill of LONGEVITY_PILLS) {
           const added = addItem(player, pill.id, 3);
           if (!added.ok) return;
           player = added.nextState;
         }
-        for (const pill of BREAKTHROUGH_PILLS) {
-          const added = addItem(player, `${pill.id}:patterned`, 3);
+        for (const pill of POJING.pills) {
+          const added = addItem(player, pill.id, POJING.maxPerRealmGate);
           if (!added.ok) return;
           player = added.nextState;
         }
@@ -1761,11 +1758,6 @@ export const useGameStore = create<GameStore>()(
         if (!isValidRngKeyPart(devNonce) || devNonce >= RNG_KEY_PART_MAX)
           return { ok: false, message: '随机操作序号已用尽' };
         const authoritativeRoll = keyedUniform(DEV_KEY_LOW, DEV_KEY_HIGH, devNonce);
-        const pillKey = options?.pillId
-          ? `${options.pillId}${options.pillQuality === 'patterned' ? ':patterned' : ''}`
-          : undefined;
-        if (pillKey && !(countUnlockedItem(player, pillKey) > 0))
-          return { ok: false, message: '破境丹不足' };
         const result = attemptRealmBreakthrough(player, {
           authoritativeRoll,
           ...options,
@@ -1774,7 +1766,8 @@ export const useGameStore = create<GameStore>()(
           const reasonText: Record<string, string> = {
             missing_rng_params: '随机参数缺失',
             invalid_rng_params: '随机参数非法',
-            invalid_pill_for_realm: '此丹药与此番渡劫不合',
+            invalid_pill_for_realm: '此番渡劫不可服用这么多破境丹',
+            pill_missing: '破境丹不足',
             terminal_realm: '已是川国极致',
             cultivation_not_full: '修为未满，不可渡劫',
             tribulation_weakness: '虚弱尚未消退，暂不可再次渡劫',
@@ -1785,12 +1778,7 @@ export const useGameStore = create<GameStore>()(
             message: reasonText[result.reason ?? ''] ?? '不可渡劫',
           };
         }
-        const finalPlayer =
-          pillKey &&
-          result.detail?.kind === 'realm-tribulation' &&
-          result.detail.pillUsedId
-            ? consumePill(result.nextState, pillKey)
-            : result.nextState;
+        const finalPlayer = result.nextState;
         return commitFeedback(get().saveLocal({
           player: finalPlayer,
           pills: getInventoryPillCounts(finalPlayer),

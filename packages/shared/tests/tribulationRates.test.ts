@@ -63,7 +63,8 @@ describe('XLSX whole-encounter probabilities and manual gates',()=>{
    const p=make('qi',0,layer);const copy=structuredClone(p);
    expect(g.attemptMidStageBreakthrough(p).ok).toBe(false);
    for(const roll of [undefined,NaN,-1,1,Infinity]) expect(g.attemptRealmBreakthrough(p,roll===undefined?undefined:{authoritativeRoll:roll}).ok).toBe(false);
-   expect(g.attemptRealmBreakthrough(p,{authoritativeRoll:0,pillId:'foundation_pill'}).ok).toBe(false);
+   expect(g.attemptRealmBreakthrough(p,{authoritativeRoll:0,pillCount:1}).reason).toBe('pill_missing');
+   expect(g.attemptRealmBreakthrough(p,{authoritativeRoll:0,pillCount:7}).reason).toBe('invalid_pill_for_realm');
    expect(p).toEqual(copy);
   }
  });

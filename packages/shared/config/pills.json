@@ -43,27 +43,27 @@
       "maxPerRealm": 3
     }
   ],
-  "breakthroughPills": [
-    {
-      "id": "pill_zhuji",
-      "name": "筑基丹",
-      "targetRealmId": "foundation",
-      "bonus": 0.2,
-      "patternedBonus": 0.26
-    },
-    {
-      "id": "pill_jiejin",
-      "name": "结金丹",
-      "targetRealmId": "jindan",
-      "bonus": 0.2,
-      "patternedBonus": 0.26
-    },
-    {
-      "id": "pill_ningying",
-      "name": "凝婴丹",
-      "targetRealmId": "yuanying",
-      "bonus": 0.2,
-      "patternedBonus": 0.26
-    }
-  ]
+  "pojingPills": {
+    "bonusPerPill": 0.05,
+    "maxPerMinorGate": 6,
+    "maxPerRealmGate": 10,
+    "pills": [
+      {
+        "id": "pojing_pill_1",
+        "realmId": "qi"
+      },
+      {
+        "id": "pojing_pill_2",
+        "realmId": "foundation"
+      },
+      {
+        "id": "pojing_pill_3",
+        "realmId": "jindan"
+      },
+      {
+        "id": "pojing_pill_4",
+        "realmId": "yuanying"
+      }
+    ]
+  }
 }

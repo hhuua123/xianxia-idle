@@ -13,7 +13,6 @@ import { CRAFTING_CONFIG } from './craftingConfig';
 import {
   INJURY,
   TRIBULATION,
-  getBreakthroughPill,
   getLongevityPill,
   getRealmConfig,
   getLegacyRealmConfig,
@@ -107,6 +106,7 @@ export interface BreakthroughActionResult {
     | 'missing_rng_params' // 渡劫缺失权威随机值（authoritativeRoll）
     | 'invalid_rng_params' // 权威随机值非法（非有限实数或不在 [0, 1)）
     | 'invalid_pill_for_realm'
+    | 'pill_missing'
     | 'config_error_missing_tribulation';
   detail?: MidStageDetail | RealmBreakthroughDetail;
 }
@@ -159,10 +159,8 @@ export interface TribulationOptions {
    * 渡劫路径必填；缺失或非法将整笔拒绝受理。凡人直通路径无需此值。
    */
   authoritativeRoll: number;
-  /** 破境丹 ID（可选）：必须与本渡劫目标境界匹配 */
-  pillId?: string;
-  /** 丹药品质：normal | patterned（丹纹极品，加成更高） */
-  pillQuality?: PillQuality;
+  /** 服用本境界破境丹的颗数（可选，缺省 0）：小层/中阶段最多 6 颗，大境界最多 10 颗 */
+  pillCount?: number;
 }
 
 export interface RealmBreakthroughDetail {
@@ -185,6 +183,8 @@ export interface RealmBreakthroughDetail {
   /** 结算后的渡劫失败计数（成功恒为 0） */
   failCountAfter: number;
   pillUsedId?: string;
+  /** 本次服下的破境丹颗数 */
+  pillsUsed?: number;
 }
 
 /**
@@ -217,8 +217,6 @@ export function attemptRealmBreakthrough(
   // —— 凡人 → 锻体前置：必须先测灵根（GDD 凡人期测灵根，复审 B2） ——
   // 仅作用于首次大境界直通；后续境界的渡劫不受此前置拦截。
   const tutorial = getCultivationTutorial(state);
-  if (tutorial && (options?.pillId !== undefined || options?.pillQuality !== undefined))
-    return { ok: false, nextState: state, reason: 'invalid_pill_for_realm' };
   if ((tutorial?.requiresSpiritRootsTest ?? realm.id === 'mortal') && !(state.qiV2?.rootTested ?? (state.spiritRoots.fateRemark !== ''))) {
     return { ok: false, nextState: state, reason: 'spirit_roots_untested' };
   }
@@ -236,17 +234,11 @@ export function attemptRealmBreakthrough(
     authoritativeRoll = roll;
   }
 
-  // —— 3. 破境丹校验：品阶不符直接拒绝 ——
-  let pillBonusApplied = 0;
-  let pillUsedId: string | undefined;
-  if (options?.pillId !== undefined) {
-    const pill = getBreakthroughPill(options.pillId);
-    if (!pill || pill.targetRealmId !== toRealmId) {
-      return { ok: false, nextState: state, reason: 'invalid_pill_for_realm' };
-    }
-    pillBonusApplied = options.pillQuality === 'patterned' ? pill.patternedBonus : pill.bonus;
-    pillUsedId = pill.id;
-  }
+  if (options?.pillCount)
+    return { ok: false, nextState: state, reason: 'invalid_pill_for_realm' };
+  // —— 3. 破境丹只用于正式渡劫（见 tribulation.ts），此路径不收丹 ——
+  const pillBonusApplied = 0;
+  const pillUsedId: string | undefined = undefined;
 
   const next = clonePlayerState(state);
 

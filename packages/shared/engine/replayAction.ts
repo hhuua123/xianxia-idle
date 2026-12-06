@@ -2,7 +2,6 @@ import { getServantRecruitPlan, recruitCaveServant } from './caveV2';
 import { getQiPoolExchangePlan, exchangeQiPool } from './qiV2';
 import { executePetAction } from './pet';
 import { getQiWithdrawalPlan, withdrawQiEconomy } from './qiEconomy';
-import { getCultivationTutorial } from './cultivationCurve';
 import * as g from '../index';
 import type { ClientAction } from '../types/sync';
 export interface ReplayResult {
@@ -227,29 +226,11 @@ export function replayAction(
     case 'midBreakthrough':
       return g.attemptMidStageBreakthrough(p);
     case 'realmBreakthrough': {
-      if (getCultivationTutorial(p) && (a.pillId !== undefined || a.pillQuality !== undefined))
-        return reject('invalid_pill_for_realm');
-      let item: g.PlayerState['inventory'][number] | undefined;
-      if (a.pillId) {
-        item = p.inventory.find(
-          (i) =>
-            i.itemId === a.pillId + (a.pillQuality === 'patterned' ? ':patterned' : '') &&
-            !i.locked,
-        );
-        if (!item) return reject('pill_missing');
-      }
-      const r = g.attemptRealmBreakthrough(p, {
-        pillId: a.pillId,
-        pillQuality: a.pillQuality,
+      // 破境丹的校验与扣除都在渡劫引擎内完成。
+      return g.attemptRealmBreakthrough(p, {
+        pillCount: a.pillCount,
         authoritativeRoll: g.keyedUniform(seed.keyLow, seed.keyHigh, 0),
       });
-      if (!r.ok) return r;
-      if (item) {
-        const consumed = g.removeItem(r.nextState, item.instanceId, 1);
-        if (!consumed.ok) return reject(consumed.reason);
-        return { ...r, nextState: consumed.nextState };
-      }
-      return r;
     }
     case 'upgradeRoot':
       return g.upgradeSpiritRoot(p, a.element);

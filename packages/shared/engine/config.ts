@@ -90,20 +90,24 @@ export interface LongevityPillConfig {
   readonly maxPerRealm: number;
 }
 
-export interface BreakthroughPillConfig {
+/** 破境丹：N 品丹用于 N 品境界内的所有渡劫，每颗固定加成，按关卡类型限制单次颗数。 */
+export interface PojingPillConfig {
   readonly id: string;
-  readonly name: string;
-  /** 目标境界：渡劫进入该境界时方可服用 */
-  readonly targetRealmId: RealmId;
-  /** 普通丹加成 */
-  readonly bonus: number;
-  /** 丹纹极品丹加成（效果更高） */
-  readonly patternedBonus: number;
+  /** 可服用此丹的境界（渡劫发生时所在的境界） */
+  readonly realmId: RealmId;
+}
+export interface PojingRules {
+  readonly bonusPerPill: number;
+  /** 小层、中阶段渡劫单次上限 */
+  readonly maxPerMinorGate: number;
+  /** 大境界渡劫单次上限 */
+  readonly maxPerRealmGate: number;
+  readonly pills: readonly PojingPillConfig[];
 }
 
 export interface PillsFileShape {
   readonly longevityPills: readonly LongevityPillConfig[];
-  readonly breakthroughPills: readonly BreakthroughPillConfig[];
+  readonly pojingPills: PojingRules;
 }
 
 // ---------------------------------------------------------------------------
@@ -471,41 +475,26 @@ export function validatePillsFile(raw: unknown, realms: RealmsFileShape): PillsF
   }
 
   // —— 破境丹 ——
-  const rawBreakthroughPills = expectArray(file.breakthroughPills, 'breakthroughPills', fail);
-  const seenBreakthroughIds = new Set<string>();
-  const breakthroughPills: BreakthroughPillConfig[] = rawBreakthroughPills.map(
-    (rawPill, index): BreakthroughPillConfig => {
-      const p = expectRecord(rawPill, `breakthroughPills[${index}]`, fail);
-      const id = expectString(p.id, `breakthroughPills[${index}].id`, fail);
-      if (seenBreakthroughIds.has(id)) fail(`breakthroughPills[${index}].id 重复：${id}`);
-      seenBreakthroughIds.add(id);
-      const name = expectString(p.name, `breakthroughPills[${index}].name`, fail);
-      const targetRealmId = expectRealmId(
-        p.targetRealmId,
-        `breakthroughPills[${index}].targetRealmId`,
-        fail,
-      );
-      // 目标境界必须有「带渡劫配置的前驱境界」可服用
-      const predecessor = realms.realms.find(
-        (r) => r.nextRealmId === targetRealmId && r.tribulation !== null,
-      );
-      if (!predecessor) {
-        fail(`breakthroughPills[${index}].targetRealmId=${targetRealmId} 不存在带渡劫的前驱境界`);
-      }
-      const bonus = expectUnitInterval(p.bonus, `breakthroughPills[${index}].bonus`, fail);
-      const patternedBonus = expectUnitInterval(
-        p.patternedBonus,
-        `breakthroughPills[${index}].patternedBonus`,
-        fail,
-      );
-      if (patternedBonus <= bonus) {
-        fail(`breakthroughPills[${index}] 丹纹极品加成必须高于普通加成`);
-      }
-      return { id, name, targetRealmId, bonus, patternedBonus };
-    },
-  );
+  const rawPojing = expectRecord(file.pojingPills, 'pojingPills', fail);
+  const bonusPerPill = expectUnitInterval(rawPojing.bonusPerPill, 'pojingPills.bonusPerPill', fail);
+  const maxPerMinorGate = rawPojing.maxPerMinorGate, maxPerRealmGate = rawPojing.maxPerRealmGate;
+  if (!Number.isSafeInteger(maxPerMinorGate) || (maxPerMinorGate as number) < 1 ||
+      !Number.isSafeInteger(maxPerRealmGate) || (maxPerRealmGate as number) < (maxPerMinorGate as number))
+    fail('pojingPills 单次上限非法');
+  const seenPojing = new Set<string>();
+  const pills = expectArray(rawPojing.pills, 'pojingPills.pills', fail).map((raw, index): PojingPillConfig => {
+    const p = expectRecord(raw, `pojingPills.pills[${index}]`, fail);
+    const id = expectString(p.id, `pojingPills.pills[${index}].id`, fail);
+    const realmId = expectRealmId(p.realmId, `pojingPills.pills[${index}].realmId`, fail);
+    if (seenPojing.has(realmId)) fail(`pojingPills 境界重复：${realmId}`);
+    seenPojing.add(realmId);
+    return { id, realmId };
+  });
+  const pojingPills: PojingRules = {
+    bonusPerPill, maxPerMinorGate: maxPerMinorGate as number, maxPerRealmGate: maxPerRealmGate as number, pills,
+  };
 
-  return deepFreeze({ longevityPills, breakthroughPills });
+  return deepFreeze({ longevityPills, pojingPills });
 }
 
 // ---------------------------------------------------------------------------
@@ -535,9 +524,8 @@ export const TRIBULATION = VALIDATED_REALMS.tribulation;
 export const REALMS: readonly RealmConfig[] = VALIDATED_REALMS.realms;
 /** 延寿丹配置（每境界一款同阶丹；深冻结只读） */
 export const LONGEVITY_PILLS: readonly LongevityPillConfig[] = VALIDATED_PILLS.longevityPills;
-/** 破境丹配置（筑基丹 / 结金丹 / 凝婴丹；深冻结只读） */
-export const BREAKTHROUGH_PILLS: readonly BreakthroughPillConfig[] =
-  VALIDATED_PILLS.breakthroughPills;
+/** 破境丹规则（一至四品，对应练气至元婴；深冻结只读） */
+export const POJING: PojingRules = VALIDATED_PILLS.pojingPills;
 
 export function getRealmConfig(id: RealmId): RealmConfig {
   const realm = REALMS.find((r) => r.id === id);
@@ -551,6 +539,10 @@ export function getLongevityPill(id: string): LongevityPillConfig | undefined {
   return LONGEVITY_PILLS.find((p) => p.id === id);
 }
 
-export function getBreakthroughPill(id: string): BreakthroughPillConfig | undefined {
-  return BREAKTHROUGH_PILLS.find((p) => p.id === id);
+/** 当前境界可用的破境丹；没有渡劫的境界返回 undefined。 */
+export function getPojingPillForRealm(realmId: RealmId): PojingPillConfig | undefined {
+  return POJING.pills.find((p) => p.realmId === realmId);
+}
+export function isPojingPill(id: string): boolean {
+  return POJING.pills.some((p) => p.id === id);
 }

@@ -15,7 +15,7 @@ import {
   CULTIVATION_MICROS_PER_POINT,
   expPerLayerMicro,
 } from './precision';
-import { getRealmConfig, LONGEVITY_PILLS, BREAKTHROUGH_PILLS } from './config';
+import { getRealmConfig, LONGEVITY_PILLS, isPojingPill } from './config';
 import { isValidRngKeyPart, keyedUniform } from './prng';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 import { useLongevityPill } from './breakthrough';
@@ -76,7 +76,8 @@ export function getPillCraftPlan(state: PlayerState, recipeId: string, useSectFi
   const fireEligible = hasSectWorkshop(state),
     successRate =
       recipe.successRate + (useSectFire ? CRAFTING_CONFIG.sectWorkshop.successBonus : 0),
-    patternedChance = Math.min(
+    patternable = !!getItemConfig(recipe.outputItemId + CRAFTING_CONFIG.patternedSuffix),
+    patternedChance = !patternable ? 0 : Math.min(
       1,
       (useSectFire
         ? CRAFTING_CONFIG.sectWorkshop.patternedChance
@@ -128,12 +129,14 @@ export function craftPill(
   next.craftingNonce++;
   const success =
     keyedUniform(seed.keyLow, seed.keyHigh, next.craftingNonce * 2) < plan.successRate;
+  // 没有丹纹版本的丹药（如破境丹）丹纹率为 0，不会出丹纹。
   const patterned =
     success &&
     keyedUniform(seed.keyLow, seed.keyHigh, next.craftingNonce * 2 + 1) < plan.patternedChance;
   const itemId = plan.recipe.outputItemId + (patterned ? CRAFTING_CONFIG.patternedSuffix : '');
+  const quantity = plan.recipe.outputQuantity ?? 1;
   if (success) {
-    const added = addItem(next, itemId);
+    const added = addItem(next, itemId, quantity);
     if (!added.ok) return rejectAction(state, added.reason);
     next = added.nextState;
   }
@@ -141,6 +144,7 @@ export function craftPill(
     success,
     patterned,
     itemId: success ? itemId : null,
+    quantity: success ? quantity : 0,
     successRate: plan.successRate,
     patternedChance: plan.patternedChance,
   });
@@ -300,7 +304,7 @@ export function useCraftedPill(state: PlayerState, instanceId: number) {
     multiplier = patterned
       ? CRAFTING_CONFIG.patternedNumerator / CRAFTING_CONFIG.patternedDenominator
       : 1;
-  if (BREAKTHROUGH_PILLS.some((p) => p.id === base))
+  if (isPojingPill(base))
     return rejectAction(state, 'use_breakthrough_panel');
   let next: PlayerState;
   if (LONGEVITY_PILLS.some((p) => p.id === base)) {

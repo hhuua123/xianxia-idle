@@ -43,7 +43,7 @@ describe('V1.2 production engine', () => {
       expect(ready.realm).toMatchObject({layer:1, cultivationMicro:points(cost)});
       const periodGate = player.realm.realmId === 'body' && player.realm.periodIndex < 2;
       if (!periodGate) {
-        const options = { authoritativeRoll: 0.999, pillQuality: 'patterned' as const };
+        const options = { authoritativeRoll: 0.999, pillCount: 1 };
         expect(attemptRealmBreakthrough(ready, options)).toMatchObject({ok:false,nextState:ready});
         expect(attemptRealmBreakthrough(ready, {authoritativeRoll:0}))
           .toEqual(attemptRealmBreakthrough(ready, {authoritativeRoll:0.999}));

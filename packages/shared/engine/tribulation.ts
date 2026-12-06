@@ -1,5 +1,6 @@
 import data from '../config/tribulationRates.json';
-import { getRealmConfig, getBreakthroughPill, TRIBULATION } from './config';
+import { getRealmConfig, getPojingPillForRealm, POJING, TRIBULATION } from './config';
+import { countUnlockedItem, removeItem } from './inventory';
 import { getCultivationLayer, getCultivationTutorial } from './cultivationCurve';
 import { cultivationCostMicro, debitCultivationV3 } from './cultivationV3';
 import { parseCultivationAmount } from './cultivationMoney';
@@ -29,7 +30,7 @@ export function enableManualTribulation(state: PlayerState): PlayerState {
 }
 
 /** A single shared quote for readiness, base probability and target; no UI formulas. */
-export function getTribulationPlan(state: PlayerState, pill?: Pick<TribulationOptions,'pillId'|'pillQuality'>) {
+export function getTribulationPlan(state: PlayerState, pillCount = 0) {
   if (state.tribulation?.version !== TRIBULATION_RULES_VERSION || state.numericVersion !== 3 || getCultivationTutorial(state) || !formalRealm(state.realm.realmId)) return null;
   const {realmId,periodIndex,layer} = state.realm;
   const config = getRealmConfig(realmId);
@@ -41,13 +42,17 @@ export function getTribulationPlan(state: PlayerState, pill?: Pick<TribulationOp
   const target = {realmId:nextRealm,periodIndex:gate === 'realm' ? 0 : periodIndex + (gate === 'period' ? 1 : 0),layer:gate === 'layer' ? layer+1 : 1};
   const rates = data.realms[realmId];
   const basePercent = gate === 'layer' ? rates.layerPercent[periodIndex] : gate === 'period' ? rates.periodPercent[periodIndex] : rates.realmPercent;
-  // Pills remain major-only; every failed gate grants five percentage points until success.
-  const pillConfig = gate === 'realm' && pill?.pillId ? getBreakthroughPill(pill.pillId) : undefined;
-  const pillBonus = pillConfig?.targetRealmId === nextRealm ? (pill?.pillQuality === 'patterned' ? pillConfig.patternedBonus : pillConfig.bonus) : 0;
+  // 破境丹：本境界品级，每颗固定加成；小层/中阶段与大境界各有单次上限。
+  const pill = getPojingPillForRealm(realmId);
+  const maxPills = pill ? (gate === 'realm' ? POJING.maxPerRealmGate : POJING.maxPerMinorGate) : 0;
+  const pillsAvailable = pill ? countUnlockedItem(state, pill.id) : 0;
+  const validPillCount = Number.isSafeInteger(pillCount) && pillCount >= 0 && pillCount <= maxPills;
+  const pillBonus = validPillCount ? pillCount * POJING.bonusPerPill : 0;
   const failBonus = Math.min(state.breakthroughFailCount,TRIBULATION.maxFailBonusStacks)*TRIBULATION.failBonusPerFail;
   const cost = cultivationCostMicro(step.nextCostPoints);
   const loss = cost * BigInt(data.failureLoss.numerator) / BigInt(data.failureLoss.denominator);
   return {gate,target,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
+    pillId:pill?.id ?? null,maxPills,pillsAvailable,pillCount:validPillCount ? pillCount : 0,validPillCount,
     successRate:Math.min(1,basePercent/100+failBonus+pillBonus),costMicro:cost.toString(),failureLossMicro:loss.toString(),
     weaknessRemainingMs:state.tribulation.weaknessRemainingMs,
     ready:state.tribulation.weaknessRemainingMs === 0 && parseCultivationAmount(state.realm.cultivationMicro) >= cost};
@@ -55,18 +60,25 @@ export function getTribulationPlan(state: PlayerState, pill?: Pick<TribulationOp
 
 /** Called by existing realmBreakthrough action: exactly one server-private roll per entire encounter. */
 export function attemptManualTribulation(state: PlayerState, options?: TribulationOptions): BreakthroughActionResult {
-  const plan = getTribulationPlan(state,options);
+  const plan = getTribulationPlan(state,options?.pillCount ?? 0);
   const reject = (reason: BreakthroughActionResult['reason']): BreakthroughActionResult => ({ok:false,nextState:state,reason});
   if (!plan) return reject('terminal_realm');
   if (plan.weaknessRemainingMs > 0) return reject('tribulation_weakness');
   if (!plan.ready) return reject('cultivation_not_full');
   if (options?.authoritativeRoll === undefined) return reject('missing_rng_params');
   if (!isValidAuthoritativeRoll(options.authoritativeRoll)) return reject('invalid_rng_params');
-  if ((options.pillId !== undefined || options.pillQuality !== undefined) &&
-      (plan.gate !== 'realm' || !options.pillId || getBreakthroughPill(options.pillId)?.targetRealmId !== plan.target.realmId))
-    return reject('invalid_pill_for_realm');
+  if (!plan.validPillCount) return reject('invalid_pill_for_realm');
+  if (plan.pillCount > plan.pillsAvailable) return reject('pill_missing');
   const success = options.authoritativeRoll < plan.successRate;
-  const next = clonePlayerState(state);
+  // 服下的破境丹无论成败都消耗；只扣未锁定的堆叠。
+  let next = clonePlayerState(state);
+  for (let left = plan.pillCount; left > 0;) {
+    const stack = next.inventory.find((i) => i.itemId === plan.pillId && !i.locked)!;
+    const n = Math.min(stack.quantity, left), removed = removeItem(next, stack.instanceId, n);
+    if (!removed.ok) return reject(removed.reason as BreakthroughActionResult['reason']);
+    next = removed.nextState;
+    left -= n;
+  }
   const amount = BigInt(success ? plan.costMicro : plan.failureLossMicro);
   debitCultivationV3(next,amount,!success);
   if (success) {
@@ -86,5 +98,5 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
     thunderCount:plan.thunderCount,success,successRate:plan.successRate,roll:options.authoritativeRoll,
     failBonusApplied:plan.failBonus,pillBonusApplied:plan.pillBonus,fromRealmId:state.realm.realmId,
     toRealmId:plan.target.realmId,consumedCultivationMicro:amount.toString(),failCountAfter:next.breakthroughFailCount,
-    ...(options.pillId ? {pillUsedId:options.pillId} : {})}};
+    ...(plan.pillCount ? {pillUsedId:plan.pillId!,pillsUsed:plan.pillCount} : {})}};
 }

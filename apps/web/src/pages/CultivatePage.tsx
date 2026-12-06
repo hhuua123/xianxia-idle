@@ -1,5 +1,5 @@
 import '../components/game/tribulation-preparation.css';
-import { getTribulationPlan } from '@xianxia/shared';
+import { getTribulationPlan, getItemConfig, POJING } from '@xianxia/shared';
 import { formatRealmNode } from '../lib/realmPresentation';
 import { InfoPopover } from '../components/game/InfoPopover';
 /** 修炼页：境界插画、修为/寿元进度、测灵根、破境与渡劫（GDD §9） */
@@ -50,11 +50,18 @@ export function CultivationScene() {
   }, [toast]);
   const [showTribulation, setShowTribulation] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pillWish, setPillWish] = useState(0);
   const submitted = useRef(false);
 
   const realm = getRealmConfig(player.realm.realmId);
   const tutorial = getCultivationTutorial(player);
-  const plan = getTribulationPlan(player);
+  const basePlan = getTribulationPlan(player);
+  // 破境丹：受单次上限与纳戒未锁定存量双重约束，所选数量随之收拢。
+  // 成功率封顶 100%，再多服只会白耗，选择上限同时收在“刚好圆满”的颗数。
+  const pillsToFull = basePlan ? Math.max(0, Math.ceil((1 - basePlan.successRate) / POJING.bonusPerPill - 1e-9)) : 0;
+  const pillLimit = basePlan ? Math.min(basePlan.maxPills, basePlan.pillsAvailable, pillsToFull) : 0;
+  const pillCount = Math.min(pillWish, pillLimit);
+  const plan = basePlan && pillCount ? getTribulationPlan(player, pillCount) : basePlan;
   const status = getBreakthroughStatus(player);
   const progress = getCultivationProgress(player);
   const mode = lobbyActionMode(player);
@@ -87,7 +94,8 @@ export function CultivationScene() {
       window.dispatchEvent(
         new CustomEvent(TRIBULATION_UNRESOLVED_EVENT, { detail: message }),
       );
-    const result = await settledLocalAction(realmBreakthrough());
+    const result = await settledLocalAction(realmBreakthrough(pillCount ? { pillCount } : undefined));
+    setPillWish(0);
     if (!result.ok) unresolved(result.message);
     else if (result.pending) {
       void syncClient.syncNow().then(() => unresolved(syncClient.getSnapshot().message));
@@ -225,14 +233,15 @@ export function CultivationScene() {
           <p className="tribulation-invitation-route">{formatRealmNode(player.realm)}{plan && <> → {formatRealmNode(plan.target)}</>}</p>
           <p className="tribulation-invitation-caption">{plan?.thunderCount ?? 9} 道天雷 · 叩问天关</p>
           <div className="tribulation-chance"><span>突破成功率</span><strong>{fmtPercent(previewRate)}</strong></div>
-          <p className="tribulation-chance-source">基础 {fmtPercent(plan?.baseRate ?? realm.tribulation?.baseSuccessRate ?? 1)} · 历劫底蕴 +{fmtPercent(failBonus)}</p>
+          <p className="tribulation-chance-source">基础 {fmtPercent(plan?.baseRate ?? realm.tribulation?.baseSuccessRate ?? 1)} · 历劫底蕴 +{fmtPercent(failBonus)}{plan?.pillBonus ? <> · 破境丹 +{fmtPercent(plan.pillBonus)}</> : null}</p>
           {previewRate < 1 && <section className="tribulation-risk" role="note">
             <h3>天威难测，此行可能失败</h3>
             <p>失败将扣除本次突破所需修为的 <b>20%</b>{plan && <>（<span title={exactCultivationMicro(plan.failureLossMicro)}>{formatCultivationMicro(plan.failureLossMicro)}</span>）</>}。</p>
             <p>随后虚弱 <b>10 分钟</b>，期间无法再次渡劫。</p>
           </section>}
           {breakthroughCost !== null && <p className="tribulation-invitation-cost">成功消耗修为 <b title={exactCultivationMicro(breakthroughCost)}>{formatCultivationMicro(breakthroughCost)}</b></p>}
-          <label className="tribulation-pill-reserved"><input type="checkbox" disabled checked={false} readOnly /><span>使用渡劫丹提高成功率<small>丹位暂空 · 炼丹功能开放后可用</small></span></label>
+          {basePlan?.pillId && <PojingPillPicker pillId={basePlan.pillId} count={pillCount} limit={pillLimit}
+            max={basePlan.maxPills} available={basePlan.pillsAvailable} onChange={setPillWish} />}
           <SealButton variant="jade" className="w-full" disabled={!status.ready} onClick={runTribulation}>确认渡劫</SealButton>
         </div>
       </ScrollModal>
@@ -243,6 +252,29 @@ export function CultivationScene() {
         </div>
       )}
     </>
+  );
+}
+
+/** 破境丹步进器：每颗 +5%，上限取单次上限与纳戒存量较小者。 */
+function PojingPillPicker({ pillId, count, limit, max, available, onChange }: {
+  pillId: string; count: number; limit: number; max: number; available: number; onChange: (n: number) => void;
+}) {
+  const name = getItemConfig(pillId)?.name ?? '破境丹';
+  const step = (n: number) => onChange(Math.max(0, Math.min(limit, n)));
+  return (
+    <div className="tribulation-pill-picker" role="group" aria-label={`服用${name}`}>
+      <div className="tribulation-pill-picker-info">
+        <span className="tribulation-pill-picker-name">服用{name}<em>存 {available}</em></span>
+        <small>每颗 +{fmtPercent(POJING.bonusPerPill)} · 此关至多 {max} 颗</small>
+      </div>
+      <div className="tribulation-pill-stepper">
+        <button type="button" aria-label="少服一颗" disabled={count <= 0} onClick={() => step(count - 1)}>−</button>
+        <output aria-live="polite" aria-label={`已选 ${count} 颗`}>{count}</output>
+        <button type="button" aria-label="多服一颗" disabled={count >= limit} onClick={() => step(count + 1)}>＋</button>
+        <button type="button" className="tribulation-pill-max" disabled={count >= limit} onClick={() => step(limit)}>满</button>
+      </div>
+      {available === 0 && <small className="tribulation-pill-empty">纳戒中没有{name}，可在丹房以灵草与精魄炼制</small>}
+    </div>
   );
 }
 

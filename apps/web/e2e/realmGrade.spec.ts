@@ -37,7 +37,7 @@ for (const width of [375,1280]) {
     let player=g.createInitialPlayerState();
     player.realm.realmId='qi';
     player.lifespan.base=g.getRealmConfig('qi').baseLifespan;
-    for (const id of ['gift_sword','gift_armor','plain_helm','zixiaodi_blade','pill_zhuji','pill_zhuji:patterned'])
+    for (const id of ['gift_sword','gift_armor','plain_helm','zixiaodi_blade','pojing_pill_2','longevity_foundation:patterned'])
       player=g.addItem(player,id,1).nextState;
     player=g.equipGear(player,1).nextState;
     await page.addInitScript((p)=>{
@@ -75,13 +75,13 @@ for (const width of [375,1280]) {
     await button(page,'返回调整').click();
     if (width===375) await button(page,'关闭详情').click();
     await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button',{name:/^丹药/}).click();
-    await grade('pill_zhuji',2);
-    await grade('pill_zhuji:patterned',2);
+    await grade('pojing_pill_2',2);
+    await grade('longevity_foundation:patterned',2);
     await navigateTo(page,'修炼');
     await toggleTheme(page);
     await navigateTo(page,'纳戒');
     await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button',{name:/^丹药/}).click();
-    await button(page,`查看${g.getItemConfig('pill_zhuji:patterned')!.name}`).click();
+    await button(page,`查看${g.getItemConfig('longevity_foundation:patterned')!.name}`).click();
     await expect(page.getByRole('article',{name:'物品详情'})).toContainText('丹纹丹');
     const art = (await page.locator('.inventory-artwork .grade-frame').boundingBox())!;
     const description = (await page.locator('.inventory-description').boundingBox())!;

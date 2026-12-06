@@ -26,9 +26,12 @@ it('distinguishes zero, general and unknown; rejects missing/invalid/contradicto
     expect(() => validateItemsFile(copy)).toThrow(/gift_sword.*realmGrade/);
   }
   const copy=structuredClone(file);
-  copy.items.find((item)=>item.id==='pill_zhuji:patterned')!.realmGrade=3;
+  copy.items.find((item)=>item.id==='longevity_qi:patterned')!.realmGrade=3;
   expect(() => validateItemsFile(copy)).toThrow(/同品/);
-  expect(ITEMS.filter((item) => item.id.endsWith(':patterned'))).toHaveLength(11);
+  const pojing=structuredClone(file);
+  pojing.items.find((item)=>item.id==='pojing_pill_2')!.realmGrade=3;
+  expect(() => validateItemsFile(pojing)).toThrow(/破境丹品级/);
+  expect(ITEMS.filter((item) => item.id.endsWith(':patterned'))).toHaveLength(8);
   expect(ITEMS.filter((item) => item.realmGrade === null && !item.id.startsWith('pet_'))).toHaveLength(98);
   expect(ITEMS.filter((item) => item.realmGrade === null && item.id.startsWith('pet_'))).toHaveLength(5);
 });
@@ -40,10 +43,8 @@ it('keeps realm and quality rules independent of the new presentation rank', () 
   const qi=getRealmConfig('qi');
   player.realm = {realmId:'qi',periodIndex:2,layer:10,cultivationMicro:expPerLayerMicro(getLegacyRealmConfig('qi'))};
   player.lifespan.base=qi.baseLifespan;
-  expect(getItemRealmGrade('pill_zhuji')).toBe(2);
-  expect(attemptRealmBreakthrough(player,{authoritativeRoll:0,pillId:'pill_zhuji'})).toMatchObject({
-    ok:true,detail:{success:true,pillUsedId:'pill_zhuji'},
-  });
+  expect(getItemRealmGrade('pojing_pill_1')).toBe(1);
+  expect(attemptRealmBreakthrough(player,{authoritativeRoll:0})).toMatchObject({ok:true,detail:{success:true}});
   player=addItem(player,'gift_sword',1).nextState;
   player=addItem(player,'zixiaodi_blade',1).nextState;
   expect(batchSellByQuality(player,'common').nextState.inventory.map((i)=>i.itemId)).toEqual(['zixiaodi_blade']);

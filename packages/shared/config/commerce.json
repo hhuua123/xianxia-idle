@@ -161,10 +161,6 @@
           "price": 2900
         },
         {
-          "itemId": "pill_zhuji",
-          "price": 1180
-        },
-        {
           "itemId": "longevity_foundation",
           "price": 1080
         },
@@ -237,10 +233,6 @@
           "price": 9200
         },
         {
-          "itemId": "pill_jiejin",
-          "price": 4250
-        },
-        {
           "itemId": "longevity_jindan",
           "price": 3850
         },
@@ -311,10 +303,6 @@
         {
           "itemId": "commerce_yuanying_necklace",
           "price": 24000
-        },
-        {
-          "itemId": "pill_ningying",
-          "price": 10800
         },
         {
           "itemId": "longevity_yuanying",

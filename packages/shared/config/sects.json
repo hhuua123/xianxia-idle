@@ -392,24 +392,6 @@
           "minRank": 0
         },
         {
-          "itemId": "pill_zhuji",
-          "spiritStonePrice": 120,
-          "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "pill_jiejin",
-          "spiritStonePrice": 240,
-          "contributionPrice": 80,
-          "minRank": 2
-        },
-        {
-          "itemId": "pill_ningying",
-          "spiritStonePrice": 400,
-          "contributionPrice": 120,
-          "minRank": 3
-        },
-        {
           "itemId": "plain_helm",
           "spiritStonePrice": 30,
           "contributionPrice": 10,
@@ -630,24 +612,6 @@
           "spiritStonePrice": 80,
           "contributionPrice": 25,
           "minRank": 0
-        },
-        {
-          "itemId": "pill_zhuji",
-          "spiritStonePrice": 120,
-          "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "pill_jiejin",
-          "spiritStonePrice": 240,
-          "contributionPrice": 80,
-          "minRank": 2
-        },
-        {
-          "itemId": "pill_ningying",
-          "spiritStonePrice": 400,
-          "contributionPrice": 120,
-          "minRank": 3
         },
         {
           "itemId": "plain_helm",
@@ -872,24 +836,6 @@
           "minRank": 0
         },
         {
-          "itemId": "pill_zhuji",
-          "spiritStonePrice": 120,
-          "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "pill_jiejin",
-          "spiritStonePrice": 240,
-          "contributionPrice": 80,
-          "minRank": 2
-        },
-        {
-          "itemId": "pill_ningying",
-          "spiritStonePrice": 400,
-          "contributionPrice": 120,
-          "minRank": 3
-        },
-        {
           "itemId": "plain_helm",
           "spiritStonePrice": 30,
           "contributionPrice": 10,
@@ -1110,24 +1056,6 @@
           "spiritStonePrice": 80,
           "contributionPrice": 25,
           "minRank": 0
-        },
-        {
-          "itemId": "pill_zhuji",
-          "spiritStonePrice": 120,
-          "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "pill_jiejin",
-          "spiritStonePrice": 240,
-          "contributionPrice": 80,
-          "minRank": 2
-        },
-        {
-          "itemId": "pill_ningying",
-          "spiritStonePrice": 400,
-          "contributionPrice": 120,
-          "minRank": 3
         },
         {
           "itemId": "plain_helm",
@@ -1352,24 +1280,6 @@
           "minRank": 0
         },
         {
-          "itemId": "pill_zhuji",
-          "spiritStonePrice": 120,
-          "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "pill_jiejin",
-          "spiritStonePrice": 240,
-          "contributionPrice": 80,
-          "minRank": 2
-        },
-        {
-          "itemId": "pill_ningying",
-          "spiritStonePrice": 400,
-          "contributionPrice": 120,
-          "minRank": 3
-        },
-        {
           "itemId": "plain_helm",
           "spiritStonePrice": 30,
           "contributionPrice": 10,
@@ -1590,24 +1500,6 @@
           "spiritStonePrice": 80,
           "contributionPrice": 25,
           "minRank": 0
-        },
-        {
-          "itemId": "pill_zhuji",
-          "spiritStonePrice": 120,
-          "contributionPrice": 40,
-          "minRank": 0
-        },
-        {
-          "itemId": "pill_jiejin",
-          "spiritStonePrice": 240,
-          "contributionPrice": 80,
-          "minRank": 2
-        },
-        {
-          "itemId": "pill_ningying",
-          "spiritStonePrice": 400,
-          "contributionPrice": 120,
-          "minRank": 3
         },
         {
           "itemId": "plain_helm",

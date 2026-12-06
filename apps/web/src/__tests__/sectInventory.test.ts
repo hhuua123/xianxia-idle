@@ -32,7 +32,7 @@ it('schema1旧档迁移保留进度并将丹药迁入纳戒，备份原始文件
   const original = JSON.stringify({
     schemaVersion: 1,
     player: legacy,
-    pills: { longevity_mortal: 3, 'pill_zhuji:patterned': 2 },
+    pills: { longevity_mortal: 3, 'healing_pill:patterned': 2 },
     devNonce: 99,
     savedAtMs: now,
     pendingMs: 500,
@@ -46,7 +46,7 @@ it('schema1旧档迁移保留进度并将丹药迁入纳戒，备份原始文件
   expect(state.pendingMs).toBe(500);
   expect(state.devNonce).toBe(99);
   expect(state.pills.longevity_mortal).toBe(3);
-  expect(state.pills['pill_zhuji:patterned']).toBe(2);
+  expect(state.pills['healing_pill:patterned']).toBe(2);
   expect(state.player.inventory).toHaveLength(2);
   expect(state.player.sect.welcomeGiftClaimed).toEqual([]);
   expect(localStorage.getItem(`${LOCAL_SAVE_KEY}-pre-v2`)).toBe(original);
@@ -98,16 +98,17 @@ it('拜师、领俸、悬赏、叛门、转派、洗白和购买结果均可刷�
   expect(s.sectAction({ type: 'join', sectId: 'badao' }).ok).toBe(true);
   expect(s.sectAction({ type: 'salary' }).ok).toBe(false);
   expect(s.sectAction({ type: 'bounty', bountyId: 'herb_delivery' }).ok).toBe(false);
-  expect(s.sectAction({ type: 'buy', sectId: 'qingyun', itemId: 'pill_zhuji' }).ok).toBe(false);
+  expect(s.sectAction({ type: 'buy', sectId: 'qingyun', itemId: 'book_gf_qingyun_origin_blue' }).ok).toBe(false);
   expect(s.sectAction({ type: 'appease', sectId: 'qingyun', method: 'compensation' }).ok).toBe(
     true,
   );
-  expect(s.sectAction({ type: 'buy', sectId: 'qingyun', itemId: 'pill_zhuji' }).ok).toBe(true);
+  const healBefore = getInventoryPillCounts(useGameStore.getState().player).healing_pill ?? 0;
+  expect(s.sectAction({ type: 'buy', sectId: 'qingyun', itemId: 'healing_pill' }).ok).toBe(true);
   const snapshot = useGameStore.getState().player;
   useGameStore.setState({ booted: false });
   s.initialize();
   expect(useGameStore.getState().player).toEqual(snapshot);
-  expect(getInventoryPillCounts(snapshot).pill_zhuji).toBe(1);
+  expect(getInventoryPillCounts(snapshot).healing_pill).toBe(healBefore + 1);
 });
 it('丹药只有纳戒一份库存：锁定不能服用，解锁可服用，出售后不能重复消费', () => {
   const s = useGameStore.getState();

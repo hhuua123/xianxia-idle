@@ -162,7 +162,7 @@ it('新云籍走权威 24 分钟教学与首次入宗，测试丹药参数不改
     now += seconds * 1000;
     if (kind === 'realmBreakthrough') {
       const before = await db.getSave(user.id);
-      expect((await act({kind,pillQuality:'normal'})).status).toBe(422);
+      expect((await act({kind,pillCount:1})).status).toBe(422);
       expect(await db.getSave(user.id)).toEqual(before);
     }
     expect(await act({kind})).toMatchObject({status:200,body:{state:{

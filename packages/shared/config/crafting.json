@@ -114,53 +114,74 @@
       ]
     },
     {
-      "id": "craft_pill_zhuji",
-      "name": "筑基丹",
-      "outputItemId": "pill_zhuji",
+      "id": "craft_pojing_1",
+      "name": "一品破境丹",
+      "outputItemId": "pojing_pill_1",
+      "outputQuantity": 20,
       "realmId": "qi",
-      "successRate": 0.65,
+      "successRate": 0.85,
       "materials": [
         {
-          "materialId": "herb",
-          "quantity": 24
+          "materialId": "lingcao_1",
+          "quantity": 20
         },
         {
-          "materialId": "refined_herb",
-          "quantity": 1
+          "materialId": "jingpo_1",
+          "quantity": 4
         }
       ]
     },
     {
-      "id": "craft_pill_jiejin",
-      "name": "结金丹",
-      "outputItemId": "pill_jiejin",
+      "id": "craft_pojing_2",
+      "name": "二品破境丹",
+      "outputItemId": "pojing_pill_2",
+      "outputQuantity": 20,
       "realmId": "foundation",
-      "successRate": 0.65,
+      "successRate": 0.85,
       "materials": [
         {
-          "materialId": "herb",
-          "quantity": 32
+          "materialId": "lingcao_2",
+          "quantity": 20
         },
         {
-          "materialId": "refined_herb",
-          "quantity": 1
+          "materialId": "jingpo_2",
+          "quantity": 4
         }
       ]
     },
     {
-      "id": "craft_pill_ningying",
-      "name": "凝婴丹",
-      "outputItemId": "pill_ningying",
+      "id": "craft_pojing_3",
+      "name": "三品破境丹",
+      "outputItemId": "pojing_pill_3",
+      "outputQuantity": 20,
       "realmId": "jindan",
-      "successRate": 0.65,
+      "successRate": 0.85,
       "materials": [
         {
-          "materialId": "herb",
-          "quantity": 40
+          "materialId": "lingcao_3",
+          "quantity": 20
         },
         {
-          "materialId": "refined_herb",
-          "quantity": 1
+          "materialId": "jingpo_3",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_pojing_4",
+      "name": "四品破境丹",
+      "outputItemId": "pojing_pill_4",
+      "outputQuantity": 20,
+      "realmId": "yuanying",
+      "successRate": 0.85,
+      "materials": [
+        {
+          "materialId": "lingcao_4",
+          "quantity": 20
+        },
+        {
+          "materialId": "jingpo_4",
+          "quantity": 4
         }
       ]
     },
@@ -431,42 +452,6 @@
       "friendship": 4
     },
     {
-      "itemId": "pill_zhuji",
-      "expiresAfterRealm": "qi",
-      "experience": 30,
-      "friendship": 3
-    },
-    {
-      "itemId": "pill_zhuji:patterned",
-      "expiresAfterRealm": "qi",
-      "experience": 39,
-      "friendship": 4
-    },
-    {
-      "itemId": "pill_jiejin",
-      "expiresAfterRealm": "foundation",
-      "experience": 40,
-      "friendship": 3
-    },
-    {
-      "itemId": "pill_jiejin:patterned",
-      "expiresAfterRealm": "foundation",
-      "experience": 52,
-      "friendship": 4
-    },
-    {
-      "itemId": "pill_ningying",
-      "expiresAfterRealm": "jindan",
-      "experience": 50,
-      "friendship": 3
-    },
-    {
-      "itemId": "pill_ningying:patterned",
-      "expiresAfterRealm": "jindan",
-      "experience": 65,
-      "friendship": 4
-    },
-    {
       "itemId": "healing_pill",
       "expiresAfterRealm": "body",
       "experience": 10,
@@ -545,6 +530,69 @@
       "refineRatio": null,
       "outputItemId": null,
       "contributionPerUnit": 15
+    },
+    {
+      "id": "jingpo_1",
+      "name": "一品精魄",
+      "source": "inventory",
+      "token": "jingpo_1",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 1
+    },
+    {
+      "id": "lingcao_2",
+      "name": "二品灵草",
+      "source": "inventory",
+      "token": "lingcao_2",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 2
+    },
+    {
+      "id": "jingpo_2",
+      "name": "二品精魄",
+      "source": "inventory",
+      "token": "jingpo_2",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 2
+    },
+    {
+      "id": "lingcao_3",
+      "name": "三品灵草",
+      "source": "inventory",
+      "token": "lingcao_3",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 3
+    },
+    {
+      "id": "jingpo_3",
+      "name": "三品精魄",
+      "source": "inventory",
+      "token": "jingpo_3",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 3
+    },
+    {
+      "id": "lingcao_4",
+      "name": "四品灵草",
+      "source": "inventory",
+      "token": "lingcao_4",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 4
+    },
+    {
+      "id": "jingpo_4",
+      "name": "四品精魄",
+      "source": "inventory",
+      "token": "jingpo_4",
+      "refineRatio": null,
+      "outputItemId": null,
+      "contributionPerUnit": 4
     }
   ],
   "pillUses": {
