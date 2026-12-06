@@ -485,3 +485,24 @@ export function parseTournamentRecord(raw: unknown, cfg = SECT_TOURNAMENT_CONFIG
     ...(scope === 'sect' ? { qualifiesChuanguo: rank <= cfg.chuanguoQualifyRank } : {}),
   });
 }
+
+/** 存档中的大比记录集合是否合法（缺省视为合法）。 */
+export function validSectTournaments(value: unknown, cfg = SECT_TOURNAMENT_CONFIG): boolean {
+  if (value === undefined) return true;
+  if (!isRecord(value) || Object.keys(value).some((key) => !isScope(key))) return false;
+  return TOURNAMENT_SCOPES.every((scope) => value[scope] === undefined ||
+    parseTournamentRecord(value[scope], cfg)?.scope === scope);
+}
+
+/** 读档清理：丢弃无法再校验通过的旧记录（如名册版本升级后弟子已不存在），不让整份存档失效。 */
+export function dropInvalidSectTournaments<T extends { sect: { tournaments?: unknown } }>(state: T): T {
+  const value = state?.sect?.tournaments;
+  if (value === undefined || validSectTournaments(value)) return state;
+  const kept = isRecord(value)
+    ? Object.fromEntries(TOURNAMENT_SCOPES.flatMap((scope) => {
+      const record = parseTournamentRecord(value[scope]);
+      return record?.scope === scope ? [[scope, record]] : [];
+    }))
+    : {};
+  return { ...state, sect: { ...state.sect, tournaments: kept } };
+}

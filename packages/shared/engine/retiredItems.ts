@@ -1,3 +1,4 @@
+import { dropInvalidSectTournaments } from './sectTournament';
 import raw from '../config/retiredItems.json';
 import type { PlayerState } from '../types/player';
 import { getItemConfig } from './itemConfig';
@@ -97,4 +98,6 @@ export function purgeRetiredItemsWithReport<T extends PlayerState>(
   return { state: next, removed };
 }
 
-export const purgeRetiredItems = <T extends PlayerState>(state: T): T => purgeRetiredItemsWithReport(state).state;
+/** 读档入口统一清理：已下架物品 + 无法再校验的宗门大比旧记录。 */
+export const purgeRetiredItems = <T extends PlayerState>(state: T): T =>
+  dropInvalidSectTournaments(purgeRetiredItemsWithReport(state).state);

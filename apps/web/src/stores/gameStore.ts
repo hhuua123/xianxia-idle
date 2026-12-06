@@ -22,6 +22,9 @@ import {
   challengeWendingTower,
   claimWendingDailyReward,
   challengeSwordArena,
+  enterSectTournament,
+  type TournamentScope,
+  type TournamentTrack,
   prepareDajinPortal,
   buyTianchuanFairItem,
   type TrialDetail,
@@ -260,7 +263,8 @@ export type SectCommand =
   | { type: 'dutyChange'; change: SectDutyChange; when: 'roundEnd' | 'now' }
   | { type: 'dutyCancel' }
   | { type: 'betray' }
-  | { type: 'appease'; sectId: SectId; method: AppeasementMethod };
+  | { type: 'appease'; sectId: SectId; method: AppeasementMethod }
+  | { type: 'tournament'; scope: TournamentScope; track: TournamentTrack };
 type LocalResult<T> = T | Promise<T>;
 type LocalChange = Partial<Pick<GameStore, 'player' | 'pills' | 'devNonce' | 'lastSummary' | 'offlineSummary'>>;
 let localSession = new AbortController();
@@ -317,6 +321,9 @@ const ACTION_MESSAGES: Record<string, string> = {
   not_in_sect: '尚未拜入宗门',
   salary_already_claimed: '今日俸禄已领取',
   bounty_already_completed: '此悬赏今日已完成，转派也不可重复领取',
+  tournament_already_entered: '今日已参加过这场大比，明日再来',
+  tournament_track_unavailable: '当前境界没有对应的大比场次',
+  chuanguo_not_qualified: '需当日宗门大比进入前八，方可报名川国大比',
   insufficient_materials: '所需材料不足，请先经营洞府',
   preach_rank_required: `传功堂需${SECT_RULE_LABELS.preachRankName}及以上职务`,
   preach_already_claimed: '今日已听过讲道',
@@ -1036,7 +1043,8 @@ export const useGameStore = create<GameStore>()(
         get().advanceClock(Date.now());
         const player = advanceSectDay(get().player, Math.floor(Date.now() / 1000));
         let result: GameActionResult<unknown>,
-          message = '宗门事务已完成';
+          message = '宗门事务已完成',
+          usedDevNonce = false;
         switch (command.type) {
           case 'join': {
             const joined = joinSect(player, command.sectId);
@@ -1105,6 +1113,20 @@ export const useGameStore = create<GameStore>()(
             result = appeaseSectHostility(player, command.sectId, command.method);
             message = '恩怨已了，宗门关系恢复中立';
             break;
+          case 'tournament': {
+            // 单机：每次报名消耗一个演示序号，避免每天抽到同一份签。
+            const devNonce = get().devNonce;
+            if (!isValidRngKeyPart(devNonce) || devNonce >= RNG_KEY_PART_MAX)
+              return { ok: false, message: '随机操作序号已用尽，请重置演示存档' };
+            const r = enterSectTournament(player, command.scope, command.track, {
+              keyLow: Math.floor(keyedUniform(DEV_KEY_LOW, DEV_KEY_HIGH, devNonce) * 2 ** 32),
+              keyHigh: DEV_KEY_HIGH,
+            });
+            result = r;
+            usedDevNonce = true;
+            if (r.ok) message = `大比落幕 · 第 ${r.detail.playerRank} 名`;
+            break;
+          }
         }
         if (!result.ok)
           return {
@@ -1114,6 +1136,7 @@ export const useGameStore = create<GameStore>()(
         return commitFeedback(get().saveLocal({
           player: result.nextState,
           pills: getInventoryPillCounts(result.nextState),
+          ...(usedDevNonce ? { devNonce: get().devNonce + 1 } : {}),
         }), () => {
           return { ok: true, message };
         });

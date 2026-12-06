@@ -1,3 +1,4 @@
+import type { TournamentRecord } from '../engine/sectTournament';
 import type { PetCollection } from './pet';
 import type { FairPurchases, TrialsState } from './events';
 import type { NatalArtifactState, CompanionsState } from './growth';
@@ -71,6 +72,10 @@ export interface CommerceState {
   bribedGate: boolean;
   defeatedGolems: string[];
 }
+export interface SectTournamentRecords {
+  sect?: TournamentRecord;
+  chuanguo?: TournamentRecord;
+}
 export interface SectState {
   activeDuty: SectDutyState | null;
   dutyHistory: SectDutyLog[];
@@ -89,6 +94,8 @@ export interface SectState {
   preachDay: number;
   bountyDay: number;
   completedBountyIds: string[];
+  /** 宗门大比：每个范围只保留最近一次记录（上届榜单从这里读）。旧档缺省。 */
+  tournaments?: SectTournamentRecords;
 }
 
 /**

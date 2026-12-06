@@ -2,6 +2,7 @@ import { CAVE_V2_RECRUIT_CAP } from '../engine/qiV2Config';
 import { petActionSchema } from './petAction';
 import { QI_ECONOMY_RULES_VERSION } from '../engine/qiConfig';
 import { z } from 'zod';
+import { TOURNAMENT_SCOPES, TOURNAMENT_TRACKS } from '../engine/sectTournament';
 import { SECT_IDS, SECT_DUTY_IDS, EQUIPMENT_SLOT_IDS, type PlayerState } from './player';
 import { ITEM_QUALITY_IDS } from '../engine/itemConfig';
 import { validEquipmentSaleIds } from '../engine/inventory';
@@ -37,6 +38,7 @@ const sect = z.discriminatedUnion('type', [
   action('dutyCancel', {}),
   action('betray', {}),
   action('appease', { sectId, method }),
+  action('tournament', { scope: z.enum(TOURNAMENT_SCOPES), track: z.enum(TOURNAMENT_TRACKS) }),
 ]);
 const skill = z.discriminatedUnion('type', [
   action('learn', { instanceId: instance }),

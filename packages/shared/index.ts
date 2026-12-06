@@ -29,6 +29,7 @@ export * from './engine/sectDuty';
 export * from './engine/npcRoster';
 export * from './engine/npcCombat';
 export * from './engine/sectTournament';
+export * from './engine/sectTournamentAction';
 export * from './engine/commerceConfig';
 export * from './engine/commerce';
 

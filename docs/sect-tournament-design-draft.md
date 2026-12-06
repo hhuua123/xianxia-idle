@@ -113,7 +113,7 @@
 
 ### 3.1 一次报名，整场结算
 
-- 报名是一个高价值动作 `sectTournamentEnter { scope: 'sect' | 'chuanguo', track }`。
+- 报名是一个高价值动作 `sect.tournament { scope: 'sect' | 'chuanguo', track }`。
 - 服务端校验以下几点，然后**一次性**算完整场比赛，写入存档：
   - 境界与场次匹配；
   - 当日尚未参赛；
@@ -140,12 +140,22 @@ interface TournamentRecord {
   playerRank: number;
   qualifiesChuanguo?: boolean;     // 仅内部大比：玩家是否进入前 8
 }
-player.sectTournament = { sect?: TournamentRecord; chuanguo?: TournamentRecord };
+player.sect.tournaments = { sect?: TournamentRecord; chuanguo?: TournamentRecord };  // 可选字段，旧档缺省
 ```
 
 - 一条记录约 2–3 KB。每个范围只保留最近一次，前 10 榜单直接从这里读取，所以能展示到下一次大比。
 - 玩家对局的战报不存档，回放时用 `playerUnit`、`seed` 和对手的名册单位重新计算。战斗引擎是确定性的，重新算出的战报与结算完全一致。
-- 新字段需要存档迁移：旧档缺省为 `{}`。
+- 字段为可选，旧档缺省即可，无需迁移。
+- 读档入口（与"删除物品"清理同一处，`purgeRetiredItems`）会丢弃无法再校验通过的记录，例如名册版本升级后弟子已不存在。这样不会让整份存档失效。
+
+### 3.3 实现要点（T2 已完成）
+
+- 指令：`{ kind: 'sect', command: { type: 'tournament', scope, track } }`。严格模式拒收任何附带字段（种子、名次等）。服务端把它列为随机动作，必须放在批次末尾。
+- 种子：服务端每个动作的私有种子（HMAC 派生）再经 keyed PRF 派生出大比种子写入记录。记录会下发给客户端用于回放，但不暴露动作种子本身。
+- 日序号用 `sect.dayIndex`（服务端权威时间推进）。每个范围每天一次。
+- 川国练气 / 筑基场：要求当日、同宗、同场次的内部大比前 8，并按资格场次参赛；金丹场要求当前境界为金丹。
+- 单机模式：每次报名消耗一个演示序号 `devNonce`，避免每天抽到同一份签。
+- 报名前置检查 `getTournamentEntryPlan` 供界面复用。
 
 ---
 

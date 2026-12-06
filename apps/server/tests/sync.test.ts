@@ -564,6 +564,37 @@ it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小�
   expect((await start(5, { type: 'betray' })).json().state.sect.activeDuty).toBeNull();
 });
 
+it('宗门大比报名由服务端私有种子整场结算，拒收夹带结果，同日不可重报，必须是批次末尾', async () => {
+  const save = await db.getSave(userId);
+  save.state.realm.realmId = 'qi';
+  save.state.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+  save.state = g.joinSect(save.state, 'qingyun').nextState;
+  db.saves.set(userId, save);
+  const enter = { kind: 'sect', command: { type: 'tournament', scope: 'sect', track: 'qi' } };
+  const forged = await sync({ baseVersion: 1, actions: [{ ...enter, command: { ...enter.command, playerRank: 1 } }] });
+  expect(forged.statusCode).toBe(422);
+  expect(await db.getSave(userId)).toEqual(save);
+  const notLast = await sync({ baseVersion: 1, actions: [enter, { kind: 'sect', command: { type: 'salary' } }] });
+  expect(notLast.statusCode).toBe(422);
+  expect(await db.getSave(userId)).toEqual(save);
+
+  const ok = await sync({ baseVersion: 1, actions: [enter] });
+  expect(ok.statusCode).toBe(200);
+  const record = ok.json().state.sect.tournaments.sect;
+  expect(record.entrants).toHaveLength(64);
+  expect(g.parseTournamentRecord(record)).toBeTruthy();
+  // 记录可由动作种子重算，但下发的只是派生种子
+  const stored = await db.getSave(userId);
+  const seed = privateActionSeed(stored.rngSeed, stored.nonce);
+  expect(record.seed).toEqual([...g.deriveTournamentSeed(seed)]);
+  expect(record.seed).not.toEqual([seed.keyLow, seed.keyHigh]);
+  expect(JSON.stringify(ok.json())).not.toContain(stored.rngSeed);
+
+  const again = await sync({ baseVersion: 2, actions: [enter] });
+  expect(again.statusCode).toBe(422);
+  expect(again.json().state.sect.tournaments.sect).toEqual(record);
+});
+
 it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客户端上报结果', async () => {
   const save = await db.getSave(userId);
   save.state.resources.spiritStone = g.unitsToMicros(100_000);

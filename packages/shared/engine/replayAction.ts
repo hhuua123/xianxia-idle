@@ -120,6 +120,8 @@ export function replayAction(
           return g.betraySect(p);
         case 'appease':
           return g.appeaseSectHostility(p, c.sectId, c.method);
+        case 'tournament':
+          return g.enterSectTournament(p, c.scope, c.track, seed);
       }
     }
     case 'skill': {

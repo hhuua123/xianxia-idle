@@ -1,5 +1,6 @@
 import { cultivationRewardMicro } from './numeric';
 import { validSectDutyState } from './sectDuty';
+import { validSectTournaments } from './sectTournament';
 import { learnSkillFromManual, validLoadoutState } from './skill';
 import { grantCultivation } from './cultivation';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
@@ -443,6 +444,7 @@ export function validSectState(value: unknown): boolean {
     s.completedBountyIds.some((id) => !SECT_CONFIG.bounties.some((b) => b.id === id))
   )
     return false;
+  if (!validSectTournaments(s.tournaments)) return false;
   if (!s.manuals || typeof s.manuals !== 'object' || Array.isArray(s.manuals)) return false;
   return Object.entries(s.manuals).every(
     ([id, p]) =>

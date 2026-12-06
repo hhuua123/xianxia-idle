@@ -60,7 +60,7 @@ export function isRandom(a: g.ClientAction) {
     a.kind === 'encounter' ||
     (a.kind === 'growth' && a.command.type === 'craft') ||
     (a.kind === 'commerce' && a.command.type === 'challenge') ||
-    (a.kind === 'sect' && a.command.type === 'bounty') ||
+    (a.kind === 'sect' && (a.command.type === 'bounty' || a.command.type === 'tournament')) ||
     (a.kind === 'map' && ['explore', 'choice', 'sweep'].includes(a.command.type)) ||
     (a.kind === 'world' && ['tower', 'forbidden', 'arena'].includes(a.command.type))
   );
