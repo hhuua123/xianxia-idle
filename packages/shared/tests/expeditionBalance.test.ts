@@ -21,7 +21,7 @@ import {
 
 /**
  * E2 数值基线。参考玩家：秘境推荐境界的本期第 10 层，穿齐同品六件入门装备，其余为初始状态。
- * 真实玩家还有功法、灵兽、强化等加成，所以这是偏保守的下限。
+ * 这是指定配装夹具的战斗步数测量；不代表刚解锁角色、真实资源路线或所有玩家的下限。
  */
 const GRADE = { qi: 1, foundation: 2, jindan: 3, yuanying: 4 } as const;
 function reference(cfg: SecretRealmConfig) {
@@ -80,7 +80,8 @@ describe('E2 段末关卡与整段开荒', () => {
     }
   });
 
-  /** 简单策略：低血或段末前歇脚，受伤走灵草坡，健康走妖兽巢；段末战前气血过低就回城。 */
+  /** 战斗步数压力夹具（每步补精力/清日限/伤势），不作为真实逐日经济或自然耗时证据。
+   * 简单策略：低血或段末前歇脚，受伤走灵草坡，健康走妖兽巢；段末战前气血过低就回城。 */
   function clear(cfg: SecretRealmConfig, run: number) {
     let s = reference(cfg), steps = 0;
     s.mapProgress.actionNonce = run * 1000;

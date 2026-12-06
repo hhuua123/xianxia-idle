@@ -1,0 +1,52 @@
+import { test, expect } from '@playwright/test';
+import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
+
+test('E5 在线守关：真实HTTP权威战报、扣精力、宝箱以及刷新防重复', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  const auth = page.getByRole('dialog', { name: '系统设置' });
+  await auth.getByLabel('账号', { exact: true }).fill('browser_expedition_e5');
+  await auth.getByLabel('密码', { exact: true }).fill('browser-battle-password');
+  await auth.getByRole('button', { name: '登录云籍', exact: true }).click();
+  await expect(auth).toBeHidden();
+  await navigateTo(page, '大地图');
+  await inspectAtlasNode(page, '青石林');
+  await page.getByRole('button', { name: '前往此处', exact: true }).click();
+  // 旅行是允许排队的确定性动作；守关提交时与它一起权威重放。
+  const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));
+  const before = await read();
+  const response = page.waitForResponse(r => r.url().includes('/api/sync') &&
+    r.request().postDataJSON()?.actions?.some((a: { kind: string; command?: { type: string } }) => a.kind === 'map' && a.command?.type === 'explore'));
+  await page.getByRole('button', { name: '挑战守关 Boss · 1 精力', exact: true }).click();
+  const reply = await response;
+  expect(reply.status()).toBe(200);
+  const body = await reply.json();
+  expect(body.actionResults.at(-1).kind).toBe('boss');
+  expect(body.actionResults.at(-1).battles[0].report.winner).toBe('player');
+  const battle = page.getByRole('dialog', { name: '天道回执 · 战报' });
+  await expect(battle).toBeVisible();
+  await battle.getByRole('button', { name: '跳过直达结算' }).click();
+  await expect(battle.locator('.battle-settlement')).toBeVisible();
+  await battle.getByRole('button', { name: '关闭', exact: true }).click();
+  const won = await read();
+  expect(won.version).toBeGreaterThan(before.version);
+  expect(won.pendingActions).toEqual([]);
+  expect(won.state.stamina.current).toBe(before.state.stamina.current - 1);
+  expect(won.state.mapProgress.realms.qingshilin.bossDefeated).toBe(true);
+  await page.getByRole('button', { name: '领取100%宝箱', exact: true }).click();
+  await expect(page.getByRole('button', { name: '领取100%宝箱', exact: true })).toBeDisabled();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+  const claimed = await read();
+  await page.screenshot({ path: '/private/tmp/expedition-e5/online-clear-1280.png', fullPage: true });
+  await page.reload();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+  const reloaded = await read();
+  expect(reloaded.state.inventory).toEqual(claimed.state.inventory);
+  expect(reloaded.state.resources.spiritStone).toBe(claimed.state.resources.spiritStone);
+  expect(reloaded.state.mapProgress).toEqual(claimed.state.mapProgress);
+  await expect(battle).toBeHidden();
+  expect(errors).toEqual([]);
+});

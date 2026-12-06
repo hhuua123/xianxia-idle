@@ -28,6 +28,12 @@ async function main() {
     await hash('browser-battle-password', 4),
     save,
   );
+  // E5 uses its own cloud character so the existing online battle smoke stays independent.
+  await storage.createUser(
+    'browser_expedition_e5',
+    await hash('browser-battle-password', 4),
+    structuredClone(save),
+  );
   for (const account of ['browser_gongfa_locks', 'browser_gongfa_indexed', 'browser_gongfa_abort']) {
     const cloud = initialSave(Date.now());
     cloud.state.realm.realmId = 'yuanying';

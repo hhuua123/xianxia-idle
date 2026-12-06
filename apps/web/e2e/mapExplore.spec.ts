@@ -547,3 +547,70 @@ for (const width of [375, 1280])
     await expect(dialog).toBeHidden();
     expect((await saved(page)).mapProgress.realms.qingshilin.chain).toEqual({ step: 1, closed: true });
   });
+
+for (const width of [375, 1280]) {
+  test(`E5 完整开荒0→50、三段奇遇链、宝箱、刷新与次日扫荡 ${width}px`, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width, height: 900 });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const initial = ready();
+    initial.mapProgress.currentMapNodeId = 'qingshilin';
+    await seed(page, initial);
+    await openMap(page);
+    await inspectAtlasNode(page, '青石林');
+    for (let step = 1; step <= 50; step++) {
+      const before = await saved(page);
+      const paths = getExpeditionPaths(before, 'qingshilin');
+      if (paths) {
+        const path = (['rest', 'encounter', 'herbSlope', 'beastDen', 'perilous'] as const).find(p => paths.includes(p))!;
+        const due = path === 'encounter' && isExpeditionChainDue(before, 'qingshilin', step);
+        await button(page, `选择${due ? '奇遇·续' : PATH_NAMES[path]}`).click();
+      } else {
+        await button(page, step === 50 ? '挑战守关 Boss · 1 精力' : '迎战段末精英 · 1 精力').click();
+      }
+      await expect.poll(async () => (await saved(page)).mapProgress.realms.qingshilin.exploration).toBe(step);
+      if (await button(page, '跳过直达结算').count()) await closeBattle(page);
+      const pending = (await saved(page)).mapProgress.pendingSecretEncounter;
+      if (pending) {
+        const found = getSecretEncounter(pending.realmId, pending.encounterId)!;
+        const choice = found.encounter.choices.find(c => c.advance) ?? found.encounter.choices[0];
+        const dialog = page.getByRole('dialog', { name: found.encounter.title });
+        await dialog.getByRole('button', { name: new RegExp(`^${choice.label}`) }).click();
+        await expect(dialog).toBeHidden();
+      }
+      const after = await saved(page);
+      expect(after.stamina.current).toBe(before.stamina.current - 1);
+      expect(after.mapProgress.dailyRunsByRealm.qingshilin).toBe(step);
+      if ([15, 30, 50].includes(step)) {
+        expect(after.mapProgress.realms.qingshilin.condition).toBeUndefined();
+        const chest = button(page, `领取${step === 15 ? 30 : step === 30 ? 60 : 100}%宝箱`);
+        await chest.click();
+        await expect(chest).toBeDisabled();
+        for (const dark of [false, true]) {
+          await page.evaluate(d => document.documentElement.classList.toggle('dark', d), dark);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+          await page.screenshot({ path: `/private/tmp/expedition-e5/route-${step}-${width}-${dark ? 'dark' : 'light'}.png`, fullPage: true });
+        }
+        await page.reload();
+        await inspectAtlasNode(page, '青石林');
+        await expect(chest).toBeDisabled();
+      }
+    }
+    const complete = await saved(page);
+    expect(complete.mapProgress.realms.qingshilin).toMatchObject({
+      exploration: 50, bossDefeated: true, claimedMilestones: [15, 30, 50], chain: { step: 3 },
+    });
+    await expect(page.getByRole('region', { name: '开荒' })).toHaveCount(0);
+    await expect(button(page, '一键历练 · 全部')).toBeDisabled();
+    await page.getByRole('button', { name: '天道调试器', exact: true }).click();
+    await page.getByRole('button', { name: /^模拟跨日/ }).click();
+    await button(page, '收起调试器').click();
+    await button(page, '一键历练 ×5').click();
+    const loot = page.getByRole('dialog', { name: '历练所得' });
+    await expect(loot).toContainText('历练 5 次');
+    await loot.getByRole('button', { name: '收入行囊' }).click();
+    expect((await saved(page)).mapProgress.dailyRunsByRealm.qingshilin).toBe(5);
+    expect(errors).toEqual([]);
+  });
+}
