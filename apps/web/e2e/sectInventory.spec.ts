@@ -83,13 +83,13 @@ test('天道调试器重置门派进度、会话选择和旧标签页存档', as
   await button(page, '天道调试器').click();
   await button(page, '一键重置存档').click();
   await expect(page.getByRole('status').filter({ hasText: '本地存档已重置，已返回大厅。' })).toBeVisible();
-  await expect(page.getByRole('main', { name: '四象大厅' })).toContainText('无门无派');
+  await expect(page.getByRole('main', { name: '云山大厅' })).toContainText('无门无派');
 
   await staleTab.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-  await expect(staleTab.getByRole('main', { name: '四象大厅' })).toContainText('无门无派');
+  await expect(staleTab.getByRole('main', { name: '云山大厅' })).toContainText('无门无派');
   await staleTab.close();
   await page.reload();
-  await expect(page.getByRole('main', { name: '四象大厅' })).toContainText('无门无派');
+  await expect(page.getByRole('main', { name: '云山大厅' })).toContainText('无门无派');
   await expect(page.locator('html')).toHaveClass(/\bdark\b/);
   expect(await migrationBackups()).toEqual([]);
   const fresh = await saved(page);
@@ -309,12 +309,11 @@ for (const sect of SECTS) {
     await navigateTo(page, '纳戒');
     if (sect.id === 'yuling') {
       await page.getByRole('button', { name: /^奇物信物/ }).click();
-      await button(page, '查看白灵兽契约').click();
-      // V2 存档：旧版兽契作为历史物品保留，不能再契约，也不可借此领取 V2 灵兽。
-      await expect(page.getByText('旧版兽契：灵兽苑焕新后不能再契约', { exact: false })).toBeVisible();
-      await expect(button(page, '契约灵兽')).toHaveCount(0);
-      expect((await saved(page)).companions.owned).toHaveLength(0);
-      await page.keyboard.press('Escape');
+      // V2 存档：旧版兽契作为历史物品留在存档里，但纳戒不再列出，也不能借此领取 V2 灵兽。
+      await expect(button(page, '查看白灵兽契约')).toHaveCount(0);
+      const kept = await saved(page);
+      expect(kept.inventory.filter((i) => i.itemId === 'gift_beast').reduce((n, i) => n + i.quantity, 0)).toBe(1);
+      expect(kept.companions.owned).toHaveLength(0);
     } else {
       await button(page, `查看${sect.starterGiftDetail.name}`).click();
       await button(page, '出售此件').click();
