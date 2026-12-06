@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "worldSeed": [
   2654435761,
   1013904223
@@ -96,7 +96,7 @@
    ]
   },
   "badao": {
-   "tier": "middle",
+   "tier": "weak",
    "femaleBp": 3500,
    "styles": [
     {
@@ -117,7 +117,7 @@
    ]
   },
   "yuling": {
-   "tier": "weak",
+   "tier": "middle",
    "femaleBp": 5500,
    "styles": [
     {
@@ -138,7 +138,7 @@
    ]
   },
   "zhenyue": {
-   "tier": "middle",
+   "tier": "strong",
    "femaleBp": 4000,
    "styles": [
     {
@@ -159,7 +159,7 @@
    ]
   },
   "xingluo": {
-   "tier": "strong",
+   "tier": "middle",
    "femaleBp": 5000,
    "styles": [
     {
