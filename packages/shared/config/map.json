@@ -40,7 +40,7 @@
     50
   ],
   "expedition": {
-    "note": "三段开荒：段末第15/30步精英、第50步守关；其余每步三选一路口。路口类型按公开哈希生成，结果用服务端种子。itemBp 按材料族（物品ID去掉品级后缀）调整命中率，未列出的族按 10000。",
+    "note": "三段开荒：段末第15/30步精英、第50步守关；其余每步三选一路口。路口类型按公开哈希生成，结果用服务端种子。itemBp 按材料族（物品ID去掉品级后缀）调整命中率，未列出的族按 10000。pathWeights 是不放回抽取的权重：每步四类只缺一类，权重主要决定缺哪一类。eliteRolls 为段末精英胜利掉落的掷数。数值依据见 docs/secret-realm-expedition-design-draft.md 第 9 节。",
     "pathWeights": {
       "beastDen": 40,
       "herbSlope": 30,
@@ -50,7 +50,7 @@
     "paths": {
       "beastDen": {
         "battleBp": 10000,
-        "enemyScaleBp": 10000,
+        "enemyScaleBp": 8000,
         "rolls": 1,
         "stoneBp": 10000,
         "gearBp": 10000,
@@ -64,9 +64,9 @@
       },
       "herbSlope": {
         "battleBp": 2000,
-        "enemyScaleBp": 10000,
+        "enemyScaleBp": 8000,
         "rolls": 1,
-        "stoneBp": 6000,
+        "stoneBp": 9000,
         "gearBp": 0,
         "itemBp": {
           "lingcao": 15000,
@@ -75,15 +75,16 @@
       },
       "perilous": {
         "battleBp": 10000,
-        "enemyScaleBp": 13000,
+        "enemyScaleBp": 11000,
         "rolls": 2,
         "stoneBp": 10000,
         "gearBp": 10000,
         "itemBp": {}
       }
     },
-    "restBelowBp": 6000,
-    "restRecoverBp": 4000
+    "restBelowBp": 8000,
+    "restRecoverBp": 5000,
+    "eliteRolls": 3
   },
   "rooms": [
     {

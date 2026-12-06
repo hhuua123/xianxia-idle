@@ -1,0 +1,118 @@
+import { describe, it, expect } from 'vitest';
+import {
+  createInitialPlayerState,
+  applyDailyStaminaReset,
+  getRealmConfig,
+  getItemConfig,
+  addItem,
+  equipGear,
+  SECRET_REALMS,
+  MAP_CONFIG,
+  exploreSecretRealm,
+  retreatExpedition,
+  resolveSecretEncounter,
+  getExpeditionPaths,
+  getExpeditionStep,
+  getExpeditionCondition,
+  type ExpeditionPathRule,
+  type PlayerState,
+  type SecretRealmConfig,
+} from '../index';
+
+/**
+ * E2 数值基线。参考玩家：秘境推荐境界的本期第 10 层，穿齐同品六件入门装备，其余为初始状态。
+ * 真实玩家还有功法、灵兽、强化等加成，所以这是偏保守的下限。
+ */
+const GRADE = { qi: 1, foundation: 2, jindan: 3, yuanying: 4 } as const;
+function reference(cfg: SecretRealmConfig) {
+  const s = createInitialPlayerState();
+  s.realm.realmId = cfg.requiredRealm;
+  s.realm.periodIndex = cfg.requiredPeriod;
+  s.realm.layer = 10;
+  s.lifespan.base = getRealmConfig(cfg.requiredRealm).baseLifespan;
+  s.mapProgress.currentMapNodeId = cfg.id;
+  for (const r of SECRET_REALMS)
+    if (r.order < cfg.order) s.mapProgress.realms[r.id] = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+  let p = applyDailyStaminaReset(s, 100);
+  const grade = GRADE[cfg.requiredRealm as keyof typeof GRADE];
+  for (const slot of ['weapon', 'armor', 'helm', 'ring', 'boots', 'necklace']) {
+    p = addItem(p, `starter_${grade}_${slot}`).nextState;
+    p = equipGear(p, p.inventory.at(-1)!.instanceId).nextState;
+  }
+  return p;
+}
+const price = (id: string) => getItemConfig(id)!.sellPrice ?? 0;
+/** 按出售价折算的单次掉落期望（灵石当量）。 */
+function dropValue(cfg: SecretRealmConfig, rule: Pick<ExpeditionPathRule, 'rolls' | 'stoneBp' | 'gearBp' | 'itemBp'>) {
+  const d = cfg.drops;
+  let v = (((d.spiritStoneMin + d.spiritStoneMax) / 2) * rule.stoneBp) / 10000;
+  for (const e of d.items)
+    v += (e.chanceBp / 10000) * ((rule.itemBp[e.itemId.replace(/_\d+$/, '')] ?? 10000) / 10000) *
+      ((e.min + e.max) / 2) * price(e.itemId);
+  v += (d.equipment.chanceBp / 10000) * (rule.gearBp / 10000) * price(d.equipment.itemIds[0]);
+  return v * rule.rolls;
+}
+
+describe('E2 路口收益', () => {
+  const neutral = { rolls: 1, stoneBp: 10000, gearBp: 10000, itemBp: {} };
+  it.each(SECRET_REALMS)('$name：妖兽巢≈原战斗掉落，灵草坡约九成（安全折价），险地两倍', (cfg) => {
+    const base = dropValue(cfg, neutral), P = MAP_CONFIG.expedition.paths;
+    expect(dropValue(cfg, P.beastDen) / base).toBeGreaterThan(0.97);
+    expect(dropValue(cfg, P.beastDen) / base).toBeLessThan(1.03);
+    expect(dropValue(cfg, P.herbSlope) / base).toBeGreaterThan(0.85);
+    expect(dropValue(cfg, P.herbSlope) / base).toBeLessThan(0.97);
+    expect(dropValue(cfg, P.perilous) / base).toBeCloseTo(2, 1);
+  });
+});
+
+describe('E2 段末关卡与整段开荒', () => {
+  it.each(SECRET_REALMS)('$name：参考玩家满状态下精英与守关胜率均不低于九成', (cfg) => {
+    const p = reference(cfg);
+    for (const exploration of [14, 29, 49]) {
+      let wins = 0;
+      for (let k = 0; k < 20; k++) {
+        const s = structuredClone(p) as PlayerState;
+        s.mapProgress.realms[cfg.id].exploration = exploration;
+        const r = exploreSecretRealm(s, cfg.id, { keyLow: k + 1, keyHigh: 9 });
+        if (r.detail!.battles[0].report.winner === 'player') wins++;
+      }
+      expect(wins, `${cfg.name} 第 ${exploration + 1} 步`).toBeGreaterThanOrEqual(18);
+    }
+  });
+
+  /** 简单策略：低血或段末前歇脚，受伤走灵草坡，健康走妖兽巢；段末战前气血过低就回城。 */
+  function clear(cfg: SecretRealmConfig, run: number) {
+    let s = reference(cfg), steps = 0;
+    s.mapProgress.actionNonce = run * 1000;
+    while (getExpeditionStep(s, cfg.id) && steps < 300) {
+      s.stamina.current = 100;
+      s.mapProgress.dailyRunsByRealm = {};
+      s.injury = { active: false, healAtAge: 0 };
+      const at = getExpeditionStep(s, cfg.id)!,
+        paths = getExpeditionPaths(s, cfg.id),
+        hp = getExpeditionCondition(s, cfg.id).healthBp;
+      if (at.guardian && hp < 5000) {
+        const back = retreatExpedition(s, cfg.id);
+        if (back.ok) { s = back.nextState; continue; }
+      }
+      let index: number | undefined;
+      if (paths) {
+        const order = paths.includes('rest') && (hp < 6000 || [14, 29, 49].includes(at.step)) ? ['rest']
+          : hp < 7000 ? ['herbSlope', 'encounter', 'beastDen', 'perilous']
+          : ['beastDen', 'herbSlope', 'encounter', 'perilous'];
+        index = paths.indexOf(order.find((x) => paths.includes(x as never)) as never);
+      }
+      const r = exploreSecretRealm(s, cfg.id, { keyLow: run * 7919 + steps + 1, keyHigh: 13 }, index);
+      expect(r.ok).toBe(true);
+      s = r.nextState;
+      steps++;
+      if (s.mapProgress.pendingSecretEncounter) s = resolveSecretEncounter(s, 0, { keyLow: 1, keyHigh: 1 }).nextState;
+    }
+    return { steps, cleared: !getExpeditionStep(s, cfg.id) };
+  }
+  it.each(SECRET_REALMS)('$name：参考玩家平均 90 步内开荒完毕', (cfg) => {
+    const runs = [0, 1, 2].map((run) => clear(cfg, run));
+    expect(runs.every((r) => r.cleared)).toBe(true);
+    expect(runs.reduce((n, r) => n + r.steps, 0) / runs.length).toBeLessThanOrEqual(90);
+  }, 60000);
+});

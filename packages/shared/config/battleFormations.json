@@ -30,8 +30,8 @@
       "escortScaleBp": 2000
     },
     "elite": {
-      "leaderScaleBp": 10500,
-      "escortScaleBp": 4500
+      "leaderScaleBp": 6500,
+      "escortScaleBp": 2500
     }
   },
   "trial": {

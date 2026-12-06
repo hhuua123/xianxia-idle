@@ -155,7 +155,7 @@ function rollDrops(
     };
   let spiritStones = 0;
   for (let pass = 0; pass < rule.rolls; pass++) {
-    // 每一掷占 64 条掉落子通道；第二掷的灵石用随机通道 12。
+    // 每一掷占 64 条掉落子通道；首掷灵石用随机通道 4，其后第 n 掷用 11+n（最多 5 掷，占到 15）。
     const off = pass * 64;
     drops.items.forEach((entry, i) => {
       const chance = (entry.chanceBp * (rule.itemBp[itemFamily(entry.itemId)] ?? 10000)) / 10000;
@@ -167,7 +167,7 @@ function rollDrops(
       add(gear.itemIds[Math.floor(random.drop(lane + 1) * gear.itemIds.length)], 1);
     const base =
       drops.spiritStoneMin +
-      Math.floor(random.roll(pass ? 12 : 4) * (drops.spiritStoneMax - drops.spiritStoneMin + 1));
+      Math.floor(random.roll(pass ? 11 + pass : 4) * (drops.spiritStoneMax - drops.spiritStoneMin + 1));
     spiritStones += Math.floor((base * rule.stoneBp) / 10000);
   }
   return { spiritStones, items };
@@ -246,7 +246,8 @@ function battle(
     ...(sectId ? { sectId } : {}),
   });
   if (report.winner === 'player') {
-    d.reward = kind === 'boss' ? cfg.bossReward : rollDrops(cfg, random, rule);
+    d.reward = kind === 'boss' ? cfg.bossReward
+      : rollDrops(cfg, random, kind === 'elite' ? { ...NEUTRAL_RULE, rolls: MAP_CONFIG.expedition.eliteRolls } : rule);
     if (kind === 'ambush') {
       d.reward = {
         ...d.reward,

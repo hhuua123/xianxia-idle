@@ -93,6 +93,8 @@ export type MapConfig = Omit<
     paths: Record<'beastDen' | 'herbSlope' | 'perilous', ExpeditionPathRule>;
     restBelowBp: number;
     restRecoverBp: number;
+    /** 段末精英胜利时按中性掉落表掷几次。 */
+    eliteRolls: number;
   };
   rooms: MudRoom[];
   realms: SecretRealmConfig[];
@@ -186,7 +188,8 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
         Object.values(r.itemBp).every((n) => bp(n, 30000)),
     ) ||
     !bp(ex.restBelowBp) || ex.restBelowBp < 1 ||
-    !bp(ex.restRecoverBp) || ex.restRecoverBp < 1
+    !bp(ex.restRecoverBp) || ex.restRecoverBp < 1 ||
+    !int(ex.eliteRolls, 1) || ex.eliteRolls > 5
   )
     fail('expedition');
   if (

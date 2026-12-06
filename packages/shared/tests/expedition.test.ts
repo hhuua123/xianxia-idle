@@ -74,12 +74,13 @@ describe('三段结构与路口', () => {
     expect(getExpeditionPaths(s, 'qingshilin')).toBeNull();
   });
 
-  it('气血低于 60% 时第三个路口换成歇脚处', () => {
+  it('气血低于 80% 时第三个路口换成歇脚处', () => {
+    expect(MAP_CONFIG.expedition.restBelowBp).toBe(8000);
     const s = ready();
     s.mapProgress.realms.qingshilin.exploration = 3;
-    s.mapProgress.realms.qingshilin.condition = { healthBp: 5999, spiritBp: 10000 };
+    s.mapProgress.realms.qingshilin.condition = { healthBp: 7999, spiritBp: 10000 };
     expect(getExpeditionPaths(s, 'qingshilin')![2]).toBe('rest');
-    s.mapProgress.realms.qingshilin.condition = { healthBp: 6000, spiritBp: 100 };
+    s.mapProgress.realms.qingshilin.condition = { healthBp: 8000, spiritBp: 100 };
     expect(getExpeditionPaths(s, 'qingshilin')).not.toContain('rest');
   });
 
@@ -124,7 +125,8 @@ describe('磨损、歇脚、回城与战败', () => {
     expect(first.health).toBe(Math.max(1, Math.floor((first.maxHealth * worn.healthBp) / 10000)));
   });
 
-  it('歇脚处回复 40% 气血与灵力，灵力封顶 100%', () => {
+  it('歇脚处回复 50% 气血与灵力，封顶 100% 后清除磨损记录', () => {
+    expect(MAP_CONFIG.expedition.restRecoverBp).toBe(5000);
     const s = ready();
     s.mapProgress.realms.qingshilin.exploration = 5;
     s.mapProgress.realms.qingshilin.condition = { healthBp: 3000, spiritBp: 7000 };
@@ -134,16 +136,13 @@ describe('磨损、歇脚、回城与战败', () => {
     expect(r.detail).toMatchObject({ kind: 'rest', path: 'rest', staminaSpent: 1 });
     expect(r.nextState.mapProgress.realms.qingshilin).toMatchObject({
       exploration: 6,
-      condition: { healthBp: 7000, spiritBp: 10000 },
+      condition: { healthBp: 8000, spiritBp: 10000 },
     });
-    const again = exploreSecretRealm(
-      { ...r.nextState, mapProgress: { ...r.nextState.mapProgress, realms: { ...r.nextState.mapProgress.realms,
-        qingshilin: { ...r.nextState.mapProgress.realms.qingshilin, condition: { healthBp: 5900, spiritBp: 9000 } } } } },
-      'qingshilin', seed, 2,
-    );
+    const top = clonePlayerState(r.nextState);
+    top.mapProgress.realms.qingshilin.condition = { healthBp: 7000, spiritBp: 9000 };
+    const again = exploreSecretRealm(top, 'qingshilin', seed, 2);
     expect(again.detail?.kind).toBe('rest');
-    // 歇脚只在气血低于 60% 时出现，所以一次歇脚最多回到 99.99%。
-    expect(again.nextState.mapProgress.realms.qingshilin.condition).toEqual({ healthBp: 9900, spiritBp: 10000 });
+    expect(again.nextState.mapProgress.realms.qingshilin.condition).toBeUndefined();
   });
 
   it('回城调息退回段首、状态回满、不耗精力；段首、已通关、奇遇待决时拒绝', () => {
