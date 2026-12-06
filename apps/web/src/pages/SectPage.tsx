@@ -31,6 +31,7 @@ import {
 } from '../components/game';
 import { Icon } from '../components/ui';
 import { GoodsList } from '../components/sect/GoodsList';
+import { SectTournamentDesk, hasTournamentToday } from '../components/tournament/SectTournamentDesk';
 import { SectRosterBook } from '../components/sect/SectRosterBook';
 import { SectLibrary, SectMarket } from '../components/sect/SectServices';
 import {
@@ -412,6 +413,7 @@ function SectResidence({
     current.bountyIds.some(
       (id) => sect.bountyDay !== sect.dayIndex || !sect.completedBountyIds.includes(id),
     );
+  const tournamentToday = hasTournamentToday(player);
   const select = (selection: DeskSelection) => {
     clearNotice();
     if (service.current) service.current.scrollTop = 0;
@@ -481,7 +483,7 @@ function SectResidence({
               aria-description={
                 locked
                   ? '未解锁'
-                  : entry.id === 'hall' && hasDaily
+                  : (entry.id === 'hall' && hasDaily) || (entry.id === 'enforce' && tournamentToday)
                     ? '有每日事务'
                     : undefined
               }
@@ -503,7 +505,7 @@ function SectResidence({
                     <path d="M5 7V5a3 3 0 0 1 6 0v2" />
                   </svg>
                 </span>
-              ) : entry.id === 'hall' && hasDaily ? (
+              ) : (entry.id === 'hall' && hasDaily) || (entry.id === 'enforce' && tournamentToday) ? (
                 <span className="sect-building-dot" aria-hidden="true" />
               ) : null}
             </button>
@@ -623,24 +625,7 @@ function SectTask({
   if (building === 'alchemy') return <SectWorkshop kind="pill" />;
   if (building === 'forge') return <SectWorkshop kind="gear" />;
   if (building === 'forbidden') return <TrialPanel kind="forbidden" />;
-  if (building === 'enforce')
-    return (
-      <>
-        <h3>
-          门内比武与六派比斗 <SealBadge variant="ink">静候开启</SealBadge>
-        </h3>
-        <dl className="sect-service-rules">
-          <div>
-            <dt>宗门比武</dt>
-            <dd>由执法堂登记同门对阵。胜负按擂台战报裁定，赛制与报名时段待开放。</dd>
-          </div>
-          <div>
-            <dt>宗门间比斗</dt>
-            <dd>各派选送弟子，按赛程赴会。对阵轮次与结算将在开放后归档。</dd>
-          </div>
-        </dl>
-      </>
-    );
+  if (building === 'enforce') return <SectTournamentDesk player={player} notify={notify} />;
   if (building === 'practice' && task === '聆听讲道' && player.numericVersion === 3)
     return <p className="sect-intro">讲道的修为收益调整中，暂不可聆听，也不会消耗次数。</p>;
   if (building === 'practice')
