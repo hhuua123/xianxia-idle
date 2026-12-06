@@ -158,9 +158,9 @@ describe('灵兽 V2.1 事务', () => {
     expect(act(p,{type:'buyMaterial',itemId:'pet_coupon',quantity:1}).nextState.resources.spiritStone)
       .toBe(p.resources.spiritStone-fee);
   });
-  it('旧四伙伴迁入保留快照与未使用兽契，仅一次补偿；V2 拒绝旧动作与购买', () => {
+  it('旧四伙伴迁入保留快照，仅一次补偿；V2 拒绝旧动作', () => {
     const {petSystemVersion: _, pets: __, ...legacy} = player('foundation');
-    const original = fund(legacy,{contract_cloud_crane:1});
+    const original = structuredClone(legacy);
     original.companions = {
       owned: ['white_beast','jade_fox','stone_puppet','cloud_crane'].map(id =>
         ({id,level:2,experience:30,friendship:10})),
@@ -168,13 +168,12 @@ describe('灵兽 V2.1 事务', () => {
     };
     const migrated = act(original,{type:'migrate'});
     const p = migrated.nextState;
-    expect(p.pets!.legacy).toMatchObject({companions:original.companions,compensationEssence:16});
-    expect(g.countUnlockedItem(p,'contract_cloud_crane')).toBe(1);
+    expect(p.pets!.legacy).toMatchObject({companions:original.companions,contracts:[],compensationEssence:16});
     expect(g.countUnlockedItem(p,'pet_essence')).toBe(16);
     expect(act(p,{type:'migrate'}).nextState).toBe(p);
     expect(g.feedPillToCompanion(p,'white_beast',1).reason).toBe('legacy_pet_retired');
     expect(g.createPlayerCombatUnit(p).companions).toBeUndefined();
-    expect(g.buyCommerceItem(p,'curio','contract_cloud_crane').reason).toBe('legacy_pet_retired');
+    expect(g.buyCommerceItem(p,'curio','contract_cloud_crane').reason).toBe('unknown_goods');
   });
   it('灵解按本阶实耗回收，锁定和已出战不可消耗', () => {
     let p = starter(player('foundation'));
@@ -221,31 +220,17 @@ it('坏档归档和同时携带两套伙伴严格拒绝；物种解锁与真实�
   expect(g.createPlayerCombatUnit(invalidLive).companions).toBeUndefined();
 });
 
-it('旧档业务查询区分可操作与只读归档，V2 契约商品不可购买', () => {
+it('旧档业务查询区分可操作与只读归档', () => {
   const {pets:_,petSystemVersion:__,...legacy} = player('foundation');
-  const old = fund(legacy,{contract_cloud_crane:1});
+  const old = structuredClone(legacy);
   old.companions = {activeIds:['white_beast'],owned:[{id:'white_beast',level:1,experience:10,friendship:5}]};
-  old.inventory.find(item=>item.itemId==='contract_cloud_crane')!.locked=true;
-  expect(g.getLegacyPetContractAvailability(old,'contract_cloud_crane')).toBe('legacy-usable');
   const live = g.getPetYard(old).legacyAccess;
-  expect(live).toMatchObject({mode:'active',activeSlots:2,data:{
-    companions:old.companions,contracts:[{itemId:'contract_cloud_crane',locked:true}],
-  }});
+  expect(live).toMatchObject({mode:'active',activeSlots:2,data:{companions:old.companions,contracts:[]}});
   const current = commit(old,{type:'migrate'});
   const archived = g.getPetYard(current).legacyAccess;
   expect(archived).toMatchObject({mode:'archive',activeSlots:0,data:live?.data});
-  archived!.data.contracts.length = 0;
-  expect(current.pets?.legacy?.contracts).toHaveLength(1);
-  expect(g.getLegacyPetContractAvailability(current,'gift_sword')).toBe('not-legacy');
-  expect(g.getLegacyPetContractAvailability(current,'contract_cloud_crane')).toBe('historical-only');
-  expect(g.getCommerceOffer(current,'curio','contract_cloud_crane')).toMatchObject({
-    affordable:false,legacyContract:'historical-only',
-  });
-  expect(g.getSectShopOffer(current,'qingyun','contract_cloud_crane')).toMatchObject({
-    affordable:false,legacyContract:'historical-only',
-  });
-  expect(g.buyCommerceItem(current,'curio','contract_cloud_crane').nextState).toBe(current);
-  expect(g.buySectShopItem(current,'qingyun','contract_cloud_crane').nextState).toBe(current);
+  archived!.data.companions.owned.length = 0;
+  expect(current.pets?.legacy?.companions.owned).toHaveLength(1);
 });
 
 it('旧档满纳戒时补偿不能发放，迁入整笔拒绝并继续保有旧伙伴', () => {

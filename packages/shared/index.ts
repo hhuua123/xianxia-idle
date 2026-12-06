@@ -22,6 +22,7 @@ export * from './engine/encounter';
 export * from './engine/action';
 export * from './engine/itemConfig';
 export * from './engine/inventory';
+export * from './engine/retiredItems';
 export * from './engine/sectConfig';
 export * from './engine/sect';
 export * from './engine/sectDuty';

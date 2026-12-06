@@ -44,27 +44,15 @@
       "id": "curio",
       "name": "奇物灵兽坊",
       "icon": "/assets/ui/market_tab_curio.png",
-      "intro": "木架间立着灵兽契与旧舆图。等易宝会开张，这里还会另设限量专柜。",
+      "intro": "木架间摆着旧舆图与须弥小件。等易宝会开张，这里还会另设限量专柜。",
       "npc": {
         "name": "柳寄珍",
         "role": "奇物坊掌柜",
         "avatar": "/assets/npc/npc_mid_f6.webp",
-        "dialogue": "兽契各有脾性，旧图也未必都有去处。看明白再换，才不算白来。"
+        "dialogue": "旧图未必都有去处，奇物也各有脾性。看明白再换，才不算白来。"
       },
-      "shelf": "奇物与灵兽",
+      "shelf": "奇物与舆图",
       "goods": [
-        {
-          "itemId": "contract_jade_fox",
-          "price": 350
-        },
-        {
-          "itemId": "contract_stone_puppet",
-          "price": 520
-        },
-        {
-          "itemId": "contract_cloud_crane",
-          "price": 760
-        },
         {
           "itemId": "commerce_realm_fragment",
           "price": 600

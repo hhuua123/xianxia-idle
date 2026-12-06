@@ -37,7 +37,7 @@ for (const width of [375,1280]) {
     let player=g.createInitialPlayerState();
     player.realm.realmId='qi';
     player.lifespan.base=g.getRealmConfig('qi').baseLifespan;
-    for (const id of ['gift_sword','gift_armor','plain_helm','zixiaodi_blade','pill_zhuji','pill_zhuji:patterned','gift_beast'])
+    for (const id of ['gift_sword','gift_armor','plain_helm','zixiaodi_blade','pill_zhuji','pill_zhuji:patterned'])
       player=g.addItem(player,id,1).nextState;
     player=g.equipGear(player,1).nextState;
     await page.addInitScript((p)=>{

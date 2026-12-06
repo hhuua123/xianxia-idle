@@ -9,6 +9,7 @@ import {
   CRAFTING_CONFIG,
   validLoadoutState,
   computeCombatStats,
+  isRetiredItem,
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import {
@@ -119,8 +120,7 @@ it('调试器开局后强化、换装、提纯、灵兽和温养关键操作即�
   expect(s().growthAction({ type: 'donate', materialId: 'refined_iron', amount: 1 }).ok).toBe(
     true,
   );
-  const contract = s().player.inventory.find((i) => i.itemId === 'gift_beast')!;
-  expect(s().growthAction({ type: 'contract', instanceId: contract.instanceId }).ok).toBe(false);
+  expect(s().player.inventory.some((i) => isRetiredItem(i.itemId))).toBe(false);
   expect(s().petAction({type:'starter', speciesId:'ape'}).receipt?.count).toBe(1);
   const exchange = queryPetOffer(s().player, {type:'exchangeFeed', realmId:'qi', quantity:1});
   expect(s().petAction(exchange.action).ok).toBe(true);

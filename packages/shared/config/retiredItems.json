@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "gift_beast", "name": "白灵兽契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" },
+    { "id": "contract_jade_fox", "name": "青玉狐契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" },
+    { "id": "contract_stone_puppet", "name": "玄石傀儡契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" },
+    { "id": "contract_cloud_crane", "name": "流云鹤契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" }
+  ]
+}

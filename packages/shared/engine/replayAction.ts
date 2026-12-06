@@ -157,7 +157,8 @@ export function replayAction(
         case 'donate':
           return g.donateMaterialsToSect(p, c.materialId, c.amount);
         case 'contract':
-          return g.hatchOrContractCompanion(p, c.instanceId);
+          // 旧版灵兽契约已下架，旧客户端残留的契约请求一律拒绝。
+          return g.rejectAction(p, 'legacy_pet_retired');
         case 'usePill':
           return g.useCraftedPill(p, c.instanceId);
         case 'companions':

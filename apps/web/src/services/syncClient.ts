@@ -9,6 +9,7 @@ import {
   SKILL_SYSTEM_VERSION,
   validLoadoutState,
   validPetSave,
+  purgeRetiredItems,
   CULTIVATION_NUMERIC_VERSION,
   CULTIVATION_RULES_VERSION,
   migrateNumericState,
@@ -135,7 +136,7 @@ const PET_RECEIPT_UNCONFIRMED = '灵兽操作的扣费与结果仍待核对，�
 const UPDATE_MESSAGE = '需要更新客户端后才能继续修行';
 
 function decodeSyncState(state: PlayerState) {
-  const numeric = migrateNumericState(state);
+  const numeric = migrateNumericState(purgeRetiredItems(state));
   if (!validNumericState(numeric) || !validQiEconomyState(numeric) || !validPetSave(numeric)) throw new Error('存档数值格式不受支持，原记录已保留');
   return migrateCommerceState(migrateSectDuty(migrateMapProgress(numeric)));
 }
@@ -456,7 +457,10 @@ export class SyncClient {
       )
         throw new Error('bad session');
       // Check the server before changing durable queue provenance.
-      if (s.state) decodeSyncState(s.state);
+      if (s.state) {
+        s.state = purgeRetiredItems(s.state);
+        decodeSyncState(s.state);
+      }
       if (this.hasLegacyRules(s) || s.clientQiEconomyRulesVersion === undefined) s.needsUpdate = false;
       this.session = s;
       this.notify({
@@ -924,7 +928,7 @@ export class SyncClient {
             (data.version < baseVersion + 1 || (qiRequestId !== undefined && !correlatedCommit) ||
              data.actionResults.length !== sent.length ||
              !matchPetReceipt(petAction, data.actionResults[petIndex]) ||
-             (data.state.pets?.actionSerial ?? 0) < petAction.actionId || !validPetSave(data.state)))
+             (data.state.pets?.actionSerial ?? 0) < petAction.actionId || !validPetSave(purgeRetiredItems(data.state))))
           holdPetReceipt(data.version);
         if (petAction && previouslySentPet && r.status !== 200)
           throw new Error(PET_RECEIPT_UNCONFIRMED);

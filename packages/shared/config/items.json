@@ -99,16 +99,16 @@
       "realmGrade": null
     },
     {
-      "id": "gift_beast",
-      "name": "白灵兽契约",
-      "category": "misc",
+      "id": "gift_ring",
+      "name": "御灵指环",
+      "category": "equipment",
       "quality": "common",
       "sellPrice": 5,
       "stackable": false,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/item_beast.png",
-      "description": "白灵兽契约，可收入纳戒。",
-      "realmGrade": null
+      "icon": "/assets/icons/gear_ring.png",
+      "description": "御灵指环，可收入纳戒。",
+      "realmGrade": 1
     },
     {
       "id": "manual_yuling",
@@ -917,42 +917,6 @@
       "icon": "/assets/icons/item_pill.png",
       "description": "澄心悟道丹的丹纹极品，效果提升30%。",
       "realmGrade": 1
-    },
-    {
-      "id": "contract_jade_fox",
-      "name": "青玉狐契约",
-      "category": "misc",
-      "quality": "uncommon",
-      "sellPrice": 15,
-      "stackable": true,
-      "isSectCoreForbidden": false,
-      "icon": "/assets/icons/item_beast.png",
-      "description": "契约后可在内视安排助战，以过期低阶丹药温养。",
-      "realmGrade": null
-    },
-    {
-      "id": "contract_stone_puppet",
-      "name": "玄石傀儡契约",
-      "category": "misc",
-      "quality": "uncommon",
-      "sellPrice": 15,
-      "stackable": true,
-      "isSectCoreForbidden": false,
-      "icon": "/assets/icons/item_beast.png",
-      "description": "契约后可在内视安排助战，以过期低阶丹药温养。",
-      "realmGrade": null
-    },
-    {
-      "id": "contract_cloud_crane",
-      "name": "流云鹤契约",
-      "category": "misc",
-      "quality": "uncommon",
-      "sellPrice": 15,
-      "stackable": true,
-      "isSectCoreForbidden": false,
-      "icon": "/assets/icons/item_beast.png",
-      "description": "契约后可在内视安排助战，以过期低阶丹药温养。",
-      "realmGrade": null
     },
     {
       "id": "dajin_token",

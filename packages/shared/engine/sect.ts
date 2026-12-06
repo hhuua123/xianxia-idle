@@ -1,4 +1,3 @@
-import { getLegacyPetContractAvailability } from './petState';
 import { cultivationRewardMicro } from './numeric';
 import { validSectDutyState } from './sectDuty';
 import { learnSkillFromManual, validLoadoutState } from './skill';
@@ -244,7 +243,6 @@ export interface SectShopOffer {
   forbidden: boolean;
   rankRequired: boolean;
   paused: boolean;
-  legacyContract: ReturnType<typeof getLegacyPetContractAvailability>;
   realmRequired: boolean;
   memberOnly: boolean;
   affordable: boolean;
@@ -276,7 +274,6 @@ export function getSectShopOffer(
     memberOnly = !!library && !member;
   const rankRequired = member && (state.sect.rank === null || state.sect.rank < goods.minRank);
   const paused = isInsightPillPaused(state, itemId);
-  const legacyContract = getLegacyPetContractAvailability(state, itemId);
   const gongfa = getGongfaByBook(itemId);
   const realmRequired = !!gongfa && !meetsGongfaRealm(state.realm.realmId, gongfa.forms[0].realmGate);
   return {
@@ -289,10 +286,9 @@ export function getSectShopOffer(
     memberOnly,
     rankRequired,
     paused,
-    legacyContract,
     realmRequired,
     affordable:
-      !paused && legacyContract !== 'historical-only' &&
+      !paused &&
       !forbidden &&
       !memberOnly &&
       !rankRequired &&
@@ -312,8 +308,6 @@ export function buySectShopItem(
   instanceId: number;
 }> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
-  if (getLegacyPetContractAvailability(state, itemId) === 'historical-only')
-    return rejectAction(state, 'legacy_pet_retired');
   const offer = getSectShopOffer(state, targetSectId, itemId);
   if (!offer) return rejectAction(state, 'unknown_goods');
   if (offer.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);

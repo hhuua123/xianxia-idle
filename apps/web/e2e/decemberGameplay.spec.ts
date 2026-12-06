@@ -10,7 +10,6 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`gameplay up
  let p=g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true);
  p.caveFacilityLevels.farm=15;p.resources.food=g.unitsToMicros(2000);
  p.caveServants={farm:5,forest:1,mine:1,garden:1,vein:1};
- p=g.addItem(p,'contract_jade_fox').nextState;
  expect(g.validPlayerSaveState(p)).toBe(true);
  await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
  await page.goto('/');

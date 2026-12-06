@@ -311,7 +311,6 @@
     {
       "id": "white_beast",
       "name": "白灵兽",
-      "contractItemId": "gift_beast",
       "assist": {
         "kind": "damage",
         "name": "灵爪补刀",
@@ -324,7 +323,6 @@
     {
       "id": "jade_fox",
       "name": "青玉狐",
-      "contractItemId": "contract_jade_fox",
       "assist": {
         "kind": "heal",
         "name": "灵息回春",
@@ -337,7 +335,6 @@
     {
       "id": "stone_puppet",
       "name": "玄石傀儡",
-      "contractItemId": "contract_stone_puppet",
       "assist": {
         "kind": "shield",
         "name": "玄甲护持",
@@ -350,7 +347,6 @@
     {
       "id": "cloud_crane",
       "name": "流云鹤",
-      "contractItemId": "contract_cloud_crane",
       "assist": {
         "kind": "damage",
         "name": "灵爪补刀",
@@ -583,22 +579,6 @@
       },
       {
         "itemId": "gift_sword",
-        "quantity": 1
-      },
-      {
-        "itemId": "gift_beast",
-        "quantity": 1
-      },
-      {
-        "itemId": "contract_jade_fox",
-        "quantity": 1
-      },
-      {
-        "itemId": "contract_stone_puppet",
-        "quantity": 1
-      },
-      {
-        "itemId": "contract_cloud_crane",
         "quantity": 1
       }
     ]

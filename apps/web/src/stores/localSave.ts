@@ -1,4 +1,4 @@
-import { migrateCaveArrayBalance, normalizePets, validPetSave, freshPets } from '@xianxia/shared';
+import { migrateCaveArrayBalance, normalizePets, validPetSave, freshPets, purgeRetiredItems } from '@xianxia/shared';
 /** Phase 1 本地临时存档：可被本机修改，不提供防作弊保证。
  * Phase 4 用服务端权威存档/时间/随机与版本重放替换本适配层。
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
@@ -301,7 +301,8 @@ function validateSaveEnvelope(raw: unknown) {
       (raw.schemaVersion === 9 ? raw.player.qiEconomyRulesVersion !== 1 && raw.player.qiEconomyRulesVersion !== 2 : Object.hasOwn(raw.player, 'qiEconomyRulesVersion')))
     throw new Error('Invalid local envelope');
   return {
-    ...raw, schemaVersion: raw.schemaVersion, player: raw.player, savedAtMs: raw.savedAtMs,
+    // 已下架物品在读档入口统一清掉，后续校验与迁移只会看到仍在配置里的物品。
+    ...raw, schemaVersion: raw.schemaVersion, player: purgeRetiredItems(raw.player as unknown as PlayerState) as unknown as Record<string, unknown>, savedAtMs: raw.savedAtMs,
     pendingMs: raw.pendingMs, devNonce: raw.devNonce, resetId: raw.resetId, revision: raw.revision,
   };
 }

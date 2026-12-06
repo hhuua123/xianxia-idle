@@ -40,7 +40,8 @@ const publicSave = (s: SaveRecord, now: number, message?: string, economicVersio
   version: s.version,
   serverNow: now,
   pendingMs: s.pendingMs,
-  state: s.state,
+  // 下发前清掉已下架物品，客户端不会收到无法识别的物品。
+  state: g.purgeRetiredItems(s.state),
   actionResults: [],
   economicVersion,
   economicRulesVersion,

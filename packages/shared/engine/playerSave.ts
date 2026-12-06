@@ -1,5 +1,6 @@
 import tribulationRates from '../config/tribulationRates.json';
 import { normalizePets, validPetSave } from './petState';
+import { purgeRetiredItems } from './retiredItems';
 import { validQiEconomyState } from './qiEconomy';
 import { getCaveServantTotal, migrateCaveArrayBalance } from './qiV2';
 import { caveV2StaffCap } from './qiV2Config';
@@ -186,7 +187,9 @@ function cloudSaveEra(raw: PlayerState) {
   return { identity, atlasLedger, duty, commerce };
 }
 
-export function prepareCloudPlayerSave(raw: PlayerState) {
+export function prepareCloudPlayerSave(input: PlayerState) {
+  // 先清掉已下架物品，否则老存档会因"未知物品"在校验时被判为损坏。
+  const raw = purgeRetiredItems(input);
   const era = cloudSaveEra(raw);
   let prepared = raw;
   if (!era.atlasLedger) prepared = migrateMapProgress(prepared);

@@ -6,7 +6,7 @@ import { emptyFilters, filterInventory, previewEquipmentSale, previewInventoryEq
 
 it('筛选同维 OR、跨维 AND，排序以独立实例为稳定同名次序', () => {
   let state = createInitialPlayerState();
-  for (const id of ['gift_sword', 'gift_sword', 'baiyushan_blade', 'gift_armor', 'gift_beast'])
+  for (const id of ['gift_sword', 'gift_sword', 'baiyushan_blade', 'gift_armor', 'old_charm'])
     state = addItem(state, id).nextState;
   state.inventory[1].locked = true;
   const ids = sortInventory(filterInventory(state.inventory, 'equipment', '', {
@@ -14,7 +14,7 @@ it('筛选同维 OR、跨维 AND，排序以独立实例为稳定同名次序', 
   }), 'name').map((i) => i.instanceId);
   expect([...ids].sort()).toEqual([1, 3]);
   expect(sortInventory(state.inventory.slice(0,2).reverse(), 'name').map((i) => i.instanceId)).toEqual([1,2]);
-  expect(filterInventory(state.inventory, 'misc', ' 契约 ', emptyFilters)).toHaveLength(1);
+  expect(filterInventory(state.inventory, 'misc', ' 护符 ', emptyFilters)).toHaveLength(1);
 });
 
 it('复核只绑定所选字段，无关修为、余额和掉落不改变清单；锁定、穿戴、移除使整单失效', () => {
@@ -56,7 +56,7 @@ it('使用显式部位、矿材、信物映射，灵草、灵兽和武器用各�
   ]) expect(getInventoryArtwork(getItemConfig(id)!)).toBe('/assets/inventory/' + file);
   for (const id of ['gift_sword', 'baiyushan_blade', 'zixiaodi_blade'])
     expect(getInventoryArtwork(getItemConfig(id)!)).toBe('/assets/inventory/qinglan_sword.webp');
-  for (const id of ['gift_saber','qingshilin_blade','gift_beast','low_herb','manual_breath'])
+  for (const id of ['gift_saber','qingshilin_blade','pet_coupon','low_herb','manual_breath'])
     expect(getInventoryArtwork(getItemConfig(id)!)).toBe(getItemConfig(id)!.icon);
 });
 

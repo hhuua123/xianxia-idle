@@ -379,10 +379,7 @@ export function CompanionPanel() {
     [feeding, setFeeding] = useState<string | null>(null),
     { notice, run } = useGrowthFeedback(),
     capacity = CRAFTING_CONFIG.companionCapacity[p.realm.realmId];
-  const contracts = p.inventory.filter((i) =>
-      CRAFTING_CONFIG.companions.some((c) => c.contractItemId === i.itemId),
-    ),
-    food = p.inventory.filter((i) =>
+  const food = p.inventory.filter((i) =>
       CRAFTING_CONFIG.pillFeed.some(
         (f) =>
           f.itemId === i.itemId &&
@@ -447,25 +444,8 @@ export function CompanionPanel() {
         })}
       </ul>
       {!p.companions.owned.length && (
-        <p className="sect-intro">尚无契约灵兽。御灵谷入门礼或宗门坊市可得契约。</p>
+        <p className="sect-intro">尚无旧伙伴。新灵兽请前往灵兽苑领养。</p>
       )}
-      <div className="growth-contracts">
-        {contracts.map((i) => (
-          <SealButton
-            key={i.instanceId}
-            variant="gold"
-            disabled={
-              i.locked ||
-              p.companions.owned.some(
-                (c) => getCompanionDef(c.id)?.contractItemId === i.itemId,
-              )
-            }
-            onClick={() => run({ type: 'contract', instanceId: i.instanceId })}
-          >
-            契约<ItemName itemId={i.itemId} />
-          </SealButton>
-        ))}
-      </div>
       <Notice text={notice} />
       <ScrollModal
         open={feeding !== null}

@@ -119,7 +119,7 @@ test('桌面 1280：灵兽袋、伙伴、养成三栏同屏', async ({ page }) =
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-/** 未迁入的旧档：三只旧伙伴中两只助战，另有一枚已锁定的未用兽契。 */
+/** 未迁入的旧档：三只旧伙伴中两只助战，另有一枚已下架的锁定兽契（读档时应被清掉）。 */
 function legacyPlayer(): PlayerState {
   let p = foundationPlayer();
   delete p.petSystemVersion;
@@ -133,15 +133,12 @@ function legacyPlayer(): PlayerState {
     ],
     activeIds: ['white_beast', 'jade_fox'],
   };
-  const r = addItem(p, 'contract_cloud_crane', 1);
-  if (!r.ok) throw new Error(r.reason);
-  p = r.nextState;
-  p.inventory = p.inventory.map((i) => (i.itemId === 'contract_cloud_crane' ? { ...i, locked: true } : i));
+  p.inventory = [...p.inventory, { instanceId: p.inventoryNextId++, itemId: 'contract_cloud_crane', quantity: 1, enhanceLevel: 0, locked: true }];
   return p;
 }
 
 for (const width of [375, 1280]) {
-  test(`旧伙伴 ${width}px：迁入前按旧规则调整助战→一次迁入→只读旧档案→纳戒旧兽契为历史物品`, async ({ page }) => {
+  test(`旧伙伴 ${width}px：迁入前按旧规则调整助战→一次迁入→只读旧档案→已下架兽契已清理`, async ({ page }) => {
     await page.setViewportSize({ width, height: 860 });
     await seed(page, legacyPlayer());
     await page.goto('/');
@@ -151,7 +148,7 @@ for (const width of [375, 1280]) {
     await expect(before).toContainText('white_beast');
     await expect(before).toContainText('70 /');
     await expect(before).toContainText('助战 · 第 2 位');
-    await expect(page.getByRole('table', { name: '兽契资产记录' })).toContainText('已锁定');
+    await expect(page.getByRole('table', { name: '兽契资产记录' })).toHaveCount(0);
     await page.screenshot({ path: `/private/tmp/pet-v21-web-evidence/legacy-before-${width}.png`, fullPage: true });
     for (const sel of ['.pet-legacy-layout .growth-companions button', '.pet-legacy-layout .pet-onboard']) {
       const box = await page.locator(sel).last().boundingBox();
@@ -170,6 +167,8 @@ for (const width of [375, 1280]) {
     expect(state.petSystemVersion).toBe(2);
     expect(state.pets!.legacy!.companions.owned).toHaveLength(3);
     expect(state.pets!.legacy!.companions.activeIds).toEqual(['white_beast', 'jade_fox']);
+    expect(state.pets!.legacy!.contracts).toEqual([]);
+    expect(state.inventory.some((i) => i.itemId === 'contract_cloud_crane')).toBe(false);
 
     await page.reload();
     await navigateTo(page, '灵兽');
@@ -187,9 +186,6 @@ for (const width of [375, 1280]) {
 
     await navigateTo(page, '纳戒');
     await page.getByRole('button', { name: /^奇物信物/ }).click();
-    await page.getByRole('button', { name: '查看流云鹤契约', exact: true }).click();
-    await expect(page.getByText('旧版兽契：灵兽苑焕新后不能再契约', { exact: false })).toBeVisible();
-    await expect(page.getByRole('button', { name: '契约灵兽', exact: true })).toHaveCount(0);
-    await page.screenshot({ path: `/private/tmp/pet-v21-web-evidence/legacy-contract-${width}.png` });
+    await expect(page.getByRole('button', { name: '查看流云鹤契约', exact: true })).toHaveCount(0);
   });
 }

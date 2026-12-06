@@ -5,24 +5,6 @@ import { clonePlayerState } from './state';
 import { removeItem } from './inventory';
 import { REALMS } from './config';
 import { rejectAction, succeedAction } from './action';
-export function hatchOrContractCompanion(state: PlayerState, itemInstanceId: number) {
-  if (state.petSystemVersion === 2) return rejectAction(state, 'legacy_pet_retired');
-  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
-  const item = state.inventory.find((i) => i.instanceId === itemInstanceId),
-    cfg = item && CRAFTING_CONFIG.companions.find((c) => c.contractItemId === item.itemId);
-  if (!cfg) return rejectAction(state, 'not_companion_contract');
-  if (state.companions.owned.some((c) => c.id === cfg.id))
-    return rejectAction(state, 'companion_already_owned');
-  const removed = removeItem(state, itemInstanceId, 1);
-  if (!removed.ok) return removed;
-  removed.nextState.companions.owned.push({
-    id: cfg.id,
-    level: 1,
-    experience: 0,
-    friendship: 0,
-  });
-  return succeedAction(removed.nextState, { companionId: cfg.id });
-}
 export function setActiveCompanions(state: PlayerState, companionIds: string[]) {
   if (state.petSystemVersion === 2) return rejectAction(state, 'legacy_pet_retired');
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');

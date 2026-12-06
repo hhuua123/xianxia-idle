@@ -41,7 +41,6 @@ import {
   feedNatalArtifact,
   refineMaterialTier,
   donateMaterialsToSect,
-  hatchOrContractCompanion,
   setActiveCompanions,
   feedPillToCompanion,
   useCraftedPill,
@@ -335,8 +334,6 @@ const ACTION_MESSAGES: Record<string, string> = {
   invalid_artifact_feed: '请选择未锁定装备或有效的玄铁数量',
   artifact_max_level: '本期法宝已达最高阶',
   invalid_material_amount: '请指定有效的灵材数量',
-  not_companion_contract: '此物不是灵兽契约',
-  companion_already_owned: '已契约此灵兽，同种不能重复契约',
   invalid_companion_order: '助战位不足，或包含重复/未契约灵兽',
   companion_missing: '未找到此灵兽',
   not_feed_pill: '此丹药暂不可喂食',
@@ -467,7 +464,7 @@ export type GrowthCommand =
   | { type: 'artifact'; instanceIds: number[]; iron: number }
   | { type: 'refine'; materialId: string; batches: number }
   | { type: 'donate'; materialId: string; amount: number }
-  | { type: 'contract' | 'usePill'; instanceId: number }
+  | { type: 'usePill'; instanceId: number }
   | { type: 'companions'; ids: string[] }
   | { type: 'feedCompanion'; companionId: string; pillInstanceId: number };
 export interface GrowthFeedback extends ActionFeedback {
@@ -892,10 +889,6 @@ export const useGameStore = create<GameStore>()(
             if (r.ok) message = `灵材入库 · 宗门贡献 +${r.detail.contribution}`;
             break;
           }
-          case 'contract':
-            result = hatchOrContractCompanion(p, command.instanceId);
-            message = '契约已成，灵兽归入内视';
-            break;
           case 'companions':
             result = setActiveCompanions(p, command.ids);
             message = '助战阵容已更新';

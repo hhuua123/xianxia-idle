@@ -450,24 +450,6 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
-        },
-        {
-          "itemId": "contract_jade_fox",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_stone_puppet",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_cloud_crane",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
         }
       ]
     },
@@ -720,24 +702,6 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
-        },
-        {
-          "itemId": "contract_jade_fox",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_stone_puppet",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_cloud_crane",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
         }
       ]
     },
@@ -772,9 +736,9 @@
         }
       },
       "starterGiftDetail": {
-        "name": "白灵兽契约",
-        "attributes": "契约白灵兽，可助战施展灵爪补刀",
-        "origin": "由御灵谷育兽苑颁发，契纸上压着一枚谷中兽爪印。"
+        "name": "御灵指环",
+        "attributes": "攻击 +3.46467、神识 +8.03519",
+        "origin": "育兽苑以谷中灵兽褪下的角质琢成，戴上后能隐约听见山中兽息。"
       },
       "keyFigures": [
         {
@@ -899,7 +863,7 @@
           }
         ]
       },
-      "giftItemId": "gift_beast",
+      "giftItemId": "gift_ring",
       "exclusiveManualId": "manual_yuling",
       "starterStats": {
         "spirit": 5,
@@ -990,24 +954,6 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
-        },
-        {
-          "itemId": "contract_jade_fox",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_stone_puppet",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_cloud_crane",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
         }
       ]
     },
@@ -1260,24 +1206,6 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
-        },
-        {
-          "itemId": "contract_jade_fox",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_stone_puppet",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_cloud_crane",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
         }
       ]
     },
@@ -1530,24 +1458,6 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
-        },
-        {
-          "itemId": "contract_jade_fox",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_stone_puppet",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_cloud_crane",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
         }
       ]
     },
@@ -1800,24 +1710,6 @@
           "spiritStonePrice": 30,
           "contributionPrice": 10,
           "minRank": 0
-        },
-        {
-          "itemId": "contract_jade_fox",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_stone_puppet",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
-        },
-        {
-          "itemId": "contract_cloud_crane",
-          "spiritStonePrice": 180,
-          "contributionPrice": 60,
-          "minRank": 1
         }
       ]
     }

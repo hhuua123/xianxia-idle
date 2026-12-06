@@ -307,20 +307,11 @@ for (const sect of SECTS) {
     await navigateTo(page, '宗门');
     await button(page, `拜入${sect.name}`).click();
     await navigateTo(page, '纳戒');
-    if (sect.id === 'yuling') {
-      await page.getByRole('button', { name: /^奇物信物/ }).click();
-      // V2 存档：旧版兽契作为历史物品留在存档里，但纳戒不再列出，也不能借此领取 V2 灵兽。
-      await expect(button(page, '查看白灵兽契约')).toHaveCount(0);
-      const kept = await saved(page);
-      expect(kept.inventory.filter((i) => i.itemId === 'gift_beast').reduce((n, i) => n + i.quantity, 0)).toBe(1);
-      expect(kept.companions.owned).toHaveLength(0);
-    } else {
-      await button(page, `查看${sect.starterGiftDetail.name}`).click();
-      await button(page, '出售此件').click();
-      await button(page, '确认出售').click();
-    }
+    await button(page, `查看${sect.starterGiftDetail.name}`).click();
+    await button(page, '出售此件').click();
+    await button(page, '确认出售').click();
     const proceeds = (await saved(page)).resources.spiritStone;
-    expect(proceeds).toBe(unitsToMicros(sect.id === 'yuling' ? 0 : 5));
+    expect(proceeds).toBe(unitsToMicros(5));
     await navigateTo(page, '宗门');
     for (let cycle = 0; cycle < 2; cycle++) {
       await button(page, '门规与去留').click();
@@ -343,10 +334,8 @@ for (const sect of SECTS) {
       await expect(page.locator('.sect-notice')).toContainText('已领取');
       const after = await saved(page);
       expect(after.resources.spiritStone).toBe(proceeds);
-      // 御灵谷赠礼（旧版兽契）原样保留为历史物品，重入不再增发；其他宗门赠礼已出售。
-      const gifts = after.inventory.filter((i) => i.itemId === 'gift_beast');
-      expect(after.inventory.length - gifts.length).toBe(0);
-      expect(gifts.reduce((n, i) => n + i.quantity, 0)).toBeLessThanOrEqual(sect.id === 'yuling' ? 1 : 0);
+      // 赠礼已出售，重入不再增发。
+      expect(after.inventory).toHaveLength(0);
       expect(after.companions.owned).toHaveLength(0);
       expect(after.sect.welcomeGiftClaimed).toEqual([sect.id]);
       expect(after.sect.manuals[sect.exclusiveManualId]).toEqual({

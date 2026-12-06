@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CRAFTING_CONFIG, PET_CONFIG, queryPetOffer, type PetSpecies, type PlayerState } from '@xianxia/shared';
 import { ScrollModal } from '../game';
-import { SPECIES_COPY, STARTER_SPECIES, itemName, petReason, speciesAssist } from '../../lib/petPresentation';
+import { SPECIES_COPY, STARTER_SPECIES, petReason, speciesAssist } from '../../lib/petPresentation';
 import { GrantList, PetPortrait, type PetOffer, type PetYard } from './PetBits';
 import { speciesName } from './PetPartner';
 
@@ -78,7 +78,7 @@ export function PetStarterPicker({ player, busy, onClaim }: { player: PlayerStat
 
 type LegacyArchive = NonNullable<PetYard['legacy']>;
 
-/** 旧伙伴档案明细：ID、等级、经验、亲密、原出战，以及逐个兽契资产记录。只读展示。 */
+/** 旧伙伴档案明细：ID、等级、经验、亲密、原出战。只读展示。 */
 export function PetLegacyArchiveTable({ legacy, caption }: { legacy: LegacyArchive; caption: string }) {
   const thresholds = CRAFTING_CONFIG.companionExperienceThresholds;
   return (
@@ -105,24 +105,6 @@ export function PetLegacyArchiveTable({ legacy, caption }: { legacy: LegacyArchi
           </tbody>
         </table>
       </div>
-      <h3 className="pet-legacy-subhead">兽契资产</h3>
-      {legacy.contracts.length > 0 ? (
-        <div className="pet-legacy-scroll">
-          <table className="pet-legacy-table" aria-label="兽契资产记录">
-            <thead><tr><th>物品编号</th><th>兽契</th><th>数量</th><th>状态</th></tr></thead>
-            <tbody>
-              {legacy.contracts.map((c) => (
-                <tr key={c.instanceId}>
-                  <td><code>#{c.instanceId}</code></td>
-                  <td>{itemName(c.itemId)}</td>
-                  <td>{c.quantity}</td>
-                  <td>{c.locked ? '已锁定' : '未锁定'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : <p className="pet-muted">无未使用兽契。</p>}
     </>
   );
 }
@@ -136,7 +118,7 @@ export function PetMigrationPanel({ yard, offer, busy, onMigrate }: { yard: PetY
       <h2>旧伙伴档案可迁入新灵兽苑</h2>
       <p className="pet-muted">迁入前，旧伙伴仍按旧规则助战，可在左侧继续调整助战与喂丹。迁入后旧伙伴效果停止，下列档案完整保留，可随时在“旧伙伴档案”中查看；新灵兽通过正常领养获得。</p>
       {legacy && <PetLegacyArchiveTable legacy={legacy} caption="迁入前旧伙伴档案" />}
-      <p>补偿：<GrantList grant={offer.plan.grant} />{legacy && legacy.contracts.length > 0 && '；未使用兽契封存为历史物品，不重复折算'}</p>
+      <p>补偿：<GrantList grant={offer.plan.grant} /></p>
       {offer.count === 0 && <p className="pet-error">{petReason(offer.stopReason ?? offer.plan.missing[0])}</p>}
       <button type="button" className="pet-btn pet-btn--primary" disabled={busy || offer.count === 0} onClick={onMigrate}>{busy ? '提交中…' : '确认迁入'}</button>
       <p className="pet-footnote">迁入只能进行一次，不可撤回。</p>
@@ -150,7 +132,7 @@ export function PetLegacyArchiveView({ legacy }: { legacy: LegacyArchive }) {
     <section className="pet-legacy-archive" aria-labelledby="pet-legacy-title">
       <p className="pet-kicker">历史档案 · 只读</p>
       <h2 id="pet-legacy-title">旧伙伴档案</h2>
-      <p className="pet-muted pet-legacy-note">以下为迁入新灵兽苑时的旧伙伴记录。旧伙伴已停止助战与喂养，旧版兽契作为历史物品保留，均不可再操作。</p>
+      <p className="pet-muted pet-legacy-note">以下为迁入新灵兽苑时的旧伙伴记录。旧伙伴已停止助战与喂养，不可再操作。</p>
       <PetLegacyArchiveTable legacy={legacy} caption="旧伙伴档案" />
       <p className="pet-legacy-note">迁入补偿：{legacy.compensationEssence > 0
         ? <><GrantList grant={{ pet_essence: legacy.compensationEssence }} />（已于迁入时一次性发放）</> : '无'}</p>

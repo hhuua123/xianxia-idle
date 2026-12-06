@@ -715,6 +715,14 @@
       }
     },
     {
+      "itemId": "gift_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "attack": 3.46467,
+        "spirit": 8.035194
+      }
+    },
+    {
       "itemId": "plain_helm",
       "slot": "helm",
       "statBonuses": {

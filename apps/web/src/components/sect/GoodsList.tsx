@@ -1,7 +1,7 @@
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
-  isLegacyPetContract, getItemConfig,
+  getItemConfig,
   getGongfaByBook,
   getSectShopOffer,
   SECT_RANKS,
@@ -11,7 +11,6 @@ import {
 import { settledLocalAction, useGameStore, type ActionFeedback } from '../../stores/gameStore';
 import { SECT_RULE_LABELS as labels } from '../../lib/sectPresentation';
 import { GameNumber, ScrollModal, SealBadge, SealButton } from '../game';
-import { isRetiredPetContract } from '../../lib/petPresentation';
 
 export function GoodsList({
   sectId,
@@ -33,10 +32,9 @@ export function GoodsList({
   return (
     <>
       <ul className="sect-goods-list">
-        {goods.filter(g=>!isLegacyPetContract(g.itemId)).map((g) => {
+        {goods.map((g) => {
           const item = getItemConfig(g.itemId)!,
-            offer = getSectShopOffer(player, sectId, g.itemId)!,
-            retired = isRetiredPetContract(player, g.itemId);
+            offer = getSectShopOffer(player, sectId, g.itemId)!;
           return (
             <li key={g.itemId}>
               <div className="sect-goods-copy">
@@ -46,9 +44,7 @@ export function GoodsList({
                   {offer.currency === 'contribution' ? '贡献' : '灵石'}
                   {offer.hostile ? ` · 原价 ${labels.hostileMultiplier}` : ''}
                 </span>
-                {retired ? (
-                  <SealBadge variant="ink">旧版兽契 · 灵兽苑焕新后停售</SealBadge>
-                ) : offer.paused ? (
+                {offer.paused ? (
                   <SealBadge variant="ink">用途调整中，暂停售卖</SealBadge>
                 ) : offer.forbidden ? (
                   <SealBadge variant="cinnabar">仇恨核心禁售</SealBadge>
@@ -62,11 +58,11 @@ export function GoodsList({
               </div>
               <SealButton
                 variant="jade"
-                disabled={retired || !offer.affordable}
+                disabled={!offer.affordable}
                 onClick={() => (confirmPurchase ? setSelected(g.itemId) : buy(g.itemId))}
                 aria-label={`购买${item.name}`}
               >
-                {retired ? '已停售' : '购入'}
+                购入
               </SealButton>
             </li>
           );

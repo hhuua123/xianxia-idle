@@ -3,7 +3,7 @@
  * 所有成本、成长、面板数值都来自共享业务查询（getPetYard / queryPetOffer），这里不复制公式。
  */
 import {
-  PET_CONFIG, PET_REALMS, PET_SPECIES, REALMS, countUnlockedItem, getItemConfig, getLegacyPetContractAvailability, resourceUnits,
+  PET_CONFIG, PET_REALMS, PET_SPECIES, REALMS, countUnlockedItem, getItemConfig, resourceUnits,
   type PetAptitude, type PetInstance, type PetRealm, type PetSpecies, type PlayerState,
 } from '@xianxia/shared';
 import type { TabId } from '../stores/gameStore';
@@ -198,7 +198,7 @@ const REASONS: Record<string, string> = {
   invalid_pet_action: '操作无效',
   pet_confirmation_required: '此操作需要确认报价',
   pet_receipt_unconfirmed: '回执未能核实，服务器可能已经执行',
-  legacy_pet_retired: '旧版灵兽契约已停用，作为历史物品保留',
+  legacy_pet_retired: '旧版灵兽契约已下架，新灵兽请在灵兽苑领养',
 };
 export const STALE_REASONS = new Set(['stale_pet_price', 'stale_pet_quote', 'stale_pet_action']);
 export function petReason(code: string | null | undefined) {
@@ -234,8 +234,5 @@ export function walletChanges(before: PetWalletSnapshot, after: PetWalletSnapsho
   });
 }
 
-/** V2 存档中旧版兽契只作历史资产（读业务层 getLegacyPetContractAvailability）。 */
-export const isRetiredPetContract = (player: PlayerState, itemId: string) =>
-  getLegacyPetContractAvailability(player, itemId) === 'historical-only';
 
 export const MILESTONE_NAMES = { join: '拜入宗门', foundation: '首次筑基', jindan: '首次结丹', yuanying: '首次元婴' } as const;

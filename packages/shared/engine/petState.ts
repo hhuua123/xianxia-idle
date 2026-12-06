@@ -2,6 +2,7 @@ import type { PlayerState } from '../types/player';
 import { PET_APTITUDES, PET_REALMS, PET_SPECIES, type PetCollection, type PetInstance, type PetLegacyArchive } from '../types/pet';
 import { PET_CONFIG, PET_SYSTEM_VERSION, petCapacity, petNode, petRealmIndex } from './petConfig';
 import { CRAFTING_CONFIG, getCompanionDef, levelFromExperience } from './craftingConfig';
+import { isRetiredItem } from './retiredItems';
 
 export const freshPets = (): PetCollection => ({
   owned: [], nextPetId: 1, activePetId: null, pendingStarter: null, codex: [], claims: [],
@@ -26,19 +27,11 @@ export function copyPetCollection(pets: PetCollection): PetCollection {
   };
 }
 
-export const isLegacyPetContract = (itemId: string) =>
-  CRAFTING_CONFIG.companions.some((entry) => entry.contractItemId === itemId);
-
 const safe = (n: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): n is number =>
   typeof n === 'number' && Number.isSafeInteger(n) && n >= min && n <= max;
 
 const essenceCompensation = (owned: PetLegacyArchive['companions']['owned']) =>
   owned.reduce((sum, pet) => sum + pet.level + Math.floor(pet.friendship / 5), 0);
-
-export function getLegacyPetContractAvailability(state: PlayerState, itemId: string) {
-  if (!isLegacyPetContract(itemId)) return 'not-legacy' as const;
-  return state.petSystemVersion === PET_SYSTEM_VERSION ? 'historical-only' as const : 'legacy-usable' as const;
-}
 
 export function getLegacyPetAccess(state: PlayerState) {
   if (state.petSystemVersion === PET_SYSTEM_VERSION) {
@@ -57,9 +50,9 @@ export function legacyPetArchive(state: PlayerState): PetLegacyArchive {
       owned: state.companions.owned.map(pet => ({...pet})),
       activeIds: [...state.companions.activeIds],
     },
-    contracts: state.inventory.filter(item => isLegacyPetContract(item.itemId))
-      .map(({instanceId, itemId, quantity, locked}) => ({instanceId, itemId, quantity, locked})),
-    // Preserve paid progress without minting spendable qi or duplicating the unused contracts.
+    // 旧版兽契已整体下架（见 config/retiredItems.json），档案不再记录契约。
+    contracts: [],
+    // Preserve paid progress without minting spendable qi.
     compensationEssence: essenceCompensation(state.companions.owned),
   };
 }
@@ -117,7 +110,7 @@ function validLegacyArchive(archive: PetLegacyArchive | undefined): boolean {
     pet.level === levelFromExperience(pet.experience, CRAFTING_CONFIG.companionExperienceThresholds) &&
     safe(pet.friendship, 0, CRAFTING_CONFIG.friendshipMax)) &&
     contracts.every(item => safe(item.instanceId, 1) && safe(item.quantity, 1) &&
-      typeof item.locked === 'boolean' && isLegacyPetContract(item.itemId)) &&
+      typeof item.locked === 'boolean' && isRetiredItem(item.itemId)) &&
     archive.compensationEssence === essenceCompensation(companions.owned);
 }
 

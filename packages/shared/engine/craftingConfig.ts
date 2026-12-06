@@ -24,7 +24,6 @@ export interface PillRecipe {
 export interface CompanionDef {
   id: string;
   name: string;
-  contractItemId: string;
   assist: {
     kind: 'damage' | 'heal' | 'shield';
     name: string;
@@ -182,7 +181,6 @@ export function validateCraftingFile(raw: unknown): Readonly<CraftingConfig> {
     !c.companions.every(
       (x) =>
         x.name &&
-        getItemConfig(x.contractItemId)?.category === 'misc' &&
         ['damage', 'heal', 'shield'].includes(x.assist.kind) &&
         [2, 3].includes(x.assist.intervalRounds) &&
         [x.assist.coefficient, x.assist.levelGrowth, x.assist.friendshipGrowth].every(

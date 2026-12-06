@@ -18,7 +18,7 @@ it('keeps the ten canonical colors in order and future ids outside the playable 
 
 it('distinguishes zero, general and unknown; rejects missing/invalid/contradictory assignments', () => {
   expect(getItemRealmGrade('plain_armor')).toBe(0);
-  expect(getItemRealmGrade('gift_beast')).toBeNull();
+  expect(getItemRealmGrade('old_charm')).toBeNull();
   expect(getItemRealmGrade('unknown')).toBeUndefined();
   for (const invalid of [undefined,-1,10,0.5,'1']) {
     const copy=structuredClone(file);
@@ -29,7 +29,7 @@ it('distinguishes zero, general and unknown; rejects missing/invalid/contradicto
   copy.items.find((item)=>item.id==='pill_zhuji:patterned')!.realmGrade=3;
   expect(() => validateItemsFile(copy)).toThrow(/同品/);
   expect(ITEMS.filter((item) => item.id.endsWith(':patterned'))).toHaveLength(11);
-  expect(ITEMS.filter((item) => item.realmGrade === null && !item.id.startsWith('pet_'))).toHaveLength(104);
+  expect(ITEMS.filter((item) => item.realmGrade === null && !item.id.startsWith('pet_'))).toHaveLength(100);
   expect(ITEMS.filter((item) => item.realmGrade === null && item.id.startsWith('pet_'))).toHaveLength(5);
 });
 

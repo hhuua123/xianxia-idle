@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
-  isLegacyPetContract, ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
+  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
   type EquipmentSlot, type ItemCategory,
 } from '@xianxia/shared';
 import { ItemName, GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
@@ -89,7 +89,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const listFocus = useRef<HTMLElement | null>(null);
   const selectionScope = useRef<'batch' | 'single'>('batch');
 
-  const availableEntries = player.inventory.filter(entry=>!isLegacyPetContract(entry.itemId));
+  const availableEntries = player.inventory;
   const visibleEntries = availableEntries.filter((entry) => knownIds.has(entry.instanceId));
   const additions = availableEntries.length - visibleEntries.length;
   const current = filterInventory(visibleEntries, category, query, filters);

@@ -27,7 +27,7 @@ async function saved(p: Page): Promise<PlayerState> {
 async function nav(p: Page, name: string) {
   await navigateTo(p, name);
 }
-/** legacy：未迁入灵兽 V2 的旧档（已有旧伙伴），旧规则仍可契约、喂丹、助战。 */
+/** legacy：未迁入灵兽 V2 的旧档（已有旧伙伴），旧规则仍可喂丹、助战。 */
 async function seed(page: Page, legacy = false) {
   let p = createInitialPlayerState();
   p.realm.realmId = 'foundation';
@@ -42,8 +42,6 @@ async function seed(page: Page, legacy = false) {
     ['gift_saber', 1],
     ['low_herb', 30],
     ['longevity_mortal', 3],
-    ['gift_beast', 1],
-    ['contract_jade_fox', 1],
   ] as const)
     p = addItem(p, id, n).nextState;
   p = equipGear(
@@ -62,7 +60,11 @@ async function seed(page: Page, legacy = false) {
   if (legacy) {
     delete p.petSystemVersion;
     delete p.pets;
-    p.companions = { owned: [{ id: 'jade_fox', level: 1, experience: 0, friendship: 0 }], activeIds: [] };
+    // 旧版兽契已下架：旧档直接带着已契约的旧伙伴。
+    p.companions = {
+      owned: ['white_beast', 'jade_fox'].map((id) => ({ id, level: 1, experience: 0, friendship: 0 })),
+      activeIds: [],
+    };
   }
   await page.addInitScript((player) => {
     if (localStorage.getItem('growth-seeded')) return;
@@ -150,17 +152,12 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).natalArtifact).toEqual(before.natalArtifact);
     await expect(btn(page, '管理武器')).toContainText('+1');
   });
-  test(`未迁入旧档：契约喂丹、助战战报、满重道藏与锁定吞噬 ${width}px`, async ({ page }) => {
+  test(`未迁入旧档：旧伙伴喂丹、助战战报、满重道藏与锁定吞噬 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page, true);
     await page.goto('/');
     await nav(page, '内视');
     await btn(page, '灵兽').click();
-    const contractName = CRAFTING_CONFIG.companions.find(
-      (c) => c.id === 'white_beast',
-    )!.contractItemId;
-    const name = shared.getItemConfig(contractName)!.name;
-    await btn(page, `契约${name}`).click();
     const beast = CRAFTING_CONFIG.companions.find((c) => c.id === 'white_beast')!;
     await btn(page, `喂丹 · ${beast.name}`).click();
     await btn(page, '喂食凡阶延寿丹').click();

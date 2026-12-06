@@ -15,7 +15,6 @@ import {
   feedNatalArtifact,
   refineMaterialTier,
   donateMaterialsToSect,
-  hatchOrContractCompanion,
   setActiveCompanions,
   feedPillToCompanion,
   useCraftedPill,
@@ -258,25 +257,22 @@ describe('满重道藏与老物资', () => {
     expect(donateMaterialsToSect(outsider, 'herb', 1).reason).toBe('not_in_sect');
   });
 });
-describe('契约、过期喂丹与战斗助战 · 旧规则', () => {
+// 旧版兽契已下架：旧存档里已有的旧伙伴仍按旧规则助战、喂丹，直到迁入新灵兽苑。
+const owning = <T extends PlayerState>(p: T, ...ids: string[]): T => ({
+  ...p,
+  companions: {
+    ...p.companions,
+    owned: [...p.companions.owned, ...ids.map((id) => ({ id, level: 1, experience: 0, friendship: 0 }))],
+  },
+});
+describe('旧伙伴过期喂丹与战斗助战 · 旧规则', () => {
   const legacy = () => {
     const {petSystemVersion: _version, pets: _pets, ...player} = ready();
     return player;
   };
-  it('契约严格消费且不重复同种；练气仅一槽、筑基两槽；低阶丹药转经验和亲密度', () => {
-    let p = legacy();
-    for (const id of ['gift_beast', 'contract_jade_fox', 'contract_stone_puppet']) {
-      p = item(p, id);
-      p = hatchOrContractCompanion(
-        p,
-        p.inventory.find((i) => i.itemId === id)!.instanceId,
-      ).nextState;
-    }
+  it('练气仅一槽、筑基两槽；低阶丹药转经验和亲密度', () => {
+    let p = owning(legacy(), 'white_beast', 'jade_fox', 'stone_puppet');
     expect(p.companions.owned).toHaveLength(3);
-    p = item(p, 'gift_beast');
-    expect(hatchOrContractCompanion(p, p.inventory[0].instanceId).reason).toBe(
-      'companion_already_owned',
-    );
     expect(setActiveCompanions(p, ['white_beast', 'jade_fox']).ok).toBe(true);
     p.realm.realmId = 'qi';
     expect(setActiveCompanions(p, ['white_beast', 'jade_fox']).reason).toBe(
@@ -302,8 +298,7 @@ describe('契约、过期喂丹与战斗助战 · 旧规则', () => {
     (id) => {
       let p = legacy();
       const cfg = CRAFTING_CONFIG.companions.find((c) => c.id === id)!;
-      p = item(p, cfg.contractItemId);
-      p = hatchOrContractCompanion(p, p.inventory[0].instanceId).nextState;
+      p = owning(p, id);
       p = setActiveCompanions(p, [id]).nextState;
       const a = createPlayerCombatUnit(p),
         b = createDummyCombatUnit(SKILL_CONFIG.dummies[2]);
@@ -465,12 +460,8 @@ it.each(SKILL_CONFIG.equipmentSlots)(
     expect(out.nextState.equipmentSlots[slot.id]).toBeNull();
   },
 );
-it('锁定契约/旧丹与重复助战均原子拒绝；最高器灵阶不再吞物', () => {
-  let p = item(ready(), 'gift_beast');
-  p.inventory[0].locked = true;
-  expect(hatchOrContractCompanion(p, p.inventory[0].instanceId).nextState).toBe(p);
-  p.inventory[0].locked = false;
-  p = hatchOrContractCompanion(p, p.inventory[0].instanceId).nextState;
+it('锁定旧丹与重复助战均原子拒绝；最高器灵阶不再吞物', () => {
+  let p = owning(ready(), 'white_beast');
   p = item(p, 'longevity_mortal');
   p.inventory[0].locked = true;
   expect(feedPillToCompanion(p, 'white_beast', p.inventory[0].instanceId).nextState).toBe(p);

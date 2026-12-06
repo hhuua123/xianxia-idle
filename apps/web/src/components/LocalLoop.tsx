@@ -320,7 +320,7 @@ export function DevDebugger() {
             className="w-full"
             onClick={async () => {
               const error = await store.debugGrowthStart();
-              setNotice(error ?? '已准备筑基真传、养成材料与灵兽契约');
+              setNotice(error ?? '已准备筑基真传与养成材料');
             }}
           >
             筑基真传与养成材料
