@@ -115,10 +115,10 @@ export function TournamentBracket({ record, reveal }: { record: TournamentRecord
       <div className="tb-side is-left">{side(0)}</div>
       <div className="tb-center">
         <div className={`tb-throne${champion ? ' has-champion' : ''}${dais ? ' has-dais' : ''}`}>
+          {champion?.avatar && <img className="tb-face" src={champion.avatar} alt="" />}
           {dais && <img className="tb-dais" src={dais} alt="" aria-hidden="true" />}
           {champion ? (
             <>
-              {champion.avatar && <img src={champion.avatar} alt="" />}
               <strong>{champion.name}</strong>
               <small>{champion.sectName}</small>
             </>

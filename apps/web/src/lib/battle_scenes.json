@@ -57,7 +57,7 @@
       "name": "川国大比会场",
       "subtitle": "川国大比",
       "file": "tournament_chuanguo.webp",
-      "ready": false
+      "ready": true
     },
     "map.qingshilin": {
       "name": "青石林",

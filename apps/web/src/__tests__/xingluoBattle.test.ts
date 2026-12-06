@@ -136,17 +136,17 @@ describe('播放排期与时钟', () => {
 });
 
 describe('战斗场景', () => {
-  it('按入口取名称与阵营称谓，未交付背景时回退夜景', () => {
+  it('按入口取名称与阵营称谓，已交付背景按清单加载', () => {
     const scene = resolveBattleScene({ id: 'map.qingshilin', kind: 'battle' });
     expect(scene.name).toBe('青石林');
     expect(scene.label('enemy', '青矶石兽', 3)).toBe('青矶石兽一伙');
     expect(scene.label('ally', '无名散修', 1)).toBe('无名散修');
     expect(scene.background).toBe('/assets/battle/scenes/map_qingshilin.webp');
-    // 标为 ready 的场景必须已交付文件；待交付（ready 为 false）的场景回退统一夜景
+    // 标为 ready 的场景必须已交付文件；川国大比会场交付后全部场景均已就绪
     const sceneFiles = Object.keys(import.meta.glob('/public/assets/battle/scenes/*.webp'));
     expect(Object.values(sceneConfig.scenes).filter((row) => row.ready && !sceneFiles.includes(`/public/assets/battle/scenes/${row.file}`))).toEqual([]);
-    expect(Object.entries(sceneConfig.scenes).filter(([, row]) => !row.ready).map(([id]) => id)).toEqual(['tournament.chuanguo']);
-    expect(resolveBattleScene({ id: 'tournament.chuanguo' }).background).toBe(sceneConfig.fallbackBackground);
+    expect(Object.entries(sceneConfig.scenes).filter(([, row]) => !row.ready).map(([id]) => id)).toEqual([]);
+    expect(resolveBattleScene({ id: 'tournament.chuanguo' }).background).toBe('/assets/battle/scenes/tournament_chuanguo.webp');
     expect(resolveBattleScene({ id: 'forbidden.1' }).background).toBe('/assets/battle/scenes/forbidden_1.webp');
     expect(resolveBattleScene({ id: 'map.qingshilin', kind: 'hunt' }).subtitle).toBe('灵兽巡猎');
     expect(resolveBattleScene({ id: 'missing' }).id).toBe('generic');

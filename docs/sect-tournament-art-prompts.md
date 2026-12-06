@@ -1,6 +1,6 @@
 # 宗门大比 · 生图提示词素材包（A1–A8）
 
-对应设计稿：[宗门大比设计稿](sect-tournament-design-draft.md) 第 5 节。共 8 项 10 个文件。界面已预留全部位置：素材交付后放到下表路径，再把清单里对应的 `ready` 改为 `true`，界面就会自动换上，无需改代码。
+对应设计稿：[宗门大比设计稿](sect-tournament-design-draft.md) 第 5 节。共 8 项 11 个文件。界面已预留全部位置：素材交付后放到下表路径，再把清单里对应的 `ready` 改为 `true`，界面就会自动换上，无需改代码。
 
 - 场景图清单：`apps/web/src/lib/battle_scenes.json` → `scenes["tournament.chuanguo"]`（A1）
 - 其余清单：`apps/web/src/components/tournament/tournamentArt.json`（A2–A8）
@@ -164,11 +164,13 @@ A small Chinese war drum on a short wooden stand with two crossed drumsticks res
 
 | 编号 | 文件 | 清单键 | ready |
 | --- | --- | --- | --- |
-| A1 | `battle/scenes/tournament_chuanguo.webp` | `battle_scenes.json › tournament.chuanguo` | false |
-| A2 | `tournament/bracket_scroll.webp` | `tournamentArt.json › bracketScroll` | false |
-| A3 | `tournament/champion_dais.png` | `championDais` | false |
-| A4 | `tournament/token_gold.png` / `token_silver.png` / `token_bronze.png` | `tokenGold` / `tokenSilver` / `tokenBronze` | false |
-| A5 | `tournament/lot_stick.png` / `lot_pot.png` | `lotStick` / `lotPot` | false |
-| A6 | `tournament/seal_blank.png` | `sealBlank` | false |
-| A7 | `tournament/ink_clash.png` | `inkClash` | false |
-| A8 | `tournament/war_drum.png` | `warDrum` | false |
+| A1 | `battle/scenes/tournament_chuanguo.webp` | `battle_scenes.json › tournament.chuanguo` | true |
+| A2 | `tournament/bracket_scroll.webp` | `tournamentArt.json › bracketScroll` | true |
+| A3 | `tournament/champion_dais.png` | `championDais` | true |
+| A4 | `tournament/token_gold.png` / `token_silver.png` / `token_bronze.png` | `tokenGold` / `tokenSilver` / `tokenBronze` | true |
+| A5 | `tournament/lot_stick.png` / `lot_pot.png` | `lotStick` / `lotPot` | true |
+| A6 | `tournament/seal_blank.png` | `sealBlank` | true |
+| A7 | `tournament/ink_clash.png` | `inkClash` | true |
+| A8 | `tournament/war_drum.png` | `warDrum` | true |
+
+2026-12-06：11 个素材文件已交付并通过独立素材审核。生成提示词见 [生成记录](sect-tournament-art-generation.json)，尺寸与体积检查及页面接入结论见 [交付验收记录](sect-tournament-art-delivery.json)。素材文件验收与页面接入视觉验收分别记录。

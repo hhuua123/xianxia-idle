@@ -102,8 +102,8 @@ function Awards({
   return (
     <section className="ts-awards" aria-label="颁奖">
       <div className={`ts-champion${dais ? ' has-dais' : ''}`}>
-        {dais && <img className="ts-dais" src={dais} alt="" aria-hidden="true" />}
         {first.avatar && <img className="ts-champion-face" src={first.avatar} alt="" />}
+        {dais && <img className="ts-dais" src={dais} alt="" aria-hidden="true" />}
         <span className="ts-champion-title">{title}</span>
         <strong>{first.name}</strong>
         <small>{first.sectName} · {first.realm}</small>

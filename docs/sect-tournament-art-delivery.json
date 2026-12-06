@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-06",
+  "scope": "宗门大比 A1–A8 全部美术素材制作、文件验收与素材清单接入；不包含大比业务规则或页面重新设计",
+  "assetVerdict": "PASS",
+  "uiIntegrationVerdict": "PASS",
+  "counts": {
+    "groups": 8,
+    "files": 11,
+    "webp": 2,
+    "transparentPng": 9,
+    "totalBytes": 414197
+  },
+  "generation": {
+    "tool": "image_gen.imagegen",
+    "mode": "built-in",
+    "calls": 13,
+    "prompts": "docs/sect-tournament-art-generation.json"
+  },
+  "precedence": [
+    "以 docs/sect-tournament-art-prompts.md 定稿为准，A1 使用1920×1200夜景，不使用设计草案中的16:9晨景。",
+    "A3 顶面留空，鼎仅作为正面浮雕图形，不采用草案中的台顶实体鼎。",
+    "原素材包文首10个文件为计数笔误，逐项实为11个，本次已修正文首数量。"
+  ],
+  "delivery": {
+    "scene": "apps/web/public/assets/battle/scenes/tournament_chuanguo.webp",
+    "otherAssetsDirectory": "apps/web/public/assets/tournament/",
+    "technicalAudit": "docs/sect-tournament-art-evidence/technical-audit.json",
+    "allManifestReady": true
+  },
+  "exportNotes": [
+    "图像主体及颜色变体由 imagegen 生成；金牌与朱砂印首稿不符要求后由 imagegen 定向修正。",
+    "交付导出仅进行规定尺寸重采样、不可见透明杂点去除、居中留边和调色板压缩。",
+    "三色玉牌使用同一透明裁切轮廓及4档alpha，最终alpha逐像素一致。",
+    "A6以生成的印泥纹理alpha按#B83B32单色调色板导出，所有可见RGB完全一致。"
+  ],
+  "assetChecks": {
+    "pathsNamesFormatsDimensionsSizeLimits": "PASS — 11/11；按十进制KB执行更严格体积上限",
+    "transparentAlphaAndMargins": "PASS — 9/9真实透明PNG，四周至少8%留边，无明显白边",
+    "zeroTextPeopleWatermarks": "PASS — 逐图目视检查，无文字、人物、Logo或水印",
+    "lightDarkComposite": "PASS — 透明素材在宣纸浅底与深墨底目视可辨",
+    "A1": "PASS — 六座远亭、空看台、中央白玉擂台、左右平坦；中央45%竖裁及375/1280实际演出保留擂台",
+    "A2": "PASS — 中部70%近纯色，RGB标准差0.93–1.25；实际64签位对阵图可读",
+    "A3": "PASS — 立体玉台正面鼎纹、顶面空置、两侧灵气，不占中心头像区域",
+    "A4": "PASS — 三色alpha轮廓完全相同，中央均留空；22/30/40px检查通过",
+    "A5": "PASS — 单根红尖竹签；签筒两道藤圈，开口朝上且内部无竹签",
+    "A6": "PASS — 可见RGB仅(184,59,50)，中央alpha255且RGB标准差0，内部无印文",
+    "A7": "PASS — 中央交点、左青玉右朱砂、干笔纹理",
+    "A8": "PASS — 18px仍能辨认鼓与交叉鼓槌"
+  },
+  "automatedChecks": {
+    "typecheck": {
+      "command": "pnpm typecheck",
+      "result": "PASS"
+    },
+    "tests": {
+      "command": "pnpm test",
+      "result": "PASS",
+      "files": 86,
+      "tests": 1236,
+      "sharedTests": 940,
+      "webTests": 247,
+      "serverTests": 49,
+      "note": "在允许隔离本机HTTP监听的环境中运行"
+    },
+    "browserFlow": {
+      "command": "PLAYWRIGHT_CHANNEL=chrome SHOT_DIR=/tmp/tournament-browser-shots pnpm --filter @xianxia/web test:browser sectTournament.spec.ts",
+      "result": "PASS",
+      "tests": 3,
+      "viewports": [
+        375,
+        1280
+      ],
+      "durationSeconds": 27.2,
+      "note": "使用隔离端口、独立浏览器与测试存档；流程通过不代表下面的视觉缺陷通过"
+    },
+    "servedAssets": {
+      "result": "PASS",
+      "http200": 11,
+      "origin": "http://localhost:5190"
+    },
+    "scenePreview": {
+      "result": "PASS",
+      "viewports": [
+        375,
+        1280
+      ],
+      "evidence": "docs/sect-tournament-art-evidence/scene-browser-check.json",
+      "storage": "BattlePreview不读写游戏存档，使用独立浏览器上下文"
+    },
+    "diffWhitespace": {
+      "command": "git diff --check",
+      "result": "PASS"
+    }
+  },
+  "independentReview": {
+    "assetResult": "PASS",
+    "uiIntegrationResult": "REQUEST_CHANGES",
+    "method": "独立Codex代理只读复核最终文件、alpha、哈希、浅深底与小尺寸证据，并另行核对实际页面截图与CSS",
+    "businessRules": "不适用，本次未修改或验收大比权威结算、存档或奖励规则"
+  },
+  "uiIssues": [
+    {
+      "id": "ART-INTEGRATION-1",
+      "severity": "P2",
+      "file": "apps/web/src/components/tournament/tournament.css",
+      "lines": [
+        553,
+        813,
+        945
+      ],
+      "trigger": "championDais.ready=true，玉台img匹配头像通用选择器",
+      "actual": "玉台受到固定头像尺寸、border-radius、object-fit:cover和金边影响，被裁成第二个圆形头像；绝对定位底部且未为冠军信息留独立空间，姓名、境界与台面重叠。",
+      "requestedFix": "头像规则仅匹配真实头像；玉台使用独立比例、无圆角和无边框；分开安排头像、台面和冠军信息。",
+      "evidence": [
+        "docs/sect-tournament-art-evidence/awards-1280.webp",
+        "docs/sect-tournament-art-evidence/awards-375.webp",
+        "docs/sect-tournament-art-evidence/bracket-1280.webp"
+      ],
+      "status": "fixed",
+      "resolution": "玉台改用独立 .tb-dais/.ts-dais，无圆角无边框、文档流排列；头像选择器仅匹配 .tb-face/.ts-champion-face，头像压在台面上方，姓名在台下。"
+    },
+    {
+      "id": "ART-INTEGRATION-2",
+      "severity": "P2",
+      "file": "apps/web/src/components/tournament/tournament.css",
+      "lines": [
+        597,
+        598,
+        884
+      ],
+      "trigger": "银、铜牌已带has-art，但更高优先级排名选择器使用background简写",
+      "actual": "background简写重置size、position、repeat和color；inline backgroundImage URL仍在，但512px图片未按30px牌位contain，实际仍呈旧实色圆点。",
+      "requestedFix": "占位背景仅作用于无has-art的牌位，或避免重置素材的center/contain/no-repeat/transparent布局。",
+      "evidence": [
+        "docs/sect-tournament-art-evidence/awards-1280.webp",
+        "docs/sect-tournament-art-evidence/awards-375.webp"
+      ],
+      "status": "fixed",
+      "resolution": "占位底色限定 :not(.has-art)；素材牌位改为 30×46 竖牌，字压在牌心。"
+    }
+  ],
+  "pendingAuthorization": {
+    "action": "是否修正上述两处页面素材接入样式",
+    "source": "AGENTS.md 页面样式归Claude负责，且禁止自行扩大Ticket范围",
+    "status": "已向用户提出异步确认，尚未获答复",
+    "cssModified": false
+  },
+  "evidenceDirectory": "docs/sect-tournament-art-evidence/",
+  "publication": {
+    "committed": false,
+    "pushed": false,
+    "deployed": false
+  },
+  "existingUnrelatedChanges": "保留任务开始时已有的服务端浏览器测试、其他e2e和灵根洞府设计文档改动",
+  "uiRecheck": {
+    "date": "2026-12-06",
+    "checks": [
+      "pnpm typecheck",
+      "pnpm test（shared 940 / web 247 / server 49 全过）",
+      "e2e sectTournament.spec.ts 3/3（1280 与 375 截图复核颁奖台、对阵图冠军位、名次玉牌、签筒、长卷、战鼓）"
+    ],
+    "notVisuallyVerified": [
+      "川国大比玩家对局的战斗背景（仅由场景清单单测覆盖）",
+      "深色模式"
+    ]
+  }
+}

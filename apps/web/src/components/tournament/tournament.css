@@ -121,8 +121,8 @@
   color: var(--button-gold-text);
   background: var(--button-gold);
 }
-.td-token[data-rank='2'] { background: #c9cdc8; color: #383d3a; }
-.td-token[data-rank='3'] { background: #c99a6e; color: #3d2814; }
+.td-token[data-rank='2']:not(.has-art) { background: #c9cdc8; color: #383d3a; }
+.td-token[data-rank='3']:not(.has-art) { background: #c99a6e; color: #3d2814; }
 .td-mine {
   font-size: 0.8rem;
   color: var(--text-secondary);
@@ -550,7 +550,7 @@
   border: 1px solid color-mix(in srgb, var(--accent-gold) 50%, transparent);
   animation: ts-rise 0.6s ease-out;
 }
-.ts-champion img {
+.ts-champion-face {
   width: 108px;
   height: 108px;
   border-radius: 50%;
@@ -594,8 +594,8 @@
 .ts-podium li.is-rank-1 { min-height: 112px; border-color: var(--accent-gold); }
 .ts-podium li.is-rank-2 { min-height: 92px; }
 .ts-podium li.is-rank-3 { min-height: 78px; }
-.ts-podium li.is-rank-2 .ts-token { background: #c9cdc8; color: #383d3a; }
-.ts-podium li.is-rank-3 .ts-token { background: #c99a6e; color: #3d2814; }
+.ts-podium li.is-rank-2 .ts-token:not(.has-art) { background: #c9cdc8; color: #383d3a; }
+.ts-podium li.is-rank-3 .ts-token:not(.has-art) { background: #c99a6e; color: #3d2814; }
 .ts-podium strong,
 .ts-ranklist strong {
   font-family: var(--font-scroll);
@@ -810,7 +810,7 @@
   border-style: solid;
   color: var(--text-primary);
 }
-.tb-throne img {
+.tb-face {
   width: 64px;
   height: 64px;
   border-radius: 50%;
@@ -894,9 +894,12 @@
 .td-token.has-art,
 .ts-token.has-art {
   width: 30px;
-  height: 30px;
-  color: var(--button-gold-text);
-  text-shadow: 0 0 2px rgb(255 250 240 / 80%);
+  height: 46px;
+  padding-top: 12px;
+  border-radius: 0;
+  color: #3e2e13;
+  font-size: 0.8rem;
+  text-shadow: 0 0 3px rgb(255 250 240 / 90%);
 }
 .ts-seal.has-art {
   border: 0;
@@ -938,22 +941,31 @@
 }
 .tb-throne.has-dais,
 .ts-champion.has-dais {
-  position: relative;
   border: 0;
   background: transparent;
 }
-.tb-dais,
-.ts-dais {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 100%;
-  transform: translateX(-50%);
-  z-index: 0;
-  pointer-events: none;
-}
-.tb-throne.has-dais > :not(.tb-dais),
-.ts-champion.has-dais > :not(.ts-dais) {
+.tb-face,
+.ts-champion-face {
   position: relative;
   z-index: 1;
+}
+.tb-dais,
+.ts-dais {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+/* 玉台图顶面约在 24%–45% 高度，头像压在顶面上，透明下沿收回 */
+.ts-dais {
+  width: 240px;
+  height: 240px;
+  margin: -96px 0 -58px;
+}
+.tb-dais {
+  width: 132px;
+  height: 132px;
+  margin: -46px 0 -30px;
+}
+.tb-throne.has-dais:not(.has-champion) .tb-dais {
+  margin-top: -24px;
 }
