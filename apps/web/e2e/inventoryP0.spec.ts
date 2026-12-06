@@ -161,7 +161,7 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     await expect(workspace(page)).toContainText('当前条件下没有藏物');
     if (width === 1366) await capture(page, '1366-dark-empty-result');
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('main', { name: '四象大厅' })).toBeVisible();
+    await expect(page.getByRole('main', { name: '云山大厅' })).toBeVisible();
   });
 }
 

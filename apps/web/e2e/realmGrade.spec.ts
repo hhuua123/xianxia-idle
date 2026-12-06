@@ -45,7 +45,7 @@ for (const width of [375,1280]) {
         JSON.stringify({schemaVersion:7,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));
     },player);
     await page.goto('/');
-    await expect(page.locator('.lobby-stat--realm .grade-text')).toHaveAttribute('data-realm-grade','1');
+    await expect(page.locator('.lv2-ledger [data-stat=realm] .grade-text')).toHaveAttribute('data-realm-grade','1');
     await capture(page,`${width}-lobby-light`);
     await navigateTo(page,'内视');
     await expect(page.locator('.ns-realm .grade-text')).toHaveAttribute('data-realm-grade','1');
@@ -127,7 +127,7 @@ test('渡劫准备与仪式结果独立读取当前与目标境界品级', async
     }));
   },{player:save,devNonce});
   await page.goto('/');
-  await page.getByRole('button',{name:/^渡劫 ·/}).click();
+  await page.getByRole('region',{name:'修炼操作'}).getByRole('button',{name:/^渡劫/}).click();
   const preparation=page.getByRole('dialog',{name:/渡劫准备/});
   await expect(preparation.locator('.grade-text').filter({hasText:'练气'}).first()).toHaveAttribute('data-realm-grade','1');
   await capture(page,'1280-tribulation-light');
