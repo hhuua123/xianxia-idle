@@ -176,7 +176,9 @@ export function replayAction(
         case 'move':
           return g.moveMudRoom(p, c.roomId);
         case 'explore':
-          return g.exploreSecretRealm(p, c.realmId, seed);
+          return g.exploreSecretRealm(p, c.realmId, seed, c.path);
+        case 'retreat':
+          return g.retreatExpedition(p, c.realmId);
         case 'choice':
           return g.resolveSecretEncounter(p, c.choiceIndex, seed);
         case 'chest':

@@ -21,6 +21,9 @@ const weights = (list: readonly number[]) =>
       !weights(f.petHunt.sizeWeights) || f.petHunt.sizeWeights.length > 3 ||
       ![1, 2, 3].includes(f.map.ambush.size) ||
       !bp(f.map.boss.leaderScaleBp) || !bp(f.map.boss.escortScaleBp) || f.map.boss.escorts < 0 || f.map.boss.escorts > 5 ||
+      // 段末精英：总强度约为单只小怪 1.5 倍，首领可超过 10000。
+      !(Number.isSafeInteger(f.map.elite?.leaderScaleBp) && f.map.elite.leaderScaleBp > 0 && f.map.elite.leaderScaleBp <= 30000) ||
+      !bp(f.map.elite?.escortScaleBp) ||
       !bp(f.trial.leaderScaleBp) || !bp(f.trial.escortScaleBp) || f.trial.escortNames.length > 5 ||
       f.trial.escortPortraits.length !== f.trial.escortNames.length || !f.trial.escortPortraits.every(isPortraitKey) ||
       !isPortraitKey(f.playerPortrait) ||

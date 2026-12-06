@@ -28,6 +28,10 @@
       "leaderScaleBp": 6000,
       "escorts": 2,
       "escortScaleBp": 2000
+    },
+    "elite": {
+      "leaderScaleBp": 10500,
+      "escortScaleBp": 4500
     }
   },
   "trial": {

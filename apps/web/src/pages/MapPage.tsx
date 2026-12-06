@@ -34,7 +34,11 @@ import {
   type SyncResponse,
   unitsToMicros as unitsPrice,
   realmMeets,
-  resourceUnits,
+  getExpeditionCheckpoint,
+  getExpeditionCondition,
+  getExpeditionPaths,
+  getExpeditionStep,
+  type ExpeditionPath,
   type PlayerState,
   type SectId,
   type ExploreBattle,
@@ -194,11 +198,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
             'jade',
           );
-        if (d.lostSpiritStonesMicro)
-          floatText(
-            `负伤 · 灵石 -${formatGameNumber(resourceUnits(d.lostSpiritStonesMicro))}`,
-            'cinnabar',
-          );
+        if (d.setback && d.kind !== 'retreat')
+          floatText(`负伤 · 退回 ${d.setback.toExploration}/${MAP_CONFIG.explorationMax}`, 'cinnabar');
         if (d.battles.length) {
           setBattles(d.battles);
           setReportKey((k) => k + 1);
@@ -609,7 +610,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           key={reportKey}
           report={battles[0]?.report ?? null}
           title={battles[0]?.title ?? '历练战报'}
-          scene={{ id: `map.${battles[0]?.realmId ?? selected}`, kind: battles[0]?.kind ?? 'battle' }}
+          scene={{ id: `map.${battles[0]?.realmId ?? selected}`, kind: battles[0]?.kind === 'elite' ? 'boss' : battles[0]?.kind ?? 'battle' }}
           settlementNote="历练结果已结算，回放不会重复发放奖励。"
           onClose={() => {
             setBattles((q) => q.slice(1));
@@ -646,6 +647,7 @@ function ItineraryRealm({
   const progress = player.mapProgress.realms[id];
   const atDestination = player.mapProgress.currentMapNodeId === id;
   const cleared = isRealmNodeCleared(player, id);
+  const step = getExpeditionStep(player, id);
   const maximum = MAP_CONFIG.explorationMax;
   const cost = MAP_CONFIG.exploreCost;
   const remaining = getRemainingRealmRuns(player, id);
@@ -768,13 +770,16 @@ function ItineraryRealm({
         ) : (
           <>
             {remaining === 0 && <p className="sect-intro">今日在此的历练次数已用尽。</p>}
-            <SealButton
-              variant="jade"
-              disabled={pending || availableRuns < 1}
-              onClick={() => onAction({ type: 'explore', realmId: id })}
-            >
-              探索一次 · {cost} 精力
-            </SealButton>
+            {step && (
+              <ExpeditionActions
+                player={player}
+                realmId={id}
+                disabled={pending || availableRuns < 1}
+                busy={pending}
+                cost={cost}
+                onAction={onAction}
+              />
+            )}
             {cleared && (
               <div className="map-action-row">
                 {MAP_CONFIG.sweepPresets.map((n) => (
@@ -808,5 +813,70 @@ function ItineraryRealm({
         )}
       </div>
     </>
+  );
+}
+
+const PATH_LABELS: Record<ExpeditionPath, { name: string; hint: string }> = {
+  beastDen: { name: '妖兽巢', hint: '必有一战 · 多出妖骨妖丹' },
+  herbSlope: { name: '灵草坡', hint: '多半安全 · 多出灵草精魄' },
+  perilous: { name: '险地', hint: '强敌把守 · 收获加倍' },
+  encounter: { name: '奇遇', hint: '山中有缘 · 二选一' },
+  rest: { name: '歇脚处', hint: '调息回复气血灵力' },
+};
+/** 三段开荒行动（E1 最小可用版，正式样式由 E3 设计）。 */
+function ExpeditionActions({ player, realmId, disabled, busy, cost, onAction }: {
+  player: PlayerState;
+  realmId: SecretRealmConfig['id'];
+  disabled: boolean;
+  /** 回城不耗精力，只受进行中的请求限制。 */
+  busy: boolean;
+  cost: number;
+  onAction: (command: MapCommand) => Promise<MapFeedback>;
+}) {
+  const step = getExpeditionStep(player, realmId);
+  if (!step) return null;
+  const paths = getExpeditionPaths(player, realmId),
+    condition = getExpeditionCondition(player, realmId),
+    exploration = player.mapProgress.realms[realmId].exploration,
+    checkpoint = getExpeditionCheckpoint(exploration),
+    pct = (bp: number) => `${Math.floor(bp / 100)}%`;
+  return (
+    <div className="map-expedition">
+      <p className="sect-intro">
+        第 {step.step} 步 · 气血 {pct(condition.healthBp)} · 灵力 {pct(condition.spiritBp)}
+      </p>
+      {paths ? (
+        <div className="map-action-row">
+          {paths.map((path, index) => (
+            <SealButton
+              key={`${path}-${index}`}
+              variant="jade"
+              disabled={disabled}
+              aria-label={`选择${PATH_LABELS[path].name}`}
+              onClick={() => onAction({ type: 'explore', realmId, path: index })}
+            >
+              {PATH_LABELS[path].name} <small>{PATH_LABELS[path].hint}</small>
+            </SealButton>
+          ))}
+        </div>
+      ) : (
+        <SealButton
+          variant="gold"
+          disabled={disabled}
+          onClick={() => onAction({ type: 'explore', realmId })}
+        >
+          {step.guardian === 'boss' ? '挑战守关 Boss' : '迎战段末精英'} · {cost} 精力
+        </SealButton>
+      )}
+      {exploration > checkpoint && (
+        <SealButton
+          variant="ink"
+          disabled={busy}
+          onClick={() => onAction({ type: 'retreat', realmId })}
+        >
+          回城调息 <small>退回 {checkpoint}/{MAP_CONFIG.explorationMax}，状态回满</small>
+        </SealButton>
+      )}
+    </div>
   );
 }

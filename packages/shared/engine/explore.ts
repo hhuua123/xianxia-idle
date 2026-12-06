@@ -1,8 +1,7 @@
 import { recordPetHuntWin } from './pet';
 import type { PlayerState, SectId } from '../types/player';
-import type { SecretRealmId, MapReward, SecretEncounterInstance } from '../types/map';
+import type { SecretRealmId, MapReward, SecretEncounterInstance, ExpeditionCondition } from '../types/map';
 import type { BattleResult, BattleSeed, CombatUnit } from '../types/combat';
-import { RESOURCE_MICROS_PER_UNIT } from './precision';
 import {
   MAP_CONFIG,
   SECRET_REALMS,
@@ -12,6 +11,7 @@ import {
   MAX_MAP_ACTION_NONCE,
   type SecretRealmConfig,
   type MapEnemy,
+  type ExpeditionPathRule,
 } from './mapConfig';
 import { validMapState } from './mapState';
 import { validLoadoutState } from './skill';
@@ -27,7 +27,7 @@ import { battlePortraitPath } from './portraits';
 import { grantMapReward } from './mapRewards';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 export interface ExploreBattle {
-  kind: 'battle' | 'boss' | 'ambush';
+  kind: 'battle' | 'boss' | 'ambush' | 'elite';
   title: string;
   report: BattleResult;
   sectId?: SectId;
@@ -43,14 +43,20 @@ export interface ExploreDetail {
     | 'gather'
     | 'sweep'
     | 'choice'
-    | 'chest';
+    | 'chest'
+    | 'elite'
+    | 'rest'
+    | 'retreat';
   text: string;
   reward: MapReward;
   staminaSpent: number;
   battles: ExploreBattle[];
-  lostSpiritStonesMicro: number;
   reputationGained: number;
   pending?: SecretEncounterInstance;
+  /** 本步所选路口；段末战缺省。 */
+  path?: ExpeditionPath;
+  /** 战败或回城后退回的段首探索度。 */
+  setback?: { toExploration: number };
 }
 const emptyReward = (): MapReward => ({ spiritStones: 0, items: [] });
 function detail(kind: ExploreDetail['kind'], text: string): ExploreDetail {
@@ -60,7 +66,6 @@ function detail(kind: ExploreDetail['kind'], text: string): ExploreDetail {
     reward: emptyReward(),
     staminaSpent: 0,
     battles: [],
-    lostSpiritStonesMicro: 0,
     reputationGained: 0,
   };
 }
@@ -130,26 +135,57 @@ function rng(seed: BattleSeed, nonce: number) {
       ),
   };
 }
-/** 掉落表：灵石必得；每种材料独立判定；入门装备单独判定后从部位池取一件。 */
-function rollDrops(cfg: SecretRealmConfig, random: ReturnType<typeof rng>): MapReward {
+const NEUTRAL_RULE: ExpeditionPathRule = {
+  battleBp: 10000, enemyScaleBp: 10000, rolls: 1, stoneBp: 10000, gearBp: 10000, itemBp: {},
+};
+const itemFamily = (itemId: string) => itemId.replace(/_\d+$/, '');
+/** 掉落表：灵石必得；每种材料独立判定；入门装备单独判定后从部位池取一件。
+ * 开荒路口按 rule 缩放命中率与灵石并可多掷；扫荡用中性规则，结果与原掉落表逐位一致。 */
+function rollDrops(
+  cfg: SecretRealmConfig,
+  random: ReturnType<typeof rng>,
+  rule: ExpeditionPathRule = NEUTRAL_RULE,
+): MapReward {
   const drops = cfg.drops,
-    items: MapReward['items'] = [];
-  drops.items.forEach((entry, i) => {
-    if (random.drop(i * 2) * 10000 < entry.chanceBp)
-      items.push({
-        itemId: entry.itemId,
-        quantity: entry.min + Math.floor(random.drop(i * 2 + 1) * (entry.max - entry.min + 1)),
-      });
-  });
-  const gear = drops.equipment, lane = drops.items.length * 2;
-  if (random.drop(lane) * 10000 < gear.chanceBp)
-    items.push({ itemId: gear.itemIds[Math.floor(random.drop(lane + 1) * gear.itemIds.length)], quantity: 1 });
-  return {
-    spiritStones:
+    items: MapReward['items'] = [],
+    add = (itemId: string, quantity: number) => {
+      const row = items.find((x) => x.itemId === itemId);
+      if (row) row.quantity += quantity;
+      else items.push({ itemId, quantity });
+    };
+  let spiritStones = 0;
+  for (let pass = 0; pass < rule.rolls; pass++) {
+    // 每一掷占 64 条掉落子通道；第二掷的灵石用随机通道 12。
+    const off = pass * 64;
+    drops.items.forEach((entry, i) => {
+      const chance = (entry.chanceBp * (rule.itemBp[itemFamily(entry.itemId)] ?? 10000)) / 10000;
+      if (random.drop(off + i * 2) * 10000 < chance)
+        add(entry.itemId, entry.min + Math.floor(random.drop(off + i * 2 + 1) * (entry.max - entry.min + 1)));
+    });
+    const gear = drops.equipment, lane = off + drops.items.length * 2;
+    if (random.drop(lane) * 10000 < (gear.chanceBp * rule.gearBp) / 10000)
+      add(gear.itemIds[Math.floor(random.drop(lane + 1) * gear.itemIds.length)], 1);
+    const base =
       drops.spiritStoneMin +
-      Math.floor(random.roll(4) * (drops.spiritStoneMax - drops.spiritStoneMin + 1)),
-    items,
-  };
+      Math.floor(random.roll(pass ? 12 : 4) * (drops.spiritStoneMax - drops.spiritStoneMin + 1));
+    spiritStones += Math.floor((base * rule.stoneBp) / 10000);
+  }
+  return { spiritStones, items };
+}
+/** 战后残余状态（万分比）；满状态返回 undefined。 */
+function conditionAfter(report: BattleResult): ExpeditionCondition | undefined {
+  const end = report.logs.at(-1)?.player;
+  if (!end || end.maxHealth <= 0) return undefined;
+  const healthBp = Math.min(10000, Math.max(1, Math.floor((end.health * 10000) / end.maxHealth))),
+    spiritBp = end.maxSpirit > 0
+      ? Math.min(10000, Math.max(0, Math.floor((end.spirit * 10000) / end.maxSpirit)))
+      : 10000;
+  return healthBp === 10000 && spiritBp === 10000 ? undefined : { healthBp, spiritBp };
+}
+interface ExpeditionBattle {
+  /** 战败时退回的段首探索度。 */
+  checkpoint: number;
+  rule?: ExpeditionPathRule;
 }
 function battle(
   next: PlayerState,
@@ -157,10 +193,12 @@ function battle(
   enemy: MapEnemy,
   kind: ExploreBattle['kind'],
   random: ReturnType<typeof rng>,
+  expedition: ExpeditionBattle,
   sectId?: SectId,
 ): GameActionResult<ExploreDetail> {
   const formation = BATTLE_FORMATIONS.map;
   const disciple = sectId ? `${SECTS.find((s) => s.id === sectId)!.name}执法弟子` : undefined;
+  const rule = expedition.rule ?? NEUTRAL_RULE;
   let foes: CombatUnit[];
   if (kind === 'ambush') {
     const size = formation.ambush.size, scale = groupScaleBp(size);
@@ -173,27 +211,42 @@ function battle(
     const escorts = cfg.enemies.slice(0, formation.boss.escorts);
     foes = [createEnemyUnit(enemy, 0, { scaleBp: escorts.length ? formation.boss.leaderScaleBp : 10000 }),
       ...escorts.map((row, i) => createEnemyUnit(row, i + 1, { scaleBp: formation.boss.escortScaleBp }))];
+  } else if (kind === 'elite') {
+    // 段末精英：本秘境小怪加强为首领，另一只小怪随行。
+    const escort = cfg.enemies[(cfg.enemies.indexOf(enemy) + 1) % cfg.enemies.length];
+    foes = [
+      createEnemyUnit(enemy, 0, { name: `${enemy.name}·精英`, scaleBp: formation.elite.leaderScaleBp }),
+      createEnemyUnit(escort, 1, { scaleBp: formation.elite.escortScaleBp }),
+    ];
   } else {
     // 随机通道 9 取人数，10/11 取随从；不影响既有通道 0–8。
-    const size = pickGroupSize(formation.battleSizeWeights, random.roll(9)), scale = groupScaleBp(size);
+    const size = pickGroupSize(formation.battleSizeWeights, random.roll(9)),
+      scale = Math.max(1, Math.round((groupScaleBp(size) * rule.enemyScaleBp) / 10000));
     foes = [enemy, ...Array.from({ length: size - 1 }, (_, i) =>
       cfg.enemies[Math.floor(random.roll(10 + i) * cfg.enemies.length)])]
       .map((row, i) => createEnemyUnit(row, i, { scaleBp: scale }));
   }
-  const report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: foes }, random.battleSeed),
+  const player = createPlayerCombatUnit(next),
+    worn = next.mapProgress.realms[cfg.id].condition;
+  if (worn) {
+    player.health = Math.max(1, Math.floor((player.stats.health * worn.healthBp) / 10000));
+    player.spirit = Math.floor((player.stats.spirit * worn.spiritBp) / 10000);
+  }
+  const report = runTeamBattle({ allies: [player], enemies: foes }, random.battleSeed),
     d = detail(
       kind,
-      report.winner === 'player' ? '战意收束，战利品归入纳戒。' : '暂避锋芒，负伤归来。',
+      report.winner === 'player' ? '战意收束，战利品归入纳戒。' : '力有未逮，负伤退回段首。',
     );
   d.battles.push({
     kind,
-    title: kind === 'ambush' ? '执法弟子截杀' : kind === 'boss' ? '守关 Boss' : foes.length > 1 ? `${enemy.name}等 ${foes.length} 敌` : enemy.name,
+    title: kind === 'ambush' ? '执法弟子截杀' : kind === 'boss' ? '守关 Boss' : kind === 'elite' ? '段末精英'
+      : foes.length > 1 ? `${enemy.name}等 ${foes.length} 敌` : enemy.name,
     report,
     realmId: cfg.id,
     ...(sectId ? { sectId } : {}),
   });
   if (report.winner === 'player') {
-    d.reward = kind === 'boss' ? cfg.bossReward : rollDrops(cfg, random);
+    d.reward = kind === 'boss' ? cfg.bossReward : rollDrops(cfg, random, rule);
     if (kind === 'ambush') {
       d.reward = {
         ...d.reward,
@@ -211,15 +264,17 @@ function battle(
     next = kind === 'battle' ? recordPetHuntWin(granted.nextState, cfg.id, enemy.id) : granted.nextState;
     next.sect.reputation += d.reputationGained;
     next.reputation += d.reputationGained;
-    if (kind === 'boss') next.mapProgress.realms[cfg.id].bossDefeated = true;
+    const progress = next.mapProgress.realms[cfg.id];
+    // 胜过段末战即进入新的一段，状态回满；普通战斗把余量带到下一步。
+    const after = kind === 'boss' || kind === 'elite' ? undefined : conditionAfter(report);
+    if (after) progress.condition = after;
+    else delete progress.condition;
+    if (kind === 'boss') progress.bossDefeated = true;
   } else {
-    const lost = Number(
-      (BigInt(next.resources.spiritStone) * BigInt(MAP_CONFIG.lossNumerator)) /
-        (BigInt(MAP_CONFIG.lossDenominator) * BigInt(RESOURCE_MICROS_PER_UNIT)),
-    );
-    const wholeLoss = lost * RESOURCE_MICROS_PER_UNIT;
-    next.resources.spiritStone -= wholeLoss;
-    d.lostSpiritStonesMicro = wholeLoss;
+    const progress = next.mapProgress.realms[cfg.id];
+    progress.exploration = expedition.checkpoint;
+    delete progress.condition;
+    d.setback = { toExploration: expedition.checkpoint };
     next.injury = {
       active: true,
       healAtAge: Math.max(
@@ -261,10 +316,59 @@ export function getRemainingRealmRuns(state: PlayerState, realmId: SecretRealmId
   return MAP_CONFIG.dailyRunLimit - (state.mapProgress.dailyRunsByRealm[realmId] ?? 0);
 }
 
+export type ExpeditionPath = 'beastDen' | 'herbSlope' | 'perilous' | 'encounter' | 'rest';
+export type ExpeditionGuardian = 'elite' | 'boss';
+const EXPEDITION = MAP_CONFIG.expedition;
+const FULL_CONDITION: Readonly<ExpeditionCondition> = { healthBp: 10000, spiritBp: 10000 };
+/** 公开路口键：只决定路口类型，不参与任何结果判定。 */
+const PATH_KEY_LOW = 0x50415448;
+/** 段首存档点：不超过当前探索度的最近段首（0 / 15 / 30）。 */
+export function getExpeditionCheckpoint(exploration: number) {
+  return [0, ...MAP_CONFIG.milestones.slice(0, -1)].filter((m) => m <= exploration).at(-1) ?? 0;
+}
+export function getExpeditionCondition(state: PlayerState, realmId: SecretRealmId): ExpeditionCondition {
+  return state.mapProgress.realms[realmId].condition ?? FULL_CONDITION;
+}
+/** 下一步序号及是否段末战；已通关返回 null。旧档停在 50 未胜守关时，下一步仍是守关。 */
+export function getExpeditionStep(
+  state: PlayerState,
+  realmId: SecretRealmId,
+): { step: number; guardian: ExpeditionGuardian | null } | null {
+  const p = state.mapProgress.realms[realmId];
+  if (p.bossDefeated) return null;
+  const step = Math.min(p.exploration + 1, MAP_CONFIG.explorationMax);
+  return {
+    step,
+    guardian:
+      step === MAP_CONFIG.explorationMax ? 'boss' : MAP_CONFIG.milestones.includes(step) ? 'elite' : null,
+  };
+}
+/** 下一步的三个路口；段末战或已通关返回 null。只用公开信息，客户端可先显示。
+ * 四类里只有妖兽巢、险地必战，三选一不重复，因此总有一条不必战斗的路。 */
+export function getExpeditionPaths(state: PlayerState, realmId: SecretRealmId): ExpeditionPath[] | null {
+  const cfg = getSecretRealmConfig(realmId), at = cfg && getExpeditionStep(state, cfg.id);
+  if (!cfg || !at || at.guardian) return null;
+  const pool = (Object.keys(EXPEDITION.pathWeights) as (keyof typeof EXPEDITION.pathWeights)[]).map(
+    (id) => ({ id, weight: EXPEDITION.pathWeights[id] }),
+  );
+  const picked: ExpeditionPath[] = [];
+  for (let lane = 0; lane < 3; lane++) {
+    let r = keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + lane) *
+      pool.reduce((sum, x) => sum + x.weight, 0);
+    let i = 0;
+    while (i < pool.length - 1 && r >= pool[i].weight) r -= pool[i++].weight;
+    picked.push(pool[i].id);
+    pool.splice(i, 1);
+  }
+  if (getExpeditionCondition(state, cfg.id).healthBp < EXPEDITION.restBelowBp) picked[2] = 'rest';
+  return picked;
+}
+
 export function exploreSecretRealm(
   state: PlayerState,
   realmId: string,
   seed: BattleSeed,
+  pathIndex?: number,
 ): GameActionResult<ExploreDetail> {
   if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
   const cfg = getSecretRealmConfig(realmId);
@@ -275,33 +379,48 @@ export function exploreSecretRealm(
     return rejectAction(state, 'secret_encounter_pending');
   if (state.mapProgress.currentMapNodeId !== cfg.id)
     return rejectAction(state, 'map_travel_required');
+  const at = getExpeditionStep(state, cfg.id);
+  if (!at) return rejectAction(state, 'realm_cleared');
+  const paths = getExpeditionPaths(state, cfg.id);
+  let path: ExpeditionPath | undefined;
+  if (!paths) {
+    if (pathIndex !== undefined) return rejectAction(state, 'expedition_path_invalid');
+  } else {
+    if (pathIndex === undefined || !Number.isSafeInteger(pathIndex) || pathIndex < 0 || pathIndex >= paths.length)
+      return rejectAction(state, 'expedition_path_required');
+    path = paths[pathIndex];
+  }
   if (getRemainingRealmRuns(state, cfg.id) < 1)
     return rejectAction(state, 'realm_daily_limit');
   if (state.mapProgress.actionNonce >= MAX_MAP_ACTION_NONCE)
     return rejectAction(state, 'map_nonce_overflow');
   const spent = consumeStamina(state, MAP_CONFIG.exploreCost);
   if (!spent.ok) return spent;
-  let next = spent.nextState;
+  const next = spent.nextState;
   next.mapProgress.actionNonce++;
   next.mapProgress.dailyRunsByRealm[cfg.id] =
     (state.mapProgress.dailyRunsByRealm[cfg.id] ?? 0) + 1;
-  const progress = next.mapProgress.realms[cfg.id];
-  progress.exploration = Math.min(MAP_CONFIG.explorationMax, progress.exploration + 1);
-  const random = rng(seed, next.mapProgress.actionNonce),
-    hostile = ambusher(next, random);
-  let result: GameActionResult<ExploreDetail>;
-  if (hostile) result = battle(next, cfg, cfg.enforcer, 'ambush', random, hostile);
-  else if (progress.exploration === MAP_CONFIG.explorationMax && !progress.bossDefeated)
-    result = battle(next, cfg, cfg.boss, 'boss', random);
-  else if (random.roll(2) < MAP_CONFIG.battleChance)
-    result = battle(
-      next,
-      cfg,
-      cfg.enemies[Math.floor(random.roll(1) * cfg.enemies.length)],
-      'battle',
-      random,
-    );
-  else if (random.roll(2) < MAP_CONFIG.battleChance + MAP_CONFIG.encounterChance) {
+  const progress = next.mapProgress.realms[cfg.id],
+    expedition: ExpeditionBattle = { checkpoint: getExpeditionCheckpoint(progress.exploration) };
+  progress.exploration = at.step;
+  const random = rng(seed, next.mapProgress.actionNonce);
+  let result: GameActionResult<ExploreDetail>, hostile: SectId | undefined;
+  if (at.guardian === 'boss') result = battle(next, cfg, cfg.boss, 'boss', random, expedition);
+  else if (at.guardian === 'elite') {
+    const leader = cfg.enemies[MAP_CONFIG.milestones.indexOf(at.step) % cfg.enemies.length];
+    result = battle(next, cfg, leader, 'elite', random, expedition);
+  } else if ((hostile = ambusher(next, random)))
+    result = battle(next, cfg, cfg.enforcer, 'ambush', random, expedition, hostile);
+  else if (path === 'rest') {
+    const worn = progress.condition ?? FULL_CONDITION,
+      healed = {
+        healthBp: Math.min(10000, worn.healthBp + EXPEDITION.restRecoverBp),
+        spiritBp: Math.min(10000, worn.spiritBp + EXPEDITION.restRecoverBp),
+      };
+    if (healed.healthBp === 10000 && healed.spiritBp === 10000) delete progress.condition;
+    else progress.condition = healed;
+    result = succeedAction(next, detail('rest', '寻一处石檐歇脚，调息片刻。'));
+  } else if (path === 'encounter') {
     const encounter = cfg.encounters[Math.floor(random.roll(1) * cfg.encounters.length)];
     next.mapProgress.pendingSecretEncounter = {
       instanceId: next.mapProgress.actionNonce,
@@ -313,19 +432,56 @@ export function exploreSecretRealm(
       pending: { ...next.mapProgress.pendingSecretEncounter },
     });
   } else {
-    const reward = rollDrops(cfg, random),
-      grant = grantMapReward(next, reward);
-    result = grant.ok
-      ? succeedAction(grant.nextState, {
-          ...detail('gather', '循山色而行，拾得一份灵材与盘缠。'),
-          reward,
-        })
-      : rejectAction(state, grant.reason);
+    const rule = EXPEDITION.paths[path!];
+    expedition.rule = rule;
+    if (random.roll(2) * 10000 < rule.battleBp)
+      result = battle(
+        next,
+        cfg,
+        cfg.enemies[Math.floor(random.roll(1) * cfg.enemies.length)],
+        'battle',
+        random,
+        expedition,
+      );
+    else {
+      const reward = rollDrops(cfg, random, rule),
+        grant = grantMapReward(next, reward);
+      result = grant.ok
+        ? succeedAction(grant.nextState, {
+            ...detail('gather', '循山色而行，拾得一份灵材与盘缠。'),
+            reward,
+          })
+        : rejectAction(state, grant.reason);
+    }
   }
   if (!result.ok) return rejectAction(state, result.reason);
   return succeedAction(result.nextState, {
     ...result.detail,
+    ...(path ? { path } : {}),
     staminaSpent: MAP_CONFIG.exploreCost,
+  });
+}
+/** 回城调息：本段进度退回段首、状态回满，不耗精力。 */
+export function retreatExpedition(state: PlayerState, realmId: string): GameActionResult<ExploreDetail> {
+  if (!ready(state)) return rejectAction(state, 'invalid_map_state');
+  const cfg = getSecretRealmConfig(realmId);
+  if (!cfg) return rejectAction(state, 'unknown_secret_realm');
+  if (getRealmNodeStatus(state, cfg.id) !== 'unlocked')
+    return rejectAction(state, 'secret_realm_locked');
+  if (state.mapProgress.pendingSecretEncounter)
+    return rejectAction(state, 'secret_encounter_pending');
+  if (state.mapProgress.currentMapNodeId !== cfg.id)
+    return rejectAction(state, 'map_travel_required');
+  if (!getExpeditionStep(state, cfg.id)) return rejectAction(state, 'realm_cleared');
+  const checkpoint = getExpeditionCheckpoint(state.mapProgress.realms[cfg.id].exploration);
+  if (state.mapProgress.realms[cfg.id].exploration === checkpoint)
+    return rejectAction(state, 'expedition_at_checkpoint');
+  const next = clonePlayerState(state), progress = next.mapProgress.realms[cfg.id];
+  progress.exploration = checkpoint;
+  delete progress.condition;
+  return succeedAction(next, {
+    ...detail('retreat', '收束行迹，回城调息。'),
+    setback: { toExploration: checkpoint },
   });
 }
 export function resolveSecretEncounter(

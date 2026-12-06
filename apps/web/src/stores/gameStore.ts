@@ -53,6 +53,8 @@ import {
   getMapDayKey,
   applyDailyStaminaReset,
   exploreSecretRealm,
+  MAP_CONFIG,
+  retreatExpedition,
   travelToNode,
   resolveSecretEncounter,
   claimMilestoneChest,
@@ -356,6 +358,10 @@ const ACTION_MESSAGES: Record<string, string> = {
   realm_daily_limit: '此秘境的今日历练次数已用尽，明日再来',
   map_travel_required: '请先前往该秘境',
   secret_encounter_pending: '尚有秘境奇遇待抉择，请先处理',
+  realm_cleared: '此秘境已开荒完毕，可一键历练',
+  expedition_path_required: '请先选择一条路',
+  expedition_path_invalid: '段末关卡不可择路，请直接迎战',
+  expedition_at_checkpoint: '已在段首，无需回城调息',
   no_secret_encounter: '这段机缘已经了结',
   invalid_choice: '请选择有效的奇遇选项',
   sweep_not_unlocked: '需击败守关 Boss 后方可一键历练',
@@ -939,7 +945,13 @@ export const useGameStore = create<GameStore>()(
           message = '行止已记';
         switch (command.type) {
           case 'explore': {
-            const r = exploreSecretRealm(player, command.realmId, seed);
+            const r = exploreSecretRealm(player, command.realmId, seed, command.path);
+            result = r;
+            if (r.ok) detail = r.detail;
+            break;
+          }
+          case 'retreat': {
+            const r = retreatExpedition(player, command.realmId);
             result = r;
             if (r.ok) detail = r.detail;
             break;
@@ -987,7 +999,6 @@ export const useGameStore = create<GameStore>()(
                 reward: r.detail.reward,
                 staminaSpent: 0,
                 battles: [],
-                lostSpiritStonesMicro: 0,
                 reputationGained: 0,
               };
             }
@@ -1017,10 +1028,10 @@ export const useGameStore = create<GameStore>()(
             const income = detail.reward.spiritStones
                 ? ` · 灵石 +${formatGameNumber(detail.reward.spiritStones)}`
                 : '',
-              lost = detail.lostSpiritStonesMicro
-                ? ` · 损失灵石 ${formatGameNumber(resourceUnits(detail.lostSpiritStonesMicro))}`
+              setback = detail.setback && detail.kind !== 'retreat'
+                ? ` · 退回 ${detail.setback.toExploration} / ${MAP_CONFIG.explorationMax}`
                 : '';
-            message = detail.text + income + lost;
+            message = detail.text + income + setback;
           }
           return { ok: true, message, detail };
         });

@@ -22,10 +22,17 @@ export interface StaminaState {
   reserveMax: number;
   lastResetDayKey: number;
 }
+/** 段内残余状态，按最大值的万分比保存，上限变化时比例不变。缺省即满状态。 */
+export interface ExpeditionCondition {
+  healthBp: number;
+  spiritBp: number;
+}
 export interface SecretRealmProgress {
   exploration: number;
   claimedMilestones: number[];
   bossDefeated: boolean;
+  /** 三段开荒的段内磨损；进入新段、回城、战败后清除。 */
+  condition?: ExpeditionCondition;
 }
 export interface SecretEncounterInstance {
   instanceId: number;

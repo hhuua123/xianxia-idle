@@ -441,7 +441,7 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
   for (const command of [
     { type: 'travel', nodeId: 'baiyushan' },
     { type: 'travel', nodeId: 'tianqueyixu' },
-    { type: 'explore', realmId: 'qingshilin' },
+    { type: 'explore', realmId: 'qingshilin', path: 0 },
   ]) {
     const denied = await sync({ baseVersion: 2, actions: [{ kind: 'map', command }] });
     expect(denied.statusCode).toBe(422);
@@ -454,7 +454,7 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
     baseVersion: 2,
     actions: [
       { kind: 'map', command: { type: 'travel', nodeId: 'qingshilin' } },
-      { kind: 'map', command: { type: 'explore', realmId: 'qingshilin' } },
+      { kind: 'map', command: { type: 'explore', realmId: 'qingshilin', path: 0 } },
     ],
   });
   expect(reply.statusCode).toBe(200);
@@ -467,7 +467,7 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
   expect(saved.state.stamina.current).toBe(99);
 });
 
-it('权威回放原子计入每日探索与扫荡次数，独立日界重置后可以再战', async () => {
+it('权威回放原子计入每日扫荡次数，已通关拒绝开荒，独立日界重置后可以再战', async () => {
   const save = await db.getSave(userId);
   save.state.realm.realmId = 'yuanying';
   save.state.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
@@ -492,12 +492,15 @@ it('权威回放原子计入每日探索与扫荡次数，独立日界重置后�
   const last = await sync({ baseVersion: 1, actions: [sweep(1)] });
   expect(last.statusCode).toBe(200);
   expect(last.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 50 });
-  const explore = { kind: 'map', command: { type: 'explore', realmId: 'qingshilin' } };
+  // 已通关秘境不能再开荒探索，只能扫荡。
+  const explore = { kind: 'map', command: { type: 'explore', realmId: 'qingshilin', path: 0 } };
   expect((await sync({ baseVersion: 2, actions: [explore] })).statusCode).toBe(422);
+  expect(db.flags.at(-1)?.detail).toMatchObject({ reason: 'realm_cleared' });
+  expect((await sync({ baseVersion: 2, actions: [sweep(1)] })).statusCode).toBe(422);
   expect((await db.getSave(userId)).version).toBe(2);
 
   now += 86_400_000;
-  const tomorrow = await sync({ baseVersion: 2, actions: [explore] });
+  const tomorrow = await sync({ baseVersion: 2, actions: [sweep(1)] });
   expect(tomorrow.statusCode).toBe(200);
   expect(tomorrow.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 1 });
 });

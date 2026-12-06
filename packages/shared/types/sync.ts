@@ -64,7 +64,8 @@ const growth = z.discriminatedUnion('type', [
 const map = z.discriminatedUnion('type', [
   action('travel', { nodeId: id }),
   action('move', { roomId: id }),
-  action('explore', { realmId: id }),
+  action('explore', { realmId: id, path: int.max(2).optional() }),
+  action('retreat', { realmId: id }),
   action('choice', { choiceIndex: int.max(1) }),
   action('chest', { realmId: id, milestone: int }),
   action('sweep', { realmId: id, times: int.min(1).max(50) }),

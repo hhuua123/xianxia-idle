@@ -1,7 +1,7 @@
 import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
-import type { PlayerState } from '@xianxia/shared';
+import type { PlayerState, ExpeditionPath } from '@xianxia/shared';
 const shared = (
   'default' in sharedModule ? sharedModule.default : sharedModule
 ) as typeof sharedModule;
@@ -13,6 +13,7 @@ const {
   getDailyWanderer,
   getMudRoomConfig,
   exploreSecretRealm,
+  getExpeditionPaths,
   getSecretRealmConfig,
   unitsToMicros,
   clonePlayerState,
@@ -37,13 +38,20 @@ function ready() {
   p.resources.spiritStone = unitsToMicros(10000);
   return p;
 }
+const PATH_NAMES: Record<ExpeditionPath, string> = {
+  beastDen: '妖兽巢', herbSlope: '灵草坡', perilous: '险地', encounter: '奇遇', rest: '歇脚处',
+};
+/** 找到某 nonce 下能触发指定结果的路口；返回存档与要点的路口按钮名。 */
 function withKind(p: PlayerState, kind: string) {
   for (let nonce = 0; nonce < 100; nonce++) {
     const next = clonePlayerState(p);
     next.mapProgress.actionNonce = nonce;
     next.mapProgress.currentMapNodeId = 'qingshilin';
-    const r = exploreSecretRealm(next, 'qingshilin', devSeed);
-    if (r.ok && r.detail.kind === kind) return next;
+    const paths = getExpeditionPaths(next, 'qingshilin')!;
+    for (const [index, path] of paths.entries()) {
+      const r = exploreSecretRealm(next, 'qingshilin', devSeed, index);
+      if (r.ok && r.detail.kind === kind) return { state: next, index, label: `选择${PATH_NAMES[path]}` };
+    }
   }
   throw new Error('kind missing');
 }
@@ -185,7 +193,7 @@ for (const width of [375, 1280]) {
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
     expect((await saved(page)).mapProgress.currentMapNodeId).toBe('tianchuan_city');
     await button(page, '前往此处').click();
-    await button(page, '探索一次 · 1 精力').click();
+    await button(page, '挑战守关 Boss · 1 精力').click();
     await expect(page.getByRole('dialog', { name: '守关 Boss' })).toBeVisible();
     await closeBattle(page);
     expect((await saved(page)).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
@@ -210,7 +218,8 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await loot.getByRole('button', { name: '收入行囊' }).click();
     expect((await saved(page)).stamina.current).toBe(50);
-    await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
+    // 通关后只剩一键历练，不再显示开荒路口。
+    await expect(page.locator('.map-expedition')).toHaveCount(0);
     await page.screenshot({
       path: `/private/tmp/xianxia-t23-secret-${width}.png`,
       fullPage: true,
@@ -226,10 +235,10 @@ for (const width of [375, 1280]) {
   });
   test(`秘境二选一刷新保留、阶段宝箱与奖励入戒 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    let p = ready();
-    p.mapProgress.realms.qingshilin.exploration = 14;
-    p = withKind(p, 'encounter');
-    const expected = exploreSecretRealm(p, 'qingshilin', devSeed),
+    const base = ready();
+    base.mapProgress.realms.qingshilin.exploration = 13;
+    const { state: p, index, label } = withKind(base, 'encounter');
+    const expected = exploreSecretRealm(p, 'qingshilin', devSeed, index),
       pending = expected.nextState.mapProgress.pendingSecretEncounter!,
       enc = getSecretRealmConfig('qingshilin')!.encounters.find(
         (e) => e.id === pending.encounterId,
@@ -237,27 +246,32 @@ for (const width of [375, 1280]) {
     await seed(page, p);
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
-    await button(page, '探索一次 · 1 精力').click();
+    await button(page, label).click();
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
     await button(page, '关闭').click();
-    await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
+    await expect(page.locator('.map-expedition button').first()).toBeDisabled();
     await page.reload();
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
     await button(page, enc.choices[0].label).click();
     expect((await saved(page)).mapProgress.pendingSecretEncounter).toBeNull();
+    // 第 15 步为段末精英，胜后解锁第一只宝箱。
+    await expect(button(page, '领取30%宝箱')).toBeDisabled();
+    await button(page, '迎战段末精英 · 1 精力').click();
+    await expect(page.getByRole('dialog', { name: '段末精英' })).toBeVisible();
+    await closeBattle(page);
     await button(page, '领取30%宝箱').click();
     await expect(button(page, '领取30%宝箱')).toBeDisabled();
     expect((await saved(page)).mapProgress.realms.qingshilin.exploration).toBe(15);
   });
   test(`叛门执法弟子截杀复用战报，额外声望与灵石真实保存 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    let p = ready();
-    p.sect.sectRelations.qingyun = 'hostile';
-    p = withKind(p, 'ambush');
+    const base = ready();
+    base.sect.sectRelations.qingyun = 'hostile';
+    const { state: p, label } = withKind(base, 'ambush');
     await seed(page, p);
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
-    await button(page, '探索一次 · 1 精力').click();
+    await button(page, label).click();
     await expect(page.getByRole('dialog', { name: '执法弟子截杀' })).toBeVisible();
     await expect(page.getByRole('dialog', { name: '执法弟子截杀' })).toContainText(
       '青云剑宗执法弟子',
@@ -421,7 +435,7 @@ test('当日剩余次数少于精力时，扫荡全部只补到 50 次并保留�
   await button(page, '一键历练 · 全部').click();
   await page.getByRole('dialog', { name: '历练所得' }).getByRole('button', { name: '收入行囊' }).click();
   await expect(marker).toContainText('今日 50/50');
-  await expect(button(page, '探索一次 · 1 精力')).toBeDisabled();
+  await expect(page.locator('.map-expedition')).toHaveCount(0);
   expect((await saved(page)).stamina.current).toBe(98);
   await page.reload();
   await expect(page.locator('.atlas-itinerary')).toContainText('今日 50 / 50 次');

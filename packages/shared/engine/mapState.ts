@@ -7,6 +7,14 @@ import {
   MAX_MAP_ACTION_NONCE,
 } from './mapConfig';
 import { validStaminaState } from './stamina';
+const bp = (n: unknown, min: number) =>
+  Number.isSafeInteger(n) && (n as number) >= min && (n as number) <= 10000;
+function validCondition(c: unknown, cleared: boolean) {
+  if (cleared || !c || typeof c !== 'object' || Object.keys(c).sort().join('/') !== 'healthBp/spiritBp')
+    return false;
+  const { healthBp, spiritBp } = c as { healthBp: unknown; spiritBp: unknown };
+  return bp(healthBp, 1) && bp(spiritBp, 0) && !(healthBp === 10000 && spiritBp === 10000);
+}
 export function validMapState(state: PlayerState): boolean {
   try {
     const m = state.mapProgress;
@@ -51,7 +59,8 @@ export function validMapState(state: PlayerState): boolean {
             !MAP_CONFIG.milestones.includes(n) ||
             n > p.exploration ||
             (n === MAP_CONFIG.explorationMax && !p.bossDefeated),
-        )
+        ) ||
+        (p.condition !== undefined && !validCondition(p.condition, p.bossDefeated))
       )
         return false;
     }

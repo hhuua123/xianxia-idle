@@ -28,10 +28,6 @@
   "dailyRunLimit": 50,
   "exploreCost": 1,
   "ambushChance": 0.12,
-  "battleChance": 0.4,
-  "encounterChance": 0.25,
-  "lossNumerator": 1,
-  "lossDenominator": 10,
   "injuryYears": 0.1,
   "randomStride": 16,
   "sweepPresets": [
@@ -43,6 +39,52 @@
     30,
     50
   ],
+  "expedition": {
+    "note": "三段开荒：段末第15/30步精英、第50步守关；其余每步三选一路口。路口类型按公开哈希生成，结果用服务端种子。itemBp 按材料族（物品ID去掉品级后缀）调整命中率，未列出的族按 10000。",
+    "pathWeights": {
+      "beastDen": 40,
+      "herbSlope": 30,
+      "perilous": 15,
+      "encounter": 15
+    },
+    "paths": {
+      "beastDen": {
+        "battleBp": 10000,
+        "enemyScaleBp": 10000,
+        "rolls": 1,
+        "stoneBp": 10000,
+        "gearBp": 10000,
+        "itemBp": {
+          "lingcao": 5000,
+          "jingpo": 5000,
+          "yaogu": 15000,
+          "yaodan": 15000,
+          "yaorou": 15000
+        }
+      },
+      "herbSlope": {
+        "battleBp": 2000,
+        "enemyScaleBp": 10000,
+        "rolls": 1,
+        "stoneBp": 6000,
+        "gearBp": 0,
+        "itemBp": {
+          "lingcao": 15000,
+          "jingpo": 15000
+        }
+      },
+      "perilous": {
+        "battleBp": 10000,
+        "enemyScaleBp": 13000,
+        "rolls": 2,
+        "stoneBp": 10000,
+        "gearBp": 10000,
+        "itemBp": {}
+      }
+    },
+    "restBelowBp": 6000,
+    "restRecoverBp": 4000
+  },
   "rooms": [
     {
       "id": "gate",

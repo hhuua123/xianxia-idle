@@ -52,6 +52,15 @@ export interface SecretRealmConfig {
   }[];
   chests: { milestone: number; reward: MapReward }[];
 }
+/** 三段开荒路口规则。itemBp 按材料族（物品 ID 去掉 `_品级` 后缀）缩放命中率，未列出按 10000。 */
+export interface ExpeditionPathRule {
+  battleBp: number;
+  enemyScaleBp: number;
+  rolls: number;
+  stoneBp: number;
+  gearBp: number;
+  itemBp: Record<string, number>;
+}
 export interface MudRoom {
   id: MudRoomId;
   name: string;
@@ -76,8 +85,15 @@ export interface MapNode {
 }
 export type MapConfig = Omit<
   typeof file,
-  'rooms' | 'realms' | 'nodes' | 'initialRoomId' | 'wanderers'
+  'rooms' | 'realms' | 'nodes' | 'initialRoomId' | 'wanderers' | 'expedition'
 > & {
+  expedition: {
+    note?: string;
+    pathWeights: Record<'beastDen' | 'herbSlope' | 'perilous' | 'encounter', number>;
+    paths: Record<'beastDen' | 'herbSlope' | 'perilous', ExpeditionPathRule>;
+    restBelowBp: number;
+    restRecoverBp: number;
+  };
   rooms: MudRoom[];
   realms: SecretRealmConfig[];
   nodes: MapNode[];
@@ -143,14 +159,8 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     c.dailyRunLimit !== 50 ||
     c.exploreCost !== 1 ||
     c.ambushChance !== 0.12 ||
-    ![c.battleChance, c.encounterChance].every(
-      (n) => typeof n === 'number' && n > 0 && n < 1,
-    ) ||
-    c.battleChance + c.encounterChance >= 1 ||
     !int(c.randomStride, 16) ||
     c.randomStride > 256 ||
-    c.lossNumerator !== 1 ||
-    c.lossDenominator !== 10 ||
     typeof c.injuryYears !== 'number' ||
     c.injuryYears <= 0 ||
     !Array.isArray(c.sweepPresets) ||
@@ -158,6 +168,27 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     c.milestones?.join('/') !== '15/30/50'
   )
     fail('rules');
+  const ex = c.expedition, bp = (n: unknown, max = 10000) => int(n) && (n as number) <= max;
+  const pathIds = Object.keys(ex?.pathWeights ?? {});
+  if (
+    !ex ||
+    pathIds.join('/') !== 'beastDen/herbSlope/perilous/encounter' ||
+    !pathIds.every((id) => int(ex.pathWeights[id as keyof typeof ex.pathWeights], 1)) ||
+    Object.keys(ex.paths ?? {}).join('/') !== 'beastDen/herbSlope/perilous' ||
+    !Object.values(ex.paths).every(
+      (r: ExpeditionPathRule) =>
+        bp(r.battleBp) &&
+        bp(r.enemyScaleBp, 30000) && r.enemyScaleBp > 0 &&
+        int(r.rolls, 1) && r.rolls <= 3 &&
+        bp(r.stoneBp, 30000) &&
+        bp(r.gearBp, 30000) &&
+        r.itemBp && typeof r.itemBp === 'object' &&
+        Object.values(r.itemBp).every((n) => bp(n, 30000)),
+    ) ||
+    !bp(ex.restBelowBp) || ex.restBelowBp < 1 ||
+    !bp(ex.restRecoverBp) || ex.restRecoverBp < 1
+  )
+    fail('expedition');
   if (
     !Array.isArray(c.rooms) ||
     c.rooms.map((r) => r.id).join('/') !== MUD_ROOM_IDS.join('/') ||

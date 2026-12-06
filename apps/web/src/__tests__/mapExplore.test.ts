@@ -57,9 +57,11 @@ it('秘境待处理奇遇存入档，刷新不覆盖且二选一只结算一次'
   let p = applyDailyStaminaReset(createInitialPlayerState(), getMapDayKey(now / 1000));
   p.realm.realmId = 'yuanying';
   p.lifespan.base = 700;
+  // 路口按公开 nonce 生成；nonce 3 的青石林第三个路口是奇遇。
+  p.mapProgress.actionNonce = 3;
   for (let i = 0; i < 100; i++) {
     p.mapProgress.currentMapNodeId = 'qingshilin';
-    const r = exploreSecretRealm(p, 'qingshilin', { keyLow: i, keyHigh: 2 });
+    const r = exploreSecretRealm(p, 'qingshilin', { keyLow: i, keyHigh: 2 }, 2);
     if (r.detail?.kind === 'encounter') {
       p = r.nextState;
       break;
@@ -71,7 +73,7 @@ it('秘境待处理奇遇存入档，刷新不覆盖且二选一只结算一次'
   useGameStore.getState().initialize();
   const s = useGameStore.getState();
   expect(s.player.mapProgress).toEqual(p.mapProgress);
-  expect(s.mapAction({ type: 'explore', realmId: 'qingshilin' }).ok).toBe(false);
+  expect(s.mapAction({ type: 'explore', realmId: 'qingshilin', path: 0 }).ok).toBe(false);
   expect(s.mapAction({ type: 'choice', choiceIndex: 0 }).ok).toBe(true);
   const balance = useGameStore.getState().player.resources.spiritStone;
   expect(s.mapAction({ type: 'choice', choiceIndex: 0 }).ok).toBe(false);
