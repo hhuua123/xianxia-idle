@@ -282,7 +282,7 @@ player.sect.tournaments = { sect?: TournamentRecord; chuanguo?: TournamentRecord
 | T1 | 共享纯函数：参赛名单、抽签、快速判定、季军赛、总排名、`TournamentRecord` 校验；单元测试覆盖确定性、排名规则和名额 | 共享引擎（Codex 或经授权的 Claude） |
 | T2 | 存档迁移与 `sectTournamentEnter` 动作；服务端权威种子、每日次数与资格校验；单机路径 | 服务端与存档 |
 | T3 | 执法堂报名台、抽签、对阵图、登台、颁奖、上届榜单，375 与 1280 双端适配（**已完成**：`apps/web/src/components/tournament/`；素材 A1–A8 到位前用 CSS 占位，川国大比战斗暂用通用擂台场景） | Web（Claude） |
-| T4 | 美术素材 A1–A8 | GPT 美术 |
+| T4 | 美术素材 A1–A8（提示词定稿：[sect-tournament-art-prompts.md](sect-tournament-art-prompts.md)；界面已预留位置，交付后改清单 `ready` 即生效） | GPT 美术 |
 | T5 | 奖励档位接入 | 待资源系统 |
 
 ---

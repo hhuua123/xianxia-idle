@@ -45,3 +45,8 @@ export function resolveBattleScene(ref?: BattleSceneRef | null): BattleSceneView
 }
 
 export const BATTLE_SCENE_IDS = Object.keys(scenes);
+
+/** 场景背景是否已交付（未交付时 resolveBattleScene 会用兜底背景）。 */
+export function isBattleSceneReady(id: string): boolean {
+  return !!scenes[id]?.ready;
+}

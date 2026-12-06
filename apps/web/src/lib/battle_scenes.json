@@ -53,6 +53,12 @@
       "file": "arena.webp",
       "ready": true
     },
+    "tournament.chuanguo": {
+      "name": "川国大比会场",
+      "subtitle": "川国大比",
+      "file": "tournament_chuanguo.webp",
+      "ready": false
+    },
     "map.qingshilin": {
       "name": "青石林",
       "subtitle": "秘境历练",

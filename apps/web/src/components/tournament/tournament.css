@@ -879,3 +879,81 @@
     transition: none !important;
   }
 }
+
+/* ---------- 素材就绪后的样式（tournamentArt.json ready=true 时生效） ---------- */
+.td-token.has-art,
+.ts-token.has-art,
+.ts-seal.has-art,
+.ts-draw-pot.has-art,
+.ts-draw-pot i.has-art {
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+.td-token.has-art,
+.ts-token.has-art {
+  width: 30px;
+  height: 30px;
+  color: var(--button-gold-text);
+  text-shadow: 0 0 2px rgb(255 250 240 / 80%);
+}
+.ts-seal.has-art {
+  border: 0;
+  color: #fff7ee;
+}
+.ts-seal.has-art.is-stop {
+  filter: grayscale(1) brightness(0.9);
+}
+.ts-draw-pot.has-art {
+  border: 0;
+  border-radius: 0;
+}
+.ts-draw-pot i.has-art {
+  width: 14px;
+  border-radius: 0;
+}
+.td-drum-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 0.3rem;
+  vertical-align: -4px;
+}
+.ts-clash-art {
+  width: clamp(120px, 22vw, 260px);
+  animation: ts-rise 0.4s ease-out 0.3s both;
+}
+.tb-bracket.has-scroll {
+  position: relative;
+  isolation: isolate;
+}
+:root:not(.dark) .tb-bracket.has-scroll::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.35;
+  background: var(--tb-scroll) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.tb-throne.has-dais,
+.ts-champion.has-dais {
+  position: relative;
+  border: 0;
+  background: transparent;
+}
+.tb-dais,
+.ts-dais {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  transform: translateX(-50%);
+  z-index: 0;
+  pointer-events: none;
+}
+.tb-throne.has-dais > :not(.tb-dais),
+.ts-champion.has-dais > :not(.ts-dais) {
+  position: relative;
+  z-index: 1;
+}

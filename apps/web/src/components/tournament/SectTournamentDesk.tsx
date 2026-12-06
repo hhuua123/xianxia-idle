@@ -13,6 +13,7 @@ import { settledLocalAction, useGameStore, type ActionFeedback } from '../../sto
 import { SealBadge, SealButton } from '../game';
 import { TournamentStage } from './TournamentStage';
 import './tournament.css';
+import { RANK_TOKENS, artBackground, tournamentArt } from './tournamentArt';
 import {
   SCOPE_NAMES,
   TRACK_NAMES,
@@ -51,7 +52,9 @@ function Podium({ record }: { record: TournamentRecord }) {
     <ol className="td-podium">
       {topTen(record).slice(0, 3).map((entrant, i) => (
         <li key={entrant.slot} className={entrant.isPlayer ? 'is-player' : undefined}>
-          <span className="td-token" data-rank={i + 1}>{['魁', '亚', '季'][i]}</span>
+          <span className={`td-token${artBackground(RANK_TOKENS[i]).className}`} style={artBackground(RANK_TOKENS[i]).style} data-rank={i + 1}>
+            {['魁', '亚', '季'][i]}
+          </span>
           {entrant.avatar && <img src={entrant.avatar} alt="" />}
           <strong>{entrant.name}</strong>
           <small>{entrant.sectName}</small>
@@ -156,6 +159,7 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
               disabled={!plan.ok || !track || busy}
               onClick={() => track && enter(scope, track)}
             >
+              {tournamentArt('warDrum') && <img className="td-drum-icon" src={tournamentArt('warDrum')} alt="" aria-hidden="true" />}
               击鼓报名
             </SealButton>
           )}

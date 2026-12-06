@@ -4,6 +4,7 @@ import { replayTournamentPlayerBattle, type BattleResult, type TournamentRecord 
 import { BattleReportModal, SealButton } from '../game';
 import type { BattleSceneRef } from '../../lib/battleScenes';
 import { BracketMatch, TournamentBracket, type BracketReveal } from './TournamentBracket';
+import { CHUANGUO_SCENE_ID, RANK_TOKENS, artBackground, tournamentArt } from './tournamentArt';
 import {
   SCOPE_NAMES,
   TRACK_NAMES,
@@ -67,11 +68,14 @@ function DrawIntro({ record, onDone }: { record: TournamentRecord; onDone: () =>
     return () => window.clearTimeout(timer);
   }, []);
   const me = describeEntrant(record, playerSlotOf(record));
+  const pot = artBackground('lotPot'), stick = artBackground('lotStick');
   const firstFoe = playerMatchIn(record, 0)!.slots.find((s) => s !== me.slot)!;
   return (
     <div className="ts-draw" role="status">
-      <div className="ts-draw-pot" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}
+      <div className={`ts-draw-pot${pot.className}`} style={pot.style} aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <i key={i} className={stick.className} style={{ ...stick.style, ['--i' as string]: i }} />
+        ))}
       </div>
       <p className="ts-draw-title">抽签定位 · {record.entrants.length} 人入场</p>
       <p className="ts-draw-result">
@@ -93,11 +97,13 @@ function Awards({
 }) {
   const top = topTen(record);
   const [first, second, third] = top;
+  const dais = tournamentArt('championDais');
   const title = record.scope === 'sect' ? `${TRACK_NAMES[record.track]}魁首` : `${SCOPE_NAMES.chuanguo} · ${TRACK_NAMES[record.track]}魁首`;
   return (
     <section className="ts-awards" aria-label="颁奖">
-      <div className="ts-champion">
-        {first.avatar && <img src={first.avatar} alt="" />}
+      <div className={`ts-champion${dais ? ' has-dais' : ''}`}>
+        {dais && <img className="ts-dais" src={dais} alt="" aria-hidden="true" />}
+        {first.avatar && <img className="ts-champion-face" src={first.avatar} alt="" />}
         <span className="ts-champion-title">{title}</span>
         <strong>{first.name}</strong>
         <small>{first.sectName} · {first.realm}</small>
@@ -118,7 +124,9 @@ function Awards({
           const rank = [2, 1, 3][i];
           return (
             <li key={entrant.slot} className={`is-rank-${rank}${entrant.isPlayer ? ' is-player' : ''}`}>
-              <span className="ts-token">{['', '魁', '亚', '季'][rank]}</span>
+              <span className={`ts-token${artBackground(RANK_TOKENS[rank - 1]).className}`} style={artBackground(RANK_TOKENS[rank - 1]).style}>
+                {['', '魁', '亚', '季'][rank]}
+              </span>
               <strong>{entrant.name}</strong>
               <small>{entrant.sectName}</small>
             </li>
@@ -219,7 +227,7 @@ export function TournamentStage({
   };
   const scene: BattleSceneRef = record.scope === 'sect'
     ? { id: `swordArena.${record.sectId}`, kind: 'arena', subtitle: `${SCOPE_NAMES.sect} · ${roundName(size, current)}` }
-    : { id: 'arena', kind: 'arena', subtitle: `${SCOPE_NAMES.chuanguo} · ${roundName(size, current)}` };
+    : { id: CHUANGUO_SCENE_ID, kind: 'arena', subtitle: `${SCOPE_NAMES.chuanguo} · ${roundName(size, current)}` };
 
   let panel: ReactNode;
   if (!finished && summaryRound !== null) {
@@ -231,7 +239,10 @@ export function TournamentStage({
         <div className="ts-panel-head">
           <span className="ts-panel-kicker">{roundName(size, summaryRound)} · 已揭晓</span>
           {myResult && (
-            <span className={`ts-seal ${myResult.winner === me.slot ? 'is-advance' : 'is-stop'}`}>
+            <span
+              className={`ts-seal ${myResult.winner === me.slot ? 'is-advance' : 'is-stop'}${artBackground('sealBlank').className}`}
+              style={artBackground('sealBlank').style}
+            >
               {myResult.winner === me.slot ? '晋' : '止'}
             </span>
           )}
@@ -381,7 +392,9 @@ export function TournamentStage({
       {faceoff && myMatch && (
         <div className="ts-faceoff" role="status" aria-label="对峙">
           <Portrait entrant={me} side="left" />
-          <span className="ts-clash" aria-hidden="true" />
+          {tournamentArt('inkClash')
+            ? <img className="ts-clash-art" src={tournamentArt('inkClash')} alt="" aria-hidden="true" />
+            : <span className="ts-clash" aria-hidden="true" />}
           <Portrait entrant={describeEntrant(record, myMatch.slots.find((s) => s !== me.slot)!)} side="right" />
         </div>
       )}

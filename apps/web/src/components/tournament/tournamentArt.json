@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "note": "宗门大比素材（docs/sect-tournament-art-prompts.md A2–A8）。交付后放入 apps/web/public/assets/tournament/<file> 并把 ready 改为 true；未就绪时界面使用 CSS 占位。A1 会场见 lib/battle_scenes.json 的 tournament.chuanguo。",
+  "basePath": "/assets/tournament/",
+  "assets": {
+    "bracketScroll": { "file": "bracket_scroll.webp", "ready": false },
+    "championDais": { "file": "champion_dais.png", "ready": false },
+    "tokenGold": { "file": "token_gold.png", "ready": false },
+    "tokenSilver": { "file": "token_silver.png", "ready": false },
+    "tokenBronze": { "file": "token_bronze.png", "ready": false },
+    "lotStick": { "file": "lot_stick.png", "ready": false },
+    "lotPot": { "file": "lot_pot.png", "ready": false },
+    "sealBlank": { "file": "seal_blank.png", "ready": false },
+    "inkClash": { "file": "ink_clash.png", "ready": false },
+    "warDrum": { "file": "war_drum.png", "ready": false }
+  }
+}

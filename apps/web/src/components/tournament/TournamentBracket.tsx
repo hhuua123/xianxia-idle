@@ -1,4 +1,5 @@
 import type { TournamentMatch, TournamentRecord } from '@xianxia/shared';
+import { tournamentArt } from './tournamentArt';
 import { describeEntrant, matchesByRound, playerSlotOf, roundCount, roundName, type EntrantView } from './tournamentModel';
 
 export interface BracketReveal {
@@ -87,6 +88,8 @@ export function TournamentBracket({ record, reveal }: { record: TournamentRecord
   const bronze = rounds[last].find((m) => m.bronze)!;
   const finalDone = isRevealed(record, final, reveal);
   const champion = finalDone ? describeEntrant(record, final.winner) : undefined;
+  const scroll = tournamentArt('bracketScroll');
+  const dais = tournamentArt('championDais');
   const side = (half: 0 | 1) =>
     rounds.slice(0, last).map((list, round) => {
       const half_ = list.length / 2;
@@ -103,10 +106,16 @@ export function TournamentBracket({ record, reveal }: { record: TournamentRecord
       );
     });
   return (
-    <div className="tb-bracket" data-size={size} aria-label="对阵图">
+    <div
+      className={`tb-bracket${scroll ? ' has-scroll' : ''}`}
+      style={scroll ? { ['--tb-scroll' as string]: `url(${scroll})` } : undefined}
+      data-size={size}
+      aria-label="对阵图"
+    >
       <div className="tb-side is-left">{side(0)}</div>
       <div className="tb-center">
-        <div className={`tb-throne${champion ? ' has-champion' : ''}`}>
+        <div className={`tb-throne${champion ? ' has-champion' : ''}${dais ? ' has-dais' : ''}`}>
+          {dais && <img className="tb-dais" src={dais} alt="" aria-hidden="true" />}
           {champion ? (
             <>
               {champion.avatar && <img src={champion.avatar} alt="" />}
