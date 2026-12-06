@@ -1,0 +1,279 @@
+/* E3 · 三段开荒。宣纸底上用印章字区分路口，只消费语义色，昼夜共用。 */
+
+/* —— 三段进度 —— */
+.expedition-track ol {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.expedition-track li {
+  position: relative;
+  display: grid;
+  flex-basis: 0;
+  min-width: 0;
+  padding-top: 0.15rem;
+}
+.expedition-track-bar {
+  display: block;
+  height: 6px;
+  margin-inline-end: 0.65rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border-subtle) 70%, transparent);
+  border-radius: 999px;
+}
+.expedition-track-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent-jade);
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+.expedition-track li.is-ahead .expedition-track-bar > span {
+  background: var(--text-secondary);
+}
+.expedition-track-gate {
+  position: absolute;
+  top: -0.32rem;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  font: 600 0.68rem/1 var(--font-scroll);
+  color: var(--bg-card);
+  background: var(--text-secondary);
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.expedition-track-gate > span {
+  /* 字不随菱形旋转。 */
+  transform: rotate(-45deg);
+}
+.expedition-track li.is-current .expedition-track-gate {
+  background: var(--accent-gold);
+}
+.expedition-track li:last-child.is-current .expedition-track-gate,
+.expedition-track li:last-child.is-ahead .expedition-track-gate {
+  background: var(--accent-cinnabar);
+}
+.expedition-track li.is-done .expedition-track-gate {
+  background: var(--accent-jade);
+}
+.expedition-track-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  font: 600 0.78rem/1.2 var(--font-scroll);
+  color: var(--text-primary);
+}
+.expedition-track li.is-ahead .expedition-track-label {
+  color: var(--text-secondary);
+}
+.expedition-track-label small {
+  font: 400 0.7rem/1 var(--font-ui, inherit);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* —— 开荒行动 —— */
+.expedition {
+  display: grid;
+  gap: 0.55rem;
+}
+.expedition-status {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0.55rem 0.65rem;
+  background: color-mix(in srgb, var(--accent-jade) 6%, var(--bg-card));
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+}
+.expedition-status p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.1rem;
+}
+.expedition-status p strong {
+  font: 600 0.95rem/1.2 var(--font-scroll);
+  color: var(--text-primary);
+}
+.expedition-status p span {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+.expedition-meter {
+  display: grid;
+  grid-template-columns: 2.1em minmax(0, 1fr) 2.8em;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+.expedition-meter strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-primary);
+}
+.expedition-meter-track {
+  height: 5px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border-subtle) 70%, transparent);
+  border-radius: 999px;
+}
+.expedition-meter-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+.expedition-meter.is-blood .expedition-meter-track > span {
+  background: var(--accent-cinnabar);
+}
+.expedition-meter.is-qi .expedition-meter-track > span {
+  background: var(--combat-spirit);
+}
+.expedition-meter.is-blood.is-low strong {
+  color: var(--accent-cinnabar);
+}
+
+/* —— 三选一路口 —— */
+.expedition-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.expedition-path {
+  --path-tone: var(--accent-jade);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 7.4rem;
+  padding: 0.6rem 0.3rem 0.5rem;
+  color: var(--text-primary);
+  text-align: center;
+  cursor: pointer;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--path-tone);
+  border-radius: 4px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.expedition-path.is-fight { --path-tone: var(--accent-gold); }
+.expedition-path.is-peril { --path-tone: var(--accent-cinnabar); }
+.expedition-path.is-calm { --path-tone: var(--accent-jade); }
+.expedition-path.is-luck { --path-tone: var(--combat-spirit); }
+.expedition-path:not(:disabled):hover {
+  border-color: var(--path-tone);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--path-tone) 18%, transparent);
+  transform: translateY(-2px);
+}
+.expedition-path:focus-visible {
+  outline: 2px solid var(--path-tone);
+  outline-offset: 2px;
+}
+.expedition-path:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.expedition-path-glyph {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-bottom: 0.1rem;
+  font: 700 1.15rem/1 var(--font-scroll);
+  color: var(--path-tone);
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--path-tone) 9%, transparent);
+}
+.expedition-path-name {
+  font: 600 0.86rem/1.2 var(--font-scroll);
+}
+.expedition-path-risk {
+  padding: 0.05rem 0.4rem;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--path-tone);
+  border: 1px solid color-mix(in srgb, var(--path-tone) 45%, transparent);
+  border-radius: 999px;
+}
+.expedition-path-yield {
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+/* —— 段末关卡 —— */
+.expedition-gate {
+  --gate-tone: var(--accent-gold);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.65rem;
+  align-items: start;
+  padding: 0.7rem;
+  background: color-mix(in srgb, var(--gate-tone) 8%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--gate-tone) 45%, var(--border-subtle));
+  border-radius: 4px;
+}
+.expedition-gate.is-boss { --gate-tone: var(--accent-cinnabar); }
+.expedition-gate-seal {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  font: 700 1.25rem/1 var(--font-scroll);
+  color: var(--bg-card);
+  background: var(--gate-tone);
+  border-radius: 4px;
+}
+.expedition-gate strong {
+  font: 600 0.92rem/1.3 var(--font-scroll);
+  color: var(--text-primary);
+}
+.expedition-gate p {
+  margin: 0.2rem 0 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.expedition-gate .expedition-gate-warn {
+  color: var(--accent-cinnabar);
+}
+.expedition-gate > .seal-button {
+  grid-column: 1 / -1;
+  min-height: 42px;
+}
+
+/* —— 回城调息 —— */
+.expedition-retreat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+}
+.expedition-retreat .seal-button {
+  min-height: 36px;
+  padding-inline: 0.9rem;
+}
+.expedition-retreat small {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expedition-path,
+  .expedition-track-bar > span,
+  .expedition-meter-track > span {
+    transition: none;
+  }
+}

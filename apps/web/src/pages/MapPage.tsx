@@ -3,6 +3,7 @@ import { ScrollAtlas } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
 import { SweepLootModal, type SweepLoot } from '../components/map/SweepLootModal';
+import { ExpeditionActions, ExpeditionTrack } from '../components/map/ExpeditionPanel';
 import './atlas.css';
 import { PetHuntLink } from '../components/pet/PetEntryLinks';
 import { formatGameNumber } from '../utils/formatNumber';
@@ -34,11 +35,7 @@ import {
   type SyncResponse,
   unitsToMicros as unitsPrice,
   realmMeets,
-  getExpeditionCheckpoint,
-  getExpeditionCondition,
-  getExpeditionPaths,
   getExpeditionStep,
-  type ExpeditionPath,
   type PlayerState,
   type SectId,
   type ExploreBattle,
@@ -682,17 +679,19 @@ function ItineraryRealm({
       </div>
       <p className="mud-flavor">{cfg.text}</p>
       <div className="atlas-progress">
-        <JadeProgressBar
-          label="探索开路进度"
-          ratio={progress.exploration / maximum}
-          valueText={`${progress.exploration} / ${maximum}`}
-        />
+        {cleared ? (
+          <JadeProgressBar
+            label="探索开路进度"
+            ratio={1}
+            valueText={`${maximum} / ${maximum}`}
+          />
+        ) : (
+          <ExpeditionTrack player={player} realmId={id} />
+        )}
         <p className="sect-intro">
           {cleared
             ? '已击败守关 Boss，可一键历练。'
-            : progress.exploration === maximum
-              ? '已抵守关处，击败 Boss 后方可开路。'
-              : `还需探明 ${maximum - progress.exploration} 点行迹，方可挑战守关 Boss。`}
+            : '三段开荒：每段末有精英或守关拦路，段内气血不回满；败退或回城都回到段首。'}
         </p>
         <p className="atlas-daily">
           <strong>今日历练</strong>
@@ -813,70 +812,5 @@ function ItineraryRealm({
         )}
       </div>
     </>
-  );
-}
-
-const PATH_LABELS: Record<ExpeditionPath, { name: string; hint: string }> = {
-  beastDen: { name: '妖兽巢', hint: '必有一战 · 多出妖骨妖丹' },
-  herbSlope: { name: '灵草坡', hint: '多半安全 · 多出灵草精魄' },
-  perilous: { name: '险地', hint: '强敌把守 · 收获加倍' },
-  encounter: { name: '奇遇', hint: '山中有缘 · 二选一' },
-  rest: { name: '歇脚处', hint: '调息回复气血灵力' },
-};
-/** 三段开荒行动（E1 最小可用版，正式样式由 E3 设计）。 */
-function ExpeditionActions({ player, realmId, disabled, busy, cost, onAction }: {
-  player: PlayerState;
-  realmId: SecretRealmConfig['id'];
-  disabled: boolean;
-  /** 回城不耗精力，只受进行中的请求限制。 */
-  busy: boolean;
-  cost: number;
-  onAction: (command: MapCommand) => Promise<MapFeedback>;
-}) {
-  const step = getExpeditionStep(player, realmId);
-  if (!step) return null;
-  const paths = getExpeditionPaths(player, realmId),
-    condition = getExpeditionCondition(player, realmId),
-    exploration = player.mapProgress.realms[realmId].exploration,
-    checkpoint = getExpeditionCheckpoint(exploration),
-    pct = (bp: number) => `${Math.floor(bp / 100)}%`;
-  return (
-    <div className="map-expedition">
-      <p className="sect-intro">
-        第 {step.step} 步 · 气血 {pct(condition.healthBp)} · 灵力 {pct(condition.spiritBp)}
-      </p>
-      {paths ? (
-        <div className="map-action-row">
-          {paths.map((path, index) => (
-            <SealButton
-              key={`${path}-${index}`}
-              variant="jade"
-              disabled={disabled}
-              aria-label={`选择${PATH_LABELS[path].name}`}
-              onClick={() => onAction({ type: 'explore', realmId, path: index })}
-            >
-              {PATH_LABELS[path].name} <small>{PATH_LABELS[path].hint}</small>
-            </SealButton>
-          ))}
-        </div>
-      ) : (
-        <SealButton
-          variant="gold"
-          disabled={disabled}
-          onClick={() => onAction({ type: 'explore', realmId })}
-        >
-          {step.guardian === 'boss' ? '挑战守关 Boss' : '迎战段末精英'} · {cost} 精力
-        </SealButton>
-      )}
-      {exploration > checkpoint && (
-        <SealButton
-          variant="ink"
-          disabled={busy}
-          onClick={() => onAction({ type: 'retreat', realmId })}
-        >
-          回城调息 <small>退回 {checkpoint}/{MAP_CONFIG.explorationMax}，状态回满</small>
-        </SealButton>
-      )}
-    </div>
   );
 }

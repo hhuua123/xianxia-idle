@@ -344,6 +344,21 @@ export function getExpeditionStep(
       step === MAP_CONFIG.explorationMax ? 'boss' : MAP_CONFIG.milestones.includes(step) ? 'elite' : null,
   };
 }
+/** 下一步的段末对手（首领）；不是段末战返回 null。第 15、30 步精英依次由本秘境第 1、2 只小怪领头。 */
+export function getExpeditionGuardian(
+  state: PlayerState,
+  realmId: SecretRealmId,
+): { kind: ExpeditionGuardian; step: number; leader: MapEnemy } | null {
+  const cfg = getSecretRealmConfig(realmId), at = cfg && getExpeditionStep(state, cfg.id);
+  if (!cfg || !at?.guardian) return null;
+  return {
+    kind: at.guardian,
+    step: at.step,
+    leader: at.guardian === 'boss'
+      ? cfg.boss
+      : cfg.enemies[MAP_CONFIG.milestones.indexOf(at.step) % cfg.enemies.length],
+  };
+}
 /** 下一步的三个路口；段末战或已通关返回 null。只用公开信息，客户端可先显示。
  * 四类里只有妖兽巢、险地必战，三选一不重复，因此总有一条不必战斗的路。 */
 export function getExpeditionPaths(state: PlayerState, realmId: SecretRealmId): ExpeditionPath[] | null {
@@ -406,11 +421,9 @@ export function exploreSecretRealm(
   progress.exploration = at.step;
   const random = rng(seed, next.mapProgress.actionNonce);
   let result: GameActionResult<ExploreDetail>, hostile: SectId | undefined;
-  if (at.guardian === 'boss') result = battle(next, cfg, cfg.boss, 'boss', random, expedition);
-  else if (at.guardian === 'elite') {
-    const leader = cfg.enemies[MAP_CONFIG.milestones.indexOf(at.step) % cfg.enemies.length];
-    result = battle(next, cfg, leader, 'elite', random, expedition);
-  } else if ((hostile = ambusher(next, random)))
+  const guardian = getExpeditionGuardian(state, cfg.id);
+  if (guardian) result = battle(next, cfg, guardian.leader, guardian.kind, random, expedition);
+  else if ((hostile = ambusher(next, random)))
     result = battle(next, cfg, cfg.enforcer, 'ambush', random, expedition, hostile);
   else if (path === 'rest') {
     const worn = progress.condition ?? FULL_CONDITION,

@@ -219,7 +219,7 @@ for (const width of [375, 1280]) {
     await loot.getByRole('button', { name: '收入行囊' }).click();
     expect((await saved(page)).stamina.current).toBe(50);
     // 通关后只剩一键历练，不再显示开荒路口。
-    await expect(page.locator('.map-expedition')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: '开荒' })).toHaveCount(0);
     await page.screenshot({
       path: `/private/tmp/xianxia-t23-secret-${width}.png`,
       fullPage: true,
@@ -249,7 +249,7 @@ for (const width of [375, 1280]) {
     await button(page, label).click();
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
     await button(page, '关闭').click();
-    await expect(page.locator('.map-expedition button').first()).toBeDisabled();
+    await expect(button(page, '迎战段末精英 · 1 精力')).toBeDisabled();
     await page.reload();
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
     await button(page, enc.choices[0].label).click();
@@ -435,8 +435,77 @@ test('当日剩余次数少于精力时，扫荡全部只补到 50 次并保留�
   await button(page, '一键历练 · 全部').click();
   await page.getByRole('dialog', { name: '历练所得' }).getByRole('button', { name: '收入行囊' }).click();
   await expect(marker).toContainText('今日 50/50');
-  await expect(page.locator('.map-expedition')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: '开荒' })).toHaveCount(0);
   expect((await saved(page)).stamina.current).toBe(98);
   await page.reload();
   await expect(page.locator('.atlas-itinerary')).toContainText('今日 50 / 50 次');
 });
+
+for (const width of [375, 1280])
+  test(`三段开荒面板：进度、状态、路口、段末关卡与回城 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const p = ready();
+    p.realm.realmId = 'qi';
+    p.realm.periodIndex = 1;
+    p.lifespan.base = getRealmConfig('qi').baseLifespan;
+    p.mapProgress.currentMapNodeId = 'qingshilin';
+    p.mapProgress.realms.qingshilin.exploration = 22;
+    p.mapProgress.realms.qingshilin.claimedMilestones = [15];
+    p.mapProgress.realms.qingshilin.condition = { healthBp: 5200, spiritBp: 7300 };
+    await seed(page, p);
+    await openMap(page);
+    await inspectAtlasNode(page, '青石林');
+    const track = page.getByRole('group', { name: '三段开荒进度' });
+    await expect(track).toContainText('外围已破');
+    await expect(track).toContainText('腹地7/15');
+    const panel = page.getByRole('region', { name: '开荒' });
+    await expect(panel).toContainText('第 23 步');
+    await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '52');
+    const cards = panel.getByRole('group', { name: '择路' }).getByRole('button');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(2)).toHaveAccessibleName('选择歇脚处');
+    for (const box of await cards.evaluateAll((els) => els.map((el) => ({ w: el.clientWidth, sw: el.scrollWidth }))))
+      expect(box.sw).toBeLessThanOrEqual(box.w);
+    for (const dark of [false, true]) {
+      await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await panel.scrollIntoViewIfNeeded();
+      await page.locator('.atlas-itinerary').screenshot({
+        path: `/private/tmp/claude-501/s/206394816381/scratchpad/e3-paths-${width}-${dark ? 'dark' : 'light'}.png`,
+      });
+    }
+    await page.evaluate(() => document.documentElement.classList.toggle('dark', false));
+    // 歇脚后再回城：退回段首 15，状态回满，按钮消失。
+    await cards.nth(2).click();
+    await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
+    await button(page, '回城调息').click();
+    expect((await saved(page)).mapProgress.realms.qingshilin).toMatchObject({ exploration: 15 });
+    await expect(button(page, '回城调息')).toHaveCount(0);
+  });
+
+for (const width of [375, 1280])
+  test(`段末关卡卡片：精英与守关、残血提示 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const p = ready();
+    p.mapProgress.currentMapNodeId = 'qingshilin';
+    p.mapProgress.realms.qingshilin.exploration = 29;
+    p.mapProgress.realms.qingshilin.claimedMilestones = [15];
+    p.mapProgress.realms.qingshilin.condition = { healthBp: 6400, spiritBp: 9000 };
+    await seed(page, p);
+    await openMap(page);
+    await inspectAtlasNode(page, '青石林');
+    const panel = page.getByRole('region', { name: '开荒' });
+    await expect(panel).toContainText('段末精英 · 听砂散人');
+    await expect(panel).toContainText('可先回城调息');
+    for (const dark of [false, true]) {
+      await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
+      await panel.scrollIntoViewIfNeeded();
+      await page.locator('.atlas-itinerary').screenshot({
+        path: `/private/tmp/claude-501/s/206394816381/scratchpad/e3-gate-${width}-${dark ? 'dark' : 'light'}.png`,
+      });
+    }
+    await button(page, '迎战段末精英 · 1 精力').click();
+    await closeBattle(page);
+    await expect(page.getByRole('group', { name: '三段开荒进度' })).toContainText('腹地已破');
+    await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
+  });

@@ -1,0 +1,161 @@
+import {
+  MAP_CONFIG,
+  getExpeditionCheckpoint,
+  getExpeditionCondition,
+  getExpeditionGuardian,
+  getExpeditionPaths,
+  getExpeditionStep,
+  type ExpeditionPath,
+  type PlayerState,
+  type SecretRealmConfig,
+} from '@xianxia/shared';
+import { SealButton } from '../game/SealButton';
+import type { MapCommand, MapFeedback } from '../../stores/gameStore';
+import './expedition.css';
+
+const MAX = MAP_CONFIG.explorationMax;
+/** 三段：外围、腹地、深处，以里程碑为界。 */
+const STAGES = MAP_CONFIG.milestones.map((end, i, all) => ({
+  name: ['外围', '腹地', '深处'][i],
+  start: i ? all[i - 1] : 0,
+  end,
+  gate: end === MAX ? '守关' : '精英',
+}));
+const pct = (bp: number) => Math.floor(bp / 100);
+/** 万分比转「几成」，如 5000 → 五成。 */
+const share = (bp: number) => `${['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][Math.round(bp / 1000)] ?? ''}成`;
+
+const PATHS: Record<ExpeditionPath, { glyph: string; name: string; risk: string; tone: 'fight' | 'peril' | 'calm' | 'luck'; yield: string }> = {
+  beastDen: { glyph: '兽', name: '妖兽巢', risk: '必战', tone: 'fight', yield: '妖骨 妖丹 兽肉' },
+  herbSlope: { glyph: '草', name: '灵草坡', risk: '偶遇伏', tone: 'calm', yield: '灵草 精魄' },
+  perilous: { glyph: '险', name: '险地', risk: '强敌', tone: 'peril', yield: '收获加倍' },
+  encounter: { glyph: '缘', name: '奇遇', risk: '无战', tone: 'luck', yield: '山中二选一' },
+  rest: { glyph: '憩', name: '歇脚处', risk: '无战', tone: 'calm', yield: `回复${share(MAP_CONFIG.expedition.restRecoverBp)}` },
+};
+
+/** 三段开荒进度：每段一格，宽度按步数，段末标出精英或守关。 */
+export function ExpeditionTrack({ player, realmId }: { player: PlayerState; realmId: SecretRealmConfig['id'] }) {
+  const progress = player.mapProgress.realms[realmId];
+  const done = progress.bossDefeated ? MAX : progress.exploration;
+  const current = STAGES.findIndex((s) => done < s.end || (s.end === MAX && !progress.bossDefeated));
+  return (
+    <div className="expedition-track" role="group" aria-label="三段开荒进度">
+      <ol>
+        {STAGES.map((stage, i) => {
+          const state = progress.bossDefeated || i < current ? 'done' : i === current ? 'current' : 'ahead';
+          const fill = Math.max(0, Math.min(1, (done - stage.start) / (stage.end - stage.start)));
+          return (
+            <li key={stage.name} className={`is-${state}`} style={{ flexGrow: stage.end - stage.start }}>
+              <span className="expedition-track-bar" aria-hidden="true">
+                <span style={{ width: `${(state === 'done' ? 1 : fill) * 100}%` }} />
+              </span>
+              <span className="expedition-track-gate" aria-hidden="true"><span>{stage.gate === '守关' ? '首' : '精'}</span></span>
+              <span className="expedition-track-label">
+                {stage.name}
+                <small>{state === 'done' ? '已破' : `${Math.max(0, done - stage.start)}/${stage.end - stage.start}`}</small>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <span className="sr-only">{`开荒 ${done} / ${MAX}`}</span>
+    </div>
+  );
+}
+
+function Meter({ label, bp, tone }: { label: string; bp: number; tone: 'blood' | 'qi' }) {
+  return (
+    <div className={`expedition-meter is-${tone}${bp < MAP_CONFIG.expedition.restBelowBp ? ' is-low' : ''}`}>
+      <span>{label}</span>
+      <span className="expedition-meter-track" role="progressbar" aria-label={label}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct(bp)}>
+        <span style={{ width: `${bp / 100}%` }} />
+      </span>
+      <strong>{pct(bp)}%</strong>
+    </div>
+  );
+}
+
+/** 开荒行动：状态、三选一路口或段末战、回城调息。 */
+export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAction }: {
+  player: PlayerState;
+  realmId: SecretRealmConfig['id'];
+  /** 精力、次数不足或奇遇待决时禁用前进。 */
+  disabled: boolean;
+  /** 回城不耗精力，只受进行中的请求限制。 */
+  busy: boolean;
+  cost: number;
+  onAction: (command: MapCommand) => Promise<MapFeedback>;
+}) {
+  const step = getExpeditionStep(player, realmId);
+  if (!step) return null;
+  const paths = getExpeditionPaths(player, realmId),
+    guardian = getExpeditionGuardian(player, realmId),
+    condition = getExpeditionCondition(player, realmId),
+    exploration = player.mapProgress.realms[realmId].exploration,
+    checkpoint = getExpeditionCheckpoint(exploration),
+    stage = STAGES.find((s) => step.step <= s.end) ?? STAGES[STAGES.length - 1],
+    worn = condition.healthBp < MAP_CONFIG.expedition.restBelowBp;
+  return (
+    <section className="expedition" aria-label="开荒">
+      <header className="expedition-status">
+        <p>
+          <strong>第 {step.step} 步</strong>
+          <span>{stage.name} · {guardian ? (guardian.kind === 'boss' ? '守关处' : '段末') : `距${stage.gate} ${stage.end - step.step} 步`}</span>
+        </p>
+        <Meter label="气血" bp={condition.healthBp} tone="blood" />
+        <Meter label="灵力" bp={condition.spiritBp} tone="qi" />
+      </header>
+      {paths ? (
+        <div className="expedition-paths" role="group" aria-label="择路">
+          {paths.map((path, index) => {
+            const meta = PATHS[path];
+            return (
+              <button
+                key={`${path}-${index}`}
+                type="button"
+                className={`expedition-path is-${meta.tone}`}
+                disabled={disabled}
+                aria-label={`选择${meta.name}`}
+                onClick={() => onAction({ type: 'explore', realmId, path: index })}
+              >
+                <span className="expedition-path-glyph" aria-hidden="true">{meta.glyph}</span>
+                <span className="expedition-path-name">{meta.name}</span>
+                <span className="expedition-path-risk">{meta.risk}</span>
+                <span className="expedition-path-yield">{meta.yield}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : guardian && (
+        <div className={`expedition-gate is-${guardian.kind}`}>
+          <span className="expedition-gate-seal" aria-hidden="true">{guardian.kind === 'boss' ? '首' : '精'}</span>
+          <div>
+            <strong>{guardian.kind === 'boss' ? `守关 · ${guardian.leader.name}` : `段末精英 · ${guardian.leader.name}`}</strong>
+            <p>
+              {guardian.kind === 'boss'
+                ? '携两名随从镇守此地，胜则开路，可一键历练。'
+                : `领一名随从拦路，胜则进入${STAGES[STAGES.indexOf(stage) + 1]?.name ?? '下一段'}，气血灵力回满。`}
+            </p>
+            {worn && <p className="expedition-gate-warn">气血不足{share(MAP_CONFIG.expedition.restBelowBp)}，可先回城调息。</p>}
+          </div>
+          <SealButton
+            variant="gold"
+            disabled={disabled}
+            onClick={() => onAction({ type: 'explore', realmId })}
+          >
+            {guardian.kind === 'boss' ? '挑战守关 Boss' : '迎战段末精英'} · {cost} 精力
+          </SealButton>
+        </div>
+      )}
+      {exploration > checkpoint && (
+        <div className="expedition-retreat">
+          <SealButton variant="ink" disabled={busy} onClick={() => onAction({ type: 'retreat', realmId })}>
+            回城调息
+          </SealButton>
+          <small>退回第 {checkpoint} 步，状态回满，不耗精力</small>
+        </div>
+      )}
+    </section>
+  );
+}
