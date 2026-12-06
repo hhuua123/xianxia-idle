@@ -1,9 +1,10 @@
+import { ExpeditionModal } from '../components/map/ExpeditionModal';
 import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
 import { ScrollAtlas } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
 import { SweepLootModal, type SweepLoot } from '../components/map/SweepLootModal';
-import { EncounterBody, ExpeditionActions, ExpeditionTrack } from '../components/map/ExpeditionPanel';
+import { EncounterBody, ExpeditionTrack } from '../components/map/ExpeditionPanel';
 import './atlas.css';
 import { PetHuntLink } from '../components/pet/PetEntryLinks';
 import { formatGameNumber } from '../utils/formatNumber';
@@ -98,6 +99,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     [notice, setNotice] = useState<React.ReactNode>(''),
     [sweepLoot, setSweepLoot] = useState<SweepLoot | null>(null),
     [preview, setPreview] = useState(''),
+    [expeditionId, setExpeditionId] = useState<string | null>(null),
     [shopOpen, setShopOpen] = useState(false),
     [appeaseOpen, setAppeaseOpen] = useState(false),
     [encounterOpen, setEncounterOpen] = useState(!!pending),
@@ -335,6 +337,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                     hasNext={!!next}
                     pending={!!pending}
                     onTravel={travel}
+                    onExpedition={() => { setNotice(''); setExpeditionId(cfg.id); }}
                     onAction={run}
                   />
                 ) : sect ? (
@@ -574,6 +577,11 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <ScrollModal open={!!preview} title="川国传闻" onClose={() => setPreview('')}>
           <p className="mud-flavor">{preview}</p>
         </ScrollModal>
+        <ExpeditionModal
+          cfg={expeditionId ? getSecretRealmConfig(expeditionId) ?? null : null}
+          player={player} onClose={() => setExpeditionId(null)} onAction={run}
+          notice={notice} onEncounter={() => setEncounterOpen(true)}
+        />
         <ScrollModal
           open={encounterOpen && !!encounter}
           title={encounter?.title ?? '秘境奇遇'}
@@ -610,6 +618,7 @@ function ItineraryRealm({
   hasNext,
   onAction,
   onTravel,
+  onExpedition,
 }: {
   cfg: SecretRealmConfig;
   player: PlayerState;
@@ -620,6 +629,7 @@ function ItineraryRealm({
   hasNext: boolean;
   onAction: (command: MapCommand) => Promise<MapFeedback>;
   onTravel: (id: string) => void;
+  onExpedition: () => void;
 }) {
   const { id } = cfg;
   const progress = player.mapProgress.realms[id];
@@ -751,14 +761,9 @@ function ItineraryRealm({
           <>
             {remaining === 0 && <p className="sect-intro">今日在此的历练次数已用尽。</p>}
             {step && (
-              <ExpeditionActions
-                player={player}
-                realmId={id}
-                disabled={pending || availableRuns < 1}
-                busy={pending}
-                cost={cost}
-                onAction={onAction}
-              />
+              <SealButton variant="jade" onClick={onExpedition}>
+                {progress.exploration > 0 ? '继续山中历练' : '进入山中历练'}
+              </SealButton>
             )}
             {cleared && (
               <div className="map-action-row">

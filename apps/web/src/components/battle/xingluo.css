@@ -291,3 +291,120 @@
 .xl-legend,.xl-round{flex:none}
 @container xlscene (max-width:420px){.xl-place{display:none}.xl-head h2{font-size:21px}}
 @container xlscene (max-width:360px){.xl-legend{display:none}.xl-head h2{font-size:20px;white-space:nowrap}}
+
+/* 战斗弹窗固定在一屏内；战场使用剩余高度，完整记录在场内展开。 */
+.scroll-modal.battle-modal {
+  height: min(900px, calc(100dvh - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: hidden;
+}
+.battle-modal[open] { display: flex; flex-direction: column; }
+.battle-modal > .scroll-rod { flex: 0 0 10px; }
+.scroll-modal.battle-modal .scroll-modal-page {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  padding: 10px 14px; overflow: hidden;
+}
+.scroll-modal.battle-modal .scroll-modal-title {
+  flex: none; font-size: 20px; line-height: 1.3; margin: 0 0 8px;
+}
+.battle-modal .scroll-modal-title::after { display: none; }
+.battle-modal .battle-report,
+.battle-modal .xl-wrap {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+}
+.battle-modal .xl-wrap { position: relative; gap: 4px; }
+.battle-modal .xl-stage { flex: 1; min-height: 0; height: auto; }
+.battle-modal .xl-fulllog { flex: none; }
+.battle-modal .xl-fulllog summary { min-height: 30px; line-height: 22px; }
+.battle-modal .xl-fulllog[open] .battle-logs {
+  position: absolute; z-index: 25; inset: 46px 8px 32px;
+  height: auto; max-height: none; padding: 12px;
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 24px #09191a44;
+}
+.battle-modal .battle-settlement { flex: none; margin: 0; padding: 4px 0; }
+.battle-modal .battle-settlement h3 { font-size: 18px; line-height: 1.3; }
+.battle-modal .battle-settlement p { margin-top: 2px; font-size: 12px; line-height: 1.4; }
+.battle-modal .scroll-modal-page > .seal-button {
+  flex: none; min-height: 44px; margin-top: 6px; padding-block: 6px;
+}
+@media (max-width: 680px) {
+  .scroll-modal.battle-modal { height: 100dvh; max-height: 100dvh; }
+  .battle-modal > .scroll-rod { flex-basis: 5px; height: 5px; }
+  .scroll-modal.battle-modal .scroll-modal-page {
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+  }
+  .scroll-modal.battle-modal .scroll-modal-title { font-size: 17px; margin-bottom: 5px; }
+  .battle-modal .xl-sector[data-count="1"] { --face: clamp(42px, min(25cqw, 38cqh), 88px); }
+  .battle-modal .xl-sector[data-count="2"] { --face: clamp(36px, min(20cqw, 32cqh), 70px); }
+  .battle-modal .xl-sector[data-count="3"],
+  .battle-modal .xl-sector[data-count="4"],
+  .battle-modal .xl-sector[data-count="5"] { --face: clamp(28px, min(13cqw, 22cqh), 50px); }
+  .battle-modal .xl-unitname { font-size: 11px; }
+  .battle-modal .xl-actions button { min-height: 34px; }
+  .battle-modal .battle-settlement h3 { font-size: 16px; }
+}
+.battle-modal > .scroll-rod::before,
+.battle-modal > .scroll-rod::after { top: 0; bottom: 0; }
+
+/* 桌面：左侧实景斗法，右侧独立滚动的实时战报。 */
+@media (min-width: 1024px) {
+  .scroll-modal.battle-modal { width: min(1540px, calc(100vw - 32px)); }
+  .battle-modal .xl-wrap.xl-log-docked {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 27vw, 370px);
+    grid-template-rows: minmax(0, 1fr); gap: 14px;
+  }
+  .battle-modal .xl-log-docked .xl-stage { height: 100%; }
+  .battle-modal .xl-log-docked .xl-fulllog {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    border: 1px solid var(--border-subtle); padding: 0 14px;
+    background: var(--bg-card);
+  }
+  .battle-modal .xl-log-docked .xl-fulllog::details-content {
+    display: flex; flex: 1; min-height: 0;
+  }
+  .battle-modal .xl-log-docked .xl-fulllog summary {
+    flex: none; list-style: none; cursor: default; padding: 14px 0;
+    font: 600 16px/1.5 var(--font-scroll); color: var(--accent-jade);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .battle-modal .xl-log-docked summary::-webkit-details-marker { display: none; }
+  .battle-modal .xl-log-docked .xl-fulllog[open] .battle-logs {
+    position: static; flex: 1; min-height: 0; height: 100%; max-height: none;
+    padding: 6px 0; border: 0; box-shadow: none; scrollbar-width: thin;
+  }
+  .battle-modal .xl-log-docked .battle-log { font-size: 13px; line-height: 1.8; }
+  .battle-modal .xl-log-docked .xl-controls { --hud: 76px; }
+  .battle-modal .xl-log-docked .xl-stage { --hud: 76px; }
+  .battle-modal .xl-log-docked .xl-controls {
+    display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 6px;
+  }
+  .battle-modal .xl-log-docked .xl-actions { justify-content: flex-end; }
+}
+
+/* 地点只保留顶栏一处，收势归入战报侧栏。 */
+.battle-modal .scroll-modal-page { position: relative; }
+.scroll-modal.battle-modal .scroll-modal-title { padding: 4px 48px 8px; }
+.battle-modal .scroll-modal-close {
+  position: absolute; z-index: 30; right: 12px; top: 4px;
+  width: 44px; height: 44px; border: 1px solid var(--border-subtle);
+  border-radius: 50%; background: var(--bg-card); color: var(--accent-jade);
+  font: 30px/1 sans-serif; cursor: pointer;
+}
+.battle-modal .scroll-modal-close:hover { background: var(--accent-jade); color: #fff; }
+.battle-modal .xl-head { display: none; }
+.xl-log-panel { min-height: 0; }
+.battle-modal .xl-log-panel { flex: none; }
+.battle-modal .xl-log-panel .battle-settlement {
+  margin: 0; padding: 10px 0; text-align: left; border-top: 1px solid var(--border-subtle);
+}
+@media (min-width: 1024px) {
+  .battle-modal .xl-log-docked .xl-log-panel {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    padding: 0 14px; border: 1px solid var(--border-subtle); background: var(--bg-card);
+  }
+  .battle-modal .xl-log-docked .xl-fulllog { flex: 1; padding: 0; border: 0; }
+  .battle-modal .xl-log-docked .battle-settlement { flex: none; }
+}
+.battle-modal .xl-fulllog summary { position: relative; z-index: 26; background: var(--bg-card); }

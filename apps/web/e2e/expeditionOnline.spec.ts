@@ -15,6 +15,7 @@ test('E5 在线守关：真实HTTP权威战报、扣精力、宝箱以及刷新�
   await navigateTo(page, '大地图');
   await inspectAtlasNode(page, '青石林');
   await page.getByRole('button', { name: '前往此处', exact: true }).click();
+  await page.getByRole('button', { name: '继续山中历练', exact: true }).click();
   // 旅行是允许排队的确定性动作；守关提交时与它一起权威重放。
   const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));
   const before = await read();
@@ -36,8 +37,9 @@ test('E5 在线守关：真实HTTP权威战报、扣精力、宝箱以及刷新�
   expect(won.pendingActions).toEqual([]);
   expect(won.state.stamina.current).toBe(before.state.stamina.current - 1);
   expect(won.state.mapProgress.realms.qingshilin.bossDefeated).toBe(true);
-  await page.getByRole('button', { name: '领取100%宝箱', exact: true }).click();
-  await expect(page.getByRole('button', { name: '领取100%宝箱', exact: true })).toBeDisabled();
+  await page.locator('.expedition-dialog').getByRole('button', { name: '领取100%宝箱', exact: true }).click();
+  await expect(page.locator('.expedition-dialog').getByRole('button', { name: '领取100%宝箱', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '返回山河舆图' }).click();
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
   const claimed = await read();
   await page.screenshot({ path: '/private/tmp/expedition-e5/online-clear-1280.png', fullPage: true });

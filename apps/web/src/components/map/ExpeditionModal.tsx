@@ -1,0 +1,125 @@
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  MAP_CONFIG, getExpeditionCheckpoint, getExpeditionCondition, getExpeditionGuardian,
+  getExpeditionPaths, getExpeditionStep, getRemainingRealmRuns, isExpeditionChainDue,
+  type ExpeditionPath, type PlayerState, type SecretRealmConfig,
+} from '@xianxia/shared';
+import { ScrollModal, SealButton } from '../game';
+import { ExpeditionTrack, Meter } from './ExpeditionPanel';
+import { syncClient } from '../../services/syncClient';
+import type { MapCommand, MapFeedback } from '../../stores/gameStore';
+import './expedition-modal.css';
+
+const PATH: Record<ExpeditionPath, { name: string; risk: string; reward: string; glyph: string }> = {
+  beastDen: { name: '妖兽巢', risk: '必战', reward: '妖骨 · 妖丹 · 兽肉', glyph: '兽' },
+  herbSlope: { name: '灵草坡', risk: '偶遇伏', reward: '灵草 · 精魄', glyph: '草' },
+  perilous: { name: '险地', risk: '强敌', reward: '收获加倍', glyph: '险' },
+  encounter: { name: '奇遇', risk: '山中机缘', reward: '一念抉择，或有所得', glyph: '缘' },
+  rest: { name: '歇脚处', risk: '调息', reward: `回复气血与灵力 ${MAP_CONFIG.expedition.restRecoverBp / 100}%`, glyph: '憩' },
+};
+const STAGE = ['外围', '腹地', '深处'];
+
+/** 展示与操作只消费共享引擎；关窗不会撤退或推进任何一步。 */
+export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEncounter }: {
+  cfg: SecretRealmConfig | null;
+  player: PlayerState;
+  onClose: () => void;
+  onAction: (command: MapCommand) => Promise<MapFeedback>;
+  notice: ReactNode;
+  onEncounter: () => void;
+}) {
+  const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const [working, setWorking] = useState(false);
+  const inFlight = useRef(false);
+  if (!cfg) return null;
+  const id = cfg.id, progress = player.mapProgress.realms[id];
+  const step = getExpeditionStep(player, id), paths = getExpeditionPaths(player, id);
+  const guardian = getExpeditionGuardian(player, id), condition = getExpeditionCondition(player, id);
+  const stageIndex = step ? MAP_CONFIG.milestones.findIndex(end => step.step <= end) : 2;
+  const checkpoint = getExpeditionCheckpoint(progress.exploration);
+  const remaining = getRemainingRealmRuns(player, id);
+  const pending = !!player.mapProgress.pendingSecretEncounter;
+  const busy = working || sync.busy;
+  const insufficient = player.stamina.current + player.stamina.reserve < MAP_CONFIG.exploreCost;
+  const canAct = !busy && !pending && remaining > 0 && !insufficient;
+  const chainDue = !!step && isExpeditionChainDue(player, id, step.step);
+  const act = async (command: MapCommand) => {
+    if (inFlight.current) return;
+    inFlight.current = true; setWorking(true);
+    try { await onAction(command); }
+    finally { inFlight.current = false; setWorking(false); }
+  };
+  const reason = busy ? '行迹正在记入云籍…' : pending ? '机缘未决，且先作出抉择。'
+    : remaining === 0 ? '今日历练已满，明日再续山行。' : insufficient ? '精力不足，暂且收束行迹。' : '';
+  return (
+    <ScrollModal open title={`${cfg.name} · 山中历练`} onClose={onClose} className="expedition-dialog" focusTitle>
+      <div className="journey-scene" aria-hidden="true" />
+      <div className="journey-frame" aria-hidden="true" />
+      <button className="journey-close" aria-label="收起历练" title="关闭弹窗，保留历练进度" onClick={onClose}>×</button>
+      <header className="journey-header">
+        <div className="journey-brand">
+          <span className="journey-eyebrow">行山问道 · 择路寻缘</span>
+          <div className="journey-meters">
+            <Meter label="气血" bp={condition.healthBp} tone="blood" />
+            <Meter label="灵力" bp={condition.spiritBp} tone="qi" />
+          </div>
+        </div>
+        <div className="journey-route">
+          <h3>{cfg.name}<span>{step ? `第 ${step.step} 步 · ${STAGE[stageIndex]}` : '山路已通'}</span>
+            {step && <small>{guardian ? '关隘当前' : `距${stageIndex === 2 ? '守关' : '精英'} ${MAP_CONFIG.milestones[stageIndex] - step.step} 步`}</small>}
+          </h3>
+          <ExpeditionTrack player={player} realmId={id} />
+          <div className="journey-milestones">{MAP_CONFIG.milestones.map((m, i) => {
+            const claimed = progress.claimedMilestones.includes(m);
+            return <button key={m} disabled={busy || claimed || progress.exploration < m || (i === 2 && !progress.bossDefeated)}
+              aria-label={`领取${m / MAP_CONFIG.explorationMax * 100}%宝箱`}
+              onClick={() => act({ type: 'chest', realmId: id, milestone: m })}>
+              {m} {i === 2 ? '守关' : '精英'}<span>{claimed ? '已领' : progress.exploration >= m && (i !== 2 || progress.bossDefeated) ? '领宝箱' : '宝箱'}</span>
+            </button>;
+          })}</div>
+        </div>
+      </header>
+      <section className="journey-play" aria-label="开荒">
+        {paths ? <div className="journey-choices" role="group" aria-label="择路">
+          {paths.map((path, index) => {
+            const meta = PATH[path], continuation = path === 'encounter' && chainDue;
+            return <button className={`journey-choice is-${path}`} key={`${path}-${index}`}
+              aria-label={`选择${continuation ? '奇遇·续' : meta.name}`} disabled={!canAct}
+              onClick={() => act({ type: 'explore', realmId: id, path: index })}>
+              <span className="journey-choice-art" aria-hidden="true" />
+              <strong>{continuation ? '奇遇·续' : meta.name}</strong>
+              <span className="journey-choice-risk">{meta.risk}</span>
+              <span className="journey-choice-yield">{continuation ? '故缘再逢，续上一程' : meta.reward}</span>
+              <span className="journey-choice-cta">{path === 'rest' ? '在此调息' : path === 'encounter' ? '探此机缘' : '择此路'} <i aria-hidden="true">›</i></span>
+            </button>;
+          })}
+        </div> : <div className="journey-gate">
+          <span className="journey-gate-seal">{progress.bossDefeated ? '通' : guardian?.kind === 'boss' ? '首' : '精'}</span>
+          <h3>{progress.bossDefeated ? '此间山路，已尽入眼底' : `${guardian?.kind === 'boss' ? '守关' : '段末精英'} · ${guardian?.leader.name}`}</h3>
+          <p>{progress.bossDefeated ? '三段已破，可返回舆图继续前行，或一键历练。' : '胜则开路，气血与灵力回满；败则退回本段起点。'}</p>
+          {!progress.bossDefeated && condition.healthBp < MAP_CONFIG.expedition.restBelowBp && <p className="journey-warning">气血未复，可先回城调息。</p>}
+          {guardian ? <SealButton variant="jade" disabled={!canAct} onClick={() => act({ type: 'explore', realmId: id })}>
+            {guardian.kind === 'boss' ? '挑战守关 Boss' : '迎战段末精英'} · {MAP_CONFIG.exploreCost} 精力
+          </SealButton> : <SealButton onClick={onClose}>返回山河舆图</SealButton>}
+        </div>}
+        <div className="journey-message" role="status">
+          {reason || (progress.bossDefeated ? '山路已通，前程再启。' : notice) || '山风穿林，前路自有机缘。'}
+          {pending && <SealButton onClick={onEncounter} disabled={busy}>继续机缘抉择</SealButton>}
+        </div>
+        <p className="journey-instruction">{step ? <>选择一条路径前进 <b>1</b> 步，消耗 <b>{MAP_CONFIG.exploreCost}</b> 精力</> : '三段关隘皆破，莫忘收取行囊中的宝箱。'}</p>
+      </section>
+      <footer className="journey-footer">
+        <div className="journey-resources">
+          <span><i className="journey-resource-icon is-stamina" aria-hidden="true" />精力 <b>{player.stamina.current}/{player.stamina.dailyMax}</b></span>
+          <span><i className="journey-resource-icon is-reserve" aria-hidden="true" />备用精力 <b>{player.stamina.reserve}</b></span>
+          <span><i className="journey-resource-icon is-daily" aria-hidden="true" />今日 <b>{MAP_CONFIG.dailyRunLimit - remaining}/{MAP_CONFIG.dailyRunLimit}</b></span>
+        </div>
+        {step && <div className="journey-return">
+          <SealButton variant="ink" disabled={busy || pending || progress.exploration === checkpoint}
+            onClick={() => act({ type: 'retreat', realmId: id })}>回城调息</SealButton>
+          <small>{progress.exploration === checkpoint ? '已在段首，气血与灵力充盈' : `退回第 ${checkpoint} 步，状态回满，不耗精力`}</small>
+        </div>}
+      </footer>
+    </ScrollModal>
+  );
+}

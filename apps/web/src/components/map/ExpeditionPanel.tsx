@@ -70,7 +70,7 @@ export function ExpeditionTrack({ player, realmId }: { player: PlayerState; real
   );
 }
 
-function Meter({ label, bp, tone }: { label: string; bp: number; tone: 'blood' | 'qi' }) {
+export function Meter({ label, bp, tone }: { label: string; bp: number; tone: 'blood' | 'qi' }) {
   return (
     <div className={`expedition-meter is-${tone}${bp < MAP_CONFIG.expedition.restBelowBp ? ' is-low' : ''}`}>
       <span>{label}</span>

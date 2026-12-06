@@ -1,4 +1,4 @@
-import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
+import { navigateTo, inspectAtlasNode as inspectMapNode } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState, ExpeditionPath } from '@xianxia/shared';
@@ -23,9 +23,17 @@ const {
 } = shared;
 const devSeed = { keyLow: 0x1a2b3c4d, keyHigh: 0x5e6f7081 };
 const button = (page: Page, name: string) =>
-  page.getByRole('button', { name, exact: true }).filter({ visible: true });
+  page.getByRole('button', { name, exact: true }).filter({ visible: true }).last();
 const main = (page: Page) =>
   page.getByRole('navigation', { name: '主导航' }).filter({ visible: true });
+async function openExpedition(page: Page) {
+  const entry = page.getByRole('button', { name: /^(进入|继续)山中历练$/ });
+  if (await entry.count()) await entry.click();
+}
+async function inspectAtlasNode(page: Page, name: string, locked = false) {
+  await inspectMapNode(page, name, locked);
+  await openExpedition(page);
+}
 async function saved(page: Page): Promise<PlayerState> {
   return page.evaluate(
     () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player,
@@ -83,6 +91,8 @@ async function closeBattle(page: Page) {
   await button(page, '跳过直达结算').click();
   await expect(page.locator('.battle-settlement')).toBeVisible();
   await button(page, '关闭').click();
+  const done = button(page, '返回山河舆图');
+  if (await done.count()) await done.click();
 }
 for (const width of [375, 1280]) {
   test(`舆图坐标、锁态、MUD相邻移动、坊市、赔罪、散修与跨日 ${width}px`, async ({
@@ -197,6 +207,7 @@ for (const width of [375, 1280]) {
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
     expect((await saved(page)).mapProgress.currentMapNodeId).toBe('tianchuan_city');
     await button(page, '前往此处').click();
+    await openExpedition(page);
     await button(page, '挑战守关 Boss · 1 精力').click();
     await expect(page.getByRole('dialog', { name: '守关 Boss' })).toBeVisible();
     await closeBattle(page);
@@ -257,6 +268,7 @@ for (const width of [375, 1280]) {
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
     await button(page, enc.choices[0].label).click();
     expect((await saved(page)).mapProgress.pendingSecretEncounter).toBeNull();
+    await openExpedition(page);
     // 第 15 步为段末精英，胜后解锁第一只宝箱。
     await expect(button(page, '领取30%宝箱')).toBeDisabled();
     await button(page, '迎战段末精英 · 1 精力').click();
@@ -458,10 +470,10 @@ for (const width of [375, 1280])
     await seed(page, p);
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
-    const track = page.getByRole('group', { name: '三段开荒进度' });
+    const track = page.locator('.expedition-dialog').getByRole('group', { name: '三段开荒进度' });
     await expect(track).toContainText('外围已破');
     await expect(track).toContainText('腹地7/15');
-    const panel = page.getByRole('region', { name: '开荒' });
+    const panel = page.locator('.expedition-dialog');
     await expect(panel).toContainText('第 23 步');
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '52');
     const cards = panel.getByRole('group', { name: '择路' }).getByRole('button');
@@ -473,7 +485,7 @@ for (const width of [375, 1280])
       await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await panel.scrollIntoViewIfNeeded();
-      await page.locator('.atlas-itinerary').screenshot({
+      await page.locator('.expedition-dialog').screenshot({
         path: `/private/tmp/claude-501/s/206394816381/scratchpad/e3-paths-${width}-${dark ? 'dark' : 'light'}.png`,
       });
     }
@@ -483,7 +495,7 @@ for (const width of [375, 1280])
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
     await button(page, '回城调息').click();
     expect((await saved(page)).mapProgress.realms.qingshilin).toMatchObject({ exploration: 15 });
-    await expect(button(page, '回城调息')).toHaveCount(0);
+    await expect(button(page, '回城调息')).toBeDisabled();
   });
 
 for (const width of [375, 1280])
@@ -497,19 +509,19 @@ for (const width of [375, 1280])
     await seed(page, p);
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
-    const panel = page.getByRole('region', { name: '开荒' });
+    const panel = page.locator('.expedition-dialog');
     await expect(panel).toContainText('段末精英 · 听砂散人');
     await expect(panel).toContainText('可先回城调息');
     for (const dark of [false, true]) {
       await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
       await panel.scrollIntoViewIfNeeded();
-      await page.locator('.atlas-itinerary').screenshot({
+      await page.locator('.expedition-dialog').screenshot({
         path: `/private/tmp/claude-501/s/206394816381/scratchpad/e3-gate-${width}-${dark ? 'dark' : 'light'}.png`,
       });
     }
     await button(page, '迎战段末精英 · 1 精力').click();
     await closeBattle(page);
-    await expect(page.getByRole('group', { name: '三段开荒进度' })).toContainText('腹地已破');
+    await expect(page.locator('.expedition-dialog').getByRole('group', { name: '三段开荒进度' })).toContainText('腹地已破');
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
   });
 
@@ -614,3 +626,24 @@ for (const width of [375, 1280]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('山中历练独立弹窗：Escape 与关闭只收起界面，不消耗精力或撤退', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const p = ready();
+  p.mapProgress.currentMapNodeId = 'qingshilin';
+  p.mapProgress.realms.qingshilin.exploration = 3;
+  await seed(page, p);
+  await openMap(page);
+  await inspectAtlasNode(page, '青石林');
+  const before = await saved(page);
+  await expect(page.locator('.expedition-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.expedition-dialog')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: '地图子页' })).toBeVisible();
+  await openExpedition(page);
+  await button(page, '收起历练').click();
+  const after = await saved(page);
+  expect(after.mapProgress).toEqual(before.mapProgress);
+  expect(after.stamina).toEqual(before.stamina);
+  await expect(page.getByRole('group', { name: '择路' })).toHaveCount(0);
+});

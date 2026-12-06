@@ -9,6 +9,7 @@ export interface ScrollModalProps {
   onClose: () => void;
   className?: string;
   closeLabel?: string;
+  closePosition?: 'bottom' | 'top-right';
   focusTitle?: boolean;
   titleClassName?: string;
   titleAdornment?: ReactNode;
@@ -23,6 +24,7 @@ export function ScrollModal({
   onClose,
   className = '',
   closeLabel = '关闭',
+  closePosition = 'bottom',
   focusTitle = false,
   titleClassName = '',
   titleAdornment,
@@ -68,10 +70,11 @@ export function ScrollModal({
         >
           {titleContent ?? title}{titleAdornment}
         </h2>
+        {closePosition === 'top-right' && <button type="button" className="scroll-modal-close" aria-label={closeLabel} onClick={onClose}>×</button>}
         {open && children}
-        <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">
+        {closePosition === 'bottom' && <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">
           {closeLabel}
-        </SealButton>
+        </SealButton>}
       </div>
       <div className="scroll-rod rod-bottom" aria-hidden="true" />
     </dialog>,

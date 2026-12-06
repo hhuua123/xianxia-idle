@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SKILL_CONFIG, type BattleResult, type BattleSide } from '@xianxia/shared';
 import { exactAttribute, formatAttribute } from '../game/AttributeNumber';
 import { BattleLogText } from '../game/BattleLogText';
@@ -21,6 +21,9 @@ export interface XingluoBattleProps {
   onDone?: () => void;
   /** 展示战报全文折叠区。 */
   showFullLog?: boolean;
+  /** 宽屏弹窗将完整战报固定在战场右侧。 */
+  dockLog?: boolean;
+  logFooter?: ReactNode;
   /** 外部要求直接收势（例如已在弹窗中重看同一战报），避免两处同时演出。 */
   ended?: boolean;
 }
@@ -72,7 +75,17 @@ function beatSummary(t: BattleTimeline, beat: BattleBeat | undefined) {
   return `${actor} · ${beat.skillName}${target && beat.strikes ? ` → ${target}` : ''}${result}`;
 }
 
-export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog = true, ended = false }: XingluoBattleProps) {
+export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog = true, dockLog = false, logFooter, ended = false }: XingluoBattleProps) {
+  const [wideLog, setWideLog] = useState(false);
+  const logRef = useRef<HTMLDivElement>(null);
+  const followLogRef = useRef(true);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const update = () => setWideLog(dockLog && query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, [dockLog]);
   const timeline = useMemo(() => buildTimeline(report), [report]);
   const rate = useBattleRate();
   const { reduced } = useBattleMotion();
@@ -156,6 +169,11 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
     return () => observer.disconnect();
   }, [beat, timeline, state.applied]);
 
+  useLayoutEffect(() => {
+    const el = logRef.current;
+    if (wideLog && el && followLogRef.current) el.scrollTop = el.scrollHeight;
+  }, [wideLog, state.applied]);
+
   const frame = timeline.frames[state.applied] ?? {};
   const settledBeat = state.settled >= 0 ? timeline.beats[state.settled] : undefined;
   const summary = beatSummary(timeline, settledBeat);
@@ -196,7 +214,7 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
   const winner = timeline.winnerSide;
 
   return (
-    <div className="xl-wrap">
+    <div className={`xl-wrap${wideLog ? ' xl-log-docked' : ''}`}>
       <div ref={stageRef} className={`xl-stage${flying ? ' xl-fx-on' : ''}`} data-reduced={reduced || undefined}>
         <section className="xl-scene" aria-label={`${scene.name}战斗演出`}>
           <header className="xl-head">
@@ -313,9 +331,14 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
         <span className="sr-only" aria-live="polite">{announce}</span>
       </div>
       {showFullLog && (
-        <details className="xl-fulllog">
-          <summary>战报全文（已演至第 {round} 回合）</summary>
-          <div className="battle-logs" role="log" aria-label="逐回合战报">
+        <div className="xl-log-panel">
+        <details className="xl-fulllog" open={wideLog || undefined}>
+          <summary onClick={(event) => { if (wideLog) event.preventDefault(); }}>战报全文（已演至第 {round} 回合）</summary>
+          <div ref={logRef} className="battle-logs" role="log" aria-label="逐回合战报"
+            onScroll={(event) => {
+              const el = event.currentTarget;
+              followLogRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
+            }}>
             {timeline.logs.slice(0, state.applied + 1).map((log, i) => (
               <p key={i} className={`battle-log log-${log.kind}`}>
                 <span className="battle-log-round">{log.round.toString().padStart(2, '0')}</span>
@@ -324,6 +347,8 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
             ))}
           </div>
         </details>
+        {logFooter}
+        </div>
       )}
     </div>
   );

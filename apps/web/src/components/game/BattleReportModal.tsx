@@ -21,15 +21,14 @@ function BattlePlayback({
   const lost = report.winnerSide ? report.winnerSide === 'enemy' : report.winner !== null && report.winner !== ally;
   return (
     <div className="battle-report">
-      <XingluoBattle report={report} scene={view} onDone={onDone} />
-      {done && (
+      <XingluoBattle dockLog report={report} scene={view} onDone={onDone} logFooter={done && (
         <div className="battle-settlement" role="status">
           <h3>{won ? '胜出 · 收势' : lost ? '惜败 · 再整招式' : '平局 · 收势'}</h3>
           <p>
             共 {report.totalRounds} 回合 · 上限 {SKILL_CONFIG.battle.maxRounds} 回合{settlementNote ? ` · ${settlementNote}` : ''}
           </p>
         </div>
-      )}
+      )} />
     </div>
   );
 }
@@ -48,8 +47,9 @@ export function BattleReportModal({
   /** 战斗场景：决定战场名、阵营称谓与背景。 */
   scene?: BattleSceneRef;
 }) {
+  const view = resolveBattleScene(scene);
   return (
-    <ScrollModal open={report !== null} title={title} onClose={onClose} className="battle-modal">
+    <ScrollModal closePosition="top-right" titleContent={`${view.name} · ${view.subtitle}`} open={report !== null} title={title} onClose={onClose} className="battle-modal">
       {report && <BattlePlayback key={report.logs.length + ':' + report.totalRounds} report={report} settlementNote={settlementNote} scene={scene} />}
     </ScrollModal>
   );
