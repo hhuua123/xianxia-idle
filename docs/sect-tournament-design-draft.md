@@ -71,7 +71,9 @@
 | 玩家参与 | 现有战斗引擎完整结算。`BattleSeed` 由权威种子按"轮次 + 签位"派生，玩家用开赛时的属性快照出战 |
 | NPC 之间 | 快速判定：A 胜率 = `P_A^k / (P_A^k + P_B^k)`；`keyedUniform(权威种子, 对局编号) < 胜率` 则 A 胜 |
 
-- `P` 取名册战斗档案中的综合战力 `power`（与玩家同口径）。
+- `P` 取名册战斗档案中的综合战力 `power`（与玩家同口径，`getCombatPower`）。
+- 玩家对局若回合用尽仍未分胜负，按剩余气血比例判定；比例持平判玩家负（挑战者须击败对手）。
+- 权威种子按用途分段派生随机数（参赛名单、签位、NPC 判定、玩家战斗种子），互不干扰。
 - `k` 先取 4：战力高 20% 时胜率约 67%，高 50% 时约 84%。具体数值留待试玩后调整。
 - **爆冷**：战力低者获胜，且双方战力相差 15% 以上。只用于界面"本轮看点"展示，不影响结算。
 
@@ -88,7 +90,7 @@
 
 同一轮被淘汰的选手，依次按以下规则排序：
 
-1. 击败自己的对手最终名次越高，排名越靠前（"败于强者"）；
+1. 击败自己的对手最终名次越高，排名越靠前（"败于强者"）。单败赛制下同轮负者的击败者互不相同，所以实际上这一条就能排定全部名次，后两条只作兜底；
 2. 开赛战力越高，排名越靠前；
 3. 签位号越小，排名越靠前。
 
@@ -122,16 +124,19 @@
 ### 3.2 存档字段（草案）
 
 ```ts
+// 实现：packages/shared/engine/sectTournament.ts（T1 已完成）
 interface TournamentRecord {
   version: 1;
   scope: 'sect' | 'chuanguo';
   track: 'qi' | 'foundation' | 'jindan';
+  sectId: SectId;                  // 报名时所在宗门
   dayKey: number;
   seed: [number, number];          // 服务端权威种子
   entrants: string[];              // 签位顺序；玩家记为 'player'，其余为名册 npcId
   playerUnit: CombatUnit;          // 开赛快照，用于回放玩家对局
-  winners: number[];               // 每场胜者签位，按轮次与签位顺序展开（含季军赛）
-  ranking: string[];               // 总排名（全部参赛者）
+  powers: number[];                // 开赛战力，与 entrants 同序（排名与爆冷展示用）
+  winners: number[];               // 每场胜者签位：主赛按轮次、轮内按签位展开，最后一场为决赛；末尾追加季军赛
+  ranking: number[];               // 总排名（签位号，下标 0 为第 1 名）
   playerRank: number;
   qualifiesChuanguo?: boolean;     // 仅内部大比：玩家是否进入前 8
 }

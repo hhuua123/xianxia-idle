@@ -145,6 +145,11 @@ function pickGongfa(npc: RosterNpc, cfg: NpcCombatConfig): NpcGongfaSlot[] {
 
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
+/** 综合战力：skills.json statMeta 加权求和取整；玩家与 NPC 同口径。 */
+export function getCombatPower(stats: Readonly<CombatStats>): number {
+  return Math.round(SKILL_CONFIG.statMeta.reduce((sum, meta) => sum + stats[meta.id] * meta.weight, 0));
+}
+
 export function computeNpcCombatProfile(
   npc: RosterNpc,
   options: { config?: NpcCombatConfig; roster?: NpcRosterConfig } = {},
@@ -184,7 +189,7 @@ export function computeNpcCombatProfile(
     if (PROBABILITY_STATS.has(id)) value = Math.min(100, value);
     stats[id] = round6(value);
   }
-  const power = Math.round(SKILL_CONFIG.statMeta.reduce((sum, meta) => sum + stats[meta.id] * meta.weight, 0));
+  const power = getCombatPower(stats);
   return deepFreeze({ npcId: npc.id, stats, power, talentBp, gongfa });
 }
 

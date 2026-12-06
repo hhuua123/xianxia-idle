@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "note": "宗门大比（设计稿 docs/sect-tournament-design-draft.md）。judgeExponent 为快速判定的战力指数 k；upsetGapBp 为爆冷展示阈值（高战力 ≥ 低战力 × (1 + 阈值)）；只影响展示，不影响结算。",
+  "judgeExponent": 4,
+  "upsetGapBp": 1500,
+  "upsetLimitPerRound": 3,
+  "chuanguoQualifyRank": 8,
+  "scopes": {
+    "sect": { "name": "宗门大比", "tracks": { "qi": 64, "foundation": 64 } },
+    "chuanguo": { "name": "川国大比", "tracks": { "qi": 64, "foundation": 64, "jindan": 32 }, "homeSeats": 8 }
+  },
+  "rewardBands": [
+    { "id": "top10", "name": "前十", "maxRank": 10 },
+    { "id": "top16", "name": "十六强", "maxRank": 16 },
+    { "id": "top32", "name": "三十二强", "maxRank": 32 },
+    { "id": "participant", "name": "参与", "maxRank": 64 }
+  ]
+}
