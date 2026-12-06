@@ -142,10 +142,11 @@ describe('战斗场景', () => {
     expect(scene.label('enemy', '青矶石兽', 3)).toBe('青矶石兽一伙');
     expect(scene.label('ally', '无名散修', 1)).toBe('无名散修');
     expect(scene.background).toBe('/assets/battle/scenes/map_qingshilin.webp');
-    // 30 个场景均已交付正式背景；配置里 ready 为 false 的场景仍会回退统一夜景
-    expect(Object.values(sceneConfig.scenes).every((row) => row.ready)).toBe(true);
+    // 标为 ready 的场景必须已交付文件；待交付（ready 为 false）的场景回退统一夜景
     const sceneFiles = Object.keys(import.meta.glob('/public/assets/battle/scenes/*.webp'));
-    expect(Object.values(sceneConfig.scenes).filter((row) => !sceneFiles.includes(`/public/assets/battle/scenes/${row.file}`))).toEqual([]);
+    expect(Object.values(sceneConfig.scenes).filter((row) => row.ready && !sceneFiles.includes(`/public/assets/battle/scenes/${row.file}`))).toEqual([]);
+    expect(Object.entries(sceneConfig.scenes).filter(([, row]) => !row.ready).map(([id]) => id)).toEqual(['tournament.chuanguo']);
+    expect(resolveBattleScene({ id: 'tournament.chuanguo' }).background).toBe(sceneConfig.fallbackBackground);
     expect(resolveBattleScene({ id: 'forbidden.1' }).background).toBe('/assets/battle/scenes/forbidden_1.webp');
     expect(resolveBattleScene({ id: 'map.qingshilin', kind: 'hunt' }).subtitle).toBe('灵兽巡猎');
     expect(resolveBattleScene({ id: 'missing' }).id).toBe('generic');
