@@ -33,6 +33,10 @@ export interface SecretRealmProgress {
   bossDefeated: boolean;
   /** 三段开荒的段内磨损；进入新段、回城、战败后清除。 */
   condition?: ExpeditionCondition;
+  /** 本段已遇过的普通奇遇，同段不重复；换段时清除。 */
+  seenEncounters?: string[];
+  /** 奇遇链进度：step 为已接续的节数（0–3），closed 表示已了结、不再出现。 */
+  chain?: { step: number; closed?: true };
 }
 export interface SecretEncounterInstance {
   instanceId: number;

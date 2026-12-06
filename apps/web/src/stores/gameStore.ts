@@ -386,6 +386,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   empty_gear_slot: '装备槽为空',
   insufficient_qi: '灵气不足，请先静候聚灵',
   insufficient_currency: '灵石或宗门贡献不足',
+  insufficient_health: '气血不足以支付此代价',
   not_hostile: '当前无须化解仇恨',
   intimidation_realm_required: `需${SECT_RULE_LABELS.intimidationRealmName}及以上方可威慑`,
   item_locked: '物品已锁定，请先解锁',

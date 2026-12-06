@@ -24,6 +24,21 @@ export interface MapEnemy {
   stats: CombatStats;
   activeSkillIds: string[];
 }
+export interface SecretEncounterChoice {
+  label: string;
+  text: string;
+  reward: MapReward;
+  /** 代价型选项：扣当前气血（万分比，须留有余量）或灵石。 */
+  cost?: { healthBp?: number; spiritStones?: number };
+  /** 奇遇链节点：选此项则接续下一节，另一项则了结此链。 */
+  advance?: true;
+}
+export interface SecretEncounterConfig {
+  id: string;
+  title: string;
+  text: string;
+  choices: SecretEncounterChoice[];
+}
 export interface SecretRealmConfig {
   id: SecretRealmId;
   name: string;
@@ -44,12 +59,14 @@ export interface SecretRealmConfig {
   };
   ambushBonus: { spiritStones: number; reputation: number };
   bossReward: MapReward;
-  encounters: {
+  encounters: SecretEncounterConfig[];
+  /** 奇遇链：三节依次出现在外围、腹地、深处；走完给 reward。 */
+  chain: {
     id: string;
     title: string;
-    text: string;
-    choices: { label: string; text: string; reward: MapReward }[];
-  }[];
+    reward: MapReward;
+    nodes: SecretEncounterConfig[];
+  };
   chests: { milestone: number; reward: MapReward }[];
 }
 /** 三段开荒路口规则。itemBp 按材料族（物品 ID 去掉 `_品级` 后缀）缩放命中率，未列出按 10000。 */
@@ -374,18 +391,35 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       !d.equipment.itemIds.every((id) => getItemConfig(id)?.category === 'equipment')
     )
       fail('drops');
+    const cost = (ch: SecretEncounterChoice) =>
+      ch.cost === undefined ||
+      (Object.keys(ch.cost).length > 0 &&
+        Object.keys(ch.cost).every((k) => k === 'healthBp' || k === 'spiritStones') &&
+        (ch.cost.healthBp === undefined || (int(ch.cost.healthBp, 1) && ch.cost.healthBp <= 5000)) &&
+        (ch.cost.spiritStones === undefined || int(ch.cost.spiritStones, 1)));
+    const encounterOk = (e: SecretEncounterConfig, chainNode: boolean) =>
+      text(e.id) &&
+      text(e.title) &&
+      text(e.text) &&
+      e.choices?.length === 2 &&
+      e.choices.every((ch) => text(ch.label) && text(ch.text) && reward(ch.reward) && cost(ch)) &&
+      // 链节点恰有一项接续；普通奇遇不得接续。
+      e.choices.filter((ch) => ch.advance !== undefined).length === (chainNode ? 1 : 0) &&
+      e.choices.every((ch) => ch.advance === undefined || ch.advance === true);
+    const chain = r.chain;
+    const encounterIds = [...r.encounters.map((e) => e.id), ...(chain?.nodes ?? []).map((e) => e.id)];
     if (
       !Array.isArray(r.encounters) ||
-      !r.encounters.length ||
-      new Set(r.encounters.map((e) => e.id)).size !== r.encounters.length ||
-      !r.encounters.every(
-        (e) =>
-          text(e.id) &&
-          text(e.title) &&
-          text(e.text) &&
-          e.choices?.length === 2 &&
-          e.choices.every((ch) => text(ch.label) && text(ch.text) && reward(ch.reward)),
-      )
+      r.encounters.length < 4 ||
+      !r.encounters.every((e) => encounterOk(e, false)) ||
+      !chain ||
+      !text(chain.id) ||
+      !text(chain.title) ||
+      !reward(chain.reward) ||
+      !Array.isArray(chain.nodes) ||
+      chain.nodes.length !== 3 ||
+      !chain.nodes.every((e) => encounterOk(e, true)) ||
+      new Set(encounterIds).size !== encounterIds.length
     )
       fail('encounters');
     if (
@@ -430,6 +464,16 @@ export const SECRET_REALMS = MAP_CONFIG.realms;
 export const MAX_MAP_ACTION_NONCE = Math.floor(
   (0xffffffff - (MAP_CONFIG.randomStride - 1)) / MAP_CONFIG.randomStride,
 );
+/** 秘境奇遇（含奇遇链节点）；chainIndex 为链节序号，普通奇遇缺省。 */
+export function getSecretEncounter(realmId: string, encounterId: string):
+  { encounter: SecretEncounterConfig; chainIndex?: number } | undefined {
+  const cfg = getSecretRealmConfig(realmId);
+  if (!cfg) return undefined;
+  const plain = cfg.encounters.find((e) => e.id === encounterId);
+  if (plain) return { encounter: plain };
+  const chainIndex = cfg.chain.nodes.findIndex((e) => e.id === encounterId);
+  return chainIndex < 0 ? undefined : { encounter: cfg.chain.nodes[chainIndex], chainIndex };
+}
 export function getSecretRealmConfig(id: string) {
   return SECRET_REALMS.find((r) => r.id === id);
 }

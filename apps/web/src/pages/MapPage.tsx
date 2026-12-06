@@ -3,7 +3,7 @@ import { ScrollAtlas } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
 import { SweepLootModal, type SweepLoot } from '../components/map/SweepLootModal';
-import { ExpeditionActions, ExpeditionTrack } from '../components/map/ExpeditionPanel';
+import { EncounterBody, ExpeditionActions, ExpeditionTrack } from '../components/map/ExpeditionPanel';
 import './atlas.css';
 import { PetHuntLink } from '../components/pet/PetEntryLinks';
 import { formatGameNumber } from '../utils/formatNumber';
@@ -26,6 +26,7 @@ import {
   SECTS,
   SECT_CONFIG,
   getSecretRealmConfig,
+  getSecretEncounter,
   getMudRoomConfig,
   getDailyWanderer,
   getAlternateGongfa, getGongfaOfferQuote,
@@ -122,9 +123,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const nextStop = visible.find(({ id }) => !isRealmNodeCleared(player, id));
   const encounter =
     pending &&
-    getSecretRealmConfig(pending.realmId)?.encounters.find(
-      (e) => e.id === pending.encounterId,
-    );
+    getSecretEncounter(pending.realmId, pending.encounterId)?.encounter;
   const lastPlayer = useRef(player);
   useEffect(() => {
     const before = lastPlayer.current;
@@ -195,6 +194,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
             'jade',
           );
+        if (d.chain?.completed) floatText('奇遇链圆满 · 下一品装备入戒', 'gold');
         if (d.setback && d.kind !== 'retreat')
           floatText(`负伤 · 退回 ${d.setback.toExploration}/${MAP_CONFIG.explorationMax}`, 'cinnabar');
         if (d.battles.length) {
@@ -579,28 +579,9 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           title={encounter?.title ?? '秘境奇遇'}
           onClose={() => setEncounterOpen(false)}
         >
-          {encounter && (
-            <div className="space-y-4">
-              <p className="mud-flavor">{encounter.text}</p>
-              {notice && (
-                <p role="status" className="sect-notice">
-                  {notice}
-                </p>
-              )}
-              {encounter.choices.map((choice, i) => (
-                <SealButton
-                  key={choice.label}
-                  variant="jade"
-                  className="w-full"
-                  onClick={async () => {
-                    if ((await run({ type: 'choice', choiceIndex: i })).ok) setEncounterOpen(false);
-                  }}
-                >
-                  {choice.label}
-                </SealButton>
-              ))}
-            </div>
-          )}
+          <EncounterBody player={player} notice={notice} onChoose={async (i) => {
+            if ((await run({ type: 'choice', choiceIndex: i })).ok) setEncounterOpen(false);
+          }} />
         </ScrollModal>
         <SweepLootModal loot={sweepLoot} onClose={() => setSweepLoot(null)} />
         <BattleReportModal

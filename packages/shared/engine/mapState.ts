@@ -3,6 +3,7 @@ import { SECRET_REALM_IDS, MUD_ROOM_IDS } from '../types/map';
 import {
   getMapNodeConfig,
   getSecretRealmConfig,
+  getSecretEncounter,
   MAP_CONFIG,
   MAX_MAP_ACTION_NONCE,
 } from './mapConfig';
@@ -14,6 +15,17 @@ function validCondition(c: unknown, cleared: boolean) {
     return false;
   const { healthBp, spiritBp } = c as { healthBp: unknown; spiritBp: unknown };
   return bp(healthBp, 1) && bp(spiritBp, 0) && !(healthBp === 10000 && spiritBp === 10000);
+}
+function validSeen(seen: unknown, realmId: string) {
+  const cfg = getSecretRealmConfig(realmId)!;
+  return Array.isArray(seen) && new Set(seen).size === seen.length && seen.length <= cfg.encounters.length &&
+    seen.every((id) => cfg.encounters.some((e) => e.id === id));
+}
+function validChain(c: unknown) {
+  if (!c || typeof c !== 'object') return false;
+  const { step, closed, ...rest } = c as { step: unknown; closed?: unknown };
+  return Object.keys(rest).length === 0 && Number.isSafeInteger(step) && (step as number) >= 0 &&
+    (step as number) <= 3 && (closed === undefined || closed === true) && !(closed && step === 3);
 }
 export function validMapState(state: PlayerState): boolean {
   try {
@@ -60,7 +72,9 @@ export function validMapState(state: PlayerState): boolean {
             n > p.exploration ||
             (n === MAP_CONFIG.explorationMax && !p.bossDefeated),
         ) ||
-        (p.condition !== undefined && !validCondition(p.condition, p.bossDefeated))
+        (p.condition !== undefined && !validCondition(p.condition, p.bossDefeated)) ||
+        (p.seenEncounters !== undefined && !validSeen(p.seenEncounters, id)) ||
+        (p.chain !== undefined && !validChain(p.chain))
       )
         return false;
     }
@@ -71,7 +85,7 @@ export function validMapState(state: PlayerState): boolean {
         !Number.isSafeInteger(p.instanceId) ||
         p.instanceId < 1 ||
         p.instanceId > m.actionNonce ||
-        !getSecretRealmConfig(p.realmId)?.encounters.some((e) => e.id === p.encounterId) ||
+        !getSecretEncounter(p.realmId, p.encounterId) ||
         m.realms[p.realmId].exploration < 1)
     )
       return false;

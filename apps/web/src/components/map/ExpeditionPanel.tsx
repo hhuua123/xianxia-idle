@@ -5,10 +5,15 @@ import {
   getExpeditionGuardian,
   getExpeditionPaths,
   getExpeditionStep,
+  getSecretEncounter,
+  getSecretRealmConfig,
+  isExpeditionChainDue,
+  unitsToMicros,
   type ExpeditionPath,
   type PlayerState,
   type SecretRealmConfig,
 } from '@xianxia/shared';
+import type { ReactNode } from 'react';
 import { SealButton } from '../game/SealButton';
 import type { MapCommand, MapFeedback } from '../../stores/gameStore';
 import './expedition.css';
@@ -32,6 +37,8 @@ const PATHS: Record<ExpeditionPath, { glyph: string; name: string; risk: string;
   encounter: { glyph: '缘', name: '奇遇', risk: '无战', tone: 'luck', yield: '山中二选一' },
   rest: { glyph: '憩', name: '歇脚处', risk: '无战', tone: 'calm', yield: `回复${share(MAP_CONFIG.expedition.restRecoverBp)}` },
 };
+
+const CHAIN_PATH = { ...PATHS.encounter, name: '奇遇·续', yield: '奇遇链下一节' };
 
 /** 三段开荒进度：每段一格，宽度按步数，段末标出精英或守关。 */
 export function ExpeditionTrack({ player, realmId }: { player: PlayerState; realmId: SecretRealmConfig['id'] }) {
@@ -95,7 +102,8 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
     exploration = player.mapProgress.realms[realmId].exploration,
     checkpoint = getExpeditionCheckpoint(exploration),
     stage = STAGES.find((s) => step.step <= s.end) ?? STAGES[STAGES.length - 1],
-    worn = condition.healthBp < MAP_CONFIG.expedition.restBelowBp;
+    worn = condition.healthBp < MAP_CONFIG.expedition.restBelowBp,
+    chainDue = isExpeditionChainDue(player, realmId, step.step);
   return (
     <section className="expedition" aria-label="开荒">
       <header className="expedition-status">
@@ -109,7 +117,7 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
       {paths ? (
         <div className="expedition-paths" role="group" aria-label="择路">
           {paths.map((path, index) => {
-            const meta = PATHS[path];
+            const meta = path === 'encounter' && chainDue ? CHAIN_PATH : PATHS[path];
             return (
               <button
                 key={`${path}-${index}`}
@@ -157,5 +165,57 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
         </div>
       )}
     </section>
+  );
+}
+
+/** 奇遇弹窗正文：奇遇链标出节次，代价型选项标出代价，付不起的选项禁用。 */
+export function EncounterBody({ player, notice, onChoose }: {
+  player: PlayerState;
+  notice: ReactNode;
+  onChoose: (index: number) => void;
+}) {
+  const pending = player.mapProgress.pendingSecretEncounter;
+  const found = pending && getSecretEncounter(pending.realmId, pending.encounterId);
+  if (!found) return null;
+  const { encounter, chainIndex } = found,
+    chain = getSecretRealmConfig(pending.realmId)!.chain,
+    hp = getExpeditionCondition(player, pending.realmId as SecretRealmConfig['id']).healthBp,
+    stones = player.resources.spiritStone;
+  return (
+    <div className="space-y-4">
+      {chainIndex !== undefined && (
+        <p className="encounter-chain">
+          <span className="encounter-chain-seal" aria-hidden="true">链</span>
+          <span>奇遇链 · {chain.title}</span>
+          <span className="encounter-chain-steps" role="img" aria-label={`第 ${chainIndex + 1} 节，共 ${chain.nodes.length} 节`}>
+            {chain.nodes.map((n, i) => <i key={n.id} className={i < chainIndex ? 'is-done' : i === chainIndex ? 'is-current' : ''} />)}
+          </span>
+        </p>
+      )}
+      <p className="mud-flavor">{encounter.text}</p>
+      {notice && <p role="status" className="sect-notice">{notice}</p>}
+      {encounter.choices.map((choice, i) => {
+        const hpCost = choice.cost?.healthBp ?? 0,
+          stoneCost = choice.cost?.spiritStones ?? 0,
+          short = hpCost && hp <= hpCost ? '气血不足' : unitsToMicros(stoneCost) > stones ? '灵石不足' : '';
+        return (
+          <SealButton key={choice.label} variant={choice.advance ? 'gold' : 'jade'} className="w-full encounter-choice"
+            disabled={!!short} onClick={() => onChoose(i)}>
+            {choice.label}
+            {choice.advance && <small className="encounter-tag">{chainIndex === chain.nodes.length - 1 ? '圆满此链' : '续下一节'}</small>}
+            {(hpCost || stoneCost) ? (
+              <small className="encounter-cost">
+                {hpCost ? `耗气血 ${pct(hpCost)}%` : `耗灵石 ${stoneCost}`}{short && ` · ${short}`}
+              </small>
+            ) : null}
+          </SealButton>
+        );
+      })}
+      {chainIndex !== undefined && (
+        <p className="encounter-chain-note">
+          {chainIndex === chain.nodes.length - 1 ? '圆满后另得此链奖励：下一品入门装备一件及精魄、妖丹。' : '不续则此链就此了结，不再出现。'}
+        </p>
+      )}
+    </div>
   );
 }

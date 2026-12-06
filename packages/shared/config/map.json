@@ -536,6 +536,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "石花壁虎困阵",
+          "text": "一只石花壁虎被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；石花壁虎脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 15,
+                "items": [
+                  {
+                    "itemId": "jingpo_1",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 15,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "听砂散人设阵",
+          "text": "听砂散人在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 20 灵石入阵",
+              "text": "听砂散人收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_1",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_1",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 20
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "听砂散人也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_1",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -577,7 +648,118 @@
         }
       ],
       "requiredPeriod": 0,
-      "order": 1
+      "order": 1,
+      "chain": {
+        "id": "chain",
+        "title": "听砂残碑",
+        "reward": {
+          "spiritStones": 50,
+          "items": [
+            {
+              "itemId": "starter_2_weapon",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_1",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_1",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "听砂残碑·半截碑拓",
+            "text": "青石缝里压着半张碑拓，字迹被风沙磨去一半，落款处画着一只卷沙的旋涡。",
+            "choices": [
+              {
+                "label": "收起碑拓，循迹再寻",
+                "text": "你把碑拓折好贴身收起，旋涡的方位指向林子深处。",
+                "reward": {
+                  "spiritStones": 10,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "拓纸换钱",
+                "text": "山下货郎肯出几枚灵石收这张旧纸。",
+                "reward": {
+                  "spiritStones": 30,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "听砂残碑·旋沙之下",
+            "text": "林中一处沙窝终年旋转不息，沙底隐约露出碑身的另一半，靠近便有砂砾割面。",
+            "choices": [
+              {
+                "label": "顶着风沙下去拓字",
+                "text": "砂砾割破衣袖，另一半碑文终于拓全。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_1",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "记下位置便走",
+                "text": "你在树上刻了记号，取走沙窝边几枚散落的灵石。",
+                "reward": {
+                  "spiritStones": 40,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "听砂残碑·合碑见路",
+            "text": "两半碑拓合在一处，显出一句「沙止于心，匣藏于根」。老树根下的土松得可疑。",
+            "choices": [
+              {
+                "label": "以灵石为引，启根下石匣（30 灵石）",
+                "text": "灵石嵌入匣口，石匣应声而开。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 30
+                },
+                "advance": true
+              },
+              {
+                "label": "不贪此匣",
+                "text": "你把碑拓埋回树根，转身离去。",
+                "reward": {
+                  "spiritStones": 50,
+                  "items": [
+                    {
+                      "itemId": "jingpo_1",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "baiyushan",
@@ -786,6 +968,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "剪雾燕困阵",
+          "text": "一只剪雾燕被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；剪雾燕脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 30,
+                "items": [
+                  {
+                    "itemId": "jingpo_1",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 30,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "养烟道童设阵",
+          "text": "养烟道童在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 40 灵石入阵",
+              "text": "养烟道童收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_1",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_1",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 40
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "养烟道童也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_1",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -827,7 +1080,118 @@
         }
       ],
       "requiredPeriod": 1,
-      "order": 2
+      "order": 2,
+      "chain": {
+        "id": "chain",
+        "title": "白羽传书",
+        "reward": {
+          "spiritStones": 100,
+          "items": [
+            {
+              "itemId": "starter_2_helm",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_1",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_1",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "白羽传书·羽间小字",
+            "text": "一根雪白长羽落在你肩头，羽管里卷着一张细如发丝的字条：「山顶候信」。",
+            "choices": [
+              {
+                "label": "收羽，替人传信",
+                "text": "你把长羽插在发间，雾气里似有翅声远去。",
+                "reward": {
+                  "spiritStones": 20,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "取羽管里的碎银",
+                "text": "字条底下压着几枚灵石，权当路费。",
+                "reward": {
+                  "spiritStones": 60,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "白羽传书·道童拦路",
+            "text": "养烟道童拦在山腰，说这封羽信是他师门之物，要你先接他一记烟掌。",
+            "choices": [
+              {
+                "label": "硬接一掌",
+                "text": "烟掌打在胸口一阵发闷，道童却放你过去，还塞来几株灵草。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_1",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "把羽信交给道童",
+                "text": "道童谢过，送你一袋灵石。",
+                "reward": {
+                  "spiritStones": 80,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "白羽传书·山巅回信",
+            "text": "山巅石台上坐着一位白羽老者，说回信须以灵石为墨，才写得出字。",
+            "choices": [
+              {
+                "label": "以灵石研墨（60 灵石）",
+                "text": "老者落笔成羽，回信化作一阵白风，留下一只锦囊。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 60
+                },
+                "advance": true
+              },
+              {
+                "label": "不必回信",
+                "text": "老者点头，赠你些许盘缠。",
+                "reward": {
+                  "spiritStones": 100,
+                  "items": [
+                    {
+                      "itemId": "jingpo_1",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "cuiweihantan",
@@ -1036,6 +1400,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "鱼灯螺困阵",
+          "text": "一只鱼灯螺被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；鱼灯螺脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 30,
+                "items": [
+                  {
+                    "itemId": "jingpo_1",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 30,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "引萍客设阵",
+          "text": "引萍客在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 40 灵石入阵",
+              "text": "引萍客收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_1",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_1",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 40
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "引萍客也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_1",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -1077,7 +1512,118 @@
         }
       ],
       "requiredPeriod": 2,
-      "order": 3
+      "order": 3,
+      "chain": {
+        "id": "chain",
+        "title": "寻簪",
+        "reward": {
+          "spiritStones": 100,
+          "items": [
+            {
+              "itemId": "starter_2_ring",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_1",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_1",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "寻簪·潭边断簪",
+            "text": "寒潭边的青苔里卧着半截玉簪，簪身冰凉，隐隐听见有人在水下低唤。",
+            "choices": [
+              {
+                "label": "收好断簪，寻那低唤",
+                "text": "玉簪入手生寒，低唤声更近了。",
+                "reward": {
+                  "spiritStones": 20,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "把断簪卖给过路散修",
+                "text": "散修看了看成色，给了个不错的价钱。",
+                "reward": {
+                  "spiritStones": 60,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "寻簪·螺腹簪头",
+            "text": "一只鱼灯螺吞下了簪头，正伏在潭底发光，靠近便有寒气侵骨。",
+            "choices": [
+              {
+                "label": "潜下潭底取簪头",
+                "text": "寒气入骨，你攥着簪头浮出水面，冻得牙关打颤。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_1",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "不与寒气相抗",
+                "text": "你在潭边捡到几枚被水冲上来的灵石。",
+                "reward": {
+                  "spiritStones": 80,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "寻簪·还簪潭心",
+            "text": "簪身簪头合拢，潭心浮出一道女子虚影，伸手向你讨簪，说要以灵石为香。",
+            "choices": [
+              {
+                "label": "焚灵石为香，还簪（60 灵石）",
+                "text": "虚影接过玉簪，向你深深一拜，潭底升起一只旧妆奁。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 60
+                },
+                "advance": true
+              },
+              {
+                "label": "留簪自用",
+                "text": "你把玉簪收进纳戒，虚影叹息着沉回潭底。",
+                "reward": {
+                  "spiritStones": 100,
+                  "items": [
+                    {
+                      "itemId": "jingpo_1",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "zixiaodi",
@@ -1286,6 +1832,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "绯耳雷狲困阵",
+          "text": "一只绯耳雷狲被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；绯耳雷狲脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 45,
+                "items": [
+                  {
+                    "itemId": "jingpo_2",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 45,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "悬针女史设阵",
+          "text": "悬针女史在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 60 灵石入阵",
+              "text": "悬针女史收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_2",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_2",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 60
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "悬针女史也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_2",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -1327,7 +1944,118 @@
         }
       ],
       "requiredPeriod": 0,
-      "order": 4
+      "order": 4,
+      "chain": {
+        "id": "chain",
+        "title": "量山墨斗",
+        "reward": {
+          "spiritStones": 150,
+          "items": [
+            {
+              "itemId": "starter_3_weapon",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_2",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_2",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "量山墨斗·断线墨斗",
+            "text": "栈道边卡着一只断了线的墨斗，木壳上刻满尺寸，像是丈量群山用的。",
+            "choices": [
+              {
+                "label": "收起墨斗，找人修线",
+                "text": "墨斗在手里轻轻震动，指向栈道更高处。",
+                "reward": {
+                  "spiritStones": 30,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "拆下铜件变卖",
+                "text": "墨斗上的铜饰拆下来，也值几枚灵石。",
+                "reward": {
+                  "spiritStones": 90,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "量山墨斗·女史续线",
+            "text": "悬针女史说能续墨斗之线，但要以你一缕气血为引，针过即止。",
+            "choices": [
+              {
+                "label": "刺指为引",
+                "text": "银针挑破指尖，墨线重新绷直，泛出淡淡紫光。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_2",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "另寻他法",
+                "text": "女史收起银针，送你一包针脚整齐的灵材。",
+                "reward": {
+                  "spiritStones": 120,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "量山墨斗·栈尽量山",
+            "text": "栈道尽头是一片断崖，墨斗弹出一道墨线横过深谷，需以灵石压住线尾。",
+            "choices": [
+              {
+                "label": "以灵石压线（90 灵石）",
+                "text": "墨线定住，崖壁上浮现一道暗门，门后有前人留下的器匣。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 90
+                },
+                "advance": true
+              },
+              {
+                "label": "收线回程",
+                "text": "你收起墨斗，沿栈道下山。",
+                "reward": {
+                  "spiritStones": 150,
+                  "items": [
+                    {
+                      "itemId": "jingpo_2",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "youhuangjianzhong",
@@ -1536,6 +2264,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "锁井铜尸困阵",
+          "text": "一只锁井铜尸被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；锁井铜尸脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 45,
+                "items": [
+                  {
+                    "itemId": "jingpo_2",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 45,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "折光散修设阵",
+          "text": "折光散修在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 60 灵石入阵",
+              "text": "折光散修收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_2",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_2",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 60
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "折光散修也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_2",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -1577,7 +2376,118 @@
         }
       ],
       "requiredPeriod": 1,
-      "order": 5
+      "order": 5,
+      "chain": {
+        "id": "chain",
+        "title": "无名剑铭",
+        "reward": {
+          "spiritStones": 150,
+          "items": [
+            {
+              "itemId": "starter_3_helm",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_2",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_2",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "无名剑铭·竹下残剑",
+            "text": "竹根间斜插着一柄残剑，剑身无铭，剑格处却缠着一缕未散的剑意。",
+            "choices": [
+              {
+                "label": "拔剑，寻它的来处",
+                "text": "剑意顺着手腕流过，指向剑冢深处。",
+                "reward": {
+                  "spiritStones": 30,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "只取剑格上的玉饰",
+                "text": "剑格上镶着一块成色不错的玉。",
+                "reward": {
+                  "spiritStones": 90,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "无名剑铭·拓铭之痛",
+            "text": "剑冢石壁上刻着一排剑铭，唯独缺了一行。剑意说，要你以剑气刻下自己的痕迹才能拓出。",
+            "choices": [
+              {
+                "label": "以剑气刻痕",
+                "text": "剑气反震，虎口迸血，石壁上那一行字终于显了出来。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_2",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "不碰石壁",
+                "text": "你在石壁下捡到几株被剑气养过的灵草。",
+                "reward": {
+                  "spiritStones": 120,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "无名剑铭·归剑入冢",
+            "text": "剑冢中央有一处空着的剑座，守冢的铜尸说，要以灵石铺座，才能让无名剑归位。",
+            "choices": [
+              {
+                "label": "以灵石铺座，归剑（90 灵石）",
+                "text": "残剑归座，冢中万剑齐鸣，剑座下推出一只剑匣。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 90
+                },
+                "advance": true
+              },
+              {
+                "label": "留剑在身",
+                "text": "你把残剑收好，铜尸默然退开。",
+                "reward": {
+                  "spiritStones": 150,
+                  "items": [
+                    {
+                      "itemId": "jingpo_2",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "chiyandangu",
@@ -1786,6 +2696,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "蜡炬蝉困阵",
+          "text": "一只蜡炬蝉被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；蜡炬蝉脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 45,
+                "items": [
+                  {
+                    "itemId": "jingpo_2",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 45,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "听葭道人设阵",
+          "text": "听葭道人在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 60 灵石入阵",
+              "text": "听葭道人收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_2",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_2",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 60
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "听葭道人也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_2",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -1827,7 +2808,118 @@
         }
       ],
       "requiredPeriod": 2,
-      "order": 6
+      "order": 6,
+      "chain": {
+        "id": "chain",
+        "title": "余火丹方",
+        "reward": {
+          "spiritStones": 150,
+          "items": [
+            {
+              "itemId": "starter_3_ring",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_2",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_2",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "余火丹方·焦炉残页",
+            "text": "一座倾倒的丹炉旁散着几页烧焦的丹方，字里还透着余温。",
+            "choices": [
+              {
+                "label": "收起残页，循火而行",
+                "text": "残页上的火纹微微亮起，指向谷中最热的地方。",
+                "reward": {
+                  "spiritStones": 30,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "残页换钱",
+                "text": "谷口的丹贩愿意收这几页残方。",
+                "reward": {
+                  "spiritStones": 90,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "余火丹方·护炉之火",
+            "text": "一缕护炉余念守在炉膛里，说要试你的气血是否经得起丹火，才肯把火种相借。",
+            "choices": [
+              {
+                "label": "伸手入火",
+                "text": "丹火灼伤手臂，余念却点了点头，把一点火种放进你掌心。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_2",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "不借火种",
+                "text": "余念送你几株耐火的灵草。",
+                "reward": {
+                  "spiritStones": 120,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "余火丹方·续火成丹",
+            "text": "残页、火种俱全，只差以灵石作薪，便能续上这一炉断了百年的丹。",
+            "choices": [
+              {
+                "label": "以灵石添薪（90 灵石）",
+                "text": "炉火重燃，丹成之时炉底弹开一层暗格。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 90
+                },
+                "advance": true
+              },
+              {
+                "label": "熄火离去",
+                "text": "你把火种还给余念，带着残页离开。",
+                "reward": {
+                  "spiritStones": 150,
+                  "items": [
+                    {
+                      "itemId": "jingpo_2",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "moyingu",
@@ -2036,6 +3128,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "岚骨山魈困阵",
+          "text": "一只岚骨山魈被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；岚骨山魈脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 60,
+                "items": [
+                  {
+                    "itemId": "jingpo_3",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 60,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "商陆丹师设阵",
+          "text": "商陆丹师在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 80 灵石入阵",
+              "text": "商陆丹师收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_3",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_3",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 80
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "商陆丹师也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_3",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -2077,7 +3240,118 @@
         }
       ],
       "requiredPeriod": 0,
-      "order": 7
+      "order": 7,
+      "chain": {
+        "id": "chain",
+        "title": "伏钟回响",
+        "reward": {
+          "spiritStones": 200,
+          "items": [
+            {
+              "itemId": "starter_4_weapon",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_3",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_3",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "伏钟回响·谷中钟声",
+            "text": "荒谷里每隔一刻便响起一声钟鸣，却不见钟在何处，山魈们闻声便退。",
+            "choices": [
+              {
+                "label": "循钟声而去",
+                "text": "钟声越来越近，震得胸口发麻。",
+                "reward": {
+                  "spiritStones": 40,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "趁山魈退散拾些东西",
+                "text": "山魈留下的窝里有几枚灵石。",
+                "reward": {
+                  "spiritStones": 120,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "伏钟回响·钟舌失落",
+            "text": "谷底埋着一口裂钟，钟舌不知去向。商陆丹师说钟舌被夔牛吞了，取出要吃些苦头。",
+            "choices": [
+              {
+                "label": "去夔牛栖处寻钟舌",
+                "text": "你被夔牛蹄风扫中，却摸到了半埋在泥里的钟舌。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_3",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "换别的买卖",
+                "text": "丹师卖你一包谷中灵材，价钱公道。",
+                "reward": {
+                  "spiritStones": 160,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "伏钟回响·复钟",
+            "text": "钟舌归位，但裂钟需以灵石补缝，才敲得响第一声。",
+            "choices": [
+              {
+                "label": "以灵石补钟（120 灵石）",
+                "text": "钟声重鸣，荒谷魔音尽散，钟内掉出一只旧匣。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 120
+                },
+                "advance": true
+              },
+              {
+                "label": "不补此钟",
+                "text": "你把钟舌留在钟旁，离开荒谷。",
+                "reward": {
+                  "spiritStones": 200,
+                  "items": [
+                    {
+                      "itemId": "jingpo_3",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "chenxingguze",
@@ -2286,6 +3560,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "盐镜玄姬困阵",
+          "text": "一只盐镜玄姬被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；盐镜玄姬脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 60,
+                "items": [
+                  {
+                    "itemId": "jingpo_3",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 60,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "汲星子设阵",
+          "text": "汲星子在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 80 灵石入阵",
+              "text": "汲星子收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_3",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_3",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 80
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "汲星子也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_3",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -2327,7 +3672,118 @@
         }
       ],
       "requiredPeriod": 1,
-      "order": 8
+      "order": 8,
+      "chain": {
+        "id": "chain",
+        "title": "盐镜照星",
+        "reward": {
+          "spiritStones": 200,
+          "items": [
+            {
+              "itemId": "starter_4_helm",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_3",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_3",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "盐镜照星·盐镜碎片",
+            "text": "泽边盐壳下露出一块镜片，夜里能照出一颗不在天上的星。",
+            "choices": [
+              {
+                "label": "收起镜片，寻余下的碎片",
+                "text": "镜片里的星光随你的步子移动。",
+                "reward": {
+                  "spiritStones": 40,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "镜片换钱",
+                "text": "泽边渔人愿出灵石买这块会发光的盐片。",
+                "reward": {
+                  "spiritStones": 120,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "盐镜照星·汲星之代",
+            "text": "汲星子守着最后一块碎片，说镜中星要以气血汲取，才肯归位。",
+            "choices": [
+              {
+                "label": "以气血汲星",
+                "text": "一阵晕眩之后，镜片拼合，镜中星光大亮。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_3",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "不付这份代价",
+                "text": "汲星子送你一包泽中灵材。",
+                "reward": {
+                  "spiritStones": 160,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "盐镜照星·照影",
+            "text": "完整的盐镜照向古泽中央，水面浮出一座沉没的星台，入口须以灵石点亮。",
+            "choices": [
+              {
+                "label": "以灵石点亮星台（120 灵石）",
+                "text": "星台浮出水面，台心放着一只星纹匣。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 120
+                },
+                "advance": true
+              },
+              {
+                "label": "收镜离去",
+                "text": "你收起盐镜，泽水重归平静。",
+                "reward": {
+                  "spiritStones": 200,
+                  "items": [
+                    {
+                      "itemId": "jingpo_3",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "xuanmingshuangya",
@@ -2536,6 +3992,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "雪脊猞猁困阵",
+          "text": "一只雪脊猞猁被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；雪脊猞猁脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 60,
+                "items": [
+                  {
+                    "itemId": "jingpo_3",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 60,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "守蜕真人设阵",
+          "text": "守蜕真人在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 80 灵石入阵",
+              "text": "守蜕真人收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_3",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_3",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 80
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "守蜕真人也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_3",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -2577,7 +4104,118 @@
         }
       ],
       "requiredPeriod": 2,
-      "order": 9
+      "order": 9,
+      "chain": {
+        "id": "chain",
+        "title": "雪胎蜕衣",
+        "reward": {
+          "spiritStones": 200,
+          "items": [
+            {
+              "itemId": "starter_4_ring",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_3",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_3",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "雪胎蜕衣·崖上足印",
+            "text": "霜崖上有一串猞猁足印，印痕里结着淡蓝的霜花，一路通向崖顶。",
+            "choices": [
+              {
+                "label": "循足印上崖",
+                "text": "霜花在你脚下碎裂，崖顶传来婴啼般的风声。",
+                "reward": {
+                  "spiritStones": 40,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "采走霜花",
+                "text": "霜花能卖给丹师，换几枚灵石。",
+                "reward": {
+                  "spiritStones": 120,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "雪胎蜕衣·真人问道",
+            "text": "守蜕真人坐在半崖，说雪胎每百年蜕衣一次，想见它，须先受他一道寒气洗髓。",
+            "choices": [
+              {
+                "label": "受寒气洗髓",
+                "text": "寒气入体，经脉如冻，你咬牙撑了过去。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_3",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "婉拒真人",
+                "text": "真人赠你几株崖上灵草。",
+                "reward": {
+                  "spiritStones": 160,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "雪胎蜕衣·雪胎之衣",
+            "text": "崖顶冰窟里，雪胎刚刚蜕下的冰衣还未化去，冰衣下压着一道需以灵石化开的冰封。",
+            "choices": [
+              {
+                "label": "以灵石化冰（120 灵石）",
+                "text": "冰封化开，冰衣下露出一只霜纹匣。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 120
+                },
+                "advance": true
+              },
+              {
+                "label": "不扰雪胎",
+                "text": "你悄悄退出冰窟。",
+                "reward": {
+                  "spiritStones": 200,
+                  "items": [
+                    {
+                      "itemId": "jingpo_3",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "tianqueyixu",
@@ -2787,6 +4425,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "山河合契主困阵",
+          "text": "一只山河合契主被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；山河合契主脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 75,
+                "items": [
+                  {
+                    "itemId": "jingpo_4",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 75,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "负碑道人设阵",
+          "text": "负碑道人在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 100 灵石入阵",
+              "text": "负碑道人收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_4",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_4",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 100
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "负碑道人也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_4",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -2828,7 +4537,118 @@
         }
       ],
       "requiredPeriod": 0,
-      "order": 10
+      "order": 10,
+      "chain": {
+        "id": "chain",
+        "title": "列宿星盘",
+        "reward": {
+          "spiritStones": 250,
+          "items": [
+            {
+              "itemId": "starter_4_weapon",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_4",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_4",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "列宿星盘·星盘残片",
+            "text": "遗墟碎瓦间半埋着一片铜盘，盘面刻着列宿，有几颗星会随天时移动。",
+            "choices": [
+              {
+                "label": "收起残片，寻余下星盘",
+                "text": "残片上的星位指向遗墟高处。",
+                "reward": {
+                  "spiritStones": 50,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "铜片变卖",
+                "text": "遗墟外的旧货商肯收这片古铜。",
+                "reward": {
+                  "spiritStones": 150,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "列宿星盘·负碑之问",
+            "text": "负碑道人背着一块刻满星名的石碑，说要你替他背一段路，才肯告诉你另一片星盘的下落。",
+            "choices": [
+              {
+                "label": "替他负碑",
+                "text": "石碑压得你气血翻涌，道人却守信指了路。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_4",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "不背此碑",
+                "text": "道人送你一包遗墟灵材。",
+                "reward": {
+                  "spiritStones": 200,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "列宿星盘·合盘观星",
+            "text": "星盘合拢，须以灵石点亮周天二十八宿，才能看清遗墟真正的入口。",
+            "choices": [
+              {
+                "label": "以灵石点星（150 灵石）",
+                "text": "二十八宿一齐亮起，遗墟深处升起一座星匣。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 150
+                },
+                "advance": true
+              },
+              {
+                "label": "收盘离去",
+                "text": "你收起星盘，遗墟仍旧沉默。",
+                "reward": {
+                  "spiritStones": 250,
+                  "items": [
+                    {
+                      "itemId": "jingpo_4",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "jieyuan",
@@ -3038,6 +4858,77 @@
               }
             }
           ]
+        },
+        {
+          "id": "trapped_beast",
+          "title": "匣月玄狐困阵",
+          "text": "一只匣月玄狐被前人留下的残阵困住，阵纹每闪一次，它便哀鸣一声。",
+          "choices": [
+            {
+              "label": "破阵相救",
+              "text": "阵力反噬，你受了些伤；匣月玄狐脱困后留下一缕精魄。",
+              "reward": {
+                "spiritStones": 75,
+                "items": [
+                  {
+                    "itemId": "jingpo_4",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "healthBp": 1500
+              }
+            },
+            {
+              "label": "绕阵而行",
+              "text": "你绕开残阵，在阵边拾得几枚灵石。",
+              "reward": {
+                "spiritStones": 75,
+                "items": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "array_toll",
+          "title": "藏潮真君设阵",
+          "text": "藏潮真君在路口布了一座小阵，说阵中藏着妖丹灵草，交些灵石便让你取。",
+          "choices": [
+            {
+              "label": "付 100 灵石入阵",
+              "text": "藏潮真君收了灵石撤去阵纹，阵中所藏尽归你手。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaodan_4",
+                    "quantity": 3
+                  },
+                  {
+                    "itemId": "lingcao_4",
+                    "quantity": 2
+                  }
+                ]
+              },
+              "cost": {
+                "spiritStones": 100
+              }
+            },
+            {
+              "label": "婉言谢过",
+              "text": "藏潮真君也不强求，送你几块晾好的兽肉。",
+              "reward": {
+                "spiritStones": 0,
+                "items": [
+                  {
+                    "itemId": "yaorou_4",
+                    "quantity": 5
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "chests": [
@@ -3079,7 +4970,118 @@
         }
       ],
       "requiredPeriod": 3,
-      "order": 11
+      "order": 11,
+      "chain": {
+        "id": "chain",
+        "title": "河图一角",
+        "reward": {
+          "spiritStones": 250,
+          "items": [
+            {
+              "itemId": "starter_4_ring",
+              "quantity": 1
+            },
+            {
+              "itemId": "jingpo_4",
+              "quantity": 3
+            },
+            {
+              "itemId": "yaodan_4",
+              "quantity": 3
+            }
+          ]
+        },
+        "nodes": [
+          {
+            "id": "chain_1",
+            "title": "河图一角·匣月残图",
+            "text": "一只玄狐叼着一角残图从你面前掠过，残图上的纹路与古阵如出一辙。",
+            "choices": [
+              {
+                "label": "追上玄狐，取下残图",
+                "text": "玄狐松口，残图落在你掌心，纹路微微发烫。",
+                "reward": {
+                  "spiritStones": 50,
+                  "items": []
+                },
+                "advance": true
+              },
+              {
+                "label": "不追玄狐",
+                "text": "玄狐跑过的地方掉下几枚灵石。",
+                "reward": {
+                  "spiritStones": 150,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_2",
+            "title": "河图一角·藏潮之试",
+            "text": "藏潮真君守着河图另一角，说古阵之潮会噬人气血，能站稳三息才配看图。",
+            "choices": [
+              {
+                "label": "立于潮中三息",
+                "text": "潮水冲刷经脉，三息之后，真君把另一角河图递给你。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": [
+                    {
+                      "itemId": "lingcao_4",
+                      "quantity": 2
+                    }
+                  ]
+                },
+                "cost": {
+                  "healthBp": 2000
+                },
+                "advance": true
+              },
+              {
+                "label": "不入潮中",
+                "text": "真君赠你一包阵边灵材。",
+                "reward": {
+                  "spiritStones": 200,
+                  "items": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "chain_3",
+            "title": "河图一角·补阵",
+            "text": "两角河图合一，指向古阵缺失的一枚阵眼，须以灵石填补。",
+            "choices": [
+              {
+                "label": "以灵石填阵眼（150 灵石）",
+                "text": "阵眼归位，古阵运转，阵心浮出一只河图匣。",
+                "reward": {
+                  "spiritStones": 0,
+                  "items": []
+                },
+                "cost": {
+                  "spiritStones": 150
+                },
+                "advance": true
+              },
+              {
+                "label": "收图离去",
+                "text": "你收起河图，古阵依旧残缺。",
+                "reward": {
+                  "spiritStones": 250,
+                  "items": [
+                    {
+                      "itemId": "jingpo_4",
+                      "quantity": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "cityShop": [

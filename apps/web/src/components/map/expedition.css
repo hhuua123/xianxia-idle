@@ -277,3 +277,59 @@
     transition: none;
   }
 }
+
+/* —— 奇遇：链节次与代价 —— */
+.encounter-chain {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font: 600 0.84rem/1.3 var(--font-scroll);
+  color: var(--text-primary);
+}
+.encounter-chain-seal {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font: 700 0.8rem/1 var(--font-scroll);
+  color: var(--bg-card);
+  background: var(--combat-spirit);
+  border-radius: 3px;
+}
+.encounter-chain-steps {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+.encounter-chain-steps i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--combat-spirit);
+  border-radius: 50%;
+}
+.encounter-chain-steps i.is-done { background: var(--combat-spirit); }
+.encounter-chain-steps i.is-current { background: color-mix(in srgb, var(--combat-spirit) 45%, transparent); }
+.encounter-choice .seal-button-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2rem 0.5rem;
+}
+.encounter-tag,
+.encounter-cost {
+  padding: 0 0.4rem;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+.encounter-cost { color: var(--accent-cinnabar); }
+.encounter-chain-note {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

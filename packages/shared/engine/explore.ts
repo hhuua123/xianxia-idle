@@ -7,6 +7,7 @@ import {
   SECRET_REALMS,
   getMapNodeConfig,
   getSecretRealmConfig,
+  getSecretEncounter,
   getMudRoomConfig,
   MAX_MAP_ACTION_NONCE,
   type SecretRealmConfig,
@@ -26,6 +27,7 @@ import { createPlayerCombatUnit } from './stats';
 import { battlePortraitPath } from './portraits';
 import { grantMapReward } from './mapRewards';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
+import { unitsToMicros } from './precision';
 export interface ExploreBattle {
   kind: 'battle' | 'boss' | 'ambush' | 'elite';
   title: string;
@@ -57,6 +59,8 @@ export interface ExploreDetail {
   path?: ExpeditionPath;
   /** 战败或回城后退回的段首探索度。 */
   setback?: { toExploration: number };
+  /** 奇遇链：本次接续到第几节；completed 表示走完并领取了链奖励。 */
+  chain?: { step: number; completed?: true; closed?: true };
 }
 const emptyReward = (): MapReward => ({ spiritStones: 0, items: [] });
 function detail(kind: ExploreDetail['kind'], text: string): ExploreDetail {
@@ -267,14 +271,17 @@ function battle(
     next.reputation += d.reputationGained;
     const progress = next.mapProgress.realms[cfg.id];
     // 胜过段末战即进入新的一段，状态回满；普通战斗把余量带到下一步。
-    const after = kind === 'boss' || kind === 'elite' ? undefined : conditionAfter(report);
-    if (after) progress.condition = after;
-    else delete progress.condition;
+    if (kind === 'boss' || kind === 'elite') resetStage(progress);
+    else {
+      const after = conditionAfter(report);
+      if (after) progress.condition = after;
+      else delete progress.condition;
+    }
     if (kind === 'boss') progress.bossDefeated = true;
   } else {
     const progress = next.mapProgress.realms[cfg.id];
     progress.exploration = expedition.checkpoint;
-    delete progress.condition;
+    resetStage(progress);
     d.setback = { toExploration: expedition.checkpoint };
     next.injury = {
       active: true,
@@ -330,6 +337,21 @@ export function getExpeditionCheckpoint(exploration: number) {
 export function getExpeditionCondition(state: PlayerState, realmId: SecretRealmId): ExpeditionCondition {
   return state.mapProgress.realms[realmId].condition ?? FULL_CONDITION;
 }
+/** 第几段（0 外围、1 腹地、2 深处）。 */
+export function getExpeditionStage(step: number) {
+  const i = MAP_CONFIG.milestones.findIndex((m) => step <= m);
+  return i < 0 ? MAP_CONFIG.milestones.length - 1 : i;
+}
+/** 本段是否轮到奇遇链的下一节：上一节已接续、未了结、尚未走完。 */
+export function isExpeditionChainDue(state: PlayerState, realmId: SecretRealmId, step: number) {
+  const c = state.mapProgress.realms[realmId].chain ?? { step: 0 };
+  return !c.closed && c.step < 3 && c.step === getExpeditionStage(step);
+}
+/** 换段（胜段末、战败、回城）时清掉段内记录。 */
+function resetStage(progress: PlayerState['mapProgress']['realms'][SecretRealmId]) {
+  delete progress.condition;
+  delete progress.seenEncounters;
+}
 /** 下一步序号及是否段末战；已通关返回 null。旧档停在 50 未胜守关时，下一步仍是守关。 */
 export function getExpeditionStep(
   state: PlayerState,
@@ -360,7 +382,7 @@ export function getExpeditionGuardian(
   };
 }
 /** 下一步的三个路口；段末战或已通关返回 null。只用公开信息，客户端可先显示。
- * 四类里只有妖兽巢、险地必战，三选一不重复，因此总有一条不必战斗的路。 */
+ * 四类里只有妖兽巢、险地必战，三选一不重复，因此总有一条不必战斗的路；奇遇链换入的也是奇遇。 */
 export function getExpeditionPaths(state: PlayerState, realmId: SecretRealmId): ExpeditionPath[] | null {
   const cfg = getSecretRealmConfig(realmId), at = cfg && getExpeditionStep(state, cfg.id);
   if (!cfg || !at || at.guardian) return null;
@@ -377,6 +399,11 @@ export function getExpeditionPaths(state: PlayerState, realmId: SecretRealmId): 
     pool.splice(i, 1);
   }
   if (getExpeditionCondition(state, cfg.id).healthBp < EXPEDITION.restBelowBp) picked[2] = 'rest';
+  // 轮到奇遇链时保证本步有奇遇路口：依次顶替险地、妖兽巢、灵草坡，不挤掉歇脚处。
+  if (isExpeditionChainDue(state, cfg.id, at.step) && !picked.includes('encounter')) {
+    const slot = (['perilous', 'beastDen', 'herbSlope'] as const).map((x) => picked.indexOf(x)).find((i) => i >= 0)!;
+    picked[slot] = 'encounter';
+  }
   return picked;
 }
 
@@ -435,11 +462,20 @@ export function exploreSecretRealm(
     else progress.condition = healed;
     result = succeedAction(next, detail('rest', '寻一处石檐歇脚，调息片刻。'));
   } else if (path === 'encounter') {
-    const encounter = cfg.encounters[Math.floor(random.roll(1) * cfg.encounters.length)];
+    let encounterId: string;
+    if (isExpeditionChainDue(state, cfg.id, at.step)) encounterId = cfg.chain.nodes[getExpeditionStage(at.step)].id;
+    else {
+      // 同段不重复；四个都遇过后重新轮一遍。
+      const seen = progress.seenEncounters ?? [],
+        fresh = cfg.encounters.filter((e) => !seen.includes(e.id)),
+        pool = fresh.length ? fresh : cfg.encounters;
+      encounterId = pool[Math.floor(random.roll(1) * pool.length)].id;
+      progress.seenEncounters = fresh.length ? [...seen, encounterId] : [encounterId];
+    }
     next.mapProgress.pendingSecretEncounter = {
       instanceId: next.mapProgress.actionNonce,
       realmId: cfg.id,
-      encounterId: encounter.id,
+      encounterId,
     };
     result = succeedAction(next, {
       ...detail('encounter', '山路有缘，静待抉择。'),
@@ -492,12 +528,21 @@ export function retreatExpedition(state: PlayerState, realmId: string): GameActi
     return rejectAction(state, 'expedition_at_checkpoint');
   const next = clonePlayerState(state), progress = next.mapProgress.realms[cfg.id];
   progress.exploration = checkpoint;
-  delete progress.condition;
+  resetStage(progress);
   return succeedAction(next, {
     ...detail('retreat', '收束行迹，回城调息。'),
     setback: { toExploration: checkpoint },
   });
 }
+const mergeRewards = (a: MapReward, b: MapReward): MapReward => {
+  const items = a.items.map((x) => ({ ...x }));
+  for (const x of b.items) {
+    const row = items.find((y) => y.itemId === x.itemId);
+    if (row) row.quantity += x.quantity;
+    else items.push({ ...x });
+  }
+  return { spiritStones: a.spiritStones + b.spiritStones, items };
+};
 export function resolveSecretEncounter(
   state: PlayerState,
   choiceIndex: number,
@@ -506,19 +551,43 @@ export function resolveSecretEncounter(
   if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
   const p = state.mapProgress.pendingSecretEncounter;
   if (!p) return rejectAction(state, 'no_secret_encounter');
-  const encounter = getSecretRealmConfig(p.realmId)!.encounters.find(
-    (e) => e.id === p.encounterId,
-  )!;
+  const found = getSecretEncounter(p.realmId, p.encounterId)!,
+    { encounter, chainIndex } = found;
   if (!Number.isSafeInteger(choiceIndex) || !encounter.choices[choiceIndex])
     return rejectAction(state, 'invalid_choice');
   const choice = encounter.choices[choiceIndex],
-    grant = grantMapReward(state, choice.reward);
-  if (!grant.ok) return grant;
+    worn = state.mapProgress.realms[p.realmId].condition ?? FULL_CONDITION,
+    hpCost = choice.cost?.healthBp ?? 0,
+    stoneCost = unitsToMicros(choice.cost?.spiritStones ?? 0);
+  // 代价须付得起：气血至少留一分，灵石不得透支。
+  if (hpCost && worn.healthBp <= hpCost) return rejectAction(state, 'insufficient_health');
+  if (stoneCost > state.resources.spiritStone) return rejectAction(state, 'insufficient_currency');
+  const paid = clonePlayerState(state),
+    progress = paid.mapProgress.realms[p.realmId];
+  paid.resources.spiritStone -= stoneCost;
+  if (hpCost) progress.condition = { healthBp: worn.healthBp - hpCost, spiritBp: worn.spiritBp };
+  let reward = choice.reward, chain: ExploreDetail['chain'];
+  if (chainIndex !== undefined) {
+    if (choice.advance) {
+      progress.chain = { step: chainIndex + 1 };
+      chain = { step: chainIndex + 1 };
+      if (chainIndex + 1 === 3) {
+        reward = mergeRewards(reward, getSecretRealmConfig(p.realmId)!.chain.reward);
+        chain.completed = true;
+      }
+    } else {
+      progress.chain = { step: chainIndex, closed: true };
+      chain = { step: chainIndex, closed: true };
+    }
+  }
+  const grant = grantMapReward(paid, reward);
+  if (!grant.ok) return rejectAction(state, grant.reason);
   grant.nextState.mapProgress.pendingSecretEncounter = null;
   // 选择为配置固定奖励，消费既有待办即可防重领；不再占用新的随机序号。
   return succeedAction(grant.nextState, {
     ...detail('choice', choice.text),
-    reward: choice.reward,
+    reward,
+    ...(chain ? { chain } : {}),
   });
 }
 export function claimMilestoneChest(

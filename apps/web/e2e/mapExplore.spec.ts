@@ -15,6 +15,9 @@ const {
   exploreSecretRealm,
   getExpeditionPaths,
   getSecretRealmConfig,
+  getSecretEncounter,
+  getExpeditionStep,
+  isExpeditionChainDue,
   unitsToMicros,
   clonePlayerState,
 } = shared;
@@ -50,7 +53,8 @@ function withKind(p: PlayerState, kind: string) {
     const paths = getExpeditionPaths(next, 'qingshilin')!;
     for (const [index, path] of paths.entries()) {
       const r = exploreSecretRealm(next, 'qingshilin', devSeed, index);
-      if (r.ok && r.detail.kind === kind) return { state: next, index, label: `选择${PATH_NAMES[path]}` };
+      const due = path === 'encounter' && isExpeditionChainDue(next, 'qingshilin', getExpeditionStep(next, 'qingshilin')!.step);
+      if (r.ok && r.detail.kind === kind) return { state: next, index, label: `选择${due ? '奇遇·续' : PATH_NAMES[path]}` };
     }
   }
   throw new Error('kind missing');
@@ -237,12 +241,11 @@ for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     const base = ready();
     base.mapProgress.realms.qingshilin.exploration = 13;
+    base.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
     const { state: p, index, label } = withKind(base, 'encounter');
     const expected = exploreSecretRealm(p, 'qingshilin', devSeed, index),
       pending = expected.nextState.mapProgress.pendingSecretEncounter!,
-      enc = getSecretRealmConfig('qingshilin')!.encounters.find(
-        (e) => e.id === pending.encounterId,
-      )!;
+      enc = getSecretEncounter('qingshilin', pending.encounterId)!.encounter;
     await seed(page, p);
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
@@ -508,4 +511,39 @@ for (const width of [375, 1280])
     await closeBattle(page);
     await expect(page.getByRole('group', { name: '三段开荒进度' })).toContainText('腹地已破');
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
+  });
+
+for (const width of [375, 1280])
+  test(`奇遇链：续接路口、节次、代价标注与付不起禁用 ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const p = ready();
+    p.mapProgress.currentMapNodeId = 'qingshilin';
+    p.mapProgress.realms.qingshilin.exploration = 20;
+    p.mapProgress.realms.qingshilin.claimedMilestones = [15];
+    p.mapProgress.realms.qingshilin.chain = { step: 1 };
+    p.mapProgress.realms.qingshilin.condition = { healthBp: 1800, spiritBp: 9000 };
+    const chain = getSecretRealmConfig('qingshilin')!.chain, node = chain.nodes[1];
+    await seed(page, p);
+    await openMap(page);
+    await inspectAtlasNode(page, '青石林');
+    const card = page.getByRole('region', { name: '开荒' }).getByRole('button', { name: '选择奇遇·续' });
+    await expect(card).toBeVisible();
+    await card.click();
+    const dialog = page.getByRole('dialog', { name: node.title });
+    await expect(dialog).toContainText(`奇遇链 · ${chain.title}`);
+    await expect(dialog.getByRole('img', { name: '第 2 节，共 3 节' })).toBeVisible();
+    const advance = dialog.getByRole('button', { name: new RegExp(`^${node.choices.find((c) => c.advance)!.label}`) });
+    await expect(advance).toContainText('耗气血 20%');
+    await expect(advance).toContainText('气血不足');
+    await expect(advance).toBeDisabled();
+    for (const dark of [false, true]) {
+      await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
+      await dialog.screenshot({
+        path: `/private/tmp/claude-501/s/206394816381/scratchpad/e4-chain-${width}-${dark ? 'dark' : 'light'}.png`,
+      });
+    }
+    await page.evaluate(() => document.documentElement.classList.toggle('dark', false));
+    await dialog.getByRole('button', { name: node.choices.find((c) => !c.advance)!.label, exact: true }).click();
+    await expect(dialog).toBeHidden();
+    expect((await saved(page)).mapProgress.realms.qingshilin.chain).toEqual({ step: 1, closed: true });
   });
