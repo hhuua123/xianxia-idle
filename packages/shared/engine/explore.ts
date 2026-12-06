@@ -121,27 +121,34 @@ function rng(seed: BattleSeed, nonce: number) {
       keyLow: keyedHash32(seed.keyLow, seed.keyHigh, base + 6),
       keyHigh: keyedHash32(seed.keyLow, seed.keyHigh, base + 7),
     },
+    // 掉落子键：由通道 3/5 派生，掉落项再多也不占用其他通道。
+    drop: (lane: number) =>
+      keyedUniform(
+        keyedHash32(seed.keyLow, seed.keyHigh, base + 3),
+        keyedHash32(seed.keyLow, seed.keyHigh, base + 5),
+        lane,
+      ),
   };
 }
+/** 掉落表：灵石必得；每种材料独立判定；入门装备单独判定后从部位池取一件。 */
 function rollDrops(cfg: SecretRealmConfig, random: ReturnType<typeof rng>): MapReward {
   const drops = cfg.drops,
-    total = drops.items.reduce((s, i) => s + i.weight, 0);
-  let pick = random.roll(3) * total;
-  const item =
-    drops.items.find((i) => {
-      pick -= i.weight;
-      return pick < 0;
-    }) ?? drops.items[drops.items.length - 1];
+    items: MapReward['items'] = [];
+  drops.items.forEach((entry, i) => {
+    if (random.drop(i * 2) * 10000 < entry.chanceBp)
+      items.push({
+        itemId: entry.itemId,
+        quantity: entry.min + Math.floor(random.drop(i * 2 + 1) * (entry.max - entry.min + 1)),
+      });
+  });
+  const gear = drops.equipment, lane = drops.items.length * 2;
+  if (random.drop(lane) * 10000 < gear.chanceBp)
+    items.push({ itemId: gear.itemIds[Math.floor(random.drop(lane + 1) * gear.itemIds.length)], quantity: 1 });
   return {
     spiritStones:
       drops.spiritStoneMin +
       Math.floor(random.roll(4) * (drops.spiritStoneMax - drops.spiritStoneMin + 1)),
-    items: [
-      {
-        itemId: item.itemId,
-        quantity: item.min + Math.floor(random.roll(5) * (item.max - item.min + 1)),
-      },
-    ],
+    items,
   };
 }
 function battle(
@@ -407,25 +414,13 @@ export function sweepSecretRealm(
   d.staminaSpent = times * MAP_CONFIG.exploreCost;
   for (let i = 0; i < times; i++) {
     next.mapProgress.actionNonce++;
-    const random = rng(seed, next.mapProgress.actionNonce),
-      hostile = ambusher(next, random);
-    if (hostile) {
-      const result = battle(next, cfg, cfg.enforcer, 'ambush', random, hostile);
-      if (!result.ok) return rejectAction(state, result.reason);
-      next = result.nextState;
-      d.battles.push(...result.detail.battles);
-      d.reward.spiritStones += result.detail.reward.spiritStones;
-      d.reward.items.push(...result.detail.reward.items);
-      d.lostSpiritStonesMicro += result.detail.lostSpiritStonesMicro;
-      d.reputationGained += result.detail.reputationGained;
-    } else {
-      const reward = rollDrops(cfg, random),
-        grant = grantMapReward(next, reward);
-      if (!grant.ok) return rejectAction(state, grant.reason);
-      next = grant.nextState;
-      d.reward.spiritStones += reward.spiritStones;
-      d.reward.items.push(...reward.items);
-    }
+    // 劫修玩法待定：扫荡不触发伏击，每次都按妖兽掉落结算。
+    const reward = rollDrops(cfg, rng(seed, next.mapProgress.actionNonce)),
+      grant = grantMapReward(next, reward);
+    if (!grant.ok) return rejectAction(state, grant.reason);
+    next = grant.nextState;
+    d.reward.spiritStones += reward.spiritStones;
+    d.reward.items.push(...reward.items);
   }
   return succeedAction(next, d);
 }

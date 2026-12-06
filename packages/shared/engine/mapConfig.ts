@@ -37,7 +37,10 @@ export interface SecretRealmConfig {
   drops: {
     spiritStoneMin: number;
     spiritStoneMax: number;
-    items: { itemId: string; min: number; max: number; weight: number }[];
+    /** 每项独立判定：命中概率（万分比）与数量区间 */
+    items: { itemId: string; chanceBp: number; min: number; max: number }[];
+    /** 入门装备：命中后从本副本部位池等概率取一件 */
+    equipment: { chanceBp: number; itemIds: string[] };
   };
   ambushBonus: { spiritStones: number; reputation: number };
   bossReward: MapReward;
@@ -318,10 +321,17 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       (previous && d.spiritStoneMin <= previous.drops.spiritStoneMin) ||
       !Array.isArray(d.items) ||
       !d.items.length ||
+      new Set(d.items.map((x) => x.itemId)).size !== d.items.length ||
       !d.items.every(
         (x) =>
-          getItemConfig(x.itemId) && int(x.min, 1) && int(x.max, x.min) && int(x.weight, 1),
-      )
+          getItemConfig(x.itemId) && int(x.min, 1) && int(x.max, x.min) && int(x.chanceBp, 1) && x.chanceBp <= 10000,
+      ) ||
+      !d.equipment ||
+      !int(d.equipment.chanceBp) ||
+      d.equipment.chanceBp > 10000 ||
+      !Array.isArray(d.equipment.itemIds) ||
+      !d.equipment.itemIds.length ||
+      !d.equipment.itemIds.every((id) => getItemConfig(id)?.category === 'equipment')
     )
       fail('drops');
     if (

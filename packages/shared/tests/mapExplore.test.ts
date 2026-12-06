@@ -260,7 +260,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     const swept = sweepSecretRealm(r.nextState, 'qingshilin', 5, seed);
     expect(swept.ok).toBe(true);
     expect(swept.nextState.stamina.current).toBe(14);
-    expect(swept.detail?.reward.spiritStones).toBeGreaterThanOrEqual(5 * 40);
+    expect(swept.detail?.reward.spiritStones).toBeGreaterThanOrEqual(5 * SECRET_REALMS[0].drops.spiritStoneMin);
     expect(swept.nextState.mapProgress.actionNonce).toBe(6);
     const poor = ready('qi');
     poor.age = poor.lifespan.base;
@@ -320,7 +320,7 @@ describe('叛门截杀与商盟', () => {
     expect(r.detail?.battles[0].report.roster?.filter((u) => u.side === 'enemy').map((u) => u.portrait))
       .toEqual(['/assets/portraits/battle/enforcer_qingyun.webp', '/assets/portraits/battle/enforcer_qingyun.webp']);
     expect(r.detail?.reputationGained).toBe(5);
-    expect(r.detail?.reward.spiritStones).toBeGreaterThanOrEqual(75);
+    expect(r.detail?.reward.spiritStones).toBeGreaterThanOrEqual(SECRET_REALMS[0].drops.spiritStoneMin + SECRET_REALMS[0].ambushBonus.spiritStones);
     const neutral = clonePlayerState(s);
     neutral.sect.sectRelations.qingyun = 'neutral';
     expect(exploreSecretRealm(neutral, 'qingshilin', key).detail?.kind).not.toBe('ambush');
@@ -345,7 +345,7 @@ describe('叛门截杀与商盟', () => {
       expect(r.nextState.injury.healAtAge).toBe(s.age + MAP_CONFIG.injuryYears);
     },
   );
-  it('扫荡同样会截杀；50处截杀不误标Boss通关，下一次可以再战Boss', () => {
+  it('扫荡不触发截杀（劫修待定）；50处截杀不误标Boss通关，下一次可以再战Boss', () => {
     const s = ready();
     s.sect.sectRelations.qingyun = 'hostile';
     s.mapProgress.realms.qingshilin.exploration = 49;
@@ -358,7 +358,8 @@ describe('叛门截杀与商盟', () => {
     cleared.mapProgress.realms.qingshilin.exploration = 50;
     cleared.mapProgress.realms.qingshilin.bossDefeated = true;
     const swept = sweepSecretRealm(cleared, 'qingshilin', 1, key);
-    expect(swept.detail?.battles[0].kind).toBe('ambush');
+    expect(swept.ok).toBe(true);
+    expect(swept.detail?.battles).toEqual([]);
   });
   it('MUD仅相邻房间可移，固定坊市交易与赔罪校验房间及余额', () => {
     let s = ready();

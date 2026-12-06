@@ -374,28 +374,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 40,
-        "spiritStoneMax": 65,
+        "spiritStoneMin": 19,
+        "spiritStoneMax": 31,
         "items": [
           {
             "itemId": "lingcao_1",
+            "chanceBp": 1250,
             "min": 1,
-            "max": 2,
-            "weight": 45
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_1",
+            "chanceBp": 375,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_1",
+            "chanceBp": 750,
             "min": 1,
-            "max": 2,
-            "weight": 40
+            "max": 2
           },
           {
-            "itemId": "qingshilin_blade",
+            "itemId": "yaodan_1",
+            "chanceBp": 225,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_1",
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 500,
+          "itemIds": [
+            "starter_1_weapon",
+            "starter_1_armor"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 35,
@@ -405,7 +424,7 @@
         "spiritStones": 150,
         "items": [
           {
-            "itemId": "qingshilin_blade",
+            "itemId": "starter_1_weapon",
             "quantity": 1
           }
         ]
@@ -499,7 +518,7 @@
             "spiritStones": 120,
             "items": [
               {
-                "itemId": "qingshilin_blade",
+                "itemId": "starter_1_weapon",
                 "quantity": 1
               }
             ]
@@ -605,28 +624,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 80,
-        "spiritStoneMax": 130,
+        "spiritStoneMin": 30,
+        "spiritStoneMax": 50,
         "items": [
           {
             "itemId": "lingcao_1",
-            "min": 2,
-            "max": 2,
-            "weight": 45
+            "chanceBp": 2500,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_1",
+            "chanceBp": 750,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_1",
-            "min": 2,
-            "max": 2,
-            "weight": 40
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "baiyushan_blade",
+            "itemId": "yaodan_1",
+            "chanceBp": 450,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_1",
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 500,
+          "itemIds": [
+            "starter_1_helm",
+            "starter_1_boots"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 70,
@@ -636,7 +674,7 @@
         "spiritStones": 300,
         "items": [
           {
-            "itemId": "baiyushan_blade",
+            "itemId": "starter_1_helm",
             "quantity": 1
           }
         ]
@@ -730,7 +768,7 @@
             "spiritStones": 240,
             "items": [
               {
-                "itemId": "baiyushan_blade",
+                "itemId": "starter_1_helm",
                 "quantity": 1
               }
             ]
@@ -836,28 +874,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 120,
-        "spiritStoneMax": 195,
+        "spiritStoneMin": 41,
+        "spiritStoneMax": 69,
         "items": [
           {
             "itemId": "lingcao_1",
-            "min": 2,
-            "max": 3,
-            "weight": 45
+            "chanceBp": 5000,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_1",
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_1",
-            "min": 2,
-            "max": 3,
-            "weight": 40
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "baiyushan_blade",
+            "itemId": "yaodan_1",
+            "chanceBp": 900,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_1",
+            "chanceBp": 6000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 500,
+          "itemIds": [
+            "starter_1_ring",
+            "starter_1_necklace"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 105,
@@ -867,7 +924,7 @@
         "spiritStones": 450,
         "items": [
           {
-            "itemId": "baiyushan_blade",
+            "itemId": "starter_1_ring",
             "quantity": 1
           }
         ]
@@ -961,7 +1018,7 @@
             "spiritStones": 360,
             "items": [
               {
-                "itemId": "baiyushan_blade",
+                "itemId": "starter_1_ring",
                 "quantity": 1
               }
             ]
@@ -1067,28 +1124,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 160,
-        "spiritStoneMax": 260,
+        "spiritStoneMin": 45,
+        "spiritStoneMax": 75,
         "items": [
           {
             "itemId": "lingcao_2",
-            "min": 3,
-            "max": 3,
-            "weight": 45
+            "chanceBp": 1250,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_2",
+            "chanceBp": 375,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_2",
-            "min": 3,
-            "max": 3,
-            "weight": 40
+            "chanceBp": 750,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "zixiaodi_blade",
+            "itemId": "yaodan_2",
+            "chanceBp": 225,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_2",
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 350,
+          "itemIds": [
+            "starter_2_weapon",
+            "starter_2_armor"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 140,
@@ -1098,7 +1174,7 @@
         "spiritStones": 600,
         "items": [
           {
-            "itemId": "zixiaodi_blade",
+            "itemId": "starter_2_weapon",
             "quantity": 1
           }
         ]
@@ -1192,7 +1268,7 @@
             "spiritStones": 480,
             "items": [
               {
-                "itemId": "zixiaodi_blade",
+                "itemId": "starter_2_weapon",
                 "quantity": 1
               }
             ]
@@ -1298,28 +1374,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 200,
-        "spiritStoneMax": 325,
+        "spiritStoneMin": 64,
+        "spiritStoneMax": 106,
         "items": [
           {
             "itemId": "lingcao_2",
-            "min": 3,
-            "max": 4,
-            "weight": 45
+            "chanceBp": 2500,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_2",
+            "chanceBp": 750,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_2",
-            "min": 3,
-            "max": 4,
-            "weight": 40
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "zixiaodi_blade",
+            "itemId": "yaodan_2",
+            "chanceBp": 450,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_2",
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 350,
+          "itemIds": [
+            "starter_2_helm",
+            "starter_2_boots"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 175,
@@ -1329,7 +1424,7 @@
         "spiritStones": 750,
         "items": [
           {
-            "itemId": "zixiaodi_blade",
+            "itemId": "starter_2_helm",
             "quantity": 1
           }
         ]
@@ -1423,7 +1518,7 @@
             "spiritStones": 600,
             "items": [
               {
-                "itemId": "zixiaodi_blade",
+                "itemId": "starter_2_helm",
                 "quantity": 1
               }
             ]
@@ -1529,28 +1624,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 240,
-        "spiritStoneMax": 390,
+        "spiritStoneMin": 83,
+        "spiritStoneMax": 139,
         "items": [
           {
             "itemId": "lingcao_2",
-            "min": 3,
-            "max": 4,
-            "weight": 45
+            "chanceBp": 5000,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_2",
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_2",
-            "min": 3,
-            "max": 4,
-            "weight": 40
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "zixiaodi_blade",
+            "itemId": "yaodan_2",
+            "chanceBp": 900,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_2",
+            "chanceBp": 6000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 350,
+          "itemIds": [
+            "starter_2_ring",
+            "starter_2_necklace"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 210,
@@ -1560,7 +1674,7 @@
         "spiritStones": 900,
         "items": [
           {
-            "itemId": "zixiaodi_blade",
+            "itemId": "starter_2_ring",
             "quantity": 1
           }
         ]
@@ -1654,7 +1768,7 @@
             "spiritStones": 720,
             "items": [
               {
-                "itemId": "zixiaodi_blade",
+                "itemId": "starter_2_ring",
                 "quantity": 1
               }
             ]
@@ -1760,28 +1874,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 280,
-        "spiritStoneMax": 455,
+        "spiritStoneMin": 90,
+        "spiritStoneMax": 150,
         "items": [
           {
             "itemId": "lingcao_3",
-            "min": 4,
-            "max": 5,
-            "weight": 45
+            "chanceBp": 1250,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_3",
+            "chanceBp": 375,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_3",
-            "min": 4,
-            "max": 5,
-            "weight": 40
+            "chanceBp": 750,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "moyingu_blade",
+            "itemId": "yaodan_3",
+            "chanceBp": 225,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_3",
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 200,
+          "itemIds": [
+            "starter_3_weapon",
+            "starter_3_armor"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 245,
@@ -1791,7 +1924,7 @@
         "spiritStones": 1050,
         "items": [
           {
-            "itemId": "moyingu_blade",
+            "itemId": "starter_3_weapon",
             "quantity": 1
           }
         ]
@@ -1885,7 +2018,7 @@
             "spiritStones": 840,
             "items": [
               {
-                "itemId": "moyingu_blade",
+                "itemId": "starter_3_weapon",
                 "quantity": 1
               }
             ]
@@ -1991,28 +2124,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 320,
-        "spiritStoneMax": 520,
+        "spiritStoneMin": 107,
+        "spiritStoneMax": 179,
         "items": [
           {
             "itemId": "lingcao_3",
-            "min": 4,
-            "max": 5,
-            "weight": 45
+            "chanceBp": 2500,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_3",
+            "chanceBp": 750,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_3",
-            "min": 4,
-            "max": 5,
-            "weight": 40
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "moyingu_blade",
+            "itemId": "yaodan_3",
+            "chanceBp": 450,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_3",
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 200,
+          "itemIds": [
+            "starter_3_helm",
+            "starter_3_boots"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 280,
@@ -2022,7 +2174,7 @@
         "spiritStones": 1200,
         "items": [
           {
-            "itemId": "moyingu_blade",
+            "itemId": "starter_3_helm",
             "quantity": 1
           }
         ]
@@ -2116,7 +2268,7 @@
             "spiritStones": 960,
             "items": [
               {
-                "itemId": "moyingu_blade",
+                "itemId": "starter_3_helm",
                 "quantity": 1
               }
             ]
@@ -2222,28 +2374,47 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 360,
-        "spiritStoneMax": 585,
+        "spiritStoneMin": 124,
+        "spiritStoneMax": 208,
         "items": [
           {
             "itemId": "lingcao_3",
-            "min": 4,
-            "max": 6,
-            "weight": 45
+            "chanceBp": 5000,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_3",
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_3",
-            "min": 4,
-            "max": 6,
-            "weight": 40
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "moyingu_blade",
+            "itemId": "yaodan_3",
+            "chanceBp": 900,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_3",
+            "chanceBp": 6000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 200,
+          "itemIds": [
+            "starter_3_ring",
+            "starter_3_necklace"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 315,
@@ -2253,7 +2424,7 @@
         "spiritStones": 1350,
         "items": [
           {
-            "itemId": "moyingu_blade",
+            "itemId": "starter_3_ring",
             "quantity": 1
           }
         ]
@@ -2347,7 +2518,7 @@
             "spiritStones": 1080,
             "items": [
               {
-                "itemId": "moyingu_blade",
+                "itemId": "starter_3_ring",
                 "quantity": 1
               }
             ]
@@ -2453,28 +2624,48 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 400,
-        "spiritStoneMax": 650,
+        "spiritStoneMin": 131,
+        "spiritStoneMax": 219,
         "items": [
           {
             "itemId": "lingcao_4",
-            "min": 5,
-            "max": 6,
-            "weight": 45
+            "chanceBp": 2500,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_4",
+            "chanceBp": 750,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_4",
-            "min": 5,
-            "max": 6,
-            "weight": 40
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "jieyuan_blade",
+            "itemId": "yaodan_4",
+            "chanceBp": 450,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_4",
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 200,
+          "itemIds": [
+            "starter_4_weapon",
+            "starter_4_armor",
+            "starter_4_helm"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 350,
@@ -2484,7 +2675,7 @@
         "spiritStones": 1500,
         "items": [
           {
-            "itemId": "jieyuan_blade",
+            "itemId": "starter_4_weapon",
             "quantity": 1
           }
         ]
@@ -2578,7 +2769,7 @@
             "spiritStones": 1200,
             "items": [
               {
-                "itemId": "jieyuan_blade",
+                "itemId": "starter_4_weapon",
                 "quantity": 1
               }
             ]
@@ -2684,28 +2875,48 @@
         ]
       },
       "drops": {
-        "spiritStoneMin": 440,
-        "spiritStoneMax": 715,
+        "spiritStoneMin": 152,
+        "spiritStoneMax": 254,
         "items": [
           {
             "itemId": "lingcao_4",
-            "min": 5,
-            "max": 7,
-            "weight": 45
+            "chanceBp": 5000,
+            "min": 1,
+            "max": 2
+          },
+          {
+            "itemId": "jingpo_4",
+            "chanceBp": 1500,
+            "min": 1,
+            "max": 1
           },
           {
             "itemId": "yaogu_4",
-            "min": 5,
-            "max": 7,
-            "weight": 40
+            "chanceBp": 3000,
+            "min": 1,
+            "max": 2
           },
           {
-            "itemId": "jieyuan_blade",
+            "itemId": "yaodan_4",
+            "chanceBp": 900,
             "min": 1,
-            "max": 1,
-            "weight": 15
+            "max": 1
+          },
+          {
+            "itemId": "yaorou_4",
+            "chanceBp": 6000,
+            "min": 1,
+            "max": 3
           }
-        ]
+        ],
+        "equipment": {
+          "chanceBp": 200,
+          "itemIds": [
+            "starter_4_ring",
+            "starter_4_boots",
+            "starter_4_necklace"
+          ]
+        }
       },
       "ambushBonus": {
         "spiritStones": 385,
@@ -2715,7 +2926,7 @@
         "spiritStones": 1650,
         "items": [
           {
-            "itemId": "jieyuan_blade",
+            "itemId": "starter_4_ring",
             "quantity": 1
           }
         ]
@@ -2809,7 +3020,7 @@
             "spiritStones": 1320,
             "items": [
               {
-                "itemId": "jieyuan_blade",
+                "itemId": "starter_4_ring",
                 "quantity": 1
               }
             ]
