@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "note": "宗门普通弟子的战斗属性。基准 = 同境界节点的境界基础属性 + 本宗功法（按期数折算层数）+ 商盟同境界整套装备 × 期数折算；再乘宗门底蕴（npcRoster.json tiers.heritageBp）、个人天资浮动与出招风格倾斜。",
+  "talentSpreadBp": 800,
+  "scaledStats": ["health", "attack", "spirit", "physicalResist", "magicResist"],
+  "gongfaLevelBpByPeriod": {
+    "qi": [3400, 6700, 10000],
+    "foundation": [3400, 6700, 10000],
+    "jindan": [2000, 4000, 6000, 8000, 10000],
+    "yuanying": [2000, 4000, 6000, 8000, 10000]
+  },
+  "gear": {
+    "qi": { "items": ["commerce_qi_weapon", "commerce_qi_armor", "commerce_qi_helm", "commerce_qi_boots", "commerce_qi_ring", "commerce_qi_necklace"], "shareBpByPeriod": [3000, 6000, 9000] },
+    "foundation": { "items": ["commerce_foundation_weapon", "commerce_foundation_armor", "commerce_foundation_helm", "commerce_foundation_boots", "commerce_foundation_ring", "commerce_foundation_necklace"], "shareBpByPeriod": [3000, 6000, 9000] },
+    "jindan": { "items": ["commerce_jindan_weapon", "commerce_jindan_armor", "commerce_jindan_helm", "commerce_jindan_boots", "commerce_jindan_ring", "commerce_jindan_necklace"], "shareBpByPeriod": [2000, 4000, 6000, 8000, 10000] },
+    "yuanying": { "items": ["commerce_yuanying_weapon", "commerce_yuanying_armor", "commerce_yuanying_helm", "commerce_yuanying_boots", "commerce_yuanying_ring", "commerce_yuanying_necklace"], "shareBpByPeriod": [2000, 4000, 6000, 8000, 10000] }
+  },
+  "styleTilts": {
+    "qingyun": {
+      "swift": { "speed": 10800, "crit": 11000, "health": 9600 },
+      "heavy": { "attack": 10800, "speed": 9400 },
+      "array": { "spirit": 10800, "accuracy": 11000, "attack": 9700 }
+    },
+    "badao": {
+      "wild": { "attack": 10800, "crit": 10800, "physicalResist": 9400 },
+      "patient": { "health": 10600, "physicalResist": 10800, "attack": 9500 },
+      "twin": { "speed": 10600, "accuracy": 10800, "health": 9600 }
+    },
+    "yuling": {
+      "tamer": { "spirit": 10800, "qiRecovery": 10800, "attack": 9500 },
+      "flock": { "spirit": 10600, "magicResist": 10600, "health": 9700 },
+      "beastform": { "health": 10800, "attack": 10500, "spirit": 9300 }
+    },
+    "zhenyue": {
+      "bulwark": { "health": 10800, "physicalResist": 10800, "speed": 9300 },
+      "rebound": { "physicalResist": 10600, "critResist": 11000, "attack": 9600 },
+      "avalanche": { "attack": 10800, "crit": 10600, "speed": 9500 }
+    },
+    "xingluo": {
+      "stararray": { "spirit": 10800, "magicResist": 10600, "health": 9500 },
+      "divination": { "accuracy": 11000, "critResist": 10800, "attack": 9600 },
+      "orb": { "spirit": 10600, "attack": 10600, "physicalResist": 9400 }
+    },
+    "yingyue": {
+      "phantom": { "speed": 10800, "evade": 11000, "health": 9500 },
+      "ambush": { "crit": 11000, "attack": 10600, "physicalResist": 9400 },
+      "crescent": { "attack": 10600, "speed": 10600, "health": 9500 }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # 宗门 NPC 名册设计稿（草案 v0.3）
 
 > 状态：**草案，待 GPT 决策**。本文只提出结构和规则，不改代码。
-> **实施进度**：P0 已落地（`packages/shared/engine/npcRoster.ts`、`config/npcNames.json`、`config/npcRoster.json`、`tests/npcRoster.test.ts`），宗门档位暂用 4.4.2 的示例。
+> **实施进度**：P0 已落地（`packages/shared/engine/npcRoster.ts`、`config/npcNames.json`、`config/npcRoster.json`、`tests/npcRoster.test.ts`），宗门档位暂用 4.4.2 的示例。P1 已落地：同门名录界面（内务执事 → 同门名录）与战斗属性（`engine/npcCombat.ts`、`config/npcCombat.json`、`tests/npcCombat.test.ts`，规则见 4.5）。
 >
 > **已定**（2026-12-06 用户决定）：
 > - 名册**全服共用一份**，所有玩家看到同一批弟子。
@@ -175,9 +175,22 @@ nonce = hash32(sectId, 序号, 字段编号, 尝试次数)
 
 ### 4.5 战斗属性
 
-- 按"宗门 `starterStats` + 宗门属性权重 + 境界档位 × 底蕴系数"生成，加 ±8% 的个体浮动，并随出招风格做小幅倾斜（快剑偏速度和暴击，硬抗偏生命和物抗）。
-- 功法从本宗功法池按境界选取，直接接入现有战斗引擎（与 `trials.ts` 的擂台挑战同一套结算）。
-- 浮动只用 `keyedUniform`，同一个弟子每次算出的属性都一样。
+已实现（`engine/npcCombat.ts`、`config/npcCombat.json`），与玩家走同一套数值源。基准是"同境界、同宗门、按期数配齐功法与装备的弟子"：
+
+1. **境界基础**：取 `realm_attributes_v1.json` 中该弟子境界节点（境界 / 期 / 层）的基础属性。
+2. **装备**：商盟同境界整套六件（`commerce_<境界>_*`，+0）按期数折算计入。练气、筑基三期为 30% / 60% / 90%；金丹、元婴五期为 20%–100%。
+3. **功法**：本源 / 攻伐 / 护体按 `gongfa_rules_v1.json` 的境界槽位填满。本宗功法优先，阶位高者优先；本宗不够时用散修通用功法补位。层数按期数折算（三期 34% / 67% / 100%，五期 20%–100%，向上取整）。固定属性与本源百分比的算法与玩家旧版结算一致。
+4. **乘区**：生命、攻击、神识、物抗、仙抗依次乘宗门底蕴 `heritageBp` 和个人天资（±8%，`keyedUniform` 专用字段 40，与名册身份字段互不重叠）；最后按出招风格倾斜，每宗三种风格各有配置，单项在 80%–120% 之间（如快剑：速度 +8%、暴击 +10%、生命 −4%）。概率属性封顶 100。
+5. **输出**：
+   - `getRosterNpcCombatProfile(id)`：属性、综合战力（与玩家同口径的 `statMeta` 加权）、天资与功法；
+   - `createRosterNpcCombatUnit(id, unitId)`：可直接交给 `runBattle` / `runTeamBattle` 的单位。
+
+实测参考（全服种子）：
+- 同节点上，弟子战力比刚入宗、没有装备和功法投入的玩家高约 10%–35%，与有投入的玩家相当。
+- 强宗各境界的中位战力高于弱宗。
+- 金丹弟子稳胜练气弟子。
+
+战斗属性单独成文件，调数值不会改变名册身份；改动属性规则时需提升 `npcCombat.json` 的 `version`。
 
 ---
 
