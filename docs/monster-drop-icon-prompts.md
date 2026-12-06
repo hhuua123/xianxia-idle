@@ -124,3 +124,5 @@ Left to right the four variants are made of: green bamboo and hemp cord; warm re
 3. 运行 `pnpm --filter @xianxia/web test -- itemIcons`：检查 48 个文件都在、都是 RGBA PNG、都不超过 30KB。
 4. 看三处效果：纳戒列表（40px）、物品详情、一键历练结算单（26px）。分别在日间和夜间、375px 和 1280px 下检查轮廓是否清楚、四个品级能否区分。
 5. 验收红线：不能出现任何文字或乱码；I4 妖丹、I6 破境丹和现有丹药瓶三者一眼能分开。
+
+2026-12-06：I1–I12 共 48 枚专属图标已按同名路径交付。最终提示词见 [生成记录](monster-drop-icon-generation.json)，规格、测试及双端昼夜页面验收见 [交付记录](monster-drop-icon-delivery.json)，预览与截图见 `docs/monster-drop-icon-evidence/`。物品详情已优先使用本批专属图标，保留现有布局。

@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-06",
+  "verdict": "PASS",
+  "scope": "docs/monster-drop-icon-prompts.md I1–I12 的48枚图标、同名占位替换及专属物品详情图接入；不包含掉落数值、结算规则或页面重新设计",
+  "baselineCommit": "8353423",
+  "branch": "codex/monster-drop-icons",
+  "counts": {
+    "groups": 12,
+    "icons": 48,
+    "imagegenCalls": 14,
+    "totalBytes": 731764,
+    "largestFileBytes": 22195
+  },
+  "destination": "apps/web/public/assets/icons/items/",
+  "filenames": {
+    "I1": "lingcao_1.png … lingcao_4.png",
+    "I2": "jingpo_1.png … jingpo_4.png",
+    "I3": "yaogu_1.png … yaogu_4.png",
+    "I4": "yaodan_1.png … yaodan_4.png",
+    "I5": "yaorou_1.png … yaorou_4.png",
+    "I6": "pojing_pill_1.png … pojing_pill_4.png",
+    "I7": "starter_1_weapon.png … starter_4_weapon.png",
+    "I8": "starter_1_armor.png … starter_4_armor.png",
+    "I9": "starter_1_helm.png … starter_4_helm.png",
+    "I10": "starter_1_ring.png … starter_4_ring.png",
+    "I11": "starter_1_boots.png … starter_4_boots.png",
+    "I12": "starter_1_necklace.png … starter_4_necklace.png"
+  },
+  "generation": {
+    "tool": "image_gen.imagegen",
+    "mode": "built-in",
+    "prompts": "docs/monster-drop-icon-generation.json",
+    "method": "每组单独生成四联图；灵草收敛外部光晕、妖丹去除底雾另由imagegen定向修正。最终按四个等宽单元切分、同组使用共同裁切和缩放，导出128px RGBA PNG。",
+    "sourceFiles": "原始四联图保留在生成记录中列出的Codex generated_images路径",
+    "processing": "仅进行分切、极低alpha杂点清理、共同缩放、居中透明留边和无损PNG压缩；未用代码绘制或替代主体。"
+  },
+  "technicalChecks": {
+    "dimensions": "PASS — 全部128×128",
+    "pngMode": "PASS — 全部RGBA，PNG color type 6",
+    "transparency": "PASS — 全部真实alpha，范围0–255",
+    "margins": "PASS — 四周最小留边10.9375%，符合至少10%",
+    "size": "PASS — 全部≤30,000字节，严于测试的30×1024字节",
+    "names": "PASS — 与48件物品配置逐项对应，无缺失或多余文件",
+    "uniqueness": "PASS — 48个最终哈希互不相同，均不同于所替换的占位图",
+    "audit": "docs/monster-drop-icon-evidence/technical-audit.json"
+  },
+  "visualChecks": {
+    "textFrameShadowPollution": "PASS — 所有图标未见文字、汉字、数字、Logo、水印、UI边框或投影",
+    "style": "PASS — 同组视角与比例一致，整体使用克制国风描线和低饱和材质",
+    "gradeProgression": "PASS — 朴素材质→内光细节→金纹→星辉；法器对应青竹、赤铜、玄金、星陨材质，不将品级外框画入图标",
+    "smallSizes": "PASS — 26px与40px浅深底检查轮廓清楚",
+    "corePillBottle": "PASS — 妖丹圆珠竖瞳、破境丹莲瓣托盘、旧丹药瓶轮廓明确不同",
+    "previews": [
+      "docs/monster-drop-icon-evidence/materials-contact-sheet.webp",
+      "docs/monster-drop-icon-evidence/gear-contact-sheet.webp",
+      "docs/monster-drop-icon-evidence/small-size-check.webp",
+      "docs/monster-drop-icon-evidence/core-pill-bottle-check.webp"
+    ]
+  },
+  "integration": {
+    "result": "PASS",
+    "changedFile": "apps/web/src/lib/inventoryAssets.ts",
+    "reason": "现有详情映射仍会将新装备和破境丹指向通用装备图、药瓶图，与专属图标及三处验收要求冲突。",
+    "change": "优先返回/assets/icons/items/专属图标。当前恰好覆盖本批48件物品，不改变其他物品的既有大图映射，不修改布局或样式。",
+    "configChanged": false,
+    "uiLayoutChanged": false
+  },
+  "tests": {
+    "requiredCommand": {
+      "command": "pnpm --filter @xianxia/web test -- itemIcons",
+      "result": "PASS",
+      "actualRun": "31个文件、251项Web测试全部通过，其中itemIcons包含2项；当前脚本的双--命令实际运行整个Web测试集。"
+    },
+    "typecheck": {
+      "command": "pnpm typecheck",
+      "result": "PASS"
+    },
+    "fullSuite": {
+      "command": "pnpm test",
+      "result": "PASS",
+      "files": 91,
+      "tests": 1247,
+      "shared": 947,
+      "web": 251,
+      "server": 49
+    },
+    "realSweep": {
+      "command": "PLAYWRIGHT_CHANNEL=chrome pnpm --filter @xianxia/web test:browser mapExplore.spec.ts --grep 'Boss守关'",
+      "result": "PASS",
+      "tests": 2,
+      "widths": [
+        375,
+        1280
+      ],
+      "evidence": [
+        "docs/monster-drop-icon-evidence/real-sweep-375.webp",
+        "docs/monster-drop-icon-evidence/real-sweep-1280.webp"
+      ]
+    },
+    "whitespace": {
+      "command": "git diff --check",
+      "result": "PASS"
+    }
+  },
+  "browserAcceptance": {
+    "result": "PASS",
+    "origin": "http://localhost:5190",
+    "widths": [
+      375,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "views": [
+      "纳戒列表40px",
+      "物品详情",
+      "一键历练结算单26px"
+    ],
+    "combinations": 12,
+    "iconsPerViewPerCombination": 48,
+    "renderedChecks": 576,
+    "sourceImageDimensions": [
+      128,
+      128
+    ],
+    "detailIconPaths": "48/48专属路径，逐端逐主题检查",
+    "horizontalOverflow": false,
+    "report": "docs/monster-drop-icon-evidence/browser-check.json",
+    "screenshots": 28,
+    "data": "独立浏览器上下文和隔离测试存档。为覆盖全部四品，完整结算单采用既有监听器接收的结构化合成回执，属于视觉验收；不代表真实单次扫荡能掉落全部48类。真实扫荡另通过现有双端流程用例。",
+    "dailyPlayerSaveAccessed": false
+  },
+  "independentReview": {
+    "verdict": "PASS",
+    "scope": "48枚最终文件、规格和哈希、浅深底及26px/40px、专属详情映射、三处页面的双端昼夜截图与576条渲染记录",
+    "method": "独立Codex代理只读验证并抽查最终PNG，补查实际页面及真实扫荡截图",
+    "blockingFindings": []
+  },
+  "projectAcceptanceScope": "本轮仅完成美术素材与必要接入验收；权威掉落、存档、经济数值和其他阶段规则不在本轮审核范围。",
+  "preservation": "保留开始任务时已有的.claude/launch.json、服务端browserServer、其他e2e及灵根洞府设计文档改动。",
+  "publication": {
+    "committed": false,
+    "pushed": false,
+    "deployed": false
+  },
+  "evidenceDirectory": "docs/monster-drop-icon-evidence/"
+}

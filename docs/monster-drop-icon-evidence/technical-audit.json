@@ -1,0 +1,2066 @@
+[
+  {
+    "group": "I1",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/lingcao_1.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-cddd7229-38d2-4024-a4d9-a96b17d0a0a7.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      63,
+      126,
+      491,
+      584
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      19,
+      14,
+      103,
+      114
+    ],
+    "transparentMargins": [
+      0.1484375,
+      0.109375,
+      0.1953125,
+      0.109375
+    ],
+    "bytes": 8734,
+    "limitBytes": 30000,
+    "sha256": "f73b975d82ab635e331766ad7d7372b0b91ac750e199cfa8452ad03b76429491",
+    "replacedSha256": "e70046593e004bfa06878bab9d18dc1f12bcd928207316b9520285a3f96d262e"
+  },
+  {
+    "group": "I1",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/lingcao_2.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-cddd7229-38d2-4024-a4d9-a96b17d0a0a7.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      63,
+      126,
+      491,
+      584
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      17,
+      14,
+      106,
+      114
+    ],
+    "transparentMargins": [
+      0.1328125,
+      0.109375,
+      0.171875,
+      0.109375
+    ],
+    "bytes": 10730,
+    "limitBytes": 30000,
+    "sha256": "421790ff970d4a55528f02cb7a4568ac2b7fed9346e9a43264b2338b8364ecd0",
+    "replacedSha256": "e70046593e004bfa06878bab9d18dc1f12bcd928207316b9520285a3f96d262e"
+  },
+  {
+    "group": "I1",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/lingcao_3.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-cddd7229-38d2-4024-a4d9-a96b17d0a0a7.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      63,
+      126,
+      491,
+      584
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      17,
+      14,
+      110,
+      114
+    ],
+    "transparentMargins": [
+      0.1328125,
+      0.109375,
+      0.140625,
+      0.109375
+    ],
+    "bytes": 12818,
+    "limitBytes": 30000,
+    "sha256": "64e5a9259458eb04d5f80ead97dd76883bf85d2b7601cdefcd44b137a0544342",
+    "replacedSha256": "e70046593e004bfa06878bab9d18dc1f12bcd928207316b9520285a3f96d262e"
+  },
+  {
+    "group": "I1",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/lingcao_4.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-cddd7229-38d2-4024-a4d9-a96b17d0a0a7.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      63,
+      126,
+      491,
+      584
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      17,
+      14,
+      110,
+      114
+    ],
+    "transparentMargins": [
+      0.1328125,
+      0.109375,
+      0.140625,
+      0.109375
+    ],
+    "bytes": 16687,
+    "limitBytes": 30000,
+    "sha256": "9ad6e6a272f4e3fcbf4f9ca09a4e6c79e77e2965683af72afc7863c067d118c7",
+    "replacedSha256": "e70046593e004bfa06878bab9d18dc1f12bcd928207316b9520285a3f96d262e"
+  },
+  {
+    "group": "I2",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/jingpo_1.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-28df4962-72d9-4e9d-b246-4fc969672e15.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      62,
+      80,
+      478,
+      628
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      33,
+      18,
+      96,
+      108
+    ],
+    "transparentMargins": [
+      0.2578125,
+      0.140625,
+      0.25,
+      0.15625
+    ],
+    "bytes": 9375,
+    "limitBytes": 30000,
+    "sha256": "ee2a4c124c3d58bc1c2c7a1c8d01f92ad2b3d7ff5907ee667668830ab46305d9",
+    "replacedSha256": "a199d10ad5e2486259261c2b5beda08730204ff95b206ea10f7f5b219c8a0cb9"
+  },
+  {
+    "group": "I2",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/jingpo_2.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-28df4962-72d9-4e9d-b246-4fc969672e15.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      62,
+      80,
+      478,
+      628
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      33,
+      18,
+      96,
+      108
+    ],
+    "transparentMargins": [
+      0.2578125,
+      0.140625,
+      0.25,
+      0.15625
+    ],
+    "bytes": 10200,
+    "limitBytes": 30000,
+    "sha256": "a4a9236cc94e1dede419a44cbafe5b1d37a7e758525607c117f8d3e19b27dfbd",
+    "replacedSha256": "a199d10ad5e2486259261c2b5beda08730204ff95b206ea10f7f5b219c8a0cb9"
+  },
+  {
+    "group": "I2",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/jingpo_3.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-28df4962-72d9-4e9d-b246-4fc969672e15.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      62,
+      80,
+      478,
+      628
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      26,
+      14,
+      102,
+      114
+    ],
+    "transparentMargins": [
+      0.203125,
+      0.109375,
+      0.203125,
+      0.109375
+    ],
+    "bytes": 15912,
+    "limitBytes": 30000,
+    "sha256": "e93aa85a0d085392c51314141259fc6ee6355b27b6c50e3dcad9afc0432c7d4c",
+    "replacedSha256": "a199d10ad5e2486259261c2b5beda08730204ff95b206ea10f7f5b219c8a0cb9"
+  },
+  {
+    "group": "I2",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/jingpo_4.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-28df4962-72d9-4e9d-b246-4fc969672e15.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      62,
+      80,
+      478,
+      628
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      26,
+      14,
+      102,
+      114
+    ],
+    "transparentMargins": [
+      0.203125,
+      0.109375,
+      0.203125,
+      0.109375
+    ],
+    "bytes": 16853,
+    "limitBytes": 30000,
+    "sha256": "e502679ecf17c78529f359194188af33e9288e40376f8a6b3a2e05dc854d6566",
+    "replacedSha256": "a199d10ad5e2486259261c2b5beda08730204ff95b206ea10f7f5b219c8a0cb9"
+  },
+  {
+    "group": "I3",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/yaogu_1.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-35cf33bf-ed49-435f-8731-b6219a99d062.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      74,
+      144,
+      477,
+      566
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      17,
+      14,
+      110,
+      113
+    ],
+    "transparentMargins": [
+      0.1328125,
+      0.109375,
+      0.140625,
+      0.1171875
+    ],
+    "bytes": 10831,
+    "limitBytes": 30000,
+    "sha256": "460bc012d7b2694dfb9cdf2779836cd480394f0ab048c6be86cbe2da35a7c37b",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I3",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/yaogu_2.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-35cf33bf-ed49-435f-8731-b6219a99d062.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      74,
+      144,
+      477,
+      566
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      17,
+      15,
+      110,
+      113
+    ],
+    "transparentMargins": [
+      0.1328125,
+      0.1171875,
+      0.140625,
+      0.1171875
+    ],
+    "bytes": 12474,
+    "limitBytes": 30000,
+    "sha256": "bb49dc8dccd5655c01d0fc565183fd72e31db167d4b2d1d274377c686489b028",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I3",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/yaogu_3.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-35cf33bf-ed49-435f-8731-b6219a99d062.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      74,
+      144,
+      477,
+      566
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      17,
+      14,
+      111,
+      113
+    ],
+    "transparentMargins": [
+      0.1328125,
+      0.109375,
+      0.1328125,
+      0.1171875
+    ],
+    "bytes": 13728,
+    "limitBytes": 30000,
+    "sha256": "b7ff67045ec42c21b847f755966c387a2282433ae077b72d6929f18af94658a7",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I3",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/yaogu_4.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-35cf33bf-ed49-435f-8731-b6219a99d062.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      74,
+      144,
+      477,
+      566
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      16,
+      14,
+      111,
+      114
+    ],
+    "transparentMargins": [
+      0.125,
+      0.109375,
+      0.1328125,
+      0.109375
+    ],
+    "bytes": 16950,
+    "limitBytes": 30000,
+    "sha256": "e19f569db93e05a369b51603cc877f2a2f45fcd9537861f0689b1a100647aa5b",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I4",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/yaodan_1.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-1fb90303-7d90-409f-bccf-6790b9fcd93c.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      55,
+      142,
+      489,
+      579
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      14,
+      113,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.109375,
+      0.1171875,
+      0.109375
+    ],
+    "bytes": 19305,
+    "limitBytes": 30000,
+    "sha256": "d4dfe071415a17391aa170a3d4576774c06d8a5aa80ca9be2984b1682ebacdb6",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I4",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/yaodan_2.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-1fb90303-7d90-409f-bccf-6790b9fcd93c.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      55,
+      142,
+      489,
+      579
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      14,
+      113,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.109375,
+      0.1171875,
+      0.109375
+    ],
+    "bytes": 19288,
+    "limitBytes": 30000,
+    "sha256": "1ede19abed35b7bf21e1b073be7fc888b67bfe780e6392d55f666d7c6acca539",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I4",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/yaodan_3.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-1fb90303-7d90-409f-bccf-6790b9fcd93c.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      55,
+      142,
+      489,
+      579
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      14,
+      113,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.109375,
+      0.1171875,
+      0.109375
+    ],
+    "bytes": 19901,
+    "limitBytes": 30000,
+    "sha256": "b9e7f2fa9deccaea0ad70db01f33235e555ea4b3b9a2fdcfefe1286f88b81d94",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I4",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/yaodan_4.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-1fb90303-7d90-409f-bccf-6790b9fcd93c.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      55,
+      142,
+      489,
+      579
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      14,
+      113,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.109375,
+      0.1171875,
+      0.109375
+    ],
+    "bytes": 21079,
+    "limitBytes": 30000,
+    "sha256": "2f6f6f5008bf3de32a1dcac2987a63de5985afe21f4ad6909f0a97cc73e6cd41",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I5",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/yaorou_1.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-24f85f3c-5a35-496d-b615-db2f1ec35179.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      45,
+      113,
+      503,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      36,
+      114,
+      111
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.28125,
+      0.109375,
+      0.1328125
+    ],
+    "bytes": 12100,
+    "limitBytes": 30000,
+    "sha256": "178bfdde11ec66b2501ccd6b80ff47e6e6e460f95d2248976ecca21799e604f7",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I5",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/yaorou_2.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-24f85f3c-5a35-496d-b615-db2f1ec35179.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      45,
+      113,
+      503,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      17,
+      114,
+      111
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1328125,
+      0.109375,
+      0.1328125
+    ],
+    "bytes": 14707,
+    "limitBytes": 30000,
+    "sha256": "b347feab02d9b75f011d740ea6f3adc34caab92a236f6a0eac7996483cefbadb",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I5",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/yaorou_3.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-24f85f3c-5a35-496d-b615-db2f1ec35179.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      45,
+      113,
+      503,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      16,
+      114,
+      111
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.125,
+      0.109375,
+      0.1328125
+    ],
+    "bytes": 15728,
+    "limitBytes": 30000,
+    "sha256": "640c7cd3018e1ab43cdfffab01a5e25357fe1c18d9cb16881ffc76a3c6c2281c",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I5",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/yaorou_4.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-24f85f3c-5a35-496d-b615-db2f1ec35179.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      45,
+      113,
+      503,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      16,
+      114,
+      111
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.125,
+      0.109375,
+      0.1328125
+    ],
+    "bytes": 17300,
+    "limitBytes": 30000,
+    "sha256": "a1d37cb9a5c7e64eeaba6ba3a334148f3ac19d98bad4fc287efe4577b6d6f5ab",
+    "replacedSha256": "88519397892ddfc5e8c3b4f0ef366dc5d72bf7e9071903712124a2b83c6af8f5"
+  },
+  {
+    "group": "I6",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/pojing_pill_1.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-bd0abf77-9af1-40ec-b907-b2abc31a20bd.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      68,
+      146,
+      474,
+      550
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      23,
+      114,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1796875,
+      0.109375,
+      0.109375
+    ],
+    "bytes": 15292,
+    "limitBytes": 30000,
+    "sha256": "a174c920880f966f04a9dc2c18c81d547c7ccf80502bfe2987e918b7a19bc5fd",
+    "replacedSha256": "421e71a0bf8779a28c33577c6542f8baeec1bb8cca5a0d25a98fd873e0969ad6"
+  },
+  {
+    "group": "I6",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/pojing_pill_2.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-bd0abf77-9af1-40ec-b907-b2abc31a20bd.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      68,
+      146,
+      474,
+      550
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      23,
+      114,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1796875,
+      0.109375,
+      0.109375
+    ],
+    "bytes": 15862,
+    "limitBytes": 30000,
+    "sha256": "389db92303ad13ecea5f7a3ea3f825e0576ee837028181006c13a1a4d60d9bf2",
+    "replacedSha256": "421e71a0bf8779a28c33577c6542f8baeec1bb8cca5a0d25a98fd873e0969ad6"
+  },
+  {
+    "group": "I6",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/pojing_pill_3.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-bd0abf77-9af1-40ec-b907-b2abc31a20bd.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      68,
+      146,
+      474,
+      550
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      15,
+      114,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1171875,
+      0.109375,
+      0.109375
+    ],
+    "bytes": 20044,
+    "limitBytes": 30000,
+    "sha256": "5d30f771ce5528d93e241d38fb58aa69af7674b59c77e8eedd15fa0da9e047c7",
+    "replacedSha256": "421e71a0bf8779a28c33577c6542f8baeec1bb8cca5a0d25a98fd873e0969ad6"
+  },
+  {
+    "group": "I6",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/pojing_pill_4.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-bd0abf77-9af1-40ec-b907-b2abc31a20bd.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      68,
+      146,
+      474,
+      550
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      14,
+      114,
+      114
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.109375,
+      0.109375,
+      0.109375
+    ],
+    "bytes": 21913,
+    "limitBytes": 30000,
+    "sha256": "04bb3f03bd3d2554b8965a1bdcbac0b88d6dae5d4a76711085c9df481328ace8",
+    "replacedSha256": "421e71a0bf8779a28c33577c6542f8baeec1bb8cca5a0d25a98fd873e0969ad6"
+  },
+  {
+    "group": "I7",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/starter_1_weapon.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-a6f14875-c1c8-4bcc-ac62-d8b63f6028e5.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      33,
+      80,
+      523,
+      667
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      23,
+      14,
+      105,
+      113
+    ],
+    "transparentMargins": [
+      0.1796875,
+      0.109375,
+      0.1796875,
+      0.1171875
+    ],
+    "bytes": 6981,
+    "limitBytes": 30000,
+    "sha256": "b4bc8cb32f4b5e9fe3345e16bb8f69e4e18f2d6653fad676818fc1139a072fb3",
+    "replacedSha256": "efab89c0118e32321d1aa3bf11e1d1f1deb2c3ed48586a4fc7633d2953ae9bbc"
+  },
+  {
+    "group": "I7",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/starter_2_weapon.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-a6f14875-c1c8-4bcc-ac62-d8b63f6028e5.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      33,
+      80,
+      523,
+      667
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      22,
+      14,
+      105,
+      113
+    ],
+    "transparentMargins": [
+      0.171875,
+      0.109375,
+      0.1796875,
+      0.1171875
+    ],
+    "bytes": 7161,
+    "limitBytes": 30000,
+    "sha256": "ecc2269513b6e3d7bf85343ceaa97369aa4a9c713979634889ad7ae591e7bf52",
+    "replacedSha256": "efab89c0118e32321d1aa3bf11e1d1f1deb2c3ed48586a4fc7633d2953ae9bbc"
+  },
+  {
+    "group": "I7",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/starter_3_weapon.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-a6f14875-c1c8-4bcc-ac62-d8b63f6028e5.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      33,
+      80,
+      523,
+      667
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      22,
+      14,
+      105,
+      114
+    ],
+    "transparentMargins": [
+      0.171875,
+      0.109375,
+      0.1796875,
+      0.109375
+    ],
+    "bytes": 9392,
+    "limitBytes": 30000,
+    "sha256": "1579c346ad906adb2e25cd97bb97b1836a557d9080f0adc23b7add435237920c",
+    "replacedSha256": "efab89c0118e32321d1aa3bf11e1d1f1deb2c3ed48586a4fc7633d2953ae9bbc"
+  },
+  {
+    "group": "I7",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/starter_4_weapon.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-a6f14875-c1c8-4bcc-ac62-d8b63f6028e5.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      33,
+      80,
+      523,
+      667
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      22,
+      14,
+      105,
+      114
+    ],
+    "transparentMargins": [
+      0.171875,
+      0.109375,
+      0.1796875,
+      0.109375
+    ],
+    "bytes": 9501,
+    "limitBytes": 30000,
+    "sha256": "47923185572ae7e8cd800406ebeaabbb9ea3a6b6cb389bd8aef6a1252b2860fb",
+    "replacedSha256": "efab89c0118e32321d1aa3bf11e1d1f1deb2c3ed48586a4fc7633d2953ae9bbc"
+  },
+  {
+    "group": "I8",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/starter_1_armor.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-6f5b7959-8edd-405b-bdd6-565176634a21.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      47,
+      92,
+      493,
+      624
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      24,
+      15,
+      104,
+      112
+    ],
+    "transparentMargins": [
+      0.1875,
+      0.1171875,
+      0.1875,
+      0.125
+    ],
+    "bytes": 16316,
+    "limitBytes": 30000,
+    "sha256": "89a56361547138fcf01f295f5f82824dcaf0626404ee6e1fc3242a6d108304ed",
+    "replacedSha256": "9a1a935c8bf1a7ac1932e72179a3ebfeabcfdf5380a5dcb4e1334dbb17e923db"
+  },
+  {
+    "group": "I8",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/starter_2_armor.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-6f5b7959-8edd-405b-bdd6-565176634a21.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      47,
+      92,
+      493,
+      624
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      24,
+      15,
+      104,
+      112
+    ],
+    "transparentMargins": [
+      0.1875,
+      0.1171875,
+      0.1875,
+      0.125
+    ],
+    "bytes": 16852,
+    "limitBytes": 30000,
+    "sha256": "15092e9e2747c5df59ddfb395af47b2d8843a1933d5a42040eb4b7f953cb8d34",
+    "replacedSha256": "9a1a935c8bf1a7ac1932e72179a3ebfeabcfdf5380a5dcb4e1334dbb17e923db"
+  },
+  {
+    "group": "I8",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/starter_3_armor.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-6f5b7959-8edd-405b-bdd6-565176634a21.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      47,
+      92,
+      493,
+      624
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      23,
+      14,
+      106,
+      114
+    ],
+    "transparentMargins": [
+      0.1796875,
+      0.109375,
+      0.171875,
+      0.109375
+    ],
+    "bytes": 20493,
+    "limitBytes": 30000,
+    "sha256": "a6ccca9670b50d1cf113cbd03d3e0d3b2a235477aa29e931b03d76606d79071e",
+    "replacedSha256": "9a1a935c8bf1a7ac1932e72179a3ebfeabcfdf5380a5dcb4e1334dbb17e923db"
+  },
+  {
+    "group": "I8",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/starter_4_armor.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-6f5b7959-8edd-405b-bdd6-565176634a21.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      47,
+      92,
+      493,
+      624
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      22,
+      14,
+      106,
+      114
+    ],
+    "transparentMargins": [
+      0.171875,
+      0.109375,
+      0.171875,
+      0.109375
+    ],
+    "bytes": 22195,
+    "limitBytes": 30000,
+    "sha256": "97af89cc31f899d9db7f34431baf4a6a7eadeefe8a475e947bd38dd8ae41726a",
+    "replacedSha256": "9a1a935c8bf1a7ac1932e72179a3ebfeabcfdf5380a5dcb4e1334dbb17e923db"
+  },
+  {
+    "group": "I9",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/starter_1_helm.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-f3ca856e-8ff8-4d93-bd11-a7a9b49793ae.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      25,
+      146,
+      527,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      24,
+      114,
+      104
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1875,
+      0.109375,
+      0.1875
+    ],
+    "bytes": 12877,
+    "limitBytes": 30000,
+    "sha256": "6c3d683130f010ec35383d91d7e766b576af8d15bd55d12fdd230837f22546be",
+    "replacedSha256": "b1e7abf7def573935e39b1277ba82da264e4ebba149900f02c2ea9b1f1ae5e20"
+  },
+  {
+    "group": "I9",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/starter_2_helm.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-f3ca856e-8ff8-4d93-bd11-a7a9b49793ae.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      25,
+      146,
+      527,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      24,
+      114,
+      104
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1875,
+      0.109375,
+      0.1875
+    ],
+    "bytes": 13081,
+    "limitBytes": 30000,
+    "sha256": "e666541ce85f90c3dfdc7face8442cb148e8ba8a205fad74745c3e85b9c8ad4b",
+    "replacedSha256": "b1e7abf7def573935e39b1277ba82da264e4ebba149900f02c2ea9b1f1ae5e20"
+  },
+  {
+    "group": "I9",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/starter_3_helm.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-f3ca856e-8ff8-4d93-bd11-a7a9b49793ae.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      25,
+      146,
+      527,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      24,
+      114,
+      104
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1875,
+      0.109375,
+      0.1875
+    ],
+    "bytes": 15467,
+    "limitBytes": 30000,
+    "sha256": "7fc59093fc1390cfca87babb954c7f9129cf39f9f3d248223164e988fdcb882b",
+    "replacedSha256": "b1e7abf7def573935e39b1277ba82da264e4ebba149900f02c2ea9b1f1ae5e20"
+  },
+  {
+    "group": "I9",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/starter_4_helm.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-f3ca856e-8ff8-4d93-bd11-a7a9b49793ae.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      25,
+      146,
+      527,
+      547
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      24,
+      114,
+      104
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1875,
+      0.109375,
+      0.1875
+    ],
+    "bytes": 16091,
+    "limitBytes": 30000,
+    "sha256": "0fbe2eaeac68c4f574b788cc2365d03301bb36fed52b6a6f8a91682cb4a8565c",
+    "replacedSha256": "b1e7abf7def573935e39b1277ba82da264e4ebba149900f02c2ea9b1f1ae5e20"
+  },
+  {
+    "group": "I10",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/starter_1_ring.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-956367e9-45e4-4a1e-bc9b-c8a74fc78807.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      13,
+      97,
+      512,
+      612
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      21,
+      16,
+      112,
+      112
+    ],
+    "transparentMargins": [
+      0.1640625,
+      0.125,
+      0.125,
+      0.125
+    ],
+    "bytes": 15889,
+    "limitBytes": 30000,
+    "sha256": "2e2a7315eafc95206da6d66980f09b59b78b8822d4f1eeaf9291e56932203e1e",
+    "replacedSha256": "851a8c6eb02df7e5c348a543e82da0de6964794d739249cf13cff5fbf730324d"
+  },
+  {
+    "group": "I10",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/starter_2_ring.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-956367e9-45e4-4a1e-bc9b-c8a74fc78807.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      13,
+      97,
+      512,
+      612
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      21,
+      16,
+      112,
+      112
+    ],
+    "transparentMargins": [
+      0.1640625,
+      0.125,
+      0.125,
+      0.125
+    ],
+    "bytes": 15932,
+    "limitBytes": 30000,
+    "sha256": "7030f7eb5cf5ad04692b50ac297db1f279dd2e10200de7da0a032364798b9f06",
+    "replacedSha256": "851a8c6eb02df7e5c348a543e82da0de6964794d739249cf13cff5fbf730324d"
+  },
+  {
+    "group": "I10",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/starter_3_ring.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-956367e9-45e4-4a1e-bc9b-c8a74fc78807.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      13,
+      97,
+      512,
+      612
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      17,
+      14,
+      112,
+      114
+    ],
+    "transparentMargins": [
+      0.1328125,
+      0.109375,
+      0.125,
+      0.109375
+    ],
+    "bytes": 21368,
+    "limitBytes": 30000,
+    "sha256": "b900837d14830431e7b38873be982f64442592d1093dfae1cf60bd24e3ab75ac",
+    "replacedSha256": "851a8c6eb02df7e5c348a543e82da0de6964794d739249cf13cff5fbf730324d"
+  },
+  {
+    "group": "I10",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/starter_4_ring.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-956367e9-45e4-4a1e-bc9b-c8a74fc78807.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      13,
+      97,
+      512,
+      612
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      15,
+      14,
+      111,
+      114
+    ],
+    "transparentMargins": [
+      0.1171875,
+      0.109375,
+      0.1328125,
+      0.109375
+    ],
+    "bytes": 21971,
+    "limitBytes": 30000,
+    "sha256": "dafac8b7ccafa2799f3e442580c2a5754c0d0414a2f8bdb669a38b4da1e16f1f",
+    "replacedSha256": "851a8c6eb02df7e5c348a543e82da0de6964794d739249cf13cff5fbf730324d"
+  },
+  {
+    "group": "I11",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/starter_1_boots.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-d68675f1-02a5-4119-9ac3-192547b2ed34.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      32,
+      145,
+      523,
+      585
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      19,
+      114,
+      109
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1484375,
+      0.109375,
+      0.1484375
+    ],
+    "bytes": 18571,
+    "limitBytes": 30000,
+    "sha256": "24570fa7fced6e62095e2eb4b73130d87d78c9a0289f3cc15120dbafd391b11c",
+    "replacedSha256": "64e5883287e4057a5b0fec09c634a67a05731217c7e0689a38ca803633b9bb3b"
+  },
+  {
+    "group": "I11",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/starter_2_boots.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-d68675f1-02a5-4119-9ac3-192547b2ed34.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      32,
+      145,
+      523,
+      585
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      19,
+      114,
+      109
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1484375,
+      0.109375,
+      0.1484375
+    ],
+    "bytes": 17347,
+    "limitBytes": 30000,
+    "sha256": "0cc34c214c365126ffdd937f35d07325dd2582df05c5c498d23840a8bf75541d",
+    "replacedSha256": "64e5883287e4057a5b0fec09c634a67a05731217c7e0689a38ca803633b9bb3b"
+  },
+  {
+    "group": "I11",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/starter_3_boots.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-d68675f1-02a5-4119-9ac3-192547b2ed34.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      32,
+      145,
+      523,
+      585
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      19,
+      114,
+      109
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1484375,
+      0.109375,
+      0.1484375
+    ],
+    "bytes": 19798,
+    "limitBytes": 30000,
+    "sha256": "bf6f043b23f7e16cd3391902365665ebd5101cdf0762a31f5a1b541c3ac08e52",
+    "replacedSha256": "64e5883287e4057a5b0fec09c634a67a05731217c7e0689a38ca803633b9bb3b"
+  },
+  {
+    "group": "I11",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/starter_4_boots.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-d68675f1-02a5-4119-9ac3-192547b2ed34.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      32,
+      145,
+      523,
+      585
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      14,
+      19,
+      114,
+      109
+    ],
+    "transparentMargins": [
+      0.109375,
+      0.1484375,
+      0.109375,
+      0.1484375
+    ],
+    "bytes": 20715,
+    "limitBytes": 30000,
+    "sha256": "a550bf5e16a060db8b41dff3f7cf09fd51bed82ab27d6fb2d66df57996d28e09",
+    "replacedSha256": "64e5883287e4057a5b0fec09c634a67a05731217c7e0689a38ca803633b9bb3b"
+  },
+  {
+    "group": "I12",
+    "grade": 1,
+    "file": "apps/web/public/assets/icons/items/starter_1_necklace.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-3ad3b869-cda7-4402-8d99-8c8950451d28.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 0,
+    "commonCrop": [
+      60,
+      23,
+      477,
+      688
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      32,
+      14,
+      95,
+      114
+    ],
+    "transparentMargins": [
+      0.25,
+      0.109375,
+      0.2578125,
+      0.109375
+    ],
+    "bytes": 10455,
+    "limitBytes": 30000,
+    "sha256": "9b5effba51e0c4e48a4460cf7f102e7096636044d80c3e6d8261824fe06d6a0d",
+    "replacedSha256": "d54b495f7f4bbf2de4ac2e35bc8fb70e799a02230286209d59776d230d381d2e"
+  },
+  {
+    "group": "I12",
+    "grade": 2,
+    "file": "apps/web/public/assets/icons/items/starter_2_necklace.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-3ad3b869-cda7-4402-8d99-8c8950451d28.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 1,
+    "commonCrop": [
+      60,
+      23,
+      477,
+      688
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      32,
+      14,
+      95,
+      114
+    ],
+    "transparentMargins": [
+      0.25,
+      0.109375,
+      0.2578125,
+      0.109375
+    ],
+    "bytes": 11017,
+    "limitBytes": 30000,
+    "sha256": "7332f3f1669367dfb1776bac3a98040112893f252144a5872360057218662ea8",
+    "replacedSha256": "d54b495f7f4bbf2de4ac2e35bc8fb70e799a02230286209d59776d230d381d2e"
+  },
+  {
+    "group": "I12",
+    "grade": 3,
+    "file": "apps/web/public/assets/icons/items/starter_3_necklace.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-3ad3b869-cda7-4402-8d99-8c8950451d28.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 2,
+    "commonCrop": [
+      60,
+      23,
+      477,
+      688
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      32,
+      14,
+      95,
+      114
+    ],
+    "transparentMargins": [
+      0.25,
+      0.109375,
+      0.2578125,
+      0.109375
+    ],
+    "bytes": 11946,
+    "limitBytes": 30000,
+    "sha256": "bd11e879a40f69000e6e130e3dcb9351cf3a805cdc417d211e94d2217ea12774",
+    "replacedSha256": "d54b495f7f4bbf2de4ac2e35bc8fb70e799a02230286209d59776d230d381d2e"
+  },
+  {
+    "group": "I12",
+    "grade": 4,
+    "file": "apps/web/public/assets/icons/items/starter_4_necklace.png",
+    "source": "/Users/hhuua/.codex/generated_images/01a24a66-229e-7602-8a8a-703fd17a2f16/exec-3ad3b869-cda7-4402-8d99-8c8950451d28.png",
+    "stripSize": [
+      2172,
+      724
+    ],
+    "cell": 3,
+    "commonCrop": [
+      60,
+      23,
+      477,
+      688
+    ],
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "pngColorType": 6,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      32,
+      14,
+      95,
+      114
+    ],
+    "transparentMargins": [
+      0.25,
+      0.109375,
+      0.2578125,
+      0.109375
+    ],
+    "bytes": 12537,
+    "limitBytes": 30000,
+    "sha256": "6c111c817f0fb56b4c8dce75b88ee83c3b170cba837885edffa21651e6fc1408",
+    "replacedSha256": "d54b495f7f4bbf2de4ac2e35bc8fb70e799a02230286209d59776d230d381d2e"
+  }
+]
