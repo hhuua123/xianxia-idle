@@ -87,6 +87,22 @@ describe('已下架物品', () => {
     expect(state.inventory.some((i) => isRetiredItem(i.itemId))).toBe(false);
   });
 
+  it('妖兽掉落改版前的老存档：旧灵草、玄铁碎片和三种旧突破丹（含丹纹）读档时清掉，其余物品保留', () => {
+    let p = addItem(ready(), 'healing_pill', 2).nextState;
+    const next = p.inventoryNextId;
+    const old = ['low_herb', 'ore_fragment', 'pill_zhuji', 'pill_zhuji:patterned', 'pill_jiejin', 'pill_jiejin:patterned', 'pill_ningying', 'pill_ningying:patterned'];
+    p = {
+      ...p,
+      inventoryNextId: next + old.length,
+      inventory: [...p.inventory, ...old.map((itemId, k) => ({ instanceId: next + k, itemId, quantity: 3, enhanceLevel: 0, locked: k % 2 === 0 }))],
+    };
+    expect(validPlayerSaveState(p)).toBe(false);
+    const { state } = prepareCloudPlayerSave(p);
+    expect(validPlayerSaveState(state)).toBe(true);
+    expect(state.inventory.map((i) => i.itemId)).toEqual(['healing_pill']);
+    expect(state.inventoryNextId).toBe(next + old.length);
+  });
+
   it('格式异常的存档不在清理阶段抛错，交给后续校验拒绝', () => {
     const broken = { ...ready(), inventory: 'oops', equipmentSlots: null, pets: { legacy: { contracts: 7 } } } as unknown as PlayerState;
     expect(() => purgeRetiredItems(broken)).not.toThrow();

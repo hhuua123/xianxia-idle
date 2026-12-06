@@ -1,9 +1,17 @@
 {
   "version": 1,
   "items": [
-    { "id": "gift_beast", "name": "白灵兽契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" },
-    { "id": "contract_jade_fox", "name": "青玉狐契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" },
-    { "id": "contract_stone_puppet", "name": "玄石傀儡契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" },
-    { "id": "contract_cloud_crane", "name": "流云鹤契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换" }
+    {"id": "gift_beast", "name": "白灵兽契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换"},
+    {"id": "contract_jade_fox", "name": "青玉狐契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换"},
+    {"id": "contract_stone_puppet", "name": "玄石傀儡契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换"},
+    {"id": "contract_cloud_crane", "name": "流云鹤契约", "retiredAt": "2026-12-06", "reason": "旧版灵兽契约停用，灵兽改由灵兽苑领养与兑换"},
+    {"id": "low_herb", "name": "低阶灵草", "retiredAt": "2026-12-06", "reason": "妖兽掉落改为一至四品灵草，旧低阶灵草停用"},
+    {"id": "ore_fragment", "name": "玄铁碎片", "retiredAt": "2026-12-06", "reason": "妖兽掉落改为一至四品妖骨，旧玄铁碎片停用"},
+    {"id": "pill_zhuji", "name": "筑基丹", "retiredAt": "2026-12-06", "reason": "破境丹取代旧突破丹"},
+    {"id": "pill_zhuji:patterned", "name": "丹纹筑基丹", "retiredAt": "2026-12-06", "reason": "破境丹取代旧突破丹"},
+    {"id": "pill_jiejin", "name": "结金丹", "retiredAt": "2026-12-06", "reason": "破境丹取代旧突破丹"},
+    {"id": "pill_jiejin:patterned", "name": "丹纹结金丹", "retiredAt": "2026-12-06", "reason": "破境丹取代旧突破丹"},
+    {"id": "pill_ningying", "name": "凝婴丹", "retiredAt": "2026-12-06", "reason": "破境丹取代旧突破丹"},
+    {"id": "pill_ningying:patterned", "name": "丹纹凝婴丹", "retiredAt": "2026-12-06", "reason": "破境丹取代旧突破丹"}
   ]
 }
