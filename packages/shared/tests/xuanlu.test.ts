@@ -2,24 +2,59 @@ import {describe,it,expect} from 'vitest';
 import * as g from '../index';
 import {deepFreeze} from './deepFreeze';
 const seed={keyLow:12,keyHigh:34};
-function player(realm:g.RealmId='foundation',layer=10){
- let p=g.createInitialPlayerState();p.realm.realmId=realm;p.realm.layer=layer;p.lifespan.base=g.getRealmConfig(realm).baseLifespan;
+function player(realm:g.RealmId='jindan',layer=10){
+ let p=g.createInitialPlayerState();p.realm.realmId=realm;p.realm.layer=layer;p.realm.periodIndex=realm==='jindan'?2:0;p.lifespan.base=g.getRealmConfig(realm).baseLifespan;
  p=g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1);p=g.applyDailyStaminaReset(p,100);
- for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`starter_${realm==='qi'?1:2}_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
+ for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`starter_${realm==='qi'?1:realm==='jindan'?3:2}_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
  return g.addItem(p,'tower_token',50).nextState;
 }
 function clear(p:g.PlayerState,floors=12){for(let floor=1;floor<=floors;floor++){const r=g.challengeXuanlu(p,floor,g.getXuanluState(p).actionId+1,seed);expect(r.ok).toBe(true);expect(r.detail?.won,`floor ${floor}`).toBe(true);p=r.nextState;}return p;}
+function winCount(p:g.PlayerState,floor:number){
+ let won=0;
+ for(let k=1;k<=40;k++){
+  const report=g.runTeamBattle({allies:[g.createPlayerCombatUnit(p)],enemies:[g.createEnemyUnit(g.getXuanluEnemy(floor),0,{kind:'puppet'})]},{keyLow:k,keyHigh:34});
+  if(report.winner==='player')won++;
+ }
+ return won;
+}
+function developed(realm:'foundation'|'jindan',period:number,enhance=0){
+ let p=player(realm,10);p.realm.periodIndex=period;p=g.joinSect(p,'qingyun').nextState;
+ for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`commerce_${realm}_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;p.equipmentSlots[slot]!.enhanceLevel=enhance;}
+ const tier=realm==='jindan'?'blue':'green',attack=`gf_qingyun_attack_${tier}${tier==='blue'?'_a':''}`;
+ for(const id of [`gf_qingyun_origin_${tier}`,attack,`gf_qingyun_defense_${tier}`]){g.grantGongfa(p,id);p.skills.learned[id].level=9;p.sect.manuals[id].level=9;p.daoCodex.push(`${id}:${tier}`);}
+ p=g.equipOriginSkill(p,`gf_qingyun_origin_${tier}`).nextState;p=g.setActiveSkillOrder(p,[attack]).nextState;return g.togglePassiveSkill(p,`gf_qingyun_defense_${tier}`).nextState;
+}
 describe('玄炉配置、准入和旧档',()=>{
- it('十二层全筑基初期，初层筑基初期能打，参考初期十层玩家可全部通关',()=>{
+ it('筑基初期可起步，十二层跨越筑基三期与金丹，金丹参考角色可全通',()=>{
   expect(g.XUANLU.floors.map(f=>f.floor)).toEqual(Array.from({length:12},(_,i)=>i+1));
   const first=g.challengeXuanlu(player('foundation',1),1,1,seed);expect(first.ok).toBe(true);expect(first.detail?.won).toBe(true);
   const p=clear(player());expect(g.getXuanluState(p).maxFloor).toBe(12);expect(g.validPlayerSaveState(p)).toBe(true);
+ });
+ it('难度随境界和层数增长，命中等概率不随强度倍率失真',()=>{
+  expect(g.XUANLU.floors.map(f=>`${f.realmId}/${f.periodIndex}`)).toEqual(['foundation/0','foundation/0','foundation/0','foundation/1','foundation/1','foundation/1','foundation/2','foundation/2','foundation/2','jindan/0','jindan/0','jindan/1']);
+  for(const f of g.XUANLU.floors){const stats=g.getXuanluEnemy(f.floor).stats,base=g.getRealmBaseAttributes(f);expect(stats.accuracy).toBe(base.accuracy);expect(stats.evade).toBe(base.evade);if(f.floor>1){const previous=g.getXuanluEnemy(f.floor-1).stats;expect(stats.health).toBeGreaterThan(previous.health);expect(stats.attack).toBeGreaterThan(previous.attack);}}
+  for(const patch of [{realmId:'qi'},{periodIndex:5},{layer:11},{realmId:'foundation',periodIndex:0,layer:1},{scaleBp:1}]){
+   const bad=JSON.parse(JSON.stringify(g.XUANLU));Object.assign(bad.floors[11],patch);expect(()=>g.validateXuanluConfig(bad)).toThrow();
+  }
+ });
+ it('实际战斗覆盖成长门槛：初期起步、中后期推进、筑基培养角色无法轻松打穿金丹守尊',()=>{
+  expect(winCount(player('foundation',1),1)).toBe(40);
+  const early=player('foundation',10),mid=player('foundation',10),late=player('foundation',10);mid.realm.periodIndex=1;late.realm.periodIndex=2;
+  expect(winCount(mid,6)).toBeGreaterThan(winCount(early,6));expect(winCount(late,9)).toBeGreaterThan(winCount(mid,9));
+  expect(winCount(late,12)).toBe(0);
+  const trained=developed('foundation',2,10);expect(g.validLoadoutState(trained)).toBe(true);expect(winCount(trained,12)).toBe(0);
+  const golden=developed('jindan',1);expect(g.validLoadoutState(golden)).toBe(true);expect(winCount(golden,12)).toBeGreaterThanOrEqual(25);
  });
  it('旧档缺字段安全默认，云档准备不抹进度或旧玩法记录',()=>{
   const p=player();expect(p.trials.xuanlu).toBeUndefined();expect(g.getXuanluState(p).maxFloor).toBe(0);
   expect(g.validPlayerSaveState(p)).toBe(true);
   const next=clear(p,5),restored=g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(next))).state;
   expect(restored.trials).toEqual(next.trials);expect(restored.worldLayer).toBe(next.worldLayer);expect(restored.reincarnationCount).toBe(next.reincarnationCount);
+ });
+ it('提难不回退旧筑基十二层记录，原已通关层仍可按每日规则扫荡',()=>{
+  const cleared=clear(player()),old=player('foundation',10);old.trials.xuanlu=cleared.trials.xuanlu;
+  const restored=g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(old))).state;expect(g.validPlayerSaveState(restored)).toBe(true);expect(g.getXuanluState(restored).maxFloor).toBe(12);
+  const swept=g.sweepXuanlu(restored,12,100,13,seed);expect(swept.ok).toBe(true);expect(g.getXuanluState(swept.nextState).maxFloor).toBe(12);expect(g.countUnlockedItem(swept.nextState,'tower_token')).toBe(38);
  });
  it('炼气不能挑战或扫荡，跳层、超层、旧actionId和伪造日期均拒绝',()=>{
   const qi=player('qi');expect(g.challengeXuanlu(qi,1,1,seed).reason).toBe('xuanlu_realm_required');expect(g.sweepXuanlu(qi,1,100,1,seed).reason).toBe('xuanlu_realm_required');

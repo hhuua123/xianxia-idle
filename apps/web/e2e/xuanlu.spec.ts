@@ -5,10 +5,10 @@ import {navigateTo,toggleTheme,inspectAtlasNode} from './lobbyHelpers';
 const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof sharedModule;
 const key={keyLow:12,keyHigh:34};
 function player(floors=5){
- let p=g.createInitialPlayerState();p.realm.realmId='foundation';p.realm.layer=10;p.lifespan.base=220;
+ let p=g.createInitialPlayerState();p.realm.realmId='jindan';p.realm.layer=10;p.lifespan.base=420;
  p=g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1);
  p=g.applyDailyStaminaReset(p,g.getMapDayKey(Math.floor(Date.now()/1000)));
- for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`starter_2_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
+ for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`starter_3_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
  p=g.addItem(p,'tower_token',18).nextState;
  for(let floor=1;floor<=floors;floor++){const r=g.challengeXuanlu(p,floor,floor,key);if(!r.ok||!r.detail.won)throw new Error('invalid fixture');p=r.nextState;}
  return p;
@@ -71,6 +71,8 @@ test('玄炉真实挑战消耗精力，不消耗令牌；锁定和已通层不�
  const after=await saved(page);expect(g.getXuanluState(after).maxFloor).toBe(1);expect(after.stamina.current).toBe(before.stamina.current-1);expect(g.countUnlockedItem(after,'tower_token')).toBe(18);
  await page.getByRole('button',{name:'跳过直达结算',exact:true}).click();await page.getByRole('dialog',{name:'玄炉守关战报',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
  await screen.getByRole('button',{name:'第12层未解锁',exact:true}).click();await expect(screen.getByRole('button',{name:'请逐层挑战',exact:true})).toBeDisabled();
+ await expect(screen.locator('.xuanlu-lore>span')).toHaveText('金丹中期');
+ await screen.getByRole('button',{name:'第6层未解锁',exact:true}).click();await expect(screen.locator('.xuanlu-lore>span')).toHaveText('筑基中期');
  await screen.getByRole('button',{name:'第1层已通关',exact:true}).click();await expect(screen.getByRole('button',{name:'本层已通关',exact:true})).toBeDisabled();
 });
 test('炼气可查看但不能挑战或扫荡，旧档没有玄炉字段仍可打开',async({page})=>{

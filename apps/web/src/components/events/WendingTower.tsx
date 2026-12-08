@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { TRIAL_CONFIG, getWendingDailyFloor, countUnlockedItem, realmMeets, getRealmConfig, type TrialDetail, type SyncResponse, type BattleResult } from '@xianxia/shared';
 import { useGameStore, settledLocalAction, type WorldCommand } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
@@ -14,15 +14,20 @@ export function WendingTower({ onBack }: { onBack: () => void }) {
   const [selected, setSelected] = useState(Math.min(today + 1, 99));
   const [chapter, setChapter] = useState(Math.floor(today / 9));
   const [busy, setBusy] = useState(false), [report, setReport] = useState<BattleResult | null>(null);
-  const [sweep, setSweep] = useState(false), [notice, setNotice] = useActionNotice('');
+  const [sweep, setSweep] = useState<{target:number;start:number;highest:number;day:number}|null>(null), [notice, setNotice] = useActionNotice('');
+  const inFlight = useRef(false);
   const [battleFloor, setBattleFloor] = useState(selected);
-  const locked = !realmMeets(p, 'foundation'), disabled = busy || sync.pending > 0;
+  const locked = !realmMeets(p, 'foundation'), disabled = busy || sync.pending > 0 || sync.busy;
   const floor = TRIAL_CONFIG.tower.floors[selected - 1], enemy = floor.enemy;
-  const tokens = countUnlockedItem(p, 'tower_token'), canSweep = Math.min(tokens, highest - today);
-  const swept = p.trials.wendingSweepDay === p.stamina.lastResetDayKey;
-  useEffect(() => { setReport(null); setSweep(false); setSelected(Math.min(today + 1, 99)); setChapter(Math.min(10, Math.floor(today / 9))); setBusy(false); }, [epoch, sync.generation]);
+  const tokens = countUnlockedItem(p, 'tower_token'), day = p.stamina.lastResetDayKey;
+  const swept = p.trials.wendingSweepDay === day;
+  const sweepStale = !!sweep && (sweep.start !== today || sweep.highest !== highest || sweep.day !== day);
+  const sweepCost = sweep ? sweep.target - sweep.start : 0;
+  const sweepUnaffordable = sweepCost > tokens;
+  useEffect(() => { setReport(null); setSweep(null); setSelected(Math.min(today + 1, 99)); setChapter(Math.min(10, Math.floor(today / 9))); setBusy(false); }, [epoch, sync.generation]);
   async function run(command: WorldCommand) {
-    if (disabled) return;
+    if (disabled || inFlight.current) return;
+    inFlight.current = true;
     const identity = { epoch, generation: sync.generation }; setBusy(true);
     let receipt:TrialDetail|undefined;
     const receive=(event:Event)=>{
@@ -37,8 +42,8 @@ export function WendingTower({ onBack }: { onBack: () => void }) {
       setNotice(result.pending ? '已提交，请核对云籍回执。' : result.message);
       const detail=result.detail??receipt;
       if (detail?.report) { setBattleFloor(selected); setReport(detail.report); }
-      if (result.ok) { const next = Math.min(getWendingDailyFloor(useGameStore.getState().player) + 1, 99); setSelected(next); setChapter(Math.floor((next - 1) / 9)); setSweep(false); }
-    } catch { setNotice('结果尚未确认，请先核对原请求。'); } finally { window.removeEventListener('xianxia-sync-results',receive);setBusy(false); }
+      if (result.ok) { const next = Math.min(getWendingDailyFloor(useGameStore.getState().player) + 1, 99); setSelected(next); setChapter(Math.floor((next - 1) / 9)); setSweep(null); }
+    } catch { setNotice('结果尚未确认，请先核对原请求。'); } finally { window.removeEventListener('xianxia-sync-results',receive);inFlight.current=false;setBusy(false); }
   }
   return <main className="trial-sanctuary trial-tower wending-tower">
     <header className="trial-sanctuary-top"><GameBackButton label="返回山河图" onClick={onBack} /><h1>问鼎碑</h1><span>九十九重 · 筑基至金丹</span></header>
@@ -57,11 +62,23 @@ export function WendingTower({ onBack }: { onBack: () => void }) {
         <div className="wending-rewards"><h3>本层所得</h3><p>登临奖励 <GameNumber value={floor.dailyReward!.spiritStones} /> 灵石</p>{(floor.reward.spiritStones > 0 || floor.reward.items.length > 0) && <><p>{selected <= highest ? '首通珍藏已领取' : '首次登临另得'}{selected > highest && <> · <GameNumber value={floor.reward.spiritStones} /> 灵石</>}</p>{selected > highest && floor.reward.items.map(item => <p key={item.itemId}><ItemName itemId={item.itemId} /> ×{item.quantity}</p>)}</>}</div>
         <SealButton disabled={disabled || locked || selected !== today + 1} onClick={() => void run({ type: 'tower', floor: selected })}>{locked ? '筑基境界开放' : selected <= today ? '今日已通关' : selected > today + 1 ? '请逐层登临' : busy ? '守关结算中…' : '挑战守关'}</SealButton>
         <p className="wending-note">挑战不消耗精力。首通珍藏仅领一次；登临奖励每日可得。</p>
-        <section className="wending-sweep" aria-label="问鼎每日扫荡"><h3>重循旧路</h3><div className="wending-token"><img src="/assets/icons/progression/tower_token.png" alt="" /><p>秘境扫荡令 <strong>{tokens}</strong><small>每层 1 枚 · 每日可扫荡 1 次</small></p></div><p>可扫荡今日尚未登临、历史已通关的 {Math.max(0, highest - today)} 层。</p><SealButton variant="ink" disabled={disabled || locked || swept || canSweep < 1} onClick={() => setSweep(true)}>{swept ? '今日已扫荡' : `扫荡 ${Math.max(0, canSweep)} 层`}</SealButton><small>宗门坊市：筑基每日限购 50 枚，金丹起 100 枚。</small></section>
+        <section className="wending-sweep" aria-label="问鼎每日扫荡"><h3>重循旧路</h3><div className="wending-token"><img src="/assets/icons/progression/tower_token.png" alt="" /><p>秘境扫荡令 <strong>{tokens}</strong><small>每层 1 枚 · 每日可扫荡 1 次</small></p></div><p>可扫荡今日尚未登临、历史已通关的 {Math.max(0, highest - today)} 层。</p><SealButton variant="ink" disabled={disabled || locked || swept || highest <= today || day < 0} onClick={() => setSweep({target:highest,start:today,highest,day})}>{swept ? '今日已扫荡' : highest <= today ? '暂无可扫荡层' : '扫荡已通关层'}</SealButton><small>宗门坊市：筑基每日限购 50 枚，金丹起 100 枚。</small></section>
         {sync.pending > 0 && <SealButton disabled={busy} onClick={() => void syncClient.syncNow().catch(() => setNotice('回执尚未确认，请稍后再次核对。'))}>核对原请求</SealButton>}
       </section>
     </div>
-    <ScrollModal open={sweep} title="确认问鼎扫荡" onClose={() => setSweep(false)}><p>扫荡第 {today + 1}—{today + canSweep} 层，消耗秘境扫荡令 {canSweep} 枚，使用今日唯一一次扫荡机会。</p><p>领取对应层数登临奖励，随后可继续逐层挑战。</p><SealButton disabled={disabled || canSweep < 1 || swept} onClick={() => void run({ type: 'towerSweep', floors: canSweep })}>确认扫荡</SealButton></ScrollModal>
+    <ScrollModal open={!!sweep} title="确认问鼎扫荡" closeLabel="关闭扫荡确认" closePosition="top-right" className="wending-confirm" onClose={() => {if(!busy)setSweep(null);}}>
+      <p>选择扫荡到第几层，最高可至第 {sweep?.highest} 层。</p>
+      <div className="wending-sweep-stepper" role="group" aria-label="扫荡层数选择">
+        <button type="button" aria-label="减少扫荡层数" disabled={disabled || sweepStale || !sweep || sweep.target <= sweep.start+1} onClick={() => setSweep(s => s ? {...s,target:Math.max(s.start+1,s.target-1)} : null)}>−</button>
+        <output aria-label="扫荡目标层数" aria-live="polite">第 {sweep?.target} 层</output>
+        <button type="button" aria-label="增加扫荡层数" disabled={disabled || sweepStale || !sweep || sweep.target >= sweep.highest} onClick={() => setSweep(s => s ? {...s,target:Math.min(s.highest,s.target+1)} : null)}>＋</button>
+      </div>
+      <p>扫荡第 {(sweep?.start ?? today)+1}–{sweep?.target} 层，消耗 <strong>{sweepCost}</strong> 枚秘境令，使用今日唯一一次扫荡机会。</p>
+      <p className="wending-confirm-balance">当前拥有 {tokens} 枚秘境令。领取登临奖励后可继续逐层挑战。</p>
+      {sweepStale && <p role="alert">进度或日期已变化，请取消后重新确认。</p>}
+      {sweepUnaffordable && <p role="alert">秘境令不足，可减少扫荡层数或前往宗门坊市购买。</p>}
+      <div className="wending-confirm-actions"><SealButton variant="ink" disabled={busy} onClick={() => setSweep(null)}>取消</SealButton><SealButton disabled={disabled || sweepStale || sweepUnaffordable || sweepCost<1 || swept} onClick={() => {if(sweep && !sweepStale && !sweepUnaffordable)void run({type:'towerSweep',floors:sweepCost});}}>确认扫荡</SealButton></div>
+    </ScrollModal>
     <BattleReportModal report={report} scene={{ id: 'tower', kind: 'trial', subtitle: `第 ${battleFloor} 层` }} title="问鼎守关战报" settlementNote="结果已入档，回放不会重复发奖。" onClose={() => setReport(null)} />
   </main>;
 }

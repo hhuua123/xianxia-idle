@@ -8,8 +8,8 @@ beforeEach(async()=>{
  now=1800000000000;db=new MemoryStorage();app=await buildApp({storage:db,locks:new MemoryLock(),now:()=>now,jwtSecret:'xuanlu-http-testing-only-012345678901'});url=await app.listen({host:'127.0.0.1',port:0});
  const r=await fetch(url+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2,username:'xuanlu_hero',password:'xuanlu-fixture-password'})});
  expect(r.status).toBe(200);const auth=await r.json() as {token:string;user:{id:string}};token=auth.token;userId=auth.user.id;
- const save=await db.getSave(userId);let p=save.state;p.realm.realmId='foundation';p.realm.layer=10;p.lifespan.base=220;
- for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`starter_2_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
+ const save=await db.getSave(userId);let p=save.state;p.realm.realmId='jindan';p.realm.layer=10;p.lifespan.base=420;
+ for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`starter_3_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
  p=g.addItem(p,'tower_token',20).nextState;save.state=p;db.saves.set(userId,save);
 });
 afterEach(async()=>{await app.close();});

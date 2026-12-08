@@ -56,7 +56,7 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
         })}</nav>
         <p className="xuanlu-progress">已通关 <strong>{x.maxFloor} / 12</strong> 层</p>
       </section>
-      <section className="xuanlu-detail" aria-label="守关者与随机材料"><h2>第{selected}层 · {enemy.name}</h2><img className="xuanlu-guardian" src="/assets/xuanlu/guardian.webp" alt={enemy.name}/><div className="xuanlu-lore"><span>筑基初期</span><p>{enemy.intro}</p></div>
+      <section className="xuanlu-detail" aria-label="守关者与随机材料"><h2>第{selected}层 · {enemy.name}</h2><img className="xuanlu-guardian" src="/assets/xuanlu/guardian.webp" alt={enemy.name}/><div className="xuanlu-lore"><span>{enemy.realmId==='jindan'?'金丹':'筑基'}{['初期','中期','后期','巅峰','圆满'][enemy.periodIndex]}</span><p>{enemy.intro}</p></div>
         <div className="xuanlu-drop-heading"><h3>可能掉落</h3></div>
         <ul className="xuanlu-core-drops">{XUANLU.coreItemIds.map(id=><li key={id}><img src={getItemConfig(id)!.icon} alt=""/><ItemName itemId={id}/></li>)}</ul>
         <div className="xuanlu-basic-drops"><span>随机</span>{XUANLU.basicDrops.map(d=><div key={d.itemId}><img src={getItemConfig(d.itemId)!.icon} alt=""/><ItemName itemId={d.itemId}/></div>)}</div>
