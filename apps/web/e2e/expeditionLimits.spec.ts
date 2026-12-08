@@ -1,13 +1,13 @@
 import {test, expect, type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
-import type {PlayerState, SecretRealmId} from '@xianxia/shared';
+import type {PlayerState, SecretRealmId, RealmId} from '@xianxia/shared';
 import {navigateTo} from './lobbyHelpers';
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 
-function ready(period: number, id: SecretRealmId, exploration: number) {
+function ready(period: number, id: SecretRealmId, exploration: number, realm: RealmId = 'foundation') {
   let p = g.createInitialPlayerState();
-  p.realm.realmId = 'foundation'; p.realm.periodIndex = period;
-  p.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
+  p.realm.realmId = realm; p.realm.periodIndex = period;
+  p.lifespan.base = g.getRealmConfig(realm).baseLifespan;
   p = g.migrateCultivationRulesV2(g.migrateCultivationV3(p, 1), 1);
   for (const cfg of g.SECRET_REALMS.filter(r => r.order < g.getSecretRealmConfig(id)!.order))
     p.mapProgress.realms[cfg.id] = {exploration: 30, bossDefeated: true, claimedMilestones: []};
@@ -25,6 +25,37 @@ async function open(page: Page, p: PlayerState) {
   await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
 }
 for (const width of [375, 1280]) {
+  test(`灵草坡必须真实战斗，不能直接采集推进 ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    const p = ready(0, 'qingshilin', 5, 'qi');
+    p.realm.layer = 10;
+    p.mapProgress.realms.qingshilin.encountersByStage = [2, 0, 0];
+    while (!g.getExpeditionPaths(p, 'qingshilin')!.includes('herbSlope')) p.mapProgress.actionNonce++;
+    await open(page, p);
+    const panel = page.locator('.expedition-dialog');
+    const choice = panel.getByRole('button', {name: '选择灵草坡', exact: true});
+    await expect(choice).toContainText('必战');
+    await expect(choice).toContainText('战胜后采集');
+    expect(await choice.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.screenshot({path: `/private/tmp/expedition-mandatory-${width}.png`});
+    await choice.click();
+    await expect(page.locator('.battle-modal[open]')).toBeVisible();
+    await expect(page.getByRole('button', {name: '跳过直达结算', exact: true})).toBeVisible();
+  });
+  test(`调息只恢复状态，不推进到下一轮 ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    const p = ready(0, 'qingshilin', 5, 'qi');
+    p.mapProgress.realms.qingshilin.condition = {healthBp: 3000, spiritBp: 7000};
+    p.mapProgress.realms.qingshilin.encountersByStage = [2, 0, 0];
+    await open(page, p);
+    const panel = page.locator('.expedition-dialog');
+    const choice = panel.getByRole('button', {name: '选择歇脚处', exact: true});
+    await expect(choice).toContainText('不推进');
+    await choice.click();
+    await expect(panel.getByRole('progressbar', {name: '气血', exact: true})).toHaveAttribute('aria-valuenow', '80');
+    await expect(panel.locator('.journey-route')).toContainText('第 6 步');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.mapProgress.realms.qingshilin.exploration)).toBe(5);
+  });
   for (const [period, id, dominate] of [[2, 'zixiaodi', false], [0, 'baiyushan', false], [0, 'qingshilin', true]] as const) {
     test(`实际结算 筑基分期${period} → ${id}，碾压${dominate} ${width}px`, async ({page}) => {
       await page.setViewportSize({width, height: 900});

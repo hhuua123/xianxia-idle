@@ -213,7 +213,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     Object.keys(ex.paths ?? {}).join('/') !== 'herbSlope/stoneCreek/beastDen/lostCache/mistMarsh/sealedShrine/perilous/beastKing/swordArray' ||
     !Object.values(ex.paths).every(
       (r: ExpeditionPathRule) =>
-        bp(r.battleBp) &&
+        r.battleBp === 10000 &&
         (r.jackpotBp === undefined || (bp(r.jackpotBp) && int(r.jackpotRolls, 1) && r.jackpotRolls! <= 3)) &&
         bp(r.enemyScaleBp, 30000) && r.enemyScaleBp > 0 &&
         int(r.rolls, 1) && r.rolls <= 3 &&

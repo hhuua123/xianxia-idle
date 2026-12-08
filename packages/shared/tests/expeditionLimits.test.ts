@@ -157,3 +157,53 @@ describe('每十轮机缘最多两次', () => {
     expect(g.exploreSecretRealm(p, 'qingshilin', seed, 0).nextState).toBe(p);
   });
 });
+
+describe('机缘之外必须战斗才能前进', () => {
+  it.each(Object.keys(g.MAP_CONFIG.expedition.paths) as g.ExpeditionRewardPath[])('%s 路线跨随机种子均真实战斗，失败不能拿采集或丰收奖励', path => {
+    const p = ready('qi', 0, 'qingshilin');
+    p.realm.layer = 10;
+    p.mapProgress.realms.qingshilin.exploration = 5;
+    p.mapProgress.realms.qingshilin.encountersByStage = [2, 0, 0];
+    let index = -1;
+    while (index < 0 && p.mapProgress.actionNonce < 200) {
+      index = g.getExpeditionPaths(p, 'qingshilin')!.indexOf(path);
+      if (index < 0) p.mapProgress.actionNonce++;
+    }
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(g.MAP_CONFIG.expedition.paths[path].battleBp).toBe(10000);
+    deepFreeze(p);
+    for (let k = 1; k <= 32; k++) {
+      const key = {keyLow: k, keyHigh: 73};
+      const r = g.exploreSecretRealm(p, 'qingshilin', key, index);
+      expect(r.ok).toBe(true);
+      expect(r.detail?.kind).toBe('battle');
+      expect(r.detail?.domination).toBeUndefined();
+      expect(r.detail?.battles).toHaveLength(1);
+      expect(g.replayAction(p, {kind: 'map', command: {type: 'explore', realmId: 'qingshilin', path: index}}, key)).toEqual(r);
+      if (r.detail!.battles[0].report.winner === 'player') {
+        expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(6);
+      } else {
+        expect(r.detail?.reward).toEqual({spiritStones: 0, items: []});
+        expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(0);
+      }
+      expect(g.validPlayerSaveState(r.nextState)).toBe(true);
+    }
+  });
+
+  it('调息只恢复状态，既不跨轮，也不刷新机缘限额或发放奖励', () => {
+    const p = ready('qi', 0, 'qingshilin');
+    p.mapProgress.realms.qingshilin.exploration = 8;
+    p.mapProgress.realms.qingshilin.condition = {healthBp: 2000, spiritBp: 3000};
+    p.mapProgress.realms.qingshilin.encountersByStage = [2, 0, 0];
+    deepFreeze(p);
+    const r = g.exploreSecretRealm(p, 'qingshilin', seed, 2);
+    expect(r.ok).toBe(true);
+    expect(r.detail?.kind).toBe('rest');
+    expect(r.detail?.reward).toEqual({spiritStones: 0, items: []});
+    expect(r.nextState.mapProgress.realms.qingshilin).toMatchObject({
+      exploration: 8, condition: {healthBp: 7000, spiritBp: 8000}, encountersByStage: [2, 0, 0],
+    });
+    expect(g.getExpeditionStep(r.nextState, 'qingshilin')?.step).toBe(9);
+    expect(g.replayAction(p, {kind: 'map', command: {type: 'explore', realmId: 'qingshilin', path: 2}}, seed)).toEqual(r);
+  });
+});

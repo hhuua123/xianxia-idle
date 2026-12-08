@@ -55,7 +55,7 @@ function dropValue(cfg: SecretRealmConfig, rule: Pick<ExpeditionPathRule, 'rolls
 
 describe('E2 路口收益', () => {
   const neutral = { rolls: 1, stoneBp: 10000, gearBp: 10000, itemBp: {} };
-  it.each(SECRET_REALMS)('$name：妖兽巢≈原战斗掉落，灵草坡约九成（安全折价），险地两倍', (cfg) => {
+  it.each(SECRET_REALMS)('$name：妖兽巢≈原战斗掉落，灵草坡约九成（较弱敌人），险地两倍', (cfg) => {
     const base = dropValue(cfg, neutral), P = MAP_CONFIG.expedition.paths;
     expect(dropValue(cfg, P.beastDen) / base).toBeGreaterThan(0.97);
     expect(dropValue(cfg, P.beastDen) / base).toBeLessThan(1.03);

@@ -208,12 +208,12 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
       bossDefeated: false,
     });
   });
-  it('冻结输入，同种子/同nonce结算完全一致；三轨均可到达，合法动作nonce单调递增', () => {
+  it('冻结输入，同种子/同nonce结算完全一致；战斗和机缘可到达，合法动作nonce单调递增', () => {
     const s = ready();
     // 路口只由公开的秘境与 nonce 决定；nonce 3 的青石林路口为妖兽巢、灵草坡、奇遇。
     s.mapProgress.actionNonce = 3;
     deepFreeze(s);
-    for (const kind of ['gather', 'battle', 'encounter']) {
+    for (const kind of ['battle', 'encounter']) {
       const key = findSeed(s, kind),
         a = explore(s, 'qingshilin', key),
         b = explore(s, 'qingshilin', key);
@@ -319,7 +319,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     probe.mapProgress.realms.qingshilin.exploration = 10;
     while (!getExpeditionPaths(probe, 'qingshilin')!.includes('herbSlope')) probe.mapProgress.actionNonce++;
     s.mapProgress.actionNonce = probe.mapProgress.actionNonce;
-    const key = findSeed(probe, 'gather', 'qingshilin', (r) => r.detail!.reward.items.length > 0);
+    const key = findSeed(probe, 'battle', 'qingshilin', (r) => r.detail!.reward.items.length > 0);
     expect(explore(s, 'qingshilin', key).nextState).toBe(s);
     s.resources.spiritStone = Number.MAX_SAFE_INTEGER;
     expect(explore(s, 'qingshilin', key).nextState).toBe(s);

@@ -496,6 +496,8 @@ export function exploreSecretRealm(
   else if ((hostile = ambusher(next, random)))
     result = battle(next, cfg, cfg.enforcer, 'ambush', random, expedition, hostile);
   else if (path === 'rest') {
+    // 调息是额外行动，不占开荒轮数，不能靠歇脚跨过必战轮。
+    progress.exploration = state.mapProgress.realms[cfg.id].exploration;
     const worn = progress.condition ?? FULL_CONDITION,
       healed = {
         healthBp: Math.min(10000, worn.healthBp + EXPEDITION.restRecoverBp),
@@ -528,12 +530,12 @@ export function exploreSecretRealm(
   } else {
     const baseRule = EXPEDITION.paths[path!];
     const jackpot = baseRule.jackpotBp !== undefined && random.roll(3) * 10000 < baseRule.jackpotBp;
-    const rule = jackpot ? { ...baseRule, battleBp: 0, rolls: baseRule.jackpotRolls!, stoneBp: 10000 } : baseRule;
+    const rule = jackpot ? { ...baseRule, rolls: baseRule.jackpotRolls!, stoneBp: 10000 } : baseRule;
     expedition.rule = rule;
     const pool = getMapEncounterPool(cfg, path as ExpeditionRewardPath);
     expedition.pool = pool;
-    if (random.roll(2) * 10000 < rule.battleBp)
-      result = battle(
+    // 所有非机缘的前进路线都必须结算战斗，丰收只提高胜利奖励。
+    result = battle(
         next,
         cfg,
         pool[Math.floor(random.roll(1) * pool.length)],
@@ -541,16 +543,6 @@ export function exploreSecretRealm(
         random,
         expedition,
       );
-    else {
-      const reward = expeditionDrops(cfg, random, rule),
-        grant = grantMapReward(next, reward);
-      result = grant.ok
-        ? succeedAction(grant.nextState, {
-            ...detail('gather', jackpot ? '险中得缘，寻获三份珍藏。' : '循山色而行，拾得一份灵材与盘缠。'),
-            reward,
-          })
-        : rejectAction(state, grant.reason);
-    }
   }
   if (!result.ok) return rejectAction(state, result.reason);
   return succeedAction(result.nextState, {

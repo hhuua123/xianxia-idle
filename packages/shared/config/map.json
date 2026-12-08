@@ -42,7 +42,7 @@
   ],
   "expedition": {
     "encounterLimitPerStage": 2,
-    "note": "普通路口低险/博弈/高险各抽一个；低血调息及奇遇链优先替换。博弈25%丰收(3掷)，其余50%遭遇强敌，普通收获半份灵石。奖励仍使用当前副本掉落表，不跨境界。",
+    "note": "普通路口低险/博弈/高险各抽一个；每10轮最多2次机缘，其余前进路线必战。博弈25%概率提高战胜后奖励至3掷，不能免战取宝；调息只回复状态、不推进轮数。奖励仍使用当前副本掉落表，不跨境界。",
     "pathWeights": {
       "herbSlope": 1,
       "stoneCreek": 1,
@@ -57,7 +57,7 @@
     },
     "paths": {
       "herbSlope": {
-        "battleBp": 2000,
+        "battleBp": 10000,
         "enemyScaleBp": 8000,
         "rolls": 1,
         "stoneBp": 9000,
@@ -68,7 +68,7 @@
         }
       },
       "stoneCreek": {
-        "battleBp": 2000,
+        "battleBp": 10000,
         "enemyScaleBp": 7000,
         "rolls": 1,
         "stoneBp": 15000,
@@ -96,7 +96,7 @@
         }
       },
       "lostCache": {
-        "battleBp": 5000,
+        "battleBp": 10000,
         "enemyScaleBp": 14000,
         "rolls": 1,
         "stoneBp": 5000,
@@ -106,7 +106,7 @@
         "jackpotRolls": 3
       },
       "mistMarsh": {
-        "battleBp": 5000,
+        "battleBp": 10000,
         "enemyScaleBp": 15000,
         "rolls": 1,
         "stoneBp": 5000,
@@ -119,7 +119,7 @@
         "jackpotRolls": 3
       },
       "sealedShrine": {
-        "battleBp": 5000,
+        "battleBp": 10000,
         "enemyScaleBp": 16000,
         "rolls": 1,
         "stoneBp": 5000,

@@ -31,17 +31,17 @@ const pct = (bp: number) => Math.floor(bp / 100);
 const share = (bp: number) => `${['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][Math.round(bp / 1000)] ?? ''}成`;
 
 const PATHS: Record<ExpeditionPath, { glyph: string; name: string; risk: string; tone: 'fight' | 'peril' | 'calm' | 'luck'; yield: string }> = {
-  stoneCreek: { name: '灵石涧', risk: '低险', glyph: '石', tone: 'calm', yield: '灵石偏重' },
-  lostCache: { name: '遗宝窟', risk: '博弈', glyph: '宝', tone: 'luck', yield: '或获三份宝藏 · 或遇强敌' },
-  mistMarsh: { name: '迷雾泽', risk: '博弈', glyph: '雾', tone: 'luck', yield: '或获三份灵材 · 或遇强敌' },
-  sealedShrine: { name: '封灵祠', risk: '博弈', glyph: '祠', tone: 'luck', yield: '或获三份遗物 · 或遇强敌' },
+  stoneCreek: { name: '灵石涧', risk: '低险 · 必战', glyph: '石', tone: 'calm', yield: '战胜后获得灵石' },
+  lostCache: { name: '遗宝窟', risk: '博弈 · 必战', glyph: '宝', tone: 'luck', yield: '胜后寻宝 · 或获三份宝藏' },
+  mistMarsh: { name: '迷雾泽', risk: '博弈 · 必战', glyph: '雾', tone: 'luck', yield: '胜后采集 · 或获三份灵材' },
+  sealedShrine: { name: '封灵祠', risk: '博弈 · 必战', glyph: '祠', tone: 'luck', yield: '胜后搜寻 · 或获三份遗物' },
   beastKing: { name: '兽王穴', risk: '高险', glyph: '王', tone: 'peril', yield: '三份掉落 · 妖材偏重' },
   swordArray: { name: '古剑阵', risk: '高险', glyph: '剑', tone: 'peril', yield: '三份掉落 · 装备偏重' },
   beastDen: { glyph: '兽', name: '妖兽巢', risk: '低险 · 必战', tone: 'fight', yield: '妖骨 妖丹 兽肉' },
-  herbSlope: { glyph: '草', name: '灵草坡', risk: '低险 · 偶遇伏', tone: 'calm', yield: '灵草 精魄' },
+  herbSlope: { glyph: '草', name: '灵草坡', risk: '低险 · 必战', tone: 'calm', yield: '战胜后采集灵草 精魄' },
   perilous: { glyph: '险', name: '险地', risk: '高险 · 强敌', tone: 'peril', yield: '收获加倍' },
   encounter: { glyph: '缘', name: '奇遇', risk: '无战', tone: 'luck', yield: '山中二选一' },
-  rest: { glyph: '憩', name: '歇脚处', risk: '无战', tone: 'calm', yield: `回复${share(MAP_CONFIG.expedition.restRecoverBp)}` },
+  rest: { glyph: '憩', name: '歇脚处', risk: '不推进', tone: 'calm', yield: `回复${share(MAP_CONFIG.expedition.restRecoverBp)}` },
 };
 
 const CHAIN_PATH = { ...PATHS.encounter, name: '奇遇·续', yield: '奇遇链下一节' };

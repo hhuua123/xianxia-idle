@@ -13,17 +13,17 @@ import { formatGameNumber } from '../../utils/formatNumber';
 import './expedition-modal.css';
 
 const PATH: Record<ExpeditionPath, { name: string; risk: string; reward: string; glyph: string }> = {
-  stoneCreek: { name: '灵石涧', risk: '低险', glyph: '石', reward: '灵石偏重' },
-  lostCache: { name: '遗宝窟', risk: '博弈', glyph: '宝', reward: '或获三份宝藏 · 或遇强敌' },
-  mistMarsh: { name: '迷雾泽', risk: '博弈', glyph: '雾', reward: '或获三份灵材 · 或遇强敌' },
-  sealedShrine: { name: '封灵祠', risk: '博弈', glyph: '祠', reward: '或获三份遗物 · 或遇强敌' },
+  stoneCreek: { name: '灵石涧', risk: '低险 · 必战', glyph: '石', reward: '战胜后获得灵石' },
+  lostCache: { name: '遗宝窟', risk: '博弈 · 必战', glyph: '宝', reward: '胜后寻宝 · 或获三份宝藏' },
+  mistMarsh: { name: '迷雾泽', risk: '博弈 · 必战', glyph: '雾', reward: '胜后采集 · 或获三份灵材' },
+  sealedShrine: { name: '封灵祠', risk: '博弈 · 必战', glyph: '祠', reward: '胜后搜寻 · 或获三份遗物' },
   beastKing: { name: '兽王穴', risk: '高险', glyph: '王', reward: '三份掉落 · 妖材偏重' },
   swordArray: { name: '古剑阵', risk: '高险', glyph: '剑', reward: '三份掉落 · 装备偏重' },
   beastDen: { name: '妖兽巢', risk: '低险 · 必战', reward: '妖骨 · 妖丹 · 兽肉', glyph: '兽' },
-  herbSlope: { name: '灵草坡', risk: '低险 · 偶遇伏', reward: '灵草 · 精魄', glyph: '草' },
+  herbSlope: { name: '灵草坡', risk: '低险 · 必战', reward: '战胜后采集灵草 · 精魄', glyph: '草' },
   perilous: { name: '险地', risk: '高险 · 强敌', reward: '收获加倍', glyph: '险' },
   encounter: { name: '奇遇', risk: '山中机缘', reward: '一念抉择，或有所得', glyph: '缘' },
-  rest: { name: '歇脚处', risk: '调息', reward: `回复气血与灵力 ${MAP_CONFIG.expedition.restRecoverBp / 100}%`, glyph: '憩' },
+  rest: { name: '歇脚处', risk: '调息 · 不推进', reward: `回复气血与灵力 ${MAP_CONFIG.expedition.restRecoverBp / 100}%`, glyph: '憩' },
 };
 const STAGE = ['外围', '腹地', '深处'];
 
@@ -116,7 +116,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           {reason || (progress.bossDefeated ? '山路已通，前程再启。' : '山风穿林，前路自有机缘。')}
           {pending && <SealButton onClick={onEncounter} disabled={busy}>继续机缘抉择</SealButton>}
         </div>
-        <p className="journey-instruction">{step ? <>选择一条路径前进 <b>1</b> 步，消耗 <b>{MAP_CONFIG.exploreCost}</b> 精力</> : '三段关隘皆破，莫忘收取行囊中的宝箱。'}</p>
+        <p className="journey-instruction">{step ? <>每次消耗 <b>{MAP_CONFIG.exploreCost}</b> 精力；前进须战斗或机缘，调息不推进</> : '三段关隘皆破，莫忘收取行囊中的宝箱。'}</p>
       </section>
       <footer className="journey-footer">
         <button className="journey-loot-button" onClick={() => setLootOpen(true)}>本次收获 <span>灵石 +{formatGameNumber(loot.spiritStones)} · 藏物 {formatGameNumber(loot.items.reduce((n, i) => n + i.quantity, 0))} 件</span><b>查看 ›</b></button>

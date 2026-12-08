@@ -62,7 +62,7 @@ describe('三段结构与路口', () => {
     expect(getExpeditionPaths(s, 'qingshilin')).toBeNull();
   });
 
-  it('路口只由公开信息决定：三个不重复、总有一条不必战斗；段末战没有路口', () => {
+  it('路口只由公开信息决定：三个不重复；段末战没有路口', () => {
     const s = ready();
     for (let n = 0; n < 500; n++) {
       s.mapProgress.actionNonce = n;
@@ -127,7 +127,7 @@ describe('磨损、歇脚、回城与战败', () => {
     expect(first.health).toBe(Math.max(1, Math.floor((first.maxHealth * worn.healthBp) / 10000)));
   });
 
-  it('歇脚处回复 50% 气血与灵力，封顶 100% 后清除磨损记录', () => {
+  it('歇脚不推进轮数，回复 50% 气血与灵力，封顶 100% 后清除磨损记录', () => {
     expect(MAP_CONFIG.expedition.restRecoverBp).toBe(5000);
     const s = ready();
     s.mapProgress.realms.qingshilin.exploration = 5;
@@ -138,7 +138,7 @@ describe('磨损、歇脚、回城与战败', () => {
     expect(r.ok).toBe(true);
     expect(r.detail).toMatchObject({ kind: 'rest', path: 'rest', staminaSpent: 1 });
     expect(r.nextState.mapProgress.realms.qingshilin).toMatchObject({
-      exploration: 6,
+      exploration: 5,
       condition: { healthBp: 8000, spiritBp: 10000 },
     });
     const top = clonePlayerState(r.nextState);
@@ -243,12 +243,11 @@ describe('路口收益倾向', () => {
     }
     return sum;
   }
-  it('妖兽巢必战且偏妖兽材料；灵草坡多半不战、偏灵草且不出装备；险地必战、灵石约翻倍', () => {
+  it('妖兽巢与灵草坡均必战，胜后分别偏妖材和灵草；险地灵石约翻倍', () => {
     const den = tally('beastDen'), herb = tally('herbSlope'), peril = tally('perilous');
     expect(den.battles).toBe(400);
     expect(peril.battles).toBe(400);
-    expect(herb.battles).toBeGreaterThan(40);
-    expect(herb.battles).toBeLessThan(130);
+    expect(herb.battles).toBe(400);
     expect(den.beast).toBeGreaterThan(herb.beast);
     expect(herb.herb).toBeGreaterThan(den.herb);
     expect(peril.stones).toBeGreaterThan(den.stones * 1.7);
@@ -327,7 +326,7 @@ describe('九路线轮换与博弈权威结算', () => {
     }
     for (const id of Object.keys(MAP_CONFIG.expedition.paths)) expect(seen.has(id)).toBe(true);
   });
-  it.each(['lostCache', 'mistMarsh', 'sealedShrine'] as const)('%s：有丰收、小收和强敌；同种子确定、只扣一次精力', path => {
+  it.each(['lostCache', 'mistMarsh', 'sealedShrine'] as const)('%s：每次均战斗，丰收只改变胜后奖励；同种子确定、只扣一次精力', path => {
     const s = ready();
     s.mapProgress.realms.qingshilin.exploration = 5;
     s.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
@@ -339,9 +338,10 @@ describe('九路线轮换与博弈权威结算', () => {
       expect(r).toEqual(exploreSecretRealm(s, 'qingshilin', seed, index));
       expect(r.nextState.stamina.current).toBe(s.stamina.current - 1);
       expect(r.nextState.mapProgress.actionNonce).toBe(s.mapProgress.actionNonce + 1);
-      outcomes.add(r.detail!.kind === 'battle' ? 'battle' : r.detail!.reward.spiritStones > 60 ? 'jackpot' : 'small');
+      expect(r.detail!.kind).toBe('battle');
+      outcomes.add(r.detail!.reward.spiritStones > 60 ? 'jackpot' : 'small');
       expect(Number.isSafeInteger(r.detail!.reward.spiritStones)).toBe(true);
     }
-    expect([...outcomes].sort()).toEqual(['battle', 'jackpot', 'small']);
+    expect([...outcomes].sort()).toEqual(['jackpot', 'small']);
   });
 });
