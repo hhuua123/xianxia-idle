@@ -1,3 +1,4 @@
+import { useActionNotice } from '../game/ActionNotice';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
@@ -23,7 +24,7 @@ export function SectItinerary({
 }) {
   const act = useGameStore((state) => state.sectAction);
   const [dialog, setDialog] = useState<'detail' | 'visit' | 'shop'>();
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useActionNotice('');
   const membership = player.sect.currentSectId;
   const home = membership === sect.id;
   const hostile = player.sect.sectRelations[sect.id] === 'hostile';
@@ -59,11 +60,7 @@ export function SectItinerary({
       {!membership && hostile && (
         <p className="sect-intro">山门拒绝叛门者拜师。可前往天川商盟化解仇恨。</p>
       )}
-      {notice && !dialog && (
-        <p className="sect-notice" role="status">
-          {notice}
-        </p>
-      )}
+
       <div className="atlas-panel-actions atlas-sect-actions">
         <SealButton
           variant="ink"
@@ -106,11 +103,7 @@ export function SectItinerary({
         )}
         {dialog === 'shop' ? (
           <>
-            {notice && (
-              <p className="sect-notice" role="status">
-                {notice}
-              </p>
-            )}
+
             <GoodsList
               sectId={sect.id}
               goods={sect.shop}

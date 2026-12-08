@@ -1,3 +1,4 @@
+import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { RealmLabel } from '../game/RealmGrade';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
@@ -26,7 +27,7 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
   const [iron,setIron] = useState('0');
   const [includeEnhanced,setIncludeEnhanced] = useState(false);
   const [confirmation,setConfirmation] = useState<ArtifactPreview|null>(null);
-  const [notice,setNotice] = useState('');
+  const [notice,setNotice] = useActionNotice('');
   const [outcomeAtStart, setOutcomeAtStart] = useState<SyncView['artifactFeedOutcome']>(null);
   const artifact = p.natalArtifact;
   const eligible = realmMeets(p,config.unlockRealm);
@@ -135,11 +136,9 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
           {artifact.unlocked && preview.next.level===artifact.level && <p>本次未升阶，法宝属性不变。</p>}
         </> : <p>{!eligible ? <>本命法宝需<RealmLabel realmId={config.unlockRealm} />解锁</> : progress.max ? '本命法宝已满阶' : result.ok ? '' : result.reason}</p>}
       </div>
-      {(sync.artifactFeedPending || outcome || notice) && <div className="ns-feed-status" role="status">
-        {pending ? <>正在等待温养回执 · {pending.instanceIds.length} 件装备 / {pending.iron} 份玄铁 · {sync.message}
-          {!sync.busy && !sync.needsReauth && <button type="button" className="ns-link" onClick={()=>void syncClient.syncNow()}>重试同步</button>}</>
-          : outcome?.kind === 'fed' ? <>温养完成 · 器灵经验 <NeishiNumber value={outcome.receipt.experience} signed /> · {outcome.receipt.level} 阶</>
-            : outcome ? <>权威状态已刷新，请核对材料后重新选择。{outcome.message}</> : notice}
+      <ActionNotice message={pending ? '' : outcome?.kind==='fed' ? `温养完成 · 器灵经验 +${outcome.receipt.experience} · ${outcome.receipt.level} 阶` : outcome ? `权威状态已刷新，请核对材料后重新选择。${outcome.message ?? ''}` : ''} eventKey={outcome ?? undefined}/>
+      {pending && <div className="ns-feed-status" role="status">正在等待温养回执 · {pending.instanceIds.length} 件装备 / {pending.iron} 份玄铁 · {sync.message}
+        {!sync.busy && !sync.needsReauth && <button type="button" className="ns-link" onClick={()=>void syncClient.syncNow()}>重试同步</button>}
       </div>}
       <footer className="ns-nurture-actions">
         <div><small>投入的装备与玄铁将被消耗。</small>

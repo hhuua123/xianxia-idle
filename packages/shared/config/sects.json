@@ -66,7 +66,7 @@
     {
       "id": "practice",
       "name": "练功房",
-      "summary": "每日讲道与闭关研修",
+      "summary": "静室闭关，凝神修行",
       "intro": "蒲团排入静室，檐下风铃微响。传功长老常在晨课后解答疑问。",
       "icon": "/assets/sect_buildings/b_practice.png"
     },
@@ -335,9 +335,9 @@
           {
             "id": "alchemist",
             "name": "楚明炉",
-            "role": "丹师",
+            "role": "元婴 · 三品丹师",
             "avatar": "/assets/npc/npc_youth_f9.webp",
-            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+            "dialogue": "一炉十份药，丹成八至十二。礼至五千可入我门，元婴同道则免此礼。"
           }
         ],
         "forge": [
@@ -557,9 +557,9 @@
           {
             "id": "alchemist",
             "name": "易藏火",
-            "role": "丹师",
+            "role": "元婴 · 三品丹师",
             "avatar": "/assets/npc/npc_youth_f10.webp",
-            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+            "dialogue": "一炉十份药，丹成八至十二。礼至五千可入我门，元婴同道则免此礼。"
           }
         ],
         "forge": [
@@ -779,9 +779,9 @@
           {
             "id": "alchemist",
             "name": "陶闻药",
-            "role": "丹师",
+            "role": "元婴 · 三品丹师",
             "avatar": "/assets/npc/npc_youth_f11.webp",
-            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+            "dialogue": "一炉十份药，丹成八至十二。礼至五千可入我门，元婴同道则免此礼。"
           }
         ],
         "forge": [
@@ -1001,9 +1001,9 @@
           {
             "id": "alchemist",
             "name": "贺烛山",
-            "role": "丹师",
+            "role": "元婴 · 三品丹师",
             "avatar": "/assets/npc/npc_youth_f12.webp",
-            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+            "dialogue": "一炉十份药，丹成八至十二。礼至五千可入我门，元婴同道则免此礼。"
           }
         ],
         "forge": [
@@ -1223,9 +1223,9 @@
           {
             "id": "alchemist",
             "name": "杜拨云",
-            "role": "丹师",
+            "role": "元婴 · 三品丹师",
             "avatar": "/assets/npc/npc_youth_f13.webp",
-            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+            "dialogue": "一炉十份药，丹成八至十二。礼至五千可入我门，元婴同道则免此礼。"
           }
         ],
         "forge": [
@@ -1445,9 +1445,9 @@
           {
             "id": "alchemist",
             "name": "曲藏火",
-            "role": "丹师",
+            "role": "元婴 · 三品丹师",
             "avatar": "/assets/npc/npc_youth_f14.webp",
-            "dialogue": "主材要称准，入炉有先后。可先看丹方再点火。"
+            "dialogue": "一炉十份药，丹成八至十二。礼至五千可入我门，元婴同道则免此礼。"
           }
         ],
         "forge": [

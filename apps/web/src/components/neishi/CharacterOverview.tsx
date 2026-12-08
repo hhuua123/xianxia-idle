@@ -79,6 +79,7 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
     </section>
     <section className="ns-stats" aria-label="人物属性" data-ns-anchor="stat-column">
       <header><h2>人物属性</h2><span>综合战力 <NeishiNumber value={stats.power} compact /></span></header>
+<p className="ns-stamina" aria-label="当前精力">精力 <strong>{player.stamina.current}/{player.stamina.dailyMax}</strong> · 储蓄 {player.stamina.reserve}/{player.stamina.reserveMax}</p>
       <div className="ns-core">{core.map(statButton)}</div>
       <h3>攻防与身法</h3>
       <div className="ns-secondary">{secondary.map(statButton)}</div>
@@ -102,13 +103,13 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
         </div>
       </div>
     </section>
-    <section className="ns-artifact-summary" aria-label="本命法宝摘要">
+    {artifact.unlocked&&<section className="ns-artifact-summary" aria-label="本命法宝摘要">
       <img src="/assets/neishi/jade_life_cauldron.webp" alt="" />
       <div><small>本命法宝</small><h3>{artifact.name}</h3>
         <p>{artifact.unlocked ? `${artifact.level} 阶 · ${progress.max ? '已满阶' : `器灵经验 ${progress.current} / ${progress.goal}`}`
           : realmMeets(player, CRAFTING_CONFIG.artifact.unlockRealm) ? '尚未激活' : <><RealmLabel realmId={CRAFTING_CONFIG.artifact.unlockRealm} />解锁</>}</p>
       </div>
       <button type="button" onClick={onArtifact}>进入温养 ›</button>
-    </section>
+    </section>}
   </div>;
 }

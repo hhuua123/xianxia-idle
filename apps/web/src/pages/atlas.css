@@ -834,3 +834,26 @@
     animation: none;
   }
 }
+
+/* 十一处历练之地独立绘景；位置、通关与选中分别表达。 */
+.atlas-landmark {
+  position:relative; display:block; width:68px; height:68px; flex:none;
+  border-radius:50%; border:2px solid #aa9974;
+  background-image:url('/assets/ui/realm_landmarks_v1.png'); background-size:400% 300%;
+  background-color:#f6efdf; box-shadow:0 3px 7px #26392b44;
+}
+.atlas-landmark.is-locked { filter:grayscale(.85); opacity:.72; }
+.atlas-landmark-lock { position:absolute; bottom:0; right:0; padding:3px 5px; border-radius:50%; background:#596157; color:#fff5dc; font-size:12px; }
+.atlas-node[aria-current='location'] .atlas-landmark {
+  border:3px solid #1b7962; outline:3px solid #fff2ce; outline-offset:2px;
+  box-shadow:0 0 0 8px #2e7d6b80,0 4px 16px #174e3c99;
+}
+.atlas-node[aria-current='location'] .atlas-node-name {
+  padding:3px 9px; border-radius:3px; color:#fff9e8; background:#23664f; text-shadow:none;
+}
+.atlas-node .atlas-here { border-radius:3px; font-size:12px; padding:6px 10px; bottom:calc(100% + 12px); box-shadow:0 2px 5px #173a2b66; }
+.atlas-here::after { content:''; position:absolute; top:100%; left:calc(50% - 5px); border:5px solid transparent; border-top-color:#276557; }
+.atlas-cleared { margin-top:4px; padding:3px 9px; border:1px solid #9d7d3e; border-radius:3px; background:#f8e8bdf5; color:#67501d; font:700 12px/1.2 var(--font-sans, sans-serif); }
+.atlas-node[data-cleared='true'] .atlas-landmark { border-color:#a37c32; }
+.atlas-node[aria-current='location'][data-cleared='true'] .atlas-landmark { border-color:#1b7962; }
+.atlas-node[aria-pressed='true'] .atlas-landmark { outline:2px solid #b58938; outline-offset:3px; }

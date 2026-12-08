@@ -1536,8 +1536,8 @@
   "affinity": {
     "preserveExistingOneOrTwoElements": true,
     "targetStageFrom": 1,
-    "targetStageTo": 10,
-    "discountBp": 1500
+    "targetStageTo": 70,
+    "discountBp": 1200
   },
   "resonance": {
     "discountTiers": [

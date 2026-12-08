@@ -1,0 +1,63 @@
+.sect-conversation.sect-conversation-shop.scroll-modal{width:min(1180px,calc(100vw - 28px))}
+.sect-conversation.sect-conversation-shop .scroll-modal-page{padding:22px 28px;background:var(--bg-card)}
+.sect-conversation-shop .scroll-modal-title{margin-bottom:14px}
+.sect-conversation-shop .sect-conversation-person{gap:14px;padding-bottom:12px}
+.sect-conversation-shop .sect-conversation-portrait{flex-basis:56px;padding:0;border:0;border-radius:4px}
+.sect-conversation-shop .sect-conversation-person h3{font-size:22px;letter-spacing:0;margin:2px 0}
+.sect-conversation-shop .sect-conversation-location{font-size:12px}
+.sect-conversation-shop .sect-conversation-body{padding:16px 0 0}
+.sect-conversation-shop .sect-conversation-actions{padding-top:12px;margin-top:12px;justify-content:flex-start}
+.sect-conversation-shop .sect-conversation-actions>button{flex:0 0 auto}
+.alchemy-elder-shop .alchemy-shop-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:18px;border-bottom:1px solid var(--border-subtle);padding-bottom:12px}
+.alchemy-elder-shop .alchemy-shop-tabs>span{margin-left:auto;font-size:14px}
+.alchemy-elder-shop>p{font-size:13px;line-height:1.7;color:var(--text-secondary);margin:12px 0}
+.alchemy-elder-shop .alch-ranks{margin:0;border:0;justify-content:flex-start}
+.alch-shop-filters{display:flex;gap:20px;border-bottom:1px solid var(--border-subtle);margin:4px 0 16px}
+.alch-shop-filters button{min-height:42px;padding:6px 8px;color:var(--text-secondary);border-bottom:2px solid transparent}
+.alch-shop-filters button[aria-pressed=true]{color:var(--accent-jade);border-color:var(--accent-jade)}
+.alch-shop-layout{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:24px}
+.alchemy-elder-shop .alchemy-shop-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;align-content:start;gap:12px;max-height:440px;overflow:auto;padding:2px}
+.alchemy-elder-shop .alchemy-shop-list article{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:12px;border:1px solid var(--border-subtle);border-radius:3px;background:transparent}
+.alchemy-elder-shop .alchemy-shop-list article[data-selected=true]{border-color:#2e7d6b66;box-shadow:inset 3px 0 #2e7d6b;background:#2e7d6b08}
+.alch-shop-select{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;color:inherit}
+.alch-shop-select img{width:58px;height:72px;object-fit:contain;flex-shrink:0}
+.alch-shop-select>span{min-width:0}
+.alchemy-elder-shop .alchemy-shop-list h4{font:600 16px/1.5 'Songti SC',serif;margin:0}
+.alchemy-elder-shop .alchemy-shop-list p{font-size:12px;line-height:1.5;margin:4px 0}
+.alchemy-elder-shop .alchemy-shop-list strong{font:500 13px 'PingFang SC',sans-serif}
+.alchemy-elder-shop .alchemy-shop-list .seal-button{min-height:36px;padding:6px 10px;font-size:13px;align-self:flex-end}
+.alch-shop-detail{display:flex;flex-direction:column;border-left:1px solid var(--border-subtle);padding-left:24px;min-width:0}
+.alch-shop-detail h3,.alch-shop-mobile h3{font:600 25px/1.5 'Songti SC',serif;margin:0}
+.alch-shop-detail header>p,.alch-shop-mobile header>p{font-size:13px;color:var(--text-secondary);margin:6px 0}
+.alch-shop-main-art{width:100%;height:145px;object-fit:contain;margin:12px 0}
+.alch-shop-description{font-size:14px;line-height:1.8;margin:4px 0 12px}
+.alch-shop-detail dl,.alch-shop-mobile dl{margin:0;border-top:1px solid var(--border-subtle);padding:10px 0;font-size:13px}
+.alch-shop-detail dl>div,.alch-shop-mobile dl>div{display:flex;gap:16px;line-height:1.8;margin:5px 0}
+.alch-shop-detail dt,.alch-shop-mobile dt{color:var(--text-secondary);flex-shrink:0}
+.alch-shop-detail dd,.alch-shop-mobile dd{margin:0}
+.alch-shop-detail-action{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.alch-shop-detail-action .seal-button{width:100%;min-height:44px}
+.alch-shop-detail-action small{font-size:12px;color:var(--text-secondary)}
+.alch-shop-empty{padding:24px 0;color:var(--text-secondary)}
+.alch-shop-mobile{width:min(460px,calc(100vw - 24px))}
+@media(max-width:700px){.sect-conversation.sect-conversation-shop .scroll-modal-page{padding:18px 14px}.alch-shop-layout{display:block}.alch-shop-detail{display:none}.alchemy-elder-shop .alchemy-shop-list{max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.alch-shop-select{flex-direction:column;text-align:center}.alch-shop-select img{width:64px;height:76px}.alchemy-elder-shop .alchemy-shop-list article{padding:10px 6px}.alchemy-elder-shop .alchemy-shop-list h4{font-size:15px}.alchemy-elder-shop .alchemy-shop-list .seal-button{align-self:stretch;min-height:44px}.alchemy-elder-shop .alchemy-shop-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.alchemy-elder-shop .alchemy-shop-tabs>span{width:100%;text-align:right}.alch-shop-filters{gap:8px}.alch-shop-filters button{min-height:44px}.alch-shop-main-art{height:130px}}
+
+.alchemy-elder-shop .alch-ranks button{flex:0 1 auto;padding:6px 14px;border:0;clip-path:none;background:transparent;box-shadow:none;color:var(--text-secondary);font-size:14px}
+.alchemy-elder-shop .alch-ranks button[aria-pressed=true]{background:transparent;box-shadow:none;color:var(--accent-jade);border-bottom:2px solid var(--accent-jade)}
+@media(min-width:701px){
+ .sect-conversation.sect-conversation-shop.scroll-modal{height:min(820px,calc(100dvh - 32px))}
+ .sect-conversation.sect-conversation-shop .scroll-modal-page{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:18px 28px}
+ .sect-conversation-shop .sect-conversation-person,.sect-conversation-shop .scroll-modal-title,.sect-conversation-shop .sect-conversation-actions{flex-shrink:0}
+ .sect-conversation-shop .sect-conversation-body{flex:1;min-height:0;display:flex;flex-direction:column}
+ .alchemy-elder-shop{display:flex;flex-direction:column;flex:1;min-height:0}
+ .alchemy-elder-shop>.alchemy-shop-tabs,.alchemy-elder-shop>p,.alchemy-elder-shop>.alch-ranks,.alch-shop-filters{flex-shrink:0}
+ .alch-shop-layout{flex:1;min-height:0}
+ .alchemy-elder-shop .alchemy-shop-list{max-height:none}
+ .alch-shop-detail{overflow:auto}
+ .alch-shop-main-art{height:100px;margin:8px 0}
+ .alch-shop-detail h3{font-size:23px}
+ .alch-shop-detail dl{padding:6px 0}
+ .alchemy-elder-shop .alchemy-shop-tabs{padding-bottom:8px}
+ .alchemy-elder-shop>p{margin:8px 0}
+ .alch-shop-filters{margin-bottom:10px}
+}

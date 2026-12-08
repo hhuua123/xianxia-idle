@@ -119,14 +119,14 @@ describe('Qi economy V1 runtime', () => {
     p.spiritRoots.fateRemark = '已测';
     p.spiritQi = 10000;
     p.qiEconomy!.reserve = 200000;
-    expect(g.getSpiritRootUpgradePlan(p,'metal')).toMatchObject({qiCost:85,discountSource:'affinity'});
+    expect(g.getSpiritRootUpgradePlan(p,'metal')).toMatchObject({qiCost:88,discountSource:'affinity'});
     const filled = g.withdrawQiEconomy(p,'pool','qi',80000);
     expect(filled).toMatchObject({ok:true,nextState:{spiritQi:90000,qiEconomy:{reserve:120000}}});
     expect(g.withdrawQiEconomy(p,'pool','qi',80001).nextState).toBe(p);
     expect(g.withdrawQiEconomy(active(0,19),'pool','qi',1).reason).toBe('pool_locked');
     for (const [stage,cost] of [[10,3430],[20,19200]]) {
       for (const element of g.SPIRIT_ELEMENTS) p.spiritRoots.stages[element.id] = stage;
-      expect(g.getSpiritRootUpgradePlan(p,'metal')).toMatchObject({qiCost:cost,discountSource:'resonance'});
+      expect(g.getSpiritRootUpgradePlan(p,'metal')).toMatchObject({qiCost:Math.round(g.QI_ECONOMY.rootStages[stage+1].costToEnter!*.88),discountSource:'affinity'});
     }
     p.migrationStudyQiCredit = 108000;
     expect(g.getGongfaPayment(p,108000)).toMatchObject({capacityBlocked:true,qiSpent:0,affordable:false});

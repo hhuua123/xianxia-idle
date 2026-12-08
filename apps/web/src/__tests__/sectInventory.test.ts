@@ -102,13 +102,13 @@ it('拜师、领俸、悬赏、叛门、转派、洗白和购买结果均可刷�
   expect(s.sectAction({ type: 'appease', sectId: 'qingyun', method: 'compensation' }).ok).toBe(
     true,
   );
-  const healBefore = getInventoryPillCounts(useGameStore.getState().player).healing_pill ?? 0;
-  expect(s.sectAction({ type: 'buy', sectId: 'qingyun', itemId: 'healing_pill' }).ok).toBe(true);
+  const helmsBefore = useGameStore.getState().player.inventory.filter((i) => i.itemId === 'commerce_qi_helm').length;
+  expect(s.sectAction({ type: 'buy', sectId: 'qingyun', itemId: 'commerce_qi_helm' }).ok).toBe(true);
   const snapshot = useGameStore.getState().player;
   useGameStore.setState({ booted: false });
   s.initialize();
   expect(useGameStore.getState().player).toEqual(snapshot);
-  expect(getInventoryPillCounts(snapshot).healing_pill).toBe(healBefore + 1);
+  expect(snapshot.inventory.filter((i) => i.itemId === 'commerce_qi_helm')).toHaveLength(helmsBefore + 1);
 });
 it('丹药只有纳戒一份库存：锁定不能服用，解锁可服用，出售后不能重复消费', () => {
   const s = useGameStore.getState();

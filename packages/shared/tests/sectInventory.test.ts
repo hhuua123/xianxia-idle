@@ -300,39 +300,39 @@ describe('T2.1 每日领取与交易防重复', () => {
     expect(edge.nextState.realm.layer).toBe(10);
     expect(edge.detail?.cultivationGainedMicro).toBe(CULTIVATION_MICROS_PER_POINT);
   });
-  it('本门贡献购买，藏书阁成员/职务限制；购买入纳戒失败不扣费', () => {
+  it('本门练气装备以灵石购买，藏书阁成员/职务限制；购买入纳戒失败不扣费', () => {
     const s = member();
     s.sect.contribution = 200;
-    const offer = getSectShopOffer(s, 'qingyun', 'healing_pill')!;
-    expect(offer.currency).toBe('contribution');
-    const r = buySectShopItem(s, 'qingyun', 'healing_pill');
+    const offer = getSectShopOffer(s, 'qingyun', 'commerce_qi_helm')!;
+    expect(offer.currency).toBe('spiritStone');
+    const r = buySectShopItem(s, 'qingyun', 'commerce_qi_helm');
     expect(r.ok).toBe(true);
-    expect(r.nextState.sect.contribution).toBe(192);
+    expect(r.nextState.sect.contribution).toBe(200);
     expect(buySectShopItem(ready(), 'qingyun', 'manual_breath').ok).toBe(false);
     expect(buySectShopItem(s, 'qingyun', 'manual_star_chart').ok).toBe(false);
     let full = add(s, 'gift_sword', 499);
     expect(full.inventory).toHaveLength(500);
-    expect(buySectShopItem(full, 'qingyun', 'healing_pill').nextState).toBe(full);
+    expect(buySectShopItem(full, 'qingyun', 'commerce_qi_helm').nextState).toBe(full);
   });
   it.each(SECTS.map((s) => [s.id] as const))(
     '%s 仇恨交易强制1.8倍，核心禁售，赔罪洗白后恢复正常价格',
     (id) => {
       const hostile = betraySect(member(id)).nextState;
-      const offer = getSectShopOffer(hostile, id, 'healing_pill')!;
-      expect(offer.price).toBe(36);
+      const offer = getSectShopOffer(hostile, id, 'commerce_qi_helm')!;
+      expect(offer.price).toBe(1800);
       expect(offer.currency).toBe('spiritStone');
-      const bought = buySectShopItem(hostile, id, 'healing_pill');
+      const bought = buySectShopItem(hostile, id, 'commerce_qi_helm');
       expect(bought.ok).toBe(true);
       expect(bought.nextState.resources.spiritStone).toBe(
-        hostile.resources.spiritStone - unitsToMicros(36),
+        hostile.resources.spiritStone - unitsToMicros(1800),
       );
-      for (const item of [`book_gf_${id}_origin_blue`, 'sect_formula'])
+      for (const item of [`book_gf_${id}_origin_blue`])
         expect(buySectShopItem(hostile, id, item).reason).toBe('sect_core_forbidden');
       const washed = appeaseSectHostility(hostile, id, 'compensation');
       expect(washed.ok).toBe(true);
       expect(washed.nextState.sect.sectRelations[id]).toBe('neutral');
-      expect(getSectShopOffer(washed.nextState, id, 'healing_pill')?.price).toBe(20);
-      expect(buySectShopItem(washed.nextState, id, 'healing_pill').ok).toBe(true);
+      expect(getSectShopOffer(washed.nextState, id, 'commerce_qi_helm')?.price).toBe(1000);
+      expect(buySectShopItem(washed.nextState, id, 'commerce_qi_helm').ok).toBe(true);
       expect(appeaseSectHostility(washed.nextState, id, 'compensation').ok).toBe(false);
     },
   );

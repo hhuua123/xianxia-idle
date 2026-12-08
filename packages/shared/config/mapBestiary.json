@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "note": "川国117种生灵按境界与栖地分配，三个元婴禁忌留待后续地图。基础数值沿用本秘境敌人/首领模板，能力由monsterAbilities.json按物种和战斗位阶驱动。",
+  "reserved": [
+    {
+      "monsterId": "CGM_058",
+      "reason": "元婴禁忌生灵，预留后续高阶地图"
+    },
+    {
+      "monsterId": "CGM_072",
+      "reason": "元婴禁忌生灵，预留后续高阶地图"
+    },
+    {
+      "monsterId": "CGM_119",
+      "reason": "元婴禁忌生灵，预留后续高阶地图"
+    }
+  ],
+  "pathCategories": {
+    "beastDen": [
+      "beast",
+      "plant",
+      "elemental"
+    ],
+    "herbSlope": [
+      "plant",
+      "beast",
+      "elemental"
+    ],
+    "stoneCreek": [
+      "elemental",
+      "puppet",
+      "cultivator"
+    ],
+    "lostCache": [
+      "cultivator",
+      "corpse",
+      "puppet"
+    ],
+    "mistMarsh": [
+      "ghost",
+      "demon",
+      "plant"
+    ],
+    "sealedShrine": [
+      "ghost",
+      "corpse",
+      "puppet",
+      "demon"
+    ],
+    "perilous": [],
+    "beastKing": [
+      "beast",
+      "demon"
+    ],
+    "swordArray": [
+      "cultivator",
+      "puppet",
+      "corpse"
+    ]
+  },
+  "realms": [
+    {
+      "realmId": "qingshilin",
+      "enemies": [
+        "CGM_001",
+        "CGM_003",
+        "CGM_004",
+        "CGM_006",
+        "CGM_009",
+        "CGM_033",
+        "CGM_035",
+        "CGM_045",
+        "CGM_047",
+        "CGM_073",
+        "CGM_074",
+        "CGM_081",
+        "CGM_083",
+        "CGM_093",
+        "CGM_095",
+        "CGM_113",
+        "CGM_114"
+      ],
+      "bosses": [
+        "CGM_048",
+        "CGM_097",
+        "CGM_115"
+      ],
+      "theme": "低阶林兽、苔木精怪、石窟废窑与行脚散修"
+    },
+    {
+      "realmId": "baiyushan",
+      "enemies": [
+        "CGM_001",
+        "CGM_003",
+        "CGM_005",
+        "CGM_009",
+        "CGM_033",
+        "CGM_034",
+        "CGM_035",
+        "CGM_045",
+        "CGM_046",
+        "CGM_047",
+        "CGM_061",
+        "CGM_063",
+        "CGM_081",
+        "CGM_082",
+        "CGM_093",
+        "CGM_094",
+        "CGM_096",
+        "CGM_113",
+        "CGM_115"
+      ],
+      "bosses": [
+        "CGM_010",
+        "CGM_034",
+        "CGM_097"
+      ],
+      "theme": "云雾妖禽、山坡灵草、古观符傀与采药散修"
+    },
+    {
+      "realmId": "cuiweihantan",
+      "enemies": [
+        "CGM_002",
+        "CGM_004",
+        "CGM_007",
+        "CGM_008",
+        "CGM_033",
+        "CGM_035",
+        "CGM_036",
+        "CGM_045",
+        "CGM_046",
+        "CGM_061",
+        "CGM_062",
+        "CGM_063",
+        "CGM_073",
+        "CGM_074",
+        "CGM_082",
+        "CGM_083",
+        "CGM_094",
+        "CGM_098",
+        "CGM_114"
+      ],
+      "bosses": [
+        "CGM_064",
+        "CGM_010",
+        "CGM_034"
+      ],
+      "theme": "水生妖物、泽畔蒲精、渡口游魂与水乡散修"
+    },
+    {
+      "realmId": "zixiaodi",
+      "enemies": [
+        "CGM_012",
+        "CGM_015",
+        "CGM_017",
+        "CGM_018",
+        "CGM_049",
+        "CGM_050",
+        "CGM_051",
+        "CGM_084",
+        "CGM_086",
+        "CGM_087",
+        "CGM_099",
+        "CGM_100",
+        "CGM_101",
+        "CGM_117",
+        "CGM_011"
+      ],
+      "bosses": [
+        "CGM_086",
+        "CGM_038",
+        "CGM_103"
+      ],
+      "theme": "崖壁雷兽、磁石矿灵、古道测山傀与寻矿修士"
+    },
+    {
+      "realmId": "youhuangjianzhong",
+      "enemies": [
+        "CGM_013",
+        "CGM_016",
+        "CGM_037",
+        "CGM_039",
+        "CGM_065",
+        "CGM_066",
+        "CGM_067",
+        "CGM_075",
+        "CGM_076",
+        "CGM_084",
+        "CGM_085",
+        "CGM_087",
+        "CGM_100",
+        "CGM_101",
+        "CGM_116",
+        "CGM_117"
+      ],
+      "bosses": [
+        "CGM_103",
+        "CGM_019",
+        "CGM_038",
+        "CGM_052"
+      ],
+      "theme": "潭畔竹木精怪、古战场尸魂、残卷灵傀与修士"
+    },
+    {
+      "realmId": "chiyandangu",
+      "enemies": [
+        "CGM_014",
+        "CGM_015",
+        "CGM_037",
+        "CGM_039",
+        "CGM_050",
+        "CGM_051",
+        "CGM_065",
+        "CGM_067",
+        "CGM_075",
+        "CGM_085",
+        "CGM_087",
+        "CGM_102",
+        "CGM_116"
+      ],
+      "bosses": [
+        "CGM_065",
+        "CGM_015",
+        "CGM_018",
+        "CGM_117"
+      ],
+      "theme": "地火妖虫、药圃精怪、矿岩灵物、废丹房炉魂与蚀契魔祟"
+    },
+    {
+      "realmId": "moyingu",
+      "enemies": [
+        "CGM_020",
+        "CGM_023",
+        "CGM_040",
+        "CGM_042",
+        "CGM_054",
+        "CGM_068",
+        "CGM_077",
+        "CGM_078",
+        "CGM_088",
+        "CGM_090",
+        "CGM_104",
+        "CGM_108",
+        "CGM_118"
+      ],
+      "bosses": [
+        "CGM_022",
+        "CGM_078",
+        "CGM_069",
+        "CGM_105"
+      ],
+      "theme": "荒谷猛兽、雷火异灵、钟磬阴魂与谷中魔祟"
+    },
+    {
+      "realmId": "chenxingguze",
+      "enemies": [
+        "CGM_020",
+        "CGM_023",
+        "CGM_040",
+        "CGM_041",
+        "CGM_054",
+        "CGM_055",
+        "CGM_056",
+        "CGM_068",
+        "CGM_070",
+        "CGM_077",
+        "CGM_088",
+        "CGM_090",
+        "CGM_104",
+        "CGM_107",
+        "CGM_108",
+        "CGM_118"
+      ],
+      "bosses": [
+        "CGM_021",
+        "CGM_024",
+        "CGM_026",
+        "CGM_056",
+        "CGM_089"
+      ],
+      "theme": "水泽妖兽、星陨蜃灵、沉没遗骸和古闸傀儡"
+    },
+    {
+      "realmId": "xuanmingshuangya",
+      "enemies": [
+        "CGM_025",
+        "CGM_042",
+        "CGM_053",
+        "CGM_054",
+        "CGM_068",
+        "CGM_070",
+        "CGM_077",
+        "CGM_088",
+        "CGM_090",
+        "CGM_104",
+        "CGM_106",
+        "CGM_107"
+      ],
+      "bosses": [
+        "CGM_059",
+        "CGM_026",
+        "CGM_053",
+        "CGM_069"
+      ],
+      "theme": "雪线妖兽、岩脉异灵、冰封古窟尸魂与修士"
+    },
+    {
+      "realmId": "tianqueyixu",
+      "enemies": [
+        "CGM_028",
+        "CGM_030",
+        "CGM_032",
+        "CGM_044",
+        "CGM_059",
+        "CGM_071",
+        "CGM_079",
+        "CGM_091",
+        "CGM_092",
+        "CGM_109",
+        "CGM_111",
+        "CGM_112"
+      ],
+      "bosses": [
+        "CGM_091",
+        "CGM_032",
+        "CGM_044",
+        "CGM_111"
+      ],
+      "theme": "云海灵兽、雷木精怪、古殿傀儡和观星修士"
+    },
+    {
+      "realmId": "jieyuan",
+      "enemies": [
+        "CGM_027",
+        "CGM_028",
+        "CGM_029",
+        "CGM_031",
+        "CGM_043",
+        "CGM_057",
+        "CGM_071",
+        "CGM_079",
+        "CGM_080",
+        "CGM_109",
+        "CGM_110",
+        "CGM_112",
+        "CGM_120"
+      ],
+      "bosses": [
+        "CGM_060",
+        "CGM_027",
+        "CGM_029",
+        "CGM_030",
+        "CGM_043",
+        "CGM_080",
+        "CGM_120"
+      ],
+      "theme": "古河床大妖、水泽异灵、界碑守卫和裂隙魔祟"
+    }
+  ]
+}

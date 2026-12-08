@@ -1,3 +1,4 @@
+import { useActionNotice } from '../game/ActionNotice';
 /**
  * 其他模块到灵兽苑的轻量入口：宗门日供、野外巡猎、商盟限购。
  * 只复用灵兽业务查询/动作，不在各模块另造灵兽逻辑。
@@ -26,7 +27,7 @@ export function consumePetNav() {
 /** 师门大殿：灵兽日供可就地领取。 */
 export function PetSectDaily() {
   const player = useGameStore((s) => s.player);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useActionNotice('');
   const offer = useMemo(() => queryPetOffer(player, { type: 'claimSect' }), [player]);
   const yard = useMemo(() => getPetYard(player), [player]);
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
@@ -48,7 +49,7 @@ export function PetSectDaily() {
         )}
         <button type="button" className="pet-link" onClick={() => openPetYard(held ? 'partners' : 'sources', held ? undefined : 'daily')}>{held ? '前往灵兽苑核对' : '前往灵兽苑'}</button>
       </div>
-      {note && <p className="pet-footnote" role="status">{note}</p>}
+
     </section>
   );
 }

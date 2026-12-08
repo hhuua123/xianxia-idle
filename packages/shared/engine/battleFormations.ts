@@ -35,7 +35,7 @@ const weights = (list: readonly number[]) =>
 
 export interface EnemySource {
   name: string;
-  /** 怪物库条目；有则默认带入单位用于头像（可被 options 覆盖）。 */
+  /** 正式物种身份，同时用于头像和招牌神通；不允许用展示选项替换物种。 */
   monsterId?: string;
   stats: CombatStats;
   activeSkillIds: readonly string[];
@@ -46,6 +46,7 @@ export const enemySlotId = (index: number) => (index === 0 ? 'enemy' : `enemy-${
 export function createEnemyUnit(source: EnemySource, index: number, options: {
   name?: string; kind?: BattleUnitKind; scaleBp?: number; legacyEnemyId?: CombatUnit['legacyEnemyId'];
   monsterId?: string;
+  monsterTier?: CombatUnit['monsterTier'];
   /** 现成头像路径（如商盟傀儡）；不参与结算。 */
   portrait?: string;
 } = {}): CombatUnit {
@@ -56,6 +57,8 @@ export function createEnemyUnit(source: EnemySource, index: number, options: {
     stats.attack = Math.round(stats.attack * scale * 1e6) / 1e6;
   }
   const monsterId = options.monsterId ?? source.monsterId;
+  if(source.monsterId&&options.monsterId&&source.monsterId!==options.monsterId)
+    throw new Error('[combat] cannot override a live monster identity');
   const entry = monsterId ? getMonster(monsterId) : undefined;
   return {
     id: enemySlotId(index),
@@ -70,6 +73,7 @@ export function createEnemyUnit(source: EnemySource, index: number, options: {
     skills: source.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
     ...(options.legacyEnemyId ? { legacyEnemyId: options.legacyEnemyId } : {}),
     ...(monsterId ? { monsterId } : {}),
+    ...(source.monsterId && entry ? { monsterSkillVersion: 1 as const, monsterTier: options.monsterTier ?? 'normal' } : {}),
     ...(options.portrait ? { portrait: options.portrait } : {}),
   };
 }

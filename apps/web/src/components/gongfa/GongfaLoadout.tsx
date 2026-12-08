@@ -1,3 +1,4 @@
+import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { GongfaArtwork, GongfaName } from './GongfaArtwork';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import {
@@ -134,9 +135,9 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const [detailOpen, setDetailOpen] = useState(!!focus);
   const [slot, setSlot] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<'upgrade' | 'evolve' | null>(null);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useActionNotice('');
   const [saving, setSaving] = useState(false);
-  const [orderNotice, setOrderNotice] = useState('');
+  const [orderNotice, setOrderNotice] = useActionNotice('');
   const [orderSync, setOrderSync] = useState('');
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const improveTrigger = useRef<HTMLButtonElement>(null);
@@ -232,8 +233,8 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const plannedStats = plannedEquip?.ok && computeCombatStats(plannedEquip.nextState);
   const equipDelta = plannedStats && SKILL_CONFIG.statMeta.filter(({ id }) => Math.abs(plannedStats[id] - panelStats[id]) > 1e-9);
 
-  return <div className="gongfa-layout">
-    {player.qiEconomyRulesVersion && (sync.qiActionPending || sync.qiActionNotice) && <p role="status" className="gongfa-note">
+  return <div className="gongfa-layout"><ActionNotice message={sync.qiActionPending ? '' : sync.qiActionNotice} announceInitial={false}/>
+    {player.qiEconomyRulesVersion && sync.qiActionPending && <p role="status" className="gongfa-note">
       {sync.qiActionPending ? '操作待回执 · ' + sync.message : sync.qiActionNotice}
       {sync.qiActionPending && !sync.busy && <button className="gongfa-link" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
     </p>}
@@ -255,8 +256,8 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
         </div>}
         {track !== 'origin' && <GongfaFormation player={player} category={track}
           onSelect={select} onConfigure={(index) => setSlot(index)} reorder={reorder} />}
-        {track === 'attack' && (orderNotice || orderSync) && <p className="gongfa-order-announcement" role="status">
-          {orderNotice}{orderSync && sync.online && sync.pending > 0 ? ` · ${sync.busy ? sync.message : orderSync}` : ''}
+        {track === 'attack' && orderSync && sync.online && sync.pending > 0 && <p className="gongfa-order-announcement" role="status">
+          {sync.busy ? sync.message : orderSync}
         </p>}
       </div>
       {track === 'origin' && <div className="gongfa-equipped-overview" aria-label="当前装配">
@@ -307,7 +308,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           <dd><AttributeNumber value={panelStats[id] - baseline[id]} signed suffix={percent ? ' 个百分点' : ''} /></dd></div>)}
         <div><dt>圆满收藏</dt><dd>{player.daoCodex.length} 部</dd></div>
       </dl>
-      {notice && <p role="status" className="gongfa-note">{notice}</p>}
+
       <SealButton className="gongfa-training-link" onClick={onTraining}>前往演武试招</SealButton>
     </aside>
 
@@ -367,10 +368,10 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
               setConfirm(type);
             }}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
         </div>
-        {(sync.qiActionPending || sync.qiActionNotice) && player.qiEconomyRulesVersion
+        {sync.qiActionPending && player.qiEconomyRulesVersion
           ? <p className="gongfa-note" role="status">{sync.qiActionPending ? '操作待回执 · ' + sync.message : sync.qiActionNotice}
             {sync.qiActionPending && !sync.busy && <button className="gongfa-link" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
-          </p> : notice && <p className="gongfa-note" role="status">{notice}</p>}
+          </p> : null}
       </>}
     </ScrollModal>
     <ScrollModal open={slot !== null} title={`配置第 ${(slot ?? 0) + 1} 槽`} focusTitle onClose={() => setSlot(null)}>
@@ -400,7 +401,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
         <> · 实扣灵气 {gongfaNumber(payment.qiSpent)}</>
         {confirm === 'evolve' && canEvolve && <> · 贡献 {gongfaNumber(canEvolve.contribution)}</>}
       </p>}
-      {notice && <p role="status">{notice}</p>}
+
       <SealButton variant="gold" disabled={saving || sync.qiActionPending} onClick={async () => {
         if (!selected || !confirm) return;
         const command = {type:confirm,skillId:selected.id};

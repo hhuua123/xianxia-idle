@@ -1,3 +1,6 @@
+import { REALMS } from './config';
+import { SECT_PROGRESSION } from './sectProgressionConfig';
+import { canPerformSectDuty } from './sectProgression';
 import type {
   PlayerState,
   SectDutyChange,
@@ -6,12 +9,20 @@ import type {
   SectDutyState,
   SectState,
 } from '../types/player';
+import { LEGACY_SECT_DUTY_IDS } from '../types/player';
 import { SECT_CONFIG } from './sectConfig';
 import { clonePlayerState } from './state';
 import { rejectAction, succeedAction } from './action';
 
-const { entries, offlineCapSeconds, logLimit } = SECT_CONFIG.duties;
-export const getSectDuty = (id: SectDutyId) => entries.find((entry) => entry.id === id);
+const { entries, logLimit } = SECT_CONFIG.duties;
+export const getSectDuty = (id: SectDutyId) => [...entries, ...SECT_PROGRESSION.duties].find((entry) => entry.id === id);
+function dutyAllowed(state: PlayerState, id: SectDutyId, continuing = false) {
+  const definition=SECT_PROGRESSION.duties.find(d=>d.id===id);
+  return definition
+    ? continuing ? REALMS.findIndex(r=>r.id===state.realm.realmId)>=REALMS.findIndex(r=>r.id===definition.realmId) &&
+      (definition.element===null||state.spiritRoots.stages[definition.element]>=definition.rootStage) : canPerformSectDuty(state,id)
+    : state.numericVersion !== 3 && LEGACY_SECT_DUTY_IDS.some((legacy) => legacy === id);
+}
 
 function validLogs(logs: SectDutyLog[]) {
   return (
@@ -48,6 +59,7 @@ export function validSectDutyState(sect: SectState) {
   return (
     !!sect.currentSectId &&
     !!def &&
+    (duty.pendingMs === undefined || Number.isSafeInteger(duty.pendingMs) && duty.pendingMs >= 0 && duty.pendingMs < 1000) &&
     Number.isSafeInteger(duty.elapsedSec) &&
     duty.elapsedSec >= 0 &&
     duty.elapsedSec < def.roundSeconds &&
@@ -86,6 +98,7 @@ export function startSectDuty(state: PlayerState, dutyId: SectDutyId) {
   if (!state.sect.currentSectId) return rejectAction(state, 'not_in_sect');
   if (!validSectDutyState(state.sect) || !getSectDuty(dutyId))
     return rejectAction(state, 'invalid_duty');
+  if (!dutyAllowed(state, dutyId)) return rejectAction(state, 'duty_requirements');
   const duty = state.sect.activeDuty;
   if (duty && (duty.dutyId !== dutyId || !duty.paused))
     return rejectAction(state, 'duty_active');
@@ -106,6 +119,7 @@ export function scheduleDutyChange(
   if (!state.sect.currentSectId) return rejectAction(state, 'not_in_sect');
   const duty = state.sect.activeDuty;
   if (!duty || !validSectDutyState(state.sect)) return rejectAction(state, 'duty_inactive');
+  if (action.type === 'switch' && !dutyAllowed(state, action.nextDutyId)) return rejectAction(state, 'duty_requirements');
   if (!validChange(action, duty.dutyId) || (when !== 'roundEnd' && when !== 'now'))
     return rejectAction(state, 'invalid_duty');
   if (when === 'roundEnd' && duty.paused) return rejectAction(state, 'duty_paused');
@@ -141,13 +155,17 @@ export function settleSectDutyTick(state: PlayerState, deltaSec: number): Player
     !Number.isSafeInteger(deltaSec) ||
     deltaSec <= 0 ||
     !state.sect.activeDuty ||
-    state.sect.activeDuty.paused ||
+    state.sect.activeDuty.paused === 'contribution_cap' ||
     !validSectDutyState(state.sect)
   )
     return state;
   const next = clonePlayerState(state);
   const { sect } = next;
-  let budget = Math.min(deltaSec, offlineCapSeconds);
+  if (!dutyAllowed(state, sect.activeDuty!.dutyId,true)) {
+    sect.dutyHistory = sect.activeDuty!.logs; sect.activeDuty = null; return next;
+  }
+  sect.activeDuty!.paused = null;
+  let budget = deltaSec;
   while (budget > 0 && sect.activeDuty) {
     const duty = sect.activeDuty;
     const definition = getSectDuty(duty.dutyId)!;
@@ -173,9 +191,26 @@ export function settleSectDutyTick(state: PlayerState, deltaSec: number): Player
       duty.paused = 'contribution_cap';
       return next;
     }
-    if (payable && duty.pendingAction) applyChange(sect, duty.pendingAction);
+    if (payable && duty.pendingAction) {
+      const action = duty.pendingAction;
+      const invalidTarget = action.type === 'switch' && !dutyAllowed(next, action.nextDutyId);
+      applyChange(sect, invalidTarget ? {type:'stop'} : action);
+    }
   }
-  if (deltaSec >= offlineCapSeconds && sect.activeDuty)
-    sect.activeDuty.paused = 'offline_cap';
+  return next;
+}
+
+/** Fractional seconds carry across sync boundaries, including intervals longer than 24 hours. */
+export function settleSectDutyTime(state: PlayerState, elapsedMs: number): PlayerState {
+  const duty=state.sect.activeDuty;
+  if (!duty || !validSectDutyState(state.sect) || !Number.isSafeInteger(elapsedMs) || elapsedMs<0 ||
+    !Number.isSafeInteger(elapsedMs+(duty.pendingMs??0))) return state;
+  const total=elapsedMs+(duty.pendingMs??0);
+  let next=settleSectDutyTick(state,Math.floor(total/1000));
+  if(next.sect.activeDuty && next.sect.activeDuty.paused!=='contribution_cap') {
+    if(next===state)next=clonePlayerState(state);
+    next.sect.activeDuty!.pendingMs=total%1000;
+    next.sect.activeDuty!.paused=null;
+  }
   return next;
 }

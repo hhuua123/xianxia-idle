@@ -9,3 +9,5 @@ export * from './BattleReportModal';
 export * from './GameBackButton';
 export * from './GameNumber';
 export * from './RealmGrade';
+
+export * from './ActionNotice';

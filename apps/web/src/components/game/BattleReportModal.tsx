@@ -1,15 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
-import { SKILL_CONFIG, type BattleResult } from '@xianxia/shared';
+import { SKILL_CONFIG, type MapReward, type BattleResult } from '@xianxia/shared';
+import { ItemName } from './RealmGrade';
+import { formatGameNumber } from '../../utils/formatNumber';
 import { ScrollModal } from './ScrollModal';
 import { XingluoBattle } from '../battle/XingluoBattle';
 import { resolveBattleScene, type BattleSceneRef } from '../../lib/battleScenes';
 function BattlePlayback({
   report,
   settlementNote,
+  reward,
   scene,
 }: {
   report: BattleResult;
   settlementNote?: string;
+  reward?: MapReward | null;
   scene?: BattleSceneRef;
 }) {
   const [done, setDone] = useState(false);
@@ -27,6 +31,12 @@ function BattlePlayback({
           <p>
             共 {report.totalRounds} 回合 · 上限 {SKILL_CONFIG.battle.maxRounds} 回合{settlementNote ? ` · ${settlementNote}` : ''}
           </p>
+          {reward && <section className="battle-drops" aria-label="本次掉落">
+            <h4>本次掉落 <small>已结算</small></h4>
+            {reward.spiritStones > 0 && <p>灵石 <b>+{formatGameNumber(reward.spiritStones)}</b></p>}
+            <ul>{reward.items.map((item, i) => <li key={`${item.itemId}-${i}`}><ItemName itemId={item.itemId} /><b>×{formatGameNumber(item.quantity)}</b></li>)}</ul>
+            {!reward.spiritStones && !reward.items.length && <p>本场无掉落</p>}
+          </section>}
         </div>
       )} />
     </div>
@@ -38,19 +48,21 @@ export function BattleReportModal({
   onClose,
   title = '战斗纪要',
   settlementNote,
+  reward,
   scene,
 }: {
   report: BattleResult | null;
   onClose: () => void;
   title?: string;
   settlementNote?: string;
+  reward?: MapReward | null;
   /** 战斗场景：决定战场名、阵营称谓与背景。 */
   scene?: BattleSceneRef;
 }) {
   const view = resolveBattleScene(scene);
   return (
     <ScrollModal closePosition="top-right" titleContent={`${view.name} · ${view.subtitle}`} open={report !== null} title={title} onClose={onClose} className="battle-modal">
-      {report && <BattlePlayback key={report.logs.length + ':' + report.totalRounds} report={report} settlementNote={settlementNote} scene={scene} />}
+      {report && <BattlePlayback key={report.logs.length + ':' + report.totalRounds} report={report} settlementNote={settlementNote} reward={reward} scene={scene} />}
     </ScrollModal>
   );
 }

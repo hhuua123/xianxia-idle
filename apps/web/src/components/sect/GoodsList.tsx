@@ -2,6 +2,7 @@ import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { useState } from 'react';
 import {
   getItemConfig,
+  canViewItemGoods,
   getGongfaByBook,
   getSectShopOffer,
   SECT_RANKS,
@@ -26,13 +27,13 @@ export function GoodsList({
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.sectAction);
   const [selected, setSelected] = useState<string | null>(null);
-  const offer = selected && getSectShopOffer(player, sectId, selected);
-  const item = selected && getItemConfig(selected);
+  const offer = selected && canViewItemGoods(player,selected) && getSectShopOffer(player, sectId, selected);
+  const item = selected && canViewItemGoods(player,selected) && getItemConfig(selected);
   const buy = async (itemId: string) => onResult(await settledLocalAction(act({ type: 'buy', sectId, itemId })));
   return (
     <>
       <ul className="sect-goods-list">
-        {goods.map((g) => {
+        {goods.filter(g=>canViewItemGoods(player,g.itemId)).map((g) => {
           const item = getItemConfig(g.itemId)!,
             offer = getSectShopOffer(player, sectId, g.itemId)!;
           return (

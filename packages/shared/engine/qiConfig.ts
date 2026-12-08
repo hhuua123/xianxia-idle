@@ -66,8 +66,8 @@ export function validateQiEconomyConfig(data: typeof file): void {
   require(data.facilities.ids.join('/') === 'forest/mine/garden' &&
     data.facilities.resourceKeys.join('/') === WAREHOUSE_MATERIALS.join('/') &&
     data.facilities.levels.length === 6, 'facilities');
-  require(data.affinity.targetStageFrom === 1 && data.affinity.targetStageTo === 10 &&
-    data.affinity.discountBp === 1500, 'affinity');
+  require(data.affinity.targetStageFrom === 1 && data.affinity.targetStageTo === 70 &&
+    data.affinity.discountBp === 1200, 'affinity');
   data.facilities.levels.forEach((row, i) => {
     const previous = data.facilities.levels[i - 1];
     require(row.level === i + 1 && positive(row.capacity) && positive(row.outputPerWorkerPerHour) &&

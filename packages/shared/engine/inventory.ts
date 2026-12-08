@@ -1,3 +1,4 @@
+import progression from '../config/progression.json';
 import { CRAFTING_CONFIG } from './craftingConfig';
 /** 纳戒纯函数：实例号单调递增，交易失败保持原引用，锁定物品不参与出售/消耗。 */
 import { EQUIPMENT_SLOT_IDS, type InventoryEntry, type PlayerState } from '../types/player';
@@ -55,6 +56,11 @@ export function validInventoryState(
       typeof entry.locked !== 'boolean'
     )
       return false;
+    if (entry.forgedRolls !== undefined) {
+      const base=getGearConfig(entry.itemId)?.statBonuses, rolls=entry.forgedRolls;
+      if(!base||!rolls||typeof rolls!=='object'||Array.isArray(rolls)||Object.keys(rolls).length!==Object.keys(base).length||
+        Object.entries(rolls).some(([key,n])=>!(key in base)||!Number.isSafeInteger(n)||n<progression.forgedMinBp||n>progression.forgedMaxBp))return false;
+    }
     ids.add(entry.instanceId);
   }
   return true;
@@ -80,6 +86,11 @@ export function validEquipmentSlots(
       !validInventoryState({ inventory: [entry], inventoryNextId: state.inventoryNextId })
     )
       return false;
+    if (entry.forgedRolls !== undefined) {
+      const base=getGearConfig(entry.itemId)?.statBonuses, rolls=entry.forgedRolls;
+      if(!base||!rolls||typeof rolls!=='object'||Array.isArray(rolls)||Object.keys(rolls).length!==Object.keys(base).length||
+        Object.entries(rolls).some(([key,n])=>!(key in base)||!Number.isSafeInteger(n)||n<progression.forgedMinBp||n>progression.forgedMaxBp))return false;
+    }
     ids.add(entry.instanceId);
   }
   return true;

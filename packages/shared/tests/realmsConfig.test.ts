@@ -153,10 +153,10 @@ describe('realms.json 数据驱动配置校验', () => {
     }
   });
 
-  it('破境丹：一至四品对应练气/筑基/金丹/元婴，每颗 +5%，小关 6 颗、大境界 10 颗封顶', () => {
+  it('破境丹：一至四品对应练气/筑基/金丹/元婴，每颗 +10%，小关 6 颗、大境界 10 颗封顶', () => {
     expect(POJING.pills.map((p) => p.id)).toEqual(['pojing_pill_1', 'pojing_pill_2', 'pojing_pill_3', 'pojing_pill_4']);
     expect(POJING.pills.map((p) => p.realmId)).toEqual(['qi', 'foundation', 'jindan', 'yuanying'] as RealmId[]);
-    expect(POJING.bonusPerPill).toBe(0.05);
+    expect(POJING.bonusPerPill).toBe(0.1);
     expect(POJING.maxPerMinorGate).toBe(6);
     expect(POJING.maxPerRealmGate).toBe(10);
     expect(getPojingPillForRealm('body')).toBeUndefined();

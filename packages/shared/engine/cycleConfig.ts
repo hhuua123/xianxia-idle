@@ -1,3 +1,4 @@
+import { isItemForSale } from './shopAvailability';
 import file from '../config/cycles.json';
 import { deepFreeze } from './configValidate';
 import { getItemConfig } from './itemConfig';
@@ -35,7 +36,12 @@ export function validateCycleFile(raw: unknown): Readonly<CycleConfig> {
     throw new Error('[cycles.json] invalid cycle configuration');
   return deepFreeze(c);
 }
-export const CYCLE_CONFIG = validateCycleFile(file);
+// 历史限购次数仍按完整目录校验，暂停销售不影响旧存档合法性。
+export const FAIR_ITEM_CATALOGUE = validateCycleFile(file).fairItems;
+export const CYCLE_CONFIG = validateCycleFile({
+  ...file,
+  fairItems: FAIR_ITEM_CATALOGUE.filter((g) => isItemForSale(g.itemId)),
+});
 /** 消除整数秒推演累计年龄的浮点尘埃；不把真实的分数秒提前到下一周期。 */
 export function gameAgeSeconds(years: number) {
   const seconds = years * TIME.realSecondsPerGameYear;

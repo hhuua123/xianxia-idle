@@ -1,3 +1,7 @@
+import { SECT_PROGRESSION } from './sectProgressionConfig';
+import { workshopSpiritStoneCost } from './workshopTools';
+import { useRetreatToken } from './retreat';
+import { ALCHEMY, consumeAttributePill } from './alchemy';
 import { cultivationRewardMicro } from './numeric';
 import { grantCultivation } from './cultivation';
 import { getWorldCycleStatus, CYCLE_CONFIG } from './cycleConfig';
@@ -112,6 +116,7 @@ export function craftPill(
     typeof useSectFire !== 'boolean'
   )
     return rejectAction(state, 'invalid_crafting_state');
+  if(recipeId.startsWith('craft_pojing_') && (state.tribulation?.version===1 || recipeId!=='craft_pojing_1')) return rejectAction(state,'use_alchemy_workshop');
   const plan = getPillCraftPlan(state, recipeId, useSectFire);
   if (!plan) return rejectAction(state, 'unknown_recipe');
   if (plan.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
@@ -151,7 +156,8 @@ export function craftPill(
 }
 export function getEquipmentEnhancePlan(state: PlayerState, slot: EquipmentSlot) {
   const gear = state.equipmentSlots[slot];
-  return gear ? CRAFTING_CONFIG.enhancement.costs[gear.enhanceLevel] : undefined;
+  const base = gear ? CRAFTING_CONFIG.enhancement.costs[gear.enhanceLevel] : undefined;
+  return base ? {...base, spiritStone: workshopSpiritStoneCost(state, 'forging', base.spiritStone)} : undefined;
 }
 export function enhanceEquipment(state: PlayerState, slot: EquipmentSlot) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
@@ -293,6 +299,8 @@ export function donateMaterialsToSect(state: PlayerState, materialId: string, am
 export function useCraftedPill(state: PlayerState, instanceId: number) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
   const item = state.inventory.find((i) => i.instanceId === instanceId);
+  if (item && Object.hasOwn(SECT_PROGRESSION.retreat.tokens, item.itemId)) return useRetreatToken(state, instanceId);
+  if(item && ALCHEMY.recipes.some(r=>r.itemId===item.itemId&&r.category==='attribute'))return consumeAttributePill(state,instanceId);
   if (!item || getItemConfig(item.itemId)?.category !== 'pill')
     return rejectAction(state, 'item_missing');
   if (isInsightPillPaused(state, item.itemId)) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { SKILL_CONFIG, type BattleResult, type BattleSide } from '@xianxia/shared';
+import { SKILL_CONFIG, getMonster, getMonsterAbility, type BattleResult, type BattleSide } from '@xianxia/shared';
 import { exactAttribute, formatAttribute } from '../game/AttributeNumber';
 import { BattleLogText } from '../game/BattleLogText';
 import type { BattleSceneView } from '../../lib/battleScenes';
@@ -407,6 +407,9 @@ function DetailPanel({ id, timeline, state, scene, sideLabel, onClose }: {
     const snap = timeline.logs[state.applied]?.units?.find((s) => s.id === id) ??
       [timeline.logs[state.applied]?.player, timeline.logs[state.applied]?.enemy].find((s) => s?.id === id);
     const owner = u?.ownerId ? timeline.byId[u.ownerId]?.name : undefined;
+    const signature=u?.monsterId&&u.monsterSkillVersion?getMonster(u.monsterId)?.signature:undefined;
+    const statuses=[...(snap?.buffs.filter(b=>b.id!=='shield').map(b=>`${SKILL_CONFIG.buffNames[b.id]} · ${b.remainingTurns}`)??[]),
+      ...(snap?.monster?.statuses.map(s=>`${s.label} · ${s.remaining}${s.charges?`（${s.charges}次）`:''}`)??[])];
     body = u && (
       <>
         <div className="xl-bio"><span className="xl-bioface"><Face unit={u} /></span><div><h3>{u.name}</h3><p>{sideLabel(u.side)} · {kindName[u.kind]}{owner ? ` · ${owner}的灵兽` : ''}</p></div></div>
@@ -414,7 +417,8 @@ function DetailPanel({ id, timeline, state, scene, sideLabel, onClose }: {
           <dt>气血</dt><dd>{exactLabel(v?.health, v?.maxHealth, false)}{v && v.health <= 0 ? '（已退场）' : ''}</dd>
           <dt>神识</dt><dd>{exactLabel(v?.spirit, v?.maxSpirit, true)}</dd>
           <dt>护盾</dt><dd>{v?.shield ? exactAttribute(v.shield) : '无'}</dd>
-          <dt>状态</dt><dd>{snap?.buffs.filter((b) => b.id !== 'shield').map((b) => `${SKILL_CONFIG.buffNames[b.id]} · ${b.remainingTurns}`).join('、') || '无'}</dd>
+          <dt>状态</dt><dd>{statuses.join('、') || '无'}</dd>
+          {signature && <><dt>招牌神通</dt><dd>{signature.name}<br/>{signature.effect}{snap?.monster&&<><br/>{u.monsterId&&getMonsterAbility(u.monsterId)?.mode==='passive'?'被动神通 · 每场一次':`下次可用：第${snap.monster.nextSignatureAt}次行动`}</>}</dd></>}
           {u.attached && <><dt>出手</dt><dd>旧战报：附属主人助战，无独立回合</dd></>}
         </dl>
       </>

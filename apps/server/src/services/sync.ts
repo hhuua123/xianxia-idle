@@ -58,10 +58,10 @@ export function isRandom(a: g.ClientAction) {
     a.kind === 'testRoots' ||
     a.kind === 'refineOre' ||
     a.kind === 'encounter' ||
-    (a.kind === 'growth' && a.command.type === 'craft') ||
+    (a.kind === 'growth' && (a.command.type === 'craft' || a.command.type === 'alchemy'||a.command.type==='forging'&&a.command.intent.type==='craft')) ||
     (a.kind === 'commerce' && a.command.type === 'challenge') ||
     (a.kind === 'sect' && (a.command.type === 'bounty' || a.command.type === 'tournament')) ||
-    (a.kind === 'map' && ['explore', 'choice', 'sweep'].includes(a.command.type)) ||
+    (a.kind === 'map' && ['explore', 'choice', 'sweep','autoRun'].includes(a.command.type)) ||
     (a.kind === 'world' && ['tower', 'forbidden', 'arena'].includes(a.command.type))
   );
 }
@@ -211,9 +211,10 @@ export class SyncService {
           })),
         });
       const { baseVersion, actions, qiRequestId } = parsed.data;
-      const hasPetAction = actions.some(action => action.kind === 'pet');
+      const hasPetAction = actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging'].includes(action.command.type)));
+      const hasProgressionAction = actions.some(g.isDailyProgressionAction) || actions.some(action => (action.kind==='growth'&&action.command.type==='usePill') || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty'].includes(action.command.type)));
       const quoted = qiActive && actions.some(g.hasQiActionQuote);
-      const tracked = quoted || ((qiActive || hasPetAction) && qiRequestId !== undefined && actions.length > 0);
+      const tracked = quoted || ((qiActive || hasPetAction || hasProgressionAction) && qiRequestId !== undefined && actions.length > 0);
       const recover = (version: number, receipts: readonly {result: unknown}[]) => ({
         status: 200, body: {
           ...publicSave(before, before.lastSyncAt, undefined, economicVersion, economicRulesVersion),
@@ -306,6 +307,10 @@ export class SyncService {
         g.getMapDayKey(Math.floor(now / 1000)),
       );
       state = g.advanceSectDay(state, Math.floor(now / 1000));
+      if(before.state.bestiary?.historyVersion!==1){
+        const historicalIds=await this.db.historicalBestiaryIds(userId);
+        state=g.recordBestiarySightings(g.backfillBestiaryHistory(state),historicalIds);
+      }
       const sourceSnapshotHash = transitioningGongfa
         ? createHash('sha256').update(JSON.stringify(backup)).digest('hex') : undefined;
       if (!g.validPlayerSaveState(state)) throw unreadableSave();
@@ -322,7 +327,16 @@ export class SyncService {
       for (const [index, action] of parsed.data.actions.entries()) {
         nonce++;
         const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce));
-        if (!result.ok && action.kind === 'pet' && result.reason !== 'invalid_pet_action')
+        if (!result.ok && ['retreat_storage_full','retreat_already_claimed','retreat_realm_required',
+          'workshop_tool_owned','workshop_realm_required','duty_requirements','bounty_realm_required',
+          'bounty_already_completed','sect_donation_removed'].includes(result.reason ?? ''))
+          return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
+        if (!result.ok && (g.isDailyProgressionAction(action)||result.reason==='tower_salary_retired'))
+          return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
+        if (!result.ok && result.reason==='use_alchemy_workshop')
+          return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
+        if (!result.ok && ((action.kind === 'pet' && result.reason !== 'invalid_pet_action') ||
+          (action.kind==='growth'&&['alchemy','forging'].includes(action.command.type)&&!['invalid_alchemy_action','invalid_alchemy_gift','invalid_forging_action'].includes(result.reason??''))))
           return {status: 409, body: {...publicSave(before, before.lastSyncAt, result.reason,
             economicVersion, economicRulesVersion)}};
         if (!result.ok && state.qiEconomyRulesVersion &&

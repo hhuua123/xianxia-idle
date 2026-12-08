@@ -1,3 +1,4 @@
+import { BattleReportModal } from './BattleReportModal';
 import { getBreakthroughStatus, getTribulationPlan } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
 import { RealmLabel } from './RealmGrade';
@@ -41,6 +42,7 @@ interface Ceremony {
   before?: BreakthroughPresentation['before'];
   run?: number;
   unresolved?: string;
+  demonReviewed?: boolean;
 }
 
 function Success({ event }: { event: BreakthroughPresentation }) {
@@ -126,7 +128,7 @@ function Failure({ result }: { result: TribulationFailure }) {
       <span className="tribulation-seal" aria-hidden="true">
         伤
       </span>
-      <h1>渡劫受挫 · 道体受损</h1>
+      <h1>{result.after.tribulation?.demonBattle && getTribulationPlan(result.after)?.gate==='realm' && result.after.tribulation.demonBattle.winner!=='player' ? '心魔未破 · 道体受损' : '渡劫受挫 · 道体受损'}</h1>
       <p>
         修为扣除{' '}
         <strong title={exactCultivationMicro(result.lostCultivationMicro)}>
@@ -155,12 +157,15 @@ export function BreakthroughCelebrationOverlay() {
   const player = useGameStore(s => s.player);
   const [ceremony, setCeremony] = useState<Ceremony | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const active = ceremony !== null;
+  const needsDemon = !!ceremony?.before && getTribulationPlan(ceremony.before)?.gate==='realm';
+  const demonReport = needsDemon ? ceremony?.result?.after.tribulation?.demonBattle : undefined;
+  const viewingDemon = !!demonReport && !ceremony?.demonReviewed;
+  const active = ceremony !== null && !viewingDemon;
   const process = ceremony?.process === true;
   const thunderCount = (ceremony?.before && getTribulationPlan(ceremony.before)?.thunderCount) ?? 3;
-  const { beat, verseIndex, phase, sequenceComplete, delayed } = useTribulationSequence(process, thunderCount, ceremony?.run);
+  const { beat, verseIndex, phase, sequenceComplete, delayed } = useTribulationSequence(process && (!needsDemon || !!ceremony?.demonReviewed), thunderCount, ceremony?.run);
   const result =
-    ceremony && (!process || sequenceComplete) ? ceremony.result : undefined;
+    ceremony && (!process || sequenceComplete || (ceremony.demonReviewed && demonReport?.winner!=='player')) ? ceremony.result : undefined;
   const failure = result && 'lostCultivationMicro' in result ? result : undefined;
   const success = result && 'major' in result ? result : undefined;
   const canReturn = process && sequenceComplete && (!!ceremony?.unresolved || delayed);
@@ -205,7 +210,7 @@ export function BreakthroughCelebrationOverlay() {
       ? '渡劫受挫'
       : '渡劫天雷';
   return createPortal(
-    <dialog
+    <><BattleReportModal report={viewingDemon?demonReport??null:null} title="心魔试炼" scene={{id:'inner_demon',kind:'trial',subtitle:'照见本心'}} settlementNote="本次突破已权威结算，回放不重复消耗丹药。" onClose={()=>setCeremony(c=>c?{...c,demonReviewed:true}:c)}/><dialog
       ref={dialog}
       className={`tribulation-overlay tribulation-${mode}`}
       aria-label={label}
@@ -214,14 +219,14 @@ export function BreakthroughCelebrationOverlay() {
         if (result || canReturn) close();
       }}
     >
-      {active && <TribulationSceneContent result={result} beat={beat} verseIndex={verseIndex} phase={phase} before={ceremony.before}
+      {active && needsDemon && !ceremony.demonReviewed && !result ? <><TribulationBackdrop mode="process" beat={0}/><article className="tribulation-content"><h1>照见本心</h1><p>凝神入定，静候心魔试炼回执。</p>{ceremony.unresolved&&<><p>{ceremony.unresolved}</p><GameBackButton onClick={close}/></>}</article></> : active && <TribulationSceneContent result={result} beat={beat} verseIndex={verseIndex} phase={phase} before={ceremony.before}
         unresolved={ceremony.unresolved} canReturn={canReturn} onClose={close}
         onContinue={success && getBreakthroughStatus(player).ready ? () => {
           close();
           window.dispatchEvent(new Event(CONTINUE_BREAKTHROUGH_EVENT));
         } : undefined} />}
 
-    </dialog>,
+    </dialog></>,
     document.body,
   );
 }

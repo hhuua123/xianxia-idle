@@ -1,3 +1,4 @@
+export * from './engine/shopVisibility';
 /**
  * @xianxia/shared —— 前后端共享的纯函数引擎与数据驱动配置。
  *
@@ -5,6 +6,8 @@
  * 保证前端本地推演与服务端权威结算数值零漂移。
  */
 
+export * from './engine/alchemy';
+export * from './types/alchemy';
 export * from './types';
 export * from './engine/config';
 export * from './engine/prng';
@@ -23,6 +26,7 @@ export * from './engine/action';
 export * from './engine/itemConfig';
 export * from './engine/inventory';
 export * from './engine/retiredItems';
+export * from './engine/shopAvailability';
 export * from './engine/sectConfig';
 export * from './engine/sect';
 export * from './engine/sectDuty';
@@ -43,10 +47,15 @@ export * from './engine/attributeConfig';
 export * from './engine/combatEngine';
 export * from './engine/battleFormations';
 export * from './engine/bestiary';
+export * from './engine/bestiaryProgress';
+export * from './engine/bestiaryHistory';
+export * from './engine/bestiaryDrops';
+export * from './engine/monsterAbilities';
 export * from './engine/portraits';
 export { gongfaEffectName } from './engine/gongfaBattle';
 
 export * from './engine/mapConfig';
+export * from './engine/mapBestiary';
 export * from './engine/stamina';
 
 export * from './engine/mapState';
@@ -93,3 +102,12 @@ export * from './engine/pet';
 export * from './engine/qiV2Config';
 export * from './engine/qiV2';
 export * from './engine/caveV2';
+
+export * from './engine/sectProgressionConfig';
+export * from './engine/sectProgression';
+export * from './engine/retreat';
+export * from './engine/workshopTools';
+
+export * from './engine/forging';
+export * from './engine/progressionSupplies';
+export * from './types/forging';

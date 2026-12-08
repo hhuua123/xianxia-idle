@@ -1,3 +1,6 @@
+import { useActionNotice } from '../components/game/ActionNotice';
+import {useTrialJourney} from '../stores/trialJourney';
+import { SectBountyBoard, SectRetreatRoom } from '../components/sect/SectAffairs';
 import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
 import { PetSectDaily } from '../components/pet/PetEntryLinks';
 import { useRef, useState, type Ref } from 'react';
@@ -6,6 +9,7 @@ import {
   SECT_RANKS,
   SECT_CONFIG,
   TRIAL_CONFIG,
+  getCurrentSectBounties,
   getSectConfig,
   getSectPromotionPlan,
   getRealmConfig,
@@ -30,6 +34,7 @@ import {
   floatText,
 } from '../components/game';
 import { Icon } from '../components/ui';
+import { SectNpcDialog } from '../components/sect/SectNpcDialog';
 import { GoodsList } from '../components/sect/GoodsList';
 import { SectTournamentDesk, hasTournamentToday } from '../components/tournament/SectTournamentDesk';
 import { SectRosterBook } from '../components/sect/SectRosterBook';
@@ -40,25 +45,16 @@ import {
   SectDutyDialogs,
 } from '../components/sect/SectDutyPanel';
 import { TrialPanel } from '../components/events/WorldPanels';
-import { SectWorkshop, MaterialPanel } from '../components/growth/PreservationPanels';
+import { SectWorkshop } from '../components/growth/PreservationPanels';
 import './sect-manor.css';
 
 type Run = (command: SectCommand) => void;
 type OpenShop = (id: SectId) => void;
-const resourceNames: Record<string, string> = {
-  food: '灵粮',
-  wood: '灵木',
-  iron: '玄铁',
-  herb: '灵草',
-  rawOre: '原石',
-  spiritStone: '灵石',
-};
-
 export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const openLobby = useGameStore((state) => state.setActiveTab);
   const player = useGameStore((state) => state.player);
   const act = useGameStore((state) => state.sectAction);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useActionNotice('');
   const [betrayOpen, setBetrayOpen] = useState(false);
   const [shopId, setShopId] = useState<SectId | null>(null);
   const sect = player.sect;
@@ -66,8 +62,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const target = shopId ? getSectConfig(shopId) : undefined;
   const notify = async (feedback: ActionFeedback) => {
     const result = await settledLocalAction(feedback);
-    setNotice(result.message);
-    if (result.ok && !result.pending) floatText(result.message, 'jade');
+    setNotice(result.message, result.ok ? 'jade' : 'cinnabar');
   };
   const run: Run = (command) => notify(act(command));
   return (
@@ -95,11 +90,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       ) : (
         <main className="sect-manor-roster">
           <h2>川国六派</h2>
-          {notice && (
-            <p className="sect-notice" role="status">
-              {notice}
-            </p>
-          )}
+
           <SectRoster player={player} run={run} />
           <ScrollCard className="sect-building">
             <h2>川国六派关系录</h2>
@@ -205,62 +196,6 @@ function SectRoster({ player, run }: { player: PlayerState; run: Run }) {
   );
 }
 
-function SectBounties({
-  current,
-  player,
-  run,
-}: {
-  current: SectConfig;
-  player: PlayerState;
-  run: Run;
-}) {
-  const sect = player.sect;
-  return (
-    <>
-      <p className="sect-intro">
-        悬赏每日 {labels.utcOffset} 零时重置。完成记录跨转派保留。
-      </p>
-      <ul className="sect-bounties">
-        {current.bountyIds.map((id) => {
-          const bounty = SECT_CONFIG.bounties.find((b) => b.id === id)!;
-          const done =
-            sect.bountyDay === sect.dayIndex && sect.completedBountyIds.includes(id);
-          return (
-            <li key={id}>
-              <div>
-                <h4>{bounty.name}</h4>
-                <p>{bounty.description}</p>
-                <p>
-                  交付：
-                  {Object.entries(bounty.cost).map(([k, v], index) => (
-                    <span key={k}>
-                      {index > 0 && ' · '}
-                      {resourceNames[k]} <GameNumber value={v} />
-                    </span>
-                  ))}
-                </p>
-                <p>
-                  灵石 <GameNumber value={bounty.spiritStoneReward} />–
-                  <GameNumber value={bounty.spiritStoneReward + bounty.bonusStoneMax} /> ·
-                  贡献 <GameNumber value={bounty.contributionReward} /> · 声望{' '}
-                  <GameNumber value={bounty.reputationReward} />
-                </p>
-              </div>
-              <SealButton
-                variant="jade"
-                disabled={done}
-                onClick={() => run({ type: 'bounty', bountyId: id })}
-              >
-                {done ? '今日已完成' : `完成${bounty.name}`}
-              </SealButton>
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
-}
-
 function SectRelations({
   player,
   run,
@@ -345,8 +280,7 @@ function SectRelations({
 
 const services: Record<string, readonly string[]> = {
   master: ['请安领俸', '考核晋升', '六派往来', '门规与去留'],
-  steward: ['宗门差事', '今日悬赏', '灵材捐献', '同门名录'],
-  mentor: ['聆听讲道', '宗门闭关'],
+  steward: ['宗门差事', '今日悬赏', '同门名录'],
 };
 type DeskSelection = {
   building: SectBuildingId;
@@ -396,6 +330,8 @@ function SectResidence({
     return saved;
   });
   const service = useRef<HTMLElement>(null);
+  const [conversation, setConversation] = useState(false);
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [dutyDialog, setDutyDialog] = useState<'record' | 'manage' | null>(null);
   const { sect } = player;
   const rank = sect.rank === null ? undefined : SECT_RANKS[sect.rank];
@@ -410,12 +346,12 @@ function SectResidence({
     !realmMeets(player, trial.requiredRealm) || (sect.rank ?? -1) < trial.minRank;
   const hasDaily =
     sect.salaryDay < sect.dayIndex ||
-    current.bountyIds.some(
-      (id) => sect.bountyDay !== sect.dayIndex || !sect.completedBountyIds.includes(id),
-    );
+    getCurrentSectBounties(player).some((b) => !b.done);
   const tournamentToday = hasTournamentToday(player);
   const select = (selection: DeskSelection) => {
     clearNotice();
+    setCatalogueOpen(false);
+    setConversation(false);
     if (service.current) service.current.scrollTop = 0;
     setDesk(selection);
     try {
@@ -431,8 +367,15 @@ function SectResidence({
       npcs: { ...desk.npcs, hall: 'steward' },
       tasks: { ...desk.tasks, steward: '宗门差事' },
     });
+  if((building.id==='library'||building.id==='market') && catalogueOpen)return <main className={`sect-library-page ${building.id==='market'?'sect-market-page':''}`}>
+    <header className="library-page-top"><GameBackButton label="返回宗门" onClick={()=>setCatalogueOpen(false)}/><h1>{building.name} <small>{current.name}</small></h1><span><RealmLabel realmId={player.realm.realmId}/> · 宗门贡献 <GameNumber value={sect.contribution}/></span></header>
+    <header className="library-elder"><img src={npc.avatar} alt=""/><div><strong>{npc.name}</strong><small>{npc.role}</small></div><p>「{npc.dialogue}」</p><SealButton variant="ink" onClick={()=>setConversation(true)}>与其交流</SealButton></header>
+
+    {building.id==='library'?<SectLibrary player={player} sect={current} run={run}/>:<SectMarket sect={current} onResult={notify}/>}
+    {conversation&&<SectNpcDialog npc={npc} sect={current} building={building} onClose={()=>setConversation(false)} onService={()=>setConversation(false)}/>}
+  </main>;
   return (
-    <main className="sect-manor">
+    <main className={`sect-manor${building.id==='practice'?' sect-practice':''}`}>
       <section className="sect-manor-banner" aria-label="山门全景">
         <div className="sect-manor-identity">
           <img src={current.badge} alt="" />
@@ -474,7 +417,7 @@ function SectResidence({
           const locked =
             entry.id === 'forbidden'
               ? forbiddenLocked
-              : (entry.id === 'alchemy' || entry.id === 'forge') && workshopLocked;
+              : false;
           return (
             <button
               key={entry.id}
@@ -523,9 +466,10 @@ function SectResidence({
                 <button
                   type="button"
                   aria-pressed={person.id === npc.id}
-                  onClick={() =>
-                    select({ ...desk, npcs: { ...desk.npcs, [building.id]: person.id } })
-                  }
+                  onClick={() => {
+                    select({ ...desk, npcs: { ...desk.npcs, [building.id]: person.id } });
+                    setConversation(false);
+                  }}
                 >
                   <img src={person.avatar} alt="" />
                   <span>
@@ -546,6 +490,7 @@ function SectResidence({
               </h3>
               <p>「{npc.dialogue}」</p>
             </div>
+            <SealButton className="sect-npc-open" variant="ink" onClick={() => setConversation(true)}>与其交流</SealButton>
           </header>
           {tasks && (
             <nav className="sect-manor-tasks" aria-label={`${npc.role}事务`}>
@@ -563,11 +508,7 @@ function SectResidence({
               ))}
             </nav>
           )}
-          {notice && !dutyDialog && (
-            <p role="status" className="sect-notice">
-              {notice}
-            </p>
-          )}
+
           <div
             className="sect-manor-task-content"
             key={`${building.id}:${npc.id}:${task ?? ''}`}
@@ -585,6 +526,7 @@ function SectResidence({
           </div>
         </section>
       </div>
+      {conversation && <SectNpcDialog key={`${building.id}:${npc.id}`} npc={npc} sect={current} building={building} onClose={() => setConversation(false)} onService={() => { setConversation(false); if(building.id==='forbidden')useTrialJourney.setState({forbiddenOpen:true});if(building.id==='library'||building.id==='market')setCatalogueOpen(true); service.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }} />}
       <SectDutyDialogs
         dialog={dutyDialog}
         sect={sect}
@@ -620,42 +562,13 @@ function SectTask({
 }) {
   const { sect } = player;
   if (building === 'library')
-    return <SectLibrary player={player} sect={current} run={run} />;
-  if (building === 'market') return <SectMarket sect={current} onResult={notify} />;
+    return <p className="sect-intro">典籍静候有缘人。与长老交谈，选择「学习功法」翻阅藏书。</p>;
+  if (building === 'market') return <p className="sect-intro">与坊市管事交流，选择「购买物资」进入宗门坊市。</p>;
   if (building === 'alchemy') return <SectWorkshop kind="pill" />;
   if (building === 'forge') return <SectWorkshop kind="gear" />;
-  if (building === 'forbidden') return <TrialPanel kind="forbidden" />;
+  if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',maxHeight:280,objectFit:'cover'}}/><h3>宗门禁地 · 六重试心</h3><p className="sect-intro">入禁地，过六重试炼，承师门道藏。</p><SealButton onClick={()=>useTrialJourney.setState({forbiddenOpen:true})}>进入宗门禁地</SealButton></section>;
   if (building === 'enforce') return <SectTournamentDesk player={player} notify={notify} />;
-  if (building === 'practice' && task === '聆听讲道' && player.numericVersion === 3)
-    return <p className="sect-intro">讲道的修为收益调整中，暂不可聆听，也不会消耗次数。</p>;
-  if (building === 'practice')
-    return task === '宗门闭关' ? (
-      <>
-        <h3>
-          宗门闭关 <SealBadge variant="ink">静候开启</SealBadge>
-        </h3>
-        <p>闭关需专心修悟，开放后需先结束挂机差事。</p>
-        {sect.activeDuty && (
-          <p className="sect-intro">当前仍有差事，请先前往大殿安排停下。</p>
-        )}
-      </>
-    ) : (
-      <>
-        <p className="sect-intro">
-          {labels.preachRankName}及以上每日聆听一次讲道，获得{' '}
-          <GameNumber value={SECT_CONFIG.preachCultivationPoints} suffix=" 点修为" />
-          。满修为时不消耗次数。
-        </p>
-        <SealButton
-          disabled={
-            (sect.rank ?? -1) < SECT_CONFIG.preachMinRank || sect.preachDay >= sect.dayIndex
-          }
-          onClick={() => run({ type: 'preach' })}
-        >
-          {sect.preachDay >= sect.dayIndex ? '今日已听讲道' : '聆听长老讲道'}
-        </SealButton>
-      </>
-    );
+  if (building === 'practice') return <SectRetreatRoom player={player} run={run}/>;
   switch (task) {
     case '考核晋升': {
       const promotion = getSectPromotionPlan(player);
@@ -708,11 +621,9 @@ function SectTask({
     case '宗门差事':
       return <SectDutyOptions sect={sect} run={run} />;
     case '今日悬赏':
-      return <SectBounties current={current} player={player} run={run} />;
+      return <SectBountyBoard player={player} run={run} />;
     case '同门名录':
       return <SectRosterBook sectId={current.id} sectName={current.name} />;
-    case '灵材捐献':
-      return <MaterialPanel mode="donate" />;
     default: {
       const rank = sect.rank === null ? undefined : SECT_RANKS[sect.rank];
       const claimed = sect.salaryDay >= sect.dayIndex;

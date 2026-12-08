@@ -1,11 +1,12 @@
+import { useActionNotice } from './game/ActionNotice';
 import { setBattleMotion, useBattleMotion, type BattleMotionPref } from './battle/battlePrefs';
 import { useGameStore } from '../stores/gameStore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
-import { getCommerceGolem, type BattleResult, type SyncResponse } from '@xianxia/shared';
+import { getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
 
-type SyncBattle = { report: BattleResult; title?: string };
+type SyncBattle = { report: BattleResult; title?: string; reward?: MapReward };
 const OPEN_SETTINGS_EVENT = 'xianxia-open-settings';
 /**
  * 全局只挂一份 AuthModal（系统栏里，不随大厅重挂而卸载）。
@@ -45,7 +46,7 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
     [mode, setMode] = useState<'login' | 'register'>('login'),
     [username, setUsername] = useState(''),
     [password, setPassword] = useState(''),
-    [error, setError] = useState(''),
+    [error, setError] = useActionNotice(''),
     [busy, setBusy] = useState(false),
     [reports, setReports] = useState<SyncBattle[]>([]);
   useEffect(() => {
@@ -63,6 +64,7 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
         const r = value as {
           report?: BattleResult;
           battles?: { report: BattleResult }[];
+          reward?: MapReward;
           text?: string;
           success?: boolean;
           patterned?: boolean;
@@ -74,7 +76,9 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
           const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
           battles.push({ report: r.report, title: guard ? `${guard.name}战报` : undefined });
         }
-        if (r.battles) battles.push(...r.battles.map(({ report }) => ({ report })));
+        if (r.battles) battles.push(...r.battles.map(({ report }, i) => ({ report,
+          reward: i === r.battles!.length - 1 && r.reward && Number.isSafeInteger(r.reward.spiritStones) && Array.isArray(r.reward.items) ? r.reward : undefined,
+        })));
         if (r.text) floatText(r.text, 'jade');
         else if (r.fateRemark) floatText(r.fateRemark, 'gold');
         else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
@@ -240,11 +244,7 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
             {mode === 'login' ? '创建新账号' : '已有账号，去登录'}
           </SealButton>
         </form>
-        {error && (
-          <p role="alert" className="sect-notice">
-            {error}
-          </p>
-        )}
+
         <SealButton
           variant="ink"
           onClick={() => {
@@ -262,6 +262,7 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
       <BattleReportModal
         report={reports[0]?.report ?? null}
         title={reports[0]?.title ?? '天道回执 · 战报'}
+        reward={reports[0]?.reward}
         settlementNote="结果已由服务端结算，回放不重复发奖。"
         onClose={() => setReports((r) => r.slice(1))}
       />

@@ -22,6 +22,7 @@ export interface BattleUnitView {
   /** 小尺寸头像（出手次序）；缺省时沿用 portrait。 */
   thumb?: string;
   monsterId?: string;
+  monsterSkillVersion?:1;
   /** 旧战报里附属于主人的灵兽：无独立回合，只有气血。 */
   attached?: boolean;
 }
@@ -136,6 +137,7 @@ export function buildTimeline(report: BattleResult): BattleTimeline {
           ...(r.ownerId ? { ownerId: r.ownerId } : {}),
           ...(r.speciesId ? { speciesId: r.speciesId } : {}),
           ...(r.monsterId ? { monsterId: r.monsterId } : {}),
+          ...(r.monsterSkillVersion?{monsterSkillVersion:r.monsterSkillVersion}:{}),
           ...(art ? { portrait: art.battle, thumb: art.thumb }
             : r.kind === 'pet' && r.speciesId && r.bloodStage
               ? { portrait: petPortrait(r.speciesId, r.bloodStage).src, thumb: petPortrait(r.speciesId, r.bloodStage, 'thumb').src }

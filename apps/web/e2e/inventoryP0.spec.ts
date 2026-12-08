@@ -335,7 +335,7 @@ for (const mode of ['retry','lost'] as const) {
     if (mode === 'retry') await capture(page,'1366-light-503-retry');
     failing = false;
     await page.reload();
-    await expect(workspace(page).getByRole('status')).toContainText(mode === 'retry' ? '已售出 1 件' : '权威库存已刷新，请核对');
+    await expect(page.locator('.action-notice-stack')).toContainText(mode === 'retry' ? '已售出 1 件' : '权威库存已刷新，请核对');
     await expect(rows(page)).toHaveCount(1);
     const after = await onlineSession(page);
     expect(payloads).toHaveLength(2);

@@ -99,18 +99,19 @@ it.each(['insight_pill', 'insight_pill:patterned'])('V3不可服用%s，保留�
   expect(useCraftedPill(player, healing.instanceId).nextState.injury.active).toBe(false);
 });
 
-it('V3悟道丹暂停售卖和炼制，非修为商品和丹方继续可用', () => {
+it('悟道丹与旧延寿丹下架，V3旧炼丹限制保留，装备交易继续可用', () => {
   const legacy = withSourceAccess();
-  expect(getCommerceOffer(legacy, 'jindan', 'insight_pill')).toMatchObject({ affordable: true, paused: false });
-  expect(buyCommerceItem(legacy, 'jindan', 'insight_pill').ok).toBe(true);
+  expect(getCommerceOffer(legacy, 'jindan', 'insight_pill')).toBeUndefined();
+  expect(buyCommerceItem(legacy, 'jindan', 'insight_pill').nextState).toBe(legacy);
   const player = migrateCultivationV3(legacy, cutover);
-  expect(getCommerceOffer(player, 'jindan', 'insight_pill')).toMatchObject({ affordable: false, paused: true });
-  expect(buyCommerceItem(player, 'jindan', 'insight_pill')).toMatchObject({ reason: CULTIVATION_SOURCE_PAUSED });
+  expect(getCommerceOffer(player, 'jindan', 'insight_pill')).toBeUndefined();
+  expect(buyCommerceItem(player, 'jindan', 'insight_pill')).toMatchObject({ reason: 'unknown_goods' });
   expect(buyCommerceItem(player, 'jindan', 'insight_pill').nextState).toBe(player);
   expect(getPillCraftPlan(player, 'craft_insight_pill', false)).toMatchObject({ available: false, paused: true });
   expect(craftPill(player, 'craft_insight_pill', false, seed)).toMatchObject({ reason: CULTIVATION_SOURCE_PAUSED });
   expect(craftPill(player, 'craft_insight_pill', false, seed).nextState).toBe(player);
-  expect(buyCommerceItem(player, 'jindan', 'longevity_jindan').ok).toBe(true);
+  expect(buyCommerceItem(player, 'jindan', 'longevity_jindan').nextState).toBe(player);
+  expect(buyCommerceItem(player, 'gate', 'commerce_qi_weapon').ok).toBe(true);
   expect(craftPill(player, 'craft_healing_pill', false, seed).ok).toBe(true);
 });
 

@@ -4,6 +4,9 @@ import { createPlayerCombatUnit } from './stats';
 import { runTeamBattle } from './combatEngine';
 import { BATTLE_FORMATIONS, createEnemyUnit, formationRoll, groupScaleBp, pickGroupSize } from './battleFormations';
 import { getSecretRealmConfig } from './mapConfig';
+import { pickMapEscorts } from './mapBestiary';
+import { getMonster } from './bestiary';
+import { recordBestiaryBattle } from './bestiaryProgress';
 import { consumeStamina } from './stamina';
 import type { PetAction, PetCommand } from '../types/petAction';
 import { petActionSchema } from '../types/petAction';
@@ -133,9 +136,12 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
       require(petPermission(state, stage + 1, 0), 'pet_owner_realm_required');
       require(node.crossRealmAtFull && next.progress === node.feedRequiredToCompleteSegment, 'pet_training_incomplete');
       require(next.blood === 100, 'pet_blood_incomplete');
-      cost.qi = petQiPrices(realm,state.qiEconomyRulesVersion).breakthroughQi!;
-      cost.stones = petStonePrices(target).breakthrough;
-      cost.items[breakItem(realm)] = config.growth.breakthroughPills[stage];
+      // Alchemy V1: real pills replace the old qi/stone breakthrough fee. Historical inventory IDs stay valid.
+      const oldNeed=config.growth.breakthroughPills[stage];
+      const oldUsed=Math.min(oldNeed,countUnlockedItem(state,breakItem(realm)));
+      if(oldUsed)cost.items[breakItem(realm)]=oldUsed;
+      const freshNeed=Math.ceil((oldNeed-oldUsed)*20/oldNeed);
+      if(freshNeed)cost.items[`alchemy_${target}_pet`]=freshNeed;
       if (cmd.sacrifice.type === 'fragments') cost.items.pet_fragment = config.blood.sacrificeFragments[stage];
       else {
         const sacrificeId = cmd.sacrifice.petId;
@@ -424,13 +430,17 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
     if (!seed) return rejectAction(state, 'pet_hunt_seed_required');
     const tier = (next.pets!.day.rewardRealm ?? next.realm.realmId) as PetRealm;
     const [realmId, enemyId] = config.patrolEnemyByRealm[tier].split('/');
-    const enemy = getSecretRealmConfig(realmId)!.enemies.find(row => row.id === enemyId)!;
+    const realm = getSecretRealmConfig(realmId)!;
+    const template = realm.enemies.find(row => row.id === enemyId)!;
+    const pool = realm.enemies.filter(row => getMonster(row.monsterId!)!.category !== 'cultivator');
+    const enemy = pool[Math.floor(formationRoll(seed, 1) * pool.length)];
     const stamina = consumeStamina(next, 1);
     if (!stamina.ok) return rejectAction(state, stamina.reason);
     next = stamina.nextState;
     const size = pickGroupSize(BATTLE_FORMATIONS.petHunt.sizeWeights, formationRoll(seed, 0));
-    report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: Array.from({ length: size }, (_, i) =>
-      createEnemyUnit(enemy, i, { scaleBp: groupScaleBp(size) })) }, seed);
+    const party = [enemy, ...pickMapEscorts(realm, enemy, size - 1, i => formationRoll(seed, 2 + i), pool)];
+    report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: party.map((row, i) =>
+      createEnemyUnit({ ...template, name: row.name, monsterId: row.monsterId }, i, { scaleBp: groupScaleBp(size) })) }, seed);
     if (report.winner === 'player') next = recordPetHuntWin(next, realmId, enemyId);
   }
   const pets = {...next.pets!, actionSerial: action.actionId};
@@ -442,6 +452,7 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
       claims.push(`hunt:${start + index}`);
   }
   if (action.command.type === 'migrate') claims.push('migration:pet-v2');
+  if(report)next=recordBestiaryBattle(next,report);
   return {ok: true as const, nextState: {...next, pets}, reason: undefined,
     detail: {kind: 'pet-action' as const, actionId: action.actionId, priceVersion: petPriceVersion(state),
       command: action.command.type, petQuote: action.petQuote, count: offer.count, stopReason: offer.stopReason,

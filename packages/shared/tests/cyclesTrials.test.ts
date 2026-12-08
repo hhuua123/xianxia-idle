@@ -199,28 +199,16 @@ describe('禁地、问鼎与论剑首通', () => {
     expect(betraySect(next).nextState.trials.sectForbiddenFloor).toBe(6);
     expect(p.trials.sectForbiddenFloor).toBe(0);
   });
-  it('问鼎20层里程碑只发一次，每日俸禄随最高层计算，跨日/假日与溢出拦截', () => {
+  it('问鼎前20层里程碑只发一次，每日俸禄随最高层计算，跨日/假日与溢出拦截', () => {
     let p = ready();
     expect(challengeWendingTower(p, 2, seed).ok).toBe(false);
     for (let i = 1; i <= 20; i++) {
       const r = challengeWendingTower(p, i, seed);
       expect(r.ok && r.detail?.won).toBe(true);
-      expect(r.detail?.reward.spiritStones).toBe(i % 5 === 0 ? i * 25 : 0);
+      expect(r.detail?.reward.spiritStones).toBe(25+i*2+(i % 5 === 0 ? i * 25 : 0));
       p = r.nextState;
     }
-    const day = p.stamina.lastResetDayKey,
-      r = claimWendingDailyReward(p, day);
-    expect(r.ok).toBe(true);
-    expect(r.detail?.reward.spiritStones).toBe(
-      20 * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor,
-    );
-    expect(claimWendingDailyReward(r.nextState, day).ok).toBe(false);
-    expect(claimWendingDailyReward(r.nextState, day + 1).nextState).toBe(r.nextState);
-    const next = clonePlayerState(r.nextState);
-    next.stamina.lastResetDayKey++;
-    expect(claimWendingDailyReward(next, day + 1).ok).toBe(true);
-    next.resources.spiritStone = Number.MAX_SAFE_INTEGER;
-    expect(claimWendingDailyReward(next, day + 1).nextState).toBe(next);
+    expect(claimWendingDailyReward(p,p.stamina.lastResetDayKey)).toMatchObject({ok:false,reason:'tower_salary_retired',nextState:p});
   });
   it.each(TRIAL_CONFIG.arena.projections)(
     '$sectId投影真实战斗、首胜称号声望与确定性，重复不发奖',
@@ -240,7 +228,7 @@ describe('禁地、问鼎与论剑首通', () => {
     p.realm.realmId = TRIAL_CONFIG.tower.requiredRealm;
     p.age = 1300;
     const lost = challengeWendingTower(
-      { ...p, trials: { ...p.trials, wendingMaxFloor: 19 } },
+      { ...p, trials: { ...p.trials, wendingMaxFloor: 19, wendingDayKey:p.stamina.lastResetDayKey,wendingDailyFloor:19 } },
       20,
       seed,
     );
@@ -257,7 +245,7 @@ describe('禁地、问鼎与论剑首通', () => {
     p.trials.wendingMaxFloor = 10;
     p.realm.periodIndex = 3;
     for (const progress of Object.values(p.mapProgress.realms)) {
-      progress.exploration = 50;
+      progress.exploration = 30;
       progress.bossDefeated = true;
     }
     for (const mutate of [

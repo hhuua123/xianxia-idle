@@ -1,0 +1,17 @@
+import {useState} from 'react';
+import {getItemConfig,POJING,type getAlchemyShop,type AlchemyIntent} from '@xianxia/shared';
+import {GameNumber,SealButton,ScrollModal} from '../game';
+import {ItemName,ItemGrade} from '../game/RealmGrade';
+import './alchemy-shop.css';
+type Offer=ReturnType<typeof getAlchemyShop>[number];
+const categories:Record<string,string>={all:'全部',breakthrough:'破境',demon:'心魔',pet:'灵兽',attribute:'属性'};
+export function AlchemyShopCatalogue({offers,manual,balance,disabled,onPurchase}:{offers:Offer[];manual:boolean;balance:number;disabled:boolean;onPurchase:(intent:AlchemyIntent)=>void}) {
+ const [category,setCategory]=useState('all'),[selected,setSelected]=useState(''),[detailOpen,setDetailOpen]=useState(false);
+ const visible=offers.filter(x=>category==='all'||x.recipe.category===category),current=visible.find(x=>x.recipeId===selected)??visible[0];
+ const price=(x:Offer)=>manual?x.manualPrice:x.pillPrice!;
+ const art=(x:Offer)=>manual?'/assets/ui/manual_scroll.png':getItemConfig(x.itemId)?.icon??'/assets/icons/item_pill.png';
+ const status=(x:Offer)=>manual?(x.learned?'已掌握':`需${['','一','二','三'][x.recipe.rank]}品丹师炼制`):`今日可购 ${x.remaining} / ${x.dailyLimit} 颗`;
+ const buy=(x:Offer)=><SealButton disabled={disabled||(manual?x.learned:x.remaining<1)||balance<price(x)} onClick={()=>onPurchase(manual?{type:'buyManual',recipeId:x.recipeId}:{type:'buyPill',itemId:x.itemId,quantity:1})}>{manual?(x.learned?'已掌握':'购得丹方'):'购入一颗'}</SealButton>;
+ const detail=current?<><header><h3><ItemName itemId={current.itemId}/>{manual&&' · 丹方'}</h3><p>{categories[current.recipe.category]} · <ItemGrade itemId={current.itemId}/></p></header><img className="alch-shop-main-art" src={art(current)} alt=""/><p className="alch-shop-description">{current.recipe.category==='breakthrough'?`渡劫时服用，每颗提高 ${POJING.bonusPerPill*100} 个百分点成功率，仅对同境界生效。`:getItemConfig(current.itemId)?.description}</p><dl><div><dt>{manual?'研习所得':'今日限售'}</dt><dd>{manual?'掌握此丹方，可按方炼制':status(current)}</dd></div><div><dt>所需灵石</dt><dd><GameNumber value={price(current)}/>{!manual&&' / 颗'}</dd></div><div><dt>当前持有</dt><dd><GameNumber value={balance}/></dd></div></dl><div className="alch-shop-detail-action">{buy(current)}<small>{manual?(current.learned?'丹方已掌握，无需重复购买':status(current)):current.remaining<1?'今日已售罄，子时再来':balance<price(current)?'灵石不足':'购入后收入纳戒'}</small></div></>:<p className="alch-shop-empty">此类暂无可购之物。</p>;
+ return <><nav className="alch-shop-filters" aria-label="货架类别">{Object.entries(categories).map(([id,name])=><button key={id} aria-pressed={category===id} onClick={()=>{setCategory(id);setSelected('');}}>{name}</button>)}</nav><div className="alch-shop-layout"><div className="alchemy-shop-list">{visible.map(x=><article key={x.recipeId} data-selected={current?.recipeId===x.recipeId}><button className="alch-shop-select" aria-label={`查看${getItemConfig(x.itemId)?.name}${manual?'丹方':''}`} aria-pressed={current?.recipeId===x.recipeId} onClick={()=>{setSelected(x.recipeId);if(window.matchMedia('(max-width:700px)').matches)setDetailOpen(true);}}><img src={art(x)} alt=""/><span><h4><ItemName itemId={x.itemId}/>{manual&&' · 丹方'}</h4><p>{status(x)}</p><strong><GameNumber value={price(x)}/> 灵石{!manual&&' / 颗'}</strong></span></button>{buy(x)}</article>)}</div><section className="alch-shop-detail" aria-label="丹药货品详情">{detail}</section></div><ScrollModal open={detailOpen&&!!current} title="丹药货品详情" className="alch-shop-mobile" closePosition="top-right" onClose={()=>setDetailOpen(false)}>{detail}</ScrollModal></>;
+}

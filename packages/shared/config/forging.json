@@ -1,0 +1,428 @@
+{
+  "version": 3,
+  "giftThreshold": 5000,
+  "ranks": [
+    {
+      "rank": 1,
+      "realmId": "foundation",
+      "name": "一品",
+      "manualName": "一品炼器心得",
+      "manualPrice": 1200,
+      "rent": 100
+    },
+    {
+      "rank": 2,
+      "realmId": "jindan",
+      "name": "二品",
+      "manualName": "二品炼器心得",
+      "manualPrice": 3600,
+      "rent": 200
+    },
+    {
+      "rank": 3,
+      "realmId": "yuanying",
+      "name": "三品",
+      "manualName": "三品炼器心得",
+      "manualPrice": 9600,
+      "rent": 400
+    }
+  ],
+  "recipes": [
+    {
+      "id": "foundation_weapon",
+      "itemId": "commerce_foundation_weapon",
+      "rank": 1,
+      "realmId": "foundation",
+      "slot": "weapon",
+      "iron": 800,
+      "materials": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 4
+        },
+        {
+          "itemId": "yaodan_2",
+          "quantity": 1
+        },
+        {
+          "itemId": "forge_weapon_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "foundation_armor",
+      "itemId": "commerce_foundation_armor",
+      "rank": 1,
+      "realmId": "foundation",
+      "slot": "armor",
+      "iron": 1000,
+      "materials": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 8
+        },
+        {
+          "itemId": "yaodan_2",
+          "quantity": 2
+        },
+        {
+          "itemId": "forge_armor_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "foundation_helm",
+      "itemId": "commerce_foundation_helm",
+      "rank": 1,
+      "realmId": "foundation",
+      "slot": "helm",
+      "iron": 600,
+      "materials": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 6
+        },
+        {
+          "itemId": "yaodan_2",
+          "quantity": 1
+        },
+        {
+          "itemId": "forge_helm_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "foundation_ring",
+      "itemId": "commerce_foundation_ring",
+      "rank": 1,
+      "realmId": "foundation",
+      "slot": "ring",
+      "iron": 400,
+      "materials": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 8
+        },
+        {
+          "itemId": "yaodan_2",
+          "quantity": 2
+        },
+        {
+          "itemId": "forge_ring_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "foundation_boots",
+      "itemId": "commerce_foundation_boots",
+      "rank": 1,
+      "realmId": "foundation",
+      "slot": "boots",
+      "iron": 600,
+      "materials": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 4
+        },
+        {
+          "itemId": "yaodan_2",
+          "quantity": 1
+        },
+        {
+          "itemId": "forge_boots_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "foundation_necklace",
+      "itemId": "commerce_foundation_necklace",
+      "rank": 1,
+      "realmId": "foundation",
+      "slot": "necklace",
+      "iron": 400,
+      "materials": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 6
+        },
+        {
+          "itemId": "yaodan_2",
+          "quantity": 1
+        },
+        {
+          "itemId": "forge_necklace_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "jindan_weapon",
+      "itemId": "commerce_jindan_weapon",
+      "rank": 2,
+      "realmId": "jindan",
+      "slot": "weapon",
+      "iron": 1600,
+      "materials": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 8
+        },
+        {
+          "itemId": "yaodan_3",
+          "quantity": 2
+        },
+        {
+          "itemId": "forge_weapon_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "jindan_armor",
+      "itemId": "commerce_jindan_armor",
+      "rank": 2,
+      "realmId": "jindan",
+      "slot": "armor",
+      "iron": 2000,
+      "materials": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 16
+        },
+        {
+          "itemId": "yaodan_3",
+          "quantity": 4
+        },
+        {
+          "itemId": "forge_armor_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "jindan_helm",
+      "itemId": "commerce_jindan_helm",
+      "rank": 2,
+      "realmId": "jindan",
+      "slot": "helm",
+      "iron": 1200,
+      "materials": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 12
+        },
+        {
+          "itemId": "yaodan_3",
+          "quantity": 2
+        },
+        {
+          "itemId": "forge_helm_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "jindan_ring",
+      "itemId": "commerce_jindan_ring",
+      "rank": 2,
+      "realmId": "jindan",
+      "slot": "ring",
+      "iron": 800,
+      "materials": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 16
+        },
+        {
+          "itemId": "yaodan_3",
+          "quantity": 4
+        },
+        {
+          "itemId": "forge_ring_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "jindan_boots",
+      "itemId": "commerce_jindan_boots",
+      "rank": 2,
+      "realmId": "jindan",
+      "slot": "boots",
+      "iron": 1200,
+      "materials": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 8
+        },
+        {
+          "itemId": "yaodan_3",
+          "quantity": 2
+        },
+        {
+          "itemId": "forge_boots_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "jindan_necklace",
+      "itemId": "commerce_jindan_necklace",
+      "rank": 2,
+      "realmId": "jindan",
+      "slot": "necklace",
+      "iron": 800,
+      "materials": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 12
+        },
+        {
+          "itemId": "yaodan_3",
+          "quantity": 2
+        },
+        {
+          "itemId": "forge_necklace_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "yuanying_weapon",
+      "itemId": "commerce_yuanying_weapon",
+      "rank": 3,
+      "realmId": "yuanying",
+      "slot": "weapon",
+      "iron": 2400,
+      "materials": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 12
+        },
+        {
+          "itemId": "yaodan_4",
+          "quantity": 3
+        },
+        {
+          "itemId": "forge_weapon_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "yuanying_armor",
+      "itemId": "commerce_yuanying_armor",
+      "rank": 3,
+      "realmId": "yuanying",
+      "slot": "armor",
+      "iron": 3000,
+      "materials": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 24
+        },
+        {
+          "itemId": "yaodan_4",
+          "quantity": 6
+        },
+        {
+          "itemId": "forge_armor_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "yuanying_helm",
+      "itemId": "commerce_yuanying_helm",
+      "rank": 3,
+      "realmId": "yuanying",
+      "slot": "helm",
+      "iron": 1800,
+      "materials": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 18
+        },
+        {
+          "itemId": "yaodan_4",
+          "quantity": 3
+        },
+        {
+          "itemId": "forge_helm_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "yuanying_ring",
+      "itemId": "commerce_yuanying_ring",
+      "rank": 3,
+      "realmId": "yuanying",
+      "slot": "ring",
+      "iron": 1200,
+      "materials": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 24
+        },
+        {
+          "itemId": "yaodan_4",
+          "quantity": 6
+        },
+        {
+          "itemId": "forge_ring_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "yuanying_boots",
+      "itemId": "commerce_yuanying_boots",
+      "rank": 3,
+      "realmId": "yuanying",
+      "slot": "boots",
+      "iron": 1800,
+      "materials": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 12
+        },
+        {
+          "itemId": "yaodan_4",
+          "quantity": 3
+        },
+        {
+          "itemId": "forge_boots_core",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "yuanying_necklace",
+      "itemId": "commerce_yuanying_necklace",
+      "rank": 3,
+      "realmId": "yuanying",
+      "slot": "necklace",
+      "iron": 1200,
+      "materials": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 18
+        },
+        {
+          "itemId": "yaodan_4",
+          "quantity": 3
+        },
+        {
+          "itemId": "forge_necklace_core",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

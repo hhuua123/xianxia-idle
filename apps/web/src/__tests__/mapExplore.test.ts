@@ -6,6 +6,7 @@ import {
   applyDailyStaminaReset,
   exploreSecretRealm,
   getDailyWanderer,
+  getExpeditionPaths,
   MAP_CONFIG,
   unitsToMicros,
   clonePlayerState,
@@ -57,11 +58,11 @@ it('秘境待处理奇遇存入档，刷新不覆盖且二选一只结算一次'
   let p = applyDailyStaminaReset(createInitialPlayerState(), getMapDayKey(now / 1000));
   p.realm.realmId = 'yuanying';
   p.lifespan.base = 700;
-  // 路口按公开 nonce 生成；nonce 3 的青石林第三个路口是奇遇。
+  // 根据公开路口查询选择奇遇，不绑定固定槽位。
   p.mapProgress.actionNonce = 3;
   for (let i = 0; i < 100; i++) {
     p.mapProgress.currentMapNodeId = 'qingshilin';
-    const r = exploreSecretRealm(p, 'qingshilin', { keyLow: i, keyHigh: 2 }, 2);
+    const r = exploreSecretRealm(p, 'qingshilin', { keyLow: i, keyHigh: 2 }, getExpeditionPaths(p, 'qingshilin')!.indexOf('encounter'));
     if (r.detail?.kind === 'encounter') {
       p = r.nextState;
       break;
@@ -117,14 +118,14 @@ it('城内移动、交易、散修日记录与宝箱标记关键保存，刷新�
   s.initialize();
   s.debugSectStart();
   expect(s.mapAction({ type: 'move', roomId: 'market' }).ok).toBe(true);
-  expect(s.mapAction({ type: 'cityBuy', itemId: 'healing_pill' }).ok).toBe(true);
+  expect(s.mapAction({ type: 'cityBuy', itemId: 'plain_helm' }).ok).toBe(true);
   expect(readLocalSave().save?.player.mapProgress.currentRoomId).toBe('market');
   expect(s.mapAction({ type: 'move', roomId: 'gate' }).ok).toBe(true);
   const w = getDailyWanderer(useGameStore.getState().player)!;
   if (w.roomId !== 'gate')
     expect(s.mapAction({ type: 'move', roomId: w.roomId }).ok).toBe(true);
   expect(s.mapAction({ type: 'wandererGift' }).ok).toBe(true);
-  expect(s.mapAction({ type: 'wandererTrade' }).ok).toBe(true);
+  expect(s.mapAction({ type: 'wandererTrade' }).ok).toBe(false);
   const before = useGameStore.getState().player;
   useGameStore.setState({ booted: false });
   s.initialize();

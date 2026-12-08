@@ -1,3 +1,9 @@
+import {TrialSanctuary} from './components/events/TrialSanctuary';
+import {useTrialJourney} from './stores/trialJourney';
+import {ForgingWorkshop} from './components/growth/ForgingWorkshop';
+import {useForgingJourney} from './stores/forgingJourney';
+import { AlchemyWorkshop } from './components/growth/AlchemyWorkshop';
+import {useAlchemyJourney} from './stores/alchemyJourney';
 import { BreakthroughCelebrationOverlay } from './components/game/BreakthroughCelebrationOverlay';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { startOnlineSync } from './services/onlineBridge';
@@ -5,7 +11,7 @@ import { syncClient } from './services/syncClient';
 import { useGameStore } from './stores/gameStore';
 import { startLocalClock } from './stores/localClock';
 import { startLobbyJournal } from './stores/lobbyJournal';
-import { FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
+import { configureFloatingScope, FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
 import { OfflineReport, DevDebugger } from './components/LocalLoop';
 import { SystemBar, Lobby, LOBBY_ENTRIES } from './components/Lobby';
@@ -18,6 +24,7 @@ import { GongfaPage } from './pages/GongfaPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { MarketPage } from './pages/MarketPage';
 import { PetYardPage } from './pages/PetYardPage';
+import { BestiaryPage } from './pages/BestiaryPage';
 import { LocalSaveNotice } from './components/LocalSaveNotice';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
@@ -35,6 +42,8 @@ function CurrentPage() {
       return null;
   }
 }
+configureFloatingScope(() => `${syncClient.getSnapshot().generation}:${useGameStore.getState().inventorySaveEpoch}`);
+
 export default function App() {
   const sync = useSyncExternalStore(
     syncClient.subscribe,
@@ -68,6 +77,12 @@ export default function App() {
     if (rootJourney && (rootJourney.generation !== sync.generation || rootJourney.saveEpoch !== saveEpoch))
       clearRootJourney();
   }, [rootJourney, sync.generation, saveEpoch, clearRootJourney]);
+  const forbiddenOpen=useTrialJourney(s=>s.forbiddenOpen);
+  const forgingOpen=useForgingJourney(s=>s.open);
+  const alchemyJourney=useAlchemyJourney();
+  const canReturnAlchemy=alchemyJourney.active && alchemyJourney.generation===sync.generation && alchemyJourney.epoch===saveEpoch && (tab==='map'||tab==='cave');
+  useEffect(()=>{useAlchemyJourney.setState({open:false,active:false});useForgingJourney.setState({open:false});useTrialJourney.setState({forbiddenOpen:false});},[sync.generation,saveEpoch]);
+  const returnAlchemy=()=>{useAlchemyJourney.setState({active:false,open:true});setTab('sect');};
   const returnToGear = useGameStore((s) => s.returnToGear);
   const clearGearJourney = useGameStore((s) => s.clearGearJourney);
   const canReturn = inventoryOpen && journey && journey.generation === sync.generation &&
@@ -87,11 +102,11 @@ export default function App() {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat && !e.isComposing &&
           !document.querySelector('dialog[open]'))
-        canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : canReturnToGongfa ? returnToGongfa() : setTab('cultivate');
+        forbiddenOpen && tab==='sect' ? useTrialJourney.setState({forbiddenOpen:false}) : forgingOpen && tab==='sect' ? useForgingJourney.setState({open:false}) : alchemyJourney.open && tab==='sect' ? useAlchemyJourney.setState({open:false}) : canReturnAlchemy ? returnAlchemy() : canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : canReturnToGongfa ? returnToGongfa() : setTab('cultivate');
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray, canReturnToGongfa, returnToGongfa]);
+  }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray, canReturnToGongfa, returnToGongfa, canReturnAlchemy, alchemyJourney.open, forgingOpen, forbiddenOpen]);
   useMeditationFeedback();
   return (
     <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>
@@ -104,7 +119,7 @@ export default function App() {
         <Lobby key={`lobby-${saveEpoch}`} characterTitleRef={characterTitle} />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? ' sect-shell' : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : tab === 'beasts' ? ' pet-shell' : ''}`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? (forbiddenOpen ? ' trial-shell' : alchemyJourney.open || forgingOpen ? ' alchemy-shell' : ' sect-shell') : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : tab === 'beasts' ? ' pet-shell' : tab === 'bestiary' ? ' bestiary-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
           data-inventory-shell={inventoryOpen || undefined}
         >
@@ -115,7 +130,7 @@ export default function App() {
           ) : tab === 'map' ? (
             <MapPage backRef={back} />
           ) : tab === 'sect' ? (
-            <SectPage backRef={back} />
+            forbiddenOpen ? <TrialSanctuary kind="forbidden" onBack={()=>useTrialJourney.setState({forbiddenOpen:false})}/> : forgingOpen ? <ForgingWorkshop standalone/> : alchemyJourney.open ? <AlchemyWorkshop standalone /> : <SectPage backRef={back} />
           ) : tab === 'market' ? (
             <MarketPage backRef={back} />
           ) : tab === 'inventory' ? (
@@ -124,6 +139,8 @@ export default function App() {
             <RootsPage backRef={back} />
           ) : tab === 'beasts' ? (
             <PetYardPage backRef={back} />
+          ) : tab === 'bestiary' ? (
+            <BestiaryPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">
@@ -138,9 +155,10 @@ export default function App() {
           )}
         </section>
       )}
+      {canReturnAlchemy&&<div className="alchemy-return"><GameBackButton label="返回丹堂 · 继续配药" onClick={returnAlchemy}/></div>}
       <OfflineReport />
-      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && tab !== 'roots' && !inventoryOpen && <DevDebugger />}
-      <FloatingTextLayer key={`floating-${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
+      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && tab !== 'roots' && tab !== 'bestiary' && !inventoryOpen && !alchemyJourney.open && !forgingOpen && !forbiddenOpen && <DevDebugger />}
+      <FloatingTextLayer key={`floating-${sync.generation}-${saveEpoch}`} scope={`${sync.generation}:${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay key={`breakthrough-${saveEpoch}`} />
     </div>
   );

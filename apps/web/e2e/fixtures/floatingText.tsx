@@ -26,9 +26,9 @@ const nativeSetTimeout = browserTimers.setTimeout.bind(window);
 const nativeClearTimeout = browserTimers.clearTimeout.bind(window);
 const active = new Set<number>();
 let fired = 0;
-// 仅追踪 FloatingTextLayer 的 1800ms 回收定时器，其他浏览器/React 任务原样放行。
+// 仅追踪 FloatingTextLayer 的操作提示回收定时器，其他浏览器/React 任务原样放行。
 browserTimers.setTimeout = (handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
-  if (timeout !== 1800 || typeof handler !== 'function')
+  if ((timeout === undefined || timeout < 3000 || timeout > 6200) || typeof handler !== 'function')
     return nativeSetTimeout(handler, timeout, ...args);
   const id = nativeSetTimeout(() => {
     active.delete(id);

@@ -1,4 +1,4 @@
-import type { BattleCastDetails, BattleLog, BattleSide, BattleSkill, CombatUnit, UnitSnapshot } from '../types/combat';
+import type { BattleCastDetails, BattleLog, BattleSide, BattleSkill, CombatStatId, CombatUnit, UnitSnapshot } from '../types/combat';
 import { GONGFA_CONDITIONS, getGongfa, getGongfaLevel, type DamageChannel, type GongfaEffectKind } from './gongfaConfig';
 import { SKILL_CONFIG } from './skillConfig';
 import semantics from '../config/gongfa/effect_semantics_v1.json';
@@ -55,7 +55,8 @@ export class GongfaBattle {
   private sidesActed = new Set<BattleSide>();
 
   constructor(units: CombatUnit[], private sides: ReadonlyMap<string, BattleSide>,
-      private random: () => number, private log: Log) {
+      private random: () => number, private log: Log,
+      private extra?: { stat(unit:CombatUnit,key:CombatStatId):number; cleanse(unit:CombatUnit,remove:boolean):boolean }) {
     for (const unit of units) {
       const defenses = (unit.defenses ?? []).flatMap((slot) => enabledEffect(slot) ?? []);
       defenses.sort((a, b) => order(a.effect.kind, b.effect.kind) || order(a.skill.id, b.skill.id));
@@ -69,6 +70,18 @@ export class GongfaBattle {
 
   private state(unit: CombatUnit) {
     return this.actors.get(unit.id)!;
+  }
+
+  private stat(unit:CombatUnit,key:CombatStatId){return this.extra?.stat(unit,key)??unit.stats[key];}
+
+  /** 神通净化仅移除一种真实减益，不重置功法冷却或正面状态。 */
+  cleanseExternal(unit:CombatUnit,scope:'all'|'aim'|'dotSelf',remove:boolean):boolean {
+    const allowed=scope==='aim'?['accuracy_down','evade_down']:scope==='dotSelf'?[]:semantics.cleanse.priority;
+    const state=this.state(unit),status=state.statuses.find(s=>allowed.includes(s.kind)&&s.charges!==0);
+    if(status){if(remove)state.statuses=state.statuses.filter(s=>s!==status);return true;}
+    const legacy=scope==='all'?unit.buffs.find(b=>b.id==='stun'||b.id==='armorBreak'):undefined;
+    if(legacy){if(remove)unit.buffs=unit.buffs.filter(b=>b!==legacy);return true;}
+    return false;
   }
 
   private sideOrdinal(unit: CombatUnit) {
@@ -234,19 +247,26 @@ export class GongfaBattle {
         else state.statuses = state.statuses.filter((s) => s !== status);
         this.log(unit.id, item.skill.name, `${unit.name}净化${kind === 'stun' ? '眩晕' : effectNames[kind as GongfaEffectKind]}。`, 'buff', 'primary');
       } else this.log(unit.id, item.skill.name, '净化未成功，进入内置冷却。', 'buff', 'primary');
-      break;
+      return;
+    }
+    if(this.extra?.cleanse(unit,false)){
+      this.spend(unit,item);
+      if(this.roll(item.values.chancePp!)){
+        this.extra.cleanse(unit,true);
+        this.log(unit.id,item.skill.name,`${unit.name}净化一项妖兽神通减益。`,'buff','primary');
+      }else this.log(unit.id,item.skill.name,'净化未成功，进入内置冷却。','buff','primary');
     }
   }
 
   attack(unit: CombatUnit) {
-    return unit.stats.attack *
+    return this.stat(unit,'attack') *
       (1 + ratio(Math.min(20, this.strongest(unit, 'attack_up')?.value ?? 0))) *
       (1 - ratio(Math.min(15, this.strongest(unit, 'attack_down')?.value ?? 0))) *
       (unit.buffs.some((buff) => buff.id === 'attackUp') ? rules.attackBuffFactor : 1);
   }
 
   resistance(unit: CombatUnit, channel: DamageChannel, penetration = 0) {
-    const panel = channel === 'physical' ? unit.stats.physicalResist : unit.stats.magicResist;
+    const panel = this.stat(unit,channel === 'physical' ? 'physicalResist' : 'magicResist');
     return Math.max(0, panel *
       (1 + ratio(Math.min(15, this.strongest(unit, 'resist_up', channel)?.value ?? 0))) *
       (1 - ratio(Math.min(30, this.strongest(unit, 'resist_down', channel)?.value ?? 0))) *
@@ -254,19 +274,19 @@ export class GongfaBattle {
       (1 - ratio(Math.min(35, penetration))));
   }
 
-  hitAndCrit(actor: CombatUnit, target: CombatUnit, selected?: Details, petAccuracy = 0) {
+  hitAndCrit(actor: CombatUnit, target: CombatUnit, selected?: Details, petAccuracy = 0, critBonus = 0) {
     const castAccuracy = selected?.form.effect?.kind === 'cast_accuracy' ? selected.row.effectValues?.pp ?? 0 : 0;
-    const accuracy = Math.max(0, actor.stats.accuracy - Math.min(10, this.strongest(actor, 'accuracy_down')?.value ?? 0))
+    const accuracy = Math.max(0, this.stat(actor,'accuracy') - Math.min(10, this.strongest(actor, 'accuracy_down')?.value ?? 0))
       + castAccuracy + petAccuracy + this.consume(actor, 'next_accuracy');
     const nextCrit = this.consume(actor, 'next_crit');
-    return this.rollAttack(target, accuracy, actor.stats.crit + nextCrit);
+    return this.rollAttack(target, accuracy, actor.stats.crit + nextCrit + critBonus);
   }
 
   rollAttack(target: CombatUnit, accuracy: number, critical: number) {
     const constant = this.state(target).defenses.reduce((sum, def) =>
       sum + (def.effect.kind === 'constant_evade' ? def.values.pp! : 0), 0);
     const evadeUp = Math.min(Math.max(0, 12 - constant), this.strongest(target, 'evade_up')?.value ?? 0);
-    const evade = Math.max(0, target.stats.evade + evadeUp - Math.min(12, this.strongest(target, 'evade_down')?.value ?? 0));
+    const evade = Math.max(0, this.stat(target,'evade') + evadeUp - Math.min(12, this.strongest(target, 'evade_down')?.value ?? 0));
     const hit = Math.max(rules.hitMin, Math.min(rules.hitMax, ratio(accuracy - evade)));
     if (this.random() >= hit) return { landed: false, critical: false };
     const critResist = Math.max(0, target.stats.critResist - Math.min(12, this.strongest(target, 'crit_resist_down')?.value ?? 0));
@@ -320,7 +340,8 @@ export class GongfaBattle {
 
   damage(actor: CombatUnit, target: CombatUnit, effectiveAttack: number, coefficient: number,
       weights: Record<DamageChannel, number>, critical: boolean, preCastHp: number, selected?: Details,
-      observeRaw?: (raw: Record<DamageChannel, number>) => void, magicFactor = 1) {
+      observeRaw?: (raw: Record<DamageChannel, number>) => void, magicFactor = 1,
+      observeMitigated?: (components:Record<DamageChannel,number>)=>void) {
     const effect = selected?.form.effect, values = selected?.row.effectValues;
     const condition = effect?.kind === 'conditional_damage' ? GONGFA_CONDITIONS[effect.predicate!] : undefined;
     const applies = condition?.sample === 'before_cast'
@@ -336,19 +357,22 @@ export class GongfaBattle {
       (1 + ratio(conditional)) * (1 + ratio(mark)) * (1 - ratio(outgoing));
     observeRaw?.({physical: common * weights.physical, magic: common * weights.magic});
     let sum = 0;
+    const components={physical:0,magic:0};
     for (const channel of channels) {
       if (!weights[channel]) continue;
       const penetration = effect?.kind === 'penetration' && matches(effect, channel) ? values?.pct : 0;
       const { factor, crit, incoming, criticalExtra } = this.reduction(target, channel, critical, true);
       this.logReduction(target, incoming, 'primary');
       if (criticalExtra) this.logReduction(target, criticalExtra, 'primary');
-      sum += common * weights[channel] * rules.resistScale /
+      components[channel] = common * weights[channel] * rules.resistScale /
         (rules.resistScale + this.resistance(target, channel, penetration)) * crit * factor * (channel === 'magic' ? magicFactor : 1);
+      sum+=components[channel];
     }
     for (const item of this.state(target).defenses)
       if (item.effect.kind === 'opening_reduction' && this.ready(target, item) &&
           channels.some((channel) => weights[channel] > 0 && matches(item.effect, channel)))
         this.spend(target, item);
+    observeMitigated?.(components);
     return Math.max(rules.minimumDamage, Math.round(sum));
   }
 
@@ -379,7 +403,7 @@ export class GongfaBattle {
     }
   }
 
-  afterDamage(actor: CombatUnit, target: CombatUnit, hpDamage: number, commit: Damage) {
+  afterDamage(actor: CombatUnit, target: CombatUnit, hpDamage: number, commit: Damage, origin:BattleLog['origin']='primary') {
     if (hpDamage <= 0 || target.health <= 0) return;
     const hp = target.health / target.stats.health;
     for (const item of this.state(target).defenses) {
@@ -391,7 +415,7 @@ export class GongfaBattle {
       } else if (effect.kind === 'mana_on_damage') {
         this.spend(target, item);
         this.restore(target, skill.name, values.amount!);
-      } else if (effect.kind === 'reflect' && actor.health > 0) {
+      } else if (effect.kind === 'reflect' && actor.health > 0 && origin==='primary') {
         this.spend(target, item);
         const raw = Math.min(hpDamage * ratio(values.pctActualHpDamage),
           target.stats.attack * ratio(values.capPctSelfAttack), actor.stats.health * ratio(effect.enemyMaxHpCapPp));

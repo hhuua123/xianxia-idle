@@ -1,6 +1,11 @@
-import type { MapNode } from '@xianxia/shared';
+import { SECRET_REALM_IDS, type MapNode } from '@xianxia/shared';
 
 export function AtlasSeal({ node, locked = false }: { node: MapNode; locked?: boolean }) {
+  const landmark = SECRET_REALM_IDS.findIndex(id => id === node.id);
+  if (landmark >= 0) return <span className={`atlas-landmark${locked ? ' is-locked' : ''}`} aria-hidden="true"
+    style={{ backgroundPosition: `${(landmark % 4) * 100 / 3}% ${Math.floor(landmark / 4) * 50}%` }}>
+    {locked && <span className="atlas-landmark-lock">锁</span>}
+  </span>;
   if (node.badge)
     return <img className="atlas-seal-image" src={node.badge} alt="" draggable={false} />;
 

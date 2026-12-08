@@ -1,5 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 export async function navigateTo(page: Page, name: string) {
+  const detail = page.getByRole('dialog', {name:'典籍详情',exact:true});
+  if(await detail.isVisible()) await page.keyboard.press('Escape');
+  const sectBack = page.getByRole('button',{name:'返回宗门',exact:true});
+  if(await sectBack.isVisible()) await sectBack.click();
   const back = page.getByRole('button', { name: '返回大厅', exact: true });
   if (await back.isVisible()) await back.click();
   const target = name === '宗门' ? '师门' : name === '大地图' ? '地图' : name;

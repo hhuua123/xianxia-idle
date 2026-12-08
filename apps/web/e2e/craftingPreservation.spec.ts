@@ -82,26 +82,15 @@ async function seed(page: Page, legacy = false) {
   }, p);
 }
 for (const width of [375, 1280]) {
-  test(`丹器温养、提纯捐献、无损继承与刷新 ${width}px`, async ({ page }) => {
+  test(`丹器温养、捐献入口下架、无损继承与刷新 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page);
     await page.goto('/');
     await nav(page, '宗门');
     await btn(page, '炼丹房').click();
-    // 破境丹：一炉 20 颗、无丹纹品，不显示丹纹产物与丹纹率。
-    await btn(page, '一品破境丹').click();
-    const plan = page.locator('.growth-plan');
-    await expect(plan).toContainText('每炉 20 颗');
-    await expect(plan).toContainText('此丹无丹纹品');
-    await expect(plan).not.toContainText('丹纹率');
-    await expect(plan).not.toContainText('未知物品');
-    await plan.screenshot({ path: `/private/tmp/xianxia-pojing-recipe-${width}.png` });
-    await btn(page, '回春疗伤丹').click();
     await btn(page, '开炉炼丹').click();
-    await expect(page.getByRole('status').filter({ hasText: '丹纹极品丹' })).toBeVisible();
-    expect(
-      (await saved(page)).inventory.some((i) => i.itemId === 'healing_pill:patterned'),
-    ).toBe(true);
+    await expect(btn(page, '延寿与疗伤')).toHaveCount(0);
+    await btn(page, '返回丹堂').click();
     await btn(page, '炼器房').click();
     await btn(page, '强化武器').click();
     expect((await saved(page)).equipmentSlots.weapon?.enhanceLevel).toBe(1);
@@ -111,10 +100,9 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).equipmentSlots.weapon?.itemId).toBe('gift_sword');
     await btn(page, '宗门大殿').click();
     await page.getByRole('button', { name: /内务执事/ }).click();
-    await btn(page, '灵材捐献').click();
-    await btn(page, '捐献灵草一份').click();
-    await btn(page, '确认捐献').click();
-    expect((await saved(page)).sect.contribution).toBe(1);
+    if (await btn(page, '结束会面').isVisible()) await btn(page, '结束会面').click();
+    await expect(btn(page, '灵材捐献')).toHaveCount(0);
+    expect((await saved(page)).sect.contribution).toBe(0);
     await btn(page, '炼器房').click();
     await btn(page, '+50').click();
     await btn(page, '复核温养').click();

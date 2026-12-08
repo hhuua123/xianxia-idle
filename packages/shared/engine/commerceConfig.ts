@@ -1,4 +1,5 @@
 import file from '../config/commerce.json';
+import { isItemForSale } from './shopAvailability';
 import { EQUIPMENT_SLOT_IDS, type RealmId } from '../types/player';
 import { COMBAT_STAT_IDS, type CombatStats } from '../types/combat';
 import { REALMS } from './config';
@@ -196,10 +197,11 @@ export function validateCommerceFile(value: unknown) {
     const slots = entry.goods.flatMap(({ itemId }) => {
       const gear = getGearConfig(itemId);
       if (!gear) return [];
-      if (getItemConfig(itemId)?.icon !== `/assets/icons/gear_${gear.slot}.png`)
+      if (!['/assets/icons/gear_'+gear.slot+'.png','/assets/icons/items/'+itemId+'.png'].includes(getItemConfig(itemId)?.icon??''))
         fail('商盟装备图标与部位不符');
       return [gear.slot];
     });
+    if (entry.id === 'foundation' && slots.length === 0) continue;
     if (slots.length !== EQUIPMENT_SLOT_IDS.length || new Set(slots).size !== slots.length)
       fail('商盟装备货架须配齐六个部位');
   }
@@ -210,6 +212,14 @@ export function validateCommerceFile(value: unknown) {
   });
 }
 
-export const COMMERCE_CONFIG = validateCommerceFile(file);
+export const COMMERCE_CONFIG = validateCommerceFile({
+  ...file,
+  locations: file.locations.map((shop) => ({
+    ...shop, goods: shop.goods.filter((g) => isItemForSale(g.itemId) && !(getItemConfig(g.itemId)?.category === 'equipment' && getItemConfig(g.itemId)?.realmGrade === 2)),
+  })),
+  floors: file.floors.map((shop) => ({
+    ...shop, goods: shop.goods.filter((g) => isItemForSale(g.itemId) && !(getItemConfig(g.itemId)?.category === 'equipment' && getItemConfig(g.itemId)?.realmGrade === 2)),
+  })),
+});
 export const getCommerceGolem = (id: string) =>
   COMMERCE_CONFIG.floors.find(({ guard }) => guard.id === id)?.guard;

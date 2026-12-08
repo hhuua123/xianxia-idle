@@ -46,10 +46,9 @@ describe('川国异闻录怪物库', () => {
     expect(() => runBattle(player, { ...tagged, monsterId: 'CGM_999' }, seed)).toThrow();
   });
 
-  it('秘境 33 个敌人位均接入怪物库：名称一致、编号不重复、境界对齐（霜崖首领为已确认的例外）', () => {
-    const slots = MAP_CONFIG.realms.flatMap((r) => [...r.enemies, r.boss].map((e) => ({ realm: r, e })));
-    expect(slots).toHaveLength(33);
-    expect(new Set(slots.map((x) => x.e.monsterId)).size).toBe(33);
+  it('秘境接入117种生灵：名称一致、境界对齐（霜崖首领为已确认的例外）', () => {
+    const slots = MAP_CONFIG.realms.flatMap((r) => [...r.enemies, ...r.bossPool!].map((e) => ({ realm: r, e })));
+    expect(new Set(slots.map((x) => x.e.monsterId)).size).toBe(117);
     const crossRealm = slots.filter(({ realm, e }) => {
       const m = getMonster(e.monsterId!)!;
       expect(m.name).toBe(e.name);
@@ -64,9 +63,9 @@ describe('川国异闻录怪物库', () => {
 });
 
 describe('战斗头像素材键', () => {
-  it('问鼎碑按每 5 层一段取图，论剑台按宗门取图，木人按境界取图', () => {
+  it('问鼎碑按25层一段取图，论剑台按宗门取图，木人按境界取图', () => {
     expect(TRIAL_CONFIG.tower.floors.map((f) => f.enemy.portrait)).toEqual(
-      Array.from({ length: 20 }, (_, i) => `tower_${Math.floor(i / 5) + 1}`));
+      Array.from({ length: 99 }, (_, i) => `tower_${Math.min(4,Math.floor(i / 25) + 1)}`));
     expect(TRIAL_CONFIG.arena.projections.every((p) => p.enemy.portrait === `arena_${p.sectId}`)).toBe(true);
     expect(SKILL_CONFIG.dummies.map((d) => createDummyCombatUnit(d).portrait)).toEqual(
       ['body', 'qi', 'foundation'].map((id) => `/assets/portraits/battle/dummy_${id}.webp`));

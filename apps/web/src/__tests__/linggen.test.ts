@@ -50,10 +50,10 @@ describe('灵根只读展示',()=>{
   it('亲和下品首次与末阶报价，以及跨品费用和刚好足/差1',()=>{
     const player=createInitialPlayerState();
     player.spiritRoots.affinity=['earth'];
-    for(const [stage,cost] of [[0,26],[9,255],[10,660]]){
+    for(const [stage,cost] of [[0,26],[9,264],[10,581]]){
       player.spiritRoots.stages.earth=stage;
       player.spiritQi=cost;
-      expect(getSpiritRootUpgradePlan(player,'earth')).toMatchObject({qiCost:cost,upgradeable:true,discountApplied:stage<10});
+      expect(getSpiritRootUpgradePlan(player,'earth')).toMatchObject({qiCost:cost,upgradeable:true,discountApplied:true});
       player.spiritQi--;
       expect(getSpiritRootUpgradePlan(player,'earth').upgradeable).toBe(false);
     }

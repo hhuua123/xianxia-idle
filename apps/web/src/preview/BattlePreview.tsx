@@ -49,7 +49,8 @@ export default function BattlePreview() {
       const base = withArt(unit(i ? `enemy-${i + 1}` : 'enemy', ENEMY[i], i, true), enemyArt[i]);
       const m = picked[i];
       if (i === 0 && golem) return { ...base, name: ({ wood: '木甲人', iron: '铁甲人', copper: '铜甲人', silver: '银甲人' } as Record<string, string>)[golem], kind: 'puppet' as const, portrait: `/assets/npc/golem_${golem}.webp` };
-      return m ? { ...base, name: m.name, kind: monsterUnitKind(m), monsterId: m.id } : base;
+      return m ? { ...base, name: m.name, kind: monsterUnitKind(m), monsterId: m.id,
+        ...(q.get('signatures')==='1'?{monsterSkillVersion:1 as const,monsterTier:'normal' as const}:{}) } : base;
     }),
   }, { keyLow: 11, keyHigh: 2026 }), [ally, enemy, monsterKey, pet?.speciesId, pet?.bloodStage, golem, artKey]);
   const ref: BattleSceneRef = { id: q.get('scene') ?? 'arena', kind: 'battle' };

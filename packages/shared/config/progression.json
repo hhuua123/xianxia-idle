@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "affinityDiscountBp": 1200,
+  "mapSweepDailyLimit": 30,
+  "forgedMinBp": 8000,
+  "forgedMaxBp": 12000,
+  "refineIncreaseBp": 200,
+  "supplies": [
+    {
+      "itemId": "tower_token",
+      "vendor": "market",
+      "price": 15,
+      "limits": {
+        "foundation": 50,
+        "jindan": 100,
+        "yuanying": 100
+      }
+    },
+    {
+      "itemId": "map_token",
+      "vendor": "market",
+      "price": 10,
+      "limits": {
+        "qi": 30,
+        "foundation": 60,
+        "jindan": 120,
+        "yuanying": 180
+      }
+    },
+    {
+      "itemId": "refine_stone",
+      "vendor": "forging",
+      "price": 300,
+      "limits": {
+        "foundation": 10,
+        "jindan": 10,
+        "yuanying": 10
+      }
+    },
+    {
+      "itemId": "forge_weapon_core",
+      "vendor": "forging",
+      "price": 120,
+      "limits": {
+        "foundation": 3,
+        "jindan": 3,
+        "yuanying": 3
+      }
+    },
+    {
+      "itemId": "forge_armor_core",
+      "vendor": "forging",
+      "price": 120,
+      "limits": {
+        "foundation": 3,
+        "jindan": 3,
+        "yuanying": 3
+      }
+    },
+    {
+      "itemId": "forge_helm_core",
+      "vendor": "forging",
+      "price": 120,
+      "limits": {
+        "foundation": 3,
+        "jindan": 3,
+        "yuanying": 3
+      }
+    },
+    {
+      "itemId": "forge_ring_core",
+      "vendor": "forging",
+      "price": 120,
+      "limits": {
+        "foundation": 3,
+        "jindan": 3,
+        "yuanying": 3
+      }
+    },
+    {
+      "itemId": "forge_boots_core",
+      "vendor": "forging",
+      "price": 120,
+      "limits": {
+        "foundation": 3,
+        "jindan": 3,
+        "yuanying": 3
+      }
+    },
+    {
+      "itemId": "forge_necklace_core",
+      "vendor": "forging",
+      "price": 120,
+      "limits": {
+        "foundation": 3,
+        "jindan": 3,
+        "yuanying": 3
+      }
+    }
+  ]
+}

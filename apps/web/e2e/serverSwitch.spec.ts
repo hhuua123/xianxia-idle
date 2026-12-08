@@ -18,9 +18,10 @@ for (const width of [375, 1280]) {
       () => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).token,
     );
     await navigateTo(page, '洞府');
-    const farm = page.getByRole('region', { name: '灵田详情' });
-    await farm.getByRole('button', { name: '灵田灵仆+1', exact: true }).click();
-    await farm.getByRole('button', { name: '确认派遣', exact: true }).click();
+    // 新档灵仆已全部派驻（灵田 7/8）；洞府调配会即时同步，先断网再撤下一名，留下一条待存。
+    await page.route('**/api/sync/gongfa-v1', (route) => route.abort());
+    const farm = page.getByRole('region', { name: '灵田', exact: true });
+    await farm.getByRole('button', { name: '灵田灵仆-1', exact: true }).click();
     await page.getByRole('button', { name: '返回大厅', exact: true }).click();
     await expect(strip).toContainText('待存 1');
     await page.getByRole('button', { name: '设置', exact: true }).click();
@@ -37,6 +38,7 @@ for (const width of [375, 1280]) {
       ),
     ).toBe(1);
     await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+    await page.unroute('**/api/sync/gongfa-v1');
     await saveOnline(page);
     await expect(strip).toContainText('已同步');
     await page.getByRole('button', { name: '设置', exact: true }).click();

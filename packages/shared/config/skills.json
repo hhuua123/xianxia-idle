@@ -1185,6 +1185,102 @@
         "qiRecovery": 1.164732,
         "magicResist": 2.952088
       }
+    },
+    {
+      "itemId": "qi_stage_2_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 15.0,
+        "crit": 1.25
+      }
+    },
+    {
+      "itemId": "qi_stage_2_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 81.25,
+        "physicalResist": 2.776306
+      }
+    },
+    {
+      "itemId": "qi_stage_2_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 43.75,
+        "critResist": 0.625
+      }
+    },
+    {
+      "itemId": "qi_stage_2_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 15.15926,
+        "accuracy": 1.25
+      }
+    },
+    {
+      "itemId": "qi_stage_2_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 2.049365,
+        "evade": 0.9375
+      }
+    },
+    {
+      "itemId": "qi_stage_2_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 1.168591,
+        "magicResist": 2.776306
+      }
+    },
+    {
+      "itemId": "qi_stage_3_weapon",
+      "slot": "weapon",
+      "statBonuses": {
+        "attack": 18.0,
+        "crit": 1.5
+      }
+    },
+    {
+      "itemId": "qi_stage_3_armor",
+      "slot": "armor",
+      "statBonuses": {
+        "health": 97.5,
+        "physicalResist": 3.331568
+      }
+    },
+    {
+      "itemId": "qi_stage_3_helm",
+      "slot": "helm",
+      "statBonuses": {
+        "health": 52.5,
+        "critResist": 0.75
+      }
+    },
+    {
+      "itemId": "qi_stage_3_ring",
+      "slot": "ring",
+      "statBonuses": {
+        "spirit": 18.191112,
+        "accuracy": 1.5
+      }
+    },
+    {
+      "itemId": "qi_stage_3_boots",
+      "slot": "boots",
+      "statBonuses": {
+        "speed": 2.459238,
+        "evade": 1.125
+      }
+    },
+    {
+      "itemId": "qi_stage_3_necklace",
+      "slot": "necklace",
+      "statBonuses": {
+        "qiRecovery": 1.402309,
+        "magicResist": 3.331568
+      }
     }
   ],
   "dummies": [

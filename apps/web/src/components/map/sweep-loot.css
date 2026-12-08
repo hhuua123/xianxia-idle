@@ -16,3 +16,4 @@
 .sweep-loot-icon img { width:26px; height:26px; object-fit:contain; }
 .sweep-loot-empty,.sweep-loot-foot { margin:12px 0 0; text-align:center; font-size:12px; color:var(--text-secondary); }
 @media(max-width:400px) { .sweep-loot-group ul { grid-template-columns:1fr; } .sweep-loot-stones strong { font-size:30px; } }
+.sweep-loot-sightings{padding-top:14px;margin-top:10px;border-top:1px solid var(--border-subtle);}.sweep-loot-sightings h3{font:600 15px var(--font-realm);margin:0 0 8px;}.sweep-loot-sightings p{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px;}.sweep-loot-sightings p>span{font-size:13px;border:1px solid var(--border-subtle);padding:4px 8px;border-radius:4px;}.sweep-loot-sightings b{font-size:10px;font-weight:500;color:var(--accent-jade);margin-left:5px;}.sweep-loot-sightings small{font-size:12px;color:var(--text-secondary);}

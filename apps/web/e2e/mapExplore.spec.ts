@@ -17,6 +17,7 @@ const {
   getSecretRealmConfig,
   getSecretEncounter,
   getExpeditionStep,
+  getExpeditionGuardian,
   isExpeditionChainDue,
   unitsToMicros,
   clonePlayerState,
@@ -50,6 +51,7 @@ function ready() {
   return p;
 }
 const PATH_NAMES: Record<ExpeditionPath, string> = {
+  stoneCreek:'灵石涧', lostCache:'遗宝窟', mistMarsh:'迷雾泽', sealedShrine:'封灵祠', beastKing:'兽王穴', swordArray:'古剑阵',
   beastDen: '妖兽巢', herbSlope: '灵草坡', perilous: '险地', encounter: '奇遇', rest: '歇脚处',
 };
 /** 找到某 nonce 下能触发指定结果的路口；返回存档与要点的路口按钮名。 */
@@ -147,9 +149,10 @@ for (const width of [375, 1280]) {
       cross.getByRole('button', { name: '前往古传送阵遗址', exact: true }),
     ).toBeDisabled();
     await button(page, '与百宝掌柜交谈').click();
-    await button(page, '购买回春疗伤丹').click();
+    await expect(button(page, '购买回春疗伤丹')).toHaveCount(0);
+    await button(page, '购买素制头冠').click();
     await expect(page.getByRole('dialog', { name: '百宝坊市' })).toContainText('钱货两讫');
-    expect((await saved(page)).inventory.some((i) => i.itemId === 'healing_pill')).toBe(
+    expect((await saved(page)).inventory.some((i) => i.itemId === 'plain_helm')).toBe(
       true,
     );
     await button(page, '关闭').click();
@@ -415,13 +418,14 @@ test('宗门节点透底徽章、在地图拜师、本宗返回和敌对客访�
   );
   await button(page, '访问他派坊市').click();
   await expect(page.getByRole('dialog', { name: '霸刀门 · 坊市' })).toContainText(
-    '36 灵石',
+    '1,800 灵石',
   );
   // 破境丹只出自炼丹，宗门坊市不再售卖突破丹。
   await expect(page.getByRole('button', { name: /^购买.*(筑基丹|破境丹)$/ })).toHaveCount(0);
-  await button(page, '购买回春疗伤丹').click();
+  await expect(button(page, '购买回春疗伤丹')).toHaveCount(0);
+  await button(page, '购买青萝冠').click();
   expect((await saved(page)).resources.spiritStone).toBe(
-    state.resources.spiritStone - unitsToMicros(36),
+    state.resources.spiritStone - unitsToMicros(1800),
   );
   await button(page, '关闭').click();
   await inspectAtlasNode(page, '青云剑宗');
@@ -481,6 +485,17 @@ for (const width of [375, 1280])
     await expect(cards.nth(2)).toHaveAccessibleName('选择歇脚处');
     for (const box of await cards.evaluateAll((els) => els.map((el) => ({ w: el.clientWidth, sw: el.scrollWidth }))))
       expect(box.sw).toBeLessThanOrEqual(box.w);
+    const assertChestClear = async () => {
+      const chestBottom = await panel.locator('.journey-milestones').evaluate(el => el.getBoundingClientRect().bottom);
+      const tops = await cards.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+      expect(Math.min(...tops)).toBeGreaterThanOrEqual(chestBottom + 8);
+    };
+    await assertChestClear();
+    if (width === 1280) {
+      await page.setViewportSize({ width, height: 720 });
+      await assertChestClear();
+      await page.setViewportSize({ width, height: 900 });
+    }
     for (const dark of [false, true]) {
       await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -490,6 +505,11 @@ for (const width of [375, 1280])
       });
     }
     await page.evaluate(() => document.documentElement.classList.toggle('dark', false));
+    await panel.getByRole('button', { name: /本次收获/ }).click();
+    const ledger = page.getByRole('dialog', { name: '本次历练 · 收获簿' });
+    await expect(ledger).toContainText('行囊尚空');
+    await ledger.getByRole('button', { name: '关闭', exact: true }).click();
+    await expect(panel).toBeVisible();
     // 歇脚后再回城：退回段首 15，状态回满，按钮消失。
     await cards.nth(2).click();
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
@@ -510,7 +530,7 @@ for (const width of [375, 1280])
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
     const panel = page.locator('.expedition-dialog');
-    await expect(panel).toContainText('段末精英 · 听砂散人');
+    await expect(panel).toContainText(`段末精英 · ${getExpeditionGuardian(p, 'qingshilin')!.leader.name}`);
     await expect(panel).toContainText('可先回城调息');
     for (const dark of [false, true]) {
       await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
@@ -575,7 +595,7 @@ for (const width of [375, 1280]) {
       const before = await saved(page);
       const paths = getExpeditionPaths(before, 'qingshilin');
       if (paths) {
-        const path = (['rest', 'encounter', 'herbSlope', 'beastDen', 'perilous'] as const).find(p => paths.includes(p))!;
+        const path = (['rest', 'encounter', 'herbSlope', 'stoneCreek', 'beastDen', 'lostCache', 'mistMarsh', 'sealedShrine', 'perilous', 'beastKing', 'swordArray'] as const).find(p => paths.includes(p))!;
         const due = path === 'encounter' && isExpeditionChainDue(before, 'qingshilin', step);
         await button(page, `选择${due ? '奇遇·续' : PATH_NAMES[path]}`).click();
       } else {
@@ -646,4 +666,134 @@ test('山中历练独立弹窗：Escape 与关闭只收起界面，不消耗精�
   expect(after.mapProgress).toEqual(before.mapProgress);
   expect(after.stamina).toEqual(before.stamina);
   await expect(page.getByRole('group', { name: '择路' })).toHaveCount(0);
+});
+
+test('副本地标区分当前所在、已通关与十一处独立绘景', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const p = ready();
+  p.realm.realmId = 'yuanying';
+  p.realm.periodIndex = 0;
+  p.realm.layer = 10;
+  p.lifespan.base = getRealmConfig('yuanying').baseLifespan;
+  for (const r of shared.SECRET_REALMS) p.mapProgress.realms[r.id] = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+  p.mapProgress.currentMapNodeId = 'baiyushan';
+  await seed(page, p);
+  await openMap(page);
+  const current = page.locator('.atlas-node[data-node-id="baiyushan"]');
+  await expect(current).toHaveAttribute('aria-current', 'location');
+  await expect(current).toContainText('当前所在');
+  await expect(current).toContainText('已通关');
+  await expect(page.locator('.atlas-cleared')).toHaveCount(11);
+  const art = page.locator('.atlas-node .atlas-landmark');
+  await expect(art).toHaveCount(11);
+  const positions = await art.evaluateAll(els => els.map(el => getComputedStyle(el).backgroundPosition));
+  expect(new Set(positions).size).toBe(11);
+  expect((await page.request.get('/assets/ui/realm_landmarks_v1.png')).ok()).toBe(true);
+  await page.screenshot({ path: '/private/tmp/atlas-landmarks-1280.png' });
+});
+
+for (const width of [375,1280]) test(`九路轮换素材与明暗布局 ${width}px`, async ({browser}) => {
+  const p=ready();
+  p.mapProgress.currentMapNodeId='qingshilin';
+  p.mapProgress.realms.qingshilin.exploration=5;
+  p.mapProgress.realms.qingshilin.chain={step:0,closed:true};
+  const seen=new Set<string>();
+  for(let n=0;n<200 && seen.size<9;n++) {
+    p.mapProgress.actionNonce=n;
+    const paths=getExpeditionPaths(p,'qingshilin')!;
+    const fresh=paths.filter(x=>x!=='encounter' && !seen.has(x));
+    if(!fresh.length) continue;
+    const page = await browser.newPage({viewport:{width,height:900}});
+    await seed(page,p); await openMap(page); await inspectAtlasNode(page,'青石林');
+    const panel=page.locator('.expedition-dialog');
+    for(const path of fresh) {
+      const card=panel.getByRole('button',{name:`选择${PATH_NAMES[path]}`,exact:true});
+      await expect(card).toBeVisible();
+      expect(await card.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('expedition_routes_v2.png');
+      seen.add(path);
+    }
+    for(const dark of [false,true]) {
+      await page.evaluate(d=>document.documentElement.classList.toggle('dark',d),dark);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      await panel.screenshot({path:`/private/tmp/routes-v2-${width}-${n}-${dark?'dark':'light'}.png`});
+    }
+    expect((await page.request.get('/assets/ui/expedition_routes_v2.png')).status()).toBe(200);
+    await page.close();
+  }
+  expect(seen.size).toBe(9);
+});
+
+for(const [width,height] of [[375,667],[390,844],[1280,720],[1920,1080]]) test(`历练弹窗单屏 ${width}x${height}`,async({browser})=>{
+  for(const exploration of [5,14,49]) {
+    const page=await browser.newPage({viewport:{width,height}});
+    const p=ready();p.mapProgress.currentMapNodeId='qingshilin';
+    p.mapProgress.realms.qingshilin.exploration=exploration;
+    p.mapProgress.realms.qingshilin.chain={step:0,closed:true};
+    await seed(page,p);await openMap(page);await inspectAtlasNode(page,'青石林');
+    const dialog=page.locator('.expedition-dialog');
+    const box=await dialog.evaluate(el=>({overflow:el.scrollHeight-el.clientHeight,inner:el.querySelector('.scroll-modal-page')!.scrollHeight-el.querySelector('.scroll-modal-page')!.clientHeight,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom}));
+    expect(box.overflow).toBeLessThanOrEqual(1);expect(box.inner).toBeLessThanOrEqual(1);
+    expect(box.top).toBeGreaterThanOrEqual(0);expect(box.bottom).toBeLessThanOrEqual(height);
+    for(const target of await dialog.locator('.journey-footer button,.journey-close,.journey-gate button,.journey-choice').all()) await expect(target).toBeInViewport({ratio:1});
+    for(const card of await dialog.locator('.journey-choice').all()) expect(await card.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+    await page.mouse.move(width/2,height/2);await page.mouse.wheel(0,500);
+    expect(await dialog.evaluate(el=>el.scrollTop)).toBe(0);
+    await dialog.screenshot({path:`/private/tmp/expedition-single-${width}-${exploration}.png`});
+    await page.close();
+  }
+});
+
+for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉落，回放不改变余额 ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:width===375?667:720});
+  const p=ready();p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=49;
+  await seed(page,p);await openMap(page);await inspectAtlasNode(page,'青石林');
+  await button(page,'挑战守关 Boss · 1 精力').click();
+  const report=page.locator('.battle-modal[open]');
+  await expect(report).toBeVisible();
+  await report.getByRole('button',{name:'跳过直达结算'}).click();
+  const drops=report.getByRole('region',{name:'本次掉落'});
+  await expect(drops).toBeVisible();
+  const reward=getSecretRealmConfig('qingshilin')!.bossReward;
+  await expect(drops).toContainText(`+${reward.spiritStones}`);
+  for(const item of reward.items) await expect(drops).toContainText(`×${item.quantity}`);
+  const stage=await report.locator('.xl-stage').boundingBox(), box=await drops.boundingBox();
+  if(width>=1024) expect(box!.x).toBeGreaterThan(stage!.x+stage!.width);
+  expect(await report.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+  await expect(drops).toBeInViewport({ratio:1});
+  const before=(await saved(page)).resources.spiritStone;
+  await report.screenshot({path:`/private/tmp/battle-actual-drops-${width}.png`});
+  await report.getByRole('button',{name:'关闭',exact:true}).click();
+  expect((await saved(page)).resources.spiritStone).toBe(before);
+});
+
+for (const width of [375, 1280]) test(`川国图鉴扩池：新首领预告、战报头像与存档 ${width}px`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 900 });
+  const p = ready();
+  p.mapProgress.currentMapNodeId = 'qingshilin';
+  p.mapProgress.realms.qingshilin.exploration = 49;
+  p.mapProgress.realms.qingshilin.claimedMilestones = [15, 30];
+  while (getExpeditionGuardian(p, 'qingshilin')!.leader.monsterId === 'CGM_048') p.mapProgress.actionNonce++;
+  const expected = getExpeditionGuardian(p, 'qingshilin')!.leader;
+  await seed(page, p);
+  await openMap(page);
+  await inspectAtlasNode(page, '青石林');
+  await expect(page.locator('.expedition-dialog')).toContainText(`守关 · ${expected.name}`);
+  await page.reload();
+  await navigateTo(page, '大地图');
+  await inspectAtlasNode(page, '青石林');
+  await expect(page.locator('.expedition-dialog')).toContainText(`守关 · ${expected.name}`);
+  await button(page, '挑战守关 Boss · 1 精力').click();
+  const report = page.getByRole('dialog', { name: '守关 Boss', exact: true });
+  await expect(report).toBeVisible();
+  await expect(report).toContainText(expected.name);
+  const portraits = report.locator(`img[src$="/battle/${expected.monsterId}.webp"]`);
+  await expect(portraits.first()).toBeVisible();
+  await expect.poll(() => portraits.evaluateAll(images => images.every(img =>
+    (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  await report.screenshot({ path: info.outputPath(`chuanguo-bestiary-${width}.png`) });
+  await closeBattle(page);
+  expect((await saved(page)).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
+  await page.reload();
+  expect((await saved(page)).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
 });

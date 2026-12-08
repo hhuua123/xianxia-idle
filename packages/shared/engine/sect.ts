@@ -1,3 +1,6 @@
+import { SECT_PROGRESSION } from './sectProgressionConfig';
+import { completeProgressionBounty } from './sectProgression';
+import {canViewItemGoods} from './shopVisibility';
 import { cultivationRewardMicro } from './numeric';
 import { validSectDutyState } from './sectDuty';
 import { validSectTournaments } from './sectTournament';
@@ -8,7 +11,7 @@ import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPol
  * Phase 4 必须由服务端注入当前时间/种子并校验版本，不能采信客户端同名字段。 */
 import type { PlayerState, SectId, ResourceId } from '../types/player';
 import { SECT_IDS } from '../types/player';
-import { GONGFA, getGongfa, getGongfaByBook, meetsGongfaRealm } from './gongfaConfig';
+import { GONGFA, getGongfa, getGongfaByBook } from './gongfaConfig';
 import { bindGongfaEntitlements, GONGFA_STARTERS, grantGongfa } from './gongfaMigration';
 import {
   SECTS,
@@ -154,10 +157,13 @@ export function completeSectBounty(
   spiritStones: number;
   contribution: number;
   reputation: number;
+  items?: readonly { itemId: string; quantity: number }[];
 }> {
   if (!validSectState(state.sect)) return rejectAction(state, 'invalid_sect_state');
   const cfg = state.sect.currentSectId ? getSectConfig(state.sect.currentSectId) : undefined;
   if (!cfg) return rejectAction(state, 'not_in_sect');
+  if (state.numericVersion === 3 || SECT_PROGRESSION.bounties.some((b) => b.id === bountyId))
+    return completeProgressionBounty(state, bountyId);
   const index = SECT_CONFIG.bounties.findIndex((b) => b.id === bountyId),
     bounty = SECT_CONFIG.bounties[index];
   if (!bounty || !cfg.bountyIds.includes(bountyId))
@@ -261,7 +267,7 @@ export function getSectShopOffer(
   if (!goods) return undefined;
   const hostile = state.sect.sectRelations[targetSectId] === 'hostile',
     member = state.sect.currentSectId === targetSectId && !hostile;
-  const currency = member ? 'contribution' : 'spiritStone';
+  const currency = goods.currency ?? (member ? 'contribution' : 'spiritStone');
   const numerator =
     BigInt(unitsToMicros(goods.spiritStonePrice)) *
     BigInt(hostile ? SECT_CONFIG.hostilePriceNumerator : 1);
@@ -272,11 +278,10 @@ export function getSectShopOffer(
   const priceMicro = currency === 'contribution' ? goods.contributionPrice : moneyMicro;
   if (!Number.isSafeInteger(priceMicro) || priceMicro < 0) return undefined;
   const forbidden = hostile && item.isSectCoreForbidden,
-    memberOnly = !!library && !member;
+    memberOnly = (!!library || !!goods.membersOnly) && !member;
   const rankRequired = member && (state.sect.rank === null || state.sect.rank < goods.minRank);
   const paused = isInsightPillPaused(state, itemId);
-  const gongfa = getGongfaByBook(itemId);
-  const realmRequired = !!gongfa && !meetsGongfaRealm(state.realm.realmId, gongfa.forms[0].realmGate);
+  const realmRequired = !canViewItemGoods(state,itemId);
   return {
     goods,
     currency,
@@ -441,9 +446,13 @@ export function validSectState(value: unknown): boolean {
   if (
     !Array.isArray(s.completedBountyIds) ||
     new Set(s.completedBountyIds).size !== s.completedBountyIds.length ||
-    s.completedBountyIds.some((id) => !SECT_CONFIG.bounties.some((b) => b.id === id))
+    s.completedBountyIds.some((id) => !SECT_CONFIG.bounties.some((b) => b.id === id) && !SECT_PROGRESSION.bounties.some((b) => b.id === id))
   )
     return false;
+  if (s.retreatReceipt !== undefined && (!s.retreatReceipt || !Number.isSafeInteger(s.retreatReceipt.day) ||
+    s.retreatReceipt.day !== s.retreatDay || !['foundation','jindan','yuanying'].includes(s.retreatReceipt.tier) ||
+    typeof s.retreatReceipt.gainMicro !== 'string' || !/^[1-9][0-9]*$/.test(s.retreatReceipt.gainMicro))) return false;
+  if (s.retreatDay !== undefined && (!Number.isSafeInteger(s.retreatDay) || s.retreatDay < -1 || s.retreatDay > s.dayIndex)) return false;
   if (!validSectTournaments(s.tournaments)) return false;
   if (!s.manuals || typeof s.manuals !== 'object' || Array.isArray(s.manuals)) return false;
   return Object.entries(s.manuals).every(

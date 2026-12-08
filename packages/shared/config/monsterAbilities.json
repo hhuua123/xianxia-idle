@@ -1,0 +1,1933 @@
+{
+  "version": 1,
+  "rules": {
+    "spiritCostPct": 0.1,
+    "spiritCostMin": 4,
+    "spiritCostMax": 28,
+    "shieldMaxHpPct": 0.16,
+    "healingBattleBudgetHpPct": 0.4,
+    "dotMaxHpPct": 0.04,
+    "damageReductionCap": 0.4,
+    "statCaps": {
+      "accuracy": 12,
+      "evade": 12,
+      "speed": 0.2,
+      "attack": 0.15,
+      "physicalResist": 0.25,
+      "magicResist": 0.25
+    },
+    "tiers": {
+      "normal": {
+        "power": 1,
+        "cooldown": 4,
+        "basicCoefficient": 1.15
+      },
+      "elite": {
+        "power": 1.05,
+        "cooldown": 4,
+        "basicCoefficient": 1.1
+      },
+      "boss": {
+        "power": 1.1,
+        "cooldown": 4,
+        "basicCoefficient": 0.8
+      }
+    },
+    "dreamHeavyHpPct": 0.08,
+    "dreamShieldMaxHpPct": 0.1,
+    "dreamDuration": 6,
+    "breakHealAttackCoefficient": 0.6
+  },
+  "abilities": [
+    {
+      "monsterId": "CGM_001",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_002",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_003",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.15,
+          "channel": "physical",
+          "shieldBonus": 0.65
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_004",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "guard",
+          "value": 0.3,
+          "target": "self",
+          "channel": "physical",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_005",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.2,
+          "channel": "physical",
+          "fastAccuracy": 10
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_006",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2,
+          "untilAttack": true
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_007",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_008",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.3,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_009",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_010",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "nextMagicAccuracy",
+          "value": -10,
+          "target": "enemy",
+          "charges": 1,
+          "duration": 3
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_011",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.35,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_012",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3,
+          "channel": "physical"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_013",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_014",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.1,
+          "channel": "magic"
+        },
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_015",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": 0.2,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_016",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_017",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_018",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.15,
+          "channel": "magic",
+          "critExtra": 0.25
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_019",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        },
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_020",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 0.9,
+          "channel": "physical"
+        },
+        {
+          "type": "strike",
+          "coefficient": 0.35,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_021",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.3,
+          "value": 0.12,
+          "target": "selfAndAlly",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_022",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.15,
+          "channel": "magic"
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_023",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.2,
+          "channel": "physical",
+          "condition": "targetAimDown",
+          "bonus": 0.35
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_024",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        },
+        {
+          "type": "hot",
+          "coefficient": 0.55,
+          "value": 0.025,
+          "target": "lowestAlly",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_025",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.2,
+          "channel": "physical",
+          "fastCrit": 10
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_026",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "guard",
+          "value": 0.3,
+          "target": "self",
+          "channel": "physical",
+          "duration": 3,
+          "charges": 1,
+          "reflect": 0.25
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_027",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": 0.2,
+          "target": "self",
+          "duration": 2,
+          "whileShield": true
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_028",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "cleanse",
+          "target": "lowestAlly",
+          "scope": "aim"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_029",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "nextAccuracy",
+          "value": -10,
+          "target": "enemy",
+          "charges": 1,
+          "duration": 3
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_030",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 2.35,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_031",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 0.65,
+          "channel": "magic"
+        },
+        {
+          "type": "drain",
+          "value": 0.14
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_032",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "magic"
+        },
+        {
+          "type": "dot",
+          "coefficient": 0.22,
+          "channel": "magic",
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_033",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "guard",
+          "value": 0.3,
+          "target": "self",
+          "channel": "physical",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_034",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_035",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_036",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_037",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_038",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "guard",
+          "value": 0.3,
+          "target": "lowestAlly",
+          "channel": "magic",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_039",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_040",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.1,
+          "channel": "magic"
+        },
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_041",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "hot",
+          "coefficient": 0.55,
+          "value": 0.025,
+          "target": "lowestAlly",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_042",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 2.2,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_043",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "lowestAlly",
+          "duration": 3
+        },
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": 0.2,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_044",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 2.5,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_045",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.3,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_046",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_047",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "magic"
+        },
+        {
+          "type": "stat",
+          "stat": "speed",
+          "value": 0.15,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_048",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_049",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_050",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "guard",
+          "value": 0.3,
+          "target": "lowestAlly",
+          "channel": "physical",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_051",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.35,
+          "channel": "physical",
+          "hits": 3
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_052",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_053",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "lowestAlly",
+          "duration": 3
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": 0.18,
+          "target": "lowestAlly",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_054",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 2.35,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_055",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_056",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.1,
+          "channel": "magic"
+        },
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_057",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        },
+        {
+          "type": "cleanse",
+          "target": "lowestAlly",
+          "scope": "all"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_058",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 2.7,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_059",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3,
+          "layers": 3
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_060",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "lowestAlly",
+          "duration": 3
+        },
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": 0.18,
+          "target": "lowestAlly",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_061",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_062",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "magic"
+        },
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_063",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "drain",
+          "value": 0.2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_064",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "speed",
+          "value": -0.15,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_065",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "hot",
+          "coefficient": 0.55,
+          "value": 0.025,
+          "target": "lowestAlly",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_066",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "drain",
+          "value": 0.16,
+          "restore": true
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_067",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.3,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_068",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_069",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "drain",
+          "value": 0.2,
+          "interrupt": true
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_070",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "guard",
+          "value": 0.3,
+          "target": "lowestAlly",
+          "channel": "magic",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_071",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 3,
+          "value": 0.13,
+          "target": "lowestAlly",
+          "costFactor": 2
+        }
+      ],
+      "costFactor": 2,
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_072",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "drain",
+          "value": 0.2
+        },
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_073",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": 0.2,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_074",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.35,
+          "channel": "physical"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_075",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3,
+          "channel": "physical"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_076",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.45,
+          "channel": "physical"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_077",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "block",
+          "target": "self",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "cooldown": 6,
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_078",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.1,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_079",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "hot",
+          "coefficient": 0.55,
+          "value": 0.025,
+          "target": "self",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_080",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3,
+          "reflect": 0.22
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_081",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": -7,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_082",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_083",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "lowestAlly",
+          "duration": 3,
+          "channel": "physical"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_084",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_085",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "speed",
+          "value": -0.15,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_086",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_087",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "share",
+          "value": 0.25,
+          "target": "lowestOtherAlly",
+          "charges": 1,
+          "duration": 3
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_088",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.4,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_089",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "attack",
+          "value": -0.12,
+          "target": "enemy",
+          "duration": 2
+        },
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "lowestAlly",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_090",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 2.3,
+          "channel": "physical"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_091",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 2.4,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_092",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.15,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_093",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": 0.18,
+          "target": "self",
+          "duration": 2,
+          "whileShield": true
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_094",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        },
+        {
+          "type": "cleanse",
+          "target": "lowestAlly",
+          "scope": "dotSelf"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_095",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "speed",
+          "value": 0.15,
+          "target": "self",
+          "duration": 2
+        },
+        {
+          "type": "nextEvadeDown",
+          "value": -7,
+          "target": "self",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_096",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.05,
+          "channel": "magic"
+        },
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_097",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "block",
+          "target": "self",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "cooldown": 6,
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_098",
+      "mode": "charge",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.75,
+          "channel": "magic"
+        }
+      ],
+      "prepare": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_099",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3,
+          "breakDamage": 0.35
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_100",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        },
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_101",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.35,
+          "channel": "magic",
+          "hits": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_102",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "hot",
+          "coefficient": 0.55,
+          "value": 0.025,
+          "target": "lowestAlly",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_103",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.1,
+          "channel": "magic"
+        },
+        {
+          "type": "vulnerable",
+          "value": 0.12,
+          "target": "enemy",
+          "channel": "magic",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_104",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "speed",
+          "value": 0.15,
+          "target": "self",
+          "duration": 2
+        },
+        {
+          "type": "strike",
+          "coefficient": 1.15,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_105",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.2,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_106",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "heal",
+          "coefficient": 2.0,
+          "value": 0.08,
+          "target": "lowestAlly"
+        },
+        {
+          "type": "shield",
+          "coefficient": 0.65,
+          "value": 0.07,
+          "target": "lowestAlly",
+          "duration": 3
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_107",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "nextMagicBonus",
+          "coefficient": 0.5,
+          "target": "self",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_108",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        },
+        {
+          "type": "dot",
+          "coefficient": 0.23,
+          "channel": "magic",
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_109",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        },
+        {
+          "type": "strike",
+          "coefficient": 1.3,
+          "channel": "magic"
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_110",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "self",
+          "duration": 3,
+          "layers": 2,
+          "breakHeal": 0.035
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": 0.15,
+          "target": "self",
+          "duration": 2,
+          "whileShield": true
+        },
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": 0.15,
+          "target": "self",
+          "duration": 2,
+          "whileShield": true
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_111",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.25,
+          "channel": "physical",
+          "shieldBonus": 0.85
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_112",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shield",
+          "coefficient": 1.8,
+          "value": 0.16,
+          "target": "lowestAlly",
+          "duration": 3
+        },
+        {
+          "type": "guard",
+          "value": 0.3,
+          "target": "self",
+          "channel": "physical",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_113",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2
+        },
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_114",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "accuracy",
+          "value": -8,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_115",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "strike",
+          "coefficient": 1.15,
+          "channel": "physical"
+        },
+        {
+          "type": "stat",
+          "stat": "physicalResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_116",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "drain",
+          "value": 0.2,
+          "fallback": 0.9
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_117",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "shred",
+          "coefficient": 1.0,
+          "target": "enemy"
+        },
+        {
+          "type": "stat",
+          "stat": "evade",
+          "value": 8,
+          "target": "self",
+          "duration": 2
+        }
+      ],
+      "basicChannel": "physical"
+    },
+    {
+      "monsterId": "CGM_118",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "delayedDamage",
+          "coefficient": 1.55,
+          "channel": "magic",
+          "target": "enemy",
+          "duration": 1
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_119",
+      "mode": "active",
+      "effects": [
+        {
+          "type": "stat",
+          "stat": "magicResist",
+          "value": -0.18,
+          "target": "enemy",
+          "duration": 2
+        },
+        {
+          "type": "nextMagicDrain",
+          "value": 0.14,
+          "target": "enemy",
+          "duration": 3,
+          "charges": 1
+        }
+      ],
+      "basicChannel": "magic"
+    },
+    {
+      "monsterId": "CGM_120",
+      "mode": "passive",
+      "effects": [
+        {
+          "type": "dream",
+          "value": 0.3,
+          "coefficient": 1.2,
+          "target": "self"
+        }
+      ],
+      "basicChannel": "physical"
+    }
+  ]
+}

@@ -63,7 +63,7 @@ it('部分缺失schema7与伪造进度拒绝且不覆盖原档', () => {
     writeLocalSave({ player: p, savedAtMs: now, pendingMs: 0, devNonce: 0, pills: {} }),
   ).toBeTruthy();
   expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(raw);
-  p.trials.wendingMaxFloor = 21;
+  p.trials.wendingMaxFloor = 100;
   expect(validLocalPlayer(p)).toBe(false);
 });
 it('调试器跳时与升阶、商会限购、爬塔奖励、大晋标记均即时保存且重载保留', () => {
@@ -78,12 +78,12 @@ it('调试器跳时与升阶、商会限购、爬塔奖励、大晋标记均即�
   expect(s().worldAction({ type: 'fair', itemId: quote.itemId, inheritance: quote }).ok).toBe(true);
   expect(s().worldAction({ type: 'fair', itemId: quote.itemId, inheritance: quote }).ok).toBe(false);
   expect(s().worldAction({ type: 'tower', floor: 1 }).detail?.won).toBe(true);
-  expect(s().worldAction({ type: 'towerSalary' }).ok).toBe(true);
+  expect(s().worldAction({ type: 'towerSalary' }).ok).toBe(false);
   expect(s().worldAction({ type: 'towerSalary' }).ok).toBe(false);
   p = addItem(s().player, TRIAL_CONFIG.portal.tokenItemId).nextState;
   p.realm.periodIndex = 3;
   for (const progress of Object.values(p.mapProgress.realms)) {
-    progress.exploration = 50;
+    progress.exploration = 30;
     progress.bossDefeated = true;
   }
   p.trials.wendingMaxFloor = 10;

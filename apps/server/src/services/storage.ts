@@ -36,6 +36,8 @@ export interface Storage {
   getUser(id: string): Promise<UserRecord | null>;
   getSave(id: string): Promise<SaveRecord>;
   committedActions(userId: string, version: number): Promise<ActionReceipt[]>;
+  /** Account-scoped historical enemy IDs, read once during bestiary backfill. */
+  historicalBestiaryIds(userId: string): Promise<string[]>;
   committedQiRequest(userId: string, requestId: string): Promise<{ version: number; receipts: ActionReceipt[] } | null>;
   commit(
     expectedVersion: number,

@@ -242,144 +242,180 @@
     ]
   },
   "tower": {
-    "requiredRealm": "body",
+    "requiredRealm": "foundation",
     "dailySpiritStonesPerFloor": 12,
     "milestoneEvery": 5,
     "floors": [
       {
         "floor": 1,
         "enemy": {
-          "name": "第1层守碑人",
+          "name": "守阶剑客·第1层",
           "stats": {
-            "health": 153.4,
-            "attack": 18.408,
-            "spirit": 46.02,
-            "qiRecovery": 6.136,
-            "physicalResist": 6.136,
-            "magicResist": 6.136,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 15.34
+            "health": 780.0,
+            "attack": 93.6,
+            "spirit": 104.0,
+            "qiRecovery": 8.45,
+            "physicalResist": 16.25,
+            "magicResist": 16.25,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 31.2
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_1"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 1,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 27,
           "items": []
         }
       },
       {
         "floor": 2,
         "enemy": {
-          "name": "第2层守碑人",
+          "name": "守阶剑客·第2层",
           "stats": {
-            "health": 171.1,
-            "attack": 20.532,
-            "spirit": 51.33,
-            "qiRecovery": 6.844,
-            "physicalResist": 6.844,
-            "magicResist": 6.844,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 17.11
+            "health": 786.734694,
+            "attack": 94.408163,
+            "spirit": 104.897959,
+            "qiRecovery": 8.522959,
+            "physicalResist": 16.390306,
+            "magicResist": 16.390306,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 31.469388
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_1"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 1,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 29,
           "items": []
         }
       },
       {
         "floor": 3,
         "enemy": {
-          "name": "第3层守碑人",
+          "name": "守阶剑客·第3层",
           "stats": {
-            "health": 188.8,
-            "attack": 22.656,
-            "spirit": 56.64,
-            "qiRecovery": 7.552,
-            "physicalResist": 7.552,
-            "magicResist": 7.552,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 18.88
+            "health": 799.402275,
+            "attack": 95.928273,
+            "spirit": 105.97526,
+            "qiRecovery": 8.600402,
+            "physicalResist": 16.548071,
+            "magicResist": 16.548071,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 31.774644
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_1"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 2,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 31,
           "items": []
         }
       },
       {
         "floor": 4,
         "enemy": {
-          "name": "第4层守碑人",
+          "name": "守阶剑客·第4层",
           "stats": {
-            "health": 206.5,
-            "attack": 24.78,
-            "spirit": 61.95,
-            "qiRecovery": 8.26,
-            "physicalResist": 8.26,
-            "magicResist": 8.26,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 20.65
+            "health": 806.187325,
+            "attack": 96.742479,
+            "spirit": 106.874742,
+            "qiRecovery": 8.673399,
+            "physicalResist": 16.688525,
+            "magicResist": 16.688525,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 32.044336
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_1"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 2,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 33,
           "items": []
         }
       },
       {
         "floor": 5,
         "enemy": {
-          "name": "第5层守碑人",
+          "name": "守阶剑客·第5层",
           "stats": {
-            "health": 224.2,
-            "attack": 26.904,
-            "spirit": 67.26,
-            "qiRecovery": 8.968,
-            "physicalResist": 8.968,
-            "magicResist": 8.968,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 22.42
+            "health": 819.051089,
+            "attack": 98.286131,
+            "spirit": 107.956609,
+            "qiRecovery": 8.750956,
+            "physicalResist": 16.846622,
+            "magicResist": 16.846622,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 32.350506
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_1"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 3,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 125,
@@ -389,441 +425,3489 @@
               "quantity": 1
             }
           ]
+        },
+        "dailyReward": {
+          "spiritStones": 35,
+          "items": []
         }
       },
       {
         "floor": 6,
         "enemy": {
-          "name": "第6层守碑人",
+          "name": "守阶剑客·第6层",
           "stats": {
-            "health": 260.0,
-            "attack": 31.2,
-            "spirit": 78.0,
-            "qiRecovery": 7.8,
-            "physicalResist": 11.470588,
-            "magicResist": 11.470588,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 26.0
+            "health": 832.062149,
+            "attack": 99.847458,
+            "spirit": 109.041521,
+            "qiRecovery": 8.828589,
+            "physicalResist": 17.004901,
+            "magicResist": 17.004901,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 32.657284
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_2"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 4,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 37,
           "items": []
         }
       },
       {
         "floor": 7,
         "enemy": {
-          "name": "第7层守碑人",
+          "name": "守阶剑客·第7层",
           "stats": {
-            "health": 290.0,
-            "attack": 34.8,
-            "spirit": 87.0,
-            "qiRecovery": 8.7,
-            "physicalResist": 12.794118,
-            "magicResist": 12.794118,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 29.0
+            "health": 838.949044,
+            "attack": 100.673886,
+            "spirit": 109.944047,
+            "qiRecovery": 8.901662,
+            "physicalResist": 17.145649,
+            "magicResist": 17.145649,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 32.927585
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_2"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 4,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 39,
           "items": []
         }
       },
       {
         "floor": 8,
         "enemy": {
-          "name": "第8层守碑人",
+          "name": "守阶剑客·第8层",
           "stats": {
-            "health": 320.0,
-            "attack": 38.4,
-            "spirit": 96.0,
-            "qiRecovery": 9.6,
-            "physicalResist": 14.117647,
-            "magicResist": 14.117647,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 32.0
+            "health": 852.160379,
+            "attack": 102.259245,
+            "spirit": 111.033526,
+            "qiRecovery": 8.97941,
+            "physicalResist": 17.304255,
+            "magicResist": 17.304255,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 33.235277
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_2"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 5,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 41,
           "items": []
         }
       },
       {
         "floor": 9,
         "enemy": {
-          "name": "第9层守碑人",
+          "name": "守阶剑客·第9层",
           "stats": {
-            "health": 350.0,
-            "attack": 42.0,
-            "spirit": 105.0,
-            "qiRecovery": 10.5,
-            "physicalResist": 15.441177,
-            "magicResist": 15.441177,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 35.0
+            "health": 859.098768,
+            "attack": 103.091852,
+            "spirit": 111.937574,
+            "qiRecovery": 9.052521,
+            "physicalResist": 17.445148,
+            "magicResist": 17.445148,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 33.505882
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_2"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 5,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 43,
           "items": []
         }
       },
       {
         "floor": 10,
         "enemy": {
-          "name": "第10层守碑人",
+          "name": "守阶剑客·第10层",
           "stats": {
-            "health": 380.0,
-            "attack": 45.6,
-            "spirit": 114.0,
-            "qiRecovery": 11.4,
-            "physicalResist": 16.764706,
-            "magicResist": 16.764706,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 38.0
+            "health": 872.512645,
+            "attack": 104.701517,
+            "spirit": 113.031619,
+            "qiRecovery": 9.130382,
+            "physicalResist": 17.604076,
+            "magicResist": 17.604076,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 33.814487
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_2"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 6,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 250,
           "items": [
             {
               "itemId": "refined_iron",
-              "quantity": 2
+              "quantity": 1
             }
           ]
+        },
+        "dailyReward": {
+          "spiritStones": 45,
+          "items": []
         }
       },
       {
         "floor": 11,
         "enemy": {
-          "name": "第11层守碑人",
+          "name": "守阶剑客·第11层",
           "stats": {
-            "health": 780.0,
-            "attack": 93.6,
-            "spirit": 104.0,
-            "qiRecovery": 8.45,
-            "physicalResist": 16.25,
-            "magicResist": 16.25,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 31.2
+            "health": 886.079085,
+            "attack": 106.32949,
+            "spirit": 114.128709,
+            "qiRecovery": 9.20832,
+            "physicalResist": 17.76318,
+            "magicResist": 17.76318,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 34.123701
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_3"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 7,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 47,
           "items": []
         }
       },
       {
         "floor": 12,
         "enemy": {
-          "name": "第12层守碑人",
+          "name": "听雨道人·第12层",
           "stats": {
-            "health": 870.0,
-            "attack": 104.4,
-            "spirit": 116.0,
-            "qiRecovery": 9.425,
-            "physicalResist": 18.125,
-            "magicResist": 18.125,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 34.8
+            "health": 893.121622,
+            "attack": 107.174595,
+            "spirit": 115.035801,
+            "qiRecovery": 9.281507,
+            "physicalResist": 17.904361,
+            "magicResist": 17.904361,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 34.394915
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_3"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 7,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 49,
           "items": []
         }
       },
       {
         "floor": 13,
         "enemy": {
-          "name": "第13层守碑人",
+          "name": "听雨道人·第13层",
           "stats": {
-            "health": 960.0,
-            "attack": 115.2,
-            "spirit": 128.0,
-            "qiRecovery": 10.4,
-            "physicalResist": 20.0,
-            "magicResist": 20.0,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 38.4
+            "health": 906.894817,
+            "attack": 108.827378,
+            "spirit": 116.137457,
+            "qiRecovery": 9.359559,
+            "physicalResist": 18.063782,
+            "magicResist": 18.063782,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 34.705043
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_3"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 8,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 51,
           "items": []
         }
       },
       {
         "floor": 14,
         "enemy": {
-          "name": "第14层守碑人",
+          "name": "听雨道人·第14层",
           "stats": {
-            "health": 1050.0,
-            "attack": 126.0,
-            "spirit": 140.0,
-            "qiRecovery": 11.375,
-            "physicalResist": 21.875,
-            "magicResist": 21.875,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 42.0
+            "health": 913.990011,
+            "attack": 109.678801,
+            "spirit": 117.046072,
+            "qiRecovery": 9.432785,
+            "physicalResist": 18.205106,
+            "magicResist": 18.205106,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 34.976561
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_3"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 8,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 53,
           "items": []
         }
       },
       {
         "floor": 15,
         "enemy": {
-          "name": "第15层守碑人",
+          "name": "听雨道人·第15层",
           "stats": {
-            "health": 1140.0,
-            "attack": 136.8,
-            "spirit": 152.0,
-            "qiRecovery": 12.35,
-            "physicalResist": 23.75,
-            "magicResist": 23.75,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 45.6
+            "health": 927.972294,
+            "attack": 111.356676,
+            "spirit": 118.152295,
+            "qiRecovery": 9.51095,
+            "physicalResist": 18.364839,
+            "magicResist": 18.364839,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 35.287602
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_3"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 9,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 375,
           "items": [
             {
               "itemId": "refined_iron",
-              "quantity": 3
+              "quantity": 1
             }
           ]
+        },
+        "dailyReward": {
+          "spiritStones": 55,
+          "items": []
         }
       },
       {
         "floor": 16,
         "enemy": {
-          "name": "第16层守碑人",
+          "name": "听雨道人·第16层",
           "stats": {
-            "health": 2340.0,
-            "attack": 280.8,
-            "spirit": 130.0,
-            "qiRecovery": 9.1,
-            "physicalResist": 17.978723,
-            "magicResist": 17.978723,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 36.4
+            "health": 942.112574,
+            "attack": 113.053509,
+            "spirit": 119.261562,
+            "qiRecovery": 9.589192,
+            "physicalResist": 18.524742,
+            "magicResist": 18.524742,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 35.599251
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_4"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 10,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 57,
           "items": []
         }
       },
       {
         "floor": 17,
         "enemy": {
-          "name": "第17层守碑人",
+          "name": "听雨道人·第17层",
           "stats": {
-            "health": 2610.0,
-            "attack": 313.2,
-            "spirit": 145.0,
-            "qiRecovery": 10.15,
-            "physicalResist": 20.053191,
-            "magicResist": 20.053191,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 40.6
+            "health": 949.314268,
+            "attack": 113.917712,
+            "spirit": 120.173221,
+            "qiRecovery": 9.662494,
+            "physicalResist": 18.666349,
+            "magicResist": 18.666349,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 35.871379
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_4"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 0,
+          "layer": 10,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 59,
           "items": []
         }
       },
       {
         "floor": 18,
         "enemy": {
-          "name": "第18层守碑人",
+          "name": "听雨道人·第18层",
           "stats": {
-            "health": 2880.0,
-            "attack": 345.6,
-            "spirit": 160.0,
-            "qiRecovery": 11.2,
-            "physicalResist": 22.127659,
-            "magicResist": 22.127659,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 44.8
+            "health": 1099.993357,
+            "attack": 131.999203,
+            "spirit": 124.878017,
+            "qiRecovery": 9.830624,
+            "physicalResist": 19.138877,
+            "magicResist": 19.138877,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 36.902134
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_4"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 1,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 61,
           "items": []
         }
       },
       {
         "floor": 19,
         "enemy": {
-          "name": "第19层守碑人",
+          "name": "听雨道人·第19层",
           "stats": {
-            "health": 3150.0,
-            "attack": 378.0,
-            "spirit": 175.0,
-            "qiRecovery": 12.25,
-            "physicalResist": 24.202127,
-            "magicResist": 24.202127,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 49.0
+            "health": 1108.275306,
+            "attack": 132.993037,
+            "spirit": 125.818235,
+            "qiRecovery": 9.90464,
+            "physicalResist": 19.282975,
+            "magicResist": 19.282975,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 37.179974
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_4"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 1,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 63,
           "items": []
         }
       },
       {
         "floor": 20,
         "enemy": {
-          "name": "第20层守碑人",
+          "name": "听雨道人·第20层",
           "stats": {
-            "health": 3420.0,
-            "attack": 410.4,
-            "spirit": 190.0,
-            "qiRecovery": 13.3,
-            "physicalResist": 26.276595,
-            "magicResist": 26.276595,
-            "crit": 5,
-            "accuracy": 90,
-            "critResist": 2,
-            "evade": 4,
-            "speed": 53.2
+            "health": 1126.163589,
+            "attack": 135.139631,
+            "spirit": 126.994455,
+            "qiRecovery": 9.984556,
+            "physicalResist": 19.446469,
+            "magicResist": 19.446469,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 37.505013
           },
           "activeSkillIds": [
             "cloud_strike",
             "focus"
           ],
-          "portrait": "tower_4"
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 2,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
         },
         "reward": {
           "spiritStones": 500,
           "items": [
             {
               "itemId": "refined_iron",
+              "quantity": 1
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 65,
+          "items": []
+        }
+      },
+      {
+        "floor": 21,
+        "enemy": {
+          "name": "听雨道人·第21层",
+          "stats": {
+            "health": 1144.277641,
+            "attack": 137.313317,
+            "spirit": 128.174176,
+            "qiRecovery": 10.064558,
+            "physicalResist": 19.610121,
+            "magicResist": 19.610121,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 37.830753
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 3,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 67,
+          "items": []
+        }
+      },
+      {
+        "floor": 22,
+        "enemy": {
+          "name": "听雨道人·第22层",
+          "stats": {
+            "health": 1152.702711,
+            "attack": 138.324325,
+            "spirit": 129.117894,
+            "qiRecovery": 10.138661,
+            "physicalResist": 19.754506,
+            "magicResist": 19.754506,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 38.109293
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 3,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 69,
+          "items": []
+        }
+      },
+      {
+        "floor": 23,
+        "enemy": {
+          "name": "镇岳守士·第23层",
+          "stats": {
+            "health": 1171.117579,
+            "attack": 140.53411,
+            "spirit": 130.302867,
+            "qiRecovery": 10.218796,
+            "physicalResist": 19.918456,
+            "magicResist": 19.918456,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 38.436084
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 4,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 71,
+          "items": []
+        }
+      },
+      {
+        "floor": 24,
+        "enemy": {
+          "name": "镇岳守士·第24层",
+          "stats": {
+            "health": 1179.615134,
+            "attack": 141.553816,
+            "spirit": 131.248336,
+            "qiRecovery": 10.292943,
+            "physicalResist": 20.062983,
+            "magicResist": 20.062983,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 38.714974
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 4,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 73,
+          "items": []
+        }
+      },
+      {
+        "floor": 25,
+        "enemy": {
+          "name": "镇岳守士·第25层",
+          "stats": {
+            "health": 1198.334653,
+            "attack": 143.800159,
+            "spirit": 132.43856,
+            "qiRecovery": 10.373209,
+            "physicalResist": 20.227226,
+            "magicResist": 20.227226,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 39.042814
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_1",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 5,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 625,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 2
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 75,
+          "items": []
+        }
+      },
+      {
+        "floor": 26,
+        "enemy": {
+          "name": "镇岳守士·第26层",
+          "stats": {
+            "health": 1217.288963,
+            "attack": 146.074675,
+            "spirit": 133.632285,
+            "qiRecovery": 10.453562,
+            "physicalResist": 20.391621,
+            "magicResist": 20.391621,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 39.371355
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 6,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 77,
+          "items": []
+        }
+      },
+      {
+        "floor": 27,
+        "enemy": {
+          "name": "镇岳守士·第27层",
+          "stats": {
+            "health": 1225.933365,
+            "attack": 147.112003,
+            "spirit": 134.581256,
+            "qiRecovery": 10.527797,
+            "physicalResist": 20.536429,
+            "magicResist": 20.536429,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 39.650945
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 6,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 79,
+          "items": []
+        }
+      },
+      {
+        "floor": 28,
+        "enemy": {
+          "name": "镇岳守士·第28层",
+          "stats": {
+            "health": 1245.199495,
+            "attack": 149.423939,
+            "spirit": 135.780232,
+            "qiRecovery": 10.608282,
+            "physicalResist": 20.701112,
+            "magicResist": 20.701112,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 39.980536
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 7,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 81,
+          "items": []
+        }
+      },
+      {
+        "floor": 29,
+        "enemy": {
+          "name": "镇岳守士·第29层",
+          "stats": {
+            "health": 1253.918269,
+            "attack": 150.470192,
+            "spirit": 136.730953,
+            "qiRecovery": 10.68256,
+            "physicalResist": 20.846059,
+            "magicResist": 20.846059,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 40.260476
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 7,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 83,
+          "items": []
+        }
+      },
+      {
+        "floor": 30,
+        "enemy": {
+          "name": "镇岳守士·第30层",
+          "stats": {
+            "health": 1273.50018,
+            "attack": 152.820021,
+            "spirit": 137.935181,
+            "qiRecovery": 10.763175,
+            "physicalResist": 21.011027,
+            "magicResist": 21.011027,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 40.591118
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 8,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 750,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 2
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 85,
+          "items": []
+        }
+      },
+      {
+        "floor": 31,
+        "enemy": {
+          "name": "镇岳守士·第31层",
+          "stats": {
+            "health": 1293.326221,
+            "attack": 155.199146,
+            "spirit": 139.14291,
+            "qiRecovery": 10.843879,
+            "physicalResist": 21.176141,
+            "magicResist": 21.176141,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 40.922459
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 9,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 87,
+          "items": []
+        }
+      },
+      {
+        "floor": 32,
+        "enemy": {
+          "name": "镇岳守士·第32层",
+          "stats": {
+            "health": 1302.195666,
+            "attack": 156.26348,
+            "spirit": 140.097132,
+            "qiRecovery": 10.918245,
+            "physicalResist": 21.321363,
+            "magicResist": 21.321363,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 41.203099
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 9,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 89,
+          "items": []
+        }
+      },
+      {
+        "floor": 33,
+        "enemy": {
+          "name": "镇岳守士·第33层",
+          "stats": {
+            "health": 1322.344899,
+            "attack": 158.681388,
+            "spirit": 141.310113,
+            "qiRecovery": 10.999079,
+            "physicalResist": 21.486755,
+            "magicResist": 21.486755,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 41.535492
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 1,
+          "layer": 10,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 91,
+          "items": []
+        }
+      },
+      {
+        "floor": 34,
+        "enemy": {
+          "name": "照影真人·第34层",
+          "stats": {
+            "health": 1530.984249,
+            "attack": 183.71811,
+            "spirit": 146.516165,
+            "qiRecovery": 11.179741,
+            "physicalResist": 21.945641,
+            "magicResist": 21.945641,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 42.666498
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 1,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 93,
+          "items": []
+        }
+      },
+      {
+        "floor": 35,
+        "enemy": {
+          "name": "照影真人·第35层",
+          "stats": {
+            "health": 1541.271865,
+            "attack": 184.952623,
+            "spirit": 147.500697,
+            "qiRecovery": 11.254865,
+            "physicalResist": 22.093107,
+            "magicResist": 22.093107,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 42.9532
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 1,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 875,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 2
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 95,
+          "items": []
+        }
+      },
+      {
+        "floor": 36,
+        "enemy": {
+          "name": "照影真人·第36层",
+          "stats": {
+            "health": 1566.657975,
+            "attack": 187.998957,
+            "spirit": 148.783675,
+            "qiRecovery": 11.337449,
+            "physicalResist": 22.261405,
+            "magicResist": 22.261405,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 43.299592
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 2,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 97,
+          "items": []
+        }
+      },
+      {
+        "floor": 37,
+        "enemy": {
+          "name": "照影真人·第37层",
+          "stats": {
+            "health": 1577.045701,
+            "attack": 189.245484,
+            "spirit": 149.770185,
+            "qiRecovery": 11.412622,
+            "physicalResist": 22.409009,
+            "magicResist": 22.409009,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 43.58669
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 2,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 99,
+          "items": []
+        }
+      },
+      {
+        "floor": 38,
+        "enemy": {
+          "name": "照影真人·第38层",
+          "stats": {
+            "health": 1602.881018,
+            "attack": 192.345723,
+            "spirit": 151.059099,
+            "qiRecovery": 11.495355,
+            "physicalResist": 22.577574,
+            "magicResist": 22.577574,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 43.934269
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 3,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 101,
+          "items": []
+        }
+      },
+      {
+        "floor": 39,
+        "enemy": {
+          "name": "照影真人·第39层",
+          "stats": {
+            "health": 1629.069811,
+            "attack": 195.488377,
+            "spirit": 152.351971,
+            "qiRecovery": 11.578187,
+            "physicalResist": 22.746268,
+            "magicResist": 22.746268,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 44.282639
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 4,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 103,
+          "items": []
+        }
+      },
+      {
+        "floor": 40,
+        "enemy": {
+          "name": "照影真人·第40层",
+          "stats": {
+            "health": 1639.66069,
+            "attack": 196.759282,
+            "spirit": 153.342439,
+            "qiRecovery": 11.653459,
+            "physicalResist": 22.894146,
+            "magicResist": 22.894146,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 44.570528
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 4,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 1000,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 2
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 105,
+          "items": []
+        }
+      },
+      {
+        "floor": 41,
+        "enemy": {
+          "name": "照影真人·第41层",
+          "stats": {
+            "health": 1666.310455,
+            "attack": 199.957255,
+            "spirit": 154.641248,
+            "qiRecovery": 11.736439,
+            "physicalResist": 23.063101,
+            "magicResist": 23.063101,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 44.920086
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 5,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 107,
+          "items": []
+        }
+      },
+      {
+        "floor": 42,
+        "enemy": {
+          "name": "照影真人·第42层",
+          "stats": {
+            "health": 1677.004396,
+            "attack": 201.240528,
+            "spirit": 155.633695,
+            "qiRecovery": 11.811761,
+            "physicalResist": 23.211114,
+            "magicResist": 23.211114,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 45.208371
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 5,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 109,
+          "items": []
+        }
+      },
+      {
+        "floor": 43,
+        "enemy": {
+          "name": "照影真人·第43层",
+          "stats": {
+            "health": 1704.121622,
+            "attack": 204.494595,
+            "spirit": 156.93844,
+            "qiRecovery": 11.89489,
+            "physicalResist": 23.380329,
+            "magicResist": 23.380329,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 45.559116
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 6,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 111,
+          "items": []
+        }
+      },
+      {
+        "floor": 44,
+        "enemy": {
+          "name": "照影真人·第44层",
+          "stats": {
+            "health": 1731.607809,
+            "attack": 207.792937,
+            "spirit": 158.247143,
+            "qiRecovery": 11.978117,
+            "physicalResist": 23.549666,
+            "magicResist": 23.549666,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 45.910653
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 7,
+          "intro": "月下留影，身法难测，专试来者神识。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 113,
+          "items": []
+        }
+      },
+      {
+        "floor": 45,
+        "enemy": {
+          "name": "观星散人·第45层",
+          "stats": {
+            "health": 1742.510892,
+            "attack": 209.101307,
+            "spirit": 159.243547,
+            "qiRecovery": 12.053538,
+            "physicalResist": 23.697947,
+            "magicResist": 23.697947,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 46.19973
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 7,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 1125,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 2
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 115,
+          "items": []
+        }
+      },
+      {
+        "floor": 46,
+        "enemy": {
+          "name": "观星散人·第46层",
+          "stats": {
+            "health": 1770.47675,
+            "attack": 212.45721,
+            "spirit": 160.558186,
+            "qiRecovery": 12.136914,
+            "physicalResist": 23.867538,
+            "magicResist": 23.867538,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 46.552453
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 8,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 117,
+          "items": []
+        }
+      },
+      {
+        "floor": 47,
+        "enemy": {
+          "name": "观星散人·第47层",
+          "stats": {
+            "health": 1781.485933,
+            "attack": 213.778312,
+            "spirit": 161.55657,
+            "qiRecovery": 12.212384,
+            "physicalResist": 24.015951,
+            "magicResist": 24.015951,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 46.841926
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 8,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 119,
+          "items": []
+        }
+      },
+      {
+        "floor": 48,
+        "enemy": {
+          "name": "观星散人·第48层",
+          "stats": {
+            "health": 1809.938198,
+            "attack": 217.192583,
+            "spirit": 162.877146,
+            "qiRecovery": 12.295909,
+            "physicalResist": 24.185792,
+            "magicResist": 24.185792,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 47.195837
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 9,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 121,
+          "items": []
+        }
+      },
+      {
+        "floor": 49,
+        "enemy": {
+          "name": "观星散人·第49层",
+          "stats": {
+            "health": 1838.77551,
+            "attack": 220.653061,
+            "spirit": 164.201679,
+            "qiRecovery": 12.379532,
+            "physicalResist": 24.35575,
+            "magicResist": 24.35575,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 47.55054
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 10,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 123,
+          "items": []
+        }
+      },
+      {
+        "floor": 50,
+        "enemy": {
+          "name": "观星散人·第50层",
+          "stats": {
+            "health": 1850.0,
+            "attack": 222.0,
+            "spirit": 165.20402,
+            "qiRecovery": 12.455101,
+            "physicalResist": 24.504426,
+            "magicResist": 24.504426,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 47.840804
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_2",
+          "realmId": "foundation",
+          "periodIndex": 2,
+          "layer": 10,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 1250,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 3
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 125,
+          "items": []
+        }
+      },
+      {
+        "floor": 51,
+        "enemy": {
+          "name": "观星散人·第51层",
+          "stats": {
+            "health": 3350.204082,
+            "attack": 402.02449,
+            "spirit": 186.122449,
+            "qiRecovery": 13.028571,
+            "physicalResist": 25.740338,
+            "magicResist": 25.740338,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 52.114286
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 1,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 127,
+          "items": []
+        }
+      },
+      {
+        "floor": 52,
+        "enemy": {
+          "name": "观星散人·第52层",
+          "stats": {
+            "health": 3370.408163,
+            "attack": 404.44898,
+            "spirit": 187.244898,
+            "qiRecovery": 13.107143,
+            "physicalResist": 25.895571,
+            "magicResist": 25.895571,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 52.428571
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 1,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 129,
+          "items": []
+        }
+      },
+      {
+        "floor": 53,
+        "enemy": {
+          "name": "观星散人·第53层",
+          "stats": {
+            "health": 3417.530656,
+            "attack": 410.103678,
+            "spirit": 188.638519,
+            "qiRecovery": 13.192494,
+            "physicalResist": 26.063051,
+            "magicResist": 26.063051,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 52.797092
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 2,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 131,
+          "items": []
+        }
+      },
+      {
+        "floor": 54,
+        "enemy": {
+          "name": "观星散人·第54层",
+          "stats": {
+            "health": 3465.188936,
+            "attack": 415.822673,
+            "spirit": 190.035371,
+            "qiRecovery": 13.277925,
+            "physicalResist": 26.230621,
+            "magicResist": 26.230621,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 53.166258
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 3,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 133,
+          "items": []
+        }
+      },
+      {
+        "floor": 55,
+        "enemy": {
+          "name": "观星散人·第55层",
+          "stats": {
+            "health": 3485.715096,
+            "attack": 418.285812,
+            "spirit": 191.161052,
+            "qiRecovery": 13.356577,
+            "physicalResist": 26.385998,
+            "magicResist": 26.385998,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 53.48119
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 3,
+          "intro": "以星轨推演出手先后，步步皆有章法。"
+        },
+        "reward": {
+          "spiritStones": 1375,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 3
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 135,
+          "items": []
+        }
+      },
+      {
+        "floor": 56,
+        "enemy": {
+          "name": "玄火丹师·第56层",
+          "stats": {
+            "health": 3534.077657,
+            "attack": 424.089319,
+            "spirit": 192.562752,
+            "qiRecovery": 13.44213,
+            "physicalResist": 26.553729,
+            "magicResist": 26.553729,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 53.851326
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 4,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 137,
+          "items": []
+        }
+      },
+      {
+        "floor": 57,
+        "enemy": {
+          "name": "玄火丹师·第57层",
+          "stats": {
+            "health": 3554.766776,
+            "attack": 426.572014,
+            "spirit": 193.690049,
+            "qiRecovery": 13.520823,
+            "physicalResist": 26.709179,
+            "magicResist": 26.709179,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 54.166581
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 4,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 139,
+          "items": []
+        }
+      },
+      {
+        "floor": 58,
+        "enemy": {
+          "name": "玄火丹师·第58层",
+          "stats": {
+            "health": 3603.841799,
+            "attack": 432.461016,
+            "spirit": 195.096595,
+            "qiRecovery": 13.606497,
+            "physicalResist": 26.87707,
+            "magicResist": 26.87707,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 54.537686
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 5,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 141,
+          "items": []
+        }
+      },
+      {
+        "floor": 59,
+        "enemy": {
+          "name": "玄火丹师·第59层",
+          "stats": {
+            "health": 3653.47199,
+            "attack": 438.416639,
+            "spirit": 196.506375,
+            "qiRecovery": 13.692251,
+            "physicalResist": 27.045049,
+            "magicResist": 27.045049,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 54.909438
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 6,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 143,
+          "items": []
+        }
+      },
+      {
+        "floor": 60,
+        "enemy": {
+          "name": "玄火丹师·第60层",
+          "stats": {
+            "health": 3674.490919,
+            "attack": 440.93891,
+            "spirit": 197.636903,
+            "qiRecovery": 13.771025,
+            "physicalResist": 27.200643,
+            "magicResist": 27.200643,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 55.22534
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 6,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 1500,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 3
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 145,
+          "items": []
+        }
+      },
+      {
+        "floor": 61,
+        "enemy": {
+          "name": "玄火丹师·第61层",
+          "stats": {
+            "health": 3724.848872,
+            "attack": 446.981865,
+            "spirit": 199.05153,
+            "qiRecovery": 13.856901,
+            "physicalResist": 27.368778,
+            "magicResist": 27.368778,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 55.598061
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 7,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 147,
+          "items": []
+        }
+      },
+      {
+        "floor": 62,
+        "enemy": {
+          "name": "玄火丹师·第62层",
+          "stats": {
+            "health": 3746.034672,
+            "attack": 449.524161,
+            "spirit": 200.183674,
+            "qiRecovery": 13.935715,
+            "physicalResist": 27.524443,
+            "magicResist": 27.524443,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 55.914285
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 7,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 149,
+          "items": []
+        }
+      },
+      {
+        "floor": 63,
+        "enemy": {
+          "name": "玄火丹师·第63层",
+          "stats": {
+            "health": 3797.128815,
+            "attack": 455.655458,
+            "spirit": 201.603149,
+            "qiRecovery": 14.021712,
+            "physicalResist": 27.692737,
+            "magicResist": 27.692737,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 56.287977
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 8,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 151,
+          "items": []
+        }
+      },
+      {
+        "floor": 64,
+        "enemy": {
+          "name": "玄火丹师·第64层",
+          "stats": {
+            "health": 3848.798131,
+            "attack": 461.855776,
+            "spirit": 203.025855,
+            "qiRecovery": 14.10779,
+            "physicalResist": 27.861114,
+            "magicResist": 27.861114,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 56.662314
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 9,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 153,
+          "items": []
+        }
+      },
+      {
+        "floor": 65,
+        "enemy": {
+          "name": "玄火丹师·第65层",
+          "stats": {
+            "health": 3870.321658,
+            "attack": 464.438599,
+            "spirit": 204.161231,
+            "qiRecovery": 14.186684,
+            "physicalResist": 28.016921,
+            "magicResist": 28.016921,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 56.979185
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 9,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 1625,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 3
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 155,
+          "items": []
+        }
+      },
+      {
+        "floor": 66,
+        "enemy": {
+          "name": "玄火丹师·第66层",
+          "stats": {
+            "health": 3922.742937,
+            "attack": 470.729152,
+            "spirit": 205.588785,
+            "qiRecovery": 14.272883,
+            "physicalResist": 28.185452,
+            "magicResist": 28.185452,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 57.354491
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 0,
+          "layer": 10,
+          "intro": "玄火淬过道心，守在云阶尽头，静候后来者。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 157,
+          "items": []
+        }
+      },
+      {
+        "floor": 67,
+        "enemy": {
+          "name": "守阶剑客·第67层",
+          "stats": {
+            "health": 4536.102944,
+            "attack": 544.332353,
+            "spirit": 211.918299,
+            "qiRecovery": 14.481631,
+            "physicalResist": 28.558333,
+            "magicResist": 28.558333,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 58.710191
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 1,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 159,
+          "items": []
+        }
+      },
+      {
+        "floor": 68,
+        "enemy": {
+          "name": "守阶剑客·第68层",
+          "stats": {
+            "health": 4561.05151,
+            "attack": 547.326181,
+            "spirit": 213.08385,
+            "qiRecovery": 14.56128,
+            "physicalResist": 28.715403,
+            "magicResist": 28.715403,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 59.033097
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 1,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 161,
+          "items": []
+        }
+      },
+      {
+        "floor": 69,
+        "enemy": {
+          "name": "守阶剑客·第69层",
+          "stats": {
+            "health": 4627.894974,
+            "attack": 555.347397,
+            "spirit": 214.590979,
+            "qiRecovery": 14.649468,
+            "physicalResist": 28.886169,
+            "magicResist": 28.886169,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 59.424319
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 2,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 163,
+          "items": []
+        }
+      },
+      {
+        "floor": 70,
+        "enemy": {
+          "name": "守阶剑客·第70层",
+          "stats": {
+            "health": 4653.071455,
+            "attack": 558.368575,
+            "spirit": 215.758388,
+            "qiRecovery": 14.729164,
+            "physicalResist": 29.043315,
+            "magicResist": 29.043315,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 59.747596
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 2,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 1750,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 3
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 165,
+          "items": []
+        }
+      },
+      {
+        "floor": 71,
+        "enemy": {
+          "name": "守阶剑客·第71层",
+          "stats": {
+            "health": 4720.985555,
+            "attack": 566.518267,
+            "spirit": 217.271093,
+            "qiRecovery": 14.817492,
+            "physicalResist": 29.214236,
+            "magicResist": 29.214236,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 60.139933
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 3,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 167,
+          "items": []
+        }
+      },
+      {
+        "floor": 72,
+        "enemy": {
+          "name": "守阶剑客·第72层",
+          "stats": {
+            "health": 4789.752174,
+            "attack": 574.770261,
+            "spirit": 218.787514,
+            "qiRecovery": 14.905912,
+            "physicalResist": 29.385237,
+            "magicResist": 29.385237,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 60.533013
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 4,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 169,
+          "items": []
+        }
+      },
+      {
+        "floor": 73,
+        "enemy": {
+          "name": "守阶剑客·第73层",
+          "stats": {
+            "health": 4815.390751,
+            "attack": 577.84689,
+            "spirit": 219.958639,
+            "qiRecovery": 14.9857,
+            "physicalResist": 29.54253,
+            "magicResist": 29.54253,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 60.857034
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 4,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 171,
+          "items": []
+        }
+      },
+      {
+        "floor": 74,
+        "enemy": {
+          "name": "守阶剑客·第74层",
+          "stats": {
+            "health": 4885.254017,
+            "attack": 586.230482,
+            "spirit": 221.480635,
+            "qiRecovery": 15.074261,
+            "physicalResist": 29.713683,
+            "magicResist": 29.713683,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 61.251229
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 5,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 173,
+          "items": []
+        }
+      },
+      {
+        "floor": 75,
+        "enemy": {
+          "name": "守阶剑客·第75层",
+          "stats": {
+            "health": 4911.126811,
+            "attack": 589.335217,
+            "spirit": 222.653619,
+            "qiRecovery": 15.154096,
+            "physicalResist": 29.871049,
+            "magicResist": 29.871049,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 61.575622
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_3",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 5,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 1875,
+          "items": [
+            {
+              "itemId": "refined_iron",
               "quantity": 4
             }
           ]
+        },
+        "dailyReward": {
+          "spiritStones": 175,
+          "items": []
+        }
+      },
+      {
+        "floor": 76,
+        "enemy": {
+          "name": "守阶剑客·第76层",
+          "stats": {
+            "health": 4982.101021,
+            "attack": 597.852123,
+            "spirit": 224.181189,
+            "qiRecovery": 15.242796,
+            "physicalResist": 30.042354,
+            "magicResist": 30.042354,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 61.970932
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 6,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 177,
+          "items": []
+        }
+      },
+      {
+        "floor": 77,
+        "enemy": {
+          "name": "守阶剑客·第77层",
+          "stats": {
+            "health": 5053.962126,
+            "attack": 606.475455,
+            "spirit": 225.712477,
+            "qiRecovery": 15.331587,
+            "physicalResist": 30.213736,
+            "magicResist": 30.213736,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 62.366985
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 7,
+          "intro": "执剑守住第一线云阶，剑势平直，重在根基。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 179,
+          "items": []
+        }
+      },
+      {
+        "floor": 78,
+        "enemy": {
+          "name": "听雨道人·第78层",
+          "stats": {
+            "health": 5080.309796,
+            "attack": 609.637175,
+            "spirit": 226.889177,
+            "qiRecovery": 15.411515,
+            "physicalResist": 30.371248,
+            "magicResist": 30.371248,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 62.692121
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 7,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 181,
+          "items": []
+        }
+      },
+      {
+        "floor": 79,
+        "enemy": {
+          "name": "听雨道人·第79层",
+          "stats": {
+            "health": 5153.308773,
+            "attack": 618.397052,
+            "spirit": 228.426038,
+            "qiRecovery": 15.500447,
+            "physicalResist": 30.542779,
+            "magicResist": 30.542779,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 63.089289
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 8,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 183,
+          "items": []
+        }
+      },
+      {
+        "floor": 80,
+        "enemy": {
+          "name": "听雨道人·第80层",
+          "stats": {
+            "health": 5179.897139,
+            "attack": 621.587656,
+            "spirit": 229.604596,
+            "qiRecovery": 15.580421,
+            "physicalResist": 30.700363,
+            "magicResist": 30.700363,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 63.414797
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 8,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 2000,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 4
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 185,
+          "items": []
+        }
+      },
+      {
+        "floor": 81,
+        "enemy": {
+          "name": "听雨道人·第81层",
+          "stats": {
+            "health": 5254.048779,
+            "attack": 630.485853,
+            "spirit": 231.147033,
+            "qiRecovery": 15.669492,
+            "physicalResist": 30.872042,
+            "magicResist": 30.872042,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 63.81308
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 9,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 187,
+          "items": []
+        }
+      },
+      {
+        "floor": 82,
+        "enemy": {
+          "name": "听雨道人·第82层",
+          "stats": {
+            "health": 5329.122938,
+            "attack": 639.494753,
+            "spirit": 232.693186,
+            "qiRecovery": 15.758656,
+            "physicalResist": 31.043796,
+            "magicResist": 31.043796,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 64.212106
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 10,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 189,
+          "items": []
+        }
+      },
+      {
+        "floor": 83,
+        "enemy": {
+          "name": "听雨道人·第83层",
+          "stats": {
+            "health": 5356.199314,
+            "attack": 642.743918,
+            "spirit": 233.875461,
+            "qiRecovery": 15.838723,
+            "physicalResist": 31.201524,
+            "magicResist": 31.201524,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 64.538357
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 1,
+          "layer": 10,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 191,
+          "items": []
+        }
+      },
+      {
+        "floor": 84,
+        "enemy": {
+          "name": "听雨道人·第84层",
+          "stats": {
+            "health": 6190.767041,
+            "attack": 742.892045,
+            "spirit": 240.735759,
+            "qiRecovery": 16.060741,
+            "physicalResist": 31.569701,
+            "magicResist": 31.569701,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 66.000213
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 1,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 193,
+          "items": []
+        }
+      },
+      {
+        "floor": 85,
+        "enemy": {
+          "name": "听雨道人·第85层",
+          "stats": {
+            "health": 6221.904873,
+            "attack": 746.628584,
+            "spirit": 241.946593,
+            "qiRecovery": 16.141522,
+            "physicalResist": 31.728488,
+            "magicResist": 31.728488,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 66.332176
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 1,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 2125,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 4
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 195,
+          "items": []
+        }
+      },
+      {
+        "floor": 86,
+        "enemy": {
+          "name": "听雨道人·第86层",
+          "stats": {
+            "health": 6317.656013,
+            "attack": 758.118722,
+            "spirit": 243.57927,
+            "qiRecovery": 16.232849,
+            "physicalResist": 31.902306,
+            "magicResist": 31.902306,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 66.748507
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 2,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 197,
+          "items": []
+        }
+      },
+      {
+        "floor": 87,
+        "enemy": {
+          "name": "听雨道人·第87层",
+          "stats": {
+            "health": 6414.721633,
+            "attack": 769.766596,
+            "spirit": 245.21615,
+            "qiRecovery": 16.324282,
+            "physicalResist": 32.076194,
+            "magicResist": 32.076194,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 67.165679
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 3,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 199,
+          "items": []
+        }
+      },
+      {
+        "floor": 88,
+        "enemy": {
+          "name": "听雨道人·第88层",
+          "stats": {
+            "health": 6446.506289,
+            "attack": 773.580754,
+            "spirit": 246.431184,
+            "qiRecovery": 16.405168,
+            "physicalResist": 32.235131,
+            "magicResist": 32.235131,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 67.498482
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 3,
+          "intro": "以雨声辨敌，静候登塔者露出破绽。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 201,
+          "items": []
+        }
+      },
+      {
+        "floor": 89,
+        "enemy": {
+          "name": "镇岳守士·第89层",
+          "stats": {
+            "health": 6545.231767,
+            "attack": 785.427812,
+            "spirit": 248.074365,
+            "qiRecovery": 16.496757,
+            "physicalResist": 32.409162,
+            "magicResist": 32.409162,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 67.916914
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 4,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 203,
+          "items": []
+        }
+      },
+      {
+        "floor": 90,
+        "enemy": {
+          "name": "镇岳守士·第90层",
+          "stats": {
+            "health": 6577.344857,
+            "attack": 789.281382,
+            "spirit": 249.2915,
+            "qiRecovery": 16.577696,
+            "physicalResist": 32.568173,
+            "magicResist": 32.568173,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 68.250137
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 4,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 2250,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 4
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 205,
+          "items": []
+        }
+      },
+      {
+        "floor": 91,
+        "enemy": {
+          "name": "镇岳守士·第91层",
+          "stats": {
+            "health": 6677.754131,
+            "attack": 801.330496,
+            "spirit": 250.940983,
+            "qiRecovery": 16.669443,
+            "physicalResist": 32.742346,
+            "magicResist": 32.742346,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 68.669829
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 5,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 207,
+          "items": []
+        }
+      },
+      {
+        "floor": 92,
+        "enemy": {
+          "name": "镇岳守士·第92层",
+          "stats": {
+            "health": 6779.536199,
+            "attack": 813.544343,
+            "spirit": 252.594666,
+            "qiRecovery": 16.761296,
+            "physicalResist": 32.916587,
+            "magicResist": 32.916587,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 69.090362
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 6,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 209,
+          "items": []
+        }
+      },
+      {
+        "floor": 93,
+        "enemy": {
+          "name": "镇岳守士·第93层",
+          "stats": {
+            "health": 6812.316374,
+            "attack": 817.477964,
+            "spirit": 253.816003,
+            "qiRecovery": 16.842339,
+            "physicalResist": 33.075744,
+            "magicResist": 33.075744,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 69.424425
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 6,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 211,
+          "items": []
+        }
+      },
+      {
+        "floor": 94,
+        "enemy": {
+          "name": "镇岳守士·第94层",
+          "stats": {
+            "health": 6915.827609,
+            "attack": 829.899313,
+            "spirit": 255.475988,
+            "qiRecovery": 16.934349,
+            "physicalResist": 33.250125,
+            "magicResist": 33.250125,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 69.846219
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 7,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 213,
+          "items": []
+        }
+      },
+      {
+        "floor": 95,
+        "enemy": {
+          "name": "镇岳守士·第95层",
+          "stats": {
+            "health": 6948.946504,
+            "attack": 833.873581,
+            "spirit": 256.699426,
+            "qiRecovery": 17.015445,
+            "physicalResist": 33.409355,
+            "magicResist": 33.409355,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 70.180702
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 7,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 2375,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 4
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 215,
+          "items": []
+        }
+      },
+      {
+        "floor": 96,
+        "enemy": {
+          "name": "镇岳守士·第96层",
+          "stats": {
+            "health": 7054.211771,
+            "attack": 846.505412,
+            "spirit": 258.365714,
+            "qiRecovery": 17.107612,
+            "physicalResist": 33.583875,
+            "magicResist": 33.583875,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 70.603755
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 8,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 217,
+          "items": []
+        }
+      },
+      {
+        "floor": 97,
+        "enemy": {
+          "name": "镇岳守士·第97层",
+          "stats": {
+            "health": 7160.910513,
+            "attack": 859.309262,
+            "spirit": 260.036203,
+            "qiRecovery": 17.199884,
+            "physicalResist": 33.758461,
+            "magicResist": 33.758461,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 71.027649
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 9,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 219,
+          "items": []
+        }
+      },
+      {
+        "floor": 98,
+        "enemy": {
+          "name": "镇岳守士·第98层",
+          "stats": {
+            "health": 7194.717387,
+            "attack": 863.366086,
+            "spirit": 261.263841,
+            "qiRecovery": 17.281085,
+            "physicalResist": 33.917835,
+            "magicResist": 33.917835,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 71.362972
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 9,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 0,
+          "items": []
+        },
+        "dailyReward": {
+          "spiritStones": 221,
+          "items": []
+        }
+      },
+      {
+        "floor": 99,
+        "enemy": {
+          "name": "镇岳守士·第99层",
+          "stats": {
+            "health": 7303.217315,
+            "attack": 876.386078,
+            "spirit": 262.940632,
+            "qiRecovery": 17.373516,
+            "physicalResist": 34.092557,
+            "magicResist": 34.092557,
+            "crit": 5.0,
+            "accuracy": 90.0,
+            "critResist": 2.0,
+            "evade": 4.0,
+            "speed": 71.788127
+          },
+          "activeSkillIds": [
+            "cloud_strike",
+            "focus"
+          ],
+          "portrait": "tower_4",
+          "realmId": "jindan",
+          "periodIndex": 2,
+          "layer": 10,
+          "intro": "山岳之势凝入护体真罡，稳守此层石阶。"
+        },
+        "reward": {
+          "spiritStones": 2475,
+          "items": [
+            {
+              "itemId": "refined_iron",
+              "quantity": 4
+            }
+          ]
+        },
+        "dailyReward": {
+          "spiritStones": 223,
+          "items": []
         }
       }
     ]

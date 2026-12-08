@@ -77,8 +77,8 @@ describe('万宝商盟', () => {
     expect(bought.nextState.inventory).toMatchObject([
       { itemId: good.itemId, quantity: 1 },
     ]);
-    const first = COMMERCE_CONFIG.floors[0].goods[0];
-    expect(buyCommerceItem(state, 'foundation', first.itemId)).toMatchObject({
+    const first = COMMERCE_CONFIG.floors[1].goods[0];
+    expect(buyCommerceItem(state, 'jindan', first.itemId)).toMatchObject({
       ok: false,
       reason: 'commerce_floor_locked',
     });
@@ -116,8 +116,8 @@ describe('万宝商盟', () => {
     });
     expect(validCommerceState(second.nextState.commerce)).toBe(true);
     expect(
-      buyCommerceItem(ready, 'foundation', COMMERCE_CONFIG.floors[0].goods[0].itemId).ok,
-    ).toBe(true);
+      buyCommerceItem(ready, 'foundation', 'commerce_foundation_weapon').ok,
+    ).toBe(false);
     expect(
       buyCommerceItem(ready, 'jindan', COMMERCE_CONFIG.floors[1].goods[0].itemId).reason,
     ).toBe('commerce_floor_locked');
@@ -151,7 +151,7 @@ describe('万宝商盟', () => {
     expect(COMMERCE_CONFIG.floors[3].goods).toHaveLength(0);
   });
 
-  it('四档货架配齐六部位，旧档补空白进度，伪造楼层组合不通过校验', () => {
+  it('在售货架配齐六部位，筑基装备转宗门贡献，旧档补空白进度，伪造楼层组合不通过校验', () => {
     const state = funded();
     Reflect.deleteProperty(state, 'commerce');
     expect(migrateCommerceState(state).commerce).toEqual({
@@ -169,14 +169,12 @@ describe('万宝商盟', () => {
     expect(
       validCommerceState({ unlockedFloor: 0, bribedGate: true, defeatedGolems: [] }),
     ).toBe(false);
-    const shelves = [COMMERCE_CONFIG.locations[0], ...COMMERCE_CONFIG.floors.slice(0, 3)];
+    const shelves = [COMMERCE_CONFIG.locations[0], ...COMMERCE_CONFIG.floors.slice(1, 3)];
     for (const shelf of shelves) {
       const gear = shelf.goods.flatMap((good) => getGearConfig(good.itemId) ?? []);
       expect(gear.map((entry) => entry.slot)).toEqual(EQUIPMENT_SLOT_IDS);
       for (const entry of gear)
-        expect(getItemConfig(entry.itemId)?.icon).toBe(
-          `/assets/icons/gear_${entry.slot}.png`,
-        );
+        expect(getItemConfig(entry.itemId)?.icon).toBe(entry.itemId.startsWith('commerce_qi_') ? `/assets/icons/items/${entry.itemId}.png` : `/assets/icons/gear_${entry.slot}.png`);
     }
     const untrusted = structuredClone(file);
     untrusted.locations[0].goods[0].price = 0.5;

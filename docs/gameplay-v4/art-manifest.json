@@ -1,0 +1,75 @@
+{
+  "style": "宣纸、玄墨、青玉、古金；无文字美术资产",
+  "assets": [
+    {
+      "id": "towerArt",
+      "path": "apps/web/public/assets/sect-v3/wending-ascent-v4.webp",
+      "bytes": 106428,
+      "source": "ImageGen",
+      "transparent": false
+    },
+    {
+      "id": "tower_token",
+      "path": "apps/web/public/assets/icons/progression/tower_token.png",
+      "bytes": 12409,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "map_token",
+      "path": "apps/web/public/assets/icons/progression/map_token.png",
+      "bytes": 24375,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "refine_stone",
+      "path": "apps/web/public/assets/icons/progression/refine_stone.png",
+      "bytes": 17761,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "forge_weapon_core",
+      "path": "apps/web/public/assets/icons/progression/forge_weapon_core.png",
+      "bytes": 9166,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "forge_armor_core",
+      "path": "apps/web/public/assets/icons/progression/forge_armor_core.png",
+      "bytes": 25417,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "forge_helm_core",
+      "path": "apps/web/public/assets/icons/progression/forge_helm_core.png",
+      "bytes": 11124,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "forge_ring_core",
+      "path": "apps/web/public/assets/icons/progression/forge_ring_core.png",
+      "bytes": 6209,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "forge_boots_core",
+      "path": "apps/web/public/assets/icons/progression/forge_boots_core.png",
+      "bytes": 8282,
+      "source": "ImageGen",
+      "transparent": true
+    },
+    {
+      "id": "forge_necklace_core",
+      "path": "apps/web/public/assets/icons/progression/forge_necklace_core.png",
+      "bytes": 13630,
+      "source": "ImageGen",
+      "transparent": true
+    }
+  ]
+}

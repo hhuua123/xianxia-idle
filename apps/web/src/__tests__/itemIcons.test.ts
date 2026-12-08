@@ -10,9 +10,9 @@ it('每件物品的图标文件都真实存在，不会显示裂图', () => {
   expect(missing).toEqual([]);
 });
 
-it('妖兽掉落的 48 件物品各有独立图标位，透明 PNG 且不超过 30KB', () => {
-  const owned = ITEMS.filter((i) => i.icon.startsWith('/assets/icons/items/'));
-  expect(owned).toHaveLength(48);
+it('副本掉落与宗门新增物品各有独立图标位，透明 PNG 且不超过 30KB', () => {
+  const owned = ITEMS.filter((i) => i.icon.startsWith('/assets/icons/items/') && !i.id.startsWith('alchemy_'));
+  expect(owned.length).toBeGreaterThanOrEqual(64);
   for (const i of owned) {
     expect(i.icon).toBe(`/assets/icons/items/${i.id}.png`);
     const file = pub + i.icon;

@@ -1,3 +1,8 @@
+import { validDailySupplies } from './progressionSupplies';
+import { validForging } from './forging';
+import { validAlchemy, normalizeAlchemy } from './alchemy';
+import { validBestiaryProgress } from './bestiaryProgress';
+import { backfillBestiaryHistory } from './bestiaryHistory';
 import tribulationRates from '../config/tribulationRates.json';
 import { normalizePets, validPetSave } from './petState';
 import { purgeRetiredItems } from './retiredItems';
@@ -15,7 +20,7 @@ import { validEventState } from './eventState';
 import { getGongfa } from './gongfaConfig';
 import { validLegacyGongfaSnapshot } from './gongfaMigration';
 import { validMapState } from './mapState';
-import { hasLegacyRealmSet, migrateMapProgress } from './mapMigration';
+import { hasLegacyRealmSet, migrateMapProgress, migrateExpeditionProgress } from './mapMigration';
 import { migrateNumericState, validNumericState, validSavedResources } from './numeric';
 import { validLoadoutState } from './skill';
 import { getLegacySkillConfig, SKILL_CONFIG } from './skillConfig';
@@ -55,13 +60,13 @@ function validSavedCultivation(state: PlayerState) {
 /** Validate a complete snapshot as stored, without filling in any defaults. */
 export function validPlayerSaveState(state: PlayerState): boolean {
   try {
-    if (!validPetSave(state)) return false;
+    if (!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
     if (state.tribulation !== undefined && (!record(state.tribulation) || state.numericVersion !== 3 ||
         state.tribulation.version !== 1 || !integer(state.tribulation.weaknessRemainingMs) ||
         state.tribulation.weaknessRemainingMs > tribulationRates.weaknessMs)) return false;
     const { lifespan, injury, spiritRoots, encounter, cultivationBuff } = state;
     if (
-      !validSavedResources(state.resources) ||
+      !validSavedResources(state.resources) || !validAlchemy(state) || !validForging(state) || !validDailySupplies(state) ||
       !validSavedCultivation(state) ||
       !validQiEconomyState(state) ||
       !validIdentityState(state) ||
@@ -112,18 +117,18 @@ export function validPlayerSaveState(state: PlayerState): boolean {
 const identityKeys = ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'];
 const roundKeys = ['cultivationRoundProgressSec', 'cultivationRoundWork'];
 const eraKeys = new Set([...identityKeys, ...roundKeys, 'numericVersion', 'commerce',
-  'skillSystemVersion', 'migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance', 'pets', 'petSystemVersion']);
+  'skillSystemVersion', 'migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance', 'pets', 'petSystemVersion', 'bestiary']);
 const sample = createInitialPlayerState();
 const requiredRoot = Object.keys(sample).filter((key) => !eraKeys.has(key));
 const requiredGroups = [
   ...(['realm', 'lifespan', 'injury', 'spiritRoots', 'skills', 'equipmentSlots', 'encounter',
     'fairPurchases', 'trials', 'natalArtifact', 'companions', 'stamina',
     'caveServants', 'caveFacilityLevels'] as const).map((key) => ({
-      key, fields: Object.keys(sample[key]),
+      key, fields: Object.keys(sample[key]).filter(field=>key!=='trials'||!['wendingDailyFloor','wendingDayKey','wendingSweepDay'].includes(field)),
     })),
-  { key: 'sect' as const, fields: Object.keys(sample.sect).filter((key) => key !== 'activeDuty' && key !== 'dutyHistory') },
+  { key: 'sect' as const, fields: Object.keys(sample.sect).filter((key) => !['activeDuty', 'dutyHistory', 'retreatDay'].includes(key)) },
   { key: 'mapProgress' as const, fields: Object.keys(sample.mapProgress).filter(
-    (key) => !['currentMapNodeId', 'dailyRunsByRealm', 'visitedRealmIds'].includes(key)) },
+    (key) => !['currentMapNodeId', 'dailyRunsByRealm', 'visitedRealmIds', 'expeditionRulesVersion'].includes(key)) },
 ];
 
 function hasWholeGroup(value: object, keys: readonly string[]) {
@@ -189,7 +194,7 @@ function cloudSaveEra(raw: PlayerState) {
 
 export function prepareCloudPlayerSave(input: PlayerState) {
   // 先清掉已下架物品，否则老存档会因"未知物品"在校验时被判为损坏。
-  const raw = purgeRetiredItems(input);
+  const raw = migrateExpeditionProgress(purgeRetiredItems(input));
   const era = cloudSaveEra(raw);
   let prepared = raw;
   if (!era.atlasLedger) prepared = migrateMapProgress(prepared);
@@ -198,7 +203,7 @@ export function prepareCloudPlayerSave(input: PlayerState) {
   if (!era.identity) prepared = { ...prepared, ...lobbyIdentityDefaults(prepared) };
   const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : raw;
   if (!validPlayerSaveState(state)) throw new Error('Invalid saved player');
-  const migrated=normalizePets(migrateCaveArrayBalance(state));
+  const migrated=backfillBestiaryHistory(normalizeAlchemy(normalizePets(migrateCaveArrayBalance(state))));
   if (!validPlayerSaveState(migrated)) throw new Error('Invalid migrated player');
   return { state: migrated, originalDenomination: prepared };
 }

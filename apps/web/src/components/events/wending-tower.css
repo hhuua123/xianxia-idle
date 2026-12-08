@@ -1,0 +1,25 @@
+.wending-tower{background:var(--bg-canvas);color:var(--text-primary)}
+.wending-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,400px);flex:1;min-height:0}
+.wending-ascent{position:relative;isolation:isolate;overflow:hidden;min-height:600px;background:#ede5d5}
+.wending-landscape{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 56%;inset:0;z-index:-1}
+.wending-progress{position:absolute;left:24px;top:20px;padding:10px 16px;background:#f5f2ebeb;color:#293e34;border:1px solid #ac946966}
+.wending-progress p{margin:4px 0;font-size:13px}.wending-progress strong{font:600 24px 'Songti SC',serif;padding-inline:6px}
+.wending-chapters{position:absolute;right:20px;top:24px;display:flex;flex-direction:column;gap:7px;color:#293e34;font-size:13px}
+.wending-chapters select{min-height:44px;padding:8px;background:#f5f2eb;color:#293e34;border:1px solid #ac9469;font:inherit;cursor:pointer}
+.wending-steps{position:absolute;inset:70px 0 35px}
+.wending-steps button{position:absolute;display:flex;align-items:center;gap:9px;min-width:114px;min-height:48px;padding:6px 13px;transform:translateX(-50%);background:#f5f2ebf5;color:#344b42;border:1px solid #9b8969;border-radius:4px;box-shadow:0 3px 10px #39321d26;cursor:pointer;transition:background .2s,transform .2s}
+.wending-steps strong{font:600 25px 'Songti SC',serif;min-width:28px;font-variant-numeric:tabular-nums}.wending-steps span{font-size:12px;white-space:nowrap}
+.wending-steps [data-cleared=true]{background:#d8e7d9;color:#244f40}.wending-steps [data-next=true]{border:2px solid #aa8032}
+.wending-steps [aria-pressed=true]{background:#365f50;color:#fff7e5;border-color:#b6924f;transform:translateX(-50%) scale(1.05)}
+.wending-scene-note{position:absolute;bottom:12px;left:20px;margin:0;background:#f5f2ebde;padding:6px 12px;color:#344b42;font-size:12px}
+.wending-desk{padding:24px 28px;overflow:auto;min-height:0;background:var(--bg-card);border-left:1px solid var(--border-subtle)}
+.wending-entry{font-size:13px;color:var(--text-secondary);margin:0 0 24px}.wending-guardian{display:flex;align-items:center;gap:12px}.wending-guardian img{width:112px;height:136px;object-fit:contain}.wending-guardian h2{font:500 16px 'Songti SC',serif;margin:0 0 12px}.wending-guardian h3{font:600 28px 'Songti SC',serif;margin:0 0 12px}.wending-guardian p{font-size:13px;line-height:1.8}
+.wending-lore{font:16px/1.9 'Songti SC',serif;margin:18px 0 24px}.wending-rewards{padding:16px 0;margin-bottom:20px;border-block:1px solid var(--border-subtle)}
+.wending-rewards h3,.wending-sweep h3{font:600 20px 'Songti SC',serif;margin:0 0 12px}.wending-rewards p,.wending-sweep p{font-size:14px;line-height:1.7;margin:8px 0}
+.wending-desk>.seal-button{width:100%;min-height:46px}.wending-note,.wending-sweep>small{font-size:12px;line-height:1.8;color:var(--text-secondary);display:block;margin-top:12px}
+.wending-sweep{margin-top:28px;padding-top:22px;border-top:1px solid var(--border-subtle)}.wending-token{display:flex;align-items:center;gap:12px}.wending-token img{width:52px;height:60px;object-fit:contain}.wending-token strong{font-variant-numeric:tabular-nums;font-size:20px;margin-left:8px}.wending-token small{display:block;font-size:12px;color:var(--text-secondary)}
+.wending-tower button:focus-visible,.wending-tower select:focus-visible{outline:2px solid var(--accent-jade);outline-offset:3px}
+.dark .wending-ascent{background:#182b25}.dark .wending-landscape{filter:brightness(.62) saturate(.7)}
+@media(min-width:1500px){.wending-layout{grid-template-columns:minmax(0,1fr) 440px}.wending-ascent{min-height:680px}.wending-desk{padding:32px}}
+@media(max-width:700px){.wending-tower{overflow:auto}.wending-layout{display:flex;flex-direction:column;flex:none}.wending-ascent{min-height:630px}.wending-progress{left:12px;top:16px;padding:6px 10px}.wending-chapters{right:12px;top:20px}.wending-chapters label{display:none}.wending-steps{inset:65px 0 30px}.wending-steps button{min-width:106px;min-height:44px;padding:5px 10px}.wending-desk{padding:24px 20px;overflow:visible;border-left:0}.wending-guardian img{width:90px;height:110px}.wending-guardian h3{font-size:26px}.wending-tower .trial-sanctuary-top>span{width:100%;padding-left:4px}.wending-entry{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.wending-steps button{transition:none}}

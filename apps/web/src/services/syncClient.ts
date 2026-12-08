@@ -1,3 +1,5 @@
+import {isDailyProgressionAction} from '@xianxia/shared';
+import { ALCHEMY, FORGING, validForging } from '@xianxia/shared';
 import { matchPetReceipt, type PetActionOutcome, type UnconfirmedPetAction } from './petActions';
 import type { PetAction } from '@xianxia/shared';
 import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
@@ -9,6 +11,7 @@ import {
   SKILL_SYSTEM_VERSION,
   validLoadoutState,
   validPetSave,
+  validBestiaryProgress, backfillBestiaryHistory,
   purgeRetiredItems,
   CULTIVATION_NUMERIC_VERSION,
   CULTIVATION_RULES_VERSION,
@@ -42,6 +45,7 @@ export interface Session {
   qiRequestId?: string;
   /** A sent pet action is unresolved. Null means no version was observed. */
   petReceiptVersion?: number | null;
+  alchemySent?: boolean;
   qiSpiritConfirmation?: {requestId: string; quote: string; expectation: SpiritExpectation};
   qiQuoteRefreshNeeded?: boolean;
   state: PlayerState | null;
@@ -137,8 +141,8 @@ const UPDATE_MESSAGE = '需要更新客户端后才能继续修行';
 
 function decodeSyncState(state: PlayerState) {
   const numeric = migrateNumericState(purgeRetiredItems(state));
-  if (!validNumericState(numeric) || !validQiEconomyState(numeric) || !validPetSave(numeric)) throw new Error('存档数值格式不受支持，原记录已保留');
-  return migrateCommerceState(migrateSectDuty(migrateMapProgress(numeric)));
+  if (!validNumericState(numeric) || !validQiEconomyState(numeric) || !validPetSave(numeric) || !validBestiaryProgress(numeric.bestiary) || !validForging(numeric)) throw new Error('存档数值格式不受支持，原记录已保留');
+  return backfillBestiaryHistory(migrateCommerceState(migrateSectDuty(migrateMapProgress(numeric))));
 }
 export class SyncClient {
   private session: Session | null = null;
@@ -305,9 +309,9 @@ export class SyncClient {
       receipt.stamp === queueStamp(session));
     if (unverified) this.quarantine(session, attemptedActions);
     const {version, state, pendingActions, pendingQueueId, lastOrdinaryCommit,
-      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion} = current;
+      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion, alchemySent} = current;
     Object.assign(session, {version, state, pendingActions, pendingQueueId, lastOrdinaryCommit,
-      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion});
+      qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion, alchemySent});
     return unverified ? 'review' : 'updated';
   }
   private persistSyncResult(next: Session, baseVersion: number, sentStamp: string, recoveredPrefix = false) {
@@ -442,6 +446,7 @@ export class SyncClient {
         s.pendingActions.length > 100 ||
         (s.pendingQueueId !== undefined && !qiRequestIdSchema.safeParse(s.pendingQueueId).success) ||
         (s.qiRequestId !== undefined && !qiRequestIdSchema.safeParse(s.qiRequestId).success) ||
+        (s.alchemySent !== undefined && (s.alchemySent !== true || !s.pendingActions.some(a=>a.kind==='growth'&&['alchemy','forging'].includes(a.command.type)))) ||
         (s.petReceiptVersion !== undefined && (
           (s.petReceiptVersion !== null && (!Number.isSafeInteger(s.petReceiptVersion) || s.petReceiptVersion <= s.version)) ||
           !s.pendingActions.some(action => action.kind === 'pet'))) ||
@@ -463,6 +468,9 @@ export class SyncClient {
       }
       if (this.hasLegacyRules(s) || s.clientQiEconomyRulesVersion === undefined) s.needsUpdate = false;
       this.session = s;
+      // Restore the pre-transaction authoritative character so the player can
+      // reach the same Dan Hall while the original receipt is still missing.
+      if (s.alchemySent && s.state && !this.hasLegacyRules(s)) this.ports?.apply(decodeSyncState(s.state));
       this.notify({
         needsReauth: !!s.needsReauth,
         message: s.needsUpdate ? UPDATE_MESSAGE : s.needsReauth ? '登录已失效，队列已保留，请重新登录'
@@ -523,6 +531,7 @@ export class SyncClient {
         lastOrdinaryCommit: sameAccount?.lastOrdinaryCommit,
         qiRequestId: sameAccount?.qiRequestId,
         petReceiptVersion: sameAccount?.petReceiptVersion,
+        alchemySent: sameAccount?.alchemySent,
         qiSpiritConfirmation: sameAccount?.qiSpiritConfirmation,
         qiQuoteRefreshNeeded: sameAccount?.qiQuoteRefreshNeeded,
         clientQiEconomyRulesVersion: sameAccount?.clientQiEconomyRulesVersion,
@@ -669,7 +678,7 @@ export class SyncClient {
     const previousQueueId = this.session.pendingQueueId;
     const previousConfirmation = this.session.qiSpiritConfirmation;
     this.session.pendingQueueId = requestId();
-    if (quoted || actions.some(action => action.kind === 'pet')) {
+    if (quoted || actions.some(isDailyProgressionAction) || actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging','usePill'].includes(action.command.type)) || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty'].includes(action.command.type)))) {
       const id = this.session.pendingQueueId;
       this.session.qiRequestId = id;
       this.session.qiSpiritConfirmation = spiritExpectation && quoted && 'quote' in quoted && quoted.quote
@@ -776,6 +785,16 @@ export class SyncClient {
         const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
           ? { ids: new Set(feed.command.instanceIds), iron: feed.command.iron }
           : null;
+        const alchemyIndex=sent.findIndex(a=>a.kind==='growth'&&['alchemy','forging'].includes(a.command.type));
+        const alchemyAction=sent[alchemyIndex];
+        const previouslySentAlchemy=session.alchemySent===true;
+        if(alchemyAction && !previouslySentAlchemy) {
+          const current=this.sharedSession(session);
+          if(!current || current.version!==baseVersion || queueStamp(current)!==sentStamp)
+            throw new Error('丹器原请求已在另一窗口变化，请核对后重试');
+          this.storage.setItem(SESSION_KEY,JSON.stringify({...session,alchemySent:true}));
+          session.alchemySent=true;
+        }
         const petIndex = sent.findIndex(action => action.kind === 'pet');
         const petAction = sent[petIndex];
         if (petAction && session.petReceiptVersion === undefined) {
@@ -917,6 +936,33 @@ export class SyncClient {
             (session.state?.numericVersion === 3 && data.state.numericVersion !== 3)) {
           this.holdForUpdate();
           return;
+        }
+        const forgingUncommitted=alchemyAction?.kind==='growth'&&alchemyAction.command.type==='forging'&&
+          r.status===409&&data.version===baseVersion&&!data.qiActionCommit;
+        if(alchemyAction && previouslySentAlchemy && !r.ok && !forgingUncommitted)
+          throw new Error('丹器原请求结果仍待核对，已保留原操作');
+        if(r.ok && alchemyAction?.kind==='growth' && alchemyAction.command.type==='alchemy') {
+          const command=alchemyAction.command;
+          const receipt=data.state.alchemy?.lastReceipt;
+          const actual=data.actionResults[alchemyIndex] as typeof receipt;
+          if(!receipt || !actual || actual.kind!=='alchemy' || actual.actionId!==command.actionId || actual.quote!==command.quote ||
+             actual.command!==command.intent.type || receipt.actionId!==command.actionId || JSON.stringify(receipt)!==JSON.stringify(actual) ||
+             (command.intent.type==='buyManual' && (actual.quantity!==1 || actual.batches!==0 || actual.itemId!==null || !data.state.alchemy?.learnedRecipes?.includes(command.intent.recipeId))) ||
+             (command.intent.type==='buyPill' && (actual.quantity!==command.intent.quantity || actual.batches!==0 || actual.itemId!==command.intent.itemId)) ||
+             data.qiActionCommit?.requestId!==qiRequestId || data.qiActionCommit?.version!==baseVersion+1 ||
+             !Number.isSafeInteger(actual.quantity) || actual.quantity<0 || !Number.isSafeInteger(actual.batches) || actual.batches<0 ||
+             (command.intent.type==='craft' && (actual.itemId!==ALCHEMY.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))?.itemId || actual.batches<1 || actual.batches>command.intent.batches || actual.quantity<actual.batches*8 || actual.quantity>actual.batches*12)))
+            throw new Error('丹堂回执未确认，已保留原请求，请原地核对');
+        }
+        if(r.ok && alchemyAction?.kind==='growth' && alchemyAction.command.type==='forging') {
+          const command=alchemyAction.command,receipt=data.state.forging?.lastReceipt;
+          const actual=data.actionResults[alchemyIndex] as typeof receipt;
+          const expected=command.intent.type==='craft'?FORGING.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))?.itemId:command.intent.type==='refine'?(data.state.inventory.find(i=>i.instanceId===(command.intent.type==='refine'?command.intent.instanceId:0))??Object.values(data.state.equipmentSlots).find(i=>i?.instanceId===(command.intent.type==='refine'?command.intent.instanceId:0)))?.itemId:null;
+          if(!validForging(data.state)||!receipt||!actual||actual.kind!=='forging'||actual.actionId!==command.actionId||actual.quote!==command.quote||
+            actual.command!==command.intent.type||JSON.stringify(receipt)!==JSON.stringify(actual)||actual.itemId!==expected||
+            data.qiActionCommit?.requestId!==qiRequestId||data.qiActionCommit?.version!==baseVersion+1||
+            command.intent.type==='buyManual'&&!data.state.forging?.manualRanks.includes(command.intent.rank))
+            throw new Error('炼器回执未确认，已保留原请求，请原地核对');
         }
         const qiCommit = data.qiActionCommit;
         const correlatedCommit = qiCommit && (prefixSync
@@ -1063,6 +1109,7 @@ export class SyncClient {
           session.version = data.version;
           session.state = decoded;
           session.pendingActions = [];
+          session.alchemySent = undefined;
           session.pendingQueueId = undefined;
           session.qiRequestId = undefined;
           session.qiSpiritConfirmation = undefined;

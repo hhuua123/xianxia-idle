@@ -1,3 +1,4 @@
+import progression from '../config/progression.json';
 import type { PlayerState } from '../types/player';
 import { SECRET_REALM_IDS, MUD_ROOM_IDS } from '../types/map';
 import {
@@ -34,6 +35,7 @@ export function validMapState(state: PlayerState): boolean {
       !validStaminaState(state.stamina) ||
       !m ||
       !m.realms ||
+      (m.expeditionRulesVersion !== undefined && m.expeditionRulesVersion !== 2) ||
       Object.keys(m.realms).sort().join('/') !== [...SECRET_REALM_IDS].sort().join('/') ||
       !getMapNodeConfig(m.currentMapNodeId) ||
       !m.dailyRunsByRealm ||
@@ -46,6 +48,7 @@ export function validMapState(state: PlayerState): boolean {
           times < 0 ||
           times > MAP_CONFIG.dailyRunLimit,
       ) ||
+      (m.dailySweepsByRealm!==undefined&&(!m.dailySweepsByRealm||typeof m.dailySweepsByRealm!=='object'||Array.isArray(m.dailySweepsByRealm)||Object.entries(m.dailySweepsByRealm).some(([id,n])=>!getSecretRealmConfig(id)||!Number.isSafeInteger(n)||n<0||n>progression.mapSweepDailyLimit))) ||
       !Array.isArray(m.visitedRealmIds) ||
       new Set(m.visitedRealmIds).size !== m.visitedRealmIds.length ||
       m.visitedRealmIds.some((id) => !getSecretRealmConfig(id)) ||

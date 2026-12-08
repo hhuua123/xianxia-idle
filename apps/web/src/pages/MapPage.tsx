@@ -1,3 +1,6 @@
+import {AutoExpedition} from '../components/map/AutoExpedition';
+import { useActionNotice } from '../components/game/ActionNotice';
+import {TrialSanctuary} from '../components/events/TrialSanctuary';
 import { ExpeditionModal } from '../components/map/ExpeditionModal';
 import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
 import { ScrollAtlas } from '../components/map/ScrollAtlas';
@@ -14,11 +17,13 @@ import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
   MAP_CONFIG,
+  isMonsterId,
+  isItemForSale,
   MAP_START_NODE_ID,
   getMapNodeConfig,
   getRealmNodeStatus,
   getVisibleRealmNodes,
-  getRemainingRealmRuns,
+  getRemainingRealmRuns, getRemainingRealmSweeps, countUnlockedItem, PROGRESSION,
   meetsRealmNodeRequirement,
   isRealmNodeCleared,
   getSectConfig,
@@ -84,19 +89,29 @@ function sweepReceipt(value: unknown): SweepLoot | null {
   const stones = typeof reward?.spiritStones === 'number' && Number.isSafeInteger(reward.spiritStones) ? reward.spiritStones : 0;
   const stamina = (value as { staminaSpent?: unknown }).staminaSpent;
   const spent = typeof stamina === 'number' && Number.isSafeInteger(stamina) ? stamina : 0;
-  return { times: Math.round(spent / MAP_CONFIG.exploreCost), staminaSpent: spent, reward: { spiritStones: stones, items } };
+  const sightings=(value as {bestiarySightings?:{seenIds?:unknown;newIds?:unknown}}).bestiarySightings;
+  const bestiarySightings=sightings&&Array.isArray(sightings.seenIds)&&Array.isArray(sightings.newIds)&&sightings.seenIds.every(isMonsterId)&&sightings.newIds.every(isMonsterId)?{seenIds:sightings.seenIds,newIds:sightings.newIds}:undefined;
+  return { times: Math.round(spent / MAP_CONFIG.exploreCost), staminaSpent: spent, reward: { spiritStones: stones, items }, bestiarySightings };
 }
 
 export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.mapAction),
     setTab = useGameStore((s) => s.setActiveTab);
+  const [journeyLoot, setJourneyLoot] = useState<MapReward>({ spiritStones: 0, items: [] });
+  const seenLootVersions = useRef(new Set<number>());
+  const addJourneyLoot = (reward: MapReward) => setJourneyLoot(before => {
+    const items = new Map(before.items.map(i => [i.itemId, i.quantity]));
+    for (const item of reward.items) items.set(item.itemId, (items.get(item.itemId) ?? 0) + item.quantity);
+    return { spiritStones: before.spiritStones + reward.spiritStones,
+      items: [...items].map(([itemId, quantity]) => ({ itemId, quantity })) };
+  });
   const pending = player.mapProgress.pendingSecretEncounter;
   const current = player.mapProgress.currentMapNodeId;
   const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena'>('atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
-    [notice, setNotice] = useState<React.ReactNode>(''),
+    [notice, setNotice] = useActionNotice<React.ReactNode>(''),
     [sweepLoot, setSweepLoot] = useState<SweepLoot | null>(null),
     [preview, setPreview] = useState(''),
     [expeditionId, setExpeditionId] = useState<string | null>(null),
@@ -104,6 +119,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     [appeaseOpen, setAppeaseOpen] = useState(false),
     [encounterOpen, setEncounterOpen] = useState(!!pending),
     [battles, setBattles] = useState<ExploreBattle[]>([]),
+    [battleReward, setBattleReward] = useState<MapReward | null>(null),
     [reportKey, setReportKey] = useState(0);
   const currentStatus = getRealmNodeStatus(player, current);
   const activeId =
@@ -163,7 +179,16 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   }, [pending?.instanceId, pending?.realmId]);
   useEffect(() => {
     const receive = (event: Event) => {
-      const { actionResults } = (event as CustomEvent<SyncResponse>).detail;
+      const { actionResults, version } = (event as CustomEvent<SyncResponse>).detail;
+      if (!seenLootVersions.current.has(version)) {
+        seenLootVersions.current.add(version);
+        for (const result of actionResults) {
+          if (typeof result !== 'object' || result === null || !('staminaSpent' in result) || !('reward' in result)) continue;
+          const reward = result.reward as MapReward;
+          if (reward && Number.isSafeInteger(reward.spiritStones) && reward.spiritStones >= 0)
+            addJourneyLoot({ spiritStones: reward.spiritStones, items: explorationLoot(result) });
+        }
+      }
       const sweep = actionResults.map(sweepReceipt).find((x) => x);
       if (sweep) { setSweepLoot(sweep); return; }
       const items = actionResults.flatMap(explorationLoot);
@@ -174,11 +199,12 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   }, []);
   const run = async (command: MapCommand) => {
     const r = await settledLocalAction(act(command));
+    if (r.ok && r.detail) addJourneyLoot(r.detail.reward);
     const loot = r.detail?.reward.items;
     if (command.type === 'sweep' && r.ok && r.detail) {
       const d = r.detail;
       setSweepLoot({ realmName: getSecretRealmConfig(command.realmId)?.name, times: command.times,
-        staminaSpent: d.staminaSpent, reward: d.reward });
+        staminaSpent: d.staminaSpent, reward: d.reward, bestiarySightings:d.bestiarySightings });
       setNotice(`${r.message} · 藏物 ${d.reward.items.reduce((n, i) => n + i.quantity, 0)} 件`);
     } else setNotice(loot?.length
       ? <>{r.message} · <RewardItems items={loot} /></>
@@ -189,6 +215,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         // 结算单已展示灵石与藏物。
       } else if (r.detail) {
         const d = r.detail;
+        if (d.domination) floatText('气势碾压', 'gold');
         if (d.reward.spiritStones)
           floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
         if (d.reward.items.length)
@@ -201,6 +228,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           floatText(`负伤 · 退回 ${d.setback.toExploration}/${MAP_CONFIG.explorationMax}`, 'cinnabar');
         if (d.battles.length) {
           setBattles(d.battles);
+          setBattleReward(d.reward);
           setReportKey((k) => k + 1);
         }
         if (d.pending) {
@@ -221,6 +249,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' ? getSectConfig(node.id) : undefined;
+  if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
   return (
     <>
       <header className="atlas-header">
@@ -317,11 +346,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                   </div>
                   <AtlasSeal node={node} locked={locked} />
                 </div>
-                {notice && (
-                  <p role="status" className="sect-notice">
-                    {notice}
-                  </p>
-                )}
+
                 {pending && !encounterOpen && (
                   <SealButton variant="gold" onClick={() => setEncounterOpen(true)}>
                     秘境传讯 · 继续抉择
@@ -363,15 +388,11 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         )}
         {view !== 'atlas' && (
           <div className="game-page-title">
-            <h2>{view === 'city' ? '天川主城' : view === 'tower' ? '问鼎碑' : '论剑台'}</h2>
-            {notice && (
-              <p role="status" className="sect-notice">
-                {notice}
-              </p>
-            )}
+            <h2>{view === 'city' ? '天川主城' : '论剑台'}</h2>
+
           </div>
         )}
-        {(view === 'tower' || view === 'arena') && <TrialPanel kind={view} />}
+        {view === 'arena' && <TrialPanel kind={view} />}
         {view === 'city' && (
           <>
             <ScrollCard variant="jade">
@@ -455,7 +476,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                       ? '今日见闻已叙'
                       : '交换今日见闻'}
                   </SealButton>
-                  <SealButton
+                  {isItemForSale(wanderer.trade.itemId) && <SealButton
                     variant="gold"
                     disabled={
                       room.id !== wanderer.roomId ||
@@ -470,7 +491,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                       <ItemName itemId={wandererBook?.itemId ?? wanderer.trade.itemId} /> <ItemGrade itemId={wandererBook?.itemId ?? wanderer.trade.itemId} />
                     </>} ·{' '}
                     <GameNumber value={wanderer.trade.price} suffix=" 灵石" />
-                  </SealButton>
+                  </SealButton>}
                 </div>
               </ScrollCard>
             )}
@@ -478,11 +499,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         )}
         <ScrollModal open={shopOpen} title="百宝坊市" onClose={() => setShopOpen(false)}>
           <p className="sect-intro">商盟通用货物，以灵石购入。</p>
-          {notice && (
-            <p role="status" className="sect-notice">
-              {notice}
-            </p>
-          )}
+
           <ul className="map-city-goods">
             {MAP_CONFIG.cityShop.map((g) => {
               const alternate = getAlternateGongfa(player, g.itemId);
@@ -517,11 +534,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             仇恨坊市价格 {SECT_RULE_LABELS.hostileMultiplier}，核心禁售。赔罪或
             <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{SECT_RULE_LABELS.intimidationRealmName}</RealmLabel>威慑可恢复中立。
           </p>
-          {notice && (
-            <p role="status" className="sect-notice">
-              {notice}
-            </p>
-          )}
+
           <ul className="map-relations">
             {SECTS.map((s) => (
               <li key={s.id}>
@@ -580,7 +593,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <ExpeditionModal
           cfg={expeditionId ? getSecretRealmConfig(expeditionId) ?? null : null}
           player={player} onClose={() => setExpeditionId(null)} onAction={run}
-          notice={notice} onEncounter={() => setEncounterOpen(true)}
+          loot={journeyLoot} notice={notice} onEncounter={() => setEncounterOpen(true)}
         />
         <ScrollModal
           open={encounterOpen && !!encounter}
@@ -597,6 +610,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           report={battles[0]?.report ?? null}
           title={battles[0]?.title ?? '历练战报'}
           scene={{ id: `map.${battles[0]?.realmId ?? selected}`, kind: battles[0]?.kind === 'elite' ? 'boss' : battles[0]?.kind ?? 'battle' }}
+          reward={battles.length === 1 ? battleReward : null}
           settlementNote="历练结果已结算，回放不会重复发放奖励。"
           onClose={() => {
             setBattles((q) => q.slice(1));
@@ -639,10 +653,8 @@ function ItineraryRealm({
   const maximum = MAP_CONFIG.explorationMax;
   const cost = MAP_CONFIG.exploreCost;
   const remaining = getRemainingRealmRuns(player, id);
-  const availableRuns = Math.min(
-    remaining,
-    Math.floor((player.stamina.current + player.stamina.reserve) / cost),
-  );
+  const sweepRemaining=getRemainingRealmSweeps(player,id);
+  const availableRuns = Math.min(sweepRemaining,countUnlockedItem(player,'map_token'));
   const drops = [...new Set(cfg.drops.items.map(({ itemId }) => itemId))].slice(0, 3);
   const chapters = [
     ...(previous
@@ -681,13 +693,13 @@ function ItineraryRealm({
         )}
         <p className="sect-intro">
           {cleared
-            ? '已击败守关 Boss，可一键历练。'
+            ? '已通关，可扫荡或开启自动历练。'
             : '三段开荒：每段末有精英或守关拦路，段内气血不回满；败退或回城都回到段首。'}
         </p>
         <p className="atlas-daily">
-          <strong>今日历练</strong>
+          <strong>{cleared?'今日扫荡':'今日开荒'}</strong>
           <span>
-            今日 {MAP_CONFIG.dailyRunLimit - remaining} / {MAP_CONFIG.dailyRunLimit} 次
+            今日 {cleared?PROGRESSION.mapSweepDailyLimit-sweepRemaining:MAP_CONFIG.dailyRunLimit-remaining} / {cleared?PROGRESSION.mapSweepDailyLimit:MAP_CONFIG.dailyRunLimit} 次
           </span>
         </p>
         <p className="sect-intro atlas-loot">
@@ -701,7 +713,7 @@ function ItineraryRealm({
           const claimed = progress.claimedMilestones.includes(m);
           const available =
             !locked && progress.exploration >= m && (m !== maximum || cleared);
-          const percent = (m / maximum) * 100;
+          const percent = Math.round((m / maximum) * 100);
           return (
             <SealButton
               key={m}
@@ -766,7 +778,7 @@ function ItineraryRealm({
               </SealButton>
             )}
             {cleared && (
-              <div className="map-action-row">
+              <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每次消耗1枚 · 每日每图30次</p><div className="map-action-row">
                 {MAP_CONFIG.sweepPresets.map((n) => (
                   <SealButton
                     key={n}
@@ -774,7 +786,7 @@ function ItineraryRealm({
                     disabled={pending || availableRuns < n}
                     onClick={() => onAction({ type: 'sweep', realmId: id, times: n })}
                   >
-                    一键历练 ×{n}
+                    扫荡 ×{n}
                   </SealButton>
                 ))}
                 <SealButton
@@ -784,15 +796,15 @@ function ItineraryRealm({
                     onAction({ type: 'sweep', realmId: id, times: availableRuns })
                   }
                 >
-                  一键历练 · 全部
+                  扫荡 · 全部
                 </SealButton>
-              </div>
+              </div><AutoExpedition key={id} realmId={id}/></>
             )}
           </>
         )}
         {!locked && (
           <p className="atlas-cost">
-            每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax}
+            {cleared?'自动历练':'开荒'}每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax}
             {player.stamina.reserve > 0 ? ` · 储蓄 ${player.stamina.reserve}` : ''}
           </p>
         )}

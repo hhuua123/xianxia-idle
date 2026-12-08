@@ -60,7 +60,7 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
     <header className="lg-growth-head">
       <span>当前选中</span><h2>{elementName(element)}</h2>
       <span className="lg-element-mark" data-element={element}><ElementIcon id={element}/></span>
-      {tested && <p>{affinity && <b className="lg-badge">先天亲和</b>} {player.spiritRoots.fateRemark}</p>}
+      {tested && <p>{affinity && <b className="lg-badge">先天亲和 · 永久减耗12%</b>} {player.spiritRoots.fateRemark}</p>}
     </header>
     {!tested ? <div className="lg-untested">
       <h3>{canTest?'尚未测灵根':'存档状态异常'}</h3>
@@ -74,8 +74,8 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
       <div className="lg-growth-cost">
         {p.atMaxStage ? <p>{player.qiEconomyRulesVersion ? '已达川国灵根上限。' : '已达中品圆满。'}</p> :
         <><p>本次消耗 <strong>{number.format(p.qiCost)} <small>灵气</small></strong></p>
-          <small>{p.discountApplied?`已计入${p.discountSource==='resonance'?'五行共鸣':p.discountGradeName+'亲和'}减免 ${pct(p.discountRate)}，原需 ${p.baseCost}`:
-            affinity?`亲和仅在${p.discountGradeName}阶段减免，本次按原价`:'按本阶基础费用结算'}</small>
+          <small>{p.discountApplied?`已计入${p.discountSource==='resonance'?'五行共鸣':'先天亲和'}减免 ${pct(p.discountRate)}，原需 ${p.baseCost}`:
+            affinity?`先天亲和永久减免12%，当前已至培养上限`:'按本阶基础费用结算'}</small>
         </>}
       </div>
       {!p.atMaxStage && <button type="button" data-lg-anchor="primary" className="lg-primary lg-growth-button" disabled={busy||!p.upgradeable} onClick={onGrow}>
@@ -86,7 +86,7 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
         : p.insufficientReason==='insufficient_qi' ?
         `灵气不足，还需 ${number.format(p.qiCost-player.spiritQi)}` :
         `预计剩余 ${number.format(player.spiritQi-p.qiCost)} 灵气`}</p>}
-      <p className="lg-panel-foot">{player.qiEconomyRulesVersion ? '先天亲和与五行共鸣取优惠较高的一档。' : '各系可分别培养。先天亲和与五行共鸣分别结算。'}</p>
+      <p className="lg-panel-foot">{player.qiEconomyRulesVersion ? '先天亲和永久减少对应灵根培养灵气消耗12%，与五行共鸣取较高优惠。' : '各系可分别培养。先天亲和与五行共鸣分别结算。'}</p>
     </>}
   </>;
 }

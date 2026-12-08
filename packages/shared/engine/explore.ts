@@ -1,4 +1,8 @@
+import { consumeProgressionItem, PROGRESSION } from './progressionSupplies';
+import { REALMS } from './config';
 import { recordPetHuntWin } from './pet';
+import { BESTIARY_PROGRESS_RULES, bestiarySightings, getBattleMonsterIds, recordBestiarySightings, type BestiarySightings } from './bestiaryProgress';
+import { getMapEncounterPool, pickMapEscorts } from './mapBestiary';
 import type { PlayerState, SectId } from '../types/player';
 import type { SecretRealmId, MapReward, SecretEncounterInstance, ExpeditionCondition } from '../types/map';
 import type { BattleResult, BattleSeed, CombatUnit } from '../types/combat';
@@ -13,6 +17,7 @@ import {
   type SecretRealmConfig,
   type MapEnemy,
   type ExpeditionPathRule,
+  type ExpeditionRewardPath,
 } from './mapConfig';
 import { validMapState } from './mapState';
 import { validLoadoutState } from './skill';
@@ -37,6 +42,8 @@ export interface ExploreBattle {
   realmId?: SecretRealmId;
 }
 export interface ExploreDetail {
+  bestiarySightings?:BestiarySightings;
+  domination?: true;
   kind:
     | 'battle'
     | 'boss'
@@ -44,6 +51,7 @@ export interface ExploreDetail {
     | 'encounter'
     | 'gather'
     | 'sweep'
+    | 'autoRun'
     | 'choice'
     | 'chest'
     | 'elite'
@@ -176,6 +184,18 @@ function rollDrops(
   }
   return { spiritStones, items };
 }
+/** Preserve the expected rewards of 47 ordinary steps in 27; fixed bosses/chests stay intact. */
+function expeditionDrops(cfg: SecretRealmConfig, random: ReturnType<typeof rng>, rule: ExpeditionPathRule) {
+  const reward = rollDrops(cfg, random, rule), {numerator,denominator} = MAP_CONFIG.expedition.rewardScale;
+  const scale = (n: number, lane: number) => Math.floor(n * numerator / denominator) +
+    (random.drop(2048 + lane) < (n * numerator % denominator) / denominator ? 1 : 0);
+  return {spiritStones:scale(reward.spiritStones,0),items:reward.items.map((row,i)=>({...row,quantity:scale(row.quantity,i+1)}))};
+}
+/** A full major realm advantage at the corresponding period suppresses wild monsters. */
+export function canDominateExpedition(state: PlayerState, cfg: SecretRealmConfig) {
+  const difference = REALMS.findIndex(r=>r.id===state.realm.realmId) - REALMS.findIndex(r=>r.id===cfg.requiredRealm);
+  return difference > 1 || difference === 1 && state.realm.periodIndex >= cfg.requiredPeriod;
+}
 /** 战后残余状态（万分比）；满状态返回 undefined。 */
 function conditionAfter(report: BattleResult): ExpeditionCondition | undefined {
   const end = report.logs.at(-1)?.player;
@@ -190,6 +210,7 @@ interface ExpeditionBattle {
   /** 战败时退回的段首探索度。 */
   checkpoint: number;
   rule?: ExpeditionPathRule;
+  pool?: readonly MapEnemy[];
 }
 function battle(
   next: PlayerState,
@@ -212,22 +233,21 @@ function battle(
       ...(sectId ? { portrait: battlePortraitPath(formation.ambush.enforcerPortraits[sectId]) } : {}),
     }));
   } else if (kind === 'boss') {
-    const escorts = cfg.enemies.slice(0, formation.boss.escorts);
-    foes = [createEnemyUnit(enemy, 0, { scaleBp: escorts.length ? formation.boss.leaderScaleBp : 10000 }),
+    const escorts = pickMapEscorts(cfg, enemy, formation.boss.escorts, i => random.roll(10 + i));
+    foes = [createEnemyUnit(enemy, 0, { scaleBp: escorts.length ? formation.boss.leaderScaleBp : 10000, monsterTier: 'boss' }),
       ...escorts.map((row, i) => createEnemyUnit(row, i + 1, { scaleBp: formation.boss.escortScaleBp }))];
   } else if (kind === 'elite') {
     // 段末精英：本秘境小怪加强为首领，另一只小怪随行。
-    const escort = cfg.enemies[(cfg.enemies.indexOf(enemy) + 1) % cfg.enemies.length];
+    const escort = pickMapEscorts(cfg, enemy, 1, i => random.roll(10 + i))[0];
     foes = [
-      createEnemyUnit(enemy, 0, { name: `${enemy.name}·精英`, scaleBp: formation.elite.leaderScaleBp }),
+      createEnemyUnit(enemy, 0, { name: `${enemy.name}·精英`, scaleBp: formation.elite.leaderScaleBp, monsterTier: 'elite' }),
       createEnemyUnit(escort, 1, { scaleBp: formation.elite.escortScaleBp }),
     ];
   } else {
     // 随机通道 9 取人数，10/11 取随从；不影响既有通道 0–8。
     const size = pickGroupSize(formation.battleSizeWeights, random.roll(9)),
       scale = Math.max(1, Math.round((groupScaleBp(size) * rule.enemyScaleBp) / 10000));
-    foes = [enemy, ...Array.from({ length: size - 1 }, (_, i) =>
-      cfg.enemies[Math.floor(random.roll(10 + i) * cfg.enemies.length)])]
+    foes = [enemy, ...pickMapEscorts(cfg, enemy, size - 1, i => random.roll(10 + i), expedition.pool)]
       .map((row, i) => createEnemyUnit(row, i, { scaleBp: scale }));
   }
   const player = createPlayerCombatUnit(next),
@@ -236,22 +256,18 @@ function battle(
     player.health = Math.max(1, Math.floor((player.stats.health * worn.healthBp) / 10000));
     player.spirit = Math.floor((player.stats.spirit * worn.spiritBp) / 10000);
   }
-  const report = runTeamBattle({ allies: [player], enemies: foes }, random.battleSeed),
-    d = detail(
-      kind,
-      report.winner === 'player' ? '战意收束，战利品归入纳戒。' : '力有未逮，负伤退回段首。',
-    );
-  d.battles.push({
-    kind,
-    title: kind === 'ambush' ? '执法弟子截杀' : kind === 'boss' ? '守关 Boss' : kind === 'elite' ? '段末精英'
-      : foes.length > 1 ? `${enemy.name}等 ${foes.length} 敌` : enemy.name,
-    report,
-    realmId: cfg.id,
-    ...(sectId ? { sectId } : {}),
-  });
-  if (report.winner === 'player') {
+  const domination = kind !== 'ambush' && canDominateExpedition(next,cfg);
+  const report = domination ? null : runTeamBattle({ allies: [player], enemies: foes }, random.battleSeed);
+  const d = detail(kind, domination ? '气势碾压，群妖俯首，战利品归入纳戒。'
+    : report!.winner === 'player' ? '战意收束，战利品归入纳戒。' : '力有未逮，负伤退回段首。');
+  if (domination) d.domination = true;
+  if (report) d.battles.push({kind,
+    title:kind==='ambush'?'执法弟子截杀':kind==='boss'?'守关 Boss':kind==='elite'?'段末精英':enemy.name,
+    report,realmId:cfg.id,...(sectId?{sectId}:{})});
+  if (domination || report!.winner === 'player') {
     d.reward = kind === 'boss' ? cfg.bossReward
-      : rollDrops(cfg, random, kind === 'elite' ? { ...NEUTRAL_RULE, rolls: MAP_CONFIG.expedition.eliteRolls } : rule);
+      : kind === 'elite' ? rollDrops(cfg,random,{...NEUTRAL_RULE,rolls:MAP_CONFIG.expedition.eliteRolls})
+      : expeditionDrops(cfg,random,rule);
     if (kind === 'ambush') {
       d.reward = {
         ...d.reward,
@@ -266,14 +282,14 @@ function battle(
     }
     const granted = grantMapReward(next, d.reward);
     if (!granted.ok) return granted;
-    next = kind === 'battle' ? recordPetHuntWin(granted.nextState, cfg.id, enemy.id) : granted.nextState;
+    next = kind === 'battle' ? recordPetHuntWin(granted.nextState, cfg.id, enemy.huntAsEnemyId ?? enemy.id) : granted.nextState;
     next.sect.reputation += d.reputationGained;
     next.reputation += d.reputationGained;
     const progress = next.mapProgress.realms[cfg.id];
     // 胜过段末战即进入新的一段，状态回满；普通战斗把余量带到下一步。
     if (kind === 'boss' || kind === 'elite') resetStage(progress);
     else {
-      const after = conditionAfter(report);
+      const after = report ? conditionAfter(report) : progress.condition;
       if (after) progress.condition = after;
       else delete progress.condition;
     }
@@ -291,6 +307,8 @@ function battle(
       ),
     };
   }
+  const sightings=bestiarySightings(next,report ? getBattleMonsterIds(report) : foes.flatMap(f=>f.monsterId?[f.monsterId]:[]));
+  if(sightings.seenIds.length){next=recordBestiarySightings(next,sightings.seenIds);d.bestiarySightings=sightings;}
   return succeedAction(next, d);
 }
 function ambusher(state: PlayerState, random: ReturnType<typeof rng>) {
@@ -324,13 +342,13 @@ export function getRemainingRealmRuns(state: PlayerState, realmId: SecretRealmId
   return MAP_CONFIG.dailyRunLimit - (state.mapProgress.dailyRunsByRealm[realmId] ?? 0);
 }
 
-export type ExpeditionPath = 'beastDen' | 'herbSlope' | 'perilous' | 'encounter' | 'rest';
+export type ExpeditionPath = ExpeditionRewardPath | 'encounter' | 'rest';
 export type ExpeditionGuardian = 'elite' | 'boss';
 const EXPEDITION = MAP_CONFIG.expedition;
 const FULL_CONDITION: Readonly<ExpeditionCondition> = { healthBp: 10000, spiritBp: 10000 };
 /** 公开路口键：只决定路口类型，不参与任何结果判定。 */
 const PATH_KEY_LOW = 0x50415448;
-/** 段首存档点：不超过当前探索度的最近段首（0 / 15 / 30）。 */
+/** 段首存档点：不超过当前探索度的最近段首（0 / 10 / 20）。 */
 export function getExpeditionCheckpoint(exploration: number) {
   return [0, ...MAP_CONFIG.milestones.slice(0, -1)].filter((m) => m <= exploration).at(-1) ?? 0;
 }
@@ -352,7 +370,7 @@ function resetStage(progress: PlayerState['mapProgress']['realms'][SecretRealmId
   delete progress.condition;
   delete progress.seenEncounters;
 }
-/** 下一步序号及是否段末战；已通关返回 null。旧档停在 50 未胜守关时，下一步仍是守关。 */
+/** 下一步序号及是否段末战；已通关返回 null。旧档停在 30 未胜守关时，下一步仍是守关。 */
 export function getExpeditionStep(
   state: PlayerState,
   realmId: SecretRealmId,
@@ -366,42 +384,42 @@ export function getExpeditionStep(
       step === MAP_CONFIG.explorationMax ? 'boss' : MAP_CONFIG.milestones.includes(step) ? 'elite' : null,
   };
 }
-/** 下一步的段末对手（首领）；不是段末战返回 null。第 15、30 步精英依次由本秘境第 1、2 只小怪领头。 */
+/** 下一步段末对手。公开状态决定展示物种，刷新不换人；战力沿用本秘境档位。 */
 export function getExpeditionGuardian(
   state: PlayerState,
   realmId: SecretRealmId,
 ): { kind: ExpeditionGuardian; step: number; leader: MapEnemy } | null {
   const cfg = getSecretRealmConfig(realmId), at = cfg && getExpeditionStep(state, cfg.id);
   if (!cfg || !at?.guardian) return null;
+  const pool = at.guardian === 'boss' ? cfg.bossPool ?? [cfg.boss] : cfg.enemies;
+  const index = Math.floor(keyedUniform(PATH_KEY_LOW ^ 0x424f5353, cfg.order, state.mapProgress.actionNonce) * pool.length);
   return {
     kind: at.guardian,
     step: at.step,
-    leader: at.guardian === 'boss'
-      ? cfg.boss
-      : cfg.enemies[MAP_CONFIG.milestones.indexOf(at.step) % cfg.enemies.length],
+    leader: pool[index],
   };
 }
 /** 下一步的三个路口；段末战或已通关返回 null。只用公开信息，客户端可先显示。
- * 四类里只有妖兽巢、险地必战，三选一不重复，因此总有一条不必战斗的路；奇遇链换入的也是奇遇。 */
+ * 低险、博弈、高险各一项，特殊奇遇和低血调息优先。 */
 export function getExpeditionPaths(state: PlayerState, realmId: SecretRealmId): ExpeditionPath[] | null {
   const cfg = getSecretRealmConfig(realmId), at = cfg && getExpeditionStep(state, cfg.id);
   if (!cfg || !at || at.guardian) return null;
-  const pool = (Object.keys(EXPEDITION.pathWeights) as (keyof typeof EXPEDITION.pathWeights)[]).map(
-    (id) => ({ id, weight: EXPEDITION.pathWeights[id] }),
-  );
-  const picked: ExpeditionPath[] = [];
-  for (let lane = 0; lane < 3; lane++) {
-    let r = keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + lane) *
-      pool.reduce((sum, x) => sum + x.weight, 0);
-    let i = 0;
-    while (i < pool.length - 1 && r >= pool[i].weight) r -= pool[i++].weight;
-    picked.push(pool[i].id);
-    pool.splice(i, 1);
-  }
+  const groups = EXPEDITION.pathGroups;
+  const picked: ExpeditionPath[] = groups.map((group, lane) => {
+    let draw = keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + lane) *
+      group.reduce((sum, id) => sum + EXPEDITION.pathWeights[id], 0);
+    for (const id of group) {
+      draw -= EXPEDITION.pathWeights[id];
+      if (draw < 0) return id;
+    }
+    return group[group.length - 1];
+  });
+  // 普通奇遇仍偶尔出现；低血调息和连续奇遇优先，不刷新结果种子。
+  if (keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + 3) < .15) picked[1] = 'encounter';
   if (getExpeditionCondition(state, cfg.id).healthBp < EXPEDITION.restBelowBp) picked[2] = 'rest';
   // 轮到奇遇链时保证本步有奇遇路口：依次顶替险地、妖兽巢、灵草坡，不挤掉歇脚处。
   if (isExpeditionChainDue(state, cfg.id, at.step) && !picked.includes('encounter')) {
-    const slot = (['perilous', 'beastDen', 'herbSlope'] as const).map((x) => picked.indexOf(x)).find((i) => i >= 0)!;
+    const slot = picked[1] !== 'rest' ? 1 : 0;
     picked[slot] = 'encounter';
   }
   return picked;
@@ -482,23 +500,27 @@ export function exploreSecretRealm(
       pending: { ...next.mapProgress.pendingSecretEncounter },
     });
   } else {
-    const rule = EXPEDITION.paths[path!];
+    const baseRule = EXPEDITION.paths[path!];
+    const jackpot = baseRule.jackpotBp !== undefined && random.roll(3) * 10000 < baseRule.jackpotBp;
+    const rule = jackpot ? { ...baseRule, battleBp: 0, rolls: baseRule.jackpotRolls!, stoneBp: 10000 } : baseRule;
     expedition.rule = rule;
+    const pool = getMapEncounterPool(cfg, path as ExpeditionRewardPath);
+    expedition.pool = pool;
     if (random.roll(2) * 10000 < rule.battleBp)
       result = battle(
         next,
         cfg,
-        cfg.enemies[Math.floor(random.roll(1) * cfg.enemies.length)],
+        pool[Math.floor(random.roll(1) * pool.length)],
         'battle',
         random,
         expedition,
       );
     else {
-      const reward = rollDrops(cfg, random, rule),
+      const reward = expeditionDrops(cfg, random, rule),
         grant = grantMapReward(next, reward);
       result = grant.ok
         ? succeedAction(grant.nextState, {
-            ...detail('gather', '循山色而行，拾得一份灵材与盘缠。'),
+            ...detail('gather', jackpot ? '险中得缘，寻获三份珍藏。' : '循山色而行，拾得一份灵材与盘缠。'),
             reward,
           })
         : rejectAction(state, grant.reason);
@@ -637,20 +659,20 @@ export function sweepSecretRealm(
   if (
     !Number.isSafeInteger(times) ||
     times < 1 ||
-    times > MAP_CONFIG.dailyRunLimit
+    times > PROGRESSION.mapSweepDailyLimit
   )
     return rejectAction(state, 'invalid_sweep_count');
-  if (times > getRemainingRealmRuns(state, cfg.id))
+  if (times > getRemainingRealmSweeps(state, cfg.id))
     return rejectAction(state, 'realm_daily_limit');
   if (state.mapProgress.actionNonce + times > MAX_MAP_ACTION_NONCE)
     return rejectAction(state, 'map_nonce_overflow');
-  const spent = consumeStamina(state, times * MAP_CONFIG.exploreCost);
+  const spent = consumeProgressionItem(state,'map_token',times);
   if (!spent.ok) return spent;
   let next = spent.nextState;
-  next.mapProgress.dailyRunsByRealm[cfg.id] =
-    (state.mapProgress.dailyRunsByRealm[cfg.id] ?? 0) + times;
-  const d = detail('sweep', `历练 ${times} 次，山河已入行囊。`);
-  d.staminaSpent = times * MAP_CONFIG.exploreCost;
+  next.mapProgress.dailySweepsByRealm={...next.mapProgress.dailySweepsByRealm,[cfg.id]:(state.mapProgress.dailySweepsByRealm?.[cfg.id]??0)+times};
+  const d = detail('sweep', `扫荡 ${times} 次，山河已入行囊。`);
+  const encountered:string[]=[];
+  d.staminaSpent = 0;
   for (let i = 0; i < times; i++) {
     next.mapProgress.actionNonce++;
     // 劫修玩法待定：扫荡不触发伏击，每次都按妖兽掉落结算。
@@ -658,8 +680,37 @@ export function sweepSecretRealm(
       grant = grantMapReward(next, reward);
     if (!grant.ok) return rejectAction(state, grant.reason);
     next = grant.nextState;
+    const random=rng(seed,next.mapProgress.actionNonce);
+    const pool=random.roll(8)*10000<BESTIARY_PROGRESS_RULES.sweepBossChanceBp?(cfg.bossPool??[cfg.boss]):cfg.enemies;
+    encountered.push(pool[Math.floor(random.roll(9)*pool.length)].monsterId!);
     d.reward.spiritStones += reward.spiritStones;
     d.reward.items.push(...reward.items);
   }
+  d.bestiarySightings=bestiarySightings(state,encountered);
+  next=recordBestiarySightings(next,encountered);
   return succeedAction(next, d);
+}
+
+export function getRemainingRealmSweeps(state:PlayerState,realmId:string) {
+  return PROGRESSION.mapSweepDailyLimit-(state.mapProgress.dailySweepsByRealm?.[realmId]??0);
+}
+/** One real repeat battle. Auto-loop is a UI convenience; each transaction is authoritative. */
+export function autoRunSecretRealm(state:PlayerState,realmId:string,seed:BattleSeed):GameActionResult<ExploreDetail> {
+  if(!ready(state)||!validSeed(seed))return rejectAction(state,'invalid_map_state');
+  const cfg=getSecretRealmConfig(realmId);
+  if(!cfg)return rejectAction(state,'unknown_secret_realm');
+  if(getRealmNodeStatus(state,cfg.id)!=='unlocked')return rejectAction(state,'secret_realm_locked');
+  if(!isRealmNodeCleared(state,cfg.id))return rejectAction(state,'sweep_not_unlocked');
+  if(state.mapProgress.currentMapNodeId!==cfg.id)return rejectAction(state,'map_travel_required');
+  if(state.mapProgress.pendingSecretEncounter)return rejectAction(state,'secret_encounter_pending');
+  if(state.mapProgress.actionNonce>=MAX_MAP_ACTION_NONCE)return rejectAction(state,'map_nonce_overflow');
+  const spent=consumeStamina(state,MAP_CONFIG.exploreCost);if(!spent.ok)return spent;
+  let next=spent.nextState;next.mapProgress.actionNonce++;
+  const random=rng(seed,next.mapProgress.actionNonce),enemy=cfg.enemies[Math.floor(random.roll(8)*cfg.enemies.length)];
+  const report=runTeamBattle({allies:[createPlayerCombatUnit(next)],enemies:[createEnemyUnit(enemy,0,{scaleBp:10000})]},random.battleSeed);
+  const won=report.winner==='player',d=detail('autoRun',won?'自动历练获胜，战利品已入纳戒。':'自动历练失利，已停止。');
+  d.staminaSpent=MAP_CONFIG.exploreCost;d.battles=[{kind:'battle',title:cfg.name+' · 自动历练',report,realmId:cfg.id}];
+  if(won){d.reward=rollDrops(cfg,random);const grant=grantMapReward(next,d.reward);if(!grant.ok)return rejectAction(state,grant.reason);next=grant.nextState;}
+  const ids=getBattleMonsterIds(report);d.bestiarySightings=bestiarySightings(next,ids);next=recordBestiarySightings(next,ids);
+  return succeedAction(next,d);
 }

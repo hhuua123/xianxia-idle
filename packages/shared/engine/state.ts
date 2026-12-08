@@ -93,6 +93,7 @@ export function createInitialSectState(): SectState {
     dayIndex: 0,
     salaryDay: -1,
     preachDay: -1,
+    retreatDay: -1,
     bountyDay: -1,
     completedBountyIds: [],
   };
@@ -130,6 +131,7 @@ export function createInitialEquipmentSlots(): Record<
 
 export function createInitialMapProgress(): MapProgress {
   return {
+    expeditionRulesVersion: 2,
     realms: Object.fromEntries(
       SECRET_REALM_IDS.map((id) => [
         id,
@@ -182,6 +184,7 @@ export function createInitialPlayerState(): PlayerState {
     petSystemVersion: 2,
     pets: freshPets(),
     daoCodex: [],
+    bestiary: { version:1, seenIds:[], historyVersion:1 },
     craftingNonce: 0,
     stamina: createInitialStaminaState(),
     mapProgress: createInitialMapProgress(),
@@ -303,6 +306,9 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       activeIds: [...state.companions.activeIds],
     },
     ...(state.pets ? {pets: copyPetCollection(state.pets)} : {}),
+    ...(state.dailySupplies ? {dailySupplies: {...state.dailySupplies, counts: {...state.dailySupplies.counts}}} : {}),
+    ...(state.forging ? {forging: {...state.forging,manualRanks:[...state.forging.manualRanks],crafted:Object.fromEntries(Object.entries(state.forging.crafted).map(([k,v])=>[k,[...v]])),lastReceipt:state.forging.lastReceipt?{...state.forging.lastReceipt}:null}} : {}),
+    ...(state.alchemy ? {alchemy: JSON.parse(JSON.stringify(state.alchemy))} : {}),
     daoCodex: [...state.daoCodex],
     ...(state.gongfaMigration ? { gongfaMigration: {
       ...state.gongfaMigration,
@@ -315,9 +321,11 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     ...(state.legacyBookAllowance ? { legacyBookAllowance: Object.fromEntries(
       Object.entries(state.legacyBookAllowance).map(([id, allowance]) => [id, { ...allowance }]),
     ) } : {}),
+    ...(state.bestiary?{bestiary:{...state.bestiary,seenIds:[...state.bestiary.seenIds]}}:{}),
     stamina: { ...state.stamina },
     mapProgress: {
       ...state.mapProgress,
+      ...(state.mapProgress.dailySweepsByRealm ? {dailySweepsByRealm:{...state.mapProgress.dailySweepsByRealm}} : {}),
       dailyRunsByRealm: { ...state.mapProgress.dailyRunsByRealm },
       visitedRealmIds: [...state.mapProgress.visitedRealmIds],
       realms: Object.fromEntries(
@@ -344,10 +352,10 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     equipmentSlots: Object.fromEntries(
       EQUIPMENT_SLOT_IDS.map((slot) => [
         slot,
-        state.equipmentSlots[slot] ? { ...state.equipmentSlots[slot]! } : null,
+        state.equipmentSlots[slot] ? { ...state.equipmentSlots[slot]!, ...(state.equipmentSlots[slot]!.forgedRolls ? {forgedRolls:{...state.equipmentSlots[slot]!.forgedRolls}} : {}) } : null,
       ]),
     ) as PlayerState['equipmentSlots'],
-    inventory: state.inventory.map((item) => ({ ...item })),
+    inventory: state.inventory.map((item) => ({ ...item, ...(item.forgedRolls ? {forgedRolls: {...item.forgedRolls}} : {}) })),
     sect: {
       ...state.sect,
       activeDuty:

@@ -2,33 +2,43 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   MAP_CONFIG, getExpeditionCheckpoint, getExpeditionCondition, getExpeditionGuardian,
   getExpeditionPaths, getExpeditionStep, getRemainingRealmRuns, isExpeditionChainDue,
-  type ExpeditionPath, type PlayerState, type SecretRealmConfig,
+  type MapReward, type ExpeditionPath, type PlayerState, type SecretRealmConfig,
 } from '@xianxia/shared';
 import { ScrollModal, SealButton } from '../game';
 import { ExpeditionTrack, Meter } from './ExpeditionPanel';
 import { syncClient } from '../../services/syncClient';
 import type { MapCommand, MapFeedback } from '../../stores/gameStore';
+import { ItemName } from '../game/RealmGrade';
+import { formatGameNumber } from '../../utils/formatNumber';
 import './expedition-modal.css';
 
 const PATH: Record<ExpeditionPath, { name: string; risk: string; reward: string; glyph: string }> = {
-  beastDen: { name: '妖兽巢', risk: '必战', reward: '妖骨 · 妖丹 · 兽肉', glyph: '兽' },
-  herbSlope: { name: '灵草坡', risk: '偶遇伏', reward: '灵草 · 精魄', glyph: '草' },
-  perilous: { name: '险地', risk: '强敌', reward: '收获加倍', glyph: '险' },
+  stoneCreek: { name: '灵石涧', risk: '低险', glyph: '石', reward: '灵石偏重' },
+  lostCache: { name: '遗宝窟', risk: '博弈', glyph: '宝', reward: '或获三份宝藏 · 或遇强敌' },
+  mistMarsh: { name: '迷雾泽', risk: '博弈', glyph: '雾', reward: '或获三份灵材 · 或遇强敌' },
+  sealedShrine: { name: '封灵祠', risk: '博弈', glyph: '祠', reward: '或获三份遗物 · 或遇强敌' },
+  beastKing: { name: '兽王穴', risk: '高险', glyph: '王', reward: '三份掉落 · 妖材偏重' },
+  swordArray: { name: '古剑阵', risk: '高险', glyph: '剑', reward: '三份掉落 · 装备偏重' },
+  beastDen: { name: '妖兽巢', risk: '低险 · 必战', reward: '妖骨 · 妖丹 · 兽肉', glyph: '兽' },
+  herbSlope: { name: '灵草坡', risk: '低险 · 偶遇伏', reward: '灵草 · 精魄', glyph: '草' },
+  perilous: { name: '险地', risk: '高险 · 强敌', reward: '收获加倍', glyph: '险' },
   encounter: { name: '奇遇', risk: '山中机缘', reward: '一念抉择，或有所得', glyph: '缘' },
   rest: { name: '歇脚处', risk: '调息', reward: `回复气血与灵力 ${MAP_CONFIG.expedition.restRecoverBp / 100}%`, glyph: '憩' },
 };
 const STAGE = ['外围', '腹地', '深处'];
 
 /** 展示与操作只消费共享引擎；关窗不会撤退或推进任何一步。 */
-export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEncounter }: {
+export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEncounter, loot }: {
   cfg: SecretRealmConfig | null;
   player: PlayerState;
   onClose: () => void;
   onAction: (command: MapCommand) => Promise<MapFeedback>;
   notice: ReactNode;
+  loot: MapReward;
   onEncounter: () => void;
 }) {
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const [lootOpen, setLootOpen] = useState(false);
   const [working, setWorking] = useState(false);
   const inFlight = useRef(false);
   if (!cfg) return null;
@@ -72,7 +82,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           <div className="journey-milestones">{MAP_CONFIG.milestones.map((m, i) => {
             const claimed = progress.claimedMilestones.includes(m);
             return <button key={m} disabled={busy || claimed || progress.exploration < m || (i === 2 && !progress.bossDefeated)}
-              aria-label={`领取${m / MAP_CONFIG.explorationMax * 100}%宝箱`}
+              aria-label={`领取${Math.round(m / MAP_CONFIG.explorationMax * 100)}%宝箱`}
               onClick={() => act({ type: 'chest', realmId: id, milestone: m })}>
               {m} {i === 2 ? '守关' : '精英'}<span>{claimed ? '已领' : progress.exploration >= m && (i !== 2 || progress.bossDefeated) ? '领宝箱' : '宝箱'}</span>
             </button>;
@@ -103,12 +113,13 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           </SealButton> : <SealButton onClick={onClose}>返回山河舆图</SealButton>}
         </div>}
         <div className="journey-message" role="status">
-          {reason || (progress.bossDefeated ? '山路已通，前程再启。' : notice) || '山风穿林，前路自有机缘。'}
+          {reason || (progress.bossDefeated ? '山路已通，前程再启。' : '山风穿林，前路自有机缘。')}
           {pending && <SealButton onClick={onEncounter} disabled={busy}>继续机缘抉择</SealButton>}
         </div>
         <p className="journey-instruction">{step ? <>选择一条路径前进 <b>1</b> 步，消耗 <b>{MAP_CONFIG.exploreCost}</b> 精力</> : '三段关隘皆破，莫忘收取行囊中的宝箱。'}</p>
       </section>
       <footer className="journey-footer">
+        <button className="journey-loot-button" onClick={() => setLootOpen(true)}>本次收获 <span>灵石 +{formatGameNumber(loot.spiritStones)} · 藏物 {formatGameNumber(loot.items.reduce((n, i) => n + i.quantity, 0))} 件</span><b>查看 ›</b></button>
         <div className="journey-resources">
           <span><i className="journey-resource-icon is-stamina" aria-hidden="true" />精力 <b>{player.stamina.current}/{player.stamina.dailyMax}</b></span>
           <span><i className="journey-resource-icon is-reserve" aria-hidden="true" />备用精力 <b>{player.stamina.reserve}</b></span>
@@ -120,6 +131,11 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           <small>{progress.exploration === checkpoint ? '已在段首，气血与灵力充盈' : `退回第 ${checkpoint} 步，状态回满，不耗精力`}</small>
         </div>}
       </footer>
+      <ScrollModal open={lootOpen} title="本次历练 · 收获簿" onClose={() => setLootOpen(false)}>
+        <p className="journey-loot-note">统计本次进入地图以来已到账的收获；离开地图后重新计数。</p>
+        <p className="journey-loot-stones">灵石 <strong>+{formatGameNumber(loot.spiritStones)}</strong></p>
+        {loot.items.length ? <ul className="journey-loot-items">{loot.items.map(item => <li key={item.itemId}><ItemName itemId={item.itemId} /><b>×{formatGameNumber(item.quantity)}</b></li>)}</ul> : <p>行囊尚空，山中机缘待寻。</p>}
+      </ScrollModal>
     </ScrollModal>
   );
 }

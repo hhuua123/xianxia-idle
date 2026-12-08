@@ -12,7 +12,7 @@ function ready() {
 }
 it('E5 跨日与JSON重载保留磨损、链、待决选择及已领宝箱，日计数单独重置', () => {
   const p = ready();
-  p.mapProgress.realms.qingshilin = { exploration: 20, claimedMilestones: [15], bossDefeated: false,
+  p.mapProgress.realms.qingshilin = { exploration: 20, claimedMilestones: [10], bossDefeated: false,
     condition: { healthBp: 4500, spiritBp: 1700 }, chain: { step: 1 }, seenEncounters: ['herbalist'] };
   p.mapProgress.actionNonce = 20;
   p.mapProgress.dailyRunsByRealm.qingshilin = 20;
@@ -30,7 +30,7 @@ it('E5 跨日与JSON重载保留磨损、链、待决选择及已领宝箱，日
 });
 it('E5 满包时链末奖励整笔回滚：不扣代价、不推进链、不清待决；腾位后只领一次', () => {
   let p = ready();
-  p.mapProgress.realms.qingshilin.exploration = 32;
+  p.mapProgress.realms.qingshilin.exploration = 21;
   p.mapProgress.realms.qingshilin.chain = { step: 2 };
   const path = g.getExpeditionPaths(p, 'qingshilin')!.indexOf('encounter');
   const encountered = g.exploreSecretRealm(p, 'qingshilin', seed, path);
@@ -50,6 +50,7 @@ it('E5 满包时链末奖励整笔回滚：不扣代价、不推进链、不清�
 });
 it('E5 装备或境界变化后仍按磨损比例开始下一战，灵力零值不被自动补满', () => {
   let p = ready();
+  p.realm.realmId='qi';p.realm.layer=10;p.lifespan.base=g.getRealmConfig('qi').baseLifespan;
   p.mapProgress.realms.qingshilin.exploration = 6;
   p.mapProgress.realms.qingshilin.condition = { healthBp: 5555, spiritBp: 0 };
   p = g.addItem(p, 'starter_4_armor').nextState;

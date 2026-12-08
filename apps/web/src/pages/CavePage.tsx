@@ -1,3 +1,4 @@
+import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
 import { caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
 import { CaveResourceIcon } from '../components/cave/CaveResourceIcon';
 import { CaveIncomeFloat, CaveEconomyFacility, CaveEconomyPayroll, CaveRecruit, caveEtaText } from '../components/cave/CaveEconomy';
@@ -237,7 +238,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [refinement, setRefinement] = useState<Refinement | null>(null);
   const [refining, setRefining] = useState(false);
   const waitingOre = useRef(false);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useActionNotice('');
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(''), 4500);
@@ -439,18 +440,14 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </section>
           </div>
         )}
-        <div className="cave-toasts">
-          {player.qiEconomyRulesVersion && (syncStatus.qiActionPending || syncStatus.qiActionNotice) && (
+        <div className="cave-toasts"><ActionNotice message={syncStatus.qiActionPending ? '' : syncStatus.qiActionNotice} announceInitial={false}/>
+          {player.qiEconomyRulesVersion && syncStatus.qiActionPending && (
             <p className="cave-notice" role="status">
               {syncStatus.qiActionPending ? '操作待回执 · ' + syncStatus.message : syncStatus.qiActionNotice}
               {syncStatus.qiActionPending && !syncStatus.busy && <button className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
             </p>
           )}
-          {notice && (
-            <p className="cave-notice" role="status">
-              {notice}
-            </p>
-          )}
+
         </div>
       </div>
       <footer className={`cave-command${player.qiV2 ? " cave-economy-command" : ""}`}>

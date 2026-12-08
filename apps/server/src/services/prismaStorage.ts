@@ -1,5 +1,5 @@
 import { PrismaClient, Prisma } from '@prisma/client';
-import { GONGFA_MIGRATION_ID, type PlayerState } from '@xianxia/shared';
+import { GONGFA_MIGRATION_ID, isMonsterId, type PlayerState } from '@xianxia/shared';
 import type { Storage, SaveRecord, Audit, ActionReceipt, CultivationBackup, GongfaBackup } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
@@ -58,6 +58,21 @@ export class PrismaStorage implements Storage {
       where: { userId, version }, orderBy: { nonce: 'asc' }, select: { payloadJson: true },
     });
     return rows.map(row => row.payloadJson as unknown as ActionReceipt);
+  }
+  async historicalBestiaryIds(userId:string):Promise<string[]> {
+    // Extract only enemy identities in SQL; do not load entire historical battle logs.
+    const rows=await this.db.$queryRaw<{id:string|null}[]>`
+      SELECT DISTINCT CASE WHEN jsonb_typeof(member.value) = 'string'
+        THEN member.value#>>'{}' ELSE member.value->>'monsterId' END AS id
+      FROM "action_logs" AS history
+      CROSS JOIN LATERAL jsonb_array_elements(
+        jsonb_path_query_array(history."payloadJson", '$.result.battles[*].report.roster[*] ? (@.side == "enemy")') ||
+        jsonb_path_query_array(history."payloadJson", '$.result.report.roster[*] ? (@.side == "enemy")') ||
+        jsonb_path_query_array(history."payloadJson", '$.result.bestiarySightings.seenIds[*]')
+      ) AS member(value)
+      WHERE history."userId" = ${userId} AND history."actionType" IN ('map', 'pet')
+    `;
+    return [...new Set(rows.map(row=>row.id).filter(isMonsterId))].sort();
   }
   async committedQiRequest(userId: string, requestId: string) {
     // Use the first commit if an older build left duplicate audit rows.

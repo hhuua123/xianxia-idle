@@ -7,7 +7,7 @@ import {
   getGearConfig,
   SECRET_REALMS,
   MAP_CONFIG,
-  sweepSecretRealm,
+  sweepSecretRealm, addItem,
   validateMapFile,
   type MapConfig,
   type SecretRealmId,
@@ -21,12 +21,12 @@ function swept(realmId: SecretRealmId, keyLow: number, hostile = false) {
   s.realm.periodIndex = 3;
   s.lifespan.base = getRealmConfig('yuanying').baseLifespan;
   for (const r of SECRET_REALMS)
-    s.mapProgress.realms[r.id] = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+    s.mapProgress.realms[r.id] = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
   s.mapProgress.currentMapNodeId = realmId;
   if (hostile) s.sect.sectRelations.qingyun = 'hostile';
   const p = applyDailyStaminaReset(s, 100);
   p.stamina.current = 50;
-  return sweepSecretRealm(p, realmId, 50, { keyLow, keyHigh: 7 });
+  return sweepSecretRealm(addItem(p,'map_token',30).nextState, realmId, 30, { keyLow, keyHigh: 7 });
 }
 
 describe('妖兽掉落表（D2）', () => {
@@ -43,7 +43,7 @@ describe('妖兽掉落表（D2）', () => {
       }
       const slots = rs.flatMap((r) => r.drops.equipment.itemIds.map((id) => getGearConfig(id)!.slot));
       expect(new Set(slots).size).toBe(6);
-      expect(slots).toHaveLength(6);
+      expect(slots).toHaveLength(realm === 'qi' ? 18 : 6);
     }
   });
 
@@ -60,15 +60,15 @@ describe('妖兽掉落表（D2）', () => {
     expect(new Set(means).size).toBe(means.length);
   });
 
-  it('扫荡 50 次不触发伏击，有叛门仇恨也一样；结果由种子确定', () => {
+  it('扫荡 30 次不触发伏击，有叛门仇恨也一样；结果由种子确定', () => {
     const a = swept('cuiweihantan', 3, true), b = swept('cuiweihantan', 3, true);
     expect(a.ok).toBe(true);
     expect(a).toEqual(b);
     expect(a.detail!.battles).toEqual([]);
     expect(a.detail!.reputationGained).toBe(0);
     const d = SECRET_REALMS.find((r) => r.id === 'cuiweihantan')!.drops;
-    expect(a.detail!.reward.spiritStones).toBeGreaterThanOrEqual(50 * d.spiritStoneMin);
-    expect(a.detail!.reward.spiritStones).toBeLessThanOrEqual(50 * d.spiritStoneMax);
+    expect(a.detail!.reward.spiritStones).toBeGreaterThanOrEqual(30 * d.spiritStoneMin);
+    expect(a.detail!.reward.spiritStones).toBeLessThanOrEqual(30 * d.spiritStoneMax);
   });
 
   it('大样本下每次期望接近设计值：灵草 0.75、精魄 0.15、妖骨 0.45、妖丹 0.09、妖兽肉 1.2、装备 5%', () => {
@@ -77,9 +77,9 @@ describe('妖兽掉落表（D2）', () => {
     for (let k = 0; k < 60; k++) {
       const r = swept('cuiweihantan', 1000 + k);
       expect(r.ok).toBe(true);
-      runs += 50;
+      runs += 30;
       for (const item of r.detail!.reward.items) {
-        const key = item.itemId.startsWith('starter_') ? 'gear' : item.itemId;
+        const key = getItemConfig(item.itemId)?.category === 'equipment' ? 'gear' : item.itemId;
         total[key] = (total[key] ?? 0) + item.quantity;
       }
     }
@@ -114,4 +114,30 @@ describe('妖兽掉落表（D2）', () => {
       expect(() => validateMapFile(copy)).toThrow();
     }
   });
+});
+
+it('练气三图同部位逐档增强，所有奖励出口禁止越境装备', () => {
+  const realms = SECRET_REALMS.slice(0, 3);
+  for (const slot of ['weapon', 'armor', 'helm', 'ring', 'boots', 'necklace']) {
+    const gear = realms.map(r => getGearConfig(r.drops.equipment.itemIds.find(id => getGearConfig(id)?.slot === slot)!)!);
+    for (const stat of Object.keys(gear[0].statBonuses)) {
+      const values = gear.map(g => g.statBonuses[stat as keyof typeof g.statBonuses]!);
+      expect(values[1]).toBeGreaterThan(values[0]);
+      expect(values[2]).toBeGreaterThan(values[1]);
+    }
+  }
+  for (const target of ['pool', 'material', 'boss', 'chest', 'encounter', 'chain', 'chainChoice']) {
+    const c = structuredClone(MAP_CONFIG) as MapConfig;
+    const r = c.realms[0];
+    const id = 'starter_2_weapon';
+    if (target === 'pool') r.drops.equipment.itemIds[0] = id;
+    else if (target === 'material') r.drops.items[0].itemId = id;
+    else {
+      const reward = target === 'boss' ? r.bossReward : target === 'chest' ? r.chests[0].reward
+        : target === 'encounter' ? r.encounters[0].choices[0].reward
+        : target === 'chain' ? r.chain.reward : r.chain.nodes[0].choices[0].reward;
+      reward.items = [{ itemId: id, quantity: 1 }];
+    }
+    expect(() => validateMapFile(c)).toThrow('equipment exceeds realm grade');
+  }
 });

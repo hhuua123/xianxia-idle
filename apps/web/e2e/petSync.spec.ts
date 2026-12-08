@@ -174,9 +174,9 @@ for (const [width, theme] of [[375, 'light'], [375, 'dark'], [1280, 'light'], [1
     // 去掉故障后就地核对：恢复原回执，扣费/发放/序号各一次，锁解除。
     net.stick(null);
     await checkButton(page).dblclick();
-    await expect(banner(page)).toHaveAttribute('data-state', 'done');
-    await expect(banner(page)).toContainText('已核对确认');
-    await expect(banner(page)).toContainText('灵石');
+    await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
+    await expect(page.locator('.action-notice-stack')).toContainText('已核对确认');
+    await expect(page.locator('.action-notice-stack')).toContainText('灵石');
     await page.getByRole('tab', { name: /材料与日常/ }).click();
     const after = await session(page);
     expect(after).toMatchObject({ pending: 0, coupon: before.coupon + 1, serial: before.serial + 1, version: before.version + 1 });
@@ -248,7 +248,7 @@ test('响应丢失/网络错误保留原请求；未确认后 409/422/503/401 �
   await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
   net.stick(null);
   await checkButton(page).click();
-  await expect(banner(page)).toHaveAttribute('data-state', 'done');
+  await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
   const after = await session(page);
   expect(after).toMatchObject({ pending: 0, coupon: before.coupon + 1, serial: before.serial + 1, version: before.version + 1 });
   save('sync-codes', { before, after, requests: net.log });
@@ -283,7 +283,7 @@ test('首响应仍挂起时刷新：null 版本保留原请求，冲突不解除
     await expect(banner(page)).not.toContainText('未扣除');
     net.stick(null);
     await checkButton(page).click();
-    await expect(banner(page)).toHaveAttribute('data-state', 'done');
+    await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
     const after = await session(page);
     expect(after).toMatchObject({ pending: 0, coupon: before.coupon + 1, serial: before.serial + 1, version: before.version + 1 });
     expect(after.petReceiptVersion).toBeUndefined();
@@ -361,7 +361,7 @@ for (const width of [375, 1280]) {
       await expect(heroName).toHaveCount(0);
       net.stick(null);
       await checkButton(page).click();
-      await expect(banner(page)).toHaveAttribute('data-state', 'done');
+      await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
       await expect(page.getByRole('dialog', { name: /进化成功/ })).toHaveCount(0);
     } else {
       // 同一页面实例里核对成功：按真实回执播放可跳过的进化揭示。

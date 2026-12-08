@@ -6,7 +6,7 @@ export const hasLegacyRealmSet = (realms: object) =>
   Object.keys(realms).length === legacyIds.length && legacyIds.every((id) => Object.hasOwn(realms, id));
 
 /** Keep existing progress and encounters. Saves made before daily tracking start with no counted runs. */
-export function migrateMapProgress(state: PlayerState): PlayerState {
+function migrateAtlasProgress(state: PlayerState): PlayerState {
   const map = state.mapProgress;
   if (!map?.realms) return state;
   if (map.currentMapNodeId !== undefined) {
@@ -45,4 +45,25 @@ export function migrateMapProgress(state: PlayerState): PlayerState {
           : map.visitedRealmIds,
     },
   };
+}
+
+/** One-time 50 → 30 conversion. Claimed chests remain claimed; never grants new rewards. */
+export function migrateExpeditionProgress(prepared: PlayerState): PlayerState {
+  const map = prepared.mapProgress;
+  if (!map?.realms || map.expeditionRulesVersion === 2) return prepared;
+  const convert = (n: number) => n <= 15 ? Math.floor(n * 10 / 15)
+    : n <= 30 ? 10 + Math.floor((n - 15) * 10 / 15) : 20 + Math.floor((n - 30) / 2);
+  const realms = {...map.realms};
+  for (const id of Object.keys(realms) as (keyof typeof realms)[]) {
+    const p = realms[id];
+    if (!p || !Number.isSafeInteger(p.exploration) || p.exploration < 0 || p.exploration > 50 ||
+      !Array.isArray(p.claimedMilestones) || p.claimedMilestones.some(m => ![15,30,50].includes(m))) return prepared;
+    realms[id] = {...p, exploration: p.exploration > 0 ? Math.max(1,convert(p.exploration)) : 0,
+      claimedMilestones: p.claimedMilestones.map(m => ({15:10,30:20,50:30})[m as 15|30|50])};
+  }
+  return {...prepared,mapProgress:{...map,expeditionRulesVersion:2,realms}};
+}
+
+export function migrateMapProgress(state: PlayerState): PlayerState {
+  return migrateExpeditionProgress(migrateAtlasProgress(state));
 }

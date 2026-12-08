@@ -1,3 +1,4 @@
+import { PROGRESSION } from './progressionSupplies';
 import { QI_V2, jointArrayUpgradeCost, jointBalance, qiV2Array, qiV2MinArray, qiV2RootUnlock } from './qiV2Config';
 import { releaseHistoricalQi } from './qiV2';
 import { getQiArrayLevel, getQiRealmCaps, minimumQiArrayLevel, QI_ECONOMY } from './qiConfig';
@@ -572,12 +573,10 @@ export function getSpiritRootUpgradePlan(
     const allowance = v2 ? getRootAllowance(state) : null;
     const baseCost = target && allowance ? qiV2Array(stage === 1 ? 1 : qiV2RootUnlock(Math.min(QI_V2.array.maxRootUses,allowance.nextUse))).capacity
       : target?.costToEnter ?? 0;
-    const affinity = target && target.stage >= QI_ECONOMY.affinity.targetStageFrom &&
-      target.stage <= QI_ECONOMY.affinity.targetStageTo && state.spiritRoots.affinity.includes(element)
-      ? QI_ECONOMY.affinity.discountBp : 0;
+    const affinity = target && state.spiritRoots.affinity.includes(element) ? PROGRESSION.affinityDiscountBp : 0;
     const minimumStage = Math.min(...Object.values(state.spiritRoots.stages));
     const resonance = QI_ECONOMY.resonance.discountTiers.filter(row => row.allFiveAtLeast <= minimumStage).at(-1)?.discountBp ?? 0;
-    const discountBp = v2 && stage === 1 ? 0 : Math.max(affinity, resonance);
+    const discountBp = Math.max(affinity, resonance);
     const qiCost = !target ? 0 : v2 ? Math.ceil(baseCost * (10_000-discountBp)/10_000)
       : Math.max(1,Math.floor((baseCost*(10_000-discountBp)+5_000)/10_000));
     const tested = v2?.rootTested ?? (state.spiritRoots.fateRemark !== '' || state.spiritRoots.affinity.length > 0 ||
@@ -605,9 +604,9 @@ export function getSpiritRootUpgradePlan(
   const nextGrade = nextStage === null ? null : getSpiritGradeOfStage(nextStage);
   const hasAffinity = state.spiritRoots.affinity.includes(element);
   const discountApplied =
-    !atMaxStage && hasAffinity && nextGrade !== null && nextGrade.id === AFFINITY_CONFIG.gradeId;
+    !atMaxStage && hasAffinity && nextGrade !== null;
   const qiCost = discountApplied
-    ? Math.round(baseCost * (1 - AFFINITY_CONFIG.discountRate))
+    ? Math.round(baseCost * (1 - PROGRESSION.affinityDiscountBp / 10000))
     : baseCost;
   const insufficientReason: UpgradeSpiritRootReason | null = atMaxStage
     ? 'max_stage'
@@ -634,7 +633,7 @@ export function getSpiritRootUpgradePlan(
     nextGradeName: nextGrade?.name ?? null,
     baseCost,
     discountApplied,
-    discountRate: AFFINITY_CONFIG.discountRate,
+    discountRate: PROGRESSION.affinityDiscountBp / 10000,
     discountGradeName,
     qiCost,
     upgradeable: !atMaxStage && state.spiritQi >= qiCost,

@@ -1,3 +1,4 @@
+import { ActionNotice, useActionNotice } from './game/ActionNotice';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { syncClient } from '../services/syncClient';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
@@ -21,7 +22,7 @@ export function LocalSaveNotice({ message, problem, onRecovery }: {
   const [original, setOriginal] = useState<{ raw: string; source: LocalSaveIdentity } | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useActionNotice('');
   const [retryResult, setRetryResult] = useState<{ count: number; message: string } | null>(null);
   const restart = useRef<HTMLButtonElement>(null);
   const restoreRestartFocus = useCallback(() => restart.current?.focus(), []);
@@ -87,8 +88,7 @@ export function LocalSaveNotice({ message, problem, onRecovery }: {
           } finally { setBusy(false); }
         }}>重试读取本地存档</SealButton>
       </div>
-      <p role="status">{!open && (feedback || (retryResult &&
-        `第 ${retryResult.count} 次重试：${retryResult.message}`))}</p>
+      <ActionNotice message={retryResult ? `第 ${retryResult.count} 次重试：${retryResult.message}` : ''} announceInitial={false}/>
       <ScrollModal open={open} title="确认重新开始" focusTitle closeLabel="取消" restoreFocus={restoreRestartFocus}
         onClose={() => { if (!busy) setOriginal(null); }}>
         <p>游戏会先在本机持久备份原档及关联备份，再创建新角色。本页的临时进度会清空。你可以先导出一份下载文件。</p>
@@ -96,7 +96,7 @@ export function LocalSaveNotice({ message, problem, onRecovery }: {
           <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.currentTarget.checked)} />
           我已了解并愿意创建新角色
         </label>
-        {original && feedback && <p role="alert">{feedback}</p>}
+
         <SealButton disabled={!confirmed || busy} onClick={async () => {
           if (!original || !confirmed || busy) return;
           setFeedback('');

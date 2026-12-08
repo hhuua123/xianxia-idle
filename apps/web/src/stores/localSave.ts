@@ -1,8 +1,11 @@
-import { migrateCaveArrayBalance, normalizePets, validPetSave, freshPets, purgeRetiredItems } from '@xianxia/shared';
+import {validForging} from '@xianxia/shared';
+import { normalizeAlchemy, migrateCaveArrayBalance, normalizePets, validPetSave, freshPets, purgeRetiredItems } from '@xianxia/shared';
 /** Phase 1 本地临时存档：可被本机修改，不提供防作弊保证。
  * Phase 4 用服务端权威存档/时间/随机与版本重放替换本适配层。
  * 只读取本期版本；损坏或不兼容数据保留原键，不静默覆盖。 */
 import {
+  validBestiaryProgress,
+  backfillBestiaryHistory,
   SECT_IDS,
   migrateNumericState,
   migrateMapProgress,
@@ -145,6 +148,7 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
     petSystemVersion: 2,
     pets: freshPets(),
     daoCodex: [],
+    bestiary: {version:1,seenIds:[],historyVersion:1},
     craftingNonce: 0,
     mapProgress: createInitialMapProgress(),
     stamina: createInitialStaminaState(),
@@ -160,12 +164,12 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
   } as unknown as PlayerState;
   try {
     if (
-      !validPetSave(p) ||
+      !validPetSave(p) || !validBestiaryProgress(p.bestiary) ||
       !validNumericState(p) ||
       !validIdentityState(p) ||
       !validInventoryState(p) ||
       !validEventState(p) ||
-      !validSectState(migrateSectDuty(raw as unknown as PlayerState).sect) ||
+      !validForging(raw as unknown as PlayerState) || !validSectState(migrateSectDuty(raw as unknown as PlayerState).sect) ||
       !(allowLegacyGongfa && p.skillSystemVersion === undefined ? validLegacyGongfaSnapshot(p) : validLoadoutState(p)) ||
       !validMapState(p) ||
       !validCommerceState(p.commerce)
@@ -314,8 +318,8 @@ function publishedPlayer(envelope: ReturnType<typeof validateSaveEnvelope>) {
   const player = envelope.player as unknown as PlayerState;
   // The explicit current stamp selects the shared validation-only branch.
   // Both an installed primary and its IndexedDB import obey the same contract.
-  prepareCloudPlayerSave(player);
-  return player;
+  const prepared=prepareCloudPlayerSave(player).state;
+  return {...player,mapProgress:prepared.mapProgress};
 }
 
 function checkEarlyLocalLayout(player: Record<string, unknown>, schema: number) {
@@ -363,8 +367,12 @@ function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCu
     const archives: { key: string; ifMissing?: boolean }[] = [];
     const load = (player: PlayerState) => {
       if (backup) archives.push({ key: backup });
+      if(record(originalPlayer.mapProgress)&&originalPlayer.mapProgress.expeditionRulesVersion!==2)
+        archives.push({key:`${LOCAL_SAVE_KEY}-pre-expedition-30-v2`,ifMissing:true});
+      if(!record(originalPlayer.bestiary)||originalPlayer.bestiary.historyVersion!==1)
+        archives.push({key:`${LOCAL_SAVE_KEY}-pre-bestiary-history-v1`,ifMissing:true});
       return { save: {
-        player: normalizePets(migrateCaveArrayBalance(player)), savedAtMs, pendingMs, devNonce, revision,
+        player: backfillBestiaryHistory(normalizeAlchemy(normalizePets(migrateCaveArrayBalance(player)))), savedAtMs, pendingMs, devNonce, revision,
         ...(current === null || (captureQiSource && key === LOCAL_SAVE_KEY && schemaVersion < 9) ? { sourceValue: value } : {}),
         ...(typeof resetId === 'string' ? { resetId } : {}),
         pills: getInventoryPillCounts(player),
@@ -661,7 +669,7 @@ function historicalQiRevision(raw: string) {
   catch { return 'unreadable' as const; }
 }
 const recoveryPrefix = `${LOCAL_SAVE_KEY}-recovery-`;
-const migrationBackupSuffixes = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'cultivation-v2', 'cultivation-v3', 'cultivation-rules-v2', 'qi-economy-v1', 'qi-economy-v2'];
+const migrationBackupSuffixes = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'cultivation-v2', 'cultivation-v3', 'cultivation-rules-v2', 'qi-economy-v1', 'qi-economy-v2', 'bestiary-history-v1'];
 const migrationBackupKeys = new Set([
   PREVIOUS_SLOT_BACKUP, PRE_REVISION_BACKUP, LOCK_SLOT_BACKUP,
   ...[LEGACY_LOCAL_SAVE_KEY, PRE_REVISION_SAVE_KEY, LOCAL_SAVE_KEY].flatMap((key) =>
@@ -949,6 +957,16 @@ function persistLocalSave(save: LocalSave, replacing: boolean, slots: SaveSlots)
     }
     // Only a published primary can mark an archive as the source of a successful migration.
     // Retain the immutable source bytes before publishing that link in the primary write.
+    if(!replacing&&prior&&save.player.mapProgress.expeditionRulesVersion===2){
+      const previous=JSON.parse(prior).player;
+      const expeditionBackupKey=`${LOCAL_SAVE_KEY}-pre-expedition-30-v2`;
+      if(previous?.mapProgress?.expeditionRulesVersion!==2&&!slots.getItem(expeditionBackupKey))slots.setItem(expeditionBackupKey,prior);
+    }
+    if(!replacing&&prior&&save.player.bestiary?.historyVersion===1){
+      const previous=JSON.parse(prior).player;
+      const historyBackupKey=`${LOCAL_SAVE_KEY}-pre-bestiary-history-v1`;
+      if(previous?.bestiary?.historyVersion!==1&&!slots.getItem(historyBackupKey))slots.setItem(historyBackupKey,prior);
+    }
     let qiSource = !replacing && record(published) && record(published.qiMigrationSource) &&
       typeof published.qiMigrationSource.key === 'string' && published.qiMigrationSource.key.startsWith(qiBackupHistoryPrefix) &&
       integer(published.qiMigrationSource.revision)

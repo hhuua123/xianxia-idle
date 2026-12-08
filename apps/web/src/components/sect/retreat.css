@@ -1,0 +1,47 @@
+.retreat-chamber { flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);border:1px solid var(--border-subtle);background:var(--bg-card); }
+.retreat-illustration { position:relative;min-height:0;overflow:hidden; }
+.retreat-illustration>img { width:100%;height:100%;object-fit:cover;object-position:center; }
+.retreat-selection { min-width:0;align-self:center;padding:14px; }
+.retreat-selection h3 { font:600 28px var(--font-realm);margin:0 0 6px; }
+.retreat-selection p { font-size:13px;line-height:1.6;margin:8px 0; }
+.retreat-selection header>p,.retreat-yield-note { color:var(--text-secondary); }
+.retreat-plan { margin:12px 0;padding-block:10px;border-block:1px solid var(--border-subtle); }
+.retreat-plan p { margin:0;color:var(--text-secondary); }
+.retreat-selection .sect-retreat-gain { margin-bottom:0;color:var(--accent-jade); }
+.sect-retreat-gain strong { display:block;font:600 30px var(--font-realm);margin-top:6px;overflow-wrap:anywhere; }
+.retreat-selection>.seal-button { width:100%;min-height:44px;margin-top:12px; }
+.retreat-selection .sect-affairs-note { margin:10px 0 0;font-size:12px; }
+.retreat-countdown { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#122a2580;color:#fff7e8; }
+.retreat-countdown strong { font:600 84px var(--font-realm); }
+.retreat-countdown span { font-size:18px;margin-top:16px; }
+.retreat-illustration[data-active=true]>img { animation:retreat-breath 3s ease-in-out; }
+.retreat-result { text-align:center;padding:20px; }
+.retreat-result strong { display:block;font-size:36px;color:var(--accent-jade);margin:16px 0; }
+@keyframes retreat-breath { 50% { transform:scale(1.06);filter:brightness(1.2); } }
+/* Keep the chamber inside the original sect desk, below its building navigation. */
+.sect-manor.sect-practice { --sect-content-size:minmax(0,1fr); }
+.sect-practice .sect-manor-service { display:flex;flex-direction:column;padding:10px; }
+.sect-practice .sect-manor-service>.sect-manor-npc { display:none; }
+.sect-practice .sect-manor-task-content { display:flex;flex:1;min-height:0;padding:0; }
+@media(max-width:790px) {
+ .sect-manor.sect-practice { overflow:visible; }
+ .sect-practice .sect-manor-core { grid-template-rows:auto minmax(0,1fr);gap:5px; }
+ .sect-practice .sect-manor-people ul { padding:0; }
+ .sect-practice .sect-manor-people button { padding:2px; }
+ .sect-practice .sect-manor-people img { width:30px; }
+ .sect-practice .sect-manor-service { padding:6px; }
+ .retreat-chamber { grid-template-columns:minmax(50px,.3fr) minmax(0,1fr); }
+ .retreat-selection { padding:8px; }.retreat-selection h3 { font-size:21px; }
+ .retreat-selection p { margin:3px 0;font-size:12px; }
+ .retreat-selection header { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px; }
+ .retreat-selection header h3 { font-size:20px;margin:0; }
+ .retreat-selection header>p { font-size:11px;margin:0; }
+ .retreat-plan { margin:4px 0;padding-block:2px; }
+ .retreat-yield-note { display:none; }
+ .retreat-selection .sect-retreat-gain { display:flex;align-items:baseline;flex-wrap:wrap;gap:4px; }
+ .sect-retreat-gain strong { font-size:24px;margin-top:0; }
+ .retreat-selection>.seal-button { margin-top:4px; }
+ .retreat-selection .sect-affairs-note { margin-top:0; }
+ .retreat-countdown strong { font-size:48px; }.retreat-countdown span { font-size:12px;writing-mode:vertical-rl; }
+}
+@media(prefers-reduced-motion:reduce) { .retreat-illustration[data-active=true]>img { animation:none; } }

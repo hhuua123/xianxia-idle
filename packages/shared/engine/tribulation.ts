@@ -1,3 +1,5 @@
+import { createPlayerCombatUnit } from './stats';
+import { runBattle } from './combatEngine';
 import data from '../config/tribulationRates.json';
 import { getRealmConfig, getPojingPillForRealm, POJING, TRIBULATION } from './config';
 import { countUnlockedItem, removeItem } from './inventory';
@@ -30,7 +32,7 @@ export function enableManualTribulation(state: PlayerState): PlayerState {
 }
 
 /** A single shared quote for readiness, base probability and target; no UI formulas. */
-export function getTribulationPlan(state: PlayerState, pillCount = 0) {
+export function getTribulationPlan(state: PlayerState, pillCount = 0, demonPillCount = 0) {
   if (state.tribulation?.version !== TRIBULATION_RULES_VERSION || state.numericVersion !== 3 || getCultivationTutorial(state) || !formalRealm(state.realm.realmId)) return null;
   const {realmId,periodIndex,layer} = state.realm;
   const config = getRealmConfig(realmId);
@@ -43,15 +45,19 @@ export function getTribulationPlan(state: PlayerState, pillCount = 0) {
   const rates = data.realms[realmId];
   const basePercent = gate === 'layer' ? rates.layerPercent[periodIndex] : gate === 'period' ? rates.periodPercent[periodIndex] : rates.realmPercent;
   // 破境丹：本境界品级，每颗固定加成；小层/中阶段与大境界各有单次上限。
-  const pill = getPojingPillForRealm(realmId);
-  const maxPills = pill ? (gate === 'realm' ? POJING.maxPerRealmGate : POJING.maxPerMinorGate) : 0;
+  const pill = getPojingPillForRealm(gate === "realm" ? nextRealm : realmId);
+  const failBonus = Math.min(state.breakthroughFailCount,TRIBULATION.maxFailBonusStacks)*TRIBULATION.failBonusPerFail;
+  const maxPills = pill ? Math.min(10,Math.max(0,Math.ceil((100-basePercent-Math.round(failBonus*100))/10))) : 0;
+  const demonPillId=gate==='realm' ? `alchemy_${nextRealm}_demon` : null;
+  const demonPillsAvailable=demonPillId ? countUnlockedItem(state,demonPillId) : 0;
+  const validDemonCount=Number.isSafeInteger(demonPillCount)&&demonPillCount>=0&&demonPillCount<=(gate==='realm'?10:0);
+  const demonStrength=(120-5*demonPillCount)/100;
   const pillsAvailable = pill ? countUnlockedItem(state, pill.id) : 0;
   const validPillCount = Number.isSafeInteger(pillCount) && pillCount >= 0 && pillCount <= maxPills;
   const pillBonus = validPillCount ? pillCount * POJING.bonusPerPill : 0;
-  const failBonus = Math.min(state.breakthroughFailCount,TRIBULATION.maxFailBonusStacks)*TRIBULATION.failBonusPerFail;
   const cost = cultivationCostMicro(step.nextCostPoints);
   const loss = cost * BigInt(data.failureLoss.numerator) / BigInt(data.failureLoss.denominator);
-  return {gate,target,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
+  return {gate,target,demonPillId,demonPillsAvailable,demonStrength,validDemonCount,demonPillCount,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
     pillId:pill?.id ?? null,maxPills,pillsAvailable,pillCount:validPillCount ? pillCount : 0,validPillCount,
     successRate:Math.min(1,basePercent/100+failBonus+pillBonus),costMicro:cost.toString(),failureLossMicro:loss.toString(),
     weaknessRemainingMs:state.tribulation.weaknessRemainingMs,
@@ -60,7 +66,7 @@ export function getTribulationPlan(state: PlayerState, pillCount = 0) {
 
 /** Called by existing realmBreakthrough action: exactly one server-private roll per entire encounter. */
 export function attemptManualTribulation(state: PlayerState, options?: TribulationOptions): BreakthroughActionResult {
-  const plan = getTribulationPlan(state,options?.pillCount ?? 0);
+  const plan = getTribulationPlan(state,options?.pillCount ?? 0,options?.demonPillCount ?? 0);
   const reject = (reason: BreakthroughActionResult['reason']): BreakthroughActionResult => ({ok:false,nextState:state,reason});
   if (!plan) return reject('terminal_realm');
   if (plan.weaknessRemainingMs > 0) return reject('tribulation_weakness');
@@ -69,7 +75,16 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
   if (!isValidAuthoritativeRoll(options.authoritativeRoll)) return reject('invalid_rng_params');
   if (!plan.validPillCount) return reject('invalid_pill_for_realm');
   if (plan.pillCount > plan.pillsAvailable) return reject('pill_missing');
-  const success = options.authoritativeRoll < plan.successRate;
+  if(!plan.validDemonCount)return reject('invalid_pill_for_realm');
+  if(plan.demonPillCount>plan.demonPillsAvailable)return reject('pill_missing');
+  let demonBattle: import('../types/combat').BattleResult|undefined;
+  if(plan.gate==='realm') {
+    const solo=clonePlayerState(state);solo.companions.activeIds=[];if(solo.pets)solo.pets.activePetId=null;
+    const player=createPlayerCombatUnit(solo);
+    const enemy={...player,id:'inner_demon',name:'心魔化身',health:player.stats.health*plan.demonStrength,stats:{...player.stats,health:player.stats.health*plan.demonStrength,attack:player.stats.attack*plan.demonStrength}};
+    demonBattle=runBattle(player,enemy,options.battleSeed??{keyLow:Math.floor(options.authoritativeRoll*4294967295),keyHigh:0x616c6368});
+  }
+  const success = (!demonBattle || demonBattle.winner==='player') && options.authoritativeRoll < plan.successRate;
   // 服下的破境丹无论成败都消耗；只扣未锁定的堆叠。
   let next = clonePlayerState(state);
   for (let left = plan.pillCount; left > 0;) {
@@ -79,6 +94,12 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
     next = removed.nextState;
     left -= n;
   }
+  for(let left=plan.demonPillCount;left>0;) {
+    const stack=next.inventory.find(i=>i.itemId===plan.demonPillId&&!i.locked)!;
+    const n=Math.min(left,stack.quantity),removed=removeItem(next,stack.instanceId,n);
+    if(!removed.ok)return reject('pill_missing');next=removed.nextState;left-=n;
+  }
+  if(demonBattle)next.tribulation={...next.tribulation!,demonBattle};
   const amount = BigInt(success ? plan.costMicro : plan.failureLossMicro);
   debitCultivationV3(next,amount,!success);
   if (success) {
@@ -95,7 +116,7 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
     next.breakthroughFailCount++;
   }
   return {ok:true,nextState:normalizePets(next,false),detail:{kind:'realm-tribulation',gate:plan.gate,
-    thunderCount:plan.thunderCount,success,successRate:plan.successRate,roll:options.authoritativeRoll,
+    ...(demonBattle?{demonBattle,demonStrength:plan.demonStrength}:{}),thunderCount:plan.thunderCount,success,successRate:plan.successRate,roll:options.authoritativeRoll,
     failBonusApplied:plan.failBonus,pillBonusApplied:plan.pillBonus,fromRealmId:state.realm.realmId,
     toRealmId:plan.target.realmId,consumedCultivationMicro:amount.toString(),failCountAfter:next.breakthroughFailCount,
     ...(plan.pillCount ? {pillUsedId:plan.pillId!,pillsUsed:plan.pillCount} : {})}};

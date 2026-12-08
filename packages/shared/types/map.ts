@@ -44,9 +44,11 @@ export interface SecretEncounterInstance {
   encounterId: string;
 }
 export interface MapProgress {
+  expeditionRulesVersion?: 2;
   realms: Record<SecretRealmId, SecretRealmProgress>;
   currentMapNodeId: string;
   dailyRunsByRealm: Record<string, number>;
+  dailySweepsByRealm?: Record<string, number>;
   visitedRealmIds: SecretRealmId[];
   currentRoomId: MudRoomId;
   pendingSecretEncounter: SecretEncounterInstance | null;

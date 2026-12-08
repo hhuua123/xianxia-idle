@@ -1,0 +1,182 @@
+{
+  "ui": "docs/sect-progression-v2/interface-reference.png",
+  "generatedWith": "built-in image_gen",
+  "core": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "retreat_1h",
+        "path": "apps/web/public/assets/icons/items/retreat_1h.png",
+        "prompt": "One single Chinese Xianxia retreat command token: a pale jade rectangular talisman tablet suspended by a slim moss-green silk cord, one recessed circular breathing-ring emblem, tiny antique gold edge, distinctly a precious cultivation admission token, no letters or numerals, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, delicate flat-meets-watercolor minimal shading, transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One single isolated complete object, generous transparent padding, square asset."
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "retreat_2h",
+        "path": "apps/web/public/assets/icons/items/retreat_2h.png",
+        "prompt": "One single Chinese Xianxia retreat command token: an antique gold and deep jade rectangular talisman tablet suspended by a slim ochre silk cord, two interlocking circular breathing-ring emblems, distinctly a higher-tier precious cultivation admission token, no letters or numerals, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, delicate flat-meets-watercolor minimal shading, transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One single isolated complete object, generous transparent padding, square asset."
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "qingyang_furnace",
+        "path": "apps/web/public/assets/icons/items/qingyang_furnace.png",
+        "prompt": "One single Chinese Xianxia alchemy furnace: an elegant small round bronze three-legged pill furnace with jade-green glaze panels, a lotus-shaped lid and small top vent, a restrained curl of pale herb vapor, distinct antique alchemist's tool, delicate handpainted object, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, delicate flat-meets-watercolor minimal shading, transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One single isolated complete object, generous transparent padding, square asset."
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "xuanhuo_cauldron",
+        "path": "apps/web/public/assets/icons/items/xuanhuo_cauldron.png",
+        "prompt": "One single Chinese Xianxia forging cauldron: a sturdy dark iron square-bellied tripod crucible with two arch handles, antique copper rim, subtle ember-orange inner glow and muted jade seal motif, visibly for refining metal weapons rather than boiling herbs, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, delicate flat-meets-watercolor minimal shading, transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One single isolated complete object, generous transparent padding, square asset."
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "commerce_foundation_weapon",
+        "prompt": "a complete elegant blue-jade Chinese straight sword with antique gold guard and tassel, tip up diagonally, entire blade visible, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. A single isolated foundation-realm equipment object, premium understated Guofeng game inventory art, complete silhouette, clear small icon readability, square image with generous padding.",
+        "path": "apps/web/public/assets/icons/items/commerce_foundation_weapon.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "commerce_foundation_armor",
+        "prompt": "a folded blue-gray Daoist cultivator robe with jade pauldrons, antique gold stitching and a narrow pale sash, no person, complete visible robe silhouette, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. A single isolated foundation-realm equipment object, premium understated Guofeng game inventory art, complete silhouette, clear small icon readability, square image with generous padding.",
+        "path": "apps/web/public/assets/icons/items/commerce_foundation_armor.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "commerce_foundation_helm",
+        "prompt": "a refined pale blue jade lotus crown with three slim upward leaf-shaped points and antique gold base, no face or head, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. A single isolated foundation-realm equipment object, premium understated Guofeng game inventory art, complete silhouette, clear small icon readability, square image with generous padding.",
+        "path": "apps/web/public/assets/icons/items/commerce_foundation_helm.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "commerce_foundation_ring",
+        "prompt": "an elegant oval pale blue jade finger ring with a small bright blue crystal setting and antique gold shoulders, clearly a finger ring, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. A single isolated foundation-realm equipment object, premium understated Guofeng game inventory art, complete silhouette, clear small icon readability, square image with generous padding.",
+        "path": "apps/web/public/assets/icons/items/commerce_foundation_ring.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "commerce_foundation_boots",
+        "prompt": "a complete pair of blue-gray silk cultivator boots, jade edging and subtle antique gold cloud embroidery, both boots visible, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. A single isolated foundation-realm equipment object, premium understated Guofeng game inventory art, complete silhouette, clear small icon readability, square image with generous padding.",
+        "path": "apps/web/public/assets/icons/items/commerce_foundation_boots.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "commerce_foundation_necklace",
+        "prompt": "a thin silk necklace with one pale blue jade lotus pendant and two tiny antique gold beads, entire complete necklace loop visible, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. A single isolated foundation-realm equipment object, premium understated Guofeng game inventory art, complete silhouette, clear small icon readability, square image with generous padding.",
+        "path": "apps/web/public/assets/icons/items/commerce_foundation_necklace.png"
+      }
+    }
+  ],
+  "pills": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_demon",
+        "prompt": "a single dark purple ceramic medicine bottle with a silver cloud stopper and a subtle tranquil mirror emblem, two small violet pills at its base, a calming heart-demon suppressing elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_demon.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_pet",
+        "prompt": "a single ivory medicine bottle with a tiny jade beast paw embossed emblem and amber seal cord, two amber pills at its base, a spirit-beast advancement elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_pet.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_health",
+        "prompt": "a single celadon jade medicine bottle with a white lotus embossed emblem and ivory stopper, two pale green pills at its base, a vitality boosting cultivation elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_health.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_attack",
+        "prompt": "a single deep vermilion medicine bottle with an antique gold tiger claw embossed emblem and jade stopper, two warm red pills at its base, a combat strength cultivation elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_attack.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_spirit",
+        "prompt": "a single indigo medicine bottle with a pale crescent moon embossed emblem and tiny silver stopper, two blue pills at its base, a spiritual awareness cultivation elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_spirit.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_physicalresist",
+        "prompt": "a single antique bronze and pale jade medicine bottle with a small shield embossed emblem and bronze stopper, two muted ochre pills at its base, a physical resilience elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_physicalresist.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_magicresist",
+        "prompt": "a single ivory and soft blue jade medicine bottle with a water ripple embossed emblem and jade stopper, two icy blue pills at its base, a magical resistance elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_magicresist.png"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": "alchemy_speed",
+        "prompt": "a single pale sage-green medicine bottle with a light feather embossed emblem and ivory stopper, two jade green pills at its base, a movement swiftness elixir, minimalist Chinese Xianxia flat vector emblem icon, refined ink lineart with subtle antique gold (#B58938) and jade (#2E7D6B) accents, centered composition, high readability at small mobile sizes, flat-meets-watercolor minimal shading, genuine transparent background, strictly NO text, NO characters, NO shadows, NO clutter, NO watermarks. One complete isolated inventory icon object group, premium understated Guofeng game item art, square image with generous padding. No border or label.",
+        "path": "apps/web/public/assets/icons/items/alchemy_speed.png"
+      }
+    }
+  ],
+  "interfaceDirection": "以现有天川舆图截图为画风参考：宣纸底、青玉按钮、细线框、宋体标题、水墨山景、宗门导航、三列两排悬赏交付卡片、当前境界标记、需求/奖励/持有分行。实际界面保留既有宗门人物与建筑入口，手机单列。",
+  "demonRefinement": "Remove ALL gray-white smoke, haze, aura, mist, particles and background residue above or around the bottle. Preserve the elegant dark-purple bottle, silver cloud-shaped solid stopper, gold cord, tiny violet pills and refined Chinese ink-watercolor style. Keep ONLY the complete bottle, its solid stopper, cord, and two pills as one small centered object group with generous actual transparent background. No text, no characters, no labels, no new scenery, no smoke, no glow. Improve crisp small-icon readability. Exact square transparent PNG.",
+  "reusedQiArtwork": [
+    {
+      "source": "apps/web/public/assets/icons/items/qi_stage_2_weapon.png",
+      "destination": "apps/web/public/assets/icons/items/commerce_qi_weapon.png"
+    },
+    {
+      "source": "apps/web/public/assets/icons/items/qi_stage_2_armor.png",
+      "destination": "apps/web/public/assets/icons/items/commerce_qi_armor.png"
+    },
+    {
+      "source": "apps/web/public/assets/icons/items/qi_stage_2_helm.png",
+      "destination": "apps/web/public/assets/icons/items/commerce_qi_helm.png"
+    },
+    {
+      "source": "apps/web/public/assets/icons/items/qi_stage_2_ring.png",
+      "destination": "apps/web/public/assets/icons/items/commerce_qi_ring.png"
+    },
+    {
+      "source": "apps/web/public/assets/icons/items/qi_stage_2_boots.png",
+      "destination": "apps/web/public/assets/icons/items/commerce_qi_boots.png"
+    },
+    {
+      "source": "apps/web/public/assets/icons/items/qi_stage_2_necklace.png",
+      "destination": "apps/web/public/assets/icons/items/commerce_qi_necklace.png"
+    }
+  ]
+}

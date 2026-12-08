@@ -1,6 +1,7 @@
+import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
-  getItemConfig, getQiPoolExchangePlan, getSpiritResonance, getSpiritRootUpgradePlan,
+  isItemForSale, getItemConfig, getQiPoolExchangePlan, getSpiritResonance, getSpiritRootUpgradePlan,
   getQiWithdrawalPlan, qiV2PoolCapacity, qiV2PoolUnlock, qiV2Array, QI_V2, SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
 } from '@xianxia/shared';
 import { GameBackButton, ScrollModal } from '../game';
@@ -72,7 +73,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
 }) {
   const [details,setDetails]=useState<'resonance'|'pool'|null>(null);
   const [resonanceTarget,setResonanceTarget]=useState<string>();
-  const [notice,setNotice]=useState('');
+  const [notice,setNotice]=useActionNotice('');
   const [localBusy,setLocalBusy]=useState(false);
   const [exchange,setExchange]=useState<PoolExchangeItem>();
   const sync = useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
@@ -172,7 +173,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
                   <span className="re-node-copy">
                     <strong>{name}</strong>
                     <small><StageText stage={stage} rules={player.qiEconomyRulesVersion}/></small>
-                    {player.spiritRoots.affinity.includes(id) && <small className="re-node-affinity">先天亲和</small>}
+                    {player.spiritRoots.affinity.includes(id) && <small className="re-node-affinity">先天亲和 · 永久减耗12%</small>}
                   </span>
                 </button>;
               })}
@@ -183,7 +184,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
             <header className="re-growth-head">
               <span className="lg-element-mark" data-element={selected}><ElementIcon id={selected}/></span>
               <div>
-                <h3>{elementName(selected)} {affinity && <b className="re-tag">先天亲和</b>}</h3>
+                <h3>{elementName(selected)} {affinity && <b className="re-tag">先天亲和 · 永久减耗12%</b>}</h3>
                 <p>主{ROOT_STAT[selected]} · {tested ? '已测灵' : '尚未测灵'}</p>
               </div>
             </header>
@@ -286,7 +287,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
 
     <footer className="lg-footer re-footer">
       <div className="re-status" role="status">
-        <span title={status}>{status}</span>
+        <span>{sync.qiActionPending ? sync.message : ''}</span><ActionNotice message={sync.qiActionPending ? '' : feedback || sync.qiActionNotice} announceInitial={false}/>
         {(sync.qiActionPending || sync.spiritPending) && !sync.busy && !sync.needsReauth &&
           <button type="button" className="lg-link" onClick={()=>void syncClient.syncNow()}>核对同步</button>}
       </div>
@@ -313,7 +314,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           </>}
         </> : <p>旧规则灵池仅用于兑换。</p>}
         {qi.migration.transferredHistorical !== '0' && <p>其中由历史兑换凭据转入 {big(qi.migration.transferredHistorical)}</p>}
-        {(Object.keys(QI_V2.exchange) as PoolExchangeItem[]).map(itemId=>{
+        {(Object.keys(QI_V2.exchange) as PoolExchangeItem[]).filter(isItemForSale).map(itemId=>{
           const item = getQiPoolExchangePlan(player,itemId,1);
           return <div key={itemId} className="re-exchange" aria-current={exchange===itemId}>
             <div><strong>{getItemConfig(itemId)?.name}</strong><small>{formatGameNumber(item.price)} 灵气 · 今日剩 {item.remaining} 枚</small></div>
@@ -322,7 +323,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
         })}
         {plan && <button type="button" className="lg-primary" disabled={!!plan.reason||blocked||localBusy} onClick={()=>void buy()}>
           消耗 {formatGameNumber(plan.cost)} 兑换 1 枚</button>}
-        <p role="status">{sync.qiActionPending ? sync.message : sync.qiActionNotice || notice}</p>
+        {sync.qiActionPending&&<p role="status">{sync.message}</p>}
         {sync.qiActionPending && !sync.busy && <button type="button" className="lg-secondary" onClick={()=>void syncClient.syncNow()}>核对同步</button>}
       </div>
     </ScrollModal>}

@@ -1,6 +1,7 @@
 import { createPetCombatUnit, PetBondEffects, petStrikeBase, petStrikeCrit, type PetDamageComponents } from './petBattle';
 import { battlePortraitPath } from './portraits';
 import { isMonsterId } from './bestiary';
+import { MonsterBattle } from './monsterAbilities';
 import { PET_CONFIG, petSpecies } from './petConfig';
 import { PET_SPECIES } from '../types/pet';
 import { CRAFTING_CONFIG, getCompanionDef } from './craftingConfig';
@@ -16,6 +17,7 @@ import type {
   UnitSnapshot,
   SkillDef,
   CombatBuffId,
+  CombatStatId,
   TrainingDummy,
 } from '../types/combat';
 import { COMBAT_STAT_IDS, TEAM_BATTLE_MAX_PER_SIDE, TEAM_BATTLE_VERSION } from '../types/combat';
@@ -49,6 +51,8 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     (unit.kind !== undefined && !['cultivator', 'pet', 'monster', 'puppet'].includes(unit.kind)) ||
     (unit.portrait !== undefined && (typeof unit.portrait !== 'string' || unit.portrait.length > 200)) ||
     (unit.monsterId !== undefined && !isMonsterId(unit.monsterId)) ||
+    (unit.monsterSkillVersion !== undefined && (unit.monsterSkillVersion !== 1 || !isMonsterId(unit.monsterId) || modern || !!unit.petBond)) ||
+    (unit.monsterTier !== undefined && (!unit.monsterSkillVersion || !['normal','elite','boss'].includes(unit.monsterTier))) ||
     (unit.petSystemVersion !== undefined && unit.petSystemVersion !== 2) ||
     (unit.petSystemVersion === 2 && (unit.companions?.length ?? 0) > 0) ||
     (!!unit.petAura && (!unit.activePet || !COMBAT_STAT_IDS.includes(unit.petAura.stat) ||
@@ -196,10 +200,13 @@ export function runTeamBattle(
     ...(u.petBond?.bloodStage ? { bloodStage: u.petBond.bloodStage } : {}),
     ...(u.portrait ? { portrait: u.portrait } : {}),
     ...(u.monsterId ? { monsterId: u.monsterId } : {}),
+    ...(u.monsterSkillVersion?{monsterSkillVersion:u.monsterSkillVersion,monsterTier:u.monsterTier}:{}),
   }));
   const turnOrders: string[][] = [];
   let nonce = 0;
   let gongfa: GongfaBattle | undefined;
+  let monsters: MonsterBattle | undefined;
+  const stat = (u:CombatUnit,key:CombatStatId) => monsters?.stat(u,key)??u.stats[key];
   const bonds = new Map<CombatUnit, PetBondEffects>();
   const petOwner = new Map<CombatUnit, CombatUnit>();
   for (const pet of units) if (pet.petBond) petOwner.set(pet, units.find((u) => u.id === pet.petBond!.ownerId)!);
@@ -219,9 +226,10 @@ export function runTeamBattle(
     spirit: u.spirit,
     maxHealth: u.stats.health,
     maxSpirit: u.stats.spirit,
-    shield: u.shield + (bonds.get(u)?.shieldValue ?? 0),
+    shield: u.shield + (bonds.get(u)?.shieldValue ?? 0) + (monsters?.shieldValue(u)??0),
     buffs: u.buffs.map((b) => ({ ...b })),
     ...(gongfa ? { gongfa: gongfa.snapshot(u) } : {}),
+    ...(monsters ? { monster: monsters.snapshot(u) } : {}),
   });
   const stamp = (frame: BattleLog) => {
     frame.player = snapshot(player);
@@ -322,35 +330,44 @@ export function runTeamBattle(
       // End-of-opportunity changes belong on this action's last replay frame.
       stamp(ctx.logs.at(-1)!);
     }
+    if(monsters){monsters.finish(actor);stamp(ctx.logs.at(-1)!);}
   };
   const damageEvent = (
     actor: CombatUnit, target: CombatUnit, damage: number, name: string, critical: boolean,
-    origin: 'primary' | 'reflection' | 'companion',
+    origin: 'primary' | 'reflection' | 'companion' | 'environment',
     raw?: PetDamageComponents,
+    channel?: DamageChannel,
+    components?:Record<DamageChannel,number>,
+    maxDamage=Infinity,
   ) => {
+    const mitigated=monsters?.beforeDamage(actor,target,damage,channel,origin,components);
+    damage=Math.min(maxDamage,mitigated?.damage??damage);
     const petAbsorbed = bonds.get(target)?.absorbDamage(damage) ?? 0;
-    const absorbed = Math.min(target.shield, damage - petAbsorbed);
-    const dealt = Math.min(target.health, damage - absorbed - petAbsorbed);
+    const monsterAbsorbed=monsters?.absorb(actor,target,damage-petAbsorbed,channel,origin,mitigated?.components)??0;
+    const absorbed = Math.min(target.shield, damage - petAbsorbed-monsterAbsorbed);
+    const dealt = Math.min(target.health, damage - absorbed - petAbsorbed-monsterAbsorbed);
     target.shield -= absorbed;
     target.health -= dealt;
-    for (const h of hooks) h.onAfterDamage?.(ctx, actor, target, dealt, gongfa || origin === 'companion' ? origin : undefined);
+    for (const h of hooks) h.onAfterDamage?.(ctx, actor, target, dealt, gongfa || monsters || origin === 'companion' ? origin : undefined);
     sanitize();
     log(actor.id, name,
-      `${origin === 'reflection' ? '反震！' : critical ? '暴击！' : ''}${target.name}受创 ${dealt}${absorbed + petAbsorbed ? `，护盾吸收 ${absorbed + petAbsorbed}` : ''}。`,
-      critical ? 'critical' : 'damage', undefined, gongfa || origin === 'companion' ? origin : undefined, undefined,
+      `${origin === 'reflection' ? '反震！' : critical ? '暴击！' : ''}${target.name}受创 ${dealt}${absorbed + petAbsorbed+monsterAbsorbed ? `，护盾吸收 ${absorbed + petAbsorbed+monsterAbsorbed}` : ''}。`,
+      critical ? 'critical' : 'damage', undefined, gongfa || monsters || origin === 'companion' ? origin : undefined, undefined,
       multi ? target.id : undefined);
     if (raw) ctx.logs.at(-1)!.rawBeforeTargetMitigationByType = raw;
     settleFalls();
     return dealt;
   };
   const legacyRoll = (target: CombatUnit, accuracy: number, crit: number) => {
-    const hit = Math.max(rule.hitMin, Math.min(rule.hitMax, (accuracy - target.stats.evade) / rule.percentScale));
+    const hit = Math.max(rule.hitMin, Math.min(rule.hitMax, (accuracy - stat(target,'evade')) / rule.percentScale));
     if (ctx.random() >= hit) return { landed: false, critical: false };
     return { landed: true, critical: ctx.random() < Math.max(0,
       Math.min(rule.critMax, (crit - target.stats.critResist) / rule.percentScale)) };
   };
+  const gongfaReaction=(actor:CombatUnit,target:CombatUnit,amount:number,name:string,critical:boolean,origin:'primary'|'reflection')=>
+    damageEvent(actor,target,amount,name,critical,origin,undefined,'physical');
   const legacyPetDamage = (target: CombatUnit, channel: DamageChannel, base: number, critical: boolean) => {
-    const panel = channel === 'physical' ? target.stats.physicalResist : target.stats.magicResist;
+    const panel = stat(target,channel === 'physical' ? 'physicalResist' : 'magicResist');
     const resist = panel * (has(target, 'armorBreak') ? rule.armorBreakFactor : 1);
     return Math.max(rule.minimumDamage, Math.round(base * rule.resistScale /
       (rule.resistScale + resist) * legacyDefenseFactor(target) * (critical ? rule.critMultiplier : 1)));
@@ -362,28 +379,66 @@ export function runTeamBattle(
     const origin = gongfa ? 'primary' as const : undefined;
     log(pet.id, profile.skillName, `${pet.name}施展「${profile.skillName}」。`, 'cast', undefined, origin, undefined, target.id);
     const armor = target.buffs.find((b) => b.id === 'armorBreak');
+    const penalty=monsters?.accuracyPenalty(pet,profile.damageChannel as DamageChannel)??0;
     const roll = gongfa
-      ? gongfa.rollAttack(target, pet.stats.accuracy, petStrikeCrit(pet))
-      : legacyRoll(target, pet.stats.accuracy, petStrikeCrit(pet));
+      ? monsters?gongfa.hitAndCrit(pet,target,undefined,penalty,petStrikeCrit(pet)-pet.stats.crit):gongfa.rollAttack(target,pet.stats.accuracy,petStrikeCrit(pet))
+      : legacyRoll(target, stat(pet,'accuracy')+penalty, petStrikeCrit(pet));
     if (!roll.landed) {
       log(pet.id, profile.skillName, `${target.name}身形一错，避开锋芒。`, 'miss', undefined, origin, undefined, target.id);
       gongfa?.miss(pet, target);
     } else {
       const channel = profile.damageChannel as DamageChannel;
-      const base = petStrikeBase(pet);
+      const base = petStrikeBase(pet)*(pet.stats.attack?stat(pet,'attack')/pet.stats.attack:1);
       let damage = gongfa ? gongfa.petDamage(target, channel, base, roll.critical) : legacyPetDamage(target, channel, base, roll.critical);
       const guard = bonds.get(target);
       if (guard && channel === 'magic') damage = Math.max(rule.minimumDamage, Math.round(damage * guard.magicFactor(1)));
-      const dealt = damageEvent(pet, target, damage, profile.skillName, roll.critical, 'primary');
-      gongfa?.afterDamage(pet, target, dealt, damageEvent);
+      const dealt = damageEvent(pet, target, damage, profile.skillName, roll.critical, 'primary',undefined,channel);
+      gongfa?.afterDamage(pet, target, dealt, gongfaReaction);
     }
     if (armor) tickBuffs(target, (b) => b === armor);
+    monsters?.afterAttack(pet,target,roll.landed,profile.damageChannel as DamageChannel);
     bonds.get(owner)?.afterStrike((text) =>
       log(pet.id, profile.skillName, text, 'companion', undefined, 'companion', undefined, owner.id));
   };
+  if(units.some(u=>u.monsterSkillVersion))monsters=new MonsterBattle(units,sides,{
+    externalShield:unit=>bonds.get(unit)?.shieldValue??0,
+    shredExternalShield:(unit,amount)=>bonds.get(unit)?.absorbDamage(amount)??0,
+    log:(actor,name,text,kind,target,origin)=>log(actor.id,name,text,kind,undefined,origin??'primary',undefined,target.id),
+    cleanse:(unit,scope,remove)=>{
+      if(gongfa)return gongfa.cleanseExternal(unit,scope,remove);
+      const bad=scope==='all'?unit.buffs.find(b=>b.id==='stun'||b.id==='armorBreak'):undefined;
+      if(bad&&remove)unit.buffs=unit.buffs.filter(b=>b!==bad);
+      return !!bad;
+    },
+    rawDamage:(actor,target,amount,name)=>{damageEvent(actor,target,amount,name,false,'environment');},
+    damage:(actor,target,coefficient,channel,name,origin,maxDamage)=>{
+      const attack=gongfa?gongfa.attack(actor):stat(actor,'attack')*(has(actor,'attackUp')?rule.attackBuffFactor:1);
+      let amount=gongfa?gongfa.petDamage(target,channel,attack*coefficient,false):legacyPetDamage(target,channel,attack*coefficient,false);
+      if(channel==='magic'&&bonds.has(target))amount=Math.max(rule.minimumDamage,Math.round(amount*bonds.get(target)!.magicFactor(1)));
+      const dealt=damageEvent(actor,target,amount,name,false,origin,undefined,channel,undefined,maxDamage);
+      gongfa?.afterDamage(actor,target,dealt,gongfaReaction,origin);
+    },
+    strike:(actor,target,coefficient,channel,name,hits,accuracy,crit,shieldBonus)=>{
+      const aim=accuracy+(monsters?.accuracyPenalty(actor,channel)??0);
+      const rolled=gongfa?gongfa.hitAndCrit(actor,target,undefined,aim,crit):legacyRoll(target,stat(actor,'accuracy')+aim,actor.stats.crit+crit);
+      if(!rolled.landed){log(actor.id,name,`${target.name}避开神通。`,'miss',undefined,'primary',undefined,target.id);gongfa?.miss(actor,target);return rolled;}
+      if(shieldBonus)monsters?.shredShield(actor,target,actor.stats.attack*shieldBonus,name);
+      const attack=gongfa?gongfa.attack(actor):stat(actor,'attack')*(has(actor,'attackUp')?rule.attackBuffFactor:1);
+      let dealt=0;
+      for(let i=0;i<hits&&target.health>0&&actor.health>0;i++){
+        let amount=gongfa?gongfa.damage(actor,target,attack,coefficient/hits,{physical:channel==='physical'?1:0,magic:channel==='magic'?1:0},rolled.critical,target.health,undefined,undefined,channel==='magic'?bonds.get(target)?.magicFactor(1):1)
+          :legacyPetDamage(target,channel,attack*coefficient/hits,rolled.critical);
+        if(!gongfa&&channel==='magic'&&bonds.has(target))amount=Math.max(rule.minimumDamage,Math.round(amount*bonds.get(target)!.magicFactor(1)));
+        dealt+=damageEvent(actor,target,amount,name,rolled.critical,'primary',undefined,channel);
+      }
+      gongfa?.afterHit(actor,target,dealt,0,undefined);
+      gongfa?.afterDamage(actor,target,dealt,gongfaReaction);
+      return rolled;
+    },
+  });
   if (units.some((u) => u.skillSystemVersion))
     gongfa = new GongfaBattle(units, sides, () => ctx.random(), (actor, skill, text, kind, origin, mitigation) =>
-      log(actor, skill, text, kind, undefined, origin, mitigation));
+      log(actor, skill, text, kind, undefined, origin, mitigation),monsters?{stat,cleanse:(unit,remove)=>monsters!.cleanseByPlayer(unit,remove)}:undefined);
   for (const h of hooks) h.onBattleStart?.(ctx);
   sanitize();
   for (const [pet, owner] of petOwner) bonds.set(owner, new PetBondEffects(owner, pet));
@@ -392,9 +447,10 @@ export function runTeamBattle(
   let rounds = 0;
   while (living(allies).length && living(enemies).length && rounds < rule.maxRounds) {
     ctx.turn = ++rounds;
+    monsters?.roundStart(ctx.turn);
     gongfa?.roundStart();
     const speed = (u: CombatUnit) =>
-      u.stats.speed * (has(u, 'speedUp') ? rule.speedBuffFactor : 1);
+      stat(u,'speed') * (has(u, 'speedUp') ? rule.speedBuffFactor : 1);
     const order = living(units).sort((a, b) =>
       speed(b) - speed(a) ||
       Number(sides.get(a.id) === 'enemy') - Number(sides.get(b.id) === 'enemy') ||
@@ -416,11 +472,15 @@ export function runTeamBattle(
       sidesActed.add(side);
       const buffsAtStart = [...actor.buffs];
       gongfa?.begin(actor);
+      monsters?.begin(actor);
+      settleFalls();
+      if(actor.health<=0||!living(opponents(actor)).length){finishAction(actor,buffsAtStart,firstOfSide);continue;}
       const restored = Math.min(actor.stats.qiRecovery, actor.stats.spirit - actor.spirit);
       actor.spirit += restored;
       if (restored > 0) log(actor.id, '自然回神', `回神 +${restored.toFixed(1)}`, 'recover', undefined, undefined, undefined, multi ? actor.id : undefined);
       gongfa?.cleanseAtStart(actor);
       if (has(actor, 'stun')) {
+        monsters?.interrupt(actor);
         log(actor.id, '缚灵', '身形受缚，本次行动停滞。', 'control', undefined, undefined, undefined, multi ? actor.id : undefined);
         finishAction(actor, buffsAtStart, firstOfSide);
         continue;
@@ -431,20 +491,23 @@ export function runTeamBattle(
         finishAction(actor, buffsAtStart, firstOfSide);
         continue;
       }
+      if(monsters?.tryCast(actor,target)){
+        sanitize();settleFalls();finishAction(actor,buffsAtStart,firstOfSide);continue;
+      }
       const preCastHp = target.health;
       const choice = actor.skillSystemVersion ? gongfa!.choose(actor) : undefined;
       const slotIndex = choice ? choice.slotIndex : actor.skills.length ? actor.skillCursor % actor.skills.length : null;
       const planned = slotIndex === null ? null : actor.skills[slotIndex];
       if (planned && !choice) actor.skillCursor++;
       const selected = choice?.selected;
-      let skill: SkillDef = selected ? {
+      let skill: SkillDef = monsters?.basic(actor)??(selected ? {
         ...SKILL_CONFIG.basicAttack, id: selected.skill.id, name: selected.skill.name,
         track: 'active', description: selected.skill.coreEffectConcept, lore: selected.skill.intro,
         manualItemId: selected.skill.manualItemId, spiritCost: selected.form.spiritCost!,
         damageCoefficient: selected.row.damageCoefficient!,
       } : planned
         ? scaleSkillDefinition(resolveLegacySkill(actor, slotIndex!, planned.skillId), planned.level)
-        : scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
+        : scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1));
       let fallback = choice ? !selected && choice.skipped.length > 0 : skill.spiritCost > actor.spirit;
       if (!choice && fallback) skill = scaleSkillDefinition(SKILL_CONFIG.basicAttack, 1);
       for (const h of hooks) h.onBeforeSkillCast?.(ctx, actor, skill);
@@ -491,7 +554,7 @@ export function runTeamBattle(
         log(actor.id, skill.name, `凝神，神识 +${amount.toFixed(1)}`, 'recover', undefined, undefined, undefined, multi ? actor.id : undefined);
       }
       const effectiveAttack = gongfa ? gongfa.attack(actor) :
-        actor.stats.attack * (has(actor, 'attackUp') ? rule.attackBuffFactor : 1);
+        stat(actor,'attack') * (has(actor, 'attackUp') ? rule.attackBuffFactor : 1);
       if (skill.shieldCoefficient > 0) {
         actor.shield = Math.max(
           actor.shield,
@@ -508,7 +571,9 @@ export function runTeamBattle(
       let armorBreakAtAttack: CombatUnit['buffs'][number] | undefined;
       if (skill.damageCoefficient > 0 && gongfa) {
         armorBreakAtAttack = target.buffs.find((b) => b.id === 'armorBreak');
-        const attack = gongfa.hitAndCrit(actor, target, castGongfa, petAccuracy);
+        const weights=castGongfa?.form.damageWeights;
+        const channel=weights?.magic||skill.damageType==='magic'?'magic':'physical';
+        const attack = gongfa.hitAndCrit(actor, target, castGongfa, petAccuracy+(monsters?.accuracyPenalty(actor,channel)??0));
         landed = attack.landed;
         if (!landed) {
           log(actor.id, skill.name, `${target.name}身形一错，避开锋芒。`, 'miss', undefined, 'primary', undefined, multi ? target.id : undefined);
@@ -518,11 +583,12 @@ export function runTeamBattle(
             physical: skill.damageType === 'physical' ? 1 : 0,
             magic: skill.damageType === 'magic' ? 1 : 0,
           };
+          let components:Record<DamageChannel,number>|undefined;
           const damage = gongfa.damage(actor, target, effectiveAttack, skill.damageCoefficient,
             weights, attack.critical, preCastHp, castGongfa,
             targetPet && (raw => { rawBeforeTargetMitigationByType = raw; }),
-            targetPet?.magicFactor(effectiveAttack > 0 ? weights.magic : 0));
-          hpDamage = damageEvent(actor, target, damage, skill.name, attack.critical, 'primary', rawBeforeTargetMitigationByType);
+            targetPet?.magicFactor(effectiveAttack > 0 ? weights.magic : 0),monsters?(values=>{components=values;}):undefined);
+          hpDamage = damageEvent(actor, target, damage, skill.name, attack.critical, 'primary', rawBeforeTargetMitigationByType,channel,components);
           gongfa.afterHit(actor, target, hpDamage, skill.spiritCost, castGongfa);
         }
       } else if (skill.damageCoefficient > 0) {
@@ -533,7 +599,7 @@ export function runTeamBattle(
           rule.hitMin,
           Math.min(
             rule.hitMax,
-            (actor.stats.accuracy + petAccuracy - target.stats.evade) / rule.percentScale,
+            (stat(actor,'accuracy') + petAccuracy+(monsters?.accuracyPenalty(actor,skill.damageType)??0) - stat(target,'evade')) / rule.percentScale,
           ),
         );
         if (ctx.random() >= chance)
@@ -551,8 +617,8 @@ export function runTeamBattle(
             );
           const resistance =
             (skill.damageType === 'physical'
-              ? target.stats.physicalResist
-              : target.stats.magicResist) *
+              ? stat(target,'physicalResist')
+              : stat(target,'magicResist')) *
             (has(target, 'armorBreak') ? rule.armorBreakFactor : 1);
           if (targetPet) rawBeforeTargetMitigationByType = {
             physical: skill.damageType === 'physical' ? effectiveAttack * skill.damageCoefficient : 0,
@@ -565,24 +631,8 @@ export function runTeamBattle(
               rule.resistScale) /
               (rule.resistScale + resistance)) *
             legacyDefenseFactor(target) * (targetPet?.magicFactor(rawBeforeTargetMitigationByType?.magic ?? 0) ?? 1);
-          const damage = Math.max(rule.minimumDamage, Math.round(raw)),
-            petAbsorbed = targetPet?.absorbDamage(damage) ?? 0,
-            absorbed = Math.min(target.shield, damage - petAbsorbed),
-            dealt = Math.min(target.health, damage - absorbed - petAbsorbed);
-          target.shield -= absorbed;
-          target.health -= dealt;
-          for (const h of hooks) h.onAfterDamage?.(ctx, actor, target, dealt);
-          sanitize();
-          log(
-            actor.id,
-            skill.name,
-            `${critical ? '暴击！' : ''}${target.name}受创 ${dealt}${absorbed + petAbsorbed ? `，护盾吸收 ${absorbed + petAbsorbed}` : ''}。`,
-            critical ? 'critical' : 'damage',
-            undefined, undefined, undefined, multi ? target.id : undefined,
-          );
-          if (rawBeforeTargetMitigationByType)
-            ctx.logs.at(-1)!.rawBeforeTargetMitigationByType = rawBeforeTargetMitigationByType;
-          settleFalls();
+          const damage = Math.max(rule.minimumDamage, Math.round(raw));
+          hpDamage=damageEvent(actor,target,damage,skill.name,critical,'primary',rawBeforeTargetMitigationByType,skill.damageType);
         }
       }
       if (skill.buff && landed && target.health > 0) {
@@ -596,7 +646,8 @@ export function runTeamBattle(
           undefined, undefined, undefined, multi ? recipient.id : undefined,
         );
       }
-      if (landed) gongfa?.afterDamage(actor, target, hpDamage, damageEvent);
+      if (landed) gongfa?.afterDamage(actor, target, hpDamage, gongfaReaction);
+      if(skill.damageCoefficient>0)monsters?.afterAttack(actor,target,landed,castGongfa?.form.damageWeights?.magic?'magic':skill.damageType);
       if (armorBreakAtAttack) tickBuffs(target, (b) => b === armorBreakAtAttack);
       finishAction(actor, buffsAtStart, firstOfSide);
     }
@@ -616,14 +667,17 @@ export function runTeamBattle(
           const target = pickTarget(owner)!;
           const armor = target.buffs.find((b) => b.id === 'armorBreak');
           const resist = gongfa ? gongfa.companionResistance(target) :
-            target.stats.physicalResist * (armor ? rule.armorBreakFactor : 1);
+            stat(target,'physicalResist') * (armor ? rule.armorBreakFactor : 1);
           const damage = Math.max(
             rule.minimumDamage,
             Math.round(
-              ((owner.stats.attack * factor * rule.resistScale) / (rule.resistScale + resist)) *
+              ((stat(owner,'attack') * factor * rule.resistScale) / (rule.resistScale + resist)) *
                 legacyDefenseFactor(target),
             ),
           );
+          if(monsters){
+            damageEvent(owner,target,damage,`${cfg.name} · ${assist.name}`,false,'companion',undefined,'physical');
+          }else{
           const petShield = bonds.get(target)?.absorbDamage(damage) ?? 0;
           const absorbed = Math.min(target.shield, damage - petShield),
             dealt = Math.min(target.health, damage - absorbed - petShield);
@@ -642,6 +696,7 @@ export function runTeamBattle(
             multi ? target.id : undefined,
           );
           settleFalls();
+          }
           if (armor) tickBuffs(target, (b) => b === armor);
         } else if (assist.kind === 'heal') {
           const heal = Math.min(

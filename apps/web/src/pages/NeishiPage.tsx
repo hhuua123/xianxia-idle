@@ -1,3 +1,4 @@
+import { useActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useState, useSyncExternalStore, type Ref } from 'react';
 import type { CombatStatId, EquipmentSlot } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
@@ -27,7 +28,7 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
   const openSkills = useGameStore((s)=>s.openSkillLoadout);
   const clearJourney = useGameStore((s)=>s.clearGearJourney);
   const [section,setSection] = useState<Section>('person');
-  const [notice,setNotice] = useState('');
+  const [notice,setNotice] = useActionNotice('');
   const [overlay,setOverlay] = useState<Overlay|null>(()=>{
     const context = useGameStore.getState().gearJourney;
     return context?.returning && context.generation===sync.generation && context.saveEpoch===saveEpoch
@@ -43,7 +44,7 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
       <GameBackButton ref={backRef} onClick={()=>navigate('cultivate')} />
       <div className="ns-title"><h1>内视</h1><span>观己身 · 明所修</span></div>
       <nav className="ns-tabs" aria-label="内视分页">
-        {([['person','人物'],['artifact','本命法宝'],['codex','道藏']] as const).map(([id,name])=>
+        {([['person','人物'],['artifact','本命法宝'],['codex','道藏']] as const).filter(([id])=>id!=='artifact'||player.natalArtifact.unlocked).map(([id,name])=>
           <button key={id} type="button" aria-pressed={section===id} onClick={()=>selectSection(id)}>{name}</button>)}
       </nav>
       <nav className="ns-shortcuts" aria-label="修行快捷入口">
@@ -63,7 +64,7 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
           activeSlot={overlay?.kind==='gear' ? overlay.slot : undefined} />
           : section==='artifact' ? <ArtifactNurturePanel /> : <div className="ns-codex"><DaoCodexPanel /></div>}
     </main>
-    <footer className="ns-footer">{notice || (sync.online ? `云端 · ${sync.message}` : 'Esc 返回大厅')}</footer>
+    <footer className="ns-footer">{sync.online ? `云端 · ${sync.message}` : 'Esc 返回大厅'}</footer>
     {!(sync.online && !sync.authenticated) && overlay?.kind==='gear' &&
       <EquipmentCompareDrawer key={overlay.slot} player={player} slot={overlay.slot} initialId={overlay.candidateId}
         close={()=>{

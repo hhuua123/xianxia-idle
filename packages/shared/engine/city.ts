@@ -1,4 +1,5 @@
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
+import { isItemForSale } from './shopAvailability';
 import type { PlayerState, SectId } from '../types/player';
 import type { MapReward } from '../types/map';
 import { MAP_CONFIG } from './mapConfig';
@@ -14,6 +15,7 @@ export function getDailyWanderer(state: PlayerState) {
   return day >= 0 ? MAP_CONFIG.wanderers[day % MAP_CONFIG.wanderers.length] : undefined;
 }
 function purchase(state: PlayerState, itemId: string, price: number) {
+  if (!isItemForSale(itemId)) return rejectAction(state, 'unknown_goods');
   if (isInsightPillPaused(state, itemId)) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (
     !Number.isSafeInteger(state.resources.spiritStone) ||

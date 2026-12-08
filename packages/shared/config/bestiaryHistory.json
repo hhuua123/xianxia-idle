@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "milestone": 15,
+  "note": "历史补偿只覆盖旧版固定物种：已过首段补旧小怪，已通关再补原守关；不根据进入或当前扩展池臆造全部遭遇。云端另从权威战报精确合并。",
+  "realms": [
+    {
+      "realmId": "qingshilin",
+      "enemies": [
+        "CGM_006",
+        "CGM_095"
+      ],
+      "boss": "CGM_048"
+    },
+    {
+      "realmId": "baiyushan",
+      "enemies": [
+        "CGM_005",
+        "CGM_096"
+      ],
+      "boss": "CGM_010"
+    },
+    {
+      "realmId": "cuiweihantan",
+      "enemies": [
+        "CGM_008",
+        "CGM_098"
+      ],
+      "boss": "CGM_064"
+    },
+    {
+      "realmId": "zixiaodi",
+      "enemies": [
+        "CGM_018",
+        "CGM_100"
+      ],
+      "boss": "CGM_086"
+    },
+    {
+      "realmId": "youhuangjianzhong",
+      "enemies": [
+        "CGM_076",
+        "CGM_101"
+      ],
+      "boss": "CGM_103"
+    },
+    {
+      "realmId": "chiyandangu",
+      "enemies": [
+        "CGM_014",
+        "CGM_102"
+      ],
+      "boss": "CGM_065"
+    },
+    {
+      "realmId": "moyingu",
+      "enemies": [
+        "CGM_023",
+        "CGM_108"
+      ],
+      "boss": "CGM_022"
+    },
+    {
+      "realmId": "chenxingguze",
+      "enemies": [
+        "CGM_055",
+        "CGM_107"
+      ],
+      "boss": "CGM_021"
+    },
+    {
+      "realmId": "xuanmingshuangya",
+      "enemies": [
+        "CGM_025",
+        "CGM_106"
+      ],
+      "boss": "CGM_059"
+    },
+    {
+      "realmId": "tianqueyixu",
+      "enemies": [
+        "CGM_092",
+        "CGM_112"
+      ],
+      "boss": "CGM_091"
+    },
+    {
+      "realmId": "jieyuan",
+      "enemies": [
+        "CGM_029",
+        "CGM_110"
+      ],
+      "boss": "CGM_060"
+    }
+  ]
+}

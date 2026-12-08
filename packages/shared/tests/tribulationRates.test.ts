@@ -22,7 +22,9 @@ describe('XLSX whole-encounter probabilities and manual gates',()=>{
    expect(plan?.baseRate).toBe(percent/100);
    expect(plan?.thunderCount).toBe(layer<10?3:period<layers.length-1?6:9);
    const frozen=structuredClone(p);
-   const success=g.attemptRealmBreakthrough(p,{authoritativeRoll:percent/100-0.000001});
+   let candidate=p;
+   if(plan?.gate==='realm')candidate=g.addItem(p,plan.demonPillId!,10).nextState;
+   const success=g.attemptRealmBreakthrough(candidate,{authoritativeRoll:percent/100-0.000001,demonPillCount:plan?.gate==='realm'?10:0});
    expect(success.ok).toBe(true);expect(success.detail).toMatchObject({success:true,successRate:percent/100});
    expect(success.nextState.realm).toMatchObject(plan!.target);
    expect(BigInt(success.nextState.realm.cultivationMicro)).toBe(BigInt(p.realm.cultivationMicro)-BigInt(plan!.costMicro));
@@ -87,4 +89,16 @@ describe('XLSX whole-encounter probabilities and manual gates',()=>{
   }
   expect(p.realm).toMatchObject({realmId:'qi',periodIndex:0,layer:1});
  });
+});
+
+it('心魔120%至70%真实多种子战斗；双方无宠，丹药只扣一次，失败不双罚',()=>{
+ for(const count of [0,4,10])for(let seed=0;seed<20;seed++){
+  let p=make('qi',2,10);p=g.addItem(p,'alchemy_foundation_demon',10).nextState;p=g.addItem(p,'pojing_pill_2',3).nextState;
+  const plan=g.getTribulationPlan(p,3,count)!;const r=g.attemptRealmBreakthrough(p,{authoritativeRoll:0,pillCount:3,demonPillCount:count,battleSeed:{keyLow:seed,keyHigh:55}});
+  expect(r.ok).toBe(true);if(!r.ok||!r.detail||!('success' in r.detail))throw new Error('missing realm result');expect(r.detail!.demonStrength).toBeCloseTo(1.2-count*.05);expect(r.detail!.demonBattle!.logs.length).toBeGreaterThan(0);expect(r.detail!.demonBattle!.totalRounds).toBeLessThanOrEqual(30);
+  expect(g.countUnlockedItem(r.nextState,'alchemy_foundation_demon')).toBe(10-count);expect(g.countUnlockedItem(r.nextState,'pojing_pill_2')).toBe(0);
+  expect(BigInt(p.realm.cultivationMicro)-BigInt(r.nextState.realm.cultivationMicro)).toBe(BigInt(r.detail!.success?plan.costMicro:plan.failureLossMicro));
+  if(!r.detail!.success){expect(r.nextState.breakthroughFailCount).toBe(p.breakthroughFailCount+1);expect(r.nextState.tribulation!.weaknessRemainingMs).toBe(600000);}
+  expect(g.validPlayerSaveState(JSON.parse(JSON.stringify(r.nextState)))).toBe(true);
+ }
 });

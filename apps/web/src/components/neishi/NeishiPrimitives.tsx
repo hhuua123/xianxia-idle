@@ -42,7 +42,7 @@ export function GearName({ entry }: { entry: InventoryEntry }) {
 }
 
 export function ItemBase({ entry }: { entry: InventoryEntry }) {
-  return <BonusList bonuses={getEquipmentStatContribution(entry.itemId, 0).base} />;
+  return <BonusList bonuses={getEquipmentStatContribution(entry.itemId, 0, entry.forgedRolls).base} />;
 }
 
 export function NeishiDialog({ title, subtitle, className, style, close, children }: {

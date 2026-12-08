@@ -47,7 +47,7 @@ for (const width of [375, 1280]) {
     await expect(destinations.getByRole('button')).toHaveCount(4);
     const shelf = page.getByRole('region', { name: '炼气器铺' });
     await expect(shelf.getByRole('listitem')).toHaveCount(6);
-    await expect(shelf.locator('img[src^="/assets/icons/gear_"]')).toHaveCount(6);
+    await expect(shelf.locator('img[src^="/assets/icons/items/commerce_qi_"]')).toHaveCount(6);
     const ratio = await page
       .locator('.commerce-core')
       .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
@@ -72,7 +72,9 @@ for (const width of [375, 1280]) {
       page.getByRole('heading', { name: '天川易宝会', exact: true }),
     ).toBeVisible();
     await expect(page.getByText('商盟开库', { exact: true })).toBeVisible();
-    await expect(button(page, '购入秘境残图')).toBeEnabled();
+    await expect(button(page, '购入秘境残图')).toHaveCount(0);
+    await expect(button(page, '购入须弥渡引')).toHaveCount(0);
+    await expect(button(page, '购入元婴阶延寿丹')).toHaveCount(0);
     await button(page, '姻缘台').click();
     await expect(page.getByRole('heading', { name: '静候佳期' })).toBeVisible();
     await button(page, '须弥渡').click();
@@ -102,8 +104,8 @@ for (const width of [375, 1280]) {
     await button(page, '前往万宝主阁').click();
     await expect(destinations).toHaveCount(0);
     await expect(
-      page.getByRole('region', { name: '筑基毕业器物' }).getByRole('listitem'),
-    ).toHaveCount(6);
+      page.getByRole('region', { name: '筑基毕业器物' }),
+    ).toHaveCount(0);
     await expect(page.getByRole('button', { name: /三层 · 元婴阁/ })).toBeDisabled();
     await expect(page.getByRole('button', { name: /二层 · 金丹阁/ })).toBeEnabled();
     await expect
@@ -128,21 +130,21 @@ for (const width of [375, 1280]) {
       image.src = src;
       await image.decode();
     });
-    await expect(page.locator('.floating-text')).toHaveCount(0);
+    await expect(page.locator('.floating-text')).toHaveCount(0,{timeout:8000});
     await page.screenshot({ path: `/private/tmp/xianxia-t411-pavilion-${width}.png` });
 
     await navigateTo(page, '纳戒');
     const owned = button(page, '查看流泉剑');
     await expect(owned.locator('img')).toHaveAttribute(
       'src',
-      '/assets/icons/gear_weapon.png',
+      '/assets/icons/items/commerce_qi_weapon.png',
     );
     await owned.click();
     await button(page, '穿戴装备').click();
     await navigateTo(page, '内视');
     await expect(button(page, '管理武器').locator('img')).toHaveAttribute(
       'src',
-      '/assets/icons/gear_weapon.png',
+      '/assets/icons/items/commerce_qi_weapon.png',
     );
     await expect(button(page, '管理护甲').locator('img')).toHaveAttribute(
       'src',

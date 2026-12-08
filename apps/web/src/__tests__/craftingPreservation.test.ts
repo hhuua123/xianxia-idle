@@ -118,7 +118,7 @@ it('调试器开局后强化、换装、提纯、灵兽和温养关键操作即�
   expect(s().player.equipmentSlots.weapon?.enhanceLevel).toBe(1);
   expect(s().growthAction({ type: 'refine', materialId: 'iron', batches: 2 }).ok).toBe(true);
   expect(s().growthAction({ type: 'donate', materialId: 'refined_iron', amount: 1 }).ok).toBe(
-    true,
+    false,
   );
   expect(s().player.inventory.some((i) => isRetiredItem(i.itemId))).toBe(false);
   expect(s().petAction({type:'starter', speciesId:'ape'}).receipt?.count).toBe(1);

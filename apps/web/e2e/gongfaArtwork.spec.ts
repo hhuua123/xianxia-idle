@@ -95,7 +95,8 @@ for (const width of [375,1280]) for (const night of [false,true]) {
     await page.getByRole('button',{name:'返回大厅',exact:true}).click();
     await navigateTo(page,'宗门');
     await page.getByRole('button',{name:'藏书阁',exact:true}).click();
-    await artwork(page.locator('.sect-service-detail img[data-gongfa-art]'), filename(ids[0],'main'), 512);
+    if(width===375)await page.getByRole('list',{name:'藏书目录'}).getByRole('button',{name:new RegExp(g.getGongfa(ids[0])!.name)}).click();
+    await artwork(page.locator(width===375?'.library-mobile-detail img[data-gongfa-art]':'.library-detail img[data-gongfa-art]'), filename(ids[0],'main'), 512,false);
     await page.screenshot({path:info.outputPath('sect.png'),animations:'disabled'});
     expect(bad).toEqual([]);
     expect(requests.every((path)=>path.endsWith('.webp'))).toBe(true);
@@ -103,6 +104,7 @@ for (const width of [375,1280]) for (const night of [false,true]) {
 }
 
 test('藏书阁主图失败一次回到同 ID 旧图，连续切换后恢复 V2',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
   await seed(page);
   let calls = 0;
   await page.route(`**${filename(ids[0],'main')}`, (route) => {
@@ -112,12 +114,12 @@ test('藏书阁主图失败一次回到同 ID 旧图，连续切换后恢复 V2'
   await page.goto('/');
   await navigateTo(page,'宗门');
   await page.getByRole('button',{name:'藏书阁',exact:true}).click();
-  const image = page.locator('.sect-service-detail img[data-gongfa-art]');
-  await artwork(image, `/assets/gongfa/${ids[0]}.webp`, 512);
+  const image = page.locator('.library-detail img[data-gongfa-art]');
+  await artwork(image, `/assets/gongfa/${ids[0]}.webp`, 512,false);
   const list = page.getByRole('list',{name:'藏书目录'});
   await list.getByRole('button',{name:new RegExp(g.getGongfa(ids[1])!.name)}).click();
-  await artwork(image, filename(ids[1],'main'),512);
+  await artwork(image, filename(ids[1],'main'),512,false);
   await list.getByRole('button',{name:new RegExp(g.getGongfa(ids[0])!.name)}).click();
-  await artwork(image, filename(ids[0],'main'),512);
+  await artwork(image, filename(ids[0],'main'),512,false);
   expect(calls).toBe(2);
 });

@@ -1,0 +1,23 @@
+.sect-market-catalogue{min-width:0;color:var(--text-primary)}
+.market-catalogue-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.market-catalogue-top h2{font:600 24px 'Songti SC',serif;margin:0 0 6px}
+.market-catalogue-top p,.market-catalogue-top>span{font-size:13px;color:var(--text-secondary);margin:0}
+.market-catalogue-top>span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sect-market-catalogue .library-catalogue-heading nav,.sect-market-catalogue .library-filters{flex-wrap:wrap}
+.market-goods-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.market-goods-grid article{min-width:0;display:flex;flex-direction:column;align-items:flex-end;padding:12px;border:1px solid var(--border-subtle);background:var(--bg-card);border-radius:3px;gap:12px}
+.market-goods-grid article[data-selected=true]{border-color:var(--accent-jade);background:#2e7d6b08}
+.market-goods-select{width:100%;display:flex;align-items:center;gap:12px;min-width:0;border:0;padding:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.market-goods-select img{width:64px;height:76px;object-fit:contain;flex-shrink:0}
+.market-goods-select span{min-width:0}.market-goods-select strong{font:600 17px/1.5 'Songti SC',serif;display:block}.market-goods-select small{display:block;font-size:12px;color:var(--text-secondary);margin-top:6px}
+.market-goods-grid .seal-button{min-height:40px;padding:6px 18px}
+.sect-market-catalogue .library-detail{align-self:start;position:sticky;top:0}
+@media(max-width:700px){.market-catalogue-top{flex-wrap:wrap;gap:8px}.market-goods-grid{gap:10px}.market-goods-grid article{padding:10px 8px;align-items:center}.market-goods-select{flex-direction:column;text-align:center;gap:6px}.market-goods-select strong{font-size:16px}.market-goods-grid .seal-button{min-height:44px;width:100%}.sect-market-catalogue .library-filters{gap:8px}.sect-market-catalogue .library-detail{display:none}}
+
+/* 独立坊市占满师门子页，货架与详情各自滚动，不嵌套人物事务栏。 */
+.sect-market-page>.sect-market-catalogue{display:flex;flex-direction:column;flex:1;min-height:0}
+.sect-market-page .market-catalogue-top{flex-shrink:0}
+.sect-market-page .market-goods-grid{overflow:auto;min-height:0;padding:2px}
+.sect-market-page .library-detail{position:static;align-self:stretch}
+.sect-market-page .library-catalogue-heading,.sect-market-page .library-filters{flex-shrink:0}
+@media(max-width:700px){.sect-market-page .market-goods-grid{overflow:visible}.sect-market-page>.sect-market-catalogue{display:block}}

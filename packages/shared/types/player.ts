@@ -1,3 +1,5 @@
+import type { ForgingState } from './forging';
+import type { AlchemyState } from './alchemy';
 import type { TournamentRecord } from '../engine/sectTournament';
 import type { PetCollection } from './pet';
 import type { FairPurchases, TrialsState } from './events';
@@ -45,13 +47,21 @@ export interface InventoryEntry {
   quantity: number;
   locked: boolean;
   enhanceLevel: number;
+  /** 打造属性独立万分比；缺省为旧装备100%。 */
+  forgedRolls?: Partial<Record<import('./combat').CombatStatId, number>>;
 }
 export interface SectManualProgress {
   sectId: SectId;
   level: number;
   cultivationMicro: number;
 }
-export const SECT_DUTY_IDS = ['patrol', 'herb_care', 'copy_scripture'] as const;
+export const SECT_DUTY_IDS = ['patrol', 'herb_care', 'copy_scripture',
+  'qi_basic','qi_metal','qi_wood','qi_water','qi_fire','qi_earth',
+  'foundation_basic','foundation_metal','foundation_wood','foundation_water','foundation_fire','foundation_earth',
+  'jindan_basic','jindan_metal','jindan_wood','jindan_water','jindan_fire','jindan_earth',
+  'yuanying_basic','yuanying_metal','yuanying_wood','yuanying_water','yuanying_fire','yuanying_earth',
+] as const;
+export const LEGACY_SECT_DUTY_IDS = ['patrol', 'herb_care', 'copy_scripture'] as const;
 export type SectDutyId = (typeof SECT_DUTY_IDS)[number];
 export type SectDutyChange = { type: 'stop' } | { type: 'switch'; nextDutyId: SectDutyId };
 export interface SectDutyLog {
@@ -60,6 +70,7 @@ export interface SectDutyLog {
   contribution: number;
 }
 export interface SectDutyState {
+  pendingMs?: number;
   dutyId: SectDutyId;
   elapsedSec: number;
   completedRounds: number;
@@ -92,6 +103,9 @@ export interface SectState {
   /** 领取记录跨叛门/转派保留，防止同日重复领取。 */
   salaryDay: number;
   preachDay: number;
+  /** 每日闭关跨转派保留；旧存档缺省视为从未领取。 */
+  retreatDay?: number;
+  retreatReceipt?: {day:number;tier:'foundation'|'jindan'|'yuanying';gainMicro:string};
   bountyDay: number;
   completedBountyIds: string[];
   /** 宗门大比：每个范围只保留最近一次记录（上届榜单从这里读）。旧档缺省。 */
@@ -205,6 +219,7 @@ export interface CultivationV3State {
     openingMicro: string;
     naturalMicro: string;
     encounterMicro?: string;
+    retreatMicro?: string;
     spentMicro: string;
     lostMicro: string;
     rebalanceCreditMicro?: string;
@@ -259,6 +274,8 @@ export interface QiEconomyState {
 }
 
 export interface PlayerState {
+  forging?: ForgingState;
+  dailySupplies?: { dayKey: number; counts: Record<string, number> };
   skillSystemVersion?: 'chuanguo-gongfa-v1';
   migrationStudyQiCredit?: number;
   gongfaMigration?: {
@@ -294,7 +311,10 @@ export interface PlayerState {
   petSystemVersion?: 2;
   pets?: PetCollection;
   daoCodex: string[];
+  /** 遭遇图鉴；旧档按冻结的旧物种与权威战报做一次历史补录。 */
+  bestiary?: { version:1; seenIds:string[]; historyVersion?:1 };
   craftingNonce: number;
+  alchemy?: AlchemyState;
   stamina: StaminaState;
   mapProgress: MapProgress;
   equipmentSlots: Record<EquipmentSlot, InventoryEntry | null>;
@@ -316,7 +336,7 @@ export interface PlayerState {
   lifespan: LifespanState;
   injury: InjuryState;
   /** Whole-encounter manual tribulations; real elapsed ms, independent of age/injury. */
-  tribulation?: { version: 1; weaknessRemainingMs: number };
+  tribulation?: { version: 1; weaknessRemainingMs: number; demonBattle?: import('./combat').BattleResult };
   /**
    * 当前大境界渡劫连续失败次数（历劫悟道保底）：
    * 每次失败为本次渡劫永久叠加 +10% 基础成功率，最多叠加 3 次；

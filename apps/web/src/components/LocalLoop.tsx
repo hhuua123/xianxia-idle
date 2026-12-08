@@ -1,3 +1,4 @@
+import { useActionNotice } from './game/ActionNotice';
 import { syncClient } from '../services/syncClient';
 import { useEffect, useRef, useState } from 'react';
 import { formatEncounterReceipt, isEncounterReceipt } from '../lib/encounterPresentation';
@@ -29,7 +30,7 @@ export function EncounterEntry() {
     choose = useGameStore((s) => s.chooseEncounter);
   const [open, setOpen] = useState(false),
     [result, setResult] = useState(''),
-    [notice, setNotice] = useState(''),
+    [notice, setNotice] = useActionNotice(''),
     submittedId = useRef<number | null>(null);
   useEffect(() => {
     const receipt = (event: Event) => {
@@ -137,10 +138,10 @@ export function EncounterEntry() {
                 </SealButton>
               );
             })}
-            {notice && <p role="status" className="text-sm">{notice}</p>}
+
           </div>
         ) : (
-          <p role={notice ? 'status' : undefined}>{notice || '当前没有待处理奇遇。'}</p>
+          <p>当前没有待处理奇遇。</p>
         )}
       </ScrollModal>
     </>
@@ -227,12 +228,12 @@ export function OfflineReport() {
           <p className="text-xs text-[var(--text-secondary)]">
             {summary.qiV1ElapsedMs !== undefined
               ? (summary.qiCutover
-                ? '切版前的灵气与修为按当时规则结清。新版灵气与修为按完整适用时段结算。洞府、奇遇及差事合用原有收益窗口，最多计前 24 小时。'
-                : '灵气与修为按完整闭关时间结算。洞府、奇遇及差事合用原有收益窗口，最多计前 24 小时。')
+                ? '切版前的灵气与修为按当时规则结清。新版灵气、修为与差事按完整适用时段结算。洞府与奇遇最多计前 24 小时。'
+                : '灵气、修为与差事按完整闭关时间结算。洞府与奇遇最多计前 24 小时。')
               : modern
               ? legacyPrefix
-                ? '切换前修为按当时规则结清，计入迁移后的余额。切换后修为按完整时间结算。其他资源按既有收益窗口结算，上限为前 24 小时。'
-                : '修为按完整闭关时间结算。其他资源按既有收益窗口结算，上限为前 24 小时。'
+                ? '切换前修为按当时规则结清，计入迁移后的余额。切换后修为与差事按完整时间结算。洞府与奇遇最多计前 24 小时。'
+                : '修为与差事按完整闭关时间结算。洞府与奇遇最多计前 24 小时。'
               : '修为、灵气均为实际入账；满层与满池溢出不计入。'}
             {' '}奇遇最多保留{' '}
             {ENCOUNTERS.maxPending} 条。
@@ -248,7 +249,7 @@ export function OfflineReport() {
 export function DevDebugger() {
   const store = useGameStore(),
     [open, setOpen] = useState(false),
-    [notice, setNotice] = useState('');
+    [notice, setNotice] = useActionNotice('');
   if (!import.meta.env.DEV) return null;
   return (
     <aside
@@ -362,11 +363,7 @@ export function DevDebugger() {
           >
             一键重置存档
           </SealButton>
-          {notice && (
-            <p role="status" className="text-xs">
-              {notice}
-            </p>
-          )}
+
         </ScrollCard>
       )}
       <div className="flex justify-end">
@@ -384,7 +381,7 @@ export function DevDebugger() {
 }
 export function LongevityControl() {
   const store = useGameStore(),
-    [message, setMessage] = useState('');
+    [message, setMessage] = useActionNotice('');
   const pill = LONGEVITY_PILLS.find((p) => p.realmId === store.player.realm.realmId)!;
   const count = store.pills[pill.id] ?? 0;
   return (
@@ -397,11 +394,7 @@ export function LongevityControl() {
       >
         服用<ItemName itemId={pill.id} /> <ItemGrade itemId={pill.id} /> · 持有 {count}
       </SealButton>
-      {message && (
-        <p role="status" className="text-xs">
-          {message}
-        </p>
-      )}
+
     </div>
   );
 }

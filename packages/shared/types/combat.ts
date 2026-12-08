@@ -68,8 +68,11 @@ export interface CombatUnit {
   kind?: BattleUnitKind;
   /** 头像素材键或路径；缺省时前端显示名字印章。不参与结算。 */
   portrait?: string;
-  /** 怪物库条目（如 CGM_001），前端据此取头像与图鉴。不参与结算。 */
+  /** 图鉴身份；历史记录仅展示，配合monsterSkillVersion时启用对应神通。 */
   monsterId?: string;
+  /** 只有显式启用的实战怪物使用图鉴神通；monsterId本身仍可只作历史展示。 */
+  monsterSkillVersion?: 1;
+  monsterTier?: 'normal' | 'elite' | 'boss';
   petBond?: PetBond;
   companions?: CompanionState[];
   petSystemVersion?: 2;
@@ -107,6 +110,11 @@ export interface UnitSnapshot {
   maxSpirit: number;
   shield: number;
   buffs: CombatBuff[];
+  monster?: {
+    opportunity: number;
+    nextSignatureAt: number;
+    statuses: { label: string; remaining: number; charges?: number }[];
+  };
   gongfa?: {
     opportunity: number;
     phase?: 'acting' | 'between';
@@ -207,6 +215,8 @@ export interface BattleRosterEntry {
   bloodStage?: PetBond['bloodStage'];
   portrait?: string;
   monsterId?: string;
+  monsterSkillVersion?: 1;
+  monsterTier?: CombatUnit['monsterTier'];
 }
 export const TEAM_BATTLE_VERSION = 1;
 export const TEAM_BATTLE_MAX_PER_SIDE = 6;

@@ -1,3 +1,6 @@
+import { useActionNotice } from '../game/ActionNotice';
+import { ForgingWorkshop } from './ForgingWorkshop';
+import { AlchemyWorkshop } from './AlchemyWorkshop';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { AttributeBonuses, EquipmentAttributes } from '../game/EquipmentAttributes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
@@ -38,27 +41,15 @@ import {
 } from '../game';
 function useGrowthFeedback() {
   const act = useGameStore((s) => s.growthAction),
-    [notice, setNotice] = useState('');
+    [notice, setNotice] = useActionNotice('');
   return {
     notice,
     run: async (command: GrowthCommand) => {
       const result = await settledLocalAction(act(command));
-      setNotice(result.message);
-      if (result.ok)
-        floatText(
-          result.message,
-          result.failed ? 'cinnabar' : result.patterned ? 'gold' : 'jade',
-        );
+      setNotice(result.message, !result.ok || result.failed ? 'cinnabar' : result.patterned ? 'gold' : 'jade');
       return result;
     },
   };
-}
-function Notice({ text }: { text: string }) {
-  return text ? (
-    <p role="status" className="sect-notice">
-      {text}
-    </p>
-  ) : null;
 }
 export function PillWorkshop() {
   const p = useGameStore((s) => s.player),
@@ -81,7 +72,7 @@ export function PillWorkshop() {
         倍；失败亦会消耗本炉材料。
       </p>
       <div className="growth-recipe-list" role="group" aria-label="选择丹方">
-        {CRAFTING_CONFIG.recipes.map((r) => (
+        {CRAFTING_CONFIG.recipes.filter(r=>!r.id.startsWith('craft_pojing_')).map((r) => (
           <SealButton
             key={r.id}
             variant={r.id === recipeId ? 'jade' : 'ink'}
@@ -139,7 +130,7 @@ export function PillWorkshop() {
               开炉炼丹
             </SealButton>
           </div>
-          <Notice text={notice} />
+
         </>
       )}
     </ScrollCard>
@@ -228,8 +219,8 @@ export function GearWorkshop() {
                     ' · 无可用强化'
                   )}
                 </p>
-                {gear && <EquipmentAttributes itemId={gear.itemId} level={gear.enhanceLevel} />}
-                {gear && cost && <p>下一级贡献 · <AttributeBonuses bonuses={getEquipmentStatContribution(gear.itemId, gear.enhanceLevel + 1).total} /></p>}
+                {gear && <EquipmentAttributes itemId={gear.itemId} level={gear.enhanceLevel} rolls={gear.forgedRolls} />}
+                {gear && cost && <p>下一级贡献 · <AttributeBonuses bonuses={getEquipmentStatContribution(gear.itemId, gear.enhanceLevel + 1, gear.forgedRolls).total} /></p>}
                 {after && <div className="equipment-attributes">
                   {SKILL_CONFIG.statMeta.filter(({id}) => Math.abs(after[id] - stats[id]) > 1e-9).map(({id,name,percent}) => (
                     <div key={id}>面板{name} <AttributeNumber value={stats[id]} suffix={percent ? '%' : ''} />
@@ -254,7 +245,7 @@ export function GearWorkshop() {
             );
           })}
         </div>
-        <Notice text={notice} />
+
       </ScrollCard>
       <ArtifactPanel />
     </>
@@ -262,22 +253,8 @@ export function GearWorkshop() {
 }
 export function SectWorkshop({ kind }: { kind: 'pill' | 'gear' }) {
   const p = useGameStore((s) => s.player);
-  return hasSectWorkshop(p) ? (
-    kind === 'pill' ? (
-      <PillWorkshop />
-    ) : (
-      <GearWorkshop />
-    )
-  ) : (
-    <ScrollCard>
-      <h2 className="sect-subtitle">{kind === 'pill' ? '炼丹房' : '炼器房'}</h2>
-      <SealBadge variant="ink">
-        需<RealmLabel realmId={CRAFTING_CONFIG.sectWorkshop.realmId} /> ·{' '}
-        {SECT_RANKS[CRAFTING_CONFIG.sectWorkshop.minRank].name}及以上
-      </SealBadge>
-      <p className="sect-intro">先晋升职务，再借本门地火精进丹器。</p>
-    </ScrollCard>
-  );
+  if(kind==='pill')return <AlchemyWorkshop/>;
+  return <ForgingWorkshop/>;
 }
 export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
   const p = useGameStore((s) => s.player),
@@ -376,7 +353,7 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
           )}
         </ScrollModal>
       )}
-      <Notice text={notice} />
+
     </ScrollCard>
   );
 }
@@ -452,7 +429,7 @@ export function CompanionPanel() {
       {!p.companions.owned.length && (
         <p className="sect-intro">尚无旧伙伴。新灵兽请前往灵兽苑领养。</p>
       )}
-      <Notice text={notice} />
+
       <ScrollModal
         open={feeding !== null}
         title="旧丹养灵"
@@ -491,7 +468,7 @@ export function CompanionPanel() {
           })}
         </ul>
         {!food.length && <p className="sect-intro">暂无过期低阶丹药，可前往纳戒确认。</p>}
-        <Notice text={notice} />
+
       </ScrollModal>
     </ScrollCard>
   );

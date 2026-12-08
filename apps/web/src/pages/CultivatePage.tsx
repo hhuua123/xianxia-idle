@@ -1,3 +1,5 @@
+import { useActionNotice } from '../components/game/ActionNotice';
+import { BattleReportModal } from '../components/game/BattleReportModal';
 import '../components/game/tribulation-preparation.css';
 import { getTribulationPlan, getItemConfig, POJING } from '@xianxia/shared';
 import { formatRealmNode } from '../lib/realmPresentation';
@@ -13,7 +15,6 @@ import {
   getCultivationTutorial,
   getRealmConfig,
 } from '@xianxia/shared';
-import { LongevityControl } from '../components/LocalLoop';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
 import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
@@ -42,7 +43,7 @@ export function CultivationScene() {
   const midBreakthrough = useGameStore((s) => s.midBreakthrough);
   const realmBreakthrough = useGameStore((s) => s.realmBreakthrough);
 
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useActionNotice<string | null>(null);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3000);
@@ -51,6 +52,8 @@ export function CultivationScene() {
   const [showTribulation, setShowTribulation] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pillWish, setPillWish] = useState(0);
+  const [demonWish,setDemonWish]=useState(0);
+  const [showDemon,setShowDemon]=useState(false);
   const submitted = useRef(false);
 
   const realm = getRealmConfig(player.realm.realmId);
@@ -61,7 +64,8 @@ export function CultivationScene() {
   const pillsToFull = basePlan ? Math.max(0, Math.ceil((1 - basePlan.successRate) / POJING.bonusPerPill - 1e-9)) : 0;
   const pillLimit = basePlan ? Math.min(basePlan.maxPills, basePlan.pillsAvailable, pillsToFull) : 0;
   const pillCount = Math.min(pillWish, pillLimit);
-  const plan = basePlan && pillCount ? getTribulationPlan(player, pillCount) : basePlan;
+  const demonCount=Math.min(demonWish,10,basePlan?.demonPillsAvailable??0);
+  const plan = basePlan ? getTribulationPlan(player,pillCount,demonCount) : null;
   const status = getBreakthroughStatus(player);
   const progress = getCultivationProgress(player);
   const mode = lobbyActionMode(player);
@@ -94,8 +98,8 @@ export function CultivationScene() {
       window.dispatchEvent(
         new CustomEvent(TRIBULATION_UNRESOLVED_EVENT, { detail: message }),
       );
-    const result = await settledLocalAction(realmBreakthrough(pillCount ? { pillCount } : undefined));
-    setPillWish(0);
+    const result = await settledLocalAction(realmBreakthrough({pillCount,demonPillCount:demonCount}));
+    setPillWish(0);setDemonWish(0);
     if (!result.ok) unresolved(result.message);
     else if (result.pending) {
       void syncClient.syncNow().then(() => unresolved(syncClient.getSnapshot().message));
@@ -223,34 +227,41 @@ export function CultivationScene() {
       <ScrollModal
         open={showTribulation}
         className="tribulation-preparation"
+        closePosition="top-right"
         closeLabel="再想想"
         title={`渡劫准备 · ${realm.name}`}
         titleContent={<>渡劫准备 · <RealmLabel realmId={realm.id} /></>}
         onClose={() => setShowTribulation(false)}
       >
         <div className="tribulation-invitation">
+          <div className="tribulation-preparation-summary">
           <img className="tribulation-invitation-art" src={lobbyAsset('tribulation/tribulation_entry_scene.webp')} alt="" />
-          <p className="tribulation-invitation-route">{formatRealmNode(player.realm)}{plan && <> → {formatRealmNode(plan.target)}</>}</p>
-          <p className="tribulation-invitation-caption">{plan?.thunderCount ?? 9} 道天雷 · 叩问天关</p>
-          <div className="tribulation-chance"><span>突破成功率</span><strong>{fmtPercent(previewRate)}</strong></div>
+          <div className="tribulation-summary-route"><p className="tribulation-invitation-route">{formatRealmNode(player.realm)}{plan && <> → {formatRealmNode(plan.target)}</>}</p>
+          <p className="tribulation-invitation-caption">{plan?.thunderCount ?? 9} 道天雷 · 叩问天关</p></div>
+          <div className="tribulation-chance"><span>{plan?.gate==='realm'?'雷劫成功率 · 须先胜心魔':'突破成功率'}</span><strong>{fmtPercent(previewRate)}</strong></div>
           <p className="tribulation-chance-source">基础 {fmtPercent(plan?.baseRate ?? realm.tribulation?.baseSuccessRate ?? 1)} · 历劫底蕴 +{fmtPercent(failBonus)}{plan?.pillBonus ? <> · 破境丹 +{fmtPercent(plan.pillBonus)}</> : null}</p>
-          {previewRate < 1 && <section className="tribulation-risk" role="note">
-            <h3>天威难测，此行可能失败</h3>
-            <p>失败将扣除本次突破所需修为的 <b>20%</b>{plan && <>（<span title={exactCultivationMicro(plan.failureLossMicro)}>{formatCultivationMicro(plan.failureLossMicro)}</span>）</>}。</p>
-            <p>随后虚弱 <b>10 分钟</b>，期间无法再次渡劫。</p>
+          </div>
+          {(previewRate < 1 || plan?.gate==='realm') && <section className="tribulation-risk" role="note">
+            <h3>渡劫风险</h3>
+            <p>失败扣除所需修为的 <b>20%</b>{plan && <>（<span title={exactCultivationMicro(plan.failureLossMicro)}>{formatCultivationMicro(plan.failureLossMicro)}</span>）</>}。</p>
+            <p>虚弱 <b>10 分钟</b>，期间无法再次渡劫。</p>
           </section>}
           {breakthroughCost !== null && <p className="tribulation-invitation-cost">成功消耗修为 <b title={exactCultivationMicro(breakthroughCost)}>{formatCultivationMicro(breakthroughCost)}</b></p>}
           {basePlan?.pillId && <PojingPillPicker pillId={basePlan.pillId} count={pillCount} limit={pillLimit}
             max={basePlan.maxPills} available={basePlan.pillsAvailable} onChange={setPillWish} />}
+          {plan?.gate==='realm'&&<section className="tribulation-pill-picker tribulation-demon-picker" aria-label="心魔试炼准备">
+            <header><h3>心魔试炼</h3><span>强度 {Math.round(plan.demonStrength*100)}%</span></header>
+            <p className="tribulation-demon-warning">先胜心魔，再引天雷。失败只处罚一次；确认投入的丹药不退还。</p>
+            <div className="tribulation-pill-picker-info"><span className="tribulation-pill-picker-name">心魔丹<em>存 {plan.demonPillsAvailable}</em></span><small>每颗降低5个百分点</small></div>
+            <div className="tribulation-pill-stepper"><button type="button" aria-label="少服一颗心魔丹" disabled={demonCount===0} onClick={()=>setDemonWish(demonCount-1)}>−</button><output aria-live="polite">{demonCount} / 10</output><button type="button" aria-label="多服一颗心魔丹" disabled={demonCount>=Math.min(10,plan.demonPillsAvailable)} onClick={()=>setDemonWish(demonCount+1)}>＋</button></div>
+          </section>}
           <SealButton variant="jade" className="w-full" disabled={!status.ready} onClick={runTribulation}>确认渡劫</SealButton>
         </div>
       </ScrollModal>
 
-      {toast && (
-        <div role="status" className="game-notice">
-          {toast}
-        </div>
-      )}
+      {player.tribulation?.demonBattle&&<button className="tribulation-last-demon" onClick={()=>setShowDemon(true)}>查看上次心魔战</button>}
+      <BattleReportModal report={showDemon?player.tribulation?.demonBattle??null:null} onClose={()=>setShowDemon(false)} title="心魔试炼" scene={{id:'inner_demon',kind:'trial',subtitle:'照见本心'}} settlementNote="突破已结算，查看战报不会重复消耗或发放"/>
+
     </>
   );
 }
@@ -351,10 +362,9 @@ export function CultivatePage() {
         </div>
         {remaining < 0.15 && (
           <p className="mb-4 text-xs leading-6 text-[var(--accent-cinnabar)]">
-            大限将至，请尽快突破或服用延寿丹。
+            大限将至，请尽快突破境界。
           </p>
         )}
-        <LongevityControl />
         <p className="mt-5 text-xs leading-6 text-[var(--text-secondary)]">
           {modern
             ? '小层修为足够时自动晋升。练气及以后的小期自动晋升，大境界仍需主动突破，等待期间照常积存修为。'

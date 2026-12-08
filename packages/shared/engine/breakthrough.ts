@@ -161,12 +161,16 @@ export interface TribulationOptions {
   authoritativeRoll: number;
   /** 服用本境界破境丹的颗数（可选，缺省 0）：小层/中阶段最多 6 颗，大境界最多 10 颗 */
   pillCount?: number;
+  demonPillCount?: number;
+  battleSeed?: import("../types/combat").BattleSeed;
 }
 
 export interface RealmBreakthroughDetail {
   kind: 'realm-instant' | 'realm-tribulation';
   gate?: 'layer' | 'period' | 'realm';
   thunderCount?: number;
+  demonBattle?: import('../types/combat').BattleResult;
+  demonStrength?: number;
   success: boolean;
   /** 渡劫总成功率；realm-instant 为 null（必定成功） */
   successRate: number | null;

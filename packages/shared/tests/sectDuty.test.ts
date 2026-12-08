@@ -100,18 +100,11 @@ describe('宗门差事', () => {
     expect(settleSectDutyTick(switched, 1200).sect.contribution).toBe(36);
   });
 
-  it.each([28800, 72000])('补算 %i 秒封顶 8 小时后暂停，恢复前无额外贡献', (seconds) => {
-    const partial = settleSectDutyTick(working(), 127);
-    const settled = applyTimeTick(partial, seconds).nextState;
-    expect(settled.sect.contribution).toBe(576);
-    expect(settled.sect.activeDuty).toMatchObject({
-      completedRounds: 48,
-      elapsedSec: 127,
-      paused: 'offline_cap',
-    });
-    expect(applyTimeTick(settled, 3000).nextState.sect).toEqual(settled.sect);
-    const resumed = startSectDuty(settled, 'patrol').nextState;
-    expect(settleSectDutyTick(resumed, 473).sect.contribution).toBe(588);
+  it.each([28800, 72000])('补算 %i 秒后持续执役，不因离线暂停', (seconds) => {
+    const partial = settleSectDutyTick(working(),127),settled=applyTimeTick(partial,seconds).nextState;
+    expect(settled.sect.contribution).toBe(Math.floor((seconds+127)/600)*12);
+    expect(settled.sect.activeDuty).toMatchObject({elapsedSec:(seconds+127)%600,paused:null});
+    expect(applyTimeTick(settled,3000).nextState.sect.contribution).toBe(settled.sect.contribution+60);
   });
 
   it('叛门清除活动、排队与记录，老存档迁移保持其余宗门数据', () => {

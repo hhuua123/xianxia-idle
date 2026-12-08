@@ -14,11 +14,16 @@ export interface TrialEnemy {
   activeSkillIds: string[];
   /** 头像素材键（见 portraits.ts），仅展示。 */
   portrait: string;
+  realmId?: RealmId;
+  periodIndex?: number;
+  layer?: number;
+  intro?: string;
 }
 export interface TrialFloor {
   floor: number;
   enemy: TrialEnemy;
   reward: MapReward;
+  dailyReward?: MapReward;
 }
 export interface ArenaProjection {
   sectId: SectId;
@@ -26,6 +31,7 @@ export interface ArenaProjection {
   reputation: number;
   enemy: TrialEnemy;
   reward: MapReward;
+  dailyReward?: MapReward;
 }
 export type TrialConfig = Omit<typeof file, 'forbidden' | 'tower' | 'arena' | 'portal'> & {
   forbidden: { requiredRealm: RealmId; minRank: number; floors: TrialFloor[] };
@@ -78,7 +84,8 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
       .at(-1)!
       .reward.items.some((i) => i.itemId === c.portal.tokenItemId && i.quantity === 1) ||
     !realm(c.tower.requiredRealm) ||
-    !floors(c.tower.floors, 20) ||
+    c.tower.requiredRealm !== 'foundation' ||
+    !floors(c.tower.floors, 99) ||
     !c.tower.floors.every(
       (f, i) =>
         !i ||
@@ -86,10 +93,11 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
           f.enemy.stats.attack > c.tower.floors[i - 1].enemy.stats.attack),
     ) ||
     !c.tower.floors.every((f) =>
-      f.floor % c.tower.milestoneEvery === 0
+      (f.floor % c.tower.milestoneEvery === 0 || f.floor === 99)
         ? f.reward.spiritStones > 0 && f.reward.items.length > 0
         : f.reward.spiritStones === 0 && f.reward.items.length === 0,
     ) ||
+    !c.tower.floors.every(f=>f.dailyReward&&reward(f.dailyReward)&&f.enemy.realmId&&['foundation','jindan'].includes(f.enemy.realmId)&&int(f.enemy.periodIndex??-1)&&int(f.enemy.layer??0,1)&&!!f.enemy.intro) ||
     !int(c.tower.dailySpiritStonesPerFloor, 1) ||
     c.tower.milestoneEvery !== 5 ||
     !Array.isArray(c.arena.projections) ||

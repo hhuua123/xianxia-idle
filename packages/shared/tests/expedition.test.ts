@@ -8,10 +8,11 @@ import {
   retreatExpedition,
   getExpeditionPaths,
   getExpeditionStep,
+  getExpeditionGuardian,
   getExpeditionCheckpoint,
   getExpeditionCondition,
   validMapState,
-  sweepSecretRealm,
+  sweepSecretRealm, addItem,
   clientActionSchema,
   MAP_CONFIG,
   type ExpeditionPath,
@@ -27,11 +28,12 @@ function ready(realmId: RealmId = 'yuanying') {
   s.realm.realmId = realmId;
   s.lifespan.base = getRealmConfig(realmId).baseLifespan;
   s.mapProgress.currentMapNodeId = 'qingshilin';
-  return applyDailyStaminaReset(s, 100);
+  return addItem(applyDailyStaminaReset(s,100),'map_token',6).nextState;
 }
 /** 找到第一个含指定路口的 nonce，返回该路口序号。 */
 function atPath(state: PlayerState, path: ExpeditionPath) {
-  for (let n = state.mapProgress.actionNonce; n < state.mapProgress.actionNonce + 200; n++) {
+  const end = state.mapProgress.actionNonce + 200;
+  for (let n = state.mapProgress.actionNonce; n < end; n++) {
     state.mapProgress.actionNonce = n;
     const index = getExpeditionPaths(state, 'qingshilin')!.indexOf(path);
     if (index >= 0) return index;
@@ -41,8 +43,8 @@ function atPath(state: PlayerState, path: ExpeditionPath) {
 
 describe('三段结构与路口', () => {
   it('段首存档点与段末关卡', () => {
-    expect([0, 1, 14, 15, 16, 29, 30, 49, 50].map(getExpeditionCheckpoint)).toEqual([
-      0, 0, 0, 15, 15, 15, 30, 30, 30,
+    expect([0, 1, 9, 10, 11, 19, 20, 29, 30].map(getExpeditionCheckpoint)).toEqual([
+      0, 0, 0, 10, 10, 10, 20, 20, 20,
     ]);
     const s = ready();
     const at = (e: number) => {
@@ -50,11 +52,11 @@ describe('三段结构与路口', () => {
       return getExpeditionStep(s, 'qingshilin');
     };
     expect(at(0)).toEqual({ step: 1, guardian: null });
-    expect(at(14)).toEqual({ step: 15, guardian: 'elite' });
-    expect(at(29)).toEqual({ step: 30, guardian: 'elite' });
-    expect(at(49)).toEqual({ step: 50, guardian: 'boss' });
-    // 旧档停在 50 未胜守关：下一步仍是守关。
-    expect(at(50)).toEqual({ step: 50, guardian: 'boss' });
+    expect(at(9)).toEqual({ step: 10, guardian: 'elite' });
+    expect(at(19)).toEqual({ step: 20, guardian: 'elite' });
+    expect(at(29)).toEqual({ step: 30, guardian: 'boss' });
+    // 停在30 未胜守关：下一步仍是守关。
+    expect(at(30)).toEqual({ step: 30, guardian: 'boss' });
     s.mapProgress.realms.qingshilin.bossDefeated = true;
     expect(getExpeditionStep(s, 'qingshilin')).toBeNull();
     expect(getExpeditionPaths(s, 'qingshilin')).toBeNull();
@@ -67,10 +69,10 @@ describe('三段结构与路口', () => {
       const paths = getExpeditionPaths(s, 'qingshilin')!;
       expect(paths).toHaveLength(3);
       expect(new Set(paths).size).toBe(3);
-      expect(paths.some((p) => p === 'herbSlope' || p === 'encounter')).toBe(true);
+      expect(paths.some((p) => p === 'herbSlope' || p === 'stoneCreek' || p === 'beastDen' || p === 'encounter')).toBe(true);
       expect(paths).not.toContain('rest');
     }
-    s.mapProgress.realms.qingshilin.exploration = 14;
+    s.mapProgress.realms.qingshilin.exploration = 9;
     expect(getExpeditionPaths(s, 'qingshilin')).toBeNull();
   });
 
@@ -94,10 +96,10 @@ describe('三段结构与路口', () => {
         nextState: s,
       });
     const gate = clonePlayerState(s);
-    gate.mapProgress.realms.qingshilin.exploration = 14;
+    gate.mapProgress.realms.qingshilin.exploration = 9;
     expect(exploreSecretRealm(gate, 'qingshilin', seed, 0).reason).toBe('expedition_path_invalid');
     const cleared = clonePlayerState(s);
-    cleared.mapProgress.realms.qingshilin = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+    cleared.mapProgress.realms.qingshilin = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
     expect(exploreSecretRealm(cleared, 'qingshilin', seed, 0).reason).toBe('realm_cleared');
   });
 });
@@ -129,6 +131,7 @@ describe('磨损、歇脚、回城与战败', () => {
     expect(MAP_CONFIG.expedition.restRecoverBp).toBe(5000);
     const s = ready();
     s.mapProgress.realms.qingshilin.exploration = 5;
+    s.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
     s.mapProgress.realms.qingshilin.condition = { healthBp: 3000, spiritBp: 7000 };
     s.mapProgress.actionNonce = 3;
     const r = exploreSecretRealm(s, 'qingshilin', seed, 2);
@@ -147,23 +150,23 @@ describe('磨损、歇脚、回城与战败', () => {
 
   it('回城调息退回段首、状态回满、不耗精力；段首、已通关、奇遇待决时拒绝', () => {
     const s = ready();
-    s.mapProgress.realms.qingshilin.exploration = 22;
-    s.mapProgress.realms.qingshilin.claimedMilestones = [15];
+    s.mapProgress.realms.qingshilin.exploration = 14;
+    s.mapProgress.realms.qingshilin.claimedMilestones = [10];
     s.mapProgress.realms.qingshilin.condition = { healthBp: 2000, spiritBp: 500 };
     deepFreeze(s);
     const r = retreatExpedition(s, 'qingshilin');
     expect(r.ok).toBe(true);
-    expect(r.detail).toMatchObject({ kind: 'retreat', setback: { toExploration: 15 } });
+    expect(r.detail).toMatchObject({ kind: 'retreat', setback: { toExploration: 10 } });
     expect(r.nextState.mapProgress.realms.qingshilin).toEqual({
-      exploration: 15,
-      claimedMilestones: [15],
+      exploration: 10,
+      claimedMilestones: [10],
       bossDefeated: false,
     });
     expect(r.nextState.stamina).toEqual(s.stamina);
     expect(r.nextState.mapProgress.actionNonce).toBe(s.mapProgress.actionNonce);
     expect(retreatExpedition(r.nextState, 'qingshilin').reason).toBe('expedition_at_checkpoint');
     const cleared = clonePlayerState(s);
-    cleared.mapProgress.realms.qingshilin = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+    cleared.mapProgress.realms.qingshilin = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
     expect(retreatExpedition(cleared, 'qingshilin').reason).toBe('realm_cleared');
     const pending = clonePlayerState(s);
     pending.mapProgress.pendingSecretEncounter = { instanceId: 0, realmId: 'qingshilin', encounterId: 'herbalist' };
@@ -176,51 +179,53 @@ describe('磨损、歇脚、回城与战败', () => {
   });
 
   it('段末精英：小怪加强带一名随从，胜利进入新段并回满；战败退回段首', () => {
-    const s = ready();
-    s.mapProgress.realms.qingshilin.exploration = 14;
+    const s = ready('qi');
+    s.realm.layer=10;
+    s.mapProgress.realms.qingshilin.exploration = 9;
     s.mapProgress.realms.qingshilin.condition = { healthBp: 9000, spiritBp: 9000 };
     const r = exploreSecretRealm(s, 'qingshilin', seed);
     expect(r.detail?.kind).toBe('elite');
     expect(r.detail?.path).toBeUndefined();
     const foes = r.detail!.battles[0].report.roster!.filter((u) => u.side === 'enemy');
     expect(foes).toHaveLength(2);
-    expect(foes[0].name).toBe('石花壁虎·精英');
+    expect(foes[0].name).toBe(`${getExpeditionGuardian(s, 'qingshilin')!.leader.name}·精英`);
     expect(r.detail!.battles[0].report.winner).toBe('player');
-    expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(15);
+    expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(10);
     expect(r.nextState.mapProgress.realms.qingshilin.condition).toBeUndefined();
     // 第 30 步精英由第二只小怪领头。
     const second = clonePlayerState(s);
-    second.mapProgress.realms.qingshilin.exploration = 29;
+    second.mapProgress.realms.qingshilin.exploration = 19;
     const r2 = exploreSecretRealm(second, 'qingshilin', seed);
-    expect(r2.detail!.battles[0].report.roster!.find((u) => u.side === 'enemy')!.name).toBe('听砂散人·精英');
+    expect(r2.detail!.battles[0].report.roster!.find((u) => u.side === 'enemy')!.name).toBe(`${getExpeditionGuardian(second, 'qingshilin')!.leader.name}·精英`);
 
     const weak = ready('qi');
     weak.age = weak.lifespan.base;
-    weak.mapProgress.realms.qingshilin.exploration = 29;
-    weak.mapProgress.realms.qingshilin.claimedMilestones = [15];
+    weak.mapProgress.realms.qingshilin.exploration = 19;
+    weak.mapProgress.realms.qingshilin.claimedMilestones = [10];
     const lost = exploreSecretRealm(weak, 'qingshilin', seed);
     expect(lost.detail!.battles[0].report.winner).not.toBe('player');
-    expect(lost.detail?.setback).toEqual({ toExploration: 15 });
-    expect(lost.nextState.mapProgress.realms.qingshilin.exploration).toBe(15);
+    expect(lost.detail?.setback).toEqual({ toExploration: 10 });
+    expect(lost.nextState.mapProgress.realms.qingshilin.exploration).toBe(10);
     expect(lost.nextState.injury.active).toBe(true);
     expect(lost.nextState.resources.spiritStone).toBe(weak.resources.spiritStone);
     expect(validMapState(lost.nextState)).toBe(true);
   });
 
-  it('旧档停在 50 未胜守关：守关战败退回 30', () => {
+  it('停在30未胜守关：战败退回20', () => {
     const weak = ready('qi');
     weak.age = weak.lifespan.base;
-    weak.mapProgress.realms.qingshilin.exploration = 50;
+    weak.mapProgress.realms.qingshilin.exploration = 30;
     const r = exploreSecretRealm(weak, 'qingshilin', seed);
     expect(r.detail?.kind).toBe('boss');
-    expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(30);
-    expect(retreatExpedition(weak, 'qingshilin').nextState.mapProgress.realms.qingshilin.exploration).toBe(30);
+    expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(20);
+    expect(retreatExpedition(weak, 'qingshilin').nextState.mapProgress.realms.qingshilin.exploration).toBe(20);
   });
 });
 
 describe('路口收益倾向', () => {
   function tally(path: ExpeditionPath, runs = 400) {
-    const s = ready();
+    const s = ready('qi');
+    s.realm.layer=10;
     const index = atPath(s, path);
     deepFreeze(s);
     const sum = { stones: 0, herb: 0, beast: 0, gear: 0, battles: 0 };
@@ -250,7 +255,7 @@ describe('路口收益倾向', () => {
   });
   it('扫荡仍按原掉落表，不受路口规则影响', () => {
     const s = ready();
-    s.mapProgress.realms.qingshilin = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+    s.mapProgress.realms.qingshilin = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
     const r = sweepSecretRealm(s, 'qingshilin', 1, seed);
     const cfg = MAP_CONFIG.realms[0].drops;
     expect(r.detail!.reward.spiritStones).toBeGreaterThanOrEqual(cfg.spiritStoneMin);
@@ -265,7 +270,7 @@ describe('存档校验与同步协议', () => {
     const bad = (condition: unknown, cleared = false) => {
       const p = clonePlayerState(s);
       p.mapProgress.realms.qingshilin = cleared
-        ? { exploration: 50, bossDefeated: true, claimedMilestones: [] }
+        ? { exploration: 30, bossDefeated: true, claimedMilestones: [] }
         : { ...p.mapProgress.realms.qingshilin, exploration: 3 };
       (p.mapProgress.realms.qingshilin as { condition?: unknown }).condition = condition;
       return validMapState(p);
@@ -299,5 +304,43 @@ describe('存档校验与同步协议', () => {
     const back = replayAction(s, { kind: 'map', command: { type: 'retreat', realmId: 'qingshilin' } }, seed);
     expect(back.ok).toBe(true);
     expect(back.nextState.mapProgress.realms.qingshilin.exploration).toBe(0);
+  });
+});
+
+
+describe('九路线轮换与博弈权威结算', () => {
+  it('普通路口九种均可出现，三档各一且无重复；同状态不刷新牌', () => {
+    const s = ready();
+    s.mapProgress.realms.qingshilin.exploration = 5;
+    s.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
+    const seen = new Set<string>();
+    for (let n = 0; n < 500; n++) {
+      s.mapProgress.actionNonce = n;
+      const paths = getExpeditionPaths(s, 'qingshilin')!;
+      expect(paths).toEqual(getExpeditionPaths(structuredClone(s), 'qingshilin'));
+      expect(new Set(paths).size).toBe(3);
+      expect(['herbSlope', 'stoneCreek', 'beastDen']).toContain(paths[0]);
+      expect(['lostCache', 'mistMarsh', 'sealedShrine', 'encounter']).toContain(paths[1]);
+      expect(['perilous', 'beastKing', 'swordArray']).toContain(paths[2]);
+      paths.forEach(p => seen.add(p));
+    }
+    for (const id of Object.keys(MAP_CONFIG.expedition.paths)) expect(seen.has(id)).toBe(true);
+  });
+  it.each(['lostCache', 'mistMarsh', 'sealedShrine'] as const)('%s：有丰收、小收和强敌；同种子确定、只扣一次精力', path => {
+    const s = ready();
+    s.mapProgress.realms.qingshilin.exploration = 5;
+    s.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
+    const index = atPath(s, path), outcomes = new Set<string>();
+    for (let k = 1; k <= 120; k++) {
+      const seed = { keyLow: k, keyHigh: 73 };
+      const r = exploreSecretRealm(s, 'qingshilin', seed, index);
+      expect(r.ok).toBe(true);
+      expect(r).toEqual(exploreSecretRealm(s, 'qingshilin', seed, index));
+      expect(r.nextState.stamina.current).toBe(s.stamina.current - 1);
+      expect(r.nextState.mapProgress.actionNonce).toBe(s.mapProgress.actionNonce + 1);
+      outcomes.add(r.detail!.kind === 'battle' ? 'battle' : r.detail!.reward.spiritStones > 60 ? 'jackpot' : 'small');
+      expect(Number.isSafeInteger(r.detail!.reward.spiritStones)).toBe(true);
+    }
+    expect([...outcomes].sort()).toEqual(['battle', 'jackpot', 'small']);
   });
 });

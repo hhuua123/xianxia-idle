@@ -1,0 +1,18 @@
+apps/server test:    ✓ HTTP authoritative furnace commits once, recovers exact receipt and rejects an unrelated stale request  719ms
+apps/server test:    ✓ locked ingredients refuse before costs, with no anti-cheat flag for a stale inventory condition  419ms
+apps/web test:  ✓ src/__tests__/onlineBridge.test.ts (4 tests) 1753ms
+apps/web test:    ✓ 真实客户端与桥接器：100ms延迟及200响应满足请求预算/后台/清理约束  1000ms
+apps/web test:    ✓ 真实客户端与桥接器：100ms延迟及401响应满足请求预算/后台/清理约束  394ms
+apps/web test:    ✓ 真实客户端与桥接器：100ms延迟及503响应满足请求预算/后台/清理约束  349ms
+apps/web test:  Test Files  32 passed (32)
+apps/web test:       Tests  258 passed (258)
+apps/web test:    Start at  23:54:19
+apps/web test:    Duration  3.60s (transform 2.09s, setup 352ms, collect 25.70s, tests 3.11s, environment 3ms, prepare 3.29s)
+apps/web test: Done
+apps/server test:  ✓ tests/sync.test.ts (27 tests) 7034ms
+apps/server test:    ✓ 安全认证、唯一账号、拒绝错误密码与失效账号，不回传密码哈希/随机密钥  1538ms
+apps/server test:  Test Files  12 passed (12)
+apps/server test:       Tests  58 passed (58)
+apps/server test:    Start at  23:54:19
+apps/server test:    Duration  8.72s (transform 1.15s, setup 0ms, collect 14.65s, tests 15.00s, environment 1ms, prepare 2.18s)
+apps/server test: Done

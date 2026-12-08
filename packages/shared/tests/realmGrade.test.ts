@@ -32,7 +32,7 @@ it('distinguishes zero, general and unknown; rejects missing/invalid/contradicto
   pojing.items.find((item)=>item.id==='pojing_pill_2')!.realmGrade=3;
   expect(() => validateItemsFile(pojing)).toThrow(/破境丹品级/);
   expect(ITEMS.filter((item) => item.id.endsWith(':patterned'))).toHaveLength(8);
-  expect(ITEMS.filter((item) => item.realmGrade === null && !item.id.startsWith('pet_'))).toHaveLength(98);
+  expect(ITEMS.filter((item) => item.realmGrade === null && !item.id.startsWith('pet_'))).toHaveLength(109);
   expect(ITEMS.filter((item) => item.realmGrade === null && item.id.startsWith('pet_'))).toHaveLength(5);
 });
 

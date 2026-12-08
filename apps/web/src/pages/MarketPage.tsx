@@ -1,3 +1,4 @@
+import { useActionNotice } from '../components/game/ActionNotice';
 import { GongfaArtwork } from '../components/gongfa/GongfaArtwork';
 import { AttributeBonuses } from '../components/game/EquipmentAttributes';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../components/game/RealmGrade';
@@ -47,7 +48,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [mode, setMode] = useState<'outer' | 'pavilion'>('outer');
   const [locationId, setLocationId] = useState(gate.id);
   const [selectedFloor, setSelectedFloor] = useState(1);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useActionNotice('');
   const [bribeOpen, setBribeOpen] = useState(false);
   const [battle, setBattle] = useState<CommerceBattleDetail>();
   const { unlockedFloor, defeatedGolems, bribedGate } = player.commerce;
@@ -239,11 +240,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 </div>
               </header>
             )}
-            {notice && (
-              <p className="sect-notice" role="status">
-                {notice}
-              </p>
-            )}
+
             {outer && atGate && (
               <div className="commerce-gate">
                 {unlockedFloor === 0 ? (

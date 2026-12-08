@@ -70,12 +70,12 @@ for (const width of [375, 1280]) {
     expect(roots.length).toBeGreaterThan(0);
     expect(await localSave()).toBe(local);
     await navigateTo(page, '洞府');
-    const farm = page.getByRole('region', { name: '灵田详情' });
-    await farm.getByRole('button', { name: '灵田灵仆+1', exact: true }).click();
-    await farm.getByRole('button', { name: '确认派遣', exact: true }).click();
+    // 新档灵仆已全部派驻（灵田 7/8）；洞府调配会即时同步，先断网再撤下一名，留下一条待存。
+    await page.route('**/api/sync/gongfa-v1', (route) => route.abort());
+    const farm = page.getByRole('region', { name: '灵田', exact: true });
+    await farm.getByRole('button', { name: '灵田灵仆-1', exact: true }).click();
     await page.getByRole('button', { name: '返回大厅', exact: true }).click();
     await expect(strip).toContainText('待存 1');
-    await page.route('**/api/sync/gongfa-v1', (route) => route.abort());
     await saveOnline(page);
     await expect(strip).toContainText('待存 1');
 
@@ -150,8 +150,8 @@ test('在线渡劫播放结束后等待真实回执，只提交一次并显示�
   });
 
   try {
-    await page.locator('.scene-controls>button').click();
-    await page.getByRole('button', { name: '迎接天雷' }).click();
+    await page.getByRole('region', { name: '修炼操作' }).getByRole('button', { name: /^渡劫/ }).click();
+    await page.getByRole('button', { name: '确认渡劫', exact: true }).click();
     const process = page.getByRole('dialog', { name: '渡劫天雷' });
     await expect(process).toContainText('静候天道回执。');
     await expect(page.getByRole('dialog', { name: '渡劫受挫' })).not.toBeVisible();
@@ -170,7 +170,7 @@ test('在线渡劫播放结束后等待真实回执，只提交一次并显示�
     'title',
     exactLoss,
   );
-  await expect(failure.getByText('修为扣除')).toContainText('20.73万');
+  await expect(failure.getByText('修为扣除')).toContainText(exactLoss);
   await failure.getByRole('button', { name: '静心疗伤' }).click();
   await expect(failure).not.toBeVisible();
   expect(requests).toBe(1);

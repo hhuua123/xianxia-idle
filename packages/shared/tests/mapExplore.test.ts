@@ -42,7 +42,7 @@ function ready(realmId: RealmId = 'yuanying') {
   s.realm.realmId = realmId;
   s.lifespan.base = getRealmConfig(realmId).baseLifespan;
   if (realmId !== 'mortal') s.mapProgress.currentMapNodeId = 'qingshilin';
-  return applyDailyStaminaReset(s, 100);
+  return addItem(applyDailyStaminaReset(s,100),'map_token',6).nextState;
 }
 /** 测试用种子，可附带路口序号；未附带时普通步默认走第一个路口，段末战不传。 */
 type Key = { keyLow: number; keyHigh: number; path?: number };
@@ -132,7 +132,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     const before = SECRET_REALMS.slice(0, cfg.order - 1);
     for (const previous of before)
       state.mapProgress.realms[previous.id] = {
-        exploration: 50,
+        exploration: 30,
         bossDefeated: true,
         claimedMilestones: [],
       };
@@ -173,9 +173,9 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
   it('迁移冻结旧档，保留已领宝箱和未决奇遇，新增关卡为空', () => {
     const legacy = createInitialPlayerState();
     legacy.mapProgress.realms.qingshilin = {
-      exploration: 50,
+      exploration: 30,
       bossDefeated: true,
-      claimedMilestones: [15, 30, 50],
+      claimedMilestones: [10, 20, 30],
     };
     legacy.mapProgress.actionNonce = 7;
     legacy.mapProgress.pendingSecretEncounter = {
@@ -201,7 +201,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     expect(next.mapProgress.pendingSecretEncounter).toEqual(
       legacy.mapProgress.pendingSecretEncounter,
     );
-    expect(next.mapProgress.realms.qingshilin.claimedMilestones).toEqual([15, 30, 50]);
+    expect(next.mapProgress.realms.qingshilin.claimedMilestones).toEqual([10, 20, 30]);
     expect(next.mapProgress.realms.cuiweihantan).toEqual({
       exploration: 0,
       claimedMilestones: [],
@@ -248,9 +248,9 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
   });
   it('阶段宝箱门槛/重复领取/非法里程碑，最终宝箱必须击败Boss', () => {
     const s = ready();
-    expect(claimMilestoneChest(s, 'qingshilin', 15).ok).toBe(false);
-    s.mapProgress.realms.qingshilin.exploration = 30;
-    for (const m of [15, 30]) {
+    expect(claimMilestoneChest(s, 'qingshilin', 10).ok).toBe(false);
+    s.mapProgress.realms.qingshilin.exploration = 20;
+    for (const m of [10, 20]) {
       const r = claimMilestoneChest(s, 'qingshilin', m);
       expect(r.ok).toBe(true);
       expect(claimMilestoneChest(r.nextState, 'qingshilin', m).reason).toBe(
@@ -258,45 +258,43 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
       );
       expect(s.mapProgress.realms.qingshilin.claimedMilestones).toEqual([]);
     }
-    s.mapProgress.realms.qingshilin.exploration = 50;
-    expect(claimMilestoneChest(s, 'qingshilin', 50).reason).toBe('milestone_locked');
+    s.mapProgress.realms.qingshilin.exploration = 30;
+    expect(claimMilestoneChest(s, 'qingshilin', 30).reason).toBe('milestone_locked');
     expect(claimMilestoneChest(s, 'qingshilin', 14).ok).toBe(false);
   });
-  it('第50步守关；战败退回段首30，胜利后解锁宝箱与扫荡，不重复发守关奖励', () => {
+  it('第30步守关；战败退回段首20，胜利后解锁宝箱与扫荡，不重复发守关奖励', () => {
     const s = ready();
-    s.mapProgress.realms.qingshilin.exploration = 49;
+    s.mapProgress.realms.qingshilin.exploration = 29;
     const r = explore(s, 'qingshilin', seed);
     expect(r.detail?.kind).toBe('boss');
-    expect(r.detail?.battles[0].report.winner).toBe('player');
+    expect(r.detail?.domination).toBe(true);
+    expect(r.detail?.battles).toEqual([]);
     // 守关首领与随从均带怪物库头像，首领为卷沙婆。
-    const foes = r.detail!.battles[0].report.roster!.filter((u) => u.side === 'enemy');
-    expect(foes[0]).toMatchObject({ name: '卷沙婆', monsterId: 'CGM_048' });
-    expect(foes.every((u) => u.monsterId)).toBe(true);
     expect(r.nextState.mapProgress.realms.qingshilin.bossDefeated).toBe(true);
-    expect(claimMilestoneChest(r.nextState, 'qingshilin', 50).ok).toBe(true);
+    expect(claimMilestoneChest(r.nextState, 'qingshilin', 30).ok).toBe(true);
     const swept = sweepSecretRealm(r.nextState, 'qingshilin', 5, seed);
     expect(swept.ok).toBe(true);
-    expect(swept.nextState.stamina.current).toBe(154);
+    expect(swept.nextState.stamina.current).toBe(159);
     expect(swept.detail?.reward.spiritStones).toBeGreaterThanOrEqual(5 * SECRET_REALMS[0].drops.spiritStoneMin);
     expect(swept.nextState.mapProgress.actionNonce).toBe(6);
     const poor = ready('qi');
     poor.age = poor.lifespan.base;
-    poor.mapProgress.realms.qingshilin.exploration = 49;
+    poor.mapProgress.realms.qingshilin.exploration = 29;
     const failed = explore(poor, 'qingshilin', seed);
     expect(failed.ok).toBe(true);
-    expect(failed.detail?.setback).toEqual({ toExploration: 30 });
+    expect(failed.detail?.setback).toEqual({ toExploration: 20 });
     expect(failed.nextState.mapProgress.realms.qingshilin).toMatchObject({
-      exploration: 30,
+      exploration: 20,
       bossDefeated: false,
     });
     expect(failed.nextState.resources.spiritStone).toBe(poor.resources.spiritStone);
     expect(getExpeditionPaths(failed.nextState, 'qingshilin')).toHaveLength(3);
     expect(sweepSecretRealm(s, 'qingshilin', 1, seed).reason).toBe('sweep_not_unlocked');
   });
-  it('扫荡聚合与相同种子逐次扫荡状态一致，储蓄自动补足，不足/异常次数原子拒绝', () => {
+  it('扫荡聚合与相同种子逐次扫荡状态一致，不消耗精力，不足/异常次数原子拒绝', () => {
     const s = ready();
     s.mapProgress.realms.qingshilin = {
-      exploration: 50,
+      exploration: 30,
       bossDefeated: true,
       claimedMilestones: [],
     };
@@ -308,16 +306,20 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     for (let i = 0; i < 5; i++)
       split = sweepSecretRealm(split, 'qingshilin', 1, seed).nextState;
     expect(batch.nextState).toEqual(split);
-    expect(batch.nextState.stamina.current).toBe(0);
-    expect(batch.nextState.stamina.reserve).toBe(1);
+    expect(batch.nextState.stamina.current).toBe(2);
+    expect(batch.nextState.stamina.reserve).toBe(4);
     for (const n of [0, -1, 1.5, 7, Infinity])
       expect(sweepSecretRealm(s, 'qingshilin', n, seed).nextState).toBe(s);
   });
   it('背包满/灵石溢出时不消耗精力、进度、nonce、奇遇或宝箱资格', () => {
-    const s = addItem(ready(), 'gift_sword', 500).nextState;
-    s.mapProgress.realms.qingshilin.exploration = 15;
-    expect(claimMilestoneChest(s, 'qingshilin', 15).nextState).toBe(s);
-    const key = findSeed(ready(), 'gather', 'qingshilin', (r) => r.detail!.reward.items.length > 0);
+    const s = addItem(ready(), 'gift_sword', 499).nextState;
+    s.mapProgress.realms.qingshilin.exploration = 10;
+    expect(claimMilestoneChest(s, 'qingshilin', 10).nextState).toBe(s);
+    const probe = ready();
+    probe.mapProgress.realms.qingshilin.exploration = 10;
+    while (!getExpeditionPaths(probe, 'qingshilin')!.includes('herbSlope')) probe.mapProgress.actionNonce++;
+    s.mapProgress.actionNonce = probe.mapProgress.actionNonce;
+    const key = findSeed(probe, 'gather', 'qingshilin', (r) => r.detail!.reward.items.length > 0);
     expect(explore(s, 'qingshilin', key).nextState).toBe(s);
     s.resources.spiritStone = Number.MAX_SAFE_INTEGER;
     expect(explore(s, 'qingshilin', key).nextState).toBe(s);
@@ -356,7 +358,7 @@ describe('叛门截杀与商盟', () => {
       r = explore(s, 'qingshilin', key);
     expect(r.detail?.battles[0].report.winner).not.toBe('player');
     expect(r.nextState.resources.spiritStone).toBe(unitsToMicros(100));
-    expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(exploration < 15 ? 0 : 15);
+    expect(r.nextState.mapProgress.realms.qingshilin.exploration).toBe(exploration < 10 ? 0 : exploration < 20 ? 10 : 20);
     expect(r.nextState.mapProgress.realms.qingshilin.condition).toBeUndefined();
     expect(r.nextState.injury.healAtAge).toBe(s.age + MAP_CONFIG.injuryYears);
     expect(validMapState(r.nextState)).toBe(true);
@@ -368,14 +370,14 @@ describe('叛门截杀与商盟', () => {
       r = explore(s, 'qingshilin', key);
     // 执法弟子不是怪物库生灵，不带怪物头像。
     expect(r.detail!.battles[0].report.roster!.some((u) => u.monsterId)).toBe(false);
-    for (const [exploration, kind] of [[14, 'elite'], [29, 'elite'], [49, 'boss']] as const) {
+    for (const [exploration, kind] of [[9, 'elite'], [19, 'elite'], [29, 'boss']] as const) {
       const at = clonePlayerState(s);
       at.mapProgress.realms.qingshilin.exploration = exploration;
       for (let i = 0; i < 40; i++)
         expect(explore(at, 'qingshilin', { keyLow: i, keyHigh: 2 }).detail?.kind).toBe(kind);
     }
     const cleared = clonePlayerState(s);
-    cleared.mapProgress.realms.qingshilin.exploration = 50;
+    cleared.mapProgress.realms.qingshilin.exploration = 30;
     cleared.mapProgress.realms.qingshilin.bossDefeated = true;
     const swept = sweepSecretRealm(cleared, 'qingshilin', 1, key);
     expect(swept.ok).toBe(true);
@@ -387,7 +389,7 @@ describe('叛门截杀与商盟', () => {
     expect(moveMudRoom(s, 'missing').nextState).toBe(s);
     s = moveMudRoom(s, 'market').nextState;
     expect(moveMudRoom(s, 'ruins').nextState).toBe(s);
-    expect(buyCityItem(s, 'healing_pill').ok).toBe(true);
+    expect(buyCityItem(s, 'plain_helm').ok).toBe(true);
     expect(buyCityItem(s, 'missing').ok).toBe(false);
     s.sect.sectRelations.qingyun = 'hostile';
     expect(appeaseCitySect(s, 'qingyun', 'compensation').reason).toBe('wrong_city_room');
@@ -396,7 +398,7 @@ describe('叛门截杀与商盟', () => {
     expect(fixed.ok).toBe(true);
     expect(fixed.nextState.sect.sectRelations.qingyun).toBe('neutral');
   });
-  it('每日云游散修礼物/特价各一次，跨日更新，背包满交易不扣款/次数', () => {
+  it('每日云游散修礼物防重领并跨日更新，下架特价不扣款或次数', () => {
     const s = ready();
     s.resources.spiritStone = unitsToMicros(1000);
     const w = getDailyWanderer(s)!;
@@ -405,13 +407,13 @@ describe('叛门截杀与商盟', () => {
     expect(gift.ok).toBe(true);
     expect(claimWandererGift(gift.nextState).reason).toBe('wanderer_already_claimed');
     const trade = buyWandererTrade(gift.nextState);
-    expect(trade.ok).toBe(true);
-    expect(buyWandererTrade(trade.nextState).reason).toBe('wanderer_trade_exhausted');
+    expect(trade).toMatchObject({ok: false, reason: 'unknown_goods'});
+    expect(trade.nextState).toBe(gift.nextState);
     const next = applyDailyStaminaReset(trade.nextState, 101);
     expect(getDailyWanderer(next)?.id).not.toBe(w.id);
     next.mapProgress.currentRoomId = getDailyWanderer(next)!.roomId;
     expect(claimWandererGift(next).ok).toBe(true);
-    const full = addItem(s, 'gift_sword', 500).nextState;
+    const full = addItem(s, 'gift_sword', 500-s.inventory.length).nextState;
     expect(buyWandererTrade(full).nextState).toBe(full);
   });
 });
@@ -544,17 +546,17 @@ describe('秘境每日次数', () => {
   it('扫荡与探索各副本独立计次封顶，已通关不可再探索，跨日清空但保留开路与访问记录', () => {
     const state = ready();
     state.mapProgress.realms.qingshilin = {
-      exploration: 50,
+      exploration: 30,
       bossDefeated: true,
-      claimedMilestones: [15],
+      claimedMilestones: [10],
     };
-    state.mapProgress.dailyRunsByRealm.qingshilin = 48;
+    state.mapProgress.dailySweepsByRealm={qingshilin:28};
     state.mapProgress.visitedRealmIds = ['qingshilin'];
     state.stamina.reserve = state.stamina.reserveMax;
     deepFreeze(state);
 
     const explored = sweepSecretRealm(state, 'qingshilin', 1, seed);
-    expect(explored.nextState.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 49 });
+    expect(explored.nextState.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 29 });
     const before = explored.nextState;
     expect(sweepSecretRealm(before, 'qingshilin', 2, seed)).toMatchObject({
       ok: false,
@@ -562,8 +564,8 @@ describe('秘境每日次数', () => {
       nextState: before,
     });
     const swept = sweepSecretRealm(before, 'qingshilin', 1, seed).nextState;
-    expect(swept.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 50 });
-    expect(swept.stamina.current).toBe(158);
+    expect(swept.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 30 });
+    expect(swept.stamina.current).toBe(160);
     expect(explore(swept, 'qingshilin', seed)).toMatchObject({
       ok: false,
       reason: 'realm_cleared',
@@ -574,7 +576,6 @@ describe('秘境每日次数', () => {
     const other = explore(traveling, 'baiyushan', seed);
     expect(other.ok).toBe(true);
     expect(other.nextState.mapProgress.dailyRunsByRealm).toEqual({
-      qingshilin: 50,
       baiyushan: 1,
     });
     expect(applyDailyStaminaReset(other.nextState, 100)).toBe(other.nextState);
@@ -586,20 +587,22 @@ describe('秘境每日次数', () => {
     );
   });
 
-  it('扫荡也受精力约束，奖励写入失败时不计次或扣精力', () => {
+  it('扫荡受令牌约束，奖励写入失败时不计次或扣令', () => {
     const state = ready();
     state.mapProgress.realms.qingshilin = {
-      exploration: 50,
+      exploration: 30,
       bossDefeated: true,
       claimedMilestones: [],
     };
     state.mapProgress.dailyRunsByRealm.qingshilin = 20;
     state.stamina.current = 1;
+    state.inventory=state.inventory.filter(i=>i.itemId!=='map_token');
     expect(sweepSecretRealm(state, 'qingshilin', 2, seed)).toMatchObject({
       ok: false,
-      reason: 'insufficient_stamina',
+      reason: 'sweep_token_missing',
       nextState: state,
     });
+    Object.assign(state,addItem(state,'map_token',1).nextState);
     state.resources.spiritStone = Number.MAX_SAFE_INTEGER;
     const before = structuredClone(state);
     expect(sweepSecretRealm(state, 'qingshilin', 1, seed).nextState).toBe(state);

@@ -1,3 +1,4 @@
+import { consumeProgressionItem } from './progressionSupplies';
 import { getRealmNodeStatus, isRealmNodeCleared } from './explore';
 import type { PlayerState, SectId } from '../types/player';
 import type { BattleSeed, BattleResult } from '../types/combat';
@@ -99,41 +100,35 @@ export function challengeSectForbidden(
       sourceClaimId: `forbidden/${floor}` },
   });
 }
+export const getWendingDailyFloor=(p:PlayerState)=>p.trials.wendingDayKey===p.stamina.lastResetDayKey?p.trials.wendingDailyFloor??0:0;
 export function challengeWendingTower(state: PlayerState, floor: number, seed: BattleSeed) {
   if (!valid(state)) return rejectAction(state, 'invalid_event_state');
-  if (!realmMeets(state, TRIAL_CONFIG.tower.requiredRealm))
-    return rejectAction(state, 'trial_realm_required');
-  const f = TRIAL_CONFIG.tower.floors.find((f) => f.floor === floor);
-  if (!f || floor !== state.trials.wendingMaxFloor + 1)
-    return rejectAction(state, 'trial_floor_order');
-  return challenge(state, f.enemy, f.reward, seed, (p) => {
-    p.trials.wendingMaxFloor = floor;
+  if (!realmMeets(state, TRIAL_CONFIG.tower.requiredRealm))return rejectAction(state, 'trial_realm_required');
+  const f=TRIAL_CONFIG.tower.floors.find(f=>f.floor===floor);
+  if(!f||floor!==getWendingDailyFloor(state)+1)return rejectAction(state,'trial_floor_order');
+  const first=floor>state.trials.wendingMaxFloor;
+  const daily=f.dailyReward!,reward={spiritStones:daily.spiritStones+(first?f.reward.spiritStones:0),items:[...daily.items,...(first?f.reward.items:[])]};
+  return challenge(state,f.enemy,reward,seed,p=>{
+    p.trials.wendingMaxFloor=Math.max(p.trials.wendingMaxFloor,floor);
+    p.trials.wendingDailyFloor=floor;p.trials.wendingDayKey=p.stamina.lastResetDayKey;
   });
 }
-export function claimWendingDailyReward(state: PlayerState, currentDayKey: number) {
-  if (!valid(state)) return rejectAction(state, 'invalid_event_state');
-  if (
-    !Number.isSafeInteger(currentDayKey) ||
-    currentDayKey < 0 ||
-    currentDayKey !== state.stamina.lastResetDayKey
-  )
-    return rejectAction(state, 'trial_day_mismatch');
-  if (state.trials.wendingMaxFloor === 0) return rejectAction(state, 'tower_no_progress');
-  if (currentDayKey <= state.trials.wendingLastRewardDay)
-    return rejectAction(state, 'tower_reward_claimed');
-  const reward = {
-    spiritStones:
-      state.trials.wendingMaxFloor * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor,
-    items: [],
-  };
-  const grant = grantMapReward(state, reward);
-  if (!grant.ok) return rejectAction(state, grant.reason);
-  grant.nextState.trials.wendingLastRewardDay = currentDayKey;
-  return succeedAction(grant.nextState, {
-    won: true,
-    reward,
-    reputation: 0,
-  } as TrialDetail);
+/** Once daily, sweep the next N floors up to lifetime best. First-win prizes are never repeated. */
+export function sweepWendingTower(state:PlayerState,floors:number) {
+  if(!valid(state))return rejectAction(state,'invalid_event_state');
+  if(!realmMeets(state,TRIAL_CONFIG.tower.requiredRealm))return rejectAction(state,'trial_realm_required');
+  const day=state.stamina.lastResetDayKey,start=getWendingDailyFloor(state);
+  if(day<0)return rejectAction(state,'trial_day_mismatch');
+  if(state.trials.wendingSweepDay===day)return rejectAction(state,'tower_sweep_claimed');
+  if(!Number.isSafeInteger(floors)||floors<1||start+floors>state.trials.wendingMaxFloor)return rejectAction(state,'tower_sweep_floor');
+  const spent=consumeProgressionItem(state,'tower_token',floors);if(!spent.ok)return spent;
+  const reward=TRIAL_CONFIG.tower.floors.slice(start,start+floors).reduce<MapReward>((sum,f)=>({spiritStones:sum.spiritStones+f.dailyReward!.spiritStones,items:[...sum.items,...f.dailyReward!.items]}),empty());
+  const grant=grantMapReward(spent.nextState,reward);if(!grant.ok)return rejectAction(state,grant.reason);
+  const next=grant.nextState;next.trials.wendingDailyFloor=start+floors;next.trials.wendingDayKey=day;next.trials.wendingSweepDay=day;
+  return succeedAction(next,{won:true,reward,reputation:0} as TrialDetail);
+}
+export function claimWendingDailyReward(state:PlayerState,_currentDayKey:number) {
+  return rejectAction(state,'tower_salary_retired');
 }
 export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: BattleSeed) {
   if (!valid(state)) return rejectAction(state, 'invalid_event_state');

@@ -1,3 +1,8 @@
+import { autoRunSecretRealm } from '@xianxia/shared';
+import { sweepWendingTower } from '@xianxia/shared';
+import { buyProgressionSupply } from '@xianxia/shared';
+import { executeForging } from '@xianxia/shared';
+import { doDailySectRetreat, buyWorkshopTool } from '@xianxia/shared';
 import { enableManualTribulation } from '@xianxia/shared';
 import { executePetAction, queryPetOffer, type PetAction, type PetCommand } from '@xianxia/shared';
 import type { PetReceipt } from '../services/petActions';
@@ -39,11 +44,10 @@ import {
   getItemConfig,
   getSpiritArrayLevel,
   CRAFTING_CONFIG,
-  craftPill,
+  executeAlchemy,
   enhanceEquipment,
   feedNatalArtifact,
   refineMaterialTier,
-  donateMaterialsToSect,
   setActiveCompanions,
   feedPillToCompanion,
   useCraftedPill,
@@ -244,6 +248,7 @@ export type TabId =
   | 'market'
   | 'bag'
   | 'beasts'
+  | 'bestiary'
   | 'friends';
 /** 修炼 Tab 内部子视图（GDD 五大主 Tab 未单列灵根，由修炼页承载） */
 export type CultivateView = 'meditate' | 'roots';
@@ -259,6 +264,8 @@ export type SectCommand =
   | { type: 'salary' }
   | { type: 'bounty'; bountyId: string }
   | { type: 'preach' }
+  | { type: 'retreat'; tier?: 'foundation'|'jindan'|'yuanying' }
+  | { type: 'buyWorkshopTool'; profession: 'alchemy' | 'forging'; itemId: string }
   | { type: 'buy'; sectId: SectId; itemId: string }
   | { type: 'study'; itemId: string }
   | { type: 'dutyStart'; dutyId: SectDutyId }
@@ -322,6 +329,15 @@ const ACTION_MESSAGES: Record<string, string> = {
   promotion_requirements: '境界或宗门贡献不足，暂不可晋升',
   not_in_sect: '尚未拜入宗门',
   salary_already_claimed: '今日俸禄已领取',
+  duty_requirements: '仅可执行当前境界差事，进阶差事还需对应灵根达标',
+  bounty_realm_required: '仅可交付当前境界的悬赏',
+  retreat_already_claimed: '今日已闭关，明日零时重置',
+  retreat_rules_required: '请使用新版修炼规则进行闭关',
+  retreat_realm_required: '筑基起可选择对应境界的闭关',
+  retreat_storage_full: '修为储备空间不足，请先突破；闭关令和次数均未消耗',
+  workshop_realm_required: '筑基后方可使用此炉鼎',
+  workshop_tool_owned: '已持有此炉鼎，无需重复购买',
+  sect_donation_removed: '灵材捐献已停用，请交付丹药或副本物资',
   bounty_already_completed: '此悬赏今日已完成，转派也不可重复领取',
   tournament_already_entered: '今日已参加过这场大比，明日再来',
   tournament_track_unavailable: '当前境界没有对应的大比场次',
@@ -333,6 +349,13 @@ const ACTION_MESSAGES: Record<string, string> = {
   sect_core_forbidden: '仇恨宗门禁止出售此核心商品',
   library_members_only: '藏书阁只向本门弟子开放',
   shop_rank_required: '当前职务尚未解锁此商品',
+  alchemy_exam_failed:'辨药与火候尚欠，请重新参悟后呈交答卷',
+  alchemy_exam_required:'尚未达到考核要求',
+  alchemy_affinity_required:'导师认可尚未达到五千',
+  alchemy_qi_required:'练气后方可拜师',
+  use_alchemy_workshop:'请前往丹堂使用正式丹方',
+  attribute_pill_limit:'此境此类丹药已服满20颗',
+  pill_realm_required:'境界尚不足以承受此丹',
   invalid_crafting_state: '养成数据异常，操作未执行',
   unknown_recipe: '丹方不存在',
   recipe_realm_required: '境界尚未达到此丹方门槛',
@@ -353,6 +376,15 @@ const ACTION_MESSAGES: Record<string, string> = {
   grade_mismatch: '延寿丹必须与当前境界同阶',
   limit_reached: '本境界延寿丹已达服用上限',
   invalid_map_state: '地图或精力数据异常，操作未执行',
+  sweep_token_missing:'扫荡令不足，请前往宗门坊市购置',
+  supply_daily_limit:'今日可购数量不足，子时补货',
+  supply_realm_required:'当前境界尚未开放此物资',
+  tower_sweep_claimed:'今日已扫荡问鼎碑，明日可再扫荡',
+  tower_sweep_floor:'只能扫荡历史已通关且今日未登临的层数',
+  tower_salary_retired:'问鼎俸禄已改为每日爬塔与扫荡奖励',
+  forging_refine_required:'请先选择未锁定的打造装备',
+  forging_refine_max:'各项打造属性已达120%上限',
+  forging_refine_stone_missing:'洗练石不足，请向炼器师购买',
   insufficient_stamina: '精力不足，待明日再行',
   secret_realm_locked: '尚未达到此秘境所需境界',
   realm_daily_limit: '此秘境的今日历练次数已用尽，明日再来',
@@ -473,6 +505,7 @@ export interface MapFeedback extends ActionFeedback {
   detail?: ExploreDetail;
 }
 export type GrowthCommand =
+  | Extract<Extract<ClientAction,{kind:'growth'}>['command'],{type:'alchemy'|'forging'|'buySupply'}>
   | { type: 'craft'; recipeId: string; useSectFire: boolean }
   | { type: 'enhance'; slot: EquipmentSlot }
   | { type: 'artifact'; instanceIds: number[]; iron: number }
@@ -587,7 +620,7 @@ interface GameStore {
     detail?: UpgradeSpiritArrayResult['detail'];
   };
   midBreakthrough: () => ActionFeedback;
-  realmBreakthrough: (options?: { pillCount?: number }) => ActionFeedback & {
+  realmBreakthrough: (options?: { pillCount?: number; demonPillCount?:number }) => ActionFeedback & {
     feedback?: TribulationFeedback;
   };
   resetPlayer: (confirmed?: { source: LocalSaveIdentity; raw: string }) => RecoveryFeedback;
@@ -759,6 +792,8 @@ export const useGameStore = create<GameStore>()(
               ? challengeWendingTower(p, command.floor, seed)
               : command.type === 'arena'
                 ? challengeSwordArena(p, command.sectId, seed)
+                : command.type === 'towerSweep'
+                  ? sweepWendingTower(p,command.floors)
                 : command.type === 'towerSalary'
                   ? claimWendingDailyReward(p, p.stamina.lastResetDayKey)
                   : prepareDajinPortal(p);
@@ -859,21 +894,20 @@ export const useGameStore = create<GameStore>()(
           patterned = false,
           failed = false;
         switch (command.type) {
-          case 'craft': {
-            const r = craftPill(p, command.recipeId, command.useSectFire, {
-              keyLow: DEV_KEY_LOW,
-              keyHigh: DEV_KEY_HIGH,
-            });
-            result = r;
-            if (r.ok) {
-              patterned = r.detail.patterned;
-              failed = !r.detail.success;
-              message = r.detail.success
-                ? `${patterned ? '丹纹极品丹！' : '开炉成丹 · '}${getItemConfig(r.detail.itemId!)?.name}${r.detail.quantity > 1 ? ` ×${r.detail.quantity}` : ''}`
-                : '炉火散去，未能成丹；本炉材料已消耗';
-            }
+          case 'buySupply': {
+            result=buyProgressionSupply(p,command.itemId,command.quantity);message='物资已收入纳戒';break;
+          }
+          case 'forging': {
+            const r=executeForging(p,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});result=r;
+            if(r.ok)message=r.detail.itemId ? `炼器完成 · ${getItemConfig(r.detail.itemId)?.name} ×1` : '器堂事务已完成';
             break;
           }
+          case 'alchemy': {
+            const r=executeAlchemy(p,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});result=r;
+            if(r.ok)message=r.detail.itemId ? `开炉成丹 · ${getItemConfig(r.detail.itemId)?.name} ×${r.detail.quantity}` : '丹堂事务已完成';
+            break;
+          }
+          case 'craft': return {ok:false,message:'请使用已掌握的丹方炼丹'};
           case 'enhance': {
             const r = enhanceEquipment(p, command.slot);
             result = r;
@@ -894,12 +928,8 @@ export const useGameStore = create<GameStore>()(
               message = `提纯 ${getItemConfig(r.detail.itemId)?.name} +${r.detail.quantity}`;
             break;
           }
-          case 'donate': {
-            const r = donateMaterialsToSect(p, command.materialId, command.amount);
-            result = r;
-            if (r.ok) message = `灵材入库 · 宗门贡献 +${r.detail.contribution}`;
-            break;
-          }
+          case 'donate':
+            return {ok: false, message: '灵材捐献已停用，请前往大殿交付悬赏'};
           case 'companions':
             result = setActiveCompanions(p, command.ids);
             message = '助战阵容已更新';
@@ -913,7 +943,7 @@ export const useGameStore = create<GameStore>()(
           }
           case 'usePill':
             result = useCraftedPill(p, command.instanceId);
-            message = '丹药已服，灵效入身';
+            message = p.inventory.find((i) => i.instanceId === command.instanceId)?.itemId.startsWith('retreat_') ? '闭关令已使用，修为已入账' : '丹药已服，灵效入身';
             break;
         }
         if (!result.ok)
@@ -968,6 +998,9 @@ export const useGameStore = create<GameStore>()(
             result = r;
             if (r.ok) detail = r.detail;
             break;
+          }
+          case 'autoRun': {
+            const r=autoRunSecretRealm(player,command.realmId,seed);result=r;if(r.ok)detail=r.detail;break;
           }
           case 'sweep': {
             const r = sweepSecretRealm(player, command.realmId, command.times, seed);
@@ -1083,10 +1116,25 @@ export const useGameStore = create<GameStore>()(
               keyHigh: DEV_KEY_HIGH,
             });
             result = r;
-            if (r.ok)
-              message = `悬赏完成 · 灵石 +${formatGameNumber(r.detail.spiritStones)} · 贡献 +${r.detail.contribution}`;
+            if (r.ok) {
+              const rewards = [
+                r.detail.spiritStones > 0 ? `灵石 +${formatGameNumber(r.detail.spiritStones)}` : '',
+                r.detail.contribution > 0 ? `贡献 +${r.detail.contribution}` : '',
+                r.detail.reputation > 0 ? `声望 +${r.detail.reputation}` : '',
+                ...(r.detail.items ?? []).map((item) => `${getItemConfig(item.itemId)?.name} ×${item.quantity}`),
+              ].filter(Boolean);
+              message = `悬赏完成 · ${rewards.join(' · ')}`;
+            }
             break;
           }
+          case 'retreat':
+            result = doDailySectRetreat(player,command.tier);
+            message = '闭关圆满，对应时长的修为已入账';
+            break;
+          case 'buyWorkshopTool':
+            result = buyWorkshopTool(player, command.profession, command.itemId);
+            message = '炉鼎已收入纳戒，炼制费用减免已生效';
+            break;
           case 'preach': {
             const r = doDailyPreach(player);
             result = r;
@@ -1771,7 +1819,7 @@ export const useGameStore = create<GameStore>()(
           return { ok: false, message: '随机操作序号已用尽' };
         const authoritativeRoll = keyedUniform(DEV_KEY_LOW, DEV_KEY_HIGH, devNonce);
         const result = attemptRealmBreakthrough(player, {
-          authoritativeRoll,
+          authoritativeRoll, battleSeed:{keyLow:DEV_KEY_LOW,keyHigh:(DEV_KEY_HIGH^devNonce)>>>0},
           ...options,
         });
         if (!result.ok) {

@@ -1,3 +1,5 @@
+import { forgingIntentSchema } from './forging';
+import { alchemyIntentSchema } from './alchemy';
 import { CAVE_V2_RECRUIT_CAP } from '../engine/qiV2Config';
 import { petActionSchema } from './petAction';
 import { QI_ECONOMY_RULES_VERSION } from '../engine/qiConfig';
@@ -25,6 +27,8 @@ const sect = z.discriminatedUnion('type', [
   action('salary', {}),
   action('bounty', { bountyId: id }),
   action('preach', {}),
+  action('retreat', {tier:z.enum(['foundation','jindan','yuanying']).optional()}),
+  action('buyWorkshopTool', {profession: z.enum(['alchemy','forging']), itemId: id}),
   action('buy', { sectId, itemId: id }),
   action('study', { itemId: id }),
   action('dutyStart', { dutyId: z.enum(SECT_DUTY_IDS) }),
@@ -51,6 +55,9 @@ const skill = z.discriminatedUnion('type', [
   action('unequip', { slot }),
 ]);
 const growth = z.discriminatedUnion('type', [
+  action('buySupply', {itemId:id, quantity:int.min(1).max(1000)}),
+  action('forging',{intent:forgingIntentSchema,actionId:z.number().int().min(1).max(100000000),quote:z.string().min(1).max(1000)}),
+  action('alchemy', {intent:alchemyIntentSchema,actionId:z.number().int().min(1).max(100000000),quote:z.string().min(1).max(1000)}),
   action('craft', { recipeId: id, useSectFire: z.boolean() }),
   action('enhance', { slot }),
   action('artifact', { instanceIds: z.array(instance).max(500), iron: int }),
@@ -68,7 +75,8 @@ const map = z.discriminatedUnion('type', [
   action('retreat', { realmId: id }),
   action('choice', { choiceIndex: int.max(1) }),
   action('chest', { realmId: id, milestone: int }),
-  action('sweep', { realmId: id, times: int.min(1).max(50) }),
+  action('sweep', { realmId: id, times: int.min(1).max(30) }),
+  action('autoRun', {realmId:id}),
   action('cityBuy', { itemId: id, inheritance }),
   action('wandererGift', {}),
   action('wandererTrade', { inheritance }),
@@ -81,10 +89,11 @@ const commerce = z.discriminatedUnion('type', [
 ]);
 const world = z.discriminatedUnion('type', [
   action('forbidden', { floor: int.min(1).max(6), inheritance }),
-  action('tower', { floor: int.min(1).max(20) }),
+  action('tower', { floor: int.min(1).max(99) }),
   action('arena', { sectId }),
   action('fair', { itemId: id, inheritance }),
   action('towerSalary', {}),
+  action('towerSweep', {floors:int.min(1).max(99)}),
   action('portal', {}),
 ]);
 const facility = z.enum(['farm', 'forest', 'mine', 'garden', 'vein']);
@@ -102,6 +111,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('realmBreakthrough'),
     pillCount: int.min(0).max(10).optional(),
+    demonPillCount:int.min(0).max(10).optional(),
   }),
   z.strictObject({
     kind: z.literal('upgradeRoot'),
@@ -209,4 +219,9 @@ export function requiresImmediateSync(a: ClientAction): boolean {
     'lockItem',
     'skill',
   ].includes(a.kind);
+}
+
+/** V4 transactions retain their request identity until the authoritative receipt is recovered. */
+export function isDailyProgressionAction(a:ClientAction):boolean {
+  return a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['tower','towerSweep'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun'].includes(a.command.type);
 }

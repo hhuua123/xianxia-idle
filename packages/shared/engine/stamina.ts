@@ -83,6 +83,8 @@ export function applyDailyStaminaReset(
     next.stamina.reserve = Math.min(limits.reserveMax, prev.reserve + carry);
     next.stamina.current = limits.dailyMax;
     next.mapProgress.dailyRunsByRealm = {};
+    next.mapProgress.dailySweepsByRealm = {};
+    next.trials.wendingDailyFloor=0;next.trials.wendingDayKey=currentDayKey;
   } else {
     next.stamina.current = limits.dailyMax;
     next.stamina.reserve = Math.min(prev.reserve, limits.reserveMax);

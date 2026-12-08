@@ -15,8 +15,6 @@ const {
   getInventoryPillCounts,
   getRealmConfig,
   unitsToMicros,
-  CULTIVATION_MICROS_PER_POINT,
-  expPerLayerMicro,
   SECTS,
   SECT_CONFIG,
 } = shared;
@@ -26,6 +24,7 @@ function ready() {
   player.lifespan.base = getRealmConfig('qi').baseLifespan;
   player.spiritRoots.fateRemark = '金骨天成';
   player.spiritRoots.affinity = ['metal'];
+  player.spiritRoots.stages.fire = 6;
   for (const id of ['food', 'wood', 'iron', 'herb', 'spiritStone'] as const)
     player.resources[id] = unitsToMicros(id === 'spiritStone' ? 10000 : 100);
   return advanceSectDay(player, Math.floor(Date.now() / 1000));
@@ -38,7 +37,7 @@ async function seed(page: Page, player: PlayerState) {
       localStorage.setItem(
         'xianxia-local-save-v1',
         JSON.stringify({
-          schemaVersion: 7,
+          schemaVersion: player.numericVersion === 3 ? 8 : 7,
           player,
           pills,
           savedAtMs: Date.now(),
@@ -60,7 +59,8 @@ const button = (page: Page, name: string) =>
 
 test('天道调试器重置门派进度、会话选择和旧标签页存档', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const player = startSectDuty(joinSect(ready(), 'qingyun').nextState, 'patrol').nextState;
+  const modern = shared.enableManualTribulation(shared.migrateCultivationRulesV2(shared.migrateCultivationV3(joinSect(ready(), 'qingyun').nextState, 1), 1));
+  const player = startSectDuty(modern, 'qi_basic').nextState;
   player.sect.contribution = 100;
   player.sect.sectRelations.badao = 'hostile';
   await seed(page, player);
@@ -70,7 +70,9 @@ test('天道调试器重置门派进度、会话选择和旧标签页存档', as
   await expect(page.getByRole('region', { name: '挂机差事' })).toContainText('巡山护阵');
   const buildings = page.getByRole('navigation', { name: '宗门建筑' });
   await buildings.getByRole('button', { name: '藏书阁' }).click();
-  await expect(buildings.getByRole('button', { name: '藏书阁' })).toHaveAttribute('aria-pressed', 'true');
+  await button(page, '与其交流').click();
+  await button(page, '学习功法').click();
+  await expect(page.locator('.library-page-top')).toContainText('藏书阁');
   const migrationBackups = () => page.evaluate(() =>
     Object.keys(localStorage).filter((key) => key.startsWith('xianxia-local-save-v1-pre-')),
   );
@@ -151,21 +153,26 @@ for (const width of [375, 1280]) {
   });
   test(`叛门确认、1.8倍交易、核心禁售、洗白、跨派防重领 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await seed(page, ready());
+    await seed(page, addItem(ready(), 'pojing_pill_1', 3).nextState);
     await page.goto('/');
     await navigateTo(page, '宗门');
     await button(page, '拜入青云剑宗').click();
     await button(page, '领取每日俸禄 · 50 灵石').click();
     await page.getByRole('button', { name: /内务执事/ }).click();
+    if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
     await button(page, '今日悬赏').click();
-    await button(page, '完成采草济人').click();
+    await button(page, '交付丹堂济急·练气').click();
+    await button(page, '确认交付').click();
     await button(page, '宗门坊市').click();
-    await button(page, '购买回春疗伤丹').click();
+    await button(page, '与其交流').click();
+    await button(page, '购买物资').click();
+    await button(page, '购买青萝冠').click();
     await button(page, '确认购入').click();
-    await expect(page.locator('.sect-notice')).toContainText('交易完成');
+    await expect(page.locator('.action-notice-stack')).toContainText('交易完成');
     await page.reload();
     await button(page, '宗门大殿').click();
     await page.getByRole('button', { name: /掌门/ }).click();
+    if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
     await button(page, '请安领俸').click();
     await expect(button(page, '今日俸禄已领')).toBeDisabled();
     await button(page, '门规与去留').click();
@@ -184,12 +191,12 @@ for (const width of [375, 1280]) {
     expect(betrayed.sect.manuals).toEqual({});
     await button(page, '查看青云剑宗坊市').click();
     const shop = page.getByRole('dialog', { name: '青云剑宗 · 坊市' });
-    await expect(shop).toContainText('36 灵石');
+    await expect(shop).toContainText('1,800 灵石');
     await expect(shop.getByRole('button', { name: /^购买.*(筑基丹|破境丹)$/ })).toHaveCount(0);
     const before = await saved(page);
-    await shop.getByRole('button', { name: '购买回春疗伤丹', exact: true }).click();
+    await shop.getByRole('button', { name: '购买青萝冠', exact: true }).click();
     expect((await saved(page)).resources.spiritStone).toBe(
-      before.resources.spiritStone - unitsToMicros(36),
+      before.resources.spiritStone - unitsToMicros(1800),
     );
     await button(page, '关闭').click();
     const row = page.locator('.sect-relations > li').filter({ hasText: '青云剑宗' });
@@ -201,15 +208,16 @@ for (const width of [375, 1280]) {
       .click();
     expect((await saved(page)).sect.sectRelations.qingyun).toBe('neutral');
     await button(page, '查看青云剑宗坊市').click();
-    await expect(shop).toContainText('20 灵石');
-    await expect(shop.getByRole('button', { name: '购买回春疗伤丹', exact: true })).toBeEnabled();
-    await shop.getByRole('button', { name: '购买回春疗伤丹', exact: true }).click();
+    await expect(shop).toContainText('1,000 灵石');
+    await expect(shop.getByRole('button', { name: '购买青萝冠', exact: true })).toBeEnabled();
+    await shop.getByRole('button', { name: '购买青萝冠', exact: true }).click();
     await button(page, '关闭').click();
     await button(page, '拜入霸刀门').click();
     await expect(button(page, '今日俸禄已领')).toBeDisabled();
     await page.getByRole('button', { name: /内务执事/ }).click();
+    if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
     await button(page, '今日悬赏').click();
-    await expect(button(page, '今日已完成')).toBeDisabled();
+    await expect(button(page, '交付丹堂济急·练气')).toBeDisabled();
     for (const dark of [true, false]) {
       if (
         (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
@@ -266,7 +274,7 @@ test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品�
   await page.reload();
   expect((await saved(page)).inventory).toEqual(after.inventory);
 });
-test('晋升内门后可每日讲道，修为与领取记录真实入账', async ({ page }) => {
+test('晋升内门后练功房仅有闭关，练气境界不可闭关', async ({ page }) => {
   let player = ready();
   player.realm.periodIndex = 2;
   player = joinSect(player, 'qingyun').nextState;
@@ -280,20 +288,12 @@ test('晋升内门后可每日讲道，修为与领取记录真实入账', async
     page.getByText('内门弟子', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
   await button(page, '练功房').click();
-  await button(page, '聆听长老讲道').click();
-  await expect(button(page, '今日已听讲道')).toBeDisabled();
-  const after = await saved(page);
-  const previousMicro = player.realm.cultivationMicro;
-  const currentMicro = after.realm.cultivationMicro;
-  if (typeof previousMicro !== 'number' || typeof currentMicro !== 'number')
-    throw new Error('Legacy preach fixture must use numeric v2 balances');
-  const gained =
-    (after.realm.layer - player.realm.layer) * expPerLayerMicro(getRealmConfig('qi')) +
-    currentMicro -
-    previousMicro;
-  expect(gained).toBeGreaterThanOrEqual(20 * CULTIVATION_MICROS_PER_POINT);
+  await expect(button(page, '聆听长老讲道')).toHaveCount(0);
+  await expect(page.getByRole('region', {name:'宗门闭关',exact:true})).toContainText('筑基后可入室闭关');
+  await expect(button(page, '确认闭关')).toBeDisabled();
+  expect((await saved(page)).sect.preachDay).toBe(player.sect.preachDay);
   await page.reload();
-  await expect(button(page, '今日已听讲道')).toBeDisabled();
+  await expect(button(page, '确认闭关')).toBeDisabled();
 });
 
 for (const sect of SECTS) {
@@ -331,7 +331,7 @@ for (const sect of SECTS) {
           .filter({ visible: true }),
       ).toBeVisible();
       await button(page, `拜入${sect.name}`).click();
-      await expect(page.locator('.sect-notice')).toContainText('已领取');
+      await expect(page.locator('.action-notice-stack')).toContainText('已领取');
       const after = await saved(page);
       expect(after.resources.spiritStone).toBe(proceeds);
       // 赠礼已出售，重入不再增发。
@@ -357,6 +357,7 @@ for (const width of [375, 1280]) {
       page.getByText('出战与修炼编排待后续开放。', { exact: false }),
     ).toHaveCount(0);
     await button(page, '藏书阁').click();
+    if(width===375)await page.getByRole('list',{name:'藏书目录'}).getByRole('button',{name:/青冥御炁经/}).click();
     await button(page, '前往功法配招').click();
     await expect(
       page.getByRole('dialog', { name: '青冥御炁经' }),
@@ -406,6 +407,7 @@ for (const width of [375, 1280]) {
     const catalogue = page.getByRole('list', { name: '藏书目录' });
     await catalogue.getByRole('button', { name: /凌霄破罡诀/ }).click();
     await button(page, '兑换入纳戒').click();
+    await page.getByRole('dialog',{name:'确认兑换',exact:true}).getByRole('button',{name:'确认兑换',exact:true}).click();
     const purchased = await saved(page);
     expect(purchased.sect.contribution).toBe(76);
     expect(purchased.inventory.some((item) => item.itemId === 'book_gf_qingyun_attack_green')).toBe(true);
@@ -415,7 +417,9 @@ for (const width of [375, 1280]) {
     await button(page, '研习秘籍').click();
     expect((await saved(page)).skills.learned.gf_qingyun_attack_green?.level).toBe(1);
     await navigateTo(page, '宗门');
+    await button(page,'藏书阁').click();
     await expect(catalogue.getByRole('button', { name: /凌霄破罡诀/ })).toContainText('已习得');
+    await button(page,'返回宗门').click();
     await buildings.getByRole('button', { name: /宗门禁地/ }).click();
     await expect(page.locator('.sect-manor-npc img')).toHaveAttribute('src', /npc_spirit_/);
     await page.reload();
@@ -440,22 +444,22 @@ test('接差事、排队更换与取消、轮末停下和执役记录', async ({
   await expect(strip.getByRole('progressbar')).toBeVisible();
   await button(page, '管理差事').click();
   const manage = page.getByRole('dialog', { name: '管理差事' });
-  await manage.getByRole('button', { name: '药圃照料' }).click();
+  await manage.getByRole('button', { name: '丹火执薪' }).click();
   await manage.getByRole('button', { name: '本轮后更换' }).click();
-  await expect(manage).toContainText('本轮后改做药圃照料');
+  await expect(manage).toContainText('本轮后改做丹火执薪');
   await manage.getByRole('button', { name: '取消排队指令' }).click();
-  await expect(manage).not.toContainText('本轮后改做药圃照料');
+  await expect(manage).not.toContainText('本轮后改做丹火执薪');
   await manage.getByRole('button', { name: '本轮后更换' }).click();
   await manage.getByRole('button', { name: '关闭' }).click();
   await page.clock.fastForward(600_000);
-  await expect(strip).toContainText('药圃照料');
+  await expect(strip).toContainText('丹火执薪');
   await button(page, '本轮后停下').click();
   await page.clock.fastForward(900_000);
   await expect(strip).toContainText('前往大殿找内务执事领取差事');
   await button(page, '执役记录').click();
   const ledger = page.getByRole('dialog', { name: '执役记录' });
   await expect(ledger).toContainText('巡山护阵');
-  await expect(ledger).toContainText('药圃照料');
+  await expect(ledger).toContainText('丹火执薪');
   await expect(ledger).toContainText('贡献 +18');
   await expect(page.locator('.sect-manor-rank')).toContainText('30');
 });

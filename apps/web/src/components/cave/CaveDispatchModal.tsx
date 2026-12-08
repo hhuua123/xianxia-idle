@@ -1,3 +1,4 @@
+import { useActionNotice } from '../game/ActionNotice';
 import { useState } from 'react';
 import {
   applyCavePreset,
@@ -122,7 +123,7 @@ export function CaveDispatchModal({
 }) {
   const [baseline, setBaseline] = useState(player.caveServants);
   const [draft, setDraft] = useState(baseline);
-  const [error, setError] = useState('');
+  const [error, setError] = useActionNotice('');
   const [reactivate, setReactivate] = useState(false);
   const draftPlayer = { ...player, caveServants: draft };
   const plan = planCaveAssignments(player, draft, reactivate);
@@ -224,9 +225,7 @@ export function CaveDispatchModal({
       {prospective[1].value < 0 && (
         <p className="cave-shortage">计划供粮不足。灵粮耗尽后，非灵田设施将停产。</p>
       )}
-      {(error || stale) && (
-        <p role="alert">{stale ? '灵仆分工已更新，请还原后重新调配。' : error}</p>
-      )}
+      {stale && <p role="alert">灵仆分工已更新，请还原后重新调配。</p>}
       <SealButton
         className="w-full"
         disabled={stale || !plan?.actions.length}

@@ -1,0 +1,36 @@
+.forge-page { --forge-ink:#68442c; }
+.forge-tabs { display:flex;justify-content:center;gap:8px;padding:8px 16px;background:var(--paper,#f5f2eb);flex-shrink:0;border-bottom:1px solid #977a4d66; }
+.forge-tabs button { min-height:44px;padding:8px 24px;color:var(--forge-ink);border:1px solid #977a4d66; }
+.forge-tabs button[aria-pressed=true] { color:#fff4df;background:#775133; }
+.forge-page .alch-layout { background-image:linear-gradient(#8b5a3228,#8b5a3228),url('/assets/sect-v3/forging-chamber.webp'); }
+.forge-page .alch-folio { background-image:url('/assets/sect-v3/forging-folio.webp');background-size:100% 100%;padding-top:54px;padding-bottom:38px; }
+.forge-page .alch-recipe-list>button[aria-pressed=true] { border:1px solid #775133;background:#b48d4940; }
+.forge-page .alch-ranks button { clip-path:none; }
+.forge-page .alch-ranks button[aria-pressed=true] { background:#775133; }
+.forge-page .alch-stage { background-image:url('/assets/sect-v3/forging-chamber.webp'); }
+.forge-page .alch-furnace-object { inset:23% 0 12%; }
+.forge-page .alch-stage-bottom>span { background:#775133; }
+.forge-page .alch-ignite { background:#775133;border:1px solid #bb9a5c;border-radius:4px; }
+.forge-scroll { overflow:auto;flex:1;min-height:0;padding:24px; }
+.forge-mentor { max-width:900px;margin:auto;padding:20px; }
+.forge-mentor h2 { font:600 30px 'Songti SC',serif;margin:0 0 20px; }
+.forge-mentor p { line-height:1.8;margin:12px 0; }
+.forge-mentor h3 { margin:24px 0 10px;font-size:20px; }
+.forge-manuals { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:20px 0 32px;border-block:1px solid #977a4d66;padding:12px 0 24px; }
+.forge-set { display:flex;flex-wrap:wrap;gap:8px; }
+.forge-set span { border:1px solid #977a4d66;padding:8px 12px; }
+.forge-set [data-done=true] { color:#286454;background:#6a987826; }
+.forge-page button:focus-visible { outline:2px solid #775133;outline-offset:3px; }
+.dark .forge-tabs { background:#222822; }
+.dark .forge-page { --forge-ink:#e3bd87; }
+.dark .forge-page .alch-folio { background-image:linear-gradient(#262a23eb,#262a23eb),url('/assets/sect-v3/forging-folio.webp'); }
+.dark .forge-page .alch-recipe-list>button[aria-pressed=true] { background:#a4773b40;border-color:#e3bd87; }
+.dark .forge-set [data-done=true] { color:#acd7bd; }
+@media(max-width:700px) {
+ .forge-tabs { padding:6px;gap:5px; }.forge-tabs button { padding:8px;flex:1;font-size:14px; }
+ .forge-page .alch-layout { display:flex;flex-direction:column;overflow:auto; }
+ .forge-page .alch-library { min-height:240px;flex:none; }.forge-page .alch-recipe-list { height:auto;min-height:0;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible; }
+ .forge-page .alch-recipe-list>button { min-width:0;min-height:72px;padding:8px;gap:5px; }.forge-page .alch-recipe-list img { width:42px;height:42px; }.forge-page .alch-recipe-list .item-name { font-size:16px; }
+ .forge-page .alch-stage { min-height:360px;flex:none; }.forge-page .alch-prescription { overflow:visible;flex:none; }
+ .forge-manuals { grid-template-columns:1fr;gap:0; }.forge-scroll,.forge-mentor { padding:14px; }
+}

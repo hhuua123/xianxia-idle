@@ -1,4 +1,4 @@
-import { getEquipmentStatContribution, SKILL_CONFIG, type StatBonuses } from '@xianxia/shared';
+import { getEquipmentStatContribution, SKILL_CONFIG, type InventoryEntry, type StatBonuses } from '@xianxia/shared';
 import { AttributeNumber } from './AttributeNumber';
 
 export function AttributeBonuses({ bonuses, primary = false }: { bonuses: StatBonuses; primary?: boolean }) {
@@ -10,8 +10,8 @@ export function AttributeBonuses({ bonuses, primary = false }: { bonuses: StatBo
   ))}</>;
 }
 
-export function EquipmentAttributes({itemId, level}: {itemId: string; level: number}) {
-  const {base, enhancement, total} = getEquipmentStatContribution(itemId, level);
+export function EquipmentAttributes({itemId, level, rolls}: {itemId: string; level: number; rolls?: InventoryEntry['forgedRolls']}) {
+  const {base, enhancement, total} = getEquipmentStatContribution(itemId, level, rolls);
   return <div className="equipment-attributes">
     <div>装备本体（+0） · <AttributeBonuses bonuses={base} /></div>
     {level > 0 && <div>强化 +{level} · <AttributeBonuses bonuses={enhancement} /></div>}

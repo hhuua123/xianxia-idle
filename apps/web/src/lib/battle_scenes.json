@@ -232,6 +232,12 @@
       "subtitle": "战报回放",
       "file": "generic.webp",
       "ready": true
+    },
+    "inner_demon": {
+      "name": "心魔试炼",
+      "subtitle": "照见本心",
+      "file": "arena.webp",
+      "ready": true
     }
   }
 }

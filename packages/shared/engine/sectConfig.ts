@@ -1,8 +1,10 @@
+import { SECT_PROGRESSION } from './sectProgressionConfig';
+import { isItemForSale } from './shopAvailability';
 import { getRealmGradeById, type DisplayRealmId } from './realmGrade';
 import file from '../config/sects.json';
 import {
   SECT_IDS,
-  SECT_DUTY_IDS,
+  LEGACY_SECT_DUTY_IDS,
   type SectId,
   type RealmId,
   type ResourceId,
@@ -31,6 +33,8 @@ export interface SectShopEntry {
   spiritStonePrice: number;
   contributionPrice: number;
   minRank: number;
+  currency?: 'spiritStone' | 'contribution';
+  membersOnly?: boolean;
 }
 export interface SectBountyConfig {
   id: string;
@@ -147,7 +151,7 @@ export function validateSectsFile(raw: unknown) {
   const logLimit = int(dutyRaw.logLimit, 'logLimit', 1);
   const entries = expectArray(dutyRaw.entries, 'duty entries', fail).map((value, index) => {
     const row = expectRecord(value, 'duty', fail);
-    const id: SectDutyId = SECT_DUTY_IDS[index];
+    const id: SectDutyId = LEGACY_SECT_DUTY_IDS[index];
     if (!id || row.id !== id) fail('差事序号不符');
     const roundSeconds = int(row.roundSeconds, 'roundSeconds', 1);
     const contribution = int(row.contribution, 'contribution', 1);
@@ -164,7 +168,7 @@ export function validateSectsFile(raw: unknown) {
       description: expectString(row.description, 'duty description', fail),
     };
   });
-  if (entries.length !== SECT_DUTY_IDS.length) fail('差事配置缺失');
+  if (entries.length !== LEGACY_SECT_DUTY_IDS.length) fail('差事配置缺失');
   const duties = { offlineCapSeconds, logLimit, entries };
   const weightsRaw = expectRecord(root.statWeights, 'statWeights', fail),
     namesRaw = expectRecord(root.statNames, 'statNames', fail);
@@ -431,12 +435,13 @@ export const SECT_CONFIG = deepFreeze({
         secret: signature('attack', 'blue'),
       },
       library: [
-        ...sect.library,
+        ...sect.library.filter((g) => isItemForSale(g.itemId)),
         ...roster.filter((skill) => skill.acquisition.route === 'own_sect_library').map((skill) => ({
           itemId: skill.manualItemId, spiritStonePrice: 0,
           contributionPrice: skill.acquisition.priceContribution, minRank: 0,
         })),
       ],
+      shop: SECT_PROGRESSION.market,
     };
   }),
 });

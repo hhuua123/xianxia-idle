@@ -408,3 +408,11 @@
   .battle-modal .xl-log-docked .battle-settlement { flex: none; }
 }
 .battle-modal .xl-fulllog summary { position: relative; z-index: 26; background: var(--bg-card); }
+
+.battle-drops {margin-top:10px;padding:8px 10px;background:var(--bg-card);border:1px solid var(--border-subtle);}
+.battle-drops h4 {margin:0 0 6px;color:var(--accent-jade);font-size:15px;}
+.battle-drops h4 small {font-size:11px;font-weight:400;color:var(--text-secondary);margin-left:8px;}
+.battle-drops ul {list-style:none;margin:0;padding:0;max-height:18dvh;overflow:auto;}
+.battle-drops li,.battle-drops p {display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;}
+.battle-drops b {white-space:nowrap;color:var(--accent-gold);}
+@media(max-width:680px) {.battle-drops {margin-top:5px;padding:5px 8px;}.battle-drops ul {max-height:10dvh;}}

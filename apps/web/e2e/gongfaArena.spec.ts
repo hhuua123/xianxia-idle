@@ -45,7 +45,7 @@ for (const [width, realm, slots] of [
     ).toHaveAttribute('src', '/assets/ui/gongfa_desk_bg.webp');
     const currentOrigin = player.skills.originSkillId!;
     const currentArt = currentOrigin === 'gf_common_origin'
-      ? '/assets/gongfa/gf_common_origin.webp'
+      ? '/assets/gongfa/manuals_v2/gf_common_origin.webp'
       : '/assets/gongfa/manuals_v2/gf_qingyun_origin_green.webp';
     await expect(page.locator('.gongfa-origin-stage img')).toHaveAttribute('src', currentArt);
     await expect(page.getByText('修行总览')).toBeVisible();
@@ -54,7 +54,7 @@ for (const [width, realm, slots] of [
     await origin.click();
     const detail = page.getByRole('dialog', { name: '引元养真经' });
     await expect(detail).toContainText(g.getGongfa('gf_common_origin')!.intro);
-    await expect(detail.locator('img')).toHaveAttribute('src', '/assets/gongfa/gf_common_origin.webp');
+    await expect(detail.locator('img')).toHaveAttribute('src', '/assets/gongfa/manuals_v2/gf_common_origin.webp');
     await expect(detail).toContainText('第 1 层 → 第 2 层');
     await expect(detail).toContainText('本次费用 80 灵气');
     await button('消耗灵气升层').click();
@@ -62,22 +62,21 @@ for (const [width, realm, slots] of [
     await expect(detail).toContainText('2/3 层');
     await page.keyboard.press('Escape');
     await button('攻击功法').click();
-    await expect(page.locator('.gongfa-stage-attack .gongfa-stage-background')).toHaveAttribute(
-      'src', '/assets/ui/gongfa_moves_bg.webp',
-    );
-    await expect(slotList.getByRole('listitem')).toHaveCount(slots);
+    // 攻击、防御改为卷轴阵位：已开启槽位数随境界，未开启槽位显示解锁境界。
+    await expect(page.locator('.gongfa-stage-attack.gongfa-scroll-stage')).toBeVisible();
+    const attackSlots = page.locator('.gongfa-formation[aria-label="出战招谱"] li[data-locked="false"]');
+    await expect(attackSlots).toHaveCount(slots);
     if (slots > 1) {
-      await button('第 2 槽 · + 配置招式').click();
+      await button('第 2 槽 · 配置功法').click();
       await page.locator('.gongfa-choice').filter({hasText:'凌霄破罡诀'}).getByRole('button').press('Enter');
       await button('前移 凌霄破罡诀').press('Enter');
-      await expect(slotList.getByRole('listitem').first()).toContainText('凌霄破罡诀');
+      await expect(attackSlots.first()).toContainText('凌霄破罡诀');
     }
     await button('防御功法').click();
     await expect(slotList).toHaveCount(0);
-    await expect(page.locator('.gongfa-stage-defense .gongfa-stage-background')).toHaveAttribute(
-      'src', '/assets/ui/gongfa_mind_bg.webp',
-    );
-    await expect(page.locator('.gongfa-stage-controls')).toContainText(`1 / ${g.getSkillCapacity(player).defense} 槽`);
+    await expect(page.locator('.gongfa-stage-defense.gongfa-scroll-stage')).toBeVisible();
+    await expect(page.locator('.gongfa-formation[aria-label="护身法阵"] header'))
+      .toContainText(`已护持 1 / ${g.getSkillCapacity(player).defense}`);
     expect(await page.locator('.gongfa-content').evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: testInfo.outputPath('gongfa-defense.png') });
     await button('攻击功法').click();

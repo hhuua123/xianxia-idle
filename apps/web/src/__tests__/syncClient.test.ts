@@ -1,3 +1,4 @@
+import * as alchemy from '@xianxia/shared';
 import { matchPetReceipt } from '../services/petActions';
 import { it, expect, vi } from 'vitest';
 import { SyncClient, SESSION_KEY, SYNC_QUARANTINE_PREFIX } from '../services/syncClient';
@@ -63,7 +64,7 @@ function fixture() {
         pendingMs: responsePendingMs,
         state,
         actionResults,
-        ...(body.qiRequestId && body.actions.some((a: {kind:string})=>a.kind==='pet')
+        ...(body.qiRequestId && body.actions.some((a: {kind:string;command?:{type:string}})=>a.kind==='pet'||(a.kind==='growth'&&['alchemy','forging'].includes(a.command?.type??'')))
           ? {qiActionCommit:{requestId:body.qiRequestId,version:body.baseVersion+1}} : {}),
         message: '已恢复权威存档',
       } satisfies SyncResponse,
@@ -753,4 +754,39 @@ it.each(['midBreakthrough','realmBreakthrough'] as const)('archives old %s inten
  const backup=[...f.memory].find(([k])=>k.startsWith(SYNC_QUARANTINE_PREFIX));
  expect(JSON.parse(backup![1]).actions).toEqual([{kind}]);
  expect(backup![1]).not.toContain(saved.token);
+});
+
+it.each(['missing','mismatch','lost'] as const)('炼丹原请求 %s 后刷新、409/422不丢事务；正确回执仅结算一次',async damage=>{
+ const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=200;p=joinSect(p,'qingyun').nextState;p.alchemy={...alchemy.freshAlchemy(),learnedRecipes:['foundation_breakthrough'],rank:1,apprenticed:true};p.resources.herb=unitsToMicros(3000);p.resources.spiritStone=unitsToMicros(1000);
+ for(const id of ['lingcao_2','jingpo_2'])p=alchemy.addItem(p,id,100).nextState;
+ f.setState(p);await f.client.authenticate('login','hero','password');
+ const intent={type:'craft' as const,recipeId:'foundation_breakthrough',batches:1};const a:alchemy.ClientAction={kind:'growth',command:{type:'alchemy',intent,actionId:1,quote:alchemy.alchemyQuote(f.player,intent)}};
+ const settled=alchemy.replayAction(f.player,a,{keyLow:5,keyHigh:7});expect(settled.ok).toBe(true);f.setState(settled.nextState);const good=settled.detail!;
+ f.setResults(damage==='mismatch'?[{...good,actionId:9}]:[]);if(damage==='lost')f.setMode('lost');
+ expect(f.client.queue(a)).toMatchObject({pending:true});await f.client.syncNow();const original=f.requests.at(-1)!.body;
+ expect(JSON.parse(f.memory.get(SESSION_KEY)!)).toMatchObject({alchemySent:true,pendingActions:[a],version:2});expect(f.player.resources.herb).toBe(p.resources.herb);
+ const reopened=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);reopened.attach({getPlayer:()=>f.player,apply:()=>{}});f.setMode('conflict');reopened.restore();await reopened.syncNow();expect(reopened.getSnapshot().pending).toBe(1);f.setMode('reject');await reopened.syncNow();expect(reopened.getSnapshot().pending).toBe(1);
+ f.setMode('ok');f.setResults([good]);await reopened.syncNow();expect(f.requests.at(-1)!.body).toEqual(original);expect(reopened.getSnapshot().pending).toBe(0);const saved=JSON.parse(f.memory.get(SESSION_KEY)!);expect(saved.alchemySent).toBeUndefined();expect(saved.state.inventory).toEqual(settled.nextState.inventory);expect(saved.state.resources.herb).toBe(p.resources.herb-unitsToMicros(800));
+});
+it.each(['missing','mismatch','lost'] as const)('炼器原请求 %s 后刷新仍保留，正确回执只扣一次材料',async damage=>{
+ const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=220;p=joinSect(p,'qingyun').nextState;p.forging={...alchemy.freshForging(),rank:1,apprenticed:true,manualRanks:[1]};p.resources.iron=unitsToMicros(800);p.resources.spiritStone=unitsToMicros(1000);p=alchemy.addItem(p,'yaogu_2',4).nextState;p=alchemy.addItem(p,'yaodan_2',1).nextState;p=alchemy.addItem(p,'forge_weapon_core',1).nextState;
+ f.setState(p);await f.client.authenticate('login','hero','password');
+ const intent:alchemy.ForgingIntent={type:'craft',recipeId:'foundation_weapon'},a:alchemy.ClientAction={kind:'growth',command:{type:'forging',intent,actionId:1,quote:alchemy.forgingQuote(f.player,intent)}};
+ const settled=alchemy.replayAction(f.player,a,{keyLow:1,keyHigh:2});expect(settled.ok).toBe(true);f.setState(settled.nextState);const good=settled.detail!;
+ f.setResults(damage==='mismatch'?[{...good,actionId:9}]:[]);if(damage==='lost')f.setMode('lost');
+ expect(f.client.queue(a)).toMatchObject({pending:true});await f.client.syncNow();const original=f.requests.at(-1)!.body;expect(f.client.getSnapshot().pending).toBe(1);expect(f.player.resources.iron).toBe(p.resources.iron);
+ const reopened=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);reopened.attach({getPlayer:()=>f.player,apply:()=>{}});reopened.restore();f.setMode('ok');f.setResults([good]);await reopened.syncNow();
+ expect(reopened.getSnapshot().pending).toBe(0);expect(f.requests.at(-1)!.body).toEqual(original);expect(JSON.parse(f.memory.get(SESSION_KEY)!).state.resources.iron).toBe(0);
+});
+it('炼器未提交的409响应丢失后，权威同版本409可安全解除原请求',async()=>{
+ const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=220;p=joinSect(p,'qingyun').nextState;p.forging={...alchemy.freshForging(),rank:1,apprenticed:true,manualRanks:[1]};f.setState(p);await f.client.authenticate('login','hero','password');
+ let lost=true;const transport:typeof fetch=async(url,options)=>{
+  if(!String(url).includes('/sync/'))return f.fetcher(url,options);
+  const body=JSON.parse(options!.body as string);if(!body.actions.length)return f.fetcher(url,options);if(lost){lost=false;throw new Error('lost rejected response');}
+  return Response.json({version:body.baseVersion,serverNow:1800000000000,state:{...p,version:body.baseVersion},actionResults:[],skillSystemVersion:alchemy.SKILL_SYSTEM_VERSION,attributeRulesVersion:1,tribulationRulesVersion:1,message:'forging_material_missing'},{status:409});
+ };
+ const client=new SyncClient(f.storage,transport,()=>1800000000000,()=>0);client.attach({getPlayer:()=>f.player,apply:()=>{}});client.restore();await client.syncNow();
+ const intent:alchemy.ForgingIntent={type:'craft',recipeId:'foundation_weapon'},a:alchemy.ClientAction={kind:'growth',command:{type:'forging',intent,actionId:1,quote:alchemy.forgingQuote(f.player,intent)}};
+ expect(client.queue(a)).toMatchObject({pending:true});await client.syncNow();expect(client.getSnapshot().pending).toBe(1);
+ await client.syncNow();expect(client.getSnapshot().pending).toBe(0);expect(JSON.parse(f.memory.get(SESSION_KEY)!).state.resources.iron).toBe(p.resources.iron);
 });

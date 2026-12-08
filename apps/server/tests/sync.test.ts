@@ -135,10 +135,10 @@ it('灵石不足/越阶吃丹/未通关扫荡整批回滚并记风控', async ()
           actions: [{ kind: 'preset', id: 'balanced' }, action],
         })
       ).statusCode,
-    ).toBe(422);
+    ).toBe(action.kind==='map'&&action.command.type==='sweep'?409:422);
     expect(await db.getSave(userId)).toEqual(before);
   }
-  expect(db.flags).toHaveLength(3);
+  expect(db.flags).toHaveLength(2);
   expect(db.logs).toHaveLength(0);
 });
 it('同版本并发消费最多成功一次，锁冲突与旧版本都不双花', async () => {
@@ -273,7 +273,7 @@ it('非法批次不推进时间锚点或余量，随后重试不丢失已累计�
   const rejected = await sync({
     baseVersion: 2,
     actions: [
-      { kind: 'growth', command: { type: 'donate', materialId: 'herb', amount: 1 } },
+      { kind: 'growth', command: { type: 'usePill', instanceId: 999999 } },
     ],
   });
   expect(rejected.statusCode).toBe(422);
@@ -422,9 +422,9 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
   save.state.realm.periodIndex = 1;
   save.state.lifespan.base = g.getRealmConfig('qi').baseLifespan;
   save.state.mapProgress.realms.qingshilin = {
-    exploration: 30,
+    exploration: 20,
     bossDefeated: false,
-    claimedMilestones: [15, 30],
+    claimedMilestones: [10, 20],
   };
   Reflect.deleteProperty(save.state.mapProgress, 'currentMapNodeId');
   Reflect.deleteProperty(save.state.mapProgress, 'dailyRunsByRealm');
@@ -462,8 +462,8 @@ it('山河卷旧档保留进度，服务端拒绝越权前往与异地探索并�
   const saved = await db.getSave(userId);
   expect(saved.version).toBe(3);
   expect(saved.state.mapProgress.currentMapNodeId).toBe('qingshilin');
-  expect(saved.state.mapProgress.realms.qingshilin.exploration).toBe(31);
-  expect(saved.state.mapProgress.realms.qingshilin.claimedMilestones).toEqual([15, 30]);
+  expect(saved.state.mapProgress.realms.qingshilin.exploration).toBe(21);
+  expect(saved.state.mapProgress.realms.qingshilin.claimedMilestones).toEqual([10, 20]);
   expect(saved.state.stamina.current).toBe(99);
 });
 
@@ -473,11 +473,12 @@ it('权威回放原子计入每日扫荡次数，已通关拒绝开荒，独立�
   save.state.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
   save.state.mapProgress.currentMapNodeId = 'qingshilin';
   save.state.mapProgress.realms.qingshilin = {
-    exploration: 50,
+    exploration: 30,
     bossDefeated: true,
     claimedMilestones: [],
   };
-  save.state.mapProgress.dailyRunsByRealm = { qingshilin: 49 };
+  save.state.mapProgress.dailySweepsByRealm = { qingshilin: 29 };
+  save.state=g.addItem(save.state,'map_token',2).nextState;
   save.state.stamina.reserve = 60;
   db.saves.set(userId, save);
   const sweep = (times: number) => ({
@@ -485,24 +486,24 @@ it('权威回放原子计入每日扫荡次数，已通关拒绝开荒，独立�
     command: { type: 'sweep', realmId: 'qingshilin', times },
   });
   const failed = await sync({ baseVersion: 1, actions: [sweep(2)] });
-  expect(failed.statusCode).toBe(422);
-  expect(db.flags.at(-1)?.detail).toMatchObject({ reason: 'realm_daily_limit' });
+  expect(failed.statusCode).toBe(409);
+  expect(db.flags).toHaveLength(0);
   expect(await db.getSave(userId)).toEqual(save);
 
   const last = await sync({ baseVersion: 1, actions: [sweep(1)] });
   expect(last.statusCode).toBe(200);
-  expect(last.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 50 });
+  expect(last.json().state.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 30 });
   // 已通关秘境不能再开荒探索，只能扫荡。
   const explore = { kind: 'map', command: { type: 'explore', realmId: 'qingshilin', path: 0 } };
   expect((await sync({ baseVersion: 2, actions: [explore] })).statusCode).toBe(422);
   expect(db.flags.at(-1)?.detail).toMatchObject({ reason: 'realm_cleared' });
-  expect((await sync({ baseVersion: 2, actions: [sweep(1)] })).statusCode).toBe(422);
+  expect((await sync({ baseVersion: 2, actions: [sweep(1)] })).statusCode).toBe(409);
   expect((await db.getSave(userId)).version).toBe(2);
 
   now += 86_400_000;
   const tomorrow = await sync({ baseVersion: 2, actions: [sweep(1)] });
   expect(tomorrow.statusCode).toBe(200);
-  expect(tomorrow.json().state.mapProgress.dailyRunsByRealm).toEqual({ qingshilin: 1 });
+  expect(tomorrow.json().state.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 1 });
 });
 
 it('按明确装备实例重放出售、拒绝金额和混入材料，旧版本重试不会重复结算', async () => {
@@ -535,7 +536,7 @@ it('按明确装备实例重放出售、拒绝金额和混入材料，旧版本�
   expect(await db.getSave(userId)).toEqual(after);
 });
 
-it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小时自动暂停', async () => {
+it('差事同步仅使用权威时间结算，禁止客户端时长，跨9小时持续结算', async () => {
   const save = await db.getSave(userId);
   save.state.realm.realmId = 'qi';
   save.state.lifespan.base = g.getRealmConfig('qi').baseLifespan;
@@ -558,12 +559,12 @@ it('差事同步仅使用权威时间结算，禁止客户端时长，跨 8 小�
   const paused = await sync({ baseVersion: 3, actions: [] });
   expect(paused.statusCode).toBe(200);
   expect(paused.json().state.sect).toMatchObject({
-    contribution: 588,
-    activeDuty: { paused: 'offline_cap', completedRounds: 49, elapsedSec: 0 },
+    contribution: 660,
+    activeDuty: { paused: null, completedRounds: 55, elapsedSec: 0 },
   });
   now += 600_000;
   const noDoublePay = await sync({ baseVersion: 4, actions: [] });
-  expect(noDoublePay.json().state.sect.contribution).toBe(588);
+  expect(noDoublePay.json().state.sect.contribution).toBe(672);
   expect((await start(5, { type: 'betray' })).json().state.sect.activeDuty).toBeNull();
 });
 
@@ -604,7 +605,7 @@ it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客�
   save.state.realm.realmId = 'yuanying';
   save.state.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
   db.saves.set(userId, save);
-  const firstFloor = g.COMMERCE_CONFIG.floors[0];
+  const firstFloor = g.COMMERCE_CONFIG.floors[1];
   const good = firstFloor.goods[0];
   const admission = { kind: 'commerce', command: { type: 'bribe' } };
   const buy = {
@@ -616,7 +617,7 @@ it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客�
     expect((await sync({ baseVersion: 1, actions: [bad] })).statusCode).toBe(422);
     expect(await db.getSave(userId)).toEqual(save);
   }
-  const admitted = await sync({ baseVersion: 1, actions: [admission, buy] });
+  const admitted = await sync({ baseVersion: 1, actions: [admission] });
   expect(admitted.statusCode).toBe(200);
   expect(admitted.json().state.commerce).toEqual({
     unlockedFloor: 1,
@@ -625,7 +626,7 @@ it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客�
   });
   expect(admitted.json().state.resources.spiritStone).toBe(
     save.state.resources.spiritStone -
-      g.unitsToMicros(g.COMMERCE_CONFIG.bribeSpiritStones + good.price),
+      g.unitsToMicros(g.COMMERCE_CONFIG.bribeSpiritStones),
   );
   expect((await sync({ baseVersion: 1, actions: [admission] })).statusCode).toBe(409);
   expect((await sync({ baseVersion: 2, actions: [fight, buy] })).statusCode).toBe(422);

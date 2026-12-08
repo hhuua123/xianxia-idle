@@ -32,7 +32,7 @@ function reference(cfg: SecretRealmConfig) {
   s.lifespan.base = getRealmConfig(cfg.requiredRealm).baseLifespan;
   s.mapProgress.currentMapNodeId = cfg.id;
   for (const r of SECRET_REALMS)
-    if (r.order < cfg.order) s.mapProgress.realms[r.id] = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+    if (r.order < cfg.order) s.mapProgress.realms[r.id] = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
   let p = applyDailyStaminaReset(s, 100);
   const grade = GRADE[cfg.requiredRealm as keyof typeof GRADE];
   for (const slot of ['weapon', 'armor', 'helm', 'ring', 'boots', 'necklace']) {
@@ -68,7 +68,7 @@ describe('E2 路口收益', () => {
 describe('E2 段末关卡与整段开荒', () => {
   it.each(SECRET_REALMS)('$name：参考玩家满状态下精英与守关胜率均不低于九成', (cfg) => {
     const p = reference(cfg);
-    for (const exploration of [14, 29, 49]) {
+    for (const exploration of [9, 19, 29]) {
       let wins = 0;
       for (let k = 0; k < 20; k++) {
         const s = structuredClone(p) as PlayerState;
@@ -98,9 +98,9 @@ describe('E2 段末关卡与整段开荒', () => {
       }
       let index: number | undefined;
       if (paths) {
-        const order = paths.includes('rest') && (hp < 6000 || [14, 29, 49].includes(at.step)) ? ['rest']
-          : hp < 7000 ? ['herbSlope', 'encounter', 'beastDen', 'perilous']
-          : ['beastDen', 'herbSlope', 'encounter', 'perilous'];
+        const order = paths.includes('rest') && (hp < 6000 || [9, 19, 29].includes(at.step)) ? ['rest']
+          : hp < 7000 ? ['herbSlope', 'stoneCreek', 'encounter', 'beastDen', 'perilous']
+          : ['beastDen', 'herbSlope', 'stoneCreek', 'encounter', 'perilous'];
         index = paths.indexOf(order.find((x) => paths.includes(x as never)) as never);
       }
       const r = exploreSecretRealm(s, cfg.id, { keyLow: run * 7919 + steps + 1, keyHigh: 13 }, index);

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createLegacySkillsState, type PlayerState } from '@xianxia/shared';
+import { createLegacySkillsState, getHistoricalBestiaryIds, type PlayerState } from '@xianxia/shared';
 import type {
   Storage,
   SyncLock,
@@ -56,6 +56,10 @@ export class MemoryStorage implements Storage {
   }
   async committedActions(userId: string, version: number) {
     return structuredClone(this.actionHistory.get(userId + ':' + version) ?? []);
+  }
+  async historicalBestiaryIds(userId:string) {
+    return [...new Set([...this.actionHistory].filter(([key])=>key.startsWith(userId+':'))
+      .flatMap(([,receipts])=>receipts.filter(r=>r.action.kind==='map'||r.action.kind==='pet').flatMap(r=>getHistoricalBestiaryIds(r.result))))].sort();
   }
   async committedQiRequest(userId: string, requestId: string) {
     for (const [key, receipts] of this.actionHistory) {

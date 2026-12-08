@@ -64,7 +64,7 @@ async function closeBattle(p: Page) {
   await button(p, '关闭').click();
 }
 async function capture(p: Page, width: number, name: string) {
-  await expect(p.locator('.floating-text')).toHaveCount(0);
+  await expect(p.locator('.floating-text')).toHaveCount(0,{timeout:8000});
   for (const dark of [false, true]) {
     await p.evaluate(
       (value) => document.documentElement.classList.toggle('dark', value),

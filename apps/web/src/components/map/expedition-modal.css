@@ -270,3 +270,117 @@
   .journey-resources > span { font-size:12px; gap:2px; }
   .journey-resource-icon { width:20px; height:20px; }
 }
+
+.journey-footer { flex-wrap: wrap; }
+.journey-loot-button { flex: 1 0 100%; display:flex; align-items:center; gap:14px; padding:6px 12px; color:#315345; background:#f6efdfde; border:0; border-bottom:1px solid #ad956c66; font-family:var(--font-scroll); cursor:pointer; }
+.journey-loot-button span { flex:1; text-align:left; font:13px var(--font-sans, sans-serif); }
+.journey-loot-button b { font-size:13px; }
+.journey-loot-note { font-size:12px; color:var(--text-secondary); }
+.journey-loot-stones { display:flex; justify-content:space-between; margin:18px 0; color:var(--accent-gold); }
+.journey-loot-items { list-style:none; padding:0; max-height:45dvh; overflow:auto; }
+.journey-loot-items li { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border-subtle); }
+@media(max-width:600px) { .journey-loot-button { gap:6px; font-size:13px; } .journey-loot-button span { font-size:11px; } }
+@media(max-width:800px) { .journey-loot-button { flex:none; width:100%; } }
+@media(min-width:801px) {
+  .journey-footer { gap:12px; flex-wrap:nowrap; }
+  .journey-loot-button { flex:0 0 auto; flex-direction:column; gap:2px; padding:6px 10px; border:1px solid #ad956c66; }
+  .journey-loot-button span { font-size:11px; }
+  .journey-loot-button b { display:none; }
+  .journey-return small { max-width:190px; }
+}
+/* 给上浮卡牌预留真实布局空间，短窗口也不得侵入宝箱热区。 */
+.journey-header, .journey-footer { flex-shrink: 0; }
+.journey-play { flex: 1 0 auto; min-height: min-content; padding-top: 42px; }
+@media(max-width:800px) { .journey-play { padding-top: 24px; } }
+/* 名称承托在柔边宣纸上，避免花草、山石与笔画混在一起。 */
+.journey-choice strong {
+  position: relative; isolation: isolate; z-index: 1;
+  width: 100%; padding: 6px 0;
+  color: #183e32; font-weight: 700;
+  text-shadow: 0 1px 0 #fff9e9;
+}
+.journey-choice strong::before {
+  content: ''; position: absolute; z-index: -1; inset: -3px 0;
+  background: linear-gradient(90deg, transparent, #f8edcfef 12%, #fff5ddf5 50%, #f8edcfef 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 18% 82%, transparent);
+  pointer-events: none;
+}
+@media(max-width:800px) {
+  .journey-choice strong { font-size: 22px; line-height: 1.25; padding-block: 7px; }
+  .journey-choice strong::before { inset: -4px 0; }
+}
+
+/* 九条新路线，共享等格水墨画册，文字与按钮保持实时渲染。 */
+.journey-choice.is-herbSlope, .journey-choice.is-herbSlope:hover, .dark .journey-choice.is-herbSlope { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:0% 0%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-stoneCreek, .journey-choice.is-stoneCreek:hover, .dark .journey-choice.is-stoneCreek { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:50% 0%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-beastDen, .journey-choice.is-beastDen:hover, .dark .journey-choice.is-beastDen { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:100% 0%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-lostCache, .journey-choice.is-lostCache:hover, .dark .journey-choice.is-lostCache { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:0% 50%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-mistMarsh, .journey-choice.is-mistMarsh:hover, .dark .journey-choice.is-mistMarsh { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:50% 50%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-sealedShrine, .journey-choice.is-sealedShrine:hover, .dark .journey-choice.is-sealedShrine { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:100% 50%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-perilous, .journey-choice.is-perilous:hover, .dark .journey-choice.is-perilous { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:0% 100%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-beastKing, .journey-choice.is-beastKing:hover, .dark .journey-choice.is-beastKing { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:50% 100%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+.journey-choice.is-swordArray, .journey-choice.is-swordArray:hover, .dark .journey-choice.is-swordArray { background-image:url("/assets/ui/expedition_routes_v2.png"); background-size:300% 300%; background-position:100% 100%; border:2px solid #b09a69; box-shadow:inset 0 0 0 3px #f4e8c8,0 0 0 1px #6e674b; }
+
+.journey-choice.is-beastKing .journey-choice-risk,.journey-choice.is-swordArray .journey-choice-risk {background:#985340}
+.journey-choice-yield {max-width:100%;font-size:12px;line-height:1.5}
+
+.journey-choice-yield { position:relative; padding:3px 5px; color:#233d32; background:linear-gradient(90deg,transparent,#f8edcfee 12% 88%,transparent); text-shadow:0 1px #fff6df; }
+@media(max-width:800px) { .journey-choice-yield {font-size:11px;letter-spacing:0;line-height:1.35} }
+
+/* 单屏行旅：顶部与行囊固定，画牌消化剩余高度，不用最小高度撑出屏幕。 */
+.scroll-modal.expedition-dialog { height:min(900px,96dvh);max-height:96dvh;overflow:hidden; }
+.expedition-dialog > .scroll-modal-page { min-height:0;height:100%;overflow:hidden; }
+.journey-header { padding:16px 72px 8px 3%;gap:3%; }
+.journey-eyebrow { margin:5px 0 14px;font-size:16px; }
+.journey-route { padding:6px 16px 8px; }
+.journey-route h3 { margin-bottom:16px; }
+.journey-route .expedition-track-label { margin-top:8px; }
+.journey-milestones { margin-top:8px; }
+.journey-play { display:grid;grid-template-rows:minmax(0,1fr) auto auto;flex:1 1 0;min-height:0;padding:24px 5% 0; }
+.journey-choices { height:100%;min-height:0;margin:0;align-items:end;gap:6%; }
+.journey-choice,.dark .journey-choice { height:100%;max-height:390px;min-height:0;padding:0 12px 10px; }
+.journey-choice-art { min-height:0; }
+.journey-choice:nth-child(2) { transform:translateY(-12px); }
+.journey-choice:nth-child(2):not(:disabled):hover { transform:translateY(-16px); }
+.journey-choice strong { flex:none;font-size:clamp(22px,2vw,32px);padding-block:4px; }
+.journey-choice-risk { flex:none;margin:4px 0; }
+.journey-choice-yield { flex:none; }
+.journey-choice-cta,.journey-choice:disabled .journey-choice-cta { flex:none;height:42px;min-height:42px;margin-top:4px; }
+.journey-message { margin:7px 0 0;min-height:0;padding:3px 12px; }
+.journey-instruction { margin:5px 0 8px;padding:4px 10px;font-size:16px; }
+.journey-footer,.dark .journey-footer { padding:10px 20px;gap:10px; }
+.journey-return .seal-button { padding:8px 18px;min-height:44px; }
+.journey-gate { align-self:center;justify-self:center;max-height:100%;padding:clamp(12px,8vh,80px) 20px 12px; }
+.journey-gate h3 { margin:8px 0;font-size:24px; }
+.journey-gate p { margin:6px 0; }
+@media(max-width:800px) {
+  .scroll-modal.expedition-dialog {height:100dvh;max-height:100dvh;}
+  .journey-header {padding:12px 18px 4px;gap:8px;}
+  .journey-eyebrow {font-size:12px;margin:2px 0 8px;}
+  .journey-route {padding:4px 0;}
+  .journey-route h3 {font-size:22px;margin-bottom:12px;gap:5px;}
+  .journey-route h3 > small {font-size:10px;padding:3px 7px;}
+  .journey-route .expedition-track-label {font-size:13px;margin-top:6px;}
+  .journey-milestones {margin-top:6px;gap:6px;}
+  .journey-milestones button {min-height:32px;font-size:11px;padding-inline:3px;}
+  .journey-play {padding:16px 17px 0;}
+  .journey-choices {gap:6px;padding:0;margin:0;}
+  .journey-choice,.dark .journey-choice {max-height:290px;padding:0 4px 7px;}
+  .journey-choice strong {font-size:20px;padding-block:3px;line-height:1.2;}
+  .journey-choice-risk {font-size:10px;padding:2px 5px;margin:3px 0;}
+  .journey-choice-yield {font-size:10px;line-height:1.3;min-height:26px;padding:2px;}
+  .journey-choice-cta,.journey-choice:disabled .journey-choice-cta {font-size:13px;height:36px;min-height:36px;}
+  .journey-message {font-size:11px;line-height:1.35;padding:3px 5px;}
+  .journey-instruction {font-size:12px;margin:4px 0 6px;padding:3px 0;}
+  .journey-footer,.dark .journey-footer {padding:8px 10px;gap:5px;margin:0 9px 9px;}
+  .journey-loot-button {padding:5px 6px;}
+  .journey-resources {gap:5px;flex-wrap:nowrap;}
+  .journey-resource-icon {width:16px;height:16px;}
+  .journey-resources > span {font-size:11px;}
+  .journey-return small {font-size:10px;line-height:1.3;max-width:160px;}
+  .journey-return .seal-button {padding:6px 13px;}
+  .journey-gate {padding:22px 12px 12px;width:95%;}
+  .journey-gate h3 {font-size:21px;}
+}
+.journey-play {grid-template-columns:minmax(0,1fr);justify-content:stretch;}
+.journey-choices {width:100%;}

@@ -1,0 +1,16 @@
+Running 10 tests using 1 worker
+
+(node:65311) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/mapExplore.spec.ts:203:3 › Boss守关、最终宝箱、一键历练5次和全部、刷新防重领 375px (1.6s)
+  ✓   2 e2e/mapExplore.spec.ts:203:3 › Boss守关、最终宝箱、一键历练5次和全部、刷新防重领 1280px (1.6s)
+  ✓   3 e2e/mapExplore.spec.ts:464:3 › 三段开荒面板：进度、状态、路口、段末关卡与回城 375px (985ms)
+  ✓   4 e2e/mapExplore.spec.ts:464:3 › 三段开荒面板：进度、状态、路口、段末关卡与回城 1280px (1.3s)
+  ✓   5 e2e/mapExplore.spec.ts:522:3 › 段末关卡卡片：精英与守关、残血提示 375px (982ms)
+  ✓   6 e2e/mapExplore.spec.ts:522:3 › 段末关卡卡片：精英与守关、残血提示 1280px (1.2s)
+  ✓   7 e2e/mapExplore.spec.ts:584:3 › E5 完整开荒0→50、三段奇遇链、宝箱、刷新与次日扫荡 375px (13.2s)
+  ✓   8 e2e/mapExplore.spec.ts:584:3 › E5 完整开荒0→50、三段奇遇链、宝箱、刷新与次日扫荡 1280px (12.4s)
+  ✓   9 e2e/mapExplore.spec.ts:769:34 › 川国图鉴扩池：新首领预告、战报头像与存档 375px (1.6s)
+  ✓  10 e2e/mapExplore.spec.ts:769:34 › 川国图鉴扩池：新首领预告、战报头像与存档 1280px (1.6s)
+
+  10 passed (39.1s)

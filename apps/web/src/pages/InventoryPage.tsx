@@ -1,3 +1,4 @@
+import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
   ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
@@ -27,28 +28,18 @@ const sorts: Record<InventorySort, string> = {
   instance: '入藏顺序', quality: '品质由高到低', grade: '品级由高到低', name: '名称', price: '售价由高到低',
 };
 
-function SyncSaleStatus({ sync, notice }: { sync: SyncView; notice: string }) {
-  const receipt = sync.equipmentSaleOutcome?.kind === 'sold' ? sync.equipmentSaleOutcome.receipt : null;
-  if (sync.equipmentSalePending) {
-    return (
-      <div className="inventory-notice" role="status">
-        <span>正在确认出售 · {sync.equipmentSalePending.length} 件。{sync.message}</span>
-        {!sync.busy && !sync.needsReauth && (
-          <SealButton variant="ink" onClick={() => void syncClient.syncNow()}>重试同步</SealButton>
-        )}
-      </div>
-    );
-  }
-  if (notice) return <p className="inventory-notice" role="status">{notice}</p>;
-  if (receipt)
-    return <p className="inventory-notice" role="status">已售出 {receipt.soldCount} 件 · 获得 <GameNumber value={resourceUnits(receipt.spiritStoneMicro)} suffix=" 灵石" /></p>;
-  if (sync.equipmentSaleOutcome)
-    return <p className="inventory-alert" role="status">
-      权威库存已刷新，请核对。{sync.equipmentSaleOutcome.kind === 'reselect'
-        ? '如需继续出售，请重新选择并复核。'
-        : '本次未收到与清单匹配的成交回执。'}
-    </p>;
-  return null;
+function SyncSaleStatus({ sync }: { sync: SyncView; notice: string }) {
+  const outcome=sync.equipmentSaleOutcome;
+  const result=outcome?.kind==='sold'
+    ? `已售出 ${outcome.receipt.soldCount} 件 · 获得 ${resourceUnits(outcome.receipt.spiritStoneMicro).toLocaleString('zh-CN')} 灵石`
+    : outcome ? `权威库存已刷新，请核对。${outcome.kind==='reselect'?'如需继续出售，请重新选择并复核。':'本次未收到与清单匹配的成交回执。'}` : '';
+  return <>
+    <ActionNotice message={sync.equipmentSalePending ? '' : result} eventKey={outcome ?? undefined}/>
+    {sync.equipmentSalePending&&<div className="inventory-notice" role="status">
+      <span>正在确认出售 · {sync.equipmentSalePending.length} 件。{sync.message}</span>
+      {!sync.busy&&!sync.needsReauth&&<SealButton variant="ink" onClick={()=>void syncClient.syncNow()}>重试同步</SealButton>}
+    </div>}
+  </>;
 }
 
 export function InventoryPage() {
@@ -84,7 +75,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const [batch, setBatch] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [learnedId, setLearnedId] = useState<string|null>(null);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useActionNotice('');
   const scroll = useRef<HTMLDivElement>(null);
   const listFocus = useRef<HTMLElement | null>(null);
   const selectionScope = useRef<'batch' | 'single'>('batch');
@@ -310,7 +301,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         titleContent={<ItemName itemId={activeItem.id} />}
         titleAdornment={active.locked && <InventoryLock />}
         className="inventory-dialog inventory-mobile-detail" closeLabel="关闭详情" focusTitle>
-        {notice && <p className="inventory-notice" role="status">{notice}</p>}
+
         {detail}
       </ScrollModal>}
       {filterOpen && <InventoryFilterDialog filters={filters} apply={changeFilters} close={() => setFilterOpen(false)}

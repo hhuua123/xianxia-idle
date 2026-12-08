@@ -1,29 +1,46 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { create } from 'zustand';
 export type FloatingTone = 'jade' | 'gold' | 'cinnabar';
 interface FloatingText {
   id: number;
-  text: string;
+  text: ReactNode;
+  duration: number;
+  scope: string;
   tone: FloatingTone;
   meditation: boolean;
 }
 interface FloatingStore {
   entries: FloatingText[];
-  show: (text: string, tone?: FloatingTone, meditation?: boolean) => void;
+  show: (text: ReactNode, tone?: FloatingTone, meditation?: boolean, eventKey?: object) => void;
   remove: (id: number) => void;
   clear: () => void;
   clearMeditation: () => void;
+  clearScope: (scope: string) => void;
 }
 let nextId = 0;
+let readScope = () => 'default';
+let announcedEvents = new WeakMap<object, string>();
+/** 宿主提供展示归属，不持有/修改角色或存档。 */
+export function configureFloatingScope(provider: () => string) { readScope = provider; }
+
 /** 纯展示状态，不持久化、不修改玩家数据；队列有界，动画结束与卸载均清理。 */
 export const useFloatingText = create<FloatingStore>((set) => ({
   entries: [],
-  show: (text, tone = 'jade', meditation = false) =>
-    set((s) => ({
-      entries: [...s.entries.slice(-3), { id: ++nextId, text, tone, meditation }],
-    })),
+  show: (text, tone = 'jade', meditation = false, eventKey) => {
+    if (text === null || text === undefined || text === false || text === '' || (typeof text === 'string' && !text.trim())) return;
+    const scope=readScope();
+    if(eventKey&&announcedEvents.get(eventKey)===scope)return;
+    if(eventKey)announcedEvents.set(eventKey,scope);
+    set((s) => {
+      const current=s.entries.filter(e=>e.scope===scope);
+      if((meditation&&current.some(e=>!e.meditation))||(!meditation&&current.some(e=>!e.meditation&&e.text===text)))return s;
+      return {entries:[...(meditation?current.slice(-3):current.filter(e=>!e.meditation).slice(-2)),
+        {id:++nextId,text,tone,meditation,scope,duration:meditation?1800:typeof text==='string'?Math.min(6000,Math.max(3000,text.length*70)):4000}]};
+    });
+  },
   remove: (id) => set((s) => ({ entries: s.entries.filter((e) => e.id !== id) })),
-  clear: () => set({ entries: [] }),
+  clear: () => { announcedEvents=new WeakMap();set({entries:[]}); },
+  clearScope: (scope) => set(s=>({entries:s.entries.filter(e=>e.scope!==scope)})),
   clearMeditation: () =>
     set((s) =>
       s.entries.some((entry) => entry.meditation)
@@ -31,15 +48,18 @@ export const useFloatingText = create<FloatingStore>((set) => ({
         : s,
     ),
 }));
-export function floatText(text: string, tone: FloatingTone = 'jade') {
-  useFloatingText.getState().show(text, tone);
+export function floatText(text: ReactNode, tone: FloatingTone = 'jade', eventKey?: object) {
+  useFloatingText.getState().show(text, tone, false, eventKey);
 }
 export function FloatingTextLayer({
   allowMeditation = true,
+  scope = 'default',
 }: {
   allowMeditation?: boolean;
+  scope?: string;
 }) {
-  const entries = useFloatingText((s) => s.entries);
+  const allEntries = useFloatingText((s) => s.entries);
+  const entries = allEntries.filter(entry=>entry.scope===scope);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const hideMeditation = () => {
@@ -47,8 +67,16 @@ export function FloatingTextLayer({
         useFloatingText.getState().clearMeditation();
       }
     };
-    hideMeditation();
-    const observer = new MutationObserver(hideMeditation);
+    const update = () => {
+      hideMeditation();
+      const node = ref.current;
+      if (useFloatingText.getState().entries.length && node?.showPopover) {
+        if (node.matches(':popover-open')) node.hidePopover();
+        node.showPopover();
+      }
+    };
+    update();
+    const observer = new MutationObserver(update);
     observer.observe(document.body, {
       subtree: true,
       attributes: true,
@@ -67,26 +95,26 @@ export function FloatingTextLayer({
       if (node.matches(':popover-open')) node.hidePopover();
       node.showPopover();
     }
-    const timers = entries.map((entry) =>
-      setTimeout(() => useFloatingText.getState().remove(entry.id), 1800),
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [entries]);
-  useEffect(() => () => useFloatingText.getState().clear(), []);
+  }, [allEntries, scope]);
+  useEffect(() => () => useFloatingText.getState().clearScope(scope), [scope]);
   return (
-    <div ref={ref} popover="manual" className="floating-text-layer" aria-hidden="true">
-      {entries
-        .filter((entry) => allowMeditation || !entry.meditation)
-        .map((entry, i) => (
-          <span
-            key={entry.id}
-            className={`floating-text tone-${entry.tone}${entry.meditation ? ' is-meditation' : ''}`}
-            style={{ '--float-lane': i } as CSSProperties}
-            onAnimationEnd={() => useFloatingText.getState().remove(entry.id)}
-          >
-            {entry.text}
-          </span>
-        ))}
+    <div ref={ref} popover="manual" className="floating-text-layer">
+      <div className="action-notice-stack" aria-label="操作提示">
+        {entries.filter(entry => !entry.meditation).map(entry => <FloatingMessage key={entry.id} entry={entry}/>) }
+      </div>
+      {entries.filter(entry => allowMeditation && entry.meditation).map((entry, i) => <FloatingMessage key={entry.id} entry={entry} lane={i}/>) }
     </div>
   );
+}
+function FloatingMessage({entry, lane = 0}: {entry: FloatingText; lane?: number}) {
+  useEffect(() => {
+    const timer = setTimeout(() => useFloatingText.getState().remove(entry.id), entry.duration + 200);
+    return () => clearTimeout(timer);
+  }, [entry.id, entry.duration]);
+  return <span
+    className={`floating-text tone-${entry.tone}${entry.meditation ? ' is-meditation' : ' is-action-notice'}`}
+    role={entry.meditation ? undefined : 'status'} aria-live={entry.meditation ? undefined : 'polite'} aria-atomic="true" aria-hidden={entry.meditation || undefined}
+    style={{'--float-lane': lane, '--notice-duration': `${entry.duration}ms`} as CSSProperties}
+    onAnimationEnd={() => useFloatingText.getState().remove(entry.id)}
+  >{entry.text}</span>;
 }

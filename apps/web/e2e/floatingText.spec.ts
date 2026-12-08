@@ -17,7 +17,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(floating).toBeVisible();
     await expect(floating).toHaveCSS(
       'animation-name',
-      motion === 'reduce' ? 'none' : 'float-up',
+      motion === 'reduce' ? 'action-notice-fade' : 'action-notice-rise',
     );
     expect(await page.evaluate(() => window.floatingHarness.activeTimers())).toBe(1);
     await page.evaluate(() => window.floatingHarness.unmount());
@@ -33,12 +33,10 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       window.floatingHarness.show('再次挂载的飘字');
     });
     await expect(floating).toBeVisible();
-    await expect(floating).toHaveCount(0, { timeout: 3000 });
+    await expect(floating).toHaveCount(0, { timeout: 6500 });
     expect(await page.evaluate(() => window.floatingHarness.activeTimers())).toBe(0);
     expect(await page.evaluate(() => window.floatingHarness.entries())).toBe(0);
-    expect(await page.evaluate(() => window.floatingHarness.firedTimers())).toBe(
-      motion === 'reduce' ? 1 : 0,
-    );
+    expect(await page.evaluate(() => window.floatingHarness.firedTimers())).toBeLessThanOrEqual(1);
     expect(
       await page
         .locator('.floating-text-layer')

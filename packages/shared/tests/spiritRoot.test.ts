@@ -66,8 +66,8 @@ describe('spiritRoots.json 数据驱动配置校验', () => {
     expect(FATE_REMARKS).toHaveLength(15);
   });
 
-  it('先天亲和规则：仅下品享 -15% 折扣（GDD §3.1）', () => {
-    expect(AFFINITY_CONFIG.discountRate).toBe(0.15);
+  it('先天亲和规则：永久享 -12% 折扣（GDD §3.1）', () => {
+    expect(AFFINITY_CONFIG.discountRate).toBe(0.12);
     expect(AFFINITY_CONFIG.gradeId).toBe('lower');
     expect(1).toBeLessThanOrEqual(AFFINITY_CONFIG.countMin);
     expect(AFFINITY_CONFIG.countMin).toBeLessThanOrEqual(AFFINITY_CONFIG.countMax);
@@ -253,7 +253,7 @@ describe('upgradeSpiritRoot：升级与先天亲和折扣', () => {
     expect(result.nextState.spiritRoots.stages.wood).toBe(1);
   });
 
-  it('先天亲和行在下品享 -15% 折扣（四舍五入到整数灵气）', () => {
+  it('先天亲和行永久享 -12% 折扣（四舍五入到整数灵气）', () => {
     const state = rootsState({}, ['metal']);
     const result = upgradeSpiritRoot(state, 'metal');
     expect(result.ok).toBe(true);
@@ -262,13 +262,13 @@ describe('upgradeSpiritRoot：升级与先天亲和折扣', () => {
     expect(result.nextState.spiritQi).toBe(state.spiritQi - 26);
   });
 
-  it('折扣仅下品生效，跨入中品完全抹平（GDD §3.1）', () => {
+  it('亲和折扣跨入中品仍永久生效', () => {
     // 亲和行升到下品第 10 阶：仍享折扣
     const lowerState = rootsState({ metal: 9 }, ['metal']);
     const lowerResult = upgradeSpiritRoot(lowerState, 'metal');
     expect(lowerResult.ok).toBe(true);
     expect(lowerResult.detail?.discountApplied).toBe(true);
-    expect(lowerResult.detail?.qiCost).toBe(Math.round(300 * 0.85)); // 255
+    expect(lowerResult.detail?.qiCost).toBe(Math.round(300 * 0.88)); // 255
     expect(lowerResult.detail?.stageAfter).toBe(10);
     expect(getSpiritGradeOfStage(10)?.id).toBe('lower');
 
@@ -276,8 +276,8 @@ describe('upgradeSpiritRoot：升级与先天亲和折扣', () => {
     const middleState = rootsState({ metal: 10 }, ['metal']);
     const middleResult = upgradeSpiritRoot(middleState, 'metal');
     expect(middleResult.ok).toBe(true);
-    expect(middleResult.detail?.discountApplied).toBe(false);
-    expect(middleResult.detail?.qiCost).toBe(UPGRADE_QI_COST_BY_STAGE[11]); // 660
+    expect(middleResult.detail?.discountApplied).toBe(true);
+    expect(middleResult.detail?.qiCost).toBe(Math.round(UPGRADE_QI_COST_BY_STAGE[11]*.88)); // 660
     expect(getSpiritGradeOfStage(11)?.id).toBe('middle');
   });
 
@@ -363,7 +363,7 @@ describe('getSpiritRootUpgradePlan：UI 预览与实际升级共用计算（复�
     expect(plan.nextStage).toBe(10);
     expect(plan.nextGradeId).toBe('lower');
     expect(plan.discountApplied).toBe(true);
-    expect(plan.qiCost).toBe(Math.round(300 * 0.85)); // 255
+    expect(plan.qiCost).toBe(Math.round(300 * 0.88)); // 255
     expect(plan.upgradeable).toBe(true);
     const result = upgradeSpiritRoot(state, 'metal');
     expect(result.ok).toBe(true);
@@ -371,13 +371,13 @@ describe('getSpiritRootUpgradePlan：UI 预览与实际升级共用计算（复�
     expect(result.nextState.spiritQi).toBe(state.spiritQi - plan.qiCost);
   });
 
-  it('品阶切换边界 10→11：预览折扣抹平且与实际扣费一致', () => {
+  it('品阶切换边界 10→11：永久亲和折扣延续且与实际扣费一致', () => {
     const state = rootsState({ metal: 10 }, ['metal']);
     const plan = getSpiritRootUpgradePlan(state, 'metal');
     expect(plan.nextStage).toBe(11);
     expect(plan.nextGradeId).toBe('middle');
-    expect(plan.discountApplied).toBe(false);
-    expect(plan.qiCost).toBe(UPGRADE_QI_COST_BY_STAGE[11]); // 660
+    expect(plan.discountApplied).toBe(true);
+    expect(plan.qiCost).toBe(Math.round(UPGRADE_QI_COST_BY_STAGE[11]*.88)); // 660
     const result = upgradeSpiritRoot(state, 'metal');
     expect(result.ok).toBe(true);
     expect(result.detail?.qiCost).toBe(plan.qiCost);

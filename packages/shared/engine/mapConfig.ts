@@ -1,6 +1,9 @@
+import { isItemForSale } from './shopAvailability';
 import file from '../config/map.json';
+import { expandMapBestiary } from './mapBestiary';
 import { deepFreeze } from './configValidate';
 import { getMonster, isMonsterId } from './bestiary';
+import { getRealmGradeById } from './realmGrade';
 import { REALMS } from './config';
 import { getItemConfig } from './itemConfig';
 import { getGongfaSource } from './gongfaConfig';
@@ -19,8 +22,10 @@ import { RESOURCE_MICROS_PER_UNIT } from './precision';
 export interface MapEnemy {
   id: string;
   name: string;
-  /** 怪物库条目，决定头像与图鉴；数值仍以本配置为准。秘境小怪与首领必填，执法弟子不填。 */
+  /** 怪物库条目，决定头像与神通身份；基础数值仍以本配置为准。秘境小怪与首领必填，执法弟子不填。 */
   monsterId?: string;
+  /** 新图鉴条目的巡猎记功归属，保留旧 beast/outlaw 任务口径。 */
+  huntAsEnemyId?: string;
   stats: CombatStats;
   activeSkillIds: string[];
 }
@@ -48,6 +53,8 @@ export interface SecretRealmConfig {
   text: string;
   enemies: MapEnemy[];
   boss: MapEnemy;
+  /** 同档守关物种池；旧配置缺省时仅使用 boss。 */
+  bossPool?: MapEnemy[];
   enforcer: MapEnemy;
   drops: {
     spiritStoneMin: number;
@@ -70,7 +77,10 @@ export interface SecretRealmConfig {
   chests: { milestone: number; reward: MapReward }[];
 }
 /** 三段开荒路口规则。itemBp 按材料族（物品 ID 去掉 `_品级` 后缀）缩放命中率，未列出按 10000。 */
+export type ExpeditionRewardPath = 'herbSlope' | 'stoneCreek' | 'beastDen' | 'lostCache' | 'mistMarsh' | 'sealedShrine' | 'perilous' | 'beastKing' | 'swordArray';
 export interface ExpeditionPathRule {
+  jackpotBp?: number;
+  jackpotRolls?: number;
   battleBp: number;
   enemyScaleBp: number;
   rolls: number;
@@ -106,8 +116,10 @@ export type MapConfig = Omit<
 > & {
   expedition: {
     note?: string;
-    pathWeights: Record<'beastDen' | 'herbSlope' | 'perilous' | 'encounter', number>;
-    paths: Record<'beastDen' | 'herbSlope' | 'perilous', ExpeditionPathRule>;
+    rewardScale: { numerator: number; denominator: number };
+    pathGroups: ExpeditionRewardPath[][];
+    pathWeights: Record<ExpeditionRewardPath | 'encounter', number>;
+    paths: Record<ExpeditionRewardPath, ExpeditionPathRule>;
     restBelowBp: number;
     restRecoverBp: number;
     /** 段末精英胜利时按中性掉落表掷几次。 */
@@ -174,7 +186,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
   )
     fail('stamina');
   if (
-    c.explorationMax !== 50 ||
+    c.explorationMax !== 30 ||
     c.dailyRunLimit !== 50 ||
     c.exploreCost !== 1 ||
     c.ambushChance !== 0.12 ||
@@ -184,19 +196,24 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     c.injuryYears <= 0 ||
     !Array.isArray(c.sweepPresets) ||
     !c.sweepPresets.every((n) => int(n, 1) && n <= c.dailyRunLimit) ||
-    c.milestones?.join('/') !== '15/30/50'
+    c.milestones?.join('/') !== '10/20/30'
   )
     fail('rules');
   const ex = c.expedition, bp = (n: unknown, max = 10000) => int(n) && (n as number) <= max;
   const pathIds = Object.keys(ex?.pathWeights ?? {});
   if (
-    !ex ||
-    pathIds.join('/') !== 'beastDen/herbSlope/perilous/encounter' ||
+    !ex || ex.rewardScale?.numerator !== 47 || ex.rewardScale?.denominator !== 27 ||
+    !Array.isArray(ex.pathGroups) || ex.pathGroups.length !== 3 ||
+    !ex.pathGroups.every(g => Array.isArray(g) && g.length === 3) ||
+    new Set(ex.pathGroups.flat()).size !== 9 ||
+    !ex.pathGroups.flat().every(id => Object.hasOwn(ex.paths ?? {}, id)) ||
+    pathIds.join('/') !== 'herbSlope/stoneCreek/beastDen/lostCache/mistMarsh/sealedShrine/perilous/beastKing/swordArray/encounter' ||
     !pathIds.every((id) => int(ex.pathWeights[id as keyof typeof ex.pathWeights], 1)) ||
-    Object.keys(ex.paths ?? {}).join('/') !== 'beastDen/herbSlope/perilous' ||
+    Object.keys(ex.paths ?? {}).join('/') !== 'herbSlope/stoneCreek/beastDen/lostCache/mistMarsh/sealedShrine/perilous/beastKing/swordArray' ||
     !Object.values(ex.paths).every(
       (r: ExpeditionPathRule) =>
         bp(r.battleBp) &&
+        (r.jackpotBp === undefined || (bp(r.jackpotBp) && int(r.jackpotRolls, 1) && r.jackpotRolls! <= 3)) &&
         bp(r.enemyScaleBp, 30000) && r.enemyScaleBp > 0 &&
         int(r.rolls, 1) && r.rolls <= 3 &&
         bp(r.stoneBp, 30000) &&
@@ -354,6 +371,8 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       !text(r.text) ||
       !r.enemies.length ||
       !r.enemies.every((e) => enemy(e)) ||
+      new Set(r.enemies.map(e => e.id)).size !== r.enemies.length ||
+      (r.bossPool !== undefined && (!r.bossPool.length || !r.bossPool.every(e => enemy(e)))) ||
       !enemy(r.boss) ||
       !enemy(r.enforcer, false) ||
       !reward(r.bossReward) ||
@@ -428,6 +447,18 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
       !r.chests.every((x) => reward(x.reward))
     )
       fail('chests');
+    const grade = getRealmGradeById(r.requiredRealm)!.grade;
+    const equipmentIds = [
+      ...d.equipment.itemIds, ...d.items.map(item => item.itemId),
+      ...[r.bossReward, chain.reward, ...r.chests.map(chest => chest.reward),
+        ...[...r.encounters, ...chain.nodes].flatMap(encounter => encounter.choices.map(choice => choice.reward))]
+        .flatMap(reward => reward.items.map(item => item.itemId)),
+    ];
+    if (equipmentIds.some(id => {
+      const item = getItemConfig(id)!;
+      return item.category === 'equipment' && (item.realmGrade === null || item.realmGrade > grade);
+    })) fail('equipment exceeds realm grade');
+
   }
   if (
     !Array.isArray(c.cityShop) ||
@@ -459,7 +490,10 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     fail('wanderers');
   return deepFreeze(c);
 }
-export const MAP_CONFIG = validateMapFile(file);
+export const MAP_CONFIG = validateMapFile(expandMapBestiary(validateMapFile({
+  ...file,
+  cityShop: file.cityShop.filter((g) => isItemForSale(g.itemId)),
+})));
 export const SECRET_REALMS = MAP_CONFIG.realms;
 export const MAX_MAP_ACTION_NONCE = Math.floor(
   (0xffffffff - (MAP_CONFIG.randomStride - 1)) / MAP_CONFIG.randomStride,

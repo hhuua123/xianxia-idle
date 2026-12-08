@@ -1,0 +1,116 @@
+import { PROGRESSION, consumeProgressionItem } from './progressionSupplies';
+import { keyedUniform, isValidRngKeyPart } from './prng';
+import { COMBAT_STAT_IDS } from '../types/combat';
+import type { BattleSeed } from '../types/combat';
+import { getGearConfig } from './skillConfig';
+import { z } from 'zod';
+import raw from '../config/forging.json';
+import { forgingIntentSchema, type ForgingIntent, type ForgingState, type ForgingReceipt } from '../types/forging';
+import { EQUIPMENT_SLOT_IDS, type PlayerState } from '../types/player';
+import { deepFreeze } from './configValidate';
+import { REALMS } from './config';
+import { getItemConfig } from './itemConfig';
+import { getAlchemy } from './alchemy';
+import { addItem, countUnlockedItem, removeItem, validInventoryState } from './inventory';
+import { clonePlayerState } from './state';
+import { unitsToMicros } from './precision';
+import { workshopSpiritStoneCost } from './workshopTools';
+import { rejectAction, succeedAction } from './action';
+
+const whole=z.number().int().nonnegative().safe(),positive=whole.min(1);
+const realm=z.enum(['foundation','jindan','yuanying']);
+export const FORGING=deepFreeze(z.object({version:z.literal(3),giftThreshold:positive,
+  ranks:z.array(z.object({rank:positive.max(3),realmId:realm,name:z.string(),manualName:z.string(),manualPrice:positive,rent:positive})).length(3),
+  recipes:z.array(z.object({id:z.string(),itemId:z.string().refine(id=>getItemConfig(id)?.category==='equipment'),rank:positive.max(3),realmId:realm,
+    slot:z.enum(EQUIPMENT_SLOT_IDS),iron:positive,materials:z.array(z.object({itemId:z.string().refine(id=>getItemConfig(id)?.category==='material'),quantity:positive})).min(1)})).length(18),
+}).parse(raw));
+for(const rank of FORGING.ranks) {
+  const recipes=FORGING.recipes.filter(r=>r.rank===rank.rank);
+  if(recipes.length!==6||new Set(recipes.map(r=>r.slot)).size!==6||recipes.some(r=>r.realmId!==rank.realmId))throw new Error('Invalid forging full set');
+}
+export const freshForging=():ForgingState=>({version:1,rank:0,apprenticed:false,manualRanks:[],crafted:{},actionId:0,lastReceipt:null});
+export const getForging=(p:PlayerState)=>p.forging??freshForging();
+const natural=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
+export function validForging(p:PlayerState) {
+  const s=p.forging;if(s===undefined)return true;
+  return !!s&&s.version===1&&natural(s.rank)&&s.rank<=3&&typeof s.apprenticed==='boolean'&&(s.apprenticed||s.rank===0)&&
+    Array.isArray(s.manualRanks)&&new Set(s.manualRanks).size===s.manualRanks.length&&s.manualRanks.every(r=>natural(r)&&r>=1&&r<=3)&&
+    !!s.crafted&&typeof s.crafted==='object'&&!Array.isArray(s.crafted)&&Object.entries(s.crafted).every(([rank,slots])=>['1','2','3'].includes(rank)&&
+      Array.isArray(slots)&&new Set(slots).size===slots.length&&slots.every(slot=>EQUIPMENT_SLOT_IDS.some(id=>id===slot)))&&natural(s.actionId)&&s.actionId<=100000000&&
+    (s.lastReceipt===null?s.actionId===0:!!s.lastReceipt&&s.lastReceipt.kind==='forging'&&s.lastReceipt.actionId===s.actionId&&typeof s.lastReceipt.quote==='string'&&
+      ['apprentice','buyManual','promote','craft','refine'].includes(s.lastReceipt.command)&&natural(s.lastReceipt.rank)&&s.lastReceipt.rank<=3&&(s.lastReceipt.instanceId===undefined||natural(s.lastReceipt.instanceId)&&s.lastReceipt.instanceId>0&&s.lastReceipt.instanceId<p.inventoryNextId)&&
+      (s.lastReceipt.itemId===null||FORGING.recipes.some(r=>r.itemId===s.lastReceipt!.itemId)));
+}
+const realmEligible=(p:PlayerState,id:string)=>REALMS.findIndex(r=>r.id===p.realm.realmId)>=REALMS.findIndex(r=>r.id===id);
+export function forgingPromotion(p:PlayerState) {
+  const s=getForging(p),next=FORGING.ranks.find(r=>r.rank===s.rank+1);
+  const made=s.crafted[String(s.rank)]??[],missing=s.rank?EQUIPMENT_SLOT_IDS.filter(slot=>!made.includes(slot)):[];
+  const reason=!p.sect.currentSectId?'sect_required':!s.apprenticed?'forging_apprentice_required':!next?'forging_max_rank':
+    !realmEligible(p,next.realmId)?'forging_realm_required':!s.manualRanks.includes(next.rank)?'forging_manual_required':missing.length?'forging_set_required':null;
+  return {next,missing,reason,ready:reason===null};
+}
+export function getForgingPlan(p:PlayerState,id:string) {
+  const recipe=FORGING.recipes.find(r=>r.id===id);if(!recipe)return null;
+  const rent=workshopSpiritStoneCost(p,'forging',FORGING.ranks.find(r=>r.rank===recipe.rank)!.rent);
+  const materials=recipe.materials.map(m=>({...m,held:countUnlockedItem(p,m.itemId)}));
+  const reason=!p.sect.currentSectId?'sect_required':!realmEligible(p,recipe.realmId)?'forging_realm_required':getForging(p).rank<recipe.rank?'forging_rank_required':
+    p.resources.iron<unitsToMicros(recipe.iron)?'forging_ore_missing':materials.some(m=>m.held<m.quantity)?'forging_material_missing':
+      p.resources.spiritStone<unitsToMicros(rent)?'forging_rent_missing':!addItem(p,recipe.itemId).ok?'inventory_full':null;
+  return {recipe,materials,rent,reason};
+}
+export const forgingQuote=(p:PlayerState,intent:ForgingIntent)=>JSON.stringify([FORGING.version,p.sect.currentSectId,getForging(p).rank,intent]);
+export function executeForging(p:PlayerState,c:{intent:ForgingIntent;actionId:number;quote:string},seed?:BattleSeed) {
+  if(!validForging(p)||!validInventoryState(p)||!forgingIntentSchema.safeParse(c.intent).success||!natural(c.actionId)||c.actionId<1||c.actionId>100000000)
+    return rejectAction(p,'invalid_forging_action');
+  const s=getForging(p),{intent}=c;
+  if(c.actionId===s.actionId&&s.lastReceipt?.quote===c.quote) {
+    try{if(JSON.stringify(JSON.parse(c.quote)[3])===JSON.stringify(intent))return succeedAction(p,s.lastReceipt);}catch{/* rejected below */}
+  }
+  if(c.actionId!==s.actionId+1||c.quote!==forgingQuote(p,intent))return rejectAction(p,'stale_forging_quote');
+  if(!p.sect.currentSectId)return rejectAction(p,'sect_required');
+  let next=clonePlayerState(p);
+  next.forging={...s,manualRanks:[...s.manualRanks],crafted:Object.fromEntries(Object.entries(s.crafted).map(([k,v])=>[k,[...v]]))};
+  const receipt:ForgingReceipt={kind:'forging',actionId:c.actionId,quote:c.quote,command:intent.type,itemId:null,rank:s.rank};
+  if(intent.type==='apprentice') {
+    if(s.apprenticed)return rejectAction(p,'forging_already_apprenticed');
+    if(!realmEligible(p,'foundation'))return rejectAction(p,'forging_realm_required');
+    if(p.realm.realmId!=='yuanying'&&(getAlchemy(p).affinity[p.sect.currentSectId+':forging']??0)<FORGING.giftThreshold)return rejectAction(p,'forging_affinity_required');
+    next.forging!.apprenticed=true;
+  } else if(intent.type==='buyManual') {
+    const offer=FORGING.ranks.find(r=>r.rank===intent.rank)!;
+    if(!realmEligible(p,offer.realmId))return rejectAction(p,'forging_realm_required');
+    if(s.manualRanks.includes(offer.rank))return rejectAction(p,'forging_manual_known');
+    if(p.resources.spiritStone<unitsToMicros(offer.manualPrice))return rejectAction(p,'insufficient_spirit_stone');
+    next.resources.spiritStone-=unitsToMicros(offer.manualPrice);next.forging!.manualRanks.push(offer.rank);
+  } else if(intent.type==='promote') {
+    const promotion=forgingPromotion(p);if(promotion.reason)return rejectAction(p,promotion.reason);
+    next.forging!.rank++;receipt.rank=next.forging!.rank;
+  } else if(intent.type==='refine') {
+    const gear=p.inventory.find(i=>i.instanceId===intent.instanceId)??Object.values(p.equipmentSlots).find(i=>i?.instanceId===intent.instanceId);
+    if(!gear?.forgedRolls||gear.locked)return rejectAction(p,'forging_refine_required');
+    if(Object.values(gear.forgedRolls).every(n=>n>=PROGRESSION.forgedMaxBp))return rejectAction(p,'forging_refine_max');
+    const consumed=consumeProgressionItem(next,'refine_stone',1);if(!consumed.ok)return rejectAction(p,'forging_refine_stone_missing');next=consumed.nextState;
+    const target=next.inventory.find(i=>i.instanceId===intent.instanceId)??Object.values(next.equipmentSlots).find(i=>i?.instanceId===intent.instanceId);
+    target!.forgedRolls=Object.fromEntries(Object.entries(gear.forgedRolls).map(([id,n])=>[id,Math.min(PROGRESSION.forgedMaxBp,n+PROGRESSION.refineIncreaseBp)]));
+    receipt.itemId=gear.itemId;receipt.instanceId=gear.instanceId;
+  } else {
+    if(!seed||!isValidRngKeyPart(seed.keyLow)||!isValidRngKeyPart(seed.keyHigh))return rejectAction(p,'invalid_seed');
+    const plan=getForgingPlan(p,intent.recipeId);if(!plan||plan.reason)return rejectAction(p,plan?.reason??'unknown_recipe');
+    for(const material of plan.materials) {
+      let left=material.quantity;
+      for(const item of next.inventory.filter(i=>!i.locked&&i.itemId===material.itemId)) {
+        const n=Math.min(left,item.quantity);if(!n)break;
+        const removed=removeItem(next,item.instanceId,n);if(!removed.ok)return rejectAction(p,removed.reason);
+        next=removed.nextState;left-=n;
+      }
+    }
+    const added=addItem(next,plan.recipe.itemId);if(!added.ok)return rejectAction(p,added.reason);next=added.nextState;
+    const gear=next.inventory.find(i=>i.instanceId===added.detail.instanceIds[0])!;
+    receipt.instanceId=gear.instanceId;
+    gear.forgedRolls=Object.fromEntries(COMBAT_STAT_IDS.filter(id=>getGearConfig(gear.itemId)!.statBonuses[id]!==undefined).map((id,i)=>[id,PROGRESSION.forgedMinBp+Math.floor(keyedUniform(seed.keyLow,seed.keyHigh,c.actionId*32+i)*(PROGRESSION.forgedMaxBp-PROGRESSION.forgedMinBp+1))]));
+    next.resources.iron-=unitsToMicros(plan.recipe.iron);next.resources.spiritStone-=unitsToMicros(plan.rent);
+    const key=String(plan.recipe.rank);next.forging!.crafted[key]=[...new Set([...(next.forging!.crafted[key]??[]),plan.recipe.slot])];receipt.itemId=plan.recipe.itemId;
+  }
+  next.forging!.actionId=c.actionId;next.forging!.lastReceipt=receipt;
+  return succeedAction(next,receipt);
+}

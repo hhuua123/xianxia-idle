@@ -1,3 +1,4 @@
+import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { useState, useSyncExternalStore } from 'react';
 import { getQiWithdrawalPlan, getQiArrayLevel, resourceUnits, QI_ESCROW_RESOURCES, type PlayerState, type QiEscrowResource } from '@xianxia/shared';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
@@ -64,7 +65,7 @@ function Withdrawal({player, from, resource, onReceipt}: {
 
 export function QiWithdrawals({player}: {player: PlayerState}) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
-  const [localReceipt, setLocalReceipt] = useState('');
+  const [localReceipt, setLocalReceipt] = useActionNotice('');
   if (!player.qiEconomy) return null;
   const resources = QI_ESCROW_RESOURCES.filter(resource => player.qiEconomy!.escrow[resource] > 0);
   const reserveUnlocked = getQiArrayLevel(player.spiritArrayLevel).reserveCapacity > 0;
@@ -77,12 +78,12 @@ export function QiWithdrawals({player}: {player: PlayerState}) {
       <p>切版时超出普通容量的旧资产。提入对应池仓后即可使用。</p>
       {resources.map(resource => <Withdrawal key={resource} player={player} from="escrow" resource={resource} onReceipt={setLocalReceipt}/>)}
     </>}
-    {!status.online && localReceipt && <p role="status">{localReceipt}</p>}
+    <ActionNotice message={status.qiActionPending ? '' : status.qiActionNotice} announceInitial={false}/>
     {status.qiActionPending && <p role="status">操作待回执 · {status.message}
       {!status.busy && <button type="button" className="lg-link" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
     </p>}
-    {!status.qiActionPending && (status.qiActionNotice || status.qiQuoteRefreshNeeded) &&
-      <p role="status">{status.qiActionNotice || '请刷新权威报价后再操作。'}
+    {!status.qiActionPending && status.qiQuoteRefreshNeeded &&
+      <p role="status">请刷新权威报价后再操作。
       {status.qiQuoteRefreshNeeded && !status.busy &&
         <button type="button" className="lg-link" onClick={() => void syncClient.syncNow()}>刷新报价</button>}
     </p>}

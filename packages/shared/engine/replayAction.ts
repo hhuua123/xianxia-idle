@@ -1,3 +1,9 @@
+import {buyProgressionSupply} from './progressionSupplies';
+import {executeForging} from './forging';
+import {sweepWendingTower} from './trial';
+import {autoRunSecretRealm} from './explore';
+import { doDailySectRetreat } from './retreat';
+import { buyWorkshopTool } from './sectProgression';
 import { getServantRecruitPlan, recruitCaveServant } from './caveV2';
 import { getQiPoolExchangePlan, exchangeQiPool } from './qiV2';
 import { executePetAction } from './pet';
@@ -103,6 +109,8 @@ export function replayAction(
           return g.claimSectSalary(p);
         case 'bounty':
           return g.completeSectBounty(p, c.bountyId, seed);
+        case 'retreat': return doDailySectRetreat(p,c.tier);
+        case 'buyWorkshopTool': return buyWorkshopTool(p, c.profession, c.itemId);
         case 'preach':
           return g.doDailyPreach(p);
         case 'buy':
@@ -147,8 +155,11 @@ export function replayAction(
     case 'growth': {
       const c = a.command;
       switch (c.type) {
+        case 'buySupply': return buyProgressionSupply(p,c.itemId,c.quantity);
+        case 'forging': return executeForging(p,c,seed);
+        case 'alchemy': return g.executeAlchemy(p,c,seed);
         case 'craft':
-          return g.craftPill(p, c.recipeId, c.useSectFire, seed);
+          return {ok:false,nextState:p,reason:'use_alchemy_workshop'};
         case 'enhance':
           return g.enhanceEquipment(p, c.slot);
         case 'artifact':
@@ -156,7 +167,7 @@ export function replayAction(
         case 'refine':
           return g.refineMaterialTier(p, c.materialId, c.batches);
         case 'donate':
-          return g.donateMaterialsToSect(p, c.materialId, c.amount);
+          return g.rejectAction(p, 'sect_donation_removed');
         case 'contract':
           // 旧版灵兽契约已下架，旧客户端残留的契约请求一律拒绝。
           return g.rejectAction(p, 'legacy_pet_retired');
@@ -183,6 +194,7 @@ export function replayAction(
           return g.resolveSecretEncounter(p, c.choiceIndex, seed);
         case 'chest':
           return g.claimMilestoneChest(p, c.realmId, c.milestone);
+        case 'autoRun': return autoRunSecretRealm(p,c.realmId,seed);
         case 'sweep':
           return g.sweepSecretRealm(p, c.realmId, c.times, seed);
         case 'cityBuy':
@@ -217,6 +229,7 @@ export function replayAction(
           return g.challengeSwordArena(p, c.sectId, seed);
         case 'fair':
           return g.buyTianchuanFairItem(p, c.itemId, c.inheritance);
+        case 'towerSweep': return sweepWendingTower(p,c.floors);
         case 'towerSalary':
           return g.claimWendingDailyReward(p, p.stamina.lastResetDayKey);
         case 'portal':
@@ -230,7 +243,7 @@ export function replayAction(
     case 'realmBreakthrough': {
       // 破境丹的校验与扣除都在渡劫引擎内完成。
       return g.attemptRealmBreakthrough(p, {
-        pillCount: a.pillCount,
+        pillCount: a.pillCount, demonPillCount:a.demonPillCount, battleSeed:seed,
         authoritativeRoll: g.keyedUniform(seed.keyLow, seed.keyHigh, 0),
       });
     }

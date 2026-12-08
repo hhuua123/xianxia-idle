@@ -52,7 +52,7 @@ export function ScrollModal({
       ref={ref}
       aria-label={title}
       className={`scroll-modal ${className}`}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onClose(); }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && (event.repeat || event.nativeEvent.isComposing))
           event.preventDefault();

@@ -1,3 +1,4 @@
+import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState, type KeyboardEvent } from 'react';
@@ -24,7 +25,7 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
   const skill = useGameStore((s) => s.skillAction);
   const [id, setId] = useState(initialId ?? null);
   const [signature, setSignature] = useState(() => quote(player, initialId ?? null, slot)?.signature ?? '');
-  const [notice, setNotice] = useState(() => initialId && !quote(player, initialId, slot) ? '原选装备已不在纳戒，请重新选择。' : '');
+  const [notice, setNotice] = useActionNotice(initialId && !quote(player, initialId, slot) ? '原选装备已不在纳戒，请重新选择。' : '');
   const [expanded, setExpanded] = useState(false);
   const equipped = player.equipmentSlots[slot];
   const options = player.inventory.filter((item) => getGearConfig(item.itemId)?.slot === slot);
@@ -92,9 +93,9 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
             {current.entry.locked && current.preview.equip.ok && <span className="ns-subtle">锁定 · 可穿戴</span>}
             <div className="ns-compare-art"><GearArt entry={current.entry} /></div>
             <div className="ns-gear-baselines">
-              {equipped && <div>当前装备 <EquipmentAttributes itemId={equipped.itemId} level={equipped.enhanceLevel} /></div>}
+              {equipped && <div>当前装备 <EquipmentAttributes itemId={equipped.itemId} level={equipped.enhanceLevel} rolls={equipped.forgedRolls} /></div>}
               <div>{current.preview.equip.ok ? '候选装备 · 换装后' : '候选装备'}
-                <EquipmentAttributes itemId={current.entry.itemId}
+                <EquipmentAttributes itemId={current.entry.itemId} rolls={current.entry.forgedRolls}
                   level={current.preview.equip.ok ? current.preview.inheritedLevel : current.entry.enhanceLevel} />
               </div>
             </div>
@@ -110,8 +111,9 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
               {equipped && equipped.enhanceLevel > 0 && <p>新装备继承 +{current.preview.inheritedLevel}，旧装备归零为 +0 回到纳戒。</p>}
             </> : <p className="ns-warning">{equipmentError(current.preview.equip.reason ?? '')}</p>}
           </> : <p className="ns-subtle">选择候选装备，查看真实属性变化。</p>}
+          <ActionNotice message={notice}/>
           {stale && <p className="ns-warning" role="alert">候选或属性已变化，请{current ? '重新点选该装备复核' : '选择仍在纳戒的装备'}。</p>}
-          {notice && <p role="status">{notice}</p>}
+
         </div>
         <button className="ns-primary" type="button" disabled={stale || !current?.preview.equip.ok || syncClient.getSnapshot().busy}
           onClick={submit}>{current ? `换上${getItemConfig(current.entry.itemId)!.name}` : '请选择候选装备'}</button>

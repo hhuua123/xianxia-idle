@@ -24,30 +24,62 @@
     "carryNumerator": 7,
     "carryDenominator": 10
   },
-  "explorationMax": 50,
+  "explorationMax": 30,
   "dailyRunLimit": 50,
   "exploreCost": 1,
   "ambushChance": 0.12,
   "injuryYears": 0.1,
   "randomStride": 16,
   "sweepPresets": [
+    1,
     5,
     10
   ],
   "milestones": [
-    15,
-    30,
-    50
+    10,
+    20,
+    30
   ],
   "expedition": {
-    "note": "三段开荒：段末第15/30步精英、第50步守关；其余每步三选一路口。路口类型按公开哈希生成，结果用服务端种子。itemBp 按材料族（物品ID去掉品级后缀）调整命中率，未列出的族按 10000。pathWeights 是不放回抽取的权重：每步四类只缺一类，权重主要决定缺哪一类。eliteRolls 为段末精英胜利掉落的掷数。数值依据见 docs/secret-realm-expedition-design-draft.md 第 9 节。",
+    "note": "普通路口低险/博弈/高险各抽一个；低血调息及奇遇链优先替换。博弈25%丰收(3掷)，其余50%遭遇强敌，普通收获半份灵石。奖励仍使用当前副本掉落表，不跨境界。",
     "pathWeights": {
-      "beastDen": 40,
-      "herbSlope": 30,
-      "perilous": 15,
-      "encounter": 15
+      "herbSlope": 1,
+      "stoneCreek": 1,
+      "beastDen": 1,
+      "lostCache": 1,
+      "mistMarsh": 1,
+      "sealedShrine": 1,
+      "perilous": 1,
+      "beastKing": 1,
+      "swordArray": 1,
+      "encounter": 1
     },
     "paths": {
+      "herbSlope": {
+        "battleBp": 2000,
+        "enemyScaleBp": 8000,
+        "rolls": 1,
+        "stoneBp": 9000,
+        "gearBp": 0,
+        "itemBp": {
+          "lingcao": 15000,
+          "jingpo": 15000
+        }
+      },
+      "stoneCreek": {
+        "battleBp": 2000,
+        "enemyScaleBp": 7000,
+        "rolls": 1,
+        "stoneBp": 15000,
+        "gearBp": 0,
+        "itemBp": {
+          "lingcao": 3000,
+          "jingpo": 3000,
+          "yaogu": 3000,
+          "yaodan": 3000,
+          "yaorou": 3000
+        }
+      },
       "beastDen": {
         "battleBp": 10000,
         "enemyScaleBp": 8000,
@@ -62,16 +94,38 @@
           "yaorou": 15000
         }
       },
-      "herbSlope": {
-        "battleBp": 2000,
-        "enemyScaleBp": 8000,
+      "lostCache": {
+        "battleBp": 5000,
+        "enemyScaleBp": 14000,
         "rolls": 1,
-        "stoneBp": 9000,
+        "stoneBp": 5000,
+        "gearBp": 10000,
+        "itemBp": {},
+        "jackpotBp": 2500,
+        "jackpotRolls": 3
+      },
+      "mistMarsh": {
+        "battleBp": 5000,
+        "enemyScaleBp": 15000,
+        "rolls": 1,
+        "stoneBp": 5000,
         "gearBp": 0,
         "itemBp": {
           "lingcao": 15000,
           "jingpo": 15000
-        }
+        },
+        "jackpotBp": 2500,
+        "jackpotRolls": 3
+      },
+      "sealedShrine": {
+        "battleBp": 5000,
+        "enemyScaleBp": 16000,
+        "rolls": 1,
+        "stoneBp": 5000,
+        "gearBp": 15000,
+        "itemBp": {},
+        "jackpotBp": 2500,
+        "jackpotRolls": 3
       },
       "perilous": {
         "battleBp": 10000,
@@ -80,11 +134,54 @@
         "stoneBp": 10000,
         "gearBp": 10000,
         "itemBp": {}
+      },
+      "beastKing": {
+        "battleBp": 10000,
+        "enemyScaleBp": 14000,
+        "rolls": 3,
+        "stoneBp": 9000,
+        "gearBp": 10000,
+        "itemBp": {
+          "yaogu": 20000,
+          "yaodan": 20000,
+          "yaorou": 20000,
+          "lingcao": 5000,
+          "jingpo": 5000
+        }
+      },
+      "swordArray": {
+        "battleBp": 10000,
+        "enemyScaleBp": 16000,
+        "rolls": 3,
+        "stoneBp": 10000,
+        "gearBp": 20000,
+        "itemBp": {}
       }
     },
     "restBelowBp": 8000,
     "restRecoverBp": 5000,
-    "eliteRolls": 3
+    "eliteRolls": 3,
+    "pathGroups": [
+      [
+        "herbSlope",
+        "stoneCreek",
+        "beastDen"
+      ],
+      [
+        "lostCache",
+        "mistMarsh",
+        "sealedShrine"
+      ],
+      [
+        "perilous",
+        "beastKing",
+        "swordArray"
+      ]
+    ],
+    "rewardScale": {
+      "numerator": 47,
+      "denominator": 27
+    }
   },
   "rooms": [
     {
@@ -463,7 +560,11 @@
           "chanceBp": 500,
           "itemIds": [
             "starter_1_weapon",
-            "starter_1_armor"
+            "starter_1_armor",
+            "starter_1_helm",
+            "starter_1_ring",
+            "starter_1_boots",
+            "starter_1_necklace"
           ]
         }
       },
@@ -611,7 +712,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 55,
             "items": [
@@ -623,7 +724,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 85,
             "items": [
@@ -635,7 +736,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 120,
             "items": [
@@ -656,7 +757,7 @@
           "spiritStones": 50,
           "items": [
             {
-              "itemId": "starter_2_weapon",
+              "itemId": "starter_1_weapon",
               "quantity": 1
             },
             {
@@ -894,8 +995,12 @@
         "equipment": {
           "chanceBp": 500,
           "itemIds": [
-            "starter_1_helm",
-            "starter_1_boots"
+            "qi_stage_2_weapon",
+            "qi_stage_2_armor",
+            "qi_stage_2_helm",
+            "qi_stage_2_ring",
+            "qi_stage_2_boots",
+            "qi_stage_2_necklace"
           ]
         }
       },
@@ -907,7 +1012,7 @@
         "spiritStones": 300,
         "items": [
           {
-            "itemId": "starter_1_helm",
+            "itemId": "qi_stage_2_helm",
             "quantity": 1
           }
         ]
@@ -1043,7 +1148,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 110,
             "items": [
@@ -1055,7 +1160,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 170,
             "items": [
@@ -1067,12 +1172,12 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 240,
             "items": [
               {
-                "itemId": "starter_1_helm",
+                "itemId": "qi_stage_2_helm",
                 "quantity": 1
               }
             ]
@@ -1088,7 +1193,7 @@
           "spiritStones": 100,
           "items": [
             {
-              "itemId": "starter_2_helm",
+              "itemId": "qi_stage_2_helm",
               "quantity": 1
             },
             {
@@ -1326,8 +1431,12 @@
         "equipment": {
           "chanceBp": 500,
           "itemIds": [
-            "starter_1_ring",
-            "starter_1_necklace"
+            "qi_stage_3_weapon",
+            "qi_stage_3_armor",
+            "qi_stage_3_helm",
+            "qi_stage_3_ring",
+            "qi_stage_3_boots",
+            "qi_stage_3_necklace"
           ]
         }
       },
@@ -1339,7 +1448,7 @@
         "spiritStones": 450,
         "items": [
           {
-            "itemId": "starter_1_ring",
+            "itemId": "qi_stage_3_ring",
             "quantity": 1
           }
         ]
@@ -1475,7 +1584,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 165,
             "items": [
@@ -1487,7 +1596,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 255,
             "items": [
@@ -1499,12 +1608,12 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 360,
             "items": [
               {
-                "itemId": "starter_1_ring",
+                "itemId": "qi_stage_3_ring",
                 "quantity": 1
               }
             ]
@@ -1520,7 +1629,7 @@
           "spiritStones": 100,
           "items": [
             {
-              "itemId": "starter_2_ring",
+              "itemId": "qi_stage_3_ring",
               "quantity": 1
             },
             {
@@ -1907,7 +2016,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 220,
             "items": [
@@ -1919,7 +2028,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 340,
             "items": [
@@ -1931,7 +2040,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 480,
             "items": [
@@ -1952,7 +2061,7 @@
           "spiritStones": 150,
           "items": [
             {
-              "itemId": "starter_3_weapon",
+              "itemId": "starter_2_weapon",
               "quantity": 1
             },
             {
@@ -2339,7 +2448,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 275,
             "items": [
@@ -2351,7 +2460,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 425,
             "items": [
@@ -2363,7 +2472,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 600,
             "items": [
@@ -2384,7 +2493,7 @@
           "spiritStones": 150,
           "items": [
             {
-              "itemId": "starter_3_helm",
+              "itemId": "starter_2_helm",
               "quantity": 1
             },
             {
@@ -2771,7 +2880,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 330,
             "items": [
@@ -2783,7 +2892,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 510,
             "items": [
@@ -2795,7 +2904,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 720,
             "items": [
@@ -2816,7 +2925,7 @@
           "spiritStones": 150,
           "items": [
             {
-              "itemId": "starter_3_ring",
+              "itemId": "starter_2_ring",
               "quantity": 1
             },
             {
@@ -3203,7 +3312,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 385,
             "items": [
@@ -3215,7 +3324,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 595,
             "items": [
@@ -3227,7 +3336,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 840,
             "items": [
@@ -3248,7 +3357,7 @@
           "spiritStones": 200,
           "items": [
             {
-              "itemId": "starter_4_weapon",
+              "itemId": "starter_3_weapon",
               "quantity": 1
             },
             {
@@ -3635,7 +3744,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 440,
             "items": [
@@ -3647,7 +3756,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 680,
             "items": [
@@ -3659,7 +3768,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 960,
             "items": [
@@ -3680,7 +3789,7 @@
           "spiritStones": 200,
           "items": [
             {
-              "itemId": "starter_4_helm",
+              "itemId": "starter_3_helm",
               "quantity": 1
             },
             {
@@ -4067,7 +4176,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 495,
             "items": [
@@ -4079,7 +4188,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 765,
             "items": [
@@ -4091,7 +4200,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 1080,
             "items": [
@@ -4112,7 +4221,7 @@
           "spiritStones": 200,
           "items": [
             {
-              "itemId": "starter_4_ring",
+              "itemId": "starter_3_ring",
               "quantity": 1
             },
             {
@@ -4500,7 +4609,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 550,
             "items": [
@@ -4512,7 +4621,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 850,
             "items": [
@@ -4524,7 +4633,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 1200,
             "items": [
@@ -4933,7 +5042,7 @@
       ],
       "chests": [
         {
-          "milestone": 15,
+          "milestone": 10,
           "reward": {
             "spiritStones": 605,
             "items": [
@@ -4945,7 +5054,7 @@
           }
         },
         {
-          "milestone": 30,
+          "milestone": 20,
           "reward": {
             "spiritStones": 935,
             "items": [
@@ -4957,7 +5066,7 @@
           }
         },
         {
-          "milestone": 50,
+          "milestone": 30,
           "reward": {
             "spiritStones": 1320,
             "items": [
@@ -5112,6 +5221,10 @@
     {
       "itemId": "plain_necklace",
       "price": 35
+    },
+    {
+      "itemId": "pojing_pill_1",
+      "price": 50
     }
   ],
   "wanderers": [

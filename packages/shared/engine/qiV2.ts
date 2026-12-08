@@ -1,3 +1,4 @@
+import { isItemForSale } from './shopAvailability';
 import type { PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
 import { addItem } from './inventory';
@@ -117,7 +118,8 @@ export function getQiPoolExchangePlan(state: PlayerState, itemId: PoolExchangeIt
   const validQuantity = Number.isSafeInteger(quantity) && quantity > 0 && quantity <= spec.daily;
   const cost = validQuantity ? quantity * spec.price : 0;
   const remaining = spec.daily - used;
-  const reason = !qi || state.spiritArrayLevel < qiV2PoolUnlock(state) ? 'pool_locked'
+  const reason = !isItemForSale(itemId) ? 'item_unavailable'
+    : !qi || state.spiritArrayLevel < qiV2PoolUnlock(state) ? 'pool_locked'
     : !validQuantity ? 'invalid_quantity'
     : !Number.isSafeInteger(day) || day < qi.exchange.day || quantity > remaining ? 'daily_limit'
     : BigInt(qi.pool) < BigInt(cost) ? 'insufficient_pool' : null;

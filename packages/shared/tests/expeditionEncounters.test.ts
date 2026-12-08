@@ -4,6 +4,7 @@ import {
   clonePlayerState,
   applyDailyStaminaReset,
   getRealmConfig,
+  getItemConfig,
   exploreSecretRealm,
   resolveSecretEncounter,
   retreatExpedition,
@@ -48,7 +49,7 @@ describe('E4 奇遇配置', () => {
     expect(cfg.encounters.some((e) => e.choices.some((c) => c.cost?.healthBp))).toBe(true);
     expect(cfg.encounters.some((e) => e.choices.some((c) => c.cost?.spiritStones))).toBe(true);
     expect(cfg.chain.nodes.map((n) => n.choices.filter((c) => c.advance).length)).toEqual([1, 1, 1]);
-    expect(cfg.chain.reward.items.some((i) => i.itemId.startsWith('starter_'))).toBe(true);
+    expect(cfg.chain.reward.items.some((i) => getItemConfig(i.itemId)?.category === 'equipment')).toBe(true);
   });
 });
 
@@ -70,7 +71,7 @@ describe('E4 奇遇链', () => {
     // 外围内不再出第一节，换成普通奇遇。
     expect(takeEncounter(s).nextState.mapProgress.pendingSecretEncounter?.encounterId).not.toMatch(/^chain_/);
 
-    s.mapProgress.realms.qingshilin.exploration = 16;
+    s.mapProgress.realms.qingshilin.exploration = 11;
     const second = takeEncounter(s);
     expect(second.nextState.mapProgress.pendingSecretEncounter?.encounterId).toBe('chain_2');
     const weak = clonePlayerState(second.nextState);
@@ -82,7 +83,7 @@ describe('E4 奇遇链', () => {
     expect(paid.detail?.chain).toEqual({ step: 2 });
     s = paid.nextState;
 
-    s.mapProgress.realms.qingshilin.exploration = 33;
+    s.mapProgress.realms.qingshilin.exploration = 22;
     const third = takeEncounter(s);
     expect(third.nextState.mapProgress.pendingSecretEncounter?.encounterId).toBe('chain_3');
     const poor = clonePlayerState(third.nextState);
@@ -97,7 +98,7 @@ describe('E4 奇遇链', () => {
     expect(done.nextState.resources.spiritStone).toBe(
       before.resources.spiritStone - unitsToMicros(30) + unitsToMicros(qing.chain.reward.spiritStones),
     );
-    expect(done.nextState.inventory.some((i) => i.itemId === 'starter_2_weapon')).toBe(true);
+    expect(done.nextState.inventory.some((i) => i.itemId === 'starter_1_weapon')).toBe(true);
     expect(done.nextState.mapProgress.realms.qingshilin.chain).toEqual({ step: 3 });
     expect(validMapState(done.nextState)).toBe(true);
     // 走完后不再强塞奇遇，奇遇路口给普通奇遇。

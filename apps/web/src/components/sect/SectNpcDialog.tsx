@@ -1,0 +1,97 @@
+import { useActionNotice } from '../game/ActionNotice';
+import {ProgressionSupplyShop} from '../growth/ProgressionSupplyShop';
+import {ForgingWorkshop} from '../growth/ForgingWorkshop';
+import { AlchemyWorkshop } from '../growth/AlchemyWorkshop';
+import { WorkshopMerchant } from './SectAffairs';
+import { useState, useSyncExternalStore } from 'react';
+import { alchemyQuote, getAlchemy, getItemConfig, type AlchemyIntent, type SectBuilding, type SectConfig, type SectNpc } from '@xianxia/shared';
+import { settledLocalAction, useGameStore } from '../../stores/gameStore';
+import { syncClient } from '../../services/syncClient';
+import { GameNumber, ScrollModal, SealButton } from '../game';
+import { ItemName } from '../game/RealmGrade';
+import './sect-npc-dialog.css';
+
+/** 会面只读；仅赠礼确认走现有权威事务，不给交谈发放隐性奖励。 */
+export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
+  npc: SectNpc; sect: SectConfig; building: SectBuilding;
+  onClose: () => void; onService: () => void;
+}) {
+  const player = useGameStore(s => s.player);
+  const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const [view, setView] = useState<'intro' | 'talk' | 'gift' | 'mentor' | 'shop'>('intro');
+  const [line, setLine] = useState(npc.dialogue);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [notice, setNotice] = useActionNotice('');
+  const [busy, setBusy] = useState(false);
+  const profession = npc.id === 'alchemist' ? 'alchemy' : npc.id === 'smith' ? 'forging' : null;
+  const figure = sect.keyFigures.find(person => person.name === npc.name);
+  const intro = figure?.bio ?? `${npc.name}是${sect.name}的${npc.role}，常驻${building.name}。${building.intro}`;
+  const affinity = profession ? getAlchemy(player).affinity[`${sect.id}:${profession}`] ?? 0 : 0;
+  const gifts = player.inventory.filter(item => !item.locked && !item.enhanceLevel &&
+    (getItemConfig(item.itemId)?.sellPrice ?? 0) > 0 &&
+    !Object.values(player.equipmentSlots).some(gear => gear?.instanceId === item.instanceId));
+  const gift = gifts.find(item => item.instanceId === selected);
+  const count = Math.min(quantity, gift?.quantity ?? 0, 9999);
+  const disabled = busy || sync.pending > 0;
+
+  async function sendGift() {
+    if (!gift || !profession || !count || disabled) return;
+    const before = useGameStore.getState().player;
+    const intent: AlchemyIntent = { type: 'gift', profession, instanceId: gift.instanceId, quantity: count };
+    const command = { type: 'alchemy' as const, intent, actionId: getAlchemy(before).actionId + 1, quote: alchemyQuote(before, intent) };
+    const generation = syncClient.getSnapshot().generation;
+    setBusy(true); setNotice('');
+    try {
+      const result = await settledLocalAction(useGameStore.getState().growthAction(command));
+      if (result.pending) await syncClient.syncNow();
+      if (generation !== syncClient.getSnapshot().generation) return;
+      const receipt = useGameStore.getState().player.alchemy?.lastReceipt;
+      if (receipt?.actionId === command.actionId && receipt.quote === command.quote && receipt.command === 'gift') {
+        setNotice(`${npc.name}收下了你的心意。`); setSelected(null); setQuantity(1);
+      } else setNotice(result.pending ? '赠礼结果尚未确认，请核对原请求。' : result.message);
+    } catch { setNotice('赠礼结果尚未确认，请核对原请求，勿重复赠送。'); }
+    finally { setBusy(false); }
+  }
+  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='shop'?'sect-conversation-shop':''}`} closePosition="top-right" closeLabel="结束会面" onClose={onClose}>
+    <header className="sect-conversation-person">
+      <div className="sect-conversation-portrait"><img src={npc.avatar} alt={npc.name} /></div>
+      <div><span className="sect-conversation-location">{sect.name} · {building.name}</span><h3>{npc.name}</h3><p>{npc.role}{figure?.realm ? ` · ${figure.realm}` : ''}</p>
+        {profession && view!=='shop' && <small>赠礼认可 <GameNumber value={affinity} /> / 5,000</small>}
+      </div>
+    </header>
+    <section className="sect-conversation-body">
+      {view!=='shop'&&<><h4>人物小记</h4><p className="sect-conversation-bio">{intro}</p></>}
+      {view!=='shop'&&<blockquote aria-live="polite">「{line}」</blockquote>}
+      {view === 'talk' && <div className="sect-conversation-topics" aria-label="交谈话题">
+        <button onClick={() => setLine(npc.dialogue)}>请教日常</button>
+        <button onClick={() => setLine(sect.motto)}>谈及师门</button>
+        <button onClick={() => setLine(building.intro)}>询问此处</button>
+      </div>}
+      {view === 'shop' && profession === 'alchemy' && <><WorkshopMerchant profession="alchemy"/><AlchemyWorkshop shopOnly /></>}
+      {view === 'shop' && profession === 'forging' && <><ProgressionSupplyShop vendor="forging"/><WorkshopMerchant profession="forging"/></>}
+      {view === 'mentor' && profession === 'forging' && <ForgingWorkshop mentorOnly/>}
+      {view === 'mentor' && profession === 'alchemy' && <AlchemyWorkshop mentorOnly />}
+      {view === 'gift' && <div className="sect-conversation-gifts">
+        <h4>备一份薄礼</h4><p>选择纳戒中的礼物。锁定、强化与穿戴物品不会列入。</p>
+        <div className="sect-conversation-gift-list">{gifts.map(item => <button key={item.instanceId} aria-pressed={selected === item.instanceId} disabled={disabled} onClick={() => { setSelected(item.instanceId); setQuantity(1); setNotice(''); }}><ItemName itemId={item.itemId}/><span>×{item.quantity}</span></button>)}</div>
+        {!gifts.length && <p>纳戒暂无可赠之物，改日再来亦无妨。</p>}
+        {gift && <div className="sect-conversation-offer"><strong><ItemName itemId={gift.itemId}/></strong>
+          <div className="sect-conversation-quantity"><button disabled={disabled || count <= 1} aria-label="减少赠礼数量" onClick={() => setQuantity(count - 1)}>−</button><output>{count} / {gift.quantity}</output><button disabled={disabled || count >= Math.min(9999, gift.quantity)} aria-label="增加赠礼数量" onClick={() => setQuantity(count + 1)}>＋</button></div>
+          <p>赠出 {count} 份 · 认可增加 <GameNumber value={(getItemConfig(gift.itemId)?.sellPrice ?? 0) * count} />，赠出后不可取回。</p>
+          <SealButton disabled={disabled || count < 1} onClick={() => void sendGift()}>确认赠与{npc.name}</SealButton>
+        </div>}
+      </div>}
+
+      {sync.pending > 0 && <div className="sect-conversation-recovery"><p>尚有事务等待确认，请先核对，再赠新礼。</p><SealButton disabled={busy} onClick={async () => { setBusy(true); try { await syncClient.syncNow(); setNotice('核对完成，请查看当前认可与纳戒。'); } catch { setNotice('尚未确认，原请求已保留，可稍后再次核对。'); } finally { setBusy(false); } }}>核对原请求</SealButton></div>}
+    </section>
+    {view==='shop'?<footer className="sect-conversation-actions"><SealButton variant="ink" onClick={()=>setView('intro')}>返回会面</SealButton></footer>:<footer className="sect-conversation-actions">
+      <SealButton variant={view === 'talk' ? 'jade' : 'ink'} onClick={() => setView('talk')}>交谈</SealButton>
+      {profession && <SealButton variant={view === 'gift' ? 'jade' : 'ink'} onClick={() => setView('gift')}>送礼</SealButton>}
+      {profession === 'alchemy' && <SealButton variant="ink" onClick={() => setView('shop')}>丹方与丹药</SealButton>}
+      {profession === 'forging' && <SealButton variant="ink" onClick={() => setView('shop')}>炼器物资</SealButton>}
+      {profession && <SealButton variant="ink" onClick={() => setView('mentor')}>拜师与考核</SealButton>}
+      <SealButton onClick={onService}>{building.id === 'library' ? '学习功法' : building.id === 'market' ? '购买物资' : `前往${building.name}`}</SealButton>
+    </footer>}
+  </ScrollModal>;
+}

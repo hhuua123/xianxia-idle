@@ -38,7 +38,11 @@
 }
 .sect-manor {
   display: grid;
-  grid-template-rows: 120px 36px 56px minmax(0, 1fr);
+  --sect-banner-height: 120px;
+  --sect-duty-height: 36px;
+  --sect-buildings-height: 56px;
+  --sect-content-size: minmax(0, 1fr);
+  grid-template-rows: var(--sect-banner-height) var(--sect-duty-height) var(--sect-buildings-height) var(--sect-content-size);
   gap: 0.4rem;
 }
 .sect-manor-roster {
@@ -495,7 +499,9 @@
     overflow: auto;
   }
   .sect-manor {
-    grid-template-rows: 124px 40px 56px auto;
+    --sect-banner-height: 124px;
+    --sect-duty-height: 40px;
+    --sect-content-size: auto;
     align-content: start;
   }
   .sect-manor-banner {

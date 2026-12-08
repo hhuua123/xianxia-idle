@@ -1,29 +1,63 @@
-.scroll-modal.tribulation-preparation { width:min(500px,calc(100vw - 28px)); color:#29372f; background:#eee7d6 url('/assets/tribulation/preparation.webp') center/cover; border:1px solid #9d8b5e; box-shadow:0 24px 100px #0009; }
-.tribulation-preparation .scroll-modal-page { background:transparent; padding:32px 34px 24px; }
-.tribulation-preparation .scroll-modal-title { text-align:center; color:#344539; font:600 25px var(--font-realm); }
-.tribulation-preparation .scroll-rod { opacity:.35; }
-.tribulation-invitation { text-align:center; }
-.tribulation-invitation-route { font:14px/1.7 var(--font-realm); margin:10px 0 0; }
-.tribulation-invitation-caption,.tribulation-chance-source,.tribulation-invitation-cost { font:12px/1.8 var(--font-ui); color:#586251; }
-.tribulation-chance { display:grid; gap:2px; margin:18px 0 0; }
-.tribulation-chance>span { font-size:13px; letter-spacing:.2em; }
-.tribulation-chance strong { font:750 72px/1.15 var(--font-ui); color:#2e705d; font-variant-numeric:tabular-nums; }
-.tribulation-risk { margin:18px 0; text-align:left; padding:12px 16px; border-block:1px solid #b83b3240; background:#f5eee3a6; color:#82372f; }
-.tribulation-risk h3 { font:600 16px var(--font-realm); margin:0 0 8px; }
-.tribulation-risk p { font-size:13px; line-height:1.8; margin:3px 0; }
+.scroll-modal.tribulation-preparation { width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 20px);padding:6px 0;color:#29372f;background:#eee7d6 url('/assets/tribulation/preparation.webp') center/cover;border:1px solid #9d8b5e;box-shadow:0 24px 100px #0009; }
+.tribulation-preparation .scroll-modal-page { position:relative;background:transparent;padding:14px 20px 12px; }
+.tribulation-preparation .scroll-modal-title { margin:0 0 10px;padding-inline:30px;text-align:center;color:#344539;font:600 23px/1.3 var(--font-realm); }
+.tribulation-preparation .scroll-modal-title::after { margin:7px auto 0; }
+.tribulation-preparation .scroll-rod { height:5px;opacity:.35; }
+.tribulation-invitation { text-align:center;min-width:0; }
+.tribulation-preparation-summary { display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:4px 14px; }
+.tribulation-preparation .tribulation-invitation-art { grid-row:1/3;width:88px;height:90px;max-height:none;aspect-ratio:auto;object-fit:cover;margin:0; }
+.tribulation-invitation-route { font:14px/1.5 var(--font-realm);margin:0;text-align:left;overflow-wrap:anywhere; }
+.tribulation-invitation-caption,.tribulation-chance-source,.tribulation-invitation-cost { font:12px/1.5 var(--font-ui);color:#586251;margin:4px 0; }
+.tribulation-invitation-caption { text-align:left; }
+.tribulation-chance { display:grid;gap:2px;margin:0; }
+.tribulation-chance>span { font-size:12px;max-width:12em; }
+.tribulation-chance strong { font:750 44px/1 var(--font-ui);color:#2e705d;font-variant-numeric:tabular-nums; }
+.tribulation-chance-source { grid-column:2/-1;margin:0;text-align:left; }
+.tribulation-risk { margin:10px 0 6px;text-align:left;padding:7px 12px;border:1px solid #b83b3240;background:#f5eee3a6;color:#82372f; }
+.tribulation-risk h3 { font:600 14px/1.4 var(--font-realm);margin:0 0 3px; }
+.tribulation-risk p { font-size:12px;line-height:1.5;margin:0; }
 .tribulation-preparation .seal-button { min-height:44px; }
-.tribulation-preparation .scroll-modal-page>.seal-button { margin-top:10px; color:#44523f; }
-@media(max-width:600px) { .tribulation-preparation .scroll-modal-page {padding:22px;} .tribulation-chance strong {font-size:64px;} }
-.tribulation-pill-picker { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 12px; padding:8px 0; margin:6px 0 10px; text-align:left; border-block:1px solid #8c825540; }
-.tribulation-pill-picker-name { font:600 15px var(--font-realm); color:#344539; white-space:nowrap; }
-.tribulation-pill-picker-name em { margin-left:8px; font:500 12px var(--font-ui); font-style:normal; color:#737563; font-variant-numeric:tabular-nums; }
-.tribulation-pill-picker-info small,.tribulation-pill-empty { display:block; margin-top:2px; color:#737563; font-size:12px; line-height:1.6; }
-.tribulation-pill-empty { grid-column:1/-1; margin-top:0; color:#8a5a2b; }
-.tribulation-pill-stepper { display:flex; align-items:center; gap:4px; }
-.tribulation-pill-stepper button { min-width:44px; min-height:44px; border:1px solid #9d8b5e; background:#f5eee3cc; color:#344539; font:600 18px var(--font-ui); border-radius:4px; cursor:pointer; }
-.tribulation-pill-stepper button:hover:not(:disabled) { background:#fffaf0; border-color:#2e705d; }
-.tribulation-pill-stepper button:focus-visible { outline:2px solid #2e705d; outline-offset:2px; }
-.tribulation-pill-stepper button:disabled { opacity:.4; cursor:not-allowed; }
+.tribulation-preparation .scroll-modal-page>.seal-button { margin-top:8px;color:#44523f; }
+.tribulation-pill-picker { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:7px 0;margin:5px 0;text-align:left;border-block:1px solid #8c825540; }
+.tribulation-pill-picker-info { min-width:0; }
+.tribulation-pill-picker-name { font:600 14px/1.5 var(--font-realm);color:#344539; }
+.tribulation-pill-picker-name em { margin-left:6px;font:500 12px var(--font-ui);font-style:normal;color:#737563;font-variant-numeric:tabular-nums;white-space:nowrap; }
+.tribulation-pill-picker-info small,.tribulation-pill-empty { display:block;margin-top:2px;color:#626a59;font-size:12px;line-height:1.4; }
+.tribulation-pill-empty { grid-column:1/-1;margin:0;color:#8a5a2b; }
+.tribulation-pill-stepper { display:flex;align-items:center;gap:4px; }
+.tribulation-pill-stepper button { min-width:44px;min-height:44px;border:1px solid #9d8b5e;background:#f5eee3cc;color:#344539;font:600 18px var(--font-ui);border-radius:4px;cursor:pointer; }
+.tribulation-pill-stepper button:hover:not(:disabled) { background:#fffaf0;border-color:#2e705d; }
+.tribulation-pill-stepper button:focus-visible { outline:2px solid #2e705d;outline-offset:2px; }
+.tribulation-pill-stepper button:disabled { opacity:.4;cursor:not-allowed; }
 .tribulation-pill-stepper .tribulation-pill-max { font-size:14px; }
-.tribulation-pill-stepper output { min-width:2ch; text-align:center; font:750 22px var(--font-ui); color:#2e705d; font-variant-numeric:tabular-nums; }
-@media(max-width:400px) { .tribulation-pill-picker { grid-template-columns:1fr; } .tribulation-pill-stepper { justify-content:flex-end; } }
+.tribulation-pill-stepper output { min-width:2ch;text-align:center;font:750 19px var(--font-ui);color:#2e705d;font-variant-numeric:tabular-nums;white-space:nowrap; }
+.tribulation-demon-picker>header { display:flex;align-items:baseline;justify-content:space-between;gap:10px;grid-column:1/-1; }
+.tribulation-demon-picker h3 { margin:0;font:600 15px/1.4 var(--font-realm); }
+.tribulation-demon-picker>header>span { font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap; }
+.tribulation-demon-warning { grid-column:1/-1;font-size:12px;line-height:1.5;margin:0 0 3px; }
+@media(max-width:600px) {
+ .tribulation-preparation .scroll-modal-page { padding:12px 14px 10px;margin-inline:7px; }
+ .tribulation-preparation .scroll-modal-title { font-size:21px;margin-bottom:8px; }
+ .tribulation-preparation-summary { grid-template-columns:minmax(0,1fr) auto;gap:3px 10px; }
+ .tribulation-preparation .tribulation-invitation-art { display:none; }
+ .tribulation-invitation-route { font-size:13px; }
+ .tribulation-chance strong { font-size:38px; }
+ .tribulation-chance>span { max-width:10em;font-size:11px; }
+ .tribulation-chance-source { grid-column:1/-1; }
+ .tribulation-risk { margin-top:7px;padding:6px 9px; }
+ .tribulation-pill-picker { gap:3px 7px;padding:6px 0;margin:4px 0; }
+ .tribulation-pill-picker-name { font-size:13px; }
+ .tribulation-pill-picker-name em { display:block;margin:0; }
+}
+@media(max-height:650px) {
+ .tribulation-preparation .scroll-modal-page { padding-block:8px; }
+ .tribulation-preparation .scroll-modal-title { font-size:20px;margin-bottom:6px; }
+ .tribulation-preparation .scroll-modal-title::after { display:none; }
+ .tribulation-preparation .tribulation-invitation-art { height:72px; }
+ .tribulation-risk { padding-block:5px;margin:5px 0; }
+ .tribulation-chance strong { font-size:34px; }
+ .tribulation-preparation .scroll-modal-page>.seal-button { margin-top:5px; }
+}
+
+.tribulation-preparation .scroll-modal-close { position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;color:#44523f;font-size:24px; }
+.tribulation-preparation .scroll-modal-close:focus-visible { outline:2px solid #2e705d;outline-offset:-3px; }

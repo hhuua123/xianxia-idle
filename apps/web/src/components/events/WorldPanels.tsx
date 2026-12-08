@@ -1,3 +1,4 @@
+import { useActionNotice } from '../game/ActionNotice';
 import type { BattleSceneRef } from '../../lib/battleScenes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { GameNumber } from '../game/GameNumber';
@@ -49,7 +50,7 @@ function rewardText(r: MapReward, player?: ReturnType<typeof useGameStore.getSta
 }
 function useWorldAction() {
   const act = useGameStore((s) => s.worldAction),
-    [notice, setNotice] = useState(''),
+    [notice, setNotice] = useActionNotice(''),
     [report, setReport] = useState<BattleResult | null>(null);
   return {
     notice,
@@ -57,9 +58,8 @@ function useWorldAction() {
     setReport,
     run: async (c: WorldCommand) => {
       const r = await settledLocalAction(act(c));
-      setNotice(r.message);
+      setNotice(r.message, !r.ok || (r.detail?.report && !r.detail.won) ? 'cinnabar' : 'gold');
       if (r.ok) {
-        floatText(r.message, r.detail?.report && !r.detail.won ? 'cinnabar' : 'gold');
         if (r.detail?.report) setReport(r.detail.report);
       }
       return r;
@@ -163,11 +163,7 @@ export function FairPanel() {
           );
         })}
       </ul>
-      {notice && (
-        <p role="status" className="sect-notice">
-          {notice}
-        </p>
-      )}
+
     </ScrollCard>
   );
 }
@@ -207,22 +203,6 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
             ratio={progress / TRIAL_CONFIG[kind].floors.length}
             valueText={`${progress}/${TRIAL_CONFIG[kind].floors.length}`}
           />
-        )}
-        {kind === 'tower' && (
-          <SealButton
-            className="w-full mt-4"
-            variant="gold"
-            disabled={
-              !progress || p.trials.wendingLastRewardDay >= p.stamina.lastResetDayKey
-            }
-            onClick={() => run({ type: 'towerSalary' })}
-          >
-            领取问鼎俸禄 ·{' '}
-            <GameNumber
-              value={progress * TRIAL_CONFIG.tower.dailySpiritStonesPerFloor}
-              suffix=" 灵石"
-            />
-          </SealButton>
         )}
         <ul className="event-trial-list">
           {kind === 'arena'
@@ -285,11 +265,7 @@ export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) 
                 </li>
               ))}
         </ul>
-        {notice && (
-          <p role="status" className="sect-notice">
-            {notice}
-          </p>
-        )}
+
       </ScrollCard>
       <BattleReportModal
         report={report}
@@ -335,11 +311,7 @@ export function PortalPanel() {
       >
         {p.trials.dajinPortalReady ? '查看大晋篇预告' : '举行启阵仪式'}
       </SealButton>
-      {notice && (
-        <p role="status" className="sect-notice">
-          {notice}
-        </p>
-      )}
+
       <ScrollModal
         open={open}
         title={p.trials.dajinPortalReady ? '界路已备' : '古阵启灵'}
@@ -365,11 +337,7 @@ export function PortalPanel() {
             确认启阵
           </SealButton>
         )}
-        {notice && (
-          <p role="status" className="sect-notice">
-            {notice}
-          </p>
-        )}
+
       </ScrollModal>
     </ScrollCard>
   );

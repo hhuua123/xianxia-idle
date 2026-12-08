@@ -6,6 +6,7 @@ import {
   isPojingPill, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getEquipmentSaleBlock,
   isLegacyGongfaBook, legacyBookTarget, getGongfa, meetsGongfaRealm,
   getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
+  SECT_PROGRESSION, getTimedCultivationPlan, CULTIVATION_MICROS_PER_POINT,
 } from '@xianxia/shared';
 import { ItemGrade, ItemGradeFrame, ItemName, GameNumber, SealButton, floatText } from '../game';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
@@ -111,8 +112,10 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const manual = !!book || oldManual;
   const canLearn = book && (book.sectId === 'common' || book.sectId === player.sect.currentSectId) &&
     meetsGongfaRealm(player.realm.realmId, book.forms[0].realmGate) && !player.skills.learned[book.id];
-  const breakthrough = isPojingPill(item.id);
+  const breakthrough = isPojingPill(item.id) || item.id.endsWith('_demon') || item.id.startsWith('pet_break_') || (item.id.startsWith('alchemy_')&&item.id.endsWith('_pet'));
   const paused = isInsightPillPaused(player, item.id);
+  const retreatSeconds = SECT_PROGRESSION.retreat.tokens[item.id];
+  const retreat = retreatSeconds ? getTimedCultivationPlan(player, retreatSeconds) : null;
   const usablePill = item.category === 'pill' && !breakthrough && !paused;
   const artwork = getInventoryArtwork(item);
 
@@ -149,6 +152,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
         </ItemGradeFrame>
       </div>
       <p className="inventory-description">{paused ? '悟道丹用途调整中，暂不可服用。已持有的丹药仍保留。' : item.description}</p>
+      {retreat && <p className="inventory-hint">本次可获修为 +{(BigInt(retreat.gainMicro)/BigInt(CULTIVATION_MICROS_PER_POINT)).toLocaleString('zh-CN')}{retreat.reason ? ' · 当前不可使用，请先突破或同步修炼规则，物品不会消耗。' : ' · 不占宗门每日闭关次数。'}</p>}
       <p className="inventory-hint">
         持有 <GameNumber value={entry.quantity} />
         {compare && !sellBlock && <> · 单件售价 <GameNumber value={item.sellPrice} suffix=" 灵石" /></>}
@@ -160,13 +164,13 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
       {breakthrough && <p className="inventory-hint">此丹药可在渡劫准备台选用。</p>}
       {compare && <>
-        <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} />
+        <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} rolls={entry.forgedRolls} />
         <GearComparison key={entry.instanceId} comparison={compare} />
       </>}
       <footer className="inventory-detail-actions">
         {(compare || manual || usablePill) && (
-          <SealButton onClick={useItem} disabled={blocked || (compare ? !compare.equip.ok : entry.locked || (manual && !canLearn))}>
-            {compare ? '穿戴装备' : manual ? '研习秘籍' : '服用丹药'}
+          <SealButton onClick={useItem} disabled={blocked || !!retreat?.reason || (compare ? !compare.equip.ok : entry.locked || (manual && !canLearn))}>
+            {compare ? '穿戴装备' : manual ? '研习秘籍' : retreat ? '使用闭关令' : '服用丹药'}
           </SealButton>
         )}
         <SealButton variant="ink" disabled={blocked} onClick={async () => {

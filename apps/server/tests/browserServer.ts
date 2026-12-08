@@ -5,6 +5,7 @@ import { initialSave, privateActionSeed } from '../src/services/sync';
 import { hash } from 'bcryptjs';
 import {
   getRealmConfig,
+  freshAlchemy,
   getSpiritArrayLevel,
   getCultivationStorageCap,
   keyedUniform,
@@ -70,6 +71,9 @@ async function main() {
     tribulationSave.state,
   );
   tribulationSave.state.lifespan.base = realm.baseLifespan;
+  // 已测灵根才显示渡劫入口。
+  tribulationSave.state.spiritRoots.fateRemark = '金骨天成';
+  if (tribulationSave.state.qiV2) tribulationSave.state.qiV2.rootTested = true;
   tribulationSave.rngSeed = '10'.repeat(32);
   while (true) {
     const key = privateActionSeed(tribulationSave.rngSeed, tribulationSave.nonce + 1n);
@@ -143,6 +147,13 @@ async function main() {
   joint.state.resources={...joint.state.resources,wood:unitsToMicros(115),iron:unitsToMicros(101),
     herb:unitsToMicros(101),spiritStone:unitsToMicros(505)};
   await storage.createUser('browser_joint_economy',await hash('browser-joint-password',4),joint);
+  const alchemySave=initialSave(Date.now());
+  alchemySave.state.realm.realmId='foundation';alchemySave.state.lifespan.base=getRealmConfig('foundation').baseLifespan;
+  alchemySave.state=joinSect(alchemySave.state,'qingyun').nextState;
+  alchemySave.state.alchemy={...freshAlchemy(),learnedRecipes:['foundation_breakthrough'],rank:1,apprenticed:true};
+  alchemySave.state.resources.herb=unitsToMicros(6000);alchemySave.state.resources.spiritStone=unitsToMicros(10000);
+  for(const id of ['lingcao_2','jingpo_2'])alchemySave.state=addItem(alchemySave.state,id,100).nextState;
+  await storage.createUser('browser_alchemy',await hash('browser-alchemy-password',4),alchemySave);
   const app = await buildApp({
     storage,
     locks: new MemoryLock(),

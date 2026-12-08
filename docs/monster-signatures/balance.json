@@ -1,0 +1,2363 @@
+{
+  "scope": "本期第10层、同品六件入门装备、其余初始状态；满状态战斗数值夹具，不代表刚解锁或任意配装。重复物种压力组合仅用于上界测试，实际编组不重复。",
+  "battles": 3960,
+  "rows": [
+    {
+      "realmId": "qingshilin",
+      "name": "青石林",
+      "reference": {
+        "realm": "qi",
+        "period": 0,
+        "layer": 10,
+        "equipmentGrade": 1
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_006",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.4166666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_095",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 3.0833333333333335
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_001",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.4166666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_003",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.4166666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_004",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 3
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_009",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.8333333333333335
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_033",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 3
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_035",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.6666666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_045",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.4166666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_047",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.4166666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_073",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 3
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_074",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.4166666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_081",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_083",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 3
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_093",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 3.3333333333333335
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_113",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.9166666666666665
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_114",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 2.6666666666666665
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_048",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.041666666666667
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_097",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.458333333333333
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_115",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.375
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_004,CGM_033,CGM_004",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.75
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_035,CGM_114,CGM_004",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.416666666666667
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_045,CGM_045,CGM_004",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 3.75
+        }
+      ]
+    },
+    {
+      "realmId": "baiyushan",
+      "name": "白羽山",
+      "reference": {
+        "realm": "qi",
+        "period": 1,
+        "layer": 10,
+        "equipmentGrade": 1
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_005",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_096",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_001",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_003",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_009",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.916666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_033",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_034",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_035",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_045",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_046",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_047",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_061",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_063",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_081",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_082",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_093",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_094",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_113",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_115",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_010",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.125
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_034",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_097",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.583333333333334
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_034,CGM_046,CGM_033",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_033,CGM_093,CGM_033",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.291666666666667
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_035,CGM_063,CGM_033",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.291666666666667
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_096,CGM_045,CGM_033",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.375
+        }
+      ]
+    },
+    {
+      "realmId": "cuiweihantan",
+      "name": "翠微寒潭",
+      "reference": {
+        "realm": "qi",
+        "period": 2,
+        "layer": 10,
+        "equipmentGrade": 1
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_008",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.333333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_098",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.833333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_002",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.583333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_004",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.083333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_007",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.083333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_033",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.083333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_035",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.083333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_036",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.083333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_045",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.333333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_046",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_061",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_062",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_063",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_073",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_074",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.333333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_082",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_083",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.333333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_094",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 11.083333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_114",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.083333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_064",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.875
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_010",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 13.208333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_034",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 14.291666666666666
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_046,CGM_061,CGM_002",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.375
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_002,CGM_004,CGM_002",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.375
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_007,CGM_035,CGM_002",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.958333333333334
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_008,CGM_045,CGM_002",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.708333333333334
+        }
+      ]
+    },
+    {
+      "realmId": "zixiaodi",
+      "name": "紫霄古栈",
+      "reference": {
+        "realm": "foundation",
+        "period": 0,
+        "layer": 10,
+        "equipmentGrade": 2
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_018",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_100",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_012",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_015",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.583333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_017",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_049",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_050",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.166666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_051",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_084",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_087",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_099",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_101",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_117",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_011",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_086",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_038",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.708333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_103",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_012,CGM_015,CGM_012",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.208333333333333
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_100,CGM_100,CGM_012",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.708333333333333
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_101,CGM_011,CGM_012",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.166666666666667
+        }
+      ]
+    },
+    {
+      "realmId": "youhuangjianzhong",
+      "name": "幽篁剑冢",
+      "reference": {
+        "realm": "foundation",
+        "period": 1,
+        "layer": 10,
+        "equipmentGrade": 2
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_076",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.583333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_101",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_013",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_016",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_037",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_039",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_065",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_066",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_067",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.583333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_075",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.583333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_084",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_085",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.583333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_087",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.583333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_100",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_116",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_117",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_103",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 11.583333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_019",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.458333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_038",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 11.666666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_052",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 11.958333333333334
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_016,CGM_037,CGM_075",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.5
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_075,CGM_087,CGM_075",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.5
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_013,CGM_039,CGM_075",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.5
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_101,CGM_067,CGM_075",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.833333333333334
+        }
+      ]
+    },
+    {
+      "realmId": "chiyandangu",
+      "name": "赤焰丹谷",
+      "reference": {
+        "realm": "foundation",
+        "period": 2,
+        "layer": 10,
+        "equipmentGrade": 2
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_014",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_102",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 11.083333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_015",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_037",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.333333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_039",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_050",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.666666666666666
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_051",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_067",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_075",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 11
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_085",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_087",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_116",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_065",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 13.458333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_015",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.833333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_018",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.958333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_117",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 13
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_102,CGM_037,CGM_015",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.666666666666666
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_015,CGM_050,CGM_015",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.375
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_039,CGM_085,CGM_015",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.458333333333334
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_014,CGM_067,CGM_015",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10
+        }
+      ]
+    },
+    {
+      "realmId": "moyingu",
+      "name": "魔音荒谷",
+      "reference": {
+        "realm": "jindan",
+        "period": 0,
+        "layer": 10,
+        "equipmentGrade": 3
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_023",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.916666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_108",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_020",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_040",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.916666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_042",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.083333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_054",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.083333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_068",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.083333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_077",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.166666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_078",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.083333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_088",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.916666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_090",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.083333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_104",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_118",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.083333333333333
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_022",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.666666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_078",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.333333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_069",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.333333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_105",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.666666666666666
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_077,CGM_077,CGM_077",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.666666666666666
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_108,CGM_068,CGM_077",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.625
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_040,CGM_042,CGM_077",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        }
+      ]
+    },
+    {
+      "realmId": "chenxingguze",
+      "name": "沉星古泽",
+      "reference": {
+        "realm": "jindan",
+        "period": 1,
+        "layer": 10,
+        "equipmentGrade": 3
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_055",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_107",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.666666666666666
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_020",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_023",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_040",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_041",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_054",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_056",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_068",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_070",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.416666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_077",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_088",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_090",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_104",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.333333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_108",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.333333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_118",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_021",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 13.666666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_024",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.541666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_026",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.041666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_056",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.708333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_089",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 14.291666666666666
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_041,CGM_041,CGM_070",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.083333333333334
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_070,CGM_077,CGM_070",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.666666666666666
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_055,CGM_068,CGM_070",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.708333333333333
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_107,CGM_040,CGM_070",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.916666666666667
+        }
+      ]
+    },
+    {
+      "realmId": "xuanmingshuangya",
+      "name": "玄冥霜崖",
+      "reference": {
+        "realm": "jindan",
+        "period": 2,
+        "layer": 10,
+        "equipmentGrade": 3
+      },
+      "minWinRate": 0.9166666666666666,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_025",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_106",
+          "runs": 12,
+          "wins": 11,
+          "draws": 0,
+          "winRate": 0.9166666666666666,
+          "meanRounds": 14.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_042",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_053",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 11.166666666666666
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_054",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_068",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_070",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.583333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_077",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.166666666666666
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_088",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_090",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_104",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.583333333333334
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_107",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.916666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_059",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 15.416666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_026",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 13.75
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_053",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 17.875
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_069",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.75
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_106,CGM_106,CGM_053",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 12.541666666666666
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_053,CGM_070,CGM_053",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.583333333333334
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_068,CGM_068,CGM_053",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.416666666666666
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_042,CGM_054,CGM_053",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 10.416666666666666
+        }
+      ]
+    },
+    {
+      "realmId": "tianqueyixu",
+      "name": "天阙遗墟",
+      "reference": {
+        "realm": "yuanying",
+        "period": 0,
+        "layer": 10,
+        "equipmentGrade": 4
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_092",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_112",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.166666666666666
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_028",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_030",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_032",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_044",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_059",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.583333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_071",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.5
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_079",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_109",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_111",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_091",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.416666666666667
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_032",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.625
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_044",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.416666666666667
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_111",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.625
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_028,CGM_071,CGM_112",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.208333333333333
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_112,CGM_059,CGM_112",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.875
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_030,CGM_032,CGM_112",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.041666666666667
+        }
+      ]
+    },
+    {
+      "realmId": "jieyuan",
+      "name": "界渊古阵",
+      "reference": {
+        "realm": "yuanying",
+        "period": 3,
+        "layer": 10,
+        "equipmentGrade": 4
+      },
+      "minWinRate": 1,
+      "entries": [
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_029",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_110",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_027",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_028",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_031",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 4.666666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_043",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.833333333333333
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_057",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.166666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_071",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.25
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_079",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.166666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_080",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_109",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.75
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_112",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.916666666666667
+        },
+        {
+          "kind": "ordinary",
+          "monsterId": "CGM_120",
+          "runs": 12,
+          "wins": 12,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 5.666666666666667
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_060",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.041666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_027",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.041666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_029",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.708333333333333
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_030",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.416666666666667
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_043",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 9.041666666666666
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_080",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 8.958333333333334
+        },
+        {
+          "kind": "boss",
+          "monsterId": "CGM_120",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.75
+        },
+        {
+          "kind": "group-healer",
+          "monsterId": "CGM_028,CGM_057,CGM_110",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.708333333333333
+        },
+        {
+          "kind": "group-guardian",
+          "monsterId": "CGM_110,CGM_027,CGM_110",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.208333333333333
+        },
+        {
+          "kind": "group-mind",
+          "monsterId": "CGM_029,CGM_031,CGM_110",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 6.833333333333333
+        },
+        {
+          "kind": "group-caster",
+          "monsterId": "CGM_109,CGM_109,CGM_110",
+          "runs": 24,
+          "wins": 24,
+          "draws": 0,
+          "winRate": 1,
+          "meanRounds": 7.041666666666667
+        }
+      ]
+    }
+  ]
+}

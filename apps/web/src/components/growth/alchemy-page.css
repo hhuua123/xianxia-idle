@@ -1,0 +1,104 @@
+.lobby-subview.alchemy-shell { width:100%; max-width:none; height:100dvh; margin:0; padding:0; overflow:hidden; border:0; }
+.alch-page { height:100%; display:flex; flex-direction:column; background:#f5f2eb; color:#232526; }
+.alch-top { min-height:60px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:4px 24px; border:1px solid #b5893870; background:url('/assets/alchemy/folio.png') center 40%/cover; flex-shrink:0; }
+.alch-top .game-back-button { justify-self:start; }
+.alch-top h1 { font:600 34px 'Songti SC',serif; margin:0; letter-spacing:.18em; }
+.alch-top>div { justify-self:end; display:flex; gap:18px; font-size:13px; align-items:center; }
+.alch-top>div>button { min-height:44px; color:#326951; }
+.alch-layout { flex:1; min-height:0; display:grid; grid-template-columns:minmax(245px,26fr) minmax(290px,42fr) minmax(330px,32fr); gap:0; padding:12px; background:linear-gradient(#403e3220,#403e3220),url('/assets/alchemy/chamber.png') center/cover; }
+.alch-folio { background:url('/assets/alchemy/folio.png') center/100% 100%; padding:24px 22px; min-width:0; border-radius:8px; }
+.alch-folio h2 { font:600 30px 'Songti SC',serif; text-align:center; margin:0 0 18px; letter-spacing:.12em; }
+.alch-library { display:flex; flex-direction:column; min-height:0; }
+.alch-categories,.alch-ranks { display:flex; gap:5px; margin-bottom:18px; }
+.alch-categories button,.alch-ranks button { flex:1; border:1px solid #a18b6266; min-height:40px; font:500 16px 'Songti SC',serif; background:#fff4; clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px); }
+.alch-categories button[aria-pressed=true],.alch-ranks button[aria-pressed=true] { background:#2e7564; color:#fff8df; border-color:#b58938; box-shadow:inset 0 0 0 3px #ffffff30; }
+.alch-recipe-list { overflow:auto; min-height:0; display:flex; flex-direction:column; gap:12px; }
+.alch-recipe-list>button { display:flex; align-items:center; gap:12px; min-height:100px; padding:14px 10px; border:1px solid #b3a38670; background:#fffcf555; text-align:left; flex-shrink:0; }
+.alch-recipe-list>button[aria-pressed=true] { border-left:4px solid #2e7d6b; background:linear-gradient(100deg,#d6dfc6a6,#eceddf30); }
+.alch-recipe-list img { width:65px; height:65px; object-fit:contain; }
+.alch-recipe-list .item-name { font:600 19px 'Songti SC',serif; }
+.alch-recipe-list small { display:block; margin-top:9px; font-size:13px; color:#6e705f; }
+.alch-legacy { display:flex; justify-content:space-between; border:1px solid #b3a38670; min-height:48px; margin-top:14px; padding:10px 16px; text-align:left; font:18px 'Songti SC',serif; }
+.alch-stage { position:relative; isolation:isolate; min-height:0; overflow:hidden; background:url('/assets/alchemy/chamber.png') center/100% 100%; }
+.alch-stage-heading { position:relative; z-index:2; text-align:center; padding:20px 15px; background:linear-gradient(#f7f2e6b0,transparent); }
+.alch-stage-heading h2 { font:600 clamp(25px,2.6vw,42px) 'Songti SC',serif; margin:0 0 12px; }
+.alch-stage-heading>span { padding:4px 22px; background:#ab9369aa; color:white; font:16px 'Songti SC',serif; clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%); }
+.alch-stage-heading p { margin-top:15px; font-size:15px; text-shadow:0 1px 5px #fff; }
+.alch-furnace-object { position:absolute; inset:25% 3% 12%; display:flex; align-items:flex-end; justify-content:center; }
+.alch-furnace-object>img { position:relative; z-index:1; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 10px 8px #3a2c2250); }
+.alch-furnace-caption { position:absolute; z-index:3; bottom:0; font-size:12px; color:#fbf3dd; background:#343d2dba; padding:3px 12px; border-radius:2px; }
+.alch-embers { position:absolute; bottom:2%; width:55%; height:18%; border-radius:50%; background:radial-gradient(ellipse,#ffc56ccc,#e88b3633 55%,transparent 70%); }
+.alch-furnace-object[data-active=true] .alch-embers { animation:alch-fire 1s ease-in-out infinite alternate; }
+.alch-smoke { position:absolute; top:-8%; left:45%; width:12%; height:35%; border-left:8px solid #c5e0d680; border-radius:50%; filter:blur(9px); transform:rotate(20deg); }
+.alch-stage-bottom { position:absolute; bottom:2.2%; left:0; right:0; text-align:center; z-index:2; }
+.alch-stage-bottom>span { background:#2e7d6b; color:#fff8df; border:1px solid #b58938; padding:5px 20px; font-family:'Songti SC',serif; }
+.alch-stage-bottom p { font:17px 'Songti SC',serif; margin:12px 0 0; text-shadow:0 1px 6px #fff; }
+.alch-prescription { display:flex; flex-direction:column; overflow:auto; }
+.alch-prescription h2 { margin-bottom:10px; }
+.alch-batch-label { text-align:center; margin:0 0 18px; font:16px 'Songti SC',serif; }
+.alch-material-heading { display:flex; justify-content:space-between; font-size:13px; padding:8px 0; border-bottom:1px solid #ac96695c; }
+.alch-materials>div { display:flex; align-items:center; gap:9px; min-height:76px; border-bottom:1px solid #ac966940; }
+.alch-materials img { width:46px; height:46px; object-fit:contain; flex-shrink:0; }
+.alch-materials>div>span { font:16px 'Songti SC',serif; }
+.alch-materials small { display:block; font:11px 'PingFang SC',sans-serif; color:#6f7164; margin-top:5px; }
+.alch-materials b { margin-left:auto; font-size:14px; white-space:nowrap; font-weight:500; }
+.alch-rent { display:flex; justify-content:space-between; padding-top:18px; gap:8px; font-size:14px; }
+.alch-rent b { font-weight:500; color:#8a652c; }
+.alch-prescription .alchemy-sources { justify-content:space-between; margin:0; font-size:12px; border-bottom:1px solid #ac966950; }
+.alch-craft-controls { margin-top:auto; padding-top:16px; text-align:center; }
+.alch-count { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; }
+.alch-count .alchemy-stepper { gap:0; border:1px solid #ae9975; border-radius:4px; }
+.alch-count .alchemy-stepper button { min-width:36px; min-height:40px; color:#245e50; background:transparent; font-size:23px; }
+.alch-count .alchemy-stepper output { min-width:40px; }
+.alch-max { border:1px solid #2e7d6b; padding:6px 10px; min-height:40px; color:#2e7d6b; }
+.alch-craft-controls>p { font-size:14px; margin:10px 0; }
+.alch-craft-controls>p b { color:#8a652c; font-size:18px; font-weight:500; }
+.alch-ignite { width:100%; min-height:62px; margin:6px 0 8px; background:url('/assets/ui/expedition_jade_button.png') center/100% 100% no-repeat; color:#fff8df; font:600 27px 'Songti SC',serif; letter-spacing:.14em; filter:drop-shadow(0 2px 2px #4b3c2530); }
+.alch-ignite:disabled { filter:grayscale(.6); opacity:.55; cursor:not-allowed; }
+.alch-craft-controls>small { display:block; font-size:12px; }
+.alch-mentor { color:#2e7d6b; text-decoration:underline; min-height:44px; }
+.alch-page .alchemy-notice { flex-shrink:0; margin:0; padding:8px 20px; font-size:13px; }
+.alch-legacy-content { grid-column:span 2; overflow:auto; }
+.alchemy-launch { display:flex; align-items:center; gap:22px; padding:20px; background:#2e7d6b08; }
+.alchemy-launch>img { width:110px; height:110px; object-fit:contain; }
+.alchemy-launch h3 { font:24px 'Songti SC',serif; }
+.alchemy-launch p { margin:8px 0 12px; }
+.alch-result { text-align:center; }
+.alch-result img { width:110px; height:110px; object-fit:contain; margin:auto; }
+.alch-result h3 { font:25px 'Songti SC',serif; margin:15px 0; }
+.alch-result strong { font-size:32px; color:#2e7d6b; }
+.alch-page button:focus-visible { outline:2px solid #2e7d6b; outline-offset:3px; }
+.dark .alch-page { color:#ede5d3; background:#192923; }
+.dark .alch-folio,.dark .alch-top { background-image:linear-gradient(#132822ed,#132822ed),url('/assets/alchemy/folio.png'); }
+.dark .alch-stage:after { content:''; position:absolute; inset:0; background:#10251b55; pointer-events:none; z-index:-0; }
+.dark .alch-stage-heading,.dark .alch-stage-bottom { z-index:3; color:#fff0d2; }
+.dark .alch-stage-heading { background:linear-gradient(#132822ba,transparent); }
+.dark .alch-stage-heading p,.dark .alch-stage-bottom p { text-shadow:0 1px 4px #142019; }
+.dark .alch-recipe-list button { background:#142a2166; }
+.dark .alch-recipe-list small,.dark .alch-materials small { color:#c3c5b4; }
+.dark .alch-top>div>button,.dark .alch-max,.dark .alch-mentor,.dark .alch-page .alchemy-sources button { color:#acd7bd; }
+@keyframes alch-fire { to { opacity:.6; transform:scale(.85); } }
+@media(min-width:1000px) and (max-height:760px) { .alch-folio { padding:18px; }.alch-folio h2{font-size:26px;margin-bottom:10px}.alch-materials>div{min-height:60px}.alch-batch-label{margin-bottom:8px}.alch-rent{padding-top:12px}.alch-craft-controls{padding-top:8px}.alch-craft-controls>p{margin:7px 0}.alch-ignite{min-height:54px}.alch-recipe-list>button{min-height:85px}.alch-top{min-height:54px} }
+@media(max-width:999px) { .lobby-subview.alchemy-shell{overflow:auto;height:100dvh}.alch-page{height:auto;min-height:100%;}.alch-top{grid-template-columns:1fr auto;padding:8px 12px;gap:5px}.alch-top h1{font-size:26px;grid-column:2;grid-row:1}.alch-top>div{grid-column:1/-1;justify-self:stretch;justify-content:space-between;gap:8px;font-size:12px}.alch-top>div>button{min-height:30px}.alch-layout{grid-template-columns:1fr;gap:10px;padding:10px}.alch-library{padding:18px;}.alch-library h2{font-size:22px;margin-bottom:10px}.alch-categories,.alch-ranks{margin-bottom:10px}.alch-recipe-list{flex-direction:row;max-height:120px}.alch-recipe-list>button{min-width:230px;min-height:80px;padding:8px}.alch-recipe-list img{width:48px;height:48px}.alch-recipe-list .item-name{font-size:17px}.alch-legacy{min-height:44px;margin-top:10px;font-size:16px}.alch-stage{height:390px;background-size:100% 100%;}.alch-furnace-object{inset:27% 12% 14%}.alch-stage-heading{padding:14px}.alch-stage-heading h2{font-size:27px}.alch-stage-heading p{font-size:13px;margin-top:12px}.alch-stage-bottom p{font-size:14px}.alch-prescription{padding:24px}.alch-materials>div{min-height:72px}.alch-count .alchemy-stepper button{min-width:44px;min-height:44px}.alch-max{min-height:44px}.alch-legacy-content{grid-column:auto}.alch-craft-controls{padding-bottom:env(safe-area-inset-bottom)} }
+@media(prefers-reduced-motion:reduce){.alch-embers{animation:none!important}}
+.lobby-shell .lobby-subview.alchemy-shell { inset:0; width:100%; height:100dvh; outline:none; box-shadow:none; }
+@media(max-width:999px) {
+ .alch-page .alch-layout { flex:none; min-height:auto; grid-auto-rows:auto; }
+ .alch-page .alch-library { height:auto; min-height:320px; }
+ .alch-page .alch-recipe-list { flex:none; height:94px; min-height:94px; }
+ .alch-page .alchemy-notice { flex-wrap:wrap; }
+}
+.dark .alch-count .alchemy-stepper button { color:#b6dfcd; }
+.dark .alch-count .alchemy-stepper button:disabled { color:#92a49b; opacity:.5; }
+.alch-furnace-caption { bottom:40px; display:flex; align-items:center; gap:12px; padding:0 12px; }
+.alch-furnace-caption button,.alch-stage-bottom>span>button { min-height:44px; padding:0 8px; border-left:1px solid #f4edce55; color:#fff5d2; font:14px 'PingFang SC',sans-serif; }
+.alch-stage-bottom>span { display:inline-flex; align-items:center; gap:12px; padding-block:0; }
+.alch-furnace-caption button:hover,.alch-stage-bottom>span>button:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; }
+.alch-furnace-caption button:disabled,.alch-stage-bottom>span>button:disabled { opacity:.45; }
+.alch-equipment-picker { width:min(520px,calc(100vw - 28px)); }
+.alch-equipment-picker section { padding:16px 0; border-bottom:1px solid #b5893838; }
+.alch-equipment-picker h3 { font:600 20px 'Songti SC',serif; margin:8px 0; }
+.alch-equipment-picker p { font-size:14px; line-height:1.8; }
+.alch-equipment-picker small { color:var(--text-secondary); }
+.alch-equipment-empty { text-align:center; padding:24px; background:#2e7d6b08; }
+.alch-equipment-empty strong { font:30px 'Songti SC',serif; color:var(--text-secondary); }

@@ -1,6 +1,6 @@
 import type { PlayerState } from '../types/player';
 import { SECT_IDS } from '../types/player';
-import { CYCLE_CONFIG, getWorldCycleStatus } from './cycleConfig';
+import { CYCLE_CONFIG, FAIR_ITEM_CATALOGUE, getWorldCycleStatus } from './cycleConfig';
 import { getGongfaSource } from './gongfaConfig';
 import { TRIAL_CONFIG } from './trialConfig';
 export function createInitialFairPurchases() {
@@ -10,6 +10,9 @@ export function createInitialTrials() {
   return {
     sectForbiddenFloor: 0,
     wendingMaxFloor: 0,
+    wendingDailyFloor: 0,
+    wendingDayKey: -1,
+    wendingSweepDay: -1,
     wendingLastRewardDay: -1,
     swordArenaClearedSects: [],
     dajinPortalReady: false,
@@ -30,7 +33,7 @@ export function validEventState(p: PlayerState) {
       typeof f.counts === 'object' &&
       !Array.isArray(f.counts) &&
       Object.entries(f.counts).every(([id, n]) => {
-        const def = CYCLE_CONFIG.fairItems.find((g) => (getGongfaSource(g.itemId)?.legacyItemId ?? g.itemId) === id);
+        const def = FAIR_ITEM_CATALOGUE.find((g) => (getGongfaSource(g.itemId)?.legacyItemId ?? g.itemId) === id);
         return !!def && int(n) && n <= def.limit;
       }) &&
       (f.cycleId !== -1 || !Object.keys(f.counts).length) &&
@@ -39,6 +42,9 @@ export function validEventState(p: PlayerState) {
       t.sectForbiddenFloor <= TRIAL_CONFIG.forbidden.floors.length &&
       int(t.wendingMaxFloor) &&
       t.wendingMaxFloor <= TRIAL_CONFIG.tower.floors.length &&
+      (t.wendingDayKey===undefined||int(t.wendingDayKey,-1)&&t.wendingDayKey<=p.stamina.lastResetDayKey) &&
+      (t.wendingDailyFloor===undefined||int(t.wendingDailyFloor)&&t.wendingDailyFloor<=t.wendingMaxFloor) &&
+      (t.wendingSweepDay===undefined||int(t.wendingSweepDay,-1)&&t.wendingSweepDay<=p.stamina.lastResetDayKey) &&
       int(t.wendingLastRewardDay, -1) &&
       t.wendingLastRewardDay <= p.stamina.lastResetDayKey &&
       Array.isArray(t.swordArenaClearedSects) &&

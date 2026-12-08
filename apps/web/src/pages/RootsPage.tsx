@@ -1,3 +1,4 @@
+import { ActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import { SPIRIT_ELEMENTS, type ElementId } from '@xianxia/shared';
 import { GameBackButton } from '../components/game';
@@ -119,7 +120,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
       <div className="lg-header-resource"><span>灵气</span> <strong>{number.format(player.spiritQi)}</strong> <span>/ {number.format(array.current.poolCapacity)}</span>
         {array.baseFull && <b className="lg-badge">{array.array ? '基础池已满' : '已满'}</b>}</div><span className="lg-brand">川国修仙录</span>
     </header>
-    <main className="lg-main" ref={main}>
+    <ActionNotice message={pending ? '' : feedbackText} announceInitial={false}/><main className="lg-main" ref={main}>
       <div className="lg-layout" data-view={visible}>
         <section className="lg-scene">
           <header><h2 tabIndex={-1} data-lg-focus>{visible==='overview'?'五行灵根':visible==='array'?'聚灵法阵':visible==='resonance'?'五行共鸣':outcome?.kind==='upgradeRoot'?resultTitle(outcome):''}</h2>
@@ -144,7 +145,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
             onCultivate={(id)=>{setSelected(id);changeView('overview',true,id);}}/>}
           {visible==='milestone' && isMilestone(outcome) && <MilestonePanel player={player} result={outcome}
             onBack={()=>changeView('overview',true,selected)} onInsight={()=>setTab('inventory')}/>}
-          {feedbackText && visible!=='milestone' && <div className="lg-feedback" role="status">{feedbackText}
+          {(pending || isMilestone(outcome)) && visible!=='milestone' && <div className="lg-feedback">{pending&&<p role="status">{feedbackText}</p>}
             {pending && !sync.busy && !sync.needsReauth && <button type="button" className="lg-link" onClick={()=>void syncClient.syncNow()}>重试同步</button>}
             {pending && sync.needsReauth && <button type="button" className="lg-link" onClick={()=>setTab('cultivate')}>返回大厅重新登录</button>}
             {isMilestone(outcome) && visible==='overview' && <button type="button" className="lg-link" onClick={()=>changeView('milestone')}>查看培养结果 ›</button>}

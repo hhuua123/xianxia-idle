@@ -1,6 +1,8 @@
 import { usePresentationElapsed } from '../../hooks/usePresentationElapsed';
 import { useState } from 'react';
-import { getSectDuty, SECT_CONFIG, type SectDutyId, type SectState } from '@xianxia/shared';
+import { getSectDuty, getCurrentSectDuties, SECT_CONFIG, type SectDutyId, type SectState } from '@xianxia/shared';
+import { useGameStore } from '../../stores/gameStore';
+import './sect-affairs.css';
 import type { SectCommand } from '../../stores/gameStore';
 import { GameNumber, ScrollModal, SealBadge, SealButton } from '../game';
 
@@ -79,24 +81,32 @@ export function SectDutyStrip({
 }
 
 export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
+  const player = useGameStore((s) => s.player);
+  const entries = getCurrentSectDuties(player);
   const duty = sect.activeDuty;
   const [selected, setSelected] = useState<SectDutyId>(
-    duty?.dutyId ?? SECT_CONFIG.duties.entries[0].id,
+    entries.find((d) => d.id === duty?.dutyId)?.id ?? entries[0]?.id ?? 'qi_basic',
   );
-  const switching = !!duty && selected !== duty.dutyId;
-  const def = getSectDuty(selected)!;
+  const activeSelected = entries.find((d) => d.id === selected) ?? entries[0];
+  const selectedId = activeSelected?.id ?? 'qi_basic';
+  const switching = !!duty && selectedId !== duty.dutyId;
+  const def = getSectDuty(selectedId)!;
   const pending = duty?.pendingAction;
   return (
     <div className="sect-duty-options">
-      <div className="sect-duty-choices" role="group" aria-label="选择宗门差事">
-        {SECT_CONFIG.duties.entries.map((entry) => (
+      <p className="sect-intro">本境界差事分基础与五行进阶两类。到达境界即可领基础差事，单系灵根达标可转任进阶差事。</p>
+      <div className="sect-duty-choices sect-duty-grid" role="group" aria-label="选择宗门差事">
+        {entries.map((entry) => (
           <SealButton
             key={entry.id}
-            variant={selected === entry.id ? 'jade' : 'ink'}
-            aria-pressed={selected === entry.id}
+            variant={selectedId === entry.id ? 'jade' : 'ink'}
+            aria-pressed={selectedId === entry.id}
+            data-locked={!entry.eligible}
             onClick={() => setSelected(entry.id)}
           >
-            {entry.name}
+            <strong>{entry.name}</strong>
+            <small>{entry.element ? `${({metal:'金',wood:'木',water:'水',fire:'火',earth:'土'})[entry.element]}灵根 ${entry.rootStage} 阶 · 进阶` : '达到境界即可上任 · 基础'}</small>
+            <small>每 {entry.roundSeconds/60} 分钟 +{entry.contribution} 贡献{!entry.eligible?' · 未达条件':''}</small>
           </SealButton>
         ))}
       </div>
@@ -107,7 +117,7 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
       {duty?.paused && (
         <p className="sect-notice" role="status">
           {duty.paused === 'offline_cap'
-            ? '本次离线已补算 8 小时，差事已暂停。'
+            ? '差事将在下次结算时恢复持续执役。'
             : '贡献已达记账上限，差事已暂停。'}
         </p>
       )}
@@ -121,23 +131,23 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
       )}
       <div className="sect-actions">
         {!duty && (
-          <SealButton onClick={() => run({ type: 'dutyStart', dutyId: selected })}>
+          <SealButton disabled={!activeSelected?.eligible} onClick={() => run({ type: 'dutyStart', dutyId: selectedId })}>
             开始差事
           </SealButton>
         )}
         {duty?.paused && (
-          <SealButton onClick={() => run({ type: 'dutyStart', dutyId: duty.dutyId })}>
+          <SealButton disabled={!entries.some((e) => e.id === duty.dutyId && e.eligible)} onClick={() => run({ type: 'dutyStart', dutyId: duty.dutyId })}>
             继续{getSectDuty(duty.dutyId)?.name}
           </SealButton>
         )}
         {switching && (
           <>
             <SealButton
-              disabled={!!duty.paused}
+              disabled={!!duty.paused || !activeSelected?.eligible}
               onClick={() =>
                 run({
                   type: 'dutyChange',
-                  change: { type: 'switch', nextDutyId: selected },
+                  change: { type: 'switch', nextDutyId: selectedId },
                   when: 'roundEnd',
                 })
               }
@@ -146,10 +156,11 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
             </SealButton>
             <SealButton
               variant="ink"
+              disabled={!activeSelected?.eligible}
               onClick={() =>
                 run({
                   type: 'dutyChange',
-                  change: { type: 'switch', nextDutyId: selected },
+                  change: { type: 'switch', nextDutyId: selectedId },
                   when: 'now',
                 })
               }
@@ -186,8 +197,7 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
         )}
       </div>
       <p className="sect-meta">
-        立即更换或停止只舍弃未结算的本轮进度。离线补算最多{' '}
-        {SECT_CONFIG.duties.offlineCapSeconds / 3600} 小时。
+        立即更换或停止只舍弃未结算的本轮进度。差事持续执役，离线时间与修为一同结算。
       </p>
     </div>
   );
@@ -233,11 +243,7 @@ export function SectDutyDialogs({
       ) : dialog === 'manage' ? (
         <SectDutyOptions sect={sect} run={run} />
       ) : null}
-      {notice && dialog === 'manage' && (
-        <p className="sect-notice" role="status">
-          {notice}
-        </p>
-      )}
+
     </ScrollModal>
   );
 }

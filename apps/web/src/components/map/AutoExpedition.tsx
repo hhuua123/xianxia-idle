@@ -1,0 +1,55 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { MAP_CONFIG, type ExploreDetail, type SyncResponse, type BattleResult } from '@xianxia/shared';
+import { useGameStore, settledLocalAction } from '../../stores/gameStore';
+import { syncClient } from '../../services/syncClient';
+import { BattleReportModal, SealButton } from '../game';
+
+export function AutoExpedition({ realmId }: { realmId: string }) {
+  const p = useGameStore(s => s.player), epoch = useGameStore(s => s.inventorySaveEpoch);
+  const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const [inFlight,setInFlight]=useState(false);
+  const [active, setActive] = useState(false), [count, setCount] = useState(0), [notice, setNotice] = useState('');
+  const [report, setReport] = useState<BattleResult | null>(null), [viewReport, setViewReport] = useState(false);
+  const running = useRef(false), stopped = useRef(true);
+  useEffect(() => { setActive(false); setReport(null); setCount(0); stopped.current = true; }, [realmId, epoch, sync.generation]);
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false, timer: ReturnType<typeof setTimeout> | undefined;
+    stopped.current = false;
+    async function step() {
+      if (cancelled || stopped.current || running.current) return;
+      const snapshot = syncClient.getSnapshot(), before = useGameStore.getState().player;
+      if (snapshot.pending || before.mapProgress.currentMapNodeId !== realmId || before.stamina.current + before.stamina.reserve < MAP_CONFIG.exploreCost) {
+        setActive(false); setNotice('精力不足或尚有待核对事务，自动历练已停止。'); return;
+      }
+      running.current = true;setInFlight(true);
+      let receipt: ExploreDetail | undefined;
+      const receive = (event: Event) => {
+        const response = (event as CustomEvent<SyncResponse>).detail;
+        const value = response.actionResults.find(r => !!r && typeof r === 'object' && 'kind' in r && r.kind === 'autoRun');
+        if (value && typeof value === 'object' && 'battles' in value && Array.isArray(value.battles)) receipt = value as ExploreDetail;
+      };
+      window.addEventListener('xianxia-sync-results', receive);
+      try {
+        const result = await settledLocalAction(useGameStore.getState().mapAction({ type: 'autoRun', realmId }));
+        if (result.pending) await syncClient.syncNow();
+        if (cancelled || snapshot.generation !== syncClient.getSnapshot().generation) return;
+        const detail = result.detail ?? receipt, battle = detail?.battles[0]?.report;
+        if (!detail || !battle) { setActive(false); setNotice(result.pending ? '结果尚未确认，自动历练已停止，请核对原请求。' : result.message); return; }
+        setReport(battle); setCount(n => n + 1); setNotice(detail.text);
+        if (battle.winner !== 'player') { setActive(false); stopped.current = true; return; }
+        if (!cancelled && !stopped.current) timer = setTimeout(() => void step(), 5000);
+      } catch { if (!cancelled) { setActive(false); setNotice('结果尚未确认，自动历练已停止。'); } }
+      finally { running.current = false;setInFlight(false); window.removeEventListener('xianxia-sync-results', receive); }
+    }
+    void step();
+    return () => { cancelled = true; stopped.current = true; if(timer)clearTimeout(timer); };
+  }, [active, realmId, epoch, sync.generation]);
+  return <section className="auto-expedition" aria-label="自动历练">
+    <SealButton variant={active ? 'ink' : 'jade'} disabled={!active && (inFlight || sync.pending > 0 || p.stamina.current + p.stamina.reserve < MAP_CONFIG.exploreCost)} onClick={() => { if (active) { stopped.current = true; setActive(false); } else { setViewReport(false); setActive(true); } }}>{active ? '停止自动历练' : '开启自动历练'}</SealButton>
+    <p>每场消耗 {MAP_CONFIG.exploreCost} 精力，不消耗扫荡令。每五秒自动迎战一次，失利或精力不足时停止。</p>
+    {(active || count > 0) && <p role="status">已历练 {count} 场 · {notice || '正在迎战…'}</p>}
+    {report && !active && <SealButton variant="ink" onClick={() => setViewReport(true)}>查看最近战报</SealButton>}
+    <BattleReportModal report={viewReport ? report : null} scene={{id:realmId,kind:'battle'}} title="自动历练战报" settlementNote="战斗已结算，回放不会重复发奖。" onClose={()=>setViewReport(false)} />
+  </section>;
+}

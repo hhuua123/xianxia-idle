@@ -16,27 +16,27 @@
       "goods": [
         {
           "itemId": "commerce_qi_weapon",
-          "price": 780
+          "price": 1200
         },
         {
           "itemId": "commerce_qi_armor",
-          "price": 720
+          "price": 1000
         },
         {
           "itemId": "commerce_qi_helm",
-          "price": 480
+          "price": 1000
         },
         {
           "itemId": "commerce_qi_ring",
-          "price": 520
+          "price": 1000
         },
         {
           "itemId": "commerce_qi_boots",
-          "price": 550
+          "price": 1000
         },
         {
           "itemId": "commerce_qi_necklace",
-          "price": 600
+          "price": 1000
         }
       ]
     },
@@ -44,12 +44,12 @@
       "id": "curio",
       "name": "奇物灵兽坊",
       "icon": "/assets/ui/market_tab_curio.png",
-      "intro": "木架间摆着旧舆图与须弥小件。等易宝会开张，这里还会另设限量专柜。",
+      "intro": "易宝会期间，商盟在此开设限量专柜。灵兽培养物资可前往灵兽苑选购。",
       "npc": {
         "name": "柳寄珍",
         "role": "奇物坊掌柜",
         "avatar": "/assets/npc/npc_mid_f6.webp",
-        "dialogue": "旧图未必都有去处，奇物也各有脾性。看明白再换，才不算白来。"
+        "dialogue": "易宝会开张时再来看看，若要培养灵兽，可先去灵兽苑走走。"
       },
       "shelf": "奇物与舆图",
       "goods": [

@@ -195,7 +195,11 @@ describe('灵兽 V2.1 事务', () => {
       expect(result.detail?.report?.winner).toBe('player');
       const [realmId, enemyId] = g.PET_CONFIG.patrolEnemyByRealm[realm].split('/');
       const source = g.getSecretRealmConfig(realmId)!.enemies.find(e => e.id === enemyId)!;
-      expect(result.detail!.report!.roster!.filter(u => u.side === 'enemy').every(u => u.monsterId === source.monsterId && u.name === source.name)).toBe(true);
+      const foes = result.detail!.report!.roster!.filter(u => u.side === 'enemy');
+      const pool = g.getSecretRealmConfig(realmId)!.enemies.filter(e => g.getMonster(e.monsterId!)!.category !== 'cultivator');
+      expect(foes.every(u => pool.some(e => u.monsterId === e.monsterId && u.name === e.name))).toBe(true);
+      expect(new Set(foes.map(u => u.monsterId)).size).toBe(foes.length);
+      expect(foes.every(u => u.maxHealth <= source.stats.health)).toBe(true);
       expect(result.nextState.stamina.current).toBe(p.stamina.current-1);
       expect(result.nextState.pets!.day.hunts).toBe(1);
     }
@@ -242,4 +246,14 @@ it('旧档满纳戒时补偿不能发放，迁入整笔拒绝并继续保有旧�
   expect(result.nextState).toBe(full);
   expect(g.getPetYard(full).legacyAccess?.mode).toBe('active');
   expect(g.createPlayerCombatUnit(full).companions).toHaveLength(1);
+});
+
+it('炼丹灵兽丹真实消耗20颗，旧丹按原购买力抵扣，突破不再叠扣灵气灵石',()=>{
+ let p=fund(starter(player('foundation',2)),{pet_feed_qi:12,pet_essence:30,pet_fragment:10,alchemy_foundation_pet:20});
+ p=commit(p,{type:'train',petId:1,quantity:12});p=commit(p,{type:'absorb',petId:1,quantity:64});
+ const command={type:'breakthrough' as const,petId:1,sacrifice:{type:'fragments' as const}};
+ const offer=g.queryPetOffer(p,command);expect(offer.plan.cost.items.alchemy_foundation_pet).toBe(20);expect(offer.plan.cost.qi).toBe(0);expect(offer.plan.cost.stones).toBe(0);
+ const locked=structuredClone(p);locked.inventory.find(i=>i.itemId==='alchemy_foundation_pet')!.locked=true;expect(act(locked,command).nextState).toBe(locked);
+ const before=structuredClone(p),r=act(p,command);expect(r.ok).toBe(true);expect(g.countUnlockedItem(r.nextState,'alchemy_foundation_pet')).toBe(0);expect(r.nextState.spiritQi).toBe(p.spiritQi);expect(r.nextState.resources.spiritStone).toBe(p.resources.spiritStone);expect(p).toEqual(before);
+ const mixed=fund(p,{pet_break_qi:1});const mixedPlan=g.queryPetOffer(mixed,command);expect(mixedPlan.plan.cost.items).toMatchObject({pet_break_qi:1,alchemy_foundation_pet:10});
 });

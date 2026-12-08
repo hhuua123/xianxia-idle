@@ -1,0 +1,657 @@
+{
+  "version": 1,
+  "giftThreshold": 5000,
+  "promotionCounts": [
+    0,
+    60,
+    120
+  ],
+  "promotionCategories": [
+    0,
+    2,
+    3
+  ],
+  "yieldWeights": [
+    10,
+    20,
+    40,
+    20,
+    10
+  ],
+  "recipes": [
+    {
+      "id": "foundation_breakthrough",
+      "itemId": "pojing_pill_2",
+      "name": "筑基破境丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "breakthrough",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "lingcao_2": 20,
+        "jingpo_2": 4
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_demon",
+      "itemId": "alchemy_foundation_demon",
+      "name": "筑基心魔丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "demon",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "lingcao_2": 40,
+        "jingpo_2": 8
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_pet",
+      "itemId": "alchemy_foundation_pet",
+      "name": "筑基灵兽破境丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "pet",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "yaodan_2": 2,
+        "yaorou_2": 20
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_health",
+      "itemId": "alchemy_foundation_health",
+      "name": "筑基养元丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "attribute",
+      "stat": "health",
+      "increment": 3,
+      "materials": {
+        "lingcao_2": 20,
+        "jingpo_2": 4
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_attack",
+      "itemId": "alchemy_foundation_attack",
+      "name": "筑基龙虎丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "attribute",
+      "stat": "attack",
+      "increment": 0.36,
+      "materials": {
+        "lingcao_2": 20,
+        "jingpo_2": 4
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_spirit",
+      "itemId": "alchemy_foundation_spirit",
+      "name": "筑基凝神丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "attribute",
+      "stat": "spirit",
+      "increment": 0.4,
+      "materials": {
+        "lingcao_2": 20,
+        "jingpo_2": 4
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_physicalResist",
+      "itemId": "alchemy_foundation_physicalresist",
+      "name": "筑基金身丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "attribute",
+      "stat": "physicalResist",
+      "increment": 0.06,
+      "materials": {
+        "lingcao_2": 20,
+        "jingpo_2": 4
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_magicResist",
+      "itemId": "alchemy_foundation_magicresist",
+      "name": "筑基御法丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "attribute",
+      "stat": "magicResist",
+      "increment": 0.06,
+      "materials": {
+        "lingcao_2": 20,
+        "jingpo_2": 4
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "foundation_speed",
+      "itemId": "alchemy_foundation_speed",
+      "name": "筑基轻身丹",
+      "realmId": "foundation",
+      "rank": 1,
+      "category": "attribute",
+      "stat": "speed",
+      "increment": 0.12,
+      "materials": {
+        "lingcao_2": 20,
+        "jingpo_2": 4
+      },
+      "herb": 800,
+      "rent": 100
+    },
+    {
+      "id": "jindan_breakthrough",
+      "itemId": "pojing_pill_3",
+      "name": "金丹破境丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "breakthrough",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "lingcao_3": 20,
+        "jingpo_3": 4
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_demon",
+      "itemId": "alchemy_jindan_demon",
+      "name": "金丹心魔丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "demon",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "lingcao_3": 40,
+        "jingpo_3": 8
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_pet",
+      "itemId": "alchemy_jindan_pet",
+      "name": "金丹灵兽破境丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "pet",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "yaodan_3": 2,
+        "yaorou_3": 20
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_health",
+      "itemId": "alchemy_jindan_health",
+      "name": "金丹养元丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "attribute",
+      "stat": "health",
+      "increment": 9,
+      "materials": {
+        "lingcao_3": 20,
+        "jingpo_3": 4
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_attack",
+      "itemId": "alchemy_jindan_attack",
+      "name": "金丹龙虎丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "attribute",
+      "stat": "attack",
+      "increment": 1.08,
+      "materials": {
+        "lingcao_3": 20,
+        "jingpo_3": 4
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_spirit",
+      "itemId": "alchemy_jindan_spirit",
+      "name": "金丹凝神丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "attribute",
+      "stat": "spirit",
+      "increment": 0.5,
+      "materials": {
+        "lingcao_3": 20,
+        "jingpo_3": 4
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_physicalResist",
+      "itemId": "alchemy_jindan_physicalresist",
+      "name": "金丹金身丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "attribute",
+      "stat": "physicalResist",
+      "increment": 0.07,
+      "materials": {
+        "lingcao_3": 20,
+        "jingpo_3": 4
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_magicResist",
+      "itemId": "alchemy_jindan_magicresist",
+      "name": "金丹御法丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "attribute",
+      "stat": "magicResist",
+      "increment": 0.07,
+      "materials": {
+        "lingcao_3": 20,
+        "jingpo_3": 4
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "jindan_speed",
+      "itemId": "alchemy_jindan_speed",
+      "name": "金丹轻身丹",
+      "realmId": "jindan",
+      "rank": 2,
+      "category": "attribute",
+      "stat": "speed",
+      "increment": 0.14,
+      "materials": {
+        "lingcao_3": 20,
+        "jingpo_3": 4
+      },
+      "herb": 1600,
+      "rent": 200
+    },
+    {
+      "id": "yuanying_breakthrough",
+      "itemId": "pojing_pill_4",
+      "name": "元婴破境丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "breakthrough",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "lingcao_4": 20,
+        "jingpo_4": 4
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_demon",
+      "itemId": "alchemy_yuanying_demon",
+      "name": "元婴心魔丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "demon",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "lingcao_4": 40,
+        "jingpo_4": 8
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_pet",
+      "itemId": "alchemy_yuanying_pet",
+      "name": "元婴灵兽破境丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "pet",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "yaodan_4": 2,
+        "yaorou_4": 20
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_health",
+      "itemId": "alchemy_yuanying_health",
+      "name": "元婴养元丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "attribute",
+      "stat": "health",
+      "increment": 45,
+      "materials": {
+        "lingcao_4": 20,
+        "jingpo_4": 4
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_attack",
+      "itemId": "alchemy_yuanying_attack",
+      "name": "元婴龙虎丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "attribute",
+      "stat": "attack",
+      "increment": 5.4,
+      "materials": {
+        "lingcao_4": 20,
+        "jingpo_4": 4
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_spirit",
+      "itemId": "alchemy_yuanying_spirit",
+      "name": "元婴凝神丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "attribute",
+      "stat": "spirit",
+      "increment": 0.65,
+      "materials": {
+        "lingcao_4": 20,
+        "jingpo_4": 4
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_physicalResist",
+      "itemId": "alchemy_yuanying_physicalresist",
+      "name": "元婴金身丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "attribute",
+      "stat": "physicalResist",
+      "increment": 0.08,
+      "materials": {
+        "lingcao_4": 20,
+        "jingpo_4": 4
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_magicResist",
+      "itemId": "alchemy_yuanying_magicresist",
+      "name": "元婴御法丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "attribute",
+      "stat": "magicResist",
+      "increment": 0.08,
+      "materials": {
+        "lingcao_4": 20,
+        "jingpo_4": 4
+      },
+      "herb": 6400,
+      "rent": 300
+    },
+    {
+      "id": "yuanying_speed",
+      "itemId": "alchemy_yuanying_speed",
+      "name": "元婴轻身丹",
+      "realmId": "yuanying",
+      "rank": 3,
+      "category": "attribute",
+      "stat": "speed",
+      "increment": 0.17,
+      "materials": {
+        "lingcao_4": 20,
+        "jingpo_4": 4
+      },
+      "herb": 6400,
+      "rent": 300
+    }
+  ],
+  "rulesVersion": 2,
+  "priceVersion": 2,
+  "attributeDailyLimit": 3,
+  "shop": [
+    {
+      "recipeId": "foundation_breakthrough",
+      "itemId": "pojing_pill_2",
+      "manualPrice": 1200,
+      "pillPrice": 130,
+      "dailyLimit": 3
+    },
+    {
+      "recipeId": "foundation_demon",
+      "itemId": "alchemy_foundation_demon",
+      "manualPrice": 1800,
+      "pillPrice": 200,
+      "dailyLimit": 2
+    },
+    {
+      "recipeId": "foundation_pet",
+      "itemId": "alchemy_foundation_pet",
+      "manualPrice": 800,
+      "pillPrice": 85,
+      "dailyLimit": 4
+    },
+    {
+      "recipeId": "foundation_health",
+      "itemId": "alchemy_foundation_health",
+      "manualPrice": 1200,
+      "pillPrice": 130,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "foundation_attack",
+      "itemId": "alchemy_foundation_attack",
+      "manualPrice": 1200,
+      "pillPrice": 130,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "foundation_spirit",
+      "itemId": "alchemy_foundation_spirit",
+      "manualPrice": 1200,
+      "pillPrice": 130,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "foundation_physicalResist",
+      "itemId": "alchemy_foundation_physicalresist",
+      "manualPrice": 1200,
+      "pillPrice": 130,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "foundation_magicResist",
+      "itemId": "alchemy_foundation_magicresist",
+      "manualPrice": 1200,
+      "pillPrice": 130,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "foundation_speed",
+      "itemId": "alchemy_foundation_speed",
+      "manualPrice": 1200,
+      "pillPrice": 130,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "jindan_breakthrough",
+      "itemId": "pojing_pill_3",
+      "manualPrice": 2400,
+      "pillPrice": 220,
+      "dailyLimit": 3
+    },
+    {
+      "recipeId": "jindan_demon",
+      "itemId": "alchemy_jindan_demon",
+      "manualPrice": 3600,
+      "pillPrice": 330,
+      "dailyLimit": 2
+    },
+    {
+      "recipeId": "jindan_pet",
+      "itemId": "alchemy_jindan_pet",
+      "manualPrice": 1600,
+      "pillPrice": 155,
+      "dailyLimit": 4
+    },
+    {
+      "recipeId": "jindan_health",
+      "itemId": "alchemy_jindan_health",
+      "manualPrice": 2400,
+      "pillPrice": 220,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "jindan_attack",
+      "itemId": "alchemy_jindan_attack",
+      "manualPrice": 2400,
+      "pillPrice": 220,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "jindan_spirit",
+      "itemId": "alchemy_jindan_spirit",
+      "manualPrice": 2400,
+      "pillPrice": 220,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "jindan_physicalResist",
+      "itemId": "alchemy_jindan_physicalresist",
+      "manualPrice": 2400,
+      "pillPrice": 220,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "jindan_magicResist",
+      "itemId": "alchemy_jindan_magicresist",
+      "manualPrice": 2400,
+      "pillPrice": 220,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "jindan_speed",
+      "itemId": "alchemy_jindan_speed",
+      "manualPrice": 2400,
+      "pillPrice": 220,
+      "dailyLimit": 1
+    },
+    {
+      "recipeId": "yuanying_breakthrough",
+      "itemId": "pojing_pill_4",
+      "manualPrice": 6000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_demon",
+      "itemId": "alchemy_yuanying_demon",
+      "manualPrice": 8000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_pet",
+      "itemId": "alchemy_yuanying_pet",
+      "manualPrice": 4800,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_health",
+      "itemId": "alchemy_yuanying_health",
+      "manualPrice": 6000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_attack",
+      "itemId": "alchemy_yuanying_attack",
+      "manualPrice": 6000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_spirit",
+      "itemId": "alchemy_yuanying_spirit",
+      "manualPrice": 6000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_physicalResist",
+      "itemId": "alchemy_yuanying_physicalresist",
+      "manualPrice": 6000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_magicResist",
+      "itemId": "alchemy_yuanying_magicresist",
+      "manualPrice": 6000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
+      "recipeId": "yuanying_speed",
+      "itemId": "alchemy_yuanying_speed",
+      "manualPrice": 6000,
+      "pillPrice": null,
+      "dailyLimit": 0
+    }
+  ],
+  "pillOnlyShop": [
+    {
+      "itemId": "pojing_pill_1",
+      "realmId": "qi",
+      "price": 80,
+      "dailyLimit": 6
+    }
+  ]
+}

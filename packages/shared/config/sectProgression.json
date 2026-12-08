@@ -1,0 +1,831 @@
+{
+  "version": 2,
+  "realms": [
+    "qi",
+    "foundation",
+    "jindan",
+    "yuanying"
+  ],
+  "duties": [
+    {
+      "id": "qi_basic",
+      "name": "巡山护阵",
+      "realmId": "qi",
+      "element": null,
+      "rootStage": 0,
+      "roundSeconds": 600,
+      "contribution": 12,
+      "description": "料理本境界的山门事务，轮次结算贡献。"
+    },
+    {
+      "id": "qi_metal",
+      "name": "庚金试锋",
+      "realmId": "qi",
+      "element": "metal",
+      "rootStage": 6,
+      "roundSeconds": 600,
+      "contribution": 18,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "qi_wood",
+      "name": "青木养圃",
+      "realmId": "qi",
+      "element": "wood",
+      "rootStage": 6,
+      "roundSeconds": 600,
+      "contribution": 18,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "qi_water",
+      "name": "灵泉净潭",
+      "realmId": "qi",
+      "element": "water",
+      "rootStage": 6,
+      "roundSeconds": 600,
+      "contribution": 18,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "qi_fire",
+      "name": "丹火执薪",
+      "realmId": "qi",
+      "element": "fire",
+      "rootStage": 6,
+      "roundSeconds": 600,
+      "contribution": 18,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "qi_earth",
+      "name": "厚土固基",
+      "realmId": "qi",
+      "element": "earth",
+      "rootStage": 6,
+      "roundSeconds": 600,
+      "contribution": 18,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "foundation_basic",
+      "name": "云台巡检",
+      "realmId": "foundation",
+      "element": null,
+      "rootStage": 0,
+      "roundSeconds": 600,
+      "contribution": 18,
+      "description": "料理本境界的山门事务，轮次结算贡献。"
+    },
+    {
+      "id": "foundation_metal",
+      "name": "剑罡淬锋",
+      "realmId": "foundation",
+      "element": "metal",
+      "rootStage": 16,
+      "roundSeconds": 600,
+      "contribution": 27,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "foundation_wood",
+      "name": "灵木培元",
+      "realmId": "foundation",
+      "element": "wood",
+      "rootStage": 16,
+      "roundSeconds": 600,
+      "contribution": 27,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "foundation_water",
+      "name": "寒泉护脉",
+      "realmId": "foundation",
+      "element": "water",
+      "rootStage": 16,
+      "roundSeconds": 600,
+      "contribution": 27,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "foundation_fire",
+      "name": "地火司炉",
+      "realmId": "foundation",
+      "element": "fire",
+      "rootStage": 16,
+      "roundSeconds": 600,
+      "contribution": 27,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "foundation_earth",
+      "name": "玄岩镇阵",
+      "realmId": "foundation",
+      "element": "earth",
+      "rootStage": 16,
+      "roundSeconds": 600,
+      "contribution": 27,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "jindan_basic",
+      "name": "金台护宗",
+      "realmId": "jindan",
+      "element": null,
+      "rootStage": 0,
+      "roundSeconds": 600,
+      "contribution": 24,
+      "description": "料理本境界的山门事务，轮次结算贡献。"
+    },
+    {
+      "id": "jindan_metal",
+      "name": "金罡镇锋",
+      "realmId": "jindan",
+      "element": "metal",
+      "rootStage": 26,
+      "roundSeconds": 600,
+      "contribution": 36,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "jindan_wood",
+      "name": "青华养脉",
+      "realmId": "jindan",
+      "element": "wood",
+      "rootStage": 26,
+      "roundSeconds": 600,
+      "contribution": 36,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "jindan_water",
+      "name": "玄水涤尘",
+      "realmId": "jindan",
+      "element": "water",
+      "rootStage": 26,
+      "roundSeconds": 600,
+      "contribution": 36,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "jindan_fire",
+      "name": "离火监炉",
+      "realmId": "jindan",
+      "element": "fire",
+      "rootStage": 26,
+      "roundSeconds": 600,
+      "contribution": 36,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "jindan_earth",
+      "name": "地脉镇岳",
+      "realmId": "jindan",
+      "element": "earth",
+      "rootStage": 26,
+      "roundSeconds": 600,
+      "contribution": 36,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "yuanying_basic",
+      "name": "太清守阙",
+      "realmId": "yuanying",
+      "element": null,
+      "rootStage": 0,
+      "roundSeconds": 600,
+      "contribution": 30,
+      "description": "料理本境界的山门事务，轮次结算贡献。"
+    },
+    {
+      "id": "yuanying_metal",
+      "name": "太白御锋",
+      "realmId": "yuanying",
+      "element": "metal",
+      "rootStage": 36,
+      "roundSeconds": 600,
+      "contribution": 45,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "yuanying_wood",
+      "name": "长生护林",
+      "realmId": "yuanying",
+      "element": "wood",
+      "rootStage": 36,
+      "roundSeconds": 600,
+      "contribution": 45,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "yuanying_water",
+      "name": "沧海观澜",
+      "realmId": "yuanying",
+      "element": "water",
+      "rootStage": 36,
+      "roundSeconds": 600,
+      "contribution": 45,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "yuanying_fire",
+      "name": "真火炼霞",
+      "realmId": "yuanying",
+      "element": "fire",
+      "rootStage": 36,
+      "roundSeconds": 600,
+      "contribution": 45,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    },
+    {
+      "id": "yuanying_earth",
+      "name": "坤元镇界",
+      "realmId": "yuanying",
+      "element": "earth",
+      "rootStage": 36,
+      "roundSeconds": 600,
+      "contribution": 45,
+      "description": "以对应五行灵根主持专门事务，每轮贡献提高五成。"
+    }
+  ],
+  "bounties": [
+    {
+      "id": "qi_pill",
+      "name": "丹堂济急·练气",
+      "realmId": "qi",
+      "description": "交付练气品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "pojing_pill_1",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 60,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "qi_herb",
+      "name": "灵药备供·练气",
+      "realmId": "qi",
+      "description": "交付练气品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "lingcao_1",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 30,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "qi_soul",
+      "name": "阵枢凝魄·练气",
+      "realmId": "qi",
+      "description": "交付练气品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "jingpo_1",
+          "quantity": 8
+        }
+      ],
+      "contributionReward": 20,
+      "spiritStoneReward": 40,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "qi_bone",
+      "name": "炼器征骨·练气",
+      "realmId": "qi",
+      "description": "交付练气品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaogu_1",
+          "quantity": 12
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 120,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "qi_core",
+      "name": "护山征丹·练气",
+      "realmId": "qi",
+      "description": "交付练气品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaodan_1",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 50,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "qi_meat",
+      "name": "兽苑备粮·练气",
+      "realmId": "qi",
+      "description": "交付练气品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaorou_1",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 0,
+      "itemRewards": [
+        {
+          "itemId": "pet_coupon",
+          "quantity": 2
+        }
+      ],
+      "dailyLimit": 1
+    },
+    {
+      "id": "foundation_pill",
+      "name": "丹堂济急·筑基",
+      "realmId": "foundation",
+      "description": "交付筑基品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "pojing_pill_2",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 150,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "foundation_herb",
+      "name": "灵药备供·筑基",
+      "realmId": "foundation",
+      "description": "交付筑基品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "lingcao_2",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 60,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "foundation_soul",
+      "name": "阵枢凝魄·筑基",
+      "realmId": "foundation",
+      "description": "交付筑基品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "jingpo_2",
+          "quantity": 8
+        }
+      ],
+      "contributionReward": 40,
+      "spiritStoneReward": 80,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "foundation_bone",
+      "name": "炼器征骨·筑基",
+      "realmId": "foundation",
+      "description": "交付筑基品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 12
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 240,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "foundation_core",
+      "name": "护山征丹·筑基",
+      "realmId": "foundation",
+      "description": "交付筑基品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaodan_2",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 100,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "foundation_meat",
+      "name": "兽苑备粮·筑基",
+      "realmId": "foundation",
+      "description": "交付筑基品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaorou_2",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 0,
+      "itemRewards": [
+        {
+          "itemId": "pet_coupon",
+          "quantity": 4
+        }
+      ],
+      "dailyLimit": 1
+    },
+    {
+      "id": "jindan_pill",
+      "name": "丹堂济急·金丹",
+      "realmId": "jindan",
+      "description": "交付金丹品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "pojing_pill_3",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 300,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "jindan_herb",
+      "name": "灵药备供·金丹",
+      "realmId": "jindan",
+      "description": "交付金丹品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "lingcao_3",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 100,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "jindan_soul",
+      "name": "阵枢凝魄·金丹",
+      "realmId": "jindan",
+      "description": "交付金丹品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "jingpo_3",
+          "quantity": 8
+        }
+      ],
+      "contributionReward": 70,
+      "spiritStoneReward": 140,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "jindan_bone",
+      "name": "炼器征骨·金丹",
+      "realmId": "jindan",
+      "description": "交付金丹品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 12
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 420,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "jindan_core",
+      "name": "护山征丹·金丹",
+      "realmId": "jindan",
+      "description": "交付金丹品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaodan_3",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 160,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "jindan_meat",
+      "name": "兽苑备粮·金丹",
+      "realmId": "jindan",
+      "description": "交付金丹品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaorou_3",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 0,
+      "itemRewards": [
+        {
+          "itemId": "pet_coupon",
+          "quantity": 6
+        }
+      ],
+      "dailyLimit": 1
+    },
+    {
+      "id": "jindan_retreat",
+      "name": "入定机缘·金丹",
+      "realmId": "jindan",
+      "description": "交付金丹品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "pojing_pill_3",
+          "quantity": 1
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 0,
+      "itemRewards": [
+        {
+          "itemId": "retreat_1h",
+          "quantity": 1
+        }
+      ],
+      "dailyLimit": 1
+    },
+    {
+      "id": "yuanying_pill",
+      "name": "丹堂济急·元婴",
+      "realmId": "yuanying",
+      "description": "交付元婴品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "pojing_pill_4",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 600,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "yuanying_herb",
+      "name": "灵药备供·元婴",
+      "realmId": "yuanying",
+      "description": "交付元婴品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "lingcao_4",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 160,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "yuanying_soul",
+      "name": "阵枢凝魄·元婴",
+      "realmId": "yuanying",
+      "description": "交付元婴品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "jingpo_4",
+          "quantity": 8
+        }
+      ],
+      "contributionReward": 110,
+      "spiritStoneReward": 220,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "yuanying_bone",
+      "name": "炼器征骨·元婴",
+      "realmId": "yuanying",
+      "description": "交付元婴品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 12
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 660,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "yuanying_core",
+      "name": "护山征丹·元婴",
+      "realmId": "yuanying",
+      "description": "交付元婴品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaodan_4",
+          "quantity": 3
+        }
+      ],
+      "contributionReward": 240,
+      "spiritStoneReward": 0,
+      "itemRewards": [],
+      "dailyLimit": 1
+    },
+    {
+      "id": "yuanying_meat",
+      "name": "兽苑备粮·元婴",
+      "realmId": "yuanying",
+      "description": "交付元婴品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "yaorou_4",
+          "quantity": 20
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 0,
+      "itemRewards": [
+        {
+          "itemId": "pet_coupon",
+          "quantity": 8
+        }
+      ],
+      "dailyLimit": 1
+    },
+    {
+      "id": "yuanying_retreat",
+      "name": "入定机缘·元婴",
+      "realmId": "yuanying",
+      "description": "交付元婴品阶物资，支援师门日常所需。",
+      "costItems": [
+        {
+          "itemId": "pojing_pill_4",
+          "quantity": 1
+        }
+      ],
+      "contributionReward": 0,
+      "spiritStoneReward": 0,
+      "itemRewards": [
+        {
+          "itemId": "retreat_2h",
+          "quantity": 1
+        }
+      ],
+      "dailyLimit": 1
+    }
+  ],
+  "market": [
+    {
+      "itemId": "commerce_qi_weapon",
+      "spiritStonePrice": 1200,
+      "contributionPrice": 0,
+      "minRank": 0,
+      "currency": "spiritStone",
+      "membersOnly": false
+    },
+    {
+      "itemId": "commerce_qi_armor",
+      "spiritStonePrice": 1000,
+      "contributionPrice": 0,
+      "minRank": 0,
+      "currency": "spiritStone",
+      "membersOnly": false
+    },
+    {
+      "itemId": "commerce_qi_helm",
+      "spiritStonePrice": 1000,
+      "contributionPrice": 0,
+      "minRank": 0,
+      "currency": "spiritStone",
+      "membersOnly": false
+    },
+    {
+      "itemId": "commerce_qi_ring",
+      "spiritStonePrice": 1000,
+      "contributionPrice": 0,
+      "minRank": 0,
+      "currency": "spiritStone",
+      "membersOnly": false
+    },
+    {
+      "itemId": "commerce_qi_boots",
+      "spiritStonePrice": 1000,
+      "contributionPrice": 0,
+      "minRank": 0,
+      "currency": "spiritStone",
+      "membersOnly": false
+    },
+    {
+      "itemId": "commerce_qi_necklace",
+      "spiritStonePrice": 1000,
+      "contributionPrice": 0,
+      "minRank": 0,
+      "currency": "spiritStone",
+      "membersOnly": false
+    },
+    {
+      "itemId": "commerce_foundation_weapon",
+      "spiritStonePrice": 0,
+      "contributionPrice": 600,
+      "minRank": 0,
+      "currency": "contribution",
+      "membersOnly": true
+    },
+    {
+      "itemId": "commerce_foundation_armor",
+      "spiritStonePrice": 0,
+      "contributionPrice": 500,
+      "minRank": 0,
+      "currency": "contribution",
+      "membersOnly": true
+    },
+    {
+      "itemId": "commerce_foundation_helm",
+      "spiritStonePrice": 0,
+      "contributionPrice": 500,
+      "minRank": 0,
+      "currency": "contribution",
+      "membersOnly": true
+    },
+    {
+      "itemId": "commerce_foundation_ring",
+      "spiritStonePrice": 0,
+      "contributionPrice": 500,
+      "minRank": 0,
+      "currency": "contribution",
+      "membersOnly": true
+    },
+    {
+      "itemId": "commerce_foundation_boots",
+      "spiritStonePrice": 0,
+      "contributionPrice": 500,
+      "minRank": 0,
+      "currency": "contribution",
+      "membersOnly": true
+    },
+    {
+      "itemId": "commerce_foundation_necklace",
+      "spiritStonePrice": 0,
+      "contributionPrice": 500,
+      "minRank": 0,
+      "currency": "contribution",
+      "membersOnly": true
+    }
+  ],
+  "retreat": {
+    "dailySeconds": {
+      "qi": 5400,
+      "foundation": 5400,
+      "jindan": 7200,
+      "yuanying": 9000
+    },
+    "roomNames": {
+      "qi": "基础闭关",
+      "foundation": "基础闭关",
+      "jindan": "中级闭关",
+      "yuanying": "深度闭关"
+    },
+    "tokens": {
+      "retreat_1h": 3600,
+      "retreat_2h": 7200
+    }
+  },
+  "tools": [
+    {
+      "itemId": "qingyang_furnace",
+      "profession": "alchemy",
+      "realmId": "foundation",
+      "price": 2400,
+      "discountPercent": 20
+    },
+    {
+      "itemId": "xuanhuo_cauldron",
+      "profession": "forging",
+      "realmId": "foundation",
+      "price": 3200,
+      "discountPercent": 10
+    }
+  ]
+}

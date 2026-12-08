@@ -1,3 +1,4 @@
+import { useActionNotice } from './game/ActionNotice';
 import { InfoPopover } from './game/InfoPopover';
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 import { formatGameNumber } from '../utils/formatNumber';
@@ -47,6 +48,7 @@ export const LOBBY_ENTRIES: {
   { id: 'inventory', name: '内视', icon: 'icons/quick_neishi.png' },
   { id: 'roots', name: '灵根', icon: 'icons/quick_root.png' },
   { id: 'beasts', name: '灵兽', icon: 'icons/quick_beast.png' },
+  { id: 'bestiary', name: '图鉴', icon: 'icons/quick_bestiary.png' },
   { id: 'friends', name: '道友', icon: '', comingSoon: true },
 ];
 /**
@@ -196,7 +198,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
     equip = useGameStore((s) => s.equipPlayerTitle),
     dark = useGameStore((s) => s.isDark);
   const [titlesOpen, setTitlesOpen] = useState(false),
-    [notice, setNotice] = useState('');
+    [notice, setNotice] = useActionNotice('');
   const sect = player.sect.currentSectId && getSectConfig(player.sect.currentSectId),
     cap = player.lifespan.base + player.lifespan.bonusYears;
   const cultivation = getCultivationProgress(player);
@@ -338,7 +340,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
 
       <ScrollModal open={titlesOpen} title="仙途称号" onClose={() => setTitlesOpen(false)}>
         <p className="sect-intro">称号记载仙途见证，主动与被动效果待后续开启。</p>
-        {notice && <p role="status">{notice}</p>}
+
         <ul className="space-y-3">
           {TITLES.filter((t) => player.unlockedTitleIds.includes(t.id)).map((t) => (
             <li className="title-option" key={t.id}>

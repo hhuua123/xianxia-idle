@@ -1,3 +1,4 @@
+import { ActionNotice } from '../components/game/ActionNotice';
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import {
   countUnlockedItem, getPetYard, getSpiritArrayLevel, queryPetOffer, resourceUnits,
@@ -90,7 +91,7 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const afterReceipt = useCallback((receipt: PetReceipt) => {
     const name = COMMAND_LABEL[receipt.command as PetCommand['type']] ?? '灵兽事务';
     const count = receipt.count > 1 ? ` ×${receipt.count}` : '';
-    floatText(`${name}${count}${receipt.stopReason ? ' · 已停止' : ' · 已结算'}`, 'jade');
+
     if (receipt.report) {
       const now = useGameStore.getState().player;
       const tier = (now.pets?.day.rewardRealm ?? now.realm.realmId) as keyof typeof PET_CONFIG.patrolEnemyByRealm;
@@ -142,6 +143,10 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     } else setView('sources');
   };
   const openSources = (anchor: SourceAnchor) => { pendingAnchor.current = anchor; setView('sources'); };
+  const actionMessage = useMemo(() => state.phase==='failed'
+    ? `${COMMAND_LABEL[state.command] ?? '操作'}未结算：${message}${state.stale ? '' : '。本次未扣除资源，选择已保留。'}`
+    : state.phase==='done' ? <>{COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '操作'}{state.adopted ? '已核对确认' : '成功'}{state.receipt.count>1&&` ×${state.receipt.count}`}{state.receipt.stopReason&&`（停止：${petReason(state.receipt.stopReason)}）`}<ReceiptCost cost={state.receipt.cost}/>{Object.keys(state.receipt.grant).length>0&&<> · 获得 <GrantList grant={state.receipt.grant}/></>}</> : '', [state, message]);
+
 
   const claimable = yard.pendingMilestones.length + (yard.pendingHuntWins > 0 ? 1 : 0)
     + (['king', 'emperor'] as const).filter((k) => yard.rewardEligible[k] && !yard.claims.includes(k)).length
@@ -194,7 +199,7 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         </nav>
       </header>
 
-      <div className="pet-status-line" role="status" aria-live="polite">
+      <ActionNotice message={actionMessage} eventKey={state.phase==='done'?state.receipt:state}/><div className="pet-status-line" role="status" aria-live="polite">
         {state.phase === 'pending' && (
           <div className="pet-banner" data-tone="pending" data-state="pending">
             <p>
@@ -232,21 +237,6 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               {checking ? '核对中…' : '同步核对'}
             </button>
           </div>
-        )}
-        {state.phase === 'failed' && (
-          <p className="pet-banner" data-tone={state.stale ? 'stale' : 'error'} data-state="failed">
-            {COMMAND_LABEL[state.command] ?? '操作'}未结算：{message}{state.stale ? '' : '。本次未扣除资源，选择已保留。'}
-            <button type="button" className="pet-link" onClick={dismiss}>知道了</button>
-          </p>
-        )}
-        {state.phase === 'done' && (
-          <p className="pet-banner" data-tone="ok" data-state="done">
-            {COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '操作'}{state.adopted ? '已核对确认' : '成功'}
-            {state.receipt.count > 1 && ` ×${state.receipt.count}`}
-            {state.receipt.stopReason && `（停止：${petReason(state.receipt.stopReason)}）`}
-            <ReceiptCost cost={state.receipt.cost} />
-            {Object.keys(state.receipt.grant).length > 0 && <> · 获得 <GrantList grant={state.receipt.grant} /></>}
-          </p>
         )}
         {yard.pendingStarter && pendingOffer && (
           <p className="pet-banner" data-tone="stale">
@@ -311,7 +301,7 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <PetConfirm open title={confirm.kind === 'breakthrough' ? '血脉突破' : confirm.kind === 'refine' ? '定向淬炼' : '激活潜能'}
           offer={confirm.offer} player={player} busy={busy} onClose={() => setConfirm(null)} onConfirm={runConfirm}
           confirmLabel={confirm.kind === 'breakthrough' ? '确认突破' : confirm.kind === 'refine' ? '确认淬炼' : '确认激活'}>
-          {state.phase === 'failed' && <p className="pet-error">{message}</p>}
+
           {confirm.kind === 'breakthrough' && confirm.sacrifice && (
             <BreakthroughConfirmBody entry={entry} offer={confirm.offer} sacrifice={confirm.sacrifice}
               sacrificeEntry={confirm.sacrifice.type === 'pet' ? yard.owned.find((o) => o.pet.petId === (confirm.sacrifice as { petId: number }).petId) : undefined} />

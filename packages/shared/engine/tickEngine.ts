@@ -14,7 +14,7 @@ import { getOriginCultivationMultiplier } from './stats';
 import { advanceEncounters } from './encounter';
 import { DECAY, INJURY, TIME, getLegacyRealmConfig } from './config';
 import { settleCaveProduction } from './cave';
-import { settleSectDutyTick } from './sectDuty';
+import { settleSectDutyTick, settleSectDutyTime } from './sectDuty';
 import { expPerLayerMicro, CULTIVATION_MICROS_PER_POINT } from './precision';
 import { getSpiritArrayLevel } from './spiritRoot';
 import { clonePlayerState } from './state';
@@ -387,7 +387,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const progress = getCultivationProgress(next);
   const closedYears = elapsedMs / (1000 * TIME.realSecondsPerGameYear);
   return {
-    nextState: normalizePets(settleDuty ? settleSectDutyTick(next, economySeconds) : next, false),
+    nextState: normalizePets(settleDuty ? settleSectDutyTime(next, elapsedMs) : next, false),
     summary: {
       appliedSeconds: elapsedMs / 1000, newEncounterCount: encounters.added,
       lifespanConsumedYears: closedYears, lifespanRemainingYears: Math.max(0, capAge - next.age),
@@ -483,7 +483,7 @@ export function settleQiEconomyCutover(
   result.summary.legacyCultivationElapsedMs = first.summary.legacyCultivationElapsedMs;
   result.summary.cultivationElapsedMs = (first.summary.cultivationElapsedMs ?? 0) + (second.summary.cultivationElapsedMs ?? 0);
   result.summary.qiCutover = true;
-  result.nextState = settleSectDutyTick(result.nextState, result.summary.nonCultivationElapsedMs! / 1000);
+  result.nextState = settleSectDutyTime(result.nextState, Math.round(result.summary.appliedSeconds * 1000));
   return result;
 }
 
@@ -491,7 +491,7 @@ export function settleCultivationRulesCutover(
   state: PlayerState, elapsedMs: number, prefixMs: number, effectiveAt: number,
 ): TickResult {
   const result = settleV3RulesWindow(state, elapsedMs, elapsedMs, { prefixMs, effectiveAt });
-  result.nextState = settleSectDutyTick(result.nextState, result.summary.nonCultivationElapsedMs! / 1000);
+  result.nextState = settleSectDutyTime(result.nextState, Math.round(result.summary.appliedSeconds * 1000));
   return result;
 }
 
@@ -521,8 +521,8 @@ export function settleCultivationCutover(
   const current = settleV3RulesWindow(migrated, suffix, newEligibleMs, rulesCutover && {
     ...rulesCutover, prefixMs: Math.max(0, rulesCutover.prefixMs - legacyPrefixMs),
   });
-  if (settleDuty) current.nextState = settleSectDutyTick(current.nextState,
-    oldSeconds + current.summary.nonCultivationElapsedMs! / 1000);
+  if (settleDuty) current.nextState = settleSectDutyTime(current.nextState,
+    oldSeconds * 1000 + suffix);
   current.summary.layersAdvanced += openingLayers;
   current.summary.cultivationSpentMicro = (BigInt(current.summary.cultivationSpentMicro!) + openingSpend).toString();
   const legacyAppliedMs = oldSeconds * 1000 + oldTailMs;
@@ -609,7 +609,7 @@ export function settleQiV2Cutover(
   const second = applyV3Time(migrated,elapsedMs-prefixMs,Math.min(elapsedMs-prefixMs,budget-covered),false,seed);
   const result = combineV3Time(first,second,elapsedMs);
   const dutyTime = historical?.qi && !state.qiEconomyRulesVersion
-    ? second.summary.nonCultivationElapsedMs! : result.summary.nonCultivationElapsedMs!;
-  result.nextState = settleSectDutyTick(result.nextState,dutyTime/1000);
+    ? Math.round(second.summary.appliedSeconds * 1000) : Math.round(result.summary.appliedSeconds * 1000);
+  result.nextState = settleSectDutyTime(result.nextState,dutyTime);
   return result;
 }

@@ -8,6 +8,7 @@ import { allowSaveReset, LEGACY_LOCAL_SAVE_KEY, LOCAL_SAVE_KEY, LOCAL_SAVE_STALE
 const original = fixture.fullPoolLockedBooks as PlayerState;
 const book = 'gf_common_attack';
 const backupKey = `${LEGACY_LOCAL_SAVE_KEY}-pre-gongfa-slot`;
+const historyBackupKey = `${LOCAL_SAVE_KEY}-pre-bestiary-history-v1`;
 const serialize = (player: PlayerState) =>
   JSON.stringify({ schemaVersion: 7, player, pendingMs: 0, devNonce: 1, savedAtMs: 1800000000000 });
 
@@ -80,6 +81,8 @@ it.each(['legacy character', 'missing current resource', 'missing revision'])('k
   const envelope = { schemaVersion: 7, player: modern, pendingMs: 0, devNonce: 1, savedAtMs: 1800000000000, revision: 12 };
   localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(envelope));
   const staleWriter = readLocalSave().save!;
+  const historyBackup = localStorage.getItem(historyBackupKey);
+  expect(historyBackup).toBe(JSON.stringify(envelope));
   if (defect === 'legacy character') envelope.player = original;
   if (defect === 'missing current resource') Reflect.deleteProperty(envelope.player.resources, 'rawOre');
   if (defect === 'missing revision') Reflect.deleteProperty(envelope, 'revision');
@@ -97,7 +100,8 @@ it.each(['legacy character', 'missing current resource', 'missing revision'])('k
     expect(localStorage.getItem(LOCAL_SAVE_KEY)).toBe(invalid);
     expect(localStorage.getItem(LEGACY_LOCAL_SAVE_KEY)).toBe(historical);
     expect(localStorage.getItem(backupKey)).toBe('existing backup');
-    expect(localStorage.length).toBe(3);
+    expect(localStorage.getItem(historyBackupKey)).toBe(historyBackup);
+    expect(localStorage.length).toBe(4);
   }
 });
 
@@ -118,7 +122,8 @@ it('exports the historical input identified by a local migration receipt without
   expect(result.ok).toBe(true);
   const recovery = JSON.parse(result.raw!);
   expect(recovery.source).toEqual({ key: LOCAL_SAVE_KEY, raw, storage: 'localStorage' });
-  expect(recovery.backups.length).toBe(2);
+  expect(recovery.backups.length).toBe(3);
+  expect(recovery.backups).toContainEqual({ key: historyBackupKey, raw: historical, storage: 'localStorage' });
   expect(recovery.backups).toContainEqual({ key: backupKey, raw: historical, storage: 'localStorage' });
   expect(recovery.backups.every((entry: { raw: string }) => entry.raw === historical)).toBe(true);
 });
@@ -139,9 +144,10 @@ it('recovers a pre-Gongfa schema 8 origin only from a slot that could contain it
   const source = readLocalSave().damaged!;
   const migrationKey = LEGACY_LOCAL_SAVE_KEY + '-pre-gongfa-' + loaded.player.gongfaMigration!.sourceSnapshotHash.slice(6);
   const result = readSaveRecovery(source);
-  expect(result.ok && result.bundle.backups.map(({ key }) => key).sort()).toEqual([backupKey, migrationKey].sort());
+  expect(result.ok && result.bundle.backups.map(({ key }) => key).sort()).toEqual([backupKey, migrationKey, historyBackupKey].sort());
   localStorage.removeItem(backupKey);
   localStorage.removeItem(migrationKey);
+  localStorage.removeItem(historyBackupKey);
   const unproven = readSaveRecovery(source);
   expect(unproven.ok && unproven.bundle.backups).toEqual([]);
   expect(localStorage.getItem(importBackup)).toBe(historical);

@@ -128,7 +128,7 @@ describe('历史灵气与洞府V2合同', () => {
     expect(getServantRecruitPlan(recruited.nextState)).toMatchObject({cost:500,reason:'insufficient_capacity'});
   });
 
-  it('独立储池、整轮溢出、跨日与满包原子兑换', () => {
+  it('独立储池、整轮溢出与跨日结算，下架丹药不可兑换', () => {
     const prior = future(87);
     prior.spiritQi=qiV2Array(87).capacity;
     expect(applyCultivationTime(prior,5000).summary.qiIncome).toEqual({base:0,reserve:0,lost:453,produced:453});
@@ -147,15 +147,17 @@ describe('历史灵气与洞府V2合同', () => {
     expect(withdrawQiEconomy(batch,'pool','qi',1).nextState).toBe(batch);
     batch.qiV2!.pool='900000';
     const trade=exchangeQiPool(batch,'healing_pill',3);
-    expect(trade.ok).toBe(true);
-    expect(trade.nextState.qiV2?.pool).toBe('727200');
+    expect(trade).toMatchObject({ok:false,reason:'item_unavailable'});
+    expect(trade.nextState).toBe(batch);
+    expect(trade.nextState.qiV2?.pool).toBe('900000');
     expect(exchangeQiPool(trade.nextState,'healing_pill',1).nextState).toBe(trade.nextState);
     const full = {...batch, inventory:Array.from({length:ITEM_CONFIG.limits.maxEntries},(_,i)=>({
       instanceId:i+1,itemId:'healing_pill',quantity:1,locked:true,enhanceLevel:0,
     })),inventoryNextId:ITEM_CONFIG.limits.maxEntries+1};
     expect(exchangeQiPool(full,'healing_pill',1).nextState).toBe(full);
     const tomorrow=applyDailyStaminaReset(trade.nextState,20001);
-    expect(exchangeQiPool(tomorrow,'healing_pill',1).ok).toBe(true);
+    expect(exchangeQiPool(tomorrow,'healing_pill',1)).toMatchObject({ok:false,reason:'item_unavailable'});
+    expect(exchangeQiPool(tomorrow,'insight_pill',1).nextState).toBe(tomorrow);
   });
 
   it('首次测灵和首升独立，不限培养次数只受主阵上限，所有根的一阶→二阶固定150', () => {
@@ -166,7 +168,8 @@ describe('历史灵气与洞府V2合同', () => {
     expect(testSpiritRoots(measured,7,3).nextState).toBe(measured);
     measured.spiritQi=150;
     for(const id of ['earth','wood','fire','water','metal'] as const)
-      expect(getSpiritRootUpgradePlan(measured,id).qiCost).toBe(150);
+      expect(getSpiritRootUpgradePlan(measured,id).qiCost).toBe(measured.spiritRoots.affinity.includes(id)?132:150);
+    measured.spiritRoots.affinity=[];
     const raised=upgradeSpiritRoot(measured,'earth').nextState;
     raised.spiritQi=150;
     // 额度已用完也不再拦截：其他根的一阶→二阶仍按 150 可培养
@@ -194,7 +197,7 @@ describe('历史灵气与洞府V2合同', () => {
     const base=getSpiritRootUpgradePlan(p,'metal');
     const discounted=getSpiritRootUpgradePlan(p,'fire');
     expect(base.baseCost).toBe(qiV2Array(16).capacity);
-    expect(discounted.qiCost).toBe(Math.ceil(base.baseCost*85/100));
+    expect(discounted.qiCost).toBe(Math.ceil(base.baseCost*88/100));
     expect(discounted.discountSource).toBe('affinity');
   });
 

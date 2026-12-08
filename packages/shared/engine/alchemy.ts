@@ -1,0 +1,139 @@
+import {canViewRealmGoods} from './shopVisibility';
+import { workshopSpiritStoneCost } from './workshopTools';
+import data from '../config/alchemy.json';
+import type { PlayerState } from '../types/player';
+import type { CombatStatId, BattleSeed } from '../types/combat';
+import { alchemyIntentSchema, type AlchemyIntent, type AlchemyState, type AlchemyReceipt } from '../types/alchemy';
+import { clonePlayerState } from './state';
+import { countUnlockedItem, addItem, removeItem } from './inventory';
+import { getItemConfig } from './itemConfig';
+import { unitsToMicros } from './precision';
+import { keyedUniform, isValidRngKeyPart } from './prng';
+import { rejectAction, succeedAction, type GameActionResult } from './action';
+export const ALCHEMY = data;
+export const freshAlchemy = ():AlchemyState => ({version:1,rulesVersion:2,learnedRecipes:[],shopDay:0,dailyPurchases:{},rank:0,apprenticed:false,affinity:{},crafted:{},categories:{},used:{},actionId:0,lastReceipt:null});
+/** Development rule cutover: revoke old qualifications, preserve assets, used pills and receipt sequence. */
+export const getAlchemy = (p:PlayerState):AlchemyState => !p.alchemy ? freshAlchemy() : p.alchemy.rulesVersion===2 ? p.alchemy : {...p.alchemy,rulesVersion:2,rank:0,apprenticed:false,crafted:{},categories:{},learnedRecipes:[],shopDay:p.sect.dayIndex,dailyPurchases:{}};
+export function normalizeAlchemy(p:PlayerState):PlayerState {return p.alchemy && p.alchemy.rulesVersion!==2 ? {...p,alchemy:getAlchemy(p)} : p;}
+export const alchemyManualId=(id:string)=>data.shop.find(x=>x.recipeId===id)?.recipeId;
+export const knowsAlchemyRecipe=(p:PlayerState,id:string)=>getAlchemy(p).learnedRecipes?.includes(alchemyManualId(id)??'')??false;
+export const getAlchemyRealmRanks=(p:PlayerState)=>[1,2,3].filter(rank=>canViewRealmGoods(p,['foundation','jindan','yuanying'][rank-1]));
+export function getAlchemyShop(p:PlayerState) {
+ const a=getAlchemy(p),purchases=a.shopDay===p.sect.dayIndex?a.dailyPurchases??{}:{};
+ const attributeUsed=data.shop.filter(x=>data.recipes.find(r=>r.id===x.recipeId)?.category==='attribute').reduce((n,x)=>n+(purchases[x.itemId]??0),0);
+ return data.shop.filter(x=>canViewRealmGoods(p,data.recipes.find(r=>r.id===x.recipeId)!.realmId)).map(x=>{const recipe=data.recipes.find(r=>r.id===x.recipeId)!;
+  return {...x,recipe,learned:knowsAlchemyRecipe(p,x.recipeId),remaining:Math.max(0,Math.min(x.dailyLimit-(purchases[x.itemId]??0),recipe.category==='attribute'?data.attributeDailyLimit-attributeUsed:Infinity))};});
+}
+export function getAlchemyPillOffers(p: PlayerState) {
+ const a=getAlchemy(p),counts=a.shopDay===p.sect.dayIndex?a.dailyPurchases??{}:{};
+ return [
+  ...data.pillOnlyShop.filter(x=>canViewRealmGoods(p,x.realmId)).map(x=>({...x,remaining:Math.max(0,x.dailyLimit-(counts[x.itemId]??0))})),
+  ...getAlchemyShop(p).filter(x=>x.recipe.category==='breakthrough'&&x.pillPrice!==null).map(x=>({itemId:x.itemId,realmId:x.recipe.realmId,price:x.pillPrice!,dailyLimit:x.dailyLimit,remaining:x.remaining})),
+ ];
+}
+const natural=(n:unknown):n is number=>typeof n==='number' && Number.isSafeInteger(n) && n>=0;
+export function validAlchemy(p:PlayerState) {
+ const s=p.alchemy;if(s===undefined)return true;
+ if(!s || s.version!==1 || !natural(s.rank) || s.rank>3 || typeof s.apprenticed!=='boolean' || (!s.apprenticed&&s.rank!==0) || !natural(s.actionId))return false;
+ for(const record of [s.affinity,s.crafted,s.used])if(!record || typeof record!=='object'||Array.isArray(record)||!Object.values(record).every(natural))return false;
+ if(Object.entries(s.used).some(([id,n])=>n>20 || !data.recipes.some(r=>r.itemId===id&&r.category==='attribute')))return false;
+ if(!s.categories||typeof s.categories!=='object'||Array.isArray(s.categories)||!Object.values(s.categories).every(v=>Array.isArray(v)&&new Set(v).size===v.length&&v.every(x=>['breakthrough','demon','pet','attribute'].includes(x))))return false;
+ if(s.rulesVersion!==undefined && s.rulesVersion!==2)return false;
+ if(s.rulesVersion===2 && (!Array.isArray(s.learnedRecipes)||new Set(s.learnedRecipes).size!==s.learnedRecipes.length||s.learnedRecipes.some(id=>!data.shop.some(x=>x.recipeId===id))||!natural(s.shopDay)||!s.dailyPurchases||typeof s.dailyPurchases!=='object'||Array.isArray(s.dailyPurchases)||Object.entries(s.dailyPurchases).some(([id,n])=>!natural(n)||(!data.shop.some(x=>x.itemId===id&&x.pillPrice!==null&&n<=x.dailyLimit)&&!data.pillOnlyShop.some(x=>x.itemId===id&&n<=x.dailyLimit)))))return false;
+ if(s.rulesVersion===2 && data.shop.filter(x=>data.recipes.find(r=>r.id===x.recipeId)?.category==='attribute').reduce((n,x)=>n+(s.dailyPurchases?.[x.itemId]??0),0)>data.attributeDailyLimit)return false;
+ return s.lastReceipt===null ? s.actionId===0 : s.lastReceipt.kind==='alchemy'&&s.lastReceipt.actionId===s.actionId&&typeof s.lastReceipt.quote==='string'&&natural(s.lastReceipt.batches)&&natural(s.lastReceipt.quantity);
+}
+export function alchemyBonuses(p:PlayerState) {
+ const result:Partial<Record<CombatStatId,number>>={};
+ for(const r of data.recipes)if(r.category==='attribute') { const key=r.stat as CombatStatId; result[key]=(result[key]??0)+(p.alchemy?.used[r.itemId]??0)*r.increment; }
+ return result;
+}
+export function getAlchemyPlan(p:PlayerState,id:string) {
+ const recipe=data.recipes.find(r=>r.id===id);if(!recipe)return null;
+ const a=getAlchemy(p),materials=Object.entries(recipe.materials).filter((entry):entry is [string,number]=>typeof entry[1]==='number').map(([itemId,quantity])=>({itemId,quantity,held:countUnlockedItem(p,itemId)}));
+ const rent=workshopSpiritStoneCost(p,'alchemy',recipe.rent);
+ const reason=!p.sect.currentSectId?'sect_required':!canViewRealmGoods(p,recipe.realmId)?'alchemy_realm_required':a.rank<recipe.rank?'alchemy_rank_required':!knowsAlchemyRecipe(p,id)?'alchemy_recipe_required':p.resources.herb<unitsToMicros(recipe.herb)?'alchemy_herb_missing':p.resources.spiritStone<unitsToMicros(rent)?'alchemy_rent_missing':materials.some(m=>m.held<m.quantity)?'alchemy_material_missing':!addItem(p,recipe.itemId,12).ok?'inventory_full':null;
+ const max=Math.max(0,Math.min(20,Math.floor(p.resources.herb/unitsToMicros(recipe.herb)),Math.floor(p.resources.spiritStone/unitsToMicros(rent)),...materials.map(m=>Math.floor(m.held/m.quantity))));
+ return {recipe,materials,reason,max,rent};
+}
+export const alchemyQuote=(p:PlayerState,intent:AlchemyIntent)=>JSON.stringify([data.rulesVersion,p.sect.currentSectId,getAlchemy(p).rank,intent,data.priceVersion]);
+export function alchemyPromotion(p:PlayerState) {
+ const s=getAlchemy(p),rank=s.rank,required=data.promotionCounts[rank]??0,categoryRequired=data.promotionCategories[rank]??0;
+ return {nextRank:rank+1,count:s.crafted[String(rank)]??0,required,categories:s.categories[String(rank)]?.length??0,categoryRequired,ready:s.apprenticed&&rank<3&&(s.crafted[String(rank)]??0)>=required&&(s.categories[String(rank)]?.length??0)>=categoryRequired};
+}
+export const ALCHEMY_EXAM = [
+ {question:'一炉投十份药，至少可收几颗？',choices:['十颗','八颗','没有保底'],answer:1},
+ {question:'炼制二品丹药，应借哪一档地火？',choices:['任意地火','一品地火','二品地火'],answer:2},
+ {question:'开炉前应如何处理珍藏的锁定药材？',choices:['锁定药材不可直接消耗','自动解除锁定','优先消耗锁定药材'],answer:0},
+];
+export function executeAlchemy(p:PlayerState,command:{intent:AlchemyIntent;actionId:number;quote:string},seed:BattleSeed):GameActionResult<AlchemyReceipt> {
+ if(!validAlchemy(p)||!alchemyIntentSchema.safeParse(command.intent).success||!natural(command.actionId)||command.actionId<1||command.actionId>100000000||!isValidRngKeyPart(seed.keyLow)||!isValidRngKeyPart(seed.keyHigh))return rejectAction(p,'invalid_alchemy_action');
+ const a=getAlchemy(p),{intent}=command;
+ if(command.actionId===a.actionId&&a.lastReceipt?.quote===command.quote) {
+  try { if(JSON.stringify(JSON.parse(command.quote)[3])===JSON.stringify(intent))return succeedAction(p,a.lastReceipt); } catch { /* malformed quotes are rejected below */ }
+ }
+ if(command.actionId!==a.actionId+1||command.quote!==alchemyQuote(p,intent))return rejectAction(p,'stale_alchemy_quote');
+ if(!p.sect.currentSectId)return rejectAction(p,'sect_required');
+ let next=clonePlayerState(p);next.alchemy=JSON.parse(JSON.stringify(a)) as AlchemyState;
+ const receipt:AlchemyReceipt={kind:'alchemy',actionId:command.actionId,quote:command.quote,command:intent.type,batches:0,quantity:0,itemId:null,stopReason:null};
+ if(intent.type==='gift') {
+  const entry=p.inventory.find(i=>i.instanceId===intent.instanceId),def=entry&&getItemConfig(entry.itemId);
+  if(!entry||!def||entry.locked||entry.enhanceLevel>0||entry.quantity<intent.quantity||def.sellPrice<=0||Object.values(p.equipmentSlots).some(i=>i?.instanceId===entry.instanceId))return rejectAction(p,'invalid_alchemy_gift');
+  const value=def.sellPrice*intent.quantity,key=p.sect.currentSectId+':'+intent.profession;
+  if(!Number.isSafeInteger(value+(a.affinity[key]??0)))return rejectAction(p,'invalid_alchemy_gift');
+  const removed=removeItem(next,entry.instanceId,intent.quantity);if(!removed.ok)return rejectAction(p,removed.reason);next=removed.nextState;next.alchemy!.affinity[key]=(a.affinity[key]??0)+value;
+ } else if(intent.type==='buyManual') {
+  const offer=getAlchemyShop(p).find(x=>x.recipeId===intent.recipeId);
+  if(!offer)return rejectAction(p,'unknown_recipe');
+  if(offer.learned)return rejectAction(p,'alchemy_recipe_known');
+  if(p.resources.spiritStone<unitsToMicros(offer.manualPrice))return rejectAction(p,'insufficient_spirit_stone');
+  next.resources.spiritStone-=unitsToMicros(offer.manualPrice);
+  next.alchemy!.learnedRecipes=[...(a.learnedRecipes??[]),offer.recipeId];receipt.quantity=1;
+ } else if(intent.type==='buyPill') {
+  const normal=getAlchemyShop(p).find(x=>x.itemId===intent.itemId);
+  const extra=data.pillOnlyShop.find(x=>x.itemId===intent.itemId&&canViewRealmGoods(p,x.realmId));
+  const aCount=a.shopDay===p.sect.dayIndex?a.dailyPurchases?.[intent.itemId]??0:0;
+  const offer=normal??(extra?{...extra,pillPrice:extra.price,remaining:Math.max(0,extra.dailyLimit-aCount)}:undefined);
+  if(!offer||offer.pillPrice===null)return rejectAction(p,'alchemy_not_for_sale');
+  if(intent.quantity>offer.remaining)return rejectAction(p,'alchemy_daily_limit');
+  const cost=unitsToMicros(offer.pillPrice*intent.quantity);
+  if(p.resources.spiritStone<cost)return rejectAction(p,'insufficient_spirit_stone');
+  const added=addItem(next,offer.itemId,intent.quantity);if(!added.ok)return rejectAction(p,added.reason);
+  next=added.nextState;next.resources.spiritStone-=cost;
+  next.alchemy!.dailyPurchases={...(a.shopDay===p.sect.dayIndex?a.dailyPurchases:{}),[offer.itemId]:(a.shopDay===p.sect.dayIndex?a.dailyPurchases?.[offer.itemId]??0:0)+intent.quantity};next.alchemy!.shopDay=p.sect.dayIndex;
+  receipt.itemId=offer.itemId;receipt.quantity=intent.quantity;
+ } else if(intent.type==='apprentice') {
+  if(a.apprenticed)return rejectAction(p,'alchemy_already_apprenticed');
+  if(p.realm.realmId!=='yuanying'&&(a.affinity[p.sect.currentSectId+':alchemy']??0)<data.giftThreshold)return rejectAction(p,'alchemy_affinity_required');
+  if(p.realm.realmId==='mortal'||p.realm.realmId==='body')return rejectAction(p,'alchemy_qi_required');
+  next.alchemy!.apprenticed=true;
+ } else if(intent.type==='examine') {
+  if(!alchemyPromotion(p).ready)return rejectAction(p,'alchemy_exam_required');
+  if(intent.answers.some((answer,i)=>answer!==ALCHEMY_EXAM[i].answer))return rejectAction(p,'alchemy_exam_failed');
+  next.alchemy!.rank++;
+ } else {
+  for(let i=0;i<intent.batches;i++) {
+   const plan=getAlchemyPlan(next,intent.recipeId);
+   if(!plan||plan.reason){if(!receipt.batches)return rejectAction(p,plan?.reason??'unknown_recipe');receipt.stopReason=plan?.reason??'unknown_recipe';break;}
+   const {recipe}=plan;
+   for(const m of plan.materials){let left=m.quantity;for(const stack of next.inventory.filter(e=>e.itemId===m.itemId&&!e.locked)){const n=Math.min(left,stack.quantity);if(n){const removed=removeItem(next,stack.instanceId,n);if(!removed.ok)return rejectAction(p,removed.reason);next=removed.nextState;left-=n;}if(!left)break;}}
+   next.resources.herb-=unitsToMicros(recipe.herb);next.resources.spiritStone-=unitsToMicros(plan.rent);
+   const roll=keyedUniform(seed.keyLow,seed.keyHigh,command.actionId*32+i)*100;
+   let cumulative=0,quantity=12;for(let n=0;n<data.yieldWeights.length;n++){cumulative+=data.yieldWeights[n];if(roll<cumulative){quantity=8+n;break;}}
+   const added=addItem(next,recipe.itemId,quantity);if(!added.ok)return rejectAction(p,added.reason);next=added.nextState;
+   const state=next.alchemy!,rank=String(recipe.rank);state.crafted[rank]=(state.crafted[rank]??0)+quantity;state.categories[rank]=[...new Set([...(state.categories[rank]??[]),recipe.category])];
+   receipt.batches++;receipt.quantity+=quantity;receipt.itemId=recipe.itemId;
+  }
+ }
+ next.alchemy!.actionId=command.actionId;next.alchemy!.lastReceipt=receipt;
+ return succeedAction(next,receipt);
+}
+export function consumeAttributePill(p:PlayerState,instanceId:number) {
+ const item=p.inventory.find(i=>i.instanceId===instanceId),recipe=item&&data.recipes.find(r=>r.itemId===item.itemId&&r.category==='attribute');
+ if(!item||!recipe||item.locked)return rejectAction(p,'invalid_attribute_pill');
+ if(['mortal','body','qi','foundation','jindan','yuanying'].indexOf(p.realm.realmId)<['mortal','body','qi','foundation','jindan','yuanying'].indexOf(recipe.realmId))return rejectAction(p,'pill_realm_required');
+ const a=getAlchemy(p);if((a.used[item.itemId]??0)>=20)return rejectAction(p,'attribute_pill_limit');
+ const removed=removeItem(p,instanceId,1);if(!removed.ok)return removed;
+ const next=removed.nextState;next.alchemy={...a,used:{...a.used,[item.itemId]:(a.used[item.itemId]??0)+1}};
+ return succeedAction(next,{itemId:item.itemId,increment:recipe.increment,stat:recipe.stat,patterned:false,multiplier:1});
+}

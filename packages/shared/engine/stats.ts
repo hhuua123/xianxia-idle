@@ -1,3 +1,4 @@
+import { alchemyBonuses } from './alchemy';
 import { getActivePet, getPetAura, getPetBattleInput } from './petStats';
 import { BATTLE_FORMATIONS } from './battleFormations';
 import { battlePortraitPath } from './portraits';
@@ -17,7 +18,7 @@ import { SKILL_CONFIG, getSkillConfig, getGearConfig } from './skillConfig';
 import { getSpiritResonance } from './spiritRoot';
 import { getLearnedGongfa, canEquipGongfa } from './skill';
 import { SKILL_SYSTEM_VERSION } from './gongfaConfig';
-export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'pet' | 'multiplier';
+export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'alchemy' | 'pet' | 'multiplier';
 export interface StatSourceStep {
   kind: StatSourceKind;
   sourceId: string;
@@ -34,8 +35,9 @@ export interface StatSourceStep {
 type StatsResult = CombatStats & { power: number; decaying: boolean };
 
 /** 同一装备数值供结算、来源和预览读取。 */
-export function getEquipmentStatContribution(itemId: string, enhanceLevel: number) {
-  const base = getGearConfig(itemId)?.statBonuses;
+export function getEquipmentStatContribution(itemId: string, enhanceLevel: number, rolls?: import('../types/player').InventoryEntry['forgedRolls']) {
+  const configured = getGearConfig(itemId)?.statBonuses;
+  const base = configured && Object.fromEntries(Object.entries(configured).map(([id,n])=>[id,n*((rolls?.[id as CombatStatId]??10000)/10000)])) as StatBonuses | undefined;
   if (!base) throw new RangeError(`Unknown equipment ${itemId}`);
   const factor = enhancementMultiplier(enhanceLevel) - 1;
   const enhancement: StatBonuses = {};
@@ -69,13 +71,14 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
       if (amount !== 0) record?.(key, { kind, sourceId, operation: 'add', raw, factor, before, after: result[key], gear });
     }
   };
+  add('alchemy', 'pill_nourishment', alchemyBonuses(state), 1);
   if (!state.qiEconomyRulesVersion) {
     for (const [element, stage] of Object.entries(state.spiritRoots.stages))
       add('root', element, SKILL_CONFIG.rootPerStage[element], stage);
   }
   for (const [slot, gear] of Object.entries(state.equipmentSlots))
     if (gear) {
-      const contribution = getEquipmentStatContribution(gear.itemId, gear.enhanceLevel);
+      const contribution = getEquipmentStatContribution(gear.itemId, gear.enhanceLevel, gear.forgedRolls);
       const { itemId, instanceId, enhanceLevel } = gear;
       add('gear', slot, contribution.base, 1, { component: 'base', itemId, instanceId, enhanceLevel });
       add('gear', slot, contribution.enhancement, 1, { component: 'enhancement', itemId, instanceId, enhanceLevel });

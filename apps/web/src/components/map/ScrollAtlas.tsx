@@ -8,7 +8,7 @@ import {
 import {
   getVisibleRealmNodes,
   getSecretRealmConfig,
-  MAP_CONFIG,
+  MAP_CONFIG, PROGRESSION,
   MAP_START_NODE_ID,
   type PlayerState,
 } from '@xianxia/shared';
@@ -249,6 +249,8 @@ export function ScrollAtlas({
                 node.id as keyof typeof player.sect.sectRelations
               ] === 'hostile';
             const here = current === node.id;
+            const cleared = !!realm && player.mapProgress.realms[realm.id].bossDefeated &&
+              player.mapProgress.realms[realm.id].exploration >= MAP_CONFIG.explorationMax;
             return (
               <button
                 type="button"
@@ -257,6 +259,7 @@ export function ScrollAtlas({
                 data-kind={node.kind}
                 data-locked={locked}
                 data-hostile={hostile}
+                data-cleared={cleared}
                 className="atlas-node"
                 title={node.name}
                 aria-label={`查看${node.name}${locked ? ' · 未解锁' : ''}`}
@@ -284,8 +287,8 @@ export function ScrollAtlas({
                       '尚未解锁'
                     ) : (
                       <>
-                        今日 {player.mapProgress.dailyRunsByRealm[realm.id] ?? 0}/
-                        {MAP_CONFIG.dailyRunLimit}
+                        {player.mapProgress.realms[realm.id].bossDefeated?'扫荡':'开荒'} {player.mapProgress.realms[realm.id].bossDefeated?player.mapProgress.dailySweepsByRealm?.[realm.id]??0:player.mapProgress.dailyRunsByRealm[realm.id]??0}/
+                        {player.mapProgress.realms[realm.id].bossDefeated?PROGRESSION.mapSweepDailyLimit:MAP_CONFIG.dailyRunLimit}
                         <span aria-hidden="true"> · </span>
                         {player.mapProgress.realms[realm.id].exploration}/
                         {MAP_CONFIG.explorationMax}
@@ -293,7 +296,8 @@ export function ScrollAtlas({
                     ))}
                   {node.kind === 'trial' && '试炼'}
                 </span>
-                {here && <span className="atlas-here">此处</span>}
+                {cleared && <span className="atlas-cleared">✓ 已通关</span>}
+                {here && <span className="atlas-here">◆ 当前所在</span>}
               </button>
             );
           })}

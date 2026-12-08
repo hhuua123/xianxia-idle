@@ -44,7 +44,7 @@
     }
   ],
   "pojingPills": {
-    "bonusPerPill": 0.05,
+    "bonusPerPill": 0.1,
     "maxPerMinorGate": 6,
     "maxPerRealmGate": 10,
     "pills": [
