@@ -49,6 +49,8 @@
  .sect-conversation.sect-conversation-shop .scroll-modal-page{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:18px 28px}
  .sect-conversation-shop .sect-conversation-person,.sect-conversation-shop .scroll-modal-title,.sect-conversation-shop .sect-conversation-actions{flex-shrink:0}
  .sect-conversation-shop .sect-conversation-body{flex:1;min-height:0;display:flex;flex-direction:column}
+ .sect-conversation-forging-shop .sect-conversation-body{overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px;scroll-padding-block:16px}
+ .sect-conversation-forging-shop .sect-conversation-body>*{flex-shrink:0}
  .alchemy-elder-shop{display:flex;flex-direction:column;flex:1;min-height:0}
  .alchemy-elder-shop>.alchemy-shop-tabs,.alchemy-elder-shop>p,.alchemy-elder-shop>.alch-ranks,.alch-shop-filters{flex-shrink:0}
  .alch-shop-layout{flex:1;min-height:0}

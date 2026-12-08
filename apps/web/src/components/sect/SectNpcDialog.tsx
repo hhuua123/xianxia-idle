@@ -53,7 +53,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
     } catch { setNotice('赠礼结果尚未确认，请核对原请求，勿重复赠送。'); }
     finally { setBusy(false); }
   }
-  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='shop'?'sect-conversation-shop':''}`} closePosition="top-right" closeLabel="结束会面" onClose={onClose}>
+  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel="结束会面" onClose={onClose}>
     <header className="sect-conversation-person">
       <div className="sect-conversation-portrait"><img src={npc.avatar} alt={npc.name} /></div>
       <div><span className="sect-conversation-location">{sect.name} · {building.name}</span><h3>{npc.name}</h3><p>{npc.role}{figure?.realm ? ` · ${figure.realm}` : ''}</p>
