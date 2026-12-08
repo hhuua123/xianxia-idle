@@ -298,6 +298,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
     trials: {
       ...state.trials,
+      ...(state.trials.xuanlu ? {xuanlu:{...state.trials.xuanlu,lastReceipt:state.trials.xuanlu.lastReceipt ? {...state.trials.xuanlu.lastReceipt,reward:{...state.trials.xuanlu.lastReceipt.reward,items:state.trials.xuanlu.lastReceipt.reward.items.map(i=>({...i}))}} : null}} : {}),
       swordArenaClearedSects: [...state.trials.swordArenaClearedSects],
     },
     natalArtifact: { ...state.natalArtifact },

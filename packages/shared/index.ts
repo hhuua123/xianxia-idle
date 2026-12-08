@@ -73,6 +73,9 @@ export * from './engine/companion';
 
 export * from './engine/cycleConfig';
 export * from './engine/trialConfig';
+export * from './engine/xuanluConfig';
+export * from './engine/xuanluState';
+export * from './engine/xuanlu';
 export * from './engine/eventState';
 export * from './engine/cycle';
 export * from './engine/trial';

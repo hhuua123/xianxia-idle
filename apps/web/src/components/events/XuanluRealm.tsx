@@ -1,0 +1,74 @@
+import {useEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react';
+import {XUANLU,getXuanluState,getItemConfig,countUnlockedItem,realmMeets,type XuanluDetail,type XuanluReceipt,type BattleResult,type SyncResponse} from '@xianxia/shared';
+import {useGameStore,settledLocalAction} from '../../stores/gameStore';
+import {syncClient} from '../../services/syncClient';
+import {BattleReportModal,GameBackButton,ScrollModal,SealButton} from '../game';
+import {ItemName} from '../game/RealmGrade';
+import {useActionNotice} from '../game/ActionNotice';
+import {XUANLU_ACTION_MESSAGES,matchesXuanluReceipt as matchingReceipt,type XuanluCommand} from '../../utils/xuanluFeedback';
+import './xuanlu-realm.css';
+
+const positions=[[61,91],[43,82],[60,74],[28,68],[46,62],[69,56],[38,50],[72,44],[50,38],[72,32],[55,26],[73,21]];
+function NodeMark({cleared}:{cleared:boolean}) {
+  return <svg viewBox="0 0 20 20" aria-hidden="true">{cleared?<path d="m4 10 4 4 8-9"/>:<><rect x="5" y="9" width="10" height="8" rx="1"/><path d="M7 9V6a3 3 0 0 1 6 0v3m-3 4v1"/></>}</svg>;
+}
+export function XuanluRealm({onBack}:{onBack:()=>void}) {
+  const p=useGameStore(s=>s.player),epoch=useGameStore(s=>s.inventorySaveEpoch);
+  const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot),x=getXuanluState(p);
+  const [selected,setSelected]=useState(Math.min(x.maxFloor+1,12));
+  const [floors,setFloors]=useState(Math.max(1,x.maxFloor));
+  const [busy,setBusy]=useState(false),[notice,setNotice]=useActionNotice('');
+  const [report,setReport]=useState<BattleResult|null>(null),[result,setResult]=useState<XuanluReceipt|null>(null);
+  const [sweep,setSweep]=useState<{floors:number;dayKey:number;actionId:number}|null>(null);
+  const inFlight=useRef(false);
+  const tokens=countUnlockedItem(p,XUANLU.sweepToken),locked=!realmMeets(p,'foundation');
+  const disabled=busy||sync.pending>0||sync.busy,day=p.stamina.lastResetDayKey,swept=x.sweepDay===day;
+  const enemy=XUANLU.floors[selected-1],insufficient=p.stamina.current+p.stamina.reserve<XUANLU.challengeStamina;
+  const sweepStale=!!sweep&&(sweep.actionId!==x.actionId+1||sweep.dayKey!==day||sweep.floors>x.maxFloor||sweep.floors>tokens);
+  useEffect(()=>{setSelected(Math.min(x.maxFloor+1,12));setFloors(Math.max(1,x.maxFloor));},[x.maxFloor]);
+  useEffect(()=>{setReport(null);setResult(null);setSweep(null);setBusy(false);setSelected(Math.min(getXuanluState(useGameStore.getState().player).maxFloor+1,12));},[epoch,sync.generation]);
+  async function run(command:XuanluCommand) {
+    if(disabled||inFlight.current)return;
+    inFlight.current=true;setBusy(true);setNotice('');
+    const identity={epoch,generation:sync.generation};let receipt:XuanluDetail|undefined;
+    const receive=(event:Event)=>{receipt=(event as CustomEvent<SyncResponse>).detail.actionResults.find(v=>matchingReceipt(v,command)) as XuanluDetail|undefined;};
+    window.addEventListener('xianxia-sync-results',receive);
+    try {
+      const r=await settledLocalAction(useGameStore.getState().worldAction(command));
+      if(r.pending)await syncClient.syncNow();
+      if(identity.epoch!==useGameStore.getState().inventorySaveEpoch||identity.generation!==syncClient.getSnapshot().generation)return;
+      const detail=matchingReceipt(r.detail,command)?r.detail:receipt;
+      const saved=getXuanluState(useGameStore.getState().player).lastReceipt;
+      const confirmed=detail??(matchingReceipt(saved,command)?saved:undefined);
+      if(confirmed){setResult(confirmed);setSweep(null);setNotice(confirmed.kind==='sweep'?'每日扫荡完成，随机结果已记录。':confirmed.won?`第 ${confirmed.floor} 层通关，${confirmed.reward.items.length?'炼材已入纳戒':'本次未寻获炼材'}。`:'本次挑战未胜，消耗1点精力，通关进度保留。');if(detail?.report)setReport(detail.report);}
+      else setNotice(r.pending?'请求已保留，请核对云籍回执。':XUANLU_ACTION_MESSAGES[r.message]??r.message);
+    }catch{setNotice('结果尚未确认，请核对原请求，勿重复提交。');}
+    finally{window.removeEventListener('xianxia-sync-results',receive);inFlight.current=false;setBusy(false);}
+  }
+  const challengeLabel=locked?'筑基初期开放':x.maxFloor===12?'十二层已通关':selected<=x.maxFloor?'本层已通关':selected!==x.maxFloor+1?'请逐层挑战':insufficient?'精力不足':busy?'正在结算…':`挑战第${selected}层`;
+  return <main className="xuanlu-screen" aria-label="玄炉秘境">
+    <header className="xuanlu-header"><GameBackButton label="返回山河舆图" onClick={onBack}/><h1>玄炉秘境</h1><p>十二重试炼<span> · 炼器材料秘境</span></p><span className="xuanlu-entry">筑基初期可入</span><div className="xuanlu-token"><img src="/assets/icons/progression/tower_token.png" alt=""/><span>秘境令 <b>{tokens}</b></span></div></header>
+    <div className="xuanlu-body">
+      <section className="xuanlu-map" aria-label="十二层玄炉山阶"><img className="xuanlu-landscape" src="/assets/xuanlu/scene.webp" alt="古炉遗址、矿洞和十二重石阶相连的山间秘境"/>
+        <nav className="xuanlu-nodes" aria-label="选择玄炉层数">{XUANLU.floors.map((f,i)=>{
+          const cleared=f.floor<=x.maxFloor,next=f.floor===x.maxFloor+1;
+          return <button key={f.floor} style={{'--node-x':`${positions[i][0]}%`,'--node-y':`${positions[i][1]}%`} as CSSProperties} data-cleared={cleared} data-selected={selected===f.floor} data-next={next} aria-pressed={selected===f.floor} aria-label={`第${f.floor}层${cleared?'已通关':next?'待挑战':'未解锁'}`} onClick={()=>setSelected(f.floor)} disabled={busy}><strong>{String(f.floor).padStart(2,'0')}</strong>{!next&&<NodeMark cleared={cleared}/>}</button>;
+        })}</nav>
+        <p className="xuanlu-progress">已通关 <strong>{x.maxFloor} / 12</strong> 层</p>
+      </section>
+      <section className="xuanlu-detail" aria-label="守关者与随机材料"><h2>第{selected}层 · {enemy.name}</h2><img className="xuanlu-guardian" src="/assets/xuanlu/guardian.webp" alt={enemy.name}/><div className="xuanlu-lore"><span>筑基初期</span><p>{enemy.intro}</p></div>
+        <div className="xuanlu-drop-heading"><h3>可能掉落</h3><p>每层独立随机掉落</p></div>
+        <ul className="xuanlu-core-drops">{XUANLU.coreItemIds.map(id=><li key={id}><img src={getItemConfig(id)!.icon} alt=""/><ItemName itemId={id}/></li>)}</ul>
+        <div className="xuanlu-basic-drops"><span>随机</span>{XUANLU.basicDrops.map(d=><div key={d.itemId}><img src={getItemConfig(d.itemId)!.icon} alt=""/><ItemName itemId={d.itemId}/></div>)}</div>
+      </section>
+    </div>
+    <footer className="xuanlu-footer">
+      <div className="xuanlu-challenge"><SealButton disabled={disabled||locked||selected!==x.maxFloor+1||insufficient} onClick={()=>void run({type:'xuanluChallenge',floor:selected,actionId:x.actionId+1})}>{challengeLabel}</SealButton><small>挑战每层消耗 1 点精力 · 当前 {p.stamina.current+p.stamina.reserve} 点</small></div>
+      <section className="xuanlu-sweep" aria-label="玄炉每日扫荡"><div><h2>每日扫荡</h2><p>仅扫荡已通关层数 · 每层消耗1枚秘境令</p><small>{swept?'今日已扫荡，子时补充机会':'每日可扫荡一轮 · 不消耗精力'}</small></div><label>本次扫荡 <select aria-label="玄炉扫荡层数" value={Math.min(floors,Math.max(1,x.maxFloor))} disabled={disabled||swept||x.maxFloor===0} onChange={e=>setFloors(Number(e.target.value))}>{Array.from({length:Math.max(1,x.maxFloor)},(_,i)=><option key={i} value={i+1}>1–{i+1} 层</option>)}</select></label><div className="xuanlu-sweep-action"><SealButton variant="gold" disabled={disabled||locked||swept||x.maxFloor===0||tokens<floors||day<0} onClick={()=>setSweep({floors,dayKey:day,actionId:x.actionId+1})}>{swept?'今日已扫荡':tokens<floors?'秘境令不足':'扫荡已通关层'}</SealButton><small>消耗 {x.maxFloor?floors:0} 枚秘境令</small></div></section>
+      {notice&&<p className="xuanlu-notice" role="status">{notice}</p>}{sync.pending>0&&<SealButton disabled={busy} onClick={()=>void syncClient.syncNow().catch(()=>setNotice('回执尚未确认，请稍后核对。'))}>核对原请求</SealButton>}
+    </footer>
+    <ScrollModal open={!!sweep} title="确认玄炉扫荡" closeLabel="取消" closePosition="top-right" className="xuanlu-confirm" onClose={()=>{if(!busy)setSweep(null);}}><p>扫荡第 1–{sweep?.floors} 层，消耗 {sweep?.floors} 枚秘境令，使用今日唯一一次扫荡机会。</p><p>每层独立随机掉落炼器材料，通关进度永久保留。</p>{sweepStale&&<p role="alert">进度、日期或令牌数量已变化，请取消后重新确认。</p>}<SealButton disabled={disabled||sweepStale||swept} onClick={()=>{if(sweep)void run({type:'xuanluSweep',...sweep});}}>确认扫荡</SealButton></ScrollModal>
+    <ScrollModal open={result?.kind==='sweep'} title="玄炉扫荡收获" onClose={()=>setResult(null)}><p>已扫荡 {result?.floor} 层 · 消耗 {result?.tokensSpent} 枚秘境令</p>{result?.reward.items.length?<ul className="xuanlu-loot">{result.reward.items.map(i=><li key={i.itemId}><img src={getItemConfig(i.itemId)?.icon} alt=""/><ItemName itemId={i.itemId}/><b>×{i.quantity}</b></li>)}</ul>:<p>本轮未寻获炼材，随机结果已记录。</p>}</ScrollModal>
+    <BattleReportModal report={report} title="玄炉守关战报" scene={{id:'xuanlu',kind:'trial',subtitle:`第 ${result?.floor??selected} 层`}} reward={result?.reward} settlementNote="战斗与掉落均已结算，回放不会重复领奖。" onClose={()=>setReport(null)}/>
+  </main>;
+}

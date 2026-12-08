@@ -1,10 +1,20 @@
 import type { SectId } from './player';
+import type {MapReward} from './map';
+export interface XuanluReceipt {
+  source:'xuanlu';actionId:number;kind:'challenge'|'sweep';floor:number;won:boolean;
+  dayKey:number;reward:MapReward;staminaSpent:number;tokensSpent:number;
+}
+export interface XuanluState {
+  version:1;maxFloor:number;actionId:number;sweepDay:number;lastReceipt:XuanluReceipt|null;
+}
 export type WorldCycleKind = 'alchemy_day' | 'spirit_tide' | 'tianchuan_fair';
 export interface FairPurchases {
   cycleId: number;
   counts: Record<string, number>;
 }
 export interface TrialsState {
+  /** New optional feature; historical saves default to no progress. */
+  xuanlu?:XuanluState;
   /** 个人终身进度，不因叛门或重新入门重置。 */
   sectForbiddenFloor: number;
   wendingMaxFloor: number;

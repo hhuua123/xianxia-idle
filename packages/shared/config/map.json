@@ -349,6 +349,14 @@
       "preview": "川国试炼现已开放"
     },
     {
+      "id": "xuanlu",
+      "name": "玄炉秘境",
+      "kind": "trial",
+      "x": 1130,
+      "y": 850,
+      "preview": "筑基初期开放 · 十二层炼器材料秘境，通关后每日可用秘境令扫荡。"
+    },
+    {
       "id": "qingshilin",
       "name": "青石林",
       "kind": "secret",

@@ -62,7 +62,7 @@ export function isRandom(a: g.ClientAction) {
     (a.kind === 'commerce' && a.command.type === 'challenge') ||
     (a.kind === 'sect' && (a.command.type === 'bounty' || a.command.type === 'tournament')) ||
     (a.kind === 'map' && ['explore', 'choice', 'sweep','autoRun'].includes(a.command.type)) ||
-    (a.kind === 'world' && ['tower', 'forbidden', 'arena'].includes(a.command.type))
+    (a.kind === 'world' && ['tower', 'forbidden', 'arena','xuanluChallenge','xuanluSweep'].includes(a.command.type))
   );
 }
 export class SyncService {

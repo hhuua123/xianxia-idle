@@ -3,6 +3,7 @@ import { SECT_IDS } from '../types/player';
 import { CYCLE_CONFIG, FAIR_ITEM_CATALOGUE, getWorldCycleStatus } from './cycleConfig';
 import { getGongfaSource } from './gongfaConfig';
 import { TRIAL_CONFIG } from './trialConfig';
+import {validXuanluState} from './xuanluState';
 export function createInitialFairPurchases() {
   return { cycleId: -1, counts: {} as Record<string, number> };
 }
@@ -38,6 +39,7 @@ export function validEventState(p: PlayerState) {
       }) &&
       (f.cycleId !== -1 || !Object.keys(f.counts).length) &&
       !!t &&
+      validXuanluState(p) &&
       int(t.sectForbiddenFloor) &&
       t.sectForbiddenFloor <= TRIAL_CONFIG.forbidden.floors.length &&
       int(t.wendingMaxFloor) &&

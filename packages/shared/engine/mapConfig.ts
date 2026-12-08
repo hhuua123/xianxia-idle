@@ -343,7 +343,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     c.nodes
       .filter((n) => n.kind === 'trial')
       .map((n) => n.id)
-      .join('/') !== 'wending/lunjian'
+      .join('/') !== 'wending/lunjian/xuanlu'
   )
     fail('node set');
   if (

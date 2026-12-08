@@ -1,4 +1,5 @@
 import {AutoExpedition} from '../components/map/AutoExpedition';
+import {XuanluRealm} from '../components/events/XuanluRealm';
 import { useActionNotice } from '../components/game/ActionNotice';
 import {TrialSanctuary} from '../components/events/TrialSanctuary';
 import { ExpeditionModal } from '../components/map/ExpeditionModal';
@@ -108,7 +109,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   });
   const pending = player.mapProgress.pendingSecretEncounter;
   const current = player.mapProgress.currentMapNodeId;
-  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena'>('atlas'),
+  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu'>('atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useActionNotice<React.ReactNode>(''),
@@ -245,11 +246,12 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     setOpenedPath((path) => (path?.id === id ? null : path));
     const destination = getMapNodeConfig(id);
     if (destination?.kind === 'city') setView('city');
-    else if (destination?.kind === 'trial') setView(id === 'wending' ? 'tower' : 'arena');
+    else if (destination?.kind === 'trial') setView(id === 'xuanlu' ? 'xuanlu' : id === 'wending' ? 'tower' : 'arena');
     else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' ? getSectConfig(node.id) : undefined;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
+  if(view==='xuanlu')return <XuanluRealm onBack={()=>setView('atlas')}/>;
   return (
     <>
       <header className="atlas-header">

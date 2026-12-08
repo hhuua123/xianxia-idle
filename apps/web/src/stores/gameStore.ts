@@ -1,4 +1,6 @@
 import { autoRunSecretRealm } from '@xianxia/shared';
+import {challengeXuanlu,sweepXuanlu} from '@xianxia/shared';
+import {XUANLU_ACTION_MESSAGES} from '../utils/xuanluFeedback';
 import { sweepWendingTower } from '@xianxia/shared';
 import { buyProgressionSupply } from '@xianxia/shared';
 import { executeForging } from '@xianxia/shared';
@@ -311,6 +313,7 @@ function loadLocal(now: number): LocalResult<LoadedLocalSave> {
 }
 
 const ACTION_MESSAGES: Record<string, string> = {
+  ...XUANLU_ACTION_MESSAGES,
   cultivation_source_paused: '旧修为收益调整中，此操作暂不可用',
   invalid_duty: '差事无效，请重新选择',
   duty_active: '已有差事，请通过管理差事调整',
@@ -786,7 +789,11 @@ export const useGameStore = create<GameStore>()(
           });
         }
         const r =
-          command.type === 'forbidden'
+          command.type === 'xuanluChallenge'
+            ? challengeXuanlu(p,command.floor,command.actionId,seed)
+            : command.type === 'xuanluSweep'
+              ? sweepXuanlu(p,command.floors,command.dayKey,command.actionId,seed)
+            : command.type === 'forbidden'
             ? challengeSectForbidden(p, command.floor, seed, command.inheritance)
             : command.type === 'tower'
               ? challengeWendingTower(p, command.floor, seed)
@@ -810,11 +817,13 @@ export const useGameStore = create<GameStore>()(
           return {
             ok: true,
             message:
-              command.type === 'portal'
+              command.type === 'xuanluSweep'
+                ? '玄炉扫荡完成，随机炼材已入纳戒'
+                : command.type === 'portal'
                 ? '界阵已备，大晋篇静候启程'
                 : r.detail.report
                   ? r.detail.won
-                    ? '试炼告捷，首通收获已入档'
+                    ? '试炼告捷，收获已入档'
                     : '此番未胜，调整配招后可重试'
                   : '问鼎俸禄已领取',
             detail: r.detail,

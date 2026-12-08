@@ -1,6 +1,7 @@
 import {buyProgressionSupply} from './progressionSupplies';
 import {executeForging} from './forging';
 import {sweepWendingTower} from './trial';
+import {challengeXuanlu,sweepXuanlu} from './xuanlu';
 import {autoRunSecretRealm} from './explore';
 import { doDailySectRetreat } from './retreat';
 import { buyWorkshopTool } from './sectProgression';
@@ -223,6 +224,8 @@ export function replayAction(
       switch (c.type) {
         case 'forbidden':
           return g.challengeSectForbidden(p, c.floor, seed, c.inheritance);
+        case 'xuanluChallenge':return challengeXuanlu(p,c.floor,c.actionId,seed);
+        case 'xuanluSweep':return sweepXuanlu(p,c.floors,c.dayKey,c.actionId,seed);
         case 'tower':
           return g.challengeWendingTower(p, c.floor, seed);
         case 'arena':

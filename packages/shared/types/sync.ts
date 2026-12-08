@@ -88,6 +88,8 @@ const commerce = z.discriminatedUnion('type', [
   action('buy', { locationId: id, itemId: id }),
 ]);
 const world = z.discriminatedUnion('type', [
+  action('xuanluChallenge',{floor:int.min(1).max(12),actionId:z.number().int().min(1).max(0xffffffff)}),
+  action('xuanluSweep',{floors:int.min(1).max(12),dayKey:z.number().int().min(0).max(0xffffffff),actionId:z.number().int().min(1).max(0xffffffff)}),
   action('forbidden', { floor: int.min(1).max(6), inheritance }),
   action('tower', { floor: int.min(1).max(99) }),
   action('arena', { sectId }),
@@ -223,5 +225,5 @@ export function requiresImmediateSync(a: ClientAction): boolean {
 
 /** V4 transactions retain their request identity until the authoritative receipt is recovered. */
 export function isDailyProgressionAction(a:ClientAction):boolean {
-  return a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['tower','towerSweep'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun'].includes(a.command.type);
+  return a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['tower','towerSweep','xuanluChallenge','xuanluSweep'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun'].includes(a.command.type);
 }

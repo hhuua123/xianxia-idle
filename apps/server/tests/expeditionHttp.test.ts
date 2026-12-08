@@ -42,7 +42,8 @@ it('真实 HTTP 从零开荒至30：三段、奇遇链、宝箱、落库与重�
   for (let step = 1; step <= 30; step++) {
     let before = await db.getSave(userId);
     const paths = g.getExpeditionPaths(before.state, 'qingshilin');
-    const path = paths ? paths.indexOf((['rest', 'encounter', 'herbSlope', 'stoneCreek', 'beastDen', 'perilous'] as const).find(p => paths.includes(p))!) : undefined;
+    // 调息不推进轮数；本用例逐轮验证通关，不选择额外调息行动。
+    const path = paths ? paths.indexOf(paths.includes('encounter') ? 'encounter' : paths.find(p => p !== 'rest')!) : undefined;
     const command: MapCommand = { type: 'explore', realmId: 'qingshilin', ...(path !== undefined && { path }) };
     const r = await sync(before.version, [command]);
     expect(r.status, JSON.stringify(r.body)).toBe(200);

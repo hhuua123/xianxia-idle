@@ -238,6 +238,12 @@
       "subtitle": "照见本心",
       "file": "arena.webp",
       "ready": true
+    },
+    "xuanlu": {
+      "name": "玄炉秘境",
+      "subtitle": "十二重古炉试炼",
+      "file": "xuanlu.webp",
+      "ready": true
     }
   }
 }
