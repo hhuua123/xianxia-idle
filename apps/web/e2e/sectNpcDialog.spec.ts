@@ -20,10 +20,10 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     await expect(modal.locator('blockquote')).toContainText(g.getSectConfig('qingyun')!.motto);
     const bounds = await modal.boundingBox(); expect(bounds!.x).toBeGreaterThanOrEqual(0); expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     await page.screenshot({ path: `/private/tmp/sect-npc-${width}-${dark ? 'dark' : 'light'}.png` });
-    await modal.getByRole('button', { name: '送礼', exact: true }).click();
+    await modal.getByRole('button',{name:'返回选项',exact:true}).click();await modal.getByRole('button', { name: '送礼', exact: true }).click();
     await modal.locator('.sect-conversation-gift-list button').filter({ hasText: g.getItemConfig('lingcao_2')!.name }).click();
     await modal.getByRole('button', { name: '确认赠与楚明炉' }).click();
-    await expect(modal.getByRole('status')).toContainText('收下了你的心意');
+    await expect(page.locator('.action-notice-stack')).toContainText('收下了你的心意');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
     expect(saved.alchemy.affinity['qingyun:alchemy']).toBe(g.getItemConfig('lingcao_2')!.sellPrice);
     expect(saved.inventory.find((i: { itemId: string }) => i.itemId === 'lingcao_2').quantity).toBe(9);
