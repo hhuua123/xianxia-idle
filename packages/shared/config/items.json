@@ -567,7 +567,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_1.png",
-      "description": "渡劫时服用，每颗增加 5% 成功率，仅对同品境界生效。",
+      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
       "realmGrade": 1
     },
     {
@@ -579,7 +579,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_2.png",
-      "description": "渡劫时服用，每颗增加 5% 成功率，仅对同品境界生效。",
+      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
       "realmGrade": 2
     },
     {
@@ -591,7 +591,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_3.png",
-      "description": "渡劫时服用，每颗增加 5% 成功率，仅对同品境界生效。",
+      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
       "realmGrade": 3
     },
     {
@@ -603,7 +603,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_4.png",
-      "description": "渡劫时服用，每颗增加 5% 成功率，仅对同品境界生效。",
+      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
       "realmGrade": 4
     },
     {
@@ -2019,7 +2019,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "突破至筑基的大境界渡劫中使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
       "realmGrade": 2
     },
     {
@@ -2031,7 +2031,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_health.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升生命3点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 2
     },
     {
@@ -2043,7 +2043,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_attack.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升攻击0.36点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 2
     },
     {
@@ -2055,7 +2055,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_spirit.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升神识0.4点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 2
     },
     {
@@ -2067,7 +2067,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_physicalresist.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升物抗0.06点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 2
     },
     {
@@ -2079,7 +2079,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_magicresist.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升仙抗0.06点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 2
     },
     {
@@ -2091,7 +2091,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_speed.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升速度0.12点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 2
     },
     {
@@ -2103,7 +2103,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "突破至金丹的大境界渡劫中使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
       "realmGrade": 3
     },
     {
@@ -2115,7 +2115,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_health.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升生命9点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 3
     },
     {
@@ -2127,7 +2127,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_attack.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升攻击1.08点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 3
     },
     {
@@ -2139,7 +2139,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_spirit.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升神识0.5点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 3
     },
     {
@@ -2151,7 +2151,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_physicalresist.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升物抗0.07点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 3
     },
     {
@@ -2163,7 +2163,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_magicresist.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升仙抗0.07点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 3
     },
     {
@@ -2175,7 +2175,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_speed.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升速度0.14点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 3
     },
     {
@@ -2187,7 +2187,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "突破至元婴的大境界渡劫中使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
       "realmGrade": 4
     },
     {
@@ -2199,7 +2199,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_health.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升生命45点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 4
     },
     {
@@ -2211,7 +2211,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_attack.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升攻击5.4点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 4
     },
     {
@@ -2223,7 +2223,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_spirit.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升神识0.65点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 4
     },
     {
@@ -2235,7 +2235,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_physicalresist.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升物抗0.08点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 4
     },
     {
@@ -2247,7 +2247,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_magicresist.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升仙抗0.08点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 4
     },
     {
@@ -2259,7 +2259,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_speed.png",
-      "description": "丹堂炼制，使用效果与限制见丹方。",
+      "description": "每颗永久提升速度0.17点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
       "realmGrade": 4
     },
     {
@@ -2272,7 +2272,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/alchemy_pet.png",
-      "description": "灵兽跨大境界需20颗；旧突破丹保留原有等价用途。"
+      "description": "用于灵兽突破至筑基，通常消耗20颗。灵兽须完成当前阶段培养、血脉达到100%；主人须达到筑基，并备齐突破祭品。"
     },
     {
       "id": "alchemy_jindan_pet",
@@ -2284,7 +2284,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/alchemy_pet.png",
-      "description": "灵兽跨大境界需20颗；旧突破丹保留原有等价用途。"
+      "description": "用于灵兽突破至金丹，通常消耗20颗。灵兽须完成当前阶段培养、血脉达到100%；主人须达到金丹，并备齐突破祭品。"
     },
     {
       "id": "alchemy_yuanying_pet",
@@ -2296,7 +2296,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/alchemy_pet.png",
-      "description": "灵兽跨大境界需20颗；旧突破丹保留原有等价用途。"
+      "description": "用于灵兽突破至元婴，通常消耗20颗。灵兽须完成当前阶段培养、血脉达到100%；主人须达到元婴，并备齐突破祭品。"
     },
     {
       "id": "retreat_1h",
