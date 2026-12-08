@@ -1,7 +1,7 @@
 import {test, expect, type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type {PlayerState, SecretRealmId, RealmId} from '@xianxia/shared';
-import {navigateTo} from './lobbyHelpers';
+import {navigateTo, toggleTheme} from './lobbyHelpers';
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 
 function ready(period: number, id: SecretRealmId, exploration: number, realm: RealmId = 'foundation') {
@@ -25,6 +25,46 @@ async function open(page: Page, p: PlayerState) {
   await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
 }
 for (const width of [375, 1280]) {
+  for (const dark of [false, true]) test(`重新开始需确认，取消与Escape不丢进度 ${width}px ${dark}`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    const p = ready(2, 'qingshilin', 15);
+    p.mapProgress.realms.qingshilin.claimedMilestones = [10];
+    p.mapProgress.realms.qingshilin.condition = {healthBp: 4600, spiritBp: 3000};
+    p.mapProgress.realms.qingshilin.encountersByStage = [2, 1, 0];
+    await open(page, p);
+    if (dark) {
+      await page.getByRole('button', {name: '收起历练', exact: true}).click();
+      await navigateTo(page, '修炼'); await toggleTheme(page);
+      await navigateTo(page, '大地图');
+      await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
+    }
+    expect(await page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(dark);
+    const snapshot = () => page.evaluate(() => {
+      const player = JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player;
+      return {progress: player.mapProgress, stamina: player.stamina, inventory: player.inventory};
+    });
+    const before = await snapshot();
+    const restart = page.getByRole('button', {name: '重新开始', exact: true});
+    const confirmation = page.getByRole('dialog', {name: '重新开始本段？', exact: true});
+    await restart.click();
+    await expect(confirmation).toContainText('15/30'); await expect(confirmation).toContainText('10/30');
+    await expect(confirmation).toContainText('本段已推进的轮数需要重打');
+    await expect(confirmation.getByRole('button', {name: '取消重新开始', exact: true})).toBeFocused();
+    expect(await snapshot()).toEqual(before);
+    await page.screenshot({path: `/private/tmp/expedition-restart-${width}-${dark}.png`});
+    await page.keyboard.press('Escape'); await expect(confirmation).toBeHidden();
+    await expect(page.locator('.expedition-dialog')).toBeVisible(); await expect(restart).toBeFocused();
+    expect(await snapshot()).toEqual(before);
+    await restart.click(); await confirmation.getByRole('button', {name: '继续历练', exact: true}).click();
+    await expect(confirmation).toBeHidden(); expect(await snapshot()).toEqual(before);
+    await restart.click(); await confirmation.getByRole('button', {name: '确认重新开始', exact: true}).click();
+    await expect(confirmation).toBeHidden(); await expect(restart).toBeDisabled();
+    const after = await snapshot();
+    expect(after.progress.realms.qingshilin).toEqual({...before.progress.realms.qingshilin, exploration: 10, condition: undefined, seenEncounters: undefined});
+    expect(after.progress.actionNonce).toBe(before.progress.actionNonce);
+    expect(after.progress.dailyRunsByRealm).toEqual(before.progress.dailyRunsByRealm);
+    expect(after.stamina).toEqual(before.stamina); expect(after.inventory).toEqual(before.inventory);
+  });
   test(`灵草坡必须真实战斗，不能直接采集推进 ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900});
     const p = ready(0, 'qingshilin', 5, 'qi');

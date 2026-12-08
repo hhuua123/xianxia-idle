@@ -551,7 +551,7 @@ export function exploreSecretRealm(
     staminaSpent: MAP_CONFIG.exploreCost,
   });
 }
-/** 回城调息：本段进度退回段首、状态回满，不耗精力。 */
+/** 重新开始本段：进度退回段首、状态回满，不耗精力；界面确认后调用。 */
 export function retreatExpedition(state: PlayerState, realmId: string): GameActionResult<ExploreDetail> {
   if (!ready(state)) return rejectAction(state, 'invalid_map_state');
   const cfg = getSecretRealmConfig(realmId);
@@ -571,7 +571,7 @@ export function retreatExpedition(state: PlayerState, realmId: string): GameActi
   progress.exploration = checkpoint;
   resetStage(progress);
   return succeedAction(next, {
-    ...detail('retreat', '收束行迹，回城调息。'),
+    ...detail('retreat', `本段已重新开始，进度退回 ${checkpoint}/${MAP_CONFIG.explorationMax}，气血与灵力恢复全满。`),
     setback: { toExploration: checkpoint },
   });
 }

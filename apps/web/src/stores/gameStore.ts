@@ -393,7 +393,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   realm_cleared: '此秘境已开荒完毕，可一键历练',
   expedition_path_required: '请先选择一条路',
   expedition_path_invalid: '段末关卡不可择路，请直接迎战',
-  expedition_at_checkpoint: '已在段首，无需回城调息',
+  expedition_at_checkpoint: '已在本段起点，无需重新开始',
   no_secret_encounter: '这段机缘已经了结',
   invalid_choice: '请选择有效的奇遇选项',
   sweep_not_unlocked: '需击败守关 Boss 后方可一键历练',

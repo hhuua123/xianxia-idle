@@ -513,9 +513,10 @@ for (const width of [375, 1280])
     // 歇脚后再回城：退回段首 15，状态回满，按钮消失。
     await cards.nth(2).click();
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
-    await button(page, '回城调息').click();
+    await button(page, '重新开始').click();
+    await page.getByRole('dialog', {name: '重新开始本段？', exact: true}).getByRole('button', {name: '确认重新开始', exact: true}).click();
     expect((await saved(page)).mapProgress.realms.qingshilin).toMatchObject({ exploration: 15 });
-    await expect(button(page, '回城调息')).toBeDisabled();
+    await expect(button(page, '重新开始')).toBeDisabled();
   });
 
 for (const width of [375, 1280])
@@ -531,7 +532,7 @@ for (const width of [375, 1280])
     await inspectAtlasNode(page, '青石林');
     const panel = page.locator('.expedition-dialog');
     await expect(panel).toContainText(`段末精英 · ${getExpeditionGuardian(p, 'qingshilin')!.leader.name}`);
-    await expect(panel).toContainText('可先回城调息');
+    await expect(panel).toContainText('可重新开始本段恢复状态，但本段进度需重打');
     for (const dark of [false, true]) {
       await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
       await panel.scrollIntoViewIfNeeded();

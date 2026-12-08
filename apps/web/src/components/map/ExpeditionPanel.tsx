@@ -16,6 +16,7 @@ import {
 import type { ReactNode } from 'react';
 import { SealButton } from '../game/SealButton';
 import type { MapCommand, MapFeedback } from '../../stores/gameStore';
+import {ExpeditionRestart} from './ExpeditionRestart';
 import './expedition.css';
 
 const MAX = MAP_CONFIG.explorationMax;
@@ -89,7 +90,7 @@ export function Meter({ label, bp, tone }: { label: string; bp: number; tone: 'b
   );
 }
 
-/** 开荒行动：状态、三选一路口或段末战、回城调息。 */
+/** 开荒行动：状态、三选一路口或段末战、确认后重新开始本段。 */
 export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAction }: {
   player: PlayerState;
   realmId: SecretRealmConfig['id'];
@@ -151,7 +152,7 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
                 ? '携两名随从镇守此地，胜则开路，可一键历练。'
                 : `领一名随从拦路，胜则进入${STAGES[STAGES.indexOf(stage) + 1]?.name ?? '下一段'}，气血灵力回满。`}
             </p>
-            {worn && <p className="expedition-gate-warn">气血不足{share(MAP_CONFIG.expedition.restBelowBp)}，可先回城调息。</p>}
+            {worn && <p className="expedition-gate-warn">气血不足{share(MAP_CONFIG.expedition.restBelowBp)}；可重新开始本段恢复状态，但本段进度需重打。</p>}
           </div>
           <SealButton
             variant="gold"
@@ -164,10 +165,7 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
       )}
       {exploration > checkpoint && (
         <div className="expedition-retreat">
-          <SealButton variant="ink" disabled={busy} onClick={() => onAction({ type: 'retreat', realmId })}>
-            回城调息
-          </SealButton>
-          <small>退回第 {checkpoint} 步，状态回满，不耗精力</small>
+          <ExpeditionRestart player={player} realmId={realmId} busy={busy} onRestart={() => onAction({type: 'retreat', realmId})}/>
         </div>
       )}
     </section>

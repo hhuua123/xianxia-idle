@@ -1,11 +1,12 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
-  MAP_CONFIG, getExpeditionCheckpoint, getExpeditionCondition, getExpeditionGuardian,
+  MAP_CONFIG, getExpeditionCondition, getExpeditionGuardian,
   getExpeditionPaths, getExpeditionStep, getRemainingRealmRuns, isExpeditionChainDue,
   type MapReward, type ExpeditionPath, type PlayerState, type SecretRealmConfig,
 } from '@xianxia/shared';
 import { ScrollModal, SealButton } from '../game';
 import { ExpeditionTrack, Meter } from './ExpeditionPanel';
+import {ExpeditionRestart} from './ExpeditionRestart';
 import { syncClient } from '../../services/syncClient';
 import type { MapCommand, MapFeedback } from '../../stores/gameStore';
 import { ItemName } from '../game/RealmGrade';
@@ -46,7 +47,6 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
   const step = getExpeditionStep(player, id), paths = getExpeditionPaths(player, id);
   const guardian = getExpeditionGuardian(player, id), condition = getExpeditionCondition(player, id);
   const stageIndex = step ? MAP_CONFIG.milestones.findIndex(end => step.step <= end) : 2;
-  const checkpoint = getExpeditionCheckpoint(progress.exploration);
   const remaining = getRemainingRealmRuns(player, id);
   const pending = !!player.mapProgress.pendingSecretEncounter;
   const busy = working || sync.busy;
@@ -107,7 +107,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           <span className="journey-gate-seal">{progress.bossDefeated ? '通' : guardian?.kind === 'boss' ? '首' : '精'}</span>
           <h3>{progress.bossDefeated ? '此间山路，已尽入眼底' : `${guardian?.kind === 'boss' ? '守关' : '段末精英'} · ${guardian?.leader.name}`}</h3>
           <p>{progress.bossDefeated ? '三段已破，可返回舆图继续前行，或一键历练。' : '胜则开路，气血与灵力回满；败则退回本段起点。'}</p>
-          {!progress.bossDefeated && condition.healthBp < MAP_CONFIG.expedition.restBelowBp && <p className="journey-warning">气血未复，可先回城调息。</p>}
+          {!progress.bossDefeated && condition.healthBp < MAP_CONFIG.expedition.restBelowBp && <p className="journey-warning">气血未复；可重新开始本段恢复状态，但本段进度需重打。</p>}
           {guardian ? <SealButton variant="jade" disabled={!canAct} onClick={() => act({ type: 'explore', realmId: id })}>
             {guardian.kind === 'boss' ? '挑战守关 Boss' : '迎战段末精英'} · {MAP_CONFIG.exploreCost} 精力
           </SealButton> : <SealButton onClick={onClose}>返回山河舆图</SealButton>}
@@ -126,9 +126,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           <span><i className="journey-resource-icon is-daily" aria-hidden="true" />今日 <b>{MAP_CONFIG.dailyRunLimit - remaining}/{MAP_CONFIG.dailyRunLimit}</b></span>
         </div>
         {step && <div className="journey-return">
-          <SealButton variant="ink" disabled={busy || pending || progress.exploration === checkpoint}
-            onClick={() => act({ type: 'retreat', realmId: id })}>回城调息</SealButton>
-          <small>{progress.exploration === checkpoint ? '已在段首，气血与灵力充盈' : `退回第 ${checkpoint} 步，状态回满，不耗精力`}</small>
+          <ExpeditionRestart player={player} realmId={id} busy={busy} onRestart={() => act({ type: 'retreat', realmId: id })}/>
         </div>}
       </footer>
       <ScrollModal open={lootOpen} title="本次历练 · 收获簿" onClose={() => setLootOpen(false)}>

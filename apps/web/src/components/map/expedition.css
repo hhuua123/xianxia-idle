@@ -253,7 +253,7 @@
   min-height: 42px;
 }
 
-/* —— 回城调息 —— */
+/* —— 重新开始本段 —— */
 .expedition-retreat {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
