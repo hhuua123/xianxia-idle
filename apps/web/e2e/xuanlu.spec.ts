@@ -19,12 +19,16 @@ async function open(page:Page,p:PlayerState,dark=false){
  await expect(page.getByRole('main',{name:'玄炉秘境',exact:true})).toBeVisible();
 }
 async function saved(page:Page):Promise<PlayerState>{return page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);}
-for(const [width,height] of [[375,900],[375,667],[1280,720],[1280,900],[1536,1024]])for(const dark of [false,true])test(`玄炉概念复原与每日扫荡 ${width}x${height} ${dark}`,async({page})=>{
+for(const [width,height] of [[375,900],[375,667],[1280,720],[1280,900],[1536,1024]])for(const dark of [false,true])test(`玄炉界面与弹窗扫荡 ${width}x${height} ${dark}`,async({page})=>{
  await page.setViewportSize({width,height});await open(page,player(),dark);
  const screen=page.getByRole('main',{name:'玄炉秘境',exact:true});
  await expect(screen.getByRole('navigation',{name:'选择玄炉层数'}).getByRole('button')).toHaveCount(12);
  await expect(screen.getByRole('heading',{name:'第6层 · 镇炉石傀',exact:true})).toBeVisible();
  await expect(screen.locator('.xuanlu-core-drops li')).toHaveCount(6);await expect(screen.locator('.xuanlu-token')).toContainText('18');
+ await expect(screen.getByText(/十二重试炼|炼器材料秘境|每层独立随机掉落|本次扫荡/)).toHaveCount(0);
+ await expect(screen.getByRole('combobox')).toHaveCount(0);
+ expect(await screen.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(26);
+ expect(await screen.locator('.xuanlu-core-drops li').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(16);
  expect(await screen.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  const bad=await screen.locator('img').evaluateAll(images=>images.filter(img=>!(img as HTMLImageElement).complete||!(img as HTMLImageElement).naturalWidth).map(img=>(img as HTMLImageElement).src));expect(bad).toEqual([]);
  await expect(page.locator('.action-notice-stack .is-action-notice')).toHaveCount(0);
@@ -38,12 +42,28 @@ for(const [width,height] of [[375,900],[375,667],[1280,720],[1280,900],[1536,102
  if(width===375)await page.screenshot({path:`../../docs/forge-material-realm/evidence/xuanlu-${width}x${height}-${dark}-actions.png`});
  await screen.getByRole('button',{name:'扫荡已通关层',exact:true}).click();
  const confirm=page.getByRole('dialog',{name:'确认玄炉扫荡',exact:true});await expect(confirm).toContainText('今日唯一一次扫荡机会');
+ await expect(confirm.getByLabel('扫荡目标层数')).toHaveText('第 5 层');
+ await expect(confirm.getByRole('button',{name:'增加扫荡层数',exact:true})).toBeDisabled();
+ if((width===375&&height===667)||(width===1280&&height===720))await page.screenshot({path:`../../docs/forge-material-realm/evidence/sweep-dialog-${width}x${height}-${dark}.png`});
+ await confirm.getByRole('button',{name:'减少扫荡层数',exact:true}).click();await expect(confirm.getByLabel('扫荡目标层数')).toHaveText('第 4 层');
+ await confirm.getByRole('button',{name:'增加扫荡层数',exact:true}).click();await expect(confirm.getByLabel('扫荡目标层数')).toHaveText('第 5 层');
+ await confirm.getByRole('button',{name:'减少扫荡层数',exact:true}).click();
  await page.keyboard.press('Escape');expect(g.countUnlockedItem(await saved(page),'tower_token')).toBe(18);
- await screen.getByRole('button',{name:'扫荡已通关层',exact:true}).click();await confirm.getByRole('button',{name:'确认扫荡',exact:true}).click();
+ await screen.getByRole('button',{name:'扫荡已通关层',exact:true}).click();await expect(confirm.getByLabel('扫荡目标层数')).toHaveText('第 5 层');await confirm.getByRole('button',{name:'确认扫荡',exact:true}).click();
  const loot=page.getByRole('dialog',{name:'玄炉扫荡收获',exact:true});await expect(loot).toBeVisible();await loot.getByRole('button',{name:'关闭',exact:true}).click();
  const after=await saved(page);expect(g.countUnlockedItem(after,'tower_token')).toBe(13);expect(after.stamina).toEqual(before.stamina);expect(g.getXuanluState(after).maxFloor).toBe(5);
  await expect(screen.getByRole('button',{name:'今日已扫荡',exact:true})).toBeDisabled();
  await page.reload();await navigateTo(page,'大地图');await inspectAtlasNode(page,'玄炉秘境');await page.getByRole('button',{name:'进入玄炉秘境',exact:true}).click();await expect(screen.getByRole('button',{name:'今日已扫荡',exact:true})).toBeDisabled();
+});
+test('令牌不足时仍默认最高层，弹窗可降至可负担层数；边界与实际扣令正确',async({page})=>{
+ await page.setViewportSize({width:375,height:667});const p=player(5);p.inventory.find(i=>i.itemId==='tower_token')!.quantity=2;await open(page,p);
+ const screen=page.getByRole('main',{name:'玄炉秘境',exact:true});await screen.getByRole('button',{name:'扫荡已通关层',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'确认玄炉扫荡',exact:true}),minus=dialog.getByRole('button',{name:'减少扫荡层数',exact:true}),plus=dialog.getByRole('button',{name:'增加扫荡层数',exact:true});
+ await expect(dialog.getByLabel('扫荡目标层数')).toHaveText('第 5 层');await expect(dialog.getByRole('button',{name:'确认扫荡',exact:true})).toBeDisabled();
+ for(let n=0;n<4;n++)await minus.click();await expect(dialog.getByLabel('扫荡目标层数')).toHaveText('第 1 层');await expect(minus).toBeDisabled();
+ await plus.click();await expect(dialog.getByLabel('扫荡目标层数')).toHaveText('第 2 层');await expect(dialog.getByRole('button',{name:'确认扫荡',exact:true})).toBeEnabled();
+ await dialog.getByRole('button',{name:'确认扫荡',exact:true}).click();await expect(page.getByRole('dialog',{name:'玄炉扫荡收获',exact:true})).toContainText('已扫荡 2 层');
+ const after=await saved(page);expect(g.countUnlockedItem(after,'tower_token')).toBe(0);expect(g.getXuanluState(after).maxFloor).toBe(5);
 });
 test('玄炉真实挑战消耗精力，不消耗令牌；锁定和已通层不能重复挑战',async({page})=>{
  await page.setViewportSize({width:1280,height:900});await open(page,player(0));const before=await saved(page),screen=page.getByRole('main',{name:'玄炉秘境',exact:true});
