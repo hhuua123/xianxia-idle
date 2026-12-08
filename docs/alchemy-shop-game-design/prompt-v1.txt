@@ -1,0 +1,55 @@
+Use case: ui-mockup
+Asset type: A finished, production-quality visual concept for the INNER SHOP AREA of an existing Chinese xianxia RPG, landscape 16:9, approximately 1920×1080. A single coherent game screen, edge-to-edge, no browser chrome, no device mockup, no commentary labels outside the screen.
+
+Primary request:
+Redesign a dull web-looking alchemist shop into an immersive, tactile GAME merchant interface. The established game identity MUST stay: warm rice paper, ink, muted jade, antique gold, finely illustrated Chinese cultivation objects. This is an interface concept, not a marketing poster and not a fully dark fantasy UI.
+
+STYLE ANCHOR for the illustrated world layer:
+modern minimalist Chinese ink-wash (Guofeng) editorial illustration, serene Xianxia cultivation atmosphere, warm rice-paper beige background (#F5F2EB) with generous negative space, subtle muted jade green (#2E7D6B) and antique gold (#B58938) energy accents, crisp delicate linework, flat-meets-watercolor minimal shading, clean composition.
+Use tasteful physical depth and refined hand-painted game assets. Restrained bronze clasps, carved medicinal-leaf woodwork, pale silk, celadon ceramic and jade. Pale paper is the dominant surface, wood and bronze frame it. Do not turn the whole image brown. The illustration itself has no incidental lettering; the semantic UI layer uses the exact Chinese labels below.
+
+Design direction:
+An actual sect medicine cabinet and counter. Six distinct pill bottles stand in illuminated shallow wooden medicine compartments on two shelves, 3 bottles per shelf, with fitted jade/silk trays and little inset nameplates. The merchandise should feel like objects you can select, NOT 6 modern ecommerce cards. The selected compartment has a fine antique-gold outline and a small jade seal, no neon. On the right, an opened prescription folio resting on the counter forms the item inspection and purchase panel. It is a functional panel with legible details, not a wall of copy. The cabinet and folio should together feel like one authored RPG shop asset, with a slight natural depth while text remains front-facing and perfectly readable. A quiet low-contrast hint of apothecary shelving/herbs in the backdrop is enough. Do not add any character or NPC portrait; this is the inner shop area only.
+
+LAYOUT / hierarchy:
+- Compact top row: modest plaque title “丹堂”, and 3 tactile index plaques “丹方”, “丹药”, “丹炉”; “丹药” selected. At top right a small spirit-stone icon and “灵石 11,108”. No oversized headline.
+- Realm selection is a slim vertical bamboo/jade index attached to the LEFT edge of the cabinet: “炼气”, selected “筑基”, with smaller subdued locked “金丹”, “元婴”. This replaces an entire horizontal website filter row.
+- Above the physical merchandise cabinet, one compact integrated set of small tabs: “全部”, “破境”, “心魔”, “灵兽”, selected “属性”. These are attached parts of the cabinet, not browser text navigation with giant underlines.
+- Cabinet occupies roughly left 62%; right 33% is the open folio; remaining width is realm index and breathing room.
+- Keep all 6 products visible at once on desktop. Bottle imagery is prominent and distinct, type is moderate and readable. Per product: a bottle, its name, one small price line “130 灵石”, and “今日余 1/1”. NO repeated buy button on every slot. The ONLY purchase CTA is on the selected-item folio.
+- Footer is a thin, coherent part of the counter: small replenishment note “子时补货 · 属性丹今日可购 3/3”, with a modest “返回会面” control at lower left. All contents remain within a safe inset from decorative frames; decoration never overlaps labels or buttons.
+
+The six merchandise names, all priced at 130 spirit stones, all daily remaining 1/1:
+“筑基养元丹” — selected, pale celadon lotus bottle with ivory stopper and delicate antique-gold neck.
+“筑基龙虎丹” — amber/ivory bottle with subtle dragon-tiger motif.
+“筑基凝神丹” — pale blue jade bottle.
+“筑基金身丹” — warm golden celadon bottle.
+“筑基御法丹” — white-and-blue bottle with restrained gold filigree.
+“筑基轻身丹” — slender pale green bottle, light feather/leaf motif.
+Match the existing project's elegant jade bottle icon language; no photorealistic medicine packaging.
+
+EXACT SELECTED ITEM FOLIO CONTENT:
+Header: “筑基养元丹”
+Small grade stamp: “二品”
+A larger version of the SAME selected lotus bottle, on a small pale silk/jade stand.
+Clearly structured effect section, make the actual useful effect instantly findable:
+“服用效果”
+“生命永久 +3”
+“服用条件”
+“筑基及以上”
+“同名已服 0/20”
+Then compact availability and cost:
+“今日可购 1/1”
+“售价 130 灵石”
+One confident jade/antique-gold physical game button: “购入一颗”
+Small supplementary line if needed: “同名丹药累计最多服用20颗”
+Use the exact values. Do not invent multipliers, sale prices, bundles, combat power, star ratings or new currencies.
+
+REQUIREMENTS / future states to communicate through a sensible design:
+The same system has recipe/finished-pill/furnace categories; tiered realm availability; pill-use category filters; quantity remaining and balance; selected item effects and restrictions; purchase confirmation happens after pressing the CTA. Furnaces are one-time purchases and recipes can show learned status, but do not clutter this selected pill state with those other screens. Attribute pills: each type once daily, 3 total daily across all types; daily stock resets at midnight and quotas are shared across sects. This mock uses 3/3 total remaining and 1/1 per type as a coherent illustrative state.
+
+TYPOGRAPHY:
+Refined Songti/Chinese serif for compact headings, clear Chinese UI sans for body and numerals. At an eventual 1280px render, page heading about 24px, selected item 20px, body 14px, primary button 16px; preserve these proportions instead of giant type. Plain readable Arabic numerals. Text has adequate contrast on quiet pale backgrounds.
+
+AVOID:
+No SaaS dashboard, web tables, search bar, white ecommerce cards, browser-like pill tabs, huge typography, excessive horizontal rules, excessive blank website whitespace, repeated purchase buttons, generic glowing fantasy HUD, fluorescent outlines, heavy shiny 3D gold trim, unreadable calligraphy, random Chinese text, red notification badges, recharge buttons, new currencies, weapons, extra NPCs or decorative text. No labels hidden behind frames. Do not merely reskin the old web list; deliver a convincingly in-world RPG shop screen while preserving all necessary information.
