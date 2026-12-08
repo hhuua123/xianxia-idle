@@ -1,26 +1,24 @@
 import { AttributeNumber } from '../game/AttributeNumber';
 import { useId } from 'react';
 import {
-  SKILL_CONFIG, CRAFTING_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getGongfa, getSkillCapacity,
-  getItemConfig, realmMeets,
+  SKILL_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getGongfa, getSkillCapacity,
+  getItemConfig,
   type CombatStatId, type EquipmentSlot, type PlayerState,
 } from '@xianxia/shared';
 import { RealmLabel } from '../game/RealmGrade';
 import { realmDisplayName } from '../shell';
 import { lifespanRemainingRatio } from '../../lib/format';
 import { GearArt, GearName, NeishiNumber } from './NeishiPrimitives';
-import { getArtifactProgress } from './artifactPreview';
 import { qualityName } from '../../lib/inventoryPresentation';
 
 const displaySlots: EquipmentSlot[] = ['helm','weapon','ring','necklace','armor','boots'];
 const core: CombatStatId[] = ['health','attack','spirit','qiRecovery'];
 const secondary: CombatStatId[] = ['physicalResist','magicResist','accuracy','evade','crit','critResist','speed'];
 
-export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills, activeStat, activeSlot}: {
+export function CharacterOverview({player, onSlot, onStat, onSkills, activeStat, activeSlot}: {
   player: PlayerState;
   onSlot: (slot: EquipmentSlot) => void;
   onStat: (id: CombatStatId, anchor: HTMLButtonElement) => void;
-  onArtifact: () => void;
   onSkills: (id?: string) => void;
   activeStat?: CombatStatId;
   activeSlot?: EquipmentSlot;
@@ -31,8 +29,6 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
   const ratio = lifespanRemainingRatio(player.age, cap);
   const roots = SPIRIT_ELEMENTS.filter((element) => player.spiritRoots.affinity.includes(element.id));
   const origin = player.skills.originSkillId ? getGongfa(player.skills.originSkillId) : undefined;
-  const artifact = player.natalArtifact;
-  const progress = getArtifactProgress(artifact);
   const lifeLabel = useId();
   const statButton = (id: CombatStatId) => {
     const meta = SKILL_CONFIG.statMeta.find((entry) => entry.id === id)!;
@@ -103,13 +99,5 @@ export function CharacterOverview({player, onSlot, onStat, onArtifact, onSkills,
         </div>
       </div>
     </section>
-    {artifact.unlocked&&<section className="ns-artifact-summary" aria-label="本命法宝摘要">
-      <img src="/assets/neishi/jade_life_cauldron.webp" alt="" />
-      <div><small>本命法宝</small><h3>{artifact.name}</h3>
-        <p>{artifact.unlocked ? `${artifact.level} 阶 · ${progress.max ? '已满阶' : `器灵经验 ${progress.current} / ${progress.goal}`}`
-          : realmMeets(player, CRAFTING_CONFIG.artifact.unlockRealm) ? '尚未激活' : <><RealmLabel realmId={CRAFTING_CONFIG.artifact.unlockRealm} />解锁</>}</p>
-      </div>
-      <button type="button" onClick={onArtifact}>进入温养 ›</button>
-    </section>}
   </div>;
 }

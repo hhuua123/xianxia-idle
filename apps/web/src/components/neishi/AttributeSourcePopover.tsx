@@ -8,9 +8,9 @@ import {
 import { NeishiDialog, NeishiNumber } from './NeishiPrimitives';
 import { slotName } from '../../lib/inventoryPresentation';
 
-export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,onRoots,onArtifact,onCodex}: {
+export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,onRoots,onCodex}: {
   player: PlayerState; id:CombatStatId; anchor:HTMLButtonElement; close:()=>void;
-  onSlot:(slot:EquipmentSlot)=>void; onSkills:(id:string)=>void; onRoots:()=>void; onArtifact:()=>void; onCodex:()=>void;
+  onSlot:(slot:EquipmentSlot)=>void; onSkills:(id:string)=>void; onRoots:()=>void; onCodex:()=>void;
 }) {
   const [point, setPoint] = useState({left:12,top:12,pointer:36,flipped:false});
   useLayoutEffect(() => {
@@ -42,7 +42,7 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
       case 'origin': case 'passive': case 'attack': return [`${source.kind === 'origin' ? '主修心法' : source.kind === 'attack' ? '攻击功法' : '防御功法'} · ${getGongfa(source.sourceId)?.name}`,()=>onSkills(source.sourceId)];
       case 'alchemy': return ['丹药滋养'];
       case 'pet': return ['出战灵兽 · 皇级光环'];
-      case 'artifact': return [player.natalArtifact.name,onArtifact];
+      case 'artifact': return [player.natalArtifact.name];
       case 'codex': return [`旧道藏底蕴 · ${getLegacySkillConfig(source.sourceId)?.name ?? '已承传'}`,onCodex];
       case 'multiplier': return ['共鸣与衰朽结算'];
     }

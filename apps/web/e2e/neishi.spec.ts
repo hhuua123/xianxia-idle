@@ -66,7 +66,7 @@ async function capture(page:Page, screen:string) {
 }
 
 for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
-  test(`内视四状态 ${width}×${height}`,async({page})=>{
+  test(`内视人物、换装与来源 ${width}×${height}`,async({page})=>{
     await page.setViewportSize({width,height});
     await page.emulateMedia({reducedMotion:'reduce'});
     const original=fixture();
@@ -110,68 +110,19 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await page.keyboard.press('Escape');
     await expect(traced).toHaveCount(0);
     await expect(button(page,'查看攻击来源')).toBeFocused();
-    await button(page,'本命法宝').click();
-    const iron = page.getByRole('textbox',{name:'投入玄铁'});
-    if(width>=951){
-      // The compact desktop layout supersedes the old 1920-only fixed coordinates.
-      expect(await page.locator('.ns-main').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
-      const anchors=['iron-quantity','iron-preset-10','iron-preset-50','iron-preset-100'];
-      const bounds=await Promise.all(anchors.map(anchor=>page.locator(`[data-ns-anchor="${anchor}"]`).boundingBox()));
-      for(let i=0;i<bounds.length;i++){
-        const box=bounds[i]!;
-        expect(box.height).toBeGreaterThanOrEqual(39);
-        expect(box.y+box.height).toBeLessThan(height);
-        if(i) expect(box.x).toBeGreaterThanOrEqual(bounds[i-1]!.x+bounds[i-1]!.width+5);
-      }
-      expect((await iron.boundingBox())!.width).toBeGreaterThanOrEqual(72);
-    }
-    const materials=original.inventory.filter((item)=>item.itemId==='gift_sword');
-    for (const item of materials) await page.getByRole('checkbox',{name:`吞噬选择飞剑实例${item.instanceId}`}).check();
-    await iron.fill('10');
-    await expect(page.getByRole('region',{name:'温养材料'})).toContainText('+40');
-    await expect(page.locator('.ns-experience')).toContainText('温养后本阶 30 / 100');
-    if(width===375){
-      const decrease = button(page,'减少玄铁');
-      const increase = button(page,'增加玄铁');
-      const protection = page.locator('.ns-include-enhanced');
-      const hitAreas: Record<string,{width:number;height:number}> = {};
-      for(const [name,control] of [['decrease',decrease],['increase',increase],['protection',protection]] as const){
-        const hitArea = await control.boundingBox();
-        if(!hitArea) throw new Error(`Missing hit area: ${name}`);
-        expect(hitArea.width).toBeGreaterThanOrEqual(44);
-        expect(hitArea.height).toBeGreaterThanOrEqual(44);
-        hitAreas[name] = {width:hitArea.width,height:hitArea.height};
-      }
-      await increase.click();
-      await expect(iron).toHaveValue('11');
-      await decrease.click();
-      await expect(iron).toHaveValue('10');
-      const enhanced = original.inventory.find((item)=>item.itemId==='zixiaodi_blade')!;
-      const candidate = page.getByRole('checkbox',{name:`吞噬选择紫霄法剑实例${enhanced.instanceId}`});
-      await expect(candidate).toBeDisabled();
-      const labelWidth = hitAreas.protection.width;
-      await protection.click({position:{x:labelWidth-12,y:22}});
-      await expect(candidate).toBeEnabled();
-      await protection.click({position:{x:labelWidth-12,y:22}});
-      await expect(candidate).toBeDisabled();
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-      expect(await page.locator('.ns-main').evaluate((el)=>el.scrollWidth)).toBeLessThanOrEqual(
-        await page.locator('.ns-main').evaluate((el)=>el.clientWidth),
-      );
-      const evidenceDir = process.env.NEISHI_EVIDENCE_DIR;
-      if(evidenceDir){
-        writeFileSync(join(evidenceDir,'375-nurture-hit-areas.json'),JSON.stringify(hitAreas,null,2));
-      }
-      await page.locator('.ns-main').evaluate((el)=>{el.scrollTop=0;});
-      await capture(page,'375-nurture-vessel');
-      await button(page,'复核温养').scrollIntoViewIfNeeded();
-    }
-    await capture(page,`${width}-nurture`);
-    await button(page,'复核温养').click();
-    await expect(page.getByRole('dialog',{name:'确认温养材料'})).toContainText('不可撤销');
+    await expect(button(page,'本命法宝')).toHaveCount(0);
+    await expect(page.getByRole('region',{name:'本命法宝摘要'})).toHaveCount(0);
+    await expect(button(page,'进入温养 ›')).toHaveCount(0);
+    await expect(button(page,'复核温养')).toHaveCount(0);
+    const legacyArtifact=traced.locator('.ns-source-list article').filter({hasText:original.natalArtifact.name});
+    await button(page,'查看攻击来源').click();
+    await expect(legacyArtifact).toHaveCount(1);
+    await expect(legacyArtifact.getByRole('button')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    await expect(button(page,'复核温养')).toBeEnabled();
-    expect((await saved(page)).natalArtifact.experience).toBe(40);
+    await button(page,'道藏').click();
+    await expect(page.locator('.ns-codex')).toBeVisible();
+    await button(page,'人物').click();
+    expect((await saved(page)).natalArtifact).toEqual(original.natalArtifact);
     expect((await saved(page)).inventory).toEqual(original.inventory);
     if(width===1920){
       await button(page,'返回大厅').click();
@@ -197,71 +148,23 @@ test('装备变化使确认失效，返回纳戒后重新核对或换装，并�
   await button(page,'锁定物品').click();
   await button(page,'穿戴装备').click();
   await button(page,'返回内视').click();
-  await expect(page.getByRole('dialog',{name:'更换武器'})).toContainText('原选装备已不在纳戒');
+  await expect(page.getByRole('dialog',{name:'更换武器'}).getByRole('alert')).toContainText('候选或属性已变化');
+  await expect(button(page,'请选择候选装备')).toBeDisabled();
   const player=await saved(page);
   expect(player.equipmentSlots.weapon).toMatchObject({instanceId:candidate.instanceId,locked:true,enhanceLevel:2});
   expect(player.inventory.find(({instanceId})=>instanceId===old.instanceId)?.enhanceLevel).toBe(0);
 });
 
-for (const mode of ['retry','lost'] as const) {
-  test(`在线温养 ${mode} 保持原请求，离页返回仍等待权威回执`,async({page})=>{
-    await page.setViewportSize({width:1280,height:720});
-    await page.goto('/');
-    await button(page,'设置').click();
-    const auth=page.getByRole('dialog',{name:'系统设置'});
-    await auth.getByLabel('账号',{exact:true}).fill('browser_nurture_'+mode);
-    await auth.getByLabel('密码',{exact:true}).fill('browser-nurture-password');
-    await auth.getByRole('button',{name:'登录云籍',exact:true}).click();
-    await expect(auth).not.toBeVisible();
-    await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
-    await navigateTo(page,'内视');
-    await button(page,'本命法宝').click();
-    const payloads:unknown[]=[];
-    const session = ():Promise<{version:number;state:PlayerState;pendingActions:unknown[]}> =>
-      page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));
-    const before=await session();
-    let finish!:()=>void;
-    const deferred=new Promise<void>((resolve)=>{finish=resolve;});
-    await page.route('**/api/sync/gongfa-v1',async(route)=>{
-      const body=route.request().postDataJSON();
-      if(!body.actions.some((action:{kind:string;command?:{type:string}})=>action.kind==='growth'&&action.command?.type==='artifact'))
-        return route.continue();
-      payloads.push(body);
-      if(payloads.length>1) return route.continue();
-      await deferred;
-      if(mode==='retry') return route.fulfill({status:503,body:'busy'});
-      const committed=await route.fetch();
-      expect(committed.status()).toBe(200);
-      expect((await committed.json()).actionResults[0]).toMatchObject({
-        kind:'artifact-feed',instanceIds:[1,2],iron:10,experience:40,
-      });
-      return route.abort();
-    });
-    for (const id of [1,2]) await page.getByRole('checkbox',{name:`吞噬选择飞剑实例${id}`}).check();
-    await page.getByRole('textbox',{name:'投入玄铁'}).fill('10');
-    await button(page,'复核温养').click();
-    await button(page,'确认温养').click();
-    await expect(page.getByRole('status').filter({hasText:'正在等待温养回执'})).toBeVisible();
-    await expect(button(page,'等待温养回执')).toBeDisabled();
-    expect((await session()).state.inventory).toEqual(before.state.inventory);
-    expect((await session()).state.resources.iron).toBe(before.state.resources.iron);
-    await button(page,'返回大厅').click();
-    await navigateTo(page,'内视');
-    await button(page,'本命法宝').click();
-    await expect(page.getByRole('status').filter({hasText:'2 件装备 / 10 份玄铁'})).toBeVisible();
-    finish();
-    await expect(button(page,'重试同步')).toBeVisible();
-    await button(page,'重试同步').click();
-    await expect(page.getByRole('status').filter({hasText:mode==='retry'?'温养完成':'权威状态已刷新'})).toBeVisible();
-    const after=await session();
-    expect(payloads).toHaveLength(2);
-    expect(payloads[0]).toEqual(payloads[1]);
-    expect(after.pendingActions).toEqual([]);
-    expect(after.version).toBe(before.version+1);
-    expect(after.state.natalArtifact).toMatchObject({unlocked:true,level:1,experience:40});
-    expect(after.state.inventory).toHaveLength(0);
-    expect(after.state.resources.iron).toBe(g.unitsToMicros(90));
-    if(mode==='lost') await expect(page.getByText(/温养完成/)).toHaveCount(0);
+for (const width of [375,1280]) {
+  test(`未激活法宝的内视也隐藏入口 ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:812});
+    const original=fixture();original.natalArtifact=g.createInitialPlayerState().natalArtifact;
+    await seed(page,original);await page.goto('/');await navigateTo(page,'内视');
+    await expect(button(page,'本命法宝')).toHaveCount(0);
+    await expect(page.getByRole('region',{name:'本命法宝摘要'})).toHaveCount(0);
+    await expect(button(page,'复核温养')).toHaveCount(0);
+    expect((await saved(page)).natalArtifact).toEqual(original.natalArtifact);
+    await capture(page,`${width}-artifact-closed`);
   });
 }
 

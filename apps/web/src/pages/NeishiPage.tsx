@@ -8,10 +8,9 @@ import { DaoCodexPanel } from '../components/growth/PreservationPanels';
 import { CharacterOverview } from '../components/neishi/CharacterOverview';
 import { EquipmentCompareDrawer } from '../components/neishi/EquipmentCompareDrawer';
 import { AttributeSourcePopover } from '../components/neishi/AttributeSourcePopover';
-import { ArtifactNurturePanel } from '../components/neishi/ArtifactNurturePanel';
 import '../components/neishi/neishi.css';
 
-type Section = 'person' | 'artifact' | 'codex';
+type Section = 'person' | 'codex';
 type Overlay =
   | { kind: 'gear'; slot: EquipmentSlot; candidateId?: number | null }
   | { kind: 'attribute'; id: CombatStatId; anchor: HTMLButtonElement };
@@ -44,7 +43,7 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
       <GameBackButton ref={backRef} onClick={()=>navigate('cultivate')} />
       <div className="ns-title"><h1>内视</h1><span>观己身 · 明所修</span></div>
       <nav className="ns-tabs" aria-label="内视分页">
-        {([['person','人物'],['artifact','本命法宝'],['codex','道藏']] as const).filter(([id])=>id!=='artifact'||player.natalArtifact.unlocked).map(([id,name])=>
+        {([['person','人物'],['codex','道藏']] as const).map(([id,name])=>
           <button key={id} type="button" aria-pressed={section===id} onClick={()=>selectSection(id)}>{name}</button>)}
       </nav>
       <nav className="ns-shortcuts" aria-label="修行快捷入口">
@@ -59,10 +58,10 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
     <main className="ns-main">
       {sync.online && !sync.authenticated ? <p className="ns-waiting" role="status">正在读取云端状态 · {sync.message}</p>
         : section==='person' ? <CharacterOverview player={player} onSlot={selectSlot}
-          onStat={(id,anchor)=>setOverlay({kind:'attribute',id,anchor})} onArtifact={()=>selectSection('artifact')} onSkills={openSkills}
+          onStat={(id,anchor)=>setOverlay({kind:'attribute',id,anchor})} onSkills={openSkills}
           activeStat={overlay?.kind==='attribute' ? overlay.id : undefined}
           activeSlot={overlay?.kind==='gear' ? overlay.slot : undefined} />
-          : section==='artifact' ? <ArtifactNurturePanel /> : <div className="ns-codex"><DaoCodexPanel /></div>}
+          : <div className="ns-codex"><DaoCodexPanel /></div>}
     </main>
     <footer className="ns-footer">{sync.online ? `云端 · ${sync.message}` : 'Esc 返回大厅'}</footer>
     {!(sync.online && !sync.authenticated) && overlay?.kind==='gear' &&
@@ -74,7 +73,7 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
         }} onNotice={setNotice} />}
     {!(sync.online && !sync.authenticated) && overlay?.kind==='attribute' &&
       <AttributeSourcePopover key={overlay.id} player={player} id={overlay.id} anchor={overlay.anchor} close={()=>setOverlay(null)}
-        onSlot={selectSlot} onSkills={openSkills} onRoots={()=>navigate('roots')} onArtifact={()=>selectSection('artifact')}
+        onSlot={selectSlot} onSkills={openSkills} onRoots={()=>navigate('roots')}
         onCodex={()=>selectSection('codex')} />}
   </>;
 }
