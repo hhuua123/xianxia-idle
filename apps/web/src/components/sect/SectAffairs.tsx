@@ -94,8 +94,6 @@ export function WorkshopMerchant({profession,toolsOnly=false}: {profession: 'alc
   const tools=getWorkshopToolOffers(player,profession);
   const pills=profession==='alchemy'&&!toolsOnly?getAlchemyPillOffers(player).filter((p)=>p.realmId==='qi'):[];
   const tool=tools.find((t)=>t.itemId===confirm),pill=pills.find((p)=>p.itemId===confirm);
-  const [selectedTool,setSelectedTool]=useState<string|null>(null),[toolDetailOpen,setToolDetailOpen]=useState(false);
-  const currentTool=tools.find(t=>t.itemId===selectedTool)??tools[0];
   async function buy() {
     if(busy||pending||!confirm)return;
     setBusy(true);
@@ -107,10 +105,6 @@ export function WorkshopMerchant({profession,toolsOnly=false}: {profession: 'alc
         :useGameStore.getState().growthAction({type:'alchemy',intent,actionId:getAlchemy(p).actionId+1,quote:alchemyQuote(p,intent)}));
       setNotice(result.message);if(result.ok)setConfirm(null);
     } catch {setNotice('交易结果尚未确认，请先核对同步状态。');} finally {setBusy(false);}
-  }
-  if(toolsOnly&&currentTool){
-    const detail=<><header><h3><ItemName itemId={currentTool.itemId}/></h3><p><ItemGrade itemId={currentTool.itemId}/></p></header><img className="alch-shop-main-art" src={getItemConfig(currentTool.itemId)?.icon} alt=""/><section className="shop-effect"><dl><div><dt>持有效果</dt><dd>地火租金 −{currentTool.discountPercent}%</dd></div><div><dt>使用条件</dt><dd>{getRealmConfig(currentTool.realmId).name}及以上</dd></div><div><dt>购置状态</dt><dd>{currentTool.owned?'已持有':'购入一次，持续生效'}</dd></div></dl></section><dl><div><dt>售价</dt><dd><GameNumber value={currentTool.price}/> 灵石</dd></div></dl><div className="alch-shop-detail-action"><SealButton disabled={busy||pending||!currentTool.affordable} onClick={()=>{setToolDetailOpen(false);setConfirm(currentTool.itemId);}}>{currentTool.owned?'已持有':currentTool.realmRequired?'筑基解锁':'购入炉鼎'}</SealButton><small>{!currentTool.owned&&!currentTool.realmRequired&&!currentTool.affordable?'灵石不足':''}</small></div></>;
-    return <section className="alchemy-tool-catalogue" aria-label="丹炉购置"><div className="alch-shop-layout"><div className="alchemy-shop-list">{tools.map(t=><article key={t.itemId} data-selected={t.itemId===currentTool.itemId}><button className="alch-shop-select" aria-label={`查看${getItemConfig(t.itemId)?.name}`} onClick={()=>{setSelectedTool(t.itemId);if(window.matchMedia('(max-width:700px)').matches)setToolDetailOpen(true);}}><img src={getItemConfig(t.itemId)?.icon} alt=""/><span><h4><ItemName itemId={t.itemId}/></h4><p><GameNumber value={t.price}/> 灵石</p><strong>{t.owned?'已持有':'购入一次'}</strong></span></button></article>)}</div><section className="alch-shop-detail" aria-label="丹炉详情">{detail}</section></div><ScrollModal open={toolDetailOpen} title="丹炉详情" className="alch-shop-mobile" closePosition="top-right" onClose={()=>setToolDetailOpen(false)}>{detail}</ScrollModal><ScrollModal open={!!confirm} title="确认购买" onClose={()=>setConfirm(null)}><p>购买 <ItemName itemId={currentTool.itemId}/>，消耗 {currentTool.price} 灵石。</p><SealButton disabled={busy||pending||!tool?.affordable} onClick={()=>void buy()}>确认购买</SealButton></ScrollModal></section>;
   }
   return <section className="sect-workshop-merchant" aria-label={profession==='alchemy'?(toolsOnly?'丹炉购置':'长老直售'):'器鼎购置'}>
     {!toolsOnly&&<h3>{profession==='alchemy'?'长老直售':'器鼎购置'}</h3>}<div className="sect-merchant-grid">

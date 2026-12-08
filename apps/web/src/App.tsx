@@ -44,9 +44,6 @@ function CurrentPage() {
 }
 configureFloatingScope(() => `${syncClient.getSnapshot().generation}:${useGameStore.getState().inventorySaveEpoch}`);
 
-import './styles/game-shops.css';
-import './styles/faithful-alchemy.css';
-
 export default function App() {
   const sync = useSyncExternalStore(
     syncClient.subscribe,

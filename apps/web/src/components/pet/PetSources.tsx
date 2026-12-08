@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  PET_CONFIG, PET_REALMS, PET_SPECIES, getItemConfig, countUnlockedItem, queryPetOffer,
+  PET_CONFIG, PET_REALMS, PET_SPECIES, countUnlockedItem, queryPetOffer,
   type PetCommand, type PetRealm, type PetShopMaterial, type PetSpecies, type PlayerState,
 } from '@xianxia/shared';
 import { GameNumber, ItemName } from '../game';
@@ -166,7 +166,7 @@ function ShopBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h:
           const used = yard.today.purchases[id] ?? 0;
           const offer = q(player, { type: 'buyMaterial', itemId: id, quantity: 1 });
           return (
-            <li key={id} className="pet-src-row"><img className="pet-shop-art" src={getItemConfig(id)?.icon} alt=""/>
+            <li key={id} className="pet-src-row">
               <span><ItemName itemId={id} /> <small className="pet-muted">今日 {used}/{limit}</small></span>
               <span className="pet-src-controls">
                 <small><GameNumber value={offer.plan.cost.stones} /> 灵石</small>

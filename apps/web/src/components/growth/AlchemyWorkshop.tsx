@@ -62,14 +62,14 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   const qiPills=getAlchemyPillOffers(player).filter(x=>x.realmId==='qi');
   const shelfRank=shopTab==='pill'&&requestedRank===0?0:shopTab==='pill'?Math.min(rank,2):rank;
   const shelfRanks=shopTab==='pill'?[...(qiPills.length?[0]:[]),...ranks.filter(n=>n<3)]:ranks;
-  const offers=[...shop.map(x=>({...x,category:x.recipe.category,rank:x.recipe.rank,used:state.used[x.itemId]??0})),...qiPills.map(x=>({...x,recipeId:null,category:'breakthrough',rank:0,learned:false,manualPrice:0,pillPrice:x.price}))];
+  const offers=[...shop.map(x=>({...x,category:x.recipe.category,rank:x.recipe.rank})),...qiPills.map(x=>({...x,recipeId:null,category:'breakthrough',rank:0,learned:false,manualPrice:0,pillPrice:x.price}))];
   const offer=purchase?.type==='buyManual'?offers.find(x=>x.recipeId===purchase.recipeId):purchase?.type==='buyPill'?offers.find(x=>x.itemId===purchase.itemId):undefined;
   const price=offer?(purchase?.type==='buyManual'?offer.manualPrice:offer.pillPrice??0):0;
   return <section className="alchemy-elder-shop" aria-label="长老丹药铺">
    <nav className="alchemy-shop-tabs" aria-label="长老商店分类"><button aria-label="求购丹方" aria-pressed={shopTab==='manual'} onClick={()=>setShopTab('manual')}>丹方</button><button aria-label="购买丹药" aria-pressed={shopTab==='pill'} onClick={()=>{setShopTab('pill');if(!ranks.length)setRank(0);}}>丹药</button><button aria-label="购买丹炉" aria-pressed={shopTab==='furnace'} onClick={()=>setShopTab('furnace')}>丹炉</button><span>灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></span></nav>
    {shopTab==='furnace'?<WorkshopMerchant profession="alchemy" toolsOnly/>:<>
-    <p>{shopTab==='manual'?'研习一次，永久掌握。':`子时补货 · 属性丹今日可购 ${Math.max(0,ALCHEMY.attributeDailyLimit-(state.shopDay===player.sect.dayIndex?Object.entries(state.dailyPurchases??{}).filter(([id])=>ALCHEMY.recipes.some(r=>r.itemId===id&&r.category==='attribute')).reduce((n,[,qty])=>n+qty,0):0))}/${ALCHEMY.attributeDailyLimit}`}</p>
-    <nav className="alch-ranks" aria-label="货架品阶">{[0,1,2,3].map(n=><button disabled={!shelfRanks.includes(n)} key={n} aria-pressed={shelfRank===n} onClick={()=>setRank(n)}>{['炼气','筑基','金丹','元婴'][n]}</button>)}</nav>
+    <p>{shopTab==='manual'?'研习一次，永久掌握。':'子时补货 · 属性丹每种限1颗，每日合计限3颗。'}</p>
+    <nav className="alch-ranks" aria-label="货架品阶">{shelfRanks.map(n=><button key={n} aria-pressed={shelfRank===n} onClick={()=>setRank(n)}>{['炼气','筑基','金丹','元婴'][n]}</button>)}</nav>
     {!shelfRanks.length?<p className="alch-shop-empty">筑基后可购买丹方并拜师炼制。</p>:<AlchemyShopCatalogue key={shopTab} offers={offers.filter(x=>x.rank===shelfRank&&(shopTab==='manual'?x.recipeId!==null:x.pillPrice!==null))} manual={shopTab==='manual'} balance={resourceUnits(player.resources.spiritStone)} disabled={busy||pending} onPurchase={setPurchase}/>}
    </>}
 

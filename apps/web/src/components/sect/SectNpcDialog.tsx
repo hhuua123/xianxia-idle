@@ -77,7 +77,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
       {profession&&<button type="button" className="npc-dialogue-choice" onClick={()=>setView('mentor')}>拜师与考核</button>}
       <button type="button" className="npc-dialogue-choice" data-primary="true" onClick={onService}>{building.id==='library'?'学习功法':building.id==='market'?'购买物资':`前往${building.name}`}</button>
     </>}/>;
-  return <ScrollModal open title={view==='shop'?(profession==='alchemy'?'丹堂':'炼器物资'):`与${npc.name}交流`} className={`sect-conversation ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel="结束会面" onClose={endMeeting}>
+  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel="结束会面" onClose={endMeeting}>
     <header className="sect-conversation-person">
       <div className="sect-conversation-portrait"><img src={npc.avatar} alt={npc.name} /></div>
       <div><span className="sect-conversation-location">{sect.name} · {building.name}</span><h3>{npc.name}</h3><p>{npc.role}{figure?.realm ? ` · ${figure.realm}` : ''}</p>

@@ -457,7 +457,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               </div>
             )}
             {wanderer && (
-              <ScrollCard variant="gold" className="map-wanderer-shop">
+              <ScrollCard variant="gold">
                 <div className="game-page-title">
                   <h2>{wanderer.name}</h2>
                   <SealBadge variant="gold">每日云游散修</SealBadge>
@@ -499,7 +499,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             )}
           </>
         )}
-        <ScrollModal className="map-city-shop" open={shopOpen} title="百宝坊市" onClose={() => setShopOpen(false)}>
+        <ScrollModal open={shopOpen} title="百宝坊市" onClose={() => setShopOpen(false)}>
           <p className="sect-intro">商盟通用货物，以灵石购入。</p>
 
           <ul className="map-city-goods">
@@ -507,7 +507,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               const alternate = getAlternateGongfa(player, g.itemId);
               const itemId = alternate?.itemId ?? g.itemId;
               return (
-              <li key={g.itemId}><img src={getItemConfig(itemId)?.icon} alt=""/>
+              <li key={g.itemId}>
                 <div>
                   <h3>{alternate && !alternate.itemId ? '拜入宗门后可见传承' : <><ItemName itemId={itemId} /> <ItemGrade itemId={itemId} /></>}</h3>
                   <p>
