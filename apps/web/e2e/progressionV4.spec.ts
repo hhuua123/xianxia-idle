@@ -29,7 +29,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`V4丹器详�
  await page.getByRole('button',{name:'开炉炼器',exact:true}).click();await page.getByRole('dialog',{name:'确认炼器',exact:true}).getByRole('button',{name:'确认',exact:true}).click();
  const made=page.getByRole('dialog',{name:'器成 · 淬火收锋',exact:true});await expect(made).toContainText('%');await made.getByRole('button',{name:'关闭',exact:true}).click();
  const before=(await saved(page)).inventory.find(i=>i.forgedRolls)!;
- await page.getByRole('button',{name:'消耗洗练石 · 洗练',exact:true}).click();await page.getByRole('dialog',{name:'确认师承事务',exact:true}).getByRole('button',{name:'确认',exact:true}).click();
+ await page.locator('.forge-refine summary').click();await page.getByRole('button',{name:'消耗洗练石 · 洗练',exact:true}).click();await page.getByRole('dialog',{name:'确认师承事务',exact:true}).getByRole('button',{name:'确认',exact:true}).click();
  const refined=page.getByRole('dialog',{name:'洗练完成',exact:true});await expect(refined).toContainText('属性已提升');await refined.getByRole('button',{name:'关闭',exact:true}).click();
  const after=(await saved(page)).inventory.find(i=>i.instanceId===before.instanceId)!;for(const [id,n]of Object.entries(before.forgedRolls!))expect(after.forgedRolls![id as CombatStatId]).toBe(Math.min(12000,n+200));
  await clean(page,width);await expect(page.locator('.floating-text.is-action-notice')).toHaveCount(0,{timeout:8000});await page.screenshot({path:`../../docs/gameplay-v4/evidence/forge-${width}-${dark}.png`,fullPage:true});await page.getByRole('button',{name:'返回宗门',exact:true}).click();

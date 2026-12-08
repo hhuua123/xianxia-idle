@@ -87,7 +87,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
     <section className="sect-conversation-body">
       {view!=='shop'&&<><h4>人物小记</h4><p className="sect-conversation-bio">{intro}</p></>}
       {view!=='shop'&&<blockquote aria-live="polite">「{line}」</blockquote>}
-      {view === 'shop' && profession === 'alchemy' && <><WorkshopMerchant profession="alchemy"/><AlchemyWorkshop shopOnly /></>}
+      {view === 'shop' && profession === 'alchemy' && <AlchemyWorkshop shopOnly />}
       {view === 'shop' && profession === 'forging' && <><ProgressionSupplyShop vendor="forging"/><WorkshopMerchant profession="forging"/></>}
       {view === 'mentor' && profession === 'forging' && <ForgingWorkshop mentorOnly/>}
       {view === 'mentor' && profession === 'alchemy' && <AlchemyWorkshop mentorOnly />}

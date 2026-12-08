@@ -2,11 +2,12 @@ import './progression-supplies.css';
 import { useActionNotice } from '../game/ActionNotice';
 import {WorkshopItemModal} from './WorkshopItemModal';
 import {AlchemyShopCatalogue} from './AlchemyShopCatalogue';
+import {WorkshopMerchant} from '../sect/SectAffairs';
 import { AlchemyFurnace } from './AlchemyFurnace';
 import './alchemy-page.css';
 import {useAlchemyJourney} from '../../stores/alchemyJourney';
 import { useState, useEffect, useSyncExternalStore } from 'react';
-import { ALCHEMY, ALCHEMY_EXAM, getAlchemy, getAlchemyPlan, getAlchemyShop, getAlchemyRealmRanks, knowsAlchemyRecipe, alchemyPromotion, alchemyQuote, getItemConfig, resourceUnits, type AlchemyIntent, type AlchemyReceipt } from '@xianxia/shared';
+import { ALCHEMY, ALCHEMY_EXAM, getAlchemy, getAlchemyPlan, getAlchemyShop, getAlchemyPillOffers, getAlchemyRealmRanks, knowsAlchemyRecipe, alchemyPromotion, alchemyQuote, getItemConfig, resourceUnits, type AlchemyIntent, type AlchemyReceipt } from '@xianxia/shared';
 import { useGameStore, settledLocalAction } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { SealButton, ScrollModal, GameNumber, GameBackButton } from '../game';
@@ -24,7 +25,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   useAlchemyJourney.setState({open:false,active:true,generation:sync.generation,epoch:useGameStore.getState().inventorySaveEpoch});
   useGameStore.getState().setActiveTab(target);
  }
- const [shopTab,setShopTab]=useState<'manual'|'pill'>('manual');
+ const [shopTab,setShopTab]=useState<'manual'|'pill'|'furnace'>('manual');
  const [purchase,setPurchase]=useState<AlchemyIntent|null>(null);
  const [equipmentPicker,setEquipmentPicker]=useState<'furnace'|'fire'|null>(null);
  const [detailItem,setDetailItem]=useState<string|null>(null);
@@ -58,16 +59,22 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
  }
  const occupation=state.rank?['','一品','二品','三品'][state.rank]+'炼丹师':state.apprenticed?'丹堂学徒':'尚未拜师';
  if(shopOnly) {
-  const offer=purchase?.type==='buyManual'?shop.find(x=>x.recipeId===purchase.recipeId):purchase?.type==='buyPill'?shop.find(x=>x.itemId===purchase.itemId):undefined;
+  const qiPills=getAlchemyPillOffers(player).filter(x=>x.realmId==='qi');
+  const shelfRank=shopTab==='pill'&&requestedRank===0?0:shopTab==='pill'?Math.min(rank,2):rank;
+  const shelfRanks=shopTab==='pill'?[...(qiPills.length?[0]:[]),...ranks.filter(n=>n<3)]:ranks;
+  const offers=[...shop.map(x=>({...x,category:x.recipe.category,rank:x.recipe.rank})),...qiPills.map(x=>({...x,recipeId:null,category:'breakthrough',rank:0,learned:false,manualPrice:0,pillPrice:x.price}))];
+  const offer=purchase?.type==='buyManual'?offers.find(x=>x.recipeId===purchase.recipeId):purchase?.type==='buyPill'?offers.find(x=>x.itemId===purchase.itemId):undefined;
   const price=offer?(purchase?.type==='buyManual'?offer.manualPrice:offer.pillPrice??0):0;
   return <section className="alchemy-elder-shop" aria-label="长老丹药铺">
-   <div className="alchemy-shop-tabs"><SealButton variant={shopTab==='manual'?'jade':'ink'} onClick={()=>setShopTab('manual')}>求购丹方</SealButton><SealButton variant={shopTab==='pill'?'jade':'ink'} onClick={()=>setShopTab('pill')}>购买丹药</SealButton><span>灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></span></div>
-   <p>{shopTab==='manual'?'丹方一次研习，终身掌握。标准配药与引阶配药一并传授。':'每日子时补货，各派共计限额。属性丹每种一颗，全部属性丹每日共三颗。'}</p>
-   <nav className="alch-ranks" aria-label="货架品阶">{ranks.filter(n=>shopTab==='manual'||n<3).map(n=><button key={n} aria-pressed={(shopTab==='pill'?Math.min(rank,2):rank)===n} onClick={()=>setRank(n)}>{['','一品 · 筑基','二品 · 金丹','三品 · 元婴'][n]}</button>)}</nav>
-   {!ranks.length?<p className="alch-shop-empty">筑基后可购买丹方并拜师炼制。</p>:<AlchemyShopCatalogue offers={shop.filter(x=>x.recipe.rank===(shopTab==='pill'?Math.min(rank,2):rank)&&(shopTab==='manual'||x.pillPrice!==null))} manual={shopTab==='manual'} balance={resourceUnits(player.resources.spiritStone)} disabled={busy||pending} onPurchase={setPurchase}/>}
+   <nav className="alchemy-shop-tabs" aria-label="长老商店分类"><button aria-label="求购丹方" aria-pressed={shopTab==='manual'} onClick={()=>setShopTab('manual')}>丹方</button><button aria-label="购买丹药" aria-pressed={shopTab==='pill'} onClick={()=>{setShopTab('pill');if(!ranks.length)setRank(0);}}>丹药</button><button aria-label="购买丹炉" aria-pressed={shopTab==='furnace'} onClick={()=>setShopTab('furnace')}>丹炉</button><span>灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></span></nav>
+   {shopTab==='furnace'?<WorkshopMerchant profession="alchemy" toolsOnly/>:<>
+    <p>{shopTab==='manual'?'研习一次，永久掌握。':'子时补货 · 属性丹每种限1颗，每日合计限3颗。'}</p>
+    <nav className="alch-ranks" aria-label="货架品阶">{shelfRanks.map(n=><button key={n} aria-pressed={shelfRank===n} onClick={()=>setRank(n)}>{['炼气','筑基','金丹','元婴'][n]}</button>)}</nav>
+    {!shelfRanks.length?<p className="alch-shop-empty">筑基后可购买丹方并拜师炼制。</p>:<AlchemyShopCatalogue key={shopTab} offers={offers.filter(x=>x.rank===shelfRank&&(shopTab==='manual'?x.recipeId!==null:x.pillPrice!==null))} manual={shopTab==='manual'} balance={resourceUnits(player.resources.spiritStone)} disabled={busy||pending} onPurchase={setPurchase}/>}
+   </>}
 
    {pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对原请求</SealButton>}
-   <ScrollModal open={!!purchase} title={shopTab==='manual'?'请授丹方':'购入灵丹'} onClose={()=>setPurchase(null)} closeLabel="再想想"><p>{offer&&<ItemName itemId={offer.itemId}/>} {shopTab==='manual'?'丹方':'×1'}</p><p>需付 <GameNumber value={price}/> 灵石 · 持有 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></p><SealButton disabled={busy||pending} onClick={()=>purchase&&void run(purchase)}>确认购买</SealButton>{pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对原请求</SealButton>}</ScrollModal>
+   <ScrollModal open={!!purchase} title={shopTab==='manual'?'请授丹方':'购入灵丹'} onClose={()=>setPurchase(null)} closeLabel="再想想"><p>{offer&&<ItemName itemId={offer.itemId}/>} {shopTab==='manual'?'丹方':'×1'}</p><p>需付 <GameNumber value={price}/> 灵石 · 持有 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></p><SealButton disabled={busy||pending} onClick={()=>purchase&&void run(purchase)}>确认购买</SealButton>{pending&&<><p role="status">{notice||'结果尚未确认，请核对原请求。'}</p><SealButton disabled={busy} onClick={()=>void reconcile()}>核对原请求</SealButton></>}</ScrollModal>
   </section>;
  }
  if(standalone) return <main className="alch-page alchemy-workshop">

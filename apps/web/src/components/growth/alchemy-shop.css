@@ -63,3 +63,20 @@
  .alchemy-elder-shop>p{margin:8px 0}
  .alch-shop-filters{margin-bottom:10px}
 }
+/* One catalogue for recipes, pills and furnaces. */
+.alchemy-elder-shop .alchemy-shop-tabs{gap:8px;padding:0 0 8px;flex-shrink:0}
+.alchemy-shop-tabs>button{min-height:44px;padding:8px 18px;font:500 14px var(--font-ui);color:var(--text-secondary);border-bottom:2px solid transparent;background:none;cursor:pointer}
+.alchemy-shop-tabs>button[aria-pressed=true]{color:var(--accent-jade);border-bottom-color:var(--accent-jade)}
+.alchemy-shop-tabs>button:focus-visible,.alchemy-elder-shop button:focus-visible{outline:2px solid var(--accent-jade);outline-offset:2px}
+.alchemy-elder-shop .alch-ranks{flex-wrap:wrap;gap:4px}
+.alchemy-elder-shop .alchemy-shop-list{grid-template-columns:1fr;gap:0;padding:0 4px 0 0;scrollbar-width:thin;scrollbar-color:var(--border-subtle) var(--bg-card)}
+.alchemy-elder-shop .alchemy-shop-list article{flex-direction:row;align-items:center;gap:12px;padding:12px 8px;border:0;border-bottom:1px solid var(--border-subtle);border-radius:0}
+.alchemy-elder-shop .alchemy-shop-list article[data-selected=true]{box-shadow:none;background:color-mix(in srgb,var(--accent-jade) 7%,var(--bg-card));border-bottom-color:var(--accent-jade)}
+.alch-shop-select{flex:1;flex-direction:row;text-align:left;min-height:64px}.alch-shop-select img{width:44px;height:56px}
+.alchemy-elder-shop .alchemy-shop-list h4{font:500 16px/1.5 var(--font-ui)}
+.alchemy-elder-shop .alchemy-shop-list .seal-button{align-self:center;flex-shrink:0;min-height:44px;padding:6px 10px;font-size:13px}
+.alch-shop-detail h3,.alch-shop-mobile h3{font-size:20px}.alch-shop-main-art{height:90px}.alch-shop-detail-action .seal-button{font-size:14px}
+.alchemy-elder-shop .sect-merchant-grid{display:block}.alchemy-elder-shop .sect-workshop-merchant{padding:16px 0;overflow:auto;min-height:0}
+.alchemy-elder-shop .sect-merchant-grid article{display:flex;align-items:center;gap:20px;padding:16px 0;min-width:0}.alchemy-elder-shop .sect-merchant-grid article>img{width:84px;height:100px;object-fit:contain;flex-shrink:0}.alchemy-elder-shop .sect-merchant-grid article>div{min-width:0}
+.alchemy-elder-shop .sect-merchant-grid h4{font:600 18px/1.5 var(--font-scroll);margin:0 0 8px}.alchemy-elder-shop .sect-merchant-grid p{font-size:13px;line-height:1.7;margin:6px 0;color:var(--text-secondary)}.alchemy-elder-shop .sect-merchant-grid .seal-button{font-size:14px;min-height:44px}
+@media(max-width:700px){.alchemy-shop-tabs>button{padding-inline:12px}.alchemy-elder-shop .alchemy-shop-tabs>span{width:auto;margin-left:auto;font-size:12px}.alchemy-elder-shop .alchemy-shop-list{grid-template-columns:1fr}.alchemy-elder-shop .alchemy-shop-list article{padding-inline:4px;gap:6px}.alchemy-elder-shop .alchemy-shop-list h4{font-size:14px}.alchemy-elder-shop .alchemy-shop-list .seal-button{align-self:center;font-size:12px;padding-inline:8px}.alch-shop-select{gap:8px}.alch-shop-select img{width:36px;height:44px}.alchemy-elder-shop .sect-merchant-grid article{gap:12px}.alchemy-elder-shop .sect-merchant-grid article>img{width:64px;height:80px}}

@@ -88,11 +88,11 @@ export function SectRetreatRoom({player}: {player: PlayerState; run: Run}) {
   </section>;
 }
 
-export function WorkshopMerchant({profession}: {profession: 'alchemy' | 'forging'}) {
+export function WorkshopMerchant({profession,toolsOnly=false}: {profession: 'alchemy' | 'forging';toolsOnly?:boolean}) {
   const player=useGameStore((s)=>s.player),pending=usePending();
   const [notice,setNotice]=useActionNotice(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState<string|null>(null);
   const tools=getWorkshopToolOffers(player,profession);
-  const pills=profession==='alchemy'?getAlchemyPillOffers(player).filter((p)=>p.realmId==='qi'):[];
+  const pills=profession==='alchemy'&&!toolsOnly?getAlchemyPillOffers(player).filter((p)=>p.realmId==='qi'):[];
   const tool=tools.find((t)=>t.itemId===confirm),pill=pills.find((p)=>p.itemId===confirm);
   async function buy() {
     if(busy||pending||!confirm)return;
@@ -106,10 +106,10 @@ export function WorkshopMerchant({profession}: {profession: 'alchemy' | 'forging
       setNotice(result.message);if(result.ok)setConfirm(null);
     } catch {setNotice('交易结果尚未确认，请先核对同步状态。');} finally {setBusy(false);}
   }
-  return <section className="sect-workshop-merchant" aria-label={profession==='alchemy'?'长老直售':'器鼎购置'}>
-    <h3>{profession==='alchemy'?'长老直售':'器鼎购置'}</h3><div className="sect-merchant-grid">
+  return <section className="sect-workshop-merchant" aria-label={profession==='alchemy'?(toolsOnly?'丹炉购置':'长老直售'):'器鼎购置'}>
+    {!toolsOnly&&<h3>{profession==='alchemy'?'长老直售':'器鼎购置'}</h3>}<div className="sect-merchant-grid">
       {pills.map((p)=><article key={p.itemId}><img src={getItemConfig(p.itemId)?.icon} alt=""/><div><h4><ItemName itemId={p.itemId}/></h4><p><GameNumber value={p.price}/> 灵石 · 今日余 {p.remaining}/{p.dailyLimit}</p><SealButton disabled={busy||pending||p.remaining<1||player.resources.spiritStone<unitsToMicros(p.price)} onClick={()=>setConfirm(p.itemId)}>购买一颗</SealButton></div></article>)}
-      {tools.map((t)=><article key={t.itemId}><img src={getItemConfig(t.itemId)?.icon} alt=""/><div><h4><ItemName itemId={t.itemId}/> <ItemGrade itemId={t.itemId}/></h4><p>{getItemConfig(t.itemId)?.description}</p><p><GameNumber value={t.price}/> 灵石 · 购入一次，持续生效</p><SealButton disabled={busy||pending||!t.affordable} onClick={()=>setConfirm(t.itemId)}>{t.owned?'已持有':t.realmRequired?'筑基解锁':'购入炉鼎'}</SealButton></div></article>)}
+      {tools.map((t)=><article key={t.itemId}><img src={getItemConfig(t.itemId)?.icon} alt=""/><div><h4><ItemName itemId={t.itemId}/> <ItemGrade itemId={t.itemId}/></h4><p>{toolsOnly?`地火租金降低${t.discountPercent}% · ${getRealmConfig(t.realmId).name}可用`:getItemConfig(t.itemId)?.description}</p><p><GameNumber value={t.price}/> 灵石 · 购入一次，持续生效</p><SealButton disabled={busy||pending||!t.affordable} onClick={()=>setConfirm(t.itemId)}>{t.owned?'已持有':t.realmRequired?'筑基解锁':'购入炉鼎'}</SealButton></div></article>)}
     </div><ScrollModal open={!!confirm} title="确认购买" onClose={()=>setConfirm(null)}>{confirm&&<><p>购买 <ItemName itemId={confirm}/>，消耗 {tool?.price??pill?.price} 灵石。</p><SealButton disabled={busy||pending||(!!tool&&!tool.affordable)||(!!pill&&pill.remaining<1)} onClick={()=>void buy()}>确认购买</SealButton></>}</ScrollModal>
   </section>;
 }
