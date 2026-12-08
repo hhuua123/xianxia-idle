@@ -360,10 +360,33 @@ export function getExpeditionStage(step: number) {
   const i = MAP_CONFIG.milestones.findIndex((m) => step <= m);
   return i < 0 ? MAP_CONFIG.milestones.length - 1 : i;
 }
+/** 老档只补当前段可确认的记录；普通待办已在 seen 中，链待办尚未接续也要计数。 */
+function expeditionEncounterCounts(state: PlayerState, realmId: SecretRealmId): [number, number, number] {
+  const progress = state.mapProgress.realms[realmId];
+  if (progress.encountersByStage) return [...progress.encountersByStage];
+  const pending = state.mapProgress.pendingSecretEncounter;
+  const inThisRealm = pending?.realmId === realmId;
+  const pendingEncounter = inThisRealm ? getSecretEncounter(realmId, pending.encounterId) : undefined;
+  // 旧50轮档第16/31步会迁至10/20：链待办按节次归段，普通待办按下一步归段。
+  const stage = pendingEncounter?.chainIndex ?? getExpeditionStage(progress.exploration + 1);
+  const pendingChain = pendingEncounter?.chainIndex !== undefined;
+  const pendingNormal = inThisRealm && pendingEncounter?.chainIndex === undefined &&
+    !progress.seenEncounters?.includes(pending.encounterId);
+  const chainSeen = pendingChain || (progress.chain?.step ?? 0) > stage ||
+    (progress.chain?.closed && progress.chain.step === stage);
+  const counts: [number, number, number] = [0, 0, 0];
+  counts[stage] = Math.min(EXPEDITION.encounterLimitPerStage,
+    (progress.seenEncounters?.length ?? 0) + (chainSeen ? 1 : 0) + (pendingNormal ? 1 : 0));
+  return counts;
+}
+export function getExpeditionEncounterCount(state: PlayerState, realmId: SecretRealmId, step: number) {
+  return expeditionEncounterCounts(state, realmId)[getExpeditionStage(step)];
+}
 /** 本段是否轮到奇遇链的下一节：上一节已接续、未了结、尚未走完。 */
 export function isExpeditionChainDue(state: PlayerState, realmId: SecretRealmId, step: number) {
   const c = state.mapProgress.realms[realmId].chain ?? { step: 0 };
-  return !c.closed && c.step < 3 && c.step === getExpeditionStage(step);
+  return getExpeditionEncounterCount(state, realmId, step) < EXPEDITION.encounterLimitPerStage &&
+    !c.closed && c.step < 3 && c.step === getExpeditionStage(step);
 }
 /** 换段（胜段末、战败、回城）时清掉段内记录。 */
 function resetStage(progress: PlayerState['mapProgress']['realms'][SecretRealmId]) {
@@ -415,7 +438,8 @@ export function getExpeditionPaths(state: PlayerState, realmId: SecretRealmId): 
     return group[group.length - 1];
   });
   // 普通奇遇仍偶尔出现；低血调息和连续奇遇优先，不刷新结果种子。
-  if (keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + 3) < .15) picked[1] = 'encounter';
+  const encountersAvailable = getExpeditionEncounterCount(state, realmId, at.step) < EXPEDITION.encounterLimitPerStage;
+  if (encountersAvailable && keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + 3) < .15) picked[1] = 'encounter';
   if (getExpeditionCondition(state, cfg.id).healthBp < EXPEDITION.restBelowBp) picked[2] = 'rest';
   // 轮到奇遇链时保证本步有奇遇路口：依次顶替险地、妖兽巢、灵草坡，不挤掉歇脚处。
   if (isExpeditionChainDue(state, cfg.id, at.step) && !picked.includes('encounter')) {
@@ -463,6 +487,7 @@ export function exploreSecretRealm(
     (state.mapProgress.dailyRunsByRealm[cfg.id] ?? 0) + 1;
   const progress = next.mapProgress.realms[cfg.id],
     expedition: ExpeditionBattle = { checkpoint: getExpeditionCheckpoint(progress.exploration) };
+  progress.encountersByStage = expeditionEncounterCounts(state, cfg.id);
   progress.exploration = at.step;
   const random = rng(seed, next.mapProgress.actionNonce);
   let result: GameActionResult<ExploreDetail>, hostile: SectId | undefined;
@@ -480,6 +505,7 @@ export function exploreSecretRealm(
     else progress.condition = healed;
     result = succeedAction(next, detail('rest', '寻一处石檐歇脚，调息片刻。'));
   } else if (path === 'encounter') {
+    progress.encountersByStage[getExpeditionStage(at.step)]++;
     let encounterId: string;
     if (isExpeditionChainDue(state, cfg.id, at.step)) encounterId = cfg.chain.nodes[getExpeditionStage(at.step)].id;
     else {
@@ -549,6 +575,7 @@ export function retreatExpedition(state: PlayerState, realmId: string): GameActi
   if (state.mapProgress.realms[cfg.id].exploration === checkpoint)
     return rejectAction(state, 'expedition_at_checkpoint');
   const next = clonePlayerState(state), progress = next.mapProgress.realms[cfg.id];
+  progress.encountersByStage = expeditionEncounterCounts(state, cfg.id);
   progress.exploration = checkpoint;
   resetStage(progress);
   return succeedAction(next, {
@@ -586,6 +613,7 @@ export function resolveSecretEncounter(
   if (stoneCost > state.resources.spiritStone) return rejectAction(state, 'insufficient_currency');
   const paid = clonePlayerState(state),
     progress = paid.mapProgress.realms[p.realmId];
+  progress.encountersByStage = expeditionEncounterCounts(state, p.realmId);
   paid.resources.spiritStone -= stoneCost;
   if (hpCost) progress.condition = { healthBp: worn.healthBp - hpCost, spiritBp: worn.spiritBp };
   let reward = choice.reward, chain: ExploreDetail['chain'];

@@ -119,22 +119,23 @@ describe('E4 奇遇链', () => {
 });
 
 describe('E4 普通奇遇', () => {
-  it('同段四个奇遇不重复，全部遇过后重新轮；回城换段后清空记录', () => {
+  it('同段至多两个普通奇遇且不重复；回城清空去重记录但保留已用次数', () => {
     let s = ready();
     s.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
-    s.mapProgress.realms.qingshilin.exploration = 2;
+    s.mapProgress.realms.qingshilin.exploration = 12;
     const ids: string[] = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       const r = takeEncounter(s);
       ids.push(r.nextState.mapProgress.pendingSecretEncounter!.encounterId);
       s = resolveSecretEncounter(r.nextState, 1, seed).nextState;
     }
-    expect(new Set(ids).size).toBe(4);
-    expect(s.mapProgress.realms.qingshilin.seenEncounters).toHaveLength(4);
-    const fifth = takeEncounter(s);
-    expect(fifth.nextState.mapProgress.realms.qingshilin.seenEncounters).toHaveLength(1);
+    expect(new Set(ids).size).toBe(2);
+    expect(s.mapProgress.realms.qingshilin.seenEncounters).toHaveLength(2);
+    expect(getExpeditionPaths(s, 'qingshilin')).not.toContain('encounter');
     const back = retreatExpedition(s, 'qingshilin');
     expect(back.nextState.mapProgress.realms.qingshilin.seenEncounters).toBeUndefined();
+    expect(back.nextState.mapProgress.realms.qingshilin.encountersByStage).toEqual([0, 2, 0]);
+    expect(getExpeditionPaths(back.nextState, 'qingshilin')).not.toContain('encounter');
   });
 
   it('代价型奇遇：破阵扣 15% 气血，入阵扣灵石；付不起时拒绝且不改状态', () => {

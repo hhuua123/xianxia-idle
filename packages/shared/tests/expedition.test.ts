@@ -161,6 +161,7 @@ describe('磨损、歇脚、回城与战败', () => {
       exploration: 10,
       claimedMilestones: [10],
       bossDefeated: false,
+      encountersByStage: [0, 0, 0],
     });
     expect(r.nextState.stamina).toEqual(s.stamina);
     expect(r.nextState.mapProgress.actionNonce).toBe(s.mapProgress.actionNonce);

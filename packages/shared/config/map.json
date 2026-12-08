@@ -41,6 +41,7 @@
     30
   ],
   "expedition": {
+    "encounterLimitPerStage": 2,
     "note": "普通路口低险/博弈/高险各抽一个；低血调息及奇遇链优先替换。博弈25%丰收(3掷)，其余50%遭遇强敌，普通收获半份灵石。奖励仍使用当前副本掉落表，不跨境界。",
     "pathWeights": {
       "herbSlope": 1,

@@ -77,7 +77,10 @@ export function validMapState(state: PlayerState): boolean {
         ) ||
         (p.condition !== undefined && !validCondition(p.condition, p.bossDefeated)) ||
         (p.seenEncounters !== undefined && !validSeen(p.seenEncounters, id)) ||
-        (p.chain !== undefined && !validChain(p.chain))
+        (p.chain !== undefined && !validChain(p.chain)) ||
+        (p.encountersByStage !== undefined && (!Array.isArray(p.encountersByStage) ||
+          p.encountersByStage.length !== 3 || p.encountersByStage.some(n =>
+            !Number.isSafeInteger(n) || n < 0 || n > MAP_CONFIG.expedition.encounterLimitPerStage)))
       )
         return false;
     }

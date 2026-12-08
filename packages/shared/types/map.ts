@@ -35,6 +35,8 @@ export interface SecretRealmProgress {
   condition?: ExpeditionCondition;
   /** 本段已遇过的普通奇遇，同段不重复；换段时清除。 */
   seenEncounters?: string[];
+  /** 每十轮段落已触发的机缘数（普通奇遇与奇遇链共用），回城/战败/跨日不清零。旧档缺省时由现存记录补计。 */
+  encountersByStage?: [number, number, number];
   /** 奇遇链进度：step 为已接续的节数（0–3），closed 表示已了结、不再出现。 */
   chain?: { step: number; closed?: true };
 }

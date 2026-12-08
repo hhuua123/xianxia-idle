@@ -115,6 +115,7 @@ export type MapConfig = Omit<
   'rooms' | 'realms' | 'nodes' | 'initialRoomId' | 'wanderers' | 'expedition'
 > & {
   expedition: {
+    encounterLimitPerStage: number;
     note?: string;
     rewardScale: { numerator: number; denominator: number };
     pathGroups: ExpeditionRewardPath[][];
@@ -202,7 +203,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
   const ex = c.expedition, bp = (n: unknown, max = 10000) => int(n) && (n as number) <= max;
   const pathIds = Object.keys(ex?.pathWeights ?? {});
   if (
-    !ex || ex.rewardScale?.numerator !== 47 || ex.rewardScale?.denominator !== 27 ||
+    !ex || ex.encounterLimitPerStage !== 2 || ex.rewardScale?.numerator !== 47 || ex.rewardScale?.denominator !== 27 ||
     !Array.isArray(ex.pathGroups) || ex.pathGroups.length !== 3 ||
     !ex.pathGroups.every(g => Array.isArray(g) && g.length === 3) ||
     new Set(ex.pathGroups.flat()).size !== 9 ||
