@@ -216,3 +216,11 @@ describe('头像库（assets/portraits）', () => {
     expect(view.thumb).toBeUndefined();
   });
 });
+
+it('战报隐藏调度术语，保留伤害、效果持续时间和失败结果', async () => {
+  const {conciseBattleText} = await import('../components/game/BattleLogText');
+  expect(conciseBattleText('跳过槽1冷却至第7次。回退普攻。散修施展「基础普攻」。','cast')).toBe('散修施展「基础普攻」。');
+  expect(conciseBattleText('净化未成功，进入内置冷却。','buff')).toBe('净化未生效。');
+  for(const text of ['暴击！灵兽受创 120，护盾吸收 30。','获得「眩晕」2 回合。','恢复生命 45。']) expect(conciseBattleText(text)).toBe(text);
+  expect(conciseBattleText('物理分量减伤 25%。','buff')).toBe('物理伤害减免 25%。');
+});

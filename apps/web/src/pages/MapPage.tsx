@@ -10,14 +10,13 @@ import { SectItinerary } from '../components/map/SectItinerary';
 import { SweepLootModal, type SweepLoot } from '../components/map/SweepLootModal';
 import { EncounterBody, ExpeditionTrack } from '../components/map/ExpeditionPanel';
 import './atlas.css';
-import { PetHuntLink } from '../components/pet/PetEntryLinks';
 import { formatGameNumber } from '../utils/formatNumber';
 import { GameNumber } from '../components/game/GameNumber';
 import { TrialPanel, FairPanel, PortalPanel } from '../components/events/WorldPanels';
 import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
-  MAP_CONFIG,
+  MAP_CONFIG, resourceUnits,
   isMonsterId,
   isItemForSale,
   MAP_START_NODE_ID,
@@ -265,7 +264,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         )}
         <h1>川国修仙录 · 山河舆图</h1>
         <div className="atlas-stamina" aria-label="远行精力">
-          <PetHuntLink />
+          <span>灵石 <strong><GameNumber value={resourceUnits(player.resources.spiritStone)} /></strong></span>
           <span>
             当日精力{' '}
             <strong>
