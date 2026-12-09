@@ -196,7 +196,7 @@ export function GongfaArena({
           )}
           {playing && (
             <p className="arena-event" aria-live="off">
-              第 {event?.round} 回合 · <BattleLogText text={event?.text ?? ''} mitigation={event?.mitigation} />
+              第 {event?.round} 回合 · <BattleLogText text={event?.text ?? ''} mitigation={event?.mitigation} kind={event?.kind} skillName={event?.skillName} />
             </p>
           )}
           <div className="gongfa-actions arena-buttons">
@@ -296,7 +296,7 @@ export function ArenaDiagnosis({
         <ol className="arena-history">
           {battle.logs.map((log, i) => (
             <li key={i}>
-              第 {log.round} 回合 · <BattleLogText text={log.text} mitigation={log.mitigation} />
+              第 {log.round} 回合 · <BattleLogText text={log.text} mitigation={log.mitigation} kind={log.kind} skillName={log.skillName} />
             </li>
           ))}
         </ol>

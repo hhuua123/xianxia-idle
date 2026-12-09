@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SKILL_CONFIG, getMonster, getMonsterAbility, type BattleResult, type BattleSide } from '@xianxia/shared';
 import { exactAttribute, formatAttribute } from '../game/AttributeNumber';
-import { BattleLogText } from '../game/BattleLogText';
+import { BattleLogText, isBasicAttackLog } from '../game/BattleLogText';
 import type { BattleSceneView } from '../../lib/battleScenes';
 import { BattleClock, BEAT_PHASES } from './battleClock';
 import { BATTLE_RATES, setBattleRate, useBattleMotion, useBattleRate } from './battlePrefs';
@@ -342,7 +342,7 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
             {timeline.logs.slice(0, state.applied + 1).map((log, i) => (
               <p key={i} className={`battle-log log-${log.kind}`}>
                 <span className="battle-log-round">{log.round.toString().padStart(2, '0')}</span>
-                <span><strong>{log.skillName}</strong> · <BattleLogText text={log.text} mitigation={log.mitigation} /></span>
+                <span>{!isBasicAttackLog(log) && <><strong>{log.skillName}</strong> · </>}<BattleLogText text={log.text} mitigation={log.mitigation} kind={log.kind} skillName={log.skillName} /></span>
               </p>
             ))}
           </div>
