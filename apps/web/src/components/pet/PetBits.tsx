@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { countUnlockedItem, resourceUnits, type PetInstance, type PetSpecies, type PlayerState, type getPetYard, type queryPetOffer } from '@xianxia/shared';
+import { countUnlockedItem, resourceUnits, petV3Node, type PetInstance, type PetSpecies, type PlayerState, type getPetYard, type queryPetOffer } from '@xianxia/shared';
 import { GameNumber, ItemName, RealmLabel } from '../game';
 import {
   APTITUDE_LEVEL_NAMES, bloodStageInfo, itemName, petPortrait, realmPeriodName, type MaterialSource,
@@ -30,9 +30,10 @@ export function BloodTag({ stage, compact = false }: { stage: number; compact?: 
   </span>;
 }
 
-export function PetRealmTag({ pet }: { pet: Pick<PetInstance, 'bloodStage' | 'periodIndex'> & { realmId?: string } }) {
-  const realmId = pet.realmId ?? ['qi', 'foundation', 'jindan', 'yuanying'][pet.bloodStage - 1]!;
-  return <span className="pet-realm-tag"><RealmLabel realmId={realmId}>{realmPeriodName(realmId, pet.periodIndex)}</RealmLabel></span>;
+export function PetRealmTag({ pet }: { pet: Pick<PetInstance, 'bloodStage' | 'periodIndex'> & { realmId?: string; v3?: PetInstance['v3'] } }) {
+  const node = pet.v3 ? petV3Node(pet.v3.node) : undefined;
+  const realmId = node?.realmId ?? pet.realmId ?? ['qi', 'foundation', 'jindan', 'yuanying'][pet.bloodStage - 1]!;
+  return <span className="pet-realm-tag"><RealmLabel realmId={realmId}>{realmPeriodName(realmId, node?.periodIndex ?? pet.periodIndex)}{node && `${node.layer}阶`}</RealmLabel></span>;
 }
 
 /** 资质：菱形小印，白/绿/金，与血脉缎带区分形状。 */
@@ -41,10 +42,10 @@ export function AptitudeChip({ level }: { level: number }) {
 }
 
 /** 潜能：圆形朱印，王/皇。 */
-export function PotentialSeal({ kind, active }: { kind: 'king' | 'emperor'; active: boolean }) {
+export function PotentialSeal({ kind, active }: { kind: 'king' | 'emperor' | 'imperial'; active: boolean }) {
   return <span className="pet-potential-seal" data-potential={kind} data-active={active || undefined}
-    title={`${kind === 'king' ? '王级' : '皇级'}潜能${active ? '已激活' : '未激活'}`}>
-    {kind === 'king' ? '王' : '皇'}
+    title={`${kind === 'king' ? '王级' : kind === 'emperor' ? '皇级' : '帝级'}潜能${active ? '已激活' : '未激活'}`}>
+    {kind === 'king' ? '王' : kind === 'emperor' ? '皇' : '帝'}
   </span>;
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PET_CONFIG } from '@xianxia/shared';
+import { PET_CONFIG, COMBAT_STAT_IDS, SKILL_CONFIG, petV3Node, petV3Panel, petV3Aptitudes, petV3Qualified, petV3EmperorBonus, getPetBattleInput } from '@xianxia/shared';
 import { GameNumber } from '../game';
 import {
   APTITUDE_INFO, SPECIES_COPY, aptitudeBonusText, bloodStageInfo, petRealmOf, realmPeriodName, speciesAssist, stageRealmCap,
@@ -27,7 +27,7 @@ export function PetRoster({ yard, selectedId, onSelect, onAcquire }: {
           return (
             <li key={pet.petId}>
               <button type="button" className="pet-roster-item" aria-pressed={selectedId === pet.petId} onClick={() => onSelect(pet.petId)}
-                aria-label={`${form.formName} #${pet.petId}${pet.nickname ? `（${pet.nickname}）` : ''} ${realmPeriodName(petRealmOf(pet), pet.periodIndex)}${active ? ' 出战中' : ''}${pet.locked ? ' 已锁定' : ''}`}>
+                aria-label={`${form.formName} #${pet.petId}${pet.nickname ? `（${pet.nickname}）` : ''} ${realmPeriodName(pet.v3 ? petV3Node(pet.v3.node).realmId : petRealmOf(pet), pet.v3 ? petV3Node(pet.v3.node).periodIndex : pet.periodIndex)}${active ? ' 出战中' : ''}${pet.locked ? ' 已锁定' : ''}`}>
                 <PetPortrait speciesId={pet.speciesId} bloodStage={pet.bloodStage} size="thumb" alt="" />
                 <span className="pet-roster-text">
                   <strong>{form.formName}</strong>
@@ -102,6 +102,7 @@ export function PetHero({ entry, yard, busy, onActive, onLock, onDispose }: {
           <BloodTag stage={pet.bloodStage} />
           {pet.king && <PotentialSeal kind="king" active />}
           {pet.emperor && <PotentialSeal kind="emperor" active />}
+          {pet.v3 && petV3Qualified(pet.v3,'imperial') && <PotentialSeal kind="imperial" active />}
         </div>
         <p className="pet-hero-motto">{copy.motto}</p>
         <div className="pet-hero-actions">
@@ -110,9 +111,9 @@ export function PetHero({ entry, yard, busy, onActive, onLock, onDispose }: {
           <button type="button" className="pet-btn" disabled={busy} onClick={onLock} aria-pressed={pet.locked}>
             {pet.locked ? '解除锁定' : '锁定'}
           </button>
-          <button type="button" className="pet-btn pet-btn--quiet" disabled={busy} onClick={onDispose}>灵解 / 放生</button>
+          <button type="button" className="pet-btn pet-btn--quiet" disabled={busy || !!pet.v3 && (active || pet.locked)} onClick={onDispose}>{pet.v3 ? '解灵' : '灵解 / 放生'}</button>
         </div>
-        {!active && <p className="pet-hero-note">未出战：战斗效果与光环当前不生效。换宠需在战斗外进行。</p>}
+        {!active && <p className="pet-hero-note">{pet.v3 ? '未出战：自身不参与战斗，已激活的皇级共契仍然生效。' : '未出战：战斗效果与光环当前不生效。换宠需在战斗外进行。'}</p>}
       </div>
     </section>
   );
@@ -130,6 +131,24 @@ export function PetCombatCard({ entry, active }: { entry: PetEntry; active: bool
   const copy = SPECIES_COPY[pet.speciesId];
   const realm = petRealmOf(pet);
   const auraNow = assist.auraFor(realm);
+  if (pet.v3) {
+    const stats = petV3Panel(pet.v3, pet.bloodStage, pet.speciesId);
+    const aptitudes = petV3Aptitudes(pet.v3, pet.bloodStage, pet.speciesId);
+    const bonus = petV3EmperorBonus(pet.v3, pet.speciesId);
+    const name = (id: string) => id === 'defense' ? '物抗、仙抗' : SKILL_CONFIG.statMeta.find(s => s.id === id)?.name ?? id;
+    const number = (n: number) => n.toLocaleString('zh-CN', {maximumFractionDigits: 3});
+    return <section className="pet-card pet-combat" aria-labelledby="pet-combat-title">
+      <header className="pet-card-head"><h3 id="pet-combat-title">战斗之能</h3><span className={`pet-chip ${active ? 'pet-chip--on' : ''}`}>{active ? '出战生效中' : '未出战'}</span></header>
+      <dl className="pet-stats">{STAT_ROWS.map(([id,label]) => <div key={id}><dt>{label}</dt><dd><GameNumber value={stats[id]} suffix={id === 'accuracy' || id === 'crit' ? '%' : ''}/></dd></div>)}</dl>
+      <button type="button" className="pet-link pet-sources-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起属性来源' : '查看全部属性与成长资质'}</button>
+      {open && <div className="pet-v3-attributes"><table className="pv-stats"><thead><tr><th>属性</th><th>当前面板</th><th>成长资质</th></tr></thead><tbody>{COMBAT_STAT_IDS.map(id => <tr key={id}><th>{name(id)}</th><td>{number(stats[id])}</td><td>{number(aptitudes[id])}</td></tr>)}</tbody></table><p className="pet-footnote">面板包含境界成长、资质、已解锁血脉天赋和自身潜能。灵兽不继承主人的装备与功法属性。</p></div>}
+      <div className="pet-assist"><p className="pet-assist-line"><span className="pet-assist-cycle">独立参战 · 速度 <b>{number(stats.speed)}</b></span><span aria-hidden="true">→</span><span>{assist.skillName} · <span className="pet-dmg" data-channel={assist.channelTone}>{assist.channel}</span></span></p>
+        <p><span className="pet-assist-label">神通施展</span>首次普攻；神通消耗 {getPetBattleInput(pet).skillSpiritCost} 神识，伤害为普攻的 135%，至少间隔两次自身行动。</p>
+        <p><span className="pet-assist-label">物种辅助</span>{['snake','ape','turtle','peng'].includes(pet.speciesId) ? '神通触发：' : ''}{copy.effect}</p>
+        <p><span className="pet-assist-label">皇级共契</span>{bonus.fraction > 0 ? <>宿主{name(bonus.stat)} +{number(bonus.fraction*100)}% · 持有即生效</> : '未激活 · 八条金资质后开启'}</p>
+      </div><p className="pet-battle-rules">灵兽拥有独立神识与回神，按自身速度出手，也会成为敌方目标。退场停止自身攻击与辅助，皇级共契持续生效；战后恢复。</p>
+    </section>;
+  }
   return (
     <section className="pet-card pet-combat" aria-labelledby="pet-combat-title" data-inactive={!active || undefined}>
       <header className="pet-card-head">
