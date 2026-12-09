@@ -69,7 +69,7 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     const mobile = width === 375;
     if (width === 1280) {
       await navigateTo(page, '内视');
-      await expect(page.getByRole('navigation', {name:'修行快捷入口'}).getByRole('button', {name:'纳戒'})).toBeVisible();
+      await expect(page.getByRole('navigation', {name:'修行快捷入口'})).toHaveCount(0);
     }
     await navigateTo(page, '纳戒');
     await expect(btn(page, '内视')).toHaveCount(0);

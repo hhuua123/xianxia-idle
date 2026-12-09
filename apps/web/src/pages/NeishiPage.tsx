@@ -46,13 +46,6 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
         {([['person','人物'],['codex','道藏']] as const).map(([id,name])=>
           <button key={id} type="button" aria-pressed={section===id} onClick={()=>selectSection(id)}>{name}</button>)}
       </nav>
-      <nav className="ns-shortcuts" aria-label="修行快捷入口">
-        <button type="button" onClick={()=>navigate('beasts')}><img src="/assets/ui/sub_beast.png" alt="" />灵兽</button>
-        <button type="button" onClick={()=>{
-          useGameStore.getState().setNeishiPanel('training');navigate('skills');
-        }}><img src="/assets/ui/nav_gongfa.png" alt="" />演武</button>
-        <button type="button" onClick={()=>navigate('bag')}><img src="/assets/ui/sub_bag.png" alt="" />纳戒</button>
-      </nav>
       <span className="ns-game-name">川国修仙录</span>
     </header>
     <main className="ns-main">
