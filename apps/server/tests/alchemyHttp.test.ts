@@ -31,8 +31,8 @@ it('HTTP丹方购买与限售权威落库，原请求重试不重复扣费，越
  const result=await send(save.version,a,'4'.repeat(32));expect(result.status).toBe(200);expect(result.body.actionResults[0]).toMatchObject({command:'buyManual',quantity:1});
  const committed=await db.getSave(userId);expect(committed.state.resources.spiritStone).toBe(save.state.resources.spiritStone-g.unitsToMicros(800));expect(committed.state.alchemy!.learnedRecipes).toEqual(['foundation_pet']);
  expect((await send(save.version,a,'4'.repeat(32))).body.actionResults).toEqual(result.body.actionResults);expect(await db.getSave(userId)).toEqual(committed);
- save=committed;const intent={type:'buyPill' as const,itemId:'alchemy_foundation_pet',quantity:4},pill:g.ClientAction={kind:'growth',command:{type:'alchemy',intent,actionId:2,quote:g.alchemyQuote(save.state,intent)}};
- expect((await send(save.version,pill,'5'.repeat(32))).status).toBe(200);save=await db.getSave(userId);expect(save.state.resources.spiritStone).toBe(committed.state.resources.spiritStone-g.unitsToMicros(340));expect(g.countUnlockedItem(save.state,'alchemy_foundation_pet')).toBe(4);
+ save=committed;const intent={type:'buyPill' as const,itemId:'alchemy_foundation_pet',quantity:20},pill:g.ClientAction={kind:'growth',command:{type:'alchemy',intent,actionId:2,quote:g.alchemyQuote(save.state,intent)}};
+ expect((await send(save.version,pill,'5'.repeat(32))).status).toBe(200);save=await db.getSave(userId);expect(save.state.resources.spiritStone).toBe(committed.state.resources.spiritStone-g.unitsToMicros(1700));expect(g.countUnlockedItem(save.state,'alchemy_foundation_pet')).toBe(20);
  const more={...intent,quantity:1},over:g.ClientAction={kind:'growth',command:{type:'alchemy',intent:more,actionId:3,quote:g.alchemyQuote(save.state,more)}};expect((await send(save.version,over,'6'.repeat(32))).status).toBe(409);expect(await db.getSave(userId)).toEqual(save);expect(db.flags).toHaveLength(0);
 });
 it('旧公共制丹请求按规则下架拒绝，不扣费、不结算、不记作弊',async()=>{

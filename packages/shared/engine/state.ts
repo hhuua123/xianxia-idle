@@ -182,7 +182,7 @@ export function createInitialPlayerState(): PlayerState {
     natalArtifact: createInitialNatalArtifact(),
     companions: { owned: [], activeIds: [] },
     petSystemVersion: 2,
-    pets: freshPets(),
+    pets: {...freshPets(),rulesVersion:3},
     daoCodex: [],
     bestiary: { version:1, seenIds:[], historyVersion:1 },
     craftingNonce: 0,

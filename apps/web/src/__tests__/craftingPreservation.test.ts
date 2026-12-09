@@ -122,11 +122,11 @@ it('调试器开局后强化、换装、提纯、灵兽和温养关键操作即�
   );
   expect(s().player.inventory.some((i) => isRetiredItem(i.itemId))).toBe(false);
   expect(s().petAction({type:'starter', speciesId:'ape'}).receipt?.count).toBe(1);
-  const exchange = queryPetOffer(s().player, {type:'exchangeFeed', realmId:'qi', quantity:1});
+  const exchange = queryPetOffer(s().player, {type:'v3Buy', itemId:'pet_marrow', quantity:1});
   expect(s().petAction(exchange.action).ok).toBe(true);
-  const train = queryPetOffer(s().player,{type:'train', petId:1, quantity:1});
+  const train = queryPetOffer(s().player,{type:'v3Train', petId:1, quantity:1});
   expect(s().petAction({...train.action,petQuote:'invalid'})).toMatchObject({ok:false,message:'stale_pet_quote'});
-  expect(s().petAction(train.action).receipt?.cost.qi).toBe(540);
+  expect(s().petAction(train.action).receipt?.cost.qi).toBe(41);
   expect(s().petAction({type:'active', petId:1}).ok).toBe(true);
   expect(s().growthAction({ type: 'artifact', instanceIds: [], iron: 50 }).ok).toBe(true);
   const before = s().player;

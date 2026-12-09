@@ -1760,15 +1760,15 @@
     },
     {
       "id": "pet_marrow",
-      "name": "洗髓丹",
+      "name": "灵兽洗髓丹",
       "category": "pill",
       "quality": "common",
       "realmGrade": null,
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/item_beast.png",
-      "description": "用于灵兽苑的培养与兑换。"
+      "icon": "/assets/pets/v3/pill-marrow.png",
+      "description": "每次随机洗练消耗1颗，全部未锁定成长资质独立随机；每100次固定保底一条金资质。"
     },
     {
       "id": "pet_orb",
@@ -2264,39 +2264,39 @@
     },
     {
       "id": "alchemy_foundation_pet",
-      "name": "筑基灵兽破境丹",
+      "name": "兽脉固基丹",
       "category": "pill",
       "quality": "common",
       "realmGrade": 2,
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/items/alchemy_pet.png",
-      "description": "用于灵兽突破至筑基，通常消耗20颗。灵兽须完成当前阶段培养、血脉达到100%；主人须达到筑基，并备齐突破祭品。"
+      "icon": "/assets/pets/v3/pill-foundation.png",
+      "description": "灵兽突破至对应境界或其中的下一分期时消耗10颗；不渡劫，不重置资质。"
     },
     {
       "id": "alchemy_jindan_pet",
-      "name": "金丹灵兽破境丹",
+      "name": "灵兽凝核丹",
       "category": "pill",
       "quality": "common",
       "realmGrade": 3,
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/items/alchemy_pet.png",
-      "description": "用于灵兽突破至金丹，通常消耗20颗。灵兽须完成当前阶段培养、血脉达到100%；主人须达到金丹，并备齐突破祭品。"
+      "icon": "/assets/pets/v3/pill-jindan.png",
+      "description": "灵兽突破至对应境界或其中的下一分期时消耗10颗；不渡劫，不重置资质。"
     },
     {
       "id": "alchemy_yuanying_pet",
-      "name": "元婴灵兽破境丹",
+      "name": "灵兽化婴丹",
       "category": "pill",
       "quality": "common",
       "realmGrade": 4,
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": false,
-      "icon": "/assets/icons/items/alchemy_pet.png",
-      "description": "用于灵兽突破至元婴，通常消耗20颗。灵兽须完成当前阶段培养、血脉达到100%；主人须达到元婴，并备齐突破祭品。"
+      "icon": "/assets/pets/v3/pill-yuanying.png",
+      "description": "灵兽突破至对应境界或其中的下一分期时消耗10颗；不渡劫，不重置资质。"
     },
     {
       "id": "retreat_1h",
@@ -2453,6 +2453,210 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/progression/forge_necklace_core.png"
+    },
+    {
+      "id": "pet_blood_wolf_wisp",
+      "name": "一缕啸月精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-wolf-wisp.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_wolf_drop",
+      "name": "一滴啸月精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-wolf-drop.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_snake_wisp",
+      "name": "一缕太阴精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-snake-wisp.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_snake_drop",
+      "name": "一滴太阴精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-snake-drop.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_ape_wisp",
+      "name": "一缕撼山精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-ape-wisp.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_ape_drop",
+      "name": "一滴撼山精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-ape-drop.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_tiger_wisp",
+      "name": "一缕赤霄精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-tiger-wisp.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_tiger_drop",
+      "name": "一滴赤霄精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-tiger-drop.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_turtle_wisp",
+      "name": "一缕玄冥精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-turtle-wisp.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_turtle_drop",
+      "name": "一滴玄冥精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-turtle-drop.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_peng_wisp",
+      "name": "一缕九霄精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-peng-wisp.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_blood_peng_drop",
+      "name": "一滴九霄精血",
+      "category": "material",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/blood-peng-drop.png",
+      "description": "10缕同类精血可在纳戒合成1滴；1滴提升对应灵兽1点血脉浓度。"
+    },
+    {
+      "id": "pet_potential",
+      "name": "灵兽潜能丹",
+      "category": "pill",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/pill-potential.png",
+      "description": "用于灵兽潜能强化。"
+    },
+    {
+      "id": "pet_protect_king",
+      "name": "灵兽保王丹",
+      "category": "pill",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/pill-protect-king.png",
+      "description": "用于灵兽培养。保护丹在颜色进阶时保留指定的已有金资质，不能生成新金资质。"
+    },
+    {
+      "id": "pet_protect_emperor",
+      "name": "灵兽保皇丹",
+      "category": "pill",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/pill-protect-emperor.png",
+      "description": "用于灵兽培养。保护丹在颜色进阶时保留指定的已有金资质，不能生成新金资质。"
+    },
+    {
+      "id": "pet_protect_imperial",
+      "name": "灵兽保帝丹",
+      "category": "pill",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/pill-protect-imperial.png",
+      "description": "用于灵兽培养。保护丹在颜色进阶时保留指定的已有金资质，不能生成新金资质。"
+    },
+    {
+      "id": "alchemy_qi_pet",
+      "name": "启灵通窍丹",
+      "category": "pill",
+      "quality": "common",
+      "realmGrade": null,
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/pets/v3/pill-qi.png",
+      "description": "灵兽突破练气分期时消耗10颗。"
     }
   ]
 }

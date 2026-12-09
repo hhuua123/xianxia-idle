@@ -1,0 +1,625 @@
+{
+  "version": 3,
+  "realmStarts": [
+    0,
+    30,
+    60,
+    110
+  ],
+  "gradeCaps": [
+    59,
+    69,
+    119,
+    129
+  ],
+  "qualityBp": [
+    10000,
+    11200,
+    12600,
+    14200
+  ],
+  "initialMultiplier": 9500,
+  "multipliers": [
+    8500,
+    9000,
+    9500,
+    10000,
+    10500,
+    11000,
+    11500,
+    12000,
+    12500,
+    13000,
+    13500
+  ],
+  "refineWeights": [
+    [
+      2250,
+      1400,
+      1200,
+      1000,
+      900,
+      800,
+      700,
+      600,
+      500,
+      450,
+      200
+    ],
+    [
+      2960,
+      1900,
+      1300,
+      1000,
+      800,
+      600,
+      500,
+      400,
+      300,
+      180,
+      60
+    ],
+    [
+      3400,
+      2200,
+      1400,
+      1000,
+      700,
+      500,
+      350,
+      250,
+      120,
+      60,
+      20
+    ],
+    [
+      4000,
+      2400,
+      1400,
+      800,
+      500,
+      350,
+      250,
+      150,
+      100,
+      48,
+      2
+    ]
+  ],
+  "refineStones": [
+    200,
+    800,
+    6000,
+    12000
+  ],
+  "lockSurchargeBp": 2500,
+  "pityInterval": 100,
+  "potentialThresholds": [
+    5,
+    8,
+    11
+  ],
+  "potentialRealmBp": [
+    10000,
+    12000,
+    15000,
+    20000
+  ],
+  "potentialEffectsBp": {
+    "king": [
+      300,
+      450,
+      600,
+      750,
+      900,
+      1050,
+      1200
+    ],
+    "emperor": [
+      30,
+      50,
+      70,
+      90,
+      110,
+      130,
+      150
+    ],
+    "imperial": [
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800
+    ]
+  },
+  "potentialPills": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "potentialStones": [
+    2000,
+    5000,
+    10000,
+    20000,
+    50000,
+    100000
+  ],
+  "protectPrices": [
+    2000000,
+    4000000,
+    10000000
+  ],
+  "dissolveRanges": [
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      8,
+      10
+    ]
+  ],
+  "dropBp": [
+    800,
+    1000,
+    1200,
+    1500
+  ],
+  "speciesWeightsBp": {
+    "wolf": {
+      "health": 9000,
+      "attack": 12000,
+      "spirit": 9000,
+      "qiRecovery": 9000,
+      "physicalResist": 9000,
+      "magicResist": 8500,
+      "crit": 11500,
+      "accuracy": 10500,
+      "critResist": 8500,
+      "evade": 10500,
+      "speed": 12000
+    },
+    "snake": {
+      "health": 8500,
+      "attack": 9500,
+      "spirit": 13000,
+      "qiRecovery": 12000,
+      "physicalResist": 8000,
+      "magicResist": 10500,
+      "crit": 10000,
+      "accuracy": 11500,
+      "critResist": 9000,
+      "evade": 12000,
+      "speed": 11000
+    },
+    "ape": {
+      "health": 12500,
+      "attack": 10000,
+      "spirit": 8500,
+      "qiRecovery": 11000,
+      "physicalResist": 12000,
+      "magicResist": 9500,
+      "crit": 8500,
+      "accuracy": 9500,
+      "critResist": 11500,
+      "evade": 7500,
+      "speed": 8000
+    },
+    "tiger": {
+      "health": 10000,
+      "attack": 11500,
+      "spirit": 8500,
+      "qiRecovery": 8500,
+      "physicalResist": 10000,
+      "magicResist": 8500,
+      "crit": 13500,
+      "accuracy": 10000,
+      "critResist": 10000,
+      "evade": 8500,
+      "speed": 10000
+    },
+    "turtle": {
+      "health": 13000,
+      "attack": 7000,
+      "spirit": 10000,
+      "qiRecovery": 9500,
+      "physicalResist": 13500,
+      "magicResist": 13000,
+      "crit": 7000,
+      "accuracy": 10000,
+      "critResist": 12500,
+      "evade": 6500,
+      "speed": 6500
+    },
+    "peng": {
+      "health": 8500,
+      "attack": 10000,
+      "spirit": 11000,
+      "qiRecovery": 11000,
+      "physicalResist": 8000,
+      "magicResist": 12000,
+      "crit": 10000,
+      "accuracy": 11000,
+      "critResist": 8500,
+      "evade": 13000,
+      "speed": 13000
+    }
+  },
+  "potentialStats": {
+    "wolf": [
+      "attack",
+      "attack",
+      "speed"
+    ],
+    "snake": [
+      "spirit",
+      "attack",
+      "qiRecovery"
+    ],
+    "ape": [
+      "health",
+      "health",
+      "physicalResist"
+    ],
+    "tiger": [
+      "crit",
+      "attack",
+      "attack"
+    ],
+    "turtle": [
+      "physicalResist",
+      "defense",
+      "magicResist"
+    ],
+    "peng": [
+      "speed",
+      "defense",
+      "magicResist"
+    ]
+  },
+  "bloodEffects": {
+    "wolf": [
+      [
+        "attack",
+        800
+      ],
+      [
+        "speed",
+        800
+      ],
+      [
+        "crit",
+        1200
+      ],
+      [
+        "attack",
+        1000
+      ]
+    ],
+    "snake": [
+      [
+        "spirit",
+        1000
+      ],
+      [
+        "qiRecovery",
+        1000
+      ],
+      [
+        "evade",
+        1200
+      ],
+      [
+        "attack",
+        1000
+      ]
+    ],
+    "ape": [
+      [
+        "health",
+        1000
+      ],
+      [
+        "physicalResist",
+        1000
+      ],
+      [
+        "qiRecovery",
+        1200
+      ],
+      [
+        "health",
+        1200
+      ]
+    ],
+    "tiger": [
+      [
+        "attack",
+        800
+      ],
+      [
+        "crit",
+        1200
+      ],
+      [
+        "critResist",
+        1200
+      ],
+      [
+        "crit",
+        1500
+      ]
+    ],
+    "turtle": [
+      [
+        "physicalResist",
+        1000
+      ],
+      [
+        "magicResist",
+        1000
+      ],
+      [
+        "health",
+        1000
+      ],
+      [
+        "defense",
+        800
+      ]
+    ],
+    "peng": [
+      [
+        "speed",
+        800
+      ],
+      [
+        "evade",
+        1200
+      ],
+      [
+        "magicResist",
+        1000
+      ],
+      [
+        "qiRecovery",
+        1200
+      ]
+    ]
+  },
+  "otherBase": {
+    "spirit": 60,
+    "qiRecovery": 6,
+    "physicalResist": 12,
+    "magicResist": 12,
+    "crit": 5,
+    "accuracy": 85,
+    "critResist": 2,
+    "evade": 3,
+    "speed": 32
+  },
+  "otherGrowth": {
+    "spirit": [
+      0.4,
+      0.8,
+      1.6,
+      3.2
+    ],
+    "qiRecovery": [
+      0.025,
+      0.05,
+      0.1,
+      0.2
+    ],
+    "physicalResist": [
+      0.04,
+      0.06,
+      0.08,
+      0.1
+    ],
+    "magicResist": [
+      0.04,
+      0.06,
+      0.08,
+      0.1
+    ],
+    "crit": [
+      0.03,
+      0.04,
+      0.05,
+      0.06
+    ],
+    "accuracy": [
+      0.02,
+      0.02,
+      0.02,
+      0.02
+    ],
+    "critResist": [
+      0.02,
+      0.03,
+      0.04,
+      0.05
+    ],
+    "evade": [
+      0.02,
+      0.025,
+      0.03,
+      0.035
+    ],
+    "speed": [
+      0.08,
+      0.12,
+      0.18,
+      0.27
+    ]
+  },
+  "skillSpiritCosts": [
+    60,
+    85,
+    120,
+    170
+  ],
+  "shop": [
+    {
+      "id": "pet_marrow",
+      "price": 150,
+      "limit": 40,
+      "realm": 0
+    },
+    {
+      "id": "pet_potential",
+      "price": 1500,
+      "limit": 10,
+      "realm": 0
+    },
+    {
+      "id": "pet_protect_king",
+      "price": 2000000,
+      "limit": 1,
+      "realm": 2
+    },
+    {
+      "id": "pet_protect_emperor",
+      "price": 4000000,
+      "limit": 1,
+      "realm": 2
+    },
+    {
+      "id": "alchemy_qi_pet",
+      "price": 50,
+      "limit": 20,
+      "realm": 0
+    }
+  ],
+  "bloodMapSpecies": {
+    "qingshilin": [
+      "wolf",
+      "ape"
+    ],
+    "baiyushan": [
+      "peng",
+      "tiger"
+    ],
+    "cuiweihantan": [
+      "snake",
+      "turtle"
+    ],
+    "zixiaodi": [
+      "ape",
+      "wolf"
+    ],
+    "youhuangjianzhong": [
+      "snake",
+      "peng"
+    ],
+    "chiyandangu": [
+      "tiger",
+      "turtle"
+    ],
+    "moyingu": [
+      "snake",
+      "tiger"
+    ],
+    "chenxingguze": [
+      "turtle",
+      "ape"
+    ],
+    "xuanmingshuangya": [
+      "wolf",
+      "peng"
+    ],
+    "tianqueyixu": [
+      "peng",
+      "turtle"
+    ],
+    "jieyuan": [
+      "tiger",
+      "snake"
+    ]
+  },
+  "bloodNames": {
+    "wolf": [
+      "猎风獠牙",
+      "逐影",
+      "月魄噬锋",
+      "天罡猎魂"
+    ],
+    "snake": [
+      "碧鳞聚神",
+      "流息",
+      "幽鳞身法",
+      "太阴侵骨"
+    ],
+    "ape": [
+      "岩躯",
+      "铁骨",
+      "山灵归息",
+      "金刚护体"
+    ],
+    "tiger": [
+      "赤牙",
+      "怒瞳",
+      "焰躯",
+      "焚天战意"
+    ],
+    "turtle": [
+      "玄甲",
+      "镇潮",
+      "负岳",
+      "北冥归藏"
+    ],
+    "peng": [
+      "乘风",
+      "云翎",
+      "清霄",
+      "九霄长息"
+    ]
+  },
+  "potentialNames": {
+    "wolf": [
+      "逐风猎王",
+      "啸月共契",
+      "天罡掠影"
+    ],
+    "snake": [
+      "幽鳞灵王",
+      "太阴共契",
+      "蛟息归元"
+    ],
+    "ape": [
+      "撼山兽王",
+      "镇岳共契",
+      "金刚不坏"
+    ],
+    "tiger": [
+      "赤霄战王",
+      "焚天共契",
+      "白帝杀伐"
+    ],
+    "turtle": [
+      "负岳玄王",
+      "玄冥共契",
+      "镇海归藏"
+    ],
+    "peng": [
+      "裂空风王",
+      "九霄共契",
+      "云翎御法"
+    ]
+  }
+}

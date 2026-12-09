@@ -20,6 +20,22 @@
   ],
   "recipes": [
     {
+      "id": "qi_pet",
+      "itemId": "alchemy_qi_pet",
+      "name": "启灵通窍丹",
+      "realmId": "qi",
+      "rank": 1,
+      "category": "pet",
+      "stat": null,
+      "increment": 0,
+      "materials": {
+        "yaodan_1": 1,
+        "yaorou_1": 10
+      },
+      "herb": 400,
+      "rent": 50
+    },
+    {
       "id": "foundation_breakthrough",
       "itemId": "pojing_pill_2",
       "name": "筑基破境丹",
@@ -54,7 +70,7 @@
     {
       "id": "foundation_pet",
       "itemId": "alchemy_foundation_pet",
-      "name": "筑基灵兽破境丹",
+      "name": "兽脉固基丹",
       "realmId": "foundation",
       "rank": 1,
       "category": "pet",
@@ -198,7 +214,7 @@
     {
       "id": "jindan_pet",
       "itemId": "alchemy_jindan_pet",
-      "name": "金丹灵兽破境丹",
+      "name": "灵兽凝核丹",
       "realmId": "jindan",
       "rank": 2,
       "category": "pet",
@@ -342,7 +358,7 @@
     {
       "id": "yuanying_pet",
       "itemId": "alchemy_yuanying_pet",
-      "name": "元婴灵兽破境丹",
+      "name": "灵兽化婴丹",
       "realmId": "yuanying",
       "rank": 3,
       "category": "pet",
@@ -457,6 +473,13 @@
   "attributeDailyLimit": 3,
   "shop": [
     {
+      "recipeId": "qi_pet",
+      "itemId": "alchemy_qi_pet",
+      "manualPrice": 400,
+      "pillPrice": null,
+      "dailyLimit": 0
+    },
+    {
       "recipeId": "foundation_breakthrough",
       "itemId": "pojing_pill_2",
       "manualPrice": 1200,
@@ -475,7 +498,7 @@
       "itemId": "alchemy_foundation_pet",
       "manualPrice": 800,
       "pillPrice": 85,
-      "dailyLimit": 4
+      "dailyLimit": 20
     },
     {
       "recipeId": "foundation_health",
@@ -538,7 +561,7 @@
       "itemId": "alchemy_jindan_pet",
       "manualPrice": 1600,
       "pillPrice": 155,
-      "dailyLimit": 4
+      "dailyLimit": 20
     },
     {
       "recipeId": "jindan_health",

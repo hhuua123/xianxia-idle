@@ -25,7 +25,7 @@ describe('丹方与长老限售',()=>{
  });
  it('不售元婴成品，售价和日限额均来自配置',()=>{
   const p=player();p.realm.realmId='yuanying';expect(run(p,{type:'buyPill',itemId:'pojing_pill_4',quantity:1}).ok).toBe(false);
-  const offer=g.getAlchemyShop(p).find(x=>x.recipeId==='jindan_pet')!;expect(offer).toMatchObject({pillPrice:155,manualPrice:1600,dailyLimit:4});
+  const offer=g.getAlchemyShop(p).find(x=>x.recipeId==='jindan_pet')!;expect(offer).toMatchObject({pillPrice:155,manualPrice:1600,dailyLimit:20});
   expect(run(p,{type:'buyManual',recipeId:'yuanying_pet'}).nextState.resources.spiritStone).toBe(g.unitsToMicros(95200));
  });
  it('不足灵石、满包、非法数量与伪造报价整笔拒绝，无资产变化',()=>{
@@ -40,5 +40,5 @@ describe('丹方与长老限售',()=>{
   next.alchemy!.affinity['qingyun:alchemy']=5000;const q=run(next,{type:'apprentice'}).nextState;expect(g.normalizeAlchemy(q).alchemy!.apprenticed).toBe(true);
  });
  it('旧公共制丹动作不能绕过丹方校验',()=>{const p=player();expect(g.replayAction(p,{kind:'growth',command:{type:'craft',recipeId:'craft_healing_pill',useSectFire:true}},seed).nextState).toBe(p);});
- it('存档序列化后仍保留已学和限额，畸形计数不接受',()=>{let p=run(player(),{type:'buyManual',recipeId:'foundation_pet'}).nextState;p=run(p,{type:'buyPill',itemId:'alchemy_foundation_pet',quantity:4}).nextState;const q=JSON.parse(JSON.stringify(p));expect(g.validAlchemy(q)).toBe(true);expect(g.getAlchemyShop(q).find(x=>x.recipeId==='foundation_pet')).toMatchObject({remaining:0,learned:true});q.alchemy.dailyPurchases.alchemy_foundation_pet=5;expect(g.validAlchemy(q)).toBe(false);});
+ it('存档序列化后仍保留已学和限额，畸形计数不接受',()=>{let p=run(player(),{type:'buyManual',recipeId:'foundation_pet'}).nextState;p=run(p,{type:'buyPill',itemId:'alchemy_foundation_pet',quantity:20}).nextState;const q=JSON.parse(JSON.stringify(p));expect(g.validAlchemy(q)).toBe(true);expect(g.getAlchemyShop(q).find(x=>x.recipeId==='foundation_pet')).toMatchObject({remaining:0,learned:true});q.alchemy.dailyPurchases.alchemy_foundation_pet=21;expect(g.validAlchemy(q)).toBe(false);});
 });

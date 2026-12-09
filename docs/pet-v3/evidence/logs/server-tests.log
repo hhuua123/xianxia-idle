@@ -1,0 +1,52 @@
+
+> @xianxia/server@0.1.0 test /Users/hhuua/.codex/worktrees/pet-v3-rework/xianxia-idle/apps/server
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hhuua/.codex/worktrees/pet-v3-rework/xianxia-idle/apps/server
+
+ ✓ tests/caveStorage200.test.ts (1 test) 20ms
+ ✓ tests/petV3Sync.test.ts (4 tests) 31ms
+ ✓ tests/petSync.test.ts (3 tests) 37ms
+ ✓ tests/cultivationSync.test.ts (7 tests) 60ms
+ ✓ tests/cors.test.ts (2 tests) 169ms
+ ✓ tests/qiEconomySync.test.ts (3 tests) 464ms
+   ✓ checks the live HTTP capability, rejects old writes, CAS-migrates once and recovers a quoted transfer receipt  456ms
+ ✓ tests/caveArrayBalance.test.ts (1 test) 1251ms
+   ✓ real HTTP: new array cost is authoritative and receipt/idempotency include stones; failures and CAS are atomic  1251ms
+ ✓ tests/qiEconomyV2.test.ts (3 tests) 1278ms
+   ✓ HTTP新号在旧开关缺省时直接领新版配置，旧客户端同步零写入  1262ms
+ ✓ tests/tribulationSync.test.ts (2 tests) 2266ms
+   ✓ HTTP authoritative manual gate: version barrier, one roll/write, exact penalty, cooldown and retry isolation  1455ms
+   ✓ old modern save activates through empty sync, preserves balances and rejects pending old breakthrough  810ms
+ ✓ tests/alchemyHttp.test.ts (4 tests) 3505ms
+   ✓ HTTP authoritative furnace commits once, recovers exact receipt and rejects an unrelated stale request  1407ms
+   ✓ locked ingredients refuse before costs, with no anti-cheat flag for a stale inventory condition  839ms
+   ✓ HTTP丹方购买与限售权威落库，原请求重试不重复扣费，越限全拒绝  670ms
+   ✓ 旧公共制丹请求按规则下架拒绝，不扣费、不结算、不记作弊  588ms
+ ✓ tests/xuanluHttp.test.ts (4 tests) 3659ms
+   ✓ HTTP挑战、扫荡真实落库，断线后同请求重试不重复发奖或扣费  1591ms
+   ✓ 旧actionId、未通层和伪造日期返回冲突，数据库与令牌不变  870ms
+   ✓ 随机挑战和扫荡不能放在批次中间来窥探后回滚随机结果  582ms
+   ✓ 双窗口同版本不同意图，先挑战成功后旧扫荡冲突，不扣令也不消耗扫荡资格  616ms
+ ✓ tests/expeditionHttp.test.ts (4 tests) 3750ms
+   ✓ 真实 HTTP 从零开荒至30：三段、奇遇链、宝箱、落库与重试不重复发放  1842ms
+   ✓ 无效路口整批回滚；回城保留奖励与精力；旧版本不能再次推进  720ms
+   ✓ 图鉴见闻随权威战斗和历练落库，旧档缺省、重复请求与整批失败均安全  559ms
+   ✓ 历史战报精确补录，隔离其他账号、拒绝请求不落库，成功后只执行一次  630ms
+ ✓ tests/sectProgressionHttp.test.ts (6 tests) 4506ms
+   ✓ HTTP闭关、工具与悬赏真实落库；相同请求ID的重试只结算一次  1455ms
+   ✓ 闭关令走权威物品消耗和修为账本，重复请求不再扣物品  866ms
+   ✓ 自然结算使修为余量不足时409且零风控，不扣闭关次数或闭关令  652ms
+   ✓ 炼器HTTP正常拒绝不记作弊，已提交回执丢失后同ID重试不重复扣材料  582ms
+   ✓ V4物资与问鼎扫荡失回执可按同ID恢复，跨日重置，旧俸禄关闭  591ms
+   ✓ V4自动历练真实扣精力不扣令，重试不双结；随机打造和自动历练不能位于批次中途  357ms
+ ✓ tests/sync.test.ts (27 tests) 9777ms
+   ✓ 安全认证、唯一账号、拒绝错误密码与失效账号，不回传密码哈希/随机密钥  3274ms
+   ✓ 伪造客户端时间/新state/结果/seed拒绝入库并记风控；真实离线30天只入账24h  624ms
+   ✓ 灵石不足/越阶吃丹/未通关扫荡整批回滚并记风控  426ms
+
+ Test Files  14 passed (14)
+      Tests  71 passed (71)
+   Start at  18:42:40
+   Duration  12.60s (transform 1.54s, setup 0ms, collect 30.11s, tests 30.77s, environment 1ms, prepare 3.24s)

@@ -17,7 +17,7 @@ export const getAlchemy = (p:PlayerState):AlchemyState => !p.alchemy ? freshAlch
 export function normalizeAlchemy(p:PlayerState):PlayerState {return p.alchemy && p.alchemy.rulesVersion!==2 ? {...p,alchemy:getAlchemy(p)} : p;}
 export const alchemyManualId=(id:string)=>data.shop.find(x=>x.recipeId===id)?.recipeId;
 export const knowsAlchemyRecipe=(p:PlayerState,id:string)=>getAlchemy(p).learnedRecipes?.includes(alchemyManualId(id)??'')??false;
-export const getAlchemyRealmRanks=(p:PlayerState)=>[1,2,3].filter(rank=>canViewRealmGoods(p,['foundation','jindan','yuanying'][rank-1]));
+export const getAlchemyRealmRanks=(p:PlayerState)=>[1,2,3].filter(rank=>data.recipes.some(r=>r.rank===rank&&canViewRealmGoods(p,r.realmId)));
 export function getAlchemyShop(p:PlayerState) {
  const a=getAlchemy(p),purchases=a.shopDay===p.sect.dayIndex?a.dailyPurchases??{}:{};
  const attributeUsed=data.shop.filter(x=>data.recipes.find(r=>r.id===x.recipeId)?.category==='attribute').reduce((n,x)=>n+(purchases[x.itemId]??0),0);

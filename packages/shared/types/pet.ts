@@ -1,3 +1,4 @@
+import type { PetV3Progress } from '../engine/petV3';
 import type { CompanionsState } from './growth';
 import type { RealmId } from './player';
 
@@ -13,6 +14,7 @@ export type PetPotential = 'king' | 'emperor';
 export type PetShopMaterial = typeof PET_SHOP_MATERIALS[number];
 
 export interface PetInstance {
+  v3?: PetV3Progress;
   petId: number;
   speciesId: PetSpecies;
   nickname: string;
@@ -39,6 +41,10 @@ export interface PetLegacyArchive {
   compensationEssence: number;
 }
 export interface PetCollection {
+  rulesVersion?: 3;
+  v2Archive?: PetInstance[];
+  legacyCredits?: Record<string, number>;
+  shopV3?: Record<string, number>;
   owned: PetInstance[];
   nextPetId: number;
   activePetId: number | null;

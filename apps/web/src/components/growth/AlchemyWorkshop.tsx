@@ -7,7 +7,7 @@ import { AlchemyFurnace } from './AlchemyFurnace';
 import './alchemy-page.css';
 import {useAlchemyJourney} from '../../stores/alchemyJourney';
 import { useState, useEffect, useSyncExternalStore } from 'react';
-import { ALCHEMY, ALCHEMY_EXAM, getAlchemy, getAlchemyPlan, getAlchemyShop, getAlchemyPillOffers, getAlchemyRealmRanks, knowsAlchemyRecipe, alchemyPromotion, alchemyQuote, getItemConfig, resourceUnits, type AlchemyIntent, type AlchemyReceipt } from '@xianxia/shared';
+import { ALCHEMY, ALCHEMY_EXAM, canViewRealmGoods, getAlchemy, getAlchemyPlan, getAlchemyShop, getAlchemyPillOffers, getAlchemyRealmRanks, knowsAlchemyRecipe, alchemyPromotion, alchemyQuote, getItemConfig, resourceUnits, type AlchemyIntent, type AlchemyReceipt } from '@xianxia/shared';
 import { useGameStore, settledLocalAction } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { SealButton, ScrollModal, GameNumber, GameBackButton } from '../game';
@@ -33,7 +33,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
  useEffect(()=>{setDetailItem(null);},[sync.generation,epoch]);
  const [resultPanel,setResultPanel]=useState<AlchemyReceipt|null>(null);
  const state=getAlchemy(player),promotion=alchemyPromotion(player),sect=player.sect.currentSectId??'',affinity=state.affinity[sect+':alchemy']??0;
- const entries=ALCHEMY.recipes.filter(r=>r.rank===rank&&r.category===tab),recipe=entries.find(r=>r.id===selected)??entries[0],plan=recipe?getAlchemyPlan(player,recipe.id):null;
+ const entries=ALCHEMY.recipes.filter(r=>r.rank===rank&&r.category===tab&&canViewRealmGoods(player,r.realmId)),recipe=entries.find(r=>r.id===selected)??entries[0],plan=recipe?getAlchemyPlan(player,recipe.id):null;
  const amount=Math.min(batches,Math.max(1,plan?.max??1));
  const pending=sync.pending>0;
  const shop=getAlchemyShop(player);
@@ -69,8 +69,8 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
    <nav className="alchemy-shop-tabs" aria-label="长老商店分类"><button aria-label="求购丹方" aria-pressed={shopTab==='manual'} onClick={()=>setShopTab('manual')}>丹方</button><button aria-label="购买丹药" aria-pressed={shopTab==='pill'} onClick={()=>{setShopTab('pill');if(!ranks.length)setRank(0);}}>丹药</button><button aria-label="购买丹炉" aria-pressed={shopTab==='furnace'} onClick={()=>setShopTab('furnace')}>丹炉</button><span>灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></span></nav>
    {shopTab==='furnace'?<WorkshopMerchant profession="alchemy" toolsOnly/>:<>
     <p>{shopTab==='manual'?'研习一次，永久掌握。':'子时补货 · 属性丹每种限1颗，每日合计限3颗。'}</p>
-    <nav className="alch-ranks" aria-label="货架品阶">{shelfRanks.map(n=><button key={n} aria-pressed={shelfRank===n} onClick={()=>setRank(n)}>{['炼气','筑基','金丹','元婴'][n]}</button>)}</nav>
-    {!shelfRanks.length?<p className="alch-shop-empty">筑基后可购买丹方并拜师炼制。</p>:<AlchemyShopCatalogue key={shopTab} offers={offers.filter(x=>x.rank===shelfRank&&(shopTab==='manual'?x.recipeId!==null:x.pillPrice!==null))} manual={shopTab==='manual'} balance={resourceUnits(player.resources.spiritStone)} disabled={busy||pending} onPurchase={setPurchase}/>}
+    <nav className="alch-ranks" aria-label="货架品阶">{shelfRanks.map(n=><button key={n} aria-pressed={shelfRank===n} onClick={()=>setRank(n)}>{['炼气','一品','二品','三品'][n]}</button>)}</nav>
+    {!shelfRanks.length?<p className="alch-shop-empty">当前境界暂无可购丹方。</p>:<AlchemyShopCatalogue key={shopTab} offers={offers.filter(x=>x.rank===shelfRank&&(shopTab==='manual'?x.recipeId!==null:x.pillPrice!==null))} manual={shopTab==='manual'} balance={resourceUnits(player.resources.spiritStone)} disabled={busy||pending} onPurchase={setPurchase}/>}
    </>}
 
    {pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对原请求</SealButton>}
@@ -82,12 +82,12 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   <div className="alch-layout">
    <aside className="alch-folio alch-library" aria-label="丹方目录"><h2>丹方录</h2>
     <nav className="alch-categories" aria-label="丹药类别">{[['breakthrough','破境'],['demon','心魔'],['pet','灵兽'],['attribute','属性']].map(([id,name])=><button key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setBatches(1);}}>{name}</button>)}</nav>
-    <nav className="alch-ranks" aria-label="丹药品阶">{ranks.map(n=><button key={n} aria-pressed={rank===n} onClick={()=>{setRank(n);setBatches(1);}}>{['','筑基 · 一品','金丹 · 二品','元婴 · 三品'][n]}</button>)}</nav>
+    <nav className="alch-ranks" aria-label="丹药品阶">{ranks.map(n=><button key={n} aria-pressed={rank===n} onClick={()=>{setRank(n);setBatches(1);}}>{['','一品','二品','三品'][n]}</button>)}</nav>
     <div className="alch-recipe-list">{entries.map(r=><div className="workshop-recipe-row" key={r.id}><button aria-pressed={r.id===recipe?.id} aria-label={`选择${getItemConfig(r.itemId)?.name}`} onClick={()=>{setSelected(r.id);setBatches(1);}}><img src={getItemConfig(r.itemId)?.icon} alt=""/><span><ItemName itemId={r.itemId}/><small>{!knowsAlchemyRecipe(player,r.id)?'未掌握 · 向长老求购':'已掌握'}</small></span></button><button className="workshop-recipe-detail" aria-label={`查看${getItemConfig(r.itemId)?.name}详情`} onClick={()=>setDetailItem(r.itemId)}>详情</button></div>)}</div>
    </aside>
    {!ranks.length&&<section className="alch-folio"><h2>丹房静候</h2><p>当前境界暂无可炼丹方。</p></section>}
    {recipe&&plan&&<>
-    <section className="alch-stage alchemy-furnace" aria-label="炼丹实景"><div className="alch-stage-heading"><h2><button className="workshop-item-link" aria-label={`查看${getItemConfig(recipe.itemId)?.name}属性与介绍`} onClick={()=>setDetailItem(recipe.itemId)}><ItemName itemId={recipe.itemId}/></button></h2><span>{['','一品 · 筑基','二品 · 金丹','三品 · 元婴'][rank]}</span><p>{recipe.category==='attribute'?`每颗 ${labels[recipe.stat!]} +${recipe.increment} · 已服 ${state.used[recipe.itemId]??0}/20`:recipe.category==='breakthrough'?'渡劫成功率 +10个百分点':recipe.category==='demon'?'每颗降低心魔强度5个百分点 · 至多10颗':'灵兽跨大境界需20颗'}</p></div>
+    <section className="alch-stage alchemy-furnace" aria-label="炼丹实景"><div className="alch-stage-heading"><h2><button className="workshop-item-link" aria-label={`查看${getItemConfig(recipe.itemId)?.name}属性与介绍`} onClick={()=>setDetailItem(recipe.itemId)}><ItemName itemId={recipe.itemId}/></button></h2><span>{['','一品','二品','三品'][rank]}</span><p>{recipe.category==='attribute'?`每颗 ${labels[recipe.stat!]} +${recipe.increment} · 已服 ${state.used[recipe.itemId]??0}/20`:recipe.category==='breakthrough'?'渡劫成功率 +10个百分点':recipe.category==='demon'?'每颗降低心魔强度5个百分点 · 至多10颗':'灵兽突破分期或大境界需10颗'}</p></div>
      <AlchemyFurnace active={busy} disabled={busy||pending} onChange={()=>setEquipmentPicker('furnace')}/><div className="alch-stage-bottom"><span>宗门地火 · {['','一品','二品','三品'][rank]}<button type="button" aria-label="更换地火" disabled={busy||pending} onClick={()=>setEquipmentPicker('fire')}>更换</button></span><p>一炉十份药 · 成丹8–12颗</p></div>
     </section>
     <section className="alch-folio alch-prescription" aria-label="配药笺"><h2>配药笺</h2><p className="alch-batch-label">本次炼制 · {amount} 炉</p><div className="alch-material-heading"><span>药材</span><span>持有 / 所需</span></div>

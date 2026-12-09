@@ -14,6 +14,7 @@ const fund = (p: PlayerState, rows: Record<string, number>) => {
 function player(realm: PetRealm = 'qi', period = 0) {
   const state = g.applyDailyStaminaReset(g.migrateQiEconomyV1(
     g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(), 0), 1), 2), 20000);
+  state.pets!.rulesVersion=undefined;
   state.realm = {...state.realm, realmId: realm, periodIndex: period, layer: 1};
   state.lifespan.base = g.getRealmConfig(realm).baseLifespan;
   state.spiritArrayLevel = 60;

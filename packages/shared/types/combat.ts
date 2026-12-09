@@ -57,6 +57,7 @@ export type BattleSide = 'ally' | 'enemy';
 export type BattleUnitKind = 'cultivator' | 'pet' | 'monster' | 'puppet';
 /** 独立出手的灵兽与主人的绑定。只由引擎从 activePet 展开，外部输入不得携带。 */
 export interface PetBond {
+  skillSpiritCost?: number;
   ownerId: string;
   petId: number;
   speciesId: PetBattleInput['speciesId'];

@@ -160,6 +160,7 @@ export const ATTRIBUTE_RULES_VERSION = 1 as const;
 export const QI_SYNC_PROTOCOL = 5;
 export const qiRequestIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
 export const syncRequestSchema = z.strictObject({
+  clientPetRulesVersion: z.literal(3).optional(),
   clientTribulationRulesVersion: z.literal(1).optional(),
   clientSkillSystemVersion: z.literal(SKILL_SYSTEM_VERSION),
   clientQiV2: z.literal(2).optional(),

@@ -1,3 +1,5 @@
+import {petV3OwnerNode} from './petV3';
+import { copyPetV3Progress, validPetV3Progress, petV3Qualified } from './petV3';
 import type { PlayerState } from '../types/player';
 import { PET_APTITUDES, PET_REALMS, PET_SPECIES, type PetCollection, type PetInstance, type PetLegacyArchive } from '../types/pet';
 import { PET_CONFIG, PET_SYSTEM_VERSION, petCapacity, petNode, petRealmIndex } from './petConfig';
@@ -14,8 +16,8 @@ export const emptyPetDay = (key: number): PetCollection['day'] =>
 export function copyPetCollection(pets: PetCollection): PetCollection {
   const archive = pets.legacy;
   return {
-    ...pets, claims: [...pets.claims], codex: [...pets.codex],
-    owned: pets.owned.map(pet => ({...pet,aptitudes:{...pet.aptitudes}})),
+    ...pets, ...(pets.shopV3?{shopV3:{...pets.shopV3}}:{}), ...(pets.legacyCredits?{legacyCredits:{...pets.legacyCredits}}:{}), ...(pets.v2Archive?{v2Archive:pets.v2Archive.map(p=>({...p,aptitudes:{...p.aptitudes}}))}:{}), claims: [...pets.claims], codex: [...pets.codex],
+    owned: pets.owned.map(pet => ({...pet,aptitudes:{...pet.aptitudes},...(pet.v3?{v3:copyPetV3Progress(pet.v3)}:{})})),
     rewardEligible: {...pets.rewardEligible},
     day: {...pets.day,purchases:{...pets.day.purchases}},
     ...(archive ? {legacy: {
@@ -62,6 +64,7 @@ export const petPermission = (state: PlayerState, index: number, period: number)
   return owner > index || (owner === index && period <= state.realm.periodIndex);
 };
 export function hasPetPotential(state: PlayerState, pet: PetInstance, potential: 'king' | 'emperor') {
+  if(pet.v3)return petV3Qualified(pet.v3,potential);
   const minimum = potential === 'king' ? 1 : 2;
   const aptitudes = PET_APTITUDES.map(id => pet.aptitudes[id]);
   return pet.bloodStage - 1 >= minimum && petRealmIndex(state.realm.realmId) >= minimum &&
@@ -76,6 +79,7 @@ export function normalizePets(state: PlayerState, allowAutoMigration = true): Pl
   if (state.petSystemVersion !== PET_SYSTEM_VERSION || !state.pets) return state;
   const pets = state.pets;
   const owned = pets.owned.map(pet => {
+    if(pet.v3)return pet;
     const node = petNode(pet);
     const index = pet.bloodStage - 1;
     if (node && !node.terminal && !node.crossRealmAtFull && pet.progress === node.feedRequiredToCompleteSegment &&
@@ -92,7 +96,7 @@ export function normalizePets(state: PlayerState, allowAutoMigration = true): Pl
   if (day === pets.day && owned.every((pet, i) => pet === pets.owned[i]) &&
     rewardEligible.king === pets.rewardEligible.king && rewardEligible.emperor === pets.rewardEligible.emperor)
     return state;
-  return {...state, pets: {...pets, owned, rewardEligible, day}};
+  return {...state, pets: {...pets, owned, rewardEligible, day, ...(day!==pets.day?{shopV3:{}}:{})}};
 }
 
 function validLegacyArchive(archive: PetLegacyArchive | undefined): boolean {
@@ -133,9 +137,9 @@ function validatePetSave(state: PlayerState): boolean {
       new Set(pets.owned.map(p => p.petId)).size !== pets.owned.length ||
       (pets.activePetId !== null && !pets.owned.some(p => p.petId === pets.activePetId)) ||
       (pets.pendingStarter !== null && !PET_SPECIES.slice(0, 3).includes(pets.pendingStarter)) ||
-      !Array.isArray(pets.claims) || pets.claims.length > 12 ||
+      !Array.isArray(pets.claims) || pets.claims.length > 20 ||
       pets.claims.some(id => typeof id !== 'string' ||
-        !(['starter','join','foundation','jindan','yuanying','king','emperor'].includes(id) ||
+        !(['starter','join','foundation','jindan','yuanying','king','emperor','v3Gift'].includes(id) ||
           /^sect:[0-9]+$/.test(id))) ||
       new Set(pets.claims).size !== pets.claims.length ||
       !Array.isArray(pets.codex) || pets.codex.length > 24 ||
@@ -151,7 +155,13 @@ function validatePetSave(state: PlayerState): boolean {
         !safe(n, 0, key === 'pet_coupon' ? 4 : ['pet_essence','pet_marrow'].includes(key) ? 2 : 1)) ||
       PET_SPECIES.reduce((count, id) => count + (pets.day.purchases[id] ?? 0), 0) > 2)
     return false;
+  if(pets.rulesVersion!==undefined&&pets.rulesVersion!==3)return false;
+  if(pets.rulesVersion===3&&(!Array.isArray(pets.v2Archive??[])||Object.values(pets.shopV3??{}).some(n=>!safe(n,0,1000))||Object.values(pets.legacyCredits??{}).some(n=>!safe(n))))return false;
+  // The preserved V2 archive is read-only, but must still be a valid old pet collection.
+  if(pets.rulesVersion===3&&pets.v2Archive&&!validPetSave({...state,pets:{...pets,rulesVersion:undefined,owned:pets.v2Archive,activePetId:null}}))return false;
   return pets.owned.every(pet => {
+    if(pets.rulesVersion===3)return !!pet.v3&&validPetV3Progress(pet.v3,pet.bloodStage)&&pet.v3.node<=petV3OwnerNode(state.realm)&&safe(pet.petId,1,pets.nextPetId-1)&&PET_SPECIES.includes(pet.speciesId)&&typeof pet.locked==='boolean'&&typeof pet.nickname==='string'&&pet.nickname.length<=40&&pets.codex.includes(`${pet.speciesId}:${pet.bloodStage}`);
+    if(pet.v3)return false;
     if (!safe(pet.petId, 1, pets.nextPetId - 1) || !PET_SPECIES.includes(pet.speciesId) ||
       !safe(pet.bloodStage, 1, 4) || !safe(pet.periodIndex, 0, pet.bloodStage === 4 ? 1 : 2) ||
       typeof pet.nickname !== 'string' || pet.nickname.length > 40 ||

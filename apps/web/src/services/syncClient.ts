@@ -51,6 +51,7 @@ export interface Session {
   state: PlayerState | null;
   /** 401/403后持久暂停自动请求，重新登录成功才清除。兼容旧会话缺省false。 */
   needsReauth?: boolean;
+  clientPetRulesVersion?: number;
   clientTribulationRulesVersion?: number;
   clientNumericVersion?: number;
   clientAttributeRulesVersion?: number;
@@ -354,7 +355,7 @@ export class SyncClient {
     return true;
   }
   private hasLegacyRules(session: Session) {
-    return (session.clientTribulationRulesVersion !== 1 && session.pendingActions.some(a => a.kind === 'midBreakthrough' || a.kind === 'realmBreakthrough')) ||
+    return (session.clientPetRulesVersion!==3 && session.pendingActions.some(a=>a.kind==='pet')) || (session.clientTribulationRulesVersion !== 1 && session.pendingActions.some(a => a.kind === 'midBreakthrough' || a.kind === 'realmBreakthrough')) ||
       session.clientAttributeRulesVersion !== ATTRIBUTE_RULES_VERSION ||
       session.clientSkillSystemVersion !== SKILL_SYSTEM_VERSION ||
       session.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
@@ -367,6 +368,7 @@ export class SyncClient {
   private isolateLegacyQueue(session: Session) {
     if (!this.hasLegacyRules(session) || session.petReceiptVersion !== undefined) return false;
     const marker = {
+      clientPetRulesVersion: session.clientPetRulesVersion,
       clientTribulationRulesVersion: session.clientTribulationRulesVersion,
       clientAttributeRulesVersion: session.clientAttributeRulesVersion,
       clientQiEconomyRulesVersion: session.clientQiEconomyRulesVersion,
@@ -382,7 +384,7 @@ export class SyncClient {
     try {
       const isolated = this.quarantine(session);
       Object.assign(session, {
-        clientTribulationRulesVersion: 1,
+        clientPetRulesVersion: 3, clientTribulationRulesVersion: 1,
         clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
         clientQiEconomyRulesVersion: this.qiCapability ? QI_ECONOMY_RULES_VERSION : undefined,
         clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
@@ -537,6 +539,7 @@ export class SyncClient {
         clientQiEconomyRulesVersion: sameAccount?.clientQiEconomyRulesVersion,
         needsReauth: false,
         needsUpdate: false,
+        clientPetRulesVersion: sameAccount ? sameAccount.clientPetRulesVersion : 3,
         clientTribulationRulesVersion: sameAccount ? sameAccount.clientTribulationRulesVersion : 1,
         clientAttributeRulesVersion: sameAccount ? sameAccount.clientAttributeRulesVersion : ATTRIBUTE_RULES_VERSION,
         clientSkillSystemVersion: sameAccount ? sameAccount.clientSkillSystemVersion : SKILL_SYSTEM_VERSION,
@@ -848,7 +851,7 @@ export class SyncClient {
           },
           signal: AbortSignal.timeout(20000),
           body: JSON.stringify({ baseVersion, actions: sent, qiRequestId, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
-            clientTribulationRulesVersion: 1,
+            clientPetRulesVersion: 3, clientTribulationRulesVersion: 1,
         clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
             clientQiV2:this.qiV2Capability ? 2 : undefined,
             clientQiEconomyRulesVersion: this.qiRulesDue || session.state?.qiEconomyRulesVersion
@@ -1018,6 +1021,7 @@ export class SyncClient {
         if (staleOrdinary) this.quarantine(session);
         if (r.ok && sentOrdinary && data.version === baseVersion + 1 && data.actionResults.length === sent.length)
           session.lastOrdinaryCommit = {baseVersion, version:data.version, stamp:sentStamp};
+        session.clientPetRulesVersion = 3;
         session.clientTribulationRulesVersion = 1;
         if (this.qiCapability) session.clientQiEconomyRulesVersion = QI_ECONOMY_RULES_VERSION;
         const checkedShared = r.status === 409 && quoted ? this.sharedSession(session) : null;

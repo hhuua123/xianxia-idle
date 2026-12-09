@@ -1,3 +1,4 @@
+import { PET_V3, petV3Node } from './petV3';
 import { qiV2Array, qiV2MinArray } from './qiV2Config';
 import file from '../config/pets.json';
 import { PET_REALMS, PET_SPECIES, type PetInstance, type PetRealm, type PetSpecies } from '../types/pet';
@@ -10,7 +11,7 @@ export const PET_PRICE_VERSION = PET_CONFIG.stonePricing.version;
 
 export const petRealmIndex = (realm: RealmProgress['realmId']) =>
   PET_REALMS.findIndex((id) => id === realm);
-export const petRealm = (pet: PetInstance) => PET_REALMS[pet.bloodStage - 1];
+export const petRealm = (pet: PetInstance) => pet.v3 ? petV3Node(pet.v3.node).realmId : PET_REALMS[pet.bloodStage - 1];
 export const petForm = (species: PetSpecies, stage: PetInstance['bloodStage']) =>
   PET_CONFIG.forms.find((row) => row.speciesId === species && row.bloodStage === stage)!;
 export const petSpecies = (species: PetSpecies) =>
@@ -31,9 +32,15 @@ export const PET_QI_V2_PRICES = PET_CONFIG.qiPricing.rows.map((old,index) => {
 });
 export const petQiPrices = (realm: PetRealm, rules?: number) =>
   (rules === 2 ? PET_QI_V2_PRICES : PET_CONFIG.qiPricing.rows)[petRealmIndex(realm)];
-export const petNode = (pet: PetInstance) =>
-  PET_CONFIG.growth.realmNodes.find((node) =>
-    node.petRealmId === petRealm(pet) && node.petPeriodIndex === pet.periodIndex)!;
+export const petNode = (pet: PetInstance) => {
+  if(pet.v3){const node=petV3Node(pet.v3.node);return {
+    petRealmId:node.realmId,petPeriodIndex:node.periodIndex,bloodStage:pet.bloodStage,
+    representativeNode:node,feedRequiredToCompleteSegment:10-node.layer,
+    terminal:pet.v3.node===PET_V3.gradeCaps[pet.bloodStage-1],
+    crossRealmAtFull:petV3Node(Math.min(159,pet.v3.node+1)).realmId!==node.realmId,
+  };}
+  return PET_CONFIG.growth.realmNodes.find(node=>node.petRealmId===petRealm(pet)&&node.petPeriodIndex===pet.periodIndex)!;
+};
 export const petCapacity = (realm: RealmProgress['realmId']) =>
   petRealmIndex(realm) === -1 ? 0 : PET_CONFIG.growth.bagCapacityByPlayerRealm[realm as PetRealm];
 

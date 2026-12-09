@@ -1,3 +1,4 @@
+import { migratePetsV3 } from './petV3Migration';
 import { validDailySupplies } from './progressionSupplies';
 import { validForging } from './forging';
 import { validAlchemy, normalizeAlchemy } from './alchemy';
@@ -203,7 +204,7 @@ export function prepareCloudPlayerSave(input: PlayerState) {
   if (!era.identity) prepared = { ...prepared, ...lobbyIdentityDefaults(prepared) };
   const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : raw;
   if (!validPlayerSaveState(state)) throw new Error('Invalid saved player');
-  const migrated=backfillBestiaryHistory(normalizeAlchemy(normalizePets(migrateCaveArrayBalance(state))));
+  const migrated=backfillBestiaryHistory(normalizeAlchemy(migratePetsV3(normalizePets(migrateCaveArrayBalance(state)))));
   if (!validPlayerSaveState(migrated)) throw new Error('Invalid migrated player');
   return { state: migrated, originalDenomination: prepared };
 }

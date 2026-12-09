@@ -1,3 +1,6 @@
+import {COMBAT_STAT_IDS} from '../types/combat';
+import {petV3OwnerNode} from './petV3';
+import { PET_V3, copyPetV3Progress, newPetV3Progress, refinePetV3, petV3RefineCost, evolvePetV3, trainPetV3, petV3PotentialCost, petV3Qualified, petV3Node, petV3GoldCount, type PetV3Random } from './petV3';
 import { qiV2MinArray } from './qiV2Config';
 import type { BattleResult, BattleSeed } from '../types/combat';
 import { createPlayerCombatUnit } from './stats';
@@ -39,13 +42,13 @@ const newPet = (speciesId: PetSpecies, petId: number): PetInstance => ({
   king: false, emperor: false, locked: false,
 });
 
-function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
+function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random?:PetV3Random) {
   const pets = state.pets ?? freshPets();
   const index = petRealmIndex(state.realm.realmId);
   const owner = PET_REALMS[index];
   const rows = owner && petStonePrices(owner);
   const pet = 'petId' in cmd ? pets.owned.find(p => p.petId === cmd.petId) : undefined;
-  const next = pet && {...pet, aptitudes: {...pet.aptitudes}};
+  const next = pet && {...pet, aptitudes: {...pet.aptitudes}, ...(pet.v3?{v3:copyPetV3Progress(pet.v3)}:{})};
   const stage = pet ? pet.bloodStage - 1 : 0;
   const realm = PET_REALMS[stage];
   const capacity = petCapacity(state.realm.realmId);
@@ -76,7 +79,56 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
     require(!isBusy(cmd.petId), 'pet_in_battle');
   }
 
-  switch (cmd.type) {
+  const v3 = pets.rulesVersion === 3;
+  if(v3 && ['train','absorb','breakthrough','refine','activatePotential','claimPotential','dispose','buyMaterial','exchangeOrb','exchangeFeed'].includes(cmd.type))require(false,'pet_obsolete_command');
+  if(cmd.type.startsWith('v3'))require(v3,'pet_v3_required');
+  if('petId' in cmd && cmd.type.startsWith('v3'))require(next?.v3,'pet_v3_required');
+  try { switch (cmd.type) {
+    case 'v3Gift': claim('v3Gift');grant.pet_marrow=20;break;
+    case 'v3Train': {
+      if(!next?.v3)break;
+      const ownerRealm=petRealmIndex(state.realm.realmId);
+      const ownerNode=ownerRealm<0?-1:PET_V3.realmStarts[ownerRealm]+10*state.realm.periodIndex+state.realm.layer-1;
+      const trained=trainPetV3(next.v3,next.bloodStage,ownerNode);cost.qi=trained.qi;
+      if(trained.pill)cost.items[trained.pill]=trained.pillCount;
+      next.v3=trained.next;break;
+    }
+    case 'v3Absorb':
+      if(!next?.v3)break;
+      if(next.v3.blood>=next.bloodStage*10){require(false,'pet_blood_full');break;}
+      cost.items['pet_blood_'+next.speciesId+'_drop']=1;next.v3.blood++;break;
+    case 'v3Combine':cost.items['pet_blood_'+cmd.speciesId+'_wisp']=10*cmd.quantity;grant['pet_blood_'+cmd.speciesId+'_drop']=cmd.quantity;break;
+    case 'v3Refine':
+      if(!next?.v3)break;
+      cost.stones=petV3RefineCost(next.v3,next.bloodStage).stones;cost.items.pet_marrow=1;
+      if(random)next.v3=refinePetV3(next.v3,next.bloodStage,random);break;
+    case 'v3Evolve':
+      if(!next?.v3)break;
+      next.v3=evolvePetV3(next.v3,next.bloodStage,cmd.protection,cmd.keep);
+      next.bloodStage=(next.bloodStage+1) as PetInstance['bloodStage'];
+      if(cmd.protection)cost.items['pet_protect_'+cmd.protection]=1;break;
+    case 'v3AptitudeLock':
+      if(!next?.v3)break;
+      if(cmd.locked&&next.v3.multipliers[cmd.stat]!==13500){require(false,'pet_only_gold_lock');break;}
+      next.v3.locks=next.v3.locks.filter(x=>x!==cmd.stat);if(cmd.locked)next.v3.locks.push(cmd.stat);break;
+    case 'v3Potential':
+      if(!next?.v3)break;
+      {const price=petV3PotentialCost(next.v3,cmd.tier);cost.stones=price.stones;cost.items.pet_potential=price.pills;next.v3.potentialRanks[cmd.tier]++;}break;
+    case 'v3Buy':{
+      requireDay();const row=PET_V3.shop.find(x=>x.id===cmd.itemId);
+      require(row,'pet_unknown_shop_item');if(!row)break;
+      require(index>=row.realm,'pet_owner_realm_required');require((pets.shopV3?.[row.id]??0)+cmd.quantity<=row.limit,'pet_shop_limit');
+      cost.stones=row.price*cmd.quantity;grant[row.id]=cmd.quantity;break;
+    }
+    case 'v3LegacyExchange':{
+      const conversions:Record<string,[string,number]>={pet_essence:['pet_blood_'+cmd.speciesId+'_wisp',5],pet_fragment:['pet_blood_'+cmd.speciesId+'_wisp',2],pet_orb:['pet_potential',1],pet_coupon:['pet_marrow',1],pet_feed_qi:['pet_marrow',1],pet_feed_foundation:['pet_marrow',1],pet_feed_jindan:['pet_marrow',1],pet_feed_yuanying:['pet_marrow',1],pet_break_qi:['alchemy_foundation_pet',5],pet_break_foundation:['alchemy_jindan_pet',4],pet_break_jindan:['alchemy_yuanying_pet',3]};
+      const row=conversions[cmd.itemId];require(row,'pet_unknown_legacy_item');if(!row)break;cost.items[cmd.itemId]=cmd.quantity;grant[row[0]]=row[1]*cmd.quantity;break;
+    }
+    case 'v3Dissolve':
+      if(!next?.v3)break;
+      require(canConsume(next),'pet_protected');
+      if(random){const range=PET_V3.dissolveRanges[next.bloodStage-1];grant['pet_blood_'+next.speciesId+'_wisp']=range[0]+Math.floor(random()*(range[1]-range[0]+1));}break;
+
     case 'migrate':
       require(state.petSystemVersion === undefined, 'pet_already_migrated');
       grant.pet_essence = legacyPetArchive(state).compensationEssence;
@@ -102,7 +154,7 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
       break;
     case 'active':
       require(pets.activePetId === null || !isBusy(pets.activePetId), 'pet_in_battle');
-      if (pet) require(petPermission(state, stage, pet.periodIndex), 'pet_owner_realm_required');
+      if (pet) require(pet.v3 ? pet.v3.node<=petV3OwnerNode(state.realm) : petPermission(state, stage, pet.periodIndex), 'pet_owner_realm_required');
       break;
     case 'lock': break;
     case 'train': {
@@ -254,6 +306,13 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
       break;
   }
 
+  } catch(error) { require(false,error instanceof Error?error.message:'pet_invalid_command'); }
+  if(v3){
+    if(cmd.type==='claimSect'){delete grant.pet_coupon;delete grant.pet_essence;grant.pet_marrow=2;}
+    if(cmd.type==='claimHunts'){delete grant.pet_coupon;delete grant.pet_essence;delete grant.pet_fragment;grant.pet_potential=Math.min(64,pets.pendingHuntWins);}
+    if(['starter','claimPending','claimMilestone'].includes(cmd.type)){delete grant.pet_coupon;delete grant.pet_essence;}
+    if(next?.v3){next.king=petV3Qualified(next.v3,'king');next.emperor=petV3Qualified(next.v3,'emperor');}
+  }
   const inventory = Object.entries(cost.items).map(([itemId, required]) =>
     ({itemId, required, available: countUnlockedItem(state, itemId)}));
   require(mainCapacity(state) >= cost.qi, 'pet_qi_capacity');
@@ -272,8 +331,8 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context) {
   };
 }
 
-function executeStep(state: PlayerState, cmd: PetCommand, context: Context) {
-  const plan = quoteStep(state, cmd, context);
+function executeStep(state: PlayerState, cmd: PetCommand, context: Context, random?:PetV3Random) {
+  const plan = quoteStep(state, cmd, context, random);
   if (plan.missing.length) return rejectAction(state, plan.missing[0]);
   let wallet = {...state, spiritQi: state.spiritQi - plan.cost.qi,
     resources: {...state.resources, spiritStone: state.resources.spiritStone - unitsToMicros(plan.cost.stones)}};
@@ -312,6 +371,7 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context) {
   };
   const adopt = (species: PetSpecies) => {
     const pet = newPet(species, pets.nextPetId++);
+    if(pets.rulesVersion===3)pet.v3=newPetV3Progress(1,random??(()=>0));
     pets.owned.push(pet);
     record(pet);
   };
@@ -349,6 +409,10 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context) {
       record(plan.target!);
       if (cmd.sacrifice.type === 'pet') remove(cmd.sacrifice.petId);
       break;
+    case 'v3Evolve':record(plan.target!);break;
+    case 'v3Dissolve':remove(cmd.petId);break;
+    case 'v3Gift':pets.claims.push('v3Gift');break;
+    case 'v3Buy':pets.shopV3={...pets.shopV3,[cmd.itemId]:(pets.shopV3?.[cmd.itemId]??0)+cmd.quantity};break;
     case 'dispose': remove(cmd.petId); break;
     case 'claimPotential': pets.claims.push(cmd.potential); break;
     case 'claimMilestone': pets.claims.push(cmd.milestone); break;
@@ -367,7 +431,7 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context) {
 export function getPetOffer(state: PlayerState, command: PetCommand, context: Context = {}) {
   const current = normalizePets(state);
   const plan = quoteStep(current, command, context);
-  const max = command.type === 'train' || command.type === 'absorb' ? command.quantity : 1;
+  const max = ['train','absorb','v3Train','v3Absorb'].includes(command.type) && 'quantity' in command ? command.quantity : 1;
   let next = current, count = 0, stopReason: string | null = null;
   const cost = noCost(), grant: Grant = {};
   for (; count < max; count++) {
@@ -383,6 +447,7 @@ export function getPetOffer(state: PlayerState, command: PetCommand, context: Co
       cost.items[key] = (cost.items[key] ?? 0) + amount;
     for (const [key, amount] of Object.entries(result.detail.grant))
       grant[key] = (grant[key] ?? 0) + amount;
+    if(command.type==='v3Train' && result.detail.target?.v3 && petV3Node(result.detail.target.v3.node).layer===10){count++;stopReason='pet_period_bottleneck';break;}
   }
   const petId = 'petId' in command ? command.petId : null;
   const after = next.pets?.owned.find(pet => pet.petId === petId);
@@ -397,13 +462,13 @@ export function queryPetOffer(state: PlayerState, command: PetCommand, context: 
   return {...offer, action: actionForOffer(state, normalizedCommand, calculation)};
 }
 
-const petPriceVersion = (state: PlayerState) => state.qiV2
+const petPriceVersion = (state: PlayerState) => state.pets?.rulesVersion===3?'pet-v3-20261209':state.qiV2
   ? `${PET_PRICE_VERSION}+${PET_QI_V2_PRICE_VERSION}` : PET_PRICE_VERSION;
 
 function quoteSignature(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>) {
-  const dayBound = ['hunt', 'claimSect', 'buyMaterial', 'buyPet', 'exchangeOrb'].includes(command.type);
+  const dayBound = ['hunt', 'claimSect', 'buyMaterial', 'buyPet', 'exchangeOrb','v3Buy'].includes(command.type);
   return JSON.stringify([petPriceVersion(state), state.petSystemVersion ?? 1,
-    state.realm.realmId, state.realm.periodIndex, state.sect.currentSectId,
+    state.realm.realmId, state.realm.periodIndex, state.realm.layer, state.sect.currentSectId, state.pets?.rulesVersion, state.pets?.owned.map(p=>[p.petId,p.bloodStage,p.v3,p.locked]),
     dayBound ? state.stamina.lastResetDayKey : null, command, offer.count,
     offer.cost, offer.preview?.pet, offer.grant]);
 }
@@ -422,9 +487,28 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
   action = parsed.data;
   if (action.priceVersion !== petPriceVersion(state)) return rejectAction(state, 'stale_pet_price');
   if (action.actionId !== (state.pets?.actionSerial ?? 0) + 1) return rejectAction(state, 'stale_pet_action');
-  const offer = getPetOffer(state, action.command, context);
+  let offer = getPetOffer(state, action.command, context);
   if (offer.count === 0) return rejectAction(state, offer.stopReason ?? 'invalid_pet_action');
   if (action.petQuote !== quoteSignature(state, action.command, offer)) return rejectAction(state, 'stale_pet_quote');
+  if(state.pets?.rulesVersion===3 && ['v3Refine','v3Dissolve','starter','claimPending','buyPet','exchangePet'].includes(action.command.type)){
+    if(!seed)return rejectAction(state,'pet_random_seed_required');
+    let cursor=0;const random=()=>formationRoll(seed,cursor++);
+    let current=state,count=0,stopReason:string|null=null;const cost=noCost(),grant:Grant={};
+    const max=action.command.type==='v3Refine'?action.command.quantity:1;
+    for(let i=0;i<max;i++){
+      const old=action.command.type==='v3Refine'?current.pets!.owned.find(p=>p.petId===('petId' in action.command?action.command.petId:0))?.v3:undefined;
+      const result=executeStep(current,action.command,context,random);
+      if(!result.ok){stopReason=result.reason;break;}
+      current=result.nextState;count++;cost.qi+=result.detail.cost.qi;cost.stones+=result.detail.cost.stones;
+      for(const [id,n]of Object.entries(result.detail.cost.items))cost.items[id]=(cost.items[id]??0)+n;
+      for(const [id,n]of Object.entries(result.detail.grant))grant[id]=(grant[id]??0)+n;
+      if(old&&result.detail.target?.v3&&COMBAT_STAT_IDS.some(id=>old.multipliers[id]!==13500 && result.detail.target!.v3!.multipliers[id]===13500)){stopReason='pet_new_gold';break;}
+    }
+    if(!count)return rejectAction(state,stopReason??'pet_invalid_command');
+    const targetId='petId' in action.command?action.command.petId:null;
+    const target=current.pets?.owned.find(p=>p.petId===targetId);
+    offer={...offer,next:current,count,stopReason,cost,grant,preview:target?{pet:target,form:petForm(target.speciesId,target.bloodStage),stats:getPetPanel(target)}:undefined};
+  }
   let next = offer.next, report: BattleResult | undefined;
   if (action.command.type === 'hunt') {
     if (!seed) return rejectAction(state, 'pet_hunt_seed_required');

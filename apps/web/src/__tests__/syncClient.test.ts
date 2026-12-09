@@ -141,7 +141,7 @@ it('低价值操作本地预演+持久队列，手动同步请求只含版本与
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toHaveLength(1);
   await f.client.syncNow();
   const body = f.requests.at(-1)!.body;
-  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientAttributeRulesVersion', 'clientCultivationRulesVersion', 'clientNumericVersion', 'clientSkillSystemVersion', 'clientTribulationRulesVersion']);
+  expect(Object.keys(body as object).sort()).toEqual(['actions', 'baseVersion', 'clientAttributeRulesVersion', 'clientCultivationRulesVersion', 'clientNumericVersion', 'clientPetRulesVersion', 'clientSkillSystemVersion', 'clientTribulationRulesVersion']);
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([]);
 });
 it.each(['identical replacement', 'legacy appended work', 'other account'])(
@@ -261,7 +261,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
   expect(f.requests.at(-1)!.body).toEqual({
     baseVersion: saved.version,
     actions: saved.pendingActions,
-    clientTribulationRulesVersion: 1, clientNumericVersion: 3,
+    clientPetRulesVersion:3,clientTribulationRulesVersion: 1, clientNumericVersion: 3,
     clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1,
     clientCultivationRulesVersion: 2,
   });
@@ -467,7 +467,7 @@ it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttribute
   client.attach({getPlayer:()=>f.player,apply:()=>{},local:()=>{}});
   client.restore();
   await client.syncNow();
-  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientTribulationRulesVersion:1,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1});
+  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientPetRulesVersion:3,clientTribulationRulesVersion:1,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1});
   const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(backup && JSON.parse(backup[1])).toEqual({
     baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,pendingQueueId:saved.pendingQueueId,
@@ -536,7 +536,7 @@ it.each(['offline','proxy-failure'] as const)('在线灵兽 %s 保留请求及�
   f.setState(state);
   await f.client.authenticate('login','hero','password');
   const action = createPetAction(f.player,{type:'starter',speciesId:'wolf'});
-  const committed = executePetAction(f.player, action);
+  const committed = executePetAction(f.player, action, {}, {keyLow:4,keyHigh:9});
   expect(committed.ok).toBe(true);
   expect(matchPetReceipt(action,{...committed.detail,petQuote:'different'})).toBeUndefined();
   expect(matchPetReceipt(action,{...committed.detail,cost:undefined})).toBeUndefined();
@@ -595,8 +595,8 @@ it.each(['missing','id','quote','price'] as const)('灵兽回执 %s：保留原�
   initial.pets!.day.key = 20833;
   f.setState(initial);
   await f.client.authenticate('login','hero','password');
-  const action = createPetAction(f.player,{type:'buyMaterial',itemId:'pet_coupon',quantity:1});
-  const settled = executePetAction(f.player,action);
+  const action = createPetAction(f.player,{type:'v3Buy',itemId:'pet_marrow',quantity:1});
+  const settled = executePetAction(f.player,action, {}, {keyLow:4,keyHigh:9});
   expect(settled.ok).toBe(true);
   const good = settled.detail!;
   const changed = damage === 'missing' ? [] : [{...good,
@@ -642,7 +642,7 @@ it('灵兽请求在持久化失败时不发送，送达后缓存失败也可凭�
   f.setState(joinSect(fresh,'qingyun').nextState);
   await f.client.authenticate('login','hero','password');
   const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
-  const receipt=executePetAction(f.player,action);
+  const receipt=executePetAction(f.player,action, {}, {keyLow:4,keyHigh:9});
   expect(receipt.ok).toBe(true);
   const before = f.requests.length;
   const storage = vi.spyOn(f.storage,'setItem').mockImplementationOnce(()=>{throw new Error('disk full');});
@@ -685,7 +685,7 @@ it('首个灵兽请求仍在传输时刷新，409 不会撤销已发送的原始
   f.setState(joinSect(fresh,'qingyun').nextState);
   await f.client.authenticate('login','hero','password');
   const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
-  const result=executePetAction(f.player,action);
+  const result=executePetAction(f.player,action, {}, {keyLow:4,keyHigh:9});
   expect(result.ok).toBe(true);
   const release=f.holdSync();
   expect(f.client.queue(action)).toMatchObject({pending:true});
@@ -728,7 +728,7 @@ it('另一标签页的旧快照不能覆盖同账号待核对交易或另下新�
   stale.restore();
   await stale.syncNow();
   const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
-  const result=executePetAction(f.player,action);
+  const result=executePetAction(f.player,action, {}, {keyLow:4,keyHigh:9});
   expect(result.ok).toBe(true);
   f.setState(result.nextState);
   f.setResults([]);
@@ -750,7 +750,7 @@ it.each(['midBreakthrough','realmBreakthrough'] as const)('archives old %s inten
  const client=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);
  client.attach({getPlayer:()=>createInitialPlayerState(),apply:()=>{}});
  client.restore();await client.syncNow();
- expect(f.requests.at(-1)!.body).toMatchObject({baseVersion:saved.version,actions:[],clientTribulationRulesVersion:1});
+ expect(f.requests.at(-1)!.body).toMatchObject({baseVersion:saved.version,actions:[],clientPetRulesVersion:3,clientTribulationRulesVersion:1});
  const backup=[...f.memory].find(([k])=>k.startsWith(SYNC_QUARANTINE_PREFIX));
  expect(JSON.parse(backup![1]).actions).toEqual([{kind}]);
  expect(backup![1]).not.toContain(saved.token);

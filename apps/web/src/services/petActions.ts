@@ -18,7 +18,7 @@ const itemCounts = (value: unknown) => value !== null && typeof value === 'objec
 
 export function matchPetReceipt(action: PetAction, value: unknown): PetReceipt | undefined {
   const receipt = value as Partial<PetReceipt> | undefined;
-  const maxCount = action.command.type === 'train' || action.command.type === 'absorb' ? action.command.quantity : 1;
+  const maxCount = 'quantity' in action.command && ['train','absorb','v3Train','v3Absorb','v3Refine'].includes(action.command.type) ? action.command.quantity : 1;
   if (receipt?.kind === 'pet-action' && receipt.actionId === action.actionId &&
     receipt.priceVersion === action.priceVersion && receipt.command === action.command.type && receipt.petQuote === action.petQuote &&
     natural(receipt.count) && receipt.count! > 0 && receipt.count! <= maxCount &&

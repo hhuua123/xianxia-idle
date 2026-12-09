@@ -1,3 +1,4 @@
+import { migratePetsV3 } from '@xianxia/shared';
 import {validForging} from '@xianxia/shared';
 import { normalizeAlchemy, migrateCaveArrayBalance, normalizePets, validPetSave, freshPets, purgeRetiredItems } from '@xianxia/shared';
 /** Phase 1 本地临时存档：可被本机修改，不提供防作弊保证。
@@ -146,7 +147,7 @@ export function validLocalPlayer(raw: unknown, allowLegacyGongfa = false): raw i
     natalArtifact: createInitialNatalArtifact(),
     companions: { owned: [], activeIds: [] },
     petSystemVersion: 2,
-    pets: freshPets(),
+    pets: {...freshPets(),rulesVersion:3},
     daoCodex: [],
     bestiary: {version:1,seenIds:[],historyVersion:1},
     craftingNonce: 0,
@@ -369,10 +370,11 @@ function inspectLocalSave(source: ReturnType<typeof saveSource>, preserveV1ForCu
       if (backup) archives.push({ key: backup });
       if(record(originalPlayer.mapProgress)&&originalPlayer.mapProgress.expeditionRulesVersion!==2)
         archives.push({key:`${LOCAL_SAVE_KEY}-pre-expedition-30-v2`,ifMissing:true});
+      if (record(originalPlayer.pets) && originalPlayer.pets.rulesVersion !== 3) archives.push({key:`${LOCAL_SAVE_KEY}-pre-pet-v3`,ifMissing:true});
       if(!record(originalPlayer.bestiary)||originalPlayer.bestiary.historyVersion!==1)
         archives.push({key:`${LOCAL_SAVE_KEY}-pre-bestiary-history-v1`,ifMissing:true});
       return { save: {
-        player: backfillBestiaryHistory(normalizeAlchemy(normalizePets(migrateCaveArrayBalance(player)))), savedAtMs, pendingMs, devNonce, revision,
+        player: backfillBestiaryHistory(normalizeAlchemy(migratePetsV3(normalizePets(migrateCaveArrayBalance(player))))), savedAtMs, pendingMs, devNonce, revision,
         ...(current === null || (captureQiSource && key === LOCAL_SAVE_KEY && schemaVersion < 9) ? { sourceValue: value } : {}),
         ...(typeof resetId === 'string' ? { resetId } : {}),
         pills: getInventoryPillCounts(player),

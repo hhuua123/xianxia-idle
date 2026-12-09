@@ -1,3 +1,5 @@
+import {PET_V3} from './petV3';
+import {PET_SPECIES,PET_REALMS} from '../types/pet';
 import { consumeProgressionItem, PROGRESSION } from './progressionSupplies';
 import { REALMS } from './config';
 import { recordPetHuntWin } from './pet';
@@ -147,6 +149,15 @@ function rng(seed: BattleSeed, nonce: number) {
       ),
   };
 }
+export function petBloodMapReward(state:PlayerState,cfg:SecretRealmConfig,random:ReturnType<typeof rng>,reward:MapReward,boss=false):MapReward {
+ if(state.pets?.rulesVersion!==3)return reward;
+ const realm=PET_REALMS.findIndex(id=>id===cfg.requiredRealm);
+ if(random.drop(5000)*10000>=PET_V3.dropBp[Math.max(0,realm)]*(boss?2:1))return reward;
+ const major=PET_V3.bloodMapSpecies[cfg.id as keyof typeof PET_V3.bloodMapSpecies];
+ const roll=random.drop(5001),others=PET_SPECIES.filter(id=>!major.includes(id));
+ const species=roll<0.4?major[0]:roll<0.8?major[1]:others[Math.min(3,Math.floor((roll-0.8)/0.05))];
+ return {...reward,items:[...reward.items,{itemId:'pet_blood_'+species+'_wisp',quantity:random.drop(5002)<0.8?1:2}]};
+}
 const NEUTRAL_RULE: ExpeditionPathRule = {
   battleBp: 10000, enemyScaleBp: 10000, rolls: 1, stoneBp: 10000, gearBp: 10000, itemBp: {},
 };
@@ -280,6 +291,7 @@ function battle(
       )
         return rejectAction(next, 'resource_overflow');
     }
+    d.reward=petBloodMapReward(next,cfg,random,d.reward,kind==='boss');
     const granted = grantMapReward(next, d.reward);
     if (!granted.ok) return granted;
     next = kind === 'battle' ? recordPetHuntWin(granted.nextState, cfg.id, enemy.huntAsEnemyId ?? enemy.id) : granted.nextState;
@@ -696,8 +708,9 @@ export function sweepSecretRealm(
   for (let i = 0; i < times; i++) {
     next.mapProgress.actionNonce++;
     // 劫修玩法待定：扫荡不触发伏击，每次都按妖兽掉落结算。
-    const reward = rollDrops(cfg, rng(seed, next.mapProgress.actionNonce)),
-      grant = grantMapReward(next, reward);
+    const sweepRandom=rng(seed,next.mapProgress.actionNonce);
+    const reward = petBloodMapReward(next,cfg,sweepRandom,rollDrops(cfg,sweepRandom));
+    const grant = grantMapReward(next, reward);
     if (!grant.ok) return rejectAction(state, grant.reason);
     next = grant.nextState;
     const random=rng(seed,next.mapProgress.actionNonce);
@@ -730,7 +743,7 @@ export function autoRunSecretRealm(state:PlayerState,realmId:string,seed:BattleS
   const report=runTeamBattle({allies:[createPlayerCombatUnit(next)],enemies:[createEnemyUnit(enemy,0,{scaleBp:10000})]},random.battleSeed);
   const won=report.winner==='player',d=detail('autoRun',won?'自动历练获胜，战利品已入纳戒。':'自动历练失利，已停止。');
   d.staminaSpent=MAP_CONFIG.exploreCost;d.battles=[{kind:'battle',title:cfg.name+' · 自动历练',report,realmId:cfg.id}];
-  if(won){d.reward=rollDrops(cfg,random);const grant=grantMapReward(next,d.reward);if(!grant.ok)return rejectAction(state,grant.reason);next=grant.nextState;}
+  if(won){d.reward=petBloodMapReward(next,cfg,random,rollDrops(cfg,random));const grant=grantMapReward(next,d.reward);if(!grant.ok)return rejectAction(state,grant.reason);next=grant.nextState;}
   const ids=getBattleMonsterIds(report);d.bestiarySightings=bestiarySightings(next,ids);next=recordBestiarySightings(next,ids);
   return succeedAction(next,d);
 }

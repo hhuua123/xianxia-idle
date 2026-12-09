@@ -5,6 +5,8 @@ import type { CultivationPolicy } from './cultivationPolicy';
 import type { Storage, SyncLock, SaveRecord, Audit, CultivationBackup } from './storage';
 export function initialSave(now: number, economicAt?: number, rulesAt?: number, qiAt?: number, qiV2At?: number): Omit<SaveRecord, 'userId'> {
   let state = g.createInitialPlayerState();
+  // Activate V3 only after a capable client has restored the authoritative save.
+  state.pets = {...state.pets!,rulesVersion:undefined};
   if (economicAt !== undefined) state = g.migrateCultivationV3(state, economicAt);
   if (rulesAt !== undefined) state = g.migrateCultivationRulesV2(state, rulesAt);
   if (qiAt !== undefined) state = g.migrateQiEconomyV1(state, qiAt);
@@ -53,7 +55,7 @@ function unreadableSave() {
 /** Random action must be last: a deliberately failing dependent action must not become a free RNG oracle. */
 export function isRandom(a: g.ClientAction) {
   return (
-    (a.kind === 'pet' && a.command.type === 'hunt') ||
+    (a.kind === 'pet' && ['hunt','v3Refine','v3Dissolve','starter','claimPending','buyPet','exchangePet'].includes(a.command.type)) ||
     a.kind === 'realmBreakthrough' ||
     a.kind === 'testRoots' ||
     a.kind === 'refineOre' ||
@@ -147,6 +149,10 @@ export class SyncService {
       if (claimedQi !== undefined || save.state.qiEconomyRulesVersion || await this.qiRulesDue(this.clock()))
         return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新灵气规则') };
     }
+    const petRules=body&&typeof body==='object'&&'clientPetRulesVersion' in body?body.clientPetRulesVersion:undefined;
+    const petSave=await this.db.getSave(userId);
+    if(petRules!==3 && petSave.state.pets?.rulesVersion===3)
+      return {status:426,body:publicSave(petSave,petSave.lastSyncAt,'需要更新客户端后才能使用新灵兽规则')};
     const token = await this.locks.acquire(userId);
     if (!token)
       return {
@@ -159,9 +165,11 @@ export class SyncService {
       };
     try {
       const before = await this.db.getSave(userId);
+      if(petRules!==3 && before.state.pets?.rulesVersion===3) return {status:426,body:publicSave(before,before.lastSyncAt,'需要更新客户端后才能使用新灵兽规则')};
       let prepared: ReturnType<typeof g.prepareCloudPlayerSave>;
       try {
         prepared = g.prepareCloudPlayerSave(before.state);
+        if(petRules!==3 && before.state.pets?.rulesVersion!==3)prepared.state={...prepared.state,pets:before.state.pets,petSystemVersion:before.state.petSystemVersion};
       } catch {
         throw unreadableSave();
       }
@@ -354,7 +362,7 @@ export class SyncService {
             kind: action.kind,
             reason: result.reason ?? 'invalid_result',
           });
-        state = result.nextState;
+        state = petRules===3 ? g.migratePetsV3(result.nextState) : result.nextState;
         logs.push({ action, nonce, result: result.detail ?? null, ...(tracked && qiRequestId && {qiRequestId}) });
       }
       state.version = before.version + 1;

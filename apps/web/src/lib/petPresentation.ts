@@ -156,6 +156,12 @@ export function materialSources(itemId: string): MaterialSource[] {
 
 /** 业务短码 → 玩家可读说明。未知短码原样展示，便于联调发现缺口。 */
 const REASONS: Record<string, string> = {
+  pet_color_bottleneck:'已达当前品阶上限，请先颜色进阶',pet_period_bottleneck:'已到分期瓶颈，请确认破境费用',
+  pet_all_locked:'全部资质已锁定，请先手动解锁',pet_new_gold:'获得新金资质，连洗已停止',
+  pet_evolution_incomplete:'需境界、血脉同时达到当前品阶上限',pet_invalid_protection:'请选择保资质丹要求数量的现有金资质',
+  pet_only_gold_lock:'只有满值金资质可锁定',pet_potential_full:'潜能已强化至七档',
+  pet_obsolete_command:'请使用新的培养入口',pet_v3_required:'请刷新灵兽规则',pet_unknown_shop_item:'此物尚未上架',pet_unknown_legacy_item:'此物不能兑换',pet_invalid_command:'操作无效，请刷新重试',pet_refine_count_overflow:'洗练次数已达存档上限',pet_random_seed_required:'等待权威随机结算',pet_invalid_progress:'培养记录异常，请先恢复存档',pet_invalid_node:'境界记录异常',pet_invalid_grade:'品阶记录异常',pet_invalid_random:'随机结果异常',pet_invalid_potential:'潜能类型无效',pet_unknown_species:'灵兽种类无效',
+
   pet_migration_required: '旧伙伴档案尚未迁入新灵兽苑',
   pet_already_migrated: '已迁入新灵兽苑',
   pet_owner_realm_required: '主人境界不足',
@@ -172,7 +178,7 @@ const REASONS: Record<string, string> = {
   pet_no_pending: '没有待领的灵兽',
   pet_terminal: '已达本篇顶峰（元婴中期）',
   pet_blood_bottleneck: '培养已满，需要血脉突破',
-  pet_owner_phase_blocked: '培养进度已满，等待主人晋升',
+  pet_owner_phase_blocked: '灵兽等级超过本体，恐难驾驭，不可继续提升',
   pet_blood_full: '血脉已满',
   pet_training_incomplete: '本境界培养尚未圆满',
   pet_blood_incomplete: '血脉未满 100',

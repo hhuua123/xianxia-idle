@@ -19,6 +19,7 @@ import { CompanionPanel } from '../components/growth/PreservationPanels';
 import { consumePetNav } from '../components/pet/PetEntryLinks';
 import { itemName, materialSources, petReason, type MaterialSource } from '../lib/petPresentation';
 import './pet-yard.css';
+import {PetV3Page} from './PetV3Page';
 
 type View = 'partners' | 'sources' | 'codex' | 'legacy';
 type ConfirmKind = 'breakthrough' | 'refine' | 'potential';
@@ -41,7 +42,7 @@ function ReceiptCost({ cost }: { cost: PetReceipt['cost'] }) {
   return <> · 消耗 {parts.map((p, i) => <span key={p.id}>{i > 0 && '、'}{p.label} <GameNumber value={p.n} /></span>)}</>;
 }
 
-export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
+function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player);
   const setTab = useGameStore((s) => s.setActiveTab);
   const yard = useMemo(() => getPetYard(player), [player]);
@@ -333,4 +334,9 @@ export function PetYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         scene={{ id: `map.${report?.realmId ?? 'qingshilin'}`, kind: 'hunt' }} />
     </>
   );
+}
+
+export function PetYardPage(props:{backRef:Ref<HTMLButtonElement>}) {
+ const v3=useGameStore(s=>s.player.pets?.rulesVersion===3);
+ return v3?<PetV3Page {...props}/>:<PetLegacyYardPage {...props}/>;
 }

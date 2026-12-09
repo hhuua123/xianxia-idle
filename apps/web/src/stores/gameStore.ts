@@ -6,7 +6,7 @@ import { buyProgressionSupply } from '@xianxia/shared';
 import { executeForging } from '@xianxia/shared';
 import { doDailySectRetreat, buyWorkshopTool } from '@xianxia/shared';
 import { enableManualTribulation } from '@xianxia/shared';
-import { executePetAction, queryPetOffer, type PetAction, type PetCommand } from '@xianxia/shared';
+import { executePetAction, migratePetsV3, queryPetOffer, type PetAction, type PetCommand } from '@xianxia/shared';
 import type { PetReceipt } from '../services/petActions';
 import { formatEncounterReceipt } from '../lib/encounterPresentation';
 import { formatGameNumber } from '../utils/formatNumber';
@@ -889,8 +889,9 @@ export const useGameStore = create<GameStore>()(
           keyLow: DEV_KEY_LOW, keyHigh: (DEV_KEY_HIGH ^ submitted.actionId) >>> 0,
         });
         if (!result.ok) return {ok: false, message: result.reason};
-        return commitFeedback(get().saveLocal({player: result.nextState,
-          pills: getInventoryPillCounts(result.nextState)}),
+        const nextPetState=migratePetsV3(result.nextState);
+        return commitFeedback(get().saveLocal({player: nextPetState,
+          pills: getInventoryPillCounts(nextPetState)}),
         () => ({ok: true, message: '灵兽事务已结算', receipt: result.detail}));
       },
       growthAction: (command) => {

@@ -1,3 +1,4 @@
+import { petV3OwnerBonuses } from './petV3';
 import { alchemyBonuses } from './alchemy';
 import { getActivePet, getPetAura, getPetBattleInput } from './petStats';
 import { BATTLE_FORMATIONS } from './battleFormations';
@@ -144,6 +145,10 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
     const raw = aura.percent ? fixedPetBasis : aura.value;
     const factor = aura.percent ? aura.value / 100 : 1;
     add('pet', String(activePet.petId), {[aura.stat]: raw}, factor);
+  }
+  if(includePet && state.pets?.rulesVersion===3){
+    const bonuses=petV3OwnerBonuses(state.pets.owned.flatMap(p=>p.v3?[{speciesId:p.speciesId,progress:p.v3}]:[]));
+    for(const key of COMBAT_STAT_IDS)if(bonuses[key])add('pet','royal-contracts',{[key]:result[key]},bonuses[key]);
   }
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
   const resonanceFactor = state.qiEconomyRulesVersion ? 1 : 1 + (getSpiritResonance(state)?.bonusRate ?? 0);

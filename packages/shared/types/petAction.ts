@@ -1,3 +1,4 @@
+import { COMBAT_STAT_IDS } from './combat';
 import { z } from 'zod';
 import { PET_APTITUDES, PET_REALMS, PET_SHOP_MATERIALS, PET_SPECIES } from './pet';
 
@@ -10,6 +11,17 @@ const command = <K extends string, S extends z.ZodRawShape>(type: K, shape: S) =
   z.strictObject({type: z.literal(type), ...shape});
 
 export const petCommandSchema = z.discriminatedUnion('type', [
+  command('v3Train', {petId:id,quantity:units}),
+  command('v3Absorb', {petId:id,quantity:units}),
+  command('v3Combine', {speciesId,quantity:units}),
+  command('v3Refine', {petId:id,quantity:z.number().int().min(1).max(10)}),
+  command('v3Evolve', {petId:id,protection:z.enum(['king','emperor','imperial']).nullable(),keep:z.array(z.enum(COMBAT_STAT_IDS)).max(11)}),
+  command('v3AptitudeLock', {petId:id,stat:z.enum(COMBAT_STAT_IDS),locked:z.boolean()}),
+  command('v3Potential', {petId:id,tier:z.enum(['king','emperor','imperial'])}),
+  command('v3Buy', {itemId:z.string().min(1).max(80),quantity:units}),
+  command('v3LegacyExchange', {itemId:z.string().min(1).max(80),speciesId,quantity:units}),
+  command('v3Dissolve', {petId:id}),
+  command('v3Gift', {}),
   command('migrate', {}),
   command('starter', {speciesId}),
   command('claimPending', {}),
@@ -39,7 +51,7 @@ export const petActionSchema = z.strictObject({
   kind: z.literal('pet'),
   actionId: id,
   priceVersion: z.string().min(1).max(80),
-  petQuote: z.string().min(1).max(900),
+  petQuote: z.string().min(1).max(16000),
   command: petCommandSchema,
 });
 export type PetCommand = z.infer<typeof petCommandSchema>;

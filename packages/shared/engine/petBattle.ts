@@ -8,31 +8,31 @@ export const petHitPositive = (raw: PetDamageComponents) => raw.physical > 0 || 
 /** 引擎内灵兽单位 ID：主人 ID 加固定后缀，保证同场唯一且可从战报回溯主人。 */
 export const petUnitId = (ownerId: string) => `${ownerId}~pet`;
 
-/** 由主人携带的 activePet 展开为独立参战单位。灵兽无独立神识池，速度跟随主人开战面板。 */
+/** 由主人携带的 activePet 展开为独立参战单位。V3 使用独立神识与速度；V2 保留旧版速度跟随逻辑。 */
 export function createPetCombatUnit(owner: CombatUnit): CombatUnit {
   const pet = owner.activePet!;
   const rule = PET_CONFIG.combat.independentAction;
   const stats: CombatStats = {
     health: pet.stats.health,
     attack: pet.stats.attack,
-    spirit: 0,
-    qiRecovery: 0,
+    spirit: pet.skillSpiritCost ? (pet.stats.spirit ?? 0) : 0,
+    qiRecovery: pet.skillSpiritCost ? (pet.stats.qiRecovery ?? 0) : 0,
     physicalResist: pet.stats.physicalResist,
     magicResist: pet.stats.magicResist,
     crit: pet.stats.crit,
     accuracy: pet.stats.accuracy,
-    critResist: rule.critResist,
-    evade: rule.evade,
-    speed: Math.round(owner.stats.speed * rule.speedOfOwnerBp / 10000),
+    critResist: pet.skillSpiritCost ? (pet.stats.critResist ?? 0) : rule.critResist,
+    evade: pet.skillSpiritCost ? (pet.stats.evade ?? 0) : rule.evade,
+    speed: pet.skillSpiritCost ? (pet.stats.speed ?? 0) : Math.round(owner.stats.speed * rule.speedOfOwnerBp / 10000),
   };
   return {
     id: petUnitId(owner.id),
     name: pet.name,
     kind: 'pet',
-    petBond: { ownerId: owner.id, petId: pet.petId, speciesId: pet.speciesId, ...(pet.bloodStage ? { bloodStage: pet.bloodStage } : {}) },
+    petBond: { skillSpiritCost:pet.skillSpiritCost, ownerId: owner.id, petId: pet.petId, speciesId: pet.speciesId, ...(pet.bloodStage ? { bloodStage: pet.bloodStage } : {}) },
     stats,
     health: stats.health,
-    spirit: 0,
+    spirit: stats.spirit,
     shield: 0,
     buffs: [],
     skillCursor: 0,
@@ -56,6 +56,16 @@ export class PetBondEffects {
   private snake = false;
   private peng = false;
   private actions = 0;
+  private sinceSkill = 1;
+  private castV3 = false;
+  prepareStrike(): boolean {
+    const cost=this.pet.petBond?.skillSpiritCost;
+    if(!cost)return false;
+    this.sinceSkill++;
+    this.castV3=this.actions>0&&this.sinceSkill>=2&&this.pet.spirit>=cost;
+    if(this.castV3){this.pet.spirit-=cost;this.sinceSkill=0;}
+    return this.castV3;
+  }
   private healed = 0;
   private generatedShield = 0;
   private retired = false;
@@ -87,10 +97,11 @@ export class PetBondEffects {
     return amount;
   }
 
-  /** 灵兽完成一次出手后调用；每隔 effectEveryActions 次触发一次物种余效。 */
+  /** 灵兽完成一次出手后调用；V3 仅付费神通触发余效；V2 保留旧版固定间隔。 */
   afterStrike(log: (text: string) => void) {
+    this.actions++;
     if (this.retired || this.pet.health <= 0 || this.owner.health <= 0 ||
-        ++this.actions % PET_CONFIG.combat.independentAction.effectEveryActions !== 0) return;
+        (this.pet.petBond?.skillSpiritCost ? !this.castV3 : this.actions % PET_CONFIG.combat.independentAction.effectEveryActions !== 0)) return;
     this.snake = this.peng = false;
     this.shield = 0;
     const speciesId = this.pet.petBond!.speciesId;

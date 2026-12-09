@@ -1,3 +1,5 @@
+import {PetBloodCombine} from '../../pages/PetV3Page';
+import {PET_SPECIES} from '@xianxia/shared';
 import { GongfaArtwork } from '../gongfa/GongfaArtwork';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { EquipmentAttributes } from '../game/EquipmentAttributes';
@@ -116,7 +118,9 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
   const paused = isInsightPillPaused(player, item.id);
   const retreatSeconds = SECT_PROGRESSION.retreat.tokens[item.id];
   const retreat = retreatSeconds ? getTimedCultivationPlan(player, retreatSeconds) : null;
-  const usablePill = item.category === 'pill' && !breakthrough && !paused;
+  const petMaterial=player.pets?.rulesVersion===3 && (item.id.startsWith('pet_')||item.id.endsWith('_pet'));
+  const bloodSpecies=PET_SPECIES.find(s=>item.id===`pet_blood_${s}_wisp`);
+  const usablePill = item.category === 'pill' && !breakthrough && !paused && !petMaterial;
   const artwork = getInventoryArtwork(item);
 
   const useItem = async () => {
@@ -162,7 +166,9 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
         {player.skills.learned[book.id] ? ' · 已习得' : ''}</p>}
       {oldManual && !book && <p className="inventory-hint">拜入符合资格的宗门后可参悟传承。</p>}
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
-      {breakthrough && <p className="inventory-hint">此丹药可在渡劫准备台选用。</p>}
+      {breakthrough && <p className="inventory-hint">{petMaterial?'此丹药在灵兽修炼破境时使用。':'此丹药可在渡劫准备台选用。'}</p>}
+      {player.pets?.rulesVersion===3&&bloodSpecies&&<PetBloodCombine speciesId={bloodSpecies}/>}
+      {petMaterial&&<button type="button" className="pet-btn" onClick={()=>{useGameStore.getState().setActiveTab('beasts');onClose();}}>前往灵兽苑培养</button>}
       {compare && <>
         <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} rolls={entry.forgedRolls} />
         <GearComparison key={entry.instanceId} comparison={compare} />

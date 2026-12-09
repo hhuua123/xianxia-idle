@@ -114,3 +114,7 @@ export * from './engine/workshopTools';
 export * from './engine/forging';
 export * from './engine/progressionSupplies';
 export * from './types/forging';
+
+export * from './engine/petV3';
+
+export * from './engine/petV3Migration';

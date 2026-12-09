@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Singapore",
+  "status": "proposal_calculation_not_gameplay_acceptance",
+  "assumptions": [
+    "Start with zero gold attributes and pity remainder zero.",
+    "Gold auto-locks; never manually unlock in calculation.",
+    "Every 100 paid refines forces one new gold; natural gold does not reset counter.",
+    "Forced gold replaces one ordinary draw; all remaining unlocked draws are independent.",
+    "Costs use the locked count before each action.",
+    "Every purchased marrow pill costs 150; daily caps and free supplies are not included in time estimates."
+  ],
+  "method": "Exact forward probability recurrence on gold count k, with fixed t mod 100. Normal: new gold ~ Binomial(11-k,p). Pity: new gold = 1 + Binomial(10-k,p). Absorb once k>=target. Mean attempts=sum P(not absorbed before t); expected fee=sum_t sum_k P_t(k)*B*(1+0.25*k). No Monte Carlo.",
+  "multipliers": [
+    0.85,
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1,
+    1.15,
+    1.2,
+    1.25,
+    1.3,
+    1.35
+  ],
+  "refining": {
+    "green": {
+      "base_stone_fee": 200,
+      "natural_gold_probability_per_attribute": 0.02,
+      "distribution_percent": [
+        22.5,
+        14,
+        12,
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4.5,
+        2
+      ],
+      "targets": {
+        "5": {
+          "mean_refines": 28.706882241,
+          "mean_stone_fee": 8880.0408,
+          "mean_total_if_marrow_bought_at_150": 13186.073136,
+          "quantiles": {
+            "0.5": 27,
+            "0.9": 46,
+            "0.95": 52
+          },
+          "absolute_guarantee": 500
+        },
+        "8": {
+          "mean_refines": 58.65750431,
+          "mean_stone_fee": 24038.154824,
+          "mean_total_if_marrow_bought_at_150": 32836.78047,
+          "quantiles": {
+            "0.5": 56,
+            "0.9": 88,
+            "0.95": 100
+          },
+          "absolute_guarantee": 800
+        },
+        "11": {
+          "mean_refines": 119.367611566,
+          "mean_stone_fee": 64193.772041,
+          "mean_total_if_marrow_bought_at_150": 82098.913775,
+          "quantiles": {
+            "0.5": 100,
+            "0.9": 192,
+            "0.95": 200
+          },
+          "absolute_guarantee": 1100
+        }
+      }
+    },
+    "blue": {
+      "base_stone_fee": 800,
+      "natural_gold_probability_per_attribute": 0.006,
+      "distribution_percent": [
+        29.6,
+        19,
+        13,
+        10,
+        8,
+        6,
+        5,
+        4,
+        3,
+        1.8,
+        0.6
+      ],
+      "targets": {
+        "5": {
+          "mean_refines": 86.386257894,
+          "mean_stone_fee": 105264.173672,
+          "mean_total_if_marrow_bought_at_150": 118222.112356,
+          "quantiles": {
+            "0.5": 89,
+            "0.9": 122,
+            "0.95": 144
+          },
+          "absolute_guarantee": 500
+        },
+        "8": {
+          "mean_refines": 159.763220189,
+          "mean_stone_fee": 253725.048459,
+          "mean_total_if_marrow_bought_at_150": 277689.531487,
+          "quantiles": {
+            "0.5": 159,
+            "0.9": 209,
+            "0.95": 247
+          },
+          "absolute_guarantee": 800
+        },
+        "11": {
+          "mean_refines": 294.435107376,
+          "mean_stone_fee": 608295.903395,
+          "mean_total_if_marrow_bought_at_150": 652461.169502,
+          "quantiles": {
+            "0.5": 300,
+            "0.9": 400,
+            "0.95": 400
+          },
+          "absolute_guarantee": 1100
+        }
+      }
+    },
+    "purple": {
+      "base_stone_fee": 6000,
+      "natural_gold_probability_per_attribute": 0.002,
+      "distribution_percent": [
+        34,
+        22,
+        14,
+        10,
+        7,
+        5,
+        3.5,
+        2.5,
+        1.2,
+        0.6,
+        0.2
+      ],
+      "targets": {
+        "5": {
+          "mean_refines": 189.392288732,
+          "mean_stone_fee": 1707787.593577,
+          "mean_total_if_marrow_bought_at_150": 1736196.436887,
+          "quantiles": {
+            "0.5": 200,
+            "0.9": 300,
+            "0.95": 300
+          },
+          "absolute_guarantee": 500
+        },
+        "8": {
+          "mean_refines": 336.827247912,
+          "mean_stone_fee": 3933336.531634,
+          "mean_total_if_marrow_bought_at_150": 3983860.61882,
+          "quantiles": {
+            "0.5": 308,
+            "0.9": 454,
+            "0.95": 500
+          },
+          "absolute_guarantee": 800
+        },
+        "11": {
+          "mean_refines": 543.827270121,
+          "mean_stone_fee": 7997059.654705,
+          "mean_total_if_marrow_bought_at_150": 8078633.745223,
+          "quantiles": {
+            "0.5": 500,
+            "0.9": 700,
+            "0.95": 700
+          },
+          "absolute_guarantee": 1100
+        }
+      }
+    },
+    "gold": {
+      "base_stone_fee": 12000,
+      "natural_gold_probability_per_attribute": 0.0002,
+      "distribution_percent": [
+        40,
+        24,
+        14,
+        8,
+        5,
+        3.5,
+        2.5,
+        1.5,
+        1,
+        0.48,
+        0.02
+      ],
+      "targets": {
+        "5": {
+          "mean_refines": 428.984824791,
+          "mean_stone_fee": 7714771.921748,
+          "mean_total_if_marrow_bought_at_150": 7779119.645466,
+          "quantiles": {
+            "0.5": 400,
+            "0.9": 500,
+            "0.95": 500
+          },
+          "absolute_guarantee": 500
+        },
+        "8": {
+          "mean_refines": 699.585283815,
+          "mean_stone_fee": 15842471.288018,
+          "mean_total_if_marrow_bought_at_150": 15947409.08059,
+          "quantiles": {
+            "0.5": 700,
+            "0.9": 800,
+            "0.95": 800
+          },
+          "absolute_guarantee": 800
+        },
+        "11": {
+          "mean_refines": 985.536492812,
+          "mean_stone_fee": 27005374.143134,
+          "mean_total_if_marrow_bought_at_150": 27153204.617056,
+          "quantiles": {
+            "0.5": 1000,
+            "0.9": 1100,
+            "0.95": 1100
+          },
+          "absolute_guarantee": 1100
+        }
+      }
+    }
+  },
+  "qi": [
+    {
+      "realm": "qi",
+      "array_level": 15,
+      "capacity": 340,
+      "qi_per_5s": 9,
+      "ordinary_min": 41,
+      "ordinary_max": 109,
+      "ordinary_total": 2031,
+      "enter_period_price": 170,
+      "enter_realm_price": 272
+    },
+    {
+      "realm": "foundation",
+      "array_level": 25,
+      "capacity": 608,
+      "qi_per_5s": 15,
+      "ordinary_min": 73,
+      "ordinary_max": 195,
+      "ordinary_total": 3626,
+      "enter_period_price": 304,
+      "enter_realm_price": 487
+    },
+    {
+      "realm": "jindan",
+      "array_level": 40,
+      "capacity": 1456,
+      "qi_per_5s": 30,
+      "ordinary_min": 175,
+      "ordinary_max": 525,
+      "ordinary_total": 15747,
+      "enter_period_price": 728,
+      "enter_realm_price": 1165
+    },
+    {
+      "realm": "yuanying_early",
+      "array_level": 50,
+      "capacity": 2607,
+      "qi_per_5s": 54,
+      "ordinary_min": 313,
+      "ordinary_max": 730,
+      "ordinary_total": 4696,
+      "enter_period_price": 1304,
+      "enter_realm_price": 2086
+    },
+    {
+      "realm": "yuanying_middle",
+      "array_level": 60,
+      "capacity": 4669,
+      "qi_per_5s": 96,
+      "ordinary_min": 654,
+      "ordinary_max": 1401,
+      "ordinary_total": 9249,
+      "enter_period_price": 2335,
+      "enter_realm_price": 3736
+    }
+  ],
+  "source_sha256": {
+    "packages/shared/config/qiEconomyV2.json": "14fdb11d2a87afa4a5a32cbd0772d17a7b43c0c91ca3b40ebf0baaa505c5242b",
+    "packages/shared/config/qiEconomyV1.json": "4c17402666046db295ee202a3a7876b6e7ac264e0c43a1d59be8d798ac2d3449",
+    "packages/shared/config/pets.json": "3e8d29469505b8cdf45d91da3a51366ebaedb00cfa0fb83f084e575fc043209a",
+    "packages/shared/config/realm_attributes_v1.json": "3a877c8f5fe7810a37cfe403db3662b9004e35e8b256a6133d123bd67638b004",
+    "packages/shared/config/alchemy.json": "2adc9292162eb10c924781bf1e8f9f7c1dcea6caf7947e1e84845d3fd5a5f233",
+    "packages/shared/config/map.json": "9681e271f1c8dc4e872c039cb9c0ae63f645380cb11e36e3d3320a1ef9495d87"
+  }
+}

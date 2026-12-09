@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { PET_APTITUDES, PET_CONFIG, queryPetOffer, type PetSpecies, type PlayerState } from '@xianxia/shared';
+import { PET_APTITUDES, PET_CONFIG, PET_V3, petV3Node, queryPetOffer, type PetSpecies, type PlayerState } from '@xianxia/shared';
 import { ScrollModal } from '../game';
 import {
   APTITUDE_INFO, APTITUDE_LEVEL_NAMES, SPECIES_COPY, bloodStageInfo, petReason, realmPeriodName, speciesAssist, stageRealmCap,
@@ -142,12 +142,13 @@ export function EvolutionReveal({ from, receipt, onClose }: {
   );
 }
 
-export function CodexDetail({ open, speciesId, stage, got, onClose }: {
-  open: boolean; speciesId: PetSpecies; stage: 1 | 2 | 3 | 4; got: boolean; onClose: () => void;
+export function CodexDetail({ open, speciesId, stage, got, onClose, rulesVersion }: {
+  open: boolean; speciesId: PetSpecies; stage: 1 | 2 | 3 | 4; got: boolean; onClose: () => void; rulesVersion?:3;
 }) {
   const form = PET_CONFIG.forms.find((f) => f.speciesId === speciesId && f.bloodStage === stage)!;
   const assist = speciesAssist(speciesId);
   const cap = stageRealmCap(stage);
+  const v3Cap=petV3Node(PET_V3.gradeCaps[stage-1]);
   return (
     <ScrollModal open={open} title={form.formName} onClose={onClose} className="pet-modal">
       <div className="pet-codex-detail" data-blood={bloodStageInfo(stage).tone}>
@@ -155,10 +156,10 @@ export function CodexDetail({ open, speciesId, stage, got, onClose }: {
         <div>
           <p className="pet-kicker">{speciesName(speciesId)}系 · {SPECIES_COPY[speciesId].role} · {got ? '已收录' : '未收录（仅预览）'}</p>
           <h3>{form.formName}</h3>
-          <p><BloodTag stage={stage} /> 境界：{realmPeriodName(cap.realmId, 0)} — {cap.label}</p>
+          {rulesVersion===3?<><p><BloodTag stage={stage}/> 修炼上限：{realmPeriodName(v3Cap.realmId,v3Cap.periodIndex)}{v3Cap.layer}阶</p><p>独立出战，拥有神识池。首次普攻，神识充足且间隔满足时施展神通，神通伤害为普攻的 135%。</p><p>血脉天赋：{PET_V3.bloodNames[speciesId].join(' · ')}</p><p>潜能：{PET_V3.potentialNames[speciesId].join(' · ')}。皇级加成持有即生效。</p></>:<><p><BloodTag stage={stage} /> 境界：{realmPeriodName(cap.realmId, 0)} — {cap.label}</p>
           <p>助攻 {assist.multiplier} 灵兽攻击 · {assist.channel}</p>
           <p>{SPECIES_COPY[speciesId].effect}</p>
-          <p className="pet-muted">{assist.auraText}</p>
+          <p className="pet-muted">{assist.auraText}</p></>}
         </div>
       </div>
     </ScrollModal>

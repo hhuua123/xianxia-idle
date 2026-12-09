@@ -15,11 +15,11 @@ describe('境界商品可见性与权威门禁',()=>{
  });
  it('练气不可见高阶丹方；伪造购买或预先持方都不可绕过境界',()=>{
   const p=player();p.alchemy={...g.freshAlchemy(),rank:3,apprenticed:true,learnedRecipes:['foundation_breakthrough']};
-  expect(g.getAlchemyShop(p)).toEqual([]);expect(g.getAlchemyRealmRanks(p)).toEqual([]);
+  expect(g.getAlchemyShop(p).map(x=>x.recipeId)).toEqual(['qi_pet']);expect(g.getAlchemyRealmRanks(p)).toEqual([1]);
   for(const intent of [{type:'buyManual',recipeId:'foundation_pet'},{type:'buyPill',itemId:'pojing_pill_2',quantity:1},{type:'craft',recipeId:'foundation_breakthrough_bridge',batches:1}] as g.AlchemyIntent[]){
    const r=g.replayAction(p,{kind:'growth',command:{type:'alchemy',intent,actionId:1,quote:g.alchemyQuote(p,intent)}},seed);expect(r.ok).toBe(false);expect(r.nextState).toBe(p);
   }
-  p.realm.realmId='foundation';expect(g.getAlchemyRealmRanks(p)).toEqual([1]);expect(g.getAlchemyShop(p).every(x=>x.recipeId.startsWith('foundation_'))).toBe(true);
+  p.realm.realmId='foundation';expect(g.getAlchemyRealmRanks(p)).toEqual([1]);expect(g.getAlchemyShop(p).every(x=>x.recipeId==='qi_pet'||x.recipeId.startsWith('foundation_'))).toBe(true);
  });
  it('装备商品采用独立品级门槛，不改变装备属性',()=>{
   const p=player(),item=g.ITEM_CONFIG.items.find(x=>x.category==='equipment'&&x.realmGrade===2)!;

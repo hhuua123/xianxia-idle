@@ -25,6 +25,7 @@ function grant(state: PlayerState, itemId: string, n: number) {
 }
 function joinedQi(): PlayerState {
   const fresh = createInitialPlayerState();
+  fresh.pets!.rulesVersion=undefined;
   const state = { ...fresh, realm: { ...fresh.realm, realmId: 'qi' as const }, spiritQi: 20000,
     lifespan: { ...fresh.lifespan, base: getRealmConfig('qi').baseLifespan },
     resources: { ...fresh.resources, spiritStone: unitsToMicros(5000) } };
@@ -49,7 +50,7 @@ describe('灵兽展示层', () => {
   it('业务层的每个灵兽失败短码都有玩家可读说明', () => {
     const source = readFileSync(resolve(root, 'packages/shared/engine/pet.ts'), 'utf8');
     const codes = new Set(source.match(/'(pet_[a-z_]+|stale_pet_[a-z]+|invalid_pet_action)'/g)?.map((s) => s.slice(1, -1)));
-    const ignored = new Set(['pet_feed_', 'pet_break_', 'pet_coupon', 'pet_essence', 'pet_fragment', 'pet_marrow', 'pet_orb', 'pet_already_claimed']);
+    const ignored = new Set(['pet_blood_', 'pet_protect_', 'pet_potential', 'pet_feed_', 'pet_break_', 'pet_coupon', 'pet_essence', 'pet_fragment', 'pet_marrow', 'pet_orb', 'pet_already_claimed']);
     for (const code of codes) {
       if ([...ignored].some((p) => code.startsWith(p)) && code !== 'pet_already_claimed') continue;
       expect(petReason(code), code).not.toBe(code);

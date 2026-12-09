@@ -61,7 +61,7 @@ function copyUnit(unit: CombatUnit): CombatUnit {
       !PET_SPECIES.includes(unit.activePet.speciesId) ||
       (unit.activePet.bloodStage !== undefined && ![1, 2, 3, 4].includes(unit.activePet.bloodStage)) ||
       !Number.isSafeInteger(unit.activePet.petId) || unit.activePet.petId < 1 ||
-      !Number.isSafeInteger(unit.activePet.stats.health) || unit.activePet.stats.health <= 0 ||
+      !Number.isFinite(unit.activePet.stats.health) || unit.activePet.stats.health <= 0 ||
       !Object.values(unit.activePet.stats).every(n => Number.isFinite(n) && n >= 0 && n <= 1e12))) ||
     (unit.companions !== undefined &&
       (!Array.isArray(unit.companions) ||
@@ -377,7 +377,8 @@ export function runTeamBattle(
     const owner = petOwner.get(pet)!;
     const profile = petSpecies(pet.petBond!.speciesId);
     const origin = gongfa ? 'primary' as const : undefined;
-    log(pet.id, profile.skillName, `${pet.name}施展「${profile.skillName}」。`, 'cast', undefined, origin, undefined, target.id);
+    const special=bonds.get(owner)?.prepareStrike()??false;
+    log(pet.id, special||!pet.petBond?.skillSpiritCost?profile.skillName:'灵兽普攻', `${pet.name}${special||!pet.petBond?.skillSpiritCost?'施展「'+profile.skillName+'」':'普通攻击'}。`, 'cast', undefined, origin, undefined, target.id);
     const armor = target.buffs.find((b) => b.id === 'armorBreak');
     const penalty=monsters?.accuracyPenalty(pet,profile.damageChannel as DamageChannel)??0;
     const roll = gongfa
@@ -388,7 +389,7 @@ export function runTeamBattle(
       gongfa?.miss(pet, target);
     } else {
       const channel = profile.damageChannel as DamageChannel;
-      const base = petStrikeBase(pet)*(pet.stats.attack?stat(pet,'attack')/pet.stats.attack:1);
+      const base = petStrikeBase(pet)*(special?1.35:1)*(pet.stats.attack?stat(pet,'attack')/pet.stats.attack:1);
       let damage = gongfa ? gongfa.petDamage(target, channel, base, roll.critical) : legacyPetDamage(target, channel, base, roll.critical);
       const guard = bonds.get(target);
       if (guard && channel === 'magic') damage = Math.max(rule.minimumDamage, Math.round(damage * guard.magicFactor(1)));
