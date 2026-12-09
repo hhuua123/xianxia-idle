@@ -377,11 +377,11 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 ) : (
                   <>
                     <p className="mud-flavor">{node.preview}</p>
-                    <div className="atlas-panel-actions">
+                    {node.kind !== 'city' && <div className="atlas-panel-actions">
                       <SealButton variant="jade" onClick={() => travel(node.id)}>
-                        {node.kind === 'city' ? '进入天川主城' : `进入${node.name}`}
+                        {`进入${node.name}`}
                       </SealButton>
-                    </div>
+                    </div>}
                   </>
                 )}
               </ScrollCard>
