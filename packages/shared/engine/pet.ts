@@ -1,6 +1,6 @@
 import {COMBAT_STAT_IDS} from '../types/combat';
 import {petV3OwnerNode} from './petV3';
-import { PET_V3, copyPetV3Progress, newPetV3Progress, refinePetV3, petV3RefineCost, evolvePetV3, trainPetV3, petV3PotentialCost, petV3Qualified, petV3Node, petV3GoldCount, type PetV3Random } from './petV3';
+import { PET_V3, copyPetV3Progress, newPetV3Progress, refinePetV3, petV3RefineCost, evolvePetV3, trainPetV3, petV3PotentialCost, petV3PotentialGroupCost, petV3Qualified, petV3Node, petV3GoldCount, type PetV3Random } from './petV3';
 import { qiV2MinArray } from './qiV2Config';
 import type { BattleResult, BattleSeed } from '../types/combat';
 import { createPlayerCombatUnit } from './stats';
@@ -111,6 +111,9 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
       if(!next?.v3)break;
       if(cmd.locked&&next.v3.multipliers[cmd.stat]!==13500){require(false,'pet_only_gold_lock');break;}
       next.v3.locks=next.v3.locks.filter(x=>x!==cmd.stat);if(cmd.locked)next.v3.locks.push(cmd.stat);break;
+    case 'v3PotentialAll':
+      if(!next?.v3)break;
+      {const price=petV3PotentialGroupCost(next.v3);cost.stones=price.stones;cost.items.pet_potential=price.pills;for(const tier of price.tiers)next.v3.potentialRanks[tier]++;}break;
     case 'v3Potential':
       if(!next?.v3)break;
       {const price=petV3PotentialCost(next.v3,cmd.tier);cost.stones=price.stones;cost.items.pet_potential=price.pills;next.v3.potentialRanks[cmd.tier]++;}break;
@@ -502,7 +505,7 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
       current=result.nextState;count++;cost.qi+=result.detail.cost.qi;cost.stones+=result.detail.cost.stones;
       for(const [id,n]of Object.entries(result.detail.cost.items))cost.items[id]=(cost.items[id]??0)+n;
       for(const [id,n]of Object.entries(result.detail.grant))grant[id]=(grant[id]??0)+n;
-      if(old&&result.detail.target?.v3&&COMBAT_STAT_IDS.some(id=>old.multipliers[id]!==13500 && result.detail.target!.v3!.multipliers[id]===13500)){stopReason='pet_new_gold';break;}
+      if(old&&result.detail.target?.v3&&COMBAT_STAT_IDS.some(id=>!old.locks.includes(id) && result.detail.target!.v3!.multipliers[id]===13500)){stopReason='pet_new_gold';break;}
     }
     if(!count)return rejectAction(state,stopReason??'pet_invalid_command');
     const targetId='petId' in action.command?action.command.petId:null;

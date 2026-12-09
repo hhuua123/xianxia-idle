@@ -97,6 +97,16 @@ export function petV3PotentialCost(p:PetV3Progress,tier:PetV3Potential){
   if(rank>=7)throw new Error('pet_potential_full');
   return {pills:PET_V3.potentialPills[rank-1],stones:PET_V3.potentialStones[rank-1]*[1,2,4][potentials.indexOf(tier)]};
 }
+/** One atomic payment upgrades each eligible, non-maxed potential; dormant ranks stay intact. */
+export function petV3PotentialGroupCost(p:PetV3Progress) {
+  checked(p,4);
+  if(!petV3Qualified(p,'king'))throw new Error('pet_potential_ineligible');
+  const tiers=potentials.filter(t=>petV3Qualified(p,t)&&p.potentialRanks[t]<7);
+  if(!tiers.length)throw new Error('pet_potential_full');
+  let pills=0,stones=0;
+  for(const tier of tiers){const cost=petV3PotentialCost(p,tier);pills+=cost.pills;stones+=cost.stones;}
+  return {tiers,pills,stones};
+}
 export function petV3EmperorBonus(p:PetV3Progress,species:PetSpecies){
   checked(p,4);if(!PET_SPECIES.includes(species))throw new Error('pet_unknown_species');
   if(!petV3Qualified(p,'emperor'))return {stat:PET_V3.potentialStats[species][1],fraction:0};

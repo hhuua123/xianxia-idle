@@ -38,3 +38,51 @@ it.each(g.PET_SPECIES)('V3 %s real battle: MP and cooldown remain valid through 
 });
 
 it('malformed preserved V2 archives reject before normalization',()=>{const p=adopt();p.pets!.v2Archive=[{...p.pets!.owned[0],v3:undefined,aptitudes:{attack:0,health:0,accuracy:0,crit:0,physicalResist:0,magicResist:0},blood:0,paidEssence:0}];expect(g.validPetSave(p)).toBe(true);p.pets!.v2Archive[0].nickname='x'.repeat(41);expect(g.validPetSave(p)).toBe(false);expect(()=>g.prepareCloudPlayerSave(p)).toThrow();});
+
+describe('compact pet controls: grouped potential and automatic refinement',()=>{
+ it('upgrades only active non-maxed potentials with one combined payment and rejects a replay',()=>{
+  const p=fund(adopt(),{pet_potential:100});const v=p.pets!.owned[0].v3!;
+  for(const stat of g.COMBAT_STAT_IDS.slice(0,8))v.multipliers[stat]=13500;
+  v.potentialRanks={king:3,emperor:1,imperial:4};
+  const king=g.petV3PotentialCost(v,'king'),emperor=g.petV3PotentialCost(v,'emperor');
+  const action=g.createPetAction(p,{type:'v3PotentialAll',petId:1});const r=g.executePetAction(p,action);
+  expect(r.ok).toBe(true);expect(r.nextState.pets!.owned[0].v3!.potentialRanks).toEqual({king:4,emperor:2,imperial:4});
+  expect(r.detail?.cost.stones).toBe(king.stones+emperor.stones);expect(r.detail?.cost.items.pet_potential).toBe(king.pills+emperor.pills);
+  expect(g.executePetAction(r.nextState,action).reason).toBe('stale_pet_action');
+  expect(v.potentialRanks).toEqual({king:3,emperor:1,imperial:4});
+ });
+ it('grouped potentials skip maxed ranks, preserve dormant ranks and reject insufficient stock atomically',()=>{
+  const p=fund(adopt(),{pet_potential:1});const v=p.pets!.owned[0].v3!;
+  expect(act(p,{type:'v3PotentialAll',petId:1}).reason).toBe('pet_potential_ineligible');
+  for(const stat of g.COMBAT_STAT_IDS)v.multipliers[stat]=13500;
+  v.potentialRanks={king:7,emperor:1,imperial:2};const before=JSON.stringify(p);
+  const fail=act(p,{type:'v3PotentialAll',petId:1});expect(fail.ok).toBe(false);expect(JSON.stringify(fail.nextState)).toBe(before);
+  const r=act(fund(p,{pet_potential:100}),{type:'v3PotentialAll',petId:1});expect(r.ok).toBe(true);expect(r.nextState.pets!.owned[0].v3!.potentialRanks).toEqual({king:7,emperor:2,imperial:3});
+  v.potentialRanks={king:7,emperor:7,imperial:7};expect(act(p,{type:'v3PotentialAll',petId:1}).reason).toBe('pet_potential_full');
+ });
+ it('automatic refinement continues beyond ten to gold/pity, charges actual iterations and requires an authoritative seed',()=>{
+  const p=fund(adopt(),{pet_marrow:150});p.pets!.owned[0].bloodStage=4;
+  const action=g.createPetAction(p,{type:'v3Refine',petId:1,quantity:100});
+  expect(g.executePetAction(p,action).reason).toBe('pet_random_seed_required');const r=g.executePetAction(p,action,{},seed);
+  expect(r.ok).toBe(true);expect(r.detail!.count).toBeGreaterThan(10);expect(r.detail!.count).toBeLessThanOrEqual(100);
+  expect(r.detail!.stopReason).toBe('pet_new_gold');expect(g.petV3GoldCount(r.nextState.pets!.owned[0].v3!)).toBeGreaterThan(0);
+  expect(g.countUnlockedItem(r.nextState,'pet_marrow')).toBe(150-r.detail!.count);
+  expect(r.nextState.pets!.owned[0].v3!.refineCount).toBe(r.detail!.count);
+  expect(g.petCommandSchema.safeParse({type:'v3Refine',petId:1,quantity:101}).success).toBe(false);
+ });
+ it('automatic refinement stops on exhausted stock without free rolls and handles all-locked pets',()=>{
+  const p=fund(adopt(),{pet_marrow:2});p.pets!.owned[0].bloodStage=4;
+  const r=act(p,{type:'v3Refine',petId:1,quantity:100});expect(r.ok).toBe(true);expect(r.detail!.count).toBe(2);expect(g.countUnlockedItem(r.nextState,'pet_marrow')).toBe(0);
+  expect(r.nextState.pets!.owned[0].v3!.refineCount).toBe(2);expect(act(r.nextState,{type:'v3Refine',petId:1,quantity:100}).ok).toBe(false);
+  const v=p.pets!.owned[0].v3!;for(const stat of g.COMBAT_STAT_IDS)v.multipliers[stat]=13500;v.locks=[...g.COMBAT_STAT_IDS];expect(act(p,{type:'v3Refine',petId:1,quantity:100}).reason).toBe('pet_all_locked');
+ });
+});
+
+it('auto stops when a manually unlocked gold rolls gold again, and never overspends stones',()=>{
+ const p=fund(adopt(),{pet_marrow:100}),v=p.pets!.owned[0].v3!;
+ for(const stat of g.COMBAT_STAT_IDS)v.multipliers[stat]=13500;
+ v.locks=g.COMBAT_STAT_IDS.filter(stat=>stat!=='speed');v.refineCount=99;
+ const r=act(p,{type:'v3Refine',petId:1,quantity:100});expect(r.ok).toBe(true);expect(r.detail!.count).toBe(1);expect(r.detail!.stopReason).toBe('pet_new_gold');expect(r.nextState.pets!.owned[0].v3!.locks).toHaveLength(11);
+ const q=fund(adopt(),{pet_marrow:10});q.pets!.owned[0].bloodStage=4;const cost=g.petV3RefineCost(q.pets!.owned[0].v3!,4).stones;q.resources.spiritStone=g.unitsToMicros(cost+1);
+ const insufficient=act(q,{type:'v3Refine',petId:1,quantity:100});expect(insufficient.ok).toBe(true);expect(insufficient.detail!.count).toBe(1);expect(insufficient.nextState.resources.spiritStone).toBe(g.unitsToMicros(1));expect(g.countUnlockedItem(insufficient.nextState,'pet_marrow')).toBe(9);
+});
