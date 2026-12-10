@@ -1013,7 +1013,7 @@ export const useGameStore = create<GameStore>()(
             const r=autoRunSecretRealm(player,command.realmId,seed);result=r;if(r.ok)detail=r.detail;break;
           }
           case 'sweep': {
-            const r = sweepSecretRealm(player, command.realmId, command.times, seed);
+            const r = sweepSecretRealm(player, command.realmId, command.times, seed, command.autoSellEquipment);
             result = r;
             if (r.ok) detail = r.detail;
             break;

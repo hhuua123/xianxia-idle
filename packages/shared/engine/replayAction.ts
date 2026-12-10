@@ -197,7 +197,7 @@ export function replayAction(
           return g.claimMilestoneChest(p, c.realmId, c.milestone);
         case 'autoRun': return autoRunSecretRealm(p,c.realmId,seed);
         case 'sweep':
-          return g.sweepSecretRealm(p, c.realmId, c.times, seed);
+          return g.sweepSecretRealm(p, c.realmId, c.times, seed, c.autoSellEquipment);
         case 'cityBuy':
           return g.buyCityItem(p, c.itemId, c.inheritance);
         case 'wandererGift':

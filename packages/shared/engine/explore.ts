@@ -1,6 +1,7 @@
 import {PET_V3} from './petV3';
 import {PET_SPECIES,PET_REALMS} from '../types/pet';
 import { consumeProgressionItem, PROGRESSION } from './progressionSupplies';
+import { getItemConfig } from './itemConfig';
 import { REALMS } from './config';
 import { recordPetHuntWin } from './pet';
 import { BESTIARY_PROGRESS_RULES, bestiarySightings, getBattleMonsterIds, recordBestiarySightings, type BestiarySightings } from './bestiaryProgress';
@@ -676,6 +677,7 @@ export function sweepSecretRealm(
   realmId: string,
   times: number,
   seed: BattleSeed,
+  autoSellEquipment = false,
 ): GameActionResult<ExploreDetail> {
   if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
   const cfg = getSecretRealmConfig(realmId);
@@ -709,7 +711,14 @@ export function sweepSecretRealm(
     next.mapProgress.actionNonce++;
     // 劫修玩法待定：扫荡不触发伏击，每次都按妖兽掉落结算。
     const sweepRandom=rng(seed,next.mapProgress.actionNonce);
-    const reward = petBloodMapReward(next,cfg,sweepRandom,rollDrops(cfg,sweepRandom));
+    const rolled = petBloodMapReward(next,cfg,sweepRandom,rollDrops(cfg,sweepRandom));
+    const reward: MapReward = { spiritStones: rolled.spiritStones, items: [] };
+    for (const drop of rolled.items) {
+      const item = getItemConfig(drop.itemId);
+      if (autoSellEquipment && item?.category === 'equipment' && item.sellPrice > 0) {
+        reward.spiritStones += item.sellPrice * drop.quantity;
+      } else reward.items.push(drop);
+    }
     const grant = grantMapReward(next, reward);
     if (!grant.ok) return rejectAction(state, grant.reason);
     next = grant.nextState;

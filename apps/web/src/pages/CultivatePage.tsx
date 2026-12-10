@@ -252,7 +252,7 @@ export function CultivationScene() {
           {plan?.gate==='realm'&&<section className="tribulation-pill-picker tribulation-demon-picker" aria-label="心魔试炼准备">
             <header><h3>心魔试炼</h3><span>强度 {Math.round(plan.demonStrength*100)}%</span></header>
             <p className="tribulation-demon-warning">先胜心魔，再引天雷。失败只处罚一次；确认投入的丹药不退还。</p>
-            <div className="tribulation-pill-picker-info"><span className="tribulation-pill-picker-name">心魔丹<em>存 {plan.demonPillsAvailable}</em></span><small>每颗降低5个百分点</small></div>
+            <div className="tribulation-pill-picker-info"><span className="tribulation-pill-picker-name">{getItemConfig(plan.demonPillId!)?.name ?? '心魔丹'}<em>存 {plan.demonPillsAvailable}</em></span><small>每颗降低5个百分点</small></div>
             <div className="tribulation-pill-stepper"><button type="button" aria-label="少服一颗心魔丹" disabled={demonCount===0} onClick={()=>setDemonWish(demonCount-1)}>−</button><output aria-live="polite">{demonCount} / 10</output><button type="button" aria-label="多服一颗心魔丹" disabled={demonCount>=Math.min(10,plan.demonPillsAvailable)} onClick={()=>setDemonWish(demonCount+1)}>＋</button></div>
           </section>}
           <SealButton variant="jade" className="w-full" disabled={!status.ready} onClick={runTribulation}>确认渡劫</SealButton>

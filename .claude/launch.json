@@ -8,6 +8,23 @@
         "dev:web"
       ],
       "port": 5190
+    },
+    {
+      "name": "tournament-test",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@xianxia/web",
+        "exec",
+        "vite",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5184",
+        "--strictPort"
+      ],
+      "port": 5184,
+      "url": "http://127.0.0.1:5184"
     }
   ]
 }

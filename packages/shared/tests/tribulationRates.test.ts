@@ -102,3 +102,24 @@ it('心魔120%至70%真实多种子战斗；双方无宠，丹药只扣一次，
   expect(g.validPlayerSaveState(JSON.parse(JSON.stringify(r.nextState)))).toBe(true);
  }
 });
+
+it.each([
+ ['foundation',2,'alchemy_foundation_demon','alchemy_jindan_demon'],
+ ['jindan',4,'alchemy_jindan_demon','alchemy_yuanying_demon'],
+] as const)('%s 大境界突破识别并消耗本境界心魔丹，排除下一境界和锁定库存', (realm,period,itemId,nextItemId)=>{
+ let p=make(realm,period,10);
+ p=g.addItem(p,itemId,4).nextState;
+ p=g.addItem(p,nextItemId,7).nextState;
+ expect(g.getTribulationPlan(p,0,3)).toMatchObject({demonPillId:itemId,demonPillsAvailable:4,demonStrength:1.05});
+ const before=structuredClone(p);
+ const result=g.attemptRealmBreakthrough(p,{authoritativeRoll:0.99,demonPillCount:3});
+ expect(result.ok).toBe(true);
+ expect(g.countUnlockedItem(result.nextState,itemId)).toBe(1);
+ expect(g.countUnlockedItem(result.nextState,nextItemId)).toBe(7);
+ expect(p).toEqual(before);
+ p.inventory.find(x=>x.itemId===itemId)!.locked=true;
+ expect(g.getTribulationPlan(p)?.demonPillsAvailable).toBe(0);
+ const rejected=g.attemptRealmBreakthrough(p,{authoritativeRoll:0,demonPillCount:1});
+ expect(rejected).toMatchObject({ok:false,reason:'pill_missing'});
+ expect(rejected.nextState).toBe(p);
+});

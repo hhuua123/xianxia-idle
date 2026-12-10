@@ -22,7 +22,7 @@
 .sect-conversation-gift-list button { display: flex; justify-content: space-between; gap: 8px; padding: 10px; min-height: 44px; border: 1px solid #b5893850; text-align: left; font-size: 13px; }
 .sect-conversation-gift-list button[aria-pressed=true] { border-color: #2e7d6b; background: #2e7d6b14; }
 .sect-conversation-offer { border-top: 1px solid #b5893840; padding-top: 16px; }
-.sect-conversation-quantity { display: flex; gap: 16px; align-items: center; margin: 12px 0; }
+.sect-conversation-quantity { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
 .sect-conversation-quantity button { width: 44px; height: 44px; color: #fff; background: #2e7d6b; }
 .sect-conversation button:disabled { opacity: .45; }
 .sect-conversation button:focus-visible { outline: 2px solid #2e7d6b; outline-offset: 3px; }
@@ -44,3 +44,6 @@
 .sect-conversation .scroll-modal-close { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 26px; color: inherit; border-radius: 50%; }
 .sect-conversation .scroll-modal-close:hover { background: #2e7d6b14; }
 .sect-conversation .scroll-modal-title::after { display: none; }
+
+.sect-conversation-quantity .sect-conversation-fill { width: auto; padding: 0 12px; }
+.sect-conversation-quantity button:disabled { background: #777; opacity: .5; cursor: not-allowed; }

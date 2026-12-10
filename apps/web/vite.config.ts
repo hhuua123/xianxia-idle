@@ -1,10 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
+import { materialCatalogPlugin } from './materialCatalog';
 
 // 多端响应式：手机竖屏与 Mac 横屏共用一套代码（Phase 1 仅骨架自检页）
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), materialCatalogPlugin()],
+  build: {
+    rollupOptions: {
+      input: {
+        game: fileURLToPath(new URL('./index.html', import.meta.url)),
+        materials: fileURLToPath(new URL('./materials.html', import.meta.url)),
+      },
+    },
+  },
   server: {
     host: 'localhost',
     port: 5190,

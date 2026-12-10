@@ -105,3 +105,33 @@ describe('先天亲和永久培养减耗',()=>{
   }
  });
 });
+
+it('扫荡自动出售只折算本次装备，按商店售价入账并保持原库存',()=>{
+
+ let p=player('yuanying');
+ p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin={exploration:30,bossDefeated:true,claimedMilestones:[]};
+ p=g.addItem(p,'map_token',30).nextState;
+ p=g.addItem(p,'gift_sword',1).nextState;
+ const oldGear=p.inventory.find(i=>i.itemId==='gift_sword')!;oldGear.locked=true;
+ const original=structuredClone(p);
+ let totalGear=0;
+ for(let keyLow=1000;keyLow<1020;keyLow++){
+ const seed={keyLow,keyHigh:7};
+ const kept=g.sweepSecretRealm(p,'qingshilin',30,seed);
+ const sold=g.sweepSecretRealm(p,'qingshilin',30,seed,true);
+ expect(kept.ok).toBe(true);expect(sold.ok).toBe(true);
+ const gear=kept.detail!.reward.items.filter(i=>g.getItemConfig(i.itemId)?.category==='equipment');
+ totalGear+=gear.length;
+ const price=gear.reduce((n,i)=>n+g.getItemConfig(i.itemId)!.sellPrice*i.quantity,0);
+ expect(sold.detail!.reward.spiritStones).toBe(kept.detail!.reward.spiritStones+price);
+ expect(sold.nextState.resources.spiritStone).toBe(kept.nextState.resources.spiritStone+g.unitsToMicros(price));
+ expect(sold.detail!.reward.items).toEqual(kept.detail!.reward.items.filter(i=>g.getItemConfig(i.itemId)?.category!=='equipment'));
+ expect(sold.nextState.inventory.find(i=>i.instanceId===oldGear.instanceId)).toEqual(oldGear);
+ expect(p).toEqual(original);
+ const action={kind:'map',command:{type:'sweep',realmId:'qingshilin',times:30,autoSellEquipment:true}} as const;
+ expect(g.clientActionSchema.safeParse(action).success).toBe(true);
+ expect(g.replayAction(p,action,seed)).toEqual(sold);
+ expect(g.sweepSecretRealm(p,'qingshilin',31,seed,true).nextState).toBe(p);
+ }
+ expect(totalGear).toBeGreaterThan(0);
+});

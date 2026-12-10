@@ -1,10 +1,10 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import {
   PET_CONFIG, PET_REALMS, PET_SPECIES, countUnlockedItem, queryPetOffer,
   type PetCommand, type PetRealm, type PetShopMaterial, type PetSpecies, type PlayerState,
 } from '@xianxia/shared';
 import { GameNumber, ItemName } from '../game';
-import { MILESTONE_NAMES, SPECIES_COPY, petReason, realmName, speciesAssist } from '../../lib/petPresentation';
+import { MILESTONE_NAMES, SPECIES_COPY, unlockedPetForms, petReason, realmName, speciesAssist } from '../../lib/petPresentation';
 import { GrantList, PetPortrait, type PetOffer, type PetYard } from './PetBits';
 import { speciesName } from './PetPartner';
 
@@ -19,7 +19,11 @@ interface Handlers {
 
 const q = (player: PlayerState, command: PetCommand) => queryPetOffer(player, command);
 
+const SourceSection = createContext<SourceAnchor | null>(null);
+
 function Block({ id, title, note, children }: { id: SourceAnchor; title: string; note?: ReactNode; children: ReactNode }) {
+  const section = useContext(SourceSection);
+  if (section && section !== id) return null;
   return (
     <section className="pet-src-block" id={`pet-src-${id}`} tabIndex={-1} aria-labelledby={`pet-src-${id}-h`}>
       <header><h3 id={`pet-src-${id}-h`}>{title}</h3>{note && <p className="pet-muted">{note}</p>}</header>
@@ -33,7 +37,7 @@ function Status({ state, children }: { state: 'done' | 'ready' | 'locked' | 'blo
 }
 
 /** 材料与日常：所有真实获取渠道与其领取状态。 */
-export function PetSourcesView({ player, yard, h }: { player: PlayerState; yard: PetYard; h: Handlers }) {
+export function PetSourcesView({ player, yard, h, section }: { player: PlayerState; yard: PetYard; h: Handlers; section: SourceAnchor }) {
   const sect = useMemo(() => q(player, { type: 'claimSect' }), [player]);
   const hunt = useMemo(() => q(player, { type: 'hunt' }), [player]);
   const huntClaim = useMemo(() => q(player, { type: 'claimHunts' }), [player]);
@@ -52,7 +56,7 @@ export function PetSourcesView({ player, yard, h }: { player: PlayerState; yard:
     return { id, grant, claimed, ready, blocked };
   });
   return (
-    <div className="pet-sources-view">
+    <SourceSection.Provider value={section}><div className="pet-sources-view">
       <Block id="daily" title="宗门日供" note="每个世界日（UTC+8 零点刷新）一次">
         <div className="pet-src-row">
           <span><GrantList grant={sect.plan.grant} /> {ownerIndex < 1 && <small className="pet-muted">（洗髓丹自主人筑基起发放）</small>}</span>
@@ -120,7 +124,7 @@ export function PetSourcesView({ player, yard, h }: { player: PlayerState; yard:
       <ExchangeBlock player={player} orbEx={orbEx} h={h} />
       <ShopBlock player={player} yard={yard} h={h} />
       <AdoptBlock player={player} yard={yard} h={h} />
-    </div>
+    </div></SourceSection.Provider>
   );
 }
 
@@ -222,32 +226,34 @@ function AdoptBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h
 }
 
 /** 图鉴：六系四形态，按历史收录记录点亮；预览不等于已解锁。 */
-export function PetCodexView({ yard, onOpen }: { yard: PetYard; onOpen: (species: PetSpecies, stage: 1 | 2 | 3 | 4) => void }) {
-  const total = yard.codex.length;
+export function PetCodexView({ yard, ownerRealm, onOpen }: { yard: PetYard; ownerRealm: PlayerState['realm']['realmId']; onOpen: (species: PetSpecies, stage: 1 | 2 | 3 | 4) => void }) {
+  const visibleForms = unlockedPetForms(yard.codex, ownerRealm);
+  const unlocked = (species: PetSpecies, stage: number) => visibleForms.includes(`${species}:${stage}`);
+  const total = visibleForms.length;
   return (
     <div className="pet-codex">
-      <p className="pet-codex-summary">已收录 <b>{total}</b> / 24 形态 · 灵解后收录不会消失；仅预览不会点亮</p>
+      <p className="pet-codex-summary">已收录 <b>{total}</b> / 24 形态</p>
       {yard.species.map((row) => {
         const s = { ...row, speciesId: row.speciesId as PetSpecies };
         const assist = speciesAssist(s.speciesId);
+        const known = [1,2,3,4].some(stage => unlocked(s.speciesId, stage));
         return (
-          <section key={s.speciesId} className="pet-codex-row" aria-label={`${speciesName(s.speciesId)}系图鉴`}>
+          <section key={s.speciesId} className="pet-codex-row" aria-label={known ? `${speciesName(s.speciesId)}系图鉴` : '未解锁灵兽'}>
             <header>
-              <h3>{speciesName(s.speciesId)}系 <small>{SPECIES_COPY[s.speciesId].role}</small></h3>
-              <p className="pet-muted">{assist.multiplier} {assist.channel} · {SPECIES_COPY[s.speciesId].effect}</p>
-              <p className="pet-muted">{s.unlocked ? '已开放获取' : PET_SPECIES.indexOf(s.speciesId) < 3 ? '拜入宗门后开放' : '主人筑基后解锁'}</p>
+              {known ? <><h3>{speciesName(s.speciesId)}系 <small>{SPECIES_COPY[s.speciesId].role}</small></h3>
+                <p className="pet-muted">{assist.multiplier} {assist.channel} · {SPECIES_COPY[s.speciesId].effect}</p></> : <h3>未解锁</h3>}
             </header>
             <ol className="pet-codex-forms">
               {([1, 2, 3, 4] as const).map((stage) => {
                 const form = PET_CONFIG.forms.find((f) => f.speciesId === s.speciesId && f.bloodStage === stage)!;
-                const got = yard.codex.includes(`${s.speciesId}:${stage}`);
+                const got = unlocked(s.speciesId, stage);
                 return (
                   <li key={stage}>
-                    <button type="button" className="pet-codex-form" data-got={got || undefined} onClick={() => onOpen(s.speciesId, stage)}
-                      aria-label={`${form.formName}，${got ? '已收录' : '未收录'}`}>
-                      <PetPortrait speciesId={s.speciesId} bloodStage={stage} size="thumb" alt="" preview={!got} />
-                      <span className="pet-codex-name">{form.formName}</span>
-                      <span className="pet-codex-state">{got ? '已收录' : '未收录'}</span>
+                    <button type="button" className="pet-codex-form" data-got={got || undefined} disabled={!got} onClick={() => onOpen(s.speciesId, stage)}
+                      aria-label={got ? `${form.formName}，已收录` : '未解锁'}>
+                      {got ? <PetPortrait speciesId={s.speciesId} bloodStage={stage} size="thumb" alt="" /> : <span className="pet-codex-locked" aria-hidden="true">?</span>}
+                      <span className="pet-codex-name">{got ? form.formName : '未解锁'}</span>
+                      {got && <span className="pet-codex-state">已收录</span>}
                     </button>
                   </li>
                 );

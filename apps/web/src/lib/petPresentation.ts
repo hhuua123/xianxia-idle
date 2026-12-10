@@ -242,3 +242,12 @@ export function walletChanges(before: PetWalletSnapshot, after: PetWalletSnapsho
 
 
 export const MILESTONE_NAMES = { join: '拜入宗门', foundation: '首次筑基', jindan: '首次结丹', yuanying: '首次元婴' } as const;
+
+/** 仅已收录且主人已达对应境界的形态可查看详情。 */
+export function unlockedPetForms(codex: readonly string[], ownerRealm: PlayerState['realm']['realmId']) {
+  const realmIndex = PET_REALMS.indexOf(ownerRealm as PetRealm);
+  return codex.filter(key => {
+    const stage = Number(key.split(':')[1]);
+    return stage >= 1 && stage <= 4 && realmIndex >= stage - 1;
+  });
+}

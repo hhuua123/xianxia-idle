@@ -656,6 +656,7 @@ function ItineraryRealm({
   const cost = MAP_CONFIG.exploreCost;
   const remaining = getRemainingRealmRuns(player, id);
   const sweepRemaining=getRemainingRealmSweeps(player,id);
+  const [autoSellEquipment, setAutoSellEquipment] = useState(false);
   const availableRuns = Math.min(sweepRemaining,countUnlockedItem(player,'map_token'));
   const drops = [...new Set(cfg.drops.items.map(({ itemId }) => itemId))].slice(0, 3);
   const chapters = [
@@ -780,13 +781,16 @@ function ItineraryRealm({
               </SealButton>
             )}
             {cleared && (
-              <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每次消耗1枚 · 每日每图30次</p><div className="map-action-row">
+              <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每次消耗1枚 · 每日每图30次</p>
+              <label className="atlas-cost"><input type="checkbox" checked={autoSellEquipment} disabled={pending} onChange={event => setAutoSellEquipment(event.target.checked)} /> 自动出售本次扫荡装备</label>
+              {autoSellEquipment && <p className="atlas-cost">按商店售价出售，灵石计入扫荡奖励。</p>}
+              <div className="map-action-row">
                 {MAP_CONFIG.sweepPresets.map((n) => (
                   <SealButton
                     key={n}
                     variant="ink"
                     disabled={pending || availableRuns < n}
-                    onClick={() => onAction({ type: 'sweep', realmId: id, times: n })}
+                    onClick={() => onAction({ type: 'sweep', realmId: id, times: n, autoSellEquipment })}
                   >
                     扫荡 ×{n}
                   </SealButton>
@@ -795,7 +799,7 @@ function ItineraryRealm({
                   variant="jade"
                   disabled={pending || availableRuns < 1}
                   onClick={() =>
-                    onAction({ type: 'sweep', realmId: id, times: availableRuns })
+                    onAction({ type: 'sweep', realmId: id, times: availableRuns, autoSellEquipment })
                   }
                 >
                   扫荡 · 全部

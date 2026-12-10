@@ -5,7 +5,7 @@ import {ForgingWorkshop} from '../growth/ForgingWorkshop';
 import { AlchemyWorkshop } from '../growth/AlchemyWorkshop';
 import { WorkshopMerchant } from './SectAffairs';
 import { useState, useSyncExternalStore } from 'react';
-import { alchemyQuote, getAlchemy, getItemConfig, type AlchemyIntent, type SectBuilding, type SectConfig, type SectNpc } from '@xianxia/shared';
+import { ALCHEMY, alchemyQuote, getAlchemy, getItemConfig, type AlchemyIntent, type SectBuilding, type SectConfig, type SectNpc } from '@xianxia/shared';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { GameNumber, ScrollModal, SealButton } from '../game';
@@ -40,6 +40,10 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
     !Object.values(player.equipmentSlots).some(gear => gear?.instanceId === item.instanceId));
   const gift = gifts.find(item => item.instanceId === selected);
   const count = Math.min(quantity, gift?.quantity ?? 0, 9999);
+  const giftValue = gift ? getItemConfig(gift.itemId)?.sellPrice ?? 0 : 0;
+  const fillCount = giftValue > 0
+    ? Math.min(gift?.quantity ?? 0, 9999, Math.ceil(Math.max(0, ALCHEMY.giftThreshold - affinity) / giftValue))
+    : 0;
   const disabled = busy || sync.pending > 0;
 
   async function sendGift() {
@@ -96,7 +100,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
         <div className="sect-conversation-gift-list">{gifts.map(item => <button key={item.instanceId} aria-pressed={selected === item.instanceId} disabled={disabled} onClick={() => { setSelected(item.instanceId); setQuantity(1); setNotice(''); }}><ItemName itemId={item.itemId}/><span>×{item.quantity}</span></button>)}</div>
         {!gifts.length && <p>纳戒暂无可赠之物，改日再来亦无妨。</p>}
         {gift && <div className="sect-conversation-offer"><strong><ItemName itemId={gift.itemId}/></strong>
-          <div className="sect-conversation-quantity"><button disabled={disabled || count <= 1} aria-label="减少赠礼数量" onClick={() => setQuantity(count - 1)}>−</button><output>{count} / {gift.quantity}</output><button disabled={disabled || count >= Math.min(9999, gift.quantity)} aria-label="增加赠礼数量" onClick={() => setQuantity(count + 1)}>＋</button></div>
+          <div className="sect-conversation-quantity"><button disabled={disabled || count <= 1} aria-label="减少赠礼数量" onClick={() => setQuantity(count - 1)}>−</button><output>{count} / {gift.quantity}</output><button disabled={disabled || count >= Math.min(9999, gift.quantity)} aria-label="增加赠礼数量" onClick={() => setQuantity(count + 1)}>＋</button><button className="sect-conversation-fill" disabled={disabled || fillCount < 1 || count === fillCount} onClick={() => setQuantity(fillCount)}>送满</button></div>
           <p>赠出 {count} 份 · 认可增加 <GameNumber value={(getItemConfig(gift.itemId)?.sellPrice ?? 0) * count} />，赠出后不可取回。</p>
           <SealButton disabled={disabled || count < 1} onClick={() => void sendGift()}>确认赠与{npc.name}</SealButton>
         </div>}

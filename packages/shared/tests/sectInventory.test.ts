@@ -145,7 +145,7 @@ describe('T2.1 配置与纳戒', () => {
     expect(result.ok).toBe(true);
     expect(preview.soldCount).toBe(5);
     expect(result.detail).toEqual(preview);
-    expect(result.nextState.resources.spiritStone - before).toBe(unitsToMicros(17));
+    expect(result.nextState.resources.spiritStone - before).toBe(unitsToMicros(98));
     expect(result.nextState.inventory.map((i) => i.itemId)).toEqual([
       'gift_sword',
       'spirit_marrow',
