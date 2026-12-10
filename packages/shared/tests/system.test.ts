@@ -59,7 +59,12 @@ describe('系统：抽奖', () => {
   it('碎片集满五个或子系统已开启后不再出现，全部开启后只出系统经验', () => {
     let p = create();
     p.system!.points.gold = 1_000_000;
-    for (let i = 0; i < 20; i++) p = run(p, { type: 'draw', pool: 'bronze', count: 10 }, { keyLow: 100 + i, keyHigh: 7 }).nextState;
+    // 跨多日累计抽取：每轮清零当日次数，模拟不同日子。
+    for (let i = 0; i < 20; i++) {
+      p.system!.daily.draws = 0;
+      p = run(p, { type: 'draw', pool: 'bronze', count: 10 }, { keyLow: 100 + i, keyHigh: 7 }).nextState;
+    }
+    p.system!.daily.draws = 0;
     for (const [key, n] of Object.entries(p.system!.fragments)) expect(n, key).toBeLessThanOrEqual(5);
     for (const id of ['cave_farm', 'cave_forest', 'cave_garden', 'cave_mine', 'sect_aid', 'atk', 'hp']) open(p, id);
     const odds = g.getSystemPoolOdds(p, 'bronze');
@@ -83,6 +88,7 @@ describe('系统：抽奖', () => {
   it('每日抽取上限', () => {
     const p = create();
     p.system!.points.gold = 1_000_000;
+    expect(g.SYSTEM_CONFIG.dailyDrawLimit).toBe(40);
     p.system!.daily.draws = g.SYSTEM_CONFIG.dailyDrawLimit - 5;
     expect(g.executeSystem(p, { type: 'draw', pool: 'bronze', count: 10 }, seed).reason).toBe('system_draw_limit');
     expect(run(p, { type: 'draw', pool: 'bronze', count: 1 }).ok).toBe(true);

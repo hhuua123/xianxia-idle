@@ -4,7 +4,7 @@
   "fragmentsPerTier": 5,
   "overflowCapacityMultiplier": 2,
   "claimCardDailyPerSystem": 2,
-  "dailyDrawLimit": 400,
+  "dailyDrawLimit": 40,
   "freeTenPullsPerDay": 1,
   "tiers": [
     { "id": "white", "name": "白", "expPerLevel": 100 },
