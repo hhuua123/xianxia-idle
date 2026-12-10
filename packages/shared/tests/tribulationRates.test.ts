@@ -93,12 +93,46 @@ describe('XLSX whole-encounter probabilities and manual gates',()=>{
 
 it('心魔120%至70%真实多种子战斗；双方无宠，丹药只扣一次，失败不双罚',()=>{
  for(const count of [0,4,10])for(let seed=0;seed<20;seed++){
-  let p=make('qi',2,10);p=g.addItem(p,'alchemy_foundation_demon',10).nextState;p=g.addItem(p,'pojing_pill_2',3).nextState;
+  let p=make('qi',2,10);p=g.addItem(p,'alchemy_foundation_demon',10).nextState;p=g.addItem(p,'pojing_pill_1',3).nextState;
   const plan=g.getTribulationPlan(p,3,count)!;const r=g.attemptRealmBreakthrough(p,{authoritativeRoll:0,pillCount:3,demonPillCount:count,battleSeed:{keyLow:seed,keyHigh:55}});
   expect(r.ok).toBe(true);if(!r.ok||!r.detail||!('success' in r.detail))throw new Error('missing realm result');expect(r.detail!.demonStrength).toBeCloseTo(1.2-count*.05);expect(r.detail!.demonBattle!.logs.length).toBeGreaterThan(0);expect(r.detail!.demonBattle!.totalRounds).toBeLessThanOrEqual(30);
-  expect(g.countUnlockedItem(r.nextState,'alchemy_foundation_demon')).toBe(10-count);expect(g.countUnlockedItem(r.nextState,'pojing_pill_2')).toBe(0);
+  expect(g.countUnlockedItem(r.nextState,'alchemy_foundation_demon')).toBe(10-count);expect(g.countUnlockedItem(r.nextState,'pojing_pill_1')).toBe(0);
   expect(BigInt(p.realm.cultivationMicro)-BigInt(r.nextState.realm.cultivationMicro)).toBe(BigInt(r.detail!.success?plan.costMicro:plan.failureLossMicro));
   if(!r.detail!.success){expect(r.nextState.breakthroughFailCount).toBe(p.breakthroughFailCount+1);expect(r.nextState.tribulation!.weaknessRemainingMs).toBe(600000);}
   expect(g.validPlayerSaveState(JSON.parse(JSON.stringify(r.nextState)))).toBe(true);
  }
+});
+
+it.each([
+ ['foundation',2,'alchemy_foundation_demon','alchemy_jindan_demon'],
+ ['jindan',4,'alchemy_jindan_demon','alchemy_yuanying_demon'],
+] as const)('%s 大境界突破识别并消耗本境界心魔丹，排除下一境界和锁定库存', (realm,period,itemId,nextItemId)=>{
+ let p=make(realm,period,10);
+ p=g.addItem(p,itemId,4).nextState;
+ p=g.addItem(p,nextItemId,7).nextState;
+ expect(g.getTribulationPlan(p,0,3)).toMatchObject({demonPillId:itemId,demonPillsAvailable:4,demonStrength:1.05});
+ const before=structuredClone(p);
+ const result=g.attemptRealmBreakthrough(p,{authoritativeRoll:0.99,demonPillCount:3});
+ expect(result.ok).toBe(true);
+ expect(g.countUnlockedItem(result.nextState,itemId)).toBe(1);
+ expect(g.countUnlockedItem(result.nextState,nextItemId)).toBe(7);
+ expect(p).toEqual(before);
+ p.inventory.find(x=>x.itemId===itemId)!.locked=true;
+ expect(g.getTribulationPlan(p)?.demonPillsAvailable).toBe(0);
+ const rejected=g.attemptRealmBreakthrough(p,{authoritativeRoll:0,demonPillCount:1});
+ expect(rejected).toMatchObject({ok:false,reason:'pill_missing'});
+ expect(rejected.nextState).toBe(p);
+});
+
+it.each([
+ ['qi',2,'pojing_pill_1','pojing_pill_2'],
+ ['foundation',2,'pojing_pill_2','pojing_pill_3'],
+ ['jindan',4,'pojing_pill_3','pojing_pill_4'],
+] as const)('%s major breakthrough consumes only the source-realm pill', (realm,period,current,next)=>{
+ let p=make(realm,period,10);p=g.addItem(p,current,3).nextState;p=g.addItem(p,next,9).nextState;
+ expect(g.getTribulationPlan(p,1)).toMatchObject({pillId:current,pillsAvailable:3});
+ const r=g.attemptRealmBreakthrough(p,{authoritativeRoll:0.99,pillCount:1});expect(r.ok).toBe(true);
+ expect(g.countUnlockedItem(r.nextState,current)).toBe(2);expect(g.countUnlockedItem(r.nextState,next)).toBe(9);
+ const locked=structuredClone(p);locked.inventory.find(i=>i.itemId===current)!.locked=true;
+ expect(g.getTribulationPlan(locked,1)?.pillsAvailable).toBe(0);expect(g.attemptRealmBreakthrough(locked,{authoritativeRoll:0,pillCount:1}).nextState).toBe(locked);
 });

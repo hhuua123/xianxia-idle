@@ -88,7 +88,7 @@ export function trainPetV3(p:PetV3Progress,grade:number,ownerNode:number) {
   const C=qiV2Array(level).capacity;
   const major=from.realmId!==to.realmId,period=major||from.periodIndex!==to.periodIndex;
   const percent=major?80:period?50:12+2*(from.layer-1)+2*from.periodIndex;
-  return {next:{...copyPetV3Progress(p),node:p.node+1,trainingCredits:Math.max(0,(p.trainingCredits??0)-1)},qi:(p.trainingCredits??0)>0?0:Math.ceil(C*percent/100),pill:period?`alchemy_${to.realmId}_pet`:null,pillCount:period?10:0};
+  return {next:{...copyPetV3Progress(p),node:p.node+1,trainingCredits:Math.max(0,(p.trainingCredits??0)-1)},qi:(p.trainingCredits??0)>0?0:Math.ceil(C*percent/100),pill:period?`alchemy_${from.realmId}_pet`:null,pillCount:period?10:0};
 }
 export function petV3PotentialCost(p:PetV3Progress,tier:PetV3Potential){
   checked(p,4);if(!potentials.includes(tier))throw new Error('pet_invalid_potential');

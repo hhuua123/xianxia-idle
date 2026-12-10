@@ -13,8 +13,11 @@ import { rejectAction, succeedAction, type GameActionResult } from './action';
 export const ALCHEMY = data;
 export const freshAlchemy = ():AlchemyState => ({version:1,rulesVersion:2,learnedRecipes:[],shopDay:0,dailyPurchases:{},rank:0,apprenticed:false,affinity:{},crafted:{},categories:{},used:{},actionId:0,lastReceipt:null});
 /** Development rule cutover: revoke old qualifications, preserve assets, used pills and receipt sequence. */
-export const getAlchemy = (p:PlayerState):AlchemyState => !p.alchemy ? freshAlchemy() : p.alchemy.rulesVersion===2 ? p.alchemy : {...p.alchemy,rulesVersion:2,rank:0,apprenticed:false,crafted:{},categories:{},learnedRecipes:[],shopDay:p.sect.dayIndex,dailyPurchases:{}};
-export function normalizeAlchemy(p:PlayerState):PlayerState {return p.alchemy && p.alchemy.rulesVersion!==2 ? {...p,alchemy:getAlchemy(p)} : p;}
+export function getAlchemy(p:PlayerState):AlchemyState {
+ const state=!p.alchemy?freshAlchemy():p.alchemy.rulesVersion===2?p.alchemy:{...p.alchemy,rulesVersion:2 as const,rank:0,apprenticed:false,crafted:{},categories:{},learnedRecipes:[],shopDay:p.sect.dayIndex,dailyPurchases:{}};
+ return Object.values(state.affinity).some(value=>value>data.giftThreshold)?{...state,affinity:Object.fromEntries(Object.entries(state.affinity).map(([key,value])=>[key,Math.min(data.giftThreshold,value)]))}:state;
+}
+export function normalizeAlchemy(p:PlayerState):PlayerState {if(!p.alchemy)return p;const state=getAlchemy(p);return state===p.alchemy?p:{...p,alchemy:state};}
 export const alchemyManualId=(id:string)=>data.shop.find(x=>x.recipeId===id)?.recipeId;
 export const knowsAlchemyRecipe=(p:PlayerState,id:string)=>getAlchemy(p).learnedRecipes?.includes(alchemyManualId(id)??'')??false;
 export const getAlchemyRealmRanks=(p:PlayerState)=>[1,2,3].filter(rank=>data.recipes.some(r=>r.rank===rank&&canViewRealmGoods(p,r.realmId)));
@@ -38,10 +41,11 @@ export function validAlchemy(p:PlayerState) {
  for(const record of [s.affinity,s.crafted,s.used])if(!record || typeof record!=='object'||Array.isArray(record)||!Object.values(record).every(natural))return false;
  if(Object.entries(s.used).some(([id,n])=>n>20 || !data.recipes.some(r=>r.itemId===id&&r.category==='attribute')))return false;
  if(!s.categories||typeof s.categories!=='object'||Array.isArray(s.categories)||!Object.values(s.categories).every(v=>Array.isArray(v)&&new Set(v).size===v.length&&v.every(x=>['breakthrough','demon','pet','attribute'].includes(x))))return false;
+ if(s.job!=null && (!data.recipes.some(r=>r.id===s.job!.recipeId)||!Array.isArray(s.job.quantities)||s.job.quantities.length<1||s.job.quantities.length>20||!s.job.quantities.every(q=>natural(q)&&q>=8&&q<=12)||!natural(s.job.elapsedMs)||s.job.elapsedMs>s.job.quantities.length*data.batchDurationMs||!natural(s.job.delivered)||s.job.delivered>=s.job.quantities.length||s.job.delivered>Math.floor(s.job.elapsedMs/data.batchDurationMs)))return false;
  if(s.rulesVersion!==undefined && s.rulesVersion!==2)return false;
  if(s.rulesVersion===2 && (!Array.isArray(s.learnedRecipes)||new Set(s.learnedRecipes).size!==s.learnedRecipes.length||s.learnedRecipes.some(id=>!data.shop.some(x=>x.recipeId===id))||!natural(s.shopDay)||!s.dailyPurchases||typeof s.dailyPurchases!=='object'||Array.isArray(s.dailyPurchases)||Object.entries(s.dailyPurchases).some(([id,n])=>!natural(n)||(!data.shop.some(x=>x.itemId===id&&x.pillPrice!==null&&n<=x.dailyLimit)&&!data.pillOnlyShop.some(x=>x.itemId===id&&n<=x.dailyLimit)))))return false;
  if(s.rulesVersion===2 && data.shop.filter(x=>data.recipes.find(r=>r.id===x.recipeId)?.category==='attribute').reduce((n,x)=>n+(s.dailyPurchases?.[x.itemId]??0),0)>data.attributeDailyLimit)return false;
- return s.lastReceipt===null ? s.actionId===0 : s.lastReceipt.kind==='alchemy'&&s.lastReceipt.actionId===s.actionId&&typeof s.lastReceipt.quote==='string'&&natural(s.lastReceipt.batches)&&natural(s.lastReceipt.quantity);
+ return s.lastReceipt===null ? s.actionId===0 : s.lastReceipt.kind==='alchemy'&&s.lastReceipt.actionId===s.actionId&&typeof s.lastReceipt.quote==='string'&&natural(s.lastReceipt.batches)&&natural(s.lastReceipt.quantity)&&(s.lastReceipt.returnedQuantity===undefined||natural(s.lastReceipt.returnedQuantity));
 }
 export function alchemyBonuses(p:PlayerState) {
  const result:Partial<Record<CombatStatId,number>>={};
@@ -52,7 +56,7 @@ export function getAlchemyPlan(p:PlayerState,id:string) {
  const recipe=data.recipes.find(r=>r.id===id);if(!recipe)return null;
  const a=getAlchemy(p),materials=Object.entries(recipe.materials).filter((entry):entry is [string,number]=>typeof entry[1]==='number').map(([itemId,quantity])=>({itemId,quantity,held:countUnlockedItem(p,itemId)}));
  const rent=workshopSpiritStoneCost(p,'alchemy',recipe.rent);
- const reason=!p.sect.currentSectId?'sect_required':!canViewRealmGoods(p,recipe.realmId)?'alchemy_realm_required':a.rank<recipe.rank?'alchemy_rank_required':!knowsAlchemyRecipe(p,id)?'alchemy_recipe_required':p.resources.herb<unitsToMicros(recipe.herb)?'alchemy_herb_missing':p.resources.spiritStone<unitsToMicros(rent)?'alchemy_rent_missing':materials.some(m=>m.held<m.quantity)?'alchemy_material_missing':!addItem(p,recipe.itemId,12).ok?'inventory_full':null;
+ const reason=a.job?'alchemy_busy':!p.sect.currentSectId?'sect_required':!canViewRealmGoods(p,recipe.realmId)?'alchemy_realm_required':a.rank<recipe.rank?'alchemy_rank_required':!knowsAlchemyRecipe(p,id)?'alchemy_recipe_required':p.resources.herb<unitsToMicros(recipe.herb)?'alchemy_herb_missing':p.resources.spiritStone<unitsToMicros(rent)?'alchemy_rent_missing':materials.some(m=>m.held<m.quantity)?'alchemy_material_missing':!addItem(p,recipe.itemId,12).ok?'inventory_full':null;
  const max=Math.max(0,Math.min(20,Math.floor(p.resources.herb/unitsToMicros(recipe.herb)),Math.floor(p.resources.spiritStone/unitsToMicros(rent)),...materials.map(m=>Math.floor(m.held/m.quantity))));
  return {recipe,materials,reason,max,rent};
 }
@@ -76,12 +80,23 @@ export function executeAlchemy(p:PlayerState,command:{intent:AlchemyIntent;actio
  if(!p.sect.currentSectId)return rejectAction(p,'sect_required');
  let next=clonePlayerState(p);next.alchemy=JSON.parse(JSON.stringify(a)) as AlchemyState;
  const receipt:AlchemyReceipt={kind:'alchemy',actionId:command.actionId,quote:command.quote,command:intent.type,batches:0,quantity:0,itemId:null,stopReason:null};
- if(intent.type==='gift') {
-  const entry=p.inventory.find(i=>i.instanceId===intent.instanceId),def=entry&&getItemConfig(entry.itemId);
-  if(!entry||!def||entry.locked||entry.enhanceLevel>0||entry.quantity<intent.quantity||def.sellPrice<=0||Object.values(p.equipmentSlots).some(i=>i?.instanceId===entry.instanceId))return rejectAction(p,'invalid_alchemy_gift');
-  const value=def.sellPrice*intent.quantity,key=p.sect.currentSectId+':'+intent.profession;
-  if(!Number.isSafeInteger(value+(a.affinity[key]??0)))return rejectAction(p,'invalid_alchemy_gift');
-  const removed=removeItem(next,entry.instanceId,intent.quantity);if(!removed.ok)return rejectAction(p,removed.reason);next=removed.nextState;next.alchemy!.affinity[key]=(a.affinity[key]??0)+value;
+ if(intent.type==='gift'||intent.type==='giftBatch') {
+  const items=intent.type==='gift'?[intent]:intent.items;
+  if(new Set(items.map(item=>item.instanceId)).size!==items.length)return rejectAction(p,'invalid_alchemy_gift');
+  for(const item of items) {
+   const entry=p.inventory.find(i=>i.instanceId===item.instanceId),def=entry&&getItemConfig(entry.itemId);
+   if(!entry||!def||entry.locked||entry.enhanceLevel>0||entry.quantity<item.quantity||def.sellPrice<=0||Object.values(p.equipmentSlots).some(i=>i?.instanceId===entry.instanceId))return rejectAction(p,'invalid_alchemy_gift');
+  }
+  const plan=getAlchemyGiftPlan(p,intent.profession,items);
+  for(const item of plan.accepted) {
+   const removed=removeItem(next,item.instanceId,item.quantity);
+   if(!removed.ok)return rejectAction(p,removed.reason);
+   next=removed.nextState;
+  }
+  const key=p.sect.currentSectId+':'+intent.profession;
+  next.alchemy!.affinity[key]=Math.min(data.giftThreshold,(a.affinity[key]??0)+plan.value);
+  receipt.quantity=plan.accepted.reduce((sum,item)=>sum+item.quantity,0);
+  receipt.returnedQuantity=plan.returnedQuantity;
  } else if(intent.type==='buyManual') {
   const offer=getAlchemyShop(p).find(x=>x.recipeId===intent.recipeId);
   if(!offer)return rejectAction(p,'unknown_recipe');
@@ -112,6 +127,8 @@ export function executeAlchemy(p:PlayerState,command:{intent:AlchemyIntent;actio
   if(intent.answers.some((answer,i)=>answer!==ALCHEMY_EXAM[i].answer))return rejectAction(p,'alchemy_exam_failed');
   next.alchemy!.rank++;
  } else {
+  if(a.job)return rejectAction(p,'alchemy_busy');
+  const quantities:number[]=[];
   for(let i=0;i<intent.batches;i++) {
    const plan=getAlchemyPlan(next,intent.recipeId);
    if(!plan||plan.reason){if(!receipt.batches)return rejectAction(p,plan?.reason??'unknown_recipe');receipt.stopReason=plan?.reason??'unknown_recipe';break;}
@@ -120,10 +137,10 @@ export function executeAlchemy(p:PlayerState,command:{intent:AlchemyIntent;actio
    next.resources.herb-=unitsToMicros(recipe.herb);next.resources.spiritStone-=unitsToMicros(plan.rent);
    const roll=keyedUniform(seed.keyLow,seed.keyHigh,command.actionId*32+i)*100;
    let cumulative=0,quantity=12;for(let n=0;n<data.yieldWeights.length;n++){cumulative+=data.yieldWeights[n];if(roll<cumulative){quantity=8+n;break;}}
-   const added=addItem(next,recipe.itemId,quantity);if(!added.ok)return rejectAction(p,added.reason);next=added.nextState;
-   const state=next.alchemy!,rank=String(recipe.rank);state.crafted[rank]=(state.crafted[rank]??0)+quantity;state.categories[rank]=[...new Set([...(state.categories[rank]??[]),recipe.category])];
-   receipt.batches++;receipt.quantity+=quantity;receipt.itemId=recipe.itemId;
+   quantities.push(quantity);
+   receipt.batches++;receipt.itemId=recipe.itemId;
   }
+  next.alchemy!.job={recipeId:intent.recipeId,quantities,elapsedMs:0,delivered:0};
  }
  next.alchemy!.actionId=command.actionId;next.alchemy!.lastReceipt=receipt;
  return succeedAction(next,receipt);
@@ -136,4 +153,39 @@ export function consumeAttributePill(p:PlayerState,instanceId:number) {
  const removed=removeItem(p,instanceId,1);if(!removed.ok)return removed;
  const next=removed.nextState;next.alchemy={...a,used:{...a.used,[item.itemId]:(a.used[item.itemId]??0)+1}};
  return succeedAction(next,{itemId:item.itemId,increment:recipe.increment,stat:recipe.stat,patterned:false,multiplier:1});
+}
+
+/** Whole gifts are accepted in selection order, stopping at the recognition threshold. */
+export function getAlchemyGiftPlan(p:PlayerState,profession:'alchemy'|'forging',items:ReadonlyArray<{instanceId:number;quantity:number}>) {
+ let remaining=Math.max(0,data.giftThreshold-(getAlchemy(p).affinity[`${p.sect.currentSectId}:${profession}`]??0)),value=0,returnedQuantity=0;
+ const accepted:Array<{instanceId:number;quantity:number}>=[];
+ for(const item of items) {
+  const entry=p.inventory.find(i=>i.instanceId===item.instanceId),price=entry?getItemConfig(entry.itemId)?.sellPrice??0:0;
+  const quantity=price>0?Math.min(item.quantity,Math.ceil(remaining/price)):0;
+  const gain=Math.min(remaining,price*quantity);
+  if(quantity>0)accepted.push({instanceId:item.instanceId,quantity});
+  value+=gain;remaining-=gain;returnedQuantity+=item.quantity-quantity;
+ }
+ return {accepted,value,returnedQuantity};
+}
+/** Settled by the shared clock, never by a UI timer. Full bags keep completed pills in the furnace. */
+export function advanceAlchemyTime(p:PlayerState,elapsedMs:number):PlayerState {
+ if(!p.alchemy?.job)return p;
+ if(!Number.isSafeInteger(elapsedMs)||elapsedMs<0)throw new Error('Invalid alchemy interval');
+ let next=clonePlayerState(p);
+ const job=next.alchemy!.job!,recipe=data.recipes.find(r=>r.id===job.recipeId)!;
+ job.elapsedMs=Math.min(job.quantities.length*data.batchDurationMs,job.elapsedMs+Math.min(elapsedMs,86400000));
+ const ready=Math.floor(job.elapsedMs/data.batchDurationMs);
+ while(next.alchemy!.job!.delivered<ready) {
+  const current=next.alchemy!.job!,quantity=current.quantities[current.delivered];
+  const added=addItem(next,recipe.itemId,quantity);
+  if(!added.ok)break;
+  next=added.nextState;
+  const state=next.alchemy!,rank=String(recipe.rank);
+  state.job!.delivered++;
+  state.crafted[rank]=(state.crafted[rank]??0)+quantity;
+  state.categories[rank]=[...new Set([...(state.categories[rank]??[]),recipe.category])];
+ }
+ if(next.alchemy!.job!.delivered===job.quantities.length)next.alchemy!.job=null;
+ return next;
 }

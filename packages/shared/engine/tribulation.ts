@@ -45,10 +45,12 @@ export function getTribulationPlan(state: PlayerState, pillCount = 0, demonPillC
   const rates = data.realms[realmId];
   const basePercent = gate === 'layer' ? rates.layerPercent[periodIndex] : gate === 'period' ? rates.periodPercent[periodIndex] : rates.realmPercent;
   // 破境丹：本境界品级，每颗固定加成；小层/中阶段与大境界各有单次上限。
-  const pill = getPojingPillForRealm(gate === "realm" ? nextRealm : realmId);
+  const pill = getPojingPillForRealm(realmId);
   const failBonus = Math.min(state.breakthroughFailCount,TRIBULATION.maxFailBonusStacks)*TRIBULATION.failBonusPerFail;
   const maxPills = pill ? Math.min(10,Math.max(0,Math.ceil((100-basePercent-Math.round(failBonus*100))/10))) : 0;
-  const demonPillId=gate==='realm' ? `alchemy_${nextRealm}_demon` : null;
+  // 心魔丹按当前境界使用；炼气尚无独立丹药，沿用最低品阶筑基心魔丹。
+  const demonRealm = realmId === 'qi' ? 'foundation' : realmId;
+  const demonPillId=gate==='realm' ? `alchemy_${demonRealm}_demon` : null;
   const demonPillsAvailable=demonPillId ? countUnlockedItem(state,demonPillId) : 0;
   const validDemonCount=Number.isSafeInteger(demonPillCount)&&demonPillCount>=0&&demonPillCount<=(gate==='realm'?10:0);
   const demonStrength=(120-5*demonPillCount)/100;

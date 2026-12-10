@@ -9,5 +9,5 @@ export function hasWorkshopTool(p: PlayerState, profession: 'alchemy' | 'forging
 }
 export function workshopSpiritStoneCost(p: PlayerState, profession: 'alchemy' | 'forging', base: number) {
   const tool = SECT_PROGRESSION.tools.find((t) => t.profession === profession)!;
-  return hasWorkshopTool(p, profession) ? Math.ceil(base * (100 - tool.discountPercent) / 100) : base;
+  return (profession!=='forging'||p.forging?.furnace!=='public') && hasWorkshopTool(p, profession) ? Math.ceil(base * (100 - tool.discountPercent) / 100) : base;
 }

@@ -21,7 +21,7 @@ export interface CommerceGood {
 export interface CommerceNpc {
   name: string;
   role: string;
-  avatar: string;
+  avatar?: string;
   dialogue: string;
 }
 interface CommercePreview {
@@ -36,6 +36,7 @@ interface Shop {
   preview?: CommercePreview;
 }
 export interface CommerceLocation extends Shop {
+  requiredRealm?: RealmId;
   intro: string;
   icon: string;
   npc: CommerceNpc;
@@ -72,8 +73,8 @@ export function validateCommerceFile(value: unknown) {
   };
   const npc = (v: unknown): CommerceNpc => {
     const row = expectRecord(v, 'NPC', fail);
-    const avatar = label(row.avatar, 'avatar');
-    if (!/^\/assets\/npc\/npc_[a-z_0-9]+\.webp$/.test(avatar)) fail('掌柜头像路径非法');
+    const avatar = row.avatar === undefined ? undefined : label(row.avatar, 'avatar');
+    if (avatar !== undefined && !/^\/assets\/npc\/npc_[a-z_0-9]+\.webp$/.test(avatar)) fail('掌柜头像路径非法');
     return {
       avatar,
       name: label(row.name, 'name'),
@@ -161,7 +162,9 @@ export function validateCommerceFile(value: unknown) {
       const icon = label(row.icon, 'icon');
       if (!/^\/assets\/ui\/market_tab_[a-z0-9_]+\.png$/.test(icon))
         fail('外苑地点图标非法');
-      return { ...shop(row), intro: label(row.intro, 'intro'), icon, npc: npc(row.npc) };
+      const requiredRealm = row.requiredRealm === undefined ? undefined
+        : REALMS.find((realm) => realm.id === row.requiredRealm)?.id ?? fail('地点开放境界不存在');
+      return { ...shop(row), requiredRealm, intro: label(row.intro, 'intro'), icon, npc: npc(row.npc) };
     },
   );
   const floors: CommerceFloor[] = expectArray(root.floors, 'floors', fail).map((v, i) => {
@@ -223,3 +226,9 @@ export const COMMERCE_CONFIG = validateCommerceFile({
 });
 export const getCommerceGolem = (id: string) =>
   COMMERCE_CONFIG.floors.find(({ guard }) => guard.id === id)?.guard;
+
+export function canEnterCommerceLocation(realmId: RealmId, location: CommerceLocation): boolean {
+  const current = REALMS.findIndex((realm) => realm.id === realmId);
+  return current >= 0 && (!location.requiredRealm ||
+    current >= REALMS.findIndex((realm) => realm.id === location.requiredRealm));
+}

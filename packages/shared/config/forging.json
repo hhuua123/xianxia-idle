@@ -1,6 +1,7 @@
 {
   "version": 3,
   "giftThreshold": 5000,
+  "durationMs": 5000,
   "ranks": [
     {
       "rank": 1,

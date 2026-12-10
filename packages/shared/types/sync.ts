@@ -57,7 +57,7 @@ const skill = z.discriminatedUnion('type', [
 const growth = z.discriminatedUnion('type', [
   action('buySupply', {itemId:id, quantity:int.min(1).max(1000)}),
   action('forging',{intent:forgingIntentSchema,actionId:z.number().int().min(1).max(100000000),quote:z.string().min(1).max(1000)}),
-  action('alchemy', {intent:alchemyIntentSchema,actionId:z.number().int().min(1).max(100000000),quote:z.string().min(1).max(1000)}),
+  action('alchemy', {intent:alchemyIntentSchema,actionId:z.number().int().min(1).max(100000000),quote:z.string().min(1).max(32000)}),
   action('craft', { recipeId: id, useSectFire: z.boolean() }),
   action('enhance', { slot }),
   action('artifact', { instanceIds: z.array(instance).max(500), iron: int }),
@@ -75,7 +75,7 @@ const map = z.discriminatedUnion('type', [
   action('retreat', { realmId: id }),
   action('choice', { choiceIndex: int.max(1) }),
   action('chest', { realmId: id, milestone: int }),
-  action('sweep', { realmId: id, times: int.min(1).max(30) }),
+  action('sweep', { realmId: id, times: int.min(1).max(30), autoSellEquipment: z.boolean().optional() }),
   action('autoRun', {realmId:id}),
   action('cityBuy', { itemId: id, inheritance }),
   action('wandererGift', {}),

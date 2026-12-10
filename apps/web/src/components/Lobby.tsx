@@ -48,8 +48,7 @@ export const LOBBY_ENTRIES: {
   { id: 'inventory', name: '内视', icon: 'icons/quick_neishi.png' },
   { id: 'roots', name: '灵根', icon: 'icons/quick_root.png' },
   { id: 'beasts', name: '灵兽', icon: 'icons/quick_beast.png' },
-  { id: 'bestiary', name: '图鉴', icon: 'icons/quick_bestiary.png' },
-  { id: 'friends', name: '道友', icon: '', comingSoon: true },
+  { id: 'friends', name: '道友', icon: 'icons/quick_bestiary.png' },
 ];
 /**
  * 通用系统栏。大厅自带天时 HUD 与同步点；大厅显示时传 `lobbyActive`，

@@ -55,8 +55,9 @@ it('炼器HTTP正常拒绝不记作弊，已提交回执丢失后同ID重试不�
  p=g.addItem(p,'yaodan_2',1).nextState;p=g.addItem(p,'forge_weapon_core',1).nextState;save.state=p;db.saves.set(userId,save);
  const first=await send(save.version,action,'7'.repeat(32));expect(first.status,JSON.stringify(first.body)).toBe(200);
  const committed=await db.getSave(userId);expect(g.countUnlockedItem(committed.state,'yaogu_2')).toBe(0);expect(g.countUnlockedItem(committed.state,'yaodan_2')).toBe(0);expect(committed.state.resources.iron).toBe(0);
- expect(committed.state.inventory.filter(i=>i.itemId==='commerce_foundation_weapon')).toHaveLength(1);
+ expect(committed.state.inventory.filter(i=>i.itemId==='commerce_foundation_weapon')).toHaveLength(0);expect(committed.state.forging!.job!.remainingMs).toBe(5000);
  const recovered=await send(save.version,action,'7'.repeat(32));expect(recovered.status,JSON.stringify(recovered.body)).toBe(200);expect(await db.getSave(userId)).toEqual(committed);expect(recovered.body.actionResults).toEqual(first.body.actionResults);expect(db.flags).toHaveLength(0);
+ now+=5000;const change:g.ForgingIntent={type:'setFurnace',furnace:'public'};const done=await send(committed.version,{kind:'growth',command:{type:'forging',intent:change,actionId:2,quote:g.forgingQuote(committed.state,change)}},'9'.repeat(32));expect(done.status,JSON.stringify(done.body)).toBe(200);expect(done.body.state.forging!.job).toBeNull();expect(done.body.state.inventory.filter(i=>i.itemId==='commerce_foundation_weapon')).toHaveLength(1);
 });
 it('V4物资与问鼎扫荡失回执可按同ID恢复，跨日重置，旧俸禄关闭',async()=>{
  let save=await db.getSave(userId);save.state.trials.wendingMaxFloor=10;db.saves.set(userId,save);

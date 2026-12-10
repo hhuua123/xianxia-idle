@@ -84,7 +84,7 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
   const onMap=()=>{setOpen(false);setTab('map');};
   return <div className="bestiary-page">
     <header className="bestiary-header">
-      <button className="bestiary-back" aria-label="返回大厅" ref={backRef} onClick={()=>setTab('cultivate')}><span aria-hidden="true">←</span><span>返回大厅</span></button>
+      <button className="bestiary-back" aria-label="返回内视" ref={backRef} onClick={()=>setTab('inventory')}><span aria-hidden="true">←</span><span>返回内视</span></button>
       <div className="bestiary-title"><h2>川国异闻录</h2><p>妖兽图鉴</p></div>
       <div className="bestiary-progress" aria-label="图鉴收录进度"><span>已识 <strong>{totalKnown}<small> / {pool.length}</small></strong></span>
         <select aria-label="图录篇章" value={scope} onChange={e=>update(()=>setScope(e.target.value))}><option value="chuanguo">川国篇</option><option value="all">全部图录</option></select>

@@ -196,7 +196,7 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
       const oldUsed=Math.min(oldNeed,countUnlockedItem(state,breakItem(realm)));
       if(oldUsed)cost.items[breakItem(realm)]=oldUsed;
       const freshNeed=Math.ceil((oldNeed-oldUsed)*20/oldNeed);
-      if(freshNeed)cost.items[`alchemy_${target}_pet`]=freshNeed;
+      if(freshNeed)cost.items[`alchemy_${realm}_pet`]=freshNeed;
       if (cmd.sacrifice.type === 'fragments') cost.items.pet_fragment = config.blood.sacrificeFragments[stage];
       else {
         const sacrificeId = cmd.sacrifice.petId;

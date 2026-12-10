@@ -41,6 +41,59 @@
       ]
     },
     {
+      "id": "ferry",
+      "name": "须弥渡",
+      "icon": "/assets/ui/market_tab_ferry.png",
+      "intro": "玉真子镇守须弥渡，邀金丹及以上修士协助镇压异兽。",
+      "npc": {
+        "name": "玉真子",
+        "role": "须弥渡镇守",
+        "avatar": "/assets/npc/npc_elder_m8.webp",
+        "dialogue": "渡中异兽躁动，待准备周全，还需道友助我镇压。"
+      },
+      "preview": {
+        "title": "镇压异兽 · 待开放",
+        "description": "玉真子正在整备镇压事宜，异兽挑战将在后续开放。"
+      },
+      "goods": [],
+      "requiredRealm": "jindan"
+    },
+    {
+      "id": "spirit_pool",
+      "name": "天地灵池",
+      "requiredRealm": "jindan",
+      "icon": "/assets/ui/market_tab_curio.png",
+      "intro": "吞云兽镇守天地灵池。它是仙界真灵在人间界的投影，最喜人间的惜灵铭液。",
+      "npc": {
+        "name": "吞云兽",
+        "role": "仙界真灵投影",
+        "dialogue": "若携惜灵铭液而来，我便以真灵灵液相酬。"
+      },
+      "preview": {
+        "title": "进献灵液 · 待开放",
+        "description": "进献惜灵铭液可换取真灵灵液，供修士洗涤灵目，激发或强化灵目效果。兑换与灵目玩法尚未开放。"
+      },
+      "goods": []
+    },
+    {
+      "id": "marriage",
+      "name": "姻缘台",
+      "icon": "/assets/ui/market_tab_marriage.png",
+      "intro": "月下老人驻守姻缘台，元婴及以上修士可来此问缘。",
+      "npc": {
+        "name": "月下老人",
+        "role": "姻缘台驻守",
+        "avatar": "/assets/npc/npc_elder_m8.webp",
+        "dialogue": "一签问缘，并蒂结心。待缘簿启封，再为道友牵线。"
+      },
+      "preview": {
+        "title": "求签与兑换 · 待开放",
+        "description": "每日可求一只姻缘签，上、中、下签可获得不同数量的姻缘点。10点姻缘点可兑换1株并蒂花，用于结婚。玩法尚未开放。"
+      },
+      "goods": [],
+      "requiredRealm": "yuanying"
+    },
+    {
       "id": "curio",
       "name": "奇物灵兽坊",
       "icon": "/assets/ui/market_tab_curio.png",
@@ -62,40 +115,6 @@
           "price": 900
         }
       ]
-    },
-    {
-      "id": "marriage",
-      "name": "姻缘台",
-      "icon": "/assets/ui/market_tab_marriage.png",
-      "intro": "石阶通往一枝挂满红绦的老梅。风到此处也慢一些。",
-      "npc": {
-        "name": "裴红棠",
-        "role": "红娘",
-        "avatar": "/assets/npc/npc_mid_f4.webp",
-        "dialogue": "缘分须等两心相照，且将来意系在梅枝上吧。"
-      },
-      "preview": {
-        "title": "静候佳期",
-        "description": "道侣与婚姻事务将随缘簿开放。"
-      },
-      "goods": []
-    },
-    {
-      "id": "ferry",
-      "name": "须弥渡",
-      "icon": "/assets/ui/market_tab_ferry.png",
-      "intro": "古渡口泊着一叶空舟，雾里隐约有别处的灯。渡船还在等待接引号令。",
-      "npc": {
-        "name": "钟远汀",
-        "role": "渡口接引人",
-        "avatar": "/assets/npc/npc_elder_m8.webp",
-        "dialogue": "渡引虽可备下，雾路尚未铺开。今夜先别登船。"
-      },
-      "preview": {
-        "title": "后续开启",
-        "description": "界路开通后，渡口将接引修士前往新地界。"
-      },
-      "goods": []
     }
   ],
   "floors": [

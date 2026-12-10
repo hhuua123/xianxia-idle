@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({timeout:60000,testDir:'./e2e',testMatch:['sectGifts.spec.ts','forgingTimer.spec.ts'],workers:1,reporter:'list',outputDir:'./test-results/gifts',use:{baseURL:'http://localhost:5199',browserName:'chromium',channel:'chrome',trace:'retain-on-failure'},webServer:{command:'pnpm dev --host localhost --port 5199 --strictPort',url:'http://localhost:5199',reuseExistingServer:false}});

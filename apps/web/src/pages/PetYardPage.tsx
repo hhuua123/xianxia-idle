@@ -1,5 +1,5 @@
 import { ActionNotice } from '../components/game/ActionNotice';
-import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useCallback, useEffect, useMemo, useState, type Ref } from 'react';
 import {
   countUnlockedItem, getPetYard, getSpiritArrayLevel, queryPetOffer, resourceUnits,
   type BattleResult, type PetCommand, type PetSpecies,
@@ -10,18 +10,18 @@ import { BattleReportModal, GameBackButton, GameNumber, ScrollModal, floatText }
 import { usePetSubmit } from '../components/pet/usePetSubmit';
 import type { PetReceipt } from '../services/petActions';
 import { GrantList, SourceList, type PetEntry, type PetOffer } from '../components/pet/PetBits';
-import { PetCombatCard, PetHero, PetPath, PetRoster } from '../components/pet/PetPartner';
+import { PetCombatCard, PetHero, PetRoster } from '../components/pet/PetPartner';
 import { PetGrowthPanel, petGuidance, type GrowthHandlers, type GrowthTab, type Sacrifice } from '../components/pet/PetGrowth';
 import { PetCodexView, PetSourcesView, type SourceAnchor } from '../components/pet/PetSources';
 import { BreakthroughConfirmBody, CodexDetail, EvolutionReveal, PetConfirm, PetDisposeDialog } from '../components/pet/PetDialogs';
 import { PetLegacyArchiveView, PetLockedIntro, PetMigrationPanel, PetStarterPicker } from '../components/pet/PetOnboarding';
 import { CompanionPanel } from '../components/growth/PreservationPanels';
 import { consumePetNav } from '../components/pet/PetEntryLinks';
-import { itemName, materialSources, petReason, type MaterialSource } from '../lib/petPresentation';
+import { itemName, materialSources, petReason, unlockedPetForms, type MaterialSource } from '../lib/petPresentation';
 import './pet-yard.css';
 import {PetV3Page} from './PetV3Page';
 
-type View = 'partners' | 'sources' | 'codex' | 'legacy';
+type View = 'partners' | 'codex' | 'legacy';
 type ConfirmKind = 'breakthrough' | 'refine' | 'potential';
 interface ConfirmState { kind: ConfirmKind; offer: PetOffer; sacrifice?: Sacrifice }
 interface RevealState { from: { speciesId: PetSpecies; bloodStage: 1 | 2 | 3 | 4; formName: string }; receipt: PetReceipt }
@@ -48,7 +48,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const yard = useMemo(() => getPetYard(player), [player]);
   const { state, submit, dismiss, busy, message, check, checking, syncMessage, needsReauth, authorityMissing } = usePetSubmit();
   const [initialNav] = useState(consumePetNav);
-  const [view, setView] = useState<View>(initialNav?.view ?? 'partners');
+  const [view, setView] = useState<View>(initialNav?.view === 'sources' ? 'partners' : initialNav?.view ?? 'partners');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [growthTab, setGrowthTab] = useState<GrowthTab | null>(null);
   const [sacrifice, setSacrifice] = useState<Sacrifice>({ type: 'fragments' });
@@ -58,7 +58,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [codex, setCodex] = useState<{ speciesId: PetSpecies; stage: 1 | 2 | 3 | 4 } | null>(null);
   const [sourceItem, setSourceItem] = useState<string | null>(null);
   const [report, setReport] = useState<{ key: number; result: BattleResult; realmId?: string } | null>(null);
-  const pendingAnchor = useRef<SourceAnchor | null>(initialNav?.anchor ?? null);
+  const [sourceSection, setSourceSection] = useState<SourceAnchor | null>(initialNav?.view === 'sources' ? initialNav.anchor ?? 'shop' : null);
 
   const entry: PetEntry | undefined = yard.owned.find((o) => o.pet.petId === selectedId)
     ?? yard.owned.find((o) => o.pet.petId === yard.activePetId) ?? yard.owned[0];
@@ -77,13 +77,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     // 结果未确认：收起确认框，让玩家直接核对最新权威余额。
     if (state.phase === 'unconfirmed') setConfirm(null);
   }, [state.phase]);
-  useEffect(() => {
-    if (view !== 'sources' || !pendingAnchor.current) return;
-    const el = document.getElementById(`pet-src-${pendingAnchor.current}`);
-    pendingAnchor.current = null;
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    el?.focus({ preventScroll: true });
-  }, [view]);
+
 
   const breakOffer = useMemo(() => entry && entry.pet.bloodStage < 4
     ? queryPetOffer(player, { type: 'breakthrough', petId: entry.pet.petId, sacrifice }) : null, [player, entry, sacrifice]);
@@ -102,7 +96,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     if (['starter', 'claimPending', 'buyPet', 'exchangePet'].includes(receipt.command)) {
       const latest = useGameStore.getState().player.pets?.owned;
       const newest = latest?.reduce((a, b) => (b.petId > a.petId ? b : a), latest[0]!);
-      if (newest) { setSelectedId(newest.petId); setView('partners'); }
+      if (newest) { setSelectedId(newest.petId); setView('partners'); setSourceSection(null); }
     }
   }, []);
 
@@ -137,21 +131,14 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const goSource = (source: MaterialSource) => {
     setSourceItem(null);
     if (source.target.kind === 'tab') { setTab(source.target.tab); return; }
-    pendingAnchor.current = source.target.anchor;
-    if (view === 'sources') {
-      document.getElementById(`pet-src-${source.target.anchor}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      pendingAnchor.current = null;
-    } else setView('sources');
+    setSourceSection(source.target.anchor);
   };
-  const openSources = (anchor: SourceAnchor) => { pendingAnchor.current = anchor; setView('sources'); };
+  const openSources = (anchor: SourceAnchor) => setSourceSection(anchor);
   const actionMessage = useMemo(() => state.phase==='failed'
     ? `${COMMAND_LABEL[state.command] ?? '操作'}未结算：${message}${state.stale ? '' : '。本次未扣除资源，选择已保留。'}`
     : state.phase==='done' ? <>{COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '操作'}{state.adopted ? '已核对确认' : '成功'}{state.receipt.count>1&&` ×${state.receipt.count}`}{state.receipt.stopReason&&`（停止：${petReason(state.receipt.stopReason)}）`}<ReceiptCost cost={state.receipt.cost}/>{Object.keys(state.receipt.grant).length>0&&<> · 获得 <GrantList grant={state.receipt.grant}/></>}</> : '', [state, message]);
 
 
-  const claimable = yard.pendingMilestones.length + (yard.pendingHuntWins > 0 ? 1 : 0)
-    + (['king', 'emperor'] as const).filter((k) => yard.rewardEligible[k] && !yard.claims.includes(k)).length
-    + (queryPetOffer(player, { type: 'claimSect' }).count > 0 ? 1 : 0) + (yard.pendingStarter ? 1 : 0);
   const capacity = getSpiritArrayLevel(player.spiritArrayLevel, player.qiEconomyRulesVersion).poolCapacity;
   const migrateOffer = yard.version !== 2 ? queryPetOffer(player, { type: 'migrate' }) : null;
   const joined = yard.species[0]!.unlocked;
@@ -189,12 +176,11 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           ))}
         </dl>}
         <nav className="pet-views" role="tablist" aria-label="灵兽苑分区">
-          {([['partners', '伙伴'], ['sources', '材料与日常'], ['codex', '图鉴'], ...(archive ? [['legacy', '旧档']] as const : [])] as const).map(([id, label]) => (
+          {([['partners', '伙伴'], ['codex', '图鉴'], ...(archive ? [['legacy', '旧档']] as const : [])] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}
               aria-label={id === 'legacy' ? '旧伙伴档案' : undefined}>
               {label}
-              {id === 'sources' && claimable > 0 && <span className="pet-badge" aria-label={`${claimable} 项可领取`}>{claimable}</span>}
-              {id === 'codex' && <small> {yard.codex.length}/24</small>}
+              {id === 'codex' && <small> {unlockedPetForms(yard.codex, player.realm.realmId).length}/24</small>}
             </button>
           ))}
         </nav>
@@ -266,9 +252,8 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         ) : view === 'legacy' && archive ? (
           <PetLegacyArchiveView legacy={archive} />
         ) : view === 'codex' ? (
-          <PetCodexView yard={yard} onOpen={(speciesId, stage) => setCodex({ speciesId, stage })} />
-        ) : view === 'sources' ? (
-          <PetSourcesView player={player} yard={yard} h={{ busy, submitCommand, submitOffer: (o) => submitOffer(o), goTab: setTab }} />
+          <PetCodexView yard={yard} ownerRealm={player.realm.realmId} onOpen={(speciesId, stage) => setCodex({ speciesId, stage })} />
+
         ) : !joined ? (
           <PetLockedIntro onSect={() => setTab('sect')} onCodex={() => setView('codex')} />
         ) : yard.owned.length === 0 && !yard.claims.includes('starter') && !yard.pendingStarter ? (
@@ -287,7 +272,6 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 onActive={() => submitCommand({ type: 'active', petId: yard.activePetId === entry.pet.petId ? null : entry.pet.petId })}
                 onLock={() => submitCommand({ type: 'lock', petId: entry.pet.petId, locked: !entry.pet.locked })}
                 onDispose={() => setDisposeOpen(true)} />
-              <PetPath entry={entry} codex={yard.codex} />
               <PetCombatCard entry={entry} active={yard.activePetId === entry.pet.petId} />
             </div>
             {guidance && (
@@ -318,6 +302,9 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           onClose={() => setDisposeOpen(false)}
           onSubmit={(offer) => submit(offer.action, { onSettled: (r) => { setDisposeOpen(false); setSelectedId(null); afterReceipt(r); } })} />
       )}
+      <ScrollModal open={sourceSection !== null} title={sourceSection ? ({daily:'宗门日供',hunt:'巡猎',milestone:'修行赠礼',shop:'灵兽商店',exchange:'灵兽兑换',potential:'潜能赠礼',adopt:'收服灵兽'}[sourceSection]) : ''} onClose={() => setSourceSection(null)} className="pet-modal">
+        {sourceSection && <PetSourcesView section={sourceSection} player={player} yard={yard} h={{busy, submitCommand, submitOffer: (o) => submitOffer(o), goTab: setTab}} />}
+      </ScrollModal>
       <ScrollModal open={sourceItem !== null} title={sourceItem ? `${sourceItem === 'spirit_stone' ? '灵石' : sourceItem === 'spirit_qi' ? '灵气' : itemName(sourceItem)} · 获取途径` : ''}
         onClose={() => setSourceItem(null)} className="pet-modal">
         {sourceItem && (
@@ -327,7 +314,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           </div>
         )}
       </ScrollModal>
-      {codex && <CodexDetail open speciesId={codex.speciesId} stage={codex.stage}
+      {codex && unlockedPetForms(yard.codex, player.realm.realmId).includes(`${codex.speciesId}:${codex.stage}`) && <CodexDetail open speciesId={codex.speciesId} stage={codex.stage}
         got={yard.codex.includes(`${codex.speciesId}:${codex.stage}`)} onClose={() => setCodex(null)} />}
       <EvolutionReveal from={reveal?.from ?? null} receipt={reveal?.receipt ?? null} onClose={() => setReveal(null)} />
       <BattleReportModal key={report?.key ?? 0} report={report?.result ?? null} onClose={() => setReport(null)} title="巡猎战报"

@@ -115,7 +115,7 @@
     },
     {
       "id": "craft_pojing_1",
-      "name": "一品破境丹",
+      "name": "练气破境丹",
       "outputItemId": "pojing_pill_1",
       "outputQuantity": 20,
       "realmId": "qi",
@@ -133,7 +133,7 @@
     },
     {
       "id": "craft_pojing_2",
-      "name": "二品破境丹",
+      "name": "筑基破境丹",
       "outputItemId": "pojing_pill_2",
       "outputQuantity": 20,
       "realmId": "foundation",
@@ -151,7 +151,7 @@
     },
     {
       "id": "craft_pojing_3",
-      "name": "三品破境丹",
+      "name": "金丹破境丹",
       "outputItemId": "pojing_pill_3",
       "outputQuantity": 20,
       "realmId": "jindan",
@@ -169,7 +169,7 @@
     },
     {
       "id": "craft_pojing_4",
-      "name": "四品破境丹",
+      "name": "元婴破境丹",
       "outputItemId": "pojing_pill_4",
       "outputQuantity": 20,
       "realmId": "yuanying",

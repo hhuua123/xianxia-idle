@@ -1,3 +1,5 @@
+import { advanceForgingTime } from './forging';
+import { advanceAlchemyTime } from './alchemy';
 import { cultivationVarianceBounds, type CultivationRandomSeed } from './cultivationV3';
 import { settleCaveV2 } from './caveV2';
 import { migrateQiEconomyV2 } from './qiV2';
@@ -234,7 +236,7 @@ function applyLegacyTimeTick(state: PlayerState, deltaSeconds: number, settleDut
   const newEncounterCount = encounterTick.added;
   next.encounter = encounterTick.encounter;
   return {
-    nextState: normalizePets(next, false),
+    nextState: normalizePets(advanceForgingTime(advanceAlchemyTime(next, appliedSeconds * 1000), appliedSeconds * 1000), false),
     summary: {
       appliedSeconds,
       newEncounterCount,
@@ -387,7 +389,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const progress = getCultivationProgress(next);
   const closedYears = elapsedMs / (1000 * TIME.realSecondsPerGameYear);
   return {
-    nextState: normalizePets(settleDuty ? settleSectDutyTime(next, elapsedMs) : next, false),
+    nextState: normalizePets(advanceForgingTime(advanceAlchemyTime(settleDuty ? settleSectDutyTime(next, elapsedMs) : next, windowMs), windowMs), false),
     summary: {
       appliedSeconds: elapsedMs / 1000, newEncounterCount: encounters.added,
       lifespanConsumedYears: closedYears, lifespanRemainingYears: Math.max(0, capAge - next.age),

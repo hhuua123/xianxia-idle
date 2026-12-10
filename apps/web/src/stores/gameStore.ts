@@ -909,12 +909,12 @@ export const useGameStore = create<GameStore>()(
           }
           case 'forging': {
             const r=executeForging(p,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});result=r;
-            if(r.ok)message=r.detail.itemId ? `炼器完成 · ${getItemConfig(r.detail.itemId)?.name} ×1` : '器堂事务已完成';
+            if(r.ok)message=r.detail.timed ? '已开炉，5秒后器成' : r.detail.itemId ? `炼器完成 · ${getItemConfig(r.detail.itemId)?.name} ×1` : '器堂事务已完成';
             break;
           }
           case 'alchemy': {
             const r=executeAlchemy(p,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});result=r;
-            if(r.ok)message=r.detail.itemId ? `开炉成丹 · ${getItemConfig(r.detail.itemId)?.name} ×${r.detail.quantity}` : '丹堂事务已完成';
+            if(r.ok)message=command.intent.type==='craft' ? `已开炉 · ${r.detail.batches}炉，每炉15分钟` : r.detail.itemId ? `开炉成丹 · ${getItemConfig(r.detail.itemId)?.name} ×${r.detail.quantity}` : '丹堂事务已完成';
             break;
           }
           case 'craft': return {ok:false,message:'请使用已掌握的丹方炼丹'};
@@ -1013,7 +1013,7 @@ export const useGameStore = create<GameStore>()(
             const r=autoRunSecretRealm(player,command.realmId,seed);result=r;if(r.ok)detail=r.detail;break;
           }
           case 'sweep': {
-            const r = sweepSecretRealm(player, command.realmId, command.times, seed);
+            const r = sweepSecretRealm(player, command.realmId, command.times, seed, command.autoSellEquipment);
             result = r;
             if (r.ok) detail = r.detail;
             break;

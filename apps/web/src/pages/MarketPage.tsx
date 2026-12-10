@@ -5,6 +5,8 @@ import { ItemName, ItemGrade, ItemGradeFrame } from '../components/game/RealmGra
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
   COMMERCE_CONFIG,
+  canEnterCommerceLocation,
+  getRealmConfig,
   getCommerceGolem,
   getCommerceOffer,
   getGearConfig,
@@ -54,7 +56,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const { unlockedFloor, defeatedGolems, bribedGate } = player.commerce;
   const unavailable = sync.online && sync.busy;
   const outer = mode === 'outer' || unlockedFloor === 0;
-  const location = locations.find((entry) => entry.id === locationId)!;
+  const selectedLocation = locations.find((entry) => entry.id === locationId) ?? gate;
+  const location = canEnterCommerceLocation(player.realm.realmId, selectedLocation) ? selectedLocation : gate;
   const floor = floors[Math.min(selectedFloor, Math.max(1, unlockedFloor)) - 1];
   const atGate = location.id === gate.id;
   const fairActive =
@@ -133,14 +136,16 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               <button
                 key={entry.id}
                 type="button"
-                aria-pressed={entry.id === locationId}
+                aria-pressed={entry.id === location.id}
+                disabled={!canEnterCommerceLocation(player.realm.realmId, entry)}
                 onClick={() => {
+                  if (!canEnterCommerceLocation(player.realm.realmId, entry)) return;
                   setLocationId(entry.id);
                   setNotice('');
                 }}
               >
                 <img src={entry.icon} alt="" />
-                <span>{entry.name}</span>
+                <span>{entry.name}{entry.requiredRealm && <small>{getRealmConfig(entry.requiredRealm).name}开放</small>}</span>
               </button>
             ))}
           </nav>
@@ -266,6 +271,16 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 )}
               </div>
             )}
+            {outer && atGate && (
+              <section className="commerce-preview" aria-label="高级商盟入口">
+                <h3>高级商盟</h3>
+                <p>祈仙阶与祈仙台位于高级商盟，尚未开放。</p>
+                <div className="commerce-gate">
+                  <SealButton disabled>祈仙阶 · 待开放</SealButton>
+                  <SealButton disabled>祈仙台 · 待开放</SealButton>
+                </div>
+              </section>
+            )}
             {outer && location.goods.length > 0 && (
               <Shelf
                 title={location.shelf!}
@@ -363,10 +378,10 @@ function LockIcon() {
     </svg>
   );
 }
-function Portrait({ src, name, label }: { src: string; name: string; label: string }) {
+function Portrait({ src, name, label }: { src?: string; name: string; label: string }) {
   return (
     <>
-      <img src={src} alt="" />
+      {src && <img src={src} alt="" />}
       <div>
         <small>{label}</small>
         <strong>{name}</strong>
@@ -377,7 +392,7 @@ function Portrait({ src, name, label }: { src: string; name: string; label: stri
 function Merchant({ person }: { person: CommerceNpc }) {
   return (
     <header className="commerce-merchant">
-      <img src={person.avatar} alt="" />
+      {person.avatar && <img src={person.avatar} alt="" />}
       <div>
         <h3>
           {person.name} <SealBadge>{person.role}</SealBadge>

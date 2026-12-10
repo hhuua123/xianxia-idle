@@ -367,3 +367,10 @@
     gap: 0.28rem;
   }
 }
+
+.commerce-locations button:disabled { cursor: not-allowed; color: var(--text-secondary); }
+.commerce-locations button small { display: block; font-size: 0.7rem; font-weight: 400; }
+.friends-destinations { margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.friends-destinations li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--border-subtle); }
+.friends-destinations h3 { margin: 0; font-size: 1.1rem; }
+.friends-destinations span { color: var(--text-secondary); font-size: 0.85rem; }

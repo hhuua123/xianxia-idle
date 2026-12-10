@@ -34,14 +34,14 @@ it('渡劫成功与失败都按所选数量消耗破境丹，锁定与不足的�
   p.cultivationV3!.ledger.openingMicro = p.realm.cultivationMicro;
   const action = { kind: 'realmBreakthrough', pillCount: 2 } as const;
   expect(replayAction(p, action, { keyLow: 0, keyHigh: 0 })).toMatchObject({ ok: false, reason: 'pill_missing' });
-  p = addItem(p, 'pojing_pill_2', 3).nextState;
+  p = addItem(p, 'pojing_pill_1', 3).nextState;
   const successes = new Set<boolean>();
   for (let i = 0; i < 200 && successes.size < 2; i++) {
     const seed = { keyLow: i, keyHigh: 1 };
     const result = replayAction(deepFreeze(structuredClone(p)), action, seed);
     expect(result.ok).toBe(true);
-    expect(result.nextState.inventory.find((x) => x.itemId === 'pojing_pill_2')?.quantity).toBe(1);
-    expect(result.detail).toMatchObject({ pillUsedId: 'pojing_pill_2', pillsUsed: 2, pillBonusApplied: 0.2 });
+    expect(result.nextState.inventory.find((x) => x.itemId === 'pojing_pill_1')?.quantity).toBe(1);
+    expect(result.detail).toMatchObject({ pillUsedId: 'pojing_pill_1', pillsUsed: 2, pillBonusApplied: 0.2 });
     successes.add((result.detail as { success: boolean }).success);
   }
   expect(successes).toEqual(new Set([true, false]));

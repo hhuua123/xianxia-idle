@@ -14,7 +14,7 @@ import { AttributeNumber, exactAttribute, formatAttribute } from '../game/Attrib
 import { ScrollModal, SealButton } from '../game';
 import { ManualTierBadge, RealmLabel } from '../game/RealmGrade';
 import { GongfaFormation } from './GongfaFormation';
-import { GongfaRequirements, gongfaNumber } from './GongfaRequirements';
+import { gongfaNumber } from './GongfaRequirements';
 import { GongfaSource } from './GongfaSource';
 
 const tracks = [
@@ -134,7 +134,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const [selectedId, setSelectedId] = useState(focus?.id ?? player.skills.originSkillId);
   const [detailOpen, setDetailOpen] = useState(!!focus);
   const [slot, setSlot] = useState<number | null>(null);
-  const [confirm, setConfirm] = useState<'upgrade' | 'evolve' | null>(null);
+  const [confirm, setConfirm] = useState<'evolve' | null>(null);
   const [notice, setNotice] = useActionNotice('');
   const [saving, setSaving] = useState(false);
   const [orderNotice, setOrderNotice] = useActionNotice('');
@@ -144,6 +144,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const confirmationQuote = useRef<string | null>(null);
   const confirmSucceeded = useRef(false);
   const ordering = useRef(false);
+  const upgrading = useRef(false);
   const action = useGameStore((s) => s.skillAction);
   const { activeSkillIds: active, originSkillId: origin, passiveSkillIds: defense, learned } = player.skills;
   const equippedGroups = [
@@ -339,8 +340,10 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           `${name} +${formatAttribute(upgradedStats![id] - panelStats[id])}`).join(' · ')}</p>}
         {plannedStats && equipDelta && equipDelta.length > 0 && <p className="gongfa-note">装配预览 · {equipDelta.map(({ id, name, percent }) =>
           <span key={id}>{name} <AttributeNumber value={plannedStats[id] - panelStats[id]} signed suffix={percent ? ' 个百分点' : ''} />　</span>)}</p>}
-        {progress && payment && actionRealm && <GongfaRequirements skillId={current?.skill.id ?? focus?.id} player={player} payment={payment}
-          realm={actionRealm} contribution={canEvolve ? canEvolve.contribution : undefined} />}
+        {progress && payment && <p className="gongfa-upgrade-cost">
+          消耗 <strong>{gongfaNumber(payment.qiSpent)}</strong> 灵气
+          {canEvolve && <> · <strong>{gongfaNumber(canEvolve.contribution)}</strong> 贡献</>}
+        </p>}
         <div className="gongfa-actions">
           {progress && gateMet && selected.category === 'origin' && <SealButton onClick={() =>
             perform({ type: 'origin', skillId: origin === selected.id ? null : selected.id })}>
@@ -359,14 +362,28 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
               {active.length >= capacity.attack ? `替换第 ${capacity.attack} 槽` : '装配'}
             </SealButton> : <SealButton onClick={() => setSlot(active.indexOf(selected.id))}>选择该槽功法</SealButton>}
           </>}
-          {progress && payment && <SealButton ref={improveTrigger} variant="gold" disabled={sync.qiActionPending || !actionRealmMet || !payment.affordable || !evolveFunds}
-            onClick={() => {
-              const type = canEvolve ? 'evolve' : 'upgrade';
+          {progress && payment && <SealButton ref={improveTrigger} className="gongfa-upgrade-button" variant="gold" disabled={saving || sync.qiActionPending || !actionRealmMet || !payment.affordable || !evolveFunds}
+            onClick={async () => {
+              if (upgrading.current || saving || sync.qiActionPending) return;
+              if (!canEvolve) {
+                upgrading.current = true;
+                setSaving(true);
+                try {
+                  await perform({type:'upgrade',skillId:selected.id});
+                } catch {
+                  setNotice('升级结果尚未确认，请稍后核对。');
+                } finally {
+                  upgrading.current = false;
+                  setSaving(false);
+                }
+                return;
+              }
+              const type = 'evolve';
               confirmationQuote.current = qiActionQuote(player, {kind:'skill',command:{type,skillId:selected.id}});
               setNotice('');
               confirmSucceeded.current = false;
               setConfirm(type);
-            }}>{canEvolve ? '进阶至紫阶' : '消耗灵气升层'}</SealButton>}
+            }}>{canEvolve ? '进阶至紫阶' : '升级'}</SealButton>}
         </div>
         {sync.qiActionPending && player.qiEconomyRulesVersion
           ? <p className="gongfa-note" role="status">{sync.qiActionPending ? '操作待回执 · ' + sync.message : sync.qiActionNotice}

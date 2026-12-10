@@ -6,7 +6,7 @@ import {
   queryPetOffer, unitsToMicros, type PetCommand, type PlayerState,
 } from '@xianxia/shared';
 import {
-  isDefiniteRejection, materialSources, petPortrait, petReason, petWalletSnapshot, speciesAssist, walletChanges,
+  unlockedPetForms, isDefiniteRejection, materialSources, petPortrait, petReason, petWalletSnapshot, speciesAssist, walletChanges,
 } from '../lib/petPresentation';
 import { petGuidance } from '../components/pet/PetGrowth';
 
@@ -123,4 +123,14 @@ describe('道途指引', () => {
     expect(after.form.formName).toBe('逐风灵狼');
     expect(petPortrait(after.pet.speciesId, after.pet.bloodStage).key).toBe('pet_wolf_02');
   });
+});
+
+it('图鉴只开放已收录且主人境界足够的形态，保留原始历史记录', () => {
+  const codex = ['wolf:1', 'wolf:2', 'wolf:3', 'wolf:4'];
+  expect(unlockedPetForms(codex, 'mortal')).toEqual([]);
+  expect(unlockedPetForms(codex, 'qi')).toEqual(['wolf:1']);
+  expect(unlockedPetForms(codex, 'foundation')).toEqual(['wolf:1', 'wolf:2']);
+  expect(unlockedPetForms(codex, 'yuanying')).toEqual(codex);
+  expect(unlockedPetForms([], 'yuanying')).toEqual([]);
+  expect(codex).toHaveLength(4);
 });

@@ -90,7 +90,7 @@ describe('炼器制作与晋级',()=>{
   for(const recipe of g.FORGING.recipes.filter(r=>r.rank===1)){
     const intent:g.ForgingIntent={type:'craft',recipeId:recipe.id};const command={intent,actionId:g.getForging(p).actionId+1,quote:g.forgingQuote(p,intent)};
     const before=structuredClone(p),r=g.executeForging(p,command,seed);expect(r.ok).toBe(true);expect(p).toEqual(before);
-    expect(g.executeForging(r.nextState,command,seed).nextState).toEqual(r.nextState);p=r.nextState;
+    expect(g.executeForging(r.nextState,command,seed).nextState).toEqual(r.nextState);p=g.advanceForgingTime(r.nextState,5000);
   }
   expect(g.forgingPromotion(p).ready).toBe(true);p=forge(p,{type:'promote'}).nextState;expect(g.getForging(p).rank).toBe(2);
   expect(g.validPlayerSaveState(g.prepareCloudPlayerSave(p).state)).toBe(true);

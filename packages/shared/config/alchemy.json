@@ -1,6 +1,7 @@
 {
   "version": 1,
   "giftThreshold": 5000,
+  "batchDurationMs": 900000,
   "promotionCounts": [
     0,
     60,

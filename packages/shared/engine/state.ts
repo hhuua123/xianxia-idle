@@ -308,7 +308,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     },
     ...(state.pets ? {pets: copyPetCollection(state.pets)} : {}),
     ...(state.dailySupplies ? {dailySupplies: {...state.dailySupplies, counts: {...state.dailySupplies.counts}}} : {}),
-    ...(state.forging ? {forging: {...state.forging,manualRanks:[...state.forging.manualRanks],crafted:Object.fromEntries(Object.entries(state.forging.crafted).map(([k,v])=>[k,[...v]])),lastReceipt:state.forging.lastReceipt?{...state.forging.lastReceipt}:null}} : {}),
+    ...(state.forging ? {forging: {...state.forging,...(state.forging.job?{job:{...state.forging.job,rolls:{...state.forging.job.rolls}}}:{}),manualRanks:[...state.forging.manualRanks],crafted:Object.fromEntries(Object.entries(state.forging.crafted).map(([k,v])=>[k,[...v]])),lastReceipt:state.forging.lastReceipt?{...state.forging.lastReceipt}:null}} : {}),
     ...(state.alchemy ? {alchemy: JSON.parse(JSON.stringify(state.alchemy))} : {}),
     daoCodex: [...state.daoCodex],
     ...(state.gongfaMigration ? { gongfaMigration: {

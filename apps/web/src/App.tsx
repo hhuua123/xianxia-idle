@@ -34,8 +34,13 @@ function CurrentPage() {
     case 'friends':
       return (
         <ScrollCard variant="jade">
-          <h2>仙途道友</h2>
-          <p className="sect-intro">道阻且长，知己待逢。道友系统待开启。</p>
+          <h2>道友</h2>
+          <p className="sect-intro">仙途同行，静候相逢。</p>
+          <ul className="friends-destinations" aria-label="道友分类">
+            <li><h3>傀儡机甲</h3><span>待开发</span></li>
+            <li><h3>修真道徒</h3><span>道徒玩法 · 待开放</span></li>
+            <li><h3>宇内道友</h3><span>待开发</span></li>
+          </ul>
         </ScrollCard>
       );
     default:
@@ -102,7 +107,7 @@ export default function App() {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat && !e.isComposing &&
           !document.querySelector('dialog[open]'))
-        forbiddenOpen && tab==='sect' ? useTrialJourney.setState({forbiddenOpen:false}) : forgingOpen && tab==='sect' ? useForgingJourney.setState({open:false}) : alchemyJourney.open && tab==='sect' ? useAlchemyJourney.setState({open:false}) : canReturnAlchemy ? returnAlchemy() : canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : canReturnToGongfa ? returnToGongfa() : setTab('cultivate');
+        forbiddenOpen && tab==='sect' ? useTrialJourney.setState({forbiddenOpen:false}) : forgingOpen && tab==='sect' ? useForgingJourney.setState({open:false}) : alchemyJourney.open && tab==='sect' ? useAlchemyJourney.setState({open:false}) : canReturnAlchemy ? returnAlchemy() : canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : canReturnToGongfa ? returnToGongfa() : setTab(tab === 'bestiary' ? 'inventory' : 'cultivate');
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -120,7 +125,7 @@ export default function App() {
       ) : (
         <section
           className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? (forbiddenOpen ? ' trial-shell' : alchemyJourney.open || forgingOpen ? ' alchemy-shell' : ' sect-shell') : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : tab === 'beasts' ? ' pet-shell' : tab === 'bestiary' ? ' bestiary-shell' : ''}`}
-          aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? '修行'}子页`}
+          aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? (tab === 'bestiary' ? '图鉴' : '修行')}子页`}
           data-inventory-shell={inventoryOpen || undefined}
         >
           {tab === 'skills' ? (

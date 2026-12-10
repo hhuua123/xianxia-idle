@@ -207,7 +207,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 5 年寿元，每境界限 3 次。",
+      "description": "用于延长凡人阶段的寿元。",
       "realmGrade": 0
     },
     {
@@ -219,7 +219,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 10 年寿元，每境界限 3 次。",
+      "description": "用于延长锻体阶段的寿元。",
       "realmGrade": 0
     },
     {
@@ -231,7 +231,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 12 年寿元，每境界限 3 次。",
+      "description": "用于延长练气阶段的寿元。",
       "realmGrade": 1
     },
     {
@@ -243,7 +243,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 30 年寿元，每境界限 3 次。",
+      "description": "用于延长筑基阶段的寿元。",
       "realmGrade": 2
     },
     {
@@ -255,7 +255,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 60 年寿元，每境界限 3 次。",
+      "description": "用于延长金丹阶段的寿元。",
       "realmGrade": 3
     },
     {
@@ -267,7 +267,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "同境界服用增加 100 年寿元，每境界限 3 次。",
+      "description": "用于延长元婴阶段的寿元。",
       "realmGrade": 4
     },
     {
@@ -279,7 +279,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "服用后解除重伤，恢复修炼气机。",
+      "description": "用于疗愈重伤，恢复修炼。",
       "realmGrade": 0
     },
     {
@@ -323,7 +323,7 @@
       "name": "一品灵草",
       "category": "material",
       "quality": "common",
-      "sellPrice": 3,
+      "sellPrice": 30,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/lingcao_1.png",
@@ -335,7 +335,7 @@
       "name": "一品精魄",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 15,
+      "sellPrice": 150,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/jingpo_1.png",
@@ -347,7 +347,7 @@
       "name": "一品妖骨",
       "category": "material",
       "quality": "common",
-      "sellPrice": 3,
+      "sellPrice": 30,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaogu_1.png",
@@ -359,7 +359,7 @@
       "name": "一品妖丹",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 15,
+      "sellPrice": 150,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaodan_1.png",
@@ -371,7 +371,7 @@
       "name": "一品妖兽肉",
       "category": "material",
       "quality": "common",
-      "sellPrice": 1,
+      "sellPrice": 10,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaorou_1.png",
@@ -383,7 +383,7 @@
       "name": "二品灵草",
       "category": "material",
       "quality": "common",
-      "sellPrice": 6,
+      "sellPrice": 60,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/lingcao_2.png",
@@ -395,7 +395,7 @@
       "name": "二品精魄",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/jingpo_2.png",
@@ -407,7 +407,7 @@
       "name": "二品妖骨",
       "category": "material",
       "quality": "common",
-      "sellPrice": 6,
+      "sellPrice": 60,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaogu_2.png",
@@ -419,7 +419,7 @@
       "name": "二品妖丹",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaodan_2.png",
@@ -431,7 +431,7 @@
       "name": "二品妖兽肉",
       "category": "material",
       "quality": "common",
-      "sellPrice": 2,
+      "sellPrice": 20,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaorou_2.png",
@@ -443,7 +443,7 @@
       "name": "三品灵草",
       "category": "material",
       "quality": "common",
-      "sellPrice": 9,
+      "sellPrice": 90,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/lingcao_3.png",
@@ -455,7 +455,7 @@
       "name": "三品精魄",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 45,
+      "sellPrice": 450,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/jingpo_3.png",
@@ -467,7 +467,7 @@
       "name": "三品妖骨",
       "category": "material",
       "quality": "common",
-      "sellPrice": 9,
+      "sellPrice": 90,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaogu_3.png",
@@ -479,7 +479,7 @@
       "name": "三品妖丹",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 45,
+      "sellPrice": 450,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaodan_3.png",
@@ -491,7 +491,7 @@
       "name": "三品妖兽肉",
       "category": "material",
       "quality": "common",
-      "sellPrice": 3,
+      "sellPrice": 30,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaorou_3.png",
@@ -503,7 +503,7 @@
       "name": "四品灵草",
       "category": "material",
       "quality": "common",
-      "sellPrice": 12,
+      "sellPrice": 120,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/lingcao_4.png",
@@ -515,7 +515,7 @@
       "name": "四品精魄",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/jingpo_4.png",
@@ -527,7 +527,7 @@
       "name": "四品妖骨",
       "category": "material",
       "quality": "common",
-      "sellPrice": 12,
+      "sellPrice": 120,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaogu_4.png",
@@ -539,7 +539,7 @@
       "name": "四品妖丹",
       "category": "material",
       "quality": "uncommon",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaodan_4.png",
@@ -551,7 +551,7 @@
       "name": "四品妖兽肉",
       "category": "material",
       "quality": "common",
-      "sellPrice": 4,
+      "sellPrice": 40,
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/yaorou_4.png",
@@ -560,14 +560,14 @@
     },
     {
       "id": "pojing_pill_1",
-      "name": "一品破境丹",
+      "name": "练气破境丹",
       "category": "pill",
       "quality": "rare",
       "sellPrice": 0,
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_1.png",
-      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
+      "description": "用于提高练气期突破的成功率。",
       "realmGrade": 1
     },
     {
@@ -579,7 +579,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_2.png",
-      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
+      "description": "用于提高筑基期突破的成功率。",
       "realmGrade": 2
     },
     {
@@ -591,7 +591,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_3.png",
-      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
+      "description": "用于提高金丹期突破的成功率。",
       "realmGrade": 3
     },
     {
@@ -603,7 +603,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/pojing_pill_4.png",
-      "description": "渡劫时每颗提高成功率10个百分点，最高100%。须使用本次渡劫指定品阶的破境丹，单次可用数量以渡劫界面为准。",
+      "description": "用于提高元婴期突破的成功率。",
       "realmGrade": 4
     },
     {
@@ -611,7 +611,7 @@
       "name": "青竹剑",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 20,
+      "sellPrice": 200,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_1_weapon.png",
@@ -623,7 +623,7 @@
       "name": "青竹甲",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 20,
+      "sellPrice": 200,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_1_armor.png",
@@ -635,7 +635,7 @@
       "name": "青竹冠",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 20,
+      "sellPrice": 200,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_1_helm.png",
@@ -647,7 +647,7 @@
       "name": "青竹戒",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 20,
+      "sellPrice": 200,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_1_ring.png",
@@ -659,7 +659,7 @@
       "name": "青竹靴",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 20,
+      "sellPrice": 200,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_1_boots.png",
@@ -671,7 +671,7 @@
       "name": "青竹佩",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 20,
+      "sellPrice": 200,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_1_necklace.png",
@@ -683,7 +683,7 @@
       "name": "赤铜剑",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 40,
+      "sellPrice": 400,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_2_weapon.png",
@@ -695,7 +695,7 @@
       "name": "赤铜甲",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 40,
+      "sellPrice": 400,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_2_armor.png",
@@ -707,7 +707,7 @@
       "name": "赤铜冠",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 40,
+      "sellPrice": 400,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_2_helm.png",
@@ -719,7 +719,7 @@
       "name": "赤铜戒",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 40,
+      "sellPrice": 400,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_2_ring.png",
@@ -731,7 +731,7 @@
       "name": "赤铜靴",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 40,
+      "sellPrice": 400,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_2_boots.png",
@@ -743,7 +743,7 @@
       "name": "赤铜佩",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 40,
+      "sellPrice": 400,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_2_necklace.png",
@@ -755,7 +755,7 @@
       "name": "玄金剑",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_3_weapon.png",
@@ -767,7 +767,7 @@
       "name": "玄金甲",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_3_armor.png",
@@ -779,7 +779,7 @@
       "name": "玄金冠",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_3_helm.png",
@@ -791,7 +791,7 @@
       "name": "玄金戒",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_3_ring.png",
@@ -803,7 +803,7 @@
       "name": "玄金靴",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_3_boots.png",
@@ -815,7 +815,7 @@
       "name": "玄金佩",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 60,
+      "sellPrice": 600,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_3_necklace.png",
@@ -827,7 +827,7 @@
       "name": "星陨剑",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 80,
+      "sellPrice": 800,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_4_weapon.png",
@@ -839,7 +839,7 @@
       "name": "星陨甲",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 80,
+      "sellPrice": 800,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_4_armor.png",
@@ -851,7 +851,7 @@
       "name": "星陨冠",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 80,
+      "sellPrice": 800,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_4_helm.png",
@@ -863,7 +863,7 @@
       "name": "星陨戒",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 80,
+      "sellPrice": 800,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_4_ring.png",
@@ -875,7 +875,7 @@
       "name": "星陨靴",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 80,
+      "sellPrice": 800,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_4_boots.png",
@@ -887,7 +887,7 @@
       "name": "星陨佩",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 80,
+      "sellPrice": 800,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/starter_4_necklace.png",
@@ -1299,7 +1299,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "凡阶延寿丹的丹纹极品，效果提升30%。",
+      "description": "用于延长凡人阶段的寿元。",
       "realmGrade": 0
     },
     {
@@ -1311,7 +1311,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "锻体阶延寿丹的丹纹极品，效果提升30%。",
+      "description": "用于延长锻体阶段的寿元。",
       "realmGrade": 0
     },
     {
@@ -1323,7 +1323,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "练气阶延寿丹的丹纹极品，效果提升30%。",
+      "description": "用于延长练气阶段的寿元。",
       "realmGrade": 1
     },
     {
@@ -1335,7 +1335,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "筑基阶延寿丹的丹纹极品，效果提升30%。",
+      "description": "用于延长筑基阶段的寿元。",
       "realmGrade": 2
     },
     {
@@ -1347,7 +1347,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "金丹阶延寿丹的丹纹极品，效果提升30%。",
+      "description": "用于延长金丹阶段的寿元。",
       "realmGrade": 3
     },
     {
@@ -1359,7 +1359,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "元婴阶延寿丹的丹纹极品，效果提升30%。",
+      "description": "用于延长元婴阶段的寿元。",
       "realmGrade": 4
     },
     {
@@ -1371,7 +1371,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "回春疗伤丹的丹纹极品，效果提升30%。",
+      "description": "用于疗愈重伤，恢复修炼。",
       "realmGrade": 0
     },
     {
@@ -1383,7 +1383,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "服用后获得修为，满修为时不消耗。",
+      "description": "用于增长修为。",
       "realmGrade": 1
     },
     {
@@ -1395,7 +1395,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/item_pill.png",
-      "description": "澄心悟道丹的丹纹极品，效果提升30%。",
+      "description": "用于增长修为。",
       "realmGrade": 1
     },
     {
@@ -1768,7 +1768,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-marrow.png",
-      "description": "每次随机洗练消耗1颗，全部未锁定成长资质独立随机；每100次固定保底一条金资质。"
+      "description": "用于洗练灵兽的成长资质。"
     },
     {
       "id": "pet_orb",
@@ -1871,7 +1871,7 @@
       "name": "白羽剑",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 25,
+      "sellPrice": 250,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_2_weapon.png",
@@ -1883,7 +1883,7 @@
       "name": "白羽甲",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 25,
+      "sellPrice": 250,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_2_armor.png",
@@ -1895,7 +1895,7 @@
       "name": "白羽冠",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 25,
+      "sellPrice": 250,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_2_helm.png",
@@ -1907,7 +1907,7 @@
       "name": "白羽戒",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 25,
+      "sellPrice": 250,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_2_ring.png",
@@ -1919,7 +1919,7 @@
       "name": "白羽靴",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 25,
+      "sellPrice": 250,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_2_boots.png",
@@ -1931,7 +1931,7 @@
       "name": "白羽佩",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 25,
+      "sellPrice": 250,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_2_necklace.png",
@@ -1943,7 +1943,7 @@
       "name": "寒潭剑",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_3_weapon.png",
@@ -1955,7 +1955,7 @@
       "name": "寒潭甲",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_3_armor.png",
@@ -1967,7 +1967,7 @@
       "name": "寒潭冠",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_3_helm.png",
@@ -1979,7 +1979,7 @@
       "name": "寒潭戒",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_3_ring.png",
@@ -1991,7 +1991,7 @@
       "name": "寒潭靴",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_3_boots.png",
@@ -2003,7 +2003,7 @@
       "name": "寒潭佩",
       "category": "equipment",
       "quality": "common",
-      "sellPrice": 30,
+      "sellPrice": 300,
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/qi_stage_3_necklace.png",
@@ -2019,7 +2019,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "突破至筑基的大境界渡劫中使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
+      "description": "用于练气或筑基期突破大境界时削弱心魔。",
       "realmGrade": 2
     },
     {
@@ -2031,7 +2031,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_health.png",
-      "description": "每颗永久提升生命3点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供筑基及以上境界的修士服用，永久提升生命。",
       "realmGrade": 2
     },
     {
@@ -2043,7 +2043,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_attack.png",
-      "description": "每颗永久提升攻击0.36点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供筑基及以上境界的修士服用，永久提升攻击。",
       "realmGrade": 2
     },
     {
@@ -2055,7 +2055,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_spirit.png",
-      "description": "每颗永久提升神识0.4点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供筑基及以上境界的修士服用，永久提升神识。",
       "realmGrade": 2
     },
     {
@@ -2067,7 +2067,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_physicalresist.png",
-      "description": "每颗永久提升物抗0.06点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供筑基及以上境界的修士服用，永久提升物抗。",
       "realmGrade": 2
     },
     {
@@ -2079,7 +2079,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_magicresist.png",
-      "description": "每颗永久提升仙抗0.06点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供筑基及以上境界的修士服用，永久提升仙抗。",
       "realmGrade": 2
     },
     {
@@ -2091,7 +2091,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_speed.png",
-      "description": "每颗永久提升速度0.12点。筑基及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供筑基及以上境界的修士服用，永久提升速度。",
       "realmGrade": 2
     },
     {
@@ -2103,7 +2103,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "突破至金丹的大境界渡劫中使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
+      "description": "用于金丹期突破大境界时削弱心魔。",
       "realmGrade": 3
     },
     {
@@ -2115,7 +2115,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_health.png",
-      "description": "每颗永久提升生命9点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供金丹及以上境界的修士服用，永久提升生命。",
       "realmGrade": 3
     },
     {
@@ -2127,7 +2127,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_attack.png",
-      "description": "每颗永久提升攻击1.08点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供金丹及以上境界的修士服用，永久提升攻击。",
       "realmGrade": 3
     },
     {
@@ -2139,7 +2139,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_spirit.png",
-      "description": "每颗永久提升神识0.5点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供金丹及以上境界的修士服用，永久提升神识。",
       "realmGrade": 3
     },
     {
@@ -2151,7 +2151,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_physicalresist.png",
-      "description": "每颗永久提升物抗0.07点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供金丹及以上境界的修士服用，永久提升物抗。",
       "realmGrade": 3
     },
     {
@@ -2163,7 +2163,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_magicresist.png",
-      "description": "每颗永久提升仙抗0.07点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供金丹及以上境界的修士服用，永久提升仙抗。",
       "realmGrade": 3
     },
     {
@@ -2175,7 +2175,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_speed.png",
-      "description": "每颗永久提升速度0.14点。金丹及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供金丹及以上境界的修士服用，永久提升速度。",
       "realmGrade": 3
     },
     {
@@ -2187,7 +2187,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "突破至元婴的大境界渡劫中使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
+      "description": "用于元婴期突破大境界时削弱心魔。",
       "realmGrade": 4
     },
     {
@@ -2199,7 +2199,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_health.png",
-      "description": "每颗永久提升生命45点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供元婴及以上境界的修士服用，永久提升生命。",
       "realmGrade": 4
     },
     {
@@ -2211,7 +2211,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_attack.png",
-      "description": "每颗永久提升攻击5.4点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供元婴及以上境界的修士服用，永久提升攻击。",
       "realmGrade": 4
     },
     {
@@ -2223,7 +2223,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_spirit.png",
-      "description": "每颗永久提升神识0.65点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供元婴及以上境界的修士服用，永久提升神识。",
       "realmGrade": 4
     },
     {
@@ -2235,7 +2235,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_physicalresist.png",
-      "description": "每颗永久提升物抗0.08点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供元婴及以上境界的修士服用，永久提升物抗。",
       "realmGrade": 4
     },
     {
@@ -2247,7 +2247,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_magicresist.png",
-      "description": "每颗永久提升仙抗0.08点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供元婴及以上境界的修士服用，永久提升仙抗。",
       "realmGrade": 4
     },
     {
@@ -2259,7 +2259,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_speed.png",
-      "description": "每颗永久提升速度0.17点。元婴及以上境界可在纳戒服用，同名丹药累计最多服用20颗。",
+      "description": "供元婴及以上境界的修士服用，永久提升速度。",
       "realmGrade": 4
     },
     {
@@ -2272,7 +2272,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-foundation.png",
-      "description": "灵兽突破至对应境界或其中的下一分期时消耗10颗；不渡劫，不重置资质。"
+      "description": "灵兽筑基期突破时所需丹药。"
     },
     {
       "id": "alchemy_jindan_pet",
@@ -2284,7 +2284,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-jindan.png",
-      "description": "灵兽突破至对应境界或其中的下一分期时消耗10颗；不渡劫，不重置资质。"
+      "description": "灵兽金丹期突破时所需丹药。"
     },
     {
       "id": "alchemy_yuanying_pet",
@@ -2296,7 +2296,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-yuanying.png",
-      "description": "灵兽突破至对应境界或其中的下一分期时消耗10颗；不渡劫，不重置资质。"
+      "description": "灵兽元婴期突破时所需丹药。"
     },
     {
       "id": "retreat_1h",
@@ -2608,7 +2608,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-potential.png",
-      "description": "用于灵兽潜能强化。"
+      "description": "用于强化灵兽已激活的潜能。"
     },
     {
       "id": "pet_protect_king",
@@ -2620,7 +2620,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-protect-king.png",
-      "description": "用于灵兽培养。保护丹在颜色进阶时保留指定的已有金资质，不能生成新金资质。"
+      "description": "用于灵兽品阶提升时保留王级资质。"
     },
     {
       "id": "pet_protect_emperor",
@@ -2632,7 +2632,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-protect-emperor.png",
-      "description": "用于灵兽培养。保护丹在颜色进阶时保留指定的已有金资质，不能生成新金资质。"
+      "description": "用于灵兽品阶提升时保留皇级资质。"
     },
     {
       "id": "pet_protect_imperial",
@@ -2644,7 +2644,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-protect-imperial.png",
-      "description": "用于灵兽培养。保护丹在颜色进阶时保留指定的已有金资质，不能生成新金资质。"
+      "description": "用于灵兽品阶提升时保留帝级资质。"
     },
     {
       "id": "alchemy_qi_pet",
@@ -2656,7 +2656,7 @@
       "stackable": true,
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-qi.png",
-      "description": "灵兽突破练气分期时消耗10颗。"
+      "description": "灵兽炼气期突破时所需丹药。"
     }
   ]
 }

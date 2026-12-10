@@ -45,6 +45,7 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
       <nav className="ns-tabs" aria-label="内视分页">
         {([['person','人物'],['codex','道藏']] as const).map(([id,name])=>
           <button key={id} type="button" aria-pressed={section===id} onClick={()=>selectSection(id)}>{name}</button>)}
+        <button type="button" onClick={()=>navigate('bestiary')}>图鉴</button>
       </nav>
       <span className="ns-game-name">川国修仙录</span>
     </header>

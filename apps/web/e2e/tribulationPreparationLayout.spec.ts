@@ -6,7 +6,7 @@ for(const [width,height] of [[375,600],[375,667],[1280,720],[1440,900]])for(cons
  test(`渡劫准备单屏 ${width}x${height} ${dark?'dark':'light'} ${supplied?'有丹':'无丹'}`,async({page})=>{
   const now=Date.now();let p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
   p.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'0'};p.lifespan.base=130;p.qiV2!.rootTested=true;
-  if(supplied){p=g.addItem(p,'pojing_pill_2',10).nextState;p=g.addItem(p,'alchemy_foundation_demon',10).nextState;}
+  if(supplied){p=g.addItem(p,'pojing_pill_1',10).nextState;p=g.addItem(p,'alchemy_foundation_demon',10).nextState;}
   const plan=g.getTribulationPlan(p)!;p.realm.cultivationMicro=(BigInt(plan.costMicro)*2n).toString();p.cultivationV3!.ledger.openingMicro=p.realm.cultivationMicro;
   await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:9,revision:1,player,devNonce:1,pendingMs:0,savedAtMs:Date.now()})),p);
   await page.setViewportSize({width,height});await page.goto('/');if(dark)await toggleTheme(page);

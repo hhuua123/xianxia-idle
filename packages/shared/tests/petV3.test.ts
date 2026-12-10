@@ -51,9 +51,9 @@ describe('approved pet V3 numerical rules',()=>{
   expect(()=>evolvePetV3({...golden(11),node:59,blood:10},1,'king',['attack','attack','attack','attack','attack'])).toThrow();
   expect(()=>evolvePetV3({...base(),node:59,blood:10},1,'king',COMBAT_STAT_IDS.slice(0,5))).toThrow();
  });
- it('major realm costs 10 target pills and retains multipliers',()=>{
+ it('major realm costs 10 source-realm pills and retains multipliers',()=>{
   const p={...golden(8),node:29};const result=trainPetV3(p,1,30);
-  expect(result.qi).toBe(487);expect(result.pill).toBe('alchemy_foundation_pet');expect(result.pillCount).toBe(10);expect(result.next.multipliers).toEqual(p.multipliers);
+  expect(result.qi).toBe(487);expect(result.pill).toBe('alchemy_qi_pet');expect(result.pillCount).toBe(10);expect(result.next.multipliers).toEqual(p.multipliers);
  });
  it('charges period pills and blocks exact owner/grade ceilings',()=>{
   const p={...base(),node:9};expect(trainPetV3(p,1,10)).toMatchObject({qi:170,pill:'alchemy_qi_pet',pillCount:10});

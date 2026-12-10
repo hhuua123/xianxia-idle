@@ -1,5 +1,5 @@
 import {isDailyProgressionAction} from '@xianxia/shared';
-import { ALCHEMY, FORGING, validForging } from '@xianxia/shared';
+import { ALCHEMY, FORGING, validForging, validAlchemy } from '@xianxia/shared';
 import { matchPetReceipt, type PetActionOutcome, type UnconfirmedPetAction } from './petActions';
 import type { PetAction } from '@xianxia/shared';
 import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
@@ -948,14 +948,23 @@ export class SyncClient {
           const command=alchemyAction.command;
           const receipt=data.state.alchemy?.lastReceipt;
           const actual=data.actionResults[alchemyIndex] as typeof receipt;
-          if(!receipt || !actual || actual.kind!=='alchemy' || actual.actionId!==command.actionId || actual.quote!==command.quote ||
+          if(!validAlchemy(data.state) || !receipt || !actual || actual.kind!=='alchemy' || actual.actionId!==command.actionId || actual.quote!==command.quote ||
              actual.command!==command.intent.type || receipt.actionId!==command.actionId || JSON.stringify(receipt)!==JSON.stringify(actual) ||
              (command.intent.type==='buyManual' && (actual.quantity!==1 || actual.batches!==0 || actual.itemId!==null || !data.state.alchemy?.learnedRecipes?.includes(command.intent.recipeId))) ||
              (command.intent.type==='buyPill' && (actual.quantity!==command.intent.quantity || actual.batches!==0 || actual.itemId!==command.intent.itemId)) ||
              data.qiActionCommit?.requestId!==qiRequestId || data.qiActionCommit?.version!==baseVersion+1 ||
              !Number.isSafeInteger(actual.quantity) || actual.quantity<0 || !Number.isSafeInteger(actual.batches) || actual.batches<0 ||
-             (command.intent.type==='craft' && (actual.itemId!==ALCHEMY.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))?.itemId || actual.batches<1 || actual.batches>command.intent.batches || actual.quantity<actual.batches*8 || actual.quantity>actual.batches*12)))
+             (command.intent.type==='craft' && (actual.itemId!==ALCHEMY.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))?.itemId || actual.batches<1 || actual.batches>command.intent.batches || (actual.quantity!==0 && (actual.quantity<actual.batches*8 || actual.quantity>actual.batches*12)) || (actual.quantity===0 && data.state.alchemy?.job!=null && (data.state.alchemy.job.recipeId!==command.intent.recipeId || data.state.alchemy.job.quantities.length!==actual.batches)))))
             throw new Error('丹堂回执未确认，已保留原请求，请原地核对');
+          if(command.intent.type==='craft' && actual.quantity===0) {
+            const recipe=ALCHEMY.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))!;
+            const job=data.state.alchemy?.job;
+            const craftedBefore=session.state?.alchemy?.crafted[String(recipe.rank)]??0;
+            const craftedAfter=data.state.alchemy?.crafted[String(recipe.rank)]??0;
+            const minimum=job?job.quantities.slice(0,job.delivered).reduce((sum,q)=>sum+q,0):actual.batches*8;
+            if((!previouslySentAlchemy && (!job || job.elapsedMs!==0 || job.delivered!==0)) || craftedAfter-craftedBefore<minimum)
+              throw new Error('炼丹进度未确认，已保留原请求，请原地核对');
+          }
         }
         if(r.ok && alchemyAction?.kind==='growth' && alchemyAction.command.type==='forging') {
           const command=alchemyAction.command,receipt=data.state.forging?.lastReceipt;
@@ -966,6 +975,11 @@ export class SyncClient {
             data.qiActionCommit?.requestId!==qiRequestId||data.qiActionCommit?.version!==baseVersion+1||
             command.intent.type==='buyManual'&&!data.state.forging?.manualRanks.includes(command.intent.rank))
             throw new Error('炼器回执未确认，已保留原请求，请原地核对');
+          if(command.intent.type==='craft'&&actual.timed) {
+            const job=data.state.forging?.job;
+            if(job?(job.recipeId!==command.intent.recipeId||job.instanceId!==actual.instanceId||(!previouslySentAlchemy&&job.remainingMs!==FORGING.durationMs)):(!previouslySentAlchemy||data.state.forging?.completedInstanceId!==actual.instanceId))
+              throw new Error('炼器进度未确认，已保留原请求，请原地核对');
+          }
         }
         const qiCommit = data.qiActionCommit;
         const correlatedCommit = qiCommit && (prefixSync

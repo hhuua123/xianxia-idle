@@ -432,7 +432,7 @@ export function validateRealmsFile(raw: unknown): RealmsFileShape {
 
 /**
  * 校验 pills.json：字段范围、ID 唯一、境界引用合法、延寿丹全境界覆盖、
- * 破境丹目标必须存在「带渡劫的前驱境界」。非法配置抛错。
+ * 破境丹按使用者突破前的当前境界对应。非法配置抛错。
  */
 export function validatePillsFile(raw: unknown, realms: RealmsFileShape): PillsFileShape {
   const fail = makeFail('pills.json');

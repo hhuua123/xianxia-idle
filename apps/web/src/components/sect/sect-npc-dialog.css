@@ -22,7 +22,7 @@
 .sect-conversation-gift-list button { display: flex; justify-content: space-between; gap: 8px; padding: 10px; min-height: 44px; border: 1px solid #b5893850; text-align: left; font-size: 13px; }
 .sect-conversation-gift-list button[aria-pressed=true] { border-color: #2e7d6b; background: #2e7d6b14; }
 .sect-conversation-offer { border-top: 1px solid #b5893840; padding-top: 16px; }
-.sect-conversation-quantity { display: flex; gap: 16px; align-items: center; margin: 12px 0; }
+.sect-conversation-quantity { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
 .sect-conversation-quantity button { width: 44px; height: 44px; color: #fff; background: #2e7d6b; }
 .sect-conversation button:disabled { opacity: .45; }
 .sect-conversation button:focus-visible { outline: 2px solid #2e7d6b; outline-offset: 3px; }
@@ -44,3 +44,37 @@
 .sect-conversation .scroll-modal-close { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 26px; color: inherit; border-radius: 50%; }
 .sect-conversation .scroll-modal-close:hover { background: #2e7d6b14; }
 .sect-conversation .scroll-modal-title::after { display: none; }
+
+.sect-conversation-quantity .sect-conversation-fill { width: auto; padding: 0 12px; }
+.sect-conversation-quantity button:disabled { background: #777; opacity: .5; cursor: not-allowed; }
+
+/* Gift selection keeps the summary visible; only the inventory list scrolls. */
+.sect-conversation-gift-view .scroll-modal-page { display: flex; flex-direction: column; max-height: calc(100dvh - 96px); padding: 18px 24px; overflow: hidden; }
+.sect-conversation-gift-view .scroll-modal-title { margin-bottom: 10px; flex-shrink: 0; }
+.sect-conversation-gift-view .sect-conversation-person { gap: 14px; padding-bottom: 12px; flex-shrink: 0; }
+.sect-conversation-gift-view .sect-conversation-portrait { flex-basis: 64px; }
+.sect-conversation-gift-view .sect-conversation-person h3 { font-size: 24px; margin: 0; }
+.sect-conversation-gift-view .sect-conversation-person p { margin: 0; font-size: 12px; }
+.sect-conversation-gift-view .sect-conversation-body { padding: 12px 0 0; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.sect-conversation-gift-view .sect-conversation-gifts { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+.sect-gift-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; }
+.sect-gift-heading h4 { margin: 0; }
+.sect-gift-heading > span { font-size: 12px; color: var(--text-secondary); }
+.sect-conversation-gift-view .sect-conversation-gift-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; min-height: 44px; margin: 10px 0; overflow-y: auto; }
+.sect-gift-row { border: 1px solid #b5893850; padding: 0 8px; flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; }
+.sect-gift-row[data-selected=true] { border-color: var(--accent-jade); background: #2e7d6b0b; }
+.sect-gift-row label { display: flex; align-items: center; gap: 8px; min-height: 44px; flex: 1; cursor: pointer; font-size: 14px; }
+.sect-gift-row label > input { width: 18px; height: 18px; accent-color: var(--accent-jade); flex-shrink: 0; }
+.sect-gift-row small { margin-left: auto; white-space: nowrap; color: var(--text-secondary); }
+.sect-gift-row .sect-conversation-quantity { gap: 4px; margin: 0; flex-wrap: nowrap; }
+.sect-gift-row .sect-conversation-quantity button { justify-content: center; align-items: center; padding: 0; width: 44px; border: 0; background: transparent; color: var(--accent-jade); }
+.sect-gift-row .sect-conversation-quantity input { width: 60px; height: 36px; border: 1px solid #b5893850; background: transparent; color: inherit; text-align: center; font: inherit; }
+.sect-conversation-gift-view .sect-conversation-offer { flex-shrink: 0; padding-top: 8px; }
+.sect-conversation-gift-view .sect-conversation-offer p { display: flex; justify-content: space-between; margin: 0 0 8px; }
+.sect-conversation-gift-view .sect-conversation-offer > button { width: 100%; min-height: 44px; }
+.sect-conversation-gift-view input:focus-visible { outline: 2px solid var(--accent-jade); outline-offset: 2px; }
+@media (max-width: 600px) {
+ .sect-conversation-gift-view .scroll-modal-page { padding: 16px; }
+ .sect-gift-row label { flex-basis: 100%; }
+ .sect-gift-row .sect-conversation-quantity { margin-left: auto; }
+}

@@ -731,3 +731,21 @@
     width: 100%;
   }
 }
+
+/* The desk frame belongs to the residence, never to the selected task. */
+.sect-manor-npc { min-height:44px; padding-bottom:10px; }
+.sect-manor-npc p { display:none; }
+.sect-manor-npc img { width:38px; height:38px; flex:none; }
+.sect-manor-npc > div { min-width:0; flex:1; }
+.sect-manor-people,
+.sect-manor-service { scrollbar-gutter:stable; }
+@media(min-width:1280px) {
+  .sect-manor-core { grid-template-columns:220px minmax(0,1fr); }
+}
+@media(max-width:700px) {
+  .sect-manor-people > :is(h3,h4,p) { display:none; }
+  .sect-manor-people { padding:6px; }
+  .sect-manor-people ul { padding:0; }
+  .sect-manor-npc { display:flex; align-items:center; gap:8px; }
+  .sect-manor-npc h3 { font-size:16px; }
+}
