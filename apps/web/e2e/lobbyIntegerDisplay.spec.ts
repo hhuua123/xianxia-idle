@@ -43,7 +43,7 @@ for (const width of [375, 1280])
       );
       await page.goto('/');
       const value = page.locator('[data-stat=cultivation] strong');
-      await expect(value).toHaveText('12,345');
+      await expect(value).toHaveText('1.23万');
       await expect(value).toHaveAttribute('title', '12,345');
       // 首屏可能在存档迁移后重挂载一次，等元素稳定再取几何。
       await expect.poll(() => value.boundingBox()).not.toBeNull();

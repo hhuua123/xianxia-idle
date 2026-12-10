@@ -1,7 +1,7 @@
 import { useActionNotice } from './game/ActionNotice';
 import { InfoPopover } from './game/InfoPopover';
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
-import { formatGameNumber } from '../utils/formatNumber';
+import { formatCompactNumber } from '../utils/formatNumber';
 import { useState, useSyncExternalStore, type Ref } from 'react';
 import {
   TITLES,
@@ -21,7 +21,7 @@ import { AuthModal, SettingsButton } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
 import { EncounterEntry } from './LocalLoop';
 import { syncClient } from '../services/syncClient';
-import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
+import { exactCultivationMicro, formatCultivationCompact, formatCultivationMicro } from '../lib/cultivationPresentation';
 import {
   chineseNumeral,
   formatJourneyCalendar,
@@ -128,7 +128,7 @@ function LobbyTopbar() {
               >
                 <img src={r.icon} alt="" />
                 <span className="lv2-resource-name">{r.name}</span>
-                <strong>{formatGameNumber(r.value)}</strong>
+                <strong>{formatCompactNumber(r.value)}</strong>
               </li>
             ))}
           </ul>
@@ -293,7 +293,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
                 <span>达到突破需求后继续积攒，超出储量上限的修为散失。</span>
               </InfoPopover>
             </span>
-            <strong title={exactCultivationMicro(balance)}>{formatCultivationMicro(balance)}</strong>
+            <strong title={exactCultivationMicro(balance)}>{formatCultivationCompact(balance)}</strong>
           </div>
           {/* 机缘入口常驻挂载，选择后的结果弹窗才不会随待办清空而消失；无待办时隐藏。 */}
           <div className="lv2-encounter" data-pending-count={player.encounter.pending.length}>

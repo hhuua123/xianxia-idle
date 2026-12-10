@@ -17,7 +17,7 @@ import {
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import { fmtInt, fmtPercent, lifespanRemainingRatio } from '../lib/format';
-import { exactCultivationMicro, formatCultivationMicro } from '../lib/cultivationPresentation';
+import { exactCultivationMicro, formatCultivationCompact, formatCultivationCompactRange, formatCultivationMicro } from '../lib/cultivationPresentation';
 import { cultivationGauge, lobbyActionMode, pathGuide } from '../lib/lobbyPresentation';
 import { lobbyAsset, realmActor, realmFx } from '../lib/lobbyScene';
 import {
@@ -152,7 +152,7 @@ export function CultivationScene() {
           label: tutorial?.label ?? (status.kind === 'mid-stage'
             ? `破境 · ${realm.periodNames[player.realm.periodIndex]} → ${realm.periodNames[player.realm.periodIndex + 1]}`
             : '引气入体 · 拜入修行'),
-          note: breakthroughCost !== null ? `晋升消耗 ${formatCultivationMicro(breakthroughCost)} 修为` : guide.text,
+          note: breakthroughCost !== null ? `晋升消耗 ${formatCultivationCompact(breakthroughCost)} 修为` : guide.text,
           onClick: once(async () => {
             const result = await settledLocalAction(status.kind === 'mid-stage' ? midBreakthrough() : realmBreakthrough());
             if (!result.ok || result.pending) setToast(result.message);
@@ -178,6 +178,7 @@ export function CultivationScene() {
   const percent = Math.floor(gauge.ratio * 100);
   const range = progress.perRoundRange;
   const rateText = `${formatCultivationMicro(range.minMicro)}–${formatCultivationMicro(range.maxMicro)}`;
+  const rateCompact = formatCultivationCompactRange(range.minMicro, range.maxMicro);
 
   return (
     <>
@@ -201,7 +202,7 @@ export function CultivationScene() {
           <span style={{ '--lv2-progress': gauge.full ? 1 : gauge.ratio } as CSSProperties} />
         </div>
         <div className="lv2-rate">
-          修炼效率 <b title="每轮修为">{rateText}</b>
+          修炼效率 <b title={`每轮修为 ${rateText}`}>{rateCompact}</b>
           <InfoPopover label="修为来源详情">
             <b>每轮修为来源</b>
             {getCultivationRateSources(player).map(source => <span key={source.id}>
