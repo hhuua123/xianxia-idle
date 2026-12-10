@@ -1,0 +1,174 @@
+import { useEffect, useState, type Ref } from 'react';
+import {
+  SYSTEM_CONFIG, getSystemAttention, getSystemItem, getSystemActivity, type SystemCategoryId,
+} from '@xianxia/shared';
+import { useGameStore } from '../stores/gameStore';
+import { GameBackButton, ScrollModal } from '../components/game';
+import { Coin, CoinIcon, FretRule, systemArtVars, SpriteFigure, useSystem, useSystemSubmit } from '../components/system/systemBits';
+import { SubsystemGrid } from '../components/system/SubsystemPanel';
+import { DrawPanel } from '../components/system/DrawPanel';
+import { RecyclePanel } from '../components/system/RecyclePanel';
+import { TaskPanel, type SystemPanelId } from '../components/system/TaskPanel';
+import { itemLabel, systemGuidance } from '../lib/systemPresentation';
+import './system.css';
+
+const PANELS: { id: SystemPanelId; name: string; sub: string }[] = [
+  { id: 'subsystems', name: '子系统', sub: '资源 · 战斗 · 辅助 · 特殊' },
+  { id: 'draw', name: '天机抽奖', sub: '碎片 · 经验 · 物资' },
+  { id: 'recycle', name: '系统回收', sub: '修为 · 灵石' },
+];
+
+/** 系统入口跳转意图：小精灵或任务可直接指定打开的面板。 */
+let pendingPanel: { panel: SystemPanelId; category?: SystemCategoryId } | null = null;
+export function openSystemAt(panel: SystemPanelId, category?: SystemCategoryId) {
+  pendingPanel = { panel, category };
+}
+
+function Guidance({ onCheckin, busy }: { onCheckin: () => void; busy: boolean }) {
+  const { player, sys } = useSystem();
+  const guide = systemGuidance(player);
+  const attention = getSystemAttention(player);
+  const activity = getSystemActivity(player);
+  const todo = [
+    attention.checkin && '今日尚未签到',
+    attention.free && '免费十连可用',
+    attention.claims > 0 && `${attention.claims} 个子系统可领取`,
+    attention.synth > 0 && `${attention.synth} 个子系统可合成`,
+    attention.chests > 0 && `${attention.chests} 个活跃宝箱待开`,
+  ].filter(Boolean) as string[];
+  return (
+    <section className="sys-guide" aria-label="系统指引">
+      <div className="sys-guide-avatar" aria-hidden="true"><SpriteFigure talking /></div>
+      <div className="sys-guide-bubble">
+        <p className="sys-guide-motto">「{guide.motto}」</p>
+        <p className="sys-guide-realm">宿主当前境界：<b>{guide.realmName}</b> · 今日活跃 <b>{activity}</b>/{SYSTEM_CONFIG.activity.max}</p>
+        <ol className="sys-guide-steps">
+          {guide.steps.map((s, i) => <li key={i}>{s}</li>)}
+        </ol>
+        {(guide.alerts.length > 0 || todo.length > 0) && (
+          <p className="sys-guide-todo">
+            {[...guide.alerts, ...todo].map((t) => <span key={t}>{t}</span>)}
+          </p>
+        )}
+      </div>
+      <button type="button" className={`sys-btn is-gold sys-guide-checkin${sys.daily.checkin ? '' : ' is-pulse'}`} disabled={busy || sys.daily.checkin} onClick={onCheckin}>
+        {sys.daily.checkin ? '今日已签到' : '签到'}
+      </button>
+    </section>
+  );
+}
+
+function Wallet({ onOpenChest }: { onOpenChest: (item: 'bloodChest' | 'artifactChest') => void }) {
+  const { sys } = useSystem();
+  return (
+    <div className="sys-wallet" aria-label="系统资产">
+      <Coin kind="gold" value={sys.points.gold} label="金色系统点" />
+      <Coin kind="exp" value={sys.exp} label="系统经验" />
+      <Coin kind="task" value={sys.taskPoints} label="任务点" />
+      <Coin kind="card" value={sys.items.claimCard} label="领取次数卡" />
+      {(['bloodChest', 'artifactChest'] as const).map((id) => sys.items[id] > 0 && (
+        <button key={id} type="button" className={`sys-coin is-${id} is-button`} onClick={() => onOpenChest(id)} title={`开启${getSystemItem(id)?.name}`}>
+          <CoinIcon kind={id} /><span>{getSystemItem(id)?.name}</span><b>{sys.items[id]}</b>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ChestDialog({ item, onClose, submit }: { item: 'bloodChest' | 'artifactChest' | null; onClose: () => void; submit: ReturnType<typeof useSystemSubmit>['submit'] }) {
+  const cfg = item ? getSystemItem(item) : undefined;
+  return (
+    <ScrollModal open={!!item} title={cfg ? `开启${cfg.name}` : ''} onClose={onClose} className="sys-modal">
+      {cfg && item && (
+        <>
+          <p className="sys-modal-tip">{cfg.brief}</p>
+          <ul className="sys-pick-grid">
+            {cfg.picks?.map((id) => (
+              <li key={id}>
+                <button type="button" className="sys-pick" onClick={async () => { await submit({ type: 'openChest', item, pick: id }); onClose(); }}>
+                  <span className="sys-pick-orb" aria-hidden="true" />{itemLabel(id)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </ScrollModal>
+  );
+}
+
+export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
+  const setTab = useGameStore((s) => s.setActiveTab);
+  const { submit, busy, notice, clearNotice } = useSystemSubmit();
+  useEffect(() => {
+    if (!notice) return;
+    const t = window.setTimeout(clearNotice, 2600);
+    return () => window.clearTimeout(t);
+  }, [notice, clearNotice]);
+  const [panel, setPanel] = useState<SystemPanelId>(pendingPanel?.panel ?? 'subsystems');
+  const [category, setCategory] = useState<SystemCategoryId>(pendingPanel?.category ?? 'resource');
+  const [chest, setChest] = useState<'bloodChest' | 'artifactChest' | null>(null);
+  useEffect(() => { pendingPanel = null; }, []);
+  const { player } = useSystem();
+  const attention = getSystemAttention(player);
+  const goPanel = (p: SystemPanelId | 'resource') => {
+    if (p === 'resource') { setPanel('subsystems'); setCategory('resource'); }
+    else setPanel(p);
+  };
+  return (
+    <div className="sys-page" data-panel={panel} style={systemArtVars()}>
+      <div className="sys-sky" aria-hidden="true">
+        <span className="sys-sky-stars" />
+        <span className="sys-sky-chart" />
+      </div>
+      <header className="sys-header">
+        <GameBackButton ref={backRef} onClick={() => setTab('cultivate')} />
+        <div className="sys-title">
+          <span className="sys-title-seal" aria-hidden="true">天</span>
+          <h2>天机系统</h2>
+          <span className="sys-title-sub">随身灵枢 · 宿主专属</span>
+        </div>
+        <Wallet onOpenChest={setChest} />
+      </header>
+
+      <Guidance busy={busy} onCheckin={() => void submit({ type: 'checkin' })} />
+
+      <nav className="sys-tabs" role="tablist" aria-label="系统模块">
+        {PANELS.map((p) => (
+          <button key={p.id} type="button" role="tab" aria-selected={panel === p.id}
+            className={`sys-tab${panel === p.id ? ' is-active' : ''}`} onClick={() => setPanel(p.id)}>
+            <b>{p.name}</b><small>{p.sub}</small>
+            {p.id === 'draw' && attention.free && <i className="sys-dot" aria-label="有免费十连" />}
+            {p.id === 'subsystems' && (attention.claims + attention.synth + attention.chests) > 0 && <i className="sys-dot" aria-label="有待处理项" />}
+          </button>
+        ))}
+      </nav>
+
+      <div className="sys-body">
+        {panel === 'subsystems' && (
+          <div className="sys-subsystems">
+            <nav className="sys-cats" aria-label="子系统分类">
+              {SYSTEM_CONFIG.categories.map((c) => (
+                <button key={c.id} type="button" aria-pressed={category === c.id}
+                  className={`sys-cat${category === c.id ? ' is-active' : ''}`} onClick={() => setCategory(c.id)}>
+                  <b>{c.name}</b><small>{c.motto}</small>
+                </button>
+              ))}
+            </nav>
+            <div className="sys-cat-body">
+              <FretRule>{SYSTEM_CONFIG.categories.find((c) => c.id === category)?.name}</FretRule>
+              {category === 'special'
+                ? <TaskPanel submit={submit} busy={busy} goPanel={goPanel} />
+                : <SubsystemGrid category={category} submit={submit} busy={busy} />}
+            </div>
+          </div>
+        )}
+        {panel === 'draw' && <DrawPanel submit={submit} busy={busy} />}
+        {panel === 'recycle' && <RecyclePanel submit={submit} busy={busy} />}
+      </div>
+
+      <p className={`sys-notice${notice ? (notice.ok ? ' is-ok' : ' is-bad') : ''}`} role="status" aria-live="polite">{notice?.text ?? ''}</p>
+      <ChestDialog item={chest} onClose={() => setChest(null)} submit={submit} />
+    </div>
+  );
+}

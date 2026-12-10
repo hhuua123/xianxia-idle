@@ -1,0 +1,102 @@
+import {useCallback,useEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react';
+import {SECRET_REALM_DAILY as rules,dailyRealmState,dailyRealmsUnlocked,dailyRealmReward,getItemConfig,resourceUnits,type PlayerState,type DailyRealmId,type DailyRealmCommand,type DailyRealmReceipt} from '@xianxia/shared';
+import {useGameStore} from '../../stores/gameStore';
+import {syncClient} from '../../services/syncClient';
+import {confirmProgressionAction} from '../../services/confirmedProgression';
+import {BattleReportModal,ScrollModal} from '../game';
+import {ItemName} from '../game/RealmGrade';
+import './secret-realms.css';
+type Intent = Omit<Extract<DailyRealmCommand,{type:'challenge'}>,'day'|'serial'>|Omit<Extract<DailyRealmCommand,{type:'towerStart'}>,'day'|'serial'>|{type:'reveal'|'flag'|'chord';cell:number};
+type RunResult={error?:string;receipt?:DailyRealmReceipt|null};
+export function SecretRealms({onBack}:{onBack:()=>void}) {
+  const player=useGameStore(s=>s.player),epoch=useGameStore(s=>s.inventorySaveEpoch);
+  const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
+  const run=async(command:DailyRealmCommand):Promise<RunResult>=>{
+    const identity={epoch,generation:sync.generation};
+    const result=await confirmProgressionAction(()=>useGameStore.getState().dailyRealmAction(command));
+    if(identity.epoch!==useGameStore.getState().inventorySaveEpoch||identity.generation!==syncClient.getSnapshot().generation)return {error:'存档已切换，请重新进入秘境'};
+    if(!result.confirmed)return {error:result.feedback.message};
+    const after=dailyRealmState(useGameStore.getState().player);
+    const receipt=result.response?result.response.actionResults.at(-1):after.receipt;
+    if(command.type==='challenge'){
+      if(!receipt||typeof receipt!=='object'||!('realmId' in receipt)||receipt.realmId!==command.realmId||!('floor' in receipt)||receipt.floor!==command.floor)return {error:'回执与本次挑战不符，请核对最新进度'};
+      return {receipt:receipt as DailyRealmReceipt};
+    }
+    return {receipt:after.receipt?.realmId==='tower'?after.receipt:null};
+  };
+  return <SecretRealmsView key={`${epoch}:${sync.generation}`} player={player} run={run} blocked={sync.busy||sync.pending>0} onBack={onBack}/>;
+}
+export function SecretRealmsView({player,run,onBack,blocked=false,initialId=null}:{player:PlayerState;run:(c:DailyRealmCommand)=>Promise<RunResult>;onBack:()=>void;blocked?:boolean;initialId?:DailyRealmId|null}) {
+  const [selected,setSelected]=useState<DailyRealmId|null>(initialId),[busy,setBusy]=useState(false),[auto,setAuto]=useState(false),[notice,setNotice]=useState(''),[mark,setMark]=useState(false),[report,setReport]=useState<DailyRealmReceipt|null>(null);
+  const [inspected,setInspected]=useState<number|null>(null),[help,setHelp]=useState(false);
+  const [playbackDone,setPlaybackDone]=useState(false);
+  const finishPlayback=useCallback(()=>setPlaybackDone(true),[]);
+  const flight=useRef(false),mounted=useRef(true),s=dailyRealmState(player),unlocked=dailyRealmsUnlocked(player);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  useEffect(()=>{setAuto(false);setReport(null);setNotice('');},[s.day,selected]);
+  useEffect(()=>setInspected(null),[s.day,selected,s.cleared[selected??'ice']]);
+  const cleared=selected?s.cleared[selected]??0:0,max=selected==='tower'?4:6,floor=Math.min(cleared+1,max),cfg=rules.realms.find(r=>r.id===selected);
+  async function act(intent:Intent){
+    if(flight.current||blocked||!unlocked)return;
+    flight.current=true;setBusy(true);setNotice('');
+    try{
+      const r=await run({...intent,day:s.day,serial:s.serial+1});if(!mounted.current)return;
+      if(r.error){setNotice(r.error);setAuto(false);return;}
+      if(intent.type==='challenge'&&r.receipt?.report){setPlaybackDone(false);setReport(r.receipt);}
+      if(r.receipt){setNotice(r.receipt.won?`第${r.receipt.floor}层已破，奖励已收入纳戒。`:'挑战未成，可以重试本层。');if(!r.receipt.won)setAuto(false);}
+    }catch{if(mounted.current){setNotice('暂未取得结算结果，请稍后重试。');setAuto(false);}}
+    finally{flight.current=false;if(mounted.current)setBusy(false);}
+  }
+  useEffect(()=>{
+    if(!auto||report||busy||blocked||!selected||selected==='tower'||cleared>=6)return;
+    const timer=window.setTimeout(()=>void act({type:'challenge',realmId:selected,floor:cleared+1}),900);
+    return()=>window.clearTimeout(timer);
+  },[auto,report,busy,blocked,selected,cleared,s.serial,s.day]);
+  useEffect(()=>{
+    if(!auto||!report?.won||!playbackDone||report.floor>=6)return;
+    const timer=window.setTimeout(()=>setReport(null),1200);
+    return()=>window.clearTimeout(timer);
+  },[auto,report,playbackDone]);
+  useEffect(()=>{if(cleared>=max)setAuto(false);},[cleared,max]);
+  const board=s.board,disabled=busy||blocked||!unlocked;
+  const back=()=>{if(selected){setAuto(false);setSelected(null);}else onBack();};
+  const shown=inspected??floor;
+  const cost=selected==='sha'?rules.woodCosts[shown-1]:selected==='fu'?rules.ironCosts[shown-1]:0;
+  const coordinates=[[12,82],[27,66],[42,51],[57,38],[73,25],[89,12]];
+  const cn=['一','二','三','四','五','六'];
+  const names:Record<string,string>={ice:'冰魄藏真',fire:'赤焰炼心',dragon:'金雷问道',shadow:'幽林觅魂',sha:'浮林凝珠',fu:'浮世寻晶'};
+  const rewardView=(id:DailyRealmId,n:number)=>{const r=dailyRealmReward(id,n);return <>{r.items.map(i=><span key={i.itemId}><img src={getItemConfig(i.itemId)?.icon} alt=""/><ItemName itemId={i.itemId}/> ×{i.quantity}</span>)}{r.spiritStones>0&&<span><img src="/assets/icons/item_spirit_stone.png" alt=""/>灵石 ×{r.spiritStones}</span>}</>;};
+  const destinations=rules.realms.map(r=>({id:r.id as DailyRealmId,name:r.name,rewards:r.id==='sha'?'煞海珠':r.id==='fu'?'浮世石':`${getItemConfig(r.material3)?.name} · ${getItemConfig(r.material6)?.name}`})).concat({id:'tower',name:'四层妖塔',rewards:'灵兽洗髓丹'});
+  return <main className="secret-screen" data-view={selected==='tower'?'tower':selected?'realm':'map'} aria-label="七境洞天">
+    <header className="secret-header"><button className="secret-back secret-plaque" aria-label={selected?'返回秘境地图':'返回山河舆图'} onClick={back}><span aria-hidden="true">‹</span><span>{selected?'返回秘境地图':'返回山河舆图'}</span></button><h1>{selected==='tower'?'四层妖塔':cfg?.name??'七境洞天'}</h1>{cfg&&<span className="secret-subtitle secret-plaque">{names[selected!]}</span>}<span className="secret-daily secret-plaque">{selected?'每日通关一次':'筑基后期开启'}</span><button className="secret-help-button" onClick={()=>setHelp(true)}>玩法</button></header>
+    {!selected?<section className="secret-world" aria-label="七境地图"><div className="secret-world-art"/>
+      <div className="secret-world-grid">{destinations.map((r,i)=><button className="secret-destination" data-realm={r.id} key={r.id} onClick={()=>setSelected(r.id)} style={{'--place':i,'--sprite-x':`${[0,33.33,66.66,100,15,50,85][i]}%`,'--sprite-y':i<4?'0%':'100%'} as CSSProperties}><span className="secret-mobile-art"/><h2 className="secret-plaque">{r.name}</h2><span className="secret-map-progress">今日进度：{s.cleared[r.id]??0}/{r.id==='tower'?4:6}</span><span className="secret-map-loot secret-plaque">{r.rewards}</span></button>)}</div>
+    </section>:selected==='tower'?<section className="secret-tower-layout">
+      <aside className="secret-pagoda"><img className="secret-pagoda-art" src="/assets/secret-realms/v2/tower-art.webp" alt="四重封妖塔"/><ol aria-label="妖塔层数进度">{[4,3,2,1].map(n=><li key={n} data-active={n===floor} data-cleared={n<=cleared}><b>第{n}层</b><span><img src={getItemConfig('pet_marrow')?.icon} alt=""/>×{rules.towerRewards[n-1]}{n<=cleared?' ✓':''}</span></li>)}</ol></aside>
+      <div className="secret-mine-wrap"><div className="secret-mine-board" role="group" aria-label={`第${board?.floor??floor}层七乘七扫雷阵盘`}>{(board?.cells??Array(49).fill(-2) as number[]).map((v,i)=>{
+        const flag=board?.flags.includes(i)??false,done=!board||board.status==='lost'||board.status==='won';
+        return <button key={i} className="secret-mine-cell" data-value={v} data-flag={flag} disabled={disabled||done} aria-label={`第${Math.floor(i/7)+1}行第${i%7+1}列，${flag?'已标记':v===-2?'未探查':v===-1?'煞气':`相邻${v}处煞气`}`} onContextMenu={e=>{e.preventDefault();if(!done)void act({type:'flag',cell:i});}} onClick={()=>void act({type:v>=0?'chord':mark?'flag':'reveal',cell:i})}>{flag?'封':v===-1?'煞':v===-2?'✧':v===0?'':v}</button>;
+      })}</div></div>
+      <aside className="secret-control secret-tower-control"><h2>第{cn[(board?.floor??floor)-1]}层 · 入塔试心</h2><div className="secret-tower-counters"><p>剩余煞气 <strong>{rules.towerMines[(board?.floor??floor)-1]-(board?.flags.length??0)}</strong></p><p className="secret-current-reward">奖励 {rewardView('tower',board?.floor??floor)}</p></div>
+        <div className="secret-mine-modes"><button aria-label="探查阵位" aria-pressed={!mark} onClick={()=>setMark(false)}>▦ 探查阵位</button><button aria-label="封印标记" aria-pressed={mark} onClick={()=>setMark(true)}>⚑ 封印标记</button></div>
+        {cleared<4&&(!board||board.status==='lost'||board.status==='won')?<button className="secret-primary secret-plaque" disabled={disabled} onClick={()=>void act({type:'towerStart',floor})}>{board?.status==='lost'?'重试本层':`布阵 · 第${floor}层`}</button>:<p className="secret-board-state" role="status">{cleared===4?'四层已破 · 今日功成':board?.status==='lost'?'触及煞气 · 可重新布阵':'探查安全阵位，封印煞气'}</p>}
+        <div className="secret-rules"><h3>玩法规则</h3><p>◇ 首步及周围安全。</p><p>◇ 数字代表邻近煞气数量。</p><p>◇ 标记齐全后，点数字连开。</p></div>
+      </aside>
+    </section>:<section className="secret-realm-layout">
+      <div className="secret-route" data-resource={selected==='sha'||selected==='fu'} aria-label="六层登临路线" style={{backgroundImage:`url(/assets/secret-realms/v2/${selected}-route.webp)`}}>
+        {coordinates.map(([x,y],i)=><button key={i} className="secret-stage-node" style={{left:`${x}%`,top:`${y}%`}} data-current={i===cleared} data-selected={i+1===shown} data-cleared={i<cleared} data-material={dailyRealmReward(selected,i+1).items.length>0} aria-label={`查看第${i+1}层奖励`} aria-pressed={i+1===shown} onClick={()=>setInspected(i+1)}><b>第{cn[i]}层{i<cleared?' ✓':''}</b><span className="secret-node-loot secret-plaque">{rewardView(selected,i+1)}</span>{(selected==='sha'||selected==='fu')&&<small>{selected==='sha'?'灵木':'玄铁'} {(selected==='sha'?rules.woodCosts:rules.ironCosts)[i]}</small>}</button>)}
+      </div>
+      <aside className="secret-control secret-realm-control"><div className="secret-layer-heading"><h2>第{cn[shown-1]}层</h2><span className="secret-plaque">{shown<=3?'筑基后期':'金丹前期'}</span></div>
+        <section className="secret-current-drop"><h3>当层奖励</h3><div className="secret-current-reward">{rewardView(selected,shown)}</div></section>
+        {cost>0&&<div className="secret-entry-cost"><p>消耗{selected==='sha'?'灵木':'玄铁'} <b>{cost}</b></p><small>持有 {Math.floor(resourceUnits(player.resources[selected==='sha'?'wood':'iron']))} · 失败不返还</small></div>}
+        <div className="secret-rules"><h3>挑战规则</h3><p>◇ 胜利后进入下一层。</p><p>◇ 失败可重试。</p><p>◇ 当日奖励不重复。</p></div>
+        <div className="secret-progress"><p>今日已破 <strong>{cleared}/6</strong></p><div aria-label="每日层数进度">{cn.map((n,i)=><span key={n} data-done={i<cleared}>{i<cleared?'✓':'○'}</span>)}</div></div>
+        <div className="secret-actions"><button className="secret-primary secret-plaque" disabled={disabled||cleared===6||auto||shown!==floor} onClick={()=>void act({type:'challenge',realmId:selected,floor})}>{busy?'正在结算…':cleared===6?'今日已通关':shown<floor?'本层已通关':shown>floor?'需先通过前层':`挑战第${floor}层`}</button><button className="secret-plaque" disabled={(!auto&&disabled)||cleared===6} aria-pressed={auto} onClick={()=>{setInspected(null);setAuto(v=>!v);}}>{auto?'停止自动挑战':'自动挑战'}</button></div>
+        <button className="secret-report" disabled={!s.receipt?.report||s.receipt.realmId!==selected} onClick={()=>{setAuto(false);setPlaybackDone(false);setReport(s.receipt);}}>查看最近战报</button>
+      </aside>
+    </section>}
+    <footer className="secret-footer"><span role="status">{!unlocked?'筑基后期开启秘境':notice||(selected==='tower'&&board?.status==='lost'?'触及煞气，阵局已显。可重试本层。':selected==='tower'?`今日已破 ${cleared} / 4 层 · 失败可重新布阵`:selected?`今日已破 ${cleared} / 6 层 · 前三层筑基后期，后三层金丹前期`:'每境每日通关一次 · 失败可重试')}</span></footer>
+    <ScrollModal open={help} title="秘境玩法" onClose={()=>setHelp(false)}><p>每日每个秘境逐层挑战一次，胜利后立即获得奖励，失败可重试，已通关层数当日不重复领奖。自动挑战仅在胜利后继续，离开页面、失败或材料不足时停止。</p><p>妖塔：探明全部安全阵位即可过关。数字表示周围八格的煞气数。首步及周围安全，空白自动展开；可用标记模式或鼠标右键封印，再次标记取消。相邻标记数与数字一致时，点数字快速展开；错误标记可能触雷。刷新保留阵局，次日重置。</p></ScrollModal>
+    <BattleReportModal report={report?.report??null} reward={report?.reward} onPlaybackComplete={finishPlayback} onClose={()=>{setAuto(false);setReport(null);}} closeLabel={auto?'停止自动挑战并关闭':'关闭'} scene={{id:'generic',kind:'trial',subtitle:`${cfg?.name??'秘境'} · 第${report?.floor??floor}层`}} settlementNote={auto?'自动挑战中，演出结束后继续下一层；关闭可停止':undefined} title="秘境守关战报"/>
+  </main>;
+}

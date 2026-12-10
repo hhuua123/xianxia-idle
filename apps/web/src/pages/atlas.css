@@ -857,3 +857,6 @@
 .atlas-node[data-cleared='true'] .atlas-landmark { border-color:#a37c32; }
 .atlas-node[aria-current='location'][data-cleared='true'] .atlas-landmark { border-color:#1b7962; }
 .atlas-node[aria-pressed='true'] .atlas-landmark { outline:2px solid #b58938; outline-offset:3px; }
+
+/* Secret portal uses the same 68px footprint as nearby realm landmarks. */
+.atlas-secret-portal {width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 2px 2px #23443866);}

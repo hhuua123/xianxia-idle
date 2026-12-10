@@ -1,3 +1,4 @@
+import {SecretRealms} from '../components/secret-realms/SecretRealms';
 import {AutoExpedition} from '../components/map/AutoExpedition';
 import {XuanluRealm} from '../components/events/XuanluRealm';
 import { useActionNotice } from '../components/game/ActionNotice';
@@ -108,7 +109,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   });
   const pending = player.mapProgress.pendingSecretEncounter;
   const current = player.mapProgress.currentMapNodeId;
-  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu'>('atlas'),
+  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms'>('atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useActionNotice<React.ReactNode>(''),
@@ -249,6 +250,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' ? getSectConfig(node.id) : undefined;
+  if(view==='dailyRealms')return <SecretRealms onBack={()=>setView('atlas')}/>;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
   if(view==='xuanlu')return <XuanluRealm onBack={()=>setView('atlas')}/>;
   return (
@@ -263,7 +265,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <GameBackButton className="atlas-home" onClick={() => setTab('cultivate')} />
         )}
         <h1>川国修仙录 · 山河舆图</h1>
-        <div className="atlas-stamina" aria-label="远行精力">
+        <div className="atlas-stamina" aria-label="远行资源">
           <span>灵石 <strong><GameNumber value={resourceUnits(player.resources.spiritStone)} /></strong></span>
           <span>
             当日精力{' '}
@@ -272,9 +274,9 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </strong>
           </span>
           <span>
-            储蓄壶{' '}
+            扫荡令{' '}
             <strong>
-              {player.stamina.reserve}/{player.stamina.reserveMax}
+              {countUnlockedItem(player, 'map_token')} 枚
             </strong>
           </span>
         </div>
@@ -322,6 +324,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 )}
                 <ScrollAtlas
                   key={current}
+                  onDailyRealms={()=>setView('dailyRealms')}
                   player={player}
                   selected={activeId}
                   onSelect={(id) => {
@@ -810,7 +813,6 @@ function ItineraryRealm({
         {!locked && (
           <p className="atlas-cost">
             {cleared?'自动历练':'开荒'}每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax}
-            {player.stamina.reserve > 0 ? ` · 储蓄 ${player.stamina.reserve}` : ''}
           </p>
         )}
       </div>

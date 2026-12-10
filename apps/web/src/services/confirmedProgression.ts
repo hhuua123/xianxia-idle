@@ -1,0 +1,17 @@
+import type {SyncResponse} from '@xianxia/shared';
+import type {ActionFeedback,GrowthFeedback} from '../stores/gameStore';
+import {syncClient} from './syncClient';
+/** A matching sequence in a newer snapshot is not proof that this window committed. */
+export async function confirmProgressionAction(submit:()=>ActionFeedback|GrowthFeedback){
+  const responses:SyncResponse[]=[];
+  const receive=(e:Event)=>responses.push((e as CustomEvent<SyncResponse>).detail);
+  window.addEventListener('xianxia-sync-results',receive);
+  try{
+    const immediate=submit(),requestId=syncClient.getPendingRequestId();
+    const feedback=await (immediate.completion??immediate);
+    if(!feedback.pending)return {feedback,confirmed:feedback.ok,response:undefined};
+    await syncClient.syncNow();
+    const response=responses.find(r=>!!requestId&&r.qiActionCommit?.requestId===requestId&&r.actionResults.length>0);
+    return {feedback:response?{ok:true,message:'操作已确认'}:{ok:false,message:syncClient.getSnapshot().message||'结果尚未确认，请核对最新进度'},confirmed:!!response,response};
+  }finally{window.removeEventListener('xianxia-sync-results',receive);}
+}

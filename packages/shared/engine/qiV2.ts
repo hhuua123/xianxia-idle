@@ -1,6 +1,7 @@
 import { isItemForSale } from './shopAvailability';
 import type { PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
+import { SYSTEM_CONFIG } from './systemConfig';
 import { addItem } from './inventory';
 import { getMapDayKey } from './stamina';
 import { RESOURCE_MICROS_PER_UNIT as MICRO, unitsToMicros } from './precision';
@@ -82,7 +83,7 @@ export function validQiV2(state: PlayerState) {
     (q.lastPayroll !== null && (!whole(q.lastPayroll?.wages) || typeof q.lastPayroll?.paid !== 'boolean')) ||
     q.cavePhaseMs % 5000 !== state.cultivationV3?.phaseMs ||
     state.spiritArrayLevel > (state.worldLayer === 'chuanguo' ? 60 : QI_V2.array.maxLevel) ||
-    !whole(state.spiritQi, qiV2Array(state.spiritArrayLevel).capacity) ||
+    !whole(state.spiritQi, qiV2Array(state.spiritArrayLevel).capacity * SYSTEM_CONFIG.overflowCapacityMultiplier) ||
     (state.spiritArrayLevel < qiV2PoolUnlock(state) ? q.pool !== '0' : q.frozen !== '0')) return false;
   const originalUses = Object.values(q.migration.sourceRootStages).reduce((uses,stage)=>uses+Math.max(0,stage-1),0);
   if (q.rootAllowance !== Math.max(0,originalUses-qiV2Array(q.migration.sourceArrayLevel).rootUses)) return false;
@@ -94,7 +95,7 @@ export function validQiV2(state: PlayerState) {
     Object.entries(state.caveFacilityLevels).every(([id,n]) => whole(n, caveV2LevelCap(state,id as keyof PlayerState['caveFacilityLevels'])) && n >= 1) &&
     CAVE_WAREHOUSES.every(key => whole(q.warehouseEscrow[key]) &&
       Number.isSafeInteger(q.migration.sourceWarehouses[key]) && whole(q.migration.sourceWarehouseEscrow[key]) &&
-      whole(state.resources[key], caveV2Capacity(state,key)));
+      whole(state.resources[key], caveV2Capacity(state,key) * (key === 'rawOre' ? 1 : SYSTEM_CONFIG.overflowCapacityMultiplier)));
 }
 
 export const getCaveServantTotal = (state: PlayerState) => QI_V2.cave.initialServants + (state.qiV2?.recruited ?? 0);

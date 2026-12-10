@@ -1,0 +1,207 @@
+{
+  "rulesVersion": 1,
+  "maxLevel": 10,
+  "fragmentsPerTier": 5,
+  "overflowCapacityMultiplier": 2,
+  "claimCardDailyPerSystem": 2,
+  "dailyDrawLimit": 400,
+  "freeTenPullsPerDay": 1,
+  "tiers": [
+    { "id": "white", "name": "白", "expPerLevel": 100 },
+    { "id": "green", "name": "绿", "expPerLevel": 150 },
+    { "id": "blue", "name": "蓝", "expPerLevel": 200 }
+  ],
+  "categories": [
+    { "id": "resource", "name": "资源系统", "motto": "灵物自来，仓满亦盈" },
+    { "id": "combat", "name": "战斗系统", "motto": "锋芒暗藏，气血绵长" },
+    { "id": "assist", "name": "辅助系统", "motto": "堪破天机，丹成九转" },
+    { "id": "special", "name": "特殊系统", "motto": "日日勤修，仙缘自至" }
+  ],
+  "subsystems": [
+    {
+      "id": "cave_farm", "name": "灵田辅助", "category": "resource", "kind": "cave",
+      "facility": "farm", "warehouse": "food", "resourceName": "灵粮",
+      "brief": "灵田每轮产出提升，每日可领取一批灵粮，可超出仓容。",
+      "tiers": { "white": { "outputPct": [2, 2], "claimPct": [10, 1] } }
+    },
+    {
+      "id": "cave_forest", "name": "林场辅助", "category": "resource", "kind": "cave",
+      "facility": "forest", "warehouse": "wood", "resourceName": "灵木",
+      "brief": "林场每轮产出提升，每日可领取一批灵木，可超出仓容。",
+      "tiers": { "white": { "outputPct": [2, 2], "claimPct": [10, 1] } }
+    },
+    {
+      "id": "cave_garden", "name": "药园辅助", "category": "resource", "kind": "cave",
+      "facility": "garden", "warehouse": "herb", "resourceName": "灵草",
+      "brief": "药园每轮产出提升，每日可领取一批灵草，可超出仓容。",
+      "tiers": { "white": { "outputPct": [2, 2], "claimPct": [10, 1] } }
+    },
+    {
+      "id": "cave_mine", "name": "矿场辅助", "category": "resource", "kind": "cave",
+      "facility": "mine", "warehouse": "iron", "resourceName": "玄铁",
+      "brief": "矿场每轮产出提升，每日可领取一批玄铁，可超出仓容。",
+      "tiers": { "white": { "outputPct": [2, 2], "claimPct": [10, 1] } }
+    },
+    {
+      "id": "qi_aid", "name": "灵气援助", "category": "resource", "kind": "qi",
+      "resourceName": "灵气",
+      "brief": "每日领取一批主阵灵气，可超出灵气池上限。",
+      "tiers": { "green": { "claimPct": [20, 2] }, "blue": { "claimPct": [40, 3] } }
+    },
+    {
+      "id": "enhance_aid", "name": "强化援助", "category": "resource", "kind": "pick",
+      "picks": ["secret_sha_pearl", "secret_fu_stone"],
+      "brief": "每日在装备强化石中择一领取。",
+      "tiers": { "blue": { "amount": [5, 0.34] } }
+    },
+    {
+      "id": "pet_blood", "name": "灵兽残液", "category": "resource", "kind": "pick",
+      "picks": ["pet_blood_wolf_wisp", "pet_blood_snake_wisp", "pet_blood_ape_wisp", "pet_blood_tiger_wisp", "pet_blood_turtle_wisp", "pet_blood_peng_wisp"],
+      "brief": "每日择一种灵兽领取精血，十缕可合成一滴。",
+      "tiers": { "green": { "amount": [5, 0.34] } }
+    },
+    {
+      "id": "artifact_aid", "name": "法宝援助", "category": "resource", "kind": "pick",
+      "minRealm": "jindan",
+      "picks": ["secret_ice_soul", "secret_fire_pearl", "secret_thunder_bamboo", "secret_soulwood", "secret_ice_crystal", "secret_fire_copper", "secret_thunder_essence", "secret_wood_spirit"],
+      "brief": "金丹后每日择一领取法宝或丹火培养材料。",
+      "tiers": { "blue": { "amount": [5, 0.34] } }
+    },
+    {
+      "id": "sect_aid", "name": "宗门援助", "category": "resource", "kind": "contribution",
+      "requiresSect": true, "resourceName": "宗门贡献",
+      "brief": "拜入宗门后每日领取宗门贡献。",
+      "tiers": { "white": { "amount": [10, 5] }, "green": { "amount": [60, 10] } }
+    },
+    {
+      "id": "atk", "name": "攻击强化", "category": "combat", "kind": "stat", "stat": "attack",
+      "brief": "常驻提升攻击。",
+      "tiers": { "white": { "stat": [24, 24] }, "green": { "stat": [288, 48] }, "blue": { "stat": [948, 228] } }
+    },
+    {
+      "id": "hp", "name": "生命强化", "category": "combat", "kind": "stat", "stat": "health",
+      "brief": "常驻提升生命。",
+      "tiers": { "white": { "stat": [200, 200] }, "green": { "stat": [2400, 400] }, "blue": { "stat": [7900, 1900] } }
+    },
+    {
+      "id": "pdef", "name": "物抗强化", "category": "combat", "kind": "stat", "stat": "physicalResist",
+      "brief": "常驻提升物抗。",
+      "tiers": { "green": { "stat": [45, 15] } }
+    },
+    {
+      "id": "mdef", "name": "法抗强化", "category": "combat", "kind": "stat", "stat": "magicResist",
+      "brief": "常驻提升仙抗。",
+      "tiers": { "green": { "stat": [45, 15] } }
+    },
+    {
+      "id": "tribulation", "name": "渡劫堪破", "category": "assist", "kind": "tribulation",
+      "brief": "大境界与小境界渡劫成功率提升。",
+      "tiers": { "green": { "ratePct": [1, 0.25] }, "blue": { "ratePct": [5, 0.5] } }
+    },
+    {
+      "id": "alchemy", "name": "炼丹大师", "category": "assist", "kind": "alchemy",
+      "brief": "炼丹物资消耗降低，向下取整。",
+      "tiers": { "blue": { "discountPct": [10, 1] } }
+    }
+  ],
+  "pools": [
+    {
+      "id": "bronze", "name": "青铜", "currency": "gold", "cost": 10, "worldLayers": ["chuanguo", "dajin"],
+      "requires": null,
+      "entries": [
+        { "type": "fragment", "system": "cave_farm", "tier": "white", "weight": 20 },
+        { "type": "fragment", "system": "cave_forest", "tier": "white", "weight": 20 },
+        { "type": "fragment", "system": "cave_garden", "tier": "white", "weight": 20 },
+        { "type": "fragment", "system": "cave_mine", "tier": "white", "weight": 20 },
+        { "type": "fragment", "system": "sect_aid", "tier": "white", "weight": 20 },
+        { "type": "fragment", "system": "atk", "tier": "white", "weight": 20 },
+        { "type": "fragment", "system": "hp", "tier": "white", "weight": 20 },
+        { "type": "exp", "amount": 100, "weight": 40 }
+      ]
+    },
+    {
+      "id": "iron", "name": "赤铁", "currency": "gold", "cost": 15, "worldLayers": ["chuanguo", "dajin"],
+      "requires": "bronze",
+      "entries": [
+        { "type": "fragment", "system": "qi_aid", "tier": "green", "weight": 20 },
+        { "type": "fragment", "system": "hp", "tier": "green", "weight": 20 },
+        { "type": "fragment", "system": "sect_aid", "tier": "green", "weight": 20 },
+        { "type": "fragment", "system": "tribulation", "tier": "green", "weight": 20 },
+        { "type": "exp", "amount": 150, "weight": 45 },
+        { "type": "item", "item": "claimCard", "count": 1, "weight": 15 },
+        { "type": "item", "item": "bloodChest", "count": 1, "weight": 12 }
+      ]
+    },
+    {
+      "id": "silver", "name": "白银", "currency": "gold", "cost": 20, "worldLayers": ["dajin"],
+      "requires": "iron",
+      "entries": [
+        { "type": "fragment", "system": "enhance_aid", "tier": "blue", "weight": 18 },
+        { "type": "fragment", "system": "pdef", "tier": "green", "weight": 18 },
+        { "type": "fragment", "system": "mdef", "tier": "green", "weight": 18 },
+        { "type": "fragment", "system": "alchemy", "tier": "blue", "weight": 18 },
+        { "type": "fragment", "system": "tribulation", "tier": "blue", "weight": 18 },
+        { "type": "exp", "amount": 200, "weight": 45 },
+        { "type": "item", "item": "claimCard", "count": 1, "weight": 15 },
+        { "type": "item", "item": "artifactChest", "count": 1, "weight": 12 }
+      ]
+    },
+    { "id": "gold", "name": "黄金", "currency": "cyan", "cost": 10, "worldLayers": [], "requires": "silver", "entries": [] },
+    { "id": "amethyst", "name": "紫晶", "currency": "cyan", "cost": 15, "worldLayers": [], "requires": "gold", "entries": [] },
+    { "id": "platinum", "name": "铂金", "currency": "cyan", "cost": 20, "worldLayers": [], "requires": "amethyst", "entries": [] },
+    { "id": "diamond", "name": "钻石", "currency": "red", "cost": 10, "worldLayers": [], "requires": "platinum", "entries": [] }
+  ],
+  "currencies": [
+    { "id": "gold", "name": "金色系统点" },
+    { "id": "cyan", "name": "青色系统点" },
+    { "id": "red", "name": "红色系统点" }
+  ],
+  "items": [
+    { "id": "claimCard", "name": "领取次数卡", "brief": "任选一个资源子系统额外领取一次；每个子系统每日至多用 2 张。" },
+    { "id": "bloodChest", "name": "精血宝箱", "brief": "打开后自选一种灵兽精血 5 缕。", "picks": ["pet_blood_wolf_wisp", "pet_blood_snake_wisp", "pet_blood_ape_wisp", "pet_blood_tiger_wisp", "pet_blood_turtle_wisp", "pet_blood_peng_wisp"], "amount": 5 },
+    { "id": "artifactChest", "name": "法宝宝箱", "brief": "打开后自选一种法宝或丹火培养材料 5 个。", "picks": ["secret_ice_soul", "secret_fire_pearl", "secret_thunder_bamboo", "secret_soulwood", "secret_ice_crystal", "secret_fire_copper", "secret_thunder_essence", "secret_wood_spirit"], "amount": 5 }
+  ],
+  "recycle": {
+    "maxPointsPerAction": 100000,
+    "gold": {
+      "cultivationPerPoint": { "mortal": 20, "body": 120, "qi": 600, "foundation": 3000, "jindan": 15000, "yuanying": 80000 },
+      "spiritStonePerPoint": { "mortal": 1, "body": 2, "qi": 3, "foundation": 6, "jindan": 15, "yuanying": 30 }
+    }
+  },
+  "activity": {
+    "max": 120,
+    "chests": [
+      { "threshold": 30, "stoneMultiplier": 1, "taskPoints": 10 },
+      { "threshold": 60, "stoneMultiplier": 2, "taskPoints": 20 },
+      { "threshold": 90, "stoneMultiplier": 3, "taskPoints": 30 },
+      { "threshold": 120, "stoneMultiplier": 4, "taskPoints": 40 }
+    ],
+    "chestStoneBase": { "mortal": 10, "body": 15, "qi": 30, "foundation": 80, "jindan": 200, "yuanying": 400 }
+  },
+  "shop": [
+    { "id": "immortalFate", "name": "仙缘", "price": 1, "brief": "高级资源，用于坊市高级区域的珍品。" }
+  ],
+  "tasks": [
+    { "id": "checkin", "name": "每日签到", "desc": "向系统报到，开启今日修行。", "kind": "checkin", "target": 1, "points": 10, "minRealm": "mortal" },
+    { "id": "draw", "name": "天机一抽", "desc": "在系统抽奖中抽取一次（每日首次十连免费）。", "kind": "draw", "target": 1, "points": 10, "minRealm": "mortal" },
+    { "id": "recycle", "name": "系统回收", "desc": "用修为或灵石兑换一次系统点。", "kind": "recycle", "target": 1, "points": 10, "minRealm": "mortal" },
+    { "id": "claim", "name": "子系统领取", "desc": "领取任一资源子系统的每日资源。", "kind": "claim", "target": 1, "points": 10, "minRealm": "mortal", "requires": "resourceSystem" },
+    { "id": "gongfa", "name": "功法精进", "desc": "研习或精进一次功法。", "kind": "counter", "counter": "gongfa", "target": 1, "points": 15, "minRealm": "body" },
+    { "id": "cave", "name": "洞府营建", "desc": "升级洞府设施或招募灵仆一次。", "kind": "counter", "counter": "cave", "target": 1, "points": 10, "minRealm": "body" },
+    { "id": "roots", "name": "灵根培元", "desc": "培养灵根或升级聚灵阵一次。", "kind": "counter", "counter": "roots", "target": 1, "points": 15, "minRealm": "qi", "focusRealm": "qi", "focusPoints": 20 },
+    { "id": "explore", "name": "秘境探幽", "desc": "探索秘境 3 次。", "kind": "explore", "target": 3, "points": 15, "minRealm": "qi", "focusRealm": "qi", "focusPoints": 20 },
+    { "id": "sectSalary", "name": "领取俸禄", "desc": "到宗门领取今日俸禄。", "kind": "sectSalary", "target": 1, "points": 15, "minRealm": "qi", "requires": "sect" },
+    { "id": "sectBounty", "name": "宗门悬赏", "desc": "完成一次宗门悬赏。", "kind": "sectBounty", "target": 1, "points": 15, "minRealm": "qi", "requires": "sect" },
+    { "id": "petHunt", "name": "灵兽巡猎", "desc": "派灵兽巡猎一次。", "kind": "petHunt", "target": 1, "points": 15, "minRealm": "qi", "requires": "pet" },
+    { "id": "wanderer", "name": "游商结缘", "desc": "领取游方商人的今日赠礼。", "kind": "wanderer", "target": 1, "points": 10, "minRealm": "qi" },
+    { "id": "sweep", "name": "秘境扫荡", "desc": "扫荡一次已通关的秘境。", "kind": "sweep", "target": 1, "points": 10, "minRealm": "foundation" },
+    { "id": "sectRetreat", "name": "练功房闭关", "desc": "在宗门练功房闭关一次。", "kind": "sectRetreat", "target": 1, "points": 15, "minRealm": "foundation", "requires": "sect" },
+    { "id": "alchemy", "name": "开炉炼丹", "desc": "在丹房成功炼制一炉丹药。", "kind": "counter", "counter": "alchemy", "target": 1, "points": 20, "minRealm": "foundation", "focusRealm": "foundation", "focusPoints": 25 },
+    { "id": "forging", "name": "起火炼器", "desc": "在炼器房进行一次炼器。", "kind": "counter", "counter": "forging", "target": 1, "points": 20, "minRealm": "foundation", "focusRealm": "foundation", "focusPoints": 25 },
+    { "id": "enhance", "name": "装备强化", "desc": "强化任一装备一次。", "kind": "counter", "counter": "enhance", "target": 1, "points": 15, "minRealm": "foundation" },
+    { "id": "wending", "name": "问鼎登临", "desc": "领取问鼎碑今日登临奖励。", "kind": "wending", "target": 1, "points": 15, "minRealm": "foundation" },
+    { "id": "xuanlu", "name": "玄炉扫荡", "desc": "扫荡一次玄炉秘境。", "kind": "xuanlu", "target": 1, "points": 15, "minRealm": "foundation" },
+    { "id": "dailyRealm", "name": "七境洞天", "desc": "挑战一次七境洞天。", "kind": "dailyRealm", "target": 1, "points": 20, "minRealm": "jindan", "focusRealm": "jindan", "focusPoints": 25 },
+    { "id": "sumeru", "name": "须弥镇压", "desc": "在须弥渡完成一次镇压。", "kind": "sumeru", "target": 1, "points": 20, "minRealm": "jindan", "focusRealm": "jindan", "focusPoints": 25 }
+  ]
+}

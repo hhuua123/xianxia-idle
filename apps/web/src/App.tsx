@@ -25,6 +25,7 @@ import { InventoryPage } from './pages/InventoryPage';
 import { MarketPage } from './pages/MarketPage';
 import { PetYardPage } from './pages/PetYardPage';
 import { BestiaryPage } from './pages/BestiaryPage';
+import { SystemPage } from './pages/SystemPage';
 import { LocalSaveNotice } from './components/LocalSaveNotice';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
@@ -124,8 +125,8 @@ export default function App() {
         <Lobby key={`lobby-${saveEpoch}`} characterTitleRef={characterTitle} />
       ) : (
         <section
-          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? (forbiddenOpen ? ' trial-shell' : alchemyJourney.open || forgingOpen ? ' alchemy-shell' : ' sect-shell') : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : tab === 'beasts' ? ' pet-shell' : tab === 'bestiary' ? ' bestiary-shell' : ''}`}
-          aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? (tab === 'bestiary' ? '图鉴' : '修行')}子页`}
+          className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? (forbiddenOpen ? ' trial-shell' : alchemyJourney.open || forgingOpen ? ' alchemy-shell' : ' sect-shell') : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : tab === 'beasts' ? ' pet-shell' : tab === 'bestiary' ? ' bestiary-shell' : tab === 'system' ? ' sys-shell' : ''}`}
+          aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? (tab === 'bestiary' ? '图鉴' : tab === 'system' ? '天机系统' : '修行')}子页`}
           data-inventory-shell={inventoryOpen || undefined}
         >
           {tab === 'skills' ? (
@@ -146,6 +147,8 @@ export default function App() {
             <PetYardPage backRef={back} />
           ) : tab === 'bestiary' ? (
             <BestiaryPage backRef={back} />
+          ) : tab === 'system' ? (
+            <SystemPage backRef={back} />
           ) : (
             <>
               <header className="lobby-subview-header">
@@ -162,7 +165,7 @@ export default function App() {
       )}
       {canReturnAlchemy&&<div className="alchemy-return"><GameBackButton label="返回丹堂 · 继续配药" onClick={returnAlchemy}/></div>}
       <OfflineReport />
-      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && tab !== 'roots' && tab !== 'bestiary' && !inventoryOpen && !alchemyJourney.open && !forgingOpen && !forbiddenOpen && <DevDebugger />}
+      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && tab !== 'roots' && tab !== 'bestiary' && tab !== 'system' && !inventoryOpen && !alchemyJourney.open && !forgingOpen && !forbiddenOpen && <DevDebugger />}
       <FloatingTextLayer key={`floating-${sync.generation}-${saveEpoch}`} scope={`${sync.generation}:${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay key={`breakthrough-${saveEpoch}`} />
     </div>

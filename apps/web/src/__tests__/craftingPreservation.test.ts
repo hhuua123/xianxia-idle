@@ -114,6 +114,7 @@ it('调试器开局后强化、换装、提纯、灵兽和温养关键操作即�
   expect(validLoadoutState(s().player)).toBe(true);
   const sword = s().player.inventory.find((i) => i.itemId === 'gift_sword')!;
   expect(s().skillAction({ type: 'gear', instanceId: sword.instanceId }).ok).toBe(true);
+  useGameStore.setState({player:addItem(s().player,'secret_sha_pearl',1).nextState});
   expect(s().growthAction({ type: 'enhance', slot: 'weapon' }).ok).toBe(true);
   expect(s().player.equipmentSlots.weapon?.enhanceLevel).toBe(1);
   expect(s().growthAction({ type: 'refine', materialId: 'iron', batches: 2 }).ok).toBe(true);

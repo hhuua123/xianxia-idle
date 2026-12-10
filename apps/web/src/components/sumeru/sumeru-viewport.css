@@ -1,0 +1,199 @@
+/* Fit the three primary screens to the available viewport, preserving readable controls.
+   Only the secondary pet catalogue may scroll when the collection is large. */
+.sumeru-dialog,
+.sumeru-dialog.is-battle {
+  width: calc(100vw - 24px);
+  height: min(900px, calc(100dvh - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+.sumeru-dialog .sumeru-paper {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+.sumeru-header {height: clamp(85px, 15dvh, 135px); flex: none;}
+.sumeru-header h1 {font-size: clamp(28px, 4dvh, 38px);}
+.sumeru-dialogue {height: 65%; font-size: 18px; gap: 16px;}
+.sumeru-dialogue img {height: 100%; width: 95px;}
+.sumeru-dialogue strong {font-size: 23px;}
+.sumeru-preparation {flex: 1; min-height: 0; grid-template-columns: 1fr 1.05fr;}
+.sumeru-panel {min-height: 0; padding: 12px 16px;}
+.sumeru-panel h2 {font-size: 27px; margin-bottom: 12px;}
+.sumeru-targets {display: flex; flex-direction: column; gap: 10px;}
+.sumeru-target {min-height: 0; flex: 1; margin: 0; padding: 15px;}
+.sumeru-target.selected {min-height: 0; flex: 2.4;}
+.sumeru-target h3 {font-size: 27px; margin-bottom: 6px;}
+.sumeru-target p {font-size: 16px; margin: clamp(8px, 2dvh, 20px) 0 10px;}
+.sumeru-target ul {font-size: 14px; line-height: 1.8; padding-top: 9px;}
+.sumeru-target small {font-size: 12px;}
+.sumeru-formation {display: flex; flex-direction: column;}
+.sumeru-section-title {flex: none;}
+.sumeru-slots {flex: 1; min-height: 0; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 7px;}
+.sumeru-slots>button {height: auto; min-height: 0;}
+.sumeru-stats {flex: none; margin-top: 9px; font-size: 17px; padding: 5px;}
+.sumeru-stats strong {font-size: 24px;}
+.sumeru-helper {font-size: 13px; padding-top: 7px;}
+.sumeru-footer {position: static; flex: none; min-height: 64px; padding: 7px 4px 0; gap: 15px;}
+.sumeru-footer .sumeru-jade {height: 56px; min-width: 220px; font-size: 26px!important;}
+.sumeru-footer .sumeru-secondary {height: 44px; font-size: 19px!important;}
+.sumeru-compact-rules {display: none;}
+.sumeru-dialog.is-battle .sumeru-header {height: 46px; margin-bottom: 6px;}
+.is-battle .sumeru-header h1 {font-size: 28px;}
+.sumeru-enemy-status {flex: none;}
+.sumeru-enemy-status>div:first-child {height: 35px;}
+.sumeru-enemy-status>div:first-child h2 {font-size: 28px;}
+.sumeru-boss-hp {margin-bottom: 14px;}
+.sumeru-enemy-status p {padding: 8px 0; font-size: 17px;}
+.sumeru-arena {flex: 1 1 0; height: auto; min-height: 0;}
+.sumeru-battle-pets {flex: none; min-height: 0; padding: 6px 15px; gap: 10px;}
+.sumeru-battle-pets>div {width: 48px; height: 44px;}
+.sumeru-assist-label {font-size: 19px;}
+.sumeru-controls {flex: none; padding: 8px 20px 0;}
+.sumeru-guard {font-size: 17px;}
+.sumeru-timing-tip {padding: 6px 0 13px; font-size: 13px;}
+.sumeru-timing {height: 28px; margin-bottom: 8px;}
+.sumeru-timing>img {height: 65px; width: 72px;}
+.sumeru-strike {height: 60px; width: 300px; font-size: 27px!important;}
+.sumeru-strike small {font-size: 12px;}
+.sumeru-dialog.is-result .sumeru-header {height: 42px; flex: none;}
+.is-result .sumeru-header h1 {font-size: 27px;}
+.sumeru-result {flex: 1; min-height: 0; padding: 0;}
+.sumeru-dialog.is-result .sumeru-scroll {
+  min-height: 0; height: 100%; max-width: 510px; padding: clamp(28px, 5dvh, 48px) 45px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 3px;
+}
+.sumeru-scroll h2 {font-size: 31px; margin: 4px 0;}
+.sumeru-result-damage {margin: 4px 0 0;}
+.sumeru-result-damage strong {font-size: 38px;}
+.sumeru-ticket {height: clamp(65px, 13dvh, 125px); width: auto; max-width: 145px;}
+.sumeru-scroll h3 {font-size: 19px; margin: 0;}
+.sumeru-scroll dl {align-self: stretch; margin: 6px 0; padding: 9px 0;}
+.sumeru-scroll dd {font-size: 18px; margin-top: 3px;}
+.sumeru-scroll .sumeru-muted {margin: 0!important;}
+.sumeru-scroll .sumeru-jade {height: 52px; flex: none; font-size: 23px!important;}
+.sumeru-notice {flex: none; font-size: 12px; padding: 5px;}
+@media (max-width: 900px) {
+  .sumeru-dialog, .sumeru-dialog.is-battle {width: calc(100vw - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); padding: 4px;}
+  .sumeru-dialog .sumeru-paper {padding: 7px;}
+  .sumeru-header {height: 70px;}
+  .sumeru-header h1 {font-size: 25px; padding: 2px 0;}
+  .sumeru-header-end {top: 1px; right: 0;}
+  .sumeru-header-end>span {display: none;}
+  .sumeru-dialogue {height: 38px; gap: 7px; font-size: 12px;}
+  .sumeru-dialogue img {height: 43px; width: 44px;}
+  .sumeru-dialogue strong {font-size: 15px; writing-mode: horizontal-tb; letter-spacing: 0; padding-right: 7px;}
+  .sumeru-dialogue p {font-size: 12px; max-width: none;}
+  .sumeru-preparation {display: flex; flex-direction: column; gap: 5px;}
+  .sumeru-panel {padding: 8px;}
+  .sumeru-panel h2 {font-size: 20px; margin-bottom: 7px; padding-left: 8px; border-left-width: 4px;}
+  .sumeru-targets {flex: 0 0 clamp(145px, 24dvh, 190px); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto minmax(0,1fr) auto; gap: 5px;}
+  .sumeru-targets>h2 {grid-column: 1/-1; margin-bottom: 0;}
+  .sumeru-targets:has(.sumeru-target:only-of-type) {grid-template-columns: 1fr;}
+  .sumeru-target, .sumeru-target.selected {min-height: 0; padding: 8px;}
+  .sumeru-target h3 {font-size: 20px; margin-bottom: 5px;}
+  .sumeru-seal {font-size: 13px; padding: 0 10px;}
+  .sumeru-target p, .sumeru-target ul, .sumeru-target small {display: none;}
+  .sumeru-target>img, .sumeru-target.selected>img {width: 95%; right: -28%; height: 145%; top: -15%;}
+  .sumeru-compact-rules {display: block; grid-column: 1/-1; font-size: 11px; text-align: center; color: #6d654f;}
+  .sumeru-formation {flex: 1;}
+  .sumeru-section-title>span {font-size: 13px;}
+  .sumeru-section-title b {font-size: 17px;}
+  .sumeru-slots {gap: 5px;}
+  .sumeru-slots>button {height: auto; min-height: 0;}
+  .sumeru-slots>button.filled>span {font-size: 14px; left: 5px; bottom: 5px;}
+  .sumeru-slots>button>small {font-size: 11px; right: 4px; bottom: 4px; padding: 1px 3px;}
+  .sumeru-slots>button>b {font-size: 30px;}
+  .sumeru-slots>button>span {font-size: 13px;}
+  .sumeru-stats {font-size: 12px; margin-top: 6px; padding: 3px;}
+  .sumeru-stats strong {font-size: 18px; margin-left: 4px;}
+  .sumeru-stats span+span {padding-left: 7px;}
+  .sumeru-helper {font-size: 11px; padding-top: 4px;}
+  .sumeru-footer {min-height: 0; gap: 3px 10px; padding-top: 5px; justify-content: center;}
+  .sumeru-footer>span {width: 100%; font-size: 11px; text-align: center;}
+  .sumeru-footer .sumeru-jade {min-width: 178px; height: 47px; font-size: 22px!important;}
+  .sumeru-footer .sumeru-secondary {min-width: 108px; height: 38px; font-size: 16px!important;}
+  .sumeru-dialog.is-battle .sumeru-header {height: 34px; margin-bottom: 4px;}
+  .is-battle .sumeru-header h1 {font-size: 23px;}
+  .sumeru-enemy-status {padding: 0;}
+  .sumeru-enemy-status>div:first-child {float: none; width: 100%; height: 25px; margin-bottom: 0;}
+  .sumeru-enemy-status>div:first-child h2 {font-size: 21px;}
+  .sumeru-enemy-status>div:first-child>span {font-size: 12px; top: 3px; right: 2px;}
+  .sumeru-boss-hp {width: 100%; height: 20px; margin: 3px 0 5px;}
+  .sumeru-enemy-status p {padding: 3px 0 6px; margin: 0; font-size: 12px; gap: 4px; border: 0;}
+  .sumeru-enemy-status p>span {font-size: 11px;}
+  .sumeru-damage-track {display: none;}
+  .sumeru-arena {min-height: 0; flex: 1 1 0;}
+  .sumeru-battle-pets {padding: 5px 0; gap: 3px;}
+  .sumeru-battle-pets>div {width: 30px; height: 29px;}
+  .sumeru-assist-label {display: none;}
+  .sumeru-controls {padding: 6px 0 0;}
+  .sumeru-guard {font-size: 12px; gap: 5px;}
+  .sumeru-guard small {font-size: 10px;}
+  .sumeru-timing-tip {font-size: 11px; padding: 6px 0 12px;}
+  .sumeru-timing {height: 25px; margin-bottom: 6px;}
+  .sumeru-timing>img {height: 60px; width: 65px;}
+  .sumeru-strike {width: 240px; min-width: 0; height: 53px; font-size: 24px!important;}
+  .sumeru-strike small {font-size: 11px;}
+  .sumeru-dialog.is-result .sumeru-header {height: 34px;}
+  .is-result .sumeru-header h1 {font-size: 23px;}
+  .sumeru-dialog.is-result .sumeru-scroll {padding: 30px 17px; min-height: 0; width: 100%;}
+  .sumeru-scroll h2 {font-size: 27px;}
+  .sumeru-scroll h3 {font-size: 17px;}
+  .sumeru-scroll dl {gap: 20px; font-size: 12px;}
+  .sumeru-scroll .sumeru-jade {min-width: 190px; height: 47px; font-size: 21px!important;}
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .sumeru-header {height: 88px;}
+  .sumeru-dialogue {height: 48px; font-size: 15px;}
+  .sumeru-dialogue strong {font-size: 19px;}
+  .sumeru-panel h2 {font-size: 23px; margin-bottom: 8px;}
+  .sumeru-target {padding: 10px;}
+  .sumeru-target h3 {font-size: 23px;}
+  .sumeru-target p {margin: 9px 0 6px; font-size: 14px;}
+  .sumeru-target ul {font-size: 12px; line-height: 1.7; padding-top: 5px;}
+  .sumeru-target small {font-size: 11px;}
+  .sumeru-seal {font-size: 16px;}
+  .sumeru-footer {min-height: 56px;}
+  .sumeru-footer .sumeru-jade {height: 48px;}
+}
+@media (min-width: 901px) {
+  .sumeru-combo {top: 8px; font-size: 20px; line-height: 1.15;}
+  .sumeru-combo b {font-size: 32px;}
+  .sumeru-arena-caption {top: 53px; font-size: 14px; padding: 3px 14px;}
+}
+/* Rewards stay accessible without taking another row from the one-screen layout. */
+.sumeru-header-end .sumeru-reward-help {
+  border: 1px solid #aa905e; border-radius: 4px; padding: 6px 10px;
+  background: #fbf5e7e8; color: #71572d; font-size: 15px; line-height: 1.2;
+}
+.sumeru-reward-panel article {display: flex; align-items: center; gap: 12px; padding: 12px 0; border-block-start: 1px solid #d7c5a2;}
+.sumeru-reward-panel article>img {width: 76px; height: 76px; object-fit: contain; flex: none;}
+.sumeru-reward-panel article h3 {font-size: 22px; margin: 0 0 5px;}
+.sumeru-reward-panel article p {margin: 0; font-size: 15px; line-height: 1.8;}
+.sumeru-reward-panel ul {padding-left: 20px; margin: 10px 0 18px; font-size: 14px; line-height: 1.9;}
+.sumeru-timing>.sumeru-sword {left: 0; top: 50%; width: 205px; height: 96px; max-width: none; object-fit: fill; will-change: transform; filter: drop-shadow(0 0 1px #62400d) drop-shadow(0 0 3px #fff4b2);}
+.sumeru-timing-tip {padding-bottom: 21px;}
+.sumeru-timing {margin-bottom: 20px;}
+@media(max-width:900px) {
+  .sumeru-header h1, .is-battle .sumeru-header h1, .is-result .sumeru-header h1 {font-size: 20px; letter-spacing: 0; text-align: left;}
+  .sumeru-header-end {gap: 3px;}
+  .sumeru-header-end .sumeru-reward-help {font-size: 12px; padding: 5px 6px;}
+  .sumeru-header-end>button:last-child {padding: 0 2px; font-size: 26px; border: 0;}
+  .sumeru-timing>.sumeru-sword {width: 160px; height: 82px;}
+  .sumeru-timing-tip {padding-bottom: 18px;}
+  .sumeru-timing {margin-bottom: 17px;}
+  .sumeru-reward-panel article {gap: 8px;}
+  .sumeru-reward-panel article>img {width: 52px; height: 60px;}
+  .sumeru-reward-panel article h3 {font-size: 18px;}
+  .sumeru-reward-panel article p {font-size: 13px;}
+}
+/* Reserve clearance for the larger hilt and tip, outside the readable hint and button. */
+.sumeru-timing-tip {padding-bottom: 32px;}
+.sumeru-timing {margin-bottom: 36px;}
+@media(max-width:900px) {
+  .sumeru-timing-tip {padding-bottom: 30px;}
+  .sumeru-timing {margin-bottom: 27px;}
+}

@@ -1,3 +1,4 @@
+import {confirmProgressionAction} from '../../services/confirmedProgression';
 import { useActionNotice } from '../game/ActionNotice';
 import { ForgingWorkshop } from './ForgingWorkshop';
 import { AlchemyWorkshop } from './AlchemyWorkshop';
@@ -18,7 +19,8 @@ import {
   getMaterialAmount,
   getEquipmentEnhancePlan,
   computeCombatStats,
-  enhanceEquipment,
+  clonePlayerState,
+  countUnlockedItem,
   getEquipmentStatContribution,
   equipGearWithInherit,
   getGearConfig,
@@ -30,7 +32,7 @@ import {
   getRealmConfig,
   type PlayerState,
 } from '@xianxia/shared';
-import { settledLocalAction, useGameStore, type GrowthCommand } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore, type GrowthCommand, type GrowthFeedback } from '../../stores/gameStore';
 import {
   ScrollCard,
   SealButton,
@@ -45,7 +47,15 @@ function useGrowthFeedback() {
   return {
     notice,
     run: async (command: GrowthCommand) => {
-      const result = await settledLocalAction(act(command));
+      let result: GrowthFeedback;
+      if(command.type==='enhance'){
+        const confirmed=await confirmProgressionAction(()=>act(command));
+        result=confirmed.feedback;
+        const receipt=confirmed.response?.actionResults.at(-1);
+        if(confirmed.confirmed&&receipt&&typeof receipt==='object'&&'slot' in receipt&&receipt.slot===command.slot&&'message' in receipt&&typeof receipt.message==='string'&&'success' in receipt){
+          result={ok:true,message:receipt.message,failed:receipt.success===false};
+        }
+      }else result = await settledLocalAction(act(command));
       setNotice(result.message, !result.ok || result.failed ? 'cinnabar' : result.patterned ? 'gold' : 'jade');
       return result;
     },
@@ -200,8 +210,9 @@ export function GearWorkshop() {
           {SKILL_CONFIG.equipmentSlots.map((slot) => {
             const gear = p.equipmentSlots[slot.id],
               cost = getEquipmentEnhancePlan(p, slot.id);
-            const preview = cost ? enhanceEquipment(p, slot.id) : null;
-            const after = preview?.ok ? computeCombatStats(preview.nextState) : null;
+            const preview = cost && gear ? clonePlayerState(p) : null;
+            if(preview)preview.equipmentSlots[slot.id]!.enhanceLevel++;
+            const after = preview ? computeCombatStats(preview) : null;
             return (
               <div key={slot.id}>
                 <h3>
@@ -212,13 +223,14 @@ export function GearWorkshop() {
                   {cost ? (
                     <>
                       {' '}
-                      · 玄铁 <GameNumber value={cost.iron} /> / 灵石{' '}
+                      · <ItemName itemId={cost.materialId} /> ×1 / 灵石{' '}
                       <GameNumber value={cost.spiritStone} />
                     </>
                   ) : (
                     ' · 无可用强化'
                   )}
                 </p>
+                {cost && <p className="sect-meta">成功率 {cost.successRate}%（基础 {cost.baseRate}% · 连败 {cost.failures} 次）。失败不掉级，每败提升10个百分点。</p>}
                 {gear && <EquipmentAttributes itemId={gear.itemId} level={gear.enhanceLevel} rolls={gear.forgedRolls} />}
                 {gear && cost && <p>下一级贡献 · <AttributeBonuses bonuses={getEquipmentStatContribution(gear.itemId, gear.enhanceLevel + 1, gear.forgedRolls).total} /></p>}
                 {after && <div className="equipment-attributes">
@@ -233,7 +245,7 @@ export function GearWorkshop() {
                   variant="jade"
                   disabled={
                     !cost ||
-                    resourceUnits(p.resources.iron) < cost.iron ||
+                    countUnlockedItem(p,cost.materialId) < 1 ||
                     resourceUnits(p.resources.spiritStone) < cost.spiritStone
                   }
                   aria-label={`强化${slot.name}`}

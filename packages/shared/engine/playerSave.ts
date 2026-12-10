@@ -1,3 +1,7 @@
+import { validDailyRealmState } from './secretRealms';
+import { validEnhancementPity } from './crafting';
+import { validSumeruState } from './sumeru';
+import { validSystemState } from './systemEffects';
 import { migratePetsV3 } from './petV3Migration';
 import { validDailySupplies } from './progressionSupplies';
 import { validForging } from './forging';
@@ -61,7 +65,8 @@ function validSavedCultivation(state: PlayerState) {
 /** Validate a complete snapshot as stored, without filling in any defaults. */
 export function validPlayerSaveState(state: PlayerState): boolean {
   try {
-    if (!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
+    if (!validDailyRealmState(state.dailyRealms)||!validEnhancementPity(state)) return false;
+    if (!validSumeruState(state.sumeru)||!validSystemState(state)||!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
     if (state.tribulation !== undefined && (!record(state.tribulation) || state.numericVersion !== 3 ||
         state.tribulation.version !== 1 || !integer(state.tribulation.weaknessRemainingMs) ||
         state.tribulation.weaknessRemainingMs > tribulationRates.weaknessMs)) return false;

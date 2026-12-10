@@ -1,7 +1,7 @@
 import { AttributeNumber } from '../game/AttributeNumber';
 import { useId } from 'react';
 import {
-  SKILL_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getGongfa, getSkillCapacity,
+  CRAFTING_CONFIG, realmMeets, SKILL_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getGongfa, getSkillCapacity,
   getItemConfig,
   type CombatStatId, type EquipmentSlot, type PlayerState,
 } from '@xianxia/shared';
@@ -15,11 +15,12 @@ const displaySlots: EquipmentSlot[] = ['helm','weapon','ring','necklace','armor'
 const core: CombatStatId[] = ['health','attack','spirit','qiRecovery'];
 const secondary: CombatStatId[] = ['physicalResist','magicResist','accuracy','evade','crit','critResist','speed'];
 
-export function CharacterOverview({player, onSlot, onStat, onSkills, activeStat, activeSlot}: {
+export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact, activeStat, activeSlot}: {
   player: PlayerState;
   onSlot: (slot: EquipmentSlot) => void;
   onStat: (id: CombatStatId, anchor: HTMLButtonElement) => void;
   onSkills: (id?: string) => void;
+  onArtifact: () => void;
   activeStat?: CombatStatId;
   activeSlot?: EquipmentSlot;
 }) {
@@ -99,5 +100,10 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, activeStat,
         </div>
       </div>
     </section>
+    {realmMeets(player,CRAFTING_CONFIG.artifact.unlockRealm) && <section className="ns-artifact-summary" aria-label="本命法宝摘要">
+      <img src="/assets/neishi/jade_life_cauldron.webp" alt={player.natalArtifact.name} />
+      <div><small>本命法宝</small><h3>{player.natalArtifact.name}</h3><p>{player.natalArtifact.unlocked ? `${player.natalArtifact.level} 阶 · 器灵经验 ${player.natalArtifact.experience}` : '待激活 · 首次温养激活属性'}</p></div>
+      <button type="button" onClick={onArtifact}>前往温养 ›</button>
+    </section>}
   </div>;
 }

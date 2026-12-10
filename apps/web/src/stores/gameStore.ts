@@ -1,3 +1,7 @@
+import {executeDailyRealm, type DailyRealmCommand} from '@xianxia/shared';
+import { executeSumeru, type SumeruCommand } from '@xianxia/shared';
+import { executeSystem, type SystemCommand } from '@xianxia/shared';
+import { systemReasonText } from '../lib/systemPresentation';
 import { autoRunSecretRealm } from '@xianxia/shared';
 import {challengeXuanlu,sweepXuanlu} from '@xianxia/shared';
 import {XUANLU_ACTION_MESSAGES} from '../utils/xuanluFeedback';
@@ -251,7 +255,8 @@ export type TabId =
   | 'bag'
   | 'beasts'
   | 'bestiary'
-  | 'friends';
+  | 'friends'
+  | 'system';
 /** 修炼 Tab 内部子视图（GDD 五大主 Tab 未单列灵根，由修炼页承载） */
 export type CultivateView = 'meditate' | 'roots';
 
@@ -530,6 +535,9 @@ export interface CommerceFeedback extends ActionFeedback {
   detail?: CommerceBattleDetail;
 }
 interface GameStore {
+  dailyRealmAction: (command: DailyRealmCommand) => ActionFeedback;
+  sumeruAction: (command: SumeruCommand) => ActionFeedback;
+  systemAction: (command: SystemCommand) => ActionFeedback;
   commerceAction: (command: CommerceCommand) => CommerceFeedback;
   equipPlayerTitle: (titleId: string) => ActionFeedback;
   worldAction: (command: WorldCommand) => WorldFeedback;
@@ -742,6 +750,31 @@ export const useGameStore = create<GameStore>()(
           };
         });
       },
+      dailyRealmAction: (command) => {
+        const online=syncClient.queue({kind:'dailyRealm',command});if(online)return online;
+        get().advanceClock(Date.now());
+        const r=executeDailyRealm(get().player,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});
+        if(!r.ok)return {ok:false,message:r.reason};
+        return commitFeedback(get().saveLocal({player:r.nextState,pills:getInventoryPillCounts(r.nextState)}),()=>({ok:true,message:r.detail?(r.detail.won?'本层已通关，奖励已收入纳戒':'挑战未成，可重试本层'):'阵局已更新'}));
+      },
+      sumeruAction: (command) => {
+        const online = syncClient.queue({kind:'sumeru',command});
+        if (online) return online;
+        const now = Date.now();
+        get().advanceClock(now);
+        const result = executeSumeru(get().player,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH},now);
+        if (!result.ok) return {ok:false,message:result.reason};
+        return commitFeedback(get().saveLocal({player:result.nextState,pills:getInventoryPillCounts(result.nextState)}),()=>({ok:true,message:command.type==='start'?'镇阵已启':'镇压结算完成'}));
+      },
+      systemAction: (command) => {
+        const online = syncClient.queue({kind:'system',command});
+        if (online) return online;
+        get().advanceClock(Date.now());
+        const result = executeSystem(get().player,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});
+        if (!result.ok) return {ok:false,message:systemReasonText(result.reason)};
+        const message = result.detail.message;
+        return commitFeedback(get().saveLocal({player:result.nextState,pills:getInventoryPillCounts(result.nextState)}),()=>({ok:true,message}));
+      },
       commerceAction: (command) => {
         const online = syncClient.queue({ kind: 'commerce', command });
         if (online) return online;
@@ -919,9 +952,9 @@ export const useGameStore = create<GameStore>()(
           }
           case 'craft': return {ok:false,message:'请使用已掌握的丹方炼丹'};
           case 'enhance': {
-            const r = enhanceEquipment(p, command.slot);
+            const r = enhanceEquipment(p, command.slot, {keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});
             result = r;
-            if (r.ok) message = `装备强化 +${r.detail.level}`;
+            if (r.ok) {message = r.detail.message;failed=!r.detail.success;}
             break;
           }
           case 'artifact': {

@@ -5,6 +5,7 @@ import { MAP_CONFIG } from './mapConfig';
 import { SECT_CONFIG } from './sectConfig';
 import { clonePlayerState } from './state';
 import { rejectAction, succeedAction } from './action';
+import { rolloverSystemDay } from './systemEffects';
 export function getMapDayKey(epochSeconds: number) {
   if (!Number.isSafeInteger(epochSeconds) || epochSeconds < 0)
     throw new Error('[stamina] invalid epoch');
@@ -61,8 +62,15 @@ export function applyDailyStaminaReset(
   const prev = state.stamina,
     limits = getStaminaLimits(state);
   if (currentDayKey <= prev.lastResetDayKey) {
-    if (prev.dailyMax === limits.dailyMax && prev.reserveMax === limits.reserveMax) return state;
+    if (prev.dailyMax === limits.dailyMax && prev.reserveMax === limits.reserveMax) {
+      if (state.system || prev.lastResetDayKey < 0) return state;
+      // 旧存档首次进入系统：按当日计数开账，不必等到次日重置。
+      const opened = clonePlayerState(state);
+      opened.system = rolloverSystemDay(opened, prev.lastResetDayKey);
+      return opened;
+    }
     const synced = clonePlayerState(state);
+    if (!synced.system && prev.lastResetDayKey >= 0) synced.system = rolloverSystemDay(synced, prev.lastResetDayKey);
     synced.stamina = {
       ...prev,
       ...limits,
@@ -90,6 +98,7 @@ export function applyDailyStaminaReset(
     next.stamina.reserve = Math.min(prev.reserve, limits.reserveMax);
   }
   next.stamina.lastResetDayKey = currentDayKey;
+  next.system = rolloverSystemDay(next, currentDayKey);
   return normalizePets(next, false);
 }
 export function consumeStamina(state: PlayerState, cost: number) {

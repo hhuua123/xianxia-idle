@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "slots": 9,
+  "stepMs": 20,
+  "strikeCooldownMs": 240,
+  "frenzyMs": 2600,
+  "staggerMs": 540,
+  "bosses": [
+    {
+      "id": "jiao",
+      "name": "镇渊玄蛟",
+      "realmId": "jindan",
+      "description": "玄蛟翻涌，渡口灵脉震荡。",
+      "durationMs": 45000,
+      "hp": 750000,
+      "roarIntervalMs": 5800,
+      "roarDamage": 920,
+      "cursorSpeed": 56,
+      "goodWidth": 29,
+      "perfectWidth": 12,
+      "rewardId": "disciple_recruit_blue",
+      "art": "beast-jiao"
+    },
+    {
+      "id": "hou",
+      "name": "噬空雷犼",
+      "realmId": "yuanying",
+      "description": "雷犼噬空，须弥封印将裂。",
+      "durationMs": 45000,
+      "hp": 3100000,
+      "roarIntervalMs": 5000,
+      "roarDamage": 3335,
+      "cursorSpeed": 68,
+      "goodWidth": 27,
+      "perfectWidth": 11,
+      "rewardId": "disciple_recruit_purple",
+      "art": "beast-hou"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "disciple_recruit_blue",
+      "name": "上品弟子招募卷",
+      "grade": "上品",
+      "color": "#246ca0",
+      "art": "recruit-blue"
+    },
+    {
+      "id": "disciple_recruit_purple",
+      "name": "珍品弟子招募卷",
+      "grade": "珍品",
+      "color": "#8744a5",
+      "art": "recruit-purple"
+    },
+    {
+      "id": "disciple_recruit_gold",
+      "name": "灵品弟子招募卷",
+      "grade": "灵品",
+      "color": "#ad7a19",
+      "art": "recruit-gold"
+    },
+    {
+      "id": "disciple_recruit_cyan",
+      "name": "地品弟子招募卷",
+      "grade": "地品",
+      "color": "#168d96",
+      "art": "recruit-cyan"
+    }
+  ],
+  "formation": {
+    "petSpiritWeight": 0.45,
+    "petHealthWeight": 0.45,
+    "petBaseIntervalMs": 1500,
+    "petMinIntervalMs": 600,
+    "petSpeedCap": 90,
+    "petSpeedMs": 5,
+    "ownerSpiritWeight": 0.6,
+    "ownerSwordMultiplier": 1.8,
+    "petSwordWeight": 0.18
+  },
+  "strike": {
+    "perfectMultiplier": 2.2,
+    "perfectComboStep": 0.2,
+    "perfectComboCap": 2.4,
+    "goodMultiplier": 1.05,
+    "goodComboStep": 0.1,
+    "goodComboCap": 1.6,
+    "missRoarFraction": 0.3,
+    "hitTolerance": 1.2,
+    "frenzySpeed": 2
+  },
+  "legacyRules": {
+    "jiao": {
+      "roarDamage": 1800,
+      "roarIntervalMs": 5200,
+      "cursorSpeed": 68,
+      "goodWidth": 24,
+      "perfectWidth": 9
+    },
+    "hou": {
+      "roarDamage": 5800,
+      "roarIntervalMs": 4300,
+      "cursorSpeed": 84,
+      "goodWidth": 21,
+      "perfectWidth": 8
+    },
+    "missRoarFraction": 0.45
+  },
+  "previousRules": {
+    "jiao": {
+      "cursorSpeed": 56,
+      "goodWidth": 30,
+      "perfectWidth": 13,
+      "roarDamage": 800,
+      "roarIntervalMs": 6000
+    },
+    "hou": {
+      "cursorSpeed": 68,
+      "goodWidth": 28,
+      "perfectWidth": 12,
+      "roarDamage": 2900,
+      "roarIntervalMs": 5200
+    }
+  },
+  "countdownMs": 3000
+}

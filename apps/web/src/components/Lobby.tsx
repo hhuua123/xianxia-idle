@@ -15,6 +15,7 @@ import { settledLocalAction, useGameStore, type TabId } from '../stores/gameStor
 import { RealmLabel } from './game/RealmGrade';
 import { realmDisplayName } from './shell';
 import { CultivationScene } from '../pages/CultivatePage';
+import { SystemSprite } from './system/SystemSprite';
 import { ScrollModal, SealButton } from './game';
 import { AuthModal, SettingsButton } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
@@ -301,6 +302,8 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         </aside>
 
         <CultivationScene />
+
+        <SystemSprite />
 
         <nav aria-label="主导航" className="lv2-landmarks">
           {LOBBY_SCENE.props.map((prop) => {

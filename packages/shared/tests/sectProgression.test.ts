@@ -148,7 +148,8 @@ describe('闭关修为与炉鼎',()=>{
   const crafted=g.executeAlchemy(p,{intent,actionId:1,quote:g.alchemyQuote(p,intent)},seed);expect(crafted.ok).toBe(true);
   expect(p.resources.spiritStone-crafted.nextState.resources.spiritStone).toBe(g.unitsToMicros(80));
   p.resources.iron=g.unitsToMicros(100);p=give(p,'commerce_foundation_weapon');p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;
-  const cost=g.getEquipmentEnhancePlan(p,'weapon')!,up=g.enhanceEquipment(p,'weapon');expect(up.ok).toBe(true);
+  p=give(p,'secret_sha_pearl');
+  const cost=g.getEquipmentEnhancePlan(p,'weapon')!,up=g.enhanceEquipment(p,'weapon',seed);expect(up.ok).toBe(true);
   expect(cost.spiritStone).toBe(18);expect(p.resources.spiritStone-up.nextState.resources.spiritStone).toBe(g.unitsToMicros(18));
  });
  it('炼丹长老从练气出售练气破境丹，限售及次数在同一权威状态中保存',()=>{

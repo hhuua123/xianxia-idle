@@ -240,6 +240,7 @@ export class SyncClient {
     });
     if (wasOnline) this.ports?.local?.();
   }
+  getPendingRequestId = () => this.session?.qiRequestId;
   subscribe = (f: () => void) => {
     this.listeners.add(f);
     return () => {

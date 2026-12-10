@@ -84,6 +84,7 @@ export function replayAction(
   p: g.PlayerState,
   a: ClientAction,
   seed: g.BattleSeed,
+  authoritativeNowMs?: number,
 ): ReplayResult {
   const reject = (reason: string): ReplayResult => ({
     ok: false,
@@ -96,6 +97,9 @@ export function replayAction(
     : ('quote' in a ? a.quote : undefined);
   if (expectedQuote !== (receivedQuote ?? null)) return reject('stale_qi_quote');
   switch (a.kind) {
+    case 'dailyRealm': return g.executeDailyRealm(p,a.command,seed);
+    case 'sumeru': return g.executeSumeru(p,a.command,seed,authoritativeNowMs);
+    case 'system': return g.executeSystem(p,a.command,seed);
     case 'pet': return executePetAction(p, a, {}, seed);
     case 'sellGongfaBook': return g.sellGongfaBook(p, a.instanceId, a.quantity);
     case 'equipTitle': return g.equipTitle(p, a.titleId);
@@ -162,7 +166,7 @@ export function replayAction(
         case 'craft':
           return {ok:false,nextState:p,reason:'use_alchemy_workshop'};
         case 'enhance':
-          return g.enhanceEquipment(p, c.slot);
+          return g.enhanceEquipment(p, c.slot, seed);
         case 'artifact':
           return g.feedNatalArtifact(p, c.instanceIds, c.iron);
         case 'refine':

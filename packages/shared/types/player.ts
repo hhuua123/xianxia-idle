@@ -1,3 +1,4 @@
+import type { SumeruState } from '../engine/sumeru';
 import type { ForgingState } from './forging';
 import type { AlchemyState } from './alchemy';
 import type { TournamentRecord } from '../engine/sectTournament';
@@ -326,6 +327,12 @@ export interface PlayerState {
   inventoryNextId: number;
   sect: SectState;
   commerce: CommerceState;
+  sumeru?: SumeruState;
+  /** 系统（随身天机）：子系统、抽奖、回收与日常任务。 */
+  system?: import('../engine/systemEffects').SystemState;
+  dailyRealms?: import("../engine/secretRealms").DailyRealmState;
+  enhancementPity?: Partial<Record<EquipmentSlot, number>>;
+  enhancementSerial?: number;
   /** 世界层级（大晋篇预留钩子） */
   worldLayer: WorldLayer;
   /** 转世重修次数（川国篇预留字段，首版恒为 0，暂不开放） */

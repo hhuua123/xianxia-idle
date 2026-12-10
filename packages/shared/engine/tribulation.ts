@@ -1,4 +1,5 @@
 import { createPlayerCombatUnit } from './stats';
+import { systemTribulationBonus } from './systemEffects';
 import { runBattle } from './combatEngine';
 import data from '../config/tribulationRates.json';
 import { getRealmConfig, getPojingPillForRealm, POJING, TRIBULATION } from './config';
@@ -57,11 +58,13 @@ export function getTribulationPlan(state: PlayerState, pillCount = 0, demonPillC
   const pillsAvailable = pill ? countUnlockedItem(state, pill.id) : 0;
   const validPillCount = Number.isSafeInteger(pillCount) && pillCount >= 0 && pillCount <= maxPills;
   const pillBonus = validPillCount ? pillCount * POJING.bonusPerPill : 0;
+  // 系统·渡劫堪破：常驻成功率加成。
+  const systemBonus = systemTribulationBonus(state);
   const cost = cultivationCostMicro(step.nextCostPoints);
   const loss = cost * BigInt(data.failureLoss.numerator) / BigInt(data.failureLoss.denominator);
   return {gate,target,demonPillId,demonPillsAvailable,demonStrength,validDemonCount,demonPillCount,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
     pillId:pill?.id ?? null,maxPills,pillsAvailable,pillCount:validPillCount ? pillCount : 0,validPillCount,
-    successRate:Math.min(1,basePercent/100+failBonus+pillBonus),costMicro:cost.toString(),failureLossMicro:loss.toString(),
+    systemBonus,successRate:Math.min(1,basePercent/100+failBonus+pillBonus+systemBonus),costMicro:cost.toString(),failureLossMicro:loss.toString(),
     weaknessRemainingMs:state.tribulation.weaknessRemainingMs,
     ready:state.tribulation.weaknessRemainingMs === 0 && parseCultivationAmount(state.realm.cultivationMicro) >= cost};
 }

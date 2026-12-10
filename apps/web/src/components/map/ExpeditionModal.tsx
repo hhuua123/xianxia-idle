@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
-  MAP_CONFIG, getExpeditionCondition, getExpeditionGuardian,
+  MAP_CONFIG, countUnlockedItem, getExpeditionCondition, getExpeditionGuardian,
   getExpeditionPaths, getExpeditionStep, getRemainingRealmRuns, isExpeditionChainDue,
   type MapReward, type ExpeditionPath, type PlayerState, type SecretRealmConfig,
 } from '@xianxia/shared';
@@ -122,7 +122,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
         <button className="journey-loot-button" onClick={() => setLootOpen(true)}>本次收获 <span>灵石 +{formatGameNumber(loot.spiritStones)} · 藏物 {formatGameNumber(loot.items.reduce((n, i) => n + i.quantity, 0))} 件</span><b>查看 ›</b></button>
         <div className="journey-resources">
           <span><i className="journey-resource-icon is-stamina" aria-hidden="true" />精力 <b>{player.stamina.current}/{player.stamina.dailyMax}</b></span>
-          <span><i className="journey-resource-icon is-reserve" aria-hidden="true" />备用精力 <b>{player.stamina.reserve}</b></span>
+          <span><i className="journey-resource-icon is-map-token" aria-hidden="true" />扫荡令 <b>{countUnlockedItem(player, 'map_token')} 枚</b></span>
           <span><i className="journey-resource-icon is-daily" aria-hidden="true" />今日 <b>{MAP_CONFIG.dailyRunLimit - remaining}/{MAP_CONFIG.dailyRunLimit}</b></span>
         </div>
         {step && <div className="journey-return">

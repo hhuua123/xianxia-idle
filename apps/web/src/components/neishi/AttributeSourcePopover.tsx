@@ -42,6 +42,7 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
       case 'origin': case 'passive': case 'attack': return [`${source.kind === 'origin' ? '主修心法' : source.kind === 'attack' ? '攻击功法' : '防御功法'} · ${getGongfa(source.sourceId)?.name}`,()=>onSkills(source.sourceId)];
       case 'alchemy': return ['丹药滋养'];
       case 'pet': return ['出战灵兽 · 皇级光环'];
+      case 'system': return [`系统 · ${source.sourceId === 'attack' ? '攻击强化' : source.sourceId === 'health' ? '生命强化' : source.sourceId === 'physicalResist' ? '物抗强化' : '法抗强化'}`];
       case 'artifact': return [player.natalArtifact.name];
       case 'codex': return [`旧道藏底蕴 · ${getLegacySkillConfig(source.sourceId)?.name ?? '已承传'}`,onCodex];
       case 'multiplier': return ['共鸣与衰朽结算'];

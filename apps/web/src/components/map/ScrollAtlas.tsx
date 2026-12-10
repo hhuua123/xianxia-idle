@@ -6,6 +6,7 @@ import {
   type PointerEvent,
 } from 'react';
 import {
+  dailyRealmsUnlocked,
   getVisibleRealmNodes,
   getSecretRealmConfig,
   MAP_CONFIG, PROGRESSION,
@@ -38,10 +39,12 @@ export function ScrollAtlas({
   player,
   selected,
   onSelect,
+  onDailyRealms,
 }: {
   player: PlayerState;
   selected: string;
   onSelect: (id: string) => void;
+  onDailyRealms?: () => void;
 }) {
   const current = player.mapProgress.currentMapNodeId;
   const currentNode = nodeById.get(current) ?? nodeById.get(MAP_START_NODE_ID)!;
@@ -239,6 +242,7 @@ export function ScrollAtlas({
               );
             })}
           </svg>
+          {onDailyRealms && dailyRealmsUnlocked(player) && <button type="button" className="atlas-node atlas-daily-entrance" style={{left:3455,top:320}} onClick={onDailyRealms} aria-label="进入秘境地图"><img src="/assets/secret-realms/v2/entrance.png" alt="" className="atlas-secret-portal"/><span className="atlas-node-name">四秘境</span><span className="atlas-node-status">七境洞天 · 每日挑战</span></button>}
           {nodes.map((node) => {
             const locked = statuses.get(node.id) === 'preview_locked';
             const realm = getSecretRealmConfig(node.id);

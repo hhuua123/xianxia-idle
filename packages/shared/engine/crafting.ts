@@ -1,3 +1,5 @@
+import dailyRules from '../config/secretRealms.json';
+import { EQUIPMENT_SLOT_IDS } from '../types/player';
 import { SECT_PROGRESSION } from './sectProgressionConfig';
 import { workshopSpiritStoneCost } from './workshopTools';
 import { useRetreatToken } from './retreat';
@@ -154,25 +156,39 @@ export function craftPill(
     patternedChance: plan.patternedChance,
   });
 }
+export function validEnhancementPity(p:PlayerState):boolean {
+  return (p.enhancementSerial===undefined||Number.isSafeInteger(p.enhancementSerial)&&p.enhancementSerial>=0&&p.enhancementSerial<100000000) &&
+    (p.enhancementPity===undefined||!!p.enhancementPity&&typeof p.enhancementPity==='object'&&!Array.isArray(p.enhancementPity)&&Object.entries(p.enhancementPity).every(([slot,n])=>EQUIPMENT_SLOT_IDS.includes(slot as EquipmentSlot)&&Number.isSafeInteger(n)&&n>=0&&n<=10));
+}
 export function getEquipmentEnhancePlan(state: PlayerState, slot: EquipmentSlot) {
   const gear = state.equipmentSlots[slot];
   const base = gear ? CRAFTING_CONFIG.enhancement.costs[gear.enhanceLevel] : undefined;
-  return base ? {...base, spiritStone: workshopSpiritStoneCost(state, 'forging', base.spiritStone)} : undefined;
+  if(!base||!gear)return undefined;
+  const baseRate=dailyRules.enhanceRates[gear.enhanceLevel],failures=state.enhancementPity?.[slot]??0;
+  return {...base, iron:0, materialId:gear.enhanceLevel<5?'secret_sha_pearl':'secret_fu_stone',materialCount:1,
+    baseRate,failures,successRate:Math.min(100,baseRate+failures*dailyRules.enhancePity),
+    spiritStone: workshopSpiritStoneCost(state, 'forging', base.spiritStone)};
 }
-export function enhanceEquipment(state: PlayerState, slot: EquipmentSlot) {
-  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
-  const gear = state.equipmentSlots[slot],
-    cost = getEquipmentEnhancePlan(state, slot);
+export function enhanceEquipment(state: PlayerState, slot: EquipmentSlot, seed?:BattleSeed) {
+  if (!validLoadoutState(state)||!validEnhancementPity(state)) return rejectAction(state, 'invalid_crafting_state');
+  if(!seed||!isValidRngKeyPart(seed.keyLow)||!isValidRngKeyPart(seed.keyHigh))return rejectAction(state,'invalid_seed');
+  const gear = state.equipmentSlots[slot], cost = getEquipmentEnhancePlan(state, slot);
   if (!gear || !cost) return rejectAction(state, 'equipment_missing_or_max');
-  const iron = consumeCraftingMaterial(state, 'iron', cost.iron);
-  if (!iron.ok) return iron;
   const coins = unitsToMicros(cost.spiritStone);
   if (!Number.isSafeInteger(state.resources.spiritStone) || state.resources.spiritStone < coins)
     return rejectAction(state, 'insufficient_currency');
-  const next = iron.nextState;
+  if(countUnlockedItem(state,cost.materialId)<1)return rejectAction(state,'强化材料不足，请前往秘境');
+  let next=clonePlayerState(state);
+  const entry=next.inventory.find(i=>i.itemId===cost.materialId&&!i.locked&&i.quantity>0)!;
+  const removed=removeItem(next,entry.instanceId,1);if(!removed.ok)return rejectAction(state,removed.reason);next=removed.nextState;
   next.resources.spiritStone -= coins;
-  next.equipmentSlots[slot]!.enhanceLevel++;
-  return succeedAction(next, { slot, level: next.equipmentSlots[slot]!.enhanceLevel });
+  const serial=(state.enhancementSerial??0)+1;
+  const success=keyedUniform(seed.keyLow,seed.keyHigh,serial)<cost.successRate/100;
+  if(success)next.equipmentSlots[slot]!.enhanceLevel++;
+  next.enhancementSerial=serial;
+  next.enhancementPity={...state.enhancementPity,[slot]:success?0:cost.failures+1};
+  return succeedAction(next, { slot, level: next.equipmentSlots[slot]!.enhanceLevel,success,successRate:cost.successRate,
+    message:success?`装备强化 +${next.equipmentSlots[slot]!.enhanceLevel}`:`强化未成，等级不变；下次成功率 ${Math.min(100,cost.successRate+dailyRules.enhancePity)}%` });
 }
 /** 所有换装入口最终复用skill.ts中的同一转移规则，不存在普通换装绕过继承。 */
 export const equipGearWithInherit = equipGear;

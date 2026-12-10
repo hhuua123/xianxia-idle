@@ -11,9 +11,15 @@ const preview = query.get('tribulationPreview') === '1' ||
   (import.meta.env.VITE_TRIBULATION_PREVIEW === '1' && query.get('game') !== '1');
 const TribulationPreview = lazy(() => import('./preview/TribulationPreview'));
 const battlePreview = query.get('battlePreview') === '1';
+const SecretRealmsPreview = lazy(() => import('./preview/SecretRealmsPreview'));
+const SumeruPreview = lazy(() => import('./preview/SumeruPreview'));
 const BattlePreview = lazy(() => import('./preview/BattlePreview'));
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>{battlePreview
+  <StrictMode>{query.has('secretRealmsPreview')
+    ? <Suspense fallback={<div />}><SecretRealmsPreview /></Suspense>
+    : query.has('sumeruPreview')
+    ? <Suspense fallback={<div />}><SumeruPreview /></Suspense>
+    : battlePreview
     ? <Suspense fallback={<div style={{background:'#202a29',height:'100dvh'}} />}><BattlePreview /></Suspense>
     : preview
     ? <Suspense fallback={<div style={{background:'#202a29',height:'100dvh'}} />}><TribulationPreview /></Suspense>

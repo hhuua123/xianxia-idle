@@ -43,7 +43,7 @@ const publicSave = (s: SaveRecord, now: number, message?: string, economicVersio
   serverNow: now,
   pendingMs: s.pendingMs,
   // 下发前清掉已下架物品，客户端不会收到无法识别的物品。
-  state: g.purgeRetiredItems(s.state),
+  state: g.publicDailyRealmPlayer(g.purgeRetiredItems(s.state)),
   actionResults: [],
   economicVersion,
   economicRulesVersion,
@@ -55,6 +55,10 @@ function unreadableSave() {
 /** Random action must be last: a deliberately failing dependent action must not become a free RNG oracle. */
 export function isRandom(a: g.ClientAction) {
   return (
+    (a.kind === 'dailyRealm' && ['challenge','reveal','chord'].includes(a.command.type)) ||
+    (a.kind === 'growth' && a.command.type === 'enhance') ||
+    (a.kind === 'sumeru' && a.command.type === 'start') ||
+    (a.kind === 'system' && a.command.type === 'draw') ||
     (a.kind === 'pet' && ['hunt','v3Refine','v3Dissolve','starter','claimPending','buyPet','exchangePet'].includes(a.command.type)) ||
     a.kind === 'realmBreakthrough' ||
     a.kind === 'testRoots' ||
@@ -334,7 +338,7 @@ export class SyncService {
       let nonce = before.nonce;
       for (const [index, action] of parsed.data.actions.entries()) {
         nonce++;
-        const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce));
+        const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce), now);
         if (!result.ok && ['retreat_storage_full','retreat_already_claimed','retreat_realm_required',
           'workshop_tool_owned','workshop_realm_required','duty_requirements','bounty_realm_required',
           'bounty_already_completed','sect_donation_removed'].includes(result.reason ?? ''))
@@ -403,7 +407,7 @@ export class SyncService {
           version: next.version,
           serverNow: now,
           pendingMs,
-          state,
+          state: g.publicDailyRealmPlayer(state),
           economicVersion,
           economicRulesVersion,
           tickSummary: economicVersion === 3 ? tick.summary : {

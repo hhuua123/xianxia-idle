@@ -1,4 +1,5 @@
 import { copyPetCollection, freshPets } from './petState';
+import { copySystemState } from './systemEffects';
 import { legacyCultivationAmount } from './cultivationMoney';
 import { migrateMapProgress } from './mapMigration';
 import {
@@ -295,6 +296,10 @@ export function clonePlayerState(state: PlayerState): PlayerState {
           ? {...state.cultivationV3.migration.cultivationBuff} : null},
     }} : {}),
     commerce: { ...state.commerce, defeatedGolems: [...state.commerce.defeatedGolems] },
+    ...(state.dailyRealms ? {dailyRealms: structuredClone(state.dailyRealms)} : {}),
+    ...(state.enhancementPity ? {enhancementPity: {...state.enhancementPity}} : {}),
+    ...(state.sumeru ? {sumeru: structuredClone(state.sumeru)} : {}),
+    ...(state.system ? {system: copySystemState(state.system)} : {}),
     fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
     trials: {
       ...state.trials,

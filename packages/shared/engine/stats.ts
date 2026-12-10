@@ -1,4 +1,5 @@
 import { petV3OwnerBonuses } from './petV3';
+import { systemStatBonuses } from './systemEffects';
 import { alchemyBonuses } from './alchemy';
 import { getActivePet, getPetAura, getPetBattleInput } from './petStats';
 import { BATTLE_FORMATIONS } from './battleFormations';
@@ -19,7 +20,7 @@ import { SKILL_CONFIG, getSkillConfig, getGearConfig } from './skillConfig';
 import { getSpiritResonance } from './spiritRoot';
 import { getLearnedGongfa, canEquipGongfa } from './skill';
 import { SKILL_SYSTEM_VERSION } from './gongfaConfig';
-export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'alchemy' | 'pet' | 'multiplier';
+export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'alchemy' | 'pet' | 'system' | 'multiplier';
 export interface StatSourceStep {
   kind: StatSourceKind;
   sourceId: string;
@@ -104,6 +105,8 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
   }
   if (state.natalArtifact.unlocked)
     add('artifact', 'natalArtifact', CRAFTING_CONFIG.artifact.statsPerLevel, state.natalArtifact.level);
+  for (const [stat, value] of Object.entries(systemStatBonuses(state)))
+    if (value) add('system', stat, { [stat]: value }, 1);
   const activePet = includePet ? getActivePet(state) : undefined;
   const aura = getPetAura(activePet);
   let originPercent: { id: string; stat: CombatStatId; pp: number } | undefined;

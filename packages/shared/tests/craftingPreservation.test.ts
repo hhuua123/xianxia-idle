@@ -158,11 +158,12 @@ describe('强化继承与本命温养', () => {
     const before = computeCombatStats(p),
       iron = p.resources.iron,
       coins = p.resources.spiritStone;
-    const up = enhanceEquipment(p, 'weapon');
+    p = item(p, 'secret_sha_pearl');
+    const up = enhanceEquipment(p, 'weapon', seed);
     expect(up.ok).toBe(true);
     p = up.nextState;
     expect(p.equipmentSlots.weapon?.enhanceLevel).toBe(1);
-    expect(iron - p.resources.iron).toBe(unitsToMicros(10));
+    expect(iron - p.resources.iron).toBe(0);
     expect(coins - p.resources.spiritStone).toBe(unitsToMicros(20));
     expect(computeCombatStats(p).attack - before.attack).toBeCloseTo(0.48043424, 8);
     p = item(p, 'gift_saber');
@@ -207,12 +208,12 @@ describe('强化继承与本命温养', () => {
     let p = item(ready(), 'gift_sword');
     p = equipGearWithInherit(p, p.inventory[0].instanceId).nextState;
     p.resources.iron = 0;
-    expect(enhanceEquipment(p, 'weapon').nextState).toBe(p);
+    expect(enhanceEquipment(p, 'weapon', seed).nextState).toBe(p);
     p.resources.iron = unitsToMicros(1000);
     p.resources.spiritStone = 0;
-    expect(enhanceEquipment(p, 'weapon').nextState).toBe(p);
+    expect(enhanceEquipment(p, 'weapon', seed).nextState).toBe(p);
     p.equipmentSlots.weapon!.enhanceLevel = 10;
-    expect(enhanceEquipment(p, 'weapon').nextState).toBe(p);
+    expect(enhanceEquipment(p, 'weapon', seed).nextState).toBe(p);
   });
 });
 describe('满重道藏与老物资', () => {
@@ -451,7 +452,8 @@ it.each(SKILL_CONFIG.equipmentSlots)(
     let p = item(ready(), cfg.itemId);
     const id = p.inventory[0].instanceId;
     p = equipGearWithInherit(p, id).nextState;
-    p = enhanceEquipment(p, slot.id).nextState;
+    p = item(p, 'secret_sha_pearl');
+    p = enhanceEquipment(p, slot.id, seed).nextState;
     expect(p.equipmentSlots[slot.id]?.enhanceLevel).toBe(1);
     expect(feedNatalArtifact(p, [id], 0).nextState).toBe(p);
     const out = unequipGear(p, slot.id);

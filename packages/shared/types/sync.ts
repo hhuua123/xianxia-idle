@@ -101,6 +101,28 @@ const world = z.discriminatedUnion('type', [
 const facility = z.enum(['farm', 'forest', 'mine', 'garden', 'vein']);
 export const clientActionSchema = z.discriminatedUnion('kind', [
   petActionSchema,
+  z.strictObject({kind:z.literal('dailyRealm'),command:z.discriminatedUnion('type',[
+    action('challenge',{realmId:z.enum(['ice','fire','dragon','shadow','sha','fu']),floor:int.min(1).max(6),day:int,serial:instance}),
+    action('towerStart',{floor:int.min(1).max(4),day:int,serial:instance}),
+    action('reveal',{cell:int.max(48),day:int,serial:instance}),
+    action('flag',{cell:int.max(48),day:int,serial:instance}),
+    action('chord',{cell:int.max(48),day:int,serial:instance}),
+  ])}),
+  z.strictObject({kind:z.literal('sumeru'),command:z.discriminatedUnion('type',[
+    action('start',{bossId:z.enum(['jiao','hou']),petIds:z.array(instance).max(9),serial:instance}),
+    action('finish',{runId:instance,hits:z.array(int.max(45000)).max(188),elapsedMs:int.max(45000)}),
+  ])}),
+  z.strictObject({kind:z.literal('system'),command:z.discriminatedUnion('type',[
+    action('checkin',{}),
+    action('draw',{pool:z.enum(['bronze','iron','silver','gold','amethyst','platinum','diamond']),count:z.union([z.literal(1),z.literal(10)])}),
+    action('synthesize',{system:id}),
+    action('levelUp',{system:id,times:int.min(1).max(10).optional()}),
+    action('claim',{system:id,pick:id.optional(),card:z.boolean().optional()}),
+    action('recycle',{source:z.enum(['cultivation','spiritStone']),points:int.min(1).max(100_000)}),
+    action('openChest',{item:z.enum(['bloodChest','artifactChest']),pick:id}),
+    action('activityChest',{index:int.max(3)}),
+    action('shop',{item:z.literal('immortalFate'),quantity:int.min(1).max(100_000)}),
+  ])}),
   z.strictObject({ kind: z.literal('equipTitle'), titleId: id }),
   z.strictObject({ kind: z.literal('sect'), command: sect }),
   z.strictObject({ kind: z.literal('skill'), command: skill }),
@@ -226,5 +248,5 @@ export function requiresImmediateSync(a: ClientAction): boolean {
 
 /** V4 transactions retain their request identity until the authoritative receipt is recovered. */
 export function isDailyProgressionAction(a:ClientAction):boolean {
-  return a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['tower','towerSweep','xuanluChallenge','xuanluSweep'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun'].includes(a.command.type);
+  return a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['tower','towerSweep','xuanluChallenge','xuanluSweep'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun'].includes(a.command.type);
 }

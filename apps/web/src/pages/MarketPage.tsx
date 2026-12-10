@@ -1,3 +1,4 @@
+import { SumeruGame } from '../components/sumeru/SumeruGame';
 import { useActionNotice } from '../components/game/ActionNotice';
 import { GongfaArtwork } from '../components/gongfa/GongfaArtwork';
 import { AttributeBonuses } from '../components/game/EquipmentAttributes';
@@ -52,6 +53,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [selectedFloor, setSelectedFloor] = useState(1);
   const [notice, setNotice] = useActionNotice('');
   const [bribeOpen, setBribeOpen] = useState(false);
+  const [sumeruOpen, setSumeruOpen] = useState(false);
   const [battle, setBattle] = useState<CommerceBattleDetail>();
   const { unlockedFloor, defeatedGolems, bribedGate } = player.commerce;
   const unavailable = sync.online && sync.busy;
@@ -91,6 +93,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
 
   return (
     <>
+      {sumeruOpen && <SumeruGame onClose={() => setSumeruOpen(false)} />}
       <header className="sect-manor-top commerce-top">
         <GameBackButton ref={backRef} onClick={() => openLobby('cultivate')} />
         <h1>川国修仙录 · 商盟</h1>
@@ -291,7 +294,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 run={run}
               />
             )}
-            {outer && location.preview && <Preview {...location.preview} />}
+            {outer && location.id === 'ferry' ? <section className="commerce-preview"><h3>镇住渡口异兽</h3><p>携九位灵宠合力镇压，抓住破绽出剑。每日每只异兽可挑战一次，按伤害获得弟子招募卷。</p><SealButton onClick={() => setSumeruOpen(true)}>{player.sumeru?.session ? '继续镇压' : '镇压异兽'}</SealButton></section> : outer && location.preview && <Preview {...location.preview} />}
             {outer && location.id === 'curio' && (
               <div className="commerce-fair" data-active={fairActive}>
                 <FairPanel />

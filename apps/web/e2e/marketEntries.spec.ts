@@ -20,7 +20,7 @@ for (const width of [375, 1280]) {
         if (locked) await expect(button).toBeDisabled();
         else {
           await button.click();
-          await expect(page.locator('.commerce-preview')).toContainText('待开放');
+          await expect(page.locator('.commerce-preview')).toContainText(name === '须弥渡' ? '镇压异兽' : '待开放');
           await expect(page.locator('.commerce-merchant h3')).toContainText(name === '须弥渡' ? '玉真子' : name === '天地灵池' ? '吞云兽' : '月下老人');
         }
       }

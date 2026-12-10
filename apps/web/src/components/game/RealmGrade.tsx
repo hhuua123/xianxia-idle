@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { getItemConfig, GONGFA_RULES, REALMS, getRealmGrade, getRealmGradeById, type RealmGrade, type ManualTier } from '@xianxia/shared';
+import { sumeruTicket, getItemConfig, GONGFA_RULES, REALMS, getRealmGrade, getRealmGradeById, type RealmGrade, type ManualTier } from '@xianxia/shared';
 
 export function ManualTierBadge({ tier }: { tier: ManualTier }) {
   const rule = GONGFA_RULES.tiers[tier];
@@ -46,11 +46,15 @@ export function RealmLabel({ realmId, children }: { realmId: string; children?: 
 
 export function ItemName({ itemId, children }: { itemId: string; children?: ReactNode }) {
   const item = getItemConfig(itemId);
+  const ticket = sumeruTicket(itemId);
+  if (ticket) return <span style={{color:ticket.color}}>{children ?? ticket.name}</span>;
   if (item?.manualTier) return <ManualName tier={item.manualTier}>{children ?? item.name}</ManualName>;
   return <GradeText grade={item?.realmGrade}>{children ?? item?.name ?? '未知物品'}</GradeText>;
 }
 
 export function ItemGrade({ itemId }: { itemId: string }) {
+  const ticket=sumeruTicket(itemId);
+  if(ticket)return <span className="grade-badge" style={{color:ticket.color,borderColor:ticket.color}}>{ticket.grade}</span>;
   const item = getItemConfig(itemId);
   return item?.manualTier ? <ManualTierBadge tier={item.manualTier} /> : <GradeBadge grade={item?.realmGrade} />;
 }

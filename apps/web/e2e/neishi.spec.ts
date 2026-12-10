@@ -110,8 +110,8 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await page.keyboard.press('Escape');
     await expect(traced).toHaveCount(0);
     await expect(button(page,'查看攻击来源')).toBeFocused();
-    await expect(button(page,'本命法宝')).toHaveCount(0);
-    await expect(page.getByRole('region',{name:'本命法宝摘要'})).toHaveCount(0);
+    await expect(button(page,'本命法宝')).toBeVisible();
+    await expect(page.getByRole('region',{name:'本命法宝摘要'})).toBeVisible();
     await expect(button(page,'进入温养 ›')).toHaveCount(0);
     await expect(button(page,'复核温养')).toHaveCount(0);
     const legacyArtifact=traced.locator('.ns-source-list article').filter({hasText:original.natalArtifact.name});
@@ -156,12 +156,12 @@ test('装备变化使确认失效，返回纳戒后重新核对或换装，并�
 });
 
 for (const width of [375,1280]) {
-  test(`未激活法宝的内视也隐藏入口 ${width}px`,async({page})=>{
+  test(`已达境界未激活法宝仍显示入口 ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:812});
     const original=fixture();original.natalArtifact=g.createInitialPlayerState().natalArtifact;
     await seed(page,original);await page.goto('/');await navigateTo(page,'内视');
-    await expect(button(page,'本命法宝')).toHaveCount(0);
-    await expect(page.getByRole('region',{name:'本命法宝摘要'})).toHaveCount(0);
+    await expect(button(page,'本命法宝')).toBeVisible();
+    await expect(page.getByRole('region',{name:'本命法宝摘要'})).toBeVisible();
     await expect(button(page,'复核温养')).toHaveCount(0);
     expect((await saved(page)).natalArtifact).toEqual(original.natalArtifact);
     await capture(page,`${width}-artifact-closed`);
@@ -204,3 +204,17 @@ for (const width of [375,1280]) {
     await capture(page,`attribute-${width}-gear-compare`);
   });
 }
+
+for(const width of [375,1280])for(const realm of ['qi','foundation','jindan'] as const)test(`法宝境界入口恢复 ${realm} ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:812});
+ const p=g.createInitialPlayerState();p.realm={...p.realm,realmId:realm};p.lifespan.base=g.getRealmConfig(realm).baseLifespan;
+ await seed(page,p);await page.goto('/');await navigateTo(page,'内视');
+ const entry=button(page,'本命法宝');
+ if(realm==='qi'){await expect(entry).toHaveCount(0);return;}
+ await expect(entry).toBeVisible();await expect(page.getByRole('region',{name:'本命法宝摘要'})).toContainText('待激活');
+ await button(page,'前往温养 ›').click();await expect(page.getByRole('heading',{name:p.natalArtifact.name})).toBeVisible();
+ await expect(button(page,'复核温养')).toBeVisible();
+ expect(await page.locator('.ns-main').evaluate(el=>el.scrollTop)).toBe(0);
+ await page.screenshot({path:`/private/tmp/artifact-restored-${realm}-${width}.png`});
+ await button(page,'人物').click();await entry.click();await expect(page.locator('.ns-nurture')).toBeVisible();
+});

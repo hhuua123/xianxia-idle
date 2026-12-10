@@ -10,15 +10,17 @@ function BattlePlayback({
   settlementNote,
   reward,
   scene,
+  onPlaybackComplete,
 }: {
   report: BattleResult;
   settlementNote?: string;
   reward?: MapReward | null;
   scene?: BattleSceneRef;
+  onPlaybackComplete?: () => void;
 }) {
   const [done, setDone] = useState(false);
   const view = useMemo(() => resolveBattleScene(scene), [scene]);
-  const onDone = useCallback(() => setDone(true), []);
+  const onDone = useCallback(() => { setDone(true); onPlaybackComplete?.(); }, [onPlaybackComplete]);
   if (!report.logs.length) return <p>本次战斗暂无战报。</p>;
   const ally = report.roster?.find((u) => u.side === 'ally')?.id ?? report.logs[0].player.id;
   const won = report.winnerSide ? report.winnerSide === 'ally' : report.winner === ally;
@@ -50,6 +52,8 @@ export function BattleReportModal({
   settlementNote,
   reward,
   scene,
+  onPlaybackComplete,
+  closeLabel,
 }: {
   report: BattleResult | null;
   onClose: () => void;
@@ -58,11 +62,14 @@ export function BattleReportModal({
   reward?: MapReward | null;
   /** 战斗场景：决定战场名、阵营称谓与背景。 */
   scene?: BattleSceneRef;
+  /** 演出完成（含跳过）通知；不触发任何结算。 */
+  onPlaybackComplete?: () => void;
+  closeLabel?: string;
 }) {
   const view = resolveBattleScene(scene);
   return (
-    <ScrollModal closePosition="top-right" titleContent={`${view.name} · ${view.subtitle}`} open={report !== null} title={title} onClose={onClose} className="battle-modal">
-      {report && <BattlePlayback key={report.logs.length + ':' + report.totalRounds} report={report} settlementNote={settlementNote} reward={reward} scene={scene} />}
+    <ScrollModal closeLabel={closeLabel} closePosition="top-right" titleContent={`${view.name} · ${view.subtitle}`} open={report !== null} title={title} onClose={onClose} className="battle-modal">
+      {report && <BattlePlayback key={report.logs.length + ':' + report.totalRounds} report={report} settlementNote={settlementNote} reward={reward} scene={scene} onPlaybackComplete={onPlaybackComplete} />}
     </ScrollModal>
   );
 }
