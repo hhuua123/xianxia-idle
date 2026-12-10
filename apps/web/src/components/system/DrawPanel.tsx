@@ -4,10 +4,19 @@ import {
   type SystemCommand, type SystemPoolId,
 } from '@xianxia/shared';
 import { PoolSeal, useSystem } from './systemBits';
-import { drawResultLabel, tierName } from '../../lib/systemPresentation';
+import { drawResultLabel, systemArt, tierName } from '../../lib/systemPresentation';
 
 type Submit = (command: SystemCommand) => Promise<unknown>;
 const CURRENCY_NAME = Object.fromEntries(SYSTEM_CONFIG.currencies.map((c) => [c.id, c.name]));
+
+const ITEM_ART: Record<string, string> = { claimCard: 'claimCard', bloodChest: 'bloodChest', artifactChest: 'artifactChest' };
+/** 开奖卡面图标：碎片用碎片晶体（按品阶染光），经验与道具用各自图标；无素材时回退为宝石形。 */
+function RevealIcon({ result }: { result: NonNullable<ReturnType<typeof useSystem>['sys']['lastDraw']>['results'][number] }) {
+  const art = result.type === 'fragment' ? systemArt('fragment')
+    : result.type === 'exp' ? systemArt('systemExp')
+    : systemArt(ITEM_ART[result.item] ?? result.item);
+  return art ? <img className="sys-reveal-art" src={art} alt="" aria-hidden="true" /> : <span className="sys-reveal-gem" aria-hidden="true" />;
+}
 
 function Reveal({ onClose }: { onClose: () => void }) {
   const { sys } = useSystem();
@@ -37,7 +46,7 @@ function Reveal({ onClose }: { onClose: () => void }) {
                 <span className="sys-reveal-card">
                   <span className="sys-reveal-back" aria-hidden="true" />
                   <span className="sys-reveal-face">
-                    <span className="sys-reveal-gem" aria-hidden="true" />
+                    <RevealIcon result={r} />
                     <b>{label.title}</b>
                     <small>{label.sub}</small>
                   </span>

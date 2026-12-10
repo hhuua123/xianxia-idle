@@ -477,8 +477,7 @@
   clip-path: polygon(50% 0, 100% 30%, 80% 100%, 20% 100%, 0 30%);
   box-shadow: 0 0 6px var(--tier);
 }
-.sys-page[style*='--sys-art-fragment'] .sys-frag-icon,
-.sys-page[style*='--sys-art-fragment'] .sys-reveal-gem { clip-path: none; box-shadow: none; background: var(--sys-art-fragment) center / contain no-repeat; }
+.sys-page[style*='--sys-art-fragment'] .sys-frag-icon { width: 18px; height: 18px; clip-path: none; box-shadow: none; background: var(--sys-art-fragment) center / contain no-repeat; filter: drop-shadow(0 0 4px var(--tier)); }
 .sys-frag-bar { height: 6px; background: rgb(255 255 255 / 8%); border-radius: 3px; overflow: hidden; }
 .sys-frag-bar i { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 50%, transparent), var(--tier)); }
 
@@ -669,6 +668,7 @@
 }
 .sys-reveal-face b { font: 700 13px/1.35 var(--sys-serif); }
 .sys-reveal-face small { font-size: 12px; color: var(--tier); }
+.sys-reveal-art { width: 58%; max-width: 72px; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 10px var(--tier)); }
 .sys-reveal-gem {
   width: 30px; height: 34px;
   background: var(--tier);
@@ -915,6 +915,7 @@
   .sys-reveal-face b { font-size: 10px; }
   .sys-reveal-face small { font-size: 10px; }
   .sys-reveal-gem { width: 18px; height: 20px; }
+  .sys-reveal-art { width: 70%; }
   .sys-tasks li { grid-template-columns: 32px minmax(0, 1fr) auto 58px; gap: 8px; padding: 8px; }
   .sys-task-seal { width: 30px; height: 30px; font-size: 12px; }
   .sys-task-points { display: none; }
@@ -946,10 +947,9 @@
   position: absolute;
   left: 82%;
   top: 30%;
-  width: calc(96 * var(--u));
-  min-width: 56px;
+  width: max(84px, calc(148 * var(--u)));
   aspect-ratio: 1;
-  margin: calc(-48 * var(--u)) 0 0 calc(-48 * var(--u));
+  margin: min(-42px, calc(-74 * var(--u))) 0 0 min(-42px, calc(-74 * var(--u)));
   padding: 0;
   border: 0;
   background: none;
@@ -959,6 +959,13 @@
 .sys-sprite:hover { animation-play-state: paused; }
 .sys-sprite-body { position: absolute; inset: 0; display: grid; place-items: center; animation: sys-bob 2.6s ease-in-out infinite; }
 .sys-sprite-body svg, .sys-sprite-body img { width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgb(255 220 140 / 70%)); }
+/* 素材版小精灵：宣纸浅底上需要暗描边托住白色身体，并用轻微缩放代替矢量版的扇翅。 */
+.sys-sprite-body .sys-sprite-art {
+  filter: drop-shadow(0 0 1px rgb(92 64 24 / 75%)) drop-shadow(0 3px 6px rgb(60 40 12 / 35%)) drop-shadow(0 0 12px rgb(255 214 120 / 55%));
+  animation: sys-sprite-flutter 1.6s ease-in-out infinite;
+  transform-origin: 50% 60%;
+}
+@keyframes sys-sprite-flutter { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, 0.97); } }
 .sys-sprite-wing { transform-box: fill-box; animation: sys-flap 0.5s ease-in-out infinite alternate; }
 .sys-sprite-wing.is-left { transform-origin: right center; }
 .sys-sprite-wing.is-right { transform-origin: left center; animation-delay: 0.05s; }
@@ -1038,9 +1045,9 @@
 
 @container lobby (max-width: 900px) and (max-aspect-ratio: 4/3) {
   .sys-sprite-orbit { top: 31%; width: 66%; }
-  .sys-sprite { width: 60px; margin: -30px 0 0 -30px; }
+  .sys-sprite { width: 84px; margin: -42px 0 0 -42px; }
   .sys-sprite-whisper { font-size: 12px; max-width: 200px; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sys-sprite, .sys-sprite-body, .sys-sprite-glow, .sys-sprite-trail, .sys-sprite-wing { animation: none !important; }
+  .sys-sprite, .sys-sprite-body, .sys-sprite-glow, .sys-sprite-trail, .sys-sprite-wing, .sys-sprite-art { animation: none !important; }
 }
