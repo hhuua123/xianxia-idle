@@ -2019,7 +2019,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "用于练气或筑基期突破大境界时削弱心魔。",
+      "description": "筑基突破金丹时使用；炼气突破筑基也可使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
       "realmGrade": 2
     },
     {
@@ -2103,7 +2103,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "用于金丹期突破大境界时削弱心魔。",
+      "description": "金丹突破元婴时使用，每颗降低心魔强度5个百分点，单次最多使用10颗。",
       "realmGrade": 3
     },
     {
@@ -2187,7 +2187,7 @@
       "stackable": true,
       "isSectCoreForbidden": true,
       "icon": "/assets/icons/items/alchemy_demon.png",
-      "description": "用于元婴期突破大境界时削弱心魔。",
+      "description": "元婴突破下一大境界时使用（当前尚未开放），每颗降低心魔强度5个百分点，单次最多使用10颗。",
       "realmGrade": 4
     },
     {
