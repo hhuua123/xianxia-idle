@@ -22,15 +22,18 @@ function Reveal({ onClose }: { onClose: () => void }) {
   const { sys } = useSystem();
   const draw = sys.lastDraw;
   const [shown, setShown] = useState(0);
+  // 挂机结算会不断生成新的存档对象，只能以抽奖序号作为翻牌触发键，否则每次刷新都会重翻。
+  const serial = draw?.serial;
+  const total = draw?.results.length ?? 0;
   useEffect(() => {
-    if (!draw) return;
+    if (serial === undefined) return;
     setShown(0);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { setShown(draw.results.length); return; }
+    if (reduce) { setShown(total); return; }
     let i = 0;
-    const t = window.setInterval(() => { i++; setShown(i); if (i >= draw.results.length) window.clearInterval(t); }, 140);
+    const t = window.setInterval(() => { i++; setShown(i); if (i >= total) window.clearInterval(t); }, 140);
     return () => window.clearInterval(t);
-  }, [draw]);
+  }, [serial, total]);
   if (!draw) return null;
   const pool = SYSTEM_CONFIG.pools.find((p) => p.id === draw.poolId);
   return (
@@ -73,7 +76,7 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
       waiting.current = null;
       setReveal(true);
     }
-  }, [sys.lastDraw]);
+  }, [sys.lastDraw?.serial]);
   const pool = SYSTEM_CONFIG.pools.find((p) => p.id === selected)!;
   const status = getSystemPoolStatus(player, pool);
   const odds = getSystemPoolOdds(player, pool.id);
