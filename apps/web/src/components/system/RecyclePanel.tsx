@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getSystemRecycleMax, getSystemRecycleRate, type SystemCommand } from '@xianxia/shared';
-import { useSystem } from './systemBits';
+import { Stepper, useSystem } from './systemBits';
 
 type Submit = (command: SystemCommand) => Promise<unknown>;
 
@@ -25,11 +25,10 @@ function Converter({ source, submit, busy }: { source: 'cultivation' | 'spiritSt
       <div className="sys-converter-flow" aria-hidden="true">
         <span>{name}</span><i /><span>金色系统点</span>
       </div>
-      <label className="sys-converter-input">
+      <div className="sys-converter-input">
         <span>兑换点数</span>
-        <input type="number" min={1} max={Math.max(1, max)} value={points}
-          onChange={(e) => setPoints(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
-      </label>
+        <Stepper label={`${name}兑换点数`} value={amount} max={max} onChange={setPoints} />
+      </div>
       <div className="sys-quick">
         {[10, 100, 1000].map((n) => (
           <button key={n} type="button" className="sys-chip" disabled={max < 1} onClick={() => setPoints(Math.min(n, Math.max(1, max)))}>{n}</button>

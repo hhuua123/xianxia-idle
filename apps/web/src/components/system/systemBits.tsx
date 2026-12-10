@@ -1,5 +1,5 @@
 /** 系统界面的小部件：提交钩子、徽记、货币条与纹样。 */
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { getSystemState, type SystemCommand } from '@xianxia/shared';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
 import { floatText } from '../game';
@@ -126,5 +126,71 @@ export function SpriteFigure({ talking = false }: { talking?: boolean }) {
       <circle cx="39" cy="33.5" r="1.6" fill="#f4a59a" opacity="0.7" />
       <path d="M32 45 l1.6 3.4 3.6.4 -2.7 2.4 .8 3.6 -3.3 -1.9 -3.3 1.9 .8 -3.6 -2.7 -2.4 3.6 -.4z" fill="#ffd36b" opacity="0.85" />
     </svg>
+  );
+}
+
+/**
+ * 数量选择器：两侧玉扣加减（长按连发并逐渐加速），中间鎏金数牌可直接输入，下方灵脉滑轨拖动。
+ * 取值始终夹在 [min, max]；max < min 时整体禁用。
+ */
+export function Stepper({ value, onChange, min = 1, max, label, disabled }: {
+  value: number; onChange: (n: number) => void; min?: number; max: number; label: string; disabled?: boolean;
+}) {
+  const off = disabled || max < min;
+  const clamp = useCallback((n: number) => Math.min(Math.max(min, Math.floor(n) || min), Math.max(min, max)), [min, max]);
+  const [draft, setDraft] = useState<string | null>(null);
+  const live = useRef(value);
+  live.current = value;
+  const timer = useRef<number | null>(null);
+  const stop = useCallback(() => { if (timer.current !== null) { window.clearTimeout(timer.current); timer.current = null; } }, []);
+  useEffect(() => stop, [stop]);
+  const start = (dir: 1 | -1) => {
+    if (off) return;
+    setDraft(null);
+    let ticks = 0;
+    const step = () => {
+      const size = ticks < 8 ? 1 : ticks < 20 ? Math.max(1, Math.ceil(max / 100)) : Math.max(1, Math.ceil(max / 25));
+      const next = clamp(live.current + dir * size);
+      onChange(next);
+      live.current = next;
+      ticks++;
+      if ((dir > 0 && next >= max) || (dir < 0 && next <= min)) return stop();
+      timer.current = window.setTimeout(step, ticks === 1 ? 380 : ticks < 8 ? 110 : 60);
+    };
+    step();
+  };
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 100;
+  return (
+    <div className={`sys-stepper${off ? ' is-off' : ''}`} role="group" aria-label={label}>
+      <div className="sys-stepper-row">
+        <button type="button" className="sys-stepper-btn is-minus" aria-label="减少" disabled={off || value <= min}
+          onPointerDown={(e) => { e.preventDefault(); start(-1); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(clamp(value - 1)); } }}>
+          <span aria-hidden="true" />
+        </button>
+        <label className="sys-stepper-plaque">
+          <span className="sr-only">{label}</span>
+          <input type="text" inputMode="numeric" disabled={off} value={draft ?? String(value)}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ''))}
+            onBlur={() => { if (draft !== null) onChange(clamp(Number(draft))); setDraft(null); }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+              else if (e.key === 'ArrowUp') { e.preventDefault(); onChange(clamp(value + 1)); }
+              else if (e.key === 'ArrowDown') { e.preventDefault(); onChange(clamp(value - 1)); }
+            }} />
+        </label>
+        <button type="button" className="sys-stepper-btn is-plus" aria-label="增加" disabled={off || value >= max}
+          onPointerDown={(e) => { e.preventDefault(); start(1); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(clamp(value + 1)); } }}>
+          <span aria-hidden="true" />
+        </button>
+      </div>
+      <div className="sys-stepper-vein" style={{ ['--pct' as string]: `${pct}%` }}>
+        <input type="range" min={min} max={Math.max(min, max)} value={Math.min(value, Math.max(min, max))} disabled={off || max <= min}
+          aria-label={`${label}滑轨`} onChange={(e) => { setDraft(null); onChange(clamp(Number(e.target.value))); }} />
+        <span className="sys-stepper-ends" aria-hidden="true"><i>{min}</i><i>{Math.max(min, max).toLocaleString('zh-CN')}</i></span>
+      </div>
+    </div>
   );
 }

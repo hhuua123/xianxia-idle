@@ -3,7 +3,7 @@ import {
   SYSTEM_CONFIG, getActivityChestReward, getSystemActivity, getSystemTasks, type SystemCommand,
 } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
-import { Emblem, FretRule, useSystem } from './systemBits';
+import { Emblem, FretRule, Stepper, useSystem } from './systemBits';
 import { systemArt, taskDestination } from '../../lib/systemPresentation';
 
 type Submit = (command: SystemCommand) => Promise<unknown>;
@@ -95,7 +95,7 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
             <p className="sys-muted">持有任务点 {sys.taskPoints} · 持有仙缘 {player.immortalFate}</p>
           </div>
           <div className="sys-shop-buy">
-            <input type="number" min={1} value={qty} aria-label="兑换数量" onChange={(e) => setQty(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
+            <Stepper label="兑换数量" value={buy} max={Math.floor(sys.taskPoints / shop.price)} onChange={setQty} />
             <button type="button" className="sys-chip" onClick={() => setQty(Math.max(1, sys.taskPoints))}>全部</button>
             <button type="button" className="sys-btn is-gold" disabled={busy || sys.taskPoints < buy * shop.price}
               onClick={() => void submit({ type: 'shop', item: 'immortalFate', quantity: buy })}>
