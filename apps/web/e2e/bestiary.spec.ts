@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import {navigateTo,inspectAtlasNode} from './lobbyHelpers';
 import * as module from '@xianxia/shared';
@@ -9,10 +10,9 @@ function player(ids:string[]=[]){
   return g.applyDailyStaminaReset(p,g.getMapDayKey(Math.floor(Date.now()/1000)));
 }
 async function seed(page:Page,p:PlayerState){
-  await page.addInitScript(player=>{if(localStorage.getItem('bestiary-seeded'))return;localStorage.setItem('bestiary-seeded','1');
-    localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
+  await enterWithPlayer(page, p);
 }
-async function saved(page:Page){return page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player) as Promise<PlayerState>;}
+async function saved(page:Page){return storePlayer(page) as Promise<PlayerState>;}
 async function open(page:Page){await page.goto('/');await navigateTo(page,'图鉴');await expect(page.getByRole('heading',{name:'川国异闻录',exact:true})).toBeVisible();}
 for(const [width,height] of [[375,667],[1280,720],[1440,900],[1728,1117]]){
   test(`首页全部快捷入口完整可见且图鉴可点击 ${width}x${height}`,async({page},info)=>{

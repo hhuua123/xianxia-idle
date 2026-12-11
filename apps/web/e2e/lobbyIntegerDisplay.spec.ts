@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import { navigateTo } from './lobbyHelpers';
 for (const width of [375, 1280])
@@ -19,29 +20,11 @@ for (const width of [375, 1280])
       const at = new Date('2026-11-30T08:00:00Z');
       await page.clock.install({ time: at });
       await page.clock.pauseAt(new Date(at.getTime() + 1000));
-      await page.addInitScript(
-        ({ p, dark }) => {
-          localStorage.setItem(
-            'xianxia-local-save-v1',
-            JSON.stringify({
-              schemaVersion: 7,
-              player: p,
-              savedAtMs: Date.now(),
-              pendingMs: 0,
-              devNonce: 1,
-            }),
-          );
-          localStorage.setItem(
-            'xianxia-ui-prefs',
-            JSON.stringify({
-              state: { isDark: dark, activeTab: 'cultivate' },
-              version: 0,
-            }),
-          );
-        },
-        { p, dark },
-      );
-      await page.goto('/');
+      await page.addInitScript((dark) => {
+        if (!localStorage.getItem('xianxia-ui-prefs'))
+          localStorage.setItem('xianxia-ui-prefs', JSON.stringify({ state: { isDark: dark, activeTab: 'cultivate' }, version: 0 }));
+      }, dark);
+      await enterWithPlayer(page, p);
       const value = page.locator('[data-stat=cultivation] strong');
       await expect(value).toHaveText('1.23万');
       await expect(value).toHaveAttribute('title', '12,345');
@@ -80,12 +63,7 @@ for (const [width, height] of [[375, 667], [1280, 800]]) {
     player.lifespan.base = g.getRealmConfig('yuanying').baseLifespan;
     player.age = 31.1;
     await page.setViewportSize({ width, height });
-    await page.addInitScript((state) => {
-      localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
-        schemaVersion: 7, player: state, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1,
-      }));
-    }, player);
-    await page.goto('/');
+    await enterWithPlayer(page, player);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const realm = page.locator('[data-stat=realm]');
     await expect(realm).toHaveText('元婴前期二层');

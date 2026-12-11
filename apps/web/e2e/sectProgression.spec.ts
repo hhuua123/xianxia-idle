@@ -1,8 +1,9 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
 const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof sharedModule;
-const saved=(page:import('@playwright/test').Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as sharedModule.PlayerState);
+const saved=(page:import('@playwright/test').Page)=>storePlayer(page);
 function player(realm:sharedModule.RealmId='foundation') {
  let p=g.createInitialPlayerState();p.realm.realmId=realm;p.lifespan.base=g.getRealmConfig(realm).baseLifespan;
  p=g.joinSect(p,'qingyun').nextState;p=g.enableManualTribulation(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1));
@@ -12,7 +13,7 @@ function player(realm:sharedModule.RealmId='foundation') {
  return p;
 }
 async function seed(page:import('@playwright/test').Page,p:sharedModule.PlayerState) {
- await page.addInitScript(initial=>{if(localStorage.getItem('sect-v2-seeded'))return;localStorage.setItem('sect-v2-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player:initial,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
+ await enterWithPlayer(page, p);
 }
 for(const width of [375,1280])for(const dark of [false,true])test(`宗门交付、境界差事、每日闭关与贡献装备 ${width} ${dark}`,async({page})=>{
  const p=player();await seed(page,p);await page.setViewportSize({width,height:1000});await page.goto('/');if(dark)await toggleTheme(page);

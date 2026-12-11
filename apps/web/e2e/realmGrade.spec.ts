@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -40,11 +41,7 @@ for (const width of [375,1280]) {
     for (const id of ['gift_sword','gift_armor','plain_helm','zixiaodi_blade','pojing_pill_2','longevity_foundation:patterned'])
       player=g.addItem(player,id,1).nextState;
     player=g.equipGear(player,1).nextState;
-    await page.addInitScript((p)=>{
-      if (!localStorage.getItem('xianxia-local-save-v1')) localStorage.setItem('xianxia-local-save-v1',
-        JSON.stringify({schemaVersion:7,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));
-    },player);
-    await page.goto('/');
+    await enterWithPlayer(page, player);
     await expect(page.locator('.lv2-ledger [data-stat=realm] .grade-text')).toHaveAttribute('data-realm-grade','1');
     await capture(page,`${width}-lobby-light`);
     await navigateTo(page,'内视');
@@ -103,7 +100,7 @@ for (const width of [375,1280]) {
       .toHaveAttribute('data-realm-grade','1');
     await expect(dossier.getByRole('button',{name:'关闭'})).toBeInViewport();
     await capture(page,`${width}-sect-npc-dark`);
-    const inventory = await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.inventory);
+    const inventory = await storePlayer(page).then((p) => p.inventory);
     expect(inventory).toEqual(player.inventory);
 
   });
@@ -119,14 +116,7 @@ test('渡劫准备与仪式结果独立读取当前与目标境界品级', async
   state.lifespan.base=g.getRealmConfig('qi').baseLifespan;
   state.spiritRoots.fateRemark='金骨天成'; // 已测灵根才显示渡劫入口
   const save=state; // 渡劫丹位暂未开放（炼丹功能上线后再覆盖丹药品级）
-  let devNonce=1;
-  while (g.keyedUniform(0x1a2b3c4d,0x5e6f7081,devNonce)>=g.getRealmConfig('qi').tribulation!.baseSuccessRate) devNonce++;
-  await page.addInitScript(({player,devNonce}) => {
-    localStorage.setItem('xianxia-local-save-v1',JSON.stringify({
-      schemaVersion:7,player,devNonce,pendingMs:0,savedAtMs:Date.now(),
-    }));
-  },{player:save,devNonce});
-  await page.goto('/');
+  await enterWithPlayer(page, save, [{rate:g.getRealmConfig('qi').tribulation!.baseSuccessRate,success:true}]);
   await page.getByRole('region',{name:'修炼操作'}).getByRole('button',{name:/^渡劫/}).click();
   const preparation=page.getByRole('dialog',{name:/渡劫准备/});
   await expect(preparation.locator('.grade-text').filter({hasText:'练气'}).first()).toHaveAttribute('data-realm-grade','1');

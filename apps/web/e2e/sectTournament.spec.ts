@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { navigateTo } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -23,17 +24,7 @@ function ready(): PlayerState {
   return joinSect(advanceSectDay(player, Math.floor(Date.now() / 1000)), 'qingyun').nextState;
 }
 async function seed(page: Page, player: PlayerState) {
-  await page.addInitScript(
-    ({ player, pills }) => {
-      if (localStorage.getItem('tournament-seeded')) return;
-      localStorage.setItem('tournament-seeded', '1');
-      localStorage.setItem(
-        'xianxia-local-save-v1',
-        JSON.stringify({ schemaVersion: 7, player, pills, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1 }),
-      );
-    },
-    { player, pills: getInventoryPillCounts(player) },
-  );
+  await enterWithPlayer(page, player);
 }
 async function openDesk(page: Page) {
   await page.goto('/');

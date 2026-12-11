@@ -1,3 +1,4 @@
+import { enterWithPlayer, loginAs } from './accountHelpers';
 import { inspectAtlasNode } from './lobbyHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect } from '@playwright/test';
@@ -6,12 +7,7 @@ test('登录已有云籍，秘境结算回执播放真实战报且刷新不重�
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button', { name: '设置', exact: true }).click();
-  const auth = page.getByRole('dialog', { name: '系统设置' });
-  await auth.getByLabel('账号', { exact: true }).fill('browser_battle');
-  await auth.getByLabel('密码', { exact: true }).fill('browser-battle-password');
-  await auth.getByRole('button', { name: '登录云籍', exact: true }).click();
-  await expect(auth).not.toBeVisible();
+  await loginAs(page, 'browser_battle', 'browser-battle-password');
   await navigateTo(page, '大地图');
   await inspectAtlasNode(page, '青石林');
   await page.getByRole('button', { name: '前往此处', exact: true }).click();
@@ -37,23 +33,15 @@ test('登录已有云籍，秘境结算回执播放真实战报且刷新不重�
 });
 
 for (const width of [375, 1280]) {
-  test(`在线注册、服务端测灵根、断网排队、刷新续档与单机隔离 ${width}px`, async ({
+  test(`新号服务端测灵根、断网排队、刷新续档，且不写本地存档 ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/');
-    const localSave = () => page.evaluate(() => localStorage.getItem('xianxia-local-save-gongfa-v1-r1'));
-    await expect.poll(localSave).not.toBeNull();
-    const local = await localSave();
-    await page.getByRole('button', { name: '设置', exact: true }).click();
+    const localKeys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('xianxia-local-save')));
+    await enterWithPlayer(page);
     const dialog = page.getByRole('dialog', { name: '系统设置' });
-    await dialog.getByRole('button', { name: '创建新账号' }).click();
-    await dialog.getByLabel('账号', { exact: true }).fill(`hero_${width}_${Date.now()}`);
-    await dialog.getByLabel('密码', { exact: true }).fill('test-password-123');
-    await dialog.getByRole('button', { name: '注册云籍' }).click();
-    await expect(dialog).not.toBeVisible();
     const strip = page.getByLabel('云端同步状态');
     await expect(strip).toContainText('已同步');
     await expect(page.getByLabel('开发期调试')).toHaveCount(0);
@@ -68,7 +56,7 @@ for (const width of [375, 1280]) {
           .affinity,
     );
     expect(roots.length).toBeGreaterThan(0);
-    expect(await localSave()).toBe(local);
+    expect(await localKeys()).toEqual([]);
     await navigateTo(page, '洞府');
     // 新档灵仆已全部派驻（灵田 7/8）；洞府调配会即时同步，先断网再撤下一名，留下一条待存。
     await page.route('**/api/sync/gongfa-v1', (route) => route.abort());
@@ -105,25 +93,14 @@ for (const width of [375, 1280]) {
       });
       await dialog.getByRole('button', { name: '关闭', exact: true }).click();
     }
-    await page.getByRole('button', { name: '设置', exact: true }).click();
-    await dialog.getByRole('button', { name: '本地单机体验' }).click();
-    await expect(strip).toContainText('本地单机');
-    expect(
-      await page.evaluate(() => localStorage.getItem('xianxia-online-session-v1')),
-    ).toBeNull();
-    await expect(page.getByLabel('开发期调试')).toBeVisible();
+    expect(await localKeys()).toEqual([]);
     expect(errors).toEqual([]);
   });
 }
 
 test('在线渡劫播放结束后等待真实回执，只提交一次并显示服务端扣除', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '设置', exact: true }).click();
-  const auth = page.getByRole('dialog', { name: '系统设置' });
-  await auth.getByLabel('账号', { exact: true }).fill('browser_tribulation');
-  await auth.getByLabel('密码', { exact: true }).fill('browser-tribulation-password');
-  await auth.getByRole('button', { name: '登录云籍', exact: true }).click();
-  await expect(auth).not.toBeVisible();
+  await loginAs(page, 'browser_tribulation', 'browser-tribulation-password');
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
 
   let requests = 0;

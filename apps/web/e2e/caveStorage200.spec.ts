@@ -1,8 +1,8 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
 const g=('default' in shared?shared.default:shared) as typeof shared;
-const key='xianxia-local-save-gongfa-v1-r1';
 const now=1800000000000;
 const fmt=(n:number)=>n.toLocaleString('en-US');
 const v2=(level:number)=>g.CAVE_BALANCE_V2_LEVELS[level-1].forest;
@@ -12,8 +12,7 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`stage stora
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now));
  // Balance V2: forest 20 holds 6,840 wood, 20→21 costs 3,420 and doubles to 14,400.
  const p=create();p.caveFacilityLevels.forest=20;p.resources.wood=g.unitsToMicros(v2(20).capacity);
- await page.addInitScript(({p,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({schemaVersion:9,revision:1,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},{p,key});
- await page.goto('/');await page.clock.runFor(300);
+ await enterWithPlayer(page,p);await page.clock.runFor(300);
  if(dark) await toggleTheme(page);
  await navigateTo(page,'洞府');
  await page.getByRole('button',{name:'林场',exact:true}).click();
@@ -23,7 +22,7 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`stage stora
  await panel.getByRole('button',{name:'扩建仓储',exact:true}).click();
  await expect(panel.getByRole('heading')).toContainText('21 级');
  await expect(panel.locator('.cave-economy-upgrade')).toContainText('41 级仓容翻倍至');
- const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).player,key);
+ const saved=await storePlayer(page);
  expect(saved.resources.wood).toBe(g.unitsToMicros(v2(20).capacity-v2(20).upgrade));
  expect(saved.caveFacilityLevels.forest).toBe(21);
  await page.reload();await page.clock.runFor(300);await navigateTo(page,'洞府');
@@ -37,20 +36,19 @@ test('legacy local save retains exact warehouse balances after migration and rel
  const p=create();delete p.qiV2!.balanceVersion;delete p.qiV2!.poolEscrow;delete p.qiV2!.balanceMigration;delete p.qiV2!.warehouseRulesVersion;p.caveFacilityLevels.forest=15;
  p.resources.wood=g.caveV2Capacity(p,'wood')-17;p.qiV2!.warehouseEscrow.wood=123;
  const total=p.resources.wood+123;
- await page.addInitScript(({p,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({schemaVersion:9,revision:1,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},{p,key});
- await page.goto('/');await page.clock.runFor(300);await navigateTo(page,'洞府');
+ await enterWithPlayer(page,p);await page.clock.runFor(300);await navigateTo(page,'洞府');
  await page.getByRole('button',{name:'林场',exact:true}).click();
  await expect(page.locator('.cave-economy-escrow')).toContainText('历史暂存');
  // Balance V2 prices forest 15→16 above the migrated level-15 warehouse, so pay for farm 1→2 (144 wood).
  await page.getByRole('button',{name:'灵田',exact:true}).click();
  await page.getByRole('button',{name:'扩建仓储',exact:true}).click();
  await expect(page.locator('.cave-economy-facility').getByRole('heading')).toContainText('2 级');
- const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).player,key);
- expect(saved.qiV2.warehouseRulesVersion).toBe(1);expect(saved.qiV2.balanceVersion).toBe(2);
- expect(saved.resources.wood+saved.qiV2.warehouseEscrow.wood).toBe(total-g.unitsToMicros(g.CAVE_BALANCE_V2_LEVELS[0].farm.upgrade));
+ const saved=await storePlayer(page);
+ expect(saved.qiV2!.warehouseRulesVersion).toBe(1);expect(saved.qiV2!.balanceVersion).toBe(2);
+ expect(saved.resources.wood+saved.qiV2!.warehouseEscrow.wood).toBe(total-g.unitsToMicros(g.CAVE_BALANCE_V2_LEVELS[0].farm.upgrade));
  await page.reload();await page.clock.runFor(300);await navigateTo(page,'洞府');
  await page.getByRole('button',{name:'灵田',exact:true}).click();
  await expect(page.locator('.cave-economy-facility').getByRole('heading')).toContainText('2 级');
- const reloaded=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).player,key);
- expect(reloaded.resources.wood+reloaded.qiV2.warehouseEscrow.wood).toBe(saved.resources.wood+saved.qiV2.warehouseEscrow.wood);
+ const reloaded=await storePlayer(page);
+ expect(reloaded.resources.wood+reloaded.qiV2!.warehouseEscrow.wood).toBe(saved.resources.wood+saved.qiV2!.warehouseEscrow.wood);
 });

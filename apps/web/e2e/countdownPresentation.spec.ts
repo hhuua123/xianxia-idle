@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -12,8 +13,7 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`opaque trib
  player.realm.cultivationMicro=(BigInt(g.getCultivationLayer(player.realm,2).nextCostPoints!)*BigInt(g.CULTIVATION_MICROS_PER_POINT)).toString();
  player.cultivationV3!.ledger.openingMicro=player.realm.cultivationMicro;player.lifespan.base=130;
  player=g.startSectDuty(g.joinSect(player,'qingyun').nextState,'patrol').nextState;
- await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),player);
- await page.goto('/');await page.clock.runFor(300);
+ await enterWithPlayer(page, player);await page.clock.runFor(300);
  if(dark) await toggleTheme(page);
  // 大厅 v2 不再有每轮倒计时条：主按钮直接是“渡劫”，天雷数写在按钮下的说明里。
  const action=page.getByRole('region',{name:'修炼操作'});

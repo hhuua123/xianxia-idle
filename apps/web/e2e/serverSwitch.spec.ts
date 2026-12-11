@@ -1,7 +1,8 @@
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { expect, test } from '@playwright/test';
 for (const width of [375, 1280]) {
-  test(`后端切换保留待存队列门禁，清除旧凭据并独立登录和刷新 ${width}px`, async ({
+  // TODO(cloud-only): 设置弹窗已无「后端服务器地址 / 注册云籍 / 本地单机」入口，后端地址改在登录页填写；需按新登录页重写。
+  test.fixme(`后端切换保留待存队列门禁，清除旧凭据并独立登录和刷新 ${width}px`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });

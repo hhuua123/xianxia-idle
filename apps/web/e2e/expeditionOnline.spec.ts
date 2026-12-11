@@ -1,3 +1,4 @@
+import { loginAs } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
 
@@ -6,12 +7,7 @@ test('E5 在线守关：真实HTTP权威战报、扣精力、宝箱以及刷新�
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button', { name: '设置', exact: true }).click();
-  const auth = page.getByRole('dialog', { name: '系统设置' });
-  await auth.getByLabel('账号', { exact: true }).fill('browser_expedition_e5');
-  await auth.getByLabel('密码', { exact: true }).fill('browser-battle-password');
-  await auth.getByRole('button', { name: '登录云籍', exact: true }).click();
-  await expect(auth).toBeHidden();
+  await loginAs(page, 'browser_expedition_e5', 'browser-battle-password');
   await navigateTo(page, '大地图');
   await inspectAtlasNode(page, '青石林');
   await page.getByRole('button', { name: '前往此处', exact: true }).click();

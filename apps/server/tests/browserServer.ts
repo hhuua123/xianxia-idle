@@ -20,6 +20,12 @@ import {
 } from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
+  // 直接写库的预置账号（不带注册 meta）一律视为已看过序章，免得开局剧情挡住其他功能的 e2e。
+  // 经接口注册的新号照常播放序章；/__e2e/seed 传 prologue:true 时走 createUserRaw 保留未看状态。
+  const createUserRaw = storage.createUser.bind(storage);
+  storage.createUser = (username, passwordHash, save, meta) => createUserRaw(username, passwordHash, meta ? save : {
+    ...save, state: { ...save.state, story: { version: 1, completed: { prologue: 'humble', ...save.state.story?.completed } } },
+  }, meta);
   const save = initialSave(Date.now());
   save.state.realm.realmId = 'yuanying';
   save.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
@@ -167,14 +173,36 @@ async function main() {
   // 仅限浏览器验收：用指定存档建一个已创角的账号（MemoryStorage 直接建号自动带测试角色）。
   let seedNo = 0;
   app.post('/__e2e/seed', async (request) => {
-    const body = (request.body ?? {}) as { player?: typeof save.state; prologue?: boolean };
+    const body = (request.body ?? {}) as {
+      player?: typeof save.state;
+      /** 依次预置之后第 i 个云端操作的权威随机值（如渡劫）：roll < rate 是否成立。 */
+      rolls?: { rate: number; success: boolean }[];
+      /** 离线时长：把云端最后结算时间前移，替代旧的本地 savedAtMs 跳时。 */
+      awayMs?: number;
+      /** 剧情 e2e 传 true：保留未看序章的状态。 */
+      prologue?: boolean;
+    };
     const seeded = initialSave(Date.now());
     if (body.player) seeded.state = body.player;
-    // 默认视为已看过序章，免得开局剧情挡住其他功能的 e2e；剧情 e2e 传 prologue:true。
-    if (!body.prologue) seeded.state = { ...seeded.state, story: { version: 1, completed: { prologue: 'humble', ...seeded.state.story?.completed } } };
+    if (body.awayMs && body.awayMs > 0) {
+      seeded.lastSyncAt = Date.now() - body.awayMs;
+      seeded.state.lastSyncAt = Math.floor(seeded.lastSyncAt / 1000);
+    }
+    const rolls = body.rolls ?? [];
+    if (rolls.length) {
+      const matches = () => rolls.every(({ rate, success }, i) => {
+        const key = privateActionSeed(seeded.rngSeed, seeded.nonce + BigInt(i + 1));
+        return (keyedUniform(key.keyLow, key.keyHigh, 0) < rate) === success;
+      });
+      let tries = 0;
+      while (!matches()) {
+        if (++tries > 1_000_000) throw new Error('无法预置指定的随机结果');
+        seeded.nonce++;
+      }
+    }
     const username = `e2e_seed_${Date.now().toString(36)}_${++seedNo}`;
     const password = 'e2e-seed-password';
-    await storage.createUser(username, await hash(password, 4), seeded);
+    await (body.prologue ? createUserRaw : storage.createUser)(username, await hash(password, 4), seeded);
     return { username, password };
   });
   // 端口可由 E2E_API_PORT 覆盖，便于多个工作树并行跑 e2e。

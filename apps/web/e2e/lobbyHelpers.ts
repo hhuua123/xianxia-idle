@@ -26,7 +26,7 @@ export async function saveOnline(page: Page) {
   const dialog = page.getByRole('dialog', { name: '系统设置' });
   if (!(await dialog.isVisible()))
     await page.getByRole('button', { name: '设置', exact: true }).click();
-  const save = dialog.getByRole('button', { name: '手动保存', exact: true });
+  const save = dialog.getByRole('button', { name: '立即同步', exact: true });
   await save.click();
   await expect(save).toBeEnabled();
   await dialog.getByRole('button', { name: '关闭', exact: true }).click();

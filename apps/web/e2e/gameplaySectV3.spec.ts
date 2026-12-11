@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,toggleTheme,inspectAtlasNode} from './lobbyHelpers';
@@ -10,7 +11,7 @@ function player() {
  p.forging={...g.freshForging(),apprenticed:true,rank:1,manualRanks:[1]};p=g.addItem(p,'yaogu_2',200).nextState;p=g.addItem(p,'yaodan_2',100).nextState;
  return p;
 }
-async function seed(page:Page) {await page.addInitScript(p=>{if(localStorage.getItem('gameplay-v3-seeded'))return;localStorage.setItem('gameplay-v3-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},player());}
+async function seed(page:Page) {await enterWithPlayer(page, player());}
 async function noOverflow(page:Page,width:number) {expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);await expect.poll(()=>page.locator('img').evaluateAll(imgs=>imgs.filter((i):i is HTMLImageElement=>i instanceof HTMLImageElement).filter(i=>i.getBoundingClientRect().width>0&&(!i.complete||i.naturalWidth===0)).map(i=>i.src))).toEqual([]);}
 for(const width of [375,1280])for(const dark of [false,true])test(`闭关、炼器、禁地与独立问鼎 ${width} ${dark?'dark':'light'}`,async({page})=>{
  test.setTimeout(60000);await seed(page);await page.setViewportSize({width,height:1000});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');

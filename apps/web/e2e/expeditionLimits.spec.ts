@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test, expect, type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type {PlayerState, SecretRealmId, RealmId} from '@xianxia/shared';
@@ -16,12 +17,7 @@ function ready(period: number, id: SecretRealmId, exploration: number, realm: Re
   return p;
 }
 async function open(page: Page, p: PlayerState) {
-  await page.addInitScript(player => {
-    if (localStorage.getItem('expedition-limits-seeded')) return;
-    localStorage.setItem('expedition-limits-seeded', 'yes');
-    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({schemaVersion: 8, player, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1}));
-  }, p);
-  await page.goto('/'); await navigateTo(page, '大地图');
+  await enterWithPlayer(page, p); await navigateTo(page, '大地图');
   await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
 }
 for (const width of [375, 1280]) {
@@ -39,10 +35,8 @@ for (const width of [375, 1280]) {
       await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
     }
     expect(await page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(dark);
-    const snapshot = () => page.evaluate(() => {
-      const player = JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player;
-      return {progress: player.mapProgress, stamina: player.stamina, inventory: player.inventory};
-    });
+    const snapshot = () => storePlayer(page).then(player =>
+      ({progress: player.mapProgress, stamina: player.stamina, inventory: player.inventory}));
     const before = await snapshot();
     const restart = page.getByRole('button', {name: '重新开始', exact: true});
     const confirmation = page.getByRole('dialog', {name: '重新开始本段？', exact: true});
@@ -94,7 +88,7 @@ for (const width of [375, 1280]) {
     await choice.click();
     await expect(panel.getByRole('progressbar', {name: '气血', exact: true})).toHaveAttribute('aria-valuenow', '80');
     await expect(panel.locator('.journey-route')).toContainText('第 6 步');
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.mapProgress.realms.qingshilin.exploration)).toBe(5);
+    expect(await storePlayer(page).then((p) => p.mapProgress.realms.qingshilin.exploration)).toBe(5);
   });
   for (const [period, id, dominate] of [[2, 'zixiaodi', false], [0, 'baiyushan', false], [0, 'qingshilin', true]] as const) {
     test(`实际结算 筑基分期${period} → ${id}，碾压${dominate} ${width}px`, async ({page}) => {
@@ -109,7 +103,7 @@ for (const width of [375, 1280]) {
       } else {
         await expect(page.getByRole('dialog', {name: '段末精英', exact: true})).toBeVisible();
       }
-      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.mapProgress.currentMapNodeId)).toBe(id);
+      expect(await storePlayer(page).then((p) => p.mapProgress.currentMapNodeId)).toBe(id);
     });
   }
   test(`本段机缘用尽后，连续推进与刷新均无机缘入口 ${width}px`, async ({page}) => {
@@ -126,6 +120,6 @@ for (const width of [375, 1280]) {
     await page.reload(); await navigateTo(page, '大地图');
     await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
     await expect(choices.getByRole('button', {name: /选择奇遇/})).toHaveCount(0);
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.mapProgress.realms.qingshilin.encountersByStage)).toEqual([2, 0, 0]);
+    expect(await storePlayer(page).then((p) => p.mapProgress.realms.qingshilin.encountersByStage)).toEqual([2, 0, 0]);
   });
 }

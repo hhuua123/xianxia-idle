@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { expect, test } from '@playwright/test';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
 for (const width of [375, 1280])
@@ -7,7 +8,7 @@ for (const width of [375, 1280])
     }, testInfo) => {
       const height = width === 1280 ? 800 : 812;
       await page.setViewportSize({ width, height });
-      await page.goto('/');
+      await enterWithPlayer(page);
       if (dark) await toggleTheme(page);
       const lobby = page.getByLabel('云山大厅');
       await expect(lobby).toHaveAttribute('data-backdrop', dark ? 'night' : 'day');
@@ -100,14 +101,14 @@ for (const width of [375, 1280])
       await page.getByRole('button', { name: '设置', exact: true }).click();
       const settings = page.getByRole('dialog', { name: '系统设置' });
       await expect(
-        settings.getByRole('button', { name: '手动保存', exact: true }),
+        settings.getByRole('button', { name: '立即同步', exact: true }),
       ).toBeVisible();
-      await settings.getByRole('button', { name: '手动保存', exact: true }).click();
+      await settings.getByRole('button', { name: '立即同步', exact: true }).click();
       expect(
-        await page.evaluate(() => localStorage.getItem('xianxia-local-save-gongfa-v1-r1')),
-      ).not.toBeNull();
-      await expect(settings.getByLabel('后端服务器地址')).toBeVisible();
-      await expect(settings.getByLabel('账号', { exact: true })).toBeVisible();
+        await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('xianxia-local-save'))),
+      ).toEqual([]);
+      await expect(settings.getByRole('region', { name: '当前账号' })).toContainText('测试道友');
+      await expect(settings.getByRole('button', { name: '切换账号', exact: true })).toBeVisible();
       await expect(settings.getByRole('button', { name: '切换昼夜主题' })).toBeVisible();
     });
   }
@@ -117,20 +118,7 @@ test('称号佩戴后的大厅身份与本地刷新保持一致', async ({ page 
   const player = g.createInitialPlayerState(),
     title = g.TITLES[1].id;
   player.unlockedTitleIds.push(title);
-  await page.addInitScript((player) => {
-    if (localStorage.getItem('xianxia-local-save-v1')) return;
-    localStorage.setItem(
-      'xianxia-local-save-v1',
-      JSON.stringify({
-        schemaVersion: 7,
-        player,
-        savedAtMs: Date.now(),
-        pendingMs: 0,
-        devNonce: 1,
-      }),
-    );
-  }, player);
-  await page.goto('/');
+  await enterWithPlayer(page, player);
   await page.getByRole('button', { name: '称号', exact: true }).click();
   await page
     .locator('.title-option')
@@ -151,7 +139,7 @@ for (const viewport of [
     page,
   }, testInfo) => {
     await page.setViewportSize(viewport);
-    await page.goto('/');
+    await enterWithPlayer(page);
     const navigation = page.getByRole('navigation', { name: '主导航' });
     for (const button of await navigation.getByRole('button').all()) {
       const rect = (await button.boundingBox())!;

@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type {PlayerState} from '@xianxia/shared';
@@ -9,10 +10,9 @@ function player(){
  p=g.addItem(p,'yaogu_2',12).nextState;p=g.addItem(p,'yaodan_2',10).nextState;return p;
 }
 async function seed(page:Page,p:PlayerState,dark=false){
- await page.addInitScript(player=>{if(localStorage.getItem('workshop-polish'))return;localStorage.setItem('workshop-polish','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
- await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
+ await enterWithPlayer(page, p);if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
 }
-async function saved(page:Page):Promise<PlayerState>{return page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);}
+async function saved(page:Page):Promise<PlayerState>{return storePlayer(page);}
 async function forge(page:Page){await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'进入炼器房',exact:true}).click();}
 for(const [width,height]of [[375,667],[1280,720]])for(const dark of [false,true])test(`丹师商店分类与炼器滚动及缺料原因 ${width} ${dark}`,async({page})=>{
  await page.setViewportSize({width,height});await seed(page,player(),dark);await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();

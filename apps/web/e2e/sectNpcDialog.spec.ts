@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
@@ -8,7 +9,7 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     player.realm.realmId = 'foundation'; player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
     player = g.joinSect(player, 'qingyun').nextState;
     player = g.addItem(player, 'lingcao_2', 10).nextState;
-    await page.addInitScript(p => localStorage.setItem('xianxia-local-save-v1', JSON.stringify({ schemaVersion: 7, player: p, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1 })), player);
+    await enterWithPlayer(page, player);
     await page.setViewportSize({ width, height: 900 }); await page.goto('/');
     if (dark) await toggleTheme(page);
     await navigateTo(page, '宗门'); await page.getByRole('button', { name: '炼丹房', exact: true }).click();
@@ -24,9 +25,9 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     await modal.locator('.sect-conversation-gift-list button').filter({ hasText: g.getItemConfig('lingcao_2')!.name }).click();
     await modal.getByRole('button', { name: '确认赠与楚明炉' }).click();
     await expect(page.locator('.action-notice-stack')).toContainText('收下了你的心意');
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
-    expect(saved.alchemy.affinity['qingyun:alchemy']).toBe(g.getItemConfig('lingcao_2')!.sellPrice);
-    expect(saved.inventory.find((i: { itemId: string }) => i.itemId === 'lingcao_2').quantity).toBe(9);
+    const saved = await storePlayer(page);
+    expect(saved.alchemy!.affinity['qingyun:alchemy']).toBe(g.getItemConfig('lingcao_2')!.sellPrice);
+    expect(saved.inventory.find((i: { itemId: string }) => i.itemId === 'lingcao_2')!.quantity).toBe(9);
     await page.keyboard.press('Escape'); await expect(modal).toBeHidden();
     await expect(page.locator('.alchemy-workshop')).toBeVisible();
     await page.getByRole('button', { name: '与其交流', exact: true }).click();

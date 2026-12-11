@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 for(const [width,height] of [[1536,1024],[1280,720],[1366,768],[375,667],[375,812],[768,1024]])for(const mode of ['preparation','battle','result'])test(`${mode} ${width}x${height}`,async({page})=>{
   await page.setViewportSize({width,height});
@@ -42,8 +43,7 @@ import {navigateTo} from './lobbyHelpers';
 const g=('default' in shared?shared.default:shared) as typeof shared;
 test('真实坊市入口、金丹目标过滤、刷新续战、每日次数',async({page})=>{
   const p=g.createInitialPlayerState();p.realm.realmId='jindan';p.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
-  await page.addInitScript(p=>{if(!localStorage.getItem('xianxia-local-save-v1'))localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:7,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
-  await page.goto('/');await navigateTo(page,'坊市');await page.getByRole('navigation',{name:'外苑地点'}).getByRole('button',{name:/须弥渡/}).click();await page.getByRole('button',{name:'镇压异兽',exact:true}).click();
+  await enterWithPlayer(page, p);await navigateTo(page,'坊市');await page.getByRole('navigation',{name:'外苑地点'}).getByRole('button',{name:/须弥渡/}).click();await page.getByRole('button',{name:'镇压异兽',exact:true}).click();
   await expect(page.getByRole('heading',{name:'噬空雷犼'})).toHaveCount(0);await page.getByRole('button',{name:'开始镇压',exact:true}).click();await expect(page.getByRole('button',{name:/破绽出剑/})).toBeVisible();
   await expect(page.locator('.sumeru-countdown')).toHaveCount(0);await page.waitForTimeout(280);await page.getByRole('button',{name:/破绽出剑/}).click();
   const journal=await page.evaluate(()=>Object.entries(sessionStorage).filter(([k])=>k.startsWith('sumeru:')));expect(journal).toHaveLength(1);expect(JSON.parse(journal[0][1])).toHaveLength(1);

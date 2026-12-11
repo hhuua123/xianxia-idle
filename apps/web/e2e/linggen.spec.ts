@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {test,expect,type Page} from '@playwright/test';
@@ -23,15 +24,10 @@ async function start(page:Page,p:PlayerState,width:number,height:number){
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install({time:at});
   await page.clock.pauseAt(new Date(at.getTime()+1000));
-  await page.addInitScript((player)=>{
-    localStorage.setItem('xianxia-local-save-v1',JSON.stringify({
-      schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1,
-    }));
-  },p);
-  await page.goto('/');
+  await enterWithPlayer(page, p);
   await navigateTo(page,'灵根');
 }
-const saved=(page:Page):Promise<PlayerState>=>page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+const saved=(page:Page):Promise<PlayerState>=>storePlayer(page);
 
 const files={LG01:'01_overview',LG02:'02_milestone_result',LG03:'03_array_upgrade',LG04:'04_resonance'} as const;
 type Case=keyof typeof files;
@@ -190,12 +186,7 @@ test('阵法材料恰好足够，容量增加而余额不补满',async({page})=>
 test('真实 Fastify：免费测定和非首项培养只在权威确认后进入里程碑',async({page})=>{
   await page.setViewportSize({width:1280,height:720});
   await page.goto('/');
-  await button(page,'设置').click();
-  const auth=page.getByRole('dialog',{name:'系统设置'});
-  await auth.getByLabel('账号',{exact:true}).fill('browser_linggen');
-  await auth.getByLabel('密码',{exact:true}).fill('browser-linggen-password');
-  await auth.getByRole('button',{name:'登录云籍',exact:true}).click();
-  await expect(auth).not.toBeVisible();
+  await loginAs(page, 'browser_linggen', 'browser-linggen-password');
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
   await navigateTo(page,'灵根');
   const free=page.waitForResponse((r)=>r.url().endsWith('/api/sync/gongfa-v1') && r.request().postDataJSON().actions.some((a:{kind:string})=>a.kind==='testRoots'));
@@ -271,12 +262,7 @@ test('末阶培养激活共鸣，跨品仍保留亲和并使用原价',async({pa
 test('大厅免费测灵根的回执进入灵根页仍显示已确认',async({page})=>{
   await page.setViewportSize({width:1280,height:720});
   await page.goto('/');
-  await button(page,'设置').click();
-  const auth=page.getByRole('dialog',{name:'系统设置'});
-  await auth.getByLabel('账号',{exact:true}).fill('browser_linggen_lobby');
-  await auth.getByLabel('密码',{exact:true}).fill('browser-linggen-password');
-  await auth.getByRole('button',{name:'登录云籍',exact:true}).click();
-  await expect(auth).not.toBeVisible();
+  await loginAs(page, 'browser_linggen_lobby', 'browser-linggen-password');
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
   await button(page,'测灵根 · 窥探天机').click();
   await expect.poll(()=>page.evaluate(()=>{

@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo} from './lobbyHelpers';
@@ -8,8 +9,7 @@ async function seed(page:Page,width:number){
  p.sect.rank=3;p=g.migrateQiEconomyV2(g.migrateQiEconomyV1(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,0),1),2),3,true);
  p=g.executePetAction(p,g.createPetAction(p,{type:'starter',speciesId:'wolf'}),{},{keyLow:4,keyHigh:9}).nextState;
  expect(g.validPlayerSaveState(p)).toBe(true);
- await page.setViewportSize({width,height:900});await page.addInitScript(player=>{localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:9,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
- await page.goto('/');await page.evaluate(()=>document.fonts.ready);
+ await page.setViewportSize({width,height:900});await enterWithPlayer(page, p);await page.evaluate(()=>document.fonts.ready);
 }
 async function bounds(page:Page,selector:string){return page.locator(selector).evaluate(el=>{const b=el.getBoundingClientRect();return{x:b.x,width:b.width};});}
 async function contained(page:Page,label:string){

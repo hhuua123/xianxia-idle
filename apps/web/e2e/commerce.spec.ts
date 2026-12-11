@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
 import { expect, test, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -10,25 +11,10 @@ const { COMMERCE_CONFIG, unitsToMicros } = g;
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 const saved = (page: Page) =>
-  page.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as PlayerState,
-  );
+  storePlayer(page);
 
 async function seed(page: Page, player: PlayerState) {
-  await page.addInitScript((initial) => {
-    if (localStorage.getItem('commerce-seeded')) return;
-    localStorage.setItem('commerce-seeded', '1');
-    localStorage.setItem(
-      'xianxia-local-save-v1',
-      JSON.stringify({
-        schemaVersion: 7,
-        player: initial,
-        savedAtMs: Date.now(),
-        pendingMs: 0,
-        devNonce: 1,
-      }),
-    );
-  }, player);
+  await enterWithPlayer(page, player);
 }
 
 for (const width of [375, 1280]) {
@@ -209,12 +195,7 @@ test('真实战报依次击败四甲，第四层只展示云雾封印', async ({
 
 test('在线甲人战报使用真实服务端回执，刷新后保持入阁权限', async ({ page }) => {
   await page.goto('/');
-  await button(page, '设置').click();
-  const settings = page.getByRole('dialog', { name: '系统设置' });
-  await settings.getByLabel('账号', { exact: true }).fill('browser_commerce');
-  await settings.getByLabel('密码', { exact: true }).fill('browser-commerce-password');
-  await settings.getByRole('button', { name: '登录云籍', exact: true }).click();
-  await expect(settings).not.toBeVisible();
+  await loginAs(page, 'browser_commerce', 'browser-commerce-password');
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
   await navigateTo(page, '坊市');
   const response = page.waitForResponse(

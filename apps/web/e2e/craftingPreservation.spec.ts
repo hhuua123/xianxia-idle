@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -20,9 +21,7 @@ const main = (p: Page) =>
 const btn = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).filter({ visible: true });
 async function saved(p: Page): Promise<PlayerState> {
-  return p.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player,
-  );
+  return storePlayer(p);
 }
 async function nav(p: Page, name: string) {
   await navigateTo(p, name);
@@ -66,20 +65,7 @@ async function seed(page: Page, legacy = false) {
       activeIds: [],
     };
   }
-  await page.addInitScript((player) => {
-    if (localStorage.getItem('growth-seeded')) return;
-    localStorage.setItem('growth-seeded', '1');
-    localStorage.setItem(
-      'xianxia-local-save-v1',
-      JSON.stringify({
-        schemaVersion: 7,
-        player,
-        savedAtMs: Date.now(),
-        pendingMs: 0,
-        devNonce: 1,
-      }),
-    );
-  }, p);
+  await enterWithPlayer(page, p);
 }
 for (const width of [375, 1280]) {
   test(`丹器温养、捐献入口下架、无损继承与刷新 ${width}px`, async ({ page }) => {

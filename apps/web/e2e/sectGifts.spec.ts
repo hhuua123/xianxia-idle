@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo} from './lobbyHelpers';
@@ -9,8 +10,7 @@ for(const [width,height] of [[375,667],[1280,800]])test(`multi gift compact ${wi
  for(const id of ['lingcao_1','jingpo_1','lingcao_2','jingpo_2','yaodan_1','yaorou_1','yaodan_2','yaorou_2'])p=g.addItem(p,id,100).nextState;
  expect(g.validPlayerSaveState(p)).toBe(true);
  await page.setViewportSize({width,height});
- await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:9,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
- await page.goto('/');await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'送礼',exact:true}).click();
+ await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'送礼',exact:true}).click();
  const modal=page.locator('.sect-conversation-gift-view');
  await expect(modal.locator('.sect-conversation-actions')).toHaveCount(0);
  const names=['lingcao_1','jingpo_1'].map(id=>g.getItemConfig(id)!.name);
@@ -40,8 +40,7 @@ for(const [width,realm] of [[375,'foundation'],[1280,'foundation'],[375,'qi']] a
  for(const id of ['lingcao_1','jingpo_1','lingcao_2','jingpo_2','yaodan_1','yaorou_1'])p=g.addItem(p,id,100).nextState;
  expect(g.validAlchemy(p),'alchemy').toBe(true);expect(g.validNumericState(p),'numeric').toBe(true);expect(g.validPlayerSaveState(p),'save').toBe(true);
  await page.setViewportSize({width,height:800});
- await page.addInitScript(player=>{if(!localStorage.getItem('gift-timer-seeded')){localStorage.setItem('gift-timer-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:9,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));}},p);
- await page.goto('/');await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'送礼',exact:true}).click();
+ await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'送礼',exact:true}).click();
  const modal=page.locator('.sect-conversation-gift-view'),name=g.getItemConfig('lingcao_1')!.name;
  await modal.getByRole('checkbox',{name:new RegExp(name)}).check();await modal.getByRole('spinbutton',{name:`${name}赠礼数量`}).fill('10');
  await expect(modal.locator('.sect-conversation-offer')).toContainText('将退回 9 份');await modal.getByRole('button',{name:/确认赠与/}).click();

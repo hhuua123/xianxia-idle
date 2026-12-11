@@ -1,8 +1,9 @@
+import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
 const g=('default'in shared?shared.default:shared) as typeof shared;
-const now=1800000000000,key='xianxia-local-save-gongfa-v1-r1';
+const now=1800000000000;
 const farmCost=g.CAVE_BALANCE_V2_LEVELS[10].farm.upgrade,fmt=(n:number)=>n.toLocaleString('en-US');
 function create(){
  const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
@@ -15,8 +16,7 @@ function create(){
 }
 async function start(page:Page,p:shared.PlayerState){
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now));
- await page.addInitScript(({p,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({schemaVersion:9,revision:1,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},{p,key});
- await page.goto('/');await page.clock.runFor(300);
+ await enterWithPlayer(page,p);await page.clock.runFor(300);
 }
 for(const width of [375,1280])for(const dark of [false,true])test(`joint prices and manual pool ${width} ${dark}`,async({page})=>{
  await page.setViewportSize({width,height:width===375?812:800});
@@ -28,7 +28,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`joint prices 
  await page.screenshot({path:`/private/tmp/joint-cave-${width}-${dark}.png`,fullPage:true});
  await farm.getByRole('button',{name:'扩建仓储',exact:true}).click();
  await expect(farm.getByRole('heading')).toContainText('12 级');
- const afterFarm=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).player,key);
+ const afterFarm=await storePlayer(page);
  expect(afterFarm.resources.wood).toBe(g.unitsToMicros(199));
  await navigateTo(page,'灵根');
  const array=page.getByRole('region',{name:'聚灵阵',exact:true});
@@ -43,13 +43,13 @@ for(const width of [375,1280])for(const dark of [false,true])test(`joint prices 
  await expect(pool.getByRole('status')).toContainText('已完成提取');
  await expect(pool).toContainText('646');
  await expect(pool.getByRole('button',{name:'主阵已满或灵池暂无可提取灵气'})).toBeDisabled();
- const result=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).player,key);
- expect([result.spiritQi,result.qiV2.pool,result.qiV2.poolEscrow]).toEqual([454,'646','222']);
+ const result=await storePlayer(page);
+ expect([result.spiritQi,result.qiV2!.pool,result.qiV2!.poolEscrow]).toEqual([454,'646','222']);
  await page.screenshot({path:`/private/tmp/joint-pool-${width}-${dark}.png`,fullPage:true});
  await page.keyboard.press('Escape');
  await array.getByRole('button',{name:'升阵至 21 级'}).click();
  await expect(array).toContainText('21 级');
- const upgraded=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).player,key);
+ const upgraded=await storePlayer(page);
  expect(upgraded.resources.spiritStone).toBe(0);expect(upgraded.resources.wood).toBe(g.unitsToMicros(84));
  expect(upgraded.resources.iron).toBe(g.unitsToMicros(32));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -67,11 +67,7 @@ test('exact stone shortage prevents payment; source return restores focus',async
 });
 
 test('online array receipt loss survives refresh; retry charges once and pool transfer uses authoritative receipt',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'设置',exact:true}).click();
- const auth=page.getByRole('dialog',{name:'系统设置'});
- await auth.getByLabel('账号',{exact:true}).fill('browser_joint_economy');
- await auth.getByLabel('密码',{exact:true}).fill('browser-joint-password');
- await auth.getByRole('button',{name:'登录云籍',exact:true}).click();await expect(auth).toBeHidden();
+ await page.goto('/');await loginAs(page, 'browser_joint_economy', 'browser-joint-password');
  await navigateTo(page,'灵根');
  const array=page.getByRole('region',{name:'聚灵阵',exact:true});
  const requests:unknown[]=[];let committed:shared.SyncResponse|undefined;let outage=true;

@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
@@ -8,7 +9,7 @@ import { navigateTo, toggleTheme } from './lobbyHelpers';
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 const button = (page: Page, name: string) => page.getByRole('button',{name,exact:true});
 const saved = (page:Page):Promise<PlayerState> =>
-  page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  storePlayer(page);
 function fixture() {
   let s = g.createInitialPlayerState();
   s.realm = {realmId:'yuanying',periodIndex:0,layer:1,cultivationMicro:0};
@@ -37,12 +38,7 @@ function fixture() {
   return s;
 }
 async function seed(page:Page, state:PlayerState) {
-  await page.addInitScript((player)=>{
-    if (localStorage.getItem('xianxia-local-save-v1')) return;
-    localStorage.setItem('xianxia-local-save-v1',JSON.stringify({
-      schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1,
-    }));
-  },state);
+  await enterWithPlayer(page, state);
 }
 async function capture(page:Page, screen:string) {
   const dir=process.env.NEISHI_EVIDENCE_DIR;

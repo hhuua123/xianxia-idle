@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {type Page} from '@playwright/test';
 async function readyImages(page:Page) {
  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll<HTMLImageElement>('.gongfa-config img,.ns-main img')].map(i=>i.decode()));});
@@ -14,8 +15,7 @@ for(const [width,height] of [[375,812],[1280,720],[1366,768],[1920,1080]]) for(c
  g.grantGongfa(p,'gf_yuling_attack_white');g.grantGongfa(p,'gf_yuling_defense_white');
  p.skills.activeSkillIds=['gf_yuling_attack_white'];
  p=g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,now),now),now,true);
- await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
- await page.goto('/');if(dark)await toggleTheme(page);
+ await enterWithPlayer(page, p);if(dark)await toggleTheme(page);
  await navigateTo(page,'功法');
  await expect(page.getByText('浏览六派图鉴')).toHaveCount(0);
  await expect(page.locator('.gongfa-origin-stage .gongfa-tier-name')).toHaveAttribute('data-tier','green');

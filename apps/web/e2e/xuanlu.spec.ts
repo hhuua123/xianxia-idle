@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type {PlayerState} from '@xianxia/shared';
@@ -14,11 +15,10 @@ function player(floors=5){
  return p;
 }
 async function open(page:Page,p:PlayerState,dark=false){
- await page.addInitScript(player=>{if(localStorage.getItem('xuanlu-seeded'))return;localStorage.setItem('xuanlu-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
- await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'大地图');await inspectAtlasNode(page,'玄炉秘境');await page.getByRole('button',{name:'进入玄炉秘境',exact:true}).click();
+ await enterWithPlayer(page, p);if(dark)await toggleTheme(page);await navigateTo(page,'大地图');await inspectAtlasNode(page,'玄炉秘境');await page.getByRole('button',{name:'进入玄炉秘境',exact:true}).click();
  await expect(page.getByRole('main',{name:'玄炉秘境',exact:true})).toBeVisible();
 }
-async function saved(page:Page):Promise<PlayerState>{return page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);}
+async function saved(page:Page):Promise<PlayerState>{return storePlayer(page);}
 for(const [width,height] of [[375,900],[375,667],[1280,720],[1280,900],[1536,1024]])for(const dark of [false,true])test(`玄炉界面与弹窗扫荡 ${width}x${height} ${dark}`,async({page})=>{
  await page.setViewportSize({width,height});await open(page,player(),dark);
  const screen=page.getByRole('main',{name:'玄炉秘境',exact:true});

@@ -1,34 +1,16 @@
+import { enterWithPlayer } from './accountHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import type { PlayerState } from '@xianxia/shared';
 async function shared() {
   const m = await import('@xianxia/shared');
   return ('default' in m ? m.default : m) as typeof m;
 }
-async function seed(page: Page, player: PlayerState, dark = false, devNonce = 1) {
-  await page.addInitScript(
-    ({ player, dark, devNonce }) => {
-      if (localStorage.getItem('polish-seeded')) return;
-      localStorage.setItem('polish-seeded', '1');
-      localStorage.setItem(
-        'xianxia-local-save-v1',
-        JSON.stringify({
-          schemaVersion: 7,
-          player,
-          savedAtMs: Date.now(),
-          pendingMs: 0,
-          devNonce,
-        }),
-      );
-      localStorage.setItem(
-        'xianxia-ui-prefs',
-        JSON.stringify({
-          state: { isDark: dark, activeTab: 'cultivate' },
-          version: 0,
-        }),
-      );
-    },
-    { player, dark, devNonce },
-  );
+async function seed(page: Page, player: PlayerState, dark = false) {
+  await page.addInitScript((dark) => {
+    if (!localStorage.getItem('xianxia-ui-prefs'))
+      localStorage.setItem('xianxia-ui-prefs', JSON.stringify({ state: { isDark: dark, activeTab: 'cultivate' }, version: 0 }));
+  }, dark);
+  await enterWithPlayer(page, player);
 }
 for (const width of [375, 1280])
   for (const dark of [false, true]) {
@@ -58,7 +40,7 @@ for (const width of [375, 1280])
         page.getByRole('progressbar', { name: '修炼效率' }),
       ).toBeVisible();
       await expect(page.locator('.cultivation-round-progress')).toContainText('+20 / 轮');
-      const nameSize = await page.getByRole('heading', { name: '无名散修' })
+      const nameSize = await page.getByRole('heading', { name: '测试道友' })
         .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
       const styles = await page.evaluate(() => {
         const style = (selector: string) =>
@@ -114,22 +96,8 @@ for (const width of [375, 1280])
       mortal.spiritRoots.affinity = ['metal'];
       mortal.spiritRoots.fateRemark = '金骨天成';
       await page.goto('/e2e/fixtures/floating-text.html');
-      await page.evaluate(
-        (player) =>
-          localStorage.setItem(
-            'xianxia-local-save-gongfa-v1-r1',
-            JSON.stringify({
-              schemaVersion: 7,
-              player,
-              savedAtMs: Date.now(),
-              pendingMs: 0,
-              devNonce: 1,
-              revision: 1,
-            }),
-          ),
-        mortal,
-      );
-      await page.goto('/');
+      await page.evaluate(() => localStorage.removeItem('xianxia-online-session-v1'));
+      await enterWithPlayer(page, mortal);
       await page.locator('.scene-controls>button').click();
       const major = page.getByRole('dialog', { name: '境界晋升', exact: true });
       await expect(major).toBeVisible();
@@ -159,7 +127,7 @@ for (const motion of ['reduce', 'no-preference'] as const)
     await expect(page.locator('[data-stat=cultivation] strong')).toHaveText('0');
     await expect(page.locator('.floating-text').filter({ hasText: /修为/ })).toHaveCount(0);
     await page.getByRole('button', { name: '设置', exact: true }).click();
-    await page.getByRole('button', { name: '手动保存', exact: true }).click();
+    await page.getByRole('button', { name: '立即同步', exact: true }).click();
     await page.reload();
     await page.clock.runFor(1000);
     await expect(page.locator('[data-stat=cultivation] strong')).toHaveText('20');

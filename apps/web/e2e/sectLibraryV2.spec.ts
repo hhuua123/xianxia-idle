@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -5,7 +6,7 @@ test.use({actionTimeout:10000});
 const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof sharedModule;
 for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与丹堂境界隐藏 ${width} ${dark}`,async({page})=>{
  let p=g.createInitialPlayerState();p.realm.realmId='qi';p.lifespan.base=g.getRealmConfig('qi').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p.sect.rank=2;p.sect.contribution=1000;
- await page.addInitScript(player=>{if(localStorage.getItem('library-seeded'))return;localStorage.setItem('library-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
+ await enterWithPlayer(page, p);
  await page.setViewportSize({width,height:900});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
  await page.getByRole('button',{name:'宗门大殿',exact:true}).click();
  const people=page.getByRole('complementary',{name:'在场人物'});

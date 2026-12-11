@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -24,16 +25,10 @@ function foundationPlayer(): PlayerState {
 }
 
 async function seed(page: Page, player: PlayerState) {
-  await page.addInitScript(({ player, pills }) => {
-    if (localStorage.getItem('pet-seeded')) return;
-    localStorage.setItem('pet-seeded', '1');
-    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
-      schemaVersion: 7, player, pills, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1,
-    }));
-  }, { player, pills: getInventoryPillCounts(player) });
+  await enterWithPlayer(page, player);
 }
 const saved = (page: Page): Promise<PlayerState> =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  storePlayer(page);
 
 test('灵兽真实流程：领宠→出战→培养→瓶颈→查看缺项→突破→同一实例换名换图→战斗可见', async ({ page }) => {
   await seed(page, foundationPlayer());

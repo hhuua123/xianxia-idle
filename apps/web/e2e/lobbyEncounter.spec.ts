@@ -1,3 +1,4 @@
+import { enterWithPlayer, loginAs } from './accountHelpers';
 import { expect, test } from '@playwright/test';
 
 for (const count of [1, 3])
@@ -27,31 +28,11 @@ for (const count of [1, 3])
         player.immortalFate = Math.max(player.immortalFate, 1);
         player.reputation = Math.max(player.reputation, 1);
         await page.setViewportSize(viewport);
-        await page.addInitScript(
-          ({ player, dark }) => {
-            if (localStorage.getItem('encounter-layout-seeded')) return;
-            localStorage.setItem('encounter-layout-seeded', '1');
-            localStorage.setItem(
-              'xianxia-local-save-v1',
-              JSON.stringify({
-                schemaVersion: 7,
-                player,
-                savedAtMs: Date.now(),
-                pendingMs: 0,
-                devNonce: 1,
-              }),
-            );
-            localStorage.setItem(
-              'xianxia-ui-prefs',
-              JSON.stringify({
-                state: { isDark: dark, activeTab: 'cultivate' },
-                version: 0,
-              }),
-            );
-          },
-          { player, dark },
-        );
-        await page.goto('/');
+        await page.addInitScript((dark) => {
+          if (!localStorage.getItem('xianxia-ui-prefs'))
+            localStorage.setItem('xianxia-ui-prefs', JSON.stringify({ state: { isDark: dark, activeTab: 'cultivate' }, version: 0 }));
+        }, dark);
+        await enterWithPlayer(page, player);
         const entry = page.getByRole('button', {
           name: `闭关偶得 · 查看机缘（${count}）`,
           exact: true,
@@ -142,12 +123,7 @@ test('在线末条奇遇保留服务端结果文案，结算后刷新不重复�
   const module = await import('@xianxia/shared');
   const g = ('default' in module ? module.default : module) as typeof module;
   await page.goto('/');
-  await page.getByRole('button', { name: '设置', exact: true }).click();
-  const settings = page.getByRole('dialog', { name: '系统设置' });
-  await settings.getByLabel('账号', { exact: true }).fill('browser_encounter');
-  await settings.getByLabel('密码', { exact: true }).fill('browser-encounter-password');
-  await settings.getByRole('button', { name: '登录云籍', exact: true }).click();
-  await expect(settings).not.toBeVisible();
+  await loginAs(page, 'browser_encounter', 'browser-encounter-password');
   await page.getByRole('button', { name: '闭关偶得 · 查看机缘（1）', exact: true }).click();
   const modal = page.getByRole('dialog').filter({ visible: true });
   await modal

@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as module from '@xianxia/shared';
 import type {PlayerState,CombatStatId} from '@xianxia/shared';
@@ -15,8 +16,8 @@ function player(){
  p.trials.wendingMaxFloor=5;p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin={exploration:30,bossDefeated:true,claimedMilestones:[10,20,30]};
  return p;
 }
-async function seed(page:Page){await page.addInitScript(p=>{if(localStorage.getItem('v4-seeded'))return;localStorage.setItem('v4-seeded','yes');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player:p,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},player());}
-async function saved(page:Page):Promise<PlayerState>{return page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);}
+async function seed(page:Page){await enterWithPlayer(page, player());}
+async function saved(page:Page):Promise<PlayerState>{return storePlayer(page);}
 async function clean(page:Page,width:number){expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);await expect.poll(()=>page.locator('img').evaluateAll(imgs=>imgs.filter((i):i is HTMLImageElement=>i instanceof HTMLImageElement).filter(i=>i.getBoundingClientRect().width>0&&(!i.complete||i.naturalWidth===0)).map(i=>i.src))).toEqual([]);}
 for(const width of [375,1280])for(const dark of [false,true])test(`V4丹器详情、洗练、99层和地图扫荡 ${width} ${dark}`,async({page})=>{
  test.setTimeout(90000);await seed(page);await page.setViewportSize({width,height:1000});await page.goto('/');if(dark)await toggleTheme(page);
