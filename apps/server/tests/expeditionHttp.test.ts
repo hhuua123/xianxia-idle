@@ -1,3 +1,4 @@
+import { fetchHero } from './accountFixture';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as g from '@xianxia/shared';
 import type { FastifyInstance } from 'fastify';
@@ -12,10 +13,9 @@ beforeEach(async () => {
   app = await buildApp({ storage: db, locks: new MemoryLock(), now: () => now,
     jwtSecret: 'expedition-http-test-only-secret-0123456789' });
   url = await app.listen({ host: '127.0.0.1', port: 0 });
-  const response = await fetch(`${url}/api/auth/register`, { method: 'POST',
-    headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+  const response = await fetchHero(url,{
       clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'expedition_hero', password: 'expedition-test-password',
-    }) });
+    });
   expect(response.status).toBe(200);
   const auth = await response.json() as { token: string; user: { id: string } }; token = auth.token; userId = auth.user.id;
   const save = await db.getSave(userId);

@@ -1,3 +1,4 @@
+import { injectHero } from './accountFixture';
 import { expect,it } from 'vitest';
 import * as g from '@xianxia/shared';
 import { buildApp } from '../src/app';
@@ -8,7 +9,7 @@ it('HTTP authoritative manual gate: version barrier, one roll/write, exact penal
  const db=new MemoryStorage();let now=stamp;
  const app=await buildApp({storage:db,locks:new MemoryLock(),now:()=>now,jwtSecret:'tribulation-fixture-private-secret-long-enough'});
  try {
-  const auth=await app.inject({method:'POST',url:'/api/auth/register',payload:{username:'tribulation_fixture',password:'fixture-password-long',clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2}});
+  const auth=await injectHero(app,{username:'tribulation_fixture',password:'fixture-password-long',clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2});
   expect(auth.statusCode).toBe(200);const {token,user}=auth.json();
   const send=(payload:object)=>app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{authorization:`Bearer ${token}`},payload});
   const payload=(baseVersion:number,actions:g.ClientAction[]=[])=>({baseVersion,actions,clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:1,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1});
@@ -50,7 +51,7 @@ it('HTTP authoritative manual gate: version barrier, one roll/write, exact penal
 it('old modern save activates through empty sync, preserves balances and rejects pending old breakthrough',async()=>{
  const db=new MemoryStorage();const app=await buildApp({storage:db,locks:new MemoryLock(),now:()=>stamp,jwtSecret:'tribulation-fixture-migration-private-key'});
  try{
-  const auth=await app.inject({method:'POST',url:'/api/auth/register',payload:{username:'tribulation_old',password:'fixture-password-long',clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2}});
+  const auth=await injectHero(app,{username:'tribulation_old',password:'fixture-password-long',clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2});
   const {token,user}=auth.json();const save=await db.getSave(user.id);delete save.state.tribulation;db.saves.set(user.id,structuredClone(save));
   const payload={baseVersion:1,actions:[] as g.ClientAction[],clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:1,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1};
   const send=(body:object)=>app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{authorization:`Bearer ${token}`},payload:body});

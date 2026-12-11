@@ -1,3 +1,4 @@
+import { fetchHero } from './accountFixture';
 import {it,expect} from 'vitest';
 import * as g from '@xianxia/shared';
 import {buildApp} from '../src/app';
@@ -13,8 +14,8 @@ it('real HTTP: new array cost is authoritative and receipt/idempotency include s
  await app.listen({host:'127.0.0.1',port:0});
  const url=app.listeningOrigin;
  try {
-  const auth=await fetch(`${url}/api/auth/register`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
-   username:'joint_http',password:'joint-fixture-password',clientQiV2:2,clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION})});
+  const auth=await fetchHero(url,{
+   username:'joint_http',password:'joint-fixture-password',clientQiV2:2,clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION});
   expect(auth.status).toBe(200);const {token,user}=await auth.json() as {token:string;user:{id:string}};
   expect(await (await fetch(`${url}/health`)).json()).toMatchObject({qiSyncProtocol:g.QI_SYNC_PROTOCOL});
   const seed=initialSave(now,now-30000,now-20000,now-10000,now);

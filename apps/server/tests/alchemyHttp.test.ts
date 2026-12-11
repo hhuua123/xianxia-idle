@@ -1,3 +1,4 @@
+import { fetchHero } from './accountFixture';
 import {afterEach,beforeEach,expect,it} from 'vitest';
 import * as g from '@xianxia/shared';
 import type {FastifyInstance} from 'fastify';
@@ -6,7 +7,7 @@ import {MemoryStorage,MemoryLock} from './memory';
 let app:FastifyInstance,db:MemoryStorage,url:string,token:string,userId:string;
 beforeEach(async()=>{
  db=new MemoryStorage();app=await buildApp({storage:db,locks:new MemoryLock(),now:()=>1800000000000,jwtSecret:'alchemy-http-testing-only-012345678901'});url=await app.listen({host:'127.0.0.1',port:0});
- const r=await fetch(url+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,username:'alchemy_hero',password:'alchemy-test-password'})});
+ const r=await fetchHero(url,{clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,username:'alchemy_hero',password:'alchemy-test-password'});
  expect(r.status).toBe(200);const auth=await r.json() as {token:string;user:{id:string}};token=auth.token;userId=auth.user.id;
  const save=await db.getSave(userId);let p=save.state;p.realm.realmId='foundation';p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p.alchemy={...g.freshAlchemy(),learnedRecipes:['foundation_breakthrough'],rank:1,apprenticed:true};p.resources.herb=g.unitsToMicros(6000);p.resources.spiritStone=g.unitsToMicros(10000);
  for(const id of ['lingcao_2','jingpo_2'])p=g.addItem(p,id,100).nextState;save.state=p;db.saves.set(userId,save);

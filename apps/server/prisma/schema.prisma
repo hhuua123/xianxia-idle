@@ -12,6 +12,15 @@ model User {
   username     String          @unique
   passwordHash String
   status       String          @default("active")
+  /// 全服递增玩家编号，序列从 10001 开始（见基线迁移）。
+  playerNo         Int       @unique @default(autoincrement())
+  /// 道号，未创建角色时为空；不唯一，靠 playerNo 区分。
+  displayName      String?
+  gender           String?
+  avatarId         String?
+  profileCreatedAt DateTime?
+  registerDeviceId String
+  registerIp       String
   createdAt    DateTime        @default(now())
   save         Save?
   logs         ActionLog[]
@@ -23,6 +32,8 @@ model User {
   qiEconomyMigration QiEconomyMigration?
   qiEconomyV2Migration QiEconomyV2Migration?
 
+  @@index([registerDeviceId])
+  @@index([registerIp, createdAt])
   @@map("users")
 }
 

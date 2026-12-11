@@ -1,3 +1,4 @@
+import { injectHero } from './accountFixture';
 import { beforeEach, afterEach, it, expect } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import * as g from '@xianxia/shared';
@@ -21,11 +22,7 @@ beforeEach(async () => {
     jwtSecret: 'test-only-secret-012345678901234567890',
     now: () => now,
   });
-  const r = await app.inject({
-    method: 'POST',
-    url: '/api/auth/register',
-    payload: { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'test_hero', password: 'correct-horse-battery' },
-  });
+  const r = await injectHero(app,{ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'test_hero', password: 'correct-horse-battery' });
   expect(r.statusCode).toBe(200);
   userId = r.json().user.id;
   token = r.json().token;
@@ -50,11 +47,7 @@ it('安全认证、唯一账号、拒绝错误密码与失效账号，不回传�
   const auth = { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'test_hero', password: 'correct-horse-battery' };
   expect(
     (
-      await app.inject({
-        method: 'POST',
-        url: '/api/auth/register',
-        payload: auth,
-      })
+      await injectHero(app,auth)
     ).statusCode,
   ).toBe(409);
   expect(

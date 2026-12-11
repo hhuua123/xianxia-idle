@@ -5,6 +5,8 @@ import type {
   SyncLock,
   SaveRecord,
   UserRecord,
+  RegisterMeta,
+  ProfileInput,
   Audit,
   CultivationBackup,
   GongfaBackup,
@@ -36,12 +38,33 @@ export class MemoryStorage implements Storage {
     username: string,
     passwordHash: string,
     save: Omit<SaveRecord, 'userId'>,
+    meta?: RegisterMeta,
   ) {
     if ([...this.users.values()].some((u) => u.username === username)) return null;
-    const user = { id: randomUUID(), username, passwordHash, status: 'active' };
+    // 测试直接写库（不传 meta）的账号视为已创角的老玩家；经接口注册的账号尚未创角。
+    const seeded = meta === undefined;
+    const user: UserRecord = { id: randomUUID(), username, passwordHash, status: 'active',
+      playerNo: 10001 + this.users.size,
+      displayName: seeded ? '测试道友' : null, gender: seeded ? 'male' : null, avatarId: seeded ? 'npc_youth_m1' : null };
+    meta ??= { deviceId: randomUUID(), ip: '127.0.0.1', createdAt: 0 };
     this.users.set(user.id, user);
+    this.registrations.set(user.id, { ...meta });
     this.saves.set(user.id, structuredClone({ ...save, userId: user.id }));
     return user;
+  }
+  registrations = new Map<string, RegisterMeta>();
+  async countDeviceRegistrations(deviceId: string) {
+    return [...this.registrations.values()].filter((r) => r.deviceId === deviceId).length;
+  }
+  async countIpRegistrations(ip: string, since: number) {
+    return [...this.registrations.values()].filter((r) => r.ip === ip && r.createdAt >= since).length;
+  }
+  async createProfile(userId: string, profile: ProfileInput, save: Omit<SaveRecord, 'userId'>) {
+    const user = this.users.get(userId);
+    if (!user || user.displayName !== null) return null;
+    Object.assign(user, profile);
+    this.saves.set(userId, structuredClone({ ...save, userId }));
+    return { ...user };
   }
   async findUser(username: string) {
     return [...this.users.values()].find((u) => u.username === username) ?? null;

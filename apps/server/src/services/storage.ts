@@ -4,6 +4,21 @@ export interface UserRecord {
   username: string;
   passwordHash: string;
   status: string;
+  playerNo: number;
+  displayName: string | null;
+  gender: string | null;
+  avatarId: string | null;
+}
+export interface RegisterMeta {
+  deviceId: string;
+  ip: string;
+  /** 服务端权威注册时间（毫秒），IP 时间窗按它计算。 */
+  createdAt: number;
+}
+export interface ProfileInput {
+  displayName: string;
+  gender: 'male' | 'female';
+  avatarId: string;
 }
 export interface SaveRecord {
   userId: string;
@@ -31,7 +46,14 @@ export interface Storage {
     username: string,
     passwordHash: string,
     save: Omit<SaveRecord, 'userId'>,
+    meta: RegisterMeta,
   ): Promise<UserRecord | null>;
+  /** 该设备累计注册的账号数。 */
+  countDeviceRegistrations(deviceId: string): Promise<number>;
+  /** 该 IP 自 since（毫秒）以来注册的账号数。 */
+  countIpRegistrations(ip: string, since: number): Promise<number>;
+  /** 一次性写入角色资料，同时把存档重置为创角时刻的初始存档；已有角色返回 null。 */
+  createProfile(userId: string, profile: ProfileInput, save: Omit<SaveRecord, 'userId'>, now: number): Promise<UserRecord | null>;
   findUser(username: string): Promise<UserRecord | null>;
   getUser(id: string): Promise<UserRecord | null>;
   getSave(id: string): Promise<SaveRecord>;

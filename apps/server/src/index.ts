@@ -1,9 +1,13 @@
 import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
-import { buildApp } from './app';
+import { buildApp, DEFAULT_REGISTER_LIMITS } from './app';
 import { PrismaStorage } from './services/prismaStorage';
 import { cultivationPolicyFromEnv } from './services/cultivationPolicy';
 import { RedisSyncLock } from './services/redisLock';
+function positiveInt(raw: string | undefined, fallback: number) {
+  const value = Number(raw);
+  return raw !== undefined && Number.isSafeInteger(value) && value > 0 ? value : fallback;
+}
 async function main() {
   const secret = process.env.JWT_SECRET;
   if (!secret || !process.env.DATABASE_URL || !process.env.REDIS_URL)
@@ -18,6 +22,12 @@ async function main() {
     locks: new RedisSyncLock(redis),
     jwtSecret: secret,
     cultivation,
+    registerLimits: {
+      // 生产默认开启；开发与 e2e 在 .env 里写 REGISTER_LIMITS_ENABLED=false。
+      enabled: process.env.REGISTER_LIMITS_ENABLED !== 'false',
+      devicePerLifetime: positiveInt(process.env.REGISTER_DEVICE_LIMIT, DEFAULT_REGISTER_LIMITS.devicePerLifetime),
+      ipPerDay: positiveInt(process.env.REGISTER_IP_DAILY_LIMIT, DEFAULT_REGISTER_LIMITS.ipPerDay),
+    },
     redis,
     logger: true,
     corsOrigins: process.env.CORS_ORIGINS?.split(',')

@@ -1,3 +1,4 @@
+import { injectHero, testMeta, TEST_PROFILE } from './accountFixture';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -26,6 +27,12 @@ async function main() {
   const redis = new Redis(process.env.REDIS_TEST_URL, { maxRetriesPerRequest: 1 });
   const storage = new PrismaStorage(db),
     locks = new RedisSyncLock(redis);
+  /** 直接写库的老玩家：补上注册元数据与角色资料。 */
+  const seedUser = async (...args: Parameters<typeof storage.createUser> extends [infer A, infer B, infer C, ...unknown[]] ? [A, B, C] : never) => {
+    const user = await storage.createUser(args[0], args[1], args[2], testMeta(Date.now()));
+    if (!user) return user;
+    return db.user.update({ where: { id: user.id }, data: TEST_PROFILE });
+  };
   const start = 1800000000000;
   let now = start,
     createdSchema = false;
@@ -39,7 +46,7 @@ async function main() {
   const make = async (name: string) => {
     const save = initialSave(now);
     save.state = g.addItem(save.state, 'longevity_mortal', 2).nextState;
-    const user = (await storage.createUser(name, 'unused-integration-fixture-hash', save))!;
+    const user = (await seedUser(name, 'unused-integration-fixture-hash', save))!;
     keys.add(`lock:sync:${user.id}`);
     return user;
   };
@@ -66,11 +73,7 @@ async function main() {
     assert.equal(current[0].schema, schema);
     console.log('PASS isolated PostgreSQL migration');
 
-    const auth = await app.inject({
-      method: 'POST',
-      url: '/api/auth/register',
-      payload: { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'integration_hero', password: 'integration-disposable-password' },
-    });
+    const auth = await injectHero(app,{ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'integration_hero', password: 'integration-disposable-password' });
     assert.equal(auth.statusCode, 200);
     const user = auth.json().user as { id: string };
     keys.add(`lock:sync:${user.id}`);
@@ -235,6 +238,8 @@ async function main() {
       data: {
         username: 'legacy_default',
         passwordHash: 'unused',
+        registerDeviceId: '00000000-0000-4000-8000-000000000001',
+        registerIp: '127.0.0.1',
         save: {
           create: {
             stateJson: JSON.parse(
@@ -343,7 +348,7 @@ async function main() {
     const originalGongfa = initialSave(now, cutover, rulesAt);
     const historical = structuredClone(legacyGongfaFixtures.fullPoolLockedBooks) as g.PlayerState;
     originalGongfa.state = g.migrateCultivationRulesV2(g.migrateCultivationV3(historical, cutover), rulesAt);
-    const oldPlayer = (await storage.createUser('legacy_gongfa', 'unused-test-hash', originalGongfa))!;
+    const oldPlayer = (await seedUser('legacy_gongfa', 'unused-test-hash', originalGongfa))!;
     keys.add(`lock:sync:${oldPlayer.id}`);
     const archived = await storage.getSave(oldPlayer.id);
     const migrate = { ...newRequest, baseVersion: archived.version };
@@ -382,7 +387,7 @@ async function main() {
     console.log('PASS PostgreSQL gongfa preflight, full-pool 20960 credit, rollback, migration race and no double-spend');
 
     const createFixture = async (name: string, state: unknown) => {
-      const user = (await storage.createUser(name, 'unused-test-hash', { ...initialSave(now), state: state as g.PlayerState }))!;
+      const user = (await seedUser(name, 'unused-test-hash', { ...initialSave(now), state: state as g.PlayerState }))!;
       keys.add(`lock:sync:${user.id}`);
       const authorization = `Bearer ${app.jwt.sign({ sub: user.id, iss: 'xianxia-idle' })}`;
       return {
@@ -472,7 +477,7 @@ async function main() {
     const qiOld = initialSave(now, cutover, rulesAt);
     qiOld.state.spiritQi = 199990;
     qiOld.state.resources.wood = g.unitsToMicros(1200) + 1;
-    const qiUser = (await storage.createUser('qi_cutover_test', 'unused-test-hash', qiOld))!;
+    const qiUser = (await seedUser('qi_cutover_test', 'unused-test-hash', qiOld))!;
     keys.add(`lock:sync:${qiUser.id}`);
     const qiOriginal = await storage.getSave(qiUser.id);
     const qiService = new SyncService(storage, locks, () => now, {qiEffectiveAt:qiAt});

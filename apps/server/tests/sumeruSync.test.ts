@@ -1,10 +1,11 @@
+import { injectHero } from './accountFixture';
 import { beforeEach,afterEach,it,expect } from 'vitest';
 import type {FastifyInstance} from 'fastify';
 import * as g from '@xianxia/shared';
 import {buildApp} from '../src/app';
 import {MemoryStorage,MemoryLock} from './memory';
 let app:FastifyInstance,db:MemoryStorage,token:string,userId:string,now:number;
-beforeEach(async()=>{now=1800000000000;db=new MemoryStorage();app=await buildApp({storage:db,locks:new MemoryLock(),jwtSecret:'test-sumeru-secret-01234567890123456789',now:()=>now});const r=await app.inject({method:'POST',url:'/api/auth/register',payload:{clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,username:'sumeru_test',password:'correct-horse-battery'}});expect(r.statusCode).toBe(200);token=r.json().token;userId=r.json().user.id;const save=await db.getSave(userId);save.state.realm={...save.state.realm,realmId:'yuanying',periodIndex:4,layer:10};save.state.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;db.saves.set(userId,save);});
+beforeEach(async()=>{now=1800000000000;db=new MemoryStorage();app=await buildApp({storage:db,locks:new MemoryLock(),jwtSecret:'test-sumeru-secret-01234567890123456789',now:()=>now});const r=await injectHero(app,{clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,username:'sumeru_test',password:'correct-horse-battery'});expect(r.statusCode).toBe(200);token=r.json().token;userId=r.json().user.id;const save=await db.getSave(userId);save.state.realm={...save.state.realm,realmId:'yuanying',periodIndex:4,layer:10};save.state.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;db.saves.set(userId,save);});
 afterEach(async()=>{await app.close();});
 const send=(baseVersion:number,command:g.SumeruCommand,id:string)=>app.inject({method:'POST',url:'/api/sync',headers:{authorization:`Bearer ${token}`},payload:{baseVersion,actions:[{kind:'sumeru',command}],qiRequestId:id.repeat(32),clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION}});
 const start:g.SumeruCommand={type:'start',bossId:'jiao',petIds:[],serial:1};

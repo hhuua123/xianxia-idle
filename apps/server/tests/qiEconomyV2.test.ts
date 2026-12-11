@@ -1,3 +1,4 @@
+import { injectHero } from './accountFixture';
 import { expect, it } from 'vitest';
 import * as g from '@xianxia/shared';
 import { buildApp } from '../src/app';
@@ -14,9 +15,9 @@ it('HTTP新号在旧开关缺省时直接领新版配置，旧客户端同步零
   let now=start;
   const app=await buildApp({storage:db,locks:new MemoryLock(),now:()=>now,jwtSecret:'test-only-key-for-qi-economy-v2-http'});
   try {
-    const auth=await app.inject({method:'POST',url:'/api/auth/register',payload:{
+    const auth=await injectHero(app,{
       clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2,username:'new_qi_v2',password:'fixture-qiv2-password',
-    }});
+    });
     expect(auth.statusCode).toBe(200);
     const {token,user}=auth.json();
     const send=(payload:object)=>app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{authorization:`Bearer ${token}`},payload});

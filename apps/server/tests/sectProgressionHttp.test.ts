@@ -1,3 +1,4 @@
+import { fetchHero } from './accountFixture';
 import {afterEach,beforeEach,expect,it} from 'vitest';
 import * as g from '@xianxia/shared';
 import type {FastifyInstance} from 'fastify';
@@ -7,7 +8,7 @@ let app:FastifyInstance,db:MemoryStorage,url:string,token:string,userId:string,n
 const stamp=1_800_000_000_000;
 beforeEach(async()=>{
  now=stamp;db=new MemoryStorage();app=await buildApp({storage:db,locks:new MemoryLock(),now:()=>now,jwtSecret:'sect-progression-http-testing-only-0123456789'});url=await app.listen({host:'127.0.0.1',port:0});
- const r=await fetch(url+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2,username:'sect_hero',password:'sect-fixture-password'})});
+ const r=await fetchHero(url,{clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2,username:'sect_hero',password:'sect-fixture-password'});
  expect(r.status).toBe(200);const auth=await r.json() as {token:string;user:{id:string}};token=auth.token;userId=auth.user.id;
  const save=await db.getSave(userId);let p=save.state;p.realm.realmId='foundation';p.lifespan.base=220;p=g.joinSect(p,'qingyun').nextState;p.resources.spiritStone=g.unitsToMicros(100000);p.sect.contribution=10000;
  p=g.addItem(p,'pojing_pill_2',3).nextState;save.state=p;db.saves.set(userId,save);

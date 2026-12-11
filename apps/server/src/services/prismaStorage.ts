@@ -1,6 +1,6 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import { GONGFA_MIGRATION_ID, isMonsterId, type PlayerState } from '@xianxia/shared';
-import type { Storage, SaveRecord, Audit, ActionReceipt, CultivationBackup, GongfaBackup } from './storage';
+import type { Storage, SaveRecord, Audit, ActionReceipt, CultivationBackup, GongfaBackup, RegisterMeta, ProfileInput } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
@@ -12,12 +12,15 @@ export class PrismaStorage implements Storage {
     const row = await this.db.cultivationEconomy.findUniqueOrThrow({where:{id}});
     return row.effectiveAt.getTime();
   }
-  async createUser(username: string, passwordHash: string, save: Omit<SaveRecord, 'userId'>) {
+  async createUser(username: string, passwordHash: string, save: Omit<SaveRecord, 'userId'>, meta: RegisterMeta) {
     try {
       return await this.db.user.create({
         data: {
           username,
           passwordHash,
+          registerDeviceId: meta.deviceId,
+          registerIp: meta.ip,
+          createdAt: new Date(meta.createdAt),
           save: {
             create: {
               version: save.version,
@@ -34,6 +37,36 @@ export class PrismaStorage implements Storage {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return null;
       throw e;
     }
+  }
+  countDeviceRegistrations(deviceId: string) {
+    return this.db.user.count({ where: { registerDeviceId: deviceId } });
+  }
+  countIpRegistrations(ip: string, since: number) {
+    return this.db.user.count({ where: { registerIp: ip, createdAt: { gte: new Date(since) } } });
+  }
+  async createProfile(userId: string, profile: ProfileInput, save: Omit<SaveRecord, 'userId'>, now: number) {
+    return this.db.$transaction(async (tx) => {
+      // 只有尚未定道号的账号能写入；条件更新保证并发请求只有一个成功。
+      const claimed = await tx.user.updateMany({
+        where: { id: userId, displayName: null },
+        data: { ...profile, profileCreatedAt: new Date(now) },
+      });
+      if (claimed.count !== 1) return null;
+      await tx.saveSnapshot.deleteMany({ where: { userId } });
+      await tx.actionLog.deleteMany({ where: { userId } });
+      await tx.save.update({
+        where: { userId },
+        data: {
+          version: save.version,
+          stateJson: json(save.state),
+          lastSyncAt: new Date(save.lastSyncAt),
+          pendingMs: save.pendingMs,
+          rngSeed: save.rngSeed,
+          nonce: save.nonce,
+        },
+      });
+      return tx.user.findUniqueOrThrow({ where: { id: userId } });
+    });
   }
   findUser(username: string) {
     return this.db.user.findUnique({ where: { username } });
