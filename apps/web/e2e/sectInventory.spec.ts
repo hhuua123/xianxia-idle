@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer, syncNow } from './accountHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -15,6 +15,7 @@ const {
   addItem,
   getInventoryPillCounts,
   getRealmConfig,
+  getItemConfig,
   unitsToMicros,
   SECTS,
   SECT_CONFIG,
@@ -43,10 +44,17 @@ async function seed(page: Page, player: PlayerState) {
   await enterWithPlayer(page, player);
 }
 async function saved(page: Page): Promise<PlayerState> {
-  return storePlayer(page);
+  // 云端版要等回执落地才算结算完成。
+  return settledPlayer(page);
 }
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true });
+/** 藏书阁须先与守阁长老交谈，选「学习功法」才翻开藏书目录。 */
+async function openLibrary(page: Page) {
+  await button(page, '藏书阁').click();
+  await button(page, '与其交流').click();
+  await page.getByRole('button', { name: '学习功法', exact: true }).filter({ visible: true }).first().click();
+}
 
 // TODO(cloud-only): 依赖已删除的天道调试器「一键重置存档」与本地迁移备份 xianxia-local-save-v1-pre-*，纯云端下无对应入口。
 test.fixme('天道调试器重置门派进度、会话选择和旧标签页存档', async ({ page, context }) => {
@@ -156,7 +164,8 @@ for (const width of [375, 1280]) {
     await button(page, '购买物资').click();
     await button(page, '购买青萝冠').click();
     await button(page, '确认购入').click();
-    await expect(page.locator('.action-notice-stack')).toContainText('交易完成');
+    // 云端版提示只到「已提交」，以存档为准核对购入。
+    expect((await saved(page)).inventory.some((i) => getItemConfig(i.itemId)?.name === '青萝冠')).toBe(true);
     await page.reload();
     await button(page, '宗门大殿').click();
     await page.getByRole('button', { name: /掌门/ }).click();
@@ -319,7 +328,6 @@ for (const sect of SECTS) {
           .filter({ visible: true }),
       ).toBeVisible();
       await button(page, `拜入${sect.name}`).click();
-      await expect(page.locator('.action-notice-stack')).toContainText('已领取');
       const after = await saved(page);
       expect(after.resources.spiritStone).toBe(proceeds);
       // 赠礼已出售，重入不再增发。
@@ -344,7 +352,7 @@ for (const width of [375, 1280]) {
     await expect(
       page.getByText('出战与修炼编排待后续开放。', { exact: false }),
     ).toHaveCount(0);
-    await button(page, '藏书阁').click();
+    await openLibrary(page);
     if(width===375)await page.getByRole('list',{name:'藏书目录'}).getByRole('button',{name:/青冥御炁经/}).click();
     await button(page, '前往功法配招').click();
     await expect(
@@ -391,7 +399,7 @@ for (const width of [375, 1280]) {
     if (width === 1280) expect(sizes.core / sizes.height).toBeGreaterThanOrEqual(0.6);
     else expect(sizes.tokenScroll).toBe(true);
     await page.screenshot({ path: `/private/tmp/xianxia-t410-sect-${width}.png` });
-    await buildings.getByRole('button', { name: '藏书阁' }).click();
+    await openLibrary(page);
     const catalogue = page.getByRole('list', { name: '藏书目录' });
     await catalogue.getByRole('button', { name: /凌霄破罡诀/ }).click();
     await button(page, '兑换入纳戒').click();
@@ -405,7 +413,7 @@ for (const width of [375, 1280]) {
     await button(page, '研习秘籍').click();
     expect((await saved(page)).skills.learned.gf_qingyun_attack_green?.level).toBe(1);
     await navigateTo(page, '宗门');
-    await button(page,'藏书阁').click();
+    await openLibrary(page);
     await expect(catalogue.getByRole('button', { name: /凌霄破罡诀/ })).toContainText('已习得');
     await button(page,'返回宗门').click();
     await buildings.getByRole('button', { name: /宗门禁地/ }).click();
@@ -418,9 +426,8 @@ for (const width of [375, 1280]) {
   });
 }
 
-test('接差事、排队更换与取消、轮末停下和执役记录', async ({ page }) => {
+test('接差事、排队更换与取消', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.clock.install({ time: new Date('2026-12-01T06:00:00Z') });
   await seed(page, joinSect(ready(), 'qingyun').nextState);
   await page.goto('/');
   await navigateTo(page, '宗门');
@@ -439,15 +446,43 @@ test('接差事、排队更换与取消、轮末停下和执役记录', async ({
   await expect(manage).not.toContainText('本轮后改做丹火执薪');
   await manage.getByRole('button', { name: '本轮后更换' }).click();
   await manage.getByRole('button', { name: '关闭' }).click();
-  await page.clock.fastForward(600_000);
+  await expect(strip).toContainText('已排队');
+  const queued = await saved(page);
+  expect(queued.sect.activeDuty).toMatchObject({ dutyId: 'qi_basic', pendingAction: { type: 'switch', nextDutyId: 'qi_fire' } });
+});
+
+/** 差事轮次按服务端时间结算：夹具让本轮只剩几秒，等真实时间过去后同步一次。 */
+async function nearRoundEnd(page: Page, dutyId: 'qi_basic' | 'qi_fire', pendingAction: { type: 'switch'; nextDutyId: 'qi_fire' } | { type: 'stop' }, logs: { dutyId: string; rounds: number; contribution: number }[] = []) {
+  let p = joinSect(ready(), 'qingyun').nextState;
+  p = startSectDuty(p, dutyId).nextState;
+  Object.assign(p.sect.activeDuty!, { elapsedSec: 600 - 4, pendingAction, logs });
+  p.sect.contribution = logs.reduce((n, l) => n + l.contribution, 0);
+  await seed(page, p);
+  await page.goto('/');
+  await navigateTo(page, '宗门');
+  await page.waitForTimeout(5000);
+  await syncNow(page);
+}
+test('差事轮末更换与停下按服务端时间结算，执役记录累计贡献', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const strip = page.getByRole('region', { name: '挂机差事' });
+  await nearRoundEnd(page, 'qi_basic', { type: 'switch', nextDutyId: 'qi_fire' });
   await expect(strip).toContainText('丹火执薪');
+  const switched = await saved(page);
+  expect(switched.sect.activeDuty).toMatchObject({ dutyId: 'qi_fire', pendingAction: null });
+  expect(switched.sect.contribution).toBe(12);
   await button(page, '本轮后停下').click();
-  await page.clock.fastForward(900_000);
-  await expect(strip).toContainText('前往大殿找内务执事领取差事');
-  await button(page, '执役记录').click();
-  const ledger = page.getByRole('dialog', { name: '执役记录' });
+  expect((await saved(page)).sect.activeDuty?.pendingAction).toEqual({ type: 'stop' });
+  // 第二轮同样只剩几秒（另起一个账号与浏览器上下文），轮末按排队指令停下。
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const second = await context.newPage();
+  await nearRoundEnd(second, 'qi_fire', { type: 'stop' }, [{ dutyId: 'qi_basic', rounds: 1, contribution: 12 }]);
+  await expect(second.getByRole('region', { name: '挂机差事' })).toContainText('前往大殿找内务执事领取差事');
+  await button(second, '执役记录').click();
+  const ledger = second.getByRole('dialog', { name: '执役记录' });
   await expect(ledger).toContainText('巡山护阵');
   await expect(ledger).toContainText('丹火执薪');
   await expect(ledger).toContainText('贡献 +18');
-  await expect(page.locator('.sect-manor-rank')).toContainText('30');
+  await expect(second.locator('.sect-manor-rank')).toContainText('30');
+  await context.close();
 });

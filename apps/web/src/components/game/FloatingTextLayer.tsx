@@ -20,6 +20,8 @@ interface FloatingStore {
 let nextId = 0;
 let readScope = () => 'default';
 let announcedEvents = new WeakMap<object, string>();
+/** 各作用域当前挂载的浮层数：卸载时延后一拍再清，同作用域的浮层若已重新挂载（StrictMode 双调用、同键重挂）则保留提示。 */
+const mountedScopes = new Map<string, number>();
 /** 宿主提供展示归属，不持有/修改角色或存档。 */
 export function configureFloatingScope(provider: () => string) { readScope = provider; }
 
@@ -96,7 +98,13 @@ export function FloatingTextLayer({
       node.showPopover();
     }
   }, [allEntries, scope]);
-  useEffect(() => () => useFloatingText.getState().clearScope(scope), [scope]);
+  useEffect(() => {
+    mountedScopes.set(scope, (mountedScopes.get(scope) ?? 0) + 1);
+    return () => {
+      mountedScopes.set(scope, (mountedScopes.get(scope) ?? 1) - 1);
+      setTimeout(() => { if (!mountedScopes.get(scope)) useFloatingText.getState().clearScope(scope); }, 0);
+    };
+  }, [scope]);
   return (
     <div ref={ref} popover="manual" className="floating-text-layer">
       <div className="action-notice-stack" aria-label="操作提示">

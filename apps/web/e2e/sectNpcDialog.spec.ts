@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
@@ -22,10 +22,11 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     const bounds = await modal.boundingBox(); expect(bounds!.x).toBeGreaterThanOrEqual(0); expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     await page.screenshot({ path: `/private/tmp/sect-npc-${width}-${dark ? 'dark' : 'light'}.png` });
     await modal.getByRole('button',{name:'返回选项',exact:true}).click();await modal.getByRole('button', { name: '送礼', exact: true }).click();
-    await modal.locator('.sect-conversation-gift-list button').filter({ hasText: g.getItemConfig('lingcao_2')!.name }).click();
+    // 礼物改为勾选，勾上即赠一份。
+    await modal.getByRole('checkbox', { name: `${g.getItemConfig('lingcao_2')!.name} ×10`, exact: true }).check();
     await modal.getByRole('button', { name: '确认赠与楚明炉' }).click();
     await expect(page.locator('.action-notice-stack')).toContainText('收下了你的心意');
-    const saved = await storePlayer(page);
+    const saved = await settledPlayer(page);
     expect(saved.alchemy!.affinity['qingyun:alchemy']).toBe(g.getItemConfig('lingcao_2')!.sellPrice);
     expect(saved.inventory.find((i: { itemId: string }) => i.itemId === 'lingcao_2')!.quantity).toBe(9);
     await page.keyboard.press('Escape'); await expect(modal).toBeHidden();

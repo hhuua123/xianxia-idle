@@ -90,6 +90,26 @@ export async function storePlayer(page: Page): Promise<PlayerState> {
   });
 }
 
+/** 立即与服务端同步一次（任何页面可用）：用于让服务端按真实时间结算。 */
+export async function syncNow(page: Page) {
+  await page.evaluate(async () => {
+    const path = '/src/services/syncClient.ts';
+    const { syncClient } = (await import(/* @vite-ignore */ path)) as typeof import('../src/services/syncClient');
+    await syncClient.syncNow();
+  });
+}
+
+/** 等云端队列清空、无请求在途后再读存档：云端版的操作要等回执落地才算结算完成。 */
+export async function settledPlayer(page: Page, timeout = 15000): Promise<PlayerState> {
+  await expect.poll(() => page.evaluate(async () => {
+    const path = '/src/services/syncClient.ts';
+    const { syncClient } = (await import(/* @vite-ignore */ path)) as typeof import('../src/services/syncClient');
+    const s = syncClient.getSnapshot();
+    return s.authenticated && !s.busy && s.pending === 0;
+  }), { timeout }).toBe(true);
+  return storePlayer(page);
+}
+
 /** 读取云端会话里服务端确认过的存档。 */
 export async function cloudState(page: Page): Promise<PlayerState> {
   return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).state);

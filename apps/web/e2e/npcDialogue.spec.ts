@@ -13,7 +13,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`RPG底部对�
  const before=JSON.stringify(await storePlayer(page));
  await choices.getByRole('button',{name:'交谈',exact:true}).click();await choices.getByRole('button',{name:'谈及师门',exact:true}).click();await expect(panel.locator('blockquote')).toHaveText(g.getSectConfig('qingyun')!.motto);expect(JSON.stringify(await storePlayer(page))).toBe(before);
  await choices.getByRole('button',{name:'返回选项',exact:true}).click();await panel.getByRole('button',{name:'人物小记',exact:true}).click();await expect(panel.locator('blockquote')).not.toHaveText(g.getSectConfig('qingyun')!.buildingNpcs.alchemy[0].dialogue);await choices.getByRole('button',{name:'返回选项',exact:true}).click();
- await choices.getByRole('button',{name:'丹方与丹药',exact:true}).click();await expect(page.locator('.npc-dialogue')).toHaveCount(0);await expect(page.getByRole('region',{name:'长老直售',exact:true})).toBeVisible();await dialog.getByRole('button',{name:'返回会面',exact:true}).click();await expect(panel).toBeVisible();
+ await choices.getByRole('button',{name:'丹方与丹药',exact:true}).click();await expect(page.locator('.npc-dialogue')).toHaveCount(0);await expect(page.getByRole('region',{name:'长老丹药铺',exact:true})).toBeVisible();await dialog.getByRole('button',{name:'返回会面',exact:true}).click();await expect(panel).toBeVisible();
  await page.keyboard.press('Escape');await expect(dialog).toBeHidden();await expect(trigger).toBeFocused();
  await trigger.click();await dialog.getByRole('button',{name:'结束会面',exact:true}).click();await expect(dialog).toBeHidden();
 });

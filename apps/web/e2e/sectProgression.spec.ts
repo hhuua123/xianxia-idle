@@ -1,9 +1,10 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
 const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof sharedModule;
-const saved=(page:import('@playwright/test').Page)=>storePlayer(page);
+// 云端版要等回执落地才算结算完成。
+const saved=(page:import('@playwright/test').Page)=>settledPlayer(page);
 function player(realm:sharedModule.RealmId='foundation') {
  let p=g.createInitialPlayerState();p.realm.realmId=realm;p.lifespan.base=g.getRealmConfig(realm).baseLifespan;
  p=g.joinSect(p,'qingyun').nextState;p=g.enableManualTribulation(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1));
@@ -42,7 +43,8 @@ for(const width of [375,1280])for(const dark of [false,true])test(`宗门交付�
 for(const width of [375,1280])test(`长老破境丹、炼丹炉与炼器鼎商店 ${width}`,async({page})=>{
  const p=player();await seed(page,p);await page.setViewportSize({width,height:1000});await page.goto('/');await navigateTo(page,'宗门');
  await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();
- const direct=page.getByRole('region',{name:'长老直售',exact:true});await expect(direct).toContainText('一品破境丹');await expect(direct).toContainText('青阳炼丹炉');await direct.getByRole('button',{name:'购入炉鼎',exact:true}).click();await page.getByRole('dialog',{name:'确认购买',exact:true}).getByRole('button',{name:'确认购买',exact:true}).click();await expect(direct.getByRole('button',{name:'已持有',exact:true})).toBeDisabled();
+ // 长老丹药铺分丹方、丹药、丹炉三栏。
+ const direct=page.getByRole('region',{name:'长老丹药铺',exact:true});await direct.getByRole('button',{name:'购买丹炉',exact:true}).click();await expect(direct).toContainText('青阳炼丹炉');await direct.getByRole('button',{name:'购入炉鼎',exact:true}).click();await page.getByRole('dialog',{name:'确认购买',exact:true}).getByRole('button',{name:'确认购买',exact:true}).click();await expect(direct.getByRole('button',{name:'已持有',exact:true})).toBeDisabled();
  await page.getByRole('button',{name:'购买丹药',exact:true}).click();await expect(page.locator('.alchemy-shop-list')).toContainText('筑基破境丹');
  await page.keyboard.press('Escape');await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'炼器物资',exact:true}).click();const materialShop=page.getByRole('region',{name:'炼器材料与洗练石',exact:true});await materialShop.getByRole('button',{name:'购买太白剑髓',exact:true}).click();const daily=page.getByRole('dialog',{name:'购买每日物资',exact:true});await daily.getByLabel('数量',{exact:true}).fill('3');await daily.getByRole('button',{name:'确认购买',exact:true}).click();await expect(daily).toBeHidden();await expect(materialShop.getByRole('button',{name:'购买太白剑髓',exact:true})).toBeDisabled();expect(g.countUnlockedItem(await saved(page),'forge_weapon_core')).toBe(3);await materialShop.getByRole('button',{name:'购买洗练石',exact:true}).click();await daily.getByRole('button',{name:'确认购买',exact:true}).click();await expect(daily).toBeHidden();expect(g.countUnlockedItem(await saved(page),'refine_stone')).toBe(1);const forge=page.getByRole('region',{name:'器鼎购置',exact:true});await expect(forge).toContainText('玄火炼器鼎');await forge.getByRole('button',{name:'购入炉鼎',exact:true}).click();await page.getByRole('dialog',{name:'确认购买',exact:true}).getByRole('button',{name:'确认购买',exact:true}).click();await expect(forge.getByRole('button',{name:'已持有',exact:true})).toBeDisabled();
  await page.screenshot({path:`/private/tmp/sect-v2-forge-${width}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
@@ -53,7 +55,6 @@ for(const width of [375,1280])test(`金丹交付闭关令、一年静室修为�
  await page.locator('.sect-manor-people button').filter({hasText:g.getSectConfig('qingyun')!.buildingNpcs.hall.find(n=>n.id==='steward')!.name}).click();await page.getByRole('button',{name:'今日悬赏',exact:true}).click();
  await page.getByRole('button',{name:'交付入定机缘·金丹',exact:true}).click();await page.getByRole('dialog',{name:'确认悬赏交付'}).getByRole('button',{name:'确认交付',exact:true}).click();
  expect(g.countUnlockedItem(await saved(page),'retreat_1h')).toBe(3);
- await expect(page.locator('.action-notice-stack')).toContainText('1小时闭关令');
  await page.getByRole('button',{name:'练功房',exact:true}).click();await expect(page.getByRole('region',{name:'宗门闭关'})).toContainText('一年修为');await page.getByRole('button',{name:'确认闭关',exact:true}).click();await expect(page.getByRole('dialog',{name:'闭关圆满',exact:true})).toBeVisible();await page.getByRole('dialog',{name:'闭关圆满',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
  const before=await saved(page),expected=g.getTimedCultivationPlan(before,3600).gainMicro;
  await navigateTo(page,'纳戒');await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button').filter({hasText:g.ITEM_CATEGORIES.find(c=>c.id==='pill')!.name}).click();

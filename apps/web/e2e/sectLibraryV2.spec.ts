@@ -41,5 +41,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与�
  await detail.getByRole('button',{name:'兑换入纳戒',exact:true}).click();await page.getByRole('dialog',{name:'确认兑换',exact:true}).getByRole('button',{name:'确认兑换',exact:true}).click();await expect(detail.getByRole('button',{name:'前往纳戒研习',exact:true})).toBeVisible();
  if(width===375)await page.keyboard.press('Escape');
  await page.screenshot({path:`/private/tmp/library-v2-${width}-${dark?'dark':'light'}.png`});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
- await page.getByRole('button',{name:'返回宗门',exact:true}).click();await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();const shop=page.getByRole('region',{name:'长老丹药铺'});await expect(shop).toContainText('筑基后可购买丹方并拜师炼制');await expect(shop.locator('article')).toHaveCount(0);
+ await page.getByRole('button',{name:'返回宗门',exact:true}).click();await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();const shop=page.getByRole('region',{name:'长老丹药铺'});
+ // 丹房练气即开；境界隐藏体现在货架品阶只到一品。
+ await expect(shop).toBeVisible();const grades=shop.getByRole('navigation',{name:'货架品阶'}).getByRole('button');await expect(grades).toHaveCount(1);await expect(grades).toHaveText('一品');
 });

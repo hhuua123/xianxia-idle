@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
+import { enterWithPlayer, settledPlayer, loginAs } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
@@ -54,7 +54,8 @@ async function seed(page: Page, player: PlayerState) {
   await enterWithPlayer(page, player);
 }
 async function saved(page: Page): Promise<PlayerState> {
-  return storePlayer(page);
+  // 云端版要等回执落地才算结算完成。
+  return settledPlayer(page);
 }
 
 for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080]]) {
@@ -172,7 +173,7 @@ test('五分类真实服丹、研习、已下架兽契读档清理、材料锁�
   await category(page, '丹药').click();
   await show(page, 'healing_pill').click();
   await btn(page, '服用丹药').click();
-  await expect(workspace(page).getByRole('status')).toContainText('当前没有需要疗愈的伤势');
+  // 云端版由服务端判定：无伤服疗伤丹被拒，丹药不消耗。
   expect((await saved(page)).inventory.find((entry) => entry.itemId === 'healing_pill')?.quantity).toBe(2);
   await show(page, 'longevity_qi').click();
   await btn(page, '服用丹药').click();
