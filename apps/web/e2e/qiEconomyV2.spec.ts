@@ -171,15 +171,18 @@ test('新版联机培养 503→核对原请求，显示真实扣费与回执',as
     if(!unavailable) return route.continue();
     return route.fulfill({status:503,json:{message:'fixture outage'}});
   });
-  await button(page,/^培养 · \d+ 灵气$/).click();
+  // 先天亲和由测灵结果决定，报价以按钮为准（基础 150）。
+  const train=button(page,/^培养 · \d+ 灵气$/);
+  const price=Number((await train.textContent())!.match(/\d+/)![0]);
+  await train.click();
   await expect(page.getByRole('status').filter({hasText:'服务暂忙'})).toBeVisible();
   await expect(page.getByRole('button',{name:/废品第 2 阶/})).toHaveCount(0);
   unavailable=false;
   const response=page.waitForResponse(reply=>reply.request().postDataJSON()?.actions?.some((action:{kind:string})=>action.kind==='upgradeRoot') && reply.status()===200);
   await button(page,'核对同步').click();
   const payload=(await response).json();
-  await expect(page.getByRole('status').filter({hasText:'消耗 150 灵气'})).toBeVisible();
-  expect(await payload).toMatchObject({actionResults:[{stageBefore:1,stageAfter:2,qiCost:150}]});
+  await expect(page.getByRole('status').filter({hasText:`消耗 ${price} 灵气`})).toBeVisible();
+  expect(await payload).toMatchObject({actionResults:[{stageBefore:1,stageAfter:2,qiCost:price}]});
   expect(requests).toHaveLength(2);
   expect(requests[1]).toEqual(requests[0]);
   await navigateTo(page,'洞府');

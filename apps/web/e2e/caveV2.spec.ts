@@ -33,7 +33,10 @@ for (const width of [375, 1280]) {
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await expect(page.locator('.cave-header .game-back')).toHaveText('返回大厅');
     await expect(page.getByRole('heading', { name: '川国修仙录 · 洞府' })).toBeVisible();
-    await expect(page.locator('.cave-resource-food dd [title="12,400"]')).toHaveText('12,400');
+    // 灵粮随服务端时间产出，只核对不少于预置的 12,400。
+    const food = page.locator('.cave-resource-food dd [title]').first();
+    await expect(food).toHaveText(/^1[2-9],\d{3}$/);
+    expect(Number((await food.getAttribute('title'))!.replace(/,/g, ''))).toBeGreaterThanOrEqual(12400);
     const hotspots = page.locator('.cave-landmark');
     await expect(hotspots).toHaveCount(6);
     const spotBounds = await Promise.all(
