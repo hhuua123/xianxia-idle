@@ -42,9 +42,7 @@ for(const [width,height] of [[375,812],[1280,720],[1366,768],[1920,1080]]) for(c
  if(width>=951) expect(await page.locator('.ns-main').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
  await readyImages(page);
  await page.screenshot({path:`/private/tmp/neishi-compact-${width}-${dark}.png`});
- await page.getByRole('button',{name:'本命法宝',exact:true}).click();
- if(width>=951) expect(await page.locator('.ns-main').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
- await readyImages(page);
- await page.screenshot({path:`/private/tmp/neishi-compact-artifact-${width}-${dark}.png`});
+ // 本命法宝筑基方开（crafting.json artifact.unlockRealm），练气角色的内视分页里没有这一项。
+ await expect(page.getByRole('navigation',{name:'内视分页'}).getByRole('button',{name:'本命法宝',exact:true})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

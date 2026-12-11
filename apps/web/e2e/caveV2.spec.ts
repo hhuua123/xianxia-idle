@@ -1,11 +1,11 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { cloudActionSeed, E2E_RNG_SEED, enterWithPlayer, settledPlayer, storePlayer } from './accountHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import { navigateTo } from './lobbyHelpers';
 
 const g = ('default' in shared ? shared.default : shared) as typeof shared;
 
-async function seed(page: Page, player: shared.PlayerState, dark: boolean) {
+async function seed(page: Page, player: shared.PlayerState, dark: boolean, rngSeed?: string) {
   const time = new Date('2026-11-30T08:00:00Z');
   await page.clock.install({ time });
   await page.clock.pauseAt(new Date(time.getTime() + 1000));
@@ -16,7 +16,7 @@ async function seed(page: Page, player: shared.PlayerState, dark: boolean) {
         JSON.stringify({ state: { isDark: dark, activeTab: 'cultivate' }, version: 0 }),
       );
   }, dark);
-  await enterWithPlayer(page, player);
+  await enterWithPlayer(page, player, rngSeed ? { rngSeed } : {});
   await navigateTo(page, '洞府');
 }
 
@@ -131,16 +131,18 @@ for (const width of [375, 1280]) {
 test('原石精炼使用真实种子结算与灵髓高光', async ({ page }) => {
   const player = g.createInitialPlayerState();
   player.resources.rawOre = g.unitsToMicros(40);
-  const expected = g.refineRawOre(player, 40, 0x1a2b3c4d, 0x5e6f7081, 1);
+  // 云端按存档种子派生第 1 个动作的种子（服务端以 counter 0 精炼）；固定 E2E_RNG_SEED 以便提前推算。
+  const actionSeed = cloudActionSeed({ rngSeed: E2E_RNG_SEED, nonce: '0' }, 1);
+  const expected = g.refineRawOre(player, 40, actionSeed.keyLow, actionSeed.keyHigh, 0);
   expect(expected.detail!.marrowCount).toBeGreaterThan(0);
-  await seed(page, player, false);
+  await seed(page, player, false, E2E_RNG_SEED);
   await page.getByRole('button', { name: '精炼工坊', exact: true }).click();
   await page.getByRole('button', { name: '一键全部精炼' }).click();
   const receipt = page.getByRole('dialog', { name: '石中藏玉 · 极品灵髓' });
   await expect(receipt).toContainText(`获得灵石 ${expected.detail!.spiritStonesGained}`);
   await expect(receipt).toContainText(`极品灵髓 ×${expected.detail!.marrowCount}`);
   await expect(receipt.locator('.cave-receipt-gold')).toBeVisible();
-  const saved = await storePlayer(page).then((p) => p.resources);
+  const saved = await settledPlayer(page).then((p) => p.resources);
   expect(saved).toEqual(expected.nextState.resources);
 });
 
@@ -196,12 +198,16 @@ for (const retry of [false, true]) {
     await modal.getByRole('button', { name: '应用调配方案' }).click();
     await expect(dispatch).toBeDisabled();
     await expect(page.getByText('灵仆调配同步中')).toBeVisible();
-    await expect(page.locator('.cave-workforce')).toContainText('待命 0');
     const pending = await session();
     expect(pending.version).toBe(before.version);
-    expect(pending.pendingActions).toHaveLength(4);
+    // 只提交与当前编制不同的设施（现行初始编制下为灵田、药园两组）。
+    const target = g.applyCavePreset(before.state, 'herb_focus').nextState.caveServants;
+    const changed = Object.keys(target).filter((key) =>
+      target[key as keyof typeof target] !== before.state.caveServants[key as keyof typeof target]);
+    expect(pending.pendingActions).toHaveLength(changed.length);
     expect(pending.pendingActions.every((action) => action.kind === 'assign')).toBe(true);
-    const payload = { baseVersion: before.version, actions: pending.pendingActions, clientQiV2: 2, clientQiEconomyRulesVersion: 1, clientTribulationRulesVersion: 1, clientNumericVersion: 3, clientCultivationRulesVersion: 2, clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1 };
+    // 只核对业务内容；客户端规则版本字段随版本演进，不在此写死。
+    const payload = expect.objectContaining({ baseVersion: before.version, actions: pending.pendingActions });
     await expect.poll(() => requests).toEqual([payload]);
     release();
 
@@ -218,11 +224,14 @@ for (const retry of [false, true]) {
     expect((await session()).state.caveServants).toEqual(expected);
     expect((await session()).version).toBe(before.version + 1);
     expect((await session()).pendingActions).toEqual([]);
+    // 待命人数随灵仆总数而定（现行总数下全速采药后仍有余员），刷新前后须一致。
+    const workforce = (await page.locator('.cave-workforce').textContent())!;
+    expect(workforce).toMatch(/待命 \d+ · 已派遣 \d+/);
     await button('返回大厅').click();
     await page.reload();
     await expect(strip).toContainText('已同步');
     await navigateTo(page, '洞府');
-    await expect(page.locator('.cave-workforce')).toContainText('待命 0');
+    await expect(page.locator('.cave-workforce')).toHaveText(workforce);
     expect((await session()).state.caveServants).toEqual(expected);
   });
 }

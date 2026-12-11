@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
@@ -22,7 +22,7 @@ async function capture(page: Page,name:string) {
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:join(dir,name+'.png'),animations:'disabled'});
 }
-const saved = (page: Page) => storePlayer(page);
+const saved = (page: Page) => settledPlayer(page);
 
 test('375×812 night: pool locked, inherited roots and explicit micro-unit archival withdrawal', async ({page})=>{
   await open(page,'archive',375,812);
@@ -95,26 +95,19 @@ test('1280×800 night: 三级仓阻断阵31，真实洞府升阶与返回',async
   await expect(page.getByText('需 4 级仓，容量差 100')).toHaveCount(2);
 });
 
-test('375×812: 功法正式报价超过容量时无法提交', async ({page})=>{
+test('375×812: 功法正式报价超出现有灵气时无法提交', async ({page})=>{
   await open(page,'skill',375,812);
   await navigateTo(page,'功法');
   const card = page.locator('.gongfa-book-select').filter({hasText:'青冥御炁经'});
-  // The white common book has an 80 Qi quote. The sect's green origin uses the full 600/900/1350 sequence.
+  // 宗门绿阶本源按 600/900/1350 报价；预置 1000 灵气，升一层后余 400，不足下一层 900。
+  // 旧「修炼条件与费用」面板与快进攒灵气已不适用：详情直接写「消耗 N 灵气」，灵气由服务端按时间结算。
   await card.first().click();
-  const detail = page.getByRole('dialog').filter({has:page.getByText('修炼条件与费用',{exact:true})});
-  await expect(detail).toContainText('本次费用 600 灵气');
-  for (const expected of [900,1350]) {
-    await button(page,'消耗灵气升层').click();
-    await page.getByRole('dialog',{name:'确认修炼功法'}).getByRole('button',{name:'确认',exact:true}).click();
-    await expect(detail).toContainText('本次费用 '+expected.toLocaleString('zh-CN')+' 灵气');
-    if (expected === 900) {
-      const current = await saved(page);
-      expect(Object.values(current.skills.learned).some((skill: unknown)=>(skill as {level:number}).level===2)).toBe(true);
-      await page.clock.fastForward(25*60*1000);
-    }
-  }
-  await expect(detail).toContainText('基础池容量至少需聚灵阵第 2 重');
-  await expect(button(page,'消耗灵气升层')).toBeDisabled();
+  const detail = page.getByRole('dialog',{name:'青冥御炁经'});
+  await expect(detail).toContainText('消耗 600 灵气');
+  await detail.getByRole('button',{name:'升级',exact:true}).click();
+  await expect.poll(async()=>(await saved(page)).skills.learned.gf_qingyun_origin_green?.level).toBe(2);
+  await expect(detail).toContainText('消耗 900 灵气');
+  await expect(detail.getByRole('button',{name:'升级',exact:true})).toBeDisabled();
   await capture(page,'07_gongfa_capacity_375x812');
 });
 

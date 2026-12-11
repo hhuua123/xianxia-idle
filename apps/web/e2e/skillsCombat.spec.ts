@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -19,7 +19,8 @@ const main = (page: Page) =>
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true });
 async function saved(page: Page): Promise<PlayerState> {
-  return storePlayer(page);
+  // 云端版要等回执落地才算结算完成。
+  return settledPlayer(page);
 }
 async function seed(page: Page) {
   let p = createInitialPlayerState();
@@ -64,14 +65,15 @@ for (const width of [375, 1280]) {
     await page.keyboard.press('Escape');
     expect((await saved(page)).skills.passiveSkillIds).toHaveLength(2);
     await button(page, '攻击功法').click();
-    await button(page, '第 2 槽 · + 配置招式').click();
+    await button(page, '第 2 槽 · 配置功法').click();
     await page.locator('.gongfa-choice').filter({hasText:'凌霄破罡诀'}).getByRole('button').click();
     await button(page, '前移 凌霄破罡诀').press('Enter');
     expect((await saved(page)).skills.activeSkillIds).toEqual(['gf_qingyun_attack_green','gf_qingyun_attack_white']);
     await button(page, '本源心法').click();
     await page.locator('.gongfa-book-select').filter({hasText:'引元养真经'}).click();
-    await button(page, '消耗灵气升层').click();
-    await page.getByRole('dialog',{name:'确认修炼功法'}).getByRole('button',{name:'确认',exact:true}).click();
+    // 升层改为详情弹窗里直接「升级」，不再二次确认（进阶紫阶才确认）。
+    await button(page, '升级').click();
+    await expect.poll(async () => (await saved(page)).skills.learned.gf_common_origin.level).toBe(2);
     await page.keyboard.press('Escape');
     expect((await saved(page)).skills.learned.gf_common_origin.level).toBe(2);
     await page.screenshot({
@@ -108,8 +110,8 @@ for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await seed(page);
     await page.goto('/');
-    await navigateTo(page, '内视');
-    await button(page, '演武').click();
+    await navigateTo(page, '功法');
+    await button(page, '演武木人桩').click();
     const before = await saved(page);
     await replayDummy(page, '练气');
     const modal = page.getByRole('dialog', { name: '演武战报' });
@@ -148,8 +150,9 @@ test('减少动态效果模式照常逐招回放，但不做突进飞行', async
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page);
   await page.goto('/');
-  await navigateTo(page, '内视');
-  await button(page, '演武').click();
+  // 演武场移到功法页「演武木人桩」。
+  await navigateTo(page, '功法');
+  await button(page, '演武木人桩').click();
   await replayDummy(page, '锻体');
   const modal = page.getByRole('dialog', { name: '演武战报' });
   await expect(modal.locator('.xl-stage')).toHaveAttribute('data-reduced', 'true');
@@ -167,8 +170,9 @@ test('减少动态效果模式照常逐招回放，但不做突进飞行', async
 test('关闭战报卸载回放时钟，重新打开从头播放且不残留结算', async ({ page }) => {
   await seed(page);
   await page.goto('/');
-  await navigateTo(page, '内视');
-  await button(page, '演武').click();
+  // 演武场移到功法页「演武木人桩」。
+  await navigateTo(page, '功法');
+  await button(page, '演武木人桩').click();
   await replayDummy(page, '筑基');
   const modal = page.getByRole('dialog', { name: '演武战报' });
   await modal.getByRole('button', { name: '跳过直达结算', exact: true }).click();

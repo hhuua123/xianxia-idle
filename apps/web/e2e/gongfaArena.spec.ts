@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import { expect, test } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
@@ -44,9 +44,9 @@ for (const [width, realm, slots] of [
     await expect(detail).toContainText(g.getGongfa('gf_common_origin')!.intro);
     await expect(detail.locator('img')).toHaveAttribute('src', '/assets/gongfa/manuals_v2/gf_common_origin.webp');
     await expect(detail).toContainText('第 1 层 → 第 2 层');
-    await expect(detail).toContainText('本次费用 80 灵气');
-    await button('消耗灵气升层').click();
-    await page.getByRole('dialog',{name:'确认修炼功法'}).getByRole('button',{name:'确认',exact:true}).click();
+    // 升层改为详情里直接「升级」，费用写作「消耗 N 灵气」，不再二次确认。
+    await expect(detail).toContainText('消耗 80 灵气');
+    await button('升级').click();
     await expect(detail).toContainText('2/3 层');
     await page.keyboard.press('Escape');
     await button('攻击功法').click();
@@ -93,7 +93,7 @@ for (const [width, realm, slots] of [
       expect(first.y + first.height).toBeLessThan(image.y + (image.height * 228) / 560);
     }
     await page.screenshot({ path: testInfo.outputPath('arena.png') });
-    const saved = await storePlayer(page);
+    const saved = await settledPlayer(page);
     const dummy = g.SKILL_CONFIG.dummies[2];
     const expected = g.runBattle(
       g.createPlayerCombatUnit(saved),
@@ -203,7 +203,8 @@ for (const speed of [1, 4]) {
       await page.clock.runFor(step);
       elapsed += step;
     }
-    await expect(line).toContainText('锻体木人 · 流云斩 → 测试道友');
+    // 战斗单位名由引擎给出（无名散修），不随账号道号变化。
+    await expect(line).toContainText('锻体木人 · 流云斩 → 无名散修');
     const firstCast = (550 + 1720 + 570 + 0.29 * 1720) / speed;
     expect(elapsed).toBeGreaterThanOrEqual(firstCast - step);
     expect(elapsed).toBeLessThanOrEqual(firstCast + 4 * step);
@@ -212,10 +213,10 @@ for (const speed of [1, 4]) {
         await page.clock.runFor(step);
       await expect(line).toContainText(text);
     };
-    await until('测试道友 · 凝炁玄芒诀 → 锻体木人');
+    await until('无名散修 · 凝炁玄芒诀 → 锻体木人');
     await until('锻体木人 · 青玉障');
     await expect(active).toHaveCount(0);
-    await until(`测试道友 · ${g.SKILL_CONFIG.basicAttack.name}`);
+    await until(`无名散修 · ${g.SKILL_CONFIG.basicAttack.name}`);
     await expect(active).toHaveCount(0);
     await button('跳过直达结算').click();
     await expect(page.getByRole('heading', { name: '实战诊断' })).toBeVisible();
@@ -227,35 +228,29 @@ for (const width of [375, 1366]) {
   test(`跨法库槽位与条件详情 ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     let player = g.createInitialPlayerState();
-    player.realm.realmId = 'foundation';
-    player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
+    // 照隙天剑诀为蓝阶，金丹方可习得。
+    player.realm.realmId = 'jindan';
+    player.lifespan.base = g.getRealmConfig('jindan').baseLifespan;
     player.spiritQi = 1000;
     player = g.joinSect(player, 'qingyun').nextState;
+    // 功法页不再有「功法法库」下拉浏览别派，且只能习得本派功法：先习得照隙天剑诀，从已习列表打开。
+    g.grantGongfa(player, 'gf_qingyun_attack_blue_b');
     await enterWithPlayer(page, player);
     if (width > 375) await toggleTheme(page);
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
-    const library = page.getByRole('combobox', { name: '功法法库' });
-    const saved = () => storePlayer(page);
+    const saved = () => settledPlayer(page);
     await button('攻击功法').click();
-    await library.selectOption('badao');
     const active = button('第 1 槽 · 流云御剑诀');
     await active.press('Enter');
     const attack = page.getByRole('dialog', { name: '流云御剑诀' });
     await expect(attack).toBeVisible();
-    await attack.getByRole('button', { name: '消耗灵气升层' }).click();
-    await page.getByRole('dialog', { name: '确认修炼功法' }).getByRole('button', { name: '确认', exact: true }).click();
+    await attack.getByRole('button', { name: '升级', exact: true }).click();
     await expect(attack).toContainText('2/3 层');
     expect((await saved()).skills.learned.gf_qingyun_attack_white.level).toBe(2);
     await page.keyboard.press('Escape');
     await expect(active).toBeFocused();
 
-    await page.getByRole('button', { name: /烬海归寂斩/ }).click();
-    const health = page.getByRole('dialog', { name: '烬海归寂斩' });
-    await expect(health).toContainText('施放本招前，若目标气血不高于 40%');
-    await page.screenshot({ path: testInfo.outputPath('condition-health.png') });
-    await page.keyboard.press('Escape');
-    await library.selectOption('qingyun');
     await page.getByRole('button', { name: /照隙天剑诀/ }).click();
     const resist = page.getByRole('dialog', { name: '照隙天剑诀' });
     await expect(resist).toContainText('本招结算伤害前，若目标已被破甲或已有物抗降低');
@@ -263,8 +258,8 @@ for (const width of [375, 1366]) {
     await page.keyboard.press('Escape');
 
     await button('防御功法').click();
-    await library.selectOption('badao');
-    const defenseSlot = page.locator('.gongfa-passive-equipped').getByRole('button', { name: '清罡护剑诀', exact: true });
+    // 防御功法改为「护身法阵」槽位。
+    const defenseSlot = page.getByRole('button', { name: '第 1 槽 · 清罡护剑诀', exact: true });
     await defenseSlot.click();
     const defense = page.getByRole('dialog', { name: '清罡护剑诀' });
     await expect(defense).toBeVisible();
@@ -315,37 +310,44 @@ test('真实演武回放后诊断与战报全文显示减伤来源', async ({ pa
   // 星罗阵演出不再逐条展示状态浮层；减伤来源与状态以战报全文和实战诊断为准。
   await page.getByRole('button', { name: '跳过直达结算' }).click();
   await page.getByText('详细演武记录').click();
-  await expect(page.locator('.arena-history')).toContainText('清罡护剑诀 · 物理分量减伤');
+  await expect(page.locator('.arena-history')).toContainText('清罡护剑诀 · 物理伤害减免');
   await button('演武战报回放').click();
   const report = page.getByRole('dialog', { name: '演武战报' });
   await report.getByRole('button', { name: '跳过直达结算' }).click();
-  await expect(report.locator('.battle-logs')).toContainText('清罡护剑诀 · 物理分量减伤');
+  await expect(report.locator('.battle-logs')).toContainText('清罡护剑诀 · 物理伤害减免');
 });
 
-test('公共及六派功法显示与门派表一致的来源', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1366, height: 900 });
-  await enterWithPlayer(page);
-  await toggleTheme(page);
-  await navigateTo(page, '功法');
-  await page.getByRole('button', { name: '攻击功法', exact: true }).click();
-  const library = page.getByRole('combobox', { name: '功法法库' });
-  await library.selectOption('common');
-  await page.getByRole('button', { name: /^凝炁玄芒诀 白阶/ }).click();
-  const common = page.getByRole('dialog', { name: '凝炁玄芒诀' });
-  await expect(common).toContainText('散修启蒙');
-  await expect(common).toContainText('来源 · 初入修行传授');
-  await page.keyboard.press('Escape');
-  for (const sect of g.SECTS) {
-    await library.selectOption(sect.id);
+test('公共及六派功法显示与门派表一致的来源', async ({ browser }, testInfo) => {
+  test.setTimeout(120_000);
+  // 功法法库下拉已移除，且只能习得本派功法：每派各开一个新会话，入门后查看本派绿阶攻法来源。
+  for (const [index, sect] of g.SECTS.entries()) {
+    const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+    const page = await context.newPage();
+    let player = g.createInitialPlayerState();
+    player.realm.realmId = 'qi';
+    player.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+    player = g.joinSect(player, sect.id).nextState;
     const book = g.GONGFA.find((skill) => skill.sectId === sect.id && skill.category === 'attack' &&
       skill.manualTier === 'green')!;
-    await page.getByRole('button', { name: new RegExp(book.name) }).click();
+    g.grantGongfa(player, book.id);
+    await enterWithPlayer(page, player);
+    if (index === 0) await toggleTheme(page);
+    await navigateTo(page, '功法');
+    await page.getByRole('button', { name: '攻击功法', exact: true }).click();
+    if (index === 0) {
+      await page.getByRole('button', { name: /^凝炁玄芒诀 散修启蒙/ }).click();
+      const common = page.getByRole('dialog', { name: '凝炁玄芒诀' });
+      await expect(common).toContainText('散修启蒙');
+      await expect(common).toContainText('来源 · 初入修行传授');
+      await page.keyboard.press('Escape');
+    }
+    await page.getByRole('button', { name: new RegExp(`^${book.name} `) }).click();
     const dialog = page.getByRole('dialog', { name: book.name });
     await expect(dialog).toContainText(`${sect.name}藏书阁`);
     if (sect.id === 'yingyue') {
       await expect.poll(() => dialog.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512);
       await page.screenshot({ path: testInfo.outputPath('canonical-sect-source.png') });
     }
-    await page.keyboard.press('Escape');
+    await context.close();
   }
 });

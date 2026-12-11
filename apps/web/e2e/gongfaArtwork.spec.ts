@@ -90,13 +90,20 @@ for (const width of [375,1280]) for (const night of [false,true]) {
     if (width === 375) await page.keyboard.press('Escape');
     await page.getByRole('button',{name:'返回大厅',exact:true}).click();
     await navigateTo(page,'宗门');
-    await page.getByRole('button',{name:'藏书阁',exact:true}).click();
+    await openLibrary(page);
     if(width===375)await page.getByRole('list',{name:'藏书目录'}).getByRole('button',{name:new RegExp(g.getGongfa(ids[0])!.name)}).click();
     await artwork(page.locator(width===375?'.library-mobile-detail img[data-gongfa-art]':'.library-detail img[data-gongfa-art]'), filename(ids[0],'main'), 512,false);
     await page.screenshot({path:info.outputPath('sect.png'),animations:'disabled'});
     expect(bad).toEqual([]);
     expect(requests.every((path)=>path.endsWith('.webp'))).toBe(true);
   });
+}
+
+// 藏书阁改为先与长老交流，再从对话进入「学习功法」。
+async function openLibrary(page: Page) {
+  await page.getByRole('button', { name: '藏书阁', exact: true }).click();
+  await page.getByRole('button', { name: '与其交流', exact: true }).click();
+  await page.getByRole('button', { name: '学习功法', exact: true }).filter({ visible: true }).first().click();
 }
 
 test('藏书阁主图失败一次回到同 ID 旧图，连续切换后恢复 V2',async({page})=>{
@@ -109,7 +116,7 @@ test('藏书阁主图失败一次回到同 ID 旧图，连续切换后恢复 V2'
   });
   await page.goto('/');
   await navigateTo(page,'宗门');
-  await page.getByRole('button',{name:'藏书阁',exact:true}).click();
+  await openLibrary(page);
   const image = page.locator('.library-detail img[data-gongfa-art]');
   await artwork(image, `/assets/gongfa/${ids[0]}.webp`, 512,false);
   const list = page.getByRole('list',{name:'藏书目录'});

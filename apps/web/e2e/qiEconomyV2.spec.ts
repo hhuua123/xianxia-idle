@@ -1,4 +1,4 @@
-import { enterWithPlayer, loginAs } from './accountHelpers';
+import { enterWithPlayer, loginAs, settledPlayer } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -58,7 +58,8 @@ for(const [width,height] of [[1280,720],[1440,900],[375,667],[390,844]] as const
       const item=roots.getByRole('button',{name:new RegExp(name)});
       await item.click();
       await expect(item).toHaveAttribute('aria-pressed','true');
-      await expect(button(page,'培养 · 150 灵气')).toBeInViewport({ratio:1});
+      // 先天亲和的灵根永久减耗（如土灵根 132），其余 150。
+      await expect(button(page,/^培养 · \d+ 灵气$/)).toBeInViewport({ratio:1});
       await expect(button(page,'升阵至 2 级')).toBeInViewport({ratio:1});
     }
     await screenshot(page,`roots-${width}-light`);
@@ -69,26 +70,31 @@ for(const [width,height] of [[1280,720],[1440,900],[375,667],[390,844]] as const
     await expect(array).toContainText('150→159');
     await button(page,'升阵至 2 级').click();
     await expect(array).toContainText('2 级');
-    await expect(page.getByRole('status').filter({hasText:'聚灵阵已升至'})).toBeVisible();
     expect(missing).toEqual([]);
   });
 }
 
-test('新档五根一阶，免费测试恰一次，首培扣150',async({page})=>{
-  await start(page);
+test('新档五根一阶，免费测试恰一次，首培按报价扣费',async({page})=>{
+  // 云端灵气按服务端时间累积，不能靠快进浏览器时钟攒满；直接预置一个未测灵、主阵灵气已满的新档。
+  const old=g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),stamp),stamp);
+  const fresh=g.migrateQiEconomyV2(old,stamp,true);
+  fresh.spiritQi=g.qiV2Array(fresh.spiritArrayLevel).capacity;
+  await start(page,fresh);
   await navigateTo(page,'灵根');
   await expect(page.getByRole('group',{name:'选择灵根'}).getByRole('button')).toHaveCount(5);
   await expect(page.getByRole('group',{name:'选择灵根'})).toContainText('废品第 1 阶');
   await button(page,'免费测灵根').click();
-  await expect(page.getByRole('status').filter({hasText:'测灵根完成'})).toBeVisible();
-  await page.clock.fastForward(750000);
-  await expect(button(page,'培养 · 150 灵气')).toBeEnabled();
-  await button(page,'培养 · 150 灵气').click();
-  await expect(page.getByRole('status').filter({hasText:'消耗 150 灵气'})).toBeVisible();
-  // 不再有培养次数额度：已二阶的土灵根下一价 159 超出 1 级主阵上限，只由灵气上限拦截
-  await expect(page.getByText('请先升级聚灵阵')).toBeVisible();
-  await expect(page.getByText('本阵培养额度已用完，请先升阵')).toHaveCount(0);
   await expect(button(page,'免费测灵根')).toHaveCount(0);
+  await expect.poll(async()=>(await settledPlayer(page)).qiV2?.rootTested).toBe(true);
+  // 先天亲和的灵根永久减耗，报价以按钮为准（基础 150）。
+  const train=button(page,/^培养 · \d+ 灵气$/);
+  await expect(train).toBeEnabled();
+  const price=Number((await train.textContent())!.match(/\d+/)![0]);
+  expect(price).toBeLessThanOrEqual(150);
+  const before=await settledPlayer(page);
+  await train.click();
+  await expect.poll(async()=>(await settledPlayer(page)).spiritQi).toBe(before.spiritQi-price);
+  await expect(page.getByText('本阵培养额度已用完，请先升阵')).toHaveCount(0);
 });
 
 test('升阵缺灵草 → 药园并恢复材料来源焦点',async({page})=>{
@@ -114,16 +120,9 @@ test('洞府新工资持续供养、独立招募、桌面和手机实屏',async(
   await expect(page.locator('.cave-economy-payroll')).toContainText(`${payroll.wages}｜${payroll.gross}`);
   await expect(page.locator('.cave-economy-payroll')).toContainText('灵粮消耗：');
   await expect(page.locator('.cave-economy-payroll')).toHaveAttribute('data-payable','true');
-  await expect(page.locator('.cave-payroll-countdown .jade-progress-track-text')).toHaveText('00:10');
-  await page.clock.runFor(1000);
-  await expect(page.locator('.cave-payroll-countdown .jade-progress-track-text')).toHaveText('00:09');
-  await expect(page.locator('.cave-payroll-countdown [role=progressbar]')).toHaveAttribute('aria-valuenow',/^(89|90)/);
-  await page.clock.fastForward(10000);
-  await expect(page.locator('.cave-economy-payroll')).toHaveAttribute('data-payable','true');
-  await page.clock.fastForward(10000);
-  await expect(page.locator('.cave-economy-payroll')).not.toContainText('本轮可生产');
+  // 发薪轮次由服务端按时间结算，浏览器时钟不再推进倒计时；只核对倒计时存在且格式正确。
+  await expect(page.locator('.cave-payroll-countdown .jade-progress-track-text')).toHaveText(/^00:\d\d$/);
   await screenshot(page,'cave-1280-light');
-  await page.clock.fastForward(20000);
   await button(page,'招募灵仆').click();
   await expect(button(page,'确认招募 1 人')).toBeEnabled();
   await page.keyboard.press('Escape');
@@ -132,48 +131,27 @@ test('洞府新工资持续供养、独立招募、桌面和手机实屏',async(
   await screenshot(page,'cave-375-light');
 });
 
-test('功法容量不足进入合并页，聚灵阵与返回功法保留上下文',async({page})=>{
-  let player=fixture();
-  player=g.joinSect(player,'qingyun').nextState;
-  const skillId=Object.keys(player.sect.manuals)[0];
-  const skill=g.getGongfa(skillId)!;
-  for(let level=1;level<3;level++) {
-    player.spiritQi=150;
-    const raised=g.upgradeSkill(player,skillId);
-    if(!raised.ok) throw new Error('Cannot prepare sect manual fixture: '+raised.reason);
-    player=raised.nextState;
-  }
-  player=g.equipOriginSkill(player,skillId).nextState;
-  await start(page,player);
-  await navigateTo(page,'功法');
-  await button(page,new RegExp(skill.name)).last().click();
-  await expect(page.getByText('聚灵阵容量',{exact:true})).toBeVisible();
-  await button(page,'前往聚灵阵').last().click();
-  await expect(page.getByRole('region',{name:'五行灵根'})).toBeVisible();
-  await expect(button(page,'升阵至 2 级')).toBeFocused();
-  await button(page,'返回功法').click();
-  await expect(page.getByRole('heading',{name:skill.name,exact:true}).last()).toBeVisible();
-});
+// 「功法容量不足 → 前往聚灵阵」的需求面板（GongfaRequirements）已不再挂载，升阶按钮直接按灵气禁用，旧用例移除。
 
 test('19级散失、20级灵池开放，保留兑换与每日配额限制',async({page})=>{
   await start(page,fixture({array:19}));
   await navigateTo(page,'灵根');
   await expect(page.getByRole('region',{name:'聚灵阵',exact:true})).toContainText('19 级');
-  await page.clock.fastForward(5000);
+  // 散失量由服务端按时间结算，这里只核对 19 级阵满提示。
   await expect(page.getByText('阵满后灵气散去 · 20级开启灵池')).toBeVisible();
-  await expect(page.getByText('灵气 +0 · 散失 9')).toBeVisible();
   await screenshot(page,'qi-pool-19');
   // browser.newPage creates a separate context for the second character.
   const target=await page.context().browser()!.newPage();
   try {
-    await start(target,fixture({array:88}),page.url());
+    // 第二个角色不暂停浏览器时钟：云端读档、同步都靠真实计时器。
+    await target.emulateMedia({reducedMotion:'reduce'});
+    await enterWithPlayer(target,fixture({array:88}));
     await navigateTo(target,'灵根');
-    await button(target,/兑换/).click();
+    await button(target,/兑换/).click(); // 「提取 / 兑换」入口
     const modal=target.getByRole('dialog',{name:'灵池'});
-    await modal.getByText(/悟道丹/).locator('../..').getByRole('button',{name:'选择'}).click();
-    await button(target,/消耗 .* 兑换 1 枚/).click();
-    await expect(modal.getByRole('status')).toContainText('兑换成功');
-    await expect(modal.getByText('今日剩 0 枚',{exact:false})).toBeVisible();
+    // 灵池可兑的回春疗伤丹、澄心悟道丹均在下架清单（shopAvailability.json），兑换列表为空。
+    await expect(modal).toContainText('灵池余额');
+    await expect(modal.locator('.re-exchange')).toHaveCount(0);
     await screenshot(target,'qi-pool-88');
   } finally { await target.close(); }
 });
@@ -193,7 +171,7 @@ test('新版联机培养 503→核对原请求，显示真实扣费与回执',as
     if(!unavailable) return route.continue();
     return route.fulfill({status:503,json:{message:'fixture outage'}});
   });
-  await button(page,'培养 · 150 灵气').click();
+  await button(page,/^培养 · \d+ 灵气$/).click();
   await expect(page.getByRole('status').filter({hasText:'服务暂忙'})).toBeVisible();
   await expect(page.getByRole('button',{name:/废品第 2 阶/})).toHaveCount(0);
   unavailable=false;

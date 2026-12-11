@@ -46,21 +46,16 @@ test('V3机缘修为与资源选项均可领取，旧修为入口保持暂停', 
   await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
 
   await navigateTo(page, '宗门');
+  // 练功房已改为宗门闭关，旧讲道入口不再出现；旧丹房悟道丹面板已由丹堂替换，不再核对。
   await button(page, '练功房').click();
-  await expect(page.getByText('讲道的修为收益调整中', { exact: false })).toBeVisible();
   await expect(button(page, '聆听长老讲道')).toHaveCount(0);
-  await button(page, '炼丹房').click();
-  await button(page, '澄心悟道丹').click();
-  await expect(page.getByText('悟道丹用途调整中，暂不可炼制。已备材料仍保留。')).toBeVisible();
-  await expect(button(page, '开炉炼丹')).toHaveCount(0);
-  await button(page, '回春疗伤丹').click();
-  await expect(button(page, '开炉炼丹')).toBeVisible();
 
   await navigateTo(page, '坊市');
   await button(page, '万宝主阁').click();
   await page.getByRole('button', { name: /二层 · 金丹阁/ }).click();
-  await expect(button(page, '购入澄心悟道丹')).toBeDisabled();
-  await expect(button(page, '购入金丹阶延寿丹')).toBeEnabled();
+  // 万宝主阁各层现只售过渡器物，悟道丹不再上架。
+  await expect(page.getByRole('heading', { name: '金丹初期过渡器物' })).toBeVisible();
+  await expect(button(page, '购入澄心悟道丹')).toHaveCount(0);
 
   await navigateTo(page, '纳戒');
   await page.getByRole('navigation', { name: '纳戒分类' }).getByRole('button', { name: /^丹药/ }).click();

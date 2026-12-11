@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
+import { enterWithPlayer, storePlayer, settledPlayer, loginAs } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -28,7 +28,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`joint prices 
  await page.screenshot({path:`/private/tmp/joint-cave-${width}-${dark}.png`,fullPage:true});
  await farm.getByRole('button',{name:'扩建仓储',exact:true}).click();
  await expect(farm.getByRole('heading')).toContainText('12 级');
- const afterFarm=await storePlayer(page);
+ const afterFarm=await settledPlayer(page);
  expect(afterFarm.resources.wood).toBe(g.unitsToMicros(199));
  await navigateTo(page,'灵根');
  const array=page.getByRole('region',{name:'聚灵阵',exact:true});
@@ -40,16 +40,16 @@ for(const width of [375,1280])for(const dark of [false,true])test(`joint prices 
  const pool=page.getByRole('dialog',{name:'灵池',exact:true});
  await expect(pool).toContainText('可存八小时产量');
  await pool.getByRole('button',{name:'提取 354 至主阵',exact:true}).click();
- await expect(pool.getByRole('status')).toContainText('已完成提取');
+ // 云端版不再显示「已完成提取」，以回执落地后的灵池余量为准。
  await expect(pool).toContainText('646');
  await expect(pool.getByRole('button',{name:'主阵已满或灵池暂无可提取灵气'})).toBeDisabled();
- const result=await storePlayer(page);
+ const result=await settledPlayer(page);
  expect([result.spiritQi,result.qiV2!.pool,result.qiV2!.poolEscrow]).toEqual([454,'646','222']);
  await page.screenshot({path:`/private/tmp/joint-pool-${width}-${dark}.png`,fullPage:true});
  await page.keyboard.press('Escape');
  await array.getByRole('button',{name:'升阵至 21 级'}).click();
  await expect(array).toContainText('21 级');
- const upgraded=await storePlayer(page);
+ const upgraded=await settledPlayer(page);
  expect(upgraded.resources.spiritStone).toBe(0);expect(upgraded.resources.wood).toBe(g.unitsToMicros(84));
  expect(upgraded.resources.iron).toBe(g.unitsToMicros(32));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -67,6 +67,7 @@ test('exact stone shortage prevents payment; source return restores focus',async
 });
 
 test('online array receipt loss survives refresh; retry charges once and pool transfer uses authoritative receipt',async({page})=>{
+ test.setTimeout(60_000);
  await page.goto('/');await loginAs(page, 'browser_joint_economy', 'browser-joint-password');
  await navigateTo(page,'灵根');
  const array=page.getByRole('region',{name:'聚灵阵',exact:true});
@@ -88,16 +89,21 @@ test('online array receipt loss survives refresh; retry charges once and pool tr
  await expect(array.getByRole('heading',{name:'聚灵阵 20 级',exact:true})).toBeVisible();
  await expect(array.getByRole('button',{name:'升阵至 21 级',exact:true})).toBeDisabled();
  await page.screenshot({path:'/private/tmp/joint-online-unconfirmed.png',fullPage:true});
- await page.reload();await navigateTo(page,'灵根');
- await expect(page.getByRole('button',{name:'核对同步',exact:true})).toBeVisible();
+ // 纯云端：刷新后原请求仍未确认，读档页停在「重新连接」，不拿本机状态进游戏。
+ await page.reload();
+ const reconnect=page.getByRole('button',{name:'重新连接',exact:true});
+ await expect(reconnect).toBeVisible();
  const recovered=page.waitForResponse(r=>r.url().includes('/api/sync/gongfa-v1') &&
   r.request().postDataJSON()?.actions?.some((a:{kind:string})=>a.kind==='upgradeArray') && r.status()===200);
  outage=false;
- await page.getByRole('button',{name:'核对同步',exact:true}).click();
+ // 读档页也会按退避自动重试；点击若撞上进行中的重试，交给自动重试完成。
+ await reconnect.click({timeout:5000}).catch(()=>{});
  const body=await (await recovered).json() as shared.SyncResponse;
+ await navigateTo(page,'灵根');
  await expect(array.getByRole('heading',{name:'聚灵阵 21 级',exact:true})).toBeVisible();
  // Reload resumes the original request; explicit retry resumes it again after the outage.
- expect(requests).toHaveLength(3);expect(requests[1]).toEqual(requests[0]);expect(requests[2]).toEqual(requests[0]);
+ // 读档页会按退避自动重试，次数不定；每次都必须是原请求。
+ expect(requests.length).toBeGreaterThanOrEqual(3);for(const request of requests)expect(request).toEqual(requests[0]);
  expect(body.version).toBe(committed!.version);
  expect(body.actionResults).toEqual(committed!.actionResults);
  expect(body.state.resources).toMatchObject({wood:0,iron:0,herb:0,spiritStone:0});
@@ -111,6 +117,7 @@ test('online array receipt loss survives refresh; retry charges once and pool tr
  expect(receipt).toMatchObject({from:'pool',resource:'qi'});expect(receipt.transferred).toBeGreaterThan(0);
  expect(result.state.qiV2?.pool).toBe(String(1000-receipt.transferred));
  expect(result.state.resources.spiritStone).toBe(0);
- await expect(pool.getByRole('status')).toContainText('取回已确认');
+ // 云端版不显示「取回已确认」；界面灵池余量随权威回执更新。
+ await expect.poll(async()=>(await settledPlayer(page)).qiV2?.pool).toBe(result.state.qiV2?.pool);
  await page.screenshot({path:'/private/tmp/joint-online-recovered.png',fullPage:true});
 });

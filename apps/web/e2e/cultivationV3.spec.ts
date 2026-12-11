@@ -57,21 +57,22 @@ for (const [width, height] of [[375, 812], [1280, 720]]) {
       });
       const player = fixture(waiting);
       await open(page, player, width, height);
+      // lobby-v2：精确修为在命笺修为数值的 title；修炼效率与渡劫/终点状态在「修炼操作」区。
+      // 云端按服务端时间持续结算，终点档仍会继续积存，只核对量级与前缀。
       const info = page.locator('[data-stat=cultivation]');
-      await expect(info).toHaveAttribute('title',
-        '9,007,199,254,740,993 点 + 1 微修为');
-      await expect(info).toContainText('9,007,199,254,740,993');
+      await expect(info.locator('strong')).toHaveAttribute('title', /^9,007,199,254,7\d\d,\d{3} 点/);
       await expect(info).not.toContainText(/蓄满|停产/);
       await expect(info).not.toContainText('0 / 0');
-      const round = page.getByRole('progressbar', { name: /^修炼效率：/ });
-      await expect(round).toHaveAttribute(
-        'title', waiting ? '当前有效产率 +21 / 轮' : '当前有效产率 +20,631 / 轮',
-      );
-      const button = page.getByRole('button', { name: /道天雷 · 渡劫$/ });
-      if (waiting) await expect(button).toBeInViewport();
-      else {
-        await expect(button).toHaveCount(0);
-        await expect(page.locator('.breakthrough-wait')).toContainText('已至当前境界终点');
+      const action = page.getByRole('region', { name: '修炼操作' });
+      await expect(action.locator('b[title^="每轮修为"]')).toHaveAttribute('title', waiting ? /\b21\b/ : /20,631/);
+      const primary = action.locator('.lv2-primary');
+      if (waiting) {
+        await expect(primary).toHaveText(/^渡劫/);
+        await expect(primary).toBeInViewport();
+        await expect(action).toContainText('道天雷');
+      } else {
+        await expect(primary).toHaveText('静心修炼中');
+        await expect(action).toContainText('已至当前境界终点');
       }
       await expect(page.getByRole('button', { name: /^破境 ·/ })).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

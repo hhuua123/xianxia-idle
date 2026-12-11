@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
+import { enterWithPlayer, settledPlayer, loginAs } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -19,12 +19,14 @@ for(const width of [375,1280])for(const dark of [false,true])test(`丹堂真实�
   if(kind==='丹炉')await picker.getByRole('button',{name:'返回炼丹',exact:true}).click();else await page.keyboard.press('Escape');
   await expect(picker).toBeHidden();await expect(page.locator('.alchemy-workshop')).toBeVisible();
  }
- await page.getByRole('button',{name:'引火开炉',exact:true}).click();await expect(page.locator('.action-notice-stack')).toContainText('开炉成丹');await page.getByRole('dialog',{name:'丹成 · 炉火暂歇'}).getByRole('button',{name:'关闭',exact:true}).click();
- const before=await storePlayer(page);expect(before.alchemy!.lastReceipt!.quantity).toBeGreaterThanOrEqual(8);expect(before.alchemy!.lastReceipt!.quantity).toBeLessThanOrEqual(12);
+ // 炼丹改为计时：每炉 15 分钟由服务端按时间结算，开炉后只生成炼丹任务（每炉 8–12 颗）。
+ await page.getByRole('button',{name:'引火开炉',exact:true}).click();await expect(page.locator('.action-notice-stack')).toContainText(/已开炉 · 共\d+炉，每炉15分钟/);
+ const before=await settledPlayer(page);const job=before.alchemy!.job!;expect(job.recipeId).toBe('foundation_breakthrough');expect(job.quantities.length).toBeGreaterThan(0);
+ for(const q of job.quantities){expect(q).toBeGreaterThanOrEqual(8);expect(q).toBeLessThanOrEqual(12);}
  await page.getByRole('button',{name:'培草 · 前往洞府',exact:true}).click();await page.getByRole('button',{name:'返回丹堂 · 继续配药',exact:true}).click();await expect(page.locator('.alchemy-furnace h2')).toContainText('筑基破境丹');
- if(width===1280){const box=await page.getByRole('button',{name:'引火开炉',exact:true}).boundingBox();expect(box!.x+box!.width).toBeLessThanOrEqual(width);expect(box!.y+box!.height).toBeLessThanOrEqual(800);}
+ if(width===1280){const box=await page.getByRole('button',{name:'炼制中…',exact:true}).boundingBox();expect(box!.x+box!.width).toBeLessThanOrEqual(width);expect(box!.y+box!.height).toBeLessThanOrEqual(800);}
  await page.screenshot({path:`/private/tmp/alchemy-${width}-${dark?'dark':'light'}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
- await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();const after=await storePlayer(page);expect(after.alchemy!.lastReceipt).toEqual(before.alchemy!.lastReceipt);
+ await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();const after=await settledPlayer(page);expect(after.alchemy!.job!.quantities).toEqual(job.quantities);expect(after.alchemy!.lastReceipt).toEqual(before.alchemy!.lastReceipt);
  await page.getByRole('button',{name:'返回丹堂',exact:true}).click();await expect(page.getByText('备礼请益',{exact:true})).toHaveCount(0);await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'拜师与考核',exact:true}).click();await expect(page.getByRole('button',{name:'领取心得 · 参加考核',exact:true})).toBeDisabled();
 });
 
@@ -39,8 +41,12 @@ test('真实HTTP炼丹缺回执→刷新→丹堂核对原请求，版本、动�
  });
  await page.getByRole('button',{name:'引火开炉',exact:true}).click();await expect(page.locator('.action-notice-stack')).toContainText('未确认');
  const original=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));expect(original.pendingActions).toHaveLength(1);expect(original.alchemySent).toBe(true);
- await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();await expect(page.getByRole('button',{name:'引火开炉',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'核对原请求',exact:true})).toBeVisible();
- damage=false;await page.getByRole('button',{name:'核对原请求',exact:true}).click();await expect(page.getByRole('button',{name:'引火开炉',exact:true})).toBeEnabled();
+ // 纯云端：刷新后回执仍未确认，读档页停住并保留原请求，经「重新连接」重发核对。
+ await page.reload();await expect(page.getByRole('status')).toContainText('丹堂回执未确认');
+ damage=false;await page.getByRole('button',{name:'重新连接',exact:true}).click();
+ await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();
+ // 炼丹为计时任务，核对成功后炉中正在炼制。
+ await expect(page.getByRole('button',{name:'炼制中…',exact:true})).toBeVisible();
  const recovered=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));expect(recovered.pendingActions).toEqual([]);expect(recovered.version).toBe(original.version+1);expect(recovered.state.resources.herb).toBe(original.state.resources.herb-g.unitsToMicros(800));expect(recovered.state.alchemy.lastReceipt.batches).toBe(1);expect(recovered.state.alchemy.lastReceipt).toEqual(committed.state.alchemy.lastReceipt);
  for(const r of requests)expect(r).toEqual(requests[0]);
  await page.screenshot({path:'/private/tmp/alchemy-online-recovered.png',fullPage:true});
