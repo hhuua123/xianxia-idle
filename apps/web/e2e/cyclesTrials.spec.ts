@@ -31,7 +31,7 @@ async function seed(page: Page) {
   p.realm.realmId = 'yuanying';
   p.realm.periodIndex = 3;
   for (const progress of Object.values(p.mapProgress.realms)) {
-    progress.exploration = 50;
+    progress.exploration = 30;
     progress.bossDefeated = true;
   }
   p.lifespan.base = getRealmConfig('yuanying').baseLifespan;

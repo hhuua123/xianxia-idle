@@ -35,7 +35,7 @@ for(const width of [375,1280]) {
     let p=g.createInitialPlayerState();p.realm.realmId='qi';p.realm.layer=10;p.lifespan.base=g.getRealmConfig('qi').baseLifespan;
     p=g.applyDailyStaminaReset(p,g.getMapDayKey(Math.floor(Date.now()/1000)));
     for(const slot of ['weapon','armor','helm','ring','boots','necklace']){p=g.addItem(p,`starter_1_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
-    p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=49;
+    p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=29;
     while(g.getExpeditionGuardian(p,'qingshilin')!.leader.monsterId!=='CGM_048')p.mapProgress.actionNonce++;
     await enterWithPlayer(page, p);await navigateTo(page,'地图');await inspectAtlasNode(page,'青石林');
     const entry=page.getByRole('button',{name:/^(进入|继续)山中历练$/});if(await entry.count())await entry.click();

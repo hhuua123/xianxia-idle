@@ -10,7 +10,7 @@ export type SeedOptions = { rolls?: SeedRoll[]; awayMs?: number; autoFlush?: boo
 export async function seedAccount(page: Page, player?: PlayerState, options: SeedRoll[] | SeedOptions = {}) {
   const { rolls, awayMs, prologue } = Array.isArray(options) ? { rolls: options, awayMs: undefined, prologue: undefined } : options;
   const response = await page.request.post(`${TEST_API}/__e2e/seed`, { data: { player, rolls, awayMs, prologue } });
-  expect(response.ok()).toBe(true);
+  expect(response.ok(), await response.text()).toBe(true);
   return (await response.json()) as { username: string; password: string };
 }
 

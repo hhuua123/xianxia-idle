@@ -179,7 +179,7 @@ for (const width of [375, 1280]) {
   test(`Boss守关、最终宝箱、一键历练5次和全部、刷新防重领 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const p = ready();
-    p.mapProgress.realms.qingshilin.exploration = 49;
+    p.mapProgress.realms.qingshilin.exploration = 29;
     await seed(page, p);
     await openMap(page);
     await inspectAtlasNode(page, '青石林');
@@ -416,7 +416,7 @@ test('当日剩余次数少于精力时，扫荡全部只补到 50 次并保留�
   state.mapProgress.dailyRunsByRealm = { qingshilin: 48 };
   state.mapProgress.visitedRealmIds = ['qingshilin'];
   state.mapProgress.realms.qingshilin = {
-    exploration: 50,
+    exploration: 30,
     bossDefeated: true,
     claimedMilestones: [],
   };
@@ -608,7 +608,7 @@ for (const width of [375, 1280]) {
     }
     const complete = await saved(page);
     expect(complete.mapProgress.realms.qingshilin).toMatchObject({
-      exploration: 50, bossDefeated: true, claimedMilestones: [15, 30, 50], chain: { step: 3 },
+      exploration: 30, bossDefeated: true, claimedMilestones: [10, 20, 30], chain: { step: 3 },
     });
     await expect(page.getByRole('region', { name: '开荒' })).toHaveCount(0);
     await expect(button(page, '一键历练 · 全部')).toBeDisabled();
@@ -645,7 +645,7 @@ test('副本地标区分当前所在、已通关与十一处独立绘景', async
   p.realm.periodIndex = 0;
   p.realm.layer = 10;
   p.lifespan.base = getRealmConfig('yuanying').baseLifespan;
-  for (const r of shared.SECRET_REALMS) p.mapProgress.realms[r.id] = { exploration: 50, bossDefeated: true, claimedMilestones: [] };
+  for (const r of shared.SECRET_REALMS) p.mapProgress.realms[r.id] = { exploration: 30, bossDefeated: true, claimedMilestones: [] };
   p.mapProgress.currentMapNodeId = 'baiyushan';
   await seed(page, p);
   await openMap(page);
@@ -715,7 +715,7 @@ for(const [width,height] of [[375,667],[390,844],[1280,720],[1920,1080]]) test(`
 
 for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉落，回放不改变余额 ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:width===375?667:720});
-  const p=ready();p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=49;
+  const p=ready();p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=29;
   await seed(page,p);await openMap(page);await inspectAtlasNode(page,'青石林');
   await button(page,'挑战守关 Boss · 1 精力').click();
   const report=page.locator('.battle-modal[open]');
@@ -740,7 +740,7 @@ for (const width of [375, 1280]) test(`川国图鉴扩池：新首领预告、�
   await page.setViewportSize({ width, height: 900 });
   const p = ready();
   p.mapProgress.currentMapNodeId = 'qingshilin';
-  p.mapProgress.realms.qingshilin.exploration = 49;
+  p.mapProgress.realms.qingshilin.exploration = 29;
   p.mapProgress.realms.qingshilin.claimedMilestones = [15, 30];
   while (getExpeditionGuardian(p, 'qingshilin')!.leader.monsterId === 'CGM_048') p.mapProgress.actionNonce++;
   const expected = getExpeditionGuardian(p, 'qingshilin')!.leader;

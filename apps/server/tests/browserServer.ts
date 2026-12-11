@@ -17,6 +17,9 @@ import {
   executePetAction,
   queryPetOffer,
   type PetCommand,
+  clonePlayerState,
+  prepareCloudPlayerSave,
+  type PlayerState,
 } from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
@@ -29,7 +32,7 @@ async function main() {
   const save = initialSave(Date.now());
   save.state.realm.realmId = 'yuanying';
   save.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
-  save.state.mapProgress.realms.qingshilin.exploration = 49;
+  save.state.mapProgress.realms.qingshilin.exploration = 29;
   await storage.createUser(
     'browser_battle',
     await hash('browser-battle-password', 4),
@@ -172,7 +175,17 @@ async function main() {
   });
   // 仅限浏览器验收：用指定存档建一个已创角的账号（MemoryStorage 直接建号自动带测试角色）。
   let seedNo = 0;
-  app.post('/__e2e/seed', async (request) => {
+  /**
+   * 测试夹具常用 createInitialPlayerState() 直接改字段，旧本地模式读档时会先补齐迁移，云端读档则严格校验。
+   * 这里复刻旧本地读档：原样能读就原样入库；否则先走结构/数值迁移链（clonePlayerState）再试；仍不行返回原因。
+   */
+  const cloudReady = (player: PlayerState): PlayerState => {
+    try { prepareCloudPlayerSave(player); return player; } catch { /* 走迁移链再试 */ }
+    const migrated = clonePlayerState(player);
+    prepareCloudPlayerSave(migrated);
+    return migrated;
+  };
+  app.post('/__e2e/seed', async (request, reply) => {
     const body = (request.body ?? {}) as {
       player?: typeof save.state;
       /** 依次预置之后第 i 个云端操作的权威随机值（如渡劫）：roll < rate 是否成立。 */
@@ -183,7 +196,10 @@ async function main() {
       prologue?: boolean;
     };
     const seeded = initialSave(Date.now());
-    if (body.player) seeded.state = body.player;
+    if (body.player) {
+      try { seeded.state = cloudReady(body.player); }
+      catch (error) { return reply.code(400).send({ error: `夹具存档云端无法读取：${(error as Error).message}` }); }
+    }
     if (body.awayMs && body.awayMs > 0) {
       seeded.lastSyncAt = Date.now() - body.awayMs;
       seeded.state.lastSyncAt = Math.floor(seeded.lastSyncAt / 1000);
