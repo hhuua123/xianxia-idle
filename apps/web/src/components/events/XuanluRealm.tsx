@@ -7,6 +7,7 @@ import {ItemName} from '../game/RealmGrade';
 import {useActionNotice} from '../game/ActionNotice';
 import {XUANLU_ACTION_MESSAGES,matchesXuanluReceipt as matchingReceipt,type XuanluCommand} from '../../utils/xuanluFeedback';
 import './xuanlu-realm.css';
+import { claimReceipt } from '../../services/receiptClaims';
 
 const positions=[[61,91],[43,82],[60,74],[28,68],[46,62],[69,56],[38,50],[72,44],[50,38],[72,32],[55,26],[73,21]];
 function NodeMark({cleared}:{cleared:boolean}) {
@@ -31,7 +32,7 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
     if(disabled||inFlight.current)return;
     inFlight.current=true;setBusy(true);setNotice('');
     const identity={epoch,generation:sync.generation};let receipt:XuanluDetail|undefined;
-    const receive=(event:Event)=>{receipt=(event as CustomEvent<SyncResponse>).detail.actionResults.find(v=>matchingReceipt(v,command)) as XuanluDetail|undefined;};
+    const receive=(event:Event)=>{receipt=(event as CustomEvent<SyncResponse>).detail.actionResults.find(v=>matchingReceipt(v,command)) as XuanluDetail|undefined;claimReceipt(receipt);};
     window.addEventListener('xianxia-sync-results',receive);
     try {
       const r=await settledLocalAction(useGameStore.getState().worldAction(command));

@@ -42,6 +42,7 @@ for(const width of [375,1280]) {
     await page.getByRole('button',{name:'挑战守关 Boss · 1 精力',exact:true}).click();
     const report=page.getByRole('dialog',{name:'守关 Boss',exact:true});await expect(report).toBeVisible();
     const saved=()=>storePlayer(page);
+    await expect.poll(async()=>(await saved()).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
     const before=await saved();
     await page.getByRole('button',{name:'跳过直达结算',exact:true}).click();
     const closed=report.locator('.xl-fulllog:not([open]) > summary');if(await closed.count())await closed.click();
@@ -49,6 +50,6 @@ for(const width of [375,1280]) {
     await expect(report.getByRole('log',{name:'逐回合战报'})).toContainText('命中降低');
     const after=await saved();expect(after.mapProgress).toEqual(before.mapProgress);expect(after.resources).toEqual(before.resources);
     await report.screenshot({path:info.outputPath(`signature-dungeon-${width}.png`)});
-    await page.reload();expect((await saved()).mapProgress).toEqual(after.mapProgress);
+    await page.reload();await expect.poll(async()=>(await saved()).mapProgress).toEqual(after.mapProgress);
   });
 }

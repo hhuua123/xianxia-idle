@@ -1,17 +1,27 @@
 import { expect, type Page } from '@playwright/test';
+import { createHmac } from 'node:crypto';
 import type { PlayerState } from '@xianxia/shared';
 
 const TEST_API = process.env.E2E_API_URL ?? 'http://127.0.0.1:3184';
 
 export type SeedRoll = { rate: number; success: boolean };
+export type SeededAccount = { username: string; password: string; rngSeed: string; nonce: string };
+/** e2e 固定使用的存档随机种子；新建存档的 nonce 从 0 起。 */
+export const E2E_RNG_SEED = 'e2e0'.repeat(16);
+/** 与服务端 privateActionSeed 相同：建号后第 k 个云端动作（k 从 1 起）使用的随机种子。 */
+export function cloudActionSeed(account: Pick<SeededAccount, 'rngSeed' | 'nonce'>, k = 1) {
+  const b = createHmac('sha256', account.rngSeed).update(`action:${BigInt(account.nonce) + BigInt(k)}`).digest();
+  return { keyLow: b.readUInt32LE(0), keyHigh: b.readUInt32LE(4) };
+}
 /** prologue：保留未看序章的状态（默认视为已看，免得开局剧情挡住其他用例）。 */
-export type SeedOptions = { rolls?: SeedRoll[]; awayMs?: number; autoFlush?: boolean; prologue?: boolean };
+/** rngSeed：指定存档随机种子（64 位十六进制），配合 cloudActionSeed 在建号前推算云端随机结果。 */
+export type SeedOptions = { rolls?: SeedRoll[]; awayMs?: number; autoFlush?: boolean; prologue?: boolean; rngSeed?: string };
 /** 在隔离测试服务上建一个已创角账号（可带指定存档），返回登录凭据。rolls：依次预置之后云端随机操作（渡劫等）的成败，替代旧的本地 devNonce；awayMs：云端离线时长。 */
 export async function seedAccount(page: Page, player?: PlayerState, options: SeedRoll[] | SeedOptions = {}) {
-  const { rolls, awayMs, prologue } = Array.isArray(options) ? { rolls: options, awayMs: undefined, prologue: undefined } : options;
-  const response = await page.request.post(`${TEST_API}/__e2e/seed`, { data: { player, rolls, awayMs, prologue } });
+  const { rolls, awayMs, prologue, rngSeed } = Array.isArray(options) ? { rolls: options, awayMs: undefined, prologue: undefined, rngSeed: undefined } : options;
+  const response = await page.request.post(`${TEST_API}/__e2e/seed`, { data: { player, rolls, awayMs, prologue, rngSeed } });
   expect(response.ok(), await response.text()).toBe(true);
-  return (await response.json()) as { username: string; password: string };
+  return (await response.json()) as SeededAccount;
 }
 
 /** 从登录页登入；账号已存在时不会弹出建号确认。 */

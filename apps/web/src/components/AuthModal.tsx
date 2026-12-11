@@ -10,6 +10,7 @@ import './account/account.css';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
 import { getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
+import { isReceiptClaimed } from '../services/receiptClaims';
 
 type SyncBattle = { report: BattleResult; title?: string; reward?: MapReward };
 const OPEN_SETTINGS_EVENT = 'xianxia-open-settings';
@@ -90,38 +91,43 @@ export function AuthModal() {
   useEffect(() => {
     const listener = (event: Event) => {
       const response = (event as CustomEvent<SyncResponse>).detail;
-      const battles: SyncBattle[] = [];
-      for (const value of response.actionResults) {
-        if (!value || typeof value !== 'object') continue;
-        const r = value as {
-          report?: BattleResult;
-          battles?: { report: BattleResult }[];
-          reward?: MapReward;
-          text?: string;
-          success?: boolean;
-          patterned?: boolean;
-          kind?: string;
-          golemId?: string;
-          fateRemark?: string;
-        };
-        if (r.report) {
-          const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
-          battles.push({ report: r.report, title: guard ? `${guard.name}战报` : undefined });
+      // 晚一个微任务再收：页面监听器在同一次派发里登记自己接手的回执。
+      queueMicrotask(() => {
+        const battles: SyncBattle[] = [];
+        for (const value of response.actionResults) {
+          if (!value || typeof value !== 'object') continue;
+          const claimed = isReceiptClaimed(value);
+          const r = value as {
+            report?: BattleResult;
+            battles?: { report: BattleResult; title?: string }[];
+            reward?: MapReward;
+            text?: string;
+            success?: boolean;
+            patterned?: boolean;
+            kind?: string;
+            golemId?: string;
+            fateRemark?: string;
+          };
+          if (r.report && !claimed) {
+            const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
+            battles.push({ report: r.report, title: guard ? `${guard.name}战报` : undefined });
+          }
+          // 秘境战斗自带标题（守关 Boss、段末精英、执法弟子截杀等），沿用之。
+          if (r.battles && !claimed) battles.push(...r.battles.map(({ report, title }, i) => ({ report, title: typeof title === 'string' ? title : undefined,
+            reward: i === r.battles!.length - 1 && r.reward && Number.isSafeInteger(r.reward.spiritStones) && Array.isArray(r.reward.items) ? r.reward : undefined,
+          })));
+          if (r.text) floatText(r.text, 'jade');
+          else if (r.fateRemark) floatText(r.fateRemark, 'gold');
+          else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
+          else if (r.success === true && !r.kind?.startsWith('realm-'))
+            floatText(
+              '结算成功 · 云籍已存',
+              'gold',
+            );
+          else if (r.success === false) floatText('本次未成，请调整后再试', 'cinnabar');
         }
-        if (r.battles) battles.push(...r.battles.map(({ report }, i) => ({ report,
-          reward: i === r.battles!.length - 1 && r.reward && Number.isSafeInteger(r.reward.spiritStones) && Array.isArray(r.reward.items) ? r.reward : undefined,
-        })));
-        if (r.text) floatText(r.text, 'jade');
-        else if (r.fateRemark) floatText(r.fateRemark, 'gold');
-        else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
-        else if (r.success === true && !r.kind?.startsWith('realm-'))
-          floatText(
-            '结算成功 · 云籍已存',
-            'gold',
-          );
-        else if (r.success === false) floatText('本次未成，请调整后再试', 'cinnabar');
-      }
-      if (battles.length) setReports(battles);
+        if (battles.length) setReports(battles);
+      });
     };
     window.addEventListener('xianxia-sync-results', listener);
     return () => window.removeEventListener('xianxia-sync-results', listener);

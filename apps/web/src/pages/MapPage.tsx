@@ -40,6 +40,7 @@ import {
   getItemConfig,
   getRealmConfig,
   type MapReward,
+  type ExploreDetail,
   type SyncResponse,
   unitsToMicros as unitsPrice,
   realmMeets,
@@ -92,7 +93,9 @@ function sweepReceipt(value: unknown): SweepLoot | null {
   const spent = typeof stamina === 'number' && Number.isSafeInteger(stamina) ? stamina : 0;
   const sightings=(value as {bestiarySightings?:{seenIds?:unknown;newIds?:unknown}}).bestiarySightings;
   const bestiarySightings=sightings&&Array.isArray(sightings.seenIds)&&Array.isArray(sightings.newIds)&&sightings.seenIds.every(isMonsterId)&&sightings.newIds.every(isMonsterId)?{seenIds:sightings.seenIds,newIds:sightings.newIds}:undefined;
-  return { times: Math.round(spent / MAP_CONFIG.exploreCost), staminaSpent: spent, reward: { spiritStones: stones, items }, bestiarySightings };
+  // 扫荡改为消耗扫荡令、不耗精力：优先读回执里的次数，老回执才按精力推算。
+  const times = (value as { times?: unknown }).times;
+  return { times: typeof times === 'number' && Number.isSafeInteger(times) && times > 0 ? times : Math.round(spent / MAP_CONFIG.exploreCost), staminaSpent: spent, reward: { spiritStones: stones, items }, bestiarySightings };
 }
 
 export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
@@ -178,6 +181,30 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       setEncounterOpen(true);
     }
   }, [pending?.instanceId, pending?.realmId]);
+  // 历练结果的飘字、战报与奇遇弹窗（云端回执的战报由全局天道回执统一呈现）。
+  const presentDetail = useRef<(d: ExploreDetail) => void>(() => undefined);
+  presentDetail.current = (d) => {
+    if (d.domination) floatText('气势碾压', 'gold');
+    if (d.reward.spiritStones)
+      floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
+    if (d.reward.items.length)
+      floatText(
+        `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
+        'jade',
+      );
+    if (d.chain?.completed) floatText('奇遇链圆满 · 下一品装备入戒', 'gold');
+    if (d.setback && d.kind !== 'retreat')
+      floatText(`负伤 · 退回 ${d.setback.toExploration}/${MAP_CONFIG.explorationMax}`, 'cinnabar');
+    if (d.battles.length) {
+      setBattles(d.battles);
+      setBattleReward(d.reward);
+      setReportKey((k) => k + 1);
+    }
+    if (d.pending) {
+      setSelected(d.pending.realmId);
+      setEncounterOpen(true);
+    }
+  };
   useEffect(() => {
     const receive = (event: Event) => {
       const { actionResults, version } = (event as CustomEvent<SyncResponse>).detail;
@@ -215,27 +242,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       if (command.type === 'sweep' && r.detail) {
         // 结算单已展示灵石与藏物。
       } else if (r.detail) {
-        const d = r.detail;
-        if (d.domination) floatText('气势碾压', 'gold');
-        if (d.reward.spiritStones)
-          floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
-        if (d.reward.items.length)
-          floatText(
-            `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
-            'jade',
-          );
-        if (d.chain?.completed) floatText('奇遇链圆满 · 下一品装备入戒', 'gold');
-        if (d.setback && d.kind !== 'retreat')
-          floatText(`负伤 · 退回 ${d.setback.toExploration}/${MAP_CONFIG.explorationMax}`, 'cinnabar');
-        if (d.battles.length) {
-          setBattles(d.battles);
-          setBattleReward(d.reward);
-          setReportKey((k) => k + 1);
-        }
-        if (d.pending) {
-          setSelected(d.pending.realmId);
-          setEncounterOpen(true);
-        }
+        presentDetail.current(r.detail);
       } else floatText(r.message, 'jade');
     }
     return r;

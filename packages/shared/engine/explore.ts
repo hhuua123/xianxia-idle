@@ -72,6 +72,8 @@ export interface ExploreDetail {
   setback?: { toExploration: number };
   /** 奇遇链：本次接续到第几节；completed 表示走完并领取了链奖励。 */
   chain?: { step: number; completed?: true; closed?: true };
+  /** 扫荡：本次扫荡次数（每次消耗一枚地图扫荡令，不耗精力）。 */
+  times?: number;
 }
 const emptyReward = (): MapReward => ({ spiritStones: 0, items: [] });
 function detail(kind: ExploreDetail['kind'], text: string): ExploreDetail {
@@ -707,6 +709,7 @@ export function sweepSecretRealm(
   const d = detail('sweep', `扫荡 ${times} 次，山河已入行囊。`);
   const encountered:string[]=[];
   d.staminaSpent = 0;
+  d.times = times;
   for (let i = 0; i < times; i++) {
     next.mapProgress.actionNonce++;
     // 劫修玩法待定：扫荡不触发伏击，每次都按妖兽掉落结算。

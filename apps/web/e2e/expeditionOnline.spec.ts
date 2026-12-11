@@ -23,7 +23,7 @@ test('E5 在线守关：真实HTTP权威战报、扣精力、宝箱以及刷新�
   const body = await reply.json();
   expect(body.actionResults.at(-1).kind).toBe('boss');
   expect(body.actionResults.at(-1).battles[0].report.winner).toBe('player');
-  const battle = page.getByRole('dialog', { name: '天道回执 · 战报' });
+  const battle = page.getByRole('dialog', { name: '守关 Boss' });
   await expect(battle).toBeVisible();
   await battle.getByRole('button', { name: '跳过直达结算' }).click();
   await expect(battle.locator('.battle-settlement')).toBeVisible();

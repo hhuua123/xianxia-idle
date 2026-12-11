@@ -11,8 +11,9 @@ test('登录已有云籍，秘境结算回执播放真实战报且刷新不重�
   await navigateTo(page, '大地图');
   await inspectAtlasNode(page, '青石林');
   await page.getByRole('button', { name: '前往此处', exact: true }).click();
-  await page.getByRole('button', { name: '探索一次 · 1 精力', exact: true }).click();
-  const battle = page.getByRole('dialog', { name: '天道回执 · 战报' });
+  await page.getByRole('button', { name: '继续山中历练', exact: true }).click();
+  await page.getByRole('button', { name: '挑战守关 Boss · 1 精力', exact: true }).click();
+  const battle = page.getByRole('dialog', { name: '守关 Boss' });
   await expect(battle).toBeVisible();
   await battle.getByRole('button', { name: '跳过直达结算' }).click();
   await expect(battle.locator('.battle-settlement')).toBeVisible();
@@ -58,10 +59,11 @@ for (const width of [375, 1280]) {
     expect(roots.length).toBeGreaterThan(0);
     expect(await localKeys()).toEqual([]);
     await navigateTo(page, '洞府');
-    // 新档灵仆已全部派驻（灵田 7/8）；洞府调配会即时同步，先断网再撤下一名，留下一条待存。
+    // 新档灵田尚无驻守；先断网，再派一名灵仆并确认派遣，留下一条待存。
     await page.route('**/api/sync/gongfa-v1', (route) => route.abort());
-    const farm = page.getByRole('region', { name: '灵田', exact: true });
-    await farm.getByRole('button', { name: '灵田灵仆-1', exact: true }).click();
+    const farm = page.getByRole('region', { name: '灵田详情', exact: true });
+    await farm.getByRole('button', { name: '灵田灵仆+1', exact: true }).click();
+    await farm.getByRole('button', { name: '确认派遣', exact: true }).click();
     await page.getByRole('button', { name: '返回大厅', exact: true }).click();
     await expect(strip).toContainText('待存 1');
     await saveOnline(page);

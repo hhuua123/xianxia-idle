@@ -6,6 +6,7 @@ import { BattleReportModal, GameBackButton, GameNumber, ScrollModal, SealButton 
 import { ItemName, RealmLabel } from '../game/RealmGrade';
 import { useActionNotice } from '../game/ActionNotice';
 import './wending-tower.css';
+import { claimReceipt } from '../../services/receiptClaims';
 
 export function WendingTower({ onBack }: { onBack: () => void }) {
   const p = useGameStore(s => s.player), epoch = useGameStore(s => s.inventorySaveEpoch);
@@ -32,7 +33,7 @@ export function WendingTower({ onBack }: { onBack: () => void }) {
     let receipt:TrialDetail|undefined;
     const receive=(event:Event)=>{
       const value=(event as CustomEvent<SyncResponse>).detail.actionResults.find(r=>!!r&&typeof r==='object'&&'report' in r&&'won' in r);
-      if(value&&typeof value==='object'&&'reward' in value)receipt=value as TrialDetail;
+      if(value&&typeof value==='object'&&'reward' in value){receipt=value as TrialDetail;claimReceipt(value);}
     };
     window.addEventListener('xianxia-sync-results',receive);
     try {

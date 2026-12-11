@@ -30,8 +30,10 @@ async function main() {
     ...save, state: { ...save.state, story: { version: 1, completed: { prologue: 'humble', ...save.state.story?.completed } } },
   }, meta);
   const save = initialSave(Date.now());
-  save.state.realm.realmId = 'yuanying';
-  save.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
+  // 青石林要求炼气；更高境界会气势碾压免战、不出战报。炼气十层稳胜守关且有真实战报。
+  save.state.realm.realmId = 'qi';
+  save.state.realm.layer = 10;
+  save.state.lifespan.base = getRealmConfig('qi').baseLifespan;
   save.state.mapProgress.realms.qingshilin.exploration = 29;
   await storage.createUser(
     'browser_battle',
@@ -194,8 +196,14 @@ async function main() {
       awayMs?: number;
       /** 剧情 e2e 传 true：保留未看序章的状态。 */
       prologue?: boolean;
+      /** 指定存档随机种子（64 位十六进制），让 e2e 能在建号前推算云端结果。 */
+      rngSeed?: string;
     };
     const seeded = initialSave(Date.now());
+    if (body.rngSeed !== undefined) {
+      if (!/^[0-9a-f]{64}$/.test(body.rngSeed)) return reply.code(400).send({ error: 'rngSeed 须为 64 位十六进制' });
+      seeded.rngSeed = body.rngSeed;
+    }
     if (body.player) {
       try { seeded.state = cloudReady(body.player); }
       catch (error) { return reply.code(400).send({ error: `夹具存档云端无法读取：${(error as Error).message}` }); }
@@ -219,7 +227,8 @@ async function main() {
     const username = `e2e_seed_${Date.now().toString(36)}_${++seedNo}`;
     const password = 'e2e-seed-password';
     await (body.prologue ? createUserRaw : storage.createUser)(username, await hash(password, 4), seeded);
-    return { username, password };
+    // rngSeed/nonce 供 e2e 按服务端同样的 HMAC 推算第 k 个动作的随机种子（仅测试服暴露）。
+    return { username, password, rngSeed: seeded.rngSeed, nonce: seeded.nonce.toString() };
   });
   // 端口可由 E2E_API_PORT 覆盖，便于多个工作树并行跑 e2e。
   await app.listen({ host: '127.0.0.1', port: Number(process.env.E2E_API_PORT ?? 3184) });

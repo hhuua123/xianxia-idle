@@ -3,6 +3,7 @@ import { MAP_CONFIG, type ExploreDetail, type SyncResponse, type BattleResult, t
 import { useGameStore, settledLocalAction } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { BattleReportModal, SealButton } from '../game';
+import { claimReceipt } from '../../services/receiptClaims';
 
 export function AutoExpedition({ realmId }: { realmId: string }) {
   const p = useGameStore(s => s.player), epoch = useGameStore(s => s.inventorySaveEpoch);
@@ -33,7 +34,7 @@ export function AutoExpedition({ realmId }: { realmId: string }) {
       const receive = (event: Event) => {
         const response = (event as CustomEvent<SyncResponse>).detail;
         const value = response.actionResults.find(r => !!r && typeof r === 'object' && 'kind' in r && r.kind === 'autoRun');
-        if (value && typeof value === 'object' && 'battles' in value && Array.isArray(value.battles)) receipt = value as ExploreDetail;
+        if (value && typeof value === 'object' && 'battles' in value && Array.isArray(value.battles)) { receipt = value as ExploreDetail; claimReceipt(value); }
       };
       window.addEventListener('xianxia-sync-results', receive);
       try {
