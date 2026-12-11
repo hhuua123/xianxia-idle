@@ -298,13 +298,26 @@
 .account-row-pick:disabled { cursor: progress; opacity: 0.7; }
 .account-row-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .account-row-text strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
   white-space: nowrap;
   font-family: var(--font-scroll);
   font-size: 15px;
   font-weight: 600;
 }
+/* 道号可截断，#编号是区分重名的关键，始终完整显示。 */
+.account-row-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.account-row-no {
+  flex: none;
+  margin-left: 4px;
+  font-family: var(--font-ui, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+.account-row-saved { color: var(--accent-jade); }
 .account-row-text strong.is-blank { color: var(--text-secondary); font-weight: 500; }
 .account-row-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-secondary); }
 .account-row-badges { display: flex; gap: 4px; flex: none; }

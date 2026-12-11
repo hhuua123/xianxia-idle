@@ -161,7 +161,7 @@ export function AuthModal() {
               onPick={(account) => void pick(account)}
               onForget={(account) => void accountMemory.forget(account.apiBaseUrl, account.username)}
             />
-            <SealButton variant="ink" disabled={!!busy} onClick={() => void run('other', async () => { await signOut(); setOpen(false); })}>
+            <SealButton variant="ink" disabled={!!busy} onClick={() => void run('other', async () => { await signOut({ blankForm: true }); setOpen(false); })}>
               登录其他账号
             </SealButton>
           </div>

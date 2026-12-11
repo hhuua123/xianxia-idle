@@ -22,6 +22,7 @@ import { AuthModal, SettingsButton } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
 import { EncounterEntry } from './GameEvents';
 import { syncClient } from '../services/syncClient';
+import { usePlayerName } from '../hooks/usePlayerName';
 import { exactCultivationMicro, formatCultivationCompact, formatCultivationMicro } from '../lib/cultivationPresentation';
 import {
   chineseNumeral,
@@ -194,6 +195,7 @@ function LobbyLog() {
   );
 }
 export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadingElement> }) {
+  const playerName = usePlayerName();
   const player = useGameStore((s) => s.player),
     setTab = useGameStore((s) => s.setActiveTab),
     equip = useGameStore((s) => s.equipPlayerTitle),
@@ -248,7 +250,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         <aside className="lv2-ledger" aria-label="修士命笺">
           <div className="lv2-eyebrow lobby-title">{title ?? '初入仙途'}</div>
           <div className="lv2-identity">
-            <h2 className="lobby-character-name" tabIndex={-1} ref={characterTitleRef}>无名散修</h2>
+            <h2 className="lobby-character-name" tabIndex={-1} ref={characterTitleRef}>{playerName}</h2>
             <button type="button" className="lv2-title-seal" onClick={() => setTitlesOpen(true)}>
               称号
             </button>

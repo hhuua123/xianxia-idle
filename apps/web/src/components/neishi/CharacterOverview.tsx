@@ -10,6 +10,7 @@ import { realmDisplayName } from '../shell';
 import { lifespanRemainingRatio } from '../../lib/format';
 import { GearArt, GearName, NeishiNumber } from './NeishiPrimitives';
 import { qualityName } from '../../lib/inventoryPresentation';
+import { usePlayerName } from '../../hooks/usePlayerName';
 
 const displaySlots: EquipmentSlot[] = ['helm','weapon','ring','necklace','armor','boots'];
 const core: CombatStatId[] = ['health','attack','spirit','qiRecovery'];
@@ -31,6 +32,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
   const roots = SPIRIT_ELEMENTS.filter((element) => player.spiritRoots.affinity.includes(element.id));
   const origin = player.skills.originSkillId ? getGongfa(player.skills.originSkillId) : undefined;
   const lifeLabel = useId();
+  const playerName = usePlayerName();
   const statButton = (id: CombatStatId) => {
     const meta = SKILL_CONFIG.statMeta.find((entry) => entry.id === id)!;
     return <button key={id} type="button" data-ns-stat={id} data-selected={activeStat===id} title={`查看${meta.name}来源`}
@@ -41,7 +43,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
   return <div className="ns-overview">
     <section className="ns-stage" aria-label="人物与装备">
       <header className="ns-identity">
-        <h2>无名散修</h2>
+        <h2>{playerName}</h2>
         <p className="ns-realm"><RealmLabel realmId={player.realm.realmId}>{realmDisplayName(player)}</RealmLabel></p>
         <p className="ns-root">{roots.length ? `先天${roots.map(({name})=>name).join('、')}亲和` : '先天灵根未测定'}</p>
       </header>
@@ -58,7 +60,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
       <div className="ns-character">
         <div className="ns-character-array" aria-hidden="true" />
         <div className="ns-ground" aria-hidden="true" />
-        <img data-ns-anchor="character" src="/assets/neishi/neishi_character.webp" alt="无名散修立绘" />
+        <img data-ns-anchor="character" src="/assets/neishi/neishi_character.webp" alt={`${playerName}立绘`} />
       </div>
       <div className="ns-slots">
         {displaySlots.map((id) => {

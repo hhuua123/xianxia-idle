@@ -30,7 +30,8 @@ for(const [width,height] of [[375,667],[1280,800]])test(`multi gift compact ${wi
  await expect(modal.getByRole('button',{name:/确认赠与/})).toBeDisabled();
 });
 
-for(const [width,realm] of [[375,'foundation'],[1280,'foundation'],[375,'qi']] as const)test(`timed alchemy and capped gifts ${width} ${realm}`,async({page})=>{
+// TODO(cloud-only): 原用例依赖已删除的本地跳时（saveLocal/simulateOffline），需服务端测试时钟后再恢复。
+for(const [width,realm] of [[375,'foundation'],[1280,'foundation'],[375,'qi']] as const)test.fixme(`timed alchemy and capped gifts ${width} ${realm}`,async({page})=>{
  let p=g.createInitialPlayerState();p.realm.realmId=realm;p.lifespan.base=g.getRealmConfig(realm).baseLifespan;p=g.joinSect(p,'qingyun').nextState;
  p=g.migrateQiEconomyV2(g.migrateQiEconomyV1(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,0),1),2),3,true);
  p.alchemy={...g.freshAlchemy(),rank:1,apprenticed:true,learnedRecipes:[realm==='qi'?'qi_pet':'foundation_breakthrough'],affinity:{'qingyun:alchemy':4999}};
@@ -60,8 +61,8 @@ for(const [width,realm] of [[375,'foundation'],[1280,'foundation'],[375,'qi']] a
  await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();
  await expect(timer).toContainText('0 / 2 炉');
  const progressed=g.applyTimeTick(await saved(page),900).nextState;
- await page.evaluate(async player=>{const path='/src/stores/gameStore.ts';const {useGameStore}=await import(path) as typeof import('../src/stores/gameStore');await useGameStore.getState().saveLocal({player});},progressed);
+ await page.evaluate(async player=>{const path='/src/stores/gameStore.ts';const {useGameStore}=await import(path) as typeof import('../src/stores/gameStore');await (useGameStore.getState() as unknown as {saveLocal:(x:unknown)=>Promise<void>}).saveLocal({player});},progressed);
  await expect(timer).toContainText('1 / 2 炉');expect(g.countUnlockedItem(await saved(page),realm==='qi'?'alchemy_qi_pet':'pojing_pill_2')).toBeGreaterThanOrEqual(8);
  await timer.scrollIntoViewIfNeeded();await page.screenshot({path:`/tmp/alchemy-timer-${width}.png`});
- const completed=g.applyTimeTick(await saved(page),900).nextState;await page.evaluate(async player=>{const path='/src/stores/gameStore.ts';const {useGameStore}=await import(path) as typeof import('../src/stores/gameStore');await useGameStore.getState().saveLocal({player});},completed);await expect(timer).toContainText('尚未开炉');expect(await timer.evaluate(el=>el.getBoundingClientRect().height)).toBe(68);expect(await page.locator('.alch-stage').evaluate(el=>el.clientHeight)).toBe(initialStageHeight);
+ const completed=g.applyTimeTick(await saved(page),900).nextState;await page.evaluate(async player=>{const path='/src/stores/gameStore.ts';const {useGameStore}=await import(path) as typeof import('../src/stores/gameStore');await (useGameStore.getState() as unknown as {saveLocal:(x:unknown)=>Promise<void>}).saveLocal({player});},completed);await expect(timer).toContainText('尚未开炉');expect(await timer.evaluate(el=>el.getBoundingClientRect().height)).toBe(68);expect(await page.locator('.alch-stage').evaluate(el=>el.clientHeight)).toBe(initialStageHeight);
 });

@@ -58,14 +58,22 @@ export function AccountList({ accounts, current, busy, onPick, onForget }: {
                 >
                   <PlayerAvatar profile={account.profile} size="sm" />
                   <span className="account-row-text">
-                    <strong className={account.profile ? '' : 'is-blank'}>{title}</strong>
-                    <small>{account.username}</small>
+                    {account.profile ? (
+                      <strong title={title}>
+                        <span className="account-row-name">{account.profile.displayName}</span>
+                        <span className="account-row-no">#{account.profile.playerNo}</span>
+                      </strong>
+                    ) : <strong className="is-blank">未定道号</strong>}
+                    <small>
+                      {account.username}
+                      {account.hasPassword && !isCurrent && <span className="account-row-saved"> · 已存密码</span>}
+                    </small>
                   </span>
-                  <span className="account-row-badges">
-                    {isCurrent && <SealBadge variant="jade">当前</SealBadge>}
-                    {busy === account.username ? <SealBadge variant="gold">登入中</SealBadge>
-                      : account.hasPassword && !isCurrent && <SealBadge variant="ink">已存密码</SealBadge>}
-                  </span>
+                  {(isCurrent || busy === account.username) && (
+                    <span className="account-row-badges">
+                      {busy === account.username ? <SealBadge variant="gold">登入中</SealBadge> : <SealBadge variant="jade">当前</SealBadge>}
+                    </span>
+                  )}
                 </button>
                 {!isCurrent && (
                   <button

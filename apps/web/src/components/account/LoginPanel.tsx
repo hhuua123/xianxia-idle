@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { accountMemory, type RememberedAccount } from '../../services/accountMemory';
-import { normalizeUsername, signIn, signUp, switchTo } from '../../services/accountSession';
+import { normalizeUsername, signIn, signUp, switchTo, takeBlankLoginRequest } from '../../services/accountSession';
 import { syncClient } from '../../services/syncClient';
 import { ScrollCard, ScrollModal, SealButton } from '../game';
 import { AccountList } from './AccountList';
@@ -13,7 +13,10 @@ export function LoginPanel() {
   useSyncExternalStore(accountMemory.subscribe, accountMemory.snapshot);
   const [apiBaseUrl, setApiBaseUrl] = useState(syncClient.getApiBaseUrl);
   const accounts = accountMemory.list(apiBaseUrl);
-  const [username, setUsername] = useState(() => (view.needsReauth ? view.username : accounts[0]?.username ?? ''));
+  const [username, setUsername] = useState(() => {
+    if (view.needsReauth) return view.username;
+    return takeBlankLoginRequest() ? '' : accounts[0]?.username ?? '';
+  });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [createIfMissing, setCreateIfMissing] = useState(true);
@@ -103,6 +106,7 @@ export function LoginPanel() {
         )}
         <form
           className="gate-form"
+          aria-label="登入云籍"
           noValidate
           onSubmit={(event) => {
             event.preventDefault();

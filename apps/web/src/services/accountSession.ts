@@ -57,9 +57,20 @@ export async function switchTo(account: RememberedAccount): Promise<'ok' | 'need
   return result === 'ok' ? 'ok' : 'needs_password';
 }
 
-export async function signOut() {
+let blankLoginRequested = false;
+
+/** 退出登录。`blankForm` 用于「登录其他账号」：登录页不预填上次账号与密码。 */
+export async function signOut(options: { blankForm?: boolean } = {}) {
   await flushPending();
+  blankLoginRequested = !!options.blankForm;
   syncClient.logout();
+}
+
+/** 登录页初始化时取一次：是否应以空表单打开。 */
+export function takeBlankLoginRequest(): boolean {
+  const requested = blankLoginRequested;
+  blankLoginRequested = false;
+  return requested;
 }
 
 /** 创角或资料刷新后，同步更新账号列表里的道号与头像。 */

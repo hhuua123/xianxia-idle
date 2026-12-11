@@ -158,7 +158,20 @@ async function main() {
     storage,
     locks: new MemoryLock(),
     jwtSecret: 'browser-test-only-not-a-production-secret',
-    corsOrigins: ['tauri://localhost', 'http://127.0.0.1:5184'],
+    corsOrigins: ['tauri://localhost', 'http://127.0.0.1:5184', 'http://127.0.0.1:5186'],
+    // e2e 从同一 IP 注册大量账号，关闭防刷号上限（上限本身由 account.test.ts 覆盖）。
+    registerLimits: { enabled: false, devicePerLifetime: 10, ipPerDay: 10 },
+  });
+  // 仅限浏览器验收：用指定存档建一个已创角的账号（MemoryStorage 直接建号自动带测试角色）。
+  let seedNo = 0;
+  app.post('/__e2e/seed', async (request) => {
+    const body = (request.body ?? {}) as { player?: typeof save.state };
+    const seeded = initialSave(Date.now());
+    if (body.player) seeded.state = body.player;
+    const username = `e2e_seed_${Date.now().toString(36)}_${++seedNo}`;
+    const password = 'e2e-seed-password';
+    await storage.createUser(username, await hash(password, 4), seeded);
+    return { username, password };
   });
   await app.listen({ host: '127.0.0.1', port: 3184 });
   for (const signal of ['SIGTERM', 'SIGINT'] as const)
