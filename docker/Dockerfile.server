@@ -10,6 +10,8 @@ COPY packages/shared/package.json packages/shared/package.json
 RUN pnpm install --frozen-lockfile --filter @xianxia/server...
 COPY packages/shared packages/shared
 COPY apps/server apps/server
+# shared 的类型检查包含读取属性金样的测试。
+COPY scripts/attribute-v1/equipment_overrides_v1.json scripts/attribute-v1/attribute_golden_cases_v1.json scripts/attribute-v1/
 RUN pnpm --filter @xianxia/shared typecheck && pnpm --filter @xianxia/server build
 
 FROM base AS runtime

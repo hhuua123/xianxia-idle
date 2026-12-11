@@ -48,6 +48,19 @@ API 镜像多阶段构建，shared 引擎打入 server 产物，运行镜像基�
 
 当前是 HTTP 内测入口。公网使用账号密码前，应在 `docker/nginx.conf` 启用预留的 HTTPS 配置、只读挂载自己的证书，并在 Compose 发布 443；本 Ticket 不自动申请证书或执行生产部署。API 仅信任内网 Nginx 的一跳代理地址；Nginx 会覆盖外来转发头，避免所有玩家共用同一限流 IP。
 
+### 国内服务器与共存部署
+
+- 国内服务器常连不上 Docker Hub。可先从 AWS 公共镜像拉取同名官方镜像并打本地标签，再构建：
+
+```sh
+for img in node:22-alpine nginx:stable-alpine postgres:16-alpine redis:7-alpine; do
+  docker pull public.ecr.aws/docker/library/$img && docker tag public.ecr.aws/docker/library/$img $img
+done
+```
+
+- 同机已有其他服务占用 80/443 时，把 `.env` 的 `WEB_PORT` 改为空闲端口（如 8080），并在云厂商防火墙放行该端口。
+- 4G 无 swap 的机器首次构建前可临时加 2G swap（`fallocate` + `swapon`），构建完成后 `swapoff` 并删除，避免构建抢内存影响同机其他服务。
+
 ### 本机备份与恢复
 
 ```sh
