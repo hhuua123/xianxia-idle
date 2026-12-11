@@ -10,7 +10,7 @@ it('archives an active account’s old Qi intent before sending an empty sync, i
   const newer = migrateQiEconomyV1(old,3000);
   const actions: ClientAction[] = [{kind:'upgradeArray'}];
   const session: Session = {
-    token:'ephemeral-credential', user:{id:'qi-owner',username:'qi-user'}, version:2, state:old,
+    token:'ephemeral-credential', user:{id:'qi-owner',username:'qi-user'},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'}, version:2, state:old,
     pendingActions:actions, needsUpdate:true, clientNumericVersion:3, clientCultivationRulesVersion:2,
     clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
   };

@@ -27,6 +27,8 @@ import {
   SYNC_INTERVAL_MS,
   SYNC_RETRY_MAX_MS,
   type ClientAction,
+  type PlayerProfile,
+  isPlayerGender,
   type EquipmentSaleReceipt,
   type ArtifactFeedReceipt,
   type PlayerState,
@@ -36,7 +38,9 @@ export interface Session {
   /** Bind durable credentials and queued actions to their original backend. */
   apiBaseUrl?: string;
   token: string;
-  user: { id: string; username: string };
+  user: { id: string; username: string; playerNo?: number };
+  /** 角色资料；为 null 表示尚未创建角色，此时不发起同步。 */
+  profile?: PlayerProfile | null;
   version: number;
   pendingActions: ClientAction[];
   /** Distinguishes independently edited queues, even when their actions are equal. */
@@ -63,12 +67,28 @@ export interface Session {
 interface Ports {
   getPlayer: () => PlayerState;
   apply: (state: PlayerState, response?: SyncResponse) => void;
-  local?: () => void;
+  /** 账号切换或退出登录时清空内存中的角色。 */
+  reset?: () => void;
 }
+/** 认证接口的业务错误，带服务端状态码与错误码，便于界面区分处理。 */
+export class AuthError extends Error {
+  constructor(message: string, readonly status: number, readonly code?: string) {
+    super(message);
+  }
+}
+const validProfile = (value: unknown): value is PlayerProfile => {
+  if (!value || typeof value !== 'object') return false;
+  const p = value as Record<string, unknown>;
+  return Number.isSafeInteger(p.playerNo) && typeof p.displayName === 'string' &&
+    isPlayerGender(p.gender) && typeof p.avatarId === 'string';
+};
 export interface SyncView {
   online: boolean;
   busy: boolean;
   username: string;
+  /** 注册时分配的编号，创角前即可预览「道号#编号」。 */
+  playerNo: number | null;
+  profile: PlayerProfile | null;
   message: string;
   pending: number;
   caveAssignmentsPending: boolean;
@@ -168,7 +188,9 @@ export class SyncClient {
     online: false,
     busy: false,
     username: '',
-    message: '本地单机',
+    playerNo: null,
+    profile: null,
+    message: '未登录',
     pending: 0,
     caveAssignmentsPending: false,
     equipmentSalePending: null,
@@ -238,7 +260,7 @@ export class SyncClient {
       busy: false,
       message: '服务器已切换，请重新登录',
     });
-    if (wasOnline) this.ports?.local?.();
+    if (wasOnline) this.ports?.reset?.();
   }
   getPendingRequestId = () => this.session?.qiRequestId;
   subscribe = (f: () => void) => {
@@ -261,6 +283,8 @@ export class SyncClient {
       ...this.view,
       online: !!this.session,
       username: this.session?.user.username ?? '',
+      profile: this.session?.profile ?? null,
+      playerNo: this.session?.profile?.playerNo ?? this.session?.user.playerNo ?? null,
       pending: this.session?.pendingActions.length ?? 0,
       caveAssignmentsPending:
         this.session?.pendingActions.some((action) => action.kind === 'assign') ?? false,
@@ -461,6 +485,7 @@ export class SyncClient {
         (s.clientCultivationRulesVersion !== undefined && !Number.isSafeInteger(s.clientCultivationRulesVersion)) ||
         (s.clientQiEconomyRulesVersion !== undefined && !Number.isSafeInteger(s.clientQiEconomyRulesVersion)) ||
         (s.clientSkillSystemVersion !== undefined && typeof s.clientSkillSystemVersion !== 'string') ||
+        (s.profile !== undefined && s.profile !== null && !validProfile(s.profile)) ||
         (!this.hasLegacyRules(s) && !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success))
       )
         throw new Error('bad session');
@@ -479,13 +504,32 @@ export class SyncClient {
         message: s.needsUpdate ? UPDATE_MESSAGE : s.needsReauth ? '登录已失效，队列已保留，请重新登录'
           : '正在恢复云端存档',
       });
-      void this.autoSync('restore');
+      if (s.profile) void this.autoSync('restore');
+      else if (!s.needsReauth) void this.refreshProfile();
     } catch {
       this.session = null;
       this.notify({ message: '在线会话无法恢复，原队列已保留，请检查浏览器存储后刷新' });
     }
   }
-  async authenticate(mode: 'login' | 'register', username: string, password: string) {
+  private versionFields() {
+    return {
+      clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
+      clientQiV2: this.qiV2Capability ? 2 : undefined,
+      clientQiEconomyRulesVersion: this.qiCapability ? QI_ECONOMY_RULES_VERSION : undefined,
+    };
+  }
+  /**
+   * 登录：账号不存在且 createIfMissing 时返回 'not_found'，不建号，交由界面二次确认后再 register。
+   * 其他失败抛出 AuthError。
+   */
+  login(username: string, password: string, createIfMissing = false) {
+    return this.establish('login', { username, password, createIfMissing });
+  }
+  /** 注册新账号：必须带设备号，服务端校验设备与 IP 上限。 */
+  async register(username: string, password: string, deviceId: string) {
+    await this.establish('register', { username, password, deviceId });
+  }
+  private async establish(mode: 'login' | 'register', fields: Record<string, unknown>): Promise<'ok' | 'not_found'> {
     if (this.flight) throw new Error('同步进行中，请稍候');
     if (this.authenticating) throw new Error('账号认证中，请稍候');
     // 认证与同步共用互斥边界，覆盖响应头到响应体解析及新会话首同步。
@@ -504,12 +548,14 @@ export class SyncClient {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(20000),
-        body: JSON.stringify({ username, password, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
-          clientQiV2:this.qiV2Capability ? 2 : undefined,
-          clientQiEconomyRulesVersion: this.qiCapability ? QI_ECONOMY_RULES_VERSION : undefined }),
+        body: JSON.stringify({ ...fields, ...this.versionFields() }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message ?? '登录失败');
+      const data = await response.json().catch(() => ({}));
+      if (mode === 'login' && response.status === 404 && data.code === 'ACCOUNT_NOT_FOUND') return 'not_found';
+      if (!response.ok) {
+        const message = response.status === 429 && !data.code ? '操作过于频繁，请稍后再试' : data.message ?? '登录失败';
+        throw new AuthError(message, response.status, data.code);
+      }
       if (data.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || data.skillSystemVersion !== SKILL_SYSTEM_VERSION ||
           (this.qiCapability && data.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION) ||
           (this.qiV2Capability && data.qiV2Capability !== 2)) {
@@ -520,16 +566,16 @@ export class SyncClient {
       if (previous?.pendingActions.length && previous.user.id !== data.user.id)
         throw new Error('当前账号仍有待同步操作，请先保存再切换账号');
       const sameAccount = previous?.user.id === data.user.id ? previous : null;
+      if (!sameAccount) this.ports?.reset?.();
       this.generation++;
       this.session = {
         apiBaseUrl: this.apiBaseUrl,
         token: data.token,
         user: data.user,
-        version:
-          previous && previous.user.id === data.user.id ? previous.version : data.version,
-        pendingActions:
-          previous && previous.user.id === data.user.id ? previous.pendingActions : [],
-        state: previous && previous.user.id === data.user.id ? previous.state : null,
+        profile: validProfile(data.profile) ? data.profile : null,
+        version: sameAccount ? sameAccount.version : data.version,
+        pendingActions: sameAccount ? sameAccount.pendingActions : [],
+        state: sameAccount ? sameAccount.state : null,
         pendingQueueId: sameAccount?.pendingQueueId,
         lastOrdinaryCommit: sameAccount?.lastOrdinaryCommit,
         qiRequestId: sameAccount?.qiRequestId,
@@ -555,21 +601,97 @@ export class SyncClient {
       }
       this.retryFailures = 0;
       this.nextAutoSyncAt = this.monotonic();
-      this.notify({ authenticated: false, needsReauth: false, qiActionNotice: '', message: this.session.needsUpdate ? UPDATE_MESSAGE : '正在读取云端存档' });
       this.serverEpoch = 0;
       this.receivedMono = 0;
+      if (!this.session.profile) {
+        this.notify({ authenticated: false, needsReauth: false, qiActionNotice: '', message: '请先定道号、入仙途' });
+        return 'ok';
+      }
+      this.notify({ authenticated: false, needsReauth: false, qiActionNotice: '', message: '正在读取云端存档' });
       await this.syncSession();
+      return 'ok';
     } finally {
       this.authenticating = false;
       this.notify({ busy: false });
+    }
+  }
+  /** 一次性创建角色；成功后立即拉取创角时刻的初始存档。 */
+  async createProfile(input: { displayName: string; gender: string; avatarId: string }) {
+    const session = this.session;
+    if (!session) throw new Error('请先登录云籍');
+    if (session.profile) throw new Error('已创建过角色');
+    if (this.authenticating || this.flight) throw new Error('正在连接云籍，请稍候');
+    this.authenticating = true;
+    this.notify({ busy: true });
+    try {
+      const response = await this.fetcher(`${this.apiBaseUrl}/api/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ ...input, ...this.versionFields() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (session !== this.session) throw new Error('账号已切换');
+      if (response.status === 409 && data.code === 'PROFILE_EXISTS') {
+        // 另一台设备已经创角：以服务端为准刷新资料。
+        this.authenticating = false;
+        await this.refreshProfile();
+        return;
+      }
+      if (response.status === 401 || response.status === 403) {
+        session.needsReauth = true;
+        this.persist();
+        this.notify({ needsReauth: true, message: '登录已失效，请重新登录' });
+        throw new AuthError('登录已失效，请重新登录', response.status);
+      }
+      if (!response.ok || !validProfile(data.profile))
+        throw new AuthError(data.message ?? '创建角色失败，请稍后重试', response.status, data.code);
+      session.profile = data.profile;
+      session.version = data.version;
+      session.state = null;
+      session.pendingActions = [];
+      this.generation++;
+      this.persist();
+      this.nextAutoSyncAt = this.monotonic();
+      this.notify({ message: '正在读取云端存档' });
+    } finally {
+      this.authenticating = false;
+      this.notify({ busy: false });
+    }
+    await this.syncSession();
+  }
+  /** 从服务端刷新角色资料（恢复会话、或别处已创角时）。 */
+  async refreshProfile() {
+    const session = this.session;
+    if (!session || this.authenticating) return;
+    try {
+      const response = await this.fetcher(`${this.apiBaseUrl}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${session.token}` },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (session !== this.session) return;
+      if (response.status === 401 || response.status === 403) {
+        session.needsReauth = true;
+        this.persist();
+        this.notify({ authenticated: false, needsReauth: true, message: '登录已失效，请重新登录' });
+        return;
+      }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error();
+      session.profile = validProfile(data.profile) ? data.profile : null;
+      this.persist();
+      this.notify({ message: session.profile ? '正在读取云端存档' : '请先定道号、入仙途' });
+      if (session.profile) await this.syncSession();
+    } catch {
+      if (session === this.session) this.notify({ message: '暂时无法连接云端，请检查网络后重试' });
     }
   }
 
   logout() {
     if (this.authenticating) throw new Error('账号认证中，请稍候');
     if (this.flight) throw new Error('同步进行中，请稍候');
-    if (this.session?.pendingActions.length) throw new Error('仍有待同步操作，请先手动保存');
-    // Remove durable credentials before switching modes; on failure keep the cloud state isolated.
+    if (this.session?.pendingActions.length) throw new Error('仍有待同步操作，请先同步后再退出');
+    // 先移除持久凭证，再清空内存中的角色。
     this.storage.removeItem(SESSION_KEY);
     this.generation++;
     this.session = null;
@@ -579,11 +701,11 @@ export class SyncClient {
     this.notify({
       authenticated: false,
       needsReauth: false,
-      message: '本地单机',
+      message: '已退出登录',
       qiActionNotice: '',
       busy: false,
     });
-    this.ports?.local?.();
+    this.ports?.reset?.();
   }
   queue(raw: unknown): { ok: boolean; message: string; pending?: boolean } | undefined {
     return this.queueBatch([raw]);
@@ -723,7 +845,7 @@ export class SyncClient {
   };
   private syncSession(allowFollowup = true, review = false): Promise<void> {
     if (this.flight) return this.flight;
-    if (!this.session || this.session.needsUpdate) return Promise.resolve();
+    if (!this.session || this.session.needsUpdate || !this.session.profile) return Promise.resolve();
     const epoch = this.generation,
       session = this.session,
       apiBaseUrl = this.apiBaseUrl;
@@ -910,6 +1032,13 @@ export class SyncClient {
             needsReauth: true,
             message: '登录已失效，队列已保留，请重新登录',
           });
+          return;
+        }
+        if (r.status === 428) {
+          // 服务端认为尚未创角（例如资料被清空）：回到创角页，队列保留。
+          session.profile = null;
+          try { this.persist(); } catch { /* 内存状态已足够拦截后续同步 */ }
+          this.notify({ authenticated: false, message: '请先定道号、入仙途' });
           return;
         }
         if (r.status === 423 || r.status === 429 || r.status >= 500) {
@@ -1212,7 +1341,7 @@ export class SyncClient {
   }
   /** 心跳遵守期限；正常前台恢复可即时拉取，故障期间仍须遵守退避。 */
   autoSync(trigger: 'heartbeat' | 'foreground' | 'restore' = 'heartbeat'): Promise<void> {
-    if (this.authenticating || !this.session || (this.session.needsReauth || this.session.needsUpdate))
+    if (this.authenticating || !this.session || !this.session.profile || (this.session.needsReauth || this.session.needsUpdate))
       return Promise.resolve();
     if (
       this.monotonic() < this.nextAutoSyncAt &&

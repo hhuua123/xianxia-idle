@@ -75,7 +75,7 @@ function connection(){
   const fetcher:typeof fetch=async(url,options)=>{
     if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     const body=JSON.parse(options!.body as string);
-    if(String(url).includes('/auth/')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,version,token:'fixture',user:{id:body.username,username:body.username}});
+    if(String(url).includes('/auth/')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,version,token:'fixture',user:{id:body.username,username:body.username},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'}});
     requests.push(body);
     if(mode==='timeout') throw new DOMException('aborted','TimeoutError');
     if(typeof mode==='number' && [401,403,423,429,503].includes(mode)) return Response.json({}, {status:mode});
@@ -95,13 +95,13 @@ function connection(){
     return Response.json({state:authority,version,skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow:1000000,actionResults} satisfies SyncResponse,{status});
   };
   const client=new SyncClient(storage,fetcher);
-  client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},local:()=>{player=createInitialPlayerState();}});
+  client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},reset:()=>{player=createInitialPlayerState();}});
   return {client,requests,storage,setMode:(v:typeof mode)=>{mode=v;},authority:()=>authority};
 }
 describe('按发送位置确认灵根操作',()=>{
   it.each([200,'mismatch'] as const)('普通动作位于 index 1，快速回包及重复提交（%s）',async(mode)=>{
     const f=connection();
-    await f.client.authenticate('login','hero','test-pass');
+    await f.client.login('hero','test-pass');
     expect(requiresImmediateSync(grow)).toBe(false);
     expect(requiresImmediateSync({kind:'upgradeArray'})).toBe(false);
     expect(requiresImmediateSync({kind:'testRoots'})).toBe(true);
@@ -117,13 +117,13 @@ describe('按发送位置确认灵根操作',()=>{
     const receipt=f.client.takeSpiritOutcome();
     expect(receipt?.kind).toBe(mode===200?'upgradeRoot':'unconfirmed');
     expect(f.client.takeSpiritOutcome()).toBeNull();
-    await f.client.authenticate('login','other','test-pass');
+    await f.client.login('other','test-pass');
     expect(f.client.getSnapshot().spiritOutcome).toBeNull();
   });
 
   it('阵法回执匹配等级、成本、产能和容量，保持原余额',async()=>{
     const f=connection();
-    await f.client.authenticate('login','hero','test-pass');
+    await f.client.login('hero','test-pass');
     expect(f.client.submitSpiritAction({kind:'upgradeArray'})?.ok).toBe(true);
     expect(f.client.getSnapshot().spiritOutcome).toBeNull();
     await f.client.syncNow();
@@ -134,7 +134,7 @@ describe('按发送位置确认灵根操作',()=>{
   });
   it.each([503,423,429,401,403,'timeout','lost',422] as const)('失败 %s 保留或恢复原队列，不重复扣减',async(mode)=>{
     const f=connection();
-    await f.client.authenticate('login','hero','test-pass');
+    await f.client.login('hero','test-pass');
     f.setMode(mode);
     expect(f.client.submitSpiritAction(grow)?.ok).toBe(true);
     await f.client.syncNow();
@@ -146,7 +146,7 @@ describe('按发送位置确认灵根操作',()=>{
       expect(stored.version).toBe(original.baseVersion);
       expect(f.client.getSnapshot().spiritOutcome).toBeNull();
       f.setMode(200);
-      if(mode===401||mode===403) await f.client.authenticate('login','hero','test-pass');
+      if(mode===401||mode===403) await f.client.login('hero','test-pass');
       else await f.client.syncNow();
       expect(f.requests.at(-1)).toEqual(original);
     }

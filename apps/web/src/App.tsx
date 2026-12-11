@@ -5,15 +5,21 @@ import {useForgingJourney} from './stores/forgingJourney';
 import { AlchemyWorkshop } from './components/growth/AlchemyWorkshop';
 import {useAlchemyJourney} from './stores/alchemyJourney';
 import { BreakthroughCelebrationOverlay } from './components/game/BreakthroughCelebrationOverlay';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { startOnlineSync } from './services/onlineBridge';
 import { syncClient } from './services/syncClient';
 import { useGameStore } from './stores/gameStore';
-import { startLocalClock } from './stores/localClock';
+import { startGameClock } from './stores/gameClock';
+import { startAccountMemorySync } from './services/accountSession';
+import { AccountGate } from './components/account/AccountGate';
 import { startLobbyJournal } from './stores/lobbyJournal';
 import { configureFloatingScope, FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
-import { OfflineReport, DevDebugger } from './components/LocalLoop';
+import { OfflineReport } from './components/GameEvents';
 import { SystemBar, Lobby, LOBBY_ENTRIES } from './components/Lobby';
 import { CavePage } from './pages/CavePage';
 import { RootsPage } from './pages/RootsPage';
@@ -26,7 +32,6 @@ import { MarketPage } from './pages/MarketPage';
 import { PetYardPage } from './pages/PetYardPage';
 import { BestiaryPage } from './pages/BestiaryPage';
 import { SystemPage } from './pages/SystemPage';
-import { LocalSaveNotice } from './components/LocalSaveNotice';
 function CurrentPage() {
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
@@ -55,20 +60,11 @@ export default function App() {
     syncClient.subscribe,
     syncClient.getSnapshot,
   );
-  const online = sync.online;
-  const localSaveProblem = useGameStore((s) => s.localSaveProblem);
-  const problem = online ? null : localSaveProblem;
   const dark = useGameStore((s) => s.isDark),
-    message = useGameStore((s) => s.storageMessage),
     tab = useGameStore((s) => s.activeTab),
     setTab = useGameStore((s) => s.setActiveTab);
   const back = useRef<HTMLButtonElement>(null);
   const characterTitle = useRef<HTMLHeadingElement>(null);
-  const [localRecovery, setLocalRecovery] = useState('');
-  useEffect(() => {
-    if (problem) setLocalRecovery('');
-    else if (localRecovery) (characterTitle.current ?? back.current)?.focus();
-  }, [problem, localRecovery]);
   const inventoryOpen = tab === 'bag';
   const journey = useGameStore((s) => s.gearJourney);
   const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
@@ -100,7 +96,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
-  useEffect(() => startLocalClock(useGameStore.getState), []);
+  useEffect(() => startGameClock(() => useGameStore.getState().advanceClock()), []);
+  useEffect(() => startAccountMemorySync(), []);
   useEffect(() => startLobbyJournal(useGameStore), []);
   useEffect(() => startOnlineSync(), []);
   useEffect(() => {
@@ -115,12 +112,11 @@ export default function App() {
   }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray, canReturnToGongfa, returnToGongfa, canReturnAlchemy, alchemyJourney.open, forgingOpen, forbiddenOpen]);
   useMeditationFeedback();
   return (
-    <div className="lobby-shell" data-save-notice={!!(message || problem) || undefined}>
+    <AccountGate>
+    <div className="lobby-shell">
       <div className="lobby-background" aria-hidden="true" />
       {/* 大厅自带天时 HUD；只有纳戒、道友这类通用子页沿用系统栏。 */}
       <SystemBar hidden={tab !== 'bag' && tab !== 'friends'} lobbyActive={tab === 'cultivate'} />
-      <p className="sr-only" role="status" aria-atomic="true" aria-label="本地角色恢复结果">{localRecovery}</p>
-      {(message || problem) && <LocalSaveNotice message={message} problem={problem} onRecovery={setLocalRecovery} />}
       {tab === 'cultivate' ? (
         <Lobby key={`lobby-${saveEpoch}`} characterTitleRef={characterTitle} />
       ) : (
@@ -165,9 +161,9 @@ export default function App() {
       )}
       {canReturnAlchemy&&<div className="alchemy-return"><GameBackButton label="返回丹堂 · 继续配药" onClick={returnAlchemy}/></div>}
       <OfflineReport />
-      {import.meta.env.DEV && !online && tab !== 'skills' && tab !== 'inventory' && tab !== 'roots' && tab !== 'bestiary' && tab !== 'system' && !inventoryOpen && !alchemyJourney.open && !forgingOpen && !forbiddenOpen && <DevDebugger />}
       <FloatingTextLayer key={`floating-${sync.generation}-${saveEpoch}`} scope={`${sync.generation}:${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay key={`breakthrough-${saveEpoch}`} />
     </div>
+    </AccountGate>
   );
 }

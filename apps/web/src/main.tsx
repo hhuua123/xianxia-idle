@@ -2,6 +2,10 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { clearLegacyLocalSaves } from './services/legacyCleanup';
+
+// 纯云端版本：首次启动清掉旧的本地单机存档。
+clearLegacyLocalSaves();
 
 // Art rehearsal remains explicit; normal entry opens the genuine game.
 // The game itself is imported eagerly: a lazy root waits on React's timer-throttled

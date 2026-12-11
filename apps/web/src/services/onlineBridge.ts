@@ -8,11 +8,12 @@ import {
   SYNC_HEARTBEAT_POLL_MS,
   TIME,
 } from '@xianxia/shared';
-import { useGameStore } from '../stores/gameStore';
+import { resetGameSession, useGameStore } from '../stores/gameStore';
 import { syncClient, type SyncClient } from './syncClient';
 export function startOnlineSync(client: SyncClient = syncClient) {
   client.attach({
     getPlayer: () => useGameStore.getState().player,
+    reset: resetGameSession,
     apply: (player, response) => {
       const before = useGameStore.getState().player;
       useGameStore.setState({

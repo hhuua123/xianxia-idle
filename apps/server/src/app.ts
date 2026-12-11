@@ -124,7 +124,7 @@ export async function buildApp(options: {
     attributeRulesVersion: ATTRIBUTE_RULES_VERSION,
     skillSystemVersion: SKILL_SYSTEM_VERSION,
     token: app.jwt.sign({ sub: user.id, iss: 'xianxia-idle' }),
-    user: { id: user.id, username: user.username },
+    user: { id: user.id, username: user.username, playerNo: user.playerNo },
     profile: profileOf(user),
     version: (await options.storage.getSave(user.id)).version,
   });
@@ -197,7 +197,7 @@ export async function buildApp(options: {
   app.get('/api/auth/me', { preHandler: authenticate }, async (req) => {
     const u = await options.storage.getUser((req.user as { sub: string }).sub);
     return { attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION,
-      user: { id: u!.id, username: u!.username }, profile: profileOf(u!) };
+      user: { id: u!.id, username: u!.username, playerNo: u!.playerNo }, profile: profileOf(u!) };
   });
   app.post('/api/profile', { preHandler: authenticate, ...authLimit }, async (req, reply) => {
     const refusal = await versionRefusal(req.body, false);

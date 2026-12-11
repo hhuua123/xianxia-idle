@@ -1,79 +1,29 @@
-import {executeDailyRealm, type DailyRealmCommand} from '@xianxia/shared';
-import { executeSumeru, type SumeruCommand } from '@xianxia/shared';
-import { executeSystem, type SystemCommand } from '@xianxia/shared';
-import { systemReasonText } from '../lib/systemPresentation';
-import { autoRunSecretRealm } from '@xianxia/shared';
-import {challengeXuanlu,sweepXuanlu} from '@xianxia/shared';
-import {XUANLU_ACTION_MESSAGES} from '../utils/xuanluFeedback';
-import { sweepWendingTower } from '@xianxia/shared';
-import { buyProgressionSupply } from '@xianxia/shared';
-import { executeForging } from '@xianxia/shared';
-import { doDailySectRetreat, buyWorkshopTool } from '@xianxia/shared';
-import { enableManualTribulation } from '@xianxia/shared';
-import { executePetAction, migratePetsV3, queryPetOffer, type PetAction, type PetCommand } from '@xianxia/shared';
+import {
+  queryPetOffer,
+  type DailyRealmCommand,
+  type SumeruCommand,
+  type SystemCommand,
+  type PetAction,
+  type PetCommand,
+} from '@xianxia/shared';
+import { XUANLU_ACTION_MESSAGES } from '../utils/xuanluFeedback';
 import type { PetReceipt } from '../services/petActions';
-import { formatEncounterReceipt } from '../lib/encounterPresentation';
-import { formatGameNumber } from '../utils/formatNumber';
 import {
   planCaveAssignments,
   sameAssignments,
   type CaveAssignments,
 } from '../lib/caveDispatch';
-import {
-  announceBreakthrough,
-  announceTribulationFailure,
-} from '../services/breakthroughPresentation';
-import { equipTitle } from '@xianxia/shared';
 import { syncClient } from '../services/syncClient';
 import {
-  getWorldCycleStatus,
-  CYCLE_CONFIG,
-  TRIAL_CONFIG,
-  challengeSectForbidden,
-  challengeWendingTower,
-  claimWendingDailyReward,
-  challengeSwordArena,
-  enterSectTournament,
   type TournamentScope,
   type TournamentTrack,
-  prepareDajinPortal,
-  buyTianchuanFairItem,
   type TrialDetail,
   type ClientAction,
   type CommerceBattleDetail,
-  bribeGatekeeper,
-  buyCommerceItem,
-  challengeCommerceGolem,
-  getCommerceGolem,
-} from '@xianxia/shared';
-import {
-  getItemConfig,
-  getSpiritArrayLevel,
-  CRAFTING_CONFIG,
-  executeAlchemy,
-  enhanceEquipment,
-  feedNatalArtifact,
-  refineMaterialTier,
-  setActiveCompanions,
-  feedPillToCompanion,
-  useCraftedPill,
-  SECTS,
 } from '@xianxia/shared';
 import {
   getMapDayKey,
   applyDailyStaminaReset,
-  exploreSecretRealm,
-  MAP_CONFIG,
-  retreatExpedition,
-  travelToNode,
-  resolveSecretEncounter,
-  claimMilestoneChest,
-  sweepSecretRealm,
-  moveMudRoom,
-  buyCityItem,
-  claimWandererGift,
-  buyWandererTrade,
-  appeaseCitySect,
   type ExploreDetail,
 } from '@xianxia/shared';
 /**
@@ -87,104 +37,28 @@ import {
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import {
-  learnSkillFromManual,
-  upgradeSkill,
-  equipOriginSkill,
-  setActiveSkillOrder,
-  togglePassiveSkill,
-  equipGear,
-  unequipGear,
   type EquipmentSlot,
 } from '@xianxia/shared';
 import { SECT_RULE_LABELS } from '../lib/sectPresentation';
-import {
-  allowSaveReset,
-  clearSectDeskSelections,
-  getLocalSaveResetId,
-  LOCAL_SAVE_FAILED,
-  LOCAL_SAVE_KEY,
-  LOCAL_SAVE_READ_FAILED,
-  LOCAL_SAVE_REPLACED,
-  type LoadedLocalSave,
-  type LocalSaveIdentity,
-  type LocalSaveProblem,
-  LOCAL_SAVE_STALE,
-  LOCAL_SAVE_UNREADABLE,
-  readLocalSave,
-  readSaveRecovery,
-  replaceLocalSave,
-  restartLocalSave,
-  sameSaveIdentity,
-  writeLocalSave,
-} from './localSave';
-import { canWriteLocalSave, localWriterMessage, usesIndexedLocalSave } from './localWriter';
-import { withIndexedLocalSave } from './indexedLocalSave';
+import { clearSectDeskSelections } from './sessionPrefs';
 import {
   advanceSectDay,
-  joinSect,
-  promoteSectRank,
-  claimSectSalary,
-  completeSectBounty,
-  doDailyPreach,
-  buySectShopItem,
-  startSectDuty,
-  cancelDutyChange,
-  scheduleDutyChange,
-  redeemSectManual,
   type SectDutyId,
   type SectDutyChange,
-  betraySect,
-  appeaseSectHostility,
-  addItem,
-  removeItem,
-  toggleItemLock,
-  batchSellByQuality,
   sellEquipmentInstances,
-  sellGongfaBook, evolveGongfa,
-  getInventoryPillCounts,
-  countUnlockedItem,
-  clonePlayerState,
-  realmMeets,
-  getRealmConfig,
-  SECT_CONFIG,
-  unitsToMicros,
   type SectId,
   type AppeasementMethod,
   type ItemQuality,
-  type GameActionResult,
   applyTimeTick,
   accumulateWholeSeconds,
   applyCultivationTime,
-  migrateCultivationV3,
-  migrateCultivationRulesV2,
-  getCultivationTutorial,
-  settleCultivationRulesCutover, settleQiEconomyCutover, migrateQiEconomyV1, settleQiV2Cutover, migrateQiEconomyV2,
-  replayAction,
-  creditResourceMicro, withdrawQiEconomy, type QiEscrowResource, withQiActionQuote,
-  settleCultivationCutover,
-  assignServants,
-  autoBalanceFood,
-  applyCavePreset,
+  type QiEscrowResource,
+  withQiActionQuote,
   refineRawOre,
   resourceUnits,
-  resolveEncounterChoice,
-  dismissEncounter,
-  upgradeCaveFacility,
-  useLongevityPill,
-  POJING,
   LONGEVITY_PILLS,
-  CULTIVATION_MICROS_PER_POINT,
-  isValidRngKeyPart,
-  RNG_KEY_PART_MAX,
   type CaveFacilityId,
-  attemptMidStageBreakthrough,
-  attemptRealmBreakthrough,
   createInitialPlayerState,
-  keyedUniform,
-  SPIRIT_ELEMENTS,
-  testSpiritRoots,
-  upgradeSpiritArray,
-  upgradeSpiritRoot,
   type ElementId,
   type TestSpiritRootsResult,
   type UpgradeSpiritRootResult,
@@ -192,34 +66,6 @@ import {
   type PlayerState,
   type TickSummary,
 } from '@xianxia/shared';
-
-// A standalone install activates only for an explicitly configured build. Cloud
-// projection always follows the last server-confirmed state, never this instant.
-const localCutoverMs = Date.parse(import.meta.env.VITE_CULTIVATION_BALANCE_EFFECTIVE_AT ?? '');
-const localQiV2At = Date.parse(import.meta.env.VITE_QI_ECONOMY_V2_EFFECTIVE_AT ?? '');
-const localQiAt = Date.parse(import.meta.env.VITE_QI_ECONOMY_EFFECTIVE_AT ?? '');
-const localQiReady = (now: number, rulesAt: number) => Number.isSafeInteger(localQiAt) && localQiAt >= rulesAt && now >= localQiAt;
-const localRulesAt = Date.parse(import.meta.env.VITE_CULTIVATION_RULES_EFFECTIVE_AT ?? '');
-const localRulesReady = (now: number, numericAt: number) =>
-  Number.isSafeInteger(localRulesAt) && localRulesAt >= numericAt && now >= localRulesAt;
-const localCutoverReady = (now: number) =>
-  Number.isSafeInteger(localCutoverMs) && localCutoverMs >= 0 && now >= localCutoverMs;
-function createLocalPlayerBeforeTribulation(now: number) {
-  const player = createInitialPlayerState();
-  if (!Number.isFinite(localCutoverMs) && !Number.isFinite(localRulesAt) && !Number.isFinite(localQiAt) &&
-      (!Number.isFinite(localQiV2At) || now >= localQiV2At)) {
-    return migrateQiEconomyV2(migrateCultivationRulesV2(migrateCultivationV3(player,now),now),now,true);
-  }
-  if (!localCutoverReady(now)) return player;
-  const modern = migrateCultivationV3(player, localCutoverMs);
-  if (!localRulesReady(now, localCutoverMs)) return modern;
-  const playerV2 = migrateCultivationRulesV2(modern, localRulesAt);
-  const initial = localQiReady(now,localRulesAt) ? migrateQiEconomyV1(playerV2,localQiAt) : playerV2;
-  return Number.isSafeInteger(localQiV2At) && now >= localQiV2At && localQiV2At >= (initial.qiEconomy?.migration.effectiveAt ?? localRulesAt)
-    ? migrateQiEconomyV2(initial,localQiV2At,true) : initial;
-}
-
-function createLocalPlayer(now: number) { return enableManualTribulation(createLocalPlayerBeforeTribulation(now)); }
 
 const initialPlayerView = {
   activeTab: 'cultivate',
@@ -233,15 +79,9 @@ const initialPlayerView = {
   offlineSummary: null,
 } as const;
 
-/** 本地占位密钥（Phase 4 由服务端私有密钥替代） */
-const DEV_KEY_LOW = 0x1a2b3c4d;
-const DEV_KEY_HIGH = 0x5e6f7081;
+/** 未登录或会话失效时，所有操作都不在本机结算。 */
+const SIGNED_OUT = { ok: false, message: '请先登录云籍' } as const;
 
-/** 灵根元素 ID → 中文名（展示文案用，不裸拼 ID） */
-const ELEMENT_NAMES: Record<ElementId, string> = SPIRIT_ELEMENTS.reduce(
-  (map, element) => ({ ...map, [element.id]: element.name }),
-  {} as Record<ElementId, string>,
-);
 
 export type TabId =
   | 'cultivate'
@@ -281,12 +121,6 @@ export type SectCommand =
   | { type: 'betray' }
   | { type: 'appease'; sectId: SectId; method: AppeasementMethod }
   | { type: 'tournament'; scope: TournamentScope; track: TournamentTrack };
-type LocalResult<T> = T | Promise<T>;
-type LocalChange = Partial<Pick<GameStore, 'player' | 'pills' | 'devNonce' | 'lastSummary' | 'offlineSummary'>>;
-let localSession = new AbortController();
-let localRead: Promise<void> | undefined;
-let pendingLocalWrite: Promise<unknown> | undefined;
-
 export interface ActionFeedback {
   ok: boolean;
   pending?: boolean;
@@ -294,27 +128,8 @@ export interface ActionFeedback {
   completion?: Promise<this>;
 }
 
-interface RecoveryFeedback extends ActionFeedback {
-  invalidated?: boolean;
-}
-
 export function settledLocalAction<T extends ActionFeedback>(feedback: T): T | Promise<T> {
   return feedback.completion ?? feedback;
-}
-
-function commitFeedback<T extends ActionFeedback>(result: LocalResult<string | null>, success: () => T): T | ActionFeedback {
-  const finish = (error: string | null) => error ? { ok: false, message: error } : success();
-  return result instanceof Promise
-    ? { ok: false, pending: true, message: '正在保存本地操作', completion: result.then(finish) }
-    : finish(result);
-}
-
-function loadLocal(now: number): LocalResult<LoadedLocalSave> {
-  const captureQiSource = Number.isSafeInteger(localQiAt) && now >= localQiAt;
-  if (!usesIndexedLocalSave()) return readLocalSave(localCutoverReady(now), localStorage, canWriteLocalSave(), captureQiSource);
-  return withIndexedLocalSave('readonly', localSession.signal,
-    (slots) => readLocalSave(localCutoverReady(now), slots, false, captureQiSource))
-    .catch(() => ({ error: LOCAL_SAVE_READ_FAILED }));
 }
 
 const ACTION_MESSAGES: Record<string, string> = {
@@ -437,70 +252,6 @@ const ACTION_MESSAGES: Record<string, string> = {
   nothing_to_sell: '没有符合条件的可售物品',
   resource_overflow: '资源达到安全上限，操作未执行',
 };
-function consumePill(player: PlayerState, id: string): PlayerState {
-  const entry = player.inventory.find((i) => i.itemId === id && !i.locked);
-  return entry ? removeItem(player, entry.instanceId, 1).nextState : player;
-}
-function debugSectPlayer(initial: PlayerState) {
-  let player = clonePlayerState(initial);
-  if (player.qiV2 && !player.qiV2.rootTested)
-    player = testSpiritRoots(player,DEV_KEY_LOW,DEV_KEY_HIGH).nextState;
-  else if (!player.qiV2 && !player.spiritRoots.fateRemark)
-    player.spiritRoots = testSpiritRoots(createInitialPlayerState(),DEV_KEY_LOW,DEV_KEY_HIGH).nextState.spiritRoots;
-  if (!realmMeets(player, 'qi')) {
-    player.realm = {
-      realmId: 'qi',
-      periodIndex: 0,
-      layer: 1,
-      cultivationMicro: player.numericVersion === 3 ? player.realm.cultivationMicro : 0,
-    };
-    player.lifespan.base = getRealmConfig('qi').baseLifespan;
-  }
-  const balance =
-    player.resources.spiritStone + unitsToMicros(SECT_CONFIG.debug.spiritStones);
-  if (Number.isSafeInteger(balance)) player.resources.spiritStone = balance;
-  return player;
-}
-
-function debugGrowthPlayer(initial: PlayerState) {
-  let p = debugSectPlayer(initial);
-  if (!realmMeets(p, 'foundation')) {
-    p.realm = {
-      realmId: 'foundation',
-      periodIndex: 0,
-      layer: 1,
-      cultivationMicro: p.numericVersion === 3 ? p.realm.cultivationMicro : 0,
-    };
-    p.lifespan.base = getRealmConfig('foundation').baseLifespan;
-  }
-  p.natalArtifact.unlocked = true;
-  if (!p.sect.currentSectId) {
-    const sect = SECTS.find((s) => p.sect.sectRelations[s.id] !== 'hostile');
-    if (sect) p = joinSect(p, sect.id).nextState;
-  }
-  if (
-    p.sect.currentSectId &&
-    (p.sect.rank ?? 0) < CRAFTING_CONFIG.sectWorkshop.minRank
-  )
-    p.sect.rank = CRAFTING_CONFIG.sectWorkshop.minRank;
-  for (const id of ['herb', 'iron', 'spiritStone'] as const) {
-    const total =
-      p.resources[id] + unitsToMicros(CRAFTING_CONFIG.debug.resourceUnits);
-    if (Number.isSafeInteger(total)) creditResourceMicro(p, p.resources, id, unitsToMicros(CRAFTING_CONFIG.debug.resourceUnits));
-  }
-  p.spiritQi = Math.max(
-    p.spiritQi,
-    Math.min(
-      CRAFTING_CONFIG.debug.spiritQi,
-      getSpiritArrayLevel(p.spiritArrayLevel, p.qiEconomyRulesVersion).poolCapacity,
-    ),
-  );
-  for (const item of CRAFTING_CONFIG.debug.items) {
-    const r = addItem(p, item.itemId, item.quantity);
-    if (r.ok) p = r.nextState;
-  }
-  return p;
-}
 
 export type SkillCommand =
   | { type: 'learn' | 'gear'; instanceId: number }
@@ -541,14 +292,10 @@ interface GameStore {
   commerceAction: (command: CommerceCommand) => CommerceFeedback;
   equipPlayerTitle: (titleId: string) => ActionFeedback;
   worldAction: (command: WorldCommand) => WorldFeedback;
-  debugNextCycle: () => LocalResult<string | null | undefined>;
-  debugTrialRealm: (realm: 'jindan' | 'yuanying') => LocalResult<string | null | undefined>;
 
   petAction: (intent: PetCommand | PetAction) => {ok: boolean; message: string; pending?: boolean; receipt?: PetReceipt};
   growthAction: (command: GrowthCommand) => GrowthFeedback;
-  debugGrowthStart: () => LocalResult<string | null | undefined>;
   mapAction: (command: MapCommand) => MapFeedback;
-  debugCrossDay: () => LocalResult<string | null | undefined>;
   skillAction: (command: SkillCommand) => ActionFeedback;
   neishiPanel: 'gear' | 'skills' | 'companions' | 'training';
   setNeishiPanel: (panel: 'gear' | 'skills' | 'companions' | 'training') => void;
@@ -572,51 +319,34 @@ interface GameStore {
   sellEquipment: (instanceIds: readonly number[]) => ActionFeedback;
   sellManual: (instanceId: number, quantity: number) => ActionFeedback;
   inventorySaveEpoch: number;
-  localSaveResetId?: string;
-  localSaveRevision: number;
-  localSaveSource?: string | null;
-  localSaveProblem: LocalSaveProblem | null;
-  debugSectStart: () => LocalResult<string | null | undefined>;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
   pendingMs: number;
-  booted: boolean;
-  storageMessage: string | null;
   /** 展示兼容投影，消耗/出售只读取 player.inventory。 */
   pills: Record<string, number>;
-  initialize: () => LocalResult<void>;
-  leaveLocalSession: () => void;
-  advanceClock: (nowMs: number) => void;
-  saveLocal: (change?: LocalChange) => LocalResult<string | null>;
-  refreshLocalSave: (force?: boolean) => LocalResult<boolean>;
-  simulateOffline: (seconds: number) => LocalResult<string | null | undefined>;
+  /** 用服务端时间锚点推演两次同步之间的展示状态。 */
+  advanceClock: () => void;
   dismissOffline: () => void;
   dispatchServants: (
     baseline: CaveAssignments,
     target: CaveAssignments,
     options?: { reactivate?: boolean; syncNow?: boolean },
   ) => ActionFeedback & { sync?: Promise<void> };
-  assign: (id: CaveFacilityId, delta: number) => LocalResult<string>;
-  balance: () => LocalResult<string>;
-  preset: (id: string) => LocalResult<string>;
-  upgradeFacility: (id: CaveFacilityId) => LocalResult<string>;
+  assign: (id: CaveFacilityId, delta: number) => string;
+  balance: () => string;
+  preset: (id: string) => string;
+  upgradeFacility: (id: CaveFacilityId) => string;
   economyV2Action: (action: Extract<ClientAction,{kind:'recruitServant'|'exchangeQiPool'}>) => ActionFeedback;
   withdrawQi: (from: 'pool' | 'escrow', resource: QiEscrowResource, amount: number) => ActionFeedback;
   refineAll: () => ActionFeedback & {
     detail?: NonNullable<ReturnType<typeof refineRawOre>['detail']>;
   };
   chooseEncounter: (id: number, choice: number | null) => ActionFeedback;
-  grantPills: () => LocalResult<string | null | undefined>;
-  takeLongevity: () => LocalResult<string>;
+  takeLongevity: () => string;
   lastSummary: TickSummary | null;
   activeTab: TabId;
   cultivateView: CultivateView;
   isDark: boolean;
-  devNonce: number;
-  /** 每秒一次：整数秒入账（本地推演） */
-  debugTimeScale: 1 | 10 | 20;
-  setDebugTimeScale: (scale: 1 | 10 | 20) => void;
-  tick: () => void;
   setActiveTab: (tab: TabId) => void;
   setCultivateView: (view: CultivateView) => void;
   toggleTheme: () => void;
@@ -634,9 +364,6 @@ interface GameStore {
   realmBreakthrough: (options?: { pillCount?: number; demonPillCount?:number }) => ActionFeedback & {
     feedback?: TribulationFeedback;
   };
-  resetPlayer: (confirmed?: { source: LocalSaveIdentity; raw: string }) => RecoveryFeedback;
-  readRecovery: (source: LocalSaveIdentity) => Promise<ReturnType<typeof readSaveRecovery>>;
-  retryReadLocalSave: () => Promise<'same-character' | 'current-character' | null>;
 }
 
 export const useGameStore = create<GameStore>()(
@@ -645,13 +372,7 @@ export const useGameStore = create<GameStore>()(
       player: createInitialPlayerState(),
       ...initialPlayerView,
       equipPlayerTitle: (titleId) => {
-        const online = syncClient.queue({ kind: 'equipTitle', titleId });
-        if (online) return online;
-        const result = equipTitle(get().player, titleId);
-        if (!result.ok) return { ok: false, message: result.reason === 'title_locked' ? '称号尚未解锁' : '称号无效' };
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => {
-          return { ok: true, message: '称号已佩戴' };
-        });
+        return syncClient.queue({ kind: 'equipTitle', titleId }) ?? SIGNED_OUT;
       },
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
       openSkillLoadout: (skillId) =>
@@ -698,212 +419,24 @@ export const useGameStore = create<GameStore>()(
       clearRootJourney: () => set({rootJourney:null}),
       returnToGongfaFromArray: () => set({activeTab:'skills',rootJourney:null,gongfaDestination:null}),
       skillAction: (command) => {
-        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'skill', command }));
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const player = get().player;
-        let result: GameActionResult<unknown>;
-        switch (command.type) {
-          case 'learn':
-            result = learnSkillFromManual(player, command.instanceId);
-            break;
-          case 'gear':
-            result = equipGear(player, command.instanceId);
-            break;
-          case 'upgrade':
-            result = upgradeSkill(player, command.skillId);
-            break;
-          case 'evolve':
-            result = evolveGongfa(player, command.skillId);
-            break;
-          case 'origin':
-            result = equipOriginSkill(player, command.skillId);
-            break;
-          case 'order':
-            result = setActiveSkillOrder(player, command.ids);
-            break;
-          case 'passive':
-            result = togglePassiveSkill(player, command.skillId);
-            break;
-          case 'unequip':
-            result = unequipGear(player, command.slot);
-            break;
-        }
-        if (!result.ok)
-          return {
-            ok: false,
-            message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
-          };
-        return commitFeedback(get().saveLocal({
-          player: result.nextState,
-          pills: getInventoryPillCounts(result.nextState),
-        }), () => {
-          return {
-            ok: true,
-            message:
-              command.type === 'evolve' ? '功法已进阶至紫阶' :
-              command.type === 'upgrade'
-                ? '功法精进，重数已提升'
-                : command.type === 'learn'
-                  ? '功法已悟，收入道藏'
-                  : '配装已更新',
-          };
-        });
+        return syncClient.queue(withQiActionQuote(get().player, { kind: 'skill', command })) ?? SIGNED_OUT;
       },
       dailyRealmAction: (command) => {
-        const online=syncClient.queue({kind:'dailyRealm',command});if(online)return online;
-        get().advanceClock(Date.now());
-        const r=executeDailyRealm(get().player,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});
-        if(!r.ok)return {ok:false,message:r.reason};
-        return commitFeedback(get().saveLocal({player:r.nextState,pills:getInventoryPillCounts(r.nextState)}),()=>({ok:true,message:r.detail?(r.detail.won?'本层已通关，奖励已收入纳戒':'挑战未成，可重试本层'):'阵局已更新'}));
+        return syncClient.queue({kind:'dailyRealm',command}) ?? SIGNED_OUT;
       },
       sumeruAction: (command) => {
-        const online = syncClient.queue({kind:'sumeru',command});
-        if (online) return online;
-        const now = Date.now();
-        get().advanceClock(now);
-        const result = executeSumeru(get().player,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH},now);
-        if (!result.ok) return {ok:false,message:result.reason};
-        return commitFeedback(get().saveLocal({player:result.nextState,pills:getInventoryPillCounts(result.nextState)}),()=>({ok:true,message:command.type==='start'?'镇阵已启':'镇压结算完成'}));
+        return syncClient.queue({kind:'sumeru',command}) ?? SIGNED_OUT;
       },
       systemAction: (command) => {
-        const online = syncClient.queue({kind:'system',command});
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const result = executeSystem(get().player,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});
-        if (!result.ok) return {ok:false,message:systemReasonText(result.reason)};
-        const message = result.detail.message;
-        return commitFeedback(get().saveLocal({player:result.nextState,pills:getInventoryPillCounts(result.nextState)}),()=>({ok:true,message}));
+        return syncClient.queue({kind:'system',command}) ?? SIGNED_OUT;
       },
       commerceAction: (command) => {
-        const online = syncClient.queue({ kind: 'commerce', command });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const p = get().player;
-        const battle = command.type === 'challenge'
-          ? challengeCommerceGolem(p, command.golemId, { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH })
-          : undefined;
-        const result = battle ?? (command.type === 'bribe' ? bribeGatekeeper(p)
-          : command.type === 'buy' ? buyCommerceItem(p, command.locationId, command.itemId)
-          : null);
-        if (!result || !result.ok) return {
-          ok: false,
-          message: (result && ACTION_MESSAGES[result.reason]) ?? '此次商盟事务未能成行',
-        };
-        return commitFeedback(get().saveLocal({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) }), () => {
-          const detail = battle?.ok ? battle.detail : undefined;
-          const message = detail ? (detail.won ? `破${getCommerceGolem(detail.golemId)?.name}，新楼层已开放` : '甲人尚未战胜，可整备后再试')
-            : command.type === 'bribe' ? '门仪已收，筑基阁开放' : '交易完成，物品已收入纳戒';
-          return { ok: true, message, detail };
-        });
+        return syncClient.queue({ kind: 'commerce', command }) ?? SIGNED_OUT;
       },
       worldAction: (command) => {
-        const online = syncClient.queue({ kind: 'world', command });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const p = get().player,
-          seed = { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH };
-        if (command.type === 'fair') {
-          const r = buyTianchuanFairItem(p, command.itemId, command.inheritance);
-          if (!r.ok)
-            return {
-              ok: false,
-              message:
-                ACTION_MESSAGES[r.reason] ?? '本期无法购入，请确认限购、灵石与纳戒容量',
-            };
-          return commitFeedback(get().saveLocal({
-            player: r.nextState,
-            pills: getInventoryPillCounts(r.nextState),
-          }), () => {
-            return {
-              ok: true,
-              message: `易宝入戒 · ${getItemConfig(command.itemId)?.name} ×${r.detail.quantity}`,
-            };
-          });
-        }
-        const r =
-          command.type === 'xuanluChallenge'
-            ? challengeXuanlu(p,command.floor,command.actionId,seed)
-            : command.type === 'xuanluSweep'
-              ? sweepXuanlu(p,command.floors,command.dayKey,command.actionId,seed)
-            : command.type === 'forbidden'
-            ? challengeSectForbidden(p, command.floor, seed, command.inheritance)
-            : command.type === 'tower'
-              ? challengeWendingTower(p, command.floor, seed)
-              : command.type === 'arena'
-                ? challengeSwordArena(p, command.sectId, seed)
-                : command.type === 'towerSweep'
-                  ? sweepWendingTower(p,command.floors)
-                : command.type === 'towerSalary'
-                  ? claimWendingDailyReward(p, p.stamina.lastResetDayKey)
-                  : prepareDajinPortal(p);
-        if (!r.ok)
-          return {
-            ok: false,
-            message:
-              ACTION_MESSAGES[r.reason] ?? '条件尚未齐备，请核对门槛、逐层进度与领取记录',
-          };
-        return commitFeedback(get().saveLocal({
-          player: r.nextState,
-          pills: getInventoryPillCounts(r.nextState),
-        }), () => {
-          return {
-            ok: true,
-            message:
-              command.type === 'xuanluSweep'
-                ? '玄炉扫荡完成，随机炼材已入纳戒'
-                : command.type === 'portal'
-                ? '界阵已备，大晋篇静候启程'
-                : r.detail.report
-                  ? r.detail.won
-                    ? '试炼告捷，收获已入档'
-                    : '此番未胜，调整配招后可重试'
-                  : '问鼎俸禄已领取',
-            detail: r.detail,
-          };
-        });
-      },
-      debugNextCycle: () => {
-        if (syncClient.isOnline()) return;
-        if (!import.meta.env.DEV) return;
-        get().advanceClock(Date.now());
-        const p = clonePlayerState(get().player),
-          c = getWorldCycleStatus(p.age);
-        const target =
-          c.type === 'calm'
-            ? c.cycleId * CYCLE_CONFIG.periodYears + CYCLE_CONFIG.calmYears
-            : (c.cycleId + 1) * CYCLE_CONFIG.periodYears + CYCLE_CONFIG.calmYears;
-        p.age = target;
-        return get().saveLocal({ player: p });
-      },
-      debugTrialRealm: (realm) => {
-        if (syncClient.isOnline()) return;
-        if (!import.meta.env.DEV) return;
-        get().advanceClock(Date.now());
-        const p = debugGrowthPlayer(get().player);
-        if (!realmMeets(p, realm)) {
-          p.realm = {
-            realmId: realm,
-            periodIndex: 0,
-            layer: 1,
-            cultivationMicro: p.numericVersion === 3 ? p.realm.cultivationMicro : 0,
-          };
-          p.lifespan.base = getRealmConfig(realm).baseLifespan;
-        }
-        if (p.sect.currentSectId)
-          p.sect.rank = Math.max(
-            p.sect.rank ?? 0,
-            realm === 'yuanying'
-              ? CYCLE_CONFIG.debug.yuanyingRank
-              : CYCLE_CONFIG.debug.jindanRank,
-          );
-        const coins =
-          p.resources.spiritStone + unitsToMicros(CYCLE_CONFIG.debug.spiritStones);
-        if (Number.isSafeInteger(coins)) p.resources.spiritStone = coins;
-        return get().saveLocal({ player: p });
+        return syncClient.queue({ kind: 'world', command }) ?? SIGNED_OUT;
       },
       petAction: (intent) => {
-        if (!syncClient.isOnline()) get().advanceClock(Date.now());
         const player = get().player;
         const action = 'kind' in intent ? intent : null;
         const command = 'kind' in intent ? intent.command : intent;
@@ -916,1078 +449,142 @@ export const useGameStore = create<GameStore>()(
           return {ok: false, message: 'stale_pet_quote'};
         if (!offer.count) return {ok: false, message: offer.stopReason ?? 'invalid_pet_action'};
         const submitted = action ?? offer.action;
-        const online = syncClient.queue(submitted);
-        if (online) return online;
-        const result = executePetAction(player, submitted, {}, {
-          keyLow: DEV_KEY_LOW, keyHigh: (DEV_KEY_HIGH ^ submitted.actionId) >>> 0,
-        });
-        if (!result.ok) return {ok: false, message: result.reason};
-        const nextPetState=migratePetsV3(result.nextState);
-        return commitFeedback(get().saveLocal({player: nextPetState,
-          pills: getInventoryPillCounts(nextPetState)}),
-        () => ({ok: true, message: '灵兽事务已结算', receipt: result.detail}));
+        return syncClient.queue(submitted) ?? SIGNED_OUT;
       },
       growthAction: (command) => {
-        const online = syncClient.queue({ kind: 'growth', command });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const p = get().player;
-        let result: GameActionResult<unknown>,
-          message = '养成已完成',
-          patterned = false,
-          failed = false;
-        switch (command.type) {
-          case 'buySupply': {
-            result=buyProgressionSupply(p,command.itemId,command.quantity);message='物资已收入纳戒';break;
-          }
-          case 'forging': {
-            const r=executeForging(p,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});result=r;
-            if(r.ok)message=r.detail.timed ? '已开炉，5秒后器成' : r.detail.itemId ? `炼器完成 · ${getItemConfig(r.detail.itemId)?.name} ×1` : '器堂事务已完成';
-            break;
-          }
-          case 'alchemy': {
-            const r=executeAlchemy(p,command,{keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});result=r;
-            if(r.ok)message=command.intent.type==='craft' ? `已开炉 · ${r.detail.batches}炉，每炉15分钟` : r.detail.itemId ? `开炉成丹 · ${getItemConfig(r.detail.itemId)?.name} ×${r.detail.quantity}` : '丹堂事务已完成';
-            break;
-          }
-          case 'craft': return {ok:false,message:'请使用已掌握的丹方炼丹'};
-          case 'enhance': {
-            const r = enhanceEquipment(p, command.slot, {keyLow:DEV_KEY_LOW,keyHigh:DEV_KEY_HIGH});
-            result = r;
-            if (r.ok) {message = r.detail.message;failed=!r.detail.success;}
-            break;
-          }
-          case 'artifact': {
-            const r = feedNatalArtifact(p, command.instanceIds, command.iron);
-            result = r;
-            if (r.ok)
-              message = `器灵经验 +${r.detail.experience} · 法宝 ${r.detail.level} 阶`;
-            break;
-          }
-          case 'refine': {
-            const r = refineMaterialTier(p, command.materialId, command.batches);
-            result = r;
-            if (r.ok)
-              message = `提纯 ${getItemConfig(r.detail.itemId)?.name} +${r.detail.quantity}`;
-            break;
-          }
-          case 'donate':
-            return {ok: false, message: '灵材捐献已停用，请前往大殿交付悬赏'};
-          case 'companions':
-            result = setActiveCompanions(p, command.ids);
-            message = '助战阵容已更新';
-            break;
-          case 'feedCompanion': {
-            const r = feedPillToCompanion(p, command.companionId, command.pillInstanceId);
-            result = r;
-            if (r.ok)
-              message = `灵兽经验 +${r.detail.experience} · 亲密 ${r.detail.friendship}`;
-            break;
-          }
-          case 'usePill':
-            result = useCraftedPill(p, command.instanceId);
-            message = p.inventory.find((i) => i.instanceId === command.instanceId)?.itemId.startsWith('retreat_') ? '闭关令已使用，修为已入账' : '丹药已服，灵效入身';
-            break;
-        }
-        if (!result.ok)
-          return {
-            ok: false,
-            message: ACTION_MESSAGES[result.reason] ?? '当前无法进行此操作',
-          };
-        return commitFeedback(get().saveLocal({
-          player: result.nextState,
-          pills: getInventoryPillCounts(result.nextState),
-        }), () => {
-          return { ok: true, message, patterned, failed };
-        });
-      },
-      debugGrowthStart: () => {
-        if (syncClient.isOnline()) return;
-        if (!import.meta.env.DEV) return;
-        get().advanceClock(Date.now());
-        const p = debugGrowthPlayer(get().player);
-        return get().saveLocal({ player: p, pills: getInventoryPillCounts(p) });
+        return syncClient.queue({ kind: 'growth', command }) ?? SIGNED_OUT;
       },
       mapAction: (command) => {
-        const online = syncClient.queue({ kind: 'map', command });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const player = get().player,
-          seed = { keyLow: DEV_KEY_LOW, keyHigh: DEV_KEY_HIGH };
-        let result: GameActionResult<unknown>,
-          detail: ExploreDetail | undefined,
-          message = '行止已记';
-        switch (command.type) {
-          case 'explore': {
-            const r = exploreSecretRealm(player, command.realmId, seed, command.path);
-            result = r;
-            if (r.ok) detail = r.detail;
-            break;
-          }
-          case 'retreat': {
-            const r = retreatExpedition(player, command.realmId);
-            result = r;
-            if (r.ok) detail = r.detail;
-            break;
-          }
-          case 'choice': {
-            const r = resolveSecretEncounter(player, command.choiceIndex, seed);
-            result = r;
-            if (r.ok) detail = r.detail;
-            break;
-          }
-          case 'chest': {
-            const r = claimMilestoneChest(player, command.realmId, command.milestone);
-            result = r;
-            if (r.ok) detail = r.detail;
-            break;
-          }
-          case 'autoRun': {
-            const r=autoRunSecretRealm(player,command.realmId,seed);result=r;if(r.ok)detail=r.detail;break;
-          }
-          case 'sweep': {
-            const r = sweepSecretRealm(player, command.realmId, command.times, seed, command.autoSellEquipment);
-            result = r;
-            if (r.ok) detail = r.detail;
-            break;
-          }
-          case 'travel':
-            result = travelToNode(player, command.nodeId);
-            message = '已抵达所选地点';
-            break;
-          case 'move':
-            result = moveMudRoom(player, command.roomId);
-            message = '街巷已转，眼前又是一番风景';
-            break;
-          case 'cityBuy': {
-            const r = buyCityItem(player, command.itemId, command.inheritance);
-            result = r;
-            if (r.ok) message = r.detail.text;
-            break;
-          }
-          case 'wandererGift': {
-            const r = claimWandererGift(player);
-            result = r;
-            if (r.ok) {
-              message = r.detail.text;
-              detail = {
-                kind: 'choice',
-                text: message,
-                reward: r.detail.reward,
-                staminaSpent: 0,
-                battles: [],
-                reputationGained: 0,
-              };
-            }
-            break;
-          }
-          case 'wandererTrade': {
-            const r = buyWandererTrade(player, command.inheritance);
-            result = r;
-            if (r.ok) message = r.detail.text;
-            break;
-          }
-          case 'appease':
-            result = appeaseCitySect(player, command.sectId, command.method);
-            message = '商盟已为你解怨，宗门关系恢复中立';
-            break;
-        }
-        if (!result.ok)
-          return {
-            ok: false,
-            message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
-          };
-        return commitFeedback(get().saveLocal({
-          player: result.nextState,
-          pills: getInventoryPillCounts(result.nextState),
-        }), () => {
-          if (detail) {
-            const income = detail.reward.spiritStones
-                ? ` · 灵石 +${formatGameNumber(detail.reward.spiritStones)}`
-                : '',
-              setback = detail.setback && detail.kind !== 'retreat'
-                ? ` · 退回 ${detail.setback.toExploration} / ${MAP_CONFIG.explorationMax}`
-                : '';
-            message = detail.text + income + setback;
-          }
-          return { ok: true, message, detail };
-        });
-      },
-      debugCrossDay: () => {
-        if (syncClient.isOnline()) return;
-        if (!import.meta.env.DEV) return;
-        get().advanceClock(Date.now());
-        const player = get().player;
-        return get().saveLocal({
-          player: applyDailyStaminaReset(player, player.stamina.lastResetDayKey + 1),
-        });
+        return syncClient.queue({ kind: 'map', command }) ?? SIGNED_OUT;
       },
       sectAction: (command) => {
-        const online = syncClient.queue({ kind: 'sect', command });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const player = advanceSectDay(get().player, Math.floor(Date.now() / 1000));
-        let result: GameActionResult<unknown>,
-          message = '宗门事务已完成',
-          usedDevNonce = false;
-        switch (command.type) {
-          case 'join': {
-            const joined = joinSect(player, command.sectId);
-            result = joined;
-            if (joined.ok)
-              message = joined.detail.giftGranted
-                ? '拜师礼成，入门礼已收入纳戒'
-                : '重归山门，初始心法已授回；此门入门礼已领取';
-            break;
-          }
-          case 'promote': {
-            const r = promoteSectRank(player);
-            result = r;
-            if (r.ok) message = `晋升${r.detail.name}`;
-            break;
-          }
-          case 'salary': {
-            const r = claimSectSalary(player);
-            result = r;
-            if (r.ok)
-              message = `领取俸禄 · 灵石 +${formatGameNumber(r.detail.spiritStones)}`;
-            break;
-          }
-          case 'bounty': {
-            const r = completeSectBounty(player, command.bountyId, {
-              keyLow: DEV_KEY_LOW,
-              keyHigh: DEV_KEY_HIGH,
-            });
-            result = r;
-            if (r.ok) {
-              const rewards = [
-                r.detail.spiritStones > 0 ? `灵石 +${formatGameNumber(r.detail.spiritStones)}` : '',
-                r.detail.contribution > 0 ? `贡献 +${r.detail.contribution}` : '',
-                r.detail.reputation > 0 ? `声望 +${r.detail.reputation}` : '',
-                ...(r.detail.items ?? []).map((item) => `${getItemConfig(item.itemId)?.name} ×${item.quantity}`),
-              ].filter(Boolean);
-              message = `悬赏完成 · ${rewards.join(' · ')}`;
-            }
-            break;
-          }
-          case 'retreat':
-            result = doDailySectRetreat(player,command.tier);
-            message = '闭关圆满，对应时长的修为已入账';
-            break;
-          case 'buyWorkshopTool':
-            result = buyWorkshopTool(player, command.profession, command.itemId);
-            message = '炉鼎已收入纳戒，炼制费用减免已生效';
-            break;
-          case 'preach': {
-            const r = doDailyPreach(player);
-            result = r;
-            if (r.ok)
-              message = `讲道有悟 · 修为 +${formatGameNumber(r.detail.cultivationGainedMicro / CULTIVATION_MICROS_PER_POINT)}`;
-            break;
-          }
-          case 'buy':
-            result = buySectShopItem(player, command.sectId, command.itemId);
-            message = '交易完成，物品已收入纳戒';
-            break;
-          case 'study':
-            result = redeemSectManual(player, command.itemId);
-            message = '藏卷已研习，可前往功法配招';
-            break;
-          case 'dutyStart':
-            result = startSectDuty(player, command.dutyId);
-            message = '差事已开始';
-            break;
-          case 'dutyChange':
-            result = scheduleDutyChange(player, command.change, command.when);
-            message = command.when === 'roundEnd' ? '指令已排队，本轮结束后执行' : '差事已调整';
-            break;
-          case 'dutyCancel':
-            result = cancelDutyChange(player);
-            message = '已取消排队指令';
-            break;
-          case 'betray':
-            result = betraySect(player);
-            message = '师承已断，原门派已将你视为仇敌';
-            break;
-          case 'appease':
-            result = appeaseSectHostility(player, command.sectId, command.method);
-            message = '恩怨已了，宗门关系恢复中立';
-            break;
-          case 'tournament': {
-            // 单机：每次报名消耗一个演示序号，避免每天抽到同一份签。
-            const devNonce = get().devNonce;
-            if (!isValidRngKeyPart(devNonce) || devNonce >= RNG_KEY_PART_MAX)
-              return { ok: false, message: '随机操作序号已用尽，请重置演示存档' };
-            const r = enterSectTournament(player, command.scope, command.track, {
-              keyLow: Math.floor(keyedUniform(DEV_KEY_LOW, DEV_KEY_HIGH, devNonce) * 2 ** 32),
-              keyHigh: DEV_KEY_HIGH,
-            });
-            result = r;
-            usedDevNonce = true;
-            if (r.ok) message = `大比落幕 · 第 ${r.detail.playerRank} 名`;
-            break;
-          }
-        }
-        if (!result.ok)
-          return {
-            ok: false,
-            message: ACTION_MESSAGES[result.reason] ?? '当前无法完成此操作',
-          };
-        return commitFeedback(get().saveLocal({
-          player: result.nextState,
-          pills: getInventoryPillCounts(result.nextState),
-          ...(usedDevNonce ? { devNonce: get().devNonce + 1 } : {}),
-        }), () => {
-          return { ok: true, message };
-        });
+        return syncClient.queue({ kind: 'sect', command }) ?? SIGNED_OUT;
       },
       lockItem: (id) => {
-        const online = syncClient.queue({ kind: 'lockItem', instanceId: id });
-        if (online) return online;
-        const result = toggleItemLock(get().player, id);
-        if (!result.ok)
-          return {
-            ok: false,
-            message: ACTION_MESSAGES[result.reason] ?? '锁定失败',
-          };
-        return commitFeedback(get().saveLocal({
-          player: result.nextState,
-          pills: getInventoryPillCounts(result.nextState),
-        }), () => {
-          return {
-            ok: true,
-            message: result.detail.locked ? '物品已锁定，出售与消耗均会跳过' : '物品已解锁',
-          };
-        });
+        return syncClient.queue({ kind: 'lockItem', instanceId: id }) ?? SIGNED_OUT;
       },
       sellInventory: (quality) => {
-        const online = syncClient.queue({ kind: 'sell', quality });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const result = batchSellByQuality(get().player, quality);
-        if (!result.ok)
-          return {
-            ok: false,
-            message: ACTION_MESSAGES[result.reason] ?? '出售失败',
-          };
-        return commitFeedback(get().saveLocal({
-          player: result.nextState,
-          pills: getInventoryPillCounts(result.nextState),
-        }), () => {
-          return {
-            ok: true,
-            message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(result.detail.spiritStones)}`,
-          };
-        });
+        return syncClient.queue({ kind: 'sell', quality }) ?? SIGNED_OUT;
       },
       sellManual: (instanceId, quantity) => {
-        const online = syncClient.queue({ kind: 'sellGongfaBook', instanceId, quantity });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const result = sellGongfaBook(get().player, instanceId, quantity);
-        if (!result.ok) return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '秘籍无法出售' };
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => {
-          return { ok: true, message: '秘籍已售出' };
-        });
+        return syncClient.queue({ kind: 'sellGongfaBook', instanceId, quantity }) ?? SIGNED_OUT;
       },
       sellEquipment: (instanceIds) => {
-        if (!syncClient.isOnline()) get().advanceClock(Date.now());
         const result = sellEquipmentInstances(get().player, instanceIds);
         if (!result.ok)
           return { ok: false, message: ACTION_MESSAGES[result.reason] ?? '藏物有变，请重新复核' };
-        const online = syncClient.queue({ kind: 'sellEquipmentInstances', instanceIds });
-        if (online) return online;
-        return commitFeedback(get().saveLocal({ player: result.nextState, pills: getInventoryPillCounts(result.nextState) }), () => {
-          return {
-            ok: true,
-            message: `售出 ${result.detail.soldCount} 件 · 灵石 +${formatGameNumber(resourceUnits(result.detail.spiritStoneMicro))}`,
-          };
-        });
-      },
-      debugSectStart: () => {
-        if (syncClient.isOnline()) return;
-        if (!import.meta.env.DEV) return;
-        get().advanceClock(Date.now());
-        const player = debugSectPlayer(get().player);
-        return get().saveLocal({ player, pills: getInventoryPillCounts(player) });
+        return syncClient.queue({ kind: 'sellEquipmentInstances', instanceIds }) ?? SIGNED_OUT;
       },
       clockAtMs: 0,
       pendingMs: 0,
-      booted: false,
-      localSaveRevision: 0,
-      localSaveProblem: null,
       inventorySaveEpoch: 0,
-      storageMessage: null,
       pills: {},
-      initialize: () => {
-        if (get().booted || syncClient.isOnline()) return;
-        if (localRead) return localRead;
-        const session = localSession;
-        const now = Date.now();
-        const apply = (loaded: LoadedLocalSave) => {
-          if (session.signal.aborted || syncClient.isOnline()) return;
-          if (loaded.save) {
-            const previous = get();
-            if (previous.clockAtMs > 0 && loaded.save.resetId && loaded.save.resetId !== previous.localSaveResetId)
-              clearSectDeskSelections();
-            set({
-              player: enableManualTribulation(loaded.save.player),
-              localSaveResetId: loaded.save.resetId,
-              localSaveRevision: loaded.save.revision ?? 0,
-              localSaveSource: loaded.save.sourceValue,
-              localSaveProblem: null,
-              inventorySaveEpoch: get().inventorySaveEpoch + 1,
-              pills: loaded.save.pills,
-              devNonce: loaded.save.devNonce,
-              pendingMs: loaded.save.pendingMs,
-              clockAtMs: loaded.save.savedAtMs,
-              lastSummary: null,
-              offlineSummary: null,
-              storageMessage: null,
-              booted: true,
-            });
-            get().advanceClock(now);
-          } else
-            set({
-              player: applyDailyStaminaReset(
-                createLocalPlayer(now),
-                getMapDayKey(Math.floor(now / 1000)),
-              ),
-              ...initialPlayerView,
-              localSaveResetId: undefined,
-              localSaveRevision: loaded.revision ?? 0,
-              localSaveSource: loaded.error ? undefined : null,
-              localSaveProblem: loaded.error ? { error: loaded.error, damaged: loaded.damaged, revision: loaded.revision } : null,
-              inventorySaveEpoch: get().inventorySaveEpoch + 1,
-              devNonce: 1,
-              debugTimeScale: 1,
-              pendingMs: 0,
-              pills: {},
-              storageMessage: null,
-              clockAtMs: now,
-              booted: true,
-            });
-          if (loaded.error) set({ storageMessage: loaded.error });
-          if (!loaded.error && canWriteLocalSave()) get().saveLocal();
-        };
-        const loaded = loadLocal(now);
-        if (!(loaded instanceof Promise)) return apply(loaded);
-        const reading = loaded.then(apply).finally(() => { if (localRead === reading) localRead = undefined; });
-        localRead = reading;
-        return reading;
-      },
-      leaveLocalSession: () => {
-        localSession.abort();
-        localSession = new AbortController();
-        localRead = undefined;
-        pendingLocalWrite = undefined;
-        set({ booted: false, storageMessage: null, localSaveProblem: null });
-      },
-      advanceClock: (nowMs) => {
-        if (syncClient.isOnline()) {
-          if (!syncClient.getSnapshot().authenticated) return;
-          nowMs = syncClient.now();
-        } else if ((usesIndexedLocalSave() && !get().booted) || pendingLocalWrite) return;
+      advanceClock: () => {
+        // 纯云端：只在已取得权威存档后，用服务端时间锚点推演两次同步之间的展示状态。
+        if (!syncClient.isOnline() || !syncClient.getSnapshot().authenticated) return;
+        const nowMs = syncClient.now();
         const current = get();
         if (!Number.isSafeInteger(nowMs) || nowMs < current.clockAtMs) return;
-        const deltaMs = (nowMs - current.clockAtMs) * (import.meta.env.DEV && !syncClient.isOnline() ? current.debugTimeScale : 1);
+        const deltaMs = nowMs - current.clockAtMs;
         const elapsed = accumulateWholeSeconds(current.pendingMs, deltaMs);
-        const qiV2Due = !syncClient.isOnline() && !current.player.qiV2 && Number.isSafeInteger(localQiV2At) && nowMs >= localQiV2At;
-        const migrateLocal = !syncClient.isOnline() && current.player.numericVersion !== 3 && (localCutoverReady(nowMs) || qiV2Due);
-        const numericAt = current.player.cultivationV3?.migration.effectiveAt ?? (localCutoverReady(nowMs) ? localCutoverMs : localQiV2At);
-        const rulesCutover = !syncClient.isOnline() && current.player.cultivationRulesVersion !== 2 &&
-          (localRulesReady(nowMs,numericAt) || qiV2Due) ? {
-            prefixMs:Math.min(deltaMs,Math.max(0,(localRulesReady(nowMs,numericAt) ? localRulesAt : localQiV2At)-current.clockAtMs)),
-            effectiveAt:localRulesReady(nowMs,numericAt) ? localRulesAt : localQiV2At,
-          } : undefined;
-        const rulesAt = current.player.cultivationV3?.rulesMigration?.effectiveAt ?? localRulesAt;
-        const qiCutover = !syncClient.isOnline() && !current.player.qiEconomyRulesVersion &&
-          (current.player.cultivationRulesVersion === 2 || rulesCutover) && localQiReady(nowMs, rulesAt) ? {
-            effectiveAt: localQiAt, prefixMs: Math.min(deltaMs, Math.max(0, localQiAt - current.clockAtMs)),
-          } : undefined;
-        const result = qiV2Due
-          ? settleQiV2Cutover(current.player,deltaMs,{
-              effectiveAt:localQiV2At,prefixMs:Math.min(deltaMs,Math.max(0,localQiV2At-current.clockAtMs)),
-            },{pendingMs:current.pendingMs,rules:rulesCutover,qi:qiCutover,
-              numeric:migrateLocal ? {effectiveAt:numericAt,prefixMs:Math.min(deltaMs,Math.max(0,numericAt-current.clockAtMs))} : undefined})
-          : qiCutover
-          ? settleQiEconomyCutover(current.player, deltaMs, qiCutover, {
-              pendingMs: current.pendingMs, rules: rulesCutover,
-              numeric: migrateLocal ? { effectiveAt: localCutoverMs,
-                prefixMs: Math.min(deltaMs, Math.max(0, localCutoverMs - current.clockAtMs)) } : undefined,
-            })
-          : current.player.numericVersion === 3
-          ? rulesCutover
-            ? settleCultivationRulesCutover(current.player, deltaMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
-            : applyCultivationTime(current.player, deltaMs)
-          : migrateLocal
-            ? settleCultivationCutover(current.player, deltaMs,
-                Math.min(deltaMs, Math.max(0, localCutoverMs - current.clockAtMs)),
-                current.pendingMs, localCutoverMs, rulesCutover)
-            : applyTimeTick(current.player, elapsed.wholeSeconds);
-        result.nextState = applyDailyStaminaReset(
-          syncClient.isOnline() ? result.nextState : enableManualTribulation(result.nextState),
-          getMapDayKey(Math.floor(nowMs / 1000)),
-        );
+        const result = current.player.numericVersion === 3
+          ? applyCultivationTime(current.player, deltaMs)
+          : applyTimeTick(current.player, elapsed.wholeSeconds);
+        result.nextState = applyDailyStaminaReset(result.nextState, getMapDayKey(Math.floor(nowMs / 1000)));
         set({
           player:
             current.player.sect.currentSectId || current.player.sect.dayIndex > 0
               ? advanceSectDay(result.nextState, Math.floor(nowMs / 1000))
               : result.nextState,
-          lastSummary: deltaMs || migrateLocal || rulesCutover || qiCutover ? result.summary : current.lastSummary,
+          lastSummary: deltaMs ? result.summary : current.lastSummary,
           clockAtMs: nowMs,
           pendingMs: result.nextState.numericVersion === 3 ? 0 : elapsed.pendingMilliseconds,
           ...(elapsed.wholeSeconds >= 7200 ? { offlineSummary: result.summary } : {}),
         });
       },
-      saveLocal: (change = {}) => {
-        if (syncClient.isOnline() || (usesIndexedLocalSave() && !get().booted)) return localWriterMessage();
-        if (pendingLocalWrite) return '正在保存本地存档，请稍后重试。';
-        const current = get();
-        if (current.localSaveProblem) return current.localSaveProblem.error;
-        const state = { ...current, ...change };
-        const manual = Object.keys(change).length > 0;
-        const session = localSession;
-        const save = {
-          player: state.player,
-          pills: state.pills,
-          devNonce: state.devNonce,
-          savedAtMs: state.clockAtMs || Date.now(),
-          pendingMs: state.pendingMs,
-          resetId: state.localSaveResetId,
-          revision: state.localSaveRevision,
-          sourceValue: state.localSaveSource,
-        };
-        const finish = (error: string | null) => {
-          if (session.signal.aborted || syncClient.isOnline())
-            return error ? '已切换游戏模式，本次操作未提交。' : '操作已保存至本地，返回单机后查看。';
-          if (error) {
-            const conflict = error === LOCAL_SAVE_REPLACED || error === LOCAL_SAVE_STALE;
-            const unreadable = error === LOCAL_SAVE_UNREADABLE;
-            if (unreadable) set({ storageMessage: error, localSaveProblem: { error } });
-            else if ((!conflict || manual) && get().storageMessage !== error) set({ storageMessage: error });
-            if (conflict || unreadable) {
-              const refresh = get().refreshLocalSave(true);
-              if (refresh instanceof Promise) return refresh.then(() => error);
-            }
-            return error;
-          }
-          set({ ...change, localSaveRevision: state.localSaveRevision + 1, localSaveSource: undefined, storageMessage: null });
-          return null;
-        };
-        if (!usesIndexedLocalSave()) return finish(writeLocalSave(save));
-        const saving = withIndexedLocalSave('readwrite', session.signal, (slots) => {
-          if (!slots.getItem(LOCAL_SAVE_KEY) && typeof save.sourceValue === 'string') {
-            // Read and stage the unmodified historical backup inside the same
-            // transaction that checks the revision and publishes the new slot.
-            const source = readLocalSave(false, slots, true);
-            if (source.error) return source.error;
-          }
-          return writeLocalSave(save, slots);
-        }, (error) => error === null).catch(() => LOCAL_SAVE_FAILED).then(finish)
-          .finally(() => { if (pendingLocalWrite === saving) pendingLocalWrite = undefined; });
-        pendingLocalWrite = saving;
-        return saving;
-      },
-      refreshLocalSave: (force = false) => {
-        if (syncClient.isOnline() || !get().booted) return false;
-        const session = localSession;
-        const started = get();
-        const apply = ({ save, error, damaged, revision: unreadableRevision }: LoadedLocalSave) => {
-          const state = get();
-          if (session.signal.aborted || syncClient.isOnline() || state.localSaveRevision !== started.localSaveRevision ||
-              state.localSaveResetId !== started.localSaveResetId || state.localSaveProblem !== started.localSaveProblem) return false;
-          if (error) {
-            const previous = state.localSaveProblem;
-            const problem = previous?.error === error && previous.revision === unreadableRevision &&
-              sameSaveIdentity(previous.damaged, damaged) ? previous : { error, damaged, revision: unreadableRevision };
-            set({ storageMessage: error, localSaveProblem: problem,
-              ...(unreadableRevision === undefined ? {} : { localSaveRevision: unreadableRevision }) });
-            return false;
-          }
-          if (!save) {
-            if (state.localSaveProblem) {
-              set({ booted: false });
-              const initializing = get().initialize();
-              if (initializing instanceof Promise) return initializing.then(() => false);
-            }
-            return false;
-          }
-          const reset = save.resetId !== state.localSaveResetId;
-          const revision = save.revision ?? 0;
-          if (!reset && !state.localSaveProblem && (revision < state.localSaveRevision ||
-              (!force || revision > 0) && revision === state.localSaveRevision)) return false;
-          if (reset) clearSectDeskSelections();
-          set({
-            ...(reset ? initialPlayerView : {}),
-            player: enableManualTribulation(save.player), pills: save.pills, devNonce: save.devNonce,
-            clockAtMs: save.savedAtMs, pendingMs: save.pendingMs,
-            localSaveResetId: save.resetId, localSaveRevision: revision,
-            localSaveSource: save.sourceValue,
-            localSaveProblem: null,
-            storageMessage: null,
-            inventorySaveEpoch: state.inventorySaveEpoch + 1,
-            lastSummary: null, offlineSummary: null,
-          });
-          return true;
-        };
-        const loaded = loadLocal(Date.now());
-        return loaded instanceof Promise ? loaded.then(apply) : apply(loaded);
-      },
-      retryReadLocalSave: async () => {
-        const session = localSession;
-        const { localSaveProblem, localSaveResetId } = get();
-        const damaged = localSaveProblem?.damaged;
-        const expectedResetId = damaged ? getLocalSaveResetId(damaged.raw) : localSaveResetId;
-        const resumed = await get().refreshLocalSave(true);
-        if (session.signal.aborted || syncClient.isOnline() || get().localSaveProblem) return null;
-        get().advanceClock(Date.now());
-        if (usesIndexedLocalSave() || canWriteLocalSave()) await get().saveLocal();
-        const active = get();
-        if (!resumed || session.signal.aborted || syncClient.isOnline() || active.localSaveProblem) return null;
-        return expectedResetId && active.localSaveResetId === expectedResetId ? 'same-character' : 'current-character';
-      },
-      simulateOffline: (seconds) => {
-        if (syncClient.isOnline()) return;
-        if (!import.meta.env.DEV || ![7200, 21600, 86400, 259200].includes(seconds))
-          return;
-        get().advanceClock(Date.now());
-        const result = applyTimeTick(get().player, seconds);
-        return get().saveLocal({
-          player: result.nextState,
-          lastSummary: result.summary,
-          offlineSummary: result.summary,
-        });
-      },
       dismissOffline: () => set({ offlineSummary: null }),
       dispatchServants: (baseline, target, { reactivate, syncNow = true } = {}) => {
-        if (!syncClient.isOnline()) get().advanceClock(Date.now());
         const { player } = get();
         if (!sameAssignments(baseline, player.caveServants))
           return { ok: false, message: '灵仆分工已更新，请还原后重新调配。' };
         const plan = planCaveAssignments(player, target, reactivate);
         if (!plan?.actions.length) return { ok: false, message: '未发现可应用的调配。' };
-        const online = syncClient.queueBatch(plan.actions);
-        if (online) {
-          if (!online.ok || !syncNow) return online;
-          return { ...online, message: '灵仆调配已提交', sync: syncClient.syncNow() };
-        }
-        return commitFeedback(get().saveLocal({ player: plan.nextState }), () => {
-          return { ok: true, message: '灵仆分工已更新。' };
-        });
+        const online = syncClient.queueBatch(plan.actions) ?? SIGNED_OUT;
+        if (!online.ok || !syncNow) return online;
+        return { ...online, message: '灵仆调配已提交', sync: syncClient.syncNow() };
       },
       assign: (id, delta) => {
-        const online = syncClient.queue({
+        return (syncClient.queue({
           kind: 'assign',
           facility: id,
           amount: get().player.caveServants[id] + delta,
-        });
-        if (online) return online.message;
-        get().advanceClock(Date.now());
-        const state = get(),
-          result = assignServants(
-            state.player,
-            id,
-            state.player.caveServants[id] + delta,
-          );
-        if (!result.ok) return '分配未变：请检查设施上限与闲置灵仆';
-        const save = get().saveLocal({ player: result.nextState });
-        return save instanceof Promise ? save.then((error) => error ?? '灵仆分配已更新') : save ?? '灵仆分配已更新';
+        }) ?? SIGNED_OUT).message;
       },
       balance: () => {
-        const online = syncClient.queue({ kind: 'balance' });
-        if (online) return online.message;
-        get().advanceClock(Date.now());
-        const save = get().saveLocal({ player: autoBalanceFood(get().player).nextState });
-        return save instanceof Promise ? save.then((error) => error ?? '已配平灵粮，设施恢复运转') : save ?? '已配平灵粮，设施恢复运转';
+        return (syncClient.queue({ kind: 'balance' }) ?? SIGNED_OUT).message;
       },
       preset: (id) => {
-        const online = syncClient.queue({ kind: 'preset', id });
-        if (online) return online.message;
-        get().advanceClock(Date.now());
-        const result = applyCavePreset(get().player, id);
-        if (!result.ok) return '未找到经营方案';
-        const save = get().saveLocal({ player: result.nextState });
-        return save instanceof Promise ? save.then((error) => error ?? '经营方案已应用') : save ?? '经营方案已应用';
+        return (syncClient.queue({ kind: 'preset', id }) ?? SIGNED_OUT).message;
       },
       upgradeFacility: (id) => {
-        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeFacility', facility: id }));
-        if (online) return online.message;
-        get().advanceClock(Date.now());
-        const result = upgradeCaveFacility(get().player, id);
-        if (!result.ok)
-          return result.reason === 'max_level' ? '设施已满级' : result.reason === 'insufficient_capacity' ? '材料仓容量不足' : '升级材料不足';
-        const save = get().saveLocal({ player: result.nextState });
-        return save instanceof Promise ? save.then((error) => error ?? '设施升级完成') : save ?? '设施升级完成';
+        return (syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeFacility', facility: id })) ?? SIGNED_OUT).message;
       },
       economyV2Action: action => {
-        const online = syncClient.queue(withQiActionQuote(get().player,action));
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const player = get().player;
-        const result = replayAction(player,withQiActionQuote(player,action),{keyLow:0,keyHigh:0});
-        if (!result.ok) return {ok:false,message:ACTION_MESSAGES[result.reason ?? ''] ?? '条件已变化，请核对后重试。'};
-        return commitFeedback(get().saveLocal({player:result.nextState,pills:getInventoryPillCounts(result.nextState)}),
-          () => ({ok:true,message:action.kind==='recruitServant'?'招募成功，新灵仆正在待命。':'兑换成功，丹药已入纳戒。'}));
+        return syncClient.queue(withQiActionQuote(get().player,action)) ?? SIGNED_OUT;
       },
       withdrawQi: (from, resource, amount) => {
-        const online = syncClient.queue(withQiActionQuote(get().player, {kind:'withdrawQi', from, resource, amount}));
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const result = withdrawQiEconomy(get().player, from, resource, amount);
-        if (!result.ok) return { ok: false, message: '可提取数量已变化，请重新确认。' };
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => ({ ok: true, message: '已完成提取。' }));
+        return syncClient.queue(withQiActionQuote(get().player, {kind:'withdrawQi', from, resource, amount})) ?? SIGNED_OUT;
       },
       refineAll: () => {
-        const online = syncClient.queue({
+        return syncClient.queue({
           kind: 'refineOre',
           amount: Math.floor(resourceUnits(get().player.resources.rawOre)),
-        });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const state = get(),
-          amount = Math.floor(resourceUnits(state.player.resources.rawOre));
-        if (state.devNonce + amount > RNG_KEY_PART_MAX)
-          return { ok: false, message: '随机操作序号已用尽，请重置演示存档' };
-        const result = refineRawOre(
-          state.player,
-          amount,
-          DEV_KEY_LOW,
-          DEV_KEY_HIGH,
-          state.devNonce,
-        );
-        if (!result.ok || !result.detail)
-          return { ok: false, message: '至少需要一颗完整原石，或随机操作序号已用尽' };
-        return commitFeedback(get().saveLocal({ player: result.nextState, devNonce: state.devNonce + amount }), () => {
-          return { ok: true, message: '原石精炼完成', detail: result.detail };
-        });
+        }) ?? SIGNED_OUT;
       },
       chooseEncounter: (id, choice) => {
         const command = choice === null
           ? { kind: 'dismissEncounter', instanceId: id }
           : { kind: 'encounter', instanceId: id, choiceIndex: choice };
-        const online = syncClient.queue(command);
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const player = get().player;
-        const result = choice === null
-          ? dismissEncounter(player, id)
-          : resolveEncounterChoice(player, id, choice, DEV_KEY_LOW);
-        if (!result.ok || !result.detail) {
-          return {
-            ok: false,
-            message: ACTION_MESSAGES[result.reason ?? ''] ?? '机缘已处理或选择无效，请重新查看',
-          };
-        }
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => {
-          return { ok: true, message: formatEncounterReceipt(result.detail) };
-        });
-      },
-      grantPills: () => {
-        if (syncClient.isOnline()) return;
-        if (!import.meta.env.DEV) return;
-        let player = get().player;
-        for (const pill of LONGEVITY_PILLS) {
-          const added = addItem(player, pill.id, 3);
-          if (!added.ok) return;
-          player = added.nextState;
-        }
-        for (const pill of POJING.pills) {
-          const added = addItem(player, pill.id, POJING.maxPerRealmGate);
-          if (!added.ok) return;
-          player = added.nextState;
-        }
-        return get().saveLocal({ player, pills: getInventoryPillCounts(player) });
+        return syncClient.queue(command) ?? SIGNED_OUT;
       },
       takeLongevity: () => {
-        if (syncClient.isOnline()) {
-          const p = get().player,
-            pill = LONGEVITY_PILLS.find((x) => x.realmId === p.realm.realmId),
-            item = p.inventory.find((i) => i.itemId === pill?.id && !i.locked);
-          if (!item) return '同境界延寿丹不足';
-          return syncClient.queue({
-            kind: 'growth',
-            command: { type: 'usePill', instanceId: item.instanceId },
-          })!.message;
-        }
-        get().advanceClock(Date.now());
-        const state = get(),
-          pill = LONGEVITY_PILLS.find((p) => p.realmId === state.player.realm.realmId)!;
-        if (!(countUnlockedItem(state.player, pill.id) > 0)) return '同境界延寿丹不足';
-        const result = useLongevityPill(state.player, pill.id);
-        if (!result.ok) return '本境界延寿丹服用已达上限';
-        const finalPlayer = consumePill(result.nextState, pill.id);
-        const save = get().saveLocal({
-          player: finalPlayer,
-          pills: getInventoryPillCounts(finalPlayer),
-        });
-        return save instanceof Promise ? save.then((error) => error ?? `服用${pill.name}，寿元增加 ${pill.effectYears} 年`) : save ?? `服用${pill.name}，寿元增加 ${pill.effectYears} 年`;
+        const p = get().player,
+          pill = LONGEVITY_PILLS.find((x) => x.realmId === p.realm.realmId),
+          item = p.inventory.find((i) => i.itemId === pill?.id && !i.locked);
+        if (!item) return '同境界延寿丹不足';
+        return (syncClient.queue({
+          kind: 'growth',
+          command: { type: 'usePill', instanceId: item.instanceId },
+        }) ?? SIGNED_OUT).message;
       },
       isDark: false,
-      devNonce: 1,
-      debugTimeScale: 1,
-      setDebugTimeScale: (scale) => {
-        if (!import.meta.env.DEV || syncClient.isOnline() || ![1, 10, 20].includes(scale)) return;
-        get().advanceClock(Date.now());
-        set({ debugTimeScale: scale });
-      },
-
-      tick: () => {
-        const { player } = get();
-        const { nextState, summary } = applyTimeTick(player, import.meta.env.DEV && !syncClient.isOnline() ? get().debugTimeScale : 1);
-        set({ player: nextState, lastSummary: summary });
-      },
-
       setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
       testRoots: () => {
-        const online = syncClient.submitSpiritAction({ kind: 'testRoots' });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const { player } = get();
-        const result = testSpiritRoots(player, DEV_KEY_LOW, DEV_KEY_HIGH);
-        if (!result.ok || !result.detail) {
-          const reasonText: Record<string, string> = {
-            not_mortal: '唯有凡人可测灵根',
-            already_tested: '灵根已测，天命已明',
-            invalid_rng_params: '随机参数非法',
-          };
-          return {
-            ok: false,
-            message: reasonText[result.reason ?? ''] ?? '不可测灵根',
-          };
-        }
-        const detail = result.detail;
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => {
-          const affinityNames = detail.affinity
-            .map((el) => ELEMENT_NAMES[el])
-            .join('、');
-          return {
-            ok: true,
-            detail,
-            message: `测得先天亲和：${affinityNames} —— ${detail.fateRemark}`,
-          };
-        });
+        return syncClient.submitSpiritAction({ kind: 'testRoots' }) ?? SIGNED_OUT;
       },
 
       upgradeRoot: (element) => {
-        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeRoot', element }));
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const { player } = get();
-        const result = upgradeSpiritRoot(player, element);
-        if (!result.ok) {
-          const reasonText: Record<string, string> = {
-            unknown_element: '未知灵根',
-            max_stage: '已达川国灵根上限',
-            realm_cap: '当前境界不可继续培养',
-            untested: '请先测灵根',
-            root_allowance: '本阵培养额度已用完，请先升阵',
-            insufficient_capacity: '基础灵气池容量不足',
-            insufficient_qi: '灵气不足',
-          };
-          return {
-            ok: false,
-            message: reasonText[result.reason ?? ''] ?? '不可升级',
-          };
-        }
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => {
-          const elementName = ELEMENT_NAMES[element];
-          const resonance = result.detail?.resonanceAfter;
-          return {
-            ok: true,
-            detail: result.detail,
-            message: resonance
-              ? `${elementName}升至第 ${result.detail?.stageAfter} 阶，${resonance.name}已激活！`
-              : `${elementName}升至第 ${result.detail?.stageAfter} 阶`,
-          };
-        });
+        return syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeRoot', element })) ?? SIGNED_OUT;
       },
 
       upgradeArray: () => {
-        const online = syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeArray' }));
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const { player } = get();
-        const result = upgradeSpiritArray(player);
-        if (!result.ok) {
-          const reasonText: Record<string, string> = {
-            max_level: '聚灵阵已至当前境界极致',
-            world_cap: '聚灵阵已达川国上限',
-            realm_cap: '聚灵阵已达当前境界上限',
-            insufficient_capacity: '材料仓容量不足',
-            insufficient_materials: '洞府材料不足（需灵木/玄铁/灵草）',
-          };
-          return {
-            ok: false,
-            message: reasonText[result.reason ?? ''] ?? '不可升级',
-          };
-        }
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => {
-          return {
-            ok: true,
-            detail: result.detail,
-            message: `聚灵阵升至第 ${result.detail?.toLevel} 重（每 5 秒产灵气 ${result.detail ? result.detail.qiPerSecondAfter * 5 : 0}）`,
-          };
-        });
+        return syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeArray' })) ?? SIGNED_OUT;
       },
 
       midBreakthrough: () => {
-        const online = syncClient.queue({ kind: 'midBreakthrough' });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const { player } = get();
-        const result = attemptMidStageBreakthrough(player);
-        if (!result.ok) {
-          return { ok: false, message: '修为未满，不可破境' };
-        }
-        return commitFeedback(get().saveLocal({ player: result.nextState }), () => {
-          announceBreakthrough(player, result.nextState, result.detail?.consumedCultivationMicro);
-          return { ok: true, message: '气机圆满，破境成功' };
-        });
+        return syncClient.queue({ kind: 'midBreakthrough' }) ?? SIGNED_OUT;
       },
 
       realmBreakthrough: (options) => {
-        const online = syncClient.queue({
+        return syncClient.queue({
           kind: 'realmBreakthrough',
           ...options,
-        });
-        if (online) return online;
-        get().advanceClock(Date.now());
-        const { player, devNonce } = get();
-        // 演示壳本地派生 roll（Phase 4 由服务端权威生成并持久化）
-        if (!isValidRngKeyPart(devNonce) || devNonce >= RNG_KEY_PART_MAX)
-          return { ok: false, message: '随机操作序号已用尽' };
-        const authoritativeRoll = keyedUniform(DEV_KEY_LOW, DEV_KEY_HIGH, devNonce);
-        const result = attemptRealmBreakthrough(player, {
-          authoritativeRoll, battleSeed:{keyLow:DEV_KEY_LOW,keyHigh:(DEV_KEY_HIGH^devNonce)>>>0},
-          ...options,
-        });
-        if (!result.ok) {
-          const reasonText: Record<string, string> = {
-            missing_rng_params: '随机参数缺失',
-            invalid_rng_params: '随机参数非法',
-            invalid_pill_for_realm: '此番渡劫不可服用这么多破境丹',
-            pill_missing: '破境丹不足',
-            terminal_realm: '已是川国极致',
-            cultivation_not_full: '修为未满，不可渡劫',
-            tribulation_weakness: '虚弱尚未消退，暂不可再次渡劫',
-            spirit_roots_untested: '须先测灵根，方可引气入体',
-          };
-          return {
-            ok: false,
-            message: reasonText[result.reason ?? ''] ?? '不可渡劫',
-          };
-        }
-        const finalPlayer = result.nextState;
-        return commitFeedback(get().saveLocal({
-          player: finalPlayer,
-          pills: getInventoryPillCounts(finalPlayer),
-          devNonce: devNonce + 1,
-        }), () => {
-          const detail = result.detail;
-          if (
-            detail &&
-            (detail.kind === 'realm-instant' ||
-              (detail.kind === 'realm-tribulation' && detail.success))
-          )
-            announceBreakthrough(player, finalPlayer, detail.consumedCultivationMicro);
-          if (detail?.kind === 'realm-tribulation' && !detail.success)
-            announceTribulationFailure(finalPlayer, detail.consumedCultivationMicro);
-          if (detail?.kind === 'realm-instant') {
-            return {
-              ok: true,
-              message: getCultivationTutorial(player)?.label ?? '引气入体，正式踏入修行之路',
-            };
-          }
-          if (detail?.kind === 'realm-tribulation' && detail.success) {
-            return {
-              ok: true,
-              feedback: { success: true, message: '天雷散尽，道基已成！' },
-              message: '渡劫成功，境界精进',
-            };
-          }
-          return {
-            ok: true,
-            feedback: {
-              success: false,
-              message: '天雷加身，渡劫失败——修为受创，需静养恢复',
-            },
-            message: '渡劫失败',
-          };
-        });
+        }) ?? SIGNED_OUT;
       },
 
-      readRecovery: async (source) => {
-        const stale = { ok: false as const, error: LOCAL_SAVE_STALE };
-        if (syncClient.isOnline() || !sameSaveIdentity(get().localSaveProblem?.damaged, source)) return stale;
-        const session = localSession;
-        const result = usesIndexedLocalSave()
-          ? await withIndexedLocalSave('readonly', session.signal, (slots) => readSaveRecovery(source, slots))
-            .catch(() => ({ ok: false as const, error: LOCAL_SAVE_READ_FAILED }))
-          : readSaveRecovery(source);
-        if (session.signal.aborted || syncClient.isOnline() ||
-            !sameSaveIdentity(get().localSaveProblem?.damaged, source)) return stale;
-        if (!result.ok && result.error === LOCAL_SAVE_STALE) await get().refreshLocalSave(true);
-        return result;
-      },
-      resetPlayer: (confirmed) => {
-        if (syncClient.isOnline() || (confirmed && !sameSaveIdentity(get().localSaveProblem?.damaged, confirmed.source)))
-          return { ok: false, invalidated: true, message: LOCAL_SAVE_STALE };
-        if (!confirmed && !import.meta.env.DEV)
-          return { ok: false, message: '请从本地存档提示确认重新开始。' };
-        if (pendingLocalWrite || (usesIndexedLocalSave() && !get().booted))
-          return { ok: false, message: localWriterMessage() };
-        const now = Date.now();
-        const session = localSession;
-        const save = {
-          player: createLocalPlayer(now),
-          savedAtMs: now,
-          pendingMs: 0,
-          devNonce: 1,
-          pills: {},
-          resetId: crypto.getRandomValues(new Uint32Array(4)).join('-'),
-          revision: get().localSaveRevision,
-        };
-        const finish = (result: ReturnType<typeof replaceLocalSave>): RecoveryFeedback => {
-          if (session.signal.aborted || syncClient.isOnline()) return { ok: result.ok, message: result.ok
-            ? '本地角色已重置，返回单机后查看。' : '已切换游戏模式，重置未提交。' };
-          if (!result.ok) {
-            const invalidated = result.error === LOCAL_SAVE_STALE;
-            if (invalidated) void get().refreshLocalSave(true);
-            return { ok: false, invalidated, message: `重置失败。${result.error}` };
-          }
-          allowSaveReset();
-          clearSectDeskSelections();
-          set({
-            ...initialPlayerView,
-            player: enableManualTribulation(save.player),
-            pills: save.pills,
-            clockAtMs: save.savedAtMs,
-            pendingMs: save.pendingMs,
-            devNonce: save.devNonce,
-            debugTimeScale: 1,
-            localSaveResetId: save.resetId,
-            localSaveRevision: result.revision,
-            localSaveSource: undefined,
-            localSaveProblem: null,
-            inventorySaveEpoch: get().inventorySaveEpoch + 1,
-            storageMessage: result.warning,
-            booted: true,
-          });
-          return { ok: true, message: confirmed ? '原存档已备份，新角色已创建。' : result.warning ?? '本地存档已重置，已返回大厅。' };
-        };
-        const restart = (slots?: Parameters<typeof replaceLocalSave>[1]) =>
-          confirmed ? restartLocalSave(save, confirmed.source, confirmed.raw, slots) : replaceLocalSave(save, slots);
-        if (!usesIndexedLocalSave()) return finish(restart());
-        const saving = withIndexedLocalSave('readwrite', session.signal, restart,
-          (result) => result.ok).catch(() => ({ ok: false as const, error: LOCAL_SAVE_FAILED })).then(finish)
-          .finally(() => { if (pendingLocalWrite === saving) pendingLocalWrite = undefined; });
-        pendingLocalWrite = saving;
-        return { ok: false, pending: true, message: '正在重置本地角色', completion: saving };
-      },
     }),
     {
       name: 'xianxia-ui-prefs',
@@ -2014,7 +611,7 @@ export const useGameStore = create<GameStore>()(
           }
         },
       })),
-      // 此键仅保存界面偏好；玩家进度由 localSave 单独按版本与时间锚点保存。
+      // 此键仅保存界面偏好；玩家进度只存在云端。
       partialize: (state) => ({
         isDark: state.isDark,
         activeTab: state.activeTab,
@@ -2022,3 +619,17 @@ export const useGameStore = create<GameStore>()(
     },
   ),
 );
+
+/** 退出登录或切换账号：清空内存中的角色与会话级界面状态，界面偏好保留。 */
+export function resetGameSession() {
+  clearSectDeskSelections();
+  const { inventorySaveEpoch } = useGameStore.getState();
+  useGameStore.setState({
+    ...initialPlayerView,
+    player: createInitialPlayerState(),
+    pills: {},
+    clockAtMs: 0,
+    pendingMs: 0,
+    inventorySaveEpoch: inventorySaveEpoch + 1,
+  });
+}

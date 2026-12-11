@@ -5,7 +5,7 @@ import { SESSION_KEY, SYNC_QUARANTINE_PREFIX, SyncClient, type Session } from '.
 const action: ClientAction = {kind:'testRoots'};
 function harness(current = false) {
   const session: Session = {
-    token:'private-credential', user:{id:'player',username:'hero'}, version:3,
+    token:'private-credential', user:{id:'player',username:'hero'},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'}, version:3,
     state:createInitialPlayerState(), pendingActions:[action],
     clientNumericVersion:3,clientCultivationRulesVersion:2,
     clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:current ? ATTRIBUTE_RULES_VERSION : undefined,
@@ -34,7 +34,7 @@ function harness(current = false) {
     return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion:version,version:4,serverNow:2000,
       state:session.state,actionResults:[]}, {status});
   },()=>1000,()=>0);
-  client.attach({getPlayer:createInitialPlayerState,apply:()=>{applied++;},local:()=>{}});
+  client.attach({getPlayer:createInitialPlayerState,apply:()=>{applied++;},reset:()=>{}});
   return {client,memory,urls,sent,session,
     setHealth:(v:number|undefined)=>{health=v;},setVersion:(v:number|undefined)=>{version=v;},
     setSkillRules:(v:string|undefined)=>{skillRules=v;},

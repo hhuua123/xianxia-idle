@@ -36,7 +36,7 @@ function harness() {
       const credentials = JSON.parse(options!.body as string) as { password: string };
       return credentials.password === 'wrong'
         ? Response.json({ message: 'invalid credentials' }, { status: 401 })
-        : Response.json({ skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, token: 'test', user: { id: 'u', username: 'hero' }, version });
+        : Response.json({ skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, token: 'test', user: { id: 'u', username: 'hero' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' }, version });
     }
     const body = syncRequestSchema.parse(JSON.parse(options!.body as string));
     requests.push({ at: mono, body });
@@ -84,7 +84,7 @@ function harness() {
       apply: (p) => {
         player = p;
       },
-      local: () => {},
+      reset: () => {},
     });
     return client;
   };
@@ -130,7 +130,7 @@ it.each(['network', 423, 429, 503] as const)(
   '持续%s失败进入退避，30分钟不超过6次请求且不修改队列/版本',
   async (mode) => {
     const f = harness();
-    await f.client.authenticate('login', 'hero', 'password');
+    await f.client.login('hero', 'password');
     f.client.queue({ kind: 'preset', id: 'balanced' });
     const before = JSON.parse(f.memory.get(SESSION_KEY)!);
     f.setMode(mode);
@@ -152,7 +152,7 @@ it.each([401, 403, 'html401'] as const)(
   '%s触发需重新登录标记，暂停心跳与前台恢复，人工重试仍可发起',
   async (mode) => {
     const f = harness();
-    await f.client.authenticate('login', 'hero', 'password');
+    await f.client.login('hero', 'password');
     f.client.queue({ kind: 'preset', id: 'balanced' });
     f.setMode(mode);
     await poll(f, 30 * 60000);
@@ -168,7 +168,7 @@ it.each([401, 403, 'html401'] as const)(
     expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual(
       before.pendingActions,
     );
-    await expect(f.client.authenticate('login', 'hero', 'wrong')).rejects.toThrow();
+    await expect(f.client.login('hero', 'wrong')).rejects.toThrow();
     expect(f.client.getSnapshot().needsReauth).toBe(true);
     const restored = f.makeClient();
     restored.restore();
@@ -177,7 +177,7 @@ it.each([401, 403, 'html401'] as const)(
     expect(f.requests).toHaveLength(3);
     expect(restored.getSnapshot().needsReauth).toBe(true);
     f.setMode('ok');
-    await f.client.authenticate('login', 'hero', 'password');
+    await f.client.login('hero', 'password');
     expect(f.client.getSnapshot().needsReauth).toBe(false);
     expect(f.client.getSnapshot().authenticated).toBe(true);
     expect(f.client.getSnapshot().pending).toBe(0);
@@ -190,7 +190,7 @@ it.each([401, 403, 'html401'] as const)(
 );
 it('前台恢复遵守故障冷却，明确人工重试可提前恢复，成功后重置退避', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   f.setMode(503);
   await poll(f, SYNC_INTERVAL_MS);
@@ -207,7 +207,7 @@ it('前台恢复遵守故障冷却，明确人工重试可提前恢复，成功�
 });
 it('丢失消费成功回执后自动重试保持原版本，409纠偏不重复吃丹', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.setMode('lost');
   const instanceId = f.player.inventory[0].instanceId;
   expect(f.client.queue({ kind: 'growth', command: { type: 'usePill', instanceId } })?.ok).toBe(
@@ -225,7 +225,7 @@ it('丢失消费成功回执后自动重试保持原版本，409纠偏不重复�
 });
 it('长期故障退避有上限且429 Retry-After不会被轮询跳过', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.setMode(429);
   f.setRetryAfter('1200');
   await poll(f, 25 * 60000);
@@ -242,7 +242,7 @@ it('长期故障退避有上限且429 Retry-After不会被轮询跳过', async (
 
 it('已提交消费丢回执再遇Token过期，重新登录仍携原版本纠偏且不重复消费', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.setMode('lost');
   f.client.queue({
     kind: 'growth',
@@ -255,7 +255,7 @@ it('已提交消费丢回执再遇Token过期，重新登录仍携原版本纠�
   expect(f.client.getSnapshot().needsReauth).toBe(true);
   expect(f.server.inventory[0].quantity).toBe(1);
   f.setMode('ok');
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   expect(f.requests.at(-1)!.body).toEqual(sent);
   expect(f.client.getSnapshot().pending).toBe(0);
   expect(f.client.getSnapshot().needsReauth).toBe(false);
@@ -264,7 +264,7 @@ it('已提交消费丢回执再遇Token过期，重新登录仍携原版本纠�
 });
 it('存储写入失败也不解除内存中的重新登录要求，人工成功拉取不绕过重新登录', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   f.setMode(401);
   const original = f.storage.setItem;
@@ -285,7 +285,7 @@ it('存储写入失败也不解除内存中的重新登录要求，人工成功�
   const manualCount = f.requests.length;
   await poll(f, f.mono + SYNC_INTERVAL_MS);
   expect(f.requests).toHaveLength(manualCount);
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   expect(f.client.getSnapshot().needsReauth).toBe(false);
   expect(f.committedActions).toBe(1);
 });

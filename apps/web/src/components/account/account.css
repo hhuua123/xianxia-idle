@@ -1,0 +1,498 @@
+/* 账号关卡：登录 / 创角 / 读取。只使用 game-theme.css 中已有的色彩与字体 token。 */
+
+.gate-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+  color: var(--text-primary);
+}
+.gate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-canvas) url('/assets/lobby/scene_dawn.webp') center 62% / cover no-repeat;
+}
+.gate-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* 宣纸蒙版：上浅下实，保证表单可读，同时留出远山与晨光。 */
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in srgb, var(--bg-canvas) 58%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-canvas) 30%, transparent) 0%, color-mix(in srgb, var(--bg-canvas) 62%, transparent) 100%);
+}
+.dark .gate-backdrop {
+  background-image: url('/assets/lobby/scene_night.webp');
+}
+.dark .gate-backdrop::after {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgb(12 19 20 / 0.55), transparent 72%),
+    linear-gradient(180deg, rgb(12 19 20 / 0.45) 0%, rgb(12 19 20 / 0.82) 100%);
+}
+@media (max-width: 767px) {
+  .gate-backdrop { background-image: url('/assets/lobby/scene_dawn_portrait.webp'); background-position: center 70%; }
+  .dark .gate-backdrop { background-image: url('/assets/lobby/scene_night_portrait.webp'); }
+}
+
+.gate-stage {
+  width: min(440px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  animation: gate-rise 420ms cubic-bezier(.2, .7, .2, 1) both;
+}
+.role-stage { width: min(960px, 100%); }
+@keyframes gate-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 题签：朱砂方印 + 宋体题名 */
+.gate-title {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.gate-title h1 {
+  margin: 0;
+  font-size: clamp(28px, 7vw, 38px);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: var(--text-primary);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--bg-canvas) 70%, transparent);
+}
+.gate-title.is-compact h1 { font-size: clamp(24px, 6vw, 30px); letter-spacing: 0.2em; text-indent: 0.2em; }
+.gate-title p {
+  margin: 0;
+  font-family: var(--font-scroll);
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--text-secondary);
+}
+.gate-seal {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--accent-cinnabar);
+  outline: 1px solid color-mix(in srgb, var(--accent-cinnabar) 35%, transparent);
+  outline-offset: 2px;
+  color: var(--accent-cinnabar);
+  font-family: var(--font-scroll);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
+
+.gate-card.scroll-card {
+  width: 100%;
+  padding: 26px 26px 20px;
+  background: var(--hud-surface);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 18px 50px -24px rgb(30 36 32 / 35%);
+}
+@media (max-width: 420px) {
+  .gate-card.scroll-card { padding: 22px 18px 16px; }
+}
+.gate-section-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--text-secondary);
+}
+.gate-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.gate-divider::before,
+.gate-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+/* 表单 */
+.gate-form { display: grid; gap: 14px; margin-top: 4px; }
+.gate-field { display: grid; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+.gate-field > span:first-child { font-family: var(--font-scroll); letter-spacing: 0.12em; color: var(--text-primary); }
+.gate-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+  color: var(--text-primary);
+  font-size: 15px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.gate-field input:focus {
+  outline: none;
+  border-color: var(--accent-jade);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-jade) 16%, transparent);
+}
+.gate-field input[aria-invalid='true'] { border-color: var(--accent-cinnabar); }
+.gate-password { position: relative; display: block; }
+.gate-password input { padding-right: 46px; }
+.gate-reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+}
+.gate-reveal svg { width: 20px; height: 20px; }
+.gate-reveal:hover { color: var(--accent-jade); }
+.gate-hint { margin: -4px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
+.gate-error { margin: 0; font-size: 13px; line-height: 1.6; color: var(--accent-cinnabar); }
+.gate-options { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.gate-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.gate-check input {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--accent-jade) 55%, var(--border-subtle));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg-canvas) 85%, transparent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.gate-check input::after {
+  content: '';
+  width: 8px;
+  height: 4px;
+  border-left: 1.6px solid var(--bg-canvas);
+  border-bottom: 1.6px solid var(--bg-canvas);
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform 140ms ease;
+}
+.gate-check input:checked { background: var(--button-jade); border-color: var(--button-jade); }
+.gate-check input:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+.gate-submit.seal-button { width: 100%; min-height: 48px; font-size: 16px; letter-spacing: 0.3em; }
+
+.gate-route {
+  margin-top: 16px;
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 10px;
+  font-size: 13px;
+}
+.gate-route summary {
+  width: fit-content;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-scroll);
+  letter-spacing: 0.12em;
+}
+.gate-route summary::-webkit-details-marker { display: none; }
+.gate-route summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+.gate-route[open] summary::before { transform: rotate(45deg); }
+.gate-route-body { display: grid; gap: 10px; padding-top: 8px; }
+.gate-footnote { margin: 0; font-size: 12px; letter-spacing: 0.08em; color: var(--text-secondary); }
+
+/* 建号确认 */
+.gate-confirm-text { margin: 0 0 8px; line-height: 1.8; }
+.gate-confirm-text strong {
+  padding: 0 4px;
+  font-family: var(--font-scroll);
+  font-size: 1.1em;
+  color: var(--accent-gold);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-gold) 50%, transparent);
+  word-break: break-all;
+}
+.gate-confirm-actions { display: grid; margin-top: 16px; }
+
+/* 圆形头像 */
+.player-avatar {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--slot-bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-gold) 45%, var(--border-subtle)), 0 0 0 3px color-mix(in srgb, var(--bg-card) 80%, transparent);
+  color: var(--text-secondary);
+}
+.player-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+.player-avatar-blank { width: 70%; height: 70%; }
+.player-avatar.is-sm { width: 40px; height: 40px; }
+.player-avatar.is-md { width: 52px; height: 52px; }
+.player-avatar.is-lg { width: 72px; height: 72px; }
+.player-avatar.is-xl { width: 100%; height: 100%; }
+
+/* 账号列表 */
+.account-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.account-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg-card) 70%, transparent);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.account-row:hover { border-color: color-mix(in srgb, var(--accent-jade) 45%, var(--border-subtle)); }
+.account-row.is-current {
+  border-color: var(--accent-jade);
+  background: color-mix(in srgb, var(--accent-jade) 7%, var(--bg-card));
+}
+.account-row-pick {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.account-row-pick:disabled { cursor: progress; opacity: 0.7; }
+.account-row-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.account-row-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-scroll);
+  font-size: 15px;
+  font-weight: 600;
+}
+.account-row-text strong.is-blank { color: var(--text-secondary); font-weight: 500; }
+.account-row-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-secondary); }
+.account-row-badges { display: flex; gap: 4px; flex: none; }
+.account-row-forget {
+  flex: none;
+  width: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-left: 1px solid var(--border-subtle);
+  background: none;
+  color: var(--text-secondary);
+}
+.account-row-forget svg { width: 14px; height: 14px; }
+.account-row-forget:hover { color: var(--accent-cinnabar); }
+.account-row-confirm {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.account-row-confirm > span { flex: 1 1 100%; }
+.account-row-confirm .seal-button { min-height: 36px; padding: 6px 14px; }
+
+/* 创角 */
+.role-layout {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .role-layout { grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr); align-items: start; gap: 22px; }
+  .role-preview.scroll-card { position: sticky; top: 24px; }
+}
+.role-preview.scroll-card { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.role-portrait {
+  position: relative;
+  width: clamp(132px, 38vw, 200px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.role-portrait .player-avatar {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-gold) 70%, transparent), 0 0 0 7px color-mix(in srgb, var(--bg-card) 90%, transparent), 0 10px 30px -12px rgb(30 36 32 / 45%);
+}
+.role-portrait-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--accent-gold) 55%, transparent);
+  animation: spin-slow 60s linear infinite;
+  pointer-events: none;
+}
+.role-name {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 6px;
+  font-family: var(--font-scroll);
+  font-size: clamp(22px, 5.4vw, 28px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  word-break: break-all;
+}
+.role-name .is-placeholder { color: color-mix(in srgb, var(--text-secondary) 70%, transparent); font-weight: 500; }
+.role-tag { font-family: inherit; font-size: 0.62em; font-weight: 500; letter-spacing: 0.04em; color: var(--accent-gold); font-variant-numeric: tabular-nums; }
+.role-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.role-lock-note { margin: 0; max-width: 28em; }
+
+.role-form.scroll-card { display: grid; gap: 14px; }
+.role-field-head { display: flex; justify-content: space-between; align-items: baseline; }
+.role-field-head small { font-family: 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif; font-size: 12px; letter-spacing: 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.role-field-head small.is-over { color: var(--accent-cinnabar); }
+.role-name-input { position: relative; display: block; }
+.role-name-input input { padding-right: 80px; font-family: var(--font-scroll); font-size: 17px; letter-spacing: 0.08em; }
+.role-name-suffix {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.role-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.role-fieldset legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-family: var(--font-scroll);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+}
+.role-gender { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.role-gender .seal-button { min-height: 46px; font-size: 15px; letter-spacing: 0.2em; }
+.role-avatars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 560px) and (max-width: 1023px) {
+  .role-avatars { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+.role-avatar {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--slot-bg);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.role-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+.role-avatar:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent-gold) 60%, var(--border-subtle)); }
+.role-avatar.is-selected {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px var(--accent-gold), 0 0 0 5px color-mix(in srgb, var(--accent-gold) 22%, transparent);
+}
+.role-avatar.is-selected::after {
+  content: '';
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--button-jade) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fffdf5' stroke-width='1.8'/%3E%3C/svg%3E") center/70% no-repeat;
+  box-shadow: 0 0 0 2px var(--bg-card);
+}
+.role-avatars-empty {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 1px dashed var(--border-subtle);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.role-actions { display: grid; gap: 8px; }
+@media (max-width: 1023px) {
+  /* 手机与平板：主按钮吸底，长表单滚动时不丢失。 */
+  .role-actions {
+    position: sticky;
+    bottom: calc(-1 * max(28px, env(safe-area-inset-bottom)));
+    margin: 0 -18px -16px;
+    padding: 12px 18px max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent, var(--hud-surface) 22%);
+  }
+}
+
+/* 读取中 */
+.gate-loading.scroll-card { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.gate-loading .seal-button { width: 100%; }
+.gate-loading-text { margin: 0; font-family: var(--font-scroll); letter-spacing: 0.1em; }
+.gate-loading-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-jade) 30%, transparent);
+  border-top-color: var(--accent-jade);
+  animation: spin-slow 1.6s linear infinite;
+}
+
+/* 设置弹窗里的账号卡片 */
+.settings-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 35%, var(--border-subtle));
+  background: color-mix(in srgb, var(--accent-gold) 5%, var(--bg-card));
+}
+.settings-account-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.settings-account-text strong { font-family: var(--font-scroll); font-size: 18px; letter-spacing: 0.06em; word-break: break-all; }
+.settings-account-text strong small { margin-left: 4px; font-size: 0.7em; font-weight: 500; color: var(--accent-gold); }
+.settings-account-text span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.settings-account-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.settings-switch-foot { display: grid; gap: 8px; margin-top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-stage { animation: none; }
+  .role-portrait-ring, .gate-loading-mark { animation: none; }
+  .role-avatar:hover { transform: none; }
+}

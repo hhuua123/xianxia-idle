@@ -67,7 +67,7 @@ function harness() {
           return Response.json({
             skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
             token: 'token-A',
-            user: { id: 'A', username: 'A' },
+            user: { id: 'A', username: 'A' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
             version: 1,
           });
         return loginB.promise;
@@ -85,7 +85,7 @@ function harness() {
     apply: (p) => {
       applied.push({ user: client.getSnapshot().username, age: p.age });
     },
-    local: () => {},
+    reset: () => {},
   });
   return {
     client,
@@ -99,7 +99,7 @@ function harness() {
     },
     acceptB: () =>
       loginB.resolve(
-        Response.json({ skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, token: 'token-B', user: { id: 'B', username: 'B' }, version: 7 }),
+        Response.json({ skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, token: 'token-B', user: { id: 'B', username: 'B' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' }, version: 7 }),
       ),
     rejectB: () =>
       loginB.resolve(Response.json({ message: 'invalid credentials' }, { status: 401 })),
@@ -107,10 +107,10 @@ function harness() {
 }
 it('B认证请求未返回时阻止A心跳，B首同步必须独立请求且读完B响应体才启用操作', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'A', 'password');
+  await f.client.login('A', 'password');
   f.setMono(SYNC_INTERVAL_MS - 1);
   let finished = false;
-  const login = f.client.authenticate('login', 'B', 'password').then(() => {
+  const login = f.client.login('B', 'password').then(() => {
     finished = true;
   });
   f.setMono(SYNC_INTERVAL_MS);
@@ -136,7 +136,7 @@ it('B认证请求未返回时阻止A心跳，B首同步必须独立请求且读�
   });
   expect(f.applied.at(-1)).toEqual({ user: 'B', age: 66 });
   expect(JSON.parse(f.memory.get(SESSION_KEY)!)).toMatchObject({
-    user: { id: 'B' },
+    user: { id: 'B' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
     state: { age: 66 },
     version: 8,
   });
@@ -144,16 +144,16 @@ it('B认证请求未返回时阻止A心跳，B首同步必须独立请求且读�
 });
 it('旧心跳已收到响应头但响应体未完成时拒绝切换；完成后重试B获取自己的状态', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'A', 'password');
+  await f.client.login('A', 'password');
   f.setMono(SYNC_INTERVAL_MS);
   const old = f.client.syncNow();
   await settle();
-  await expect(f.client.authenticate('login', 'B', 'password')).rejects.toThrow('同步进行中');
+  await expect(f.client.login('B', 'password')).rejects.toThrow('同步进行中');
   expect(f.requests.some((r) => r.username === 'B')).toBe(false);
   expect(f.client.getSnapshot().username).toBe('A');
   f.aBody.finish();
   await old;
-  const login = f.client.authenticate('login', 'B', 'password');
+  const login = f.client.login('B', 'password');
   f.acceptB();
   await settle();
   expect(f.client.getSnapshot().authenticated).toBe(false);
@@ -168,9 +168,9 @@ it('旧心跳已收到响应头但响应体未完成时拒绝切换；完成后�
 });
 it('认证期间拒绝第二次认证与退出，失败后解除互斥并保留A会话', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'A', 'password');
-  const login = f.client.authenticate('login', 'B', 'password');
-  await expect(f.client.authenticate('login', 'C', 'password')).rejects.toThrow();
+  await f.client.login('A', 'password');
+  const login = f.client.login('B', 'password');
+  await expect(f.client.login('C', 'password')).rejects.toThrow();
   expect(() => f.client.logout()).toThrow();
   expect(f.requests.some((r) => r.username === 'C')).toBe(false);
   f.rejectB();
@@ -190,8 +190,8 @@ it('认证期间拒绝第二次认证与退出，失败后解除互斥并保留A
 });
 it('B首同步响应体失败时保持未认证，人工重试只请求B且不启用A状态', async () => {
   const f = harness();
-  await f.client.authenticate('login', 'A', 'password');
-  const login = f.client.authenticate('login', 'B', 'password');
+  await f.client.login('A', 'password');
+  const login = f.client.login('B', 'password');
   f.acceptB();
   await settle();
   f.bBody.fail();

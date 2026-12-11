@@ -10,6 +10,7 @@ import {
   getCultivationPeriodCapPoints,
   getCultivationProgress,
   resourceUnits,
+  formatPlayerTag,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type TabId } from '../stores/gameStore';
 import { RealmLabel } from './game/RealmGrade';
@@ -19,7 +20,7 @@ import { SystemSprite } from './system/SystemSprite';
 import { ScrollModal, SealButton } from './game';
 import { AuthModal, SettingsButton } from './AuthModal';
 import { CycleHud } from './events/WorldPanels';
-import { EncounterEntry } from './LocalLoop';
+import { EncounterEntry } from './GameEvents';
 import { syncClient } from '../services/syncClient';
 import { exactCultivationMicro, formatCultivationCompact, formatCultivationMicro } from '../lib/cultivationPresentation';
 import {
@@ -67,7 +68,7 @@ export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: bo
           title={status.message}
         >
           <span className="sr-only">
-            {status.online ? status.username : '本地单机'} {status.message}{' '}
+            {status.profile ? formatPlayerTag(status.profile) : status.username} {status.message}{' '}
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>
@@ -78,7 +79,7 @@ export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: bo
       <h1>川国修仙录</h1>
       <div className="lobby-system-actions">
         <CycleHud />
-        <AuthModal settingsOnly />
+        <AuthModal />
       </div>
     </header>
   );
@@ -107,7 +108,7 @@ function LobbyTopbar() {
           title={status.message}
         >
           <span className="sr-only">
-            {status.online ? status.username : '本地单机'} {status.message}{' '}
+            {status.profile ? formatPlayerTag(status.profile) : status.username} {status.message}{' '}
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>

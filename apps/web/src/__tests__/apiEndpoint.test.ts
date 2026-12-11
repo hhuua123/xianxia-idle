@@ -24,7 +24,7 @@ function fixture(defaultUrl = '') {
       ? Response.json({
           skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
           token: `token-${url}`,
-          user: { id: 'same-id', username: 'hero' },
+          user: { id: 'same-id', username: 'hero' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
           version: 1,
         })
       : Response.json({
@@ -60,7 +60,7 @@ it('只接受HTTP(S)服务器来源，标准化尾斜杠并拒绝路径、凭据
 });
 it('构建默认地址及运行期地址用于认证和同步，切换后不会把旧Token发到新服务器', async () => {
   const f = fixture('http://127.0.0.1:3000');
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   expect(f.requests[0].url).toBe('http://127.0.0.1:3000/api/auth/login');
   expect(f.requests[1].token).toContain('127.0.0.1:3000');
   f.client.setApiBaseUrl('https://new.example/');
@@ -68,14 +68,14 @@ it('构建默认地址及运行期地址用于认证和同步，切换后不会�
   expect(f.memory.has(SESSION_KEY)).toBe(false);
   await f.client.autoSync('foreground');
   expect(f.requests).toHaveLength(2);
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   expect(f.requests[2]).toEqual({ url: 'https://new.example/api/auth/login', token: null });
   expect(f.requests[3].token).toContain('https://new.example');
   expect(f.create().getApiBaseUrl()).toBe('https://new.example');
 });
 it('待同步队列阻止跨服，版本及凭据保留，保存后才可切换', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   const saved = f.memory.get(SESSION_KEY);
   expect(() => f.client.setApiBaseUrl('https://new.example')).toThrow('待同步');
@@ -92,7 +92,7 @@ it('认证和响应体解析期间均阻止切换服务器', async () => {
     complete = resolve;
   });
   const client = new SyncClient(f.storage, () => held);
-  const login = client.authenticate('login', 'hero', 'password');
+  const login = client.login('hero', 'password');
   expect(() => client.setApiBaseUrl('https://new.example')).toThrow('正在连接');
   complete(Response.json({ message: 'rejected' }, { status: 401 }));
   await expect(login).rejects.toThrow();
@@ -100,7 +100,7 @@ it('认证和响应体解析期间均阻止切换服务器', async () => {
 });
 it('缓存会话与服务器绑定，拒绝跨来源恢复；旧无来源存档只兼容同源', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
   delete saved.apiBaseUrl;
   f.memory.set(SESSION_KEY, JSON.stringify(saved));
@@ -115,7 +115,7 @@ it('缓存会话与服务器绑定，拒绝跨来源恢复；旧无来源存档�
 });
 it('存储清除失败时撤销地址变更，原会话仍只请求原服务器', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   const client = f.create();
   client.restore();
   await new Promise(setImmediate);

@@ -2,6 +2,11 @@ import { useActionNotice } from './game/ActionNotice';
 import { setBattleMotion, useBattleMotion, type BattleMotionPref } from './battle/battlePrefs';
 import { useGameStore } from '../stores/gameStore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { formatPlayerTag, PLAYER_GENDER_LABEL } from '@xianxia/shared';
+import { accountMemory, type RememberedAccount } from '../services/accountMemory';
+import { signOut, switchTo } from '../services/accountSession';
+import { AccountList, PlayerAvatar } from './account/AccountList';
+import './account/account.css';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
 import { getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
@@ -39,22 +44,49 @@ export function SettingsButton({ onClick = openSettings }: { onClick?: () => voi
     </SealButton>
   );
 }
-export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) {
+/** 系统设置：账号卡片、切换账号、退出登录、同步状态与界面偏好。全局只挂一份。 */
+export function AuthModal() {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot),
     [open, setOpen] = useState(false),
-    [serverUrl, setServerUrl] = useState(syncClient.getApiBaseUrl),
-    [mode, setMode] = useState<'login' | 'register'>('login'),
-    [username, setUsername] = useState(''),
-    [password, setPassword] = useState(''),
+    [switching, setSwitching] = useState(false),
+    [confirmLogout, setConfirmLogout] = useState(false),
     [error, setError] = useActionNotice(''),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = useState<string | null>(null),
     [reports, setReports] = useState<SyncBattle[]>([]);
+  useSyncExternalStore(accountMemory.subscribe, accountMemory.snapshot);
+  const accounts = accountMemory.list(syncClient.getApiBaseUrl());
   useEffect(() => {
-    if (!settingsOnly) return;
     const show = () => setOpen(true);
     window.addEventListener(OPEN_SETTINGS_EVENT, show);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, show);
-  }, [settingsOnly]);
+  }, []);
+  const run = async (label: string, task: () => Promise<void>) => {
+    setError('');
+    setBusy(label);
+    try {
+      await task();
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : '暂时无法完成，请稍后再试', 'cinnabar');
+    } finally {
+      setBusy(null);
+    }
+  };
+  const pick = (account: RememberedAccount) => run(account.username, async () => {
+    if (account.username === status.username) return;
+    if ((await switchTo(account)) === 'needs_password') {
+      // 没有保存密码：退出到登录页，由登录页预填账号补密码。
+      await signOut();
+      return;
+    }
+    setSwitching(false);
+    setOpen(false);
+    floatText(`已切换到 ${account.profile ? formatPlayerTag(account.profile) : account.username}`, 'jade');
+  });
+  const logout = () => run('logout', async () => {
+    await signOut();
+    setConfirmLogout(false);
+    setOpen(false);
+  });
   useEffect(() => {
     const listener = (event: Event) => {
       const response = (event as CustomEvent<SyncResponse>).detail;
@@ -94,17 +126,58 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
     window.addEventListener('xianxia-sync-results', listener);
     return () => window.removeEventListener('xianxia-sync-results', listener);
   }, []);
+  const profile = status.profile;
   return (
     <>
-      {settingsOnly ? (
-        <SettingsButton onClick={() => setOpen(true)} />
-      ) : (
-        <SealButton variant="ink" onClick={() => setOpen(true)}>
-          登录 / 注册
-        </SealButton>
-      )}
-      <ScrollModal open={open} title="系统设置" onClose={() => setOpen(false)}>
-        <div className="sync-strip" aria-label="账号与同步状态">
+      <SettingsButton onClick={() => setOpen(true)} />
+      <ScrollModal open={open} title="系统设置" onClose={() => { setOpen(false); setSwitching(false); setConfirmLogout(false); }}>
+        <section className="settings-account" aria-label="当前账号">
+          <PlayerAvatar profile={profile} size="md" />
+          <div className="settings-account-text">
+            <strong>
+              {profile ? profile.displayName : '未定道号'}
+              {profile && <small>#{profile.playerNo}</small>}
+            </strong>
+            <span>
+              {profile && <SealBadge variant="jade">{PLAYER_GENDER_LABEL[profile.gender]}</SealBadge>}
+              账号 {status.username}
+            </span>
+          </div>
+        </section>
+        <div className="settings-account-actions">
+          <SealButton variant="ink" disabled={!!busy} aria-expanded={switching} onClick={() => { setSwitching((v) => !v); setConfirmLogout(false); }}>
+            切换账号
+          </SealButton>
+          <SealButton variant="cinnabar" disabled={!!busy} onClick={() => { setConfirmLogout(true); setSwitching(false); }}>
+            退出登录
+          </SealButton>
+        </div>
+        {switching && (
+          <div className="settings-switch-foot">
+            <AccountList
+              accounts={accounts}
+              current={status.username}
+              busy={busy && busy !== 'logout' ? busy : null}
+              onPick={(account) => void pick(account)}
+              onForget={(account) => void accountMemory.forget(account.apiBaseUrl, account.username)}
+            />
+            <SealButton variant="ink" disabled={!!busy} onClick={() => void run('other', async () => { await signOut(); setOpen(false); })}>
+              登录其他账号
+            </SealButton>
+          </div>
+        )}
+        {confirmLogout && (
+          <div className="settings-switch-foot" role="group" aria-label="确认退出登录">
+            <p className="sect-intro">
+              {status.pending ? `还有 ${status.pending} 项操作未同步，退出前会先同步。` : '退出后回到登录页，进度已保存在云端。'}
+            </p>
+            <SealButton variant="cinnabar" disabled={!!busy} onClick={() => void logout()}>
+              {busy === 'logout' ? '正在同步' : '确认退出'}
+            </SealButton>
+          </div>
+        )}
+        {error && <p className="gate-error" role="alert">{error}</p>}
+        <div className="sync-strip" aria-label="同步状态">
           <svg
             width="16"
             height="16"
@@ -124,26 +197,13 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
               </>
             )}
           </svg>
-          <SealBadge variant={status.online ? 'jade' : 'ink'}>
-            {status.online ? status.username : '本地单机'}
-          </SealBadge>
+          <SealBadge variant={status.online ? 'jade' : 'ink'}>{status.online ? '云端' : '未连接'}</SealBadge>
           <span role="status">
             {status.message}
             {status.pending ? ` · 待存 ${status.pending}` : ''}
           </span>
-          <SealButton
-            variant="ink"
-            disabled={status.busy}
-            onClick={async () => {
-              if (status.online) await syncClient.syncNow();
-              else {
-                const error = await useGameStore.getState().saveLocal();
-                setError(error ?? '');
-                if (!error) floatText('本地进度已保存', 'jade');
-              }
-            }}
-          >
-            手动保存
+          <SealButton variant="ink" disabled={status.busy || !status.online} onClick={() => void syncClient.syncNow()}>
+            立即同步
           </SealButton>
         </div>
         <SealButton
@@ -154,110 +214,6 @@ export function AuthModal({ settingsOnly = false }: { settingsOnly?: boolean }) 
           切换昼夜主题
         </SealButton>
         <BattleMotionSetting />
-        <p className="sect-intro">云端账号独立保存进度，本地单机存档仍保留在此设备。</p>
-        <div className="auth-form" role="group" aria-label="后端服务器设置">
-          <label>
-            后端服务器地址
-            <input
-              type="url"
-              placeholder="留空使用当前网站"
-              value={serverUrl}
-              disabled={busy || status.busy}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(e) => setServerUrl(e.target.value)}
-            />
-          </label>
-          <p className="sect-intro">
-            填写 http(s)://主机:端口，留空使用当前网站。切换会退出原云籍；待同步操作须先保存。
-          </p>
-          <SealButton
-            variant="ink"
-            disabled={busy || status.busy}
-            onClick={() => {
-              setError('');
-              try {
-                syncClient.setApiBaseUrl(serverUrl);
-                setServerUrl(syncClient.getApiBaseUrl());
-                setPassword('');
-              } catch (e) {
-                setError(e instanceof Error ? e.message : '服务器切换失败');
-              }
-            }}
-          >
-            保存服务器地址
-          </SealButton>
-        </div>
-        <form
-          className="auth-form"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setError('');
-            setBusy(true);
-            try {
-              syncClient.setApiBaseUrl(serverUrl);
-              setServerUrl(syncClient.getApiBaseUrl());
-              await syncClient.authenticate(mode, username, password);
-              setPassword('');
-              if (syncClient.getSnapshot().authenticated) setOpen(false);
-              else setError(syncClient.getSnapshot().message);
-            } catch (e) {
-              setError(e instanceof Error ? e.message : '连接失败');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <label>
-            账号
-            <input
-              autoComplete="username"
-              required
-              minLength={3}
-              maxLength={32}
-              pattern="[a-zA-Z0-9_]+"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-          </label>
-          <label>
-            密码
-            <input
-              type="password"
-              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-              required
-              minLength={10}
-              maxLength={64}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          <p className="sect-intro">账号 3–32 位字母、数字或下划线；密码 10–64 位。</p>
-          <SealButton type="submit" variant="gold" disabled={busy || status.busy}>
-            {busy ? '正在连接' : mode === 'login' ? '登录云籍' : '注册云籍'}
-          </SealButton>
-          <SealButton
-            type="button"
-            variant="ink"
-            onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-          >
-            {mode === 'login' ? '创建新账号' : '已有账号，去登录'}
-          </SealButton>
-        </form>
-
-        <SealButton
-          variant="ink"
-          onClick={() => {
-            try {
-              if (status.online) syncClient.logout();
-              setOpen(false);
-            } catch (e) {
-              setError(e instanceof Error ? e.message : '暂无法切换');
-            }
-          }}
-        >
-          本地单机体验
-        </SealButton>
       </ScrollModal>
       <BattleReportModal
         report={reports[0]?.report ?? null}

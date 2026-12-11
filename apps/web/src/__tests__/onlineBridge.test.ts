@@ -56,7 +56,7 @@ it.each([200, 401, 503])(
       JSON.stringify({
         skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
         token: 'test',
-        user: { id: 'u', username: 'hero' },
+        user: { id: 'u', username: 'hero' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
         version: 1,
         pendingActions: [],
         state: createInitialPlayerState(),

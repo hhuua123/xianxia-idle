@@ -1,9 +1,7 @@
 import { useActionNotice } from './game/ActionNotice';
-import { syncClient } from '../services/syncClient';
 import { useEffect, useRef, useState } from 'react';
 import { formatEncounterReceipt, isEncounterReceipt } from '../lib/encounterPresentation';
 import {
-  MAP_CONFIG,
   type SyncResponse,
   ENCOUNTERS,
   isEncounterChoiceAvailable,
@@ -15,7 +13,6 @@ import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import {
   SealButton,
   ScrollModal,
-  ScrollCard,
   SealBadge,
   GameNumber,
   ItemName,
@@ -244,139 +241,6 @@ export function OfflineReport() {
         </div>
       )}
     </ScrollModal>
-  );
-}
-export function DevDebugger() {
-  const store = useGameStore(),
-    [open, setOpen] = useState(false),
-    [notice, setNotice] = useActionNotice('');
-  if (!import.meta.env.DEV) return null;
-  return (
-    <aside
-      className="dev-debugger fixed bottom-20 right-3 z-40 max-w-[calc(100vw-24px)] lg:bottom-6"
-      aria-label="开发期调试"
-    >
-      {open && (
-        <ScrollCard variant="gold" className="mb-2 w-72 max-w-full space-y-3">
-          <p className="text-xs text-[var(--text-secondary)]">
-            本地演示 · 时间与奖励可调，不作为线上结算依据
-          </p>
-          <div className="grid grid-cols-3 gap-2" aria-label="调试时间倍率">
-            {([1, 10, 20] as const).map(scale => <SealButton key={scale}
-              variant={store.debugTimeScale === scale ? 'jade' : 'ink'}
-              aria-pressed={store.debugTimeScale === scale}
-              disabled={syncClient.isOnline()}
-              onClick={() => store.setDebugTimeScale(scale)}>{scale}倍速</SealButton>)}
-          </div>
-          <p className="text-xs">单机时间加速：修为、灵气与洞府统一推进，寿元与耗粮也同步推进。在线模式不可用。</p>
-          <div className="grid grid-cols-2 gap-2">
-            {[2, 6, 24, 72].map((hours) => (
-              <SealButton
-                key={hours}
-                variant="ink"
-                onClick={async () => {
-                  const error = await store.simulateOffline(hours * 3600);
-                  if (error) setNotice(error);
-                  else setOpen(false);
-                }}
-              >
-                +{hours}小时
-              </SealButton>
-            ))}
-          </div>
-          <SealButton
-            variant="ink"
-            className="w-full"
-            onClick={async () => {
-              const error = await store.grantPills();
-              setNotice(error ?? '已发放各品阶测试丹药，可在修炼页服用');
-            }}
-          >
-            发放测试破境丹 / 延寿丹
-          </SealButton>
-          <SealButton
-            variant="gold"
-            className="w-full"
-            onClick={async () => {
-              const error = await store.debugSectStart();
-              setNotice(error ?? '已快速提升至练气初期（不降级）并发放测试灵石');
-            }}
-          >
-            快速升至练气初期 / 发放测试灵石
-          </SealButton>
-          <SealButton
-            variant="jade"
-            className="w-full"
-            onClick={async () => {
-              const error = await store.debugCrossDay();
-              setNotice(error ?? '已跨日，精力刷新且结余转入储蓄壶；散修同步换日。');
-            }}
-          >
-            模拟跨日（刷新精力并触发{' '}
-            {(MAP_CONFIG.stamina.carryNumerator / MAP_CONFIG.stamina.carryDenominator) * 100}%
-            储蓄壶）
-          </SealButton>
-          <SealButton
-            variant="gold"
-            className="w-full"
-            onClick={async () => {
-              const error = await store.debugGrowthStart();
-              setNotice(error ?? '已准备筑基真传与养成材料');
-            }}
-          >
-            筑基真传与养成材料
-          </SealButton>
-          <SealButton
-            variant="gold"
-            className="w-full"
-            onClick={async () => {
-              const error = await store.debugNextCycle();
-              setNotice(error ?? '已跳至下一绽放起点；仅调试年龄，不发放跳时收益。');
-            }}
-          >
-            快速跳至下一天象周期
-          </SealButton>
-          <SealButton
-            variant="jade"
-            className="w-full"
-            onClick={async () => {
-              const error = await store.debugTrialRealm('jindan');
-              setNotice(error ?? '已准备金丹执事与试炼灵石。');
-            }}
-          >
-            升至金丹初期
-          </SealButton>
-          <SealButton
-            variant="jade"
-            className="w-full"
-            onClick={async () => {
-              const error = await store.debugTrialRealm('yuanying');
-              setNotice(error ?? '已准备元婴初期与试炼灵石。');
-            }}
-          >
-            升至元婴初期
-          </SealButton>
-          <SealButton
-            variant="ink"
-            className="w-full"
-            onClick={async () => setNotice((await settledLocalAction(store.resetPlayer())).message)}
-          >
-            一键重置存档
-          </SealButton>
-
-        </ScrollCard>
-      )}
-      <div className="flex justify-end">
-        <SealButton
-          variant="ink"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="px-3 text-xs"
-        >
-          {open ? '收起调试器' : '天道调试器'}
-        </SealButton>
-      </div>
-    </aside>
   );
 }
 export function LongevityControl() {

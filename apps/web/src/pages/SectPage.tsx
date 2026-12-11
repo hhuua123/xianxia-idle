@@ -22,7 +22,7 @@ import {
   type SectId,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type SectCommand, type ActionFeedback } from '../stores/gameStore';
-import { SECT_DESK_STORAGE_PREFIX } from '../stores/localSave';
+import { SECT_DESK_STORAGE_PREFIX } from '../stores/sessionPrefs';
 import { SECT_RULE_LABELS as labels } from '../lib/sectPresentation';
 import {
   GameBackButton,

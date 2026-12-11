@@ -42,7 +42,7 @@ function fixture() {
       return Response.json({
         tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
         token: 'test',
-        user: { id: body.username === 'other' ? 'u2' : 'u1', username: body.username },
+        user: { id: body.username === 'other' ? 'u2' : 'u1', username: body.username }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
         version,
       });
     if (mode === 'offline') throw new Error('offline');
@@ -84,7 +84,7 @@ function fixture() {
       player = p;
       if (r) applied.push(r);
     },
-    local: () => {
+    reset: () => {
       player = createInitialPlayerState();
     },
   });
@@ -121,7 +121,7 @@ function fixture() {
 }
 it('30分钟正常挂机只有6次同步，每秒视觉推演与排队不产生网络', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   for (let second = 1; second <= 1800; second++) {
     f.setMono(second * 1000);
     f.client.now();
@@ -134,7 +134,7 @@ it('30分钟正常挂机只有6次同步，每秒视觉推演与排队不产生�
 });
 it('低价值操作本地预演+持久队列，手动同步请求只含版本与动作', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   const count = f.requests.length;
   expect(f.client.queue({ kind: 'preset', id: 'balanced' })?.ok).toBe(true);
   expect(f.requests).toHaveLength(count);
@@ -147,7 +147,7 @@ it('低价值操作本地预演+持久队列，手动同步请求只含版本与
 it.each(['identical replacement', 'legacy appended work', 'other account'])(
   '迟到的普通同步回执保留共享队列 %s', async (change) => {
     const f = fixture();
-    await f.client.authenticate('login', 'hero', 'password');
+    await f.client.login('hero', 'password');
     expect(f.client.queue({ kind: 'assign', facility: 'mine', amount: 1 })?.ok).toBe(true);
     const sent = JSON.parse(f.memory.get(SESSION_KEY)!);
     expect(sent.qiRequestId).toBeUndefined();
@@ -169,7 +169,7 @@ it.each(['identical replacement', 'legacy appended work', 'other account'])(
 );
 it.each([true,false])('另一窗口代存后核对原队列回执再接受新派工（已核实 %s）', async (verified) => {
   const f = fixture();
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   const earlier = {kind:'assign',facility:'mine',amount:2};
   const later = {kind:'assign',facility:'mine',amount:3};
   expect(f.client.queue(earlier)?.ok).toBe(true);
@@ -198,7 +198,7 @@ it.each([true,false])('另一窗口代存后核对原队列回执再接受新派
 });
 it('随机操作立即同步，不在本地预测随机结果；同步在途拒绝重复提交', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   const roots = f.player.spiritRoots;
   expect(f.client.queue({ kind: 'testRoots' })?.ok).toBe(true);
   expect(f.player.spiritRoots).toEqual(roots);
@@ -210,7 +210,7 @@ it('随机操作立即同步，不在本地预测随机结果；同步在途拒�
 });
 it('网络失败队列不丢，响应丢失后409纠偏不重复消费', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   f.setMode('offline');
   await f.client.syncNow();
@@ -226,7 +226,7 @@ it('网络失败队列不丢，响应丢失后409纠偏不重复消费', async (
 });
 it('422恢复服务器状态并撤销被拒批次；客户端快进30天不会改变预测时间轴', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   const anchor = f.client.now();
   f.setEpoch(anchor + 30 * 86400000);
   f.setMono(1000);
@@ -239,7 +239,7 @@ it('422恢复服务器状态并撤销被拒批次；客户端快进30天不会�
 });
 it('StrictMode重复恢复只有一次同步，重载保留待提交动作和baseVersion', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
   const client = new SyncClient(
@@ -251,7 +251,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
   client.attach({
     getPlayer: () => f.player,
     apply: () => {},
-    local: () => {},
+    reset: () => {},
   });
   const n = f.requests.length;
   client.restore();
@@ -269,7 +269,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
 });
 it('退出不丢待同步操作；已保存退出回到本地，在线队列与本地存档分离', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.memory.set('xianxia-local-save-v1', 'local-backup');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   expect(() => f.client.logout()).toThrow();
@@ -282,7 +282,7 @@ it('退出不丢待同步操作；已保存退出回到本地，在线队列与�
 it('登录后首次拉取失败时冻结操作，手动重试成功才启用云端进度', async () => {
   const f = fixture();
   f.setMode('offline');
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   expect(f.client.getSnapshot().authenticated).toBe(false);
   expect(f.client.queue({ kind: 'testRoots' })?.ok).toBe(false);
   f.setMode('ok');
@@ -291,16 +291,16 @@ it('登录后首次拉取失败时冻结操作，手动重试成功才启用云�
 });
 it('切换账号不能覆盖当前账号尚未提交的持久队列', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   const before = f.memory.get(SESSION_KEY);
-  await expect(f.client.authenticate('login', 'other', 'password')).rejects.toThrow('待同步');
+  await expect(f.client.login('other', 'password')).rejects.toThrow('待同步');
   expect(f.memory.get(SESSION_KEY)).toBe(before);
   expect(f.client.getSnapshot().username).toBe('hero');
 });
 it('云端提交后缓存写入失败，仍应用权威结果且不重复本地消费', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({ kind: 'preset', id: 'balanced' });
   f.storage.setItem = () => {
     throw new Error('quota exceeded');
@@ -315,7 +315,7 @@ it.each([-1, 1000, 0.5])(
   '服务端回执余量%s非法时不应用状态或清空待提交队列',
   async (pendingMs) => {
     const f = fixture();
-    await f.client.authenticate('login', 'hero', 'password');
+    await f.client.login('hero', 'password');
     f.client.queue({ kind: 'preset', id: 'balanced' });
     const applied = f.applied.length;
     f.setPendingMs(pendingMs);
@@ -328,7 +328,7 @@ it.each([-1, 1000, 0.5])(
 
 it('调配动作成组验证，失败时不写队列、不提交局部人员变更', async () => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   const initial = f.player;
   const before = f.memory.get(SESSION_KEY);
   const actions = [
@@ -361,7 +361,7 @@ const equipmentReceipt = (ids: number[]) => ({
 it('出售只在匹配保留下来的已提交集合时才认作成交；回执之后再切换账号不泄露结果', async () => {
   const f = fixture();
   const action = { kind: 'sellEquipmentInstances', instanceIds: [3, 1] };
-  await f.client.authenticate('login', 'hero', 'test-pass');
+  await f.client.login('hero', 'test-pass');
   const before = f.player;
   f.setResults([equipmentReceipt([1, 3])]);
   expect(f.client.queue(action)).toMatchObject({ok:true,pending:true});
@@ -373,14 +373,14 @@ it('出售只在匹配保留下来的已提交集合时才认作成交；回执�
   expect(f.client.getSnapshot()).toMatchObject({ equipmentSalePending: null,
     equipmentSaleOutcome: { kind:'sold', receipt: equipmentReceipt([1,3]) },
   });
-  await f.client.authenticate('login', 'other', 'test-pass');
+  await f.client.login('other', 'test-pass');
   expect(f.client.getSnapshot().equipmentSaleOutcome).toBeNull();
 });
 
 it('丢失回执保持原版本和队列，冲突或422回到权威状态；HTTP200错ID也不宣称成交', async () => {
   const f = fixture();
   const action = { kind: 'sellEquipmentInstances', instanceIds: [1] };
-  await f.client.authenticate('login', 'hero', 'test-pass');
+  await f.client.login('hero', 'test-pass');
   f.setResults([equipmentReceipt([1])]);
   f.setMode('lost');
   expect(f.client.queue(action)?.ok).toBe(true);
@@ -406,7 +406,7 @@ const feedReceipt = { kind:'artifact-feed', instanceIds:[1,2],iron:10,experience
   beforeExperience:0,afterExperience:40,beforeLevel:1,level:1 };
 it('温养匹配精确请求动作位置、ID、玄铁和版本；同形回执与其他账号不串入',async()=>{
   const f=fixture();
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   expect(f.client.queue({kind:'preset',id:'balanced'})?.ok).toBe(true);
   f.setResults([{},feedReceipt]);
   const before=f.player;
@@ -418,7 +418,7 @@ it('温养匹配精确请求动作位置、ID、玄铁和版本；同形回执�
   await f.client.syncNow();
   expect(f.client.getSnapshot().artifactFeedOutcome).toEqual({kind:'fed',receipt:feedReceipt});
   expect(f.client.getSnapshot().equipmentSaleOutcome).toBeNull();
-  await f.client.authenticate('login','other','password');
+  await f.client.login('other','password');
   expect(f.client.getSnapshot().artifactFeedOutcome).toBeNull();
   for (const receipt of [{experience:40,level:1},{...feedReceipt,iron:11},{...feedReceipt,instanceIds:[2,3]}]) {
     f.setResults([receipt,feedReceipt]);
@@ -429,7 +429,7 @@ it('温养匹配精确请求动作位置、ID、玄铁和版本；同形回执�
 });
 it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹配回执显示完成',async()=>{
   const f=fixture();
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   f.setMode('lost');
   f.setResults([feedReceipt]);
   expect(f.client.queue(nurture)?.ok).toBe(true);
@@ -449,7 +449,7 @@ it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹�
   const original=f.requests.at(-1)!.body;
   expect(f.client.getSnapshot()).toMatchObject({needsReauth:true,artifactFeedOutcome:null});
   f.setMode('ok');
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   expect(f.requests.at(-1)!.body).toEqual(original);
   expect(f.client.getSnapshot()).toMatchObject({needsReauth:false,artifactFeedPending:null,
     artifactFeedOutcome:{kind:'fed',receipt:feedReceipt},
@@ -458,13 +458,13 @@ it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹�
 
 it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttributeRulesVersion'])('旧浏览器缺 %s 时备份队列并发送空同步', async (missing) => {
   const f = fixture();
-  await f.client.authenticate('login', 'hero', 'password');
+  await f.client.login('hero', 'password');
   f.client.queue({kind:'preset',id:'balanced'});
   const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
   delete saved[missing];
   f.memory.set(SESSION_KEY,JSON.stringify(saved));
   const client = new SyncClient(f.storage,f.fetcher,()=>0,()=>0);
-  client.attach({getPlayer:()=>f.player,apply:()=>{},local:()=>{}});
+  client.attach({getPlayer:()=>f.player,apply:()=>{},reset:()=>{}});
   client.restore();
   await client.syncNow();
   expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientPetRulesVersion:3,clientTribulationRulesVersion:1,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1});
@@ -478,7 +478,7 @@ it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttribute
 
 it('426 停止自动与人工重试，保留同一版需要核对的待提交操作', async () => {
   const f = fixture();
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   f.client.queue({kind:'preset',id:'balanced'});
   const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
   f.setMode('update');
@@ -506,7 +506,7 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
   const client = new SyncClient(f.storage,async (url, options)=>{
     if (String(url).endsWith('/health')) return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     if (String(url).includes('/auth/'))
-      return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,token:'fixture',user:{id:'fixture',username:'fixture'},version:1});
+      return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,token:'fixture',user:{id:'fixture',username:'fixture'},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'},version:1});
     const req = JSON.parse(options!.body as string) as typeof sent[number];
     sent.push(req);
     const status = activated && req.actions.length ? 409 : 200;
@@ -514,8 +514,8 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
     return Response.json({version: v3 ? 3 : 2,tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow:1000,economicVersion:activated?3:2,
       state:v3?upgraded:original,actionResults:[]} satisfies SyncResponse,{status});
   });
-  client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},local:()=>{}});
-  await client.authenticate('login','fixture','password');
+  client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},reset:()=>{}});
+  await client.login('fixture','password');
   client.queue({kind:'preset',id:'balanced'});
   activated = true;
   await client.syncNow();
@@ -534,7 +534,7 @@ it.each(['offline','proxy-failure'] as const)('在线灵兽 %s 保留请求及�
   initial.lifespan.base = 130;
   const state = joinSect(initial,'qingyun').nextState;
   f.setState(state);
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   const action = createPetAction(f.player,{type:'starter',speciesId:'wolf'});
   const committed = executePetAction(f.player, action, {}, {keyLow:4,keyHigh:9});
   expect(committed.ok).toBe(true);
@@ -574,7 +574,7 @@ it('首次灵兽请求收到权威拒绝时，清除待核对标记且保留资�
   fresh.realm.realmId='qi';
   fresh.lifespan.base=130;
   f.setState(joinSect(fresh,'qingyun').nextState);
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
   f.setMode('reject');
   expect(f.client.queue(action)).toMatchObject({pending:true});
@@ -594,7 +594,7 @@ it.each(['missing','id','quote','price'] as const)('灵兽回执 %s：保留原�
   initial.stamina.lastResetDayKey = 20833;
   initial.pets!.day.key = 20833;
   f.setState(initial);
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   const action = createPetAction(f.player,{type:'v3Buy',itemId:'pet_marrow',quantity:1});
   const settled = executePetAction(f.player,action, {}, {keyLow:4,keyHigh:9});
   expect(settled.ok).toBe(true);
@@ -640,7 +640,7 @@ it('灵兽请求在持久化失败时不发送，送达后缓存失败也可凭�
   fresh.realm.realmId='qi';
   fresh.lifespan.base=130;
   f.setState(joinSect(fresh,'qingyun').nextState);
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
   const receipt=executePetAction(f.player,action, {}, {keyLow:4,keyHigh:9});
   expect(receipt.ok).toBe(true);
@@ -683,7 +683,7 @@ it('首个灵兽请求仍在传输时刷新，409 不会撤销已发送的原始
   fresh.realm.realmId='qi';
   fresh.lifespan.base=130;
   f.setState(joinSect(fresh,'qingyun').nextState);
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   const action=createPetAction(f.player,{type:'starter',speciesId:'wolf'});
   const result=executePetAction(f.player,action, {}, {keyLow:4,keyHigh:9});
   expect(result.ok).toBe(true);
@@ -722,7 +722,7 @@ it('另一标签页的旧快照不能覆盖同账号待核对交易或另下新�
   fresh.realm.realmId='qi';
   fresh.lifespan.base=130;
   f.setState(joinSect(fresh,'qingyun').nextState);
-  await f.client.authenticate('login','hero','password');
+  await f.client.login('hero','password');
   const stale=new SyncClient(f.storage,f.fetcher,()=>1800000000000,()=>0);
   stale.attach({getPlayer:()=>f.player,apply:()=>{}});
   stale.restore();
@@ -743,7 +743,7 @@ it('另一标签页的旧快照不能覆盖同账号待核对交易或另下新�
 });
 
 it.each(['midBreakthrough','realmBreakthrough'] as const)('archives old %s intent, never silently replays it under manual tribulation rules',async kind=>{
- const f=fixture();await f.client.authenticate('login','hero','password');
+ const f=fixture();await f.client.login('hero','password');
  const saved=JSON.parse(f.memory.get(SESSION_KEY)!);
  saved.pendingActions=[{kind}];delete saved.clientTribulationRulesVersion;
  f.memory.set(SESSION_KEY,JSON.stringify(saved));
@@ -759,7 +759,7 @@ it.each(['midBreakthrough','realmBreakthrough'] as const)('archives old %s inten
 it.each(['missing','mismatch','lost','completed','missingJob'] as const)('炼丹原请求 %s 后刷新、409/422不丢事务；正确回执仅结算一次',async damage=>{
  const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=200;p=joinSect(p,'qingyun').nextState;p.alchemy={...alchemy.freshAlchemy(),learnedRecipes:['foundation_breakthrough'],rank:1,apprenticed:true};p.resources.herb=unitsToMicros(3000);p.resources.spiritStone=unitsToMicros(1000);
  for(const id of ['lingcao_2','jingpo_2'])p=alchemy.addItem(p,id,100).nextState;
- f.setState(p);await f.client.authenticate('login','hero','password');
+ f.setState(p);await f.client.login('hero','password');
  const intent={type:'craft' as const,recipeId:'foundation_breakthrough',batches:1};const a:alchemy.ClientAction={kind:'growth',command:{type:'alchemy',intent,actionId:1,quote:alchemy.alchemyQuote(f.player,intent)}};
  const settled=alchemy.replayAction(f.player,a,{keyLow:5,keyHigh:7});expect(settled.ok).toBe(true);f.setState(settled.nextState);const good=settled.detail!;
  if(damage==='missingJob')f.setState({...settled.nextState,alchemy:{...settled.nextState.alchemy!,job:null}});f.setResults(damage==='missingJob'?[good]:damage==='mismatch'?[{...good,actionId:9}]:[]);if(damage==='lost'||damage==='completed')f.setMode('lost');
@@ -770,7 +770,7 @@ it.each(['missing','mismatch','lost','completed','missingJob'] as const)('炼丹
 });
 it.each(['missing','mismatch','lost','completed','missingJob','sold'] as const)('炼器原请求 %s 后刷新仍保留，正确回执只扣一次材料',async damage=>{
  const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=220;p=joinSect(p,'qingyun').nextState;p.forging={...alchemy.freshForging(),rank:1,apprenticed:true,manualRanks:[1]};p.resources.iron=unitsToMicros(800);p.resources.spiritStone=unitsToMicros(1000);p=alchemy.addItem(p,'yaogu_2',4).nextState;p=alchemy.addItem(p,'yaodan_2',1).nextState;p=alchemy.addItem(p,'forge_weapon_core',1).nextState;
- f.setState(p);await f.client.authenticate('login','hero','password');
+ f.setState(p);await f.client.login('hero','password');
  const intent:alchemy.ForgingIntent={type:'craft',recipeId:'foundation_weapon'},a:alchemy.ClientAction={kind:'growth',command:{type:'forging',intent,actionId:1,quote:alchemy.forgingQuote(f.player,intent)}};
  const settled=alchemy.replayAction(f.player,a,{keyLow:1,keyHigh:2});expect(settled.ok).toBe(true);f.setState(settled.nextState);const good=settled.detail!;
  if(damage==='missingJob')f.setState({...settled.nextState,forging:{...settled.nextState.forging!,job:null}});f.setResults(damage==='missingJob'?[good]:damage==='mismatch'?[{...good,actionId:9}]:[]);if(damage==='lost'||damage==='completed'||damage==='sold')f.setMode('lost');
@@ -779,7 +779,7 @@ it.each(['missing','mismatch','lost','completed','missingJob','sold'] as const)(
  expect(reopened.getSnapshot().pending).toBe(0);expect(f.requests.at(-1)!.body).toEqual(original);expect(JSON.parse(f.memory.get(SESSION_KEY)!).state.resources.iron).toBe(0);
 });
 it('炼器未提交的409响应丢失后，权威同版本409可安全解除原请求',async()=>{
- const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=220;p=joinSect(p,'qingyun').nextState;p.forging={...alchemy.freshForging(),rank:1,apprenticed:true,manualRanks:[1]};f.setState(p);await f.client.authenticate('login','hero','password');
+ const f=fixture();let p=createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=220;p=joinSect(p,'qingyun').nextState;p.forging={...alchemy.freshForging(),rank:1,apprenticed:true,manualRanks:[1]};f.setState(p);await f.client.login('hero','password');
  let lost=true;const transport:typeof fetch=async(url,options)=>{
   if(!String(url).includes('/sync/'))return f.fetcher(url,options);
   const body=JSON.parse(options!.body as string);if(!body.actions.length)return f.fetcher(url,options);if(lost){lost=false;throw new Error('lost rejected response');}
