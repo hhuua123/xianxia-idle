@@ -162,3 +162,21 @@ it('首次启动清理旧本地存档，保留偏好、线路与账号数据，�
   localStorage.setItem('xianxia-local-save-v1', 'again');
   expect(clearLegacyLocalSaves(localStorage, idb)).toBe(false);
 });
+
+it('HTTP 内测地址没有 crypto.randomUUID 时仍能生成合法设备号', async () => {
+  const { randomUuidV4, getDeviceId, DEVICE_ID_KEY } = await import('../services/deviceVault');
+  const original = crypto.randomUUID;
+  Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+  try {
+    const v4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    const ids = new Set(Array.from({ length: 200 }, () => randomUuidV4()));
+    expect(ids.size).toBe(200);
+    for (const id of ids) expect(id).toMatch(v4);
+    localStorage.removeItem(DEVICE_ID_KEY);
+    const id = await getDeviceId();
+    expect(id).toMatch(v4);
+    expect(localStorage.getItem(DEVICE_ID_KEY)).toBe(id);
+  } finally {
+    Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true });
+  }
+});

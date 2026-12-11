@@ -19,6 +19,18 @@ export const isDesktopApp = () => tauriInvoke() !== null;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+/**
+ * v4 UUID。`crypto.randomUUID` 只在安全上下文（HTTPS 或 localhost）可用，
+ * HTTP 内测地址下不存在，所以用处处可用的 getRandomValues 自行拼装。
+ */
+export function randomUuidV4(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 let devicePromise: Promise<string> | null = null;
 export function getDeviceId(): Promise<string> {
   devicePromise ??= (async () => {
@@ -26,7 +38,7 @@ export function getDeviceId(): Promise<string> {
     if (invoke) return invoke<string>('device_id');
     const saved = localStorage.getItem(DEVICE_ID_KEY);
     if (saved && UUID.test(saved)) return saved;
-    const id = crypto.randomUUID();
+    const id = randomUuidV4();
     localStorage.setItem(DEVICE_ID_KEY, id);
     return id;
   })().catch((error) => {
