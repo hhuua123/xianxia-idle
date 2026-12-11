@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "note": "玩家可选头像（占位：现有少年 NPC 头像）。路径 /assets/npc/{id}.webp。以后换正式头像只改这里。",
+  "male": [
+    "npc_youth_m1", "npc_youth_m2", "npc_youth_m3", "npc_youth_m4",
+    "npc_youth_m5", "npc_youth_m6", "npc_youth_m7", "npc_youth_m8",
+    "npc_youth_m9", "npc_youth_m10", "npc_youth_m11", "npc_youth_m12",
+    "npc_youth_m13", "npc_youth_m14", "npc_youth_m15", "npc_youth_m16"
+  ],
+  "female": [
+    "npc_youth_f1", "npc_youth_f2", "npc_youth_f3", "npc_youth_f4",
+    "npc_youth_f5", "npc_youth_f6", "npc_youth_f7", "npc_youth_f8",
+    "npc_youth_f9", "npc_youth_f10", "npc_youth_f11", "npc_youth_f12",
+    "npc_youth_f13", "npc_youth_f14", "npc_youth_f15", "npc_youth_f16"
+  ]
+}

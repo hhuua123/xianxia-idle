@@ -125,3 +125,4 @@ export * from './engine/systemEffects';
 export * from './engine/system';
 
 export * from './engine/secretRealms';
+export * from './engine/playerProfile';
