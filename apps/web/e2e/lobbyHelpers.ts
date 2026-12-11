@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 export async function navigateTo(page: Page, name: string) {
   const detail = page.getByRole('dialog', {name:'典籍详情',exact:true});
+  // 刷新后先读云端会话，界面稍后才出现；等任一入口可见再判断该点哪里。
+  const nav = page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ });
+  await expect(nav.or(page.getByRole('button', { name: /^返回(大厅|宗门)$/ })).or(detail).first()).toBeVisible({ timeout: 15000 });
   if(await detail.isVisible()) await page.keyboard.press('Escape');
   const sectBack = page.getByRole('button',{name:'返回宗门',exact:true});
   if(await sectBack.isVisible()) await sectBack.click();
