@@ -1,0 +1,53 @@
+{
+  "id": "prologue",
+  "title": "序章 · 青石问道",
+  "endings": {
+    "humble": "拱手问道",
+    "proud": "按剑自持"
+  },
+  "scenes": {
+    "dawn": { "name": "青石林外 · 拂晓", "image": "/assets/lobby/scene_dawn.webp", "portraitImage": "/assets/lobby/scene_dawn_portrait.webp" },
+    "dusk": { "name": "青石林外 · 黄昏", "image": "/assets/lobby/scene_dusk.webp", "portraitImage": "/assets/lobby/scene_dusk_portrait.webp" }
+  },
+  "characters": {
+    "elder": {
+      "name": "玄霄老人",
+      "title": "青石林守林人",
+      "portraits": { "default": "/assets/npc/npc_elder_m2.webp" }
+    },
+    "disciple": {
+      "name": "苏若竹",
+      "title": "采药弟子",
+      "portraits": { "default": "/assets/npc/npc_youth_f5.webp" }
+    }
+  },
+  "steps": [
+    { "t": "scene", "scene": "dawn" },
+    { "t": "narrate", "text": "川国东陲，青石林外。晨雾未散，山风里带着草木与露水的气味。" },
+    { "t": "narrate", "text": "你在一块青石上醒来，记不清自己走了多远，只记得一个念头：求仙问道。" },
+    { "t": "show", "slot": "right", "character": "disciple" },
+    { "t": "say", "who": "disciple", "text": "咦，这么早便有人在林外打坐？道友是从何处来的？" },
+    { "t": "say", "who": "player", "text": "在下{道号}，一介散修，想在此地寻一条修行之路。" },
+    { "t": "say", "who": "disciple", "text": "原来是{道号}道友。林中守林的老人家最懂这片山，你不妨去问问他。" },
+    { "t": "show", "slot": "left", "character": "elder" },
+    { "t": "say", "who": "elder", "text": "年轻人，青石林百年无人敢夜行。你可知为何？" },
+    { "t": "choice", "options": [
+      { "text": "拱手请教来历", "goto": "ask" },
+      { "text": "按剑不语，静观其变", "goto": "silent" }
+    ] },
+
+    { "t": "label", "id": "ask" },
+    { "t": "say", "who": "player", "text": "晚辈初来乍到，还请前辈指点。" },
+    { "t": "say", "who": "elder", "text": "知道敬畏，便是修行的第一步。林中妖兽昼伏夜出，练气未成，切莫入夜深行。" },
+    { "t": "say", "who": "disciple", "text": "老人家难得这么好说话呢。道友，往后采药若缺人手，可以来寻我。" },
+    { "t": "end", "ending": "humble" },
+
+    { "t": "label", "id": "silent" },
+    { "t": "say", "who": "elder", "text": "呵，心气倒是不小。只盼你这把剑，比你的嘴更快。" },
+    { "t": "hide", "slot": "right" },
+    { "t": "scene", "scene": "dusk" },
+    { "t": "narrate", "text": "不知不觉日已西斜。老人的话还在耳边，林中隐隐传来兽吼。" },
+    { "t": "say", "who": "player", "text": "仙途漫漫，便从这青石林开始吧。" },
+    { "t": "end", "ending": "proud" }
+  ]
+}

@@ -124,6 +124,9 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
     action('shop',{item:z.literal('immortalFate'),quantity:int.min(1).max(100_000)}),
   ])}),
   z.strictObject({ kind: z.literal('equipTitle'), titleId: id }),
+  z.strictObject({ kind: z.literal('story'), command: z.discriminatedUnion('type', [
+    action('complete', { storyId: id, endingId: id }),
+  ]) }),
   z.strictObject({ kind: z.literal('sect'), command: sect }),
   z.strictObject({ kind: z.literal('skill'), command: skill }),
   z.strictObject({ kind: z.literal('growth'), command: growth }),
@@ -235,6 +238,7 @@ export function requiresImmediateSync(a: ClientAction): boolean {
   if (a.kind === 'map' && a.command.type === 'travel') return false;
   return ![
     'equipTitle',
+    'story',
     'assign',
     'balance',
     'preset',

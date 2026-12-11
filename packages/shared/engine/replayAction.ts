@@ -9,6 +9,7 @@ import { getServantRecruitPlan, recruitCaveServant } from './caveV2';
 import { getQiPoolExchangePlan, exchangeQiPool } from './qiV2';
 import { executePetAction } from './pet';
 import { getQiWithdrawalPlan, withdrawQiEconomy } from './qiEconomy';
+import { completeStory } from './story';
 import * as g from '../index';
 import type { ClientAction } from '../types/sync';
 export interface ReplayResult {
@@ -103,6 +104,7 @@ export function replayAction(
     case 'pet': return executePetAction(p, a, {}, seed);
     case 'sellGongfaBook': return g.sellGongfaBook(p, a.instanceId, a.quantity);
     case 'equipTitle': return g.equipTitle(p, a.titleId);
+    case 'story': return completeStory(p, a.command.storyId, a.command.endingId);
     case 'sect': {
       const c = a.command;
       switch (c.type) {

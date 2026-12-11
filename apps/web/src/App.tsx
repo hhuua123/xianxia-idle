@@ -16,6 +16,7 @@ import { useGameStore } from './stores/gameStore';
 import { startGameClock } from './stores/gameClock';
 import { startAccountMemorySync } from './services/accountSession';
 import { AccountGate } from './components/account/AccountGate';
+import { StoryHost } from './components/story/StoryHost';
 import { startLobbyJournal } from './stores/lobbyJournal';
 import { configureFloatingScope, FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
@@ -163,6 +164,7 @@ export default function App() {
       <OfflineReport />
       <FloatingTextLayer key={`floating-${sync.generation}-${saveEpoch}`} scope={`${sync.generation}:${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay key={`breakthrough-${saveEpoch}`} />
+      <StoryHost />
     </div>
     </AccountGate>
   );

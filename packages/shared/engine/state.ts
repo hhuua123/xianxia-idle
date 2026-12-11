@@ -299,6 +299,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     ...(state.dailyRealms ? {dailyRealms: structuredClone(state.dailyRealms)} : {}),
     ...(state.enhancementPity ? {enhancementPity: {...state.enhancementPity}} : {}),
     ...(state.sumeru ? {sumeru: structuredClone(state.sumeru)} : {}),
+    ...(state.story ? {story: {...state.story, completed: {...state.story.completed}}} : {}),
     ...(state.system ? {system: copySystemState(state.system)} : {}),
     fairPurchases: { ...state.fairPurchases, counts: { ...state.fairPurchases.counts } },
     trials: {

@@ -291,6 +291,8 @@ interface GameStore {
   systemAction: (command: SystemCommand) => ActionFeedback;
   commerceAction: (command: CommerceCommand) => CommerceFeedback;
   equipPlayerTitle: (titleId: string) => ActionFeedback;
+  /** 剧情播完，写入完成记录（服务端结算，不发奖励）。 */
+  completeStory: (storyId: string, endingId: string) => ActionFeedback;
   worldAction: (command: WorldCommand) => WorldFeedback;
 
   petAction: (intent: PetCommand | PetAction) => {ok: boolean; message: string; pending?: boolean; receipt?: PetReceipt};
@@ -374,6 +376,8 @@ export const useGameStore = create<GameStore>()(
       equipPlayerTitle: (titleId) => {
         return syncClient.queue({ kind: 'equipTitle', titleId }) ?? SIGNED_OUT;
       },
+      completeStory: (storyId, endingId) =>
+        syncClient.queue({ kind: 'story', command: { type: 'complete', storyId, endingId } }) ?? SIGNED_OUT,
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
       openSkillLoadout: (skillId) =>
         set({

@@ -328,6 +328,8 @@ export interface PlayerState {
   sect: SectState;
   commerce: CommerceState;
   sumeru?: SumeruState;
+  /** 剧情完成记录（服务端写入）；未看过任何剧情时缺省。 */
+  story?: import('../engine/story').StoryState;
   /** 系统（随身天机）：子系统、抽奖、回收与日常任务。 */
   system?: import('../engine/systemEffects').SystemState;
   dailyRealms?: import("../engine/secretRealms").DailyRealmState;

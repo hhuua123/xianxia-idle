@@ -62,6 +62,8 @@ export async function buildApp(options: {
   trustProxy?: number;
   cultivation?: CultivationPolicy;
   registerLimits?: RegisterLimits;
+  /** 每 IP 每分钟登录/注册次数上限，默认 10；仅浏览器验收服务调高。 */
+  authRateLimitMax?: number;
 }) {
   if (options.jwtSecret.length < 32)
     throw new Error('JWT_SECRET must contain at least 32 characters');
@@ -128,7 +130,7 @@ export async function buildApp(options: {
     profile: profileOf(user),
     version: (await options.storage.getSave(user.id)).version,
   });
-  const authLimit = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } };
+  const authLimit = { config: { rateLimit: { max: options.authRateLimitMax ?? 10, timeWindow: '1 minute' } } };
   app.post('/api/auth/login', authLimit, async (req, reply) => {
     const refusal = await versionRefusal(req.body, false);
     if (refusal) return reply.code(refusal.status).send(refusal.body);

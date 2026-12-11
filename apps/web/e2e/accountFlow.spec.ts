@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { loginAs, seedAccount } from './accountHelpers';
+import { finishPrologue, loginAs, seedAccount } from './accountHelpers';
 
 const unique = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
 
@@ -41,6 +41,7 @@ for (const width of [375, 1280])
     await expect(submit).toBeEnabled();
     await submit.click();
 
+    await finishPrologue(page);
     await expect(page.getByRole('heading', { name: '青云子', exact: true }).first()).toBeVisible();
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('xianxia-local-save')))).toEqual([]);
     await page.reload();
