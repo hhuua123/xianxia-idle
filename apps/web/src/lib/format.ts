@@ -15,7 +15,8 @@ export function fmtUnits(micros: number, perMicro: number): string {
 }
 
 export function fmtPercent(ratio: number): string {
-  return `${Math.floor(ratio * 1000) / 10}%`;
+  // 加微小容差：0.6 + 0.3 这类浮点和（0.8999…）不应向下取成 89.9%。
+  return `${Math.floor(ratio * 1000 + 1e-6) / 10}%`;
 }
 
 /** 剩余寿元占总寿元比例（< 15% 触发朱砂警示，GDD §9） */

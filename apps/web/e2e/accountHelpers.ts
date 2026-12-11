@@ -4,7 +4,8 @@ import type { PlayerState } from '@xianxia/shared';
 
 const TEST_API = process.env.E2E_API_URL ?? 'http://127.0.0.1:3184';
 
-export type SeedRoll = { rate: number; success: boolean };
+/** tribulation：按真实渡劫（含大境界心魔战）整体判定成败，pillCount/demonPillCount 与界面所选一致。 */
+export type SeedRoll = { rate: number; success: boolean; tribulation?: { pillCount: number; demonPillCount: number } };
 export type SeededAccount = { username: string; password: string; rngSeed: string; nonce: string };
 /** e2e 固定使用的存档随机种子；新建存档的 nonce 从 0 起。 */
 export const E2E_RNG_SEED = 'e2e0'.repeat(16);

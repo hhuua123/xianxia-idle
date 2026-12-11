@@ -1,5 +1,6 @@
 import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
+import { TRIBULATION_ROUND_MS } from '../src/components/game/tribulationRitual';
 for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fail ? 'failure' : 'insufficient balance'}`, async ({ page }) => {
   const mod = await import('@xianxia/shared');
   const g = ('default' in mod ? mod.default : mod) as typeof mod;
@@ -13,9 +14,12 @@ for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fa
   player.realm.cultivationMicro = (BigInt(first.costMicro)+BigInt(second.costMicro)).toString();
   player.cultivationV3!.ledger.openingMicro = player.realm.cultivationMicro;
   await enterWithPlayer(page, player, [{rate:first.successRate,success:true},{rate:second.successRate,success:!fail}]); await page.clock.runFor(300);
-  await page.getByRole('button',{name:/^3道天雷/}).click();
+  const action = page.getByRole('region',{name:'修炼操作'});
+  await expect(action).toContainText('3道天雷');
+  await action.getByRole('button',{name:/^渡劫/}).click();
   await page.getByRole('button',{name:'确认渡劫',exact:true}).click();
-  const finish = async () => { await page.clock.runFor(2500); await page.clock.runFor(700); };
+  // 每道雷一秒；末雷落下后再等收尾演出。
+  const finish = async () => { await page.clock.runFor(3 * TRIBULATION_ROUND_MS); await page.clock.runFor(900); };
   await finish();
   await expect(page.getByRole('button',{name:'继续突破',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'继续突破',exact:true}).click();

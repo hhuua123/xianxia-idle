@@ -20,6 +20,7 @@ import {
   clonePlayerState,
   prepareCloudPlayerSave,
   type PlayerState,
+  attemptManualTribulation,
 } from '@xianxia/shared';
 async function main() {
   const storage = new MemoryStorage();
@@ -190,8 +191,9 @@ async function main() {
   app.post('/__e2e/seed', async (request, reply) => {
     const body = (request.body ?? {}) as {
       player?: typeof save.state;
-      /** 依次预置之后第 i 个云端操作的权威随机值（如渡劫）：roll < rate 是否成立。 */
-      rolls?: { rate: number; success: boolean }[];
+      /** 依次预置之后第 i 个云端操作的权威随机值（如渡劫）：roll < rate 是否成立。
+       *  带 tribulation 时按真实渡劫（含大境界心魔战）整体判定成败。 */
+      rolls?: { rate: number; success: boolean; tribulation?: { pillCount: number; demonPillCount: number } }[];
       /** 离线时长：把云端最后结算时间前移，替代旧的本地 savedAtMs 跳时。 */
       awayMs?: number;
       /** 剧情 e2e 传 true：保留未看序章的状态。 */
@@ -214,9 +216,12 @@ async function main() {
     }
     const rolls = body.rolls ?? [];
     if (rolls.length) {
-      const matches = () => rolls.every(({ rate, success }, i) => {
+      const matches = () => rolls.every(({ rate, success, tribulation }, i) => {
         const key = privateActionSeed(seeded.rngSeed, seeded.nonce + BigInt(i + 1));
-        return (keyedUniform(key.keyLow, key.keyHigh, 0) < rate) === success;
+        const roll = keyedUniform(key.keyLow, key.keyHigh, 0);
+        if (!tribulation) return (roll < rate) === success;
+        const r = attemptManualTribulation(seeded.state, { ...tribulation, battleSeed: key, authoritativeRoll: roll });
+        return r.ok && r.detail?.kind === 'realm-tribulation' && r.detail.success === success;
       });
       let tries = 0;
       while (!matches()) {

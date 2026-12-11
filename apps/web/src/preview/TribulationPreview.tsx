@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   enableManualTribulation, getTribulationPlan, createInitialPlayerState, migrateCultivationV3, migrateCultivationRulesV2,
-  getCultivationLayer, CULTIVATION_MICROS_PER_POINT, attemptRealmBreakthrough,
+  getCultivationLayer, CULTIVATION_MICROS_PER_POINT, attemptRealmBreakthrough, addItem,
 } from '@xianxia/shared';
 import { TribulationSceneContent, type TribulationResult } from '../components/game/BreakthroughCelebrationOverlay';
 import { useTribulationSequence } from '../components/game/useTribulationSequence';
@@ -10,13 +10,16 @@ import './tribulation-preview.css';
 /** Explicit presentation fixture. Never imported by the normal game or written to storage. */
 function sample(outcome: 'success' | 'fail', thunderCount: 3 | 6 | 9) {
   const at = 1800000000000;
-  const before = enableManualTribulation(migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(), at), at));
+  let before = enableManualTribulation(migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(), at), at));
   before.realm = { realmId:'qi',periodIndex:thunderCount === 9 ? 2 : 0,layer:thunderCount === 3 ? 1 : 10,cultivationMicro:'0' };
   before.lifespan.base = 130;
   const cost = BigInt(getCultivationLayer(before.realm, 2).nextCostPoints!) * BigInt(CULTIVATION_MICROS_PER_POINT);
   before.realm.cultivationMicro = (cost * 12n / 10n).toString();
   before.cultivationV3!.ledger.openingMicro = before.realm.cultivationMicro;
-  const settled = attemptRealmBreakthrough(before, { authoritativeRoll: outcome === 'success' ? 0 : .999 });
+  // 九雷为大境界关，须先胜心魔：夹具服满 10 颗心魔丹（强度 70%），成道/受挫只由雷劫判定区分。
+  const demonPillId = getTribulationPlan(before)?.demonPillId, demonPillCount = demonPillId ? 10 : 0;
+  if (demonPillId) before = addItem(before, demonPillId, demonPillCount).nextState;
+  const settled = attemptRealmBreakthrough(before, { authoritativeRoll: outcome === 'success' ? 0 : .999, demonPillCount });
   if (!settled.ok || !settled.detail || !('success' in settled.detail)) throw new Error('渡劫预览夹具未通过真实引擎');
   const result: TribulationResult = settled.detail.success
     ? {before,after:settled.nextState,major:before.realm.realmId !== settled.nextState.realm.realmId,spentCultivationMicro:settled.detail.consumedCultivationMicro}
