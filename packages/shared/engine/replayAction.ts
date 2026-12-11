@@ -10,6 +10,11 @@ import { getQiPoolExchangePlan, exchangeQiPool } from './qiV2';
 import { executePetAction } from './pet';
 import { getQiWithdrawalPlan, withdrawQiEconomy } from './qiEconomy';
 import { completeStory } from './story';
+// index.ts 在本文件之后才导出以下模块；经 CJS 加载时 g.* 尚未就绪（循环引用），故直接引入。
+import { equipTitle } from './title';
+import { executeDailyRealm } from './secretRealms';
+import { executeSumeru } from './sumeru';
+import { executeSystem } from './system';
 import * as g from '../index';
 import type { ClientAction } from '../types/sync';
 export interface ReplayResult {
@@ -98,12 +103,12 @@ export function replayAction(
     : ('quote' in a ? a.quote : undefined);
   if (expectedQuote !== (receivedQuote ?? null)) return reject('stale_qi_quote');
   switch (a.kind) {
-    case 'dailyRealm': return g.executeDailyRealm(p,a.command,seed);
-    case 'sumeru': return g.executeSumeru(p,a.command,seed,authoritativeNowMs);
-    case 'system': return g.executeSystem(p,a.command,seed);
+    case 'dailyRealm': return executeDailyRealm(p,a.command,seed);
+    case 'sumeru': return executeSumeru(p,a.command,seed,authoritativeNowMs);
+    case 'system': return executeSystem(p,a.command,seed);
     case 'pet': return executePetAction(p, a, {}, seed);
     case 'sellGongfaBook': return g.sellGongfaBook(p, a.instanceId, a.quantity);
-    case 'equipTitle': return g.equipTitle(p, a.titleId);
+    case 'equipTitle': return equipTitle(p, a.titleId);
     case 'story': return completeStory(p, a.command.storyId, a.command.endingId);
     case 'sect': {
       const c = a.command;

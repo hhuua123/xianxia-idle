@@ -1,4 +1,4 @@
-import { enterWithPlayer, loginAs } from './accountHelpers';
+import { enterWithPlayer, loginAs, settledPlayer } from './accountHelpers';
 import { expect, test } from '@playwright/test';
 
 for (const count of [1, 3])
@@ -109,13 +109,8 @@ for (const count of [1, 3])
           .click();
         await expect(modal.getByRole('status')).toBeVisible();
         await page.keyboard.press('Escape');
-        expect(
-          await page.evaluate(
-            () =>
-              JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player.encounter
-                .pending.length,
-          ),
-        ).toBe(count - 1);
+        // 云端版不再有本地存档键，等回执落地后读当前存档。
+        expect((await settledPlayer(page)).encounter.pending.length).toBe(count - 1);
       });
     }
 

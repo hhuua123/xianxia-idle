@@ -23,37 +23,39 @@ for (const width of [375, 1280])
       await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
       await seed(page, p, dark);
       await page.goto('/');
-      await expect(page.locator('[data-stat=lifespan]')).toContainText('寿元');
-      await expect(page.locator('[data-stat=lifespan]')).toHaveAttribute('title', /寿元上限/);
+      // 新版大厅（lobby-v2）：寿元上限收进「寿元详情」，修炼区为「修为进度」与修炼效率。
+      const lifespan = page.locator('[data-stat=lifespan]');
+      await expect(lifespan).toContainText('寿元');
+      await lifespan.getByRole('button', { name: '寿元详情', exact: true }).click();
+      await expect(page.getByText(/^寿元上限：[\d,]+ 岁$/)).toBeVisible();
+      await page.keyboard.press('Escape');
       await expect(page.locator('[data-stat=spiritQi]')).toHaveAttribute(
         'title',
         /用于升级灵根与功法/,
       );
-      await expect(page.locator('[data-stat=spiritStone] strong')).toHaveText('12,345');
-      await expect(page.locator('[data-stat=spiritStone]')).toHaveAttribute(
-        'title',
-        '12,345',
-      );
+      await expect(page.locator('[data-stat=spiritStone]')).toHaveAttribute('title', '12,345');
+      // 资源条用万位简写，精确数值放在 title 里。
+      await expect(page.locator('[data-stat=spiritStone] strong')).toHaveText('1.23万');
       await expect(page.locator('[data-stat=cultivation]')).not.toContainText('×');
       await expect(page.locator('[data-stat=cultivation] small')).toHaveCount(0);
-      await expect(
-        page.getByRole('progressbar', { name: '修炼效率' }),
-      ).toBeVisible();
-      await expect(page.locator('.cultivation-round-progress')).toContainText('+20 / 轮');
+      const action = page.getByRole('region', { name: '修炼操作' });
+      await expect(action.getByRole('progressbar', { name: '修为进度' })).toBeVisible();
+      await expect(action).toContainText('修炼效率');
       const nameSize = await page.getByRole('heading', { name: '测试道友' })
         .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
       const styles = await page.evaluate(() => {
         const style = (selector: string) =>
           getComputedStyle(document.querySelector(selector)!);
         return {
-          ui: style('.lobby-prop span').fontFamily,
-          title: style('.lobby-system h1').fontFamily,
-          outline: style('.lobby-prop').outlineStyle,
+          ui: style('.lobby-v2').fontFamily,
+          landmark: style('.lv2-landmark-label').fontFamily,
+          outline: style('.lv2-landmark').outlineStyle,
         };
       });
       expect(nameSize).toBeGreaterThanOrEqual(20);
+      // 正文用 PingFang 无衬线，画中地标名用宋体衬线。
       expect(styles.ui).toContain('PingFang');
-      expect(styles.title).toContain('Serif');
+      expect(styles.landmark).toContain('Serif');
       expect(styles.outline).toBe('none');
       await page.screenshot({
         path: testInfo.outputPath('polished-lobby.png'),
@@ -70,13 +72,11 @@ for (const width of [375, 1280])
       p.lifespan.base = g.getRealmConfig('qi').baseLifespan;
       p.spiritRoots.fateRemark = '金骨天成'; // 未测灵根时按现行规则不显示突破按钮
       await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
-      const at = new Date('2026-11-30T08:00:00Z');
-      await page.clock.install({ time: at });
-      await page.clock.pauseAt(new Date(at.getTime() + 1000));
+      // 云端版按服务端时间结算，不再暂停浏览器时钟。
       await seed(page, p, dark);
       await page.goto('/');
       await expect(page.locator('.tribulation-overlay')).not.toBeVisible();
-      await page.locator('.scene-controls>button').click();
+      await page.getByRole('region', { name: '修炼操作' }).locator('.lv2-primary').click();
       const modal = page.getByRole('dialog', { name: '破境成功', exact: true });
       await expect(modal).toBeVisible();
       await expect(modal).toContainText('练气中期');
@@ -98,7 +98,7 @@ for (const width of [375, 1280])
       await page.goto('/e2e/fixtures/floating-text.html');
       await page.evaluate(() => localStorage.removeItem('xianxia-online-session-v1'));
       await enterWithPlayer(page, mortal);
-      await page.locator('.scene-controls>button').click();
+      await page.getByRole('region', { name: '修炼操作' }).locator('.lv2-primary').click();
       const major = page.getByRole('dialog', { name: '境界晋升', exact: true });
       await expect(major).toBeVisible();
       await expect(major).toContainText('寿元上限');
@@ -108,36 +108,12 @@ for (const width of [375, 1280])
         path: testInfo.outputPath('major-celebration.png'),
         animations: 'disabled',
       });
-      await page.clock.runFor(3500);
+      await page.waitForTimeout(3500);
       await expect(major).toBeVisible();
       await major.getByRole('button', { name: '稳固道心' }).click();
       await expect(major).not.toBeVisible();
     });
   }
-for (const motion of ['reduce', 'no-preference'] as const)
-  test(`5秒读条、整数飘字、刷新保留轮次 ${motion}`, async ({ page }) => {
-    const g = await shared();
-    await page.emulateMedia({ reducedMotion: motion });
-    const at = new Date('2026-11-30T08:00:00Z');
-    await page.clock.install({ time: at });
-    await page.clock.pauseAt(new Date(at.getTime() + 1000));
-    await seed(page, g.createInitialPlayerState());
-    await page.goto('/');
-    await page.clock.runFor(4000);
-    await expect(page.locator('[data-stat=cultivation] strong')).toHaveText('0');
-    await expect(page.locator('.floating-text').filter({ hasText: /修为/ })).toHaveCount(0);
-    await page.getByRole('button', { name: '设置', exact: true }).click();
-    await page.getByRole('button', { name: '立即同步', exact: true }).click();
-    await page.reload();
-    await page.clock.runFor(1000);
-    await expect(page.locator('[data-stat=cultivation] strong')).toHaveText('20');
-    await expect(
-      page.locator('.floating-text').filter({ hasText: '+20 修为' }),
-    ).toBeVisible();
-    await expect(page.locator('.cultivation-round-progress .jade-progress-fill')).toHaveCSS(
-      'animation-name',
-      motion === 'reduce' ? 'none' : 'cultivation-round-fill',
-    );
-  });
+// 旧版「5秒读条 + 修为飘字」随 lobby-v2 移除（修炼轮次改由服务端按时间结算，大厅只显示修为进度）。
 // 旧版「渡劫丹勾选 → 迎接天雷」三阶段流程已由手动渡劫取代；
 // 成败结算、雷数与存档见 manualTribulation / tribulationStrikeCount / continueTribulation。

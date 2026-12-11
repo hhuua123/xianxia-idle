@@ -12,13 +12,14 @@ for (const width of [375, 1280])
       if (dark) await toggleTheme(page);
       const lobby = page.getByLabel('云山大厅');
       await expect(lobby).toHaveAttribute('data-backdrop', dark ? 'night' : 'day');
-      // 顶栏：天时 · 游戏名 · 设置；新档无可显示资源，资源条不出现。
+      // 顶栏：天时 · 游戏名 · 设置；云端新档读档时已攒下少许灵气储备，资源条只列这一项。
       const topbar = (await page.locator('.lv2-topbar').boundingBox())!;
       expect(topbar.height).toBeLessThanOrEqual(width === 1280 ? 44 : 49);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(page.locator('.lv2-time')).toContainText(/第一年 · (孟|仲|季)春$/);
       await expect(page.getByLabel(/^川国纪年 仙途 第一年 · (孟|仲|季)春$/)).toBeVisible();
-      await expect(page.getByRole('list', { name: '随身资源' })).toHaveCount(0);
+      await expect(page.getByRole('list', { name: '随身资源' }).getByRole('listitem')).toHaveCount(1);
+      await expect(page.getByRole('list', { name: '随身资源' })).toContainText('灵气储备');
       for (const stat of ['spiritStone', 'fate', 'reputation'])
         await expect(page.locator(`[data-stat=${stat}]`)).toHaveCount(0);
       // 命笺：境界、寿元、修为三行。
@@ -36,11 +37,11 @@ for (const width of [375, 1280])
       await expect(action.getByRole('progressbar', { name: '修为进度' })).toBeVisible();
       await expect(action.getByRole('button', { name: '测灵根 · 窥探天机', exact: true })).toBeEnabled();
       await expect(page.locator('.lv2-log-entry')).toHaveText(/青石/);
-      // 主导航四处画中地标、随身玉简五枚，全部完整落在顶栏与视口之间。
+      // 主导航四处画中地标、随身玉简六枚（含道友），全部完整落在顶栏与视口之间。
       const landmarks = page.getByRole('navigation', { name: '主导航' }).getByRole('button');
       await expect(landmarks).toHaveCount(4);
       const quick = page.getByRole('navigation', { name: '随身玉简' }).getByRole('button');
-      await expect(quick).toHaveCount(5);
+      await expect(quick).toHaveCount(6);
       for (const button of [...(await landmarks.all()), ...(await quick.all())]) {
         const box = (await button.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
@@ -48,7 +49,6 @@ for (const width of [375, 1280])
         expect(box.x + box.width).toBeLessThanOrEqual(width);
         expect(box.y + box.height).toBeLessThanOrEqual(height);
       }
-      await expect(page.getByRole('button', { name: /^道友/ })).toHaveCount(0);
       await expect(page.getByRole('button', { name: /服用延寿丹/ })).toHaveCount(0);
       await expect(page.getByRole('button', { name: '手动保存' })).toHaveCount(0);
       await page.getByRole('button', { name: '称号', exact: true }).click();
@@ -125,7 +125,10 @@ test('称号佩戴后的大厅身份与本地刷新保持一致', async ({ page 
     .filter({ has: page.getByText(title, { exact: true }) })
     .getByRole('button', { name: '佩戴', exact: true })
     .click();
-  await expect(page.getByRole('dialog', { name: '仙途称号' })).toContainText('称号已佩戴');
+  // 云端版不再弹「称号已佩戴」，以该称号条目转为「已佩戴」为准。
+  await expect(
+    page.locator('.title-option').filter({ has: page.getByText(title, { exact: true }) }),
+  ).toContainText('已佩戴');
   await page.keyboard.press('Escape');
   await expect(page.locator('.lobby-title')).toHaveText(title);
   await page.reload();

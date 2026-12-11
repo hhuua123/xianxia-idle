@@ -3,14 +3,25 @@ export async function navigateTo(page: Page, name: string) {
   const detail = page.getByRole('dialog', {name:'典籍详情',exact:true});
   // 刷新后先读云端会话，界面稍后才出现；等任一入口可见再判断该点哪里。
   const nav = page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ });
-  await expect(nav.or(page.getByRole('button', { name: /^返回(大厅|宗门)$/ })).or(detail).first()).toBeVisible({ timeout: 15000 });
+  await expect(nav.or(page.getByRole('button', { name: /^返回(大厅|宗门|内视)$/ })).or(detail).first()).toBeVisible({ timeout: 15000 });
   if(await detail.isVisible()) await page.keyboard.press('Escape');
   const sectBack = page.getByRole('button',{name:'返回宗门',exact:true});
   if(await sectBack.isVisible()) await sectBack.click();
+  // 图鉴页的返回键先回内视，再从内视回大厅。
+  const neishiBack = page.getByRole('button', { name: '返回内视', exact: true });
+  const fromBestiary = await neishiBack.isVisible();
+  if (fromBestiary) await neishiBack.click();
   const back = page.getByRole('button', { name: '返回大厅', exact: true });
+  if (fromBestiary) await expect(back).toBeVisible();
   if (await back.isVisible()) await back.click();
   const target = name === '宗门' ? '师门' : name === '大地图' ? '地图' : name;
   if (target === '修炼') return;
+  // 图鉴不再是大厅入口，收在内视页「内视分页」里。
+  if (target === '图鉴') {
+    await page.getByRole('navigation', { name: '随身玉简' }).getByRole('button', { name: /^内视( |$)/ }).click();
+    await page.getByRole('navigation', { name: '内视分页' }).getByRole('button', { name: '图鉴', exact: true }).click();
+    return;
+  }
   // Lobby v2 splits entries into 主导航 and 随身玉简; desktop labels add a subtitle ("洞府 经营修行").
   const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await page

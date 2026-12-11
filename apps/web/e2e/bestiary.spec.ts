@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import {navigateTo,inspectAtlasNode} from './lobbyHelpers';
 import * as module from '@xianxia/shared';
@@ -12,14 +12,16 @@ function player(ids:string[]=[]){
 async function seed(page:Page,p:PlayerState){
   await enterWithPlayer(page, p);
 }
-async function saved(page:Page){return storePlayer(page) as Promise<PlayerState>;}
+// 云端版要等回执落地才算结算完成。
+async function saved(page:Page){return settledPlayer(page) as Promise<PlayerState>;}
 async function open(page:Page){await page.goto('/');await navigateTo(page,'图鉴');await expect(page.getByRole('heading',{name:'川国异闻录',exact:true})).toBeVisible();}
 for(const [width,height] of [[375,667],[1280,720],[1440,900],[1728,1117]]){
   test(`首页全部快捷入口完整可见且图鉴可点击 ${width}x${height}`,async({page},info)=>{
     await page.setViewportSize({width,height});await seed(page,player());await page.goto('/');
     const nav=page.getByRole('navigation',{name:'随身玉简',exact:true});
     await expect(nav.getByRole('button')).toHaveCount(6);
-    for(const name of ['坊市','纳戒','内视','灵根','灵兽','图鉴']){
+    // 随身玉简现为坊市、纳戒、内视、灵根、灵兽、道友；图鉴收进内视分页。
+    for(const name of ['坊市','纳戒','内视','灵根','灵兽','道友']){
       const entry=nav.getByRole('button',{name,exact:true});
       await expect(entry).toBeInViewport({ratio:1});
       const label=entry.locator('.lv2-quick-label');await expect(label).toBeInViewport({ratio:1});
@@ -29,7 +31,8 @@ for(const [width,height] of [[375,667],[1280,720],[1440,900],[1728,1117]]){
       })).toBe(true);
     }
     await page.screenshot({path:info.outputPath(`bestiary-home-${width}x${height}.png`)});
-    await nav.getByRole('button',{name:'图鉴',exact:true}).click();
+    await nav.getByRole('button',{name:'内视',exact:true}).click();
+    await page.getByRole('navigation',{name:'内视分页',exact:true}).getByRole('button',{name:'图鉴',exact:true}).click();
     await expect(page.getByRole('heading',{name:'川国异闻录',exact:true})).toBeVisible();
   });
 }
@@ -106,7 +109,9 @@ for(const width of [375,1280]){
   });
   test(`真实战斗与历练自动解锁并刷新保留 ${width}px`,async({page},info)=>{
     await page.setViewportSize({width,height:900});const p=player();p.realm.realmId='qi';p.realm.periodIndex=2;p.realm.layer=10;p.lifespan.base=g.getRealmConfig('qi').baseLifespan;p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=g.MAP_CONFIG.explorationMax-1;
-    await seed(page,p);await page.goto('/');await navigateTo(page,'地图');await inspectAtlasNode(page,'青石林');
+    // 「一键历练」改为消耗地图扫荡令的扫荡。
+    const stocked=g.addItem(p,'map_token',10).nextState;
+    await seed(page,stocked);await page.goto('/');await navigateTo(page,'地图');await inspectAtlasNode(page,'青石林');
     const entry=page.getByRole('button',{name:/^(进入|继续)山中历练$/});if(await entry.count())await entry.click();
     await page.getByRole('button',{name:'挑战守关 Boss · 1 精力',exact:true}).click();await page.getByRole('button',{name:'跳过直达结算',exact:true}).click();
     const report=page.getByRole('dialog',{name:'守关 Boss',exact:true});await report.getByRole('button',{name:'关闭',exact:true}).click();
@@ -115,7 +120,7 @@ for(const width of [375,1280]){
     await navigateTo(page,'图鉴');await expect(page.getByLabel('图鉴收录进度')).toContainText('3 / 117');
     for(const id of won.bestiary!.seenIds)await expect(page.getByRole('button',{name:`查看${g.getMonster(id)!.name}`,exact:true})).toBeVisible();
     await navigateTo(page,'地图');await inspectAtlasNode(page,'青石林');
-    await page.getByRole('button',{name:'一键历练 ×5',exact:true}).click();
+    await page.getByRole('button',{name:'扫荡 ×5',exact:true}).click();
     const loot=page.getByRole('dialog',{name:'历练所得',exact:true});await expect(loot.getByRole('region',{name:'本次历练见闻'})).toBeVisible();
     const after=await saved(page);expect(after.bestiary!.seenIds.length).toBeGreaterThanOrEqual(3);expect(after.bestiary!.seenIds.length).toBeLessThanOrEqual(8);
     await loot.screenshot({path:info.outputPath(`bestiary-sightings-${width}.png`)});await loot.getByRole('button',{name:'收入行囊',exact:true}).click();
