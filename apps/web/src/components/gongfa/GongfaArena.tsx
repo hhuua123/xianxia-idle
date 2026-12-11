@@ -3,6 +3,7 @@ import { GongfaStatusList } from '../game/GongfaStatusList';
 import { formatAttribute, exactAttribute } from '../game/AttributeNumber';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { useCallback, useMemo, useState } from 'react';
+import { usePlayerName } from '../../hooks/usePlayerName';
 import {
   createDummyCombatUnit,
   createPlayerCombatUnit,
@@ -88,7 +89,10 @@ export function GongfaArena({
   const last = battle ? battle.logs.length - 1 : 0;
   const playing = !!battle && !finished;
   const visiblePlayer = run?.player ?? player;
-  const currentUnit = createPlayerCombatUnit(visiblePlayer);
+  const playerName = usePlayerName();
+  // 演武只在本地推演、不参与权威结算，战报与面板用角色道号代替引擎默认的「无名散修」。
+  const namedUnit = (state: PlayerState) => ({ ...createPlayerCombatUnit(state), name: playerName });
+  const currentUnit = namedUnit(visiblePlayer);
   const opponent = createDummyCombatUnit(dummy);
   const event = battle?.logs[index];
   const previous = battle?.logs[index - 1];
@@ -107,7 +111,7 @@ export function GongfaArena({
   const highlighted = playing ? activeArenaSlot(battle.logs, index, currentUnit.id) : null;
   const start = () => {
     const battle = runBattle(
-      createPlayerCombatUnit(player),
+      namedUnit(player),
       createDummyCombatUnit(dummy),
       SKILL_CONFIG.battle.trainingSeed,
       [],

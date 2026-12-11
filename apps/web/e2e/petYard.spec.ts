@@ -1,8 +1,9 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
 import { navigateTo } from './lobbyHelpers';
+import { openPetSource } from './petHelpers';
 
 const shared = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 const {
@@ -10,7 +11,7 @@ const {
   applyDailyStaminaReset, getMapDayKey, advanceSectDay,
 } = shared;
 
-/** 主人筑基初期、已入宗、未领宠。仅额外放入 2 枚兽印碎片，替代当日巡猎胜负的不确定性。 */
+/** 主人筑基初期、已入宗、未领宠，备 10 颗洗髓丹供洗练。 */
 function foundationPlayer(): PlayerState {
   const now = Math.floor(Date.now() / 1000);
   let p = applyDailyStaminaReset(createInitialPlayerState(), getMapDayKey(now));
@@ -19,7 +20,7 @@ function foundationPlayer(): PlayerState {
   p.resources.spiritStone = unitsToMicros(10000);
   p.spiritQi = 20000;
   p = advanceSectDay(joinSect(p, 'qingyun').nextState, now);
-  const r = addItem(p, 'pet_fragment', 2);
+  const r = addItem(p, 'pet_marrow', 10);
   if (!r.ok) throw new Error(r.reason);
   return r.nextState;
 }
@@ -27,70 +28,37 @@ function foundationPlayer(): PlayerState {
 async function seed(page: Page, player: PlayerState) {
   await enterWithPlayer(page, player);
 }
-const saved = (page: Page): Promise<PlayerState> =>
-  storePlayer(page);
+const saved = (page: Page): Promise<PlayerState> => settledPlayer(page);
 
-test('灵兽真实流程：领宠→出战→培养→瓶颈→查看缺项→突破→同一实例换名换图→战斗可见', async ({ page }) => {
+test('V3 灵兽真实流程：领宠→出战→修炼一阶→洗练一次→结果以云端存档为准', async ({ page }) => {
   await seed(page, foundationPlayer());
   await page.goto('/');
   await navigateTo(page, '灵兽');
 
-  // 免费三选一
+  // 入宗免费三选一（V3 领养带随机资质，由服务端种子决定）
   await page.getByRole('radiogroup', { name: '选择初始灵兽' }).getByRole('button').first().click();
   await page.getByRole('dialog', { name: '确认领养' }).getByRole('button', { name: '结为伙伴' }).click();
   const heroName = page.locator('#pet-hero-name');
   await expect(heroName).toHaveText('青狼');
+  await expect.poll(async () => (await saved(page)).pets!.owned.map((pet) => pet.speciesId)).toEqual(['wolf']);
   await page.getByRole('button', { name: '设为出战' }).click();
   await expect(page.getByRole('button', { name: '撤下休整' })).toBeVisible();
+  await expect.poll(async () => (await saved(page)).pets!.activePetId).toBe(1);
 
-  // 宗门日供 + 首次筑基里程碑
-  await page.getByRole('tab', { name: /材料与日常/ }).click();
-  await page.locator('#pet-src-daily').getByRole('button', { name: '领取' }).click();
-  await expect(page.locator('#pet-src-daily')).toContainText('今日已领');
-  const foundationRow = page.locator('#pet-src-milestone li', { hasText: '首次筑基' });
-  await foundationRow.getByRole('button', { name: '领取' }).click();
-  await expect(foundationRow).toContainText('已领取');
+  // 修炼一阶：境界节点 +1，消耗灵气
+  const growth = page.getByRole('navigation', { name: '培养方式' });
+  await growth.getByRole('button', { name: '修炼', exact: true }).click();
+  const node = (await saved(page)).pets!.owned[0].v3!.node;
+  await page.getByRole('button', { name: '修炼一阶', exact: true }).click();
+  await expect.poll(async () => (await saved(page)).pets!.owned[0].v3!.node).toBe(node + 1);
 
-  // 培养直到血脉瓶颈
-  await page.getByRole('tab', { name: '伙伴' }).click();
-  const guide = page.locator('.pet-guide');
-  for (let i = 0; i < 4 && !(await guide.textContent())?.includes('血脉瓶颈'); i++) {
-    await page.getByRole('radio', { name: /^尽量/ }).click();
-    const exchange = page.getByRole('button', { name: /^用 \d+ 张兑换券换/ });
-    if (await exchange.isVisible()) await exchange.click();
-    await page.getByRole('radio', { name: /^尽量/ }).click();
-    await page.getByRole('button', { name: /^培养 ×\d+/ }).click();
-  }
-  await expect(guide).toContainText('血脉瓶颈');
-  const checklist = page.getByRole('list', { name: '突破条件' });
-  await expect(checklist).toContainText('未满足：血脉 100（当前 0）');
-  await expect(checklist).toContainText('已满足：主人达到 筑基');
-  await expect(page.getByRole('button', { name: '条件未齐' })).toBeDisabled();
-
-  // 满足条件 → 一次突破
-  await page.getByRole('button', { name: /（至满）/ }).click();
-  await expect(guide).toContainText('条件已齐');
-  await page.getByRole('button', { name: '血脉突破 · 化为逐风灵狼' }).click();
-  await page.getByRole('dialog', { name: '血脉突破' }).getByRole('button', { name: '确认突破' }).click();
-  const reveal = page.getByRole('dialog', { name: '进化成功：逐风灵狼' });
-  await expect(reveal).toBeVisible();
-  await reveal.getByRole('button', { name: '跳过' }).click();
-  await expect(reveal).toBeHidden();
-
-  await expect(heroName).toHaveText('逐风灵狼');
-  await expect(page.locator('.pet-hero-portrait img')).toHaveAttribute('src', /pet_wolf_02\.webp$/);
-  await expect(page.locator('.pet-roster-item[aria-pressed="true"]')).toContainText('#1');
-  const state = await saved(page);
-  expect(state.pets!.owned).toHaveLength(1);
-  expect(state.pets!.owned[0]).toMatchObject({ petId: 1, bloodStage: 2, periodIndex: 0, progress: 0, blood: 0 });
-  expect(state.pets!.activePetId).toBe(1);
-
-  // 战斗中看到新形态
-  await page.getByRole('tab', { name: /材料与日常/ }).click();
-  await page.getByRole('button', { name: '出发巡猎（1 精力）' }).click();
-  const report = page.getByRole('dialog', { name: '巡猎战报' });
-  await report.getByRole('button', { name: '跳过直达结算' }).click();
-  await expect(report).toContainText('逐风灵狼');
+  // 洗练一次：消耗洗髓丹
+  await growth.getByRole('button', { name: '洗练', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '洗髓易质' })).toBeVisible();
+  const marrow = (state: PlayerState) => state.inventory.filter((i) => i.itemId === 'pet_marrow').reduce((n, i) => n + i.quantity, 0);
+  const before = marrow(await saved(page));
+  await page.getByRole('button', { name: '洗练一次', exact: true }).click();
+  await expect.poll(async () => marrow(await saved(page))).toBeLessThan(before);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -104,8 +72,8 @@ test('桌面 1280：灵兽袋、伙伴、养成三栏同屏', async ({ page }) =
   await page.getByRole('radiogroup', { name: '选择初始灵兽' }).getByRole('button').nth(1).click();
   await page.getByRole('dialog', { name: '确认领养' }).getByRole('button', { name: '结为伙伴' }).click();
   await expect(page.locator('#pet-hero-name')).toHaveText('灵蛇');
-  for (const selector of ['.pet-roster', '.pet-hero', '.pet-growth']) {
-    const box = await page.locator(selector).boundingBox();
+  for (const selector of ['.pet-roster', '.pet-center', '.pet-growth']) {
+    const box = await page.locator(selector).first().boundingBox();
     expect(box, selector).not.toBeNull();
     expect(box!.x + box!.width).toBeLessThanOrEqual(1280);
     expect(box!.y).toBeLessThan(800);
@@ -133,7 +101,7 @@ function legacyPlayer(): PlayerState {
 }
 
 for (const width of [375, 1280]) {
-  test(`旧伙伴 ${width}px：迁入前按旧规则调整助战→一次迁入→只读旧档案→已下架兽契已清理`, async ({ page }) => {
+  test(`旧伙伴 ${width}px：迁入前按旧规则调整助战→一次迁入 V3→旧物里只读档案→已下架兽契已清理`, async ({ page }) => {
     await page.setViewportSize({ width, height: 860 });
     await seed(page, legacyPlayer());
     await page.goto('/');
@@ -156,25 +124,26 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: '出战青玉狐', exact: true }).click();
     await expect.poll(async () => (await saved(page)).companions.activeIds).toEqual(['white_beast', 'jade_fox']);
 
+    // 迁入后直接进入灵兽 V3：旧伙伴档案只读保存在「旧物」里。
     await page.getByRole('button', { name: '确认迁入' }).click();
-    await expect(page.getByRole('tab', { name: '旧伙伴档案' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '确认迁入' })).toHaveCount(0);
+    await expect.poll(async () => (await saved(page)).pets?.legacy?.companions.owned.length).toBe(3);
     const state = await saved(page);
-    expect(state.petSystemVersion).toBe(2);
-    expect(state.pets!.legacy!.companions.owned).toHaveLength(3);
+    expect(state.pets!.rulesVersion).toBe(3);
     expect(state.pets!.legacy!.companions.activeIds).toEqual(['white_beast', 'jade_fox']);
     expect(state.pets!.legacy!.contracts).toEqual([]);
     expect(state.inventory.some((i) => i.itemId === 'contract_cloud_crane')).toBe(false);
 
     await page.reload();
-    await navigateTo(page, '灵兽');
-    await page.getByRole('tab', { name: '旧伙伴档案' }).click();
-    const archive = page.getByRole('table', { name: '旧伙伴档案' });
+    const legacy = await openPetSource(page, '旧物');
+    await legacy.locator('summary', { hasText: '旧伙伴档案' }).click();
+    const archive = legacy.getByRole('table', { name: '旧伙伴档案' });
     await expect(archive).toContainText('stone_puppet');
     await expect(archive).toContainText('12 /');
-    await expect(page.locator('.pet-legacy-archive').getByRole('button')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: '确认迁入' })).toHaveCount(0);
+    await expect(archive.getByRole('button')).toHaveCount(0);
     expect((await saved(page)).pets!.legacy).toEqual(state.pets!.legacy);
     await page.screenshot({ path: `/private/tmp/pet-v21-web-evidence/legacy-archive-${width}.png`, fullPage: true });
+    await page.keyboard.press('Escape');
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);

@@ -184,6 +184,12 @@ for (const speed of [1, 4]) {
     await page.clock.install({ time: at });
     await page.clock.pauseAt(new Date(at.getTime() + 1000));
     await enterWithPlayer(page);
+    // 演武战报用角色道号（云端角色资料）代替引擎默认名。
+    const me = await page.evaluate(
+      async (path) => ((await import(path)) as typeof import('../src/services/syncClient')).syncClient.getSnapshot().profile?.displayName,
+      '/src/services/syncClient.ts',
+    );
+    expect(me).toBeTruthy();
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await button('前往演武试招').click();
@@ -203,8 +209,7 @@ for (const speed of [1, 4]) {
       await page.clock.runFor(step);
       elapsed += step;
     }
-    // 战斗单位名由引擎给出（无名散修），不随账号道号变化。
-    await expect(line).toContainText('锻体木人 · 流云斩 → 无名散修');
+    await expect(line).toContainText(`锻体木人 · 流云斩 → ${me}`);
     const firstCast = (550 + 1720 + 570 + 0.29 * 1720) / speed;
     expect(elapsed).toBeGreaterThanOrEqual(firstCast - step);
     expect(elapsed).toBeLessThanOrEqual(firstCast + 4 * step);
@@ -213,10 +218,10 @@ for (const speed of [1, 4]) {
         await page.clock.runFor(step);
       await expect(line).toContainText(text);
     };
-    await until('无名散修 · 凝炁玄芒诀 → 锻体木人');
+    await until(`${me} · 凝炁玄芒诀 → 锻体木人`);
     await until('锻体木人 · 青玉障');
     await expect(active).toHaveCount(0);
-    await until(`无名散修 · ${g.SKILL_CONFIG.basicAttack.name}`);
+    await until(`${me} · ${g.SKILL_CONFIG.basicAttack.name}`);
     await expect(active).toHaveCount(0);
     await button('跳过直达结算').click();
     await expect(page.getByRole('heading', { name: '实战诊断' })).toBeVisible();

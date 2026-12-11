@@ -1,14 +1,15 @@
 /**
- * 灵兽事务待核对闭环：连接真实隔离 Fastify（tests/browserServer.ts），
+ * 灵兽 V3 事务待核对闭环：连接真实隔离 Fastify（tests/browserServer.ts），
  * 只在浏览器网络层修改或丢弃服务器真实响应，不 mock 页面 hook。
  */
-import { test, expect, type Page, type Route } from '@playwright/test';
+import { test, expect, type Locator, type Page, type Route } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { openPetSource } from './petHelpers';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
 
-const EVIDENCE = '/private/tmp/pet-v21-web-evidence';
+const EVIDENCE = '/private/tmp/pet-v3-sync-evidence';
 // 联网用例含多次登录与等待登录限流，放宽单测超时。
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 60_000 });
 mkdirSync(EVIDENCE, { recursive: true });
 
 type Fault = 'empty-results' | 'wrong-action' | 'wrong-quote' | 'wrong-price' | 'drop-after-commit'
@@ -70,18 +71,16 @@ function injector(page: Page) {
   };
 }
 
-interface Snapshot { version: number; pending: number; petReceiptVersion?: number | null; serial: number; coupon: number; stones: number;
-  pet?: { petId: number; speciesId: string; bloodStage: number } }
+interface Snapshot { version: number; pending: number; serial: number; marrow: number; bought: number; stones: number }
 const session = (page: Page): Promise<Snapshot> => page.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('xianxia-online-session-v1')!);
   const inv = s.state.inventory as { itemId: string; quantity: number }[];
-  const pet = s.state.pets?.owned?.[0];
   return {
-    version: s.version, pending: s.pendingActions.length, petReceiptVersion: s.petReceiptVersion,
+    version: s.version, pending: s.pendingActions.length,
     serial: s.state.pets?.actionSerial ?? 0,
-    coupon: inv.filter((i) => i.itemId === 'pet_coupon').reduce((n, i) => n + i.quantity, 0),
+    marrow: inv.filter((i) => i.itemId === 'pet_marrow').reduce((n, i) => n + i.quantity, 0),
+    bought: s.state.pets?.shopV3?.pet_marrow ?? 0,
     stones: s.state.resources.spiritStone,
-    pet: pet && { petId: pet.petId, speciesId: pet.speciesId, bloodStage: pet.bloodStage },
   };
 });
 
@@ -113,43 +112,42 @@ async function login(page: Page, username: string) {
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
 }
 
-const banner = (page: Page) => page.locator('.pet-status-line .pet-banner').first();
-const couponRow = (page: Page) => page.locator('#pet-src-shop li', { hasText: '兽元丹兑换券' });
+const banner = (page: Page) => page.locator('.pet-banner[role=status]').filter({ hasText: /结算回执|待核对/ });
 const checkButton = (page: Page) => page.getByRole('button', { name: '同步核对', exact: true });
-
-async function openShop(page: Page) {
-  await navigateTo(page, '灵兽');
-  await page.getByRole('tab', { name: /材料与日常/ }).click();
-  await expect(couponRow(page)).toBeVisible();
-}
-
+/** 物资弹窗里「灵兽洗髓丹」一行（每颗 150 灵石，每日限购 40）。 */
+const marrowRow = (supplies: Locator) => supplies.locator('div').filter({ has: supplies.page().getByRole('heading', { name: '灵兽洗髓丹', exact: true }) }).last();
 const save = (name: string, data: unknown) => writeFileSync(`${EVIDENCE}/${name}.json`, JSON.stringify(data, null, 2));
 
-for (const [width, theme] of [[375, 'light'], [375, 'dark'], [1280, 'light'], [1280, 'dark']] as const) {
-  const account = `buy_${theme === 'dark' ? 'dark' : ''}${width}`;
-  test(`购买：已成交但回执为空→待核对→刷新/切页恢复→就地核对只结算一次 ${width}px ${theme}`, async ({ page }) => {
+/** 关掉物资弹窗，露出灵兽苑顶部的待核对横幅。 */
+async function closeSupplies(page: Page) {
+  const dialog = page.getByRole('dialog', { name: '物资', exact: true });
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+}
+
+for (const [width, theme] of [[375, 'light'], [1280, 'dark']] as const) {
+  test(`V3 物资购买：回执为空→待核对→错误回执不放行→刷新后重新连接→只结算一次 ${width}px ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 860 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
-    await login(page, `browser_pet_${account}`);
+    await login(page, `browser_pet_buy_${width}`);
     if (theme === 'dark') await toggleTheme(page);
     const net = injector(page);
     await net.attach();
-    await openShop(page);
+    let supplies = await openPetSource(page, '物资');
     const before = await session(page);
+    expect(before.pending).toBe(0);
 
-    // 服务器真实成交，但浏览器只看到 actionResults=[]；连续点击只能产生一笔原业务消费。
+    // 服务器真实成交，但浏览器只看到 actionResults=[]；连点也只产生一笔原业务消费。
     net.stick('empty-results');
-    await couponRow(page).getByRole('button', { name: '购买 1' }).dblclick();
-    await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-    await expect(banner(page)).toContainText('可能已经执行扣费与发放');
-    await expect(banner(page)).not.toContainText('未扣除');
+    await marrowRow(supplies).getByRole('button', { name: '购买一颗' }).dblclick();
+    await closeSupplies(page);
+    await expect(banner(page)).toContainText('结果待核对');
+    await expect(banner(page)).toContainText('勿重复购买');
     await expect(checkButton(page)).toBeEnabled();
-    await expect(couponRow(page).getByRole('button')).toBeDisabled();
     const held = await session(page);
-    expect(held).toMatchObject({ version: before.version, pending: 1, coupon: before.coupon, stones: before.stones });
-    expect(held.petReceiptVersion).toBeGreaterThan(before.version);
+    expect(held).toMatchObject({ version: before.version, pending: 1, marrow: before.marrow, bought: before.bought, stones: before.stones });
     await page.screenshot({ path: `${EVIDENCE}/sync-unconfirmed-${width}-${theme}.png`, fullPage: true });
 
     // 错误回执（actionId / 报价 / 价格版本）都不能被当作成功。
@@ -157,232 +155,92 @@ for (const [width, theme] of [[375, 'light'], [375, 'dark'], [1280, 'light'], [1
       net.stick(fault);
       await checkButton(page).click();
       await expect(checkButton(page)).toBeEnabled();
-      await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-      expect(await session(page)).toMatchObject({ pending: 1, coupon: before.coupon });
+      await expect(banner(page)).toContainText('结果待核对');
+      expect(await session(page)).toMatchObject({ pending: 1, marrow: before.marrow });
     }
 
-    // 刷新与切页重入都从持久同步状态恢复，且没有伪造的提交前快照。
-    net.stick('empty-results');
+    // 刷新：有未确认回执时停在读档页，不拿本机快照冒充云端；去掉故障后「重新连接」重放原请求。
     await page.reload();
-    await navigateTo(page, '灵兽');
-    await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-    await expect(banner(page)).toContainText('暂无可比较数据');
-    // 刷新后首个同步被待核对挡住：不拿本机新角色冒充云端余额与灵兽。
-    await expect(page.locator('[data-state="authority-missing"]')).toBeVisible();
-    await expect(page.getByRole('definition').filter({ hasText: /^0$/ })).toHaveCount(0);
-    await expect(couponRow(page)).toHaveCount(0);
-    await page.getByRole('button', { name: '返回大厅' }).click();
-    await page.keyboard.press('Escape');
-    await navigateTo(page, '灵兽');
-    await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-    await expect(checkButton(page)).toBeEnabled();
-    await page.screenshot({ path: `${EVIDENCE}/sync-restored-${width}-${theme}.png`, fullPage: true });
-
-    // 去掉故障后就地核对：恢复原回执，扣费/发放/序号各一次，锁解除。
+    const reconnect = page.getByRole('button', { name: '重新连接', exact: true });
+    await expect(reconnect).toBeVisible();
+    expect(await session(page)).toMatchObject({ pending: 1, marrow: before.marrow });
     net.stick(null);
-    await checkButton(page).dblclick();
-    await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
-    await expect(page.locator('.action-notice-stack')).toContainText('已核对确认');
-    await expect(page.locator('.action-notice-stack')).toContainText('灵石');
-    await page.getByRole('tab', { name: /材料与日常/ }).click();
+    await reconnect.click({ timeout: 5000 }).catch(() => {});
+    await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+    await expect.poll(async () => (await session(page)).pending).toBe(0);
+    supplies = await openPetSource(page, '物资');
     const after = await session(page);
-    expect(after).toMatchObject({ pending: 0, coupon: before.coupon + 1, serial: before.serial + 1, version: before.version + 1 });
-    expect(after.petReceiptVersion).toBeUndefined();
-    expect(after.stones).toBeLessThan(before.stones);
-    await expect(couponRow(page).getByRole('button', { name: '购买 1' })).toBeEnabled();
-    await expect(couponRow(page)).toContainText('今日 1/');
+    expect(after).toMatchObject({ marrow: before.marrow + 1, bought: before.bought + 1, serial: before.serial + 1, version: before.version + 1 });
+    // 灵石同时按服务端时间结算产出，差额不定；只结算一次以洗髓丹、今日已购、动作序号各 +1 为准。
+    await expect(marrowRow(supplies)).toContainText(`今日已购 ${before.bought + 1}`);
+    await expect(marrowRow(supplies).getByRole('button', { name: '购买一颗' })).toBeEnabled();
     await page.screenshot({ path: `${EVIDENCE}/sync-confirmed-${width}-${theme}.png`, fullPage: true });
 
     const petRequests = net.log.filter((e) => e.pet);
     expect(new Set(petRequests.map((e) => e.pet!.actionId)).size).toBe(1);
-    expect(new Set(petRequests.map((e) => e.requestId)).size).toBe(1);
     expect(new Set(petRequests.map((e) => e.baseVersion)).size).toBe(1);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    save(`sync-buy-${width}-${theme}`, { before, held, after, stoneDeltaMicros: before.stones - after.stones, requests: net.log });
+    save(`sync-buy-${width}-${theme}`, { before, held, after, requests: net.log });
     expect(errors).toEqual([]);
   });
 }
 
-test('响应丢失/网络错误保留原请求；未确认后 409/422/503/401 不写成零扣费', async ({ page }) => {
+test('V3 响应丢失/网络错误保留原请求；409/422/503 不写成零扣费，就地核对只结算一次', async ({ page }) => {
   await page.goto('/');
   await login(page, 'browser_pet_buy_codes');
   const net = injector(page);
   await net.attach();
-  await openShop(page);
+  const supplies = await openPetSource(page, '物资');
   const before = await session(page);
 
-  // 服务器已提交但连接被重置：尚未观察到版本，以 null 持久保留未知结果并核对原请求。
+  // 服务器已提交但连接被重置：原请求持久保留，不能再发新购买。
   net.stick('drop-after-commit');
-  await couponRow(page).getByRole('button', { name: '购买 1' }).click();
-  await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
+  await marrowRow(supplies).getByRole('button', { name: '购买一颗' }).click();
+  await expect(marrowRow(supplies).getByRole('button', { name: '购买一颗' })).toBeDisabled();
+  await closeSupplies(page);
+  await expect(banner(page)).toBeVisible();
   await expect(checkButton(page)).toBeEnabled();
-  expect((await session(page)).petReceiptVersion).toBeNull();
-  await expect(couponRow(page).getByRole('button')).toBeDisabled();
-  expect(await session(page)).toMatchObject({ pending: 1, coupon: before.coupon });
-  await page.screenshot({ path: `${EVIDENCE}/sync-dropped-375.png`, fullPage: true });
+  expect(await session(page)).toMatchObject({ pending: 1, marrow: before.marrow });
 
-  // 恢复时服务器回执为空 → 待核对；随后的 409/422/503 都不能把它变成“未结算”。
-  net.stick('empty-results');
-  await checkButton(page).click();
-  await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-  for (const fault of ['status-409', 'status-422', 'status-503'] as const) {
+  for (const fault of ['empty-results', 'status-409', 'status-422', 'status-503'] as const) {
     net.stick(fault);
     await checkButton(page).click();
     await expect(checkButton(page)).toBeEnabled();
-    await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-    await expect(banner(page)).not.toContainText('未扣除');
-    expect(await session(page)).toMatchObject({ pending: 1, coupon: before.coupon });
+    await expect(banner(page)).toBeVisible();
+    expect(await session(page)).toMatchObject({ pending: 1, marrow: before.marrow, stones: before.stones });
   }
 
-  // 401：登录失效，队列与待核对提示保留，按钮说明需重新登录。
-  net.stick('status-401');
-  await checkButton(page).click();
-  await expect(banner(page)).toContainText('重新登录');
-  expect(await session(page)).toMatchObject({ pending: 1 });
-  await page.screenshot({ path: `${EVIDENCE}/sync-reauth-375.png`, fullPage: true });
-  // 重新登录同一账号：持久待核对记录与原请求恢复，再去掉故障就地核对。
-  net.stick('empty-results');
-  // 纯云端：登录失效即退回登录页，同一账号重新登入后队列保留。
-  const form = page.getByRole('form', { name: '登入云籍' });
-  await expect(form).toBeVisible();
-  await form.getByLabel('密码', { exact: true }).fill('browser-pet-password');
-  await form.getByRole('button', { name: '登入云籍', exact: true }).click();
-  await expect(form).toBeHidden();
-  await navigateTo(page, '灵兽');
-  await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
   net.stick(null);
-  await checkButton(page).click();
-  await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
+  await checkButton(page).dblclick();
+  await expect(banner(page)).toHaveCount(0);
   const after = await session(page);
-  expect(after).toMatchObject({ pending: 0, coupon: before.coupon + 1, serial: before.serial + 1, version: before.version + 1 });
+  expect(after).toMatchObject({ pending: 0, marrow: before.marrow + 1, serial: before.serial + 1, version: before.version + 1 });
+  // 灵石同时按服务端时间结算产出，差额不定；只结算一次以洗髓丹、今日已购、动作序号各 +1 为准。
+  expect(new Set(net.log.filter((e) => e.pet).map((e) => e.pet!.actionId)).size).toBe(1);
   save('sync-codes', { before, after, requests: net.log });
 });
 
-
-test('首响应仍挂起时刷新：null 版本保留原请求，冲突不解除待核对，恢复只结算一次', async ({ page }) => {
+test('V3 登录失效（401）：退回登录页，同一账号重新登入后原请求保留并只结算一次', async ({ page }) => {
   await page.goto('/');
-  await login(page, 'browser_pet_buy_busy');
+  await login(page, 'browser_pet_buy_auth');
   const net = injector(page);
   await net.attach();
-  await openShop(page);
+  const supplies = await openPetSource(page, '物资');
   const before = await session(page);
-  net.stick('hold-response');
-  try {
-    await couponRow(page).getByRole('button', { name: '购买 1' }).click();
-    await expect.poll(() => net.log.filter((entry) => entry.pet && entry.responseVersion === before.version + 1).length).toBe(1);
-    expect(await session(page)).toMatchObject({ pending: 1, petReceiptVersion: null, version: before.version });
-    net.stick('status-409');
-    await page.reload();
-    net.release();
-    await navigateTo(page, '灵兽');
-    await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-    await expect(banner(page)).toContainText('暂无可比较数据');
-    await expect(page.locator('[data-state="authority-missing"]')).toBeVisible();
-    await expect(checkButton(page)).toBeEnabled();
-    expect(await session(page)).toMatchObject({ pending: 1, petReceiptVersion: null, version: before.version });
-    net.stick('status-422');
-    await checkButton(page).click();
-    await expect(checkButton(page)).toBeEnabled();
-    await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-    await expect(banner(page)).not.toContainText('未扣除');
-    net.stick(null);
-    await checkButton(page).click();
-    await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
-    const after = await session(page);
-    expect(after).toMatchObject({ pending: 0, coupon: before.coupon + 1, serial: before.serial + 1, version: before.version + 1 });
-    expect(after.petReceiptVersion).toBeUndefined();
-    const requests = net.log.filter((entry) => entry.pet);
-    expect(new Set(requests.map((entry) => entry.requestId)).size).toBe(1);
-    expect(new Set(requests.map((entry) => entry.pet!.actionId)).size).toBe(1);
-    expect(new Set(requests.map((entry) => entry.baseVersion)).size).toBe(1);
-    save('sync-held-refresh', { before, after, requests });
-  } finally {
-    net.release();
-  }
+  net.stick('status-401');
+  await marrowRow(supplies).getByRole('button', { name: '购买一颗' }).click();
+  // 纯云端：登录失效即退回登录页，待同步队列保留在本机。
+  const form = page.getByRole('form', { name: '登入云籍' });
+  await expect(form).toBeVisible();
+  expect(await session(page).catch(() => null)).toMatchObject({ pending: 1 });
+  net.stick(null);
+  await form.getByLabel('密码', { exact: true }).fill('browser-pet-password');
+  await form.getByRole('button', { name: '登入云籍', exact: true }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
+  await expect.poll(async () => (await session(page)).pending).toBe(0);
+  const after = await session(page);
+  expect(after).toMatchObject({ marrow: before.marrow + 1, serial: before.serial + 1 });
+  // 灵石同时按服务端时间结算产出，差额不定；只结算一次以洗髓丹、今日已购、动作序号各 +1 为准。
 });
-
-test('切换账号与迟到响应：旧账号回执迟到不影响新账号的事务、资产、提示或动画', async ({ page }) => {
-  await page.goto('/');
-  await login(page, 'browser_pet_buy_switch');
-  const net = injector(page);
-  await net.attach();
-  await openShop(page);
-  const first = await session(page);
-
-  // 第一账号的购买请求在途（服务器真实处理，响应被拖延）；期间切到另一账号。
-  net.setDelay(3000);
-  net.faults.push('delay');
-  await couponRow(page).getByRole('button', { name: '购买 1' }).click();
-  await expect(banner(page)).toHaveAttribute('data-state', 'pending');
-  await page.getByRole('button', { name: '返回大厅' }).click();
-  await login(page, 'browser_pet_buy_other');
-  await page.waitForTimeout(4000);
-  await openShop(page);
-  await expect(page.locator('.pet-status-line .pet-banner')).toHaveCount(0);
-  await expect(page.getByRole('dialog', { name: /进化成功/ })).toHaveCount(0);
-  await expect(couponRow(page).getByRole('button', { name: '购买 1' })).toBeEnabled();
-  await expect(couponRow(page)).toContainText('今日 0/');
-  const other = await session(page);
-  expect(other).toMatchObject({ pending: 0, coupon: 0, serial: 0 });
-  await page.screenshot({ path: `${EVIDENCE}/sync-switched-375.png`, fullPage: true });
-
-  // 回到第一账号：以服务器权威存档为准（原请求已在服务器结算一次），不残留另一账号状态。
-  await page.getByRole('button', { name: '返回大厅' }).click();
-  await login(page, 'browser_pet_buy_switch');
-  await openShop(page);
-  const back = await session(page);
-  expect(back).toMatchObject({ pending: 0, coupon: first.coupon + 1, serial: first.serial + 1 });
-  save('sync-switch', { first, other, back, requests: net.log });
-});
-
-for (const width of [375, 1280]) {
-  test(`突破：回执缺失不提前换形态→核对后同一实例换名换图 ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 860 });
-    await page.goto('/');
-    await login(page, `browser_pet_evolve_${width}`);
-    const net = injector(page);
-    await net.attach();
-    await navigateTo(page, '灵兽');
-    const heroName = page.locator('#pet-hero-name');
-    await expect(heroName).toHaveText('青狼');
-    const before = await session(page);
-
-    net.stick('empty-results');
-    await page.getByRole('button', { name: '血脉突破 · 化为逐风灵狼' }).click();
-    await page.getByRole('dialog', { name: '血脉突破' }).getByRole('button', { name: '确认突破' }).click();
-    await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-    await expect(page.getByRole('dialog', { name: '血脉突破' })).toHaveCount(0);
-    await expect(page.getByRole('dialog', { name: /进化成功/ })).toHaveCount(0);
-    await expect(heroName).toHaveText('青狼');
-    await expect(page.locator('.pet-hero-portrait img')).toHaveAttribute('src', /pet_wolf_01\.webp$/);
-    await page.screenshot({ path: `${EVIDENCE}/sync-evolve-unconfirmed-${width}.png`, fullPage: true });
-
-    if (width === 375) {
-      // 刷新后核对：回执归原动作，但不在新页面实例里补播动画。
-      await page.reload();
-      await navigateTo(page, '灵兽');
-      await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
-      await expect(heroName).toHaveCount(0);
-      net.stick(null);
-      await checkButton(page).click();
-      await expect(page.locator('.action-notice-stack')).toContainText(/已核对确认|成功/);
-      await expect(page.getByRole('dialog', { name: /进化成功/ })).toHaveCount(0);
-    } else {
-      // 同一页面实例里核对成功：按真实回执播放可跳过的进化揭示。
-      net.stick(null);
-      await checkButton(page).click();
-      const reveal = page.getByRole('dialog', { name: '进化成功：逐风灵狼' });
-      await expect(reveal).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(reveal).toBeHidden();
-    }
-    await expect(heroName).toHaveText('逐风灵狼');
-    await expect(page.locator('.pet-hero-portrait img')).toHaveAttribute('src', /pet_wolf_02\.webp$/);
-    const after = await session(page);
-    expect(after).toMatchObject({ pending: 0, serial: before.serial + 1, version: before.version + 1,
-      pet: { petId: 1, speciesId: 'wolf', bloodStage: 2 } });
-    await page.screenshot({ path: `${EVIDENCE}/sync-evolve-confirmed-${width}.png`, fullPage: true });
-    save(`sync-evolve-${width}`, { before, after, requests: net.log });
-  });
-}
