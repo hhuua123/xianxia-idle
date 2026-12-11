@@ -86,12 +86,19 @@ const session = (page: Page): Promise<Snapshot> => page.evaluate(() => {
 });
 
 async function login(page: Page, username: string) {
-  const dialog = page.getByRole('dialog', { name: '系统设置' });
-  if (!(await dialog.isVisible())) await page.getByRole('button', { name: '设置', exact: true }).click();
+  const dialog = page.getByRole('form', { name: '登入云籍' });
+  if (!(await dialog.isVisible())) {
+    // 已在游戏中：经设置「切换账号 → 登录其他账号」回到空白登录页。
+    await page.getByRole('button', { name: '设置', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: '系统设置' });
+    await settings.getByRole('button', { name: '切换账号', exact: true }).click();
+    await settings.getByRole('button', { name: '登录其他账号', exact: true }).click();
+  }
+  await expect(dialog).toBeVisible();
   await dialog.getByLabel('账号', { exact: true }).fill(username);
   await dialog.getByLabel('密码', { exact: true }).fill('browser-pet-password');
   for (let attempt = 0; attempt < 3; attempt++) {
-    await dialog.getByRole('button', { name: '登录云籍', exact: true }).click();
+    await dialog.getByRole('button', { name: '登入云籍', exact: true }).click();
     // 服务器登录限流是既有规则：按提示等待后重试，不放宽限流。
     const limited = dialog.getByRole('alert').filter({ hasText: /Rate limit exceeded, retry in (\d+) seconds/ });
     const result = await Promise.race([
@@ -236,14 +243,12 @@ test('响应丢失/网络错误保留原请求；未确认后 409/422/503/401 �
   await page.screenshot({ path: `${EVIDENCE}/sync-reauth-375.png`, fullPage: true });
   // 重新登录同一账号：持久待核对记录与原请求恢复，再去掉故障就地核对。
   net.stick('empty-results');
-  await page.getByRole('button', { name: '返回大厅' }).click();
-  await page.getByRole('button', { name: '设置', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: '系统设置' });
-  await dialog.getByLabel('账号', { exact: true }).fill('browser_pet_buy_codes');
-  await dialog.getByLabel('密码', { exact: true }).fill('browser-pet-password');
-  await dialog.getByRole('button', { name: '登录云籍', exact: true }).click();
-  await expect(dialog.getByRole('alert')).toContainText('仍待核对');
-  await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+  // 纯云端：登录失效即退回登录页，同一账号重新登入后队列保留。
+  const form = page.getByRole('form', { name: '登入云籍' });
+  await expect(form).toBeVisible();
+  await form.getByLabel('密码', { exact: true }).fill('browser-pet-password');
+  await form.getByRole('button', { name: '登入云籍', exact: true }).click();
+  await expect(form).toBeHidden();
   await navigateTo(page, '灵兽');
   await expect(banner(page)).toHaveAttribute('data-state', 'unconfirmed');
   net.stick(null);

@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,10 +7,7 @@ import type { PlayerState } from '@xianxia/shared';
 test.skip(!process.env.VITE_CULTIVATION_RULES_EFFECTIVE_AT, 'Use pnpm test:browser:cultivation-v12');
 
 function currentSave(page: Page): Promise<PlayerState | null> {
-  return page.evaluate(() => {
-    const saved = localStorage.getItem('xianxia-local-save-gongfa-v1-r1');
-    return saved === null ? null : JSON.parse(saved).player;
-  });
+  return storePlayer(page);
 }
 
 for (const width of [375, 1280]) {
@@ -18,7 +16,7 @@ for (const width of [375, 1280]) {
     const instant = new Date('2026-12-02T00:00:00Z');
     await page.clock.install({ time: instant });
     await page.clock.pauseAt(new Date(instant.getTime() + 1000));
-    await page.goto('/');
+    await enterWithPlayer(page);
     const folder = process.env.CULTIVATION_V12_EVIDENCE_DIR;
     const screenshot = async (state: string) => {
       if (folder) await mkdir(folder, {recursive:true});

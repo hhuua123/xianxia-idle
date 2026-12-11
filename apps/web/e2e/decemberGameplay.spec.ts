@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -11,8 +12,7 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`gameplay up
  p.caveFacilityLevels.farm=15;p.resources.food=g.unitsToMicros(2000);
  p.caveServants={farm:5,forest:1,mine:1,garden:1,vein:1};
  expect(g.validPlayerSaveState(p)).toBe(true);
- await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
- await page.goto('/');
+ await enterWithPlayer(page, p);
  await page.clock.runFor(1000);
  if(dark) await toggleTheme(page);
  await expect(page.getByRole('button',{name:'测灵根 · 窥探天机',exact:true})).toBeVisible();
@@ -53,8 +53,7 @@ for(const width of [375,1280]) test(`staffing count never overlaps jade buttons 
  p.qiV2!.recruited=cap+3+1-g.getCaveServantTotal({...p,qiV2:{...p.qiV2!,recruited:0}});
  p.caveServants={farm:cap,forest:3,mine:0,garden:0,vein:0};
  expect(g.validPlayerSaveState(p)).toBe(true);
- await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
- await page.goto('/');await navigateTo(page,'洞府');
+ await enterWithPlayer(page, p);await navigateTo(page,'洞府');
  const control=page.getByRole('group',{name:'灵田驻守人数'});
  await expect(control.locator('output')).toHaveText(`${cap} / ${cap} 人`);
  await expect(page.locator('.cave-staff-availability')).toHaveText('待命 1 人 · 其他设施 3 人');

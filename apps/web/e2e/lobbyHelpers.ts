@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 export async function navigateTo(page: Page, name: string) {
   const detail = page.getByRole('dialog', {name:'典籍详情',exact:true});
+  // 刷新后先读云端会话，界面稍后才出现；等任一入口可见再判断该点哪里。
+  const nav = page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ });
+  await expect(nav.or(page.getByRole('button', { name: /^返回(大厅|宗门)$/ })).or(detail).first()).toBeVisible({ timeout: 15000 });
   if(await detail.isVisible()) await page.keyboard.press('Escape');
   const sectBack = page.getByRole('button',{name:'返回宗门',exact:true});
   if(await sectBack.isVisible()) await sectBack.click();
@@ -26,7 +29,7 @@ export async function saveOnline(page: Page) {
   const dialog = page.getByRole('dialog', { name: '系统设置' });
   if (!(await dialog.isVisible()))
     await page.getByRole('button', { name: '设置', exact: true }).click();
-  const save = dialog.getByRole('button', { name: '手动保存', exact: true });
+  const save = dialog.getByRole('button', { name: '立即同步', exact: true });
   await save.click();
   await expect(save).toBeEnabled();
   await dialog.getByRole('button', { name: '关闭', exact: true }).click();

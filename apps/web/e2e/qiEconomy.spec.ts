@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
@@ -6,18 +7,13 @@ import { qiBrowserFixtures, qiFixtureClock } from './qiEconomyFixtures';
 
 const fixtures = qiBrowserFixtures();
 const button = (page: Page,name:string)=>page.getByRole('button',{name,exact:true});
-const primary = 'xianxia-local-save-gongfa-v1-r1';
 async function open(page: Page, scenario: keyof typeof fixtures, width: number, height: number) {
   await page.setViewportSize({width,height});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install({time:qiFixtureClock-1000});
   await page.clock.pauseAt(qiFixtureClock);
-  await page.addInitScript(({player,awayMs,key})=>{
-    if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
-      schemaVersion:9,player,savedAtMs:Date.now()-awayMs,pendingMs:0,devNonce:1,revision:1,
-    }));
-  },{...fixtures[scenario],key:primary});
-  await page.goto('/');
+  const {player,awayMs}=fixtures[scenario];
+  await enterWithPlayer(page,player,{awayMs});
 }
 async function capture(page: Page,name:string) {
   const dir = process.env.QI_EVIDENCE_SCREENSHOTS;
@@ -26,7 +22,7 @@ async function capture(page: Page,name:string) {
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:join(dir,name+'.png'),animations:'disabled'});
 }
-const saved = (page: Page) => page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).player,primary);
+const saved = (page: Page) => storePlayer(page);
 
 test('375×812 night: pool locked, inherited roots and explicit micro-unit archival withdrawal', async ({page})=>{
   await open(page,'archive',375,812);
@@ -44,7 +40,7 @@ test('375×812 night: pool locked, inherited roots and explicit micro-unit archi
   await wood.getByRole('button',{name:'确认提取'}).scrollIntoViewIfNeeded();
   await capture(page,'02_escrow_375x812_night');
   await wood.getByRole('button',{name:'确认提取'}).click();
-  await expect.poll(async()=>(await saved(page)).qiEconomy.escrow.wood).toBe(0);
+  await expect.poll(async()=>(await saved(page)).qiEconomy!.escrow.wood).toBe(0);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading',{name:'五行灵根'})).toBeVisible();
 });
@@ -75,9 +71,9 @@ test('1280×800 day: pool preview, cancel, 80000 transfer, root quote and cap',a
   await expect(page.getByText('19,600',{exact:false}).first()).toBeVisible();
   const final = await saved(page);
   expect(final.spiritQi).toBe(90000);
-  expect(final.qiEconomy.reserve).toBe(120000);
+  expect(final.qiEconomy!.reserve).toBe(120000);
   if (process.env.QI_EVIDENCE_SCREENSHOTS) writeFileSync(join(process.env.QI_EVIDENCE_SCREENSHOTS,'pool-transfer.json'),
-    JSON.stringify({before:{base:10000,reserve:200000},after:{base:final.spiritQi,reserve:final.qiEconomy.reserve}},null,2));
+    JSON.stringify({before:{base:10000,reserve:200000},after:{base:final.spiritQi,reserve:final.qiEconomy!.reserve}},null,2));
 });
 
 test('1280×800 night: 三级仓阻断阵31，真实洞府升阶与返回',async({page})=>{
@@ -133,7 +129,7 @@ test('375×812: 48 小时出关纪要分列基础、灵池、损失',async({page
   await expect(ledger.getByText('修为结算时间',{exact:true}).locator('..')).toContainText('48 小时');
   await expect(ledger.getByText('洞府、奇遇及差事计收益时间',{exact:true}).locator('..')).toContainText('24 小时');
   await expect(ledger).not.toContainText('其他资源');
-  await expect.poll(async()=>(await saved(page)).qiEconomy.lost).toBe('1110400');
+  await expect.poll(async()=>(await saved(page)).qiEconomy!.lost).toBe('1110400');
   await capture(page,'08_offline_375x812');
   await ledger.getByRole('button',{name:'关闭'}).click();
   await navigateTo(page,'灵根');
@@ -162,10 +158,7 @@ test('阵19、20与双满分别展示收集去向和实际损失',async({browser
       player.qiEconomy!.lost=loss;
       await page.clock.install({time:qiFixtureClock-1000});
       await page.clock.pauseAt(qiFixtureClock);
-      await page.addInitScript(({player,key})=>localStorage.setItem(key,JSON.stringify({
-        schemaVersion:9, player, revision:1, devNonce:1, pendingMs:0, savedAtMs:Date.now(),
-      })),{player,key:primary});
-      await page.goto('/');
+      await enterWithPlayer(page,player);
       await toggleTheme(page);
       await navigateTo(page,'灵根');
       await expect(page.getByText(title,{exact:true})).toBeVisible();
@@ -196,10 +189,7 @@ test('跨灵气切点的出关纪要分列两段与实际受限渠道', async({p
   await page.setViewportSize({width:1280,height:800});
   await page.clock.install({time:configured+42*hour-1000});
   await page.clock.pauseAt(configured+42*hour);
-  await page.addInitScript(({player,key,at})=>localStorage.setItem(key,JSON.stringify({
-    schemaVersion:8,player,revision:1,devNonce:1,pendingMs:0,savedAtMs:at,
-  })),{player,key:primary,at:configured-6*hour});
-  await page.goto('/');
+  await enterWithPlayer(page,player,{awayMs:48*hour});
   const ledger=page.getByRole('dialog',{name:'出关纪要'});
   await expect(ledger.getByText('修为结算时间',{exact:true}).locator('..')).toContainText('48 小时');
   await expect(ledger.getByText('切版后灵气结算时间',{exact:true}).locator('..')).toContainText('42 小时');

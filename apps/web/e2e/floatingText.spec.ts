@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect } from '@playwright/test';
 import type { FloatingHarness } from './fixtures/floatingText';
@@ -46,7 +47,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
 }
 
 test('夜间大厅数值与子页入口在手机和桌面均可见，无旧装饰遮挡', async ({ page }) => {
-  await page.goto('/');
+  await enterWithPlayer(page);
   await toggleTheme(page);
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -62,7 +63,7 @@ test('修为飘字只在无遮挡大厅播报，切换界面时清除旧飘字',
   const now = new Date('2026-11-30T08:00:00Z');
   await page.clock.install({ time: now });
   await page.clock.pauseAt(new Date(now.getTime() + 1000));
-  await page.goto('/');
+  await enterWithPlayer(page);
   const passive = page.locator('.floating-text.is-meditation');
   await page.clock.runFor(5100);
   await expect(passive).toHaveText(/^\+\d+ 修为$/);

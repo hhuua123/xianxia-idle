@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 const out='/private/tmp/tribulation-scene';
@@ -90,9 +91,8 @@ for (const success of [true,false]) test(`真实本地渡劫结算与演出 ${su
   player.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'0'};
   const cost=BigInt(g.getCultivationLayer(player.realm,2).nextCostPoints!)*BigInt(g.CULTIVATION_MICROS_PER_POINT);
   player.realm.cultivationMicro=(cost*12n/10n).toString();player.cultivationV3!.ledger.openingMicro=player.realm.cultivationMicro;player.lifespan.base=130;
-  let devNonce=1;const rate=g.getRealmConfig('qi').tribulation!.baseSuccessRate;
-  while ((g.keyedUniform(0x1a2b3c4d,0x5e6f7081,devNonce)<rate)!==success) devNonce++;
-  await page.addInitScript(({player,devNonce})=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,devNonce,pendingMs:0,savedAtMs:Date.now()})),{player,devNonce});
+  const rate=g.getRealmConfig('qi').tribulation!.baseSuccessRate;
+  await enterWithPlayer(page, player, [{rate,success}]);
   await page.goto('/?game=1',{waitUntil:'networkidle'});await page.clock.runFor(400);
   await page.getByRole('button',{name:/^9道天雷/}).click();
   await page.getByRole('button',{name:'确认渡劫',exact:true}).click();
@@ -107,10 +107,10 @@ for (const success of [true,false]) test(`真实本地渡劫结算与演出 ${su
   await expect(result).toBeVisible();
   await result.getByRole('button',{name:success?'稳固道心':'静心疗伤'}).click();
   await expect(result).not.toBeVisible();
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  const saved=await storePlayer(page);
   expect(saved.realm.realmId).toBe(success?'foundation':'qi');
   expect(saved.injury.active).toBe(false);
-  expect(saved.tribulation.weaknessRemainingMs>0).toBe(!success);
+  expect(saved.tribulation!.weaknessRemainingMs>0).toBe(!success);
 });
 
 test('预览三六九雷切换：真实节点、雷数与重播隔离',async({page})=>{

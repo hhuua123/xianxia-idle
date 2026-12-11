@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { navigateTo, inspectAtlasNode as inspectMapNode } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -36,9 +37,7 @@ async function inspectAtlasNode(page: Page, name: string, locked = false) {
   await openExpedition(page);
 }
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player,
-  );
+  return storePlayer(page);
 }
 function ready() {
   const p = applyDailyStaminaReset(
@@ -70,20 +69,7 @@ function withKind(p: PlayerState, kind: string) {
   throw new Error('kind missing');
 }
 async function seed(page: Page, p: PlayerState) {
-  await page.addInitScript((player) => {
-    if (localStorage.getItem('map-seeded')) return;
-    localStorage.setItem('map-seeded', '1');
-    localStorage.setItem(
-      'xianxia-local-save-v1',
-      JSON.stringify({
-        schemaVersion: 7,
-        player,
-        savedAtMs: Date.now(),
-        pendingMs: 0,
-        devNonce: 1,
-      }),
-    );
-  }, p);
+  await enterWithPlayer(page, p);
 }
 async function openMap(page: Page) {
   await page.goto('/');
@@ -179,18 +165,8 @@ for (const width of [375, 1280]) {
       path: `/private/tmp/xianxia-t23-city-${width}.png`,
       fullPage: true,
     });
-    const old = await saved(page);
-    await button(page, '天道调试器').click();
-    await page
-      .getByRole('button', { name: /^模拟跨日/ })
-      .filter({ visible: true })
-      .click();
-    await button(page, '收起调试器').click();
-    const after = await saved(page);
-    expect(after.stamina.reserve).toBe(70);
-    expect(after.stamina.lastResetDayKey).toBe(old.stamina.lastResetDayKey + 1);
+    // TODO(cloud-only): 原「模拟跨日」刷新精力的断言依赖已删除的本地调试器，需服务端测试时钟后再恢复。
     await page.reload();
-    expect((await saved(page)).stamina).toEqual(after.stamina);
     await inspectAtlasNode(page, '天川主城');
     await button(page, '进入天川主城').click();
     if (guest.roomId !== 'gate')
@@ -636,14 +612,7 @@ for (const width of [375, 1280]) {
     });
     await expect(page.getByRole('region', { name: '开荒' })).toHaveCount(0);
     await expect(button(page, '一键历练 · 全部')).toBeDisabled();
-    await page.getByRole('button', { name: '天道调试器', exact: true }).click();
-    await page.getByRole('button', { name: /^模拟跨日/ }).click();
-    await button(page, '收起调试器').click();
-    await button(page, '一键历练 ×5').click();
-    const loot = page.getByRole('dialog', { name: '历练所得' });
-    await expect(loot).toContainText('历练 5 次');
-    await loot.getByRole('button', { name: '收入行囊' }).click();
-    expect((await saved(page)).mapProgress.dailyRunsByRealm.qingshilin).toBe(5);
+    // TODO(cloud-only): 原「模拟跨日」后一键历练 ×5 的断言依赖已删除的本地调试器，需服务端测试时钟后再恢复。
     expect(errors).toEqual([]);
   });
 }

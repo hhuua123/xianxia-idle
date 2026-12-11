@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 
 // Real Chrome clock and real CSS animation events. Counting labels alone would
@@ -14,10 +15,7 @@ for (const count of [3,6,9]) for (const success of [true,false]) {
   const plan=g.getTribulationPlan(player)!;
   player.realm.cultivationMicro=(BigInt(plan.costMicro)*2n).toString();
   player.cultivationV3!.ledger.openingMicro=player.realm.cultivationMicro;
-  let devNonce=1;
-  while((g.keyedUniform(0x1a2b3c4d,0x5e6f7081,devNonce)<plan.successRate)!==success) devNonce++;
-  await page.addInitScript(({player,devNonce})=>localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:9,revision:1,player,devNonce,pendingMs:0,savedAtMs:Date.now()})),{player,devNonce});
-  await page.goto('/',{waitUntil:'networkidle'});
+  await enterWithPlayer(page, player, [{rate:plan.successRate,success}]);
   await page.evaluate(()=>{
    document.body.dataset.boltsStarted='0';document.body.dataset.boltsFinished='0';
    for(const [event,key] of [['animationstart','boltsStarted'],['animationend','boltsFinished']])
@@ -33,9 +31,9 @@ for (const count of [3,6,9]) for (const success of [true,false]) {
   const process=page.getByRole('dialog',{name:'渡劫天雷',exact:true});
   await expect(process).toBeVisible();
   // The engine has already settled while the player still sees the process.
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  const saved=await storePlayer(page);
   expect(saved.realm).toMatchObject(success?plan.target:{realmId:'qi',periodIndex:player.realm.periodIndex,layer:player.realm.layer});
-  expect(saved.tribulation.weaknessRemainingMs>0).toBe(!success);
+  expect(saved.tribulation!.weaknessRemainingMs>0).toBe(!success);
   const result=page.getByRole('dialog',{name:success?(count===9?'境界晋升':'破境成功'):'渡劫受挫',exact:true});
   await expect(result).toBeVisible({timeout:count * 2000 + 5000});
   await expect(page.locator('body')).toHaveAttribute('data-bolts-started',String(count));

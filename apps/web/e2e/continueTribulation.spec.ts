@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fail ? 'failure' : 'insufficient balance'}`, async ({ page }) => {
   const mod = await import('@xianxia/shared');
@@ -11,11 +12,7 @@ for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fa
   const second = g.getTribulationPlan(nextState)!;
   player.realm.cultivationMicro = (BigInt(first.costMicro)+BigInt(second.costMicro)).toString();
   player.cultivationV3!.ledger.openingMicro = player.realm.cultivationMicro;
-  let devNonce=1;
-  while (!(g.keyedUniform(0x1a2b3c4d,0x5e6f7081,devNonce)<first.successRate &&
-    (g.keyedUniform(0x1a2b3c4d,0x5e6f7081,devNonce+1)<second.successRate)===!fail)) devNonce++;
-  await page.addInitScript(({player,devNonce}) => localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({schemaVersion:9,revision:1,player,devNonce,pendingMs:0,savedAtMs:Date.now()})),{player,devNonce});
-  await page.goto('/',{waitUntil:'networkidle'}); await page.clock.runFor(300);
+  await enterWithPlayer(page, player, [{rate:first.successRate,success:true},{rate:second.successRate,success:!fail}]); await page.clock.runFor(300);
   await page.getByRole('button',{name:/^3道天雷/}).click();
   await page.getByRole('button',{name:'确认渡劫',exact:true}).click();
   const finish = async () => { await page.clock.runFor(2500); await page.clock.runFor(700); };
@@ -27,7 +24,7 @@ for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fa
   await finish();
   await expect(page.getByRole('dialog',{name:fail?'渡劫受挫':'破境成功',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'继续突破',exact:true})).toHaveCount(0);
-  const saved = await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  const saved = await storePlayer(page);
   expect(saved.realm.layer).toBe(fail?2:3);
-  expect(saved.tribulation.weaknessRemainingMs>0).toBe(fail);
+  expect(saved.tribulation!.weaknessRemainingMs>0).toBe(fail);
 });

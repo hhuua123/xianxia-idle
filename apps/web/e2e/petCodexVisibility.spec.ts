@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo} from './lobbyHelpers';
@@ -7,7 +8,7 @@ for(const width of [375,1280]) test(`灵兽图鉴隐藏未解锁形态 ${width}`
  p=g.joinSect(p,'qingyun').nextState;
  const adopt=g.executePetAction(p,g.queryPetOffer(p,{type:'starter',speciesId:'wolf'}).action);
  expect(adopt.ok).toBe(true);p=adopt.nextState;
- await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
+ await enterWithPlayer(page, p);
  await page.setViewportSize({width,height:900});await page.goto('/');await navigateTo(page,'灵兽');
  await expect(page.getByRole('tab',{name:/材料与日常/})).toHaveCount(0);
  await page.getByRole('tab',{name:/图鉴/}).click();

@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
@@ -50,15 +51,10 @@ function stock() {
   return state;
 }
 async function seed(page: Page, player: PlayerState) {
-  await page.addInitScript((state) => {
-    if (localStorage.getItem('xianxia-local-save-v1')) return;
-    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
-      schemaVersion: 7, player: state, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1,
-    }));
-  }, player);
+  await enterWithPlayer(page, player);
 }
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  return storePlayer(page);
 }
 
 for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080]]) {
@@ -279,12 +275,7 @@ test('合法换装回包，锁定新装备仍可穿戴，并保留继承级别',
 
 async function logIn(page: Page, account: string) {
   await page.goto('/');
-  await btn(page, '设置').click();
-  const auth = page.getByRole('dialog', { name:'系统设置' });
-  await auth.getByLabel('账号', { exact:true }).fill(account);
-  await auth.getByLabel('密码', { exact:true }).fill('browser-inventory-password');
-  await auth.getByRole('button', {name:'登录云籍',exact:true}).click();
-  await expect(auth).not.toBeVisible();
+  await loginAs(page, account, 'browser-inventory-password');
   await expect(page.getByLabel('云端同步状态')).toContainText('已同步');
   await navigateTo(page,'纳戒');
   await expect(rows(page)).toHaveCount(2);

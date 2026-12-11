@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { expect, test } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
@@ -21,20 +22,7 @@ for (const [width, realm, slots] of [
       player = g.joinSect(player,'qingyun').nextState;
       g.grantGongfa(player,'gf_qingyun_attack_green');
     }
-    await page.addInitScript((player) => {
-      if (localStorage.getItem('xianxia-local-save-v1')) return;
-      localStorage.setItem(
-        'xianxia-local-save-v1',
-        JSON.stringify({
-          schemaVersion: 7,
-          player,
-          savedAtMs: Date.now(),
-          pendingMs: 0,
-          devNonce: 1,
-        }),
-      );
-    }, player);
-    await page.goto('/');
+    await enterWithPlayer(page, player);
     if (width === 390) await toggleTheme(page);
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -105,11 +93,7 @@ for (const [width, realm, slots] of [
       expect(first.y + first.height).toBeLessThan(image.y + (image.height * 228) / 560);
     }
     await page.screenshot({ path: testInfo.outputPath('arena.png') });
-    const saved = await page.evaluate(
-      () =>
-        JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!)
-          .player as sharedModule.PlayerState,
-    );
+    const saved = await storePlayer(page);
     const dummy = g.SKILL_CONFIG.dummies[2];
     const expected = g.runBattle(
       g.createPlayerCombatUnit(saved),
@@ -153,7 +137,7 @@ for (const [width, realm, slots] of [
 test('移动端低动效回放无突进，切换目标、页签与退出时卸载演出', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await enterWithPlayer(page);
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const stage = page.locator('.xl-stage');
@@ -181,7 +165,7 @@ test('移动端低动效回放无突进，切换目标、页签与退出时卸�
 });
 
 test('演武中打开战报回放时内联演出直接收势，不与弹窗同时播放', async ({ page }) => {
-  await page.goto('/');
+  await enterWithPlayer(page);
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('前往演武试招').click();
@@ -199,7 +183,7 @@ for (const speed of [1, 4]) {
     const at = new Date('2026-11-30T08:00:00Z');
     await page.clock.install({ time: at });
     await page.clock.pauseAt(new Date(at.getTime() + 1000));
-    await page.goto('/');
+    await enterWithPlayer(page);
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await button('前往演武试招').click();
@@ -219,7 +203,7 @@ for (const speed of [1, 4]) {
       await page.clock.runFor(step);
       elapsed += step;
     }
-    await expect(line).toContainText('锻体木人 · 流云斩 → 无名散修');
+    await expect(line).toContainText('锻体木人 · 流云斩 → 测试道友');
     const firstCast = (550 + 1720 + 570 + 0.29 * 1720) / speed;
     expect(elapsed).toBeGreaterThanOrEqual(firstCast - step);
     expect(elapsed).toBeLessThanOrEqual(firstCast + 4 * step);
@@ -228,10 +212,10 @@ for (const speed of [1, 4]) {
         await page.clock.runFor(step);
       await expect(line).toContainText(text);
     };
-    await until('无名散修 · 凝炁玄芒诀 → 锻体木人');
+    await until('测试道友 · 凝炁玄芒诀 → 锻体木人');
     await until('锻体木人 · 青玉障');
     await expect(active).toHaveCount(0);
-    await until(`无名散修 · ${g.SKILL_CONFIG.basicAttack.name}`);
+    await until(`测试道友 · ${g.SKILL_CONFIG.basicAttack.name}`);
     await expect(active).toHaveCount(0);
     await button('跳过直达结算').click();
     await expect(page.getByRole('heading', { name: '实战诊断' })).toBeVisible();
@@ -247,18 +231,12 @@ for (const width of [375, 1366]) {
     player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
     player.spiritQi = 1000;
     player = g.joinSect(player, 'qingyun').nextState;
-    await page.addInitScript((state) => {
-      if (!localStorage.getItem('xianxia-local-save-gongfa-v1-r1'))
-        localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({
-          schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(), revision: 1,
-        }));
-    }, player);
-    await page.goto('/');
+    await enterWithPlayer(page, player);
     if (width > 375) await toggleTheme(page);
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     const library = page.getByRole('combobox', { name: '功法法库' });
-    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as sharedModule.PlayerState);
+    const saved = () => storePlayer(page);
     await button('攻击功法').click();
     await library.selectOption('badao');
     const active = button('第 1 槽 · 流云御剑诀');
@@ -301,10 +279,7 @@ for (const width of [375, 1366]) {
   test(`内视精确显示本源生命增量 ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     // Keep this exact source-value regression on its historical ruleset.
-    await page.addInitScript(player=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',JSON.stringify({
-      schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1,revision:1,
-    })),g.createInitialPlayerState());
-    await page.goto('/');
+    await enterWithPlayer(page, g.createInitialPlayerState());
     if (width > 375) await toggleTheme(page);
     await navigateTo(page, '内视');
     await page.getByRole('button', { name: '查看生命来源' }).click();
@@ -325,10 +300,7 @@ test('真实演武回放后诊断与战报全文显示减伤来源', async ({ pa
   player.realm.realmId = 'foundation';
   player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
   player = g.joinSect(player, 'qingyun').nextState;
-  await page.addInitScript((state) => localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({
-    schemaVersion: 7, player: state, pendingMs: 0, devNonce: 1, savedAtMs: Date.now(), revision: 1,
-  })), player);
-  await page.goto('/');
+  await enterWithPlayer(page, player);
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('前往演武试招').click();
@@ -352,7 +324,7 @@ test('真实演武回放后诊断与战报全文显示减伤来源', async ({ pa
 
 test('公共及六派功法显示与门派表一致的来源', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1366, height: 900 });
-  await page.goto('/');
+  await enterWithPlayer(page);
   await toggleTheme(page);
   await navigateTo(page, '功法');
   await page.getByRole('button', { name: '攻击功法', exact: true }).click();

@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
@@ -19,12 +20,7 @@ async function seed(page: Page) {
   for (const id of ids)
     player = g.addItem(player, g.getGongfa(id)!.manualItemId).nextState;
   for (const id of browsed) g.grantGongfa(player, id);
-  await page.addInitScript((state) => {
-    if (localStorage.getItem('xianxia-local-save-v1')) return;
-    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
-      schemaVersion:7, player:state, savedAtMs:Date.now(), pendingMs:0, devNonce:1,
-    }));
-  }, player);
+  await enterWithPlayer(page, player);
 }
 
 async function artwork(image: Locator, path: string, size: number, squareBox = true) {

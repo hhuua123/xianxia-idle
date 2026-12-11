@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import { mkdirSync } from 'node:fs';
@@ -15,8 +16,7 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     p.lifespan.base = 130;
     p.qiV2!.rootTested = true; // 此用例覆盖已测灵角色；未测灵时按现行规则不显示突破按钮。
     p.resources.spiritStone = g.unitsToMicros(12345);
-    await page.addInitScript(player => localStorage.setItem('xianxia-local-save-gongfa-v1-r1', JSON.stringify({schemaVersion:9,revision:1,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),p);
-    await page.goto('/');
+    await enterWithPlayer(page, p);
     if (dark) await toggleTheme(page);
     const amount = page.locator('[data-stat="cultivation"] > div > strong');
     await expect(amount).toHaveText('1,234');
@@ -69,11 +69,6 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     }
     await page.screenshot({path:`/private/tmp/lobby-resource-polish/clean-${width}-${dark?'dark':'light'}.png`});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-    await page.getByRole('button',{name:'天道调试器',exact:true}).click();
-    await page.getByRole('button',{name:'10倍速',exact:true}).click();
-    await expect(page.getByRole('button',{name:'10倍速',exact:true})).toHaveAttribute('aria-pressed','true');
-    await page.getByRole('button',{name:'20倍速',exact:true}).click();
-    await expect(page.getByRole('button',{name:'20倍速',exact:true})).toHaveAttribute('aria-pressed','true');
-    await page.getByRole('button',{name:'1倍速',exact:true}).click();
+    // 本地调试器（倍速）已随单机模式删除，纯云端无对应入口。
   });
 }

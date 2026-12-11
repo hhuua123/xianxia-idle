@@ -62,6 +62,8 @@ export async function buildApp(options: {
   trustProxy?: number;
   cultivation?: CultivationPolicy;
   registerLimits?: RegisterLimits;
+  /** 每分钟请求上限；只给浏览器验收测试服放宽，生产保持默认。 */
+  rateLimits?: { globalMax: number; authMax: number };
 }) {
   if (options.jwtSecret.length < 32)
     throw new Error('JWT_SECRET must contain at least 32 characters');
@@ -92,7 +94,7 @@ export async function buildApp(options: {
     verify: { allowedIss: 'xianxia-idle' },
   });
   await app.register(rateLimit, {
-    max: 120,
+    max: options.rateLimits?.globalMax ?? 120,
     timeWindow: '1 minute',
     ...(options.redis ? { redis: options.redis } : {}),
   });
@@ -128,7 +130,7 @@ export async function buildApp(options: {
     profile: profileOf(user),
     version: (await options.storage.getSave(user.id)).version,
   });
-  const authLimit = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } };
+  const authLimit = { config: { rateLimit: { max: options.rateLimits?.authMax ?? 10, timeWindow: '1 minute' } } };
   app.post('/api/auth/login', authLimit, async (req, reply) => {
     const refusal = await versionRefusal(req.body, false);
     if (refusal) return reply.code(refusal.status).send(refusal.body);

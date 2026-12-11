@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -29,35 +30,26 @@ function ready() {
     player.resources[id] = unitsToMicros(id === 'spiritStone' ? 10000 : 100);
   return advanceSectDay(player, Math.floor(Date.now() / 1000));
 }
+/** 原调试器「快速升至练气初期 / 发放测试灵石」的等价存档：测过灵根、练气一层、追加测试灵石。 */
+function qiStarter() {
+  let player = createInitialPlayerState();
+  if (player.qiV2 && !player.qiV2.rootTested) player = shared.testSpiritRoots(player, 1, 2).nextState;
+  player.realm = { realmId: 'qi', periodIndex: 0, layer: 1, cultivationMicro: player.realm.cultivationMicro };
+  player.lifespan.base = getRealmConfig('qi').baseLifespan;
+  player.resources.spiritStone += unitsToMicros(SECT_CONFIG.debug.spiritStones);
+  return player;
+}
 async function seed(page: Page, player: PlayerState) {
-  await page.addInitScript(
-    ({ player, pills }) => {
-      if (localStorage.getItem('p2-seeded')) return;
-      localStorage.setItem('p2-seeded', '1');
-      localStorage.setItem(
-        'xianxia-local-save-v1',
-        JSON.stringify({
-          schemaVersion: player.numericVersion === 3 ? 8 : 7,
-          player,
-          pills,
-          savedAtMs: Date.now(),
-          pendingMs: 0,
-          devNonce: 1,
-        }),
-      );
-    },
-    { player, pills: getInventoryPillCounts(player) },
-  );
+  await enterWithPlayer(page, player);
 }
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player,
-  );
+  return storePlayer(page);
 }
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true });
 
-test('天道调试器重置门派进度、会话选择和旧标签页存档', async ({ page, context }) => {
+// TODO(cloud-only): 依赖已删除的天道调试器「一键重置存档」与本地迁移备份 xianxia-local-save-v1-pre-*，纯云端下无对应入口。
+test.fixme('天道调试器重置门派进度、会话选择和旧标签页存档', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const modern = shared.enableManualTribulation(shared.migrateCultivationRulesV2(shared.migrateCultivationV3(joinSect(ready(), 'qingyun').nextState, 1), 1));
   const player = startSectDuty(modern, 'qi_basic').nextState;
@@ -122,12 +114,8 @@ test('天道调试器重置门派进度、会话选择和旧标签页存档', as
 for (const width of [375, 1280]) {
   test(`拜师与新手纳戒锁定、出售、刷新闭环 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await seed(page, qiStarter());
     await navigateTo(page, '宗门');
-    await expect(button(page, '拜入青云剑宗')).toBeDisabled();
-    await button(page, '天道调试器').click();
-    await button(page, '快速升至练气初期 / 发放测试灵石').click();
-    await button(page, '收起调试器').click();
     await button(page, '拜入青云剑宗').click();
     await expect(
       page.getByText('外门弟子', { exact: true }).filter({ visible: true }),

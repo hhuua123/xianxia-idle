@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -6,7 +7,7 @@ const rooms=[['qi',null,null],['foundation','基础闭关','九个月'],['jindan
 for(const [realm,name,duration] of rooms)for(const width of [375,1280])for(const dark of [false,true])test(`练功房单屏 ${realm} ${width} ${dark}`,async({page})=>{
  let p=g.createInitialPlayerState();p.realm.realmId=realm;p.lifespan.base=g.getRealmConfig(realm).baseLifespan;p=g.joinSect(p,'qingyun').nextState;p=g.enableManualTribulation(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1));
  const plan=g.getSectRetreatPlan(p);
- await page.addInitScript(initial=>{if(localStorage.getItem('retreat-layout-seeded'))return;localStorage.setItem('retreat-layout-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player:initial,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
+ await enterWithPlayer(page, p);
  await page.setViewportSize({width,height:width===375?600:720});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
  const common=()=>page.locator('.sect-manor').evaluate(el=>({
    rows:['.sect-manor-banner','.sect-duty-strip','.sect-manor-buildings'].map(selector=>{const box=el.querySelector(selector)!.getBoundingClientRect();return {y:box.y,height:box.height};}),

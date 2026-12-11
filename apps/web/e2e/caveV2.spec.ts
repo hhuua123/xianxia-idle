@@ -1,45 +1,27 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import { navigateTo } from './lobbyHelpers';
 
 const g = ('default' in shared ? shared.default : shared) as typeof shared;
-const saveKey = 'xianxia-local-save-gongfa-v1-r1';
 
 async function seed(page: Page, player: shared.PlayerState, dark: boolean) {
   const time = new Date('2026-11-30T08:00:00Z');
   await page.clock.install({ time });
   await page.clock.pauseAt(new Date(time.getTime() + 1000));
-  await page.addInitScript(
-    ({ player, dark, saveKey }) => {
-      if (!localStorage.getItem(saveKey))
-        localStorage.setItem(
-          saveKey,
-          JSON.stringify({
-            schemaVersion: 7,
-            player,
-            savedAtMs: Date.now(),
-            pendingMs: 0,
-            devNonce: 1,
-            revision: 1,
-          }),
-        );
-      if (!localStorage.getItem('xianxia-ui-prefs'))
-        localStorage.setItem(
-          'xianxia-ui-prefs',
-          JSON.stringify({ state: { isDark: dark, activeTab: 'cultivate' }, version: 0 }),
-        );
-    },
-    { player, dark, saveKey },
-  );
-  await page.goto('/');
+  await page.addInitScript((dark) => {
+    if (!localStorage.getItem('xianxia-ui-prefs'))
+      localStorage.setItem(
+        'xianxia-ui-prefs',
+        JSON.stringify({ state: { isDark: dark, activeTab: 'cultivate' }, version: 0 }),
+      );
+  }, dark);
+  await enterWithPlayer(page, player);
   await navigateTo(page, '洞府');
 }
 
 async function savedAssignments(page: Page) {
-  return page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key)!).player.caveServants,
-    saveKey,
-  );
+  return storePlayer(page).then((p) => p.caveServants);
 }
 
 for (const width of [375, 1280]) {
@@ -158,24 +140,14 @@ test('原石精炼使用真实种子结算与灵髓高光', async ({ page }) => 
   await expect(receipt).toContainText(`获得灵石 ${expected.detail!.spiritStonesGained}`);
   await expect(receipt).toContainText(`极品灵髓 ×${expected.detail!.marrowCount}`);
   await expect(receipt.locator('.cave-receipt-gold')).toBeVisible();
-  const saved = await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key)!).player.resources,
-    saveKey,
-  );
+  const saved = await storePlayer(page).then((p) => p.resources);
   expect(saved).toEqual(expected.nextState.resources);
 });
 
 for (const retry of [false, true]) {
   test(`在线洞府调配整组即时同步${retry ? '，503 后重试' : ''}`, async ({ page }) => {
-    await page.goto('/');
+    await enterWithPlayer(page);
     const button = (name: string) => page.getByRole('button', { name, exact: true });
-    await button('设置').click();
-    const auth = page.getByRole('dialog', { name: '系统设置' });
-    await button('创建新账号').click();
-    await auth.getByLabel('账号', { exact: true }).fill(`cave_${Date.now()}`);
-    await auth.getByLabel('密码', { exact: true }).fill('test-password-123');
-    await button('注册云籍').click();
-    await expect(auth).not.toBeVisible();
     const strip = page.getByLabel('云端同步状态');
     await expect(strip).toContainText('已同步');
     const session = () =>

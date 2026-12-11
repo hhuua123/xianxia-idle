@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 const out='/private/tmp/tribulation-v1';mkdirSync(out,{recursive:true});
@@ -15,16 +16,11 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   Object.assign(player,stocked);
   const plan=g.getTribulationPlan(player,pills)!;
   // Light = success; dark = failure. Seeds only belong to test fixtures, never production UI.
-  const success=!dark;let devNonce=1;
-  while((g.keyedUniform(0x1a2b3c4d,0x5e6f7081,devNonce)<plan.successRate)!==success) devNonce++;
+  const success=!dark;
   await page.setViewportSize({width,height});
-  await page.addInitScript(({player,devNonce,dark})=>{
-   const key='xianxia-local-save-gongfa-v1-r1';
-   if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({schemaVersion:9,revision:1,player,devNonce,pendingMs:0,savedAtMs:Date.now()}));
-   if(dark) localStorage.setItem('xianxia-theme','dark');
-  },{player,devNonce,dark});
+  if(dark) await page.addInitScript(()=>localStorage.setItem('xianxia-theme','dark'));
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/',{waitUntil:'networkidle'});await page.clock.runFor(300);
+  await enterWithPlayer(page,player,[{rate:plan.successRate,success}]);await page.clock.runFor(300);
   if(dark) await page.evaluate(()=>document.documentElement.classList.add('dark'));
   await expect(page.getByRole('region',{name:'修炼操作'})).toContainText(`${plan.thunderCount}道天雷`);
   await page.getByRole('region',{name:'修炼操作'}).getByRole('button',{name:/^渡劫/}).click();
@@ -66,7 +62,7 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
    await page.reload({waitUntil:'networkidle'});await page.clock.runFor(300);
    await expect(page.getByText(/虚弱调息中/)).toBeVisible();
   }
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  const saved=await storePlayer(page);
   expect(saved.inventory.filter((i:{itemId:string})=>i.itemId==='pojing_pill_1')).toEqual([]);
   expect(saved.realm).toMatchObject(success?plan.target:{realmId:'qi',periodIndex:player.realm.periodIndex,layer:player.realm.layer});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

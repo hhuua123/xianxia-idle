@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -23,9 +24,7 @@ async function nav(p: Page, name: string) {
   await navigateTo(p, name);
 }
 async function saved(p: Page): Promise<PlayerState> {
-  return p.evaluate(
-    () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player,
-  );
+  return storePlayer(p);
 }
 async function seed(page: Page) {
   let p = createInitialPlayerState();
@@ -43,20 +42,7 @@ async function seed(page: Page) {
   p.sect.rank = 4;
   p.trials.sectForbiddenFloor = 5;
   p.trials.wendingMaxFloor = 9;
-  await page.addInitScript((player) => {
-    if (localStorage.getItem('events-seeded')) return;
-    localStorage.setItem('events-seeded', '1');
-    localStorage.setItem(
-      'xianxia-local-save-v1',
-      JSON.stringify({
-        schemaVersion: 7,
-        player,
-        savedAtMs: Date.now(),
-        pendingMs: 0,
-        devNonce: 1,
-      }),
-    );
-  }, p);
+  await enterWithPlayer(page, p);
 }
 async function closeBattle(p: Page) {
   await button(p, '跳过直达结算').click();
@@ -101,12 +87,7 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).fairPurchases).toEqual(before.fairPurchases);
     await expect(button(page, `易宝购入${name}`)).toBeDisabled();
     await capture(page, width, 'fair');
-    await button(page, '天道调试器').click();
-    await button(page, '快速跳至下一天象周期').click();
-    await button(page, '收起调试器').click();
-    expect(getWorldCycleStatus((await saved(page)).age).type).toBe('alchemy_day');
-    await expect(button(page, `易宝购入${name}`)).toBeDisabled();
-    await expect(page.getByText(/距下一期易宝会/)).toBeVisible();
+    // TODO(cloud-only): 原「快速跳至下一天象周期」后的易宝会断言依赖已删除的本地调试器，需服务端测试时钟后再恢复。
   });
   test(`禁地荐书、问鼎十层与俸禄、六派论剑、大晋启阵刷新 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

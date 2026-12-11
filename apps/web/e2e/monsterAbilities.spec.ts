@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import {navigateTo,inspectAtlasNode} from './lobbyHelpers';
 import * as module from '@xianxia/shared';
@@ -36,12 +37,11 @@ for(const width of [375,1280]) {
     for(const slot of ['weapon','armor','helm','ring','boots','necklace']){p=g.addItem(p,`starter_1_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
     p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=49;
     while(g.getExpeditionGuardian(p,'qingshilin')!.leader.monsterId!=='CGM_048')p.mapProgress.actionNonce++;
-    await page.addInitScript(player=>{if(localStorage.getItem('monster-ability-seeded'))return;localStorage.setItem('monster-ability-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:7,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
-    await page.goto('/');await navigateTo(page,'地图');await inspectAtlasNode(page,'青石林');
+    await enterWithPlayer(page, p);await navigateTo(page,'地图');await inspectAtlasNode(page,'青石林');
     const entry=page.getByRole('button',{name:/^(进入|继续)山中历练$/});if(await entry.count())await entry.click();
     await page.getByRole('button',{name:'挑战守关 Boss · 1 精力',exact:true}).click();
     const report=page.getByRole('dialog',{name:'守关 Boss',exact:true});await expect(report).toBeVisible();
-    const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+    const saved=()=>storePlayer(page);
     const before=await saved();
     await page.getByRole('button',{name:'跳过直达结算',exact:true}).click();
     const closed=report.locator('.xl-fulllog:not([open]) > summary');if(await closed.count())await closed.click();

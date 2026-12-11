@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -18,7 +19,7 @@ const main = (page: Page) =>
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true });
 async function saved(page: Page): Promise<PlayerState> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);
+  return storePlayer(page);
 }
 async function seed(page: Page) {
   let p = createInitialPlayerState();
@@ -30,20 +31,7 @@ async function seed(page: Page) {
     p = addItem(p, getGongfa(id)!.manualItemId).nextState;
   for (const gear of SKILL_CONFIG.gear.filter((g) => g.itemId.startsWith('plain_')))
     p = addItem(p, gear.itemId).nextState;
-  await page.addInitScript((player) => {
-    if (localStorage.getItem('skills-seeded')) return;
-    localStorage.setItem('skills-seeded', '1');
-    localStorage.setItem(
-      'xianxia-local-save-v1',
-      JSON.stringify({
-        schemaVersion: 7,
-        player,
-        savedAtMs: Date.now(),
-        pendingMs: 0,
-        devNonce: 1,
-      }),
-    );
-  }, p);
+  await enterWithPlayer(page, p);
 }
 async function replayDummy(page: Page, name: string) {
   await page.getByRole('radio', { name: new RegExp(name + '木人') }).check();

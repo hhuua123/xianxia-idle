@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type {PlayerState} from '@xianxia/shared';
@@ -9,11 +10,10 @@ function player(tokens=18,today=0,highest=5){
  return p;
 }
 async function open(page:Page,p:PlayerState,dark=false){
- await page.addInitScript(player=>{if(localStorage.getItem('wending-seeded'))return;localStorage.setItem('wending-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
- await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'大地图');await inspectAtlasNode(page,'问鼎碑');await page.getByRole('button',{name:'进入问鼎碑',exact:true}).click();
+ await enterWithPlayer(page, p);if(dark)await toggleTheme(page);await navigateTo(page,'大地图');await inspectAtlasNode(page,'问鼎碑');await page.getByRole('button',{name:'进入问鼎碑',exact:true}).click();
  await expect(page.locator('.wending-tower')).toBeVisible();
 }
-async function saved(page:Page):Promise<PlayerState>{return page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player);}
+async function saved(page:Page):Promise<PlayerState>{return storePlayer(page);}
 for(const [width,height] of [[375,667],[1280,720],[1536,1024]])for(const dark of [false,true])test(`问鼎统一字号和弹窗扫荡 ${width}x${height} ${dark}`,async({page})=>{
  await page.setViewportSize({width,height});await open(page,player(),dark);const screen=page.locator('.wending-tower');
  expect(await screen.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(24);

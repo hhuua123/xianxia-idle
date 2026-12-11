@@ -1,3 +1,4 @@
+import { enterWithPlayer, loginAs } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -27,8 +28,7 @@ async function start(page:Page, player?:PlayerState, url = "/") {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install({time:stamp});
   await page.clock.pauseAt(new Date(stamp+100));
-  if(player) await page.addInitScript(state=>localStorage.setItem('xianxia-local-save-gongfa-v1-r1',
-    JSON.stringify({schemaVersion:9,revision:1,player:state,savedAtMs:Date.now(),pendingMs:0,devNonce:1})),player);
+  if(player) await enterWithPlayer(page, player);
   await page.goto(url);
 }
 
@@ -180,12 +180,7 @@ test('19级散失、20级灵池开放，保留兑换与每日配额限制',async
 
 test('新版联机培养 503→核对原请求，显示真实扣费与回执',async({page})=>{
   await page.goto('/');
-  await button(page,'设置').click();
-  const auth=page.getByRole('dialog',{name:'系统设置'});
-  await auth.getByLabel('账号',{exact:true}).fill('browser_qi_v2');
-  await auth.getByLabel('密码',{exact:true}).fill('browser-qiv2-password');
-  await auth.getByRole('button',{name:'登录云籍',exact:true}).click();
-  await expect(auth).toBeHidden();
+  await loginAs(page, 'browser_qi_v2', 'browser-qiv2-password');
   await navigateTo(page,'灵根');
   await button(page,'免费测灵根').click();
   await expect(page.getByRole('status').filter({hasText:'测灵根完成'})).toBeVisible();

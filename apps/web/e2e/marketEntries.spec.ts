@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { test, expect } from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import { navigateTo } from './lobbyHelpers';
@@ -8,7 +9,7 @@ for (const width of [375, 1280]) {
       const player = g.createInitialPlayerState();
       player.realm.realmId = realm;
       player.lifespan.base = g.getRealmConfig(realm).baseLifespan;
-      await page.addInitScript(p => localStorage.setItem('xianxia-local-save-v1', JSON.stringify({schemaVersion: 7, player: p, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1})), player);
+      await enterWithPlayer(page, player);
       await page.setViewportSize({width, height: 900});
       await page.goto('/');
       await navigateTo(page, '坊市');
@@ -30,7 +31,7 @@ for (const width of [375, 1280]) {
   }
   test(`图鉴和道友导航 ${width}`, async ({ page }) => {
     await page.setViewportSize({width, height: 900});
-    await page.goto('/');
+    await enterWithPlayer(page);
     await expect(page.getByRole('navigation', {name: '随身玉简'}).getByRole('button', {name: /^图鉴/})).toHaveCount(0);
     await navigateTo(page, '道友');
     for (const name of ['傀儡机甲', '修真道徒', '宇内道友']) await expect(page.getByRole('heading', {name})).toBeVisible();

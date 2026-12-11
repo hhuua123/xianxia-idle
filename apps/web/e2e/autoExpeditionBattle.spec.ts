@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,inspectAtlasNode} from './lobbyHelpers';
@@ -6,8 +7,7 @@ async function seed(page:Page,stamina=10){
  let p=g.createInitialPlayerState();p.realm.realmId='yuanying';p.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;
  p=g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1);p=g.applyDailyStaminaReset(p,g.getMapDayKey(Math.floor(Date.now()/1000)));p.stamina.current=stamina;p.stamina.reserve=0;
  p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=g.MAP_CONFIG.explorationMax;p.mapProgress.realms.qingshilin.bossDefeated=true;
- await page.addInitScript(player=>{if(localStorage.getItem('auto-battle-seeded'))return;localStorage.setItem('auto-battle-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
- await page.goto('/');await navigateTo(page,'大地图');await inspectAtlasNode(page,'青石林');
+ await enterWithPlayer(page, p);await navigateTo(page,'大地图');await inspectAtlasNode(page,'青石林');
  await page.getByRole('button',{name:'开启自动历练',exact:true}).click();
 }
 for(const width of [375,1280])test(`自动历练等待演出并连续播放，关闭停止 ${width}`,async({page})=>{

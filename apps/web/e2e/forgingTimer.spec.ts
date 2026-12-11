@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import {navigateTo} from './lobbyHelpers';
@@ -8,8 +9,7 @@ for(const width of [375,1280])test(`forging controls and countdown ${width}`,asy
  p=g.migrateQiEconomyV2(g.migrateQiEconomyV1(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,0),1),2),3,true);
  p.caveFacilityLevels.mine=50;p.resources.iron=g.unitsToMicros(2000);p.resources.spiritStone=g.unitsToMicros(10000);p.forging={...g.freshForging(),rank:1,apprenticed:true};
  for(const m of g.FORGING.recipes[0].materials)p=g.addItem(p,m.itemId,m.quantity*2).nextState;p=g.addItem(p,'xuanhuo_cauldron',1).nextState;expect(g.validPlayerSaveState(p)).toBe(true);
- await page.setViewportSize({width,height:800});await page.addInitScript(player=>{if(!localStorage.getItem('forge-timer-seeded')){localStorage.setItem('forge-timer-seeded','1');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:9,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));}},p);
- await page.goto('/');await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'进入炼器房',exact:true}).click();
+ await page.setViewportSize({width,height:800});await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'进入炼器房',exact:true}).click();
  const timer=page.getByRole('region',{name:'炼器倒计时'});await expect(timer).toContainText('尚未开炉');const height=await page.locator('.forge-stage').evaluate(el=>el.clientHeight);
  await page.getByRole('button',{name:'更换器鼎',exact:true}).click();const picker=page.getByRole('dialog',{name:'更换器鼎',exact:true});await page.screenshot({path:`/tmp/forge-picker-${width}.png`});await picker.getByRole('button',{name:'使用宗门公用器鼎',exact:true}).click();await expect(picker).toBeHidden();expect(g.getForging(await saved(page)).furnace).toBe('public');
  await page.getByRole('button',{name:'更换器鼎',exact:true}).click();await picker.getByRole('button',{name:'使用玄火器鼎 · 租金减免10%',exact:true}).click();await expect(picker).toBeHidden();expect(g.getForging(await saved(page)).furnace).toBe('owned');

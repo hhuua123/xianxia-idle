@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -6,7 +7,7 @@ const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof 
 for(const viewport of [{width:375,height:900},{width:768,height:600},{width:1280,height:720},{width:1440,height:900}])for(const dark of [false,true])test(`炼器商店商品不被返回按钮遮挡 ${viewport.width}x${viewport.height} ${dark}`,async({page})=>{
  test.setTimeout(30000);
  let p=g.createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p=g.enableManualTribulation(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1));p.resources.spiritStone=g.unitsToMicros(100000);
- await page.addInitScript(player=>{if(localStorage.getItem('shop-layout-seeded'))return;localStorage.setItem('shop-layout-seeded','yes');localStorage.setItem('xianxia-local-save-v1',JSON.stringify({schemaVersion:8,player,savedAtMs:Date.now(),pendingMs:0,devNonce:1}));},p);
+ await enterWithPlayer(page, p);
  await page.setViewportSize(viewport);await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
  await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'炼器物资',exact:true}).click();
  const shop=page.locator('.sect-conversation-shop'),merchant=shop.getByRole('region',{name:'器鼎购置',exact:true});

@@ -1,3 +1,4 @@
+import { enterWithPlayer } from './accountHelpers';
 import { expect, test, type Page } from '@playwright/test';
 import * as module from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -35,12 +36,7 @@ async function open(page: Page, player: PlayerState, width: number, height: numb
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 1000);
-  await page.addInitScript(({ player, awayMs }) => {
-    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
-      schemaVersion: 8, player, savedAtMs: Date.now() - awayMs, pendingMs: 0, devNonce: 1,
-    }));
-  }, { player, awayMs });
-  await page.goto('/');
+  await enterWithPlayer(page, player, { awayMs });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 

@@ -161,13 +161,37 @@ async function main() {
     corsOrigins: ['tauri://localhost', 'http://127.0.0.1:5184', 'http://127.0.0.1:5186'],
     // e2e 从同一 IP 注册大量账号，关闭防刷号上限（上限本身由 account.test.ts 覆盖）。
     registerLimits: { enabled: false, devicePerLifetime: 10, ipPerDay: 10 },
+    // e2e 每个用例都建号登录并频繁同步，放宽限流（限流本身由服务端单测覆盖）。
+    rateLimits: { globalMax: 6000, authMax: 1000 },
   });
   // 仅限浏览器验收：用指定存档建一个已创角的账号（MemoryStorage 直接建号自动带测试角色）。
   let seedNo = 0;
   app.post('/__e2e/seed', async (request) => {
-    const body = (request.body ?? {}) as { player?: typeof save.state };
+    const body = (request.body ?? {}) as {
+      player?: typeof save.state;
+      /** 依次预置之后第 i 个云端操作的权威随机值（如渡劫）：roll < rate 是否成立。 */
+      rolls?: { rate: number; success: boolean }[];
+      /** 离线时长：把云端最后结算时间前移，替代旧的本地 savedAtMs 跳时。 */
+      awayMs?: number;
+    };
     const seeded = initialSave(Date.now());
     if (body.player) seeded.state = body.player;
+    if (body.awayMs && body.awayMs > 0) {
+      seeded.lastSyncAt = Date.now() - body.awayMs;
+      seeded.state.lastSyncAt = Math.floor(seeded.lastSyncAt / 1000);
+    }
+    const rolls = body.rolls ?? [];
+    if (rolls.length) {
+      const matches = () => rolls.every(({ rate, success }, i) => {
+        const key = privateActionSeed(seeded.rngSeed, seeded.nonce + BigInt(i + 1));
+        return (keyedUniform(key.keyLow, key.keyHigh, 0) < rate) === success;
+      });
+      let tries = 0;
+      while (!matches()) {
+        if (++tries > 1_000_000) throw new Error('无法预置指定的随机结果');
+        seeded.nonce++;
+      }
+    }
     const username = `e2e_seed_${Date.now().toString(36)}_${++seedNo}`;
     const password = 'e2e-seed-password';
     await storage.createUser(username, await hash(password, 4), seeded);

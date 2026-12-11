@@ -1,3 +1,4 @@
+import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { expect, test, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -5,9 +6,7 @@ import { navigateTo } from './lobbyHelpers';
 
 const g = ('default' in sharedModule ? sharedModule.default : sharedModule) as typeof sharedModule;
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const savedPlayer = (page: Page) => page.evaluate(
-  () => JSON.parse(localStorage.getItem('xianxia-local-save-gongfa-v1-r1')!).player as PlayerState,
-);
+const savedPlayer = (page: Page) => storePlayer(page);
 
 test('V3机缘修为与资源选项均可领取，旧修为入口保持暂停', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -30,12 +29,7 @@ test('V3机缘修为与资源选项均可领取，旧修为入口保持暂停', 
   };
   legacy.encounter = g.advanceEncounters(legacy, g.ENCOUNTERS.intervalSeconds * 2).encounter;
   const player = g.migrateCultivationV3(legacy, now.getTime());
-  await page.addInitScript((state) => {
-    localStorage.setItem('xianxia-local-save-v1', JSON.stringify({
-      schemaVersion: 8, player: state, savedAtMs: Date.now(), pendingMs: 0, devNonce: 1,
-    }));
-  }, player);
-  await page.goto('/');
+  await enterWithPlayer(page, player);
 
   await page.getByRole('button', { name: /查看机缘/ }).click();
   const star = page.getByRole('dialog', { name: '夜观星河' });
