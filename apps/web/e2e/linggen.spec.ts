@@ -227,7 +227,7 @@ test('真实 Fastify：免费测定和非首项培养只在权威确认后进入
   release();
   const confirmed=await finish;
   expect(confirmed.status()).toBe(200);
-  expect(payloads).toEqual([{baseVersion:tested.version,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1,clientTribulationRulesVersion:1,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
+  expect(payloads).toEqual([{baseVersion:tested.version,clientQiV2:2,clientNumericVersion:3,clientPetRulesVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1,clientTribulationRulesVersion:1,actions:[{kind:'preset',id:'balanced'},{kind:'upgradeRoot',element}]}]);
   const server=await confirmed.json();
   expect(server.actionResults[1]).toMatchObject({element,stageBefore:0,stageAfter:1,qiCost:26});
   await expect(page.getByRole('heading',{name:'✓ 觉醒完成'})).toBeVisible();
@@ -244,11 +244,13 @@ test('末阶培养激活共鸣，跨品仍保留亲和并使用原价',async({pa
   for(const {id} of g.SPIRIT_ELEMENTS) p.spiritRoots.stages[id]=10;
   p.spiritRoots.stages.earth=9;
   await start(page,p,1366,768);
-  await button(page,'培养土灵根 · 255 灵气').click();
+  // 培养价随读档迁移后的阵级与亲和折扣而定，以按钮报价为准。
+  const growEarth=page.getByRole('button',{name:/^培养土灵根 · [\d,]+ 灵气$/});
+  await growEarth.click();
   await expect(page.getByRole('status').filter({hasText:'新激活下品五行共鸣 +5%'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'✓ 跨品完成'})).toHaveCount(0);
   await expect(page.getByText('先天亲和',{exact:true}).last()).toBeVisible();
-  await button(page,'培养土灵根 · 660 灵气').click();
+  await growEarth.click();
   await expect(page.getByRole('heading',{name:'✓ 跨品完成'})).toBeVisible();
   await expect(page.getByText(/本次未改变已生效共鸣/)).toBeVisible();
   expect((await saved(page)).spiritRoots.stages.earth).toBe(11);

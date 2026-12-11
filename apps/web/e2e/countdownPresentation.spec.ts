@@ -12,7 +12,7 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`opaque trib
  player.qiV2!.rootTested=true;
  player.realm.cultivationMicro=(BigInt(g.getCultivationLayer(player.realm,2).nextCostPoints!)*BigInt(g.CULTIVATION_MICROS_PER_POINT)).toString();
  player.cultivationV3!.ledger.openingMicro=player.realm.cultivationMicro;player.lifespan.base=130;
- player=g.startSectDuty(g.joinSect(player,'qingyun').nextState,'patrol').nextState;
+ player=g.joinSect(player,'qingyun').nextState;
  await enterWithPlayer(page, player);await page.clock.runFor(300);
  if(dark) await toggleTheme(page);
  // 大厅 v2 不再有每轮倒计时条：主按钮直接是“渡劫”，天雷数写在按钮下的说明里。
@@ -35,7 +35,11 @@ for(const width of [375,1280]) for(const dark of [false,true]) test(`opaque trib
  const before=await ring.getAttribute('stroke-dashoffset');await page.clock.runFor(64);
  expect(await ring.getAttribute('stroke-dashoffset')).not.toBe(before);
  await navigateTo(page,'宗门');
+ // 差事经云端开始（预置存档的开工时间晚于服务端时间会被丢弃）：领取差事 → 默认基础差事 → 开始差事。
+ await page.getByRole('region',{name:'挂机差事'}).getByRole('button',{name:'领取差事'}).click();
+ await page.getByRole('button',{name:'开始差事',exact:true}).click();
  const duty=page.getByRole('progressbar',{name:'本轮差事进度'});
+ await expect(duty).toBeVisible();
  const dutyBefore=await duty.getAttribute('value');await page.clock.runFor(64);
  expect(await duty.getAttribute('value')).not.toBe(dutyBefore);
  // 减少动效时倒计时仍要连续推进（原先验大厅每轮条，v2 已移除，改验洞府薪俸倒计时）。

@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
+import { enterWithPlayer, settledPlayer, loginAs } from './accountHelpers';
 import { expect, test, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import type { PlayerState } from '@xianxia/shared';
@@ -10,8 +10,7 @@ const g = (
 const { COMMERCE_CONFIG, unitsToMicros } = g;
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
-const saved = (page: Page) =>
-  storePlayer(page);
+const saved = (page: Page) => settledPlayer(page);
 
 async function seed(page: Page, player: PlayerState) {
   await enterWithPlayer(page, player);
@@ -30,7 +29,9 @@ for (const width of [375, 1280]) {
     const modes = page.getByRole('navigation', { name: '商盟区域' });
     const destinations = page.getByRole('navigation', { name: '外苑地点' });
     await expect(modes.getByRole('button')).toHaveCount(2);
-    await expect(destinations.getByRole('button')).toHaveCount(4);
+    // 外苑新增「奇物灵兽坊」（易宝会所在），共 5 处。
+    await expect(destinations.getByRole('button')).toHaveCount(5);
+    await expect(destinations.getByRole('button', { name: /奇物灵兽坊/ })).toBeVisible();
     const shelf = page.getByRole('region', { name: '炼气器铺' });
     await expect(shelf.getByRole('listitem')).toHaveCount(6);
     await expect(shelf.locator('img[src^="/assets/icons/items/commerce_qi_"]')).toHaveCount(6);
@@ -61,10 +62,10 @@ for (const width of [375, 1280]) {
     await expect(button(page, '购入秘境残图')).toHaveCount(0);
     await expect(button(page, '购入须弥渡引')).toHaveCount(0);
     await expect(button(page, '购入元婴阶延寿丹')).toHaveCount(0);
-    await button(page, '姻缘台').click();
-    await expect(page.getByRole('heading', { name: '静候佳期' })).toBeVisible();
-    await button(page, '须弥渡').click();
-    await expect(page.getByRole('heading', { name: '后续开启' })).toBeVisible();
+    // 须弥渡、天地灵池金丹开放，姻缘台元婴开放；未达境界时地点按钮禁用。
+    await expect(destinations.getByRole('button', { name: '须弥渡 金丹开放' })).toBeDisabled();
+    await expect(destinations.getByRole('button', { name: '天地灵池 金丹开放' })).toBeDisabled();
+    await expect(destinations.getByRole('button', { name: '姻缘台 元婴开放' })).toBeDisabled();
     await button(page, '商盟大门').click();
     await button(page, '购入流泉剑').click();
     const afterBuy = await saved(page);

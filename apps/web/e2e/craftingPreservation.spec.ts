@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer } from './accountHelpers';
+import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -21,7 +21,7 @@ const main = (p: Page) =>
 const btn = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).filter({ visible: true });
 async function saved(p: Page): Promise<PlayerState> {
-  return storePlayer(p);
+  return settledPlayer(p);
 }
 async function nav(p: Page, name: string) {
   await navigateTo(p, name);
@@ -68,124 +68,95 @@ async function seed(page: Page, legacy = false) {
   await enterWithPlayer(page, p);
 }
 for (const width of [375, 1280]) {
-  test(`丹器温养、捐献入口下架、无损继承与刷新 ${width}px`, async ({ page }) => {
+  test(`丹器温养、捐献入口下架、灵材提纯与刷新 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page);
     await page.goto('/');
     await nav(page, '宗门');
     await btn(page, '炼丹房').click();
-    await btn(page, '开炉炼丹').click();
     await expect(btn(page, '延寿与疗伤')).toHaveCount(0);
-    await btn(page, '返回丹堂').click();
-    await btn(page, '炼器房').click();
-    await btn(page, '强化武器').click();
-    expect((await saved(page)).equipmentSlots.weapon?.enhanceLevel).toBe(1);
-    await page.getByText('换装无损继承预览', { exact: true }).click();
-    await page.getByLabel('纳戒中的同部位替换装备').selectOption({ index: 1 });
-    await expect(page.locator('.sect-inheritance')).toContainText('玄铁刀将以 +1 穿戴');
-    expect((await saved(page)).equipmentSlots.weapon?.itemId).toBe('gift_sword');
+    // 炼器房已改为计时锻造（「强化武器」与换装继承预览随旧工坊移除），本命法宝温养移到内视。
     await btn(page, '宗门大殿').click();
     await page.getByRole('button', { name: /内务执事/ }).click();
     if (await btn(page, '结束会面').isVisible()) await btn(page, '结束会面').click();
     await expect(btn(page, '灵材捐献')).toHaveCount(0);
     expect((await saved(page)).sect.contribution).toBe(0);
-    await btn(page, '炼器房').click();
+
+    await nav(page, '内视');
+    await btn(page, '本命法宝').click();
     await btn(page, '+50').click();
     await btn(page, '复核温养').click();
     await btn(page, '确认温养').click();
-    expect((await saved(page)).natalArtifact).toMatchObject({ level: 2, experience: 50 });
+    await expect.poll(async () => (await saved(page)).natalArtifact).toMatchObject({ level: 2, experience: 50 });
     for (const dark of [false, true]) {
-      if (
-        (await page.evaluate(() => document.documentElement.classList.contains('dark'))) !==
-        dark
-      ) {
+      if ((await page.evaluate(() => document.documentElement.classList.contains('dark'))) !== dark) {
+        // 回大厅切换昼夜，再回到本命法宝。
+        await page.keyboard.press('Escape');
+        await nav(page, '纳戒');
         await btn(page, '返回大厅').click();
         await toggleTheme(page);
-        await nav(page, '宗门');
+        await nav(page, '内视');
+        await btn(page, '本命法宝').click();
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.screenshot({
-        path: `/private/tmp/xianxia-t31-sect-${width}-${dark ? 'dark' : 'light'}.png`,
+        path: `/private/tmp/xianxia-t31-artifact-${width}-${dark ? 'dark' : 'light'}.png`,
         fullPage: true,
       });
     }
+    await page.keyboard.press('Escape');
+
     await nav(page, '洞府');
     await btn(page, '精炼工坊').click();
     await btn(page, '灵材提纯').click();
     await btn(page, '提纯玄铁一份').click();
-    expect(
-      (await saved(page)).inventory.find((i) => i.itemId === 'refined_iron')?.quantity,
-    ).toBe(1);
-    await nav(page, '内视');
-    await btn(page, '管理武器').click();
-    await page.getByRole('button', { name: /^比较玄铁刀 #/ }).click();
-    await btn(page, '换上玄铁刀').click();
-    expect((await saved(page)).equipmentSlots.weapon).toMatchObject({
-      itemId: 'gift_saber',
-      enhanceLevel: 1,
-    });
-    expect(
-      (await saved(page)).inventory.find((i) => i.itemId === 'gift_sword')?.enhanceLevel,
-    ).toBe(0);
+    await expect
+      .poll(async () => (await saved(page)).inventory.find((i) => i.itemId === 'refined_iron')?.quantity)
+      .toBe(1);
     const before = await saved(page);
     await page.reload();
     await nav(page, '内视');
     expect((await saved(page)).equipmentSlots).toEqual(before.equipmentSlots);
     expect((await saved(page)).natalArtifact).toEqual(before.natalArtifact);
-    await expect(btn(page, '管理武器')).toContainText('+1');
   });
-  test(`未迁入旧档：旧伙伴喂丹、助战战报、满重道藏与锁定吞噬 ${width}px`, async ({ page }) => {
+  test(`未迁入旧档：旧伙伴喂丹与出战、满重道藏、锁定装备不可吞噬 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page, true);
     await page.goto('/');
-    await nav(page, '内视');
-    await btn(page, '灵兽').click();
+    // 未迁入的旧档在灵兽苑仍按旧规则使用旧伙伴（内视不再有「灵兽」分页）。
+    await nav(page, '灵兽');
     const beast = CRAFTING_CONFIG.companions.find((c) => c.id === 'white_beast')!;
     await btn(page, `喂丹 · ${beast.name}`).click();
-    await btn(page, '喂食凡阶延寿丹').click();
+    await btn(page, `喂食${shared.getItemConfig('longevity_mortal')!.name}`).click();
     await btn(page, '关闭').click();
-    expect((await saved(page)).companions.owned.find((c) => c.id === 'white_beast')).toMatchObject({
-      experience: 10,
-      friendship: 3,
-    });
+    await expect
+      .poll(async () => (await saved(page)).companions.owned.find((c) => c.id === 'white_beast'))
+      .toMatchObject({ experience: 10, friendship: 3 });
     await btn(page, `出战${beast.name}`).click();
+    await expect.poll(async () => (await saved(page)).companions.activeIds).toEqual(['white_beast']);
+
+    // 功法满重点亮道藏：引元养真经 2 → 3 重（白阶满重）。
     await navigateTo(page, '功法');
-    await page.getByRole('button', {name:/引元养真经/}).first().click();
-    await btn(page, '消耗灵气升层').click();
-    await page.getByRole('dialog',{name:'确认修炼功法'}).getByRole('button',{name:'确认',exact:true}).click();
+    await page.getByRole('button', { name: /引元养真经/ }).first().click();
+    await page.getByRole('dialog', { name: '引元养真经' }).getByRole('button', { name: '升级', exact: true }).click();
+    await expect.poll(async () => (await saved(page)).daoCodex).toContain('gf_common_origin:white');
     await page.keyboard.press('Escape');
-    expect((await saved(page)).daoCodex).toContain('gf_common_origin:white');
     await navigateTo(page, '内视');
-    await btn(page, '道藏').click();
+    await page.getByRole('navigation', { name: '内视分页' }).getByRole('button', { name: '道藏' }).click();
     await expect(page.getByText('已点亮 1 部', { exact: true })).toBeVisible();
-    for (const dark of [false, true]) {
-      if ((await page.evaluate(() => document.documentElement.classList.contains('dark'))) !== dark) {
-        await btn(page, '返回大厅').click();
-        await toggleTheme(page);
-        await navigateTo(page, '内视');
-        await btn(page, '道藏').click();
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      await page.screenshot({
-        path: `/private/tmp/xianxia-t31-companions-${width}-${dark ? 'dark' : 'light'}.png`,
-        fullPage: true,
-      });
-    }
-    await btn(page, '演武').click();
-    await page.getByRole('radio', { name: /筑基木人/ }).check();
-    await btn(page, '开始演武').click();
-    await btn(page, '演武战报回放').click();
-    await page.getByRole('dialog', { name: '演武战报' }).getByRole('button', { name: '跳过直达结算' }).click();
-    await expect(page.locator('.log-companion')).not.toHaveCount(0);
-    await btn(page, '关闭').click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.screenshot({ path: `/private/tmp/xianxia-t31-codex-${width}.png`, fullPage: true });
+    // 演武木人桩只推演玩家本人（不带助战单位），旧「助战战报」断言移除。
+
     await navigateTo(page, '纳戒');
     await btn(page, '查看玄铁刀').click();
     await btn(page, '锁定物品').click();
     await btn(page, '关闭详情').click();
+    await expect.poll(async () => (await saved(page)).inventory.find((i) => i.itemId === 'gift_saber')?.locked).toBe(true);
     await navigateTo(page, '内视');
     await btn(page, '本命法宝').click();
     const locked = (await saved(page)).inventory.find((i) => i.itemId === 'gift_saber')!;
-    await expect(page.getByRole('checkbox', {name:`吞噬选择玄铁刀实例${locked.instanceId}`})).toBeDisabled();
+    await expect(page.getByRole('checkbox', { name: `吞噬选择玄铁刀实例${locked.instanceId}` })).toBeDisabled();
     const before = await saved(page);
     await page.reload();
     await nav(page, '内视');

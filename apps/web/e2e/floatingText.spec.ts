@@ -52,9 +52,10 @@ test('夜间大厅数值与子页入口在手机和桌面均可见，无旧装�
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.scene-calligraphy')).toHaveCount(0);
-    // 左列境界、寿元、修为三项始终可见；资源为 0 时先不显示。
-    await expect(page.locator('.lobby-stats-left .lobby-stat')).toHaveCount(3);
-    await expect(page.getByRole('heading', { name: '川国修仙录' })).toBeVisible();
+    // 大厅 v2：命笺里境界、寿元、修为三项始终可见。
+    for (const stat of ['realm', 'lifespan', 'cultivation'])
+      await expect(page.locator(`[data-stat=${stat}]`)).toBeVisible();
+    await expect(page.getByRole('region', { name: '修炼操作' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
