@@ -9,6 +9,7 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     player.realm.realmId = 'foundation'; player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
     player = g.joinSect(player, 'qingyun').nextState;
     player = g.addItem(player, 'lingcao_2', 10).nextState;
+    player.mapProgress.lessons=[...g.GUIDE_MODULES];
     await enterWithPlayer(page, player);
     await page.setViewportSize({ width, height: 900 }); await page.goto('/');
     if (dark) await toggleTheme(page);
@@ -29,8 +30,10 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     const saved = await settledPlayer(page);
     expect(saved.alchemy!.affinity['qingyun:alchemy']).toBe(g.getItemConfig('lingcao_2')!.sellPrice);
     expect(saved.inventory.find((i: { itemId: string }) => i.itemId === 'lingcao_2')!.quantity).toBe(9);
+    await page.keyboard.press('Escape');
+    await expect(modal.getByRole('button',{name:'送礼'})).toBeVisible();
     await page.keyboard.press('Escape'); await expect(modal).toBeHidden();
-    await expect(page.locator('.alchemy-workshop')).toBeVisible();
+    await expect(page.getByText(/道不可轻传/)).toBeVisible();
     await page.getByRole('button', { name: '与其交流', exact: true }).click();
     await modal.getByRole('button', { name: '前往炼丹房', exact: true }).click(); await expect(modal).toBeHidden();
   });

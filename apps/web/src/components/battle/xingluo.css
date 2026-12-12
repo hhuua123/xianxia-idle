@@ -431,3 +431,29 @@
 .xl-stage .xl-rate-choices button[aria-pressed="true"]{background:var(--xl-gold)}
 .xl-stage .xl-report-label,.xl-stage .xl-rate-label{color:var(--xl-gold)}
 @container xlscene (max-width:660px){.xl-eyecenter{background:color-mix(in srgb,var(--xl-tone) 93%,transparent)}}
+
+.battle-drop-toggle, .battle-drops li img { display:none; }
+@media(max-width:680px) {
+ .battle-modal .xl-stage { --hud:46px; }
+ .battle-modal .xl-controls { display:flex; justify-content:center; padding:3px 4%; }
+ .battle-modal .xl-actions { justify-content:space-between; border:none; padding:0; }
+ .battle-modal .xl-report { display:none; }
+ .battle-modal .xl-stage:has(.xl-win) { --hud:0px; }
+ .battle-modal .xl-stage:has(.xl-win) :is(.xl-tail,.xl-controls) { display:none; }
+ .battle-modal .xl-win { padding:7px 17px; border-inline:none; white-space:nowrap; }
+ .battle-modal .xl-win b { font-size:17px; }
+ .battle-modal .xl-win span { font-size:11px; }
+ .battle-modal .xl-log-panel .battle-settlement { padding:4px 0; }
+ .battle-modal .battle-settlement:has(.battle-drops) :is(h3,.battle-round-note) { display:none; }
+ .battle-modal .battle-drops { display:flex; align-items:center; gap:10px; padding:0 7px; margin:0; background:linear-gradient(105deg,#b5893818,#32867312); }
+ .battle-drops h4 { display:none; }
+ .battle-drop-toggle { display:block; flex:none; color:var(--accent-jade); font-weight:600; min-height:44px; }
+ .battle-modal .battle-drops p,.battle-drops li { flex:none; align-items:center; gap:4px; margin:0; white-space:nowrap; }
+ .battle-drops li img { display:block; width:26px; height:26px; object-fit:contain; }
+ .battle-drops ul { display:flex; gap:12px; overflow:auto; min-width:0; }
+ .battle-drops[data-expanded=true] { flex-wrap:wrap; gap:0 15px; }
+ .battle-drops[data-expanded=true] ul { flex-basis:100%; flex-direction:column; max-height:24dvh; gap:3px; }
+ .battle-drops[data-expanded=true] li b { margin-left:auto; }
+ body:has(.battle-modal[open]) .action-notice-stack { top:9%; transform:translateX(-50%); gap:2px; }
+ body:has(.battle-modal[open]) .action-notice-stack .is-action-notice { font-size:12px; padding:2px 7px; }
+}

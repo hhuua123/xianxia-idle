@@ -13,7 +13,7 @@ import {
   getSectConfig,
   getSectPromotionPlan,
   getRealmConfig,
-  hasSectWorkshop,
+  getAlchemy, getForging,
   realmMeets,
   resourceUnits,
   type PlayerState,
@@ -298,8 +298,10 @@ function readDesk(key: string): DeskSelection {
 
 function forbiddenRequirement(player: PlayerState) {
   const trial = TRIAL_CONFIG.forbidden;
-  if (!realmMeets(player, trial.requiredRealm)) return `请修炼至${getRealmConfig(trial.requiredRealm).name}后再来。`;
-  if ((player.sect.rank ?? -1) < trial.minRank) return `请晋升为${SECT_RANKS[trial.minRank].name}后再来。`;
+  const missing = [];
+  if (!realmMeets(player, trial.requiredRealm)) missing.push(`修炼至${getRealmConfig(trial.requiredRealm).name}`);
+  if ((player.sect.rank ?? -1) < trial.minRank) missing.push(`晋升为${SECT_RANKS[trial.minRank].name}`);
+  if (missing.length) return `宗门禁地尚未开放，请${missing.join('、')}后再来。`;
   return '';
 }
 
@@ -334,6 +336,7 @@ function SectResidence({
       ...saved, building: 'hall' as const, npcs: { ...saved.npcs, hall: 'steward' },
       tasks: { ...saved.tasks, steward: '宗门差事' },
     };
+    if (saved.building === 'forbidden' && forbiddenRequirement(player)) return { ...saved, building: 'hall' as const };
     return saved;
   });
   const service = useRef<HTMLElement>(null);
@@ -347,7 +350,6 @@ function SectResidence({
   const npc = npcs.find((person) => person.id === desk.npcs[building.id]) ?? npcs[0];
   const tasks = services[npc.id];
   const task = tasks?.find((entry) => entry === desk.tasks[npc.id]) ?? tasks?.[0];
-  const workshopLocked = !hasSectWorkshop(player);
   const forbiddenLocked = forbiddenRequirement(player);
   const hasDaily =
     sect.salaryDay < sect.dayIndex ||
@@ -427,13 +429,13 @@ function SectResidence({
               aria-label={entry.name}
               aria-description={
                 locked
-                  ? '未解锁'
+                  ? locked
                   : (entry.id === 'hall' && hasDaily) || (entry.id === 'enforce' && tournamentToday)
                     ? '有每日事务'
                     : undefined
               }
               aria-pressed={entry.id === building.id}
-              title={entry.summary}
+              title={locked || entry.summary}
               onClick={() => locked ? notify({ok:false,message:locked}) : select({ ...desk, building: entry.id })}
             >
               <img src={entry.icon} alt="" />
@@ -516,6 +518,10 @@ function SectResidence({
             key={`${building.id}:${npc.id}:${task ?? ''}`}
           >
             <SectTask
+              visit={(id) => {
+                select({ ...desk, npcs: { ...desk.npcs, [building.id]: id } });
+                setConversation(true);
+              }}
               building={building.id}
               task={task}
               current={current}
@@ -553,6 +559,7 @@ function SectResidence({
 }
 
 function SectTask({
+  visit,
   building,
   task,
   current,
@@ -562,6 +569,7 @@ function SectTask({
   openShop,
   onBetray,
 }: {
+  visit: (id: SectConfig['buildingNpcs']['alchemy'][number]['id']) => void;
   building: SectBuildingId;
   task?: string;
   current: SectConfig;
@@ -575,8 +583,21 @@ function SectTask({
   if (building === 'library')
     return <p className="sect-intro">典籍静候有缘人。与长老交谈，选择「学习功法」翻阅藏书。</p>;
   if (building === 'market') return <p className="sect-intro">与坊市管事交流，选择「购买物资」进入宗门坊市。</p>;
-  if (building === 'alchemy') return <SectWorkshop kind="pill" />;
-  if (building === 'forge') return <SectWorkshop kind="gear" />;
+  if (building === 'alchemy' || building === 'forge') {
+    const pill = building === 'alchemy';
+    const path = pill ? '丹道' : '器道';
+    const master = current.buildingNpcs[building].find(person => person.id === (pill ? 'alchemist' : 'smith'))!;
+    if (!realmMeets(player, 'foundation')) return <p className="sect-intro">等道友到达筑基期，再分心来研究{path}吧。</p>;
+    const state = pill ? getAlchemy(player) : getForging(player);
+    if (!state.rank) return <section className="sect-intro sect-mentor-guide">
+      <p>{!state.apprenticed
+        ? `道友不妨去找${master.name}了解一下${path}，不过道不可轻传哦。`
+        : pill ? '师父已备好考题。通过一品考核，再向师父求取丹方，便可开炉。'
+        : '请师父传授一品心得，再确认晋级，便可开炉炼器。'}</p>
+      <SealButton onClick={() => visit(master.id)}>请教{master.name}</SealButton>
+    </section>;
+    return <SectWorkshop kind={pill ? 'pill' : 'gear'} />;
+  }
   if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',maxHeight:280,objectFit:'cover'}}/><h3>宗门禁地 · 六重试心</h3><p className="sect-intro">入禁地，过六重试炼，承师门道藏。</p><SealButton onClick={()=>{const message=forbiddenRequirement(player);if(message)notify({ok:false,message});else useTrialJourney.setState({forbiddenOpen:true});}}>进入宗门禁地</SealButton></section>;
   if (building === 'enforce') return <SectTournamentDesk player={player} notify={notify} />;
   if (building === 'practice') return <SectRetreatRoom player={player} run={run}/>;

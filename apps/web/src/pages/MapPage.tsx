@@ -172,9 +172,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   const presentDetail = useRef<(d: ExploreDetail) => void>(() => undefined);
   presentDetail.current = (d) => {
     if (d.domination) floatText('气势碾压', 'gold');
-    if (d.reward.spiritStones)
+    if (!d.battles.length && d.reward.spiritStones)
       floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
-    if (d.reward.items.length)
+    if (!d.battles.length && d.reward.items.length)
       floatText(
         `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
         'jade',
@@ -206,7 +206,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
       }
       const sweep = actionResults.map(sweepReceipt).find((x) => x);
       if (sweep) { setSweepLoot(sweep); return; }
-      const items = actionResults.flatMap(explorationLoot);
+      const items = actionResults.flatMap(result =>
+        result && typeof result === 'object' && 'battles' in result && Array.isArray(result.battles) && result.battles.length
+          ? [] : explorationLoot(result));
       if (items.length) setNotice(<>藏物入戒 · <RewardItems items={items} /></>);
     };
     window.addEventListener('xianxia-sync-results', receive);
@@ -222,7 +224,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
       setSweepLoot({ realmName: getSecretRealmConfig(command.realmId)?.name, times: command.times,
         staminaSpent: d.staminaSpent, reward: d.reward, bestiarySightings:d.bestiarySightings });
       setNotice(`${r.message} · 藏物 ${d.reward.items.reduce((n, i) => n + i.quantity, 0)} 件`);
-    } else setNotice(loot?.length
+    } else if (!r.detail?.battles.length) setNotice(loot?.length
       ? <>{r.message} · <RewardItems items={loot} /></>
       : r.message);
     if (r.ok) {

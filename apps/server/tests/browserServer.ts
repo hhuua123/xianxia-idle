@@ -5,7 +5,7 @@ import { initialSave, privateActionSeed } from '../src/services/sync';
 import { hash } from 'bcryptjs';
 import {
   getRealmConfig,
-  freshAlchemy,
+  freshAlchemy, GUIDE_MODULES,
   getSpiritArrayLevel,
   getCultivationStorageCap,
   keyedUniform,
@@ -162,6 +162,8 @@ async function main() {
   const alchemySave=initialSave(Date.now());
   alchemySave.state.realm.realmId='foundation';alchemySave.state.lifespan.base=getRealmConfig('foundation').baseLifespan;
   alchemySave.state=joinSect(alchemySave.state,'qingyun').nextState;
+  alchemySave.state.mapProgress.lessons=[...GUIDE_MODULES];
+  if(alchemySave.state.qiV2)alchemySave.state.qiV2.rootTested=true;
   alchemySave.state.alchemy={...freshAlchemy(),learnedRecipes:['foundation_breakthrough'],rank:1,apprenticed:true};
   alchemySave.state.resources.herb=unitsToMicros(6000);alchemySave.state.resources.spiritStone=unitsToMicros(10000);
   for(const id of ['lingcao_2','jingpo_2'])alchemySave.state=addItem(alchemySave.state,id,100).nextState;

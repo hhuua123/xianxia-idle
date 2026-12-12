@@ -186,7 +186,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   alchemy_exam_failed:'辨药与火候尚欠，请重新参悟后呈交答卷',
   alchemy_exam_required:'尚未达到考核要求',
   alchemy_affinity_required:'导师认可尚未达到五千',
-  alchemy_qi_required:'练气后方可拜师',
+  alchemy_foundation_required:'筑基期后方可赠礼拜师',
   use_alchemy_workshop:'请前往丹堂使用正式丹方',
   attribute_pill_limit:'此境此类丹药已服满20颗',
   pill_realm_required:'境界尚不足以承受此丹',

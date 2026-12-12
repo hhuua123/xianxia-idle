@@ -702,6 +702,11 @@ for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉
   expect(await report.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
   await expect(drops).toBeInViewport({ratio:1});
   const before=(await saved(page)).resources.spiritStone;
+  if(width===375){
+    expect(stage!.height).toBeGreaterThan(480);
+    await drops.getByRole('button',{name:/掉落/}).click();
+    await drops.getByRole('button',{name:'收起'}).click();
+  }
   await report.screenshot({path:`/private/tmp/battle-actual-drops-${width}.png`});
   await report.getByRole('button',{name:'关闭',exact:true}).click();
   expect((await saved(page)).resources.spiritStone).toBe(before);
