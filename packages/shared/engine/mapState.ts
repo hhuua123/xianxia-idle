@@ -1,3 +1,4 @@
+import { GUIDE_MODULES, TIANCHUAN } from './guide';
 import progression from '../config/progression.json';
 import type { PlayerState } from '../types/player';
 import { SECRET_REALM_IDS, MUD_ROOM_IDS } from '../types/map';
@@ -35,6 +36,8 @@ export function validMapState(state: PlayerState): boolean {
       !validStaminaState(state.stamina) ||
       !m ||
       !m.realms ||
+      (m.tianchuanCleared !== undefined && (!Number.isInteger(m.tianchuanCleared) || m.tianchuanCleared < 0 || m.tianchuanCleared > TIANCHUAN.stages.length)) ||
+      (m.lessons !== undefined && (!Array.isArray(m.lessons) || new Set(m.lessons).size !== m.lessons.length || m.lessons.some(id => !GUIDE_MODULES.includes(id)))) ||
       (m.expeditionRulesVersion !== undefined && m.expeditionRulesVersion !== 2) ||
       Object.keys(m.realms).sort().join('/') !== [...SECRET_REALM_IDS].sort().join('/') ||
       !getMapNodeConfig(m.currentMapNodeId) ||

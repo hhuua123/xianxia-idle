@@ -2,7 +2,8 @@ import {buyProgressionSupply} from './progressionSupplies';
 import {executeForging} from './forging';
 import {sweepWendingTower} from './trial';
 import {challengeXuanlu,sweepXuanlu} from './xuanlu';
-import {autoRunSecretRealm} from './explore';
+import { learnModule } from './guide';
+import {fightTianchuan, autoRunSecretRealm} from './explore';
 import { doDailySectRetreat } from './retreat';
 import { buyWorkshopTool } from './sectProgression';
 import { getServantRecruitPlan, recruitCaveServant } from './caveV2';
@@ -194,6 +195,8 @@ export function replayAction(
     case 'map': {
       const c = a.command;
       switch (c.type) {
+        case 'lesson': return learnModule(p, c.module);
+        case 'streetFight': return fightTianchuan(p, c.stage, seed);
         case 'travel':
           return g.travelToNode(p, c.nodeId);
         case 'move':

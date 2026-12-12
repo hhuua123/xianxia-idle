@@ -1,3 +1,4 @@
+import { moduleUnlocked } from '@xianxia/shared';
 import { useActionNotice } from '../game/ActionNotice';
 /**
  * 其他模块到灵兽苑的轻量入口：宗门日供、商盟限购。
@@ -31,7 +32,7 @@ export function PetSectDaily() {
   const offer = useMemo(() => queryPetOffer(player, { type: 'claimSect' }), [player]);
   const yard = useMemo(() => getPetYard(player), [player]);
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
-  if (yard.version !== 2) return null;
+  if (!moduleUnlocked(player, 'beasts') || yard.version !== 2) return null;
   // 有灵兽事务待结算/待核对时不发起新事务，引导去灵兽苑核对。
   const held = sync.online && sync.petPending !== null;
   const claimed = yard.claims.includes(`sect:${player.stamina.lastResetDayKey}`);
@@ -56,6 +57,7 @@ export function PetSectDaily() {
 
 /** 商盟：灵兽材料与灵兽的限购在灵兽苑结算。 */
 export function PetShopLink() {
+  if (!useGameStore(s=>moduleUnlocked(s.player, 'beasts'))) return null;
   return (
     <button type="button" className="pet-entry-chip" onClick={() => openPetYard('sources', 'shop')}>
       灵兽材料 · 限购与兑换

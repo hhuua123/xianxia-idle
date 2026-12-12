@@ -1,0 +1,52 @@
+import {useEffect, useState, useSyncExternalStore} from 'react';
+import {TIANCHUAN, isStoryCompleted} from '@xianxia/shared';
+import {playStory} from '../../services/storyDirector';
+import {useGameStore} from '../../stores/gameStore';
+import {syncClient} from '../../services/syncClient';
+import {confirmProgressionAction} from '../../services/confirmedProgression';
+import {SealButton} from '../game';
+import './tianchuan.css';
+
+export function Tianchuan({back}: {back:()=>void}) {
+  const p=useGameStore(s=>s.player);
+  const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
+  const [error,setError]=useState('');
+  const [fighting,setFighting]=useState(false);
+  const seen=isStoryCompleted(p,'tianchuan');
+  const count=p.mapProgress.tianchuanCleared ?? 0;
+  const stage=TIANCHUAN.stages[count];
+  useEffect(()=>{if(!seen && !count) playStory('tianchuan');},[seen,count]);
+  const fight=async()=>{
+    setFighting(true);
+    setError('');
+    try {
+      const {feedback}=await confirmProgressionAction(()=>useGameStore.getState().mapAction({type:'streetFight',stage:count+1}));
+      if(!feedback.ok) setError(feedback.message);
+    } finally { setFighting(false); }
+  };
+  const enemy=stage && TIANCHUAN.foes[stage.enemy];
+  return <section className="tc-chapter" aria-label="天川十关">
+    <header><span>一篓春生 · 战斗入门</span><strong>已过 {count} / {TIANCHUAN.stages.length} 关</strong></header>
+    <ol>{TIANCHUAN.stages.map((s,i)=><li key={s.name} aria-label={s.name} aria-current={i===count?'step':undefined} data-clear={i<count}>{i<count?'✓':i+1}</li>)}</ol>
+    <div className="tc-art">
+      <img src={enemy ? enemy.image : '/assets/npc/npc_youth_f5.webp'} alt={enemy?.name ?? '苏若竹'} />
+      <div>
+        <small>{enemy?.name ?? '新结道友 · 苏若竹'}</small>
+        <h3>{stage ? '第'+(count+1)+'关 · '+stage.name : '十关已过 · 药至灯明'}</h3>
+        <p>“{stage?.line ?? '灯芯都剪了三回，你终于回来啦。阿婆服过药，已经能坐起身了。'}”</p>
+      </div>
+    </div>
+    <div className="tc-teach">
+      <img src="/assets/system/sprite_talk.webp" alt="天机精灵"/>
+      <p>{stage?.tip ?? '账本已交给街坊，义诊铺门前又排起了长队。若竹留下一枚传音符，回大厅就能在道友录里见到她。'}</p>
+    </div>
+    <footer>
+      {stage ? <><span>首胜 · 灵石 × {stage.stones}<small>不耗精力 · 落败可重试</small></span>
+        <SealButton variant="jade" disabled={fighting || sync.busy || sync.pending>0 || !seen} onClick={fight}>{fighting?'交手中…':'迎战'}</SealButton></>
+      : <><button onClick={()=>playStory('tianchuan',{record:false})}>重温剧情</button><SealButton onClick={back}>返回舆图</SealButton></>}
+    </footer>
+    {!seen && <button onClick={()=>playStory('tianchuan')}>继续剧情</button>}
+    {!!sync.pending && !sync.busy && <button onClick={()=>void syncClient.syncNow()}>同步进度 · {sync.message}</button>}
+    {error && <p role="alert">{error}</p>}
+  </section>;
+}

@@ -1,0 +1,23 @@
+{
+  "id":"tianchuan","title":"天川旧事 · 一篓春生","endings":{"promise":"药到天明"},
+  "scenes":{"gate":{"name":"天川南门 · 暮鼓","image":"/assets/ui/market_gate_bg.webp"}},
+  "characters":{
+    "system":{"name":"天机系统","title":"玉中灵","portraits":{"default":"/assets/system/sprite_talk.webp"}},
+    "disciple":{"name":"苏若竹","title":"采药弟子","portraits":{"default":"/assets/npc/npc_youth_f5.webp"}},
+    "thug":{"name":"黄巾泼皮","title":"雷家帮","portraits":{"default":"/assets/portraits/battle/tianchuan_runner.webp"}}
+  },
+  "steps":[
+    {"t":"scene","scene":"gate"},
+    {"t":"narrate","text":"暮鼓刚响，一只空药篓滚下石阶。篓底还黏着一张小纸条，端端正正写着「阿婆，饭后服」。"},
+    {"t":"show","slot":"right","character":"disciple"},
+    {"t":"say","who":"disciple","text":"{道号}，帮我拦一下！那些药是义诊铺等着救急的。"},
+    {"t":"show","slot":"left","character":"thug"},
+    {"t":"say","who":"thug","text":"雷爷定的规矩，一包药，三份税。交不起的，就拿药抵。"},
+    {"t":"say","who":"player","text":"若竹，你先去照看病人。把那张纸条给我，我认得这条街。"},
+    {"t":"hide","slot":"left"},
+    {"t":"show","slot":"center","character":"system"},
+    {"t":"say","who":"system","text":"第一次实战，手抖啦？放松，照着功法里的次序出招。我替你记下每一回合，打完咱们一起看。"},
+    {"t":"say","who":"disciple","text":"我在义诊铺留一盏灯。天亮之前，一定要回来啊。"},
+    {"t":"end","ending":"promise"}
+  ]
+}

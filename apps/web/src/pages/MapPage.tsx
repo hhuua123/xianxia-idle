@@ -1,10 +1,11 @@
+import {Tianchuan} from '../components/map/Tianchuan';
 import {SecretRealms} from '../components/secret-realms/SecretRealms';
 import {AutoExpedition} from '../components/map/AutoExpedition';
 import {XuanluRealm} from '../components/events/XuanluRealm';
 import { useActionNotice } from '../components/game/ActionNotice';
 import {TrialSanctuary} from '../components/events/TrialSanctuary';
 import { ExpeditionModal } from '../components/map/ExpeditionModal';
-import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
+import { ItemName, RealmLabel } from '../components/game/RealmGrade';
 import { ScrollAtlas } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
@@ -13,13 +14,12 @@ import { EncounterBody, ExpeditionTrack } from '../components/map/ExpeditionPane
 import './atlas.css';
 import { formatGameNumber } from '../utils/formatNumber';
 import { GameNumber } from '../components/game/GameNumber';
-import { TrialPanel, FairPanel, PortalPanel } from '../components/events/WorldPanels';
+import { TrialPanel } from '../components/events/WorldPanels';
 import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
   MAP_CONFIG, resourceUnits,
   isMonsterId,
-  isItemForSale,
   MAP_START_NODE_ID,
   getMapNodeConfig,
   getRealmNodeStatus,
@@ -30,27 +30,19 @@ import {
   getSectConfig,
   type SecretRealmConfig,
   SECRET_REALMS,
-  SECTS,
-  SECT_CONFIG,
   getSecretRealmConfig,
   getSecretEncounter,
-  getMudRoomConfig,
-  getDailyWanderer,
-  getAlternateGongfa, getGongfaOfferQuote,
   getItemConfig,
   getRealmConfig,
   type MapReward,
   type ExploreDetail,
   type SyncResponse,
-  unitsToMicros as unitsPrice,
-  realmMeets,
+  TIANCHUAN,
   getExpeditionStep,
   type PlayerState,
-  type SectId,
   type ExploreBattle,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type MapCommand, type MapFeedback } from '../stores/gameStore';
-import { SECT_RULE_LABELS } from '../lib/sectPresentation';
 import {
   ScrollCard,
   SealButton,
@@ -117,10 +109,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useActionNotice<React.ReactNode>(''),
     [sweepLoot, setSweepLoot] = useState<SweepLoot | null>(null),
-    [preview, setPreview] = useState(''),
     [expeditionId, setExpeditionId] = useState<string | null>(null),
-    [shopOpen, setShopOpen] = useState(false),
-    [appeaseOpen, setAppeaseOpen] = useState(false),
     [encounterOpen, setEncounterOpen] = useState(!!pending),
     [battles, setBattles] = useState<ExploreBattle[]>([]),
     [battleReward, setBattleReward] = useState<MapReward | null>(null),
@@ -138,10 +127,8 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const previous = cfg && SECRET_REALMS[cfg.order - 2];
   const next = cfg && SECRET_REALMS[cfg.order];
   const nextVisible = next && getRealmNodeStatus(player, next.id) !== 'hidden';
-  const room = getMudRoomConfig(player.mapProgress.currentRoomId)!;
-  const wanderer = getDailyWanderer(player);
-  const wandererBook = wanderer && getAlternateGongfa(player, wanderer.trade.itemId);
   const visible = getVisibleRealmNodes(player);
+  const cityDone = player.mapProgress.tianchuanCleared ?? 0;
   const nextStop = visible.find(({ id }) => !isRealmNodeCleared(player, id));
   const encounter =
     pending &&
@@ -257,7 +244,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     else if (destination?.kind === 'trial') setView(id === 'xuanlu' ? 'xuanlu' : id === 'wending' ? 'tower' : 'arena');
     else if (destination?.kind === 'sect') setTab('sect');
   };
-  const sect = node.kind === 'sect' ? getSectConfig(node.id) : undefined;
+  const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
   if(view==='dailyRealms')return <SecretRealms onBack={()=>setView('atlas')}/>;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
   if(view==='xuanlu')return <XuanluRealm onBack={()=>setView('atlas')}/>;
@@ -311,7 +298,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 </div>
                 <div>
                   <dt>下一程</dt>
-                  <dd>{nextStop?.name ?? '行遍天川'}</dd>
+                  <dd>{cityDone < TIANCHUAN.stages.length ? '天川主城' : nextStop?.name ?? '行遍天川'}</dd>
                 </div>
                 <div>
                   <dt>已访历练之地</dt>
@@ -351,7 +338,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                         : node.kind === 'secret'
                           ? '历练之地'
                           : node.kind === 'city'
-                            ? '天川城邑'
+                            ? '战斗入门 · 十关'
                             : '川国试炼'}
                     </p>
                     <h2>{node.name}</h2>
@@ -387,11 +374,12 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 ) : (
                   <>
                     <p className="mud-flavor">{node.preview}</p>
-                    {node.kind !== 'city' && <div className="atlas-panel-actions">
+                    {node.kind === 'city' && <p>已过 {cityDone} / {TIANCHUAN.stages.length} 关 · 不耗精力</p>}
+                    <div className="atlas-panel-actions">
                       <SealButton variant="jade" onClick={() => travel(node.id)}>
                         {`进入${node.name}`}
                       </SealButton>
-                    </div>}
+                    </div>
                   </>
                 )}
               </ScrollCard>
@@ -405,203 +393,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           </div>
         )}
         {view === 'arena' && <TrialPanel kind={view} />}
-        {view === 'city' && (
-          <>
-            <ScrollCard variant="jade">
-              <h2 className="sect-subtitle">五街问路</h2>
-              <nav className="mud-cross" aria-label="天川十字街区">
-                {MAP_CONFIG.rooms.map((r) => {
-                  const current = r.id === room.id,
-                    connected = Object.values(room.links).includes(r.id);
-                  return (
-                    <SealButton
-                      key={r.id}
-                      className="mud-room"
-                      variant={current ? 'gold' : connected ? 'jade' : 'ink'}
-                      style={{ gridColumn: r.col + 1, gridRow: r.row + 1 }}
-                      aria-current={current ? 'location' : undefined}
-                      disabled={current || !connected}
-                      aria-label={`前往${r.name}`}
-                      onClick={() => run({ type: 'move', roomId: r.id })}
-                    >
-                      {r.name}
-                      {current && <small>当前位置</small>}
-                    </SealButton>
-                  );
-                })}
-              </nav>
-              <p className="sect-intro">只可沿相邻街路移动，回到商盟大门可转向其余街区。</p>
-            </ScrollCard>
-            <ScrollCard>
-              <h2 className="sect-subtitle">{room.name}</h2>
-              <p className="mud-flavor">{room.text}</p>
-              <ul className="mud-npcs">
-                {room.npcs.map((n) => (
-                  <li key={n.name}>
-                    <h3>{n.name}</h3>
-                    <p className="sect-intro">{n.text}</p>
-                    <SealButton
-                      variant="jade"
-                      onClick={() => {
-                        if (n.action === 'shop') setShopOpen(true);
-                        else if (n.action === 'appease') setAppeaseOpen(true);
-                        else if (n.action === 'inventory') setTab('bag');
-                        else if (n.action === 'sect') setTab('sect');
-                        else if (room.id === 'ruins')
-                          document
-                            .getElementById('portal-place')
-                            ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                        else setPreview(n.text);
-                      }}
-                    >
-                      与{n.name}交谈
-                    </SealButton>
-                  </li>
-                ))}
-              </ul>
-            </ScrollCard>
-            {(room.id === 'gate' || room.id === 'market') && <FairPanel />}
-            {room.id === 'ruins' && (
-              <div id="portal-place">
-                <PortalPanel />
-              </div>
-            )}
-            {wanderer && (
-              <ScrollCard variant="gold">
-                <div className="game-page-title">
-                  <h2>{wanderer.name}</h2>
-                  <SealBadge variant="gold">每日云游散修</SealBadge>
-                </div>
-                <p className="sect-intro">
-                  今日驻足：{getMudRoomConfig(wanderer.roomId)?.name}。{wanderer.text}
-                </p>
-                <div className="map-action-row">
-                  <SealButton
-                    variant="jade"
-                    disabled={
-                      room.id !== wanderer.roomId ||
-                      player.mapProgress.wandererGiftDay === player.stamina.lastResetDayKey
-                    }
-                    onClick={() => run({ type: 'wandererGift' })}
-                  >
-                    {player.mapProgress.wandererGiftDay === player.stamina.lastResetDayKey
-                      ? '今日见闻已叙'
-                      : '交换今日见闻'}
-                  </SealButton>
-                  {isItemForSale(wanderer.trade.itemId) && <SealButton
-                    variant="gold"
-                    disabled={
-                      room.id !== wanderer.roomId ||
-                      player.mapProgress.wandererTradeDay ===
-                        player.stamina.lastResetDayKey ||
-                      (!!wandererBook && !wandererBook.eligible) ||
-                      player.resources.spiritStone < unitsPrice(wanderer.trade.price)
-                    }
-                    onClick={() => run({ type: 'wandererTrade', inheritance: getGongfaOfferQuote(player, wanderer.trade.itemId) })}
-                  >
-                    散修特价 · {wandererBook && !wandererBook.itemId ? '拜入宗门后可见传承' : <>
-                      <ItemName itemId={wandererBook?.itemId ?? wanderer.trade.itemId} /> <ItemGrade itemId={wandererBook?.itemId ?? wanderer.trade.itemId} />
-                    </>} ·{' '}
-                    <GameNumber value={wanderer.trade.price} suffix=" 灵石" />
-                  </SealButton>}
-                </div>
-              </ScrollCard>
-            )}
-          </>
-        )}
-        <ScrollModal open={shopOpen} title="百宝坊市" onClose={() => setShopOpen(false)}>
-          <p className="sect-intro">商盟通用货物，以灵石购入。</p>
-
-          <ul className="map-city-goods">
-            {MAP_CONFIG.cityShop.map((g) => {
-              const alternate = getAlternateGongfa(player, g.itemId);
-              const itemId = alternate?.itemId ?? g.itemId;
-              return (
-              <li key={g.itemId}>
-                <div>
-                  <h3>{alternate && !alternate.itemId ? '拜入宗门后可见传承' : <><ItemName itemId={itemId} /> <ItemGrade itemId={itemId} /></>}</h3>
-                  <p>
-                    <GameNumber value={g.price} suffix=" 灵石" />{alternate?.itemId && !alternate.eligible && <> · <RealmLabel realmId={alternate.realmGate} />解锁</>}
-                  </p>
-                </div>
-                <SealButton
-                  variant="jade"
-                  disabled={player.resources.spiritStone < unitsPrice(g.price) || (!!alternate && !alternate.eligible)}
-                  aria-label={`购买${getItemConfig(itemId)?.name ?? '宗门传承'}`}
-                  onClick={() => run({ type: 'cityBuy', itemId, inheritance: getGongfaOfferQuote(player, g.itemId) })}
-                >
-                  购入
-                </SealButton>
-              </li>
-              );
-            })}
-          </ul>
-        </ScrollModal>
-        <ScrollModal
-          open={appeaseOpen}
-          title="商盟解怨"
-          onClose={() => setAppeaseOpen(false)}
-        >
-          <p className="sect-intro">
-            仇恨坊市价格 {SECT_RULE_LABELS.hostileMultiplier}，核心禁售。赔罪或
-            <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{SECT_RULE_LABELS.intimidationRealmName}</RealmLabel>威慑可恢复中立。
-          </p>
-
-          <ul className="map-relations">
-            {SECTS.map((s) => (
-              <li key={s.id}>
-                <div>
-                  <strong>{s.name}</strong>
-                  <SealBadge
-                    variant={
-                      player.sect.sectRelations[s.id] === 'hostile' ? 'cinnabar' : 'jade'
-                    }
-                  >
-                    {player.sect.sectRelations[s.id] === 'hostile'
-                      ? '仇恨'
-                      : player.sect.sectRelations[s.id] === 'friendly'
-                        ? '友善'
-                        : '中立'}
-                  </SealBadge>
-                </div>
-                {player.sect.sectRelations[s.id] === 'hostile' && (
-                  <div className="map-action-row">
-                    <SealButton
-                      variant="gold"
-                      disabled={
-                        player.resources.spiritStone <
-                        unitsPrice(SECT_CONFIG.appeasementSpiritStones)
-                      }
-                      aria-label={`赔罪${s.name}`}
-                      onClick={() =>
-                        run({ type: 'appease', sectId: s.id, method: 'compensation' })
-                      }
-                    >
-                      赔罪 ·{' '}
-                      <GameNumber
-                        value={SECT_CONFIG.appeasementSpiritStones}
-                        suffix=" 灵石"
-                      />
-                    </SealButton>
-                    <SealButton
-                      variant="ink"
-                      disabled={!realmMeets(player, SECT_CONFIG.intimidationRealm)}
-                      aria-label={`威慑${s.name}`}
-                      onClick={() =>
-                        run({ type: 'appease', sectId: s.id, method: 'intimidation' })
-                      }
-                    >
-                      <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{SECT_RULE_LABELS.intimidationRealmName}</RealmLabel>威慑
-                    </SealButton>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </ScrollModal>
-        <ScrollModal open={!!preview} title="川国传闻" onClose={() => setPreview('')}>
-          <p className="mud-flavor">{preview}</p>
-        </ScrollModal>
+        {view === 'city' && <Tianchuan back={()=>setView('atlas')} />}
         <ExpeditionModal
           cfg={expeditionId ? getSecretRealmConfig(expeditionId) ?? null : null}
           player={player} onClose={() => setExpeditionId(null)} onAction={run}

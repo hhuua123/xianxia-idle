@@ -1,3 +1,4 @@
+import { moduleUnlocked } from './guide';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import { isItemForSale } from './shopAvailability';
 import type { PlayerState, SectId } from '../types/player';
@@ -32,7 +33,7 @@ function purchase(state: PlayerState, itemId: string, price: number) {
 }
 export function buyCityItem(state: PlayerState, itemId: string, inheritance?: GongfaOfferQuote) {
   if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
-  if (state.mapProgress.currentRoomId !== 'market')
+  if (state.mapProgress.currentRoomId !== 'market' && !moduleUnlocked(state, 'market'))
     return rejectAction(state, 'wrong_city_room');
   const item = MAP_CONFIG.cityShop.find((g) => g.itemId === (inheritance?.offerId ?? itemId));
   if (!item) return rejectAction(state, 'city_item_missing');
@@ -48,7 +49,7 @@ export function buyCityItem(state: PlayerState, itemId: string, inheritance?: Go
 export function claimWandererGift(state: PlayerState) {
   if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
   const guest = getDailyWanderer(state);
-  if (!guest || guest.roomId !== state.mapProgress.currentRoomId)
+  if (!guest || (guest.roomId !== state.mapProgress.currentRoomId && !moduleUnlocked(state, 'market')))
     return rejectAction(state, 'wanderer_not_here');
   if (state.mapProgress.wandererGiftDay === state.stamina.lastResetDayKey)
     return rejectAction(state, 'wanderer_already_claimed');
@@ -63,7 +64,7 @@ export function claimWandererGift(state: PlayerState) {
 export function buyWandererTrade(state: PlayerState, inheritance?: GongfaOfferQuote) {
   if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
   const guest = getDailyWanderer(state);
-  if (!guest || guest.roomId !== state.mapProgress.currentRoomId)
+  if (!guest || (guest.roomId !== state.mapProgress.currentRoomId && !moduleUnlocked(state, 'market')))
     return rejectAction(state, 'wanderer_not_here');
   if (state.mapProgress.wandererTradeDay === state.stamina.lastResetDayKey)
     return rejectAction(state, 'wanderer_trade_exhausted');
@@ -86,6 +87,6 @@ export function appeaseCitySect(
 ) {
   if (!validMapState(state) || !validSectState(state.sect))
     return rejectAction(state, 'invalid_map_state');
-  if (state.mapProgress.currentRoomId !== 'gate') return rejectAction(state, 'wrong_city_room');
+  if (state.mapProgress.currentRoomId !== 'gate' && !moduleUnlocked(state, 'market')) return rejectAction(state, 'wrong_city_room');
   return appeaseSectHostility(state, sectId, method);
 }

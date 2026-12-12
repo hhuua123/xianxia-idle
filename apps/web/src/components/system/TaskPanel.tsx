@@ -1,3 +1,4 @@
+import { moduleUnlocked } from '@xianxia/shared';
 import { useState } from 'react';
 import {
   SYSTEM_CONFIG, getActivityChestReward, getSystemActivity, getSystemTasks, type SystemCommand,
@@ -73,7 +74,7 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
                 <span className="sys-task-points">+{points}</span>
                 {task.kind === 'checkin' && !done ? (
                   <button type="button" className="sys-btn is-gold" disabled={busy} onClick={() => void submit({ type: 'checkin' })}>签到</button>
-                ) : !done && !lock && dest ? (
+                ) : !done && !lock && dest && (!dest.tab || moduleUnlocked(player, dest.tab)) ? (
                   <button type="button" className="sys-btn is-ghost" onClick={() => dest.tab ? setTab(dest.tab) : dest.panel && goPanel(dest.panel)}>前往</button>
                 ) : <span className="sys-task-gap" />}
               </li>

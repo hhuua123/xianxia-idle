@@ -46,6 +46,8 @@ export interface SecretEncounterInstance {
   encounterId: string;
 }
 export interface MapProgress {
+  lessons?: import('../engine/guide').GuideModule[];
+  tianchuanCleared?: number;
   expeditionRulesVersion?: 2;
   realms: Record<SecretRealmId, SecretRealmProgress>;
   currentMapNodeId: string;

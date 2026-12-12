@@ -332,6 +332,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     stamina: { ...state.stamina },
     mapProgress: {
       ...state.mapProgress,
+      ...(state.mapProgress.lessons && { lessons: [...state.mapProgress.lessons] }),
       ...(state.mapProgress.dailySweepsByRealm ? {dailySweepsByRealm:{...state.mapProgress.dailySweepsByRealm}} : {}),
       dailyRunsByRealm: { ...state.mapProgress.dailyRunsByRealm },
       visitedRealmIds: [...state.mapProgress.visitedRealmIds],

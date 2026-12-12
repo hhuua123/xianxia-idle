@@ -26,8 +26,9 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command:
-        `API_PROXY_TARGET=${api} __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=gongfa-http.test pnpm dev --host 127.0.0.1 --port ${webPort} --strictPort`,
+      command: process.env.E2E_PREVIEW_DIR
+        ? `API_PROXY_TARGET=${api} pnpm exec vite preview --outDir "${process.env.E2E_PREVIEW_DIR}" --host 127.0.0.1 --port ${webPort} --strictPort`
+        : `API_PROXY_TARGET=${api} __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=gongfa-http.test pnpm dev --host 127.0.0.1 --port ${webPort} --strictPort`,
       url: web,
       reuseExistingServer: false,
     },

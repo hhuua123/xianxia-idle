@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 const { chromium } = createRequire(new URL('../../apps/web/package.json', import.meta.url))('@playwright/test');
 const { GAME_ORIGIN: game, VITE_STATIC_ORIGIN: cos } = process.env;
 const dist = process.argv[2];
+const mixed = process.env.COS_PUBLISHED_ONLY === '1';
 if (!game || !cos) throw Error('需要 GAME_ORIGIN 与 VITE_STATIC_ORIGIN');
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
@@ -26,7 +27,8 @@ try {
     page.on('response', r => {
       const type = r.request().resourceType();
       if (!Object.hasOwn(counts, type) || !r.url().startsWith('http')) return;
-      const origin = type === 'script' && process.env.VITE_LOCAL_SCRIPTS === '1' ? game : cos;
+      const local = mixed && (type !== 'image' || /\?v=[a-f0-9]{20}$/.test(r.url()));
+      const origin = local || (type === 'script' && process.env.VITE_LOCAL_SCRIPTS === '1') ? game : cos;
       if (!r.ok() || !r.url().startsWith(origin + '/assets/')) errors.push(r.status() + ' ' + r.url());
       else counts[type]++;
     });

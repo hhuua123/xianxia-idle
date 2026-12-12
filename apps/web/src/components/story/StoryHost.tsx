@@ -47,6 +47,7 @@ export function StoryHost() {
     played.current.add(`${request.record ? account : 'preview'}|${request.storyId}`);
     if (request.record) {
       completeStory(request.storyId, endingId);
+      if (request.storyId === 'tianchuan') void syncClient.syncNow();
       if (request.storyId === PROLOGUE_STORY_ID && !spiritRootTestBlocker(player)) setTab('roots');
     }
     storyDirector.finish();

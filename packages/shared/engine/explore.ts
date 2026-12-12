@@ -1,3 +1,6 @@
+import { isStoryCompleted } from './story';
+import { TIANCHUAN, moduleUnlocked } from './guide';
+import { MAP_START_NODE_ID } from '../types/map';
 import {PET_V3} from './petV3';
 import {PET_SPECIES,PET_REALMS} from '../types/pet';
 import { consumeProgressionItem, PROGRESSION } from './progressionSupplies';
@@ -757,4 +760,34 @@ export function autoRunSecretRealm(state:PlayerState,realmId:string,seed:BattleS
   if(won){d.reward=petBloodMapReward(next,cfg,random,rollDrops(cfg,random));const grant=grantMapReward(next,d.reward);if(!grant.ok)return rejectAction(state,grant.reason);next=grant.nextState;}
   const ids=getBattleMonsterIds(report);d.bestiarySightings=bestiarySightings(next,ids);next=recordBestiarySightings(next,ids);
   return succeedAction(next,d);
+}
+
+/** 天川教学不耗精力。只接受下一关，战败可重试，已领取的奖励不可重复获取。 */
+export function fightTianchuan(state: PlayerState, stage: number, seed: BattleSeed): GameActionResult<ExploreDetail> {
+  const m = state.mapProgress;
+  if (!ready(state) || !validSeed(seed)) return rejectAction(state, 'invalid_map_state');
+  if (m.currentMapNodeId !== MAP_START_NODE_ID) return rejectAction(state, 'map_travel_required');
+  if (m.pendingSecretEncounter) return rejectAction(state, 'secret_encounter_pending');
+  if (m.actionNonce >= MAX_MAP_ACTION_NONCE) return rejectAction(state, 'map_nonce_overflow');
+  if (!moduleUnlocked(state, 'map') || !isStoryCompleted(state, 'tianchuan'))
+    return rejectAction(state, 'stage_locked');
+  const level = TIANCHUAN.stages[stage - 1];
+  if (!level || stage !== (m.tianchuanCleared ?? 0) + 1) return rejectAction(state, 'stage_locked');
+  const foe = TIANCHUAN.foes[level.enemy];
+  const next = clonePlayerState(state);
+  const random = rng(seed, ++next.mapProgress.actionNonce);
+  const enemy = createEnemyUnit({
+    name: foe.name, activeSkillIds: [],
+    stats: { ...TIANCHUAN.base, health: level.hp, attack: level.attack },
+  }, 0, { kind: 'cultivator', portrait: foe.image });
+  const report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: [enemy] }, random.battleSeed);
+  const won = report.winner === 'player';
+  const final = stage === TIANCHUAN.stages.length;
+  const d = detail('battle', won ? (final ? '天川十关已破，结识道友苏若竹。' : '街巷平定，下一关已开启。') : '暂退一步，调整配招后再战。');
+  d.battles.push({kind: final ? 'boss' : 'battle', title: '天川主城 · ' + level.name, report});
+  if (!won) return succeedAction(next, d);
+  next.mapProgress.tianchuanCleared = stage;
+  d.reward.spiritStones = level.stones;
+  const grant = grantMapReward(next, d.reward);
+  return grant.ok ? succeedAction(grant.nextState, d) : rejectAction(state, grant.reason);
 }

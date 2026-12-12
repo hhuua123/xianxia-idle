@@ -1,3 +1,5 @@
+import {LobbyGuide} from './LobbyGuide';
+import {availableLessons} from '@xianxia/shared';
 import { GameInbox } from './GameInbox';
 import { useActionNotice } from './game/ActionNotice';
 import { InfoPopover } from './game/InfoPopover';
@@ -211,6 +213,8 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
   const backdrop = lobbyBackdrop(dark);
   const mode = lobbyActionMode(player);
   const title = TITLES.find((t) => t.id === player.equippedTitleId)?.name;
+  const unlocked = new Set<string>(availableLessons(player).filter(id=>player.mapProgress.lessons?.includes(id)));
+  const landmarks = LOBBY_SCENE.props.filter(prop=>unlocked.has(prop.tab));
   const remainingYears = Math.max(0, Math.floor(cap - player.age));
   const navigate = (id: TabId) => {
     if (id === 'skills')
@@ -269,12 +273,13 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
             <RealmLabel realmId={player.realm.realmId}>{realmDisplayName(player)}</RealmLabel>
           </div>
           <div
-            className={`lv2-stat-row${lifespanRemainingRatio(player.age, cap) < 0.15 ? ' is-warning' : ''}`}
+            className="lv2-stat-row"
+            data-age={player.age >= cap ? 'decay' : lifespanRemainingRatio(player.age, cap) <= 0.15 ? 'warning' : 'healthy'}
             data-stat="lifespan"
           >
             <span className="lv2-stat-label">
               <img src={lobbyAsset('icons/stat_lifespan.png')} alt="" />
-              寿元
+              年龄
               <InfoPopover label="寿元详情">
                 <b>寿元详情</b><span>年龄：{Math.floor(player.age)} 岁</span>
                 <span>基础寿元：{fmtInt(player.lifespan.base)} 岁</span>
@@ -284,7 +289,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
               </InfoPopover>
             </span>
             <strong>
-              {remainingYears} <small>岁</small>
+              {Math.floor(player.age)} <small>岁</small>
             </strong>
           </div>
           <div className="lv2-stat-row" data-stat="cultivation">
@@ -309,9 +314,10 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         <CultivationScene />
 
         <SystemSprite />
+        <LobbyGuide visit={navigate} />
 
-        <nav aria-label="主导航" className="lv2-landmarks">
-          {LOBBY_SCENE.props.map((prop) => {
+        <nav aria-label="主导航" className="lv2-landmarks" data-count={landmarks.length}>
+          {landmarks.map((prop) => {
             const state = propState(player, prop);
             return (
               <button
@@ -332,7 +338,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         </nav>
 
         <nav className="lv2-quick" aria-label="随身玉简">
-          {LOBBY_ENTRIES.filter((e) => !e.primary && !e.comingSoon).map((e) => (
+          {LOBBY_ENTRIES.filter((e) => !e.primary && !e.comingSoon && unlocked.has(e.id)).map((e) => (
             <button type="button" className="lv2-quick-item" key={e.id} onClick={() => navigate(e.id)}>
               <span className="lv2-slip">
                 <img src={lobbyAsset(e.icon)} alt="" />

@@ -51,7 +51,7 @@ export function ScrollAtlas({
   const visible = getVisibleRealmNodes(player);
   const statuses = new Map(visible.map(({ id, status }) => [id as string, status]));
   const nodes = MAP_CONFIG.nodes.filter(
-    (node) => node.kind !== 'secret' || statuses.has(node.id),
+    (node) => node.kind === 'sect' ? player.mapProgress.lessons?.includes('sect') : node.kind !== 'secret' || statuses.has(node.id),
   );
   const route = [
     nodeById.get(MAP_START_NODE_ID)!,

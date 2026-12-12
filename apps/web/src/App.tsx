@@ -1,3 +1,4 @@
+import { moduleUnlocked } from '@xianxia/shared';
 import { startHotUpdates } from './services/hotUpdate';
 import {TrialSanctuary} from './components/events/TrialSanctuary';
 import {useTrialJourney} from './stores/trialJourney';
@@ -17,6 +18,7 @@ import { useGameStore } from './stores/gameStore';
 import { startGameClock } from './stores/gameClock';
 import { startAccountMemorySync } from './services/accountSession';
 import { AccountGate } from './components/account/AccountGate';
+import { hasFirstFriend } from '@xianxia/shared';
 import { StoryHost } from './components/story/StoryHost';
 import { startLobbyJournal } from './stores/lobbyJournal';
 import { configureFloatingScope, FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
@@ -35,6 +37,7 @@ import { PetYardPage } from './pages/PetYardPage';
 import { BestiaryPage } from './pages/BestiaryPage';
 import { SystemPage } from './pages/SystemPage';
 function CurrentPage() {
+  const friend = useGameStore(s=>hasFirstFriend(s.player));
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
     case 'bag':
@@ -43,12 +46,12 @@ function CurrentPage() {
       return (
         <ScrollCard variant="jade">
           <h2>道友</h2>
-          <p className="sect-intro">仙途同行，静候相逢。</p>
-          <ul className="friends-destinations" aria-label="道友分类">
-            <li><h3>傀儡机甲</h3><span>待开发</span></li>
-            <li><h3>修真道徒</h3><span>道徒玩法 · 待开放</span></li>
-            <li><h3>宇内道友</h3><span>待开发</span></li>
-          </ul>
+          {friend && <article className="friends-destinations">
+            <img width="128" src="/assets/npc/npc_youth_f5.webp" alt="苏若竹" />
+            <h3>苏若竹 · 采药弟子</h3>
+            <p>天川南门，赠药之交</p>
+            <p>“药送到了。阿婆说，下回路过街口，记得来吃碗热面。”</p>
+          </article>}
         </ScrollCard>
       );
     default:
@@ -63,8 +66,12 @@ export default function App() {
     syncClient.getSnapshot,
   );
   const dark = useGameStore((s) => s.isDark),
-    tab = useGameStore((s) => s.activeTab),
+    selectedTab = useGameStore((s) => s.activeTab),
+    tab = useGameStore(s => selectedTab === 'roots' || moduleUnlocked(s.player, selectedTab) ? selectedTab : 'cultivate'),
     setTab = useGameStore((s) => s.setActiveTab);
+  useEffect(() => {
+    if (sync.profile && selectedTab !== tab) setTab(tab);
+  }, [selectedTab, tab, setTab, sync.profile]);
   const back = useRef<HTMLButtonElement>(null);
   const characterTitle = useRef<HTMLHeadingElement>(null);
   const inventoryOpen = tab === 'bag';

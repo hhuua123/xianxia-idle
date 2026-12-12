@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION } from '@xianxia/shared';
 import { useSyncExternalStore } from 'react';
 import { version } from '../../package.json';
 import { tauriInvoke } from './deviceVault';
@@ -17,7 +18,7 @@ interface UpdateView extends Release {
 }
 
 let view: UpdateView = {
-  current: version, shell: version, enabled: false, ready: null,
+  current: GAME_RULES_VERSION, shell: version, enabled: false, ready: null,
   phase: 'idle', notice: '', error: '', downloaded: 0,
 };
 const listeners = new Set<() => void>();

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
 for (const width of [375, 1280])
   for (const dark of [false, true]) {
-    test(`云山大厅与9个已开放入口、仙途纪年、设置收纳、称号和ESC ${width}px ${dark ? '夜' : '昼'}`, async ({
+    test(`云山大厅与测灵前后入口、仙途纪年、设置收纳、称号和ESC ${width}px ${dark ? '夜' : '昼'}`, async ({
       page,
     }, testInfo) => {
       const height = width === 1280 ? 800 : 812;
@@ -22,11 +22,11 @@ for (const width of [375, 1280])
       await expect(page.getByRole('list', { name: '随身资源' })).toContainText('灵气储备');
       for (const stat of ['spiritStone', 'fate', 'reputation'])
         await expect(page.locator(`[data-stat=${stat}]`)).toHaveCount(0);
-      // 命笺：境界、寿元、修为三行。
+      // 命笺：境界、年龄、修为三行。
       const ledger = page.getByRole('complementary', { name: '修士命笺' });
       await expect(ledger.locator('[data-stat]')).toHaveCount(3);
       await expect(ledger.locator('[data-stat=realm]')).toHaveText('凡人');
-      await expect(ledger.locator('[data-stat=lifespan] strong')).toHaveText('63 岁');
+      await expect(ledger.locator('[data-stat=lifespan] strong')).toHaveText('16 岁');
       // 中轴：打坐图、修为进度与唯一主操作，最底一行修行见闻。
       await expect(page.getByRole('img', { name: '凡人打坐图' })).toHaveAttribute(
         'src',
@@ -37,11 +37,14 @@ for (const width of [375, 1280])
       await expect(action.getByRole('progressbar', { name: '修为进度' })).toBeVisible();
       await expect(action.getByRole('button', { name: '测灵根 · 窥探天机', exact: true })).toBeEnabled();
       await expect(page.locator('.lv2-log-entry')).toHaveText(/青石/);
-      // 主导航四处画中地标、随身玉简六枚（含道友），全部完整落在顶栏与视口之间。
+      await expect(ledger.locator('[data-age=healthy]')).toBeVisible();
+      await expect(page.locator('.lv2-landmark,.lv2-quick-item')).toHaveCount(0);
+      await action.getByRole('button', { name: '测灵根 · 窥探天机', exact: true }).click();
+      for(let n=0;n<7;n++) await page.locator('.guide-next').click();
       const landmarks = page.getByRole('navigation', { name: '主导航' }).getByRole('button');
-      await expect(landmarks).toHaveCount(4);
+      await expect(landmarks).toHaveCount(3);
       const quick = page.getByRole('navigation', { name: '随身玉简' }).getByRole('button');
-      await expect(quick).toHaveCount(6);
+      await expect(quick).toHaveCount(4);
       for (const button of [...(await landmarks.all()), ...(await quick.all())]) {
         const box = (await button.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
@@ -64,12 +67,10 @@ for (const width of [375, 1280])
         '功法',
         '洞府',
         '地图',
-        '师门',
         '坊市',
         '纳戒',
         '内视',
         '灵根',
-        '灵兽',
       ]) {
         await navigateTo(page, name);
         await expect(page.getByRole('button', { name: '返回大厅', exact: true })).toBeVisible();
@@ -79,6 +80,11 @@ for (const width of [375, 1280])
         if (name === '纳戒')
           await expect(page.getByRole('navigation', { name: '纳戒分类' })).toBeVisible();
         if (name === '坊市') {
+          await expect(page.getByText('灵兽材料 · 限购与兑换')).toHaveCount(0);
+          await page.getByText('百宝商盟 · 游商').click();
+          await page.getByText('交换今日见闻').click();
+          await expect(page.getByText('今日见闻已叙')).toBeVisible();
+          await page.keyboard.press('Escape');
           await page.getByRole('button', { name: '奇物灵兽坊', exact: true }).click();
           await expect(
             page.getByRole('heading', { name: '天川易宝会', exact: true }),
@@ -142,7 +148,16 @@ for (const viewport of [
     page,
   }, testInfo) => {
     await page.setViewportSize(viewport);
-    await enterWithPlayer(page);
+    const source=await import('@xianxia/shared');
+    const g=('default' in source?source.default:source) as typeof source;
+    const p=g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
+    p.realm.realmId='qi';
+    p.lifespan.base=g.getRealmConfig('qi').baseLifespan;
+    p.mapProgress.tianchuanCleared=10;
+    p.mapProgress.lessons=[...g.GUIDE_MODULES];
+    await enterWithPlayer(page,p);
+    await expect(page.locator('.lv2-landmark')).toHaveCount(4);
+    await expect(page.locator('.lv2-quick-item')).toHaveCount(6);
     const navigation = page.getByRole('navigation', { name: '主导航' });
     for (const button of await navigation.getByRole('button').all()) {
       const rect = (await button.boundingBox())!;

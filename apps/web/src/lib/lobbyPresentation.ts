@@ -1,3 +1,4 @@
+import { moduleUnlocked } from '@xianxia/shared';
 import {
   CULTIVATION_ROUND_MS,
   INITIAL,
@@ -126,7 +127,7 @@ export function pathGuide(player: PlayerState): PathGuide {
   if (status.kind === 'none' && status.reason === 'terminal_realm')
     return { icon: 'guide', text: '已至川国之巅，静待跨界之机', tone: 'normal' };
   if (player.cultivationRulesVersion === 2 && player.numericVersion === 3 &&
-      getCultivationProgress(player).index === 0 && !player.sect.currentSectId)
+      getCultivationProgress(player).index === 0 && !player.sect.currentSectId && moduleUnlocked(player, 'sect'))
     return { icon: 'guide', text: '初入练气，可前往师门择宗', tone: 'ready' };
   const gauge = cultivationGauge(player);
   if (gauge.full) return { icon: 'guide', text: '修为已蓄满，静待破境', tone: 'normal' };
@@ -156,7 +157,7 @@ export function lobbyActionMode(player: PlayerState): LobbyActionMode {
   const status = getBreakthroughStatus(player);
   if (status.ready) return status.kind === 'realm-tribulation' ? 'tribulation' : 'ready';
   if (player.cultivationRulesVersion === 2 && player.numericVersion === 3 &&
-      getCultivationProgress(player).index === 0 && !player.sect.currentSectId)
+      getCultivationProgress(player).index === 0 && !player.sect.currentSectId && moduleUnlocked(player, 'sect'))
     return 'sect';
   if (status.reason === 'tribulation_weakness') return 'weak';
   if (status.reason === 'terminal_realm') return 'terminal';

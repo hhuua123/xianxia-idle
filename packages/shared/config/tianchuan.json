@@ -1,0 +1,21 @@
+{
+  "base": { "health": 20, "attack": 2, "spirit": 10, "qiRecovery": 1, "physicalResist": 0, "magicResist": 0, "crit": 0, "accuracy": 90, "critResist": 0, "evade": 0, "speed": 5 },
+  "foes": [
+    {"name":"黄巾泼皮","image":"/assets/portraits/battle/tianchuan_runner.webp"},
+    {"name":"横街恶汉","image":"/assets/portraits/battle/tianchuan_brute.webp"},
+    {"name":"黑账先生","image":"/assets/portraits/battle/tianchuan_clerk.webp"},
+    {"name":"地痞头目 · 雷老横","image":"/assets/portraits/battle/tianchuan_chief.webp"}
+  ],
+  "stages": [
+    {"name":"城门索钱","enemy":0,"hp":12,"attack":1,"stones":1,"line":"想把药送进城？先给爷交一份过路钱。","tip":"点「迎战」就好。你会自动出招，先看战报里的气血条，归零的一方就输了。"},
+    {"name":"桥头拦路","enemy":0,"hp":17,"attack":1,"stones":1,"line":"我弟兄还在桥上等你呢！","tip":"留意行动顺序。速度越高，出手的机会就越早。"},
+    {"name":"药篓失窃","enemy":1,"hp":23,"attack":2,"stones":1,"line":"篓子是我捡的。你说是你的，叫它答应一声？","tip":"战报里能查看每次伤害。敌人的气血厚了，多看几回合，别急着跳过。"},
+    {"name":"茶棚对质","enemy":2,"hp":25,"attack":3,"stones":2,"line":"这账本写得清楚，连茶棚的水也得按滴付钱。","tip":"功法里可以调整配招。主动招式需要灵力，留意战报中的消耗。"},
+    {"name":"长街追赃","enemy":0,"hp":30,"attack":3,"stones":2,"line":"账本不能给你，我还指着它吃饭！","tip":"对手偶尔会闪避。命中越高，攻击越不容易落空。"},
+    {"name":"柴院夺钥","enemy":1,"hp":34,"attack":3,"stones":2,"line":"库房的钥匙？先过我这一关。","tip":"气血和防御都能帮你撑得更久。回大厅打开内视，就能查看自身属性。"},
+    {"name":"仓中假账","enemy":2,"hp":37,"attack":4,"stones":3,"line":"那本是假的。真账？早烧了！","tip":"遭遇强敌可以先回去修炼。这里落败不扣精力，也不会丢掉已过的关卡。"},
+    {"name":"河埠截船","enemy":0,"hp":42,"attack":4,"stones":3,"line":"快开船！别叫他们看见船底的药包！","tip":"每次迎战都从满状态开始。过关所得的灵石可以留着在坊市采买。"},
+    {"name":"堂前破阵","enemy":1,"hp":48,"attack":4,"stones":3,"line":"雷爷说了，天亮前谁也不许进堂！","tip":"打开战报看清哪一招最有效，换一套配招也许会赢得更快。"},
+    {"name":"天明鸣冤","enemy":3,"hp":58,"attack":5,"stones":5,"line":"账本在我手里。这条街的规矩，轮不到你来改。","tip":"最后一关了。拿到真账本，咱们就去找若竹，把药还给街坊。"}
+  ]
+}

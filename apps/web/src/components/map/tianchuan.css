@@ -1,0 +1,17 @@
+.tc-chapter{max-width:800px;margin:0 auto;padding:clamp(12px,2vw,24px);border:1px solid #aa844b85;border-radius:8px;background:var(--bg-card);font-family:var(--font-scroll)}
+.tc-chapter header,.tc-chapter footer,.tc-teach,.tc-art{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tc-chapter header{color:var(--accent-jade);font-size:14px}
+.tc-chapter ol{display:flex;justify-content:space-between;margin:18px 0;list-style:none;padding:0;position:relative;isolation:isolate}
+.tc-chapter ol:before{content:'';height:1px;background:#ad925988;position:absolute;top:50%;width:100%;z-index:-1}
+.tc-chapter li{display:grid;place-items:center;border:1px solid #ad925988;background:var(--bg-card);width:clamp(22px,6vw,33px);border-radius:50%;aspect-ratio:1;font:13px Georgia,serif}
+.tc-chapter li[data-clear=true]{color:white;background:#447566}
+.tc-chapter li[aria-current]{background:#9e4231;color:#fff9e9;outline:3px double #b79050}
+.tc-art{background:linear-gradient(90deg,#22170844,#211c13bb 40%,#1f2017ef),url('/assets/ui/market_gate_bg.webp') center/cover;justify-content:flex-start;color:#fff7e3;border-radius:5px;padding:16px 5%;min-height:170px}
+.tc-art img{width:35%;max-height:216px;object-fit:contain;filter:drop-shadow(0 5px 10px #20170e85)}
+.tc-art small{color:#f6d292;letter-spacing:.07em}
+.tc-art h3{font-size:clamp(18px,2vw,26px);margin:6px 0}
+.tc-art p,.tc-teach p{line-height:1.75;font-size:15px}
+.tc-teach{justify-content:flex-start;padding:14px 0;border-bottom:1px solid #ae955448;margin-bottom:14px}
+.tc-teach img{width:clamp(62px,9vw,100px)}
+.tc-chapter footer small{display:block;opacity:.76}
+@media(max-width:560px){.tc-art{padding:12px 8px;gap:6px}.tc-art p,.tc-teach p{font-size:14px}.tc-chapter header{font-size:12px}.tc-art img{width:31%}}

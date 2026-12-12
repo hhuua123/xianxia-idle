@@ -676,15 +676,8 @@
 .sys-converter h4 { font: 700 18px var(--sys-serif); letter-spacing: 0.15em; }
 .sys-converter header p { font-size: 13px; color: var(--sys-dim); }
 .sys-converter header b { color: var(--sys-gold); }
-.sys-converter-orb {
-  display: grid; place-items: center;
-  width: 50px; height: 50px; border-radius: 50%;
-  font: 700 22px var(--sys-serif);
-  color: var(--sys-ink);
-  background: radial-gradient(circle at 35% 30%, #e9fff9, var(--sys-jade) 50%, #2b7a6c);
-  box-shadow: 0 0 16px rgb(49 113 87 / 40%);
-}
-.sys-converter.is-spiritStone .sys-converter-orb { background: radial-gradient(circle at 35% 30%, #fff, #b9d6ff 50%, #4a6fa6); box-shadow: 0 0 16px rgb(150 190 255 / 40%); }
+.sys-converter-orb { width:50px; height:50px; object-fit:contain; filter:drop-shadow(0 3px 5px #92673133) }
+.sys-converter-flow span img,.sys-converter-cost img{display:inline-block;vertical-align:middle;width:20px;height:20px;object-fit:contain;margin-right:4px}
 .sys-converter-flow { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--sys-dim); }
 .sys-converter-flow i { flex: 1; height: 2px; background: linear-gradient(90deg, var(--sys-jade), var(--sys-gold)); position: relative; overflow: hidden; }
 .sys-converter-flow i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #fff, transparent); animation: sys-flow 1.8s linear infinite; }

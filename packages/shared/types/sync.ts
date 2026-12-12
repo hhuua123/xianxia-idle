@@ -70,6 +70,8 @@ const growth = z.discriminatedUnion('type', [
 ]);
 const map = z.discriminatedUnion('type', [
   action('travel', { nodeId: id }),
+  action('lesson', { module: id }),
+  action('streetFight', { stage: int.min(1).max(10) }),
   action('move', { roomId: id }),
   action('explore', { realmId: id, path: int.max(2).optional() }),
   action('retreat', { realmId: id }),
@@ -239,7 +241,7 @@ export function hasQiActionQuote(action: ClientAction) {
 export function requiresImmediateSync(a: ClientAction): boolean {
   if (a.kind === 'recruitServant' || a.kind === 'exchangeQiPool' || a.kind === 'withdrawQi' || hasQiActionQuote(a)) return true;
   if (a.kind === 'skill' && a.command.type === 'evolve') return true;
-  if (a.kind === 'map' && a.command.type === 'travel') return false;
+  if (a.kind === 'map' && ['travel', 'lesson'].includes(a.command.type)) return false;
   return ![
     'equipTitle',
     'story',
@@ -256,5 +258,5 @@ export function requiresImmediateSync(a: ClientAction): boolean {
 
 /** V4 transactions retain their request identity until the authoritative receipt is recovered. */
 export function isDailyProgressionAction(a:ClientAction):boolean {
-  return a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['tower','towerSweep','xuanluChallenge','xuanluSweep'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun'].includes(a.command.type);
+  return a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['tower','towerSweep','xuanluChallenge','xuanluSweep'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun','streetFight'].includes(a.command.type);
 }

@@ -1,9 +1,10 @@
+import { moduleUnlocked } from '@xianxia/shared';
 import { GONGFA_ALTERNATE_SOURCES, getSectShopOffer, learnSkillFromManual, legacyBookTarget, type GongfaDefinition, type PlayerState } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
 import { gongfaNumber } from './GongfaRequirements';
 
 const sourceNames: Record<string, string> = {
-  city_focus_inheritance: '天川城商肆',
+  city_focus_inheritance: '坊市 · 百宝商盟',
   fair_star_chart_inheritance: '天川集市',
   wanderer_clear_mind_inheritance: '散修游商',
   wanderer_armor_break_inheritance: '散修游商',
@@ -48,7 +49,7 @@ export function GongfaSource({ skill, player }: { skill: GongfaDefinition; playe
       <p className="gongfa-note">需为{sectName}弟子。</p>
       {player.sect.currentSectId
         ? <p className="gongfa-note">转派须先自行叛门，会失去本门专属功法及层数、专属秘籍（含锁定副本）、职务和未用贡献。</p>
-        : <button type="button" className="gongfa-link" onClick={() => useGameStore.getState().setActiveTab('sect')}>前往师门查看入门条件</button>}
+        : moduleUnlocked(player,'sect') && <button type="button" className="gongfa-link" onClick={() => useGameStore.getState().setActiveTab('sect')}>前往师门查看入门条件</button>}
     </>}
   </section>;
 }

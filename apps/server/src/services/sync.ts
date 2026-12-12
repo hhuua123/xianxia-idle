@@ -67,7 +67,7 @@ export function isRandom(a: g.ClientAction) {
     (a.kind === 'growth' && (a.command.type === 'craft' || a.command.type === 'alchemy'||a.command.type==='forging'&&a.command.intent.type==='craft')) ||
     (a.kind === 'commerce' && a.command.type === 'challenge') ||
     (a.kind === 'sect' && (a.command.type === 'bounty' || a.command.type === 'tournament')) ||
-    (a.kind === 'map' && ['explore', 'choice', 'sweep','autoRun'].includes(a.command.type)) ||
+    (a.kind === 'map' && ['explore', 'choice', 'sweep','autoRun','streetFight'].includes(a.command.type)) ||
     (a.kind === 'world' && ['tower', 'forbidden', 'arena','xuanluChallenge','xuanluSweep'].includes(a.command.type))
   );
 }

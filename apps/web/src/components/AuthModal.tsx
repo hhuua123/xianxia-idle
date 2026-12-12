@@ -1,3 +1,5 @@
+import {AssetDownload} from './account/AssetDownload';
+import {downloadImages, useImageDownload} from '../services/imageDownload';
 import { UpdateControls } from './account/UpdateControls';
 import { useActionNotice } from './game/ActionNotice';
 import { setBattleMotion, useBattleMotion, type BattleMotionPref } from './battle/battlePrefs';
@@ -129,6 +131,9 @@ export function AuthModal() {
     return () => window.removeEventListener('xianxia-sync-results', listener);
   }, []);
   const profile = status.profile;
+  useEffect(()=>{
+    if(profile && useImageDownload.getState().phase==='idle') void downloadImages();
+  },[profile]);
   return (
     <>
       <SettingsButton onClick={() => setOpen(true)} />
@@ -216,6 +221,7 @@ export function AuthModal() {
         >
           切换昼夜主题
         </SealButton>
+        <AssetDownload />
         <BattleMotionSetting />
       </ScrollModal>
       <BattleReportModal

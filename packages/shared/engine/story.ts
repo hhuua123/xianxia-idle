@@ -6,6 +6,7 @@
  * - 第一版剧情只决定走向与完成记录，不发奖励、不改数值；完成记录由服务端写入存档。
  */
 import { z } from 'zod';
+import tianchuan from '../config/story/tianchuan.json';
 import prologue from '../config/story/prologue.json';
 import { deepFreeze } from './configValidate';
 import { clonePlayerState } from './state';
@@ -124,7 +125,7 @@ export function parseStoryScript(raw: unknown): StoryScript {
 }
 
 export const STORY_SCRIPTS: Readonly<Record<string, StoryScript>> = deepFreeze(
-  Object.fromEntries([prologue].map((raw) => {
+  Object.fromEntries([prologue, tianchuan].map((raw) => {
     const script = parseStoryScript(raw);
     return [script.id, script];
   })),

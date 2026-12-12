@@ -5,6 +5,7 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.web
       args:
+        COS_PUBLISHED_ONLY: ${COS_PUBLISHED_ONLY:-}
         VITE_LOCAL_SCRIPTS: ${VITE_LOCAL_SCRIPTS:-}
         VITE_STATIC_ORIGIN: ${VITE_STATIC_ORIGIN:-}
         VITE_IMAGE_ORIGIN: ${VITE_IMAGE_ORIGIN:-}

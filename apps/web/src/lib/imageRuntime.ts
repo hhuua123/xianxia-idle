@@ -1,14 +1,7 @@
 import { jsx as render, jsxs as renderMany } from 'react/jsx-runtime';
 export { Fragment } from 'react/jsx-runtime';
 
-// Supplied by the web build only. Unknown URLs and data URIs pass through unchanged.
-declare const __GAME_IMAGE_REVISIONS__: Record<string, string>;
-declare const __GAME_IMAGE_ORIGIN__: string;
-const revisions = __GAME_IMAGE_REVISIONS__;
-const origin = __GAME_IMAGE_ORIGIN__;
-function image(path: string) {
-  return revisions[path] ? origin + revisions[path] : path;
-}
+import { image } from './imageUrls';
 
 function assets(value: string) {
   return value.replace(/\/assets\/[\w./-]+\.(?:png|webp|svg|jpe?g|avif|gif)(?=["')\s,]|$)/gi, image);

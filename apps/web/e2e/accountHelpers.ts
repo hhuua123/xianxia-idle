@@ -41,7 +41,7 @@ export async function enterWithPlayer(page: Page, player?: PlayerState, options?
   if (Array.isArray(options) || options?.autoFlush !== false) await installAutoFlush(page);
   await page.goto('/');
   await loginAs(page, account.username, account.password);
-  await expect(page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ }).first()).toBeVisible();
+  await expect(page.getByLabel('云山大厅')).toBeVisible();
   return account;
 }
 
