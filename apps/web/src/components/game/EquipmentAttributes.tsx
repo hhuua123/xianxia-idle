@@ -5,7 +5,7 @@ export function AttributeBonuses({ bonuses, primary = false }: { bonuses: StatBo
   const stats = SKILL_CONFIG.statMeta.filter(({id}) => (bonuses[id] ?? 0) !== 0);
   return <>{(primary ? stats.slice(0, 2) : stats).map(({id, name, percent}) => (
     <span key={id} className="ns-bonus">
-      {name} <AttributeNumber value={bonuses[id]!} signed suffix={percent ? ' 个百分点' : ''} />
+      {id === 'crit' ? '暴击几率' : name} <AttributeNumber value={bonuses[id]!} signed suffix={percent ? '%' : ''} />
     </span>
   ))}</>;
 }

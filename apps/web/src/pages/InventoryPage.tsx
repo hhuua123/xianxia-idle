@@ -1,3 +1,4 @@
+import { PhonePages } from '../components/phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
@@ -269,13 +270,13 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
                 if (row) listFocus.current = row;
               }
             }}>
-              <InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={lockedActions}
+              <PhonePages label="纳戒" key={condition+sort}><InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={lockedActions}
                 onView={setActiveId} toggle={(id) => setSelectedIds((previous) => {
                   const next = new Set(previous);
                   if (next.has(id)) next.delete(id);
                   else if (eligibleIds.has(id)) next.add(id);
                   return next;
-                })} />
+                })} /></PhonePages>
             </div>
           ) : (
             <p className="inventory-empty-state">

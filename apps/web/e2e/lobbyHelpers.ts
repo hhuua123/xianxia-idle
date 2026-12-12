@@ -5,6 +5,8 @@ export async function navigateTo(page: Page, name: string) {
   const nav = page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ });
   await expect(nav.or(page.getByRole('button', { name: /^返回(大厅|宗门|内视)$/ })).or(detail).first()).toBeVisible({ timeout: 15000 });
   if(await detail.isVisible()) await page.keyboard.press('Escape');
+  const itinerary = page.getByRole('dialog', { name: / · 行程笺$/ });
+  if (await itinerary.isVisible()) await itinerary.getByRole('button', { name: '关闭', exact: true }).click();
   const sectBack = page.getByRole('button',{name:'返回宗门',exact:true});
   if(await sectBack.isVisible()) await sectBack.click();
   // 图鉴页的返回键先回内视，再从内视回大厅。

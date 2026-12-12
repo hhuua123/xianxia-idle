@@ -14,11 +14,17 @@ function ready(period: number, id: SecretRealmId, exploration: number, realm: Re
     p.mapProgress.realms[cfg.id] = {exploration: 30, bossDefeated: true, claimedMilestones: []};
   p.mapProgress.currentMapNodeId = id;
   p.mapProgress.realms[id].exploration = exploration;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
   return p;
+}
+async function resumeExpedition(page: Page) {
+  if (page.viewportSize()!.width <= 760)
+    await page.getByRole('button', { name: / · 行程$/ }).click();
+  await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
 }
 async function open(page: Page, p: PlayerState) {
   await enterWithPlayer(page, p); await navigateTo(page, '大地图');
-  await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
+  await resumeExpedition(page);
 }
 for (const width of [375, 1280]) {
   for (const dark of [false, true]) test(`重新开始需确认，取消与Escape不丢进度 ${width}px ${dark}`, async ({page}) => {
@@ -32,7 +38,7 @@ for (const width of [375, 1280]) {
       await page.getByRole('button', {name: '收起历练', exact: true}).click();
       await navigateTo(page, '修炼'); await toggleTheme(page);
       await navigateTo(page, '大地图');
-      await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
+      await resumeExpedition(page);
     }
     expect(await page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(dark);
     const snapshot = () => storePlayer(page).then(player =>
@@ -53,6 +59,8 @@ for (const width of [375, 1280]) {
     await expect(confirmation).toBeHidden(); expect(await snapshot()).toEqual(before);
     await restart.click(); await confirmation.getByRole('button', {name: '确认重新开始', exact: true}).click();
     await expect(confirmation).toBeHidden(); await expect(restart).toBeDisabled();
+    // 提交时按钮会先进入忙碌态，等待云端回执再对比进度和未消耗的资源。
+    await expect.poll(async () => (await snapshot()).progress.realms.qingshilin.exploration).toBe(10);
     const after = await snapshot();
     expect(after.progress.realms.qingshilin).toEqual({...before.progress.realms.qingshilin, exploration: 10, condition: undefined, seenEncounters: undefined});
     expect(after.progress.actionNonce).toBe(before.progress.actionNonce);
@@ -79,6 +87,7 @@ for (const width of [375, 1280]) {
   test(`调息只恢复状态，不推进到下一轮 ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900});
     const p = ready(0, 'qingshilin', 5, 'qi');
+    p.mapProgress.realms.qingshilin.restSteps = [6,15,24];
     p.mapProgress.realms.qingshilin.condition = {healthBp: 3000, spiritBp: 7000};
     p.mapProgress.realms.qingshilin.encountersByStage = [2, 0, 0];
     await open(page, p);
@@ -114,11 +123,12 @@ for (const width of [375, 1280]) {
     const choices = page.getByRole('group', {name: '择路', exact: true});
     for (let step = 3; step <= 6; step++) {
       await expect(choices.getByRole('button', {name: /选择奇遇/})).toHaveCount(0);
-      await choices.getByRole('button').first().click();
+      // 歇脚处只调息，不推进步数。此处需连续走四次战斗路线。
+      await choices.getByRole('button').filter({ hasNotText: '歇脚处' }).first().click();
       await expect(page.locator('.journey-route')).toContainText(`第 ${step + 1} 步`);
     }
     await page.reload(); await navigateTo(page, '大地图');
-    await page.getByRole('button', {name: '继续山中历练', exact: true}).click();
+    await resumeExpedition(page);
     await expect(choices.getByRole('button', {name: /选择奇遇/})).toHaveCount(0);
     expect(await storePlayer(page).then((p) => p.mapProgress.realms.qingshilin.encountersByStage)).toEqual([2, 0, 0]);
   });

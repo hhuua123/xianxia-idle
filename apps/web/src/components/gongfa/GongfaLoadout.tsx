@@ -1,3 +1,5 @@
+import { PhonePages } from '../phone/PhonePages';
+import { PhonePanel } from '../phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { GongfaArtwork, GongfaName } from './GongfaArtwork';
 import { useRef, useState, useSyncExternalStore } from 'react';
@@ -271,7 +273,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       <div className="gongfa-line gongfa-library-heading">
         <h2>已习功法</h2><span className="gongfa-note">共 {roster.length} 部</span>
       </div>
-      <ul className="gongfa-books gongfa-learned-list">
+      <PhonePages label={tracks.find(([id]) => id === track)![1]} key={track}><ul className="gongfa-books gongfa-learned-list">
         {roster.map((skill) => {
           const known = getLearnedGongfa(player, skill.id)!;
           const form = known.form;
@@ -300,9 +302,9 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       {!roster.length && <div className="gongfa-empty">
         <p className="gongfa-note">可在本门藏书阁兑换秘籍，于纳戒参悟。</p>
         <button className="gongfa-link" type="button" onClick={() => useGameStore.getState().setActiveTab('bag')}>前往纳戒</button>
-      </div>}
+      </div>}</PhonePages>
     </section>
-    <aside className="gongfa-surface gongfa-summary">
+    <PhonePanel title="修行总览" trigger="修行总览"><aside className="gongfa-surface gongfa-summary">
       <h2>修行总览</h2>
       <dl className="gongfa-effects">
         {netBonuses.map(({ id, name, percent }) => <div key={id}><dt>{name}</dt>
@@ -311,7 +313,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
       </dl>
 
       <SealButton className="gongfa-training-link" onClick={onTraining}>前往演武试招</SealButton>
-    </aside>
+    </aside></PhonePanel>
 
     <ScrollModal open={detailOpen && !!current}
       title={selected?.name ?? '功法精研'} focusTitle onClose={() => setDetailOpen(false)} className={`gongfa-manual-modal manual-title-${current?.form.tier ?? 'white'}`}>

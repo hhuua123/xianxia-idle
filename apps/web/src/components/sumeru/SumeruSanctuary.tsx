@@ -1,3 +1,4 @@
+import { PhonePages, usePhone } from '../phone/PhonePages';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { eligibleSumeruPets, getMapDayKey, getRealmConfig, petForm, simulateSumeru, sumeruBoss, sumeruCursor, sumeruFormation, sumeruSessionBoss, sumeruState, sumeruTicket, visibleSumeruBosses, type PlayerState, type SumeruBossId, type SumeruCommand, type SumeruSession } from '@xianxia/shared';
 import './sumeru.css';
@@ -11,6 +12,8 @@ export function SumeruSanctuary({player,now,run,onClose,journalKey,initialResult
   const state=sumeruState(player),session=state.session;
   const available=visibleSumeruBosses(player.realm.realmId);
   const [selected,setSelected]=useState<SumeruBossId>((available[0]?.id??'jiao') as SumeruBossId);
+  const phone=usePhone();
+  const [prepare,setPrepare]=useState<'target'|'formation'>('target');
   const [slots,setSlots]=useState<(number|null)[]>(()=>Array.from({length:9},(_,i)=>eligibleSumeruPets(player).sort((a,b)=>['wolf','turtle','tiger','snake','ape','peng'].indexOf(a.speciesId)-['wolf','turtle','tiger','snake','ape','peng'].indexOf(b.speciesId))[i]?.petId??null));
   const [picker,setPicker]=useState<number|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const [showResult,setShowResult]=useState(initialResult),[confirmLeave,setConfirmLeave]=useState(false);
@@ -96,7 +99,12 @@ export function SumeruSanctuary({player,now,run,onClose,journalKey,initialResult
           <KeyboardStrike enabled={battle.result==='running'&&!countdown&&!confirmLeave&&!rewardsOpen} strike={strike}/>
         </section>
       </>:<>
-        <div className="sumeru-preparation">
+         {phone && <nav className="phone-dock" aria-label="镇压准备">
+          <button aria-pressed={prepare==='target'} onClick={()=>setPrepare('target')}>镇压对象</button>
+          <button aria-pressed={prepare==='formation'} onClick={()=>setPrepare('formation')}>灵宠上阵 · {slots.filter(id=>id!==null).length}/9</button>
+        </nav>}
+        <div className="sumeru-preparation" data-prepare={prepare}>
+        <PhonePages label={prepare==='target'?'镇压对象':'灵宠上阵'}>
           <section className="sumeru-targets sumeru-panel"><h2>镇压对象</h2>{available.map(b=><button key={b.id} className={`sumeru-target ${selected===b.id?'selected':''}`} aria-pressed={selected===b.id} onClick={()=>setSelected(b.id as SumeruBossId)}>
             <img src={art(b.art)} alt=""/><div className="sumeru-target-copy"><h3>{b.name}</h3><span className="sumeru-seal">{getRealmConfig(b.realmId as PlayerState['realm']['realmId']).name}</span>
             {selected===b.id&&<><p>{b.description}</p><ul><li>灵宠自动合击 · 抓住破绽出剑</li><li>每造成 10% 伤害，获得 1 张招募卷</li><li>每日仅可挑战一次 · 不可扫荡</li></ul><small>建议同境界大圆满修士携灵宠挑战</small></>}</div></button>)}<p className="sumeru-compact-rules">每满 10% 伤害得 1 卷 · 每兽每日 1 次</p></section>
@@ -104,12 +112,12 @@ export function SumeruSanctuary({player,now,run,onClose,journalKey,initialResult
             <div className="sumeru-slots">{slots.map((id,i)=>{const pet=eligibleSumeruPets(player).find(p=>p.petId===id);return <button key={i} aria-label={`阵位${i+1}：${pet?pet.nickname||petForm(pet.speciesId,pet.bloodStage).formName:'选择灵宠'}`} className={pet?'filled':''} onClick={()=>setPicker(i)}>{pet?<><img src={petForm(pet.speciesId,pet.bloodStage).main} alt=""/><span>{pet.nickname||petForm(pet.speciesId,pet.bloodStage).formName}</span><small>更换</small></>:<><b>＋</b><span>选择灵宠</span></>}</button>})}</div>
             <div className="sumeru-stats"><span>护阵气血 <strong>{number(formation.health)}</strong></span><span>灵宠秒伤 <strong>{number(formation.petDps)}</strong></span></div><p className="sumeru-helper">点击空位选择灵宠，点击已上阵灵宠可更换或撤下</p>
           </section>
-        </div>
+        </PhonePages></div>
         <footer className="sumeru-footer"><span>{used?'该异兽今日已挑战，明日再来。':`镇压奖励：${sumeruTicket(boss.rewardId)!.name} · 最多 10 张`}</span><button className="sumeru-jade" disabled={busy||used||!available.length} onClick={()=>void act({type:'start',bossId:selected,petIds:slots.filter((id):id is number=>id!==null),serial:state.serial+1})}>{busy?'布阵中…':used?'今日已挑战':'开始镇压'}</button></footer>
       </>}
       {(notice||storageWarning)&&<p role="status" className="sumeru-notice">{notice||'浏览器无法保存出剑记录，请在本页完成挑战。'}</p>}
-      {rewardsOpen&&<SumeruOverlay label="镇压奖励说明" onClose={()=>setRewardsOpen(false)}><section className="sumeru-picker sumeru-reward-panel"><header><h2>镇压奖励说明</h2><button onClick={()=>setRewardsOpen(false)} aria-label="关闭奖励说明">×</button></header><p>按本次对异兽造成的累计伤害结算，每满 10% 获得 1 张对应招募卷。</p>{available.map(target=>{const reward=sumeruTicket(target.rewardId)!;return <article key={target.id}><img src={art(reward.art)} alt=""/><div><h3>{target.name}</h3><p>对{target.name}造成 10% 伤害，奖励<span style={{color:reward.color}}>{reward.name} × 1</span>。</p><p>造成 50% 伤害奖励 5 张；击杀奖励共 10 张。</p></div></article>})}<ul><li>不足 10% 的部分不计奖，例：造成 29% 伤害获得 2 张。</li><li>每只异兽每日可挑战一次，开始即消耗次数；不可扫荡。</li><li>提前结束按已造成的伤害结算，奖励收入纳戒。</li><li>推荐同境界大圆满修士携灵宠挑战。</li></ul>{session&&<p className="sumeru-leave-hint">查看说明时战斗计时继续。</p>}<button className="sumeru-secondary" onClick={()=>setRewardsOpen(false)}>知道了</button></section></SumeruOverlay>}
-      {picker!==null&&<SumeruOverlay label="选择上阵灵宠" onClose={()=>setPicker(null)}><section className="sumeru-picker" aria-label="选择上阵灵宠"><header><h2>选择灵宠 · 阵位 {picker+1}</h2><button onClick={()=>setPicker(null)} aria-label="关闭选择">×</button></header><div className="sumeru-picker-grid">{eligibleSumeruPets(player).filter(p=>!slots.includes(p.petId)||slots[picker]===p.petId).map(p=><button key={p.petId} onClick={()=>{setSlots(old=>old.map((id,i)=>i===picker?p.petId:id));setPicker(null);}}><img src={petForm(p.speciesId,p.bloodStage).thumb} alt=""/><span>{p.nickname||petForm(p.speciesId,p.bloodStage).formName}</span></button>)}</div>{!eligibleSumeruPets(player).length&&<p>尚无可上阵的灵宠，可前往灵兽阁招募。</p>}<button className="sumeru-secondary" onClick={()=>{setSlots(old=>old.map((id,i)=>i===picker?null:id));setPicker(null);}}>撤下此阵位灵宠</button></section></SumeruOverlay>}
+      {rewardsOpen&&<SumeruOverlay label="镇压奖励说明" onClose={()=>setRewardsOpen(false)}><section className="sumeru-picker sumeru-reward-panel"><header><h2>镇压奖励说明</h2><button onClick={()=>setRewardsOpen(false)} aria-label="关闭奖励说明">×</button></header><PhonePages label="镇压奖励说明"><p>按本次对异兽造成的累计伤害结算，每满 10% 获得 1 张对应招募卷。</p>{available.map(target=>{const reward=sumeruTicket(target.rewardId)!;return <article key={target.id}><img src={art(reward.art)} alt=""/><div><h3>{target.name}</h3><p>对{target.name}造成 10% 伤害，奖励<span style={{color:reward.color}}>{reward.name} × 1</span>。</p><p>造成 50% 伤害奖励 5 张；击杀奖励共 10 张。</p></div></article>})}<ul><li>不足 10% 的部分不计奖，例：造成 29% 伤害获得 2 张。</li><li>每只异兽每日可挑战一次，开始即消耗次数；不可扫荡。</li><li>提前结束按已造成的伤害结算，奖励收入纳戒。</li><li>推荐同境界大圆满修士携灵宠挑战。</li></ul>{session&&<p className="sumeru-leave-hint">查看说明时战斗计时继续。</p>}</PhonePages><button className="sumeru-secondary" onClick={()=>setRewardsOpen(false)}>知道了</button></section></SumeruOverlay>}
+      {picker!==null&&<SumeruOverlay label="选择上阵灵宠" onClose={()=>setPicker(null)}><section className="sumeru-picker" aria-label="选择上阵灵宠"><header><h2>选择灵宠 · 阵位 {picker+1}</h2><button onClick={()=>setPicker(null)} aria-label="关闭选择">×</button></header><PhonePages label="选择上阵灵宠"><div className="sumeru-picker-grid">{eligibleSumeruPets(player).filter(p=>!slots.includes(p.petId)||slots[picker]===p.petId).map(p=><button key={p.petId} onClick={()=>{setSlots(old=>old.map((id,i)=>i===picker?p.petId:id));setPicker(null);}}><img src={petForm(p.speciesId,p.bloodStage).thumb} alt=""/><span>{p.nickname||petForm(p.speciesId,p.bloodStage).formName}</span></button>)}</div>{!eligibleSumeruPets(player).length&&<p>尚无可上阵的灵宠，可前往灵兽阁招募。</p>}<button className="sumeru-secondary" onClick={()=>{setSlots(old=>old.map((id,i)=>i===picker?null:id));setPicker(null);}}>撤下此阵位灵宠</button></PhonePages></section></SumeruOverlay>}
       {confirmLeave&&<SumeruOverlay label="提前结束镇压" onClose={()=>setConfirmLeave(false)}><section className="sumeru-picker"><h2>提前结束镇压？</h2><p>按本次已造成的伤害结算奖励，今日无法再次挑战该异兽。</p><button className="sumeru-secondary" onClick={()=>setConfirmLeave(false)}>继续镇压</button><button className="sumeru-jade" disabled={busy} onClick={()=>void finish()}>结算本次奖励</button><p className="sumeru-leave-hint">暂离会保留挑战与已记录的出剑，计时继续，今日次数不返还。</p><button className="sumeru-secondary" onClick={onClose}>暂离须弥渡</button></section></SumeruOverlay>}
     </div>
   </dialog>;

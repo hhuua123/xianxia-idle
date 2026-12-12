@@ -1,3 +1,4 @@
+import { PhonePages, usePhone } from '../components/phone/PhonePages';
 import { useActionNotice } from '../components/game/ActionNotice';
 import {useTrialJourney} from '../stores/trialJourney';
 import { SectBountyBoard, SectRetreatRoom } from '../components/sect/SectAffairs';
@@ -51,6 +52,7 @@ import './sect-manor.css';
 type Run = (command: SectCommand) => void;
 type OpenShop = (id: SectId) => void;
 export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
+  const phone = usePhone();
   const openLobby = useGameStore((state) => state.setActiveTab);
   const player = useGameStore((state) => state.player);
   const act = useGameStore((state) => state.sectAction);
@@ -70,7 +72,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     <>
       {!catalogueOpen && <header className="sect-manor-top">
         <GameBackButton ref={backRef} onClick={() => openLobby('cultivate')} />
-        <h1>凡人修行路 · 师门</h1>
+        <h1>{phone ? '师门' : '凡人修行路 · 师门'}</h1>
         <span>
           <img src="/assets/icons/item_spirit_stone.png" alt="" />
           <GameNumber value={resourceUnits(player.resources.spiritStone)} suffix=" 灵石" />
@@ -92,7 +94,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <main className="sect-manor-roster">
           <h2>择师入门</h2>
 
-          <SectRoster player={player} run={run} />
+          <PhonePages label="选择宗门"><SectRoster player={player} run={run} /></PhonePages>
         </main>
       )}
       <ScrollModal
@@ -517,7 +519,7 @@ function SectResidence({
             className="sect-manor-task-content"
             key={`${building.id}:${npc.id}:${task ?? ''}`}
           >
-            <SectTask
+            <PhonePages label={task || building.name}><SectTask
               visit={(id) => {
                 select({ ...desk, npcs: { ...desk.npcs, [building.id]: id } });
                 setConversation(true);
@@ -530,7 +532,7 @@ function SectResidence({
               notify={notify}
               openShop={openShop}
               onBetray={onBetray}
-            />
+            /></PhonePages>
           </div>
         </section>
       </div>

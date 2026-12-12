@@ -78,7 +78,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
    {shopTab==='furnace'?<WorkshopMerchant profession="alchemy" toolsOnly/>:<>
     <p>{shopTab==='manual'?'研习一次，永久掌握。':'子时补货 · 属性丹每种限1颗，每日合计限3颗。'}</p>
     <nav className="alch-ranks" aria-label="货架品阶">{shelfRanks.map(n=><button key={n} aria-pressed={shelfRank===n} onClick={()=>setRank(n)}>{['炼气','一品','二品','三品'][n]}</button>)}</nav>
-    {!shelfRanks.length?<p className="alch-shop-empty">当前境界暂无可购丹方。</p>:<AlchemyShopCatalogue key={shopTab} offers={offers.filter(x=>x.rank===shelfRank&&(shopTab==='manual'?x.recipeId!==null:x.pillPrice!==null))} manual={shopTab==='manual'} balance={resourceUnits(player.resources.spiritStone)} disabled={busy||pending} onPurchase={setPurchase}/>}
+    {!shelfRanks.length?<p className="alch-shop-empty">当前境界暂无可购丹方。</p>:<AlchemyShopCatalogue key={shopTab + shelfRank} offers={offers.filter(x=>x.rank===shelfRank&&(shopTab==='manual'?x.recipeId!==null:x.pillPrice!==null))} manual={shopTab==='manual'} balance={resourceUnits(player.resources.spiritStone)} disabled={busy||pending} onPurchase={setPurchase}/>}
    </>}
 
    {pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对原请求</SealButton>}
@@ -130,6 +130,6 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   {state.apprenticed&&state.rank<3&&<><p>晋升{['','一品','二品','三品'][promotion.nextRank]}：已炼 {promotion.count}/{promotion.required} 颗 · 配方类别 {promotion.categories}/{promotion.categoryRequired}</p><SealButton disabled={!promotion.ready||busy||pending} onClick={()=>setExam(true)}>领取心得 · 参加考核</SealButton></>}
   {state.rank===3&&<p>已达当前丹道上限。</p>}
   {pending&&<div className="alchemy-notice" role="status">尚有待核对事务{pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对师承事务</SealButton>}</div>}
-  <ScrollModal open={exam} title="丹道考核" onClose={()=>setExam(false)}><p>导师提供考场练习药材，不消耗或发放正式物品。</p>{ALCHEMY_EXAM.map((q,i)=><fieldset key={q.question}><legend>{q.question}</legend>{q.choices.map((text,n)=><label key={text} className="alchemy-answer"><input type="radio" name={'alchemy-exam-'+i} checked={answers[i]===n} onChange={()=>setAnswers(old=>old.map((v,j)=>j===i?n:v) as [number,number,number])}/>{text}</label>)}</fieldset>)}<SealButton disabled={busy||pending} onClick={()=>void run({type:'examine',answers})}>呈交答卷</SealButton></ScrollModal>
+  <ScrollModal open={exam} className="alchemy-exam" title="丹道考核" onClose={()=>setExam(false)}><p>导师提供考场练习药材，不消耗或发放正式物品。</p>{ALCHEMY_EXAM.map((q,i)=><fieldset key={q.question}><legend>{q.question}</legend>{q.choices.map((text,n)=><label key={text} className="alchemy-answer"><input type="radio" name={'alchemy-exam-'+i} checked={answers[i]===n} onChange={()=>setAnswers(old=>old.map((v,j)=>j===i?n:v) as [number,number,number])}/>{text}</label>)}</fieldset>)}<SealButton disabled={busy||pending} onClick={()=>void run({type:'examine',answers})}>呈交答卷</SealButton></ScrollModal>
  </div>;
 }

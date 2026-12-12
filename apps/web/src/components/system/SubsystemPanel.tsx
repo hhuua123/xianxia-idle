@@ -1,3 +1,4 @@
+import { usePhone } from '../phone/PhonePages';
 import { useState } from 'react';
 import {
   SYSTEM_CONFIG, fragmentKey, getSubsystemClaimStatus, nextSubsystemTier, subsystemLockReason, subsystemTiers,
@@ -152,11 +153,23 @@ export function PickDialog({ sub, card, onClose, submit }: { sub: SubsystemConfi
 
 export function SubsystemGrid({ category, submit, busy }: { category: Exclude<SystemCategoryId, 'special'>; submit: Submit; busy: boolean }) {
   const [pick, setPick] = useState<{ sub: SubsystemConfig; card: boolean } | null>(null);
+  const phone = usePhone();
+  const { sys } = useSystem();
+  const [selected, setSelected] = useState<string>();
   const list = SYSTEM_CONFIG.subsystems.filter((s) => s.category === category);
+  const current = list.find(sub => sub.id === selected) ?? list[0];
   return (
     <>
+      {phone && <nav className="sys-choices" aria-label="选择子系统">
+        {list.map(sub => (
+          <button type="button" key={sub.id} aria-pressed={current === sub} onClick={() => setSelected(sub.id)}>
+            <Emblem id={sub.id} size="sm" tier={sys.subsystems[sub.id]?.tier} locked={!sys.subsystems[sub.id]} />
+            {sub.name}
+          </button>
+        ))}
+      </nav>}
       <div className="sys-grid">
-        {list.map((sub) => (
+        {(phone ? [current] : list).map((sub) => (
           <SubsystemCard key={sub.id} sub={sub} submit={submit} busy={busy} onPick={(s, card) => setPick({ sub: s, card })} />
         ))}
       </div>

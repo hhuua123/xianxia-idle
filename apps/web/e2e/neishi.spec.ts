@@ -38,6 +38,8 @@ function fixture() {
   return s;
 }
 async function seed(page:Page, state:PlayerState) {
+  state.mapProgress.lessons=[...g.GUIDE_MODULES];
+  if(state.qiV2) state.qiV2.rootTested=true;
   await enterWithPlayer(page, state);
 }
 async function capture(page:Page, screen:string) {
@@ -70,16 +72,25 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await page.goto('/');
     await navigateTo(page,'内视');
     await expect(page.locator('[data-ns-stat]')).toHaveCount(11);
+    if (width===375) await button(page,'功法配招').click();
     await expect(page.locator('.ns-active-skills button')).toHaveCount(3);
+    if (width===375) await page.keyboard.press('Escape');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await capture(page,`${width}-overview`);
+    await button(page,'属性详情').click();
+    await page.locator('.ns-stat-picker').getByRole('button',{name:'暴击',exact:true}).click();
+    await expect(page.getByRole('dialog',{name:'暴击来源'})).toBeVisible();
+    await page.keyboard.press('Escape');
     if(width===375){
-      await page.getByRole('button',{name:'查看攻击来源'}).scrollIntoViewIfNeeded();
+      await expect(button(page,'查看攻击来源')).toBeInViewport({ratio:1});
       await capture(page,'375-overview-stats');
     }
     await button(page,'管理武器').click();
     const compare=page.getByRole('dialog',{name:'更换武器'});
+    await expect(compare.locator('.ns-current-next>div').first().locator('.ns-bonus').first()).toBeVisible();
+    expect((await compare.boundingBox())!.height).toBeLessThan(height*.9);
     const sword=original.inventory.find((item)=>item.itemId==='baiyushan_blade')!;
+    if (width===375) await compare.getByRole('button',{name:/下一页/}).click();
     await button(page,`比较白羽飞剑 #${sword.instanceId}`).click();
     await expect(compare).toContainText('锁定 · 可穿戴');
     await expect(compare).toContainText('新装备继承 +2');
@@ -137,6 +148,8 @@ test('装备变化使确认失效，返回纳戒后重新核对或换装，并�
   const candidate=original.inventory.find(({itemId})=>itemId==='baiyushan_blade')!;
   const old=original.equipmentSlots.weapon!;
   await button(page,'管理武器').click();
+  if (page.viewportSize()!.width <= 760)
+    await page.getByRole('navigation',{name:'候选装备翻页'}).getByRole('button',{name:/下一页/}).click();
   await button(page,`比较白羽飞剑 #${candidate.instanceId}`).click();
   await button(page,'前往纳戒查看本部位 ›').click();
   await button(page,'查看白羽飞剑').click();
@@ -194,7 +207,7 @@ for (const width of [375,1280]) {
     const candidate=state.inventory.find((item)=>item.itemId==='baiyushan_blade')!;
     await button(page,`比较白羽飞剑 #${candidate.instanceId}`).click();
     const compare=page.getByRole('dialog',{name:'更换武器'});
-    await expect(compare).toContainText('当前贡献');
+    await expect(compare.locator('.ns-power-change')).toHaveText(/战力(提升|降低|不变)/);
     await expect(compare).toContainText('新装备继承 +2');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await capture(page,`attribute-${width}-gear-compare`);
@@ -209,7 +222,12 @@ for(const width of [375,1280])for(const realm of ['qi','foundation','jindan'] as
  if(realm==='qi'){await expect(entry).toHaveCount(0);return;}
  await expect(entry).toBeVisible();await expect(page.getByRole('region',{name:'本命法宝摘要'})).toContainText('待激活');
  await button(page,'前往温养 ›').click();await expect(page.getByRole('heading',{name:p.natalArtifact.name})).toBeVisible();
+ if (width===375) {
+   await button(page,'选择材料 · 温养').click();
+   await button(page,'玄铁与复核').click();
+ }
  await expect(button(page,'复核温养')).toBeVisible();
+ if (width===375) await page.keyboard.press('Escape');
  expect(await page.locator('.ns-main').evaluate(el=>el.scrollTop)).toBe(0);
  await page.screenshot({path:`/private/tmp/artifact-restored-${realm}-${width}.png`});
  await button(page,'人物').click();await entry.click();await expect(page.locator('.ns-nurture')).toBeVisible();

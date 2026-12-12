@@ -1,3 +1,4 @@
+import { PhonePages } from '../components/phone/PhonePages';
 import { useEffect, useState, type Ref } from 'react';
 import {
   SYSTEM_CONFIG, getSystemAttention, getSystemItem, getSystemActivity, type SystemCategoryId,
@@ -154,14 +155,14 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             </nav>
             <div className="sys-cat-body">
               <FretRule>{SYSTEM_CONFIG.categories.find((c) => c.id === category)?.name}</FretRule>
-              {category === 'special'
+              <PhonePages label={SYSTEM_CONFIG.categories.find(c => c.id === category)!.name} key={category}>{category === 'special'
                 ? <TaskPanel submit={submit} busy={busy} goPanel={goPanel} />
-                : <SubsystemGrid category={category} submit={submit} busy={busy} />}
+                : <SubsystemGrid category={category} submit={submit} busy={busy} />}</PhonePages>
             </div>
           </div>
         )}
-        {panel === 'draw' && <DrawPanel submit={submit} busy={busy} />}
-        {panel === 'recycle' && <RecyclePanel submit={submit} busy={busy} />}
+        {panel === 'draw' && <PhonePages label="天机抽奖"><DrawPanel submit={submit} busy={busy} /></PhonePages>}
+        {panel === 'recycle' && <PhonePages label="系统回收"><RecyclePanel submit={submit} busy={busy} /></PhonePages>}
       </div>
 
       <p className={`sys-notice${notice ? (notice.ok ? ' is-ok' : ' is-bad') : ''}`} role="status" aria-live="polite">{notice?.text ?? ''}</p>

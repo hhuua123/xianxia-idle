@@ -1,3 +1,4 @@
+import { PhonePages } from './phone/PhonePages';
 import {LobbyGuide} from './LobbyGuide';
 import {availableLessons} from '@xianxia/shared';
 import { GameInbox } from './GameInbox';
@@ -184,7 +185,7 @@ function LobbyLog() {
         }}
       >
         <h3>修行录</h3>
-        {recent.length ? (
+        <PhonePages label="修行录">{recent.length ? (
           <ol>
             {recent.map((e) => (
               <li key={e.id} className={`is-${e.tone}`}>{e.text}</li>
@@ -192,7 +193,7 @@ function LobbyLog() {
           </ol>
         ) : (
           <p>尚无见闻。</p>
-        )}
+        )}</PhonePages>
       </section>
     </>
   );

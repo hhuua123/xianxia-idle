@@ -1,3 +1,5 @@
+import { PhonePages, usePhone } from '../components/phone/PhonePages';
+import { PhonePanel } from '../components/phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
 import { caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
 import { CaveResourceIcon } from '../components/cave/CaveResourceIcon';
@@ -218,6 +220,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
   const setTab = useGameStore((s) => s.setActiveTab);
   const dispatch = useGameStore((s) => s.dispatchServants);
   const syncStatus = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const phone = usePhone();
   const [view, setView] = useState<View>('estate');
   const journey = useGameStore((s)=>s.rootJourney);
   const saveEpoch = useGameStore((s)=>s.inventorySaveEpoch);
@@ -225,6 +228,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
   const source = journey && !journey.returning && journey.saveEpoch === saveEpoch &&
     journey.generation === syncStatus.generation ? journey.facility : null;
   const [facility, setFacility] = useState<CaveFacilityId>(source ?? 'farm');
+  const [inspect, setInspect] = useState(!!source);
   const [refineView, setRefineView] = useState<'ore' | 'materials'>('ore');
   const [dispatchOpen, setDispatchOpen] = useState(false);
   const dispatchButton = useRef<HTMLButtonElement>(null);
@@ -254,12 +258,14 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
   const assigned = assignedServants(player.caveServants);
   const changeView = (to: View) => {
     setView(to);
+    setInspect(false);
     main.current?.scrollTo({ top: 0 });
     setNotice('');
   };
   const jump = (id: CaveFacilityId) => {
     changeView('estate');
-    jumpFocus.current = id;
+    if (phone) setInspect(true);
+    else jumpFocus.current = id;
     setFacility(id);
   };
   useLayoutEffect(() => {
@@ -304,7 +310,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
         <div className="cave-header-title">
           <GameBackButton ref={backRef} label={returnAlchemy ? '返回丹堂' : source ? '返回聚灵阵' : '返回大厅'}
             onClick={() => returnAlchemy ? returnAlchemy() : source ? returnToArray() : setTab('cultivate')} />
-          <h1>凡人修行路 · 洞府</h1>
+          <h1>{phone ? '洞府' : '凡人修行路 · 洞府'}</h1>
         </div>
         <dl className="cave-resources" aria-label="洞府资源">
           {resourceIds.map((id) => (
@@ -355,6 +361,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                       aria-label={name}
                       onClick={() => {
                         setFacility(id);
+                        if (phone) setInspect(true);
                         setNotice('');
                       }}
                     >
@@ -374,6 +381,11 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                 </button>
               </div>
             </div>
+            {phone && <div className="phone-estate">
+              <h2>{CAVE_FACILITIES.find(f=>f.id===facility)?.name} · {player.caveFacilityLevels[facility]} 级</h2>
+              <p>驻守 {player.caveServants[facility]} 人{player.qiV2 && ' · ' + caveEtaText(getCaveV2Forecast(player,facility).eta)}</p>
+            </div>}
+            <PhonePanel title={CAVE_FACILITIES.find(f=>f.id===facility)!.name} trigger="管理设施" open={inspect} onOpenChange={setInspect} className="phone-cave">
             {player.qiV2 ? <CaveEconomyFacility key={facility} player={player} id={facility}
               pending={syncStatus.qiActionPending || syncStatus.busy || (syncStatus.online && !syncStatus.authenticated)}
               onJump={jump} onNotice={setNotice}/> : <FacilityPanel
@@ -384,6 +396,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
               onJump={jump}
               onNotice={setNotice}
             />}
+            </PhonePanel>
           </div>
         ) : (
           <div className="cave-layout cave-workshop-layout">
@@ -396,7 +409,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                 height="700"
               />
             </div>
-            <section className="cave-panel" aria-label="精炼工坊">
+            <PhonePages label="精炼工坊"><section className="cave-panel" aria-label="精炼工坊">
               <nav className="cave-workshop-tabs" aria-label="精炼方式">
                 <button
                   type="button"
@@ -437,7 +450,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                   )}
                 </div>
               )}
-            </section>
+            </section></PhonePages>
           </div>
         )}
         <div className="cave-toasts"><ActionNotice message={syncStatus.qiActionPending ? '' : syncStatus.qiActionNotice} announceInitial={false}/>

@@ -1,3 +1,4 @@
+import { PhonePages } from '../components/phone/PhonePages';
 import { useActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import { CRAFTING_CONFIG, realmMeets, type CombatStatId, type EquipmentSlot } from '@xianxia/shared';
@@ -54,14 +55,14 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
       </nav>
       <span className="ns-game-name">凡人修行路</span>
     </header>
-    <main ref={mainRef} className="ns-main">
+    <main ref={mainRef} className="ns-main"><PhonePages label={{person:'内视',codex:'道藏',artifact:'本命法宝'}[section]}>
       {sync.online && !sync.authenticated ? <p className="ns-waiting" role="status">正在读取云端状态 · {sync.message}</p>
         : section==='person' ? <CharacterOverview player={player} onSlot={selectSlot}
           onStat={(id,anchor)=>setOverlay({kind:'attribute',id,anchor})} onSkills={openSkills} onArtifact={()=>selectSection('artifact')}
           activeStat={overlay?.kind==='attribute' ? overlay.id : undefined}
           activeSlot={overlay?.kind==='gear' ? overlay.slot : undefined} />
           : section==='artifact' && artifactAvailable ? <ArtifactNurturePanel /> : <div className="ns-codex"><DaoCodexPanel /></div>}
-    </main>
+    </PhonePages></main>
     <footer className="ns-footer">{sync.online ? `云端 · ${sync.message}` : 'Esc 返回大厅'}</footer>
     {!(sync.online && !sync.authenticated) && overlay?.kind==='gear' &&
       <EquipmentCompareDrawer key={overlay.slot} player={player} slot={overlay.slot} initialId={overlay.candidateId}

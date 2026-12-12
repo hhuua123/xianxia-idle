@@ -1,3 +1,5 @@
+import { PhonePages, usePhone } from '../components/phone/PhonePages';
+import { PhonePanel } from '../components/phone/PhonePanel';
 import {Tianchuan} from '../components/map/Tianchuan';
 import {SecretRealms} from '../components/secret-realms/SecretRealms';
 import {AutoExpedition} from '../components/map/AutoExpedition';
@@ -6,7 +8,7 @@ import { useActionNotice } from '../components/game/ActionNotice';
 import {TrialSanctuary} from '../components/events/TrialSanctuary';
 import { ExpeditionModal } from '../components/map/ExpeditionModal';
 import { ItemName, RealmLabel } from '../components/game/RealmGrade';
-import { ScrollAtlas } from '../components/map/ScrollAtlas';
+import { ScrollAtlas, atlasDestinations } from '../components/map/ScrollAtlas';
 import { AtlasSeal } from '../components/map/AtlasSeal';
 import { SectItinerary } from '../components/map/SectItinerary';
 import { SweepLootModal, type SweepLoot } from '../components/map/SweepLootModal';
@@ -94,6 +96,8 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   const player = useGameStore((s) => s.player),
     act = useGameStore((s) => s.mapAction),
     setTab = useGameStore((s) => s.setActiveTab);
+  const phone = usePhone();
+  const [itinerary, setItinerary] = useState(false);
   const [journeyLoot, setJourneyLoot] = useState<MapReward>({ spiritStones: 0, items: [] });
   const seenLootVersions = useRef(new Set<number>());
   const addJourneyLoot = (reward: MapReward) => setJourneyLoot(before => {
@@ -249,6 +253,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     setSelected(id);
     setOpenedPath((path) => (path?.id === id ? null : path));
     const destination = getMapNodeConfig(id);
+    if (destination?.kind !== 'secret') setItinerary(false);
     if (destination?.kind === 'city') setView('city');
     else if (destination?.kind === 'trial') setView(id === 'xuanlu' ? 'xuanlu' : id === 'wending' ? 'tower' : 'arena');
     else if (destination?.kind === 'sect') setTab('sect');
@@ -265,7 +270,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
           label={view === 'atlas' ? (returnAlchemy ? '返回丹堂' : '返回大厅') : '返回舆图'}
           onClick={() => (view === 'atlas' ? (returnAlchemy ? returnAlchemy() : setTab('cultivate')) : setView('atlas'))}
         />
-        <h1>凡人修行路 · 山河舆图</h1>
+        <h1>{phone ? '山河舆图' : '凡人修行路 · 山河舆图'}</h1>
         <div className="atlas-stamina" aria-label="远行资源">
           <span>灵石 <strong><GameNumber value={resourceUnits(player.resources.spiritStone)} /></strong></span>
           <span>
@@ -330,10 +335,22 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                   selected={activeId}
                   onSelect={(id) => {
                     setSelected(id);
+                    if (phone) setItinerary(true);
                     setNotice('');
                   }}
                 />
               </div>
+              {phone && <div className="phone-dock atlas-dock">
+                <button type="button" onClick={()=>setItinerary(true)}>{node.name} · 行程</button>
+                <label>选地点<select aria-label="选择地图地点" value="" onChange={e=>{
+                  setSelected(e.target.value);setNotice('');setItinerary(true);
+                }}>
+                  <option disabled value="">选择地点</option>
+                  {atlasDestinations(player).map(entry=><option key={entry.id} value={entry.id}>{entry.name}{entry.id===current?' · 当前所在':''}</option>)}
+                </select></label>
+                <button type="button" onClick={()=>dailyRealmsUnlocked(player) ? setView('dailyRealms') : setNotice('请修炼至筑基后期后再来。')}>四秘境</button>
+              </div>}
+              <PhonePanel title={node.name+' · 行程笺'} className="phone-atlas" open={itinerary} onOpenChange={setItinerary}>
               <ScrollCard className="atlas-itinerary" variant="jade">
                 <p className="atlas-kicker">行程笺</p>
                 <div className="atlas-itinerary-heading">
@@ -389,17 +406,18 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                   </>
                 )}
               </ScrollCard>
+              </PhonePanel>
             </div>
           </>
         )}
-        {view !== 'atlas' && (
+        {view !== 'atlas' && <PhonePages label={view==='city'?'天川主城':'论剑台'}>
           <div className="game-page-title">
             <h2>{view === 'city' ? '天川主城' : '论剑台'}</h2>
 
           </div>
-        )}
         {view === 'arena' && <TrialPanel kind={view} />}
         {view === 'city' && <Tianchuan />}
+        </PhonePages>}
         <ExpeditionModal
           cfg={expeditionId ? getSecretRealmConfig(expeditionId) ?? null : null}
           player={player} onClose={() => setExpeditionId(null)} onAction={run}
@@ -483,6 +501,65 @@ function ItineraryRealm({
       kind: 'realm',
     },
   ];
+  const phone = usePhone();
+  // 通关后玩家常回到这里扫荡，优先让次数与行动出现在同一页。
+  const showActionsFirst = phone && cleared && atDestination;
+  const actions = (
+    <div className="atlas-panel-actions">
+      {locked ? (
+        <SealButton
+          variant="jade"
+          onClick={() => onTravel(previous?.id ?? MAP_START_NODE_ID)}
+        >
+          前往{previous?.name ?? '天川主城'}
+        </SealButton>
+      ) : !atDestination ? (
+        <SealButton variant="jade" onClick={() => onTravel(id)}>
+          前往此处
+        </SealButton>
+      ) : (
+        <>
+          {remaining === 0 && <p className="sect-intro">今日在此的历练次数已用尽。</p>}
+          {step && (
+            <SealButton variant="jade" onClick={onExpedition}>
+              {progress.exploration > 0 ? '继续山中历练' : '进入山中历练'}
+            </SealButton>
+          )}
+          {cleared && (
+            <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每次消耗1枚 · {phone ? `今日余${sweepRemaining}次` : `每日每图${PROGRESSION.mapSweepDailyLimit}次`}</p>
+            <label className="atlas-cost"><input type="checkbox" checked={autoSellEquipment} disabled={pending} onChange={event => setAutoSellEquipment(event.target.checked)} /> 自动出售本次扫荡装备</label>
+            {autoSellEquipment && <p className="atlas-cost">按商店售价出售，灵石计入扫荡奖励。</p>}
+            <div className="map-action-row">
+              {MAP_CONFIG.sweepPresets.map((n) => (
+                <SealButton
+                  key={n}
+                  variant="ink"
+                  disabled={pending || availableRuns < n}
+                  onClick={() => onAction({ type: 'sweep', realmId: id, times: n, autoSellEquipment })}
+                >
+                  扫荡 ×{n}
+                </SealButton>
+              ))}
+              <SealButton
+                variant="jade"
+                disabled={pending || availableRuns < 1}
+                onClick={() =>
+                  onAction({ type: 'sweep', realmId: id, times: availableRuns, autoSellEquipment })
+                }
+              >
+                扫荡 · 全部
+              </SealButton>
+            </div><AutoExpedition key={id} realmId={id}/></>
+          )}
+        </>
+      )}
+      {!locked && (
+        <p className="atlas-cost">
+          {cleared?'自动历练':'开荒'}每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax}
+        </p>
+      )}
+    </div>
+  );
   return (
     <>
       <div className="atlas-tags">
@@ -491,7 +568,8 @@ function ItineraryRealm({
           {locked ? '尚未解锁' : atDestination ? '当前所在' : '已解锁'}
         </SealBadge>
       </div>
-      <p className="mud-flavor">{cfg.text}</p>
+      {showActionsFirst && actions}
+      {!phone && <p className="mud-flavor">{cfg.text}</p>}
       <div className="atlas-progress">
         {cleared ? (
           <JadeProgressBar
@@ -519,6 +597,7 @@ function ItineraryRealm({
           {drops.map((itemId, index) => <span key={itemId}>{index === 0 ? ' · ' : '、'}<ItemName itemId={itemId} /></span>)}
         </p>
       </div>
+      {phone && !showActionsFirst && actions}
       <div className="map-chests">
         {MAP_CONFIG.milestones.map((m) => {
           const claimed = progress.claimedMilestones.includes(m);
@@ -568,60 +647,10 @@ function ItineraryRealm({
           ))}
         </ul>
       )}
-      <div className="atlas-panel-actions">
-        {locked ? (
-          <SealButton
-            variant="jade"
-            onClick={() => onTravel(previous?.id ?? MAP_START_NODE_ID)}
-          >
-            前往{previous?.name ?? '天川主城'}
-          </SealButton>
-        ) : !atDestination ? (
-          <SealButton variant="jade" onClick={() => onTravel(id)}>
-            前往此处
-          </SealButton>
-        ) : (
-          <>
-            {remaining === 0 && <p className="sect-intro">今日在此的历练次数已用尽。</p>}
-            {step && (
-              <SealButton variant="jade" onClick={onExpedition}>
-                {progress.exploration > 0 ? '继续山中历练' : '进入山中历练'}
-              </SealButton>
-            )}
-            {cleared && (
-              <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每次消耗1枚 · 每日每图30次</p>
-              <label className="atlas-cost"><input type="checkbox" checked={autoSellEquipment} disabled={pending} onChange={event => setAutoSellEquipment(event.target.checked)} /> 自动出售本次扫荡装备</label>
-              {autoSellEquipment && <p className="atlas-cost">按商店售价出售，灵石计入扫荡奖励。</p>}
-              <div className="map-action-row">
-                {MAP_CONFIG.sweepPresets.map((n) => (
-                  <SealButton
-                    key={n}
-                    variant="ink"
-                    disabled={pending || availableRuns < n}
-                    onClick={() => onAction({ type: 'sweep', realmId: id, times: n, autoSellEquipment })}
-                  >
-                    扫荡 ×{n}
-                  </SealButton>
-                ))}
-                <SealButton
-                  variant="jade"
-                  disabled={pending || availableRuns < 1}
-                  onClick={() =>
-                    onAction({ type: 'sweep', realmId: id, times: availableRuns, autoSellEquipment })
-                  }
-                >
-                  扫荡 · 全部
-                </SealButton>
-              </div><AutoExpedition key={id} realmId={id}/></>
-            )}
-          </>
-        )}
-        {!locked && (
-          <p className="atlas-cost">
-            {cleared?'自动历练':'开荒'}每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax}
-          </p>
-        )}
-      </div>
+      {phone ? <details className="atlas-story">
+        <summary>当地风物</summary>
+        <p className="mud-flavor">{cfg.text}</p>
+      </details> : actions}
     </>
   );
 }

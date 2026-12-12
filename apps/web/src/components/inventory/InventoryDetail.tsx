@@ -1,3 +1,4 @@
+import { PhonePanel } from '../phone/PhonePanel';
 import {PetBloodCombine} from '../../pages/PetV3Page';
 import {PET_SPECIES} from '@xianxia/shared';
 import { GongfaArtwork } from '../gongfa/GongfaArtwork';
@@ -58,11 +59,11 @@ function GearComparison({ comparison }: { comparison: NonNullable<ReturnType<typ
                 const change = Math.abs(delta) < 1e-8 ? 0 : delta;
                 return (
                   <tr key={id}>
-                    <th scope="row">{name}</th>
+                    <th scope="row">{id === 'crit' ? '暴击几率' : name}</th>
                     <td><AttributeNumber value={before[id]} suffix={percent ? '%' : ''} /></td>
                     <td><AttributeNumber value={after[id]} suffix={percent ? '%' : ''} /></td>
                     <td data-change={Math.sign(change)}>
-                      {change === 0 ? '不变' : <AttributeNumber value={change} signed suffix={percent ? ' 个百分点' : ''} />}
+                      {change === 0 ? '不变' : <AttributeNumber value={change} signed suffix={percent ? '%' : ''} />}
                     </td>
                   </tr>
                 );
@@ -171,7 +172,11 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
       {petMaterial&&<button type="button" className="pet-btn" onClick={()=>{useGameStore.getState().setActiveTab('beasts');onClose();}}>前往灵兽苑培养</button>}
       {compare && <>
         <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} rolls={entry.forgedRolls} />
-        <GearComparison key={entry.instanceId} comparison={compare} />
+        <PhonePanel title="同部位比较" className="phone-comparison" trigger={<>
+          同部位比较{compare.after && <> · 战力 <AttributeNumber value={compare.after.power - compare.before.power} signed /></>} ›
+        </>}>
+          <GearComparison key={entry.instanceId} comparison={compare} />
+        </PhonePanel>
       </>}
       <footer className="inventory-detail-actions">
         {(compare || manual || usablePill) && (

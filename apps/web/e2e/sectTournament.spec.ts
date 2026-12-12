@@ -16,7 +16,8 @@ const shot = async (page: Page, name: string) => {
 };
 
 function ready(): PlayerState {
-  const player = createInitialPlayerState();
+  const player = shared.testSpiritRoots(createInitialPlayerState(),7,19).nextState;
+  player.mapProgress.lessons = [...shared.GUIDE_MODULES];
   player.realm.realmId = 'qi';
   player.lifespan.base = getRealmConfig('qi').baseLifespan;
   player.spiritRoots.fateRemark = '金骨天成';
@@ -102,9 +103,17 @@ test('大比舞台在 375 竖屏：轮次页签、全图与颁奖不横向溢出
   await stage.getByRole('button', { name: '跳过' }).click();
   const tabs = stage.getByRole('navigation', { name: '轮次' });
   await expect(tabs.getByRole('button', { name: '64 强' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(stage.getByRole('button',{name:'登台',exact:true})).toBeInViewport({ratio:1});
   await expect(stage.locator('.ts-roundlist .tb-match')).toHaveCount(32);
   await expect(stage.locator('.ts-roundlist .tb-match').first().locator('.is-player')).toHaveCount(1);
   await noOverflow(page);
+  const rounds = stage.getByRole('navigation', { name: '64 强翻页' });
+  await expect(rounds).toBeVisible();
+  await expect.poll(() => stage.locator('.ts-main .phone-sheet').evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await rounds.getByRole('button', { name: /下一页/ }).click();
+  await expect(rounds).toContainText('2 /');
+  await expect.poll(() => stage.locator('.ts-main .phone-sheet').evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await rounds.getByRole('button', { name: /上一页/ }).click();
   await shot(page, 'stage-375');
 
   await tabs.getByRole('button', { name: '全图' }).click();

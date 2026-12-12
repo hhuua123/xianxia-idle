@@ -1,0 +1,804 @@
+/* 手机专用的宣纸卷页。入口、状态和底栏固定，内容区按可用高度排版。 */
+@media (max-width: 760px) {
+  :root {
+    --phone-rule: color-mix(in srgb, var(--accent-gold) 36%, var(--border-subtle));
+    --phone-wash: color-mix(in srgb, var(--accent-jade) 8%, var(--bg-card));
+    --phone-paper: color-mix(in srgb, var(--bg-card) 89%, transparent);
+    --phone-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .lobby-shell .lobby-subview {
+    /* 外层已让出安全区，内层按钮只留常规间距。 */
+    --phone-bottom: 8px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    inset-inline: 0;
+    top: env(safe-area-inset-top);
+    height: auto;
+    bottom: env(safe-area-inset-bottom);
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+  }
+  .lobby-subview button.game-back {
+    padding: 4px 7px;
+    min-height: 40px;
+    gap: 3px;
+    flex-shrink: 0;
+    font-size: 13px;
+    border: 0;
+    color: var(--accent-jade);
+    background: transparent;
+    box-shadow: none;
+  }
+  .lobby-subview button.game-back svg { width: 18px; }
+  .phone-dock {
+    display: flex;
+    flex: none;
+    gap: 5px;
+    align-items: stretch;
+    padding: 8px 9px var(--phone-bottom);
+    background: linear-gradient(180deg, var(--bg-card), var(--bg-canvas));
+    border-top: 1px solid var(--phone-rule);
+  }
+  button.phone-action, .phone-dock > button, .phone-turns > button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 42px;
+    padding: 4px;
+    font: 600 14px/1.35 var(--font-scroll);
+    color: var(--accent-jade);
+    border: 1px solid var(--phone-rule);
+    background: var(--phone-wash);
+    box-shadow: inset 0 0 0 2px var(--bg-card);
+    border-radius: 6px 2px;
+    cursor: pointer;
+  }
+  .phone-dock > button:first-child, .phone-action.primary {
+    background: var(--button-jade);
+    box-shadow: inset 0 0 0 2px var(--button-jade), inset 0 0 0 3px #e6cd8d73;
+    color: #fff9eb;
+  }
+  .phone-dock > button:active, .phone-turns > button:active { background: var(--accent-jade); color: var(--bg-card); }
+  .phone-pages {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0;
+    width: 100%;
+    height: 100%;
+  }
+  .phone-sheet {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+  }
+  [data-phone-away], .phone-pages:not([data-paged]) > .phone-turns { display: none !important; }
+  .phone-turns {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px 3px;
+    border-top: 1px solid var(--border-subtle);
+    min-height: 46px;
+    font: 14px/1.4 var(--font-scroll);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-turns > button { min-height: 38px; max-width: 109px; }
+  .phone-turns > button:disabled { opacity: .48; }
+  .phone-turns label { display: grid; position: relative; min-width: 64px; min-height: 36px; place-items: center; }
+  .phone-turns label:has(select) span::after { content: " ▾"; color: var(--accent-jade); }
+  .phone-turns label:focus-within { outline: 2px solid var(--accent-jade); }
+  .phone-turns select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  dialog.scroll-modal[data-phone-dialog], dialog.ns-dialog:has(> .phone-pages) {
+    width: min(92vw, 480px);
+    min-width: 0;
+    height: fit-content;
+    max-height: min(84dvh, calc(100dvh - 2 * var(--phone-bottom) - 36px));
+    padding: 0;
+    inset: 0;
+    margin: auto;
+    overflow: visible;
+  }
+  dialog.scroll-modal[data-phone-dialog] > .scroll-modal-page {
+    position: relative;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    margin: 0 3px;
+    padding: 4px 11px 10px;
+    gap: 0;
+    overflow: visible;
+    border-color: var(--phone-rule);
+  }
+  dialog[data-phone-dialog] > .scroll-rod { height: 6px; margin-inline: 3px; }
+  dialog[data-phone-dialog] > .scroll-rod::before,
+  dialog[data-phone-dialog] > .scroll-rod::after { top: -1px; bottom: -1px; }
+  dialog[data-phone-dialog] .scroll-modal-page > .scroll-modal-title {
+    margin: 0 0 8px;
+    padding: 0 32px;
+    min-height: 42px;
+    align-content: center;
+    line-height: 1.35;
+    font-size: 18px;
+    letter-spacing: .06em;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  dialog[data-phone-dialog] .scroll-modal-title::after { display: none; }
+  dialog[data-phone-dialog] .scroll-modal-page > .scroll-modal-close {
+    top: 2px;
+    right: 1px;
+    z-index: 3;
+    color: var(--accent-jade);
+    background: none;
+  }
+  dialog[data-phone-dialog] .scroll-modal-page > .phone-pages, dialog.ns-dialog > .phone-pages {
+    flex: 0 1 auto;
+    height: auto;
+    max-height: calc(82dvh - 96px);
+  }
+  dialog[data-phone-dialog] .phone-sheet { overflow-wrap: anywhere; }
+  dialog[data-phone-dialog] .phone-sheet > :first-child { margin-block-start: 0; }
+  dialog[data-phone-dialog] .phone-sheet > :last-child { margin-block-end: 0; }
+}
+
+@media (max-width: 760px) {
+  .lobby-v2 .lv2-log-drawer { display: flex; flex-direction: column; max-height: min(58dvh,460px); }
+  .lobby-v2 .lv2-log-drawer[hidden] { display: none; }
+  .lv2-log-drawer .phone-pages { height: auto; flex: auto; max-height: 46dvh; }
+  .lv2-log-drawer .phone-sheet ol { overflow: visible; max-height: none; }
+  .lobby-v2 .lv2-stage .lv2-landmark.is-map { left: 86%; }
+  /* 点击区域固定，精灵本身保留呼吸动作。 */
+  .sys-sprite-orbit .sys-sprite {
+    animation: none;
+    left: 80%;
+    top: 35%;
+    width: 66px;
+    margin: -33px 0 0 -33px;
+  }
+  .lobby-shell > .lobby-system { display: none; }
+  .lobby-subview > .lobby-subview-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    padding: 3px 9px;
+  }
+  .lobby-subview-header button { justify-self: start; }
+  .lobby-subview-header > span { display: none; }
+  .lobby-subview-content:has(.friends-destinations) { display: grid; place-content: center; }
+  .lobby-subview-content:has(.friends-destinations) h2 { display: none; }
+  .lobby-subview .friends-destinations { text-align: center; line-height: 2; }
+  .friends-destinations img { margin: 0 auto 12px; width: min(54vw, 28dvh); }
+  /* 角色装备围绕立绘，属性与常用入口固定在下方。 */
+  .neishi-shell .ns-header {
+    display: flex;
+    min-height: 50px;
+    gap: 3px;
+    margin-inline: 6px;
+  }
+  .neishi-shell .ns-title, .neishi-shell .ns-footer:empty { display: none; }
+  .ns-header .ns-tabs { flex: 1; width: auto; gap: 1px; }
+  .ns-header .ns-tabs button { min-width: 0; padding: 4px 5px; font-size: 14px; }
+  .neishi-shell .ns-footer { min-height: 0; padding-block: 2px; line-height: 18px; }
+  .neishi-shell .ns-main { padding: 6px 11px; }
+  .neishi-shell .ns-overview {
+    display: grid;
+    min-height: 100%;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas: 'stage stage' 'stats stats' 'loadout artifact';
+    align-items: stretch;
+    gap: 5px;
+  }
+  .neishi-shell .ns-overview > .phone-action { grid-area: loadout; }
+  .ns-overview .ns-artifact-summary { display: flex; margin: 0; padding: 0; border: 0; min-height: 0; }
+  .ns-overview .ns-artifact-summary > :is(div,img) { display: none; }
+  .ns-overview .ns-artifact-summary > button {
+    width: 100%; min-height: 42px; margin: 0; background: var(--button-jade); color: white;
+    font: 600 14px var(--font-scroll); border-radius: 6px 2px;
+  }
+  .neishi-shell .ns-stage { margin: 0; grid-template-rows: auto 1fr; align-items: center; }
+  .neishi-shell .ns-stage { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+  .ns-stage :is(.ns-identity, .ns-lifespan, .ns-character, .ns-slot) { position: relative; inset: auto; width: auto; }
+  .ns-stage .ns-character, .ns-stage .ns-slots { grid-row: 2; grid-column: 1/-1; }
+  .ns-stage .ns-character { justify-self: center; }
+  .ns-stage .ns-slots { display: grid; grid-template-columns: repeat(2,31%); justify-content: space-between; grid-auto-flow: column; }
+  .ns-stage .ns-slot::after { display: none; }
+  .ns-stage .ns-identity, .ns-stage .ns-lifespan { padding: 0; margin: 0; text-align: center; }
+  .ns-stage .ns-identity h2, .ns-stage .ns-lifespan strong { font-size: 19px; line-height: 1.2; }
+  .ns-stage .ns-lifespan small, .ns-stage .ns-lifespan > span, .ns-stage .ns-identity p {
+    font-size: 12px; margin: 2px 0; padding: 0; line-height: 1.4;
+  }
+  .ns-stage .ns-identity .ns-realm { font-size: 15px; }
+  .ns-stage .ns-life-track { margin-top: 4px; }
+  .ns-stage .ns-character { width: 47%; height: 100%; min-height: 0; max-height: 39dvh; }
+  .ns-stage .ns-character img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .ns-stage .ns-slots { height: 100%; grid-template-rows: repeat(3,1fr); gap: 2px; }
+  .ns-stage .ns-slots .ns-slot { gap: 0; padding: 0; min-height: 59px; }
+  .ns-stage .ns-slots .ns-slot-icon { width: clamp(33px, 5.9dvh, 54px); height: auto; aspect-ratio: 1; }
+  .ns-stage .ns-slot-copy { line-height: 1.25; }
+  .ns-stage .ns-slot-copy strong { font-size: 12px; }
+  .ns-overview .ns-stage .ns-slot-copy > small:first-child { font-size: 12px; }
+  .neishi-shell .ns-overview .ns-stats { margin: 0; }
+  .ns-overview .ns-stats > header { display: flex; align-items: center; justify-content: space-between; min-height: 0; }
+  .ns-overview .ns-stats h2 { font-size: 16px; }
+  .ns-overview .ns-stats .ns-stamina { margin: 0; font-size: 12px; }
+  .ns-overview .ns-stats :is(.ns-core, .ns-secondary) { margin-block: 2px; gap: 2px; }
+  .ns-overview .ns-stats button[data-ns-stat] { min-height: 39px; padding: 1px; font-size: 14px; line-height: 1.25; }
+  .ns-overview .ns-details { min-height: 35px; margin: 0; }
+  .neishi-shell .ns-nurture:not(.ns-embedded) { display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 100%; }
+  .neishi-shell .ns-nurture .ns-vessel { padding: 0; }
+  .neishi-shell .ns-vessel h2 { font-size: 22px; }
+  .neishi-shell .ns-nurture:not(.ns-embedded) .ns-vessel-art { height: 27dvh; margin: 4px auto; }
+  .neishi-shell .ns-nurture .ns-vessel-bonuses { margin-block: 7px; }
+  .neishi-shell .ns-nurture .phone-action { flex: none; }
+  .phone-neishi .ns-materials { display: block; padding: 0; height: auto; border: 0; }
+  .phone-neishi .ns-loadout h3:first-child:empty { display: none; }
+  .phone-neishi :is(.ns-material-stock,.ns-iron,.ns-nurture-preview,.ns-nurture-actions) {
+    min-height: 0; padding: 6px 0; height: auto; margin: 0;
+  }
+  dialog.phone-neishi .ns-material-list, dialog.ns-dialog :is(.ns-source-list,.ns-candidate-scroll,.ns-compare-scroll,.ns-feed-confirm-body) {
+    overflow: visible; min-height: 0; max-height: none; height: auto;
+  }
+  dialog.ns-dialog:has(> .phone-pages) { padding: 8px 12px; transform: none; }
+  dialog.ns-dialog .ns-dialog-head { min-height: 42px; margin: 0; padding: 0 0 4px; }
+  dialog.ns-dialog .ns-dialog-head h2 { font-size: 18px; }
+  dialog.ns-dialog .ns-compare-grid, dialog.ns-dialog .ns-compare-result { height: auto; min-height: 0; display: block; }
+  dialog.ns-dialog .ns-candidates { overflow: visible; max-height: none; height: auto; }
+  dialog.ns-dialog .ns-candidate-scroll { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; }
+  dialog.ns-dialog .ns-candidate-scroll > button { min-width: 0; padding: 4px 2px; gap: 3px; grid-template-columns: 28px minmax(0,1fr); }
+  dialog.ns-dialog .ns-candidate-scroll > p { grid-column: 1/-1; }
+  dialog.ns-dialog .ns-candidate-scroll .ns-item-name { font-size: 12px; white-space: normal; }
+  dialog.ns-dialog .ns-candidate-scroll .ns-candidate-art { width: 27px; height: 27px; }
+  dialog.ns-dialog .ns-compare-result .ns-current-next { gap: 5px; }
+  dialog.ns-dialog.ns-sources { inset: 0 !important; }
+  dialog.ns-dialog .ns-stat-picker > div { width: 100%; }
+  .phone-neishi .ns-materials > header { display: none; }
+  .phone-neishi .ns-materials .ns-material-stock { display: block; }
+  .phone-neishi .ns-material-stock > div:first-child { display: none; }
+  .phone-neishi .ns-material-stock > .phone-pages { height: auto; max-height: calc(82dvh - 217px); }
+  .phone-neishi .ns-feed-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ns-feed-tabs button { min-height: 42px; border: 1px solid var(--phone-rule); }
+  .ns-feed-tabs button[aria-pressed=true] { background: var(--button-jade); color: white; }
+  .phone-neishi .ns-materials .ns-iron-buttons { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 3px; }
+  .phone-neishi .ns-iron-buttons > div { min-width: 0; flex: 1; }
+  .phone-neishi .ns-iron-buttons > div input { min-width: 0; }
+  .phone-neishi .ns-iron-buttons > button { padding-inline: 1px; min-width: 42px; flex: 0 0 42px; }
+  .phone-sheet :is(.pv-sources, .journey-loot-items, .atlas-dossier-body, .alch-shop-detail, .sect-conversation-body .alchemy-shop-list, .sect-conversation-body .sect-workshop-merchant, .sect-conversation-body .progression-shop) {
+    max-height: none;
+    height: auto;
+    overflow: visible;
+  }
+  dialog.ns-dialog .ns-stat-picker { display: flex; flex-direction: column; gap: 2px; }
+  dialog.ns-dialog .ns-stat-picker button { padding: 2px; min-width: 0; }
+  /* 灵根亲和与升阶资料不能争用同一行。 */
+  .lg-shell .re-main { padding-block: 3px; }
+  .re-main .re-layout { height: auto; min-height: 100%; align-content: space-evenly; gap: 6px; }
+  .re-main .re-roots { gap: 5px; }
+  .re-main .re-growth { grid-template-columns: 1fr auto; gap: 1px 4px; }
+  .re-main .re-growth-head h3 { font-size: 16px; line-height: 1.4; }
+  .re-main .re-growth-head h3 .re-tag { display: block; width: fit-content; margin: 0; }
+  .re-main .re-stage-line { padding: 0; gap: 3px; }
+  .re-main .re-stage-line strong { font-size: 14px; white-space: normal; }
+  .re-main .re-growth-foot { padding-top: 3px; }
+  .re-main .re-material-count { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .re-main .re-material-count b { display: inline-block; font-size: 12px; }
+  .re-main .re-card { padding: 5px 8px; }
+  .lg-shell .re-footer:has(.re-status:empty) { display: none; }
+  /* 纳戒批售和清单选择跨页保留。 */
+  .inventory-rows .inventory-list-scroll, .inventory-dialog :is(.inventory-review-list, .inventory-detail, .inventory-detail-scroll) {
+    height: auto; max-height: none; overflow: visible;
+  }
+  .inventory-ledger .inventory-refinements nav { display: flex; flex-wrap: wrap; gap: 1px; }
+  .inventory-refinements nav > button { padding-inline: 3px; }
+  .inventory-dialog .inventory-detail { padding: 0; gap: 4px; font-size: 14px; }
+  .inventory-dialog .inventory-detail p { margin: 0; }
+  .inventory-dialog .inventory-artwork { height: clamp(64px, 13dvh, 120px); }
+  .inventory-dialog .inventory-artwork[data-small-art=true] :is(.grade-frame,img) { width: auto; height: 100%; }
+  .inventory-dialog .inventory-detail-actions > button { flex: 1 1 auto; padding: 6px; min-height: 44px; font-size: 14px; }
+  .phone-comparison .inventory-comparison { border: 0; padding-top: 0; font-size: 13px; }
+  .phone-comparison .inventory-comparison h3 { display: none; }
+  .phone-comparison .inventory-comparison :is(td,th) { padding: 2px 1px; }
+  /* 异闻录的页容量以图录窗口计算，页脚保持在同一位置。 */
+  .bestiary-shell .bestiary-page {
+    height: 100%; min-height: 0; padding: 4px 9px 6px;
+    display: flex; flex-direction: column;
+  }
+  .bestiary-page .bestiary-header { min-height: 48px; padding: 2px 0; gap: 6px; }
+  .bestiary-page .bestiary-title p { display: none; }
+  .bestiary-page .bestiary-progress { display: flex; flex-direction: row; align-items: center; gap: 6px; }
+  .bestiary-page .bestiary-progress > span { white-space: nowrap; }
+  .bestiary-page .bestiary-toolbar { margin: 5px 0; }
+  .bestiary-page .bestiary-filters { margin: 0; gap: 0; }
+  .bestiary-page .bestiary-filter-group > button { min-height: 37px; height: 37px; }
+  .bestiary-page .bestiary-workspace, .bestiary-page .bestiary-collection {
+    min-height: 0; flex: 1; display: flex; flex-direction: column; align-items: stretch; margin-top: 3px;
+  }
+  .bestiary-page .bestiary-window { min-height: 0; flex: 1; }
+  .bestiary-page .bestiary-grid { grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: 116px; gap: 6px; }
+  .bestiary-page .bestiary-grid .bestiary-card { min-height: 0; height: 116px; padding: 4px; align-items: center; gap: 0; }
+  .bestiary-page .bestiary-card :is(img,.bestiary-seal) { width: 60px; height: 60px; margin: 0; }
+  .bestiary-page .bestiary-card h3 { font-size: 14px; margin: 1px 0; }
+  .bestiary-page .bestiary-card p { margin: 0; font-size: 12px; }
+  .bestiary-page .bestiary-pagination { margin: 4px 0; }
+}
+
+@media (max-width: 760px) {
+  /* 功法与演武场 */
+  .gongfa-shell .gongfa-header { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 6px; justify-content: space-between; }
+  .gongfa-header nav { flex: 1; }
+  .gongfa-header nav button { min-width: 0; white-space: nowrap; padding-inline: 4px; font-size: 13px; }
+  .gongfa-shell .gongfa-header .gongfa-qi { order: 3; text-align: center; max-width: 25%; }
+  .gongfa-shell .gongfa-content { padding: 6px 9px; }
+  .gongfa-content .gongfa-layout, .gongfa-layout .gongfa-config, .gongfa-content .arena-layout {
+    display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 6px;
+  }
+  .gongfa-layout .gongfa-config { flex: 1; }
+  .gongfa-layout > .phone-action, .arena-layout .phone-action { flex: none; }
+  .gongfa-config .gongfa-stage-origin { height: clamp(112px,20dvh,176px); min-height: 0; flex: none; }
+  .gongfa-config .gongfa-equipped-overview { padding-block: 3px; gap: 4px; }
+  .gongfa-config .gongfa-equipped-overview > div { padding-block: 0; }
+  .gongfa-config .gongfa-library-heading { margin: 0; }
+  .gongfa-config .gongfa-library-heading h2 { font-size: 18px; }
+  .gongfa-config .gongfa-learned-list { overflow: visible; grid-template-columns: 1fr; gap: 4px; }
+  .gongfa-config .gongfa-learned-list li { min-height: 0; padding: 3px 8px; }
+  .gongfa-config .gongfa-book-select { min-height: 50px; }
+  .gongfa-config .gongfa-book-select strong { font-size: 16px; }
+  .gongfa-config .gongfa-learned-list .gongfa-book-select img { width: 39px; height: 49px; }
+  .gongfa-config .gongfa-formation { padding-block: 6px; }
+  .gongfa-config .gongfa-form-orb { width: min(17vw, 78px); }
+  .gongfa-config .gongfa-formation-slots { margin-block: 6px; }
+  .arena-layout .arena-field { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .arena-layout > .phone-action, .arena-layout .arena-field { width: 100%; }
+  .arena-field .arena-stage { height: auto; min-height: 0; flex: 0 1 auto; }
+  .arena-field .xl-wrap, .arena-field .xl-stage { flex: 1; min-height: 0; height: auto; }
+  .arena-field:has(.xl-wrap) .arena-controls { padding: 0; border: 0; }
+  .arena-field:has(.xl-wrap) .arena-controls > :not(.arena-buttons) { display: none; }
+  .arena-field .arena-buttons { margin: 0; gap: 5px; }
+  .arena-field .arena-buttons .seal-button { padding: 4px 7px; min-height: 42px; font-size: 13px; }
+  .xl-log-panel .phone-action { width: 100%; }
+  .phone-battle-log .battle-logs, .phone-drops .battle-drops ul { max-height: none; overflow: visible; display: block; }
+  .phone-drops .battle-drops h4 { display: none; }
+  .phone-drops .battle-drops li { white-space: normal; min-height: 34px; }
+  .phone-drops .battle-drops li b { margin-left: auto; }
+  .phone-drops .battle-drops li img { display: block; width: 26px; height: 26px; }
+  .arena-field .arena-controls { padding: 6px; }
+  .phone-panel .arena-history { max-height: none; overflow: visible; }
+  .phone-panel :is(.arena-diagnosis,.arena-targets,.gongfa-summary) { padding: 5px; border: 0; }
+  .phone-panel :is(.arena-diagnosis,.arena-targets,.gongfa-summary) > h2 { display: none; }
+  .gongfa-content .gongfa-layout, .gongfa-layout .gongfa-config, .arena-layout .arena-field { align-items: stretch; }
+  .gongfa-layout .gongfa-track-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .arena-layout .arena-field { justify-content: space-evenly; }
+  /* 资源名和数值保持各自完整，超过单格宽度时按两行排。 */
+  .cave-header .cave-resource { column-gap: 4px; padding-inline: 4px; font-size: 12px; }
+  .cave-header .cave-resource dt { white-space: nowrap; }
+  .cave-main .cave-layout { display: grid; height: 100%; grid-template-rows: minmax(0,1fr) auto; grid-template-columns: 1fr auto; align-items: center; gap: 0; }
+  .cave-main .cave-stage { grid-column: 1/-1; height: 100%; min-height: 0; }
+  .cave-main .cave-estate-art { width: 100%; height: 100%; aspect-ratio: auto; }
+  .cave-main .cave-estate-art > img { height: 100%; width: 100%; object-fit: fill; }
+  .cave-main .cave-landmark { padding-inline: 4px; }
+  .cave-main .cave-landmark-workshop { font-size: 13px; }
+  .phone-estate { padding: 11px 16px; }
+  .phone-estate h2 { font: 600 19px/1.4 var(--font-scroll); }
+  .phone-estate p { font-size: 13px; color: var(--text-secondary); }
+  .cave-layout > .phone-action { padding: 4px 14px; margin-right: 12px; }
+  .phone-cave .cave-panel { height: auto; padding: 0; gap: 6px; min-height: 0; overflow: visible; border: 0; }
+  .phone-cave .cave-economy-upgrade { padding: 7px; }
+  .cave-main .cave-workshop-layout { display: flex; flex-direction: column; }
+  .cave-main .cave-workshop-layout .cave-stage { height: 27%; flex: none; width: 100%; }
+  .cave-workshop-layout .cave-panel { padding: 6px 10px; height: auto; overflow: visible; }
+  .atlas-shell .atlas-header { padding: 2px 10px 6px; gap: 2px; }
+  .atlas-shell .atlas-stamina {
+    grid-column: 1/-1; justify-self: stretch; justify-content: space-between;
+    flex-wrap: wrap; gap: 2px 6px; font-size: 12px;
+  }
+  .atlas-shell .atlas-stamina strong { white-space: nowrap; }
+  .atlas-shell .atlas-content.is-atlas {
+    display: flex; flex-direction: column; padding: 5px 7px 0;
+    gap: 6px; min-height: 0;
+  }
+  .atlas-content .atlas-masthead { margin: 0; align-items: center; padding-bottom: 6px; }
+  .atlas-masthead .atlas-title-stamp,.atlas-masthead .atlas-title p { display: none; }
+  .atlas-masthead .atlas-title h2 { font-size: 17px; }
+  .atlas-content.is-atlas .atlas-layout { display: flex; flex-direction: column; height: auto; flex: 1; min-height: 0; gap: 5px; }
+  .atlas-layout .atlas-stage { flex: 1; min-height: 0; }
+  .atlas-stage .atlas-scroll { height: 100%; grid-template-rows: minmax(0,1fr) auto; }
+  .atlas-dock { align-items: center; padding-inline: 0; background: transparent; }
+  .atlas-dock button:first-child { flex: 1.8; }
+  .atlas-dock label { position: relative; text-align: center; color: var(--accent-jade); font: 600 14px var(--font-scroll); padding: 12px 8px; }
+  .atlas-dock label::after { content: ' ▾'; }
+  .atlas-dock select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .phone-atlas .atlas-itinerary { height: auto; margin: 0; padding: 0; border: 0; box-shadow: none; overflow: visible; }
+  .phone-atlas .atlas-itinerary > :is(.scroll-corner,.atlas-kicker,.atlas-itinerary-heading) { display: none; }
+  .phone-atlas .atlas-itinerary > * { margin-block: 5px; }
+  .phone-atlas .atlas-itinerary .mud-flavor { font-size: 13px; padding: 2px 4px; line-height: 1.5; }
+  .phone-atlas .atlas-itinerary .atlas-progress { display: grid; gap: 4px; padding: 0; font-size: 13px; }
+  .phone-atlas .atlas-itinerary :is(.atlas-progress p,.atlas-cost,.atlas-next p) { margin: 0; font-size: 12px; line-height: 1.5; }
+  .phone-atlas .atlas-next { padding: 3px; display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 13px; }
+  .phone-atlas .atlas-panel-actions { padding-top: 3px; gap: 4px; }
+  .phone-atlas .atlas-itinerary .map-chests { gap: 4px; }
+  .phone-atlas .atlas-story summary { font-size: 13px; line-height: 36px; text-align: center; color: var(--accent-jade); }
+  .phone-atlas .map-action-row {
+    grid-template-columns: 1fr 1fr 1fr 1.25fr;
+    gap: 3px; margin: 0;
+  }
+  .phone-atlas .map-action-row .seal-button { font-size: 12px; padding-inline: 1px; letter-spacing: 0; }
+  .phone-atlas label.atlas-cost { display: flex; align-items: center; justify-content: center; min-height: 32px; gap: 6px; }
+  .phone-atlas .auto-expedition .seal-button { width: 100%; }
+  .phone-atlas .auto-expedition p { margin: 4px 0; font-size: 12px; line-height: 1.4; }
+  .phone-atlas .atlas-progress:has(> .jade-progress) .sect-intro:not(.atlas-loot) { display: none; }
+}
+
+@media (max-width: 760px) {
+  .phone-atlas .expedition-track { margin-right: 5px; width: auto; }
+  .phone-atlas .atlas-itinerary::after, .phone-atlas .atlas-itinerary::before { display: none; }
+  .phone-atlas .atlas-progress { grid-template-columns: minmax(0,1fr); }
+  .phone-atlas .atlas-loot { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 4px; }
+  /* 宗门、商盟共用场景下的事务区，人物与所在地点在切换事务时保持不动。 */
+  .sect-shell .sect-manor, .sect-shell .sect-manor-roster { padding: 5px 7px; }
+  .sect-shell .sect-manor {
+    --sect-banner-height: clamp(76px, 13dvh, 130px);
+    --sect-duty-height: 39px;
+    --sect-buildings-height: auto;
+    --sect-content-size: minmax(0,1fr);
+    grid-template-columns: minmax(0,1fr);
+    gap: 5px;
+  }
+  .sect-manor .sect-duty-strip {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 12px;
+    overflow: visible;
+  }
+  .sect-manor .sect-duty-strip > span:first-child { white-space: normal; flex: 1; }
+  .sect-manor:has(.sect-duty-timer) { --sect-duty-height: auto; }
+  .sect-manor .sect-duty-strip:has(.sect-duty-timer) { flex-wrap: wrap; justify-content: space-around; padding-block: 3px; }
+  .sect-duty-strip .sect-duty-timer { margin: 0; }
+  .sect-duty-strip .sect-duty-timer ~ button { flex: 1; min-height: 35px; }
+  .sect-manor .sect-manor-banner { padding: 4px 8px; gap: 3px; }
+  .sect-manor .sect-manor-identity img { width: 32px; height: 32px; }
+  .sect-manor .sect-manor-identity h2 { font-size: 20px; }
+  .sect-manor .sect-manor-identity p { display: none; }
+  .sect-manor .sect-manor-rank { padding: 4px 7px; gap: 5px; }
+  .sect-manor .sect-manor-rank > div { display: flex; align-items: baseline; gap: 4px; }
+  .sect-manor .sect-manor-rank dd { font-size: 14px; }
+  .sect-manor .sect-manor-buildings {
+    display: grid; grid-auto-flow: row; grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 4px; scroll-snap-type: none;
+  }
+  .sect-manor .sect-manor-buildings > button {
+    min-width: 0; width: auto; min-height: 43px; padding: 3px 1px; gap: 1px; font-size: 12px;
+  }
+  .sect-manor .sect-manor-buildings > button img { width: 23px; height: 23px; }
+  .sect-manor .sect-manor-core, .commerce-workspace .commerce-core {
+    display: flex; flex-direction: column; gap: 5px; min-height: 0;
+  }
+  .sect-manor-core .sect-manor-people { flex: none; padding: 2px; }
+  .sect-manor-core .sect-manor-people ul { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 3px; }
+  .sect-manor .sect-manor-people button { min-height: 40px; padding: 2px 4px; gap: 4px; }
+  .sect-manor .sect-manor-people :is(img,small) { display: none; }
+  .sect-manor .sect-manor-service, .commerce-workspace .commerce-work {
+    display: flex; flex-direction: column; gap: 0; flex: 1; min-height: 0; padding: 5px 8px;
+  }
+  .sect-manor-service .sect-manor-npc { padding-bottom: 4px; gap: 5px; }
+  .sect-manor-service .sect-manor-npc img { width: 39px; height: 39px; }
+  .sect-manor-service .sect-manor-npc .seal-button { padding: 3px 8px; min-height: 39px; }
+  .sect-manor .sect-manor-tasks { display: flex; flex-wrap: wrap; min-height: 39px; gap: 0; }
+  .sect-manor .sect-manor-tasks button { min-height: 38px; padding: 4px; flex: 1; font-size: 13px; }
+  .sect-manor .sect-manor-task-content { flex: 1; min-height: 0; margin-top: 0; padding: 4px 0 0; }
+  .sect-manor-task-content .phone-sheet > :is(p,ul,h3,button) { margin-block: 7px; }
+  .sect-manor-task-content :is(.forbidden-entrance, .alchemy-launch) > img { max-height: 14dvh !important; object-fit: cover; }
+  .sect-shell .sect-manor-roster { display: flex; flex-direction: column; min-height: 0; }
+  .sect-manor-roster .sect-roster { display: grid; grid-template-columns: 1fr; gap: 5px; margin: 0; }
+  .sect-manor-roster .sect-roster .scroll-card { padding: 12px; }
+  .sect-manor-roster .sect-roster .sect-intro { font-size: 13px; }
+  /* 师承、答卷、赠礼、货架 */
+  .sect-conversation:not(.sect-conversation-gift-view) .phone-sheet .sect-conversation-person { display: none; }
+  .sect-conversation .phone-sheet .sect-conversation-body { padding: 0; overflow: visible; }
+  .sect-conversation .sect-conversation-body blockquote { padding: 6px 8px; margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+  .sect-conversation .scroll-modal-page > .phone-pages:has(+ .sect-conversation-actions) { max-height: calc(82dvh - 154px); }
+  .sect-conversation .sect-conversation-actions { flex: none; margin-top: 6px; padding-top: 6px; }
+  .sect-conversation .forge-set { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
+  .sect-conversation .forge-set span { padding: 4px 0; font-size: 12px; text-align: center; }
+  .sect-conversation .phone-sheet :is(.alchemy-mentor-dialog,.forge-mentor) { padding: 0; font-size: 14px; }
+  .sect-conversation :is(.alchemy-mentor-dialog,.forge-mentor) p { margin: 4px 0; line-height: 1.5; }
+  .sect-conversation .forge-mentor :is(h2,h3) { font-size: 16px; margin: 6px 0; }
+  .sect-conversation .forge-mentor .forge-manuals { padding: 4px 0; margin: 6px 0; }
+  .sect-conversation .forge-manuals article { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .sect-conversation .forge-manuals article .seal-button { grid-area: 1/2/3/3; }
+  .alchemy-exam .phone-sheet { font-size: 14px; }
+  .alchemy-exam .phone-sheet > p { font-size: 12px; margin-bottom: 6px; }
+  .alchemy-exam .phone-sheet fieldset { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; margin: 6px 0; }
+  .alchemy-exam .phone-sheet fieldset:last-of-type { grid-template-columns: 1fr; }
+  .alchemy-exam legend { font-weight: 600; margin-bottom: 4px; }
+  .alchemy-exam .alchemy-answer { padding: 4px; gap: 4px; min-height: 36px; font-size: 13px; border: 1px solid var(--phone-rule); }
+  .alchemy-exam .alchemy-answer:has(:checked) { background: var(--phone-wash); border-color: var(--accent-jade); }
+  .alchemy-exam .seal-button { width: 100%; }
+  .sect-conversation-shop .alch-shop-detail { display: none; }
+  .sect-conversation-shop .alch-shop-layout { display: block; }
+  .sect-conversation-shop .alchemy-shop-tabs, .sect-conversation-shop .alch-shop-filters { gap: 2px; margin: 0; padding: 0; }
+  .sect-conversation-shop .alchemy-shop-tabs > button, .sect-conversation-shop .alch-shop-filters button {
+    min-height: 38px; padding: 4px 8px; font-size: 13px;
+  }
+  .sect-conversation-shop .alch-shop-filters button { flex: 1; padding-inline: 2px; }
+  .sect-conversation-shop .alchemy-elder-shop > p { margin: 4px 0; font-size: 12px; }
+  .sect-conversation-shop .alch-ranks button { min-height: 36px; }
+  .sect-conversation-shop .alchemy-shop-list article { padding-block: 4px; }
+  .sect-conversation-shop .alchemy-shop-list p { margin: 0; }
+  .sect-conversation-shop .alch-shop-select { gap: 5px; }
+  .sect-conversation-gift-view .phone-sheet .sect-conversation-person { padding: 0 0 3px; }
+  .sect-conversation-gift-view .phone-sheet .sect-conversation-person :is(.sect-conversation-location,p,h3) { display: none; }
+  .sect-conversation-gift-view .phone-sheet .sect-conversation-portrait { flex-basis: 40px; }
+  .sect-conversation-gift-view .phone-sheet .sect-conversation-body { overflow: visible; padding-top: 3px; }
+  .sect-conversation-gift-view .phone-sheet .sect-gift-heading { margin: 0; }
+  .sect-conversation-gift-view .phone-sheet .sect-conversation-gift-list {
+    height: auto; max-height: none; margin: 3px 0; padding: 0; overflow: visible; gap: 3px;
+  }
+  .sect-conversation-gift-view .sect-gift-row .sect-conversation-quantity { margin-left: auto; }
+  .sect-gift-row .sect-conversation-quantity .sect-conversation-fill { width: auto; padding-inline: 6px; }
+  .sect-shell .sect-library-page {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 2px 7px 4px; gap: 4px;
+  }
+  .sect-library-page .library-page-top { gap: 4px; padding-bottom: 4px; }
+  .sect-library-page .library-page-top h1 { font-size: 19px; }
+  .sect-library-page .library-page-top > span { width: auto; font-size: 12px; }
+  .sect-library-page .library-elder { margin: 0; padding: 4px 8px; min-height: 0; }
+  .sect-library-page .library-elder p, .library-layout .library-detail { display: none; }
+  .sect-library-page .sect-market-catalogue, .sect-library-page .library-layout {
+    display: flex; flex-direction: column; min-height: 0; flex: 1; gap: 2px;
+  }
+  .sect-library-page .library-catalogue { flex: 1; min-height: 0; gap: 4px; }
+  .library-catalogue .library-catalogue-heading { gap: 4px; }
+  .library-catalogue .library-catalogue-heading h2 { font-size: 17px; }
+  .sect-library-page .library-catalogue nav { flex-wrap: wrap; overflow: visible; margin: 0; gap: 1px 5px; }
+  .sect-library-page .library-catalogue nav button { min-height: 37px; padding: 3px 5px; font-size: 13px; }
+  .sect-library-page .library-cards, .sect-library-page .market-goods-grid {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); height: auto; gap: 6px; overflow: visible;
+  }
+  .sect-library-page .library-book-card { min-height: 0; gap: 3px; padding: 6px; }
+  .sect-library-page .library-book-card > img { width: 55px; height: 64px; }
+  .sect-library-page .market-goods-grid > article { min-height: 0; padding: 4px; gap: 3px; }
+  .sect-library-page .market-goods-select { padding: 2px; gap: 3px; }
+  .sect-library-page .market-goods-select img { height: 43px; width: 43px; }
+  .library-mobile-detail .phone-sheet header { display: flex; align-items: center; gap: 8px; }
+  .library-mobile-detail .phone-sheet header h3 { font-size: 19px; }
+  .library-mobile-detail .phone-sheet .library-book-main { height: 88px; width: 88px; margin-block: 6px; object-fit: contain; }
+  .library-mobile-detail .phone-sheet .library-facts { padding-block: 6px; margin-block: 5px; }
+  .library-mobile-detail .phone-sheet .library-facts > div { padding-block: 2px; }
+  .library-mobile-detail .phone-sheet .library-description { margin-block: 4px; font-size: 14px; }
+  .commerce-shell .commerce-top {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 3px; padding: 1px 8px 6px;
+  }
+  .commerce-top h1 { font-size: 17px; }
+  .commerce-top .commerce-wallet { display: contents; }
+  .commerce-wallet .pet-entry-chip { grid-row: 2; min-height: 36px; justify-self: stretch; }
+  .commerce-wallet .pet-entry-chip:first-child { grid-column: 1; }
+  .commerce-wallet .pet-entry-chip:last-of-type { grid-column: 2/4; }
+  .commerce-wallet button.pet-entry-chip { padding-inline: 3px; font-size: 13px; }
+  .commerce-wallet > span { grid-row: 1; grid-column: 3; text-align: end; font-size: 12px; }
+  .commerce-wallet > span:first-of-type { align-self: start; }
+  .commerce-wallet > span:last-of-type { align-self: end; }
+  .commerce-shell .commerce-workspace { grid-template-rows: 39px clamp(80px,15dvh,130px) auto minmax(0,1fr); gap: 5px; }
+  .commerce-shell .commerce-workspace[data-mode=pavilion] { grid-template-rows: 39px 72px minmax(0,1fr); }
+  .commerce-workspace .commerce-locations { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .commerce-workspace .commerce-locations button { min-width: 0; padding: 2px; gap: 3px; }
+  .commerce-workspace .commerce-people { padding: 6px; }
+  .commerce-people > h3 { display: none; }
+  .commerce-workspace .commerce-people p { margin: 0; font-size: 13px; }
+  .commerce-workspace .commerce-person-list { margin-top: 4px; }
+  .commerce-workspace[data-mode=pavilion] .commerce-people { height: 38%; }
+  .commerce-people .commerce-stairs { flex-direction: row; flex-wrap: wrap; margin: 0; overflow: visible; }
+  .commerce-work .commerce-merchant { gap: 6px; padding-bottom: 6px; }
+  .commerce-work .commerce-merchant p { font-size: 13px; }
+  .commerce-work .commerce-gate { margin: 6px 0; }
+  .commerce-work .phone-action { width: 100%; margin-block: 5px; }
+  .phone-market .commerce-shelf > h3 { display: none; }
+  .phone-market .commerce-shelf { margin: 0; }
+  .phone-market .commerce-shelf ul { grid-template-columns: 1fr; gap: 5px; }
+  .phone-market .commerce-shelf li { padding: 7px; }
+  .phone-market .commerce-product img { width: 50px; height: 50px; }
+  /* 工坊仍由原先的丹方、炉、备料三个视图控制。 */
+  .alch-page .alch-prescription .alch-batch-label { margin-bottom: 3px; }
+  .alch-page .alch-prescription .alch-material-heading { padding-block: 3px; }
+  .alch-page .alch-prescription .alch-rent { padding-top: 4px; }
+  .alch-page .alch-prescription .alch-materials > div { min-height: 39px; }
+  .alch-page .alch-prescription .alch-materials small { margin-top: 0; }
+  .alch-page .alch-prescription .alch-craft-controls p { margin-block: 2px; }
+  .alch-page.forge-page .alch-layout[data-panel] .alch-prescription { padding: 19px 20px 22px; }
+  .forge-page .alch-prescription .forge-refine { margin-top: 4px; }
+  .forge-page .forge-refine summary { min-height: 38px; padding: 7px; }
+  .alchemy-shell .alch-page:has(.workshop-tabs) { height: 100%; }
+  .alch-page .alch-layout:not([data-panel=library]) .alch-library,
+  .alch-page .alch-layout:not([data-panel=stage]) .alch-stage-column,
+  .alch-page .alch-layout:not([data-panel=craft]) .alch-prescription { display: none; }
+  .alch-page .alch-layout[data-panel] .alch-folio { height: auto; min-height: 0; padding: 8px 12px; overflow: visible; }
+  .alch-page .alch-layout .alch-stage-column { height: 100%; }
+  .alch-page .alch-layout .alch-stage-column > .alch-stage { min-height: 0; }
+  .alch-page .alch-layout :is(.alch-materials,.alch-recipe-list,.forge-folio) { max-height: none; overflow: visible; }
+}
+
+@media (max-width: 760px) {
+  .sys-shell .sys-page { display: flex; flex-direction: column; padding: 0 8px 4px; gap: 5px; }
+  .sys-shell .sys-page .sys-sky { position: absolute; inset: 0; height: auto; }
+  .sys-shell .sys-sky > span { inset: 0; height: 100%; }
+  .sys-page .sys-header { flex: none; padding: 2px 6px 5px; min-height: 0; margin: 0; gap: 1px; }
+  .sys-header .sys-wallet { padding-bottom: 3px; gap: 4px; flex-wrap: wrap; }
+  .sys-page .sys-guide {
+    display: grid; grid-template-columns: 45px minmax(0,1fr) auto; margin: 0;
+    padding: 4px; gap: 3px; flex: none;
+  }
+  .sys-guide .sys-guide-avatar { width: 44px; height: 44px; }
+  .sys-guide .sys-guide-bubble { padding: 0 2px; }
+  .sys-guide .sys-guide-todo { margin-top: 1px; }
+  .sys-guide .sys-guide-checkin { grid-column: 3; padding: 5px 10px; align-self: center; }
+  .sys-page .sys-tabs { margin: 0; flex: none; }
+  .sys-page .sys-body,.sys-page .sys-subsystems,.sys-page .sys-cat-body {
+    display: flex; flex-direction: column; flex: 1; min-height: 0; align-items: stretch; gap: 6px;
+  }
+  .sys-page .sys-cats { position: static; }
+  .sys-page .sys-cat-body > .sys-fret { display: none; }
+  .sys-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .sys-choices button {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    min-height: clamp(38px,5.5dvh,46px);
+    border: 1px solid var(--phone-rule);
+    background: var(--phone-paper);
+  }
+  .sys-choices .sys-emblem { width: 24px; height: 24px; }
+  .sys-choices [aria-pressed=true] { border-color: var(--accent-jade); color: var(--accent-jade); background: var(--phone-wash); }
+  .sys-page .sys-grid { grid-template-columns: minmax(0,1fr); }
+  .sys-page .sys-card { padding: 10px; min-height: 0; gap: 6px; }
+  .sys-card .sys-card-effect { padding: 6px; }
+  .sys-page .sys-notice { margin: 0; }
+  .sys-page .sys-notice:empty { display: none; }
+  .sys-page .sys-draw-stage { min-height: 0; padding: 7px 10px; }
+  .sys-page .sys-draw-altar { width: 16dvh; height: 16dvh; margin: 0 auto; }
+  .sys-page .sys-pool-rail { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; overflow: visible; }
+  .sys-page .sys-pool-tab { padding: 4px; min-height: 40px; }
+}
+
+@media (max-width: 760px) {
+  .gate-shell:is(.is-login,.is-role) { padding-block: max(8px,env(safe-area-inset-top)) var(--phone-bottom); }
+  .gate-shell .gate-stage { gap: 8px; }
+  .gate-shell .login-card { padding: 12px 19px; }
+  .gate-shell .gate-form { gap: 8px; }
+  .gate-shell .gate-title h1 { font-size: 28px; }
+  .gate-shell .gate-title .gate-seal { width: 35px; height: 35px; font-size: 20px; }
+  .gate-shell .role-preview { height: clamp(92px,17dvh,156px); }
+  .gate-shell .role-form { padding: 8px 14px; gap: 6px; }
+  .login-card .phone-action { flex: none; width: 100%; min-height: 38px; margin-block: 6px; }
+  .phone-panel .gate-accounts :is(h2,.gate-divider), .phone-panel .gate-route > summary { display: none; }
+  .phone-panel .account-list { max-height: none; overflow: visible; }
+  .phone-panel .gate-route { margin: 0; padding: 0; }
+  /* 关卡选择保留整幅场景。查看守关者、掉落和扫荡时共用卷页。 */
+  .trial-sanctuary .trial-sanctuary-top { min-height: 48px; padding: 3px 7px; gap: 5px; }
+  .trial-sanctuary .trial-sanctuary-top h1 { font-size: 20px; }
+  .trial-sanctuary .trial-sanctuary-top span { font-size: 12px; }
+  .trial-sanctuary :is(.wending-layout,.trial-sanctuary-layout) {
+    display: flex; flex-direction: column; flex: 1; min-height: 0;
+  }
+  .trial-sanctuary :is(.wending-ascent,.trial-sanctuary-scene) { flex: 1; min-height: 0; }
+  .trial-sanctuary .phone-action,.xuanlu-body .phone-action { margin: 6px 10px; flex: none; }
+  .trial-sanctuary-scene .trial-floor-path { margin: 12px; padding: 0; grid-template-columns: repeat(3,1fr); }
+  .trial-sanctuary-scene .trial-scene-copy { margin: 16px; }
+  .wending-ascent .wending-progress { top: 6px; left: 8px; padding: 2px 7px; }
+  .wending-ascent .wending-chapters { top: 6px; right: 8px; gap: 2px; }
+  .wending-ascent .wending-steps {
+    display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-content: space-evenly;
+    inset: 80px 14px 45px; gap: 9px;
+  }
+  .wending-ascent .wending-steps button {
+    display: flex; flex-direction: column; position: static; min-width: 0;
+    transform: none; padding: 6px 4px; gap: 3px;
+  }
+  .phone-panel .wending-desk,.phone-panel .trial-sanctuary-desk {
+    padding: 0; border: 0; height: auto; overflow: visible; background: transparent;
+  }
+  .phone-panel .wending-desk :is(p,h3), .phone-panel .trial-sanctuary-desk :is(p,h2,h3) {
+    line-height: 1.5; margin-block: 4px;
+  }
+  .phone-panel .wending-desk :is(.wending-rewards,.wending-sweep) { padding-block: 3px; margin-block: 3px; }
+  .phone-panel .wending-guardian img { width: 74px; height: 82px; }
+  .phone-panel .trial-guardian { max-height: 104px; object-fit: contain; }
+  .lobby-subview .xuanlu-screen { display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+  .xuanlu-screen .xuanlu-header { min-height: 0; padding: 2px 9px 6px; gap: 2px; }
+  .xuanlu-screen .xuanlu-header h1 { font-size: 19px; }
+  .xuanlu-screen .xuanlu-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .xuanlu-body .xuanlu-map { flex: 1; height: auto; min-height: 0; }
+  .xuanlu-screen .xuanlu-footer { padding: 4px 10px; }
+  .xuanlu-footer .xuanlu-challenge { margin-bottom: 5px; }
+  .xuanlu-footer .xuanlu-sweep { padding: 4px 8px; }
+  .phone-panel .xuanlu-detail { padding: 0; grid-template-rows: auto 135px auto auto auto auto; border: 0; overflow: visible; }
+  dialog.tribulation-preparation[data-phone-dialog] > .scroll-modal-page { padding: 2px 7px 6px; }
+  dialog.tribulation-preparation[data-phone-dialog] .scroll-modal-title { margin-bottom: 3px; }
+  dialog.tribulation-preparation[data-phone-dialog] .phone-pages { max-height: calc(84dvh - 70px); }
+  .tribulation-invitation .tribulation-pill-picker { padding: 3px 0; gap: 2px 4px; margin-block: 3px; }
+  .tribulation-invitation .tribulation-pill-picker-name em { display: inline; margin-left: 4px; }
+  .tribulation-invitation .tribulation-risk { padding: 3px 6px; margin-block: 4px; }
+  .tribulation-invitation .tribulation-risk h3 { float: left; margin: 0 6px 0 0; font-size: 13px; }
+  .tribulation-invitation .tribulation-risk p { display: inline; }
+  .tribulation-invitation .tribulation-demon-warning { margin: 0; line-height: 1.4; }
+  .sumeru-dialog:not(.is-battle) .sumeru-paper { height: 92dvh; min-height: 0; display: flex; flex-direction: column; padding: 5px; }
+  .sumeru-dialog .sumeru-paper .sumeru-header { flex: none; }
+  .sumeru-dialog .sumeru-paper .phone-dock { background: none; padding: 4px; }
+  .sumeru-dialog .phone-dock button[aria-pressed=false] { color: #364635; background: #f7edda; box-shadow: none; }
+  .sumeru-dialog .phone-dock button[aria-pressed=true] { background: #286f60; color: white; }
+  .sumeru-dialog .sumeru-preparation { display: block; flex: 1; min-height: 0; }
+  .sumeru-preparation[data-prepare=target] .sumeru-formation, .sumeru-preparation[data-prepare=formation] .sumeru-targets { display: none; }
+  .sumeru-dialog .sumeru-preparation .sumeru-panel { padding: 5px; }
+  .sumeru-dialog .sumeru-targets > h2 { display: none; }
+  .sumeru-dialog .sumeru-targets { display: flex; flex-direction: column; min-height: 100%; }
+  .sumeru-dialog .sumeru-targets .sumeru-target { flex: 0 0 auto; min-height: 72px; }
+  .sumeru-dialog .sumeru-targets .sumeru-target.selected { flex: 1 0 auto; min-height: 180px; }
+  .sumeru-dialog .sumeru-target.selected :is(ul,p,small) { display: block; font-size: 13px; margin-block: 4px; }
+  .sumeru-dialog .sumeru-target.selected img { width: 60%; right: -10%; height: 100%; top: 0; }
+  .sumeru-overlay .sumeru-picker { max-width: 92vw; padding: 12px; max-height: 84dvh; }
+  .sumeru-overlay .sumeru-picker header { align-items: center; margin-bottom: 8px; }
+  .sumeru-overlay .sumeru-picker header h2 { margin: 0; }
+  .sumeru-picker .phone-pages { height: auto; max-height: calc(84dvh - 95px); }
+  .sumeru-reward-panel .phone-pages { max-height: calc(84dvh - 151px); }
+  .sumeru-picker .phone-sheet p { margin-block: 6px; font-size: 14px; }
+  .sumeru-dialog .sumeru-slots > button { height: clamp(64px,11dvh,104px); }
+  .sumeru-dialog .sumeru-paper .sumeru-footer { flex: none; margin-top: 6px; padding: 6px 4px; }
+}
+
+@media (max-width: 760px) and (max-height: 640px) {
+  .neishi-shell .ns-main { padding-block: 2px; }
+  .ns-stage .ns-slots .ns-slot { min-height: 46px; }
+  .ns-stage .ns-slots .ns-slot-icon { width: 31px; }
+  .ns-stage .ns-slot-copy:has(.ns-item-name) > small:first-child, .ns-stage .ns-slot-copy > strong:only-of-type:last-child { display: none; }
+  .ns-overview .ns-stats h2 { display: none; }
+  .ns-overview .ns-stats > header { float: right; font-size: 12px; }
+  .ns-overview .ns-stats button[data-ns-stat] { min-height: 36px; }
+  .sect-shell .sect-manor { --sect-banner-height: 64px; gap: 3px; }
+  .sect-manor .sect-manor-identity h2 { font-size: 17px; }
+  .sect-manor .sect-manor-banner { padding: 1px 6px; }
+  .sect-manor .sect-manor-buildings button { min-height: 44px; }
+}
+
+@media (max-width: 760px) {
+  /* 比武大会 */
+  .ts-stage { padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }
+  .ts-stage .ts-body { grid-template-rows: auto minmax(0,1fr); }
+  .ts-body .ts-side { min-height: 0; max-height: 42dvh; padding: 6px; overflow: visible; }
+  .ts-body .ts-side > .phone-pages { max-height: calc(42dvh - 14px); height: auto; flex: auto; }
+  .ts-side .ts-me { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 2px 6px; margin-bottom: 3px; }
+  .ts-side .ts-me strong { font-size: 14px; }
+  .ts-side .ts-panel { padding: 5px; gap: 3px; animation: none; }
+  .ts-side .ts-panel:has(.ts-foe) {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0,1fr) 25%;
+  }
+  .ts-side .ts-panel .ts-panel-kicker { grid-column: 1/-1; }
+  .ts-side .ts-panel .ts-foe img { width: 54px; height: 54px; }
+  .ts-side .ts-foe ~ button { grid-column: 2; grid-row: 2; }
+  .ts-side .ts-foe ~ .ts-power { grid-column: 1/-1; }
+  .sys-reveal .sys-reveal-box { gap: 8px; max-height: 84dvh; padding: 10px; }
+  .sys-reveal .sys-reveal-grid.is-10 { gap: 5px; }
+  .sys-reveal .sys-reveal-grid.is-10 .sys-reveal-card { height: clamp(54px,10.5dvh,78px); }
+  .ts-body .ts-main { padding: 5px; gap: 4px; }
+  .ts-body .ts-tabs { flex-wrap: wrap; overflow: visible; gap: 2px; }
+  .ts-body .ts-tabs button { min-height: 34px; padding: 2px 5px; flex: 1; white-space: nowrap; font-size: 12px; }
+  .ts-main .ts-roundlist { overflow: visible; gap: 4px; }
+  .ts-stage .ts-awards { padding: 6px 10px; overflow: visible; gap: 6px; }
+  .ts-stage .ts-head { padding: 4px 8px; gap: 4px; }
+  .ts-stage .ts-head-actions button { min-height: 38px; padding: 3px 6px; }
+  .ts-stage .ts-title h2 { font-size: 16px; }
+}

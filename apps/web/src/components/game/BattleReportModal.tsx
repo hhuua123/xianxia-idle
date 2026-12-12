@@ -1,3 +1,4 @@
+import { PhonePanel } from '../phone/PhonePanel';
 import { useCallback, useMemo, useState } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import { getItemConfig, moduleUnlocked, dailyRealmsUnlocked, getPetYard, getEquipmentEnhancePlan, EQUIPMENT_SLOT_IDS, SKILL_CONFIG, type MapReward, type BattleResult } from '@xianxia/shared';
@@ -28,7 +29,6 @@ function BattlePlayback({
   scene?: BattleSceneRef;
   onPlaybackComplete?: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const [done, setDone] = useState(false);
   const view = useMemo(() => resolveBattleScene(scene), [scene]);
   const onDone = useCallback(() => { setDone(true); onPlaybackComplete?.(); }, [onPlaybackComplete]);
@@ -47,13 +47,13 @@ function BattlePlayback({
           <p className="battle-round-note">
             共 {report.totalRounds} 回合 · 上限 {SKILL_CONFIG.battle.maxRounds} 回合{settlementNote ? ` · ${settlementNote}` : ''}
           </p>
-          {reward && <section className="battle-drops" data-expanded={expanded} aria-label="本次掉落">
+          {reward && <PhonePanel title="本次掉落" trigger={`掉落 · ${reward.items.length} 件 · 灵石 +${formatGameNumber(reward.spiritStones)}`} className="phone-drops">
+            <section className="battle-drops" aria-label="本次掉落">
             <h4>本次掉落 <small>已结算</small></h4>
-            <button className="battle-drop-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? '收起' : '掉落 ▴'}</button>
             {reward.spiritStones > 0 && <p>灵石 <b>+{formatGameNumber(reward.spiritStones)}</b></p>}
             <ul>{reward.items.map((item, i) => <li key={`${item.itemId}-${i}`}><img src={getItemConfig(item.itemId)?.icon} alt=""/><ItemName itemId={item.itemId} /><b>×{formatGameNumber(item.quantity)}</b></li>)}</ul>
             {!reward.spiritStones && !reward.items.length && <p>本场无掉落</p>}
-          </section>}
+          </section></PhonePanel>}
         </div>
       )} />
     </div>
@@ -83,7 +83,7 @@ export function BattleReportModal({
 }) {
   const view = resolveBattleScene(scene);
   return (
-    <ScrollModal closeLabel={closeLabel} closePosition="top-right" titleContent={`${view.name} · ${view.subtitle}`} open={report !== null} title={title} onClose={onClose} className="battle-modal">
+    <ScrollModal scene closeLabel={closeLabel} closePosition="top-right" titleContent={`${view.name} · ${view.subtitle}`} open={report !== null} title={title} onClose={onClose} className="battle-modal">
       {report && <BattlePlayback key={report.logs.length + ':' + report.totalRounds} report={report} settlementNote={settlementNote} reward={reward} scene={scene} onPlaybackComplete={onPlaybackComplete} />}
     </ScrollModal>
   );

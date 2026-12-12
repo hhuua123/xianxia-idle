@@ -1,3 +1,4 @@
+import { usePhoneList } from '../phone/PhonePages';
 import {NpcDialogue} from '../game/NpcDialogue';
 import { useActionNotice } from '../game/ActionNotice';
 import {ProgressionSupplyShop} from '../growth/ProgressionSupplyShop';
@@ -55,6 +56,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
   const gifts = player.inventory.filter(item => !item.locked && !item.enhanceLevel &&
     (getItemConfig(item.itemId)?.sellPrice ?? 0) > 0 &&
     !Object.values(player.equipmentSlots).some(gear => gear?.instanceId === item.instanceId));
+  const giftList = usePhoneList(gifts, 2, '备礼');
   const offers = gifts.filter(item => selected[item.instanceId] > 0).map(item => ({
     instanceId: item.instanceId, quantity: Math.min(selected[item.instanceId], item.quantity, 9999),
   }));
@@ -105,7 +107,12 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
       {profession&&eligible&&!needsGift&&<button type="button" className="npc-dialogue-choice" data-primary={!training.rank} onClick={()=>setView('mentor')}>拜师与考核</button>}
       <button type="button" className="npc-dialogue-choice" data-primary={!profession || !!training.rank} onClick={onService}>{building.id==='library'?'学习功法':building.id==='market'?'购买物资':`前往${building.name}`}</button>
     </>}/>;
-  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='gift'?'sect-conversation-gift-view':''} ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel={fromMentor?'返回拜师与考核':'返回会面'} onClose={back}>
+  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='gift'?'sect-conversation-gift-view':''} ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel={fromMentor?'返回拜师与考核':'返回会面'} onClose={back}
+    footer={view==='mentor' && <footer className="sect-conversation-actions">
+      {profession === 'alchemy' && <SealButton variant="ink" onClick={() => {setFromMentor(true);setView('shop');}}>丹方与丹药</SealButton>}
+      {profession === 'forging' && <SealButton variant="ink" onClick={() => {setFromMentor(true);setView('shop');}}>炼器物资</SealButton>}
+      <SealButton onClick={onService}>{building.id === 'library' ? '学习功法' : building.id === 'market' ? '购买物资' : `前往${building.name}`}</SealButton>
+    </footer>}>
     <header className="sect-conversation-person">
       <div className="sect-conversation-portrait"><img src={npc.avatar} alt={npc.name} /></div>
       <div><span className="sect-conversation-location">{sect.name} · {building.name}</span><h3>{npc.name}</h3><p>{npc.role}{figure?.realm ? ` · ${figure.realm}` : ''}</p>
@@ -120,7 +127,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
       {view === 'mentor' && profession === 'alchemy' && <AlchemyWorkshop mentorOnly />}
       {view === 'gift' && <div className="sect-conversation-gifts">
         <div className="sect-gift-heading"><h4>备一份薄礼</h4><span>还差 {Math.max(0, threshold - affinity - (giftPlan?.value ?? 0))} 点 · 满额退回余礼</span></div>
-        <div className="sect-conversation-gift-list">{gifts.map(item => {
+        <div className="sect-conversation-gift-list">{giftList.visible.map(item => {
           const count = Math.min(selected[item.instanceId] ?? 0, item.quantity, 9999);
           const name = getItemConfig(item.itemId)?.name ?? item.itemId;
           const value = getItemConfig(item.itemId)?.sellPrice ?? 0;
@@ -135,6 +142,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
             </div>}
           </div>;
         })}</div>
+        {giftList.controls}
         {!gifts.length && <p>纳戒暂无可赠之物。</p>}
         <div className="sect-conversation-offer">
           <p>已选 {offers.length} 种 · {totalCount} 份 <span>认可 +<GameNumber value={giftPlan?.value??0}/></span></p>
@@ -145,10 +153,5 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
 
       {sync.pending > 0 && <div className="sect-conversation-recovery"><p>尚有事务等待确认，请先核对，再赠新礼。</p><SealButton disabled={busy} onClick={async () => { setBusy(true); try { await syncClient.syncNow(); setNotice('核对完成，请查看当前认可与纳戒。'); } catch { setNotice('尚未确认，原请求已保留，可稍后再次核对。'); } finally { setBusy(false); } }}>核对原请求</SealButton></div>}
     </section>
-    {view==='mentor' && <footer className="sect-conversation-actions">
-      {profession === 'alchemy' && <SealButton variant="ink" onClick={() => {setFromMentor(true);setView('shop');}}>丹方与丹药</SealButton>}
-      {profession === 'forging' && <SealButton variant="ink" onClick={() => {setFromMentor(true);setView('shop');}}>炼器物资</SealButton>}
-      <SealButton onClick={onService}>{building.id === 'library' ? '学习功法' : building.id === 'market' ? '购买物资' : `前往${building.name}`}</SealButton>
-    </footer>}
   </ScrollModal>;
 }

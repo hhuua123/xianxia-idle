@@ -1,3 +1,5 @@
+import { PhonePanel } from '../components/phone/PhonePanel';
+import { PhonePages, usePhone } from '../components/phone/PhonePages';
 import { MarketGuild } from './MarketGuild';
 import { SumeruGame } from '../components/sumeru/SumeruGame';
 import { useActionNotice } from '../components/game/ActionNotice';
@@ -47,6 +49,7 @@ const floorNames = ['一层', '二层', '三层', '四层'];
 type Run = (command: CommerceCommand) => Promise<boolean>;
 
 export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
+  const phone = usePhone();
   const player = useGameStore((state) => state.player);
   const openLobby = useGameStore((state) => state.setActiveTab);
   const act = useGameStore((state) => state.commerceAction);
@@ -99,7 +102,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       {sumeruOpen && <SumeruGame onClose={() => setSumeruOpen(false)} />}
       <header className="sect-manor-top commerce-top">
         <GameBackButton ref={backRef} label={outer ? "返回大厅" : "返回外苑"} onClick={() => outer ? openLobby('cultivate') : selectMode("outer")} />
-        <h1>凡人修行路 · 商盟</h1>
+        <h1>{phone ? '商盟' : '凡人修行路 · 商盟'}</h1>
         <div className="commerce-wallet">
           <MarketGuild />
           <PetShopLink />
@@ -191,7 +194,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             ) : (
               <>
                 <h3>登阁阶梯</h3>
-                <ol className="commerce-stairs">
+                <PhonePages label="主阁楼层"><ol className="commerce-stairs">
                   {floors.map((entry) => {
                     const accessible = unlockedFloor >= entry.level;
                     const next = unlockedFloor + 1 === entry.level;
@@ -234,11 +237,11 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                       </li>
                     );
                   })}
-                </ol>
+                </ol></PhonePages>
               </>
             )}
           </aside>
-          <section className="commerce-work" aria-label="商盟事务">
+          <section className="commerce-work" aria-label="商盟事务"><PhonePages label="商盟事务">
             {outer ? (
               <Merchant person={location.npc} />
             ) : floor.npc ? (
@@ -315,7 +318,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                   />
                 </>
               )}
-          </section>
+          </PhonePages></section>
         </div>
       </main>
       <ScrollModal
@@ -414,7 +417,7 @@ function Shelf({
 }) {
   if (!goods.length) return null;
   return (
-    <section className="commerce-shelf" aria-label={title}>
+    <PhonePanel title={title} trigger={title+' · '+goods.length+' 件'} className="phone-market"><section className="commerce-shelf" aria-label={title}>
       <h3>{title}</h3>
       <ul>
         {goods.map((good) => {
@@ -452,6 +455,6 @@ function Shelf({
           );
         })}
       </ul>
-    </section>
+    </section></PhonePanel>
   );
 }

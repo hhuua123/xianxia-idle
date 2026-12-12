@@ -1,3 +1,4 @@
+import { PhonePages } from '../phone/PhonePages';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../game/RealmGrade';
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
@@ -31,7 +32,7 @@ export function BonusList({ bonuses, factor = 1, primary = false }: {
 }) {
   const stats = SKILL_CONFIG.statMeta.filter(({id}) => (bonuses[id] ?? 0) !== 0);
   return <>{(primary ? stats.slice(0, 2) : stats).map(({id, name, percent}) => (
-    <span key={id} className="ns-bonus">{name} <AttributeNumber value={bonuses[id]! * factor} signed suffix={percent ? ' 个百分点' : ''} /></span>
+    <span key={id} className="ns-bonus">{id === 'crit' ? '暴击几率' : name} <AttributeNumber value={bonuses[id]! * factor} signed suffix={percent ? '%' : ''} /></span>
   ))}</>;
 }
 
@@ -75,6 +76,6 @@ export function NeishiDialog({ title, subtitle, className, style, close, childre
       <div><h2 id={id} tabIndex={-1} ref={titleRef}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
       <button className="ns-close" aria-label="关闭" type="button" onClick={close}>×</button>
     </header>
-    {children}
+    <PhonePages label={title}>{children}</PhonePages>
   </dialog>;
 }

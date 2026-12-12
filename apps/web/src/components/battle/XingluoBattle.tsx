@@ -1,3 +1,5 @@
+import { PhonePanel } from '../phone/PhonePanel';
+import { usePhone } from '../phone/PhonePages';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePlayerProfile } from '../../hooks/usePlayerName';
 import { playerAvatarPath, SKILL_CONFIG, getMonster, getMonsterAbility, type BattleResult, type BattleSide } from '@xianxia/shared';
@@ -77,6 +79,7 @@ function beatSummary(t: BattleTimeline, beat: BattleBeat | undefined) {
 }
 
 export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog = true, dockLog = false, logFooter, ended = false }: XingluoBattleProps) {
+  const phone = usePhone();
   const [wideLog, setWideLog] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
   const followLogRef = useRef(true);
@@ -223,6 +226,20 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
   const announce = settledBeat ? beatSummary(timeline, settledBeat) : '';
   const winner = timeline.winnerSide;
 
+  const logBook = showFullLog && (
+    <div ref={logRef} className="battle-logs" role="log" aria-label="逐回合战报"
+      onScroll={(event) => {
+        const el = event.currentTarget;
+        followLogRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
+      }}>
+      {timeline.logs.slice(0, state.applied + 1).map((log, i) => (
+        <p key={i} className={`battle-log log-${log.kind}`}>
+          <span className="battle-log-round">{log.round.toString().padStart(2, '0')}</span>
+          <span>{log.kind !== 'cast' && !log.mitigation && <><strong>{log.kind === 'end' ? '战斗结束' : log.skillName}</strong> · </>}<BattleLogText text={log.text} mitigation={log.mitigation} kind={log.kind} skillName={log.skillName} /></span>
+        </p>
+      ))}
+    </div>
+  );
   return (
     <div className={`xl-wrap${wideLog ? ' xl-log-docked' : ''}`}>
       <div data-scene={scene.id} ref={stageRef} className={`xl-stage${flying ? ' xl-fx-on' : ''}`} data-reduced={reduced || undefined}>
@@ -342,21 +359,14 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
       </div>
       {showFullLog && (
         <div className="xl-log-panel">
-        <details className="xl-fulllog" open={wideLog || undefined}>
+        {phone ? (
+          <PhonePanel title="逐回合战报" trigger={`战报全文 · 第 ${round} 回合`} className="phone-battle-log">
+            {logBook}
+          </PhonePanel>
+        ) : <details className="xl-fulllog" open={wideLog || undefined}>
           <summary onClick={(event) => { if (wideLog) event.preventDefault(); }}>战报全文（已演至第 {round} 回合）</summary>
-          <div ref={logRef} className="battle-logs" role="log" aria-label="逐回合战报"
-            onScroll={(event) => {
-              const el = event.currentTarget;
-              followLogRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
-            }}>
-            {timeline.logs.slice(0, state.applied + 1).map((log, i) => (
-              <p key={i} className={`battle-log log-${log.kind}`}>
-                <span className="battle-log-round">{log.round.toString().padStart(2, '0')}</span>
-                <span>{log.kind !== 'cast' && !log.mitigation && <><strong>{log.kind === 'end' ? '战斗结束' : log.skillName}</strong> · </>}<BattleLogText text={log.text} mitigation={log.mitigation} kind={log.kind} skillName={log.skillName} /></span>
-              </p>
-            ))}
-          </div>
-        </details>
+          {logBook}
+        </details>}
         {logFooter}
         </div>
       )}

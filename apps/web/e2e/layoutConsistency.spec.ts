@@ -5,9 +5,11 @@ import {navigateTo} from './lobbyHelpers';
 test.use({actionTimeout:10000});
 const g=('default' in shared?shared.default:shared) as typeof shared;
 async function seed(page:Page,width:number){
- let p=g.createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=220;p=g.joinSect(p,'qingyun').nextState;
+ let p=g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;p.mapProgress.lessons=[...g.GUIDE_MODULES];p.mapProgress.tianchuanCleared=g.TIANCHUAN.stages.length;p.realm.realmId='foundation';p.lifespan.base=220;p=g.joinSect(p,'qingyun').nextState;
  p.sect.rank=3;p=g.migrateQiEconomyV2(g.migrateQiEconomyV1(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,0),1),2),3,true);
  p=g.executePetAction(p,g.createPetAction(p,{type:'starter',speciesId:'wolf'}),{},{keyLow:4,keyHigh:9}).nextState;
+ p.alchemy={...g.freshAlchemy(),apprenticed:true,rank:1,learnedRecipes:g.ALCHEMY.recipes.filter(r=>r.rank===1).map(r=>r.id)};
+ p.forging={...g.freshForging(),apprenticed:true,rank:1,manualRanks:[1]};
  expect(g.validPlayerSaveState(p)).toBe(true);
  await page.setViewportSize({width,height:900});await enterWithPlayer(page, p);await page.evaluate(()=>document.fonts.ready);
 }
@@ -26,7 +28,7 @@ for(const width of [375,1280,1600]){
    await buildings.nth(b).click();
    const people=page.locator('.sect-manor-people li button');
    for(let n=0;n<await people.count();n++){
-    await people.nth(n).click();const frame=await bounds(page,'.sect-manor-service');
+    if(await people.nth(n).isVisible())await people.nth(n).click();const frame=await bounds(page,'.sect-manor-service');
     const headerHeight=await page.locator('.sect-manor-npc').evaluate(el=>el.getBoundingClientRect().height);
    const tabs=page.locator('.sect-manor-tasks button');
     for(let t=0;t<Math.max(1,await tabs.count());t++){
@@ -79,7 +81,7 @@ for(const width of [375,1280,1600])test(`sect catalogues and workshops ${width}`
   await page.getByRole('navigation',{name:'宗门建筑'}).getByRole('button',{name:building,exact:true}).click();
   await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:action,exact:true}).click();
   await contained(page,building);const frame=await bounds(page,'.sect-library-page');
-  const tabs=page.locator('.sect-library-page nav button');const count=await tabs.count();
+  const tabs=page.locator('.sect-library-page nav:not(.phone-turns) button');const count=await tabs.count();
   for(let i=0;i<count;i++){if(await tabs.nth(i).isDisabled())continue;await tabs.nth(i).click();await contained(page,building);expect.soft(await bounds(page,'.sect-library-page'),building).toEqual(frame);}
   await page.screenshot({path:`/tmp/layout-${building}-${width}.png`});
   await page.getByRole('button',{name:'返回宗门',exact:true}).click();
@@ -87,7 +89,7 @@ for(const width of [375,1280,1600])test(`sect catalogues and workshops ${width}`
  for(const building of ['炼丹房','炼器房']){
   await page.getByRole('navigation',{name:'宗门建筑'}).getByRole('button',{name:building,exact:true}).click();await page.getByRole('button',{name:building==='炼丹房'?'开炉炼丹':`进入${building}`,exact:true}).click();
   const frame=await bounds(page,'.alch-layout');
-  const tabs=page.locator('.alch-page nav button');
+  const tabs=page.locator('.alch-page nav:not(.phone-turns) button:visible');
   const labels=await tabs.allTextContents();
   for(const label of labels){const button=tabs.filter({hasText:label}).first();await button.click();expect.soft(await bounds(page,'.alch-layout'),`${building}/${label}`).toEqual(frame);}
   expect.soft(await page.locator('.alch-page').evaluate(el=>el.scrollWidth-el.clientWidth),building).toBeLessThanOrEqual(1);

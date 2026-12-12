@@ -8,10 +8,11 @@ import {
 import { NeishiDialog, NeishiNumber } from './NeishiPrimitives';
 import { slotName } from '../../lib/inventoryPresentation';
 
-export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,onRoots,onCodex}: {
+export function AttributeSourcePopover({player,id:initialId,anchor,close,onSlot,onSkills,onRoots,onCodex}: {
   player: PlayerState; id:CombatStatId; anchor:HTMLButtonElement; close:()=>void;
   onSlot:(slot:EquipmentSlot)=>void; onSkills:(id:string)=>void; onRoots:()=>void; onCodex:()=>void;
 }) {
+  const [id, setId] = useState(initialId);
   const [point, setPoint] = useState({left:12,top:12,pointer:36,flipped:false});
   useLayoutEffect(() => {
     const place = () => {
@@ -50,22 +51,29 @@ export function AttributeSourcePopover({player,id,anchor,close,onSlot,onSkills,o
   };
   return <NeishiDialog title={`${meta.name}来源`} className={`ns-sources${point.flipped ? ' ns-flipped' : ''}`}
     close={close} style={{left:point.left,top:point.top,'--ns-pointer':`${point.pointer}px`} as CSSProperties}>
+    <nav className="ns-stat-picker" aria-label="属性分类">
+      {[...new Set(SKILL_CONFIG.statMeta.map(m=>m.group))].map(group => <div key={group}>
+        <span>{group}</span>
+        {SKILL_CONFIG.statMeta.filter(m=>m.group===group).map(m=>
+          <button type="button" key={m.id} aria-pressed={m.id===id} onClick={()=>setId(m.id)}>{m.name}</button>)}
+      </div>)}
+    </nav>
     <div className="ns-source-total">当前面板{meta.name} <strong><AttributeNumber value={stats[id]} suffix={meta.percent ? '%' : ''} /></strong></div>
-    <div className="ns-source-list">
+    <div className="ns-source-list" key={id}>
       {steps.map((source,index) => {
         const [name,target] = label(source);
         const originPercent = source.kind === 'origin' && source.operation === 'multiply';
         return <article key={index}><div><h3>{name}</h3>
           <strong><AttributeNumber value={originPercent ? source.after - source.before :
             source.operation === 'add' ? source.raw * source.factor : source.after}
-            suffix={meta.percent ? source.operation==='add' ? ' 个百分点' : '%' : ''}
+            suffix={meta.percent ? '%' : ''}
             signed={originPercent || source.operation==='add'} showExact={originPercent} /></strong></div>
           {source.relativeBonusBp !== undefined
             ? <p>固定合计 × 相对增益 {source.relativeBonusBp / 100}%</p>
             : source.operation==='multiply'
             ? source.kind === 'origin' ? <p>固定来源合计 <NeishiNumber value={source.before} /> ×（1 + {source.raw}%）</p>
               : <p>前值 <NeishiNumber value={source.before} /> × 共鸣 <NeishiNumber value={source.resonanceFactor!} /> × 衰朽 <NeishiNumber value={source.decayFactor!} /></p>
-            : <p>{source.operation==='base' ? '境界裸值' : '加算'} · <AttributeNumber value={source.raw} compact={false} suffix={meta.percent && source.operation === 'add' ? ' 个百分点' : ''} /> × <NeishiNumber value={source.factor} /></p>}
+            : <p>{source.operation==='base' ? '境界裸值' : '加算'} · <AttributeNumber value={source.raw} compact={false} suffix={meta.percent && source.operation === 'add' ? '%' : ''} /> × <NeishiNumber value={source.factor} /></p>}
           {target && <button type="button" className="ns-link" onClick={target}>查看来源 ›</button>}
         </article>;
       })}

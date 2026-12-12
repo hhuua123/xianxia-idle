@@ -9,6 +9,7 @@ for(const [width,height] of [[375,600],[375,667],[1280,720],[1440,900]])for(cons
   p.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'0'};p.lifespan.base=130;p.qiV2!.rootTested=true;
   if(supplied){p=g.addItem(p,'pojing_pill_1',10).nextState;p=g.addItem(p,'alchemy_foundation_demon',10).nextState;}
   const plan=g.getTribulationPlan(p)!;p.realm.cultivationMicro=(BigInt(plan.costMicro)*2n).toString();p.cultivationV3!.ledger.openingMicro=p.realm.cultivationMicro;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
   await enterWithPlayer(page, p);
   await page.setViewportSize({width,height});await page.goto('/');if(dark)await toggleTheme(page);
   await page.getByRole('button',{name:/^渡劫破关$/}).click();const dialog=page.getByRole('dialog',{name:'渡劫准备 · 练气',exact:true});await expect(dialog).toBeVisible();

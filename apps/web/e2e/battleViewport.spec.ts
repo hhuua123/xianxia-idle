@@ -6,7 +6,7 @@ for (const [width, height] of [[375, 667], [390, 844], [1280, 720], [1920, 1080]
     await page.goto('/e2e/fixtures/battle-numbers.html');
     await page.getByRole('button', { name: '打开战报' }).click();
     const dialog = page.getByRole('dialog', { name: '战斗纪要' });
-    const fits = async () => {
+    const fits = async (finished = false) => {
       const geometry = await dialog.evaluate((el) => {
         const r = el.getBoundingClientRect();
         const page = el.querySelector('.scroll-modal-page')!;
@@ -18,7 +18,12 @@ for (const [width, height] of [[375, 667], [390, 844], [1280, 720], [1920, 1080]
       expect(geometry.overflow).toBeLessThanOrEqual(1);
       expect(geometry.pageOverflow).toBeLessThanOrEqual(1);
       await expect(dialog.getByRole('button', { name: '关闭', exact: true })).toBeInViewport();
-      await expect(dialog.getByRole('button', { name: '跳过直达结算' })).toBeInViewport();
+      if (finished && width <= 680) {
+        await expect(dialog.locator('.xl-win')).toBeInViewport();
+        await expect(dialog.locator('.battle-settlement')).toBeInViewport();
+      } else {
+        await expect(dialog.getByRole('button', { name: '跳过直达结算' })).toBeInViewport();
+      }
     };
     await fits();
     if (width >= 1024) {
@@ -30,11 +35,21 @@ for (const [width, height] of [[375, 667], [390, 844], [1280, 720], [1920, 1080]
     }
     await dialog.getByRole('button', { name: '跳过直达结算' }).click();
     await expect(dialog.locator('.battle-settlement')).toBeVisible();
-    await fits();
-    await dialog.locator('.xl-fulllog summary').click();
-    await expect(dialog.getByRole('log')).toBeVisible();
-    await fits();
-    await dialog.locator('.xl-fulllog summary').click();
+    await fits(true);
+    if (width <= 760) {
+      await dialog.getByRole('button', { name: /^战报全文/ }).click();
+      const book = page.getByRole('dialog', { name: '逐回合战报' });
+      await expect(book.getByRole('log')).toBeVisible();
+      await expect(book.locator('.phone-sheet')).toBeInViewport({ ratio: 1 });
+      expect(await book.locator('.phone-sheet').evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      await book.getByRole('button', { name: '关闭' }).click();
+      await expect(book).toBeHidden();
+    } else {
+      await dialog.locator('.xl-fulllog summary').click();
+      await expect(dialog.getByRole('log')).toBeVisible();
+      await dialog.locator('.xl-fulllog summary').click();
+    }
+    await fits(true);
     await page.screenshot({ path: `/private/tmp/battle-one-screen-${width}.png` });
     await dialog.getByRole('button', { name: '关闭', exact: true }).click();
     await expect(dialog).not.toBeVisible();

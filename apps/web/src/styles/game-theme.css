@@ -357,6 +357,36 @@ input {
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
 }
+/* 右上角关闭键以卷页为基准，专用弹窗可覆盖默认位置。 */
+.scroll-modal-page:where(:has(> .scroll-modal-close)) {
+  position: relative;
+}
+.scroll-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text-secondary);
+  font: 26px/1 sans-serif;
+  cursor: pointer;
+}
+.scroll-modal-close:focus-visible {
+  outline: 2px solid var(--accent-jade);
+  outline-offset: -4px;
+}
+.scroll-modal-title:where(:has(+ .scroll-modal-close)) {
+  padding-inline: 28px;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 700px) {
+  :is(.library-mobile-detail, .alch-shop-mobile) .scroll-modal-page { padding-block: 16px; }
+  :is(.library-mobile-detail, .alch-shop-mobile) .scroll-modal-title { margin-bottom: 14px; }
+  :is(.library-mobile-detail, .alch-shop-mobile) .scroll-modal-close { top: 10px; }
+}
 .scroll-modal-title {
   margin: 0 0 24px;
   text-align: center;

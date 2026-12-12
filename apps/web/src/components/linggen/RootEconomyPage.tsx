@@ -1,3 +1,4 @@
+import { PhonePages } from '../phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
@@ -151,7 +152,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
       </button>
     </header>
 
-    <main className="lg-main re-main">
+    <main className="lg-main re-main"><PhonePages label="灵根与聚灵阵">
       <div className="re-layout">
         <section className="re-roots" aria-label="五行灵根">
           <div className="re-scene">
@@ -283,7 +284,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           {qi.frozen !== '0' && <p className="re-frozen">历史兑换凭据 {big(qi.frozen)} · 阵至 {poolUnlock} 级转入灵池</p>}
         </section>
       </div>
-    </main>
+    </PhonePages></main>
 
     <footer className="lg-footer re-footer">
       <div className="re-status" role="status">

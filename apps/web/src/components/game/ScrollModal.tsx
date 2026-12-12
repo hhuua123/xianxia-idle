@@ -1,8 +1,10 @@
+import { PhonePages, usePhone } from '../phone/PhonePages';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SealButton } from './SealButton';
 import { createPortal } from 'react-dom';
 export interface ScrollModalProps {
   open: boolean;
+  scene?: boolean;
   title: string;
   titleContent?: ReactNode;
   children: ReactNode;
@@ -13,6 +15,8 @@ export interface ScrollModalProps {
   focusTitle?: boolean;
   titleClassName?: string;
   titleAdornment?: ReactNode;
+  /** 保持主操作在翻页正文之外，逐页查看资料时仍可直接操作。 */
+  footer?: ReactNode;
   restoreFocus?: () => void;
 }
 /** 原生 dialog 保留焦点圈定、Escape 与关闭后焦点恢复，装饰轴杆不进入辅助技术树。 */
@@ -23,13 +27,17 @@ export function ScrollModal({
   children,
   onClose,
   className = '',
+  scene = false,
   closeLabel = '关闭',
   closePosition = 'bottom',
   focusTitle = false,
   titleClassName = '',
   titleAdornment,
+  footer,
   restoreFocus,
 }: ScrollModalProps) {
+  const compact = usePhone() && !scene;
+  const closeTop = closePosition === 'top-right' || compact;
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -51,6 +59,7 @@ export function ScrollModal({
     <dialog
       ref={ref}
       aria-label={title}
+      data-phone-dialog={compact || undefined}
       className={`scroll-modal ${className}`}
       onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onClose(); }}
       onKeyDown={(event) => {
@@ -70,9 +79,10 @@ export function ScrollModal({
         >
           {titleContent ?? title}{titleAdornment}
         </h2>
-        {closePosition === 'top-right' && <button type="button" className="scroll-modal-close" aria-label={closeLabel} onClick={onClose}>×</button>}
-        {open && children}
-        {closePosition === 'bottom' && <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">
+        {closeTop && <button type="button" className="scroll-modal-close" aria-label={closeLabel} onClick={onClose}>×</button>}
+        {open && (compact ? <PhonePages label={title}>{children}</PhonePages> : children)}
+        {open && footer}
+        {!closeTop && <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">
           {closeLabel}
         </SealButton>}
       </div>

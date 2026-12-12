@@ -46,6 +46,7 @@ for(const width of [375,1280]){
     const row=g.BESTIARY_HISTORY.realms[0],ids=[...new Set(['CGM_001',...row.enemies,row.boss])].sort();
     await seed(page,p);await open(page);
     await expect(page.getByLabel('图鉴收录进度')).toContainText(`${ids.length} / 120`);
+    await expect(page.locator('button.bestiary-card').first()).not.toContainText('？？？');
     for(const id of ids)await expect(page.getByRole('button',{name:`查看${g.getMonster(id)!.name}`,exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:'查看抱砂獭',exact:true})).toHaveCount(0);
     await page.screenshot({path:info.outputPath(`bestiary-history-${width}.png`)});
@@ -57,14 +58,14 @@ for(const width of [375,1280]){
   test(`图鉴封印、筛选分页与无泄漏 ${width}px`,async({page},info)=>{
     await page.setViewportSize({width,height:900});await seed(page,player());await open(page);
     await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 120');
-    await expect(page.locator('.bestiary-grid>li')).toHaveCount(g.BESTIARY_PROGRESS_RULES.pageSize);
+    await expect(page.locator('.bestiary-grid>li')).toHaveCount(width===375?15:g.BESTIARY_PROGRESS_RULES.pageSize);
     await expect(page.locator('.bestiary-page img[src*="/monsters/"]')).toHaveCount(0);
     await expect(page.getByText('苔眉麂',{exact:true})).toHaveCount(0);
     const columns=await page.locator('.bestiary-grid>li').evaluateAll(els=>new Set(els.slice(0,6).map(el=>Math.round(el.getBoundingClientRect().left))).size);
-    expect(columns).toBe(width===375?2:4);
-    await page.getByRole('button',{name:'下一页',exact:true}).click();await expect(page.getByRole('navigation',{name:'图录分页'})).toContainText('第 2 / 5 页');
+    expect(columns).toBe(width===375?3:4);
+    await page.getByRole('button',{name:'下一页',exact:true}).click();await expect(page.getByRole('navigation',{name:'图录分页'})).toContainText(width===375?'第 2 / 8 页':'第 2 / 5 页');
     await expect(page.locator('.bestiary-page')).not.toContainText(/CGM_\d+/);
-    await expect(page.locator('.bestiary-card small').first()).toHaveText('？？？');
+    await expect(page.locator('.bestiary-card.is-locked h3').first()).toHaveText('？？？');
     await page.getByLabel('图录篇章').selectOption('chuanguo');await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 117');
     await page.getByRole('searchbox').fill('吞日烬胎');await expect(page.getByRole('heading',{name:'未有相应记录'})).toBeVisible();
     await expect(page.locator('img[src*="CGM_058"]')).toHaveCount(0);
@@ -79,6 +80,7 @@ for(const width of [375,1280]){
     await expect(page.locator('.bestiary-page img[src*="CGM_010"]')).toHaveCount(0);
     const card=page.getByRole('button',{name:'查看苔眉麂',exact:true});await card.click();
     const detail=width===375?page.getByRole('dialog',{name:'生灵详情',exact:true}):page.getByRole('complementary',{name:'生灵详情',exact:true});
+    await expect(detail).not.toContainText(/CGM_\d+|？？？/);
     await expect(detail).toContainText(g.getMonster('CGM_001')!.lore);await expect(detail).toContainText('苔间掠影');
     const source=g.getBestiaryDropSources('CGM_001')[0];await expect(detail).toContainText(g.getItemConfig(source.items[0].itemId)!.name);
     for(const dark of [false,true]){

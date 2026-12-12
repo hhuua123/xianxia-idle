@@ -17,6 +17,13 @@ import { SealButton } from '../game';
 import { AtlasSeal } from './AtlasSeal';
 
 const { scroll } = MAP_CONFIG;
+export function atlasDestinations(player: PlayerState) {
+  const visible = getVisibleRealmNodes(player);
+  return MAP_CONFIG.nodes.filter(node => node.kind === 'sect'
+    ? player.mapProgress.lessons?.includes('sect')
+    : node.kind !== 'secret' || visible.some(realm => realm.id === node.id));
+}
+
 const nodeById = new Map(MAP_CONFIG.nodes.map((node) => [node.id, node]));
 const dragThreshold = 7;
 type Point = { x: number; y: number };
@@ -50,9 +57,7 @@ export function ScrollAtlas({
   const currentNode = nodeById.get(current) ?? nodeById.get(MAP_START_NODE_ID)!;
   const visible = getVisibleRealmNodes(player);
   const statuses = new Map(visible.map(({ id, status }) => [id as string, status]));
-  const nodes = MAP_CONFIG.nodes.filter(
-    (node) => node.kind === 'sect' ? player.mapProgress.lessons?.includes('sect') : node.kind !== 'secret' || statuses.has(node.id),
-  );
+  const nodes = atlasDestinations(player);
   const route = [
     nodeById.get(MAP_START_NODE_ID)!,
     ...visible.map(({ id }) => nodeById.get(id)!),

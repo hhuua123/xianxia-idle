@@ -1,3 +1,4 @@
+import { PhonePanel } from '../phone/PhonePanel';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { useId } from 'react';
 import {
@@ -42,10 +43,17 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
     const meta = SKILL_CONFIG.statMeta.find((entry) => entry.id === id)!;
     return <button key={id} type="button" data-ns-stat={id} data-selected={activeStat===id} title={`查看${meta.name}来源`}
       aria-label={`查看${meta.name}来源`} onClick={(e) => onStat(id, e.currentTarget)}>
-      <span>{meta.name}</span><AttributeNumber className="ns-number" value={stats[id]} suffix={meta.percent ? '%' : ''} /><span aria-hidden="true">›</span>
+      <span>{meta.name}</span><AttributeNumber className="ns-number" value={stats[id]} suffix={meta.percent ? '%' : ''} />
     </button>;
   };
   return <div className="ns-overview">
+    <section className="ns-stats" aria-label="人物属性" data-ns-anchor="stat-column">
+      <header><h2>人物属性</h2><span>综合战力 <NeishiNumber value={stats.power} compact /></span></header>
+      <p className="ns-stamina" aria-label="当前精力">精力 <strong>{player.stamina.current}/{player.stamina.dailyMax}</strong> · 储蓄 {player.stamina.reserve}/{player.stamina.reserveMax}</p>
+      <div className="ns-core">{core.map(statButton)}</div>
+      <div className="ns-secondary">{secondary.map(statButton)}</div>
+      <button type="button" className="ns-details" onClick={e=>onStat('health',e.currentTarget)}>属性详情</button>
+    </section>
     <section className="ns-stage" aria-label="人物与装备">
       <header className="ns-identity">
         <h2>{playerName}</h2>
@@ -81,15 +89,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
         })}
       </div>
     </section>
-    <section className="ns-stats" aria-label="人物属性" data-ns-anchor="stat-column">
-      <header><h2>人物属性</h2><span>综合战力 <NeishiNumber value={stats.power} compact /></span></header>
-<p className="ns-stamina" aria-label="当前精力">精力 <strong>{player.stamina.current}/{player.stamina.dailyMax}</strong> · 储蓄 {player.stamina.reserve}/{player.stamina.reserveMax}</p>
-      <div className="ns-core">{core.map(statButton)}</div>
-      <h3>攻防与身法</h3>
-      <div className="ns-secondary">{secondary.map(statButton)}</div>
-      <p className="ns-stat-hint">点选一项，查看来源与属性说明</p>
-    </section>
-    <section className="ns-loadout" data-ns-anchor="loadout" aria-label="功法摘要">
+    <PhonePanel title="功法摘要" trigger="功法配招" className="phone-neishi"><section className="ns-loadout" data-ns-anchor="loadout" aria-label="功法摘要">
       <div>
         <h3>主修心法</h3>
         <button type="button" className="ns-origin-skill" onClick={() => onSkills(origin ? origin.id : undefined)}>
@@ -106,7 +106,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
           })}
         </div>
       </div>
-    </section>
+    </section></PhonePanel>
     {realmMeets(player,CRAFTING_CONFIG.artifact.unlockRealm) && <section className="ns-artifact-summary" aria-label="本命法宝摘要">
       <img src="/assets/neishi/jade_life_cauldron.webp" alt={player.natalArtifact.name} />
       <div><small>本命法宝</small><h3>{player.natalArtifact.name}</h3><p>{player.natalArtifact.unlocked ? `${player.natalArtifact.level} 阶 · 器灵经验 ${player.natalArtifact.experience}` : '待激活 · 首次温养激活属性'}</p></div>

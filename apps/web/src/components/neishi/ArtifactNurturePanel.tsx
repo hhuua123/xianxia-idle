@@ -1,3 +1,5 @@
+import { PhonePages, usePhone } from '../phone/PhonePages';
+import { PhonePanel } from '../phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { RealmLabel } from '../game/RealmGrade';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -21,6 +23,8 @@ export function ArtifactNurturePanel({embedded = false}: {embedded?:boolean}) {
 }
 
 function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
+  const phone = usePhone();
+  const [reviewing, setReviewing] = useState(false);
   const p = useGameStore((s)=>s.player);
   const run = useGameStore((s)=>s.growthAction);
   const [ids,setIds] = useState<number[]>([]);
@@ -87,11 +91,15 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
         })}
       </div>
     </section>
-    <section className="ns-materials" aria-label="温养材料" data-ns-anchor="materials">
+    <PhonePanel title="温养材料" trigger="选择材料 · 温养" className="phone-neishi"><section className="ns-materials" aria-label="温养材料" data-ns-anchor="materials">
       <header><h2>温养材料</h2><p>从纳戒选择要投入的装备，也可单独使用玄铁。</p></header>
-      <div className="ns-material-stock">
+      {phone && <nav className="ns-feed-tabs" aria-label="温养步骤">
+        <button type="button" aria-pressed={!reviewing} onClick={()=>setReviewing(false)}>装备 · 已选 {ids.length}</button>
+        <button type="button" aria-pressed={reviewing} onClick={()=>setReviewing(true)}>玄铁与复核</button>
+      </nav>}
+      {(!phone || !reviewing) && <div className="ns-material-stock">
         <div><h3>候选装备</h3><span>已选 {ids.length} 件</span></div>
-        <div className="ns-material-list">
+        <PhonePages label="候选装备"><div className="ns-material-list">
           {available.map((entry)=>{
             const protectedItem = entry.locked || (!includeEnhanced && entry.enhanceLevel>0);
             const checked = ids.includes(entry.instanceId);
@@ -105,7 +113,7 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
             </label>;
           })}
           {!available.length && <p>纳戒中暂无装备，可投入玄铁。</p>}
-        </div>
+        </div></PhonePages>
         <label className="ns-include-enhanced">
           <input type="checkbox" checked={includeEnhanced} disabled={disabled} onChange={(e)=>{
             const value=e.target.checked;beginEdit();setIncludeEnhanced(value);
@@ -116,7 +124,8 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
             }
           }} /> 包含强化装备
         </label>
-      </div>
+      </div>}
+      {(!phone || reviewing) && <>
       <div className="ns-iron">
         <div><h3>玄铁投料</h3><span>持有 <NeishiNumber value={holding} /> 份</span></div>
         <div className="ns-iron-buttons">
@@ -146,7 +155,8 @@ function Nurture({sync,embedded}: {sync:SyncView; embedded:boolean}) {
         <button className="ns-primary ns-gold" type="button" data-ns-anchor="nurture-button" disabled={!canSubmit}
           onClick={()=>setConfirmation(preview)}>{sync.artifactFeedPending ? '等待温养回执' : '复核温养'}</button>
       </footer>
-    </section>
+      </>}
+    </section></PhonePanel>
     {confirmation && <NeishiDialog title="确认温养材料" className="ns-feed-confirm" close={()=>setConfirmation(null)}>
       <div className="ns-feed-confirm-body">
         <p className="ns-warning">温养会永久消耗以下材料，操作不可撤销。</p>

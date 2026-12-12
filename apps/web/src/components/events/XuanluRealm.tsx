@@ -1,3 +1,4 @@
+import { PhonePanel } from '../phone/PhonePanel';
 import {useEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react';
 import {XUANLU,getXuanluState,getItemConfig,countUnlockedItem,realmMeets,type XuanluDetail,type XuanluReceipt,type BattleResult,type SyncResponse} from '@xianxia/shared';
 import {useGameStore,settledLocalAction} from '../../stores/gameStore';
@@ -16,6 +17,7 @@ function NodeMark({cleared}:{cleared:boolean}) {
 export function XuanluRealm({onBack}:{onBack:()=>void}) {
   const p=useGameStore(s=>s.player),epoch=useGameStore(s=>s.inventorySaveEpoch);
   const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot),x=getXuanluState(p);
+  const [inspect,setInspect]=useState(false);
   const [selected,setSelected]=useState(Math.min(x.maxFloor+1,12));
   const [busy,setBusy]=useState(false),[notice,setNotice]=useActionNotice('');
   const [report,setReport]=useState<BattleResult|null>(null),[result,setResult]=useState<XuanluReceipt|null>(null);
@@ -53,15 +55,16 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
       <section className="xuanlu-map" aria-label="十二层玄炉山阶"><img className="xuanlu-landscape" src="/assets/xuanlu/scene.webp" alt="古炉遗址、矿洞和十二重石阶相连的山间秘境"/>
         <nav className="xuanlu-nodes" aria-label="选择玄炉层数">{XUANLU.floors.map((f,i)=>{
           const cleared=f.floor<=x.maxFloor,next=f.floor===x.maxFloor+1;
-          return <button key={f.floor} style={{'--node-x':`${positions[i][0]}%`,'--node-y':`${positions[i][1]}%`} as CSSProperties} data-cleared={cleared} data-selected={selected===f.floor} data-next={next} aria-pressed={selected===f.floor} aria-label={`第${f.floor}层${cleared?'已通关':next?'待挑战':'未解锁'}`} onClick={()=>setSelected(f.floor)} disabled={busy}><strong>{String(f.floor).padStart(2,'0')}</strong>{!next&&<NodeMark cleared={cleared}/>}</button>;
+          return <button key={f.floor} style={{'--node-x':`${positions[i][0]}%`,'--node-y':`${positions[i][1]}%`} as CSSProperties} data-cleared={cleared} data-selected={selected===f.floor} data-next={next} aria-pressed={selected===f.floor} aria-label={`第${f.floor}层${cleared?'已通关':next?'待挑战':'未解锁'}`} onClick={()=>{setSelected(f.floor);setInspect(true);}} disabled={busy}><strong>{String(f.floor).padStart(2,'0')}</strong>{!next&&<NodeMark cleared={cleared}/>}</button>;
         })}</nav>
         <p className="xuanlu-progress">已通关 <strong>{x.maxFloor} / 12</strong> 层</p>
       </section>
+      <PhonePanel title="守关者与掉落" trigger={`第 ${selected} 层 · ${enemy.name} · 掉落`} open={inspect} onOpenChange={setInspect}>
       <section className="xuanlu-detail" aria-label="守关者与随机材料"><h2>第{selected}层 · {enemy.name}</h2><img className="xuanlu-guardian" src="/assets/xuanlu/guardian.webp" alt={enemy.name}/><div className="xuanlu-lore"><span>{enemy.realmId==='jindan'?'金丹':'筑基'}{['初期','中期','后期','巅峰','圆满'][enemy.periodIndex]}</span><p>{enemy.intro}</p></div>
         <div className="xuanlu-drop-heading"><h3>可能掉落</h3></div>
         <ul className="xuanlu-core-drops">{XUANLU.coreItemIds.map(id=><li key={id}><img src={getItemConfig(id)!.icon} alt=""/><ItemName itemId={id}/></li>)}</ul>
         <div className="xuanlu-basic-drops"><span>随机</span>{XUANLU.basicDrops.map(d=><div key={d.itemId}><img src={getItemConfig(d.itemId)!.icon} alt=""/><ItemName itemId={d.itemId}/></div>)}</div>
-      </section>
+      </section></PhonePanel>
     </div>
     <footer className="xuanlu-footer">
       <div className="xuanlu-challenge"><SealButton disabled={disabled||locked||selected!==x.maxFloor+1||insufficient} onClick={()=>void run({type:'xuanluChallenge',floor:selected,actionId:x.actionId+1})}>{challengeLabel}</SealButton><small>挑战每层消耗 1 点精力 · 当前 {p.stamina.current+p.stamina.reserve} 点</small></div>

@@ -1,3 +1,4 @@
+import { PhonePanel } from '../phone/PhonePanel';
 import { BattleLogText } from '../game/BattleLogText';
 import { GongfaStatusList } from '../game/GongfaStatusList';
 import { formatAttribute, exactAttribute } from '../game/AttributeNumber';
@@ -125,7 +126,8 @@ export function GongfaArena({
   const origin = visiblePlayer.skills.originSkillId;
   return (
     <div className="arena-layout">
-      <aside className="gongfa-surface arena-targets" aria-labelledby="arena-target-title">
+      <PhonePanel title="演武目标" trigger={'选择木人 · '+SKILL_CONFIG.dummies.find(d=>d.id===targetId)?.name}>
+      <aside className="gongfa-surface arena-targets"  aria-labelledby="arena-target-title">
         <h2 id="arena-target-title">选择木人</h2>
         <fieldset className="arena-target-list">
           <legend className="sr-only">演武目标</legend>
@@ -160,7 +162,7 @@ export function GongfaArena({
           ))}
         </fieldset>
         <p className="gongfa-note">每场重置生命与神识，不消耗资源、不获得奖励。</p>
-      </aside>
+      </aside></PhonePanel>
       <section className="arena-field" aria-label="青云演武场">
         {battle ? (
           <XingluoBattle report={battle} scene={scene}
@@ -217,7 +219,7 @@ export function GongfaArena({
             </SealButton>
           </div>
         </div>
-        {battle && !playing && <ArenaDiagnosis battle={battle} left={left} right={right} player={visiblePlayer} onLoadout={onLoadout} />}
+        {battle && !playing && <PhonePanel title="实战诊断" trigger="实战诊断"><ArenaDiagnosis battle={battle} left={left} right={right} player={visiblePlayer} onLoadout={onLoadout} /></PhonePanel>}
         {report && <BattleReportModal report={report} title="演武战报" scene={{ id: 'arena', kind: 'arena' }} onClose={() => setReport(null)} />}
       </section>
     </div>

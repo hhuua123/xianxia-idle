@@ -1,5 +1,7 @@
+import { AttributeNumber } from '../game/AttributeNumber';
+import { usePhone } from '../phone/PhonePages';
 import { useState, type ReactNode } from 'react';
-import { PET_CONFIG, COMBAT_STAT_IDS, SKILL_CONFIG, petV3Node, petV3Panel, petV3Aptitudes, petV3Qualified, petV3EmperorBonus, getPetBattleInput } from '@xianxia/shared';
+import { PET_CONFIG, COMBAT_STAT_IDS, SKILL_CONFIG, petV3Node, petV3Panel, petV3GoldCount, petV3Aptitudes, petV3Qualified, petV3EmperorBonus, getPetBattleInput } from '@xianxia/shared';
 import { GameNumber, ScrollModal } from '../game';
 import {
   APTITUDE_INFO, SPECIES_COPY, aptitudeBonusText, bloodStageInfo, petRealmOf, realmPeriodName, speciesAssist, stageRealmCap,
@@ -44,7 +46,7 @@ export function PetRoster({ yard, selectedId, onSelect, onAcquire }: {
         })}
         {Array.from({ length: empty }, (_, i) => (
           <li key={`empty-${i}`}>
-            <button type="button" className="pet-roster-item pet-roster-empty" onClick={onAcquire}>
+            <button type="button" className="pet-roster-item pet-roster-empty" aria-label="空位 收服新灵兽" onClick={onAcquire}>
               <span className="pet-roster-empty-mark" aria-hidden="true">＋</span>
               <span className="pet-roster-text"><strong>空位</strong><small>收服新灵兽</small></span>
             </button>
@@ -128,6 +130,7 @@ const STAT_ROWS = [
 
 /** 战斗属性、来源与助攻说明。数值全部来自 getPetYard 的 panel/sources/aura。 */
 export function PetCombatCard({ entry, active }: { entry: PetEntry; active: boolean }) {
+  const phone = usePhone();
   const [open, setOpen] = useState(false);
   const { pet, panel, sources, aura } = entry;
   const assist = speciesAssist(pet.speciesId);
@@ -142,7 +145,11 @@ export function PetCombatCard({ entry, active }: { entry: PetEntry; active: bool
     const number = (n: number) => n.toLocaleString('zh-CN', {maximumFractionDigits: 3});
     return <section className="pet-card pet-combat" aria-labelledby="pet-combat-title">
       <header className="pet-card-head"><h3 id="pet-combat-title">战斗之能</h3><span className={`pet-chip ${active ? 'pet-chip--on' : ''}`}>{active ? '出战生效中' : '未出战'}</span></header>
-      <dl className="pet-stats">{STAT_ROWS.map(([id,label]) => <div key={id}><dt>{label}</dt><dd><GameNumber value={stats[id]} suffix={id === 'accuracy' || id === 'crit' ? '%' : ''}/></dd></div>)}</dl>
+      <dl className="pet-stats">{phone ? <>
+        {SKILL_CONFIG.statMeta.map(({id,name,percent}) => <div key={id}><dt>{name}</dt>
+          <dd><AttributeNumber value={stats[id]} suffix={percent ? '%' : ''} /></dd></div>)}
+        <div className="pv-gold"><dt>金资质</dt><dd>{petV3GoldCount(pet.v3)} / {COMBAT_STAT_IDS.length}</dd></div>
+      </> : STAT_ROWS.map(([id,label]) => <div key={id}><dt>{label}</dt><dd><GameNumber value={stats[id]} suffix={id === 'accuracy' || id === 'crit' ? '%' : ''}/></dd></div>)}</dl>
       <button type="button" className="pet-link pet-sources-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>查看全部属性与战斗说明</button>
       <div className="pet-assist"><p className="pet-assist-line"><span className="pet-assist-cycle">独立参战 · 速度 <b>{number(stats.speed)}</b></span><span aria-hidden="true">→</span><span>{assist.skillName} · <span className="pet-dmg" data-channel={assist.channelTone}>{assist.channel}</span></span></p>
         <p><span className="pet-assist-label">皇级共契</span>{bonus.fraction > 0 ? <>宿主{name(bonus.stat)} +{number(bonus.fraction*100)}% · 同属性取最高</> : '未激活'}</p></div>

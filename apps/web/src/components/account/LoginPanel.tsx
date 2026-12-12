@@ -1,3 +1,4 @@
+import { PhonePanel } from '../phone/PhonePanel';
 import { UpdateControls } from './UpdateControls';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { accountMemory, type RememberedAccount } from '../../services/accountMemory';
@@ -25,6 +26,9 @@ export function LoginPanel() {
   const [error, setError] = useState(view.needsReauth ? '登录已失效，请重新登录' : '');
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmName, setConfirmName] = useState<string | null>(null);
+  const [routeOpen,setRouteOpen] = useState(false);
+  const [routeError, setRouteError] = useState('');
+  const [accountOpen,setAccountOpen] = useState(false);
   const [serverDraft, setServerDraft] = useState(apiBaseUrl);
   const passwordRef = useRef<HTMLInputElement>(null);
   const ids = { user: useId(), pass: useId(), hint: useId(), error: useId() };
@@ -93,17 +97,18 @@ export function LoginPanel() {
       </header>
       <ScrollCard variant="jade" className="gate-card login-card" aria-labelledby={ids.user}>
         {accounts.length > 0 && (
+          <PhonePanel title="本机云籍" trigger={`切换账号 · ${accounts.length}`} open={accountOpen} onOpenChange={setAccountOpen}>
           <section className="gate-accounts" aria-label="选择账号">
             <h2 className="gate-section-title">本机云籍</h2>
             <AccountList
               accounts={accounts}
               current={view.online && !view.needsReauth ? view.username : undefined}
               busy={busy && busy !== 'submit' && busy !== 'register' ? busy : null}
-              onPick={pick}
+              onPick={account=>{setAccountOpen(false);void pick(account);}}
               onForget={(account) => void accountMemory.forget(account.apiBaseUrl, account.username)}
             />
             <div className="gate-divider" aria-hidden="true"><span>或登入其他账号</span></div>
-          </section>
+          </section></PhonePanel>
         )}
         <form
           className="gate-form"
@@ -176,7 +181,8 @@ export function LoginPanel() {
             {busy === 'submit' || busy === 'register' ? '正在连接' : '登入云籍'}
           </SealButton>
         </form>
-        <details className="gate-route">
+        <PhonePanel title="线路设置" trigger="线路设置" open={routeOpen} onOpenChange={next => { setRouteError(''); setRouteOpen(next); }}>
+        <details className="gate-route" open={routeOpen || undefined}>
           <summary>线路设置</summary>
           <div className="gate-route-body">
             <label className="gate-field">
@@ -188,15 +194,17 @@ export function LoginPanel() {
                 autoComplete="off"
                 spellCheck={false}
                 disabled={!!busy}
-                onChange={(e) => setServerDraft(e.target.value)}
+                onChange={(e) => { setRouteError(''); setServerDraft(e.target.value); }}
               />
             </label>
             <p className="gate-hint">填写 http(s)://主机:端口，留空使用当前网站。不同线路的账号互不相通。</p>
+            {routeError && <p className="gate-error" role="alert">{routeError}</p>}
             <SealButton
               variant="ink"
               disabled={!!busy}
               onClick={() => {
                 setError('');
+                setRouteError('');
                 try {
                   syncClient.setApiBaseUrl(serverDraft);
                   const next = syncClient.getApiBaseUrl();
@@ -204,15 +212,16 @@ export function LoginPanel() {
                   setApiBaseUrl(next);
                   setUsername(accountMemory.list(next)[0]?.username ?? '');
                   setPassword('');
+                  setRouteOpen(false);
                 } catch (e) {
-                  setError(errorText(e));
+                  setRouteError(errorText(e));
                 }
               }}
             >
               保存线路
             </SealButton>
           </div>
-        </details>
+        </details></PhonePanel>
       </ScrollCard>
       <UpdateControls login disabled={!!busy} />
       <ScrollModal

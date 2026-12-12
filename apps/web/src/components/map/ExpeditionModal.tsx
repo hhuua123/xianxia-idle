@@ -62,7 +62,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
   const reason = busy ? '行迹正在记入云籍…' : pending ? '机缘未决，且先作出抉择。'
     : remaining === 0 ? '今日历练已满，明日再续山行。' : insufficient ? '精力不足，暂且收束行迹。' : '';
   return (
-    <ScrollModal open title={`${cfg.name} · 山中历练`} onClose={onClose} className="expedition-dialog" focusTitle>
+    <ScrollModal scene open title={`${cfg.name} · 山中历练`} onClose={onClose} className="expedition-dialog" focusTitle>
       <div className="journey-scene" aria-hidden="true" />
       <div className="journey-frame" aria-hidden="true" />
       <button className="journey-close" aria-label="收起历练" title="关闭弹窗，保留历练进度" onClick={onClose}>×</button>
@@ -107,13 +107,13 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           <span className="journey-gate-seal">{progress.bossDefeated ? '通' : guardian?.kind === 'boss' ? '首' : '精'}</span>
           <h3>{progress.bossDefeated ? '此间山路，已尽入眼底' : `${guardian?.kind === 'boss' ? '守关' : '段末精英'} · ${guardian?.leader.name}`}</h3>
           <p>{progress.bossDefeated ? '三段已破，可返回舆图继续前行，或一键历练。' : '胜则开路，气血与灵力回满；败则退回本段起点。'}</p>
-          {!progress.bossDefeated && condition.healthBp < MAP_CONFIG.expedition.restBelowBp && <p className="journey-warning">气血未复；可重新开始本段恢复状态，但本段进度需重打。</p>}
+          {!progress.bossDefeated && condition.healthBp < MAP_CONFIG.expedition.healthWarningBp && <p className="journey-warning">气血未复；可重新开始本段恢复状态，但本段进度需重打。</p>}
           {guardian ? <SealButton variant="jade" disabled={!canAct} onClick={() => act({ type: 'explore', realmId: id })}>
             {guardian.kind === 'boss' ? '挑战守关 Boss' : '迎战段末精英'} · {MAP_CONFIG.exploreCost} 精力
           </SealButton> : <SealButton onClick={onClose}>返回山河舆图</SealButton>}
         </div>}
         <div className="journey-message" role="status">
-          {reason || (progress.bossDefeated ? '山路已通，前程再启。' : '山风穿林，前路自有机缘。')}
+          {reason || (progress.bossDefeated ? '山路已通，前程再启。' : paths?.includes('rest') ? '本段仅此一处可歇脚，错过便不再出现。' : '山风穿林，前路自有机缘。')}
           {pending && <SealButton onClick={onEncounter} disabled={busy}>继续机缘抉择</SealButton>}
         </div>
         <p className="journey-instruction">{step ? <>每次消耗 <b>{MAP_CONFIG.exploreCost}</b> 精力；前进须战斗或机缘，调息不推进</> : '三段关隘皆破，莫忘收取行囊中的宝箱。'}</p>

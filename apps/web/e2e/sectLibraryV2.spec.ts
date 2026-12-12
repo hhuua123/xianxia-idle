@@ -1,14 +1,32 @@
 import { enterWithPlayer } from './accountHelpers';
-import {test,expect} from '@playwright/test';
+import {test,expect,type Locator} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
 test.use({actionTimeout:10000});
+
+async function closeMobileDetail(dialog: Locator) {
+  const close = dialog.getByRole('button', {name:'关闭', exact:true});
+  await expect(close).toBeInViewport({ratio:1});
+  const box = await close.boundingBox();
+  const paper = await dialog.locator('.scroll-modal-page').boundingBox();
+  const title = await dialog.locator('.scroll-modal-title').boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  const inset = paper!.x + paper!.width - box!.x - box!.width;
+  expect(inset).toBeGreaterThanOrEqual(0);
+  expect(inset).toBeLessThanOrEqual(16);
+  expect(box!.y + box!.height / 2).toBeGreaterThanOrEqual(title!.y);
+  expect(box!.y + box!.height / 2).toBeLessThan(title!.y + title!.height);
+  await close.click();
+  await expect(dialog).toBeHidden();
+}
+
 const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof sharedModule;
 for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与丹堂境界隐藏 ${width} ${dark}`,async({page})=>{
  let p=g.createInitialPlayerState();p.realm.realmId='qi';p.lifespan.base=g.getRealmConfig('qi').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p.sect.rank=2;p.sect.contribution=1000;
  p.mapProgress.lessons=[...g.GUIDE_MODULES];
  await enterWithPlayer(page, p);
- await page.setViewportSize({width,height:900});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
+ await page.setViewportSize({width,height:width===375?667:900});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
  await page.getByRole('button',{name:'宗门大殿',exact:true}).click();
  const people=page.getByRole('complementary',{name:'在场人物'});
  await people.getByRole('button').last().click();await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -30,7 +48,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与�
  await market.getByRole('button',{name:'查看流泉剑',exact:true}).click();
  const goodsDetail=width===375?page.getByRole('dialog',{name:'物资详情',exact:true}):market.getByRole('region',{name:'物资详情'});
  await expect(goodsDetail).toContainText('流泉剑');await expect(goodsDetail.locator('img')).toBeVisible();
- if(width===375)await page.keyboard.press('Escape');
+ if(width===375)await closeMobileDetail(goodsDetail);
  await page.screenshot({path:`/private/tmp/sect-market-${width}-${dark?'dark':'light'}.png`});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await page.getByRole('button',{name:'返回宗门',exact:true}).click();
@@ -46,9 +64,35 @@ for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与�
  const detail=width===375?page.getByRole('dialog',{name:'典籍详情',exact:true}):page.getByRole('region',{name:'典籍详情'});
  await expect(detail.locator('img[data-gongfa-art]')).toBeVisible();await expect.poll(()=>detail.locator('img[data-gongfa-art]').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
  await detail.getByRole('button',{name:'兑换入纳戒',exact:true}).click();await page.getByRole('dialog',{name:'确认兑换',exact:true}).getByRole('button',{name:'确认兑换',exact:true}).click();await expect(detail.getByRole('button',{name:'前往纳戒研习',exact:true})).toBeVisible();
- if(width===375)await page.keyboard.press('Escape');
+ if(width===375){
+   await expect(page.locator('.action-notice-stack')).not.toContainText('处理中');
+   await detail.screenshot({path:test.info().outputPath('manual-detail.png')});
+   await closeMobileDetail(detail);
+   await expect(catalogue).toBeVisible();
+ }
  await page.screenshot({path:`/private/tmp/library-v2-${width}-${dark?'dark':'light'}.png`});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await page.getByRole('button',{name:'返回宗门',exact:true}).click();await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();const shop=page.getByRole('region',{name:'长老丹药铺'});
- // 丹房练气即开；境界隐藏体现在货架品阶只到一品。
+ // 练气可查看商店，货架品阶只到一品。
  await expect(shop).toBeVisible();const grades=shop.getByRole('navigation',{name:'货架品阶'}).getByRole('button');await expect(grades).toHaveCount(1);await expect(grades).toHaveText('一品');
+});
+
+test('手机丹方与丹药详情关闭后留在长老商店',async({page})=>{
+  let player=g.createInitialPlayerState();
+  player.realm.realmId='foundation';
+  player.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
+  player=g.joinSect(player,'qingyun').nextState;
+  player.mapProgress.lessons=[...g.GUIDE_MODULES];
+  await page.setViewportSize({width:375,height:667});
+  await enterWithPlayer(page,player);
+  await navigateTo(page,'宗门');
+  for(const name of ['炼丹房','与其交流','丹方与丹药']){
+    await page.getByRole('button',{name,exact:true}).click();
+  }
+  const shop=page.getByRole('region',{name:'长老丹药铺'});
+  for(const name of ['求购丹方','购买丹药']){
+    await shop.getByRole('button',{name}).click();
+    await shop.locator('.alch-shop-select').first().click();
+    await closeMobileDetail(page.getByRole('dialog',{name:'丹药货品详情'}));
+    await expect(shop).toBeVisible();
+  }
 });

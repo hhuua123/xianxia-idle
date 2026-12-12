@@ -809,7 +809,10 @@
   .atlas-scroll {
     grid-template-rows: clamp(255px, 49dvh, 460px) auto;
   }
+  /* 上下排列时由 atlas-content 承接地图和行程笺的全部纵向手势。 */
   .atlas-itinerary {
+    overflow: visible;
+    overscroll-behavior: auto;
     margin-top: 0.65rem;
   }
   .atlas-node {
@@ -817,6 +820,9 @@
   }
   .atlas-node .atlas-seal-image {
     width: 44px;
+  }
+  .atlas-dossier-body {
+    overscroll-behavior-y: auto;
   }
   .atlas-sect-profile {
     grid-template-columns: 52px minmax(0, 1fr);
