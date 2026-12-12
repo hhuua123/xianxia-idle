@@ -28,4 +28,6 @@ node scripts/cos/assets.mjs verify apps/web/dist
 
 当新图片尚未上传时，构建时设置 `COS_PUBLISHED_ONLY=1` 并指定 `VITE_STATIC_ORIGIN`。仅使用 `apps/web/cos-published.json` 记录的已验证对象，其他图片带内容版本号走同源，CSS 与 JS 也走同源。全量上传并验证后才刷新此清单。混合模式用相同环境变量运行 `node scripts/cos/browser.mjs` 检查线上入口。全远端发布工具仅适用于完整上传模式。
 
-首次登录后 Web 发布包分四路下载图片，按版本化 URL 写入 IndexedDB。设置中可暂停、继续或重试。浏览器清理站点数据会触发重新下载。CSS 引用的背景图仍使用 HTTP 缓存。
+桌面 Web 首次登录后分四路下载图片，按版本化 URL 写入 IndexedDB。触屏客户端及设置了 `VITE_ART_ON_DEMAND=1` 的 iPhone 安装包按需加载，不自动预存全库。只有玩家在设置中点「预存素材」才逐张读取并缓存，允许暂停、继续或重试。游戏正在同步或页面隐藏时，暂缓下一张请求。CSS 引用的背景图仍使用 HTTP 缓存。
+
+iPhone 发布脚本使用混合模式。页面展示使用 COS 直链。预存需要由脚本读取图片内容，当前安装站点没有对应的 COS 跨域读取权限，这一步使用安装站点自带的同版本文件。若更换安装来源或改用 COS 预存，应先以实际安装站点的 Origin 核对 CORS 响应，再同步调整 `imageDownload.ts` 的预存来源。

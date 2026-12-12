@@ -5,7 +5,7 @@ import { initialSave, privateActionSeed } from '../src/services/sync';
 import { hash } from 'bcryptjs';
 import {
   getRealmConfig,
-  freshAlchemy, GUIDE_MODULES,
+  freshAlchemy, GUIDE_MODULES, testSpiritRoots,
   getSpiritArrayLevel,
   getCultivationStorageCap,
   keyedUniform,
@@ -31,6 +31,8 @@ async function main() {
     ...save, state: { ...save.state, story: { version: 1, completed: { prologue: 'humble', ...save.state.story?.completed } } },
   }, meta);
   const save = initialSave(Date.now());
+  save.state = testSpiritRoots(save.state, 7, 19).nextState;
+  save.state.mapProgress.lessons = [...GUIDE_MODULES];
   // 青石林要求炼气；更高境界会气势碾压免战、不出战报。炼气十层稳胜守关且有真实战报。
   save.state.realm.realmId = 'qi';
   save.state.realm.layer = 10;
@@ -54,6 +56,8 @@ async function main() {
     await storage.createUser(account, await hash('browser-gongfa-password', 4), cloud);
   }
   const commerceSave = initialSave(Date.now());
+  commerceSave.state = testSpiritRoots(commerceSave.state, 7, 19).nextState;
+  commerceSave.state.mapProgress.lessons = [...GUIDE_MODULES];
   commerceSave.state.realm.realmId = 'yuanying';
   commerceSave.state.lifespan.base = getRealmConfig('yuanying').baseLifespan;
   await storage.createUser(
@@ -85,6 +89,7 @@ async function main() {
   tribulationSave.state.lifespan.base = realm.baseLifespan;
   // 已测灵根才显示渡劫入口。
   tribulationSave.state.spiritRoots.fateRemark = '金骨天成';
+  tribulationSave.state.mapProgress.lessons = [...GUIDE_MODULES];
   if (tribulationSave.state.qiV2) tribulationSave.state.qiV2.rootTested = true;
   tribulationSave.rngSeed = '10'.repeat(32);
   while (true) {
@@ -100,6 +105,8 @@ async function main() {
   );
   for (const account of ['browser_inventory_retry', 'browser_inventory_lost']) {
     const inventorySave = initialSave(Date.now());
+    inventorySave.state = testSpiritRoots(inventorySave.state, 7, 19).nextState;
+    inventorySave.state.mapProgress.lessons = [...GUIDE_MODULES];
     inventorySave.state = addItem(inventorySave.state, 'gift_sword', 2).nextState;
     inventorySave.state = addItem(inventorySave.state, 'lingcao_1', 3).nextState;
     await storage.createUser(account, await hash('browser-inventory-password', 4), inventorySave);

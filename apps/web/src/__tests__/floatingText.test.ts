@@ -2,6 +2,12 @@ import { beforeEach, expect, it } from 'vitest';
 import { configureFloatingScope, floatText, useFloatingText } from '../components/game/FloatingTextLayer';
 import { useGameStore } from '../stores/gameStore';
 beforeEach(() => {configureFloatingScope(()=>'default');useFloatingText.getState().clear();});
+it('不为同步和普通操作回执飘字，保留实际收获、突破和失败提醒', () => {
+  for (const text of ['同步中','处理中…','已记录','已同步','请求成功','装备已成功。','操作已确认']) floatText(text);
+  expect(useFloatingText.getState().entries).toHaveLength(0);
+  for (const text of ['灵石 +25','突破成功','上传成功，设备缓存写入失败']) floatText(text);
+  expect(useFloatingText.getState().entries.map(e=>e.text)).toEqual(['灵石 +25','突破成功','上传成功，设备缓存写入失败']);
+});
 it('飘字不改变玩家/存档，密集反馈有界，清理旧动画不会误删新反馈', () => {
   const player = useGameStore.getState().player;
   const saved = localStorage.getItem('xianxia-local-save-v1');

@@ -128,7 +128,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const openSources = (anchor: SourceAnchor) => setSourceSection(anchor);
   const actionMessage = useMemo(() => state.phase==='failed'
     ? `${COMMAND_LABEL[state.command] ?? '操作'}未结算：${message}${state.stale ? '' : '。本次未扣除资源，选择已保留。'}`
-    : state.phase==='done' ? <>{COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '操作'}{state.adopted ? '已核对确认' : '成功'}{state.receipt.count>1&&` ×${state.receipt.count}`}{state.receipt.stopReason&&`（停止：${petReason(state.receipt.stopReason)}）`}<ReceiptCost cost={state.receipt.cost}/>{Object.keys(state.receipt.grant).length>0&&<> · 获得 <GrantList grant={state.receipt.grant}/></>}</> : '', [state, message]);
+    : state.phase==='done' && (state.adopted || state.receipt.stopReason || Object.keys(state.receipt.grant).length>0) ? <>{COMMAND_LABEL[state.receipt.command as PetCommand['type']] ?? '灵兽'}{state.adopted && '已核对确认'}{state.receipt.count>1&&` ×${state.receipt.count}`}{state.receipt.stopReason&&`（停止：${petReason(state.receipt.stopReason)}）`}<ReceiptCost cost={state.receipt.cost}/>{Object.keys(state.receipt.grant).length>0&&<> · 获得 <GrantList grant={state.receipt.grant}/></>}</> : '', [state, message]);
 
 
   const capacity = getSpiritArrayLevel(player.spiritArrayLevel, player.qiEconomyRulesVersion).poolCapacity;

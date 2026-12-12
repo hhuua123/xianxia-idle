@@ -1,4 +1,4 @@
-import { enterWithPlayer, loginAs, settledPlayer } from './accountHelpers';
+import { enterWithPlayer, loginAs, readFirstLessons, settledPlayer } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -14,6 +14,7 @@ function fixture(options:{herb?:number;array?:number;food?:number}={}) {
   const old=g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),stamp),stamp);
   let player=g.migrateQiEconomyV2(old,stamp,true);
   player=g.testSpiritRoots(player,7,4).nextState;
+  player.mapProgress.lessons=[...g.GUIDE_MODULES];
   player.realm={realmId:'qi',periodIndex:0,layer:1,cultivationMicro:'0'};
   player.lifespan.base=130;
   player.spiritArrayLevel=options.array ?? 1;
@@ -80,10 +81,11 @@ test('新档五根一阶，免费测试恰一次，首培按报价扣费',async(
   const fresh=g.migrateQiEconomyV2(old,stamp,true);
   fresh.spiritQi=g.qiV2Array(fresh.spiritArrayLevel).capacity;
   await start(page,fresh);
+  await button(page,'测灵根 · 窥探天机').click();
+  await readFirstLessons(page);
   await navigateTo(page,'灵根');
   await expect(page.getByRole('group',{name:'选择灵根'}).getByRole('button')).toHaveCount(5);
   await expect(page.getByRole('group',{name:'选择灵根'})).toContainText('废品第 1 阶');
-  await button(page,'免费测灵根').click();
   await expect(button(page,'免费测灵根')).toHaveCount(0);
   await expect.poll(async()=>(await settledPlayer(page)).qiV2?.rootTested).toBe(true);
   // 先天亲和的灵根永久减耗，报价以按钮为准（基础 150）。
@@ -104,6 +106,7 @@ test('升阵缺灵草 → 药园并恢复材料来源焦点',async({page})=>{
   await button(page,/^前往药园/).click();
   await expect(page.getByRole('region',{name:'药园',exact:true})).toContainText('灵草仓');
   await expect(page.getByRole('region',{name:'药园',exact:true}).getByText('约10分后满仓')).toBeVisible();
+  await page.getByRole('dialog',{name:'药园',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
   await button(page,'返回聚灵阵').click();
   await expect(page.getByRole('region',{name:'聚灵阵',exact:true})).toBeVisible();
   await expect(button(page,/^前往药园/)).toBeFocused();
@@ -159,8 +162,9 @@ test('19级散失、20级灵池开放，保留兑换与每日配额限制',async
 test('新版联机培养 503→核对原请求，显示真实扣费与回执',async({page})=>{
   await page.goto('/');
   await loginAs(page, 'browser_qi_v2', 'browser-qiv2-password');
+  await button(page,'测灵根 · 窥探天机').click();
+  await readFirstLessons(page);
   await navigateTo(page,'灵根');
-  await button(page,'免费测灵根').click();
   await expect(page.getByRole('status').filter({hasText:'测灵根完成'})).toBeVisible();
   let unavailable=true;
   const requests:unknown[]=[];
@@ -191,7 +195,7 @@ test('新版联机培养 503→核对原请求，显示真实扣费与回执',as
   await button(page,'确认招募 1 人').click();
   const hire=await hireResponse;
   expect(hire.status(),await hire.text()).toBe(200);
-  await expect(page.getByRole('status').filter({hasText:'招募已确认'})).toBeVisible();
   await expect(page.locator('.cave-workforce')).toContainText('11');
+  await expect(page.locator('.is-action-notice').filter({hasText:'招募已确认'})).toHaveCount(0);
   await screenshot(page,'cloud-cave-recruited');
 });

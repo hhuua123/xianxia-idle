@@ -1,4 +1,4 @@
-import { enterWithPlayer, loginAs } from './accountHelpers';
+import { enterWithPlayer, loginAs, readFirstLessons } from './accountHelpers';
 import { inspectAtlasNode } from './lobbyHelpers';
 import { navigateTo, toggleTheme, saveOnline } from './lobbyHelpers';
 import { test, expect } from '@playwright/test';
@@ -58,12 +58,15 @@ for (const width of [375, 1280]) {
     );
     expect(roots.length).toBeGreaterThan(0);
     expect(await localKeys()).toEqual([]);
+    await readFirstLessons(page);
     await navigateTo(page, '洞府');
+    if (width === 375) await page.getByRole('button',{name:'管理设施'}).click();
     // 新档灵田尚无驻守；先断网，再派一名灵仆并确认派遣，留下一条待存。
     await page.route('**/api/sync/gongfa-v1', (route) => route.abort());
     const farm = page.getByRole('region', { name: '灵田详情', exact: true });
     await farm.getByRole('button', { name: '灵田灵仆+1', exact: true }).click();
     await farm.getByRole('button', { name: '确认派遣', exact: true }).click();
+    if (width === 375) await page.getByRole('dialog',{name:'灵田'}).getByRole('button',{name:'关闭',exact:true}).click();
     await page.getByRole('button', { name: '返回大厅', exact: true }).click();
     await expect(strip).toContainText('待存 1');
     await saveOnline(page);

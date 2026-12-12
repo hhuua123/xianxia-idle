@@ -26,6 +26,7 @@ import {
   type PlayerState,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type CommerceCommand } from '../stores/gameStore';
+import { useBattleScene } from '../services/receiptClaims';
 import { syncClient } from '../services/syncClient';
 import { FairPanel } from '../components/events/WorldPanels';
 import {
@@ -61,6 +62,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [bribeOpen, setBribeOpen] = useState(false);
   const [sumeruOpen, setSumeruOpen] = useState(false);
   const [battle, setBattle] = useState<CommerceBattleDetail>();
+  useBattleScene(`${mode}:${locationId}:${selectedFloor}:${sumeruOpen}`);
   const { unlockedFloor, defeatedGolems, bribedGate } = player.commerce;
   const unavailable = sync.online && sync.busy;
   const outer = mode === 'outer' || unlockedFloor === 0;

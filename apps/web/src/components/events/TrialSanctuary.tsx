@@ -1,4 +1,5 @@
 import { PhonePanel } from '../phone/PhonePanel';
+import { useBattleScene } from '../../services/receiptClaims';
 import {WendingTower} from './WendingTower';
 import { useActionNotice } from '../game/ActionNotice';
 import {useState,useEffect,useSyncExternalStore} from 'react';
@@ -18,6 +19,7 @@ function LegacyTrialSanctuary({kind,onBack}:{kind:'tower'|'forbidden';onBack:()=
   const [inspect,setInspect]=useState(false);
   const [requested,setRequested]=useState(progress+1),[busy,setBusy]=useState(false),[notice,setNotice]=useActionNotice(''),[report,setReport]=useState<BattleResult|null>(null),[scene,setScene]=useState<BattleSceneRef>();
   const selected=Math.min(requested,cfg.floors.length),floor=cfg.floors[selected-1];
+  useBattleScene(`${kind}:${inspect}:${selected}`);
   const locked=!realmMeets(p,cfg.requiredRealm)||(kind==='forbidden'&&(!p.sect.currentSectId||(p.sect.rank??-1)<TRIAL_CONFIG.forbidden.minRank));
   const epoch=useGameStore(s=>s.inventorySaveEpoch);
   useEffect(()=>{setReport(null);setNotice('');setRequested(progress+1);setBusy(false);},[sync.generation,epoch]);

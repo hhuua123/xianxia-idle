@@ -18,7 +18,7 @@ export function useSystemSubmit() {
       const { feedback, response } = await confirmProgressionAction(() => action(command));
       const receipt = response?.actionResults.at(-1);
       if (!feedback.ok) setNotice({ text: feedback.message, ok: false });
-      else if (!quiet && command.type !== 'draw' && receipt && typeof receipt === 'object'
+      else if (!quiet && !['draw','checkin','levelUp'].includes(command.type) && receipt && typeof receipt === 'object'
         && 'message' in receipt && typeof receipt.message === 'string') floatText(receipt.message, 'gold');
       // A later snapshot may contain a draw made on another device.
       const draw = response?.state.system?.lastDraw;

@@ -51,6 +51,8 @@ function stock() {
   return state;
 }
 async function seed(page: Page, player: PlayerState) {
+  player = shared.testSpiritRoots(player, 7, 19).nextState;
+  player.mapProgress.lessons = [...shared.GUIDE_MODULES];
   await enterWithPlayer(page, player);
 }
 async function saved(page: Page): Promise<PlayerState> {
@@ -85,8 +87,10 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     expect(firstRow.height).toBeLessThanOrEqual(52);
     expect((await rows(page).first().locator('img').boundingBox())?.width).toBe(40);
     await show(page, 'gift_armor').click();
+    if (mobile) await page.getByRole('button', { name: /^同部位比较/ }).click();
     await expect(compare(page)).toContainText('素制护甲 +2');
     await expect(compare(page)).toContainText('旧装归为 +0');
+    if (mobile) await page.getByRole('dialog', { name: '同部位比较' }).getByRole('button',{name:'关闭',exact:true}).click();
     await expect(page.locator('[data-inventory-art]')).toHaveCount(1);
     await expect(page.locator('[data-inventory-art]')).toHaveAttribute('src', '/assets/inventory/detail_armor.webp');
     const image = (await page.locator('[data-inventory-art]').boundingBox())!;
@@ -103,7 +107,9 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
       await capture(page, `${width}-light-compare`);
     }
     if (width === 375 || width === 1366) {
+      if (mobile) await btn(page,'返回大厅').click();
       await toggleTheme(page);
+      if (mobile) await navigateTo(page,'纳戒');
       await expect(page.locator('html')).toHaveClass(/dark/);
       if (mobile) {
         await capture(page, '375-dark-list');
@@ -252,6 +258,7 @@ test('合法500条按完整结果全选，复核移出单件，新掉落及变�
 });
 
 test('合法换装回包，锁定新装备仍可穿戴，并保留继承级别', async ({ page }) => {
+  await page.setViewportSize({width:1280,height:800});
   let state = stock();
   state.inventory.find((entry) => entry.itemId === 'gift_armor')!.locked = true;
   state = equipGear(state, 3).nextState;
@@ -260,7 +267,7 @@ test('合法换装回包，锁定新装备仍可穿戴，并保留继承级别',
   await page.goto('/');
   await navigateTo(page, '纳戒');
   await show(page, 'plain_helm').click();
-  await expect(compare(page).getByRole('row', { name: /抗暴/ })).toContainText('+0.4 个百分点');
+  await expect(compare(page).getByRole('row', { name: /抗暴/ })).toContainText('+0.4%');
   await btn(page, '关闭详情').click();
   await show(page, 'zixiaodi_blade').click();
   await expect(compare(page)).toContainText('新旧装备均已强化');
@@ -327,6 +334,7 @@ for (const mode of ['retry','lost'] as const) {
     if (mode === 'retry') await capture(page,'1366-light-503-retry');
     failing = false;
     await page.reload();
+    await navigateTo(page,'纳戒');
     await expect(page.locator('.action-notice-stack')).toContainText(mode === 'retry' ? '已售出 1 件' : '权威库存已刷新，请核对');
     await expect(rows(page)).toHaveCount(1);
     const after = await onlineSession(page);

@@ -1,9 +1,13 @@
-import {downloadImages,pauseImages,useImageDownload} from '../../services/imageDownload';
+import {downloadImages,onDemandArt,pauseImages,useImageDownload} from '../../services/imageDownload';
 import {SealButton} from '../game';
 
 export function AssetDownload(){
   const {phase,done,total,error}=useImageDownload();
   if(!total) return null;
+  if (onDemandArt && phase === 'idle') return <section className="game-update" aria-label="素材下载">
+    <div className="game-update-copy"><strong>图片按需加载</strong><span>可在无线网络下预存全部素材</span></div>
+    <SealButton variant="ink" onClick={()=>void downloadImages()}>预存素材</SealButton>
+  </section>;
   return <section className="game-update" aria-label="素材下载">
     <div className="game-update-copy">
       <strong>图片素材 · {done} / {total}</strong>

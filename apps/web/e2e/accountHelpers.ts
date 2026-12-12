@@ -45,6 +45,17 @@ export async function enterWithPlayer(page: Page, player?: PlayerState, options?
   return account;
 }
 
+/** 测灵完成后依次阅读新手指引，保留真实解锁与联网保存路径。 */
+export async function readFirstLessons(page: Page) {
+  const guide = page.locator('.guide-sheet');
+  for (const name of ['灵根','功法','内视','纳戒','洞府','坊市','地图']) {
+    await expect(guide.locator('h2')).toHaveText(name);
+    await guide.locator('.guide-next').click();
+  }
+  await expect(guide).toBeHidden();
+  await settledPlayer(page);
+}
+
 /** 序章弹出后用「跳过 → 选第一项 → 跳过」最快走完。 */
 export async function finishPrologue(page: Page) {
   const story = page.getByRole('dialog', { name: '序章 · 青石问道' });

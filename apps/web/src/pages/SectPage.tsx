@@ -65,7 +65,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const target = shopId ? getSectConfig(shopId) : undefined;
   const notify = async (feedback: ActionFeedback) => {
     const result = await settledLocalAction(feedback);
-    setNotice(result.message, result.ok ? 'jade' : 'cinnabar');
+    if (!result.ok) setNotice(result.message, 'cinnabar');
   };
   const run: Run = (command) => notify(act(command));
   return (

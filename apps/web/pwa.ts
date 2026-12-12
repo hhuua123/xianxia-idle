@@ -29,6 +29,7 @@ export function gamePwa(): Plugin {
     <link rel="apple-touch-icon" href="/game-512.png">
     <meta name="apple-mobile-web-app-title" content="川国修仙录">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#203831">
   </head>`);
     },

@@ -1,13 +1,14 @@
 import { PhonePanel } from '../phone/PhonePanel';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { TRIAL_CONFIG, getWendingDailyFloor, countUnlockedItem, realmMeets, getRealmConfig, type TrialDetail, type SyncResponse, type BattleResult } from '@xianxia/shared';
-import { useGameStore, settledLocalAction, type WorldCommand } from '../../stores/gameStore';
+import { TRIAL_CONFIG, getWendingDailyFloor, countUnlockedItem, realmMeets, getRealmConfig, type TrialDetail, type BattleResult } from '@xianxia/shared';
+import { useGameStore, type WorldCommand } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { BattleReportModal, GameBackButton, GameNumber, ScrollModal, SealButton } from '../game';
 import { ItemName, RealmLabel } from '../game/RealmGrade';
 import { useActionNotice } from '../game/ActionNotice';
 import './wending-tower.css';
-import { claimReceipt } from '../../services/receiptClaims';
+import { confirmProgressionAction } from '../../services/confirmedProgression';
+import { claimReceipt, currentBattleScene, isBackgroundReceipt, useBattleScene } from '../../services/receiptClaims';
 
 export function WendingTower({ onBack }: { onBack: () => void }) {
   const p = useGameStore(s => s.player), epoch = useGameStore(s => s.inventorySaveEpoch);
@@ -15,6 +16,7 @@ export function WendingTower({ onBack }: { onBack: () => void }) {
   const today = getWendingDailyFloor(p), highest = p.trials.wendingMaxFloor;
   const [selected, setSelected] = useState(Math.min(today + 1, 99));
   const [inspect, setInspect] = useState(false);
+  useBattleScene(`${inspect}:${selected}`);
   const [chapter, setChapter] = useState(Math.floor(today / 9));
   const [busy, setBusy] = useState(false), [report, setReport] = useState<BattleResult | null>(null);
   const [sweep, setSweep] = useState<{target:number;start:number;highest:number;day:number}|null>(null), [notice, setNotice] = useActionNotice('');
@@ -32,21 +34,33 @@ export function WendingTower({ onBack }: { onBack: () => void }) {
     if (disabled || inFlight.current) return;
     inFlight.current = true;
     const identity = { epoch, generation: sync.generation }; setBusy(true);
-    let receipt:TrialDetail|undefined;
-    const receive=(event:Event)=>{
-      const value=(event as CustomEvent<SyncResponse>).detail.actionResults.find(r=>!!r&&typeof r==='object'&&'report' in r&&'won' in r);
-      if(value&&typeof value==='object'&&'reward' in value){receipt=value as TrialDetail;claimReceipt(value);}
-    };
-    window.addEventListener('xianxia-sync-results',receive);
+    const scene = currentBattleScene();
+    let receipt: TrialDetail | undefined;
     try {
-      const result = await settledLocalAction(useGameStore.getState().worldAction(command));
-      if (result.pending) await syncClient.syncNow();
-      if (identity.epoch !== useGameStore.getState().inventorySaveEpoch || identity.generation !== syncClient.getSnapshot().generation) return;
-      setNotice(result.pending ? '已提交，请核对云籍回执。' : result.message);
-      const detail=result.detail??receipt;
-      if (detail?.report) { setBattleFloor(selected); setReport(detail.report); }
-      if (result.ok) { const next = Math.min(getWendingDailyFloor(useGameStore.getState().player) + 1, 99); setSelected(next); setChapter(Math.floor((next - 1) / 9)); setSweep(null); }
-    } catch { setNotice('结果尚未确认，请先核对原请求。'); } finally { window.removeEventListener('xianxia-sync-results',receive);inFlight.current=false;setBusy(false); }
+      const { confirmed, feedback } = await confirmProgressionAction(
+        () => useGameStore.getState().worldAction(command),
+        response => {
+          if (isBackgroundReceipt(response)) return;
+          const value = response.actionResults.at(-1);
+          if (value && typeof value === 'object' && 'won' in value && 'reward' in value) {
+            receipt = value as TrialDetail;
+            claimReceipt(value);
+          }
+        },
+      );
+      if (identity.epoch !== useGameStore.getState().inventorySaveEpoch ||
+          identity.generation !== syncClient.getSnapshot().generation || scene !== currentBattleScene()) return;
+      if (!confirmed || !receipt) {
+        setNotice(feedback.message || '结果尚未确认，请核对原请求。', 'cinnabar');
+        return;
+      }
+      if (receipt.report) { setBattleFloor(selected); setReport(receipt.report); }
+      const next = Math.min(getWendingDailyFloor(useGameStore.getState().player) + 1, 99);
+      setSelected(next);
+      setChapter(Math.floor((next - 1) / 9));
+      setSweep(null);
+    } catch { setNotice('结果尚未确认，请先核对原请求。'); }
+    finally { inFlight.current=false;setBusy(false); }
   }
   return <main className="trial-sanctuary trial-tower wending-tower">
     <header className="trial-sanctuary-top"><GameBackButton label="返回山河图" onClick={onBack} /><h1>问鼎碑</h1><span>九十九重 · 筑基至金丹</span></header>

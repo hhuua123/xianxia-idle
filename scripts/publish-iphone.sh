@@ -6,7 +6,10 @@ target=${XX_OPS_SSH:-$(cat .ops-local/ops-target)}
 [[ -n "$target" && "$target" != -* && "$target" != *[[:space:]]* ]]
 remote=(ssh -o StrictHostKeyChecking=yes -o BatchMode=yes "$target")
 root=/var/lib/docker/volumes/qr-ordering_caddy_config/_data/xiuxian
-VITE_API_BASE_URL='' VITE_STATIC_ORIGIN='' VITE_IMAGE_ORIGIN='' pnpm --filter web build
+# Only verified images use COS. The worker, application and API stay on the install origin.
+cos=$(node -p 'require("./apps/web/cos-published.json").origin')
+VITE_API_BASE_URL='' VITE_STATIC_ORIGIN="$cos" VITE_IMAGE_ORIGIN='' COS_PUBLISHED_ONLY=1 \
+  VITE_LOCAL_SCRIPTS=1 VITE_ART_ON_DEMAND=1 pnpm --filter web build
 rules=$(node -p 'require("./packages/shared/config/gameRelease.json").rulesVersion')
 health=$("${remote[@]}" 'curl -fsS http://127.0.0.1:8080/health')
 node -e 'if(JSON.parse(process.argv[1]).gameRulesVersion!==process.argv[2])throw Error("游戏规则与服务器不一致")' "$health" "$rules"

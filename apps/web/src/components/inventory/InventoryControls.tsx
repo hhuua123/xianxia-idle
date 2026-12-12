@@ -108,36 +108,43 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
   );
 }
 
-export function InventorySaleDialog({ preview, condition, outdated, busy, remove, close, confirm }: {
+export function InventorySaleDialog({ preview, condition, outdated, busy, waiting, retry, remove, close, confirm }: {
   preview: SalePreview;
   condition: string;
   outdated: boolean;
   busy: boolean;
+  waiting: boolean;
+  retry?: () => void;
   remove: (id: number) => void;
   close: () => void;
   confirm: () => void;
 }) {
   return (
-    <ScrollModal open title="出售装备 · 请核对" onClose={close} closeLabel="返回调整" className="inventory-dialog" focusTitle>
+    <ScrollModal open title="出售装备 · 请核对" onClose={close} closeLabel={waiting ? '取消等待' : '返回调整'} className="inventory-dialog" focusTitle
+      footer={<footer className="inventory-dialog-actions">
+        <strong>共 {preview.detail.soldCount} 件 · <GameNumber value={resourceUnits(preview.detail.spiritStoneMicro)} suffix=" 灵石" /></strong>
+        {retry && !outdated ? <SealButton variant="ink" onClick={retry}>重新同步</SealButton> :
+          <SealButton variant="cinnabar" disabled={outdated || busy || waiting} onClick={confirm}>{waiting ? '等待结算…' : '确认出售'}</SealButton>}
+      </footer>}>
       <p className="inventory-hint">仅出售下列装备实例。当前条件 · {condition}</p>
       <ul className="inventory-review-list" aria-label="待售装备实例">
         {preview.rows.map(({ instanceId, itemId, name, price }) => (
           <li key={instanceId}>
             <span><ItemName itemId={itemId} /> <ItemGrade itemId={itemId} /> <small>#{instanceId}</small></span>
             <GameNumber value={price} suffix=" 灵石" />
-            <button type="button" className="inventory-text-button" aria-label={`移出 ${name} #${instanceId}`} disabled={outdated} onClick={() => remove(instanceId)}>移出</button>
+            <button type="button" className="inventory-text-button" aria-label={`移出 ${name} #${instanceId}`} disabled={outdated || waiting} onClick={() => remove(instanceId)}>移出</button>
           </li>
         ))}
       </ul>
       {outdated ? (
         <p role="alert" className="inventory-alert">清单中的藏物或结算条件已变化。本次确认已失效，请返回后重新选择、复核。</p>
+      ) : waiting ? (
+        <p role="status" className="inventory-hint">结算后仅出售清单内的装备。关闭可取消等待。</p>
+      ) : retry ? (
+        <p role="alert" className="inventory-alert">上次结算尚未完成。请先同步，再确认出售。</p>
       ) : (
         <p className="inventory-hint">出售后，以上装备将从纳戒移除。</p>
       )}
-      <footer className="inventory-dialog-actions">
-        <strong>共 {preview.detail.soldCount} 件 · <GameNumber value={resourceUnits(preview.detail.spiritStoneMicro)} suffix=" 灵石" /></strong>
-        <SealButton variant="cinnabar" disabled={outdated || busy} onClick={confirm}>确认出售</SealButton>
-      </footer>
     </ScrollModal>
   );
 }

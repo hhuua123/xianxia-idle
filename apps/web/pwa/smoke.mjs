@@ -5,11 +5,12 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
+const {rulesVersion: gameRulesVersion} = JSON.parse(await readFile(new URL('../../../packages/shared/config/gameRelease.json', import.meta.url), 'utf8'));
 let release = 'first';
 let downloads = 0;
 const server = createServer(async (req,res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
-  if (path === '/health') return res.writeHead(200, {'Content-Type':'application/json'}).end('{"status":"ok","gameRulesVersion":"0.2.3"}');
+  if (path === '/health') return res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify({status:'ok',gameRulesVersion}));
   try {
     const file = path === '/' ? '/index.html' : path;
     let body = await readFile(new URL('../dist' + file, import.meta.url));
@@ -40,6 +41,8 @@ try {
         await page.goto(url,{waitUntil:'domcontentloaded'});
         const check = page.getByRole('button',{name:'检查更新'});
         await check.waitFor();
+        assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'), 'black-translucent');
+        assert.match(await page.locator('meta[name=viewport]').getAttribute('content'), /viewport-fit=cover/);
         await page.waitForFunction(()=>navigator.serviceWorker.controller);
         await check.click();
         await page.getByText('已是最新版本').waitFor();
@@ -60,6 +63,8 @@ try {
           assert.equal(downloads,0);
           await Promise.all([page.waitForEvent('domcontentloaded'),apply.click()]);
           await check.waitFor();
+        assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'), 'black-translucent');
+        assert.match(await page.locator('meta[name=viewport]').getAttribute('content'), /viewport-fit=cover/);
           assert((await page.evaluate(()=>caches.keys())).includes('xianxia-web-second'));
           const version = () => page.locator('meta[name=test-version]').getAttribute('content');
           assert.equal(await version(),'second');

@@ -34,7 +34,15 @@ for (const width of [375, 1280]) {
     await expect(destinations.getByRole('button')).toHaveCount(3);
     await expect(destinations.getByRole('button', { name: /奇物灵兽坊/ })).toBeVisible();
     const shelf = page.getByRole('region', { name: '炼气器铺' });
-    await expect(shelf.getByRole('listitem')).toHaveCount(6);
+    const shop = page.getByRole('dialog', { name: '炼气器铺' });
+    if (width === 375) await button(page, '炼气器铺 · 6 件').click();
+    await expect(shelf.getByRole('listitem',{includeHidden:true})).toHaveCount(6);
+    if (width === 375) {
+      const first = await shelf.getByRole('listitem').count();
+      await shop.getByRole('button',{name:/下一页/}).click();
+      await expect(shelf.getByRole('listitem')).toHaveCount(6 - first);
+      await shop.getByRole('button',{name:/上一页/}).click();
+    }
     await expect(shelf.locator('img[src^="/assets/icons/items/commerce_qi_"]')).toHaveCount(6);
     const ratio = await page
       .locator('.commerce-core')
@@ -51,6 +59,7 @@ for (const width of [375, 1280]) {
       });
     }
     await page.evaluate(() => document.documentElement.classList.remove('dark'));
+    if (width === 375) await shop.getByRole('button',{name:'关闭',exact:true}).click();
     await button(page, '万宝主阁').click();
     await expect(
       page.getByRole('status').filter({ hasText: '需击败木甲人' }),
@@ -68,8 +77,10 @@ for (const width of [375, 1280]) {
     await expect(destinations.getByRole('button', { name: '天地灵池 金丹开放' })).toHaveCount(0);
     await expect(destinations.getByRole('button', { name: '姻缘台 元婴开放' })).toHaveCount(0);
     await button(page, '商盟大门').click();
+    if (width === 375) await button(page, '炼气器铺 · 6 件').click();
     await button(page, '购入流泉剑').click();
     const afterBuy = await saved(page);
+    if (width === 375) await shop.getByRole('button',{name:'关闭',exact:true}).click();
     expect(afterBuy.resources.spiritStone).toBe(
       player.resources.spiritStone -
         unitsToMicros(COMMERCE_CONFIG.locations[0].goods[0].price),
@@ -94,8 +105,11 @@ for (const width of [375, 1280]) {
     await expect(
       page.getByRole('region', { name: '筑基毕业器物' }),
     ).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /三层 · 元婴阁/ })).toBeDisabled();
     await expect(page.getByRole('button', { name: /二层 · 金丹阁/ })).toBeEnabled();
+    const floors = page.getByRole('navigation',{name:'主阁楼层翻页'});
+    if (width === 375) await floors.getByRole('button',{name:/下一页/}).click();
+    await expect(page.getByRole('button', { name: /三层 · 元婴阁/ })).toBeDisabled();
+    if (width === 375) await floors.getByRole('button',{name:/上一页/}).click();
     await expect
       .poll(() =>
         page
@@ -216,6 +230,7 @@ test('在线甲人战报使用真实服务端回执，刷新后保持入阁权�
   await expect(report.locator('.battle-settlement')).toContainText('胜');
   await report.getByRole('button', { name: '关闭' }).click();
   await page.reload();
+  await navigateTo(page, '坊市');
   await expect(button(page, '前往万宝主阁')).toBeVisible();
 });
 

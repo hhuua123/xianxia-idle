@@ -55,13 +55,13 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
    if(generation!==syncClient.getSnapshot().generation)return;
    const receipt=useGameStore.getState().player.alchemy?.lastReceipt;
    if(receipt?.actionId===command.actionId&&receipt.quote===command.quote) {
-    setNotice(receipt.command==='craft'?`已开炉 · 共${receipt.batches}炉，每炉15分钟，依次炼制`:receipt.command==='buyManual'?'丹方已掌握，可前往丹房配药':receipt.command==='buyPill'?`购得 ${getItemConfig(receipt.itemId!)?.name} ${receipt.quantity}颗，已收入纳戒`:receipt.itemId?`开炉成丹 · ${getItemConfig(receipt.itemId)?.name} ${receipt.quantity}颗 · 共${receipt.batches}炉${receipt.stopReason?'，'+(reasons[receipt.stopReason]??receipt.stopReason)+'，已停炉':''}`:'师承事务已办妥');setExam(false);setPurchase(null);
+    setNotice(receipt.command==='craft'?`已开炉 · 共${receipt.batches}炉，每炉15分钟，依次炼制`:receipt.command==='buyManual'?'丹方已掌握，可前往丹房配药':receipt.command==='buyPill'?`购得 ${getItemConfig(receipt.itemId!)?.name} ${receipt.quantity}颗，已收入纳戒`:receipt.itemId?`开炉成丹 · ${getItemConfig(receipt.itemId)?.name} ${receipt.quantity}颗 · 共${receipt.batches}炉${receipt.stopReason?'，'+(reasons[receipt.stopReason]??receipt.stopReason)+'，已停炉':''}`:'');setExam(false);setPurchase(null);
    } else setNotice(result.pending?'结果尚未确认，请点击核对原请求，不要重复开炉':reasons[result.message]??result.message);
   } catch {setNotice('事务尚未确认，请核对原请求后再开炉');} finally {setBusy(false);}
  }
  async function reconcile() {
   if(busy)return;setBusy(true);
-  try {await syncClient.syncNow();if(syncClient.getSnapshot().pending===0){setPurchase(null);setNotice('已核对当前事务，请查看丹方与纳戒。');}else setNotice('结果仍待确认，原请求已保留。');}
+  try {await syncClient.syncNow();if(syncClient.getSnapshot().pending===0){setPurchase(null);setNotice('');}else setNotice('结果仍待确认，原请求已保留。');}
   catch {setNotice('结果尚未确认，原请求已保留，请稍后重试。');}
   finally {setBusy(false);}
  }

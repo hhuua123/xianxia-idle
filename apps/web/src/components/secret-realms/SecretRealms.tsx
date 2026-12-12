@@ -2,25 +2,27 @@ import {useCallback,useEffect,useRef,useState,useSyncExternalStore,type CSSPrope
 import {SECRET_REALM_DAILY as rules,dailyRealmState,dailyRealmsUnlocked,dailyRealmReward,getItemConfig,resourceUnits,type PlayerState,type DailyRealmId,type DailyRealmCommand,type DailyRealmReceipt} from '@xianxia/shared';
 import {useGameStore} from '../../stores/gameStore';
 import {syncClient} from '../../services/syncClient';
-import {claimReceipt} from '../../services/receiptClaims';
+import {claimReceipt,isBackgroundReceipt,useBattleScene} from '../../services/receiptClaims';
 import {confirmProgressionAction} from '../../services/confirmedProgression';
 import {BattleReportModal,ScrollModal} from '../game';
 import {ItemName} from '../game/RealmGrade';
 import './secret-realms.css';
 type Intent = Omit<Extract<DailyRealmCommand,{type:'challenge'}>,'day'|'serial'>|Omit<Extract<DailyRealmCommand,{type:'towerStart'}>,'day'|'serial'>|{type:'reveal'|'flag'|'chord';cell:number};
-type RunResult={error?:string;receipt?:DailyRealmReceipt|null};
+type RunResult={error?:string;receipt?:DailyRealmReceipt|null;background?:boolean};
 export function SecretRealms({onBack}:{onBack:()=>void}) {
   const player=useGameStore(s=>s.player),epoch=useGameStore(s=>s.inventorySaveEpoch);
   const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
   const run=async(command:DailyRealmCommand):Promise<RunResult>=>{
     const identity={epoch,generation:sync.generation};
     const result=await confirmProgressionAction(()=>useGameStore.getState().dailyRealmAction(command), response=>{
+      if (isBackgroundReceipt(response)) return;
       const item=response.actionResults.at(-1);
       if(command.type==='challenge' && item && typeof item==='object' && 'realmId' in item &&
         item.realmId===command.realmId && 'floor' in item && item.floor===command.floor) claimReceipt(item);
     });
     if(identity.epoch!==useGameStore.getState().inventorySaveEpoch||identity.generation!==syncClient.getSnapshot().generation)return {error:'存档已切换，请重新进入秘境'};
     if(!result.confirmed)return {error:result.feedback.message};
+    if(result.response && isBackgroundReceipt(result.response)) return {background:true};
     const after=dailyRealmState(useGameStore.getState().player);
     const receipt=result.response?result.response.actionResults.at(-1):after.receipt;
     if(command.type==='challenge'){
@@ -35,6 +37,7 @@ export function SecretRealmsView({player,run,onBack,blocked=false,initialId=null
   const [selected,setSelected]=useState<DailyRealmId|null>(initialId),[busy,setBusy]=useState(false),[auto,setAuto]=useState(false),[notice,setNotice]=useState(''),[mark,setMark]=useState(false),[report,setReport]=useState<DailyRealmReceipt|null>(null);
   const [inspected,setInspected]=useState<number|null>(null),[help,setHelp]=useState(false);
   const [playbackDone,setPlaybackDone]=useState(false);
+  useBattleScene(selected ?? 'realms');
   const finishPlayback=useCallback(()=>setPlaybackDone(true),[]);
   const flight=useRef(false),mounted=useRef(true),s=dailyRealmState(player),unlocked=dailyRealmsUnlocked(player);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
@@ -45,7 +48,7 @@ export function SecretRealmsView({player,run,onBack,blocked=false,initialId=null
     if(flight.current||blocked||!unlocked)return;
     flight.current=true;setBusy(true);setNotice('');
     try{
-      const r=await run({...intent,day:s.day,serial:s.serial+1});if(!mounted.current)return;
+      const r=await run({...intent,day:s.day,serial:s.serial+1});if(!mounted.current||r.background)return;
       if(r.error){setNotice(r.error);setAuto(false);return;}
       if(intent.type==='challenge'&&r.receipt?.report){setPlaybackDone(false);setReport(r.receipt);}
       if(r.receipt){setNotice(r.receipt.won?`第${r.receipt.floor}层已破，奖励已收入纳戒。`:'挑战未成，可以重试本层。');if(!r.receipt.won)setAuto(false);}

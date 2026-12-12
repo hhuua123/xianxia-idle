@@ -1,10 +1,64 @@
+/* 画面占满可见窗口，只有交互内容避开状态栏和底部手势区。 */
+@media (max-width: 760px), (pointer: coarse) and (display-mode: standalone) {
+  :root {
+    --screen-top: env(safe-area-inset-top, 0px);
+    --screen-bottom: env(safe-area-inset-bottom, 0px);
+    --screen-left: env(safe-area-inset-left, 0px);
+    --screen-right: env(safe-area-inset-right, 0px);
+  }
+  html.game-viewport { background: #203831; }
+  html.game-viewport, .game-viewport body, .game-viewport #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overflow: clip;
+    overscroll-behavior: none;
+  }
+  .game-viewport #root {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+  }
+  .game-viewport :is(.lobby-shell, .lobby-v2) { height: 100%; min-height: 0; }
+  .game-viewport :is(.gate-shell, .phone-sheet, .lobby-subview-content, dialog) { overscroll-behavior-y: none; }
+  .game-viewport .gate-shell { align-items: safe center; }
+  .game-viewport .gate-field input:not([type=checkbox]), .game-viewport input[type=search] { font-size: 16px; }
+  .game-viewport .lv2-stage {
+    overflow: visible;
+    inset: var(--screen-top) var(--screen-right) var(--screen-bottom) var(--screen-left);
+  }
+  .game-viewport .lv2-scene {
+    inset: calc(0px - var(--screen-top)) calc(0px - var(--screen-right))
+      calc(0px - var(--screen-bottom)) calc(0px - var(--screen-left));
+  }
+  .game-viewport .lv2-topbar { background: none; border-bottom: 0; }
+  .game-viewport .lv2-log::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--screen-bottom);
+    background: var(--lv2-bar);
+    pointer-events: none;
+  }
+  /* 保持 iOS 白色系统图标可读，不额外占用一条导航栏。 */
+  .game-viewport #root::after {
+    content: '';
+    position: fixed;
+    z-index: 1000;
+    inset: 0 0 auto;
+    height: calc(var(--screen-top) * 1.2);
+    background: linear-gradient(#142d33ac, #142d3385 54%, transparent);
+    pointer-events: none;
+  }
+}
+
 /* 手机专用的宣纸卷页。入口、状态和底栏固定，内容区按可用高度排版。 */
 @media (max-width: 760px) {
   :root {
     --phone-rule: color-mix(in srgb, var(--accent-gold) 36%, var(--border-subtle));
     --phone-wash: color-mix(in srgb, var(--accent-jade) 8%, var(--bg-card));
     --phone-paper: color-mix(in srgb, var(--bg-card) 89%, transparent);
-    --phone-bottom: max(8px, env(safe-area-inset-bottom));
+    --phone-bottom: max(8px, var(--screen-bottom));
   }
   .lobby-shell .lobby-subview {
     /* 外层已让出安全区，内层按钮只留常规间距。 */
@@ -13,9 +67,9 @@
     min-height: 0;
     margin: 0;
     inset-inline: 0;
-    top: env(safe-area-inset-top);
+    top: var(--screen-top);
     height: auto;
-    bottom: env(safe-area-inset-bottom);
+    bottom: var(--screen-bottom);
     width: 100%;
     max-width: none;
     border-radius: 0;
@@ -328,6 +382,20 @@
   .bestiary-page .bestiary-card h3 { font-size: 14px; margin: 1px 0; }
   .bestiary-page .bestiary-card p { margin: 0; font-size: 12px; }
   .bestiary-page .bestiary-pagination { margin: 4px 0; }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .game-viewport .lv2-ledger { top: max(49px, 7.2%); }
+  .game-viewport .lv2-action { bottom: max(99px, 16%); }
+  .game-viewport .lv2-quick { bottom: max(31px, 4.8%); }
+}
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) {
+  .game-viewport .lv2-action-title { font-size: 16px; line-height: 1.25; }
+  .game-viewport .lv2-action { padding-block: 2px; }
+  .game-viewport .lv2-primary { margin-top: 4px; }
+  .game-viewport .lv2-action-note { margin-top: 1px; }
+  .game-viewport .lobby-v2 .lv2-stage .lv2-landmark { width: min(24%, 14dvh) !important; }
+  .game-viewport .lobby-v2 .lv2-stage .lv2-landmark:is(.is-gongfa,.is-cave) { top: 49%; }
 }
 
 @media (max-width: 760px) {
@@ -674,7 +742,7 @@
 }
 
 @media (max-width: 760px) {
-  .gate-shell:is(.is-login,.is-role) { padding-block: max(8px,env(safe-area-inset-top)) var(--phone-bottom); }
+  .gate-shell:is(.is-login,.is-role) { padding-block: max(8px,var(--screen-top)) var(--phone-bottom); }
   .gate-shell .gate-stage { gap: 8px; }
   .gate-shell .login-card { padding: 12px 19px; }
   .gate-shell .gate-form { gap: 8px; }

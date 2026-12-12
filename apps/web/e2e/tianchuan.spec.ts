@@ -22,6 +22,7 @@ for(const width of [375,1280]) test('天机指引与天川入门 '+width,async({
   await expect(page.locator('.lv2-quick-item')).toHaveCount(4);
   await page.screenshot({path:info.outputPath('lobby.png')});
   await page.locator('.lv2-landmark.is-map').click();
+  if(width === 375) await page.getByRole('button',{name:'天川主城 · 行程'}).click();
   await page.getByText('进入天川主城',{exact:true}).click();
   const story=page.locator('dialog.story');
   await story.getByRole('toolbar').getByText('跳过').click();

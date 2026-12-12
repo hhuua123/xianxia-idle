@@ -33,6 +33,19 @@ it('复核只绑定所选字段，无关修为、余额和掉落不改变清单�
   expect(previewEquipmentSale(state, [1,2])).toEqual({ok:false, reason:'item_missing'});
 });
 
+it('洗练系数变化使出售清单失效，属性排列顺序不影响复核', () => {
+  const state = addItem(createInitialPlayerState(), 'commerce_foundation_weapon').nextState;
+  state.inventory[0].forgedRolls = {attack: 9000, crit: 10000};
+  const before = previewEquipmentSale(state, [1]);
+  expect(before.ok).toBe(true);
+  state.inventory[0].forgedRolls.attack = 9100;
+  const refined = previewEquipmentSale(state, [1]);
+  expect(refined.ok).toBe(true);
+  expect(refined).not.toEqual(before);
+  state.inventory[0].forgedRolls = {crit: 10000, attack: 9100};
+  expect(previewEquipmentSale(state, [1])).toEqual(refined);
+});
+
 it('真实试穿保留锁定、无损继承和旧装退回；双强化阻断', () => {
   let state = addItem(createInitialPlayerState(), 'gift_sword').nextState;
   state = addItem(state, 'baiyushan_blade').nextState;

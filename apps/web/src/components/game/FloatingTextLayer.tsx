@@ -20,6 +20,9 @@ interface FloatingStore {
 let nextId = 0;
 let readScope = () => 'default';
 let announcedEvents = new WeakMap<object, string>();
+// Keep transport acknowledgements in settings. Match complete messages only,
+// so a warning that includes a successful earlier step stays visible.
+const quietStatus = /^(?:同步中|已同步|待同步|处理中…|已记录|已完成|操作已确认|已核对云端规则|(?:请求|操作|保存|提交|上传|同步|出售|购买|领取|锁定|解锁|装备|穿戴|卸下|切换|升级|招募|兑换|取回|调配)?已?成功)[。！!]?$/;
 /** 各作用域当前挂载的浮层数：卸载时延后一拍再清，同作用域的浮层若已重新挂载（StrictMode 双调用、同键重挂）则保留提示。 */
 const mountedScopes = new Map<string, number>();
 /** 宿主提供展示归属，不持有/修改角色或存档。 */
@@ -30,6 +33,7 @@ export const useFloatingText = create<FloatingStore>((set) => ({
   entries: [],
   show: (text, tone = 'jade', meditation = false, eventKey) => {
     if (text === null || text === undefined || text === false || text === '' || (typeof text === 'string' && !text.trim())) return;
+    if (!meditation && tone !== 'cinnabar' && typeof text === 'string' && quietStatus.test(text.trim())) return;
     const scope=readScope();
     if(eventKey&&announcedEvents.get(eventKey)===scope)return;
     if(eventKey)announcedEvents.set(eventKey,scope);

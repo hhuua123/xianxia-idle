@@ -1,5 +1,5 @@
 import {AssetDownload} from './account/AssetDownload';
-import {downloadImages, useImageDownload} from '../services/imageDownload';
+import {restoreImages, useImageDownload} from '../services/imageDownload';
 import { UpdateControls } from './account/UpdateControls';
 import { useActionNotice } from './game/ActionNotice';
 import { setBattleMotion, useBattleMotion, type BattleMotionPref } from './battle/battlePrefs';
@@ -14,7 +14,7 @@ import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
 import type { BattleSceneRef } from '../lib/battleScenes';
 import { COMMERCE_CONFIG, type ExploreBattle, type TrialDetail, getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
-import { isReceiptClaimed } from '../services/receiptClaims';
+import { currentBattleScene, isBackgroundReceipt, isReceiptClaimed } from '../services/receiptClaims';
 
 type SyncBattle = { scene?: BattleSceneRef; report: BattleResult; title?: string; reward?: MapReward };
 const OPEN_SETTINGS_EVENT = 'xianxia-open-settings';
@@ -57,7 +57,10 @@ export function AuthModal() {
     [confirmLogout, setConfirmLogout] = useState(false),
     [error, setError] = useActionNotice(''),
     [busy, setBusy] = useState<string | null>(null),
+    [recent, setRecent] = useState<SyncBattle[]>([]),
     [reports, setReports] = useState<SyncBattle[]>([]);
+  const saveEpoch = useGameStore(s => s.inventorySaveEpoch);
+  useEffect(() => { setRecent([]); setReports([]); }, [status.generation, saveEpoch]);
   useSyncExternalStore(accountMemory.subscribe, accountMemory.snapshot);
   const accounts = accountMemory.list(syncClient.getApiBaseUrl());
   useEffect(() => {
@@ -95,12 +98,18 @@ export function AuthModal() {
   useEffect(() => {
     const listener = (event: Event) => {
       const response = (event as CustomEvent<SyncResponse>).detail;
+      const scene = currentBattleScene(), generation = syncClient.getSnapshot().generation;
+      const epoch = useGameStore.getState().inventorySaveEpoch;
       // 晚一个微任务再收：页面监听器在同一次派发里登记自己接手的回执。
       queueMicrotask(() => {
+        if (generation !== syncClient.getSnapshot().generation || epoch !== useGameStore.getState().inventorySaveEpoch) return;
+        const background = isBackgroundReceipt(response) || scene !== currentBattleScene();
         const battles: SyncBattle[] = [];
+        const autoplay: SyncBattle[] = [];
         for (const value of response.actionResults) {
           if (!value || typeof value !== 'object') continue;
           const claimed = isReceiptClaimed(value);
+          const first = battles.length;
           const r = value as {
             report?: BattleResult;
             battles?: ExploreBattle[];
@@ -113,7 +122,7 @@ export function AuthModal() {
             trial?: TrialDetail['trial'];
             fateRemark?: string;
           };
-          if (r.report && !claimed) {
+          if (r.report) {
             const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
             const floor = guard && COMMERCE_CONFIG.floors.find(f => f.guard.id === r.golemId);
             const trial = r.trial;
@@ -125,17 +134,23 @@ export function AuthModal() {
             battles.push({ scene, report: r.report, title: guard ? `${guard.name}战报` : undefined });
           }
           // 秘境战斗自带标题（守关 Boss、段末精英、执法弟子截杀等），沿用之。
-          if (r.battles && !claimed) battles.push(...r.battles.map(({ report, title, realmId, cityId, kind }, i) => ({ report,
+          if (r.battles) battles.push(...r.battles.map(({ report, title, realmId, cityId, kind }, i) => ({ report,
             scene: cityId ? {id:cityId, subtitle:title?.split(' · ').at(-1)} : realmId ? {id:`map.${realmId}`, kind:kind==='elite'?'boss' as const:kind} : undefined,
             title: typeof title === 'string' ? title : undefined,
             reward: i === r.battles!.length - 1 && r.reward && Number.isSafeInteger(r.reward.spiritStones) && Array.isArray(r.reward.items) ? r.reward : undefined,
           })));
-          if (r.text) floatText(r.text, 'jade');
-          else if (r.fateRemark) floatText(r.fateRemark, 'gold');
+          if (background || claimed) continue;
+          if (battles.length > first) {
+            autoplay.push(...battles.slice(first));
+            continue;
+          }
+          if (r.fateRemark) floatText(r.fateRemark, 'gold');
           else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
-          else if (r.success === false) floatText('本次未成，请调整后再试', 'cinnabar');
+          else if (r.success === false && !('message' in r)) floatText('本次未成，请调整后再试', 'cinnabar');
+          else if (r.text && !r.reward?.items?.length && r.kind !== 'sweep') floatText(r.text, 'jade');
         }
-        if (battles.length) setReports(battles);
+        if (battles.length) setRecent(battles);
+        if (autoplay.length) setReports(autoplay);
       });
     };
     window.addEventListener('xianxia-sync-results', listener);
@@ -143,7 +158,7 @@ export function AuthModal() {
   }, []);
   const profile = status.profile;
   useEffect(()=>{
-    if(profile && useImageDownload.getState().phase==='idle') void downloadImages();
+    if(profile && useImageDownload.getState().phase==='idle') void restoreImages();
   },[profile]);
   return (
     <>
@@ -232,8 +247,12 @@ export function AuthModal() {
         >
           切换昼夜主题
         </SealButton>
-        <AssetDownload />
+        {recent.length > 0 && <SealButton variant="ink" onClick={() => {
+          setOpen(false);
+          setReports(recent);
+        }}>查看最近战报</SealButton>}
         <BattleMotionSetting />
+        <AssetDownload />
       </ScrollModal>
       <BattleReportModal
         report={reports[0]?.report ?? null}

@@ -10,11 +10,22 @@ import {
 } from '@xianxia/shared';
 import { resetGameSession, useGameStore } from '../stores/gameStore';
 import { syncClient, type SyncClient } from './syncClient';
+import { backgroundReceipt, currentBattleScene, leaveBattleScene } from './receiptClaims';
 export function startOnlineSync(client: SyncClient = syncClient) {
+  let origin: { id: string; scene: number; generation: number } | undefined;
+  const stopTracking = useGameStore.subscribe((next, prev) => {
+    if (next.activeTab !== prev.activeTab || next.inventorySaveEpoch !== prev.inventorySaveEpoch)
+      leaveBattleScene();
+  });
   client.attach({
     getPlayer: () => useGameStore.getState().player,
     reset: resetGameSession,
-    apply: (player, response) => {
+    queued: id => { origin = { id, scene: currentBattleScene(), generation: client.getSnapshot().generation }; },
+    apply: (player, response, queueId) => {
+      if (response?.actionResults.length && (!origin || origin.id !== queueId ||
+          origin.scene !== currentBattleScene() || origin.generation !== client.getSnapshot().generation)) {
+        backgroundReceipt(response);
+      }
       const before = useGameStore.getState().player;
       useGameStore.setState({
         player,
@@ -68,6 +79,7 @@ export function startOnlineSync(client: SyncClient = syncClient) {
   };
   window.addEventListener('pageshow', restored);
   return () => {
+    stopTracking();
     clearInterval(timer);
     document.removeEventListener('visibilitychange', foreground);
     window.removeEventListener('pageshow', restored);

@@ -3,7 +3,7 @@ import { MAP_CONFIG, type ExploreDetail, type SyncResponse, type BattleResult, t
 import { useGameStore, settledLocalAction } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { BattleReportModal, SealButton } from '../game';
-import { claimReceipt } from '../../services/receiptClaims';
+import { claimReceipt, isBackgroundReceipt, leaveBattleScene } from '../../services/receiptClaims';
 
 export function AutoExpedition({ realmId }: { realmId: string }) {
   const p = useGameStore(s => s.player), epoch = useGameStore(s => s.inventorySaveEpoch);
@@ -33,6 +33,7 @@ export function AutoExpedition({ realmId }: { realmId: string }) {
       let receipt: ExploreDetail | undefined;
       const receive = (event: Event) => {
         const response = (event as CustomEvent<SyncResponse>).detail;
+        if (cancelled || stopped.current || isBackgroundReceipt(response)) return;
         const value = response.actionResults.find(r => !!r && typeof r === 'object' && 'kind' in r && r.kind === 'autoRun');
         if (value && typeof value === 'object' && 'battles' in value && Array.isArray(value.battles)) { receipt = value as ExploreDetail; claimReceipt(value); }
       };
@@ -52,7 +53,7 @@ export function AutoExpedition({ realmId }: { realmId: string }) {
       finally { running.current = false;setInFlight(false); window.removeEventListener('xianxia-sync-results', receive); }
     }
     void step();
-    return () => { cancelled = true; stopped.current = true; continueAfterPlayback.current=null; if(timer)clearTimeout(timer); };
+    return () => { if (running.current) leaveBattleScene(); cancelled = true; stopped.current = true; continueAfterPlayback.current=null; if(timer)clearTimeout(timer); };
   }, [active, realmId, epoch, sync.generation]);
   return <section className="auto-expedition" aria-label="自动历练">
     <SealButton variant={active ? 'ink' : 'jade'} disabled={!active && (inFlight || sync.pending > 0 || p.stamina.current + p.stamina.reserve < MAP_CONFIG.exploreCost)} onClick={() => { if (active) { stopped.current = true; setActive(false); } else { runIdentity.current={realmId,epoch,generation:sync.generation};setViewReport(false); setActive(true); } }}>{active ? '停止自动历练' : '开启自动历练'}</SealButton>

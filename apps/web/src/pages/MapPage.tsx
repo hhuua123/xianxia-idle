@@ -20,7 +20,7 @@ import { TrialPanel } from '../components/events/WorldPanels';
 import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
-  MAP_CONFIG, resourceUnits,
+  MAP_CONFIG, resourceUnits, isStoryCompleted,
   isMonsterId,
   MAP_START_NODE_ID,
   getMapNodeConfig,
@@ -45,6 +45,8 @@ import {
   type ExploreBattle,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type MapCommand, type MapFeedback } from '../stores/gameStore';
+import { syncClient } from '../services/syncClient';
+import { isBackgroundReceipt, useBattleScene } from '../services/receiptClaims';
 import {
   ScrollCard,
   SealButton,
@@ -118,6 +120,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     [battles, setBattles] = useState<ExploreBattle[]>([]),
     [battleReward, setBattleReward] = useState<MapReward | null>(null),
     [reportKey, setReportKey] = useState(0);
+  useBattleScene(`${view}:${expeditionId}:${selected}`);
   const currentStatus = getRealmNodeStatus(player, current);
   const activeId =
     getRealmNodeStatus(player, selected) === 'hidden'
@@ -165,13 +168,6 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     )
       setOpenedPath(opened);
   }, [player]);
-  useEffect(() => {
-    if (pending) {
-      setSelected(pending.realmId);
-      setView('atlas');
-      setEncounterOpen(true);
-    }
-  }, [pending?.instanceId, pending?.realmId]);
   // 历练结果的飘字、战报与奇遇弹窗（云端回执的战报由全局天道回执统一呈现）。
   const presentDetail = useRef<(d: ExploreDetail) => void>(() => undefined);
   presentDetail.current = (d) => {
@@ -198,7 +194,8 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   };
   useEffect(() => {
     const receive = (event: Event) => {
-      const { actionResults, version } = (event as CustomEvent<SyncResponse>).detail;
+      const response = (event as CustomEvent<SyncResponse>).detail;
+      const { actionResults, version } = response;
       if (!seenLootVersions.current.has(version)) {
         seenLootVersions.current.add(version);
         for (const result of actionResults) {
@@ -207,6 +204,12 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
           if (reward && Number.isSafeInteger(reward.spiritStones) && reward.spiritStones >= 0)
             addJourneyLoot({ spiritStones: reward.spiritStones, items: explorationLoot(result) });
         }
+      }
+      if (isBackgroundReceipt(response)) return;
+      const next = response.state.mapProgress.pendingSecretEncounter;
+      if (next && actionResults.some(result => result && typeof result === 'object' && 'pending' in result && result.pending)) {
+        setSelected(next.realmId);
+        setEncounterOpen(true);
       }
       const sweep = actionResults.map(sweepReceipt).find((x) => x);
       if (sweep) { setSweepLoot(sweep); return; }
@@ -241,6 +244,18 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     }
     return r;
   };
+  // These battle controls require an empty queue. Settle ordinary travel on
+  // entry without retrying an unresolved purchase, battle, or other write.
+  const syncBeforeBattle = () => {
+    const status = syncClient.getSnapshot();
+    if (status.pending && !status.busy && !status.qiQuoteRefreshNeeded && !syncClient.hasUnsettledAction())
+      void syncClient.syncNow();
+  };
+  const openDailyRealms = () => {
+    if (!dailyRealmsUnlocked(player)) return setNotice('请修炼至筑基后期后再来。');
+    syncBeforeBattle();
+    setView('dailyRealms');
+  };
   const travel = async (id: string) => {
     if (getMapNodeConfig(id)?.kind === 'trial') {
       const required = id === 'xuanlu' ? 'foundation' : TRIAL_CONFIG[id === 'wending' ? 'tower' : 'arena'].requiredRealm;
@@ -254,9 +269,17 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     setOpenedPath((path) => (path?.id === id ? null : path));
     const destination = getMapNodeConfig(id);
     if (destination?.kind !== 'secret') setItinerary(false);
-    if (destination?.kind === 'city') setView('city');
-    else if (destination?.kind === 'trial') setView(id === 'xuanlu' ? 'xuanlu' : id === 'wending' ? 'tower' : 'arena');
-    else if (destination?.kind === 'sect') setTab('sect');
+    if (destination?.kind === 'city') {
+      // The first visit syncs the story choice itself.
+      if (isStoryCompleted(player, 'tianchuan')) syncBeforeBattle();
+      setView('city');
+    } else if (destination?.kind === 'trial') {
+      syncBeforeBattle();
+      setView(id === 'xuanlu' ? 'xuanlu' : id === 'wending' ? 'tower' : 'arena');
+    } else if (destination?.kind === 'secret') {
+      const realm = getSecretRealmConfig(id);
+      if (realm && isRealmNodeCleared(player, realm.id)) syncBeforeBattle();
+    } else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
   if(view==='dailyRealms')return <SecretRealms onBack={()=>setView('atlas')}/>;
@@ -330,7 +353,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                 )}
                 <ScrollAtlas
                   key={current}
-                  onDailyRealms={()=>dailyRealmsUnlocked(player) ? setView('dailyRealms') : setNotice('请修炼至筑基后期后再来。')}
+                  onDailyRealms={openDailyRealms}
                   player={player}
                   selected={activeId}
                   onSelect={(id) => {
@@ -348,7 +371,7 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                   <option disabled value="">选择地点</option>
                   {atlasDestinations(player).map(entry=><option key={entry.id} value={entry.id}>{entry.name}{entry.id===current?' · 当前所在':''}</option>)}
                 </select></label>
-                <button type="button" onClick={()=>dailyRealmsUnlocked(player) ? setView('dailyRealms') : setNotice('请修炼至筑基后期后再来。')}>四秘境</button>
+                <button type="button" onClick={openDailyRealms}>四秘境</button>
               </div>}
               <PhonePanel title={node.name+' · 行程笺'} className="phone-atlas" open={itinerary} onOpenChange={setItinerary}>
               <ScrollCard className="atlas-itinerary" variant="jade">

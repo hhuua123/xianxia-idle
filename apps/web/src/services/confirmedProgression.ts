@@ -18,6 +18,8 @@ export async function confirmProgressionAction(submit:()=>ActionFeedback|GrowthF
     if(!feedback.pending)return {feedback,confirmed:feedback.ok,response:undefined};
     await syncClient.syncNow();
     const response=responses.find(r=>!!requestId&&r.qiActionCommit?.requestId===requestId&&r.actionResults.length>0);
-    return {feedback:response?{ok:true,message:'操作已确认'}:{ok:false,message:syncClient.getSnapshot().message||'结果尚未确认，请核对最新进度'},confirmed:!!response,response};
+    const status = syncClient.getSnapshot();
+    const message = status.pending || !status.authenticated ? status.message : '';
+    return {feedback:response?{ok:true,message:''}:{ok:false,message:message||'结果尚未确认，请核对最新进度'},confirmed:!!response,response};
   }finally{window.removeEventListener('xianxia-sync-results',receive);}
 }

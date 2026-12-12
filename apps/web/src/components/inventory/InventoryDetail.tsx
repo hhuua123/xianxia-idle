@@ -90,10 +90,11 @@ function GearComparison({ comparison }: { comparison: NonNullable<ReturnType<typ
   );
 }
 
-export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onSell, docked, onLearn }: {
+export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked, onClose, onNotice, onSell, docked, onLearn }: {
   entry: InventoryEntry;
   player: PlayerState;
   blocked: boolean;
+  saleBlocked?: boolean;
   onClose: () => void;
   onNotice: (message: string) => void;
   onSell: () => void;
@@ -188,7 +189,7 @@ export function InventoryDetail({ entry, player, blocked, onClose, onNotice, onS
           const result = await settledLocalAction(lock(entry.instanceId));
           onNotice(result.message);
         }}>{entry.locked ? '解锁物品' : '锁定物品'}</SealButton>
-        {compare && !sellBlock && <SealButton variant="ink" disabled={blocked} onClick={onSell}>出售此件</SealButton>}
+        {compare && !sellBlock && <SealButton variant="ink" disabled={saleBlocked} onClick={onSell}>出售此件</SealButton>}
         {manual && item.sellPrice > 0 && !entry.locked && <>
           {confirmManualSale ? <>
             <SealButton variant="ink" disabled={blocked} onClick={async () => {

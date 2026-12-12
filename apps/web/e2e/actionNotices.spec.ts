@@ -6,6 +6,7 @@ const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof 
 for(const width of [375,1280])for(const dark of [false,true])test(`公共上浮提示：购丹方、弹窗内可见、淡出与重复购买 ${width} ${dark}`,async({page})=>{
  test.setTimeout(45000);
  let p=g.createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p=g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1);p.sect.rank=2;p.alchemy={...g.freshAlchemy(),rank:1,apprenticed:true};p.resources.spiritStone=g.unitsToMicros(25000);
+ p.mapProgress.lessons = [...g.GUIDE_MODULES];
  await enterWithPlayer(page, p);
  await page.setViewportSize({width,height:width===375?667:800});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();
  const shop=page.getByRole('region',{name:'长老丹药铺'}),card=shop.locator('article').filter({hasText:'筑基破境丹'});

@@ -38,7 +38,11 @@ export function ForgingWorkshop({standalone=false,mentorOnly=false}:{standalone?
       const r=await settledLocalAction(useGameStore.getState().growthAction(c));if(r.pending)await syncClient.syncNow();
       if(generation!==syncClient.getSnapshot().generation||epoch!==useGameStore.getState().inventorySaveEpoch)return;
       const result=useGameStore.getState().player.forging?.lastReceipt;
-      if(result?.actionId===c.actionId&&result.quote===c.quote){setConfirm(null);setNotice(result.command==='craft'&&result.timed?'已开炉，5秒后器成。':result.command==='setFurnace'?'器鼎已更换。':result.command==='refine'?'洗练完成，属性已提升。':result.itemId?'器成，已收入纳戒。':'师承事务已办妥。');if(result.itemId&&!result.timed)setReceipt(result);if(result.command==='setFurnace')setEquipmentPicker(null);}
+      if(result?.actionId===c.actionId&&result.quote===c.quote){
+        setConfirm(null);
+        if(result.itemId&&!result.timed)setReceipt(result);
+        if(result.command==='setFurnace')setEquipmentPicker(null);
+      }
       else setNotice(r.pending?'结果待确认，请核对原请求。':reasons[r.message]??r.message);
     }catch{setNotice('结果尚未确认，请核对原请求，勿重复炼制。');}finally{setBusy(false);}
   }

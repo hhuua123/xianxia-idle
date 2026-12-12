@@ -67,7 +67,8 @@ export interface Session {
 }
 interface Ports {
   getPlayer: () => PlayerState;
-  apply: (state: PlayerState, response?: SyncResponse) => void;
+  queued?: (queueId: string) => void;
+  apply: (state: PlayerState, response?: SyncResponse, queueId?: string) => void;
   /** 账号切换或退出登录时清空内存中的角色。 */
   reset?: () => void;
 }
@@ -173,6 +174,10 @@ export class SyncClient {
   private session: Session | null = null;
   private ports: Ports | null = null;
   private flight: Promise<void> | null = null;
+  private lastAcceptedFlight: Promise<void> | null = null;
+  // Another tab's version can be adopted before its refresh reaches the UI.
+  // A failed refresh must not make a still-visible old sale preview valid again.
+  private readonly unappliedSharedState = new WeakSet<Session>();
   private authenticating = false;
   private confirmedAttributeRules = false;
   private changingBuild = false;
@@ -362,6 +367,21 @@ export class SyncClient {
     if (wasOnline) this.ports?.reset?.();
   }
   getPendingRequestId = () => this.session?.qiRequestId;
+  /** A failed request may remain queued for recovery even when the network is idle. */
+  hasUnsettledAction = () => !!this.session?.pendingActions.some(requiresImmediateSync);
+  /** Wait for the existing write only. Do not start a retry or submit a second
+   * write if its result was lost, rejected, or superseded by another window. */
+  async waitForSettlement() {
+    const flight = this.flight, session = this.session;
+    if (!flight || !session) return false;
+    await flight;
+    if (this.lastAcceptedFlight !== flight || this.flight || session !== this.session ||
+        !this.view.authenticated || this.view.busy || this.view.pending || this.view.qiQuoteRefreshNeeded) return false;
+    try {
+      const current = this.sharedSession(session);
+      return !!current && current.version === session.version && queueStamp(current) === queueStamp(session);
+    } catch { return false; }
+  }
   subscribe = (f: () => void) => {
     this.listeners.add(f);
     return () => {
@@ -439,6 +459,7 @@ export class SyncClient {
       qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion, alchemySent} = current;
     Object.assign(session, {version, state, pendingActions, pendingQueueId, lastOrdinaryCommit,
       qiRequestId, qiSpiritConfirmation, qiQuoteRefreshNeeded, petReceiptVersion, alchemySent});
+    this.unappliedSharedState.add(session);
     return unverified ? 'review' : 'updated';
   }
   private persistSyncResult(next: Session, baseVersion: number, sentStamp: string, recoveredPrefix = false) {
@@ -897,7 +918,7 @@ export class SyncClient {
     if (this.session.needsUpdate) return {ok:false,message:UPDATE_MESSAGE};
     if (this.session.petReceiptVersion !== undefined) return {ok:false,message:PET_RECEIPT_UNCONFIRMED};
     if (!this.view.authenticated) return { ok: false, message: '请先恢复登录与权威存档' };
-    if (this.flight || this.session.qiQuoteRefreshNeeded || this.session.pendingActions.some(requiresImmediateSync))
+    if (this.flight || this.session.qiQuoteRefreshNeeded || this.hasUnsettledAction())
       return { ok: false, message: '正在确认上一笔操作，请稍候' };
     const actions: ClientAction[] = [];
     for (const input of raw) {
@@ -918,6 +939,13 @@ export class SyncClient {
       }
     } catch (error) {
       return {ok:false,message:error instanceof Error ? error.message : '无法核对共享进度，操作未加入队列'};
+    }
+    if (this.unappliedSharedState.has(this.session) && actions.some(a => a.kind === 'sellEquipmentInstances')) {
+      // A review belongs to the exact instances shown in this window. Never
+      // rebase a sale onto another tab's lock/refine, or include its writes.
+      if (ordinaryQueue(this.session)) void this.syncNow();
+      else this.notify();
+      return {ok:false,message:'其他窗口的装备或进度有变化，尚未出售。请同步后重新选择。'};
     }
     if (!ordinaryQueue(this.session)) return {ok:false,message:'请先同步另一窗口的待办，再确认本次操作'};
     const queue = this.session.pendingActions;
@@ -982,6 +1010,7 @@ export class SyncClient {
       this.session.qiSpiritConfirmation = previousConfirmation;
       return { ok: false, message: '无法保存操作队列，请检查浏览器存储' };
     }
+    this.ports?.queued?.(this.session.pendingQueueId);
     if (spiritExpectation) this.spiritIntent = { action: actions[0], expectation: spiritExpectation };
     if (preview) this.ports?.apply(preview);
     this.notify({
@@ -998,7 +1027,9 @@ export class SyncClient {
     return {
       ok: true,
       pending: true,
-      message: immediate ? '处理中…' : '已记录',
+      // The control already reflects busy/pending. Do not announce an enqueue
+      // as a completed action over the scene.
+      message: '',
     };
   }
   syncNow = (): Promise<void> => {
@@ -1049,6 +1080,7 @@ export class SyncClient {
         const refreshingQuote = session.qiQuoteRefreshNeeded === true;
         const inboxRevision = this.inboxRevision;
         const sent = [...session.pendingActions];
+        const sentQueueId = session.pendingQueueId;
         const sentStamp = queueStamp(session);
         const sentOrdinary = sent.length > 0 && ordinaryQueue(session);
         const qiRequestId = session.qiRequestId;
@@ -1401,8 +1433,7 @@ export class SyncClient {
           : quoted
             ? r.status !== 200 ? data.message ?? '权威存档已更新，请核对操作结果。'
               : quotedSpiritOutcome || matchesQiReceipt(quoted, predicted, data.actionResults[quotedIndex])
-                ? quoted.kind === 'withdrawQi' ? '取回已确认。' : quoted.kind === 'recruitServant' ? '招募已确认。'
-                  : quoted.kind === 'exchangeQiPool' ? '兑换已确认，丹药已入纳戒。' : '升级已确认。'
+                ? ''
                 : '回执未能确认，请核对最新存档后再操作。'
             : undefined;
         const spiritOutcome: SpiritOutcome | null = !sentSpirit ? null
@@ -1440,7 +1471,10 @@ export class SyncClient {
         this.retryFailures = 0;
         const idle = r.ok && !sent.length && !retained.length && this.view.authenticated;
         this.nextAutoSyncAt = this.lastSuccessfulSyncAt + (idle ? IDLE_SYNC_INTERVAL_MS : SYNC_INTERVAL_MS);
-        if (!awaitingGongfa) this.ports?.apply(decoded, data);
+        if (!awaitingGongfa) {
+          this.ports?.apply(decoded, data, sentQueueId);
+          this.unappliedSharedState.delete(session);
+        }
         let persisted = true;
         try {
           if (!retained.length)
@@ -1448,6 +1482,9 @@ export class SyncClient {
         } catch {
           persisted = false;
         }
+        if (r.ok && persisted && !review && !awaitingMigration && !oldEconomyIntent && !isolatedLegacy &&
+            data.version === baseVersion + 1 && data.actionResults.length === sent.length &&
+            (!qiRequestId || correlatedCommit)) this.lastAcceptedFlight = this.flight;
         this.notify({
           ...(inboxRevision === this.inboxRevision && typeof data.inboxAttention === 'boolean' ? { inboxAttention: data.inboxAttention } : {}),
           ...(petOutcome ? {petOutcome} : {}),

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { clearLegacyLocalSaves } from './services/legacyCleanup';
+import { lockGameViewport } from './services/gameViewport';
 
 // 纯云端版本：首次启动清掉旧的本地单机存档。
 clearLegacyLocalSaves();
@@ -18,6 +19,10 @@ const battlePreview = query.get('battlePreview') === '1';
 const SecretRealmsPreview = lazy(() => import('./preview/SecretRealmsPreview'));
 const SumeruPreview = lazy(() => import('./preview/SumeruPreview'));
 const BattlePreview = lazy(() => import('./preview/BattlePreview'));
+if (!preview && !battlePreview && !query.has('secretRealmsPreview') && !query.has('sumeruPreview')) {
+  const unlock = lockGameViewport();
+  if (import.meta.hot) import.meta.hot.dispose(unlock);
+}
 createRoot(document.getElementById('root')!).render(
   <StrictMode>{query.has('secretRealmsPreview')
     ? <Suspense fallback={<div />}><SecretRealmsPreview /></Suspense>

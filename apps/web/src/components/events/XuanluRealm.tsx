@@ -8,7 +8,7 @@ import {ItemName} from '../game/RealmGrade';
 import {useActionNotice} from '../game/ActionNotice';
 import {XUANLU_ACTION_MESSAGES,matchesXuanluReceipt as matchingReceipt,type XuanluCommand} from '../../utils/xuanluFeedback';
 import './xuanlu-realm.css';
-import { claimReceipt } from '../../services/receiptClaims';
+import { claimReceipt, currentBattleScene, isBackgroundReceipt, useBattleScene } from '../../services/receiptClaims';
 
 const positions=[[61,91],[43,82],[60,74],[28,68],[46,62],[69,56],[38,50],[72,44],[50,38],[72,32],[55,26],[73,21]];
 function NodeMark({cleared}:{cleared:boolean}) {
@@ -19,6 +19,7 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
   const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot),x=getXuanluState(p);
   const [inspect,setInspect]=useState(false);
   const [selected,setSelected]=useState(Math.min(x.maxFloor+1,12));
+  useBattleScene(`${inspect}:${selected}`);
   const [busy,setBusy]=useState(false),[notice,setNotice]=useActionNotice('');
   const [report,setReport]=useState<BattleResult|null>(null),[result,setResult]=useState<XuanluReceipt|null>(null);
   const [sweep,setSweep]=useState<{floors:number;dayKey:number;actionId:number}|null>(null);
@@ -28,22 +29,32 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
   const enemy=XUANLU.floors[selected-1],insufficient=p.stamina.current+p.stamina.reserve<XUANLU.challengeStamina;
   const sweepStale=!!sweep&&(sweep.actionId!==x.actionId+1||sweep.dayKey!==day||sweep.floors>x.maxFloor);
   const sweepUnaffordable=!!sweep&&sweep.floors>tokens;
-  useEffect(()=>{setSelected(Math.min(x.maxFloor+1,12));},[x.maxFloor]);
   useEffect(()=>{setReport(null);setResult(null);setSweep(null);setBusy(false);setSelected(Math.min(getXuanluState(useGameStore.getState().player).maxFloor+1,12));},[epoch,sync.generation]);
   async function run(command:XuanluCommand) {
     if(disabled||inFlight.current)return;
     inFlight.current=true;setBusy(true);setNotice('');
-    const identity={epoch,generation:sync.generation};let receipt:XuanluDetail|undefined;
-    const receive=(event:Event)=>{receipt=(event as CustomEvent<SyncResponse>).detail.actionResults.find(v=>matchingReceipt(v,command)) as XuanluDetail|undefined;claimReceipt(receipt);};
+    const identity={epoch,generation:sync.generation,scene:currentBattleScene()};let receipt:XuanluDetail|undefined;
+    const receive=(event:Event)=>{
+      const response=(event as CustomEvent<SyncResponse>).detail;
+      if (isBackgroundReceipt(response)) return;
+      receipt=response.actionResults.find(v=>matchingReceipt(v,command)) as XuanluDetail|undefined;
+      claimReceipt(receipt);
+    };
     window.addEventListener('xianxia-sync-results',receive);
     try {
       const r=await settledLocalAction(useGameStore.getState().worldAction(command));
       if(r.pending)await syncClient.syncNow();
-      if(identity.epoch!==useGameStore.getState().inventorySaveEpoch||identity.generation!==syncClient.getSnapshot().generation)return;
+      if(identity.scene!==currentBattleScene()||identity.epoch!==useGameStore.getState().inventorySaveEpoch||identity.generation!==syncClient.getSnapshot().generation)return;
       const detail=matchingReceipt(r.detail,command)?r.detail:receipt;
       const saved=getXuanluState(useGameStore.getState().player).lastReceipt;
       const confirmed=detail??(matchingReceipt(saved,command)?saved:undefined);
-      if(confirmed){setResult(confirmed);setSweep(null);setNotice(confirmed.kind==='sweep'?'每日扫荡完成，随机结果已记录。':confirmed.won?`第 ${confirmed.floor} 层通关，${confirmed.reward.items.length?'炼材已入纳戒':'本次未寻获炼材'}。`:'本次挑战未胜，消耗1点精力，通关进度保留。');if(detail?.report)setReport(detail.report);}
+      if(confirmed){
+        setResult(confirmed);
+        setSelected(Math.min(getXuanluState(useGameStore.getState().player).maxFloor+1,12));
+        setSweep(null);
+        if(detail?.report) setReport(detail.report);
+        else if(confirmed.kind!=='sweep' && !confirmed.won) setNotice('本次挑战未胜，消耗1点精力，通关进度保留。');
+      }
       else setNotice(r.pending?'请求已保留，请核对云籍回执。':XUANLU_ACTION_MESSAGES[r.message]??r.message);
     }catch{setNotice('结果尚未确认，请核对原请求，勿重复提交。');}
     finally{window.removeEventListener('xianxia-sync-results',receive);inFlight.current=false;setBusy(false);}

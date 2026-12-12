@@ -389,6 +389,24 @@ it('调配动作成组验证，失败时不写队列、不提交局部人员变�
 const equipmentReceipt = (ids: number[]) => ({
   kind: 'equipment-sale', instanceIds: ids, soldCount: ids.length, spiritStoneMicro: unitsToMicros(5 * ids.length),
 });
+it('另一窗口更新云端版本后，旧的出售预览不能直接提交到新版本', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'test-pass');
+  const other = new SyncClient(f.storage, f.fetcher, () => 0, () => 0);
+  other.restore();
+  await other.syncNow();
+  const sale = { kind: 'sellEquipmentInstances', instanceIds: [1] };
+  f.setMode('proxy-failure');
+  expect(f.client.queue(sale)).toMatchObject({ ok: false, message: expect.stringContaining('重新选择') });
+  await f.client.syncNow();
+  f.setMode('ok');
+  expect(f.client.queue(sale)).toMatchObject({ ok: false, message: expect.stringContaining('重新选择') });
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().equipmentSalePending).toBeNull();
+  expect(f.requests.map(r => r.body)).not.toContainEqual(expect.objectContaining({ actions: [sale] }));
+  expect(f.client.queue(sale)).toMatchObject({ok:true,pending:true});
+  await f.client.syncNow();
+});
 it('出售只在匹配保留下来的已提交集合时才认作成交；回执之后再切换账号不泄露结果', async () => {
   const f = fixture();
   const action = { kind: 'sellEquipmentInstances', instanceIds: [3, 1] };

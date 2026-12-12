@@ -1,6 +1,6 @@
 import { PhonePages } from '../components/phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
   ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
   type EquipmentSlot, type ItemCategory,
@@ -73,6 +73,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const [activeId, setActiveId] = useState<number | null>(manualId);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
   const [salePreview, setSalePreview] = useState<SalePreview | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const waitingFor = useRef<SalePreview | null>(null);
+  useLayoutEffect(() => () => { waitingFor.current = null; }, []);
   const [batch, setBatch] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [learnedId, setLearnedId] = useState<string|null>(null);
@@ -93,7 +96,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const previewNow = salePreview ? previewEquipmentSale(player, salePreview.detail.instanceIds) : null;
   const outdated = !!salePreview && (previewNow?.ok !== true || previewNow.signature !== salePreview.signature);
   const pending = !!sync.equipmentSalePending;
-  const lockedActions = pending || (sync.online && sync.busy);
+  const lockedActions = pending || (sync.online && (sync.busy || syncClient.hasUnsettledAction()));
+  const needsRetry = !pending && !sync.busy && syncClient.hasUnsettledAction();
   const condition = summarizeInventoryFilters(category, query, filters);
 
   useEffect(() => {
@@ -158,7 +162,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     setQuery(draftQuery.trim());
   };
   const openPreview = (ids: readonly number[], scope: 'batch' | 'single') => {
-    if (lockedActions) return;
+    if (pending) return;
     const next = previewEquipmentSale(player, ids);
     if (!next.ok) {
       setNotice(`清单无法确认 · ${saleBlockLabel(next.reason)}。请重新选择装备。`);
@@ -178,13 +182,30 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     setSalePreview(next.ok ? next : null);
   };
   const confirmSale = async () => {
-    if (!salePreview || lockedActions) return;
+    if (!salePreview || waitingFor.current || syncClient.getSnapshot().equipmentSalePending) return;
+    // Keep this cancellable intent only in the open review. Do not append to an
+    // in-flight request or persist a sale before its exact rows are revalidated.
+    if (syncClient.getSnapshot().busy) {
+      waitingFor.current = salePreview;
+      setWaiting(true);
+      const accepted = await syncClient.waitForSettlement();
+      if (waitingFor.current !== salePreview) return;
+      waitingFor.current = null;
+      setWaiting(false);
+      const state = useGameStore.getState();
+      if (state.inventorySaveEpoch !== saveEpoch || state.activeTab !== 'bag' ||
+          syncClient.getSnapshot().generation !== sync.generation) return;
+      if (!accepted) {
+        if (!syncClient.hasUnsettledAction()) setNotice('进度有变化，尚未出售。请重新核对清单。', 'cinnabar');
+        return;
+      }
+    }
+    if (syncClient.hasUnsettledAction()) return;
     const ids = salePreview.detail.instanceIds;
     const authoritativePreview = previewEquipmentSale(useGameStore.getState().player, ids);
     if (!authoritativePreview.ok || authoritativePreview.signature !== salePreview.signature) {
-      setNotice('清单中的藏物已变化，请重新选择、复核。');
+      // Keep the invalidated list and its explanation visible until dismissed.
       setSelectedIds(new Set());
-      setSalePreview(null);
       return;
     }
     const result = await settledLocalAction(sell(ids));
@@ -211,7 +232,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     });
   };
   const detail = active && (
-    <InventoryDetail key={active.instanceId} entry={active} player={player} blocked={lockedActions}
+    <InventoryDetail key={active.instanceId} entry={active} player={player} blocked={lockedActions} saleBlocked={pending}
       onClose={closeDetail} onNotice={setNotice} onLearn={setLearnedId} onSell={() => openPreview([active.instanceId], 'single')} docked={!mobile} />
   );
   return (
@@ -270,7 +291,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
                 if (row) listFocus.current = row;
               }
             }}>
-              <PhonePages label="纳戒" key={condition+sort}><InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={lockedActions}
+              <PhonePages label="纳戒" key={condition+sort}><InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={pending}
                 onView={setActiveId} toggle={(id) => setSelectedIds((previous) => {
                   const next = new Set(previous);
                   if (next.has(id)) next.delete(id);
@@ -290,9 +311,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
             <div>
               {batch ? <>
                 <SealButton variant="ink" onClick={() => { setBatch(false); setSelectedIds(new Set()); }}>退出批售</SealButton>
-                <SealButton variant="ink" disabled={!eligible.length || lockedActions} onClick={() => setSelectedIds(new Set(eligibleIds))}>选中全部可售 {eligible.length} 件</SealButton>
-                <SealButton disabled={!selectedIds.size || lockedActions} onClick={() => openPreview([...selectedIds], 'batch')}>复核出售</SealButton>
-              </> : <SealButton variant="jade" disabled={!eligible.length || lockedActions} onClick={() => { setNotice(''); setBatch(true); }}>批量出售装备</SealButton>}
+                <SealButton variant="ink" disabled={!eligible.length || pending} onClick={() => setSelectedIds(new Set(eligibleIds))}>选中全部可售 {eligible.length} 件</SealButton>
+                <SealButton disabled={!selectedIds.size || pending} onClick={() => openPreview([...selectedIds], 'batch')}>复核出售</SealButton>
+              </> : <SealButton variant="jade" disabled={!eligible.length || pending} onClick={() => { setNotice(''); setBatch(true); }}>批量出售装备</SealButton>}
             </div>
           </footer>}
         </section>
@@ -307,8 +328,14 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
       </ScrollModal>}
       {filterOpen && <InventoryFilterDialog filters={filters} apply={changeFilters} close={() => setFilterOpen(false)}
         entries={visibleEntries} category={category} query={query} />}
-      {salePreview && <InventorySaleDialog preview={salePreview} condition={condition} outdated={outdated} busy={lockedActions}
-        remove={removePreviewItem} close={() => { setSalePreview(null); if (outdated) setSelectedIds(new Set()); }} confirm={confirmSale} />}
+      {salePreview && <InventorySaleDialog preview={salePreview} condition={condition} outdated={outdated} busy={pending} waiting={waiting}
+        retry={needsRetry ? () => void syncClient.syncNow() : undefined}
+        remove={removePreviewItem} close={() => {
+          waitingFor.current = null;
+          setWaiting(false);
+          setSalePreview(null);
+          if (outdated) setSelectedIds(new Set());
+        }} confirm={confirmSale} />}
     </section>
   );
 }
