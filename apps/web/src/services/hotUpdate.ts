@@ -1,3 +1,4 @@
+import { activateWebUpdate, checkWebUpdate } from './webUpdate';
 import { GAME_RULES_VERSION } from '@xianxia/shared';
 import { useSyncExternalStore } from 'react';
 import { version } from '../../package.json';
@@ -39,10 +40,15 @@ function failure(e: unknown) {
 let lastCheck = -Infinity;
 export async function checkUpdate(manual = true) {
   const invoke = tauriInvoke();
-  if (!invoke || !view.enabled || view.phase !== 'idle') return;
+  if (!view.enabled || view.phase !== 'idle') return;
   lastCheck = performance.now();
   publish({ phase: 'checking', notice: '', error: '' });
   try {
+    if (!invoke) {
+      const ready = await checkWebUpdate();
+      publish({ ready, phase: 'idle', notice: manual && !ready ? '已是最新版本' : '' });
+      return;
+    }
     const ticket = syncClient.managedUpdates && syncClient.isOnline()
       ? (await syncClient.rolloutTicket().catch(() => ({ticket:null}))).ticket : null;
     const release = await invoke<Release>('hot_update_check', { manual, ...(ticket && {ticket}) });
@@ -52,19 +58,25 @@ export async function checkUpdate(manual = true) {
 
 export async function applyUpdate() {
   const invoke = tauriInvoke();
-  if (!invoke || !view.ready || view.phase !== 'idle') return;
+  if (!view.enabled || !view.ready || view.phase !== 'idle') return;
   publish({ phase: 'applying', notice: '', error: '' });
   try {
-    await syncClient.applyGameUpdate(() => invoke<void>('hot_update_apply'));
+    await syncClient.applyGameUpdate(invoke ? () => invoke<void>('hot_update_apply') : activateWebUpdate);
   } catch (e) { failure(e); }
 }
 
 /** Called only after React mounted. A broken JS bundle cannot acknowledge its trial. */
 export function startHotUpdates() {
   const invoke = tauriInvoke();
-  if (!invoke) return;
+  if (!invoke && (!import.meta.env.PROD || !window.isSecureContext || !('serviceWorker' in navigator) ||
+      !document.querySelector('meta[name=game-worker]'))) return;
   let mounted = true;
   const boot = setTimeout(() => {
+    if (!invoke) {
+      publish({ enabled: true, shell: 'Web' });
+      void checkUpdate(false);
+      return;
+    }
     void invoke<Release>('hot_update_boot').then(release => {
       if (!mounted) return;
       publish(release);

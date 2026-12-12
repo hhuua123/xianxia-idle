@@ -1,3 +1,4 @@
+import { gamePwa } from './pwa';
 import { imageCache } from './imageCache';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -7,7 +8,7 @@ import { materialCatalogPlugin } from './materialCatalog';
 
 // 多端响应式：手机竖屏与 Mac 横屏共用一套代码（Phase 1 仅骨架自检页）
 export default defineConfig({
-  plugins: [process.env.XX_DESKTOP_BUILD !== '1' && imageCache(), react(), tailwindcss(), materialCatalogPlugin()],
+  plugins: [process.env.XX_DESKTOP_BUILD !== '1' && process.env.XX_ADMIN_BUILD !== '1' && gamePwa(), process.env.XX_DESKTOP_BUILD !== '1' && imageCache(), react(), tailwindcss(), materialCatalogPlugin()],
   build: {
     copyPublicDir: process.env.XX_ADMIN_BUILD !== '1' || process.env.XX_DESKTOP_BUILD === '1',
     rollupOptions: {

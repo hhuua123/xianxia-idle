@@ -1,3 +1,4 @@
+import { isDesktopApp } from '../../services/deviceVault';
 import { UpdateControls } from './UpdateControls';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { accountMemory, type RememberedAccount } from '../../services/accountMemory';
@@ -21,7 +22,8 @@ export function LoginPanel() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [createIfMissing, setCreateIfMissing] = useState(true);
-  const [keepPassword, setKeepPassword] = useState(true);
+  const allowRemember = import.meta.env.DEV || isDesktopApp();
+  const [keepPassword, setKeepPassword] = useState(allowRemember);
   const [error, setError] = useState(view.needsReauth ? '登录已失效，请重新登录' : '');
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmName, setConfirmName] = useState<string | null>(null);
@@ -165,10 +167,10 @@ export function LoginPanel() {
               <input type="checkbox" checked={createIfMissing} onChange={(e) => setCreateIfMissing(e.target.checked)} />
               <span>账号不存在时直接创建</span>
             </label>
-            <label className="gate-check">
+            {allowRemember && <label className="gate-check">
               <input type="checkbox" checked={keepPassword} onChange={(e) => setKeepPassword(e.target.checked)} />
               <span>记住密码</span>
-            </label>
+            </label>}
           </div>
           {error && <p id={ids.error} className="gate-error" role="alert">{error}</p>}
           {offline && !error && <p className="gate-error" role="status">当前网络不可用，联网后才能登入云籍</p>}

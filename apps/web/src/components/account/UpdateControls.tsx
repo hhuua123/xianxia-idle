@@ -17,10 +17,10 @@ export function UpdateControls({ login = false, disabled = false }: { login?: bo
   return (
     <section className="game-update" aria-label="游戏更新">
       <div className="game-update-copy">
-        <span>游戏 v{release.current} · 客户端 v{release.shell}</span>
+        <span>游戏 v{release.current} · {release.shell === 'Web' ? '网页版' : '客户端 v' + release.shell}</span>
         <div role="status" aria-live="polite">
           {phase === 'applying' ? '正在保存并重新载入…' : phase === 'checking' ? '正在检查并下载更新…' :
-            ready ? <strong>v{ready} 已就绪，下次启动自动生效</strong> :
+            ready ? <strong>{release.shell === 'Web' ? '新版' : 'v' + ready} 已就绪，下次启动自动生效</strong> :
             notice || (login ? '进度只保存在云端' : '后台自动检查更新')}
         </div>
         {sync.needsUpdate && sync.pending > 0 && <div>保留 {sync.pending} 项待办，更新后核对云端进度</div>}
