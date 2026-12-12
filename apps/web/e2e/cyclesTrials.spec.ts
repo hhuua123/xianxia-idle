@@ -49,9 +49,11 @@ async function seed(page: Page) {
   const today = shared.getMapDayKey(Math.floor(Date.now() / 1000));
   p.stamina.lastResetDayKey = today;
   p.trials.wendingDayKey = today;
+  p.mapProgress.lessons=[...shared.GUIDE_MODULES];
   await enterWithPlayer(page, p);
 }
-async function closeBattle(p: Page) {
+async function closeBattle(p: Page, file:string) {
+  await expect(p.locator('.xl-night')).toHaveAttribute('src',`/assets/battle/scenes/${file}.webp`);
   await button(p, '跳过直达结算').click();
   await expect(p.locator('.battle-settlement')).toContainText('胜');
   await button(p, '关闭').click();
@@ -102,7 +104,7 @@ for (const width of [375, 1280]) {
     // TODO(cloud-only): 原「快速跳至下一天象周期」后的易宝会断言依赖已删除的本地调试器，需服务端测试时钟后再恢复。
   });
   // 新版：禁地与问鼎改为独立试炼页（选层后「挑战守关」）；问鼎俸禄已取消；
-  // 天川主城不再能从舆图进入，古传送阵的启阵仪式暂无入口，不在此核对。
+
   test(`禁地荐书、问鼎十层、六派论剑 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await seed(page);
@@ -112,7 +114,7 @@ for (const width of [375, 1280]) {
     await button(page, '进入宗门禁地').click();
     await button(page, '第6层待挑战').click();
     await button(page, '挑战守关').click();
-    await closeBattle(page);
+    await closeBattle(page,'forbidden_6');
     await expect.poll(async () => (await saved(page)).inventory.some((i) => i.itemId === 'dajin_token')).toBe(true);
     expect((await saved(page)).trials.sectForbiddenFloor).toBe(6);
     await expect(button(page, '第6层已通关')).toBeVisible();
@@ -122,7 +124,7 @@ for (const width of [375, 1280]) {
     await button(page, '进入问鼎碑').click();
     await button(page, '第10层待挑战').click();
     await button(page, '挑战守关').click();
-    await closeBattle(page);
+    await closeBattle(page,'tower');
     await expect.poll(async () => (await saved(page)).trials.wendingMaxFloor).toBe(10);
     await expect(button(page, '第10层今日已通关')).toBeVisible();
     await capture(page, width, 'tower');
@@ -130,7 +132,7 @@ for (const width of [375, 1280]) {
     await inspectAtlasNode(page, '论剑台');
     await button(page, '进入论剑台').click();
     await button(page, '论剑青云剑宗').click();
-    await closeBattle(page);
+    await closeBattle(page,'sword_arena_qingyun');
     await expect(button(page, '论剑青云剑宗')).toBeDisabled();
     await expect(
       page.getByText(TRIAL_CONFIG.arena.projections[0].title, { exact: true }),

@@ -248,6 +248,7 @@ export function ArenaDiagnosis({
   const stronger = player && Object.keys(player.skills.learned).find((id) =>
     !attackSlots.includes(id) && tierIndex(id) > lowestTier && canEquipGongfa(player, id, 'attack'));
   const advice = [
+    winner === right.id && '别气馁，试着升级灵根和功法，突破境界后再来切磋。',
     empty > 0 && `还有 ${empty} 个出战槽可装配功法`,
     stronger && `试试已习的更高阶功法「${getGongfa(stronger)?.name}」`,
     playerCasts.length > 0 && fallback / playerCasts.length >= 0.3 && '至少三成出招转为普攻，可调整出战顺序或尝试冷却较短、耗神较少的功法',

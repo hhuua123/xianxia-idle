@@ -45,6 +45,7 @@ export interface ExploreBattle {
   sectId?: SectId;
   /** 战斗发生的秘境，用于选择战斗场景；旧记录缺省。 */
   realmId?: SecretRealmId;
+  cityId?: 'tianchuan_city';
 }
 export interface ExploreDetail {
   bestiarySightings?:BestiarySightings;
@@ -784,7 +785,7 @@ export function fightTianchuan(state: PlayerState, stage: number, seed: BattleSe
   const won = report.winner === 'player';
   const final = stage === TIANCHUAN.stages.length;
   const d = detail('battle', won ? (final ? '天川十关已破，结识道友苏若竹。' : '街巷平定，下一关已开启。') : '暂退一步，调整配招后再战。');
-  d.battles.push({kind: final ? 'boss' : 'battle', title: '天川主城 · ' + level.name, report});
+  d.battles.push({kind: final ? 'boss' : 'battle', title: '天川主城 · ' + level.name, cityId: 'tianchuan_city', report});
   if (!won) return succeedAction(next, d);
   next.mapProgress.tianchuanCleared = stage;
   d.reward.spiritStones = level.stones;

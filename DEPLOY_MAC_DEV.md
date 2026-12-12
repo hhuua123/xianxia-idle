@@ -108,7 +108,7 @@ VITE_API_BASE_URL=https://game.example.com pnpm build:mac
 open apps/desktop/src-tauri/target/release/bundle
 ```
 
-产物：`apps/desktop/src-tauri/target/release/bundle/macos/修仙放置.app` 和 `bundle/dmg/*.dmg`。默认构建当前 Mac 架构（Apple Silicon 为 arm64，Intel 为 x86_64）；本 Ticket 不生成通用二进制。窗口最小 960×640。应用图标由既有本命法宝图标生成。
+产物：`apps/desktop/src-tauri/target/release/bundle/macos/凡人修行路.app` 和 `bundle/dmg/*.dmg`。默认构建当前 Mac 架构（Apple Silicon 为 arm64，Intel 为 x86_64）；本 Ticket 不生成通用二进制。窗口最小 960×640。应用图标由既有本命法宝图标生成。
 
 Mac 默认连接 `http://127.0.0.1:3000`（本地后端需按第 1 节另行启动）；打包不内嵌数据库或 API。登录弹窗的“后端服务器地址”可随时填写 `http(s)://主机[:端口]`，点击“保存服务器地址”或直接登录生效，重启后保留。留空在 Web 中使用同源 API，Mac 内请填写完整地址。切换会退出旧会话，待同步队列未保存则拒绝切换；Token、缓存存档绑定原服务器，禁止跨服续传。切换本地/远端后需重新登录该服务器上的账号。
 

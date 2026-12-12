@@ -8,6 +8,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`丹堂真实�
  p.alchemy={...g.freshAlchemy(),learnedRecipes:['foundation_breakthrough'],rank:1,apprenticed:true};p.resources.herb=g.unitsToMicros(6000);p.resources.spiritStone=g.unitsToMicros(10000);
 
  for(const id of ['lingcao_2','jingpo_2'])p=g.addItem(p,id,100).nextState;
+ p.mapProgress.lessons=[...g.GUIDE_MODULES];
  await enterWithPlayer(page, p);
  await page.setViewportSize({width,height:width===1280?800:900});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();
  await expect(page.locator('.alchemy-workshop')).toBeVisible();await expect(page.getByRole('button',{name:'引火开炉',exact:true})).toBeEnabled();
@@ -23,7 +24,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`丹堂真实�
  await page.getByRole('button',{name:'引火开炉',exact:true}).click();await expect(page.locator('.action-notice-stack')).toContainText(/已开炉 · 共\d+炉，每炉15分钟/);
  const before=await settledPlayer(page);const job=before.alchemy!.job!;expect(job.recipeId).toBe('foundation_breakthrough');expect(job.quantities.length).toBeGreaterThan(0);
  for(const q of job.quantities){expect(q).toBeGreaterThanOrEqual(8);expect(q).toBeLessThanOrEqual(12);}
- await page.getByRole('button',{name:'培草 · 前往洞府',exact:true}).click();await page.getByRole('button',{name:'返回丹堂 · 继续配药',exact:true}).click();await expect(page.locator('.alchemy-furnace h2')).toContainText('筑基破境丹');
+ await page.getByRole('button',{name:'培草 · 前往洞府',exact:true}).click();await page.getByRole('button',{name:'返回丹堂',exact:true}).click();await expect(page.locator('.alchemy-furnace h2')).toContainText('筑基破境丹');
  if(width===1280){const box=await page.getByRole('button',{name:'炼制中…',exact:true}).boundingBox();expect(box!.x+box!.width).toBeLessThanOrEqual(width);expect(box!.y+box!.height).toBeLessThanOrEqual(800);}
  await page.screenshot({path:`/private/tmp/alchemy-${width}-${dark?'dark':'light'}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();const after=await settledPlayer(page);expect(after.alchemy!.job!.quantities).toEqual(job.quantities);expect(after.alchemy!.lastReceipt).toEqual(before.alchemy!.lastReceipt);

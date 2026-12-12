@@ -58,7 +58,7 @@ export const LOBBY_ENTRIES: {
 ];
 /**
  * 通用系统栏。大厅自带天时 HUD 与同步点；大厅显示时传 `lobbyActive`，
- * 让隐藏的系统栏让出"云端同步状态""川国纪年"这些可访问名称，避免同一状态被读出两次。
+ * 让隐藏的系统栏让出"云端同步状态""修行纪年"这些可访问名称，避免同一状态被读出两次。
  */
 export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: boolean; lobbyActive?: boolean }) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
@@ -76,11 +76,11 @@ export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: bo
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>
-        <span className="lobby-calendar" aria-label={lobbyActive ? undefined : `川国纪年 ${calendar}`}>
+        <span className="lobby-calendar" aria-label={lobbyActive ? undefined : `修行纪年 ${calendar}`}>
           {calendar}
         </span>
       </div>
-      <h1>川国修仙录</h1>
+      <h1>凡人修行路</h1>
       <div className="lobby-system-actions">
         <CycleHud />
         <AuthModal />
@@ -116,11 +116,11 @@ function LobbyTopbar() {
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>
-        <span aria-label={`川国纪年 ${calendar.text}`}>
+        <span aria-label={`修行纪年 ${calendar.text}`}>
           <span className="lv2-time-prefix">仙途 · </span>第{chineseNumeral(calendar.year)}年 · {calendar.monthName}
         </span>
       </div>
-      <h1 className="lv2-title">川国修仙录</h1>
+      <h1 className="lv2-title">凡人修行路</h1>
       <div className="lv2-resources">
         {resources.length > 0 && (
           <ul className="lv2-resource-list" aria-label="随身资源">

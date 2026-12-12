@@ -2,12 +2,18 @@ import type {SyncResponse} from '@xianxia/shared';
 import type {ActionFeedback,GrowthFeedback} from '../stores/gameStore';
 import {syncClient} from './syncClient';
 /** A matching sequence in a newer snapshot is not proof that this window committed. */
-export async function confirmProgressionAction(submit:()=>ActionFeedback|GrowthFeedback){
+export async function confirmProgressionAction(submit:()=>ActionFeedback|GrowthFeedback, onCommit?:(response:SyncResponse)=>void){
   const responses:SyncResponse[]=[];
-  const receive=(e:Event)=>responses.push((e as CustomEvent<SyncResponse>).detail);
+  let requestId: string | undefined;
+  const receive=(e:Event)=>{
+    const response=(e as CustomEvent<SyncResponse>).detail;
+    responses.push(response);
+    if(requestId && response.qiActionCommit?.requestId===requestId) onCommit?.(response);
+  };
   window.addEventListener('xianxia-sync-results',receive);
   try{
-    const immediate=submit(),requestId=syncClient.getPendingRequestId();
+    const immediate=submit();
+    requestId=syncClient.getPendingRequestId();
     const feedback=await (immediate.completion??immediate);
     if(!feedback.pending)return {feedback,confirmed:feedback.ok,response:undefined};
     await syncClient.syncNow();

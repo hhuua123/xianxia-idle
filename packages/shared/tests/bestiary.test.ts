@@ -6,7 +6,7 @@ import {
 
 const seed = { keyLow: 3, keyHigh: 2026 };
 
-describe('川国异闻录怪物库', () => {
+describe('异闻录怪物库', () => {
   it('收录 120 条，编号、素材键与分布与交付包一致', () => {
     const list = BESTIARY.monsters;
     expect(list).toHaveLength(120);

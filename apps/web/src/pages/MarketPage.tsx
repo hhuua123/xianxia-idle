@@ -38,7 +38,9 @@ import {
 import './commerce.css';
 import { PetShopLink } from '../components/pet/PetEntryLinks';
 
-const { bribeSpiritStones, locations, floors } = COMMERCE_CONFIG;
+const { bribeSpiritStones } = COMMERCE_CONFIG;
+const locations = COMMERCE_CONFIG.locations.filter(entry => !entry.preview || entry.id === 'ferry');
+const floors = COMMERCE_CONFIG.floors;
 const gate = locations.find((entry) => entry.id === 'gate')!;
 const gateGuard = floors[0].guard;
 const floorNames = ['一层', '二层', '三层', '四层'];
@@ -96,8 +98,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     <>
       {sumeruOpen && <SumeruGame onClose={() => setSumeruOpen(false)} />}
       <header className="sect-manor-top commerce-top">
-        <GameBackButton ref={backRef} onClick={() => openLobby('cultivate')} />
-        <h1>川国修仙录 · 商盟</h1>
+        <GameBackButton ref={backRef} label={outer ? "返回大厅" : "返回外苑"} onClick={() => outer ? openLobby('cultivate') : selectMode("outer")} />
+        <h1>凡人修行路 · 商盟</h1>
         <div className="commerce-wallet">
           <MarketGuild />
           <PetShopLink />
@@ -246,7 +248,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 <img src={floor.guard.avatar} alt="" />
                 <div>
                   <h3>{floor.guard.name}</h3>
-                  <p>上层禁雾未散。</p>
+                  <p>已击败守阁甲人。</p>
                 </div>
               </header>
             )}
@@ -276,16 +278,6 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 )}
               </div>
             )}
-            {outer && atGate && (
-              <section className="commerce-preview" aria-label="高级商盟入口">
-                <h3>高级商盟</h3>
-                <p>祈仙阶与祈仙台位于高级商盟，尚未开放。</p>
-                <div className="commerce-gate">
-                  <SealButton disabled>祈仙阶 · 待开放</SealButton>
-                  <SealButton disabled>祈仙台 · 待开放</SealButton>
-                </div>
-              </section>
-            )}
             {outer && location.goods.length > 0 && (
               <Shelf
                 title={location.shelf!}
@@ -296,16 +288,14 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 run={run}
               />
             )}
-            {outer && location.id === 'ferry' ? <section className="commerce-preview"><h3>镇住渡口异兽</h3><p>携九位灵宠合力镇压，抓住破绽出剑。每日每只异兽可挑战一次，按伤害获得弟子招募卷。</p><SealButton onClick={() => setSumeruOpen(true)}>{player.sumeru?.session ? '继续镇压' : '镇压异兽'}</SealButton></section> : outer && location.preview && <Preview {...location.preview} />}
+            {outer && location.id === 'ferry' ? <section className="commerce-preview"><h3>镇住渡口异兽</h3><p>携九位灵宠合力镇压，抓住破绽出剑。每日每只异兽可挑战一次，按伤害获得弟子招募卷。</p><SealButton onClick={() => setSumeruOpen(true)}>{player.sumeru?.session ? '继续镇压' : '镇压异兽'}</SealButton></section> : null}
             {outer && location.id === 'curio' && (
               <div className="commerce-fair" data-active={fairActive}>
                 <FairPanel />
               </div>
             )}
-            {!outer &&
-              (floor.preview ? (
-                <Preview {...floor.preview} />
-              ) : (
+            {!outer && !floor.preview &&
+              (
                 <>
                   <Shelf
                     title={floor.shelf!}
@@ -324,7 +314,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                     run={run}
                   />
                 </>
-              ))}
+              )}
           </section>
         </div>
       </main>
@@ -405,14 +395,6 @@ function Merchant({ person }: { person: CommerceNpc }) {
         <p>「{person.dialogue}」</p>
       </div>
     </header>
-  );
-}
-function Preview({ title, description }: { title: string; description: string }) {
-  return (
-    <section className="commerce-preview">
-      <h3>{title}</h3>
-      <p>{description}</p>
-    </section>
   );
 }
 function Shelf({

@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { playerAvatarPath } from '@xianxia/shared';
+import { usePlayerProfile } from '../../hooks/usePlayerName';
+import { useMemo, useState } from 'react';
 import {
   getTournamentEntryPlan,
   getTournamentSize,
@@ -108,7 +110,14 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
       player.sect.tournaments?.chuanguo?.dayKey !== player.sect.dayIndex ? 'chuanguo' : 'sect');
   const [watching, setWatching] = useState<TournamentScope | null>(null);
   const [busy, setBusy] = useState(false);
-  const records = player.sect.tournaments ?? {};
+  const profile = usePlayerProfile();
+  const records = useMemo(() => {
+    const source = player.sect.tournaments ?? {};
+    const display = (record?: TournamentRecord) => record && profile
+      ? { ...record, playerUnit: { ...record.playerUnit, portrait: playerAvatarPath(profile.avatarId), name: profile.displayName } }
+      : record;
+    return { sect: display(source.sect), chuanguo: display(source.chuanguo) };
+  }, [player.sect.tournaments, profile]);
   const today = player.sect.dayIndex;
   const stageRecord = watching && records[watching]?.dayKey === today ? records[watching] : undefined;
 

@@ -1,4 +1,4 @@
-# 川国修仙录灵根整改交接
+# 凡人修行路灵根整改交接
 
 - 分支 `codex/linggen-redesign`，BASE_SHA `3126aefddfec2abf6b4b53b6e458b463610115a4`。基线包含纳戒 `f7531d4` 与内视复审修复 `3126aef`；商盟只是基线已包含的内容。最新 HEAD_SHA 见交付包 `REVIEW.txt`。
 - 原派工包的 `03_Astra_review.txt` 是独立审核指令；实现验收以实际提交和运行证据为准。

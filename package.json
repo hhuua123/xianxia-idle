@@ -2,7 +2,7 @@
   "name": "xianxia-idle",
   "version": "0.2.0",
   "private": true,
-  "description": "现代极简国风放置修仙 RPG（川国篇）——全栈 TypeScript Monorepo",
+  "description": "凡人修行路 · 国风放置修仙 RPG——全栈 TypeScript Monorepo",
   "engines": {
     "node": ">=22"
   },

@@ -168,7 +168,7 @@ export function CultivationScene() {
       case 'weak':
         return { title: '天劫余威 · 静养调息', label: '调息之中', note: `虚弱调息中 · ${weakSeconds}秒` };
       case 'terminal':
-        return { title: '已至川国之巅', label: '静心修炼中', note: '已至当前境界终点' };
+        return { title: '已至当前境界上限', label: '静心修炼中', note: '已至当前境界终点' };
       default:
         return {
           title: '凝神聚气 · 静心修炼', label: '静心修炼中',
@@ -335,7 +335,7 @@ export function CultivatePage() {
             <div>
               <dt>{requirement === null ? '晋升状态' : '本层晋升所需'}</dt>
               <dd title={requirement === null ? undefined : exactCultivationMicro(requirement)}>
-                {requirement === null ? '已至川国之巅' : formatCultivationMicro(requirement)}
+                {requirement === null ? '已至当前境界上限' : formatCultivationMicro(requirement)}
               </dd>
             </div>
           )}

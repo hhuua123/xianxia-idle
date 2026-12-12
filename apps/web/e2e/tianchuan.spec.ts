@@ -28,11 +28,13 @@ for(const width of [375,1280]) test('天机指引与天川入门 '+width,async({
   await story.getByRole('alertdialog').getByText('跳过',{exact:true}).click();
   const fight=page.getByRole('button',{name:'迎战'});
   await expect(fight).toBeEnabled();
+  await expect(page.locator('.atlas-shell .game-back')).toHaveCount(1);
   await page.screenshot({path:info.outputPath('city.png')});
   for(let i=1;i<=(width===375?1:10);i++){
     await fight.click();
     const skip=page.getByRole('button',{name:'跳过直达结算'});
     await expect(skip).toBeVisible();
+    await expect(page.locator('.xl-night')).toHaveAttribute('src','/assets/ui/market_gate_bg.webp');
     if(await skip.isEnabled()) await skip.click();
     await expect(page.locator('.battle-settlement')).toBeVisible();
     await page.getByRole('button',{name:'关闭',exact:true}).last().click();

@@ -12,7 +12,7 @@ import {WorkshopItemModal} from './WorkshopItemModal';
 import './alchemy-page.css';
 import './forging.css';
 
-const reasons:Record<string,string>={forging_busy:'器鼎正在炼制，请稍候',forging_tool_required:'尚未拥有可用的玄火器鼎',sect_required:'请先拜入宗门',forging_realm_required:'当前无法炼制',forging_rank_required:'炼器师品阶不足，请向长老晋级',forging_ore_missing:'洞府玄铁不足',forging_material_missing:'配方材料不足，请核对妖骨、妖丹与部位专材',forging_rent_missing:'租用地火的灵石不足',inventory_full:'纳戒空间不足，请先整理',forging_apprentice_required:'请先向炼器长老拜师',forging_manual_required:'请先研习下一品炼器心得',forging_set_required:'请先制作当前品阶的六部位整套装备',forging_affinity_required:'导师认可不足五千，请先赠礼',forging_manual_known:'此心得已经掌握',forging_already_apprenticed:'已经拜师',forging_max_rank:'已至川国最高品阶',stale_forging_quote:'进度已变化，请重新确认',insufficient_spirit_stone:'灵石不足'};
+const reasons:Record<string,string>={forging_busy:'器鼎正在炼制，请稍候',forging_tool_required:'尚未拥有可用的玄火器鼎',sect_required:'请先拜入宗门',forging_realm_required:'当前无法炼制',forging_rank_required:'炼器师品阶不足，请向长老晋级',forging_ore_missing:'洞府玄铁不足',forging_material_missing:'配方材料不足，请核对妖骨、妖丹与部位专材',forging_rent_missing:'租用地火的灵石不足',inventory_full:'纳戒空间不足，请先整理',forging_apprentice_required:'请先向炼器长老拜师',forging_manual_required:'请先研习下一品炼器心得',forging_set_required:'请先制作当前品阶的六部位整套装备',forging_affinity_required:'导师认可不足五千，请先赠礼',forging_manual_known:'此心得已经掌握',forging_already_apprenticed:'已经拜师',forging_max_rank:'已达当前最高品阶',stale_forging_quote:'进度已变化，请重新确认',insufficient_spirit_stone:'灵石不足'};
 export function ForgingWorkshop({standalone=false,mentorOnly=false}:{standalone?:boolean;mentorOnly?:boolean}) {
   const p=useGameStore(s=>s.player),sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
   const [rank,setRank]=useState(1),[slot,setSlot]=useState('weapon');

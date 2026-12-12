@@ -20,10 +20,6 @@
   grid-row: 1;
   font: 650 clamp(0.95rem, 2vw, 1.5rem) var(--font-realm);
 }
-.atlas-header .atlas-home {
-  grid-column: 1;
-  grid-row: 2;
-}
 .atlas-stamina {
   grid-column: 3;
   grid-row: 1;

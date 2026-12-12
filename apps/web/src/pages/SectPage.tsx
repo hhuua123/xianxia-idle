@@ -55,6 +55,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((state) => state.player);
   const act = useGameStore((state) => state.sectAction);
   const [notice, setNotice] = useActionNotice('');
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [betrayOpen, setBetrayOpen] = useState(false);
   const [shopId, setShopId] = useState<SectId | null>(null);
   const sect = player.sect;
@@ -67,16 +68,16 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const run: Run = (command) => notify(act(command));
   return (
     <>
-      <header className="sect-manor-top">
+      {!catalogueOpen && <header className="sect-manor-top">
         <GameBackButton ref={backRef} onClick={() => openLobby('cultivate')} />
-        <h1>川国修仙录 · 师门</h1>
+        <h1>凡人修行路 · 师门</h1>
         <span>
           <img src="/assets/icons/item_spirit_stone.png" alt="" />
           <GameNumber value={resourceUnits(player.resources.spiritStone)} suffix=" 灵石" />
         </span>
-      </header>
+      </header>}
       {current ? (
-        <SectResidence
+        <SectResidence catalogueOpen={catalogueOpen} setCatalogueOpen={setCatalogueOpen}
           key={current.id}
           player={player}
           current={current}
@@ -89,13 +90,9 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         />
       ) : (
         <main className="sect-manor-roster">
-          <h2>川国六派</h2>
+          <h2>择师入门</h2>
 
           <SectRoster player={player} run={run} />
-          <ScrollCard className="sect-building">
-            <h2>川国六派关系录</h2>
-            <SectRelations player={player} run={run} openShop={setShopId} />
-          </ScrollCard>
         </main>
       )}
       <ScrollModal
@@ -299,7 +296,15 @@ function readDesk(key: string): DeskSelection {
   return fallback;
 }
 
+function forbiddenRequirement(player: PlayerState) {
+  const trial = TRIAL_CONFIG.forbidden;
+  if (!realmMeets(player, trial.requiredRealm)) return `请修炼至${getRealmConfig(trial.requiredRealm).name}后再来。`;
+  if ((player.sect.rank ?? -1) < trial.minRank) return `请晋升为${SECT_RANKS[trial.minRank].name}后再来。`;
+  return '';
+}
+
 function SectResidence({
+  catalogueOpen, setCatalogueOpen,
   current,
   player,
   run,
@@ -309,6 +314,8 @@ function SectResidence({
   openShop,
   onBetray,
 }: {
+  catalogueOpen: boolean;
+  setCatalogueOpen: (open:boolean)=>void;
   current: SectConfig;
   player: PlayerState;
   run: Run;
@@ -331,7 +338,7 @@ function SectResidence({
   });
   const service = useRef<HTMLElement>(null);
   const [conversation, setConversation] = useState(false);
-  const [catalogueOpen, setCatalogueOpen] = useState(false);
+
   const [dutyDialog, setDutyDialog] = useState<'record' | 'manage' | null>(null);
   const { sect } = player;
   const rank = sect.rank === null ? undefined : SECT_RANKS[sect.rank];
@@ -341,9 +348,7 @@ function SectResidence({
   const tasks = services[npc.id];
   const task = tasks?.find((entry) => entry === desk.tasks[npc.id]) ?? tasks?.[0];
   const workshopLocked = !hasSectWorkshop(player);
-  const trial = TRIAL_CONFIG.forbidden;
-  const forbiddenLocked =
-    !realmMeets(player, trial.requiredRealm) || (sect.rank ?? -1) < trial.minRank;
+  const forbiddenLocked = forbiddenRequirement(player);
   const hasDaily =
     sect.salaryDay < sect.dayIndex ||
     getCurrentSectBounties(player).some((b) => !b.done);
@@ -414,10 +419,7 @@ function SectResidence({
       />
       <nav className="sect-manor-buildings" aria-label="宗门建筑">
         {SECT_CONFIG.buildings.map((entry) => {
-          const locked =
-            entry.id === 'forbidden'
-              ? forbiddenLocked
-              : false;
+          const locked = entry.id === 'forbidden' && forbiddenLocked;
           return (
             <button
               key={entry.id}
@@ -432,7 +434,7 @@ function SectResidence({
               }
               aria-pressed={entry.id === building.id}
               title={entry.summary}
-              onClick={() => select({ ...desk, building: entry.id })}
+              onClick={() => locked ? notify({ok:false,message:locked}) : select({ ...desk, building: entry.id })}
             >
               <img src={entry.icon} alt="" />
               <span>{entry.name}</span>
@@ -526,7 +528,16 @@ function SectResidence({
           </div>
         </section>
       </div>
-      {conversation && <SectNpcDialog key={`${building.id}:${npc.id}`} npc={npc} sect={current} building={building} onClose={() => setConversation(false)} onService={() => { setConversation(false); if(building.id==='forbidden')useTrialJourney.setState({forbiddenOpen:true});if(building.id==='library'||building.id==='market')setCatalogueOpen(true); service.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }} />}
+      {conversation && <SectNpcDialog key={`${building.id}:${npc.id}`} npc={npc} sect={current} building={building}
+        onClose={() => setConversation(false)} onService={() => {
+          setConversation(false);
+          if (building.id === 'forbidden') {
+            if (forbiddenLocked) return notify({ok:false, message:forbiddenLocked});
+            useTrialJourney.setState({forbiddenOpen:true});
+          }
+          if (building.id === 'library' || building.id === 'market') setCatalogueOpen(true);
+          service.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }} />}
       <SectDutyDialogs
         dialog={dutyDialog}
         sect={sect}
@@ -566,7 +577,7 @@ function SectTask({
   if (building === 'market') return <p className="sect-intro">与坊市管事交流，选择「购买物资」进入宗门坊市。</p>;
   if (building === 'alchemy') return <SectWorkshop kind="pill" />;
   if (building === 'forge') return <SectWorkshop kind="gear" />;
-  if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',maxHeight:280,objectFit:'cover'}}/><h3>宗门禁地 · 六重试心</h3><p className="sect-intro">入禁地，过六重试炼，承师门道藏。</p><SealButton onClick={()=>useTrialJourney.setState({forbiddenOpen:true})}>进入宗门禁地</SealButton></section>;
+  if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',maxHeight:280,objectFit:'cover'}}/><h3>宗门禁地 · 六重试心</h3><p className="sect-intro">入禁地，过六重试炼，承师门道藏。</p><SealButton onClick={()=>{const message=forbiddenRequirement(player);if(message)notify({ok:false,message});else useTrialJourney.setState({forbiddenOpen:true});}}>进入宗门禁地</SealButton></section>;
   if (building === 'enforce') return <SectTournamentDesk player={player} notify={notify} />;
   if (building === 'practice') return <SectRetreatRoom player={player} run={run}/>;
   switch (task) {

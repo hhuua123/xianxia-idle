@@ -32,7 +32,7 @@ for (const width of [375, 1280]) {
     await seed(page, player, width === 375);
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await expect(page.locator('.cave-header .game-back')).toHaveText('返回大厅');
-    await expect(page.getByRole('heading', { name: '川国修仙录 · 洞府' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '凡人修行路 · 洞府' })).toBeVisible();
     // 灵粮随服务端时间产出，只核对不少于预置的 12,400。
     const food = page.locator('.cave-resource-food dd [title]').first();
     await expect(food).toHaveText(/^1[2-9],\d{3}$/);
@@ -151,7 +151,9 @@ test('原石精炼使用真实种子结算与灵髓高光', async ({ page }) => 
 
 for (const retry of [false, true]) {
   test(`在线洞府调配整组即时同步${retry ? '，503 后重试' : ''}`, async ({ page }) => {
-    await enterWithPlayer(page);
+    const player = g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
+    player.mapProgress.lessons=[...g.GUIDE_MODULES];
+    await enterWithPlayer(page, player, {autoFlush:false});
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     const strip = page.getByLabel('云端同步状态');
     await expect(strip).toContainText('已同步');
@@ -200,7 +202,8 @@ for (const retry of [false, true]) {
     await modal.getByRole('button', { name: '全速采药' }).click();
     await modal.getByRole('button', { name: '应用调配方案' }).click();
     await expect(dispatch).toBeDisabled();
-    await expect(page.getByText('灵仆调配中…')).toBeVisible();
+    await expect(page.getByText(/灵仆调配中|处理中|正在调配/)).toHaveCount(0);
+    await expect(page.locator('.cave-dispatch-sync')).toHaveCount(0);
     const pending = await session();
     expect(pending.version).toBe(before.version);
     // 只提交与当前编制不同的设施（现行初始编制下为灵田、药园两组）。

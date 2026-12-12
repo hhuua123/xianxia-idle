@@ -7,13 +7,16 @@ async function seed(page:Page,stamina=10){
  let p=g.createInitialPlayerState();p.realm.realmId='yuanying';p.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;
  p=g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1);p=g.applyDailyStaminaReset(p,g.getMapDayKey(Math.floor(Date.now()/1000)));p.stamina.current=stamina;p.stamina.reserve=0;
  p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=g.MAP_CONFIG.explorationMax;p.mapProgress.realms.qingshilin.bossDefeated=true;
+ p.mapProgress.lessons=[...g.GUIDE_MODULES];
  await enterWithPlayer(page, p);await navigateTo(page,'大地图');await inspectAtlasNode(page,'青石林');
  await page.getByRole('button',{name:'开启自动历练',exact:true}).click();
 }
 for(const width of [375,1280])test(`自动历练等待演出并连续播放，关闭停止 ${width}`,async({page})=>{
  test.setTimeout(60000);await page.setViewportSize({width,height:800});await seed(page);
  const battle=page.getByRole('dialog',{name:'自动历练战报',exact:true}),counter=page.locator('.auto-expedition [role=status]');
- await expect(battle).toBeVisible();await battle.getByRole('button',{name:'暂停回放'}).click();
+ await expect(battle).toBeVisible();
+ await expect(battle.locator('.xl-night')).toHaveAttribute('src','/assets/battle/scenes/map_qingshilin.webp');
+ await battle.getByRole('button',{name:'暂停回放'}).click();
  await page.waitForTimeout(5200);await expect(counter).toContainText('已历练 1 场');
  await battle.getByRole('button',{name:'继续回放'}).click();await expect(counter).toContainText('已历练 2 场',{timeout:25000});
  await battle.getByRole('button',{name:'跳过直达结算'}).click();await expect(counter).toContainText('已历练 3 场');

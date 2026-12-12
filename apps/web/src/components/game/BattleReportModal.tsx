@@ -1,10 +1,20 @@
 import { useCallback, useMemo, useState } from 'react';
-import { SKILL_CONFIG, type MapReward, type BattleResult } from '@xianxia/shared';
+import { useGameStore } from '../../stores/gameStore';
+import { moduleUnlocked, dailyRealmsUnlocked, getPetYard, getEquipmentEnhancePlan, EQUIPMENT_SLOT_IDS, SKILL_CONFIG, type MapReward, type BattleResult } from '@xianxia/shared';
 import { ItemName } from './RealmGrade';
 import { formatGameNumber } from '../../utils/formatNumber';
 import { ScrollModal } from './ScrollModal';
 import { XingluoBattle } from '../battle/XingluoBattle';
 import { resolveBattleScene, type BattleSceneRef } from '../../lib/battleScenes';
+function DefeatAdvice() {
+  const player = useGameStore(s => s.player);
+  const enhance = dailyRealmsUnlocked(player) && EQUIPMENT_SLOT_IDS.some(slot => getEquipmentEnhancePlan(player, slot));
+  const pet = moduleUnlocked(player,'beasts') && getPetYard(player).owned.length > 0;
+  return <p className="battle-advice">别气馁，整备一番再来！可先升级灵根与出战功法，再积累修为突破境界。
+    {enhance ? '收集秘境材料，强化身上的装备。' : '去内视看看有没有更合适的装备。'}
+    {pet && '也别忘了培养出战灵兽。'}
+  </p>;
+}
 function BattlePlayback({
   report,
   settlementNote,
@@ -22,14 +32,17 @@ function BattlePlayback({
   const view = useMemo(() => resolveBattleScene(scene), [scene]);
   const onDone = useCallback(() => { setDone(true); onPlaybackComplete?.(); }, [onPlaybackComplete]);
   if (!report.logs.length) return <p>本次战斗暂无战报。</p>;
-  const ally = report.roster?.find((u) => u.side === 'ally')?.id ?? report.logs[0].player.id;
-  const won = report.winnerSide ? report.winnerSide === 'ally' : report.winner === ally;
-  const lost = report.winnerSide ? report.winnerSide === 'enemy' : report.winner !== null && report.winner !== ally;
+  const self = report.roster?.find(unit => unit.id === 'player');
+  const side = self?.side ?? 'ally';
+  const leader = self?.id ?? report.roster?.find(unit => unit.side === side)?.id ?? report.logs[0].player.id;
+  const won = report.winnerSide ? report.winnerSide === side : report.winner === leader;
+  const lost = report.winnerSide ? report.winnerSide !== side : report.winner !== null && !won;
   return (
     <div className="battle-report">
       <XingluoBattle dockLog report={report} scene={view} onDone={onDone} logFooter={done && (
         <div className="battle-settlement" role="status">
           <h3>{won ? '胜出 · 收势' : lost ? '惜败 · 再整招式' : '平局 · 收势'}</h3>
+          {lost && (self || leader === 'player') && <DefeatAdvice />}
           <p>
             共 {report.totalRounds} 回合 · 上限 {SKILL_CONFIG.battle.maxRounds} 回合{settlementNote ? ` · ${settlementNote}` : ''}
           </p>

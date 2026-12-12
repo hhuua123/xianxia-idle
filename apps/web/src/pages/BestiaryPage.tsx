@@ -34,7 +34,7 @@ function CreatureDetail({monster,onMap}:{monster:MonsterEntry;onMap:()=>void}){
   const ability=getMonsterAbility(monster.id);
   return <article className="bestiary-detail" aria-label={`${monster.name}详细记录`}>
     <header className="bestiary-identity">
-      <div><small className="bestiary-number">{monster.id}</small><h3>{monster.name}</h3>
+      <div><small className="bestiary-number">？？？</small><h3>{monster.name}</h3>
         <p className="bestiary-tags"><span><RealmLabel realmId={monster.realm}/></span><span>{BESTIARY.labels.category[monster.category]}</span><span>{BESTIARY.labels.role[monster.role]}</span></p>
         <p className="bestiary-habitat"><span>栖地</span>{monster.habitat}</p>
       </div>
@@ -49,7 +49,7 @@ function CreatureDetail({monster,onMap}:{monster:MonsterEntry;onMap:()=>void}){
         <label className="bestiary-source">出现来源<select aria-label="掉落来源" value={source.id} onChange={e=>setSourceId(e.target.value)}>{sources.map(s=><option key={s.id} value={s.id}>{s.realmName} · {s.kind==='boss'?'守关':'常规遭遇'}</option>)}</select></label>
         <DropList source={source}/>
         <p className="bestiary-help">{source.kind==='boss'?'以上为守关保证奖励。':'以上为秘境基础掉落，路口会调整几率与数量。'}</p>
-      </>:<p className="bestiary-help">后续篇章生灵，川国暂无秘境掉落记录。</p>}
+      </>:<p className="bestiary-help">暂无秘境掉落记录。</p>}
     </section>
     <SealButton variant="jade" className="bestiary-map-button" onClick={onMap}>前往山河舆图</SealButton>
   </article>;
@@ -59,7 +59,7 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
   const knownKey=useGameStore(s=>(s.player.bestiary?.seenIds??[]).join('/'));
   const setTab=useGameStore(s=>s.setActiveTab);
   const known=useMemo(()=>new Set(knownKey.split('/').filter(Boolean)),[knownKey]);
-  const [scope,setScope]=useState('chuanguo'),[realm,setRealm]=useState('all'),[category,setCategory]=useState('all'),[status,setStatus]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
+  const [scope,setScope]=useState('all'),[realm,setRealm]=useState('all'),[category,setCategory]=useState('all'),[status,setStatus]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
   const [selected,setSelected]=useState<string|null>(null),[open,setOpen]=useState(false);
   const activeCard=useRef<HTMLButtonElement|null>(null);
   const currentIds=useMemo(()=>new Set(CHUANGUO_BESTIARY_IDS),[]);
@@ -67,7 +67,7 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
   const filtered=useMemo(()=>{
     const text=query.trim().toLocaleLowerCase();
     return pool.filter(m=>(realm==='all'||m.realm===realm)&&(category==='all'||m.category===category)&&
-      (status==='all'||known.has(m.id)===(status==='seen'))&&(!text||(known.has(m.id)?[m.id,m.name,m.habitat,m.signature.name,m.lore].join(' ').toLocaleLowerCase().includes(text):m.id.toLocaleLowerCase().includes(text))))
+      (status==='all'||known.has(m.id)===(status==='seen'))&&(!text||(known.has(m.id)&&[m.name,m.habitat,m.signature.name,m.lore].join(' ').toLocaleLowerCase().includes(text))))
       .sort((a,b)=>Number(known.has(b.id))-Number(known.has(a.id))||a.no-b.no);
   },[pool,realm,category,status,query,known]);
   const pages=Math.max(1,Math.ceil(filtered.length/BESTIARY_PROGRESS_RULES.pageSize));
@@ -85,7 +85,7 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
   return <div className="bestiary-page">
     <header className="bestiary-header">
       <button className="bestiary-back" aria-label="返回内视" ref={backRef} onClick={()=>setTab('inventory')}><span aria-hidden="true">←</span><span>返回内视</span></button>
-      <div className="bestiary-title"><h2>川国异闻录</h2><p>妖兽图鉴</p></div>
+      <div className="bestiary-title"><h2>异闻录</h2><p>妖兽图鉴</p></div>
       <div className="bestiary-progress" aria-label="图鉴收录进度"><span>已识 <strong>{totalKnown}<small> / {pool.length}</small></strong></span>
         <select aria-label="图录篇章" value={scope} onChange={e=>update(()=>setScope(e.target.value))}><option value="chuanguo">川国篇</option><option value="all">全部图录</option></select>
       </div>
@@ -103,8 +103,8 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
         <p className="bestiary-results" aria-live="polite">{query?'搜索结果':'本卷图录'} {filtered.length} 种{!totalKnown&&' · 历练遇见后自动解锁'}</p>
         {filtered.length?<ul className="bestiary-grid">{visible.map(m=><li key={m.id}>
           {known.has(m.id)?<button className={`bestiary-card${chosen?.id===m.id?' is-selected':''}`} aria-label={`查看${m.name}`} aria-pressed={chosen?.id===m.id} onClick={e=>show(m,e.currentTarget)}>
-            <img src={portrait(m.id)} alt="" loading="lazy"/><small>{m.id}</small><h3>{m.name}</h3><p>{BESTIARY.labels.category[m.category]} · <RealmLabel realmId={m.realm}/></p>
-          </button>:<div className="bestiary-card is-locked" aria-label={`${m.id} 尚未相逢`}><div className="bestiary-seal" aria-hidden="true"><span>未遇</span></div><small>{m.id}</small><p>尚未相逢</p></div>}
+            <img src={portrait(m.id)} alt="" loading="lazy"/><small>？？？</small><h3>{m.name}</h3><p>{BESTIARY.labels.category[m.category]} · <RealmLabel realmId={m.realm}/></p>
+          </button>:<div className="bestiary-card is-locked" aria-label="尚未相逢"><div className="bestiary-seal" aria-hidden="true"><span>未遇</span></div><small>？？？</small><p>尚未相逢</p></div>}
         </li>)}</ul>:<div className="bestiary-empty"><h3>未有相应记录</h3><p>调整筛选条件，或继续历练，收录更多生灵。</p><button onClick={()=>{setQuery('');setCategory('all');setRealm('all');setStatus('all');setPage(0);}}>清除筛选</button></div>}
         <nav className="bestiary-pagination" aria-label="图录分页"><button disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>上一页</button><span>第 {currentPage+1} / {pages} 页</span><button disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>下一页</button></nav>
       </section>

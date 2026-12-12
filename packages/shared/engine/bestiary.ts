@@ -2,7 +2,7 @@ import file from '../config/bestiary.json';
 import type { BattleUnitKind } from '../types/combat';
 import { deepFreeze, isRecord, makeFail, type Fail } from './configValidate';
 
-/** 《川国异闻录》怪物库：图鉴文案、分类与头像素材键。定义身份与神通说明，神通数值由monsterAbilities.json驱动。
+/** 《异闻录》怪物库：图鉴文案、分类与头像素材键。定义身份与神通说明，神通数值由monsterAbilities.json驱动。
  * 同一条目可被地图、试炼等不同玩法引用，强度仍由各玩法的敌人配置决定。 */
 export type MonsterCategory = 'beast' | 'plant' | 'elemental' | 'ghost' | 'corpse' | 'puppet' | 'cultivator' | 'demon';
 export type MonsterRealm = 'qi' | 'foundation' | 'jindan' | 'yuanying';

@@ -17,7 +17,7 @@ for (const width of [375, 1280])
       expect(topbar.height).toBeLessThanOrEqual(width === 1280 ? 44 : 49);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(page.locator('.lv2-time')).toContainText(/第一年 · (孟|仲|季)春$/);
-      await expect(page.getByLabel(/^川国纪年 仙途 第一年 · (孟|仲|季)春$/)).toBeVisible();
+      await expect(page.getByLabel(/^修行纪年 仙途 第一年 · (孟|仲|季)春$/)).toBeVisible();
       await expect(page.getByRole('list', { name: '随身资源' }).getByRole('listitem')).toHaveCount(1);
       await expect(page.getByRole('list', { name: '随身资源' })).toContainText('灵气储备');
       for (const stat of ['spiritStone', 'fate', 'reputation'])

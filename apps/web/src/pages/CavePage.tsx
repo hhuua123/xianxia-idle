@@ -129,7 +129,7 @@ function FacilityPanel({
               { syncNow: false },
             ));
             if (result.ok) setDraft(null);
-            onNotice(result.message);
+            if (!result.pending) onNotice(result.message);
           }}
         >
           确认派遣
@@ -213,7 +213,7 @@ function FacilityPanel({
   );
 }
 
-export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
+export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonElement>; returnAlchemy?: () => void }) {
   const player = useGameStore((s) => s.player);
   const setTab = useGameStore((s) => s.setActiveTab);
   const dispatch = useGameStore((s) => s.dispatchServants);
@@ -288,7 +288,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     if (result.detail) {
       setRefinement(result.detail);
       floatText(result.detail.marrowCount > 0 ? '切出极品灵髓！' : '原石炼成灵石', 'gold');
-    } else setNotice(result.message);
+    } else if (!result.pending) setNotice(result.message);
     if (result.pending) {
       waitingOre.current = true;
       setRefining(true);
@@ -302,9 +302,9 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     <>
       <header className="cave-header">
         <div className="cave-header-title">
-          <GameBackButton ref={backRef} label={source ? '返回聚灵阵' : '返回大厅'}
-            onClick={() => source ? returnToArray() : setTab('cultivate')} />
-          <h1>川国修仙录 · 洞府</h1>
+          <GameBackButton ref={backRef} label={returnAlchemy ? '返回丹堂' : source ? '返回聚灵阵' : '返回大厅'}
+            onClick={() => returnAlchemy ? returnAlchemy() : source ? returnToArray() : setTab('cultivate')} />
+          <h1>凡人修行路 · 洞府</h1>
         </div>
         <dl className="cave-resources" aria-label="洞府资源">
           {resourceIds.map((id) => (
@@ -441,24 +441,22 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           </div>
         )}
         <div className="cave-toasts"><ActionNotice message={syncStatus.qiActionPending ? '' : syncStatus.qiActionNotice} announceInitial={false}/>
-          {player.qiEconomyRulesVersion && syncStatus.qiActionPending && (
+          {player.qiEconomyRulesVersion && syncStatus.qiActionPending && !syncStatus.busy && (
             <p className="cave-notice" role="status">
-              {syncStatus.qiActionPending ? '操作待回执 · ' + syncStatus.message : syncStatus.qiActionNotice}
-              {syncStatus.qiActionPending && !syncStatus.busy && <button className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
+              操作待回执 · {syncStatus.message}
+              <button className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>
             </p>
           )}
 
         </div>
       </div>
       <footer className={`cave-command${player.qiV2 ? " cave-economy-command" : ""}`}>
-        {syncStatus.caveAssignmentsPending && (
+        {syncStatus.caveAssignmentsPending && !syncStatus.busy && (
           <div className="cave-dispatch-sync">
             <span role="status">
-              {syncStatus.busy
-                ? '灵仆调配中…'
-                : `灵仆调配待同步 · ${syncStatus.message}。队列已保留。`}
+              灵仆调配待同步 · {syncStatus.message}。队列已保留。
             </span>
-            {!syncStatus.busy && syncStatus.authenticated && (
+            {syncStatus.authenticated && (
               <SealButton
                 variant="ink"
                 onClick={() => {
@@ -530,7 +528,6 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           onApply={async (before, after, reactivate) => {
             const result = await settledLocalAction(dispatch(before, after, { reactivate }));
             if (result.ok) {
-              setNotice(result.message);
               if (result.sync) {
                 void result.sync.then(() => setNotice(syncClient.getSnapshot().message));
               } else floatText('灵仆分工已更新');

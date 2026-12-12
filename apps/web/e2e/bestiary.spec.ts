@@ -5,16 +5,17 @@ import * as module from '@xianxia/shared';
 import type {PlayerState} from '@xianxia/shared';
 const g=('default' in module?module.default:module) as typeof module;
 function player(ids:string[]=[]){
-  const p=g.createInitialPlayerState();p.bestiary={version:1,seenIds:ids,historyVersion:1};p.realm.realmId='yuanying';p.realm.periodIndex=4;
+  const p=g.createInitialPlayerState();p.mapProgress.tianchuanCleared=g.TIANCHUAN.stages.length;p.bestiary={version:1,seenIds:ids,historyVersion:1};p.realm.realmId='yuanying';p.realm.periodIndex=4;
   p.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;
   return g.applyDailyStaminaReset(p,g.getMapDayKey(Math.floor(Date.now()/1000)));
 }
 async function seed(page:Page,p:PlayerState){
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
   await enterWithPlayer(page, p);
 }
 // 云端版要等回执落地才算结算完成。
 async function saved(page:Page){return settledPlayer(page) as Promise<PlayerState>;}
-async function open(page:Page){await page.goto('/');await navigateTo(page,'图鉴');await expect(page.getByRole('heading',{name:'川国异闻录',exact:true})).toBeVisible();}
+async function open(page:Page){await page.goto('/');await navigateTo(page,'图鉴');await expect(page.getByRole('heading',{name:'异闻录',exact:true})).toBeVisible();}
 for(const [width,height] of [[375,667],[1280,720],[1440,900],[1728,1117]]){
   test(`首页全部快捷入口完整可见且图鉴可点击 ${width}x${height}`,async({page},info)=>{
     await page.setViewportSize({width,height});await seed(page,player());await page.goto('/');
@@ -33,7 +34,7 @@ for(const [width,height] of [[375,667],[1280,720],[1440,900],[1728,1117]]){
     await page.screenshot({path:info.outputPath(`bestiary-home-${width}x${height}.png`)});
     await nav.getByRole('button',{name:'内视',exact:true}).click();
     await page.getByRole('navigation',{name:'内视分页',exact:true}).getByRole('button',{name:'图鉴',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'川国异闻录',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'异闻录',exact:true})).toBeVisible();
   });
 }
 for(const width of [375,1280]){
@@ -44,25 +45,27 @@ for(const width of [375,1280]){
     if(width===375){delete p.mapProgress.expeditionRulesVersion;p.mapProgress.realms.qingshilin.exploration=50;}
     const row=g.BESTIARY_HISTORY.realms[0],ids=[...new Set(['CGM_001',...row.enemies,row.boss])].sort();
     await seed(page,p);await open(page);
-    await expect(page.getByLabel('图鉴收录进度')).toContainText(`${ids.length} / 117`);
+    await expect(page.getByLabel('图鉴收录进度')).toContainText(`${ids.length} / 120`);
     for(const id of ids)await expect(page.getByRole('button',{name:`查看${g.getMonster(id)!.name}`,exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:'查看抱砂獭',exact:true})).toHaveCount(0);
     await page.screenshot({path:info.outputPath(`bestiary-history-${width}.png`)});
     await page.reload();await navigateTo(page,'图鉴');
-    await expect(page.getByLabel('图鉴收录进度')).toContainText(`${ids.length} / 117`);
+    await expect(page.getByLabel('图鉴收录进度')).toContainText(`${ids.length} / 120`);
     expect((await saved(page)).bestiary).toEqual({version:1,historyVersion:1,seenIds:ids});
     expect((await saved(page)).resources.spiritStone).toBe(p.resources.spiritStone);
   });
   test(`图鉴封印、筛选分页与无泄漏 ${width}px`,async({page},info)=>{
     await page.setViewportSize({width,height:900});await seed(page,player());await open(page);
-    await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 117');
+    await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 120');
     await expect(page.locator('.bestiary-grid>li')).toHaveCount(g.BESTIARY_PROGRESS_RULES.pageSize);
     await expect(page.locator('.bestiary-page img[src*="/monsters/"]')).toHaveCount(0);
     await expect(page.getByText('苔眉麂',{exact:true})).toHaveCount(0);
     const columns=await page.locator('.bestiary-grid>li').evaluateAll(els=>new Set(els.slice(0,6).map(el=>Math.round(el.getBoundingClientRect().left))).size);
     expect(columns).toBe(width===375?2:4);
     await page.getByRole('button',{name:'下一页',exact:true}).click();await expect(page.getByRole('navigation',{name:'图录分页'})).toContainText('第 2 / 5 页');
-    await page.getByLabel('图录篇章').selectOption('all');await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 120');
+    await expect(page.locator('.bestiary-page')).not.toContainText(/CGM_\d+/);
+    await expect(page.locator('.bestiary-card small').first()).toHaveText('？？？');
+    await page.getByLabel('图录篇章').selectOption('chuanguo');await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 117');
     await page.getByRole('searchbox').fill('吞日烬胎');await expect(page.getByRole('heading',{name:'未有相应记录'})).toBeVisible();
     await expect(page.locator('img[src*="CGM_058"]')).toHaveCount(0);
     await page.getByRole('button',{name:'清除筛选',exact:true}).click();
@@ -72,7 +75,7 @@ for(const width of [375,1280]){
   test(`图鉴纸色明暗、真实详情与手机焦点 ${width}px`,async({page},info)=>{
     await page.setViewportSize({width,height:900});const ids=['CGM_001','CGM_002','CGM_003','CGM_006','CGM_008','CGM_048','CGM_059','CGM_094'];
     await seed(page,player(ids));await open(page);
-    await expect(page.getByLabel('图鉴收录进度')).toContainText('8 / 117');
+    await expect(page.getByLabel('图鉴收录进度')).toContainText('8 / 120');
     await expect(page.locator('.bestiary-page img[src*="CGM_010"]')).toHaveCount(0);
     const card=page.getByRole('button',{name:'查看苔眉麂',exact:true});await card.click();
     const detail=width===375?page.getByRole('dialog',{name:'生灵详情',exact:true}):page.getByRole('complementary',{name:'生灵详情',exact:true});
@@ -105,7 +108,7 @@ for(const width of [375,1280]){
     await page.getByRole('searchbox').fill('');await page.getByRole('group',{name:'解锁筛选'}).getByRole('button',{name:'已解锁',exact:true}).click();
     await expect(page.locator('.bestiary-grid>li')).toHaveCount(ids.length);
     await page.reload();await navigateTo(page,'图鉴');expect((await saved(page)).bestiary?.seenIds).toEqual(ids);
-    await expect(page.getByLabel('图鉴收录进度')).toContainText('8 / 117');
+    await expect(page.getByLabel('图鉴收录进度')).toContainText('8 / 120');
   });
   test(`真实战斗与历练自动解锁并刷新保留 ${width}px`,async({page},info)=>{
     await page.setViewportSize({width,height:900});const p=player();p.realm.realmId='qi';p.realm.periodIndex=2;p.realm.layer=10;p.lifespan.base=g.getRealmConfig('qi').baseLifespan;p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=g.MAP_CONFIG.explorationMax-1;
@@ -117,7 +120,7 @@ for(const width of [375,1280]){
     const report=page.getByRole('dialog',{name:'守关 Boss',exact:true});await report.getByRole('button',{name:'关闭',exact:true}).click();
     const back=page.getByRole('button',{name:'返回山河舆图',exact:true});if(await back.count())await back.click();
     const won=await saved(page);expect(won.bestiary!.seenIds).toHaveLength(3);
-    await navigateTo(page,'图鉴');await expect(page.getByLabel('图鉴收录进度')).toContainText('3 / 117');
+    await navigateTo(page,'图鉴');await expect(page.getByLabel('图鉴收录进度')).toContainText('3 / 120');
     for(const id of won.bestiary!.seenIds)await expect(page.getByRole('button',{name:`查看${g.getMonster(id)!.name}`,exact:true})).toBeVisible();
     await navigateTo(page,'地图');await inspectAtlasNode(page,'青石林');
     await page.getByRole('button',{name:'扫荡 ×5',exact:true}).click();

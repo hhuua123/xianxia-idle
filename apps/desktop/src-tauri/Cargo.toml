@@ -1,7 +1,7 @@
 [package]
 name = "xianxia-idle"
 version = "0.2.0"
-description = "修仙放置 · 川国篇"
+description = "凡人修行路"
 edition = "2021"
 rust-version = "1.92"
 

@@ -105,7 +105,7 @@ export default function MaterialGallery() {
   }, [query, category, usage]);
   function reset() { setQuery(''); setCategory('all'); setUsage('all'); }
   return <div className={`mg-app mg-preview-${surface}`}>
-    <header className="mg-header"><div><h1>素材图鉴<span>川国修仙</span></h1>
+    <header className="mg-header"><div><h1>素材图鉴<span>凡人修行路</span></h1>
       <p>从一枚灵石，到一卷山河。所有图片，在此查阅。</p></div><a href={import.meta.env.BASE_URL}>返回游戏</a></header>
     <div className="mg-layout">
       <aside className="mg-sidebar" aria-label="素材分类"><h2>素材分类</h2>

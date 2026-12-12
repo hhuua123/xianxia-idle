@@ -242,7 +242,7 @@ export function ScrollAtlas({
               );
             })}
           </svg>
-          {onDailyRealms && dailyRealmsUnlocked(player) && <button type="button" className="atlas-node atlas-daily-entrance" style={{left:3455,top:320}} onClick={onDailyRealms} aria-label="进入秘境地图"><img src="/assets/secret-realms/v2/entrance.png" alt="" className="atlas-secret-portal"/><span className="atlas-node-name">四秘境</span><span className="atlas-node-status">七境洞天 · 每日挑战</span></button>}
+          {onDailyRealms && <button type="button" className="atlas-node atlas-daily-entrance" style={{left:3455,top:320}} onClick={onDailyRealms} aria-label="进入秘境地图"><img src="/assets/secret-realms/v2/entrance.png" alt="" className="atlas-secret-portal"/><span className="atlas-node-name">四秘境</span><span className="atlas-node-status">{dailyRealmsUnlocked(player)?'七境洞天 · 每日挑战':'筑基后期开启'}</span></button>}
           {nodes.map((node) => {
             const locked = statuses.get(node.id) === 'preview_locked';
             const realm = getSecretRealmConfig(node.id);

@@ -127,7 +127,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   <p>当前身份：{occupation}</p><p>导师认可 {affinity.toLocaleString()} / 5,000 · 元婴修士可免礼拜师</p>
   {!state.apprenticed&&<SealButton disabled={busy||pending||(affinity<5000&&player.realm.realmId!=='yuanying')} onClick={()=>void run({type:'apprentice'})}>拜师学艺</SealButton>}
   {state.apprenticed&&state.rank<3&&<><p>晋升{['','一品','二品','三品'][promotion.nextRank]}：已炼 {promotion.count}/{promotion.required} 颗 · 配方类别 {promotion.categories}/{promotion.categoryRequired}</p><SealButton disabled={!promotion.ready||busy||pending} onClick={()=>setExam(true)}>领取心得 · 参加考核</SealButton></>}
-  {state.rank===3&&<p>川国丹道已成，静待更远的传承。</p>}
+  {state.rank===3&&<p>已达当前丹道上限。</p>}
   {pending&&<div className="alchemy-notice" role="status">尚有待核对事务{pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对师承事务</SealButton>}</div>}
   <ScrollModal open={exam} title="丹道考核" onClose={()=>setExam(false)}><p>导师提供考场练习药材，不消耗或发放正式物品。</p>{ALCHEMY_EXAM.map((q,i)=><fieldset key={q.question}><legend>{q.question}</legend>{q.choices.map((text,n)=><label key={text} className="alchemy-answer"><input type="radio" name={'alchemy-exam-'+i} checked={answers[i]===n} onChange={()=>setAnswers(old=>old.map((v,j)=>j===i?n:v) as [number,number,number])}/>{text}</label>)}</fieldset>)}<SealButton disabled={busy||pending} onClick={()=>void run({type:'examine',answers})}>呈交答卷</SealButton></ScrollModal>
  </div>;

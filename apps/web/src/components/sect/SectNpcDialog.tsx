@@ -27,6 +27,13 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const [view, setView] = useState<'intro' | 'talk' | 'gift' | 'mentor' | 'shop'>('intro');
   const [line, setLine] = useState(npc.dialogue);
+  const [fromMentor, setFromMentor] = useState(false);
+  function back() {
+    if (view === 'intro') return endMeeting();
+    setView(fromMentor ? 'mentor' : 'intro');
+    setFromMentor(false);
+    setLine(npc.dialogue);
+  }
   const [selected, setSelected] = useState<Record<number, number>>({});
   const [notice, setNotice] = useActionNotice('');
   const [busy, setBusy] = useState(false);
@@ -70,12 +77,11 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
   if(view==='intro'||view==='talk')return <NpcDialogue title={`与${npc.name}交流`} name={npc.name} portrait={npc.avatar}
     identity={<>{npc.role}{figure?.realm?` · ${figure.realm}`:''}</>} location={`${sect.name} · ${building.name}`} line={line}
     recognition={profession?<>赠礼认可 <GameNumber value={affinity}/> / 5,000</>:undefined}
-    onClose={endMeeting} onBiography={()=>{setView('talk');setLine(intro);}}
+    onClose={back} backLabel={view==='talk'?'返回选项':undefined} onBiography={()=>{setView('talk');setLine(intro);}}
     choices={view==='talk'?<>
       <button type="button" className="npc-dialogue-choice" onClick={()=>setLine(npc.dialogue)}>请教日常</button>
       <button type="button" className="npc-dialogue-choice" onClick={()=>setLine(sect.motto)}>谈及师门</button>
       <button type="button" className="npc-dialogue-choice" onClick={()=>setLine(building.intro)}>询问此处</button>
-      <button type="button" className="npc-dialogue-choice" onClick={()=>{setView('intro');setLine(npc.dialogue);}}>返回选项</button>
     </>:<>
       <button type="button" className="npc-dialogue-choice" onClick={()=>setView('talk')}>交谈</button>
       {profession&&<button type="button" className="npc-dialogue-choice" onClick={()=>setView('gift')}>送礼</button>}
@@ -84,7 +90,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
       {profession&&<button type="button" className="npc-dialogue-choice" onClick={()=>setView('mentor')}>拜师与考核</button>}
       <button type="button" className="npc-dialogue-choice" data-primary="true" onClick={onService}>{building.id==='library'?'学习功法':building.id==='market'?'购买物资':`前往${building.name}`}</button>
     </>}/>;
-  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='gift'?'sect-conversation-gift-view':''} ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel="结束会面" onClose={endMeeting}>
+  return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='gift'?'sect-conversation-gift-view':''} ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel={fromMentor?'返回拜师与考核':'返回会面'} onClose={back}>
     <header className="sect-conversation-person">
       <div className="sect-conversation-portrait"><img src={npc.avatar} alt={npc.name} /></div>
       <div><span className="sect-conversation-location">{sect.name} · {building.name}</span><h3>{npc.name}</h3><p>{npc.role}{figure?.realm ? ` · ${figure.realm}` : ''}</p>
@@ -125,12 +131,10 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
 
       {sync.pending > 0 && <div className="sect-conversation-recovery"><p>尚有事务等待确认，请先核对，再赠新礼。</p><SealButton disabled={busy} onClick={async () => { setBusy(true); try { await syncClient.syncNow(); setNotice('核对完成，请查看当前认可与纳戒。'); } catch { setNotice('尚未确认，原请求已保留，可稍后再次核对。'); } finally { setBusy(false); } }}>核对原请求</SealButton></div>}
     </section>
-    {view==='gift'?null:view==='shop'?<footer className="sect-conversation-actions"><SealButton variant="ink" onClick={()=>setView('intro')}>返回会面</SealButton></footer>:<footer className="sect-conversation-actions">
-      <SealButton variant="ink" onClick={() => {setView('intro');setLine(npc.dialogue);}}>返回会面</SealButton>
-      {profession && <SealButton variant="ink" onClick={() => setView('gift')}>送礼</SealButton>}
-      {profession === 'alchemy' && <SealButton variant="ink" onClick={() => setView('shop')}>丹方与丹药</SealButton>}
-      {profession === 'forging' && <SealButton variant="ink" onClick={() => setView('shop')}>炼器物资</SealButton>}
-      {profession && <SealButton variant="ink" onClick={() => setView('mentor')}>拜师与考核</SealButton>}
+    {view==='mentor' && <footer className="sect-conversation-actions">
+      {profession && <SealButton variant="ink" onClick={() => {setFromMentor(true);setView('gift');}}>送礼</SealButton>}
+      {profession === 'alchemy' && <SealButton variant="ink" onClick={() => {setFromMentor(true);setView('shop');}}>丹方与丹药</SealButton>}
+      {profession === 'forging' && <SealButton variant="ink" onClick={() => {setFromMentor(true);setView('shop');}}>炼器物资</SealButton>}
       <SealButton onClick={onService}>{building.id === 'library' ? '学习功法' : building.id === 'market' ? '购买物资' : `前往${building.name}`}</SealButton>
     </footer>}
   </ScrollModal>;

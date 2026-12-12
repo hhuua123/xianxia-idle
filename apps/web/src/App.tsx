@@ -1,3 +1,4 @@
+import { TabBackContext } from './components/game/GameBackButton';
 import { moduleUnlocked } from '@xianxia/shared';
 import { startHotUpdates } from './services/hotUpdate';
 import {TrialSanctuary} from './components/events/TrialSanctuary';
@@ -72,6 +73,9 @@ export default function App() {
   useEffect(() => {
     if (sync.profile && selectedTab !== tab) setTab(tab);
   }, [selectedTab, tab, setTab, sync.profile]);
+  const previous = useGameStore(s => s.tabTrail.at(-1));
+  const previousName = previous === 'bestiary' ? '异闻录' : previous === 'system' ? '天机系统'
+    : LOBBY_ENTRIES.find(entry => entry.id === previous)?.name;
   const back = useRef<HTMLButtonElement>(null);
   const characterTitle = useRef<HTMLHeadingElement>(null);
   const inventoryOpen = tab === 'bag';
@@ -79,11 +83,6 @@ export default function App() {
   const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
   const rootJourney = useGameStore((s) => s.rootJourney);
   const clearRootJourney = useGameStore((s) => s.clearRootJourney);
-  const returnToRootArray = useGameStore((s) => s.returnToRootArray);
-  const canReturnToGongfa = useGameStore(s => s.activeTab === 'roots' && !!s.player.qiV2 && s.gongfaDestination === 'array');
-  const returnToGongfa = useGameStore(s => s.returnToGongfaFromArray);
-  const canReturnToArray = tab === 'cave' && rootJourney && !rootJourney.returning &&
-    rootJourney.generation === sync.generation && rootJourney.saveEpoch === saveEpoch;
   useEffect(() => {
     if (rootJourney && (rootJourney.generation !== sync.generation || rootJourney.saveEpoch !== saveEpoch))
       clearRootJourney();
@@ -114,12 +113,13 @@ export default function App() {
     if (tab !== 'cultivate') back.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat && !e.isComposing &&
-          !document.querySelector('dialog[open]'))
-        forbiddenOpen && tab==='sect' ? useTrialJourney.setState({forbiddenOpen:false}) : forgingOpen && tab==='sect' ? useForgingJourney.setState({open:false}) : alchemyJourney.open && tab==='sect' ? useAlchemyJourney.setState({open:false}) : canReturnAlchemy ? returnAlchemy() : canReturn ? returnToGear() : canReturnToArray ? returnToRootArray() : canReturnToGongfa ? returnToGongfa() : setTab(tab === 'bestiary' ? 'inventory' : 'cultivate');
+          !document.querySelector('dialog[open]')) {
+        document.querySelector<HTMLButtonElement>('.lobby-subview :is(.game-back, .secret-back, .bestiary-back)')?.click();
+      }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [tab, setTab, canReturn, returnToGear, canReturnToArray, returnToRootArray, canReturnToGongfa, returnToGongfa, canReturnAlchemy, alchemyJourney.open, forgingOpen, forbiddenOpen]);
+  }, [tab]);
   useMeditationFeedback();
   return (
     <AccountGate>
@@ -130,6 +130,7 @@ export default function App() {
       {tab === 'cultivate' ? (
         <Lobby key={`lobby-${saveEpoch}`} characterTitleRef={characterTitle} />
       ) : (
+        <TabBackContext.Provider value={previous && previousName ? {label:`返回${previousName}`,back:()=>setTab(previous)} : null}>
         <section
           className={`lobby-subview${tab === 'skills' ? ' gongfa-shell' : tab === 'cave' ? ' cave-shell' : tab === 'map' ? ' atlas-shell' : tab === 'sect' ? (forbiddenOpen ? ' trial-shell' : alchemyJourney.open || forgingOpen ? ' alchemy-shell' : ' sect-shell') : tab === 'market' ? ' commerce-shell' : tab === 'inventory' ? ' neishi-shell' : tab === 'roots' ? ' lg-shell' : tab === 'beasts' ? ' pet-shell' : tab === 'bestiary' ? ' bestiary-shell' : tab === 'system' ? ' sys-shell' : ''}`}
           aria-label={`${LOBBY_ENTRIES.find((e) => e.id === tab)?.name ?? (tab === 'bestiary' ? '图鉴' : tab === 'system' ? '天机系统' : '修行')}子页`}
@@ -138,9 +139,9 @@ export default function App() {
           {tab === 'skills' ? (
             <GongfaPage backRef={back} />
           ) : tab === 'cave' ? (
-            <CavePage backRef={back} />
+            <CavePage backRef={back} returnAlchemy={canReturnAlchemy ? returnAlchemy : undefined} />
           ) : tab === 'map' ? (
-            <MapPage backRef={back} />
+            <MapPage backRef={back} returnAlchemy={canReturnAlchemy ? returnAlchemy : undefined} />
           ) : tab === 'sect' ? (
             forbiddenOpen ? <TrialSanctuary kind="forbidden" onBack={()=>useTrialJourney.setState({forbiddenOpen:false})}/> : forgingOpen ? <ForgingWorkshop standalone/> : alchemyJourney.open ? <AlchemyWorkshop standalone /> : <SectPage backRef={back} />
           ) : tab === 'market' ? (
@@ -160,7 +161,7 @@ export default function App() {
               <header className="lobby-subview-header">
                 <GameBackButton ref={back} label={canReturn ? '返回内视' : '返回大厅'} onClick={() => canReturn ? returnToGear() : setTab('cultivate')} />
                 <h2>{LOBBY_ENTRIES.find((e) => e.id === tab)?.name}</h2>
-                <span>川国修仙录</span>
+                <span>凡人修行路</span>
               </header>
               <div className="lobby-subview-content">
                 <CurrentPage />
@@ -168,8 +169,8 @@ export default function App() {
             </>
           )}
         </section>
+        </TabBackContext.Provider>
       )}
-      {canReturnAlchemy&&<div className="alchemy-return"><GameBackButton label="返回丹堂 · 继续配药" onClick={returnAlchemy}/></div>}
       <OfflineReport />
       <FloatingTextLayer key={`floating-${sync.generation}-${saveEpoch}`} scope={`${sync.generation}:${saveEpoch}`} allowMeditation={tab === 'cultivate'} />
       <BreakthroughCelebrationOverlay key={`breakthrough-${saveEpoch}`} />

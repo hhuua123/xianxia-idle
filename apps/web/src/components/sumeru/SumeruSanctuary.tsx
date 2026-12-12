@@ -57,13 +57,13 @@ export function SumeruSanctuary({player,now,run,onClose,journalKey,initialResult
   };
   const feedback=session&&strikeFeedback?.runId===session.runId&&elapsed-strikeFeedback.at<1200?strikeFeedback:null;
   const verdict=feedback?.judge==='perfect'?'会心一击':feedback?.judge==='good'?'稳击命中':'失手反噬';
-  const close=()=>session?setConfirmLeave(true):onClose();
+  const close=()=>receipt?setShowResult(false):session?setConfirmLeave(true):onClose();
   const ticket=sumeruTicket(receipt?.rewardId??boss.rewardId)!;
   return <dialog ref={dialog} className={`sumeru-dialog ${session?'is-battle':''} ${receipt?'is-result':''}`} aria-labelledby="sumeru-title" onCancel={e=>{e.preventDefault();close();}}>
     <div className="sumeru-paper" tabIndex={-1} autoFocus>
       <header className="sumeru-header">
         <h1 id="sumeru-title">须弥渡 · {'镇压异兽'}</h1>
-        <div className="sumeru-header-end"><span>{getRealmConfig(player.realm.realmId).name}</span><button className="sumeru-reward-help" onClick={()=>setRewardsOpen(true)}>奖励说明</button><button aria-label="返回玉真子对话" onClick={close}>×</button></div>
+        <div className="sumeru-header-end"><span>{getRealmConfig(player.realm.realmId).name}</span><button className="sumeru-reward-help" onClick={()=>setRewardsOpen(true)}>奖励说明</button><button aria-label={receipt?'返回须弥渡':'返回玉真子对话'} onClick={close}>×</button></div>
         {!session&&!receipt&&<div className="sumeru-dialogue"><img src={art('yuzhenzi')} alt="玉真子"/><strong>玉真子</strong><p>「道友，请携灵宠助我镇住渡中异兽。」</p></div>}
       </header>
       {receipt?<section className="sumeru-result">
@@ -72,7 +72,7 @@ export function SumeruSanctuary({player,now,run,onClose,journalKey,initialResult
           <img className="sumeru-ticket" src={art(ticket.art)} alt={ticket.name}/><h3 style={{color:ticket.color}}>{ticket.name} × {receipt.quantity}</h3>
           <p>{receipt.quantity?'奖励已收入纳戒':'伤害不足 10%，本次未获得招募卷'}</p>
           <dl><div><dt>会心破绽</dt><dd>{receipt.battle.perfect} 次</dd></div><div><dt>最高连击</dt><dd>{receipt.battle.maxCombo}</dd></div><div><dt>灵宠伤害</dt><dd>{number(receipt.battle.petDamage)}</dd></div></dl>
-          <p className="sumeru-muted">每只异兽每日仅可挑战一次</p><button className="sumeru-jade" onClick={()=>{setShowResult(false);}}>返回须弥渡</button>
+          <p className="sumeru-muted">{receipt.battle.result!=='victory'&&'别气馁，培养上阵灵宠，抓住破绽再试。'}每只异兽每日仅可挑战一次</p>
         </div>
       </section>:session&&battle?<>
         <section className="sumeru-enemy-status"><div><h2>{boss.name}</h2><span>剩余 {Math.ceil((boss.durationMs-battle.elapsedMs)/1000)} 息</span></div>
@@ -105,7 +105,7 @@ export function SumeruSanctuary({player,now,run,onClose,journalKey,initialResult
             <div className="sumeru-stats"><span>护阵气血 <strong>{number(formation.health)}</strong></span><span>灵宠秒伤 <strong>{number(formation.petDps)}</strong></span></div><p className="sumeru-helper">点击空位选择灵宠，点击已上阵灵宠可更换或撤下</p>
           </section>
         </div>
-        <footer className="sumeru-footer"><span>{used?'该异兽今日已挑战，明日再来。':`镇压奖励：${sumeruTicket(boss.rewardId)!.name} · 最多 10 张`}</span><button className="sumeru-secondary" onClick={onClose}>返回对话</button><button className="sumeru-jade" disabled={busy||used||!available.length} onClick={()=>void act({type:'start',bossId:selected,petIds:slots.filter((id):id is number=>id!==null),serial:state.serial+1})}>{busy?'布阵中…':used?'今日已挑战':'开始镇压'}</button></footer>
+        <footer className="sumeru-footer"><span>{used?'该异兽今日已挑战，明日再来。':`镇压奖励：${sumeruTicket(boss.rewardId)!.name} · 最多 10 张`}</span><button className="sumeru-jade" disabled={busy||used||!available.length} onClick={()=>void act({type:'start',bossId:selected,petIds:slots.filter((id):id is number=>id!==null),serial:state.serial+1})}>{busy?'布阵中…':used?'今日已挑战':'开始镇压'}</button></footer>
       </>}
       {(notice||storageWarning)&&<p role="status" className="sumeru-notice">{notice||'浏览器无法保存出剑记录，请在本页完成挑战。'}</p>}
       {rewardsOpen&&<SumeruOverlay label="镇压奖励说明" onClose={()=>setRewardsOpen(false)}><section className="sumeru-picker sumeru-reward-panel"><header><h2>镇压奖励说明</h2><button onClick={()=>setRewardsOpen(false)} aria-label="关闭奖励说明">×</button></header><p>按本次对异兽造成的累计伤害结算，每满 10% 获得 1 张对应招募卷。</p>{available.map(target=>{const reward=sumeruTicket(target.rewardId)!;return <article key={target.id}><img src={art(reward.art)} alt=""/><div><h3>{target.name}</h3><p>对{target.name}造成 10% 伤害，奖励<span style={{color:reward.color}}>{reward.name} × 1</span>。</p><p>造成 50% 伤害奖励 5 张；击杀奖励共 10 张。</p></div></article>})}<ul><li>不足 10% 的部分不计奖，例：造成 29% 伤害获得 2 张。</li><li>每只异兽每日可挑战一次，开始即消耗次数；不可扫荡。</li><li>提前结束按已造成的伤害结算，奖励收入纳戒。</li><li>推荐同境界大圆满修士携灵宠挑战。</li></ul>{session&&<p className="sumeru-leave-hint">查看说明时战斗计时继续。</p>}<button className="sumeru-secondary" onClick={()=>setRewardsOpen(false)}>知道了</button></section></SumeruOverlay>}
