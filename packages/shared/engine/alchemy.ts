@@ -81,6 +81,7 @@ export function executeAlchemy(p:PlayerState,command:{intent:AlchemyIntent;actio
  let next=clonePlayerState(p);next.alchemy=JSON.parse(JSON.stringify(a)) as AlchemyState;
  const receipt:AlchemyReceipt={kind:'alchemy',actionId:command.actionId,quote:command.quote,command:intent.type,batches:0,quantity:0,itemId:null,stopReason:null};
  if(intent.type==='gift'||intent.type==='giftBatch') {
+  if(!canViewRealmGoods(p,'foundation'))return rejectAction(p,'alchemy_foundation_required');
   const items=intent.type==='gift'?[intent]:intent.items;
   if(new Set(items.map(item=>item.instanceId)).size!==items.length)return rejectAction(p,'invalid_alchemy_gift');
   for(const item of items) {
@@ -118,9 +119,9 @@ export function executeAlchemy(p:PlayerState,command:{intent:AlchemyIntent;actio
   next.alchemy!.dailyPurchases={...(a.shopDay===p.sect.dayIndex?a.dailyPurchases:{}),[offer.itemId]:(a.shopDay===p.sect.dayIndex?a.dailyPurchases?.[offer.itemId]??0:0)+intent.quantity};next.alchemy!.shopDay=p.sect.dayIndex;
   receipt.itemId=offer.itemId;receipt.quantity=intent.quantity;
  } else if(intent.type==='apprentice') {
+  if(!canViewRealmGoods(p,'foundation'))return rejectAction(p,'alchemy_foundation_required');
   if(a.apprenticed)return rejectAction(p,'alchemy_already_apprenticed');
   if(p.realm.realmId!=='yuanying'&&(a.affinity[p.sect.currentSectId+':alchemy']??0)<data.giftThreshold)return rejectAction(p,'alchemy_affinity_required');
-  if(p.realm.realmId==='mortal'||p.realm.realmId==='body')return rejectAction(p,'alchemy_qi_required');
   next.alchemy!.apprenticed=true;
  } else if(intent.type==='examine') {
   if(!alchemyPromotion(p).ready)return rejectAction(p,'alchemy_exam_required');

@@ -72,7 +72,7 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
         <span aria-hidden="true">→</span><div><small>培养后</small><strong><StageText stage={p.nextStage} rules={player.qiEconomyRulesVersion}/></strong></div></>}</div>
       <Effects player={player} element={element} before={p.stage} after={p.nextStage??p.stage}/>
       <div className="lg-growth-cost">
-        {p.atMaxStage ? <p>{player.qiEconomyRulesVersion ? '已达川国灵根上限。' : '已达中品圆满。'}</p> :
+        {p.atMaxStage ? <p>{player.qiEconomyRulesVersion ? '已达当前灵根上限。' : '已达中品圆满。'}</p> :
         <><p>本次消耗 <strong>{number.format(p.qiCost)} <small>灵气</small></strong></p>
           <small>{p.discountApplied?`已计入${p.discountSource==='resonance'?'五行共鸣':'先天亲和'}减免 ${pct(p.discountRate)}，原需 ${p.baseCost}`:
             affinity?`先天亲和永久减免12%，当前已至培养上限`:'按本阶基础费用结算'}</small>
@@ -120,13 +120,13 @@ export function ArrayPanel({player,busy,onUpgrade,onSource}: {
   const source=a.missing[0];
   return <>
     <header className="lg-detail-head"><h2>{a.next?<>升至第 <b>{a.next.level}</b> 重</>:'聚灵法阵 · 圆满'}</h2>
-      <p>{a.next?'扩充灵池，增强引灵之力。升级不补满灵气。':'已达川国聚灵阵上限。'}</p></header>
+      <p>{a.next?'扩充灵池，增强引灵之力。升级不补满灵气。':'已达当前聚灵阵上限。'}</p></header>
     {a.array && <p>当前境界上限第 {a.realmCap} 重 · 修为基础产率加成 +{a.bonusBp / 100}%</p>}
     {a.array && <p>{(() => {
       const tier = QI_ECONOMY.cultivationBonusMilestones.find(row => row.bonusBp > a.bonusBp);
       const node = tier && CULTIVATION_CURVE_V12[tier.minGlobalLayerIndex];
       const realm = node && getRealmConfig(node.realmId);
-      return tier && node && realm ? `下一档 +${tier.bonusBp / 100}% 需阵 ${tier.arrayLevel} 重、${formatRealmNode(node)}` : '修为加成已达川国上限';
+      return tier && node && realm ? `下一档 +${tier.bonusBp / 100}% 需阵 ${tier.arrayLevel} 重、${formatRealmNode(node)}` : '修为加成已达当前上限';
     })()}</p>}
     {a.next && <>
       <div className="lg-array-table">

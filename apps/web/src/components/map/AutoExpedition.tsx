@@ -59,6 +59,6 @@ export function AutoExpedition({ realmId }: { realmId: string }) {
     <p>每场消耗 {MAP_CONFIG.exploreCost} 精力，不消耗扫荡令。每场战斗播放结束后自动迎战下一场，失利或精力不足时停止。</p>
     {(active || count > 0) && <p role="status">已历练 {count} 场 · {notice || '正在迎战…'}</p>}
     {report && !active && <SealButton variant="ink" onClick={() => setViewReport(true)}>查看最近战报</SealButton>}
-    <BattleReportModal key={count} reward={reward} onPlaybackComplete={playbackComplete} closeLabel={active?'停止自动历练并关闭':'关闭'} report={viewReport ? report : null} scene={{id:realmId,kind:'battle'}} title="自动历练战报" settlementNote={active?'播放结束后自动继续；关闭可停止自动历练。':'战斗已结算，回放不会重复发奖。'} onClose={()=>{stopped.current=true;continueAfterPlayback.current=null;setActive(false);setViewReport(false);}} />
+    <BattleReportModal key={count} reward={reward} onPlaybackComplete={playbackComplete} closeLabel={active?'停止自动历练并关闭':'关闭'} report={viewReport ? report : null} scene={{id:`map.${realmId}`,kind:'battle'}} title="自动历练战报" settlementNote={active?'播放结束后自动继续；关闭可停止自动历练。':'战斗已结算，回放不会重复发奖。'} onClose={()=>{stopped.current=true;continueAfterPlayback.current=null;setActive(false);setViewReport(false);}} />
   </section>;
 }

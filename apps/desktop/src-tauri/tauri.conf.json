@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "修仙放置",
+  "productName": "凡人修行路",
   "mainBinaryName": "xianxia-idle",
   "version": "0.2.0",
   "identifier": "com.hhuua.xianxia-idle",
@@ -15,7 +15,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "修仙放置 · 川国篇",
+        "title": "凡人修行路",
         "width": 1280,
         "height": 800,
         "minWidth": 960,

@@ -13,13 +13,14 @@ const button = (page: Page, name: string) =>
 const saved = (page: Page) => settledPlayer(page);
 
 async function seed(page: Page, player: PlayerState) {
+  player.mapProgress.lessons=[...g.GUIDE_MODULES];
   await enterWithPlayer(page, player);
 }
 
 for (const width of [375, 1280]) {
   test(`商盟外苑、易宝会、门仪与六件货架 ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    const player = g.createInitialPlayerState();
+    const player = g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
     player.age = 33;
     player.immortalFate = 21;
     player.resources.spiritStone = unitsToMicros(100_000);
@@ -29,8 +30,8 @@ for (const width of [375, 1280]) {
     const modes = page.getByRole('navigation', { name: '商盟区域' });
     const destinations = page.getByRole('navigation', { name: '外苑地点' });
     await expect(modes.getByRole('button')).toHaveCount(2);
-    // 外苑新增「奇物灵兽坊」（易宝会所在），共 5 处。
-    await expect(destinations.getByRole('button')).toHaveCount(5);
+    // 外苑新增「奇物灵兽坊」（易宝会所在），共 3 处。
+    await expect(destinations.getByRole('button')).toHaveCount(3);
     await expect(destinations.getByRole('button', { name: /奇物灵兽坊/ })).toBeVisible();
     const shelf = page.getByRole('region', { name: '炼气器铺' });
     await expect(shelf.getByRole('listitem')).toHaveCount(6);
@@ -62,10 +63,10 @@ for (const width of [375, 1280]) {
     await expect(button(page, '购入秘境残图')).toHaveCount(0);
     await expect(button(page, '购入须弥渡引')).toHaveCount(0);
     await expect(button(page, '购入元婴阶延寿丹')).toHaveCount(0);
-    // 须弥渡、天地灵池金丹开放，姻缘台元婴开放；未达境界时地点按钮禁用。
+    // 须弥渡金丹开放，未开放地点隐藏。
     await expect(destinations.getByRole('button', { name: '须弥渡 金丹开放' })).toBeDisabled();
-    await expect(destinations.getByRole('button', { name: '天地灵池 金丹开放' })).toBeDisabled();
-    await expect(destinations.getByRole('button', { name: '姻缘台 元婴开放' })).toBeDisabled();
+    await expect(destinations.getByRole('button', { name: '天地灵池 金丹开放' })).toHaveCount(0);
+    await expect(destinations.getByRole('button', { name: '姻缘台 元婴开放' })).toHaveCount(0);
     await button(page, '商盟大门').click();
     await button(page, '购入流泉剑').click();
     const afterBuy = await saved(page);
@@ -120,6 +121,7 @@ for (const width of [375, 1280]) {
     await expect(page.locator('.floating-text')).toHaveCount(0,{timeout:8000});
     await page.screenshot({ path: `/private/tmp/xianxia-t411-pavilion-${width}.png` });
 
+    await button(page,'返回外苑').click();
     await navigateTo(page, '纳戒');
     const owned = button(page, '查看流泉剑');
     await expect(owned.locator('img')).toHaveAttribute(
@@ -142,7 +144,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-test('真实战报依次击败四甲，第四层只展示云雾封印', async ({ page }) => {
+test('真实战报依次击败四甲，第四层保留守卫但隐藏预告', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   let player = g.createInitialPlayerState();
   player.realm = { realmId: 'yuanying', periodIndex: 4, layer: 10, cultivationMicro: 0 };
@@ -183,8 +185,8 @@ test('真实战报依次击败四甲，第四层只展示云雾封印', async ({
     if (floor.level === 1) await button(page, '前往万宝主阁').click();
     if (floor.level === 2) await expect(page.getByText(/金丹起，若求更高/)).toBeVisible();
   }
-  await expect(page.getByRole('heading', { name: '云雾封印' })).toBeVisible();
-  await expect(page.getByText(/金甲、玉甲傀儡/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: '银甲人' })).toBeVisible();
+  await expect(page.getByText(/金甲、玉甲傀儡/)).toHaveCount(0);
   await expect(page.locator('.commerce-shelf')).toHaveCount(0);
   expect((await saved(page)).commerce.defeatedGolems).toEqual([
     'wood',
@@ -215,4 +217,16 @@ test('在线甲人战报使用真实服务端回执，刷新后保持入阁权�
   await report.getByRole('button', { name: '关闭' }).click();
   await page.reload();
   await expect(button(page, '前往万宝主阁')).toBeVisible();
+});
+
+for (const width of [375,1280]) test(`初入坊市战败给出当前可用的提升建议 ${width}`, async ({page}) => {
+  await page.setViewportSize({width,height:width===375?667:800});
+  await seed(page, g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState);
+  await navigateTo(page, '坊市');
+  await button(page,'挑战木甲人').click();
+  await button(page,'跳过直达结算').click();
+  const advice=page.locator('.battle-advice');
+  await expect(advice).toContainText(/别气馁.*灵根.*功法.*境界/);
+  await expect(advice).not.toContainText(/强化|灵兽/);
+  await expect(advice).toBeInViewport();
 });

@@ -87,8 +87,8 @@ export function LoginPanel() {
   return (
     <div className="gate-stage">
       <header className="gate-title">
-        <span className="gate-seal" aria-hidden="true">川</span>
-        <h1>川国修仙录</h1>
+        <span className="gate-seal" aria-hidden="true">凡</span>
+        <h1>凡人修行路</h1>
         <p>登入云籍，续写仙途</p>
       </header>
       <ScrollCard variant="jade" className="gate-card login-card" aria-labelledby={ids.user}>

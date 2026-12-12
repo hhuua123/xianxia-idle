@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "release": "川国异闻录 V1.0",
+  "release": "异闻录 V1.0",
   "note": "图鉴文案与头像来自交付包。signature按monsterAbilities.json实装；drops为空，掉落沿用秘境与路口奖励表。三种禁忌生灵仍预留后续地图。",
   "labels": {
     "category": {

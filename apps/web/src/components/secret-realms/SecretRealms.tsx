@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState,useSyncExternalStore,type CSSPrope
 import {SECRET_REALM_DAILY as rules,dailyRealmState,dailyRealmsUnlocked,dailyRealmReward,getItemConfig,resourceUnits,type PlayerState,type DailyRealmId,type DailyRealmCommand,type DailyRealmReceipt} from '@xianxia/shared';
 import {useGameStore} from '../../stores/gameStore';
 import {syncClient} from '../../services/syncClient';
+import {claimReceipt} from '../../services/receiptClaims';
 import {confirmProgressionAction} from '../../services/confirmedProgression';
 import {BattleReportModal,ScrollModal} from '../game';
 import {ItemName} from '../game/RealmGrade';
@@ -13,7 +14,11 @@ export function SecretRealms({onBack}:{onBack:()=>void}) {
   const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
   const run=async(command:DailyRealmCommand):Promise<RunResult>=>{
     const identity={epoch,generation:sync.generation};
-    const result=await confirmProgressionAction(()=>useGameStore.getState().dailyRealmAction(command));
+    const result=await confirmProgressionAction(()=>useGameStore.getState().dailyRealmAction(command), response=>{
+      const item=response.actionResults.at(-1);
+      if(command.type==='challenge' && item && typeof item==='object' && 'realmId' in item &&
+        item.realmId===command.realmId && 'floor' in item && item.floor===command.floor) claimReceipt(item);
+    });
     if(identity.epoch!==useGameStore.getState().inventorySaveEpoch||identity.generation!==syncClient.getSnapshot().generation)return {error:'存档已切换，请重新进入秘境'};
     if(!result.confirmed)return {error:result.feedback.message};
     const after=dailyRealmState(useGameStore.getState().player);
@@ -97,6 +102,6 @@ export function SecretRealmsView({player,run,onBack,blocked=false,initialId=null
     </section>}
     <footer className="secret-footer"><span role="status">{!unlocked?'筑基后期开启秘境':notice||(selected==='tower'&&board?.status==='lost'?'触及煞气，阵局已显。可重试本层。':selected==='tower'?`今日已破 ${cleared} / 4 层 · 失败可重新布阵`:selected?`今日已破 ${cleared} / 6 层 · 前三层筑基后期，后三层金丹前期`:'每境每日通关一次 · 失败可重试')}</span></footer>
     <ScrollModal open={help} title="秘境玩法" onClose={()=>setHelp(false)}><p>每日每个秘境逐层挑战一次，胜利后立即获得奖励，失败可重试，已通关层数当日不重复领奖。自动挑战仅在胜利后继续，离开页面、失败或材料不足时停止。</p><p>妖塔：探明全部安全阵位即可过关。数字表示周围八格的煞气数。首步及周围安全，空白自动展开；可用标记模式或鼠标右键封印，再次标记取消。相邻标记数与数字一致时，点数字快速展开；错误标记可能触雷。刷新保留阵局，次日重置。</p></ScrollModal>
-    <BattleReportModal report={report?.report??null} reward={report?.reward} onPlaybackComplete={finishPlayback} onClose={()=>{setAuto(false);setReport(null);}} closeLabel={auto?'停止自动挑战并关闭':'关闭'} scene={{id:'generic',kind:'trial',subtitle:`${cfg?.name??'秘境'} · 第${report?.floor??floor}层`}} settlementNote={auto?'自动挑战中，演出结束后继续下一层；关闭可停止':undefined} title="秘境守关战报"/>
+    <BattleReportModal report={report?.report??null} reward={report?.reward} onPlaybackComplete={finishPlayback} onClose={()=>{setAuto(false);setReport(null);}} closeLabel={auto?'停止自动挑战并关闭':'关闭'} scene={{id:`daily.${selected}`,kind:'trial',subtitle:`第${report?.floor??floor}层`}} settlementNote={auto?'自动挑战中，演出结束后继续下一层；关闭可停止':undefined} title="秘境守关战报"/>
   </main>;
 }

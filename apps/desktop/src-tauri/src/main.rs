@@ -74,5 +74,5 @@ fn main() {
             credential_delete
         ])
         .run(context)
-        .expect("无法启动修仙放置");
+        .expect("无法启动凡人修行路");
 }

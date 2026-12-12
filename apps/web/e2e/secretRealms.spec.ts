@@ -18,6 +18,7 @@ test('自动挑战逐层播放战斗，演出结束后续层，六层后停止',
  const battle=page.getByRole('dialog',{name:'秘境守关战报',exact:true});
  for(let floor=1;floor<=6;floor++){
   await expect(battle).toBeVisible();await expect(battle.locator('.scroll-modal-title')).toContainText(`冰凤岛 · 第${floor}层`);
+  await expect(battle.locator('.xl-night')).toHaveAttribute('src','/assets/secret-realms/ice.webp');
   if(floor===1){await page.waitForTimeout(1400);await expect(page.locator('.secret-progress')).toContainText('1/6');}
   if(floor!==2)await battle.getByRole('button',{name:'跳过直达结算'}).click();
   await expect(battle.getByRole('heading',{name:'胜出 · 收势'})).toBeVisible({timeout:20000});

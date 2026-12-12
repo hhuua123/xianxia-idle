@@ -58,7 +58,7 @@ function Success({ event }: { event: BreakthroughPresentation }) {
           r.status === 'unlocked' && getRealmNodeStatus(event.before, r.id) !== 'unlocked',
       )
       .map((r) => `${r.name}历练`),
-    realm === SECT_CONFIG.ranks[0].realmId ? '川国六派拜师' : null,
+    realm === SECT_CONFIG.ranks[0].realmId ? '宗门拜师' : null,
     realm === CRAFTING_CONFIG.artifact.unlockRealm ? '本命法宝温养' : null,
     realm === TRIAL_CONFIG.forbidden.requiredRealm ? '宗门禁地' : null,
     realm === TRIAL_CONFIG.portal.requiredRealm ? '大晋古阵筹备' : null,

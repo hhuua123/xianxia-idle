@@ -152,7 +152,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       <header className="pet-header">
         <div className="pet-header-title">
           <GameBackButton ref={backRef} label="返回大厅" onClick={() => setTab('cultivate')} />
-          <h1>川国修仙录 · 灵兽苑</h1>
+          <h1>凡人修行路 · 灵兽苑</h1>
         </div>
         {authorityMissing ? (
           <p className="pet-resources pet-resources--pending" role="note">云端存档尚未恢复：为避免把本机数据当作云端资产，余额与灵兽暂不显示。</p>

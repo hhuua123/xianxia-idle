@@ -10,7 +10,8 @@ import { realmDisplayName } from '../shell';
 import { lifespanRemainingRatio } from '../../lib/format';
 import { GearArt, GearName, NeishiNumber } from './NeishiPrimitives';
 import { qualityName } from '../../lib/inventoryPresentation';
-import { usePlayerName } from '../../hooks/usePlayerName';
+import { realmActor } from '../../lib/lobbyScene';
+import { usePlayerProfile } from '../../hooks/usePlayerName';
 
 const displaySlots: EquipmentSlot[] = ['helm','weapon','ring','necklace','armor','boots'];
 const core: CombatStatId[] = ['health','attack','spirit','qiRecovery'];
@@ -32,7 +33,11 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
   const roots = SPIRIT_ELEMENTS.filter((element) => player.spiritRoots.affinity.includes(element.id));
   const origin = player.skills.originSkillId ? getGongfa(player.skills.originSkillId) : undefined;
   const lifeLabel = useId();
-  const playerName = usePlayerName();
+  const profile = usePlayerProfile();
+  const playerName = profile?.displayName ?? '无名散修';
+  const illustration = profile?.gender === 'female'
+    ? realmActor(player.realm.realmId, profile.gender).src
+    : '/assets/neishi/neishi_character.webp';
   const statButton = (id: CombatStatId) => {
     const meta = SKILL_CONFIG.statMeta.find((entry) => entry.id === id)!;
     return <button key={id} type="button" data-ns-stat={id} data-selected={activeStat===id} title={`查看${meta.name}来源`}
@@ -60,7 +65,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
       <div className="ns-character">
         <div className="ns-character-array" aria-hidden="true" />
         <div className="ns-ground" aria-hidden="true" />
-        <img data-ns-anchor="character" src="/assets/neishi/neishi_character.webp" alt={`${playerName}立绘`} />
+        <img data-ns-anchor="character" src={illustration} alt={`${playerName}立绘`} />
       </div>
       <div className="ns-slots">
         {displaySlots.map((id) => {

@@ -12,10 +12,11 @@ import { AccountList, PlayerAvatar } from './account/AccountList';
 import './account/account.css';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
-import { getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
+import type { BattleSceneRef } from '../lib/battleScenes';
+import { COMMERCE_CONFIG, type ExploreBattle, type TrialDetail, getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
 import { isReceiptClaimed } from '../services/receiptClaims';
 
-type SyncBattle = { report: BattleResult; title?: string; reward?: MapReward };
+type SyncBattle = { scene?: BattleSceneRef; report: BattleResult; title?: string; reward?: MapReward };
 const OPEN_SETTINGS_EVENT = 'xianxia-open-settings';
 /**
  * 全局只挂一份 AuthModal（系统栏里，不随大厅重挂而卸载）。
@@ -102,21 +103,31 @@ export function AuthModal() {
           const claimed = isReceiptClaimed(value);
           const r = value as {
             report?: BattleResult;
-            battles?: { report: BattleResult; title?: string }[];
+            battles?: ExploreBattle[];
             reward?: MapReward;
             text?: string;
             success?: boolean;
             patterned?: boolean;
             kind?: string;
             golemId?: string;
+            trial?: TrialDetail['trial'];
             fateRemark?: string;
           };
           if (r.report && !claimed) {
             const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
-            battles.push({ report: r.report, title: guard ? `${guard.name}战报` : undefined });
+            const floor = guard && COMMERCE_CONFIG.floors.find(f => f.guard.id === r.golemId);
+            const trial = r.trial;
+            const scene: BattleSceneRef | undefined = floor ? {id:`commerce.${floor.id}`,kind:'commerce'}
+              : trial?.type === 'arena' ? {id:`swordArena.${trial.sectId}`,kind:'trial'}
+              : trial?.type === 'forbidden' ? {id:`forbidden.${trial.floor}`,kind:'trial'}
+              : trial?.type === 'tower' ? {id:'tower',kind:'trial',subtitle:`第 ${trial.floor} 层`}
+              : undefined;
+            battles.push({ scene, report: r.report, title: guard ? `${guard.name}战报` : undefined });
           }
           // 秘境战斗自带标题（守关 Boss、段末精英、执法弟子截杀等），沿用之。
-          if (r.battles && !claimed) battles.push(...r.battles.map(({ report, title }, i) => ({ report, title: typeof title === 'string' ? title : undefined,
+          if (r.battles && !claimed) battles.push(...r.battles.map(({ report, title, realmId, cityId, kind }, i) => ({ report,
+            scene: cityId ? {id:cityId, subtitle:title?.split(' · ').at(-1)} : realmId ? {id:`map.${realmId}`, kind:kind==='elite'?'boss' as const:kind} : undefined,
+            title: typeof title === 'string' ? title : undefined,
             reward: i === r.battles!.length - 1 && r.reward && Number.isSafeInteger(r.reward.spiritStones) && Array.isArray(r.reward.items) ? r.reward : undefined,
           })));
           if (r.text) floatText(r.text, 'jade');
@@ -227,6 +238,7 @@ export function AuthModal() {
       <BattleReportModal
         report={reports[0]?.report ?? null}
         title={reports[0]?.title ?? '战报'}
+        scene={reports[0]?.scene}
         reward={reports[0]?.reward}
         settlementNote="结果已由服务端结算，回放不重复发奖。"
         onClose={() => setReports((r) => r.slice(1))}

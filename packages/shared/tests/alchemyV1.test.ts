@@ -150,3 +150,14 @@ it('normalizes historical recognition above the cap without changing inventory o
  const p=player();p.alchemy!.affinity={'qingyun:alchemy':8000,'qingyun:forging':6000};
  const normalized=g.normalizeAlchemy(deepFreeze(p));expect(normalized.alchemy!.affinity).toEqual({'qingyun:alchemy':5000,'qingyun:forging':5000});expect(normalized.inventory).toEqual(p.inventory);expect(normalized.alchemy!.rank).toBe(p.alchemy!.rank);
 });
+
+it('练气期不能以赠礼或满认可绕过筑基师承门槛',()=>{
+ const p=player(0);
+ p.realm.realmId='qi';
+ for(const profession of ['alchemy','forging'] as const){
+  const gift=action(p,{type:'giftBatch',profession,items:[{instanceId:p.inventory[0].instanceId,quantity:1}]});
+  expect(g.replayAction(p,gift,seed)).toMatchObject({ok:false,reason:'alchemy_foundation_required'});
+ }
+ p.alchemy!.affinity['qingyun:alchemy']=5000;
+ expect(g.replayAction(p,action(p,{type:'apprentice'}),seed)).toMatchObject({ok:false,reason:'alchemy_foundation_required'});
+});

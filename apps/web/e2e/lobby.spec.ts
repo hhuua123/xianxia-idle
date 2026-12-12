@@ -17,14 +17,16 @@ for (const width of [375, 1280])
       expect(topbar.height).toBeLessThanOrEqual(width === 1280 ? 44 : 49);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(page.locator('.lv2-time')).toContainText(/第一年 · (孟|仲|季)春$/);
-      await expect(page.getByLabel(/^川国纪年 仙途 第一年 · (孟|仲|季)春$/)).toBeVisible();
+      await expect(page.getByLabel(/^修行纪年 仙途 第一年 · (孟|仲|季)春$/)).toBeVisible();
       await expect(page.getByRole('list', { name: '随身资源' }).getByRole('listitem')).toHaveCount(1);
       await expect(page.getByRole('list', { name: '随身资源' })).toContainText('灵气储备');
-      for (const stat of ['spiritStone', 'fate', 'reputation'])
+      await expect(page.locator('[data-stat=fate]')).toContainText('仙缘 0');
+      await expect(page.locator('[data-stat=fate]')).toBeVisible();
+      for (const stat of ['spiritStone', 'reputation'])
         await expect(page.locator(`[data-stat=${stat}]`)).toHaveCount(0);
-      // 命笺：境界、年龄、修为三行。
+      // 命笺：仙缘、境界、年龄、修为。
       const ledger = page.getByRole('complementary', { name: '修士命笺' });
-      await expect(ledger.locator('[data-stat]')).toHaveCount(3);
+      await expect(ledger.locator('[data-stat]')).toHaveCount(4);
       await expect(ledger.locator('[data-stat=realm]')).toHaveText('凡人');
       await expect(ledger.locator('[data-stat=lifespan] strong')).toHaveText('16 岁');
       // 中轴：打坐图、修为进度与唯一主操作，最底一行修行见闻。
@@ -123,8 +125,11 @@ test('称号佩戴后的大厅身份与本地刷新保持一致', async ({ page 
   const g = ('default' in module ? module.default : module) as typeof module;
   const player = g.createInitialPlayerState(),
     title = g.TITLES[1].id;
+  player.immortalFate = 87;
   player.unlockedTitleIds.push(title);
   await enterWithPlayer(page, player);
+  await expect(page.locator('[data-stat=fate]')).toContainText('仙缘 87');
+  await expect(page.locator('.lobby-title + .lv2-title-seal')).toBeVisible();
   await page.getByRole('button', { name: '称号', exact: true }).click();
   await page
     .locator('.title-option')

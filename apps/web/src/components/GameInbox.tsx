@@ -131,7 +131,7 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
                 ‹ 返回信笺
               </button>
               <h3>{current.title}</h3>
-              <small>川国传书 · {when(current.createdAt)}</small>
+              <small>传书 · {when(current.createdAt)}</small>
               <p>{current.body}</p>
               {!!current.gifts.length && (
                 <div className="inbox-gifts">

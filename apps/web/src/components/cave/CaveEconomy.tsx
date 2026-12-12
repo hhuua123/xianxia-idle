@@ -69,9 +69,9 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
     <div className="cave-economy-control">
       <span>驻守灵仆</span>
       <ServantStepper name={facilityName(id)} value={warehouse.workers} max={warehouse.staffCap}
-        limit={pending||busy ? warehouse.workers : Math.min(warehouse.staffCap,people.idle+warehouse.workers)}
+        limit={Math.min(warehouse.staffCap,people.idle+warehouse.workers)}
         onChange={(next)=>void apply(next)}/>
-      <small className="cave-staff-availability">{pending||busy ? '正在调配…' : <>待命 {people.idle} 人 · 其他设施 {people.assigned-warehouse.workers} 人</>}</small>
+      <small className="cave-staff-availability">待命 {people.idle} 人 · 其他设施 {people.assigned-warehouse.workers} 人</small>
     </div>
     <div className="cave-economy-upgrade">
       {plan.upgrade ? <>
@@ -88,7 +88,7 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
       <p>历史暂存 <GameNumber value={Math.floor(resourceUnits(historical))}/> <small title={`${historical} 微单位`}>含旧账余数</small></p>
       <SealButton variant="ink" disabled={!canRestore||pending} onClick={async()=>{
         const result=await settledLocalAction(useGameStore.getState().withdrawQi('escrow',warehouse.key,canRestore));
-        onNotice(result.message);
+        if (!result.pending) onNotice(result.message);
       }}>按空余仓位取回</SealButton>
     </div>}
   </section>;
@@ -108,7 +108,7 @@ export function CaveRecruit({player,buttonRef,pending,onNotice}:{
     setBusy(true);
     try {
       const result=await settledLocalAction(useGameStore.getState().economyV2Action({kind:'recruitServant',quantity:selectedQuantity}));
-      onNotice(result.message);
+      if (!result.pending) onNotice(result.message);
       if(result.ok) setOpen(false);
     } finally {setBusy(false);}
   };

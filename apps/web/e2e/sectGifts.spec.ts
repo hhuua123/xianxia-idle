@@ -8,6 +8,8 @@ for(const [width,height] of [[375,667],[1280,800]])test(`multi gift compact ${wi
  let p=g.createInitialPlayerState();p.realm.realmId='foundation';p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;p=g.joinSect(p,'qingyun').nextState;
  p=g.migrateQiEconomyV2(g.migrateQiEconomyV1(g.migrateCultivationRulesV2(g.migrateCultivationV3(p,0),1),2),3,true);
  for(const id of ['lingcao_1','jingpo_1','lingcao_2','jingpo_2','yaodan_1','yaorou_1','yaodan_2','yaorou_2'])p=g.addItem(p,id,100).nextState;
+ p.qiV2!.rootTested=true;
+ p.mapProgress.lessons=[...g.GUIDE_MODULES];
  expect(g.validPlayerSaveState(p)).toBe(true);
  await page.setViewportSize({width,height});
  await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'送礼',exact:true}).click();
@@ -64,4 +66,63 @@ for(const [width,realm] of [[375,'foundation'],[1280,'foundation'],[375,'qi']] a
  await expect(timer).toContainText('1 / 2 炉');expect(g.countUnlockedItem(await saved(page),realm==='qi'?'alchemy_qi_pet':'pojing_pill_2')).toBeGreaterThanOrEqual(8);
  await timer.scrollIntoViewIfNeeded();await page.screenshot({path:`/tmp/alchemy-timer-${width}.png`});
  const completed=g.applyTimeTick(await saved(page),900).nextState;await page.evaluate(async player=>{const path='/src/stores/gameStore.ts';const {useGameStore}=await import(path) as typeof import('../src/stores/gameStore');await (useGameStore.getState() as unknown as {saveLocal:(x:unknown)=>Promise<void>}).saveLocal({player});},completed);await expect(timer).toContainText('尚未开炉');expect(await timer.evaluate(el=>el.getBoundingClientRect().height)).toBe(68);expect(await page.locator('.alch-stage').evaluate(el=>el.clientHeight)).toBe(initialStageHeight);
+});
+
+for(const profession of ['alchemy','forging'] as const) test(`学艺 · ${profession} 送礼至一品`, async({page})=>{
+  const pill=profession==='alchemy';
+  let p=g.createInitialPlayerState();
+  p.realm.realmId='foundation';
+  p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
+  p=g.joinSect(p,'qingyun').nextState;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
+  p.resources.spiritStone=g.unitsToMicros(100000);
+  p.alchemy={...g.freshAlchemy(),affinity:{[`qingyun:${profession}`]:4999}};
+  p=g.addItem(p,'lingcao_1',10).nextState;
+  await page.setViewportSize({width:375,height:667});
+  await enterWithPlayer(page,p);
+  await navigateTo(page,'宗门');
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button(pill?'炼丹房':'炼器房').click();
+  await expect(page.getByText(/道不可轻传/)).toBeVisible();
+  await page.screenshot({path:`/tmp/guide-${profession}.png`});
+  await page.getByRole('button',{name:/^请教/}).click();
+  await button('送礼').click();
+  await page.getByRole('checkbox',{name:new RegExp(g.getItemConfig('lingcao_1')!.name)}).check();
+  await page.getByRole('button',{name:/确认赠与/}).click();
+  await button('拜师学艺').click();
+  if(pill){
+    await button('领取心得 · 参加考核').click();
+    for(const q of g.ALCHEMY_EXAM) await page.getByRole('radio',{name:q.choices[q.answer]}).check();
+    await button('呈交答卷').click();
+  }else{
+    await button('确认').click();
+    await button('请授心得').click();
+    await button('确认').click();
+    await button('确认晋级').click();
+    await button('确认').click();
+  }
+  await expect.poll(async()=> (await saved(page))[profession]?.rank).toBe(1);
+  expect(g.countUnlockedItem(await saved(page),'lingcao_1')).toBe(9);
+  await button(pill?'前往炼丹房':'前往炼器房').click();
+  await expect(button(pill?'开炉炼丹':'进入炼器房')).toBeVisible();
+});
+
+test('学艺 · 练气期说明筑基要求并拦截禁地',async({page})=>{
+  let p=g.createInitialPlayerState();
+  p.realm.realmId='qi';
+  p.lifespan.base=g.getRealmConfig('qi').baseLifespan;
+  p=g.joinSect(p,'qingyun').nextState;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
+  await enterWithPlayer(page,p);
+  await navigateTo(page,'宗门');
+  for(const [name,path] of [['炼丹房','丹道'],['炼器房','器道']]){
+    await page.getByRole('button',{name,exact:true}).click();
+    await expect(page.getByText(new RegExp('到达筑基期.*'+path))).toBeVisible();
+    await page.getByRole('button',{name:'与其交流'}).click();
+    await expect(page.getByRole('button',{name:/送礼|拜师与考核/})).toHaveCount(0);
+    await page.keyboard.press('Escape');
+  }
+  await page.getByRole('button',{name:'宗门禁地',exact:true}).click();
+  await expect(page.locator('.action-notice-stack')).toContainText('宗门禁地尚未开放');
+  await expect(page.getByRole('button',{name:'炼器房',exact:true})).toHaveAttribute('aria-pressed','true');
 });

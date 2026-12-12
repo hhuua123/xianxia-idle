@@ -1,4 +1,4 @@
-import type { BattleSide } from '@xianxia/shared';
+import { SECRET_REALM_DAILY, type BattleSide } from '@xianxia/shared';
 import config from './battle_scenes.json';
 
 /** 由入口传入的场景引用：id 对应 battle_scenes.json，kind 决定阵营称谓模板。 */
@@ -18,10 +18,22 @@ export interface BattleSceneView {
   label: (side: BattleSide, leader: string, count: number) => string;
 }
 
-type SceneRow = { name: string; subtitle: string; file: string; ready: boolean };
+type Scene = Pick<BattleSceneView, 'name' | 'subtitle' | 'background'> & {ready: boolean};
 type LabelPair = { solo: string; group: string };
 type KindRow = { subtitle?: string; ally?: LabelPair; enemy?: LabelPair };
-const scenes = config.scenes as Record<string, SceneRow>;
+const scenes: Record<string, Scene> = Object.fromEntries(
+  Object.entries(config.scenes).map(([id, {file, ...row}]) => [
+    id, {...row, background: row.ready ? config.basePath + file : config.fallbackBackground},
+  ]),
+);
+scenes.tianchuan_city = {
+  name: '天川主城', subtitle: '街巷历练', ready: true, background: '/assets/ui/market_gate_bg.webp',
+};
+for (const realm of SECRET_REALM_DAILY.realms) {
+  scenes[`daily.${realm.id}`] = {
+    name: realm.name, subtitle: '秘境守关', ready: true, background: realm.image,
+  };
+}
 const kinds = config.labels.kinds as Record<string, KindRow>;
 
 const fill = (template: string, leader: string, count: number) =>
@@ -35,7 +47,7 @@ export function resolveBattleScene(ref?: BattleSceneRef | null): BattleSceneView
     id,
     name: row.name,
     subtitle: ref?.subtitle ?? kind?.subtitle ?? row.subtitle,
-    background: row.ready ? `${config.basePath}${row.file}` : config.fallbackBackground,
+    background: row.background,
     fallbackBackground: config.fallbackBackground,
     label: (side, leader, count) => {
       const pair = (side === 'ally' ? kind?.ally : kind?.enemy) ?? config.labels[side];

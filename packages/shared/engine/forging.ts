@@ -85,6 +85,7 @@ export function executeForging(p:PlayerState,c:{intent:ForgingIntent;actionId:nu
     if(p.realm.realmId!=='yuanying'&&(getAlchemy(p).affinity[p.sect.currentSectId+':forging']??0)<FORGING.giftThreshold)return rejectAction(p,'forging_affinity_required');
     next.forging!.apprenticed=true;
   } else if(intent.type==='buyManual') {
+    if(!s.apprenticed)return rejectAction(p,'forging_apprentice_required');
     const offer=FORGING.ranks.find(r=>r.rank===intent.rank)!;
     if(!realmEligible(p,offer.realmId))return rejectAction(p,'forging_realm_required');
     if(s.manualRanks.includes(offer.rank))return rejectAction(p,'forging_manual_known');

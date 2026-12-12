@@ -218,7 +218,7 @@ export function Brand() {
         <circle cx="16" cy="14" r="3" fill="currentColor" stroke="none" />
       </svg>
       <div>
-        川国修仙录<small>运营管理台</small>
+        凡人修行路<small>运营管理台</small>
       </div>
     </div>
   );

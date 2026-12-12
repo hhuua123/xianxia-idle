@@ -1,3 +1,4 @@
+import { WorkshopLayout } from './WorkshopLayout';
 import './progression-supplies.css';
 import { useActionNotice } from '../game/ActionNotice';
 import {WorkshopItemModal} from './WorkshopItemModal';
@@ -14,7 +15,7 @@ import { SealButton, ScrollModal, GameNumber, GameBackButton } from '../game';
 import { ItemName } from '../game/RealmGrade';
 import './alchemy.css';
 const labels:Record<string,string>={breakthrough:'破境丹',demon:'心魔丹',pet:'灵兽丹',attribute:'属性丹',health:'生命',attack:'攻击',spirit:'神识',physicalResist:'物抗',magicResist:'法抗',speed:'速度'};
-const reasons:Record<string,string>={alchemy_busy:'丹炉正在炼制，请待此批完成',alchemy_realm_required:'当前境界尚不能炼制此丹药',alchemy_recipe_required:'尚未掌握此丹方，请向炼丹长老购买',alchemy_recipe_known:'此丹方已掌握',alchemy_daily_limit:'今日可购数量不足',alchemy_not_for_sale:'此丹药不出售',insufficient_spirit_stone:'灵石不足',sect_required:'请先拜入宗门',alchemy_rank_required:'炼丹师品数不足',alchemy_herb_missing:'洞府灵草不足',alchemy_rent_missing:'租火灵石不足',alchemy_material_missing:'副本药材不足',inventory_full:'纳戒空间不足',alchemy_affinity_required:'赠礼认可价值尚未达到五千',alchemy_qi_required:'练气后可拜师',alchemy_exam_required:'尚未达到考核要求',alchemy_exam_failed:'火候尚欠，请重新参悟',stale_alchemy_quote:'进度已变化，请重新确认',use_alchemy_workshop:'请使用丹堂新丹方'};
+const reasons:Record<string,string>={alchemy_busy:'丹炉正在炼制，请待此批完成',alchemy_realm_required:'当前境界尚不能炼制此丹药',alchemy_recipe_required:'尚未掌握此丹方，请向炼丹长老购买',alchemy_recipe_known:'此丹方已掌握',alchemy_daily_limit:'今日可购数量不足',alchemy_not_for_sale:'此丹药不出售',insufficient_spirit_stone:'灵石不足',sect_required:'请先拜入宗门',alchemy_rank_required:'炼丹师品数不足',alchemy_herb_missing:'洞府灵草不足',alchemy_rent_missing:'租火灵石不足',alchemy_material_missing:'副本药材不足',inventory_full:'纳戒空间不足',alchemy_affinity_required:'赠礼认可价值尚未达到五千',alchemy_foundation_required:'筑基期后方可赠礼拜师',alchemy_exam_required:'尚未达到考核要求',alchemy_exam_failed:'火候尚欠，请重新参悟',stale_alchemy_quote:'进度已变化，请重新确认',use_alchemy_workshop:'请使用丹堂新丹方'};
 export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOnly = false }: { standalone?: boolean; mentorOnly?: boolean; shopOnly?: boolean }) {
  const player=useGameStore(s=>s.player),act=useGameStore(s=>s.growthAction),sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
  const draft=useAlchemyJourney.getState().draft;
@@ -85,9 +86,9 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   </section>;
  }
  if(standalone) return <main className="alch-page alchemy-workshop">
-  <header className="alch-top"><GameBackButton label="返回丹堂" onClick={()=>useAlchemyJourney.setState({open:false})}/><h1>炼丹</h1><div><button onClick={()=>useAlchemyJourney.setState({open:false})}>{occupation}</button><span>灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></span><span>灵草 <GameNumber value={resourceUnits(player.resources.herb)}/></span></div></header>
+  <header className="alch-top"><GameBackButton label="返回丹堂" onClick={()=>useAlchemyJourney.setState({open:false})}/><h1>炼丹</h1><div><span>{occupation}</span><span>灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)}/></span><span>灵草 <GameNumber value={resourceUnits(player.resources.herb)}/></span></div></header>
 
-  <div className="alch-layout">
+  <WorkshopLayout active={!!job}>
    <aside className="alch-folio alch-library" aria-label="丹方目录"><h2>丹方录</h2>
     <nav className="alch-categories" aria-label="丹药类别">{[['breakthrough','破境'],['demon','心魔'],['pet','灵兽'],['attribute','属性']].map(([id,name])=><button key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setBatches(1);}}>{name}</button>)}</nav>
     <nav className="alch-ranks" aria-label="丹药品阶">{ranks.map(n=><button key={n} aria-pressed={rank===n} onClick={()=>{setRank(n);setBatches(1);}}>{['','一品','二品','三品'][n]}</button>)}</nav>
@@ -113,7 +114,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
      </div>
     </section>
    </>}
-  </div>
+  </WorkshopLayout>
   {pending&&<div className="alchemy-notice" role="status">尚有事务待确认，请核对原请求{pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对原请求</SealButton>}</div>}
   <WorkshopItemModal itemId={detailItem} onClose={()=>setDetailItem(null)}/>
   <ScrollModal open={equipmentPicker!==null} title={equipmentPicker==='furnace'?'更换丹炉':'更换地火'} className="alch-equipment-picker" onClose={()=>setEquipmentPicker(null)} closeLabel="返回炼丹">
@@ -124,10 +125,10 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
  </main>;
  if(!mentorOnly) return <div className="alchemy-workshop"><div className="alchemy-launch"><img src="/assets/alchemy/furnace-sect-bronze.png" alt="宗门公用丹炉"/><div><h3>丹火已备，静候开炉</h3><p>选一卷丹方，以百草凝聚灵丹。</p><SealButton onClick={()=>useAlchemyJourney.setState({open:true})}>开炉炼丹</SealButton></div></div></div>;
  return <div className="alchemy-workshop alchemy-mentor-dialog">
-  <p>当前身份：{occupation}</p><p>导师认可 {affinity.toLocaleString()} / 5,000 · 元婴修士可免礼拜师</p>
-  {!state.apprenticed&&<SealButton disabled={busy||pending||(affinity<5000&&player.realm.realmId!=='yuanying')} onClick={()=>void run({type:'apprentice'})}>拜师学艺</SealButton>}
+  <p>当前身份：{occupation}</p><p>导师认可 {affinity.toLocaleString()} / {ALCHEMY.giftThreshold.toLocaleString()} · 元婴修士可免礼拜师</p>
+  {!state.apprenticed&&<SealButton disabled={busy||pending||(affinity<ALCHEMY.giftThreshold&&player.realm.realmId!=='yuanying')} onClick={()=>void run({type:'apprentice'})}>拜师学艺</SealButton>}
   {state.apprenticed&&state.rank<3&&<><p>晋升{['','一品','二品','三品'][promotion.nextRank]}：已炼 {promotion.count}/{promotion.required} 颗 · 配方类别 {promotion.categories}/{promotion.categoryRequired}</p><SealButton disabled={!promotion.ready||busy||pending} onClick={()=>setExam(true)}>领取心得 · 参加考核</SealButton></>}
-  {state.rank===3&&<p>川国丹道已成，静待更远的传承。</p>}
+  {state.rank===3&&<p>已达当前丹道上限。</p>}
   {pending&&<div className="alchemy-notice" role="status">尚有待核对事务{pending&&<SealButton disabled={busy} onClick={()=>void reconcile()}>核对师承事务</SealButton>}</div>}
   <ScrollModal open={exam} title="丹道考核" onClose={()=>setExam(false)}><p>导师提供考场练习药材，不消耗或发放正式物品。</p>{ALCHEMY_EXAM.map((q,i)=><fieldset key={q.question}><legend>{q.question}</legend>{q.choices.map((text,n)=><label key={text} className="alchemy-answer"><input type="radio" name={'alchemy-exam-'+i} checked={answers[i]===n} onChange={()=>setAnswers(old=>old.map((v,j)=>j===i?n:v) as [number,number,number])}/>{text}</label>)}</fieldset>)}<SealButton disabled={busy||pending} onClick={()=>void run({type:'examine',answers})}>呈交答卷</SealButton></ScrollModal>
  </div>;

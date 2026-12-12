@@ -67,8 +67,19 @@ import {
   type TickSummary,
 } from '@xianxia/shared';
 
+// 只记录跨页来源。回到已有页面时移除其后的路径，避免两个入口互相返回。
+function trailTo(state: {activeTab: TabId; tabTrail: readonly TabId[]}, target: TabId) {
+  if (state.activeTab === 'cultivate' || target === 'cultivate') return [];
+  if (target === state.activeTab) return state.tabTrail;
+  // 刷新只保留当前页，图鉴仍属于内视，不能将返回动作作为新的访问。
+  if (state.activeTab === 'bestiary' && target === 'inventory' && !state.tabTrail.length) return [];
+  const index = state.tabTrail.indexOf(target);
+  return index < 0 ? [...state.tabTrail, state.activeTab] : state.tabTrail.slice(0, index);
+}
+
 const initialPlayerView = {
   activeTab: 'cultivate',
+  tabTrail: [] as readonly TabId[],
   cultivateView: 'meditate',
   neishiPanel: 'gear',
   gongfaFocusId: null,
@@ -175,7 +186,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   alchemy_exam_failed:'辨药与火候尚欠，请重新参悟后呈交答卷',
   alchemy_exam_required:'尚未达到考核要求',
   alchemy_affinity_required:'导师认可尚未达到五千',
-  alchemy_qi_required:'练气后方可拜师',
+  alchemy_foundation_required:'筑基期后方可赠礼拜师',
   use_alchemy_workshop:'请前往丹堂使用正式丹方',
   attribute_pill_limit:'此境此类丹药已服满20颗',
   pill_realm_required:'境界尚不足以承受此丹',
@@ -347,6 +358,7 @@ interface GameStore {
   takeLongevity: () => string;
   lastSummary: TickSummary | null;
   activeTab: TabId;
+  tabTrail: readonly TabId[];
   cultivateView: CultivateView;
   isDark: boolean;
   setActiveTab: (tab: TabId) => void;
@@ -381,7 +393,7 @@ export const useGameStore = create<GameStore>()(
       setNeishiPanel: (neishiPanel) => set({ neishiPanel }),
       openSkillLoadout: (skillId) =>
         set({
-          activeTab: 'skills',
+          activeTab: 'skills', tabTrail: trailTo(get(), 'skills'),
           neishiPanel: 'skills',
           gongfaFocusId: skillId ?? null,
           gongfaDestination: null,
@@ -389,7 +401,7 @@ export const useGameStore = create<GameStore>()(
         }),
       visitGongfaDestination: (gongfaDestination, fromSkill) => {
         const activeTab = typeof gongfaDestination === 'number' ? 'bag' : gongfaDestination === 'array' ? 'roots' : 'sect';
-        set({ activeTab, gongfaDestination, gearJourney: null, rootJourney: null, gongfaFocusId: gongfaDestination==='array' ? fromSkill??null : null });
+        set({ activeTab, tabTrail: trailTo(get(), activeTab), gongfaDestination, gearJourney: null, rootJourney: null, gongfaFocusId: gongfaDestination==='array' ? fromSkill??null : null });
       },
       visitGearBag: (slot, candidateId) => set({
         activeTab: 'bag',
@@ -421,7 +433,7 @@ export const useGameStore = create<GameStore>()(
         set({activeTab:'roots',rootJourney:{...journey,returning:true}});
       },
       clearRootJourney: () => set({rootJourney:null}),
-      returnToGongfaFromArray: () => set({activeTab:'skills',rootJourney:null,gongfaDestination:null}),
+      returnToGongfaFromArray: () => set({activeTab:'skills',tabTrail:trailTo(get(),'skills'),rootJourney:null,gongfaDestination:null}),
       skillAction: (command) => {
         return syncClient.queue(withQiActionQuote(get().player, { kind: 'skill', command })) ?? SIGNED_OUT;
       },
@@ -531,7 +543,8 @@ export const useGameStore = create<GameStore>()(
         return (syncClient.queue({ kind: 'preset', id }) ?? SIGNED_OUT).message;
       },
       upgradeFacility: (id) => {
-        return (syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeFacility', facility: id })) ?? SIGNED_OUT).message;
+        const result = syncClient.queue(withQiActionQuote(get().player, { kind: 'upgradeFacility', facility: id })) ?? SIGNED_OUT;
+        return 'pending' in result && result.pending ? '' : result.message;
       },
       economyV2Action: action => {
         return syncClient.queue(withQiActionQuote(get().player,action)) ?? SIGNED_OUT;
@@ -562,7 +575,7 @@ export const useGameStore = create<GameStore>()(
         }) ?? SIGNED_OUT).message;
       },
       isDark: false,
-      setActiveTab: (activeTab) => set({ activeTab, gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
+      setActiveTab: (activeTab) => set({ activeTab, tabTrail: trailTo(get(), activeTab), gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 

@@ -56,8 +56,9 @@ for (const width of [375, 1280])
     await expect(page.getByRole('region', { name: '角色预览' })).toContainText('青云子');
     await expect(submit).toBeEnabled();
     await expect(submit).toBeInViewport();
+    const avatar = await page.getByRole('radio', {name:'头像 3'}).locator('img').getAttribute('src');
     await submit.click();
-
+    await expect(page.locator('.story-speaker-avatar')).toHaveAttribute('src', avatar!);
     await finishPrologue(page);
     const testRoots = page.getByRole('button', { name: '免费测灵根', exact: true });
     await expect(testRoots).toBeEnabled();
@@ -65,6 +66,13 @@ for (const width of [375, 1280])
     await testRoots.click();
     await expect(testRoots).toHaveCount(0);
     await page.getByRole('button', {name: '返回大厅'}).click();
+    for (const lesson of ['灵根','功法','内视','纳戒','洞府','坊市','地图']) {
+      await expect(page.locator('.guide-sheet h2')).toHaveText(lesson);
+      await page.locator('.guide-next').click();
+    }
+    await page.getByRole('button', {name:'内视',exact:true}).click();
+    await expect(page.locator('[data-ns-anchor="character"]')).toHaveAttribute('src', '/assets/lobby_v2/actors/actor_female.webp');
+    await page.getByRole('button',{name:'返回大厅',exact:true}).click();
     const actor = page.locator('.lv2-actor-img');
     await expect(actor).toHaveAttribute('src', '/assets/lobby_v2/actors/actor_female.webp');
     await expect(actor).toBeInViewport();

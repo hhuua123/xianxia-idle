@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { SKILL_CONFIG, getMonster, getMonsterAbility, type BattleResult, type BattleSide } from '@xianxia/shared';
+import { usePlayerProfile } from '../../hooks/usePlayerName';
+import { playerAvatarPath, SKILL_CONFIG, getMonster, getMonsterAbility, type BattleResult, type BattleSide } from '@xianxia/shared';
 import { exactAttribute, formatAttribute } from '../game/AttributeNumber';
 import { BattleLogText } from '../game/BattleLogText';
 import type { BattleSceneView } from '../../lib/battleScenes';
@@ -86,7 +87,16 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   }, [dockLog]);
-  const timeline = useMemo(() => buildTimeline(report), [report]);
+  const profile = usePlayerProfile();
+  const timeline = useMemo(() => {
+    const result = buildTimeline(report);
+    const self = result.byId.player;
+    if (self && profile) {
+      const avatar = playerAvatarPath(profile.avatarId);
+      Object.assign(self, { portrait: avatar, thumb: avatar, name: profile.displayName });
+    }
+    return result;
+  }, [report, profile]);
   const rate = useBattleRate();
   const { reduced } = useBattleMotion();
   const schedule = useMemo(() => buildSchedule(timeline, reduced), [timeline, reduced]);
@@ -215,7 +225,7 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
 
   return (
     <div className={`xl-wrap${wideLog ? ' xl-log-docked' : ''}`}>
-      <div ref={stageRef} className={`xl-stage${flying ? ' xl-fx-on' : ''}`} data-reduced={reduced || undefined}>
+      <div data-scene={scene.id} ref={stageRef} className={`xl-stage${flying ? ' xl-fx-on' : ''}`} data-reduced={reduced || undefined}>
         <section className="xl-scene" aria-label={`${scene.name}战斗演出`}>
           <header className="xl-head">
             <div className="xl-headmain">

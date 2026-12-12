@@ -51,3 +51,9 @@ it('rejects jobs that disagree with their authoritative craft receipt',()=>{
  const wrongId=structuredClone(start);wrongId.forging!.lastReceipt!.instanceId=1;expect(g.validForging(wrongId)).toBe(false);
  const wrongRecipe=structuredClone(start);wrongRecipe.forging!.job!.recipeId='jindan_weapon';expect(g.validForging(wrongRecipe)).toBe(false);
 });
+
+it('未拜师不能提前扣费学习器道心得',()=>{
+ const p=fixture();
+ p.forging=g.freshForging();
+ expect(g.executeForging(p,command(p,{type:'buyManual',rank:1}),seed)).toMatchObject({ok:false,reason:'forging_apprentice_required',nextState:p});
+});

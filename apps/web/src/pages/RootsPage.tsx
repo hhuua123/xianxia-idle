@@ -118,7 +118,7 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
       <GameBackButton ref={backRef} onClick={back} label={visible==='overview'?'返回大厅':'返回五行'}/>
       <h1>灵 根</h1><p>观五行 · 养本源</p>
       <div className="lg-header-resource"><span>灵气</span> <strong>{number.format(player.spiritQi)}</strong> <span>/ {number.format(array.current.poolCapacity)}</span>
-        {array.baseFull && <b className="lg-badge">{array.array ? '基础池已满' : '已满'}</b>}</div><span className="lg-brand">川国修仙录</span>
+        {array.baseFull && <b className="lg-badge">{array.array ? '基础池已满' : '已满'}</b>}</div><span className="lg-brand">凡人修行路</span>
     </header>
     <ActionNotice message={pending ? '' : feedbackText} announceInitial={false}/><main className="lg-main" ref={main}>
       <div className="lg-layout" data-view={visible}>

@@ -749,3 +749,11 @@
   .sect-manor-npc { display:flex; align-items:center; gap:8px; }
   .sect-manor-npc h3 { font-size:16px; }
 }
+
+.sect-mentor-guide { display:grid; justify-items:start; gap:12px; line-height:1.8; }
+@media(max-width:700px) {
+  .sect-manor-people:has(ul > li:only-child) { display:none; }
+  .sect-manor-buildings { scroll-snap-type:x proximity; }
+  .sect-manor-buildings button { scroll-snap-align:center; }
+  .sect-mentor-guide { font-size:15px; padding-block:10px; }
+}

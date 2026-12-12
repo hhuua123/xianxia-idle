@@ -114,3 +114,23 @@
 .alch-stage-column { display:flex; flex-direction:column; min-width:0; min-height:0; }
 .alch-stage-column > .alch-stage { flex:1; }
 @media(max-width:999px) { .alch-stage-column > .alch-stage { flex:none; } }
+
+.workshop-tabs { display:none; }
+@media(max-width:999px) {
+ .alch-page:has(.workshop-tabs) { height:100dvh; min-height:0; overflow:hidden; }
+ .workshop-tabs { display:flex; flex:none; background:var(--bg-card); }
+ .workshop-tabs button { flex:1; min-height:44px; font:600 16px var(--font-scroll); color:var(--text-secondary); border-bottom:2px solid transparent; }
+ .workshop-tabs button[aria-pressed=true] { color:var(--accent-jade); border-color:currentColor; background:#59856616; }
+ .alch-page .alch-layout[data-panel] { flex:1; min-height:0; display:flex; flex-direction:column; padding:6px; overflow:auto; }
+ .alch-layout:not([data-panel=library])>.alch-library,
+ .alch-layout:not([data-panel=stage])>.alch-stage-column,
+ .alch-layout:not([data-panel=craft])>.alch-prescription { display:none; }
+ .alch-page .alch-layout[data-panel]>.alch-folio { flex:1 0 auto; padding:14px; overflow:visible; }
+ .alch-page .alch-stage-column { flex:1 0 422px; }
+ .alch-page .alch-stage-column>.alch-stage { flex:1; min-height:350px; height:auto; }
+ .alchemy-workshop .alch-library .alch-recipe-list { flex:auto; height:auto; max-height:none; flex-direction:column; }
+ .alch-page .alch-prescription .alch-materials>div { min-height:46px; }
+ .alch-page .alch-prescription .alch-materials img { width:36px; height:36px; }
+ .alch-page .alch-prescription h2 { font-size:21px; margin-bottom:6px; }
+ .alch-page .alch-craft-controls { padding-top:6px; }
+}

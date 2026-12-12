@@ -17,7 +17,9 @@ import { isValidRngKeyPart } from './prng';
 import { unitsToMicros } from './precision';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 import { getGongfaSource, matchesGongfaOffer, SKILL_SYSTEM_VERSION, type GongfaOfferQuote } from './gongfaConfig';
+type TrialSource = { type: 'arena'; sectId: SectId } | { type: 'tower' | 'forbidden'; floor: number };
 export interface TrialDetail {
+  trial?: TrialSource;
   report?: BattleResult;
   won: boolean;
   reward: MapReward;
@@ -44,6 +46,7 @@ function challenge(
   e: TrialEnemy,
   reward: MapReward,
   seed: BattleSeed,
+  trial: TrialSource,
   update: (p: PlayerState) => void,
   rep = 0,
   title?: string,
@@ -54,7 +57,7 @@ function challenge(
     won = report.winner === 'player';
   if (!won)
     return succeedAction(clonePlayerState(state), {
-      report,
+      report, trial,
       won: false,
       reward: empty(),
       reputation: 0,
@@ -70,7 +73,7 @@ function challenge(
     return rejectAction(state, 'resource_overflow');
   next.reputation += rep;
   if (title && !next.unlockedTitleIds.includes(title)) next.unlockedTitleIds.push(title);
-  return succeedAction(next, { report, won: true, reward, reputation: rep, title });
+  return succeedAction(next, { report, trial, won: true, reward, reputation: rep, title });
 }
 export function challengeSectForbidden(
   state: PlayerState,
@@ -91,7 +94,7 @@ export function challengeSectForbidden(
     return rejectAction(state, 'stale_skill_offer');
   const reward = inheritance ? { ...f.reward, items: f.reward.items.map((item) =>
     item === alternate ? { ...item, itemId: inheritance.itemId } : item) } : f.reward;
-  const result = challenge(state, f.enemy, reward, seed, (p) => {
+  const result = challenge(state, f.enemy, reward, seed, {type:'forbidden',floor}, (p) => {
     p.trials.sectForbiddenFloor = floor;
   });
   if (!result.ok || !result.detail.won || !inheritance) return result;
@@ -108,7 +111,7 @@ export function challengeWendingTower(state: PlayerState, floor: number, seed: B
   if(!f||floor!==getWendingDailyFloor(state)+1)return rejectAction(state,'trial_floor_order');
   const first=floor>state.trials.wendingMaxFloor;
   const daily=f.dailyReward!,reward={spiritStones:daily.spiritStones+(first?f.reward.spiritStones:0),items:[...daily.items,...(first?f.reward.items:[])]};
-  return challenge(state,f.enemy,reward,seed,p=>{
+  return challenge(state,f.enemy,reward,seed,{type:'tower',floor},p=>{
     p.trials.wendingMaxFloor=Math.max(p.trials.wendingMaxFloor,floor);
     p.trials.wendingDailyFloor=floor;p.trials.wendingDayKey=p.stamina.lastResetDayKey;
   });
@@ -143,6 +146,7 @@ export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: Ba
     e.enemy,
     e.reward,
     seed,
+    {type:'arena',sectId},
     (p) => {
       p.trials.swordArenaClearedSects.push(sectId);
     },

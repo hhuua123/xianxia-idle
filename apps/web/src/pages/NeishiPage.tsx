@@ -52,7 +52,7 @@ function NeishiWorkspace({backRef,sync,saveEpoch}: {backRef:Ref<HTMLButtonElemen
         {artifactAvailable && <button type="button" aria-pressed={section==='artifact'} onClick={()=>selectSection('artifact')}>本命法宝</button>}
         <button type="button" onClick={()=>navigate('bestiary')}>图鉴</button>
       </nav>
-      <span className="ns-game-name">川国修仙录</span>
+      <span className="ns-game-name">凡人修行路</span>
     </header>
     <main ref={mainRef} className="ns-main">
       {sync.online && !sync.authenticated ? <p className="ns-waiting" role="status">正在读取云端状态 · {sync.message}</p>

@@ -9,21 +9,18 @@ for (const width of [375, 1280]) {
       const player = g.createInitialPlayerState();
       player.realm.realmId = realm;
       player.lifespan.base = g.getRealmConfig(realm).baseLifespan;
+      player.mapProgress.lessons=[...g.GUIDE_MODULES];
       await enterWithPlayer(page, player);
       await page.setViewportSize({width, height: 900});
       await page.goto('/');
       await navigateTo(page, '坊市');
-      await expect(page.getByRole('button', {name: '祈仙阶 · 待开放', exact: true})).toBeDisabled();
-      await expect(page.getByRole('button', {name: '祈仙台 · 待开放', exact: true})).toBeDisabled();
-      for (const name of ['须弥渡', '天地灵池', '姻缘台']) {
-        const button = page.getByRole('navigation', {name: '外苑地点'}).getByRole('button', {name: new RegExp(name)});
-        const locked = realm === 'foundation' || (name === '姻缘台' && realm !== 'yuanying');
-        if (locked) await expect(button).toBeDisabled();
-        else {
-          await button.click();
-          await expect(page.locator('.commerce-preview')).toContainText(name === '须弥渡' ? '镇压异兽' : '待开放');
-          await expect(page.locator('.commerce-merchant h3')).toContainText(name === '须弥渡' ? '玉真子' : name === '天地灵池' ? '吞云兽' : '月下老人');
-        }
+      await expect(page.getByText(/祈仙阶|祈仙台|天地灵池|姻缘台/)).toHaveCount(0);
+      const ferry = page.getByRole('navigation', {name: '外苑地点'}).getByRole('button', {name: /须弥渡/});
+      if (realm === 'foundation') await expect(ferry).toBeDisabled();
+      else {
+        await ferry.click();
+        await expect(page.locator('.commerce-preview')).toContainText('镇压异兽');
+        await expect(page.locator('.commerce-merchant h3')).toContainText('玉真子');
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({path: `/private/tmp/market-entry-${realm}-${width}.png`, fullPage: true});
@@ -31,16 +28,23 @@ for (const width of [375, 1280]) {
   }
   test(`图鉴和道友导航 ${width}`, async ({ page }) => {
     await page.setViewportSize({width, height: 900});
-    await enterWithPlayer(page);
+    const player = g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
+    player.mapProgress.lessons=[...g.GUIDE_MODULES];
+    player.mapProgress.tianchuanCleared=g.TIANCHUAN.stages.length;
+    await enterWithPlayer(page, player);
     await expect(page.getByRole('navigation', {name: '随身玉简'}).getByRole('button', {name: /^图鉴/})).toHaveCount(0);
     await navigateTo(page, '道友');
-    for (const name of ['傀儡机甲', '修真道徒', '宇内道友']) await expect(page.getByRole('heading', {name})).toBeVisible();
+    await expect(page.getByRole('heading', {name:/苏若竹/})).toBeVisible();
     await page.screenshot({path: `/private/tmp/friends-entry-${width}.png`, fullPage: true});
     await navigateTo(page, '内视');
     await page.getByRole('button', {name: '图鉴', exact: true}).click();
-    await expect(page.getByRole('heading', {name: '川国异闻录'})).toBeVisible();
+    await expect(page.getByRole('heading', {name: '异闻录'})).toBeVisible();
     await page.getByRole('button', {name: '返回内视', exact: true}).click();
     await expect(page.getByRole('heading', {name: '内视', exact: true})).toBeVisible();
+    await page.getByRole('button',{name:/调整配招/}).click();
+    await expect(page.locator('.lobby-subview .game-back')).toHaveText('返回内视');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading', {name:'内视',exact:true})).toBeVisible();
     await page.screenshot({path: `/private/tmp/neishi-entry-${width}.png`, fullPage: true});
     await page.getByRole('button', {name: '图鉴', exact: true}).click();
     await page.keyboard.press('Escape');

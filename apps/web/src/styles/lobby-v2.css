@@ -1031,3 +1031,9 @@
     transition: none !important;
   }
 }
+
+.lv2-fate { display:inline-flex; align-items:center; gap:3px; font-size:clamp(11px, calc(15 * var(--u)), 16px); color:var(--lv2-muted); }
+.lv2-fate img { width:1.35em; height:1.35em; }
+.lv2-fate b { color:var(--lv2-fg); }
+.lv2-identity { flex-wrap:wrap; row-gap:0; }
+.lv2-eyebrow .lv2-title-seal { flex:none; }

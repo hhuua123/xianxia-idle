@@ -6,17 +6,24 @@ test.use({actionTimeout:10000});
 const g=('default' in sharedModule?sharedModule.default:sharedModule) as typeof sharedModule;
 for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与丹堂境界隐藏 ${width} ${dark}`,async({page})=>{
  let p=g.createInitialPlayerState();p.realm.realmId='qi';p.lifespan.base=g.getRealmConfig('qi').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p.sect.rank=2;p.sect.contribution=1000;
+ p.mapProgress.lessons=[...g.GUIDE_MODULES];
  await enterWithPlayer(page, p);
  await page.setViewportSize({width,height:900});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');
  await page.getByRole('button',{name:'宗门大殿',exact:true}).click();
  const people=page.getByRole('complementary',{name:'在场人物'});
  await people.getByRole('button').last().click();await expect(page.getByRole('dialog')).toHaveCount(0);
- await page.getByRole('button',{name:'与其交流',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'与其交流',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();
+ await expect(page.locator('.npc-dialogue-player img')).toHaveAttribute('src','/assets/npc/npc_youth_m1.webp');
+ await page.getByRole('button',{name:'交谈',exact:true}).click();
+ await page.keyboard.press('Escape');
+ await expect(page.getByRole('button',{name:'交谈',exact:true})).toBeVisible();
+ await page.keyboard.press('Escape');
  await people.getByRole('button').first().click();await expect(page.getByRole('dialog')).toHaveCount(0);
  await page.getByRole('button',{name:'宗门坊市',exact:true}).click();
  await expect(page.getByRole('region',{name:'宗门坊市货架'})).toHaveCount(0);
  await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'购买物资',exact:true}).click();
- await expect(page.locator('.sect-market-page')).toBeVisible();await expect(page.getByRole('complementary',{name:'在场人物'})).toHaveCount(0);
+ await expect(page.locator('.sect-market-page')).toBeVisible();
+ await expect(page.locator('.sect-shell .game-back')).toHaveCount(1);await expect(page.getByRole('complementary',{name:'在场人物'})).toHaveCount(0);
 
  const market=page.getByRole('region',{name:'宗门坊市货架'});await expect(market).toBeVisible();
  await expect(market.getByRole('navigation',{name:'商品境界'}).getByRole('button',{name:'筑基',exact:true})).toHaveCount(0);

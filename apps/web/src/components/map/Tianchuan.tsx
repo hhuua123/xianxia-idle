@@ -7,7 +7,7 @@ import {confirmProgressionAction} from '../../services/confirmedProgression';
 import {SealButton} from '../game';
 import './tianchuan.css';
 
-export function Tianchuan({back}: {back:()=>void}) {
+export function Tianchuan() {
   const p=useGameStore(s=>s.player);
   const sync=useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
   const [error,setError]=useState('');
@@ -43,7 +43,7 @@ export function Tianchuan({back}: {back:()=>void}) {
     <footer>
       {stage ? <><span>首胜 · 灵石 × {stage.stones}<small>不耗精力 · 落败可重试</small></span>
         <SealButton variant="jade" disabled={fighting || sync.busy || sync.pending>0 || !seen} onClick={fight}>{fighting?'交手中…':'迎战'}</SealButton></>
-      : <><button onClick={()=>playStory('tianchuan',{record:false})}>重温剧情</button><SealButton onClick={back}>返回舆图</SealButton></>}
+      : <><button onClick={()=>playStory('tianchuan',{record:false})}>重温剧情</button></>}
     </footer>
     {!seen && <button onClick={()=>playStory('tianchuan')}>继续剧情</button>}
     {!!sync.pending && !sync.busy && <button onClick={()=>void syncClient.syncNow()}>同步进度 · {sync.message}</button>}

@@ -81,6 +81,7 @@ function withKind(p: PlayerState, kind: string) {
   throw new Error('kind missing');
 }
 async function seed(page: Page, p: PlayerState) {
+  p.mapProgress.lessons=[...shared.GUIDE_MODULES];
   await enterWithPlayer(page, p, { rngSeed: E2E_RNG_SEED });
 }
 async function openMap(page: Page) {
@@ -99,13 +100,13 @@ for (const width of [375, 1280]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    const p = ready();
+    const p = shared.testSpiritRoots(createInitialPlayerState(),7,19).nextState;
     p.realm.realmId = 'mortal';
     p.lifespan.base = 80;
     p.sect.sectRelations.qingyun = 'hostile';
     await seed(page, p);
     await openMap(page);
-    await expect(page.locator('.atlas-node')).toHaveCount(11);
+    await expect(page.locator('.atlas-node')).toHaveCount(12);
     expect(await page.locator('.atlas-segment').count()).toBe(3);
     await inspectAtlasNode(page, '青石林', true);
     await expect(page.getByRole('heading', { name: '青石林', exact: true })).toBeVisible();
@@ -125,10 +126,9 @@ for (const width of [375, 1280]) {
     }
     await inspectAtlasNode(page, '问鼎碑');
     await button(page, '进入问鼎碑').click();
-    await expect(
-      page.getByRole('heading', { name: '问鼎碑', exact: true }).last(),
-    ).toBeVisible();
-    await button(page, '返回山河图').click();
+    await expect(page.getByText(/请修炼至筑基.*再来/).first()).toBeVisible();
+    await expect(page.locator('.trial-sanctuary-top')).toHaveCount(0);
+    await expect(page.locator('.atlas-shell .game-back')).toHaveCount(1);
     await inspectAtlasNode(page, '青云剑宗');
     await expect(button(page, '去拜入宗门')).toBeDisabled();
     await button(page, '查看宗门详情').click();
@@ -139,9 +139,9 @@ for (const width of [375, 1280]) {
     await expect(dossier).toContainText('沈照云');
     await expect(dossier).toContainText('飞剑');
     await dossier.getByRole('button', { name: '关闭' }).click();
-    // 天川主城入口已移除（ccb306f），舆图上只余行程笺简介，不再进入城内街区。
+    // 天川主城保留十关入门战。
     await inspectAtlasNode(page, '天川主城');
-    await expect(button(page, '进入天川主城')).toHaveCount(0);
+    await expect(button(page, '进入天川主城')).toBeVisible();
     await expect(button(page, '内视')).toHaveCount(0);
   });
   test(`Boss守关、最终宝箱、扫荡5次和全部、刷新防重领 ${width}px`, async ({ page }) => {
@@ -690,6 +690,8 @@ for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉
   const report=page.locator('.battle-modal[open]');
   await expect(report).toBeVisible();
   await report.getByRole('button',{name:'跳过直达结算'}).click();
+  await expect(report.locator('.xl-night')).toHaveAttribute('src','/assets/battle/scenes/map_qingshilin.webp');
+  await expect(report.locator('[data-unit="player"] .xl-portrait img')).toHaveAttribute('src','/assets/npc/npc_youth_m1.webp');
   const drops=report.getByRole('region',{name:'本次掉落'});
   await expect(drops).toBeVisible();
   const reward=getSecretRealmConfig('qingshilin')!.bossReward;
@@ -700,6 +702,11 @@ for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉
   expect(await report.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
   await expect(drops).toBeInViewport({ratio:1});
   const before=(await saved(page)).resources.spiritStone;
+  if(width===375){
+    expect(stage!.height).toBeGreaterThan(480);
+    await drops.getByRole('button',{name:/掉落/}).click();
+    await drops.getByRole('button',{name:'收起'}).click();
+  }
   await report.screenshot({path:`/private/tmp/battle-actual-drops-${width}.png`});
   await report.getByRole('button',{name:'关闭',exact:true}).click();
   expect((await saved(page)).resources.spiritStone).toBe(before);
@@ -736,4 +743,21 @@ for (const width of [375, 1280]) test(`川国图鉴扩池：新首领预告、�
   expect((await saved(page)).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
   await page.reload();
   await expect.poll(async () => (await saved(page)).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
+});
+
+for (const width of [375,1280]) test(`每日秘境云端战报只打开一次且逐层返回 ${width}`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await seed(page,ready());
+  await openMap(page);
+  await button(page,'进入秘境地图').press('Enter');
+  await page.getByRole('button',{name:/冰凤岛/}).click();
+  await button(page,'挑战第1层').click();
+  const report = page.getByRole('dialog',{name:'秘境守关战报'});
+  await expect(report.locator('.xl-night')).toHaveAttribute('src','/assets/secret-realms/ice.webp');
+  await expect(page.locator('.battle-modal[open]')).toHaveCount(1);
+  await report.getByRole('button',{name:'关闭',exact:true}).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading',{name:'七境洞天'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button(page,'进入秘境地图')).toBeVisible();
 });

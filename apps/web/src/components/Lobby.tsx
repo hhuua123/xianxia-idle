@@ -58,7 +58,7 @@ export const LOBBY_ENTRIES: {
 ];
 /**
  * 通用系统栏。大厅自带天时 HUD 与同步点；大厅显示时传 `lobbyActive`，
- * 让隐藏的系统栏让出"云端同步状态""川国纪年"这些可访问名称，避免同一状态被读出两次。
+ * 让隐藏的系统栏让出"云端同步状态""修行纪年"这些可访问名称，避免同一状态被读出两次。
  */
 export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: boolean; lobbyActive?: boolean }) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
@@ -76,11 +76,11 @@ export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: bo
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>
-        <span className="lobby-calendar" aria-label={lobbyActive ? undefined : `川国纪年 ${calendar}`}>
+        <span className="lobby-calendar" aria-label={lobbyActive ? undefined : `修行纪年 ${calendar}`}>
           {calendar}
         </span>
       </div>
-      <h1>川国修仙录</h1>
+      <h1>凡人修行路</h1>
       <div className="lobby-system-actions">
         <CycleHud />
         <AuthModal />
@@ -98,7 +98,6 @@ function LobbyTopbar() {
       [
         ['spiritQi', player.qiV2 ? '主阵灵气' : player.qiEconomyRulesVersion ? '基础灵气' : '灵气储备', lobbyAsset('icons/stat_qi.png'), player.spiritQi],
         ['spiritStone', '灵石', lobbyAsset('icons/stat_spirit_stone.png'), resourceUnits(player.resources.spiritStone)],
-        ['fate', '仙缘', '/assets/ui/stat_fate.png', player.immortalFate],
         ['reputation', '声望', '/assets/ui/stat_reputation.png', player.reputation],
       ] as const
     ).map(([id, name, icon, value]) => ({ id, name, icon, value })),
@@ -116,11 +115,11 @@ function LobbyTopbar() {
             {status.pending ? `待存 ${status.pending}` : ''}
           </span>
         </span>
-        <span aria-label={`川国纪年 ${calendar.text}`}>
+        <span aria-label={`修行纪年 ${calendar.text}`}>
           <span className="lv2-time-prefix">仙途 · </span>第{chineseNumeral(calendar.year)}年 · {calendar.monthName}
         </span>
       </div>
-      <h1 className="lv2-title">川国修仙录</h1>
+      <h1 className="lv2-title">凡人修行路</h1>
       <div className="lv2-resources">
         {resources.length > 0 && (
           <ul className="lv2-resource-list" aria-label="随身资源">
@@ -254,12 +253,15 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         <LobbyTopbar />
 
         <aside className="lv2-ledger" aria-label="修士命笺">
-          <div className="lv2-eyebrow lobby-title">{title ?? '初入仙途'}</div>
+          <div className="lv2-eyebrow">
+            <span className="lobby-title">{title ?? '初入仙途'}</span>
+            <button type="button" className="lv2-title-seal" onClick={() => setTitlesOpen(true)}>称号</button>
+          </div>
           <div className="lv2-identity">
             <h2 className="lobby-character-name" tabIndex={-1} ref={characterTitleRef}>{playerName}</h2>
-            <button type="button" className="lv2-title-seal" onClick={() => setTitlesOpen(true)}>
-              称号
-            </button>
+            <span className="lv2-fate" data-stat="fate" title={`仙缘 ${player.immortalFate} · 可在天机系统的任务商店兑换`}>
+              <img src="/assets/ui/stat_fate.png" alt="" />仙缘 <b>{formatCompactNumber(player.immortalFate)}</b>
+            </span>
           </div>
           <div className="lv2-sectline">
             {sect ? `${sect.name} · ${SECT_RANKS[player.sect.rank ?? 0].name}` : '无门无派 · 散修'}
