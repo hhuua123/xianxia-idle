@@ -50,7 +50,7 @@ export function AlchemyWorkshop({ standalone = false, mentorOnly = false, shopOn
   const generation=sync.generation;
   try {
    const result=await settledLocalAction(act(command));
-   if(result.pending) {setNotice('炉火已起，等待天道回执');await syncClient.syncNow();}
+   if(result.pending) await syncClient.syncNow();
    if(generation!==syncClient.getSnapshot().generation)return;
    const receipt=useGameStore.getState().player.alchemy?.lastReceipt;
    if(receipt?.actionId===command.actionId&&receipt.quote===command.quote) {

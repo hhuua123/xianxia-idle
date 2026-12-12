@@ -428,7 +428,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                   </p>
                   {rawOre >= 1 ? (
                     <SealButton className="w-full" disabled={refining} onClick={refine}>
-                      {refining ? '等待精炼回执' : '一键全部精炼'}
+                      {refining ? '精炼中…' : '一键全部精炼'}
                     </SealButton>
                   ) : (
                     <SealButton className="w-full" onClick={() => jump('vein')}>
@@ -455,7 +455,7 @@ export function CavePage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <div className="cave-dispatch-sync">
             <span role="status">
               {syncStatus.busy
-                ? '灵仆调配同步中'
+                ? '灵仆调配中…'
                 : `灵仆调配待同步 · ${syncStatus.message}。队列已保留。`}
             </span>
             {!syncStatus.busy && syncStatus.authenticated && (

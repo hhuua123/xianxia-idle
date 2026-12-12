@@ -133,7 +133,7 @@ test('在线渡劫播放结束后等待真实回执，只提交一次并显示�
     await page.getByRole('button', { name: '确认渡劫', exact: true }).click();
     const process = page.getByRole('dialog', { name: '渡劫天雷' });
     // 九道天雷每道一秒，播完才进入等待回执。
-    await expect(process).toContainText('静候天道回执。', { timeout: 15000 });
+    await expect(process).toContainText('凝神聚气…', { timeout: 15000 });
     await expect(page.getByRole('dialog', { name: '渡劫受挫' })).not.toBeVisible();
     expect(requests).toBe(1);
   } finally {

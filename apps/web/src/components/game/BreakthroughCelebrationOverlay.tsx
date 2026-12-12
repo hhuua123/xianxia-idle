@@ -271,7 +271,7 @@ export function TribulationSceneContent({ result, beat, verseIndex, phase, befor
           </span>)}
         </div>
         <p className="tribulation-broadcast" role="status"><span key={`${verseIndex}-${phase}`}>
-          {waiting ? (unresolved || '静候天道回执。') : phase === 'gathering' ? '凝神守一，静迎此雷。' : '雷意入身，抱元守心。'}
+          {waiting ? (unresolved || '凝神聚气…') : phase === 'gathering' ? '凝神守一，静迎此雷。' : '雷意入身，抱元守心。'}
         </span></p>
         {canReturn && <GameBackButton onClick={onClose} />}
       </>}

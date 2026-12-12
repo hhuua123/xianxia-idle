@@ -119,7 +119,7 @@ function fixture() {
     },
   };
 }
-it('30分钟正常挂机只有6次同步，每秒视觉推演与排队不产生网络', async () => {
+it('30分钟挂机含登录、6/15/24分钟心跳与末次手动同步共5次，每秒推演不产生网络', async () => {
   const f = fixture();
   await f.client.login('hero', 'password');
   for (let second = 1; second <= 1800; second++) {
@@ -130,7 +130,7 @@ it('30分钟正常挂机只有6次同步，每秒视觉推演与排队不产生�
     await Promise.resolve();
   }
   await f.client.syncNow();
-  expect(f.requests.filter((r) => r.url === '/api/sync/gongfa-v1')).toHaveLength(6);
+  expect(f.requests.filter((r) => r.url === '/api/sync/gongfa-v1')).toHaveLength(5);
 });
 it('低价值操作本地预演+持久队列，手动同步请求只含版本与动作', async () => {
   const f = fixture();

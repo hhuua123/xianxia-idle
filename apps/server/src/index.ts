@@ -1,3 +1,4 @@
+import { fromEnv } from './ops/settings';
 import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
 import { buildApp, DEFAULT_REGISTER_LIMITS } from './app';
@@ -18,6 +19,7 @@ async function main() {
   await db.$connect();
   await redis.ping();
   const app = await buildApp({
+    operations: fromEnv(db, process.env),
     storage: new PrismaStorage(db),
     locks: new RedisSyncLock(redis),
     jwtSecret: secret,

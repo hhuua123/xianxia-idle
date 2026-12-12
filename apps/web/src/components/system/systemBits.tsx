@@ -1,11 +1,12 @@
 /** 系统界面的小部件：提交钩子、徽记、货币条与纹样。 */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { getSystemState, type SystemCommand } from '@xianxia/shared';
-import { settledLocalAction, useGameStore } from '../../stores/gameStore';
+import { confirmProgressionAction } from '../../services/confirmedProgression';
+import { useGameStore } from '../../stores/gameStore';
 import { floatText } from '../game';
 import { POOL_GLYPH, SUBSYSTEM_GLYPH, systemArt } from '../../lib/systemPresentation';
 
-/** 提交系统操作：本地立即结算，联机则等待权威回执；结果统一以浮字与提示呈现。 */
+/** 只呈现该请求已确认的结果，抽奖由翻牌展示。 */
 export function useSystemSubmit() {
   const action = useGameStore((s) => s.systemAction);
   const [busy, setBusy] = useState(false);
@@ -13,11 +14,20 @@ export function useSystemSubmit() {
   const submit = useCallback(async (command: SystemCommand, quiet = false) => {
     setBusy(true);
     try {
-      const result = await settledLocalAction(action(command));
-      // 成功已有浮字，提示条只承载失败原因与联机等待。
-      setNotice(result.pending ? { text: '已呈报天机，等待回应…', ok: true } : result.ok ? null : { text: result.message, ok: false });
-      if (result.ok && !quiet) floatText(result.message, 'gold');
-      return result;
+      setNotice(null);
+      const { feedback, response } = await confirmProgressionAction(() => action(command));
+      const receipt = response?.actionResults.at(-1);
+      if (!feedback.ok) setNotice({ text: feedback.message, ok: false });
+      else if (!quiet && command.type !== 'draw' && receipt && typeof receipt === 'object'
+        && 'message' in receipt && typeof receipt.message === 'string') floatText(receipt.message, 'gold');
+      // A later snapshot may contain a draw made on another device.
+      const draw = response?.state.system?.lastDraw;
+      if (command.type === 'draw' && feedback.ok && response && draw &&
+          response.qiActionCommit?.version === response.version && draw.poolId === command.pool &&
+          draw.results.length === command.count && receipt && typeof receipt === 'object' &&
+          'command' in receipt && receipt.command === 'draw' && 'draw' in receipt && Array.isArray(receipt.draw))
+        return { ...feedback, draw };
+      return { ...feedback, draw: null };
     } finally {
       setBusy(false);
     }
@@ -66,7 +76,7 @@ export function CoinIcon({ kind }: { kind: string }) {
 export function systemArtVars(): Record<string, string> {
   const vars: Record<string, string> = {};
   const map: Record<string, string> = {
-    backdrop: '--sys-art-backdrop', panelFrame: '--sys-art-frame', cornerOrnament: '--sys-cloud',
+    cornerOrnament: '--sys-cloud',
     cardBack: '--sys-art-cardback', fragment: '--sys-art-fragment',
   };
   for (const [key, cssVar] of Object.entries(map)) {

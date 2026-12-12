@@ -39,6 +39,11 @@ export interface Audit {
 export type ActionReceipt = Pick<Audit, 'action' | 'result' | 'qiRequestId'>;
 export type CultivationBackup = Pick<SaveRecord, 'state' | 'version' | 'lastSyncAt' | 'pendingMs'>;
 export type GongfaBackup = CultivationBackup & { sourceSnapshotHash: string };
+export interface MailClaim {
+  deliveryId: string;
+  campaignId: string;
+  gifts: import('@xianxia/shared').Gift[];
+}
 export interface Storage {
   /** Returns the already activated cutover or durably records the first eligible proposal. */
   cultivationEffectiveAt(proposedAt?: number, id?: 3 | 4 | 5 | 6): Promise<number | null>;
@@ -71,6 +76,7 @@ export interface Storage {
     gongfaBackup?: GongfaBackup,
     qiBackup?: CultivationBackup,
     qiV2Backup?: CultivationBackup,
+    mail?: MailClaim,
   ): Promise<boolean>;
   flag(userId: string, reason: string, detail: unknown): Promise<void>;
 }

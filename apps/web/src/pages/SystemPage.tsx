@@ -30,7 +30,6 @@ function Guidance({ onCheckin, busy }: { onCheckin: () => void; busy: boolean })
   const attention = getSystemAttention(player);
   const activity = getSystemActivity(player);
   const todo = [
-    attention.checkin && '今日尚未签到',
     attention.free && '免费十连可用',
     attention.claims > 0 && `${attention.claims} 个子系统可领取`,
     attention.synth > 0 && `${attention.synth} 个子系统可合成`,
@@ -40,11 +39,10 @@ function Guidance({ onCheckin, busy }: { onCheckin: () => void; busy: boolean })
     <section className="sys-guide" aria-label="系统指引">
       <div className="sys-guide-avatar" aria-hidden="true"><SpriteFigure talking /></div>
       <div className="sys-guide-bubble">
-        <p className="sys-guide-motto">「{guide.motto}」</p>
-        <p className="sys-guide-realm">宿主当前境界：<b>{guide.realmName}</b> · 今日活跃 <b>{activity}</b>/{SYSTEM_CONFIG.activity.max}</p>
-        <ol className="sys-guide-steps">
+        <p className="sys-guide-realm"><b>{guide.realmName}</b> · 今日活跃 <b>{activity}</b>/{SYSTEM_CONFIG.activity.max}</p>
+        <details className="sys-hints"><summary>修行建议</summary><ol className="sys-guide-steps">
           {guide.steps.map((s, i) => <li key={i}>{s}</li>)}
-        </ol>
+        </ol></details>
         {(guide.alerts.length > 0 || todo.length > 0) && (
           <p className="sys-guide-todo">
             {[...guide.alerts, ...todo].map((t) => <span key={t}>{t}</span>)}
@@ -126,7 +124,6 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <div className="sys-title">
           <span className="sys-title-seal" aria-hidden="true">天</span>
           <h2>天机系统</h2>
-          <span className="sys-title-sub">随身灵枢 · 宿主专属</span>
         </div>
         <Wallet onOpenChest={setChest} />
       </header>
@@ -151,7 +148,7 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               {SYSTEM_CONFIG.categories.map((c) => (
                 <button key={c.id} type="button" aria-pressed={category === c.id}
                   className={`sys-cat${category === c.id ? ' is-active' : ''}`} onClick={() => setCategory(c.id)}>
-                  <b>{c.name}</b><small>{c.motto}</small>
+                  <b>{c.name}</b>
                 </button>
               ))}
             </nav>

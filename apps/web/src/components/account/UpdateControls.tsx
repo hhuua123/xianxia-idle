@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { applyUpdate, checkUpdate, useHotUpdate } from '../../services/hotUpdate';
 import { syncClient } from '../../services/syncClient';
 import { SealButton } from '../game';
@@ -8,6 +8,10 @@ export function UpdateControls({ login = false, disabled = false }: { login?: bo
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const { ready, phase, notice, error } = release;
   const locked = disabled || sync.busy || phase !== 'idle';
+  if (import.meta.env.DEV && location.origin==='http://localhost:5191' && !login &&
+      !release.enabled && syncClient.managedUpdates && !syncClient.getApiBaseUrl()) {
+    return <SandboxUpdateProbe />;
+  }
   if (!release.enabled && !error) return login
     ? <p className="gate-footnote">进度只保存在云端 · v{release.current}</p> : null;
   return (
@@ -29,4 +33,27 @@ export function UpdateControls({ login = false, disabled = false }: { login?: bo
       </div>}
     </section>
   );
+}
+
+// Only the isolated Web preview probes audience selection. The native shell alone installs signed content.
+function SandboxUpdateProbe() {
+  const [text,show]=useState('检查当前角色是否入选，仅查看清单');
+  const [busy,setBusy]=useState(false);
+  async function probe(){
+    setBusy(true);
+    try {
+      const {ticket}=await syncClient.rolloutTicket();
+      if(!ticket) return show('当前角色暂未入选推送');
+      const result=await fetch('/api/updates/dev.json',{cache:'no-store',headers:{'X-Rollout-Ticket':ticket}});
+      if(result.status===204) return show('当前无可用推送');
+      if(!result.ok) throw Error();
+      const manifest=JSON.parse((await result.json()).payload);
+      show('已收到 v'+manifest.version+' 清单 · '+manifest.files.length+' 个文件，浏览器不安装');
+    } catch { show('检查失败，请稍后重试') }
+    finally { setBusy(false) }
+  }
+  return <section className="game-update" aria-label="游戏更新">
+    <div className="game-update-copy"><span>本地沙盒 · 版本推送</span><div role="status">{text}</div></div>
+    <div className="game-update-actions"><SealButton variant="ink" disabled={busy} onClick={()=>void probe()}>检查推送</SealButton></div>
+  </section>;
 }

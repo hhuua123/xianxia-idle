@@ -14,3 +14,6 @@ docs
 
 .hot-update
 *.ed25519.pem
+
+.ops-local
+.ops-packages/

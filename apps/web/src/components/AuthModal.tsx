@@ -120,11 +120,6 @@ export function AuthModal() {
           if (r.text) floatText(r.text, 'jade');
           else if (r.fateRemark) floatText(r.fateRemark, 'gold');
           else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
-          else if (r.success === true && !r.kind?.startsWith('realm-'))
-            floatText(
-              '结算成功 · 云籍已存',
-              'gold',
-            );
           else if (r.success === false) floatText('本次未成，请调整后再试', 'cinnabar');
         }
         if (battles.length) setReports(battles);
@@ -225,7 +220,7 @@ export function AuthModal() {
       </ScrollModal>
       <BattleReportModal
         report={reports[0]?.report ?? null}
-        title={reports[0]?.title ?? '天道回执 · 战报'}
+        title={reports[0]?.title ?? '战报'}
         reward={reports[0]?.reward}
         settlementNote="结果已由服务端结算，回放不重复发奖。"
         onClose={() => setReports((r) => r.slice(1))}

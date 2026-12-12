@@ -1,3 +1,4 @@
+import { GameInbox } from './GameInbox';
 import { useActionNotice } from './game/ActionNotice';
 import { InfoPopover } from './game/InfoPopover';
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
@@ -138,6 +139,7 @@ function LobbyTopbar() {
         <div className="lv2-weather">
           <CycleHud />
         </div>
+        <GameInbox />
         <SettingsButton />
       </div>
     </header>

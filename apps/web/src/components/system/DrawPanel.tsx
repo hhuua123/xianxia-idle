@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   SYSTEM_CONFIG, getSubsystem, getSystemDrawPlan, getSystemItem, getSystemPoolOdds, getSystemPoolStatus,
-  type SystemCommand, type SystemPoolId,
+  type SystemState, type SystemPoolId,
 } from '@xianxia/shared';
-import { PoolSeal, useSystem } from './systemBits';
+import { PoolSeal, useSystem, type useSystemSubmit } from './systemBits';
 import { drawResultLabel, systemArt, tierName } from '../../lib/systemPresentation';
 
-type Submit = (command: SystemCommand) => Promise<unknown>;
+type Submit = ReturnType<typeof useSystemSubmit>['submit'];
+type Draw = NonNullable<SystemState['lastDraw']>;
 const CURRENCY_NAME = Object.fromEntries(SYSTEM_CONFIG.currencies.map((c) => [c.id, c.name]));
 
 const ITEM_ART: Record<string, string> = { claimCard: 'claimCard', bloodChest: 'bloodChest', artifactChest: 'artifactChest' };
@@ -18,23 +19,17 @@ function RevealIcon({ result }: { result: NonNullable<ReturnType<typeof useSyste
   return art ? <img className="sys-reveal-art" src={art} alt="" aria-hidden="true" /> : <span className="sys-reveal-gem" aria-hidden="true" />;
 }
 
-function Reveal({ onClose }: { onClose: () => void }) {
-  const { sys } = useSystem();
-  const draw = sys.lastDraw;
+function Reveal({ draw, onClose }: { draw: Draw; onClose: () => void }) {
   const [shown, setShown] = useState(0);
-  // 挂机结算会不断生成新的存档对象，只能以抽奖序号作为翻牌触发键，否则每次刷新都会重翻。
-  const serial = draw?.serial;
-  const total = draw?.results.length ?? 0;
+  const total = draw.results.length;
   useEffect(() => {
-    if (serial === undefined) return;
     setShown(0);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { setShown(total); return; }
     let i = 0;
     const t = window.setInterval(() => { i++; setShown(i); if (i >= total) window.clearInterval(t); }, 140);
     return () => window.clearInterval(t);
-  }, [serial, total]);
-  if (!draw) return null;
+  }, [total]);
   const pool = SYSTEM_CONFIG.pools.find((p) => p.id === draw.poolId);
   return (
     <div className="sys-reveal" role="dialog" aria-modal="true" aria-label="抽奖结果">
@@ -69,22 +64,14 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
   const pools = SYSTEM_CONFIG.pools.map((p) => ({ pool: p, status: getSystemPoolStatus(player, p) })).filter((x) => x.status !== 'hidden');
   const openPools = pools.filter((x) => x.status === 'open');
   const [selected, setSelected] = useState<SystemPoolId>(openPools.at(-1)?.pool.id ?? 'bronze');
-  const [reveal, setReveal] = useState(false);
-  const waiting = useRef<number | null>(null);
-  useEffect(() => {
-    if (waiting.current !== null && sys.lastDraw && sys.lastDraw.serial !== waiting.current) {
-      waiting.current = null;
-      setReveal(true);
-    }
-  }, [sys.lastDraw?.serial]);
+  const [reveal, setReveal] = useState<Draw | null>(null);
   const pool = SYSTEM_CONFIG.pools.find((p) => p.id === selected)!;
   const status = getSystemPoolStatus(player, pool);
   const odds = getSystemPoolOdds(player, pool.id);
   const single = getSystemDrawPlan(player, pool.id, 1), ten = getSystemDrawPlan(player, pool.id, 10);
   const draw = async (count: 1 | 10) => {
-    waiting.current = sys.lastDraw?.serial ?? -1;
-    const result = await submit({ type: 'draw', pool: pool.id, count }) as { ok: boolean; pending?: boolean } | undefined;
-    if (result && !result.ok && !result.pending) waiting.current = null;
+    const result = await submit({ type: 'draw', pool: pool.id, count });
+    if (result.draw) setReveal(result.draw);
   };
   return (
     <section className="sys-draw" aria-label="系统抽奖">
@@ -98,7 +85,7 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
             <small>{s === 'open' ? `${p.cost} ${CURRENCY_NAME[p.currency]?.slice(0, 2)}/抽` : '大晋开放'}</small>
           </button>
         ))}
-        <p className="sys-pool-hint">当前档位全部子系统开启并升满后，显现下一档天机。</p>
+        <p className="sys-pool-hint">本档全部升满后解锁下一档。</p>
       </div>
       <div className="sys-draw-stage" data-pool={pool.id}>
         <div className="sys-draw-altar" aria-hidden="true">
@@ -121,8 +108,8 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
                 十连<small>{ten.free ? '今日免费' : `${ten.cost} 点`}</small>
               </button>
             </div>
-            <div className="sys-odds">
-              <h4>可出天机</h4>
+            <details className="sys-odds">
+              <summary>奖励与概率</summary>
               <ul>
                 {odds.map(({ entry, chance }, i) => (
                   <li key={i} data-tier={entry.type === 'fragment' ? entry.tier : entry.type}>
@@ -135,13 +122,13 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
                 ))}
               </ul>
               <p className="sys-muted">已开启子系统或已集满五枚的碎片不再出现。</p>
-            </div>
+            </details>
           </>
         ) : (
           <p className="sys-draw-meta">此档天机将在大晋篇开放。</p>
         )}
       </div>
-      {reveal && <Reveal onClose={() => setReveal(false)} />}
+      {reveal && <Reveal draw={reveal} onClose={() => setReveal(null)} />}
     </section>
   );
 }

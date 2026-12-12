@@ -53,6 +53,7 @@ function harness() {
           version,
           state: { ...server, version },
           skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: 1800000000000 + mono,
+          inboxAttention: true,
           pendingMs: 0,
           actionResults: [],
         } satisfies SyncResponse,
@@ -288,4 +289,34 @@ it('存储写入失败也不解除内存中的重新登录要求，人工成功�
   await f.client.login('hero', 'password');
   expect(f.client.getSnapshot().needsReauth).toBe(false);
   expect(f.committedActions).toBe(1);
+});
+
+it('短时间切回前台不重拉，空闲延至九分钟，有普通操作恢复六分钟', async () => {
+  const f = harness();
+  await f.client.login('hero', 'password');
+  for (let i = 0; i < 12; i++) await f.client.autoSync('foreground');
+  expect(f.requests).toHaveLength(1);
+  await poll(f, SYNC_INTERVAL_MS);
+  expect(f.requests).toHaveLength(2);
+  await poll(f, SYNC_INTERVAL_MS * 2);
+  expect(f.requests).toHaveLength(2);
+  await poll(f, 15 * 60_000);
+  expect(f.requests).toHaveLength(3);
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  await poll(f, 21 * 60_000);
+  expect(f.committedActions).toBe(1);
+  await f.client.syncNow();
+  expect(f.requests).toHaveLength(5);
+});
+
+it('读信以后较早发出的同步不能重新点亮角标', async () => {
+  const f = harness();
+  await f.client.login('hero', 'password');
+  expect(f.client.getSnapshot().inboxAttention).toBe(true);
+  const pending = f.client.syncNow();
+  f.client.setInboxAttention(false);
+  await pending;
+  expect(f.client.getSnapshot().inboxAttention).toBe(false);
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().inboxAttention).toBe(true);
 });

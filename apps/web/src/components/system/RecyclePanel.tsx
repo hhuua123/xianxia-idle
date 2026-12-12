@@ -47,12 +47,11 @@ function Converter({ source, submit, busy }: { source: 'cultivation' | 'spiritSt
 export function RecyclePanel({ submit, busy }: { submit: Submit; busy: boolean }) {
   return (
     <section className="sys-recycle" aria-label="系统回收">
-      <p className="sys-section-lead">金色系统点用于青铜、赤铁、白银三档抽奖，一直用到化神。汇率随境界变化：境界越高，修为与灵石越充裕，兑换所需也越多。</p>
+      <p className="sys-section-lead">回收所得可用于抽奖，不会跌落境界。</p>
       <div className="sys-recycle-grid">
         <Converter source="cultivation" submit={submit} busy={busy} />
         <Converter source="spiritStone" submit={submit} busy={busy} />
       </div>
-      <p className="sys-muted">回收只消耗当前修为余额，不会跌落境界层数；青色、红色系统点将在后续世界开放回收途径。</p>
     </section>
   );
 }

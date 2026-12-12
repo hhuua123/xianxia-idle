@@ -109,23 +109,39 @@ impl Feed {
         }))
     }
 
-    fn check(&mut self, assets: &GameAssets, manual: bool) -> Result<usize> {
+    fn check(&mut self, assets: &GameAssets, manual: bool, ticket: Option<&str>) -> Result<usize> {
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(45)))
             .max_redirects(0)
             .build()
             .into();
         let get = |name: &str, size| {
-            let mut response = agent
-                .get(format!("{}/{name}", self.base))
+            let mut request = agent.get(format!("{}/{name}", self.base));
+            if let Some(value) = ticket.filter(|_| name.ends_with(".json")) {
+                if value.len() > 160
+                    || !value
+                        .bytes()
+                        .all(|b| b.is_ascii_hexdigit() || b == b'-' || b == b'.')
+                {
+                    return Err("无效的更新凭证".into());
+                }
+                request = request.header("X-Rollout-Ticket", value);
+            }
+            let mut response = request
                 .call()
                 .map_err(|_| "暂时无法连接更新服务，请稍后重试")?;
+            if response.status() == 204 && name.ends_with(".json") {
+                return Ok(Vec::new());
+            }
             if response.status() != 200 {
                 return Err("更新服务返回异常".into());
             }
             read_limited(response.body_mut().as_reader(), size)
         };
         let raw = get(&format!("{}.json", self.channel), MAX_MANIFEST)?;
+        if raw.is_empty() {
+            return Ok(0);
+        }
         self.cache.stage(&raw, assets, manual, |digest, size| {
             get(&format!("objects/{digest}"), size)
         })
@@ -233,7 +249,11 @@ pub async fn hot_update_boot(app: tauri::AppHandle) -> Result<Status> {
 }
 
 #[tauri::command]
-pub async fn hot_update_check(app: tauri::AppHandle, manual: bool) -> Result<Status> {
+pub async fn hot_update_check(
+    app: tauri::AppHandle,
+    manual: bool,
+    ticket: Option<String>,
+) -> Result<Status> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<Updates>();
         let mut guard = state.feed.try_lock().map_err(|_| "更新正在进行")?;
@@ -245,7 +265,7 @@ pub async fn hot_update_check(app: tauri::AppHandle, manual: bool) -> Result<Sta
         if feed.cache.trial().is_some() {
             return Err("正在验证新版本".into());
         }
-        let downloaded = feed.check(&state.assets, manual)?;
+        let downloaded = feed.check(&state.assets, manual, ticket.as_deref())?;
         Ok(Status {
             shell: shell(),
             current: state.assets.current(),

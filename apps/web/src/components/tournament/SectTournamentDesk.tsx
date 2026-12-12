@@ -197,7 +197,6 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
       ) : (
         scopePanel(tab)
       )}
-      {watching && !stageRecord && <p role="status" className="sect-notice">已提交，等待天道回执……</p>}
       {stageRecord && (
         <TournamentStage
           key={`${stageRecord.scope}:${stageRecord.dayKey}:${stageRecord.seed[0]}`}

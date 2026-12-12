@@ -42,7 +42,9 @@ export async function checkUpdate(manual = true) {
   lastCheck = performance.now();
   publish({ phase: 'checking', notice: '', error: '' });
   try {
-    const release = await invoke<Release>('hot_update_check', { manual });
+    const ticket = syncClient.managedUpdates && syncClient.isOnline()
+      ? (await syncClient.rolloutTicket().catch(() => ({ticket:null}))).ticket : null;
+    const release = await invoke<Release>('hot_update_check', { manual, ...(ticket && {ticket}) });
     publish({ ...release, phase: 'idle', notice: manual && !release.ready ? '已是最新版本' : '' });
   } catch (e) { failure(e); }
 }
@@ -73,7 +75,18 @@ export function startHotUpdates() {
       void checkUpdate(false);
   };
   const interval = setInterval(foreground, 30 * 60_000);
+  let checkedFor: number | null = null;
+  const afterLogin = () => {
+    const {playerNo, authenticated} = syncClient.getSnapshot();
+    if (!playerNo) checkedFor = null;
+    if (syncClient.managedUpdates && authenticated && playerNo && checkedFor !== playerNo && view.enabled && view.phase === 'idle') {
+      checkedFor = playerNo;
+      void checkUpdate(false);
+    }
+  };
+  const unsubscribeView = subscribe(afterLogin);
   const unsubscribe = syncClient.subscribe(() => {
+    afterLogin();
     if (syncClient.getSnapshot().needsUpdate && !view.ready && performance.now() - lastCheck > 30_000)
       void checkUpdate(false);
   });
@@ -83,6 +96,7 @@ export function startHotUpdates() {
     clearTimeout(boot);
     clearInterval(interval);
     document.removeEventListener('visibilitychange', foreground);
+    unsubscribeView();
     unsubscribe();
   };
 }

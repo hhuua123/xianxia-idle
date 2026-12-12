@@ -184,7 +184,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             <p>
               <b>{COMMAND_LABEL[state.command] ?? '灵兽事务'}提交中</b>
               {state.actionId !== null && <span className="pet-muted"> · 动作 #{state.actionId}</span>}
-              ：{state.inFlight ? '正在等待服务器结算回执，确认前不会改变灵兽与资源。' : <>原请求已保留在同步队列，尚未取得结果{syncMessage && `（${syncMessage}）`}。</>}
+              ：{state.inFlight ? '处理中…' : <>原请求已保留在同步队列，尚未取得结果{syncMessage && `（${syncMessage}）`}。</>}
             </p>
             {!state.inFlight && (
               <button type="button" className="pet-btn pet-btn--small" disabled={checking} onClick={() => void check()}>

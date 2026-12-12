@@ -202,6 +202,8 @@ export const syncRequestSchema = z.strictObject({
   qiRequestId: qiRequestIdSchema.optional(),
 });
 export interface SyncResponse {
+  /** 邮箱角标仅供显示，领取仍需服务端独立校验。 */
+  inboxAttention?: boolean;
   tribulationRulesVersion?: 1;
   qiEconomyCapability?: 1;
   qiQuoteRefresh?: true;
@@ -224,6 +226,8 @@ export interface SyncResponse {
   message?: string;
 }
 export const SYNC_INTERVAL_MS = 360000;
+export const IDLE_SYNC_INTERVAL_MS = 540000;
+export const FOREGROUND_SYNC_COOLDOWN_MS = 120000;
 /** 只检查心跳是否到期，不是网络请求间隔。 */
 export const SYNC_HEARTBEAT_POLL_MS = 10000;
 /** 自动故障重试：6/12/24分钟，之后最多每30分钟一次。 */

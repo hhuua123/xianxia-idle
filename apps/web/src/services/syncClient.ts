@@ -24,7 +24,7 @@ import {
   migrateMapProgress,
   migrateSectDuty,
   migrateCommerceState,
-  SYNC_INTERVAL_MS,
+  SYNC_INTERVAL_MS, IDLE_SYNC_INTERVAL_MS, FOREGROUND_SYNC_COOLDOWN_MS,
   SYNC_RETRY_MAX_MS,
   type ClientAction,
   type PlayerProfile,
@@ -32,7 +32,7 @@ import {
   type EquipmentSaleReceipt,
   type ArtifactFeedReceipt,
   type PlayerState,
-  type SyncResponse,
+  type SyncResponse, type InboxLetter,
 } from '@xianxia/shared';
 export interface Session {
   /** Bind durable credentials and queued actions to their original backend. */
@@ -84,6 +84,7 @@ const validProfile = (value: unknown): value is PlayerProfile => {
     isPlayerGender(p.gender) && typeof p.avatarId === 'string';
 };
 export interface SyncView {
+  inboxAttention?: boolean;
   online: boolean;
   busy: boolean;
   username: string;
@@ -175,6 +176,56 @@ export class SyncClient {
   private authenticating = false;
   private confirmedAttributeRules = false;
   private changingBuild = false;
+  mailEnabled = false;
+  managedUpdates = false;
+  private async authorized<T>(path: string, body?: object): Promise<T> {
+    const session = this.session;
+    if (!session || session.needsReauth) throw new Error('请重新登录');
+    const response = await this.fetcher(this.apiBaseUrl + path, {
+      method: body ? 'POST' : 'GET', cache: 'no-store', signal: AbortSignal.timeout(15000),
+      headers: { ...this.rulesHeaders(), Authorization: 'Bearer ' + session.token,
+        ...(body ? {'Content-Type': 'application/json'} : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const result = await response.json();
+    if (session !== this.session) throw new Error('账号已变化');
+    if (!response.ok) throw new Error(result.message || '暂时无法连接服务器');
+    return result;
+  }
+  getInbox = () => this.authorized<InboxLetter[]>('/api/inbox');
+  private inboxRevision = 0;
+  setInboxAttention = (inboxAttention: boolean) => {
+    this.inboxRevision++;
+    this.notify({ inboxAttention });
+  };
+  readLetter = (id: string) => this.authorized<{readAt: string}>('/api/inbox/' + encodeURIComponent(id) + '/read', {});
+  rolloutTicket = () => this.authorized<{ticket: string | null}>('/api/updates/ticket');
+  async claimLetter(id: string) {
+    const s = this.session;
+    if (!s || !s.profile || this.changingBuild || this.authenticating || this.flight || s.needsUpdate)
+      throw new Error('请等待云端同步后重试');
+    this.authenticating = true;
+    this.notify({ busy: true });
+    try {
+      if (s.pendingActions.length) await this.syncSession();
+      if (this.session !== s || s.pendingActions.length || s.needsUpdate || this.reconcileSharedQueue(s) !== 'same')
+        throw new Error('请同步最新存档后再领取');
+      try {
+        await this.authorized('/api/inbox/' + encodeURIComponent(id) + '/claim', {
+          baseVersion:s.version, actions:[], clientSkillSystemVersion:SKILL_SYSTEM_VERSION,
+          clientPetRulesVersion:3, clientTribulationRulesVersion:1, clientAttributeRulesVersion:ATTRIBUTE_RULES_VERSION,
+          clientQiV2:this.qiV2Capability ? 2 : undefined, clientQiEconomyRulesVersion:QI_ECONOMY_RULES_VERSION,
+          clientNumericVersion:CULTIVATION_NUMERIC_VERSION, clientCultivationRulesVersion:CULTIVATION_RULES_VERSION,
+        });
+      } finally {
+        // Fetch the authoritative snapshot even if the receipt was lost in transit.
+        if (this.session === s) await this.syncSession();
+      }
+    } finally {
+      this.authenticating = false;
+      this.notify({ busy: false });
+    }
+  }
   private backendSupportsRules = false;
   private rulesHeaders(): Record<string, string> {
     return this.backendSupportsRules ? { 'X-Game-Rules': GAME_RULES_VERSION } : {};
@@ -226,6 +277,7 @@ export class SyncClient {
   private generation = 0;
   private spiritIntent: { action: ClientAction; expectation: SpiritExpectation } | null = null;
   private lastSuccessfulSyncAt = 0;
+  private lastSyncWall = 0;
   private nextAutoSyncAt = 0;
   private retryFailures = 0;
   private serverEpoch = 0;
@@ -328,6 +380,7 @@ export class SyncClient {
     const petPending = session?.pendingActions.find(action => action.kind === 'pet') ?? null;
     this.view = {
       ...this.view,
+      inboxAttention: this.view.generation === this.generation ? this.view.inboxAttention : false,
       online: !!this.session,
       username: this.session?.user.username ?? '',
       profile: this.session?.profile ?? null,
@@ -503,6 +556,8 @@ export class SyncClient {
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     if (!response.ok) throw new Error('暂时无法核对云端属性规则，请稍后再试');
     const rules = await response.json().catch(() => null);
+    this.mailEnabled = rules?.inbox === 1;
+    this.managedUpdates = rules?.managedUpdates === true;
     this.backendSupportsRules = rules?.gameRulesVersion !== undefined;
     if (!matchesGameRules(rules?.gameRulesVersion))
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
@@ -917,7 +972,7 @@ export class SyncClient {
     return {
       ok: true,
       pending: true,
-      message: immediate ? '已提交，等待天道回执' : '已记录，将随下次同步保存',
+      message: immediate ? '处理中…' : '已记录',
     };
   }
   syncNow = (): Promise<void> => {
@@ -966,6 +1021,7 @@ export class SyncClient {
         const isolatedLegacy = this.isolateLegacyQueue(session);
         if (isolatedLegacy) this.notify({ message: '已保留旧操作记录，正在读取权威存档' });
         const refreshingQuote = session.qiQuoteRefreshNeeded === true;
+        const inboxRevision = this.inboxRevision;
         const sent = [...session.pendingActions];
         const sentStamp = queueStamp(session);
         const sentOrdinary = sent.length > 0 && ordinaryQueue(session);
@@ -1350,8 +1406,10 @@ export class SyncClient {
         this.serverEpoch = data.serverNow;
         this.receivedMono = this.monotonic();
         this.lastSuccessfulSyncAt = this.receivedMono;
+        this.lastSyncWall = this.clock();
         this.retryFailures = 0;
-        this.nextAutoSyncAt = this.lastSuccessfulSyncAt + SYNC_INTERVAL_MS;
+        const idle = r.ok && !sent.length && !retained.length && this.view.authenticated;
+        this.nextAutoSyncAt = this.lastSuccessfulSyncAt + (idle ? IDLE_SYNC_INTERVAL_MS : SYNC_INTERVAL_MS);
         if (!awaitingGongfa) this.ports?.apply(decoded, data);
         let persisted = true;
         try {
@@ -1361,6 +1419,7 @@ export class SyncClient {
           persisted = false;
         }
         this.notify({
+          ...(inboxRevision === this.inboxRevision && typeof data.inboxAttention === 'boolean' ? { inboxAttention: data.inboxAttention } : {}),
           ...(petOutcome ? {petOutcome} : {}),
           ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
           ...(artifactFeedOutcome ? { artifactFeedOutcome } : {}),
@@ -1422,14 +1481,21 @@ export class SyncClient {
       Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : Date.parse(raw) - this.now();
     return Number.isFinite(delay) ? Math.max(0, Math.min(SYNC_RETRY_MAX_MS, delay)) : 0;
   }
-  /** 心跳遵守期限；正常前台恢复可即时拉取，故障期间仍须遵守退避。 */
+  /** 切屏去重只影响空闲拉取。恢复会话、手动同步和高价值操作仍独立触发。 */
   autoSync(trigger: 'heartbeat' | 'foreground' | 'restore' = 'heartbeat'): Promise<void> {
     if (this.changingBuild || this.authenticating || !this.session || !this.session.profile || (this.session.needsReauth || this.session.needsUpdate))
       return Promise.resolve();
-    if (
-      this.monotonic() < this.nextAutoSyncAt &&
-      (trigger === 'heartbeat' || this.retryFailures > 0)
-    )
+    const now = this.monotonic();
+    const queued = this.session.pendingActions.length > 0;
+    const deadline = queued && !this.retryFailures
+      ? Math.min(this.nextAutoSyncAt, this.lastSuccessfulSyncAt + SYNC_INTERVAL_MS)
+      : this.nextAutoSyncAt;
+    // Some devices suspend performance.now() during sleep. Wall time can only request a refresh.
+    const recent = now - this.lastSuccessfulSyncAt < FOREGROUND_SYNC_COOLDOWN_MS;
+    if (trigger === 'foreground' && !queued && this.view.authenticated && recent &&
+        Math.abs(this.clock() - this.lastSyncWall) < FOREGROUND_SYNC_COOLDOWN_MS)
+      return Promise.resolve();
+    if (now < deadline && (trigger === 'heartbeat' || this.retryFailures > 0))
       return Promise.resolve();
     return this.syncNow();
   }

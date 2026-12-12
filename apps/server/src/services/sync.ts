@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import * as g from '@xianxia/shared';
 import type { CultivationPolicy } from './cultivationPolicy';
-import type { Storage, SyncLock, SaveRecord, Audit, CultivationBackup } from './storage';
+import type { MailClaim, Storage, SyncLock, SaveRecord, Audit, CultivationBackup } from './storage';
 export function initialSave(now: number, economicAt?: number, rulesAt?: number, qiAt?: number, qiV2At?: number): Omit<SaveRecord, 'userId'> {
   let state = g.createInitialPlayerState();
   // Activate V3 only after a capable client has restored the authoritative save.
@@ -126,7 +126,7 @@ export class SyncService {
       return initialSave(now,economicAt ?? now,rulesAt ?? now,qiAt ?? undefined,qiV2At ?? now);
     return initialSave(now,economicAt ?? undefined,rulesAt ?? undefined,qiAt ?? undefined);
   }
-  async sync(userId: string, body: unknown): Promise<{ status: number; body: g.SyncResponse }> {
+  async sync(userId: string, body: unknown, mail?: MailClaim): Promise<{ status: number; body: g.SyncResponse }> {
     const skillVersion = body && typeof body === 'object' && 'clientSkillSystemVersion' in body
       ? body.clientSkillSystemVersion : undefined;
     if (skillVersion !== g.SKILL_SYSTEM_VERSION) {
@@ -369,6 +369,13 @@ export class SyncService {
         state = petRules===3 ? g.migratePetsV3(result.nextState) : result.nextState;
         logs.push({ action, nonce, result: result.detail ?? null, ...(tracked && qiRequestId && {qiRequestId}) });
       }
+      // Mail is a server-resolved receipt. Settle elapsed time with the old balance first.
+      if (mail) {
+        const granted = g.grantMail(state, mail.gifts);
+        if (!granted) return {status:409,body:publicSave(before,before.lastSyncAt,
+          '无法容纳全部附件，请核对纳戒和仓库容量',economicVersion,economicRulesVersion)};
+        state = granted;
+      }
       state.version = before.version + 1;
       state.lastSyncAt = Math.floor(now / 1000);
       const next = {
@@ -387,7 +394,7 @@ export class SyncService {
             ? 'daily'
             : null;
       if (!(await this.db.commit(before.version, next, logs, snapshot, transitioning ? backup : undefined,
-        transitioningRules ? backup : undefined, sourceSnapshotHash ? { ...backup, sourceSnapshotHash } : undefined, transitioningQi ? backup : undefined, transitioningQiV2 ? backup : undefined))) {
+        transitioningRules ? backup : undefined, sourceSnapshotHash ? { ...backup, sourceSnapshotHash } : undefined, transitioningQi ? backup : undefined, transitioningQiV2 ? backup : undefined, mail))) {
         // Keep a potentially committed request retryable until its audit record can be checked.
         const latest = await this.db.getSave(userId);
         return {

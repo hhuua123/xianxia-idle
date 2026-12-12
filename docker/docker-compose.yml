@@ -5,12 +5,14 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.web
       args:
+        VITE_IMAGE_ORIGIN: ${VITE_IMAGE_ORIGIN:-}
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
         VITE_QI_ECONOMY_V2_EFFECTIVE_AT: ${VITE_QI_ECONOMY_V2_EFFECTIVE_AT:-}
     volumes:
       - ${GAME_UPDATE_DIR:-../.hot-update/public}:/srv/game-updates:ro
     ports:
       - "${WEB_PORT:-80}:80"
+      - "127.0.0.1:18081:8081"
       # - "443:443" # Mount certificates read-only and enable TLS in nginx.conf.
     depends_on:
       server:
@@ -45,6 +47,17 @@ services:
       TRUST_PROXY: "1"
       CORS_ORIGINS: ${CORS_ORIGINS:-tauri://localhost,http://localhost:5190,http://127.0.0.1:5190}
       RUN_MIGRATIONS: "true"
+      OPS_ORIGIN: ${OPS_ORIGIN:-}
+      OPS_SSH_TUNNEL: ${OPS_SSH_TUNNEL:-0}
+      OPS_ADMIN_KEY: ${OPS_ADMIN_KEY:-}
+      OPS_OPERATOR_KEY: ${OPS_OPERATOR_KEY:-}
+      OPS_VIEWER_KEY: ${OPS_VIEWER_KEY:-}
+      OPS_RELEASE_DIR: ${OPS_RELEASE_DIR:-}
+      OPS_PUBLIC_VERSION: ${OPS_PUBLIC_VERSION:-}
+      XX_UPDATE_PUBLIC_KEY: ${XX_UPDATE_PUBLIC_KEY:-}
+      XX_UPDATE_CHANNEL: ${XX_UPDATE_CHANNEL:-dev}
+    volumes:
+      - ${OPS_PACKAGE_DIR:-../.ops-packages}:/srv/private-releases:ro
     depends_on:
       postgres:
         condition: service_healthy

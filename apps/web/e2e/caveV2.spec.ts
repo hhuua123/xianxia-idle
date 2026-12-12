@@ -200,7 +200,7 @@ for (const retry of [false, true]) {
     await modal.getByRole('button', { name: '全速采药' }).click();
     await modal.getByRole('button', { name: '应用调配方案' }).click();
     await expect(dispatch).toBeDisabled();
-    await expect(page.getByText('灵仆调配同步中')).toBeVisible();
+    await expect(page.getByText('灵仆调配中…')).toBeVisible();
     const pending = await session();
     expect(pending.version).toBe(before.version);
     // 只提交与当前编制不同的设施（现行初始编制下为灵田、药园两组）。

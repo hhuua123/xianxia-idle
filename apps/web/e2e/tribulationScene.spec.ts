@@ -52,7 +52,7 @@ test('等待回执、低动效与重播计时隔离',async({page})=>{
   await page.clock.runFor(18000);
   // React commits the final strike before scheduling its visual tail.
   await page.clock.runFor(900);
-  await expect(page.getByText('静候天道回执。')).toBeVisible();
+  await expect(page.getByText('凝神聚气…')).toBeVisible();
   await expect(page.getByRole('button',{name:'返回大厅'})).toHaveCount(0);
   await expect(page.locator('.tribulation-strike')).toHaveCSS('display','none');
   await page.clock.runFor(9400);
@@ -78,7 +78,7 @@ test('真实游戏演出：迟回执不伪造成败，超时返回',async({page}
   const dialog=page.getByRole('dialog',{name:'渡劫天雷',exact:true});
   await expect(dialog).toBeVisible();
   await page.clock.runFor(6000);await page.clock.runFor(900);
-  await expect(dialog).toContainText('静候天道回执');
+  await expect(dialog).toContainText('凝神聚气…');
   await page.keyboard.press('Escape');await expect(dialog).toBeVisible();
   await page.clock.runFor(9400);
   await dialog.getByRole('button',{name:'返回大厅'}).click();

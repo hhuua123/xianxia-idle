@@ -1,3 +1,5 @@
+import { inboxAttention, registerOperations } from './ops/routes';
+import type { OpsSettings } from './ops/settings';
 import Fastify from 'fastify';
 import { GAME_RULES_VERSION, matchesGameRules, ATTRIBUTE_RULES_VERSION, QI_ECONOMY_RULES_VERSION, QI_SYNC_PROTOCOL, SKILL_SYSTEM_VERSION, isPlayerGender, validateProfileInput, type PlayerProfile } from '@xianxia/shared';
 import jwt from '@fastify/jwt';
@@ -52,6 +54,7 @@ function profileOf(user: UserRecord): PlayerProfile | null {
   return { playerNo: user.playerNo, displayName: user.displayName, gender: user.gender, avatarId: user.avatarId };
 }
 export async function buildApp(options: {
+  operations?: OpsSettings;
   storage: Storage;
   locks: SyncLock;
   jwtSecret: string;
@@ -114,7 +117,7 @@ export async function buildApp(options: {
   app.get('/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
     const qiV2 = await service.qiV2Due(now());
-    return { status: 'ok', gameRulesVersion: GAME_RULES_VERSION, tribulationRulesVersion:1, qiV2Capability:2, qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
+    return { status: 'ok', ...(options.operations && {inbox: 1, managedUpdates: !!options.operations.catalog}), gameRulesVersion: GAME_RULES_VERSION, tribulationRulesVersion:1, qiV2Capability:2, qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
       ...(qiV2 ? {qiEconomyRulesVersion:2} : await service.qiRulesDue(now()) ? {qiEconomyRulesVersion:QI_ECONOMY_RULES_VERSION} : {}), attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
   });
   const limits = options.registerLimits ?? DEFAULT_REGISTER_LIMITS;
@@ -236,7 +239,13 @@ export async function buildApp(options: {
       const user = await options.storage.getUser(userId);
       if (!user || !profileOf(user)) return reply.code(428).send({ code: 'PROFILE_REQUIRED', message: '请先创建角色' });
       const r = await service.sync(userId, req.body);
+      if (r.status === 200 && options.operations) {
+        // A mailbox outage must not turn a committed game action into a failed request.
+        const attention = await inboxAttention(options.operations.db, userId).catch(() => undefined);
+        return reply.code(r.status).send({ ...r.body, inboxAttention: attention });
+      }
       return reply.code(r.status).send(r.body);
     });
+  if (options.operations) await registerOperations(app, options.operations, authenticate, service, options.jwtSecret);
   return app;
 }

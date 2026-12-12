@@ -1,6 +1,6 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import { GONGFA_MIGRATION_ID, isMonsterId, type PlayerState } from '@xianxia/shared';
-import type { Storage, SaveRecord, Audit, ActionReceipt, CultivationBackup, GongfaBackup, RegisterMeta, ProfileInput } from './storage';
+import type { MailClaim, Storage, SaveRecord, Audit, ActionReceipt, CultivationBackup, GongfaBackup, RegisterMeta, ProfileInput } from './storage';
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
 export class PrismaStorage implements Storage {
   constructor(readonly db: PrismaClient) {}
@@ -48,7 +48,7 @@ export class PrismaStorage implements Storage {
     return this.db.$transaction(async (tx) => {
       // 只有尚未定道号的账号能写入；条件更新保证并发请求只有一个成功。
       const claimed = await tx.user.updateMany({
-        where: { id: userId, displayName: null },
+        where: { id: userId, status: 'active', displayName: null },
         data: { ...profile, profileCreatedAt: new Date(now) },
       });
       if (claimed.count !== 1) return null;
@@ -126,9 +126,22 @@ export class PrismaStorage implements Storage {
     gongfaBackup?: GongfaBackup,
     qiBackup?: CultivationBackup,
     qiV2Backup?: CultivationBackup,
+    mail?: MailClaim,
   ) {
     return this.db.$transaction(
       async (tx) => {
+        const active = await tx.$queryRaw<{id:string}[]>`SELECT id FROM users WHERE id=${s.userId} AND status='active' FOR SHARE`;
+        if (!active.length) return false;
+        if (mail) {
+          await tx.$queryRaw`SELECT id FROM ops_campaigns WHERE id=${mail.campaignId} FOR SHARE`;
+          const delivery = await tx.opsDelivery.findFirst({
+            where: {id:mail.deliveryId, userId:s.userId, campaignId:mail.campaignId, claimedAt:null,
+              user:{displayName:{not:null}},
+              campaign:{kind:'mail',status:'active',expiresAt:{gt:new Date()},gifts:{equals:json(mail.gifts)}}},
+            select: {id:true},
+          });
+          if (!delivery) return false;
+        }
         // Database CAS remains the final fence if a Redis lease expires during work.
         const updated = await tx.save.updateMany({
           where: { userId: s.userId, version: expectedVersion },
@@ -141,6 +154,15 @@ export class PrismaStorage implements Storage {
           },
         });
         if (updated.count !== 1) return false;
+        if (mail) {
+          const now = new Date();
+          const receipt = await tx.opsDelivery.updateMany({
+            where: {id:mail.deliveryId, userId:s.userId, claimedAt:null},
+            data: {claimedAt:now},
+          });
+          if (receipt.count !== 1) throw Error('邮件已处理');
+          await tx.opsDelivery.updateMany({where:{id:mail.deliveryId,readAt:null},data:{readAt:now}});
+        }
         if (cultivationBackup)
           await tx.cultivationMigration.create({data:{
             userId:s.userId,migratedVersion:s.version,backupJson:json(cultivationBackup),

@@ -44,7 +44,7 @@ export function PetSectDaily() {
           <button type="button" className="pet-btn pet-btn--primary" disabled={held || offer.count === 0}
             onClick={() => {
               const r = useGameStore.getState().petAction({ type: 'claimSect' });
-              setNote(r.ok ? (r.pending ? '已提交，等待结算' : '已领取，材料入纳戒') : petReason(r.message));
+              setNote(r.ok ? (r.pending ? '' : '已领取，材料入纳戒') : petReason(r.message));
             }}>{held ? '灵兽事务待核对' : offer.count === 0 ? petReason(offer.stopReason) : '领取灵兽日供'}</button>
         )}
         <button type="button" className="pet-link" onClick={() => openPetYard(held ? 'partners' : 'sources', held ? undefined : 'daily')}>{held ? '前往灵兽苑核对' : '前往灵兽苑'}</button>

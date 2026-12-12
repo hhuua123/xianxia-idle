@@ -127,3 +127,5 @@ export * from './engine/system';
 export * from './engine/secretRealms';
 export * from './engine/playerProfile';
 export * from './engine/story';
+export * from './engine/gameMail';
+export * from './types/operations';

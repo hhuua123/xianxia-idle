@@ -227,6 +227,7 @@ export function MapPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   }, []);
   const run = async (command: MapCommand) => {
     const r = await settledLocalAction(act(command));
+    if (r.pending) { setNotice(''); return r; }
     if (r.ok && r.detail) addJourneyLoot(r.detail.reward);
     const loot = r.detail?.reward.items;
     if (command.type === 'sweep' && r.ok && r.detail) {

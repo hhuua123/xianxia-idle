@@ -39,7 +39,6 @@ function ActivityTrack({ submit, busy }: { submit: Submit; busy: boolean }) {
           );
         })}
       </div>
-      <p className="sys-muted">每 30 点活跃开一个宝箱，宝箱奖励依次递增，四箱合计 {SYSTEM_CONFIG.activity.chests.reduce((n, c) => n + c.taskPoints, 0)} 任务点。</p>
     </div>
   );
 }
@@ -56,7 +55,7 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
       <article className="sys-board">
         <header className="sys-board-head">
           <Emblem id="tasks" tier="gold" />
-          <div><h4>任务系统</h4><p>宿主每日修行，系统自会记录。任务随境界更替，挑你愿做的完成即可。</p></div>
+          <div><h4>任务系统</h4></div>
         </header>
         <ActivityTrack submit={submit} busy={busy} />
         <FretRule>今日任务</FretRule>
@@ -85,7 +84,7 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
       <article className="sys-board is-shop">
         <header className="sys-board-head">
           <Emblem id="shop" tier="gold" />
-          <div><h4>任务商店</h4><p>任务点按 1:1 兑换仙缘，仙缘可在坊市高级区域换取珍品。</p></div>
+          <div><h4>任务商店</h4><p>1 任务点兑 1 仙缘</p></div>
         </header>
         <div className="sys-shop-item">
           <span className="sys-fate-orb" aria-hidden="true">缘</span>

@@ -23,6 +23,7 @@ model User {
   registerIp       String
   createdAt    DateTime        @default(now())
   save         Save?
+  deliveries OpsDelivery[]
   logs         ActionLog[]
   flags        AntiCheatFlag[]
   snapshots    SaveSnapshot[]
@@ -151,4 +152,52 @@ model QiEconomyV2Migration {
   backupJson      Json   @db.JsonB
 
   @@map("qi_economy_v2_migrations")
+}
+
+model OpsCampaign {
+  id String @id @default(uuid())
+  kind String
+  title String
+  body String
+  audience Json @db.JsonB
+  gifts Json @db.JsonB
+  total Int
+  version String?
+  digest String?
+  percent Int
+  status String @default("active")
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+  deliveries OpsDelivery[]
+  @@index([kind, status, createdAt])
+  @@map("ops_campaigns")
+}
+
+model OpsDelivery {
+  id String @id @default(uuid())
+  campaignId String
+  campaign OpsCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rank Int
+  readAt DateTime?
+  claimedAt DateTime?
+  offeredAt DateTime?
+  @@unique([campaignId, userId])
+  @@index([userId, campaignId])
+  @@index([campaignId, rank])
+  @@map("ops_deliveries")
+}
+
+model OpsAudit {
+  id String @id @default(uuid())
+  actor String
+  action String
+  title String
+  reason String
+  detail Json @db.JsonB
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@map("ops_audits")
 }

@@ -65,6 +65,9 @@ export function pack({ dist, out, version, channel, minShell = shell, key, now =
   const signature = sign(null, Buffer.from(payload), key).toString('hex');
   const envelope = JSON.stringify({ payload, signature });
   if (Buffer.byteLength(envelope) > 2 * 1024 ** 2) throw Error('清单过大');
+  // Keep immutable signed history for the managed feed. The directory must stay private in this mode.
+  const archive = join(out, channel + '-' + version + '.json');
+  writeFileSync(archive, envelope, { flag:'wx' });
   atomic(pointer, envelope);
   return { channel, version, minShell, rules, files: files.length, total, written, pointer };
 }

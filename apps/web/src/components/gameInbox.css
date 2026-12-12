@@ -1,0 +1,157 @@
+.inbox-trigger {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.inbox-trigger i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #bf4230;
+  border-radius: 100%;
+  top: 4px;
+  right: 1px;
+  box-shadow: 0 0 0 1px #fff4dc;
+}
+@container lobby (max-width:540px) and (max-aspect-ratio:4/3) {
+  .lv2-resources:has(.inbox-trigger) .lv2-resource:first-child {
+    display: none;
+  }
+  .lv2-topbar:has(.inbox-trigger) .lv2-title {
+    position: static;
+    transform: none;
+    font-size: 15px;
+    letter-spacing: 0.055em;
+  }
+  .lv2-resources:has(.inbox-trigger) {
+    gap: 2px;
+  }
+}
+@container lobby (max-width:355px) {
+  .lv2-resources:has(.inbox-trigger) .lv2-resource-list {
+    display: none;
+  }
+}
+.game-inbox {
+  width: min(540px, 94vw);
+}
+.inbox-panel {
+  font-family: 'PingFang SC', sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #423e32;
+}
+.inbox-panel button:not(:disabled) {
+  cursor: pointer;
+}
+.inbox-panel header,
+.inbox-panel footer,
+.inbox-panel header button,
+.inbox-row,
+.inbox-gifts,
+.inbox-gifts span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inbox-panel header,
+.inbox-panel footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.inbox-panel header {
+  font-size: 13px;
+  color: #66604e;
+  border-bottom: 1px solid #a78f654d;
+  padding-bottom: 10px;
+}
+.inbox-panel header button,
+.inbox-panel article > button {
+  color: #286450;
+}
+.inbox-row {
+  width: 100%;
+  text-align: left;
+  padding: 15px 3px;
+  gap: 13px;
+  border-bottom: 1px solid #a78f6544;
+}
+.inbox-row:hover {
+  background: #ac8d5411;
+}
+.inbox-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inbox-row b,
+.inbox-panel h3 {
+  font-family: 'Songti SC', serif;
+  font-size: 17px;
+  font-weight: bold;
+}
+.inbox-row small {
+  display: block;
+  color: #716b59;
+}
+.inbox-row svg,
+.inbox-row em {
+  color: #976429;
+  font-size: 13px;
+  font-style: normal;
+}
+.inbox-panel article {
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.inbox-panel h3 {
+  font-size: 20px;
+  margin-top: 15px;
+}
+.inbox-panel p {
+  margin: 18px 0;
+  white-space: pre-wrap;
+  line-height: 1.8;
+}
+.inbox-gifts {
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.inbox-gifts span {
+  padding: 6px 10px;
+  background: #b7924f15;
+  border: 1px solid #b7924f47;
+  border-radius: 5px;
+}
+.inbox-gifts img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.inbox-panel [role='status'] {
+  text-align: center;
+  color: #37604f;
+}
+.game-inbox .scroll-modal-page {
+  position: relative;
+}
+.game-inbox .scroll-modal-close {
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  font-size: 22px;
+  color: #766b55;
+}
+.game-inbox .scroll-modal-close:hover {
+  background: #ab987518;
+  border-radius: 50%;
+}
