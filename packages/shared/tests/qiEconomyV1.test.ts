@@ -141,7 +141,7 @@ describe('Qi economy V1 runtime', () => {
       const p = active(n,arrayLevel);
       expect(g.getQiCultivationBonusBp(p)).toBe(expectedBp);
       const progress = g.getCultivationProgress(p);
-      const expected = BigInt(progress.basePerRoundPoints) * 57600n * BigInt(10000+expectedBp) / 10000n;
+      const expected = BigInt(Number(progress.basePerRoundPoints) * 57600) * BigInt(10000+expectedBp) / 10000n;
       expect(g.applyCultivationTime(p,5000).summary.cultivationGainedMicro).toBe(String(expected));
     }
     expect(g.getQiCultivationBonusBp(active())).toBe(0);

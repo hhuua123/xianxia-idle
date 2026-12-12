@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState,useRef,type Ref,type ReactNode} from 'react';
-import {COMBAT_STAT_IDS,PET_REALMS,PET_SPECIES,PET_V3,SKILL_CONFIG,countUnlockedItem,getPetYard,getRealmConfig,petForm,petV3Node,petV3Panel,petV3Aptitudes,petV3GoldCount,petV3Qualified,petV3EmperorBonus,queryPetOffer,resourceUnits,type PetCommand,type PetInstance,type PetSpecies,type CombatStatId,type PetV3Potential,type PlayerState} from '@xianxia/shared';
+import {COMBAT_STAT_IDS,PET_REALMS,PET_SPECIES,PET_V3,SKILL_CONFIG,countUnlockedItem,getPetYard,getRealmConfig,petForm,petV3Node,petV3Panel,petV3Aptitudes,petV3GoldCount,petV3Qualified,petV3EmperorBonus,petV3OwnerBonuses,queryPetOffer,resourceUnits,type PetCommand,type PetInstance,type PetSpecies,type CombatStatId,type PetV3Potential,type PlayerState} from '@xianxia/shared';
 import {useGameStore} from '../stores/gameStore';
 import {GameBackButton,GameNumber,ScrollModal} from '../components/game';
 import {ActionNotice} from '../components/game/ActionNotice';
@@ -42,6 +42,13 @@ export function PetV3Page({backRef}:{backRef:Ref<HTMLButtonElement>}) {
  const [protection,setProtection]=useState<PetV3Potential|null>(null),[keep,setKeep]=useState<CombatStatId[]>([]);
  const [codex,setCodex]=useState<{speciesId:PetSpecies;stage:1|2|3|4}|null>(null),[exchangeSpecies,setExchangeSpecies]=useState<PetSpecies>('wolf');
  const pet=yard.owned.find(x=>x.pet.petId===selected)?.pet??yard.owned.find(x=>x.pet.petId===yard.activePetId)?.pet??yard.owned[0]?.pet,p=pet?.v3;
+ const contractLoss=()=>{
+   if(!pet||!p)return '';
+   const {stat,fraction}=petV3EmperorBonus(p,pet.speciesId);
+   const others=petV3OwnerBonuses(yard.owned.flatMap(({pet:x})=>x.petId!==pet.petId&&x.v3?[{speciesId:x.speciesId,progress:x.v3}]:[]));
+   const loss=fraction-others[stat==='defense'?'physicalResist':stat==='attack'?'attack':'health'];
+   return loss>0 ? `皇级共契 · ${statName(stat)}加成减少 ${fmt(loss*100)} 个百分点` : '皇级共契加成不变';
+ };
  const id=pet?.petId;
  const entry=yard.owned.find(row=>row.pet.petId===id);
  const training=pet?queryPetOffer(player,{type:'v3Train',petId:pet.petId,quantity:1}):null;
@@ -70,7 +77,7 @@ export function PetV3Page({backRef}:{backRef:Ref<HTMLButtonElement>}) {
  onActive={()=>submit(queryPetOffer(player,{type:'active',petId:yard.activePetId===id?null:pet.petId}))}
  cultivationActions={<div className="pv-hero-cultivation"><p>血脉 <b>{p.blood} / {pet.bloodStage*10}</b></p><div><button type="button" className="pet-btn" onClick={()=>{setSelectedBlood(null);setDetail('absorb');}}>吸纳</button><button type="button" className="pet-btn" onClick={()=>setDetail('potential')}>潜能</button>{pet.bloodStage<4&&<button type="button" className="pet-btn" onClick={()=>setDetail('evolve')}>进阶</button>}</div></div>}
  onLock={()=>submit(queryPetOffer(player,{type:'lock',petId:pet.petId,locked:!pet.locked}))}
- onDispose={()=>ask(queryPetOffer(player,{type:'v3Dissolve',petId:pet.petId}),'解灵确认',<><p>{petForm(pet.speciesId,pet.bloodStage).formName} · {grades[pet.bloodStage-1]} · {realmText(p.node)}</p><p>{petV3GoldCount(p)} 条金资质；{tiers.filter(t=>petV3Qualified(p,t)).map(t=>tierNames[t]).join('、')||'无'}潜能</p><p>解灵后永久失去此兽，获得 {PET_V3.dissolveRanges[pet.bloodStage-1].join('～')} 缕同类精血。</p><p>失去皇级共契：{statName(petV3EmperorBonus(p,pet.speciesId).stat)} {fmt(petV3EmperorBonus(p,pet.speciesId).fraction*100)}%</p></>,true)}/><PetCombatCard entry={entry} active={yard.activePetId===id}/></div>
+ onDispose={()=>ask(queryPetOffer(player,{type:'v3Dissolve',petId:pet.petId}),'解灵确认',<><p>{petForm(pet.speciesId,pet.bloodStage).formName} · {grades[pet.bloodStage-1]} · {realmText(p.node)}</p><p>{petV3GoldCount(p)} 条金资质；{tiers.filter(t=>petV3Qualified(p,t)).map(t=>tierNames[t]).join('、')||'无'}潜能</p><p>解灵后永久失去此兽，获得 {PET_V3.dissolveRanges[pet.bloodStage-1].join('～')} 缕同类精血。</p><p>{contractLoss()}</p></>,true)}/><PetCombatCard entry={entry} active={yard.activePetId===id}/></div>
  <div className="pet-growth pv-growth" ref={growthRef}>
  <nav className="pet-tabs pv-tabs" aria-label="培养方式">{['修炼','洗练'].map(t=><button type="button" aria-selected={t===tab} key={t} onClick={()=>{setGrowthTab(t);if(window.innerWidth<=860)window.requestAnimationFrame(()=>growthRef.current?.scrollIntoView({block:'start'}));}}>{t}</button>)}</nav>
  {tab==='修炼'&&node&&training&&<section className="pv-cultivation"><h2>境界培养</h2><div className="pv-realm-seal"><span>{getRealmConfig(node.realmId).name}</span><strong>{node.layer}<small>阶</small></strong><em>{getRealmConfig(node.realmId).periodNames[node.periodIndex]}</em></div><ol className="pet-segments" aria-label="本境界培养段">{getRealmConfig(node.realmId).periodNames.map((name,i)=><li key={name} data-state={i===node.periodIndex?'now':i<node.periodIndex?'done':'todo'}><span className="pet-seg-bar"><i style={{width:`${i<node.periodIndex?100:i===node.periodIndex?node.layer*10:0}%`}}/></span><small>{name}</small></li>)}</ol><div className="pv-realm-next"><span>下一阶</span><b>{p.node<PET_V3.gradeCaps[pet.bloodStage-1]?realmText(p.node+1):pet.bloodStage===4?'已达当前版本上限':'需先提升品阶'}</b><small>本品阶可至 {realmText(PET_V3.gradeCaps[pet.bloodStage-1])}</small></div><div className="pv-training-cost"><span>灵气 <b>{fmt(training.cost.qi||training.plan.cost.qi)}</b></span><small>现有 {fmt(player.spiritQi)}</small>{Object.entries(training.plan.cost.items).map(([item,n])=><span key={item}>{itemName(item)} <b>×{n}</b><small>现有 {countUnlockedItem(player,item)}</small></span>)}</div><button type="button" className="pet-btn pet-btn--primary pv-train-button" disabled={h.busy||!training.count} onClick={()=>submit(training)}>{node.layer===10?'突破境界':'修炼一阶'}</button>{!training.count&&<p className="pet-muted">{petReason(training.stopReason??training.plan.missing[0])}</p>}<p className="pv-training-note">{node.layer===10?'突破消耗 10 颗当前境界的灵兽破境丹，资质保留。':'引灵入体，凝练一阶。'}</p></section>}

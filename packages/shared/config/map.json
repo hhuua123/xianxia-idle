@@ -61,10 +61,10 @@
         "enemyScaleBp": 8000,
         "rolls": 1,
         "stoneBp": 9000,
-        "gearBp": 0,
+        "gearBp": 7500,
         "itemBp": {
-          "lingcao": 15000,
-          "jingpo": 15000
+          "lingcao": 9800,
+          "jingpo": 9800
         }
       },
       "stoneCreek": {

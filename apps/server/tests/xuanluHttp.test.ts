@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { fetchHero } from './accountFixture';
 import {afterEach,beforeEach,it,expect} from 'vitest';
 import * as g from '@xianxia/shared';
@@ -15,7 +16,7 @@ beforeEach(async()=>{
 });
 afterEach(async()=>{await app.close();});
 async function send(version:number,actions:g.ClientAction[],id:string){
- const r=await fetch(url+'/api/sync/gongfa-v1',{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1,baseVersion:version,actions,qiRequestId:id})});
+ const r=await fetch(url+'/api/sync/gongfa-v1',{method:'POST',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1,baseVersion:version,actions,qiRequestId:id})});
  return {status:r.status,body:await r.json() as g.SyncResponse};
 }
 it('HTTP挑战、扫荡真实落库，断线后同请求重试不重复发奖或扣费',async()=>{

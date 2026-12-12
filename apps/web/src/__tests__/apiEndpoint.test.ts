@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { expect, it } from 'vitest';
 import { createInitialPlayerState } from '@xianxia/shared';
 import { API_BASE_KEY, normalizeApiBaseUrl } from '../services/apiEndpoint';
@@ -15,7 +16,7 @@ function fixture(defaultUrl = '') {
     },
   };
   const fetcher: typeof fetch = async (url, options) => {
-    if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     requests.push({
       url: String(url),
       token: new Headers(options?.headers).get('Authorization'),

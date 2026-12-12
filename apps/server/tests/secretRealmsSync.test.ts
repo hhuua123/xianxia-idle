@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { injectHero } from './accountFixture';
 import {beforeEach,afterEach,it,expect} from 'vitest';
 import type {FastifyInstance} from 'fastify';
@@ -7,7 +8,7 @@ import {MemoryStorage,MemoryLock} from './memory';
 let app:FastifyInstance,db:MemoryStorage,token:string,userId:string,now:number,day:number;
 beforeEach(async()=>{now=1800000000000;day=g.getMapDayKey(Math.floor(now/1000));db=new MemoryStorage();app=await buildApp({storage:db,locks:new MemoryLock(),jwtSecret:'secret-realms-tests-01234567890123456789',now:()=>now});const r=await injectHero(app,{clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,username:'secret_realms',password:'correct-horse-battery'});expect(r.statusCode).toBe(200);token=r.json().token;userId=r.json().user.id;const save=await db.getSave(userId);save.state.realm={...save.state.realm,realmId:'yuanying',periodIndex:0,layer:1};save.state.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;db.saves.set(userId,save);});
 afterEach(async()=>{await app.close();});
-const send=(baseVersion:number,action:g.ClientAction,id:string)=>app.inject({method:'POST',url:'/api/sync',headers:{authorization:`Bearer ${token}`},payload:{baseVersion,actions:[action],qiRequestId:id.repeat(32),clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION}});
+const send=(baseVersion:number,action:g.ClientAction,id:string)=>app.inject({method:'POST',url:'/api/sync',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`},payload:{baseVersion,actions:[action],qiRequestId:id.repeat(32),clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION}});
 it('妖塔布雷只保存在服务器，普通响应、冲突、恢复回执均不泄露；重放不会重开',async()=>{
  const start:g.ClientAction={kind:'dailyRealm',command:{type:'towerStart',floor:1,day,serial:1}};
  expect((await send(1,start,'a')).statusCode).toBe(200);

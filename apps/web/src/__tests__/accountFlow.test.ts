@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createInitialPlayerState } from '@xianxia/shared';
 import { AuthError, SESSION_KEY, SyncClient } from '../services/syncClient';
@@ -21,7 +22,7 @@ function harness(options: { exists?: boolean; profile?: boolean } = {}) {
     const path = String(url);
     const body = init?.body ? JSON.parse(init.body as string) : null;
     calls.push({ url: path, body });
-    if (path.endsWith('/health')) return Response.json(RULES);
+    if (path.endsWith('/health')) return Response.json({gameRulesVersion: currentRules, ...RULES});
     if (path.endsWith('/api/auth/login')) {
       if (!options.exists && body.createIfMissing) return Response.json({ code: 'ACCOUNT_NOT_FOUND' }, { status: 404 });
       if (!options.exists) return Response.json({ message: '账号或密码错误' }, { status: 401 });

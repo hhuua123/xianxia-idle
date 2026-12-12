@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { expect, it } from 'vitest';
 import * as g from '@xianxia/shared';
 import { buildApp } from '../src/app';
@@ -31,7 +32,7 @@ it('checks the live HTTP capability, rejects old writes, CAS-migrates once and r
       clientQiEconomyRulesVersion?: number;
       qiRequestId?: string;
     }) =>
-      app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{authorization:'Bearer '+token},payload});
+      app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{ 'x-game-rules': currentRules,authorization:'Bearer '+token},payload});
     const before = await db.getSave(owner.id);
     expect((await app.inject('/health')).json()).toMatchObject({qiEconomyCapability:1});
     expect((await app.inject('/health')).json().qiEconomyRulesVersion).toBeUndefined();

@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { afterEach, expect, it, vi } from 'vitest';
 import { startOnlineSync } from '../services/onlineBridge';
 import { syncClient } from '../services/syncClient';
@@ -76,7 +77,7 @@ it.each([200, 401, 503])(
         },
       },
       async (url, options) => {
-        if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+        if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
         requests.push(Date.now());
         bodies.push(JSON.parse(options!.body as string));
         await new Promise((resolve) => setTimeout(resolve, 100));

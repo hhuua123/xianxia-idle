@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import * as g from '@xianxia/shared';
 import { buildApp } from '../src/app';
@@ -19,7 +20,7 @@ afterEach(async () => { await app.close(); });
 
 function sync(actions: g.ClientAction[]) {
   return app.inject({
-    method: 'POST', url: '/api/sync', headers: { authorization: `Bearer ${token}` },
+    method: 'POST', url: '/api/sync', headers: { 'x-game-rules': currentRules, authorization: `Bearer ${token}` },
     payload: { ...fields, baseVersion: version, actions },
   });
 }

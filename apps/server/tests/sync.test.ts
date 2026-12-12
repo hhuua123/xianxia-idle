@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { injectHero } from './accountFixture';
 import { beforeEach, afterEach, it, expect } from 'vitest';
 import type { FastifyInstance } from 'fastify';
@@ -34,7 +35,7 @@ const sync = (body: unknown) =>
   app.inject({
     method: 'POST',
     url: '/api/sync',
-    headers: {
+    headers: { 'x-game-rules': currentRules,
       authorization: `Bearer ${token}`,
       'content-type': 'application/json',
     },
@@ -54,7 +55,7 @@ it('安全认证、唯一账号、拒绝错误密码与失效账号，不回传�
     (
       await app.inject({
         method: 'POST',
-        url: '/api/auth/login',
+        url: '/api/auth/login', headers: { 'x-game-rules': currentRules },
         payload: { ...auth, password: 'wrong-passwd' },
       })
     ).statusCode,
@@ -63,7 +64,7 @@ it('安全认证、唯一账号、拒绝错误密码与失效账号，不回传�
     (
       await app.inject({
         method: 'POST',
-        url: '/api/auth/login',
+        url: '/api/auth/login', headers: { 'x-game-rules': currentRules },
         payload: auth,
       })
     ).statusCode,
@@ -222,7 +223,7 @@ it('账号接口限流防暴力刷取', async () => {
       (
         await app.inject({
           method: 'POST',
-          url: '/api/auth/login',
+          url: '/api/auth/login', headers: { 'x-game-rules': currentRules },
           payload: { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, username: 'missing', password: 'invalid-password' },
         })
       ).statusCode,

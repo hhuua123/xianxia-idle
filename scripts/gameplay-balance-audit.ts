@@ -1,4 +1,5 @@
 // Run with pnpm audit:game. Fixtures measure isolated effects, not actual player distribution.
+import { advanceCultivationV3 } from '../packages/shared/engine/cultivationV3';
 import assert from 'node:assert/strict';
 import * as g from '../packages/shared/index';
 
@@ -68,6 +69,37 @@ for (const r of g.REALMS) {
   });
 }
 console.table(result);
+for (const [i, row] of result.entries()) {
+  assert(row.gainPct <= 26 && (!result[i + 1] || row.bothPools < result[i + 1].equipped), row.realm);
+}
+const stages = new Map<string, number>();
+for (const row of g.CULTIVATION_CURVE_V12) {
+  if (!row.runtimeNextCostPoints) continue;
+  const p = player(row.realmId, row.periodIndex, row.layer);
+  const { basePerRoundPoints } = g.getCultivationProgress(p);
+  const rounds = Number(row.runtimeNextCostPoints) / Number(basePerRoundPoints);
+  const original = Number(row.runtimeNextCostPoints) / Number(row.basePerRoundPoints);
+  assert(Math.abs(rounds / original - 2) < 1e-8);
+  const key = row.realmId + (row.n >= 120 ? ' tail' : '');
+  stages.set(key, (stages.get(key) ?? 0) + (rounds * 5) / 3600);
+}
+let age = 16 + 48 / 120;
+console.table(
+  [...stages].map(([realm, hours]) => {
+    age += hours / 2;
+    const lifespan = g.getRealmConfig(
+      realm === 'yuanying tail' ? 'yuanying' : (realm as g.RealmId),
+    ).baseLifespan;
+    assert(age < lifespan, realm);
+    return {
+      realm,
+      oldHours: +(hours / 2).toFixed(2),
+      hours: +hours.toFixed(2),
+      age: +age.toFixed(2),
+      lifespan,
+    };
+  }),
+);
 const thresholds = g.petCapacity('yuanying');
 const progress = g.newPetV3Progress(4, () => 0.5);
 progress.node = g.PET_V3.gradeCaps[3];
@@ -75,6 +107,7 @@ for (const id of g.COMBAT_STAT_IDS) progress.multipliers[id] = Math.max(...g.PET
 progress.potentialRanks.emperor = 7;
 const royal = (speciesId: g.PetSpecies) =>
   g.petV3OwnerBonuses(Array.from({ length: thresholds }, () => ({ speciesId, progress })));
+assert(pct(royal('wolf').attack) === 3 && pct(royal('turtle').physicalResist) === 9);
 console.log('最高境界同种满阶契约压力样本（各自独立）', {
   capacity: thresholds,
   attackPct: pct(royal('wolf').attack),
@@ -131,6 +164,7 @@ for (const cfg of g.SECRET_REALMS) {
   });
 }
 console.table(tests);
+for (const row of tests) assert(row.herbPct > 85 && row.herbPct < 97, row.name);
 
 // Daily free ten-pull only. Keep realm, gear and all other gains fixed, spend XP on combat first.
 const milestones = [1, 3, 7, 14, 30, 45, 60];
@@ -190,3 +224,28 @@ console.table(
     iron: ironOpens.filter((d) => d <= day).length,
   })),
 );
+
+// Replay both schedules from the same fresh stage at one-minute resolution.
+for (const id of ['qi', 'foundation'] as const) {
+  const t: number[][] = [[], []];
+  for (let k = 1; k <= 16; k++)
+    for (const old of [true, false]) {
+      let p = player(id);
+      for (let minute = 1; minute <= 9000; minute++) {
+        p = advanceCultivationV3(
+          p,
+          60000,
+          { keyLow: (k * 2654435761) >>> 0, keyHigh: k * 8173 },
+          old ? 60000 : 0,
+        ).next;
+        if (g.getBreakthroughStatus(p).ready) {
+          assert(p.realm.layer === 10 && p.realm.periodIndex === 2);
+          t[old ? 0 : 1].push(minute / 60);
+          break;
+        }
+      }
+    }
+  const means = t.map((x) => x.reduce((a, b) => a + b, 0) / x.length);
+  assert(t.every((x) => x.length === 16) && Math.abs(means[1] / means[0] - 2) < 0.05);
+  console.log(id, { oldHours: means[0], newHours: means[1], ratio: means[1] / means[0] });
+}

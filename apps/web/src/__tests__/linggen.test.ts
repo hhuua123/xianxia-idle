@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { describe, expect, it } from 'vitest';
 import {
   createInitialPlayerState, getSpiritRootUpgradePlan, replayAction, requiresImmediateSync,
@@ -73,7 +74,7 @@ function connection(){
   let mode: number | 'lost' | 'mismatch' | 'timeout' = 200;
   const requests:Request[]=[];
   const fetcher:typeof fetch=async(url,options)=>{
-    if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     const body=JSON.parse(options!.body as string);
     if(String(url).includes('/auth/')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,version,token:'fixture',user:{id:body.username,username:body.username},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'}});
     requests.push(body);

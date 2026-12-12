@@ -145,11 +145,11 @@ export function PetCombatCard({ entry, active }: { entry: PetEntry; active: bool
       <dl className="pet-stats">{STAT_ROWS.map(([id,label]) => <div key={id}><dt>{label}</dt><dd><GameNumber value={stats[id]} suffix={id === 'accuracy' || id === 'crit' ? '%' : ''}/></dd></div>)}</dl>
       <button type="button" className="pet-link pet-sources-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>查看全部属性与战斗说明</button>
       <div className="pet-assist"><p className="pet-assist-line"><span className="pet-assist-cycle">独立参战 · 速度 <b>{number(stats.speed)}</b></span><span aria-hidden="true">→</span><span>{assist.skillName} · <span className="pet-dmg" data-channel={assist.channelTone}>{assist.channel}</span></span></p>
-        <p><span className="pet-assist-label">皇级共契</span>{bonus.fraction > 0 ? <>宿主{name(bonus.stat)} +{number(bonus.fraction*100)}% · 持有即生效</> : '未激活'}</p></div>
+        <p><span className="pet-assist-label">皇级共契</span>{bonus.fraction > 0 ? <>宿主{name(bonus.stat)} +{number(bonus.fraction*100)}% · 同属性取最高</> : '未激活'}</p></div>
       <ScrollModal open={open} focusTitle onClose={()=>setOpen(false)} title="灵兽属性与战斗说明" className="pet-modal pet-v3">      <div className="pet-v3-attributes"><table className="pv-stats"><thead><tr><th>属性</th><th>当前面板</th><th>成长资质</th></tr></thead><tbody>{COMBAT_STAT_IDS.map(id => <tr key={id}><th>{name(id)}</th><td>{number(stats[id])}</td><td>{number(aptitudes[id])}</td></tr>)}</tbody></table><p className="pet-footnote">面板包含境界成长、资质、已解锁血脉天赋和自身潜能。灵兽不继承主人的装备与功法属性。</p></div>
 <div className="pet-assist">        <p><span className="pet-assist-label">神通施展</span>首次普攻；神通消耗 {getPetBattleInput(pet).skillSpiritCost} 神识，伤害为普攻的 135%，至少间隔两次自身行动。</p>
         <p><span className="pet-assist-label">物种辅助</span>{['snake','ape','turtle','peng'].includes(pet.speciesId) ? '神通触发：' : ''}{copy.effect}</p>
-        <p><span className="pet-assist-label">皇级共契</span>{bonus.fraction > 0 ? <>宿主{name(bonus.stat)} +{number(bonus.fraction*100)}% · 持有即生效</> : '未激活 · 八条金资质后开启'}</p>
+        <p><span className="pet-assist-label">皇级共契</span>{bonus.fraction > 0 ? <>宿主{name(bonus.stat)} +{number(bonus.fraction*100)}% · 同属性取最高</> : '未激活 · 八条金资质后开启'}</p>
       <p className="pet-battle-rules">灵兽拥有独立神识与回神，按自身速度出手，也会成为敌方目标。退场停止自身攻击与辅助，皇级共契持续生效；战后恢复。</p></div></ScrollModal>
     </section>;
   }

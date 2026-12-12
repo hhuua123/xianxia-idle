@@ -4,7 +4,7 @@ import { existsSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { randomBytes, generateKeyPairSync } from 'node:crypto';
-import { pack } from './hot-update/release.mjs';
+import { pack, rules } from './hot-update/release.mjs';
 
 process.umask(0o077);
 const dir = join(homedir(), '.local', 'share', 'xianxia-ops-sandbox');
@@ -72,9 +72,9 @@ if (process.argv.includes('--test')) {
   run('pnpm', [...server, 'exec', 'tsx', 'tests/ops.integration.ts'], env);
   process.exit(0);
 }
-const catalog = join(dir, 'releases'),
+const catalog = join(dir, 'releases', rules),
   dist = join(dir, 'game');
-if (!existsSync(join(catalog, 'dev-0.2.3.json'))) {
+if (!existsSync(join(catalog, 'dev-0.2.6.json'))) {
   run('pnpm', ['--filter', '@xianxia/web', 'exec', 'vite', 'build', '--outDir', dist, '--emptyOutDir'], {
     ...process.env,
     XX_DESKTOP_BUILD: '1',
@@ -83,8 +83,8 @@ if (!existsSync(join(catalog, 'dev-0.2.3.json'))) {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   const pub = Buffer.from(publicKey.export({ format: 'jwk' }).x, 'base64url').toString('hex');
   mkdirSync(catalog, { recursive: true });
-  writeFileSync(join(dir, 'public'), pub);
-  for (const version of ['0.2.1', '0.2.2', '0.2.3']) {
+  writeFileSync(join(catalog, 'public'), pub);
+  for (const version of ['0.2.4', '0.2.5', '0.2.6']) {
     writeFileSync(join(dist, 'assets/sandbox.json'), JSON.stringify({ version }));
     pack({ dist, out: catalog, version, channel: 'dev', key: privateKey });
   }

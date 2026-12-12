@@ -1,3 +1,4 @@
+import balance from '../config/balanceV021.json';
 import { keyedUniform, isValidRngKeyPart } from './prng';
 import { QI_V2, qiV2Array, qiV2PoolUnlock, qiV2PoolCapacity } from './qiV2Config';
 import { getQiCultivationBonusBp } from './qiConfig';
@@ -51,7 +52,7 @@ export function getV3RateMicro(state: PlayerState, basePoints: string): bigint {
 /** The UI reads the same exact rates as settlement; no duplicate gain formulas in React. */
 export function getCultivationRateSources(state: PlayerState) {
   const base = getCultivationLayer(state.realm, state.cultivationRulesVersion).basePerRoundPoints;
-  const raw = BigInt(base) * MICRO;
+  const raw = baseCultivationMicro(state, base);
   const boosted = rateWithPenalty(state, base, 8n);
   const injured = state.injury.active && cultivationAgeMs(state.age) < cultivationAgeMs(state.injury.healAtAge);
   const afterInjury = rateWithPenalty(state, base, penaltyEighths(injured, false));
@@ -64,8 +65,14 @@ export function getCultivationRateSources(state: PlayerState) {
   ];
 }
 
-function rateWithPenalty(state: PlayerState, basePoints: string, penalty: bigint) {
-  return BigInt(basePoints) * MICRO * BigInt(10_000 + getQiCultivationBonusBp(state)) * penalty / 80_000n;
+export function baseCultivationMicro(state:PlayerState, basePoints:string) {
+  // Keep historical settlements and saved partial rounds in their original units.
+  return BigInt(basePoints) * MICRO / (state.cultivationRulesVersion === 2 ? BigInt(balance.cultivationDurationMultiplier) : 1n);
+}
+
+function rateWithPenalty(state: PlayerState, basePoints: string, penalty: bigint, oldPace = false) {
+  const base = oldPace ? BigInt(basePoints) * MICRO : baseCultivationMicro(state, basePoints);
+  return base * BigInt(10_000 + getQiCultivationBonusBp(state)) * penalty / 80_000n;
 }
 
 function penaltyEighths(injury: boolean, decaying: boolean): bigint {
@@ -257,12 +264,12 @@ function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
   income.produced += produced;
 }
 
-function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome, seed: CultivationRandomSeed): number {
+function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome, seed: CultivationRandomSeed, oldPace: boolean): number {
   const v3 = state.cultivationV3!;
   let layers = 0;
   while (remainingMs > 0) {
     const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
-    const rateMicro = rateWithPenalty(state, step.basePerRoundPoints, penalty);
+    const rateMicro = rateWithPenalty(state, step.basePerRoundPoints, penalty, oldPace);
     const qi = state.qiEconomy;
     if (v3.phaseMs !== 0 || remainingMs < CULTIVATION_ROUND_MS) {
       const slice = Math.min(remainingMs, CULTIVATION_ROUND_MS - v3.phaseMs);
@@ -310,7 +317,7 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
   return layers;
 }
 
-export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed = LOCAL_CULTIVATION_SEED) {
+export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed = LOCAL_CULTIVATION_SEED, previousPaceMs = 0) {
   if (!isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh)) throw new Error("Invalid cultivation seed");
   if (state.numericVersion !== 3 || !state.cultivationV3 ||
       !Number.isSafeInteger(elapsedMs) || elapsedMs < 0)
@@ -322,13 +329,16 @@ export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed
   if (!Number.isSafeInteger(end)) throw new Error('Cultivation age exceeds safe range');
   const cap = cultivationAgeMs(state.lifespan.base + state.lifespan.bonusYears);
   const heal = state.injury.active ? cultivationAgeMs(state.injury.healAtAge) : Number.POSITIVE_INFINITY;
-  const cuts = [start, end, cap, heal].filter((ms) => ms >= start && ms <= end).sort((a, b) => a - b);
+  if (!Number.isSafeInteger(previousPaceMs) || previousPaceMs < 0 || previousPaceMs > elapsedMs)
+    throw Error('Invalid cultivation pace boundary');
+  const change = start + previousPaceMs;
+  const cuts = [start, end, cap, heal, change].filter((ms) => ms >= start && ms <= end).sort((a, b) => a - b);
   let layersAdvanced = 0;
   const qiIncome = emptyQiIncome();
   for (let j = 1; j < cuts.length; j++) {
     const from = cuts[j - 1];
     layersAdvanced += completeSegment(next, cuts[j] - from,
-      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome, seed);
+      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome, seed, from < change);
   }
   next.age = end / AGE_MS_PER_YEAR;
   const healedInjury = state.injury.active && end >= heal;

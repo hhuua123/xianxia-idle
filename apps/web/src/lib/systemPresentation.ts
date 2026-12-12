@@ -1,6 +1,6 @@
 /** 系统（随身天机）界面文案、图标与引导推导。只做展示，不参与结算。 */
 import {
-  ITEM_CONFIG, REALMS, SYSTEM_CONFIG, getSubsystem, getSystemItem, getSystemTier,
+  effectiveSystemStat, ITEM_CONFIG, REALMS, SYSTEM_CONFIG, getSubsystem, getSystemItem, getSystemTier,
   type PlayerState, type SubsystemConfig, type SystemDrawResult, type SystemTaskConfig, type SystemTierId,
 } from '@xianxia/shared';
 import type { TabId } from '../stores/gameStore';
@@ -111,7 +111,7 @@ export function drawResultLabel(r: SystemDrawResult) {
 }
 
 /** 当前等级与下一等级的效果描述。 */
-export function effectText(sub: SubsystemConfig, tier: SystemTierId, level: number): string {
+export function effectText(realm: PlayerState['realm']['realmId'], sub: SubsystemConfig, tier: SystemTierId, level: number): string {
   const e = sub.tiers[tier];
   if (!e) return '';
   const v = (c?: readonly [number, number]) => (c ? c[0] + c[1] * (level - 1) : 0);
@@ -121,7 +121,7 @@ export function effectText(sub: SubsystemConfig, tier: SystemTierId, level: numb
     case 'qi': return `每日领取灵气池上限的 ${pct(v(e.claimPct))}`;
     case 'pick': return `每日择一领取 ${Math.floor(v(e.amount))} 份`;
     case 'contribution': return `每日领取宗门贡献 ${Math.floor(v(e.amount))}`;
-    case 'stat': return `${sub.stat === 'attack' ? '攻击' : sub.stat === 'health' ? '生命' : sub.stat === 'physicalResist' ? '物抗' : '仙抗'} +${Math.round(v(e.stat))}`;
+    case 'stat': return `${sub.stat === 'attack' ? '攻击' : sub.stat === 'health' ? '生命' : sub.stat === 'physicalResist' ? '物抗' : '仙抗'} +${effectiveSystemStat(realm, v(e.stat))}`;
     case 'tribulation': return `渡劫成功率 +${pct(v(e.ratePct))}`;
     case 'alchemy': return `炼丹材料消耗 −${pct(v(e.discountPct))}（向下取整）`;
   }

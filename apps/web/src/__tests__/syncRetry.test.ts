@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { expect, it } from 'vitest';
 import { setImmediate as settle } from 'node:timers/promises';
 import { SyncClient, SESSION_KEY } from '../services/syncClient';
@@ -31,7 +32,7 @@ function harness() {
     },
   };
   const fetcher: typeof fetch = async (url, options) => {
-    if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     if (String(url).includes('/auth/')) {
       const credentials = JSON.parse(options!.body as string) as { password: string };
       return credentials.password === 'wrong'

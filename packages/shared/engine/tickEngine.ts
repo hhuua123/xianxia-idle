@@ -24,7 +24,7 @@ import { legacyCultivationAmount, parseCultivationAmount } from './cultivationMo
 import { getCultivationLayer } from './cultivationCurve';
 import {
   advanceCultivationLayersV3, advanceCultivationV3, cultivationAgeMs, getLegacyCultivationWeight,
-  getV3RateMicro, migrateCultivationV3, migrateCultivationRulesV2,
+  baseCultivationMicro, getV3RateMicro, migrateCultivationV3, migrateCultivationRulesV2,
 } from './cultivationV3';
 import type { PlayerState, ResourceId } from '../types/player';
 
@@ -350,11 +350,11 @@ export function getCultivationPerRound(state: PlayerState): number {
 const ECONOMY_WINDOW_MS = TIME.maxOfflineSeconds * 1000;
 
 /** V3 time is complete; only the first external window earns non-cultivation resources. */
-export function applyCultivationTime(state: PlayerState, elapsedMs: number, eligibleMs?: number, seed?: CultivationRandomSeed): TickResult {
-  return applyV3Time(state, elapsedMs, eligibleMs, true, seed);
+export function applyCultivationTime(state: PlayerState, elapsedMs: number, eligibleMs?: number, seed?: CultivationRandomSeed, previousPaceMs = 0): TickResult {
+  return applyV3Time(state, elapsedMs, eligibleMs, true, seed, previousPaceMs);
 }
 
-function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number | undefined, settleDuty: boolean, seed?: CultivationRandomSeed): TickResult {
+function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number | undefined, settleDuty: boolean, seed?: CultivationRandomSeed, previousPaceMs = 0): TickResult {
   const rawWindow = eligibleMs ?? elapsedMs;
   if (!Number.isSafeInteger(elapsedMs) || elapsedMs < 0 ||
       !Number.isSafeInteger(rawWindow) || rawWindow < 0 || rawWindow > elapsedMs)
@@ -362,7 +362,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const pending = state.cultivationV3?.nonCultivationPendingMs ?? 0;
   const windowMs = Math.min(rawWindow, ECONOMY_WINDOW_MS - pending);
   const economySeconds = Math.floor((windowMs + pending) / 1000);
-  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent, qiIncome } = advanceCultivationV3(state, elapsedMs, seed);
+  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent, qiIncome } = advanceCultivationV3(state, elapsedMs, seed, previousPaceMs);
 
   // During the eligible interval the age axis is still the interval's start, not the long-offline endpoint.
   const economyStart = cultivationAgeMs(state.age) - pending;
@@ -579,7 +579,7 @@ export function getCultivationProgress(state: PlayerState) {
       : null,
     perRoundRange: cultivationVarianceBounds((v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
       : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(), !!state.qiV2),
-    basePerRoundPoints: v3 ? layer.basePerRoundPoints : String(cfg.cultivationPerRound),
+    basePerRoundPoints: v3 ? String(Number(baseCultivationMicro(state, layer.basePerRoundPoints)) / CULTIVATION_MICROS_PER_POINT) : String(cfg.cultivationPerRound),
     effectivePerRoundMicro: (v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
       : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(),
     nextCostMicro: nextCostPoints === null ? null : (BigInt(nextCostPoints) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(),

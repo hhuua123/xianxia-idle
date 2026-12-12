@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import * as g from '@xianxia/shared';
@@ -20,12 +21,12 @@ const version = { clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION };
 let counter = 0;
 const creds = (username = `hero_${++counter}`) => ({ ...version, username, password: 'correct-horse-battery' });
 const register = (body: Record<string, unknown>, ip = '10.0.0.1') =>
-  app.inject({ method: 'POST', url: '/api/auth/register', payload: { deviceId: randomUUID(), ...body }, remoteAddress: ip });
-const login = (body: Record<string, unknown>) => app.inject({ method: 'POST', url: '/api/auth/login', payload: body });
+  app.inject({ method: 'POST', url: '/api/auth/register', headers: { 'x-game-rules': currentRules }, payload: { deviceId: randomUUID(), ...body }, remoteAddress: ip });
+const login = (body: Record<string, unknown>) => app.inject({ method: 'POST', url: '/api/auth/login', headers: { 'x-game-rules': currentRules }, payload: body });
 const profile = (token: string, body: Record<string, unknown>) =>
-  app.inject({ method: 'POST', url: '/api/profile', headers: { authorization: `Bearer ${token}` }, payload: { ...version, ...body } });
+  app.inject({ method: 'POST', url: '/api/profile', headers: { 'x-game-rules': currentRules, authorization: `Bearer ${token}` }, payload: { ...version, ...body } });
 const sync = (token: string) => app.inject({
-  method: 'POST', url: '/api/sync', headers: { authorization: `Bearer ${token}` },
+  method: 'POST', url: '/api/sync', headers: { 'x-game-rules': currentRules, authorization: `Bearer ${token}` },
   payload: { ...version, clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: 1, actions: [] },
 });
 
@@ -50,7 +51,7 @@ describe('登录注册合一', () => {
   });
   it('注册必须带 UUID 设备号；重名返回 USERNAME_TAKEN', async () => {
     const c = creds('dup_user');
-    expect((await app.inject({ method: 'POST', url: '/api/auth/register', payload: c })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url: '/api/auth/register', headers: { 'x-game-rules': currentRules }, payload: c })).statusCode).toBe(400);
     expect((await register({ ...c, deviceId: 'not-a-uuid' })).statusCode).toBe(400);
     expect((await register(c)).statusCode).toBe(200);
     const again = await register(c);
@@ -116,7 +117,7 @@ describe('创建角色', () => {
     expect((await db.getSave(user.id)).lastSyncAt).toBe(now);
     expect((await sync(token)).statusCode).toBe(200);
     expect((await login(c)).json().profile.displayName).toBe('青云子');
-    const me = await app.inject({ url: '/api/auth/me', headers: { authorization: `Bearer ${token}` } });
+    const me = await app.inject({ url: '/api/auth/me', headers: { 'x-game-rules': currentRules, authorization: `Bearer ${token}` } });
     expect(me.json().profile.playerNo).toBe(10001);
   });
   it('只能创建一次', async () => {
@@ -148,6 +149,6 @@ describe('创建角色', () => {
     expect(g.formatPlayerTag(pa)).not.toBe(g.formatPlayerTag(pb));
   });
   it('未登录不能创角', async () => {
-    expect((await app.inject({ method: 'POST', url: '/api/profile', payload: { ...version, ...TEST_PROFILE } })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'POST', url: '/api/profile', headers: { 'x-game-rules': currentRules }, payload: { ...version, ...TEST_PROFILE } })).statusCode).toBe(401);
   });
 });

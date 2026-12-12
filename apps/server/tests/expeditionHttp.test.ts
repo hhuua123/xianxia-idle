@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { fetchHero } from './accountFixture';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as g from '@xianxia/shared';
@@ -29,7 +30,7 @@ beforeEach(async () => {
 });
 afterEach(async () => { await app.close(); });
 async function sync(version: number, commands: MapCommand[]) {
-  const r = await fetch(`${url}/api/sync`, { method: 'POST', headers: {
+  const r = await fetch(`${url}/api/sync`, { method: 'POST', headers: { 'x-game-rules': currentRules,
     authorization: `Bearer ${token}`, 'content-type': 'application/json',
   }, body: JSON.stringify({ clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION,
     clientAttributeRulesVersion: g.ATTRIBUTE_RULES_VERSION, baseVersion: version,

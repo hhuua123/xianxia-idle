@@ -78,6 +78,7 @@ async function main() {
     const user = auth.json().user as { id: string };
     keys.add(`lock:sync:${user.id}`);
     const headers = {
+      'x-game-rules': g.GAME_RULES_VERSION,
       authorization: `Bearer ${auth.json().token}`,
       'content-type': 'application/json',
     };
@@ -393,7 +394,7 @@ async function main() {
       return {
         ...user,
         send: (actions: unknown[] = []) => app.inject({
-          method: 'POST', url: '/api/sync/gongfa-v1', headers: { authorization },
+          method: 'POST', url: '/api/sync/gongfa-v1', headers: { authorization, 'x-game-rules': g.GAME_RULES_VERSION },
           payload: { ...newRequest, baseVersion: 1, actions },
         }),
       };

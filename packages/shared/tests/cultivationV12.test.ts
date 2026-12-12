@@ -25,7 +25,7 @@ function rules2(player = createInitialPlayerState()) {
 }
 
 describe('V1.2 production engine', () => {
-  it('requires four confirmations in 24 minutes, preserves all four exact boundaries and opens qi0', () => {
+  it('requires four confirmations in 48 minutes, preserves all four exact boundaries and opens qi0', () => {
     let player = rules2();
     const done = testSpiritRoots(player, 1, 2);
     expect(done.ok).toBe(true);
@@ -33,8 +33,8 @@ describe('V1.2 production engine', () => {
     player = done.nextState;
     let elapsed = 0;
     for (const [duration, cost, realm, period] of [
-      [60, 240, 'body', 0], [240, 1200, 'body', 1],
-      [420, 2520, 'body', 2], [720, 5040, 'qi', 0],
+      [120, 240, 'body', 0], [480, 1200, 'body', 1],
+      [840, 2520, 'body', 2], [1440, 5040, 'qi', 0],
     ] as const) {
       const before = applyCultivationTime(player, duration * 1000 - 1);
       expect(before.summary.layersAdvanced).toBe(0);
@@ -57,20 +57,20 @@ describe('V1.2 production engine', () => {
       expect(validNumericState(player)).toBe(true);
       elapsed += duration;
     }
-    expect(elapsed).toBe(1440);
-    expect(player.age).toBe(16.2);
+    expect(elapsed).toBe(2880);
+    expect(player.age).toBe(16.4);
     expect(getCultivationIndex(player.realm)).toBe(0);
     expect(player.cultivationV3?.ledger.spentMicro).toBe(points(9000));
   });
 
-  it('uses 259200 real engine rounds incl. formal gates and keeps the old tail unchanged', () => {
+  it('uses 518400 real engine rounds incl. formal gates and keeps the old tail unchanged', () => {
     let player = rules2(historicalAt(0));
     let seconds = 0;
     expect(CULTIVATION_CURVE_V12.slice(120)).toEqual(CULTIVATION_CURVE.slice(120));
     for (const [duration, gate] of [[70875,29],[202640,59],[784390,109],[238095,120]]) {
-      const tick = applyCultivationTime(player, duration * 1000);
+      const tick = applyCultivationTime(player, duration * 2000);
       player = tick.nextState;
-      seconds += duration;
+      seconds += duration * 2;
       expect(getCultivationIndex(player.realm)).toBe(gate);
       if (gate < 120) {
         expect(getBreakthroughStatus(player)).toMatchObject({ready:true,kind:'realm-tribulation'});
@@ -80,20 +80,20 @@ describe('V1.2 production engine', () => {
       }
       expect(player.realm.cultivationMicro).toBe('0');
     }
-    expect(seconds).toBe(360 * 3600);
-    expect(player.age).toBe(196);
+    expect(seconds).toBe(720 * 3600);
+    expect(player.age).toBe(376);
     expect(player.cultivationV3?.ledger.spentMicro).toBe(points(1170544158));
-    const tail = applyCultivationTime(player, 25_335_000);
+    const tail = applyCultivationTime(player, 50_670_000);
     expect(getCultivationIndex(tail.nextState.realm)).toBe(121);
     expect(tail.nextState.realm.cultivationMicro).toBe(points(5000));
     const start = rules2(historicalAt(0));
-    const before = applyCultivationTime(start, 1199999);
+    const before = applyCultivationTime(start, 2399999);
     expect(getCultivationIndex(before.nextState.realm)).toBe(0);
     expect(getCultivationIndex(applyCultivationTime(before.nextState, 1).nextState.realm)).toBe(1);
     const offline = applyCultivationTime(start, 36 * HOUR);
-    expect(getCultivationIndex(offline.nextState.realm)).toBe(29);
-    expect(offline.nextState.realm.cultivationMicro).toBe(points(1370880));
-    expect(offline.nextState.cultivationV3?.ledger.spentMicro).toBe(points(1333766));
+    expect(getCultivationIndex(offline.nextState.realm)).toBe(28);
+    expect(offline.nextState.realm.cultivationMicro).toBe(points(61692));
+    expect(offline.nextState.cultivationV3?.ledger.spentMicro).toBe(points(1208633));
     expect(offline.summary.nonCultivationElapsedMs).toBe(24 * HOUR);
   });
 
@@ -145,4 +145,12 @@ describe('V1.2 production engine', () => {
     const invalid: PlayerState = {...body, realm:{...body.realm,layer:2}};
     expect(validNumericState(invalid)).toBe(false);
   });
+});
+
+it('调速跨越半轮时保留切换前的收益，后续轮次只用新速率', () => {
+  const p = rules2(historicalAt(0));
+  const split = applyCultivationTime(p, 10000, undefined, undefined, 2500);
+  expect(split.nextState.realm.cultivationMicro).toBe(points(50));
+  const first = applyCultivationTime(p, 2500, undefined, undefined, 2500);
+  expect(applyCultivationTime(first.nextState, 7500).nextState).toEqual(split.nextState);
 });

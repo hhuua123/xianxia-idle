@@ -61,12 +61,18 @@ describe('approved pet V3 numerical rules',()=>{
   expect(()=>trainPetV3({...p,node:59},1,129)).toThrow('pet_color_bottleneck');
   expect(trainPetV3({...p,node:119},4,129).qi).toBe(2335);
  });
- it('applies all 8 duplicate emperor bonuses without an active flag',()=>{
+ it('counts the strongest of eight matching contracts without an active flag',()=>{
   const p={...golden(8),node:120,potentialRanks:{king:7,emperor:7,imperial:7}};
   const wolves=petV3OwnerBonuses(Array.from({length:8},()=>({speciesId:'wolf' as const,progress:p})));
-  expect(wolves.attack).toBeCloseTo(.24);expect(wolves.health).toBe(0);
+  const weak={...p,potentialRanks:{...p.potentialRanks,emperor:1}};
+  for(const pair of [[weak,p],[p,weak]]) {
+    const mixed=petV3OwnerBonuses([...pair.map(progress=>({speciesId:'wolf' as const,progress})),{speciesId:'turtle',progress:p}]);
+    expect(mixed.attack).toBeCloseTo(.03);
+    expect(mixed.magicResist).toBeCloseTo(.09);
+  }
+  expect(wolves.attack).toBeCloseTo(.03);expect(wolves.health).toBe(0);
   const turtles=petV3OwnerBonuses(Array.from({length:8},()=>({speciesId:'turtle' as const,progress:p})));
-  expect(turtles.physicalResist).toBeCloseTo(.72);expect(turtles.magicResist).toBeCloseTo(.72);
+  expect(turtles.physicalResist).toBeCloseTo(.09);expect(turtles.magicResist).toBeCloseTo(.09);
  });
  it('every ordinary level improves all 11 attributes and late refinement recomputes growth',()=>{
   for(const node of [0,15,30,45,60,85,110,125]){

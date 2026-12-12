@@ -61,11 +61,11 @@ function SubsystemCard({ sub, submit, busy, onPick }: { sub: SubsystemConfig; su
       <div className="sys-card-effect">
         {progress ? (
           <>
-            <p><span>当前</span>{effectText(sub, progress.tier, progress.level)}</p>
-            {progress.level < SYSTEM_CONFIG.maxLevel && <p className="is-next"><span>下级</span>{effectText(sub, progress.tier, progress.level + 1)}</p>}
+            <p><span>当前</span>{effectText(player.realm.realmId, sub, progress.tier, progress.level)}</p>
+            {progress.level < SYSTEM_CONFIG.maxLevel && <p className="is-next"><span>下级</span>{effectText(player.realm.realmId, sub, progress.tier, progress.level + 1)}</p>}
           </>
         ) : (
-          <p><span>{tierName(tiers.find((t) => reachable.includes(t)) ?? tiers[0])}一级</span>{effectText(sub, tiers.find((t) => reachable.includes(t)) ?? tiers[0], 1)}</p>
+          <p><span>{tierName(tiers.find((t) => reachable.includes(t)) ?? tiers[0])}一级</span>{effectText(player.realm.realmId, sub, tiers.find((t) => reachable.includes(t)) ?? tiers[0], 1)}</p>
         )}
       </div>
       {claim && progress && (

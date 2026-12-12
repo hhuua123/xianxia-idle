@@ -140,7 +140,7 @@ it('第二切点要求规则能力、空同步与独立备份，先后时段共�
     realm:{realmId:'mortal',cultivationMicro:'0'}}});
 });
 
-it('新云籍走权威 24 分钟教学与首次入宗，测试丹药参数不改变存档', async () => {
+it('新云籍走权威 48 分钟教学与首次入宗，测试丹药参数不改变存档', async () => {
   const db = new MemoryStorage();
   let now = START + DAY;
   const service = new SyncService(db, new MemoryLock(), () => now, {
@@ -156,8 +156,8 @@ it('新云籍走权威 24 分钟教学与首次入宗，测试丹药参数不改
   expect((await act({kind:'testRoots'})).status).toBe(200);
   expect((await act({kind:'testRoots'})).status).toBe(422);
   for (const [seconds, kind, realmId, periodIndex] of [
-    [60,'realmBreakthrough','body',0], [240,'midBreakthrough','body',1],
-    [420,'midBreakthrough','body',2], [720,'realmBreakthrough','qi',0],
+    [120,'realmBreakthrough','body',0], [480,'midBreakthrough','body',1],
+    [840,'midBreakthrough','body',2], [1440,'realmBreakthrough','qi',0],
   ] as const) {
     now += seconds * 1000;
     if (kind === 'realmBreakthrough') {
@@ -169,7 +169,7 @@ it('新云籍走权威 24 分钟教学与首次入宗，测试丹药参数不改
       realm:{realmId,periodIndex,layer:1,cultivationMicro:'0'},injury:{active:false},
     }}});
   }
-  expect((await db.getSave(user.id)).state).toMatchObject({age:16.2,cultivationV3:{ledger:{spentMicro:'518400000'}}});
+  expect((await db.getSave(user.id)).state).toMatchObject({age:16.4,cultivationV3:{ledger:{spentMicro:'518400000'}}});
   expect(await act({kind:'sect',command:{type:'join',sectId:'qingyun'}})).toMatchObject({status:200,
     body:{state:{sect:{currentSectId:'qingyun'},inventory:[{itemId:'gift_sword'}]}}});
 });

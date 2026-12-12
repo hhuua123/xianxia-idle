@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { expect, it } from 'vitest';
 import {
   ATTRIBUTE_RULES_VERSION, QI_SYNC_PROTOCOL, SKILL_SYSTEM_VERSION, createInitialPlayerState, migrateCultivationRulesV2,
@@ -27,7 +28,7 @@ it('archives an active account’s old Qi intent before sending an empty sync, i
   }, async (input,init) => {
     const capabilities = {tribulationRulesVersion:1,attributeRulesVersion:ATTRIBUTE_RULES_VERSION,skillSystemVersion:SKILL_SYSTEM_VERSION,
       qiEconomyCapability:1,qiEconomyRulesVersion:1,qiSyncProtocol:QI_SYNC_PROTOCOL};
-    if (String(input).endsWith('/health')) return Response.json(capabilities);
+    if (String(input).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, ...capabilities});
     posted.push(JSON.parse(String(init?.body)));
     return Response.json({...capabilities,version:3,serverNow:3000,
       economicRulesVersion:2,economicVersion:3,state:newer,actionResults:[]});

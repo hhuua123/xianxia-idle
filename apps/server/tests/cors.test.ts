@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { expect, it } from 'vitest';
 import { buildApp } from '../src/app';
 import { MemoryLock, MemoryStorage } from './memory';
@@ -16,7 +17,7 @@ it('Mac WebView和明确允许的开发来源可预检，外部来源不获得�
       const r = await app.inject({
         method: 'OPTIONS',
         url: '/api/sync',
-        headers: {
+        headers: { 'x-game-rules': currentRules,
           origin,
           'access-control-request-method': 'POST',
           'access-control-request-headers': 'authorization,content-type',
@@ -28,14 +29,14 @@ it('Mac WebView和明确允许的开发来源可预检，外部来源不获得�
     }
     const denied = await app.inject({
       url: '/health',
-      headers: { origin: 'https://evil.example' },
+      headers: { 'x-game-rules': currentRules, origin: 'https://evil.example' },
     });
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
     const unauthenticated = await app.inject({
       method: 'POST',
       url: '/api/sync',
       payload: {},
-      headers: { origin: 'tauri://localhost' },
+      headers: { 'x-game-rules': currentRules, origin: 'tauri://localhost' },
     });
     expect(unauthenticated.statusCode).toBe(401);
   } finally {
@@ -53,14 +54,14 @@ it('跨域白名单可覆盖，默认不信任客户端伪造的代理地址', a
   try {
     const r = await app.inject({
       url: '/ip-test',
-      headers: { origin: 'https://test.example', 'x-forwarded-for': '1.2.3.4' },
+      headers: { 'x-game-rules': currentRules, origin: 'https://test.example', 'x-forwarded-for': '1.2.3.4' },
     });
     expect(r.headers['access-control-allow-origin']).toBe('https://test.example');
     expect(r.headers['access-control-expose-headers']).toContain('Retry-After');
     expect(r.json().ip).not.toBe('1.2.3.4');
     const denied = await app.inject({
       url: '/health',
-      headers: { origin: 'tauri://localhost' },
+      headers: { 'x-game-rules': currentRules, origin: 'tauri://localhost' },
     });
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
   } finally {

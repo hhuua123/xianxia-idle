@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { injectHero } from './accountFixture';
 import { expect, it } from 'vitest';
 import * as g from '@xianxia/shared';
@@ -20,7 +21,7 @@ it('HTTP新号在旧开关缺省时直接领新版配置，旧客户端同步零
     });
     expect(auth.statusCode).toBe(200);
     const {token,user}=auth.json();
-    const send=(payload:object)=>app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{authorization:`Bearer ${token}`},payload});
+    const send=(payload:object)=>app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`},payload});
     const before=await db.getSave(user.id);
     expect(before.state).toMatchObject({spiritQi:0,qiEconomyRulesVersion:2,spiritRoots:{stages:{metal:1,wood:1,water:1,fire:1,earth:1}},qiV2:{rootTested:false,recruited:0}});
     const {clientQiV2:__,...legacy}=request(1);

@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import * as alchemy from '@xianxia/shared';
 import { matchPetReceipt } from '../services/petActions';
 import { it, expect, vi } from 'vitest';
@@ -35,7 +36,7 @@ function fixture() {
   let nextSyncGate: Promise<void> | undefined;
   let mode: 'ok' | 'offline' | 'proxy-failure' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
-    if (String(url).endsWith('/health')) return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     const body = JSON.parse(opts!.body as string);
     requests.push({ url: String(url), body });
     if (String(url).includes('/auth/'))
@@ -504,7 +505,7 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
   const sent: {clientNumericVersion:number;baseVersion:number;actions:unknown[]}[] = [];
   const upgraded = migrateCultivationV3(original, 1000);
   const client = new SyncClient(f.storage,async (url, options)=>{
-    if (String(url).endsWith('/health')) return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     if (String(url).includes('/auth/'))
       return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,token:'fixture',user:{id:'fixture',username:'fixture'},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'},version:1});
     const req = JSON.parse(options!.body as string) as typeof sent[number];

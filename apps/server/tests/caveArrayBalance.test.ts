@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { fetchHero } from './accountFixture';
 import {it,expect} from 'vitest';
 import * as g from '@xianxia/shared';
@@ -24,7 +25,7 @@ it('real HTTP: new array cost is authoritative and receipt/idempotency include s
   seed.state.resources={...seed.state.resources,wood:g.unitsToMicros(96),iron:g.unitsToMicros(84),herb:g.unitsToMicros(84),spiritStone:g.unitsToMicros(419)};
   db.saves.set(user.id,{...seed,userId:user.id});
   const send=async(payload:object)=>{
-   const response=await fetch(`${url}/api/sync/gongfa-v1`,{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify(payload)});
+   const response=await fetch(`${url}/api/sync/gongfa-v1`,{method:'POST',headers:{ 'x-game-rules': currentRules,'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify(payload)});
    return {status:response.status,body:await response.json() as g.SyncResponse};
   };
   const action=g.withQiActionQuote(seed.state,{kind:'upgradeArray'});

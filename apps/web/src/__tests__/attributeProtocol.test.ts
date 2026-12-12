@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { expect, it } from 'vitest';
 import { ATTRIBUTE_RULES_VERSION, SKILL_SYSTEM_VERSION, createInitialPlayerState, type ClientAction } from '@xianxia/shared';
 import { SESSION_KEY, SYNC_QUARANTINE_PREFIX, SyncClient, type Session } from '../services/syncClient';
@@ -7,7 +8,7 @@ function harness(current = false) {
   const session: Session = {
     token:'private-credential', user:{id:'player',username:'hero'},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'}, version:3,
     state:createInitialPlayerState(), pendingActions:[action],
-    clientNumericVersion:3,clientCultivationRulesVersion:2,
+    clientGameRulesVersion:currentRules,clientNumericVersion:3,clientCultivationRulesVersion:2,
     clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:current ? ATTRIBUTE_RULES_VERSION : undefined,
   };
   const memory = new Map([[SESSION_KEY,JSON.stringify(session)]]);
@@ -29,7 +30,7 @@ function harness(current = false) {
   }, async (input, options)=>{
     const url = String(input);
     urls.push(url);
-    if (url.endsWith('/health')) return Response.json({skillSystemVersion: skillRules, attributeRulesVersion:health});
+    if (url.endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: skillRules, attributeRulesVersion:health});
     sent.push(JSON.parse(String(options?.body)));
     return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion:version,version:4,serverNow:2000,
       state:session.state,actionResults:[]}, {status});

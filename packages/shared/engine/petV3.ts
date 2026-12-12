@@ -113,12 +113,12 @@ export function petV3EmperorBonus(p:PetV3Progress,species:PetSpecies){
   const realm=PET_REALMS.indexOf(petV3Node(p.node).realmId),stat=PET_V3.potentialStats[species][1];
   return {stat,fraction:PET_V3.potentialEffectsBp.emperor[p.potentialRanks.emperor-1]/10000*PET_V3.potentialRealmBp[realm]/10000*(stat==='defense'?3:1)};
 }
-/** Add all owned pets, including duplicates; no active-pet restriction or added cap. */
+/** All owned pets qualify. Only the strongest contract per attribute takes effect. */
 export function petV3OwnerBonuses(pets:readonly {speciesId:PetSpecies;progress:PetV3Progress}[]) {
   const result=statRecord(0);
   for(const pet of pets){const {stat,fraction}=petV3EmperorBonus(pet.progress,pet.speciesId);
-    if(stat==='defense'){result.physicalResist+=fraction;result.magicResist+=fraction;}
-    else if(stat==='attack'||stat==='health')result[stat]+=fraction;
+    if(stat==='defense'){result.physicalResist=result.magicResist=Math.max(result.physicalResist,fraction);}
+    else if(stat==='attack'||stat==='health')result[stat]=Math.max(result[stat],fraction);
   }return result;
 }
 function standardGrowth(node:number,id:CombatStatId){

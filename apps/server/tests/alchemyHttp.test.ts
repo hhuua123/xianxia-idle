@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { fetchHero } from './accountFixture';
 import {afterEach,beforeEach,expect,it} from 'vitest';
 import * as g from '@xianxia/shared';
@@ -13,7 +14,7 @@ beforeEach(async()=>{
  for(const id of ['lingcao_2','jingpo_2'])p=g.addItem(p,id,100).nextState;save.state=p;db.saves.set(userId,save);
 });
 afterEach(async()=>{await app.close();});
-async function send(baseVersion:number,action:g.ClientAction,qiRequestId:string){const r=await fetch(url+'/api/sync',{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,baseVersion,actions:[action],qiRequestId})});return {status:r.status,body:await r.json() as g.SyncResponse};}
+async function send(baseVersion:number,action:g.ClientAction,qiRequestId:string){const r=await fetch(url+'/api/sync',{method:'POST',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,baseVersion,actions:[action],qiRequestId})});return {status:r.status,body:await r.json() as g.SyncResponse};}
 it('HTTP authoritative furnace commits once, recovers exact receipt and rejects an unrelated stale request',async()=>{
  const before=await db.getSave(userId),intent={type:'craft' as const,recipeId:'foundation_breakthrough',batches:1};const action:g.ClientAction={kind:'growth',command:{type:'alchemy',intent,actionId:1,quote:g.alchemyQuote(before.state,intent)}};
  const r=await send(before.version,action,'1'.repeat(32));expect(r.status,JSON.stringify(r.body)).toBe(200);expect(r.body.actionResults[0]).toMatchObject({kind:'alchemy',actionId:1,batches:1});expect(r.body.qiActionCommit).toEqual({requestId:'1'.repeat(32),version:before.version+1});

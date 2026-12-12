@@ -308,7 +308,8 @@ export class SyncService {
         : rulesCutover
           ? g.settleCultivationRulesCutover(validated, elapsedMs, rulesCutover.prefixMs, rulesCutover.effectiveAt)
           : economicVersion === 3
-          ? g.applyCultivationTime(validated, elapsedMs, undefined, privateCultivationSeed(before.rngSeed))
+          ? g.applyCultivationTime(validated, elapsedMs, undefined, privateCultivationSeed(before.rngSeed),
+              Math.min(elapsedMs, Math.max(0, (this.cultivation.paceEffectiveAt ?? 0) - before.lastSyncAt)))
           : g.applyTimeTick(validated, Math.min(Math.floor(totalLegacyMs / 1000), g.TIME.maxOfflineSeconds));
       const pendingMs = economicVersion === 3 ? 0 : totalLegacyMs % 1000;
       const backup: CultivationBackup = {

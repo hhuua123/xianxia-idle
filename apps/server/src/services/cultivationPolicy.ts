@@ -1,6 +1,7 @@
 export interface CultivationPolicy {
   /** A fixed UTC epoch in milliseconds. Absent in normal predeployment. */
   effectiveAt?: number;
+  paceEffectiveAt?: number;
   rulesEffectiveAt?: number;
   qiEffectiveAt?: number;
   qiV2EffectiveAt?: number;
@@ -22,6 +23,7 @@ export function cultivationPolicyFromEnv(env: NodeJS.ProcessEnv): CultivationPol
   const qiEffectiveAt = readInstant(env.QI_ECONOMY_EFFECTIVE_AT, 'QI_ECONOMY_EFFECTIVE_AT');
   return {
     effectiveAt: readInstant(env.CULTIVATION_BALANCE_EFFECTIVE_AT, 'CULTIVATION_BALANCE_EFFECTIVE_AT'),
+    paceEffectiveAt: readInstant(env.CULTIVATION_PACE_EFFECTIVE_AT, 'CULTIVATION_PACE_EFFECTIVE_AT'),
     rulesEffectiveAt: readInstant(env.CULTIVATION_RULES_EFFECTIVE_AT, 'CULTIVATION_RULES_EFFECTIVE_AT'),
     ...(qiEffectiveAt !== undefined && { qiEffectiveAt }),
     requireQiV2Registration:true,

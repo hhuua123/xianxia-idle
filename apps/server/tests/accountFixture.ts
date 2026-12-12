@@ -16,11 +16,11 @@ const profilePayload = (payload: Record<string, unknown>) => ({
 
 /** 注册并立即创建角色（inject 版）。注册失败时原样返回注册响应。 */
 export async function injectHero(app: FastifyInstance, payload: Record<string, unknown>) {
-  const registered = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { deviceId: randomUUID(), ...payload } });
+  const registered = await app.inject({ method: 'POST', url: '/api/auth/register', headers: { 'x-game-rules': g.GAME_RULES_VERSION }, payload: { deviceId: randomUUID(), ...payload } });
   if (registered.statusCode !== 200) return registered;
   const created = await app.inject({
     method: 'POST', url: '/api/profile',
-    headers: { authorization: `Bearer ${registered.json().token}` },
+    headers: { 'x-game-rules': g.GAME_RULES_VERSION, authorization: `Bearer ${registered.json().token}` },
     payload: profilePayload(payload),
   });
   if (created.statusCode !== 200) throw new Error(`创角失败 ${created.statusCode} ${created.body}`);
@@ -30,14 +30,14 @@ export async function injectHero(app: FastifyInstance, payload: Record<string, u
 /** 注册并立即创建角色（真实 HTTP 版），返回注册响应。 */
 export async function fetchHero(url: string, payload: Record<string, unknown>) {
   const registered = await fetch(`${url}/api/auth/register`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
+    method: 'POST', headers: { 'x-game-rules': g.GAME_RULES_VERSION, 'content-type': 'application/json' },
     body: JSON.stringify({ deviceId: randomUUID(), ...payload }),
   });
   if (registered.status !== 200) return registered;
   const text = await registered.text();
   const created = await fetch(`${url}/api/profile`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${JSON.parse(text).token}` },
+    headers: { 'x-game-rules': g.GAME_RULES_VERSION, 'content-type': 'application/json', authorization: `Bearer ${JSON.parse(text).token}` },
     body: JSON.stringify(profilePayload(payload)),
   });
   if (created.status !== 200) throw new Error(`创角失败 ${created.status} ${await created.text()}`);

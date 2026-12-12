@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import { getPlayerAvatars, REALMS, unitsToMicros, addItem } from '@xianxia/shared';
+import { GAME_RULES_VERSION, getPlayerAvatars, REALMS, unitsToMicros, addItem } from '@xianxia/shared';
 import { MemoryLock } from '../../tests/memory';
 import { buildApp } from '../app';
 import { PrismaStorage } from '../services/prismaStorage';
@@ -20,8 +20,8 @@ const db = new PrismaClient({ datasourceUrl: url });
 const origin = 'http://localhost:5191';
 const demo = { username: 'demo_001', password: randomBytes(20).toString('hex') };
 const catalog = {
-  dir: join(dir, 'releases'),
-  publicKey: readFileSync(join(dir, 'public'), 'utf8'),
+  dir: join(dir, 'releases', GAME_RULES_VERSION),
+  publicKey: readFileSync(join(dir, 'releases', GAME_RULES_VERSION, 'public'), 'utf8'),
   channel: 'dev' as const,
 };
 const names =
@@ -107,7 +107,7 @@ async function seed() {
     {
       action: 'release',
       title: '青岚问道',
-      version: '0.2.1',
+      version: '0.2.4',
       percent: 25,
       body: '首批开放新版本体验，验证更新下载和游戏邮箱。',
     },

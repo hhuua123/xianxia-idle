@@ -116,8 +116,8 @@ describe('系统：合成、升级与效果', () => {
     open(p, 'atk', 'white', 10);
     open(p, 'hp', 'green', 10);
     const after = g.computeCombatStats(p);
-    expect(after.attack).toBeGreaterThanOrEqual(before.attack + 240);
-    expect(after.health).toBeGreaterThanOrEqual(before.health + 6000);
+    expect(after.attack).toBeGreaterThanOrEqual(before.attack + 10);
+    expect(after.health).toBeGreaterThanOrEqual(before.health + 240);
     open(p, 'tribulation', 'green', 10);
     expect(g.systemTribulationBonus(p)).toBeCloseTo(0.0325, 6);
   });
@@ -238,4 +238,16 @@ describe('系统：回收、任务与商店', () => {
     expect(g.clientActionSchema.safeParse({ kind: 'system', command: { type: 'draw', pool: 'bronze', count: 10, results: [] } }).success).toBe(false);
     expect(g.clientActionSchema.safeParse({ kind: 'system', command: { type: 'claim', system: 'cave_farm', amount: 999 } }).success).toBe(false);
   });
+});
+
+it('天机固定加成随境界递增，升级不依赖解锁时的境界', () => {
+  const p = create();
+  open(p, 'atk', 'white', 10);
+  open(p, 'hp', 'green', 10);
+  for (const [index,realm] of g.REALMS.entries()) {
+    p.realm.realmId=realm.id;
+    expect(g.systemStatBonuses(p)).toMatchObject({
+      attack:[10,17,29,53,101,240][index], health:[240,420,720,1320,2520,6000][index],
+    });
+  }
 });

@@ -1,3 +1,4 @@
+import balance from '../config/balanceV021.json';
 /**
  * 系统（随身天机）存档结构与只读效果。
  * 本文件只依赖配置与类型，供属性、洞府、渡劫、每日重置等底层模块引用，避免循环依赖。
@@ -121,12 +122,16 @@ function effectOf(state: PlayerState, id: string) {
 }
 
 /** 战斗子系统的固定属性加成（与装备、功法同属固定来源，参与灵根百分比放大）。 */
+const realmShare = balance.systemStatPercent;
+export function effectiveSystemStat(realm: PlayerState['realm']['realmId'], raw:number) {
+  return Math.round(raw * realmShare[realm] / 100);
+}
 export function systemStatBonuses(state: PlayerState): Partial<Record<'attack' | 'health' | 'physicalResist' | 'magicResist', number>> {
   const out: Partial<Record<'attack' | 'health' | 'physicalResist' | 'magicResist', number>> = {};
   for (const sub of SYSTEM_CONFIG.subsystems) {
     if (sub.kind !== 'stat' || !sub.stat) continue;
     const e = effectOf(state, sub.id);
-    if (e) out[sub.stat] = (out[sub.stat] ?? 0) + curveValue(e.effect.stat, e.level);
+    if (e) out[sub.stat] = (out[sub.stat] ?? 0) + effectiveSystemStat(state.realm.realmId, curveValue(e.effect.stat, e.level));
   }
   return out;
 }

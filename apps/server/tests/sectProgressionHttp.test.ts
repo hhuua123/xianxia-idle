@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { fetchHero } from './accountFixture';
 import {afterEach,beforeEach,expect,it} from 'vitest';
 import * as g from '@xianxia/shared';
@@ -14,7 +15,7 @@ beforeEach(async()=>{
  p=g.addItem(p,'pojing_pill_2',3).nextState;save.state=p;db.saves.set(userId,save);
 });
 afterEach(async()=>{await app.close();});
-async function send(baseVersion:number,action:g.ClientAction,id:string){const r=await fetch(url+'/api/sync/gongfa-v1',{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1,baseVersion,actions:[action],qiRequestId:id})});return{status:r.status,body:await r.json() as g.SyncResponse};}
+async function send(baseVersion:number,action:g.ClientAction,id:string){const r=await fetch(url+'/api/sync/gongfa-v1',{method:'POST',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1,baseVersion,actions:[action],qiRequestId:id})});return{status:r.status,body:await r.json() as g.SyncResponse};}
 it('HTTP闭关、工具与悬赏真实落库；相同请求ID的重试只结算一次',async()=>{
  for(const [n,action] of ([
   {kind:'sect',command:{type:'retreat'}},
@@ -75,7 +76,7 @@ it('V4自动历练真实扣精力不扣令，重试不双结；随机打造和�
  const committed=await db.getSave(userId);expect(committed.state.stamina.current).toBe(save.state.stamina.current-1);expect((await send(save.version,action,'f'.repeat(32))).status).toBe(200);expect(await db.getSave(userId)).toEqual(committed);
  const intent:g.ForgingIntent={type:'craft',recipeId:'foundation_weapon'};
  for(const random of [action,{kind:'growth',command:{type:'forging',intent,actionId:1,quote:g.forgingQuote(committed.state,intent)}}] satisfies g.ClientAction[]){
-  const r=await fetch(url+'/api/sync/gongfa-v1',{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1,baseVersion:committed.version,actions:[random,{kind:'world',command:{type:'towerSweep',floors:1}}]})});
+  const r=await fetch(url+'/api/sync/gongfa-v1',{method:'POST',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:g.ATTRIBUTE_RULES_VERSION,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1,baseVersion:committed.version,actions:[random,{kind:'world',command:{type:'towerSweep',floors:1}}]})});
   const body=await r.json();expect(r.status,JSON.stringify(body)).toBe(422);expect(db.flags.at(-1)?.reason).toBe('random_action_must_be_last');expect(await db.getSave(userId)).toEqual(committed);
  }
 });

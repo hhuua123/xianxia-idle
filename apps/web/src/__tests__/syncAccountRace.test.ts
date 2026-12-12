@@ -1,3 +1,4 @@
+import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
 import { expect, it } from 'vitest';
 import { setImmediate as settle } from 'node:timers/promises';
 import { createInitialPlayerState, SYNC_INTERVAL_MS, type SyncResponse } from '@xianxia/shared';
@@ -58,7 +59,7 @@ function harness() {
       },
     },
     async (url, options) => {
-    if (String(url).endsWith('/health')) return Response.json({skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
       const token = new Headers(options?.headers).get('Authorization') ?? '';
       if (String(url).includes('/auth/')) {
         const { username } = JSON.parse(options!.body as string) as { username: string };
