@@ -1,0 +1,22 @@
+name: xianxia-private
+services:
+  vpn:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    entrypoint: ["/usr/local/bin/tailscaled"]
+    command: ["--tun=userspace-networking", "--state=/var/lib/tailscale/tailscaled.state", "--no-logs-no-support"]
+    volumes:
+      - ./bin/tailscale:/usr/local/bin/tailscale:ro
+      - ./bin/tailscaled:/usr/local/bin/tailscaled:ro
+      - ./state:/var/lib/tailscale
+    extra_hosts:
+      - "game-host:host-gateway"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  game:
+    network_mode: service:vpn
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    volumes:
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
+      - /var/lib/docker/volumes/qr-ordering_caddy_config/_data/xiuxian:/srv/releases:ro
