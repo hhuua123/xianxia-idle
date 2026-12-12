@@ -6,7 +6,7 @@ import { formatRealmNode } from '../lib/realmPresentation';
 import { InfoPopover } from '../components/game/InfoPopover';
 /** 修炼页：境界插画、修为/寿元进度、测灵根、破境与渡劫（GDD §9） */
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import {
   TRIBULATION,
   getBreakthroughStatus,
@@ -80,7 +80,8 @@ export function CultivationScene() {
     decaying ? 'is-decaying' : '',
     gauge.full ? 'is-full' : '',
   ].filter(Boolean).join(' ');
-  const actor = realmActor(player.realm.realmId);
+  const { profile } = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
+  const actor = realmActor(player.realm.realmId, profile?.gender ?? 'male');
   const fx = realmFx(player.realm.realmId);
   const layerKey = `${player.realm.realmId}:${player.realm.periodIndex}:${player.realm.layer}`;
   const failBonus =

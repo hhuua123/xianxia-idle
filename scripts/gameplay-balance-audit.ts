@@ -1,4 +1,5 @@
 // Run with pnpm audit:game. Fixtures measure isolated effects, not actual player distribution.
+import './lifespan-audit';
 import { advanceCultivationV3 } from '../packages/shared/engine/cultivationV3';
 import assert from 'node:assert/strict';
 import * as g from '../packages/shared/index';

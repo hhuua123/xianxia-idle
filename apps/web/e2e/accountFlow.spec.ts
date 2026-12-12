@@ -65,12 +65,26 @@ for (const width of [375, 1280])
     await testRoots.click();
     await expect(testRoots).toHaveCount(0);
     await page.getByRole('button', {name: '返回大厅'}).click();
+    const actor = page.locator('.lv2-actor-img');
+    await expect(actor).toHaveAttribute('src', '/assets/lobby_v2/actors/actor_female.webp');
+    await expect(actor).toBeInViewport();
+    await expect.poll(() => actor.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByRole('heading', { name: '青云子', exact: true }).first()).toBeVisible();
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('xianxia-local-save')))).toEqual([]);
     await page.reload();
     await expect(page.getByRole('heading', { name: '青云子', exact: true }).first()).toBeVisible();
+    await expect(actor).toHaveAttribute('src', '/assets/lobby_v2/actors/actor_female.webp');
     await expect(form).toBeHidden();
   });
+
+test('男修登录大厅仍显示原有打坐立绘', async ({ page }) => {
+  const account = await seedAccount(page);
+  await page.goto('/');
+  await loginAs(page, account.username, account.password);
+  const actor = page.locator('.lv2-actor-img');
+  await expect(actor).toHaveAttribute('src', '/assets/lobby_v2/actors/actor_base.webp');
+  await expect(actor).toBeInViewport();
+});
 
 test('账号记忆：退出后列表显示道号#编号与账号名，记住密码可一键切换', async ({ page }) => {
   test.setTimeout(60000);

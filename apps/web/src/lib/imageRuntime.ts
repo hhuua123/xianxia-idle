@@ -7,7 +7,7 @@ declare const __GAME_IMAGE_ORIGIN__: string;
 const revisions = __GAME_IMAGE_REVISIONS__;
 const origin = __GAME_IMAGE_ORIGIN__;
 function image(path: string) {
-  return revisions[path] ? origin + path + '?v=' + revisions[path] : path;
+  return revisions[path] ? origin + revisions[path] : path;
 }
 
 function assets(value: string) {

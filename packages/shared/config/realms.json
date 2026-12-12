@@ -40,7 +40,7 @@
       "layersPerPeriod": 10,
       "expPerLayer": 6480,
       "cultivationPerYear": 36000,
-      "baseLifespan": 100,
+      "baseLifespan": 150,
       "nextRealmId": "qi",
       "tribulation": {
         "baseSuccessRate": 0.6,
@@ -58,7 +58,7 @@
       "layersPerPeriod": 10,
       "expPerLayer": 11520,
       "cultivationPerYear": 57600,
-      "baseLifespan": 130,
+      "baseLifespan": 260,
       "nextRealmId": "foundation",
       "tribulation": {
         "baseSuccessRate": 0.55,
@@ -76,7 +76,7 @@
       "layersPerPeriod": 10,
       "expPerLayer": 69120,
       "cultivationPerYear": 115200,
-      "baseLifespan": 220,
+      "baseLifespan": 600,
       "nextRealmId": "jindan",
       "tribulation": {
         "baseSuccessRate": 0.5,
@@ -94,7 +94,7 @@
       "layersPerPeriod": 10,
       "expPerLayer": 187200,
       "cultivationPerYear": 172800,
-      "baseLifespan": 420,
+      "baseLifespan": 1500,
       "nextRealmId": "yuanying",
       "tribulation": {
         "baseSuccessRate": 0.5,
@@ -112,7 +112,7 @@
       "layersPerPeriod": 10,
       "expPerLayer": 892800,
       "cultivationPerYear": 374400,
-      "baseLifespan": 700,
+      "baseLifespan": 3500,
       "nextRealmId": null,
       "tribulation": null,
       "legacyExpPerLayer": 310,

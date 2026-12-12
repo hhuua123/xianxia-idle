@@ -1,5 +1,5 @@
 /** 大厅场景：底图、入口地标与中央人物。全部为展示推导，不参与结算。 */
-import { getRealmConfig, realmMeets, type PlayerState, type RealmId } from '@xianxia/shared';
+import { getRealmConfig, realmMeets, type PlayerGender, type PlayerState, type RealmId } from '@xianxia/shared';
 import scene from './lobby_scene.json';
 
 export type LobbyBackdrop = 'day' | 'night';
@@ -27,7 +27,7 @@ export const LOBBY_SCENE = scene as {
   /** 手机竖屏的独立竖图；portraitMedia 与样式里的竖屏布局条件一致。 */
   portraitBackdrops: Record<LobbyBackdrop, string>;
   portraitMedia: string;
-  actor: { default: string; cutouts: Record<string, string> };
+  actor: Record<PlayerGender, { default: string; cutouts: Record<string, string> }>;
   realmFx: Record<string, RealmFx[]>;
   props: LobbyProp[];
 };
@@ -42,13 +42,14 @@ export function lobbyBackdrop(dark: boolean): LobbyBackdrop {
 
 /**
  * 中央打坐人物：有境界专属透明抠图时用抠图（画幅留白较多，需放大对齐），
- * 其余境界统一用大厅透明人物，不把带背景的境界插画叠在场景上。
+ * 其余境界使用同性别的基础立绘，不把带背景的境界插画叠在场景上。
  */
-export function realmActor(realmId: string) {
-  const cutout = LOBBY_SCENE.actor.cutouts[realmId];
+export function realmActor(realmId: string, gender: PlayerGender) {
+  const actor = LOBBY_SCENE.actor[gender];
+  const cutout = actor.cutouts[realmId];
   return cutout
     ? { src: cutout, cutout: true as const }
-    : { src: lobbyAsset(LOBBY_SCENE.actor.default), cutout: false as const };
+    : { src: lobbyAsset(actor.default), cutout: false as const };
 }
 
 /** 境界灵气特效：未配置的境界不加额外特效。 */

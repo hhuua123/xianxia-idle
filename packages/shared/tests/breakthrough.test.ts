@@ -159,7 +159,7 @@ describe('attemptMidStageBreakthrough：中阶段手动破境', () => {
 });
 
 describe('attemptRealmBreakthrough：凡人 → 锻体免渡劫直通', () => {
-  it('无需随机参数直接晋升：寿元上限提升至锻体基准 100', () => {
+  it('无需随机参数直接晋升：寿元上限提升至锻体基准 150', () => {
     const state = mortalReadyState();
     const result = attemptRealmBreakthrough(state);
     expect(result.ok).toBe(true);
@@ -176,7 +176,7 @@ describe('attemptRealmBreakthrough：凡人 → 锻体免渡劫直通', () => {
       layer: 1,
       cultivationMicro: 0,
     });
-    expect(result.nextState.lifespan.base).toBe(100);
+    expect(result.nextState.lifespan.base).toBe(150);
   });
 });
 
@@ -283,7 +283,7 @@ describe('attemptRealmBreakthrough：大境界渡劫（权威随机值驱动）'
       layer: 1,
       cultivationMicro: 0,
     });
-    expect(result.nextState.lifespan.base).toBe(220);
+    expect(result.nextState.lifespan.base).toBe(600);
     expect(result.nextState.breakthroughFailCount).toBe(0);
     expect(result.nextState.injury.active).toBe(false);
   });

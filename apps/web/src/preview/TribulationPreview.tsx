@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   enableManualTribulation, getTribulationPlan, createInitialPlayerState, migrateCultivationV3, migrateCultivationRulesV2,
-  getCultivationLayer, CULTIVATION_MICROS_PER_POINT, attemptRealmBreakthrough, addItem,
+  getRealmConfig, getCultivationLayer, CULTIVATION_MICROS_PER_POINT, attemptRealmBreakthrough, addItem,
 } from '@xianxia/shared';
 import { TribulationSceneContent, type TribulationResult } from '../components/game/BreakthroughCelebrationOverlay';
 import { useTribulationSequence } from '../components/game/useTribulationSequence';
@@ -12,7 +12,7 @@ function sample(outcome: 'success' | 'fail', thunderCount: 3 | 6 | 9) {
   const at = 1800000000000;
   let before = enableManualTribulation(migrateCultivationRulesV2(migrateCultivationV3(createInitialPlayerState(), at), at));
   before.realm = { realmId:'qi',periodIndex:thunderCount === 9 ? 2 : 0,layer:thunderCount === 3 ? 1 : 10,cultivationMicro:'0' };
-  before.lifespan.base = 130;
+  before.lifespan.base = getRealmConfig(before.realm.realmId).baseLifespan;
   const cost = BigInt(getCultivationLayer(before.realm, 2).nextCostPoints!) * BigInt(CULTIVATION_MICROS_PER_POINT);
   before.realm.cultivationMicro = (cost * 12n / 10n).toString();
   before.cultivationV3!.ledger.openingMicro = before.realm.cultivationMicro;

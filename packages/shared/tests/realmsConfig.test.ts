@@ -83,8 +83,8 @@ describe('realms.json 数据驱动配置校验', () => {
     }
   });
 
-  it('基础寿元上限严格等于 GDD 数值：80 / 100 / 130 / 220 / 420 / 700', () => {
-    expect(REALMS.map((r) => r.baseLifespan)).toEqual([80, 100, 130, 220, 420, 700]);
+  it('基础寿元上限严格等于 GDD 数值：80 / 150 / 260 / 600 / 1500 / 3500', () => {
+    expect(REALMS.map((r) => r.baseLifespan)).toEqual([80, 150, 260, 600, 1500, 3500]);
   });
 
   it('nextRealmId 链路正确：凡人免渡劫直通锻体，元婴初期为版本终点', () => {

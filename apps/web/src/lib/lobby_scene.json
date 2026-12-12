@@ -10,10 +10,16 @@
   },
   "portraitMedia": "(max-width: 900px) and (max-aspect-ratio: 4/3)",
   "actor": {
-    "default": "actors/actor_base.webp",
-    "cutouts": {
-      "body": "/assets/realm/cutout/realm_body.webp",
-      "jindan": "/assets/realm/cutout/realm_jindan.webp"
+    "male": {
+      "default": "actors/actor_base.webp",
+      "cutouts": {
+        "body": "/assets/realm/cutout/realm_body.webp",
+        "jindan": "/assets/realm/cutout/realm_jindan.webp"
+      }
+    },
+    "female": {
+      "default": "actors/actor_female.webp",
+      "cutouts": {}
     }
   },
   "realmFx": {

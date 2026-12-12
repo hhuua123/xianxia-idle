@@ -25,6 +25,47 @@
       ],
       "port": 5184,
       "url": "http://127.0.0.1:5184"
+    },
+    {
+      "name": "account-test-api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "server",
+        "exec",
+        "tsx",
+        "tests/browserServer.ts"
+      ],
+      "port": 3184
+    },
+    {
+      "name": "account-test-web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "API_PROXY_TARGET=http://127.0.0.1:3184 pnpm --filter @xianxia/web exec vite --host 127.0.0.1 --port 5186 --strictPort"
+      ],
+      "port": 5186,
+      "url": "http://127.0.0.1:5186"
+    },
+    {
+      "name": "story-test-api",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "E2E_API_PORT=3194 E2E_WEB_ORIGIN=http://127.0.0.1:5194 pnpm --filter server exec tsx tests/browserServer.ts"
+      ],
+      "port": 3194
+    },
+    {
+      "name": "story-test-web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "API_PROXY_TARGET=http://127.0.0.1:3194 pnpm --filter @xianxia/web exec vite --host 127.0.0.1 --port 5194 --strictPort"
+      ],
+      "port": 5194,
+      "url": "http://127.0.0.1:5194"
     }
   ]
 }

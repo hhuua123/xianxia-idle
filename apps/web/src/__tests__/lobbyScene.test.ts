@@ -8,10 +8,14 @@ describe('大厅场景', () => {
     expect(lobbyBackdrop(false)).toBe('day');
   });
 
-  it('有境界抠图的用抠图，其余统一用大厅透明人物', () => {
-    expect(realmActor('body')).toEqual({ cutout: true, src: '/assets/realm/cutout/realm_body.webp' });
-    expect(realmActor('qi')).toEqual({ cutout: false, src: '/assets/lobby_v2/actors/actor_base.webp' });
-    expect(realmActor('mortal').cutout).toBe(false);
+  it('男修按境界使用专属图或基础立绘', () => {
+    expect(realmActor('body', 'male')).toEqual({ cutout: true, src: '/assets/realm/cutout/realm_body.webp' });
+    expect(realmActor('qi', 'male')).toEqual({ cutout: false, src: '/assets/lobby_v2/actors/actor_base.webp' });
+    expect(realmActor('mortal', 'male').cutout).toBe(false);
+  });
+
+  it.each(['mortal', 'body', 'qi', 'foundation', 'jindan', 'yuanying'])('女修在 %s 境界保持女修立绘', (realm) => {
+    expect(realmActor(realm, 'female')).toEqual({ cutout: false, src: '/assets/lobby_v2/actors/actor_female.webp' });
   });
 
   it('未配置的境界没有额外灵气特效', () => {

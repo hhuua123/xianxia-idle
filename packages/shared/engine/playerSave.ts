@@ -18,7 +18,7 @@ import { caveV2StaffCap } from './qiV2Config';
 import { QI_ECONOMY } from './qiConfig';
 import type { PlayerState } from '../types/player';
 import { CAVE_FACILITIES, CAVE_SERVANTS_TOTAL_MAX, facilityMaxLevel } from './cave';
-import { REALMS, TIME } from './config';
+import { getLegacyRealmConfig, getRealmConfig, REALMS, TIME } from './config';
 import { validCommerceState } from './commerce';
 import { getCultivationStorageCap } from './cultivation';
 import { ENCOUNTERS } from './encounter';
@@ -208,7 +208,12 @@ export function prepareCloudPlayerSave(input: PlayerState) {
   if (!era.duty) prepared = migrateSectDuty(prepared);
   if (!era.commerce) prepared = migrateCommerceState(prepared);
   if (!era.identity) prepared = { ...prepared, ...lobbyIdentityDefaults(prepared) };
-  const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : raw;
+  // Both settlement paths need the same cap, including pre-V3 denomination cutovers.
+  const id = prepared.realm.realmId;
+  const base = getRealmConfig(id).baseLifespan;
+  if (prepared.lifespan.base === getLegacyRealmConfig(id).baseLifespan && base > prepared.lifespan.base)
+    prepared = { ...prepared, lifespan: { ...prepared.lifespan, base } };
+  const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : prepared;
   if (!validPlayerSaveState(state)) throw new Error('Invalid saved player');
   const migrated=backfillBestiaryHistory(normalizeAlchemy(migratePetsV3(normalizePets(migrateCaveArrayBalance(state)))));
   if (!validPlayerSaveState(migrated)) throw new Error('Invalid migrated player');

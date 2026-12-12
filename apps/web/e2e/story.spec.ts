@@ -3,7 +3,7 @@ import * as shared from '@xianxia/shared';
 import { loginAs, seedAccount } from './accountHelpers';
 
 for (const width of [375, 1280])
-  test(`序章：首次进入自动播放，逐字、分支、回看、快进，播完写入云端不再弹出 ${width}`, async ({ page }) => {
+  test(`序章：首次进入自动播放，逐字、分支、自动、静音，播完写入云端不再弹出 ${width}`, async ({ page }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width, height: width === 375 ? 812 : 820 });
     const account = await seedAccount(page, undefined, { prologue: true });
@@ -40,20 +40,24 @@ for (const width of [375, 1280])
     await expect(story).toContainText('#');
     await expect(story).not.toContainText('{道号}');
 
-    await story.getByRole('button', { name: '快进', exact: true }).click();
+    await advanceTo('天机系统', 'click');
+    await expect(line).toContainText('测试道友，我是天机系统');
+    const toolbar = story.getByRole('toolbar');
+    await expect(toolbar.getByRole('button')).toHaveText(['自动', '静音', '跳过']);
+    const mute = toolbar.getByRole('button', { name: '静音' });
+    const auto = toolbar.getByRole('button', { name: '自动' });
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await auto.click();
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    await expect(auto).toHaveAttribute('aria-pressed', 'true');
     const choices = story.getByRole('navigation', { name: '请选择' });
-    await expect(choices).toBeVisible();
-    await expect(story.getByRole('button', { name: '快进', exact: true })).toHaveAttribute('aria-pressed', 'false');
-    await expect(story.getByRole('button', { name: '跳过', exact: true })).toBeDisabled();
+    await expect(choices).toBeVisible({ timeout: 20000 });
+    await expect(auto).toHaveAttribute('aria-pressed', 'false');
+    await expect(toolbar.getByRole('button', { name: '跳过' })).toBeDisabled();
     await page.keyboard.press('2');
     await expect(choices).toBeHidden();
-
-    await story.getByRole('button', { name: '回看', exact: true }).click();
-    const log = story.getByRole('dialog', { name: '剧情回看' });
-    await expect(log).toContainText('> 让我自己试试。');
-    await expect(log).toContainText('测试道友，我是天机系统');
-    await log.getByRole('button', { name: '返回', exact: true }).click();
-    await expect(log).toBeHidden();
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
 
     await story.getByRole('button', { name: '跳过', exact: true }).click();
     await story.getByRole('alertdialog').getByRole('button', { name: '跳过', exact: true }).click();
@@ -67,6 +71,10 @@ for (const width of [375, 1280])
     await expect(page.getByRole('button', { name: '免费测灵根', exact: true })).toBeVisible();
     await page.waitForTimeout(800);
     await expect(story).toBeHidden();
+    await page.goto('/?story=prologue');
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
   });
 
 test('预览参数 ?story= 可重看已完成的剧情', async ({ page }) => {
