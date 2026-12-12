@@ -1,0 +1,21 @@
+{
+  "id": "opening",
+  "title": "楔子 · 雾里闻铃",
+  "endings": { "name": "留名" },
+  "scenes": {
+    "dawn": { "name": "川国 · 青石林", "image": "/assets/lobby/scene_dawn.webp", "portraitImage": "/assets/lobby/scene_dawn_portrait.webp" }
+  },
+  "characters": {
+    "disciple": { "name": "苏若竹", "title": "采药弟子", "portraits": { "default": "/assets/npc/npc_youth_f5.webp" } }
+  },
+  "steps": [
+    { "t": "scene", "scene": "dawn" },
+    { "t": "narrate", "text": "山下人说，青石林里有一口无舌的铜铃。凡人若能听见它响，便有了求仙的缘分。" },
+    { "t": "narrate", "text": "你在铃下守了七夜。第八天清晨，正要收拾行囊，雾里忽然传来一声脆响。" },
+    { "t": "show", "slot": "right", "character": "disciple" },
+    { "t": "say", "who": "disciple", "text": "哎，当心脚下！……你也听见了？" },
+    { "t": "narrate", "text": "背着药篓的姑娘从石阶上探出头。她腰间挂着一串小铃，都用棉线缠得严严实实。" },
+    { "t": "say", "who": "disciple", "text": "我叫苏若竹。守林的老爷子叫我来接听见铃声的人。你叫什么名字？" },
+    { "t": "end", "ending": "name" }
+  ]
+}

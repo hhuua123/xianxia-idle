@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import * as shared from '@xianxia/shared';
 import { loginAs, seedAccount } from './accountHelpers';
 
 for (const width of [375, 1280])
@@ -26,16 +27,16 @@ for (const width of [375, 1280])
     // 逐字中第一次点击补全整句，不会跳到下一句。
     await expect(lineDone).toBeHidden();
     await line.click();
-    await expect(line).toHaveText('川国东陲，青石林外。晨雾未散，山风里带着草木与露水的气味。');
+    await expect(line).toHaveText('我叫测试道友。方才那声铃响，你也听见了？');
     await expect(lineDone).toBeVisible();
-    await expect(story.getByRole('heading')).toHaveCount(0);
+    await expect(story.getByRole('heading')).toHaveText('测试道友');
 
     await advanceTo('苏若竹', 'space');
     await expect(story.locator('.story-actor[data-active] figcaption')).toHaveText('苏若竹');
     await expect(story).toContainText('采药弟子');
 
     await advanceTo('测试道友', 'click');
-    await expect(line).toContainText('在下测试道友，一介散修');
+    await expect(line).toContainText('引清炁，归丹田');
     await expect(story).toContainText('#');
     await expect(story).not.toContainText('{道号}');
 
@@ -49,21 +50,21 @@ for (const width of [375, 1280])
 
     await story.getByRole('button', { name: '回看', exact: true }).click();
     const log = story.getByRole('dialog', { name: '剧情回看' });
-    await expect(log).toContainText('> 按剑不语，静观其变');
-    await expect(log).toContainText('原来是测试道友道友');
+    await expect(log).toContainText('> 让我自己试试。');
+    await expect(log).toContainText('测试道友，我是天机系统');
     await log.getByRole('button', { name: '返回', exact: true }).click();
     await expect(log).toBeHidden();
 
     await story.getByRole('button', { name: '跳过', exact: true }).click();
     await story.getByRole('alertdialog').getByRole('button', { name: '跳过', exact: true }).click();
     await expect(story).toBeHidden();
-    await expect(page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: '免费测灵根', exact: true })).toBeVisible();
 
     // 完成记录已由服务端写入：等同步落地后刷新，不再弹出。
     await expect.poll(() => page.evaluate(() => !!document.querySelector('.story'))).toBe(false);
     await page.waitForTimeout(1500);
     await page.reload();
-    await expect(page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: '免费测灵根', exact: true })).toBeVisible();
     await page.waitForTimeout(800);
     await expect(story).toBeHidden();
   });
@@ -73,4 +74,14 @@ test('预览参数 ?story= 可重看已完成的剧情', async ({ page }) => {
   await page.goto('/?story=prologue');
   await loginAs(page, account.username, account.password);
   await expect(page.getByRole('dialog', { name: '序章 · 青石问道' })).toBeVisible();
+});
+
+test('已测灵但缺少序章记录的存档直接进入大厅', async ({ page }) => {
+  const engine = ('default' in shared ? shared.default : shared) as typeof shared;
+  const player = engine.testSpiritRoots(engine.createInitialPlayerState(), 11, 22).nextState;
+  const account = await seedAccount(page, player, { prologue: true });
+  await page.goto('/');
+  await loginAs(page, account.username, account.password);
+  await expect(page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ }).first()).toBeVisible();
+  await expect(page.locator('.story')).toHaveCount(0);
 });

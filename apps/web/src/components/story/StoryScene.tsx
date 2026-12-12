@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   advanceStory,
@@ -60,7 +60,7 @@ export function StoryScene({ script, profile, onFinish }: {
   }, []);
 
   // 逐字显示；减少动态或快进时整句直接出现。
-  useEffect(() => {
+  useLayoutEffect(() => {
     setShown(reduced || mode === 'fast' ? lineText.length : 0);
   }, [line, lineText.length, reduced, mode]);
   useEffect(() => {

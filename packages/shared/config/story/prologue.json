@@ -2,14 +2,19 @@
   "id": "prologue",
   "title": "序章 · 青石问道",
   "endings": {
-    "humble": "拱手问道",
-    "proud": "按剑自持"
+    "humble": "虚心求教",
+    "proud": "自探五行"
   },
   "scenes": {
     "dawn": { "name": "青石林外 · 拂晓", "image": "/assets/lobby/scene_dawn.webp", "portraitImage": "/assets/lobby/scene_dawn_portrait.webp" },
     "dusk": { "name": "青石林外 · 黄昏", "image": "/assets/lobby/scene_dusk.webp", "portraitImage": "/assets/lobby/scene_dusk_portrait.webp" }
   },
   "characters": {
+    "system": {
+      "name": "天机系统",
+      "title": "玉中灵",
+      "portraits": { "default": "/assets/system/sprite_talk.webp" }
+    },
     "elder": {
       "name": "玄霄老人",
       "title": "青石林守林人",
@@ -23,31 +28,38 @@
   },
   "steps": [
     { "t": "scene", "scene": "dawn" },
-    { "t": "narrate", "text": "川国东陲，青石林外。晨雾未散，山风里带着草木与露水的气味。" },
-    { "t": "narrate", "text": "你在一块青石上醒来，记不清自己走了多远，只记得一个念头：求仙问道。" },
+    { "t": "say", "who": "player", "text": "我叫{道号}。方才那声铃响，你也听见了？" },
+    { "t": "narrate", "text": "姑娘摇了摇头，指指你的手。你这才发觉，掌心多了一道铃形的红印。" },
     { "t": "show", "slot": "right", "character": "disciple" },
-    { "t": "say", "who": "disciple", "text": "咦，这么早便有人在林外打坐？道友是从何处来的？" },
-    { "t": "say", "who": "player", "text": "在下{道号}，一介散修，想在此地寻一条修行之路。" },
-    { "t": "say", "who": "disciple", "text": "原来是{道号}道友。林中守林的老人家最懂这片山，你不妨去问问他。" },
+    { "t": "say", "who": "disciple", "text": "我听不见。倒是你，一听见就从石头上跳了起来，隔老远都看得清！走吧，{道号}，跟紧我。" },
+    { "t": "narrate", "text": "石阶尽头，一位老人正拿旧书垫着桌脚。见你来了，他抽出书，桌上的茶盏叮当一响。" },
     { "t": "show", "slot": "left", "character": "elder" },
-    { "t": "say", "who": "elder", "text": "年轻人，青石林百年无人敢夜行。你可知为何？" },
-    { "t": "choice", "options": [
-      { "text": "拱手请教来历", "goto": "ask" },
-      { "text": "按剑不语，静观其变", "goto": "silent" }
-    ] },
-
-    { "t": "label", "id": "ask" },
-    { "t": "say", "who": "player", "text": "晚辈初来乍到，还请前辈指点。" },
-    { "t": "say", "who": "elder", "text": "知道敬畏，便是修行的第一步。林中妖兽昼伏夜出，练气未成，切莫入夜深行。" },
-    { "t": "say", "who": "disciple", "text": "老人家难得这么好说话呢。道友，往后采药若缺人手，可以来寻我。" },
-    { "t": "end", "ending": "humble" },
-
-    { "t": "label", "id": "silent" },
-    { "t": "say", "who": "elder", "text": "呵，心气倒是不小。只盼你这把剑，比你的嘴更快。" },
+    { "t": "say", "who": "elder", "text": "拿去。头一篇《引元养真经》，我从旧书摊上淘来的。你若能照着行一周天，这书便归你。" },
     { "t": "hide", "slot": "right" },
+    { "t": "say", "who": "player", "text": "“引清炁，归丹田”……前辈，我只觉得胸口发闷。" },
+    { "t": "say", "who": "elder", "text": "谁叫你憋气了？松手，先把这一口气吐干净。再听听，铃在哪儿响？" },
     { "t": "scene", "scene": "dusk" },
-    { "t": "narrate", "text": "不知不觉日已西斜。老人的话还在耳边，林中隐隐传来兽吼。" },
-    { "t": "say", "who": "player", "text": "仙途漫漫，便从这青石林开始吧。" },
+    { "t": "narrate", "text": "日头渐低。你终于听见了。铃声从掌心一路落到脐下，一缕暖意循着书中朱线，缓缓绕回指尖。" },
+    { "t": "say", "who": "elder", "text": "成了。后两篇也试试。《凝炁玄芒诀》教你放出去，《抱元灵障诀》教你收回来护住周身。" },
+    { "t": "narrate", "text": "你依诀一指，玄芒削断了一根松枝。枝上的露水扑面洒来，竟被一层薄薄的灵障托在半空。" },
+    { "t": "say", "who": "player", "text": "这就是修行？……咦，书脊里还藏着一片玉。" },
+    { "t": "hide", "slot": "left" },
+    { "t": "narrate", "text": "玉片恰好嵌进掌心的铃印。清炁才一触到它，耳畔便响起第三声铃。一个小小的身影揉着眼睛坐了起来。" },
+    { "t": "show", "slot": "center", "character": "system" },
+    { "t": "say", "who": "system", "text": "七天了，你总算学会把气送进来了！{道号}，我是天机系统，往后就住在你的识海里了。" },
+    { "t": "say", "who": "player", "text": "原来是你在敲铃！你能教我修仙？" },
+    { "t": "say", "who": "system", "text": "我能替你看清体内的灵气。来，摊开手。金、木、水、火、土，五道光里，你能分辨出哪一道跟你最亲近吗？" },
+    { "t": "choice", "options": [
+      { "text": "看不分明，请你教我。", "goto": "ask" },
+      { "text": "让我自己试试。", "goto": "try" }
+    ] },
+    { "t": "label", "id": "ask" },
+    { "t": "say", "who": "system", "text": "别光盯着最亮的那一道。闭上眼，感受哪一道会跟着你的呼吸起伏。这便是先天亲和。" },
+    { "t": "say", "who": "system", "text": "点一下「免费测灵根」，就能看见你的先天亲和与命格。只能测一次，测完再决定先养哪一根。" },
+    { "t": "end", "ending": "humble" },
+    { "t": "label", "id": "try" },
+    { "t": "say", "who": "player", "text": "这道光……我一吐气，它就跟着动了一下。" },
+    { "t": "say", "who": "system", "text": "眼力不错。点一下「免费测灵根」，看看你的先天亲和与命格，印证一下吧。机会只有一次哦。" },
     { "t": "end", "ending": "proud" }
   ]
 }

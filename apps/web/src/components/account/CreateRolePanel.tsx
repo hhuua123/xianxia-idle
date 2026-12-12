@@ -10,8 +10,7 @@ import {
 } from '@xianxia/shared';
 import { signOut } from '../../services/accountSession';
 import { syncClient } from '../../services/syncClient';
-import { ScrollCard, SealBadge, SealButton } from '../game';
-import { PlayerAvatar } from './AccountList';
+import { SealButton } from '../game';
 
 export function CreateRolePanel() {
   const view = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
@@ -28,7 +27,7 @@ export function CreateRolePanel() {
   const showNameError = touched && name.length > 0 && !check.ok;
   const ready = check.ok && gender !== null && avatarId !== null;
   const tagNo = view.playerNo ? `#${view.playerNo}` : '';
-  const previewName = check.ok ? check.value : name.trim() || '道号';
+  const previewName = check.ok ? check.value : name.trim() || '静候落笔';
 
   const submit = async () => {
     setTouched(true);
@@ -46,11 +45,6 @@ export function CreateRolePanel() {
 
   return (
     <div className="gate-stage role-stage">
-      <header className="gate-title is-compact">
-        <span className="gate-seal" aria-hidden="true">名</span>
-        <h1>定道号 · 入仙途</h1>
-        <p>此名将随你行走川国，道友以此相称</p>
-      </header>
       <form
         className="role-layout"
         noValidate
@@ -59,23 +53,18 @@ export function CreateRolePanel() {
           void submit();
         }}
       >
-        <ScrollCard variant="gold" className="gate-card role-preview" aria-label="角色预览">
-          <div className="role-portrait">
-            <span className="role-portrait-ring" aria-hidden="true" />
-            <PlayerAvatar avatarId={avatarId} size="xl" />
-          </div>
-          <p className="role-name" aria-live="polite">
-            <span className={check.ok ? '' : 'is-placeholder'}>{previewName}</span>
-            {tagNo && <span className="role-tag">{tagNo}</span>}
-          </p>
-          <div className="role-meta">
-            {gender ? <SealBadge variant="jade">{PLAYER_GENDER_LABEL[gender]}</SealBadge> : <SealBadge variant="ink">未择性别</SealBadge>}
-            <SealBadge variant="ink">{view.username}</SealBadge>
-          </div>
-          <p className="gate-hint role-lock-note">道号可与他人相同，以编号区分。性别创建后不可更改。</p>
-        </ScrollCard>
-
-        <ScrollCard variant="jade" className="gate-card role-form">
+        <section className="role-preview" aria-label="角色预览">
+          <img src={avatarId ? playerAvatarPath(avatarId) : '/assets/lobby/scene_dawn_portrait.webp'} alt="" />
+          <p aria-live="polite">{previewName}<small>{gender && PLAYER_GENDER_LABEL[gender]} {tagNo}</small></p>
+        </section>
+        <div className="role-form">
+          <header>
+            <h1>定道号 · 入仙途</h1>
+            <button type="button" disabled={busy}
+              onClick={() => void signOut().catch((e) => setError(e instanceof Error ? e.message : '暂无法退出'))}>
+              换个账号
+            </button>
+          </header>
           <label htmlFor={ids.name} className="gate-field">
             <span className="role-field-head">
               道号
@@ -85,6 +74,7 @@ export function CreateRolePanel() {
               <input
                 id={ids.name}
                 value={name}
+                placeholder="写下你的道号"
                 maxLength={16}
                 autoComplete="off"
                 spellCheck={false}
@@ -93,7 +83,6 @@ export function CreateRolePanel() {
                 onChange={(e) => setName(e.target.value)}
                 onBlur={() => setTouched(true)}
               />
-              {tagNo && <span className="role-name-suffix" aria-hidden="true">{tagNo}</span>}
             </span>
           </label>
           <p id={ids.nameHint} className={showNameError ? 'gate-error' : 'gate-hint'} role={showNameError ? 'alert' : undefined}>
@@ -138,25 +127,15 @@ export function CreateRolePanel() {
                   </button>
                 ))}
               </div>
-            ) : (
-              <p className="role-avatars-empty">请先选择性别</p>
-            )}
+            ) : <p className="role-avatars-empty">请先选择性别</p>}
           </fieldset>
 
           {error && <p className="gate-error" role="alert">{error}</p>}
-          <div className="role-actions">
-            <SealButton type="submit" variant="gold" className="gate-submit" disabled={!ready || busy}>
-              {busy ? '正在入籍' : '踏入仙途'}
-            </SealButton>
-            <SealButton
-              variant="ink"
-              disabled={busy}
-              onClick={() => void signOut().catch((e) => setError(e instanceof Error ? e.message : '暂无法退出'))}
-            >
-              换个账号
-            </SealButton>
-          </div>
-        </ScrollCard>
+          <p className="gate-hint">道号可重名，以编号区分。创建后无法更改性别。</p>
+          <SealButton type="submit" variant="gold" className="gate-submit" disabled={!ready || busy}>
+            {busy ? '正在入籍' : '踏入仙途'}
+          </SealButton>
+        </div>
       </form>
     </div>
   );

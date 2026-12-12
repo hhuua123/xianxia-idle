@@ -39,6 +39,7 @@
 
 ## 触发
 
-- 首次进入游戏且未完成序章时自动播放 `prologue`（`StoryHost`）。
+- 注册后尚未创角时，`AccountGate` 用 `StoryScene` 播放 `apps/web/src/components/story/opening.json`。苏若竹问名后进入创角。此时没有角色存档，刷新会从楔子重新开始。
+- 创角后，未完成序章且可以测灵的玩家自动播放 `prologue`。剧情解释开局自带的三门功法和天机系统的来历。两条分支都打开灵根页，由玩家点击「免费测灵根」。预览模式不跳转。
 - 其他功能调用 `playStory('<id>')`（`apps/web/src/services/storyDirector.ts`）排队播放；播完自动发送 `{ kind: 'story', command: { type: 'complete', storyId, endingId } }`。
 - 服务端只接受已声明的剧情与结局；同一剧情重看会覆盖为最新结局。

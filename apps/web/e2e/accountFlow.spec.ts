@@ -9,9 +9,9 @@ async function openSettings(page: Page) {
 }
 
 for (const width of [375, 1280])
-  test(`新号：确认建号 → 敏感词拦截 → 创角 → 大厅显示道号，刷新保持登录 ${width}`, async ({ page }) => {
+  test(`新号：确认建号 → 楔子 → 创角 → 序章 → 测灵根，刷新保持登录 ${width}`, async ({ page }) => {
     test.setTimeout(60000);
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 820 });
+    await page.setViewportSize({ width, height: width === 375 ? 667 : 720 });
     await page.goto('/');
     const form = page.getByRole('form', { name: '登入云籍' });
     const username = unique('newbie');
@@ -26,22 +26,45 @@ for (const width of [375, 1280])
     await form.getByRole('button', { name: '登入云籍', exact: true }).click();
     await confirm.getByRole('button', { name: '确认创建', exact: true }).click();
 
+    const opening = page.getByRole('dialog', { name: '楔子 · 雾里闻铃' });
+    await expect(opening).toBeVisible();
+    await expect(page.locator('.role-form')).toHaveCount(0);
+    if (width === 375) {
+      await opening.getByRole('button', { name: '跳过', exact: true }).click();
+      await opening.getByRole('alertdialog').getByRole('button', { name: '跳过' }).click();
+    } else {
+      for (const phrase of ['无舌的铜铃', '第八天清晨', '当心脚下', '药篓', '你叫什么名字？']) {
+        await expect(opening.locator('.story-line')).toContainText(phrase);
+        await expect(opening.locator('.story-next')).toBeVisible();
+        await opening.getByRole('button', { name: '继续', exact: true }).click();
+      }
+    }
     await expect(page.getByRole('heading', { name: '定道号 · 入仙途' })).toBeVisible();
     const submit = page.getByRole('button', { name: '踏入仙途', exact: true });
     await expect(submit).toBeDisabled();
     const nameInput = page.getByRole('textbox', { name: /^道号/ });
+    await expect(page.getByText('请先选择性别')).toBeVisible();
     await nameInput.fill('管理员');
     await nameInput.blur();
     await expect(page.getByRole('alert').filter({ hasText: '道号含有不当用语，请换一个' })).toBeVisible();
     await expect(submit).toBeDisabled();
     await nameInput.fill('青云子');
+    await expect(submit).toBeDisabled();
     await page.getByRole('radio', { name: '女修' }).click();
+    await expect(submit).toBeDisabled();
     await page.getByRole('radio', { name: '头像 3' }).click();
     await expect(page.getByRole('region', { name: '角色预览' })).toContainText('青云子');
     await expect(submit).toBeEnabled();
+    await expect(submit).toBeInViewport();
     await submit.click();
 
     await finishPrologue(page);
+    const testRoots = page.getByRole('button', { name: '免费测灵根', exact: true });
+    await expect(testRoots).toBeEnabled();
+    await expect(testRoots).toBeInViewport();
+    await testRoots.click();
+    await expect(testRoots).toHaveCount(0);
+    await page.getByRole('button', {name: '返回大厅'}).click();
     await expect(page.getByRole('heading', { name: '青云子', exact: true }).first()).toBeVisible();
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('xianxia-local-save')))).toEqual([]);
     await page.reload();

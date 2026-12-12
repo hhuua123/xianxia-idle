@@ -1,12 +1,24 @@
 import { UpdateControls } from './UpdateControls';
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { signOut } from '../../services/accountSession';
 import { syncClient } from '../../services/syncClient';
 import { useGameStore } from '../../stores/gameStore';
 import { ScrollCard, SealButton } from '../game';
 import { CreateRolePanel } from './CreateRolePanel';
 import { LoginPanel } from './LoginPanel';
+import { parseStoryScript } from '@xianxia/shared';
+import { StoryScene } from '../story/StoryScene';
+import opening from '../story/opening.json';
 import './account.css';
+
+// 创角前没有存档，楔子只在本次创角流程中推进，不提交剧情记录。
+const openingScript = parseStoryScript(opening);
+
+function NewRole() {
+  const [naming, setNaming] = useState(false);
+  return naming ? <CreateRolePanel /> :
+    <StoryScene script={openingScript} profile={null} onFinish={() => setNaming(true)} />;
+}
 
 /**
  * 纯云端关卡：未登录 → 登录页；未创角 → 创角页；云端存档未到 → 读取页；之后才进入游戏。
@@ -25,7 +37,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   return (
     <main className={`gate-shell is-${stage}`} aria-busy={view.busy || undefined}>
       <div className="gate-backdrop" aria-hidden="true" />
-      {stage === 'login' ? <LoginPanel key="login" /> : stage === 'role' ? <CreateRolePanel key={view.username} /> : (
+      {stage === 'login' ? <LoginPanel key="login" /> : stage === 'role' ? <NewRole key={view.username} /> : (
         <div className="gate-stage">
           <ScrollCard variant="jade" className="gate-card gate-loading" role="status" aria-live="polite">
             <span className="gate-loading-mark" aria-hidden="true" />

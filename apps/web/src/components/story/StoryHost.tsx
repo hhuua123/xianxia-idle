@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
-import { getStoryScript, isStoryCompleted } from '@xianxia/shared';
+import { getStoryScript, isStoryCompleted, spiritRootTestBlocker } from '@xianxia/shared';
 import { syncClient } from '../../services/syncClient';
 import { playStory, storyDirector } from '../../services/storyDirector';
 import { useGameStore } from '../../stores/gameStore';
@@ -19,6 +19,7 @@ export function StoryHost() {
   const request = useSyncExternalStore(storyDirector.subscribe, storyDirector.current);
   const player = useGameStore((s) => s.player);
   const ready = useGameStore((s) => s.clockAtMs > 0);
+  const setTab = useGameStore((s) => s.setActiveTab);
   const completeStory = useGameStore((s) => s.completeStory);
   // 本次会话已播完的（账号|剧情），避免服务端回执到达前重复弹出。
   // 只在播完时记，排队去重交给 playStory：开发模式 StrictMode 会把 effect 跑两遍并中途清队列。
@@ -36,7 +37,7 @@ export function StoryHost() {
       return;
     }
     const key = `${account}|${PROLOGUE_STORY_ID}`;
-    if (isStoryCompleted(player, PROLOGUE_STORY_ID) || played.current.has(key)) return;
+    if (spiritRootTestBlocker(player) || isStoryCompleted(player, PROLOGUE_STORY_ID) || played.current.has(key)) return;
     playStory(PROLOGUE_STORY_ID);
   }, [ready, view.profile, player, account]);
 
@@ -44,9 +45,12 @@ export function StoryHost() {
   const onFinish = useCallback((endingId: string) => {
     if (!request) return;
     played.current.add(`${request.record ? account : 'preview'}|${request.storyId}`);
-    if (request.record) completeStory(request.storyId, endingId);
+    if (request.record) {
+      completeStory(request.storyId, endingId);
+      if (request.storyId === PROLOGUE_STORY_ID && !spiritRootTestBlocker(player)) setTab('roots');
+    }
     storyDirector.finish();
-  }, [request, completeStory, account]);
+  }, [request, completeStory, account, player, setTab]);
 
   if (!request || !script || !view.profile) return null;
   return <StoryScene key={`${account}|${request.storyId}`} script={script} profile={view.profile} onFinish={onFinish} />;

@@ -80,7 +80,7 @@ describe('推进', () => {
   it('开场停在第一句台词，场景已切好', () => {
     const frame = startStory(prologue);
     expect(frame.scene).toBe('dawn');
-    expect(frame.line).toMatchObject({ who: 'narrator' });
+    expect(frame.line).toMatchObject({ who: 'player' });
     expect(frame.choices).toBeNull();
     expect(frame.ending).toBeNull();
   });
@@ -99,7 +99,7 @@ describe('推进', () => {
     expect(proud.ending).toBe('proud');
     expect(proud.scene).toBe('dusk');
     expect(proud.slots.right).toBeUndefined();
-    expect(proud.log).toContainEqual({ who: 'player', text: '> 按剑不语，静观其变' });
+    expect(proud.log).toContainEqual({ who: 'player', text: '> 让我自己试试。' });
     expect(playThrough(prologue, [1])).toEqual(proud);
   });
 

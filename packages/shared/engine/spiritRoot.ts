@@ -426,6 +426,18 @@ export interface TestSpiritRootsResult {
   };
 }
 
+/** 序章引导和实际测灵使用同一条件，兼容尚无 rootTested 标记的存档。 */
+export function spiritRootTestBlocker(state: PlayerState): 'not_mortal' | 'already_tested' | null {
+  if (!state.qiV2 && state.realm.realmId !== 'mortal') {
+    return 'not_mortal';
+  }
+  const alreadyTested = state.qiV2?.rootTested ?? (
+    state.spiritRoots.fateRemark !== '' ||
+    (!!state.qiEconomyRulesVersion && state.spiritRoots.affinity.length > 0) ||
+    ELEMENT_IDS.some((el) => state.spiritRoots.stages[el] > 0));
+  return alreadyTested ? 'already_tested' : null;
+}
+
 /**
  * 凡人期测灵根（GDD §3.1）：由 (keyLow, keyHigh) 确定性赋予 1–2 个先天亲和
  * 并生成对应命格评语。同一随机参数永远复现同一结果，供服务端重放校验。
@@ -435,16 +447,8 @@ export function testSpiritRoots(
   keyLow: number,
   keyHigh: number,
 ): TestSpiritRootsResult {
-  if (!state.qiV2 && state.realm.realmId !== 'mortal') {
-    return { ok: false, nextState: state, reason: 'not_mortal' };
-  }
-  const alreadyTested = state.qiV2?.rootTested ?? (
-    state.spiritRoots.fateRemark !== '' ||
-    (!!state.qiEconomyRulesVersion && state.spiritRoots.affinity.length > 0) ||
-    ELEMENT_IDS.some((el) => state.spiritRoots.stages[el] > 0));
-  if (alreadyTested) {
-    return { ok: false, nextState: state, reason: 'already_tested' };
-  }
+  const reason = spiritRootTestBlocker(state);
+  if (reason) return { ok: false, nextState: state, reason };
   if (!isValidRngKeyPart(keyLow) || !isValidRngKeyPart(keyHigh)) {
     return { ok: false, nextState: state, reason: 'invalid_rng_params' };
   }
