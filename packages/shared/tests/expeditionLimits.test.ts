@@ -66,7 +66,7 @@ describe('每十轮机缘最多两次', () => {
     const counts = [0, 0, 0];
     for (let step = 1; step <= 30; step++) {
       const paths = g.getExpeditionPaths(p, 'qingshilin');
-      const path = paths ? Math.max(0, paths.indexOf('encounter')) : undefined;
+      const path = paths ? (paths.includes('encounter') ? paths.indexOf('encounter') : paths.findIndex(x=>x!=='rest')) : undefined;
       const r = g.exploreSecretRealm(p, 'qingshilin', seed, path);
       expect(r.ok).toBe(true);
       p = r.nextState;
@@ -195,8 +195,10 @@ describe('机缘之外必须战斗才能前进', () => {
     p.mapProgress.realms.qingshilin.exploration = 8;
     p.mapProgress.realms.qingshilin.condition = {healthBp: 2000, spiritBp: 3000};
     p.mapProgress.realms.qingshilin.encountersByStage = [2, 0, 0];
+    p.mapProgress.realms.qingshilin.restSteps = [9,13,24];
     deepFreeze(p);
-    const r = g.exploreSecretRealm(p, 'qingshilin', seed, 2);
+    const path = g.getExpeditionPaths(p,'qingshilin')!.indexOf('rest');
+    const r = g.exploreSecretRealm(p, 'qingshilin', seed, path);
     expect(r.ok).toBe(true);
     expect(r.detail?.kind).toBe('rest');
     expect(r.detail?.reward).toEqual({spiritStones: 0, items: []});
@@ -204,6 +206,6 @@ describe('机缘之外必须战斗才能前进', () => {
       exploration: 8, condition: {healthBp: 7000, spiritBp: 8000}, encountersByStage: [2, 0, 0],
     });
     expect(g.getExpeditionStep(r.nextState, 'qingshilin')?.step).toBe(9);
-    expect(g.replayAction(p, {kind: 'map', command: {type: 'explore', realmId: 'qingshilin', path: 2}}, seed)).toEqual(r);
+    expect(g.replayAction(p, {kind: 'map', command: {type: 'explore', realmId: 'qingshilin', path}}, seed)).toEqual(r);
   });
 });

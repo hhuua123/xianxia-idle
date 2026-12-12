@@ -342,6 +342,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
           {
             ...state.mapProgress.realms[id],
             claimedMilestones: [...state.mapProgress.realms[id].claimedMilestones],
+            ...(state.mapProgress.realms[id].restSteps ? { restSteps: [...state.mapProgress.realms[id].restSteps!] } : {}),
             ...(state.mapProgress.realms[id].encountersByStage ? {
               encountersByStage: [...state.mapProgress.realms[id].encountersByStage!],
             } : {}),

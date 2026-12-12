@@ -78,6 +78,11 @@ export function validMapState(state: PlayerState): boolean {
             n > p.exploration ||
             (n === MAP_CONFIG.explorationMax && !p.bossDefeated),
         ) ||
+        (p.restSteps !== undefined && (!Array.isArray(p.restSteps) ||
+          p.restSteps.length > MAP_CONFIG.milestones.length ||
+          p.restSteps.some(step => !Number.isSafeInteger(step) || step < 2 || step >= MAP_CONFIG.explorationMax ||
+            MAP_CONFIG.milestones.includes(step) || MAP_CONFIG.milestones.includes(step - 1)) ||
+          new Set(p.restSteps.map(step => MAP_CONFIG.milestones.findIndex(end => step < end))).size !== p.restSteps.length)) ||
         (p.condition !== undefined && !validCondition(p.condition, p.bossDefeated)) ||
         (p.seenEncounters !== undefined && !validSeen(p.seenEncounters, id)) ||
         (p.chain !== undefined && !validChain(p.chain)) ||

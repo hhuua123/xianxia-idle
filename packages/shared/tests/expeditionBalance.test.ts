@@ -81,7 +81,7 @@ describe('E2 段末关卡与整段开荒', () => {
   });
 
   /** 战斗步数压力夹具（每步补精力/清日限/伤势），不作为真实逐日经济或自然耗时证据。
-   * 简单策略：低血或段末前歇脚，受伤走灵草坡，健康走妖兽巢；段末战前气血过低就回城。 */
+   * 按可见风险择路，段末战前气血过低就回城。 */
   function clear(cfg: SecretRealmConfig, run: number) {
     let s = reference(cfg), steps = 0;
     s.mapProgress.actionNonce = run * 1000;
@@ -92,22 +92,26 @@ describe('E2 段末关卡与整段开荒', () => {
       const at = getExpeditionStep(s, cfg.id)!,
         paths = getExpeditionPaths(s, cfg.id),
         hp = getExpeditionCondition(s, cfg.id).healthBp;
-      if (at.guardian && hp < 5000) {
+      if (at.guardian && hp < 1000) {
         const back = retreatExpedition(s, cfg.id);
         if (back.ok) { s = back.nextState; continue; }
       }
       let index: number | undefined;
       if (paths) {
-        const order = paths.includes('rest') && (hp < 6000 || [9, 19, 29].includes(at.step)) ? ['rest']
-          : hp < 7000 ? ['herbSlope', 'stoneCreek', 'encounter', 'beastDen', 'perilous']
-          : ['beastDen', 'herbSlope', 'stoneCreek', 'encounter', 'perilous'];
-        index = paths.indexOf(order.find((x) => paths.includes(x as never)) as never);
+        // 一次性的歇脚点不能等到残血再选。优先调息、奇遇，其余按敌人强度择路。
+        const risk = (path: typeof paths[number]) => path === 'rest' ? (hp < 10000 ? -1 : Infinity)
+          : path === 'encounter' ? 0 : MAP_CONFIG.expedition.paths[path].enemyScaleBp;
+        index = paths.reduce((best, path, i) => risk(path) < risk(paths[best]) ? i : best, 0);
       }
       const r = exploreSecretRealm(s, cfg.id, { keyLow: run * 7919 + steps + 1, keyHigh: 13 }, index);
-      expect(r.ok).toBe(true);
+      expect(r.ok, String(r.reason)).toBe(true);
       s = r.nextState;
       steps++;
-      if (s.mapProgress.pendingSecretEncounter) s = resolveSecretEncounter(s, 0, { keyLow: 1, keyHigh: 1 }).nextState;
+      if (s.mapProgress.pendingSecretEncounter) {
+        const resolved = resolveSecretEncounter(s, 1, { keyLow: 1, keyHigh: 1 });
+        expect(resolved.ok, String(resolved.reason)).toBe(true);
+        s = resolved.nextState;
+      }
     }
     return { steps, cleared: !getExpeditionStep(s, cfg.id) };
   }

@@ -119,9 +119,10 @@ export type MapConfig = Omit<
     note?: string;
     rewardScale: { numerator: number; denominator: number };
     pathGroups: ExpeditionRewardPath[][];
-    pathWeights: Record<ExpeditionRewardPath | 'encounter', number>;
+    pathWeights: Record<ExpeditionRewardPath, number>;
     paths: Record<ExpeditionRewardPath, ExpeditionPathRule>;
-    restBelowBp: number;
+    encounterChanceBp: number;
+    healthWarningBp: number;
     restRecoverBp: number;
     /** 段末精英胜利时按中性掉落表掷几次。 */
     eliteRolls: number;
@@ -208,7 +209,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
     !ex.pathGroups.every(g => Array.isArray(g) && g.length === 3) ||
     new Set(ex.pathGroups.flat()).size !== 9 ||
     !ex.pathGroups.flat().every(id => Object.hasOwn(ex.paths ?? {}, id)) ||
-    pathIds.join('/') !== 'herbSlope/stoneCreek/beastDen/lostCache/mistMarsh/sealedShrine/perilous/beastKing/swordArray/encounter' ||
+    pathIds.join('/') !== 'herbSlope/stoneCreek/beastDen/lostCache/mistMarsh/sealedShrine/perilous/beastKing/swordArray' ||
     !pathIds.every((id) => int(ex.pathWeights[id as keyof typeof ex.pathWeights], 1)) ||
     Object.keys(ex.paths ?? {}).join('/') !== 'herbSlope/stoneCreek/beastDen/lostCache/mistMarsh/sealedShrine/perilous/beastKing/swordArray' ||
     !Object.values(ex.paths).every(
@@ -222,7 +223,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
         r.itemBp && typeof r.itemBp === 'object' &&
         Object.values(r.itemBp).every((n) => bp(n, 30000)),
     ) ||
-    !bp(ex.restBelowBp) || ex.restBelowBp < 1 ||
+    !bp(ex.encounterChanceBp) || !bp(ex.healthWarningBp) || ex.healthWarningBp < 1 ||
     !bp(ex.restRecoverBp) || ex.restRecoverBp < 1 ||
     !int(ex.eliteRolls, 1) || ex.eliteRolls > 5
   )

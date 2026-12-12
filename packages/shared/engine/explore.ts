@@ -440,29 +440,28 @@ export function getExpeditionGuardian(
     leader: pool[index],
   };
 }
-/** 下一步的三个路口；段末战或已通关返回 null。只用公开信息，客户端可先显示。
- * 低险、博弈、高险各一项，特殊奇遇和低血调息优先。 */
+/** 战斗路线加权不放回，歇脚点与奇遇不会挤掉彼此。展示与结算复用同一个公开抽取。 */
 export function getExpeditionPaths(state: PlayerState, realmId: SecretRealmId): ExpeditionPath[] | null {
   const cfg = getSecretRealmConfig(realmId), at = cfg && getExpeditionStep(state, cfg.id);
   if (!cfg || !at || at.guardian) return null;
-  const groups = EXPEDITION.pathGroups;
-  const picked: ExpeditionPath[] = groups.map((group, lane) => {
-    let draw = keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + lane) *
-      group.reduce((sum, id) => sum + EXPEDITION.pathWeights[id], 0);
-    for (const id of group) {
-      draw -= EXPEDITION.pathWeights[id];
-      if (draw < 0) return id;
-    }
-    return group[group.length - 1];
-  });
-  // 普通奇遇仍偶尔出现；低血调息和连续奇遇优先，不刷新结果种子。
-  const encountersAvailable = getExpeditionEncounterCount(state, realmId, at.step) < EXPEDITION.encounterLimitPerStage;
-  if (encountersAvailable && keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 4 + 3) < .15) picked[1] = 'encounter';
-  if (getExpeditionCondition(state, cfg.id).healthBp < EXPEDITION.restBelowBp) picked[2] = 'rest';
-  // 轮到奇遇链时保证本步有奇遇路口：依次顶替险地、妖兽巢、灵草坡，不挤掉歇脚处。
-  if (isExpeditionChainDue(state, cfg.id, at.step) && !picked.includes('encounter')) {
-    const slot = picked[1] !== 'rest' ? 1 : 0;
-    picked[slot] = 'encounter';
+  const roll = (lane: number) => keyedUniform(PATH_KEY_LOW, cfg.order, state.mapProgress.actionNonce * 8 + lane);
+  const pool = EXPEDITION.pathGroups.flat();
+  const picked: ExpeditionPath[] = [];
+  if (state.mapProgress.realms[realmId].restSteps?.includes(at.step)) picked.push('rest');
+  const chainDue = isExpeditionChainDue(state, realmId, at.step);
+  const lastFork = MAP_CONFIG.milestones.includes(at.step + 1);
+  if (getExpeditionEncounterCount(state, realmId, at.step) < EXPEDITION.encounterLimitPerStage &&
+      ((lastFork && chainDue) || roll(3) * 10000 < EXPEDITION.encounterChanceBp)) {
+    picked.push('encounter');
+  }
+  while (picked.length < 3) {
+    let draw = roll(picked.length) * pool.reduce((sum, id) => sum + EXPEDITION.pathWeights[id], 0);
+    const index = pool.findIndex(id => (draw -= EXPEDITION.pathWeights[id]) < 0);
+    picked.push(pool.splice(index, 1)[0]);
+  }
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(roll(3 + i) * (i + 1));
+    [picked[j], picked[i]] = [picked[i], picked[j]];
   }
   return picked;
 }
@@ -506,6 +505,13 @@ export function exploreSecretRealm(
   const progress = next.mapProgress.realms[cfg.id],
     expedition: ExpeditionBattle = { checkpoint: getExpeditionCheckpoint(progress.exploration) };
   progress.encountersByStage = expeditionEncounterCounts(state, cfg.id);
+  // 首次结算用独立随机域排定各段歇脚点，跳过段首满血步和守关步。
+  const schedule = progress.restSteps ?? MAP_CONFIG.milestones.map((end, stage) => {
+    const first = (MAP_CONFIG.milestones[stage - 1] ?? 0) + 2;
+    const draw = keyedUniform((seed.keyLow ^ 0x52455354) >>> 0, seed.keyHigh, next.mapProgress.actionNonce * 4 + stage);
+    return first + Math.floor(draw * (end - first));
+  });
+  progress.restSteps = schedule.filter(step => step > at.step);
   progress.exploration = at.step;
   const random = rng(seed, next.mapProgress.actionNonce);
   let result: GameActionResult<ExploreDetail>, hostile: SectId | undefined;

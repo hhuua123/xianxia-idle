@@ -30,7 +30,7 @@ it('E5 跨日与JSON重载保留磨损、链、待决选择及已领宝箱，日
 });
 it('E5 满包时链末奖励整笔回滚：不扣代价、不推进链、不清待决；腾位后只领一次', () => {
   let p = ready();
-  p.mapProgress.realms.qingshilin.exploration = 21;
+  p.mapProgress.realms.qingshilin.exploration = 28;
   p.mapProgress.realms.qingshilin.chain = { step: 2 };
   const path = g.getExpeditionPaths(p, 'qingshilin')!.indexOf('encounter');
   const encountered = g.exploreSecretRealm(p, 'qingshilin', seed, path);

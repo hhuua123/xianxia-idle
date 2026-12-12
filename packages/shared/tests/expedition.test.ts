@@ -69,21 +69,36 @@ describe('三段结构与路口', () => {
       const paths = getExpeditionPaths(s, 'qingshilin')!;
       expect(paths).toHaveLength(3);
       expect(new Set(paths).size).toBe(3);
-      expect(paths.some((p) => p === 'herbSlope' || p === 'stoneCreek' || p === 'beastDen' || p === 'encounter')).toBe(true);
       expect(paths).not.toContain('rest');
     }
     s.mapProgress.realms.qingshilin.exploration = 9;
     expect(getExpeditionPaths(s, 'qingshilin')).toBeNull();
   });
 
-  it('气血低于 80% 时第三个路口换成歇脚处', () => {
-    expect(MAP_CONFIG.expedition.restBelowBp).toBe(8000);
-    const s = ready();
-    s.mapProgress.realms.qingshilin.exploration = 3;
-    s.mapProgress.realms.qingshilin.condition = { healthBp: 7999, spiritBp: 10000 };
-    expect(getExpeditionPaths(s, 'qingshilin')![2]).toBe('rest');
-    s.mapProgress.realms.qingshilin.condition = { healthBp: 8000, spiritBp: 100 };
-    expect(getExpeditionPaths(s, 'qingshilin')).not.toContain('rest');
+  it('每段一个固定歇脚点，与气血无关，错过或调息后不能靠回城重刷', () => {
+    const p = ready();
+    const paths = getExpeditionPaths(p,'qingshilin')!;
+    const s = exploreSecretRealm(p,'qingshilin',seed,paths.findIndex(x=>x!=='encounter')).nextState;
+    const progress = s.mapProgress.realms.qingshilin;
+    const steps = progress.restSteps!;
+    expect(steps).toHaveLength(3);
+    expect(steps.map(n=>Math.floor(n/10))).toEqual([0,1,2]);
+    for (let n=1;n<=30;n++) {
+      progress.exploration=n-1;
+      delete progress.condition;
+      const full = getExpeditionPaths(s,'qingshilin');
+      progress.condition={healthBp:1,spiritBp:1};
+      expect(getExpeditionPaths(s,'qingshilin')).toEqual(full);
+      expect(full?.includes('rest') ?? false).toBe(steps.includes(n));
+    }
+    progress.exploration=steps[0]-1;
+    delete progress.condition;
+    const pick = getExpeditionPaths(s,'qingshilin')!.findIndex(x=>x!=='rest'&&x!=='encounter');
+    const missed = exploreSecretRealm(s,'qingshilin',seed,pick);
+    expect(missed.ok).toBe(true);
+    const back = retreatExpedition(missed.nextState,'qingshilin');
+    expect(back.ok).toBe(true);
+    expect(back.nextState.mapProgress.realms.qingshilin.restSteps).toEqual(steps.slice(1));
   });
 
   it('普通步必须选路口，段末战不可选路口，越界拒绝且不改状态', () => {
@@ -133,17 +148,19 @@ describe('磨损、歇脚、回城与战败', () => {
     s.mapProgress.realms.qingshilin.exploration = 5;
     s.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
     s.mapProgress.realms.qingshilin.condition = { healthBp: 3000, spiritBp: 7000 };
-    s.mapProgress.actionNonce = 3;
-    const r = exploreSecretRealm(s, 'qingshilin', seed, 2);
+    s.mapProgress.realms.qingshilin.restSteps = [6,15,23];
+    const index = getExpeditionPaths(s,'qingshilin')!.indexOf('rest');
+    const r = exploreSecretRealm(s, 'qingshilin', seed, index);
     expect(r.ok).toBe(true);
     expect(r.detail).toMatchObject({ kind: 'rest', path: 'rest', staminaSpent: 1 });
     expect(r.nextState.mapProgress.realms.qingshilin).toMatchObject({
       exploration: 5,
       condition: { healthBp: 8000, spiritBp: 10000 },
     });
-    const top = clonePlayerState(r.nextState);
+    expect(getExpeditionPaths(r.nextState,'qingshilin')).not.toContain('rest');
+    const top = clonePlayerState(s);
     top.mapProgress.realms.qingshilin.condition = { healthBp: 7000, spiritBp: 9000 };
-    const again = exploreSecretRealm(top, 'qingshilin', seed, 2);
+    const again = exploreSecretRealm(top, 'qingshilin', seed, index);
     expect(again.detail?.kind).toBe('rest');
     expect(again.nextState.mapProgress.realms.qingshilin.condition).toBeUndefined();
   });
@@ -309,21 +326,23 @@ describe('存档校验与同步协议', () => {
 
 
 describe('九路线轮换与博弈权威结算', () => {
-  it('普通路口九种均可出现，三档各一且无重复；同状态不刷新牌', () => {
+  it('普通路口九种均可出现，允许三条高险且无重复；同状态不刷新牌', () => {
     const s = ready();
     s.mapProgress.realms.qingshilin.exploration = 5;
     s.mapProgress.realms.qingshilin.chain = { step: 0, closed: true };
     const seen = new Set<string>();
+    let high = 0, battles = 0;
     for (let n = 0; n < 500; n++) {
       s.mapProgress.actionNonce = n;
       const paths = getExpeditionPaths(s, 'qingshilin')!;
       expect(paths).toEqual(getExpeditionPaths(structuredClone(s), 'qingshilin'));
       expect(new Set(paths).size).toBe(3);
-      expect(['herbSlope', 'stoneCreek', 'beastDen']).toContain(paths[0]);
-      expect(['lostCache', 'mistMarsh', 'sealedShrine', 'encounter']).toContain(paths[1]);
-      expect(['perilous', 'beastKing', 'swordArray']).toContain(paths[2]);
+      if (paths.every(path=>['perilous','beastKing','swordArray'].includes(path))) high++;
+      if (!paths.includes('encounter')) battles++;
       paths.forEach(p => seen.add(p));
     }
+    expect(high).toBeGreaterThan(0);
+    expect(battles).toBeGreaterThan(400);
     for (const id of Object.keys(MAP_CONFIG.expedition.paths)) expect(seen.has(id)).toBe(true);
   });
   it.each(['lostCache', 'mistMarsh', 'sealedShrine'] as const)('%s：每次均战斗，丰收只改变胜后奖励；同种子确定、只扣一次精力', path => {

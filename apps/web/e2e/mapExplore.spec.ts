@@ -414,10 +414,11 @@ for (const width of [375, 1280])
     p.mapProgress.currentMapNodeId = 'qingshilin';
     p.mapProgress.realms.qingshilin.exploration = 14;
     p.mapProgress.realms.qingshilin.claimedMilestones = [10];
+    p.mapProgress.realms.qingshilin.restSteps = [15,24];
     p.mapProgress.realms.qingshilin.condition = { healthBp: 5200, spiritBp: 7300 };
     await seed(page, p);
     await openMap(page);
-    await inspectAtlasNode(page, '青石林');
+    await button(page, '继续山中历练').click();
     const track = page.locator('.expedition-dialog').getByRole('group', { name: '三段开荒进度' });
     await expect(track).toContainText('外围已破');
     await expect(track).toContainText('腹地4/10');
@@ -426,7 +427,7 @@ for (const width of [375, 1280])
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '52');
     const cards = panel.getByRole('group', { name: '择路' }).getByRole('button');
     await expect(cards).toHaveCount(3);
-    await expect(cards.nth(2)).toHaveAccessibleName('选择歇脚处');
+    await expect(panel.getByRole('button',{name:'选择歇脚处'})).toBeVisible();
     for (const box of await cards.evaluateAll((els) => els.map((el) => ({ w: el.clientWidth, sw: el.scrollWidth }))))
       expect(box.sw).toBeLessThanOrEqual(box.w);
     const assertChestClear = async () => {
@@ -455,7 +456,8 @@ for (const width of [375, 1280])
     await ledger.getByRole('button', { name: '关闭', exact: true }).click();
     await expect(panel).toBeVisible();
     // 歇脚后再回城：退回段首 10，状态回满，按钮消失。
-    await cards.nth(2).click();
+    await panel.getByRole('button',{name:'选择歇脚处'}).click();
+    await expect(panel.getByRole('button',{name:'选择歇脚处'})).toHaveCount(0);
     await expect(panel.getByRole('progressbar', { name: '气血' })).toHaveAttribute('aria-valuenow', '100');
     await button(page, '重新开始').click();
     await page.getByRole('dialog', {name: '重新开始本段？', exact: true}).getByRole('button', {name: '确认重新开始', exact: true}).click();
@@ -643,7 +645,7 @@ for (const width of [375,1280]) test(`九路轮换素材与明暗布局 ${width}
     const fresh=paths.filter(x=>x!=='encounter' && !seen.has(x));
     if(!fresh.length) continue;
     const page = await browser.newPage({viewport:{width,height:900}});
-    await seed(page,p); await openMap(page); await inspectAtlasNode(page,'青石林');
+    await seed(page,p); await openMap(page); await button(page,'继续山中历练').click();
     const panel=page.locator('.expedition-dialog');
     for(const path of fresh) {
       const card=panel.getByRole('button',{name:`选择${PATH_NAMES[path]}`,exact:true});
@@ -668,7 +670,7 @@ for(const [width,height] of [[375,667],[390,844],[1280,720],[1920,1080]]) test(`
     const p=ready();p.mapProgress.currentMapNodeId='qingshilin';
     p.mapProgress.realms.qingshilin.exploration=exploration;
     p.mapProgress.realms.qingshilin.chain={step:0,closed:true};
-    await seed(page,p);await openMap(page);await inspectAtlasNode(page,'青石林');
+    await seed(page,p);await openMap(page);await button(page,'继续山中历练').click();
     const dialog=page.locator('.expedition-dialog');
     const box=await dialog.evaluate(el=>({overflow:el.scrollHeight-el.clientHeight,inner:el.querySelector('.scroll-modal-page')!.scrollHeight-el.querySelector('.scroll-modal-page')!.clientHeight,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom}));
     expect(box.overflow).toBeLessThanOrEqual(1);expect(box.inner).toBeLessThanOrEqual(1);

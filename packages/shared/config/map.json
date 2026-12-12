@@ -42,23 +42,22 @@
   ],
   "expedition": {
     "encounterLimitPerStage": 2,
-    "note": "普通路口低险/博弈/高险各抽一个；每10轮最多2次机缘，其余前进路线必战。博弈25%概率提高战胜后奖励至3掷，不能免战取宝；调息只回复状态、不推进轮数。奖励仍使用当前副本掉落表，不跨境界。",
+    "note": "九条战斗路线加权不放回抽取，每段随机固定一处歇脚点；每10轮最多2次机缘，其余前进路线必战。博弈25%概率提高战胜后奖励至3掷，不能免战取宝；调息只回复状态、不推进轮数。奖励仍使用当前副本掉落表，不跨境界。",
     "pathWeights": {
-      "herbSlope": 1,
-      "stoneCreek": 1,
-      "beastDen": 1,
+      "herbSlope": 3,
+      "stoneCreek": 3,
+      "beastDen": 3,
       "lostCache": 1,
       "mistMarsh": 1,
       "sealedShrine": 1,
-      "perilous": 1,
-      "beastKing": 1,
-      "swordArray": 1,
-      "encounter": 1
+      "perilous": 2,
+      "beastKing": 2,
+      "swordArray": 2
     },
     "paths": {
       "herbSlope": {
         "battleBp": 10000,
-        "enemyScaleBp": 8000,
+        "enemyScaleBp": 5000,
         "rolls": 1,
         "stoneBp": 9000,
         "gearBp": 7500,
@@ -69,7 +68,7 @@
       },
       "stoneCreek": {
         "battleBp": 10000,
-        "enemyScaleBp": 7000,
+        "enemyScaleBp": 4500,
         "rolls": 1,
         "stoneBp": 15000,
         "gearBp": 0,
@@ -83,7 +82,7 @@
       },
       "beastDen": {
         "battleBp": 10000,
-        "enemyScaleBp": 8000,
+        "enemyScaleBp": 5000,
         "rolls": 1,
         "stoneBp": 10000,
         "gearBp": 10000,
@@ -159,7 +158,8 @@
         "itemBp": {}
       }
     },
-    "restBelowBp": 8000,
+    "encounterChanceBp": 1200,
+    "healthWarningBp": 8000,
     "restRecoverBp": 5000,
     "eliteRolls": 3,
     "pathGroups": [

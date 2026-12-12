@@ -33,6 +33,8 @@ export interface SecretRealmProgress {
   bossDefeated: boolean;
   /** 三段开荒的段内磨损；进入新段、回城、战败后清除。 */
   condition?: ExpeditionCondition;
+  /** 剩余歇脚点的绝对步数。首次推进时确定，选路后消耗，重打不刷新。 */
+  restSteps?: number[];
   /** 本段已遇过的普通奇遇，同段不重复；换段时清除。 */
   seenEncounters?: string[];
   /** 每十轮段落已触发的机缘数（普通奇遇与奇遇链共用），回城/战败/跨日不清零。旧档缺省时由现存记录补计。 */

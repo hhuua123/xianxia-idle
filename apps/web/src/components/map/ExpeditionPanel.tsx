@@ -79,7 +79,7 @@ export function ExpeditionTrack({ player, realmId }: { player: PlayerState; real
 
 export function Meter({ label, bp, tone }: { label: string; bp: number; tone: 'blood' | 'qi' }) {
   return (
-    <div className={`expedition-meter is-${tone}${bp < MAP_CONFIG.expedition.restBelowBp ? ' is-low' : ''}`}>
+    <div className={`expedition-meter is-${tone}${bp < MAP_CONFIG.expedition.healthWarningBp ? ' is-low' : ''}`}>
       <span>{label}</span>
       <span className="expedition-meter-track" role="progressbar" aria-label={label}
         aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct(bp)}>
@@ -109,7 +109,7 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
     exploration = player.mapProgress.realms[realmId].exploration,
     checkpoint = getExpeditionCheckpoint(exploration),
     stage = STAGES.find((s) => step.step <= s.end) ?? STAGES[STAGES.length - 1],
-    worn = condition.healthBp < MAP_CONFIG.expedition.restBelowBp,
+    worn = condition.healthBp < MAP_CONFIG.expedition.healthWarningBp,
     chainDue = isExpeditionChainDue(player, realmId, step.step);
   return (
     <section className="expedition" aria-label="开荒">
@@ -152,7 +152,7 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
                 ? '携两名随从镇守此地，胜则开路，可一键历练。'
                 : `领一名随从拦路，胜则进入${STAGES[STAGES.indexOf(stage) + 1]?.name ?? '下一段'}，气血灵力回满。`}
             </p>
-            {worn && <p className="expedition-gate-warn">气血不足{share(MAP_CONFIG.expedition.restBelowBp)}；可重新开始本段恢复状态，但本段进度需重打。</p>}
+            {worn && <p className="expedition-gate-warn">气血不足{share(MAP_CONFIG.expedition.healthWarningBp)}；可重新开始本段恢复状态，但本段进度需重打。</p>}
           </div>
           <SealButton
             variant="gold"

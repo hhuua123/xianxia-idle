@@ -54,8 +54,9 @@ describe('E4 奇遇配置', () => {
 });
 
 describe('E4 奇遇链', () => {
-  it('外围段轮到第一节时必有奇遇路口，选奇遇即遇第一节', () => {
+  it('外围段最后一个岔路保底奇遇链，选奇遇即遇第一节', () => {
     const s = ready();
+    s.mapProgress.realms.qingshilin.exploration = 8;
     for (let n = 0; n < 200; n++) {
       s.mapProgress.actionNonce = n;
       expect(getExpeditionPaths(s, 'qingshilin')).toContain('encounter');

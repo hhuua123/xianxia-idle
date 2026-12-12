@@ -50,6 +50,13 @@ function explore(state: PlayerState, realm: string, key: Key) {
   const paths = getExpeditionPaths(state, realm as SecretRealmId);
   return exploreSecretRealm(state, realm, key, paths ? (key.path ?? 0) : undefined);
 }
+function firstEncounter(s: PlayerState) {
+  for (let i=0;i<200;i++) {
+    s.mapProgress.actionNonce=i;
+    if (getExpeditionPaths(s,'qingshilin')!.includes('encounter')) return i;
+  }
+  throw Error('no encounter');
+}
 function findSeed(
   state: PlayerState,
   kind: string,
@@ -210,8 +217,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
   });
   it('冻结输入，同种子/同nonce结算完全一致；战斗和机缘可到达，合法动作nonce单调递增', () => {
     const s = ready();
-    // 路口只由公开的秘境与 nonce 决定；nonce 3 的青石林路口为妖兽巢、灵草坡、奇遇。
-    s.mapProgress.actionNonce = 3;
+    const nonce = firstEncounter(s);
     deepFreeze(s);
     for (const kind of ['battle', 'encounter']) {
       const key = findSeed(s, kind),
@@ -219,8 +225,8 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
         b = explore(s, 'qingshilin', key);
       expect(a).toEqual(b);
       expect(a.ok).toBe(true);
-      expect(a.nextState.mapProgress.actionNonce).toBe(4);
-      expect(s.mapProgress.actionNonce).toBe(3);
+      expect(a.nextState.mapProgress.actionNonce).toBe(nonce+1);
+      expect(s.mapProgress.actionNonce).toBe(nonce);
       expect(a.nextState.stamina.current).toBe(159);
       expect(a.nextState.mapProgress.realms.qingshilin.exploration).toBe(1);
       expect(validMapState(a.nextState)).toBe(true);
@@ -228,7 +234,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
   });
   it('秘境奇遇必须二选一且消费后不可重复，待处理时拦截新探索/扫荡', () => {
     const s = ready();
-    s.mapProgress.actionNonce = 3;
+    firstEncounter(s);
     const r = explore(s, 'qingshilin', findSeed(s, 'encounter'));
     expect(r.ok).toBe(true);
     const p = r.nextState;
