@@ -18,7 +18,6 @@ const weights = (list: readonly number[]) =>
   if (f.version !== 1 ||
       ![1, 2, 3].every((k) => bp(f.groupScaleBp[String(k) as '1' | '2' | '3'])) ||
       !weights(f.map.battleSizeWeights) || f.map.battleSizeWeights.length > 3 ||
-      !weights(f.petHunt.sizeWeights) || f.petHunt.sizeWeights.length > 3 ||
       ![1, 2, 3].includes(f.map.ambush.size) ||
       !bp(f.map.boss.leaderScaleBp) || !bp(f.map.boss.escortScaleBp) || f.map.boss.escorts < 0 || f.map.boss.escorts > 5 ||
       // 段末精英的主从倍率均读配置；校验允许首领倍率超过 10000。
@@ -29,7 +28,7 @@ const weights = (list: readonly number[]) =>
       !isPortraitKey(f.playerPortrait) ||
       !SECT_IDS.every((id) => isPortraitKey(f.map.ambush.enforcerPortraits[id])) ||
       !bp(f.commerce.leaderScaleBp) || !bp(f.commerce.escortScaleBp) || !f.commerce.escortSuffix ||
-      !Number.isSafeInteger(f.petHunt.randomNonce) || f.petHunt.randomNonce < 65536)
+      !Number.isSafeInteger(f.formationRandom.randomNonce) || f.formationRandom.randomNonce < 65536)
     throw new Error('[battleFormations] invalid config');
 }
 
@@ -91,4 +90,4 @@ export const groupScaleBp = (size: number) =>
   BATTLE_FORMATIONS.groupScaleBp[String(Math.min(3, Math.max(1, size))) as '1' | '2' | '3'];
 /** 不占战斗随机流的编组随机数：使用与战斗 nonce 不相交的高位通道。 */
 export const formationRoll = (seed: BattleSeed, lane: number) =>
-  keyedUniform(seed.keyLow, seed.keyHigh, BATTLE_FORMATIONS.petHunt.randomNonce + lane);
+  keyedUniform(seed.keyLow, seed.keyHigh, BATTLE_FORMATIONS.formationRandom.randomNonce + lane);

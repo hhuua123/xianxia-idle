@@ -4,7 +4,7 @@ import config from './battle_scenes.json';
 /** 由入口传入的场景引用：id 对应 battle_scenes.json，kind 决定阵营称谓模板。 */
 export interface BattleSceneRef {
   id: string;
-  kind?: 'battle' | 'ambush' | 'boss' | 'trial' | 'commerce' | 'hunt' | 'arena';
+  kind?: 'battle' | 'ambush' | 'boss' | 'trial' | 'commerce' | 'arena';
   /** 覆盖副标题（例如具体层数）。 */
   subtitle?: string;
 }

@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useState,useRef,type Ref,type ReactNode} from 'react';
-import {COMBAT_STAT_IDS,PET_REALMS,PET_SPECIES,PET_V3,SKILL_CONFIG,countUnlockedItem,getPetYard,getRealmConfig,petForm,petV3Node,petV3Panel,petV3Aptitudes,petV3GoldCount,petV3Qualified,petV3EmperorBonus,queryPetOffer,resourceUnits,type PetCommand,type PetInstance,type PetSpecies,type CombatStatId,type PetV3Potential,type PlayerState,type BattleResult} from '@xianxia/shared';
+import {COMBAT_STAT_IDS,PET_REALMS,PET_SPECIES,PET_V3,SKILL_CONFIG,countUnlockedItem,getPetYard,getRealmConfig,petForm,petV3Node,petV3Panel,petV3Aptitudes,petV3GoldCount,petV3Qualified,petV3EmperorBonus,queryPetOffer,resourceUnits,type PetCommand,type PetInstance,type PetSpecies,type CombatStatId,type PetV3Potential,type PlayerState} from '@xianxia/shared';
 import {useGameStore} from '../stores/gameStore';
-import {GameBackButton,GameNumber,ScrollModal,BattleReportModal} from '../components/game';
+import {GameBackButton,GameNumber,ScrollModal} from '../components/game';
 import {ActionNotice} from '../components/game/ActionNotice';
 import {usePetSubmit} from '../components/pet/usePetSubmit';
 import {PetPortrait,OfferCost,GrantList,type PetOffer} from '../components/pet/PetBits';
@@ -40,7 +40,7 @@ export function PetV3Page({backRef}:{backRef:Ref<HTMLButtonElement>}) {
  const [sources,setSources]=useState<'收服'|'物资'|'旧物'|null>(null),[confirm,setConfirm]=useState<{offer:PetOffer;title:string;body:ReactNode;delay:boolean}|null>(null),[remaining,setRemaining]=useState(0);
  const [detail,setDetail]=useState<'absorb'|'potential'|'evolve'|null>(null),[selectedBlood,setSelectedBlood]=useState<PetSpecies|null>(null);
  const [protection,setProtection]=useState<PetV3Potential|null>(null),[keep,setKeep]=useState<CombatStatId[]>([]);
- const [codex,setCodex]=useState<{speciesId:PetSpecies;stage:1|2|3|4}|null>(null),[report,setReport]=useState<BattleResult|null>(null),[exchangeSpecies,setExchangeSpecies]=useState<PetSpecies>('wolf');
+ const [codex,setCodex]=useState<{speciesId:PetSpecies;stage:1|2|3|4}|null>(null),[exchangeSpecies,setExchangeSpecies]=useState<PetSpecies>('wolf');
  const pet=yard.owned.find(x=>x.pet.petId===selected)?.pet??yard.owned.find(x=>x.pet.petId===yard.activePetId)?.pet??yard.owned[0]?.pet,p=pet?.v3;
  const id=pet?.petId;
  const entry=yard.owned.find(row=>row.pet.petId===id);
@@ -50,7 +50,7 @@ export function PetV3Page({backRef}:{backRef:Ref<HTMLButtonElement>}) {
  useEffect(()=>{setProtection(null);setKeep([]);setDetail(null);setSelectedBlood(null);},[id]);
  useEffect(()=>{if(!confirm?.delay){setRemaining(0);return;}setRemaining(3);const t=window.setInterval(()=>setRemaining(n=>Math.max(0,n-1)),1000);return()=>window.clearInterval(t);},[confirm]);
  useEffect(()=>{if(h.state.phase==='unconfirmed')setConfirm(null);},[h.state.phase]);
- const settled=(r:PetReceipt)=>{setConfirm(null);if(r.report)setReport(r.report);if(['starter','buyPet','exchangePet','claimPending'].includes(r.command)){setSources(null);setSelected(useGameStore.getState().player.pets?.owned.at(-1)?.petId??null);}};
+ const settled=(r:PetReceipt)=>{setConfirm(null);if(['starter','buyPet','exchangePet','claimPending'].includes(r.command)){setSources(null);setSelected(useGameStore.getState().player.pets?.owned.at(-1)?.petId??null);}};
  const submit=(o:PetOffer)=>h.submit(o.action,{onSettled:settled});
  const ask=(o:PetOffer,title:string,body:ReactNode,delay=false)=>setConfirm({offer:o,title,body,delay});
  const action=(command:PetCommand,label:string,onClick:(o:PetOffer)=>void=submit)=><Action player={player} command={command} label={label} busy={h.busy} onClick={onClick}/>;
@@ -84,11 +84,10 @@ export function PetV3Page({backRef}:{backRef:Ref<HTMLButtonElement>}) {
  </ScrollModal>
  <ScrollModal open={sources!==null&&!h.authorityMissing} title={sources??''} onClose={()=>setSources(null)} className="pet-modal pet-v3"><div className="pv-sources">
  {sources==='收服'&&<PetSourcesView section="adopt" player={player} yard={yard} h={{busy:h.busy,submitCommand:c=>submit(queryPetOffer(player,c)),submitOffer:submit,goTab:setTab}}/>}
- {sources==='物资'&&<><h3>培养物资</h3>{PET_V3.shop.map(row=><div key={row.id}><h4>{itemName(row.id)}</h4><p>每日限购 {row.limit}，今日已购 {player.pets?.shopV3?.[row.id]??0}</p>{action({type:'v3Buy',itemId:row.id,quantity:1},'购买一颗')}</div>)}<p>筑基及以上破境丹在炼丹坊购买或炼制；保帝丹留待后续拍卖获取。</p><button type="button" className="pet-btn" onClick={()=>setTab('sect')}>前往炼丹坊</button><h3>修行供给</h3>{action({type:'v3Gift'},'领取新制赠礼 · 20 颗洗髓丹')}{action({type:'claimSect'},'领取宗门日供 · 2 颗洗髓丹')}{action({type:'hunt'},'巡猎')}{action({type:'claimHunts'},'领取巡猎潜能丹')}{(['join','foundation','jindan','yuanying'] as const).map(m=><div key={m}>{action({type:'claimMilestone',milestone:m},`领取${MILESTONE_NAMES[m]}`)}</div>)}</>}
+ {sources==='物资'&&<><h3>培养物资</h3>{PET_V3.shop.map(row=><div key={row.id}><h4>{itemName(row.id)}</h4><p>每日限购 {row.limit}，今日已购 {player.pets?.shopV3?.[row.id]??0}</p>{action({type:'v3Buy',itemId:row.id,quantity:1},'购买一颗')}</div>)}<p>筑基及以上破境丹在炼丹坊购买或炼制；保帝丹留待后续拍卖获取。</p><button type="button" className="pet-btn" onClick={()=>setTab('sect')}>前往炼丹坊</button><h3>修行供给</h3>{action({type:'v3Gift'},'领取新制赠礼 · 20 颗洗髓丹')}{action({type:'claimSect'},'领取宗门日供 · 2 颗洗髓丹')}{(['join','foundation','jindan','yuanying'] as const).map(m=><div key={m}>{action({type:'claimMilestone',milestone:m},`领取${MILESTONE_NAMES[m]}`)}</div>)}</>}
  {sources==='旧物'&&<><p>旧材料保留原数量，以下兑换在确认后消耗。迁移前灵兽档案已保存在存档内。</p>{yard.legacy&&<details><summary>旧伙伴档案</summary><PetLegacyArchiveView legacy={yard.legacy}/></details>}{!!player.pets?.v2Archive?.length&&<details><summary>改版前灵兽档案 · {player.pets.v2Archive.length} 只</summary>{player.pets.v2Archive.map(old=><p key={old.petId}>#{old.petId} {petForm(old.speciesId,old.bloodStage).formName} · 原品阶 {old.bloodStage} · 分期 {old.periodIndex+1} · 培养进度 {old.progress} · 血脉 {old.blood}/100 · {old.emperor?'皇级':old.king?'王级':'普通'}</p>)}</details>}<label>精血兑换物种<select value={exchangeSpecies} onChange={e=>setExchangeSpecies(e.target.value as PetSpecies)}>{PET_SPECIES.map(s=><option key={s} value={s}>{petForm(s,1).formName}</option>)}</select></label>{['pet_essence','pet_fragment','pet_orb','pet_coupon','pet_feed_qi','pet_feed_foundation','pet_feed_jindan','pet_feed_yuanying','pet_break_qi','pet_break_foundation','pet_break_jindan'].filter(item=>countUnlockedItem(player,item)>0).map(item=><div key={item}><h4>{itemName(item)} · {countUnlockedItem(player,item)}</h4>{action({type:'v3LegacyExchange',itemId:item,speciesId:exchangeSpecies,quantity:1},'兑换一份',o=>ask(o,'旧物兑换确认',<p>获得 <GrantList grant={o.grant}/></p>))}</div>)}</>}
  </div></ScrollModal>
  <ScrollModal open={!!confirm} title={confirm?.title??''} onClose={()=>{if(!h.busy)setConfirm(null);}} className="pet-modal pet-v3">{confirm&&<div className="pv-confirm">{confirm.body}<OfferCost offer={confirm.offer} player={player}/><button type="button" className="pet-btn pet-btn--primary" disabled={h.busy||remaining>0} onClick={()=>submit(confirm.offer)}>{remaining>0?`${remaining} 秒后可确认`:h.busy?'等待结算…':'确认执行'}</button><button type="button" className="pet-btn" disabled={h.busy} onClick={()=>setConfirm(null)}>取消</button></div>}</ScrollModal>
  {codex&&<CodexDetail open rulesVersion={3} {...codex} got={yard.codex.includes(`${codex.speciesId}:${codex.stage}`)} onClose={()=>setCodex(null)}/>}
- <BattleReportModal report={report} onClose={()=>setReport(null)} title="巡猎战报"/>
  </section>;
 }

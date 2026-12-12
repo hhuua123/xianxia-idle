@@ -130,18 +130,13 @@ describe('灵兽 V2.1 事务', () => {
     p = commit(p,{type:'exchangeOrb'});
     expect(g.countUnlockedItem(p,'pet_orb')).toBe(2);
   });
-  it('权威世界日固定奖励档位，未领取狩猎结余跨日保留', () => {
+  it('权威世界日固定奖励档位；巡猎已下线，旧指令一律拒绝', () => {
     let p = starter();
     p = commit(p,{type:'claimSect'});
     p.realm.realmId = 'foundation';
-    expect(g.recordPetHuntWin(p,'zixiaodi','beast')).toBe(p);
-    p = g.recordPetHuntWin(p,'qingshilin','beast');
-    p = g.recordPetHuntWin(p,'qingshilin','outlaw');
-    expect(g.recordPetHuntWin(p,'qingshilin','outlaw')).toBe(p);
+    expect(act(p,{type:'hunt'}).reason).toBe('pet_hunt_removed');
+    expect(act(p,{type:'claimHunts'}).reason).toBe('pet_hunt_removed');
     p = g.applyDailyStaminaReset(p,20001);
-    p = commit(p,{type:'claimHunts'});
-    expect(g.countUnlockedItem(p,'pet_fragment')).toBe(2);
-    expect(act(p,{type:'claimHunts'}).reason).toBe('pet_hunt_reward_unavailable');
     for (const milestone of ['foundation','jindan','yuanying'] as const) {
       p.realm.realmId = milestone;
       p = commit(p,{type:'claimMilestone',milestone});
@@ -188,22 +183,6 @@ describe('灵兽 V2.1 事务', () => {
     expect(act(p,dissolve).reason).toBe('pet_protected');
     p = commit(p,{type:'active',petId:null});
     expect(act(p,dissolve).detail?.grant).toEqual({pet_essence:9});
-  });
-  it.each(g.PET_REALMS)('主动狩猎用实际敌人和真实战斗，%s 无宠可通', realm => {
-    const p = player(realm);
-    for (let i = 1; i <= 12; i++) {
-      const result = act(p,{type:'hunt'},{keyLow:i,keyHigh:21});
-      expect(result.detail?.report?.winner).toBe('player');
-      const [realmId, enemyId] = g.PET_CONFIG.patrolEnemyByRealm[realm].split('/');
-      const source = g.getSecretRealmConfig(realmId)!.enemies.find(e => e.id === enemyId)!;
-      const foes = result.detail!.report!.roster!.filter(u => u.side === 'enemy');
-      const pool = g.getSecretRealmConfig(realmId)!.enemies.filter(e => g.getMonster(e.monsterId!)!.category !== 'cultivator');
-      expect(foes.every(u => pool.some(e => u.monsterId === e.monsterId && u.name === e.name))).toBe(true);
-      expect(new Set(foes.map(u => u.monsterId)).size).toBe(foes.length);
-      expect(foes.every(u => u.maxHealth <= source.stats.health)).toBe(true);
-      expect(result.nextState.stamina.current).toBe(p.stamina.current-1);
-      expect(result.nextState.pets!.day.hunts).toBe(1);
-    }
   });
 });
 

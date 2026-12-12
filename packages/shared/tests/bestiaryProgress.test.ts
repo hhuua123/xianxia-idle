@@ -52,13 +52,6 @@ describe('图鉴见闻与存档',()=>{
     expect(g.sweepSecretRealm(full,'qingshilin',5,seed)).toMatchObject({ok:false,nextState:full});
     expect(g.sweepSecretRealm(p,'qingshilin',0,seed)).toMatchObject({ok:false,nextState:p});
   });
-  it('灵兽巡猎解锁实际兽群，重复领功不制造图鉴记录',()=>{
-    let p=g.migrateQiEconomyV1(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),0),1),2);
-    p.realm.realmId='qi';p.lifespan.base=g.getRealmConfig('qi').baseLifespan;p=g.applyDailyStaminaReset(p,100);
-    p=g.joinSect(p,'qingyun').nextState;
-    const r=g.executePetAction(p,g.createPetAction(p,{type:'hunt'}),{},seed);expect(r.ok).toBe(true);expect(r.detail!.report).toBeDefined();
-    expect(r.nextState.bestiary?.seenIds).toEqual(g.getBattleMonsterIds(r.detail!.report!));expect(p.bestiary?.seenIds).toEqual([]);
-  });
 });
 
 describe('真实掉落来源',()=>{

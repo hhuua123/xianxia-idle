@@ -37,7 +37,7 @@ async function main() {
     const results = [];
     for (const command of [
       {type:'starter',speciesId:'wolf'}, {type:'train',petId:1,quantity:12},
-      {type:'absorb',petId:1,quantity:10}, {type:'breakthrough',petId:1,sacrifice:{type:'fragments'}}, {type:'hunt'},
+      {type:'absorb',petId:1,quantity:10}, {type:'breakthrough',petId:1,sacrifice:{type:'fragments'}},
     ] satisfies g.PetCommand[]) {
       const action = g.createPetAction(current,command);
       const requestId = action.actionId.toString(16).padStart(32,'0');
@@ -64,7 +64,6 @@ async function main() {
       assert.equal(detail.petQuote,action.petQuote);
       if (command.type==='train') assert.equal(detail.count,12);
       if (command.type==='breakthrough') assert.equal(response.state.pets?.owned[0].bloodStage,2);
-      if (command.type==='hunt') assert(detail.report?.logs.length);
       results.push({command:command.type,status:lost.status,recovery:recovered.status,version:response.version,
         actionId:detail.actionId,count:detail.count,cost:detail.cost});
       current=response.state;

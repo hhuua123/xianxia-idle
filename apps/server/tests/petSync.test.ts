@@ -32,18 +32,17 @@ it('同一次初领并发仅提交一次，旧版本只能恢复同一回执，�
   expect(f.db.logs).toHaveLength(1);
   expect(await f.db.getSave(f.userId)).toMatchObject({version:2, state});
 });
-it('权威战斗回执携带首胜但拒绝伪造时间、战报、星级及过期报价', async () => {
+it('巡猎已下线：旧客户端排队的巡猎指令被拒绝，伪造字段仍按协议拒绝，存档不变', async () => {
   const f = await setup();
   const hunt = g.createPetAction(f.state,{type:'hunt'});
   for (const payload of [{worldDay:1},{report:{winner:'player'}},{bloodStage:4}]) {
     expect((await f.service.sync(f.userId,{...request(1),actions:[{...hunt,...payload}]})).status).toBe(422);
   }
-  expect((await f.service.sync(f.userId,request(1,{...hunt,priceVersion:'old'}))).status).toBe(409);
-  expect((await f.db.getSave(f.userId)).version).toBe(1);
+  const before = await f.db.getSave(f.userId);
   const a = await f.service.sync(f.userId,request(1,hunt));
-  expect(a).toMatchObject({status:200,body:{actionResults:[{actionId:1,staminaSpent:1, report:{winner:'player'}}]}});
-  expect((await f.db.getSave(f.userId)).state.pets!.pendingHuntWins).toBe(1);
-  expect(f.db.logs).toHaveLength(1);
+  expect(a.status).toBe(409);
+  expect(await f.db.getSave(f.userId)).toMatchObject({version:before.version});
+  expect(f.db.logs).toHaveLength(0);
 });
 
 it('已拥有旧伙伴的权威存档保留历史快照，只能补偿迁入一次', async () => {

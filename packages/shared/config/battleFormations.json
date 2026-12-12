@@ -51,12 +51,7 @@
     "escortScaleBp": 3500,
     "escortSuffix": "·副傀"
   },
-  "petHunt": {
-    "sizeWeights": [
-      4,
-      4,
-      2
-    ],
+  "formationRandom": {
     "randomNonce": 1048576
   }
 }

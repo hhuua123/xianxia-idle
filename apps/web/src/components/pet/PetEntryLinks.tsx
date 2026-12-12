@@ -1,6 +1,6 @@
 import { useActionNotice } from '../game/ActionNotice';
 /**
- * 其他模块到灵兽苑的轻量入口：宗门日供、野外巡猎、商盟限购。
+ * 其他模块到灵兽苑的轻量入口：宗门日供、商盟限购。
  * 只复用灵兽业务查询/动作，不在各模块另造灵兽逻辑。
  */
 import { useMemo, useState, useSyncExternalStore } from 'react';
@@ -51,19 +51,6 @@ export function PetSectDaily() {
       </div>
 
     </section>
-  );
-}
-
-/** 地图：说明合格胜场计入灵兽巡猎。 */
-export function PetHuntLink() {
-  const player = useGameStore((s) => s.player);
-  const yard = useMemo(() => getPetYard(player), [player]);
-  if (yard.version !== 2 || !yard.species[0]?.unlocked) return null;
-  return (
-    <button type="button" className="pet-entry-chip" onClick={() => openPetYard('sources', 'hunt')}
-      aria-label={`灵兽巡猎：今日 ${yard.today.hunts}/2，待领 ${yard.pendingHuntWins} 场`}>
-      灵兽巡猎 {yard.today.hunts}/2{yard.pendingHuntWins > 0 && <b> · 待领 {yard.pendingHuntWins}</b>}
-    </button>
   );
 }
 

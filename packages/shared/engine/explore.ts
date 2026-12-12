@@ -3,7 +3,6 @@ import {PET_SPECIES,PET_REALMS} from '../types/pet';
 import { consumeProgressionItem, PROGRESSION } from './progressionSupplies';
 import { getItemConfig } from './itemConfig';
 import { REALMS } from './config';
-import { recordPetHuntWin } from './pet';
 import { BESTIARY_PROGRESS_RULES, bestiarySightings, getBattleMonsterIds, recordBestiarySightings, type BestiarySightings } from './bestiaryProgress';
 import { getMapEncounterPool, pickMapEscorts } from './mapBestiary';
 import type { PlayerState, SectId } from '../types/player';
@@ -297,7 +296,7 @@ function battle(
     d.reward=petBloodMapReward(next,cfg,random,d.reward,kind==='boss');
     const granted = grantMapReward(next, d.reward);
     if (!granted.ok) return granted;
-    next = kind === 'battle' ? recordPetHuntWin(granted.nextState, cfg.id, enemy.huntAsEnemyId ?? enemy.id) : granted.nextState;
+    next = granted.nextState;
     next.sect.reputation += d.reputationGained;
     next.reputation += d.reputationGained;
     const progress = next.mapProgress.realms[cfg.id];

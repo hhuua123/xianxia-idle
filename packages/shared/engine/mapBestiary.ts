@@ -59,7 +59,7 @@ export function expandMapBestiary(base: Readonly<MapConfig>): MapConfig {
           id: `bestiary_${id}`,
           name: monster.name,
           monsterId: id,
-          ...(!boss ? { huntAsEnemyId: template.id } : {}),
+          ...(!boss ? { templateEnemyId: template.id } : {}),
         };
       };
       const oldIds = new Set([...realm.enemies, realm.boss].map(e => e.monsterId));

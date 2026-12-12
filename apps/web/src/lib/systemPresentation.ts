@@ -151,7 +151,6 @@ export function taskDestination(task: SystemTaskConfig): { tab?: TabId; panel?: 
     case 'claim': return { panel: 'resource' };
     case 'sectSalary': case 'sectBounty': case 'sectRetreat': case 'wending': return { tab: 'sect' };
     case 'explore': case 'sweep': case 'wanderer': case 'xuanlu': case 'dailyRealm': case 'sumeru': return { tab: 'map' };
-    case 'petHunt': return { tab: 'beasts' };
     case 'counter':
       switch (task.counter) {
         case 'gongfa': return { tab: 'skills' };

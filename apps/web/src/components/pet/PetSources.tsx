@@ -8,7 +8,7 @@ import { MILESTONE_NAMES, SPECIES_COPY, unlockedPetForms, petReason, realmName, 
 import { GrantList, PetPortrait, type PetOffer, type PetYard } from './PetBits';
 import { speciesName } from './PetPartner';
 
-export type SourceAnchor = 'daily' | 'hunt' | 'milestone' | 'shop' | 'exchange' | 'potential' | 'adopt';
+export type SourceAnchor = 'daily' | 'milestone' | 'shop' | 'exchange' | 'potential' | 'adopt';
 
 interface Handlers {
   busy: boolean;
@@ -39,8 +39,6 @@ function Status({ state, children }: { state: 'done' | 'ready' | 'locked' | 'blo
 /** 材料与日常：所有真实获取渠道与其领取状态。 */
 export function PetSourcesView({ player, yard, h, section }: { player: PlayerState; yard: PetYard; h: Handlers; section: SourceAnchor }) {
   const sect = useMemo(() => q(player, { type: 'claimSect' }), [player]);
-  const hunt = useMemo(() => q(player, { type: 'hunt' }), [player]);
-  const huntClaim = useMemo(() => q(player, { type: 'claimHunts' }), [player]);
   const orbEx = useMemo(() => q(player, { type: 'exchangeOrb' }), [player]);
   const ownerIndex = PET_REALMS.indexOf(player.realm.realmId as PetRealm);
   const sectDone = yard.claims.some((c) => c.startsWith('sect:') && c === `sect:${player.stamina.lastResetDayKey}`);
@@ -65,27 +63,6 @@ export function PetSourcesView({ player, yard, h, section }: { player: PlayerSta
             : <Status state={sect.plan.missing.includes('pet_join_sect_required') ? 'locked' : 'blocked'}>{petReason(sect.stopReason ?? sect.plan.missing[0])}</Status>}
         </div>
         {sect.plan.missing.includes('pet_join_sect_required') && <button type="button" className="pet-link" onClick={() => h.goTab('sect')}>前往师门</button>}
-      </Block>
-
-      <Block id="hunt" title="巡猎" note="每日前两次合格野外胜利发放奖励；普通野外探索中击败当日档位的妖兽也计入">
-        <div className="pet-src-row">
-          <span>今日合格胜场 <b>{yard.today.hunts}</b> / 2 · 两胜合计 <GrantList grant={{
-            pet_coupon: PET_CONFIG.rewards.daily.firstTwoQualifiedHuntsTotal.coupons,
-            pet_essence: PET_CONFIG.rewards.daily.firstTwoQualifiedHuntsTotal.essence,
-            pet_fragment: PET_CONFIG.rewards.daily.firstTwoQualifiedHuntsTotal.fragments,
-          }} /></span>
-          <button type="button" className="pet-btn" disabled={h.busy || hunt.count === 0}
-            title={hunt.count === 0 ? petReason(hunt.stopReason) : undefined}
-            onClick={() => h.submitCommand({ type: 'hunt' })}>出发巡猎（1 精力）</button>
-        </div>
-        <div className="pet-src-row">
-          <span>待领巡猎奖励：{yard.pendingHuntWins} 场 {huntClaim.count > 0 && <GrantList grant={huntClaim.plan.grant} />}</span>
-          {huntClaim.count > 0
-            ? <button type="button" className="pet-btn pet-btn--primary" disabled={h.busy} onClick={() => h.submitCommand({ type: 'claimHunts' })}>领取</button>
-            : huntClaim.stopReason === 'inventory_full' ? <Status state="blocked">纳戒已满，腾出空间后领取</Status> : <Status state="done">暂无</Status>}
-        </div>
-        <p className="pet-footnote">巡猎无需灵兽也能获胜。精力 {player.stamina.current}{player.stamina.reserve > 0 ? ` + 储蓄 ${player.stamina.reserve}` : ''}。
-          <button type="button" className="pet-link" onClick={() => h.goTab('map')}>前往地图探索</button></p>
       </Block>
 
       <Block id="milestone" title="境界里程碑" note="按人物境界触发，每项终身一次；可先领再突破灵兽">

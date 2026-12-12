@@ -24,8 +24,8 @@ export interface MapEnemy {
   name: string;
   /** 怪物库条目，决定头像与神通身份；基础数值仍以本配置为准。秘境小怪与首领必填，执法弟子不填。 */
   monsterId?: string;
-  /** 新图鉴条目的巡猎记功归属，保留旧 beast/outlaw 任务口径。 */
-  huntAsEnemyId?: string;
+  /** 新图鉴条目沿用的旧 beast/outlaw 模板编号（数值同源）。 */
+  templateEnemyId?: string;
   stats: CombatStats;
   activeSkillIds: string[];
 }

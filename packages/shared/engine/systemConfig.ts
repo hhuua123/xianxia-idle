@@ -48,7 +48,7 @@ export interface SystemPoolConfig {
 }
 export type SystemTaskKind =
   | 'checkin' | 'draw' | 'recycle' | 'claim' | 'counter' | 'explore' | 'sweep'
-  | 'sectSalary' | 'sectBounty' | 'sectRetreat' | 'petHunt' | 'wanderer'
+  | 'sectSalary' | 'sectBounty' | 'sectRetreat' | 'wanderer'
   | 'wending' | 'xuanlu' | 'dailyRealm' | 'sumeru';
 export type SystemCounterId = 'gongfa' | 'cave' | 'roots' | 'alchemy' | 'forging' | 'enhance';
 export interface SystemTaskConfig {

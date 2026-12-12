@@ -2,15 +2,8 @@ import {COMBAT_STAT_IDS} from '../types/combat';
 import {petV3OwnerNode} from './petV3';
 import { PET_V3, copyPetV3Progress, newPetV3Progress, refinePetV3, petV3RefineCost, evolvePetV3, trainPetV3, petV3PotentialCost, petV3PotentialGroupCost, petV3Qualified, petV3Node, petV3GoldCount, type PetV3Random } from './petV3';
 import { qiV2MinArray } from './qiV2Config';
-import type { BattleResult, BattleSeed } from '../types/combat';
-import { createPlayerCombatUnit } from './stats';
-import { runTeamBattle } from './combatEngine';
-import { BATTLE_FORMATIONS, createEnemyUnit, formationRoll, groupScaleBp, pickGroupSize } from './battleFormations';
-import { getSecretRealmConfig } from './mapConfig';
-import { pickMapEscorts } from './mapBestiary';
-import { getMonster } from './bestiary';
-import { recordBestiaryBattle } from './bestiaryProgress';
-import { consumeStamina } from './stamina';
+import type { BattleSeed } from '../types/combat';
+import { formationRoll } from './battleFormations';
 import type { PetAction, PetCommand } from '../types/petAction';
 import { petActionSchema } from '../types/petAction';
 import { PET_APTITUDES, PET_REALMS, PET_SPECIES, type PetCollection, type PetInstance, type PetRealm, type PetSpecies } from '../types/pet';
@@ -239,19 +232,10 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
       if (petRealmIndex(pets.day.rewardRealm ?? owner) >= 1) grant.pet_marrow = config.rewards.daily.marrowPillsFromFoundation;
       break;
     case 'hunt':
-      requireDay();
-      require(pets.day.hunts < 2, 'pet_hunt_limit');
-      require(state.stamina.current + state.stamina.reserve >= 1, 'pet_stamina_insufficient');
+    case 'claimHunts':
+      // 巡猎玩法已下线；协议仍能解析旧客户端排队的指令，一律拒绝。
+      require(false, 'pet_hunt_removed');
       break;
-    case 'claimHunts': {
-      const count = Math.min(64, pets.pendingHuntWins);
-      require(count > 0, 'pet_hunt_reward_unavailable');
-      const reward = config.rewards.daily.firstTwoQualifiedHuntsTotal;
-      grant.pet_coupon = reward.coupons * count / 2;
-      grant.pet_essence = reward.essence * count / 2;
-      grant.pet_fragment = reward.fragments * count / 2;
-      break;
-    }
     case 'claimMilestone': {
       claim(cmd.milestone);
       if (cmd.milestone === 'join') {
@@ -312,7 +296,6 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
   } catch(error) { require(false,error instanceof Error?error.message:'pet_invalid_command'); }
   if(v3){
     if(cmd.type==='claimSect'){delete grant.pet_coupon;delete grant.pet_essence;grant.pet_marrow=2;}
-    if(cmd.type==='claimHunts'){delete grant.pet_coupon;delete grant.pet_essence;delete grant.pet_fragment;grant.pet_potential=Math.min(64,pets.pendingHuntWins);}
     if(['starter','claimPending','claimMilestone'].includes(cmd.type)){delete grant.pet_coupon;delete grant.pet_essence;}
     if(next?.v3){next.king=petV3Qualified(next.v3,'king');next.emperor=petV3Qualified(next.v3,'emperor');}
   }
@@ -424,7 +407,6 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context, rand
       pets.claims.push(dayClaim(state, 'sect'));
       pets.day.rewardRealm ??= state.realm.realmId as PetRealm;
       break;
-    case 'claimHunts': pets.pendingHuntWins -= Math.min(64, pets.pendingHuntWins); break;
     case 'exchangeOrb': pets.day.purchases.pet_orb = 1; break;
     case 'buyMaterial': pets.day.purchases[cmd.itemId] = (pets.day.purchases[cmd.itemId] ?? 0) + cmd.quantity; break;
   }
@@ -469,7 +451,7 @@ const petPriceVersion = (state: PlayerState) => state.pets?.rulesVersion===3?'pe
   ? `${PET_PRICE_VERSION}+${PET_QI_V2_PRICE_VERSION}` : PET_PRICE_VERSION;
 
 function quoteSignature(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>) {
-  const dayBound = ['hunt', 'claimSect', 'buyMaterial', 'buyPet', 'exchangeOrb','v3Buy'].includes(command.type);
+  const dayBound = ['claimSect', 'buyMaterial', 'buyPet', 'exchangeOrb','v3Buy'].includes(command.type);
   return JSON.stringify([petPriceVersion(state), state.petSystemVersion ?? 1,
     state.realm.realmId, state.realm.periodIndex, state.realm.layer, state.sect.currentSectId, state.pets?.rulesVersion, state.pets?.owned.map(p=>[p.petId,p.bloodStage,p.v3,p.locked]),
     dayBound ? state.stamina.lastResetDayKey : null, command, offer.count,
@@ -512,39 +494,15 @@ export function executePetAction(state: PlayerState, action: PetAction, context:
     const target=current.pets?.owned.find(p=>p.petId===targetId);
     offer={...offer,next:current,count,stopReason,cost,grant,preview:target?{pet:target,form:petForm(target.speciesId,target.bloodStage),stats:getPetPanel(target)}:undefined};
   }
-  let next = offer.next, report: BattleResult | undefined;
-  if (action.command.type === 'hunt') {
-    if (!seed) return rejectAction(state, 'pet_hunt_seed_required');
-    const tier = (next.pets!.day.rewardRealm ?? next.realm.realmId) as PetRealm;
-    const [realmId, enemyId] = config.patrolEnemyByRealm[tier].split('/');
-    const realm = getSecretRealmConfig(realmId)!;
-    const template = realm.enemies.find(row => row.id === enemyId)!;
-    const pool = realm.enemies.filter(row => getMonster(row.monsterId!)!.category !== 'cultivator');
-    const enemy = pool[Math.floor(formationRoll(seed, 1) * pool.length)];
-    const stamina = consumeStamina(next, 1);
-    if (!stamina.ok) return rejectAction(state, stamina.reason);
-    next = stamina.nextState;
-    const size = pickGroupSize(BATTLE_FORMATIONS.petHunt.sizeWeights, formationRoll(seed, 0));
-    const party = [enemy, ...pickMapEscorts(realm, enemy, size - 1, i => formationRoll(seed, 2 + i), pool)];
-    report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: party.map((row, i) =>
-      createEnemyUnit({ ...template, name: row.name, monsterId: row.monsterId }, i, { scaleBp: groupScaleBp(size) })) }, seed);
-    if (report.winner === 'player') next = recordPetHuntWin(next, realmId, enemyId);
-  }
+  const next = offer.next;
   const pets = {...next.pets!, actionSerial: action.actionId};
   const previous = state.pets;
   const claims = pets.claims.filter(id => !previous?.claims.includes(id));
-  if (action.command.type === 'claimHunts' && previous) {
-    const start = previous.totalHuntWins - previous.pendingHuntWins + 1;
-    for (let index = 0; index < previous.pendingHuntWins - pets.pendingHuntWins; index++)
-      claims.push(`hunt:${start + index}`);
-  }
   if (action.command.type === 'migrate') claims.push('migration:pet-v2');
-  if(report)next=recordBestiaryBattle(next,report);
   return {ok: true as const, nextState: {...next, pets}, reason: undefined,
     detail: {kind: 'pet-action' as const, actionId: action.actionId, priceVersion: petPriceVersion(state),
       command: action.command.type, petQuote: action.petQuote, count: offer.count, stopReason: offer.stopReason,
-      cost: offer.cost, grant: offer.grant, claimIds: claims, activePetId: pets.activePetId, result: offer.preview,
-      ...(report ? {report, staminaSpent: 1} : {})}};
+      cost: offer.cost, grant: offer.grant, claimIds: claims, activePetId: pets.activePetId, result: offer.preview}};
 }
 
 export function getPetYard(state: PlayerState) {
@@ -571,13 +529,3 @@ export function getPetYard(state: PlayerState) {
   };
 }
 
-export function recordPetHuntWin(state: PlayerState, realmId: string, enemyId: string) {
-  if (!state.pets || state.petSystemVersion !== PET_SYSTEM_VERSION || state.stamina.lastResetDayKey < 0) return state;
-  const current = normalizePets(state), pets = current.pets!;
-  const realm = pets.day.rewardRealm ?? current.realm.realmId;
-  if (petRealmIndex(realm) < 0 || pets.day.hunts >= 2 ||
-      !config.huntEnemyIds[realm as PetRealm].includes(`${realmId}/${enemyId}`)) return state;
-  if (pets.totalHuntWins >= Number.MAX_SAFE_INTEGER) return state;
-  return {...current, pets: {...pets, pendingHuntWins: pets.pendingHuntWins + 1, totalHuntWins: pets.totalHuntWins + 1,
-    day: {...pets.day, rewardRealm: realm as PetRealm, hunts: pets.day.hunts + 1}}};
-}

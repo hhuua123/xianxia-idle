@@ -48,7 +48,7 @@ function CreatureDetail({monster,onMap}:{monster:MonsterEntry;onMap:()=>void}){
       {source?<>
         <label className="bestiary-source">出现来源<select aria-label="掉落来源" value={source.id} onChange={e=>setSourceId(e.target.value)}>{sources.map(s=><option key={s.id} value={s.id}>{s.realmName} · {s.kind==='boss'?'守关':'常规遭遇'}</option>)}</select></label>
         <DropList source={source}/>
-        <p className="bestiary-help">{source.kind==='boss'?'以上为守关保证奖励。':'以上为秘境基础掉落，路口会调整几率与数量。'}巡猎所得在灵兽苑结算。</p>
+        <p className="bestiary-help">{source.kind==='boss'?'以上为守关保证奖励。':'以上为秘境基础掉落，路口会调整几率与数量。'}</p>
       </>:<p className="bestiary-help">后续篇章生灵，川国暂无秘境掉落记录。</p>}
     </section>
     <SealButton variant="jade" className="bestiary-map-button" onClick={onMap}>前往山河舆图</SealButton>
@@ -108,7 +108,7 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
         </li>)}</ul>:<div className="bestiary-empty"><h3>未有相应记录</h3><p>调整筛选条件，或继续历练，收录更多生灵。</p><button onClick={()=>{setQuery('');setCategory('all');setRealm('all');setStatus('all');setPage(0);}}>清除筛选</button></div>}
         <nav className="bestiary-pagination" aria-label="图录分页"><button disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>上一页</button><span>第 {currentPage+1} / {pages} 页</span><button disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>下一页</button></nav>
       </section>
-      <aside className="bestiary-inspector" aria-label="生灵详情">{chosen?<CreatureDetail monster={chosen} onMap={onMap}/>:<div className="bestiary-unwritten"><div className="bestiary-seal" aria-hidden="true"><span>待录</span></div><h3>山野见闻，待君亲历</h3><p>在秘境交战、灵兽巡猎或通关后的历练中遇见生灵，会自动记入此卷。</p><p>旧档会按已过段落、通关记录补录旧版生灵；云端还会补入历史战报中的实际见闻。</p><SealButton onClick={onMap}>前往山河舆图</SealButton></div>}</aside>
+      <aside className="bestiary-inspector" aria-label="生灵详情">{chosen?<CreatureDetail monster={chosen} onMap={onMap}/>:<div className="bestiary-unwritten"><div className="bestiary-seal" aria-hidden="true"><span>待录</span></div><h3>山野见闻，待君亲历</h3><p>在秘境交战或通关后的历练中遇见生灵，会自动记入此卷。</p><p>旧档会按已过段落、通关记录补录旧版生灵；云端还会补入历史战报中的实际见闻。</p><SealButton onClick={onMap}>前往山河舆图</SealButton></div>}</aside>
     </div>
     <ScrollModal open={open&&!!chosen} title="生灵详情" closeLabel="关闭详情" closePosition="top-right" className="bestiary-modal" titleAdornment={<button className="bestiary-sheet-close" aria-label="关闭详情" onClick={()=>setOpen(false)}>×</button>} onClose={()=>setOpen(false)} restoreFocus={()=>activeCard.current?.focus()} focusTitle>
       {chosen&&<CreatureDetail monster={chosen} onMap={onMap}/>}

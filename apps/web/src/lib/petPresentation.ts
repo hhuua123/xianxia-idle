@@ -101,16 +101,14 @@ export const itemName = (itemId: string) => getItemConfig(itemId)?.name ?? itemI
 export interface MaterialSource {
   label: string;
   /** 页内动作锚点或跳转到现有模块。 */
-  target: { kind: 'yard'; anchor: 'daily' | 'hunt' | 'milestone' | 'shop' | 'exchange' | 'potential' } | { kind: 'tab'; tab: TabId; label: string };
+  target: { kind: 'yard'; anchor: 'daily' | 'milestone' | 'shop' | 'exchange' | 'potential' } | { kind: 'tab'; tab: TabId; label: string };
 }
 
 /** 材料的真实获取途径。数字读取奖励配置，避免与业务口径分叉。 */
 export function materialSources(itemId: string): MaterialSource[] {
   const r = PET_CONFIG.rewards;
-  const hunt = r.daily.firstTwoQualifiedHuntsTotal;
   if (itemId === 'pet_coupon') return [
     { label: `宗门日供：每日 ${r.daily.sectCoupons} 张`, target: { kind: 'yard', anchor: 'daily' } },
-    { label: `巡猎前两胜：共 ${hunt.coupons} 张`, target: { kind: 'yard', anchor: 'hunt' } },
     { label: '境界里程碑：入宗 / 筑基 / 金丹 / 元婴', target: { kind: 'yard', anchor: 'milestone' } },
     { label: '商盟限购：每日 4 张', target: { kind: 'yard', anchor: 'shop' } },
   ];
@@ -126,13 +124,11 @@ export function materialSources(itemId: string): MaterialSource[] {
     }];
   }
   if (itemId === 'pet_essence') return [
-    { label: `巡猎前两胜：共 ${hunt.essence} 份`, target: { kind: 'yard', anchor: 'hunt' } },
     { label: '境界里程碑奖励', target: { kind: 'yard', anchor: 'milestone' } },
     { label: '商盟限购：每日 2 份', target: { kind: 'yard', anchor: 'shop' } },
     { label: '灵解多余灵兽可回收', target: { kind: 'yard', anchor: 'exchange' } },
   ];
   if (itemId === 'pet_fragment') return [
-    { label: `巡猎前两胜：共 ${hunt.fragments} 枚`, target: { kind: 'yard', anchor: 'hunt' } },
     { label: '筑基 / 金丹 / 元婴里程碑各 4 枚', target: { kind: 'yard', anchor: 'milestone' } },
   ];
   if (itemId === 'pet_marrow') return [
@@ -187,16 +183,14 @@ const REASONS: Record<string, string> = {
   pet_aptitude_realm_required: '主人境界不足以开启此项',
   pet_potential_active: '该潜能已激活',
   pet_potential_ineligible: '尚未满足潜能资格',
-  pet_hunt_limit: '今日巡猎奖励次数已满',
   pet_stamina_insufficient: '精力不足',
-  pet_hunt_reward_unavailable: '没有待领的巡猎奖励',
+  pet_hunt_removed: '巡猎玩法已下线',
   pet_shop_limit: '已达今日限购',
   pet_protected: '锁定、出战或战斗中的灵兽不能被消耗',
   pet_qi_capacity: '灵气主池容量不足（需提升聚灵阵）',
   pet_qi_insufficient: '灵气主池余额不足',
   pet_stones_insufficient: '灵石不足',
   pet_materials_insufficient: '材料不足',
-  pet_hunt_seed_required: '巡猎需要联机结算',
   inventory_full: '纳戒已满',
   stale_pet_price: '价格版本已更新，请重新确认',
   stale_pet_quote: '报价已变化，已刷新为最新状态，请重新确认',

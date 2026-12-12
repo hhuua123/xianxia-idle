@@ -192,7 +192,6 @@
     { "id": "explore", "name": "秘境探幽", "desc": "探索秘境 3 次。", "kind": "explore", "target": 3, "points": 15, "minRealm": "qi", "focusRealm": "qi", "focusPoints": 20 },
     { "id": "sectSalary", "name": "领取俸禄", "desc": "到宗门领取今日俸禄。", "kind": "sectSalary", "target": 1, "points": 15, "minRealm": "qi", "requires": "sect" },
     { "id": "sectBounty", "name": "宗门悬赏", "desc": "完成一次宗门悬赏。", "kind": "sectBounty", "target": 1, "points": 15, "minRealm": "qi", "requires": "sect" },
-    { "id": "petHunt", "name": "灵兽巡猎", "desc": "派灵兽巡猎一次。", "kind": "petHunt", "target": 1, "points": 15, "minRealm": "qi", "requires": "pet" },
     { "id": "wanderer", "name": "游商结缘", "desc": "领取游方商人的今日赠礼。", "kind": "wanderer", "target": 1, "points": 10, "minRealm": "qi" },
     { "id": "sweep", "name": "秘境扫荡", "desc": "扫荡一次已通关的秘境。", "kind": "sweep", "target": 1, "points": 10, "minRealm": "foundation" },
     { "id": "sectRetreat", "name": "练功房闭关", "desc": "在宗门练功房闭关一次。", "kind": "sectRetreat", "target": 1, "points": 15, "minRealm": "foundation", "requires": "sect" },

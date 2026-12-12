@@ -59,7 +59,7 @@ export function isRandom(a: g.ClientAction) {
     (a.kind === 'growth' && a.command.type === 'enhance') ||
     (a.kind === 'sumeru' && a.command.type === 'start') ||
     (a.kind === 'system' && a.command.type === 'draw') ||
-    (a.kind === 'pet' && ['hunt','v3Refine','v3Dissolve','starter','claimPending','buyPet','exchangePet'].includes(a.command.type)) ||
+    (a.kind === 'pet' && ['v3Refine','v3Dissolve','starter','claimPending','buyPet','exchangePet'].includes(a.command.type)) ||
     a.kind === 'realmBreakthrough' ||
     a.kind === 'testRoots' ||
     a.kind === 'refineOre' ||

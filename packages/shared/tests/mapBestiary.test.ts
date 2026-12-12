@@ -45,7 +45,7 @@ describe('川国图鉴全覆盖', () => {
       expect(cfg.enemies.length).toBeGreaterThanOrEqual(10);
       expect(cfg.bossPool!.length).toBeGreaterThanOrEqual(3);
       for (const e of cfg.enemies.slice(2)) {
-        const template = old.enemies.find(row => row.id === e.huntAsEnemyId)!;
+        const template = old.enemies.find(row => row.id === e.templateEnemyId)!;
         expect(e.stats).toEqual(template.stats);
         expect(e.activeSkillIds).toEqual(template.activeSkillIds);
       }

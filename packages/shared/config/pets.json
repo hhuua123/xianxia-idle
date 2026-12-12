@@ -448,11 +448,6 @@
     },
     "daily": {
       "sectCoupons": 4,
-      "firstTwoQualifiedHuntsTotal": {
-        "coupons": 4,
-        "essence": 4,
-        "fragments": 2
-      },
       "marrowPillsFromFoundation": 2
     },
     "milestones": {
@@ -711,38 +706,6 @@
     }
   ],
   "version": "pet-v2.1-20261203",
-  "huntEnemyIds": {
-    "qi": [
-      "qingshilin/beast",
-      "qingshilin/outlaw",
-      "baiyushan/beast",
-      "baiyushan/outlaw",
-      "cuiweihantan/beast",
-      "cuiweihantan/outlaw"
-    ],
-    "foundation": [
-      "zixiaodi/beast",
-      "zixiaodi/outlaw",
-      "youhuangjianzhong/beast",
-      "youhuangjianzhong/outlaw",
-      "chiyandangu/beast",
-      "chiyandangu/outlaw"
-    ],
-    "jindan": [
-      "moyingu/beast",
-      "moyingu/outlaw",
-      "chenxingguze/beast",
-      "chenxingguze/outlaw",
-      "xuanmingshuangya/beast",
-      "xuanmingshuangya/outlaw"
-    ],
-    "yuanying": [
-      "tianqueyixu/beast",
-      "tianqueyixu/outlaw",
-      "jieyuan/beast",
-      "jieyuan/outlaw"
-    ]
-  },
   "stonePricing": {
     "version": "pet-stone-v2.1-r1",
     "baselineCommit": "fb5f7c4655a6f2a56215f185c9f21a73a1fb1495",
@@ -812,11 +775,5 @@
         "marrow": 155
       }
     ]
-  },
-  "patrolEnemyByRealm": {
-    "qi": "qingshilin/beast",
-    "foundation": "zixiaodi/beast",
-    "jindan": "moyingu/beast",
-    "yuanying": "tianqueyixu/beast"
   }
 }

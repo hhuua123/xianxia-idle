@@ -36,13 +36,6 @@
           "solo": "{leader}",
           "group": "{leader}傀阵"
         }
-      },
-      "hunt": {
-        "subtitle": "灵兽巡猎",
-        "enemy": {
-          "solo": "{leader}",
-          "group": "{leader}兽群"
-        }
       }
     }
   },

@@ -445,7 +445,7 @@ export const useGameStore = create<GameStore>()(
         const action = 'kind' in intent ? intent : null;
         const command = 'kind' in intent ? intent.command : intent;
         if (!action && !['starter', 'claimPending', 'active', 'lock', 'claimPotential',
-          'claimSect', 'claimHunts', 'hunt', 'claimMilestone'].includes(command.type))
+          'claimSect', 'claimMilestone'].includes(command.type))
           return {ok: false, message: 'pet_confirmation_required'};
         const offer = queryPetOffer(player, command);
         if (action && (action.actionId !== offer.action.actionId ||

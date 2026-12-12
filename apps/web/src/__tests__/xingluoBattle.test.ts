@@ -148,7 +148,6 @@ describe('战斗场景', () => {
     expect(Object.entries(sceneConfig.scenes).filter(([, row]) => !row.ready).map(([id]) => id)).toEqual([]);
     expect(resolveBattleScene({ id: 'tournament.chuanguo' }).background).toBe('/assets/battle/scenes/tournament_chuanguo.webp');
     expect(resolveBattleScene({ id: 'forbidden.1' }).background).toBe('/assets/battle/scenes/forbidden_1.webp');
-    expect(resolveBattleScene({ id: 'map.qingshilin', kind: 'hunt' }).subtitle).toBe('灵兽巡猎');
     expect(resolveBattleScene({ id: 'missing' }).id).toBe('generic');
   });
 });

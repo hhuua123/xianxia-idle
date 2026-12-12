@@ -202,7 +202,6 @@ export function systemTaskProgress(state: PlayerState, task: SystemTaskConfig): 
     case 'sectSalary': return state.sect.currentSectId && state.sect.salaryDay === state.sect.dayIndex ? 1 : 0;
     case 'sectBounty': return state.sect.bountyDay === state.sect.dayIndex ? state.sect.completedBountyIds.length : 0;
     case 'sectRetreat': return state.sect.retreatDay === state.sect.dayIndex ? 1 : 0;
-    case 'petHunt': return state.pets?.day.key === day ? state.pets.day.hunts : 0;
     case 'wanderer': return state.mapProgress.wandererGiftDay === day ? 1 : 0;
     case 'wending': return state.trials.wendingDayKey === day ? state.trials.wendingDailyFloor ?? 0 : 0;
     case 'xuanlu': return state.trials.xuanlu?.sweepDay === day ? 1 : 0;

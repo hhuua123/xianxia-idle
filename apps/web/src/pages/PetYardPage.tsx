@@ -2,11 +2,10 @@ import { ActionNotice } from '../components/game/ActionNotice';
 import { useCallback, useEffect, useMemo, useState, type Ref } from 'react';
 import {
   countUnlockedItem, getPetYard, getSpiritArrayLevel, queryPetOffer, resourceUnits,
-  type BattleResult, type PetCommand, type PetSpecies,
-  PET_CONFIG,
+  type PetCommand, type PetSpecies,
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
-import { BattleReportModal, GameBackButton, GameNumber, ScrollModal, floatText } from '../components/game';
+import { GameBackButton, GameNumber, ScrollModal, floatText } from '../components/game';
 import { usePetSubmit } from '../components/pet/usePetSubmit';
 import type { PetReceipt } from '../services/petActions';
 import { GrantList, SourceList, type PetEntry, type PetOffer } from '../components/pet/PetBits';
@@ -28,7 +27,7 @@ interface RevealState { from: { speciesId: PetSpecies; bloodStage: 1 | 2 | 3 | 4
 
 const COMMAND_LABEL: Partial<Record<PetCommand['type'], string>> = {
   train: '培养', absorb: '吸纳血精', breakthrough: '血脉突破', refine: '淬炼', activatePotential: '激活潜能',
-  claimPotential: '领取赠珠', claimSect: '领取宗门日供', claimHunts: '领取巡猎奖励', hunt: '巡猎', claimMilestone: '领取里程碑',
+  claimPotential: '领取赠珠', claimSect: '领取宗门日供', claimMilestone: '领取里程碑',
   buyPet: '购买灵兽', exchangePet: '兑换灵兽', buyMaterial: '购买', exchangeFeed: '兑换兽元丹', exchangeOrb: '兑换兽王珠',
   dispose: '处置', starter: '领养', claimPending: '领取待领灵兽', active: '出战调整', lock: '锁定调整', migrate: '迁入',
 };
@@ -57,7 +56,6 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [reveal, setReveal] = useState<RevealState | null>(null);
   const [codex, setCodex] = useState<{ speciesId: PetSpecies; stage: 1 | 2 | 3 | 4 } | null>(null);
   const [sourceItem, setSourceItem] = useState<string | null>(null);
-  const [report, setReport] = useState<{ key: number; result: BattleResult; realmId?: string } | null>(null);
   const [sourceSection, setSourceSection] = useState<SourceAnchor | null>(initialNav?.view === 'sources' ? initialNav.anchor ?? 'shop' : null);
 
   const entry: PetEntry | undefined = yard.owned.find((o) => o.pet.petId === selectedId)
@@ -87,12 +85,6 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     const name = COMMAND_LABEL[receipt.command as PetCommand['type']] ?? '灵兽事务';
     const count = receipt.count > 1 ? ` ×${receipt.count}` : '';
 
-    if (receipt.report) {
-      const now = useGameStore.getState().player;
-      const tier = (now.pets?.day.rewardRealm ?? now.realm.realmId) as keyof typeof PET_CONFIG.patrolEnemyByRealm;
-      const realmId = PET_CONFIG.patrolEnemyByRealm[tier]?.split('/')[0];
-      setReport({ key: receipt.actionId, result: receipt.report, realmId });
-    }
     if (['starter', 'claimPending', 'buyPet', 'exchangePet'].includes(receipt.command)) {
       const latest = useGameStore.getState().player.pets?.owned;
       const newest = latest?.reduce((a, b) => (b.petId > a.petId ? b : a), latest[0]!);
@@ -302,7 +294,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           onClose={() => setDisposeOpen(false)}
           onSubmit={(offer) => submit(offer.action, { onSettled: (r) => { setDisposeOpen(false); setSelectedId(null); afterReceipt(r); } })} />
       )}
-      <ScrollModal open={sourceSection !== null} title={sourceSection ? ({daily:'宗门日供',hunt:'巡猎',milestone:'修行赠礼',shop:'灵兽商店',exchange:'灵兽兑换',potential:'潜能赠礼',adopt:'收服灵兽'}[sourceSection]) : ''} onClose={() => setSourceSection(null)} className="pet-modal">
+      <ScrollModal open={sourceSection !== null} title={sourceSection ? ({daily:'宗门日供',milestone:'修行赠礼',shop:'灵兽商店',exchange:'灵兽兑换',potential:'潜能赠礼',adopt:'收服灵兽'}[sourceSection]) : ''} onClose={() => setSourceSection(null)} className="pet-modal">
         {sourceSection && <PetSourcesView section={sourceSection} player={player} yard={yard} h={{busy, submitCommand, submitOffer: (o) => submitOffer(o), goTab: setTab}} />}
       </ScrollModal>
       <ScrollModal open={sourceItem !== null} title={sourceItem ? `${sourceItem === 'spirit_stone' ? '灵石' : sourceItem === 'spirit_qi' ? '灵气' : itemName(sourceItem)} · 获取途径` : ''}
@@ -317,8 +309,6 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       {codex && unlockedPetForms(yard.codex, player.realm.realmId).includes(`${codex.speciesId}:${codex.stage}`) && <CodexDetail open speciesId={codex.speciesId} stage={codex.stage}
         got={yard.codex.includes(`${codex.speciesId}:${codex.stage}`)} onClose={() => setCodex(null)} />}
       <EvolutionReveal from={reveal?.from ?? null} receipt={reveal?.receipt ?? null} onClose={() => setReveal(null)} />
-      <BattleReportModal key={report?.key ?? 0} report={report?.result ?? null} onClose={() => setReport(null)} title="巡猎战报"
-        scene={{ id: `map.${report?.realmId ?? 'qingshilin'}`, kind: 'hunt' }} />
     </>
   );
 }
