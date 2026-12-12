@@ -1,3 +1,5 @@
+mod update;
+
 use std::fs;
 
 use tauri::Manager;
@@ -45,7 +47,9 @@ fn credential_set(account: String, password: String) -> Result<(), String> {
     if password.is_empty() || password.len() > 256 {
         return Err("密码无效".into());
     }
-    entry(&account)?.set_password(&password).map_err(|e| e.to_string())
+    entry(&account)?
+        .set_password(&password)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -57,13 +61,18 @@ fn credential_delete(account: String) -> Result<(), String> {
 }
 
 fn main() {
+    let (assets, context) = update::GameAssets::wrap(tauri::generate_context!());
     tauri::Builder::default()
+        .setup(move |app| update::setup(app, assets))
         .invoke_handler(tauri::generate_handler![
+            update::hot_update_boot,
+            update::hot_update_check,
+            update::hot_update_apply,
             device_id,
             credential_get,
             credential_set,
             credential_delete
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("无法启动修仙放置");
 }

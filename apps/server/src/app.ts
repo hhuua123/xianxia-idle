@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { ATTRIBUTE_RULES_VERSION, QI_ECONOMY_RULES_VERSION, QI_SYNC_PROTOCOL, SKILL_SYSTEM_VERSION, isPlayerGender, validateProfileInput, type PlayerProfile } from '@xianxia/shared';
+import { GAME_RULES_VERSION, matchesGameRules, ATTRIBUTE_RULES_VERSION, QI_ECONOMY_RULES_VERSION, QI_SYNC_PROTOCOL, SKILL_SYSTEM_VERSION, isPlayerGender, validateProfileInput, type PlayerProfile } from '@xianxia/shared';
 import jwt from '@fastify/jwt';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -62,6 +62,7 @@ export async function buildApp(options: {
   trustProxy?: number;
   cultivation?: CultivationPolicy;
   registerLimits?: RegisterLimits;
+  requireGameRules?: boolean;
   /** 每分钟请求上限；只给浏览器验收测试服放宽，生产保持默认。 */
   rateLimits?: { globalMax: number; authMax: number };
 }) {
@@ -84,7 +85,7 @@ export async function buildApp(options: {
       'http://127.0.0.1:5190',
     ],
     methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Game-Rules'],
     exposedHeaders: ['Retry-After'],
     credentials: false,
   });
@@ -98,11 +99,22 @@ export async function buildApp(options: {
     timeWindow: '1 minute',
     ...(options.redis ? { redis: options.redis } : {}),
   });
+  // This is a compatibility guard, never proof of a trusted client. Each action
+  // still undergoes server-side validation and authoritative replay.
+  app.addHook('onRequest', async (req, reply) => {
+    if (req.method !== 'POST' || !req.routeOptions.url?.startsWith('/api/')) return;
+    const supplied = req.headers['x-game-rules'];
+    if (matchesGameRules(supplied, options.requireGameRules)) return;
+    return reply.code(426).send({
+      code: 'GAME_RULES_MISMATCH', gameRulesVersion: GAME_RULES_VERSION,
+      message: '游戏规则已变更，请检查更新后再试',
+    });
+  });
   const service = new SyncService(options.storage, options.locks, now, options.cultivation);
   app.get('/health', async (_, reply) => {
     reply.header('Cache-Control', 'no-store');
     const qiV2 = await service.qiV2Due(now());
-    return { status: 'ok', tribulationRulesVersion:1, qiV2Capability:2, qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
+    return { status: 'ok', gameRulesVersion: GAME_RULES_VERSION, tribulationRulesVersion:1, qiV2Capability:2, qiEconomyCapability: QI_ECONOMY_RULES_VERSION, qiSyncProtocol: QI_SYNC_PROTOCOL,
       ...(qiV2 ? {qiEconomyRulesVersion:2} : await service.qiRulesDue(now()) ? {qiEconomyRulesVersion:QI_ECONOMY_RULES_VERSION} : {}), attributeRulesVersion: ATTRIBUTE_RULES_VERSION, skillSystemVersion: SKILL_SYSTEM_VERSION };
   });
   const limits = options.registerLimits ?? DEFAULT_REGISTER_LIMITS;

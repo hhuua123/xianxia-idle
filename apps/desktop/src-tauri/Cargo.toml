@@ -1,6 +1,6 @@
 [package]
 name = "xianxia-idle"
-version = "0.1.0"
+version = "0.2.0"
 description = "修仙放置 · 川国篇"
 edition = "2021"
 rust-version = "1.92"
@@ -14,5 +14,15 @@ tauri = { version = "2", features = [] }
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
 uuid = { version = "1", features = ["v4"] }
 
+ring = "0.17"
+ureq = { version = "3.4", default-features = false, features = ["rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+semver = { version = "1", features = ["serde"] }
+
 [features]
 custom-protocol = ["tauri/custom-protocol"]
+
+[dev-dependencies]
+tempfile = "3"

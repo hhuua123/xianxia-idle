@@ -19,7 +19,7 @@ export * from './engine/breakthrough';
 export * from './engine/tribulation';
 export * from './engine/spiritRoot';
 export * from './engine/cave';
-export { SHARED_VERSION } from './version';
+export { SHARED_VERSION, GAME_RULES_VERSION, LEGACY_GAME_RULES_VERSION, matchesGameRules } from './version';
 
 export * from './engine/encounter';
 export * from './engine/action';

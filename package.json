@@ -1,6 +1,6 @@
 {
   "name": "xianxia-idle",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "现代极简国风放置修仙 RPG（川国篇）——全栈 TypeScript Monorepo",
   "engines": {
@@ -16,7 +16,12 @@
     "build:mac": "pnpm --filter @xianxia/desktop build",
     "dev:cultivation-v12": "VITE_CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z VITE_CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm dev:web",
     "dev:server:cultivation-v12": "CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm dev:server",
-    "test:browser:cultivation-v12": "VITE_CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z VITE_CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm --filter web test:browser cultivationV12.spec.ts"
+    "test:browser:cultivation-v12": "VITE_CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z VITE_CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm --filter web test:browser cultivationV12.spec.ts",
+    "hot:keygen": "node scripts/hot-update/release.mjs keygen",
+    "hot:pack": "node scripts/hot-update/release.mjs pack",
+    "build:mac:updatable": "node scripts/hot-update/release.mjs shell",
+    "test:hot": "node --test scripts/hot-update/*.test.mjs && cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "test:hot:mac": "node scripts/hot-update/mac-smoke.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

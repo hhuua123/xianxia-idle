@@ -22,6 +22,7 @@ async function main() {
     locks: new RedisSyncLock(redis),
     jwtSecret: secret,
     cultivation,
+    requireGameRules: process.env.REQUIRE_GAME_RULES === '1',
     registerLimits: {
       // 生产默认开启；开发与 e2e 在 .env 里写 REGISTER_LIMITS_ENABLED=false。
       enabled: process.env.REGISTER_LIMITS_ENABLED !== 'false',

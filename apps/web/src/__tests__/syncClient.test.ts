@@ -790,3 +790,94 @@ it('炼器未提交的409响应丢失后，权威同版本409可安全解除原�
  expect(client.queue(a)).toMatchObject({pending:true});await client.syncNow();expect(client.getSnapshot().pending).toBe(1);
  await client.syncNow();expect(client.getSnapshot().pending).toBe(0);expect(JSON.parse(f.memory.get(SESSION_KEY)!).state.resources.iron).toBe(p.resources.iron);
 });
+
+it('热更新等待普通待办入账，切换中阻止新动作；断网不重载', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'password');
+  f.client.queue({kind:'preset',id:'balanced'});
+  const reload = vi.fn(async () => {});
+  f.setMode('offline');
+  await expect(f.client.applyGameUpdate(reload)).rejects.toThrow('未同步');
+  expect(reload).not.toHaveBeenCalled();
+  expect(f.client.getSnapshot().pending).toBe(1);
+  f.setMode('ok');
+  const release = f.holdSync();
+  const applying = f.client.applyGameUpdate(reload);
+  expect(f.client.queue({kind:'preset',id:'balanced'})).toMatchObject({ok:false});
+  expect(reload).not.toHaveBeenCalled();
+  release();
+  await applying;
+  expect(reload).toHaveBeenCalledOnce();
+  expect(f.client.getSnapshot().pending).toBe(0);
+});
+
+it('426 后只允许携带同一持久队列换版，不能用旧窗口覆盖新待办', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'password');
+  f.client.queue({kind:'preset',id:'balanced'});
+  f.setMode('update');
+  await f.client.syncNow();
+  const saved = f.memory.get(SESSION_KEY)!;
+  const reload = vi.fn(async () => {});
+  f.memory.set(SESSION_KEY, JSON.stringify({ ...JSON.parse(saved), pendingActions: [] }));
+  await expect(f.client.applyGameUpdate(reload)).rejects.toThrow('未同步');
+  expect(reload).not.toHaveBeenCalled();
+  f.memory.set(SESSION_KEY, saved);
+  await f.client.applyGameUpdate(reload);
+  expect(reload).toHaveBeenCalledOnce();
+  expect(f.memory.get(SESSION_KEY)).toBe(saved);
+});
+
+it('新规则只空同步与备份旧待办，异版服务器在登录前被拦截', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'password');
+  f.client.queue({kind:'preset',id:'balanced'});
+  const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
+  f.memory.set(SESSION_KEY, JSON.stringify({ ...saved, needsUpdate: true, clientGameRulesVersion: '0.1.0' }));
+  const next = new SyncClient(f.storage, f.fetcher);
+  next.attach({ getPlayer: () => f.player, apply: () => {} });
+  next.restore();
+  await next.syncNow();
+  expect(f.requests.at(-1)?.body).toMatchObject({ actions: [] });
+  const backup = [...f.memory].find(([key]) => key.startsWith(SYNC_QUARANTINE_PREFIX));
+  expect(JSON.parse(backup![1]).actions).toEqual(saved.pendingActions);
+  expect(next.getSnapshot()).toMatchObject({ needsUpdate:false, authenticated:true, pending:0 });
+  const fetcher = vi.fn(async () => Response.json({ gameRulesVersion: '0.1.0', skillSystemVersion: alchemy.SKILL_SYSTEM_VERSION, attributeRulesVersion: 1 }));
+  await expect(new SyncClient(f.storage, fetcher).login('hero', 'password')).rejects.toThrow('更新客户端');
+  expect(fetcher).toHaveBeenCalledOnce();
+});
+
+it('跨规则版本有未核对的灵兽回执时只存档备查，不把旧请求按新规则再发一次', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'password');
+  const saved = JSON.parse(f.memory.get(SESSION_KEY)!);
+  const request = '1'.repeat(32);
+  f.memory.set(SESSION_KEY, JSON.stringify({
+    ...saved, pendingActions: [{ kind: 'pet', command: { type: 'retired' } }], qiRequestId: request,
+    petReceiptVersion: null, clientGameRulesVersion: '0.1.0',
+  }));
+  const next = new SyncClient(f.storage, f.fetcher);
+  next.attach({ getPlayer: () => f.player, apply: () => {} });
+  next.restore();
+  await next.syncNow();
+  expect(f.requests.at(-1)?.body).toMatchObject({ actions: [] });
+  expect(f.requests.at(-1)?.body).not.toHaveProperty('qiRequestId');
+  const backup = [...f.memory].find(([key]) => key.startsWith(SYNC_QUARANTINE_PREFIX));
+  expect(JSON.parse(backup![1])).toMatchObject({ qiRequestId: request, petReceiptVersion: null, clientGameRulesVersion: '0.1.0' });
+  expect(backup![1]).not.toContain('token');
+  expect(next.getSnapshot().pending).toBe(0);
+});
+
+it('服务器恢复匹配后可重新核对规则，继续原队列', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'password');
+  f.client.queue({kind:'preset',id:'balanced'});
+  f.setMode('update');
+  await f.client.syncNow();
+  const previous = f.requests.at(-1)?.body;
+  expect(f.client.getSnapshot().needsUpdate).toBe(true);
+  f.setMode('ok');
+  await f.client.retryRules();
+  expect(f.requests.at(-1)?.body).toEqual(previous);
+  expect(f.client.getSnapshot()).toMatchObject({pending:0,needsUpdate:false,authenticated:true});
+});

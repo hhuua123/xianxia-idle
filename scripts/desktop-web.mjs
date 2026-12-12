@@ -15,6 +15,7 @@ const child = spawn(
     stdio: 'inherit',
     env: {
       ...process.env,
+      XX_DESKTOP_BUILD: "1",
       VITE_API_BASE_URL: process.env.VITE_API_BASE_URL || 'http://127.0.0.1:3000',
     },
   },

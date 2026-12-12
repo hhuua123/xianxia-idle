@@ -1,3 +1,4 @@
+import { startHotUpdates } from './services/hotUpdate';
 import {TrialSanctuary} from './components/events/TrialSanctuary';
 import {useTrialJourney} from './stores/trialJourney';
 import {ForgingWorkshop} from './components/growth/ForgingWorkshop';
@@ -101,6 +102,7 @@ export default function App() {
   useEffect(() => startAccountMemorySync(), []);
   useEffect(() => startLobbyJournal(useGameStore), []);
   useEffect(() => startOnlineSync(), []);
+  useEffect(startHotUpdates, []);
   useEffect(() => {
     if (tab !== 'cultivate') back.current?.focus();
     const key = (e: KeyboardEvent) => {

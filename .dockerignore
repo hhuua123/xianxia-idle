@@ -11,3 +11,6 @@
 backups
 docs
 .codex
+
+.hot-update
+*.ed25519.pem

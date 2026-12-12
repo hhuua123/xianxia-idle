@@ -1,3 +1,4 @@
+import { UpdateControls } from './account/UpdateControls';
 import { useActionNotice } from './game/ActionNotice';
 import { setBattleMotion, useBattleMotion, type BattleMotionPref } from './battle/battlePrefs';
 import { useGameStore } from '../stores/gameStore';
@@ -183,6 +184,7 @@ export function AuthModal() {
           </div>
         )}
         {error && <p className="gate-error" role="alert">{error}</p>}
+        <UpdateControls disabled={!!busy} />
         <div className="sync-strip" aria-label="同步状态">
           <svg
             width="16"

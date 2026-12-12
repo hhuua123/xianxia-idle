@@ -10,7 +10,7 @@ type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>
 export const DEVICE_ID_KEY = 'xianxia-device-id';
 const DEV_VAULT_KEY = 'xianxia-dev-credentials-v1';
 
-function tauriInvoke(): Invoke | null {
+export function tauriInvoke(): Invoke | null {
   const internals = (globalThis as { __TAURI_INTERNALS__?: { invoke?: Invoke } }).__TAURI_INTERNALS__;
   return typeof internals?.invoke === 'function' ? internals.invoke.bind(internals) : null;
 }

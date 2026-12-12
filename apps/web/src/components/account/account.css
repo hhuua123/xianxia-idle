@@ -509,3 +509,29 @@
   .role-portrait-ring, .gate-loading-mark { animation: none; }
   .role-avatar:hover { transform: none; }
 }
+
+.game-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px 14px;
+  padding-block: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+  text-align: left;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.gate-stage > .game-update {
+  padding: 10px 12px;
+  border-top: 0;
+  background: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
+}
+.game-update-copy { min-width: 0; overflow-wrap: anywhere; }
+.game-update-copy strong { color: var(--accent-jade); font-weight: 600; }
+.game-update-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.game-update-actions .seal-button { min-height: 36px; width: auto; font-size: 13px; }
+.game-update-error { color: var(--accent-cinnabar); }

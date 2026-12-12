@@ -124,3 +124,7 @@ pnpm --filter server build
 docker compose --env-file .env -f docker/docker-compose.yml config --quiet
 pnpm build:mac
 ```
+
+## 4. 支持热更新的桌面底包
+
+开发底包从 0.2.0 起。分发用的底包按 [桌面热更新 V1](docs/hot-update/README.md) 固定更新源、公钥与通道后使用 `pnpm build:mac:updatable`。仅运行未配置公钥的普通 `pnpm build:mac` 不会启用热更新。

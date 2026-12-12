@@ -1,3 +1,4 @@
+import { UpdateControls } from './UpdateControls';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { accountMemory, type RememberedAccount } from '../../services/accountMemory';
 import { normalizeUsername, signIn, signUp, switchTo, takeBlankLoginRequest } from '../../services/accountSession';
@@ -213,7 +214,7 @@ export function LoginPanel() {
           </div>
         </details>
       </ScrollCard>
-      <p className="gate-footnote">进度只保存在云端 · v{import.meta.env.VITE_APP_VERSION ?? '0.1.0'}</p>
+      <UpdateControls login disabled={!!busy} />
       <ScrollModal
         open={confirmName !== null}
         title="开辟新洞府"

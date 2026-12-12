@@ -10,3 +10,5 @@ coverage/
 backups/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
+.hot-update/
+*.ed25519.pem

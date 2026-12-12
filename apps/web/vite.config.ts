@@ -11,7 +11,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         game: fileURLToPath(new URL('./index.html', import.meta.url)),
-        materials: fileURLToPath(new URL('./materials.html', import.meta.url)),
+        ...(process.env.XX_DESKTOP_BUILD === '1' ? {} : { materials: fileURLToPath(new URL('./materials.html', import.meta.url)) }),
       },
     },
   },

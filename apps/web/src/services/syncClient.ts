@@ -7,7 +7,7 @@ import { API_BASE_KEY, normalizeApiBaseUrl } from './apiEndpoint';
 import {
   clientActionSchema, qiActionQuote, qiRequestIdSchema, QI_SYNC_PROTOCOL,
   QI_ECONOMY_RULES_VERSION, QI_V2, validQiEconomyState, withQiActionQuote, hasQiActionQuote,
-  ATTRIBUTE_RULES_VERSION,
+  GAME_RULES_VERSION, LEGACY_GAME_RULES_VERSION, matchesGameRules, ATTRIBUTE_RULES_VERSION,
   SKILL_SYSTEM_VERSION,
   validLoadoutState,
   validPetSave,
@@ -55,6 +55,7 @@ export interface Session {
   state: PlayerState | null;
   /** 401/403后持久暂停自动请求，重新登录成功才清除。兼容旧会话缺省false。 */
   needsReauth?: boolean;
+  clientGameRulesVersion?: string;
   clientPetRulesVersion?: number;
   clientTribulationRulesVersion?: number;
   clientNumericVersion?: number;
@@ -151,6 +152,8 @@ const requestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
 const queueStamp = (session: Session) => JSON.stringify([
   session.pendingQueueId, session.qiRequestId, session.qiQuoteRefreshNeeded === true, session.pendingActions,
 ]);
+// Unmarked queues predate the first desktop release with a global rules handshake.
+const gameRulesOf = (session: Session) => session.clientGameRulesVersion ?? LEGACY_GAME_RULES_VERSION;
 const ordinaryQueue = (session: Session) =>
   !session.qiRequestId && !session.qiQuoteRefreshNeeded && !session.pendingActions.some(requiresImmediateSync);
 const REVIEW_QUEUE = '云端进度已更新，未核对的操作已备份，请按最新状态重新确认';
@@ -171,6 +174,50 @@ export class SyncClient {
   private flight: Promise<void> | null = null;
   private authenticating = false;
   private confirmedAttributeRules = false;
+  private changingBuild = false;
+  private backendSupportsRules = false;
+  private rulesHeaders(): Record<string, string> {
+    return this.backendSupportsRules ? { 'X-Game-Rules': GAME_RULES_VERSION } : {};
+  }
+  /** Normal reloads wait for settlement. A 426 may only retain an exact durable queue. */
+  async applyGameUpdate(reload: () => Promise<void>) {
+    if (this.changingBuild || this.flight || this.authenticating) throw new Error('正在同步，请稍后再更新');
+    const session = this.session;
+    this.changingBuild = true;
+    try {
+      if (session?.pendingActions.length && !session.needsUpdate) await this.syncSession();
+      if (session !== this.session || this.flight || this.authenticating) throw new Error('账号状态已变化，请稍后再试');
+      if (session) {
+        const saved = this.sharedSession(session);
+        if (!saved || saved.version !== session.version || queueStamp(saved) !== queueStamp(session) ||
+            saved.alchemySent !== session.alchemySent || saved.petReceiptVersion !== session.petReceiptVersion ||
+            (session.pendingActions.length && !session.needsUpdate))
+          throw new Error('还有操作未同步，请先核对云端回执');
+      }
+      await reload();
+    } catch (error) {
+      this.changingBuild = false;
+      throw error;
+    }
+  }
+  async retryRules() {
+    const session = this.session;
+    if (!session?.needsUpdate || this.flight || this.authenticating || this.changingBuild) return;
+    this.authenticating = true;
+    this.notify({ busy: true, message: '正在核对云端规则' });
+    try {
+      await this.checkAttributeRules(this.apiBaseUrl);
+      this.confirmedAttributeRules = true;
+      session.needsUpdate = false;
+      this.notify({ message: '已核对云端规则' });
+      if (session.profile) await this.syncSession();
+    } catch (error) {
+      this.notify({ message: error instanceof Error ? error.message : '暂时无法核对云端规则' });
+    } finally {
+      this.authenticating = false;
+      this.notify({ busy: false });
+    }
+  }
   private qiCapability = false;
   private qiRulesDue = false;
   private qiV2Capability = false;
@@ -229,7 +276,7 @@ export class SyncClient {
   setApiBaseUrl(value: string) {
     const next = normalizeApiBaseUrl(value);
     if (next === this.apiBaseUrl) return;
-    if (this.authenticating || this.flight) throw new Error('正在连接云籍，请稍候再切换服务器');
+    if (this.changingBuild || this.authenticating || this.flight) throw new Error('正在连接云籍，请稍候再切换服务器');
     if (this.session?.pendingActions.length)
       throw new Error('仍有待同步操作，请先手动保存到原服务器');
     // Save the preference before removing credentials. If removal fails, restore
@@ -319,6 +366,7 @@ export class SyncClient {
     if (raw === null) return null;
     const current = JSON.parse(raw) as Session;
     return current.user.id === session.user.id &&
+      gameRulesOf(current) === gameRulesOf(session) &&
       normalizeApiBaseUrl(current.apiBaseUrl ?? '') === this.apiBaseUrl ? current : null;
   }
   private reconcileSharedQueue(session: Session, attemptedActions?: readonly ClientAction[]): 'same' | 'updated' | 'review' {
@@ -367,6 +415,10 @@ export class SyncClient {
       baseVersion: session.version, actions: session.pendingActions, state: session.state, qiRequestId: session.qiRequestId,
       pendingQueueId: session.pendingQueueId,
       qiSpiritConfirmation: session.qiSpiritConfirmation,
+      ...(gameRulesOf(session) === GAME_RULES_VERSION ? {} : {
+        clientGameRulesVersion: gameRulesOf(session), petReceiptVersion: session.petReceiptVersion,
+        alchemySent: session.alchemySent, qiQuoteRefreshNeeded: session.qiQuoteRefreshNeeded,
+      }),
       attemptedActions,
     });
     const previous = this.storage.getItem(key);
@@ -380,7 +432,8 @@ export class SyncClient {
     return true;
   }
   private hasLegacyRules(session: Session) {
-    return (session.clientPetRulesVersion!==3 && session.pendingActions.some(a=>a.kind==='pet')) || (session.clientTribulationRulesVersion !== 1 && session.pendingActions.some(a => a.kind === 'midBreakthrough' || a.kind === 'realmBreakthrough')) ||
+    return gameRulesOf(session) !== GAME_RULES_VERSION ||
+      (session.clientPetRulesVersion!==3 && session.pendingActions.some(a=>a.kind==='pet')) || (session.clientTribulationRulesVersion !== 1 && session.pendingActions.some(a => a.kind === 'midBreakthrough' || a.kind === 'realmBreakthrough')) ||
       session.clientAttributeRulesVersion !== ATTRIBUTE_RULES_VERSION ||
       session.clientSkillSystemVersion !== SKILL_SYSTEM_VERSION ||
       session.clientNumericVersion !== CULTIVATION_NUMERIC_VERSION ||
@@ -391,8 +444,18 @@ export class SyncClient {
   }
 
   private isolateLegacyQueue(session: Session) {
-    if (!this.hasLegacyRules(session) || session.petReceiptVersion !== undefined) return false;
+    const changingRules = gameRulesOf(session) !== GAME_RULES_VERSION;
+    if (!this.hasLegacyRules(session) || (!changingRules && session.petReceiptVersion !== undefined)) return false;
+    if (changingRules) {
+      // Never re-submit a previously sent transaction under different rules.
+      const stored = this.sharedSession(session);
+      if (!stored || stored.version !== session.version || queueStamp(stored) !== queueStamp(session))
+        throw new Error('其他窗口的进度已变化，请刷新后核对');
+    }
     const marker = {
+      state: session.state, petReceiptVersion: session.petReceiptVersion,
+      clientGameRulesVersion: session.clientGameRulesVersion,
+      alchemySent: session.alchemySent,
       clientPetRulesVersion: session.clientPetRulesVersion,
       clientTribulationRulesVersion: session.clientTribulationRulesVersion,
       clientAttributeRulesVersion: session.clientAttributeRulesVersion,
@@ -409,6 +472,8 @@ export class SyncClient {
     try {
       const isolated = this.quarantine(session);
       Object.assign(session, {
+        clientGameRulesVersion: GAME_RULES_VERSION, alchemySent: undefined,
+        ...(changingRules ? { state: null, petReceiptVersion: undefined } : {}),
         clientPetRulesVersion: 3, clientTribulationRulesVersion: 1,
         clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
         clientQiEconomyRulesVersion: this.qiCapability ? QI_ECONOMY_RULES_VERSION : undefined,
@@ -438,6 +503,9 @@ export class SyncClient {
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     if (!response.ok) throw new Error('暂时无法核对云端属性规则，请稍后再试');
     const rules = await response.json().catch(() => null);
+    this.backendSupportsRules = rules?.gameRulesVersion !== undefined;
+    if (!matchesGameRules(rules?.gameRulesVersion))
+      throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     if (rules?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || rules?.skillSystemVersion !== SKILL_SYSTEM_VERSION)
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     if ((rules.qiEconomyCapability !== undefined && rules.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION) ||
@@ -484,24 +552,26 @@ export class SyncClient {
         (s.clientNumericVersion !== undefined && !Number.isSafeInteger(s.clientNumericVersion)) ||
         (s.clientCultivationRulesVersion !== undefined && !Number.isSafeInteger(s.clientCultivationRulesVersion)) ||
         (s.clientQiEconomyRulesVersion !== undefined && !Number.isSafeInteger(s.clientQiEconomyRulesVersion)) ||
+        (s.clientGameRulesVersion !== undefined && typeof s.clientGameRulesVersion !== 'string') ||
         (s.clientSkillSystemVersion !== undefined && typeof s.clientSkillSystemVersion !== 'string') ||
         (s.profile !== undefined && s.profile !== null && !validProfile(s.profile)) ||
         (!this.hasLegacyRules(s) && !s.pendingActions.every((a) => clientActionSchema.safeParse(a).success))
       )
         throw new Error('bad session');
       // Check the server before changing durable queue provenance.
-      if (s.state) {
+      if (s.state && gameRulesOf(s) === GAME_RULES_VERSION) {
         s.state = purgeRetiredItems(s.state);
         decodeSyncState(s.state);
       }
-      if (this.hasLegacyRules(s) || s.clientQiEconomyRulesVersion === undefined) s.needsUpdate = false;
+      // Re-probe /health on a fresh boot, including after a hot update or rollback.
+      s.needsUpdate = false;
       this.session = s;
       // Restore the pre-transaction authoritative character so the player can
       // reach the same Dan Hall while the original receipt is still missing.
       if (s.alchemySent && s.state && !this.hasLegacyRules(s)) this.ports?.apply(decodeSyncState(s.state));
       this.notify({
         needsReauth: !!s.needsReauth,
-        message: s.needsUpdate ? UPDATE_MESSAGE : s.needsReauth ? '登录已失效，队列已保留，请重新登录'
+        message: s.needsReauth ? '登录已失效，队列已保留，请重新登录'
           : '正在恢复云端存档',
       });
       if (s.profile) void this.autoSync('restore');
@@ -531,7 +601,7 @@ export class SyncClient {
   }
   private async establish(mode: 'login' | 'register', fields: Record<string, unknown>): Promise<'ok' | 'not_found'> {
     if (this.flight) throw new Error('同步进行中，请稍候');
-    if (this.authenticating) throw new Error('账号认证中，请稍候');
+    if (this.changingBuild || this.authenticating) throw new Error('账号认证中，请稍候');
     // 认证与同步共用互斥边界，覆盖响应头到响应体解析及新会话首同步。
     this.authenticating = true;
     this.notify({ busy: true });
@@ -546,7 +616,7 @@ export class SyncClient {
       this.confirmedAttributeRules = true;
       const response = await this.fetcher(`${this.apiBaseUrl}/api/auth/${mode}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...this.rulesHeaders(), 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({ ...fields, ...this.versionFields() }),
       });
@@ -583,6 +653,7 @@ export class SyncClient {
         alchemySent: sameAccount?.alchemySent,
         qiSpiritConfirmation: sameAccount?.qiSpiritConfirmation,
         qiQuoteRefreshNeeded: sameAccount?.qiQuoteRefreshNeeded,
+        clientGameRulesVersion: sameAccount ? sameAccount.clientGameRulesVersion : GAME_RULES_VERSION,
         clientQiEconomyRulesVersion: sameAccount?.clientQiEconomyRulesVersion,
         needsReauth: false,
         needsUpdate: false,
@@ -620,18 +691,28 @@ export class SyncClient {
     const session = this.session;
     if (!session) throw new Error('请先登录云籍');
     if (session.profile) throw new Error('已创建过角色');
-    if (this.authenticating || this.flight) throw new Error('正在连接云籍，请稍候');
+    if (this.changingBuild || this.authenticating || this.flight) throw new Error('正在连接云籍，请稍候');
     this.authenticating = true;
     this.notify({ busy: true });
     try {
+      if (!this.confirmedAttributeRules) {
+        try {
+          await this.checkAttributeRules(this.apiBaseUrl);
+          this.confirmedAttributeRules = true;
+        } catch (error) {
+          if (error instanceof AttributeRulesMismatch) this.holdForUpdate();
+          throw error;
+        }
+      }
       const response = await this.fetcher(`${this.apiBaseUrl}/api/profile`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+        headers: { ...this.rulesHeaders(), 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({ ...input, ...this.versionFields() }),
       });
       const data = await response.json().catch(() => ({}));
       if (session !== this.session) throw new Error('账号已切换');
+      if (response.status === 426) this.holdForUpdate();
       if (response.status === 409 && data.code === 'PROFILE_EXISTS') {
         // 另一台设备已经创角：以服务端为准刷新资料。
         this.authenticating = false;
@@ -663,7 +744,7 @@ export class SyncClient {
   /** 从服务端刷新角色资料（恢复会话、或别处已创角时）。 */
   async refreshProfile() {
     const session = this.session;
-    if (!session || this.authenticating) return;
+    if (!session || this.changingBuild || this.authenticating) return;
     try {
       const response = await this.fetcher(`${this.apiBaseUrl}/api/auth/me`, {
         headers: { Authorization: `Bearer ${session.token}` },
@@ -688,7 +769,7 @@ export class SyncClient {
   }
 
   logout() {
-    if (this.authenticating) throw new Error('账号认证中，请稍候');
+    if (this.changingBuild || this.authenticating) throw new Error('账号认证中，请稍候');
     if (this.flight) throw new Error('同步进行中，请稍候');
     if (this.session?.pendingActions.length) throw new Error('仍有待同步操作，请先同步后再退出');
     // 先移除持久凭证，再清空内存中的角色。
@@ -711,7 +792,7 @@ export class SyncClient {
     return this.queueBatch([raw]);
   }
   submitSpiritAction(action: SpiritAction) {
-    if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
+    if (this.changingBuild || this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
     if (this.view.spiritPending) return { ok: false, message: '上一笔灵根操作仍待确认' };
     const player = this.ports?.getPlayer();
@@ -730,7 +811,7 @@ export class SyncClient {
     raw: readonly unknown[],
     spiritExpectation?: SpiritExpectation,
   ): { ok: boolean; message: string; pending?: boolean } | undefined {
-    if (this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
+    if (this.changingBuild || this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
     if (this.session.needsUpdate) return {ok:false,message:UPDATE_MESSAGE};
     if (this.session.petReceiptVersion !== undefined) return {ok:false,message:PET_RECEIPT_UNCONFIRMED};
@@ -840,7 +921,7 @@ export class SyncClient {
     };
   }
   syncNow = (): Promise<void> => {
-    if (this.authenticating) return this.flight ?? Promise.resolve();
+    if (this.changingBuild || this.authenticating) return this.flight ?? Promise.resolve();
     return this.syncSession();
   };
   private syncSession(allowFollowup = true, review = false): Promise<void> {
@@ -969,6 +1050,7 @@ export class SyncClient {
         const r = await this.fetcher(`${apiBaseUrl}/api/sync/gongfa-v1`, {
           method: 'POST',
           headers: {
+            ...this.rulesHeaders(),
             'Content-Type': 'application/json',
             Authorization: `Bearer ${session.token}`,
           },
@@ -1165,6 +1247,7 @@ export class SyncClient {
         if (staleOrdinary) this.quarantine(session);
         if (r.ok && sentOrdinary && data.version === baseVersion + 1 && data.actionResults.length === sent.length)
           session.lastOrdinaryCommit = {baseVersion, version:data.version, stamp:sentStamp};
+        session.clientGameRulesVersion = GAME_RULES_VERSION;
         session.clientPetRulesVersion = 3;
         session.clientTribulationRulesVersion = 1;
         if (this.qiCapability) session.clientQiEconomyRulesVersion = QI_ECONOMY_RULES_VERSION;
@@ -1341,7 +1424,7 @@ export class SyncClient {
   }
   /** 心跳遵守期限；正常前台恢复可即时拉取，故障期间仍须遵守退避。 */
   autoSync(trigger: 'heartbeat' | 'foreground' | 'restore' = 'heartbeat'): Promise<void> {
-    if (this.authenticating || !this.session || !this.session.profile || (this.session.needsReauth || this.session.needsUpdate))
+    if (this.changingBuild || this.authenticating || !this.session || !this.session.profile || (this.session.needsReauth || this.session.needsUpdate))
       return Promise.resolve();
     if (
       this.monotonic() < this.nextAutoSyncAt &&
