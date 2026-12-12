@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "凡人修行路",
   "mainBinaryName": "xianxia-idle",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "com.hhuua.xianxia-idle",
   "build": {
     "beforeDevCommand": "node ../../scripts/desktop-web.mjs dev",

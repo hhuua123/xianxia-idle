@@ -50,7 +50,7 @@ fn verify_before_downloading() {
     let dir = tempfile::tempdir().unwrap();
     let pair = key();
     let mut s = cache(&dir, &pair);
-    let m = snapshot("0.2.1", b"a");
+    let m = snapshot("0.3.1", b"a");
     let mut wrong = m.clone();
     wrong["files"][1]["path"] = json!("assets/../secret.js");
     let mut duplicate = m.clone();
@@ -82,7 +82,7 @@ fn interrupted_download_is_invisible_and_resumes_by_digest() {
     let dir = tempfile::tempdir().unwrap();
     let pair = key();
     let mut s = cache(&dir, &pair);
-    let m = signed(&pair, &snapshot("0.2.1", b"a"));
+    let m = signed(&pair, &snapshot("0.3.1", b"a"));
     assert!(s
         .stage(&m, &Base, false, |h, _| if h == hash(b"a") {
             Ok(b"a".to_vec())
@@ -108,17 +108,17 @@ fn failed_trial_restores_last_good_without_retry_loop() {
     let dir = tempfile::tempdir().unwrap();
     let pair = key();
     let mut s = cache(&dir, &pair);
-    assert_eq!(add(&mut s, &pair, "0.2.1", b"a").unwrap(), 4);
+    assert_eq!(add(&mut s, &pair, "0.3.1", b"a").unwrap(), 4);
     let v = s.boot(&Base).unwrap().unwrap().version;
     s.confirm(&v).unwrap();
-    assert_eq!(add(&mut s, &pair, "0.2.4", b"new").unwrap(), 3);
+    assert_eq!(add(&mut s, &pair, "0.3.4", b"new").unwrap(), 3);
     s.activate(&Base).unwrap();
     drop(s);
     let mut s = cache(&dir, &pair);
     assert_eq!(s.boot(&Base).unwrap().unwrap().version, v);
-    assert!(add(&mut s, &pair, "0.2.4", b"new").is_err());
-    assert!(add(&mut s, &pair, "0.2.3", b"new").is_err());
-    assert_eq!(add(&mut s, &pair, "0.2.5", b"a").unwrap(), 0);
+    assert!(add(&mut s, &pair, "0.3.4", b"new").is_err());
+    assert!(add(&mut s, &pair, "0.3.3", b"new").is_err());
+    assert_eq!(add(&mut s, &pair, "0.3.5", b"a").unwrap(), 0);
 }
 
 #[test]
@@ -126,16 +126,16 @@ fn corrupt_files_never_mix_and_same_signed_release_can_repair() {
     let dir = tempfile::tempdir().unwrap();
     let pair = key();
     let mut s = cache(&dir, &pair);
-    add(&mut s, &pair, "0.2.1", b"a").unwrap();
+    add(&mut s, &pair, "0.3.1", b"a").unwrap();
     let v = s.boot(&Base).unwrap().unwrap().version;
     s.confirm(&v).unwrap();
-    let m = signed(&pair, &snapshot("0.2.2", b"b"));
+    let m = signed(&pair, &snapshot("0.3.2", b"b"));
     s.stage(&m, &Base, false, |_, _| Ok(vec![b'b'])).unwrap();
     let v2 = s.activate(&Base).unwrap().version;
     s.confirm(&v2).unwrap();
     fs::write(dir.path().join(hash(b"b")), b"x").unwrap();
     assert_eq!(s.boot(&Base).unwrap().unwrap().version, v);
-    assert!(add(&mut s, &pair, "0.2.2", b"c").is_err());
+    assert!(add(&mut s, &pair, "0.3.2", b"c").is_err());
     assert_eq!(s.stage(&m, &Base, false, |_, _| Ok(vec![b'b'])).unwrap(), 1);
     assert_eq!(s.activate(&Base).unwrap().version, v2);
 }
@@ -145,7 +145,7 @@ fn premature_exit_can_retry_identical_trial_manually() {
     let dir = tempfile::tempdir().unwrap();
     let pair = key();
     let mut s = cache(&dir, &pair);
-    let m = signed(&pair, &snapshot("0.2.2", b"b"));
+    let m = signed(&pair, &snapshot("0.3.2", b"b"));
     s.stage(&m, &Base, false, |h, _| {
         Ok(if h == hash(b"b") {
             b"b".to_vec()

@@ -59,8 +59,13 @@ impl Assets<Wry> for GameAssets {
     }
 }
 
+enum Source {
+    Web(String),
+    Local(std::path::PathBuf),
+}
+
 struct Feed {
-    base: String,
+    source: Source,
     channel: String,
     cache: Store,
 }
@@ -76,20 +81,30 @@ impl Feed {
             return Ok(None);
         }
         let channel = option_env!("XX_UPDATE_CHANNEL").unwrap_or("dev");
-        let url = tauri::Url::parse(base).map_err(|_| "更新地址无效")?;
-        if !matches!(channel, "dev" | "stable")
-            || !url.username().is_empty()
-            || url.password().is_some()
-            || url.query().is_some()
-            || url.fragment().is_some()
-            || !(url.scheme() == "https"
-                || (cfg!(debug_assertions)
-                    && channel == "dev"
-                    && url.scheme() == "http"
-                    && url.host_str() == Some("127.0.0.1")))
-        {
-            return Err("更新源配置无效".into());
-        }
+        let source = if cfg!(target_os = "macos") && base == "local-dev" && channel == "dev" {
+            Source::Local(
+                app.path()
+                    .app_data_dir()
+                    .map_err(|_| "无法定位应用目录")?
+                    .join("local-feed"),
+            )
+        } else {
+            let url = tauri::Url::parse(base).map_err(|_| "更新地址无效")?;
+            if !matches!(channel, "dev" | "stable")
+                || !url.username().is_empty()
+                || url.password().is_some()
+                || url.query().is_some()
+                || url.fragment().is_some()
+                || !(url.scheme() == "https"
+                    || (cfg!(debug_assertions)
+                        && channel == "dev"
+                        && url.scheme() == "http"
+                        && url.host_str() == Some("127.0.0.1")))
+            {
+                return Err("更新源配置无效".into());
+            }
+            Source::Web(base.trim_end_matches('/').into())
+        };
         let key: [u8; 32] = hex::decode(key)
             .ok()
             .and_then(|v| v.try_into().ok())
@@ -103,20 +118,37 @@ impl Feed {
             .join(hash(&key));
         let cache = Store::open(path, key, channel.into())?;
         Ok(Some(Self {
-            base: base.trim_end_matches('/').into(),
+            source,
             channel: channel.into(),
             cache,
         }))
     }
 
     fn check(&mut self, assets: &GameAssets, manual: bool, ticket: Option<&str>) -> Result<usize> {
+        let base = match &self.source {
+            Source::Local(dir) => {
+                let file = match std::fs::File::open(dir.join("dev.json")) {
+                    Ok(file) => file,
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(0),
+                    Err(_) => return Err("无法读取本机更新清单".into()),
+                };
+                let raw = read_limited(file, MAX_MANIFEST)?;
+                // Store validates the signature and digest format before requesting any object.
+                return self.cache.stage(&raw, assets, manual, |digest, size| {
+                    let object = std::fs::File::open(dir.join("objects").join(digest))
+                        .map_err(|_| "本机更新资源缺失")?;
+                    read_limited(object, size)
+                });
+            }
+            Source::Web(base) => base,
+        };
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(45)))
             .max_redirects(0)
             .build()
             .into();
         let get = |name: &str, size| {
-            let mut request = agent.get(format!("{}/{name}", self.base));
+            let mut request = agent.get(format!("{base}/{name}"));
             if let Some(value) = ticket.filter(|_| name.ends_with(".json")) {
                 if value.len() > 160
                     || !value
