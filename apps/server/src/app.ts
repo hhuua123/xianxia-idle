@@ -205,6 +205,8 @@ export async function buildApp(options: {
       await req.jwtVerify();
       const subject = (req.user as { sub?: string }).sub;
       const user = subject ? await options.storage.getUser(subject) : null;
+      if (subject && !user)
+        return reply.code(401).send({ code: 'ACCOUNT_DELETED', message: '账号已删除，请重新登录或注册' });
       if (!user || user.status !== 'active')
         return reply.code(401).send({ message: '请重新登录' });
     } catch {

@@ -1992,3 +1992,24 @@ button.add {
     font-size: 12px;
   }
 }
+
+.account-removal { max-width: 920px; }
+.account-removal .bar { flex-wrap: wrap; }
+.account-removal .field-search { width: min(340px, 100%); }
+.account-removal .hint { margin: 0 24px 22px; line-height: 1.9; }
+.account-removal article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.account-removal article strong { font-size: 16px; }
+.account-removal article p { margin: 3px 0; }
+@media (max-width: 560px) {
+  .account-removal .field-search { width: 100%; }
+  .account-removal article { padding: 14px; gap: 10px; grid-template-columns: auto minmax(0, 1fr); }
+  .account-removal article button { grid-column: 1 / -1; }
+}

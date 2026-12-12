@@ -231,11 +231,43 @@ async function main() {
       (await call('/api/ops/report', admin)).json().campaigns.find((c: g.OpsCampaignView) => c.id === id).offered,
       1,
     );
+    const deletion = { action: 'deleteAccount', playerNo: 10001, username: 'ops_test_0', reason };
+    for (const role of [viewer, operator]) assert.equal((await preview(deletion, role)).statusCode, 403);
+    assert.equal((await preview({ ...deletion, username: 'ops_test_1' })).statusCode, 409);
+    const otherAdmin = await login(operators[0].key);
+    const stale = (await preview(deletion, otherAdmin)).json();
+    const check = (await preview(deletion)).json();
+    const remove = (token: string, confirmUsername: string, actor = admin) =>
+      call('/api/ops/commit', actor, { token, count: 1, confirmUsername });
+    assert.equal((await approve(check)).statusCode, 400);
+    assert.equal((await remove(check.token, 'ops_test_1')).statusCode, 400);
+    assert.ok(await db.user.findUnique({ where: { id: ids[0] } }));
+    assert.equal((await remove(check.token, deletion.username)).statusCode, 200);
+    assert.equal((await remove(check.token, deletion.username)).statusCode, 409);
+    const previousSession = await call('/api/auth/me', tokens[0]);
+    assert.equal(previousSession.statusCode, 401);
+    assert.equal(previousSession.json().code, 'ACCOUNT_DELETED');
+    assert.equal(await db.save.count({ where: { userId: ids[0] } }), 0);
+    assert.equal(await db.opsDelivery.count({ where: { userId: ids[0] } }), 0);
+    assert.equal(await db.opsAudit.count({ where: { action: '永久删除账号' } }), 1);
+    const fresh = await app.inject({ method: 'POST', url: '/api/auth/register',
+      headers: { 'x-game-rules': g.GAME_RULES_VERSION },
+      payload: { username: deletion.username, password: randomBytes(16).toString('hex'),
+        deviceId: randomUUID(), clientSkillSystemVersion: g.SKILL_SYSTEM_VERSION, clientQiV2: 2 } });
+    assert.equal(fresh.statusCode, 200);
+    const newUser = fresh.json().user;
+    assert.notEqual(newUser.id, ids[0]);
+    assert.notEqual(newUser.playerNo, deletion.playerNo);
+    assert.equal(fresh.json().profile, null);
+    assert.equal((await remove(stale.token, deletion.username, otherAdmin)).statusCode, 409);
+    assert.equal((await call('/api/auth/me', fresh.json().token)).statusCode, 200);
+    const pending = (await preview({ ...deletion, playerNo: newUser.playerNo })).json();
+    assert.equal((await remove(pending.token, deletion.username)).statusCode, 200);
     await call('/api/ops/logout', admin, {});
     assert.equal((await call('/api/ops/report', admin)).statusCode, 401);
     await app.close();
     console.log(
-      'PASS · 角色隔离、来源、预览确认、冻结、并发领取、暂停写入、撤回、签名包、公共兜底、扩批与暂停恢复',
+      'PASS · 删号与同名重注册、角色隔离、来源、预览确认、冻结、并发领取、暂停写入、撤回、签名包、公共兜底、扩批与暂停恢复',
     );
   } finally {
     await db.$disconnect();

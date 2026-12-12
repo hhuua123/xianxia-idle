@@ -19,7 +19,7 @@ const pageQuery = z.object({
   page: z.coerce.number().int().min(1).max(100000).default(1),
   size: z.coerce.number().int().min(1).max(50).default(12),
 });
-const confirmation = z.strictObject({ token: z.uuid(), count: z.int().nonnegative() });
+const confirmation = z.strictObject({ token: z.uuid(), count: z.int().nonnegative(), confirmUsername: z.string().max(32).optional() });
 export async function registerOperations(
   app: FastifyInstance,
   settings: OpsSettings,
@@ -163,12 +163,15 @@ export async function registerOperations(
           return { total, rows };
         });
         ops.post('/preview', async (req) => {
-          const prepared = await plan(db, catalog, get(req), commandSchema.parse(req.body));
+          const command = commandSchema.parse(req.body);
+          if (command.action === 'deleteAccount' && demo && command.username === demo.username)
+            throw new OpsError('本地试玩入口账号不能删除', 403);
+          const prepared = await plan(db, catalog, get(req), command);
           pending.set(tokenOf(req), { plan: prepared, expires: Date.now() + 120000 });
           return prepared.review;
         });
         ops.post('/commit', async (req) => {
-          const { token, count } = confirmation.parse(req.body),
+          const { token, count, confirmUsername } = confirmation.parse(req.body),
             id = tokenOf(req);
           const item = pending.get(id);
           if (
@@ -178,6 +181,9 @@ export async function registerOperations(
             item.expires <= Date.now()
           )
             throw new OpsError('预览已失效，请核对人数并重新预览');
+          const command = item.plan.command;
+          if (command.action === 'deleteAccount' && confirmUsername !== command.username)
+            throw new OpsError('请输入完整账号名确认删除', 400);
           pending.delete(id);
           return execute(db, catalog, get(req), item.plan);
         });

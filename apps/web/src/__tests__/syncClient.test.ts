@@ -34,7 +34,7 @@ function fixture() {
   let actionResults: unknown[] = [];
   let responseState: PlayerState | undefined;
   let nextSyncGate: Promise<void> | undefined;
-  let mode: 'ok' | 'offline' | 'proxy-failure' | 'conflict' | 'reject' | 'lost' | 'expired' | 'update' = 'ok';
+  let mode: 'ok' | 'offline' | 'proxy-failure' | 'conflict' | 'reject' | 'lost' | 'expired' | 'deleted' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
     if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
     const body = JSON.parse(opts!.body as string);
@@ -43,12 +43,13 @@ function fixture() {
       return Response.json({
         tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
         token: 'test',
-        user: { id: body.username === 'other' ? 'u2' : 'u1', username: body.username }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
+        user: { id: body.username === 'other' || String(url).endsWith('/register') ? 'u2' : 'u1', username: body.username }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
         version,
       });
     if (mode === 'offline') throw new Error('offline');
     if (mode === 'proxy-failure') return Response.json({}, {status:502});
     if (mode === 'update') return Response.json({message:'update'}, {status:426});
+    if (mode === 'deleted') return Response.json({code:'ACCOUNT_DELETED'}, {status:401});
     if (mode === 'expired') return Response.json({}, {status:401});
     const gate = nextSyncGate;
     nextSyncGate = undefined;
@@ -290,6 +291,35 @@ it('登录后首次拉取失败时冻结操作，手动重试成功才启用云�
   await f.client.syncNow();
   expect(f.client.getSnapshot().authenticated).toBe(true);
 });
+it('服务端确认删号后，旧队列不会阻止登录其他账号', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'password');
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  f.setMode('deleted');
+  await f.client.syncNow();
+  expect(f.client.getSnapshot()).toMatchObject({ online: false, pending: 0, busy: false });
+  expect(f.memory.has(SESSION_KEY)).toBe(false);
+  expect([...f.memory.keys()].some(k => k.startsWith(SYNC_QUARANTINE_PREFIX))).toBe(true);
+  f.setMode('ok');
+  await f.client.login('other', 'password');
+  expect(f.client.getSnapshot().username).toBe('other');
+});
+
+it('删号后同名重注册隔离失效账号的待办，不传给新角色', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'password');
+  f.client.queue({ kind: 'preset', id: 'balanced' });
+  f.setMode('expired');
+  await f.client.syncNow();
+  expect(f.client.getSnapshot().needsReauth).toBe(true);
+  f.setMode('ok');
+  await expect(f.client.login('other', 'password')).rejects.toThrow('待同步');
+  await f.client.register('hero', 'password', 'device');
+  expect(f.client.getSnapshot().pending).toBe(0);
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!).user.id).toBe('u2');
+  expect([...f.memory.keys()].some(k => k.startsWith(SYNC_QUARANTINE_PREFIX) && k.includes(':u1:'))).toBe(true);
+});
+
 it('切换账号不能覆盖当前账号尚未提交的持久队列', async () => {
   const f = fixture();
   await f.client.login('hero', 'password');

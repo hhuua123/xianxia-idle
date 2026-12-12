@@ -688,8 +688,13 @@ export class SyncClient {
         throw new AttributeRulesMismatch(UPDATE_MESSAGE);
       }
       const previous = this.session;
-      if (previous?.pendingActions.length && previous.user.id !== data.user.id)
-        throw new Error('当前账号仍有待同步操作，请先保存再切换账号');
+      if (previous?.pendingActions.length && previous.user.id !== data.user.id) {
+        // 同一服务器确认同名账号已换 ID，原账号已删除。隔离旧队列，绝不对新角色重放。
+        if (!previous.needsReauth || previous.user.username !== data.user.username ||
+            normalizeApiBaseUrl(previous.apiBaseUrl ?? '') !== this.apiBaseUrl)
+          throw new Error('当前账号仍有待同步操作，请先保存再切换账号');
+        this.quarantine(previous);
+      }
       const sameAccount = previous?.user.id === data.user.id ? previous : null;
       if (!sameAccount) this.ports?.reset?.();
       this.generation++;
@@ -774,6 +779,10 @@ export class SyncClient {
         await this.refreshProfile();
         return;
       }
+      if (response.status === 401 && data.code === 'ACCOUNT_DELETED') {
+        this.leaveDeletedAccount(session);
+        return;
+      }
       if (response.status === 401 || response.status === 403) {
         session.needsReauth = true;
         this.persist();
@@ -805,14 +814,18 @@ export class SyncClient {
         headers: { Authorization: `Bearer ${session.token}` },
         signal: AbortSignal.timeout(20000),
       });
+      const data = await response.json().catch(() => ({}));
       if (session !== this.session) return;
+      if (response.status === 401 && data.code === 'ACCOUNT_DELETED') {
+        this.leaveDeletedAccount(session);
+        return;
+      }
       if (response.status === 401 || response.status === 403) {
         session.needsReauth = true;
         this.persist();
         this.notify({ authenticated: false, needsReauth: true, message: '登录已失效，请重新登录' });
         return;
       }
-      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error();
       session.profile = validProfile(data.profile) ? data.profile : null;
       this.persist();
@@ -829,6 +842,19 @@ export class SyncClient {
     if (this.session?.pendingActions.length) throw new Error('仍有待同步操作，请先同步后再退出');
     // 先移除持久凭证，再清空内存中的角色。
     this.storage.removeItem(SESSION_KEY);
+    this.clearSession('已退出登录');
+  }
+  private leaveDeletedAccount(session: Session) {
+    // 仅服务端确认原用户不存在时才解除待办阻塞。其他窗口可能已经登录新账号。
+    this.quarantine(session);
+    const current = this.sharedSession(session);
+    if (current) {
+      if (queueStamp(current) !== queueStamp(session)) this.quarantine(current);
+      this.storage.removeItem(SESSION_KEY);
+    }
+    this.clearSession('账号已删除，请重新登录或注册');
+  }
+  private clearSession(message: string) {
     this.generation++;
     this.session = null;
     this.serverEpoch = 0;
@@ -837,7 +863,7 @@ export class SyncClient {
     this.notify({
       authenticated: false,
       needsReauth: false,
-      message: '已退出登录',
+      message,
       qiActionNotice: '',
       busy: false,
     });
@@ -1155,6 +1181,10 @@ export class SyncClient {
             (data?.attributeRulesVersion !== ATTRIBUTE_RULES_VERSION || data.skillSystemVersion !== SKILL_SYSTEM_VERSION ||
               (this.qiCapability && data.qiEconomyCapability !== QI_ECONOMY_RULES_VERSION))) {
           this.holdForUpdate();
+          return;
+        }
+        if (r.status === 401 && data && typeof data === 'object' && 'code' in data && data.code === 'ACCOUNT_DELETED') {
+          this.leaveDeletedAccount(session);
           return;
         }
         if (r.status === 401 || r.status === 403) {

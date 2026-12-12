@@ -18,10 +18,12 @@ import {
   Search,
   ShieldCheck,
   UsersRound,
+  UserRoundMinus,
   X,
 } from 'lucide-react';
 import type { OpsReport, OpsCampaignView } from '@xianxia/shared';
 import { api, Brand, clearToken, errorText, Loading, login, sandbox, type Edit, type Page } from './base';
+import { AccountDeletion } from './AccountDeletion';
 import { Players, PlayerDrawer } from './Players';
 import { Overview } from './Overview';
 import { CampaignDrawer, Campaigns } from './Campaigns';
@@ -45,7 +47,7 @@ const sections = [
       ['mail', '邮件发放', Mail],
     ],
   },
-  { group: '系统', items: [['logs', '操作记录', ScrollText]] },
+  { group: '系统', items: [['logs', '操作记录', ScrollText], ['delete-account', '账号删除', UserRoundMinus]] },
 ] as const;
 const pages = sections.flatMap((g) => g.items.map(([key, name, icon]) => ({ key, name, icon, group: g.group })));
 const roles = { admin: '管理员', operator: '运营员', viewer: '只读观察员' };
@@ -54,6 +56,7 @@ const titles = {
   release: '按玩家名单或编号区间测试，逐批扩大范围',
   mail: '向角色投递游戏内邮件，查看附件领取情况',
   content: '查阅当前配置、管理游戏公告',
+  'delete-account': '删除后可用原账号名重新注册，新角色将从楔子开始。',
   logs: '近期登录、玩家查询与运营变更记录',
 };
 const readPage = () => pages.find((p) => p.key === location.hash.slice(1)) ?? pages[0];
@@ -222,7 +225,7 @@ function Console() {
           {sections.map((g) => (
             <section key={g.group}>
               <small>{g.group}</small>
-              {g.items.map(([key, label, Icon]) => (
+              {g.items.filter(([key]) => key !== 'delete-account' || admin).map(([key, label, Icon]) => (
                 <button
                   key={key}
                   title={label}
@@ -376,6 +379,9 @@ function Console() {
           {(name === 'mail' || name === 'release') && (
             <Campaigns key={name} report={report} kind={name} open={select} edit={edit} />
           )}
+          {name === 'delete-account' && (admin
+            ? <AccountDeletion revision={revision} edit={edit} />
+            : <p role="alert">仅管理员可删除账号。</p>)}
           {name === 'logs' && <Logs report={report} />}
         </main>
       </div>

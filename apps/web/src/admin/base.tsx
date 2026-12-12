@@ -8,7 +8,7 @@ import {
   type OpsCampaignView,
 } from '@xianxia/shared';
 
-export type Page = 'overview' | 'players' | 'content' | 'release' | 'mail' | 'logs';
+export type Page = 'overview' | 'players' | 'content' | 'release' | 'mail' | 'logs' | 'delete-account';
 export type Composer = {
   action: 'mail' | 'notice' | 'release';
   numbers?: number[];
@@ -17,7 +17,7 @@ export type Composer = {
 };
 export type Change =
   | { action: 'revoke' | 'resume' | 'pause' | 'expand'; row: OpsCampaignView }
-  | { action: 'freeze' | 'unfreeze'; player: OpsPlayer };
+  | { action: 'freeze' | 'unfreeze' | 'deleteAccount'; player: OpsPlayer };
 export type Edit = Composer | Change;
 export const sandbox = import.meta.env.DEV && location.origin === 'http://localhost:5191';
 let token = '';

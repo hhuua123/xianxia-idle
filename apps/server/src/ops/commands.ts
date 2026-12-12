@@ -30,6 +30,7 @@ export const commandSchema = z.discriminatedUnion('action', [
   }),
   z.strictObject({ ...create, action: z.literal('notice'), days: z.int().min(1).max(90) }),
   z.strictObject({ ...create, action: z.literal('release'), version: z.string().max(24), percent }),
+  z.strictObject({ action: z.literal('deleteAccount'), playerNo: no, username: z.string().min(3).max(32), reason }),
   z.strictObject({ action: z.enum(['freeze', 'unfreeze']), playerNo: no, reason }),
   z.strictObject({
     action: z.enum(['pause', 'resume', 'expand', 'revoke']),
@@ -47,6 +48,7 @@ export const names = {
   mail: '发送邮件',
   notice: '发布公告',
   release: '创建推送',
+  deleteAccount: '永久删除账号',
   freeze: '冻结账号',
   unfreeze: '解冻账号',
   pause: '暂停推送',
@@ -87,6 +89,12 @@ export async function plan(db: PrismaClient, catalog: Catalog, who: Operator, c:
       where: { playerNo: c.playerNo },
       select: { ...recipientSelect, username: true, status: true },
     });
+    if (c.action === 'deleteAccount') {
+      if (!u || u.username !== c.username) throw new OpsError('账号与编号不匹配，请重新查询');
+      review.scope = u.username + ' · ' + (u.displayName ?? '未创角') + ' #' + u.playerNo;
+      review.total = '永久删除账号、角色存档、快照与邮件，旧登录凭证失效。重新注册将获得新编号，无法继承原进度。';
+      return { command: c, users: [u], review };
+    }
     if (!u || u.status !== (c.action === 'freeze' ? 'active' : 'frozen'))
       throw new OpsError('账号状态已经改变，请刷新');
     review.scope = (u.displayName || u.username) + ' #' + u.playerNo;
@@ -182,7 +190,15 @@ export async function execute(db: PrismaClient, catalog: Catalog, who: Operator,
   return db.$transaction(
     async (tx) => {
       let id: string;
-      if ('playerNo' in c) {
+      if (c.action === 'deleteAccount') {
+        // 固定预览时的内部 ID 与编号，即使同名重注册也不能误删新账号。
+        const target = users[0];
+        const deleted = await tx.user.deleteMany({
+          where: { id: target.id, playerNo: c.playerNo, username: c.username, displayName: target.displayName },
+        });
+        if (deleted.count !== 1) throw new OpsError('账号已删除或角色已变化，请重新查询');
+        id = String(c.playerNo);
+      } else if ('playerNo' in c) {
         id = String(c.playerNo);
         const updated = await tx.user.updateMany({
           where: { id: users[0].id, status: c.action === 'freeze' ? 'active' : 'frozen' },

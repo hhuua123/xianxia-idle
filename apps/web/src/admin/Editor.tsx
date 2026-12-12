@@ -22,6 +22,7 @@ const titles = {
   resume: '恢复推送',
   expand: '扩大推送',
   revoke: '撤回',
+  deleteAccount: '永久删除账号',
   freeze: '冻结账号',
   unfreeze: '解冻账号',
 };
@@ -33,6 +34,7 @@ const act = {
   resume: '恢复',
   expand: '扩批',
   revoke: '撤回',
+  deleteAccount: '永久删除',
   freeze: '冻结',
   unfreeze: '解冻',
 };
@@ -69,7 +71,8 @@ export function Editor({
   const [review, setReview] = useState<ReviewPlan>();
   const [busy, sending] = useState(false),
     [error, fail] = useState('');
-  const risk = d.action === 'revoke' || d.action === 'freeze';
+  const deleting = d.action === 'deleteAccount';
+  const risk = deleting || d.action === 'revoke' || d.action === 'freeze';
   const label = titles[d.action];
   function command() {
     const basic = { action: d.action, reason };
@@ -80,6 +83,7 @@ export function Editor({
         revision: d.row.revision,
         ...(d.action === 'expand' ? { percent: Number(percent) } : {}),
       };
+    if (deleting) return { ...basic, playerNo: d.player.playerNo, username: d.player.username };
     if ('player' in d) return { ...basic, playerNo: d.player.playerNo };
     const audience =
       mode === 'all'
@@ -105,7 +109,8 @@ export function Editor({
     try {
       if (review) {
         if (review.confirmCount && check !== String(review.count)) throw Error('确认人数不一致');
-        await api('commit', { token: review.token, count: review.count });
+        if (deleting && check !== d.player.username) throw Error('账号名不一致');
+        await api('commit', { token: review.token, count: review.count, ...(deleting && { confirmUsername: check }) });
         done('已' + act[d.action] + ' · ' + review.scope);
       } else {
         if (!validGifts(gifts)) throw Error('附件不能重复，数量需在允许范围内');
@@ -150,6 +155,13 @@ export function Editor({
               {review.total}
             </p>
             {!!gifts.length && <small>领取后才计入角色存档。已领取的附件无法撤回。</small>}
+            {deleting && (
+              <label>
+                输入完整账号名 {d.player.username} 确认删除
+                <input required autoComplete="off" autoCapitalize="none" spellCheck={false}
+                  value={check} onChange={(e) => setCheck(e.target.value)} />
+              </label>
+            )}
             {review.confirmCount && (
               <label>
                 请输入本次人数 {review.count} 确认
@@ -338,6 +350,7 @@ export function Editor({
             {'player' in d && (
               <p className="message">
                 {label} · {d.player.displayName || d.player.username} #{d.player.playerNo}
+                {deleting && <><br />账号 {d.player.username} · {d.player.realm}<br />请先退出游戏。删除后无法恢复角色和邮件。</>}
               </p>
             )}
             {'row' in d && (
@@ -409,7 +422,7 @@ export function Editor({
           <button
             type="submit"
             className={'primary' + (risk ? ' risk' : '')}
-            disabled={busy || !!(review?.confirmCount && check !== String(review.count))}
+            disabled={busy || (!!review && deleting && check !== d.player.username) || !!(review?.confirmCount && check !== String(review.count))}
           >
             {busy ? (
               '处理中…'
