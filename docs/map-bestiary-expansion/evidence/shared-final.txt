@@ -1,6 +1,0 @@
-   ✓ 高龄跨潮汐边界整天与86400次逐秒结算同额、年龄不积累浮点偏移，72h仍封顶  2007ms
-
- Test Files  61 passed (61)
-      Tests  1069 passed (1069)
-   Start at  23:02:29
-   Duration  4.05s (transform 1.45s, setup 0ms, collect 25.47s, tests 12.59s, environment 6ms, prepare 4.21s)

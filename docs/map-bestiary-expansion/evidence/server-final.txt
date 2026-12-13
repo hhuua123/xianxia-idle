@@ -1,6 +1,0 @@
-   ✓ 毫秒余量守恒：'100×600ms' 与一次整段结算相同  335ms
-
- Test Files  12 passed (12)
-      Tests  58 passed (58)
-   Start at  23:01:24
-   Duration  8.99s (transform 730ms, setup 0ms, collect 9.62s, tests 12.46s, environment 2ms, prepare 1.35s)

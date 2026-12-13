@@ -1,7 +1,0 @@
-pnpm typecheck: PASS
-pnpm --filter @xianxia/web test -- itemIcons: PASS (31 files / 251 tests, including itemIcons 2 tests)
-pnpm test: PASS (shared 947 + web 251 + server 49 = 1247 tests; 91 files)
-PLAYWRIGHT_CHANNEL=chrome pnpm --filter @xianxia/web test:browser mapExplore.spec.ts --grep Boss守关: PASS (375px and 1280px, 2 tests)
-Visual UI checker: PASS (375/1280 x light/dark x list/detail/loot = 12 combinations; 48 items per view)
-Isolated contexts only; daily user saves were not accessed.
-git diff --check: PASS

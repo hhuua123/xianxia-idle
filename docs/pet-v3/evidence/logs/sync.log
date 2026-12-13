@@ -1,9 +1,0 @@
-
- RUN  v3.2.7 /Users/hhuua/.codex/worktrees/pet-v3-rework/xianxia-idle/apps/server
-
- ✓ tests/petV3Sync.test.ts (4 tests) 18ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  18:41:52
-   Duration  763ms (transform 359ms, setup 0ms, collect 554ms, tests 18ms, environment 0ms, prepare 39ms)
