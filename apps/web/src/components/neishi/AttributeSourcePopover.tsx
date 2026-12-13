@@ -1,8 +1,9 @@
+import { GameButton } from '../game/GameButton';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { ItemName, RealmLabel } from '../game/RealmGrade';
 import { useLayoutEffect, useState, type CSSProperties } from 'react';
 import {
-  computeCombatStatsWithBreakdown, getGongfa, getLegacySkillConfig, SKILL_CONFIG, SPIRIT_ELEMENTS,
+  getArtifactBuild, computeCombatStatsWithBreakdown, getGongfa, getLegacySkillConfig, SKILL_CONFIG, SPIRIT_ELEMENTS,
   type CombatStatId, type EquipmentSlot, type PlayerState, type StatSourceStep,
 } from '@xianxia/shared';
 import { NeishiDialog, NeishiNumber } from './NeishiPrimitives';
@@ -44,7 +45,7 @@ export function AttributeSourcePopover({player,id:initialId,anchor,close,onSlot,
       case 'alchemy': return ['丹药滋养'];
       case 'pet': return [source.sourceId === 'royal-contracts' ? '皇级共契 · 同属性取最高' : '出战灵兽 · 皇级光环'];
       case 'system': return [`系统 · ${source.sourceId === 'attack' ? '攻击强化' : source.sourceId === 'health' ? '生命强化' : source.sourceId === 'physicalResist' ? '物抗强化' : '法抗强化'}`];
-      case 'artifact': return [player.natalArtifact.name];
+      case 'artifact': return [(getArtifactBuild(player)?.name??'法宝')+' · '+(source.sourceId==='body'?'本体':source.sourceId==='passive'?'被动':'器纹')];
       case 'codex': return [`旧道藏底蕴 · ${getLegacySkillConfig(source.sourceId)?.name ?? '已承传'}`,onCodex];
       case 'multiplier': return ['共鸣与衰朽结算'];
     }
@@ -55,7 +56,7 @@ export function AttributeSourcePopover({player,id:initialId,anchor,close,onSlot,
       {[...new Set(SKILL_CONFIG.statMeta.map(m=>m.group))].map(group => <div key={group}>
         <span>{group}</span>
         {SKILL_CONFIG.statMeta.filter(m=>m.group===group).map(m=>
-          <button type="button" key={m.id} aria-pressed={m.id===id} onClick={()=>setId(m.id)}>{m.name}</button>)}
+          <GameButton skin="custom" type="button" key={m.id} aria-pressed={m.id===id} onClick={()=>setId(m.id)}>{m.name}</GameButton>)}
       </div>)}
     </nav>
     <div className="ns-source-total">当前面板{meta.name} <strong><AttributeNumber value={stats[id]} suffix={meta.percent ? '%' : ''} /></strong></div>
@@ -74,7 +75,7 @@ export function AttributeSourcePopover({player,id:initialId,anchor,close,onSlot,
             ? source.kind === 'origin' ? <p>固定来源合计 <NeishiNumber value={source.before} /> ×（1 + {source.raw}%）</p>
               : <p>前值 <NeishiNumber value={source.before} /> × 共鸣 <NeishiNumber value={source.resonanceFactor!} /> × 衰朽 <NeishiNumber value={source.decayFactor!} /></p>
             : <p>{source.operation==='base' ? '境界裸值' : '加算'} · <AttributeNumber value={source.raw} compact={false} suffix={meta.percent && source.operation === 'add' ? '%' : ''} /> × <NeishiNumber value={source.factor} /></p>}
-          {target && <button type="button" className="ns-link" onClick={target}>查看来源 ›</button>}
+          {target && <GameButton skin="link" fit type="button" className="ns-link" onClick={target}>查看来源 ›</GameButton>}
         </article>;
       })}
     </div>

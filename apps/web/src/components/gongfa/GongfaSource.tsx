@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { moduleUnlocked } from '@xianxia/shared';
 import { GONGFA_ALTERNATE_SOURCES, getSectShopOffer, learnSkillFromManual, legacyBookTarget, type GongfaDefinition, type PlayerState } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
@@ -37,19 +38,19 @@ export function GongfaSource({ skill, player }: { skill: GongfaDefinition; playe
         : `${sectName}藏书阁 · ${gongfaNumber(priceContribution)} 贡献`}
       {alternates.length > 0 && <> · {alternates.join('、')}</>}
     </p>
-    {manual && <button type="button" className="gongfa-link" onClick={() => visit(manual.instanceId)}>前往纳戒参悟</button>}
+    {manual && <GameButton skin="link" fit type="button" className="gongfa-link" onClick={() => visit(manual.instanceId)}>前往纳戒参悟</GameButton>}
     {!manual && offer && !offer.memberOnly && !offer.forbidden && !offer.paused && <>
       {offer.rankRequired ? <p className="gongfa-note">当前宗门职级尚未达到兑换要求。</p>
         : offer.realmRequired ? <p className="gongfa-note">达到本页境界门槛后可兑换。</p>
-        : <button type="button" className="gongfa-link" onClick={() => visit('library')}>
+        : <GameButton skin="link" fit type="button" className="gongfa-link" onClick={() => visit('library')}>
           {`前往藏书阁兑换（需 ${gongfaNumber(offer.price)} 贡献，当前 ${gongfaNumber(player.sect.contribution)}）`}
-        </button>}
+        </GameButton>}
     </>}
     {unlearned && sectId !== 'common' && !own && <>
       <p className="gongfa-note">需为{sectName}弟子。</p>
       {player.sect.currentSectId
         ? <p className="gongfa-note">转派须先自行叛门，会失去本门专属功法及层数、专属秘籍（含锁定副本）、职务和未用贡献。</p>
-        : moduleUnlocked(player,'sect') && <button type="button" className="gongfa-link" onClick={() => useGameStore.getState().setActiveTab('sect')}>前往师门查看入门条件</button>}
+        : moduleUnlocked(player,'sect') && <GameButton skin="link" fit type="button" className="gongfa-link" onClick={() => useGameStore.getState().setActiveTab('sect')}>前往师门查看入门条件</GameButton>}
     </>}
   </section>;
 }

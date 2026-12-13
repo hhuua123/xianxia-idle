@@ -10,5 +10,7 @@ export const alchemyIntentSchema = z.discriminatedUnion('type', [
 ]);
 export type AlchemyIntent = z.infer<typeof alchemyIntentSchema>;
 export interface AlchemyReceipt {kind:'alchemy';actionId:number;quote:string;command:AlchemyIntent['type'];batches:number;quantity:number;itemId:string|null;stopReason:string|null;returnedQuantity?:number}
-export interface AlchemyJob {recipeId:string;quantities:number[];elapsedMs:number;delivered:number}
+export interface AlchemyJob {recipeId:string;quantities:number[];elapsedMs:number;delivered:number;
+ reserve?:{herb:number;rent:number;rolls:number[];paused?:'herb'|'rent'|'bag';extra:number;saved:number}
+}
 export interface AlchemyState {version:1;rulesVersion?:2;learnedRecipes?:string[];shopDay?:number;dailyPurchases?:Record<string,number>;rank:number;apprenticed:boolean;affinity:Record<string,number>;crafted:Record<string,number>;categories:Record<string,string[]>;used:Record<string,number>;actionId:number;lastReceipt:AlchemyReceipt|null;job?:AlchemyJob|null}

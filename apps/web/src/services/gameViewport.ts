@@ -17,7 +17,7 @@ export function lockGameViewport() {
     for (const node of event.composedPath()) {
       if (node === document.body) break;
       if (!(node instanceof HTMLElement)) continue;
-      if (node.isContentEditable || node.matches('input:focus, textarea:focus, select')) return;
+      if (node.isContentEditable || node.matches('input:focus, select')) return;
       if (node.scrollHeight <= node.clientHeight || !/^(auto|scroll)$/.test(getComputedStyle(node).overflowY)) continue;
       if (dy > 0 ? node.scrollTop > 0 : node.scrollTop + node.clientHeight < node.scrollHeight - 1) return;
       break;
@@ -25,7 +25,7 @@ export function lockGameViewport() {
     event.preventDefault();
   };
   // iOS standalone can still rubber-band a fixed document at scroll boundaries.
-  if ('standalone' in navigator || matchMedia('(display-mode: standalone)').matches) {
+  if ('standalone' in navigator || navigator.maxTouchPoints > 0 || matchMedia('(display-mode: standalone)').matches) {
     document.addEventListener('touchstart', start, { passive: true });
     document.addEventListener('touchmove', move, { passive: false });
   }

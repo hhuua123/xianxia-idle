@@ -1,3 +1,4 @@
+import { ArtifactCombat, artifactCriticalBonus, artifactHealingFactor, artifactPenetration, validCombatArtifact } from './artifactCombat';
 import { createPetCombatUnit, PetBondEffects, petStrikeBase, petStrikeCrit, type PetDamageComponents } from './petBattle';
 import { battlePortraitPath } from './portraits';
 import { isMonsterId } from './bestiary';
@@ -48,6 +49,7 @@ function copyUnit(unit: CombatUnit): CombatUnit {
     !unit.id ||
     !unit.name ||
     !unit.stats ||
+    (unit.artifact !== undefined && !validCombatArtifact(unit.artifact)) ||
     (unit.kind !== undefined && !['cultivator', 'pet', 'monster', 'puppet'].includes(unit.kind)) ||
     (unit.portrait !== undefined && (typeof unit.portrait !== 'string' || unit.portrait.length > 200)) ||
     (unit.monsterId !== undefined && !isMonsterId(unit.monsterId)) ||
@@ -115,6 +117,7 @@ function copyUnit(unit: CombatUnit): CombatUnit {
   return {
     ...unit,
     stats: { ...unit.stats },
+    ...(unit.artifact ? {artifact: {...unit.artifact, runes:unit.artifact.runes.map(r=>({...r}))}} : {}),
     activePet: unit.activePet && {...unit.activePet, stats: {...unit.activePet.stats}},
     petAura: unit.petAura && {...unit.petAura},
     companions: unit.companions?.map((c) => ({ ...c })),
@@ -137,6 +140,11 @@ export function createDummyCombatUnit(dummy: Pick<TrainingDummy, 'name' | 'stats
     skills: dummy.activeSkillIds.map((skillId) => ({ skillId, level: 1 })),
   };
 }
+export interface CombatOptions {
+  recordCastDetails?: boolean;
+  /** Projection, tower and inner demon encounters remain PvE. */
+  artifactMode?: 'pve' | 'pvp' | 'disabled';
+}
 export interface TeamBattleInput {
   /** 我方 1–6 名（灵兽由携带者的 activePet 自动展开，计入人数）。首位为兼容旧判定的“玩家”。 */
   allies: CombatUnit[];
@@ -149,7 +157,7 @@ export function runBattle(
   enemyUnit: CombatUnit,
   seed: BattleSeed,
   hooks: CombatRuleHook[] = [],
-  options: { recordCastDetails?: boolean } = {},
+  options: CombatOptions = {},
 ): BattleResult {
   return runTeamBattle({ allies: [playerUnit], enemies: [enemyUnit] }, seed, hooks, options);
 }
@@ -162,7 +170,7 @@ export function runTeamBattle(
   input: TeamBattleInput,
   seed: BattleSeed,
   hooks: CombatRuleHook[] = [],
-  options: { recordCastDetails?: boolean } = {},
+  options: CombatOptions = {},
 ): BattleResult {
   if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh))
     throw new Error('[combat] invalid seed');
@@ -173,6 +181,7 @@ export function runTeamBattle(
   const expand = (units: CombatUnit[]) => units.flatMap((source) => {
     if (source?.petBond) throw new Error('[combat] invalid unit');
     const unit = copyUnit(source);
+    if (options.artifactMode === 'disabled') delete unit.artifact;
     return unit.activePet ? [unit, createPetCombatUnit(unit)] : [unit];
   });
   const allies = expand(input.allies), enemies = expand(input.enemies);
@@ -206,7 +215,11 @@ export function runTeamBattle(
   let nonce = 0;
   let gongfa: GongfaBattle | undefined;
   let monsters: MonsterBattle | undefined;
-  const stat = (u:CombatUnit,key:CombatStatId) => monsters?.stat(u,key)??u.stats[key];
+  let artifacts: ArtifactCombat | undefined;
+  const stat = (u:CombatUnit,key:CombatStatId) => {
+    const value = monsters?.stat(u,key) ?? u.stats[key];
+    return artifacts?.stat(u,key,value) ?? value;
+  };
   const bonds = new Map<CombatUnit, PetBondEffects>();
   const petOwner = new Map<CombatUnit, CombatUnit>();
   for (const pet of units) if (pet.petBond) petOwner.set(pet, units.find((u) => u.id === pet.petBond!.ownerId)!);
@@ -226,7 +239,8 @@ export function runTeamBattle(
     spirit: u.spirit,
     maxHealth: u.stats.health,
     maxSpirit: u.stats.spirit,
-    shield: u.shield + (bonds.get(u)?.shieldValue ?? 0) + (monsters?.shieldValue(u)??0),
+    shield: u.shield + (bonds.get(u)?.shieldValue ?? 0) + (monsters?.shieldValue(u)??0) + (artifacts?.shieldValue(u)??0),
+    ...artifacts?.snapshot(u),
     buffs: u.buffs.map((b) => ({ ...b })),
     ...(gongfa ? { gongfa: gongfa.snapshot(u) } : {}),
     ...(monsters ? { monster: monsters.snapshot(u) } : {}),
@@ -268,6 +282,7 @@ export function runTeamBattle(
       ...(gongfa && source ? { sourceSkillId: source.id } : {}),
       ...(id === 'defense' && source?.defenseReduction !== undefined ? { defenseReduction: source.defenseReduction } : {}),
     });
+    artifacts?.markEffect(u.buffs.at(-1)!);
   };
   const legacyDefenseFactor = (unit: CombatUnit) => {
     const defense = unit.buffs.find((b) => b.id === 'defense');
@@ -331,29 +346,38 @@ export function runTeamBattle(
       stamp(ctx.logs.at(-1)!);
     }
     if(monsters){monsters.finish(actor);stamp(ctx.logs.at(-1)!);}
+    if(artifacts){artifacts.finish(actor);stamp(ctx.logs.at(-1)!);}
   };
   const damageEvent = (
     actor: CombatUnit, target: CombatUnit, damage: number, name: string, critical: boolean,
-    origin: 'primary' | 'reflection' | 'companion' | 'environment',
+    origin: NonNullable<BattleLog['origin']>,
     raw?: PetDamageComponents,
     channel?: DamageChannel,
     components?:Record<DamageChannel,number>,
     maxDamage=Infinity,
+    trackApplied?: (damage:number)=>void,
   ) => {
     const mitigated=monsters?.beforeDamage(actor,target,damage,channel,origin,components);
     damage=Math.min(maxDamage,mitigated?.damage??damage);
+    if (artifacts && origin==='primary') damage = artifacts.mitigate(actor,target,damage);
+    trackApplied?.(damage);
+    const before=target.health;
     const petAbsorbed = bonds.get(target)?.absorbDamage(damage) ?? 0;
     const monsterAbsorbed=monsters?.absorb(actor,target,damage-petAbsorbed,channel,origin,mitigated?.components)??0;
-    const absorbed = Math.min(target.shield, damage - petAbsorbed-monsterAbsorbed);
-    const dealt = Math.min(target.health, damage - absorbed - petAbsorbed-monsterAbsorbed);
+    const artifactAbsorbed=artifacts?.absorb(target,damage-petAbsorbed-monsterAbsorbed)??0;
+    const absorbed = Math.min(target.shield, damage - petAbsorbed-monsterAbsorbed-artifactAbsorbed);
+    const shields = absorbed + petAbsorbed + monsterAbsorbed + artifactAbsorbed;
+    const dealt = Math.min(target.health, damage - absorbed - petAbsorbed - monsterAbsorbed - artifactAbsorbed);
     target.shield -= absorbed;
     target.health -= dealt;
-    for (const h of hooks) h.onAfterDamage?.(ctx, actor, target, dealt, gongfa || monsters || origin === 'companion' ? origin : undefined);
+    for (const h of hooks) h.onAfterDamage?.(ctx, actor, target, dealt, gongfa || monsters || artifacts || origin === 'companion' ? origin : undefined);
     sanitize();
+    if (before>0 && target.health<=0) artifacts?.deathProtection(target);
+    if (origin==='primary') artifacts?.hit(actor,target,before,dealt,shields,critical);
     log(actor.id, name,
-      `${origin === 'reflection' ? '反震！' : critical ? '暴击！' : ''}${target.name}受创 ${dealt}${absorbed + petAbsorbed+monsterAbsorbed ? `，护盾吸收 ${absorbed + petAbsorbed+monsterAbsorbed}` : ''}。`,
-      critical ? 'critical' : 'damage', undefined, gongfa || monsters || origin === 'companion' ? origin : undefined, undefined,
-      multi ? target.id : undefined);
+      `${origin === 'reflection' ? '反震！' : critical ? '暴击！' : ''}${target.name}受创 ${dealt}${shields ? `，护盾吸收 ${shields}` : ''}。`,
+      critical ? 'critical' : 'damage', undefined, gongfa || monsters || artifacts || origin === 'companion' ? origin : undefined, undefined,
+      multi || origin==='artifact' ? target.id : undefined);
     if (raw) ctx.logs.at(-1)!.rawBeforeTargetMitigationByType = raw;
     settleFalls();
     return dealt;
@@ -375,6 +399,7 @@ export function runTeamBattle(
   /** 灵兽独立出手：物种伤害 + 每隔数次为主人触发物种余效。不触发主人功法效果，不耗神识。 */
   const petStrike = (pet: CombatUnit, target: CombatUnit) => {
     const owner = petOwner.get(pet)!;
+    artifacts?.register(pet,target,false,true);
     const profile = petSpecies(pet.petBond!.speciesId);
     const origin = gongfa ? 'primary' as const : undefined;
     const special=bonds.get(owner)?.prepareStrike()??false;
@@ -389,7 +414,7 @@ export function runTeamBattle(
       gongfa?.miss(pet, target);
     } else {
       const channel = profile.damageChannel as DamageChannel;
-      const base = petStrikeBase(pet)*(special?1.35:1)*(pet.stats.attack?stat(pet,'attack')/pet.stats.attack:1);
+      const base = petStrikeBase(pet)*(artifacts?.activeDamageFactor(pet,target)??1)*(special?1.35:1)*(pet.stats.attack?stat(pet,'attack')/pet.stats.attack:1);
       let damage = gongfa ? gongfa.petDamage(target, channel, base, roll.critical) : legacyPetDamage(target, channel, base, roll.critical);
       const guard = bonds.get(target);
       if (guard && channel === 'magic') damage = Math.max(rule.minimumDamage, Math.round(damage * guard.magicFactor(1)));
@@ -399,13 +424,18 @@ export function runTeamBattle(
     if (armor) tickBuffs(target, (b) => b === armor);
     monsters?.afterAttack(pet,target,roll.landed,profile.damageChannel as DamageChannel);
     bonds.get(owner)?.afterStrike((text) =>
-      log(pet.id, profile.skillName, text, 'companion', undefined, 'companion', undefined, owner.id));
+      log(pet.id, profile.skillName, text, 'companion', undefined, 'companion', undefined, owner.id),artifactHealingFactor(owner));
   };
   if(units.some(u=>u.monsterSkillVersion))monsters=new MonsterBattle(units,sides,{
-    externalShield:unit=>bonds.get(unit)?.shieldValue??0,
-    shredExternalShield:(unit,amount)=>bonds.get(unit)?.absorbDamage(amount)??0,
+    markEffect:effect=>artifacts?.markEffect(effect),
+    externalShield:unit=>(bonds.get(unit)?.shieldValue??0)+(artifacts?.shieldValue(unit)??0),
+    shredExternalShield:(unit,amount)=>{
+      const pet=bonds.get(unit)?.absorbDamage(amount)??0;
+      return pet+(artifacts?.absorb(unit,amount-pet)??0);
+    },
     log:(actor,name,text,kind,target,origin)=>log(actor.id,name,text,kind,undefined,origin??'primary',undefined,target.id),
     cleanse:(unit,scope,remove)=>{
+      if(scope==='all'&&artifacts?.cleanse(unit,remove))return true;
       if(gongfa)return gongfa.cleanseExternal(unit,scope,remove);
       const bad=scope==='all'?unit.buffs.find(b=>b.id==='stun'||b.id==='armorBreak'):undefined;
       if(bad&&remove)unit.buffs=unit.buffs.filter(b=>b!==bad);
@@ -420,6 +450,7 @@ export function runTeamBattle(
       gongfa?.afterDamage(actor,target,dealt,gongfaReaction,origin);
     },
     strike:(actor,target,coefficient,channel,name,hits,accuracy,crit,shieldBonus)=>{
+      artifacts?.register(actor,target,false,true);
       const aim=accuracy+(monsters?.accuracyPenalty(actor,channel)??0);
       const rolled=gongfa?gongfa.hitAndCrit(actor,target,undefined,aim,crit):legacyRoll(target,stat(actor,'accuracy')+aim,actor.stats.crit+crit);
       if(!rolled.landed){log(actor.id,name,`${target.name}避开神通。`,'miss',undefined,'primary',undefined,target.id);gongfa?.miss(actor,target);return rolled;}
@@ -439,19 +470,69 @@ export function runTeamBattle(
   });
   if (units.some((u) => u.skillSystemVersion))
     gongfa = new GongfaBattle(units, sides, () => ctx.random(), (actor, skill, text, kind, origin, mitigation) =>
-      log(actor, skill, text, kind, undefined, origin, mitigation),monsters?{stat,cleanse:(unit,remove)=>monsters!.cleanseByPlayer(unit,remove)}:undefined);
+      log(actor, skill, text, kind, undefined, origin, mitigation),{
+        stat,markEffect:effect=>artifacts?.markEffect(effect),cleanse:(unit,remove)=>!!(monsters?.cleanseByPlayer(unit,remove)||artifacts?.cleanse(unit,remove)),
+      });
+  const speed = (u: CombatUnit) => {
+    const effective = stat(u,'speed') * (has(u,'speedUp') ? rule.speedBuffFactor : 1);
+    // A six-decimal equipped panel must not lose initiative to floating-point residue on a bare panel.
+    return artifacts ? Math.round(effective * 1e6) / 1e6 : effective;
+  };
+  if (units.some(u=>u.artifact)) {
+    const pvp=options.artifactMode==='pvp' || (!options.artifactMode && allies.some(u=>u.isPlayer||u.artifact)
+      && enemies.some(u=>u.id!=='inner_demon'&&(u.isPlayer||u.artifact)));
+    artifacts = new ArtifactCombat(units,seed,{
+      speed,enemies:opponents,
+      attack:u=>gongfa?gongfa.attack(u):stat(u,'attack')*(has(u,'attackUp')?rule.attackBuffFactor:1),
+      roll(actor,target,channel,random){
+        const penalty=monsters?.accuracyPenalty(actor,channel)??0;
+        if(gongfa)return gongfa.artifactRoll(actor,target,penalty,random);
+        const hit=Math.max(rule.hitMin,Math.min(rule.hitMax,(stat(actor,'accuracy')+penalty-stat(target,'evade'))/rule.percentScale));
+        const landed=random()<hit;
+        const crit=Math.max(0,Math.min(rule.critMax,(actor.stats.crit-target.stats.critResist)/rule.percentScale));
+        return {landed,critical:landed&&random()<crit};
+      },
+      damage(actor,target,channel,base,critical,penetration){
+        const magic=channel==='magic'?bonds.get(target)?.magicFactor(base)??1:1;
+        if(gongfa)return gongfa.artifactDamage(actor,target,channel,base,critical,penetration,magic);
+        const resistance=stat(target,channel==='physical'?'physicalResist':'magicResist')*
+          (has(target,'armorBreak')?rule.armorBreakFactor:1)*(1-penetration);
+        return Math.max(rule.minimumDamage,Math.round(base*rule.resistScale/(rule.resistScale+resistance)*
+          legacyDefenseFactor(target)*magic*(critical?rule.critMultiplier+artifactCriticalBonus(actor):1)));
+      },
+      commit(actor,target,amount,name,critical,channel,limit){
+        let applied=0;
+        const dealt=damageEvent(actor,target,amount,name,critical,'artifact',undefined,channel,undefined,limit,n=>{applied=n;});
+        gongfa?.afterDamage(actor,target,dealt,gongfaReaction,'artifact');
+        return {dealt,applied};
+      },
+      log:(actor,name,text,kind,target)=>log(actor.id,name,text,kind,undefined,'artifact',undefined,target.id),
+      cleanse(unit){
+        const scope=artifacts!;
+        const legacy=unit.buffs.find(b=>b.id==='stun'||b.id==='armorBreak');
+        const book=gongfa?.oldestDebuff(unit), monster=monsters?.oldestDebuff(unit);
+        const oldest=[legacy,book,monster,scope.oldestDebuff(unit)].filter((e):e is object=>!!e)
+          .sort((a,b)=>scope.age(a)-scope.age(b))[0];
+        if(!oldest)return false;
+        if(oldest===book)return gongfa!.cleanseExternal(unit,'all',true);
+        if(oldest===monster)return monsters!.cleanseByPlayer(unit,true);
+        if(oldest!==legacy)return scope.cleanse(unit,true);
+        unit.buffs=unit.buffs.filter(b=>b!==legacy);
+        return true;
+      },
+    },pvp);
+  }
   for (const h of hooks) h.onBattleStart?.(ctx);
   sanitize();
   for (const [pet, owner] of petOwner) bonds.set(owner, new PetBondEffects(owner, pet));
   log(player.id, '入阵', '神识凝定，演武开始。', 'start');
   for (const u of units) gongfa?.start(u);
+  artifacts?.opening();
   let rounds = 0;
   while (living(allies).length && living(enemies).length && rounds < rule.maxRounds) {
     ctx.turn = ++rounds;
     monsters?.roundStart(ctx.turn);
     gongfa?.roundStart();
-    const speed = (u: CombatUnit) =>
-      stat(u,'speed') * (has(u, 'speedUp') ? rule.speedBuffFactor : 1);
     const order = living(units).sort((a, b) =>
       speed(b) - speed(a) ||
       Number(sides.get(a.id) === 'enemy') - Number(sides.get(b.id) === 'enemy') ||
@@ -471,16 +552,18 @@ export function runTeamBattle(
       const side = sides.get(actor.id)!;
       const firstOfSide = !sidesActed.has(side);
       sidesActed.add(side);
+      artifacts?.begin(actor,ctx.turn);
+      if(!living(opponents(actor)).length)break;
       const buffsAtStart = [...actor.buffs];
       gongfa?.begin(actor);
       monsters?.begin(actor);
       settleFalls();
       if(actor.health<=0||!living(opponents(actor)).length){finishAction(actor,buffsAtStart,firstOfSide);continue;}
-      const restored = Math.min(actor.stats.qiRecovery, actor.stats.spirit - actor.spirit);
+      const restored = Math.min(artifacts?.stat(actor,'qiRecovery',actor.stats.qiRecovery)??actor.stats.qiRecovery, actor.stats.spirit - actor.spirit);
       actor.spirit += restored;
       if (restored > 0) log(actor.id, '自然回神', `回神 +${restored.toFixed(1)}`, 'recover', undefined, undefined, undefined, multi ? actor.id : undefined);
       gongfa?.cleanseAtStart(actor);
-      if (has(actor, 'stun')) {
+      if (has(actor, 'stun')||artifacts?.frozen(actor)) {
         monsters?.interrupt(actor);
         log(actor.id, '缚灵', '身形受缚，本次行动停滞。', 'control', undefined, undefined, undefined, multi ? actor.id : undefined);
         finishAction(actor, buffsAtStart, firstOfSide);
@@ -535,6 +618,7 @@ export function runTeamBattle(
       }
       const castGongfa = selected && skill.id === selected.skill.id ? selected : undefined;
       if (castGongfa) gongfa!.cast(actor, slotIndex!, castGongfa);
+      artifacts?.register(actor,target,!!castGongfa||!!planned&&!fallback,skill.damageCoefficient>0);
       actor.spirit -= skill.spiritCost;
       const skippedText = choice?.skipped.map(({ slotIndex, reason, availableAt }) =>
         `槽${slotIndex + 1}${reason === 'cooldown' ? `冷却至第${availableAt}次` : '神识不足'}`).join('、');
@@ -564,6 +648,7 @@ export function runTeamBattle(
         buff(actor, 'shield', skill.duration);
         log(actor.id, skill.name, `玉障凝成，护盾 ${actor.shield}`, 'shield', undefined, undefined, undefined, multi ? actor.id : undefined);
       }
+      const activeAttack=effectiveAttack*(artifacts?.activeDamageFactor(actor,target)??1);
       let landed = skill.damageCoefficient === 0;
       let rawBeforeTargetMitigationByType: PetDamageComponents | undefined;
       const actorPet = bonds.get(actor), targetPet = bonds.get(target);
@@ -585,7 +670,7 @@ export function runTeamBattle(
             magic: skill.damageType === 'magic' ? 1 : 0,
           };
           let components:Record<DamageChannel,number>|undefined;
-          const damage = gongfa.damage(actor, target, effectiveAttack, skill.damageCoefficient,
+          const damage = gongfa.damage(actor, target, activeAttack, skill.damageCoefficient,
             weights, attack.critical, preCastHp, castGongfa,
             targetPet && (raw => { rawBeforeTargetMitigationByType = raw; }),
             targetPet?.magicFactor(effectiveAttack > 0 ? weights.magic : 0),monsters?(values=>{components=values;}):undefined);
@@ -619,16 +704,16 @@ export function runTeamBattle(
           const resistance =
             (skill.damageType === 'physical'
               ? stat(target,'physicalResist')
-              : stat(target,'magicResist')) *
+              : stat(target,'magicResist')) * (1-artifactPenetration(actor,skill.damageType)) *
             (has(target, 'armorBreak') ? rule.armorBreakFactor : 1);
           if (targetPet) rawBeforeTargetMitigationByType = {
-            physical: skill.damageType === 'physical' ? effectiveAttack * skill.damageCoefficient : 0,
-            magic: skill.damageType === 'magic' ? effectiveAttack * skill.damageCoefficient : 0,
+            physical: skill.damageType === 'physical' ? activeAttack * skill.damageCoefficient : 0,
+            magic: skill.damageType === 'magic' ? activeAttack * skill.damageCoefficient : 0,
           };
           const raw =
-            ((effectiveAttack *
+            ((activeAttack *
               skill.damageCoefficient *
-              (critical ? rule.critMultiplier : 1) *
+              (critical ? rule.critMultiplier + artifactCriticalBonus(actor) : 1) *
               rule.resistScale) /
               (rule.resistScale + resistance)) *
             legacyDefenseFactor(target) * (targetPet?.magicFactor(rawBeforeTargetMitigationByType?.magic ?? 0) ?? 1);
@@ -636,7 +721,7 @@ export function runTeamBattle(
           hpDamage=damageEvent(actor,target,damage,skill.name,critical,'primary',rawBeforeTargetMitigationByType,skill.damageType);
         }
       }
-      if (skill.buff && landed && target.health > 0) {
+      if (skill.buff && landed && target.health > 0 && !(skill.buff==='stun' && artifacts?.resistControl(target))) {
         const recipient = skill.buff === 'stun' || skill.buff === 'armorBreak' ? target : actor;
         buff(recipient, skill.buff, skill.duration, skill);
         log(
@@ -676,7 +761,7 @@ export function runTeamBattle(
                 legacyDefenseFactor(target),
             ),
           );
-          if(monsters){
+          if(monsters||artifacts){
             damageEvent(owner,target,damage,`${cfg.name} · ${assist.name}`,false,'companion',undefined,'physical');
           }else{
           const petShield = bonds.get(target)?.absorbDamage(damage) ?? 0;
@@ -702,7 +787,7 @@ export function runTeamBattle(
         } else if (assist.kind === 'heal') {
           const heal = Math.min(
             owner.stats.health - owner.health,
-            Math.round(owner.stats.health * factor),
+            Math.round(owner.stats.health * factor * artifactHealingFactor(owner)),
           );
           owner.health += heal;
           log(

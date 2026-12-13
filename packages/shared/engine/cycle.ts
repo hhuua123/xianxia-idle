@@ -1,3 +1,4 @@
+import { validPurchaseQuantity } from './purchase';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import type { PlayerState } from '../types/player';
 import { CYCLE_CONFIG, getWorldCycleStatus } from './cycleConfig';
@@ -7,7 +8,8 @@ import { clonePlayerState } from './state';
 import { unitsToMicros } from './precision';
 import { rejectAction, succeedAction } from './action';
 import { getGongfaSource, matchesGongfaOffer, SKILL_SYSTEM_VERSION, type GongfaOfferQuote } from './gongfaConfig';
-export function buyTianchuanFairItem(state: PlayerState, itemId: string, inheritance?: GongfaOfferQuote) {
+export function buyTianchuanFairItem(state: PlayerState, itemId: string, inheritance?: GongfaOfferQuote, batches = 1) {
+  if (!validPurchaseQuantity(batches)) return rejectAction(state, 'invalid_quantity');
   if (!validEventState(state) || !validInventoryState(state))
     return rejectAction(state, 'invalid_event_state');
   const status = getWorldCycleStatus(state.age),
@@ -23,26 +25,26 @@ export function buyTianchuanFairItem(state: PlayerState, itemId: string, inherit
     state.fairPurchases.cycleId === status.cycleId
       ? (state.fairPurchases.counts[counterKey] ?? 0)
       : 0;
-  if (count >= good.limit) return rejectAction(state, 'fair_limit_reached');
-  const price = unitsToMicros(good.price);
+  if (count + batches > good.limit) return rejectAction(state, 'fair_limit_reached');
+  const price = unitsToMicros(good.price) * batches;
   if (!Number.isSafeInteger(state.resources.spiritStone) || state.resources.spiritStone < price)
     return rejectAction(state, 'insufficient_currency');
   const paid = clonePlayerState(state);
   paid.resources.spiritStone -= price;
-  const added = addItem(paid, itemId, good.quantity);
+  const added = addItem(paid, itemId, good.quantity * batches);
   if (!added.ok) return rejectAction(state, added.reason);
   added.nextState.fairPurchases = {
     cycleId: status.cycleId,
     counts: {
       ...(state.fairPurchases.cycleId === status.cycleId ? state.fairPurchases.counts : {}),
-      [counterKey]: count + 1,
+      [counterKey]: count + batches,
     },
   };
   return succeedAction(added.nextState, {
     itemId,
-    quantity: good.quantity,
+    quantity: good.quantity * batches,
     price,
-    remaining: good.limit - count - 1,
+    remaining: good.limit - count - batches,
     ...(inheritance ? { ...inheritance, skillSystemVersion: SKILL_SYSTEM_VERSION,
       sourceClaimId: `fair/${status.cycleId}` } : {}),
   });

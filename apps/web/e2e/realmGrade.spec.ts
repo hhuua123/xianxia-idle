@@ -111,18 +111,33 @@ test('渡劫准备与仪式结果独立读取当前与目标境界品级', async
   const at = new Date('2026-11-30T08:00:00Z');
   await page.clock.install({time:at});
   await page.clock.pauseAt(new Date(at.getTime()+1000));
-  const state = g.createInitialPlayerState();
-  state.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:g.expPerLayerMicro(g.getLegacyRealmConfig('qi'))};
+  const stamp = at.getTime();
+  const state = g.enableManualTribulation(g.migrateQiEconomyV2(
+    g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(), stamp), stamp), stamp, true));
+  state.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'0'};
   state.lifespan.base=g.getRealmConfig('qi').baseLifespan;
-  state.spiritRoots.fateRemark='金骨天成'; // 已测灵根才显示渡劫入口
-  const save=state; // 渡劫丹位暂未开放（炼丹功能上线后再覆盖丹药品级）
-  await enterWithPlayer(page, save, [{rate:g.getRealmConfig('qi').tribulation!.baseSuccessRate,success:true}]);
+  state.qiV2!.rootTested=true;
+  state.mapProgress.lessons=[...g.GUIDE_MODULES];
+  const base = g.getTribulationPlan(state)!;
+  state.realm.cultivationMicro=base.costMicro;
+  state.cultivationV3!.ledger.openingMicro=base.costMicro;
+  const save=g.addItem(state,base.demonPillId!,10).nextState;
+  const plan=g.getTribulationPlan(save,0,10)!;
+  await enterWithPlayer(page, save, [{rate:plan.successRate,success:true,tribulation:{pillCount:0,demonPillCount:10}}]);
+  await page.clock.runFor(400);
   await page.getByRole('region',{name:'修炼操作'}).getByRole('button',{name:/^渡劫/}).click();
   const preparation=page.getByRole('dialog',{name:/渡劫准备/});
   await expect(preparation.locator('.grade-text').filter({hasText:'练气'}).first()).toHaveAttribute('data-realm-grade','1');
   await capture(page,'1280-tribulation-light');
+  for (let i = 0; i < 10; i++) await preparation.getByRole('button',{name:'多服一颗心魔丹'}).click();
+  for (let i = 0; i < 3; i++) await page.clock.runFor(1000);
   await preparation.getByRole('button',{name:'确认渡劫',exact:true}).click();
+  const demon=page.getByRole('dialog',{name:'心魔试炼'});
+  await demon.getByRole('button',{name:'跳过直达结算'}).click();
+  await demon.getByRole('button',{name:'关闭',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'渡劫天雷'})).toBeVisible();
   await page.clock.runFor(30000);
+  await page.clock.runFor(900);
   const ceremony=page.getByRole('dialog',{name:'境界晋升'});
   await expect(ceremony.getByRole('heading',{name:'渡劫成道'})).toBeVisible();
   await expect(ceremony.locator('.tribulation-path .grade-text').first()).toHaveAttribute('data-realm-grade','1');

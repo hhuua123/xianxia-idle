@@ -1,3 +1,5 @@
+import { GameSelect } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 const query = '(max-width: 760px)';
@@ -17,14 +19,14 @@ export function PageTurns({ index, count, change, label }: {
 }) {
   if (count < 2) return null;
   return <nav className="phone-turns" aria-label={label + '翻页'}>
-    <button type="button" disabled={!index} onClick={() => change(index - 1)}>‹ 上一页</button>
+    <GameButton skin="secondary" type="button" disabled={!index} onClick={() => change(index - 1)}>‹ 上一页</GameButton>
     <label>
       <span aria-live="polite">{index + 1} / {count}</span>
-      {count > 3 && <select aria-label={label + '跳页'} value={index} onChange={e => change(Number(e.target.value))}>
+      {count > 3 && <GameSelect overlay aria-label={label + '跳页'} value={index} onChange={e => change(Number(e.target.value))}>
         {Array.from({ length: count }, (_, i) => <option key={i} value={i}>第 {i + 1} 页</option>)}
-      </select>}
+      </GameSelect>}
     </label>
-    <button type="button" disabled={index + 1 >= count} onClick={() => change(index + 1)}>下一页 ›</button>
+    <GameButton skin="secondary" type="button" disabled={index + 1 >= count} onClick={() => change(index + 1)}>下一页 ›</GameButton>
   </nav>;
 }
 

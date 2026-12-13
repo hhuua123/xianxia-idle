@@ -6,7 +6,7 @@ import { inspectAtlasNode, navigateTo } from './lobbyHelpers';
 const g = ('default' in shared ? shared.default : shared) as typeof shared;
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 667 } });
 
-async function seed(page: Page, realm: 'qi' | 'foundation' = 'qi') {
+async function seed(page: Page, realm: 'qi' | 'foundation' | 'jindan' = 'qi') {
   let p = g.createInitialPlayerState();
   p.realm.realmId = realm;
   p.lifespan.base = g.getRealmConfig(realm).baseLifespan;
@@ -88,15 +88,18 @@ async function expectFixed(root: Locator) {
   expect(actual.top).toBe(0);
 }
 
-test('本命法宝候选装备和温养复核无需上滑',async({page})=>{
-  await seed(page,'foundation');
+test('本命法宝逐步炼制无需上滑',async({page})=>{
+  await seed(page,'jindan');
   await navigateTo(page,'内视');
-  await page.getByRole('button',{name:'前往温养 ›'}).tap();
-  await page.getByRole('button',{name:'选择材料 · 温养'}).tap();
-  const list = page.locator('.ns-material-list');
-  await expect(list).toBeInViewport({ratio:1});
-  await expectFixed(list);
-  await page.getByRole('button',{name:'玄铁与复核'}).tap();
-  await expectFixed(page.locator('.ns-main'));
-  await expect(page.getByRole('button',{name:'复核温养'})).toBeInViewport({ratio:1});
+  await page.getByRole('button',{name:'本命法宝',exact:true}).tap();
+  for (const name of ['题名','炼制']){
+    const next=page.getByRole('button',{name:'下一步 · '+name,exact:true});
+    await page.locator('.fb-workshop img').evaluateAll(imgs=>Promise.all(imgs.map(img=>(img as HTMLImageElement).decode())));
+    await page.screenshot({path:'/tmp/fb-v2-short-'+name+'.png',animations:'disabled'});
+    await expect(next).toBeInViewport({ratio:1});
+    await expectFixed(page.locator('.fb-workshop'));
+    await next.tap();
+  }
+  await expect(page.locator('.fb-materials')).toBeInViewport({ratio:1});
+  await expectFixed(page.locator('.fb-workshop'));
 });

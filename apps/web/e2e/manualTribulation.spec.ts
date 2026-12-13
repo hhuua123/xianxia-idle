@@ -9,6 +9,7 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   const stamp=1800000000000;await page.clock.install({time:stamp});await page.clock.pauseAt(new Date(stamp));
   const player=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),stamp),stamp),stamp,true));
   player.realm={realmId:'qi',periodIndex:gate==='realm'?2:0,layer:gate==='layer'?1:10,cultivationMicro:'0'};player.lifespan.base=130; player.qiV2!.rootTested=true;
+  player.mapProgress.lessons=[...g.GUIDE_MODULES];
   const base=g.getTribulationPlan(player)!;
   const amount=BigInt(base.costMicro)*2n;player.realm.cultivationMicro=amount.toString();player.cultivationV3!.ledger.openingMicro=amount.toString();
   // 破境丹按境界区分（练气破境丹），每颗 +10%。大境界关卡带丹并服满（成功率不到 100%，失败仍可预置）；小关不带丹，验证空纳戒提示。
@@ -50,6 +51,7 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   await prep.getByRole('button',{name:'再想想'}).scrollIntoViewIfNeeded();
   await expect(prep.getByRole('button',{name:'再想想'})).toBeInViewport();
   await page.screenshot({path:`${out}/${gate}-${width}-${dark?'dark':'light'}-prepare.png`,animations:'disabled'});
+  for (let i = 0; i < 3; i++) await page.clock.runFor(1000);
   await prep.getByRole('button',{name:'确认渡劫',exact:true}).click();
   if(demons) {
    // 大境界先放心魔试炼战报；看完（或跳过）再引天雷。

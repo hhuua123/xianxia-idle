@@ -8,11 +8,18 @@ export const TITLE_CONFIG = deepFreeze(config);
 export const TITLES = deepFreeze([
   ...config.entries,
   ...TRIAL_CONFIG.arena.projections.map((e) => ({
-    id: e.title,
-    name: e.title,
+    id: e.legacyTitle,
+    name: e.legacyTitle,
     description: '川国论剑首胜见证。',
     passiveEffects: [],
     activeEffects: [],
+  })),
+  ...TRIAL_CONFIG.arena.stages.map(stage => ({
+    id: stage.title,
+    name: stage.title,
+    description: `六派论剑全胜。佩戴后每轮修为 +${stage.perRound}。`,
+    passiveEffects: [],
+    activeEffects: [{ kind: 'cultivationPerRound', amount: stage.perRound }],
   })),
 ]);
 export function equipTitle(state: PlayerState, titleId: string) {

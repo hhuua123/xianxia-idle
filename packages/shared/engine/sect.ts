@@ -1,3 +1,4 @@
+import { validPurchaseQuantity } from './purchase';
 import { SECT_PROGRESSION } from './sectProgressionConfig';
 import { completeProgressionBounty } from './sectProgression';
 import {canViewItemGoods} from './shopVisibility';
@@ -307,6 +308,7 @@ export function buySectShopItem(
   state: PlayerState,
   targetSectId: SectId,
   itemId: string,
+  quantity = 1,
 ): GameActionResult<{
   itemId: string;
   price: number;
@@ -321,14 +323,18 @@ export function buySectShopItem(
   if (offer.memberOnly) return rejectAction(state, 'library_members_only');
   if (offer.realmRequired) return rejectAction(state, 'skill_realm_required');
   if (offer.rankRequired) return rejectAction(state, 'shop_rank_required');
-  if (!offer.affordable) return rejectAction(state, 'insufficient_currency');
-  const added = addItem(state, itemId);
+  if (!validPurchaseQuantity(quantity)) return rejectAction(state, 'invalid_quantity');
+  const total = offer.priceMicro * quantity;
+  const balance = offer.currency === 'contribution' ? state.sect.contribution : state.resources.spiritStone;
+  if (!Number.isSafeInteger(total) || !Number.isSafeInteger(balance) || balance < total)
+    return rejectAction(state, 'insufficient_currency');
+  const added = addItem(state, itemId, quantity);
   if (!added.ok) return added;
-  if (offer.currency === 'contribution') added.nextState.sect.contribution -= offer.priceMicro;
-  else added.nextState.resources.spiritStone -= offer.priceMicro;
+  if (offer.currency === 'contribution') added.nextState.sect.contribution -= total;
+  else added.nextState.resources.spiritStone -= total;
   return succeedAction(added.nextState, {
     itemId,
-    price: offer.price,
+    price: offer.price * quantity,
     currency: offer.currency,
     instanceId: added.detail.instanceIds[0],
   });

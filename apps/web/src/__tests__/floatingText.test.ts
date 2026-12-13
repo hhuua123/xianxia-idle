@@ -3,7 +3,7 @@ import { configureFloatingScope, floatText, useFloatingText } from '../component
 import { useGameStore } from '../stores/gameStore';
 beforeEach(() => {configureFloatingScope(()=>'default');useFloatingText.getState().clear();});
 it('不为同步和普通操作回执飘字，保留实际收获、突破和失败提醒', () => {
-  for (const text of ['同步中','处理中…','已记录','已同步','请求成功','装备已成功。','操作已确认']) floatText(text);
+  for (const text of ['同步中','处理中…','已记录','已同步','请求成功','装备已成功。','操作已确认','分配灵仆已成功！','装备强化请求成功','出售装备操作成功','法宝已保存','购买材料已成功。']) floatText(text);
   expect(useFloatingText.getState().entries).toHaveLength(0);
   for (const text of ['灵石 +25','突破成功','上传成功，设备缓存写入失败']) floatText(text);
   expect(useFloatingText.getState().entries.map(e=>e.text)).toEqual(['灵石 +25','突破成功','上传成功，设备缓存写入失败']);

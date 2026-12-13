@@ -133,6 +133,7 @@ interface ActorState {
   lastRound:number;
 }
 export interface MonsterCombatHost {
+  markEffect?(effect:object):void;
   log(actor:CombatUnit,name:string,text:string,kind:BattleLog['kind'],target:CombatUnit,origin?:BattleLog['origin']):void;
   strike(actor:CombatUnit,target:CombatUnit,coefficient:number,channel:DamageChannel,name:string,hits:number,accuracy:number,crit:number,shieldBonus:number):{landed:boolean;critical:boolean};
   damage(actor:CombatUnit,target:CombatUnit,coefficient:number,channel:DamageChannel,name:string,origin:'primary'|'reflection'|'environment',maxDamage?:number):void;
@@ -198,6 +199,7 @@ export class MonsterBattle {
     if(same&&same.caster.id!==caster.id&&oldStrength>(strength??Math.abs(e.value??e.coefficient??0)))return;
     st.statuses=st.statuses.filter(s=>!matches(s));
     st.statuses.push(next);
+    if (bad(next)) this.host.markEffect?.(next);
     this.host.log(caster,name,`${target.name}获得「${this.statusLabel(next)}」${duration}次行动。`,'buff',target);
     return next;
   }
@@ -236,6 +238,7 @@ export class MonsterBattle {
     if(status){state.statuses=state.statuses.filter(s=>s!==status);this.host.log(caster,name,`${target.name}驱散「${this.statusLabel(status)}」。`,'buff',target);return;}
     if(this.host.cleanse(target,scope??'all',true))this.host.log(caster,name,`${target.name}驱散一项减益。`,'buff',target);
   }
+  oldestDebuff(target:CombatUnit): object | undefined { return this.active(target).find(bad); }
   cleanseByPlayer(target:CombatUnit,remove:boolean):boolean {
     const status=this.active(target).find(bad);if(!status)return false;
     if(remove)this.state(target).statuses=this.state(target).statuses.filter(s=>s!==status);

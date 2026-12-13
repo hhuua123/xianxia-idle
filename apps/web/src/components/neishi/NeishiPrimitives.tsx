@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { PhonePages } from '../phone/PhonePages';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../game/RealmGrade';
@@ -74,7 +75,7 @@ export function NeishiDialog({ title, subtitle, className, style, close, childre
     }}>
     <header className="ns-dialog-head">
       <div><h2 id={id} tabIndex={-1} ref={titleRef}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
-      <button className="ns-close" aria-label="关闭" type="button" onClick={close}>×</button>
+      <GameButton skin="custom" className="ns-close" aria-label="关闭" type="button" onClick={close}>×</GameButton>
     </header>
     <PhonePages label={title}>{children}</PhonePages>
   </dialog>;

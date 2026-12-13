@@ -1,5 +1,5 @@
+import { PurchaseControl } from '../game/PurchaseControl';
 import { useActionNotice } from '../game/ActionNotice';
-import type { BattleSceneRef } from '../../lib/battleScenes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { GameNumber } from '../game/GameNumber';
 import { useState } from 'react';
@@ -8,60 +8,28 @@ import {
   getNextFairYears,
   CYCLE_CONFIG,
   TRIAL_CONFIG,
-  SECTS,
-  SECT_RANKS,
-  getSkillConfig,
   getItemConfig,
   getAlternateGongfa, getGongfaOfferQuote, getGongfaSource,
   isInsightPillPaused,
   getRealmConfig,
-  realmMeets,
-  resourceUnits,
   getDajinPortalRequirements,
-  type BattleResult,
-  type MapReward,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type WorldCommand } from '../../stores/gameStore';
 import {
   ScrollCard,
   SealButton,
   SealBadge,
-  JadeProgressBar,
   ScrollModal,
-  BattleReportModal,
   floatText,
 } from '../game';
-function rewardText(r: MapReward, player?: ReturnType<typeof useGameStore.getState>['player']) {
-  if (!r.spiritStones && !r.items.length) return '攀登进度与每日俸禄提升';
-  return (
-    <>
-      {r.spiritStones > 0 && <GameNumber value={r.spiritStones} suffix=" 灵石" />}
-      {r.items.map((item, index) => {
-        const alternate = player && getAlternateGongfa(player, item.itemId);
-        return (
-        <span key={item.itemId}>
-          {(r.spiritStones > 0 || index > 0) && ' · '}
-          {alternate && !alternate.itemId ? '拜入宗门后可见传承' : <ItemName itemId={alternate?.itemId ?? item.itemId} />} ×{item.quantity}
-        </span>
-        );
-      })}
-    </>
-  );
-}
 function useWorldAction() {
   const act = useGameStore((s) => s.worldAction),
-    [notice, setNotice] = useActionNotice(''),
-    [report, setReport] = useState<BattleResult | null>(null);
+    [notice, setNotice] = useActionNotice('');
   return {
     notice,
-    report,
-    setReport,
     run: async (c: WorldCommand) => {
       const r = await settledLocalAction(act(c));
       setNotice(r.message, !r.ok || (r.detail?.report && !r.detail.won) ? 'cinnabar' : 'gold');
-      if (r.ok) {
-        if (r.detail?.report) setReport(r.detail.report);
-      }
       return r;
     },
   };
@@ -109,7 +77,6 @@ export function CycleHud() {
 export function FairPanel() {
   const p = useGameStore((s) => s.player),
     c = getWorldCycleStatus(p.age),
-    { notice, run } = useWorldAction(),
     active = c.type === 'tianchuan_fair';
   return (
     <ScrollCard variant="gold">
@@ -145,136 +112,17 @@ export function FairPanel() {
                   {alternate?.itemId && !offer && <> · <RealmLabel realmId={alternate.realmGate} />解锁</>}
                 </p>
               </div>
-              <SealButton
-                variant="gold"
-                disabled={
-                  !active ||
-                  (!!alternate && !offer) ||
-                  isInsightPillPaused(p, g.itemId) ||
-                  count >= g.limit ||
-                  resourceUnits(p.resources.spiritStone) < g.price
-                }
-                aria-label={`易宝购入${getItemConfig(itemId)?.name ?? '宗门传承'}`}
-                onClick={() => run({ type: 'fair', itemId, inheritance: offer })}
-              >
-                {active && count >= g.limit ? '本期售罄' : '购入'}
-              </SealButton>
+              <PurchaseControl source={{type:'fair', inheritance:offer}} itemId={itemId}
+                price={g.price} remaining={g.limit-count} bundle={g.quantity}
+                disabled={!active || (!!alternate && !offer) || isInsightPillPaused(p,itemId)}
+                label={`易宝购入${getItemConfig(itemId)?.name ?? '宗门传承'}`}
+                text={active && count >= g.limit ? '本期售罄' : '购入'} />
             </li>
           );
         })}
       </ul>
 
     </ScrollCard>
-  );
-}
-export function TrialPanel({ kind }: { kind: 'forbidden' | 'tower' | 'arena' }) {
-  const p = useGameStore((s) => s.player),
-    { notice, run, report, setReport } = useWorldAction(),
-    config = TRIAL_CONFIG[kind],
-    name = kind === 'forbidden' ? '宗门禁地' : kind === 'tower' ? '问鼎碑' : '论剑台';
-  const [scene, setScene] = useState<BattleSceneRef>();
-  const locked =
-    !realmMeets(p, config.requiredRealm) ||
-    (kind === 'forbidden' &&
-      (!p.sect.currentSectId || (p.sect.rank ?? -1) < TRIAL_CONFIG.forbidden.minRank));
-  const progress =
-    kind === 'forbidden' ? p.trials.sectForbiddenFloor : p.trials.wendingMaxFloor;
-  return (
-    <>
-      <ScrollCard variant="gold">
-        <div className="event-heading">
-          <h2>{name}</h2>
-          <SealBadge variant={locked ? 'ink' : 'jade'}>
-            需<RealmLabel realmId={config.requiredRealm} />
-            {kind === 'forbidden'
-              ? ` · ${SECT_RANKS[TRIAL_CONFIG.forbidden.minRank].name}`
-              : ''}
-          </SealBadge>
-        </div>
-        <p className="sect-intro">
-          {kind === 'arena'
-            ? '六派历史投影，依各派招式与先后编排交锋；首胜领取声望与称号。'
-            : '逐层挑战，不可跳关；首次通关奖励随进度永久保存，叛门不会重置。'}
-          本场不消耗精力，失利可调整配招再战。
-        </p>
-        {kind !== 'arena' && (
-          <JadeProgressBar
-            label="最高通关"
-            ratio={progress / TRIAL_CONFIG[kind].floors.length}
-            valueText={`${progress}/${TRIAL_CONFIG[kind].floors.length}`}
-          />
-        )}
-        <ul className="event-trial-list">
-          {kind === 'arena'
-            ? TRIAL_CONFIG.arena.projections.map((e) => {
-                const sect = SECTS.find((s) => s.id === e.sectId)!,
-                  cleared = p.trials.swordArenaClearedSects.includes(e.sectId);
-                return (
-                  <li key={e.sectId}>
-                    <div className="event-heading">
-                      <img src={`/assets/sects/sect_${e.sectId}.png`} alt="" />
-                      <h3>{e.enemy.name}</h3>
-                    </div>
-                    <p className="sect-meta">
-                      {e.enemy.activeSkillIds.map((id) => getSkillConfig(id)?.name).join(' → ')}
-                    </p>
-                    <p className="sect-intro">
-                      首胜：{rewardText(e.reward)} · 声望 +{e.reputation} · 称号「{e.title}」
-                    </p>
-                    {cleared && <SealBadge variant="gold">{e.title}</SealBadge>}
-                    <SealButton
-                      variant="jade"
-                      disabled={locked || cleared}
-                      aria-label={`论剑${sect.name}`}
-                      onClick={() => { setScene({ id: `swordArena.${e.sectId}`, kind: 'trial' }); run({ type: 'arena', sectId: e.sectId }); }}
-                    >
-                      {cleared ? '首胜已铭' : '挑战投影'}
-                    </SealButton>
-                  </li>
-                );
-              })
-            : TRIAL_CONFIG[kind].floors.map((f) => (
-                <li key={f.floor} className={f.floor === progress + 1 ? 'trial-next' : ''}>
-                  <div className="event-heading">
-                    <h3>
-                      第 {f.floor} 层 · {f.enemy.name}
-                    </h3>
-                    <SealBadge variant={f.floor <= progress ? 'jade' : 'ink'}>
-                      {f.floor <= progress
-                        ? '已通关'
-                        : f.floor === progress + 1
-                          ? '待挑战'
-                          : '未抵达'}
-                    </SealBadge>
-                  </div>
-                  <p className="sect-intro">首通：{rewardText(f.reward, p)}</p>
-                  <SealButton
-                    variant="jade"
-                    disabled={locked || f.floor !== progress + 1}
-                    aria-label={`挑战${name}第${f.floor}层`}
-                    onClick={() => {
-                      const alternate = f.reward.items.find((item) => getGongfaSource(item.itemId));
-                      setScene(kind === 'forbidden' ? { id: `forbidden.${f.floor}`, kind: 'trial' }
-                        : { id: 'tower', kind: 'trial', subtitle: `第 ${f.floor} 层` });
-                      run(kind === 'forbidden' ? { type: kind, floor: f.floor,
-                        inheritance: alternate && getGongfaOfferQuote(p, alternate.itemId) } : { type: kind, floor: f.floor });
-                    }}
-                  >
-                    挑战守关
-                  </SealButton>
-                </li>
-              ))}
-        </ul>
-
-      </ScrollCard>
-      <BattleReportModal
-        report={report}
-        title={`${name}战报`}
-        scene={scene}
-        settlementNote="结果已入档，回放不会重复发奖。平局视为未通关。"
-        onClose={() => setReport(null)}
-      />
-    </>
   );
 }
 export function PortalPanel() {

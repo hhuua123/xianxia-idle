@@ -1,3 +1,5 @@
+import { GameSearch } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { useMemo, useState } from 'react';
 import {
   getSectRoster,
@@ -58,7 +60,7 @@ export function SectRosterBook({ sectId, sectName }: { sectId: SectId; sectName:
       <div className="sect-mingce-tools">
         <div className="sect-mingce-tabs" role="group" aria-label="按境界筛选">
           {tabs.map((tab) => (
-            <button
+            <GameButton skin="tab" fit
               key={tab.id}
               type="button"
               aria-pressed={filter === tab.id}
@@ -66,11 +68,10 @@ export function SectRosterBook({ sectId, sectName }: { sectId: SectId; sectName:
             >
               {tab.label}
               <small>{tab.count}</small>
-            </button>
+            </GameButton>
           ))}
         </div>
-        <input
-          type="search"
+        <GameSearch
           className="sect-mingce-search"
           placeholder="查找姓名"
           aria-label="查找同门姓名"
@@ -84,22 +85,22 @@ export function SectRosterBook({ sectId, sectName }: { sectId: SectId; sectName:
         <ul className="sect-mingce-list">
           {shown.map((npc) => (
             <li key={npc.id}>
-              <button type="button" onClick={() => setSelected(npc)} aria-label={`${npc.name}，${formatRealmNode(npc.realm)}`}>
+              <GameButton skin="custom" type="button" onClick={() => setSelected(npc)} aria-label={`${npc.name}，${formatRealmNode(npc.realm)}`}>
                 <img src={npc.avatar} alt="" loading="lazy" />
                 <span>
                   <strong>{npc.name}</strong>
                   <small data-realm={npc.realm.realmId}>{formatRealmNode(npc.realm)}</small>
                   <em>{npc.style.name}</em>
                 </span>
-              </button>
+              </GameButton>
             </li>
           ))}
         </ul>
       )}
       {list.length > shown.length && (
-        <button type="button" className="sect-mingce-more" onClick={() => setLimit((n) => n + PAGE)}>
+        <GameButton skin="secondary" fit type="button" className="sect-mingce-more" onClick={() => setLimit((n) => n + PAGE)}>
           续翻名录（余 {list.length - shown.length} 人）
-        </button>
+        </GameButton>
       )}
       <ScrollModal
         open={selected !== null}

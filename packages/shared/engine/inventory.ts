@@ -95,6 +95,18 @@ export function validEquipmentSlots(
   }
   return true;
 }
+/** 可放入的件数，锁定的堆叠不能补入。 */
+export function inventoryRoom(state: PlayerState, itemId: string): number {
+  const cfg = getItemConfig(itemId);
+  if (!cfg) return 0;
+  const { maxEntries, maxStack } = ITEM_CONFIG.limits;
+  const slots = maxEntries - state.inventory.length;
+  if (!cfg.stackable) return slots;
+  return state.inventory.reduce((room, entry) =>
+    entry.itemId === itemId && !entry.locked ? room + maxStack - entry.quantity : room,
+    slots * maxStack);
+}
+
 export function addItem(
   state: PlayerState,
   itemId: string,

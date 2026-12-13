@@ -9,30 +9,48 @@ function player(tokens=18,today=0,highest=5){
  p=g.addItem(p,'tower_token',tokens).nextState;p.trials.wendingMaxFloor=highest;p.trials.wendingDailyFloor=today;p.trials.wendingDayKey=p.stamina.lastResetDayKey;
  return p;
 }
-async function open(page:Page,p:PlayerState,dark=false){
- await enterWithPlayer(page, p);if(dark)await toggleTheme(page);await navigateTo(page,'大地图');await inspectAtlasNode(page,'问鼎碑');await page.getByRole('button',{name:'进入问鼎碑',exact:true}).click();
+async function showSweep(page:Page) {
+ const sweep=page.locator('.wending-sweep');
+ const next=page.locator('.phone-panel').getByRole('button',{name:/下一页/});
+ await expect(async()=>{
+   if(await next.isVisible() && !(await sweep.isVisible()))await next.click();
+   await expect(sweep).toBeVisible({timeout:400});
+ }).toPass({timeout:5000});
+}
+async function openDesk(page:Page) {
+ if ((page.viewportSize()?.width ?? 1280) > 760) return;
+ await page.getByRole('button',{name:/挑战与扫荡/}).click();
+ await expect(page.locator('.phone-panel .wending-desk')).toBeVisible();
+}
+async function open(page:Page,p:PlayerState,dark=false,inspectGuardian=false){
+ p.mapProgress.lessons = [...g.GUIDE_MODULES];
+  await enterWithPlayer(page, p);if(dark)await toggleTheme(page);await navigateTo(page,'大地图');await inspectAtlasNode(page,'问鼎碑');await page.getByRole('button',{name:'进入问鼎碑',exact:true}).click();
  await expect(page.locator('.wending-tower')).toBeVisible();
+ await openDesk(page);
+ if(!inspectGuardian)await showSweep(page);
 }
 async function saved(page:Page):Promise<PlayerState>{return storePlayer(page);}
 for(const [width,height] of [[375,667],[1280,720],[1536,1024]])for(const dark of [false,true])test(`问鼎统一字号和弹窗扫荡 ${width}x${height} ${dark}`,async({page})=>{
- await page.setViewportSize({width,height});await open(page,player(),dark);const screen=page.locator('.wending-tower');
- expect(await screen.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(24);
- expect(await screen.locator('.wending-guardian h3').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(20);
- expect(await screen.getByRole('button',{name:'挑战守关',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(16);
+ await page.setViewportSize({width,height});await open(page,player(),dark,true);const screen=page.locator('.wending-tower');
+ const desk=page.locator('.wending-desk');
+ expect(await screen.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(width===375?20:24);
+ expect(await desk.locator('.wending-guardian h3').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(20);
+ expect(await desk.getByRole('button',{name:'挑战守关',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBe(16);
  expect(await screen.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await expect(page.locator('.action-notice-stack .is-action-notice')).toHaveCount(0);
  await page.screenshot({path:`../../docs/gameplay-v4/evidence/wending-refined-${width}x${height}-${dark}.png`,fullPage:true});
- const sweep=screen.getByRole('button',{name:'扫荡已通关层',exact:true});await sweep.click();const dialog=page.getByRole('dialog',{name:'确认问鼎扫荡',exact:true});
+ await showSweep(page);
+ const sweep=desk.getByRole('button',{name:'扫荡已通关层',exact:true});await sweep.click();const dialog=page.getByRole('dialog',{name:'确认问鼎扫荡',exact:true});
  await expect(dialog.getByLabel('扫荡目标层数')).toHaveText('第 5 层');await expect(dialog.getByRole('button',{name:'增加扫荡层数',exact:true})).toBeDisabled();
  const box=await dialog.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.y).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width);expect(box!.y+box!.height).toBeLessThanOrEqual(height);
  await page.screenshot({path:`../../docs/gameplay-v4/evidence/wending-dialog-${width}x${height}-${dark}.png`});
  await dialog.getByRole('button',{name:'减少扫荡层数',exact:true}).click();await expect(dialog).toContainText('消耗 4 枚秘境令');await dialog.getByRole('button',{name:'增加扫荡层数',exact:true}).click();await expect(dialog.getByLabel('扫荡目标层数')).toHaveText('第 5 层');
  await dialog.getByRole('button',{name:'减少扫荡层数',exact:true}).click();await page.keyboard.press('Escape');expect(g.countUnlockedItem(await saved(page),'tower_token')).toBe(18);
  await sweep.click();await expect(dialog.getByLabel('扫荡目标层数')).toHaveText('第 5 层');await dialog.getByRole('button',{name:'减少扫荡层数',exact:true}).click();const before=await saved(page);
- await dialog.getByRole('button',{name:'确认扫荡',exact:true}).click();await expect(dialog).toBeHidden();await expect(screen.getByRole('button',{name:'今日已扫荡',exact:true})).toBeDisabled();
+ await dialog.getByRole('button',{name:'确认扫荡',exact:true}).click();await expect(dialog).toBeHidden();await expect(desk.getByRole('button',{name:'今日已扫荡',exact:true})).toBeDisabled();
  const after=await saved(page);expect(g.countUnlockedItem(after,'tower_token')).toBe(14);expect(g.getWendingDailyFloor(after)).toBe(4);expect(after.trials.wendingMaxFloor).toBe(5);expect(after.stamina).toEqual(before.stamina);
  const reward=g.TRIAL_CONFIG.tower.floors.slice(0,4).reduce((sum,f)=>sum+f.dailyReward!.spiritStones,0);expect(after.resources.spiritStone-before.resources.spiritStone).toBe(g.unitsToMicros(reward));
- await page.reload();await navigateTo(page,'大地图');await inspectAtlasNode(page,'问鼎碑');await page.getByRole('button',{name:'进入问鼎碑',exact:true}).click();await expect(screen.getByRole('button',{name:'今日已扫荡',exact:true})).toBeDisabled();
+ await page.reload();await navigateTo(page,'大地图');await inspectAtlasNode(page,'问鼎碑');await page.getByRole('button',{name:'进入问鼎碑',exact:true}).click();await openDesk(page);await showSweep(page);await expect(desk.getByRole('button',{name:'今日已扫荡',exact:true})).toBeDisabled();
 });
 test('问鼎令牌不足默认最高层，可降到一层并按选择扣令',async({page})=>{
  await page.setViewportSize({width:375,height:667});await open(page,player(2));await page.getByRole('button',{name:'扫荡已通关层',exact:true}).click();

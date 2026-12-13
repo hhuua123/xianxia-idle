@@ -1,3 +1,4 @@
+import { GameButton } from './game/GameButton';
 import { PhonePages } from './phone/PhonePages';
 import {LobbyGuide} from './LobbyGuide';
 import {availableLessons} from '@xianxia/shared';
@@ -161,7 +162,7 @@ function LobbyLog() {
         <span className={`lv2-log-entry${latest ? ` is-${latest.tone}` : ''}`} aria-live="polite">
           {latest?.text ?? '山中清寂，静待见闻。'}
         </span>
-        <button
+        <GameButton skin="custom"
           type="button"
           className="lv2-log-toggle"
           aria-expanded={open}
@@ -170,7 +171,7 @@ function LobbyLog() {
         >
           {open ? '收起' : '修行录'}
           <span aria-hidden="true">{open ? '⌄' : '⌃'}</span>
-        </button>
+        </GameButton>
       </footer>
       <section
         id="lv2-log-drawer"
@@ -256,7 +257,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         <aside className="lv2-ledger" aria-label="修士命笺">
           <div className="lv2-eyebrow">
             <span className="lobby-title">{title ?? '初入仙途'}</span>
-            <button type="button" className="lv2-title-seal" onClick={() => setTitlesOpen(true)}>称号</button>
+            <GameButton skin="custom" type="button" className="lv2-title-seal" onClick={() => setTitlesOpen(true)}>称号</GameButton>
           </div>
           <div className="lv2-identity">
             <h2 className="lobby-character-name" tabIndex={-1} ref={characterTitleRef}>{playerName}</h2>
@@ -323,7 +324,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
           {landmarks.map((prop) => {
             const state = propState(player, prop);
             return (
-              <button
+              <GameButton skin="custom"
                 key={prop.id}
                 type="button"
                 className={`lv2-landmark is-${prop.id}${state.locked ? ' is-locked' : ''}`}
@@ -335,19 +336,19 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
                 {state.locked && <img className="lv2-landmark-veil" src="/assets/lobby/veil_mist.webp" alt="" />}
                 <span className="lv2-landmark-label">{prop.name}</span>
                 <span className="lv2-landmark-desc">{state.locked ? state.hint : prop.desc}</span>
-              </button>
+              </GameButton>
             );
           })}
         </nav>
 
         <nav className="lv2-quick" aria-label="随身玉简">
           {LOBBY_ENTRIES.filter((e) => !e.primary && !e.comingSoon && unlocked.has(e.id)).map((e) => (
-            <button type="button" className="lv2-quick-item" key={e.id} onClick={() => navigate(e.id)}>
+            <GameButton skin="custom" type="button" className="lv2-quick-item" key={e.id} onClick={() => navigate(e.id)}>
               <span className="lv2-slip">
                 <img src={lobbyAsset(e.icon)} alt="" />
               </span>
               <span className="lv2-quick-label">{e.name}</span>
-            </button>
+            </GameButton>
           ))}
         </nav>
 
@@ -355,7 +356,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
       </div>
 
       <ScrollModal open={titlesOpen} title="仙途称号" onClose={() => setTitlesOpen(false)}>
-        <p className="sect-intro">称号记载仙途见证，主动与被动效果待后续开启。</p>
+        <p className="sect-intro">一次可佩戴一个称号。论剑称号仅在佩戴期间增加每轮修为。</p>
 
         <ul className="space-y-3">
           {TITLES.filter((t) => player.unlockedTitleIds.includes(t.id)).map((t) => (

@@ -1,3 +1,5 @@
+import { artifactCultivationBp, artifactQiBp } from './artifactLife';
+import trials from '../config/trials.json';
 import balance from '../config/balanceV021.json';
 import { keyedUniform, isValidRngKeyPart } from './prng';
 import { QI_V2, qiV2Array, qiV2PoolUnlock, qiV2PoolCapacity } from './qiV2Config';
@@ -19,10 +21,14 @@ import type { PlayerState } from '../types/player';
 export type CultivationRandomSeed = { keyLow: number; keyHigh: number };
 // Public local-only simulation key. Online settlement explicitly supplies a server-private key.
 const LOCAL_CULTIVATION_SEED: CultivationRandomSeed = {keyLow: 0x3a97bc12, keyHigh: 0x65d18ef0};
-export function cultivationVarianceBounds(baseMicro: string, enabled = true) {
+export function equippedTitlePoints(state: PlayerState) {
+  return trials.arena.stages.find(s => s.title === state.equippedTitleId)?.perRound ?? 0;
+}
+export function cultivationVarianceBounds(baseMicro: string, enabled = true, fixed = 0n) {
+  const variable = BigInt(baseMicro) - fixed;
   const { minBasisPoints, maxBasisPoints } = QI_V2.cultivationVariance;
-  return { minMicro: (BigInt(baseMicro) * BigInt(enabled ? minBasisPoints : 10000) / 10000n).toString(),
-    maxMicro: (BigInt(baseMicro) * BigInt(enabled ? maxBasisPoints : 10000) / 10000n).toString() };
+  return { minMicro: (fixed + variable * BigInt(enabled ? minBasisPoints : 10000) / 10000n).toString(),
+    maxMicro: (fixed + variable * BigInt(enabled ? maxBasisPoints : 10000) / 10000n).toString() };
 }
 function roundFactor(state: PlayerState, seed: CultivationRandomSeed) {
   if (!state.qiV2) return 10000n;
@@ -43,10 +49,18 @@ export const cultivationAgeMs = (years: number) => {
   return ms;
 };
 
-export function getV3RateMicro(state: PlayerState, basePoints: string): bigint {
+export function getBaseV3RateMicro(state: PlayerState, basePoints: string): bigint {
   const injury = state.injury.active && cultivationAgeMs(state.age) < cultivationAgeMs(state.injury.healAtAge);
   const decaying = cultivationAgeMs(state.age) >= cultivationAgeMs(state.lifespan.base + state.lifespan.bonusYears);
-  return rateWithPenalty(state, basePoints, penaltyEighths(injury, decaying));
+  return rateWithPenalty(state, basePoints, penaltyEighths(injury, decaying)) + BigInt(equippedTitlePoints(state)) * MICRO;
+}
+
+export function getV3RateMicro(state: PlayerState, basePoints: string) {
+  return getBaseV3RateMicro(state,basePoints) * BigInt(10000 + artifactCultivationBp(state)) / 10000n;
+}
+
+export function getNaturalQiPerRound(state: PlayerState, level = state.spiritArrayLevel) {
+  return qiV2Array(level).perRound * (10000 + artifactQiBp(state)) / 10000;
 }
 
 /** The UI reads the same exact rates as settlement; no duplicate gain formulas in React. */
@@ -56,10 +70,14 @@ export function getCultivationRateSources(state: PlayerState) {
   const boosted = rateWithPenalty(state, base, 8n);
   const injured = state.injury.active && cultivationAgeMs(state.age) < cultivationAgeMs(state.injury.healAtAge);
   const afterInjury = rateWithPenalty(state, base, penaltyEighths(injured, false));
-  const effective = getV3RateMicro(state, base);
+  const title = BigInt(equippedTitlePoints(state)) * MICRO;
+  const effective = getBaseV3RateMicro(state, base) - title;
+  const bonus = getV3RateMicro(state,base) - effective - title;
   return [
     { id: 'base', name: '基础修炼', micro: raw.toString() },
     { id: 'array', name: '聚灵阵加成', micro: (boosted - raw).toString() },
+    ...(bonus ? [{id:'artifact',name:'道心通明', micro: String(bonus)}] : []),
+    ...(title ? [{ id: 'title', name: state.equippedTitleId, micro: title.toString() }] : []),
     ...(injured ? [{ id: 'injury', name: '重伤减益', micro: (afterInjury - boosted).toString() }] : []),
     ...(effective !== afterInjury ? [{ id: 'decay', name: '寿元衰朽', micro: (effective - afterInjury).toString() }] : []),
   ];
@@ -88,7 +106,7 @@ export function getLegacyCultivationWeight(state: PlayerState, injured: boolean,
     (injured ? INJURY.cultivationEfficiencyRate : 1) *
     (decaying ? DECAY.cultivationEfficiencyRate : 1);
   return getLegacyRealmConfig(state.realm.realmId).cultivationPerRound *
-    Math.round(multiplier * CULTIVATION_WORK_SCALE);
+    Math.round(multiplier * CULTIVATION_WORK_SCALE) + equippedTitlePoints(state) * CULTIVATION_WORK_SCALE;
 }
 
 /** Retains the old rounding grid, except that incomplete old work is preserved at its exact value. */
@@ -224,11 +242,11 @@ export function advanceCultivationLayersV3(state: PlayerState): number {
   }
 }
 
-function awardWork(state: PlayerState, work: bigint, factor = 10000n): void {
+function awardWork(state: PlayerState, work: bigint, factor: bigint, fixedWork: bigint): void {
   const v3 = state.cultivationV3!;
   const denominator = BigInt(v3.remainder.denominator);
   const { integer, remainder } = splitCultivationFraction(
-    work * denominator * factor + BigInt(v3.remainder.numerator) * CULTIVATION_WORK_DENOMINATOR * 10000n,
+    (work * factor + fixedWork * 10000n) * denominator + BigInt(v3.remainder.numerator) * CULTIVATION_WORK_DENOMINATOR * 10000n,
     CULTIVATION_WORK_DENOMINATOR * denominator * 10000n,
   );
   v3.remainder = remainder;
@@ -242,9 +260,14 @@ export function integrateCultivationRate(rateMicro: bigint, durationMs: number):
   return rateMicro * (CULTIVATION_WORK_DENOMINATOR / BigInt(CULTIVATION_ROUND_MS)) * BigInt(durationMs);
 }
 
+const qiWorkUnit = 10000 * CULTIVATION_ROUND_MS;
 function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
   const row = qiV2Array(state.spiritArrayLevel);
-  const produced = row.perRound * rounds;
+  const q = state.qiV2!, work = q.artifactWork ?? 0;
+  const produced = row.perRound * rounds + Math.floor(work / qiWorkUnit);
+  // Carry fractions across rounds, but never bank production lost at capacity.
+  const priorLoss = income.lost;
+  delete q.artifactWork;
   if (!Number.isSafeInteger(income.produced + produced)) throw new Error('Qi income exceeds range');
   const base = Math.min(produced, Math.max(0,row.capacity-state.spiritQi));
   const overflow = produced-base;
@@ -262,10 +285,24 @@ function postQiV2(state: PlayerState, rounds: number, income: QiIncome) {
   }
   income.base += base;
   income.produced += produced;
+  if (work % qiWorkUnit && income.lost === priorLoss &&
+    (state.spiritQi < row.capacity || (row.level >= qiV2PoolUnlock(state) &&
+      (qiV2PoolCapacity(state) === null || BigInt(q.pool) < BigInt(qiV2PoolCapacity(state)!)))))
+    q.artifactWork = work % qiWorkUnit;
 }
 
-function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome, seed: CultivationRandomSeed, oldPace: boolean): number {
+function completeSegment(state: PlayerState, remainingMs: number, penalty: bigint, decaying: boolean, income: QiIncome, seed: CultivationRandomSeed, oldPace: boolean, eligible: boolean): number {
   const v3 = state.cultivationV3!;
+  // Title income is fixed, outside the array multiplier and the random roll.
+  // Carry time already worn across syncs, even if the player switches mid-round.
+  const title = equippedTitlePoints(state);
+  const bonus = eligible ? artifactCultivationBp(state) : 0;
+  const scale = (work: bigint) => bonus ? work * BigInt(10000 + bonus) / 10000n : work;
+  const fixedRound = scale(integrateCultivationRate(BigInt(title) * MICRO, CULTIVATION_ROUND_MS));
+  const qiRate = eligible && state.qiV2 ? qiV2Array(state.spiritArrayLevel).perRound * artifactQiBp(state) : 0;
+  const addQiBonus = (ms: number) => {
+    if (qiRate && state.qiV2) state.qiV2.artifactWork = (state.qiV2.artifactWork ?? 0) + qiRate * ms;
+  };
   let layers = 0;
   while (remainingMs > 0) {
     const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
@@ -273,35 +310,43 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
     const qi = state.qiEconomy;
     if (v3.phaseMs !== 0 || remainingMs < CULTIVATION_ROUND_MS) {
       const slice = Math.min(remainingMs, CULTIVATION_ROUND_MS - v3.phaseMs);
-      const work = BigInt(v3.work) + integrateCultivationRate(rateMicro, slice);
+      const worn = (v3.titlePointMs ?? 0) + title * slice;
+      const titleWork = (v3.artifactTitleBpMs ?? 0) + title * slice * bonus;
+      const work = BigInt(v3.work) + scale(integrateCultivationRate(rateMicro, slice));
+      addQiBonus(slice);
       const qiWork = qi ? BigInt(qi.roundWork) + qiWorkFor(state, slice, decaying) : 0n;
       v3.phaseMs += slice;
       remainingMs -= slice;
       if (v3.phaseMs < CULTIVATION_ROUND_MS) {
         v3.work = work.toString();
+        if (worn) v3.titlePointMs = worn;
+        if (titleWork) v3.artifactTitleBpMs = titleWork;
         if (qi) qi.roundWork = Number(qiWork);
         continue;
       }
-      awardWork(state, work, roundFactor(state, seed));
+      awardWork(state, work, roundFactor(state, seed), integrateCultivationRate(BigInt(worn * 10000 + titleWork) * MICRO, 1) / 10000n);
+      delete v3.artifactTitleBpMs;
+      delete v3.titlePointMs;
       if (qi) postQiWork(state, qiWork, income);
       if (state.qiV2) postQiV2(state,1,income);
       v3.phaseMs = 0;
       v3.work = '0';
     } else {
       let rounds = state.qiV2 ? 1n : BigInt(Math.floor(remainingMs / CULTIVATION_ROUND_MS));
-      const roundWork = integrateCultivationRate(rateMicro, CULTIVATION_ROUND_MS);
+      const roundWork = scale(integrateCultivationRate(rateMicro, CULTIVATION_ROUND_MS));
       if (!state.tribulation && !step.manual && step.nextCostPoints !== null) {
         const target = cultivationCostMicro(step.nextCostPoints) - parseCultivationAmount(state.realm.cultivationMicro);
         const carryDenominator = BigInt(v3.remainder.denominator);
         const missingWork = (target * carryDenominator - BigInt(v3.remainder.numerator)) *
           CULTIVATION_WORK_DENOMINATOR;
-        const oneRound = roundWork * carryDenominator;
+        const oneRound = (roundWork + fixedRound) * carryDenominator;
         const untilPromotion = missingWork <= 0n ? 1n : (missingWork + oneRound - 1n) / oneRound;
         if (untilPromotion < rounds) rounds = untilPromotion;
       }
-      awardWork(state, roundWork * rounds, roundFactor(state, seed));
+      awardWork(state, roundWork * rounds, roundFactor(state, seed), fixedRound * rounds);
       const elapsed = Number(rounds) * CULTIVATION_ROUND_MS;
       if (qi) postQiWork(state, qiWorkFor(state, elapsed, decaying), income);
+      addQiBonus(elapsed);
       if (state.qiV2) postQiV2(state,Number(rounds),income);
       remainingMs -= elapsed;
     }
@@ -317,7 +362,7 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
   return layers;
 }
 
-export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed = LOCAL_CULTIVATION_SEED, previousPaceMs = 0) {
+export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed = LOCAL_CULTIVATION_SEED, previousPaceMs = 0, eligibleMs = elapsedMs) {
   if (!isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh)) throw new Error("Invalid cultivation seed");
   if (state.numericVersion !== 3 || !state.cultivationV3 ||
       !Number.isSafeInteger(elapsedMs) || elapsedMs < 0)
@@ -332,13 +377,14 @@ export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed
   if (!Number.isSafeInteger(previousPaceMs) || previousPaceMs < 0 || previousPaceMs > elapsedMs)
     throw Error('Invalid cultivation pace boundary');
   const change = start + previousPaceMs;
-  const cuts = [start, end, cap, heal, change].filter((ms) => ms >= start && ms <= end).sort((a, b) => a - b);
+  const bonusEnd = start + Math.min(eligibleMs, TIME.maxOfflineSeconds * 1000);
+  const cuts = [start, end, cap, heal, change, bonusEnd].filter((ms) => ms >= start && ms <= end).sort((a, b) => a - b);
   let layersAdvanced = 0;
   const qiIncome = emptyQiIncome();
   for (let j = 1; j < cuts.length; j++) {
     const from = cuts[j - 1];
     layersAdvanced += completeSegment(next, cuts[j] - from,
-      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome, seed, from < change);
+      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome, seed, from < change, from < bonusEnd);
   }
   next.age = end / AGE_MS_PER_YEAR;
   const healedInjury = state.injury.active && end >= heal;

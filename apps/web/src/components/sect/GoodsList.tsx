@@ -1,5 +1,5 @@
+import { PurchaseControl } from '../game/PurchaseControl';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
-import { useState } from 'react';
 import {
   getItemConfig,
   canViewItemGoods,
@@ -9,27 +9,18 @@ import {
   type SectId,
   type SectShopEntry,
 } from '@xianxia/shared';
-import { settledLocalAction, useGameStore, type ActionFeedback } from '../../stores/gameStore';
+import { useGameStore } from '../../stores/gameStore';
 import { SECT_RULE_LABELS as labels } from '../../lib/sectPresentation';
-import { GameNumber, ScrollModal, SealBadge, SealButton } from '../game';
+import { GameNumber, SealBadge } from '../game';
 
 export function GoodsList({
   sectId,
   goods,
-  onResult,
-  confirmPurchase = false,
 }: {
   sectId: SectId;
   goods: readonly SectShopEntry[];
-  onResult: (r: ActionFeedback) => void;
-  confirmPurchase?: boolean;
 }) {
-  const player = useGameStore((s) => s.player),
-    act = useGameStore((s) => s.sectAction);
-  const [selected, setSelected] = useState<string | null>(null);
-  const offer = selected && canViewItemGoods(player,selected) && getSectShopOffer(player, sectId, selected);
-  const item = selected && canViewItemGoods(player,selected) && getItemConfig(selected);
-  const buy = async (itemId: string) => onResult(await settledLocalAction(act({ type: 'buy', sectId, itemId })));
+  const player = useGameStore((s) => s.player);
   return (
     <>
       <ul className="sect-goods-list">
@@ -57,43 +48,12 @@ export function GoodsList({
                   <SealBadge variant="ink"><RealmLabel realmId={getGongfaByBook(g.itemId)!.forms[0].realmGate} />解锁</SealBadge>
                 ) : null}
               </div>
-              <SealButton
-                variant="jade"
-                disabled={!offer.affordable}
-                onClick={() => (confirmPurchase ? setSelected(g.itemId) : buy(g.itemId))}
-                aria-label={`购买${item.name}`}
-              >
-                购入
-              </SealButton>
+              <PurchaseControl source={{type:'sect',sectId}} itemId={item.id} price={offer.price}
+                contribution={offer.currency==='contribution'} disabled={!offer.affordable} />
             </li>
           );
         })}
       </ul>
-      {confirmPurchase && (
-        <ScrollModal open={!!item} title="确认兑换" onClose={() => setSelected(null)}>
-          {item && offer && selected && (
-            <>
-              <p className="sect-intro">
-                兑换 <ItemName itemId={item.id} /> <ItemGrade itemId={item.id} /> 一份，消耗{' '}
-                <GameNumber
-                  value={offer.price}
-                  suffix={offer.currency === 'contribution' ? ' 贡献' : ' 灵石'}
-                />
-                。
-              </p>
-              <SealButton
-                disabled={!offer.affordable}
-                onClick={() => {
-                  buy(selected);
-                  setSelected(null);
-                }}
-              >
-                确认购入
-              </SealButton>
-            </>
-          )}
-        </ScrollModal>
-      )}
     </>
   );
 }

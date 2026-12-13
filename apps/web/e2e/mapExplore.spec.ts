@@ -497,7 +497,8 @@ for (const width of [375, 1280])
     await page.setViewportSize({ width, height: 900 });
     const p = ready();
     p.mapProgress.currentMapNodeId = 'qingshilin';
-    p.mapProgress.realms.qingshilin.exploration = 13;
+    // 段末前最后一个路口必出未完成的本段奇遇链。
+    p.mapProgress.realms.qingshilin.exploration = 18;
     p.mapProgress.realms.qingshilin.claimedMilestones = [10];
     p.mapProgress.realms.qingshilin.chain = { step: 1 };
     p.mapProgress.realms.qingshilin.condition = { healthBp: 1800, spiritBp: 9000 };
@@ -523,6 +524,10 @@ for (const width of [375, 1280])
     }
     await page.evaluate(() => document.documentElement.classList.toggle('dark', false));
     await dialog.getByRole('button', { name: node.choices.find((c) => !c.advance)!.label, exact: true }).click();
+    const end = page.getByRole('dialog', { name: '了结奇遇链' });
+    await expect(end).toContainText('无法再续此链');
+    await expect(end.getByRole('button', { name: '确认了结' })).toBeDisabled();
+    await end.getByRole('button', { name: '确认了结' }).click();
     await expect(dialog).toBeHidden();
     expect((await saved(page)).mapProgress.realms.qingshilin.chain).toEqual({ step: 1, closed: true });
   });

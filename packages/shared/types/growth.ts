@@ -1,9 +1,3 @@
-export interface NatalArtifactState {
-  unlocked: boolean;
-  name: string;
-  level: number;
-  experience: number;
-}
 export interface CompanionState {
   id: string;
   level: number;

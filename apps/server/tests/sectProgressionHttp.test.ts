@@ -80,3 +80,24 @@ it('V4自动历练真实扣精力不扣令，重试不双结；随机打造和�
   const body=await r.json();expect(r.status,JSON.stringify(body)).toBe(422);expect(db.flags.at(-1)?.reason).toBe('random_action_must_be_last');expect(await db.getSave(userId)).toEqual(committed);
  }
 });
+
+it('大比发奖后同一报名请求重试只返回原回执，不重发灵石和道具', async () => {
+  const before = await db.getSave(userId);
+  const action: g.ClientAction = {kind:'sect', command:{type:'tournament', scope:'sect', track:'foundation'}};
+  const id = '9'.repeat(32);
+  const result = await send(before.version, action, id);
+  expect(result.status).toBe(200);
+  const committed = await db.getSave(userId);
+  const prize = committed.state.sect.tournaments!.sect!.prize!;
+  expect(committed.state.resources.spiritStone - before.state.resources.spiritStone).toBe(g.unitsToMicros(prize.stones));
+  for (const item of prize.items) {
+    expect(g.countUnlockedItem(committed.state,item.itemId) - g.countUnlockedItem(before.state,item.itemId)).toBe(item.quantity);
+  }
+  const retry = await send(before.version, action, id);
+  expect(retry.status).toBe(200);
+  expect(retry.body.actionResults).toEqual(result.body.actionResults);
+  const repeat = await send(committed.version, action, '8'.repeat(32));
+  // A different id is an unauthorized second entry, not a transport retry.
+  expect(repeat.status).toBe(422);
+  expect(await db.getSave(userId)).toEqual(committed);
+});

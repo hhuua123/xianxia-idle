@@ -20,7 +20,6 @@ import {
   requiresImmediateSync,
   replayAction,
   isEquipmentSaleReceipt,
-  isArtifactFeedReceipt,
   migrateMapProgress,
   migrateSectDuty,
   migrateCommerceState,
@@ -30,7 +29,6 @@ import {
   type PlayerProfile,
   isPlayerGender,
   type EquipmentSaleReceipt,
-  type ArtifactFeedReceipt,
   type PlayerState,
   type SyncResponse, type InboxLetter,
 } from '@xianxia/shared';
@@ -97,8 +95,6 @@ export interface SyncView {
   caveAssignmentsPending: boolean;
   equipmentSalePending: readonly number[] | null;
   equipmentSaleOutcome: EquipmentSaleOutcome | null;
-  artifactFeedPending: { instanceIds: readonly number[]; iron: number } | null;
-  artifactFeedOutcome: ArtifactFeedOutcome | null;
   petPending: PetAction | null;
   petOutcome: PetActionOutcome | null;
   petUnconfirmed: UnconfirmedPetAction | null;
@@ -115,9 +111,6 @@ export interface SyncView {
 export type EquipmentSaleOutcome =
   | { kind: 'sold'; receipt: EquipmentSaleReceipt }
   | { kind: 'reselect' | 'unconfirmed' };
-export type ArtifactFeedOutcome =
-  | { kind: 'fed'; receipt: ArtifactFeedReceipt }
-  | { kind: 'reselect' | 'unconfirmed'; message?: string };
 function matchesQiReceipt(action: ClientAction, expected: unknown, actual: unknown) {
   if (!actual || typeof actual !== 'object') return false;
   const receipt = actual as Record<string, unknown>;
@@ -147,8 +140,6 @@ function matchesQiReceipt(action: ClientAction, expected: unknown, actual: unkno
   };
   return matches(expected, receipt);
 }
-const isArtifactAction = (action: ClientAction) =>
-  action.kind === 'growth' && action.command.type === 'artifact';
 const requestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
   byte => byte.toString(16).padStart(2, '0')).join('');
 const queueStamp = (session: Session) => JSON.stringify([
@@ -299,8 +290,6 @@ export class SyncClient {
     caveAssignmentsPending: false,
     equipmentSalePending: null,
     equipmentSaleOutcome: null,
-    artifactFeedPending: null,
-    artifactFeedOutcome: null,
     petPending: null,
     petOutcome: null,
     petUnconfirmed: null,
@@ -395,7 +384,6 @@ export class SyncClient {
       ? Math.floor(this.serverEpoch + Math.max(0, this.monotonic() - this.receivedMono))
       : this.clock();
   private notify(patch: Partial<SyncView> = {}) {
-    const pendingFeed = this.session?.pendingActions.find(isArtifactAction);
     const session = this.session;
     const petPending = session?.pendingActions.find(action => action.kind === 'pet') ?? null;
     this.view = {
@@ -413,9 +401,6 @@ export class SyncClient {
       )?.instanceIds ?? null,
       generation: this.generation,
       needsUpdate: !!this.session?.needsUpdate,
-      artifactFeedPending: pendingFeed?.kind === 'growth' && pendingFeed.command.type === 'artifact'
-        ? { instanceIds: [...pendingFeed.command.instanceIds], iron: pendingFeed.command.iron }
-        : null,
       qiActionPending: this.session?.pendingActions.some(hasQiActionQuote) ?? false,
       qiQuoteRefreshNeeded: this.session?.qiQuoteRefreshNeeded === true,
       petPending,
@@ -424,7 +409,7 @@ export class SyncClient {
           requestId: session.qiRequestId} : null,
       spiritPending: this.session?.pendingActions.find(isSpiritAction) ?? null,
       ...(this.view.generation === this.generation ? {} : {
-        equipmentSaleOutcome: null, artifactFeedOutcome: null, petOutcome: null, spiritOutcome: null, qiActionNotice: '',
+        equipmentSaleOutcome: null, petOutcome: null, spiritOutcome: null, qiActionNotice: '',
       }),
       ...patch,
     };
@@ -940,6 +925,12 @@ export class SyncClient {
     } catch (error) {
       return {ok:false,message:error instanceof Error ? error.message : '无法核对共享进度，操作未加入队列'};
     }
+    // 他窗叛门、洗清仇恨或晋升都可能改变当前窗口所见的宗门货价。
+    if (this.unappliedSharedState.has(this.session) && actions.some(a => a.kind === 'sect' && a.command.type === 'buy')) {
+      if (ordinaryQueue(this.session)) void this.syncNow();
+      else this.notify();
+      return {ok:false,message:'其他窗口的宗门进度已变化，尚未购买。请同步后重新选购。'};
+    }
     if (this.unappliedSharedState.has(this.session) && actions.some(a => a.kind === 'sellEquipmentInstances')) {
       // A review belongs to the exact instances shown in this window. Never
       // rebase a sale onto another tab's lock/refine, or include its writes.
@@ -994,7 +985,7 @@ export class SyncClient {
     const previousQueueId = this.session.pendingQueueId;
     const previousConfirmation = this.session.qiSpiritConfirmation;
     this.session.pendingQueueId = requestId();
-    if (quoted || actions.some(isDailyProgressionAction) || actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging','usePill'].includes(action.command.type)) || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty'].includes(action.command.type)))) {
+    if (quoted || actions.some(isDailyProgressionAction) || actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging','usePill'].includes(action.command.type)) || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty','tournament'].includes(action.command.type)))) {
       const id = this.session.pendingQueueId;
       this.session.qiRequestId = id;
       this.session.qiSpiritConfirmation = spiritExpectation && quoted && 'quote' in quoted && quoted.quote
@@ -1018,7 +1009,6 @@ export class SyncClient {
       ...(actions.some(hasQiActionQuote) ? { qiActionNotice: '' } : {}),
       ...(spiritExpectation ? { spiritOutcome: null } : {}),
       ...(actions.some(action => action.kind === 'pet') ? {petOutcome: null} : {}),
-      ...(actions.some(isArtifactAction) ? { artifactFeedOutcome: null } : {}),
       ...(actions.some((action) => action.kind === 'sellEquipmentInstances')
         ? { equipmentSaleOutcome: null }
         : {}),
@@ -1101,11 +1091,6 @@ export class SyncClient {
         const spiritIntent = this.spiritIntent;
         const spiritIndex = spiritIntent ? sent.indexOf(spiritIntent.action) : -1;
         const sentSpirit = sent.some(isSpiritAction);
-        const feedIndex = sent.findIndex(isArtifactAction);
-        const feed = sent[feedIndex];
-        const submittedFeed = feed?.kind === 'growth' && feed.command.type === 'artifact'
-          ? { ids: new Set(feed.command.instanceIds), iron: feed.command.iron }
-          : null;
         const alchemyIndex=sent.findIndex(a=>a.kind==='growth'&&['alchemy','forging'].includes(a.command.type));
         const alchemyAction=sent[alchemyIndex];
         const previouslySentAlchemy=session.alchemySent===true;
@@ -1401,18 +1386,6 @@ export class SyncClient {
           session.petReceiptVersion = undefined;
         }
         let equipmentSaleOutcome: EquipmentSaleOutcome | null = null;
-        let artifactFeedOutcome: ArtifactFeedOutcome | null = null;
-        if (submittedFeed) {
-          const receipt = data.actionResults[feedIndex];
-          artifactFeedOutcome = r.status !== 200
-            ? { kind: 'reselect', message: typeof data.message === 'string' ? data.message : undefined }
-            : data.version === baseVersion + 1 && isArtifactFeedReceipt(receipt) &&
-              receipt.iron === submittedFeed.iron &&
-              receipt.instanceIds.length === submittedFeed.ids.size &&
-              receipt.instanceIds.every((id) => submittedFeed.ids.has(id))
-              ? { kind: 'fed', receipt }
-              : { kind: 'unconfirmed' };
-        }
         if (submittedSaleIds) {
           const receipts = data.actionResults.filter(isEquipmentSaleReceipt);
           const receipt = receipts[0];
@@ -1489,7 +1462,6 @@ export class SyncClient {
           ...(inboxRevision === this.inboxRevision && typeof data.inboxAttention === 'boolean' ? { inboxAttention: data.inboxAttention } : {}),
           ...(petOutcome ? {petOutcome} : {}),
           ...(equipmentSaleOutcome ? { equipmentSaleOutcome } : {}),
-          ...(artifactFeedOutcome ? { artifactFeedOutcome } : {}),
           ...(spiritOutcome ? { spiritOutcome } : {}),
           ...(qiActionNotice === undefined ? {} : { qiActionNotice }),
           authenticated: !session.needsReauth && !awaitingMigration,

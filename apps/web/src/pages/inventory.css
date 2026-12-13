@@ -264,12 +264,11 @@
   gap: 6px;
 }
 .inventory-batch > div { display: flex; flex-wrap: wrap; gap: 4px; }
-.inventory-notice, .inventory-workspace > .inventory-alert {
+.inventory-workspace > .inventory-alert {
   padding: 6px 14px;
   background: var(--slot-bg);
   border-block-end: 1px solid var(--border-subtle);
 }
-.inventory-notice { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .inventory-waiting { padding: 16px; }
 
 .inventory-dialog { width: min(94vw, 580px); max-height: min(86dvh, 760px); }
@@ -340,7 +339,7 @@
   .inventory-ledger { flex: 1; }
   .inventory-toolbar { padding: 7px 8px 5px; }
   .inventory-toolbar h2 { font-size: 16px; }
-  .inventory-search input { width: min(25vw, 150px); }
+
   .inventory-refinements { padding: 0 8px 4px; flex-wrap: wrap; justify-content: start; gap: 3px; }
   .inventory-refinements nav { flex: 1 1 auto; }
   .inventory-refinements button { padding-inline: 4px; }
@@ -353,5 +352,13 @@
 @media (max-width: 480px) {
   .lobby-subview[data-inventory-shell] { inset-inline: 5px; }
   .inventory-row { grid-template-columns: 40px minmax(0, 1fr) max-content minmax(47px, max-content); }
-  .inventory-toolbar h2 { flex: 1; }
+
+}
+
+.inventory-refinements label { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .inventory-toolbar { gap:5px; }
+  .inventory-search { flex: 1; max-width: 345px; }
+  .inventory-search input.game-input[type=search] { flex: 1; width: 0; padding-inline-start: 24px; --mark-position: 6px center; --mark-size:14px; }
+  .inventory-refinements select.game-select:not(.game-select--overlay) { padding-inline: 6px 22px; --mark-position:right 4px center; }
 }

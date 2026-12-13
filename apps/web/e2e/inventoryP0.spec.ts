@@ -219,8 +219,11 @@ test('合法500条按完整结果全选，复核移出单件，新掉落及变�
   await btn(page, '选中全部可售 500 件').click();
   await btn(page, '复核出售').click();
   await expect(review(page)).toContainText('共 500 件');
+  await expect(btn(page, '确认出售')).toContainText('2 秒');
   await review(page).getByRole('button', {name:'移出 飞剑 #1', exact:true}).click();
   await expect(review(page)).toContainText('共 499 件');
+  await expect(btn(page, '确认出售')).toContainText('3 秒');
+  await expect(btn(page, '确认出售')).toBeDisabled();
 
   // Load the same dev module as Vite, so this simulates an intervening engine update
   // without writing a browser-only state setter into the production application.
@@ -321,7 +324,7 @@ for (const mode of ['retry','lost'] as const) {
     await show(page,'gift_sword').nth(1).click();
     await btn(page,'出售此件').click();
     await btn(page,'确认出售').click();
-    await expect(workspace(page).getByRole('status')).toContainText('正在确认出售');
+    await expect(page.locator('.action-status-stack').getByRole('status')).toContainText('正在确认出售');
     await expect(rows(page)).toHaveCount(2);
     await expect(btn(page,'批量出售装备')).toBeDisabled();
     expect((await onlineSession(page)).state.resources.spiritStone).toBe(before.state.resources.spiritStone);
@@ -350,3 +353,23 @@ for (const mode of ['retry','lost'] as const) {
     }
   });
 }
+
+for (const width of [375, 1280]) test('出售秘籍核对损失与到账 ' + width, async ({page}) => {
+  await page.setViewportSize({width, height:812});
+  const book = 'book_gf_qingyun_defense_green';
+  const initial = stock();
+  await seed(page, initial);
+  await navigateTo(page, '纳戒');
+  await category(page, '功法图纸').click();
+  await show(page, book).click();
+  await btn(page, '出售一本').click();
+  const dialog = page.getByRole('dialog', {name: '出售秘籍'});
+  const confirm = dialog.getByRole('button', {name: '确认出售一本'});
+  await expect(dialog).toContainText('无法赎回');
+  await expect(confirm).toBeDisabled();
+  await expect(confirm).toBeInViewport({ratio:1});
+  await confirm.click();
+  const after = await saved(page);
+  expect(shared.countUnlockedItem(after, book)).toBe(0);
+  expect(after.resources.spiritStone).toBe(initial.resources.spiritStone + unitsToMicros(getItemConfig(book)!.sellPrice));
+});

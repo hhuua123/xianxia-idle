@@ -1,3 +1,4 @@
+import { GameButton } from './game/GameButton';
 import { formatRealmNode } from '../lib/realmPresentation';
 import { CycleHud } from './events/WorldPanels';
 import { useGameStore } from '../stores/gameStore';
@@ -75,7 +76,7 @@ export function NavTabs({ layout }: { layout: 'bottom' | 'header' }) {
   return (
     <nav aria-label="主导航" className={`game-navigation game-navigation-${layout}`}>
       {TABS.map((tab) => (
-        <button
+        <GameButton skin="custom"
           key={tab.id}
           type="button"
           className="game-nav-button"
@@ -95,7 +96,7 @@ export function NavTabs({ layout }: { layout: 'bottom' | 'header' }) {
             <path d={NAV_PATHS[tab.id]} />
           </svg>
           <span>{tab.label}</span>
-        </button>
+        </GameButton>
       ))}
     </nav>
   );

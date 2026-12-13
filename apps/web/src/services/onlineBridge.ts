@@ -71,7 +71,8 @@ export function startOnlineSync(client: SyncClient = syncClient) {
     if (document.visibilityState === 'visible') client.heartbeat();
   }, SYNC_HEARTBEAT_POLL_MS);
   const foreground = () => {
-    if (document.visibilityState === 'visible') void client.autoSync('foreground');
+    if (document.visibilityState === 'hidden') leaveBattleScene();
+    else if (document.visibilityState === 'visible') void client.autoSync('foreground');
   };
   document.addEventListener('visibilitychange', foreground);
   const restored = (event: PageTransitionEvent) => {

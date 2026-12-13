@@ -107,7 +107,6 @@ export function SectItinerary({
             <GoodsList
               sectId={sect.id}
               goods={sect.shop}
-              onResult={(result) => setNotice(result.message)}
             />
           </>
         ) : (

@@ -1,3 +1,5 @@
+import { GameButton } from '../components/game/GameButton';
+import { ActionStatus } from '../components/game/ActionStatus';
 import { ActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import { SPIRIT_ELEMENTS, type ElementId } from '@xianxia/shared';
@@ -145,11 +147,11 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
             onCultivate={(id)=>{setSelected(id);changeView('overview',true,id);}}/>}
           {visible==='milestone' && isMilestone(outcome) && <MilestonePanel player={player} result={outcome}
             onBack={()=>changeView('overview',true,selected)} onInsight={()=>setTab('inventory')}/>}
-          {(pending || isMilestone(outcome)) && visible!=='milestone' && <div className="lg-feedback">{pending&&<p role="status">{feedbackText}</p>}
-            {pending && !sync.busy && !sync.needsReauth && <button type="button" className="lg-link" onClick={()=>void syncClient.syncNow()}>重试同步</button>}
-            {pending && sync.needsReauth && <button type="button" className="lg-link" onClick={()=>setTab('cultivate')}>返回大厅重新登录</button>}
-            {isMilestone(outcome) && visible==='overview' && <button type="button" className="lg-link" onClick={()=>changeView('milestone')}>查看培养结果 ›</button>}
-          </div>}
+          {(pending || (isMilestone(outcome) && visible==='overview')) && visible!=='milestone' && <ActionStatus waiting={!!pending && sync.busy}>{pending&&<p>{feedbackText}</p>}
+            {pending && !sync.busy && !sync.needsReauth && <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>void syncClient.syncNow()}>重试同步</GameButton>}
+            {pending && sync.needsReauth && <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>setTab('cultivate')}>返回大厅重新登录</GameButton>}
+            {isMilestone(outcome) && visible==='overview' && <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>changeView('milestone')}>查看培养结果 ›</GameButton>}
+          </ActionStatus>}
         </section>
       </div>
     </main>

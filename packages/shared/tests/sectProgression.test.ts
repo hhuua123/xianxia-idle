@@ -161,3 +161,14 @@ describe('闭关修为与炉鼎',()=>{
   expect(g.executeAlchemy(r.nextState,{intent:more,actionId:2,quote:g.alchemyQuote(r.nextState,more)},seed).nextState).toBe(r.nextState);
  });
 });
+
+it.each([['retreat_30m',1800], ['retreat_1h',3600], ['retreat_2h',7200]] as const)(
+  '练气可在纳戒使用 %s，按秒记入修为且不占每日静室', (id, seconds) => {
+    const p = give(player('qi'), id);
+    const result = g.useCraftedPill(p, p.inventory.find(item => item.itemId === id)!.instanceId);
+    expect(result.ok).toBe(true);
+    expect(result.nextState.realm.cultivationMicro).toBe(g.getTimedCultivationPlan(p, seconds).gainMicro);
+    expect(result.nextState.sect.retreatDay).toBe(p.sect.retreatDay);
+    expect(g.countUnlockedItem(result.nextState, id)).toBe(0);
+    expect(g.validPlayerSaveState(result.nextState)).toBe(true);
+  });

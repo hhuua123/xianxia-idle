@@ -27,7 +27,7 @@ const key = readFileSync(keyFile);
 const { x, crv } = createPublicKey(key).export({format:'jwk'});
 if (crv !== 'Ed25519') throw Error('本机更新需要 Ed25519 密钥');
 const env = {...process.env, XX_SIGNING_KEY:'', XX_UPDATE_CHANNEL:'dev',
-  XX_UPDATE_URL:'local-dev', XX_UPDATE_PUBLIC_KEY:Buffer.from(x,'base64url').toString('hex')};
+  VITE_MAC_LOCAL_FEED:'1', XX_UPDATE_URL:'local-dev', XX_UPDATE_PUBLIC_KEY:Buffer.from(x,'base64url').toString('hex')};
 if (action === 'shell') {
   execFileSync('pnpm', ['--filter','@xianxia/desktop','exec','tauri','build','--bundles','app'], {env,stdio:'inherit'});
 } else {

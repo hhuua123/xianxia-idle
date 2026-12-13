@@ -55,6 +55,8 @@ function unreadableSave() {
 /** Random action must be last: a deliberately failing dependent action must not become a free RNG oracle. */
 export function isRandom(a: g.ClientAction) {
   return (
+    (a.kind === 'artifact' && ['craft','strength','ascend','wash'].includes(a.intent.type)) ||
+    a.kind === 'travel' ||
     (a.kind === 'dailyRealm' && ['challenge','reveal','chord'].includes(a.command.type)) ||
     (a.kind === 'growth' && a.command.type === 'enhance') ||
     (a.kind === 'sumeru' && a.command.type === 'start') ||
@@ -154,9 +156,13 @@ export class SyncService {
         return { status: 426, body: publicSave(save, this.clock(), '需要更新客户端后才能使用新灵气规则') };
     }
     const petRules=body&&typeof body==='object'&&'clientPetRulesVersion' in body?body.clientPetRulesVersion:undefined;
-    const petSave=await this.db.getSave(userId);
-    if(petRules!==3 && petSave.state.pets?.rulesVersion===3)
-      return {status:426,body:publicSave(petSave,petSave.lastSyncAt,'需要更新客户端后才能使用新灵兽规则')};
+    // Only legacy clients need a pre-lock compatibility read. The authoritative
+    // read under the lock still checks the current save for every client.
+    if (petRules !== 3) {
+      const petSave = await this.db.getSave(userId);
+      if (petSave.state.pets?.rulesVersion === 3)
+        return {status:426,body:publicSave(petSave,petSave.lastSyncAt,'需要更新客户端后才能使用新灵兽规则')};
+    }
     const token = await this.locks.acquire(userId);
     if (!token)
       return {
@@ -224,7 +230,7 @@ export class SyncService {
         });
       const { baseVersion, actions, qiRequestId } = parsed.data;
       const hasPetAction = actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging'].includes(action.command.type)));
-      const hasProgressionAction = actions.some(g.isDailyProgressionAction) || actions.some(action => (action.kind==='growth'&&action.command.type==='usePill') || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty'].includes(action.command.type)));
+      const hasProgressionAction = actions.some(g.isDailyProgressionAction) || actions.some(action => (action.kind==='growth'&&action.command.type==='usePill') || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty','tournament'].includes(action.command.type)));
       const quoted = qiActive && actions.some(g.hasQiActionQuote);
       const tracked = quoted || ((qiActive || hasPetAction || hasProgressionAction) && qiRequestId !== undefined && actions.length > 0);
       const recover = (version: number, receipts: readonly {result: unknown}[]) => ({
@@ -320,6 +326,7 @@ export class SyncService {
         g.getMapDayKey(Math.floor(now / 1000)),
       );
       state = g.advanceSectDay(state, Math.floor(now / 1000));
+      if (!parsed.data.actions.some(a => a.kind==='travel')) state = g.refreshTravel(state,now);
       if(before.state.bestiary?.historyVersion!==1){
         const historicalIds=await this.db.historicalBestiaryIds(userId);
         state=g.recordBestiarySightings(g.backfillBestiaryHistory(state),historicalIds);
@@ -340,6 +347,9 @@ export class SyncService {
       for (const [index, action] of parsed.data.actions.entries()) {
         nonce++;
         const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce), now);
+        if (!result.ok && action.kind === 'sect' && action.command.type === 'tournament' &&
+            (result.reason === 'inventory_full' || result.reason === 'resource_overflow'))
+          return { status: 409, body: publicSave(before, before.lastSyncAt, result.reason, economicVersion, economicRulesVersion) };
         if (!result.ok && ['retreat_storage_full','retreat_already_claimed','retreat_realm_required',
           'workshop_tool_owned','workshop_realm_required','duty_requirements','bounty_realm_required',
           'bounty_already_completed','sect_donation_removed'].includes(result.reason ?? ''))

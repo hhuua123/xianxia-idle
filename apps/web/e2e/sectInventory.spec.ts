@@ -41,6 +41,8 @@ function qiStarter() {
   return player;
 }
 async function seed(page: Page, player: PlayerState) {
+  if (player.qiV2) player.qiV2.rootTested = true;
+  player.mapProgress.lessons = [...shared.GUIDE_MODULES];
   await enterWithPlayer(page, player);
 }
 async function saved(page: Page): Promise<PlayerState> {
@@ -148,6 +150,12 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
   test(`叛门确认、1.8倍交易、核心禁售、洗白、跨派防重领 ${width}px`, async ({ page }) => {
+    async function showDelivery() {
+      if (width !== 375) return;
+      const next = page.getByRole('navigation', {name: '今日悬赏翻页'}).getByRole('button', {name: /下一页/});
+      await expect(next).toBeVisible();
+      while (!await button(page, '交付丹堂济急·练气').isVisible() && await next.isEnabled()) await next.click();
+    }
     await page.setViewportSize({ width, height: 900 });
     await seed(page, addItem(ready(), 'pojing_pill_1', 3).nextState);
     await page.goto('/');
@@ -157,16 +165,18 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: /内务执事/ }).click();
     if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
     await button(page, '今日悬赏').click();
+    await showDelivery();
     await button(page, '交付丹堂济急·练气').click();
     await button(page, '确认交付').click();
     await button(page, '宗门坊市').click();
     await button(page, '与其交流').click();
     await button(page, '购买物资').click();
     await button(page, '购买青萝冠').click();
-    await button(page, '确认购入').click();
+    await expect(button(page, '确认购入')).toHaveCount(0);
     // 云端版提示只到「已提交」，以存档为准核对购入。
     expect((await saved(page)).inventory.some((i) => getItemConfig(i.itemId)?.name === '青萝冠')).toBe(true);
     await page.reload();
+    await navigateTo(page, '宗门');
     await button(page, '宗门大殿').click();
     await page.getByRole('button', { name: /掌门/ }).click();
     if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
@@ -181,11 +191,18 @@ for (const width of [375, 1280]) {
     await expect(page.getByRole('dialog', { name: '叛门 · 一念断承' })).toContainText(
       '进度将立即清除',
     );
+    await expect(button(page, '确认叛门')).toBeDisabled();
+    await expect(button(page, '确认叛门')).toContainText('5 秒');
     await button(page, '确认叛门').click();
     const betrayed = await saved(page);
     expect(betrayed.sect.currentSectId).toBe(null);
     expect(betrayed.sect.contribution).toBe(0);
     expect(betrayed.sect.manuals).toEqual({});
+    expect(betrayed.sect.sectRelations.qingyun).toBe('hostile');
+    await button(page, '拜入霸刀门').click();
+    await page.getByRole('button', {name:/掌门/}).click();
+    if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
+    await button(page, '六派往来').click();
     await button(page, '查看青云剑宗坊市').click();
     const shop = page.getByRole('dialog', { name: '青云剑宗 · 坊市' });
     await expect(shop).toContainText('1,800 灵石');
@@ -209,11 +226,12 @@ for (const width of [375, 1280]) {
     await expect(shop.getByRole('button', { name: '购买青萝冠', exact: true })).toBeEnabled();
     await shop.getByRole('button', { name: '购买青萝冠', exact: true }).click();
     await button(page, '关闭').click();
-    await button(page, '拜入霸刀门').click();
+    await button(page, '请安领俸').click();
     await expect(button(page, '今日俸禄已领')).toBeDisabled();
     await page.getByRole('button', { name: /内务执事/ }).click();
     if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
     await button(page, '今日悬赏').click();
+    await showDelivery();
     await expect(button(page, '交付丹堂济急·练气')).toBeDisabled();
     for (const dark of [true, false]) {
       if (
@@ -441,6 +459,12 @@ test('接差事、排队更换与取消', async ({ page }) => {
   const manage = page.getByRole('dialog', { name: '管理差事' });
   await manage.getByRole('button', { name: '丹火执薪' }).click();
   await manage.getByRole('button', { name: '本轮后更换' }).click();
+  await expect(manage).toContainText('本轮后改做丹火执薪');
+  await manage.getByRole('button', { name: '立即停止' }).click();
+  const stop = page.getByRole('dialog', { name: '立即停止差事' });
+  await expect(stop).toContainText('本轮贡献不结算');
+  await expect(stop.getByRole('button', { name: '确认停止' })).toBeDisabled();
+  await stop.getByRole('button', { name: '取消' }).click();
   await expect(manage).toContainText('本轮后改做丹火执薪');
   await manage.getByRole('button', { name: '取消排队指令' }).click();
   await expect(manage).not.toContainText('本轮后改做丹火执薪');

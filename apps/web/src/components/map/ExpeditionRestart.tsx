@@ -1,3 +1,5 @@
+import { ConfirmButton } from '../game/ConfirmButton';
+import { ActionNotice } from '../game/ActionNotice';
 import {useRef, useState} from 'react';
 import {getExpeditionCheckpoint, getSecretRealmConfig, MAP_CONFIG, type PlayerState, type SecretRealmId} from '@xianxia/shared';
 import {ScrollModal, SealButton} from '../game';
@@ -31,10 +33,10 @@ export function ExpeditionRestart({player, realmId, busy, onRestart}: {
         <p className="expedition-restart-warning">{getSecretRealmConfig(preview.realmId)!.name}：进度将从 <strong>{preview.exploration}/{MAP_CONFIG.explorationMax}</strong> 退回 <strong>{preview.checkpoint}/{MAP_CONFIG.explorationMax}</strong>，本段已推进的轮数需要重打。</p>
         <p>气血、灵力恢复全满，从第 {preview.checkpoint + 1} 轮重新开始。已完成段落和已获得奖励保留，本段机缘次数不会重置。不消耗精力。</p>
         {stale && <p role="alert">历练进度已变化，请取消后重新确认。</p>}
-        {error && <p role="alert">{error}</p>}
+        <ActionNotice message={error} tone="cinnabar"/>
         <div className="expedition-restart-actions">
           <SealButton variant="ink" disabled={working} onClick={close}>继续历练</SealButton>
-          <SealButton variant="cinnabar" disabled={unavailable || stale} onClick={() => void confirm()}>{working ? '正在重新开始…' : '确认重新开始'}</SealButton>
+          <ConfirmButton risk="change" resetKey={preview.nonce} variant="cinnabar" disabled={unavailable || stale} onClick={() => void confirm()}>{working ? '正在重新开始…' : '确认重新开始'}</ConfirmButton>
         </div>
       </>}
     </ScrollModal>

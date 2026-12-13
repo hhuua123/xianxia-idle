@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useEffect, useState } from 'react';
 import {
   SYSTEM_CONFIG, getSubsystem, getSystemDrawPlan, getSystemItem, getSystemPoolOdds, getSystemPoolStatus,
@@ -53,7 +54,7 @@ function Reveal({ draw, onClose }: { draw: Draw; onClose: () => void }) {
             );
           })}
         </ol>
-        <button type="button" className="sys-btn is-gold is-wide" onClick={onClose} autoFocus>收入囊中</button>
+        <GameButton skin="custom" type="button" className="sys-btn is-gold is-wide" onClick={onClose} autoFocus>收入囊中</GameButton>
       </div>
     </div>
   );
@@ -61,12 +62,11 @@ function Reveal({ draw, onClose }: { draw: Draw; onClose: () => void }) {
 
 export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
   const { player, sys } = useSystem();
-  const pools = SYSTEM_CONFIG.pools.map((p) => ({ pool: p, status: getSystemPoolStatus(player, p) })).filter((x) => x.status !== 'hidden');
-  const openPools = pools.filter((x) => x.status === 'open');
-  const [selected, setSelected] = useState<SystemPoolId>(openPools.at(-1)?.pool.id ?? 'bronze');
+  const pools = SYSTEM_CONFIG.pools.filter(p => getSystemPoolStatus(player, p) === 'open');
+  const [selected, setSelected] = useState<SystemPoolId | undefined>(pools.at(-1)?.id);
   const [reveal, setReveal] = useState<Draw | null>(null);
-  const pool = SYSTEM_CONFIG.pools.find((p) => p.id === selected)!;
-  const status = getSystemPoolStatus(player, pool);
+  const pool = pools.find(p => p.id === selected) ?? pools.at(-1);
+  if (!pool) return null;
   const odds = getSystemPoolOdds(player, pool.id);
   const single = getSystemDrawPlan(player, pool.id, 1), ten = getSystemDrawPlan(player, pool.id, 10);
   const draw = async (count: 1 | 10) => {
@@ -76,16 +76,17 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
   return (
     <section className="sys-draw" aria-label="系统抽奖">
       <div className="sys-pool-rail" role="tablist" aria-label="抽奖档位">
-        {pools.map(({ pool: p, status: s }) => (
-          <button key={p.id} type="button" role="tab" aria-selected={p.id === selected}
-            className={`sys-pool-tab${p.id === selected ? ' is-active' : ''}${s !== 'open' ? ' is-future' : ''}`}
+        {pools.map(p => (
+          <GameButton skin="custom" key={p.id} type="button" role="tab" aria-selected={p.id === pool.id}
+            className={`sys-pool-tab${p.id === pool.id ? ' is-active' : ''}`}
             onClick={() => setSelected(p.id)}>
             <PoolSeal id={p.id} />
             <span>{p.name}</span>
-            <small>{s === 'open' ? `${p.cost} ${CURRENCY_NAME[p.currency]?.slice(0, 2)}/抽` : '大晋开放'}</small>
-          </button>
+            <small>{p.cost} {CURRENCY_NAME[p.currency]?.slice(0, 2)}/抽</small>
+          </GameButton>
         ))}
-        <p className="sys-pool-hint">本档全部升满后解锁下一档。</p>
+        {SYSTEM_CONFIG.pools.some(p => p.requires === pool.id && p.worldLayers.includes(player.worldLayer) && !pools.includes(p)) &&
+          <p className="sys-pool-hint">本档全部升满后解锁下一档。</p>}
       </div>
       <div className="sys-draw-stage" data-pool={pool.id}>
         <div className="sys-draw-altar" aria-hidden="true">
@@ -94,19 +95,17 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
           <PoolSeal id={pool.id} size="lg" />
         </div>
         <h3 className="sys-draw-title">{pool.name}天机</h3>
-        {status === 'open' ? (
-          <>
             <p className="sys-draw-meta">
               今日已抽 <b>{sys.daily.draws}</b> / {SYSTEM_CONFIG.dailyDrawLimit} ·
               持有{CURRENCY_NAME[pool.currency]} <b>{sys.points[pool.currency].toLocaleString('zh-CN')}</b>
             </p>
             <div className="sys-draw-buttons">
-              <button type="button" className="sys-btn is-large" disabled={busy || single.remaining < 1 || sys.points[pool.currency] < single.cost} onClick={() => void draw(1)}>
+              <GameButton skin="custom" type="button" className="sys-btn is-large" disabled={busy || single.remaining < 1 || sys.points[pool.currency] < single.cost} onClick={() => void draw(1)}>
                 单抽<small>{single.cost} 点</small>
-              </button>
-              <button type="button" className={`sys-btn is-large is-gold${ten.free ? ' is-pulse' : ''}`} disabled={busy || ten.remaining < 10 || (!ten.free && sys.points[pool.currency] < ten.cost)} onClick={() => void draw(10)}>
+              </GameButton>
+              <GameButton skin="custom" type="button" className={`sys-btn is-large is-gold${ten.free ? ' is-pulse' : ''}`} disabled={busy || ten.remaining < 10 || (!ten.free && sys.points[pool.currency] < ten.cost)} onClick={() => void draw(10)}>
                 十连<small>{ten.free ? '今日免费' : `${ten.cost} 点`}</small>
-              </button>
+              </GameButton>
             </div>
             <details className="sys-odds">
               <summary>奖励与概率</summary>
@@ -123,10 +122,6 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
               </ul>
               <p className="sys-muted">已开启子系统或已集满五枚的碎片不再出现。</p>
             </details>
-          </>
-        ) : (
-          <p className="sys-draw-meta">此档天机将在大晋篇开放。</p>
-        )}
       </div>
       {reveal && <Reveal draw={reveal} onClose={() => setReveal(null)} />}
     </section>

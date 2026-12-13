@@ -1,3 +1,7 @@
+import { ConfirmDialog } from '../game/ConfirmButton';
+import { GameChoice, GameQuantity } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
+import { ActionStatus } from '../game/ActionStatus';
 import { usePhoneList } from '../phone/PhonePages';
 import {NpcDialogue} from '../game/NpcDialogue';
 import { useActionNotice } from '../game/ActionNotice';
@@ -37,6 +41,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
   }
   const [selected, setSelected] = useState<Record<number, number>>({});
   const [notice, setNotice] = useActionNotice('');
+  const [giftReview, setGiftReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const profession = npc.id === 'alchemist' ? 'alchemy' : npc.id === 'smith' ? 'forging' : null;
   const figure = sect.keyFigures.find(person => person.name === npc.name);
@@ -47,7 +52,9 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
   const eligible = realmMeets(player, 'foundation');
   const needsGift = eligible && !training.apprenticed && player.realm.realmId !== 'yuanying' && affinity < threshold;
   const path = profession === 'alchemy' ? '丹道' : '器道';
-  const guidance = !eligible ? `等道友到达筑基期，再分心来研究${path}吧。`
+  const guidance = profession==='alchemy' && player.realm.realmId==='qi'
+    ? '破境在即？我这里备有练气破境丹，凭灵石便可换取。若想学炼丹，待筑基后再来。'
+    : !eligible ? `等道友到达筑基期，再分心来研究${path}吧。`
     : needsGift ? `道不可轻传。挑些闲置的物品赠我，按售价值计，还差 ${threshold - affinity} 点认可便可拜师。`
     : !training.apprenticed ? '道友诚心可鉴。若愿入我门下，便来拜师学艺吧。'
     : training.rank ? (profession === 'alchemy' ? '选好丹方，备齐药材，就去开炉吧。' : '去器房试试身手吧。')
@@ -96,16 +103,16 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
     recognition={profession && needsGift?<>赠礼认可 <GameNumber value={affinity}/> / <GameNumber value={threshold}/></>:undefined}
     onClose={back} backLabel={view==='talk'?'返回选项':undefined} onBiography={()=>{setView('talk');setLine(intro);}}
     choices={view==='talk'?<>
-      <button type="button" className="npc-dialogue-choice" onClick={()=>setLine(npc.dialogue)}>请教日常</button>
-      <button type="button" className="npc-dialogue-choice" onClick={()=>setLine(sect.motto)}>谈及师门</button>
-      <button type="button" className="npc-dialogue-choice" onClick={()=>setLine(building.intro)}>询问此处</button>
+      <GameButton skin="custom" type="button" className="npc-dialogue-choice" onClick={()=>setLine(npc.dialogue)}>请教日常</GameButton>
+      <GameButton skin="custom" type="button" className="npc-dialogue-choice" onClick={()=>setLine(sect.motto)}>谈及师门</GameButton>
+      <GameButton skin="custom" type="button" className="npc-dialogue-choice" onClick={()=>setLine(building.intro)}>询问此处</GameButton>
     </>:<>
-      <button type="button" className="npc-dialogue-choice" onClick={()=>setView('talk')}>交谈</button>
-      {profession&&needsGift&&<button type="button" className="npc-dialogue-choice" data-primary="true" onClick={()=>setView('gift')}>送礼</button>}
-      {profession==='alchemy'&&<button type="button" className="npc-dialogue-choice" onClick={()=>setView('shop')}>丹方与丹药</button>}
-      {profession==='forging'&&<button type="button" className="npc-dialogue-choice" onClick={()=>setView('shop')}>炼器物资</button>}
-      {profession&&eligible&&!needsGift&&<button type="button" className="npc-dialogue-choice" data-primary={!training.rank} onClick={()=>setView('mentor')}>拜师与考核</button>}
-      <button type="button" className="npc-dialogue-choice" data-primary={!profession || !!training.rank} onClick={onService}>{building.id==='library'?'学习功法':building.id==='market'?'购买物资':`前往${building.name}`}</button>
+      <GameButton skin="custom" type="button" className="npc-dialogue-choice" onClick={()=>setView('talk')}>交谈</GameButton>
+      {profession&&needsGift&&<GameButton skin="custom" type="button" className="npc-dialogue-choice" data-primary="true" onClick={()=>setView('gift')}>送礼</GameButton>}
+      {profession==='alchemy'&&<GameButton skin="custom" type="button" className="npc-dialogue-choice" onClick={()=>setView('shop')}>丹方与丹药</GameButton>}
+      {profession==='forging'&&<GameButton skin="custom" type="button" className="npc-dialogue-choice" onClick={()=>setView('shop')}>炼器物资</GameButton>}
+      {profession&&eligible&&!needsGift&&<GameButton skin="custom" type="button" className="npc-dialogue-choice" data-primary={!training.rank} onClick={()=>setView('mentor')}>拜师与考核</GameButton>}
+      <GameButton skin="custom" type="button" className="npc-dialogue-choice" data-primary={!profession || !!training.rank} onClick={onService}>{building.id==='library'?'学习功法':building.id==='market'?'购买物资':`前往${building.name}`}</GameButton>
     </>}/>;
   return <ScrollModal open title={`与${npc.name}交流`} className={`sect-conversation ${view==='gift'?'sect-conversation-gift-view':''} ${view==='shop'?'sect-conversation-shop':''} ${view==='shop'&&profession==='forging'?'sect-conversation-forging-shop':''}`} closePosition="top-right" closeLabel={fromMentor?'返回拜师与考核':'返回会面'} onClose={back}
     footer={view==='mentor' && <footer className="sect-conversation-actions">
@@ -133,12 +140,10 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
           const value = getItemConfig(item.itemId)?.sellPrice ?? 0;
           const fillCount = value > 0 ? Math.min(item.quantity, 9999, Math.ceil(Math.max(0, threshold - affinity - totalValue + value * count) / value)) : 0;
           return <div key={item.instanceId} className="sect-gift-row" data-selected={count > 0}>
-            <label><input type="checkbox" checked={count > 0} disabled={disabled} onChange={() => changeQuantity(item.instanceId, count ? 0 : 1)}/><ItemName itemId={item.itemId}/><small>×{item.quantity}</small></label>
+            <label><GameChoice type="checkbox" checked={count > 0} disabled={disabled} onChange={() => changeQuantity(item.instanceId, count ? 0 : 1)}/><ItemName itemId={item.itemId}/><small>×{item.quantity}</small></label>
             {count > 0 && <div className="sect-conversation-quantity">
-              <button disabled={disabled || count <= 1} aria-label={`减少${name}赠礼数量`} onClick={() => changeQuantity(item.instanceId, count - 1)}>−</button>
-              <input type="number" aria-label={`${name}赠礼数量`} min={1} max={Math.min(9999, item.quantity)} value={count} disabled={disabled} onChange={event => changeQuantity(item.instanceId, Math.max(1, Math.min(9999, item.quantity, Math.floor(Number(event.target.value)) || 1)))}/>
-              <button disabled={disabled || count >= Math.min(9999, item.quantity)} aria-label={`增加${name}赠礼数量`} onClick={() => changeQuantity(item.instanceId, count + 1)}>＋</button>
-              <button className="sect-conversation-fill" disabled={disabled || fillCount < 1 || count === fillCount} onClick={() => changeQuantity(item.instanceId, fillCount)}>送满</button>
+              <GameQuantity label={`${name}赠礼数量`} value={count} max={Math.min(9999,item.quantity)} disabled={disabled} change={amount=>changeQuantity(item.instanceId,amount)}/>
+              <GameButton skin="secondary" fit className="sect-conversation-fill" disabled={disabled || fillCount < 1 || count === fillCount} onClick={() => changeQuantity(item.instanceId, fillCount)}>送满</GameButton>
             </div>}
           </div>;
         })}</div>
@@ -147,11 +152,19 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
         <div className="sect-conversation-offer">
           <p>已选 {offers.length} 种 · {totalCount} 份 <span>认可 +<GameNumber value={giftPlan?.value??0}/></span></p>
           {!!giftPlan?.returnedQuantity&&<p>将退回 {giftPlan.returnedQuantity} 份，保留在纳戒</p>}
-          <SealButton disabled={disabled || offers.length === 0} onClick={() => void sendGift()}>{busy ? '赠送中…' : `确认赠与${npc.name}`}</SealButton>
+          <SealButton disabled={disabled || offers.length === 0} onClick={() => setGiftReview(true)}>{busy ? '赠送中…' : `确认赠与${npc.name}`}</SealButton>
         </div>
       </div>}
 
-      {sync.pending > 0 && <div className="sect-conversation-recovery"><p>尚有事务等待确认，请先核对，再赠新礼。</p><SealButton disabled={busy} onClick={async () => { setBusy(true); try { await syncClient.syncNow(); setNotice('核对完成，请查看当前认可与纳戒。'); } catch { setNotice('尚未确认，原请求已保留，可稍后再次核对。'); } finally { setBusy(false); } }}>核对原请求</SealButton></div>}
+      {giftReview && giftPlan && <ConfirmDialog title={'赠礼 · ' + npc.name} label="确认送出" risk="change"
+        resetKey={JSON.stringify(giftPlan)} disabled={disabled || !giftPlan.accepted.length}
+        onCancel={() => setGiftReview(false)} onConfirm={() => { setGiftReview(false); void sendGift(); }}>
+        <p><strong>送出后无法取回，不获得灵石。</strong>认可 +{giftPlan.value}，余礼 {giftPlan.returnedQuantity} 份保留在纳戒。</p>
+        <ul>{giftPlan.accepted.map(({instanceId,quantity}) => (
+          <li key={instanceId}><ItemName itemId={gifts.find(g => g.instanceId === instanceId)!.itemId} /> #{instanceId} ×{quantity}</li>
+        ))}</ul>
+      </ConfirmDialog>}
+      {view==='gift' && sync.pending > 0 && <ActionStatus waiting={busy}><p>尚有事务等待确认，请先核对，再赠新礼。</p><SealButton disabled={busy} onClick={async () => { setBusy(true); try { await syncClient.syncNow(); setNotice('核对完成，请查看当前认可与纳戒。'); } catch { setNotice('尚未确认，原请求已保留，可稍后再次核对。'); } finally { setBusy(false); } }}>核对原请求</SealButton></ActionStatus>}
     </section>
   </ScrollModal>;
 }

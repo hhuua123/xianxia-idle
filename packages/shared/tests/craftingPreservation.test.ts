@@ -12,7 +12,7 @@ import {
   validateCraftingFile,
   enhanceEquipment,
   equipGearWithInherit,
-  feedNatalArtifact,
+  clientActionSchema,
   refineMaterialTier,
   donateMaterialsToSect,
   setActiveCompanions,
@@ -180,29 +180,13 @@ describe('强化继承与本命温养', () => {
       'enhancement_inherit_conflict',
     );
   });
-  it('筑基解锁吞噬，锁定/重复实例/穿戴中/错误材料原子拒绝；玄铁与废装经验真正升阶加属性', () => {
-    let p = item(ready(), 'gift_sword');
+  it('装备和玄铁不能通过旧动作转为法宝经验', () => {
+    const p = item(ready(), 'gift_sword');
     const id = p.inventory[0].instanceId;
-    const locked = clonePlayerState(p);
-    locked.inventory[0].locked = true;
-    expect(feedNatalArtifact(locked, [id], 40).nextState).toBe(locked);
-    expect(feedNatalArtifact(p, [id, id], 40).nextState).toBe(p);
-    expect(feedNatalArtifact(p, [id], -1).nextState).toBe(p);
-    const low = clonePlayerState(p);
-    low.realm.realmId = 'qi';
-    expect(feedNatalArtifact(low, [id], 40).reason).toBe('artifact_realm_required');
-    const base = computeCombatStats(p);
-    deepFreeze(p);
-    const fed = feedNatalArtifact(p, [id], 40);
-    expect(fed.ok).toBe(true);
-    expect(fed.nextState.natalArtifact).toMatchObject({
-      unlocked: true,
-      experience: 55,
-      level: 2,
-    });
-    expect(fed.nextState.inventory).toEqual([]);
-    expect(computeCombatStats(fed.nextState).health - base.health).toBe(40);
-    expect(p.inventory).toHaveLength(1);
+    const before = structuredClone(p);
+    expect(clientActionSchema.safeParse({kind:'growth',command:{type:'artifact',instanceIds:[id],iron:40}}).success).toBe(false);
+    expect(clientActionSchema.safeParse({kind:'artifact',serial:1,intent:{type:'strength',id,instanceIds:[id],iron:40}}).success).toBe(false);
+    expect(p).toEqual(before);
   });
   it('灵气不足/强化满级及材料不足不产生负数', () => {
     let p = item(ready(), 'gift_sword');
@@ -446,7 +430,7 @@ describe('灵兽辅助精确结算与生命周期', () => {
 });
 
 it.each(SKILL_CONFIG.equipmentSlots)(
-  '$name槽强化实际生效、穿戴中不可吞噬且卸下保留等级',
+  '$name槽强化实际生效、卸下保留等级',
   (slot) => {
     const cfg = SKILL_CONFIG.gear.find((g) => g.slot === slot.id)!;
     let p = item(ready(), cfg.itemId);
@@ -455,24 +439,16 @@ it.each(SKILL_CONFIG.equipmentSlots)(
     p = item(p, 'secret_sha_pearl');
     p = enhanceEquipment(p, slot.id, seed).nextState;
     expect(p.equipmentSlots[slot.id]?.enhanceLevel).toBe(1);
-    expect(feedNatalArtifact(p, [id], 0).nextState).toBe(p);
     const out = unequipGear(p, slot.id);
     expect(out.ok).toBe(true);
     expect(out.nextState.inventory[0].enhanceLevel).toBe(1);
     expect(out.nextState.equipmentSlots[slot.id]).toBeNull();
   },
 );
-it('锁定旧丹与重复助战均原子拒绝；最高器灵阶不再吞物', () => {
+it('锁定旧丹与重复助战均原子拒绝', () => {
   let p = owning(ready(), 'white_beast');
   p = item(p, 'longevity_mortal');
   p.inventory[0].locked = true;
   expect(feedPillToCompanion(p, 'white_beast', p.inventory[0].instanceId).nextState).toBe(p);
   expect(setActiveCompanions(p, ['white_beast', 'white_beast']).nextState).toBe(p);
-  p.natalArtifact = {
-    ...p.natalArtifact,
-    unlocked: true,
-    level: CRAFTING_CONFIG.artifact.experienceThresholds.length,
-    experience: CRAFTING_CONFIG.artifact.experienceThresholds.at(-1)!,
-  };
-  expect(feedNatalArtifact(p, [], 1).nextState).toBe(p);
 });

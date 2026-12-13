@@ -15,7 +15,7 @@
     { "id": "resource", "name": "资源系统", "motto": "灵物自来，仓满亦盈" },
     { "id": "combat", "name": "战斗系统", "motto": "锋芒暗藏，气血绵长" },
     { "id": "assist", "name": "辅助系统", "motto": "堪破天机，丹成九转" },
-    { "id": "special", "name": "特殊系统", "motto": "日日勤修，仙缘自至" }
+    { "id": "special", "name": "系统任务", "motto": "日日勤修，仙缘自至" }
   ],
   "subsystems": [
     {

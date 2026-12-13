@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { formatRealmNode } from '../../lib/realmPresentation';
 import {
   getFacilityConfig, getSpiritRootUpgradePlan, QI_ECONOMY, CULTIVATION_CURVE_V12, getRealmConfig, SPIRIT_ELEMENTS,
@@ -65,8 +66,8 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
     {!tested ? <div className="lg-untested">
       <h3>{canTest?'尚未测灵根':'存档状态异常'}</h3>
       <p>{canTest?'免费测定一次先天亲和与命格。测定不消耗资源，也不提升灵根阶数。':'当前角色无法完成初次测定。请先核对存档或重新读取云籍；当前不能付费培养。'}</p>
-      {canTest?<button type="button" className="lg-primary" disabled={busy} onClick={onTest}>免费测灵根</button>
-        :online?<button type="button" className="lg-secondary" onClick={onRecover}>重新读取云籍</button>:null}
+      {canTest?<GameButton skin="primary" fit type="button" className="lg-primary" disabled={busy} onClick={onTest}>免费测灵根</GameButton>
+        :online?<GameButton skin="secondary" fit type="button" className="lg-secondary" onClick={onRecover}>重新读取云籍</GameButton>:null}
     </div> : <>
       <div className="lg-stage-line"><div><small>当前</small><strong><StageText stage={p.stage} rules={player.qiEconomyRulesVersion}/></strong></div>{p.nextStage!==null && <>
         <span aria-hidden="true">→</span><div><small>培养后</small><strong><StageText stage={p.nextStage} rules={player.qiEconomyRulesVersion}/></strong></div></>}</div>
@@ -78,9 +79,9 @@ export function GrowthPanel({player,element,busy,onTest,onGrow,onRecover,online}
             affinity?`先天亲和永久减免12%，当前已至培养上限`:'按本阶基础费用结算'}</small>
         </>}
       </div>
-      {!p.atMaxStage && <button type="button" data-lg-anchor="primary" className="lg-primary lg-growth-button" disabled={busy||!p.upgradeable} onClick={onGrow}>
+      {!p.atMaxStage && <GameButton skin="primary" fit type="button" data-lg-anchor="primary" className="lg-primary lg-growth-button" disabled={busy||!p.upgradeable} onClick={onGrow}>
         {p.stage===0?'觉醒':'培养'}{elementName(element)} · {number.format(p.qiCost)} 灵气
-      </button>}
+      </GameButton>}
       {!p.atMaxStage && <p className="lg-balance">{p.insufficientReason==='realm_cap' ? `当前境界最多培养至第 ${p.maxStage} 阶${p.inherited?'，已有阶位继续生效':''}。`
         : p.insufficientReason==='insufficient_capacity' ? `基础灵气容量不足，需聚灵阵第 ${p.requiredArrayLevel} 重。`
         : p.insufficientReason==='insufficient_qi' ?
@@ -108,8 +109,8 @@ export function MilestonePanel({result,onBack,onInsight,player}: {result:RootRes
         ? `新激活${r.resonanceAfter.name} · ${player.qiEconomyRulesVersion?'后续培养减免':'11 项战斗属性 +'}${pct(r.resonanceAfter.bonusRate)}`
         : `共鸣进度 ${getResonancePlan(player).count} / ${SPIRIT_ELEMENTS.length} · 本次未改变已生效共鸣`}
     </div>
-    <button type="button" data-lg-anchor="primary" className="lg-primary lg-milestone-button" onClick={onBack}>返回培养</button>
-    <button type="button" className="lg-link lg-center" onClick={onInsight}>查看内视 ›</button>
+    <GameButton skin="primary" fit type="button" data-lg-anchor="primary" className="lg-primary lg-milestone-button" onClick={onBack}>返回培养</GameButton>
+    <GameButton skin="link" fit type="button" className="lg-link lg-center" onClick={onInsight}>查看内视 ›</GameButton>
   </>;
 }
 
@@ -145,16 +146,16 @@ export function ArrayPanel({player,busy,onUpgrade,onSource}: {
           <p className="lg-material-count" title={`${m.holding} / ${m.needed} 微单位`}>{materialCount(m.holding)} / {materialCount(m.needed)}</p>
           {m.capacity!==null && <p>仓容量 {materialCount(m.capacity)}</p>}
           {m.capacityShortage>0 ? <><p className="lg-shortage">需 {m.minimumLevel} 级仓，容量差 {materialShortage(m.capacityShortage)}</p>
-            <button type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</button></>
+            <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</GameButton></>
           : m.missing>0 ? <><p className="lg-shortage lg-material-shortage" title={`缺少 ${m.missing} 微单位`}>还差 {materialShortage(m.missing)} 份</p>
-            <button type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</button>
+            <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>onSource(m.facility)}>前往{getFacilityConfig(m.facility).name} ›</GameButton>
           </>:<p>已备齐</p>}
         </article>)}</div>
       </section>
       <div className="lg-array-actions">
         <p>{a.reason==='realm_cap'?'已达当前境界上限，破境后可继续升级。':a.reason==='insufficient_capacity'?'材料仓容量不足，请先扩仓。':source?`${a.missing.map((m)=>m.label).join('、')}不足，布阵材料尚未备齐。`:'材料已备齐。'}</p>
-        <button type="button" data-lg-anchor="primary" className="lg-primary" disabled={busy||!a.affordable} onClick={onUpgrade}>升级聚灵阵</button>
-        {source && <button type="button" data-lg-anchor="source" className="lg-secondary" onClick={()=>onSource(source.facility)}>前往洞府 · {getFacilityConfig(source.facility).name}</button>}
+        <GameButton skin="primary" fit type="button" data-lg-anchor="primary" className="lg-primary" disabled={busy||!a.affordable} onClick={onUpgrade}>升级聚灵阵</GameButton>
+        {source && <GameButton skin="secondary" fit type="button" data-lg-anchor="source" className="lg-secondary" onClick={()=>onSource(source.facility)}>前往洞府 · {getFacilityConfig(source.facility).name}</GameButton>}
         <small>{a.array ? '建设费用采用暂定配置。' : '材料来自洞府。'}</small>
       </div>
     </>}
@@ -173,7 +174,7 @@ export function ResonancePanel({player,requested,onTarget,onCultivate}: {
       <p>{player.qiEconomyRulesVersion ? '后续培养减免 ' : '目标效果为 11 项战斗属性 +'}{pct(r.target.bonusRate)}。</p>
       <p>{r.active?`当前生效：${r.active.name} ${player.qiEconomyRulesVersion?'减免':'+'}${pct(r.active.bonusRate)}${r.complete?' · 圆满':''}`:'当前尚未激活共鸣。'} 取最高档，自动生效。</p>
       <div role="group" aria-label="共鸣目标">
-        {r.tiers.map(({id,name})=><button key={id} type="button" className="lg-link" aria-pressed={r.target.id===id} onClick={()=>onTarget(id)}>{name}</button>)}
+        {r.tiers.map(({id,name})=><GameButton skin="link" fit key={id} type="button" className="lg-link" aria-pressed={r.target.id===id} onClick={()=>onTarget(id)}>{name}</GameButton>)}
       </div>
     </section>
     <section className="lg-missing" data-count={r.missing.length}>
@@ -182,10 +183,10 @@ export function ResonancePanel({player,requested,onTarget,onCultivate}: {
         const p=getSpiritRootUpgradePlan(player,id);
         return <article key={id}><header><span className="lg-element-mark" data-element={id}><ElementIcon id={id}/></span><div><h4>{name}</h4><p><StageText stage={p.stage} rules={player.qiEconomyRulesVersion}/></p></div></header>
           <p>目标第 {r.target.minStage} 阶</p><small>下一阶需 {number.format(p.qiCost)} 灵气</small>
-          <button type="button" className="lg-link" onClick={()=>onCultivate(id)}>培养{name} ›</button>
+          <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>onCultivate(id)}>培养{name} ›</GameButton>
         </article>;
       })}</div>}
-      {first && <button type="button" data-lg-anchor="primary" className="lg-primary" onClick={()=>onCultivate(first.id)}>前往{first.name}</button>}
+      {first && <GameButton skin="primary" fit type="button" data-lg-anchor="primary" className="lg-primary" onClick={()=>onCultivate(first.id)}>前往{first.name}</GameButton>}
       {!first && <p>五系均已达要求。当前最高达标档自动生效。</p>}
       <p className="lg-panel-foot">培养费用按下一阶计算。共鸣随五行成长自动更新。</p>
     </section>

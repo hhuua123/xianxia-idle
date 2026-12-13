@@ -1,3 +1,4 @@
+import { validPurchaseQuantity } from './purchase';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import type { CommerceState, PlayerState } from '../types/player';
 import type { BattleSeed, BattleResult } from '../types/combat';
@@ -125,6 +126,7 @@ export function buyCommerceItem(
   state: PlayerState,
   locationOrFloorId: string,
   itemId: string,
+  quantity = 1,
 ) {
   if (!validCommerceState(state.commerce) || !validWallet(state))
     return rejectAction(state, 'invalid_commerce_state');
@@ -132,9 +134,12 @@ export function buyCommerceItem(
   if (!offer) return rejectAction(state, 'unknown_goods');
   if (offer.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (!offer.unlocked) return rejectAction(state, 'commerce_floor_locked');
-  if (!offer.affordable) return rejectAction(state, 'insufficient_currency');
-  const added = addItem(state, itemId);
+  if (!validPurchaseQuantity(quantity)) return rejectAction(state, 'invalid_quantity');
+  const total = unitsToMicros(offer.price) * quantity;
+  const balance = state.resources.spiritStone;
+  if (!offer.affordable || !Number.isSafeInteger(total) || balance < total) return rejectAction(state, 'insufficient_currency');
+  const added = addItem(state, itemId, quantity);
   if (!added.ok) return added;
-  added.nextState.resources.spiritStone -= unitsToMicros(offer.price);
-  return succeedAction(added.nextState, { itemId, price: offer.price });
+  added.nextState.resources.spiritStone -= total;
+  return succeedAction(added.nextState, { itemId, price: offer.price * quantity });
 }

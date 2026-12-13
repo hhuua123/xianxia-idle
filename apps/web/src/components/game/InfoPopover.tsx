@@ -1,3 +1,4 @@
+import { GameButton } from './GameButton';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 /** Viewport-constrained game detail sheet, independent of the scene's transforms. */
@@ -36,9 +37,9 @@ export function InfoPopover({ label, children }: { label: string; children: Reac
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape, true); };
   }, [open]);
   return <span className="game-info">
-    <button ref={trigger} type="button" className="game-info-trigger" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+    <GameButton skin="custom" ref={trigger} type="button" className="game-info-trigger" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
       <img src="/assets/ui/details_jade_icon.webp" alt="" />
-    </button>
+    </GameButton>
     {open && createPortal(<div ref={panel} className="game-info-panel" role="dialog" aria-label={label}
       style={{ position: 'fixed', left: position.left, top: position.top, bottom: 'auto' }}>{children}</div>, document.body)}
   </span>;

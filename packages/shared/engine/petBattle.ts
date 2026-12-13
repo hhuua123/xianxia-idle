@@ -98,7 +98,7 @@ export class PetBondEffects {
   }
 
   /** 灵兽完成一次出手后调用；V3 仅付费神通触发余效；V2 保留旧版固定间隔。 */
-  afterStrike(log: (text: string) => void) {
+  afterStrike(log: (text: string) => void, healingFactor = 1) {
     this.actions++;
     if (this.retired || this.pet.health <= 0 || this.owner.health <= 0 ||
         (this.pet.petBond?.skillSpiritCost ? !this.castV3 : this.actions % PET_CONFIG.combat.independentAction.effectEveryActions !== 0)) return;
@@ -112,7 +112,7 @@ export class PetBondEffects {
       this.peng = true;
       log('云鹏护身，主人下一次直接仙伤减轻。');
     } else if (speciesId === 'ape') {
-      const heal = Math.max(0, Math.min(Math.round(this.initialMaxHealth * 2 / 100),
+      const heal = Math.max(0, Math.min(Math.round(this.initialMaxHealth * 2 / 100 * healingFactor),
         this.owner.stats.health - this.owner.health, Math.floor(this.initialMaxHealth * 6 / 100) - this.healed));
       this.healed += heal;
       this.owner.health += heal;

@@ -1,3 +1,5 @@
+import { PurchaseControl } from '../components/game/PurchaseControl';
+import { GameButton } from '../components/game/GameButton';
 import { useState } from 'react';
 import { MAP_CONFIG, getItemConfig, getAlternateGongfa, getGongfaOfferQuote, getDailyWanderer, isItemForSale, unitsToMicros as unitsPrice, moduleUnlocked, SECTS, SECT_CONFIG, realmMeets } from '@xianxia/shared';
 import { SECT_RULE_LABELS } from '../lib/sectPresentation';
@@ -15,7 +17,7 @@ export function MarketGuild() {
     if(!result.pending) floatText(result.message,result.ok?'jade':'cinnabar');
   };
   return <>
-    <button type="button" className="pet-entry-chip" onClick={()=>setOpen(true)}>百宝商盟 · 游商</button>
+    <GameButton skin="custom" type="button" className="pet-entry-chip" onClick={()=>setOpen(true)}>百宝商盟 · 游商</GameButton>
     <ScrollModal open={open} title="百宝商盟" onClose={()=>setOpen(false)}>
             {wanderer && (
               <ScrollCard variant="gold">
@@ -72,14 +74,9 @@ export function MarketGuild() {
                     <GameNumber value={g.price} suffix=" 灵石" />{alternate?.itemId && !alternate.eligible && <> · <RealmLabel realmId={alternate.realmGate} />解锁</>}
                   </p>
                 </div>
-                <SealButton
-                  variant="jade"
-                  disabled={player.resources.spiritStone < unitsPrice(g.price) || (!!alternate && !alternate.eligible)}
-                  aria-label={`购买${getItemConfig(itemId)?.name ?? '宗门传承'}`}
-                  onClick={() => run({ type: 'cityBuy', itemId, inheritance: getGongfaOfferQuote(player, g.itemId) })}
-                >
-                  购入
-                </SealButton>
+                <PurchaseControl source={{type:'city', inheritance:getGongfaOfferQuote(player, g.itemId)}}
+                  itemId={itemId} price={g.price} disabled={!!alternate && !alternate.eligible}
+                  label={`购买${getItemConfig(itemId)?.name ?? '宗门传承'}`} />
               </li>
               );
             })}

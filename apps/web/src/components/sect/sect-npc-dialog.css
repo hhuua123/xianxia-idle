@@ -68,7 +68,10 @@
 .sect-gift-row small { margin-left: auto; white-space: nowrap; color: var(--text-secondary); }
 .sect-gift-row .sect-conversation-quantity { gap: 4px; margin: 0; flex-wrap: nowrap; }
 .sect-gift-row .sect-conversation-quantity button { justify-content: center; align-items: center; padding: 0; width: 44px; border: 0; background: transparent; color: var(--accent-jade); }
-.sect-gift-row .sect-conversation-quantity input { width: 60px; height: 36px; border: 1px solid #b5893850; background: transparent; color: inherit; text-align: center; font: inherit; }
+.sect-gift-row .sect-conversation-quantity .game-input[type=number] { min-width:0; width:100%; padding-inline:2px; text-align:center; }
+.sect-gift-row .sect-conversation-quantity .game-quantity { gap:6px; width:158px; }
+.sect-gift-row .sect-conversation-quantity .game-quantity .game-btn--icon { width:36px; height:40px; background:none; color:var(--accent-jade); }
+
 .sect-conversation-gift-view .sect-conversation-offer { flex-shrink: 0; padding-top: 8px; }
 .sect-conversation-gift-view .sect-conversation-offer p { display: flex; justify-content: space-between; margin: 0 0 8px; }
 .sect-conversation-gift-view .sect-conversation-offer > button { width: 100%; min-height: 44px; }

@@ -1,0 +1,246 @@
+.fb-confirm-actions {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 14px;
+  margin-top: 13px;
+}
+.fb-confirm-actions .fb-confirm {
+  margin: 0;
+}
+.fu-dialog .scroll-modal-page {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent-gold) 6%, var(--bg-card)),
+    var(--bg-card) 44%
+  );
+}
+.fu-upgrade {
+  font-size: 14px;
+  line-height: 1.45;
+  display: grid;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.fu-upgrade header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 14px;
+  position: relative;
+  isolation: isolate;
+}
+.fu-upgrade header:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/assets/artifacts/quiet-peaks.webp') center/100% 100%;
+  mask-image: linear-gradient(90deg, #000, transparent 43%, transparent 74%, #000);
+  opacity: 0.8;
+}
+.dark .fu-upgrade header:before {
+  filter: invert(1);
+  opacity: 0.46;
+}
+.fu-upgrade header img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #31261a1c);
+}
+.fu-upgrade strong {
+  color: var(--accent-jade);
+  font-weight: 650;
+}
+.fu-name,
+.fu-level,
+.fu-subhead,
+.fu-resource span:first-child,
+.fu-effects > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fu-name {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.fu-name b {
+  font: 600 21px/1.4 var(--fb-type);
+  letter-spacing: 0.05em;
+}
+.fu-name small,
+.fu-head small,
+.fu-level,
+.fu-effects > div:first-child p,
+.fu-upgrade .fb-deltas i {
+  color: var(--text-secondary);
+  font-style: normal;
+  font-size: 13px;
+}
+.fu-level {
+  margin-top: 5px;
+  font-size: 16px;
+}
+.fu-level svg,
+.fu-upgrade .fb-deltas svg {
+  color: var(--accent-gold);
+}
+.fu-level strong {
+  font-size: 19px;
+}
+.fu-head,
+.fu-subhead {
+  border-block: 1px solid var(--fb-line);
+  padding: 6px 7px;
+  background: color-mix(in srgb, var(--accent-gold) 6%, transparent);
+  margin-bottom: 4px;
+}
+.fu-subhead {
+  justify-content: space-between;
+}
+.fu-subhead b,
+.fu-head b {
+  font: 600 15px/1.5 var(--fb-type);
+}
+.fu-upgrade .fb-deltas {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  color: var(--text-primary);
+}
+.fu-upgrade .fb-deltas span,
+.fu-resource,
+.fu-head {
+  display: grid;
+  align-items: center;
+  text-align: right;
+  grid-template-columns: 1.12fr 1fr 1fr;
+}
+.fu-upgrade .fb-deltas span {
+  grid-template-columns: 0.6fr 1fr 24px 1fr;
+  padding: 3px 7px 3px 10px;
+  gap: 4px;
+}
+.fu-upgrade .fb-deltas span:nth-child(even) {
+  background: color-mix(in srgb, var(--accent-jade) 4%, transparent);
+}
+.fu-upgrade .fb-deltas b,
+.fu-head b {
+  text-align: left;
+}
+.fu-upgrade .fb-deltas b {
+  font-weight: 500;
+}
+.fu-upgrade .fb-deltas svg {
+  justify-self: center;
+}
+.fu-resource {
+  padding: 4px 7px;
+}
+.fu-resource img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+.fu-resource span:last-child {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.fu-resource[data-short='true'] span:last-child,
+.fu-resource[data-short='true'] b {
+  color: var(--accent-cinnabar);
+  font-weight: 600;
+}
+.fu-effects {
+  display: grid;
+  gap: 7px;
+}
+.fu-effects > div {
+  border-left: 2px solid var(--fb-line);
+  padding: 6px 9px;
+}
+.fu-effects > div + div {
+  border-color: var(--accent-jade);
+  background: var(--fb-wash);
+}
+.fu-effects span {
+  font: 600 14px/1.55 var(--fb-type);
+  width: 3.2em;
+  flex: none;
+  color: var(--text-secondary);
+}
+.fu-effects > div + div span {
+  color: var(--accent-jade);
+}
+.fu-upgrade .fu-effects p,
+.fu-upgrade .fu-ascend p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+.fu-ascend {
+  text-align: center;
+  background: var(--fb-wash);
+  padding: 10px;
+}
+.fu-ascend b {
+  color: var(--accent-jade);
+}
+.fu-dialog [role='alert'] {
+  text-align: center;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .fu-upgrade {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .fu-upgrade header {
+    gap: 12px;
+    padding: 4px 8px;
+  }
+  .fu-upgrade header img {
+    width: 54px;
+    height: 54px;
+  }
+  .fu-name b {
+    font-size: 18px;
+  }
+  .fu-name small {
+    font-size: 12px;
+  }
+  .fu-level {
+    font-size: 14px;
+    margin-top: 2px;
+  }
+  .fu-level strong {
+    font-size: 16px;
+  }
+  .fu-head,
+  .fu-subhead {
+    padding-block: 4px;
+  }
+  .fu-resource {
+    padding-block: 2px;
+  }
+  .fu-resource span:first-child {
+    gap: 5px;
+  }
+  .fu-resource img {
+    width: 22px;
+    height: 22px;
+  }
+  .fu-upgrade .fb-deltas span {
+    padding-block: 2px;
+  }
+  .fu-upgrade .fb-deltas i {
+    font-size: 12px;
+  }
+  .fu-upgrade .fu-effects p {
+    font-size: 13px;
+  }
+  .fb-confirm-actions {
+    margin-top: 8px;
+  }
+}

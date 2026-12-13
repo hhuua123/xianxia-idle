@@ -1,3 +1,5 @@
+import { ConfirmButton, ConfirmDialog } from '../game/ConfirmButton';
+import { GameButton } from '../game/GameButton';
 import { useMemo, useState } from 'react';
 import { CRAFTING_CONFIG, PET_CONFIG, queryPetOffer, type PetSpecies, type PlayerState } from '@xianxia/shared';
 import { ScrollModal } from '../game';
@@ -11,14 +13,14 @@ function StarterCard({ speciesId, selected, disabled, onPick }: { speciesId: Pet
   const copy = SPECIES_COPY[speciesId];
   return (
     <li>
-      <button type="button" className="pet-starter-card" aria-pressed={selected} disabled={disabled} onClick={onPick}>
+      <GameButton skin="custom" type="button" className="pet-starter-card" aria-pressed={selected} disabled={disabled} onClick={onPick}>
         <PetPortrait speciesId={speciesId} bloodStage={1} alt="" />
         <span className="pet-starter-role">{copy.role}</span>
         <strong>{form.formName}</strong>
         <span className="pet-starter-motto">{copy.motto}</span>
         <span className="pet-starter-assist">助攻 {assist.multiplier} · {assist.channel}</span>
         <span className="pet-starter-effect">{copy.effect}</span>
-      </button>
+      </GameButton>
     </li>
   );
 }
@@ -34,8 +36,8 @@ export function PetLockedIntro({ onSect, onCodex }: { onSect: () => void; onCode
         {STARTER_SPECIES.map((s) => <StarterCard key={s} speciesId={s} selected={false} disabled onPick={() => {}} />)}
       </ul>
       <div className="pet-actions-row pet-actions-row--center">
-        <button type="button" className="pet-btn pet-btn--primary" onClick={onSect}>前往师门拜入宗门</button>
-        <button type="button" className="pet-btn" onClick={onCodex}>先看图鉴</button>
+        <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" onClick={onSect}>前往师门拜入宗门</GameButton>
+        <GameButton skin="secondary" fit type="button" className="pet-btn" onClick={onCodex}>先看图鉴</GameButton>
       </div>
     </div>
   );
@@ -60,14 +62,14 @@ export function PetStarterPicker({ player, busy, onClaim }: { player: PlayerStat
               <PetPortrait speciesId={pick} bloodStage={1} size="thumb" alt="" />
               <div><b>{PET_CONFIG.forms.find((f) => f.speciesId === pick && f.bloodStage === 1)!.formName}</b><br />{speciesName(pick)}系 · {SPECIES_COPY[pick].role}</div>
             </div>
-            <p>选定后不可更改。{Object.keys(offer.plan.grant).length > 0 && <>同时领取入宗赠礼：<GrantList grant={offer.plan.grant} /></>}</p>
+            <p>每个角色仅有一次免费领养机会，选定后不可更改。其余灵兽需另行获取。{Object.keys(offer.plan.grant).length > 0 && <>同时领取入宗赠礼：<GrantList grant={offer.plan.grant} /></>}</p>
             {offer.count === 0 && <p className="pet-error">{petReason(offer.stopReason ?? offer.plan.missing[0])}</p>}
             {offer.count > 0 && offer.plan.capacity.used >= offer.plan.capacity.maximum && <p className="pet-footnote">灵兽袋已满，领养将进入待领记录，扩容后再领。</p>}
             <div className="pet-confirm-actions">
-              <button type="button" className="pet-btn" onClick={() => setPick(null)}>再想想</button>
-              <button type="button" className="pet-btn pet-btn--primary" disabled={busy || offer.count === 0} onClick={() => onClaim(pick)}>
+              <GameButton skin="secondary" fit type="button" className="pet-btn" onClick={() => setPick(null)}>再想想</GameButton>
+              <ConfirmButton risk="change" resetKey={pick} skin="primary" fit className="pet-btn pet-btn--primary" disabled={busy || offer.count === 0} onClick={() => onClaim(pick)}>
                 {busy ? '提交中…' : '结为伙伴'}
-              </button>
+              </ConfirmButton>
             </div>
           </div>
         )}
@@ -112,6 +114,7 @@ export function PetLegacyArchiveTable({ legacy, caption }: { legacy: LegacyArchi
 /** 有旧伙伴存档：旧规则面板之外，展示完整旧档与补偿，由玩家选择迁入。 */
 export function PetMigrationPanel({ yard, offer, busy, onMigrate }: { yard: PetYard; offer: PetOffer; busy: boolean; onMigrate: () => void }) {
   const legacy = yard.legacy;
+  const [review, setReview] = useState(false);
   return (
     <div className="pet-onboard" aria-label="迁入新灵兽苑">
       <p className="pet-kicker">灵兽苑焕新</p>
@@ -120,8 +123,14 @@ export function PetMigrationPanel({ yard, offer, busy, onMigrate }: { yard: PetY
       {legacy && <PetLegacyArchiveTable legacy={legacy} caption="迁入前旧伙伴档案" />}
       <p>补偿：<GrantList grant={offer.plan.grant} /></p>
       {offer.count === 0 && <p className="pet-error">{petReason(offer.stopReason ?? offer.plan.missing[0])}</p>}
-      <button type="button" className="pet-btn pet-btn--primary" disabled={busy || offer.count === 0} onClick={onMigrate}>{busy ? '提交中…' : '确认迁入'}</button>
+      <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={busy || offer.count === 0} onClick={() => setReview(true)}>{busy ? '提交中…' : '确认迁入'}</GameButton>
       <p className="pet-footnote">迁入只能进行一次，不可撤回。</p>
+      {review && <ConfirmDialog title="迁入新灵兽苑" label="确认永久迁入" risk="permanent"
+        resetKey={JSON.stringify(legacy)} disabled={busy || !offer.count} onCancel={() => setReview(false)}
+        onConfirm={() => { setReview(false); onMigrate(); }}>
+        <p><strong>旧伙伴将永久停止助战和喂养。</strong>原有等级与好感仅作档案保留，无法恢复使用。</p>
+        <p>新灵兽需另行领养。一次性补偿 <GrantList grant={offer.plan.grant} /></p>
+      </ConfirmDialog>}
     </div>
   );
 }

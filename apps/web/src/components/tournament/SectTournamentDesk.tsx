@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { playerAvatarPath } from '@xianxia/shared';
 import { usePlayerProfile } from '../../hooks/usePlayerName';
 import { useMemo, useState } from 'react';
@@ -11,8 +12,11 @@ import {
   type TournamentScope,
   type TournamentTrack,
 } from '@xianxia/shared';
-import { settledLocalAction, useGameStore, type ActionFeedback } from '../../stores/gameStore';
+import { confirmProgressionAction } from '../../services/confirmedProgression';
+import { syncClient } from '../../services/syncClient';
+import { useGameStore, type ActionFeedback } from '../../stores/gameStore';
 import { SealBadge, SealButton } from '../game';
+import { PrizePreview, PrizeReceipt } from './TournamentPrizes';
 import { TournamentStage } from './TournamentStage';
 import './tournament.css';
 import { RANK_TOKENS, artBackground, tournamentArt } from './tournamentArt';
@@ -89,7 +93,8 @@ function Board({ record, scope }: { record?: TournamentRecord; scope: Tournament
           </li>
         ))}
       </ol>
-      {record.playerRank > 10 && <p className="td-mine">你：第 {record.playerRank} 名</p>}
+      <p className="td-mine">你：第 {record.playerRank} 名</p>
+      {record.prize && <PrizeReceipt prize={record.prize} />}
     </section>
   );
 }
@@ -123,16 +128,23 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
 
   const enter = async (scope: TournamentScope, track: TournamentTrack) => {
     setBusy(true);
-    const result = await settledLocalAction(act({ type: 'tournament', scope, track }));
-    setBusy(false);
-    if (!result.ok && !result.pending) return notify(result);
-    setWatching(scope);
+    try {
+      const { feedback, confirmed } = await confirmProgressionAction(() => act({ type: 'tournament', scope, track }));
+      if (!confirmed) {
+        const reason = syncClient.getSnapshot().message;
+        const message = reason === 'inventory_full' ? '纳戒已满，整理后可重新报名。'
+          : reason === 'resource_overflow' ? '灵石已达上限，本次未报名。'
+          : BLOCK_TEXT[reason] ?? feedback.message;
+        return notify({ ok: false, message });
+      }
+      setWatching(scope);
+    } finally { setBusy(false); }
   };
 
   const scopePanel = (scope: TournamentScope) => {
-    const track = tournamentTrackFor(player, scope);
     const record = records[scope];
     const todayRecord = record?.dayKey === today ? record : undefined;
+    const track = todayRecord?.track ?? tournamentTrackFor(player, scope);
     const plan = track ? getTournamentEntryPlan(player, scope, track) : { ok: false as const, reason: 'tournament_track_unavailable' };
     const size = track ? getTournamentSize(scope, track) : undefined;
     const finished = todayRecord ? isFinished(todayRecord, readProgress(todayRecord)) : false;
@@ -147,6 +159,7 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
               ? '本宗同境界弟子同台，前八可当日报名川国大比。'
               : '六派同境界弟子同台。练气、筑基需当日内部大比前八；金丹直接报名。'}
           </p>
+          {track && <PrizePreview scope={scope} track={track} realm={todayRecord?.prize?.pillRealm ?? player.realm.realmId} rank={todayRecord?.prize ? todayRecord.playerRank : undefined} />}
           <div className="td-status">
             今日 ·{' '}
             {todayRecord ? (
@@ -179,6 +192,7 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
             <>
               <Podium record={record} />
               <p className="td-mine">你：第 {record.playerRank} 名</p>
+              {record.prize && <PrizeReceipt prize={record.prize} />}
             </>
           ) : (
             <p className="sect-intro">尚无届次记录，报名后即开赛，一口气打到决出魁首。</p>
@@ -193,9 +207,9 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
       <h3>宗门大比</h3>
       <nav className="td-tabs" aria-label="大比事务">
         {TABS.map((entry) => (
-          <button key={entry.id} type="button" aria-pressed={tab === entry.id} onClick={() => setTab(entry.id)}>
+          <GameButton skin="custom" key={entry.id} type="button" aria-pressed={tab === entry.id} onClick={() => setTab(entry.id)}>
             {entry.label}
-          </button>
+          </GameButton>
         ))}
       </nav>
       {tab === 'board' ? (

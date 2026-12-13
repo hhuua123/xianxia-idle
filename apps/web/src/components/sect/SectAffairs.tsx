@@ -1,9 +1,12 @@
+import { PurchaseControl } from '../game/PurchaseControl';
+import { ConfirmButton } from '../game/ConfirmButton';
+import { ActionStatus } from '../game/ActionStatus';
 import { useActionNotice } from '../game/ActionNotice';
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   getCurrentSectBounties, getRealmConfig, getSectRetreatPlan, SECT_RETREAT_TIERS, getWorkshopToolOffers,
-  getAlchemyPillOffers, getAlchemy, alchemyQuote, getItemConfig,
-  unitsToMicros, CULTIVATION_MICROS_PER_POINT, TIME, type PlayerState, type AlchemyIntent,
+  getAlchemyPillOffers, getItemConfig,
+  unitsToMicros, CULTIVATION_MICROS_PER_POINT, TIME, type PlayerState,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type SectCommand } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
@@ -34,7 +37,9 @@ export function SectBountyBoard({player, run}: {player: PlayerState; run: Run}) 
     {!rows.length && <p className="sect-intro">练气后可领取师门悬赏。</p>}
     <ScrollModal open={!!plan} title="确认悬赏交付" onClose={() => setSelected(null)}>{plan && <>
       <h3>{plan.name}</h3><p>本次交付{plan.costItems.map((c) => <span key={c.itemId}> <ItemName itemId={c.itemId}/> ×{c.quantity}</span>)}。</p>
-      <p>锁定物品不会消耗，交付后无法撤回。</p><SealButton disabled={pending || !plan.eligible} onClick={() => {run({type:'bounty',bountyId:plan.id});setSelected(null);}}>确认交付</SealButton>
+      <p>交付后以上物品无法取回，锁定物品保留。今日不可再次交付此单。</p>
+      <p>获得 {plan.contributionReward > 0 && <>贡献 +{plan.contributionReward} </>}{plan.spiritStoneReward > 0 && <>灵石 +{plan.spiritStoneReward} </>}{plan.itemRewards.map(x => <span key={x.itemId}><ItemName itemId={x.itemId}/> ×{x.quantity}</span>)}</p>
+      <ConfirmButton risk="change" resetKey={plan.id} variant="jade" disabled={pending || !plan.eligible} onClick={() => {run({type:'bounty',bountyId:plan.id});setSelected(null);}}>确认交付</ConfirmButton>
     </>}</ScrollModal>
   </section>;
 }
@@ -81,7 +86,7 @@ export function SectRetreatRoom({player}: {player: PlayerState; run: Run}) {
       {tier&&<p className="sect-retreat-gain" title="按当前修炼效率折算，仅增修为">预计修为 <strong>+{amount(plan.gainMicro)}</strong></p>}<p className="retreat-yield-note">按当前修炼效率折算，仅增修为。</p>
       <SealButton disabled={active||pending||!!plan.reason} onClick={()=>{submitted.current=false;setNotice('');setCount(3);}}>{active?'闭关中…':plan.done?'今日已闭关':'确认闭关'}</SealButton>
       {plan.reason&&<p role="status">{retreatReason[plan.reason]??'当前不可闭关'}</p>}
-      {pending&&<SealButton disabled={busy} onClick={()=>void syncClient.syncNow().catch(()=>setNotice('尚未确认，可稍后再次核对。'))}>核对原请求</SealButton>}
+      {pending&&<ActionStatus waiting={busy}><SealButton disabled={busy} onClick={()=>void syncClient.syncNow().catch(()=>setNotice('尚未确认，可稍后再次核对。'))}>核对原请求</SealButton></ActionStatus>}
       <p className="sect-affairs-note">每日次数随转派保留。</p>
     </div>
     <ScrollModal open={reward!==null} title="闭关圆满" onClose={()=>setReward(null)}><div className="retreat-result"><h3>{plan.roomName}</h3><p>修为收益</p><strong>+{amount(reward??'0')}</strong><p>修为已入账</p></div></ScrollModal>
@@ -89,27 +94,13 @@ export function SectRetreatRoom({player}: {player: PlayerState; run: Run}) {
 }
 
 export function WorkshopMerchant({profession,toolsOnly=false}: {profession: 'alchemy' | 'forging';toolsOnly?:boolean}) {
-  const player=useGameStore((s)=>s.player),pending=usePending();
-  const [notice,setNotice]=useActionNotice(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState<string|null>(null);
+  const player=useGameStore((s)=>s.player);
   const tools=getWorkshopToolOffers(player,profession);
   const pills=profession==='alchemy'&&!toolsOnly?getAlchemyPillOffers(player).filter((p)=>p.realmId==='qi'):[];
-  const tool=tools.find((t)=>t.itemId===confirm),pill=pills.find((p)=>p.itemId===confirm);
-  async function buy() {
-    if(busy||pending||!confirm)return;
-    setBusy(true);
-    try {
-      const p=useGameStore.getState().player;
-      const intent: AlchemyIntent={type:'buyPill',itemId:confirm,quantity:1};
-      const result=await settledLocalAction(tool
-        ?useGameStore.getState().sectAction({type:'buyWorkshopTool',profession,itemId:confirm})
-        :useGameStore.getState().growthAction({type:'alchemy',intent,actionId:getAlchemy(p).actionId+1,quote:alchemyQuote(p,intent)}));
-      setNotice(result.message);if(result.ok)setConfirm(null);
-    } catch {setNotice('交易结果尚未确认，请先核对同步状态。');} finally {setBusy(false);}
-  }
   return <section className="sect-workshop-merchant" aria-label={profession==='alchemy'?(toolsOnly?'丹炉购置':'长老直售'):'器鼎购置'}>
     {!toolsOnly&&<h3>{profession==='alchemy'?'长老直售':'器鼎购置'}</h3>}<div className="sect-merchant-grid">
-      {pills.map((p)=><article key={p.itemId}><img src={getItemConfig(p.itemId)?.icon} alt=""/><div><h4><ItemName itemId={p.itemId}/></h4><p><GameNumber value={p.price}/> 灵石 · 今日余 {p.remaining}/{p.dailyLimit}</p><SealButton disabled={busy||pending||p.remaining<1||player.resources.spiritStone<unitsToMicros(p.price)} onClick={()=>setConfirm(p.itemId)}>购买一颗</SealButton></div></article>)}
-      {tools.map((t)=><article key={t.itemId}><img src={getItemConfig(t.itemId)?.icon} alt=""/><div><h4><ItemName itemId={t.itemId}/> <ItemGrade itemId={t.itemId}/></h4><p>{toolsOnly?`地火租金降低${t.discountPercent}% · ${getRealmConfig(t.realmId).name}可用`:getItemConfig(t.itemId)?.description}</p><p><GameNumber value={t.price}/> 灵石 · 购入一次，持续生效</p><SealButton disabled={busy||pending||!t.affordable} onClick={()=>setConfirm(t.itemId)}>{t.owned?'已持有':t.realmRequired?'筑基解锁':'购入炉鼎'}</SealButton></div></article>)}
-    </div><ScrollModal open={!!confirm} title="确认购买" onClose={()=>setConfirm(null)}>{confirm&&<><p>购买 <ItemName itemId={confirm}/>，消耗 {tool?.price??pill?.price} 灵石。</p><SealButton disabled={busy||pending||(!!tool&&!tool.affordable)||(!!pill&&pill.remaining<1)} onClick={()=>void buy()}>确认购买</SealButton></>}</ScrollModal>
+      {pills.map((p)=><article key={p.itemId}><img src={getItemConfig(p.itemId)?.icon} alt=""/><div><h4><ItemName itemId={p.itemId}/></h4><p><GameNumber value={p.price}/> 灵石 · 今日余 {p.remaining}/{p.dailyLimit}</p><PurchaseControl source={{type:'pill'}} itemId={p.itemId} price={p.price} remaining={p.remaining}/></div></article>)}
+      {tools.map((t)=><article key={t.itemId}><img src={getItemConfig(t.itemId)?.icon} alt=""/><div><h4><ItemName itemId={t.itemId}/> <ItemGrade itemId={t.itemId}/></h4><p>{toolsOnly?`地火租金降低${t.discountPercent}% · ${getRealmConfig(t.realmId).name}可用`:getItemConfig(t.itemId)?.description}</p><p><GameNumber value={t.price}/> 灵石 · 购入一次，持续生效</p><PurchaseControl source={{type:'tool',profession}} itemId={t.itemId} price={t.price} disabled={!t.affordable} label={t.owned?'已持有':t.realmRequired?'筑基解锁':'购入炉鼎'} text={t.owned?'已持有':t.realmRequired?'筑基解锁':'购入炉鼎'}/></div></article>)}
+    </div>
   </section>;
 }

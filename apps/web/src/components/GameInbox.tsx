@@ -1,3 +1,6 @@
+import { GameButton } from './game/GameButton';
+import { ActionStatus } from './game/ActionStatus';
+import { ActionNotice } from './game/ActionNotice';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Mail, MailOpen, Gift, RotateCw, Megaphone } from 'lucide-react';
 import { getItemConfig, giftName, type InboxLetter } from '@xianxia/shared';
@@ -78,7 +81,7 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
   }
   return (
     <>
-      <button
+      <GameButton skin="custom"
         type="button"
         className="inbox-trigger"
         aria-label="游戏邮箱"
@@ -91,7 +94,7 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
       >
         <Mail size={21} />
         {waiting && <i />}
-      </button>
+      </GameButton>
       <ScrollModal
         title="游戏邮箱"
         open={open}
@@ -106,7 +109,7 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
             <span>
               {letters.length} 封来信 · {letters.filter((l) => !l.readAt).length} 封未读
             </span>
-            <button
+            <GameButton skin="custom"
               disabled={busy || loading}
               onClick={() => {
                 setMessage('');
@@ -115,13 +118,13 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
             >
               <RotateCw size={14} />
               收信
-            </button>
+            </GameButton>
           </header>
-          {loading && <p role="status">收信中…</p>}
+          {loading && <ActionStatus waiting>收信中…</ActionStatus>}
           {!loading && !message && !letters.length && <p>山静云闲，暂无来信。</p>}
           {current ? (
             <article>
-              <button
+              <GameButton skin="custom"
                 disabled={busy || loading}
                 onClick={() => {
                   select('');
@@ -129,7 +132,7 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
                 }}
               >
                 ‹ 返回信笺
-              </button>
+              </GameButton>
               <h3>{current.title}</h3>
               <small>传书 · {when(current.createdAt)}</small>
               <p>{current.body}</p>
@@ -166,7 +169,7 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
             </article>
           ) : (
             letters.map((l) => (
-              <button
+              <GameButton skin="custom"
                 type="button"
                 disabled={busy || loading}
                 className="inbox-row"
@@ -187,10 +190,10 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
                   </small>
                 </span>
                 {!!l.gifts.length && <em>{l.claimedAt ? '已领取' : '待领取'}</em>}
-              </button>
+              </GameButton>
             ))
           )}
-          {message && <p role="status">{message}</p>}
+          <ActionNotice message={message}/>
         </section>
       </ScrollModal>
     </>

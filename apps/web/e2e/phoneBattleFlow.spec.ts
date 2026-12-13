@@ -21,6 +21,8 @@ test('安装模式下背景覆盖安全区，控件留在可用区域，纵向�
     const scene = page.locator('.lv2-scene');
     await expect.poll(() => scene.boundingBox()).toEqual({x:0,y:0,width,height});
     expect((await page.locator('.lv2-topbar').boundingBox())!.y).toBe(54);
+    await expect(page.locator('.lv2-topbar')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    expect(await page.locator('#root').evaluate(el=>getComputedStyle(el,'::after').content)).toBe('none');
     const log = (await page.locator('.lv2-log').boundingBox())!;
     expect(log.y + log.height).toBeLessThanOrEqual(height-34);
     expect(await page.evaluate(() => {
@@ -53,7 +55,7 @@ test('安装模式下背景覆盖安全区，控件留在可用区域，纵向�
   })).toEqual([true,true,false,true,false,true,false]);
 });
 
-for (const mode of ['sell','cancel','network','changed'] as const) test('离开天川后收到慢战报，出售清单 '+mode, async ({ page }, info) => {
+for (const mode of ['sell','cancel','network','changed','leave'] as const) test('离开天川后收到慢战报，出售清单 '+mode, async ({ page }, info) => {
   const player = playerWithGear();
   await enterWithPlayer(page, player, {autoFlush:false});
   await navigateTo(page,'地图');
@@ -95,9 +97,12 @@ for (const mode of ['sell','cancel','network','changed'] as const) test('离开�
       await btn(page,'出售此件').tap();
     }
     await btn(page,'确认出售').tap();
-    await expect(btn(page,'等待结算…')).toBeDisabled();
+    await expect(btn(page,'取消等待')).toBeVisible();
+    await expect(page.locator('dialog.inventory-dialog[open]')).toHaveCount(0);
+    await expect(page.locator('.action-status-stack')).toContainText('结算后出售');
     expect(sales).toHaveLength(0);
     if (mode==='cancel') await btn(page,'取消等待').tap();
+    if (mode==='leave') { await btn(page,'返回大厅').tap(); await navigateTo(page,'纳戒'); }
     if (mode==='sell') await page.screenshot({path:info.outputPath('pending.png')});
     release();
     if (mode==='network') {

@@ -21,8 +21,12 @@ import {
   runSectTournament,
   type TournamentScope,
   type TournamentTrack,
+  type TournamentPrize,
 } from './sectTournament';
 import { clonePlayerState } from './state';
+import { tournamentPrizeRows } from './tournamentPrizes';
+import { addItem } from './inventory';
+import { unitsToMicros } from './precision';
 import { createPlayerCombatUnit } from './stats';
 
 /** 大比种子派生用途号（与其他模块的 nonce 互不相干：输入是一次性动作种子） */
@@ -71,7 +75,7 @@ export function enterSectTournament(
   scope: TournamentScope,
   track: TournamentTrack,
   seed: BattleSeed,
-): GameActionResult<{ scope: TournamentScope; track: TournamentTrack; playerRank: number; qualifiesChuanguo?: boolean }> {
+): GameActionResult<{ scope: TournamentScope; track: TournamentTrack; playerRank: number; prize: TournamentPrize; qualifiesChuanguo?: boolean }> {
   const plan = getTournamentEntryPlan(state, scope, track);
   if (!plan.ok) return rejectAction(state, plan.reason);
   if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh))
@@ -85,12 +89,25 @@ export function enterSectTournament(
     playerUnit: createPlayerCombatUnit(state),
     ...(scope === 'chuanguo' && state.sect.tournaments?.sect ? { sectRecord: state.sect.tournaments.sect } : {}),
   }, SECT_TOURNAMENT_CONFIG);
-  const next = clonePlayerState(state);
-  next.sect.tournaments = { ...state.sect.tournaments, [scope]: record };
+  const prize = tournamentPrizeRows(scope, track, state.realm.realmId)
+    .find(row => record.playerRank <= row.to)?.prize;
+  if (!prize) return rejectAction(state, 'tournament_track_unavailable');
+  // Keep the daily slot, the qualification and the entire award atomic.
+  let next = clonePlayerState(state);
+  const stones = state.resources.spiritStone + unitsToMicros(prize.stones);
+  if (!Number.isSafeInteger(stones)) return rejectAction(state, 'resource_overflow');
+  for (const { itemId, quantity } of prize.items) {
+    const added = addItem(next, itemId, quantity);
+    if (!added.ok) return rejectAction(state, added.reason);
+    next = added.nextState;
+  }
+  next.resources.spiritStone = stones;
+  next.sect.tournaments = { ...state.sect.tournaments, [scope]: { ...record, prize } };
   return succeedAction(next, {
     scope,
     track,
     playerRank: record.playerRank,
+    prize,
     ...(record.qualifiesChuanguo !== undefined ? { qualifiesChuanguo: record.qualifiesChuanguo } : {}),
   });
 }

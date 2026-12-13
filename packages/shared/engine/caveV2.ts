@@ -1,3 +1,4 @@
+import { artifactCaveBp } from './artifactLife';
 import type { CaveFacilityId, PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
 import { systemCaveOutputPct } from './systemEffects';
@@ -8,8 +9,13 @@ import { CAVE_V2_IDS, CAVE_STORAGE, caveV2Levels, CAVE_V2_RECRUIT_CAP, QI_V2, ca
 const cave = QI_V2.cave;
 const people = (state: PlayerState) => CAVE_V2_IDS.reduce((n,id) => n + state.caveServants[id],0);
 
+function caveGrossMicro(state: PlayerState, id: CaveFacilityId, bonus = artifactCaveBp(state,id)) {
+  const base = unitsToMicros(caveV2Output(state,id) * state.caveServants[id]);
+  return Math.floor(base * (100 + systemCaveOutputPct(state,id)) / 100) + Math.round(base * bonus / 10000);
+}
+
 export function getCavePayroll(state: PlayerState) {
-  const gross = caveV2Output(state,'farm') * state.caveServants.farm * (100 + systemCaveOutputPct(state,'farm')) / 100;
+  const gross = caveGrossMicro(state, 'farm') / MICRO;
   const wages = CAVE_V2_IDS.reduce((sum,id) => sum + state.caveServants[id] * caveV2Wage(state,id),0);
   const capacity = caveV2Capacity(state,'food') / MICRO;
   const food = Math.floor(state.resources.food / MICRO);
@@ -89,27 +95,54 @@ export function settleCaveV2(state: PlayerState,next:PlayerState, elapsedMs: num
   const resourcesAfter = {...state.resources};
   const gainedMicro: PlayerState['resources'] = {food:0,wood:0,iron:0,herb:0,rawOre:0,spiritStone:0};
   const lostMicro: Partial<PlayerState['resources']> = {};
-  if (!rounds) return {resourcesAfter,gainedMicro,lostMicro,halted:state.caveHalted,rounds,paidRounds:0};
-  const {capacity,gross,wages} = getCavePayroll(state);
-  const food = state.resources.food;
-  // 系统领取可让灵粮超出仓容：溢出部分保留，仅在回落到仓容以下后才继续入库。
-  const foodCeiling = Math.max(unitsToMicros(capacity),food);
-  const beforeLast = cavePayrollAfter(food,foodCeiling,unitsToMicros(gross),unitsToMicros(wages),rounds-1);
-  const {food:finalFood,paid} = cavePayrollAfter(food,foodCeiling,unitsToMicros(gross),unitsToMicros(wages),rounds);
-  const paidLast = paid > beforeLast.paid;
-  next.qiV2!.lastPayroll = {wages,paid:paidLast};
-  resourcesAfter.food = finalFood;
-  gainedMicro.food = finalFood-food;
-  lostMicro.food = food+unitsToMicros(gross*rounds-wages*paid)-finalFood;
-  for (const id of CAVE_V2_IDS) {
-    if (id === 'farm') continue;
+  // Carry only artifact work (micro-units × milliseconds) over an equipment change.
+  // The first round can involve two builds. All following complete rounds are identical.
+  const carry = state.qiV2!.artifactCaveWork ?? CAVE_V2_IDS.map(() => 0);
+  const period = cave.roundMs;
+  const tail = eligibleMs === elapsedMs ? next.qiV2!.cavePhaseMs : 0;
+  const firstMs = rounds ? period - phaseMs : Math.min(eligibleMs, tail);
+  const lines = CAVE_V2_IDS.map((id,i) => {
     const key = cave.facilities[id].resource as CaveWarehouse;
-    const produced = Math.floor(unitsToMicros(caveV2Output(state,id)*state.caveServants[id]*paid)*(100+systemCaveOutputPct(state,id))/100);
-    const credited = Math.max(0,Math.min(produced,caveV2Capacity(state,key)-state.resources[key]));
+    const base = caveGrossMicro(state,id,0);
+    const gross = caveGrossMicro(state,id);
+    const work = carry[i] + (gross-base) * firstMs;
+    const partial = rounds ? work % period + (gross-base) * tail : eligibleMs === elapsedMs ? work : 0;
+    return {id,key,gross,first:base + Math.floor(work/period),partial};
+  });
+  const saveCarry = () => {
+    if (lines.some(line => line.partial)) next.qiV2!.artifactCaveWork = lines.map(line=>line.partial);
+    else delete next.qiV2!.artifactCaveWork;
+  };
+  if (!rounds) {
+    saveCarry();
+    return {resourcesAfter,gainedMicro,lostMicro,halted:state.caveHalted,rounds,paidRounds:0};
+  }
+  const {capacity,wages} = getCavePayroll(state);
+  const farm = lines.find(line=>line.id==='farm')!;
+  const food = state.resources.food;
+  const foodCeiling = Math.max(unitsToMicros(capacity),food);
+  const first = cavePayrollAfter(food,foodCeiling,farm.first,unitsToMicros(wages),1);
+  const payroll = (count:number) => cavePayrollAfter(first.food,foodCeiling,farm.gross,unitsToMicros(wages),count);
+  const rest = payroll(rounds-1);
+  const paid = first.paid + rest.paid;
+  const paidLast = rounds === 1 ? first.paid > 0 : rest.paid > payroll(rounds-2).paid;
+  next.qiV2!.lastPayroll = {wages,paid:paidLast};
+  resourcesAfter.food = rest.food;
+  gainedMicro.food = rest.food-food;
+  lostMicro.food = food+farm.first+farm.gross*(rounds-1)-unitsToMicros(wages)*paid-rest.food;
+  if (rest.food >= foodCeiling) farm.partial -= farm.partial % period;
+  for (const line of lines) {
+    if (line.id === 'farm') continue;
+    const {key} = line;
+    const produced = line.first * first.paid + line.gross * rest.paid;
+    const limit = caveV2Capacity(state,key);
+    const credited = Math.max(0,Math.min(produced,limit-state.resources[key]));
     resourcesAfter[key] += credited;
     gainedMicro[key] = credited;
+    if (!first.paid || resourcesAfter[key]>=limit) line.partial -= line.partial % period;
     if (produced > credited) lostMicro[key] = produced-credited;
   }
+  saveCarry();
   return {resourcesAfter,gainedMicro,lostMicro,halted:!paidLast,rounds,paidRounds:paid};
 }
 
@@ -125,7 +158,7 @@ export function getCaveV2Forecast(state: PlayerState, id: CaveFacilityId) {
   const workers = state.caveServants[id];
   const {capacity:foodCap,gross,wages} = getCavePayroll(state);
   const food = state.resources.food;
-  const output = caveV2Output(state,id) * workers * (100 + systemCaveOutputPct(state,id)) / 100;
+  const output = caveGrossMicro(state, id) / MICRO;
   const wait = (rounds: number | bigint): WarehouseEta => {
     const elapsed = BigInt(rounds) * BigInt(cave.roundMs) - BigInt(state.qiV2!.cavePhaseMs);
     return {status:'waiting',milliseconds:elapsed <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(elapsed) : elapsed.toString()};

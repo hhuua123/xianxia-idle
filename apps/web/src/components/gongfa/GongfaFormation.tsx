@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useState } from 'react';
 import { GONGFA_RULES, REALMS, getSkillCapacity, getGongfa, type PlayerState } from '@xianxia/shared';
 import { GongfaArtwork, GongfaName } from './GongfaArtwork';
@@ -26,7 +27,7 @@ export function GongfaFormation({player, category, onSelect, onConfigure, reorde
           onDragOver={e => {if(category==='attack' && id && dragged!==null) e.preventDefault();}}
           onDrop={e => {e.preventDefault(); if(dragged!==null && id) void reorder(dragged,index); setDragged(null);}}>
           <span className="gongfa-form-number">— 第{['一','二','三'][index]}{category === 'attack' ? '式' : '阵'} —</span>
-          <button type="button" className="gongfa-form-orb" disabled={locked}
+          <GameButton skin="custom" type="button" className="gongfa-form-orb" disabled={locked}
             draggable={!!id && category==='attack' && ids.length>1}
             onDragStart={()=>setDragged(index)} onDragEnd={()=>setDragged(null)}
             aria-label={locked ? `${unlock}解锁` : `第 ${index+1} 槽 · ${id ? getGongfa(id)?.name : '配置功法'}`}
@@ -36,13 +37,13 @@ export function GongfaFormation({player, category, onSelect, onConfigure, reorde
               {locked ? <><rect x="47" y="62" width="28" height="23" rx="3" strokeWidth="2.3"/><path d="M52 62v-7a9 9 0 0 1 18 0v7" strokeWidth="2.3"/><circle cx="61" cy="73" r="2" fill="currentColor"/></> : <path d="M54 68h18m-9-9v18" strokeWidth="2.3"/>}
             </svg>}
             {id && <i className="gongfa-form-seal" aria-hidden="true" />}
-          </button>
+          </GameButton>
           <h4>{id ? <GongfaName player={player} skillId={id} /> : locked ? `${unlock}解锁` : '虚位待招'}</h4>
           {locked ? <p>尚未开启</p> : <div className="gongfa-form-actions">
-            <button type="button" onClick={()=>onConfigure(index)}>{id ? '更换功法' : '配置功法'}</button>
+            <GameButton skin="custom" type="button" onClick={()=>onConfigure(index)}>{id ? '更换功法' : '配置功法'}</GameButton>
             {id && category==='attack' && ids.length>1 && <span className="gongfa-form-reorder">
-              <button type="button" disabled={index===0} aria-label={`前移 ${getGongfa(id)?.name}`} onClick={()=>void reorder(index,index-1)}>←</button>
-              <button type="button" disabled={index+1>=ids.length} aria-label={`后移 ${getGongfa(id)?.name}`} onClick={()=>void reorder(index,index+1)}>→</button>
+              <GameButton skin="custom" type="button" disabled={index===0} aria-label={`前移 ${getGongfa(id)?.name}`} onClick={()=>void reorder(index,index-1)}>←</GameButton>
+              <GameButton skin="custom" type="button" disabled={index+1>=ids.length} aria-label={`后移 ${getGongfa(id)?.name}`} onClick={()=>void reorder(index,index+1)}>→</GameButton>
             </span>}
           </div>}
         </li>;

@@ -130,6 +130,7 @@ async function main() {
     pet.state.realm.realmId = 'foundation';
     pet.state.lifespan.base = getRealmConfig('foundation').baseLifespan;
     pet.state = joinSect(pet.state, 'qingyun').nextState;
+    pet.state.mapProgress.lessons = [...GUIDE_MODULES];
     pet.state.spiritArrayLevel = 8;
     pet.state.spiritQi = getSpiritArrayLevel(8).poolCapacity;
     pet.state.resources.spiritStone = unitsToMicros(1000);

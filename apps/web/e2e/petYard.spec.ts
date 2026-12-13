@@ -26,6 +26,8 @@ function foundationPlayer(): PlayerState {
 }
 
 async function seed(page: Page, player: PlayerState) {
+  if (player.qiV2) player.qiV2.rootTested = true;
+  player.mapProgress.lessons = [...shared.GUIDE_MODULES];
   await enterWithPlayer(page, player);
 }
 const saved = (page: Page): Promise<PlayerState> => settledPlayer(page);
@@ -37,7 +39,10 @@ test('V3 灵兽真实流程：领宠→出战→修炼一阶→洗练一次→�
 
   // 入宗免费三选一（V3 领养带随机资质，由服务端种子决定）
   await page.getByRole('radiogroup', { name: '选择初始灵兽' }).getByRole('button').first().click();
-  await page.getByRole('dialog', { name: '确认领养' }).getByRole('button', { name: '结为伙伴' }).click();
+  const adopt = page.getByRole('dialog', { name: '确认领养' });
+  await expect(adopt).toContainText('一次免费领养机会');
+  await expect(adopt.getByRole('button', { name: '结为伙伴' })).toBeDisabled();
+  await adopt.getByRole('button', { name: '结为伙伴' }).click();
   const heroName = page.locator('#pet-hero-name');
   await expect(heroName).toHaveText('青狼');
   await expect.poll(async () => (await saved(page)).pets!.owned.map((pet) => pet.speciesId)).toEqual(['wolf']);
@@ -46,18 +51,19 @@ test('V3 灵兽真实流程：领宠→出战→修炼一阶→洗练一次→�
   await expect.poll(async () => (await saved(page)).pets!.activePetId).toBe(1);
 
   // 修炼一阶：境界节点 +1，消耗灵气
-  const growth = page.getByRole('navigation', { name: '培养方式' });
-  await growth.getByRole('button', { name: '修炼', exact: true }).click();
+  await page.getByRole('button', { name: '修炼', exact: true }).click();
   const node = (await saved(page)).pets!.owned[0].v3!.node;
   await page.getByRole('button', { name: '修炼一阶', exact: true }).click();
   await expect.poll(async () => (await saved(page)).pets!.owned[0].v3!.node).toBe(node + 1);
 
+  await page.keyboard.press('Escape');
   // 洗练一次：消耗洗髓丹
-  await growth.getByRole('button', { name: '洗练', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '洗髓易质' })).toBeVisible();
+  await page.getByRole('button', { name: '洗练', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '灵兽洗练' })).toBeVisible();
   const marrow = (state: PlayerState) => state.inventory.filter((i) => i.itemId === 'pet_marrow').reduce((n, i) => n + i.quantity, 0);
   const before = marrow(await saved(page));
   await page.getByRole('button', { name: '洗练一次', exact: true }).click();
+  await page.getByRole('button', {name: '确认执行'}).click();
   await expect.poll(async () => marrow(await saved(page))).toBeLessThan(before);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -126,6 +132,7 @@ for (const width of [375, 1280]) {
 
     // 迁入后直接进入灵兽 V3：旧伙伴档案只读保存在「旧物」里。
     await page.getByRole('button', { name: '确认迁入' }).click();
+    await page.getByRole('button', { name: '确认永久迁入' }).click();
     await expect(page.getByRole('button', { name: '确认迁入' })).toHaveCount(0);
     await expect.poll(async () => (await saved(page)).pets?.legacy?.companions.owned.length).toBe(3);
     const state = await saved(page);

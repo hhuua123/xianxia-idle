@@ -26,6 +26,7 @@ for (const width of [375, 1280]) for (const dark of [false, true]) {
     // 礼物改为勾选，勾上即赠一份。
     await modal.getByRole('checkbox', { name: `${g.getItemConfig('lingcao_2')!.name} ×10`, exact: true }).check();
     await modal.getByRole('button', { name: '确认赠与楚明炉' }).click();
+    await page.getByRole('button',{ name:'确认送出', exact:true }).click();
     await expect(page.locator('.action-notice-stack')).toContainText('收下了你的心意');
     const saved = await settledPlayer(page);
     expect(saved.alchemy!.affinity['qingyun:alchemy']).toBe(g.getItemConfig('lingcao_2')!.sellPrice);

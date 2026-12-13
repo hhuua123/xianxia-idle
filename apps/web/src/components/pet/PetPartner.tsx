@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { usePhone } from '../phone/PhonePages';
 import { useState, type ReactNode } from 'react';
@@ -28,7 +29,7 @@ export function PetRoster({ yard, selectedId, onSelect, onAcquire }: {
           const active = yard.activePetId === pet.petId;
           return (
             <li key={pet.petId}>
-              <button type="button" className="pet-roster-item" aria-pressed={selectedId === pet.petId} onClick={() => onSelect(pet.petId)}
+              <GameButton skin="custom" type="button" className="pet-roster-item" aria-pressed={selectedId === pet.petId} onClick={() => onSelect(pet.petId)}
                 aria-label={`${form.formName} #${pet.petId}${pet.nickname ? `（${pet.nickname}）` : ''} ${realmPeriodName(pet.v3 ? petV3Node(pet.v3.node).realmId : petRealmOf(pet), pet.v3 ? petV3Node(pet.v3.node).periodIndex : pet.periodIndex)}${active ? ' 出战中' : ''}${pet.locked ? ' 已锁定' : ''}`}>
                 <PetPortrait speciesId={pet.speciesId} bloodStage={pet.bloodStage} size="thumb" alt="" />
                 <span className="pet-roster-text">
@@ -40,16 +41,16 @@ export function PetRoster({ yard, selectedId, onSelect, onAcquire }: {
                   {active && <span className="pet-flag pet-flag--active">战</span>}
                   {pet.locked && <span className="pet-flag pet-flag--lock">锁</span>}
                 </span>
-              </button>
+              </GameButton>
             </li>
           );
         })}
         {Array.from({ length: empty }, (_, i) => (
           <li key={`empty-${i}`}>
-            <button type="button" className="pet-roster-item pet-roster-empty" aria-label="空位 收服新灵兽" onClick={onAcquire}>
+            <GameButton skin="custom" type="button" className="pet-roster-item pet-roster-empty" aria-label="空位 收服新灵兽" onClick={onAcquire}>
               <span className="pet-roster-empty-mark" aria-hidden="true">＋</span>
               <span className="pet-roster-text"><strong>空位</strong><small>收服新灵兽</small></span>
-            </button>
+            </GameButton>
           </li>
         ))}
       </ul>
@@ -110,12 +111,12 @@ export function PetHero({ entry, yard, busy, onActive, onLock, onDispose, cultiv
         </div>
         <p className="pet-hero-motto">{copy.motto}</p>
         <div className="pet-hero-actions">
-          <button type="button" className="pet-btn pet-btn--primary" disabled={busy} onClick={onActive}
-            aria-pressed={active}>{active ? '撤下休整' : '设为出战'}</button>
-          <button type="button" className="pet-btn" disabled={busy} onClick={onLock} aria-pressed={pet.locked}>
+          <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={busy} onClick={onActive}
+            aria-pressed={active}>{active ? '撤下休整' : '设为出战'}</GameButton>
+          <GameButton skin="secondary" fit type="button" className="pet-btn" disabled={busy} onClick={onLock} aria-pressed={pet.locked}>
             {pet.locked ? '解除锁定' : '锁定'}
-          </button>
-          <button type="button" className="pet-btn pet-btn--quiet" disabled={busy || !!pet.v3 && (active || pet.locked)} onClick={onDispose}>{pet.v3 ? '解灵' : '灵解 / 放生'}</button>
+          </GameButton>
+          <GameButton skin="link" fit type="button" className="pet-btn pet-btn--quiet" disabled={busy || !!pet.v3 && (active || pet.locked)} onClick={onDispose}>{pet.v3 ? '解灵' : '灵解 / 放生'}</GameButton>
         </div>
         {cultivationActions}
         {!active && <p className="pet-hero-note">{pet.v3 ? '未出战 · 已激活的皇级共契仍生效' : '未出战：战斗效果与光环当前不生效。换宠需在战斗外进行。'}</p>}
@@ -150,7 +151,7 @@ export function PetCombatCard({ entry, active }: { entry: PetEntry; active: bool
           <dd><AttributeNumber value={stats[id]} suffix={percent ? '%' : ''} /></dd></div>)}
         <div className="pv-gold"><dt>金资质</dt><dd>{petV3GoldCount(pet.v3)} / {COMBAT_STAT_IDS.length}</dd></div>
       </> : STAT_ROWS.map(([id,label]) => <div key={id}><dt>{label}</dt><dd><GameNumber value={stats[id]} suffix={id === 'accuracy' || id === 'crit' ? '%' : ''}/></dd></div>)}</dl>
-      <button type="button" className="pet-link pet-sources-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>查看全部属性与战斗说明</button>
+      <GameButton skin="link" fit type="button" className="pet-link pet-sources-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>查看全部属性与战斗说明</GameButton>
       <div className="pet-assist"><p className="pet-assist-line"><span className="pet-assist-cycle">独立参战 · 速度 <b>{number(stats.speed)}</b></span><span aria-hidden="true">→</span><span>{assist.skillName} · <span className="pet-dmg" data-channel={assist.channelTone}>{assist.channel}</span></span></p>
         <p><span className="pet-assist-label">皇级共契</span>{bonus.fraction > 0 ? <>宿主{name(bonus.stat)} +{number(bonus.fraction*100)}% · 同属性取最高</> : '未激活'}</p></div>
       <ScrollModal open={open} focusTitle onClose={()=>setOpen(false)} title="灵兽属性与战斗说明" className="pet-modal pet-v3">      <div className="pet-v3-attributes"><table className="pv-stats"><thead><tr><th>属性</th><th>当前面板</th><th>成长资质</th></tr></thead><tbody>{COMBAT_STAT_IDS.map(id => <tr key={id}><th>{name(id)}</th><td>{number(stats[id])}</td><td>{number(aptitudes[id])}</td></tr>)}</tbody></table><p className="pet-footnote">面板包含境界成长、资质、已解锁血脉天赋和自身潜能。灵兽不继承主人的装备与功法属性。</p></div>
@@ -174,9 +175,9 @@ export function PetCombatCard({ entry, active }: { entry: PetEntry; active: bool
           </div>
         ))}
       </dl>
-      <button type="button" className="pet-link pet-sources-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <GameButton skin="link" fit type="button" className="pet-link pet-sources-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? '收起属性来源' : '查看属性来源'}
-      </button>
+      </GameButton>
       {open && (
         <ul className="pet-sources">
           <li>境界底数：{realmPeriodName(sources.representativeNode.realmId, sources.representativeNode.periodIndex)}裸属性

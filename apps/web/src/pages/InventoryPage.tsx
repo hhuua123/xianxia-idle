@@ -1,3 +1,6 @@
+import { GameSearch, GameSelect } from '../components/game/GameFields';
+import { GameButton } from '../components/game/GameButton';
+import { ActionStatus } from '../components/game/ActionStatus';
 import { PhonePages } from '../components/phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
@@ -36,10 +39,10 @@ function SyncSaleStatus({ sync }: { sync: SyncView; notice: string }) {
     : outcome ? `权威库存已刷新，请核对。${outcome.kind==='reselect'?'如需继续出售，请重新选择并复核。':'本次未收到与清单匹配的成交回执。'}` : '';
   return <>
     <ActionNotice message={sync.equipmentSalePending ? '' : result} eventKey={outcome ?? undefined}/>
-    {sync.equipmentSalePending&&<div className="inventory-notice" role="status">
+    {sync.equipmentSalePending&&<ActionStatus waiting={sync.busy}>
       <span>正在确认出售 · {sync.equipmentSalePending.length} 件。{sync.message}</span>
       {!sync.busy&&!sync.needsReauth&&<SealButton variant="ink" onClick={()=>void syncClient.syncNow()}>重试同步</SealButton>}
-    </div>}
+    </ActionStatus>}
   </>;
 }
 
@@ -74,6 +77,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
   const [salePreview, setSalePreview] = useState<SalePreview | null>(null);
   const [waiting, setWaiting] = useState(false);
+  const [saleWarning, setSaleWarning] = useState('');
   const waitingFor = useRef<SalePreview | null>(null);
   useLayoutEffect(() => () => { waitingFor.current = null; }, []);
   const [batch, setBatch] = useState(false);
@@ -95,7 +99,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const activeItem = active ? getItemConfig(active.itemId) : undefined;
   const previewNow = salePreview ? previewEquipmentSale(player, salePreview.detail.instanceIds) : null;
   const outdated = !!salePreview && (previewNow?.ok !== true || previewNow.signature !== salePreview.signature);
-  const pending = !!sync.equipmentSalePending;
+  const pending = waiting || !!sync.equipmentSalePending;
   const lockedActions = pending || (sync.online && (sync.busy || syncClient.hasUnsettledAction()));
   const needsRetry = !pending && !sync.busy && syncClient.hasUnsettledAction();
   const condition = summarizeInventoryFilters(category, query, filters);
@@ -163,6 +167,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   };
   const openPreview = (ids: readonly number[], scope: 'batch' | 'single') => {
     if (pending) return;
+    setSaleWarning('');
     const next = previewEquipmentSale(player, ids);
     if (!next.ok) {
       setNotice(`清单无法确认 · ${saleBlockLabel(next.reason)}。请重新选择装备。`);
@@ -183,11 +188,15 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   };
   const confirmSale = async () => {
     if (!salePreview || waitingFor.current || syncClient.getSnapshot().equipmentSalePending) return;
-    // Keep this cancellable intent only in the open review. Do not append to an
+    // Keep a cancellable, in-memory sale only while this inventory is open. Never append to an
     // in-flight request or persist a sale before its exact rows are revalidated.
     if (syncClient.getSnapshot().busy) {
       waitingFor.current = salePreview;
       setWaiting(true);
+      setActiveId(null);
+      setBatch(false);
+      setSelectedIds(new Set());
+      setSalePreview(null);
       const accepted = await syncClient.waitForSettlement();
       if (waitingFor.current !== salePreview) return;
       waitingFor.current = null;
@@ -196,7 +205,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
       if (state.inventorySaveEpoch !== saveEpoch || state.activeTab !== 'bag' ||
           syncClient.getSnapshot().generation !== sync.generation) return;
       if (!accepted) {
-        if (!syncClient.hasUnsettledAction()) setNotice('进度有变化，尚未出售。请重新核对清单。', 'cinnabar');
+        setSaleWarning(syncClient.hasUnsettledAction()
+          ? '上次结算尚未完成。本次未出售，请同步后重新选择。'
+          : '进度有变化，尚未出售。请重新核对清单。');
         return;
       }
     }
@@ -204,7 +215,8 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     const ids = salePreview.detail.instanceIds;
     const authoritativePreview = previewEquipmentSale(useGameStore.getState().player, ids);
     if (!authoritativePreview.ok || authoritativePreview.signature !== salePreview.signature) {
-      // Keep the invalidated list and its explanation visible until dismissed.
+      // A background wait must never re-open the sale dialog over the current task.
+      setSaleWarning('待售装备已变化，本次确认已失效。请重新选择。');
       setSelectedIds(new Set());
       return;
     }
@@ -216,7 +228,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     }
     setSalePreview(null);
     setSelectedIds(new Set());
-    if (active && ids.includes(active.instanceId)) setActiveId(null);
+    setActiveId(id => id !== null && ids.includes(id) ? null : id);
     if (!result.pending) {
       setBatch(false);
       floatText(result.message, 'gold');
@@ -246,15 +258,24 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         </div>
       </header>
       <SyncSaleStatus sync={sync} notice={notice} />
-      {learnedId && player.skills.learned[learnedId] && <div className="inventory-notice"><SealButton variant="ink"
-        onClick={() => useGameStore.getState().openSkillLoadout(learnedId)}>前往功法查看所学</SealButton></div>}
+      {waiting && <ActionStatus>
+        <span>结算后出售 {waitingFor.current?.rows.length} 件，离开纳戒取消等待</span>
+        <SealButton variant="ink" onClick={() => { waitingFor.current = null; setWaiting(false); }}>取消等待</SealButton>
+      </ActionStatus>}
+      {saleWarning && <ActionStatus role="alert">
+        <span>{saleWarning}</span>
+        {needsRetry ? <SealButton variant="ink" onClick={() => {setSaleWarning(''); void syncClient.syncNow();}}>重新同步</SealButton>
+          : <SealButton variant="ink" onClick={() => setSaleWarning('')}>知道了</SealButton>}
+      </ActionStatus>}
+      {learnedId && player.skills.learned[learnedId] && <ActionStatus><SealButton variant="ink"
+        onClick={() => useGameStore.getState().openSkillLoadout(learnedId)}>前往功法查看所学</SealButton><GameButton skin="custom" type="button" onClick={()=>setLearnedId(null)}>关闭提示</GameButton></ActionStatus>}
       <div className="inventory-columns">
         <InventoryCategories category={category} entries={availableEntries} onCategory={changeCategory} />
         <section className="inventory-ledger" aria-label="纳戒列表">
           <div className="inventory-toolbar">
             <h2>{ITEM_CATEGORIES.find(({ id }) => id === category)?.name}</h2>
             <form className="inventory-search" onSubmit={submitSearch}>
-              <input type="search" aria-label="名称搜索" placeholder="搜索名称" value={draftQuery}
+              <GameSearch aria-label="名称搜索" placeholder="搜索名称" value={draftQuery}
                 onChange={(event) => {
                   setDraftQuery(event.target.value);
                   if (!event.target.value && query) {
@@ -270,19 +291,19 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
             {category === 'equipment' && (
               <nav aria-label="装备部位">
                 {[{id: '' as const, name: '全部部位'}, ...SKILL_CONFIG.equipmentSlots].map(({ id, name }) => (
-                  <button type="button" key={id} aria-pressed={filters.slot === id} onClick={() => changeFilters({ ...filters, slot: id as EquipmentSlot | '' })}>{name}</button>
+                  <GameButton skin="tab" fit type="button" key={id} aria-pressed={filters.slot === id} onClick={() => changeFilters({ ...filters, slot: id as EquipmentSlot | '' })}>{name}</GameButton>
                 ))}
               </nav>
             )}
-            <label>排序 <select value={sort} onChange={(event) => setSort(event.target.value as InventorySort)}>
+            <label>排序 <GameSelect value={sort} onChange={(event) => setSort(event.target.value as InventorySort)}>
               {Object.entries(sorts).map(([id, title]) => <option key={id} value={id}>{title}</option>)}
-            </select></label>
+            </GameSelect></label>
           </div>
           <div className="inventory-scope">
             <span>当前条件 · {condition} · {rows.length} 条</span>
-            {additions > 0 && <button type="button" className="inventory-text-button" onClick={() => setKnownIds(new Set(player.inventory.map((entry) => entry.instanceId)))}>
+            {additions > 0 && <GameButton skin="link" fit type="button" className="inventory-text-button" onClick={() => setKnownIds(new Set(player.inventory.map((entry) => entry.instanceId)))}>
               有 {additions} 条新入藏 · 刷新清单
-            </button>}
+            </GameButton>}
           </div>
           {rows.length > 0 ? (
             <div className="inventory-rows" onClick={(event) => {
@@ -328,7 +349,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
       </ScrollModal>}
       {filterOpen && <InventoryFilterDialog filters={filters} apply={changeFilters} close={() => setFilterOpen(false)}
         entries={visibleEntries} category={category} query={query} />}
-      {salePreview && <InventorySaleDialog preview={salePreview} condition={condition} outdated={outdated} busy={pending} waiting={waiting}
+      {salePreview && <InventorySaleDialog preview={salePreview} condition={condition} outdated={outdated} busy={pending}
         retry={needsRetry ? () => void syncClient.syncNow() : undefined}
         remove={removePreviewItem} close={() => {
           waitingFor.current = null;

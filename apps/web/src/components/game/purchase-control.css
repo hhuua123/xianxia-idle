@@ -1,0 +1,71 @@
+.purchase-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px 8px;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.purchase-control .game-quantity {
+  width: 116px;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  gap: 1px;
+}
+.purchase-control .game-quantity .game-btn--icon {
+  width: 32px;
+  min-height: 36px;
+  padding: 0;
+}
+.purchase-control .game-quantity input.game-input[type='number'] {
+  min-height: 33px;
+  padding: 0;
+  font-size: 16px;
+}
+.purchase-control > button.seal-button {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.purchase-control .seal-button-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.commerce-price,
+.progression-offers article,
+.alch-shop-detail-action {
+  flex-wrap: wrap;
+}
+:is(.sect-goods-list, .map-city-goods, .event-goods, .progression-offers, .pet-src-controls)
+  .purchase-control {
+  width: 120px;
+  flex: 0 0 120px;
+}
+@media (max-width: 760px) {
+  .purchase-control .game-quantity .game-btn--icon,
+  .purchase-control > button.seal-button {
+    min-height: 40px;
+  }
+  .market-goods-grid .purchase-control {
+    justify-content: center;
+  }
+}
+
+.commerce-price .purchase-control {
+  width: 100%;
+}
+.purchase-total {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.alchemy-shop-list .purchase-control:has(.game-quantity) {
+  flex: 0 0 128px;
+  justify-content: center;
+}
+.alchemy-shop-list .purchase-control:has(.game-quantity) > .seal-button {
+  width: 100%;
+  padding-inline: 3px;
+}

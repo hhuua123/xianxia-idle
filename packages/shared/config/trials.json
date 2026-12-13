@@ -3917,218 +3917,385 @@
     "projections": [
       {
         "sectId": "qingyun",
-        "title": "青云剑宗见证者",
-        "reputation": 20,
         "enemy": {
           "name": "青云剑宗历史投影",
-          "stats": {
-            "health": 660.0,
-            "attack": 79.2,
-            "spirit": 88.0,
-            "qiRecovery": 7.15,
-            "physicalResist": 13.75,
-            "magicResist": 13.75,
-            "crit": 2.75,
-            "accuracy": 49.5,
-            "critResist": 1.1,
-            "evade": 2.2,
-            "speed": 26.4
-          },
           "activeSkillIds": [
             "cloud_strike",
             "armor_break",
             "focus"
           ],
-          "portrait": "arena_qingyun"
+          "portrait": "arena_qingyun",
+          "intro": "剑出如云，先破甲再凝神。拖得越久，剑势越盛。"
         },
-        "reward": {
-          "spiritStones": 240,
-          "items": [
-            {
-              "itemId": "refined_herb",
-              "quantity": 2
-            }
-          ]
-        }
+        "legacyTitle": "青云剑宗见证者"
       },
       {
         "sectId": "badao",
-        "title": "霸刀门见证者",
-        "reputation": 20,
         "enemy": {
           "name": "霸刀门历史投影",
-          "stats": {
-            "health": 732.0,
-            "attack": 87.84,
-            "spirit": 97.6,
-            "qiRecovery": 7.93,
-            "physicalResist": 15.25,
-            "magicResist": 15.25,
-            "crit": 3.05,
-            "accuracy": 54.9,
-            "critResist": 1.22,
-            "evade": 2.44,
-            "speed": 29.28
-          },
           "activeSkillIds": [
             "heavy_cut",
             "battle_will",
             "focus"
           ],
-          "portrait": "arena_badao"
+          "portrait": "arena_badao",
+          "intro": "起手便是重斩，继以战意催刀。须先接住头一轮猛攻。"
         },
-        "reward": {
-          "spiritStones": 240,
-          "items": [
-            {
-              "itemId": "refined_herb",
-              "quantity": 2
-            }
-          ]
-        }
+        "legacyTitle": "霸刀门见证者"
       },
       {
         "sectId": "yuling",
-        "title": "御灵谷见证者",
-        "reputation": 20,
         "enemy": {
           "name": "御灵谷历史投影",
-          "stats": {
-            "health": 804.0,
-            "attack": 96.48,
-            "spirit": 107.2,
-            "qiRecovery": 8.71,
-            "physicalResist": 16.75,
-            "magicResist": 16.75,
-            "crit": 3.35,
-            "accuracy": 60.3,
-            "critResist": 1.34,
-            "evade": 2.68,
-            "speed": 32.16
-          },
           "activeSkillIds": [
             "spirit_bind",
             "focus",
             "jade_shield"
           ],
-          "portrait": "arena_yuling"
+          "portrait": "arena_yuling",
+          "intro": "以缚灵牵制对手，再凝神结盾。趁护盾未成抢先出手。"
         },
-        "reward": {
-          "spiritStones": 240,
-          "items": [
-            {
-              "itemId": "refined_herb",
-              "quantity": 2
-            }
-          ]
-        }
+        "legacyTitle": "御灵谷见证者"
       },
       {
         "sectId": "zhenyue",
-        "title": "镇岳宗见证者",
-        "reputation": 20,
         "enemy": {
           "name": "镇岳宗历史投影",
-          "stats": {
-            "health": 876.0,
-            "attack": 105.12,
-            "spirit": 116.8,
-            "qiRecovery": 9.49,
-            "physicalResist": 18.25,
-            "magicResist": 18.25,
-            "crit": 3.65,
-            "accuracy": 65.7,
-            "critResist": 1.46,
-            "evade": 2.92,
-            "speed": 35.04
-          },
           "activeSkillIds": [
             "mountain_guard",
             "jade_shield",
             "heavy_cut"
           ],
-          "portrait": "arena_zhenyue"
+          "portrait": "arena_zhenyue",
+          "intro": "守势如山，连结两重护身法门，待人力竭再以重斩反击。"
         },
-        "reward": {
-          "spiritStones": 240,
-          "items": [
-            {
-              "itemId": "refined_herb",
-              "quantity": 2
-            }
-          ]
-        }
+        "legacyTitle": "镇岳宗见证者"
       },
       {
         "sectId": "xingluo",
-        "title": "星罗阁见证者",
-        "reputation": 20,
         "enemy": {
           "name": "星罗阁历史投影",
-          "stats": {
-            "health": 948.0,
-            "attack": 113.76,
-            "spirit": 126.4,
-            "qiRecovery": 10.27,
-            "physicalResist": 19.75,
-            "magicResist": 19.75,
-            "crit": 3.95,
-            "accuracy": 71.1,
-            "critResist": 1.58,
-            "evade": 3.16,
-            "speed": 37.92
-          },
           "activeSkillIds": [
             "thunder",
             "focus",
             "blaze"
           ],
-          "portrait": "arena_xingluo"
+          "portrait": "arena_xingluo",
+          "intro": "先引雷霆，后聚火势。仙术接连落下，最考验法术抗性。"
         },
-        "reward": {
-          "spiritStones": 240,
-          "items": [
-            {
-              "itemId": "refined_herb",
-              "quantity": 2
-            }
-          ]
-        }
+        "legacyTitle": "星罗阁见证者"
       },
       {
         "sectId": "yingyue",
-        "title": "影月派见证者",
-        "reputation": 20,
         "enemy": {
           "name": "影月派历史投影",
-          "stats": {
-            "health": 1020.0,
-            "attack": 122.4,
-            "spirit": 136.0,
-            "qiRecovery": 11.05,
-            "physicalResist": 21.25,
-            "magicResist": 21.25,
-            "crit": 4.25,
-            "accuracy": 76.5,
-            "critResist": 1.7,
-            "evade": 3.4,
-            "speed": 40.8
-          },
           "activeSkillIds": [
             "swift_step",
             "cloud_strike",
             "armor_break"
           ],
-          "portrait": "arena_yingyue"
+          "portrait": "arena_yingyue",
+          "intro": "踏月疾行，借身法抢先出剑，随后破甲追击。"
         },
+        "legacyTitle": "影月派见证者"
+      }
+    ],
+    "stages": [
+      {
+        "realmId": "qi",
+        "title": "川国练气第一人",
+        "perRound": 50,
+        "reputation": 30,
         "reward": {
-          "spiritStones": 240,
+          "spiritStones": 360,
           "items": [
             {
-              "itemId": "refined_herb",
-              "quantity": 2
+              "itemId": "pojing_pill_1",
+              "quantity": 1
+            },
+            {
+              "itemId": "retreat_30m",
+              "quantity": 1
             }
           ]
+        },
+        "stats": {
+          "qingyun": {
+            "health": 1050,
+            "attack": 205,
+            "spirit": 160,
+            "qiRecovery": 14,
+            "physicalResist": 31,
+            "magicResist": 31,
+            "crit": 7,
+            "accuracy": 98,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 46
+          },
+          "badao": {
+            "health": 998,
+            "attack": 84,
+            "spirit": 160,
+            "qiRecovery": 14,
+            "physicalResist": 31,
+            "magicResist": 31,
+            "crit": 7,
+            "accuracy": 98,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 45
+          },
+          "yuling": {
+            "health": 1082,
+            "attack": 192,
+            "spirit": 160,
+            "qiRecovery": 14,
+            "physicalResist": 31,
+            "magicResist": 31,
+            "crit": 7,
+            "accuracy": 98,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 43
+          },
+          "zhenyue": {
+            "health": 1176,
+            "attack": 65,
+            "spirit": 160,
+            "qiRecovery": 14,
+            "physicalResist": 31,
+            "magicResist": 31,
+            "crit": 7,
+            "accuracy": 98,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 41
+          },
+          "xingluo": {
+            "health": 945,
+            "attack": 76,
+            "spirit": 160,
+            "qiRecovery": 14,
+            "physicalResist": 31,
+            "magicResist": 31,
+            "crit": 7,
+            "accuracy": 98,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 47
+          },
+          "yingyue": {
+            "health": 1029,
+            "attack": 208,
+            "spirit": 160,
+            "qiRecovery": 14,
+            "physicalResist": 31,
+            "magicResist": 31,
+            "crit": 7,
+            "accuracy": 98,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 49
+          }
+        }
+      },
+      {
+        "realmId": "foundation",
+        "title": "川国筑基第一人",
+        "perRound": 100,
+        "reputation": 60,
+        "reward": {
+          "spiritStones": 720,
+          "items": [
+            {
+              "itemId": "pojing_pill_2",
+              "quantity": 2
+            },
+            {
+              "itemId": "retreat_1h",
+              "quantity": 1
+            }
+          ]
+        },
+        "stats": {
+          "qingyun": {
+            "health": 3350,
+            "attack": 755,
+            "spirit": 210,
+            "qiRecovery": 15,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 7,
+            "accuracy": 103,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 55
+          },
+          "badao": {
+            "health": 3183,
+            "attack": 318,
+            "spirit": 210,
+            "qiRecovery": 15,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 7,
+            "accuracy": 103,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 54
+          },
+          "yuling": {
+            "health": 3451,
+            "attack": 1250,
+            "spirit": 210,
+            "qiRecovery": 15,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 7,
+            "accuracy": 103,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 52
+          },
+          "zhenyue": {
+            "health": 3752,
+            "attack": 226,
+            "spirit": 210,
+            "qiRecovery": 15,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 7,
+            "accuracy": 103,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 50
+          },
+          "xingluo": {
+            "health": 3015,
+            "attack": 281,
+            "spirit": 210,
+            "qiRecovery": 15,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 7,
+            "accuracy": 103,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 56
+          },
+          "yingyue": {
+            "health": 3283,
+            "attack": 760,
+            "spirit": 210,
+            "qiRecovery": 15,
+            "physicalResist": 40,
+            "magicResist": 40,
+            "crit": 7,
+            "accuracy": 103,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 58
+          }
+        }
+      },
+      {
+        "realmId": "jindan",
+        "title": "川国金丹第一人",
+        "perRound": 300,
+        "reputation": 120,
+        "reward": {
+          "spiritStones": 1440,
+          "items": [
+            {
+              "itemId": "pojing_pill_3",
+              "quantity": 3
+            },
+            {
+              "itemId": "retreat_2h",
+              "quantity": 1
+            }
+          ]
+        },
+        "stats": {
+          "qingyun": {
+            "health": 10200,
+            "attack": 2210,
+            "spirit": 255,
+            "qiRecovery": 16,
+            "physicalResist": 49,
+            "magicResist": 49,
+            "crit": 7,
+            "accuracy": 108,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 64
+          },
+          "badao": {
+            "health": 9690,
+            "attack": 1040,
+            "spirit": 255,
+            "qiRecovery": 16,
+            "physicalResist": 49,
+            "magicResist": 49,
+            "crit": 7,
+            "accuracy": 108,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 63
+          },
+          "yuling": {
+            "health": 10506,
+            "attack": 4720,
+            "spirit": 255,
+            "qiRecovery": 16,
+            "physicalResist": 49,
+            "magicResist": 49,
+            "crit": 7,
+            "accuracy": 108,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 61
+          },
+          "zhenyue": {
+            "health": 11424,
+            "attack": 827,
+            "spirit": 255,
+            "qiRecovery": 16,
+            "physicalResist": 49,
+            "magicResist": 49,
+            "crit": 7,
+            "accuracy": 108,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 59
+          },
+          "xingluo": {
+            "health": 9180,
+            "attack": 1060,
+            "spirit": 255,
+            "qiRecovery": 16,
+            "physicalResist": 49,
+            "magicResist": 49,
+            "crit": 7,
+            "accuracy": 108,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 65
+          },
+          "yingyue": {
+            "health": 9996,
+            "attack": 2470,
+            "spirit": 255,
+            "qiRecovery": 16,
+            "physicalResist": 49,
+            "magicResist": 49,
+            "crit": 7,
+            "accuracy": 108,
+            "critResist": 3,
+            "evade": 6,
+            "speed": 67
+          }
         }
       }
     ]

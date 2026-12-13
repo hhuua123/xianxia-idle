@@ -1,5 +1,5 @@
 /* 画面占满可见窗口，只有交互内容避开状态栏和底部手势区。 */
-@media (max-width: 760px), (pointer: coarse) and (display-mode: standalone) {
+@media (max-width: 760px), (pointer: coarse) and (display-mode: standalone), (pointer: coarse) and (display-mode: fullscreen) {
   :root {
     --screen-top: env(safe-area-inset-top, 0px);
     --screen-bottom: env(safe-area-inset-bottom, 0px);
@@ -14,7 +14,9 @@
     overflow: clip;
     overscroll-behavior: none;
   }
-  .game-viewport #root {
+  .game-viewport body, .game-viewport #root {
+    margin: 0;
+    padding: 0;
     position: fixed;
     inset: 0;
     height: 100dvh;
@@ -31,23 +33,15 @@
     inset: calc(0px - var(--screen-top)) calc(0px - var(--screen-right))
       calc(0px - var(--screen-bottom)) calc(0px - var(--screen-left));
   }
-  .game-viewport .lv2-topbar { background: none; border-bottom: 0; }
+  .game-viewport .lv2-topbar { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+  .game-viewport .lv2-stage { touch-action: pinch-zoom; }
+  .game-viewport .lv2-stage:has(.lv2-log-drawer) { touch-action: auto; }
   .game-viewport .lv2-log::after {
     content: '';
     position: absolute;
     inset: 100% 0 auto;
     height: var(--screen-bottom);
     background: var(--lv2-bar);
-    pointer-events: none;
-  }
-  /* 保持 iOS 白色系统图标可读，不额外占用一条导航栏。 */
-  .game-viewport #root::after {
-    content: '';
-    position: fixed;
-    z-index: 1000;
-    inset: 0 0 auto;
-    height: calc(var(--screen-top) * 1.2);
-    background: linear-gradient(#142d33ac, #142d3385 54%, transparent);
     pointer-events: none;
   }
 }
@@ -287,18 +281,8 @@
   .ns-overview .ns-stats :is(.ns-core, .ns-secondary) { margin-block: 2px; gap: 2px; }
   .ns-overview .ns-stats button[data-ns-stat] { min-height: 39px; padding: 1px; font-size: 14px; line-height: 1.25; }
   .ns-overview .ns-details { min-height: 35px; margin: 0; }
-  .neishi-shell .ns-nurture:not(.ns-embedded) { display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 100%; }
-  .neishi-shell .ns-nurture .ns-vessel { padding: 0; }
-  .neishi-shell .ns-vessel h2 { font-size: 22px; }
-  .neishi-shell .ns-nurture:not(.ns-embedded) .ns-vessel-art { height: 27dvh; margin: 4px auto; }
-  .neishi-shell .ns-nurture .ns-vessel-bonuses { margin-block: 7px; }
-  .neishi-shell .ns-nurture .phone-action { flex: none; }
-  .phone-neishi .ns-materials { display: block; padding: 0; height: auto; border: 0; }
   .phone-neishi .ns-loadout h3:first-child:empty { display: none; }
-  .phone-neishi :is(.ns-material-stock,.ns-iron,.ns-nurture-preview,.ns-nurture-actions) {
-    min-height: 0; padding: 6px 0; height: auto; margin: 0;
-  }
-  dialog.phone-neishi .ns-material-list, dialog.ns-dialog :is(.ns-source-list,.ns-candidate-scroll,.ns-compare-scroll,.ns-feed-confirm-body) {
+  dialog.ns-dialog :is(.ns-source-list,.ns-candidate-scroll,.ns-compare-scroll) {
     overflow: visible; min-height: 0; max-height: none; height: auto;
   }
   dialog.ns-dialog:has(> .phone-pages) { padding: 8px 12px; transform: none; }
@@ -315,16 +299,6 @@
   dialog.ns-dialog.ns-sources { inset: 0 !important; }
   dialog.ns-dialog .ns-stat-picker > div { width: 100%; }
   .phone-neishi .ns-materials > header { display: none; }
-  .phone-neishi .ns-materials .ns-material-stock { display: block; }
-  .phone-neishi .ns-material-stock > div:first-child { display: none; }
-  .phone-neishi .ns-material-stock > .phone-pages { height: auto; max-height: calc(82dvh - 217px); }
-  .phone-neishi .ns-feed-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .ns-feed-tabs button { min-height: 42px; border: 1px solid var(--phone-rule); }
-  .ns-feed-tabs button[aria-pressed=true] { background: var(--button-jade); color: white; }
-  .phone-neishi .ns-materials .ns-iron-buttons { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 3px; }
-  .phone-neishi .ns-iron-buttons > div { min-width: 0; flex: 1; }
-  .phone-neishi .ns-iron-buttons > div input { min-width: 0; }
-  .phone-neishi .ns-iron-buttons > button { padding-inline: 1px; min-width: 42px; flex: 0 0 42px; }
   .phone-sheet :is(.pv-sources, .journey-loot-items, .atlas-dossier-body, .alch-shop-detail, .sect-conversation-body .alchemy-shop-list, .sect-conversation-body .sect-workshop-merchant, .sect-conversation-body .progression-shop) {
     max-height: none;
     height: auto;
@@ -345,7 +319,6 @@
   .re-main .re-material-count { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
   .re-main .re-material-count b { display: inline-block; font-size: 12px; }
   .re-main .re-card { padding: 5px 8px; }
-  .lg-shell .re-footer:has(.re-status:empty) { display: none; }
   /* 纳戒批售和清单选择跨页保留。 */
   .inventory-rows .inventory-list-scroll, .inventory-dialog :is(.inventory-review-list, .inventory-detail, .inventory-detail-scroll) {
     height: auto; max-height: none; overflow: visible;
@@ -733,8 +706,6 @@
   .sys-page .sys-grid { grid-template-columns: minmax(0,1fr); }
   .sys-page .sys-card { padding: 10px; min-height: 0; gap: 6px; }
   .sys-card .sys-card-effect { padding: 6px; }
-  .sys-page .sys-notice { margin: 0; }
-  .sys-page .sys-notice:empty { display: none; }
   .sys-page .sys-draw-stage { min-height: 0; padding: 7px 10px; }
   .sys-page .sys-draw-altar { width: 16dvh; height: 16dvh; margin: 0 auto; }
   .sys-page .sys-pool-rail { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; overflow: visible; }

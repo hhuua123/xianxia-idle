@@ -23,7 +23,7 @@ export interface MineBoard {
   mines?:number[];
   cells:number[]; flags:number[];
 }
-export interface DailyRealmReceipt {realmId:DailyRealmId;floor:number;won:boolean;reward:MapReward;report?:BattleResult}
+export interface DailyRealmReceipt {realmId:DailyRealmId;floor:number;won:boolean;reward:MapReward;report?:BattleResult;learnedSkill?:number}
 export interface DailyRealmState {version:1;day:number;serial:number;cleared:Partial<Record<DailyRealmId,number>>;board:MineBoard|null;receipt:DailyRealmReceipt|null}
 export type DailyRealmCommand = {type:'challenge';realmId:Exclude<DailyRealmId,'tower'>;floor:number;day:number;serial:number}
   | {type:'towerStart';floor:number;day:number;serial:number}
@@ -51,8 +51,12 @@ export function validDailyRealmState(s:DailyRealmState|undefined):boolean {
 }
 /** Never expose unrevealed mines, including conflict/recovery and login responses. */
 export function publicDailyRealmPlayer(p:PlayerState):PlayerState {
-  if(!p.dailyRealms?.board?.mines)return p;
-  const next=clonePlayerState(p);delete next.dailyRealms!.board!.mines;return next;
+  if(!p.dailyRealms?.board?.mines && !p.alchemy?.job?.reserve)return p;
+  const next=clonePlayerState(p);
+  if(next.dailyRealms?.board)delete next.dailyRealms.board.mines;
+  // Do not let a client choose a build by inspecting rolls for later furnaces.
+  next.alchemy?.job?.reserve?.rolls.fill(0);
+  return next;
 }
 export function mineNeighbors(cell:number):number[] {
   const row=Math.floor(cell/7),col=cell%7,out:number[]=[];
@@ -98,6 +102,13 @@ export function executeDailyRealm(p:PlayerState,c:DailyRealmCommand,seed:BattleS
     const grant=grantMapReward(next,reward);if(!grant.ok)return rejectAction(p,grant.reason);next=grant.nextState;
     if(won)next.dailyRealms!.cleared[c.realmId]=c.floor;
     next.dailyRealms!.receipt={realmId:c.realmId,floor:c.floor,won,reward,report};
+    if (won && c.floor === 6 && realmMeets(next, 'jindan')) {
+      const skill = {ice:3, fire:2, dragon:16, shadow:8, sha:null, fu:null}[c.realmId];
+      if (skill !== null && !next.artifacts.learned.includes(skill)) {
+        next.artifacts.learned.push(skill);
+        next.dailyRealms!.receipt.learnedSkill = skill;
+      }
+    }
     return succeedAction(next,next.dailyRealms!.receipt);
   }
   if(c.type==='towerStart'){

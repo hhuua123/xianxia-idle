@@ -1,3 +1,5 @@
+import { GameInput } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 /** 系统界面的小部件：提交钩子、徽记、货币条与纹样。 */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { getSystemState, type SystemCommand } from '@xianxia/shared';
@@ -18,7 +20,7 @@ export function useSystemSubmit() {
       const { feedback, response } = await confirmProgressionAction(() => action(command));
       const receipt = response?.actionResults.at(-1);
       if (!feedback.ok) setNotice({ text: feedback.message, ok: false });
-      else if (!quiet && !['draw','checkin','levelUp'].includes(command.type) && receipt && typeof receipt === 'object'
+      else if (!quiet && ['claim','recycle','shop','activityChest'].includes(command.type) && receipt && typeof receipt === 'object'
         && 'message' in receipt && typeof receipt.message === 'string') floatText(receipt.message, 'gold');
       // A later snapshot may contain a draw made on another device.
       const draw = response?.state.system?.lastDraw;
@@ -173,14 +175,14 @@ export function Stepper({ value, onChange, min = 1, max, label, disabled }: {
   return (
     <div className={`sys-stepper${off ? ' is-off' : ''}`} role="group" aria-label={label}>
       <div className="sys-stepper-row">
-        <button type="button" className="sys-stepper-btn is-minus" aria-label="减少" disabled={off || value <= min}
+        <GameButton skin="custom" type="button" className="sys-stepper-btn is-minus" aria-label="减少" disabled={off || value <= min}
           onPointerDown={(e) => { e.preventDefault(); start(-1); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(clamp(value - 1)); } }}>
           <span aria-hidden="true" />
-        </button>
+        </GameButton>
         <label className="sys-stepper-plaque">
           <span className="sr-only">{label}</span>
-          <input type="text" inputMode="numeric" disabled={off} value={draft ?? String(value)}
+          <GameInput type="text" inputMode="numeric" disabled={off} value={draft ?? String(value)}
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ''))}
             onBlur={() => { if (draft !== null) onChange(clamp(Number(draft))); setDraft(null); }}
@@ -190,14 +192,14 @@ export function Stepper({ value, onChange, min = 1, max, label, disabled }: {
               else if (e.key === 'ArrowDown') { e.preventDefault(); onChange(clamp(value - 1)); }
             }} />
         </label>
-        <button type="button" className="sys-stepper-btn is-plus" aria-label="增加" disabled={off || value >= max}
+        <GameButton skin="custom" type="button" className="sys-stepper-btn is-plus" aria-label="增加" disabled={off || value >= max}
           onPointerDown={(e) => { e.preventDefault(); start(1); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(clamp(value + 1)); } }}>
           <span aria-hidden="true" />
-        </button>
+        </GameButton>
       </div>
       <div className="sys-stepper-vein" style={{ ['--pct' as string]: `${pct}%` }}>
-        <input type="range" min={min} max={Math.max(min, max)} value={Math.min(value, Math.max(min, max))} disabled={off || max <= min}
+        <GameInput type="range" min={min} max={Math.max(min, max)} value={Math.min(value, Math.max(min, max))} disabled={off || max <= min}
           aria-label={`${label}滑轨`} onChange={(e) => { setDraft(null); onChange(clamp(Number(e.target.value))); }} />
         <span className="sys-stepper-ends" aria-hidden="true"><i>{min}</i><i>{Math.max(min, max).toLocaleString('zh-CN')}</i></span>
       </div>

@@ -1419,7 +1419,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/commerce_qi_weapon.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "description": "万宝商盟所藏。剑脊一道水纹直贯锋尖，出鞘时隐有泉鸣。",
       "realmGrade": 1
     },
     {
@@ -1431,7 +1431,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/commerce_qi_armor.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "description": "万宝商盟所藏。细鳞相叠如檐下密瓦，指节轻叩，声似疏雨。",
       "realmGrade": 1
     },
     {
@@ -1443,7 +1443,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/commerce_qi_helm.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "description": "万宝商盟所藏。以青萝新藤编成，冠上两片嫩叶经冬不凋。",
       "realmGrade": 1
     },
     {
@@ -1455,7 +1455,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/commerce_qi_ring.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "description": "万宝商盟所藏。戒面凝着一滴清露，映得见天光，却擦不去。",
       "realmGrade": 1
     },
     {
@@ -1467,7 +1467,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/commerce_qi_boots.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "description": "万宝商盟所藏。靴底缀有青藤细丝，踏过枝头，宿鸟未惊。",
       "realmGrade": 1
     },
     {
@@ -1479,7 +1479,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/items/commerce_qi_necklace.png",
-      "description": "万宝商盟所藏，定位为炼气毕业配装。",
+      "description": "万宝商盟所藏。白玉琢成双鱼，佩在腰间，行走时有流水声。",
       "realmGrade": 1
     },
     {
@@ -1563,7 +1563,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "description": "万宝商盟所藏。玄铁剑身暗如夜色，唯有刃口留着一线晨光。",
       "realmGrade": 3
     },
     {
@@ -1575,7 +1575,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "description": "万宝商盟所藏。赤砂熔入甲片，日下细看，犹如炭火未熄。",
       "realmGrade": 3
     },
     {
@@ -1587,7 +1587,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_helm.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "description": "万宝商盟所藏。朱玉束发，迎着朝阳，冠上的金乌便显出轮廓。",
       "realmGrade": 3
     },
     {
@@ -1599,7 +1599,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_ring.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "description": "万宝商盟所藏。戒中嵌一小片明镜，照人眉目，纤毫毕现。",
       "realmGrade": 3
     },
     {
@@ -1611,7 +1611,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "description": "万宝商盟所藏。靴面以烟色云丝织就，疾行时足畔薄雾萦回。",
       "realmGrade": 3
     },
     {
@@ -1623,7 +1623,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "万宝商盟所藏，定位为金丹初期过渡配装。",
+      "description": "万宝商盟所藏。一对铜镜背靠背嵌入玉佩，一面映日，一面藏霞。",
       "realmGrade": 3
     },
     {
@@ -1635,7 +1635,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_weapon.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "description": "万宝商盟所藏。剑身莹白如霜，纵是无月之夜，也能照见一庭清辉。",
       "realmGrade": 4
     },
     {
@@ -1647,7 +1647,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_armor.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "description": "万宝商盟所藏。玄甲上散布银色细点，转身间，恍若星河流转。",
       "realmGrade": 4
     },
     {
@@ -1659,7 +1659,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_helm.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "description": "万宝商盟所藏。冠梁雕有九重云气，风过时玉珠轻响，余音绕梁。",
       "realmGrade": 4
     },
     {
@@ -1671,7 +1671,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_ring.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "description": "万宝商盟所藏。墨玉戒心深不见底，偶有一点星芒从中掠过。",
       "realmGrade": 4
     },
     {
@@ -1683,7 +1683,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_boots.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "description": "万宝商盟所藏。云锦织面，虹丝缝边，步履起落间掠过七色微光。",
       "realmGrade": 4
     },
     {
@@ -1695,7 +1695,7 @@
       "stackable": false,
       "isSectCoreForbidden": false,
       "icon": "/assets/icons/gear_necklace.png",
-      "description": "万宝商盟所藏，定位为元婴初期过渡配装。",
+      "description": "万宝商盟所藏。两片冷玉合成一轮圆月，贴近心口，玉中便泛起温光。",
       "realmGrade": 4
     },
     {
@@ -2297,6 +2297,18 @@
       "isSectCoreForbidden": false,
       "icon": "/assets/pets/v3/pill-yuanying.png",
       "description": "灵兽元婴期突破时所需丹药。"
+    },
+    {
+      "id": "retreat_30m",
+      "name": "半小时闭关令",
+      "category": "pill",
+      "realmGrade": null,
+      "quality": "common",
+      "sellPrice": 0,
+      "stackable": true,
+      "isSectCoreForbidden": false,
+      "icon": "/assets/icons/items/retreat_30m.png",
+      "description": "按当前修炼效率立即获得半小时修为，不推进年龄或其他产出。修为储备空间不足时不消耗。"
     },
     {
       "id": "retreat_1h",

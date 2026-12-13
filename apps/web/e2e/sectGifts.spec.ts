@@ -29,6 +29,7 @@ for(const [width,height] of [[375,667],[1280,800]])test(`multi gift compact ${wi
  await page.screenshot({path:`/tmp/gifts-${width}.png`});
  const before=await saved(page);
  await modal.getByRole('button',{name:/确认赠与/}).click();
+    await page.getByRole('button',{ name:'确认送出', exact:true }).click();
  await expect.poll(async()=>g.getAlchemy(await saved(page)).actionId).toBe(g.getAlchemy(before).actionId+1);
  const after=await saved(page);
  expect(g.countUnlockedItem(after,'lingcao_1')).toBe(g.countUnlockedItem(before,'lingcao_1')-3);
@@ -50,6 +51,7 @@ for(const [width,realm] of [[375,'foundation'],[1280,'foundation'],[375,'qi']] a
  const modal=page.locator('.sect-conversation-gift-view'),name=g.getItemConfig('lingcao_1')!.name;
  await modal.getByRole('checkbox',{name:new RegExp(name)}).check();await modal.getByRole('spinbutton',{name:`${name}赠礼数量`}).fill('10');
  await expect(modal.locator('.sect-conversation-offer')).toContainText('将退回 9 份');await modal.getByRole('button',{name:/确认赠与/}).click();
+    await page.getByRole('button',{ name:'确认送出', exact:true }).click();
  await expect.poll(async()=>g.getAlchemy(await saved(page)).affinity['qingyun:alchemy']).toBe(5000);
  expect(g.countUnlockedItem(await saved(page),'lingcao_1')).toBe(99);
  await page.keyboard.press('Escape');await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();
@@ -93,6 +95,7 @@ for(const profession of ['alchemy','forging'] as const) test(`学艺 · ${profes
   await button('送礼').click();
   await page.getByRole('checkbox',{name:new RegExp(g.getItemConfig('lingcao_1')!.name)}).check();
   await page.getByRole('button',{name:/确认赠与/}).click();
+    await page.getByRole('button',{ name:'确认送出', exact:true }).click();
   await button('拜师学艺').click();
   if(pill){
     await button('领取心得 · 参加考核').click();

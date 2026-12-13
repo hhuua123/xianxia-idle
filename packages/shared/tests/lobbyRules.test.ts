@@ -88,6 +88,6 @@ it('旧存档补齐仙缘与全局声望，历史论剑见证称号恢复', () =
     delete legacy[k];
   const next = g.clonePlayerState(legacy);
   expect(next.reputation).toBe(125);
-  expect(next.unlockedTitleIds).toContain(g.TRIAL_CONFIG.arena.projections[0].title);
+  expect(next.unlockedTitleIds).toContain(g.TRIAL_CONFIG.arena.projections[0].legacyTitle);
   expect(g.validIdentityState(next)).toBe(true);
 });

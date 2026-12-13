@@ -1,5 +1,5 @@
 import { GAME_RULES_VERSION as currentRules } from '@xianxia/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialPlayerState } from '@xianxia/shared';
 import { AuthError, SESSION_KEY, SyncClient } from '../services/syncClient';
 import { accountMemory, ACCOUNT_MEMORY_KEY } from '../services/accountMemory';
@@ -126,6 +126,18 @@ describe('账号记忆', () => {
     await accountMemory.forget('', 'alpha');
     expect(accountMemory.list('').map((a) => a.username)).toEqual(['beta']);
     expect(await accountMemory.password('', 'alpha')).toBeNull();
+  });
+  it('设备拒绝删除凭据时保留账号，仍能重试移除', async () => {
+    await accountMemory.remember('', 'alpha', 'test-only', true, PROFILE, 1);
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn().mockRejectedValue(new Error('vault unavailable')) });
+    try {
+      await expect(accountMemory.forget('', 'alpha')).rejects.toThrow('vault unavailable');
+      expect(accountMemory.list('')).toMatchObject([{ username: 'alpha', hasPassword: true }]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    await accountMemory.forget('', 'alpha');
+    expect(accountMemory.list('')).toEqual([]);
   });
   it('密码失效只清密码；不同服务器互不可见；最多保留 10 个', async () => {
     await accountMemory.remember('', 'alpha', 'password-a', true, null, 1);

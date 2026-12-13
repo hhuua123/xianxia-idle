@@ -1,3 +1,4 @@
+import { artifactCriticalBonus, artifactHealingFactor, artifactPenetration } from './artifactCombat';
 import type { BattleCastDetails, BattleLog, BattleSide, BattleSkill, CombatStatId, CombatUnit, UnitSnapshot } from '../types/combat';
 import { GONGFA_CONDITIONS, getGongfa, getGongfaLevel, type DamageChannel, type GongfaEffectKind } from './gongfaConfig';
 import { SKILL_CONFIG } from './skillConfig';
@@ -56,7 +57,7 @@ export class GongfaBattle {
 
   constructor(units: CombatUnit[], private sides: ReadonlyMap<string, BattleSide>,
       private random: () => number, private log: Log,
-      private extra?: { stat(unit:CombatUnit,key:CombatStatId):number; cleanse(unit:CombatUnit,remove:boolean):boolean }) {
+      private extra?: { markEffect?(effect:object):void; stat(unit:CombatUnit,key:CombatStatId):number; cleanse(unit:CombatUnit,remove:boolean):boolean }) {
     for (const unit of units) {
       const defenses = (unit.defenses ?? []).flatMap((slot) => enabledEffect(slot) ?? []);
       defenses.sort((a, b) => order(a.effect.kind, b.effect.kind) || order(a.skill.id, b.skill.id));
@@ -73,6 +74,10 @@ export class GongfaBattle {
   }
 
   private stat(unit:CombatUnit,key:CombatStatId){return this.extra?.stat(unit,key)??unit.stats[key];}
+
+  oldestDebuff(unit:CombatUnit): object | undefined {
+    return this.state(unit).statuses.find(s=>semantics.cleanse.priority.includes(s.kind)&&s.charges!==0);
+  }
 
   /** 神通净化仅移除一种真实减益，不重置功法冷却或正面状态。 */
   cleanseExternal(unit:CombatUnit,scope:'all'|'aim'|'dotSelf',remove:boolean):boolean {
@@ -211,6 +216,7 @@ export class GongfaBattle {
       state.statuses = state.statuses.filter((entry) => entry !== current);
     }
     state.statuses.push(status);
+    this.extra?.markEffect?.(status);
     this.log(caster.id, skill.name, `${target.name}获得${effectNames[effect.kind]}。`, 'buff', 'primary');
   }
 
@@ -282,16 +288,21 @@ export class GongfaBattle {
     return this.rollAttack(target, accuracy, actor.stats.crit + nextCrit + critBonus);
   }
 
-  rollAttack(target: CombatUnit, accuracy: number, critical: number) {
+  artifactRoll(actor: CombatUnit, target: CombatUnit, penalty: number, random: () => number) {
+    const accuracy = Math.max(0, this.stat(actor, 'accuracy') - Math.min(10, this.strongest(actor, 'accuracy_down')?.value ?? 0));
+    return this.rollAttack(target, accuracy + penalty, actor.stats.crit, random);
+  }
+
+  rollAttack(target: CombatUnit, accuracy: number, critical: number, random = this.random) {
     const constant = this.state(target).defenses.reduce((sum, def) =>
       sum + (def.effect.kind === 'constant_evade' ? def.values.pp! : 0), 0);
     const evadeUp = Math.min(Math.max(0, 12 - constant), this.strongest(target, 'evade_up')?.value ?? 0);
     const evade = Math.max(0, this.stat(target,'evade') + evadeUp - Math.min(12, this.strongest(target, 'evade_down')?.value ?? 0));
     const hit = Math.max(rules.hitMin, Math.min(rules.hitMax, ratio(accuracy - evade)));
-    if (this.random() >= hit) return { landed: false, critical: false };
+    if (random() >= hit) return { landed: false, critical: false };
     const critResist = Math.max(0, target.stats.critResist - Math.min(12, this.strongest(target, 'crit_resist_down')?.value ?? 0));
     const crit = Math.max(0, Math.min(rules.critMax, ratio(critical - critResist)));
-    return { landed: true, critical: this.random() < crit };
+    return { landed: true, critical: random() < crit };
   }
 
   petDamage(target: CombatUnit, channel: DamageChannel, attack: number, critical: boolean) {
@@ -300,7 +311,19 @@ export class GongfaBattle {
       attack * rules.resistScale / (rules.resistScale + this.resistance(target, channel)) * factor * crit));
   }
 
-  private reduction(unit: CombatUnit, channel: DamageChannel, critical: boolean, primary: boolean) {
+  artifactDamage(actor: CombatUnit, target: CombatUnit, channel: DamageChannel, base: number,
+    critical: boolean, penetration: number, magicFactor: number) {
+    const {factor, crit} = this.reduction(target, channel, critical, true, artifactCriticalBonus(actor));
+    const resist = this.resistance(target, channel) * (1 - penetration);
+    for (const item of this.state(target).defenses) {
+      if (item.effect.kind === 'opening_reduction' && this.ready(target, item) && matches(item.effect, channel))
+        this.spend(target, item);
+    }
+    return Math.max(rules.minimumDamage, Math.round(base * rules.resistScale / (rules.resistScale + resist) *
+      factor * crit * magicFactor));
+  }
+
+  private reduction(unit: CombatUnit, channel: DamageChannel, critical: boolean, primary: boolean, bonus = 0) {
     const sources: Mitigation['sources'] = [];
     let strongestExtra: Mitigation['sources'][number] | undefined;
     for (const item of this.state(unit).defenses) {
@@ -324,7 +347,7 @@ export class GongfaBattle {
     };
     return {
       factor: legacyFactor * (1 - ratio(capped)),
-      crit: critical ? 1 + (rules.critMultiplier - 1) * (1 - ratio(extra)) : 1,
+      crit: critical ? 1 + (rules.critMultiplier + bonus - 1) * (1 - ratio(extra)) : 1,
       incoming: { channel, kind: 'incoming', totalPct: capped, sources } as const,
       criticalExtra,
     };
@@ -361,11 +384,11 @@ export class GongfaBattle {
     for (const channel of channels) {
       if (!weights[channel]) continue;
       const penetration = effect?.kind === 'penetration' && matches(effect, channel) ? values?.pct : 0;
-      const { factor, crit, incoming, criticalExtra } = this.reduction(target, channel, critical, true);
+      const { factor, crit, incoming, criticalExtra } = this.reduction(target, channel, critical, true, artifactCriticalBonus(actor));
       this.logReduction(target, incoming, 'primary');
       if (criticalExtra) this.logReduction(target, criticalExtra, 'primary');
       components[channel] = common * weights[channel] * rules.resistScale /
-        (rules.resistScale + this.resistance(target, channel, penetration)) * crit * factor * (channel === 'magic' ? magicFactor : 1);
+        (rules.resistScale + this.resistance(target, channel, penetration) * (1 - artifactPenetration(actor, channel))) * crit * factor * (channel === 'magic' ? magicFactor : 1);
       sum+=components[channel];
     }
     for (const item of this.state(target).defenses)
@@ -467,7 +490,7 @@ export class GongfaBattle {
     const s = this.state(unit), id = item.skill.id, max = unit.stats.health;
     const healed = s.healed.get(id) ?? 0;
     const cap = item.effect.battleHealCapPctMaxHp;
-    const amount = Math.min(Math.round(proposed), max - unit.health,
+    const amount = Math.min(Math.round(proposed * artifactHealingFactor(unit)), max - unit.health,
       perCastCap === undefined ? Infinity : max * ratio(perCastCap),
       cap === undefined ? Infinity : Math.max(0, max * ratio(cap) - healed));
     if (amount > 0) {

@@ -70,6 +70,9 @@ export function validQiV2(state: PlayerState) {
   const decimal = (value: unknown) => typeof value === 'string' && /^(0|[1-9][0-9]{0,39})$/.test(value);
   if (!q || !validBalanceState(state) || !validWarehouseMigration(state) || state.qiEconomy || state.numericVersion !== 3 || state.cultivationRulesVersion !== 2 ||
     ![q.pool,q.frozen,q.lost,q.migration?.sourceFrozen,q.migration?.transferredHistorical].every(decimal) ||
+    (q.artifactWork !== undefined && !whole(q.artifactWork, 49999999 + (state.cultivationV3?.phaseMs ?? 0) * 2500 * qiV2Array(QI_V2.array.maxLevel).perRound)) ||
+    (q.artifactCaveWork !== undefined && (!Array.isArray(q.artifactCaveWork) || q.artifactCaveWork.length !== CAVE_V2_IDS.length ||
+      !q.artifactCaveWork.every(value=>whole(value, 9999 + q.cavePhaseMs*57600*CAVE_V2_RECRUIT_CAP*5)))) ||
     !whole(q.recruited, CAVE_V2_RECRUIT_CAP - QI_V2.cave.initialServants) ||
     !whole(q.migration?.effectiveAt) ||
     q.migration.effectiveAt < (state.cultivationV3?.rulesMigration?.effectiveAt ?? 0) ||

@@ -228,6 +228,14 @@ test('在线甲人战报使用真实服务端回执，刷新后保持入阁权�
   const report = page.getByRole('dialog', { name: '木甲人战报' });
   await report.getByRole('button', { name: '跳过直达结算' }).click();
   await expect(report.locator('.battle-settlement')).toContainText('胜');
+  const name = await page.evaluate(() => JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).profile.displayName as string);
+  expect(name).not.toBe('无名散修');
+  await report.getByRole('button', { name: /^战报全文/ }).click();
+  const log = page.getByRole('log', {name:'逐回合战报'});
+  await expect(log).toContainText(name);
+  await expect(log).not.toContainText('无名散修');
+  await page.getByRole('dialog', {name:'逐回合战报'}).getByRole('button', {name:'关闭',exact:true}).click();
+  await expect(report).not.toContainText('无名散修');
   await report.getByRole('button', { name: '关闭' }).click();
   await page.reload();
   await navigateTo(page, '坊市');
@@ -244,4 +252,88 @@ for (const width of [375,1280]) test(`初入坊市战败给出当前可用的提
   await expect(advice).toContainText(/别气馁.*灵根.*功法.*境界/);
   await expect(advice).not.toContainText(/强化|灵兽/);
   await expect(advice).toBeInViewport();
+});
+
+for (const width of [375, 1280]) test('慢网多件购入，其他商品可继续选购 ' + width, async ({ page }) => {
+  await page.setViewportSize({width,height:width===375?667:800});
+  const player = g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
+  player.resources.spiritStone=unitsToMicros(100000);
+  await seed(page,player);
+  await navigateTo(page,'坊市');
+  if(width===375) await button(page,'炼气器铺 · 6 件').click();
+  const shelf=page.getByRole('region',{name:'炼气器铺'});
+  const controls=shelf.locator('.purchase-control:visible');
+  const one=controls.nth(0), two=controls.nth(1);
+  const orders:number[]=[];
+  let release!:()=>void;
+  const hold=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/api/sync/gongfa-v1',async route=>{
+    const action=route.request().postDataJSON().actions?.[0];
+    if(action?.kind==='commerce'&&action.command.type==='buy'){
+      orders.push(action.command.quantity);
+      if(orders.length===1) await hold;
+    }
+    await route.continue();
+  });
+  const buy=one.locator('.seal-button');
+  await one.getByRole('spinbutton').fill('3');
+  await expect(one.locator('.purchase-total')).toContainText('3,600 灵石');
+  await page.screenshot({path:test.info().outputPath('shelf.png')});
+  try {
+    await buy.click();
+    await expect(buy).toBeDisabled();
+    await expect.poll(()=>orders.length).toBe(1);
+    await two.getByRole('spinbutton').fill('2');
+    await two.locator('.seal-button').click();
+    await expect(two.locator('.seal-button')).toBeDisabled();
+    expect(orders).toEqual([3]);
+  } finally {release();}
+  await expect.poll(()=>orders).toEqual([3,2]);
+  const after=await saved(page);
+  const [a,b]=COMMERCE_CONFIG.locations[0].goods;
+  expect(after.resources.spiritStone).toBe(player.resources.spiritStone-unitsToMicros(a.price*3+b.price*2));
+  expect(g.countUnlockedItem(after,a.itemId)).toBe(3);
+  expect(g.countUnlockedItem(after,b.itemId)).toBe(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+});
+
+for (const width of [375,1280]) test('百宝商盟与天川易宝会按件和份分别结算 ' + width, async ({page})=>{
+  await page.setViewportSize({width,height:width===375?667:800});
+  const p=g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
+  p.age=33;
+  p.resources.spiritStone=unitsToMicros(100000);
+  await seed(page,p);
+  await navigateTo(page,'坊市');
+  await button(page,'百宝商盟 · 游商').click();
+  const helm=g.MAP_CONFIG.cityShop.find(x=>x.itemId==='plain_helm')!;
+  const row=page.locator('.map-city-goods li').filter({hasText:g.getItemConfig(helm.itemId)!.name});
+  if (width===375) {
+    const next=page.getByRole('navigation',{name:'百宝商盟翻页'}).getByRole('button',{name:/下一页/});
+    for (let n=0; n<g.MAP_CONFIG.cityShop.length && !await row.isVisible() && await next.isEnabled(); n++)
+      await next.click();
+  }
+  await row.getByRole('spinbutton').fill('2');
+  await page.screenshot({path:test.info().outputPath('city.png')});
+  await row.locator('.seal-button').click();
+  const after=await saved(page);
+  expect(g.countUnlockedItem(after,helm.itemId)).toBe(2);
+  expect(after.resources.spiritStone).toBe(p.resources.spiritStone-unitsToMicros(2*helm.price));
+  await page.keyboard.press('Escape');
+  await button(page,'奇物灵兽坊').click();
+  const bundle=page.locator('.event-goods li').filter({hasText:g.getItemConfig('refined_herb')!.name});
+  if (width===375) {
+    const next=page.getByRole('navigation',{name:'商盟事务翻页'}).getByRole('button',{name:/下一页/});
+    await expect(next).toBeVisible();
+    for(let n=0;n<g.CYCLE_CONFIG.fairItems.length && !await bundle.getByRole('spinbutton').isVisible() && await next.isEnabled();n++)
+      await next.click();
+  }
+  await bundle.getByRole('spinbutton').fill('3');
+  await bundle.locator('.seal-button').scrollIntoViewIfNeeded();
+  await page.screenshot({path:test.info().outputPath('fair.png')});
+  await bundle.locator('.seal-button').click();
+  await expect(bundle).toContainText('已购 3');
+  await expect(bundle.getByRole('spinbutton')).toHaveAttribute('max','2');
+  const last=await saved(page);
+  expect(g.countUnlockedItem(last,'refined_herb')).toBe(g.countUnlockedItem(after,'refined_herb')+9);
+  expect(after.resources.spiritStone-last.resources.spiritStone).toBe(unitsToMicros(300));
 });

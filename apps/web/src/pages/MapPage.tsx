@@ -1,3 +1,6 @@
+import { GameChoice, GameSelect } from '../components/game/GameFields';
+import { GameButton } from '../components/game/GameButton';
+import { TravelEntry } from '../components/travel/CloudTravel';
 import { PhonePages, usePhone } from '../components/phone/PhonePages';
 import { PhonePanel } from '../components/phone/PhonePanel';
 import {Tianchuan} from '../components/map/Tianchuan';
@@ -16,7 +19,7 @@ import { EncounterBody, ExpeditionTrack } from '../components/map/ExpeditionPane
 import './atlas.css';
 import { formatGameNumber } from '../utils/formatNumber';
 import { GameNumber } from '../components/game/GameNumber';
-import { TrialPanel } from '../components/events/WorldPanels';
+import { SwordArena } from '../components/events/SwordArena';
 import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
@@ -110,7 +113,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   });
   const pending = player.mapProgress.pendingSecretEncounter;
   const current = player.mapProgress.currentMapNodeId;
-  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms'>('atlas'),
+  const [artifactSource] = useState(()=>dailyRealmsUnlocked(player) && !pending ? useGameStore.getState().artifactSource : undefined);
+  useEffect(()=>{ if(artifactSource)useGameStore.setState({artifactSource:undefined}); },[artifactSource]);
+  const [view, setView] = useState<'atlas' | 'city' | 'tower' | 'arena' | 'xuanlu' | 'dailyRealms'>(artifactSource?'dailyRealms':'atlas'),
     [selected, setSelected] = useState<string>(() => pending?.realmId ?? current),
     [openedPath, setOpenedPath] = useState<SecretRealmConfig | null>(null),
     [notice, setNotice] = useActionNotice<React.ReactNode>(''),
@@ -282,7 +287,8 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     } else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
-  if(view==='dailyRealms')return <SecretRealms onBack={()=>setView('atlas')}/>;
+  if(view==='dailyRealms')return <SecretRealms initialId={artifactSource} onBack={()=>setView('atlas')}/>;
+  if(view==='arena')return <SwordArena onBack={()=>setView('atlas')}/>;
   if(view==='tower')return <TrialSanctuary kind="tower" onBack={()=>setView('atlas')}/>;
   if(view==='xuanlu')return <XuanluRealm onBack={()=>setView('atlas')}/>;
   return (
@@ -326,9 +332,10 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                 </div>
               </div>
               <dl className="atlas-summary">
-                <div>
+                <div className="atlas-location">
                   <dt>当前所在</dt>
                   <dd>{getMapNodeConfig(current)?.name}</dd>
+                  <TravelEntry />
                 </div>
                 <div>
                   <dt>下一程</dt>
@@ -364,14 +371,14 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                 />
               </div>
               {phone && <div className="phone-dock atlas-dock">
-                <button type="button" onClick={()=>setItinerary(true)}>{node.name} · 行程</button>
-                <label>选地点<select aria-label="选择地图地点" value="" onChange={e=>{
+                <GameButton skin="custom" type="button" onClick={()=>setItinerary(true)}>{node.name} · 行程</GameButton>
+                <label>选地点<GameSelect overlay aria-label="选择地图地点" value="" onChange={e=>{
                   setSelected(e.target.value);setNotice('');setItinerary(true);
                 }}>
                   <option disabled value="">选择地点</option>
                   {atlasDestinations(player).map(entry=><option key={entry.id} value={entry.id}>{entry.name}{entry.id===current?' · 当前所在':''}</option>)}
-                </select></label>
-                <button type="button" onClick={openDailyRealms}>四秘境</button>
+                </GameSelect></label>
+                <GameButton skin="custom" type="button" onClick={openDailyRealms}>四秘境</GameButton>
               </div>}
               <PhonePanel title={node.name+' · 行程笺'} className="phone-atlas" open={itinerary} onOpenChange={setItinerary}>
               <ScrollCard className="atlas-itinerary" variant="jade">
@@ -433,13 +440,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
             </div>
           </>
         )}
-        {view !== 'atlas' && <PhonePages label={view==='city'?'天川主城':'论剑台'}>
-          <div className="game-page-title">
-            <h2>{view === 'city' ? '天川主城' : '论剑台'}</h2>
-
-          </div>
-        {view === 'arena' && <TrialPanel kind={view} />}
-        {view === 'city' && <Tianchuan />}
+        {view === 'city' && <PhonePages label="天川主城">
+          <div className="game-page-title"><h2>天川主城</h2></div>
+          <Tianchuan />
         </PhonePages>}
         <ExpeditionModal
           cfg={expeditionId ? getSecretRealmConfig(expeditionId) ?? null : null}
@@ -550,7 +553,7 @@ function ItineraryRealm({
           )}
           {cleared && (
             <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每次消耗1枚 · {phone ? `今日余${sweepRemaining}次` : `每日每图${PROGRESSION.mapSweepDailyLimit}次`}</p>
-            <label className="atlas-cost"><input type="checkbox" checked={autoSellEquipment} disabled={pending} onChange={event => setAutoSellEquipment(event.target.checked)} /> 自动出售本次扫荡装备</label>
+            <label className="atlas-cost"><GameChoice type="checkbox" checked={autoSellEquipment} disabled={pending} onChange={event => setAutoSellEquipment(event.target.checked)} /> 自动出售本次扫荡装备</label>
             {autoSellEquipment && <p className="atlas-cost">按商店售价出售，灵石计入扫荡奖励。</p>}
             <div className="map-action-row">
               {MAP_CONFIG.sweepPresets.map((n) => (

@@ -152,7 +152,7 @@ export function materialSources(itemId: string): MaterialSource[] {
 
 /** 业务短码 → 玩家可读说明。未知短码原样展示，便于联调发现缺口。 */
 const REASONS: Record<string, string> = {
-  pet_color_bottleneck:'已达当前品阶上限，请先颜色进阶',pet_period_bottleneck:'已到分期瓶颈，请确认破境费用',
+  pet_color_bottleneck:'已达当前品阶上限，请先提升品阶',pet_period_bottleneck:'已到分期瓶颈，请确认破境费用',
   pet_all_locked:'全部资质已锁定，请先手动解锁',pet_new_gold:'获得新金资质，连洗已停止',
   pet_evolution_incomplete:'需境界、血脉同时达到当前品阶上限',pet_invalid_protection:'请选择保资质丹要求数量的现有金资质',
   pet_only_gold_lock:'只有满值金资质可锁定',pet_potential_full:'潜能已强化至七档',

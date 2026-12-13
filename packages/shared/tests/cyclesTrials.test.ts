@@ -211,16 +211,17 @@ describe('禁地、问鼎与论剑首通', () => {
     expect(claimWendingDailyReward(p,p.stamina.lastResetDayKey)).toMatchObject({ok:false,reason:'tower_salary_retired',nextState:p});
   });
   it.each(TRIAL_CONFIG.arena.projections)(
-    '$sectId投影真实战斗、首胜称号声望与确定性，重复不发奖',
+    '$sectId投影真实战斗、首胜奖励与声望与确定性，重复不发奖',
     (e) => {
       const p = ready();
       deepFreeze(p);
-      const r = challengeSwordArena(p, e.sectId, seed);
-      expect(r).toEqual(challengeSwordArena(p, e.sectId, seed));
+      const r = challengeSwordArena(p, e.sectId, seed, 'qi');
+      expect(r).toEqual(challengeSwordArena(p, e.sectId, seed, 'qi'));
       expect(r.ok && r.detail?.won).toBe(true);
-      expect(r.nextState.sect.reputation - p.sect.reputation).toBe(e.reputation);
-      expect(r.detail?.title).toBe(e.title);
-      expect(challengeSwordArena(r.nextState, e.sectId, seed).nextState).toBe(r.nextState);
+      expect(r.nextState.sect.reputation - p.sect.reputation).toBe(TRIAL_CONFIG.arena.stages[0].reputation);
+      expect(r.detail?.title).toBeUndefined();
+      expect(r.nextState.unlockedTitleIds).toEqual(p.unlockedTitleIds);
+      expect(challengeSwordArena(r.nextState, e.sectId, seed, 'qi').nextState).toBe(r.nextState);
     },
   );
   it('战败/平局不推进、不发奖；胜出但满包时连奖励和进度一起回滚', () => {

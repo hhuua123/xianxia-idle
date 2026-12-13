@@ -66,7 +66,7 @@ function fixture() {
         pendingMs: responsePendingMs,
         state,
         actionResults,
-        ...(body.qiRequestId && body.actions.some((a: {kind:string;command?:{type:string}})=>a.kind==='pet'||(a.kind==='growth'&&['alchemy','forging'].includes(a.command?.type??'')))
+        ...(body.qiRequestId && body.actions.some((a: {kind:string;command?:{type:string}})=>a.kind==='artifact'||a.kind==='pet'||(a.kind==='growth'&&['alchemy','forging'].includes(a.command?.type??'')))
           ? {qiActionCommit:{requestId:body.qiRequestId,version:body.baseVersion+1}} : {}),
         message: '已恢复权威存档',
       } satisfies SyncResponse,
@@ -389,6 +389,18 @@ it('调配动作成组验证，失败时不写队列、不提交局部人员变�
 const equipmentReceipt = (ids: number[]) => ({
   kind: 'equipment-sale', instanceIds: ids, soldCount: ids.length, spiritStoneMicro: unitsToMicros(5 * ids.length),
 });
+it('另一窗口更新存档后不按新宗门报价提交旧订单', async () => {
+  const f = fixture();
+  await f.client.login('hero', 'test-pass');
+  const other = new SyncClient(f.storage, f.fetcher, () => 0, () => 0);
+  other.restore();
+  await other.syncNow();
+  const order = { kind: 'sect', command: {type:'buy', sectId:'qingyun', itemId:'commerce_qi_helm', quantity:3} };
+  expect(f.client.queue(order)).toMatchObject({ok:false, message:expect.stringContaining('尚未购买')});
+  await f.client.syncNow();
+  expect(f.requests.map(r => r.body)).not.toContainEqual(expect.objectContaining({actions:[order]}));
+  expect(f.client.getSnapshot().pending).toBe(0);
+});
 it('另一窗口更新云端版本后，旧的出售预览不能直接提交到新版本', async () => {
   const f = fixture();
   await f.client.login('hero', 'test-pass');
@@ -450,59 +462,60 @@ it('丢失回执保持原版本和队列，冲突或422回到权威状态；HTTP
   expect(f.client.getSnapshot()).toMatchObject({equipmentSalePending:null,equipmentSaleOutcome:{kind:'unconfirmed'}});
 });
 
-const nurture = { kind:'growth', command:{type:'artifact',instanceIds:[2,1],iron:10} };
-const feedReceipt = { kind:'artifact-feed', instanceIds:[1,2],iron:10,experience:40,
-  beforeExperience:0,afterExperience:40,beforeLevel:1,level:1 };
-it('温养匹配精确请求动作位置、ID、玄铁和版本；同形回执与其他账号不串入',async()=>{
+const artifactCraft = {kind:'artifact',serial:1,
+  intent:{type:'craft',form:0,prefix:0,middle:0}} as const;
+it('法宝炼制只提交意图，拒绝重复点击、旧喂养及客户端填写的奖励',async()=>{
   const f=fixture();
+  let ready=createInitialPlayerState();
+  ready.realm.realmId='jindan';
+  ready.lifespan.base=alchemy.getRealmConfig('jindan').baseLifespan;
+  ready.resources.spiritStone=unitsToMicros(alchemy.ART.craftPrice);
+  for(const id of alchemy.ART.raw)ready=alchemy.addItem(ready,id,alchemy.ART.craftSets).nextState;
+  f.setState(ready);
   await f.client.login('hero','password');
-  expect(f.client.queue({kind:'preset',id:'balanced'})?.ok).toBe(true);
-  f.setResults([{},feedReceipt]);
   const before=f.player;
-  expect(f.client.queue(nurture)).toMatchObject({ok:true,pending:true});
-  expect(f.client.queue(nurture)?.ok).toBe(false);
+  expect(f.client.queue({kind:'growth',command:{type:'artifact',instanceIds:[1],iron:10}})?.ok).toBe(false);
+  expect(f.client.queue({...artifactCraft,intent:{...artifactCraft.intent,runes:[{id:0,grade:5}]}})?.ok).toBe(false);
+  const result=alchemy.executeArtifact(ready,1,artifactCraft.intent,{keyLow:2,keyHigh:7},1800000000000);
+  if(!result.ok)throw Error(result.reason);
+  f.setState(result.nextState);
+  f.setResults([result.detail]);
+  expect(f.client.queue(artifactCraft)).toMatchObject({ok:true,pending:true});
+  expect(f.client.queue(artifactCraft)?.ok).toBe(false);
   expect(f.player).toBe(before);
-  expect(f.client.getSnapshot().artifactFeedPending).toEqual({instanceIds:[2,1],iron:10});
-  expect(f.client.getSnapshot().artifactFeedOutcome).toBeNull();
   await f.client.syncNow();
-  expect(f.client.getSnapshot().artifactFeedOutcome).toEqual({kind:'fed',receipt:feedReceipt});
+  expect(f.requests.at(-1)!.body).toMatchObject({actions:[artifactCraft],qiRequestId:expect.stringMatching(/^[a-f0-9]{32}$/)});
+  expect(f.player.artifacts).toEqual(result.nextState.artifacts);
   expect(f.client.getSnapshot().equipmentSaleOutcome).toBeNull();
+  f.setState(createInitialPlayerState());
   await f.client.login('other','password');
-  expect(f.client.getSnapshot().artifactFeedOutcome).toBeNull();
-  for (const receipt of [{experience:40,level:1},{...feedReceipt,iron:11},{...feedReceipt,instanceIds:[2,3]}]) {
-    f.setResults([receipt,feedReceipt]);
-    expect(f.client.queue(nurture)?.ok).toBe(true);
-    await f.client.syncNow();
-    expect(f.client.getSnapshot().artifactFeedOutcome).toEqual({kind:'unconfirmed'});
-  }
+  expect(f.player.artifacts.list).toEqual([]);
 });
-it('温养在网络丢失、409、422与401后沿同一队列恢复，只按匹配回执显示完成',async()=>{
+it('法宝请求丢失或认证失效时复用原请求，冲突与拒绝不留下本地法宝',async()=>{
   const f=fixture();
   await f.client.login('hero','password');
   f.setMode('lost');
-  f.setResults([feedReceipt]);
-  expect(f.client.queue(nurture)?.ok).toBe(true);
+  expect(f.client.queue(artifactCraft)?.ok).toBe(true);
   await f.client.syncNow();
   const first=f.requests.at(-1)!.body;
-  expect(f.client.getSnapshot().artifactFeedPending).not.toBeNull();
+  expect(f.client.hasUnsettledAction()).toBe(true);
   await f.client.syncNow();
   expect(f.requests.at(-1)!.body).toEqual(first);
-  expect(f.client.getSnapshot().artifactFeedOutcome?.kind).toBe('reselect');
+  expect(f.client.hasUnsettledAction()).toBe(false);
   f.setMode('reject');
-  expect(f.client.queue(nurture)?.ok).toBe(true);
+  expect(f.client.queue(artifactCraft)?.ok).toBe(true);
   await f.client.syncNow();
-  expect(f.client.getSnapshot().artifactFeedOutcome?.kind).toBe('reselect');
+  expect(f.player.artifacts.list).toEqual([]);
   f.setMode('expired');
-  expect(f.client.queue(nurture)?.ok).toBe(true);
+  expect(f.client.queue(artifactCraft)?.ok).toBe(true);
   await f.client.syncNow();
   const original=f.requests.at(-1)!.body;
-  expect(f.client.getSnapshot()).toMatchObject({needsReauth:true,artifactFeedOutcome:null});
+  expect(f.client.getSnapshot().needsReauth).toBe(true);
   f.setMode('ok');
   await f.client.login('hero','password');
   expect(f.requests.at(-1)!.body).toEqual(original);
-  expect(f.client.getSnapshot()).toMatchObject({needsReauth:false,artifactFeedPending:null,
-    artifactFeedOutcome:{kind:'fed',receipt:feedReceipt},
-  });
+  expect(f.client.getSnapshot().needsReauth).toBe(false);
+  expect(f.client.hasUnsettledAction()).toBe(false);
 });
 
 it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttributeRulesVersion'])('旧浏览器缺 %s 时备份队列并发送空同步', async (missing) => {

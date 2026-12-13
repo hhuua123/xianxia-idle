@@ -8,6 +8,7 @@ for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fa
   await page.clock.install({time:stamp}); await page.clock.pauseAt(new Date(stamp));
   const player = g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),stamp),stamp),stamp,true));
   player.realm = {realmId:'qi',periodIndex:0,layer:1,cultivationMicro:'0'}; player.lifespan.base=130; player.qiV2!.rootTested=true;
+  player.mapProgress.lessons = g.availableLessons(player);
   const first = g.getTribulationPlan(player)!;
   const nextState = structuredClone(player); Object.assign(nextState.realm, first.target);
   const second = g.getTribulationPlan(nextState)!;
@@ -17,6 +18,7 @@ for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fa
   const action = page.getByRole('region',{name:'修炼操作'});
   await expect(action).toContainText('3道天雷');
   await action.getByRole('button',{name:/^渡劫/}).click();
+  for (let i = 0; i < 3; i++) await page.clock.runFor(1000);
   await page.getByRole('button',{name:'确认渡劫',exact:true}).click();
   // 每道雷一秒；末雷落下后再等收尾演出。
   const finish = async () => { await page.clock.runFor(3 * TRIBULATION_ROUND_MS); await page.clock.runFor(900); };
@@ -24,7 +26,10 @@ for (const fail of [false, true]) test(`continue real breakthrough, stop on ${fa
   await expect(page.getByRole('button',{name:'继续突破',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'继续突破',exact:true}).click();
   await expect(page.getByRole('dialog',{name:/渡劫准备/})).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.clock.runFor(1000);
   await page.getByRole('button',{name:'确认渡劫',exact:true}).click();
+  await page.clock.runFor(500);
+  await expect(page.locator('.is-action-notice').filter({hasText:/本次未成|未能完成/})).toHaveCount(0);
   await finish();
   await expect(page.getByRole('dialog',{name:fail?'渡劫受挫':'破境成功',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'继续突破',exact:true})).toHaveCount(0);

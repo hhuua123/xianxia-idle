@@ -32,7 +32,6 @@ function fixture() {
   }
   s.inventory.find((item)=>item.itemId==='baiyushan_blade')!.locked=true;
   s.inventory.find((item)=>item.itemId==='zixiaodi_blade')!.enhanceLevel=1;
-  s.natalArtifact={...s.natalArtifact,unlocked:true,level:1,experience:40};
   s.resources.iron=g.unitsToMicros(250);
   expect(g.validLoadoutState(s)).toBe(true);
   return s;
@@ -121,15 +120,12 @@ for (const [width,height] of [[1920,1080],[1366,768],[1280,720],[375,812]]) {
     await expect(page.getByRole('region',{name:'本命法宝摘要'})).toBeVisible();
     await expect(button(page,'进入温养 ›')).toHaveCount(0);
     await expect(button(page,'复核温养')).toHaveCount(0);
-    const legacyArtifact=traced.locator('.ns-source-list article').filter({hasText:original.natalArtifact.name});
     await button(page,'查看攻击来源').click();
-    await expect(legacyArtifact).toHaveCount(1);
-    await expect(legacyArtifact.getByRole('button')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await button(page,'道藏').click();
     await expect(page.locator('.ns-codex')).toBeVisible();
     await button(page,'人物').click();
-    expect((await saved(page)).natalArtifact).toEqual(original.natalArtifact);
+    expect((await saved(page)).artifacts).toEqual(original.artifacts);
     expect((await saved(page)).inventory).toEqual(original.inventory);
     if(width===1920){
       await button(page,'返回大厅').click();
@@ -165,14 +161,14 @@ test('装备变化使确认失效，返回纳戒后重新核对或换装，并�
 });
 
 for (const width of [375,1280]) {
-  test(`已达境界未激活法宝仍显示入口 ${width}px`,async({page})=>{
+  test(`已达境界未炼制法宝仍显示入口 ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:812});
-    const original=fixture();original.natalArtifact=g.createInitialPlayerState().natalArtifact;
+    const original=fixture();
     await seed(page,original);await page.goto('/');await navigateTo(page,'内视');
     await expect(button(page,'本命法宝')).toBeVisible();
     await expect(page.getByRole('region',{name:'本命法宝摘要'})).toBeVisible();
     await expect(button(page,'复核温养')).toHaveCount(0);
-    expect((await saved(page)).natalArtifact).toEqual(original.natalArtifact);
+    expect((await saved(page)).artifacts).toEqual(original.artifacts);
     await capture(page,`${width}-artifact-closed`);
   });
 }
@@ -219,16 +215,9 @@ for(const width of [375,1280])for(const realm of ['qi','foundation','jindan'] as
  const p=g.createInitialPlayerState();p.realm={...p.realm,realmId:realm};p.lifespan.base=g.getRealmConfig(realm).baseLifespan;
  await seed(page,p);await page.goto('/');await navigateTo(page,'内视');
  const entry=button(page,'本命法宝');
- if(realm==='qi'){await expect(entry).toHaveCount(0);return;}
- await expect(entry).toBeVisible();await expect(page.getByRole('region',{name:'本命法宝摘要'})).toContainText('待激活');
- await button(page,'前往温养 ›').click();await expect(page.getByRole('heading',{name:p.natalArtifact.name})).toBeVisible();
- if (width===375) {
-   await button(page,'选择材料 · 温养').click();
-   await button(page,'玄铁与复核').click();
- }
- await expect(button(page,'复核温养')).toBeVisible();
- if (width===375) await page.keyboard.press('Escape');
- expect(await page.locator('.ns-main').evaluate(el=>el.scrollTop)).toBe(0);
+ if(realm!=='jindan'){await expect(entry).toHaveCount(0);return;}
+ await expect(entry).toBeVisible();await expect(page.getByRole('region',{name:'本命法宝摘要'})).toContainText('尚未佩戴');
+ await entry.click();await expect(page.locator('.fb-forms button')).toHaveCount(16);
  await page.screenshot({path:`/private/tmp/artifact-restored-${realm}-${width}.png`});
- await button(page,'人物').click();await entry.click();await expect(page.locator('.ns-nurture')).toBeVisible();
+ await button(page,'人物').click();await entry.click();await expect(page.locator('.fb-workshop')).toBeVisible();
 });

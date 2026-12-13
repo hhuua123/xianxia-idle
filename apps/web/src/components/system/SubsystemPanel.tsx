@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { usePhone } from '../phone/PhonePages';
 import { useState } from 'react';
 import {
@@ -42,10 +43,9 @@ function SubsystemCard({ sub, submit, busy, onPick }: { sub: SubsystemConfig; su
   const canSynth = !!next && held >= SYSTEM_CONFIG.fragmentsPerTier && (!progress || progress.level >= SYSTEM_CONFIG.maxLevel);
   const cost = progress && progress.level < SYSTEM_CONFIG.maxLevel ? systemLevelCost(progress.tier, progress.level) : null;
   const claim = sub.category === 'resource' ? getSubsystemClaimStatus(player, sub.id) : null;
-  const future = !progress && !nextReachable;
   const source = next ? fragmentSource(sub.id, next) : undefined;
   return (
-    <article className={`sys-card${progress ? ' is-open' : ''}${future ? ' is-future' : ''}`} data-tier={progress?.tier ?? 'none'}>
+    <article className={`sys-card${progress ? ' is-open' : ''}`} data-tier={progress?.tier ?? 'none'}>
       <span className="sys-card-corner is-tl" aria-hidden="true" />
       <span className="sys-card-corner is-br" aria-hidden="true" />
       <header>
@@ -54,7 +54,7 @@ function SubsystemCard({ sub, submit, busy, onPick }: { sub: SubsystemConfig; su
           <h4>{sub.name}</h4>
           <div className="sys-card-tier">
             {progress ? <><b data-tier={progress.tier}>{tierName(progress.tier)}</b><LevelPips level={progress.level} tier={progress.tier} /></>
-              : <span className="sys-muted">{future ? '后续开放' : '未开启'}</span>}
+              : <span className="sys-muted">未开启</span>}
           </div>
         </div>
       </header>
@@ -76,16 +76,16 @@ function SubsystemCard({ sub, submit, busy, onPick }: { sub: SubsystemConfig; su
             <span>今日可领 <b>{claim.amount.toLocaleString('zh-CN')}</b>{sub.resourceName ? ` ${sub.resourceName}` : ' 份'}</span>
             {lock ? <span className="sys-lock">{lock}</span> : (
               <span className="sys-claim-actions">
-                <button type="button" className="sys-btn is-gold" disabled={busy || !claim.canClaim}
+                <GameButton skin="custom" type="button" className="sys-btn is-gold" disabled={busy || !claim.canClaim}
                   onClick={() => sub.kind === 'pick' ? onPick(sub, false) : void submit({ type: 'claim', system: sub.id })}>
                   {claim.baseUsed ? '今日已领' : '领取'}
-                </button>
+                </GameButton>
                 {claim.baseUsed > 0 && (
-                  <button type="button" className="sys-btn is-ghost" disabled={busy || !claim.canUseCard}
+                  <GameButton skin="custom" type="button" className="sys-btn is-ghost" disabled={busy || !claim.canUseCard}
                     title="消耗一张领取次数卡再领一次"
                     onClick={() => sub.kind === 'pick' ? onPick(sub, true) : void submit({ type: 'claim', system: sub.id, card: true })}>
                     用卡再领 {claim.cardsUsed}/{claim.cardLimit}
-                  </button>
+                  </GameButton>
                 )}
               </span>
             )}
@@ -104,22 +104,22 @@ function SubsystemCard({ sub, submit, busy, onPick }: { sub: SubsystemConfig; su
         )}
         <div className="sys-card-actions">
           {canSynth && (
-            <button type="button" className="sys-btn is-jade is-pulse" disabled={busy} onClick={() => void submit({ type: 'synthesize', system: sub.id })}>
+            <GameButton skin="custom" type="button" className="sys-btn is-jade is-pulse" disabled={busy} onClick={() => void submit({ type: 'synthesize', system: sub.id })}>
               {progress ? `晋升${tierName(next!)}` : '合成开启'}
-            </button>
+            </GameButton>
           )}
           {cost !== null && (
             <>
-              <button type="button" className="sys-btn" disabled={busy || sys.exp < cost} onClick={() => void submit({ type: 'levelUp', system: sub.id })}>
+              <GameButton skin="custom" type="button" className="sys-btn" disabled={busy || sys.exp < cost} onClick={() => void submit({ type: 'levelUp', system: sub.id })}>
                 升级 <small>{cost} 经验</small>
-              </button>
-              <button type="button" className="sys-btn is-ghost" disabled={busy || sys.exp < cost} onClick={() => void submit({ type: 'levelUp', system: sub.id, times: 10 })}>
+              </GameButton>
+              <GameButton skin="custom" type="button" className="sys-btn is-ghost" disabled={busy || sys.exp < cost} onClick={() => void submit({ type: 'levelUp', system: sub.id, times: 10 })}>
                 连升
-              </button>
+              </GameButton>
             </>
           )}
-          {progress && progress.level >= SYSTEM_CONFIG.maxLevel && !canSynth && (
-            <span className="sys-muted">{next && nextReachable ? `集齐${tierName(next)}碎片可晋阶` : next ? '下一阶后续开放' : '已臻圆满'}</span>
+          {progress && progress.level >= SYSTEM_CONFIG.maxLevel && !canSynth && (!next || nextReachable) && (
+            <span className="sys-muted">{next && nextReachable ? `集齐${tierName(next)}碎片可晋阶` : '已臻圆满'}</span>
           )}
         </div>
       </footer>
@@ -138,10 +138,10 @@ export function PickDialog({ sub, card, onClose, submit }: { sub: SubsystemConfi
           <ul className="sys-pick-grid">
             {sub.picks?.map((id) => (
               <li key={id}>
-                <button type="button" className="sys-pick" onClick={async () => { await submit({ type: 'claim', system: sub.id, pick: id, card }); onClose(); }}>
+                <GameButton skin="custom" type="button" className="sys-pick" onClick={async () => { await submit({ type: 'claim', system: sub.id, pick: id, card }); onClose(); }}>
                   <span className="sys-pick-orb" aria-hidden="true" />
                   {itemLabel(id)}
-                </button>
+                </GameButton>
               </li>
             ))}
           </ul>
@@ -154,18 +154,25 @@ export function PickDialog({ sub, card, onClose, submit }: { sub: SubsystemConfi
 export function SubsystemGrid({ category, submit, busy }: { category: Exclude<SystemCategoryId, 'special'>; submit: Submit; busy: boolean }) {
   const [pick, setPick] = useState<{ sub: SubsystemConfig; card: boolean } | null>(null);
   const phone = usePhone();
-  const { sys } = useSystem();
+  const { player, sys } = useSystem();
   const [selected, setSelected] = useState<string>();
-  const list = SYSTEM_CONFIG.subsystems.filter((s) => s.category === category);
+  // Existing progress and fragments stay accessible even if the pool changes.
+  const list = SYSTEM_CONFIG.subsystems.filter((s) => {
+    if (s.category !== category) return false;
+    const next = nextSubsystemTier(player, s);
+    return sys.subsystems[s.id] || (next && (obtainableTiers(player, s.id).includes(next) ||
+      sys.fragments[fragmentKey(s.id, next)] >= SYSTEM_CONFIG.fragmentsPerTier));
+  });
   const current = list.find(sub => sub.id === selected) ?? list[0];
+  if (!current) return null;
   return (
     <>
       {phone && <nav className="sys-choices" aria-label="选择子系统">
         {list.map(sub => (
-          <button type="button" key={sub.id} aria-pressed={current === sub} onClick={() => setSelected(sub.id)}>
+          <GameButton skin="custom" type="button" key={sub.id} aria-pressed={current === sub} onClick={() => setSelected(sub.id)}>
             <Emblem id={sub.id} size="sm" tier={sys.subsystems[sub.id]?.tier} locked={!sys.subsystems[sub.id]} />
             {sub.name}
-          </button>
+          </GameButton>
         ))}
       </nav>}
       <div className="sys-grid">

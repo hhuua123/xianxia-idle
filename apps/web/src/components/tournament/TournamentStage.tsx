@@ -1,3 +1,5 @@
+import { GameButton } from '../game/GameButton';
+import { PrizeReceipt } from './TournamentPrizes';
 import { PhonePages, usePhone } from '../phone/PhonePages';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -111,7 +113,7 @@ function Awards({
       </div>
       <div className="ts-mine" role="status">
         <strong>你：第 {record.playerRank} 名 · {rewardBandLabel(record)}</strong>
-        <small>奖励将随资源系统开放</small>
+        {record.prize && <PrizeReceipt prize={record.prize} />}
       </div>
       {onQualify && (
         <div className="ts-qualify">
@@ -380,7 +382,7 @@ export function TournamentStage({
               <>
                 <nav className="ts-tabs" aria-label="轮次">
                   {rounds.map((_, round) => (
-                    <button
+                    <GameButton skin="custom"
                       key={round}
                       type="button"
                       aria-pressed={round === shownRound}
@@ -388,9 +390,9 @@ export function TournamentStage({
                       onClick={() => setTab(round)}
                     >
                       {roundName(size, round)}
-                    </button>
+                    </GameButton>
                   ))}
-                  <button type="button" onClick={() => setMapOpen(true)}>全图</button>
+                  <GameButton skin="custom" type="button" onClick={() => setMapOpen(true)}>全图</GameButton>
                 </nav>
                 <PhonePages label={roundName(size, shownRound)}>{roundList(shownRound)}</PhonePages>
               </>

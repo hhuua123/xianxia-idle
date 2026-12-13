@@ -6,7 +6,8 @@ import { clearLegacyLocalSaves } from './services/legacyCleanup';
 import { lockGameViewport } from './services/gameViewport';
 
 // 纯云端版本：首次启动清掉旧的本地单机存档。
-clearLegacyLocalSaves();
+const artifactPreview=import.meta.env.DEV && new URLSearchParams(location.search).get('artifactPreview')==='1';
+if(!artifactPreview)clearLegacyLocalSaves();
 
 // Art rehearsal remains explicit; normal entry opens the genuine game.
 // The game itself is imported eagerly: a lazy root waits on React's timer-throttled
@@ -16,15 +17,16 @@ const preview = query.get('tribulationPreview') === '1' ||
   (import.meta.env.VITE_TRIBULATION_PREVIEW === '1' && query.get('game') !== '1');
 const TribulationPreview = lazy(() => import('./preview/TribulationPreview'));
 const battlePreview = query.get('battlePreview') === '1';
+const ArtifactPreview=import.meta.env.DEV ? lazy(()=>import('./preview/ArtifactPreview')):null;
 const SecretRealmsPreview = lazy(() => import('./preview/SecretRealmsPreview'));
 const SumeruPreview = lazy(() => import('./preview/SumeruPreview'));
 const BattlePreview = lazy(() => import('./preview/BattlePreview'));
-if (!preview && !battlePreview && !query.has('secretRealmsPreview') && !query.has('sumeruPreview')) {
+if (!artifactPreview && !preview && !battlePreview && !query.has('secretRealmsPreview') && !query.has('sumeruPreview')) {
   const unlock = lockGameViewport();
   if (import.meta.hot) import.meta.hot.dispose(unlock);
 }
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>{query.has('secretRealmsPreview')
+  <StrictMode>{artifactPreview && ArtifactPreview ? <Suspense fallback={<div/>}><ArtifactPreview/></Suspense> : query.has('secretRealmsPreview')
     ? <Suspense fallback={<div />}><SecretRealmsPreview /></Suspense>
     : query.has('sumeruPreview')
     ? <Suspense fallback={<div />}><SumeruPreview /></Suspense>

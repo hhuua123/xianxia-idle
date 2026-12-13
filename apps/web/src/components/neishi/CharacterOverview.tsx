@@ -1,8 +1,10 @@
+import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import { AttributeNumber } from '../game/AttributeNumber';
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { syncClient } from '../../services/syncClient';
 import {
-  CRAFTING_CONFIG, realmMeets, SKILL_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getGongfa, getSkillCapacity,
+  activeArtifact, artifactName, artifactAbilityName, ART, realmMeets, SKILL_CONFIG, SPIRIT_ELEMENTS, computeCombatStats, getGongfa, getSkillCapacity,
   getItemConfig,
   type CombatStatId, type EquipmentSlot, type PlayerState,
 } from '@xianxia/shared';
@@ -17,6 +19,18 @@ import { usePlayerProfile } from '../../hooks/usePlayerName';
 const displaySlots: EquipmentSlot[] = ['helm','weapon','ring','necklace','armor','boots'];
 const core: CombatStatId[] = ['health','attack','spirit','qiRecovery'];
 const secondary: CombatStatId[] = ['physicalResist','magicResist','accuracy','evade','crit','critResist','speed'];
+
+function SwitchTime({until}: {until:number}) {
+  const [now, setNow] = useState(() => syncClient.now());
+  const left = Math.ceil((until - now) / 1000);
+  const cooling = left > 0;
+  useEffect(() => {
+    if (!cooling) return;
+    const id = window.setInterval(() => setNow(syncClient.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [cooling]);
+  return cooling ? <> · {Math.floor(left / 60)}分{String(left % 60).padStart(2, '0')}秒后可切换</> : null;
+}
 
 export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact, activeStat, activeSlot}: {
   player: PlayerState;
@@ -33,6 +47,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
   const ratio = lifespanRemainingRatio(player.age, cap);
   const roots = SPIRIT_ELEMENTS.filter((element) => player.spiritRoots.affinity.includes(element.id));
   const origin = player.skills.originSkillId ? getGongfa(player.skills.originSkillId) : undefined;
+  const relic=activeArtifact(player);
   const lifeLabel = useId();
   const profile = usePlayerProfile();
   const playerName = profile?.displayName ?? '无名散修';
@@ -41,10 +56,10 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
     : '/assets/neishi/neishi_character.webp';
   const statButton = (id: CombatStatId) => {
     const meta = SKILL_CONFIG.statMeta.find((entry) => entry.id === id)!;
-    return <button key={id} type="button" data-ns-stat={id} data-selected={activeStat===id} title={`查看${meta.name}来源`}
+    return <GameButton skin="custom" key={id} type="button" data-ns-stat={id} data-selected={activeStat===id} title={`查看${meta.name}来源`}
       aria-label={`查看${meta.name}来源`} onClick={(e) => onStat(id, e.currentTarget)}>
       <span>{meta.name}</span><AttributeNumber className="ns-number" value={stats[id]} suffix={meta.percent ? '%' : ''} />
-    </button>;
+    </GameButton>;
   };
   return <div className="ns-overview">
     <section className="ns-stats" aria-label="人物属性" data-ns-anchor="stat-column">
@@ -52,7 +67,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
       <p className="ns-stamina" aria-label="当前精力">精力 <strong>{player.stamina.current}/{player.stamina.dailyMax}</strong> · 储蓄 {player.stamina.reserve}/{player.stamina.reserveMax}</p>
       <div className="ns-core">{core.map(statButton)}</div>
       <div className="ns-secondary">{secondary.map(statButton)}</div>
-      <button type="button" className="ns-details" onClick={e=>onStat('health',e.currentTarget)}>属性详情</button>
+      <GameButton skin="custom" type="button" className="ns-details" onClick={e=>onStat('health',e.currentTarget)}>属性详情</GameButton>
     </section>
     <section className="ns-stage" aria-label="人物与装备">
       <header className="ns-identity">
@@ -79,38 +94,38 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
         {displaySlots.map((id) => {
           const slot = SKILL_CONFIG.equipmentSlots.find((s) => s.id === id)!;
           const item = player.equipmentSlots[id];
-          return <button type="button" className="ns-slot" key={id} data-slot={id} data-selected={activeSlot===id} aria-label={`管理${slot.name}`} onClick={() => onSlot(id)}>
+          return <GameButton skin="custom" type="button" className="ns-slot" key={id} data-slot={id} data-selected={activeSlot===id} aria-label={`管理${slot.name}`} onClick={() => onSlot(id)}>
             <span className="ns-slot-icon" data-ns-anchor={id}><GearArt entry={item} emptyIcon={slot.icon} /></span>
             <span className="ns-slot-copy"><small>{slot.name}</small>
               {item ? <GearName entry={item} /> : <strong>尚未穿戴</strong>}
               {item && <small>{qualityName(getItemConfig(item.itemId)!.quality)}{item.locked && ' · 锁定'}</small>}
             </span>
-          </button>;
+          </GameButton>;
         })}
       </div>
     </section>
     <PhonePanel title="功法摘要" trigger="功法配招" className="phone-neishi"><section className="ns-loadout" data-ns-anchor="loadout" aria-label="功法摘要">
       <div>
         <h3>主修心法</h3>
-        <button type="button" className="ns-origin-skill" onClick={() => onSkills(origin ? origin.id : undefined)}>
+        <GameButton skin="custom" type="button" className="ns-origin-skill" onClick={() => onSkills(origin ? origin.id : undefined)}>
           <img src="/assets/ui/manual_book.png" alt="" />
           <span><strong>{origin?.name || '尚未主修'}</strong><small>{origin && `${player.skills.learned[origin.id].level} 层 · 战斗属性加成 · `}查看功法 ›</small></span>
-        </button>
+        </GameButton>
       </div>
       <div>
-        <h3>出战招式 <span>{player.skills.activeSkillIds.length} / {getSkillCapacity(player).active}</span><button type="button" onClick={() => onSkills()}>调整配招 ›</button></h3>
+        <h3>出战招式 <span>{player.skills.activeSkillIds.length} / {getSkillCapacity(player).active}</span><GameButton skin="custom" type="button" onClick={() => onSkills()}>调整配招 ›</GameButton></h3>
         <div className="ns-active-skills" style={{ '--ns-skill-count':getSkillCapacity(player).active } as React.CSSProperties}>
           {Array.from({length:getSkillCapacity(player).active}, (_,index) => {
             const id = player.skills.activeSkillIds[index];
-            return <button key={index} type="button" onClick={() => onSkills(id)}><small>{index+1}</small><strong>{getGongfa(id)?.name ?? '＋ 待配招'}</strong></button>;
+            return <GameButton skin="custom" key={index} type="button" onClick={() => onSkills(id)}><small>{index+1}</small><strong>{getGongfa(id)?.name ?? '＋ 待配招'}</strong></GameButton>;
           })}
         </div>
       </div>
     </section></PhonePanel>
-    {realmMeets(player,CRAFTING_CONFIG.artifact.unlockRealm) && <section className="ns-artifact-summary" aria-label="本命法宝摘要">
-      <img src="/assets/neishi/jade_life_cauldron.webp" alt={player.natalArtifact.name} />
-      <div><small>本命法宝</small><h3>{player.natalArtifact.name}</h3><p>{player.natalArtifact.unlocked ? `${player.natalArtifact.level} 阶 · 器灵经验 ${player.natalArtifact.experience}` : '待激活 · 首次温养激活属性'}</p></div>
-      <button type="button" onClick={onArtifact}>前往温养 ›</button>
+    {realmMeets(player,'jindan') && <section className="ns-artifact-summary" aria-label="本命法宝摘要">
+      <img src={relic?`/assets/artifacts/form-${relic.form}.png`:'/assets/artifacts/guardian.png'} alt=""/>
+      <div><small>本命法宝<SwitchTime until={player.artifacts.nextSwitchAt}/></small><h3>{relic?artifactName(relic):'尚未佩戴'}</h3><p>{relic?`${ART.grades[relic.grade]}阶 +${relic.plus} · ${artifactAbilityName(relic)}`:'四境聚材，凝炼本命'}</p></div>
+      <GameButton skin="link" onClick={onArtifact}>{player.artifacts.list.length?'查看法宝 ›':'前往炼制 ›'}</GameButton>
     </section>}
   </div>;
 }

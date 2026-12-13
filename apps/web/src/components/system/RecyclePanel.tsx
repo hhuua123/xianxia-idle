@@ -1,3 +1,5 @@
+import { ConfirmDialog } from '../game/ConfirmButton';
+import { GameButton } from '../game/GameButton';
 import { useState } from 'react';
 import { getSystemRecycleMax, getSystemRecycleRate, type SystemCommand } from '@xianxia/shared';
 import { CoinIcon, Stepper, useSystem } from './systemBits';
@@ -8,6 +10,8 @@ function Converter({ source, submit, busy }: { source: 'cultivation' | 'spiritSt
   const { player } = useSystem();
   const rate = getSystemRecycleRate(player, source);
   const max = getSystemRecycleMax(player, source);
+  const [quote, setQuote] = useState<{ amount: number; rate: number } | null>(null);
+  const stale = !!quote && (quote.rate !== rate || quote.amount > max);
   const [points, setPoints] = useState(10);
   const amount = Math.max(1, Math.min(points, Math.max(1, max)));
   const icon = source === 'cultivation' ? '/assets/lobby_v2/icons/stat_cultivation.png' : '/assets/lobby_v2/icons/stat_spirit_stone.png';
@@ -32,15 +36,25 @@ function Converter({ source, submit, busy }: { source: 'cultivation' | 'spiritSt
       </div>
       <div className="sys-quick">
         {[10, 100, 1000].map((n) => (
-          <button key={n} type="button" className="sys-chip" disabled={max < 1} onClick={() => setPoints(Math.min(n, Math.max(1, max)))}>{n}</button>
+          <GameButton skin="custom" key={n} type="button" className="sys-chip" disabled={max < 1} onClick={() => setPoints(Math.min(n, Math.max(1, max)))}>{n}</GameButton>
         ))}
-        <button type="button" className="sys-chip" disabled={max < 1} onClick={() => setPoints(Math.max(1, max))}>最大 {max.toLocaleString('zh-CN')}</button>
+        <GameButton skin="custom" type="button" className="sys-chip" disabled={max < 1} onClick={() => setPoints(Math.max(1, max))}>最大 {max.toLocaleString('zh-CN')}</GameButton>
       </div>
       <p className="sys-converter-cost">消耗 <b>{(amount * rate).toLocaleString('zh-CN')}</b> <img src={icon} alt={name}/> → 获得 <b>{amount.toLocaleString('zh-CN')}</b> <CoinIcon kind="gold"/> 金色系统点</p>
-      <button type="button" className="sys-btn is-gold is-wide" disabled={busy || max < amount || !rate}
-        onClick={() => void submit({ type: 'recycle', source, points: amount })}>
+      <GameButton skin="custom" type="button" className="sys-btn is-gold is-wide" disabled={busy || max < amount || !rate}
+        onClick={() => setQuote({ amount, rate })}>
         回收
-      </button>
+      </GameButton>
+      {quote && <ConfirmDialog title={name + '回收'} label="确认回收" risk="change"
+        resetKey={source + ':' + quote.amount + ':' + quote.rate} disabled={busy || stale}
+        onCancel={() => setQuote(null)} onConfirm={() => {
+          setQuote(null);
+          void submit({ type: 'recycle', source, points: quote.amount });
+        }}>
+        <p>扣除 <strong>{(quote.amount * quote.rate).toLocaleString('zh-CN')} {name}</strong>，获得 {quote.amount.toLocaleString('zh-CN')} 点金色系统点。</p>
+        <p>回收后无法换回{name}。{source === 'cultivation' && '当前修为进度减少，境界保留。'}</p>
+        {stale && <p role="alert">余额或兑换比例已变化，请取消后重新核对。</p>}
+      </ConfirmDialog>}
     </article>
   );
 }

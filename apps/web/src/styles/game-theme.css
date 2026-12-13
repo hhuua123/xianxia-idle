@@ -246,7 +246,7 @@ input {
   color: var(--button-gold-text);
 }
 .seal-jade {
-  background: var(--button-jade);
+  background: var(--button-jade) url('/assets/ui/jade-brush.webp') center / 100% 100% no-repeat;
   color: #fffdf5;
 }
 .seal-cinnabar {

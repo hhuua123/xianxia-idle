@@ -91,6 +91,7 @@ for (const success of [true,false]) test(`真实渡劫结算与演出 ${success?
   await page.clock.install({time:stamp});await page.clock.pauseAt(new Date(stamp+100));
   let player=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),stamp),stamp),stamp,true));
   player.qiV2!.rootTested=true;
+  player.mapProgress.lessons=[...g.GUIDE_MODULES];
   player.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'0'};
   const cost=BigInt(g.getCultivationLayer(player.realm,2).nextCostPoints!)*BigInt(g.CULTIVATION_MICROS_PER_POINT);
   player.realm.cultivationMicro=(cost*12n/10n).toString();player.cultivationV3!.ledger.openingMicro=player.realm.cultivationMicro;player.lifespan.base=130;
@@ -105,6 +106,11 @@ for (const success of [true,false]) test(`真实渡劫结算与演出 ${success?
   await action.getByRole('button',{name:/^渡劫/}).click();
   const prep=page.getByRole('dialog',{name:/渡劫准备/});
   for(let i=0;i<10;i++) await prep.getByRole('button',{name:'多服一颗心魔丹',exact:true}).click();
+  const submit = prep.getByRole('button',{name:'确认渡劫',exact:true});
+  await expect(submit).toBeDisabled();
+  await expect(submit).toContainText('3 秒');
+  for (let i = 0; i < 3; i++) await page.clock.runFor(1000);
+  await expect(submit).toBeEnabled();
   await prep.getByRole('button',{name:'确认渡劫',exact:true}).click();
   const demon=page.getByRole('dialog',{name:'心魔试炼',exact:true});
   await expect(demon).toBeVisible();

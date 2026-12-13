@@ -141,7 +141,7 @@ for (const [width, theme] of [[375, 'light'], [1280, 'dark']] as const) {
 
     // 服务器真实成交，但浏览器只看到 actionResults=[]；连点也只产生一笔原业务消费。
     net.stick('empty-results');
-    await marrowRow(supplies).getByRole('button', { name: '购买一颗' }).dblclick();
+    await marrowRow(supplies).getByRole('button', { name: '购买灵兽洗髓丹' }).dblclick();
     await closeSupplies(page);
     await expect(banner(page)).toContainText('结果待核对');
     await expect(banner(page)).toContainText('勿重复购买');
@@ -173,7 +173,7 @@ for (const [width, theme] of [[375, 'light'], [1280, 'dark']] as const) {
     expect(after).toMatchObject({ marrow: before.marrow + 1, bought: before.bought + 1, serial: before.serial + 1, version: before.version + 1 });
     // 灵石同时按服务端时间结算产出，差额不定；只结算一次以洗髓丹、今日已购、动作序号各 +1 为准。
     await expect(marrowRow(supplies)).toContainText(`今日已购 ${before.bought + 1}`);
-    await expect(marrowRow(supplies).getByRole('button', { name: '购买一颗' })).toBeEnabled();
+    await expect(marrowRow(supplies).getByRole('button', { name: '购买灵兽洗髓丹' })).toBeEnabled();
     await page.screenshot({ path: `${EVIDENCE}/sync-confirmed-${width}-${theme}.png`, fullPage: true });
 
     const petRequests = net.log.filter((e) => e.pet);
@@ -196,8 +196,8 @@ test('V3 响应丢失/网络错误保留原请求；409/422/503 不写成零扣�
 
   // 服务器已提交但连接被重置：原请求持久保留，不能再发新购买。
   net.stick('drop-after-commit');
-  await marrowRow(supplies).getByRole('button', { name: '购买一颗' }).click();
-  await expect(marrowRow(supplies).getByRole('button', { name: '购买一颗' })).toBeDisabled();
+  await marrowRow(supplies).getByRole('button', { name: '购买灵兽洗髓丹' }).click();
+  await expect(marrowRow(supplies).getByRole('button', { name: '购买灵兽洗髓丹' })).toBeDisabled();
   await closeSupplies(page);
   await expect(banner(page)).toBeVisible();
   await expect(checkButton(page)).toBeEnabled();
@@ -229,7 +229,7 @@ test('V3 登录失效（401）：退回登录页，同一账号重新登入后�
   const supplies = await openPetSource(page, '物资');
   const before = await session(page);
   net.stick('status-401');
-  await marrowRow(supplies).getByRole('button', { name: '购买一颗' }).click();
+  await marrowRow(supplies).getByRole('button', { name: '购买灵兽洗髓丹' }).click();
   // 纯云端：登录失效即退回登录页，待同步队列保留在本机。
   const form = page.getByRole('form', { name: '登入云籍' });
   await expect(form).toBeVisible();

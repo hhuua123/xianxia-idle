@@ -1,3 +1,4 @@
+import trials from '../config/trials.json';
 import type { PlayerState, CultivationRemainder } from '../types/player';
 import { getRealmConfig } from './config';
 
@@ -64,6 +65,10 @@ export function validCultivationV3(state: PlayerState): boolean {
       !isCultivationAmount(v.work) || (v.phaseMs === 0 && v.work !== '0') ||
       !validRemainder(v.remainder) || !v.ledger || !v.migration)
     return false;
+  if (v.titlePointMs !== undefined && (!Number.isSafeInteger(v.titlePointMs) || v.titlePointMs <= 0 ||
+      v.titlePointMs > v.phaseMs * Math.max(...trials.arena.stages.map(s => s.perRound)))) return false;
+  if (v.artifactTitleBpMs !== undefined && (!Number.isSafeInteger(v.artifactTitleBpMs) || v.artifactTitleBpMs <= 0 ||
+      v.artifactTitleBpMs > (v.titlePointMs ?? 0) * 500)) return false;
   if (v.randomRound !== undefined && (!Number.isSafeInteger(v.randomRound) || v.randomRound < 0)) return false;
   const { openingMicro, naturalMicro, spentMicro, lostMicro } = v.ledger;
   const encounterMicro = v.ledger.encounterMicro ?? '0';

@@ -1,3 +1,6 @@
+import { ConfirmButton } from '../game/ConfirmButton';
+import { GameChoice } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PET_APTITUDES, PET_CONFIG, PET_V3, petV3Node, queryPetOffer, type PetSpecies, type PlayerState } from '@xianxia/shared';
 import { ScrollModal } from '../game';
@@ -14,6 +17,10 @@ export function PetConfirm({ open, title, offer, player, busy, confirmLabel, onC
   open: boolean; title: string; offer: PetOffer | null; player: PlayerState; busy: boolean; confirmLabel: string;
   onConfirm: () => void; onClose: () => void; children?: ReactNode; danger?: boolean;
 }) {
+  const command = offer?.action.command;
+  const risk = command?.type === 'breakthrough'
+    ? command.sacrifice.type === 'pet' ? 'permanent' : 'change'
+    : 'none';
   return (
     <ScrollModal open={open} title={title} onClose={onClose} className="pet-modal">
       {offer && (
@@ -24,10 +31,10 @@ export function PetConfirm({ open, title, offer, player, busy, confirmLabel, onC
           {Object.keys(offer.grant).length > 0 && <p>获得：<GrantList grant={offer.grant} /></p>}
           {offer.count === 0 && <p className="pet-error">{petReason(offer.stopReason ?? offer.plan.missing[0])}</p>}
           <div className="pet-confirm-actions">
-            <button type="button" className="pet-btn" onClick={onClose}>取消</button>
-            <button type="button" className={`pet-btn ${danger ? 'pet-btn--danger' : 'pet-btn--primary'}`} disabled={busy || offer.count === 0} onClick={onConfirm}>
+            <GameButton skin="secondary" fit type="button" className="pet-btn" onClick={onClose}>取消</GameButton>
+            <ConfirmButton risk={risk} resetKey={JSON.stringify(command)} skin={danger?"danger":"primary"} fit className={`pet-btn ${danger ? 'pet-btn--danger' : 'pet-btn--primary'}`} disabled={busy || offer.count === 0} onClick={onConfirm}>
               {busy ? '提交中…' : confirmLabel}
-            </button>
+            </ConfirmButton>
           </div>
         </div>
       )}
@@ -50,7 +57,7 @@ export function BreakthroughConfirmBody({ entry, offer, sacrifice, sacrificeEntr
       <p>#{entry.pet.petId} 将进入 {realmPeriodName(stageRealmCap(nextStage).realmId, 0)}，形态升为 <BloodTag stage={nextStage} />。培养进度与血脉清零，保留资质、潜能、锁定与出战。</p>
       <p className="pet-confirm-sac">祭材：{sacrifice.type === 'fragments'
         ? `兽印碎片 ×${PET_CONFIG.blood.sacrificeFragments[entry.pet.bloodStage - 1]}`
-        : <>献祭 <b>{sacrificeEntry?.form.formName} #{sacrifice.petId}</b>（无培养投入，不返还任何资源）</>}</p>
+        : <>献祭 <b>{sacrificeEntry?.form.formName} #{sacrifice.petId}</b>（此兽将永久消失，不返还任何资源）</>}</p>
     </>
   );
 }
@@ -80,8 +87,8 @@ export function PetDisposeDialog({ entry, player, active, busy, onClose, onSubmi
           <div><b>{form.formName}</b> #{pet.petId}{pet.nickname && `「${pet.nickname}」`}<br /><PetRealmTag pet={pet} /> <BloodTag stage={pet.bloodStage} compact /></div>
         </div>
         <div className="pet-seg" role="radiogroup" aria-label="处置方式">
-          <button type="button" role="radio" aria-checked={mode === 'dissolve'} onClick={() => setMode('dissolve')}>灵解（回收精华）</button>
-          <button type="button" role="radio" aria-checked={mode === 'release'} onClick={() => setMode('release')}>放生（无回收）</button>
+          <GameButton skin="custom" type="button" role="radio" aria-checked={mode === 'dissolve'} onClick={() => setMode('dissolve')}>灵解（回收精华）</GameButton>
+          <GameButton skin="custom" type="button" role="radio" aria-checked={mode === 'release'} onClick={() => setMode('release')}>放生（无回收）</GameButton>
         </div>
         {blocked ? (
           <p className="pet-error">不可处置：{pet.locked ? '已锁定，请先解锁。' : active ? '正在出战，请先撤下。' : petReason('pet_protected')}</p>
@@ -92,14 +99,14 @@ export function PetDisposeDialog({ entry, player, active, busy, onClose, onSubmi
             <h4 className="pet-confirm-h">可得回收</h4>
             <p>{mode === 'dissolve' ? <GrantList grant={offer.grant} /> : '无'}</p>
             {mode === 'dissolve' && <p className="pet-footnote">回收 = 形态基础 + 本阶真实吸纳份数的 {PET_CONFIG.blood.dissolveCurrentStagePaidEssenceRefundPercent}%（向下取整）。图鉴收录保留。</p>}
-            <label className="pet-ack"><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> 我已确认失去以上成长，操作不可撤销</label>
+            <label className="pet-ack"><GameChoice type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> 我已确认失去以上成长，操作不可撤销</label>
           </>
         )}
         <div className="pet-confirm-actions">
-          <button type="button" className="pet-btn" onClick={onClose}>取消</button>
-          <button type="button" className="pet-btn pet-btn--danger" disabled={busy || blocked || !ack || offer.count === 0} onClick={() => onSubmit(offer)}>
+          <GameButton skin="secondary" fit type="button" className="pet-btn" onClick={onClose}>取消</GameButton>
+          <ConfirmButton risk="permanent" resetKey={pet.petId + mode} skin="danger" fit className="pet-btn pet-btn--danger" disabled={busy || blocked || !ack || offer.count === 0} onClick={() => onSubmit(offer)}>
             {busy ? '提交中…' : mode === 'dissolve' ? '确认灵解' : '确认放生'}
-          </button>
+          </ConfirmButton>
         </div>
       </div>
     </ScrollModal>
@@ -135,9 +142,9 @@ export function EvolutionReveal({ from, receipt, onClose }: {
         <h2>{result.form.formName}</h2>
         <p><BloodTag stage={stage} /> · #{result.pet.petId} · {realmPeriodName(stageRealmCap(stage).realmId, result.pet.periodIndex)}</p>
         <p className="pet-muted">生命 {result.stats.health} · 攻击 {result.stats.attack}</p>
-        <button type="button" className="pet-btn pet-btn--primary" autoFocus onClick={onClose}>收下</button>
+        <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" autoFocus onClick={onClose}>收下</GameButton>
       </div>
-      <button type="button" className="pet-reveal-skip" onClick={onClose}>跳过</button>
+      <GameButton skin="custom" type="button" className="pet-reveal-skip" onClick={onClose}>跳过</GameButton>
     </div>
   );
 }

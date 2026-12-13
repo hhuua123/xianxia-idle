@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { PhonePages } from '../phone/PhonePages';
 import { useEffect, useState, type ReactNode } from 'react';
 
@@ -8,7 +9,7 @@ export function WorkshopLayout({ forging = false, active, children }: { forging?
   return <>
     <nav className="workshop-tabs" aria-label="工坊视图">
       {Object.entries(tabs)
-        .map(([id, label]) => <button key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}>{label}</button>)}
+        .map(([id, label]) => <GameButton skin="tab" fit key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}>{label}</GameButton>)}
     </nav>
     <div className="alch-layout" data-panel={panel}><PhonePages label={tabs[panel]}>{children}</PhonePages></div>
   </>;

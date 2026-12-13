@@ -74,6 +74,14 @@ for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [
       await expect(page.locator('.lobby-subview')).toBeVisible();
       await checkScreen(page, name);
     }
+    if(width===375 && await page.evaluate(()=>CSS.supports('appearance','base-select'))){
+      const places=page.getByLabel('选择地图地点');
+      await places.tap();
+      await expect.poll(()=>places.evaluate(el=>el.matches(':open'))).toBe(true);
+      await page.screenshot({path:test.info().outputPath('map-picker.png')});
+      await page.keyboard.press('Escape');
+      await expect(places).toBeVisible();
+    }
     await page.getByLabel('选择地图地点').selectOption('wending');
     await expect(button(page, '进入问鼎碑')).toBeVisible();
     await checkScreen(page, '地图行程');
@@ -131,6 +139,13 @@ test('纳戒翻页后查看装备、返回原页、跳页和切换到桌面', as
   const turns = page.getByRole('navigation', { name: '纳戒翻页' });
   const jump = turns.getByRole('combobox');
   await expect(jump).toBeVisible();
+  if(await page.evaluate(()=>CSS.supports('appearance','base-select'))){
+    await jump.tap();
+    await expect.poll(()=>jump.evaluate(el=>el.matches(':open'))).toBe(true);
+    await page.screenshot({path:test.info().outputPath('page-picker.png')});
+    await page.keyboard.press('Escape');
+    await expect(jump).toHaveValue('0');
+  }
   const last = (await jump.locator('option').count()) - 1;
   const seen = new Set<string>();
   for (let i = 0; i <= last; i++) {
@@ -162,9 +177,13 @@ test('纳戒翻页后查看装备、返回原页、跳页和切换到桌面', as
   await expect(page.locator('.pv-dock')).toHaveCount(0);
 });
 
-test('同部位装备翻页、温养材料选择和二次复核', async ({ page }) => {
+test('同部位装备翻页、法宝材料展示和二次复核', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await enterWithPlayer(page, playerWithPages());
+  let player=playerWithPages();
+  player.realm.realmId='jindan';
+  player.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
+  for(const id of g.ART.raw)player=g.addItem(player,id,3).nextState;
+  await enterWithPlayer(page,player);
   await navigateTo(page, '内视');
   await button(page, '管理武器').click();
   await page.getByLabel('候选装备跳页').selectOption('17');
@@ -173,17 +192,12 @@ test('同部位装备翻页、温养材料选择和二次复核', async ({ page 
   await checkScreen(page, '换装比较');
   await page.keyboard.press('Escape');
   await button(page, '本命法宝').click();
-  await button(page, '选择材料 · 温养').click();
-  await page.getByRole('checkbox', { name: /^吞噬选择/ }).first().check();
-  await page.getByRole('navigation', { name: '候选装备翻页' }).getByRole('button', { name: /下一页/ }).click();
-  await page.getByRole('checkbox', { name: /^吞噬选择/ }).first().check();
-  await checkScreen(page, '装备选择');
-  await button(page, '玄铁与复核').click();
-  await expect(page.locator('.ns-nurture-preview')).toContainText('装备 2 件');
-  await checkScreen(page, '温养复核');
-  await button(page, '复核温养').click();
-  await expect(button(page, '确认温养')).toBeInViewport({ ratio: 1 });
-  await checkScreen(page, '确认温养');
+  await button(page,'炼制').click();
+  await expect(page.locator('.fb-materials > div')).toHaveCount(4);
+  await checkScreen(page, '开炉前核对');
+  await button(page,'炼制 · 3,000 灵石').click();
+  await expect(button(page, '确认炼制')).toBeInViewport({ ratio: 1 });
+  await checkScreen(page, '确认炼制');
 });
 
 test('功法配招、演武和战报回放', async ({ page }) => {

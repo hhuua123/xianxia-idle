@@ -1,3 +1,4 @@
+import { GameButton } from '../components/game/GameButton';
 import { useState, type Ref } from 'react';
 import { useGameStore } from '../stores/gameStore';
 import { GameBackButton } from '../components/game';
@@ -22,16 +23,16 @@ export function GongfaPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           onClick={() => setTab('cultivate')}
         />
         <nav aria-label="功法功能">
-          <button type="button" aria-pressed={!training} onClick={() => setPanel('skills')}>
+          <GameButton skin="tab" fit type="button" aria-pressed={!training} onClick={() => setPanel('skills')}>
             功法配招
-          </button>
-          <button
+          </GameButton>
+          <GameButton skin="tab" fit
             type="button"
             aria-pressed={training}
             onClick={() => setPanel('training')}
           >
             演武木人桩
-          </button>
+          </GameButton>
         </nav>
         <span className="gongfa-qi">
           {player.qiV2 ? '主阵灵气' : player.qiEconomyRulesVersion ? '基础灵气' : '灵气储备'}{' '}

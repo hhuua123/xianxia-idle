@@ -1,3 +1,4 @@
+import { artifactGongfa } from './artifactLife';
 import { qiV2GongfaPrice, qiV2MinArray } from './qiV2Config';
 import { minimumQiArrayLevel } from './qiConfig';
 import { validGrowthState } from './growthState';
@@ -100,14 +101,16 @@ export function getSkillUpgradeCost(state: PlayerState, skillId: string) {
   return getLearnedGongfa(state, skillId)?.row.upgradeToNextQiCost ?? null;
 }
 
-export function getGongfaPayment(state: PlayerState, cost: number) {
+export function getGongfaPayment(state: PlayerState, cost: number, upgrade = true) {
   if (state.qiV2) cost = qiV2GongfaPrice(cost);
+  const fullCost = cost;
+  if (upgrade) cost = artifactGongfa(state, cost).paid;
   const creditSpent = Math.min(state.migrationStudyQiCredit ?? 0, cost);
   const qiSpent = cost - creditSpent;
   const poolCapacity = getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity;
   const capacityCost = state.qiEconomyRulesVersion ? cost : qiSpent;
   const capacityBlocked = capacityCost > poolCapacity;
-  return { cost, creditSpent, qiSpent, poolCapacity, capacityBlocked,
+  return { cost, savedQi: fullCost - cost, creditSpent, qiSpent, poolCapacity, capacityBlocked,
     requiredArrayLevel: state.qiV2 ? qiV2MinArray(cost) : state.qiEconomyRulesVersion ? minimumQiArrayLevel(cost) : null,
     affordable: !capacityBlocked && state.spiritQi >= qiSpent };
 }
@@ -115,7 +118,7 @@ export function getGongfaPayment(state: PlayerState, cost: number) {
 function improveGongfa(
   state: PlayerState, skillId: string, cost: number, level: number, manualTier: ManualTier, contribution = 0,
 ) {
-  const { creditSpent, qiSpent, capacityBlocked } = getGongfaPayment(state, cost);
+  const { creditSpent, qiSpent, capacityBlocked, savedQi } = getGongfaPayment(state, cost, state.skills.learned[skillId].manualTier === manualTier);
   if (capacityBlocked) return rejectAction(state, 'skill_spirit_pool_required');
   if (!Number.isSafeInteger(state.spiritQi) || state.spiritQi < qiSpent) return rejectAction(state, 'insufficient_qi');
   if (state.sect.contribution < contribution) return rejectAction(state, 'insufficient_currency');
@@ -129,7 +132,7 @@ function improveGongfa(
   const collection = `${skillId}:${manualTier}`;
   if (level === getGongfaLevel(skillId, manualTier, level)!.form.maxLevel && !next.daoCodex.includes(collection))
     next.daoCodex.push(collection);
-  return succeedAction(next, { skillId, level, manualTier, qiSpent, creditSpent, contributionSpent: contribution });
+  return succeedAction(next, { skillId, level, manualTier, qiSpent, creditSpent, contributionSpent: contribution, ...(savedQi && {savedQi}) });
 }
 
 export function upgradeSkill(state: PlayerState, skillId: string) {

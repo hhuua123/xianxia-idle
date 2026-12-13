@@ -1,3 +1,4 @@
+import { artifactTraining } from './artifactLife';
 import {COMBAT_STAT_IDS} from '../types/combat';
 import {petV3OwnerNode} from './petV3';
 import { PET_V3, copyPetV3Progress, newPetV3Progress, refinePetV3, petV3RefineCost, evolvePetV3, trainPetV3, petV3PotentialCost, petV3PotentialGroupCost, petV3Qualified, petV3Node, petV3GoldCount, type PetV3Random } from './petV3';
@@ -17,7 +18,7 @@ import { PET_CONFIG as config, PET_PRICE_VERSION, PET_QI_V2_PRICE_VERSION, PET_S
 import { copyPetCollection, freshPets, getLegacyPetAccess, hasPetPotential, legacyPetArchive, normalizePets, petPermission } from './petState';
 import { getPetAttributeSources, getPetAura, getPetPanel } from './petStats';
 
-type Cost = {qi: number; stones: number; items: Record<string, number>};
+type Cost = {qi: number; qiRefund?: number; qiSaved?: number; stones: number; items: Record<string, number>};
 type Grant = Record<string, number>;
 type Context = {battlePetIds?: ReadonlySet<number>};
 const noCost = (): Cost => ({qi: 0, stones: 0, items: {}});
@@ -82,7 +83,10 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
       if(!next?.v3)break;
       const ownerRealm=petRealmIndex(state.realm.realmId);
       const ownerNode=ownerRealm<0?-1:PET_V3.realmStarts[ownerRealm]+10*state.realm.periodIndex+state.realm.layer-1;
-      const trained=trainPetV3(next.v3,next.bloodStage,ownerNode);cost.qi=trained.qi;
+      const trained=trainPetV3(next.v3,next.bloodStage,ownerNode);const price=artifactTraining(state, trained.qi, !!trained.pill);
+      cost.qi=price.paid;
+      if (price.refund) cost.qiRefund=price.refund;
+      if (price.saved) cost.qiSaved=price.saved;
       if(trained.pill)cost.items[trained.pill]=trained.pillCount;
       next.v3=trained.next;break;
     }
@@ -320,7 +324,7 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
 function executeStep(state: PlayerState, cmd: PetCommand, context: Context, random?:PetV3Random) {
   const plan = quoteStep(state, cmd, context, random);
   if (plan.missing.length) return rejectAction(state, plan.missing[0]);
-  let wallet = {...state, spiritQi: state.spiritQi - plan.cost.qi,
+  let wallet = {...state, spiritQi: state.spiritQi - plan.cost.qi + (plan.cost.qiRefund ?? 0),
     resources: {...state.resources, spiritStone: state.resources.spiritStone - unitsToMicros(plan.cost.stones)}};
   for (const cost of plan.inventory) {
     let remaining = cost.required;
@@ -427,6 +431,8 @@ export function getPetOffer(state: PlayerState, command: PetCommand, context: Co
     }
     next = result.nextState;
     cost.qi += result.detail.cost.qi;
+    if (result.detail.cost.qiRefund) cost.qiRefund = (cost.qiRefund ?? 0) + result.detail.cost.qiRefund;
+    if (result.detail.cost.qiSaved) cost.qiSaved = (cost.qiSaved ?? 0) + result.detail.cost.qiSaved;
     cost.stones += result.detail.cost.stones;
     for (const [key, amount] of Object.entries(result.detail.cost.items))
       cost.items[key] = (cost.items[key] ?? 0) + amount;

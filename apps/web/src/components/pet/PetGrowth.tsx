@@ -1,3 +1,5 @@
+import { GameChoice } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   PET_APTITUDES, PET_CONFIG, PET_REALMS, countUnlockedItem, queryPetOffer, resourceUnits,
@@ -62,7 +64,7 @@ function Segmented<T extends string | number>({ value, options, onChange, label 
 }) {
   return <div className="pet-seg" role="radiogroup" aria-label={label}>
     {options.map((o) => (
-      <button key={String(o.value)} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>
+      <GameButton skin="custom" key={String(o.value)} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}>{o.label}</GameButton>
     ))}
   </div>;
 }
@@ -122,24 +124,24 @@ function TrainTab({ player, entry, h }: { player: PlayerState; entry: PetEntry; 
               <span>攻击 <StatDelta before={entry.panel.attack} after={offer.preview!.stats.attack} /></span>
             </div>
           )}
-          <button type="button" className="pet-btn pet-btn--primary pet-btn--wide" disabled={h.busy || offer.count === 0}
+          <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary pet-btn--wide" disabled={h.busy || offer.count === 0}
             onClick={() => h.submitOffer(offer, `培养 ×${offer.count}`)}>
             {offer.count > 0 ? `培养 ×${offer.count}` : '无法培养'}
-          </button>
+          </GameButton>
           <p className="pet-footnote">兽元丹按<strong>灵兽当前境界</strong>取用：{realmName(realm)}灵兽吃「<ItemName itemId={feed} />」，与主人境界无关。灵气只从主池扣除，费用按灵兽境界固定。</p>
           {feedShort && (
             <div className="pet-inline-fix">
               <p>兽元丹不足（持有 {haveFeed}）。</p>
               {exchange && exchange.count > 0 ? (
-                <button type="button" className="pet-btn" disabled={h.busy} onClick={() => h.submitOffer(exchange, '兑换兽元丹')}>
+                <GameButton skin="secondary" fit type="button" className="pet-btn" disabled={h.busy} onClick={() => h.submitOffer(exchange, '兑换兽元丹')}>
                   用 {exchangeQty} 张兑换券换 {exchangeQty} 颗
-                </button>
-              ) : <button type="button" className="pet-link" onClick={() => h.showSource('pet_coupon')}>兑换券不足 · 查看获取途径</button>}
+                </GameButton>
+              ) : <GameButton skin="link" fit type="button" className="pet-link" onClick={() => h.showSource('pet_coupon')}>兑换券不足 · 查看获取途径</GameButton>}
             </div>
           )}
           {offer.plan.missing.includes('pet_qi_capacity') && (
             <div className="pet-inline-fix"><p>灵气主池容量不足：需聚灵阵至少 {offer.plan.qi.minArrayLevel ?? '?'} 级。等待恢复无法突破容量上限。</p>
-              <button type="button" className="pet-link" onClick={() => h.showSource('spirit_qi')}>去提升聚灵阵</button></div>
+              <GameButton skin="link" fit type="button" className="pet-link" onClick={() => h.showSource('spirit_qi')}>去提升聚灵阵</GameButton></div>
           )}
           {!offer.plan.missing.includes('pet_qi_capacity') && offer.plan.missing.includes('pet_qi_insufficient') && (
             <div className="pet-inline-fix"><p>灵气主池余额不足，等待聚灵阵产出即可。灵池储备不能直接支付。</p></div>
@@ -178,14 +180,14 @@ function BloodTab({ player, yard, entry, sacrifice, setSacrifice, breakOffer, h 
         <p className="pet-muted">每份兽血精华 +{per}，本阶需 {full} 份填满；满血脉提升攻击/生命 {PET_CONFIG.blood.maxAttackHealthBonusBp / 100}%。主人境界不足时也可先把血脉填满。</p>
         {pet.blood < 100 ? (
           <div className="pet-actions-row">
-            <button type="button" className="pet-btn" disabled={h.busy || absorb1.count === 0} onClick={() => h.submitOffer(absorb1, '吸纳 1 份')}>
+            <GameButton skin="secondary" fit type="button" className="pet-btn" disabled={h.busy || absorb1.count === 0} onClick={() => h.submitOffer(absorb1, '吸纳 1 份')}>
               吸纳 1 份
-            </button>
-            <button type="button" className="pet-btn pet-btn--primary" disabled={h.busy || absorbAll.count === 0} onClick={() => h.submitOffer(absorbAll, `吸纳 ${absorbAll.count} 份`)}>
+            </GameButton>
+            <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={h.busy || absorbAll.count === 0} onClick={() => h.submitOffer(absorbAll, `吸纳 ${absorbAll.count} 份`)}>
               {absorbAll.count > 0 ? `吸纳 ${absorbAll.count} 份${absorbAll.preview?.pet.blood === 100 ? '（至满）' : ''}` : '精华不足'}
-            </button>
+            </GameButton>
             <span className="pet-muted">持有精华 {essence}</span>
-            {absorbAll.count === 0 && <button type="button" className="pet-link" onClick={() => h.showSource('pet_essence')}>获取途径</button>}
+            {absorbAll.count === 0 && <GameButton skin="link" fit type="button" className="pet-link" onClick={() => h.showSource('pet_essence')}>获取途径</GameButton>}
           </div>
         ) : <p className="pet-ok-line">血脉已满 100</p>}
       </Section>
@@ -213,7 +215,7 @@ function BreakthroughSection({ player, entry, breakOffer, sacrifice, setSacrific
   const pill = inv(breakItemId(realm as 'qi'));
   const frag = inv('pet_fragment');
   const stones = resourceUnits(player.resources.spiritStone);
-  const go = (id: string) => <button type="button" className="pet-link" onClick={() => h.showSource(id)}>获取</button>;
+  const go = (id: string) => <GameButton skin="link" fit type="button" className="pet-link" onClick={() => h.showSource(id)}>获取</GameButton>;
   return (
     <Section title="血脉突破" aside={<span className="pet-muted">{bloodStageInfo(pet.bloodStage).name} → {bloodStageInfo(nextStage).name}</span>}>
       <div className="pet-evolve-preview" data-blood={bloodStageInfo(nextStage).tone}>
@@ -253,11 +255,11 @@ function BreakthroughSection({ player, entry, breakOffer, sacrifice, setSacrific
       </ul>
       <fieldset className="pet-sacrifice">
         <legend>选择祭材（二选一）</legend>
-        <label><input type="radio" name="sacrifice" checked={sacrifice.type === 'fragments'} onChange={() => setSacrifice({ type: 'fragments' })} />
+        <label><GameChoice type="radio" name="sacrifice" checked={sacrifice.type === 'fragments'} onChange={() => setSacrifice({ type: 'fragments' })} />
           兽印碎片 ×{PET_CONFIG.blood.sacrificeFragments[pet.bloodStage - 1]}</label>
         {candidates.map(({ entry: c, valid, why }) => (
           <label key={c.pet.petId} data-disabled={!valid || undefined}>
-            <input type="radio" name="sacrifice" disabled={!valid}
+            <GameChoice type="radio" name="sacrifice" disabled={!valid}
               checked={sacrifice.type === 'pet' && sacrifice.petId === c.pet.petId}
               onChange={() => setSacrifice({ type: 'pet', petId: c.pet.petId })} />
             <PetPortrait speciesId={c.pet.speciesId} bloodStage={1} size="thumb" alt="" />
@@ -266,10 +268,10 @@ function BreakthroughSection({ player, entry, breakOffer, sacrifice, setSacrific
         ))}
         {candidates.length === 0 && <p className="pet-footnote">也可献祭一只同种、一阶、未锁定、未出战且没有任何培养投入的灵兽代替碎片。</p>}
       </fieldset>
-      <button type="button" className="pet-btn pet-btn--primary pet-btn--wide pet-btn--evolve" disabled={h.busy || breakOffer.count === 0}
+      <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary pet-btn--wide pet-btn--evolve" disabled={h.busy || breakOffer.count === 0}
         onClick={() => h.confirm('breakthrough', breakOffer, sacrifice)}>
         {breakOffer.count > 0 ? `血脉突破 · 化为${next.form.formName}` : '条件未齐'}
-      </button>
+      </GameButton>
     </Section>
   );
 }
@@ -318,11 +320,11 @@ function AptitudeTab({ player, yard, entry, h }: { player: PlayerState; yard: Pe
                 {offer ? (
                   <span className="pet-apt-act">
                     <small className="pet-muted">{offer.plan.cost.items.pet_marrow ?? 0} 洗髓丹 · <GameNumber value={offer.plan.cost.stones} /> 灵石</small>
-                    <button type="button" className="pet-btn pet-btn--small" disabled={h.busy || offer.count === 0}
+                    <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={h.busy || offer.count === 0}
                       title={offer.count === 0 ? petReason(offer.plan.missing[0]) : undefined}
                       onClick={() => h.confirm('refine', offer)}>
                       {realmOk ? `淬炼至${APTITUDE_LEVEL_NAMES[level + 1]}` : `主人${realmName(unlockRealm!)}开放`}
-                    </button>
+                    </GameButton>
                   </span>
                 ) : <span className="pet-apt-act pet-muted">已至金色</span>}
               </li>
@@ -331,7 +333,7 @@ function AptitudeTab({ player, yard, entry, h }: { player: PlayerState; yard: Pe
         </ul>
         <p className="pet-footnote">白→绿需主人{realmName(unlockRealms[0]!)}，绿→金需主人{realmName(unlockRealms[1]!)}；只升不降，不重洗其他项。洗髓丹持有 {countUnlockedItem(player, 'pet_marrow')}。
           {golds === 6 && ' 全金资质已记录；帝级效果本篇未开放。'}</p>
-        <button type="button" className="pet-link" onClick={() => h.showSource('pet_marrow')}>洗髓丹获取途径</button>
+        <GameButton skin="link" fit type="button" className="pet-link" onClick={() => h.showSource('pet_marrow')}>洗髓丹获取途径</GameButton>
       </Section>
       <Section title="王 / 皇潜能" aside={<span className="pet-muted">兽王珠持有 {orbs}</span>}>
         <div className="pet-potentials">
@@ -352,16 +354,16 @@ function AptitudeTab({ player, yard, entry, h }: { player: PlayerState; yard: Pe
               </ul>
               {!p.active && (
                 <div className="pet-actions-row">
-                  <button type="button" className="pet-btn pet-btn--primary" disabled={h.busy || p.offer.count === 0}
-                    onClick={() => h.confirm('potential', p.offer)}>激活（耗 1 兽王珠）</button>
-                  {p.eligible && orbs < 1 && <button type="button" className="pet-link" onClick={() => h.showSource('pet_orb')}>兽王珠获取</button>}
+                  <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={h.busy || p.offer.count === 0}
+                    onClick={() => h.confirm('potential', p.offer)}>激活（耗 1 兽王珠）</GameButton>
+                  {p.eligible && orbs < 1 && <GameButton skin="link" fit type="button" className="pet-link" onClick={() => h.showSource('pet_orb')}>兽王珠获取</GameButton>}
                 </div>
               )}
               <p className="pet-orb-reward">
                 首次{p.kind === 'king' ? '王' : '皇'}级资格赠珠：
                 {yard.claims.includes(p.kind) ? <span>已领取</span>
-                  : p.claim.count > 0 ? <button type="button" className="pet-btn pet-btn--small" disabled={h.busy}
-                      onClick={() => h.submitCommand({ type: 'claimPotential', potential: p.kind })}>领取 1 枚兽王珠</button>
+                  : p.claim.count > 0 ? <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={h.busy}
+                      onClick={() => h.submitCommand({ type: 'claimPotential', potential: p.kind })}>领取 1 枚兽王珠</GameButton>
                   : <span className="pet-muted">角色首次满足资格后可领（可在激活前领取）</span>}
               </p>
             </article>
@@ -384,12 +386,12 @@ export function PetGrowthPanel({ player, yard, entry, tab, setTab, guidance, sac
       <div className="pet-guide" data-tone={guidance.tone} role="status">
         <p className="pet-guide-title">{guidance.title}</p>
         <p className="pet-guide-text">{guidance.text}</p>
-        {guidance.tab !== tab && <button type="button" className="pet-link" onClick={() => setTab(guidance.tab)}>前往处理</button>}
+        {guidance.tab !== tab && <GameButton skin="link" fit type="button" className="pet-link" onClick={() => setTab(guidance.tab)}>前往处理</GameButton>}
       </div>
       <div className="pet-tabs" role="tablist" aria-label="养成分页">
         {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} id={`pet-tab-${t.id}`} aria-controls={`pet-panel-${t.id}`}
-            onClick={() => setTab(t.id)} data-alert={(t.id === guidance.tab && guidance.tone !== 'grow' && guidance.tone !== 'done') || undefined}>{t.label}</button>
+          <GameButton skin="custom" key={t.id} type="button" role="tab" aria-selected={tab === t.id} id={`pet-tab-${t.id}`} aria-controls={`pet-panel-${t.id}`}
+            onClick={() => setTab(t.id)} data-alert={(t.id === guidance.tab && guidance.tone !== 'grow' && guidance.tone !== 'done') || undefined}>{t.label}</GameButton>
         ))}
       </div>
       <div className="pet-tabpanel" role="tabpanel" id={`pet-panel-${tab}`} aria-labelledby={`pet-tab-${tab}`}>

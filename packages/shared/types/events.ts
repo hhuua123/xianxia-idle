@@ -12,7 +12,11 @@ export interface FairPurchases {
   cycleId: number;
   counts: Record<string, number>;
 }
+export const ARENA_REALMS = ['qi', 'foundation', 'jindan'] as const;
+export type ArenaRealm = typeof ARENA_REALMS[number];
 export interface TrialsState {
+  /** The original, undivided arena is kept separately for old commemorative titles. */
+  arenaWins?: Partial<Record<ArenaRealm, SectId[]>>;
   /** New optional feature; historical saves default to no progress. */
   xuanlu?:XuanluState;
   /** 个人终身进度，不因叛门或重新入门重置。 */

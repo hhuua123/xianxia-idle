@@ -1,3 +1,5 @@
+import { GameChoice } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import { BattleLogText } from '../game/BattleLogText';
 import { GongfaStatusList } from '../game/GongfaStatusList';
@@ -133,7 +135,7 @@ export function GongfaArena({
           <legend className="sr-only">演武目标</legend>
           {SKILL_CONFIG.dummies.map((item) => (
             <label key={item.id}>
-              <input
+              <GameChoice
                 type="radio"
                 name="arena-target"
                 checked={item.id === targetId}
@@ -295,7 +297,7 @@ export function ArenaDiagnosis({
       {onLoadout && advice.length > 0 && <section className="arena-advice" aria-label="配招建议">
         <h3>配招建议</h3>
         <ul>{advice.map((item) => <li key={String(item)}>
-          <button type="button" className="gongfa-link" onClick={onLoadout}>{item}</button>
+          <GameButton skin="link" fit type="button" className="gongfa-link" onClick={onLoadout}>{item}</GameButton>
         </li>)}</ul>
       </section>}
       <details>

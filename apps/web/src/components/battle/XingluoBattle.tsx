@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import { usePhone } from '../phone/PhonePages';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -92,11 +93,11 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
   }, [dockLog]);
   const profile = usePlayerProfile();
   const timeline = useMemo(() => {
-    const result = buildTimeline(report);
+    const result = buildTimeline(report, profile?.displayName);
     const self = result.byId.player;
     if (self && profile) {
       const avatar = playerAvatarPath(profile.avatarId);
-      Object.assign(self, { portrait: avatar, thumb: avatar, name: profile.displayName });
+      Object.assign(self, { portrait: avatar, thumb: avatar });
     }
     return result;
   }, [report, profile]);
@@ -319,15 +320,15 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
                   const u = timeline.byId[id];
                   if (!u) return null;
                   return (
-                    <button key={`${id}-${i}`} type="button" className={`xl-q xl-${u.side}${i === 0 ? ' xl-first' : ''}`}
+                    <GameButton skin="custom" key={`${id}-${i}`} type="button" className={`xl-q xl-${u.side}${i === 0 ? ' xl-first' : ''}`}
                       aria-label={`${i === 0 ? '当前出手' : `第 ${i + 1} 位`}：${u.name}`} onClick={() => openDetail(id)}>
                       <span className="xl-qface"><Face unit={u} size="q" /></span>
                       <span>{u.name}</span>
-                    </button>
+                    </GameButton>
                   );
                 })}
               </div>
-              <button type="button" className="xl-order" onClick={() => openDetail('order')} aria-label="查看全场出手顺序">全序<span aria-hidden="true"> ›</span></button>
+              <GameButton skin="custom" type="button" className="xl-order" onClick={() => openDetail('order')} aria-label="查看全场出手顺序">全序<span aria-hidden="true"> ›</span></GameButton>
             </div>
           </footer>
         </section>
@@ -347,12 +348,12 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
               <span className="xl-rate-label">倍速</span>
               <div className="xl-rate-choices">
                 {BATTLE_RATES.map((value) => (
-                  <button key={value} type="button" aria-pressed={rate === value} aria-label={`${value} 倍速`} onClick={() => setBattleRate(value)}>{value}×</button>
+                  <GameButton skin="custom" key={value} type="button" aria-pressed={rate === value} aria-label={`${value} 倍速`} onClick={() => setBattleRate(value)}>{value}×</GameButton>
                 ))}
               </div>
             </div>
-            <button type="button" className="xl-ctl" disabled={state.done} aria-label={paused ? '继续回放' : '暂停回放'} onClick={togglePause}>{paused ? '继续' : '暂停'}</button>
-            <button type="button" className="xl-ctl" disabled={state.done} aria-label="跳过直达结算" onClick={skip}>跳过</button>
+            <GameButton skin="custom" type="button" className="xl-ctl" disabled={state.done} aria-label={paused ? '继续回放' : '暂停回放'} onClick={togglePause}>{paused ? '继续' : '暂停'}</GameButton>
+            <GameButton skin="custom" type="button" className="xl-ctl" disabled={state.done} aria-label="跳过直达结算" onClick={skip}>跳过</GameButton>
           </div>
         </div>
         <span className="sr-only" aria-live="polite">{announce}</span>
@@ -386,11 +387,11 @@ function Seal({ unit, vitals, enemy, pos, actor, target, vacated, struck, onOpen
   return (
     <div className={`xl-pos${actor ? ' xl-now' : ''}${target ? ' xl-hit' : ''}${down ? ' xl-down' : ''}${struck ? ' xl-struck' : ''}`}
       style={{ ['--x' as string]: pos[0], ['--y' as string]: pos[1], ['--mx' as string]: pos[2], ['--my' as string]: pos[3] }}>
-      <button type="button" className="xl-seal" data-unit={unit.id} aria-label={label} title={label} onClick={onOpen}>
+      <GameButton skin="custom" type="button" className="xl-seal" data-unit={unit.id} aria-label={label} title={label} onClick={onOpen}>
         <span className={`xl-portrait${vacated ? ' xl-vacated' : ''}`}><Face unit={unit} />{mark && <span className="xl-unitmark">{mark}</span>}</span>
         <span className="xl-unitname">{unit.name}</span>
         <span className="xl-vitals" aria-hidden="true"><Gauge m={hp} kind="health" /><Gauge m={sp} kind="spirit" /></span>
-      </button>
+      </GameButton>
     </div>
   );
 }
@@ -446,7 +447,7 @@ function DetailPanel({ id, timeline, state, scene, sideLabel, onClose }: {
   }
   return (
     <div className="xl-detail" role="dialog" aria-modal="false" aria-label={id === 'order' ? '全场出手次序' : `${timeline.byId[id]?.name ?? ''}详情`}>
-      <div className="xl-detail-top"><span>{id === 'order' ? '全场出手次序' : `${scene.name} · 阵中人物`}</span><button ref={close} type="button" onClick={onClose}>关闭</button></div>
+      <div className="xl-detail-top"><span>{id === 'order' ? '全场出手次序' : `${scene.name} · 阵中人物`}</span><GameButton skin="custom" ref={close} type="button" onClick={onClose}>关闭</GameButton></div>
       {body}
     </div>
   );

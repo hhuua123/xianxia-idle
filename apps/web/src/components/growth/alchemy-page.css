@@ -57,7 +57,6 @@
 .alch-ignite:disabled { filter:grayscale(.6); opacity:.55; cursor:not-allowed; }
 .alch-craft-controls>small { display:block; font-size:12px; }
 .alch-mentor { color:#2e7d6b; text-decoration:underline; min-height:44px; }
-.alch-page .alchemy-notice { flex-shrink:0; margin:0; padding:8px 20px; font-size:13px; }
 .alch-legacy-content { grid-column:span 2; overflow:auto; }
 .alchemy-launch { display:flex; align-items:center; gap:22px; padding:20px; background:#2e7d6b08; }
 .alchemy-launch>img { width:110px; height:110px; object-fit:contain; }
@@ -86,7 +85,6 @@
  .alch-page .alch-layout { flex:none; min-height:auto; grid-auto-rows:auto; }
  .alch-page .alch-library { height:auto; min-height:320px; }
  .alch-page .alch-recipe-list { flex:none; height:94px; min-height:94px; }
- .alch-page .alchemy-notice { flex-wrap:wrap; }
 }
 .dark .alch-count .alchemy-stepper button { color:#b6dfcd; }
 .dark .alch-count .alchemy-stepper button:disabled { color:#92a49b; opacity:.5; }

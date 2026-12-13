@@ -11,6 +11,7 @@
  * 权威种子的随机序号按用途分段（`用途 × 2^16 + 序号`），互不重叠：
  *   1 参赛名单抽取 · 2 签位洗牌 · 3 NPC 对局判定 · 4/5 玩家对局战斗种子低/高半
  */
+import { z } from 'zod';
 import tournamentFile from '../config/sectTournament.json';
 import { COMBAT_STAT_IDS, type BattleResult, type CombatUnit } from '../types/combat';
 import { SECT_IDS, type RealmId, type SectId } from '../types/player';
@@ -132,6 +133,17 @@ export function requiresChuanguoQualification(track: TournamentTrack, cfg = SECT
 
 // ---------- 记录 ----------
 
+// Only the action writes a receipt. Old matches and simulated brackets have none.
+// Preserve actual credits in history even when the prize schedule changes.
+const tournamentPrizeSchema = z.strictObject({
+  pillRealm: z.enum(['qi', 'foundation', 'jindan', 'yuanying']),
+  stones: z.number().int().positive(),
+  items: z.array(z.strictObject({
+    itemId: z.string().min(1).max(64), quantity: z.number().int().positive(),
+  })).max(2),
+});
+export type TournamentPrize = z.infer<typeof tournamentPrizeSchema>;
+
 export interface TournamentRecord {
   readonly version: typeof TOURNAMENT_RECORD_VERSION;
   readonly scope: TournamentScope;
@@ -154,6 +166,7 @@ export interface TournamentRecord {
   /** 总排名：签位号，下标 0 为第 1 名 */
   readonly ranking: readonly number[];
   readonly playerRank: number;
+  readonly prize?: TournamentPrize;
   /** 仅内部大比：玩家是否取得当日川国大比资格 */
   readonly qualifiesChuanguo?: boolean;
 }
@@ -467,6 +480,8 @@ export function parseTournamentRecord(raw: unknown, cfg = SECT_TOURNAMENT_CONFIG
   if (expected.some((slot, i) => slot !== ranking[i])) return undefined;
   const rank = expected.indexOf(entrants.indexOf(TOURNAMENT_PLAYER)) + 1;
   if (playerRank !== rank) return undefined;
+  const prize = tournamentPrizeSchema.optional().safeParse(raw.prize);
+  if (!prize.success) return undefined;
   if (scope === 'sect' && raw.qualifiesChuanguo !== rank <= cfg.chuanguoQualifyRank) return undefined;
   if (scope === 'chuanguo' && raw.qualifiesChuanguo !== undefined) return undefined;
   return deepFreeze({
@@ -482,6 +497,7 @@ export function parseTournamentRecord(raw: unknown, cfg = SECT_TOURNAMENT_CONFIG
     winners: [...shape.winners],
     ranking: [...expected],
     playerRank: rank,
+    ...(prize.data ? { prize: prize.data } : {}),
     ...(scope === 'sect' ? { qualifiesChuanguo: rank <= cfg.chuanguoQualifyRank } : {}),
   });
 }

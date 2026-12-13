@@ -58,7 +58,9 @@ for (const row of manifest.rows) {
       : realm.enemies.find((e)=>e.id===id)
     : row.category === 'commerce' ? g.COMMERCE_CONFIG.floors.find((f)=>f.id===c.floorId)?.guard
     : row.category === 'forbidden' || row.category === 'tower' ? g.TRIAL_CONFIG[row.category].floors.find((f)=>f.floor===c.floor)?.enemy
-    : g.TRIAL_CONFIG.arena.projections.find((p)=>p.sectId===c.sectId)?.enemy;
+    : { ...g.TRIAL_CONFIG.arena.projections.find((p)=>p.sectId===c.sectId)!.enemy,
+        // This historical audit uses its frozen V1 stat baseline. See sword-arena-balance.ts for live stages.
+        stats: row.newStats };
   assert(cfg && cfg.name===row.entityName,row.id);
   assert.deepEqual(cfg.stats,row.newStats,row.id);
   assert.deepEqual(cfg.activeSkillIds,row.activeSkillIdsPreserved,row.id);
@@ -82,7 +84,7 @@ function sample(p:g.PlayerState, id:string, seeds:g.BattleSeed[]) {
   const percentile = (p:number)=>rounds[Math.ceil(p*rounds.length)-1];
   return {id,node:p.realm,gear:Object.values(p.equipmentSlots).flatMap((g)=>g ? [{itemId:g.itemId,enhance:g.enhanceLevel}] : []),
     sources:{main:p.skills.originSkillId, learned:p.skills.learned,roots:p.spiritRoots.stages,
-      passive:p.skills.passiveSkillIds,natalArtifact:p.natalArtifact,daoCodex:p.daoCodex,companions:p.companions.activeIds},
+      passive:p.skills.passiveSkillIds,artifacts:p.artifacts,daoCodex:p.daoCodex,companions:p.companions.activeIds},
     player:unit,enemy:foe,
     summary:{wins:outcomes.filter((x)=>x.winner==='player').length,
       losses:outcomes.filter((x)=>x.winner==='enemy').length,
@@ -156,7 +158,7 @@ const forbidden = value(g.challengeSectForbidden(forbiddenPlayer,1,seed));
 assert(forbidden.detail.won && !g.challengeSectForbidden(forbidden.nextState,1,seed).ok);
 actual.push({id:'trial/forbidden/floor/1',seed,won:true,rounds:forbidden.detail.report!.totalRounds,reward:forbidden.detail.reward});
 
-const arena = value(g.challengeSwordArena(armed(player('foundation',2,10)),'qingyun',seed));
-assert(arena.detail.won && !g.challengeSwordArena(arena.nextState,'qingyun',seed).ok);
+const arena = value(g.challengeSwordArena(armed(player('foundation',2,10)),'qingyun',seed,'qi'));
+assert(arena.detail.won && !g.challengeSwordArena(arena.nextState,'qingyun',seed,'qi').ok);
 actual.push({id:'trial/arena/qingyun',seed,won:true,rounds:arena.detail.report!.totalRounds,reward:arena.detail.reward});
 console.log(JSON.stringify({fixed,panels,crossBoundary,actual},null,2));

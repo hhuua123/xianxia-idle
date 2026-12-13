@@ -12,7 +12,6 @@ import {
   getRealmNodeStatus,
   getVisibleRealmNodes,
   TRIAL_CONFIG,
-  CRAFTING_CONFIG,
   SECT_CONFIG,
   TRIBULATION,
 } from '@xianxia/shared';
@@ -59,7 +58,7 @@ function Success({ event }: { event: BreakthroughPresentation }) {
       )
       .map((r) => `${r.name}历练`),
     realm === SECT_CONFIG.ranks[0].realmId ? '宗门拜师' : null,
-    realm === CRAFTING_CONFIG.artifact.unlockRealm ? '本命法宝温养' : null,
+    realm === 'jindan' ? '本命法宝与丹火' : null,
     realm === TRIAL_CONFIG.forbidden.requiredRealm ? '宗门禁地' : null,
     realm === TRIAL_CONFIG.portal.requiredRealm ? '大晋古阵筹备' : null,
   ].filter(Boolean);

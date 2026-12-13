@@ -118,7 +118,8 @@ export const accountMemory = {
     write(read().map((a) => (same(a, apiBaseUrl, username) ? { ...a, hasPassword: false } : a)));
   },
   async forget(apiBaseUrl: string, username: string) {
-    await forgetPassword(credentialKey(apiBaseUrl, username)).catch(() => {});
+    // 保留可重试的入口，直到设备确认凭据已移除。
+    await forgetPassword(credentialKey(apiBaseUrl, username));
     write(read().filter((a) => !same(a, apiBaseUrl, username)));
   },
 };

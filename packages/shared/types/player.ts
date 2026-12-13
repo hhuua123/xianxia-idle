@@ -4,7 +4,7 @@ import type { AlchemyState } from './alchemy';
 import type { TournamentRecord } from '../engine/sectTournament';
 import type { PetCollection } from './pet';
 import type { FairPurchases, TrialsState } from './events';
-import type { NatalArtifactState, CompanionsState } from './growth';
+import type { CompanionsState } from './growth';
 import type { StaminaState, MapProgress } from './map';
 import type { ManualTier } from '../engine/gongfaConfig';
 /**
@@ -212,6 +212,9 @@ export interface CultivationRemainder {
 export interface CultivationV3State {
   /** Completed randomized rounds; no secret material is serialized. Missing old-save value means zero. */
   randomRound?: number;
+  /** Fixed title points × elapsed milliseconds in this incomplete round. */
+  titlePointMs?: number;
+  artifactTitleBpMs?: number;
   phaseMs: number;
   work: string;
   remainder: CultivationRemainder;
@@ -307,7 +310,7 @@ export interface PlayerState {
   unlockedTitleIds: string[];
   fairPurchases: FairPurchases;
   trials: TrialsState;
-  natalArtifact: NatalArtifactState;
+  artifacts: import('../engine/artifactRules').ArtifactsState;
   companions: CompanionsState;
   petSystemVersion?: 2;
   pets?: PetCollection;
@@ -327,6 +330,7 @@ export interface PlayerState {
   inventoryNextId: number;
   sect: SectState;
   commerce: CommerceState;
+  travel?: import("../engine/cloudTravel").TravelState;
   sumeru?: SumeruState;
   /** 剧情完成记录（服务端写入）；未看过任何剧情时缺省。 */
   story?: import('../engine/story').StoryState;
@@ -360,6 +364,8 @@ export interface PlayerState {
   spiritQi: number;
   qiEconomyRulesVersion?: 1 | 2;
   qiV2?: {
+    artifactWork?: number;
+    artifactCaveWork?: number[];
     /** Absent means the historical 40%-per-level warehouse curve. Food is independent. */
     warehouseRulesVersion?: 1;
     /** Joint cave/array prices, staffing and capped withdrawable reserve. */

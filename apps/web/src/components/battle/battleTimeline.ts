@@ -1,5 +1,5 @@
 import {
-  SKILL_CONFIG,
+  SKILL_CONFIG, PLAYER_COMBAT_PLACEHOLDER,
   type BattleLog,
   type BattleResult,
   type BattleSide,
@@ -125,7 +125,7 @@ const portraitThumb = (src: string) =>
   src.startsWith(PORTRAIT_BATTLE_DIR) ? { thumb: `/assets/portraits/thumb/${src.slice(PORTRAIT_BATTLE_DIR.length)}` } : {};
 
 /** 把引擎战报（队伍版或旧双主体版）整理成可播放的时间轴。只读，不推断战报未记录的数值。 */
-export function buildTimeline(report: BattleResult): BattleTimeline {
+export function buildTimeline(report: BattleResult, displayName?: string): BattleTimeline {
   const logs = report.logs;
   const legacy = !report.roster?.length;
   const units: BattleUnitView[] = legacy
@@ -210,7 +210,16 @@ export function buildTimeline(report: BattleResult): BattleTimeline {
   const winnerSide = report.winnerSide !== undefined ? report.winnerSide
     : report.winner === null ? null
     : units.find((u) => u.id === report.winner)?.side ?? null;
-  return { units, byId, frames, beats, rounds, winnerSide, totalRounds: report.totalRounds, logs, legacy };
+  // 战报正文由引擎预先写好。解析完数值再替换本人的占位道号，不改写回执或其他角色。
+  const self = byId.player;
+  const name = displayName?.trim() || '道友';
+  const namedLogs = self?.name === PLAYER_COMBAT_PLACEHOLDER
+    ? logs.map(log => log.text.includes(PLAYER_COMBAT_PLACEHOLDER)
+      ? { ...log, text: log.text.replaceAll(PLAYER_COMBAT_PLACEHOLDER, () => name) }
+      : log)
+    : logs;
+  if (self && (displayName || self.name === PLAYER_COMBAT_PLACEHOLDER)) self.name = name;
+  return { units, byId, frames, beats, rounds, winnerSide, totalRounds: report.totalRounds, logs: namedLogs, legacy };
 }
 
 function deriveRounds(beats: BattleBeat[], total: number) {

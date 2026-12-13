@@ -275,37 +275,6 @@
       }
     ]
   },
-  "artifact": {
-    "unlockRealm": "foundation",
-    "name": "青玉本命鼎",
-    "experienceThresholds": [
-      0,
-      50,
-      150,
-      350,
-      700,
-      1300
-    ],
-    "ironExpPerUnit": 1,
-    "qualityExp": {
-      "common": 15,
-      "uncommon": 30,
-      "rare": 60,
-      "epic": 120,
-      "legendary": 240
-    },
-    "enhanceExpPerLevel": 20,
-    "statsPerLevel": {
-      "health": 20,
-      "attack": 2,
-      "spirit": 4
-    },
-    "ironPresets": [
-      10,
-      50,
-      100
-    ]
-  },
   "codexBonusPerSkill": {
     "health": 2,
     "attack": 0.2,

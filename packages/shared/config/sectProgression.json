@@ -808,6 +808,7 @@
       "yuanying": "深度闭关"
     },
     "tokens": {
+      "retreat_30m": 1800,
       "retreat_1h": 3600,
       "retreat_2h": 7200
     }

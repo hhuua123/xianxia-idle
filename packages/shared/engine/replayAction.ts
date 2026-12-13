@@ -1,3 +1,5 @@
+import {executeArtifact} from './artifacts';
+import {executeTravel} from './cloudTravel';
 import {buyProgressionSupply} from './progressionSupplies';
 import {executeForging} from './forging';
 import {sweepWendingTower} from './trial';
@@ -65,7 +67,7 @@ export function qiActionQuote(state: g.PlayerState, action: ClientAction): strin
       if (command.type !== 'upgrade' && command.type !== 'evolve') return null;
       const learned = g.getLearnedGongfa(state, command.skillId);
       const cost = command.type === 'upgrade' ? learned?.row.upgradeToNextQiCost : learned?.skill.evolution?.spiritQi;
-      const payment = typeof cost === 'number' ? g.getGongfaPayment(state, cost) : null;
+      const payment = typeof cost === 'number' ? g.getGongfaPayment(state, cost, command.type === 'upgrade') : null;
       fields = [command.type, command.skillId, learned?.form.tier, learned?.row.level, payment?.cost, payment?.creditSpent];
       break;
     }
@@ -104,6 +106,8 @@ export function replayAction(
     : ('quote' in a ? a.quote : undefined);
   if (expectedQuote !== (receivedQuote ?? null)) return reject('stale_qi_quote');
   switch (a.kind) {
+    case 'travel': return executeTravel(p,a.seq,a.command,seed,authoritativeNowMs);
+    case 'artifact': return executeArtifact(p,a.serial,a.intent,seed,authoritativeNowMs);
     case 'dailyRealm': return executeDailyRealm(p,a.command,seed);
     case 'sumeru': return executeSumeru(p,a.command,seed,authoritativeNowMs);
     case 'system': return executeSystem(p,a.command,seed);
@@ -127,7 +131,7 @@ export function replayAction(
         case 'preach':
           return g.doDailyPreach(p);
         case 'buy':
-          return g.buySectShopItem(p, c.sectId, c.itemId);
+          return g.buySectShopItem(p, c.sectId, c.itemId, c.quantity);
         case 'study':
           return g.redeemSectManual(p, c.itemId);
         case 'dutyStart':
@@ -175,8 +179,6 @@ export function replayAction(
           return {ok:false,nextState:p,reason:'use_alchemy_workshop'};
         case 'enhance':
           return g.enhanceEquipment(p, c.slot, seed);
-        case 'artifact':
-          return g.feedNatalArtifact(p, c.instanceIds, c.iron);
         case 'refine':
           return g.refineMaterialTier(p, c.materialId, c.batches);
         case 'donate':
@@ -213,7 +215,7 @@ export function replayAction(
         case 'sweep':
           return g.sweepSecretRealm(p, c.realmId, c.times, seed, c.autoSellEquipment);
         case 'cityBuy':
-          return g.buyCityItem(p, c.itemId, c.inheritance);
+          return g.buyCityItem(p, c.itemId, c.inheritance, c.quantity);
         case 'wandererGift':
           return g.claimWandererGift(p);
         case 'wandererTrade':
@@ -230,7 +232,7 @@ export function replayAction(
         case 'challenge':
           return g.challengeCommerceGolem(p, c.golemId, seed);
         case 'buy':
-          return g.buyCommerceItem(p, c.locationId, c.itemId);
+          return g.buyCommerceItem(p, c.locationId, c.itemId, c.quantity);
       }
     }
     case 'world': {
@@ -243,9 +245,9 @@ export function replayAction(
         case 'tower':
           return g.challengeWendingTower(p, c.floor, seed);
         case 'arena':
-          return g.challengeSwordArena(p, c.sectId, seed);
+          return g.challengeSwordArena(p, c.sectId, seed, c.realmId);
         case 'fair':
-          return g.buyTianchuanFairItem(p, c.itemId, c.inheritance);
+          return g.buyTianchuanFairItem(p, c.itemId, c.inheritance, c.quantity);
         case 'towerSweep': return sweepWendingTower(p,c.floors);
         case 'towerSalary':
           return g.claimWendingDailyReward(p, p.stamina.lastResetDayKey);

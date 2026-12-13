@@ -65,6 +65,11 @@ export interface PetBond {
 }
 /** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
 export interface CombatUnit {
+  /** Locked at encounter creation. Temporary effects only exist inside ArtifactCombat. */
+  artifact?: import('../engine/artifactRules').ArtifactBuild;
+  controlImmune?: boolean;
+  reviveBlocked?: boolean;
+  isPlayer?: boolean;
   /** 展示用类别；缺省按修士处理。不参与结算。 */
   kind?: BattleUnitKind;
   /** 头像素材键或路径；缺省时前端显示名字印章。不参与结算。 */
@@ -102,6 +107,11 @@ export interface CombatBuff {
   defenseReduction?: number;
 }
 export interface UnitSnapshot {
+  artifact?: {
+    charges: number;
+    stacks: number;
+    statuses: {label:string;remaining:number;value:number;charges?:number}[];
+  };
   pet?: {petId: number; name: string; health: number; maxHealth: number; shield: number};
   id: string;
   name: string;
@@ -139,7 +149,7 @@ export interface BattleLog {
   rawBeforeTargetMitigationByType?: Record<DamageChannel, number>;
   /** Opt-in training telemetry. Omitted from existing battle reports. */
   cast?: BattleCastDetails;
-  origin?: 'primary' | 'companion' | 'reflection' | 'environment';
+  origin?: 'primary' | 'companion' | 'reflection' | 'environment' | 'artifact';
   mitigation?: {
     channel: DamageChannel;
     kind: 'incoming' | 'critical_extra';

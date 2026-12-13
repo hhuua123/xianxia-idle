@@ -1,3 +1,4 @@
+import { artifactForging } from './artifactLife';
 import { PROGRESSION, consumeProgressionItem } from './progressionSupplies';
 import { keyedUniform, isValidRngKeyPart } from './prng';
 import { COMBAT_STAT_IDS } from '../types/combat';
@@ -35,7 +36,9 @@ export function validForging(p:PlayerState) {
   const s=p.forging;if(s===undefined)return true;if(!s)return false;
   if(s.job!==undefined&&s.job!==null&&(typeof s.job!=='object'||Array.isArray(s.job)))return false;
   const job=s.job,recipe=job&&FORGING.recipes.find(r=>r.id===job.recipeId);
-  if(job && (!recipe||s.lastReceipt?.command!=='craft'||s.lastReceipt.timed!==true||s.lastReceipt.instanceId!==job.instanceId||s.lastReceipt.itemId!==recipe.itemId||!natural(job.remainingMs)||job.remainingMs>FORGING.durationMs||!natural(job.instanceId)||job.instanceId<1||job.instanceId>=p.inventoryNextId||p.inventory.some(i=>i.instanceId===job.instanceId)||Object.values(p.equipmentSlots).some(i=>i?.instanceId===job.instanceId)||!job.rolls||typeof job.rolls!=='object'||Array.isArray(job.rolls)||Object.keys(job.rolls).length!==Object.keys(getGearConfig(recipe.itemId)!.statBonuses).length||Object.entries(job.rolls).some(([id,value])=>!COMBAT_STAT_IDS.some(stat=>stat===id&&getGearConfig(recipe.itemId)!.statBonuses[stat]!==undefined)||!natural(value)||value<PROGRESSION.forgedMinBp||value>PROGRESSION.forgedMaxBp)))return false;
+  if(job && (!recipe ||
+    (job.ironRefund !== undefined && (!natural(job.ironRefund) || job.ironRefund > Math.floor(recipe.iron/10))) ||
+    (job.rentRefund !== undefined && (!natural(job.rentRefund) || job.rentRefund > Math.floor(FORGING.ranks.find(r => r.rank === recipe.rank)!.rent/10))) ||s.lastReceipt?.command!=='craft'||s.lastReceipt.timed!==true||s.lastReceipt.instanceId!==job.instanceId||s.lastReceipt.itemId!==recipe.itemId||!natural(job.remainingMs)||job.remainingMs>FORGING.durationMs||!natural(job.instanceId)||job.instanceId<1||job.instanceId>=p.inventoryNextId||p.inventory.some(i=>i.instanceId===job.instanceId)||Object.values(p.equipmentSlots).some(i=>i?.instanceId===job.instanceId)||!job.rolls||typeof job.rolls!=='object'||Array.isArray(job.rolls)||Object.keys(job.rolls).length!==Object.keys(getGearConfig(recipe.itemId)!.statBonuses).length||Object.entries(job.rolls).some(([id,value])=>!COMBAT_STAT_IDS.some(stat=>stat===id&&getGearConfig(recipe.itemId)!.statBonuses[stat]!==undefined)||!natural(value)||value<PROGRESSION.forgedMinBp||value>PROGRESSION.forgedMaxBp)))return false;
   if(s.completedInstanceId!==undefined&&(!natural(s.completedInstanceId)||s.completedInstanceId<1||s.completedInstanceId>=p.inventoryNextId||s.completedInstanceId===s.job?.instanceId))return false;
   return (s.furnace===undefined||s.furnace==='public'||s.furnace==='owned')&&!!s&&s.version===1&&natural(s.rank)&&s.rank<=3&&typeof s.apprenticed==='boolean'&&(s.apprenticed||s.rank===0)&&
     Array.isArray(s.manualRanks)&&new Set(s.manualRanks).size===s.manualRanks.length&&s.manualRanks.every(r=>natural(r)&&r>=1&&r<=3)&&
@@ -49,20 +52,23 @@ const realmEligible=(p:PlayerState,id:string)=>REALMS.findIndex(r=>r.id===p.real
 export function forgingPromotion(p:PlayerState) {
   const s=getForging(p),next=FORGING.ranks.find(r=>r.rank===s.rank+1);
   const made=s.crafted[String(s.rank)]??[],missing=s.rank?EQUIPMENT_SLOT_IDS.filter(slot=>!made.includes(slot)):[];
-  const reason=getForging(p).job?'forging_busy':!p.sect.currentSectId?'sect_required':!s.apprenticed?'forging_apprentice_required':!next?'forging_max_rank':
+  const reason=(p.artifacts?.job||getForging(p).job)?'forging_busy':!p.sect.currentSectId?'sect_required':!s.apprenticed?'forging_apprentice_required':!next?'forging_max_rank':
     !realmEligible(p,next.realmId)?'forging_realm_required':!s.manualRanks.includes(next.rank)?'forging_manual_required':missing.length?'forging_set_required':null;
   return {next,missing,reason,ready:reason===null};
 }
 export function getForgingPlan(p:PlayerState,id:string) {
-  const recipe=FORGING.recipes.find(r=>r.id===id);if(!recipe)return null;
-  const rent=workshopSpiritStoneCost(p,'forging',FORGING.ranks.find(r=>r.rank===recipe.rank)!.rent);
+  const base=FORGING.recipes.find(r=>r.id===id);if(!base)return null;
+  const rent=workshopSpiritStoneCost(p,'forging',FORGING.ranks.find(r=>r.rank===base.rank)!.rent);
+  const price=artifactForging(p,base.iron,rent);
+  const recipe={...base,iron:price.iron.paid};
   const materials=recipe.materials.map(m=>({...m,held:countUnlockedItem(p,m.itemId)}));
-  const reason=getForging(p).job?'forging_busy':!p.sect.currentSectId?'sect_required':!realmEligible(p,recipe.realmId)?'forging_realm_required':getForging(p).rank<recipe.rank?'forging_rank_required':
+  const reason=(p.artifacts?.job||getForging(p).job)?'forging_busy':!p.sect.currentSectId?'sect_required':!realmEligible(p,recipe.realmId)?'forging_realm_required':getForging(p).rank<recipe.rank?'forging_rank_required':
     p.resources.iron<unitsToMicros(recipe.iron)?'forging_ore_missing':materials.some(m=>m.held<m.quantity)?'forging_material_missing':
       p.resources.spiritStone<unitsToMicros(rent)?'forging_rent_missing':!addItem(p,recipe.itemId).ok?'inventory_full':null;
-  return {recipe,materials,rent,reason};
+  return {recipe,materials,rent,reason,price};
 }
-export const forgingQuote=(p:PlayerState,intent:ForgingIntent)=>JSON.stringify([FORGING.version,p.sect.currentSectId,getForging(p).rank,intent]);
+export const forgingQuote=(p:PlayerState,intent:ForgingIntent)=>JSON.stringify([FORGING.version,p.sect.currentSectId,getForging(p).rank,intent,
+  ...(intent.type==='craft'?[getForgingPlan(p,intent.recipeId)?.price]:[])]);
 export function executeForging(p:PlayerState,c:{intent:ForgingIntent;actionId:number;quote:string},seed?:BattleSeed) {
   if(!validForging(p)||!validInventoryState(p)||!forgingIntentSchema.safeParse(c.intent).success||!natural(c.actionId)||c.actionId<1||c.actionId>100000000)
     return rejectAction(p,'invalid_forging_action');
@@ -116,7 +122,9 @@ export function executeForging(p:PlayerState,c:{intent:ForgingIntent;actionId:nu
     const instanceId=next.inventoryNextId++;
     receipt.instanceId=instanceId;receipt.timed=true;
     const rolls=Object.fromEntries(COMBAT_STAT_IDS.filter(id=>getGearConfig(plan.recipe.itemId)!.statBonuses[id]!==undefined).map((id,i)=>[id,PROGRESSION.forgedMinBp+Math.floor(keyedUniform(seed.keyLow,seed.keyHigh,c.actionId*32+i)*(PROGRESSION.forgedMaxBp-PROGRESSION.forgedMinBp+1))]));
-    next.forging!.job={recipeId:plan.recipe.id,instanceId,remainingMs:FORGING.durationMs,rolls};
+    next.forging!.job={recipeId:plan.recipe.id,instanceId,remainingMs:FORGING.durationMs,rolls,
+      ...(plan.price.iron.refund && {ironRefund:plan.price.iron.refund}),
+      ...(plan.price.rent.refund && {rentRefund:plan.price.rent.refund})};
     next.resources.iron-=unitsToMicros(plan.recipe.iron);next.resources.spiritStone-=unitsToMicros(plan.rent);
     receipt.itemId=plan.recipe.itemId;
   }
@@ -133,6 +141,11 @@ export function advanceForgingTime(p:PlayerState,elapsedMs:number):PlayerState {
   job.remainingMs=Math.max(0,job.remainingMs-elapsedMs);
   if(job.remainingMs>0)return next;
   const recipe=FORGING.recipes.find(r=>r.id===job.recipeId)!;
+  // Completion is independent of bag space. A delayed claim cannot replay the refund.
+  if (job.ironRefund) next.resources.iron += unitsToMicros(job.ironRefund);
+  if (job.rentRefund) next.resources.spiritStone += unitsToMicros(job.rentRefund);
+  delete job.ironRefund;
+  delete job.rentRefund;
   if(next.inventory.length>=ITEM_CONFIG.limits.maxEntries)return next;
   next.inventory.push({instanceId:job.instanceId,itemId:recipe.itemId,quantity:1,locked:false,enhanceLevel:0,forgedRolls:{...job.rolls}});
   const key=String(recipe.rank);next.forging!.crafted[key]=[...new Set([...(next.forging!.crafted[key]??[]),recipe.slot])];

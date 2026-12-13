@@ -969,3 +969,65 @@
 .tb-throne.has-dais:not(.has-champion) .tb-dais {
   margin-top: -24px;
 }
+
+.td-receipt { margin-top: 6px; text-align: left; }
+.td-receipt small { color: var(--text-secondary); }
+.td-receipt div { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.td-receipt span, .td-prize-link, .td-prize-modal span {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.td-receipt img, .td-prize-link img, .td-prize-modal img {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.td-prize-link {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 2px 9px 2px 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent-gold) 11%, transparent);
+  color: var(--text-primary);
+  cursor: pointer;
+  gap: 5px;
+}
+.td-prize-link span { color: var(--accent-cinnabar); font-size: 20px; }
+dialog.td-prize-modal { width: min(480px, 97vw); max-height: 94dvh; overscroll-behavior: contain; }
+.td-prize-modal .scroll-modal-page { padding: 15px 12px; margin: 0 6px; }
+.td-prize-modal .scroll-modal-title { margin: 4px 0; }
+.td-prize-modal p { text-align: center; color: var(--text-secondary); font-size: 13px; margin: 4px 0 12px; }
+.td-prize-modal table { width: 100%; text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; }
+.td-prize-modal th, .td-prize-modal td { text-align: center; padding: 2px; height: 32px; border-bottom: 1px solid var(--border-subtle); }
+.td-prize-modal thead { background: color-mix(in srgb, var(--accent-gold) 16%, transparent); }
+.td-prize-modal thead th { font-size: 13px; white-space: nowrap; }
+.td-prize-modal tbody tr:nth-child(-n+3) th { color: var(--accent-cinnabar); }
+.td-prize-modal tr[aria-current=true] { background: color-mix(in srgb, var(--accent-jade) 13%, transparent); }
+.td-prize-modal tbody img { height: 25px; }
+@media (max-width: 390px) {
+  .td-prize-modal .scroll-modal-page { padding-inline: 7px; }
+  .td-prize-modal thead img { width: 19px; }
+}
+@media (max-width: 760px) {
+  .td-tabs { margin: 3px 0 6px; flex-wrap: nowrap; }
+  .td-tabs button { flex: 1; font-size: 14px; padding: 5px 2px; }
+  .td-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+  }
+  .td-card .td-kicker { display: none; }
+  .td-card h4 { font-size: 18px; margin: 0; }
+  .td-card .td-status { grid-column: 2; grid-row: 1; justify-self: end; }
+  .td-card p { grid-column: 1/-1; margin: 0; font-size: 13px; line-height: 1.45; }
+  .td-card .td-prize-link { justify-self: start; align-self: center; }
+  .td-card > button:last-child { min-height: 36px; padding-block: 3px; justify-self: stretch; }
+}
+.td-card .td-drum .seal-button-label { display: inline-flex; align-items: center; justify-content: center; }

@@ -160,9 +160,6 @@
 
 /* —— 底栏：回执与快捷键 —— */
 .re-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.re-status { min-width:0; display:flex; align-items:center; gap:6px; color:var(--lg-jade); }
-.re-status>span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.re-status .lg-link { flex:none; min-height:24px; padding:0 4px; font-size:14px; }
 .re-footer>span { flex:none; }
 
 /* —— 弹层：ScrollModal 渲染在页面外层，需自带 lg 配色变量 —— */

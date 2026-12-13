@@ -114,8 +114,6 @@
 .lg-missing-grid .lg-element-mark { width:55px; height:55px; }
 .lg-missing-grid article .lg-link { display:block; }
 .lg-missing>.lg-primary { margin-top:18px; }
-.lg-feedback { padding:8px 12px; margin-top:8px; background:var(--lg-tint); border-inline-start:2px solid var(--lg-jade); overflow-wrap:anywhere; }
-.lg-feedback button { margin-inline-start:10px; }
 .lg-orbit { position:relative; height:550px; }
 .lg-orbit-decoration { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:55%; height:74%; border:1px solid var(--lg-border); border-radius:50%; pointer-events:none; }
 .lg-orbit-decoration::before,.lg-milestone-art::before { content:""; position:absolute; inset:-10px; border:1px solid var(--lg-border); border-radius:50%; pointer-events:none; }
@@ -330,8 +328,8 @@
 .lg-withdrawals { margin: 1rem 0 0; }
 .lg-withdrawals:empty { display: none; }
 .lg-withdraw-row { padding: .6rem 0; border-top: 1px solid currentColor; }
-.lg-withdraw-row label { display: flex; align-items: center; gap: .5rem; }
-.lg-withdraw-row input { width: 8rem; padding: .2rem .4rem; border: 1px solid currentColor; border-radius: .25rem; background: transparent; }
+.lg-withdraw-row .lg-quantity { display: flex; flex-wrap:wrap; align-items: center; gap: .5rem; }
+.lg-withdraw-row .game-quantity { width: min(100%, 215px); }
 .lg-withdraw-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; }
 
 .lg-array-summary small { display: block; }

@@ -72,7 +72,9 @@ for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与�
  }
  await page.screenshot({path:`/private/tmp/library-v2-${width}-${dark?'dark':'light'}.png`});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await page.getByRole('button',{name:'返回宗门',exact:true}).click();await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();const shop=page.getByRole('region',{name:'长老丹药铺'});
- // 练气可查看商店，货架品阶只到一品。
+ // 练气先展示在售成丹，切到丹方后仍可查看一品。
+ await expect(shop.getByRole('button',{name:'购买丹药'})).toHaveAttribute('aria-pressed','true');
+ await shop.getByRole('button',{name:'求购丹方'}).click();
  await expect(shop).toBeVisible();const grades=shop.getByRole('navigation',{name:'货架品阶'}).getByRole('button');await expect(grades).toHaveCount(1);await expect(grades).toHaveText('一品');
 });
 

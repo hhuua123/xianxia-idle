@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="silk" x1="0" y1="0" x2="1" y2=".35">
+      <stop stop-color="#829d8c"/><stop offset=".55" stop-color="#dae0c1"/><stop offset="1" stop-color="#83ab99"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#d4ac66"/><stop offset="1" stop-color="#60482d"/>
+    </linearGradient>
+  </defs>
+  <circle cx="67" cy="27" r="12" fill="#d69357" opacity=".84"/>
+  <path fill="#87a292" opacity=".42" d="m4 62 13-17 6 4 12-14 13 11 12-9 7 8 8-3 17 19Z"/>
+  <g stroke="#504c3b" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 9v62" stroke-width="3"/>
+    <path d="m46 10 19 5-19 4" fill="#b4492a"/>
+    <path d="M43 13C24 26 15 44 13 60l30-5Z" fill="url(#silk)" stroke-width="2"/>
+    <path d="m15 49 28-5m-24-5 24-5m-18-5 18-5" stroke="#5f715e" stroke-width="1.6"/>
+    <path d="M50 24c10 9 16 17 21 34l-21-4Z" fill="#e6c987" stroke-width="1.8"/>
+    <path d="m50 35 12 4m-12 5 17 5" stroke="#a58051" stroke-width="1.7"/>
+    <path d="M9 63q36 11 79-5L74 74q-21 6-49 3Z" fill="url(#wood)" stroke-width="2.4"/>
+    <path d="M21 69q23 6 57-3" stroke="#edcf8f" stroke-width="2"/>
+  </g>
+  <path d="M7 79q11-3 22 1t33-1q16-4 25-2M31 86l28-2" stroke="#55857f" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+</svg>

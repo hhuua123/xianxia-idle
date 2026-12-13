@@ -17,7 +17,7 @@ export interface ForgingReceipt {
 export interface ForgingState {
   furnace?:'public'|'owned';
   completedInstanceId?:number;
-  job?:{recipeId:string;instanceId:number;remainingMs:number;rolls:Partial<Record<CombatStatId,number>>}|null;
+  job?:{recipeId:string;instanceId:number;remainingMs:number;ironRefund?:number;rentRefund?:number;rolls:Partial<Record<CombatStatId,number>>}|null;
   version:1;rank:number;apprenticed:boolean;manualRanks:number[];
   crafted:Record<string,string[]>;actionId:number;lastReceipt:ForgingReceipt|null;
 }

@@ -1,3 +1,6 @@
+import { ConfirmButton } from '../game/ConfirmButton';
+import { GameChoice, GameSelect } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { useState } from 'react';
 import {
   ITEM_CATEGORIES, ITEM_CATEGORY_IDS, ITEM_QUALITY_IDS, SKILL_CONFIG, ITEMS, REALM_GRADES, getItemConfig, resourceUnits,
@@ -22,9 +25,9 @@ export function InventoryCategories({ entries, category, onCategory }: {
   return (
     <nav className="inventory-categories" aria-label="纳戒分类">
       {ITEM_CATEGORY_IDS.map((id) => (
-        <button type="button" key={id} onClick={() => onCategory(id)} aria-pressed={category === id}>
+        <GameButton skin="custom" type="button" key={id} onClick={() => onCategory(id)} aria-pressed={category === id}>
           <span>{ITEM_CATEGORIES.find((entry) => entry.id === id)?.name}</span><GameNumber value={counts[id]} />
-        </button>
+        </GameButton>
       ))}
     </nav>
   );
@@ -48,18 +51,18 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
         {category === 'equipment' && (
           <label className="inventory-filter-slot">
             部位
-            <select value={draft.slot} onChange={(event) => {
+            <GameSelect value={draft.slot} onChange={(event) => {
               const slot = SKILL_CONFIG.equipmentSlots.find((entry) => entry.id === event.target.value);
               setDraft({ ...draft, slot: slot?.id ?? '' });
             }}>
               <option value="">全部部位</option>
               {SKILL_CONFIG.equipmentSlots.map(({ id }) => <option key={id} value={id}>{slotName(id)}</option>)}
-            </select>
+            </GameSelect>
           </label>
         )}
         {category === 'manual' ? <fieldset><legend>功法阶位</legend>
           {manualTierOrder.map((tier) => <label key={tier}>
-            <input type="checkbox" checked={draft.manualTiers?.includes(tier) ?? false}
+            <GameChoice type="checkbox" checked={draft.manualTiers?.includes(tier) ?? false}
               onChange={() => setDraft({ ...draft, manualTiers: toggleValue(draft.manualTiers ?? [], tier) })} />
             <ManualTierBadge tier={tier} />
           </label>)}
@@ -67,14 +70,14 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
           {[...REALM_GRADES.map((entry) => entry.grade), null]
             .filter((grade) => ITEMS.some((item) => item.category === category && item.realmGrade === grade))
             .map((grade) => <label key={grade ?? 'general'}>
-              <input type="checkbox" checked={draft.grades.includes(grade)}
+              <GameChoice type="checkbox" checked={draft.grades.includes(grade)}
                 onChange={() => setDraft({ ...draft, grades: toggleValue(draft.grades, grade) })} />
               <GradeBadge grade={grade} />
             </label>)}
         </fieldset>
         <fieldset><legend>品质</legend>
           {ITEM_QUALITY_IDS.map((id) => (
-            <label key={id}><input type="checkbox" checked={draft.qualities.includes(id)}
+            <label key={id}><GameChoice type="checkbox" checked={draft.qualities.includes(id)}
               onChange={() => setDraft({ ...draft, qualities: toggleValue(draft.qualities, id) })} />
               <span>{qualityName(id)}</span>
             </label>
@@ -82,7 +85,7 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
         </fieldset></>}
         <fieldset><legend>锁定状态</legend>
           {(['locked', 'unlocked'] as const).map((id) => (
-            <label key={id}><input type="checkbox" checked={draft.locks.includes(id)}
+            <label key={id}><GameChoice type="checkbox" checked={draft.locks.includes(id)}
               onChange={() => setDraft({ ...draft, locks: toggleValue(draft.locks, id) })} />
               {id === 'locked' ? '已锁定' : '未锁定'}
             </label>
@@ -91,7 +94,7 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
         {category === 'equipment' && (
           <fieldset><legend>强化状态</legend>
             {(['enhanced', 'plain'] as const).map((id) => (
-              <label key={id}><input type="checkbox" checked={draft.enhancements.includes(id)}
+              <label key={id}><GameChoice type="checkbox" checked={draft.enhancements.includes(id)}
                 onChange={() => setDraft({ ...draft, enhancements: toggleValue(draft.enhancements, id) })} />
                 {id === 'enhanced' ? '已强化' : '未强化'}
               </label>
@@ -108,42 +111,39 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
   );
 }
 
-export function InventorySaleDialog({ preview, condition, outdated, busy, waiting, retry, remove, close, confirm }: {
+export function InventorySaleDialog({ preview, condition, outdated, busy, retry, remove, close, confirm }: {
   preview: SalePreview;
   condition: string;
   outdated: boolean;
   busy: boolean;
-  waiting: boolean;
   retry?: () => void;
   remove: (id: number) => void;
   close: () => void;
   confirm: () => void;
 }) {
   return (
-    <ScrollModal open title="出售装备 · 请核对" onClose={close} closeLabel={waiting ? '取消等待' : '返回调整'} className="inventory-dialog" focusTitle
+    <ScrollModal open title="出售装备 · 请核对" onClose={close} closeLabel="返回调整" className="inventory-dialog" focusTitle
       footer={<footer className="inventory-dialog-actions">
         <strong>共 {preview.detail.soldCount} 件 · <GameNumber value={resourceUnits(preview.detail.spiritStoneMicro)} suffix=" 灵石" /></strong>
         {retry && !outdated ? <SealButton variant="ink" onClick={retry}>重新同步</SealButton> :
-          <SealButton variant="cinnabar" disabled={outdated || busy || waiting} onClick={confirm}>{waiting ? '等待结算…' : '确认出售'}</SealButton>}
+          <ConfirmButton risk="change" resetKey={preview.rows.map(r => r.instanceId).join(',')} variant="cinnabar" disabled={outdated || busy} onClick={confirm}>确认出售</ConfirmButton>}
       </footer>}>
-      <p className="inventory-hint">仅出售下列装备实例。当前条件 · {condition}</p>
+      <p className="inventory-hint">仅出售下列装备实例。装备及其专属属性将永久移除，无法赎回，仅获得所列灵石。当前条件 · {condition}</p>
       <ul className="inventory-review-list" aria-label="待售装备实例">
         {preview.rows.map(({ instanceId, itemId, name, price }) => (
           <li key={instanceId}>
             <span><ItemName itemId={itemId} /> <ItemGrade itemId={itemId} /> <small>#{instanceId}</small></span>
             <GameNumber value={price} suffix=" 灵石" />
-            <button type="button" className="inventory-text-button" aria-label={`移出 ${name} #${instanceId}`} disabled={outdated || waiting} onClick={() => remove(instanceId)}>移出</button>
+            <GameButton skin="link" fit type="button" className="inventory-text-button" aria-label={`移出 ${name} #${instanceId}`} disabled={outdated} onClick={() => remove(instanceId)}>移出</GameButton>
           </li>
         ))}
       </ul>
       {outdated ? (
         <p role="alert" className="inventory-alert">清单中的藏物或结算条件已变化。本次确认已失效，请返回后重新选择、复核。</p>
-      ) : waiting ? (
-        <p role="status" className="inventory-hint">结算后仅出售清单内的装备。关闭可取消等待。</p>
       ) : retry ? (
         <p role="alert" className="inventory-alert">上次结算尚未完成。请先同步，再确认出售。</p>
       ) : (
-        <p className="inventory-hint">出售后，以上装备将从纳戒移除。</p>
+        <p className="inventory-hint">如有想保留的装备，请先移出清单。</p>
       )}
     </ScrollModal>
   );

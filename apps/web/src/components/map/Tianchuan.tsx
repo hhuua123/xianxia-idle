@@ -1,3 +1,5 @@
+import { GameButton } from '../game/GameButton';
+import { ActionStatus } from '../game/ActionStatus';
 import {useEffect, useState, useSyncExternalStore} from 'react';
 import {TIANCHUAN, isStoryCompleted} from '@xianxia/shared';
 import {playStory} from '../../services/storyDirector';
@@ -43,10 +45,10 @@ export function Tianchuan() {
     <footer>
       {stage ? <><span>首胜 · 灵石 × {stage.stones}<small>不耗精力 · 落败可重试</small></span>
         <SealButton variant="jade" disabled={fighting || sync.busy || sync.pending>0 || !seen} onClick={fight}>{fighting?'交手中…':'迎战'}</SealButton></>
-      : <><button onClick={()=>playStory('tianchuan',{record:false})}>重温剧情</button></>}
+      : <><GameButton skin="secondary" fit onClick={()=>playStory('tianchuan',{record:false})}>重温剧情</GameButton></>}
     </footer>
-    {!seen && <button onClick={()=>playStory('tianchuan')}>继续剧情</button>}
-    {!!sync.pending && !sync.busy && <button onClick={()=>void syncClient.syncNow()}>同步进度 · {sync.message}</button>}
-    {error && <p role="alert">{error}</p>}
+    {!seen && <GameButton skin="secondary" fit onClick={()=>playStory('tianchuan')}>继续剧情</GameButton>}
+    {!!sync.pending && !sync.busy && <ActionStatus><GameButton skin="custom" onClick={()=>void syncClient.syncNow()}>同步进度 · {sync.message}</GameButton></ActionStatus>}
+    {error && <ActionStatus role="alert">{error}</ActionStatus>}
   </section>;
 }

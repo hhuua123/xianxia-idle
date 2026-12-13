@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useActionNotice } from '../game/ActionNotice';
 import { useState } from 'react';
 import {
@@ -50,25 +51,25 @@ export function ServantStepper({
 }) {
   return (
     <div className="cave-stepper" role="group" aria-label={`${name}驻守人数`}>
-      <button
+      <GameButton skin="custom"
         type="button"
         aria-label={`${name}灵仆-1`}
         disabled={value <= 0}
         onClick={() => onChange(value - 1)}
       >
         −
-      </button>
+      </GameButton>
       <output>
         {value} / {max} 人
       </output>
-      <button
+      <GameButton skin="custom"
         type="button"
         aria-label={`${name}灵仆+1`}
         disabled={value >= limit}
         onClick={() => onChange(value + 1)}
       >
         +
-      </button>
+      </GameButton>
     </div>
   );
 }

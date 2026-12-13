@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
   QI_V2, CAVE_FACILITIES, getCavePayroll, getCaveV2Forecast, getCaveV2Upgrade, getServantRecruitPlan,
@@ -81,7 +82,7 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
         </div>
         <SealButton disabled={!plan.affordable||pending} onClick={async()=>onNotice(await useGameStore.getState().upgradeFacility(id))}>扩建仓储</SealButton>
         {(!plan.affordable) && <p>{plan.capacityBlocked ? `林场仓容不足 · ${plan.materials[0]?.minimumLevel || '更高'}级可容下` : '灵木不足'}
-          {id!=='forest' && <button type="button" className="cave-jump" onClick={()=>onJump('forest')}>前往林场</button>}</p>}
+          {id!=='forest' && <GameButton skin="link" fit type="button" className="cave-jump" onClick={()=>onJump('forest')}>前往林场</GameButton>}</p>}
       </> : <p>已达本卷建筑上限</p>}
     </div>
     {historical>0 && <div className="cave-economy-escrow">
@@ -120,9 +121,9 @@ export function CaveRecruit({player,buttonRef,pending,onNotice}:{
         <div className="cave-recruit-selector" role="group" aria-label="招募人数">
           <SealButton variant="ink" disabled={busy||pending} onClick={()=>setQuantity(1)}>重置</SealButton>
           <div className="cave-recruit-count">
-            <button type="button" aria-label="减少招募人数" disabled={busy||pending||selectedQuantity<=1} onClick={()=>setQuantity(selectedQuantity-1)}>−</button>
+            <GameButton skin="custom" type="button" aria-label="减少招募人数" disabled={busy||pending||selectedQuantity<=1} onClick={()=>setQuantity(selectedQuantity-1)}>−</GameButton>
             <output aria-label="已选人数与最大可招募人数">{maximum ? selectedQuantity : 0}<span> / {maximum}</span></output>
-            <button type="button" aria-label="增加招募人数" disabled={busy||pending||selectedQuantity>=maximum} onClick={()=>setQuantity(selectedQuantity+1)}>+</button>
+            <GameButton skin="custom" type="button" aria-label="增加招募人数" disabled={busy||pending||selectedQuantity>=maximum} onClick={()=>setQuantity(selectedQuantity+1)}>+</GameButton>
           </div>
           <SealButton variant="jade" disabled={busy||pending||maximum===0} onClick={()=>setQuantity(maximum)}>最大</SealButton>
         </div>

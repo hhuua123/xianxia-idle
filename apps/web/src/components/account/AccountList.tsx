@@ -1,3 +1,5 @@
+import { ConfirmButton } from '../game/ConfirmButton';
+import { GameButton } from '../game/GameButton';
 import { useState } from 'react';
 import { formatPlayerTag, playerAvatarPath, type PlayerProfile } from '@xianxia/shared';
 import type { RememberedAccount } from '../../services/accountMemory';
@@ -29,8 +31,10 @@ export function AccountList({ accounts, current, busy, onPick, onForget }: {
   current?: string;
   busy?: string | null;
   onPick: (account: RememberedAccount) => void;
-  onForget: (account: RememberedAccount) => void;
+  onForget: (account: RememberedAccount) => Promise<void>;
 }) {
+  const [removing, setRemoving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
   if (!accounts.length) return null;
   return (
@@ -42,16 +46,29 @@ export function AccountList({ accounts, current, busy, onPick, onForget }: {
           <li key={account.username} className={`account-row${isCurrent ? ' is-current' : ''}`}>
             {confirming === account.username ? (
               <div className="account-row-confirm" role="group" aria-label={`移除账号 ${account.username}`}>
-                <span>移除 <b>{account.username}</b> 及其保存的密码？</span>
-                <SealButton variant="cinnabar" onClick={() => { setConfirming(null); onForget(account); }}>移除</SealButton>
-                <SealButton variant="ink" onClick={() => setConfirming(null)}>取消</SealButton>
+                <span>从本机移除 <b>{account.username}</b>{account.hasPassword && ' 及已存密码'}，下次需重新输入账号密码。云端角色和存档保留。</span>
+                {failed && <span role="alert">未能清除本机保存的密码，账号已保留，请重试。</span>}
+                <ConfirmButton variant="cinnabar" risk="change" resetKey={account.username} busy={removing}
+                  disabled={!!busy} onClick={async () => {
+                    setRemoving(true);
+                    setFailed(false);
+                    try {
+                      await onForget(account);
+                      setConfirming(null);
+                    } catch {
+                      setFailed(true);
+                    } finally {
+                      setRemoving(false);
+                    }
+                  }}>{removing ? '移除中…' : '移除'}</ConfirmButton>
+                <SealButton variant="ink" disabled={removing} onClick={() => setConfirming(null)}>取消</SealButton>
               </div>
             ) : (
               <>
-                <button
+                <GameButton skin="custom"
                   type="button"
                   className="account-row-pick"
-                  disabled={!!busy}
+                  disabled={!!busy || removing}
                   aria-current={isCurrent || undefined}
                   aria-label={`${isCurrent ? '当前账号' : '切换到'} ${title}，账号 ${account.username}${account.hasPassword ? '，已存密码' : ''}`}
                   onClick={() => onPick(account)}
@@ -74,17 +91,17 @@ export function AccountList({ accounts, current, busy, onPick, onForget }: {
                       {busy === account.username ? <SealBadge variant="gold">登入中</SealBadge> : <SealBadge variant="jade">当前</SealBadge>}
                     </span>
                   )}
-                </button>
+                </GameButton>
                 {!isCurrent && (
-                  <button
+                  <GameButton skin="custom"
                     type="button"
                     className="account-row-forget"
                     aria-label={`移除账号 ${account.username}`}
-                    disabled={!!busy}
-                    onClick={() => setConfirming(account.username)}
+                    disabled={!!busy || removing}
+                    onClick={() => { setFailed(false); setConfirming(account.username); }}
                   >
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.4" /></svg>
-                  </button>
+                  </GameButton>
                 )}
               </>
             )}

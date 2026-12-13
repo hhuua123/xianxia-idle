@@ -356,3 +356,40 @@ test('公共及六派功法显示与门派表一致的来源', async ({ browser 
     await context.close();
   }
 });
+
+for (const width of [375, 1280]) test('功法升级等待回执时书案不移位 ' + width, async ({page}) => {
+  await page.setViewportSize({width,height:812});
+  let p = g.createInitialPlayerState();
+  p.realm.realmId = 'qi';
+  p.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+  p.spiritQi = 1000;
+  p.mapProgress.lessons = [...g.GUIDE_MODULES];
+  const now = Date.now();
+  p = g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(p, now), now), now, true);
+  p.qiV2!.rootTested = true;
+  await enterWithPlayer(page, p);
+  await navigateTo(page, '功法');
+  await page.locator('.gongfa-book-select').filter({hasText:'引元养真经'}).click();
+  const detail = page.getByRole('dialog', { name: '引元养真经' });
+  const upgrade = detail.getByRole('button',{name:'升级',exact:true});
+  if (width === 375) await detail.getByRole('button', {name:/下一页/}).click();
+  await upgrade.scrollIntoViewIfNeeded();
+  const box = () => page.locator('.gongfa-stage-background').boundingBox();
+  const before = await box();
+  expect(before).not.toBeNull();
+  let release!:()=>void;
+  const gate = new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/api/sync/gongfa-v1',async route=>{
+    if(route.request().postData()?.includes('upgrade')) await gate;
+    await route.continue();
+  });
+  const sent = page.waitForRequest(req=>req.url().includes('/api/sync/gongfa-v1') && !!req.postData()?.includes('upgrade'));
+  try {
+    await upgrade.click();
+    await sent;
+    await expect(upgrade).toBeDisabled();
+    expect(await box()).toEqual(before);
+  } finally { release(); }
+  await expect(detail).toContainText('2/3 层');
+  expect(await box()).toEqual(before);
+});

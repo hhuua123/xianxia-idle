@@ -1,3 +1,5 @@
+import { GameInput } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { useId, useState, useSyncExternalStore } from 'react';
 import {
   DISPLAY_NAME_MAX,
@@ -60,10 +62,10 @@ export function CreateRolePanel() {
         <div className="role-form">
           <header>
             <h1>定道号 · 入仙途</h1>
-            <button type="button" disabled={busy}
+            <GameButton skin="custom" type="button" disabled={busy}
               onClick={() => void signOut().catch((e) => setError(e instanceof Error ? e.message : '暂无法退出'))}>
               换个账号
-            </button>
+            </GameButton>
           </header>
           <label htmlFor={ids.name} className="gate-field">
             <span className="role-field-head">
@@ -71,7 +73,7 @@ export function CreateRolePanel() {
               <small aria-hidden="true" className={length > DISPLAY_NAME_MAX ? 'is-over' : ''}>{length}/{DISPLAY_NAME_MAX}</small>
             </span>
             <span className="role-name-input">
-              <input
+              <GameInput
                 id={ids.name}
                 value={name}
                 placeholder="写下你的道号"
@@ -114,7 +116,7 @@ export function CreateRolePanel() {
             {gender ? (
               <div className="role-avatars" role="radiogroup" aria-labelledby={ids.avatars}>
                 {getPlayerAvatars(gender).map((id, index) => (
-                  <button
+                  <GameButton skin="custom"
                     key={id}
                     type="button"
                     role="radio"
@@ -124,7 +126,7 @@ export function CreateRolePanel() {
                     onClick={() => setAvatarId(id)}
                   >
                     <img src={playerAvatarPath(id)} alt="" loading="lazy" draggable={false} />
-                  </button>
+                  </GameButton>
                 ))}
               </div>
             ) : <p className="role-avatars-empty">请先选择性别</p>}

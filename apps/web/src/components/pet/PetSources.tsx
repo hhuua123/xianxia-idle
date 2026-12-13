@@ -1,3 +1,6 @@
+import { PurchaseControl } from '../game/PurchaseControl';
+import { GameQuantity, GameSelect } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import {
   PET_CONFIG, PET_REALMS, PET_SPECIES, countUnlockedItem, queryPetOffer,
@@ -59,10 +62,10 @@ export function PetSourcesView({ player, yard, h, section }: { player: PlayerSta
         <div className="pet-src-row">
           <span><GrantList grant={sect.plan.grant} /> {ownerIndex < 1 && <small className="pet-muted">（洗髓丹自主人筑基起发放）</small>}</span>
           {sectDone ? <Status state="done">今日已领</Status>
-            : sect.count > 0 ? <button type="button" className="pet-btn pet-btn--primary" disabled={h.busy} onClick={() => h.submitCommand({ type: 'claimSect' })}>领取</button>
+            : sect.count > 0 ? <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={h.busy} onClick={() => h.submitCommand({ type: 'claimSect' })}>领取</GameButton>
             : <Status state={sect.plan.missing.includes('pet_join_sect_required') ? 'locked' : 'blocked'}>{petReason(sect.stopReason ?? sect.plan.missing[0])}</Status>}
         </div>
-        {sect.plan.missing.includes('pet_join_sect_required') && <button type="button" className="pet-link" onClick={() => h.goTab('sect')}>前往师门</button>}
+        {sect.plan.missing.includes('pet_join_sect_required') && <GameButton skin="link" fit type="button" className="pet-link" onClick={() => h.goTab('sect')}>前往师门</GameButton>}
       </Block>
 
       <Block id="milestone" title="境界里程碑" note="按人物境界触发，每项终身一次；可先领再突破灵兽">
@@ -72,8 +75,8 @@ export function PetSourcesView({ player, yard, h, section }: { player: PlayerSta
               <span><b>{MILESTONE_NAMES[m.id]}</b> <GrantList grant={m.grant} /></span>
               {m.claimed ? <Status state="done">已领取</Status>
                 : m.ready && m.blocked ? <Status state="blocked">{petReason(m.blocked)}</Status>
-                : m.ready ? <button type="button" className="pet-btn pet-btn--primary" disabled={h.busy}
-                    onClick={() => h.submitCommand({ type: 'claimMilestone', milestone: m.id })}>领取</button>
+                : m.ready ? <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={h.busy}
+                    onClick={() => h.submitCommand({ type: 'claimMilestone', milestone: m.id })}>领取</GameButton>
                 : <Status state="locked">未达成</Status>}
             </li>
           ))}
@@ -89,8 +92,8 @@ export function PetSourcesView({ player, yard, h, section }: { player: PlayerSta
               <li key={kind} className="pet-src-row">
                 <span><b>{kind === 'king' ? '首次王级资格' : '首次皇级资格'}</b> <GrantList grant={{ pet_orb: 1 }} /></span>
                 {claimed ? <Status state="done">已领取</Status>
-                  : eligible ? <button type="button" className="pet-btn pet-btn--primary" disabled={h.busy}
-                      onClick={() => h.submitCommand({ type: 'claimPotential', potential: kind })}>领取</button>
+                  : eligible ? <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={h.busy}
+                      onClick={() => h.submitCommand({ type: 'claimPotential', potential: kind })}>领取</GameButton>
                   : <Status state="locked">未达资格</Status>}
               </li>
             );
@@ -117,19 +120,19 @@ function ExchangeBlock({ player, orbEx, h }: { player: PlayerState; orbEx: PetOf
       <div className="pet-src-row pet-src-row--form">
         <span>兑换券 → 兽元丹（1:1） <small className="pet-muted">持券 {coupons}</small></span>
         <span className="pet-src-controls">
-          <select aria-label="兽元丹境界" value={realm} onChange={(e) => setRealm(e.target.value as PetRealm)}>
+          <GameSelect aria-label="兽元丹境界" value={realm} onChange={(e) => setRealm(e.target.value as PetRealm)}>
             {open.map((r) => <option key={r} value={r}>{realmName(r)}兽元丹</option>)}
-          </select>
-          <input type="number" aria-label="兑换数量" min={1} max={64} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(64, Number(e.target.value) || 1)))} />
-          <button type="button" className="pet-btn" disabled={h.busy || feed.count === 0} title={feed.count === 0 ? petReason(feed.stopReason) : undefined}
-            onClick={() => h.submitOffer(feed, '兑换兽元丹')}>兑换</button>
+          </GameSelect>
+          <GameQuantity label="兑换数量" value={qty} max={64} change={setQty}/>
+          <GameButton skin="secondary" fit type="button" className="pet-btn" disabled={h.busy || feed.count === 0} title={feed.count === 0 ? petReason(feed.stopReason) : undefined}
+            onClick={() => h.submitOffer(feed, '兑换兽元丹')}>兑换</GameButton>
         </span>
       </div>
       <p className="pet-footnote">可兑换已开放的任一境界兽元丹，便于新灵兽追赶。</p>
       <div className="pet-src-row">
         <span>兽印碎片 ×{PET_CONFIG.potential.additionalOrbExchange.fragments} → 兽王珠 ×1 <small className="pet-muted">主人筑基起 · 每日 1 次</small></span>
-        <button type="button" className="pet-btn" disabled={h.busy || orbEx.count === 0} title={orbEx.count === 0 ? petReason(orbEx.stopReason) : undefined}
-          onClick={() => h.submitOffer(orbEx, '兑换兽王珠')}>{orbEx.count === 0 ? petReason(orbEx.stopReason) : '兑换'}</button>
+        <GameButton skin="secondary" fit type="button" className="pet-btn" disabled={h.busy || orbEx.count === 0} title={orbEx.count === 0 ? petReason(orbEx.stopReason) : undefined}
+          onClick={() => h.submitOffer(orbEx, '兑换兽王珠')}>{orbEx.count === 0 ? petReason(orbEx.stopReason) : '兑换'}</GameButton>
       </div>
     </Block>
   );
@@ -151,9 +154,10 @@ function ShopBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h:
               <span><ItemName itemId={id} /> <small className="pet-muted">今日 {used}/{limit}</small></span>
               <span className="pet-src-controls">
                 <small><GameNumber value={offer.plan.cost.stones} /> 灵石</small>
-                <button type="button" className="pet-btn" disabled={h.busy || offer.count === 0}
-                  title={offer.count === 0 ? petReason(offer.stopReason) : undefined}
-                  onClick={() => h.submitOffer(offer, '购买')}>{offer.count === 0 ? petReason(offer.stopReason) : '购买 1'}</button>
+                <PurchaseControl source={{type:'pet'}} itemId={id} price={offer.plan.cost.stones}
+                  disabled={h.busy || !offer.count} remaining={limit-used}
+                  text={offer.count?'购入':petReason(offer.stopReason)}
+                  submit={quantity=>h.submitOffer(q(player,{type:'buyMaterial',itemId:id,quantity}),'购买')}/>
               </span>
             </li>
           );
@@ -181,12 +185,12 @@ function AdoptBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h
                   <p className="pet-muted">{s.realmEligible ? '拜入宗门后开放' : starter ? '拜入宗门后开放' : '主人筑基后解锁；解锁后可用碎片兑换或灵石购买'}</p>
                 ) : (
                   <div className="pet-actions-row">
-                    <button type="button" className="pet-btn pet-btn--small" disabled={h.busy || ex.count === 0}
+                    <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={h.busy || ex.count === 0}
                       title={ex.count === 0 ? petReason(ex.stopReason) : undefined}
-                      onClick={() => h.submitOffer(ex, `兑换${s.formName}`)}>10 碎片兑换</button>
-                    <button type="button" className="pet-btn pet-btn--small" disabled={h.busy || buy.count === 0}
+                      onClick={() => h.submitOffer(ex, `兑换${s.formName}`)}>10 碎片兑换</GameButton>
+                    <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={h.busy || buy.count === 0}
                       title={buy.count === 0 ? petReason(buy.stopReason) : undefined}
-                      onClick={() => h.submitOffer(buy, `购买${s.formName}`)}><GameNumber value={buy.plan.cost.stones} /> 灵石购买</button>
+                      onClick={() => h.submitOffer(buy, `购买${s.formName}`)}><GameNumber value={buy.plan.cost.stones} /> 灵石购买</GameButton>
                   </div>
                 )}
                 {s.unlocked && (ex.count === 0 || buy.count === 0) && (
@@ -226,12 +230,12 @@ export function PetCodexView({ yard, ownerRealm, onOpen }: { yard: PetYard; owne
                 const got = unlocked(s.speciesId, stage);
                 return (
                   <li key={stage}>
-                    <button type="button" className="pet-codex-form" data-got={got || undefined} disabled={!got} onClick={() => onOpen(s.speciesId, stage)}
+                    <GameButton skin="custom" type="button" className="pet-codex-form" data-got={got || undefined} disabled={!got} onClick={() => onOpen(s.speciesId, stage)}
                       aria-label={got ? `${form.formName}，已收录` : '未解锁'}>
                       {got ? <PetPortrait speciesId={s.speciesId} bloodStage={stage} size="thumb" alt="" /> : <span className="pet-codex-locked" aria-hidden="true">?</span>}
                       <span className="pet-codex-name">{got ? form.formName : '未解锁'}</span>
                       {got && <span className="pet-codex-state">已收录</span>}
-                    </button>
+                    </GameButton>
                   </li>
                 );
               })}

@@ -1,3 +1,5 @@
+import { PurchaseControl } from '../components/game/PurchaseControl';
+import { GameButton } from '../components/game/GameButton';
 import { PhonePanel } from '../components/phone/PhonePanel';
 import { PhonePages, usePhone } from '../components/phone/PhonePages';
 import { MarketGuild } from './MarketGuild';
@@ -36,7 +38,6 @@ import {
   ScrollModal,
   SealBadge,
   SealButton,
-  floatText,
 } from '../components/game';
 import './commerce.css';
 import { PetShopLink } from '../components/pet/PetEntryLinks';
@@ -93,8 +94,6 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
     const result = await settledLocalAction(act(command));
     setNotice(result.message);
     if (result.detail) setBattle(result.detail);
-    if (result.ok && !result.pending && command.type === 'buy')
-      floatText('收入纳戒', 'jade');
     return result.ok;
   };
   const battleName = battle ? getCommerceGolem(battle.golemId)?.name : undefined;
@@ -145,7 +144,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         {outer && (
           <nav className="commerce-locations" aria-label="外苑地点">
             {locations.map((entry) => (
-              <button
+              <GameButton skin="custom"
                 key={entry.id}
                 type="button"
                 aria-pressed={entry.id === location.id}
@@ -158,7 +157,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               >
                 <img src={entry.icon} alt="" />
                 <span>{entry.name}{entry.requiredRealm && <small>{getRealmConfig(entry.requiredRealm).name}开放</small>}</span>
-              </button>
+              </GameButton>
             ))}
           </nav>
         )}
@@ -209,7 +208,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                           : '前层未通';
                     return (
                       <li key={entry.id}>
-                        <button
+                        <GameButton skin="custom"
                           type="button"
                           aria-pressed={floor.level === entry.level}
                           disabled={!accessible && (!next || unavailable)}
@@ -235,7 +234,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                               </small>
                             )}
                           </span>
-                        </button>
+                        </GameButton>
                       </li>
                     );
                   })}
@@ -289,8 +288,6 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 locationId={location.id}
                 goods={location.goods}
                 player={player}
-                unavailable={unavailable}
-                run={run}
               />
             )}
             {outer && location.id === 'ferry' ? <section className="commerce-preview"><h3>镇住渡口异兽</h3><p>携九位灵宠合力镇压，抓住破绽出剑。每日每只异兽可挑战一次，按伤害获得弟子招募卷。</p><SealButton onClick={() => setSumeruOpen(true)}>{player.sumeru?.session ? '继续镇压' : '镇压异兽'}</SealButton></section> : null}
@@ -307,16 +304,12 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                     locationId={floor.id}
                     goods={floor.goods.filter((g) => !!getGearConfig(g.itemId))}
                     player={player}
-                    unavailable={unavailable}
-                    run={run}
                   />
                   <Shelf
                     title="丹药与灵材"
                     locationId={floor.id}
                     goods={floor.goods.filter((g) => !getGearConfig(g.itemId))}
                     player={player}
-                    unavailable={unavailable}
-                    run={run}
                   />
                 </>
               )}
@@ -407,15 +400,11 @@ function Shelf({
   locationId,
   goods,
   player,
-  unavailable,
-  run,
 }: {
   title: string;
   locationId: string;
   goods: readonly CommerceGood[];
   player: PlayerState;
-  unavailable: boolean;
-  run: Run;
 }) {
   if (!goods.length) return null;
   return (
@@ -444,14 +433,8 @@ function Shelf({
                 </div>
               </div>
               <div className="commerce-price">
-                <GameNumber value={offer.price} suffix=" 灵石" />
-                <SealButton
-                  disabled={unavailable || !offer.affordable}
-                  aria-label={`购入${item.name}`}
-                  onClick={() => run({ type: 'buy', locationId, itemId: item.id })}
-                >
-                  {offer.paused ? '暂停售卖' : '购入'}
-                </SealButton>
+                <PurchaseControl inlinePrice source={{ type: 'commerce', locationId }} itemId={item.id} price={offer.price}
+                  disabled={!offer.affordable} label={`购入${item.name}`} text={offer.paused ? '暂停售卖' : '购入'} />
               </div>
             </li>
           );

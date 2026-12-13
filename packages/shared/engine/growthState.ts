@@ -1,3 +1,4 @@
+import {validArtifacts} from './artifactRules';
 import type { PlayerState } from '../types/player';
 import { CRAFTING_CONFIG, getCompanionDef, levelFromExperience } from './craftingConfig';
 import { getLegacySkillConfig, SKILL_CONFIG } from './skillConfig';
@@ -12,20 +13,8 @@ export function validGrowthState(state: PlayerState): boolean {
   try {
     const int = (n: unknown): n is number =>
       typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
-    const a = state.natalArtifact,
-      c = state.companions;
-    if (
-      !a ||
-      typeof a.unlocked !== 'boolean' ||
-      a.name !== CRAFTING_CONFIG.artifact.name ||
-      !int(a.experience) ||
-      a.level !==
-        levelFromExperience(a.experience, CRAFTING_CONFIG.artifact.experienceThresholds) ||
-      (a.unlocked
-        ? !meetsGrowthRealm(state, CRAFTING_CONFIG.artifact.unlockRealm)
-        : a.experience !== 0)
-    )
-      return false;
+    const c = state.companions;
+    if (!validArtifacts(state)) return false;
     if (!state.skillSystemVersion && !validLegacyCodex(state)) return false;
     if (
       !int(state.craftingNonce) ||

@@ -113,6 +113,11 @@ test('账号记忆：退出后列表显示道号#编号与账号名，记住密�
   const rowA = list.getByRole('button', { name: new RegExp(`切换到 测试道友#\\d+，账号 ${a.username}，已存密码`) });
   await expect(rowA).toBeVisible();
   await expect(list.getByRole('button', { name: new RegExp(`当前账号 .*账号 ${b.username}`) })).toBeVisible();
+  await list.getByRole('button', { name: '移除账号 ' + a.username }).click();
+  const review = list.getByRole('group', {name:'移除账号 ' + a.username});
+  await expect(review).toContainText('云端角色和存档保留');
+  await expect(review.getByRole('button', {name:'移除', exact:true})).toBeDisabled();
+  await review.getByRole('button', {name:'取消'}).click();
   await rowA.click();
   await expect(page.getByText(/已切换到 测试道友#\d+/)).toBeVisible();
 

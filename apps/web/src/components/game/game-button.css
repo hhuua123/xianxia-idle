@@ -1,0 +1,264 @@
+/* Keep the hit area rectangular. Only the painted layers have irregular edges. */
+.game-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-btn:not(.game-btn--custom) {
+  --ink-line: color-mix(in srgb, var(--accent-gold) 48%, var(--border-subtle));
+  --ink-face: color-mix(in srgb, var(--bg-card) 85%, transparent);
+  appearance: none;
+}
+:where(.game-btn:not(.game-btn--custom)) {
+  position: relative;
+  isolation: isolate;
+}
+.game-btn:not(.game-btn--custom):where(:not(.game-btn--fit)) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 5px 13px;
+  font: 600 15px/1.4 var(--font-realm, 'Songti SC', serif);
+  color: var(--text-primary);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    color 0.15s ease;
+}
+/* Text links may already expand their touch area with pseudo-elements. */
+.game-btn:not(.game-btn--custom, .game-btn--link)::before,
+.game-btn:not(.game-btn--custom, .game-btn--link)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.game-btn:is(.game-btn--secondary, .game-btn--danger)::before {
+  background:
+    linear-gradient(145deg, transparent 10%, color-mix(in srgb, var(--accent-gold) 8%, transparent)),
+    var(--ink-face);
+  border: 1px solid var(--ink-line);
+  border-radius: 8px 2px;
+  box-shadow:
+    inset 0 0 0 2px var(--bg-card),
+    inset 0 0 0 3px color-mix(in srgb, var(--ink-line) 42%, transparent);
+}
+.game-btn:is(.game-btn--secondary, .game-btn--danger)::after {
+  inset: 3px;
+  background:
+    linear-gradient(135deg, transparent 43%, var(--ink-line) 44% 55%, transparent 56%) left top/6px 6px
+      no-repeat,
+    linear-gradient(135deg, transparent 43%, var(--ink-line) 44% 55%, transparent 56%) right bottom/6px 6px
+      no-repeat;
+}
+.game-btn.game-btn--secondary[aria-pressed='true'] {
+  color: var(--accent-jade);
+  --ink-line: var(--accent-jade);
+  --ink-face: color-mix(in srgb, var(--accent-jade) 9%, var(--bg-card));
+}
+.game-btn.game-btn--danger {
+  color: var(--accent-cinnabar);
+  --ink-line: color-mix(in srgb, currentColor 55%, var(--border-subtle));
+}
+.game-btn.game-btn--primary,
+.game-btn.game-btn--tab[aria-pressed='true'] {
+  color: #fffaf0;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 1px #143f39;
+}
+.game-btn.game-btn--primary:where(:not(.game-btn--fit)) {
+  min-height: 44px;
+  padding-inline: 20px;
+  font-size: 16px;
+}
+.game-btn.game-btn--primary::before,
+.game-btn.game-btn--tab[aria-pressed='true']::before {
+  background:
+    url('/assets/ui/jade-brush.webp') center/100% 100% no-repeat,
+    linear-gradient(var(--button-jade), var(--button-jade)) center/84% 86% no-repeat;
+}
+.game-btn.game-btn--tab:where(:not(.game-btn--fit)) {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  padding-inline: 5px;
+}
+.game-btn.game-btn--tab:not([aria-pressed='true'])::before {
+  inset: 12% 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-gold) 7%, transparent),
+    transparent
+  );
+}
+.game-btn.game-btn--link:where(:not(.game-btn--fit)) {
+  color: var(--accent-jade);
+  padding: 3px 6px;
+  font-weight: 500;
+}
+.game-btn.game-btn--icon:where(:not(.game-btn--fit)) {
+  width: 34px;
+  min-height: 34px;
+  flex: none;
+  padding: 0;
+  font: 500 19px/1 var(--font-ui);
+  color: var(--accent-jade);
+}
+.game-btn.game-btn--icon::before {
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-line);
+  background: radial-gradient(
+    circle,
+    var(--bg-card) 46%,
+    color-mix(in srgb, var(--accent-gold) 18%, var(--bg-card))
+  );
+}
+.game-btn:not(.game-btn--custom):disabled {
+  cursor: default;
+  opacity: 0.5;
+  filter: grayscale(0.55);
+}
+.game-btn:not(.game-btn--custom):focus-visible {
+  outline: 2px solid var(--accent-jade);
+  outline-offset: -2px;
+}
+.game-btn:not(.game-btn--custom):enabled:hover {
+  filter: brightness(1.1);
+}
+.game-btn:not(.game-btn--custom):enabled:active {
+  filter: brightness(0.91);
+}
+.game-btn:is(.game-btn--secondary, .game-btn--link, .game-btn--tab:not([aria-pressed='true'])):enabled:hover {
+  color: var(--accent-jade);
+  --ink-line: var(--accent-jade);
+}
+.game-stepper {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  font-size: 14px;
+}
+.game-stepper b {
+  text-align: center;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+.game-stepper input {
+  flex: 1;
+  min-width: 32px;
+  accent-color: var(--button-jade);
+  height: 32px;
+}
+.game-stepper[data-compact='true'] {
+  justify-content: center;
+  gap: 0;
+}
+.game-stepper[data-compact='true'] b {
+  min-width: 1ch;
+}
+.game-stepper[data-compact='true'] .game-btn {
+  width: min(39%, 34px);
+  min-height: 32px;
+}
+.game-stepper[data-compact='true'] .game-btn::before {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(92%, 26px);
+  aspect-ratio: 1;
+}
+@media (max-width: 760px) {
+  .game-btn:not(.game-btn--custom):not(.game-btn--icon):where(:not(.game-btn--fit)) {
+    font-size: 14px;
+    min-height: 36px;
+  }
+  .game-btn.game-btn--primary:not(.game-btn--custom):where(:not(.game-btn--fit)) {
+    min-height: 40px;
+    font-size: 15px;
+  }
+  .game-stepper {
+    gap: 3px;
+  }
+}
+
+/* Fit shares the artwork without widening scene toolbars or altering their hit areas. */
+button.game-btn.game-btn--fit:is(
+    .game-btn--primary,
+    .game-btn--secondary,
+    .game-btn--danger,
+    .game-btn--tab,
+    .game-btn--icon
+  ) {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+button.game-btn.game-btn--fit:is(.game-btn--primary, .game-btn--tab[aria-pressed='true']) {
+  color: #fffaf0;
+  letter-spacing: inherit;
+}
+button.game-btn.game-btn--fit.game-btn--danger {
+  color: var(--accent-cinnabar);
+}
+button.game-btn.game-btn--fit.game-btn--icon {
+  color: var(--accent-jade);
+  font-weight: 600;
+}
+.game-btn.game-btn--fit.game-btn--icon::before {
+  width: min(90%, 36px);
+  height: auto;
+  aspect-ratio: 1;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+.game-btn.game-btn--fit.game-btn--link:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.game-btn.game-btn--fit.game-btn--tab[aria-pressed='false'] {
+  color: var(--text-secondary);
+}
+.game-btn.game-btn--fit.game-btn--tab:enabled:hover:not([aria-pressed='true']) {
+  color: var(--accent-jade);
+}
+.game-btn.game-btn--fit.game-btn--tab[aria-pressed='true']::after {
+  content: none;
+}
+.game-stepper .game-input[type='range'] {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.game-stepper input[type='range']::-webkit-slider-runnable-track {
+  height: 5px;
+  background: linear-gradient(to right, var(--button-jade), var(--accent-gold));
+  border-radius: 4px;
+}
+.game-stepper input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -6px;
+  width: 17px;
+  height: 17px;
+  background: var(--button-jade);
+  border: 2px solid var(--bg-card);
+  outline: 1px solid var(--accent-gold);
+  border-radius: 50%;
+}
+.game-stepper input[type='range']::-moz-range-track {
+  height: 5px;
+  background: linear-gradient(to right, var(--button-jade), var(--accent-gold));
+  border-radius: 4px;
+}
+.game-stepper input[type='range']::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  background: var(--button-jade);
+  border: 2px solid var(--bg-card);
+  outline: 1px solid var(--accent-gold);
+  border-radius: 50%;
+}

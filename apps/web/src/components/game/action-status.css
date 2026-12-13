@@ -1,0 +1,58 @@
+.action-status-stack {
+  position: fixed;
+  z-index: 10000;
+  inset: calc(env(safe-area-inset-top, 0px) + 10px) 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.action-status-stack > .action-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: min(100%, 34rem);
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent-jade) 54%, var(--border-subtle));
+  border-radius: 10px;
+  background: var(--bg-card);
+  box-shadow: 0 4px 18px rgb(25 30 23 / 18%);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.action-status-stack > [role="alert"] { border-color: var(--accent-cinnabar); }
+.action-status-stack .action-status p { margin: 0; }
+.action-status-stack .action-status button {
+  pointer-events: auto;
+  cursor: pointer;
+  min-height: 36px;
+  padding: 4px 12px;
+  background: var(--accent-jade);
+  border: 0;
+  color: white;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.action-status-stack .action-status button:disabled { opacity: .65; cursor: default; }
+
+/* 窄屏保留页头返回入口，洞府还需避开两行资源。 */
+@media (max-width: 760px) {
+  body > .action-status-stack { top: calc(env(safe-area-inset-top, 0px) + 58px); }
+  body > .action-status-stack:has(.pet-banner) { top: calc(env(safe-area-inset-top, 0px) + 90px); }
+  body > .action-status-stack:has(.cave-dispatch-sync) { top: calc(env(safe-area-inset-top, 0px) + 116px); }
+}
+@media (min-width: 1024px) {
+  body > .action-status-stack {
+    justify-items: end;
+    inset-inline-end: max(12px, (100vw - 1180px) / 2);
+    top: 22px;
+    padding-inline: 12px;
+  }
+}

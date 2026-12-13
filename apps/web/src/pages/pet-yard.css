@@ -769,3 +769,4 @@
 .pet-codex-form:disabled { cursor: default; opacity: .55; }
 .pet-codex-form:disabled:hover { border-color: transparent; }
 @media (max-width: 650px) { .pet-codex-locked { width: 60px; height: 60px; } }
+.pet-src-controls { flex-wrap:wrap; min-width:0; }

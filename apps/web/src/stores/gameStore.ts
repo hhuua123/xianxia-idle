@@ -55,7 +55,6 @@ import {
   type QiEscrowResource,
   withQiActionQuote,
   refineRawOre,
-  resourceUnits,
   LONGEVITY_PILLS,
   type CaveFacilityId,
   createInitialPlayerState,
@@ -196,9 +195,6 @@ const ACTION_MESSAGES: Record<string, string> = {
   sect_workshop_required: '宗门地火需筑基且真传及以上',
   enhancement_inherit_conflict: '两件装备均已强化，无法合并；请选择 +0 新装备继承',
   equipment_missing_or_max: '该槽位未穿戴装备或已强化至上限',
-  artifact_realm_required: '本命法宝需筑基解锁',
-  invalid_artifact_feed: '请选择未锁定装备或有效的玄铁数量',
-  artifact_max_level: '本期法宝已达最高阶',
   invalid_material_amount: '请指定有效的灵材数量',
   invalid_companion_order: '助战位不足，或包含重复/未契约灵兽',
   companion_missing: '未找到此灵兽',
@@ -278,7 +274,6 @@ export type GrowthCommand =
   | Extract<Extract<ClientAction,{kind:'growth'}>['command'],{type:'alchemy'|'forging'|'buySupply'}>
   | { type: 'craft'; recipeId: string; useSectFire: boolean }
   | { type: 'enhance'; slot: EquipmentSlot }
-  | { type: 'artifact'; instanceIds: number[]; iron: number }
   | { type: 'refine'; materialId: string; batches: number }
   | { type: 'donate'; materialId: string; amount: number }
   | { type: 'usePill'; instanceId: number }
@@ -297,6 +292,7 @@ export interface CommerceFeedback extends ActionFeedback {
   detail?: CommerceBattleDetail;
 }
 interface GameStore {
+  artifactAction: (serial:number,intent:import('@xianxia/shared').ArtifactIntent)=>ActionFeedback;
   dailyRealmAction: (command: DailyRealmCommand) => ActionFeedback;
   sumeruAction: (command: SumeruCommand) => ActionFeedback;
   systemAction: (command: SystemCommand) => ActionFeedback;
@@ -331,6 +327,7 @@ interface GameStore {
   sellInventory: (quality: ItemQuality) => ActionFeedback;
   sellEquipment: (instanceIds: readonly number[]) => ActionFeedback;
   sellManual: (instanceId: number, quantity: number) => ActionFeedback;
+  artifactSource?: import('@xianxia/shared').DailyRealmId;
   inventorySaveEpoch: number;
   offlineSummary: TickSummary | null;
   clockAtMs: number;
@@ -351,7 +348,7 @@ interface GameStore {
   upgradeFacility: (id: CaveFacilityId) => string;
   economyV2Action: (action: Extract<ClientAction,{kind:'recruitServant'|'exchangeQiPool'}>) => ActionFeedback;
   withdrawQi: (from: 'pool' | 'escrow', resource: QiEscrowResource, amount: number) => ActionFeedback;
-  refineAll: () => ActionFeedback & {
+  refineOre: (amount: number) => ActionFeedback & {
     detail?: NonNullable<ReturnType<typeof refineRawOre>['detail']>;
   };
   chooseEncounter: (id: number, choice: number | null) => ActionFeedback;
@@ -437,6 +434,7 @@ export const useGameStore = create<GameStore>()(
       skillAction: (command) => {
         return syncClient.queue(withQiActionQuote(get().player, { kind: 'skill', command })) ?? SIGNED_OUT;
       },
+      artifactAction: (serial,intent)=>syncClient.queue({kind:'artifact',serial,intent})??SIGNED_OUT,
       dailyRealmAction: (command) => {
         return syncClient.queue({kind:'dailyRealm',command}) ?? SIGNED_OUT;
       },
@@ -552,12 +550,8 @@ export const useGameStore = create<GameStore>()(
       withdrawQi: (from, resource, amount) => {
         return syncClient.queue(withQiActionQuote(get().player, {kind:'withdrawQi', from, resource, amount})) ?? SIGNED_OUT;
       },
-      refineAll: () => {
-        return syncClient.queue({
-          kind: 'refineOre',
-          amount: Math.floor(resourceUnits(get().player.resources.rawOre)),
-        }) ?? SIGNED_OUT;
-      },
+      // Only charge the batch the player reviewed, even if more ore arrived while reading.
+      refineOre: (amount) => syncClient.queue({ kind: 'refineOre', amount }) ?? SIGNED_OUT,
       chooseEncounter: (id, choice) => {
         const command = choice === null
           ? { kind: 'dismissEncounter', instanceId: id }
@@ -575,7 +569,7 @@ export const useGameStore = create<GameStore>()(
         }) ?? SIGNED_OUT).message;
       },
       isDark: false,
-      setActiveTab: (activeTab) => set({ activeTab, tabTrail: trailTo(get(), activeTab), gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
+      setActiveTab: (activeTab) => set({ activeTab, artifactSource: undefined, tabTrail: trailTo(get(), activeTab), gearJourney: null, rootJourney: null, gongfaFocusId: null, gongfaDestination: null }),
       setCultivateView: (cultivateView) => set({ cultivateView }),
       toggleTheme: () => set((s) => ({ isDark: !s.isDark })),
 
@@ -647,6 +641,6 @@ export function resetGameSession() {
     pills: {},
     clockAtMs: 0,
     pendingMs: 0,
-    inventorySaveEpoch: inventorySaveEpoch + 1,
+    artifactSource:undefined, inventorySaveEpoch: inventorySaveEpoch + 1,
   });
 }

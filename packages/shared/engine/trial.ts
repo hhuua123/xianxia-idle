@@ -1,3 +1,4 @@
+import type { ArenaRealm } from '../types/events';
 import { consumeProgressionItem } from './progressionSupplies';
 import { getRealmNodeStatus, isRealmNodeCleared } from './explore';
 import type { PlayerState, SectId } from '../types/player';
@@ -17,7 +18,7 @@ import { isValidRngKeyPart } from './prng';
 import { unitsToMicros } from './precision';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 import { getGongfaSource, matchesGongfaOffer, SKILL_SYSTEM_VERSION, type GongfaOfferQuote } from './gongfaConfig';
-type TrialSource = { type: 'arena'; sectId: SectId } | { type: 'tower' | 'forbidden'; floor: number };
+type TrialSource = { type: 'arena'; sectId: SectId; realmId: ArenaRealm } | { type: 'tower' | 'forbidden'; floor: number };
 export interface TrialDetail {
   trial?: TrialSource;
   report?: BattleResult;
@@ -133,25 +134,27 @@ export function sweepWendingTower(state:PlayerState,floors:number) {
 export function claimWendingDailyReward(state:PlayerState,_currentDayKey:number) {
   return rejectAction(state,'tower_salary_retired');
 }
-export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: BattleSeed) {
+export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: BattleSeed, realmId: ArenaRealm) {
   if (!valid(state)) return rejectAction(state, 'invalid_event_state');
-  if (!realmMeets(state, TRIAL_CONFIG.arena.requiredRealm))
-    return rejectAction(state, 'trial_realm_required');
-  const e = TRIAL_CONFIG.arena.projections.find((e) => e.sectId === sectId);
-  if (!e) return rejectAction(state, 'unknown_sect');
-  if (state.trials.swordArenaClearedSects.includes(sectId))
-    return rejectAction(state, 'arena_first_win_claimed');
+  const { stages, projections } = TRIAL_CONFIG.arena;
+  const stage = stages.find(s => s.realmId === realmId);
+  if (!stage || !realmMeets(state, stage.realmId)) return rejectAction(state, 'trial_realm_required');
+  const projection = projections.find(e => e.sectId === sectId);
+  if (!projection) return rejectAction(state, 'unknown_sect');
+  const wins = state.trials.arenaWins?.[realmId] ?? [];
+  if (wins.includes(sectId)) return rejectAction(state, 'arena_first_win_claimed');
   return challenge(
     state,
-    e.enemy,
-    e.reward,
+    { ...projection.enemy, stats: stage.stats[sectId] },
+    stage.reward,
     seed,
-    {type:'arena',sectId},
+    { type: 'arena', sectId, realmId },
     (p) => {
-      p.trials.swordArenaClearedSects.push(sectId);
+      p.trials.arenaWins ??= {};
+      p.trials.arenaWins[realmId] = [...wins, sectId];
     },
-    e.reputation,
-    e.title,
+    stage.reputation,
+    wins.length + 1 === projections.length ? stage.title : undefined,
   );
 }
 /** 信物只核验持有，不消耗。仅扣除配置灵石；本期不更改 worldLayer。 */

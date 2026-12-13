@@ -1,3 +1,4 @@
+import { ARENA_REALMS, type ArenaRealm } from '../types/events';
 import file from '../config/trials.json';
 import { deepFreeze } from './configValidate';
 import { REALMS } from './config';
@@ -27,11 +28,16 @@ export interface TrialFloor {
 }
 export interface ArenaProjection {
   sectId: SectId;
+  legacyTitle: string;
+  enemy: Omit<TrialEnemy, 'stats'> & { intro: string };
+}
+export interface ArenaStage {
+  realmId: ArenaRealm;
   title: string;
+  perRound: number;
   reputation: number;
-  enemy: TrialEnemy;
   reward: MapReward;
-  dailyReward?: MapReward;
+  stats: Record<SectId, CombatStats>;
 }
 export type TrialConfig = Omit<typeof file, 'forbidden' | 'tower' | 'arena' | 'portal'> & {
   forbidden: { requiredRealm: RealmId; minRank: number; floors: TrialFloor[] };
@@ -41,7 +47,7 @@ export type TrialConfig = Omit<typeof file, 'forbidden' | 'tower' | 'arena' | 'p
     milestoneEvery: number;
     floors: TrialFloor[];
   };
-  arena: { requiredRealm: RealmId; projections: ArenaProjection[] };
+  arena: { requiredRealm: RealmId; projections: ArenaProjection[]; stages: ArenaStage[] };
   portal: Omit<typeof file.portal, 'requiredRealm'> & { requiredRealm: RealmId };
 };
 export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
@@ -102,18 +108,16 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
     c.tower.milestoneEvery !== 5 ||
     !Array.isArray(c.arena.projections) ||
     c.arena.projections.length !== SECT_IDS.length ||
-    !SECT_IDS.every(
-      (id) =>
-        c.arena.projections.filter(
-          (p) =>
-            p.sectId === id &&
-            p.title &&
-            int(p.reputation, 1) &&
-            enemy(p.enemy) &&
-            reward(p.reward),
-        ).length === 1,
-    ) ||
-    !realm(c.arena.requiredRealm) ||
+    c.arena.requiredRealm !== ARENA_REALMS[0] ||
+    !Array.isArray(c.arena.stages) || c.arena.stages.length !== ARENA_REALMS.length ||
+    new Set(c.arena.stages.map(s => s.title)).size !== ARENA_REALMS.length ||
+    !c.arena.stages.every((s, i) =>
+      s.realmId === ARENA_REALMS[i] && !!s.title && int(s.perRound, 1) &&
+      int(s.reputation, 1) && reward(s.reward) && s.stats && SECT_IDS.every(id => {
+        const projection = c.arena.projections.find(p => p.sectId === id);
+        return projection?.legacyTitle && projection.enemy.intro &&
+          enemy({ ...projection.enemy, stats: s.stats[id] });
+      })) ||
     c.portal.requiredRealm !== 'yuanying' ||
     c.portal.requiredPeriod !== 0 ||
     c.portal.requiredTowerFloor !== 10 ||

@@ -1,3 +1,4 @@
+import { GameButton } from './GameButton';
 import { createContext, useContext, type ButtonHTMLAttributes, type Ref } from 'react';
 import './game-back.css';
 
@@ -16,7 +17,7 @@ export function GameBackButton({
   const previous = useContext(TabBackContext);
   const parent = label === '返回大厅' ? previous : null;
   return (
-    <button {...props} onClick={parent?.back ?? props.onClick} type="button" className={`game-back active:scale-95 ${className}`}>
+    <GameButton skin="custom" {...props} onClick={parent?.back ?? props.onClick} type="button" className={`game-back active:scale-95 ${className}`}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M9 5.5 3 11l6 5.5M3 11h11.5c3.5 0 5.5 1.7 5.5 4.1 0 1.5-.8 2.8-2.6 3.7"
@@ -34,6 +35,6 @@ export function GameBackButton({
         />
       </svg>
       {parent?.label ?? label}
-    </button>
+    </GameButton>
   );
 }

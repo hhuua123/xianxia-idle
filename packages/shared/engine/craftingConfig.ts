@@ -40,7 +40,6 @@ export type CraftingConfig = Omit<
   | 'recipes'
   | 'materials'
   | 'companions'
-  | 'artifact'
   | 'codexBonusPerSkill'
   | 'pillFeed'
   | 'sectWorkshop'
@@ -49,10 +48,6 @@ export type CraftingConfig = Omit<
   recipes: PillRecipe[];
   materials: MaterialDef[];
   companions: CompanionDef[];
-  artifact: Omit<typeof file.artifact, 'statsPerLevel' | 'unlockRealm'> & {
-    statsPerLevel: StatBonuses;
-    unlockRealm: RealmId;
-  };
   codexBonusPerSkill: StatBonuses;
   pillFeed: {
     itemId: string;
@@ -161,16 +156,9 @@ export function validateCraftingFile(raw: unknown): Readonly<CraftingConfig> {
   )
     fail('enhancement');
   if (
-    !thresholds(c.artifact.experienceThresholds) ||
-    c.artifact.unlockRealm !== 'foundation' ||
-    !c.artifact.name ||
-    !int(c.artifact.ironExpPerUnit, 1) ||
-    !int(c.artifact.enhanceExpPerLevel) ||
-    !Object.values(c.artifact.qualityExp).every((n) => int(n, 1)) ||
-    !bonus(c.artifact.statsPerLevel) ||
     !bonus(c.codexBonusPerSkill)
   )
-    fail('artifact/codex');
+    fail('codex');
   if (
     !thresholds(c.companionExperienceThresholds) ||
     !int(c.friendshipMax, 1) ||

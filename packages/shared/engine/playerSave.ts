@@ -1,5 +1,6 @@
 import { validDailyRealmState } from './secretRealms';
 import { validEnhancementPity } from './crafting';
+import {validTravel} from './cloudTravel';
 import { validSumeruState } from './sumeru';
 import { validStoryState } from './story';
 import { validSystemState } from './systemEffects';
@@ -67,6 +68,7 @@ function validSavedCultivation(state: PlayerState) {
 export function validPlayerSaveState(state: PlayerState): boolean {
   try {
     if (!validDailyRealmState(state.dailyRealms)||!validEnhancementPity(state)) return false;
+    if (!validTravel(state.travel)) return false;
     if (!validSumeruState(state.sumeru)||!validStoryState(state.story)||!validSystemState(state)||!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
     if (state.tribulation !== undefined && (!record(state.tribulation) || state.numericVersion !== 3 ||
         state.tribulation.version !== 1 || !integer(state.tribulation.weaknessRemainingMs) ||
@@ -123,13 +125,13 @@ export function validPlayerSaveState(state: PlayerState): boolean {
 
 const identityKeys = ['immortalFate', 'reputation', 'equippedTitleId', 'unlockedTitleIds'];
 const roundKeys = ['cultivationRoundProgressSec', 'cultivationRoundWork'];
-const eraKeys = new Set([...identityKeys, ...roundKeys, 'numericVersion', 'commerce',
+const eraKeys = new Set(['artifacts', ...identityKeys, ...roundKeys, 'numericVersion', 'commerce',
   'skillSystemVersion', 'migrationStudyQiCredit', 'legacyCodexGrants', 'legacyBookAllowance', 'pets', 'petSystemVersion', 'bestiary']);
 const sample = createInitialPlayerState();
 const requiredRoot = Object.keys(sample).filter((key) => !eraKeys.has(key));
 const requiredGroups = [
   ...(['realm', 'lifespan', 'injury', 'spiritRoots', 'skills', 'equipmentSlots', 'encounter',
-    'fairPurchases', 'trials', 'natalArtifact', 'companions', 'stamina',
+    'fairPurchases', 'trials', 'companions', 'stamina',
     'caveServants', 'caveFacilityLevels'] as const).map((key) => ({
       key, fields: Object.keys(sample[key]).filter(field=>key!=='trials'||!['wendingDailyFloor','wendingDayKey','wendingSweepDay'].includes(field)),
     })),
@@ -204,6 +206,11 @@ export function prepareCloudPlayerSave(input: PlayerState) {
   const raw = migrateExpeditionProgress(purgeRetiredItems(input));
   const era = cloudSaveEra(raw);
   let prepared = raw;
+  if (!Object.hasOwn(raw,'artifacts')) {
+    prepared = {...raw, artifacts:createInitialPlayerState().artifacts};
+    // Discard the removed prototype. Never award an item for it.
+    Reflect.deleteProperty(prepared,'natalArtifact');
+  }
   if (!era.atlasLedger) prepared = migrateMapProgress(prepared);
   if (!era.duty) prepared = migrateSectDuty(prepared);
   if (!era.commerce) prepared = migrateCommerceState(prepared);

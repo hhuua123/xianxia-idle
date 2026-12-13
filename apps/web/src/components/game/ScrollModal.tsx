@@ -1,3 +1,4 @@
+import { GameButton } from './GameButton';
 import { PhonePages, usePhone } from '../phone/PhonePages';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SealButton } from './SealButton';
@@ -79,7 +80,7 @@ export function ScrollModal({
         >
           {titleContent ?? title}{titleAdornment}
         </h2>
-        {closeTop && <button type="button" className="scroll-modal-close" aria-label={closeLabel} onClick={onClose}>×</button>}
+        {closeTop && <GameButton skin="custom" type="button" className="scroll-modal-close" aria-label={closeLabel} onClick={onClose}>×</GameButton>}
         {open && (compact ? <PhonePages label={title}>{children}</PhonePages> : children)}
         {open && footer}
         {!closeTop && <SealButton variant="ink" onClick={onClose} className="mt-5 w-full">

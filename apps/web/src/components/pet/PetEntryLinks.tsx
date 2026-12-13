@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { moduleUnlocked } from '@xianxia/shared';
 import { useActionNotice } from '../game/ActionNotice';
 /**
@@ -42,13 +43,13 @@ export function PetSectDaily() {
       <p className="sect-intro"><GrantList grant={offer.plan.grant} /> · 每日一次</p>
       <div className="pet-entry-actions">
         {claimed ? <span className="pet-status" data-state="done">今日已领</span> : (
-          <button type="button" className="pet-btn pet-btn--primary" disabled={held || offer.count === 0}
+          <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" disabled={held || offer.count === 0}
             onClick={() => {
               const r = useGameStore.getState().petAction({ type: 'claimSect' });
               setNote(r.ok ? (r.pending ? '' : '已领取，材料入纳戒') : petReason(r.message));
-            }}>{held ? '灵兽事务待核对' : offer.count === 0 ? petReason(offer.stopReason) : '领取灵兽日供'}</button>
+            }}>{held ? '灵兽事务待核对' : offer.count === 0 ? petReason(offer.stopReason) : '领取灵兽日供'}</GameButton>
         )}
-        <button type="button" className="pet-link" onClick={() => openPetYard(held ? 'partners' : 'sources', held ? undefined : 'daily')}>{held ? '前往灵兽苑核对' : '前往灵兽苑'}</button>
+        <GameButton skin="link" fit type="button" className="pet-link" onClick={() => openPetYard(held ? 'partners' : 'sources', held ? undefined : 'daily')}>{held ? '前往灵兽苑核对' : '前往灵兽苑'}</GameButton>
       </div>
 
     </section>
@@ -59,8 +60,8 @@ export function PetSectDaily() {
 export function PetShopLink() {
   if (!useGameStore(s=>moduleUnlocked(s.player, 'beasts'))) return null;
   return (
-    <button type="button" className="pet-entry-chip" onClick={() => openPetYard('sources', 'shop')}>
+    <GameButton skin="custom" type="button" className="pet-entry-chip" onClick={() => openPetYard('sources', 'shop')}>
       灵兽材料 · 限购与兑换
-    </button>
+    </GameButton>
   );
 }

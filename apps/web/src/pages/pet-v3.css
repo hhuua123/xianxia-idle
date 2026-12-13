@@ -70,13 +70,14 @@
 .pv-realm-next{display:grid;grid-template-columns:auto auto;justify-content:center;gap:.4rem .8rem;padding:1rem 0;color:var(--text-secondary);font-size:.85rem}
 .pv-realm-next b{color:var(--text-primary)}
 .pv-realm-next small{grid-column:1/-1;font-size:.76rem}
-.pv-training-cost{display:flex;align-items:center;justify-content:center;gap:.3rem 1rem;flex-wrap:wrap;border-block:1px solid var(--border-subtle);padding:.8rem 0;font-size:.85rem;margin:.2rem 0 1.2rem}
+/* 从九阶升至十阶会多一行突破丹消耗，预留这一行，连续修炼按钮保持原位。 */
+.pv-training-cost{display:flex;line-height:1.5;min-height:calc(3em + 1.9rem + 2px);align-content:center;align-items:center;justify-content:center;gap:.3rem 1rem;flex-wrap:wrap;border-block:1px solid var(--border-subtle);padding:.8rem 0;font-size:.85rem;margin:.2rem 0 1.2rem}
 .pv-training-cost b{color:var(--accent-jade);margin-left:.4rem}
 .pv-training-cost small{color:var(--text-secondary);font-size:.75rem}
 .pv-training-cost>span:has(small){flex-basis:100%}
 .pv-training-cost>span small{margin-left:1rem}
 .pv-train-button{min-width:160px;min-height:48px;letter-spacing:.15em}
-.pv-training-note{color:var(--text-secondary);font-size:.78rem!important}
+.pv-training-note{min-height:2lh;color:var(--text-secondary);font-size:.78rem!important}
 .pv-refine-controls{padding:.7rem 0}
 .pv-wallet{display:flex;justify-content:space-between;gap:.7rem;flex-wrap:wrap;color:var(--text-secondary);font-size:.8rem;padding:.6rem 0 1rem}
 .pv-wallet b{color:var(--text-primary);margin-left:.3rem}
@@ -285,7 +286,7 @@
   .pet-modal .pv-cultivation .pv-realm-seal { width: 98px; height: 98px; margin: 14px auto; }
   .pet-modal .pv-realm-seal strong { font-size: 30px; }
   .pet-modal .pv-realm-next { padding: 6px 0; gap: 2px 8px; }
-  .pet-modal .pv-training-cost { padding: 6px 0; margin-bottom: 6px; }
+  .pet-modal .pv-training-cost { min-height:calc(3em + .3rem + 14px); padding: 6px 0; margin-bottom: 6px; }
   .pet-modal .pv-cultivation .pet-segments { margin: 4px 0; }
   .pet-modal .pv-training-note { margin-top: 4px; }
   .pet-modal .pv-cultivation > h2 { display: none; }

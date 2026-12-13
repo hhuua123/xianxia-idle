@@ -1,3 +1,4 @@
+import { GameButton } from './game/GameButton';
 import { useActionNotice } from './game/ActionNotice';
 import { useEffect, useRef, useState } from 'react';
 import { formatEncounterReceipt, isEncounterReceipt } from '../lib/encounterPresentation';
@@ -63,7 +64,7 @@ export function EncounterEntry() {
   };
   return (
     <>
-      <button
+      <GameButton skin="custom"
         type="button"
         className="encounter-beacon"
         aria-label={
@@ -89,7 +90,7 @@ export function EncounterEntry() {
         </svg>
         <span>{pending.length ? '机缘玉简' : '静候机缘'}</span>
         {pending.length > 0 && <SealBadge>{pending.length}</SealBadge>}
-      </button>
+      </GameButton>
       <ScrollModal
         open={open}
         title={result ? '机缘已了' : (config?.title ?? '机缘已了')}

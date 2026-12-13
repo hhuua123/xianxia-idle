@@ -1,3 +1,6 @@
+export * from './engine/artifactRules';
+export * from './engine/artifactLife';
+export * from './engine/artifacts';
 export * from './engine/shopVisibility';
 /**
  * @xianxia/shared —— 前后端共享的纯函数引擎与数据驱动配置。
@@ -34,6 +37,7 @@ export * from './engine/npcRoster';
 export * from './engine/npcCombat';
 export * from './engine/sectTournament';
 export * from './engine/sectTournamentAction';
+export * from './engine/tournamentPrizes';
 export * from './engine/commerceConfig';
 export * from './engine/commerce';
 
@@ -90,7 +94,7 @@ export * from './engine/numeric';
 
 export * from './engine/cultivationMoney';
 export * from './engine/cultivationCurve';
-export { migrateCultivationV3, migrateCultivationRulesV2, getCultivationRateSources } from './engine/cultivationV3';
+export { migrateCultivationV3, migrateCultivationRulesV2, getCultivationRateSources, getNaturalQiPerRound } from './engine/cultivationV3';
 
 export * from './engine/realmGrade';
 
@@ -130,3 +134,7 @@ export * from './engine/playerProfile';
 export * from './engine/story';
 export * from './engine/gameMail';
 export * from './types/operations';
+export * from './engine/cloudTravel';
+export * from './engine/cloudTravel/puzzle';
+
+export * from './engine/purchase';

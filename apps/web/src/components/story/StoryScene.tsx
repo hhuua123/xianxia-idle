@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -147,9 +148,9 @@ export function StoryScene({ script, profile, onFinish }: {
             {scene && <small>{scene.name}</small>}
           </p>
           <div className="story-controls" role="toolbar" aria-label="剧情操作">
-            <button type="button" aria-pressed={mode === 'auto'} onClick={() => setMode((m) => (m === 'auto' ? 'manual' : 'auto'))}>自动</button>
-            <button type="button" aria-pressed={muted} onClick={toggleMute}>静音</button>
-            <button type="button" onClick={() => setConfirmSkip(true)} disabled={!!frame.choices || frame.ending !== null}>跳过</button>
+            <GameButton skin="custom" type="button" aria-pressed={mode === 'auto'} onClick={() => setMode((m) => (m === 'auto' ? 'manual' : 'auto'))}>自动</GameButton>
+            <GameButton skin="custom" type="button" aria-pressed={muted} onClick={toggleMute}>静音</GameButton>
+            <GameButton skin="custom" type="button" onClick={() => setConfirmSkip(true)} disabled={!!frame.choices || frame.ending !== null}>跳过</GameButton>
           </div>
         </header>
 
@@ -172,10 +173,10 @@ export function StoryScene({ script, profile, onFinish }: {
         {frame.choices && (
           <nav className="story-choices" aria-label="请选择">
             {frame.choices.map((option, index) => (
-              <button key={option.goto + index} type="button" className="story-choice" onClick={() => choose(index)}>
+              <GameButton skin="custom" key={option.goto + index} type="button" className="story-choice" onClick={() => choose(index)}>
                 <span aria-hidden="true">{['一', '二', '三', '四'][index]}</span>
                 {renderStoryText(option.text, playerName)}
-              </button>
+              </GameButton>
             ))}
           </nav>
         )}
@@ -188,7 +189,7 @@ export function StoryScene({ script, profile, onFinish }: {
               {speaker.title && <p>{speaker.title}</p>}
             </header>
           )}
-          <button
+          <GameButton skin="custom"
             ref={advanceRef}
             type="button"
             className="story-line"
@@ -197,7 +198,7 @@ export function StoryScene({ script, profile, onFinish }: {
           >
             <span aria-live="polite">{lineText.slice(0, shown)}</span>
             {!typing && !frame.choices && frame.ending === null && <i className="story-next" aria-hidden="true" />}
-          </button>
+          </GameButton>
           <p className="story-hint" aria-hidden="true">
             {frame.choices ? '按 1–4 选择' : mode === 'auto' ? '自动播放中 · Esc 停止' : '点击 / 空格继续'}
           </p>
@@ -209,8 +210,8 @@ export function StoryScene({ script, profile, onFinish }: {
               <h3 id="story-skip-title">跳过这段剧情？</h3>
               <p>将跳到下一个抉择或结尾，抉择仍需你亲自做出。</p>
               <div className="story-confirm-actions">
-                <button type="button" className="is-primary" onClick={skip} autoFocus>跳过</button>
-                <button type="button" onClick={() => setConfirmSkip(false)}>继续观看</button>
+                <GameButton skin="custom" type="button" className="is-primary" onClick={skip} autoFocus>跳过</GameButton>
+                <GameButton skin="custom" type="button" onClick={() => setConfirmSkip(false)}>继续观看</GameButton>
               </div>
             </div>
           </div>

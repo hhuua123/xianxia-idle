@@ -11,3 +11,8 @@ export * from './GameNumber';
 export * from './RealmGrade';
 
 export * from './ActionNotice';
+export * from './ActionStatus';
+
+export * from './GameButton';
+export * from './GameFields';
+export * from './ConfirmButton';

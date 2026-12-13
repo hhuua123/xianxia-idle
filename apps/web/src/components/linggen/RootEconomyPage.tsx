@@ -1,9 +1,11 @@
+import { GameButton } from '../game/GameButton';
+import { ActionStatus } from '../game/ActionStatus';
 import { PhonePages } from '../phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
   isItemForSale, getItemConfig, getQiPoolExchangePlan, getSpiritResonance, getSpiritRootUpgradePlan,
-  getQiWithdrawalPlan, qiV2PoolCapacity, qiV2PoolUnlock, qiV2Array, QI_V2, SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
+  getNaturalQiPerRound, getQiWithdrawalPlan, qiV2PoolCapacity, qiV2PoolUnlock, qiV2Array, QI_V2, SPIRIT_ELEMENTS, type CaveFacilityId, type ElementId, type PlayerState, type PoolExchangeItem,
 } from '@xianxia/shared';
 import { GameBackButton, ScrollModal } from '../game';
 import { formatAttribute } from '../game/AttributeNumber';
@@ -74,7 +76,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
 }) {
   const [details,setDetails]=useState<'resonance'|'pool'|null>(null);
   const [resonanceTarget,setResonanceTarget]=useState<string>();
-  const [notice,setNotice]=useActionNotice('');
+  const [,setNotice]=useActionNotice('');
   const [localBusy,setLocalBusy]=useState(false);
   const [exchange,setExchange]=useState<PoolExchangeItem>();
   const sync = useSyncExternalStore(syncClient.subscribe,syncClient.getSnapshot);
@@ -140,16 +142,15 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
       if (result.ok) setExchange(undefined);
     } finally { setLocalBusy(false); }
   };
-  const status = sync.qiActionPending ? sync.message : feedback || sync.qiActionNotice || notice;
 
   return <>
     <header className="lg-header re-header">
       <GameBackButton ref={backRef} onClick={onBack} label={focusArray && !sourceFocus ? '返回功法' : '返回大厅'}/>
       <h1>灵根 · 聚灵阵</h1>
       <p>五行同修 · 立阵引灵</p>
-      <button type="button" className="re-resonance" onClick={event=>openDetails('resonance',event)}>
+      <GameButton skin="custom" type="button" className="re-resonance" onClick={event=>openDetails('resonance',event)}>
         <span>五行共鸣</span><b>{resonance ? `${resonance.name} · 减免 ${pct(resonance.bonusRate)}` : '尚未激活'}</b>
-      </button>
+      </GameButton>
     </header>
 
     <main className="lg-main re-main"><PhonePages label="灵根与聚灵阵">
@@ -167,7 +168,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
               {SPIRIT_ELEMENTS.map(({id,name})=>{
                 const stage = player.spiritRoots.stages[id];
                 const nodePlan = getSpiritRootUpgradePlan(player,id);
-                return <button type="button" key={id} className="re-node" data-element={id} aria-pressed={selected===id}
+                return <GameButton skin="custom" type="button" key={id} className="re-node" data-element={id} aria-pressed={selected===id}
                   onClick={()=>onSelect(id)}>
                   <span className="lg-element-mark" data-element={id}><ElementIcon id={id}/>
                     {nodePlan.upgradeable && <span className="re-node-ready" aria-hidden="true"/>}</span>
@@ -176,7 +177,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
                     <small><StageText stage={stage} rules={player.qiEconomyRulesVersion}/></small>
                     {player.spiritRoots.affinity.includes(id) && <small className="re-node-affinity">先天亲和 · 永久减耗12%</small>}
                   </span>
-                </button>;
+                </GameButton>;
               })}
             </div>
           </div>
@@ -213,10 +214,10 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
                 {root.discountApplied && <em>已减 {pct(root.discountRate)} · 原 {formatGameNumber(root.baseCost)}</em>}
               </p>}
               {!tested
-                ? <button type="button" className="lg-primary" disabled={blocked} onClick={()=>onAction({kind:'testRoots'})}>免费测灵根</button>
-                : <button type="button" className="lg-primary" disabled={blocked||!root.upgradeable}
+                ? <GameButton skin="primary" fit type="button" className="lg-primary" disabled={blocked} onClick={()=>onAction({kind:'testRoots'})}>免费测灵根</GameButton>
+                : <GameButton skin="primary" fit type="button" className="lg-primary" disabled={blocked||!root.upgradeable}
                     onClick={()=>onAction({kind:'upgradeRoot',element:selected})}>
-                    {root.atMaxStage ? '已满阶' : `培养 · ${formatGameNumber(root.qiCost)} 灵气`}</button>}
+                    {root.atMaxStage ? '已满阶' : `培养 · ${formatGameNumber(root.qiCost)} 灵气`}</GameButton>}
               <p className="re-hint" data-blocked={!!root.insufficientReason && tested}>
                 {!tested ? '测灵后即可用主阵灵气培养任意一根'
                   : root.insufficientReason ? rootReason(root.insufficientReason,root.maxStage)
@@ -240,13 +241,13 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
                 {!!incomeFloat.income.lost && ` · 散失 ${formatGameNumber(incomeFloat.income.lost)}`}</small>}
               <p><strong>{formatGameNumber(player.spiritQi)}</strong><span> / {formatGameNumber(row.capacity)}</span>
                 {arrival && <em key={arrival.id} className="re-arrival" aria-hidden="true">+{formatGameNumber(arrival.amount)}</em>}</p>
-              <span className="re-rate">每 5 秒 +{formatGameNumber(row.perRound)}{full && <b className="re-tag re-tag-warm">已满</b>}</span>
+              <span className="re-rate">每 5 秒 +{formatGameNumber(getNaturalQiPerRound(player))}{full && <b className="re-tag re-tag-warm">已满</b>}</span>
             </div>
             <div className="lg-pool re-meter" role="meter" aria-label="主阵灵气" aria-valuemin={0}
               aria-valuenow={player.spiritQi} aria-valuemax={row.capacity}><i style={{width:`${fill}%`}}/></div>
           </div>
           <p className="re-pool">{poolOpen
-            ? <>溢出入灵池 <b>{big(qi.pool)}{poolCapacity!==null && ` / ${formatGameNumber(poolCapacity)}`}</b><button type="button" className="lg-link" onClick={event=>openDetails('pool',event)}>提取 / 兑换 ›</button></>
+            ? <>溢出入灵池 <b>{big(qi.pool)}{poolCapacity!==null && ` / ${formatGameNumber(poolCapacity)}`}</b><GameButton skin="link" fit type="button" className="lg-link" onClick={event=>openDetails('pool',event)}>提取 / 兑换 ›</GameButton></>
             : `阵满后灵气散去 · ${poolUnlock}级开启灵池`}</p>
 
 
@@ -254,31 +255,31 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
             <h4 className="re-sub">升至 {nextRow.level} 级后</h4>
             <dl className="re-compare" aria-label={`升至 ${nextRow.level} 级后`}>
               <div><dt>主阵上限</dt><dd>{formatGameNumber(row.capacity)}<i aria-hidden="true">→</i><b>{formatGameNumber(nextRow.capacity)}</b></dd></div>
-              <div><dt>每 5 秒</dt><dd>{formatGameNumber(row.perRound)}<i aria-hidden="true">→</i><b>{formatGameNumber(nextRow.perRound)}</b></dd></div>
+              <div><dt>每 5 秒</dt><dd>{formatGameNumber(getNaturalQiPerRound(player))}<i aria-hidden="true">→</i><b>{formatGameNumber(getNaturalQiPerRound(player,nextRow.level))}</b></dd></div>
             </dl>
             <h4 className="re-sub">布阵材料 <small>持有 / 所需 · 点按前往洞府</small></h4>
             <div className="re-materials" role="group" aria-label="布阵材料 持有 / 所需">
               {array.materials.map(m=>{
                 const state = m.capacityShortage>0 ? `仓容不足 · 需${m.minimumLevel}级` : m.missing>0 ? `还差 ${materialShortage(m.missing)}` : '已备齐';
-                return <button type="button" key={m.id} className="re-material" data-state={m.capacityShortage>0 ? 'capacity' : m.missing>0 ? 'short' : 'ready'}
+                return <GameButton skin="custom" type="button" key={m.id} className="re-material" data-state={m.capacityShortage>0 ? 'capacity' : m.missing>0 ? 'short' : 'ready'}
                   ref={node=>{sourceButtons.current[m.facility]=node;}} onClick={()=>onSource(m.facility)}
                   aria-label={`前往${FACILITY_NAME[m.facility]} · ${m.label} ${materialCount(m.holding)} / ${materialCount(m.needed)} · ${state}`}>
                   <span className="re-material-icon" data-element={m.element}><ElementIcon id={m.element}/></span>
                   <span className="re-material-name"><span>{m.label}</span><small>{state}</small></span>
                   <span className="re-material-count"><b>{materialCount(m.holding)}</b> / {materialCount(m.needed)}</span>
                   <span className="re-material-go">{FACILITY_NAME[m.facility]} ›</span>
-                </button>;
+                </GameButton>;
               })}
-              {array.spiritStoneCost>0 && <button type="button" className="re-material" data-state={array.spiritStoneShortage>0?'short':'ready'}
+              {array.spiritStoneCost>0 && <GameButton skin="custom" type="button" className="re-material" data-state={array.spiritStoneShortage>0?'short':'ready'}
                 ref={node=>{sourceButtons.current.vein=node;}} onClick={()=>onSource('vein')} aria-label="前往灵脉筹备布阵灵石">
                 <span className="re-material-icon" data-element="metal"><img src="/assets/icons/item_spirit_stone.png" alt=""/></span>
                 <span className="re-material-name"><span>灵石</span><small>{array.spiritStoneShortage>0?`还差 ${materialShortage(array.spiritStoneShortage)}`:'已备齐'}</small></span>
                 <span className="re-material-count"><b>{materialCount(player.resources.spiritStone)}</b> / {formatGameNumber(array.spiritStoneCost)}</span>
                 <span className="re-material-go">灵脉 ›</span>
-              </button>}
+              </GameButton>}
             </div>
-            <button type="button" ref={upgradeButton} className="lg-primary re-upgrade" disabled={blocked||!array.affordable}
-              onClick={()=>onAction({kind:'upgradeArray'})}>升阵至 {nextRow.level} 级</button>
+            <GameButton skin="primary" fit type="button" ref={upgradeButton} className="lg-primary re-upgrade" disabled={blocked||!array.affordable}
+              onClick={()=>onAction({kind:'upgradeArray'})}>升阵至 {nextRow.level} 级</GameButton>
             <p className="re-hint" data-blocked={!!array.reason}>{arrayReason}</p>
           </> : <p className="re-hint">法阵已至顶级</p>}
           {qi.frozen !== '0' && <p className="re-frozen">历史兑换凭据 {big(qi.frozen)} · 阵至 {poolUnlock} 级转入灵池</p>}
@@ -287,11 +288,12 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
     </PhonePages></main>
 
     <footer className="lg-footer re-footer">
-      <div className="re-status" role="status">
-        <span>{sync.qiActionPending ? sync.message : ''}</span><ActionNotice message={sync.qiActionPending ? '' : feedback || sync.qiActionNotice} announceInitial={false}/>
-        {(sync.qiActionPending || sync.spiritPending) && !sync.busy && !sync.needsReauth &&
-          <button type="button" className="lg-link" onClick={()=>void syncClient.syncNow()}>核对同步</button>}
-      </div>
+      <ActionNotice message={sync.qiActionPending ? '' : feedback || sync.qiActionNotice} announceInitial={false}/>
+      {(sync.qiActionPending || sync.spiritPending) && <ActionStatus waiting={sync.busy}>
+        <span>{sync.message}</span>
+        {!sync.busy && !sync.needsReauth &&
+          <GameButton skin="secondary" fit type="button" onClick={()=>void syncClient.syncNow()}>核对同步</GameButton>}
+      </ActionStatus>}
       <span>Esc {focusArray && !sourceFocus ? '返回功法' : '返回大厅'}</span>
     </footer>
 
@@ -306,12 +308,12 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
         <p>灵池余额 <strong>{big(qi.pool)}</strong>{poolCapacity!==null && <> / {formatGameNumber(poolCapacity)} · 可存八小时产量</>}</p>
         {qi.balanceVersion ? <>
           <p>主阵满后流入灵池；需手动提取后使用，不会自动挪用。</p>
-          <button type="button" className="lg-primary" disabled={blocked||localBusy||withdrawal.maximum===0}
-            onClick={()=>void withdraw('pool')}>{withdrawal.maximum ? `提取 ${formatGameNumber(withdrawal.maximum)} 至主阵`:'主阵已满或灵池暂无可提取灵气'}</button>
+          <GameButton skin="primary" fit type="button" className="lg-primary" disabled={blocked||localBusy||withdrawal.maximum===0}
+            onClick={()=>void withdraw('pool')}>{withdrawal.maximum ? `提取 ${formatGameNumber(withdrawal.maximum)} 至主阵`:'主阵已满或灵池暂无可提取灵气'}</GameButton>
           {qi.poolEscrow!=='0' && <>
             <p>历史暂存 {big(qi.poolEscrow!)} · 超出新容量的既有灵气完整保留</p>
-            <button type="button" className="lg-secondary" disabled={blocked||localBusy||escrowWithdrawal.maximum===0}
-              onClick={()=>void withdraw('escrow')}>取回历史灵气 {formatGameNumber(escrowWithdrawal.maximum)}</button>
+            <GameButton skin="secondary" fit type="button" className="lg-secondary" disabled={blocked||localBusy||escrowWithdrawal.maximum===0}
+              onClick={()=>void withdraw('escrow')}>取回历史灵气 {formatGameNumber(escrowWithdrawal.maximum)}</GameButton>
           </>}
         </> : <p>旧规则灵池仅用于兑换。</p>}
         {qi.migration.transferredHistorical !== '0' && <p>其中由历史兑换凭据转入 {big(qi.migration.transferredHistorical)}</p>}
@@ -319,13 +321,11 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
           const item = getQiPoolExchangePlan(player,itemId,1);
           return <div key={itemId} className="re-exchange" aria-current={exchange===itemId}>
             <div><strong>{getItemConfig(itemId)?.name}</strong><small>{formatGameNumber(item.price)} 灵气 · 今日剩 {item.remaining} 枚</small></div>
-            <button type="button" className="lg-secondary" disabled={!!item.reason||blocked||localBusy} onClick={()=>setExchange(itemId)}>选择</button>
+            <GameButton skin="secondary" fit type="button" className="lg-secondary" disabled={!!item.reason||blocked||localBusy} onClick={()=>setExchange(itemId)}>选择</GameButton>
           </div>;
         })}
-        {plan && <button type="button" className="lg-primary" disabled={!!plan.reason||blocked||localBusy} onClick={()=>void buy()}>
-          消耗 {formatGameNumber(plan.cost)} 兑换 1 枚</button>}
-        {sync.qiActionPending&&<p role="status">{sync.message}</p>}
-        {sync.qiActionPending && !sync.busy && <button type="button" className="lg-secondary" onClick={()=>void syncClient.syncNow()}>核对同步</button>}
+        {plan && <GameButton skin="primary" fit type="button" className="lg-primary" disabled={!!plan.reason||blocked||localBusy} onClick={()=>void buy()}>
+          消耗 {formatGameNumber(plan.cost)} 兑换 1 枚</GameButton>}
       </div>
     </ScrollModal>}
   </>;

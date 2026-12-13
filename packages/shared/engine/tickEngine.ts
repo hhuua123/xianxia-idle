@@ -1,6 +1,8 @@
+import { advanceArtifactTime } from './artifacts';
+import { artifactCultivationBp } from './artifactLife';
 import { advanceForgingTime } from './forging';
 import { advanceAlchemyTime } from './alchemy';
-import { cultivationVarianceBounds, type CultivationRandomSeed } from './cultivationV3';
+import { equippedTitlePoints, cultivationVarianceBounds, type CultivationRandomSeed } from './cultivationV3';
 import { settleCaveV2 } from './caveV2';
 import { migrateQiEconomyV2 } from './qiV2';
 import { normalizePets } from './petState';
@@ -236,7 +238,7 @@ function applyLegacyTimeTick(state: PlayerState, deltaSeconds: number, settleDut
   const newEncounterCount = encounterTick.added;
   next.encounter = encounterTick.encounter;
   return {
-    nextState: normalizePets(advanceForgingTime(advanceAlchemyTime(next, appliedSeconds * 1000), appliedSeconds * 1000), false),
+    nextState: normalizePets(advanceArtifactTime(advanceForgingTime(advanceAlchemyTime(next, appliedSeconds * 1000), appliedSeconds * 1000), appliedSeconds * 1000), false),
     summary: {
       appliedSeconds,
       newEncounterCount,
@@ -340,7 +342,7 @@ export function getCultivationPerRound(state: PlayerState): number {
     (getWorldCycleStatus(state.age).type === 'spirit_tide'
       ? CYCLE_CONFIG.spiritTideMultiplier
       : 1);
-  return Math.floor(
+  return equippedTitlePoints(state) + Math.floor(
     (getLegacyRealmConfig(state.realm.realmId).cultivationPerRound *
       Math.round(multiplier * CULTIVATION_WORK_SCALE)) /
       CULTIVATION_WORK_SCALE,
@@ -362,7 +364,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const pending = state.cultivationV3?.nonCultivationPendingMs ?? 0;
   const windowMs = Math.min(rawWindow, ECONOMY_WINDOW_MS - pending);
   const economySeconds = Math.floor((windowMs + pending) / 1000);
-  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent, qiIncome } = advanceCultivationV3(state, elapsedMs, seed, previousPaceMs);
+  const { next, layersAdvanced, healedInjury, isDecaying, gained, spent, qiIncome } = advanceCultivationV3(state, elapsedMs, seed, previousPaceMs, Math.min(rawWindow, ECONOMY_WINDOW_MS));
 
   // During the eligible interval the age axis is still the interval's start, not the long-offline endpoint.
   const economyStart = cultivationAgeMs(state.age) - pending;
@@ -389,7 +391,7 @@ function applyV3Time(state: PlayerState, elapsedMs: number, eligibleMs: number |
   const progress = getCultivationProgress(next);
   const closedYears = elapsedMs / (1000 * TIME.realSecondsPerGameYear);
   return {
-    nextState: normalizePets(advanceForgingTime(advanceAlchemyTime(settleDuty ? settleSectDutyTime(next, elapsedMs) : next, windowMs), windowMs), false),
+    nextState: normalizePets(advanceArtifactTime(advanceForgingTime(advanceAlchemyTime(settleDuty ? settleSectDutyTime(next, elapsedMs) : next, windowMs), windowMs), windowMs), false),
     summary: {
       appliedSeconds: elapsedMs / 1000, newEncounterCount: encounters.added,
       lifespanConsumedYears: closedYears, lifespanRemainingYears: Math.max(0, capAge - next.age),
@@ -578,7 +580,7 @@ export function getCultivationProgress(state: PlayerState) {
         : cfg.nextRealmId ? 'realm' as const : null
       : null,
     perRoundRange: cultivationVarianceBounds((v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
-      : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(), !!state.qiV2),
+      : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(), !!state.qiV2, BigInt(equippedTitlePoints(state)) * BigInt(CULTIVATION_MICROS_PER_POINT) * BigInt(10000 + artifactCultivationBp(state)) / 10000n),
     basePerRoundPoints: v3 ? String(Number(baseCultivationMicro(state, layer.basePerRoundPoints)) / CULTIVATION_MICROS_PER_POINT) : String(cfg.cultivationPerRound),
     effectivePerRoundMicro: (v3 ? getV3RateMicro(state, layer.basePerRoundPoints)
       : BigInt(getCultivationPerRound(state)) * BigInt(CULTIVATION_MICROS_PER_POINT)).toString(),

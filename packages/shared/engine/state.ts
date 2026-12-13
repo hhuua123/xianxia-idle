@@ -10,7 +10,7 @@ import {
 import titleRules from '../config/titles.json';
 import trialRules from '../config/trials.json';
 import { createInitialFairPurchases, createInitialTrials } from './eventState';
-import { CRAFTING_CONFIG } from './craftingConfig';
+import { emptyArtifacts } from './artifactRules';
 import { MAP_CONFIG } from './mapConfig';
 import { MAP_START_NODE_ID, SECRET_REALM_IDS, type MapProgress } from '../types/map';
 /**
@@ -159,9 +159,7 @@ export function createInitialStaminaState() {
   };
 }
 
-export function createInitialNatalArtifact() {
-  return { unlocked: false, name: CRAFTING_CONFIG.artifact.name, level: 1, experience: 0 };
-}
+
 
 /** 创建全新玩家存档（凡人 · 第 1 层 · 16 岁 · 未测灵根 · 聚灵阵一级） */
 export function createInitialPlayerState(): PlayerState {
@@ -180,7 +178,7 @@ export function createInitialPlayerState(): PlayerState {
     unlockedTitleIds: [titleRules.defaultId],
     fairPurchases: createInitialFairPurchases(),
     trials: createInitialTrials(),
-    natalArtifact: createInitialNatalArtifact(),
+    artifacts: emptyArtifacts(),
     companions: { owned: [], activeIds: [] },
     petSystemVersion: 2,
     pets: {...freshPets(),rulesVersion:3},
@@ -268,6 +266,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     } }),
     ...(state.qiV2 && { qiV2: {
       ...state.qiV2,
+      ...(state.qiV2.artifactCaveWork ? {artifactCaveWork:[...state.qiV2.artifactCaveWork]} : {}),
       warehouseEscrow: { ...state.qiV2.warehouseEscrow },
       lastPayroll: state.qiV2.lastPayroll && { ...state.qiV2.lastPayroll },
       exchange: { ...state.qiV2.exchange, counts: { ...state.qiV2.exchange.counts } },
@@ -298,6 +297,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     commerce: { ...state.commerce, defeatedGolems: [...state.commerce.defeatedGolems] },
     ...(state.dailyRealms ? {dailyRealms: structuredClone(state.dailyRealms)} : {}),
     ...(state.enhancementPity ? {enhancementPity: {...state.enhancementPity}} : {}),
+    ...(state.travel ? {travel:structuredClone(state.travel)} : {}),
     ...(state.sumeru ? {sumeru: structuredClone(state.sumeru)} : {}),
     ...(state.story ? {story: {...state.story, completed: {...state.story.completed}}} : {}),
     ...(state.system ? {system: copySystemState(state.system)} : {}),
@@ -306,8 +306,9 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       ...state.trials,
       ...(state.trials.xuanlu ? {xuanlu:{...state.trials.xuanlu,lastReceipt:state.trials.xuanlu.lastReceipt ? {...state.trials.xuanlu.lastReceipt,reward:{...state.trials.xuanlu.lastReceipt.reward,items:state.trials.xuanlu.lastReceipt.reward.items.map(i=>({...i}))}} : null}} : {}),
       swordArenaClearedSects: [...state.trials.swordArenaClearedSects],
+      ...(state.trials.arenaWins ? { arenaWins: structuredClone(state.trials.arenaWins) } : {}),
     },
-    natalArtifact: { ...state.natalArtifact },
+    artifacts: state.artifacts ? structuredClone(state.artifacts) : emptyArtifacts(),
     companions: {
       owned: state.companions.owned.map((c) => ({ ...c })),
       activeIds: [...state.companions.activeIds],
@@ -424,7 +425,7 @@ export function lobbyIdentityDefaults(state: Partial<PlayerState>) {
         e.sectId as import('../types/player').SectId,
       ),
     )
-    .map((e) => e.title);
+    .map((e) => e.legacyTitle);
   return {
     immortalFate: state.immortalFate ?? 0,
     reputation: state.reputation ?? state.sect?.reputation ?? 0,

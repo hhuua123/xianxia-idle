@@ -10,7 +10,7 @@ import { parseCultivationAmount } from './cultivationMoney';
 import { clonePlayerState } from './state';
 import { normalizePets } from './petState';
 import { meetsGrowthRealm } from './growthState';
-import { CRAFTING_CONFIG } from './craftingConfig';
+import { artifactTribulationBonus } from './artifactLife';
 import { isValidAuthoritativeRoll } from './prng';
 import type { PlayerState } from '../types/player';
 import type { BreakthroughActionResult, TribulationOptions } from './breakthrough';
@@ -64,7 +64,7 @@ export function getTribulationPlan(state: PlayerState, pillCount = 0, demonPillC
   const loss = cost * BigInt(data.failureLoss.numerator) / BigInt(data.failureLoss.denominator);
   return {gate,target,demonPillId,demonPillsAvailable,demonStrength,validDemonCount,demonPillCount,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
     pillId:pill?.id ?? null,maxPills,pillsAvailable,pillCount:validPillCount ? pillCount : 0,validPillCount,
-    systemBonus,successRate:Math.min(1,basePercent/100+failBonus+pillBonus+systemBonus),costMicro:cost.toString(),failureLossMicro:loss.toString(),
+    systemBonus,artifactBonus:artifactTribulationBonus(state),successRate:Math.min(1,basePercent/100+failBonus+pillBonus+systemBonus+artifactTribulationBonus(state)),costMicro:cost.toString(),failureLossMicro:loss.toString(),
     weaknessRemainingMs:state.tribulation.weaknessRemainingMs,
     ready:state.tribulation.weaknessRemainingMs === 0 && parseCultivationAmount(state.realm.cultivationMicro) >= cost};
 }
@@ -114,7 +114,6 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
       next.lifespan = {...next.lifespan,base:getRealmConfig(plan.target.realmId).baseLifespan};
       next.breakthroughFailCount = 0;
       next.injury = {active:false,healAtAge:0};
-      if (meetsGrowthRealm(next,CRAFTING_CONFIG.artifact.unlockRealm)) next.natalArtifact.unlocked = true;
     }
   } else {
     next.tribulation!.weaknessRemainingMs = data.weaknessMs;

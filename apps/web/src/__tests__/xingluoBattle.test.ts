@@ -15,6 +15,20 @@ const unit = (id: string, speed: number, dummy = 1): CombatUnit => {
 const team = () => runTeamBattle({ allies: [unit('player', 30), unit('a2', 25)], enemies: [unit('enemy', 28), unit('e2', 20), unit('e3', 10)] }, seed);
 
 describe('星罗阵时间轴', () => {
+  it('战报正文和阵中人物共用道号，不改动原始战报', () => {
+    const player = { ...unit('player', 30), name: '无名散修' };
+    for (const battle of [runBattle(player, unit('enemy', 25), seed),
+      runTeamBattle({allies:[player], enemies:[unit('enemy',25)]},seed)]) {
+      const original = structuredClone(battle);
+      expect(battle.logs.some(l => l.text.includes('无名散修'))).toBe(true);
+      const view = buildTimeline(battle, '青岚子');
+      expect(view.byId.player.name).toBe('青岚子');
+      const text = view.logs.map(l => l.text).join('');
+      expect(text).toContain('青岚子');
+      expect(text).not.toContain('无名散修');
+      expect(battle).toEqual(original);
+    }
+  });
   it('队伍战报：每个出手者一个动作，目标为真实受击者，数值来自快照', () => {
     const report = team();
     const t = buildTimeline(report);

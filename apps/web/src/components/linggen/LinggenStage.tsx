@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { getSpiritGradeOfStage, getSpiritRootUpgradePlan, QI_ECONOMY, SPIRIT_ELEMENTS, type ElementId, type PlayerState } from '@xianxia/shared';
 import { formatGameNumber } from '../../utils/formatNumber';
 import { arrayPlan, elementName, getResonancePlan, number, pct } from './linggenModel';
@@ -35,7 +36,7 @@ export function Orbit({player,selected,onSelect,mode,threshold,count}: {
       const reached=stage>=threshold;
       const plan=getSpiritRootUpgradePlan(player,id);
       const affinity=player.spiritRoots.affinity.includes(id);
-      return <button type="button" key={id} className="lg-node" data-element={id} aria-pressed={selected===id}
+      return <GameButton skin="custom" type="button" key={id} className="lg-node" data-element={id} aria-pressed={selected===id}
         aria-label={name} onClick={()=>onSelect(id)}>
         <span className="lg-element-mark" data-lg-anchor={`node-${id}`}><ElementIcon id={id}/>{reached && <i>✓</i>}</span>
         <span className="lg-node-copy"><strong>{name}</strong><small><StageText stage={stage} rules={player.qiEconomyRulesVersion}/></small>
@@ -43,7 +44,7 @@ export function Orbit({player,selected,onSelect,mode,threshold,count}: {
           {mode==='overview' && player.spiritRoots.fateRemark && <small className="lg-node-cost">{plan.atMaxStage?'圆满':`${plan.qiCost} 灵气`}</small>}
           {affinity && <small className="lg-affinity-text">先天亲和</small>}
         </span>
-      </button>;
+      </GameButton>;
     })}
     {mode==='resonance' && <p className="lg-orbit-count"><strong>{count} / {SPIRIT_ELEMENTS.length}</strong><span>已达标灵根</span></p>}
     {mode==='overview' && <span className="lg-origin-word" aria-hidden="true">本　源</span>}
@@ -68,14 +69,14 @@ export function OverviewSummaries({player,onArray,onResonance}: {player:PlayerSt
         </> : <small>{array.baseFull ? '灵气充盈 · 已达储量上限'
           : `${formatGameNumber(player.spiritQi)} / ${formatGameNumber(array.current.poolCapacity)}`}</small>}
       </div>
-      <button type="button" className="lg-link" data-lg-return="array" onClick={onArray}>查看聚灵阵 ›</button>
+      <GameButton skin="link" fit type="button" className="lg-link" data-lg-return="array" onClick={onArray}>查看聚灵阵 ›</GameButton>
     </section>
     <section className="lg-res-summary">
       <header><h3>{resonance.complete?'五行共鸣 · 圆满':resonance.target.name}</h3><b>{resonance.count} / {SPIRIT_ELEMENTS.length}</b></header>
       <p className="lg-mini-elements">{SPIRIT_ELEMENTS.map(({id,name})=>
         <span key={id} data-reached={!resonance.missing.some((item)=>item.id===id)} title={name}>{name[0]}</span>)}</p>
       <p>{resonance.active && (player.qiEconomyRulesVersion ? `后续培养减免 ${pct(resonance.active.bonusRate)}` : `当前生效 +${pct(resonance.active.bonusRate)}`)}
-        <button type="button" className="lg-link" data-lg-return="resonance" onClick={onResonance}>查看共鸣详情 ›</button></p>
+        <GameButton skin="link" fit type="button" className="lg-link" data-lg-return="resonance" onClick={onResonance}>查看共鸣详情 ›</GameButton></p>
     </section>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { GameButton } from '../components/game/GameButton';
 import { useEffect, useMemo, useState } from 'react';
 import {
   enableManualTribulation, getTribulationPlan, createInitialPlayerState, migrateCultivationV3, migrateCultivationRulesV2,
@@ -52,12 +53,12 @@ export default function TribulationPreview() {
     </section>
     {!clean && <nav className="tribulation-preview-tools" aria-label="演出预览控制">
       <span>演出预览 · 不影响存档</span>
-      {([3,6,9] as const).map((count,i)=><button key={count} aria-pressed={selectedThunder===count}
-        onClick={()=>{setSelectedThunder(count);replay();}}>{['三雷 · 晋层','六雷 · 破境','九雷 · 渡劫'][i]}</button>)}
-      {(['success','fail','waiting'] as const).map((value,i)=><button key={value} aria-pressed={choice===value}
-        onClick={()=>replay(value)}>{['成道','受挫','等待回执'][i]}</button>)}
-      <button onClick={()=>replay()}>重播</button>
-      <button onClick={()=>setDark(d=>!d)}>{dark?'浅色':'深色'}</button>
+      {([3,6,9] as const).map((count,i)=><GameButton skin="tab" fit key={count} aria-pressed={selectedThunder===count}
+        onClick={()=>{setSelectedThunder(count);replay();}}>{['三雷 · 晋层','六雷 · 破境','九雷 · 渡劫'][i]}</GameButton>)}
+      {(['success','fail','waiting'] as const).map((value,i)=><GameButton skin="tab" fit key={value} aria-pressed={choice===value}
+        onClick={()=>replay(value)}>{['成道','受挫','等待回执'][i]}</GameButton>)}
+      <GameButton skin="custom" onClick={()=>replay()}>重播</GameButton>
+      <GameButton skin="custom" onClick={()=>setDark(d=>!d)}>{dark?'浅色':'深色'}</GameButton>
       <a href="/?game=1">返回游戏</a>
     </nav>}
   </main>;

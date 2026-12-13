@@ -1,3 +1,4 @@
+import { validPurchaseQuantity } from './purchase';
 import { moduleUnlocked } from './guide';
 import { CULTIVATION_SOURCE_PAUSED, isInsightPillPaused } from './cultivationPolicy';
 import { isItemForSale } from './shopAvailability';
@@ -15,33 +16,36 @@ export function getDailyWanderer(state: PlayerState) {
   const day = state.stamina.lastResetDayKey;
   return day >= 0 ? MAP_CONFIG.wanderers[day % MAP_CONFIG.wanderers.length] : undefined;
 }
-function purchase(state: PlayerState, itemId: string, price: number) {
+function purchase(state: PlayerState, itemId: string, unitPrice: number, quantity = 1) {
+  if (!validPurchaseQuantity(quantity)) return rejectAction(state, 'invalid_quantity');
+  const total = unitsToMicros(unitPrice) * quantity;
+  if (!Number.isSafeInteger(total)) return rejectAction(state, 'invalid_quantity');
   if (!isItemForSale(itemId)) return rejectAction(state, 'unknown_goods');
   if (isInsightPillPaused(state, itemId)) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (
     !Number.isSafeInteger(state.resources.spiritStone) ||
-    state.resources.spiritStone < unitsToMicros(price)
+    state.resources.spiritStone < total
   )
     return rejectAction(state, 'insufficient_currency');
   const next = clonePlayerState(state);
-  next.resources.spiritStone -= unitsToMicros(price);
-  const reward: MapReward = { spiritStones: 0, items: [{ itemId, quantity: 1 }] },
+  next.resources.spiritStone -= total;
+  const reward: MapReward = { spiritStones: 0, items: [{ itemId, quantity }] },
     grant = grantMapReward(next, reward);
   return grant.ok
     ? succeedAction(grant.nextState, { text: '钱货两讫，所购已入纳戒。', reward })
     : rejectAction(state, grant.reason);
 }
-export function buyCityItem(state: PlayerState, itemId: string, inheritance?: GongfaOfferQuote) {
+export function buyCityItem(state: PlayerState, itemId: string, inheritance?: GongfaOfferQuote, quantity = 1) {
   if (!validMapState(state)) return rejectAction(state, 'invalid_map_state');
   if (state.mapProgress.currentRoomId !== 'market' && !moduleUnlocked(state, 'market'))
     return rejectAction(state, 'wrong_city_room');
   const item = MAP_CONFIG.cityShop.find((g) => g.itemId === (inheritance?.offerId ?? itemId));
   if (!item) return rejectAction(state, 'city_item_missing');
   const offerId = item.itemId;
-  if (!getGongfaSource(offerId)) return inheritance ? rejectAction(state, 'stale_skill_offer') : purchase(state, itemId, item.price);
+  if (!getGongfaSource(offerId)) return inheritance ? rejectAction(state, 'stale_skill_offer') : purchase(state, itemId, item.price, quantity);
   if (!inheritance || itemId !== inheritance.itemId || !matchesGongfaOffer(state, offerId, inheritance))
     return rejectAction(state, 'stale_skill_offer');
-  const bought = purchase(state, itemId, item.price);
+  const bought = purchase(state, itemId, item.price, quantity);
   return bought.ok ? succeedAction(bought.nextState, {
     ...bought.detail, ...inheritance, skillSystemVersion: SKILL_SYSTEM_VERSION, sourceClaimId: 'city/market',
   }) : bought;

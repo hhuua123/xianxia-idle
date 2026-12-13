@@ -1,3 +1,5 @@
+import { GameButton } from '../game/GameButton';
+import { ActionStatus } from '../game/ActionStatus';
 import { PhonePages } from '../phone/PhonePages';
 import { PhonePanel } from '../phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
@@ -212,7 +214,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
     : progress && current && canEvolve ? getGongfaLevel(current.skill.id, canEvolve.targetTier, canEvolve.targetLevel) : undefined;
   const purpleSecond = canEvolve && current && getGongfaLevel(current.skill.id, canEvolve.targetTier, canEvolve.targetLevel + 1);
   const nextCost = upgrade ?? (canEvolve ? canEvolve.spiritQi : null);
-  const payment = nextCost === null ? null : getGongfaPayment(player, nextCost);
+  const payment = nextCost === null ? null : getGongfaPayment(player, nextCost, !canEvolve);
   const actionRealm = canEvolve ? canEvolve.realmGate : current?.form.realmGate;
   const actionRealmMet = !!actionRealm && meetsGongfaRealm(player.realm.realmId, actionRealm);
   const evolveFunds = !canEvolve || player.sect.contribution >= canEvolve.contribution;
@@ -236,18 +238,21 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
   const plannedStats = plannedEquip?.ok && computeCombatStats(plannedEquip.nextState);
   const equipDelta = plannedStats && SKILL_CONFIG.statMeta.filter(({ id }) => Math.abs(plannedStats[id] - panelStats[id]) > 1e-9);
 
+  // A transient grid child would shift every column during each upgrade.
+  const pendingReview = player.qiEconomyRulesVersion && sync.qiActionPending && !sync.busy
+    ? <ActionStatus>
+        <span>升级结果待确认</span>
+        <GameButton skin="link" fit className="gongfa-link" onClick={() => void syncClient.syncNow()}>查询同步结果</GameButton>
+      </ActionStatus> : null;
   return <div className="gongfa-layout"><ActionNotice message={sync.qiActionPending ? '' : sync.qiActionNotice} announceInitial={false}/>
-    {player.qiEconomyRulesVersion && sync.qiActionPending && <p role="status" className="gongfa-note">
-      {sync.qiActionPending ? '操作待回执 · ' + sync.message : sync.qiActionNotice}
-      {sync.qiActionPending && !sync.busy && <button className="gongfa-link" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
-    </p>}
+    {!detailOpen && pendingReview}
     <nav className="gongfa-track-tabs" aria-label="功法类别">
       {tracks.map(([id, name, icon]) => (
-        <button type="button" key={id} aria-pressed={track === id} onClick={() => {
+        <GameButton skin="custom" type="button" key={id} aria-pressed={track === id} onClick={() => {
           setTrack(id);
           setSelectedId(null);
           setNotice('');
-        }}><img src={`/assets/ui/${icon}`} alt="" />{name}</button>
+        }}><img src={`/assets/ui/${icon}`} alt="" />{name}</GameButton>
       ))}
     </nav>
     <section className="gongfa-config" aria-label={tracks.find(([id]) => id === track)?.[1]}>
@@ -259,15 +264,15 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
         </div>}
         {track !== 'origin' && <GongfaFormation player={player} category={track}
           onSelect={select} onConfigure={(index) => setSlot(index)} reorder={reorder} />}
-        {track === 'attack' && orderSync && sync.online && sync.pending > 0 && <p className="gongfa-order-announcement" role="status">
+        {track === 'attack' && orderSync && sync.online && sync.pending > 0 && <ActionStatus waiting={sync.busy}>
           {sync.busy ? sync.message : orderSync}
-        </p>}
+        </ActionStatus>}
       </div>
       {track === 'origin' && <div className="gongfa-equipped-overview" aria-label="当前装配">
         {equippedGroups.map(({ category, label, ids }) => <div key={category}>
           <span>{label}</span>
-          {ids.length ? ids.map((id) => <button key={id} type="button" className="gongfa-link"
-            onClick={() => select(id, category)}><GongfaName skillId={id} player={player} /></button>) : <small>空缺</small>}
+          {ids.length ? ids.map((id) => <GameButton skin="link" fit key={id} type="button" className="gongfa-link"
+            onClick={() => select(id, category)}><GongfaName skillId={id} player={player} /></GameButton>) : <small>空缺</small>}
         </div>)}
       </div>}
       <div className="gongfa-line gongfa-library-heading">
@@ -280,28 +285,28 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
           const worn = equipped(skill.id);
           const eligible = canEquipGongfa(player, skill.id, track);
           return <li key={skill.id} data-equipped={worn}>
-            <button type="button" className="gongfa-book-select" aria-pressed={detailOpen && selected?.id === skill.id}
+            <GameButton skin="custom" type="button" className="gongfa-book-select" aria-pressed={detailOpen && selected?.id === skill.id}
               aria-haspopup="dialog" onClick={() => select(skill.id)}>
               <GongfaArtwork skillId={skill.id} size="thumb" width="128" height="128" loading="lazy" />
               <span><strong><GongfaName skillId={skill.id} player={player} /></strong>
                 <small>{skill.sectName} · <ManualTierBadge tier={form.tier} /> · {known.row.level}/{form.maxLevel} 层</small>
               </span>
-            </button>
+            </GameButton>
             {worn ? <span className="gongfa-equipped-tag">{track === 'origin' ? '主修' : track === 'attack'
               ? `已上阵 · ${['壹','贰','叁'][active.indexOf(skill.id)]}` : '已护持'}</span>
-              : <button type="button" className="gongfa-equip-link" disabled={sync.qiActionPending || !eligible}
+              : <GameButton skin="custom" type="button" className="gongfa-equip-link" disabled={sync.qiActionPending || !eligible}
                 onClick={() => {
                   if (track === 'origin') void perform({type:'origin',skillId:skill.id});
                   else if (track === 'attack' && active.length < capacity.attack) void pickSlot(skill.id, active.length);
                   else if (track === 'defense' && defense.length < capacity.defense) void perform({type:'passive',skillId:skill.id});
                   else {setSlot(0);}
-                }}>{!eligible ? '待境界' : track === 'origin' ? '主修' : track === 'attack' ? '上阵' : '护持'}</button>}
+                }}>{!eligible ? '待境界' : track === 'origin' ? '主修' : track === 'attack' ? '上阵' : '护持'}</GameButton>}
           </li>;
         })}
       </ul>
       {!roster.length && <div className="gongfa-empty">
         <p className="gongfa-note">可在本门藏书阁兑换秘籍，于纳戒参悟。</p>
-        <button className="gongfa-link" type="button" onClick={() => useGameStore.getState().setActiveTab('bag')}>前往纳戒</button>
+        <GameButton skin="link" fit className="gongfa-link" type="button" onClick={() => useGameStore.getState().setActiveTab('bag')}>前往纳戒</GameButton>
       </div>}</PhonePages>
     </section>
     <PhonePanel title="修行总览" trigger="修行总览"><aside className="gongfa-surface gongfa-summary">
@@ -387,10 +392,7 @@ export function GongfaLoadout({ player, onTraining, initialSkillId, initialTrack
               setConfirm(type);
             }}>{canEvolve ? '进阶至紫阶' : '升级'}</SealButton>}
         </div>
-        {sync.qiActionPending && player.qiEconomyRulesVersion
-          ? <p className="gongfa-note" role="status">{sync.qiActionPending ? '操作待回执 · ' + sync.message : sync.qiActionNotice}
-            {sync.qiActionPending && !sync.busy && <button className="gongfa-link" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>}
-          </p> : null}
+        {pendingReview}
       </>}
     </ScrollModal>
     <ScrollModal open={slot !== null} title={`配置第 ${(slot ?? 0) + 1} 槽`} focusTitle onClose={() => setSlot(null)}>

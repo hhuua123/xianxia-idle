@@ -1,3 +1,5 @@
+import { ConfirmButton } from '../components/game/ConfirmButton';
+import { GameButton } from '../components/game/GameButton';
 import { useActionNotice } from '../components/game/ActionNotice';
 import { BattleReportModal } from '../components/game/BattleReportModal';
 import '../components/game/tribulation-preparation.css';
@@ -212,7 +214,7 @@ export function CultivationScene() {
             <strong>每轮总计：{rateText}</strong>
           </InfoPopover>
         </div>
-        <button
+        <GameButton skin="custom"
           type="button"
           className="lv2-primary"
           data-variant={mode === 'tribulation' ? 'cinnabar' : 'jade'}
@@ -221,7 +223,7 @@ export function CultivationScene() {
           onClick={action.onClick}
         >
           {action.label}
-        </button>
+        </GameButton>
         <div className="lv2-action-note">{action.note}</div>
       </section>
 
@@ -241,12 +243,12 @@ export function CultivationScene() {
           <div className="tribulation-summary-route"><p className="tribulation-invitation-route">{formatRealmNode(player.realm)}{plan && <> → {formatRealmNode(plan.target)}</>}</p>
           <p className="tribulation-invitation-caption">{plan?.thunderCount ?? 9} 道天雷 · 叩问天关</p></div>
           <div className="tribulation-chance"><span>{plan?.gate==='realm'?'雷劫成功率 · 须先胜心魔':'突破成功率'}</span><strong>{fmtPercent(previewRate)}</strong></div>
-          <p className="tribulation-chance-source">基础 {fmtPercent(plan?.baseRate ?? realm.tribulation?.baseSuccessRate ?? 1)} · 历劫底蕴 +{fmtPercent(failBonus)}{plan?.pillBonus ? <> · 破境丹 +{fmtPercent(plan.pillBonus)}</> : null}</p>
+          <p className="tribulation-chance-source">基础 {fmtPercent(plan?.baseRate ?? realm.tribulation?.baseSuccessRate ?? 1)} · 历劫底蕴 +{fmtPercent(failBonus)}{plan?.artifactBonus ? <> · 法宝 +{fmtPercent(plan.artifactBonus)}</> : null}{plan?.pillBonus ? <> · 破境丹 +{fmtPercent(plan.pillBonus)}</> : null}</p>
           </div>
           {(previewRate < 1 || plan?.gate==='realm') && <section className="tribulation-risk" role="note">
             <h3>渡劫风险</h3>
             <p>失败扣除所需修为的 <b>20%</b>{plan && <>（<span title={exactCultivationMicro(plan.failureLossMicro)}>{formatCultivationMicro(plan.failureLossMicro)}</span>）</>}。</p>
-            <p>虚弱 <b>10 分钟</b>，期间无法再次渡劫。</p>
+            <p>虚弱 <b>10 分钟</b>，期间无法再次渡劫。{pillCount > 0 && '已投入的破境丹不返还。'}</p>
           </section>}
           {breakthroughCost !== null && <p className="tribulation-invitation-cost">成功消耗修为 <b title={exactCultivationMicro(breakthroughCost)}>{formatCultivationMicro(breakthroughCost)}</b></p>}
           {basePlan?.pillId && <PojingPillPicker pillId={basePlan.pillId} count={pillCount} limit={pillLimit}
@@ -255,13 +257,15 @@ export function CultivationScene() {
             <header><h3>心魔试炼</h3><span>强度 {Math.round(plan.demonStrength*100)}%</span></header>
             <p className="tribulation-demon-warning">先胜心魔，再引天雷。失败只处罚一次；确认投入的丹药不退还。</p>
             <div className="tribulation-pill-picker-info"><span className="tribulation-pill-picker-name">{getItemConfig(plan.demonPillId!)?.name ?? '心魔丹'}<em>存 {plan.demonPillsAvailable}</em></span><small>每颗降低5个百分点</small></div>
-            <div className="tribulation-pill-stepper"><button type="button" aria-label="少服一颗心魔丹" disabled={demonCount===0} onClick={()=>setDemonWish(demonCount-1)}>−</button><output aria-live="polite">{demonCount} / 10</output><button type="button" aria-label="多服一颗心魔丹" disabled={demonCount>=Math.min(10,plan.demonPillsAvailable)} onClick={()=>setDemonWish(demonCount+1)}>＋</button></div>
+            <div className="tribulation-pill-stepper"><GameButton skin="icon" fit type="button" aria-label="少服一颗心魔丹" disabled={demonCount===0} onClick={()=>setDemonWish(demonCount-1)}>−</GameButton><output aria-live="polite">{demonCount} / 10</output><GameButton skin="icon" fit type="button" aria-label="多服一颗心魔丹" disabled={demonCount>=Math.min(10,plan.demonPillsAvailable)} onClick={()=>setDemonWish(demonCount+1)}>＋</GameButton></div>
           </section>}
-          <SealButton variant="jade" className="w-full" disabled={!status.ready} onClick={runTribulation}>确认渡劫</SealButton>
+          <ConfirmButton variant="jade" className="w-full" disabled={!status.ready} onClick={runTribulation}
+            risk={previewRate < 1 || plan?.gate === 'realm' ? 'change' : 'none'}
+            resetKey={[formatRealmNode(player.realm), pillCount, demonCount].join(':')}>确认渡劫</ConfirmButton>
         </div>
       </ScrollModal>
 
-      {player.tribulation?.demonBattle&&<button className="tribulation-last-demon" onClick={()=>setShowDemon(true)}>查看上次心魔战</button>}
+      {player.tribulation?.demonBattle&&<GameButton skin="custom" className="tribulation-last-demon" onClick={()=>setShowDemon(true)}>查看上次心魔战</GameButton>}
       <BattleReportModal report={showDemon?player.tribulation?.demonBattle??null:null} onClose={()=>setShowDemon(false)} title="心魔试炼" scene={{id:'inner_demon',kind:'trial',subtitle:'照见本心'}} settlementNote="突破已结算，查看战报不会重复消耗或发放"/>
 
     </>
@@ -281,10 +285,10 @@ function PojingPillPicker({ pillId, count, limit, max, available, onChange }: {
         <small>每颗 +{fmtPercent(POJING.bonusPerPill)} · 此关至多 {max} 颗</small>
       </div>
       <div className="tribulation-pill-stepper">
-        <button type="button" aria-label="少服一颗" disabled={count <= 0} onClick={() => step(count - 1)}>−</button>
+        <GameButton skin="icon" fit type="button" aria-label="少服一颗" disabled={count <= 0} onClick={() => step(count - 1)}>−</GameButton>
         <output aria-live="polite" aria-label={`已选 ${count} 颗`}>{count}</output>
-        <button type="button" aria-label="多服一颗" disabled={count >= limit} onClick={() => step(count + 1)}>＋</button>
-        <button type="button" className="tribulation-pill-max" disabled={count >= limit} onClick={() => step(limit)}>满</button>
+        <GameButton skin="icon" fit type="button" aria-label="多服一颗" disabled={count >= limit} onClick={() => step(count + 1)}>＋</GameButton>
+        <GameButton skin="custom" type="button" className="tribulation-pill-max" disabled={count >= limit} onClick={() => step(limit)}>满</GameButton>
       </div>
       {available === 0 && <small className="tribulation-pill-empty">纳戒中没有{name}，可在丹房以灵草与精魄炼制</small>}
     </div>

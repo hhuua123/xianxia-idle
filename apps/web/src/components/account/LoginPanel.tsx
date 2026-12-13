@@ -1,3 +1,5 @@
+import { GameChoice, GameInput } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import { isDesktopApp } from '../../services/deviceVault';
 import { UpdateControls } from './UpdateControls';
@@ -107,7 +109,7 @@ export function LoginPanel() {
               current={view.online && !view.needsReauth ? view.username : undefined}
               busy={busy && busy !== 'submit' && busy !== 'register' ? busy : null}
               onPick={account=>{setAccountOpen(false);void pick(account);}}
-              onForget={(account) => void accountMemory.forget(account.apiBaseUrl, account.username)}
+              onForget={(account) => accountMemory.forget(account.apiBaseUrl, account.username)}
             />
             <div className="gate-divider" aria-hidden="true"><span>或登入其他账号</span></div>
           </section></PhonePanel>
@@ -123,7 +125,7 @@ export function LoginPanel() {
         >
           <label htmlFor={ids.user} className="gate-field">
             <span>账号</span>
-            <input
+            <GameInput
               id={ids.user}
               autoComplete="username"
               autoCapitalize="none"
@@ -139,7 +141,7 @@ export function LoginPanel() {
           <label htmlFor={ids.pass} className="gate-field">
             <span>密码</span>
             <span className="gate-password">
-              <input
+              <GameInput
                 id={ids.pass}
                 ref={passwordRef}
                 type={showPassword ? 'text' : 'password'}
@@ -151,7 +153,7 @@ export function LoginPanel() {
                 aria-describedby={ids.hint}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <button
+              <GameButton skin="custom"
                 type="button"
                 className="gate-reveal"
                 aria-label={showPassword ? '隐藏密码' : '显示密码'}
@@ -163,17 +165,17 @@ export function LoginPanel() {
                   <circle cx="12" cy="12" r="2.6" />
                   {!showPassword && <path d="M4 20 20 4" />}
                 </svg>
-              </button>
+              </GameButton>
             </span>
           </label>
           <p id={ids.hint} className="gate-hint">账号 3–32 位字母、数字或下划线；密码 10–64 位。</p>
           <div className="gate-options">
             <label className="gate-check">
-              <input type="checkbox" checked={createIfMissing} onChange={(e) => setCreateIfMissing(e.target.checked)} />
+              <GameChoice type="checkbox" checked={createIfMissing} onChange={(e) => setCreateIfMissing(e.target.checked)} />
               <span>账号不存在时直接创建</span>
             </label>
             {allowRemember && <label className="gate-check">
-              <input type="checkbox" checked={keepPassword} onChange={(e) => setKeepPassword(e.target.checked)} />
+              <GameChoice type="checkbox" checked={keepPassword} onChange={(e) => setKeepPassword(e.target.checked)} />
               <span>记住密码</span>
             </label>}
           </div>
@@ -189,7 +191,7 @@ export function LoginPanel() {
           <div className="gate-route-body">
             <label className="gate-field">
               <span>后端服务器地址</span>
-              <input
+              <GameInput
                 type="url"
                 placeholder="留空使用当前网站"
                 value={serverDraft}

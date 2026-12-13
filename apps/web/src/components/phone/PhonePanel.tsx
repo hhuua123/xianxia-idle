@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useState, type ReactNode } from 'react';
 import { ScrollModal } from '../game/ScrollModal';
 import { usePhone } from './PhonePages';
@@ -11,7 +12,7 @@ export function PhonePanel({ title, children, trigger, className = '', open, onO
   const change = onOpenChange ?? setVisible;
   if (!usePhone()) return <>{children}</>;
   return <>
-    {trigger && <button type="button" className="phone-action" aria-haspopup="dialog" onClick={() => change(true)}>{trigger}</button>}
+    {trigger && <GameButton skin="secondary" fit type="button" className="phone-action" aria-haspopup="dialog" onClick={() => change(true)}>{trigger}</GameButton>}
     <ScrollModal open={open ?? visible} title={title} onClose={() => change(false)}
       className={'phone-panel ' + className} focusTitle closePosition="top-right">{children}</ScrollModal>
   </>;

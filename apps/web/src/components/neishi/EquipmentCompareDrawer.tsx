@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { usePhoneList } from '../phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../game/ActionNotice';
 import { AttributeNumber } from '../game/AttributeNumber';
@@ -66,16 +67,16 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
     <div className="ns-compare-grid">
       <section className="ns-candidates">
         <header><h3>候选装备 · {options.length}</h3>
-          <button className="ns-link" type="button" aria-label="前往纳戒查看本部位 ›" onClick={() => visitBag(slot,id)}>纳戒 ›</button>
+          <GameButton skin="link" fit className="ns-link" type="button" aria-label="前往纳戒查看本部位 ›" onClick={() => visitBag(slot,id)}>纳戒 ›</GameButton>
         </header>
         <div className="ns-candidate-scroll" onKeyDown={arrow}>
           {candidates.visible.map((entry) => {
-            return <button type="button" key={entry.instanceId} data-candidate={entry.instanceId}
+            return <GameButton skin="custom" type="button" key={entry.instanceId} data-candidate={entry.instanceId}
               aria-label={`比较${getItemConfig(entry.itemId)!.name} #${entry.instanceId}`} aria-pressed={id === entry.instanceId}
               onClick={() => select(entry.instanceId)}>
               <span className="ns-candidate-art"><GearArt entry={entry} thumbnail /></span>
               <span><GearName entry={entry} /><small>#{entry.instanceId} · {qualityName(getItemConfig(entry.itemId)!.quality)} {entry.locked && '· 锁定'}</small></span>
-            </button>;
+            </GameButton>;
           })}
           {!options.length && <p>纳戒中暂无同部位装备。</p>}
         </div>
@@ -92,10 +93,10 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
               </> : <p>{i ? '请选择装备' : '尚未穿戴'}</p>}
             </div>)}
           </div>
-          {equipped && <button className="ns-link" type="button" disabled={!unequip?.ok} onClick={async () => {
+          {equipped && <GameButton skin="link" fit className="ns-link" type="button" disabled={!unequip?.ok} onClick={async () => {
             const result = await settledLocalAction(skill({type:'unequip',slot}));
             setNotice(result.message);
-          }}>卸下装备</button>}
+          }}>卸下装备</GameButton>}
           {unequip && !unequip.ok && <p className="ns-warning">{equipmentError(unequip.reason)}</p>}
           {current ? <>
             {current.entry.locked && current.preview.equip.ok && <span className="ns-subtle">锁定 · 可穿戴</span>}
@@ -116,8 +117,8 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
           {stale && <p className="ns-warning" role="alert">候选或属性已变化，请{current ? '重新点选该装备复核' : '选择仍在纳戒的装备'}。</p>}
 
         </div>
-        <button className="ns-primary" type="button" disabled={stale || !current?.preview.equip.ok || syncClient.getSnapshot().busy}
-          onClick={submit}>{current ? `换上${getItemConfig(current.entry.itemId)!.name}` : '请选择候选装备'}</button>
+        <GameButton skin="primary" fit className="ns-primary" type="button" disabled={stale || !current?.preview.equip.ok || syncClient.getSnapshot().busy}
+          onClick={submit}>{current ? `换上${getItemConfig(current.entry.itemId)!.name}` : '请选择候选装备'}</GameButton>
       </section>
     </div>
   </NeishiDialog>;

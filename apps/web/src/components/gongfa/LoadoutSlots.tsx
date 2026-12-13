@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { getSkillCapacity, getGongfa, type PlayerState, type UnitSnapshot } from '@xianxia/shared';
 
@@ -64,11 +65,11 @@ export function LoadoutSlots({
             data-order-slot={id ? index : undefined} data-order-id={id}
             data-drag-source={drag?.from === index} data-drop-target={drag?.to === index && drag.from !== index}>
             {onSelect ? (
-              <button type="button" aria-label={`第 ${index + 1} 槽 · ${label}${evolved ? ' · 已进阶' : ''}`}
+              <GameButton skin="custom" type="button" aria-label={`第 ${index + 1} 槽 · ${label}${evolved ? ' · 已进阶' : ''}`}
                 onClick={() => onSelect(index, id)}>
                 <span>{index + 1}</span>
                 <span className="gongfa-slot-label">{label}{evolved && <small className="gongfa-evolved-mark">已进阶</small>}</span>
-              </button>
+              </GameButton>
             ) : (
               <div>
                 <span>{index + 1}</span>
@@ -113,10 +114,10 @@ export function LoadoutSlots({
               </svg>
             </span>}
             {id && reorder && <div className="gongfa-order-buttons">
-              <button type="button" aria-label={`前移 ${name}`} data-direction="-1" disabled={index === 0}
-                onClick={() => void moveWithKeyboard(index, -1)}>↑</button>
-              <button type="button" aria-label={`后移 ${name}`} data-direction="1" disabled={index + 1 >= ids.length}
-                onClick={() => void moveWithKeyboard(index, 1)}>↓</button>
+              <GameButton skin="custom" type="button" aria-label={`前移 ${name}`} data-direction="-1" disabled={index === 0}
+                onClick={() => void moveWithKeyboard(index, -1)}>↑</GameButton>
+              <GameButton skin="custom" type="button" aria-label={`后移 ${name}`} data-direction="1" disabled={index + 1 >= ids.length}
+                onClick={() => void moveWithKeyboard(index, 1)}>↓</GameButton>
             </div>}
           </li>
         );

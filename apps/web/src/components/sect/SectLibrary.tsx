@@ -1,3 +1,5 @@
+import { GameButton } from '../game/GameButton';
+import {ArtifactSectEntry} from '../neishi/ArtifactWorkshop';
 import { PhonePages } from '../phone/PhonePages';
 import {useState,useSyncExternalStore} from 'react';
 import {getSectLibraryCatalogue,getItemConfig,getSectShopOffer,getLearnedGongfa,REALMS,SECT_RANKS,type PlayerState,type SectConfig} from '@xianxia/shared';
@@ -36,11 +38,11 @@ export function SectLibrary({player,sect,run}:{player:PlayerState;sect:SectConfi
  </>:<p className="library-empty">暂无可阅典籍。</p>;
  return <div className="library-layout">
   <section className="library-catalogue" aria-label="藏书目录">
-   <header className="library-catalogue-heading"><h2>{activeRealm==='common'?'通用杂录':`${REALMS.find(x=>x.id===activeRealm)?.name??''}典藏`}</h2>{groups.length>1&&<nav aria-label="典籍境界">{groups.map(id=><button key={id} aria-pressed={activeRealm===id} onClick={()=>{setRealm(id);setSelected('');setCategory('all');}}>{id==='common'?'通用':REALMS.find(x=>x.id===id)?.name}</button>)}</nav>}</header>
-   <nav className="library-filters" aria-label="典籍类别">{filters.map(id=><button key={id} aria-pressed={activeCategory===id} onClick={()=>{setCategory(id);setSelected('');}}>{categories[id]}</button>)}</nav>
-   <PhonePages label="目录" key={activeRealm+activeCategory}><div className="library-cards" role="list" aria-label="藏书目录">{visible.map(entry=>{const def=getItemConfig(entry.itemId)!,known=entry.skill&&getLearnedGongfa(player,entry.skill.id),owned=player.inventory.some(x=>x.itemId===entry.itemId),quote=getSectShopOffer(player,sect.id,entry.itemId);return <button key={entry.itemId} className="library-book-card" aria-pressed={current?.itemId===entry.itemId} onClick={()=>{setSelected(entry.itemId);if(window.matchMedia('(max-width: 760px)').matches)setDetailOpen(true);}}>
+   <header className="library-catalogue-heading"><h2>{activeRealm==='common'?'通用杂录':`${REALMS.find(x=>x.id===activeRealm)?.name??''}典藏`}</h2>{groups.length>1&&<nav aria-label="典籍境界">{groups.map(id=><GameButton skin="tab" fit key={id} aria-pressed={activeRealm===id} onClick={()=>{setRealm(id);setSelected('');setCategory('all');}}>{id==='common'?'通用':REALMS.find(x=>x.id===id)?.name}</GameButton>)}</nav>}</header>
+   <nav className="library-filters" aria-label="典籍类别">{filters.map(id=><GameButton skin="tab" fit key={id} aria-pressed={activeCategory===id} onClick={()=>{setCategory(id);setSelected('');}}>{categories[id]}</GameButton>)}<ArtifactSectEntry/></nav>
+   <PhonePages label="目录" key={activeRealm+activeCategory}><div className="library-cards" role="list" aria-label="藏书目录">{visible.map(entry=>{const def=getItemConfig(entry.itemId)!,known=entry.skill&&getLearnedGongfa(player,entry.skill.id),owned=player.inventory.some(x=>x.itemId===entry.itemId),quote=getSectShopOffer(player,sect.id,entry.itemId);return <GameButton skin="custom" key={entry.itemId} className="library-book-card" aria-pressed={current?.itemId===entry.itemId} onClick={()=>{setSelected(entry.itemId);if(window.matchMedia('(max-width: 760px)').matches)setDetailOpen(true);}}>
     {entry.skill?<GongfaArtwork skillId={entry.skill.id} size="thumb"/>:<img src={def.icon} alt=""/>}<span><strong><ItemName itemId={entry.itemId}>{entry.skill?.name??def.name}</ItemName></strong><small>{categories[entry.skill?.category??'misc']} · {known?'已习得':owned?'纳戒已藏':quote?.rankRequired?`${SECT_RANKS[quote.goods.minRank].name}解锁`:quote?<><GameNumber value={quote.price}/> 贡献</>:'入门传授'}</small></span>
-   </button>;})}</div></PhonePages>{!visible.length&&<p className="library-empty">当前境界暂无可阅典籍。</p>}
+   </GameButton>;})}</div></PhonePages>{!visible.length&&<p className="library-empty">当前境界暂无可阅典籍。</p>}
   </section>
   <section className="library-detail" aria-label="典籍详情">{detail}</section>
   <ScrollModal open={detailOpen&&!!current} title="典籍详情" className="library-mobile-detail" onClose={()=>setDetailOpen(false)} closePosition="top-right">{detail}</ScrollModal>

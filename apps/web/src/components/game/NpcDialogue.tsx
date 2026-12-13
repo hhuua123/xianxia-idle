@@ -1,3 +1,4 @@
+import { GameButton } from './GameButton';
 import {useEffect,useId,useRef,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import './npc-dialogue.css';
@@ -28,11 +29,11 @@ export function NpcDialogue({title,name,portrait,identity,location,line,choices,
       <section className="npc-dialogue-panel">
         <div className="npc-dialogue-portrait"><img src={portrait} alt={name}/><span aria-hidden="true"/></div>
         <div className="npc-dialogue-content">
-          <header className="npc-dialogue-speaker"><div><h2 ref={heading} tabIndex={-1}>{name}</h2><p>{identity}</p></div><button type="button" className="npc-dialogue-biography" onClick={onBiography}>人物小记</button></header>
+          <header className="npc-dialogue-speaker"><div><h2 ref={heading} tabIndex={-1}>{name}</h2><p>{identity}</p></div><GameButton skin="custom" type="button" className="npc-dialogue-biography" onClick={onBiography}>人物小记</GameButton></header>
           <blockquote id={lineId} className="npc-dialogue-line" tabIndex={0} aria-live="polite">{line}</blockquote>
           <footer className="npc-dialogue-context"><span>{location}</span>{recognition&&<span>{recognition}</span>}</footer>
         </div>
-        <button type="button" className="npc-dialogue-close" aria-label={backLabel??'结束会面'} onClick={onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>{backLabel??'离开'}</span></button>
+        <GameButton skin="custom" type="button" className="npc-dialogue-close" aria-label={backLabel??'结束会面'} onClick={onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>{backLabel??'离开'}</span></GameButton>
       </section>
       <span className="npc-dialogue-keyhint">Esc 结束会面</span>
     </div>

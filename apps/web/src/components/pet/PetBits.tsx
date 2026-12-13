@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import type { ReactNode } from 'react';
 import { countUnlockedItem, resourceUnits, petV3Node, type PetInstance, type PetSpecies, type PlayerState, type getPetYard, type queryPetOffer } from '@xianxia/shared';
 import { GameNumber, ItemName, RealmLabel } from '../game';
@@ -64,7 +65,9 @@ export function OfferCost({ offer, player, showQiCapacity = true }: { offer: Pet
   if (cost.qi > 0) rows.push(
     <div key="qi" className="pet-cost-row" data-short={offer.plan.qi.available < cost.qi || undefined}>
       <dt>灵气</dt><dd><GameNumber value={cost.qi} /> <small>主池 <GameNumber value={offer.plan.qi.available} />
-        {showQiCapacity && <> / 容量 <GameNumber value={offer.plan.qi.capacity} /></>}</small></dd>
+        {showQiCapacity && <> / 容量 <GameNumber value={offer.plan.qi.capacity} /></>}
+        {!!cost.qiRefund && <> · 返还 {cost.qiRefund}</>}
+        {!!cost.qiSaved && <> · 共省 {cost.qiSaved}</>}</small></dd>
     </div>,
   );
   if (cost.stones > 0) rows.push(
@@ -95,9 +98,9 @@ export function SourceList({ sources, onGo }: { sources: MaterialSource[]; onGo:
     {sources.map((source) => (
       <li key={source.label}>
         <span>{source.label}</span>
-        <button type="button" className="pet-link" onClick={() => onGo(source)}>
+        <GameButton skin="link" fit type="button" className="pet-link" onClick={() => onGo(source)}>
           {source.target.kind === 'tab' ? source.target.label : '去获取'}
-        </button>
+        </GameButton>
       </li>
     ))}
   </ul>;

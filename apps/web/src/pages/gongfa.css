@@ -709,12 +709,6 @@
   outline: 2px solid var(--gongfa-accent);
   background: color-mix(in srgb, var(--gongfa-accent) 18%, var(--bg-card));
 }
-.gongfa-order-announcement {
-  min-height: 1.55em;
-  color: var(--text-primary);
-  font-size: 0.8rem;
-  margin-top: 0.42rem;
-}
 .gongfa-source { margin-block: 0.6rem; }
 .gongfa-requirements {
   margin-block: 0.8rem;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addItem, ITEM_CONFIG, tournamentPrizeRows, getTournamentSize, getPojingPillForRealm,
   advanceSectDay,
   clientActionSchema,
   createInitialPlayerState,
@@ -135,5 +136,49 @@ describe('大比记录的存档清理', () => {
     const clean = withRecords(s, { sect: good });
     expect(dropInvalidSectTournaments(clean)).toBe(clean);
     expect(dropInvalidSectTournaments(s)).toBe(s);
+  });
+});
+
+describe('大比名次奖励', () => {
+  it.each([['sect','qi'],['sect','foundation'],['chuanguo','qi'],['chuanguo','foundation'],['chuanguo','jindan']] as const)(
+    '%s %s 所有名次唯一覆盖，前十逐名设奖，丹药符合境界', (scope, track) => {
+      const rows = tournamentPrizeRows(scope, track, track);
+      const size = getTournamentSize(scope,track)!;
+      expect(rows.at(-1)!.to).toBe(size);
+      for (let i = 1; i <= size; i++) {
+        const match = rows.filter(row => row.from <= i && row.to >= i);
+        expect(match).toHaveLength(1);
+        if (i <= 10) expect(match[0].from === i && match[0].to === i).toBe(true);
+      }
+      rows.forEach(({ prize, to }, i) => {
+        expect(Number.isSafeInteger(prize.stones) && prize.stones > 0).toBe(true);
+        if (i) expect(prize.stones).toBeLessThan(rows[i-1].prize.stones);
+        if (to <= 16) expect(prize.items[0].itemId).toBe(getPojingPillForRealm(track)!.id);
+      });
+    });
+  it('资格赛后突破，按原场次计算名次，发当前境界的破境丹', () => {
+    const row = tournamentPrizeRows('chuanguo','qi','foundation')[0];
+    expect(row.prize.items[0].itemId).toBe('pojing_pill_2');
+    expect(row.prize.stones).toBe(tournamentPrizeRows('chuanguo','qi','qi')[0].prize.stones);
+  });
+  it('满纳戒发不下奖品时保留参赛机会，不部分发奖', () => {
+    const initial = member();
+    const full = addItem(initial, 'gift_sword', ITEM_CONFIG.limits.maxEntries-initial.inventory.length).nextState;
+    expect(full.inventory).toHaveLength(ITEM_CONFIG.limits.maxEntries);
+    full.realm.periodIndex = 2;
+    full.realm.layer = 3;
+    for (let n = 1; n < 150; n++) {
+      const seed = { keyLow: n, keyHigh: 5 };
+      const result = enterSectTournament(full,'sect','qi',seed);
+      if (result.ok) continue;
+      expect(result.reason).toBe('inventory_full');
+      expect(result.nextState).toBe(full);
+      expect(full.sect.tournaments).toBeUndefined();
+      const withRoom = { ...full, inventory: full.inventory.slice(0,-2) };
+      const retried = enterSectTournament(withRoom,'sect','qi',seed);
+      expect(retried.ok && retried.detail.prize.items.length).toBeGreaterThan(0);
+      return;
+    }
+    throw Error('未命中需要物品栏的名次');
   });
 });

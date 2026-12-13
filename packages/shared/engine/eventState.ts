@@ -52,6 +52,12 @@ export function validEventState(p: PlayerState) {
       Array.isArray(t.swordArenaClearedSects) &&
       new Set(t.swordArenaClearedSects).size === t.swordArenaClearedSects.length &&
       t.swordArenaClearedSects.every((id) => SECT_IDS.includes(id)) &&
+      (t.arenaWins === undefined || (t.arenaWins && typeof t.arenaWins === 'object' &&
+        !Array.isArray(t.arenaWins) && Object.entries(t.arenaWins).every(([realm, wins]) =>
+          TRIAL_CONFIG.arena.stages.some(s => s.realmId === realm) && Array.isArray(wins) &&
+          new Set(wins).size === wins.length && wins.every(id => SECT_IDS.includes(id))))) &&
+      TRIAL_CONFIG.arena.stages.every(s =>
+        (t.arenaWins?.[s.realmId]?.length === SECT_IDS.length) === p.unlockedTitleIds.includes(s.title)) &&
       typeof t.dajinPortalReady === 'boolean' &&
       (!t.dajinPortalReady || t.wendingMaxFloor >= TRIAL_CONFIG.portal.requiredTowerFloor)
     );

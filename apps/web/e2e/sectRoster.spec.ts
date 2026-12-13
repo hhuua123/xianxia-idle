@@ -17,6 +17,7 @@ function ready(): PlayerState {
   return joinSect(advanceSectDay(player, Math.floor(Date.now() / 1000)), 'qingyun').nextState;
 }
 async function seed(page: Page, player: PlayerState) {
+  player.mapProgress.lessons = [...shared.GUIDE_MODULES];
   await enterWithPlayer(page, player);
 }
 async function openRoster(page: Page) {

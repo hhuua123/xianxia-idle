@@ -1,3 +1,5 @@
+import { GameChoice } from '../game/GameFields';
+import { GameButton } from '../game/GameButton';
 import { GongfaArtwork } from '../gongfa/GongfaArtwork';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { getEquipmentStatContribution } from '@xianxia/shared';
@@ -32,7 +34,7 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
           return (
             <li key={entry.instanceId} data-active={entry.instanceId === activeId} data-instance-id={entry.instanceId}>
               {batch && (
-                <input
+                <GameChoice
                   type="checkbox"
                   aria-label={`勾选 ${item.name} #${entry.instanceId}`}
                   checked={selectedIds.has(entry.instanceId)}
@@ -40,7 +42,7 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                   onChange={() => toggle(entry.instanceId)}
                 />
               )}
-              <button type="button" className="inventory-row" aria-label={`查看${item.name}`}
+              <GameButton skin="custom" type="button" className="inventory-row" aria-label={`查看${item.name}`}
                 aria-description={entry.locked ? '已锁定' : undefined}
                 aria-current={entry.instanceId === activeId ? 'true' : undefined}
                 onClick={() => onView(entry.instanceId)}>
@@ -66,7 +68,7 @@ export function InventoryList({ rows, listRef, activeId, selectedIds, batch, blo
                         ? <span>{saleBlockLabel(saleBlock)}</span>
                         : !gear && <GameNumber value={entry.quantity} prefix="×" />}
                 </span>
-              </button>
+              </GameButton>
             </li>
           );
         })}

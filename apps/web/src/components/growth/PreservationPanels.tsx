@@ -1,3 +1,5 @@
+import { ConfirmDialog } from '../game/ConfirmButton';
+import { GameSelect } from '../game/GameFields';
 import {confirmProgressionAction} from '../../services/confirmedProgression';
 import { useActionNotice } from '../game/ActionNotice';
 import { ForgingWorkshop } from './ForgingWorkshop';
@@ -5,7 +7,6 @@ import { AlchemyWorkshop } from './AlchemyWorkshop';
 import { AttributeNumber } from '../game/AttributeNumber';
 import { AttributeBonuses, EquipmentAttributes } from '../game/EquipmentAttributes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
-import { ArtifactNurturePanel } from '../neishi/ArtifactNurturePanel';
 import { GameNumber } from '../game/GameNumber';
 import { fmtMultiplier } from '../../lib/format';
 import { formatGameNumber } from '../../utils/formatNumber';
@@ -146,9 +147,6 @@ export function PillWorkshop() {
     </ScrollCard>
   );
 }
-export function ArtifactPanel() {
-  return <ArtifactNurturePanel embedded />;
-}
 function InheritancePreview({ player }: { player: PlayerState }) {
   const [id, setId] = useState(0);
   const candidates = player.inventory.filter((entry) => {
@@ -165,7 +163,7 @@ function InheritancePreview({ player }: { player: PlayerState }) {
       {candidates.length ? (
         <label>
           纳戒中的同部位替换装备
-          <select
+          <GameSelect
             value={candidate?.instanceId ?? ''}
             onChange={(event) => setId(Number(event.target.value))}
           >
@@ -176,7 +174,7 @@ function InheritancePreview({ player }: { player: PlayerState }) {
                 {entry.instanceId}
               </option>
             ))}
-          </select>
+          </GameSelect>
         </label>
       ) : (
         <p>暂无可替换的同部位装备。</p>
@@ -259,7 +257,7 @@ export function GearWorkshop() {
         </div>
 
       </ScrollCard>
-      <ArtifactPanel />
+
     </>
   );
 }
@@ -271,11 +269,11 @@ export function SectWorkshop({ kind }: { kind: 'pill' | 'gear' }) {
 export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
   const p = useGameStore((s) => s.player),
     { notice, run } = useGrowthFeedback();
-  const [donation, setDonation] = useState<{ materialId: string; amount: number } | null>(
+  const [batch, setBatch] = useState<{ materialId: string; amount: number } | null>(
     null,
   );
   const plannedMaterial =
-    donation && CRAFTING_CONFIG.materials.find((m) => m.id === donation.materialId);
+    batch && CRAFTING_CONFIG.materials.find((m) => m.id === batch.materialId);
   const materials = CRAFTING_CONFIG.materials.filter(
     (m) => mode === 'donate' || m.refineRatio,
   );
@@ -313,7 +311,7 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
                   onClick={() =>
                     mode === 'refine'
                       ? run({ type: 'refine', materialId: m.id, batches: 1 })
-                      : setDonation({ materialId: m.id, amount: 1 })
+                      : setBatch({ materialId: m.id, amount: 1 })
                   }
                 >
                   {mode === 'refine' ? '提纯一份' : '捐献一份'}
@@ -322,11 +320,7 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
                   variant="ink"
                   disabled={!available}
                   aria-label={`${mode === 'refine' ? '提纯' : '捐献'}${m.name}全部`}
-                  onClick={() =>
-                    mode === 'refine'
-                      ? run({ type: 'refine', materialId: m.id, batches: all })
-                      : setDonation({ materialId: m.id, amount: all })
-                  }
+                  onClick={() => setBatch({ materialId: m.id, amount: all })}
                 >
                   全部
                 </SealButton>
@@ -335,35 +329,23 @@ export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
           );
         })}
       </ul>
-      {mode === 'donate' && (
-        <ScrollModal
-          open={!!donation}
-          title="确认灵材捐献"
-          onClose={() => setDonation(null)}
-        >
-          {donation && plannedMaterial && (
-            <>
-              <p className="sect-intro">
-                {plannedMaterial.name} <GameNumber value={donation.amount} suffix=" 份" /> ·
-                将获得{' '}
-                <GameNumber
-                  value={donation.amount * plannedMaterial.contributionPerUnit}
-                  suffix=" 贡献"
-                />
-                。
-              </p>
-              <SealButton
-                disabled={getMaterialAmount(p, donation.materialId) < donation.amount}
-                onClick={() => {
-                  run({ type: 'donate', ...donation });
-                  setDonation(null);
-                }}
-              >
-                确认捐献
-              </SealButton>
-            </>
+      {batch && plannedMaterial && (
+        <ConfirmDialog title={mode === 'refine' ? '整批提纯' : '确认灵材捐献'}
+          label={mode === 'refine' ? '确认提纯' : '确认捐献'} risk="change"
+          resetKey={mode + batch.materialId + batch.amount}
+          disabled={getMaterialAmount(p, batch.materialId) < batch.amount * (mode === 'refine' ? plannedMaterial.refineRatio! : 1)}
+          onCancel={() => setBatch(null)} onConfirm={() => {
+            setBatch(null);
+            run(mode === 'refine'
+              ? { type: 'refine', materialId: batch.materialId, batches: batch.amount }
+              : { type: 'donate', ...batch });
+          }}>
+          {mode === 'refine' ? (
+            <p>消耗 <strong>{plannedMaterial.name} ×{batch.amount * plannedMaterial.refineRatio!}</strong>，获得 <ItemName itemId={plannedMaterial.outputItemId!} /> ×{batch.amount}。提纯后无法还原，余量保留。</p>
+          ) : (
+            <p>捐出 <strong>{plannedMaterial.name} ×{batch.amount}</strong>，获得 {batch.amount * plannedMaterial.contributionPerUnit} 贡献。已捐材料无法取回。</p>
           )}
-        </ScrollModal>
+        </ConfirmDialog>
       )}
 
     </ScrollCard>

@@ -10,14 +10,14 @@ for(const width of [375,1280])for(const dark of [false,true])test(`公共上浮�
  await enterWithPlayer(page, p);
  await page.setViewportSize({width,height:width===375?667:800});await page.goto('/');if(dark)await toggleTheme(page);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();
  const shop=page.getByRole('region',{name:'长老丹药铺'}),card=shop.locator('article').filter({hasText:'筑基破境丹'});
- await card.getByRole('button',{name:'购得丹方',exact:true}).click();await page.getByRole('dialog',{name:'请授丹方',exact:true}).getByRole('button',{name:'确认购买',exact:true}).click();
+ await card.getByRole('button',{name:'购得丹方',exact:true}).click();
  const notice=page.locator('.floating-text.is-action-notice').filter({hasText:'丹方已掌握，可前往丹房配药'});
  await expect(notice).toHaveCount(1);await expect(notice).toHaveCSS('opacity','1');await expect(notice).toHaveCSS('animation-name','action-notice-rise');await expect(notice).toBeInViewport({ratio:1});await expect(shop.getByText('丹方已掌握，可前往丹房配药',{exact:true})).toHaveCount(0);
  expect(await page.locator('.floating-text-layer').evaluate(el=>el.matches(':popover-open'))).toBe(true);await expect(page.getByRole('dialog',{name:/交流/})).toBeVisible();await expect(card.getByRole('button',{name:'已掌握',exact:true})).toBeDisabled();
  const firstY=(await notice.boundingBox())!.y;await page.screenshot({path:`/private/tmp/action-notice-manual-${width}-${dark}.png`});
  await expect.poll(()=>notice.evaluate(el=>Number(getComputedStyle(el).opacity))).toBeLessThan(.9);expect((await notice.boundingBox())!.y).toBeLessThan(firstY);await expect(notice).toHaveCount(0,{timeout:6500});
  await shop.getByRole('button',{name:'购买丹药',exact:true}).click();const pill=shop.locator('article').filter({hasText:'筑基破境丹'});
- async function buy(){await pill.getByRole('button',{name:'购入一颗',exact:true}).click();await page.getByRole('dialog',{name:'购入灵丹',exact:true}).getByRole('button',{name:'确认购买',exact:true}).click();}
+ async function buy(){await pill.getByRole('button',{name:'购买筑基破境丹',exact:true}).click();}
  await buy();await buy();const repeated=page.locator('.floating-text.is-action-notice').filter({hasText:'购得 筑基破境丹 1颗，已收入纳戒'});await expect(repeated).toHaveCount(1);await expect(repeated).toHaveCount(0,{timeout:6500});await buy();await expect(repeated).toHaveCount(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });

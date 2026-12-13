@@ -1,3 +1,5 @@
+import { ConfirmButton } from '../components/game/ConfirmButton';
+import { GameButton } from '../components/game/GameButton';
 import { PhonePages, usePhone } from '../components/phone/PhonePages';
 import { useActionNotice } from '../components/game/ActionNotice';
 import {useTrialJourney} from '../stores/trialJourney';
@@ -45,7 +47,6 @@ import {
   SectDutyOptions,
   SectDutyDialogs,
 } from '../components/sect/SectDutyPanel';
-import { TrialPanel } from '../components/events/WorldPanels';
 import { SectWorkshop } from '../components/growth/PreservationPanels';
 import './sect-manor.css';
 
@@ -105,7 +106,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <div className="space-y-4">
           <p className="text-sm leading-7">
             确认叛离{current?.name}
-            ？本门专属功法及其全部修炼进度将立即清除，所有专属秘籍副本（含锁定）将被收回，职务与未用贡献归零。
+            ？本门专属功法及其全部修炼进度将立即清除，所有专属秘籍副本（含锁定）将被收回，职务与未用贡献（{sect.contribution} 点）归零，无法恢复。
           </p>
           <p className="text-sm leading-7 text-[var(--accent-cinnabar)]">
             原宗门将视你为仇敌，坊市价格
@@ -113,7 +114,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{labels.intimidationRealmName}</RealmLabel>
             威慑才能重返山门。每日领取记录不会重置。正在执行的差事和排队指令也会清除。
           </p>
-          <SealButton
+          <ConfirmButton risk="permanent" resetKey={sect.currentSectId ?? ""}
             variant="cinnabar"
             className="w-full"
             onClick={() => {
@@ -122,7 +123,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             }}
           >
             确认叛门
-          </SealButton>
+          </ConfirmButton>
         </div>
       </ScrollModal>
       <ScrollModal
@@ -137,7 +138,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 ? `仇恨：价格 ${labels.hostileMultiplier}，核心商品禁售。`
                 : '来客以灵石购买，本门弟子以贡献兑换。'}
             </p>
-            <GoodsList sectId={target.id} goods={target.shop} onResult={notify} />
+            <GoodsList sectId={target.id} goods={target.shop} />
           </>
         )}
       </ScrollModal>
@@ -380,7 +381,7 @@ function SectResidence({
     <header className="library-page-top"><GameBackButton label="返回宗门" onClick={()=>setCatalogueOpen(false)}/><h1>{building.name} <small>{current.name}</small></h1><span><RealmLabel realmId={player.realm.realmId}/> · 宗门贡献 <GameNumber value={sect.contribution}/></span></header>
     <header className="library-elder"><img src={npc.avatar} alt=""/><div><strong>{npc.name}</strong><small>{npc.role}</small></div><p>「{npc.dialogue}」</p><SealButton variant="ink" onClick={()=>setConversation(true)}>与其交流</SealButton></header>
 
-    {building.id==='library'?<SectLibrary player={player} sect={current} run={run}/>:<SectMarket sect={current} onResult={notify}/>}
+    {building.id==='library'?<SectLibrary player={player} sect={current} run={run}/>:<SectMarket sect={current}/>}
     {conversation&&<SectNpcDialog npc={npc} sect={current} building={building} onClose={()=>setConversation(false)} onService={()=>setConversation(false)}/>}
   </main>;
   return (
@@ -425,7 +426,7 @@ function SectResidence({
         {SECT_CONFIG.buildings.map((entry) => {
           const locked = entry.id === 'forbidden' && forbiddenLocked;
           return (
-            <button
+            <GameButton skin="custom"
               key={entry.id}
               type="button"
               aria-label={entry.name}
@@ -457,7 +458,7 @@ function SectResidence({
               ) : (entry.id === 'hall' && hasDaily) || (entry.id === 'enforce' && tournamentToday) ? (
                 <span className="sect-building-dot" aria-hidden="true" />
               ) : null}
-            </button>
+            </GameButton>
           );
         })}
       </nav>
@@ -469,8 +470,9 @@ function SectResidence({
           <ul>
             {npcs.map((person) => (
               <li key={person.id}>
-                <button
+                <GameButton skin="custom"
                   type="button"
+                  aria-label={`${person.role} · ${person.name}`}
                   aria-pressed={person.id === npc.id}
                   onClick={() => {
                     select({ ...desk, npcs: { ...desk.npcs, [building.id]: person.id } });
@@ -482,7 +484,7 @@ function SectResidence({
                     <small>{person.role}</small>
                     <strong>{person.name}</strong>
                   </span>
-                </button>
+                </GameButton>
               </li>
             ))}
           </ul>
@@ -501,7 +503,7 @@ function SectResidence({
           {tasks && (
             <nav className="sect-manor-tasks" aria-label={`${npc.role}事务`}>
               {tasks.map((entry) => (
-                <button
+                <GameButton skin="tab" fit
                   key={entry}
                   type="button"
                   aria-pressed={entry === task}
@@ -510,7 +512,7 @@ function SectResidence({
                   }
                 >
                   {entry}
-                </button>
+                </GameButton>
               ))}
             </nav>
           )}

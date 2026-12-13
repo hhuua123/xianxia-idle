@@ -1,3 +1,5 @@
+import { ConfirmDialog } from '../game/ConfirmButton';
+import { GameButton } from '../game/GameButton';
 import {
   MAP_CONFIG,
   getExpeditionCheckpoint,
@@ -13,7 +15,7 @@ import {
   type PlayerState,
   type SecretRealmConfig,
 } from '@xianxia/shared';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SealButton } from '../game/SealButton';
 import type { MapCommand, MapFeedback } from '../../stores/gameStore';
 import {ExpeditionRestart} from './ExpeditionRestart';
@@ -126,7 +128,7 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
           {paths.map((path, index) => {
             const meta = path === 'encounter' && chainDue ? CHAIN_PATH : PATHS[path];
             return (
-              <button
+              <GameButton skin="custom"
                 key={`${path}-${index}`}
                 type="button"
                 className={`expedition-path is-${meta.tone}`}
@@ -138,7 +140,7 @@ export function ExpeditionActions({ player, realmId, disabled, busy, cost, onAct
                 <span className="expedition-path-name">{meta.name}</span>
                 <span className="expedition-path-risk">{meta.risk}</span>
                 <span className="expedition-path-yield">{meta.yield}</span>
-              </button>
+              </GameButton>
             );
           })}
         </div>
@@ -178,6 +180,7 @@ export function EncounterBody({ player, notice, onChoose }: {
   notice: ReactNode;
   onChoose: (index: number) => void;
 }) {
+  const [exit, setExit] = useState<{ id: string; index: number } | null>(null);
   const pending = player.mapProgress.pendingSecretEncounter;
   const found = pending && getSecretEncounter(pending.realmId, pending.encounterId);
   if (!found) return null;
@@ -204,7 +207,8 @@ export function EncounterBody({ player, notice, onChoose }: {
           short = hpCost && hp <= hpCost ? '气血不足' : unitsToMicros(stoneCost) > stones ? '灵石不足' : '';
         return (
           <SealButton key={choice.label} variant={choice.advance ? 'gold' : 'jade'} className="w-full encounter-choice"
-            disabled={!!short} onClick={() => onChoose(i)}>
+            disabled={!!short} onClick={() => chainIndex !== undefined && !choice.advance
+              ? setExit({ id: pending.encounterId, index: i }) : onChoose(i)}>
             {choice.label}
             {choice.advance && <small className="encounter-tag">{chainIndex === chain.nodes.length - 1 ? '圆满此链' : '续下一节'}</small>}
             {(hpCost || stoneCost) ? (
@@ -215,6 +219,13 @@ export function EncounterBody({ player, notice, onChoose }: {
           </SealButton>
         );
       })}
+      {exit && exit.id === pending.encounterId && (
+        <ConfirmDialog title="了结奇遇链" label="确认了结" risk="change" resetKey={exit.id}
+          onCancel={() => setExit(null)} onConfirm={() => { setExit(null); onChoose(exit.index); }}>
+          <p>选择「{encounter.choices[exit.index].label}」后，只结算本次选择。</p>
+          <p><strong>「{chain.title}」将永久结束。</strong>无法再续此链或获得圆满奖励，已得奖励保留。</p>
+        </ConfirmDialog>
+      )}
       {chainIndex !== undefined && (
         <p className="encounter-chain-note">
           {chainIndex === chain.nodes.length - 1 ? '圆满后另得此链奖励：下一品入门装备一件及精魄、妖丹。' : '不续则此链就此了结，不再出现。'}

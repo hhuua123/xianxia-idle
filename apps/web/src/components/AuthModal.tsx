@@ -1,3 +1,5 @@
+import { GameButton } from './game/GameButton';
+import { Practice } from './travel/Puzzle';
 import {AssetDownload} from './account/AssetDownload';
 import {restoreImages, useImageDownload} from '../services/imageDownload';
 import { UpdateControls } from './account/UpdateControls';
@@ -14,7 +16,7 @@ import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
 import type { BattleSceneRef } from '../lib/battleScenes';
 import { COMMERCE_CONFIG, type ExploreBattle, type TrialDetail, getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
-import { currentBattleScene, isBackgroundReceipt, isReceiptClaimed } from '../services/receiptClaims';
+import { currentBattleScene, isBackgroundReceipt, isReceiptClaimed, useBattleScene } from '../services/receiptClaims';
 
 type SyncBattle = { scene?: BattleSceneRef; report: BattleResult; title?: string; reward?: MapReward };
 const OPEN_SETTINGS_EVENT = 'xianxia-open-settings';
@@ -55,11 +57,15 @@ export function AuthModal() {
     [open, setOpen] = useState(false),
     [switching, setSwitching] = useState(false),
     [confirmLogout, setConfirmLogout] = useState(false),
-    [error, setError] = useActionNotice(''),
+    [, setError] = useActionNotice(''),
     [busy, setBusy] = useState<string | null>(null),
     [recent, setRecent] = useState<SyncBattle[]>([]),
     [reports, setReports] = useState<SyncBattle[]>([]);
   const saveEpoch = useGameStore(s => s.inventorySaveEpoch);
+  const tab = useGameStore(s => s.activeTab);
+  useBattleScene(open);
+  // A report queued for an earlier tab must not appear over a different task.
+  useEffect(() => { setReports([]); }, [tab]);
   useEffect(() => { setRecent([]); setReports([]); }, [status.generation, saveEpoch]);
   useSyncExternalStore(accountMemory.subscribe, accountMemory.snapshot);
   const accounts = accountMemory.list(syncClient.getApiBaseUrl());
@@ -122,6 +128,8 @@ export function AuthModal() {
             trial?: TrialDetail['trial'];
             fateRemark?: string;
           };
+          // The tribulation ceremony owns both outcomes, including its demon battle.
+          if (r.kind === 'realm-tribulation') continue;
           if (r.report) {
             const guard = r.kind === 'commerce_golem' && r.golemId ? getCommerceGolem(r.golemId) : undefined;
             const floor = guard && COMMERCE_CONFIG.floors.find(f => f.guard.id === r.golemId);
@@ -146,25 +154,27 @@ export function AuthModal() {
           }
           if (r.fateRemark) floatText(r.fateRemark, 'gold');
           else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
-          else if (r.success === false && !('message' in r)) floatText('本次未成，请调整后再试', 'cinnabar');
+          else if (r.success === false && !('message' in r)) floatText('未能完成，请调整后再试', 'cinnabar');
           else if (r.text && !r.reward?.items?.length && r.kind !== 'sweep') floatText(r.text, 'jade');
         }
         if (battles.length) setRecent(battles);
-        if (autoplay.length) setReports(autoplay);
+        if (autoplay.length && !document.hidden && useGameStore.getState().activeTab !== 'bag') setReports(autoplay);
       });
     };
     window.addEventListener('xianxia-sync-results', listener);
     return () => window.removeEventListener('xianxia-sync-results', listener);
   }, []);
   const profile = status.profile;
+  const dark = useGameStore(s=>s.isDark);
+  const [practice, setPractice] = useState(false);
   useEffect(()=>{
     if(profile && useImageDownload.getState().phase==='idle') void restoreImages();
   },[profile]);
   return (
     <>
       <SettingsButton onClick={() => setOpen(true)} />
-      <ScrollModal open={open} title="系统设置" onClose={() => { setOpen(false); setSwitching(false); setConfirmLogout(false); }}>
-        <section className="settings-account" aria-label="当前账号">
+      <ScrollModal scene closePosition="top-right" className="ct-dialog ct-settings" open={open} title="系统设置" onClose={() => { setOpen(false); setSwitching(false); setConfirmLogout(false); }}>
+        <div className="ct-account"><section className="settings-account" aria-label="当前账号">
           <PlayerAvatar profile={profile} size="md" />
           <div className="settings-account-text">
             <strong>
@@ -185,6 +195,7 @@ export function AuthModal() {
             退出登录
           </SealButton>
         </div>
+        </div>
         {switching && (
           <div className="settings-switch-foot">
             <AccountList
@@ -192,7 +203,7 @@ export function AuthModal() {
               current={status.username}
               busy={busy && busy !== 'logout' ? busy : null}
               onPick={(account) => void pick(account)}
-              onForget={(account) => void accountMemory.forget(account.apiBaseUrl, account.username)}
+              onForget={(account) => accountMemory.forget(account.apiBaseUrl, account.username)}
             />
             <SealButton variant="ink" disabled={!!busy} onClick={() => void run('other', async () => { await signOut({ blankForm: true }); setOpen(false); })}>
               登录其他账号
@@ -209,8 +220,7 @@ export function AuthModal() {
             </SealButton>
           </div>
         )}
-        {error && <p className="gate-error" role="alert">{error}</p>}
-        <UpdateControls disabled={!!busy} />
+
         <div className="sync-strip" aria-label="同步状态">
           <svg
             width="16"
@@ -240,19 +250,28 @@ export function AuthModal() {
             立即同步
           </SealButton>
         </div>
-        <SealButton
-          variant="ink"
-          aria-label="切换昼夜主题"
-          onClick={() => useGameStore.getState().toggleTheme()}
-        >
-          切换昼夜主题
-        </SealButton>
+        <GameButton skin="custom" className="ct-banner" aria-label="小游戏练习" onClick={()=>setPractice(true)}>
+          <strong>小游戏练习</strong><span>自选难度 · 无奖励</span><b aria-hidden="true">›</b>
+        </GameButton>
+        <div className="ct-pref">
+          <div className="ct-row"><span>昼夜主题</span>
+            <GameButton skin="custom" aria-label="切换昼夜主题" className="ct-theme" aria-pressed={dark} onClick={()=>useGameStore.getState().toggleTheme()}>
+              <span>白昼</span><span>夜色</span>
+            </GameButton>
+          </div>
+          <BattleMotionSetting />
+        </div>
         {recent.length > 0 && <SealButton variant="ink" onClick={() => {
           setOpen(false);
           setReports(recent);
         }}>查看最近战报</SealButton>}
-        <BattleMotionSetting />
-        <AssetDownload />
+        <div className="ct-resources">
+          <UpdateControls disabled={!!busy} />
+          <AssetDownload />
+        </div>
+      </ScrollModal>
+      <ScrollModal scene closePosition="top-right" className="ct-dialog" open={open && practice} title="小游戏练习" onClose={()=>setPractice(false)}>
+        <Practice />
       </ScrollModal>
       <BattleReportModal
         report={reports[0]?.report ?? null}
@@ -270,15 +289,15 @@ function BattleMotionSetting() {
   const { pref } = useBattleMotion();
   const options: [BattleMotionPref, string][] = [['system', '跟随系统'], ['full', '完整演出'], ['reduced', '减少动态']];
   return (
-    <div className="auth-form" role="radiogroup" aria-label="战斗演出动态">
-      <span>战斗演出动态</span>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+    <div className="ct-row" role="radiogroup" aria-label="战斗演出动态">
+      <span>战斗演出</span>
+      <div className="ct-motion">
         {options.map(([value, label]) => (
-          <SealButton key={value} variant={pref === value ? 'jade' : 'ink'} role="radio" aria-checked={pref === value}
-            onClick={() => setBattleMotion(value)}>{label}</SealButton>
+          <GameButton skin="custom" key={value} role="radio" aria-checked={pref === value}
+            onClick={() => setBattleMotion(value)}>{label}</GameButton>
         ))}
       </div>
-      <small className="sect-intro">减少动态时头像不再突进，仍显示出手者、招式和数值。只保存在本机。</small>
+
     </div>
   );
 }

@@ -37,7 +37,7 @@ async function seed(page: Page) {
   }
   p.lifespan.base = getRealmConfig('yuanying').baseLifespan;
   p.age = 33;
-  p.natalArtifact.unlocked = true;
+
   p.resources.spiritStone = unitsToMicros(50000);
   p = joinSect(p, 'qingyun').nextState;
   p.sect.rank = 4;
@@ -56,7 +56,9 @@ async function closeBattle(p: Page, file:string) {
   await expect(p.locator('.xl-night')).toHaveAttribute('src',`/assets/battle/scenes/${file}.webp`);
   await button(p, '跳过直达结算').click();
   await expect(p.locator('.battle-settlement')).toContainText('胜');
-  await button(p, '关闭').click();
+  await p.locator('.battle-modal[open]').getByRole('button', {name:'关闭',exact:true}).click();
+  const desk = p.getByRole('dialog', {name: /^(宗门禁地|问鼎碑)$/});
+  if (await desk.isVisible()) await desk.getByRole('button', {name:'关闭',exact:true}).click();
 }
 async function capture(p: Page, width: number, name: string) {
   await expect(p.locator('.floating-text')).toHaveCount(0,{timeout:8000});
@@ -131,15 +133,52 @@ for (const width of [375, 1280]) {
     await button(page, '返回山河图').click();
     await inspectAtlasNode(page, '论剑台');
     await button(page, '进入论剑台').click();
+    await page.locator('.sword-court nav button').first().click();
     await button(page, '论剑青云剑宗').click();
     await closeBattle(page,'sword_arena_qingyun');
     await expect(button(page, '论剑青云剑宗')).toBeDisabled();
     await expect(
-      page.getByText(TRIAL_CONFIG.arena.projections[0].title, { exact: true }),
+      page.getByText(TRIAL_CONFIG.arena.stages[0].title, { exact: true }),
     ).toBeVisible();
+    expect((await saved(page)).unlockedTitleIds).not.toContain(TRIAL_CONFIG.arena.stages[0].title);
     await capture(page, width, 'arena');
     const after = await saved(page);
     await page.reload();
     expect((await saved(page)).trials).toEqual(after.trials);
   });
 }
+
+for (const width of [375, 1280]) test(`论剑三境、六派称号与佩戴 ${width}`, async ({page}) => {
+  await page.setViewportSize({ width, height: width === 375 ? 812 : 780 });
+  await seed(page);
+  await nav(page, '大地图');
+  await inspectAtlasNode(page, '论剑台');
+  await button(page, '进入论剑台').click();
+  const tabs = page.locator('.sword-court nav button');
+  await expect(tabs.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  for (const i of [1, 0]) {
+    await tabs.nth(i).click();
+    await expect(page.locator('.sword-honor')).toContainText(TRIAL_CONFIG.arena.stages[i].title);
+  }
+  await expect(page.locator('.sword-roster img')).toHaveCount(6);
+  await page.locator('.sword-hall img').evaluateAll(imgs => Promise.all(imgs.map(img => (img as HTMLImageElement).decode())));
+  await page.screenshot({ path:test.info().outputPath('arena.png') });
+  expect(await page.locator('.sword-hall').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  const title = TRIAL_CONFIG.arena.stages[0].title;
+  for(const [i,projection] of TRIAL_CONFIG.arena.projections.entries()) {
+    const name = shared.getSectConfig(projection.sectId)!.name;
+    await button(page, '查看'+name+'投影').click();
+    await expect(page.locator('.sword-profile')).toContainText(projection.enemy.intro);
+    await button(page,'论剑'+name).click();
+    await closeBattle(page,'sword_arena_'+projection.sectId);
+    await expect(button(page,'论剑'+name)).toBeDisabled();
+    const snapshot=await saved(page);
+    expect(snapshot.trials.arenaWins?.qi).toHaveLength(i+1);
+    expect(snapshot.unlockedTitleIds.includes(title)).toBe(i===5);
+  }
+  await button(page,'佩戴称号').click();
+  await expect(button(page,'已佩戴')).toBeVisible();
+  expect((await saved(page)).equippedTitleId).toBe(title);
+  await tabs.nth(1).click();
+  await expect(button(page,'论剑青云剑宗')).toBeEnabled();
+});

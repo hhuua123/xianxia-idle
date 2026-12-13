@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '../game/ConfirmButton';
 import { usePresentationElapsed } from '../../hooks/usePresentationElapsed';
 import { useState } from 'react';
 import { getSectDuty, getCurrentSectDuties, SECT_CONFIG, type SectDutyId, type SectState } from '@xianxia/shared';
@@ -84,6 +85,7 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
   const player = useGameStore((s) => s.player);
   const entries = getCurrentSectDuties(player);
   const duty = sect.activeDuty;
+  const [review, setReview] = useState<{ from: SectDutyId; to?: SectDutyId } | null>(null);
   const [selected, setSelected] = useState<SectDutyId>(
     entries.find((d) => d.id === duty?.dutyId)?.id ?? entries[0]?.id ?? 'qi_basic',
   );
@@ -157,13 +159,7 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
             <SealButton
               variant="ink"
               disabled={!activeSelected?.eligible}
-              onClick={() =>
-                run({
-                  type: 'dutyChange',
-                  change: { type: 'switch', nextDutyId: selectedId },
-                  when: 'now',
-                })
-              }
+              onClick={() => setReview({ from: duty.dutyId, to: selectedId })}
             >
               立即调换
             </SealButton>
@@ -183,9 +179,7 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
         {duty && (
           <SealButton
             variant="ink"
-            onClick={() =>
-              run({ type: 'dutyChange', change: { type: 'stop' }, when: 'now' })
-            }
+            onClick={() => setReview({ from: duty.dutyId })}
           >
             立即停止
           </SealButton>
@@ -196,6 +190,18 @@ export function SectDutyOptions({ sect, run }: { sect: SectState; run: Run }) {
           </SealButton>
         )}
       </div>
+      {review && <ConfirmDialog title={review.to ? '立即调换差事' : '立即停止差事'}
+        label={review.to ? '确认调换' : '确认停止'} risk="change" resetKey={JSON.stringify(review)}
+        disabled={review.from !== duty?.dutyId || (!!review.to && !entries.some(e => e.id === review.to && e.eligible))}
+        onCancel={() => setReview(null)} onConfirm={() => {
+          setReview(null);
+          run({ type: 'dutyChange', when: 'now', change: review.to
+            ? { type: 'switch', nextDutyId: review.to } : { type: 'stop' } });
+        }}>
+        <p>立即停止「{getSectDuty(review.from)?.name}」{review.to && <>，改任「{getSectDuty(review.to)?.name}」</>}。</p>
+        <p><strong>当前轮进度将清零，本轮贡献不结算。</strong>已到账贡献保留，原排队指令一并取消。</p>
+        {review.from !== duty?.dutyId && <p role="alert">差事已变化，请取消后重新选择。</p>}
+      </ConfirmDialog>}
       <p className="sect-meta">
         立即更换或停止只舍弃未结算的本轮进度。差事持续执役，离线时间与修为一同结算。
       </p>

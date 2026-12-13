@@ -38,6 +38,24 @@ async function openDesk(page: Page) {
 const noOverflow = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
+async function checkPrizes(page: Page, width: number) {
+  const entry = page.getByRole('button', { name: '查看名次奖励' });
+  if (width === 375 && !await entry.isVisible()) {
+    await page.getByRole('navigation', { name: '执法堂翻页' }).getByRole('button', { name: /下一页/ }).click();
+  }
+  await shot(page, 'desk-prize-' + width);
+  await entry.click();
+  const sheet = page.getByRole('dialog', { name: '名次奖励' });
+  await expect(sheet.locator('tbody tr')).toHaveCount(13);
+  await expect(sheet).toContainText('练气破境丹');
+  await expect(sheet).toContainText('半小时');
+  await expect(sheet.locator('tbody tr').last()).toContainText('33–64');
+  await sheet.locator('img').evaluateAll(nodes => Promise.all(nodes.map(i => (i as HTMLImageElement).decode())));
+  expect(await sheet.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await shot(page, 'prizes-' + width);
+  await sheet.getByRole('button', { name: '关闭' }).click();
+}
+
 test('执法堂报名内部大比：抽签、登台、揭晓、颁奖、榜单 1280px', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await seed(page, ready());
@@ -45,6 +63,7 @@ test('执法堂报名内部大比：抽签、登台、揭晓、颁奖、榜单 1
   await expect(page.getByText('未报名')).toBeVisible();
   await expect(page.getByText('练气场', { exact: true })).toBeVisible();
   await shot(page, 'desk-1280');
+  await checkPrizes(page, 1280);
 
   await page.getByRole('button', { name: '击鼓报名' }).click();
   const stage = page.getByRole('dialog', { name: '宗门大比 · 练气场' });
@@ -74,6 +93,7 @@ test('执法堂报名内部大比：抽签、登台、揭晓、颁奖、榜单 1
   await expect(awards).toBeVisible();
   await expect(awards.getByText(/你：第 \d+ 名/)).toBeVisible();
   await expect(awards.getByLabel('第四至第十名').locator('li')).toHaveCount(7);
+  await expect(awards.getByLabel('本场所得')).toContainText('灵石 ×');
   await shot(page, 'awards-1280');
   await awards.getByRole('button', { name: '离开擂台' }).click();
   await expect(stage).toBeHidden();
@@ -97,6 +117,7 @@ test('大比舞台在 375 竖屏：轮次页签、全图与颁奖不横向溢出
   await page.setViewportSize({ width: 375, height: 812 });
   await seed(page, ready());
   await openDesk(page);
+  await checkPrizes(page, 375);
   await noOverflow(page);
   await page.getByRole('button', { name: '击鼓报名' }).click();
   const stage = page.getByRole('dialog', { name: '宗门大比 · 练气场' });
@@ -166,6 +187,7 @@ test('内部大比前八：颁奖页资格卡直达川国报名，川国大比�
   expect(sects).toBeGreaterThan(1);
   await shot(page, 'chuanguo-1280');
   await chuanguo.getByRole('button', { name: '跳过至颁奖' }).click();
+  await expect(chuanguo.getByLabel('本场所得')).toContainText('已发放');
   await expect(chuanguo.getByText(/川国大比 · 练气场魁首/)).toBeVisible();
   await expect(chuanguo.getByText('川国大比 · 已获资格')).toHaveCount(0);
 });

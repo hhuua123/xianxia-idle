@@ -1,3 +1,4 @@
+import { activeArtifact, artifactBonuses, getArtifactBuild } from './artifactRules';
 import { petV3OwnerBonuses } from './petV3';
 import { systemStatBonuses } from './systemEffects';
 import { alchemyBonuses } from './alchemy';
@@ -103,8 +104,6 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
         add(kind, id, cfg.statBonuses, 1 + (learned.level - 1) * SKILL_CONFIG.levelStatGrowth);
     }
   }
-  if (state.natalArtifact.unlocked)
-    add('artifact', 'natalArtifact', CRAFTING_CONFIG.artifact.statsPerLevel, state.natalArtifact.level);
   for (const [stat, value] of Object.entries(systemStatBonuses(state)))
     if (value) add('system', stat, { [stat]: value }, 1);
   const activePet = includePet ? getActivePet(state) : undefined;
@@ -153,14 +152,19 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
     const bonuses=petV3OwnerBonuses(state.pets.owned.flatMap(p=>p.v3?[{speciesId:p.speciesId,progress:p.v3}]:[]));
     for(const key of COMBAT_STAT_IDS)if(bonuses[key])add('pet','royal-contracts',{[key]:result[key]},bonuses[key]);
   }
+  const artifact=activeArtifact(state);
+  if(artifact&&getArtifactBuild(state)){
+    const bonus=artifactBonuses(artifact,base,result);
+    for(const [source,values] of Object.entries(bonus))add('artifact',source,values,1);
+  }
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
   const resonanceFactor = state.qiEconomyRulesVersion ? 1 : 1 + (getSpiritResonance(state)?.bonusRate ?? 0);
   const decayFactor = decaying ? SKILL_CONFIG.decayRate : 1;
   const multiplier = resonanceFactor * decayFactor;
   for (const key of COMBAT_STAT_IDS) {
     const before = result[key];
-    result[key] = before * multiplier;
-    if (resonanceFactor !== 1 || decayFactor !== 1) record?.(key, {
+    result[key] = artifact ? Math.round(before * multiplier * 1e6) / 1e6 : before * multiplier;
+    if (artifact || resonanceFactor !== 1 || decayFactor !== 1) record?.(key, {
       kind: 'multiplier', sourceId: 'final', operation: 'multiply', raw: before,
       factor: multiplier, before, after: result[key], resonanceFactor, decayFactor,
     });
@@ -191,20 +195,24 @@ export function getOriginCultivationMultiplier(state: PlayerState) {
           SKILL_CONFIG.originEfficiencyDenominator
     : 1;
 }
+export const PLAYER_COMBAT_PLACEHOLDER = '无名散修';
+
 export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
   const { power: _power, decaying: _decaying, ...stats } = computeCombatStats(state);
+  const artifact = getArtifactBuild(state);
   const pet = getActivePet(state);
   const aura = getPetAura(pet);
   const auraDelta = aura ? stats[aura.stat] - calculateCombatStats(state, undefined, false)[aura.stat] : 0;
   return {
     id: 'player',
+    ...(artifact ? {artifact} : {}),
     ...(state.petSystemVersion === 2 ? {
       petSystemVersion: 2 as const,
-      ...(pet ? {activePet: getPetBattleInput(pet), ...(aura ? {petAura: {stat: aura.stat, delta: auraDelta}} : {})} : {}),
+      ...(pet ? {activePet: getPetBattleInput(pet,artifact), ...(aura ? {petAura: {stat: aura.stat, delta: auraDelta}} : {})} : {}),
     } : { companions: state.companions.activeIds.map((id) => ({
       ...state.companions.owned.find((c) => c.id === id)!,
     })) }),
-    name: '无名散修',
+    name: PLAYER_COMBAT_PLACEHOLDER,
     portrait: battlePortraitPath(BATTLE_FORMATIONS.playerPortrait),
     stats,
     skills: state.skills.activeSkillIds.map((skillId) => ({

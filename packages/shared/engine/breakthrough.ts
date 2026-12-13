@@ -253,8 +253,6 @@ export function attemptRealmBreakthrough(
       realmId: toRealmId, periodIndex: 0, layer: 1,
     });
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
-    if (meetsGrowthRealm(next, CRAFTING_CONFIG.artifact.unlockRealm))
-      next.natalArtifact.unlocked = true;
     if (!tutorial) {
       next.breakthroughFailCount = 0;
       next.injury = { active: false, healAtAge: 0 };
@@ -299,8 +297,6 @@ export function attemptRealmBreakthrough(
       realmId: toRealmId, periodIndex: 0, layer: 1,
     });
     next.lifespan = { ...next.lifespan, base: toRealm.baseLifespan };
-    if (meetsGrowthRealm(next, CRAFTING_CONFIG.artifact.unlockRealm))
-      next.natalArtifact.unlocked = true;
     next.breakthroughFailCount = 0;
     next.injury = { active: false, healAtAge: 0 };
     return {

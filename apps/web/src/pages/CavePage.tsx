@@ -1,3 +1,6 @@
+import { ConfirmDialog } from '../components/game/ConfirmButton';
+import { GameButton } from '../components/game/GameButton';
+import { ActionStatus } from '../components/game/ActionStatus';
 import { PhonePages, usePhone } from '../components/phone/PhonePages';
 import { PhonePanel } from '../components/phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
@@ -22,6 +25,7 @@ import {
   getFoodNetMicroPerSecond,
   resourceUnits,
   refineRawOre,
+  REFINEMENT_CONFIG,
   type CaveFacilityId,
   type PlayerState,
   type SyncResponse,
@@ -185,13 +189,13 @@ function FacilityPanel({
                       </span>
                     )}
                     {shortfall > 0 && source && source !== id && (
-                      <button
+                      <GameButton skin="link" fit
                         className="cave-jump"
                         type="button"
                         onClick={() => onJump(source)}
                       >
                         前往{getFacilityConfig(source).name}
-                      </button>
+                      </GameButton>
                     )}
                   </li>
                 );
@@ -240,6 +244,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
     }
   }, [dispatchOpen, syncStatus.busy]);
   const [refinement, setRefinement] = useState<Refinement | null>(null);
+  const [oreBatch, setOreBatch] = useState(0);
   const [refining, setRefining] = useState(false);
   const waitingOre = useRef(false);
   const [notice, setNotice] = useActionNotice('');
@@ -289,8 +294,9 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
     return () => window.removeEventListener('xianxia-sync-results', receive);
   }, []);
   const refine = async () => {
-    if (refining) return;
-    const result = await settledLocalAction(useGameStore.getState().refineAll());
+    if (refining || !oreBatch || rawOre < oreBatch) return;
+    setOreBatch(0);
+    const result = await settledLocalAction(useGameStore.getState().refineOre(oreBatch));
     if (result.detail) {
       setRefinement(result.detail);
       floatText(result.detail.marrowCount > 0 ? '切出极品灵髓！' : '原石炼成灵石', 'gold');
@@ -349,7 +355,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                 {CAVE_FACILITIES.map(({ id, name }) => {
                   const [x, y] = landmarks[id];
                   return (
-                    <button
+                    <GameButton skin="custom"
                       type="button"
                       key={id}
                       ref={(node) => {
@@ -369,16 +375,16 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                       <CaveIncomeFloat id={id}/>
                       <small>{player.caveFacilityLevels[id]} 级</small>
                       {player.qiV2 && <small className="cave-economy-eta">{caveEtaText(getCaveV2Forecast(player,id).eta)}</small>}
-                    </button>
+                    </GameButton>
                   );
                 })}
-                <button
+                <GameButton skin="custom"
                   type="button"
                   className="cave-landmark cave-landmark-workshop"
                   onClick={() => changeView('workshop')}
                 >
                   进入精炼工坊
-                </button>
+                </GameButton>
               </div>
             </div>
             {phone && <div className="phone-estate">
@@ -411,20 +417,20 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
             </div>
             <PhonePages label="精炼工坊"><section className="cave-panel" aria-label="精炼工坊">
               <nav className="cave-workshop-tabs" aria-label="精炼方式">
-                <button
+                <GameButton skin="tab" fit
                   type="button"
                   aria-pressed={refineView === 'ore'}
                   onClick={() => setRefineView('ore')}
                 >
                   原石精炼
-                </button>
-                <button
+                </GameButton>
+                <GameButton skin="tab" fit
                   type="button"
                   aria-pressed={refineView === 'materials'}
                   onClick={() => setRefineView('materials')}
                 >
                   灵材提纯
-                </button>
+                </GameButton>
               </nav>
               {refineView === 'materials' ? (
                 <MaterialPanel mode="refine" />
@@ -440,7 +446,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                     整颗原石炼为灵石，余量留在洞府。偶尔可切出极品灵髓。
                   </p>
                   {rawOre >= 1 ? (
-                    <SealButton className="w-full" disabled={refining} onClick={refine}>
+                    <SealButton className="w-full" disabled={refining} onClick={() => setOreBatch(Math.floor(rawOre))}>
                       {refining ? '精炼中…' : '一键全部精炼'}
                     </SealButton>
                   ) : (
@@ -453,35 +459,30 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
             </section></PhonePages>
           </div>
         )}
-        <div className="cave-toasts"><ActionNotice message={syncStatus.qiActionPending ? '' : syncStatus.qiActionNotice} announceInitial={false}/>
+        <ActionNotice message={syncStatus.qiActionPending ? '' : syncStatus.qiActionNotice} announceInitial={false}/>
           {player.qiEconomyRulesVersion && syncStatus.qiActionPending && !syncStatus.busy && (
-            <p className="cave-notice" role="status">
+            <ActionStatus>
               操作待回执 · {syncStatus.message}
-              <button className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</button>
-            </p>
+              <GameButton skin="link" fit className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</GameButton>
+            </ActionStatus>
           )}
-
-        </div>
       </div>
       <footer className={`cave-command${player.qiV2 ? " cave-economy-command" : ""}`}>
         {syncStatus.caveAssignmentsPending && !syncStatus.busy && (
-          <div className="cave-dispatch-sync">
-            <span role="status">
-              灵仆调配待同步 · {syncStatus.message}。队列已保留。
+          <ActionStatus className="cave-dispatch-sync">
+            <span>
+              灵仆调配待同步 · 队列已保留
+              {syncStatus.needsReauth && '，请重新登录'}
             </span>
             {syncStatus.authenticated && (
               <SealButton
                 variant="ink"
-                onClick={() => {
-                  void syncClient
-                    .syncNow()
-                    .then(() => setNotice(syncClient.getSnapshot().message));
-                }}
+                onClick={() => void syncClient.syncNow()}
               >
                 {syncStatus.message === '待同步' ? '同步调配' : '重试调度同步'}
               </SealButton>
             )}
-          </div>
+          </ActionStatus>
         )}
 
         <nav className="cave-views" aria-label="洞府场景">
@@ -491,7 +492,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
               ['workshop', '炼', '精炼工坊'],
             ] as const
           ).map(([id, stamp, label]) => (
-            <button
+            <GameButton skin="custom"
               type="button"
               key={id}
               aria-pressed={id === view}
@@ -499,7 +500,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
             >
               <span aria-hidden="true">{stamp}</span>
               {label}
-            </button>
+            </GameButton>
           ))}
         </nav>
         {!player.qiV2 && <div
@@ -540,15 +541,20 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
           onClose={() => setDispatchOpen(false)}
           onApply={async (before, after, reactivate) => {
             const result = await settledLocalAction(dispatch(before, after, { reactivate }));
-            if (result.ok) {
-              if (result.sync) {
-                void result.sync.then(() => setNotice(syncClient.getSnapshot().message));
-              } else floatText('灵仆分工已更新');
-            }
+            // 网络异常时保留上方的重试入口，避免同一回执再弹出一条提示。
+            if (result.ok && result.sync) void result.sync.then(() => {
+              const latest = syncClient.getSnapshot();
+              if (!latest.caveAssignmentsPending) setNotice(latest.message);
+            });
             return result;
           }}
         />
       )}
+      {oreBatch > 0 && <ConfirmDialog title="整批精炼原石" label="确认精炼" risk="change" resetKey={oreBatch}
+        disabled={refining || rawOre < oreBatch} onCancel={() => setOreBatch(0)} onConfirm={refine}>
+        <p>消耗 <strong>{oreBatch.toLocaleString('zh-CN')} 颗原石</strong>，可得 {(Math.floor(oreBatch * REFINEMENT_CONFIG.rawOreToSpiritStone)).toLocaleString('zh-CN')} 灵石，极品灵髓另行折算。</p>
+        <p>原石无法还原。不足一颗的余量与核对期间新增的原石保留。</p>
+      </ConfirmDialog>}
       <ScrollModal
         open={!!refinement}
         title={refinement?.marrowCount ? '石中藏玉 · 极品灵髓' : '精炼收获'}

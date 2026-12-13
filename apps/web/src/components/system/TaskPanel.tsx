@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { moduleUnlocked } from '@xianxia/shared';
 import { useState } from 'react';
 import {
@@ -28,15 +29,16 @@ function ActivityTrack({ submit, busy }: { submit: Submit; busy: boolean }) {
           const claimed = sys.daily.chests.includes(i);
           const ready = activity >= chest.threshold && !claimed;
           return (
-            <button key={i} type="button" style={{ left: `${chest.threshold / max * 100}%` }}
+            <GameButton skin="custom" key={i} type="button" style={{ left: `${chest.threshold / max * 100}%` }}
               className={`sys-chest${ready ? ' is-ready' : ''}${claimed ? ' is-claimed' : ''}`}
               disabled={busy || !ready}
               title={`灵石 ${reward.spiritStones} · 任务点 ${reward.taskPoints}`}
               onClick={() => void submit({ type: 'activityChest', index: i })}>
               {(claimed ? openArt : chestArt) ? <img src={(claimed ? openArt : chestArt)!} alt="" /> : <span className="sys-chest-box" aria-hidden="true" />}
+              {ready && <i className="sys-dot" aria-hidden="true" />}
               <span className="sys-chest-label">{chest.threshold}</span>
               <span className="sr-only">{claimed ? '已领取' : ready ? '可领取' : '未达成'}：灵石 {reward.spiritStones}，任务点 {reward.taskPoints}</span>
-            </button>
+            </GameButton>
           );
         })}
       </div>
@@ -56,7 +58,7 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
       <article className="sys-board">
         <header className="sys-board-head">
           <Emblem id="tasks" tier="gold" />
-          <div><h4>任务系统</h4></div>
+          <div><h4>系统任务</h4></div>
         </header>
         <ActivityTrack submit={submit} busy={busy} />
         <FretRule>今日任务</FretRule>
@@ -73,9 +75,9 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
                 <span className="sys-task-progress">{Math.min(progress, task.target)}/{task.target}</span>
                 <span className="sys-task-points">+{points}</span>
                 {task.kind === 'checkin' && !done ? (
-                  <button type="button" className="sys-btn is-gold" disabled={busy} onClick={() => void submit({ type: 'checkin' })}>签到</button>
+                  <GameButton skin="custom" type="button" className="sys-btn is-gold" disabled={busy} onClick={() => void submit({ type: 'checkin' })}>签到</GameButton>
                 ) : !done && !lock && dest && (!dest.tab || moduleUnlocked(player, dest.tab)) ? (
-                  <button type="button" className="sys-btn is-ghost" onClick={() => dest.tab ? setTab(dest.tab) : dest.panel && goPanel(dest.panel)}>前往</button>
+                  <GameButton skin="custom" type="button" className="sys-btn is-ghost" onClick={() => dest.tab ? setTab(dest.tab) : dest.panel && goPanel(dest.panel)}>前往</GameButton>
                 ) : <span className="sys-task-gap" />}
               </li>
             );
@@ -96,11 +98,11 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
           </div>
           <div className="sys-shop-buy">
             <Stepper label="兑换数量" value={buy} max={Math.floor(sys.taskPoints / shop.price)} onChange={setQty} />
-            <button type="button" className="sys-chip" onClick={() => setQty(Math.max(1, sys.taskPoints))}>全部</button>
-            <button type="button" className="sys-btn is-gold" disabled={busy || sys.taskPoints < buy * shop.price}
+            <GameButton skin="custom" type="button" className="sys-chip" onClick={() => setQty(Math.max(1, sys.taskPoints))}>全部</GameButton>
+            <GameButton skin="custom" type="button" className="sys-btn is-gold" disabled={busy || sys.taskPoints < buy * shop.price}
               onClick={() => void submit({ type: 'shop', item: 'immortalFate', quantity: buy })}>
               兑换 {buy}
-            </button>
+            </GameButton>
           </div>
         </div>
       </article>

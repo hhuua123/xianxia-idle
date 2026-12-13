@@ -132,7 +132,8 @@ for (const width of [375, 1280]) {
 }
 
 test('原石精炼使用真实种子结算与灵髓高光', async ({ page }) => {
-  const player = g.createInitialPlayerState();
+  const player = g.testSpiritRoots(g.createInitialPlayerState(), 7, 19).nextState;
+  player.mapProgress.lessons = [...g.GUIDE_MODULES];
   player.resources.rawOre = g.unitsToMicros(40);
   // 云端按存档种子派生第 1 个动作的种子（服务端以 counter 0 精炼）；固定 E2E_RNG_SEED 以便提前推算。
   const actionSeed = cloudActionSeed({ rngSeed: E2E_RNG_SEED, nonce: '0' }, 1);
@@ -141,6 +142,11 @@ test('原石精炼使用真实种子结算与灵髓高光', async ({ page }) => 
   await seed(page, player, false, E2E_RNG_SEED);
   await page.getByRole('button', { name: '精炼工坊', exact: true }).click();
   await page.getByRole('button', { name: '一键全部精炼' }).click();
+  const confirm = page.getByRole('dialog', { name: '整批精炼原石' });
+  await expect(confirm).toContainText('40 颗原石');
+  await expect(confirm.getByRole('button', { name: '确认精炼' })).toBeDisabled();
+  for (let i = 0; i < 3; i++) await page.clock.runFor(1000);
+  await confirm.getByRole('button', { name: '确认精炼' }).click();
   const receipt = page.getByRole('dialog', { name: '石中藏玉 · 极品灵髓' });
   await expect(receipt).toContainText(`获得灵石 ${expected.detail!.spiritStonesGained}`);
   await expect(receipt).toContainText(`极品灵髓 ×${expected.detail!.marrowCount}`);
@@ -149,8 +155,9 @@ test('原石精炼使用真实种子结算与灵髓高光', async ({ page }) => 
   expect(saved).toEqual(expected.nextState.resources);
 });
 
-for (const retry of [false, true]) {
-  test(`在线洞府调配整组即时同步${retry ? '，503 后重试' : ''}`, async ({ page }) => {
+for (const width of [375,1280]) for (const retry of [false, true]) {
+  test(`在线洞府调配整组即时同步${retry ? '，503 后重试' : ''} ${width}`, async ({ page }) => {
+    await page.setViewportSize({width,height:900});
     const player = g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
     player.mapProgress.lessons=[...g.GUIDE_MODULES];
     await enterWithPlayer(page, player, {autoFlush:false});
@@ -185,6 +192,9 @@ for (const retry of [false, true]) {
     });
     await navigateTo(page, '洞府');
     const dispatch = button('灵仆调度');
+    await expect(dispatch).toBeVisible();
+    const bounds = () => Promise.all([page.locator('.cave-main'),page.locator('.cave-command'),dispatch].map(el=>el.boundingBox()));
+    const initialBounds = await bounds();
     const modal = page.getByRole('dialog', { name: '灵仆调度' });
     await dispatch.click();
     await modal.getByRole('button', { name: '全速采药' }).click();
@@ -200,7 +210,9 @@ for (const retry of [false, true]) {
 
     await dispatch.click();
     await modal.getByRole('button', { name: '全速采药' }).click();
-    await modal.getByRole('button', { name: '应用调配方案' }).click();
+    const apply = modal.getByRole('button', { name: '应用调配方案' });
+    if (!await apply.isVisible()) await modal.getByRole('button', { name: /下一页/ }).click();
+    await apply.click();
     await expect(dispatch).toBeDisabled();
     await expect(page.getByText(/灵仆调配中|处理中|正在调配/)).toHaveCount(0);
     await expect(page.locator('.cave-dispatch-sync')).toHaveCount(0);
@@ -222,7 +234,11 @@ for (const retry of [false, true]) {
       expect((await session()).version).toBe(before.version);
       expect((await session()).pendingActions).toEqual(pending.pendingActions);
       expect(requests).toEqual([payload]);
+      await expect.poll(bounds).toEqual(initialBounds);
+      await page.screenshot({path:test.info().outputPath('cave.png')});
       await button('重试调度同步').click();
+      await expect(page.locator('.cave-dispatch-sync')).toHaveCount(0);
+      await expect.poll(bounds).toEqual(initialBounds);
     }
     await expect.poll(async () => (await session()).version).toBe(before.version + 1);
     expect(requests).toEqual(retry ? [payload, payload] : [payload]);

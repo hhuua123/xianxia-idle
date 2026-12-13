@@ -1,3 +1,5 @@
+import { GameButton } from '../game/GameButton';
+import { ActionStatus } from '../game/ActionStatus';
 import { PhonePanel } from '../phone/PhonePanel';
 import {useEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react';
 import {XUANLU,getXuanluState,getItemConfig,countUnlockedItem,realmMeets,type XuanluDetail,type XuanluReceipt,type BattleResult,type SyncResponse} from '@xianxia/shared';
@@ -20,7 +22,7 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
   const [inspect,setInspect]=useState(false);
   const [selected,setSelected]=useState(Math.min(x.maxFloor+1,12));
   useBattleScene(`${inspect}:${selected}`);
-  const [busy,setBusy]=useState(false),[notice,setNotice]=useActionNotice('');
+  const [busy,setBusy]=useState(false),[,setNotice]=useActionNotice('');
   const [report,setReport]=useState<BattleResult|null>(null),[result,setResult]=useState<XuanluReceipt|null>(null);
   const [sweep,setSweep]=useState<{floors:number;dayKey:number;actionId:number}|null>(null);
   const inFlight=useRef(false);
@@ -66,7 +68,7 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
       <section className="xuanlu-map" aria-label="十二层玄炉山阶"><img className="xuanlu-landscape" src="/assets/xuanlu/scene.webp" alt="古炉遗址、矿洞和十二重石阶相连的山间秘境"/>
         <nav className="xuanlu-nodes" aria-label="选择玄炉层数">{XUANLU.floors.map((f,i)=>{
           const cleared=f.floor<=x.maxFloor,next=f.floor===x.maxFloor+1;
-          return <button key={f.floor} style={{'--node-x':`${positions[i][0]}%`,'--node-y':`${positions[i][1]}%`} as CSSProperties} data-cleared={cleared} data-selected={selected===f.floor} data-next={next} aria-pressed={selected===f.floor} aria-label={`第${f.floor}层${cleared?'已通关':next?'待挑战':'未解锁'}`} onClick={()=>{setSelected(f.floor);setInspect(true);}} disabled={busy}><strong>{String(f.floor).padStart(2,'0')}</strong>{!next&&<NodeMark cleared={cleared}/>}</button>;
+          return <GameButton skin="custom" key={f.floor} style={{'--node-x':`${positions[i][0]}%`,'--node-y':`${positions[i][1]}%`} as CSSProperties} data-cleared={cleared} data-selected={selected===f.floor} data-next={next} aria-pressed={selected===f.floor} aria-label={`第${f.floor}层${cleared?'已通关':next?'待挑战':'未解锁'}`} onClick={()=>{setSelected(f.floor);setInspect(true);}} disabled={busy}><strong>{String(f.floor).padStart(2,'0')}</strong>{!next&&<NodeMark cleared={cleared}/>}</GameButton>;
         })}</nav>
         <p className="xuanlu-progress">已通关 <strong>{x.maxFloor} / 12</strong> 层</p>
       </section>
@@ -80,14 +82,14 @@ export function XuanluRealm({onBack}:{onBack:()=>void}) {
     <footer className="xuanlu-footer">
       <div className="xuanlu-challenge"><SealButton disabled={disabled||locked||selected!==x.maxFloor+1||insufficient} onClick={()=>void run({type:'xuanluChallenge',floor:selected,actionId:x.actionId+1})}>{challengeLabel}</SealButton><small>挑战每层消耗 1 点精力 · 当前 {p.stamina.current+p.stamina.reserve} 点</small></div>
       <section className="xuanlu-sweep" aria-label="玄炉每日扫荡"><div><h2>每日扫荡</h2><p>仅扫荡已通关层数 · 每层消耗1枚秘境令</p><small>{swept?'今日已扫荡，子时补充机会':'每日可扫荡一轮 · 不消耗精力'}</small></div><div className="xuanlu-sweep-action"><SealButton variant="gold" disabled={disabled||locked||swept||x.maxFloor===0||day<0} onClick={()=>setSweep({floors:x.maxFloor,dayKey:day,actionId:x.actionId+1})}>{swept?'今日已扫荡':x.maxFloor===0?'通关后可扫荡':'扫荡已通关层'}</SealButton></div></section>
-      {notice&&<p className="xuanlu-notice" role="status">{notice}</p>}{sync.pending>0&&<SealButton disabled={busy} onClick={()=>void syncClient.syncNow().catch(()=>setNotice('回执尚未确认，请稍后核对。'))}>核对原请求</SealButton>}
+      {sync.pending>0&&<ActionStatus waiting={busy}><SealButton disabled={busy} onClick={()=>void syncClient.syncNow().catch(()=>setNotice('回执尚未确认，请稍后核对。'))}>核对原请求</SealButton></ActionStatus>}
     </footer>
     <ScrollModal open={!!sweep} title="确认玄炉扫荡" closeLabel="关闭扫荡确认" closePosition="top-right" className="xuanlu-confirm" onClose={()=>{if(!busy)setSweep(null);}}>
       <p>选择扫荡到第几层，最高可至第 {x.maxFloor} 层。</p>
       <div className="xuanlu-sweep-stepper" role="group" aria-label="扫荡层数选择">
-        <button type="button" aria-label="减少扫荡层数" disabled={disabled||sweepStale||!sweep||sweep.floors<=1} onClick={()=>setSweep(current=>current?{...current,floors:Math.max(1,current.floors-1)}:null)}>−</button>
+        <GameButton skin="icon" fit type="button" aria-label="减少扫荡层数" disabled={disabled||sweepStale||!sweep||sweep.floors<=1} onClick={()=>setSweep(current=>current?{...current,floors:Math.max(1,current.floors-1)}:null)}>−</GameButton>
         <output aria-label="扫荡目标层数" aria-live="polite">第 {sweep?.floors} 层</output>
-        <button type="button" aria-label="增加扫荡层数" disabled={disabled||sweepStale||!sweep||sweep.floors>=x.maxFloor} onClick={()=>setSweep(current=>current?{...current,floors:Math.min(x.maxFloor,current.floors+1)}:null)}>＋</button>
+        <GameButton skin="icon" fit type="button" aria-label="增加扫荡层数" disabled={disabled||sweepStale||!sweep||sweep.floors>=x.maxFloor} onClick={()=>setSweep(current=>current?{...current,floors:Math.min(x.maxFloor,current.floors+1)}:null)}>＋</GameButton>
       </div>
       <p>扫荡第 1–{sweep?.floors} 层，消耗 <strong>{sweep?.floors}</strong> 枚秘境令，使用今日唯一一次扫荡机会。</p>
       <p className="xuanlu-confirm-balance">当前拥有 {tokens} 枚秘境令。</p>

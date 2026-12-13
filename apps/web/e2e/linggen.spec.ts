@@ -24,6 +24,7 @@ async function start(page:Page,p:PlayerState,width:number,height:number){
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install({time:at});
   await page.clock.pauseAt(new Date(at.getTime()+1000));
+  p.mapProgress.lessons = [...g.GUIDE_MODULES];
   await enterWithPlayer(page, p);
   await navigateTo(page,'灵根');
 }

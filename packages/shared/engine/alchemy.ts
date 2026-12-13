@@ -1,3 +1,4 @@
+import { artifactAlchemy, beginArtifactBatch } from './artifactLife';
 import {canViewRealmGoods} from './shopVisibility';
 import { workshopSpiritStoneCost } from './workshopTools';
 import data from '../config/alchemy.json';
@@ -41,7 +42,16 @@ export function validAlchemy(p:PlayerState) {
  for(const record of [s.affinity,s.crafted,s.used])if(!record || typeof record!=='object'||Array.isArray(record)||!Object.values(record).every(natural))return false;
  if(Object.entries(s.used).some(([id,n])=>n>20 || !data.recipes.some(r=>r.itemId===id&&r.category==='attribute')))return false;
  if(!s.categories||typeof s.categories!=='object'||Array.isArray(s.categories)||!Object.values(s.categories).every(v=>Array.isArray(v)&&new Set(v).size===v.length&&v.every(x=>['breakthrough','demon','pet','attribute'].includes(x))))return false;
- if(s.job!=null && (!data.recipes.some(r=>r.id===s.job!.recipeId)||!Array.isArray(s.job.quantities)||s.job.quantities.length<1||s.job.quantities.length>20||!s.job.quantities.every(q=>natural(q)&&q>=8&&q<=12)||!natural(s.job.elapsedMs)||s.job.elapsedMs>s.job.quantities.length*data.batchDurationMs||!natural(s.job.delivered)||s.job.delivered>=s.job.quantities.length||s.job.delivered>Math.floor(s.job.elapsedMs/data.batchDurationMs)))return false;
+ if(s.job!=null && (!data.recipes.some(r=>r.id===s.job!.recipeId)||!Array.isArray(s.job.quantities)||s.job.quantities.length<1||s.job.quantities.length>20||!s.job.quantities.every(q=>natural(q)&&q>=8&&q<=(s.job!.reserve?14:12))||!natural(s.job.elapsedMs)||s.job.elapsedMs>s.job.quantities.length*data.batchDurationMs||!natural(s.job.delivered)||s.job.delivered>=s.job.quantities.length||s.job.delivered>Math.floor(s.job.elapsedMs/data.batchDurationMs)))return false;
+ if(s.job?.reserve!==undefined){
+  const {reserve,quantities,elapsedMs}=s.job;
+  const recipe=data.recipes.find(r=>r.id===s.job!.recipeId)!;
+  if(!reserve||!natural(reserve.herb)||reserve.herb>recipe.herb||!natural(reserve.rent)||reserve.rent>recipe.rent||
+    !Array.isArray(reserve.rolls)||reserve.rolls.length!==quantities.length||!reserve.rolls.every(n=>natural(n)&&n<10000)||
+    !natural(reserve.extra)||reserve.extra>2*quantities.length||!natural(reserve.saved)||reserve.saved>recipe.herb*quantities.length||
+    (reserve.paused!==undefined&&(!['herb','rent','bag'].includes(reserve.paused)||!elapsedMs||elapsedMs%data.batchDurationMs!==0||
+      elapsedMs>=quantities.length*data.batchDurationMs)))return false;
+ }
  if(s.rulesVersion!==undefined && s.rulesVersion!==2)return false;
  if(s.rulesVersion===2 && (!Array.isArray(s.learnedRecipes)||new Set(s.learnedRecipes).size!==s.learnedRecipes.length||s.learnedRecipes.some(id=>!data.shop.some(x=>x.recipeId===id))||!natural(s.shopDay)||!s.dailyPurchases||typeof s.dailyPurchases!=='object'||Array.isArray(s.dailyPurchases)||Object.entries(s.dailyPurchases).some(([id,n])=>!natural(n)||(!data.shop.some(x=>x.itemId===id&&x.pillPrice!==null&&n<=x.dailyLimit)&&!data.pillOnlyShop.some(x=>x.itemId===id&&n<=x.dailyLimit)))))return false;
  if(s.rulesVersion===2 && data.shop.filter(x=>data.recipes.find(r=>r.id===x.recipeId)?.category==='attribute').reduce((n,x)=>n+(s.dailyPurchases?.[x.itemId]??0),0)>data.attributeDailyLimit)return false;
@@ -56,11 +66,13 @@ export function getAlchemyPlan(p:PlayerState,id:string) {
  const recipe=data.recipes.find(r=>r.id===id);if(!recipe)return null;
  const a=getAlchemy(p),materials=Object.entries(recipe.materials).filter((entry):entry is [string,number]=>typeof entry[1]==='number').map(([itemId,quantity])=>({itemId,quantity,held:countUnlockedItem(p,itemId)}));
  const rent=workshopSpiritStoneCost(p,'alchemy',recipe.rent);
- const reason=a.job?'alchemy_busy':!p.sect.currentSectId?'sect_required':!canViewRealmGoods(p,recipe.realmId)?'alchemy_realm_required':a.rank<recipe.rank?'alchemy_rank_required':!knowsAlchemyRecipe(p,id)?'alchemy_recipe_required':p.resources.herb<unitsToMicros(recipe.herb)?'alchemy_herb_missing':p.resources.spiritStone<unitsToMicros(rent)?'alchemy_rent_missing':materials.some(m=>m.held<m.quantity)?'alchemy_material_missing':!addItem(p,recipe.itemId,12).ok?'inventory_full':null;
- const max=Math.max(0,Math.min(20,Math.floor(p.resources.herb/unitsToMicros(recipe.herb)),Math.floor(p.resources.spiritStone/unitsToMicros(rent)),...materials.map(m=>Math.floor(m.held/m.quantity))));
- return {recipe,materials,reason,max,rent};
+ const bonus=artifactAlchemy(p,recipe.herb);
+ const reason=a.job?'alchemy_busy':!p.sect.currentSectId?'sect_required':!canViewRealmGoods(p,recipe.realmId)?'alchemy_realm_required':a.rank<recipe.rank?'alchemy_rank_required':!knowsAlchemyRecipe(p,id)?'alchemy_recipe_required':p.resources.herb<unitsToMicros(bonus.herb.paid)?'alchemy_herb_missing':p.resources.spiritStone<unitsToMicros(rent)?'alchemy_rent_missing':materials.some(m=>m.held<m.quantity)?'alchemy_material_missing':!addItem(p,recipe.itemId,bonus.max).ok?'inventory_full':null;
+ const max=Math.max(0,Math.min(20,Math.floor(p.resources.herb/unitsToMicros(bonus.herb.paid)),Math.floor(p.resources.spiritStone/unitsToMicros(rent)),...materials.map(m=>Math.floor(m.held/m.quantity))));
+ return {recipe,materials,reason,max,rent,bonus};
 }
-export const alchemyQuote=(p:PlayerState,intent:AlchemyIntent)=>JSON.stringify([data.rulesVersion,p.sect.currentSectId,getAlchemy(p).rank,intent,data.priceVersion]);
+export const alchemyQuote=(p:PlayerState,intent:AlchemyIntent)=>JSON.stringify([data.rulesVersion,p.sect.currentSectId,getAlchemy(p).rank,intent,data.priceVersion,
+ ...(intent.type==='craft'?[getAlchemyPlan(p,intent.recipeId)?.bonus,getAlchemyPlan(p,intent.recipeId)?.rent]:[])]);
 export function alchemyPromotion(p:PlayerState) {
  const s=getAlchemy(p),rank=s.rank,required=data.promotionCounts[rank]??0,categoryRequired=data.promotionCategories[rank]??0;
  return {nextRank:rank+1,count:s.crafted[String(rank)]??0,required,categories:s.categories[String(rank)]?.length??0,categoryRequired,ready:s.apprenticed&&rank<3&&(s.crafted[String(rank)]??0)>=required&&(s.categories[String(rank)]?.length??0)>=categoryRequired};
@@ -129,19 +141,26 @@ export function executeAlchemy(p:PlayerState,command:{intent:AlchemyIntent;actio
   next.alchemy!.rank++;
  } else {
   if(a.job)return rejectAction(p,'alchemy_busy');
-  const quantities:number[]=[];
+  const quantities:number[]=[],rolls:number[]=[];
+  const initial=getAlchemyPlan(p,intent.recipeId);
+  if(!initial)return rejectAction(p,'unknown_recipe');
   for(let i=0;i<intent.batches;i++) {
    const plan=getAlchemyPlan(next,intent.recipeId);
    if(!plan||plan.reason){if(!receipt.batches)return rejectAction(p,plan?.reason??'unknown_recipe');receipt.stopReason=plan?.reason??'unknown_recipe';break;}
    const {recipe}=plan;
    for(const m of plan.materials){let left=m.quantity;for(const stack of next.inventory.filter(e=>e.itemId===m.itemId&&!e.locked)){const n=Math.min(left,stack.quantity);if(n){const removed=removeItem(next,stack.instanceId,n);if(!removed.ok)return rejectAction(p,removed.reason);next=removed.nextState;left-=n;}if(!left)break;}}
-   next.resources.herb-=unitsToMicros(recipe.herb);next.resources.spiritStone-=unitsToMicros(plan.rent);
+   next.resources.herb-=unitsToMicros(plan.bonus.herb.paid);next.resources.spiritStone-=unitsToMicros(plan.rent);
    const roll=keyedUniform(seed.keyLow,seed.keyHigh,command.actionId*32+i)*100;
    let cumulative=0,quantity=12;for(let n=0;n<data.yieldWeights.length;n++){cumulative+=data.yieldWeights[n];if(roll<cumulative){quantity=8+n;break;}}
    quantities.push(quantity);
+   // Independent lane. Reserve the original result, snapshot the equipment only at ignition.
+   rolls.push(Math.floor(keyedUniform(seed.keyLow,seed.keyHigh,3200000032+(command.actionId-1)%30000000*32+i)*10000));
    receipt.batches++;receipt.itemId=recipe.itemId;
   }
-  next.alchemy!.job={recipeId:intent.recipeId,quantities,elapsedMs:0,delivered:0};
+  const extra=beginArtifactBatch(next,initial.bonus,rolls[0]);
+  quantities[0]+=extra;
+  next.alchemy!.job={recipeId:intent.recipeId,quantities,elapsedMs:0,delivered:0,
+   reserve:{herb:initial.bonus.herb.paid,rent:initial.rent,rolls,extra,saved:initial.bonus.herb.saved}};
  }
  next.alchemy!.actionId=command.actionId;next.alchemy!.lastReceipt=receipt;
  return succeedAction(next,receipt);
@@ -174,19 +193,49 @@ export function advanceAlchemyTime(p:PlayerState,elapsedMs:number):PlayerState {
  if(!p.alchemy?.job)return p;
  if(!Number.isSafeInteger(elapsedMs)||elapsedMs<0)throw new Error('Invalid alchemy interval');
  let next=clonePlayerState(p);
- const job=next.alchemy!.job!,recipe=data.recipes.find(r=>r.id===job.recipeId)!;
- job.elapsedMs=Math.min(job.quantities.length*data.batchDurationMs,job.elapsedMs+Math.min(elapsedMs,86400000));
- const ready=Math.floor(job.elapsedMs/data.batchDurationMs);
- while(next.alchemy!.job!.delivered<ready) {
-  const current=next.alchemy!.job!,quantity=current.quantities[current.delivered];
-  const added=addItem(next,recipe.itemId,quantity);
-  if(!added.ok)break;
-  next=added.nextState;
-  const state=next.alchemy!,rank=String(recipe.rank);
-  state.job!.delivered++;
-  state.crafted[rank]=(state.crafted[rank]??0)+quantity;
-  state.categories[rank]=[...new Set([...(state.categories[rank]??[]),recipe.category])];
+ const first=next.alchemy!.job!,recipe=data.recipes.find(r=>r.id===first.recipeId)!;
+ const duration=data.batchDurationMs,total=first.quantities.length;
+ const until=Math.min(total*duration,first.elapsedMs+Math.min(elapsedMs,86400000));
+ // The original transaction reserves all materials. Re-price just the difference at
+ // each furnace boundary. Never re-roll an already started or undelivered furnace.
+ while(next.alchemy!.job) {
+  let job=next.alchemy!.job;
+  const prior=Math.floor(job.elapsedMs/duration);
+  const finished=job.reserve?.paused ? prior : Math.min(prior+1,Math.floor(until/duration));
+  job.elapsedMs=finished>prior || job.reserve?.paused ? finished*duration : until;
+  while(job.delivered<finished) {
+   const quantity=job.quantities[job.delivered];
+   const added=addItem(next,recipe.itemId,quantity);
+   if(!added.ok)break;
+   next=added.nextState;
+   const state=next.alchemy!,rank=String(recipe.rank);
+   job=state.job!;
+   job.delivered++;
+   state.crafted[rank]=(state.crafted[rank]??0)+quantity;
+   state.categories[rank]=[...new Set([...(state.categories[rank]??[]),recipe.category])];
+  }
+  if(finished===total) {
+   if(job.delivered===total)next.alchemy!.job=null;
+   break;
+  }
+  const r=job.reserve;
+  if(finished===prior&&!r?.paused)break;
+  if(r) {
+   const bonus=artifactAlchemy(next,recipe.herb);
+   const herbs=unitsToMicros(bonus.herb.paid-r.herb);
+   const rent=unitsToMicros(workshopSpiritStoneCost(next,'alchemy',recipe.rent)-r.rent);
+   if(next.resources.herb<herbs){r.paused='herb';break;}
+   if(next.resources.spiritStone<rent){r.paused='rent';break;}
+   if(!addItem(next,recipe.itemId,bonus.max).ok){r.paused='bag';break;}
+   delete r.paused;
+   next.resources.herb-=herbs;
+   next.resources.spiritStone-=rent;
+   const extra=beginArtifactBatch(next,bonus,r.rolls[finished]);
+   r.extra+=extra;
+   r.saved+=bonus.herb.saved;
+   job.quantities[finished]+=extra;
+  }
+  if(job.elapsedMs===until)break;
  }
- if(next.alchemy!.job!.delivered===job.quantities.length)next.alchemy!.job=null;
  return next;
 }

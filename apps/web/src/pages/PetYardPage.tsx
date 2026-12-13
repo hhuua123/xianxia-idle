@@ -1,3 +1,5 @@
+import { GameButton } from '../components/game/GameButton';
+import { ActionStatus } from '../components/game/ActionStatus';
 import { ActionNotice } from '../components/game/ActionNotice';
 import { useCallback, useEffect, useMemo, useState, type Ref } from 'react';
 import {
@@ -169,32 +171,32 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         </dl>}
         <nav className="pet-views" role="tablist" aria-label="灵兽苑分区">
           {([['partners', '伙伴'], ['codex', '图鉴'], ...(archive ? [['legacy', '旧档']] as const : [])] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}
+            <GameButton skin="custom" key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}
               aria-label={id === 'legacy' ? '旧伙伴档案' : undefined}>
               {label}
               {id === 'codex' && <small> {unlockedPetForms(yard.codex, player.realm.realmId).length}/24</small>}
-            </button>
+            </GameButton>
           ))}
         </nav>
       </header>
 
-      <ActionNotice message={actionMessage} eventKey={state.phase==='done'?state.receipt:state}/><div className="pet-status-line" role="status" aria-live="polite">
+      <ActionNotice message={actionMessage} eventKey={state.phase==='done'?state.receipt:state}/>
         {state.phase === 'pending' && (
-          <div className="pet-banner" data-tone="pending" data-state="pending">
+          <ActionStatus waiting={state.inFlight}><div className="pet-banner" data-tone="pending" data-state="pending">
             <p>
               <b>{COMMAND_LABEL[state.command] ?? '灵兽事务'}提交中</b>
               {state.actionId !== null && <span className="pet-muted"> · 动作 #{state.actionId}</span>}
               ：{state.inFlight ? '处理中…' : <>原请求已保留在同步队列，尚未取得结果{syncMessage && `（${syncMessage}）`}。</>}
             </p>
             {!state.inFlight && (
-              <button type="button" className="pet-btn pet-btn--small" disabled={checking} onClick={() => void check()}>
+              <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={checking} onClick={() => void check()}>
                 {checking ? '同步中…' : '同步原请求'}
-              </button>
+              </GameButton>
             )}
-          </div>
+          </div></ActionStatus>
         )}
         {state.phase === 'unconfirmed' && (
-          <div className="pet-banner pet-banner--unconfirmed" data-tone="unconfirmed" data-state="unconfirmed" role="alert" aria-labelledby="pet-unconfirmed-title">
+          <ActionStatus><div className="pet-banner pet-banner--unconfirmed" data-tone="unconfirmed" data-state="unconfirmed" role="alert" aria-labelledby="pet-unconfirmed-title">
             <p id="pet-unconfirmed-title">
               <b>{COMMAND_LABEL[state.command] ?? '灵兽事务'}结果待核对</b>
               <span className="pet-muted"> · 动作 #{state.actionId} · 存档 v{state.baseVersion}</span>
@@ -211,17 +213,18 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             {needsReauth
               ? <p className="pet-error">登录已失效：原请求与待核对记录已保留，请在“设置”中重新登录同一账号后再核对。</p>
               : syncMessage && syncMessage !== '同步中' && syncMessage !== '已同步' && <p className="pet-muted" data-role="sync-message">同步状态：{syncMessage}</p>}
-            <button type="button" className="pet-btn pet-btn--primary pet-btn--small" disabled={checking || needsReauth} onClick={() => void check()}
+            <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary pet-btn--small" disabled={checking || needsReauth} onClick={() => void check()}
               title={needsReauth ? '请先重新登录' : undefined}>
               {checking ? '核对中…' : '同步核对'}
-            </button>
-          </div>
+            </GameButton>
+          </div></ActionStatus>
         )}
+      <div className="pet-status-line" role="status" aria-live="polite">
         {yard.pendingStarter && pendingOffer && (
           <p className="pet-banner" data-tone="stale">
             待领灵兽：{yard.species.find((s) => s.speciesId === yard.pendingStarter)?.formName}（灵兽袋已满时暂存，保留原领取记录）
             {pendingOffer.count > 0
-              ? <button type="button" className="pet-btn pet-btn--small" disabled={busy} onClick={() => submitCommand({ type: 'claimPending' })}>领取</button>
+              ? <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={busy} onClick={() => submitCommand({ type: 'claimPending' })}>领取</GameButton>
               : <span> · {petReason(pendingOffer.stopReason ?? pendingOffer.plan.missing[0])}</span>}
           </p>
         )}
@@ -254,7 +257,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           <div className="pet-onboard">
             <h2>灵兽袋空空如也</h2>
             <p className="pet-muted">可用兽印碎片兑换或在商盟购买新的灵兽。</p>
-            <button type="button" className="pet-btn pet-btn--primary" onClick={() => openSources('adopt')}>去收服灵兽</button>
+            <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary" onClick={() => openSources('adopt')}>去收服灵兽</GameButton>
           </div>
         ) : (
           <div className="pet-layout">

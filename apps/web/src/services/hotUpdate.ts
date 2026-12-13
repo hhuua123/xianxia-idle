@@ -83,11 +83,15 @@ export function startHotUpdates() {
       void checkUpdate(false);
     }).catch(failure);
   }, 500);
+  // Local signed manifests never go over the network. Look for new builds on
+  // focus and once a minute without interrupting a fight or an in-flight write.
+  const localFeed = !!invoke && import.meta.env.VITE_MAC_LOCAL_FEED === '1';
   const foreground = () => {
-    if (document.visibilityState === 'visible' && performance.now() - lastCheck > 300_000)
+    if (document.visibilityState === 'visible' && performance.now() - lastCheck > (localFeed ? 10_000 : 300_000))
       void checkUpdate(false);
   };
-  const interval = setInterval(foreground, 30 * 60_000);
+  const interval = setInterval(foreground, localFeed ? 60_000 : 30 * 60_000);
+  if (localFeed) window.addEventListener('focus', foreground);
   let checkedFor: number | null = null;
   const afterLogin = () => {
     const {playerNo, authenticated} = syncClient.getSnapshot();
@@ -108,6 +112,7 @@ export function startHotUpdates() {
     mounted = false;
     clearTimeout(boot);
     clearInterval(interval);
+    if (localFeed) window.removeEventListener('focus', foreground);
     document.removeEventListener('visibilitychange', foreground);
     unsubscribeView();
     unsubscribe();

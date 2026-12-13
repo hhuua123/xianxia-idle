@@ -21,11 +21,28 @@
       "swordArenaClearedSects": [],
       "dajinPortalReady": false
     },
-    "natalArtifact": {
-      "unlocked": false,
-      "name": "青玉本命鼎",
-      "level": 1,
-      "experience": 0
+    "artifacts": {
+      "version": 2,
+      "serial": 0,
+      "nextId": 1,
+      "equipped": null,
+      "nextSwitchAt": 0,
+      "fire": 0,
+      "list": [],
+      "learned": [],
+      "trips": 0,
+      "travelPicks": 0,
+      "day": -1,
+      "freeUsed": 0,
+      "spirits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "job": null
     },
     "companions": {
       "owned": [],
@@ -245,11 +262,28 @@
       "swordArenaClearedSects": [],
       "dajinPortalReady": false
     },
-    "natalArtifact": {
-      "unlocked": false,
-      "name": "青玉本命鼎",
-      "level": 1,
-      "experience": 0
+    "artifacts": {
+      "version": 2,
+      "serial": 0,
+      "nextId": 1,
+      "equipped": null,
+      "nextSwitchAt": 0,
+      "fire": 0,
+      "list": [],
+      "learned": [],
+      "trips": 0,
+      "travelPicks": 0,
+      "day": -1,
+      "freeUsed": 0,
+      "spirits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "job": null
     },
     "companions": {
       "owned": [],
@@ -532,11 +566,28 @@
       "swordArenaClearedSects": [],
       "dajinPortalReady": false
     },
-    "natalArtifact": {
-      "unlocked": false,
-      "name": "青玉本命鼎",
-      "level": 1,
-      "experience": 0
+    "artifacts": {
+      "version": 2,
+      "serial": 0,
+      "nextId": 1,
+      "equipped": null,
+      "nextSwitchAt": 0,
+      "fire": 0,
+      "list": [],
+      "learned": [],
+      "trips": 0,
+      "travelPicks": 0,
+      "day": -1,
+      "freeUsed": 0,
+      "spirits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "job": null
     },
     "companions": {
       "owned": [],

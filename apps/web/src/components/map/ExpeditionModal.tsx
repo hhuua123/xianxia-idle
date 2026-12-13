@@ -1,3 +1,4 @@
+import { GameButton } from '../game/GameButton';
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   MAP_CONFIG, countUnlockedItem, getExpeditionCondition, getExpeditionGuardian,
@@ -65,7 +66,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
     <ScrollModal scene open title={`${cfg.name} · 山中历练`} onClose={onClose} className="expedition-dialog" focusTitle>
       <div className="journey-scene" aria-hidden="true" />
       <div className="journey-frame" aria-hidden="true" />
-      <button className="journey-close" aria-label="收起历练" title="关闭弹窗，保留历练进度" onClick={onClose}>×</button>
+      <GameButton skin="custom" className="journey-close" aria-label="收起历练" title="关闭弹窗，保留历练进度" onClick={onClose}>×</GameButton>
       <header className="journey-header">
         <div className="journey-brand">
           <span className="journey-eyebrow">行山问道 · 择路寻缘</span>
@@ -81,11 +82,11 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
           <ExpeditionTrack player={player} realmId={id} />
           <div className="journey-milestones">{MAP_CONFIG.milestones.map((m, i) => {
             const claimed = progress.claimedMilestones.includes(m);
-            return <button key={m} disabled={busy || claimed || progress.exploration < m || (i === 2 && !progress.bossDefeated)}
+            return <GameButton skin="custom" key={m} disabled={busy || claimed || progress.exploration < m || (i === 2 && !progress.bossDefeated)}
               aria-label={`领取${Math.round(m / MAP_CONFIG.explorationMax * 100)}%宝箱`}
               onClick={() => act({ type: 'chest', realmId: id, milestone: m })}>
               {m} {i === 2 ? '守关' : '精英'}<span>{claimed ? '已领' : progress.exploration >= m && (i !== 2 || progress.bossDefeated) ? '领宝箱' : '宝箱'}</span>
-            </button>;
+            </GameButton>;
           })}</div>
         </div>
       </header>
@@ -93,7 +94,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
         {paths ? <div className="journey-choices" role="group" aria-label="择路">
           {paths.map((path, index) => {
             const meta = PATH[path], continuation = path === 'encounter' && chainDue;
-            return <button className={`journey-choice is-${path}`} key={`${path}-${index}`}
+            return <GameButton skin="custom" className={`journey-choice is-${path}`} key={`${path}-${index}`}
               aria-label={`选择${continuation ? '奇遇·续' : meta.name}`} disabled={!canAct}
               onClick={() => act({ type: 'explore', realmId: id, path: index })}>
               <span className="journey-choice-art" aria-hidden="true" />
@@ -101,7 +102,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
               <span className="journey-choice-risk">{meta.risk}</span>
               <span className="journey-choice-yield">{continuation ? '故缘再逢，续上一程' : meta.reward}</span>
               <span className="journey-choice-cta">{path === 'rest' ? '在此调息' : path === 'encounter' ? '探此机缘' : '择此路'} <i aria-hidden="true">›</i></span>
-            </button>;
+            </GameButton>;
           })}
         </div> : <div className="journey-gate">
           <span className="journey-gate-seal">{progress.bossDefeated ? '通' : guardian?.kind === 'boss' ? '首' : '精'}</span>
@@ -119,7 +120,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
         <p className="journey-instruction">{step ? <>每次消耗 <b>{MAP_CONFIG.exploreCost}</b> 精力；前进须战斗或机缘，调息不推进</> : '三段关隘皆破，莫忘收取行囊中的宝箱。'}</p>
       </section>
       <footer className="journey-footer">
-        <button className="journey-loot-button" onClick={() => setLootOpen(true)}>本次收获 <span>灵石 +{formatGameNumber(loot.spiritStones)} · 藏物 {formatGameNumber(loot.items.reduce((n, i) => n + i.quantity, 0))} 件</span><b>查看 ›</b></button>
+        <GameButton skin="custom" className="journey-loot-button" onClick={() => setLootOpen(true)}>本次收获 <span>灵石 +{formatGameNumber(loot.spiritStones)} · 藏物 {formatGameNumber(loot.items.reduce((n, i) => n + i.quantity, 0))} 件</span><b>查看 ›</b></GameButton>
         <div className="journey-resources">
           <span><i className="journey-resource-icon is-stamina" aria-hidden="true" />精力 <b>{player.stamina.current}/{player.stamina.dailyMax}</b></span>
           <span><i className="journey-resource-icon is-map-token" aria-hidden="true" />扫荡令 <b>{countUnlockedItem(player, 'map_token')} 枚</b></span>

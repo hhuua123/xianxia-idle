@@ -639,29 +639,116 @@ it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客�
   expect(battle.body).not.toContain(save.rngSeed);
 });
 
-it('温养回执保持动作索引、实例和真实消耗，重复请求无法再次入账', async () => {
-  const save = await db.getSave(userId);
-  save.state.realm.realmId='foundation';
-  save.state.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
-  save.state.resources.iron=g.unitsToMicros(100);
-  save.state=g.addItem(save.state,'gift_sword',2).nextState;
+async function fundArtifact() {
+  const save=await db.getSave(userId);
+  save.state.realm.realmId='jindan';
+  save.state.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
+  save.state.resources.spiritStone=g.unitsToMicros(10000);
+  for(const id of g.ART.raw)save.state=g.addItem(save.state,id,g.ART.craftSets*2).nextState;
   db.saves.set(userId,save);
-  const ids=save.state.inventory.map((entry)=>entry.instanceId);
-  const actions=[
-    {kind:'preset',id:'balanced'},
-    {kind:'growth',command:{type:'artifact',instanceIds:[...ids].reverse(),iron:10}},
-  ];
-  const result=await sync({baseVersion:1,actions});
-  expect(result.statusCode).toBe(200);
-  expect(result.json().actionResults[1]).toEqual({
-    kind:'artifact-feed',instanceIds:ids,iron:10,experience:40,
-    beforeExperience:0,afterExperience:40,beforeLevel:1,level:1,
-  });
-  expect(result.json().state.natalArtifact).toMatchObject({unlocked:true,level:1,experience:40});
-  expect(result.json().state.resources.iron).toBe(g.unitsToMicros(90));
-  expect((await sync({baseVersion:1,actions})).statusCode).toBe(409);
-  expect((await sync({baseVersion:2,actions})).statusCode).toBe(422);
-  expect((await db.getSave(userId)).state.natalArtifact.experience).toBe(40);
+  return save;
+}
+const craftArtifact={kind:'artifact',serial:1,
+  intent:{type:'craft',form:0,prefix:0,middle:0}} as const;
+it('法宝随机动作必须置末，拒绝旧喂养、伪造器纹与未领悟神通，失败不写档',async()=>{
+  const save=await fundArtifact();
+  const before=structuredClone(save);
+  for(const actions of [
+    [craftArtifact,{kind:'preset',id:'balanced'}],
+    [{kind:'artifact',serial:1,intent:{type:'strength',id:1,raw:[1,0,0,0]}},{kind:'preset',id:'balanced'}],
+    [{kind:'growth',command:{type:'artifact',instanceIds:[1],iron:10}}],
+    [{...craftArtifact,intent:{...craftArtifact.intent,runes:[{id:0,grade:5}]}}],
+  ]){
+    expect((await sync({baseVersion:1,actions})).statusCode).toBe(422);
+    expect(await db.getSave(userId)).toEqual(before);
+  }
+  const unavailable=await sync({baseVersion:1,actions:[{...craftArtifact,intent:{...craftArtifact.intent,skill:3}}]});
+  expect(unavailable.statusCode).toBe(422);
+  expect(await db.getSave(userId)).toEqual(before);
+});
+it('法宝炼制只扣一次，丢包恢复原回执；过期序号与复用请求号不能重复入账',async()=>{
+  const save=await fundArtifact();
+  const body={baseVersion:1,qiRequestId:'1'.repeat(32),actions:[{kind:'preset',id:'balanced'},craftArtifact]};
+  const result=await sync(body);
+  expect(result.statusCode,result.body.slice(0,120)).toBe(200);
+  const data=result.json();
+  expect(data.actionResults[1]).toMatchObject({type:'craft',serial:1,stones:g.ART.craftPrice});
+  expect(data.state.artifacts.list).toHaveLength(1);
+  expect(data.state.artifacts.list[0]).toMatchObject({id:1,grade:0,plus:0,skill:-1,passive:-1,level:0,passiveLevel:0,runes:[]});
+  expect(data.state.resources.spiritStone).toBe(g.unitsToMicros(10000-g.ART.craftPrice));
+  expect(g.artifactStock(data.state)).toEqual([3,3,3,3]);
+  expect(result.body).not.toContain(save.rngSeed);
+  const retry=await sync(body);
+  expect(retry.statusCode).toBe(200);
+  expect(retry.json().actionResults).toEqual(data.actionResults);
+  expect(retry.json().state.artifacts).toEqual(data.state.artifacts);
+  expect((await sync({...body,actions:[craftArtifact]})).statusCode).toBe(409);
+  const stale=await sync({...body,baseVersion:2,qiRequestId:'2'.repeat(32)});
+  expect(stale.statusCode).toBe(409);
+  expect(stale.json().message).toContain('法宝状态已变');
+  expect((await db.getSave(userId)).state.artifacts).toEqual(data.state.artifacts);
+});
+it('法宝按服务端时间温养，佩戴冷却到期前拒绝，恰好到点可以卸下',async()=>{
+  await fundArtifact();
+  const first=await sync({baseVersion:1,actions:[craftArtifact]});
+  expect(first.statusCode).toBe(200);
+  const equip={kind:'artifact',serial:2,intent:{type:'equip',id:1}};
+  const worn=await sync({baseVersion:2,actions:[equip]});
+  expect(worn.statusCode).toBe(200);
+  expect(worn.json().state.artifacts.nextSwitchAt).toBe(now+g.ART.cooldownMs);
+  const change={baseVersion:3,actions:[{...equip,serial:3}]};
+  now+=g.ART.cooldownMs-1;
+  const early=await sync(change);
+  expect(early.statusCode).toBe(409);
+  expect(early.json().message).toBe('法宝切换尚在冷却');
+  expect((await db.getSave(userId)).state.artifacts.equipped).toBe(1);
+  now+=1;
+  const removed=await sync(change);
+  expect(removed.statusCode).toBe(200);
+  const state=removed.json().state;
+  expect(state.artifacts.equipped).toBeNull();
+  expect(state.artifacts.list[0].warmMs).toBe(g.ART.cooldownMs);
+  now+=10000;
+  expect((await sync({baseVersion:4,actions:[]})).json().state.artifacts.list[0].warmMs).toBe(g.ART.cooldownMs);
+});
+
+it('丹成九转队列仅服务端保存随机值，登录同步与请求恢复均不泄露后续炉次',async()=>{
+  const save=await fundArtifact();
+  let p=g.joinSect(save.state,'qingyun').nextState;
+  p.resources.spiritStone=g.unitsToMicros(30000);
+  for(const id of g.ART.raw)p=g.addItem(p,id,4).nextState;
+  const apply=(intent:g.ArtifactIntent)=>{
+    const r=g.executeArtifact(p,p.artifacts.serial+1,intent,{keyLow:1,keyHigh:2},now);
+    expect(r.ok,r.reason).toBe(true);
+    p=r.nextState;
+  };
+  apply(craftArtifact.intent);
+  for(let i=1;i<=10;i++)apply({type:'strength',id:1,raw:g.selectArtifactMaterials(p,i<=5?1:2)});
+  apply({type:'awaken',id:1,slot:'skill',choice:14});
+  p.artifacts.learned.push(12);
+  apply({type:'reshape',id:1,form:0,prefix:0,middle:0,skill:12,passive:-1,trigger:-1,branch:-1,raw:g.selectArtifactMaterials(p,2)});
+  apply({type:'equip',id:1});
+  expect(p.artifacts.equipped).toBe(1);
+  const recipeId='foundation_breakthrough';
+  p.alchemy={...g.freshAlchemy(),learnedRecipes:[recipeId],rank:1,apprenticed:true};
+  p.resources.herb=g.unitsToMicros(8000);
+  for(const material of g.getAlchemyPlan(p,recipeId)!.materials)
+    p=g.addItem(p,material.itemId,material.quantity*4).nextState;
+  save.state=p;
+  db.saves.set(userId,save);
+  const craft={type:'craft' as const,recipeId,batches:4};
+  const command={type:'alchemy',intent:craft,quote:g.alchemyQuote(p,craft),actionId:1};
+  const body={baseVersion:1,actions:[{kind:'growth',command}],qiRequestId:'c'.repeat(32)};
+  const opened=await sync(body);
+  expect(opened.statusCode).toBe(200);
+  const stored=(await db.getSave(userId)).state.alchemy!.job!.reserve!.rolls;
+  expect(stored).toHaveLength(4);
+  expect(stored.some(roll=>roll!==0)).toBe(true);
+  for(const response of [opened,await sync(body),await sync({baseVersion:2,actions:[]})]){
+    expect(response.statusCode).toBe(200);
+    expect(response.json().state.alchemy.job.reserve.rolls).toEqual([0,0,0,0]);
+  }
+  expect((await db.getSave(userId)).state.alchemy!.job!.reserve!.rolls).toEqual(stored);
 });
 
 it('GET health 与认证声明属性规则；旧或未知客户端在读档、时间和动作写入之前收到 426', async () => {

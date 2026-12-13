@@ -1,3 +1,5 @@
+import { ConfirmDialog } from '../game/ConfirmButton';
+import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import {PetBloodCombine} from '../../pages/PetV3Page';
 import {PET_SPECIES} from '@xianxia/shared';
@@ -71,9 +73,9 @@ function GearComparison({ comparison }: { comparison: NonNullable<ReturnType<typ
             </tbody>
           </table>
           {visible.length < rows.length || allStats ? (
-            <button type="button" className="inventory-text-button" aria-expanded={allStats} onClick={() => setAllStats(!allStats)}>
+            <GameButton skin="link" fit type="button" className="inventory-text-button" aria-expanded={allStats} onClick={() => setAllStats(!allStats)}>
               {allStats ? '收起未变化属性' : '查看全部属性'}
-            </button>
+            </GameButton>
           ) : null}
           {equipped && equipped.enhanceLevel > 0 && (
             <p className="inventory-hint">新装继承 +{inheritedLevel} 强化，旧装归为 +0 后退回纳戒。</p>
@@ -149,7 +151,7 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
             {compare && <> · {slotName(compare.gear.slot)} · #{entry.instanceId} · 强化 +{entry.enhanceLevel}</>}
           </p>
         </div>
-        {docked && <button type="button" className="inventory-text-button" onClick={onClose}>关闭详情</button>}
+        {docked && <GameButton skin="link" fit type="button" className="inventory-text-button" onClick={onClose}>关闭详情</GameButton>}
       </header>
       <div className="inventory-artwork" data-small-art={artwork === item.icon}>
         <ItemGradeFrame itemId={item.id}>
@@ -170,7 +172,7 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
       {item.exclusiveSectId && <p className="inventory-alert">叛离所属宗门时收回专属秘籍，锁定不能免除断承。</p>}
       {breakthrough && <p className="inventory-hint">{petMaterial?'此丹药在灵兽修炼破境时使用。':'此丹药可在渡劫准备台选用。'}</p>}
       {player.pets?.rulesVersion===3&&bloodSpecies&&<PetBloodCombine speciesId={bloodSpecies}/>}
-      {petMaterial&&<button type="button" className="pet-btn" onClick={()=>{useGameStore.getState().setActiveTab('beasts');onClose();}}>前往灵兽苑培养</button>}
+      {petMaterial&&<GameButton skin="secondary" fit type="button" className="pet-btn" onClick={()=>{useGameStore.getState().setActiveTab('beasts');onClose();}}>前往灵兽苑培养</GameButton>}
       {compare && <>
         <EquipmentAttributes itemId={entry.itemId} level={entry.enhanceLevel} rolls={entry.forgedRolls} />
         <PhonePanel title="同部位比较" className="phone-comparison" trigger={<>
@@ -191,15 +193,19 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
         }}>{entry.locked ? '解锁物品' : '锁定物品'}</SealButton>
         {compare && !sellBlock && <SealButton variant="ink" disabled={saleBlocked} onClick={onSell}>出售此件</SealButton>}
         {manual && item.sellPrice > 0 && !entry.locked && <>
-          {confirmManualSale ? <>
-            <SealButton variant="ink" disabled={blocked} onClick={async () => {
-              const result = await settledLocalAction(sellManual(entry.instanceId, 1));
-              onNotice(result.message);
-              setConfirmManualSale(false);
-              if (result.ok) onClose();
-            }}>确认出售一本 · {item.sellPrice} 灵石</SealButton>
-            <SealButton variant="ink" onClick={() => setConfirmManualSale(false)}>取消出售</SealButton>
-          </> : <SealButton variant="ink" disabled={blocked} onClick={() => setConfirmManualSale(true)}>出售一本</SealButton>}
+          <SealButton variant="ink" disabled={blocked} onClick={() => setConfirmManualSale(true)}>出售一本</SealButton>
+          {confirmManualSale && (
+            <ConfirmDialog title="出售秘籍" label="确认出售一本" risk="change" resetKey={entry.instanceId}
+              disabled={blocked} onCancel={() => setConfirmManualSale(false)} onConfirm={async () => {
+                setConfirmManualSale(false);
+                const result = await settledLocalAction(sellManual(entry.instanceId, 1));
+                onNotice(result.message);
+                if (result.ok) onClose();
+              }}>
+              <p>出售《{item.name}》一本，获得 {item.sellPrice} 灵石。</p>
+              <p><strong>售出的秘籍无法赎回。</strong>已学功法及其进度保留。</p>
+            </ConfirmDialog>
+          )}
         </>}
       </footer>
     </article>

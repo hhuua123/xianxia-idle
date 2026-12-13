@@ -1,3 +1,5 @@
+import { GameButton } from './game/GameButton';
+import { useActionNotice } from './game/ActionNotice';
 import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {availableLessons, nextLesson, type GuideModule} from '@xianxia/shared';
 import {useGameStore} from '../stores/gameStore';
@@ -23,7 +25,7 @@ export function LobbyGuide({visit}: {visit: (id: GuideModule)=>void}) {
   const story = useSyncExternalStore(storyDirector.subscribe, storyDirector.current);
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const [paused,setPaused]=useState(false);
-  const [error,setError]=useState('');
+  const [,setError]=useActionNotice('', 'cinnabar');
   const ref=useRef<HTMLDialogElement>(null);
   const open=!!lesson && !paused && !story;
   useEffect(()=>{
@@ -43,7 +45,7 @@ export function LobbyGuide({visit}: {visit: (id: GuideModule)=>void}) {
     void syncClient.syncNow();
     if (go) visit(lesson);
   };
-  if (paused) return <button className="guide-resume" onClick={()=>setPaused(false)}>天机指引 · {title}</button>;
+  if (paused) return <GameButton skin="custom" className="guide-resume" onClick={()=>setPaused(false)}>天机指引 · {title}</GameButton>;
   return <dialog className="guide-sheet" aria-labelledby="guide-name" ref={ref}
     onCancel={e=>{e.preventDefault();setPaused(true);}}>
     <div className="guide-inner">
@@ -55,12 +57,11 @@ export function LobbyGuide({visit}: {visit: (id: GuideModule)=>void}) {
       <section aria-live="polite">
         <h2 id="guide-name">{title}</h2>
         <p>{text}</p>
-        {error && <small role="alert">{error}</small>}
       </section>
       <footer>
-        <button onClick={()=>setPaused(true)}>稍后</button>
-        <button disabled={sync.busy} onClick={()=>unlock(true)}>前往{title}</button>
-        <button disabled={sync.busy} className="guide-next" onClick={()=>unlock(false)}>{remaining>1?'解锁并继续':'解锁并完成'}</button>
+        <GameButton skin="custom" onClick={()=>setPaused(true)}>稍后</GameButton>
+        <GameButton skin="custom" disabled={sync.busy} onClick={()=>unlock(true)}>前往{title}</GameButton>
+        <GameButton skin="custom" disabled={sync.busy} className="guide-next" onClick={()=>unlock(false)}>{remaining>1?'解锁并继续':'解锁并完成'}</GameButton>
       </footer>
     </div>
   </dialog>;

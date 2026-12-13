@@ -1,3 +1,5 @@
+import { GameSearch, GameSelect } from '../components/game/GameFields';
+import { GameButton } from '../components/game/GameButton';
 import { useGridSize } from '../components/phone/PhonePages';
 import {useEffect,useMemo,useRef,useState,type Ref} from 'react';
 import {BESTIARY,BESTIARY_PROGRESS_RULES,CHUANGUO_BESTIARY_IDS,getBestiaryDropSources,getItemConfig,getMonsterAbility,MONSTER_ABILITIES,
@@ -47,7 +49,7 @@ function CreatureDetail({monster,onMap}:{monster:MonsterEntry;onMap:()=>void}){
     </section>
     <section className="bestiary-loot"><h4>可能掉落</h4>
       {source?<>
-        <label className="bestiary-source">出现来源<select aria-label="掉落来源" value={source.id} onChange={e=>setSourceId(e.target.value)}>{sources.map(s=><option key={s.id} value={s.id}>{s.realmName} · {s.kind==='boss'?'守关':'常规遭遇'}</option>)}</select></label>
+        <label className="bestiary-source">出现来源<GameSelect aria-label="掉落来源" value={source.id} onChange={e=>setSourceId(e.target.value)}>{sources.map(s=><option key={s.id} value={s.id}>{s.realmName} · {s.kind==='boss'?'守关':'常规遭遇'}</option>)}</GameSelect></label>
         <DropList source={source}/>
         <p className="bestiary-help">{source.kind==='boss'?'以上为守关保证奖励。':'以上为秘境基础掉落，路口会调整几率与数量。'}</p>
       </>:<p className="bestiary-help">暂无秘境掉落记录。</p>}
@@ -87,33 +89,33 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
   const onMap=()=>{setOpen(false);setTab('map');};
   return <div className="bestiary-page">
     <header className="bestiary-header">
-      <button className="bestiary-back" aria-label="返回内视" ref={backRef} onClick={()=>setTab('inventory')}><span aria-hidden="true">←</span><span>返回内视</span></button>
+      <GameButton skin="custom" className="bestiary-back" aria-label="返回内视" ref={backRef} onClick={()=>setTab('inventory')}><span aria-hidden="true">←</span><span>返回内视</span></GameButton>
       <div className="bestiary-title"><h2>异闻录</h2><p>妖兽图鉴</p></div>
       <div className="bestiary-progress" aria-label="图鉴收录进度"><span>已识 <strong>{totalKnown}<small> / {pool.length}</small></strong></span>
-        <select aria-label="图录篇章" value={scope} onChange={e=>update(()=>setScope(e.target.value))}><option value="chuanguo">川国篇</option><option value="all">全部图录</option></select>
+        <GameSelect aria-label="图录篇章" value={scope} onChange={e=>update(()=>setScope(e.target.value))}><option value="chuanguo">川国篇</option><option value="all">全部图录</option></GameSelect>
       </div>
     </header>
     <div className="bestiary-toolbar">
-      <label className="bestiary-search"><span className="sr-only">搜索已遇生灵、神通或栖地</span><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={e=>update(()=>setQuery(e.target.value))} placeholder="搜索已遇生灵、神通或栖地"/></label>
-      <label className="bestiary-category"><span className="sr-only">生灵类别</span><select aria-label="生灵类别" value={category} onChange={e=>update(()=>setCategory(e.target.value))}><option value="all">全部类别</option>{Object.entries(BESTIARY.labels.category).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      <label className="bestiary-search"><span className="sr-only">搜索已遇生灵、神通或栖地</span><GameSearch value={query} onChange={e=>update(()=>setQuery(e.target.value))} placeholder="生灵、神通、栖地"/></label>
+      <label className="bestiary-category"><span className="sr-only">生灵类别</span><GameSelect aria-label="生灵类别" value={category} onChange={e=>update(()=>setCategory(e.target.value))}><option value="all">全部类别</option>{Object.entries(BESTIARY.labels.category).map(([id,label])=><option key={id} value={id}>{label}</option>)}</GameSelect></label>
     </div>
     <div className="bestiary-filters">
-      <div className="bestiary-filter-group" role="group" aria-label="境界筛选">{[['all','全部'],...REALM_IDS.map(id=>[id,BESTIARY.labels.realm[id]])].map(([id,label])=><button key={id} aria-pressed={realm===id} onClick={()=>update(()=>setRealm(id))}>{label}</button>)}</div>
-      <div className="bestiary-filter-group" role="group" aria-label="解锁筛选">{[['all','全部'],['seen','已解锁'],['unseen','未解锁']].map(([id,label])=><button key={id} aria-pressed={status===id} onClick={()=>update(()=>setStatus(id))}>{label}</button>)}</div>
+      <div className="bestiary-filter-group" role="group" aria-label="境界筛选">{[['all','全部'],...REALM_IDS.map(id=>[id,BESTIARY.labels.realm[id]])].map(([id,label])=><GameButton skin="tab" fit key={id} aria-pressed={realm===id} onClick={()=>update(()=>setRealm(id))}>{label}</GameButton>)}</div>
+      <div className="bestiary-filter-group" role="group" aria-label="解锁筛选">{[['all','全部'],['seen','已解锁'],['unseen','未解锁']].map(([id,label])=><GameButton skin="tab" fit key={id} aria-pressed={status===id} onClick={()=>update(()=>setStatus(id))}>{label}</GameButton>)}</div>
     </div>
     <div className="bestiary-workspace">
       <section className="bestiary-collection" aria-label="生灵图录">
         <p className="bestiary-results" aria-live="polite">{query?'搜索结果':'本卷图录'} {filtered.length} 种{!totalKnown&&' · 历练遇见后自动解锁'}</p>
         <div className="bestiary-window" ref={ref}>{filtered.length?<ul className="bestiary-grid">{visible.map(m=><li key={m.id}>
-          {known.has(m.id)?<button className={`bestiary-card${chosen?.id===m.id?' is-selected':''}`} aria-label={`查看${m.name}`} aria-pressed={chosen?.id===m.id} onClick={e=>show(m,e.currentTarget)}>
+          {known.has(m.id)?<GameButton skin="custom" className={`bestiary-card${chosen?.id===m.id?' is-selected':''}`} aria-label={`查看${m.name}`} aria-pressed={chosen?.id===m.id} onClick={e=>show(m,e.currentTarget)}>
             <img src={portrait(m.id)} alt="" loading="lazy"/><h3>{m.name}</h3><p>{BESTIARY.labels.category[m.category]} · <RealmLabel realmId={m.realm}/></p>
-          </button>:<div className="bestiary-card is-locked" aria-label="尚未相逢"><div className="bestiary-seal" aria-hidden="true"><span>未遇</span></div><h3>？？？</h3><p>尚未相逢</p></div>}
-        </li>)}</ul>:<div className="bestiary-empty"><h3>未有相应记录</h3><p>调整筛选条件，或继续历练，收录更多生灵。</p><button onClick={()=>{setQuery('');setCategory('all');setRealm('all');setStatus('all');setPage(0);}}>清除筛选</button></div>}</div>
-        <nav className="bestiary-pagination" aria-label="图录分页"><button disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>上一页</button><span>第 {currentPage+1} / {pages} 页</span><button disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>下一页</button></nav>
+          </GameButton>:<div className="bestiary-card is-locked" aria-label="尚未相逢"><div className="bestiary-seal" aria-hidden="true"><span>未遇</span></div><h3>？？？</h3><p>尚未相逢</p></div>}
+        </li>)}</ul>:<div className="bestiary-empty"><h3>未有相应记录</h3><p>调整筛选条件，或继续历练，收录更多生灵。</p><GameButton skin="secondary" fit onClick={()=>{setQuery('');setCategory('all');setRealm('all');setStatus('all');setPage(0);}}>清除筛选</GameButton></div>}</div>
+        <nav className="bestiary-pagination" aria-label="图录分页"><GameButton skin="secondary" fit disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>上一页</GameButton><span>第 {currentPage+1} / {pages} 页</span><GameButton skin="secondary" fit disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>下一页</GameButton></nav>
       </section>
       <aside className="bestiary-inspector" aria-label="生灵详情">{chosen?<CreatureDetail monster={chosen} onMap={onMap}/>:<div className="bestiary-unwritten"><div className="bestiary-seal" aria-hidden="true"><span>待录</span></div><h3>山野见闻，待君亲历</h3><p>在秘境交战或通关后的历练中遇见生灵，会自动记入此卷。</p><p>旧档会按已过段落、通关记录补录旧版生灵；云端还会补入历史战报中的实际见闻。</p><SealButton onClick={onMap}>前往山河舆图</SealButton></div>}</aside>
     </div>
-    <ScrollModal open={open&&!!chosen} title="生灵详情" closeLabel="关闭详情" closePosition="top-right" className="bestiary-modal" titleAdornment={<button className="bestiary-sheet-close" aria-label="关闭详情" onClick={()=>setOpen(false)}>×</button>} onClose={()=>setOpen(false)} restoreFocus={()=>activeCard.current?.focus()} focusTitle>
+    <ScrollModal open={open&&!!chosen} title="生灵详情" closeLabel="关闭详情" closePosition="top-right" className="bestiary-modal" titleAdornment={<GameButton skin="custom" className="bestiary-sheet-close" aria-label="关闭详情" onClick={()=>setOpen(false)}>×</GameButton>} onClose={()=>setOpen(false)} restoreFocus={()=>activeCard.current?.focus()} focusTitle>
       {chosen&&<CreatureDetail monster={chosen} onMap={onMap}/>}
     </ScrollModal>
   </div>;
