@@ -46,7 +46,7 @@ function ActivityTrack({ submit, busy }: { submit: Submit; busy: boolean }) {
   );
 }
 
-export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boolean; goPanel: (p: SystemPanelId | 'resource') => void }) {
+export function TaskPanel({ submit, busy, goPanel, onCheckin }: { onCheckin: () => void; submit: Submit; busy: boolean; goPanel: (p: SystemPanelId | 'resource') => void }) {
   const { player, sys } = useSystem();
   const setTab = useGameStore((s) => s.setActiveTab);
   const tasks = getSystemTasks(player);
@@ -74,8 +74,8 @@ export function TaskPanel({ submit, busy, goPanel }: { submit: Submit; busy: boo
                 </div>
                 <span className="sys-task-progress">{Math.min(progress, task.target)}/{task.target}</span>
                 <span className="sys-task-points">+{points}</span>
-                {task.kind === 'checkin' && !done ? (
-                  <GameButton skin="custom" type="button" className="sys-btn is-gold" disabled={busy} onClick={() => void submit({ type: 'checkin' })}>签到</GameButton>
+                {task.kind === 'checkin' ? (
+                  <GameButton skin="custom" type="button" className="sys-btn is-gold" disabled={busy} onClick={onCheckin}>{done ? '月历' : '签到'}</GameButton>
                 ) : !done && !lock && dest && (!dest.tab || moduleUnlocked(player, dest.tab)) ? (
                   <GameButton skin="custom" type="button" className="sys-btn is-ghost" onClick={() => dest.tab ? setTab(dest.tab) : dest.panel && goPanel(dest.panel)}>前往</GameButton>
                 ) : <span className="sys-task-gap" />}

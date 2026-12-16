@@ -1,0 +1,452 @@
+/* 川国名帖 */
+.renown-dialog.scroll-modal {
+  width: min(590px, 98vw);
+  max-height: 96dvh;
+}
+.renown-dialog .scroll-modal-page {
+  padding: 20px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.renown-dialog .scroll-modal-title {
+  margin: 0 0 14px;
+}
+.rn-banner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 5px 14px;
+  position: relative;
+  padding: 20px 24px;
+  background:
+    linear-gradient(90deg, #0b342ed9, #10372e77 57%, transparent),
+    url('/assets/renown/peaks.webp') center right/cover;
+  color: #fff8df;
+  border-radius: 12px 2px;
+  box-shadow: inset 0 0 0 1px #ab895e;
+  text-shadow: 0 1px 4px #122b24;
+}
+.rn-banner::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #e2c48166;
+  border-radius: 9px 1px;
+  pointer-events: none;
+}
+.rn-banner > img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px #081e2077);
+}
+.rn-banner small {
+  font-size: 13px;
+  color: #ffe2a2;
+}
+.rn-banner h3,
+.estate-book .rn-banner h3 {
+  font: 600 26px/1.25 var(--font-realm);
+  margin: 2px 0;
+  letter-spacing: 0.12em;
+  color: #fffae9;
+}
+.rn-banner b {
+  font-size: 21px;
+  color: #ffdfa0;
+  font-variant-numeric: tabular-nums;
+}
+.rn-meter {
+  grid-column: 1/-1;
+  background: #0e261f99;
+  height: 6px;
+  outline: 1px solid #f2d89b55;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.rn-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #bf8f44, #ffdda2);
+}
+.rn-banner p,
+.estate-book .rn-banner p {
+  grid-column: 1/-1;
+  font-size: 14px;
+  margin: 3px 0 0;
+}
+.rn-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.rn-tabs .game-btn {
+  flex: 1;
+  border-radius: 5px 5px 0 0;
+  border-bottom: 2px solid transparent;
+  font: 600 16px/1.25 var(--font-realm);
+  min-height: 42px;
+  padding: 7px 2px;
+  color: var(--text-secondary);
+}
+.rn-tabs .game-btn[aria-pressed='true'] {
+  color: var(--accent-jade);
+  background: linear-gradient(transparent, #55987a23);
+  border-color: var(--accent-jade);
+}
+.rn-list {
+  max-height: min(42dvh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  scrollbar-width: thin;
+}
+.rn-line,
+.rn-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 7px;
+}
+.rn-line {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.rn-line > div,
+.rn-footer > p {
+  flex: 1;
+  min-width: 0;
+}
+.rn-line img {
+  width: 44px;
+  height: 44px;
+}
+.rn-line strong,
+.rn-signed strong {
+  color: var(--accent-jade);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rn-line b {
+  font: 600 17px/1.4 var(--font-realm);
+}
+.rn-line small,
+.rn-footer p,
+.rn-open p,
+.rn-vip details p {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 2px 0;
+}
+.rn-line[data-locked='true'] img {
+  filter: grayscale(0.83);
+  opacity: 0.62;
+}
+.rn-line[data-locked='true'] strong {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.rn-line[aria-current] {
+  background: linear-gradient(90deg, #c6a15726, #c6a1570a);
+  box-shadow: inset 3px 0 var(--accent-gold);
+}
+.rn-line[aria-current] strong {
+  color: var(--accent-cinnabar);
+}
+.rn-footer {
+  padding: 14px 0 0;
+  justify-content: space-between;
+}
+.rn-shortcut,
+.rn-door {
+  white-space: nowrap;
+}
+.rn-stat.game-btn,
+.rn-cave-actions,
+.rn-door.game-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.rn-stat.game-btn {
+  color: inherit;
+  font: inherit;
+}
+.rn-cave-actions {
+  justify-self: end;
+}
+.rn-door.game-btn {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--accent-jade);
+  border-radius: 12px 3px;
+  padding: 5px 8px;
+  font: 600 15px var(--font-realm);
+}
+.rn-door img {
+  width: 24px;
+  height: 22px;
+  object-fit: contain;
+}
+.rn-door b {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  background: #ac4230;
+  border-radius: 50%;
+  font: 600 12px/18px sans-serif;
+  width: 18px;
+  color: #fffcdf;
+}
+.rn-guest {
+  grid-template-columns: 1fr auto;
+  background-image:
+    linear-gradient(90deg, #0c312ded, #10372e88 62%, transparent), url('/assets/renown/guest.webp');
+}
+.rn-guest img[alt]:not([alt='']) {
+  width: 96px;
+  height: 96px;
+  border: 2px solid #deb982;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e0d9bd;
+}
+.rn-open,
+.rn-signed {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  padding: 22px 5px 6px;
+}
+.rn-parlour blockquote {
+  margin: 16px 4px 10px;
+  padding: 4px 12px;
+  border-left: 2px solid var(--accent-gold);
+  line-height: 1.9;
+  font: 16px/1.9 var(--font-realm);
+}
+.rn-parlour .rn-line {
+  padding: 14px 2px;
+}
+.rn-parlour .rn-line b {
+  font-size: 15px;
+}
+.rn-line .rn-low {
+  color: var(--accent-cinnabar);
+}
+.rn-signed b {
+  font: 600 22px var(--font-realm);
+  color: var(--accent-cinnabar);
+  border: 1px solid;
+  padding: 3px 10px;
+  transform: rotate(-4deg);
+}
+.rn-signed p {
+  margin: 0;
+}
+.rn-visits [role='status']:not(:empty) {
+  text-align: center;
+  padding-top: 12px;
+  color: var(--accent-jade);
+}
+.rn-auction {
+  display: block;
+  background-image:
+    linear-gradient(90deg, #222c25dd, #20372b88 55%, transparent), url('/assets/renown/pavilion.webp');
+}
+.rn-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin: 9px 0;
+}
+.rn-request label {
+  flex: 1 1 120px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.rn-request .game-select { width: 100%; }
+.rn-privileges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 6px 18px;
+  margin-top: 14px;
+}
+.rn-privileges > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed var(--border-subtle);
+  font-size: 13px;
+  padding-bottom: 5px;
+  color: var(--text-secondary);
+}
+.rn-privileges [data-open='true'] b,
+.rn-price {
+  color: var(--accent-jade);
+}
+@media (max-width: 540px) {
+  .renown-dialog .scroll-modal-page {
+    padding: 16px 12px;
+  }
+  .rn-banner {
+    padding: 14px 16px;
+    gap: 4px 9px;
+  }
+  .rn-banner > img {
+    width: 68px;
+    height: 68px;
+  }
+  .rn-guest img[alt]:not([alt='']) {
+    width: 76px;
+    height: 76px;
+  }
+  .rn-line {
+    gap: 7px;
+    padding: 9px 5px;
+  }
+  .rn-line img {
+    width: 35px;
+    height: 35px;
+  }
+  .rn-line b {
+    font-size: 16px;
+  }
+  .rn-line strong {
+    font-size: 13px;
+  }
+  .rn-visits .rn-tabs .game-btn {
+    font-size: 14px;
+  }
+  .rn-cave-actions .game-btn {
+    padding: 5px;
+    font-size: 14px;
+  }
+  .rn-door.game-btn {
+    gap: 2px;
+  }
+  .rn-door img {
+    width: 19px;
+    height: 18px;
+  }
+  .rn-footer {
+    gap: 6px;
+  }
+}
+/* Keep the title and both actions on the same line at phone width. */
+@container lobby (max-width: 760px) and (max-aspect-ratio: 4/3) {
+  .lv2-ledger .lv2-eyebrow:has(.rn-shortcut) {
+    gap: 4px;
+  }
+  .lv2-ledger .lv2-eyebrow:has(.rn-shortcut)::before {
+    display: none;
+  }
+  .lv2-ledger .lv2-eyebrow .lobby-title {
+    font: 600 16px/1.35 var(--lv2-serif);
+    letter-spacing: 0.02em;
+  }
+  .lv2-ledger .lv2-eyebrow .lv2-title-seal {
+    padding: 5px;
+  }
+}
+@media (max-height: 740px) {
+  .renown-sheet .rn-banner {
+    padding: 14px 16px;
+    gap: 4px 10px;
+  }
+  .renown-sheet .rn-list {
+    max-height: calc(95dvh - 406px);
+    min-height: 145px;
+  }
+  .renown-sheet .rn-footer {
+    padding-top: 9px;
+  }
+  .renown-sheet .rn-tabs {
+    margin-top: 6px;
+  }
+}
+@media (min-width: 850px) and (min-height: 620px) {
+  .renown-dialog.scroll-modal:not(.rn-visits) {
+    width: min(850px, 94vw);
+  }
+  .renown-sheet {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: 22px;
+  }
+  .renown-sheet .rn-banner {
+    grid-row: 1/3;
+    grid-template-columns: 1fr;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    padding: 26px 14px;
+    gap: 18px;
+    background:
+      linear-gradient(#092e2722, #0c342dbb 65%, #132e25b0),
+      url('/assets/renown/peaks.webp') 80% center/cover;
+  }
+  .renown-sheet .rn-banner img {
+    width: 112px;
+    height: 112px;
+  }
+  .renown-sheet .rn-banner h3 {
+    font-size: 29px;
+    margin: 9px 0;
+  }
+  .renown-sheet .rn-banner .rn-meter {
+    width: 90%;
+  }
+  .renown-sheet .rn-tabs {
+    margin-top: 0;
+  }
+  .renown-sheet .rn-list {
+    max-height: min(56dvh, 470px);
+  }
+  .renown-sheet .rn-footer {
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+@media (min-width: 850px) and (min-height: 620px) {
+  .renown-sheet ol.rn-list {
+    --rn-step: clamp(59px, 8dvh, 70px);
+    max-height: calc(6 * var(--rn-step));
+  }
+  .renown-sheet ol.rn-list .rn-line {
+    padding-block: 6px;
+    min-height: var(--rn-step);
+  }
+}
+.rn-parlour .rn-line b {
+  text-wrap: balance;
+}
+.rn-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.rn-price s {
+  color: var(--text-secondary);
+}
+
+/* 按称号左右印章之间的实际余宽缩字，短称号保留原字号。 */
+.lv2-eyebrow .lobby-title {
+  container-type: inline-size;
+  flex: 0 1 calc(var(--title-length) * 1.05em);
+  min-width: 0;
+  white-space: nowrap;
+  letter-spacing: .02em;
+}
+.lv2-eyebrow .lobby-title > span {
+  display: block;
+  font-size: min(1em, calc(97cqi / var(--title-length)));
+}

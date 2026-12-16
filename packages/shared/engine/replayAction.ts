@@ -1,7 +1,13 @@
+import {executeFoundry} from './foundry';
+import {executeMifa} from './mifa';
+import {readWorldLetter} from './worldLetters';
+import {executeEstate} from './estate';
 import {executeArtifact} from './artifacts';
 import {executeTravel} from './cloudTravel';
 import {buyProgressionSupply} from './progressionSupplies';
-import {executeForging} from './forging';
+import {discardConsumable} from './inventory';
+import {learnBlueprint} from './blueprint';
+import {executeForging,useRingBag} from './forging';
 import {sweepWendingTower} from './trial';
 import {challengeXuanlu,sweepXuanlu} from './xuanlu';
 import { learnModule } from './guide';
@@ -174,20 +180,25 @@ export function replayAction(
       switch (c.type) {
         case 'buySupply': return buyProgressionSupply(p,c.itemId,c.quantity);
         case 'forging': return executeForging(p,c,seed);
+        case 'readWorldLetter': return readWorldLetter(p,c.id);
+        case 'estate': return executeEstate(p,c.intent,c.revision,seed);
         case 'alchemy': return g.executeAlchemy(p,c,seed);
         case 'craft':
           return {ok:false,nextState:p,reason:'use_alchemy_workshop'};
         case 'enhance':
-          return g.enhanceEquipment(p, c.slot, seed);
+          return g.enhanceEquipment(p, c.slot, seed, c.quote);
         case 'refine':
-          return g.refineMaterialTier(p, c.materialId, c.batches);
+          return reject('use_cave_workshop');
         case 'donate':
           return g.rejectAction(p, 'sect_donation_removed');
         case 'contract':
           // 旧版灵兽契约已下架，旧客户端残留的契约请求一律拒绝。
           return g.rejectAction(p, 'legacy_pet_retired');
+        case 'learnBlueprint': return learnBlueprint(p,c.instanceId);
+        case 'useRingBag': return useRingBag(p,c.instanceId,c.quantity);
+        case 'discardConsumable': return discardConsumable(p,c.instanceId,c.itemId,c.quantity);
         case 'usePill':
-          return g.useCraftedPill(p, c.instanceId);
+          return g.useCraftedPill(p, c.instanceId,c.quantity);
         case 'companions':
           return g.setActiveCompanions(p, c.ids);
         case 'feedCompanion':
@@ -216,10 +227,6 @@ export function replayAction(
           return g.sweepSecretRealm(p, c.realmId, c.times, seed, c.autoSellEquipment);
         case 'cityBuy':
           return g.buyCityItem(p, c.itemId, c.inheritance, c.quantity);
-        case 'wandererGift':
-          return g.claimWandererGift(p);
-        case 'wandererTrade':
-          return g.buyWandererTrade(p, c.inheritance);
         case 'appease':
           return g.appeaseCitySect(p, c.sectId, c.method);
       }
@@ -238,6 +245,8 @@ export function replayAction(
     case 'world': {
       const c = a.command;
       switch (c.type) {
+        case 'foundry':return executeFoundry(p,c,seed);
+        case 'mifaBuy':case 'mifaStudy':case 'mifaGuard':case 'mifaSolve':case 'mifaLearn':return executeMifa(p,c,seed);
         case 'forbidden':
           return g.challengeSectForbidden(p, c.floor, seed, c.inheritance);
         case 'xuanluChallenge':return challengeXuanlu(p,c.floor,c.actionId,seed);

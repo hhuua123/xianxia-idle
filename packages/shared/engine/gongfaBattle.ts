@@ -508,17 +508,18 @@ export class GongfaBattle {
   }
 }
 
+// 同种特效在功法、战报和状态栏共用名称。触发条件和数值仍由各阶功法配置决定。
 const effectNames: Record<GongfaEffectKind, string> = {
-  spirit_refund_on_hit: '回神', next_accuracy: '下次命中提升', resist_down: '抗性降低',
-  attack_up: '攻击提升', conditional_damage: '条件增伤', penetration: '穿透',
-  attack_down: '攻击降低', life_steal: '吸血', spirit_mark: '灵契印', resist_up: '抗性提升',
-  outgoing_damage_down: '输出削弱', shield_on_hit: '命中护盾', cast_accuracy: '本次命中提升',
-  next_crit: '下次暴击提升', accuracy_down: '命中降低', evade_down: '闪避降低',
-  crit_resist_down: '抗暴降低', evade_up: '闪避提升', start_shield: '开场护盾',
-  opening_reduction: '开场减伤', crit_extra_reduction: '暴击额外伤害减免', cleanse_start: '行前净化',
-  threshold_shield: '低血护盾', opening_heal: '开场治疗', constant_reduction: '常驻减伤',
-  reflect: '反震', mana_on_damage: '受伤回神', mana_condition_reduction: '神识充盈减伤',
-  constant_evade: '常驻闪避', shield_on_evade: '闪避护盾', cleanse_on_evade: '闪避净化',
+  spirit_refund_on_hit: '凝神归元', next_accuracy: '锁魂', resist_down: '破甲',
+  attack_up: '蓄势', conditional_damage: '乘隙', penetration: '贯穿',
+  attack_down: '挫锋', life_steal: '饮血', spirit_mark: '灵契印', resist_up: '固守',
+  outgoing_damage_down: '封锋', shield_on_hit: '引气成盾', cast_accuracy: '明心',
+  next_crit: '聚锋', accuracy_down: '迷目', evade_down: '缚影',
+  crit_resist_down: '露隙', evade_up: '踏风', start_shield: '护体罡气',
+  opening_reduction: '金钟护身', crit_extra_reduction: '化锋', cleanse_start: '清心',
+  threshold_shield: '绝境护身', opening_heal: '春回', constant_reduction: '不动如山',
+  reflect: '反震', mana_on_damage: '受创回神', mana_condition_reduction: '神满守元',
+  constant_evade: '身轻如燕', shield_on_evade: '流转灵盾', cleanse_on_evade: '踏雪无痕',
 };
 
 export const gongfaEffectName = (kind: GongfaEffectKind) => effectNames[kind];

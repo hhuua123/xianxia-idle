@@ -51,7 +51,7 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   await prep.getByRole('button',{name:'再想想'}).scrollIntoViewIfNeeded();
   await expect(prep.getByRole('button',{name:'再想想'})).toBeInViewport();
   await page.screenshot({path:`${out}/${gate}-${width}-${dark?'dark':'light'}-prepare.png`,animations:'disabled'});
-  for (let i = 0; i < 3; i++) await page.clock.runFor(1000);
+  await expect(prep.getByRole('button',{name:'确认渡劫',exact:true})).toBeEnabled();
   await prep.getByRole('button',{name:'确认渡劫',exact:true}).click();
   if(demons) {
    // 大境界先放心魔试炼战报；看完（或跳过）再引天雷。
@@ -73,6 +73,14 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   if(!success) {await expect(result).toContainText('静养10分钟');await expect(result).not.toContainText('速度减半');}
   await page.screenshot({path:`${out}/${gate}-${width}-${dark?'dark':'light'}-result.png`,animations:'disabled'});
   await result.getByRole('button',{name:success?'稳固道心':'静心疗伤'}).click();
+  if(success&&gate==='realm'){
+   const arrival=page.getByRole('dialog',{name:'大道新境'});
+   await expect(arrival).toContainText('600');
+   await expect(arrival).toContainText('天川拍卖会');
+   await arrival.locator('img.arrival-art').evaluate(node=>(node as HTMLImageElement).decode());
+   await page.screenshot({path:test.info().outputPath('arrival.png')});
+   await arrival.getByRole('button',{name:'继续修行'}).click();
+  }
   if(!success) {
    const action=page.getByRole('region',{name:'修炼操作'});
    // 练气一层处于入门引导（择宗问道），只提示「天劫余威未散」；其余关卡显示虚弱倒计时。
@@ -89,3 +97,23 @@ for(const [width,height] of [[375,812],[1280,800]]) for(const dark of [false,tru
   expect(errors).toEqual([]);
  });
 }
+
+test('满成功率直接渡劫，下一层继续时不重复确认',async({page})=>{
+ const mod=await import('@xianxia/shared');const g=('default'in mod?mod.default:mod) as typeof mod;
+ const now=1800000000000;
+ await page.clock.install({time:now});await page.clock.pauseAt(new Date(now));
+ const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
+ p.realm={realmId:'qi',periodIndex:0,layer:1,cultivationMicro:'0'};p.qiV2!.rootTested=true;p.mapProgress.lessons=[...g.GUIDE_MODULES];
+ p.breakthroughFailCount=1;
+ const plan=g.getTribulationPlan(p)!;
+ expect(plan.successRate).toBe(1);
+ p.realm.cultivationMicro=p.cultivationV3!.ledger.openingMicro=(BigInt(plan.costMicro)*10n).toString();
+ await enterWithPlayer(page,p);await page.clock.runFor(300);
+ await page.getByRole('region',{name:'修炼操作'}).getByRole('button',{name:/^渡劫/}).click();
+ const storm=page.getByRole('dialog',{name:'渡劫天雷',exact:true});
+ await expect(storm).toBeVisible();
+ await page.clock.runFor(4000);await page.clock.runFor(950);
+ await page.getByRole('button',{name:'继续突破'}).click();
+ await expect(storm).toBeVisible();
+ await expect(page.getByRole('button',{name:'确认渡劫'})).toHaveCount(0);
+});

@@ -1,4 +1,6 @@
 {
+  "realmPressure": { "higherAttackBp": 20000, "lowerAttackBp": 2500 },
+  "systemAttackHealthPercent": { "mortal": 4, "body": 7, "qi": 12, "foundation": 43, "jindan": 161, "yuanying": 901 },
   "systemStatPercent": { "mortal": 4, "body": 7, "qi": 12, "foundation": 22, "jindan": 42, "yuanying": 100 },
   "cultivationDurationMultiplier": 2
 }

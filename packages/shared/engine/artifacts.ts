@@ -273,7 +273,7 @@ export function executeArtifact(
   } else if (c.type === 'forge') {
     if (!c.grade || a.fire < c.grade || (p.forging?.rank ?? 0) < c.grade + 1)
       return deny('需对应丹火与炼器品级');
-    if (a.job || p.forging?.job) return deny('炼器炉正在使用');
+    if (a.job || p.forging?.job || p.foundry?.job) return deny('炼器炉正在使用');
     if (!startSpirit(next, c.grade, c.count)) return deny('本炉灵石或原料不足');
   } else if (x) {
     switch (c.type) {

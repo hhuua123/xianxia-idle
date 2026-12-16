@@ -16,14 +16,14 @@ function fixture(defaultUrl = '') {
     },
   };
   const fetcher: typeof fetch = async (url, options) => {
-    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2});
     requests.push({
       url: String(url),
       token: new Headers(options?.headers).get('Authorization'),
     });
     return String(url).includes('/auth/')
       ? Response.json({
-          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
+          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2,
           token: `token-${url}`,
           user: { id: 'same-id', username: 'hero' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
           version: 1,
@@ -31,7 +31,7 @@ function fixture(defaultUrl = '') {
       : Response.json({
           state: createInitialPlayerState(),
           version: 2,
-          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: 1800000000000,
+          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2, serverNow: 1800000000000,
           actionResults: [],
         });
   };
@@ -127,4 +127,24 @@ it('存储清除失败时撤销地址变更，原会话仍只请求原服务器'
   expect(client.getApiBaseUrl()).toBe('');
   expect(client.isOnline()).toBe(true);
   expect(f.memory.get(API_BASE_KEY)).toBe('');
+});
+
+it('旧游戏线路和会话一同切到 HTTPS，保留待办且不改其他服务器', async () => {
+  const old = 'http://110.42.189.171:8080';
+  const domain = 'https://xiuxian.hhuua.cloud';
+  const f = fixture(domain);
+  await f.client.login('hero','password');
+  expect(f.client.queue({kind:'assign',facility:'mine',amount:1})?.ok).toBe(true);
+  const session = JSON.parse(f.memory.get(SESSION_KEY)!);
+  f.memory.set(SESSION_KEY, JSON.stringify({...session,apiBaseUrl:old}));
+  f.memory.set(API_BASE_KEY, old);
+  const client = f.create();
+  expect(client.getApiBaseUrl()).toBe(domain);
+  expect(f.memory.get(API_BASE_KEY)).toBe(domain);
+  client.restore();
+  expect(client.getSnapshot().pending).toBe(1);
+  await client.syncNow();
+  expect(f.requests.at(-1)?.url).toBe(domain+'/api/sync/gongfa-v1');
+  expect(f.requests.at(-1)?.token).toBe('Bearer '+session.token);
+  expect(normalizeApiBaseUrl('http://127.0.0.1:8080')).toBe('http://127.0.0.1:8080');
 });

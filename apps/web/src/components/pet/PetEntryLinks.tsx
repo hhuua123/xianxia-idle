@@ -2,7 +2,7 @@ import { GameButton } from '../game/GameButton';
 import { moduleUnlocked } from '@xianxia/shared';
 import { useActionNotice } from '../game/ActionNotice';
 /**
- * 其他模块到灵兽苑的轻量入口：宗门日供、商盟限购。
+ * 其他模块到灵兽苑的轻量入口：宗门日供。
  * 只复用灵兽业务查询/动作，不在各模块另造灵兽逻辑。
  */
 import { useMemo, useState, useSyncExternalStore } from 'react';
@@ -53,15 +53,5 @@ export function PetSectDaily() {
       </div>
 
     </section>
-  );
-}
-
-/** 商盟：灵兽材料与灵兽的限购在灵兽苑结算。 */
-export function PetShopLink() {
-  if (!useGameStore(s=>moduleUnlocked(s.player, 'beasts'))) return null;
-  return (
-    <GameButton skin="custom" type="button" className="pet-entry-chip" onClick={() => openPetYard('sources', 'shop')}>
-      灵兽材料 · 限购与兑换
-    </GameButton>
   );
 }

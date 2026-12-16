@@ -374,3 +374,17 @@
 .friends-destinations li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--border-subtle); }
 .friends-destinations h3 { margin: 0; font-size: 1.1rem; }
 .friends-destinations span { color: var(--text-secondary); font-size: 0.85rem; }
+
+.fate-shelf nav:not(.phone-turns) {display:flex;gap:6px}
+.fate-shelf nav:not(.phone-turns) button {flex:1; min-width:0}
+.fate-shelf>p,.fate-shelf .commerce-product small {color:var(--text-secondary);font-size:.83rem;margin:.45rem 0}
+.fate-shelf .commerce-product {gap: .65rem}
+.commerce-shelf.fate-shelf .commerce-product img {
+  width: clamp(68px, 6vw, 84px);
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 2px 2px rgb(72 47 14 / 18%));
+}
+.fate-shelf li {min-width:0}
+.fate-shelf .commerce-price {justify-content: flex-end}
+@media(max-width:650px){.fate-shelf ul{grid-template-columns:1fr}}

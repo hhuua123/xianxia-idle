@@ -262,7 +262,12 @@
       ],
       "contributionReward": 60,
       "spiritStoneReward": 0,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "retreat_30m",
+          "quantity": 1
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -278,7 +283,12 @@
       ],
       "contributionReward": 30,
       "spiritStoneReward": 0,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_herb",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -310,7 +320,12 @@
       ],
       "contributionReward": 0,
       "spiritStoneReward": 120,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_iron",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -363,7 +378,12 @@
       ],
       "contributionReward": 150,
       "spiritStoneReward": 0,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "retreat_1h",
+          "quantity": 1
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -379,7 +399,12 @@
       ],
       "contributionReward": 60,
       "spiritStoneReward": 0,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_herb",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -411,7 +436,12 @@
       ],
       "contributionReward": 0,
       "spiritStoneReward": 240,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_iron",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -480,7 +510,12 @@
       ],
       "contributionReward": 100,
       "spiritStoneReward": 0,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_herb",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -512,7 +547,12 @@
       ],
       "contributionReward": 0,
       "spiritStoneReward": 420,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_iron",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -602,7 +642,12 @@
       ],
       "contributionReward": 160,
       "spiritStoneReward": 0,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_herb",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -634,7 +679,12 @@
       ],
       "contributionReward": 0,
       "spiritStoneReward": 660,
-      "itemRewards": [],
+      "itemRewards": [
+        {
+          "itemId": "refined_iron",
+          "quantity": 3
+        }
+      ],
       "dailyLimit": 1
     },
     {
@@ -795,6 +845,7 @@
     }
   ],
   "retreat": {
+    "dailyTokenLimit": 10,
     "dailySeconds": {
       "qi": 5400,
       "foundation": 5400,

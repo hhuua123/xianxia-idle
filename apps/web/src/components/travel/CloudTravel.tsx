@@ -240,8 +240,8 @@ function Travel() {
                     <GameButton skin="primary" fit className="ct-primary" onClick={() => send({ type: 'begin', tier })}>
                       开始挑战 ·{' '}
                       {travelFate(t, tier)
-                        ? '通关得 ' + travelFate(t, tier) + ' 仙缘'
-                        : '普通仙缘已满，通关得灵石'}
+                        ? '通关随机得 ' + travelFate(t, tier) + ' 仙缘或 1小时闭关令'
+                        : '普通仙缘已满，通关得 1小时闭关令'}
                     </GameButton>
                   </>
                 ) : (

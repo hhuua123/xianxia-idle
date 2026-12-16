@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import tianchuan from '../config/story/tianchuan.json';
+import tianchuanJiuqu from '../config/story/tianchuan_jiuqu.json';
 import prologue from '../config/story/prologue.json';
 import { deepFreeze } from './configValidate';
 import { clonePlayerState } from './state';
@@ -125,7 +126,7 @@ export function parseStoryScript(raw: unknown): StoryScript {
 }
 
 export const STORY_SCRIPTS: Readonly<Record<string, StoryScript>> = deepFreeze(
-  Object.fromEntries([prologue, tianchuan].map((raw) => {
+  Object.fromEntries([prologue, tianchuan, tianchuanJiuqu].map((raw) => {
     const script = parseStoryScript(raw);
     return [script.id, script];
   })),

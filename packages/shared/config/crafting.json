@@ -221,57 +221,107 @@
     }
   ],
   "enhancement": {
-    "maxLevel": 10,
+    "maxLevel": 20,
     "costs": [
       {
         "iron": 10,
         "spiritStone": 20,
-        "multiplier": 1.1
+        "multiplier": 1.05
       },
       {
         "iron": 40,
         "spiritStone": 80,
-        "multiplier": 1.2
+        "multiplier": 1.11
       },
       {
         "iron": 90,
         "spiritStone": 180,
-        "multiplier": 1.3
+        "multiplier": 1.18
       },
       {
         "iron": 160,
         "spiritStone": 320,
-        "multiplier": 1.4
+        "multiplier": 1.26
       },
       {
         "iron": 250,
         "spiritStone": 500,
-        "multiplier": 1.5
+        "multiplier": 1.4
       },
       {
         "iron": 360,
         "spiritStone": 720,
-        "multiplier": 1.6
+        "multiplier": 1.49
       },
       {
         "iron": 490,
         "spiritStone": 980,
-        "multiplier": 1.7
+        "multiplier": 1.59
       },
       {
         "iron": 640,
         "spiritStone": 1280,
-        "multiplier": 1.8
+        "multiplier": 1.7
       },
       {
         "iron": 810,
         "spiritStone": 1620,
-        "multiplier": 1.9
+        "multiplier": 1.82
       },
       {
         "iron": 1000,
         "spiritStone": 2000,
-        "multiplier": 2.0
+        "multiplier": 2
+      },
+      {
+        "iron": 1210,
+        "spiritStone": 2420,
+        "multiplier": 2.13
+      },
+      {
+        "iron": 1440,
+        "spiritStone": 2880,
+        "multiplier": 2.27
+      },
+      {
+        "iron": 1690,
+        "spiritStone": 3380,
+        "multiplier": 2.42
+      },
+      {
+        "iron": 1960,
+        "spiritStone": 3920,
+        "multiplier": 2.58
+      },
+      {
+        "iron": 2250,
+        "spiritStone": 4500,
+        "multiplier": 2.9
+      },
+      {
+        "iron": 2560,
+        "spiritStone": 5120,
+        "multiplier": 3.07
+      },
+      {
+        "iron": 2890,
+        "spiritStone": 5780,
+        "multiplier": 3.25
+      },
+      {
+        "iron": 3240,
+        "spiritStone": 6480,
+        "multiplier": 3.44
+      },
+      {
+        "iron": 3610,
+        "spiritStone": 7220,
+        "multiplier": 3.64
+      },
+      {
+        "iron": 4000,
+        "spiritStone": 8000,
+        "multiplier": 4.1
       }
     ]
   },

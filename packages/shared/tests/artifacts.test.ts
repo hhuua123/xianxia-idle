@@ -207,7 +207,7 @@ describe('本命法宝', () => {
     x.warmMs = 432000000;
     x.runes = [{ id: 0, grade: 0 }];
     const hit = artifactBonuses(x, b, { ...b, attack: 2000 });
-    expect(hit.body.attack! + hit.runes.attack! + hit.passive.attack! + 2000).toBeCloseTo(2282.8);
+    expect(hit.body.attack! + hit.runes.attack! + hit.passive.attack! + 2000).toBeCloseTo(2676.100685308);
     const change = { ...base, type: 'reshape' as const, id: 1, raw: [0, 0, 0, 0] };
     p.artifacts.list[0].locked = true;
     const beforeReshape = structuredClone(p);

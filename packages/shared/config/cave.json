@@ -58,7 +58,7 @@
     {
       "id": "mine",
       "name": "矿场",
-      "description": "产出玄铁（升级聚灵阵、装备强化与炼器）",
+      "description": "产出玄铁（升级聚灵阵、浮世山谷挑战与炼器）",
       "output": "iron",
       "perServantPerYear": 240,
       "foodConsumptionPerServantPerYear": 43200,
@@ -170,9 +170,9 @@
     }
   ],
   "refinement": {
-    "rawOreToSpiritStone": 5,
-    "marrowChance": 0.08,
-    "marrowValue": 50
+    "rawOreToSpiritStone": 1,
+    "marrowChance": 0.005,
+    "marrowValue": 100
   },
   "levelOutputMultipliers": [1, 2, 3]
 }

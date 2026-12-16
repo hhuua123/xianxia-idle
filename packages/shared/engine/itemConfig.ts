@@ -1,16 +1,17 @@
+import { itemRegistration, type ItemRegistration } from './itemRegistry';
+import {MIFA, mifaTitle, mifaScrolls} from './mifaRules';
 import { isRealmGrade, getRealmGradeById, type RealmGrade } from './realmGrade';
 import file from '../config/items.json';
 import { SECT_IDS, type SectId } from '../types/player';
 import { deepFreeze, expectRecord, expectArray, expectString, makeFail } from './configValidate';
 import { RESOURCE_MICROS_PER_UNIT } from './precision';
 import { POJING } from './config';
-import { GONGFA_BOOKS, getGongfaArt, getGongfaByBook, type ManualTier } from './gongfaConfig';
+import { GONGFA_BOOKS, getGongfaByBook, type ManualTier } from './gongfaConfig';
 export const ITEM_CATEGORY_IDS = ['equipment', 'pill', 'manual', 'material', 'misc'] as const;
 export const ITEM_QUALITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
 export type ItemCategory = (typeof ITEM_CATEGORY_IDS)[number];
 export type ItemQuality = (typeof ITEM_QUALITY_IDS)[number];
-export interface ItemConfig {
-  id: string;
+export interface ItemConfig extends ItemRegistration {
   name: string;
   category: ItemCategory;
   quality: ItemQuality;
@@ -18,7 +19,6 @@ export interface ItemConfig {
   sellPrice: number;
   stackable: boolean;
   isSectCoreForbidden: boolean;
-  icon: string;
   description: string;
   exclusiveSectId?: SectId;
   manualTier?: ManualTier;
@@ -77,8 +77,9 @@ export function validateItemsFile(raw: unknown) {
       (!SECT_IDS.includes(exclusiveSectId) || i.category !== 'manual' || (!book && !i.isSectCoreForbidden))
     )
       fail('专属功法必须是宗门核心秘籍');
+    if ('icon' in i || 'no' in i || 'group' in i) fail(id + ' 的图标、编号与分类只能在物品登记表配置');
     return {
-      id,
+      ...itemRegistration(id),
       name: expectString(i.name, 'name', fail),
       category: i.category as ItemCategory,
       quality: i.quality as ItemQuality,
@@ -86,7 +87,6 @@ export function validateItemsFile(raw: unknown) {
       sellPrice,
       stackable: i.stackable as boolean,
       isSectCoreForbidden: i.isSectCoreForbidden as boolean,
-      icon: expectString(i.icon, 'icon', fail),
       description: expectString(i.description, 'description', fail),
       ...(exclusiveSectId ? { exclusiveSectId } : {}),
       ...(book ? { manualTier: book.manualTier } : {}),
@@ -108,10 +108,14 @@ export function validateItemsFile(raw: unknown) {
 }
 export const ITEM_CONFIG = validateItemsFile({
   ...file,
-  items: [...file.items, ...GONGFA_BOOKS.map((book) => ({
+  items: [...file.items, ...mifaScrolls.map(({id, book, tier}) => ({
+    id, name: mifaTitle(book,tier), description: book.description,
+    category: 'misc', quality: tier === 1 ? 'uncommon' : 'rare',
+    realmGrade: getRealmGradeById(book.id === MIFA.lianshen.id ? MIFA.lianshen.tiers[tier-1].realm : tier === 1 ? 'qi' : 'yuanying')?.grade,
+    sellPrice: 0, stackable: false, isSectCoreForbidden: true,
+  })), ...GONGFA_BOOKS.map((book) => ({
     ...book,
     exclusiveSectId: book.exclusiveSectId ?? undefined,
-    icon: getGongfaArt(book.artId, 'thumb'),
   }))],
 });
 export const ITEMS = ITEM_CONFIG.items;

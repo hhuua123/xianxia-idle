@@ -1,4 +1,4 @@
-import { enterWithPlayer, settledPlayer } from './accountHelpers';
+import { enterWithPlayer as enterGame, settledPlayer } from './accountHelpers';
 import { expect, test } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import { navigateTo, toggleTheme } from './lobbyHelpers';
@@ -6,6 +6,13 @@ import { navigateTo, toggleTheme } from './lobbyHelpers';
 const g = (
   'default' in sharedModule ? sharedModule.default : sharedModule
 ) as typeof sharedModule;
+
+async function enterWithPlayer(page: Parameters<typeof enterGame>[0], player = g.createInitialPlayerState()) {
+  if (!g.spiritRootTestBlocker(player)) player = g.testSpiritRoots(player,7,19).nextState;
+  player.mapProgress.lessons = [...g.GUIDE_MODULES];
+  if (player.qiV2) player.qiV2.rootTested = true;
+  await enterGame(page, player);
+}
 
 for (const [width, realm, slots] of [
   [375, 'mortal', 1],
@@ -36,7 +43,7 @@ for (const [width, realm, slots] of [
       ? '/assets/gongfa/manuals_v2/gf_common_origin.webp'
       : '/assets/gongfa/manuals_v2/gf_qingyun_origin_green.webp';
     await expect(page.locator('.gongfa-origin-stage img')).toHaveAttribute('src', currentArt);
-    await expect(page.getByText('修行总览')).toBeVisible();
+    await expect(page.getByText('修行总览').filter({visible:true}).first()).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('gongfa-origin.png') });
     const origin = page.locator('.gongfa-book-select').filter({hasText:'引元养真经'});
     await origin.click();
@@ -45,6 +52,7 @@ for (const [width, realm, slots] of [
     await expect(detail.locator('img')).toHaveAttribute('src', '/assets/gongfa/manuals_v2/gf_common_origin.webp');
     await expect(detail).toContainText('第 1 层 → 第 2 层');
     // 升层改为详情里直接「升级」，费用写作「消耗 N 灵气」，不再二次确认。
+    if (!await detail.getByRole('button',{name:'升级',exact:true}).isVisible()) await detail.getByRole('button',{name:/下一页/}).click();
     await expect(detail).toContainText('消耗 80 灵气');
     await button('升级').click();
     await expect(detail).toContainText('2/3 层');
@@ -74,7 +82,7 @@ for (const [width, realm, slots] of [
       expect(footer.y + footer.height).toBeLessThan(content.y + content.height);
     }
     await page.screenshot({ path: testInfo.outputPath('gongfa-moves.png') });
-    await button('前往演武试招').click();
+    await button('演武木人桩').click();
     await expect(slotList.getByRole('listitem').first()).toContainText(slots > 1 ? '凌霄破罡诀' : '凝炁玄芒诀');
     await expect(page.locator('.arena-stage img')).toBeVisible();
     await expect(page.getByRole('progressbar')).toHaveCount(4);
@@ -106,12 +114,13 @@ for (const [width, realm, slots] of [
     await button('开始演武').click();
     await button('2 倍速').click();
     await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
-    await page.getByRole('radio', { name: /筑基木人/ }).check();
+    await selectDummy(page, /筑基木人/);
     await expect(button('开始演武')).toBeEnabled();
     await expect(page.locator('.arena-event')).toHaveCount(0);
     await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
     await button('开始演武').click();
     await button('跳过直达结算').click();
+    if (width<600) await button('实战诊断').click();
     const diagnosis = page.locator('.arena-diagnosis');
     await expect(diagnosis.getByText('总回合').locator('..')).toContainText(
       String(expected.totalRounds),
@@ -125,9 +134,10 @@ for (const [width, realm, slots] of [
     await diagnosis.getByText('详细演武记录').click();
     await expect(diagnosis.locator('.arena-history li')).toHaveCount(expected.logs.length);
     await expect(diagnosis.locator('.arena-history')).toContainText('施展');
+    if(width<600) await page.keyboard.press('Escape');
     await button('再演一次').click();
-    await button('回到配招').click();
-    await button('前往演武试招').click();
+    await button('功法配招').click();
+    await button('演武木人桩').click();
     await expect(button('开始演武')).toBeEnabled();
     await expect(diagnosis).toHaveCount(0);
     await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(0);
@@ -141,7 +151,7 @@ test('移动端低动效回放无突进，切换目标、页签与退出时卸�
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const stage = page.locator('.xl-stage');
-  await button('前往演武试招').click();
+  await button('演武木人桩').click();
   await button('开始演武').click();
   await expect(stage).toHaveAttribute('data-reduced', 'true');
   await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
@@ -149,13 +159,13 @@ test('移动端低动效回放无突进，切换目标、页签与退出时卸�
     await expect(page.locator('.xl-fx-on')).toHaveCount(0);
     await page.waitForTimeout(150);
   }
-  await page.getByRole('radio', { name: /练气木人/ }).check();
+  await selectDummy(page, /练气木人/);
   await expect(stage).toHaveCount(0);
   await button('开始演武').click();
   await expect(stage).toHaveCount(1);
-  await button('回到配招').click();
+  await button('功法配招').click();
   await expect(stage).toHaveCount(0);
-  await button('前往演武试招').click();
+  await button('演武木人桩').click();
   await button('开始演武').click();
   await expect(page.locator('.gongfa-slots li[data-active="true"]')).toHaveCount(1);
   await button('返回大厅').click();
@@ -168,8 +178,9 @@ test('演武中打开战报回放时内联演出直接收势，不与弹窗同�
   await enterWithPlayer(page);
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
-  await button('前往演武试招').click();
+  await button('演武木人桩').click();
   await button('开始演武').click();
+  if(await page.getByRole('dialog',{name:'实战诊断'}).isVisible())await page.keyboard.press('Escape');
   await button('演武战报回放').click();
   const report = page.getByRole('dialog', { name: '演武战报' });
   await expect(report.locator('.xl-stage')).toHaveCount(1);
@@ -192,7 +203,7 @@ for (const speed of [1, 4]) {
     expect(me).toBeTruthy();
     await navigateTo(page, '功法');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
-    await button('前往演武试招').click();
+    await button('演武木人桩').click();
     await button('开始演武').click();
     await button(`${speed} 倍速`).click();
     await expect(button(`${speed} 倍速`)).toHaveAttribute('aria-pressed', 'true');
@@ -224,7 +235,7 @@ for (const speed of [1, 4]) {
     await until(`${me} · ${g.SKILL_CONFIG.basicAttack.name}`);
     await expect(active).toHaveCount(0);
     await button('跳过直达结算').click();
-    await expect(page.getByRole('heading', { name: '实战诊断' })).toBeVisible();
+    await expect(page.getByText('实战诊断',{exact:true}).filter({visible:true}).first()).toBeVisible();
     await expect(active).toHaveCount(0);
   });
 }
@@ -240,6 +251,8 @@ for (const width of [375, 1366]) {
     player = g.joinSect(player, 'qingyun').nextState;
     // 功法页不再有「功法法库」下拉浏览别派，且只能习得本派功法：先习得照隙天剑诀，从已习列表打开。
     g.grantGongfa(player, 'gf_qingyun_attack_blue_b');
+    player.mapProgress.lessons = [...g.GUIDE_MODULES];
+    if (player.qiV2) player.qiV2.rootTested = true;
     await enterWithPlayer(page, player);
     if (width > 375) await toggleTheme(page);
     await navigateTo(page, '功法');
@@ -250,7 +263,17 @@ for (const width of [375, 1366]) {
     await active.press('Enter');
     const attack = page.getByRole('dialog', { name: '流云御剑诀' });
     await expect(attack).toBeVisible();
-    await attack.getByRole('button', { name: '升级', exact: true }).click();
+    await expect(attack.getByRole('button', { name: /选择该槽|卸下|装配|替换/ })).toHaveCount(0);
+    const upgrade = attack.getByRole('button', { name: '升级', exact: true });
+    const more = attack.getByRole('button',{name:/下一页/});
+    if(width===375){
+      await expect(upgrade.or(more).first()).toBeVisible();
+      while (!await upgrade.isVisible() && await more.isEnabled()) await more.click();
+    }
+    await upgrade.click();
+    await expect.poll(async () => (await saved()).skills.learned.gf_qingyun_attack_white.level).toBe(2);
+    const prev = attack.getByRole('button',{name:/上一页/});
+    while (await prev.isVisible() && await prev.isEnabled()) await prev.click();
     await expect(attack).toContainText('2/3 层');
     expect((await saved()).skills.learned.gf_qingyun_attack_white.level).toBe(2);
     await page.keyboard.press('Escape');
@@ -258,7 +281,9 @@ for (const width of [375, 1366]) {
 
     await page.getByRole('button', { name: /照隙天剑诀/ }).click();
     const resist = page.getByRole('dialog', { name: '照隙天剑诀' });
-    await expect(resist).toContainText('本招结算伤害前，若目标已被破甲或已有物抗降低');
+    const effectText = '伤害结算前目标已被破甲或物抗降低';
+    if(width===375 && !await resist.getByText(effectText,{exact:false}).count()) await resist.getByRole('button',{name:/下一页/}).click();
+    await expect(resist).toContainText(effectText);
     await page.screenshot({ path: testInfo.outputPath('condition-resistance.png') });
     await page.keyboard.press('Escape');
 
@@ -270,8 +295,10 @@ for (const width of [375, 1366]) {
     await expect(defense).toBeVisible();
     await expect(defense.getByRole('heading', { name: '清罡护剑诀', exact: true })).toBeFocused();
     await page.screenshot({ path: testInfo.outputPath('cross-library-defense.png') });
-    await defense.getByRole('button', { name: '卸下', exact: true }).click();
+    await expect(defense.getByRole('button', { name: '卸下', exact: true })).toHaveCount(0);
     await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'更换功法',exact:true}).first().click();
+    await page.locator('.gongfa-choice').filter({hasText:'清罡护剑诀'}).getByRole('button',{name:'卸下'}).click();
     expect((await saved()).skills.passiveSkillIds).not.toContain('gf_qingyun_defense_white');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
@@ -303,8 +330,8 @@ test('真实演武回放后诊断与战报全文显示减伤来源', async ({ pa
   await enterWithPlayer(page, player);
   await navigateTo(page, '功法');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
-  await button('前往演武试招').click();
-  await page.getByRole('radio', { name: /筑基木人/ }).check();
+  await button('演武木人桩').click();
+  await selectDummy(page, /筑基木人/);
   await button('开始演武').click();
   const battle = g.runBattle(g.createPlayerCombatUnit(player), g.createDummyCombatUnit(g.SKILL_CONFIG.dummies[2]), g.SKILL_CONFIG.battle.trainingSeed);
   const firstReduction = battle.logs.findIndex((entry) => entry.mitigation?.sources.some((source) => source.name === '清罡护剑诀'));
@@ -314,12 +341,16 @@ test('真实演武回放后诊断与战报全文显示减伤来源', async ({ pa
   expect(Math.min(firstStatus, firstReduction, consumed)).toBeGreaterThan(0);
   // 星罗阵演出不再逐条展示状态浮层；减伤来源与状态以战报全文和实战诊断为准。
   await page.getByRole('button', { name: '跳过直达结算' }).click();
+  await button('实战诊断').click();
   await page.getByText('详细演武记录').click();
   await expect(page.locator('.arena-history')).toContainText('清罡护剑诀 · 物理伤害减免');
+  if(await page.getByRole('dialog',{name:'实战诊断'}).isVisible())await page.keyboard.press('Escape');
   await button('演武战报回放').click();
   const report = page.getByRole('dialog', { name: '演武战报' });
   await report.getByRole('button', { name: '跳过直达结算' }).click();
-  await expect(report.locator('.battle-logs')).toContainText('清罡护剑诀 · 物理伤害减免');
+  const full = report.getByRole('button',{name:/^战报全文/});
+  if(await full.isVisible()) await full.click();
+  await expect(page.locator('.battle-logs').filter({visible:true})).toContainText('清罡护剑诀 · 物理伤害减免');
 });
 
 test('公共及六派功法显示与门派表一致的来源', async ({ browser }, testInfo) => {
@@ -329,8 +360,8 @@ test('公共及六派功法显示与门派表一致的来源', async ({ browser 
     const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
     const page = await context.newPage();
     let player = g.createInitialPlayerState();
-    player.realm.realmId = 'qi';
-    player.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+    player.realm.realmId = 'foundation';
+    player.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
     player = g.joinSect(player, sect.id).nextState;
     const book = g.GONGFA.find((skill) => skill.sectId === sect.id && skill.category === 'attack' &&
       skill.manualTier === 'green')!;
@@ -360,8 +391,8 @@ test('公共及六派功法显示与门派表一致的来源', async ({ browser 
 for (const width of [375, 1280]) test('功法升级等待回执时书案不移位 ' + width, async ({page}) => {
   await page.setViewportSize({width,height:812});
   let p = g.createInitialPlayerState();
-  p.realm.realmId = 'qi';
-  p.lifespan.base = g.getRealmConfig('qi').baseLifespan;
+  p.realm.realmId = 'foundation';
+  p.lifespan.base = g.getRealmConfig('foundation').baseLifespan;
   p.spiritQi = 1000;
   p.mapProgress.lessons = [...g.GUIDE_MODULES];
   const now = Date.now();
@@ -372,7 +403,7 @@ for (const width of [375, 1280]) test('功法升级等待回执时书案不移�
   await page.locator('.gongfa-book-select').filter({hasText:'引元养真经'}).click();
   const detail = page.getByRole('dialog', { name: '引元养真经' });
   const upgrade = detail.getByRole('button',{name:'升级',exact:true});
-  if (width === 375) await detail.getByRole('button', {name:/下一页/}).click();
+  if (width === 375 && !await upgrade.isVisible()) await detail.getByRole('button', {name:/下一页/}).click();
   await upgrade.scrollIntoViewIfNeeded();
   const box = () => page.locator('.gongfa-stage-background').boundingBox();
   const before = await box();
@@ -393,3 +424,11 @@ for (const width of [375, 1280]) test('功法升级等待回执时书案不移�
   await expect(detail).toContainText('2/3 层');
   expect(await box()).toEqual(before);
 });
+
+async function selectDummy(page: import('@playwright/test').Page, name: RegExp) {
+  const options=page.getByRole('button',{name:/^选择木人 ·/});
+  if(await options.isVisible()) await options.click();
+  await page.getByRole('radio',{name}).check();
+  const targets=page.getByRole('dialog',{name:'演武目标'});
+  if(await targets.isVisible())await targets.getByRole('button',{name:'关闭',exact:true}).click();
+}

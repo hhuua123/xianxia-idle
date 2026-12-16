@@ -1,3 +1,4 @@
+import {InfoPopover} from '../game/InfoPopover';
 import { GameButton } from '../game/GameButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
@@ -59,12 +60,20 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
     } finally {setBusy(false);}
   };
   const historical = player.qiV2?.warehouseEscrow[warehouse.key] ?? 0;
-  const canRestore = Math.min(historical,warehouse.capacity-warehouse.held);
+  const canRestore = Math.max(0,Math.min(historical,warehouse.capacity-warehouse.held));
   return <section className="cave-panel cave-economy-facility" aria-label={facilityName(id)}>
     <div><h2>{facilityName(id)} <small>{plan.level} 级</small></h2><p>{caveEtaText(warehouse.eta)}</p></div>
     <dl className="cave-economy-facts">
       <div><dt>{CAVE_RESOURCE_NAMES[warehouse.key]}仓</dt><dd><GameNumber value={held}/> / <GameNumber value={capacity}/></dd></div>
-      <div><dt>每轮毛产</dt><dd><GameNumber value={warehouse.output}/></dd></div>
+      <div><dt>每轮毛产<InfoPopover label={facilityName(id)+'每轮毛产详情'}>
+          <strong>{facilityName(id)} · 每轮 {QI_V2.cave.roundMs/1000} 秒</strong>
+          <p>基础产量 {warehouse.perWorker} × {warehouse.workers} 人 = {+warehouse.base.toFixed(4)}</p>
+          <p>系统加成 +{warehouse.systemPct}% · 法宝加成 +{warehouse.artifactPct}%</p>
+          <p>毛产 {warehouse.output} · 预计入仓 {+warehouse.received.toFixed(4)} {CAVE_RESOURCE_NAMES[warehouse.key]}</p>
+          <p>本处应付 {warehouse.wages} 灵粮 · 全府应付 {getCavePayroll(player).wages}</p>
+          {warehouse.overflow>0&&<p>满仓溢出 {+warehouse.overflow.toFixed(4)}</p>}
+          <p>{!warehouse.paid?'粮饷不足，本轮只收灵田，不发粮饷':id==='farm'?'扣全府粮饷后净变化 '+ +warehouse.net.toFixed(4):'粮饷从灵粮仓扣除，满仓溢出不计入库'}</p>
+        </InfoPopover></dt><dd>{id==='vein'?+warehouse.output.toFixed(4):<GameNumber value={warehouse.output}/>}</dd></div>
       <div><dt>每轮应付粮饷</dt><dd><GameNumber value={warehouse.wages}/></dd></div>
     </dl>
     <div className="cave-economy-control">
@@ -86,7 +95,7 @@ export function CaveEconomyFacility({player,id,pending,onJump,onNotice}:{
       </> : <p>已达本卷建筑上限</p>}
     </div>
     {historical>0 && <div className="cave-economy-escrow">
-      <p>历史暂存 <GameNumber value={Math.floor(resourceUnits(historical))}/> <small title={`${historical} 微单位`}>含旧账余数</small></p>
+      <p>仓库暂存 <GameNumber value={Math.floor(resourceUnits(historical))}/> <small title={`${historical} 微单位`}>含满仓余量</small></p>
       <SealButton variant="ink" disabled={!canRestore||pending} onClick={async()=>{
         const result=await settledLocalAction(useGameStore.getState().withdrawQi('escrow',warehouse.key,canRestore));
         if (!result.pending) onNotice(result.message);

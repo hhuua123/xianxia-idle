@@ -62,8 +62,8 @@
         "stoneBp": 9000,
         "gearBp": 7500,
         "itemBp": {
-          "lingcao": 9800,
-          "jingpo": 9800
+          "lingcao": 9150,
+          "jingpo": 9150
         }
       },
       "stoneCreek": {
@@ -87,11 +87,11 @@
         "stoneBp": 10000,
         "gearBp": 10000,
         "itemBp": {
-          "lingcao": 5000,
-          "jingpo": 5000,
-          "yaogu": 15000,
-          "yaodan": 15000,
-          "yaorou": 15000
+          "lingcao": 8500,
+          "jingpo": 8500,
+          "yaogu": 13000,
+          "yaodan": 13000,
+          "yaorou": 13000
         }
       },
       "lostCache": {
@@ -446,17 +446,17 @@
           "name": "石花壁虎",
           "monsterId": "CGM_006",
           "stats": {
-            "health": 130.0,
-            "attack": 16.0,
-            "spirit": 60.0,
-            "qiRecovery": 6.0,
+            "health": 130,
+            "attack": 16,
+            "spirit": 60,
+            "qiRecovery": 6,
             "physicalResist": 8.82353,
             "magicResist": 8.82353,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 16.0
+            "speed": 16
           },
           "activeSkillIds": [
             "cloud_strike"
@@ -467,17 +467,17 @@
           "name": "听砂散人",
           "monsterId": "CGM_095",
           "stats": {
-            "health": 160.0,
-            "attack": 17.0,
-            "spirit": 60.0,
-            "qiRecovery": 6.0,
+            "health": 160,
+            "attack": 17,
+            "spirit": 60,
+            "qiRecovery": 6,
             "physicalResist": 8.82353,
             "magicResist": 8.82353,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
             "evade": 4,
-            "speed": 16.0
+            "speed": 16
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -490,17 +490,17 @@
         "name": "卷沙婆",
         "monsterId": "CGM_048",
         "stats": {
-          "health": 220.0,
-          "attack": 23.0,
-          "spirit": 60.0,
-          "qiRecovery": 6.0,
+          "health": 220,
+          "attack": 23,
+          "spirit": 60,
+          "qiRecovery": 6,
           "physicalResist": 8.82353,
           "magicResist": 8.82353,
           "crit": 5,
           "accuracy": 90,
           "critResist": 2,
           "evade": 4,
-          "speed": 16.0
+          "speed": 16
         },
         "activeSkillIds": [
           "cloud_strike",
@@ -513,17 +513,17 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 190.0,
-          "attack": 22.0,
-          "spirit": 60.0,
-          "qiRecovery": 6.0,
+          "health": 190,
+          "attack": 22,
+          "spirit": 60,
+          "qiRecovery": 6,
           "physicalResist": 8.82353,
           "magicResist": 8.82353,
           "crit": 5,
           "accuracy": 90,
           "critResist": 2,
           "evade": 4,
-          "speed": 16.0
+          "speed": 16
         },
         "activeSkillIds": [
           "cloud_strike",
@@ -536,31 +536,31 @@
         "items": [
           {
             "itemId": "lingcao_1",
-            "chanceBp": 1250,
-            "min": 1,
-            "max": 2
+            "chanceBp": 3500,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_1",
-            "chanceBp": 375,
+            "chanceBp": 1800,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_1",
-            "chanceBp": 750,
+            "chanceBp": 1200,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_1",
-            "chanceBp": 225,
+            "chanceBp": 700,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_1",
-            "chanceBp": 1500,
+            "chanceBp": 2100,
             "min": 1,
             "max": 3
           }
@@ -882,8 +882,8 @@
           "name": "剪雾燕",
           "monsterId": "CGM_005",
           "stats": {
-            "health": 285.476259,
-            "attack": 34.037554,
+            "health": 327.780905,
+            "attack": 39.081569,
             "spirit": 113.865817,
             "qiRecovery": 10.88236,
             "physicalResist": 17.751235,
@@ -903,8 +903,8 @@
           "name": "养烟道童",
           "monsterId": "CGM_096",
           "stats": {
-            "health": 351.355396,
-            "attack": 37.331511,
+            "health": 403.422652,
+            "attack": 42.863657,
             "spirit": 113.865817,
             "qiRecovery": 10.88236,
             "physicalResist": 17.751235,
@@ -926,8 +926,8 @@
         "name": "织雨蛾",
         "monsterId": "CGM_010",
         "stats": {
-          "health": 483.113669,
-          "attack": 50.507339,
+          "health": 554.706147,
+          "attack": 57.992007,
           "spirit": 113.865817,
           "qiRecovery": 10.88236,
           "physicalResist": 17.751235,
@@ -949,8 +949,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 417.234532,
-          "attack": 47.213382,
+          "health": 479.064399,
+          "attack": 54.20992,
           "spirit": 113.865817,
           "qiRecovery": 10.88236,
           "physicalResist": 17.751235,
@@ -972,31 +972,31 @@
         "items": [
           {
             "itemId": "lingcao_1",
-            "chanceBp": 2500,
-            "min": 1,
-            "max": 2
+            "chanceBp": 4300,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_1",
-            "chanceBp": 750,
+            "chanceBp": 2100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_1",
-            "chanceBp": 1500,
+            "chanceBp": 1900,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_1",
-            "chanceBp": 450,
+            "chanceBp": 850,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_1",
-            "chanceBp": 3000,
+            "chanceBp": 3500,
             "min": 1,
             "max": 3
           }
@@ -1318,8 +1318,8 @@
           "name": "鱼灯螺",
           "monsterId": "CGM_008",
           "stats": {
-            "health": 512.47008,
-            "attack": 61.594961,
+            "health": 668.849327,
+            "attack": 80.390543,
             "spirit": 174.742692,
             "qiRecovery": 16.231181,
             "physicalResist": 28.345136,
@@ -1339,8 +1339,8 @@
           "name": "引萍客",
           "monsterId": "CGM_098",
           "stats": {
-            "health": 630.732406,
-            "attack": 66.522558,
+            "health": 823.199172,
+            "attack": 86.821787,
             "spirit": 174.742692,
             "qiRecovery": 16.231181,
             "physicalResist": 28.345136,
@@ -1362,8 +1362,8 @@
         "name": "寻簪女魂",
         "monsterId": "CGM_064",
         "stats": {
-          "health": 867.257058,
-          "attack": 89.928644,
+          "health": 1131.898861,
+          "attack": 117.370195,
           "spirit": 174.742692,
           "qiRecovery": 16.231181,
           "physicalResist": 28.345136,
@@ -1385,8 +1385,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 748.994732,
-          "attack": 85.001047,
+          "health": 977.549016,
+          "attack": 110.938951,
           "spirit": 174.742692,
           "qiRecovery": 16.231181,
           "physicalResist": 28.345136,
@@ -1408,31 +1408,31 @@
         "items": [
           {
             "itemId": "lingcao_1",
-            "chanceBp": 5000,
-            "min": 1,
-            "max": 2
+            "chanceBp": 5500,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_1",
-            "chanceBp": 1500,
+            "chanceBp": 2500,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_1",
-            "chanceBp": 3000,
+            "chanceBp": 3200,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_1",
-            "chanceBp": 900,
+            "chanceBp": 1100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_1",
-            "chanceBp": 6000,
+            "chanceBp": 6200,
             "min": 1,
             "max": 3
           }
@@ -1754,12 +1754,12 @@
           "name": "绯耳雷狲",
           "monsterId": "CGM_018",
           "stats": {
-            "health": 780.0,
-            "attack": 93.6,
-            "spirit": 160.0,
-            "qiRecovery": 13.0,
-            "physicalResist": 25.0,
-            "magicResist": 25.0,
+            "health": 1345.415209,
+            "attack": 161.449825,
+            "spirit": 160,
+            "qiRecovery": 13,
+            "physicalResist": 25,
+            "magicResist": 25,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
@@ -1775,12 +1775,12 @@
           "name": "悬针女史",
           "monsterId": "CGM_100",
           "stats": {
-            "health": 960.0,
-            "attack": 100.8,
-            "spirit": 160.0,
-            "qiRecovery": 13.0,
-            "physicalResist": 25.0,
-            "magicResist": 25.0,
+            "health": 1655.895642,
+            "attack": 173.869042,
+            "spirit": 160,
+            "qiRecovery": 13,
+            "physicalResist": 25,
+            "magicResist": 25,
             "crit": 5,
             "accuracy": 90,
             "critResist": 2,
@@ -1798,12 +1798,12 @@
         "name": "墨斗量山傀",
         "monsterId": "CGM_086",
         "stats": {
-          "health": 1320.0,
-          "attack": 136.8,
-          "spirit": 160.0,
-          "qiRecovery": 13.0,
-          "physicalResist": 25.0,
-          "magicResist": 25.0,
+          "health": 2716.703788,
+          "attack": 281.549302,
+          "spirit": 160,
+          "qiRecovery": 13,
+          "physicalResist": 25,
+          "magicResist": 25,
           "crit": 5,
           "accuracy": 90,
           "critResist": 2,
@@ -1821,12 +1821,12 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 1140.0,
-          "attack": 129.6,
-          "spirit": 160.0,
-          "qiRecovery": 13.0,
-          "physicalResist": 25.0,
-          "magicResist": 25.0,
+          "health": 1966.376075,
+          "attack": 223.545912,
+          "spirit": 160,
+          "qiRecovery": 13,
+          "physicalResist": 25,
+          "magicResist": 25,
           "crit": 5,
           "accuracy": 90,
           "critResist": 2,
@@ -1844,31 +1844,31 @@
         "items": [
           {
             "itemId": "lingcao_2",
-            "chanceBp": 1250,
-            "min": 1,
-            "max": 2
+            "chanceBp": 3500,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_2",
-            "chanceBp": 375,
+            "chanceBp": 1800,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_2",
-            "chanceBp": 750,
+            "chanceBp": 1200,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_2",
-            "chanceBp": 225,
+            "chanceBp": 700,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_2",
-            "chanceBp": 1500,
+            "chanceBp": 2100,
             "min": 1,
             "max": 3
           }
@@ -2186,8 +2186,8 @@
           "name": "锁井铜尸",
           "monsterId": "CGM_076",
           "stats": {
-            "health": 1079.10026,
-            "attack": 129.123108,
+            "health": 2137.160702,
+            "attack": 255.728631,
             "spirit": 188.470929,
             "qiRecovery": 14.719021,
             "physicalResist": 28.655916,
@@ -2207,8 +2207,8 @@
           "name": "折光散修",
           "monsterId": "CGM_101",
           "stats": {
-            "health": 1328.123397,
-            "attack": 139.66377,
+            "health": 2630.351633,
+            "attack": 276.604438,
             "spirit": 188.470929,
             "qiRecovery": 14.719021,
             "physicalResist": 28.655916,
@@ -2230,8 +2230,8 @@
         "name": "养砚先生",
         "monsterId": "CGM_103",
         "stats": {
-          "health": 1826.16967,
-          "attack": 189.731914,
+          "health": 4315.420646,
+          "attack": 448.355392,
           "spirit": 188.470929,
           "qiRecovery": 14.719021,
           "physicalResist": 28.655916,
@@ -2253,8 +2253,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 1577.146534,
-          "attack": 179.191252,
+          "health": 3123.542564,
+          "attack": 354.888712,
           "spirit": 188.470929,
           "qiRecovery": 14.719021,
           "physicalResist": 28.655916,
@@ -2276,31 +2276,31 @@
         "items": [
           {
             "itemId": "lingcao_2",
-            "chanceBp": 2500,
-            "min": 1,
-            "max": 2
+            "chanceBp": 4300,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_2",
-            "chanceBp": 750,
+            "chanceBp": 2100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_2",
-            "chanceBp": 1500,
+            "chanceBp": 1900,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_2",
-            "chanceBp": 450,
+            "chanceBp": 850,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_2",
-            "chanceBp": 3000,
+            "chanceBp": 3500,
             "min": 1,
             "max": 3
           }
@@ -2618,8 +2618,8 @@
           "name": "蜡炬蝉",
           "monsterId": "CGM_014",
           "stats": {
-            "health": 1537.410238,
-            "attack": 184.784884,
+            "health": 3461.07714,
+            "attack": 415.994848,
             "spirit": 226.355595,
             "qiRecovery": 17.271794,
             "physicalResist": 33.904236,
@@ -2639,8 +2639,8 @@
           "name": "听葭道人",
           "monsterId": "CGM_102",
           "stats": {
-            "health": 1892.197216,
-            "attack": 198.089396,
+            "health": 4259.78725,
+            "attack": 445.946478,
             "spirit": 226.355595,
             "qiRecovery": 17.271794,
             "physicalResist": 33.904236,
@@ -2662,8 +2662,8 @@
         "name": "护炉余念",
         "monsterId": "CGM_065",
         "stats": {
-          "health": 2601.771172,
-          "attack": 269.046791,
+          "health": 6988.713456,
+          "attack": 722.696503,
           "spirit": 226.355595,
           "qiRecovery": 17.271794,
           "physicalResist": 33.904236,
@@ -2685,8 +2685,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 2246.984194,
-          "attack": 255.74228,
+          "health": 5058.497359,
+          "attack": 575.736871,
           "spirit": 226.355595,
           "qiRecovery": 17.271794,
           "physicalResist": 33.904236,
@@ -2708,31 +2708,31 @@
         "items": [
           {
             "itemId": "lingcao_2",
-            "chanceBp": 5000,
-            "min": 1,
-            "max": 2
+            "chanceBp": 5500,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_2",
-            "chanceBp": 1500,
+            "chanceBp": 2500,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_2",
-            "chanceBp": 3000,
+            "chanceBp": 3200,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_2",
-            "chanceBp": 900,
+            "chanceBp": 1100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_2",
-            "chanceBp": 6000,
+            "chanceBp": 6200,
             "min": 1,
             "max": 3
           }
@@ -3050,10 +3050,10 @@
           "name": "岚骨山魈",
           "monsterId": "CGM_023",
           "stats": {
-            "health": 2340.0,
-            "attack": 280.8,
-            "spirit": 200.0,
-            "qiRecovery": 14.0,
+            "health": 7911.460163,
+            "attack": 949.37522,
+            "spirit": 200,
+            "qiRecovery": 14,
             "physicalResist": 27.659574,
             "magicResist": 27.659574,
             "crit": 5,
@@ -3071,10 +3071,10 @@
           "name": "商陆丹师",
           "monsterId": "CGM_108",
           "stats": {
-            "health": 2880.0,
-            "attack": 302.4,
-            "spirit": 200.0,
-            "qiRecovery": 14.0,
+            "health": 9737.181739,
+            "attack": 1022.404083,
+            "spirit": 200,
+            "qiRecovery": 14,
             "physicalResist": 27.659574,
             "magicResist": 27.659574,
             "crit": 5,
@@ -3094,10 +3094,10 @@
         "name": "伏钟夔牛",
         "monsterId": "CGM_022",
         "stats": {
-          "health": 3960.0,
-          "attack": 410.4,
-          "spirit": 200.0,
-          "qiRecovery": 14.0,
+          "health": 15975.06379,
+          "attack": 1655.59752,
+          "spirit": 200,
+          "qiRecovery": 14,
           "physicalResist": 27.659574,
           "magicResist": 27.659574,
           "crit": 5,
@@ -3117,10 +3117,10 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 3420.0,
-          "attack": 388.8,
-          "spirit": 200.0,
-          "qiRecovery": 14.0,
+          "health": 11562.903315,
+          "attack": 1314.519535,
+          "spirit": 200,
+          "qiRecovery": 14,
           "physicalResist": 27.659574,
           "magicResist": 27.659574,
           "crit": 5,
@@ -3140,31 +3140,31 @@
         "items": [
           {
             "itemId": "lingcao_3",
-            "chanceBp": 1250,
-            "min": 1,
-            "max": 2
+            "chanceBp": 3500,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_3",
-            "chanceBp": 375,
+            "chanceBp": 1800,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_3",
-            "chanceBp": 750,
+            "chanceBp": 1200,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_3",
-            "chanceBp": 225,
+            "chanceBp": 700,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_3",
-            "chanceBp": 1500,
+            "chanceBp": 2100,
             "min": 1,
             "max": 3
           }
@@ -3482,8 +3482,8 @@
           "name": "盐镜玄姬",
           "monsterId": "CGM_055",
           "stats": {
-            "health": 3199.086601,
-            "attack": 384.207919,
+            "health": 12367.691179,
+            "attack": 1485.350503,
             "spirit": 229.931354,
             "qiRecovery": 15.712569,
             "physicalResist": 30.985791,
@@ -3503,8 +3503,8 @@
           "name": "汲星子",
           "monsterId": "CGM_107",
           "stats": {
-            "health": 3937.337355,
-            "attack": 412.785368,
+            "health": 15221.773758,
+            "attack": 1595.83112,
             "spirit": 229.931354,
             "qiRecovery": 15.712569,
             "physicalResist": 30.985791,
@@ -3526,8 +3526,8 @@
         "name": "守潮鼋",
         "monsterId": "CGM_021",
         "stats": {
-          "health": 5413.838864,
-          "attack": 560.435519,
+          "health": 24973.222576,
+          "attack": 2585.204567,
           "spirit": 229.931354,
           "qiRecovery": 15.712569,
           "physicalResist": 30.985791,
@@ -3549,8 +3549,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 4675.588109,
-          "attack": 531.85807,
+          "health": 18075.856337,
+          "attack": 2056.167019,
           "spirit": 229.931354,
           "qiRecovery": 15.712569,
           "physicalResist": 30.985791,
@@ -3572,31 +3572,31 @@
         "items": [
           {
             "itemId": "lingcao_3",
-            "chanceBp": 2500,
-            "min": 1,
-            "max": 2
+            "chanceBp": 4300,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_3",
-            "chanceBp": 750,
+            "chanceBp": 2100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_3",
-            "chanceBp": 1500,
+            "chanceBp": 1900,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_3",
-            "chanceBp": 450,
+            "chanceBp": 850,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_3",
-            "chanceBp": 3000,
+            "chanceBp": 3500,
             "min": 1,
             "max": 3
           }
@@ -3914,8 +3914,8 @@
           "name": "雪脊猞猁",
           "monsterId": "CGM_025",
           "stats": {
-            "health": 4420.658938,
-            "attack": 529.763176,
+            "health": 19334.600237,
+            "attack": 2317.020917,
             "spirit": 264.465969,
             "qiRecovery": 17.643907,
             "physicalResist": 34.681643,
@@ -3935,8 +3935,8 @@
           "name": "守蜕真人",
           "monsterId": "CGM_106",
           "stats": {
-            "health": 5440.811,
-            "attack": 570.927207,
+            "health": 23796.431058,
+            "attack": 2497.059707,
             "spirit": 264.465969,
             "qiRecovery": 17.643907,
             "physicalResist": 34.681643,
@@ -3958,8 +3958,8 @@
         "name": "太素雪胎",
         "monsterId": "CGM_059",
         "stats": {
-          "health": 7481.115125,
-          "attack": 774.957619,
+          "health": 39041.019704,
+          "attack": 4044.201321,
           "spirit": 264.465969,
           "qiRecovery": 17.643907,
           "physicalResist": 34.681643,
@@ -3981,8 +3981,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 6460.963063,
-          "attack": 733.793588,
+          "health": 28258.261883,
+          "attack": 3209.38708,
           "spirit": 264.465969,
           "qiRecovery": 17.643907,
           "physicalResist": 34.681643,
@@ -4004,31 +4004,31 @@
         "items": [
           {
             "itemId": "lingcao_3",
-            "chanceBp": 5000,
-            "min": 1,
-            "max": 2
+            "chanceBp": 5500,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_3",
-            "chanceBp": 1500,
+            "chanceBp": 2500,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_3",
-            "chanceBp": 3000,
+            "chanceBp": 3200,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_3",
-            "chanceBp": 900,
+            "chanceBp": 1100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_3",
-            "chanceBp": 6000,
+            "chanceBp": 6200,
             "min": 1,
             "max": 3
           }
@@ -4346,8 +4346,8 @@
           "name": "山河合契主",
           "monsterId": "CGM_092",
           "stats": {
-            "health": 9360.0,
-            "attack": 1122.0,
+            "health": 74199.946805,
+            "attack": 8894.480803,
             "spirit": 206.879153,
             "qiRecovery": 12.371979,
             "physicalResist": 23.573741,
@@ -4367,8 +4367,8 @@
           "name": "负碑道人",
           "monsterId": "CGM_112",
           "stats": {
-            "health": 11520.0,
-            "attack": 1209.0,
+            "health": 91323.011452,
+            "attack": 9584.159796,
             "spirit": 206.879153,
             "qiRecovery": 12.371979,
             "physicalResist": 23.573741,
@@ -4390,8 +4390,8 @@
         "name": "周天列宿仪",
         "monsterId": "CGM_091",
         "stats": {
-          "health": 15840.0,
-          "attack": 1641.0,
+          "health": 149826.815663,
+          "attack": 15521.831092,
           "spirit": 206.879153,
           "qiRecovery": 12.371979,
           "physicalResist": 23.573741,
@@ -4413,8 +4413,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 13680.0,
-          "attack": 1554.0,
+          "health": 108446.076099,
+          "attack": 12319.093732,
           "spirit": 206.879153,
           "qiRecovery": 12.371979,
           "physicalResist": 23.573741,
@@ -4436,31 +4436,31 @@
         "items": [
           {
             "itemId": "lingcao_4",
-            "chanceBp": 2500,
-            "min": 1,
-            "max": 2
+            "chanceBp": 4300,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_4",
-            "chanceBp": 750,
+            "chanceBp": 2100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_4",
-            "chanceBp": 1500,
+            "chanceBp": 1900,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_4",
-            "chanceBp": 450,
+            "chanceBp": 850,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_4",
-            "chanceBp": 3000,
+            "chanceBp": 3500,
             "min": 1,
             "max": 3
           }
@@ -4779,8 +4779,8 @@
           "name": "匣月玄狐",
           "monsterId": "CGM_029",
           "stats": {
-            "health": 17282.863893,
-            "attack": 2075.659088,
+            "health": 156662.590053,
+            "attack": 18815.060444,
             "spirit": 214.876201,
             "qiRecovery": 12.21014,
             "physicalResist": 22.730901,
@@ -4800,8 +4800,8 @@
           "name": "藏潮真君",
           "monsterId": "CGM_110",
           "stats": {
-            "health": 21271.217099,
-            "attack": 2234.335506,
+            "health": 192815.49545,
+            "attack": 20253.401843,
             "spirit": 214.876201,
             "qiRecovery": 12.21014,
             "physicalResist": 22.730901,
@@ -4823,17 +4823,17 @@
         "name": "河图负碑灵",
         "monsterId": "CGM_060",
         "stats": {
-          "health": 29247.923511,
-          "attack": 3032.006147,
-          "spirit": 214.876201,
-          "qiRecovery": 12.21014,
-          "physicalResist": 22.730901,
-          "magicResist": 22.730901,
+          "health": 431035.423888,
+          "attack": 40229.972896,
+          "spirit": 352.828065,
+          "qiRecovery": 17.820702,
+          "physicalResist": 38.221899,
+          "magicResist": 38.221899,
           "crit": 5,
           "accuracy": 90,
           "critResist": 2,
           "evade": 4,
-          "speed": 44.105682
+          "speed": 86.565613
         },
         "activeSkillIds": [
           "cloud_strike",
@@ -4846,8 +4846,8 @@
         "id": "enforcer",
         "name": "执法弟子",
         "stats": {
-          "health": 25259.570305,
-          "attack": 2873.329729,
+          "health": 228968.400846,
+          "attack": 26045.641522,
           "spirit": 214.876201,
           "qiRecovery": 12.21014,
           "physicalResist": 22.730901,
@@ -4869,31 +4869,31 @@
         "items": [
           {
             "itemId": "lingcao_4",
-            "chanceBp": 5000,
-            "min": 1,
-            "max": 2
+            "chanceBp": 5500,
+            "min": 2,
+            "max": 3
           },
           {
             "itemId": "jingpo_4",
-            "chanceBp": 1500,
+            "chanceBp": 2500,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaogu_4",
-            "chanceBp": 3000,
+            "chanceBp": 3200,
             "min": 1,
             "max": 2
           },
           {
             "itemId": "yaodan_4",
-            "chanceBp": 900,
+            "chanceBp": 1100,
             "min": 1,
             "max": 1
           },
           {
             "itemId": "yaorou_4",
-            "chanceBp": 6000,
+            "chanceBp": 6200,
             "min": 1,
             "max": 3
           }
@@ -5087,7 +5087,7 @@
           }
         }
       ],
-      "requiredPeriod": 3,
+      "requiredPeriod": 1,
       "order": 11,
       "chain": {
         "id": "chain",

@@ -9,7 +9,7 @@ import { clonePlayerState } from './state';
 import { getGearConfig } from './skillConfig';
 import { removeItem, validInventoryState, validEquipmentSlots } from './inventory';
 import { rejectAction, succeedAction } from './action';
-import { ITEM_CONFIG } from './itemConfig';
+import { occupiedSlots, inventoryCapacity } from './inventory';
 import { getSpiritArrayLevel } from './spiritRoot';
 import {
   GONGFA_RULES, SKILL_SYSTEM_VERSION, getGongfa, getGongfaByBook, getGongfaLevel,
@@ -54,7 +54,8 @@ export function validLoadoutState(state: PlayerState): boolean {
           (p.legacyLocked !== undefined && (p.legacyLocked !== true || p.level !== 1 ||
             p.manualTier !== details.skill.manualTier || !hasLegacyGongfaEntitlement(state, id))) ||
           (details.skill.evolution && details.form.tier === 'purple' && !state.daoCodex.includes(`${id}:blue`)) ||
-          (!meetsGongfaRealm(state.realm.realmId, details.form.realmGate) && !p.legacyLocked) ||
+          (!meetsGongfaRealm(state.realm.realmId, details.form.realmGate) && !p.legacyLocked &&
+            !(state.realm.realmId === 'qi' && details.form.tier === 'green')) ||
           (p.level === details.form.maxLevel && !state.daoCodex.includes(`${id}:${p.manualTier}`)))
         return false;
     }
@@ -207,7 +208,7 @@ export function unequipGear(state: PlayerState, slot: EquipmentSlot) {
   if (!validLoadoutState(state)) return rejectAction(state, 'invalid_loadout');
   if (!EQUIPMENT_SLOT_IDS.includes(slot) || !state.equipmentSlots[slot])
     return rejectAction(state, 'empty_gear_slot');
-  if (state.inventory.length >= ITEM_CONFIG.limits.maxEntries)
+  if (occupiedSlots(state) >= inventoryCapacity(state))
     return rejectAction(state, 'inventory_full');
   const next = clonePlayerState(state);
   next.inventory.push(next.equipmentSlots[slot]!);

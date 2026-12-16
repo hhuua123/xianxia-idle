@@ -1,0 +1,55 @@
+dialog.sign-scroll {
+  width: min(588px, 99vw);
+  max-width: none;
+  max-height: 98dvh;
+  color: var(--sys-text);
+  font-family: var(--sys-serif);
+}
+.sign-scroll .scroll-modal-page {
+  padding: 16px 22px 12px;
+  background: radial-gradient(ellipse at top, #fffdf2, transparent 70%), var(--sys-ink);
+  box-shadow: inset 0 0 0 4px var(--sys-ink), inset 0 0 0 5px var(--sys-line);
+}
+.sign-scroll .scroll-modal-title { margin: 0; color: var(--sys-jade); font-weight: bold; }
+.sign-scroll .scroll-modal-title small { font-size: 14px; color: var(--sys-gold); margin-right: 12px; }
+.sign-scroll .scroll-modal-title::after { display: none; }
+.sign-scroll .scroll-modal-close { top: 6px; }
+.sign-tally, .sign-summary { display: flex; align-items: center; justify-content: space-between; }
+.sign-tally { margin: 9px 0 5px; border-block: 1px solid var(--sys-line); padding: 5px 0; color: var(--sys-dim); font-size: 14px; }
+.sign-tally b { color: var(--sys-cinnabar); font-size: 16px; }
+.sign-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 5px; text-align: center; font-size: 13px; color: var(--sys-gold); }
+.sign-grid .sign-day {
+  display: grid; justify-items: center; align-content: center; position: relative;
+  width: 100%; min-width: 0; padding: 1px 0; gap: 0; line-height: 1.1;
+  border-radius: 5px; border: 1px solid #d9cdb2; background: #fffdf6; color: #514634;
+  cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.sign-day.is-fate img { filter: contrast(1.6) brightness(.76); }
+.sign-day.is-fate { background: #fff0d0; color: #803d17; border-color: #d8b778; }
+.sign-day.is-material { background: #e6f0e7; color: #224d43; border-color: #b8ccbd; }
+.sign-day small { font-size: 12px; justify-self: start; margin-left: 5px; }
+.sign-day b { font: 600 12px/1.15 system-ui; }
+.sign-day img, .sign-summary img { width: 34px; height: 34px; object-fit: contain; }
+.sign-day[aria-current] small { color: var(--sys-cinnabar); font-weight: bold; }
+.sign-day[data-signed] img { opacity: .45; }
+.sign-day em { position: absolute; right: 3px; top: 2px; color: var(--sys-gold); font: 11px/1 var(--sys-serif); }
+.sign-day i { position: absolute; right: 2px; top: 3px; transform: rotate(12deg); border: 1px solid; color: var(--sys-cinnabar); background: #fff9e7; padding: 1px; font: bold 13px/1 var(--sys-serif); }
+.sign-day[aria-pressed=true], .sign-day:hover { border-color: var(--sys-jade); box-shadow: inset 0 0 0 1px var(--sys-jade); }
+.sign-summary { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--sys-line); gap: 8px; font-size: 15px; }
+.sign-summary div { flex: 1; }
+.sign-summary small { display: block; color: var(--sys-dim); }
+.sign-summary .sign-claim { background: var(--sys-jade); color: #fffbea; border-radius: 5px; padding: 0 15px; min-height: 40px; font-weight: bold; cursor: pointer; }
+.sign-summary .sign-claim:disabled { background: #e1dac6; color: #665e4f; cursor: default; }
+.sign-help { margin: 6px 0 0; text-align: center; color: var(--sys-dim); font-size: 12px; }
+@media (max-width: 550px), (max-height: 700px) {
+  .sign-scroll .scroll-modal-page { padding: 12px 10px; margin-inline: 4px; }
+  .sign-grid { gap: 3px; }
+  .sign-grid .sign-day { padding-block: 2px; }
+  .sign-day img { height: 24px; width: 24px; }
+  .sign-day small { margin-left: 3px; font-size: 11px; }
+  .sign-day b { font-size: 11px; }
+  .sign-day i { top: 13px; right: 1px; }
+  .sign-summary { gap: 4px; font-size: 13px; }
+  .sign-summary .sign-claim { padding: 0 9px; }
+  .sign-tally { font-size: 12px; }
+}

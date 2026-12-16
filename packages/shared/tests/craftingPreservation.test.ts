@@ -110,7 +110,7 @@ describe('炼丹与丹纹统一1.3倍', () => {
     expect(
       craftPill(p, 'craft_healing_pill', true, { keyLow: NaN, keyHigh: 2 }).nextState,
     ).toBe(p);
-    const full = item(p, 'gift_sword', 499),
+    const full = item(p, 'gift_sword', 37),
       key = craftSeed(p, 'plain');
     expect(craftPill(full, 'craft_healing_pill', true, key).nextState).toBe(full);
     p.resources.herb = 0;
@@ -154,6 +154,7 @@ describe('炼丹与丹纹统一1.3倍', () => {
 describe('强化继承与本命温养', () => {
   it('六槽强化成本与倍率实际入账，换装无损转移+旧装归零，不能合并廉价强化套利', () => {
     let p = item(ready(), 'gift_sword');
+    p.realm.periodIndex=2;
     p = equipGearWithInherit(p, p.inventory[0].instanceId).nextState;
     const before = computeCombatStats(p),
       iron = p.resources.iron,
@@ -165,7 +166,7 @@ describe('强化继承与本命温养', () => {
     expect(p.equipmentSlots.weapon?.enhanceLevel).toBe(1);
     expect(iron - p.resources.iron).toBe(0);
     expect(coins - p.resources.spiritStone).toBe(unitsToMicros(20));
-    expect(computeCombatStats(p).attack - before.attack).toBeCloseTo(0.48043424, 8);
+    expect(computeCombatStats(p).attack - before.attack).toBeCloseTo(0.24021712, 8);
     p = item(p, 'gift_saber');
     const id = p.inventory[0].instanceId;
     deepFreeze(p);
@@ -190,6 +191,7 @@ describe('强化继承与本命温养', () => {
   });
   it('灵气不足/强化满级及材料不足不产生负数', () => {
     let p = item(ready(), 'gift_sword');
+    p.realm.periodIndex=2;
     p = equipGearWithInherit(p, p.inventory[0].instanceId).nextState;
     p.resources.iron = 0;
     expect(enhanceEquipment(p, 'weapon', seed).nextState).toBe(p);
@@ -260,6 +262,7 @@ describe('旧伙伴过期喂丹与战斗助战 · 旧规则', () => {
     expect(p.companions.owned).toHaveLength(3);
     expect(setActiveCompanions(p, ['white_beast', 'jade_fox']).ok).toBe(true);
     p.realm.realmId = 'qi';
+    p.skills.originSkillId = 'gf_common_origin';
     expect(setActiveCompanions(p, ['white_beast', 'jade_fox']).reason).toBe(
       'invalid_companion_order',
     );
@@ -434,6 +437,7 @@ it.each(SKILL_CONFIG.equipmentSlots)(
   (slot) => {
     const cfg = SKILL_CONFIG.gear.find((g) => g.slot === slot.id)!;
     let p = item(ready(), cfg.itemId);
+    p.realm.periodIndex=2;
     const id = p.inventory[0].instanceId;
     p = equipGearWithInherit(p, id).nextState;
     p = item(p, 'secret_sha_pearl');

@@ -3,6 +3,7 @@ import { playerAvatarPath } from '@xianxia/shared';
 import { usePlayerProfile } from '../../hooks/usePlayerName';
 import { useMemo, useState } from 'react';
 import {
+  TOURNAMENT_COMBAT_VERSION,
   getTournamentEntryPlan,
   getTournamentSize,
   getTournamentTrack,
@@ -47,10 +48,12 @@ export function tournamentTrackFor(player: PlayerState, scope: TournamentScope):
   return track && getTournamentSize(scope, track) ? track : undefined;
 }
 
-/** 执法堂今日是否还有内部大比未报（建筑红点用）。 */
+/** 执法堂今日是否还有可报的大比（建筑红点用）。 */
 export function hasTournamentToday(player: PlayerState): boolean {
-  const track = tournamentTrackFor(player, 'sect');
-  return !!track && getTournamentEntryPlan(player, 'sect', track).ok;
+  return (['sect','chuanguo'] as const).some(scope => {
+    const track = tournamentTrackFor(player, scope);
+    return !!track && getTournamentEntryPlan(player, scope, track).ok;
+  });
 }
 
 function Podium({ record }: { record: TournamentRecord }) {
@@ -111,7 +114,7 @@ const BLOCK_TEXT: Record<string, string> = {
 export function SectTournamentDesk({ player, notify }: { player: PlayerState; notify: (r: ActionFeedback) => void }) {
   const act = useGameStore((s) => s.sectAction);
   const [tab, setTab] = useState<Tab>(() =>
-    hasChuanguoQualification(player.sect.tournaments?.sect, player.sect.tournaments?.sect?.track ?? 'qi', player.sect.dayIndex) &&
+    (player.realm.realmId === 'jindan' || hasChuanguoQualification(player.sect.tournaments?.sect, player.sect.tournaments?.sect?.track ?? 'qi', player.sect.dayIndex)) &&
       player.sect.tournaments?.chuanguo?.dayKey !== player.sect.dayIndex ? 'chuanguo' : 'sect');
   const [watching, setWatching] = useState<TournamentScope | null>(null);
   const [busy, setBusy] = useState(false);
@@ -156,8 +159,8 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
           {size && <p>{size} 人 · {roundCount(size)} 轮 · 单败淘汰 · 随机抽签 · 另设季军赛</p>}
           <p className="td-rule">
             {scope === 'sect'
-              ? '本宗同境界弟子同台，前八可当日报名川国大比。'
-              : '六派同境界弟子同台。练气、筑基需当日内部大比前八；金丹直接报名。'}
+              ? '同境切磋，同门留力。前八名可于当日报名川国大比。'
+              : '六派同境界弟子同台。练气、筑基需当日内部大比前八，金丹直接报名。'}
           </p>
           {track && <PrizePreview scope={scope} track={track} realm={todayRecord?.prize?.pillRealm ?? player.realm.realmId} rank={todayRecord?.prize ? todayRecord.playerRank : undefined} />}
           <div className="td-status">
@@ -173,7 +176,9 @@ export function SectTournamentDesk({ player, notify }: { player: PlayerState; no
             )}
           </div>
           {todayRecord ? (
-            <SealButton onClick={() => setWatching(scope)}>{finished ? '重看本场' : '继续观看'}</SealButton>
+            todayRecord.combatVersion === TOURNAMENT_COMBAT_VERSION
+              ? <SealButton onClick={() => setWatching(scope)}>{finished ? '重看本场' : '继续观看'}</SealButton>
+              : <p className="td-rule">本场已结算，旧版对局仅保留名次和奖励。</p>
           ) : (
             <SealButton
               variant="gold"

@@ -1,3 +1,4 @@
+import { chooseGameOption } from './gameSelect';
 import { test, expect, type Page } from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import { enterWithPlayer, settledPlayer } from './accountHelpers';
@@ -144,7 +145,8 @@ for (const leave of [false,true]) test('问鼎碑等待回执时' + (leave?'切�
   await navigateTo(page,'大地图');
   await inspectAtlasNode(page,'问鼎碑');
   await btn(page,'进入问鼎碑').click();
-  await settledPlayer(page);
+  // 移动随首战一起提交，在收到挑战回执后再检查云端位置。
+  await expect(btn(page,'挑战守关')).toBeEnabled();
   let release!: () => void;
   const wait = new Promise<void>(resolve => { release=resolve; });
   let sent = false;
@@ -158,14 +160,15 @@ for (const leave of [false,true]) test('问鼎碑等待回执时' + (leave?'切�
   try {
     await btn(page,'挑战守关').click();
     await expect.poll(()=>sent).toBe(true);
-    const chapter = page.getByLabel('所观云阶');
-    if (leave) await chapter.selectOption('1');
+    const chapter = page.getByRole('combobox', { name: '所观云阶', exact: true });
+    if (leave) await chooseGameOption(chapter, '1');
     release();
     const settled = await settledPlayer(page);
+    expect(settled.mapProgress.currentMapNodeId).toBe('wending');
     expect(game.getWendingDailyFloor(settled)).toBe(1);
     const skip = btn(page,'跳过直达结算');
     if (leave) {
-      await expect(chapter).toHaveValue('1');
+      await expect(chapter).toHaveAttribute('data-value', '1');
       await expect(page.locator('.wending-steps [aria-pressed=true]')).toHaveAttribute('aria-label',/^第10层/);
       await expect(skip).toHaveCount(0);
     } else {
@@ -178,7 +181,7 @@ for (const leave of [false,true]) test('问鼎碑等待回执时' + (leave?'切�
   } finally { release(); }
 });
 
-test('已通关秘境和重返天川时及时保存移动，自动历练与迎战无需手动同步', async ({page}) => {
+test('已通关秘境和重返天川时移动随首战提交，自动历练与迎战无需手动同步', async ({page}) => {
   await page.setViewportSize({width:1280,height:800});
   const p = playerWithGear();
   p.realm.realmId='qi';
@@ -191,9 +194,15 @@ test('已通关秘境和重返天川时及时保存移动，自动历练与迎�
   await inspectAtlasNode(page,'青石林');
   await btn(page,'前往此处').click();
   await expect(btn(page,'开启自动历练')).toBeEnabled();
+  await btn(page,'开启自动历练').click();
+  const battle = page.getByRole('dialog', {name:'自动历练战报'});
+  await expect(battle).toBeVisible();
+  await battle.getByRole('button', {name:'停止自动历练并关闭'}).click();
   expect((await settledPlayer(page)).mapProgress.currentMapNodeId).toBe('qingshilin');
   await inspectAtlasNode(page,'天川主城');
   await btn(page,'进入天川主城').click();
   await expect(btn(page,'迎战')).toBeEnabled();
+  await btn(page,'迎战').click();
+  await expect(page.locator('.battle-modal[open]')).toHaveCount(1);
   expect((await settledPlayer(page)).mapProgress.currentMapNodeId).toBe(game.MAP_START_NODE_ID);
 });

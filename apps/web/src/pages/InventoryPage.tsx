@@ -1,3 +1,5 @@
+import { inventoryCategories, inventoryPlacement, inventoryPurposes, type InventoryCategory } from '../lib/inventoryCategories';
+import { Vault } from '../components/puppet/Materials';
 import { GameSearch, GameSelect } from '../components/game/GameFields';
 import { GameButton } from '../components/game/GameButton';
 import { ActionStatus } from '../components/game/ActionStatus';
@@ -5,8 +7,8 @@ import { PhonePages } from '../components/phone/PhonePages';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import {
-  ITEM_CATEGORIES, ITEM_CONFIG, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
-  type EquipmentSlot, type ItemCategory,
+  occupiedSlots, inventoryCapacity, SKILL_CONFIG, getEquipmentSaleBlock, getItemConfig, resourceUnits,
+  type EquipmentSlot,
 } from '@xianxia/shared';
 import { ItemName, GameNumber, ScrollModal, SealButton, floatText } from '../components/game';
 import { InventoryCategories, InventoryFilterDialog, InventorySaleDialog } from '../components/inventory/InventoryControls';
@@ -41,7 +43,6 @@ function SyncSaleStatus({ sync }: { sync: SyncView; notice: string }) {
     <ActionNotice message={sync.equipmentSalePending ? '' : result} eventKey={outcome ?? undefined}/>
     {sync.equipmentSalePending&&<ActionStatus waiting={sync.busy}>
       <span>正在确认出售 · {sync.equipmentSalePending.length} 件。{sync.message}</span>
-      {!sync.busy&&!sync.needsReauth&&<SealButton variant="ink" onClick={()=>void syncClient.syncNow()}>重试同步</SealButton>}
     </ActionStatus>}
   </>;
 }
@@ -63,8 +64,11 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const sell = useGameStore((s) => s.sellEquipment);
   const mobile = useSyncExternalStore(subscribeLayout, compact);
   const destination = useGameStore((s) => s.gongfaDestination);
-  const manualId = typeof destination === 'number' ? destination : null;
-  const [category, setCategory] = useState<ItemCategory>(manualId !== null ? 'manual' : 'equipment');
+  const focused = player.inventory.find(item => item.instanceId === destination);
+  const [category, setCategory] = useState<InventoryCategory>(
+    (focused && inventoryPlacement(focused.itemId)?.category) ?? 'equipment',
+  );
+  const purposes = inventoryPurposes.get(category);
   const journey = useGameStore((s) => s.gearJourney);
   const saveEpoch = useGameStore((s) => s.inventorySaveEpoch);
   const [filters, setFilters] = useState(() => journey && journey.generation === sync.generation &&
@@ -73,7 +77,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const [draftQuery, setDraftQuery] = useState('');
   const [sort, setSort] = useState<InventorySort>('instance');
   const [knownIds, setKnownIds] = useState(() => new Set(player.inventory.map((entry) => entry.instanceId)));
-  const [activeId, setActiveId] = useState<number | null>(manualId);
+  const [activeId, setActiveId] = useState<number | null>(focused?.instanceId ?? null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
   const [salePreview, setSalePreview] = useState<SalePreview | null>(null);
   const [waiting, setWaiting] = useState(false);
@@ -100,7 +104,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
   const previewNow = salePreview ? previewEquipmentSale(player, salePreview.detail.instanceIds) : null;
   const outdated = !!salePreview && (previewNow?.ok !== true || previewNow.signature !== salePreview.signature);
   const pending = waiting || !!sync.equipmentSalePending;
-  const lockedActions = pending || (sync.online && (sync.busy || syncClient.hasUnsettledAction()));
+  const lockedActions = pending || (sync.online && syncClient.hasBlockingWrite());
   const needsRetry = !pending && !sync.busy && syncClient.hasUnsettledAction();
   const condition = summarizeInventoryFilters(category, query, filters);
 
@@ -134,7 +138,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     setActiveId(null);
     scroll.current?.scrollTo(0, 0);
   };
-  const changeCategory = (id: ItemCategory) => {
+  const changeCategory = (id: InventoryCategory) => {
     if (category === id) return;
     resetMatching();
     setFilters(emptyFilters);
@@ -147,6 +151,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     setFilterOpen(false);
     if (
       next.slot === filters.slot &&
+      next.purpose === filters.purpose &&
+      (next.manualTiers ?? []).length === (filters.manualTiers ?? []).length &&
+      (next.manualTiers ?? []).every((tier) => filters.manualTiers?.includes(tier)) &&
       next.grades.length === filters.grades.length &&
       next.grades.every((grade) => filters.grades.includes(grade)) &&
       next.qualities.length === filters.qualities.length &&
@@ -251,8 +258,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
     <section className="inventory-workspace" aria-label="纳戒藏物">
       <header className="inventory-overview">
         <div><img src="/assets/icons/slot_ring.png" alt="" width="30" height="30" /><div>
-          <span>纳戒容量</span> <strong><GameNumber value={player.inventory.length} /> / {ITEM_CONFIG.limits.maxEntries} 条</strong>
+          <span>纳戒容量</span> <strong><GameNumber value={occupiedSlots(player)} /> / {inventoryCapacity(player)} 格</strong>{occupiedSlots(player)>inventoryCapacity(player)&&<small>超出容量的物品已保留，请整理或扩容。</small>}
         </div></div>
+        <Vault p={player}/>
         <div><img src="/assets/icons/item_spirit_stone.png" alt="" width="26" height="26" /><span>灵石</span>
           <strong><GameNumber value={resourceUnits(player.resources.spiritStone)} /></strong>
         </div>
@@ -273,9 +281,9 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
         <InventoryCategories category={category} entries={availableEntries} onCategory={changeCategory} />
         <section className="inventory-ledger" aria-label="纳戒列表">
           <div className="inventory-toolbar">
-            <h2>{ITEM_CATEGORIES.find(({ id }) => id === category)?.name}</h2>
+            <h2>{inventoryCategories.find(({ id }) => id === category)?.name}</h2>
             <form className="inventory-search" onSubmit={submitSearch}>
-              <GameSearch aria-label="名称搜索" placeholder="搜索名称" value={draftQuery}
+              <GameSearch aria-label="名称搜索" placeholder="名称或编号" value={draftQuery}
                 onChange={(event) => {
                   setDraftQuery(event.target.value);
                   if (!event.target.value && query) {
@@ -295,9 +303,19 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
                 ))}
               </nav>
             )}
-            <label>排序 <GameSelect value={sort} onChange={(event) => setSort(event.target.value as InventorySort)}>
-              {Object.entries(sorts).map(([id, title]) => <option key={id} value={id}>{title}</option>)}
-            </GameSelect></label>
+            {purposes && (
+              <nav aria-label="藏物用途">
+                {['', ...purposes].map((purpose) => (
+                  <GameButton skin="tab" fit type="button" key={purpose}
+                    aria-pressed={(filters.purpose ?? '') === purpose}
+                    onClick={() => changeFilters({ ...filters, purpose: purpose || undefined })}>
+                    {purpose || '全部'}
+                  </GameButton>
+                ))}
+              </nav>
+            )}
+            <label>排序 <GameSelect aria-label="排序" value={sort} onChange={v => setSort(v as InventorySort)}
+              options={Object.entries(sorts).map(([value,label])=>({value,label}))} /></label>
           </div>
           <div className="inventory-scope">
             <span>当前条件 · {condition} · {rows.length} 条</span>
@@ -312,7 +330,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
                 if (row) listFocus.current = row;
               }
             }}>
-              <PhonePages label="纳戒" key={condition+sort}><InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={pending}
+              <PhonePages label="纳戒" key={category+condition+sort}><InventoryList rows={rows} listRef={scroll} activeId={activeId} selectedIds={selectedIds} batch={batch} blocked={pending}
                 onView={setActiveId} toggle={(id) => setSelectedIds((previous) => {
                   const next = new Set(previous);
                   if (next.has(id)) next.delete(id);
@@ -322,7 +340,7 @@ function InventoryWorkspace({ sync }: { sync: SyncView }) {
             </div>
           ) : (
             <p className="inventory-empty-state">
-              {player.inventory.some((entry) => getItemConfig(entry.itemId)?.category === category)
+              {player.inventory.some((entry) => inventoryPlacement(entry.itemId)?.category === category)
                 ? '当前条件下没有藏物。可调整筛选或刷新清单。'
                 : '此类尚无藏物。'}
             </p>

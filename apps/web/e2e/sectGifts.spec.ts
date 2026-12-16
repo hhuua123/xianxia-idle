@@ -59,19 +59,15 @@ for(const [width,realm] of [[375,'foundation'],[1280,'foundation'],[375,'qi']] a
  const timer=page.getByRole('region',{name:'炼丹倒计时'});
  const initialStageHeight=await page.locator('.alch-stage').evaluate(el=>el.clientHeight);
  expect(await timer.evaluate(el=>el.getBoundingClientRect().height)).toBe(68);
- await page.getByRole('button',{name:'增加一炉',exact:true}).click();await page.getByRole('button',{name:'引火开炉',exact:true}).click();
+ await expect(page.getByRole('button',{name:'增加一炉',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'引火开炉',exact:true}).click();
  expect(await page.locator('.alch-stage').evaluate(el=>el.clientHeight)).toBe(initialStageHeight);
  expect(await timer.evaluate(el=>el.getBoundingClientRect().height)).toBe(68);
  if(realm==='qi'){await page.getByRole('navigation',{name:'丹药类别'}).getByRole('button',{name:'破境',exact:true}).click();await expect(timer).toBeVisible();}
- await expect(timer).toContainText('0 / 2 炉');await expect(page.getByRole('button',{name:'炼制中…',exact:true})).toBeDisabled();
+ await expect(timer).toContainText('炉火正旺');await expect(page.getByRole('button',{name:'炼制中…',exact:true})).toBeDisabled();
  expect(g.countUnlockedItem(await saved(page),realm==='qi'?'alchemy_qi_pet':'pojing_pill_2')).toBe(0);
- await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();
- await expect(timer).toContainText('0 / 2 炉');
- const progressed=g.applyTimeTick(await saved(page),900).nextState;
- await page.evaluate(async player=>{const path='/src/stores/gameStore.ts';const {useGameStore}=await import(path) as typeof import('../src/stores/gameStore');await (useGameStore.getState() as unknown as {saveLocal:(x:unknown)=>Promise<void>}).saveLocal({player});},progressed);
- await expect(timer).toContainText('1 / 2 炉');expect(g.countUnlockedItem(await saved(page),realm==='qi'?'alchemy_qi_pet':'pojing_pill_2')).toBeGreaterThanOrEqual(8);
- await timer.scrollIntoViewIfNeeded();await page.screenshot({path:`/tmp/alchemy-timer-${width}.png`});
- const completed=g.applyTimeTick(await saved(page),900).nextState;await page.evaluate(async player=>{const path='/src/stores/gameStore.ts';const {useGameStore}=await import(path) as typeof import('../src/stores/gameStore');await (useGameStore.getState() as unknown as {saveLocal:(x:unknown)=>Promise<void>}).saveLocal({player});},completed);await expect(timer).toContainText('尚未开炉');expect(await timer.evaluate(el=>el.getBoundingClientRect().height)).toBe(68);expect(await page.locator('.alch-stage').evaluate(el=>el.clientHeight)).toBe(initialStageHeight);
+ await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'查看丹炉',exact:true}).click();
+ await expect(timer).toContainText('炉火正旺');
+ await expect(timer).toContainText('第 1 炉');
 });
 
 for(const profession of ['alchemy','forging'] as const) test(`学艺 · ${profession} 送礼至一品`, async({page})=>{

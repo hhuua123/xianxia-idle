@@ -8,8 +8,6 @@ import {
   type SectConfig,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
-import { SECT_RULE_LABELS } from '../../lib/sectPresentation';
-import { GoodsList } from '../sect/GoodsList';
 import { ScrollModal, SealBadge, SealButton } from '../game';
 import { SectDetailModal } from './SectDetailModal';
 
@@ -23,7 +21,7 @@ export function SectItinerary({
   onReturn: () => void;
 }) {
   const act = useGameStore((state) => state.sectAction);
-  const [dialog, setDialog] = useState<'detail' | 'visit' | 'shop'>();
+  const [dialog, setDialog] = useState<'detail' | 'visit'>();
   const [notice, setNotice] = useActionNotice('');
   const membership = player.sect.currentSectId;
   const home = membership === sect.id;
@@ -91,33 +89,15 @@ export function SectItinerary({
         onClose={() => setDialog(undefined)}
       />
       <ScrollModal
-        open={dialog === 'visit' || dialog === 'shop'}
-        title={dialog === 'shop' ? `${sect.name} · 坊市` : `${sect.name} · 客访`}
+        open={dialog === 'visit'}
+        title={`${sect.name} · 客访`}
         className="atlas-sect-modal"
         onClose={() => setDialog(undefined)}
       >
-        {hostile && (
-          <p className="atlas-hostile">
-            叛门敌视 · 坊市按原价 {SECT_RULE_LABELS.hostileMultiplier} 收费，核心商品禁售。
-          </p>
-        )}
-        {dialog === 'shop' ? (
-          <>
-
-            <GoodsList
-              sectId={sect.id}
-              goods={sect.shop}
-            />
-          </>
-        ) : (
-          <>
-            <p className="mud-flavor">{sect.intro}</p>
-            <blockquote className="atlas-motto">{sect.motto}</blockquote>
-            <SealButton variant="jade" onClick={() => setDialog('shop')}>
-              访问他派坊市
-            </SealButton>
-          </>
-        )}
+        {hostile && <p className="atlas-hostile">叛门敌视 · 守山弟子谢绝入内。</p>}
+        <p className="mud-flavor">{sect.intro}</p>
+        <blockquote className="atlas-motto">{sect.motto}</blockquote>
+        <SealButton variant="jade" onClick={() => setDialog('detail')}>查阅宗门志</SealButton>
       </ScrollModal>
     </>
   );

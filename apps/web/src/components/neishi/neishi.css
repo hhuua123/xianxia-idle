@@ -318,3 +318,16 @@
   .ns-compare-result .ns-link {margin-right:12px;}
   .ns-compare-result table {font-size:12px;}
 }
+.danqi-ledger h3 {margin:12px 0 6px;font:600 17px var(--font-realm,serif)}
+.danqi-ledger ul {list-style:none;margin:0;padding:0}
+.danqi-ledger li {display:grid;grid-template-columns:40px 1fr 4em 4.5em;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border-subtle);font-size:14px;font-variant-numeric:tabular-nums}
+.danqi-ledger img {width:40px;height:40px;object-fit:contain}
+.danqi-ledger small {display:block;color:var(--text-secondary)}
+.danqi-ledger b {color:var(--accent-jade)}
+.danqi-ledger nav {display:flex}
+.danqi-ledger nav button {flex:1}
+@media(max-width:650px) {
+  .danqi-ledger li {grid-template-columns:30px 1fr 3.6em 4em;gap:3px;font-size:13px}
+  .danqi-ledger img {width:30px;height:30px}
+  .ns-header .ns-tabs button {white-space:nowrap}
+}

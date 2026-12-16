@@ -5,6 +5,7 @@
  * - Web（仅开发阶段使用）：退回 localStorage，只为调试方便，正式不发 Web 端。
  * 设备号只是随机 UUID，不采集任何硬件信息。
  */
+import { GAME_ORIGIN, PREVIOUS_GAME_ORIGIN } from './apiEndpoint';
 type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
 
 export const DEVICE_ID_KEY = 'xianxia-device-id';
@@ -49,7 +50,9 @@ export function getDeviceId(): Promise<string> {
 }
 
 /** 钥匙串条目键：同一账号名在不同服务器上互不干扰。 */
-export const credentialKey = (apiBaseUrl: string, username: string) => `${apiBaseUrl || 'same-origin'}|${username}`;
+// Preserve the existing Keychain item identifier; this value is never used as a request URL.
+export const credentialKey = (apiBaseUrl: string, username: string) =>
+  `${apiBaseUrl === GAME_ORIGIN ? PREVIOUS_GAME_ORIGIN : apiBaseUrl || 'same-origin'}|${username}`;
 
 function readDevVault(): Record<string, string> {
   try {

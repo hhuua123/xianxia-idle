@@ -8,6 +8,8 @@ const key={keyLow:12,keyHigh:34};
 function player(floors=5){
  let p=g.createInitialPlayerState();p.realm.realmId='jindan';p.realm.layer=10;p.lifespan.base=420;
  p=g.migrateCultivationRulesV2(g.migrateCultivationV3(p,1),1);
+ p=g.enableManualTribulation(g.migrateQiEconomyV2(p,2,true));
+ p.qiV2!.rootTested=true;p.mapProgress.lessons=[...g.GUIDE_MODULES];
  p=g.applyDailyStaminaReset(p,g.getMapDayKey(Math.floor(Date.now()/1000)));
  for(const slot of g.EQUIPMENT_SLOT_IDS){p=g.addItem(p,`starter_3_${slot}`).nextState;p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;}
  p=g.addItem(p,'tower_token',18).nextState;
@@ -19,16 +21,20 @@ async function open(page:Page,p:PlayerState,dark=false){
  await expect(page.getByRole('main',{name:'玄炉秘境',exact:true})).toBeVisible();
 }
 async function saved(page:Page):Promise<PlayerState>{return storePlayer(page);}
-for(const [width,height] of [[375,900],[375,667],[1280,720],[1280,900],[1536,1024]])for(const dark of [false,true])test(`玄炉界面与弹窗扫荡 ${width}x${height} ${dark}`,async({page})=>{
+for(const [width,height] of [[375,900],[375,667],[1280,720],[1280,900],[1536,1024]])for(const dark of [false,true])test(`玄炉界面与弹窗扫荡 ${width}x${height} ${dark}`,async({page},info)=>{
  await page.setViewportSize({width,height});await open(page,player(),dark);
  const screen=page.getByRole('main',{name:'玄炉秘境',exact:true});
  await expect(screen.getByRole('navigation',{name:'选择玄炉层数'}).getByRole('button')).toHaveCount(12);
- await expect(screen.getByRole('heading',{name:'第6层 · 镇炉石傀',exact:true})).toBeVisible();
- await expect(screen.locator('.xuanlu-core-drops li')).toHaveCount(6);await expect(screen.locator('.xuanlu-token')).toContainText('18');
+ if(width===375)await screen.getByRole('button',{name:/第 6 层.*掉落/}).click();
+ const detail=width===375?page.getByRole('dialog',{name:'守关者与掉落'}):screen;
+ await expect(detail.getByRole('heading',{name:'第6层 · 镇炉石傀',exact:true})).toBeVisible();
+ await expect(detail.locator('.xuanlu-core-drops li')).toHaveCount(6);
+ expect(await detail.locator('.xuanlu-core-drops li').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(16);
+ if(width===375)await page.keyboard.press('Escape');
+ await expect(screen.locator('.xuanlu-token')).toContainText('18');
  await expect(screen.getByText(/十二重试炼|炼器材料秘境|每层独立随机掉落|本次扫荡/)).toHaveCount(0);
  await expect(screen.getByRole('combobox')).toHaveCount(0);
  expect(await screen.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(26);
- expect(await screen.locator('.xuanlu-core-drops li').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(16);
  expect(await screen.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  const bad=await screen.locator('img').evaluateAll(images=>images.filter(img=>!(img as HTMLImageElement).complete||!(img as HTMLImageElement).naturalWidth).map(img=>(img as HTMLImageElement).src));expect(bad).toEqual([]);
  await expect(page.locator('.action-notice-stack .is-action-notice')).toHaveCount(0);
@@ -37,14 +43,14 @@ for(const [width,height] of [[375,900],[375,667],[1280,720],[1280,900],[1536,102
    const b=await screen.locator(selector).boundingBox();expect(b!.y+b!.height).toBeLessThanOrEqual(height);expect(b!.y).toBeGreaterThanOrEqual(0);
   }
  }
- await page.screenshot({path:`../../docs/forge-material-realm/evidence/xuanlu-${width}x${height}-${dark}.png`,fullPage:true});
+ await page.screenshot({path:info.outputPath(`xuanlu-${width}x${height}-${dark}.png`),fullPage:true});
  const before=await saved(page);await screen.getByRole('button',{name:'扫荡已通关层',exact:true}).scrollIntoViewIfNeeded();
- if(width===375)await page.screenshot({path:`../../docs/forge-material-realm/evidence/xuanlu-${width}x${height}-${dark}-actions.png`});
+ if(width===375)await page.screenshot({path:info.outputPath(`xuanlu-${width}x${height}-${dark}-actions.png`)});
  await screen.getByRole('button',{name:'扫荡已通关层',exact:true}).click();
  const confirm=page.getByRole('dialog',{name:'确认玄炉扫荡',exact:true});await expect(confirm).toContainText('今日唯一一次扫荡机会');
  await expect(confirm.getByLabel('扫荡目标层数')).toHaveText('第 5 层');
  await expect(confirm.getByRole('button',{name:'增加扫荡层数',exact:true})).toBeDisabled();
- if((width===375&&height===667)||(width===1280&&height===720))await page.screenshot({path:`../../docs/forge-material-realm/evidence/sweep-dialog-${width}x${height}-${dark}.png`});
+ if((width===375&&height===667)||(width===1280&&height===720))await page.screenshot({path:info.outputPath(`sweep-dialog-${width}x${height}-${dark}.png`)});
  await confirm.getByRole('button',{name:'减少扫荡层数',exact:true}).click();await expect(confirm.getByLabel('扫荡目标层数')).toHaveText('第 4 层');
  await confirm.getByRole('button',{name:'增加扫荡层数',exact:true}).click();await expect(confirm.getByLabel('扫荡目标层数')).toHaveText('第 5 层');
  await confirm.getByRole('button',{name:'减少扫荡层数',exact:true}).click();
@@ -75,7 +81,13 @@ test('玄炉真实挑战消耗精力，不消耗令牌；锁定和已通层不�
  await screen.getByRole('button',{name:'第6层未解锁',exact:true}).click();await expect(screen.locator('.xuanlu-lore>span')).toHaveText('筑基中期');
  await screen.getByRole('button',{name:'第1层已通关',exact:true}).click();await expect(screen.getByRole('button',{name:'本层已通关',exact:true})).toBeDisabled();
 });
-test('炼气可查看但不能挑战或扫荡，旧档没有玄炉字段仍可打开',async({page})=>{
- const p=player(0);p.realm.realmId='qi';p.lifespan.base=130;await open(page,p);const screen=page.getByRole('main',{name:'玄炉秘境',exact:true});
- await expect(screen.getByRole('button',{name:'筑基初期开放',exact:true})).toBeDisabled();expect((await saved(page)).trials.xuanlu).toBeUndefined();
+test('炼气可查看玄炉行程，不能进场挑战或扫荡，旧档无玄炉进度',async({page})=>{
+ const p=player(0);p.realm.realmId='qi';p.lifespan.base=130;
+ await enterWithPlayer(page,p);await navigateTo(page,'大地图');await inspectAtlasNode(page,'玄炉秘境');
+ const itinerary=page.getByRole('dialog',{name:'玄炉秘境 · 行程笺'});
+ await expect(itinerary).toContainText('筑基初期开放');
+ await itinerary.getByRole('button',{name:'进入玄炉秘境',exact:true}).click();
+ await expect(itinerary).toBeVisible();
+ await expect(page.getByRole('main',{name:'玄炉秘境',exact:true})).toHaveCount(0);
+ expect((await saved(page)).trials.xuanlu).toBeUndefined();
 });

@@ -5,7 +5,7 @@ import { AuthError, SESSION_KEY, SyncClient } from '../services/syncClient';
 import { accountMemory, ACCOUNT_MEMORY_KEY } from '../services/accountMemory';
 import { clearLegacyLocalSaves, LEGACY_LOCAL_DATABASE } from '../services/legacyCleanup';
 
-const RULES = { skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1 };
+const RULES = { skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2 };
 const PROFILE = { playerNo: 10001, displayName: '青云子', gender: 'male' as const, avatarId: 'npc_youth_m3' };
 
 function harness(options: { exists?: boolean; profile?: boolean } = {}) {

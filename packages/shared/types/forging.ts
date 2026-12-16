@@ -5,6 +5,7 @@ export const forgingIntentSchema = z.discriminatedUnion('type', [
   z.strictObject({type:z.literal('setFurnace'),furnace:z.enum(['public','owned'])}),
   z.strictObject({type:z.literal('buyManual'),rank:z.number().int().min(1).max(3)}),
   z.strictObject({type:z.literal('promote')}),
+  z.strictObject({type:z.literal('collect'),instanceId:z.number().int().positive().safe(),recipeId:z.string().min(1).max(100)}),
   z.strictObject({type:z.literal('craft'),recipeId:z.string().min(1).max(100)}),
   z.strictObject({type:z.literal('refine'),instanceId:z.number().int().positive().safe()}),
 ]);
@@ -15,6 +16,8 @@ export interface ForgingReceipt {
   kind:'forging';actionId:number;quote:string;command:ForgingIntent['type'];itemId:string|null;rank:number;
 }
 export interface ForgingState {
+  blueprints?: string[];
+  bagsUsed?: Record<string,number>;
   furnace?:'public'|'owned';
   completedInstanceId?:number;
   job?:{recipeId:string;instanceId:number;remainingMs:number;ironRefund?:number;rentRefund?:number;rolls:Partial<Record<CombatStatId,number>>}|null;

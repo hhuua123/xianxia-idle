@@ -67,6 +67,10 @@ describe('炼器制作与晋级',()=>{
  it.each(['foundation','jindan','yuanying'] as const)('%s六部位均扣对应品级妖丹，缺少或锁定时整笔不变，旧报价拒绝',realm=>{
   for(const recipe of g.FORGING.recipes.filter(r=>r.realmId===realm)) {
    let p=player(realm);p.forging={...g.freshForging(),apprenticed:true,rank:recipe.rank};
+   if(recipe.rank>1){
+    p=g.addItem(p,'xuanhuo_cauldron').nextState;
+    p.inventory.at(-1)!.itemId=g.vessels.forging[recipe.rank];
+   }
    const core=recipe.materials.find(m=>m.itemId.startsWith('yaodan_'))!,bone=recipe.materials.find(m=>m.itemId.startsWith('yaogu_'))!;
    expect(core.itemId).toBe(`yaodan_${recipe.rank+1}`);expect(core.quantity).toBe(recipe.rank*(['armor','ring'].includes(recipe.slot)?2:1));
    p=g.addItem(p,bone.itemId,bone.quantity).nextState;

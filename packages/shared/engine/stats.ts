@@ -1,3 +1,7 @@
+import {gearResonance} from '../config/enhancement';
+import {gardenBathStats,treeBonus} from './gardenEffects';
+import { puppetUnits } from '../types/puppet';
+import {puppetRules, puppetCapacity, puppetStage, puppetPartTarget} from '../config/puppet';
 import { activeArtifact, artifactBonuses, getArtifactBuild } from './artifactRules';
 import { petV3OwnerBonuses } from './petV3';
 import { systemStatBonuses } from './systemEffects';
@@ -21,7 +25,7 @@ import { SKILL_CONFIG, getSkillConfig, getGearConfig } from './skillConfig';
 import { getSpiritResonance } from './spiritRoot';
 import { getLearnedGongfa, canEquipGongfa } from './skill';
 import { SKILL_SYSTEM_VERSION } from './gongfaConfig';
-export type StatSourceKind = 'realm' | 'root' | 'gear' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'alchemy' | 'pet' | 'system' | 'multiplier';
+export type StatSourceKind = 'realm' | 'root' | 'gear' | 'gearResonance' | 'origin' | 'attack' | 'passive' | 'artifact' | 'codex' | 'garden' | 'alchemy' | 'pet' | 'system' | 'multiplier';
 export interface StatSourceStep {
   kind: StatSourceKind;
   sourceId: string;
@@ -74,18 +78,24 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
       if (amount !== 0) record?.(key, { kind, sourceId, operation: 'add', raw, factor, before, after: result[key], gear });
     }
   };
+  if(state.estate?.garden) add('garden','bath',gardenBathStats(state),1);
   add('alchemy', 'pill_nourishment', alchemyBonuses(state), 1);
   if (!state.qiEconomyRulesVersion) {
     for (const [element, stage] of Object.entries(state.spiritRoots.stages))
       add('root', element, SKILL_CONFIG.rootPerStage[element], stage);
   }
+  const gearBase = {health:0, attack:0};
   for (const [slot, gear] of Object.entries(state.equipmentSlots))
     if (gear) {
       const contribution = getEquipmentStatContribution(gear.itemId, gear.enhanceLevel, gear.forgedRolls);
+      gearBase.health += contribution.base.health ?? 0;
+      gearBase.attack += contribution.base.attack ?? 0;
       const { itemId, instanceId, enhanceLevel } = gear;
       add('gear', slot, contribution.base, 1, { component: 'base', itemId, instanceId, enhanceLevel });
       add('gear', slot, contribution.enhancement, 1, { component: 'enhancement', itemId, instanceId, enhanceLevel });
     }
+  const resonance = gearResonance(state);
+  if (resonance.bonus) add('gearResonance', 'sixGear', gearBase, resonance.bonus/100);
   const skills = [
     { id: state.skills.originSkillId, kind: 'origin' as const },
     ...[...state.skills.activeSkillIds].sort().map((id) => ({ id, kind: 'attack' as const })),
@@ -157,6 +167,8 @@ function calculateCombatStats(state: PlayerState, record?: (key: CombatStatId, s
     const bonus=artifactBonuses(artifact,base,result);
     for(const [source,values] of Object.entries(bonus))add('artifact',source,values,1);
   }
+  const life = treeBonus(state,'life');
+  if(life) add('garden','life',{health:result.health},life/100);
   const decaying = state.age >= state.lifespan.base + state.lifespan.bonusYears;
   const resonanceFactor = state.qiEconomyRulesVersion ? 1 : 1 + (getSpiritResonance(state)?.bonusRate ?? 0);
   const decayFactor = decaying ? SKILL_CONFIG.decayRate : 1;
@@ -208,11 +220,12 @@ export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
     ...(artifact ? {artifact} : {}),
     ...(state.petSystemVersion === 2 ? {
       petSystemVersion: 2 as const,
-      ...(pet ? {activePet: getPetBattleInput(pet,artifact), ...(aura ? {petAura: {stat: aura.stat, delta: auraDelta}} : {})} : {}),
+      ...(pet ? {activePet: getPetBattleInput(pet,artifact,treeBonus(state,'vine')), ...(aura ? {petAura: {stat: aura.stat, delta: auraDelta}} : {})} : {}),
     } : { companions: state.companions.activeIds.map((id) => ({
       ...state.companions.owned.find((c) => c.id === id)!,
     })) }),
     name: PLAYER_COMBAT_PLACEHOLDER,
+    cultivatorRealm: state.realm.realmId,
     portrait: battlePortraitPath(BATTLE_FORMATIONS.playerPortrait),
     stats,
     skills: state.skills.activeSkillIds.map((skillId) => ({
@@ -233,4 +246,39 @@ export function createPlayerCombatUnit(state: PlayerState): CombatUnit {
     buffs: [],
     skillCursor: 0,
   };
+}
+
+export function puppetCombatUnit(grade:number,slot=1,ownerRealm?:PlayerState['realm']['realmId'],parts?:readonly number[]):CombatUnit {
+  if(!Number.isInteger(grade)||grade<1||grade>puppetRules.grades.length)throw new RangeError("invalid puppet grade");
+  const effective = ownerRealm ? Math.min(grade, Math.max(1, puppetCapacity(ownerRealm))) : grade;
+  const id=(['foundation','jindan','yuanying'] as const)[effective-1];
+  // 驾驭受限时按主人境界后期上限折算，避免突破后战力反降。
+  const levels = grade > effective ? [puppetPartTarget(effective).level] : parts ?? [puppetRules.grades[grade - 1].level];
+  const {periodIndex, layer} = puppetStage(effective, levels);
+  const stats = {...(id ? getRealmBaseAttributes({realmId:id,periodIndex,layer}) : puppetRules.huashen)};
+  if (!id) {
+    // 当前角色表止于元婴。化神沿用既有首级锚点和元婴对应阶段的属性倍率。
+    const first = getRealmBaseAttributes({realmId:'yuanying',periodIndex:0,layer:1});
+    const current = getRealmBaseAttributes({realmId:'yuanying',periodIndex,layer});
+    for (const key of Object.keys(stats) as (keyof typeof stats)[]) {
+      if (first[key] && current[key] !== first[key])
+        stats[key] = Math.round(stats[key] * current[key] / first[key] * 1e6) / 1e6;
+    }
+  }
+  if (grade > effective) {
+    const factor = 1 + (grade-effective)*puppetRules.excessGradeBp/10000;
+    stats.health = Math.round(stats.health*factor*1e6)/1e6;
+    stats.attack = Math.round(stats.attack*factor*1e6)/1e6;
+  }
+  const seat=puppetRules.seats[slot-1];
+  if(!seat)throw new RangeError('invalid puppet slot');
+  return {id:slot===1?'artisan':'artisan-'+slot,name:'营造傀儡·'+seat.name,kind:'puppet',portrait:'/assets/puppet/grade-'+grade+'.svg',
+    stats,health:stats.health,spirit:stats.spirit,shield:0,buffs:[],skillCursor:0,skills:[]};
+}
+export function createPlayerTeam(state:PlayerState,player=createPlayerCombatUnit(state)):CombatUnit[]{
+  const team=[player];
+  puppetUnits(state.estate?.puppet).forEach(({grade,duty,parts,name},i)=>{
+    if (grade && duty.kind==='battle') team.push({...puppetCombatUnit(grade,i+1,state.realm.realmId,parts), ...(name && {name})});
+  });
+  return team;
 }

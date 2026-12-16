@@ -82,7 +82,6 @@ export function QiWithdrawals({player}: {player: PlayerState}) {
     </>}
     <ActionNotice message={status.qiActionPending ? '' : status.qiActionNotice} announceInitial={false}/>
     {status.qiActionPending && <ActionStatus waiting={status.busy}>操作待回执 · {status.message}
-      {!status.busy && <GameButton skin="link" fit type="button" className="lg-link" onClick={() => void syncClient.syncNow()}>查询同步结果</GameButton>}
     </ActionStatus>}
     {!status.qiActionPending && status.qiQuoteRefreshNeeded &&
       <ActionStatus>请刷新权威报价后再操作。

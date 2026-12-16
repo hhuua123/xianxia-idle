@@ -1,3 +1,4 @@
+import {gardenTribulationBonus} from './gardenEffects';
 import { createPlayerCombatUnit } from './stats';
 import { systemTribulationBonus } from './systemEffects';
 import { runBattle } from './combatEngine';
@@ -64,7 +65,7 @@ export function getTribulationPlan(state: PlayerState, pillCount = 0, demonPillC
   const loss = cost * BigInt(data.failureLoss.numerator) / BigInt(data.failureLoss.denominator);
   return {gate,target,demonPillId,demonPillsAvailable,demonStrength,validDemonCount,demonPillCount,thunderCount:data.thunderCounts[gate],baseRate:basePercent/100,failBonus,pillBonus,
     pillId:pill?.id ?? null,maxPills,pillsAvailable,pillCount:validPillCount ? pillCount : 0,validPillCount,
-    systemBonus,artifactBonus:artifactTribulationBonus(state),successRate:Math.min(1,basePercent/100+failBonus+pillBonus+systemBonus+artifactTribulationBonus(state)),costMicro:cost.toString(),failureLossMicro:loss.toString(),
+    systemBonus,gardenBonus:gardenTribulationBonus(state),artifactBonus:artifactTribulationBonus(state),successRate:Math.min(1,basePercent/100+failBonus+pillBonus+systemBonus+artifactTribulationBonus(state)+gardenTribulationBonus(state)),costMicro:cost.toString(),failureLossMicro:loss.toString(),
     weaknessRemainingMs:state.tribulation.weaknessRemainingMs,
     ready:state.tribulation.weaknessRemainingMs === 0 && parseCultivationAmount(state.realm.cultivationMicro) >= cost};
 }
@@ -92,6 +93,7 @@ export function attemptManualTribulation(state: PlayerState, options?: Tribulati
   const success = (!demonBattle || demonBattle.winner==='player') && options.authoritativeRoll < plan.successRate;
   // 服下的破境丹无论成败都消耗；只扣未锁定的堆叠。
   let next = clonePlayerState(state);
+  if(next.estate?.garden?.incense?.id==='heaven')next.estate.garden.incense=null;
   for (let left = plan.pillCount; left > 0;) {
     const stack = next.inventory.find((i) => i.itemId === plan.pillId && !i.locked)!;
     const n = Math.min(stack.quantity, left), removed = removeItem(next, stack.instanceId, n);

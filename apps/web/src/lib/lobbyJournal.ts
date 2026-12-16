@@ -1,5 +1,5 @@
 import { realmLayerText } from './realmPresentation';
-import { getRealmConfig, getSectConfig, gameAgeSeconds, type PlayerState } from '@xianxia/shared';
+import { RENOWN_RANKS, renownRank, getRealmConfig, getSectConfig, gameAgeSeconds, type PlayerState } from '@xianxia/shared';
 import { lifespanRemainingRatio } from './format';
 import narrative from './lobby_narrative.json';
 
@@ -15,7 +15,7 @@ export interface JournalLine {
 
 type JournalPlayer = Pick<
   PlayerState,
-  'age' | 'realm' | 'injury' | 'encounter' | 'spiritRoots' | 'sect' | 'lifespan'
+  'age' | 'reputation' | 'realm' | 'injury' | 'encounter' | 'spiritRoots' | 'sect' | 'lifespan'
 >;
 
 export function journalStage(realmId: string): JournalStage {
@@ -74,6 +74,11 @@ export function journalEvents(prev: JournalPlayer, next: JournalPlayer): Journal
   if (!prev.sect.currentSectId && next.sect.currentSectId) {
     const sect = getSectConfig(next.sect.currentSectId);
     if (sect) out.push({ text: fill(e.joinedSect, { sect: sect.name }), tone: 'event' });
+  }
+
+  if (next.reputation > prev.reputation && renownRank(next.reputation) > renownRank(prev.reputation)) {
+    const rank = RENOWN_RANKS[renownRank(next.reputation)];
+    out.push({ text: `川国声望晋为「${rank.title}」。${rank.benefit}`, tone: 'event' });
   }
 
   const before = lifespanRemainingRatio(prev.age, lifespanCap(prev));

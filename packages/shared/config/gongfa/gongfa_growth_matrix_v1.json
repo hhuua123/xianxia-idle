@@ -20,9 +20,9 @@
       "levels": [
         {
           "level": 1,
-          "growthFactor": 0.0,
-          "originPercentPp": 1.0,
-          "attackFlat": 1.0,
+          "growthFactor": 0,
+          "originPercentPp": 1,
+          "attackFlat": 1,
           "defenseTotalResist": 0.5,
           "originFixedByChosenStat": {
             "health": 0.5,
@@ -35,8 +35,8 @@
         {
           "level": 2,
           "growthFactor": 0.5,
-          "originPercentPp": 2.0,
-          "attackFlat": 2.0,
+          "originPercentPp": 2,
+          "attackFlat": 2,
           "defenseTotalResist": 1.25,
           "originFixedByChosenStat": {
             "health": 0.75,
@@ -48,12 +48,12 @@
         },
         {
           "level": 3,
-          "growthFactor": 1.0,
-          "originPercentPp": 3.0,
-          "attackFlat": 3.0,
-          "defenseTotalResist": 2.0,
+          "growthFactor": 1,
+          "originPercentPp": 3,
+          "attackFlat": 3,
+          "defenseTotalResist": 2,
           "originFixedByChosenStat": {
-            "health": 1.0,
+            "health": 1,
             "attack": 0.12,
             "physicalResist": 0.2,
             "magicResist": 0.2
@@ -64,18 +64,18 @@
     },
     "green": {
       "cap": 9,
-      "referenceRealm": "qi",
+      "referenceRealm": "foundation",
       "fullUpgradeQiCost": 29200,
       "levels": [
         {
           "level": 1,
-          "growthFactor": 0.0,
-          "originPercentPp": 4.0,
-          "attackFlat": 3.0,
-          "defenseTotalResist": 2.0,
+          "growthFactor": 0,
+          "originPercentPp": 4,
+          "attackFlat": 5.880311,
+          "defenseTotalResist": 2,
           "originFixedByChosenStat": {
-            "health": 1.0,
-            "attack": 0.12,
+            "health": 1.960104,
+            "attack": 0.235212,
             "physicalResist": 0.2,
             "magicResist": 0.2
           },
@@ -85,11 +85,11 @@
           "level": 2,
           "growthFactor": 0.074325,
           "originPercentPp": 4.594604,
-          "attackFlat": 3.668929,
+          "attackFlat": 7.191481,
           "defenseTotalResist": 2.297302,
           "originFixedByChosenStat": {
-            "health": 1.520278,
-            "attack": 0.182433,
+            "health": 2.979903,
+            "attack": 0.357588,
             "physicalResist": 0.54204,
             "magicResist": 0.54204
           },
@@ -99,11 +99,11 @@
           "level": 3,
           "growthFactor": 0.176777,
           "originPercentPp": 5.414214,
-          "attackFlat": 4.59099,
+          "attackFlat": 8.998817,
           "defenseTotalResist": 2.707107,
           "originFixedByChosenStat": {
-            "health": 2.237437,
-            "attack": 0.268492,
+            "health": 4.385609,
+            "attack": 0.526272,
             "physicalResist": 1.013512,
             "magicResist": 1.013512
           },
@@ -113,11 +113,11 @@
           "level": 4,
           "growthFactor": 0.293453,
           "originPercentPp": 6.347627,
-          "attackFlat": 5.64108,
+          "attackFlat": 11.057102,
           "defenseTotalResist": 3.173813,
           "originFixedByChosenStat": {
-            "health": 3.054174,
-            "attack": 0.366501,
+            "health": 5.986498,
+            "attack": 0.71838,
             "physicalResist": 1.550449,
             "magicResist": 1.550449
           },
@@ -127,11 +127,11 @@
           "level": 5,
           "growthFactor": 0.420448,
           "originPercentPp": 7.363586,
-          "attackFlat": 6.784034,
+          "attackFlat": 13.29741,
           "defenseTotalResist": 3.681793,
           "originFixedByChosenStat": {
-            "health": 3.943137,
-            "attack": 0.473176,
+            "health": 7.728958,
+            "attack": 0.927474,
             "physicalResist": 2.134869,
             "magicResist": 2.134869
           },
@@ -141,11 +141,11 @@
           "level": 6,
           "growthFactor": 0.555712,
           "originPercentPp": 8.445699,
-          "attackFlat": 8.001411,
+          "attackFlat": 15.683596,
           "defenseTotalResist": 4.222849,
           "originFixedByChosenStat": {
-            "health": 4.889986,
-            "attack": 0.586798,
+            "health": 9.58488,
+            "attack": 1.150185,
             "physicalResist": 2.757344,
             "magicResist": 2.757344
           },
@@ -155,11 +155,11 @@
           "level": 7,
           "growthFactor": 0.697954,
           "originPercentPp": 9.583629,
-          "attackFlat": 9.281583,
+          "attackFlat": 18.192866,
           "defenseTotalResist": 4.791815,
           "originFixedByChosenStat": {
-            "health": 5.885676,
-            "attack": 0.706281,
+            "health": 11.536536,
+            "attack": 1.384384,
             "physicalResist": 3.411928,
             "magicResist": 3.411928
           },
@@ -169,11 +169,11 @@
           "level": 8,
           "growthFactor": 0.846272,
           "originPercentPp": 10.770177,
-          "attackFlat": 10.61645,
+          "attackFlat": 20.809343,
           "defenseTotalResist": 5.385089,
           "originFixedByChosenStat": {
-            "health": 6.923905,
-            "attack": 0.830869,
+            "health": 13.571572,
+            "attack": 1.628589,
             "physicalResist": 4.094478,
             "magicResist": 4.094478
           },
@@ -181,13 +181,13 @@
         },
         {
           "level": 9,
-          "growthFactor": 1.0,
-          "originPercentPp": 12.0,
-          "attackFlat": 12.0,
-          "defenseTotalResist": 6.0,
+          "growthFactor": 1,
+          "originPercentPp": 12,
+          "attackFlat": 23.521245,
+          "defenseTotalResist": 6,
           "originFixedByChosenStat": {
-            "health": 8.0,
-            "attack": 0.96,
+            "health": 15.68083,
+            "attack": 1.8817,
             "physicalResist": 4.801921,
             "magicResist": 4.801921
           },
@@ -202,13 +202,13 @@
       "levels": [
         {
           "level": 1,
-          "growthFactor": 0.0,
-          "originPercentPp": 12.0,
-          "attackFlat": 12.0,
-          "defenseTotalResist": 6.0,
+          "growthFactor": 0,
+          "originPercentPp": 12,
+          "attackFlat": 46.10408,
+          "defenseTotalResist": 6,
           "originFixedByChosenStat": {
-            "health": 8.0,
-            "attack": 0.96,
+            "health": 30.736053,
+            "attack": 3.688326,
             "physicalResist": 4.801921,
             "magicResist": 4.801921
           },
@@ -218,11 +218,11 @@
           "level": 2,
           "growthFactor": 0.074325,
           "originPercentPp": 12.594604,
-          "attackFlat": 14.675716,
+          "attackFlat": 56.384199,
           "defenseTotalResist": 6.445953,
           "originFixedByChosenStat": {
-            "health": 12.756828,
-            "attack": 1.530819,
+            "health": 49.011818,
+            "attack": 5.881417,
             "physicalResist": 4.832296,
             "magicResist": 4.832296
           },
@@ -232,11 +232,11 @@
           "level": 3,
           "growthFactor": 0.176777,
           "originPercentPp": 13.414214,
-          "attackFlat": 18.363961,
+          "attackFlat": 70.554461,
           "defenseTotalResist": 7.06066,
           "originFixedByChosenStat": {
-            "health": 19.313708,
-            "attack": 2.317645,
+            "health": 74.203395,
+            "attack": 8.904408,
             "physicalResist": 4.874165,
             "magicResist": 4.874165
           },
@@ -246,11 +246,11 @@
           "level": 4,
           "growthFactor": 0.293453,
           "originPercentPp": 14.347627,
-          "attackFlat": 22.564321,
+          "attackFlat": 86.692272,
           "defenseTotalResist": 7.76072,
           "originFixedByChosenStat": {
-            "health": 26.781015,
-            "attack": 3.213722,
+            "health": 102.892839,
+            "attack": 12.347141,
             "physicalResist": 4.921848,
             "magicResist": 4.921848
           },
@@ -260,11 +260,11 @@
           "level": 5,
           "growthFactor": 0.420448,
           "originPercentPp": 15.363586,
-          "attackFlat": 27.136135,
+          "attackFlat": 104.257212,
           "defenseTotalResist": 8.522689,
           "originFixedByChosenStat": {
-            "health": 34.908685,
-            "attack": 4.189042,
+            "health": 134.119401,
+            "attack": 16.094327,
             "physicalResist": 4.973747,
             "magicResist": 4.973747
           },
@@ -274,11 +274,11 @@
           "level": 6,
           "growthFactor": 0.555712,
           "originPercentPp": 16.445699,
-          "attackFlat": 32.005643,
+          "attackFlat": 122.965894,
           "defenseTotalResist": 9.334274,
           "originFixedByChosenStat": {
-            "health": 43.565588,
-            "attack": 5.227871,
+            "health": 167.37928,
+            "attack": 20.085515,
             "physicalResist": 5.029026,
             "magicResist": 5.029026
           },
@@ -288,11 +288,11 @@
           "level": 7,
           "growthFactor": 0.697954,
           "originPercentPp": 17.583629,
-          "attackFlat": 37.126331,
+          "attackFlat": 142.639612,
           "defenseTotalResist": 10.187722,
           "originFixedByChosenStat": {
-            "health": 52.669033,
-            "attack": 6.320284,
+            "health": 202.354777,
+            "attack": 24.282573,
             "physicalResist": 5.087157,
             "magicResist": 5.087157
           },
@@ -302,11 +302,11 @@
           "level": 8,
           "growthFactor": 0.846272,
           "originPercentPp": 18.770177,
-          "attackFlat": 42.465799,
+          "attackFlat": 163.153884,
           "defenseTotalResist": 11.077633,
           "originFixedByChosenStat": {
-            "health": 62.16142,
-            "attack": 7.45937,
+            "health": 238.824591,
+            "attack": 28.658949,
             "physicalResist": 5.14777,
             "magicResist": 5.14777
           },
@@ -314,13 +314,13 @@
         },
         {
           "level": 9,
-          "growthFactor": 1.0,
-          "originPercentPp": 20.0,
-          "attackFlat": 48.0,
-          "defenseTotalResist": 12.0,
+          "growthFactor": 1,
+          "originPercentPp": 20,
+          "attackFlat": 184.416321,
+          "defenseTotalResist": 12,
           "originFixedByChosenStat": {
-            "health": 72.0,
-            "attack": 8.64,
+            "health": 276.624481,
+            "attack": 33.194938,
             "physicalResist": 5.210595,
             "magicResist": 5.210595
           },
@@ -335,13 +335,13 @@
       "levels": [
         {
           "level": 1,
-          "growthFactor": 0.0,
-          "originPercentPp": 20.0,
-          "attackFlat": 48.0,
-          "defenseTotalResist": 12.0,
+          "growthFactor": 0,
+          "originPercentPp": 20,
+          "attackFlat": 184.416321,
+          "defenseTotalResist": 12,
           "originFixedByChosenStat": {
-            "health": 72.0,
-            "attack": 8.64,
+            "health": 276.624481,
+            "attack": 33.194938,
             "physicalResist": 5.210595,
             "magicResist": 5.210595
           },
@@ -351,11 +351,11 @@
           "level": 2,
           "growthFactor": 0.074325,
           "originPercentPp": 20.743254,
-          "attackFlat": 60.486675,
+          "attackFlat": 258.510803,
           "defenseTotalResist": 12.445953,
           "originFixedByChosenStat": {
-            "health": 93.405728,
-            "attack": 11.208687,
+            "health": 399.201804,
+            "attack": 47.904215,
             "physicalResist": 5.216079,
             "magicResist": 5.216079
           },
@@ -365,11 +365,11 @@
           "level": 3,
           "growthFactor": 0.176777,
           "originPercentPp": 21.767767,
-          "attackFlat": 77.698485,
+          "attackFlat": 369.396185,
           "defenseTotalResist": 13.06066,
           "originFixedByChosenStat": {
-            "health": 122.911688,
-            "attack": 14.749403,
+            "health": 584.349987,
+            "attack": 70.122,
             "physicalResist": 5.223638,
             "magicResist": 5.223638
           },
@@ -379,11 +379,11 @@
           "level": 4,
           "growthFactor": 0.293453,
           "originPercentPp": 22.934534,
-          "attackFlat": 97.300164,
+          "attackFlat": 514.581652,
           "defenseTotalResist": 13.76072,
           "originFixedByChosenStat": {
-            "health": 156.514567,
-            "attack": 18.781748,
+            "health": 827.742947,
+            "attack": 99.329153,
             "physicalResist": 5.232246,
             "magicResist": 5.232246
           },
@@ -393,11 +393,11 @@
           "level": 5,
           "growthFactor": 0.420448,
           "originPercentPp": 24.204482,
-          "attackFlat": 118.635299,
+          "attackFlat": 697.935877,
           "defenseTotalResist": 14.522689,
           "originFixedByChosenStat": {
-            "health": 193.089084,
-            "attack": 23.17069,
+            "health": 1135.950264,
+            "attack": 136.314031,
             "physicalResist": 5.241616,
             "magicResist": 5.241616
           },
@@ -407,11 +407,11 @@
           "level": 6,
           "growthFactor": 0.555712,
           "originPercentPp": 25.557123,
-          "attackFlat": 141.359669,
+          "attackFlat": 925.098515,
           "defenseTotalResist": 15.334274,
           "originFixedByChosenStat": {
-            "health": 232.045147,
-            "attack": 27.845418,
+            "health": 1518.570483,
+            "attack": 182.22846,
             "physicalResist": 5.251595,
             "magicResist": 5.251595
           },
@@ -421,11 +421,11 @@
           "level": 7,
           "growthFactor": 0.697954,
           "originPercentPp": 26.979536,
-          "attackFlat": 165.256212,
+          "attackFlat": 1203.042936,
           "defenseTotalResist": 16.187722,
           "originFixedByChosenStat": {
-            "health": 273.01065,
-            "attack": 32.761278,
+            "health": 1987.480713,
+            "attack": 238.497686,
             "physicalResist": 5.26209,
             "magicResist": 5.26209
           },
@@ -435,11 +435,11 @@
           "level": 8,
           "growthFactor": 0.846272,
           "originPercentPp": 28.462722,
-          "attackFlat": 190.173727,
+          "attackFlat": 1540.049646,
           "defenseTotalResist": 17.077633,
           "originFixedByChosenStat": {
-            "health": 315.726389,
-            "attack": 37.887167,
+            "health": 2556.790158,
+            "attack": 306.814822,
             "physicalResist": 5.273033,
             "magicResist": 5.273033
           },
@@ -447,13 +447,13 @@
         },
         {
           "level": 9,
-          "growthFactor": 1.0,
-          "originPercentPp": 30.0,
-          "attackFlat": 216.0,
-          "defenseTotalResist": 18.0,
+          "growthFactor": 1,
+          "originPercentPp": 30,
+          "attackFlat": 1945.802801,
+          "defenseTotalResist": 18,
           "originFixedByChosenStat": {
-            "health": 360.0,
-            "attack": 43.2,
+            "health": 3243.004668,
+            "attack": 389.16056,
             "physicalResist": 5.284375,
             "magicResist": 5.284375
           },
@@ -471,7 +471,7 @@
       ],
       "total": 240,
       "referenceQiPerSecond": 4,
-      "dedicatedMinimumSeconds": 60.0,
+      "dedicatedMinimumSeconds": 60,
       "maxSingleCost": 160,
       "minimumPoolForAllLevels": 160,
       "currentMinimumArrayLevelForAllSteps": 1,
@@ -491,7 +491,7 @@
       ],
       "total": 29200,
       "referenceQiPerSecond": 4,
-      "dedicatedMinimumSeconds": 7300.0,
+      "dedicatedMinimumSeconds": 7300,
       "maxSingleCost": 10100,
       "minimumPoolForAllLevels": 10100,
       "currentMinimumArrayLevelForAllSteps": 1,
@@ -511,7 +511,7 @@
       ],
       "total": 175200,
       "referenceQiPerSecond": 12,
-      "dedicatedMinimumSeconds": 14600.0,
+      "dedicatedMinimumSeconds": 14600,
       "maxSingleCost": 60600,
       "minimumPoolForAllLevels": 60600,
       "currentMinimumArrayLevelForAllSteps": 1,
@@ -531,7 +531,7 @@
       ],
       "total": 1051200,
       "referenceQiPerSecond": 24,
-      "dedicatedMinimumSeconds": 43800.0,
+      "dedicatedMinimumSeconds": 43800,
       "maxSingleCost": 363600,
       "minimumPoolForAllLevels": 363600,
       "currentMinimumArrayLevelForAllSteps": 2,
@@ -541,29 +541,29 @@
   "unsafeExampleRisks": [
     {
       "realm": "qi",
-      "bareAttack": 48.0,
+      "bareAttack": 48,
       "bareResist": 17.647059,
       "baseMitigation": 0.15,
       "one650Mitigation": 0.869732,
       "two650Mitigation": 0.929461,
       "one650AdditionalIncomingDamageReduction": 0.846743,
       "one500AttackVsBare": 10.416667,
-      "barePlusStandard10Attack": 96.0
+      "barePlusStandard10Attack": 96
     },
     {
       "realm": "foundation",
-      "bareAttack": 144.0,
-      "bareResist": 25.0,
+      "bareAttack": 144,
+      "bareResist": 25,
       "baseMitigation": 0.2,
       "one650Mitigation": 0.870968,
       "two650Mitigation": 0.929825,
       "one650AdditionalIncomingDamageReduction": 0.83871,
       "one500AttackVsBare": 3.472222,
-      "barePlusStandard10Attack": 288.0
+      "barePlusStandard10Attack": 288
     },
     {
       "realm": "jindan",
-      "bareAttack": 432.0,
+      "bareAttack": 432,
       "bareResist": 27.659574,
       "baseMitigation": 0.216667,
       "one650Mitigation": 0.871409,
@@ -574,7 +574,7 @@
     },
     {
       "realm": "yuanying",
-      "bareAttack": 2160.0,
+      "bareAttack": 2160,
       "bareResist": 29.467176,
       "baseMitigation": 0.227603,
       "one650Mitigation": 0.871707,

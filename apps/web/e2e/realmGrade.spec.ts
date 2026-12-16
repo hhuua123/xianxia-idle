@@ -1,3 +1,4 @@
+import { chooseGameOption } from './gameSelect';
 import { enterWithPlayer, storePlayer } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,7 +55,7 @@ for (const width of [375,1280]) {
     await grade('gift_armor',1);
     await grade('plain_helm',0);
     await grade('zixiaodi_blade',2);
-    await page.getByRole('combobox',{name:'排序'}).selectOption('grade');
+    await chooseGameOption(page.getByRole('combobox',{name:'排序'}), 'grade');
     await expect(page.locator('.inventory-list .grade-text').first()).toHaveAttribute('data-realm-grade','2');
     await button(page,'筛选').click();
     const filters=page.getByRole('dialog',{name:'筛选藏物'});

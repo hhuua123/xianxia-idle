@@ -1,13 +1,15 @@
+import {hasTitle,renownRank} from '@xianxia/shared';
+import {Renown,seal} from './renown/Renown';
 import { GameButton } from './game/GameButton';
 import { PhonePages } from './phone/PhonePages';
 import {LobbyGuide} from './LobbyGuide';
-import {availableLessons} from '@xianxia/shared';
+import {availableLessons,moduleUnlocked} from '@xianxia/shared';
 import { GameInbox } from './GameInbox';
 import { useActionNotice } from './game/ActionNotice';
 import { InfoPopover } from './game/InfoPopover';
 import { fmtInt, lifespanRemainingRatio } from '../lib/format';
 import { formatCompactNumber } from '../utils/formatNumber';
-import { useState, useSyncExternalStore, type Ref } from 'react';
+import { useState, useSyncExternalStore, type Ref, type CSSProperties } from 'react';
 import {
   TITLES,
   SECT_RANKS,
@@ -91,7 +93,7 @@ export function SystemBar({ hidden = false, lobbyActive = false }: { hidden?: bo
   );
 }
 /** 大厅上方天时 HUD：天时 · 游戏名 · 资源、天象与设置。 */
-function LobbyTopbar() {
+function LobbyTopbar({showRenown}:{showRenown:()=>void}) {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const player = useGameStore((s) => s.player);
   const calendar = formatJourneyCalendar(player.age);
@@ -132,9 +134,11 @@ function LobbyTopbar() {
                 key={r.id}
                 title={r.id === 'spiritQi' ? `${fmtInt(r.value)} · 用于升级灵根与功法` : fmtInt(r.value)}
               >
-                <img src={r.icon} alt="" />
+                {r.id==='reputation'?<GameButton skin="custom" className="rn-stat" aria-label="查看川国声望" onClick={showRenown}>
+                  <img src={seal(renownRank(player.reputation))} alt=""/><span className="lv2-resource-name">声望</span><strong>{formatCompactNumber(r.value)}</strong>
+                </GameButton>:<><img src={r.icon} alt="" />
                 <span className="lv2-resource-name">{r.name}</span>
-                <strong>{formatCompactNumber(r.value)}</strong>
+                <strong>{formatCompactNumber(r.value)}</strong></>}
               </li>
             ))}
           </ul>
@@ -205,6 +209,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
     setTab = useGameStore((s) => s.setActiveTab),
     equip = useGameStore((s) => s.equipPlayerTitle),
     dark = useGameStore((s) => s.isDark);
+  const [renownOpen,showRenown]=useState(false);
   const [titlesOpen, setTitlesOpen] = useState(false),
     [notice, setNotice] = useActionNotice('');
   const sect = player.sect.currentSectId && getSectConfig(player.sect.currentSectId),
@@ -213,7 +218,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
   const balance = cultivation.balanceMicro;
   const backdrop = lobbyBackdrop(dark);
   const mode = lobbyActionMode(player);
-  const title = TITLES.find((t) => t.id === player.equippedTitleId)?.name;
+  const title = TITLES.find((t) => t.id === player.equippedTitleId)?.name ?? '初入仙途';
   const unlocked = new Set<string>(availableLessons(player).filter(id=>player.mapProgress.lessons?.includes(id)));
   const landmarks = LOBBY_SCENE.props.filter(prop=>unlocked.has(prop.tab));
   const remainingYears = Math.max(0, Math.floor(cap - player.age));
@@ -252,12 +257,15 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
           <img className="lv2-mist" src={lobbyAsset('fx/lobby_fog.webp')} alt="" />
         </div>
 
-        <LobbyTopbar />
+        <LobbyTopbar showRenown={()=>showRenown(true)}/>
 
         <aside className="lv2-ledger" aria-label="修士命笺">
           <div className="lv2-eyebrow">
-            <span className="lobby-title">{title ?? '初入仙途'}</span>
+            <span className="lobby-title" style={{ '--title-length': Array.from(title).length } as CSSProperties}>
+              <span>{title}</span>
+            </span>
             <GameButton skin="custom" type="button" className="lv2-title-seal" onClick={() => setTitlesOpen(true)}>称号</GameButton>
+            <GameButton skin="custom" className="lv2-title-seal rn-shortcut" aria-label="声望详情" onClick={()=>showRenown(true)}>声望</GameButton>
           </div>
           <div className="lv2-identity">
             <h2 className="lobby-character-name" tabIndex={-1} ref={characterTitleRef}>{playerName}</h2>
@@ -342,7 +350,7 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         </nav>
 
         <nav className="lv2-quick" aria-label="随身玉简">
-          {LOBBY_ENTRIES.filter((e) => !e.primary && !e.comingSoon && unlocked.has(e.id)).map((e) => (
+          {LOBBY_ENTRIES.filter((e) => !e.primary && !e.comingSoon && moduleUnlocked(player,e.id)).map((e) => (
             <GameButton skin="custom" type="button" className="lv2-quick-item" key={e.id} onClick={() => navigate(e.id)}>
               <span className="lv2-slip">
                 <img src={lobbyAsset(e.icon)} alt="" />
@@ -355,11 +363,12 @@ export function Lobby({ characterTitleRef }: { characterTitleRef?: Ref<HTMLHeadi
         <LobbyLog />
       </div>
 
+      {renownOpen&&<Renown onClose={()=>showRenown(false)}/>}
       <ScrollModal open={titlesOpen} title="仙途称号" onClose={() => setTitlesOpen(false)}>
-        <p className="sect-intro">一次可佩戴一个称号。论剑称号仅在佩戴期间增加每轮修为。</p>
+        <p className="sect-intro">一次可佩戴一个称号。声望待遇常驻，论剑加成仅在佩戴时生效。</p>
 
         <ul className="space-y-3">
-          {TITLES.filter((t) => player.unlockedTitleIds.includes(t.id)).map((t) => (
+          {TITLES.filter((t) => hasTitle(player,t.id)).map((t) => (
             <li className="title-option" key={t.id}>
               <div>
                 <strong>{t.name}</strong>

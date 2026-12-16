@@ -188,7 +188,7 @@ describe('T2.1 六派加入与断承', () => {
     q.sect.sectRelations.qingyun = 'hostile';
     expect(joinSect(q, 'qingyun').ok).toBe(false);
     expect(joinSect(q, 'bad' as SectId).ok).toBe(false);
-    const full = add(ready(), 'gift_sword', 500);
+    const full = add(ready(), 'gift_sword', 38);
     expect(joinSect(full, 'qingyun').nextState).toBe(full);
   });
   it('叛门回收锁定秘籍副本与功法进度、贡献/职务清零，原门派仇恨，入门装备保留', () => {
@@ -196,7 +196,8 @@ describe('T2.1 六派加入与断承', () => {
     s.sect.rank = 2;
     s.sect.contribution = 400;
     s.sect.manuals.gf_qingyun_origin_green = { sectId: 'qingyun', level: 7, cultivationMicro: 12345 };
-    s.skills.learned.gf_qingyun_origin_green.level = 7;
+    s.realm.realmId = 'foundation';
+    s.skills.learned.gf_qingyun_origin_green = {manualTier:'green',level:7};
     s = add(s, 'book_gf_qingyun_origin_green');
     s = toggleItemLock(
       s,
@@ -310,29 +311,27 @@ describe('T2.1 每日领取与交易防重复', () => {
     expect(r.nextState.sect.contribution).toBe(200);
     expect(buySectShopItem(ready(), 'qingyun', 'manual_breath').ok).toBe(false);
     expect(buySectShopItem(s, 'qingyun', 'manual_star_chart').ok).toBe(false);
-    let full = add(s, 'gift_sword', 499);
-    expect(full.inventory).toHaveLength(500);
+    let full = add(s, 'gift_sword', 37);
+    expect(full.inventory).toHaveLength(38);
     expect(buySectShopItem(full, 'qingyun', 'commerce_qi_helm').nextState).toBe(full);
   });
   it.each(SECTS.map((s) => [s.id] as const))(
-    '%s 仇恨交易强制1.8倍，核心禁售，赔罪洗白后恢复正常价格',
+    '%s 拜访期间坊市关闭，赔罪后仍需入宗',
     (id) => {
       const hostile = betraySect(member(id)).nextState;
       const offer = getSectShopOffer(hostile, id, 'commerce_qi_helm')!;
       expect(offer.price).toBe(1800);
       expect(offer.currency).toBe('spiritStone');
       const bought = buySectShopItem(hostile, id, 'commerce_qi_helm');
-      expect(bought.ok).toBe(true);
-      expect(bought.nextState.resources.spiritStone).toBe(
-        hostile.resources.spiritStone - unitsToMicros(1800),
-      );
+      expect(bought.ok).toBe(false);
+      expect(bought.nextState).toBe(hostile);
       for (const item of [`book_gf_${id}_origin_blue`])
         expect(buySectShopItem(hostile, id, item).reason).toBe('sect_core_forbidden');
       const washed = appeaseSectHostility(hostile, id, 'compensation');
       expect(washed.ok).toBe(true);
       expect(washed.nextState.sect.sectRelations[id]).toBe('neutral');
       expect(getSectShopOffer(washed.nextState, id, 'commerce_qi_helm')?.price).toBe(1000);
-      expect(buySectShopItem(washed.nextState, id, 'commerce_qi_helm').ok).toBe(true);
+      expect(buySectShopItem(washed.nextState, id, 'commerce_qi_helm').ok).toBe(false);
       expect(appeaseSectHostility(washed.nextState, id, 'compensation').ok).toBe(false);
     },
   );
@@ -400,7 +399,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
   it.each(SECTS.map((s) => [s.id] as const))(
     '%s 首次赠礼失败不会消耗资格，释放空间后原子发礼及标记',
     (id) => {
-      const state = add(ready(), 'gift_sword', 500);
+      const state = add(ready(), 'gift_sword', 38);
       deepFreeze(state);
       const failed = joinSect(state, id);
       expect(failed.ok).toBe(false);
@@ -412,7 +411,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
       expect(joined.ok).toBe(true);
       expect(joined.detail?.giftGranted).toBe(true);
       expect(joined.nextState.sect.welcomeGiftClaimed).toEqual([id]);
-      expect(joined.nextState.inventory).toHaveLength(500);
+      expect(joined.nextState.inventory).toHaveLength(38);
       expect(freed.sect.welcomeGiftClaimed).toEqual([]);
     },
   );
@@ -423,7 +422,7 @@ describe('R1：赠礼资格独立于师承与仇恨，六派不可循环刷取',
     state = batchSellByQuality(state, 'legendary').nextState;
     state = betraySect(state).nextState;
     state = appeaseSectHostility(state, 'qingyun', 'intimidation').nextState;
-    state = add(state, 'gift_sword', 500);
+    state = add(state, 'gift_sword', 38);
     deepFreeze(state);
     const rejoined = joinSect(state, 'qingyun');
     expect(rejoined.ok).toBe(true);

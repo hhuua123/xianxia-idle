@@ -778,43 +778,43 @@
       "itemId": "baiyushan_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 17.214881
+        "attack": 19.765949
       }
     },
     {
       "itemId": "zixiaodi_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 34.646697
+        "attack": 67.91112
       }
     },
     {
       "itemId": "moyingu_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 125.243774
+        "attack": 481.187417
       }
     },
     {
       "itemId": "jieyuan_blade",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 626.218872
+        "attack": 6450.495431
       }
     },
     {
       "itemId": "commerce_qi_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 24.0,
-        "crit": 2.0
+        "attack": 24,
+        "crit": 2
       }
     },
     {
       "itemId": "commerce_qi_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 130.0,
+        "health": 130,
         "physicalResist": 4.44209
       }
     },
@@ -822,8 +822,8 @@
       "itemId": "commerce_qi_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 70.0,
-        "critResist": 1.0
+        "health": 70,
+        "critResist": 1
       }
     },
     {
@@ -831,7 +831,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 24.254815,
-        "accuracy": 2.0
+        "accuracy": 2
       }
     },
     {
@@ -854,15 +854,15 @@
       "itemId": "commerce_foundation_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 72.0,
-        "crit": 2.0
+        "attack": 141.12747,
+        "crit": 2
       }
     },
     {
       "itemId": "commerce_foundation_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 390.0,
+        "health": 764.44046,
         "physicalResist": 5.298254
       }
     },
@@ -870,8 +870,8 @@
       "itemId": "commerce_foundation_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 210.0,
-        "critResist": 1.0
+        "health": 411.621786,
+        "critResist": 1
       }
     },
     {
@@ -879,7 +879,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 31.254815,
-        "accuracy": 2.0
+        "accuracy": 2
       }
     },
     {
@@ -902,15 +902,15 @@
       "itemId": "commerce_jindan_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 139.159749,
-        "crit": 2.0
+        "attack": 534.652686,
+        "crit": 2
       }
     },
     {
       "itemId": "commerce_jindan_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 753.781976,
+        "health": 2896.03539,
         "physicalResist": 5.554901
       }
     },
@@ -918,8 +918,8 @@
       "itemId": "commerce_jindan_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 405.882603,
-        "critResist": 1.0
+        "health": 1559.403673,
+        "critResist": 1
       }
     },
     {
@@ -927,7 +927,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 35.453471,
-        "accuracy": 2.0
+        "accuracy": 2
       }
     },
     {
@@ -950,15 +950,15 @@
       "itemId": "commerce_yuanying_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 695.798747,
-        "crit": 2.0
+        "attack": 6267.996068,
+        "crit": 2
       }
     },
     {
       "itemId": "commerce_yuanying_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 3768.90988,
+        "health": 33951.645373,
         "physicalResist": 5.904177
       }
     },
@@ -966,8 +966,8 @@
       "itemId": "commerce_yuanying_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 2029.413013,
-        "critResist": 1.0
+        "health": 18281.655207,
+        "critResist": 1
       }
     },
     {
@@ -975,7 +975,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 45.708285,
-        "accuracy": 2.0
+        "accuracy": 2
       }
     },
     {
@@ -998,15 +998,15 @@
       "itemId": "starter_1_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 12.0,
-        "crit": 1.0
+        "attack": 12,
+        "crit": 1
       }
     },
     {
       "itemId": "starter_1_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 65.0,
+        "health": 65,
         "physicalResist": 2.221045
       }
     },
@@ -1014,7 +1014,7 @@
       "itemId": "starter_1_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 35.0,
+        "health": 35,
         "critResist": 0.5
       }
     },
@@ -1023,7 +1023,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 12.127408,
-        "accuracy": 1.0
+        "accuracy": 1
       }
     },
     {
@@ -1046,15 +1046,15 @@
       "itemId": "starter_2_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 36.0,
-        "crit": 1.0
+        "attack": 70.563735,
+        "crit": 1
       }
     },
     {
       "itemId": "starter_2_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 195.0,
+        "health": 382.22023,
         "physicalResist": 2.649127
       }
     },
@@ -1062,7 +1062,7 @@
       "itemId": "starter_2_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 105.0,
+        "health": 205.810893,
         "critResist": 0.5
       }
     },
@@ -1071,7 +1071,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 15.627408,
-        "accuracy": 1.0
+        "accuracy": 1
       }
     },
     {
@@ -1094,15 +1094,15 @@
       "itemId": "starter_3_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 69.579875,
-        "crit": 1.0
+        "attack": 267.326345,
+        "crit": 1
       }
     },
     {
       "itemId": "starter_3_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 376.890988,
+        "health": 1448.017695,
         "physicalResist": 2.777451
       }
     },
@@ -1110,7 +1110,7 @@
       "itemId": "starter_3_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 202.941302,
+        "health": 779.701839,
         "critResist": 0.5
       }
     },
@@ -1119,7 +1119,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 17.726736,
-        "accuracy": 1.0
+        "accuracy": 1
       }
     },
     {
@@ -1142,15 +1142,15 @@
       "itemId": "starter_4_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 347.899374,
-        "crit": 1.0
+        "attack": 3133.998039,
+        "crit": 1
       }
     },
     {
       "itemId": "starter_4_armor",
       "slot": "armor",
       "statBonuses": {
-        "health": 1884.45494,
+        "health": 16975.822686,
         "physicalResist": 2.952088
       }
     },
@@ -1158,7 +1158,7 @@
       "itemId": "starter_4_helm",
       "slot": "helm",
       "statBonuses": {
-        "health": 1014.706507,
+        "health": 9140.827608,
         "critResist": 0.5
       }
     },
@@ -1167,7 +1167,7 @@
       "slot": "ring",
       "statBonuses": {
         "spirit": 22.854142,
-        "accuracy": 1.0
+        "accuracy": 1
       }
     },
     {
@@ -1190,7 +1190,7 @@
       "itemId": "qi_stage_2_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 15.0,
+        "attack": 15,
         "crit": 1.25
       }
     },
@@ -1238,7 +1238,7 @@
       "itemId": "qi_stage_3_weapon",
       "slot": "weapon",
       "statBonuses": {
-        "attack": 18.0,
+        "attack": 18,
         "crit": 1.5
       }
     },
@@ -1288,16 +1288,16 @@
       "id": "body",
       "name": "锻体木人",
       "stats": {
-        "health": 236.0,
+        "health": 236,
         "attack": 28.32,
         "spirit": 70.8,
         "qiRecovery": 9.44,
         "physicalResist": 9.44,
         "magicResist": 9.44,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
         "speed": 23.6
       },
       "activeSkillIds": [
@@ -1311,17 +1311,17 @@
       "id": "qi",
       "name": "练气木人",
       "stats": {
-        "health": 400.0,
-        "attack": 48.0,
-        "spirit": 120.0,
-        "qiRecovery": 12.0,
+        "health": 400,
+        "attack": 48,
+        "spirit": 120,
+        "qiRecovery": 12,
         "physicalResist": 17.647059,
         "magicResist": 17.647059,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.0
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40
       },
       "activeSkillIds": [
         "cloud_strike",
@@ -1334,17 +1334,17 @@
       "id": "foundation",
       "name": "筑基木人",
       "stats": {
-        "health": 1200.0,
-        "attack": 144.0,
-        "spirit": 160.0,
-        "qiRecovery": 13.0,
-        "physicalResist": 25.0,
-        "magicResist": 25.0,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.0
+        "health": 2352.124492,
+        "attack": 282.254939,
+        "spirit": 160,
+        "qiRecovery": 13,
+        "physicalResist": 25,
+        "magicResist": 25,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 48
       },
       "activeSkillIds": [
         "cloud_strike",

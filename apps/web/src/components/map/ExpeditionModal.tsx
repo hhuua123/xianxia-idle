@@ -1,7 +1,8 @@
+import { getItemConfig } from '@xianxia/shared';
 import { GameButton } from '../game/GameButton';
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
-  MAP_CONFIG, countUnlockedItem, getExpeditionCondition, getExpeditionGuardian,
+  MAP_CONFIG, RENOWN, countUnlockedItem, getExpeditionCondition, getExpeditionGuardian,
   getExpeditionPaths, getExpeditionStep, getRemainingRealmRuns, isExpeditionChainDue,
   type MapReward, type ExpeditionPath, type PlayerState, type SecretRealmConfig,
 } from '@xianxia/shared';
@@ -50,7 +51,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
   const stageIndex = step ? MAP_CONFIG.milestones.findIndex(end => step.step <= end) : 2;
   const remaining = getRemainingRealmRuns(player, id);
   const pending = !!player.mapProgress.pendingSecretEncounter;
-  const busy = working || sync.busy;
+  const busy = working || (sync.busy && syncClient.hasBlockingWrite());
   const insufficient = player.stamina.current + player.stamina.reserve < MAP_CONFIG.exploreCost;
   const canAct = !busy && !pending && remaining > 0 && !insufficient;
   const chainDue = !!step && isExpeditionChainDue(player, id, step.step);
@@ -107,7 +108,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
         </div> : <div className="journey-gate">
           <span className="journey-gate-seal">{progress.bossDefeated ? '通' : guardian?.kind === 'boss' ? '首' : '精'}</span>
           <h3>{progress.bossDefeated ? '此间山路，已尽入眼底' : `${guardian?.kind === 'boss' ? '守关' : '段末精英'} · ${guardian?.leader.name}`}</h3>
-          <p>{progress.bossDefeated ? '三段已破，可返回舆图继续前行，或一键历练。' : '胜则开路，气血与灵力回满；败则退回本段起点。'}</p>
+          <p>{progress.bossDefeated ? '三段已破，可返回舆图继续前行，或一键历练。' : guardian?.kind === 'boss' ? `首胜声望 +${RENOWN.bosses[cfg.order-1]}，气血与灵力回满。战败退回本段起点。` : '胜则开路，气血与灵力回满。战败退回本段起点。'}</p>
           {!progress.bossDefeated && condition.healthBp < MAP_CONFIG.expedition.healthWarningBp && <p className="journey-warning">气血未复；可重新开始本段恢复状态，但本段进度需重打。</p>}
           {guardian ? <SealButton variant="jade" disabled={!canAct} onClick={() => act({ type: 'explore', realmId: id })}>
             {guardian.kind === 'boss' ? '挑战守关 Boss' : '迎战段末精英'} · {MAP_CONFIG.exploreCost} 精力
@@ -123,7 +124,7 @@ export function ExpeditionModal({ cfg, player, onClose, onAction, notice, onEnco
         <GameButton skin="custom" className="journey-loot-button" onClick={() => setLootOpen(true)}>本次收获 <span>灵石 +{formatGameNumber(loot.spiritStones)} · 藏物 {formatGameNumber(loot.items.reduce((n, i) => n + i.quantity, 0))} 件</span><b>查看 ›</b></GameButton>
         <div className="journey-resources">
           <span><i className="journey-resource-icon is-stamina" aria-hidden="true" />精力 <b>{player.stamina.current}/{player.stamina.dailyMax}</b></span>
-          <span><i className="journey-resource-icon is-map-token" aria-hidden="true" />扫荡令 <b>{countUnlockedItem(player, 'map_token')} 枚</b></span>
+          <span><img className="journey-resource-icon is-map-token" src={getItemConfig('map_token')!.icon} alt="" />扫荡令 <b>{countUnlockedItem(player, 'map_token')} 枚</b></span>
           <span><i className="journey-resource-icon is-daily" aria-hidden="true" />今日 <b>{MAP_CONFIG.dailyRunLimit - remaining}/{MAP_CONFIG.dailyRunLimit}</b></span>
         </div>
         {step && <div className="journey-return">

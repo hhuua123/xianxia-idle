@@ -6,7 +6,7 @@ describe('境界商品可见性与权威门禁',()=>{
  it('典籍按真实参悟门槛而非封面品色，未来典籍不入目录',()=>{
   const p=player(),sect=g.SECTS.find(x=>x.id==='qingyun')!;
   const rows=g.getSectLibraryCatalogue(p,sect);
-  expect(rows.some(x=>x.skill?.id==='gf_qingyun_origin_green')).toBe(true);
+  expect(rows.some(x=>x.skill?.id==='gf_qingyun_origin_green')).toBe(false);
   expect(rows.every(x=>x.realmId===null||g.canViewRealmGoods(p,x.realmId))).toBe(true);
   expect(rows.some(x=>x.skill?.id==='gf_qingyun_origin_purple')).toBe(false);
   const high=sect.library.find(x=>!g.canViewItemGoods(p,x.itemId))!;

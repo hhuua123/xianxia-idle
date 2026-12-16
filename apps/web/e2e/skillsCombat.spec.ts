@@ -32,10 +32,21 @@ async function seed(page: Page) {
     p = addItem(p, getGongfa(id)!.manualItemId).nextState;
   for (const gear of SKILL_CONFIG.gear.filter((g) => g.itemId.startsWith('plain_')))
     p = addItem(p, gear.itemId).nextState;
+  if (p.qiV2) p.qiV2.rootTested = true;
+  p.mapProgress.lessons = [...shared.GUIDE_MODULES];
   await enterWithPlayer(page, p);
 }
+async function readBattleLines(page:Page) {
+  const trigger=page.getByRole('dialog',{name:'演武战报'}).getByRole('button',{name:/^战报全文/});
+  if(!await trigger.isVisible()) return page.locator('.battle-log').count();
+  await trigger.click();
+  const panel=page.getByRole('dialog',{name:'逐回合战报'});
+  const count=await panel.locator('.battle-log').count();
+  await panel.getByRole('button',{name:'关闭',exact:true}).click();
+  return count;
+}
 async function replayDummy(page: Page, name: string) {
-  await page.getByRole('radio', { name: new RegExp(name + '木人') }).check();
+  await selectDummy(page, new RegExp(name + '木人'));
   await page.locator('.arena-buttons').getByRole('button', { name: /开始演武|再演一次/ }).click();
   await button(page, '演武战报回放').click();
 }
@@ -52,7 +63,7 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).equipmentSlots.weapon?.itemId).toBe('gift_sword');
     await navigateTo(page, '纳戒');
     await page
-      .getByRole('button', { name: /^功法图纸/ })
+      .getByRole('button', { name: /^功法/ })
       .filter({ visible: true })
       .click();
     for (const id of ['gf_qingyun_attack_green', 'gf_qingyun_defense_green']) {
@@ -61,8 +72,20 @@ for (const width of [375, 1280]) {
     }
     await button(page, '前往功法查看所学').click();
     await expect(page.getByRole('dialog',{name:'云篆定神障'})).toBeVisible();
-    await button(page, '装配').click();
+    const clickBookAction = async (name: string) => {
+      const dialog = page.getByRole('dialog').last();
+      const action = dialog.getByRole('button', { name, exact: true });
+      const next = dialog.getByRole('button', { name: /下一页/ });
+      if (width === 375) {
+        await expect(action.or(next).first()).toBeVisible();
+        while (!(await action.isVisible()) && await next.isEnabled()) await next.click();
+      }
+      await action.click();
+    };
+    await expect(button(page, '装配')).toHaveCount(0);
     await page.keyboard.press('Escape');
+    await button(page, '第 2 槽 · 配置功法').click();
+    await page.locator('.gongfa-choice').filter({hasText:'云篆定神障'}).getByRole('button').click();
     expect((await saved(page)).skills.passiveSkillIds).toHaveLength(2);
     await button(page, '攻击功法').click();
     await button(page, '第 2 槽 · 配置功法').click();
@@ -72,7 +95,7 @@ for (const width of [375, 1280]) {
     await button(page, '本源心法').click();
     await page.locator('.gongfa-book-select').filter({hasText:'引元养真经'}).click();
     // 升层改为详情弹窗里直接「升级」，不再二次确认（进阶紫阶才确认）。
-    await button(page, '升级').click();
+    await clickBookAction('升级');
     await expect.poll(async () => (await saved(page)).skills.learned.gf_common_origin.level).toBe(2);
     await page.keyboard.press('Escape');
     expect((await saved(page)).skills.learned.gf_common_origin.level).toBe(2);
@@ -100,7 +123,7 @@ for (const width of [375, 1280]) {
       });
       const weaponIcon = button(page, '管理武器').locator('img');
       const emptyArmorIcon = page.locator('.ns-slot img[src$="/slot_armor.png"]');
-      await expect(weaponIcon).toHaveAttribute('src', '/assets/inventory/qinglan_sword.webp');
+      await expect(weaponIcon).toHaveAttribute('src', shared.getItemConfig('gift_sword')!.icon);
       await expect(weaponIcon).toHaveCSS('opacity', '1');
       await expect(weaponIcon).toHaveCSS('filter', 'none');
       await expect(emptyArmorIcon).toHaveCSS('filter', dark ? 'invert(1) opacity(0.7)' : 'none');
@@ -118,16 +141,16 @@ for (const width of [375, 1280]) {
     await expect(modal).toBeVisible();
     await expect(modal.locator('.xl-seal')).toHaveCount(2);
     await modal.getByRole('button', { name: '暂停回放', exact: true }).click();
-    const count = await page.locator('.battle-log').count();
+    const count = await readBattleLines(page);
     await page.waitForTimeout(800);
-    expect(await page.locator('.battle-log').count()).toBe(count);
+    expect(await readBattleLines(page)).toBe(count);
     await modal.getByRole('button', { name: '2 倍速', exact: true }).click();
     await expect(modal.getByRole('button', { name: '2 倍速', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await modal.getByRole('button', { name: '继续回放', exact: true }).click();
-    await expect.poll(() => page.locator('.battle-log').count()).toBeGreaterThan(count);
+    await expect.poll(() => readBattleLines(page)).toBeGreaterThan(count);
     await modal.getByRole('button', { name: '跳过直达结算', exact: true }).click();
     await expect(page.locator('.battle-settlement')).toBeVisible();
-    await expect(modal.getByRole('button', { name: '跳过直达结算', exact: true })).toBeDisabled();
+    await expect(modal.locator('button[aria-label="跳过直达结算"]')).toBeDisabled();
     await expect(modal.locator('.xl-win')).toBeVisible();
     await page.screenshot({
       path: `/private/tmp/xianxia-t22-report-${width}.png`,
@@ -157,12 +180,12 @@ test('减少动态效果模式照常逐招回放，但不做突进飞行', async
   const modal = page.getByRole('dialog', { name: '演武战报' });
   await expect(modal.locator('.xl-stage')).toHaveAttribute('data-reduced', 'true');
   await expect(modal.getByRole('button', { name: '暂停回放', exact: true })).toBeEnabled();
-  const start = await modal.locator('.battle-log').count();
+  const start = await readBattleLines(page);
   for (let i = 0; i < 8; i++) {
     await expect(modal.locator('.xl-fx-on')).toHaveCount(0);
     await page.waitForTimeout(150);
   }
-  await expect.poll(() => modal.locator('.battle-log').count()).toBeGreaterThan(start);
+  await expect.poll(() => readBattleLines(page)).toBeGreaterThan(start);
   await modal.getByRole('button', { name: '跳过直达结算', exact: true }).click();
   await expect(page.locator('.battle-settlement')).toBeVisible();
 });
@@ -185,3 +208,11 @@ test('关闭战报卸载回放时钟，重新打开从头播放且不残留结�
   await page.keyboard.press('Escape');
   await expect(page.locator('.battle-report .xl-stage')).toHaveCount(0);
 });
+
+async function selectDummy(page: import('@playwright/test').Page, name: RegExp) {
+  const options=page.getByRole('button',{name:/^选择木人 ·/});
+  if(await options.isVisible()) await options.click();
+  await page.getByRole('radio',{name}).check();
+  const targets=page.getByRole('dialog',{name:'演武目标'});
+  if(await targets.isVisible())await targets.getByRole('button',{name:'关闭',exact:true}).click();
+}

@@ -51,7 +51,7 @@ describe('妖兽掉落表（D2）', () => {
     for (const realm of Object.keys(GRADE)) {
       const rs = SECRET_REALMS.filter((r) => r.requiredRealm === realm);
       const top = rs[rs.length - 1].drops.items.map((i) => i.chanceBp);
-      expect(top).toEqual([5000, 1500, 3000, 900, 6000]);
+      expect(top).toEqual([5500, 2500, 3200, 1100, 6200]);
       for (let i = 1; i < rs.length; i++)
         expect(rs[i].drops.items[0].chanceBp).toBeGreaterThan(rs[i - 1].drops.items[0].chanceBp);
     }
@@ -71,7 +71,7 @@ describe('妖兽掉落表（D2）', () => {
     expect(a.detail!.reward.spiritStones).toBeLessThanOrEqual(30 * d.spiritStoneMax);
   });
 
-  it('大样本下每次期望接近设计值：灵草 0.75、精魄 0.15、妖骨 0.45、妖丹 0.09、妖兽肉 1.2、装备 5%', () => {
+  it('大样本下每次期望接近设计值：灵草 1.375、精魄 0.25、妖骨 0.48、妖丹 0.11、妖兽肉 1.24、装备 5%', () => {
     const total: Record<string, number> = {};
     let runs = 0;
     for (let k = 0; k < 60; k++) {
@@ -84,16 +84,16 @@ describe('妖兽掉落表（D2）', () => {
       }
     }
     const per = (id: string) => (total[id] ?? 0) / runs;
-    expect(per('lingcao_1')).toBeGreaterThan(0.68);
-    expect(per('lingcao_1')).toBeLessThan(0.82);
-    expect(per('jingpo_1')).toBeGreaterThan(0.12);
-    expect(per('jingpo_1')).toBeLessThan(0.18);
+    expect(per('lingcao_1')).toBeGreaterThan(1.29);
+    expect(per('lingcao_1')).toBeLessThan(1.46);
+    expect(per('jingpo_1')).toBeGreaterThan(0.21);
+    expect(per('jingpo_1')).toBeLessThan(0.29);
     expect(per('yaogu_1')).toBeGreaterThan(0.39);
-    expect(per('yaogu_1')).toBeLessThan(0.51);
+    expect(per('yaogu_1')).toBeLessThan(0.56);
     expect(per('yaodan_1')).toBeGreaterThan(0.065);
-    expect(per('yaodan_1')).toBeLessThan(0.115);
+    expect(per('yaodan_1')).toBeLessThan(0.145);
     expect(per('yaorou_1')).toBeGreaterThan(1.1);
-    expect(per('yaorou_1')).toBeLessThan(1.3);
+    expect(per('yaorou_1')).toBeLessThan(1.35);
     expect(per('gear')).toBeGreaterThan(0.035);
     expect(per('gear')).toBeLessThan(0.065);
   });

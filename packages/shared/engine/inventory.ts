@@ -1,3 +1,5 @@
+import {vesselKind} from '../config/foundry';
+import { ringSlots, RING_BAGS } from './qixianConfig';
 import progression from '../config/progression.json';
 import { CRAFTING_CONFIG } from './craftingConfig';
 /** 纳戒纯函数：实例号单调递增，交易失败保持原引用，锁定物品不参与出售/消耗。 */
@@ -26,20 +28,29 @@ export function pruneLegacyBookAllowance(next: PlayerState) {
     else allowed.quantity = Math.min(allowed.quantity, entry.quantity);
   }
 }
+export const occupiedSlots=(p:Pick<PlayerState,'inventory'>)=>p.inventory.filter(i=>!vesselKind(i.itemId)).length;
+export const inventoryCapacity = (state:Partial<Pick<PlayerState,'commerce'|'forging'>>) => ITEM_CONFIG.limits.maxEntries + ringSlots(state);
+
 export function validInventoryState(
-  state: Pick<PlayerState, 'inventory' | 'inventoryNextId'>,
+  state: Pick<PlayerState, 'inventory' | 'inventoryNextId'> & Partial<Pick<PlayerState,'commerce'|'forging'>>,
 ): boolean {
   if (
     !Array.isArray(state.inventory) ||
-    state.inventory.length > ITEM_CONFIG.limits.maxEntries ||
+    state.inventory.length > RING_BAGS.legacyCapacity + 2 ||
     !Number.isSafeInteger(state.inventoryNextId) ||
     state.inventoryNextId < 1
   )
     return false;
+  const owned=new Set<string>();
   const ids = new Set<number>();
   for (const entry of state.inventory) {
     if (!entry || typeof entry !== 'object') return false;
     const cfg = getItemConfig(entry.itemId);
+    const tool=vesselKind(entry.itemId);
+    if(tool){
+      if(owned.has(tool)||cfg?.realmGrade===1)return false;
+      owned.add(tool);
+    }
     if (
       !cfg ||
       !Number.isSafeInteger(entry.instanceId) ||
@@ -63,7 +74,7 @@ export function validInventoryState(
     }
     ids.add(entry.instanceId);
   }
-  return true;
+  return state.inventory.length - owned.size <= RING_BAGS.legacyCapacity;
 }
 
 export function validEquipmentSlots(
@@ -99,8 +110,11 @@ export function validEquipmentSlots(
 export function inventoryRoom(state: PlayerState, itemId: string): number {
   const cfg = getItemConfig(itemId);
   if (!cfg) return 0;
-  const { maxEntries, maxStack } = ITEM_CONFIG.limits;
-  const slots = maxEntries - state.inventory.length;
+  const { maxStack } = ITEM_CONFIG.limits;
+  // Over-capacity legacy inventories may top up existing stacks but never add slots.
+  const slots = Math.max(0,inventoryCapacity(state) - occupiedSlots(state));
+  const kind=vesselKind(itemId);
+  if(kind)return cfg.realmGrade===2&&!state.inventory.some(i=>vesselKind(i.itemId)===kind)?1:0;
   if (!cfg.stackable) return slots;
   return state.inventory.reduce((room, entry) =>
     entry.itemId === itemId && !entry.locked ? room + maxStack - entry.quantity : room,
@@ -117,6 +131,7 @@ export function addItem(
   if (state.skillSystemVersion && legacyBooks.has(itemId)) return rejectAction(state, 'legacy_book_retired');
   if (!validInventoryState(state) || !Number.isSafeInteger(quantity) || quantity < 1)
     return rejectAction(state, 'invalid_quantity');
+  if(vesselKind(itemId)&&quantity>inventoryRoom(state,itemId))return rejectAction(state,'workshop_tool_owned');
   const next = clonePlayerState(state),
     ids: number[] = [];
   let remaining = quantity;
@@ -137,7 +152,7 @@ export function addItem(
   }
   const perStack = cfg.stackable ? ITEM_CONFIG.limits.maxStack : 1;
   const entriesNeeded = Math.ceil(remaining / perStack);
-  if (entriesNeeded > ITEM_CONFIG.limits.maxEntries - next.inventory.length)
+  if (!vesselKind(itemId) && entriesNeeded > Math.max(0, inventoryCapacity(next) - occupiedSlots(next)))
     return rejectAction(state, 'inventory_full');
   if (!Number.isSafeInteger(next.inventoryNextId + entriesNeeded))
     return rejectAction(state, 'instance_overflow');
@@ -171,6 +186,7 @@ export function removeItem(
   const entry = state.inventory.find((i) => i.instanceId === instanceId);
   if (!entry) return rejectAction(state, 'item_missing');
   if (entry.locked) return rejectAction(state, 'item_locked');
+  if (vesselKind(entry.itemId)) return rejectAction(state,'绑定炉鼎不可移除');
   if (entry.quantity < quantity) return rejectAction(state, 'insufficient_items');
   const next = clonePlayerState(state),
     target = next.inventory.find((i) => i.instanceId === instanceId)!;
@@ -178,6 +194,14 @@ export function removeItem(
   next.inventory = next.inventory.filter((i) => i.quantity > 0);
   pruneLegacyBookAllowance(next);
   return succeedAction(next, { quantity });
+}
+export function canDiscard(itemId:string) {
+  const cfg=getItemConfig(itemId);
+  return cfg?.category==='pill' || (cfg?.category==='misc' && ['map_token','tower_token'].includes(itemId));
+}
+export function discardConsumable(p:PlayerState,instanceId:number,itemId:string,quantity:number) {
+  if(!canDiscard(itemId)||!p.inventory.some(i=>i.instanceId===instanceId&&i.itemId===itemId))return rejectAction(p,'item_missing');
+  return removeItem(p,instanceId,quantity);
 }
 export function toggleItemLock(
   state: PlayerState,
@@ -257,7 +281,7 @@ export function validEquipmentSaleIds(ids: unknown): ids is number[] {
   return (
     Array.isArray(ids) &&
     ids.length > 0 &&
-    ids.length <= ITEM_CONFIG.limits.maxEntries &&
+    ids.length <= RING_BAGS.legacyCapacity &&
     Array.from(ids).every((id) => Number.isSafeInteger(id) && id > 0) &&
     new Set(ids).size === ids.length
   );

@@ -30,9 +30,10 @@ for (const width of [375, 1280]) {
     const modes = page.getByRole('navigation', { name: '商盟区域' });
     const destinations = page.getByRole('navigation', { name: '外苑地点' });
     await expect(modes.getByRole('button')).toHaveCount(2);
-    // 外苑新增「奇物灵兽坊」（易宝会所在），共 3 处。
-    await expect(destinations.getByRole('button')).toHaveCount(3);
-    await expect(destinations.getByRole('button', { name: /奇物灵兽坊/ })).toBeVisible();
+    await expect(destinations.getByRole('button')).toHaveCount(5);
+    expect(await destinations.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({path:test.info().outputPath('destinations.png')});
+    await expect(destinations.getByRole('button', { name: /奇物灵兽坊|百宝商盟/ })).toHaveCount(0);
     const shelf = page.getByRole('region', { name: '炼气器铺' });
     const shop = page.getByRole('dialog', { name: '炼气器铺' });
     if (width === 375) await button(page, '炼气器铺 · 6 件').click();
@@ -43,7 +44,9 @@ for (const width of [375, 1280]) {
       await expect(shelf.getByRole('listitem')).toHaveCount(6 - first);
       await shop.getByRole('button',{name:/上一页/}).click();
     }
-    await expect(shelf.locator('img[src^="/assets/icons/items/commerce_qi_"]')).toHaveCount(6);
+    const registered = g.ITEMS.filter(i=>i.id.startsWith('commerce_qi_')&&i.group==='equipment');
+    expect(registered).toHaveLength(6);
+    for (const item of registered) await expect(shelf.locator('img[src="'+item.icon+'"]')).toHaveCount(1);
     const ratio = await page
       .locator('.commerce-core')
       .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
@@ -64,7 +67,7 @@ for (const width of [375, 1280]) {
     await expect(
       page.getByRole('status').filter({ hasText: '需击败木甲人' }),
     ).toBeVisible();
-    await button(page, '奇物灵兽坊').click();
+
     await expect(
       page.getByRole('heading', { name: '天川易宝会', exact: true }),
     ).toBeVisible();
@@ -72,10 +75,12 @@ for (const width of [375, 1280]) {
     await expect(button(page, '购入秘境残图')).toHaveCount(0);
     await expect(button(page, '购入须弥渡引')).toHaveCount(0);
     await expect(button(page, '购入元婴阶延寿丹')).toHaveCount(0);
-    // 须弥渡金丹开放，未开放地点隐藏。
+
     await expect(destinations.getByRole('button', { name: '须弥渡 金丹开放' })).toBeDisabled();
-    await expect(destinations.getByRole('button', { name: '天地灵池 金丹开放' })).toHaveCount(0);
-    await expect(destinations.getByRole('button', { name: '姻缘台 元婴开放' })).toHaveCount(0);
+    await button(page, '天地灵池 金丹开放').click();
+    await expect(page.getByText(/天地灵池需达到/).first()).toBeVisible();
+    await button(page, '姻缘台 元婴开放').click();
+    await expect(page.getByText(/姻缘台需达到/).first()).toBeVisible();
     await button(page, '商盟大门').click();
     if (width === 375) await button(page, '炼气器铺 · 6 件').click();
     await button(page, '购入流泉剑').click();
@@ -92,7 +97,7 @@ for (const width of [375, 1280]) {
     await button(page, '私下打点 · 贿赂入阁').click();
     await button(page, '确认交付门仪').click();
     const admitted = await saved(page);
-    expect(admitted.commerce).toEqual({
+    expect(admitted.commerce).toMatchObject({
       unlockedFloor: 1,
       bribedGate: true,
       defeatedGolems: [],
@@ -102,9 +107,9 @@ for (const width of [375, 1280]) {
     );
     await button(page, '前往万宝主阁').click();
     await expect(destinations).toHaveCount(0);
-    await expect(
-      page.getByRole('region', { name: '筑基毕业器物' }),
-    ).toHaveCount(0);
+    if (width === 375) await button(page, '筑基毕业器物 · 6 件').click();
+    await expect(page.getByRole('region', { name: '筑基毕业器物' }).getByRole('listitem',{includeHidden:true})).toHaveCount(6);
+    if (width === 375) await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /二层 · 金丹阁/ })).toBeEnabled();
     const floors = page.getByRole('navigation',{name:'主阁楼层翻页'});
     if (width === 375) await floors.getByRole('button',{name:/下一页/}).click();
@@ -140,14 +145,14 @@ for (const width of [375, 1280]) {
     const owned = button(page, '查看流泉剑');
     await expect(owned.locator('img')).toHaveAttribute(
       'src',
-      '/assets/icons/items/commerce_qi_weapon.png',
+      g.getItemConfig('commerce_qi_weapon')!.icon,
     );
     await owned.click();
     await button(page, '穿戴装备').click();
     await navigateTo(page, '内视');
     await expect(button(page, '管理武器').locator('img')).toHaveAttribute(
       'src',
-      '/assets/icons/items/commerce_qi_weapon.png',
+      g.getItemConfig('commerce_qi_weapon')!.icon,
     );
     await expect(button(page, '管理护甲').locator('img')).toHaveAttribute(
       'src',
@@ -195,6 +200,9 @@ test('真实战报依次击败四甲，第四层保留守卫但隐藏预告', as
     await battle.getByRole('button', { name: '跳过直达结算' }).click();
     await expect(battle.locator('.battle-settlement')).toContainText('胜');
     await battle.getByRole('button', { name: '关闭' }).click();
+    const outcome=page.getByRole('dialog',{name:'挑战胜利'});
+    await expect(outcome).toContainText(floor.guard.name);
+    await outcome.getByRole('button',{name:'关闭',exact:true}).click();
     expect((await saved(page)).commerce.unlockedFloor).toBe(floor.level);
     if (floor.level === 1) await button(page, '前往万宝主阁').click();
     if (floor.level === 2) await expect(page.getByText(/金丹起，若求更高/)).toBeVisible();
@@ -252,6 +260,8 @@ for (const width of [375,1280]) test(`初入坊市战败给出当前可用的提
   await expect(advice).toContainText(/别气馁.*灵根.*功法.*境界/);
   await expect(advice).not.toContainText(/强化|灵兽/);
   await expect(advice).toBeInViewport();
+  await button(page,'关闭').click();
+  await expect(page.getByRole('dialog',{name:'挑战失利'})).toContainText('主阁进度不变');
 });
 
 for (const width of [375, 1280]) test('慢网多件购入，其他商品可继续选购 ' + width, async ({ page }) => {
@@ -297,29 +307,15 @@ for (const width of [375, 1280]) test('慢网多件购入，其他商品可继�
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
 
-for (const width of [375,1280]) test('百宝商盟与天川易宝会按件和份分别结算 ' + width, async ({page})=>{
+for (const width of [375,1280]) test('天川易宝会按份结算 ' + width, async ({page})=>{
   await page.setViewportSize({width,height:width===375?667:800});
   const p=g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
   p.age=33;
   p.resources.spiritStone=unitsToMicros(100000);
   await seed(page,p);
   await navigateTo(page,'坊市');
-  await button(page,'百宝商盟 · 游商').click();
-  const helm=g.MAP_CONFIG.cityShop.find(x=>x.itemId==='plain_helm')!;
-  const row=page.locator('.map-city-goods li').filter({hasText:g.getItemConfig(helm.itemId)!.name});
-  if (width===375) {
-    const next=page.getByRole('navigation',{name:'百宝商盟翻页'}).getByRole('button',{name:/下一页/});
-    for (let n=0; n<g.MAP_CONFIG.cityShop.length && !await row.isVisible() && await next.isEnabled(); n++)
-      await next.click();
-  }
-  await row.getByRole('spinbutton').fill('2');
-  await page.screenshot({path:test.info().outputPath('city.png')});
-  await row.locator('.seal-button').click();
+  await expect(button(page,'百宝商盟')).toHaveCount(0);
   const after=await saved(page);
-  expect(g.countUnlockedItem(after,helm.itemId)).toBe(2);
-  expect(after.resources.spiritStone).toBe(p.resources.spiritStone-unitsToMicros(2*helm.price));
-  await page.keyboard.press('Escape');
-  await button(page,'奇物灵兽坊').click();
   const bundle=page.locator('.event-goods li').filter({hasText:g.getItemConfig('refined_herb')!.name});
   if (width===375) {
     const next=page.getByRole('navigation',{name:'商盟事务翻页'}).getByRole('button',{name:/下一页/});
@@ -336,4 +332,69 @@ for (const width of [375,1280]) test('百宝商盟与天川易宝会按件和份
   const last=await saved(page);
   expect(g.countUnlockedItem(last,'refined_herb')).toBe(g.countUnlockedItem(after,'refined_herb')+9);
   expect(after.resources.spiritStone-last.resources.spiritStone).toBe(unitsToMicros(300));
+});
+
+for(const width of [375,1280])test('祈仙阶全境界选购和落档 '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:800});
+  const p=g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
+  p.immortalFate=1500;
+  await seed(page,p);
+  await navigateTo(page,'坊市');
+  await page.getByRole('navigation',{name:'外苑地点'}).getByRole('button',{name:/祈仙阶/}).click();
+  if(width===375)await button(page,'仙缘货架').click();
+  const shop=page.getByRole('region',{name:'仙缘货架'});
+  await expect(shop).toContainText('大袋灵谷');
+  await page.screenshot({path:info.outputPath('resources.png')});
+  await shop.getByRole('button',{name:'购买大袋灵谷'}).click();
+  await expect(shop).toContainText('今日剩余 98 / 99');
+  await shop.getByRole('button',{name:'道具',exact:true}).click();
+  if(width===375)await page.getByRole('navigation',{name:'货架翻页'}).getByRole('button',{name:/下一页/}).click();
+  await shop.getByRole('button',{name:'购买次元芥子袋'}).click();
+  await expect(shop).toContainText('永久剩余 3 / 4');
+  await shop.getByRole('button',{name:'强化',exact:true}).click();
+  await page.screenshot({path:info.outputPath('enhance.png')});
+  if(width===375)await page.getByRole('navigation',{name:'货架翻页'}).getByRole('button',{name:/下一页/}).click();
+  await shop.getByRole('button',{name:'购买五彩石'}).click();
+  await expect(shop).toContainText('今日剩余 199 / 200');
+  await shop.getByRole('button',{name:'系统',exact:true}).click();
+  await shop.getByRole('button',{name:'购买赤铁系统碎片'}).click();
+  await expect(shop).toContainText('白银系统碎片');
+  await expect(shop).not.toContainText('赤铁系统碎片');
+  await page.screenshot({path:info.outputPath('systems.png')});
+  const s=await saved(page);
+  expect(s.immortalFate).toBe(999);
+  expect(g.inventoryCapacity(s)).toBe(43);
+  expect(g.countUnlockedItem(s,'secret_rainbow_stone')).toBe(1);
+  expect(s.commerce.qixian!.lifetime.fragment_iron).toBe(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+});
+
+for(const width of [375,1280])test('祈仙阶商品配图 '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:800});
+  const p=g.testSpiritRoots(g.createInitialPlayerState(),7,19).nextState;
+  p.immortalFate=1500;
+  await seed(page,p);
+  await navigateTo(page,'坊市');
+  await page.getByRole('navigation',{name:'外苑地点'}).getByRole('button',{name:/祈仙阶/}).click();
+  if(width===375)await button(page,'仙缘货架').click();
+  const shop=page.getByRole('region',{name:'仙缘货架'});
+  const sources = new Set<string>();
+  for (const [tab, count] of Object.entries({物资: 5, 道具: 4, 强化: 4, 系统: 1})) {
+    await shop.getByRole('button',{name:tab,exact:true}).click();
+    const size = width === 375 ? 2 : count;
+    for (let offset = 0; offset < count; offset += size) {
+      if (offset) await shop.getByRole('button',{name:/下一页/}).click();
+      const icons = shop.locator('.commerce-product img');
+      await expect(icons).toHaveCount(Math.min(size, count - offset));
+      const urls = await icons.evaluateAll(async images => Promise.all(images.map(async image => {
+        const icon = image as HTMLImageElement;
+        await icon.decode();
+        return icon.currentSrc;
+      })));
+      urls.forEach(url => sources.add(url));
+      await page.screenshot({path:info.outputPath(tab + offset + '.png')});
+    }
+  }
+  expect(sources.size).toBe(14);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });

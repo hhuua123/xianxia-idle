@@ -183,7 +183,7 @@ test('新版联机培养 503→核对原请求，显示真实扣费与回执',as
   await expect(page.getByRole('button',{name:/废品第 2 阶/})).toHaveCount(0);
   unavailable=false;
   const response=page.waitForResponse(reply=>reply.request().postDataJSON()?.actions?.some((action:{kind:string})=>action.kind==='upgradeRoot') && reply.status()===200);
-  await button(page,'核对同步').click();
+  await expect(button(page,'核对同步')).toHaveCount(0);
   const payload=(await response).json();
   await expect(page.getByRole('status').filter({hasText:`消耗 ${price} 灵气`})).toBeVisible();
   expect(await payload).toMatchObject({actionResults:[{stageBefore:1,stageAfter:2,qiCost:price}]});
@@ -199,3 +199,35 @@ test('新版联机培养 503→核对原请求，显示真实扣费与回执',as
   await expect(page.locator('.is-action-notice').filter({hasText:'招募已确认'})).toHaveCount(0);
   await screenshot(page,'cloud-cave-recruited');
 });
+
+for (const width of [375, 1280]) {
+  test(`灵根分系报价，升土后水价不变且重载保留 ${width}px`, async ({page}, info) => {
+    await page.setViewportSize({width, height: width === 375 ? 667 : 800});
+    const p = fixture();
+    p.spiritArrayLevel = 15;
+    p.spiritQi = g.qiV2Array(15).capacity;
+    p.spiritRoots.stages = {metal: 3, wood: 3, water: 7, fire: 3, earth: 6};
+    p.spiritRoots.affinity = ['fire'];
+    await enterWithPlayer(page, p);
+    await navigateTo(page, '灵根');
+    const water = page.locator('.re-node[data-element="water"]');
+    const earth = page.locator('.re-node[data-element="earth"]');
+    await water.click();
+    await expect(button(page, '培养 · 213 灵气')).toBeVisible();
+    await earth.click();
+    const train = button(page, '培养 · 201 灵气');
+    await expect(train).toBeInViewport({ratio: 1});
+    await expect(page.locator('.re-growth .re-hint')).toContainText('独立计价');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.screenshot({path: info.outputPath('root-cost.png')});
+    await train.click();
+    await expect.poll(async () => (await settledPlayer(page)).spiritRoots.stages.earth).toBe(7);
+    await water.click();
+    await expect(button(page, '培养 · 213 灵气')).toBeVisible();
+    await page.reload();
+    await navigateTo(page, '灵根');
+    await expect(earth).toContainText('第 7 阶');
+    await water.click();
+    await expect(button(page, '培养 · 213 灵气')).toBeVisible();
+  });
+}

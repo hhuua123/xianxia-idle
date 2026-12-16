@@ -5,7 +5,6 @@ import { useGameStore } from '../../stores/gameStore';
 import { gongfaNumber } from './GongfaRequirements';
 
 const sourceNames: Record<string, string> = {
-  city_focus_inheritance: '坊市 · 百宝商盟',
   fair_star_chart_inheritance: '天川集市',
   wanderer_clear_mind_inheritance: '散修游商',
   wanderer_armor_break_inheritance: '散修游商',
@@ -19,7 +18,7 @@ export function GongfaSource({ skill, player }: { skill: GongfaDefinition; playe
   const own = player.sect.currentSectId === sectId;
   const unlearned = !player.skills.learned[skill.id];
   const alternates = [...new Set(GONGFA_ALTERNATE_SOURCES.filter((entry) =>
-    sectId !== 'common' && entry.skillBySect[sectId] === skill.id,
+    entry.offerId !== 'city_focus_inheritance' && sectId !== 'common' && entry.skillBySect[sectId] === skill.id,
   ).map((entry) => sourceNames[entry.offerId]))];
   const offer = unlearned && own && route === 'own_sect_library'
     ? getSectShopOffer(player, sectId, skill.manualItemId) : undefined;

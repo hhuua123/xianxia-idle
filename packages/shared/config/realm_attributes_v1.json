@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "balanceVersion": "realm-attributes-v1",
+  "balanceVersion": "realm-attributes-v2",
   "precisionDecimals": 6,
   "statIds": [
     "health",
@@ -21,16 +21,16 @@
       "periodIndex": 0,
       "layer": 1,
       "stats": {
-        "health": 118.0,
+        "health": 118,
         "attack": 14.16,
         "spirit": 35.4,
         "qiRecovery": 4.72,
         "physicalResist": 4.72,
         "magicResist": 4.72,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
         "speed": 11.8
       }
     },
@@ -39,16 +39,16 @@
       "periodIndex": 0,
       "layer": 1,
       "stats": {
-        "health": 236.0,
+        "health": 236,
         "attack": 28.32,
         "spirit": 70.8,
         "qiRecovery": 9.44,
         "physicalResist": 9.44,
         "magicResist": 9.44,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
         "speed": 23.6
       }
     },
@@ -57,17 +57,17 @@
       "periodIndex": 1,
       "layer": 1,
       "stats": {
-        "health": 260.0,
+        "health": 260,
         "attack": 31.2,
-        "spirit": 78.0,
+        "spirit": 78,
         "qiRecovery": 10.4,
         "physicalResist": 10.4,
         "magicResist": 10.4,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 26.0
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 26
       }
     },
     {
@@ -75,16 +75,16 @@
       "periodIndex": 2,
       "layer": 1,
       "stats": {
-        "health": 284.0,
+        "health": 284,
         "attack": 34.08,
         "spirit": 85.2,
         "qiRecovery": 11.36,
         "physicalResist": 11.36,
         "magicResist": 11.36,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
         "speed": 28.4
       }
     },
@@ -93,17 +93,17 @@
       "periodIndex": 0,
       "layer": 1,
       "stats": {
-        "health": 400.0,
-        "attack": 48.0,
-        "spirit": 120.0,
-        "qiRecovery": 12.0,
+        "health": 400,
+        "attack": 48,
+        "spirit": 120,
+        "qiRecovery": 12,
         "physicalResist": 17.647059,
         "magicResist": 17.647059,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.0
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40
       }
     },
     {
@@ -111,17 +111,17 @@
       "periodIndex": 0,
       "layer": 2,
       "stats": {
-        "health": 402.990859,
-        "attack": 48.358903,
-        "spirit": 120.271227,
-        "qiRecovery": 12.006781,
-        "physicalResist": 17.740351,
-        "magicResist": 17.740351,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.054245
+        "health": 402,
+        "attack": 48.24,
+        "spirit": 120.181594,
+        "qiRecovery": 12.00454,
+        "physicalResist": 17.700372,
+        "magicResist": 17.700372,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.036319
       }
     },
     {
@@ -129,17 +129,17 @@
       "periodIndex": 0,
       "layer": 3,
       "stats": {
-        "health": 406.00408,
-        "attack": 48.72049,
-        "spirit": 120.542454,
-        "qiRecovery": 12.013561,
-        "physicalResist": 17.83254,
-        "magicResist": 17.83254,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.108491
+        "health": 404.01,
+        "attack": 48.4812,
+        "spirit": 120.363188,
+        "qiRecovery": 12.00908,
+        "physicalResist": 17.753492,
+        "magicResist": 17.753492,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.072638
       }
     },
     {
@@ -147,17 +147,17 @@
       "periodIndex": 0,
       "layer": 4,
       "stats": {
-        "health": 409.039832,
-        "attack": 49.08478,
-        "spirit": 120.813681,
-        "qiRecovery": 12.020342,
-        "physicalResist": 17.923645,
-        "magicResist": 17.923645,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.162736
+        "health": 406.03005,
+        "attack": 48.723606,
+        "spirit": 120.544783,
+        "qiRecovery": 12.01362,
+        "physicalResist": 17.806421,
+        "magicResist": 17.806421,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.108957
       }
     },
     {
@@ -165,17 +165,17 @@
       "periodIndex": 0,
       "layer": 5,
       "stats": {
-        "health": 412.098283,
-        "attack": 49.451794,
-        "spirit": 121.084908,
-        "qiRecovery": 12.027123,
-        "physicalResist": 18.013685,
-        "magicResist": 18.013685,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.216982
+        "health": 408.0602,
+        "attack": 48.967224,
+        "spirit": 120.726377,
+        "qiRecovery": 12.018159,
+        "physicalResist": 17.859158,
+        "magicResist": 17.859158,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.145275
       }
     },
     {
@@ -183,17 +183,17 @@
       "periodIndex": 0,
       "layer": 6,
       "stats": {
-        "health": 415.179603,
-        "attack": 49.821552,
-        "spirit": 121.356135,
-        "qiRecovery": 12.033903,
-        "physicalResist": 18.10268,
-        "magicResist": 18.10268,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.271227
+        "health": 410.100501,
+        "attack": 49.21206,
+        "spirit": 120.907971,
+        "qiRecovery": 12.022699,
+        "physicalResist": 17.911706,
+        "magicResist": 17.911706,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.181594
       }
     },
     {
@@ -201,17 +201,17 @@
       "periodIndex": 0,
       "layer": 7,
       "stats": {
-        "health": 418.283961,
-        "attack": 50.194075,
-        "spirit": 121.627362,
-        "qiRecovery": 12.040684,
-        "physicalResist": 18.190646,
-        "magicResist": 18.190646,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.325472
+        "health": 412.151004,
+        "attack": 49.45812,
+        "spirit": 121.089565,
+        "qiRecovery": 12.027239,
+        "physicalResist": 17.964065,
+        "magicResist": 17.964065,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.217913
       }
     },
     {
@@ -219,17 +219,17 @@
       "periodIndex": 0,
       "layer": 8,
       "stats": {
-        "health": 421.411532,
-        "attack": 50.569384,
-        "spirit": 121.898589,
-        "qiRecovery": 12.047465,
-        "physicalResist": 18.277602,
-        "magicResist": 18.277602,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.379718
+        "health": 414.211759,
+        "attack": 49.705411,
+        "spirit": 121.27116,
+        "qiRecovery": 12.031779,
+        "physicalResist": 18.016236,
+        "magicResist": 18.016236,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.254232
       }
     },
     {
@@ -237,17 +237,17 @@
       "periodIndex": 0,
       "layer": 9,
       "stats": {
-        "health": 424.562488,
-        "attack": 50.947499,
-        "spirit": 122.169816,
-        "qiRecovery": 12.054245,
-        "physicalResist": 18.363565,
-        "magicResist": 18.363565,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.433963
+        "health": 416.282818,
+        "attack": 49.953938,
+        "spirit": 121.452754,
+        "qiRecovery": 12.036319,
+        "physicalResist": 18.068221,
+        "magicResist": 18.068221,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.290551
       }
     },
     {
@@ -255,17 +255,17 @@
       "periodIndex": 0,
       "layer": 10,
       "stats": {
-        "health": 427.737004,
-        "attack": 51.32844,
-        "spirit": 122.441043,
-        "qiRecovery": 12.061026,
-        "physicalResist": 18.448553,
-        "magicResist": 18.448553,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 40.488209
+        "health": 418.364232,
+        "attack": 50.203708,
+        "spirit": 121.634348,
+        "qiRecovery": 12.040859,
+        "physicalResist": 18.12002,
+        "magicResist": 18.12002,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 40.32687
       }
     },
     {
@@ -273,17 +273,17 @@
       "periodIndex": 1,
       "layer": 1,
       "stats": {
-        "health": 491.897554,
-        "attack": 59.027707,
-        "spirit": 127.529715,
-        "qiRecovery": 12.188243,
-        "physicalResist": 19.881383,
-        "magicResist": 19.881383,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.505943
+        "health": 564.791713,
+        "attack": 67.775006,
+        "spirit": 132.561027,
+        "qiRecovery": 12.314026,
+        "physicalResist": 20.929207,
+        "magicResist": 20.929207,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.512205
       }
     },
     {
@@ -291,17 +291,17 @@
       "periodIndex": 1,
       "layer": 2,
       "stats": {
-        "health": 496.12961,
-        "attack": 59.535553,
-        "spirit": 127.841626,
-        "qiRecovery": 12.196041,
-        "physicalResist": 19.960288,
-        "magicResist": 19.960288,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.568325
+        "health": 567.615671,
+        "attack": 68.113881,
+        "spirit": 132.742621,
+        "qiRecovery": 12.318566,
+        "physicalResist": 20.971294,
+        "magicResist": 20.971294,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.548524
       }
     },
     {
@@ -309,17 +309,17 @@
       "periodIndex": 1,
       "layer": 3,
       "stats": {
-        "health": 500.398076,
-        "attack": 60.047769,
-        "spirit": 128.153537,
-        "qiRecovery": 12.203838,
-        "physicalResist": 20.038274,
-        "magicResist": 20.038274,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.630707
+        "health": 570.45375,
+        "attack": 68.45445,
+        "spirit": 132.924215,
+        "qiRecovery": 12.323105,
+        "physicalResist": 21.013245,
+        "magicResist": 21.013245,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.584843
       }
     },
     {
@@ -327,17 +327,17 @@
       "periodIndex": 1,
       "layer": 4,
       "stats": {
-        "health": 504.703266,
-        "attack": 60.564392,
-        "spirit": 128.465448,
-        "qiRecovery": 12.211636,
-        "physicalResist": 20.115355,
-        "magicResist": 20.115355,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.69309
+        "health": 573.306018,
+        "attack": 68.796722,
+        "spirit": 133.10581,
+        "qiRecovery": 12.327645,
+        "physicalResist": 21.055062,
+        "magicResist": 21.055062,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.621162
       }
     },
     {
@@ -345,17 +345,17 @@
       "periodIndex": 1,
       "layer": 5,
       "stats": {
-        "health": 509.045496,
-        "attack": 61.08546,
-        "spirit": 128.777359,
-        "qiRecovery": 12.219434,
-        "physicalResist": 20.191548,
-        "magicResist": 20.191548,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.755472
+        "health": 576.172548,
+        "attack": 69.140706,
+        "spirit": 133.287404,
+        "qiRecovery": 12.332185,
+        "physicalResist": 21.096745,
+        "magicResist": 21.096745,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.657481
       }
     },
     {
@@ -363,17 +363,17 @@
       "periodIndex": 1,
       "layer": 6,
       "stats": {
-        "health": 513.425085,
-        "attack": 61.61101,
-        "spirit": 129.08927,
-        "qiRecovery": 12.227232,
-        "physicalResist": 20.266867,
-        "magicResist": 20.266867,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.817854
+        "health": 579.053411,
+        "attack": 69.486409,
+        "spirit": 133.468998,
+        "qiRecovery": 12.336725,
+        "physicalResist": 21.138294,
+        "magicResist": 21.138294,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.6938
       }
     },
     {
@@ -381,17 +381,17 @@
       "periodIndex": 1,
       "layer": 7,
       "stats": {
-        "health": 517.842353,
-        "attack": 62.141082,
-        "spirit": 129.401181,
-        "qiRecovery": 12.23503,
-        "physicalResist": 20.341328,
-        "magicResist": 20.341328,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.880236
+        "health": 581.948678,
+        "attack": 69.833841,
+        "spirit": 133.650592,
+        "qiRecovery": 12.341265,
+        "physicalResist": 21.179711,
+        "magicResist": 21.179711,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.730118
       }
     },
     {
@@ -399,17 +399,17 @@
       "periodIndex": 1,
       "layer": 8,
       "stats": {
-        "health": 522.297626,
-        "attack": 62.675715,
-        "spirit": 129.713092,
-        "qiRecovery": 12.242827,
-        "physicalResist": 20.414945,
-        "magicResist": 20.414945,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 41.942618
+        "health": 584.858422,
+        "attack": 70.183011,
+        "spirit": 133.832187,
+        "qiRecovery": 12.345805,
+        "physicalResist": 21.220995,
+        "magicResist": 21.220995,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.766437
       }
     },
     {
@@ -417,17 +417,17 @@
       "periodIndex": 1,
       "layer": 9,
       "stats": {
-        "health": 526.791229,
-        "attack": 63.214947,
-        "spirit": 130.025002,
-        "qiRecovery": 12.250625,
-        "physicalResist": 20.487732,
-        "magicResist": 20.487732,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 42.005
+        "health": 587.782714,
+        "attack": 70.533926,
+        "spirit": 134.013781,
+        "qiRecovery": 12.350345,
+        "physicalResist": 21.262148,
+        "magicResist": 21.262148,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.802756
       }
     },
     {
@@ -435,17 +435,17 @@
       "periodIndex": 1,
       "layer": 10,
       "stats": {
-        "health": 531.323494,
-        "attack": 63.758819,
-        "spirit": 130.336913,
-        "qiRecovery": 12.258423,
-        "physicalResist": 20.559704,
-        "magicResist": 20.559704,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 42.067383
+        "health": 590.721627,
+        "attack": 70.886595,
+        "spirit": 134.195375,
+        "qiRecovery": 12.354884,
+        "physicalResist": 21.30317,
+        "magicResist": 21.30317,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 42.839075
       }
     },
     {
@@ -453,17 +453,17 @@
       "periodIndex": 2,
       "layer": 1,
       "stats": {
-        "health": 611.022018,
-        "attack": 73.322642,
-        "spirit": 135.425586,
-        "qiRecovery": 12.38564,
-        "physicalResist": 21.629519,
-        "magicResist": 21.629519,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.085117
+        "health": 797.474197,
+        "attack": 95.696904,
+        "spirit": 145.122054,
+        "qiRecovery": 12.628051,
+        "physicalResist": 23.552364,
+        "magicResist": 23.552364,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.024411
       }
     },
     {
@@ -471,17 +471,17 @@
       "periodIndex": 2,
       "layer": 2,
       "stats": {
-        "health": 616.967979,
-        "attack": 74.036157,
-        "spirit": 135.778181,
-        "qiRecovery": 12.394455,
-        "physicalResist": 21.697046,
-        "magicResist": 21.697046,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.155636
+        "health": 801.461568,
+        "attack": 96.175388,
+        "spirit": 145.303648,
+        "qiRecovery": 12.632591,
+        "physicalResist": 23.586431,
+        "magicResist": 23.586431,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.06073
       }
     },
     {
@@ -489,17 +489,17 @@
       "periodIndex": 2,
       "layer": 3,
       "stats": {
-        "health": 622.971802,
-        "attack": 74.756616,
-        "spirit": 136.130776,
-        "qiRecovery": 12.403269,
-        "physicalResist": 21.763799,
-        "magicResist": 21.763799,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.226155
+        "health": 805.468876,
+        "attack": 96.656265,
+        "spirit": 145.485243,
+        "qiRecovery": 12.637131,
+        "physicalResist": 23.620398,
+        "magicResist": 23.620398,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.097049
       }
     },
     {
@@ -507,17 +507,17 @@
       "periodIndex": 2,
       "layer": 4,
       "stats": {
-        "health": 629.034048,
-        "attack": 75.484086,
-        "spirit": 136.483371,
-        "qiRecovery": 12.412084,
-        "physicalResist": 21.82979,
-        "magicResist": 21.82979,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.296674
+        "health": 809.49622,
+        "attack": 97.139546,
+        "spirit": 145.666837,
+        "qiRecovery": 12.641671,
+        "physicalResist": 23.654268,
+        "magicResist": 23.654268,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.133367
       }
     },
     {
@@ -525,17 +525,17 @@
       "periodIndex": 2,
       "layer": 5,
       "stats": {
-        "health": 635.155288,
-        "attack": 76.218635,
-        "spirit": 136.835966,
-        "qiRecovery": 12.420899,
-        "physicalResist": 21.895033,
-        "magicResist": 21.895033,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.367193
+        "health": 813.543701,
+        "attack": 97.625244,
+        "spirit": 145.848431,
+        "qiRecovery": 12.646211,
+        "physicalResist": 23.68804,
+        "magicResist": 23.68804,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.169686
       }
     },
     {
@@ -543,17 +543,17 @@
       "periodIndex": 2,
       "layer": 6,
       "stats": {
-        "health": 641.336094,
-        "attack": 76.960331,
-        "spirit": 137.188561,
-        "qiRecovery": 12.429714,
-        "physicalResist": 21.95954,
-        "magicResist": 21.95954,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.437712
+        "health": 817.61142,
+        "attack": 98.11337,
+        "spirit": 146.030025,
+        "qiRecovery": 12.650751,
+        "physicalResist": 23.721714,
+        "magicResist": 23.721714,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.206005
       }
     },
     {
@@ -561,17 +561,17 @@
       "periodIndex": 2,
       "layer": 7,
       "stats": {
-        "health": 647.577047,
-        "attack": 77.709246,
-        "spirit": 137.541156,
-        "qiRecovery": 12.438529,
-        "physicalResist": 22.023323,
-        "magicResist": 22.023323,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.508231
+        "health": 821.699477,
+        "attack": 98.603937,
+        "spirit": 146.211619,
+        "qiRecovery": 12.65529,
+        "physicalResist": 23.755292,
+        "magicResist": 23.755292,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.242324
       }
     },
     {
@@ -579,17 +579,17 @@
       "periodIndex": 2,
       "layer": 8,
       "stats": {
-        "health": 653.878732,
-        "attack": 78.465448,
-        "spirit": 137.893751,
-        "qiRecovery": 12.447344,
-        "physicalResist": 22.086395,
-        "magicResist": 22.086395,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.57875
+        "health": 825.807974,
+        "attack": 99.096957,
+        "spirit": 146.393214,
+        "qiRecovery": 12.65983,
+        "physicalResist": 23.788773,
+        "magicResist": 23.788773,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.278643
       }
     },
     {
@@ -597,17 +597,17 @@
       "periodIndex": 2,
       "layer": 9,
       "stats": {
-        "health": 660.24174,
-        "attack": 79.229009,
-        "spirit": 138.246346,
-        "qiRecovery": 12.456159,
-        "physicalResist": 22.148767,
-        "magicResist": 22.148767,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.649269
+        "health": 829.937014,
+        "attack": 99.592442,
+        "spirit": 146.574808,
+        "qiRecovery": 12.66437,
+        "physicalResist": 23.822158,
+        "magicResist": 23.822158,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.314962
       }
     },
     {
@@ -615,17 +615,17 @@
       "periodIndex": 2,
       "layer": 10,
       "stats": {
-        "health": 666.666667,
-        "attack": 80.0,
-        "spirit": 138.598941,
-        "qiRecovery": 12.464974,
-        "physicalResist": 22.210452,
-        "magicResist": 22.210452,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 43.719788
+        "health": 834.086699,
+        "attack": 100.090404,
+        "spirit": 146.756402,
+        "qiRecovery": 12.66891,
+        "physicalResist": 23.855447,
+        "magicResist": 23.855447,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 45.35128
       }
     },
     {
@@ -633,17 +633,17 @@
       "periodIndex": 0,
       "layer": 1,
       "stats": {
-        "health": 1200.0,
-        "attack": 144.0,
-        "spirit": 160.0,
-        "qiRecovery": 13.0,
-        "physicalResist": 25.0,
-        "magicResist": 25.0,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.0
+        "health": 2352.124492,
+        "attack": 282.254939,
+        "spirit": 184.503545,
+        "qiRecovery": 13.612589,
+        "physicalResist": 29.179717,
+        "magicResist": 29.179717,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 52.900709
       }
     },
     {
@@ -651,17 +651,17 @@
       "periodIndex": 0,
       "layer": 2,
       "stats": {
-        "health": 1208.972576,
-        "attack": 145.076709,
-        "spirit": 160.271227,
-        "qiRecovery": 13.006781,
-        "physicalResist": 25.026403,
-        "magicResist": 25.026403,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.054245
+        "health": 2363.885114,
+        "attack": 283.666214,
+        "spirit": 184.68514,
+        "qiRecovery": 13.617128,
+        "physicalResist": 29.199431,
+        "magicResist": 29.199431,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 52.937028
       }
     },
     {
@@ -669,17 +669,17 @@
       "periodIndex": 0,
       "layer": 3,
       "stats": {
-        "health": 1218.012241,
-        "attack": 146.161469,
-        "spirit": 160.542454,
-        "qiRecovery": 13.013561,
-        "physicalResist": 25.052639,
-        "magicResist": 25.052639,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.108491
+        "health": 2375.70454,
+        "attack": 285.084545,
+        "spirit": 184.866734,
+        "qiRecovery": 13.621668,
+        "physicalResist": 29.219103,
+        "magicResist": 29.219103,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 52.973347
       }
     },
     {
@@ -687,17 +687,17 @@
       "periodIndex": 0,
       "layer": 4,
       "stats": {
-        "health": 1227.119497,
-        "attack": 147.25434,
-        "spirit": 160.813681,
-        "qiRecovery": 13.020342,
-        "physicalResist": 25.07871,
-        "magicResist": 25.07871,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.162736
+        "health": 2387.583062,
+        "attack": 286.509967,
+        "spirit": 185.048328,
+        "qiRecovery": 13.626208,
+        "physicalResist": 29.238731,
+        "magicResist": 29.238731,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.009666
       }
     },
     {
@@ -705,17 +705,17 @@
       "periodIndex": 0,
       "layer": 5,
       "stats": {
-        "health": 1236.29485,
-        "attack": 148.355382,
-        "spirit": 161.084908,
-        "qiRecovery": 13.027123,
-        "physicalResist": 25.104618,
-        "magicResist": 25.104618,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.216982
+        "health": 2399.520978,
+        "attack": 287.942517,
+        "spirit": 185.229922,
+        "qiRecovery": 13.630748,
+        "physicalResist": 29.258316,
+        "magicResist": 29.258316,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.045984
       }
     },
     {
@@ -723,17 +723,17 @@
       "periodIndex": 0,
       "layer": 6,
       "stats": {
-        "health": 1245.538808,
-        "attack": 149.464657,
-        "spirit": 161.356135,
-        "qiRecovery": 13.033903,
-        "physicalResist": 25.130363,
-        "magicResist": 25.130363,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.271227
+        "health": 2411.518583,
+        "attack": 289.38223,
+        "spirit": 185.411517,
+        "qiRecovery": 13.635288,
+        "physicalResist": 29.277858,
+        "magicResist": 29.277858,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.082303
       }
     },
     {
@@ -741,17 +741,17 @@
       "periodIndex": 0,
       "layer": 7,
       "stats": {
-        "health": 1254.851884,
-        "attack": 150.582226,
-        "spirit": 161.627362,
-        "qiRecovery": 13.040684,
-        "physicalResist": 25.155948,
-        "magicResist": 25.155948,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.325472
+        "health": 2423.576176,
+        "attack": 290.829141,
+        "spirit": 185.593111,
+        "qiRecovery": 13.639828,
+        "physicalResist": 29.297357,
+        "magicResist": 29.297357,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.118622
       }
     },
     {
@@ -759,17 +759,17 @@
       "periodIndex": 0,
       "layer": 8,
       "stats": {
-        "health": 1264.234596,
-        "attack": 151.708151,
-        "spirit": 161.898589,
-        "qiRecovery": 13.047465,
-        "physicalResist": 25.181374,
-        "magicResist": 25.181374,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.379718
+        "health": 2435.694056,
+        "attack": 292.283287,
+        "spirit": 185.774705,
+        "qiRecovery": 13.644368,
+        "physicalResist": 29.316814,
+        "magicResist": 29.316814,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.154941
       }
     },
     {
@@ -777,17 +777,17 @@
       "periodIndex": 0,
       "layer": 9,
       "stats": {
-        "health": 1273.687463,
-        "attack": 152.842496,
-        "spirit": 162.169816,
-        "qiRecovery": 13.054245,
-        "physicalResist": 25.206642,
-        "magicResist": 25.206642,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.433963
+        "health": 2447.872527,
+        "attack": 293.744703,
+        "spirit": 185.956299,
+        "qiRecovery": 13.648907,
+        "physicalResist": 29.336227,
+        "magicResist": 29.336227,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.19126
       }
     },
     {
@@ -795,17 +795,17 @@
       "periodIndex": 0,
       "layer": 10,
       "stats": {
-        "health": 1283.211011,
-        "attack": 153.985321,
-        "spirit": 162.441043,
-        "qiRecovery": 13.061026,
-        "physicalResist": 25.231754,
-        "magicResist": 25.231754,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 48.488209
+        "health": 2460.111889,
+        "attack": 295.213427,
+        "spirit": 186.137894,
+        "qiRecovery": 13.653447,
+        "physicalResist": 29.355599,
+        "magicResist": 29.355599,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 53.227579
       }
     },
     {
@@ -813,17 +813,17 @@
       "periodIndex": 1,
       "layer": 1,
       "stats": {
-        "health": 1475.692663,
-        "attack": 177.08312,
-        "spirit": 167.529715,
-        "qiRecovery": 13.188243,
-        "physicalResist": 25.675701,
-        "magicResist": 25.675701,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.505943
+        "health": 3321.151051,
+        "attack": 398.538126,
+        "spirit": 197.064572,
+        "qiRecovery": 13.926614,
+        "physicalResist": 30.448067,
+        "magicResist": 30.448067,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.412914
       }
     },
     {
@@ -831,17 +831,17 @@
       "periodIndex": 1,
       "layer": 2,
       "stats": {
-        "health": 1488.38883,
-        "attack": 178.60666,
-        "spirit": 167.841626,
-        "qiRecovery": 13.196041,
-        "physicalResist": 25.701335,
-        "magicResist": 25.701335,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.568325
+        "health": 3337.756806,
+        "attack": 400.530817,
+        "spirit": 197.246167,
+        "qiRecovery": 13.931154,
+        "physicalResist": 30.465085,
+        "magicResist": 30.465085,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.449233
       }
     },
     {
@@ -849,17 +849,17 @@
       "periodIndex": 1,
       "layer": 3,
       "stats": {
-        "health": 1501.194228,
-        "attack": 180.143307,
-        "spirit": 168.153537,
-        "qiRecovery": 13.203838,
-        "physicalResist": 25.726799,
-        "magicResist": 25.726799,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.630707
+        "health": 3354.44559,
+        "attack": 402.533471,
+        "spirit": 197.427761,
+        "qiRecovery": 13.935694,
+        "physicalResist": 30.482069,
+        "magicResist": 30.482069,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.485552
       }
     },
     {
@@ -867,17 +867,17 @@
       "periodIndex": 1,
       "layer": 4,
       "stats": {
-        "health": 1514.109799,
-        "attack": 181.693176,
-        "spirit": 168.465448,
-        "qiRecovery": 13.211636,
-        "physicalResist": 25.752093,
-        "magicResist": 25.752093,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.69309
+        "health": 3371.217818,
+        "attack": 404.546138,
+        "spirit": 197.609355,
+        "qiRecovery": 13.940234,
+        "physicalResist": 30.499017,
+        "magicResist": 30.499017,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.521871
       }
     },
     {
@@ -885,17 +885,17 @@
       "periodIndex": 1,
       "layer": 5,
       "stats": {
-        "health": 1527.136489,
-        "attack": 183.256379,
-        "spirit": 168.777359,
-        "qiRecovery": 13.219434,
-        "physicalResist": 25.777219,
-        "magicResist": 25.777219,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.755472
+        "health": 3388.073907,
+        "attack": 406.568869,
+        "spirit": 197.790949,
+        "qiRecovery": 13.944774,
+        "physicalResist": 30.515932,
+        "magicResist": 30.515932,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.55819
       }
     },
     {
@@ -903,17 +903,17 @@
       "periodIndex": 1,
       "layer": 6,
       "stats": {
-        "health": 1540.275254,
-        "attack": 184.83303,
-        "spirit": 169.08927,
-        "qiRecovery": 13.227232,
-        "physicalResist": 25.80218,
-        "magicResist": 25.80218,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.817854
+        "health": 3405.014276,
+        "attack": 408.601713,
+        "spirit": 197.972544,
+        "qiRecovery": 13.949314,
+        "physicalResist": 30.532811,
+        "magicResist": 30.532811,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.594509
       }
     },
     {
@@ -921,17 +921,17 @@
       "periodIndex": 1,
       "layer": 7,
       "stats": {
-        "health": 1553.527059,
-        "attack": 186.423247,
-        "spirit": 169.401181,
-        "qiRecovery": 13.23503,
-        "physicalResist": 25.826976,
-        "magicResist": 25.826976,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.880236
+        "health": 3422.039348,
+        "attack": 410.644722,
+        "spirit": 198.154138,
+        "qiRecovery": 13.953853,
+        "physicalResist": 30.549656,
+        "magicResist": 30.549656,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.630828
       }
     },
     {
@@ -939,17 +939,17 @@
       "periodIndex": 1,
       "layer": 8,
       "stats": {
-        "health": 1566.892877,
-        "attack": 188.027145,
-        "spirit": 169.713092,
-        "qiRecovery": 13.242827,
-        "physicalResist": 25.851609,
-        "magicResist": 25.851609,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 49.942618
+        "health": 3439.149545,
+        "attack": 412.697945,
+        "spirit": 198.335732,
+        "qiRecovery": 13.958393,
+        "physicalResist": 30.566467,
+        "magicResist": 30.566467,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.667146
       }
     },
     {
@@ -957,17 +957,17 @@
       "periodIndex": 1,
       "layer": 9,
       "stats": {
-        "health": 1580.373687,
-        "attack": 189.644842,
-        "spirit": 170.025002,
-        "qiRecovery": 13.250625,
-        "physicalResist": 25.876082,
-        "magicResist": 25.876082,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 50.005
+        "health": 3456.345292,
+        "attack": 414.761435,
+        "spirit": 198.517326,
+        "qiRecovery": 13.962933,
+        "physicalResist": 30.583244,
+        "magicResist": 30.583244,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.703465
       }
     },
     {
@@ -975,17 +975,17 @@
       "periodIndex": 1,
       "layer": 10,
       "stats": {
-        "health": 1593.970481,
-        "attack": 191.276458,
-        "spirit": 170.336913,
-        "qiRecovery": 13.258423,
-        "physicalResist": 25.900394,
-        "magicResist": 25.900394,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 50.067383
+        "health": 3473.627019,
+        "attack": 416.835242,
+        "spirit": 198.698921,
+        "qiRecovery": 13.967473,
+        "physicalResist": 30.599986,
+        "magicResist": 30.599986,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 55.739784
       }
     },
     {
@@ -993,17 +993,17 @@
       "periodIndex": 2,
       "layer": 1,
       "stats": {
-        "health": 1833.066053,
-        "attack": 219.967926,
-        "spirit": 175.425586,
-        "qiRecovery": 13.38564,
-        "physicalResist": 26.275783,
-        "magicResist": 26.275783,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.085117
+        "health": 4689.396475,
+        "attack": 562.727577,
+        "spirit": 209.625599,
+        "qiRecovery": 14.24064,
+        "physicalResist": 31.548384,
+        "magicResist": 31.548384,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 57.92512
       }
     },
     {
@@ -1011,17 +1011,17 @@
       "periodIndex": 2,
       "layer": 2,
       "stats": {
-        "health": 1850.903937,
-        "attack": 222.108472,
-        "spirit": 175.778181,
-        "qiRecovery": 13.394455,
-        "physicalResist": 26.300394,
-        "magicResist": 26.300394,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.155636
+        "health": 4712.843458,
+        "attack": 565.541215,
+        "spirit": 209.807194,
+        "qiRecovery": 14.24518,
+        "physicalResist": 31.563223,
+        "magicResist": 31.563223,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 57.961439
       }
     },
     {
@@ -1029,17 +1029,17 @@
       "periodIndex": 2,
       "layer": 3,
       "stats": {
-        "health": 1868.915405,
-        "attack": 224.269849,
-        "spirit": 176.130776,
-        "qiRecovery": 13.403269,
-        "physicalResist": 26.324834,
-        "magicResist": 26.324834,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.226155
+        "health": 4736.407675,
+        "attack": 568.368921,
+        "spirit": 209.988788,
+        "qiRecovery": 14.24972,
+        "physicalResist": 31.578034,
+        "magicResist": 31.578034,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 57.997758
       }
     },
     {
@@ -1047,17 +1047,17 @@
       "periodIndex": 2,
       "layer": 4,
       "stats": {
-        "health": 1887.102145,
-        "attack": 226.452257,
-        "spirit": 176.483371,
-        "qiRecovery": 13.412084,
-        "physicalResist": 26.349105,
-        "magicResist": 26.349105,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.296674
+        "health": 4760.089713,
+        "attack": 571.210766,
+        "spirit": 210.170382,
+        "qiRecovery": 14.25426,
+        "physicalResist": 31.592816,
+        "magicResist": 31.592816,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.034076
       }
     },
     {
@@ -1065,17 +1065,17 @@
       "periodIndex": 2,
       "layer": 5,
       "stats": {
-        "health": 1905.465864,
-        "attack": 228.655904,
-        "spirit": 176.835966,
-        "qiRecovery": 13.420899,
-        "physicalResist": 26.373208,
-        "magicResist": 26.373208,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.367193
+        "health": 4783.890162,
+        "attack": 574.066819,
+        "spirit": 210.351976,
+        "qiRecovery": 14.258799,
+        "physicalResist": 31.607571,
+        "magicResist": 31.607571,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.070395
       }
     },
     {
@@ -1083,17 +1083,17 @@
       "periodIndex": 2,
       "layer": 6,
       "stats": {
-        "health": 1924.008283,
-        "attack": 230.880994,
-        "spirit": 177.188561,
-        "qiRecovery": 13.429714,
-        "physicalResist": 26.397146,
-        "magicResist": 26.397146,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.437712
+        "health": 4807.809613,
+        "attack": 576.937154,
+        "spirit": 210.533571,
+        "qiRecovery": 14.263339,
+        "physicalResist": 31.622297,
+        "magicResist": 31.622297,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.106714
       }
     },
     {
@@ -1101,17 +1101,17 @@
       "periodIndex": 2,
       "layer": 7,
       "stats": {
-        "health": 1942.731142,
-        "attack": 233.127737,
-        "spirit": 177.541156,
-        "qiRecovery": 13.438529,
-        "physicalResist": 26.420919,
-        "magicResist": 26.420919,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.508231
+        "health": 4831.848661,
+        "attack": 579.821839,
+        "spirit": 210.715165,
+        "qiRecovery": 14.267879,
+        "physicalResist": 31.636996,
+        "magicResist": 31.636996,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.143033
       }
     },
     {
@@ -1119,17 +1119,17 @@
       "periodIndex": 2,
       "layer": 8,
       "stats": {
-        "health": 1961.636196,
-        "attack": 235.396344,
-        "spirit": 177.893751,
-        "qiRecovery": 13.447344,
-        "physicalResist": 26.44453,
-        "magicResist": 26.44453,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.57875
+        "health": 4856.007904,
+        "attack": 582.720948,
+        "spirit": 210.896759,
+        "qiRecovery": 14.272419,
+        "physicalResist": 31.651666,
+        "magicResist": 31.651666,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.179352
       }
     },
     {
@@ -1137,17 +1137,17 @@
       "periodIndex": 2,
       "layer": 9,
       "stats": {
-        "health": 1980.725219,
-        "attack": 237.687026,
-        "spirit": 178.246346,
-        "qiRecovery": 13.456159,
-        "physicalResist": 26.46798,
-        "magicResist": 26.46798,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.649269
+        "health": 4880.287944,
+        "attack": 585.634553,
+        "spirit": 211.078353,
+        "qiRecovery": 14.276959,
+        "physicalResist": 31.666308,
+        "magicResist": 31.666308,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.215671
       }
     },
     {
@@ -1155,17 +1155,17 @@
       "periodIndex": 2,
       "layer": 10,
       "stats": {
-        "health": 2000.0,
-        "attack": 240.0,
-        "spirit": 178.598941,
-        "qiRecovery": 13.464974,
-        "physicalResist": 26.491271,
-        "magicResist": 26.491271,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 51.719788
+        "health": 4904.689383,
+        "attack": 588.562726,
+        "spirit": 211.259948,
+        "qiRecovery": 14.281499,
+        "physicalResist": 31.680923,
+        "magicResist": 31.680923,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 58.25199
       }
     },
     {
@@ -1173,17 +1173,17 @@
       "periodIndex": 0,
       "layer": 1,
       "stats": {
-        "health": 3600.0,
-        "attack": 432.0,
-        "spirit": 200.0,
-        "qiRecovery": 14.0,
-        "physicalResist": 27.659574,
-        "magicResist": 27.659574,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.0
+        "health": 13831.224061,
+        "attack": 1659.746887,
+        "spirit": 249.007091,
+        "qiRecovery": 15.225177,
+        "physicalResist": 34.215656,
+        "magicResist": 34.215656,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 65.801418
       }
     },
     {
@@ -1191,17 +1191,17 @@
       "periodIndex": 0,
       "layer": 2,
       "stats": {
-        "health": 3628.580762,
-        "attack": 435.429691,
-        "spirit": 200.287918,
-        "qiRecovery": 14.007198,
-        "physicalResist": 27.672578,
-        "magicResist": 27.672578,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.057584
+        "health": 13900.380181,
+        "attack": 1668.045622,
+        "spirit": 249.188685,
+        "qiRecovery": 15.229717,
+        "physicalResist": 34.225832,
+        "magicResist": 34.225832,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 65.837737
       }
     },
     {
@@ -1209,17 +1209,17 @@
       "periodIndex": 0,
       "layer": 3,
       "stats": {
-        "health": 3657.38843,
-        "attack": 438.886612,
-        "spirit": 200.575836,
-        "qiRecovery": 14.014396,
-        "physicalResist": 27.685523,
-        "magicResist": 27.685523,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.115167
+        "health": 13969.882082,
+        "attack": 1676.38585,
+        "spirit": 249.370279,
+        "qiRecovery": 15.234257,
+        "physicalResist": 34.235992,
+        "magicResist": 34.235992,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 65.874056
       }
     },
     {
@@ -1227,17 +1227,17 @@
       "periodIndex": 0,
       "layer": 4,
       "stats": {
-        "health": 3686.424805,
-        "attack": 442.370977,
-        "spirit": 200.863754,
-        "qiRecovery": 14.021594,
-        "physicalResist": 27.698408,
-        "magicResist": 27.698408,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.172751
+        "health": 14039.731493,
+        "attack": 1684.767779,
+        "spirit": 249.551873,
+        "qiRecovery": 15.238797,
+        "physicalResist": 34.246136,
+        "magicResist": 34.246136,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 65.910375
       }
     },
     {
@@ -1245,17 +1245,17 @@
       "periodIndex": 0,
       "layer": 5,
       "stats": {
-        "health": 3715.691702,
-        "attack": 445.883004,
-        "spirit": 201.151671,
-        "qiRecovery": 14.028792,
-        "physicalResist": 27.711235,
-        "magicResist": 27.711235,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.230334
+        "health": 14109.93015,
+        "attack": 1693.191618,
+        "spirit": 249.733468,
+        "qiRecovery": 15.243337,
+        "physicalResist": 34.256264,
+        "magicResist": 34.256264,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 65.946694
       }
     },
     {
@@ -1263,17 +1263,17 @@
       "periodIndex": 0,
       "layer": 6,
       "stats": {
-        "health": 3745.190952,
-        "attack": 449.422914,
-        "spirit": 201.439589,
-        "qiRecovery": 14.03599,
-        "physicalResist": 27.724004,
-        "magicResist": 27.724004,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.287918
+        "health": 14180.479801,
+        "attack": 1701.657576,
+        "spirit": 249.915062,
+        "qiRecovery": 15.247877,
+        "physicalResist": 34.266376,
+        "magicResist": 34.266376,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 65.983012
       }
     },
     {
@@ -1281,17 +1281,17 @@
       "periodIndex": 0,
       "layer": 7,
       "stats": {
-        "health": 3774.9244,
-        "attack": 452.990928,
-        "spirit": 201.727507,
-        "qiRecovery": 14.043188,
-        "physicalResist": 27.736714,
-        "magicResist": 27.736714,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.345501
+        "health": 14251.3822,
+        "attack": 1710.165864,
+        "spirit": 250.096656,
+        "qiRecovery": 15.252416,
+        "physicalResist": 34.276471,
+        "magicResist": 34.276471,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 66.019331
       }
     },
     {
@@ -1299,17 +1299,17 @@
       "periodIndex": 0,
       "layer": 8,
       "stats": {
-        "health": 3804.893905,
-        "attack": 456.587269,
-        "spirit": 202.015425,
-        "qiRecovery": 14.050386,
-        "physicalResist": 27.749368,
-        "magicResist": 27.749368,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.403085
+        "health": 14322.639111,
+        "attack": 1718.716693,
+        "spirit": 250.27825,
+        "qiRecovery": 15.256956,
+        "physicalResist": 34.286551,
+        "magicResist": 34.286551,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 66.05565
       }
     },
     {
@@ -1317,17 +1317,17 @@
       "periodIndex": 0,
       "layer": 9,
       "stats": {
-        "health": 3835.10134,
-        "attack": 460.212161,
-        "spirit": 202.303343,
-        "qiRecovery": 14.057584,
-        "physicalResist": 27.761964,
-        "magicResist": 27.761964,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.460669
+        "health": 14394.252306,
+        "attack": 1727.310277,
+        "spirit": 250.459845,
+        "qiRecovery": 15.261496,
+        "physicalResist": 34.296616,
+        "magicResist": 34.296616,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 66.091969
       }
     },
     {
@@ -1335,17 +1335,17 @@
       "periodIndex": 0,
       "layer": 10,
       "stats": {
-        "health": 3865.548596,
-        "attack": 463.865831,
-        "spirit": 202.591261,
-        "qiRecovery": 14.064782,
-        "physicalResist": 27.774503,
-        "magicResist": 27.774503,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 56.518252
+        "health": 14466.223568,
+        "attack": 1735.946828,
+        "spirit": 250.641439,
+        "qiRecovery": 15.266036,
+        "physicalResist": 34.306664,
+        "magicResist": 34.306664,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 66.128288
       }
     },
     {
@@ -1353,17 +1353,17 @@
       "periodIndex": 1,
       "layer": 1,
       "stats": {
-        "health": 4445.380885,
-        "attack": 533.445706,
-        "spirit": 207.679933,
-        "qiRecovery": 14.191998,
-        "physicalResist": 27.987166,
-        "magicResist": 27.987166,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.535987
+        "health": 19529.401817,
+        "attack": 2343.528218,
+        "spirit": 261.568118,
+        "qiRecovery": 15.539203,
+        "physicalResist": 34.883473,
+        "magicResist": 34.883473,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.313624
       }
     },
     {
@@ -1371,17 +1371,17 @@
       "periodIndex": 1,
       "layer": 2,
       "stats": {
-        "health": 4485.991172,
-        "attack": 538.318941,
-        "spirit": 208.011038,
-        "qiRecovery": 14.200276,
-        "physicalResist": 28.000441,
-        "magicResist": 28.000441,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.602208
+        "health": 19627.048826,
+        "attack": 2355.245859,
+        "spirit": 261.749712,
+        "qiRecovery": 15.543743,
+        "physicalResist": 34.892619,
+        "magicResist": 34.892619,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.349942
       }
     },
     {
@@ -1389,17 +1389,17 @@
       "periodIndex": 1,
       "layer": 3,
       "stats": {
-        "health": 4526.97245,
-        "attack": 543.236694,
-        "spirit": 208.342144,
-        "qiRecovery": 14.208554,
-        "physicalResist": 28.013651,
-        "magicResist": 28.013651,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.668429
+        "health": 19725.18407,
+        "attack": 2367.022088,
+        "spirit": 261.931306,
+        "qiRecovery": 15.548283,
+        "physicalResist": 34.901751,
+        "magicResist": 34.901751,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.386261
       }
     },
     {
@@ -1407,17 +1407,17 @@
       "periodIndex": 1,
       "layer": 4,
       "stats": {
-        "health": 4568.328108,
-        "attack": 548.199373,
-        "spirit": 208.673249,
-        "qiRecovery": 14.216831,
-        "physicalResist": 28.026795,
-        "magicResist": 28.026795,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.73465
+        "health": 19823.80999,
+        "attack": 2378.857199,
+        "spirit": 262.112901,
+        "qiRecovery": 15.552823,
+        "physicalResist": 34.910869,
+        "magicResist": 34.910869,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.42258
       }
     },
     {
@@ -1425,17 +1425,17 @@
       "periodIndex": 1,
       "layer": 5,
       "stats": {
-        "health": 4610.061566,
-        "attack": 553.207388,
-        "spirit": 209.004355,
-        "qiRecovery": 14.225109,
-        "physicalResist": 28.039874,
-        "magicResist": 28.039874,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.800871
+        "health": 19922.92904,
+        "attack": 2390.751485,
+        "spirit": 262.294495,
+        "qiRecovery": 15.557362,
+        "physicalResist": 34.919974,
+        "magicResist": 34.919974,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.458899
       }
     },
     {
@@ -1443,17 +1443,17 @@
       "periodIndex": 1,
       "layer": 6,
       "stats": {
-        "health": 4652.176275,
-        "attack": 558.261153,
-        "spirit": 209.33546,
-        "qiRecovery": 14.233387,
-        "physicalResist": 28.052889,
-        "magicResist": 28.052889,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.867092
+        "health": 20022.543685,
+        "attack": 2402.705242,
+        "spirit": 262.476089,
+        "qiRecovery": 15.561902,
+        "physicalResist": 34.929065,
+        "magicResist": 34.929065,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.495218
       }
     },
     {
@@ -1461,17 +1461,17 @@
       "periodIndex": 1,
       "layer": 7,
       "stats": {
-        "health": 4694.675719,
-        "attack": 563.361086,
-        "spirit": 209.666566,
-        "qiRecovery": 14.241664,
-        "physicalResist": 28.06584,
-        "magicResist": 28.06584,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.933313
+        "health": 20122.656404,
+        "attack": 2414.718768,
+        "spirit": 262.657683,
+        "qiRecovery": 15.566442,
+        "physicalResist": 34.938142,
+        "magicResist": 34.938142,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.531537
       }
     },
     {
@@ -1479,17 +1479,17 @@
       "periodIndex": 1,
       "layer": 8,
       "stats": {
-        "health": 4737.563412,
-        "attack": 568.507609,
-        "spirit": 209.997671,
-        "qiRecovery": 14.249942,
-        "physicalResist": 28.078727,
-        "magicResist": 28.078727,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 57.999534
+        "health": 20223.269686,
+        "attack": 2426.792362,
+        "spirit": 262.839277,
+        "qiRecovery": 15.570982,
+        "physicalResist": 34.947206,
+        "magicResist": 34.947206,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.567855
       }
     },
     {
@@ -1497,17 +1497,17 @@
       "periodIndex": 1,
       "layer": 9,
       "stats": {
-        "health": 4780.8429,
-        "attack": 573.701148,
-        "spirit": 210.328777,
-        "qiRecovery": 14.258219,
-        "physicalResist": 28.091552,
-        "magicResist": 28.091552,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 58.065755
+        "health": 20324.386034,
+        "attack": 2438.926324,
+        "spirit": 263.020872,
+        "qiRecovery": 15.575522,
+        "physicalResist": 34.956256,
+        "magicResist": 34.956256,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.604174
       }
     },
     {
@@ -1515,17 +1515,17 @@
       "periodIndex": 1,
       "layer": 10,
       "stats": {
-        "health": 4824.517764,
-        "attack": 578.942132,
-        "spirit": 210.659882,
-        "qiRecovery": 14.266497,
-        "physicalResist": 28.104314,
-        "magicResist": 28.104314,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 58.131976
+        "health": 20426.007964,
+        "attack": 2451.120956,
+        "spirit": 263.202466,
+        "qiRecovery": 15.580062,
+        "physicalResist": 34.965293,
+        "magicResist": 34.965293,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 68.640493
       }
     },
     {
@@ -1533,17 +1533,17 @@
       "periodIndex": 2,
       "layer": 1,
       "stats": {
-        "health": 5548.195428,
-        "attack": 665.783451,
-        "spirit": 215.748554,
-        "qiRecovery": 14.393714,
-        "physicalResist": 28.292919,
-        "magicResist": 28.292919,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.149711
+        "health": 27575.110752,
+        "attack": 3309.01329,
+        "spirit": 274.129145,
+        "qiRecovery": 15.853229,
+        "physicalResist": 35.485273,
+        "magicResist": 35.485273,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 70.825829
       }
     },
     {
@@ -1551,17 +1551,17 @@
       "periodIndex": 2,
       "layer": 2,
       "stats": {
-        "health": 5605.52548,
-        "attack": 672.663058,
-        "spirit": 216.122847,
-        "qiRecovery": 14.403071,
-        "physicalResist": 28.306256,
-        "magicResist": 28.306256,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.224569
+        "health": 27712.986306,
+        "attack": 3325.558357,
+        "spirit": 274.310739,
+        "qiRecovery": 15.857768,
+        "physicalResist": 35.493537,
+        "magicResist": 35.493537,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 70.862148
       }
     },
     {
@@ -1569,17 +1569,17 @@
       "periodIndex": 2,
       "layer": 3,
       "stats": {
-        "health": 5663.447928,
-        "attack": 679.613751,
-        "spirit": 216.497141,
-        "qiRecovery": 14.412429,
-        "physicalResist": 28.319523,
-        "magicResist": 28.319523,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.299428
+        "health": 27851.551237,
+        "attack": 3342.186148,
+        "spirit": 274.492333,
+        "qiRecovery": 15.862308,
+        "physicalResist": 35.50179,
+        "magicResist": 35.50179,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 70.898467
       }
     },
     {
@@ -1587,17 +1587,17 @@
       "periodIndex": 2,
       "layer": 4,
       "stats": {
-        "health": 5721.968895,
-        "attack": 686.636267,
-        "spirit": 216.871434,
-        "qiRecovery": 14.421786,
-        "physicalResist": 28.33272,
-        "magicResist": 28.33272,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.374287
+        "health": 27990.808993,
+        "attack": 3358.897079,
+        "spirit": 274.673928,
+        "qiRecovery": 15.866848,
+        "physicalResist": 35.510031,
+        "magicResist": 35.510031,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 70.934786
       }
     },
     {
@@ -1605,17 +1605,17 @@
       "periodIndex": 2,
       "layer": 5,
       "stats": {
-        "health": 5781.094566,
-        "attack": 693.731348,
-        "spirit": 217.245727,
-        "qiRecovery": 14.431143,
-        "physicalResist": 28.345847,
-        "magicResist": 28.345847,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.449145
+        "health": 28130.763038,
+        "attack": 3375.691565,
+        "spirit": 274.855522,
+        "qiRecovery": 15.871388,
+        "physicalResist": 35.518259,
+        "magicResist": 35.518259,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 70.971104
       }
     },
     {
@@ -1623,17 +1623,17 @@
       "periodIndex": 2,
       "layer": 6,
       "stats": {
-        "health": 5840.831187,
-        "attack": 700.899742,
-        "spirit": 217.62002,
-        "qiRecovery": 14.440501,
-        "physicalResist": 28.358906,
-        "magicResist": 28.358906,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.524004
+        "health": 28271.416854,
+        "attack": 3392.570022,
+        "spirit": 275.037116,
+        "qiRecovery": 15.875928,
+        "physicalResist": 35.526477,
+        "magicResist": 35.526477,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 71.007423
       }
     },
     {
@@ -1641,17 +1641,17 @@
       "periodIndex": 2,
       "layer": 7,
       "stats": {
-        "health": 5901.185073,
-        "attack": 708.142209,
-        "spirit": 217.994313,
-        "qiRecovery": 14.449858,
-        "physicalResist": 28.371896,
-        "magicResist": 28.371896,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.598863
+        "health": 28412.773938,
+        "attack": 3409.532873,
+        "spirit": 275.21871,
+        "qiRecovery": 15.880468,
+        "physicalResist": 35.534682,
+        "magicResist": 35.534682,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 71.043742
       }
     },
     {
@@ -1659,17 +1659,17 @@
       "periodIndex": 2,
       "layer": 8,
       "stats": {
-        "health": 5962.162601,
-        "attack": 715.459512,
-        "spirit": 218.368607,
-        "qiRecovery": 14.459215,
-        "physicalResist": 28.384819,
-        "magicResist": 28.384819,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.673721
+        "health": 28554.837808,
+        "attack": 3426.580537,
+        "spirit": 275.400304,
+        "qiRecovery": 15.885008,
+        "physicalResist": 35.542876,
+        "magicResist": 35.542876,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 71.080061
       }
     },
     {
@@ -1677,17 +1677,17 @@
       "periodIndex": 2,
       "layer": 9,
       "stats": {
-        "health": 6023.770217,
-        "attack": 722.852426,
-        "spirit": 218.7429,
-        "qiRecovery": 14.468572,
-        "physicalResist": 28.397675,
-        "magicResist": 28.397675,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.74858
+        "health": 28697.611997,
+        "attack": 3443.71344,
+        "spirit": 275.581899,
+        "qiRecovery": 15.889547,
+        "physicalResist": 35.551058,
+        "magicResist": 35.551058,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 71.11638
       }
     },
     {
@@ -1695,17 +1695,17 @@
       "periodIndex": 2,
       "layer": 10,
       "stats": {
-        "health": 6086.014429,
-        "attack": 730.321732,
-        "spirit": 219.117193,
-        "qiRecovery": 14.47793,
-        "physicalResist": 28.410464,
-        "magicResist": 28.410464,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 59.823439
+        "health": 28841.100057,
+        "attack": 3460.932007,
+        "spirit": 275.763493,
+        "qiRecovery": 15.894087,
+        "physicalResist": 35.559229,
+        "magicResist": 35.559229,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 71.152699
       }
     },
     {
@@ -1713,17 +1713,17 @@
       "periodIndex": 3,
       "layer": 1,
       "stats": {
-        "health": 6998.916594,
-        "attack": 839.869991,
-        "spirit": 224.205865,
-        "qiRecovery": 14.605147,
-        "physicalResist": 28.577984,
-        "magicResist": 28.577984,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 60.841173
+        "health": 38935.485076,
+        "attack": 4672.258209,
+        "spirit": 286.690172,
+        "qiRecovery": 16.167254,
+        "physicalResist": 36.030384,
+        "magicResist": 36.030384,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.338034
       }
     },
     {
@@ -1731,17 +1731,17 @@
       "periodIndex": 3,
       "layer": 2,
       "stats": {
-        "health": 7079.629705,
-        "attack": 849.555565,
-        "spirit": 224.623346,
-        "qiRecovery": 14.615584,
-        "physicalResist": 28.591223,
-        "magicResist": 28.591223,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 60.924669
+        "health": 39130.162502,
+        "attack": 4695.6195,
+        "spirit": 286.871766,
+        "qiRecovery": 16.171794,
+        "physicalResist": 36.037888,
+        "magicResist": 36.037888,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.374353
       }
     },
     {
@@ -1749,17 +1749,17 @@
       "periodIndex": 3,
       "layer": 3,
       "stats": {
-        "health": 7161.273619,
-        "attack": 859.352834,
-        "spirit": 225.040827,
-        "qiRecovery": 14.626021,
-        "physicalResist": 28.604388,
-        "magicResist": 28.604388,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.008165
+        "health": 39325.813314,
+        "attack": 4719.097598,
+        "spirit": 287.05336,
+        "qiRecovery": 16.176334,
+        "physicalResist": 36.045382,
+        "magicResist": 36.045382,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.410672
       }
     },
     {
@@ -1767,17 +1767,17 @@
       "periodIndex": 3,
       "layer": 4,
       "stats": {
-        "health": 7243.859069,
-        "attack": 869.263088,
-        "spirit": 225.458308,
-        "qiRecovery": 14.636458,
-        "physicalResist": 28.617481,
-        "magicResist": 28.617481,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.091662
+        "health": 39522.442381,
+        "attack": 4742.693086,
+        "spirit": 287.234955,
+        "qiRecovery": 16.180874,
+        "physicalResist": 36.052866,
+        "magicResist": 36.052866,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.446991
       }
     },
     {
@@ -1785,17 +1785,17 @@
       "periodIndex": 3,
       "layer": 5,
       "stats": {
-        "health": 7327.396913,
-        "attack": 879.28763,
-        "spirit": 225.875788,
-        "qiRecovery": 14.646895,
-        "physicalResist": 28.630501,
-        "magicResist": 28.630501,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.175158
+        "health": 39720.054593,
+        "attack": 4766.406551,
+        "spirit": 287.416549,
+        "qiRecovery": 16.185414,
+        "physicalResist": 36.06034,
+        "magicResist": 36.06034,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.48331
       }
     },
     {
@@ -1803,17 +1803,17 @@
       "periodIndex": 3,
       "layer": 6,
       "stats": {
-        "health": 7411.898135,
-        "attack": 889.427776,
-        "spirit": 226.293269,
-        "qiRecovery": 14.657332,
-        "physicalResist": 28.64345,
-        "magicResist": 28.64345,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.258654
+        "health": 39918.654866,
+        "attack": 4790.238584,
+        "spirit": 287.598143,
+        "qiRecovery": 16.189954,
+        "physicalResist": 36.067804,
+        "magicResist": 36.067804,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.519629
       }
     },
     {
@@ -1821,17 +1821,17 @@
       "periodIndex": 3,
       "layer": 7,
       "stats": {
-        "health": 7497.373844,
-        "attack": 899.684861,
-        "spirit": 226.71075,
-        "qiRecovery": 14.667769,
-        "physicalResist": 28.656327,
-        "magicResist": 28.656327,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.34215
+        "health": 40118.24814,
+        "attack": 4814.189777,
+        "spirit": 287.779737,
+        "qiRecovery": 16.194493,
+        "physicalResist": 36.075257,
+        "magicResist": 36.075257,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.555947
       }
     },
     {
@@ -1839,17 +1839,17 @@
       "periodIndex": 3,
       "layer": 8,
       "stats": {
-        "health": 7583.835279,
-        "attack": 910.060233,
-        "spirit": 227.128231,
-        "qiRecovery": 14.678206,
-        "physicalResist": 28.669134,
-        "magicResist": 28.669134,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.425646
+        "health": 40318.839381,
+        "attack": 4838.260726,
+        "spirit": 287.961331,
+        "qiRecovery": 16.199033,
+        "physicalResist": 36.082701,
+        "magicResist": 36.082701,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.592266
       }
     },
     {
@@ -1857,17 +1857,17 @@
       "periodIndex": 3,
       "layer": 9,
       "stats": {
-        "health": 7671.293807,
-        "attack": 920.555257,
-        "spirit": 227.545712,
-        "qiRecovery": 14.688643,
-        "physicalResist": 28.681871,
-        "magicResist": 28.681871,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.509142
+        "health": 40520.433578,
+        "attack": 4862.452029,
+        "spirit": 288.142926,
+        "qiRecovery": 16.203573,
+        "physicalResist": 36.090134,
+        "magicResist": 36.090134,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.628585
       }
     },
     {
@@ -1875,17 +1875,17 @@
       "periodIndex": 3,
       "layer": 10,
       "stats": {
-        "health": 7759.760926,
-        "attack": 931.171311,
-        "spirit": 227.963193,
-        "qiRecovery": 14.69908,
-        "physicalResist": 28.694539,
-        "magicResist": 28.694539,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 61.592639
+        "health": 40723.035746,
+        "attack": 4886.764289,
+        "spirit": 288.32452,
+        "qiRecovery": 16.208113,
+        "physicalResist": 36.097557,
+        "magicResist": 36.097557,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 73.664904
       }
     },
     {
@@ -1893,17 +1893,17 @@
       "periodIndex": 4,
       "layer": 1,
       "stats": {
-        "health": 8923.725065,
-        "attack": 1070.847008,
-        "spirit": 233.051865,
-        "qiRecovery": 14.826297,
-        "physicalResist": 28.843576,
-        "magicResist": 28.843576,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 62.610373
+        "health": 54976.098257,
+        "attack": 6597.131791,
+        "spirit": 299.251199,
+        "qiRecovery": 16.48128,
+        "physicalResist": 36.526455,
+        "magicResist": 36.526455,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 75.85024
       }
     },
     {
@@ -1911,17 +1911,17 @@
       "periodIndex": 4,
       "layer": 2,
       "stats": {
-        "health": 9037.348921,
-        "attack": 1084.481871,
-        "spirit": 233.512533,
-        "qiRecovery": 14.837813,
-        "physicalResist": 28.856597,
-        "magicResist": 28.856597,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 62.702507
+        "health": 55250.978748,
+        "attack": 6630.11745,
+        "spirit": 299.432793,
+        "qiRecovery": 16.48582,
+        "physicalResist": 36.5333,
+        "magicResist": 36.5333,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 75.886559
       }
     },
     {
@@ -1929,17 +1929,17 @@
       "periodIndex": 4,
       "layer": 3,
       "stats": {
-        "health": 9152.419525,
-        "attack": 1098.290343,
-        "spirit": 233.973202,
-        "qiRecovery": 14.84933,
-        "physicalResist": 28.869542,
-        "magicResist": 28.869542,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 62.79464
+        "health": 55527.233642,
+        "attack": 6663.268037,
+        "spirit": 299.614387,
+        "qiRecovery": 16.49036,
+        "physicalResist": 36.540136,
+        "magicResist": 36.540136,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 75.922877
       }
     },
     {
@@ -1947,17 +1947,17 @@
       "periodIndex": 4,
       "layer": 4,
       "stats": {
-        "health": 9268.955298,
-        "attack": 1112.274636,
-        "spirit": 234.43387,
-        "qiRecovery": 14.860847,
-        "physicalResist": 28.882413,
-        "magicResist": 28.882413,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 62.886774
+        "health": 55804.86981,
+        "attack": 6696.584377,
+        "spirit": 299.795982,
+        "qiRecovery": 16.4949,
+        "physicalResist": 36.546963,
+        "magicResist": 36.546963,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 75.959196
       }
     },
     {
@@ -1965,17 +1965,17 @@
       "periodIndex": 4,
       "layer": 5,
       "stats": {
-        "health": 9386.974895,
-        "attack": 1126.436987,
-        "spirit": 234.894539,
-        "qiRecovery": 14.872363,
-        "physicalResist": 28.89521,
-        "magicResist": 28.89521,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 62.978908
+        "health": 56083.894159,
+        "attack": 6730.067299,
+        "spirit": 299.977576,
+        "qiRecovery": 16.499439,
+        "physicalResist": 36.553781,
+        "magicResist": 36.553781,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 75.995515
       }
     },
     {
@@ -1983,17 +1983,17 @@
       "periodIndex": 4,
       "layer": 6,
       "stats": {
-        "health": 9506.49721,
-        "attack": 1140.779665,
-        "spirit": 235.355208,
-        "qiRecovery": 14.88388,
-        "physicalResist": 28.907933,
-        "magicResist": 28.907933,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 63.071042
+        "health": 56364.31363,
+        "attack": 6763.717636,
+        "spirit": 300.15917,
+        "qiRecovery": 16.503979,
+        "physicalResist": 36.56059,
+        "magicResist": 36.56059,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 76.031834
       }
     },
     {
@@ -2001,17 +2001,17 @@
       "periodIndex": 4,
       "layer": 7,
       "stats": {
-        "health": 9627.541377,
-        "attack": 1155.304965,
-        "spirit": 235.815876,
-        "qiRecovery": 14.895397,
-        "physicalResist": 28.920584,
-        "magicResist": 28.920584,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 63.163175
+        "health": 56646.135198,
+        "attack": 6797.536224,
+        "spirit": 300.340764,
+        "qiRecovery": 16.508519,
+        "physicalResist": 36.56739,
+        "magicResist": 36.56739,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 76.068153
       }
     },
     {
@@ -2019,17 +2019,17 @@
       "periodIndex": 4,
       "layer": 8,
       "stats": {
-        "health": 9750.126774,
-        "attack": 1170.015213,
-        "spirit": 236.276545,
-        "qiRecovery": 14.906914,
-        "physicalResist": 28.933162,
-        "magicResist": 28.933162,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 63.255309
+        "health": 56929.365874,
+        "attack": 6831.523905,
+        "spirit": 300.522359,
+        "qiRecovery": 16.513059,
+        "physicalResist": 36.574182,
+        "magicResist": 36.574182,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 76.104472
       }
     },
     {
@@ -2037,17 +2037,17 @@
       "periodIndex": 4,
       "layer": 9,
       "stats": {
-        "health": 9874.273023,
-        "attack": 1184.912763,
-        "spirit": 236.737213,
-        "qiRecovery": 14.91843,
-        "physicalResist": 28.945669,
-        "magicResist": 28.945669,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 63.347443
+        "health": 57214.012703,
+        "attack": 6865.681524,
+        "spirit": 300.703953,
+        "qiRecovery": 16.517599,
+        "physicalResist": 36.580964,
+        "magicResist": 36.580964,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 76.140791
       }
     },
     {
@@ -2055,17 +2055,17 @@
       "periodIndex": 4,
       "layer": 10,
       "stats": {
-        "health": 10000.0,
-        "attack": 1200.0,
-        "spirit": 237.197882,
-        "qiRecovery": 14.929947,
-        "physicalResist": 28.958105,
-        "magicResist": 28.958105,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 63.439576
+        "health": 57500.082767,
+        "attack": 6900.009932,
+        "spirit": 300.885547,
+        "qiRecovery": 16.522139,
+        "physicalResist": 36.587738,
+        "magicResist": 36.587738,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 76.177109
       }
     },
     {
@@ -2073,17 +2073,17 @@
       "periodIndex": 0,
       "layer": 1,
       "stats": {
-        "health": 18000.0,
-        "attack": 2160.0,
-        "spirit": 258.598941,
-        "qiRecovery": 15.464974,
-        "physicalResist": 29.467176,
-        "magicResist": 29.467176,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 67.719788
+        "health": 162150.233402,
+        "attack": 19458.028008,
+        "spirit": 338.63269,
+        "qiRecovery": 17.465817,
+        "physicalResist": 37.828206,
+        "magicResist": 37.828206,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.726538
       }
     },
     {
@@ -2091,17 +2091,17 @@
       "periodIndex": 0,
       "layer": 2,
       "stats": {
-        "health": 18142.903811,
-        "attack": 2177.148457,
-        "spirit": 258.886859,
-        "qiRecovery": 15.472171,
-        "physicalResist": 29.473218,
-        "magicResist": 29.473218,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 67.777372
+        "health": 162960.984569,
+        "attack": 19555.318148,
+        "spirit": 338.814284,
+        "qiRecovery": 17.470357,
+        "physicalResist": 37.833464,
+        "magicResist": 37.833464,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.762857
       }
     },
     {
@@ -2109,17 +2109,17 @@
       "periodIndex": 0,
       "layer": 3,
       "stats": {
-        "health": 18286.94215,
-        "attack": 2194.433058,
-        "spirit": 259.174776,
-        "qiRecovery": 15.479369,
-        "physicalResist": 29.479242,
-        "magicResist": 29.479242,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 67.834955
+        "health": 163775.789492,
+        "attack": 19653.094739,
+        "spirit": 338.995879,
+        "qiRecovery": 17.474897,
+        "physicalResist": 37.838715,
+        "magicResist": 37.838715,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.799176
       }
     },
     {
@@ -2127,17 +2127,17 @@
       "periodIndex": 0,
       "layer": 4,
       "stats": {
-        "health": 18432.124023,
-        "attack": 2211.854883,
-        "spirit": 259.462694,
-        "qiRecovery": 15.486567,
-        "physicalResist": 29.485247,
-        "magicResist": 29.485247,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 67.892539
+        "health": 164594.668439,
+        "attack": 19751.360213,
+        "spirit": 339.177473,
+        "qiRecovery": 17.479437,
+        "physicalResist": 37.843961,
+        "magicResist": 37.843961,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.835495
       }
     },
     {
@@ -2145,17 +2145,17 @@
       "periodIndex": 0,
       "layer": 5,
       "stats": {
-        "health": 18578.45851,
-        "attack": 2229.415021,
-        "spirit": 259.750612,
-        "qiRecovery": 15.493765,
-        "physicalResist": 29.491233,
-        "magicResist": 29.491233,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 67.950122
+        "health": 165417.641781,
+        "attack": 19850.117014,
+        "spirit": 339.359067,
+        "qiRecovery": 17.483977,
+        "physicalResist": 37.849201,
+        "magicResist": 37.849201,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.871813
       }
     },
     {
@@ -2163,17 +2163,17 @@
       "periodIndex": 0,
       "layer": 6,
       "stats": {
-        "health": 18725.954762,
-        "attack": 2247.114571,
-        "spirit": 260.03853,
-        "qiRecovery": 15.500963,
-        "physicalResist": 29.4972,
-        "magicResist": 29.4972,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 68.007706
+        "health": 166244.72999,
+        "attack": 19949.367599,
+        "spirit": 339.540661,
+        "qiRecovery": 17.488517,
+        "physicalResist": 37.854435,
+        "magicResist": 37.854435,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.908132
       }
     },
     {
@@ -2181,17 +2181,17 @@
       "periodIndex": 0,
       "layer": 7,
       "stats": {
-        "health": 18874.622,
-        "attack": 2264.95464,
-        "spirit": 260.326448,
-        "qiRecovery": 15.508161,
-        "physicalResist": 29.503149,
-        "magicResist": 29.503149,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 68.06529
+        "health": 167075.95364,
+        "attack": 20049.114437,
+        "spirit": 339.722256,
+        "qiRecovery": 17.493056,
+        "physicalResist": 37.859663,
+        "magicResist": 37.859663,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.944451
       }
     },
     {
@@ -2199,17 +2199,17 @@
       "periodIndex": 0,
       "layer": 8,
       "stats": {
-        "health": 19024.469523,
-        "attack": 2282.936343,
-        "spirit": 260.614366,
-        "qiRecovery": 15.515359,
-        "physicalResist": 29.50908,
-        "magicResist": 29.50908,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 68.122873
+        "health": 167911.333408,
+        "attack": 20149.360009,
+        "spirit": 339.90385,
+        "qiRecovery": 17.497596,
+        "physicalResist": 37.864885,
+        "magicResist": 37.864885,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 83.98077
       }
     },
     {
@@ -2217,17 +2217,17 @@
       "periodIndex": 0,
       "layer": 9,
       "stats": {
-        "health": 19175.506701,
-        "attack": 2301.060804,
-        "spirit": 260.902283,
-        "qiRecovery": 15.522557,
-        "physicalResist": 29.514992,
-        "magicResist": 29.514992,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 68.180457
+        "health": 168750.890075,
+        "attack": 20250.106809,
+        "spirit": 340.085444,
+        "qiRecovery": 17.502136,
+        "physicalResist": 37.870101,
+        "magicResist": 37.870101,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 84.017089
       }
     },
     {
@@ -2235,17 +2235,17 @@
       "periodIndex": 0,
       "layer": 10,
       "stats": {
-        "health": 19327.742978,
-        "attack": 2319.329157,
-        "spirit": 261.190201,
-        "qiRecovery": 15.529755,
-        "physicalResist": 29.520886,
-        "magicResist": 29.520886,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 68.23804
+        "health": 169594.644526,
+        "attack": 20351.357343,
+        "spirit": 340.267038,
+        "qiRecovery": 17.506676,
+        "physicalResist": 37.875311,
+        "magicResist": 37.875311,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 84.053408
       }
     },
     {
@@ -2253,17 +2253,17 @@
       "periodIndex": 1,
       "layer": 1,
       "stats": {
-        "health": 22226.904425,
-        "attack": 2667.228531,
-        "spirit": 266.278873,
-        "qiRecovery": 15.656972,
-        "physicalResist": 29.622134,
-        "magicResist": 29.622134,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.255775
+        "health": 228952.77011,
+        "attack": 27474.332413,
+        "spirit": 351.193717,
+        "qiRecovery": 17.779843,
+        "physicalResist": 38.178291,
+        "magicResist": 38.178291,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.238743
       }
     },
     {
@@ -2271,17 +2271,17 @@
       "periodIndex": 1,
       "layer": 2,
       "stats": {
-        "health": 22429.95586,
-        "attack": 2691.594703,
-        "spirit": 266.609979,
-        "qiRecovery": 15.665249,
-        "physicalResist": 29.628536,
-        "magicResist": 29.628536,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.321996
+        "health": 230097.53396,
+        "attack": 27611.704075,
+        "spirit": 351.375311,
+        "qiRecovery": 17.784383,
+        "physicalResist": 38.183158,
+        "magicResist": 38.183158,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.275062
       }
     },
     {
@@ -2289,17 +2289,17 @@
       "periodIndex": 1,
       "layer": 3,
       "stats": {
-        "health": 22634.86225,
-        "attack": 2716.18347,
-        "spirit": 266.941084,
-        "qiRecovery": 15.673527,
-        "physicalResist": 29.634916,
-        "magicResist": 29.634916,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.388217
+        "health": 231248.02163,
+        "attack": 27749.762596,
+        "spirit": 351.556906,
+        "qiRecovery": 17.788923,
+        "physicalResist": 38.188019,
+        "magicResist": 38.188019,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.311381
       }
     },
     {
@@ -2307,17 +2307,17 @@
       "periodIndex": 1,
       "layer": 4,
       "stats": {
-        "health": 22841.64054,
-        "attack": 2740.996865,
-        "spirit": 267.27219,
-        "qiRecovery": 15.681805,
-        "physicalResist": 29.641274,
-        "magicResist": 29.641274,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.454438
+        "health": 232404.261738,
+        "attack": 27888.511409,
+        "spirit": 351.7385,
+        "qiRecovery": 17.793462,
+        "physicalResist": 38.192875,
+        "magicResist": 38.192875,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.3477
       }
     },
     {
@@ -2325,17 +2325,17 @@
       "periodIndex": 1,
       "layer": 5,
       "stats": {
-        "health": 23050.30783,
-        "attack": 2766.03694,
-        "spirit": 267.603295,
-        "qiRecovery": 15.690082,
-        "physicalResist": 29.64761,
-        "magicResist": 29.64761,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.520659
+        "health": 233566.283047,
+        "attack": 28027.953966,
+        "spirit": 351.920094,
+        "qiRecovery": 17.798002,
+        "physicalResist": 38.197726,
+        "magicResist": 38.197726,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.384019
       }
     },
     {
@@ -2343,17 +2343,17 @@
       "periodIndex": 1,
       "layer": 6,
       "stats": {
-        "health": 23260.881377,
-        "attack": 2791.305765,
-        "spirit": 267.934401,
-        "qiRecovery": 15.69836,
-        "physicalResist": 29.653924,
-        "magicResist": 29.653924,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.58688
+        "health": 234734.114462,
+        "attack": 28168.093735,
+        "spirit": 352.101688,
+        "qiRecovery": 17.802542,
+        "physicalResist": 38.202571,
+        "magicResist": 38.202571,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.420338
       }
     },
     {
@@ -2361,17 +2361,17 @@
       "periodIndex": 1,
       "layer": 7,
       "stats": {
-        "health": 23473.378595,
-        "attack": 2816.805431,
-        "spirit": 268.265506,
-        "qiRecovery": 15.706638,
-        "physicalResist": 29.660217,
-        "magicResist": 29.660217,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.653101
+        "health": 235907.785035,
+        "attack": 28308.934204,
+        "spirit": 352.283283,
+        "qiRecovery": 17.807082,
+        "physicalResist": 38.207411,
+        "magicResist": 38.207411,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.456657
       }
     },
     {
@@ -2379,17 +2379,17 @@
       "periodIndex": 1,
       "layer": 8,
       "stats": {
-        "health": 23687.817058,
-        "attack": 2842.538047,
-        "spirit": 268.596612,
-        "qiRecovery": 15.714915,
-        "physicalResist": 29.666488,
-        "magicResist": 29.666488,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.719322
+        "health": 237087.32396,
+        "attack": 28450.478875,
+        "spirit": 352.464877,
+        "qiRecovery": 17.811622,
+        "physicalResist": 38.212246,
+        "magicResist": 38.212246,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.492975
       }
     },
     {
@@ -2397,17 +2397,17 @@
       "periodIndex": 1,
       "layer": 9,
       "stats": {
-        "health": 23904.214501,
-        "attack": 2868.50574,
-        "spirit": 268.927717,
-        "qiRecovery": 15.723193,
-        "physicalResist": 29.672738,
-        "magicResist": 29.672738,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.785543
+        "health": 238272.76058,
+        "attack": 28592.73127,
+        "spirit": 352.646471,
+        "qiRecovery": 17.816162,
+        "physicalResist": 38.217075,
+        "magicResist": 38.217075,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.529294
       }
     },
     {
@@ -2415,17 +2415,17 @@
       "periodIndex": 1,
       "layer": 10,
       "stats": {
-        "health": 24122.588818,
-        "attack": 2894.710658,
-        "spirit": 269.258823,
-        "qiRecovery": 15.731471,
-        "physicalResist": 29.678967,
-        "magicResist": 29.678967,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 69.851765
+        "health": 239464.124382,
+        "attack": 28735.694926,
+        "spirit": 352.828065,
+        "qiRecovery": 17.820702,
+        "physicalResist": 38.221899,
+        "magicResist": 38.221899,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 86.565613
       }
     },
     {
@@ -2433,17 +2433,17 @@
       "periodIndex": 2,
       "layer": 1,
       "stats": {
-        "health": 27740.97714,
-        "attack": 3328.917257,
-        "spirit": 274.347495,
-        "qiRecovery": 15.858687,
-        "physicalResist": 29.772095,
-        "magicResist": 29.772095,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 70.869499
+        "health": 323276.567916,
+        "attack": 38793.18815,
+        "spirit": 363.754744,
+        "qiRecovery": 18.093869,
+        "physicalResist": 38.502792,
+        "magicResist": 38.502792,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 88.750949
       }
     },
     {
@@ -2451,17 +2451,17 @@
       "periodIndex": 2,
       "layer": 2,
       "stats": {
-        "health": 28027.627398,
-        "attack": 3363.315288,
-        "spirit": 274.721788,
-        "qiRecovery": 15.868045,
-        "physicalResist": 29.778757,
-        "magicResist": 29.778757,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 70.944358
+        "health": 324892.950756,
+        "attack": 38987.154091,
+        "spirit": 363.936338,
+        "qiRecovery": 18.098408,
+        "physicalResist": 38.507309,
+        "magicResist": 38.507309,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 88.787268
       }
     },
     {
@@ -2469,17 +2469,17 @@
       "periodIndex": 2,
       "layer": 3,
       "stats": {
-        "health": 28317.239642,
-        "attack": 3398.068757,
-        "spirit": 275.096081,
-        "qiRecovery": 15.877402,
-        "physicalResist": 29.785395,
-        "magicResist": 29.785395,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.019216
+        "health": 326517.41551,
+        "attack": 39182.089861,
+        "spirit": 364.117933,
+        "qiRecovery": 18.102948,
+        "physicalResist": 38.511822,
+        "magicResist": 38.511822,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 88.823587
       }
     },
     {
@@ -2487,17 +2487,17 @@
       "periodIndex": 2,
       "layer": 4,
       "stats": {
-        "health": 28609.844477,
-        "attack": 3433.181337,
-        "spirit": 275.470375,
-        "qiRecovery": 15.886759,
-        "physicalResist": 29.792009,
-        "magicResist": 29.792009,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.094075
+        "health": 328150.002587,
+        "attack": 39378.00031,
+        "spirit": 364.299527,
+        "qiRecovery": 18.107488,
+        "physicalResist": 38.51633,
+        "magicResist": 38.51633,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 88.859905
       }
     },
     {
@@ -2505,17 +2505,17 @@
       "periodIndex": 2,
       "layer": 5,
       "stats": {
-        "health": 28905.472828,
-        "attack": 3468.656739,
-        "spirit": 275.844668,
-        "qiRecovery": 15.896117,
-        "physicalResist": 29.798597,
-        "magicResist": 29.798597,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.168934
+        "health": 329790.7526,
+        "attack": 39574.890312,
+        "spirit": 364.481121,
+        "qiRecovery": 18.112028,
+        "physicalResist": 38.520833,
+        "magicResist": 38.520833,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 88.896224
       }
     },
     {
@@ -2523,17 +2523,17 @@
       "periodIndex": 2,
       "layer": 6,
       "stats": {
-        "health": 29204.155935,
-        "attack": 3504.498712,
-        "spirit": 276.218961,
-        "qiRecovery": 15.905474,
-        "physicalResist": 29.805162,
-        "magicResist": 29.805162,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.243792
+        "health": 331439.706363,
+        "attack": 39772.764764,
+        "spirit": 364.662715,
+        "qiRecovery": 18.116568,
+        "physicalResist": 38.525332,
+        "magicResist": 38.525332,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 88.932543
       }
     },
     {
@@ -2541,17 +2541,17 @@
       "periodIndex": 2,
       "layer": 7,
       "stats": {
-        "health": 29505.925364,
-        "attack": 3540.711044,
-        "spirit": 276.593254,
-        "qiRecovery": 15.914831,
-        "physicalResist": 29.811701,
-        "magicResist": 29.811701,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.318651
+        "health": 333096.904895,
+        "attack": 39971.628587,
+        "spirit": 364.84431,
+        "qiRecovery": 18.121108,
+        "physicalResist": 38.529825,
+        "magicResist": 38.529825,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 88.968862
       }
     },
     {
@@ -2559,17 +2559,17 @@
       "periodIndex": 2,
       "layer": 8,
       "stats": {
-        "health": 29810.813006,
-        "attack": 3577.297561,
-        "spirit": 276.967547,
-        "qiRecovery": 15.924189,
-        "physicalResist": 29.818217,
-        "magicResist": 29.818217,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.393509
+        "health": 334762.389419,
+        "attack": 40171.48673,
+        "spirit": 365.025904,
+        "qiRecovery": 18.125648,
+        "physicalResist": 38.534314,
+        "magicResist": 38.534314,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 89.005181
       }
     },
     {
@@ -2577,17 +2577,17 @@
       "periodIndex": 2,
       "layer": 9,
       "stats": {
-        "health": 30118.851083,
-        "attack": 3614.26213,
-        "spirit": 277.341841,
-        "qiRecovery": 15.933546,
-        "physicalResist": 29.824709,
-        "magicResist": 29.824709,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.468368
+        "health": 336436.201367,
+        "attack": 40372.344164,
+        "spirit": 365.207498,
+        "qiRecovery": 18.130187,
+        "physicalResist": 38.538799,
+        "magicResist": 38.538799,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 89.0415
       }
     },
     {
@@ -2595,17 +2595,17 @@
       "periodIndex": 2,
       "layer": 10,
       "stats": {
-        "health": 30430.072147,
-        "attack": 3651.608658,
-        "spirit": 277.716134,
-        "qiRecovery": 15.942903,
-        "physicalResist": 29.831176,
-        "magicResist": 29.831176,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 71.543227
+        "health": 338118.382373,
+        "attack": 40574.205885,
+        "spirit": 365.389092,
+        "qiRecovery": 18.134727,
+        "physicalResist": 38.543278,
+        "magicResist": 38.543278,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 89.077818
       }
     },
     {
@@ -2613,17 +2613,17 @@
       "periodIndex": 3,
       "layer": 1,
       "stats": {
-        "health": 34994.582969,
-        "attack": 4199.349956,
-        "spirit": 282.804806,
-        "qiRecovery": 16.07012,
-        "physicalResist": 29.916799,
-        "magicResist": 29.916799,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 72.560961
+        "health": 456459.816204,
+        "attack": 54775.177944,
+        "spirit": 376.315771,
+        "qiRecovery": 18.407894,
+        "physicalResist": 38.804414,
+        "magicResist": 38.804414,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.263154
       }
     },
     {
@@ -2631,17 +2631,17 @@
       "periodIndex": 3,
       "layer": 2,
       "stats": {
-        "health": 35398.148527,
-        "attack": 4247.777823,
-        "spirit": 283.222287,
-        "qiRecovery": 16.080557,
-        "physicalResist": 29.923638,
-        "magicResist": 29.923638,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 72.644457
+        "health": 458742.115285,
+        "attack": 55049.053834,
+        "spirit": 376.497365,
+        "qiRecovery": 18.412434,
+        "physicalResist": 38.808618,
+        "magicResist": 38.808618,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.299473
       }
     },
     {
@@ -2649,17 +2649,17 @@
       "periodIndex": 3,
       "layer": 3,
       "stats": {
-        "health": 35806.368094,
-        "attack": 4296.764171,
-        "spirit": 283.639768,
-        "qiRecovery": 16.090994,
-        "physicalResist": 29.93045,
-        "magicResist": 29.93045,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 72.727954
+        "health": 461035.825861,
+        "attack": 55324.299103,
+        "spirit": 376.67896,
+        "qiRecovery": 18.416974,
+        "physicalResist": 38.812819,
+        "magicResist": 38.812819,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.335792
       }
     },
     {
@@ -2667,17 +2667,17 @@
       "periodIndex": 3,
       "layer": 4,
       "stats": {
-        "health": 36219.295344,
-        "attack": 4346.315441,
-        "spirit": 284.057248,
-        "qiRecovery": 16.101431,
-        "physicalResist": 29.937234,
-        "magicResist": 29.937234,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 72.81145
+        "health": 463341.004991,
+        "attack": 55600.920599,
+        "spirit": 376.860554,
+        "qiRecovery": 18.421514,
+        "physicalResist": 38.817015,
+        "magicResist": 38.817015,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.372111
       }
     },
     {
@@ -2685,17 +2685,17 @@
       "periodIndex": 3,
       "layer": 5,
       "stats": {
-        "health": 36636.984565,
-        "attack": 4396.438148,
-        "spirit": 284.474729,
-        "qiRecovery": 16.111868,
-        "physicalResist": 29.943992,
-        "magicResist": 29.943992,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 72.894946
+        "health": 465657.710016,
+        "attack": 55878.925202,
+        "spirit": 377.042148,
+        "qiRecovery": 18.426054,
+        "physicalResist": 38.821207,
+        "magicResist": 38.821207,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.40843
       }
     },
     {
@@ -2703,17 +2703,17 @@
       "periodIndex": 3,
       "layer": 6,
       "stats": {
-        "health": 37059.490674,
-        "attack": 4447.138881,
-        "spirit": 284.89221,
-        "qiRecovery": 16.122305,
-        "physicalResist": 29.950723,
-        "magicResist": 29.950723,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 72.978442
+        "health": 467985.998566,
+        "attack": 56158.319828,
+        "spirit": 377.223742,
+        "qiRecovery": 18.430594,
+        "physicalResist": 38.825394,
+        "magicResist": 38.825394,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.444748
       }
     },
     {
@@ -2721,17 +2721,17 @@
       "periodIndex": 3,
       "layer": 7,
       "stats": {
-        "health": 37486.86922,
-        "attack": 4498.424306,
-        "spirit": 285.309691,
-        "qiRecovery": 16.132742,
-        "physicalResist": 29.957427,
-        "magicResist": 29.957427,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 73.061938
+        "health": 470325.928559,
+        "attack": 56439.111427,
+        "spirit": 377.405337,
+        "qiRecovery": 18.435133,
+        "physicalResist": 38.829577,
+        "magicResist": 38.829577,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.481067
       }
     },
     {
@@ -2739,17 +2739,17 @@
       "periodIndex": 3,
       "layer": 8,
       "stats": {
-        "health": 37919.176394,
-        "attack": 4550.301167,
-        "spirit": 285.727172,
-        "qiRecovery": 16.143179,
-        "physicalResist": 29.964105,
-        "magicResist": 29.964105,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 73.145434
+        "health": 472677.558201,
+        "attack": 56721.306984,
+        "spirit": 377.586931,
+        "qiRecovery": 18.439673,
+        "physicalResist": 38.833757,
+        "magicResist": 38.833757,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.517386
       }
     },
     {
@@ -2757,17 +2757,17 @@
       "periodIndex": 3,
       "layer": 9,
       "stats": {
-        "health": 38356.469033,
-        "attack": 4602.776284,
-        "spirit": 286.144653,
-        "qiRecovery": 16.153616,
-        "physicalResist": 29.970756,
-        "magicResist": 29.970756,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 73.228931
+        "health": 475040.945992,
+        "attack": 57004.913519,
+        "spirit": 377.768525,
+        "qiRecovery": 18.444213,
+        "physicalResist": 38.837931,
+        "magicResist": 38.837931,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.553705
       }
     },
     {
@@ -2775,17 +2775,17 @@
       "periodIndex": 3,
       "layer": 10,
       "stats": {
-        "health": 38798.804632,
-        "attack": 4655.856556,
-        "spirit": 286.562134,
-        "qiRecovery": 16.164053,
-        "physicalResist": 29.977381,
-        "magicResist": 29.977381,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 73.312427
+        "health": 477416.150722,
+        "attack": 57289.938087,
+        "spirit": 377.950119,
+        "qiRecovery": 18.448753,
+        "physicalResist": 38.842102,
+        "magicResist": 38.842102,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 91.590024
       }
     },
     {
@@ -2793,17 +2793,17 @@
       "periodIndex": 4,
       "layer": 1,
       "stats": {
-        "health": 44618.625326,
-        "attack": 5354.235039,
-        "spirit": 291.650806,
-        "qiRecovery": 16.29127,
-        "physicalResist": 30.056084,
-        "magicResist": 30.056084,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.330161
+        "health": 644511.803475,
+        "attack": 77341.416417,
+        "spirit": 388.876798,
+        "qiRecovery": 18.72192,
+        "physicalResist": 39.085493,
+        "magicResist": 39.085493,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 93.77536
       }
     },
     {
@@ -2811,17 +2811,17 @@
       "periodIndex": 4,
       "layer": 2,
       "stats": {
-        "health": 45186.744605,
-        "attack": 5422.409353,
-        "spirit": 292.111474,
-        "qiRecovery": 16.302787,
-        "physicalResist": 30.063027,
-        "magicResist": 30.063027,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.422295
+        "health": 647734.362493,
+        "attack": 77728.123499,
+        "spirit": 389.058393,
+        "qiRecovery": 18.72646,
+        "physicalResist": 39.089417,
+        "magicResist": 39.089417,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 93.811679
       }
     },
     {
@@ -2829,17 +2829,17 @@
       "periodIndex": 4,
       "layer": 3,
       "stats": {
-        "health": 45762.097624,
-        "attack": 5491.451715,
-        "spirit": 292.572143,
-        "qiRecovery": 16.314304,
-        "physicalResist": 30.069941,
-        "magicResist": 30.069941,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.514429
+        "health": 650973.034305,
+        "attack": 78116.764117,
+        "spirit": 389.239987,
+        "qiRecovery": 18.731,
+        "physicalResist": 39.093336,
+        "magicResist": 39.093336,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 93.847997
       }
     },
     {
@@ -2847,17 +2847,17 @@
       "periodIndex": 4,
       "layer": 4,
       "stats": {
-        "health": 46344.776488,
-        "attack": 5561.373179,
-        "spirit": 293.032811,
-        "qiRecovery": 16.32582,
-        "physicalResist": 30.076825,
-        "magicResist": 30.076825,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.606562
+        "health": 654227.899477,
+        "attack": 78507.347937,
+        "spirit": 389.421581,
+        "qiRecovery": 18.73554,
+        "physicalResist": 39.097252,
+        "magicResist": 39.097252,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 93.884316
       }
     },
     {
@@ -2865,17 +2865,17 @@
       "periodIndex": 4,
       "layer": 5,
       "stats": {
-        "health": 46934.874475,
-        "attack": 5632.184937,
-        "spirit": 293.49348,
-        "qiRecovery": 16.337337,
-        "physicalResist": 30.083681,
-        "magicResist": 30.083681,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.698696
+        "health": 657499.038974,
+        "attack": 78899.884677,
+        "spirit": 389.603175,
+        "qiRecovery": 18.740079,
+        "physicalResist": 39.101163,
+        "magicResist": 39.101163,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 93.920635
       }
     },
     {
@@ -2883,17 +2883,17 @@
       "periodIndex": 4,
       "layer": 6,
       "stats": {
-        "health": 47532.486052,
-        "attack": 5703.898326,
-        "spirit": 293.954148,
-        "qiRecovery": 16.348854,
-        "physicalResist": 30.090507,
-        "magicResist": 30.090507,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.79083
+        "health": 660786.534169,
+        "attack": 79294.3841,
+        "spirit": 389.784769,
+        "qiRecovery": 18.744619,
+        "physicalResist": 39.105071,
+        "magicResist": 39.105071,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 93.956954
       }
     },
     {
@@ -2901,17 +2901,17 @@
       "periodIndex": 4,
       "layer": 7,
       "stats": {
-        "health": 48137.706887,
-        "attack": 5776.524826,
-        "spirit": 294.414817,
-        "qiRecovery": 16.36037,
-        "physicalResist": 30.097306,
-        "magicResist": 30.097306,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.882963
+        "health": 664090.46684,
+        "attack": 79690.856021,
+        "spirit": 389.966364,
+        "qiRecovery": 18.749159,
+        "physicalResist": 39.108975,
+        "magicResist": 39.108975,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 93.993273
       }
     },
     {
@@ -2919,17 +2919,17 @@
       "periodIndex": 4,
       "layer": 8,
       "stats": {
-        "health": 48750.633869,
-        "attack": 5850.076064,
-        "spirit": 294.875485,
-        "qiRecovery": 16.371887,
-        "physicalResist": 30.104075,
-        "magicResist": 30.104075,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 74.975097
+        "health": 667410.919174,
+        "attack": 80089.310301,
+        "spirit": 390.147958,
+        "qiRecovery": 18.753699,
+        "physicalResist": 39.112875,
+        "magicResist": 39.112875,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 94.029592
       }
     },
     {
@@ -2937,17 +2937,17 @@
       "periodIndex": 4,
       "layer": 9,
       "stats": {
-        "health": 49371.365116,
-        "attack": 5924.563814,
-        "spirit": 295.336154,
-        "qiRecovery": 16.383404,
-        "physicalResist": 30.110817,
-        "magicResist": 30.110817,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 75.067231
+        "health": 670747.97377,
+        "attack": 80489.756852,
+        "spirit": 390.329552,
+        "qiRecovery": 18.758239,
+        "physicalResist": 39.116772,
+        "magicResist": 39.116772,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 94.06591
       }
     },
     {
@@ -2955,17 +2955,17 @@
       "periodIndex": 4,
       "layer": 10,
       "stats": {
-        "health": 50000.0,
-        "attack": 6000.0,
-        "spirit": 295.796822,
-        "qiRecovery": 16.394921,
-        "physicalResist": 30.11753,
-        "magicResist": 30.11753,
-        "crit": 5.0,
-        "accuracy": 90.0,
-        "critResist": 2.0,
-        "evade": 4.0,
-        "speed": 75.159364
+        "health": 674101.713639,
+        "attack": 80892.205637,
+        "spirit": 390.511146,
+        "qiRecovery": 18.762779,
+        "physicalResist": 39.120664,
+        "magicResist": 39.120664,
+        "crit": 5,
+        "accuracy": 90,
+        "critResist": 2,
+        "evade": 4,
+        "speed": 94.102229
       }
     }
   ]

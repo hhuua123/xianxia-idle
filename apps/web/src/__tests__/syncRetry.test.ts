@@ -32,12 +32,12 @@ function harness() {
     },
   };
   const fetcher: typeof fetch = async (url, options) => {
-    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2});
     if (String(url).includes('/auth/')) {
       const credentials = JSON.parse(options!.body as string) as { password: string };
       return credentials.password === 'wrong'
         ? Response.json({ message: 'invalid credentials' }, { status: 401 })
-        : Response.json({ skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, token: 'test', user: { id: 'u', username: 'hero' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' }, version });
+        : Response.json({ skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2, token: 'test', user: { id: 'u', username: 'hero' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' }, version });
     }
     const body = syncRequestSchema.parse(JSON.parse(options!.body as string));
     requests.push({ at: mono, body });
@@ -53,7 +53,7 @@ function harness() {
         {
           version,
           state: { ...server, version },
-          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: 1800000000000 + mono,
+          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2, serverNow: 1800000000000 + mono,
           inboxAttention: true,
           pendingMs: 0,
           actionResults: [],

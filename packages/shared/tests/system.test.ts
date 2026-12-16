@@ -73,16 +73,33 @@ describe('系统：抽奖', () => {
     expect(r.detail.draw!.every((d) => d.type === 'exp')).toBe(true);
   });
 
-  it('赤铁在青铜全部开启并升满前不显示，川国不开放白银', () => {
+  it('赤铁需筑基并激活青铜全部子系统，白银需金丹并激活赤铁，无需升满', () => {
     const p = create();
     const iron = g.getSystemPool('iron')!, silver = g.getSystemPool('silver')!;
     expect(g.getSystemPoolStatus(p, iron)).toBe('hidden');
     expect(g.executeSystem(p, { type: 'draw', pool: 'iron', count: 1 }, seed).reason).toBe('system_pool_locked');
-    for (const id of ['cave_farm', 'cave_forest', 'cave_garden', 'cave_mine', 'sect_aid', 'atk', 'hp']) open(p, id, 'white', 10);
+    for (const id of ['cave_farm', 'cave_forest', 'cave_garden', 'cave_mine', 'sect_aid', 'atk', 'hp']) open(p, id, 'white', 1);
+    p.realm.realmId='qi';
+    expect(g.getSystemPoolStatus(p, iron)).toBe('locked');
+    expect(g.executeSystem(p, {type:'draw',pool:'iron',count:10},seed).reason).toBe('system_pool_locked');
+    p.realm.realmId='foundation';
+    expect(g.getSystemPoolStatus(p, iron)).toBe('locked');
+    p.immortalFate=1000;
+    Object.assign(p,g.buyCommerceItem(p,'qixian','fragment_iron').nextState);
     expect(g.getSystemPoolStatus(p, iron)).toBe('open');
+    expect(run(p, {type:'draw',pool:'iron',count:10}).ok).toBe(true);
     expect(g.getSystemPoolStatus(p, silver)).toBe('hidden');
-    for (const id of ['qi_aid', 'hp', 'sect_aid', 'tribulation']) open(p, id, 'green', 10);
+    for (const id of ['qi_aid', 'hp', 'sect_aid', 'tribulation']) open(p, id, 'green', 1);
     expect(g.getSystemPoolStatus(p, silver)).toBe('future');
+    p.worldLayer='dajin';
+    expect(g.getSystemPoolStatus(p, silver)).toBe('locked');
+    p.realm.realmId='jindan';
+    expect(g.getSystemPoolStatus(p, silver)).toBe('locked');
+    p.immortalFate=1000;
+    Object.assign(p,g.buyCommerceItem(p,'qixian','fragment_silver').nextState);
+    expect(g.getSystemPoolStatus(p, silver)).toBe('open');
+    delete p.system!.subsystems.tribulation;
+    expect(g.getSystemPoolStatus(p, silver)).toBe('hidden');
   });
 
   it('每日抽取上限', () => {
@@ -164,6 +181,15 @@ describe('系统：每日领取与溢出', () => {
     p.spiritQi = cap;
     const r = run(p, { type: 'claim', system: 'qi_aid' });
     expect(r.nextState.spiritQi).toBe(cap + Math.floor(cap * 0.2));
+    expect(g.validPlayerSaveState(r.nextState)).toBe(true);
+    expect(g.validPlayerSaveState({...r.nextState,spiritQi:2*cap+1})).toBe(false);
+    const base=g.qiV2Array(p.spiritArrayLevel).perRound;
+    for(const level of [1,2,10]){
+      const s=open(create(),'qi_aid','green',level);
+      s.spiritQi=0;
+      expect(g.getNaturalQiPerRound(s)).toBeCloseTo(base*(101+level)/100);
+      expect(g.applyCultivationTime(s,200000).nextState.spiritQi).toBe(Math.floor(base*(101+level)*0.4));
+    }
     expect(g.validQiV2(r.nextState)).toBe(true);
   });
 
@@ -247,7 +273,77 @@ it('天机固定加成随境界递增，升级不依赖解锁时的境界', () =
   for (const [index,realm] of g.REALMS.entries()) {
     p.realm.realmId=realm.id;
     expect(g.systemStatBonuses(p)).toMatchObject({
-      attack:[10,17,29,53,101,240][index], health:[240,420,720,1320,2520,6000][index],
+      attack:[10,17,29,103,386,2162][index], health:[240,420,720,2580,9660,54060][index],
     });
   }
+});
+
+describe('月度签到', () => {
+  const feb = Date.UTC(2028, 1, 1) / 86400000;
+  const ready = () => {
+    const p = g.applyDailyStaminaReset(create(), feb + 7);
+    p.immortalFate = 20;
+    return p;
+  };
+  const makeup = (day: number) => ({ type: 'makeup', day } as const);
+
+  it('按自然月列出日期，跨月清空记录并拒绝过期请求', () => {
+    expect(g.checkinMonth(feb)).toMatchObject({ length: 29, offset: 1 });
+    expect(g.checkinMonth(feb + 29).length).toBe(31);
+    expect(g.checkinMonth(feb + 60).length).toBe(30);
+    expect(g.checkinMonth(feb + 366).length).toBe(28);
+    const last = g.applyDailyStaminaReset(ready(), feb + 28);
+    const signed = run(last, { type: 'checkin', day: feb + 28 }).nextState;
+    expect(signed.resources.spiritStone - last.resources.spiritStone).toBe(g.unitsToMicros(900));
+    const march = g.applyDailyStaminaReset(signed, feb + 29);
+    expect(march.system!.checkinDays).toEqual([]);
+    expect(g.executeSystem(march, makeup(feb + 28), seed).ok).toBe(false);
+    expect(g.executeSystem(march, { type: 'checkin', day: feb + 28 }, seed).ok).toBe(false);
+  });
+
+  it('补签发放对应日奖励，三次后仍可免费签到，次日恢复额度', () => {
+    const p = ready();
+    const first = run(p, makeup(feb), seed).nextState;
+    expect(first.immortalFate).toBe(15);
+    expect(first.resources.spiritStone - p.resources.spiritStone).toBe(g.unitsToMicros(300));
+    expect(g.getSystemActivity(first)).toBe(g.getSystemActivity(p));
+    expect(g.executeSystem(first, makeup(feb), seed).reason).toBe('system_checked_in');
+    const second = run(first, makeup(feb + 1), seed).nextState;
+    expect(second.inventory.some(i => i.itemId === 'forge_weapon_core' && i.quantity === 1)).toBe(true);
+    const third = run(second, makeup(feb + 6), seed).nextState;
+    expect(third.immortalFate).toBe(15);
+    expect(g.executeSystem(third, makeup(feb + 2), seed).reason).toBe('makeup_limit');
+    const signed = run(third, { type: 'checkin' }).nextState;
+    expect(signed.immortalFate).toBe(15);
+    expect(g.validPlayerSaveState(signed)).toBe(true);
+    const tomorrow = g.applyDailyStaminaReset(signed, feb + 8);
+    expect(g.checkinCalendar(tomorrow.system!).remaining).toBe(3);
+    expect(g.executeSystem(tomorrow, makeup(feb + 7), seed).ok).toBe(false);
+    expect(run(tomorrow, makeup(feb + 2)).nextState.immortalFate).toBe(10);
+  });
+
+  it('拒绝跨月、当天、未来、余额不足和纳戒已满的补签，不扣费或占用次数', () => {
+    const p = ready();
+    for (const target of [feb - 1, feb + 7, feb + 8])
+      expect(g.executeSystem(p, makeup(target), seed).reason).toBe('checkin_date_invalid');
+    const full = g.addItem(p, 'gift_sword', g.inventoryCapacity(p) - p.inventory.length).nextState;
+    const denied = g.executeSystem(full, makeup(feb + 1), seed);
+    expect(denied.reason).toBe('inventory_full');
+    expect(denied.nextState.immortalFate).toBe(20);
+    expect(g.checkinCalendar(denied.nextState.system!).remaining).toBe(3);
+    p.immortalFate = 4;
+    expect(g.executeSystem(p, makeup(feb + 6), seed).reason).toBe('makeup_fate');
+  });
+
+  it('旧档今日签到保留，拒绝重复记录、未来记录和错误次数', () => {
+    const p = ready();
+    delete p.system!.checkinDays;
+    p.system!.daily.checkin = true;
+    const next = run(p, makeup(feb), seed).nextState;
+    expect(next.system!.checkinDays).toEqual([feb, feb + 7]);
+    for (const checkinDays of [[feb, feb, feb + 7], [feb + 7, feb + 8], [feb - 1, feb + 7], [feb]])
+      expect(g.validSystemState({ ...next, system: { ...next.system!, checkinDays } })).toBe(false);
+    next.system!.daily.makeups = 4;
+    expect(g.validSystemState(next)).toBe(false);
+  });
 });

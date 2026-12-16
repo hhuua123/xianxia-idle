@@ -186,7 +186,7 @@ it('阵纹记忆先展示并翻面，再播放提示，重试同样不能提前�
   expect(g.playPuzzle(retry, 0, replayEnd, () => 0).step).toBe(1);
 });
 
-it('普通额度用尽，记录本局灵石和替代原因，排除上段所得', () => {
+it('普通额度用尽，记录本局闭关令和替代原因，排除上段所得', () => {
   const p = player(), t = g.travelState(p);
   p.travel = t;
   t.normal = 20;
@@ -195,7 +195,23 @@ it('普通额度用尽，记录本局灵石和替代原因，排除上段所得'
   t.active = { ...active(8, 0), loot: ['灵石 ×100'], puzzle };
   const next = g.executeTravel(p, 0, input, seed, now).nextState;
   const receipt = next.travel?.active?.settlement;
-  expect(receipt).toEqual({status:'won', tier:0, loot:['灵石 ×40'], capped:true});
+  expect(g.countUnlockedItem(next,'retreat_1h')).toBe(1);
+  expect(receipt).toEqual({status:'won', tier:0, loot:['1小时闭关令 ×1'], capped:true});
   expect(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(next))).state.travel?.active?.settlement).toEqual(receipt);
   expect(next.immortalFate).toBe(p.immortalFate);
+});
+
+it('小游戏通关仙缘和闭关令只发其中一项',()=>{
+ const prizes=new Set<string>();
+ for(let keyLow=0;keyLow<40;keyLow++){
+   const p=player(), t=g.travelState(p), puzzle=board();
+   puzzle.board[0]=g.goal(puzzle)-1;
+   t.active={...active(8,0),puzzle};p.travel=t;
+   const s=g.executeTravel(p,0,input,{...seed,keyLow},now).nextState;
+   const token=g.countUnlockedItem(s,'retreat_1h')-g.countUnlockedItem(p,'retreat_1h');
+   expect([token,s.immortalFate-p.immortalFate]).toEqual(token?[1,0]:[0,5]);
+   expect(s.travel?.active?.settlement?.loot).toHaveLength(1);
+   prizes.add(s.travel!.active!.settlement!.loot[0]);
+ }
+ expect(prizes.size).toBe(2);
 });

@@ -1,5 +1,5 @@
-import {isDailyProgressionAction} from '@xianxia/shared';
-import { ALCHEMY, FORGING, validForging, validAlchemy } from '@xianxia/shared';
+import { requiresProgressionReceipt } from '@xianxia/shared';
+import { ALCHEMY, forgingDurationMs, forgingRecipes, validForging, validAlchemy } from '@xianxia/shared';
 import { matchPetReceipt, type PetActionOutcome, type UnconfirmedPetAction } from './petActions';
 import type { PetAction } from '@xianxia/shared';
 import { describeSpiritAction, isSpiritAction, matchSpiritReceipt, type SpiritAction, type SpiritExpectation, type SpiritOutcome } from './spiritConfirmation';
@@ -147,13 +147,41 @@ const queueStamp = (session: Session) => JSON.stringify([
 ]);
 // Unmarked queues predate the first desktop release with a global rules handshake.
 const gameRulesOf = (session: Session) => session.clientGameRulesVersion ?? LEGACY_GAME_RULES_VERSION;
+function validBattleReport(report: unknown) {
+  return !!report && typeof report === 'object' && 'logs' in report &&
+    Array.isArray(report.logs) && report.logs.length > 0;
+}
+
+// 验证整批回执中的对应下标，包括在同一次同步中排在挑战前面的移动、教学等指令。
+function validBattleReceipts(actions: ClientAction[], results: unknown[]) {
+  return actions.every((action, i) => {
+    const value = results[i];
+    if (action.kind === 'dailyRealm' && action.command.type === 'challenge') {
+      const c = action.command;
+      return !!value && typeof value === 'object' && 'realmId' in value && value.realmId === c.realmId &&
+        'floor' in value && value.floor === c.floor && 'won' in value && typeof value.won === 'boolean' &&
+        'report' in value && validBattleReport(value.report);
+    }
+    if (action.kind !== 'map') return true;
+    const command = action.command;
+    if (!['autoRun','streetFight','explore','choice','sweep'].includes(command.type)) return true;
+    if (!value || typeof value !== 'object' || !('kind' in value) || !('battles' in value) ||
+        !Array.isArray(value.battles)) return false;
+    if (command.type === 'autoRun' && (value.kind !== 'autoRun' || value.battles.length !== 1)) return false;
+    if (command.type === 'streetFight' && value.battles.length !== 1) return false;
+    if (command.type === 'sweep' && value.kind !== 'sweep') return false;
+    return value.battles.every(battle => validBattleReport(battle?.report) &&
+      (command.type !== 'autoRun' || battle.realmId === command.realmId));
+  });
+}
+
 const ordinaryQueue = (session: Session) =>
   !session.qiRequestId && !session.qiQuoteRefreshNeeded && !session.pendingActions.some(requiresImmediateSync);
 const REVIEW_QUEUE = '云端进度已更新，未核对的操作已备份，请按最新状态重新确认';
 export const SESSION_KEY = 'xianxia-online-session-v1';
 export const SYNC_QUARANTINE_PREFIX = `${SESSION_KEY}-quarantine`;
 class AttributeRulesMismatch extends Error {}
-const PET_RECEIPT_UNCONFIRMED = '灵兽操作的扣费与结果仍待核对，原请求已保留。请同步核对，避免重新购买。';
+const PET_RECEIPT_UNCONFIRMED = '灵兽操作的扣费与结果仍待核对，原请求已保留。正在自动确认，请勿重复购买。';
 const UPDATE_MESSAGE = '需要更新客户端后才能继续修行';
 
 function decodeSyncState(state: PlayerState) {
@@ -161,7 +189,12 @@ function decodeSyncState(state: PlayerState) {
   if (!validNumericState(numeric) || !validQiEconomyState(numeric) || !validPetSave(numeric) || !validBestiaryProgress(numeric.bestiary) || !validForging(numeric)) throw new Error('存档数值格式不受支持，原记录已保留');
   return backfillBestiaryHistory(migrateCommerceState(migrateSectDuty(migrateMapProgress(numeric))));
 }
+type QueueResult = {requestId?: string; ok: boolean; message: string; pending?: boolean; completion?: Promise<QueueResult>};
+
 export class SyncClient {
+  private deferred = new Map<string, Promise<QueueResult>>();
+  private retryTimer?: ReturnType<typeof setTimeout>;
+  private retryNotBefore = 0;
   private session: Session | null = null;
   private ports: Ports | null = null;
   private flight: Promise<void> | null = null;
@@ -172,6 +205,7 @@ export class SyncClient {
   private authenticating = false;
   private confirmedAttributeRules = false;
   private changingBuild = false;
+  systemPoolRules: 1 | 2 = 1;
   mailEnabled = false;
   managedUpdates = false;
   private async authorized<T>(path: string, body?: object): Promise<T> {
@@ -313,7 +347,10 @@ export class SyncClient {
     this.apiBaseUrl = normalizeApiBaseUrl(defaultApiBaseUrl);
     try {
       const saved = this.storage.getItem(API_BASE_KEY);
-      if (saved !== null) this.apiBaseUrl = normalizeApiBaseUrl(saved);
+      if (saved !== null) {
+        this.apiBaseUrl = normalizeApiBaseUrl(saved);
+        if (saved !== this.apiBaseUrl) this.storage.setItem(API_BASE_KEY, this.apiBaseUrl);
+      }
     } catch {
       /* A bad preference must not silently change the built-in endpoint. */
     }
@@ -355,8 +392,12 @@ export class SyncClient {
     });
     if (wasOnline) this.ports?.reset?.();
   }
+  // 拒绝回执没有 qiActionCommit。只用本次 HTTP 请求的身份关联失败，绝不据此认定成功。
+  private readonly rejectedRequests = new WeakMap<SyncResponse, string>();
+  rejectedRequestId = (response: SyncResponse) => this.rejectedRequests.get(response);
   getPendingRequestId = () => this.session?.qiRequestId;
   /** A failed request may remain queued for recovery even when the network is idle. */
+  hasBlockingWrite = () => !!this.session && !ordinaryQueue(this.session);
   hasUnsettledAction = () => !!this.session?.pendingActions.some(requiresImmediateSync);
   /** Wait for the existing write only. Do not start a retry or submit a second
    * write if its result was lost, rejected, or superseded by another window. */
@@ -562,6 +603,7 @@ export class SyncClient {
       throw new AttributeRulesMismatch(UPDATE_MESSAGE);
     if (!response.ok) throw new Error('暂时无法核对云端属性规则，请稍后再试');
     const rules = await response.json().catch(() => null);
+    this.systemPoolRules = rules?.systemPoolRules === 2 ? 2 : 1;
     this.mailEnabled = rules?.inbox === 1;
     this.managedUpdates = rules?.managedUpdates === true;
     this.backendSupportsRules = rules?.gameRulesVersion !== undefined;
@@ -625,6 +667,7 @@ export class SyncClient {
         decodeSyncState(s.state);
       }
       // Re-probe /health on a fresh boot, including after a hot update or rollback.
+      s.apiBaseUrl = this.apiBaseUrl;
       s.needsUpdate = false;
       this.session = s;
       // Restore the pre-transaction authoritative character so the player can
@@ -875,7 +918,7 @@ export class SyncClient {
     });
     this.ports?.reset?.();
   }
-  queue(raw: unknown): { ok: boolean; message: string; pending?: boolean } | undefined {
+  queue(raw: unknown): QueueResult | undefined {
     return this.queueBatch([raw]);
   }
   submitSpiritAction(action: SpiritAction) {
@@ -897,14 +940,11 @@ export class SyncClient {
   queueBatch(
     raw: readonly unknown[],
     spiritExpectation?: SpiritExpectation,
-  ): { ok: boolean; message: string; pending?: boolean } | undefined {
+  ): QueueResult | undefined {
     if (this.changingBuild || this.authenticating) return { ok: false, message: '账号认证中，请稍候' };
     if (!this.session) return undefined;
     if (this.session.needsUpdate) return {ok:false,message:UPDATE_MESSAGE};
-    if (this.session.petReceiptVersion !== undefined) return {ok:false,message:PET_RECEIPT_UNCONFIRMED};
     if (!this.view.authenticated) return { ok: false, message: '请先恢复登录与权威存档' };
-    if (this.flight || this.session.qiQuoteRefreshNeeded || this.hasUnsettledAction())
-      return { ok: false, message: '正在确认上一笔操作，请稍候' };
     const actions: ClientAction[] = [];
     for (const input of raw) {
       const parsed = clientActionSchema.safeParse(input);
@@ -914,6 +954,33 @@ export class SyncClient {
     const immediate = actions.some(requiresImmediateSync);
     if (!actions.length || (immediate && actions.length !== 1))
       return { ok: false, message: '操作参数无效' };
+    if (this.flight || this.session.qiQuoteRefreshNeeded || this.hasUnsettledAction() ||
+        this.session.petReceiptVersion !== undefined) {
+      const session = this.session, epoch = this.generation;
+      const key = JSON.stringify([epoch, actions]);
+      if (!this.flight) {
+        if (this.monotonic() < this.retryNotBefore)
+          return {ok:false, message:'服务器繁忙，稍后自动恢复，本次未提交'};
+        void this.syncSession();
+      }
+      // 不重复投递同一手势。新指令等原回执后再按最新存档核价，不并发改写同一版本。
+      if (actions.some(a => session.pendingActions.some(b => JSON.stringify(a) === JSON.stringify(b))) ||
+          this.deferred.has(key)) return {ok:false,message:'该操作已提交，无需重复点击'};
+      if (this.deferred.size >= 8) return {ok:false,message:'网络较慢，本次未提交'};
+      const completion = (async (): Promise<QueueResult> => {
+        const earlier = [...this.deferred.values()];
+        if (earlier.length && (await Promise.all(earlier)).some(result => !result.ok))
+          return {ok:false,message:'前序请求未完成，本次未提交'};
+        if (this.flight && !await this.waitForSettlement())
+          return {ok:false,message:'未能核实云端进度，本次未提交'};
+        if (epoch !== this.generation || session !== this.session || this.flight ||
+            this.hasUnsettledAction() || session.qiQuoteRefreshNeeded || session.petReceiptVersion !== undefined)
+          return {ok:false,message:'进度已变化，请重新操作'};
+        return this.queueBatch(actions, spiritExpectation) ?? {ok:false,message:'请重新登录'};
+      })().finally(() => this.deferred.delete(key));
+      this.deferred.set(key,completion);
+      return {ok:true,pending:true,message:'',completion};
+    }
     let sharedUpdated: boolean;
     try {
       const reconciliation = this.reconcileSharedQueue(this.session, actions);
@@ -985,7 +1052,9 @@ export class SyncClient {
     const previousQueueId = this.session.pendingQueueId;
     const previousConfirmation = this.session.qiSpiritConfirmation;
     this.session.pendingQueueId = requestId();
-    if (quoted || actions.some(isDailyProgressionAction) || actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging','usePill'].includes(action.command.type)) || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty','tournament'].includes(action.command.type)))) {
+    if (quoted || actions.some(requiresProgressionReceipt) || actions.some(action =>
+      action.kind === 'pet' || (action.kind === 'growth' && ['alchemy', 'forging'].includes(action.command.type))
+    )) {
       const id = this.session.pendingQueueId;
       this.session.qiRequestId = id;
       this.session.qiSpiritConfirmation = spiritExpectation && quoted && 'quote' in quoted && quoted.quote
@@ -1013,10 +1082,11 @@ export class SyncClient {
         ? { equipmentSaleOutcome: null }
         : {}),
     });
-    if (immediate) void this.syncNow();
+    if (immediate) void this.syncSession();
     return {
       ok: true,
       pending: true,
+      requestId: this.session.qiRequestId,
       // The control already reflects busy/pending. Do not announce an enqueue
       // as a completed action over the scene.
       message: '',
@@ -1024,6 +1094,13 @@ export class SyncClient {
   }
   syncNow = (): Promise<void> => {
     if (this.changingBuild || this.authenticating) return this.flight ?? Promise.resolve();
+    if (this.deferred.size) {
+      const epoch = this.generation;
+      return Promise.all([...this.deferred.values()]).then(results => {
+        if (epoch !== this.generation || results.some(result => !result.ok)) return;
+        return this.flight ?? (this.session?.pendingActions.length ? this.syncSession() : undefined);
+      });
+    }
     return this.syncSession();
   };
   private syncSession(allowFollowup = true, review = false): Promise<void> {
@@ -1034,6 +1111,7 @@ export class SyncClient {
       apiBaseUrl = this.apiBaseUrl;
     const isCurrent = () => epoch === this.generation && session === this.session && apiBaseUrl === this.apiBaseUrl;
     // 自动冷却按真实请求推进，不能只按最后成功时间判断。人工重试可越过冷却。
+    clearTimeout(this.retryTimer);
     this.nextAutoSyncAt = this.monotonic() + SYNC_INTERVAL_MS;
     this.notify({ busy: true, message: '同步中' });
     this.flight = (async () => {
@@ -1153,7 +1231,7 @@ export class SyncClient {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${session.token}`,
           },
-          signal: AbortSignal.timeout(20000),
+          signal: AbortSignal.timeout(8000),
           body: JSON.stringify({ baseVersion, actions: sent, qiRequestId, clientSkillSystemVersion: SKILL_SYSTEM_VERSION,
             clientPetRulesVersion: 3, clientTribulationRulesVersion: 1,
         clientAttributeRulesVersion: ATTRIBUTE_RULES_VERSION,
@@ -1265,12 +1343,14 @@ export class SyncClient {
           const actual=data.actionResults[alchemyIndex] as typeof receipt;
           if(!validAlchemy(data.state) || !receipt || !actual || actual.kind!=='alchemy' || actual.actionId!==command.actionId || actual.quote!==command.quote ||
              actual.command!==command.intent.type || receipt.actionId!==command.actionId || JSON.stringify(receipt)!==JSON.stringify(actual) ||
+             (command.intent.type==='collect' && (actual.batches!==1 || actual.quantity<8 || actual.quantity>14 || !actual.itemId ||
+               !ALCHEMY.recipes.some(r=>r.itemId===actual.itemId))) ||
              (command.intent.type==='buyManual' && (actual.quantity!==1 || actual.batches!==0 || actual.itemId!==null || !data.state.alchemy?.learnedRecipes?.includes(command.intent.recipeId))) ||
              (command.intent.type==='buyPill' && (actual.quantity!==command.intent.quantity || actual.batches!==0 || actual.itemId!==command.intent.itemId)) ||
              data.qiActionCommit?.requestId!==qiRequestId || data.qiActionCommit?.version!==baseVersion+1 ||
              !Number.isSafeInteger(actual.quantity) || actual.quantity<0 || !Number.isSafeInteger(actual.batches) || actual.batches<0 ||
              (command.intent.type==='craft' && (actual.itemId!==ALCHEMY.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))?.itemId || actual.batches<1 || actual.batches>command.intent.batches || (actual.quantity!==0 && (actual.quantity<actual.batches*8 || actual.quantity>actual.batches*12)) || (actual.quantity===0 && data.state.alchemy?.job!=null && (data.state.alchemy.job.recipeId!==command.intent.recipeId || data.state.alchemy.job.quantities.length!==actual.batches)))))
-            throw new Error('丹堂回执未确认，已保留原请求，请原地核对');
+            throw new Error('丹堂回执未确认，已保留原请求，正在自动确认');
           if(command.intent.type==='craft' && actual.quantity===0) {
             const recipe=ALCHEMY.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))!;
             const job=data.state.alchemy?.job;
@@ -1278,22 +1358,26 @@ export class SyncClient {
             const craftedAfter=data.state.alchemy?.crafted[String(recipe.rank)]??0;
             const minimum=job?job.quantities.slice(0,job.delivered).reduce((sum,q)=>sum+q,0):actual.batches*8;
             if((!previouslySentAlchemy && (!job || job.elapsedMs!==0 || job.delivered!==0)) || craftedAfter-craftedBefore<minimum)
-              throw new Error('炼丹进度未确认，已保留原请求，请原地核对');
+              throw new Error('炼丹进度未确认，已保留原请求，正在自动确认');
           }
         }
         if(r.ok && alchemyAction?.kind==='growth' && alchemyAction.command.type==='forging') {
           const command=alchemyAction.command,receipt=data.state.forging?.lastReceipt;
           const actual=data.actionResults[alchemyIndex] as typeof receipt;
-          const expected=command.intent.type==='craft'?FORGING.recipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))?.itemId:command.intent.type==='refine'?(data.state.inventory.find(i=>i.instanceId===(command.intent.type==='refine'?command.intent.instanceId:0))??Object.values(data.state.equipmentSlots).find(i=>i?.instanceId===(command.intent.type==='refine'?command.intent.instanceId:0)))?.itemId:null;
+          const expected=command.intent.type==='collect'?command.intent.recipeId:command.intent.type==='craft'?forgingRecipes.find(recipe=>recipe.id===(command.intent.type==='craft'?command.intent.recipeId:''))?.itemId:command.intent.type==='refine'?(data.state.inventory.find(i=>i.instanceId===(command.intent.type==='refine'?command.intent.instanceId:0))??Object.values(data.state.equipmentSlots).find(i=>i?.instanceId===(command.intent.type==='refine'?command.intent.instanceId:0)))?.itemId:null;
           if(!validForging(data.state)||!receipt||!actual||actual.kind!=='forging'||actual.actionId!==command.actionId||actual.quote!==command.quote||
             actual.command!==command.intent.type||JSON.stringify(receipt)!==JSON.stringify(actual)||actual.itemId!==expected||
             data.qiActionCommit?.requestId!==qiRequestId||data.qiActionCommit?.version!==baseVersion+1||
             command.intent.type==='buyManual'&&!data.state.forging?.manualRanks.includes(command.intent.rank))
-            throw new Error('炼器回执未确认，已保留原请求，请原地核对');
+            throw new Error('炼器回执未确认，已保留原请求，正在自动确认');
+          if(command.intent.type==='collect' && (data.state.forging?.job ||
+             actual.instanceId!==command.intent.instanceId || data.state.forging?.completedInstanceId!==actual.instanceId ||
+             !data.state.inventory.some(item=>item.itemId===expected)))
+            throw new Error('取器结果未确认，请核对纳戒');
           if(command.intent.type==='craft'&&actual.timed) {
             const job=data.state.forging?.job;
-            if(job?(job.recipeId!==command.intent.recipeId||job.instanceId!==actual.instanceId||(!previouslySentAlchemy&&job.remainingMs!==FORGING.durationMs)):(!previouslySentAlchemy||data.state.forging?.completedInstanceId!==actual.instanceId))
-              throw new Error('炼器进度未确认，已保留原请求，请原地核对');
+            if(job?(job.recipeId!==command.intent.recipeId||job.instanceId!==actual.instanceId||(!previouslySentAlchemy&&job.remainingMs!==forgingDurationMs(command.intent.recipeId))):(!previouslySentAlchemy||data.state.forging?.completedInstanceId!==actual.instanceId))
+              throw new Error('炼器进度未确认，已保留原请求，正在自动确认');
           }
         }
         const qiCommit = data.qiActionCommit;
@@ -1302,6 +1386,11 @@ export class SyncClient {
           : qiCommit.version === baseVersion + 1) &&
           qiCommit.requestId === qiRequestId && data.version >= qiCommit.version &&
           data.actionResults.length === sent.length;
+        if (r.ok && qiRequestId && sent.some(requiresProgressionReceipt) &&
+            (!correlatedCommit || !validBattleReceipts(sent, data.actionResults))) {
+          // 保留原请求和存档基线，交给现有退避重试。服务端会按同一请求号恢复已提交的战报。
+          throw new Error('正在自动恢复本次操作的回执。');
+        }
         if (petAction?.kind === 'pet' && r.status === 200 &&
             (data.version < baseVersion + 1 || (qiRequestId !== undefined && !correlatedCommit) ||
              data.actionResults.length !== sent.length ||
@@ -1441,10 +1530,12 @@ export class SyncClient {
         this.receivedMono = this.monotonic();
         this.lastSuccessfulSyncAt = this.receivedMono;
         this.lastSyncWall = this.clock();
+        this.retryNotBefore = 0;
         this.retryFailures = 0;
         const idle = r.ok && !sent.length && !retained.length && this.view.authenticated;
         this.nextAutoSyncAt = this.lastSuccessfulSyncAt + (idle ? IDLE_SYNC_INTERVAL_MS : SYNC_INTERVAL_MS);
         if (!awaitingGongfa) {
+          if (!r.ok && qiRequestId) this.rejectedRequests.set(data, qiRequestId);
           this.ports?.apply(decoded, data, sentQueueId);
           this.unappliedSharedState.delete(session);
         }
@@ -1477,6 +1568,8 @@ export class SyncClient {
                 : (data.message ?? '已恢复云端进度，未确认的操作已撤销'),
         });
       } catch (e) {
+        // Synchronous adapter/storage failures must unwind after flight is assigned.
+        await Promise.resolve();
         if (isCurrent() && e instanceof AttributeRulesMismatch) {
           this.holdForUpdate();
         } else if (isCurrent()) {
@@ -1485,10 +1578,15 @@ export class SyncClient {
             SYNC_RETRY_MAX_MS,
             SYNC_INTERVAL_MS * 2 ** Math.min(this.retryFailures - 1, 3),
           );
-          this.nextAutoSyncAt = Math.max(
-            this.nextAutoSyncAt,
-            this.monotonic() + Math.max(delay, retryAfterMs),
-          );
+          const urgent = this.hasUnsettledAction() || session.qiQuoteRefreshNeeded || session.petReceiptVersion !== undefined;
+          const now = this.monotonic();
+          this.retryNotBefore = now + retryAfterMs;
+          const wait = Math.max(retryAfterMs, urgent ? Math.min(60000, 2000 * 2 ** (this.retryFailures - 1)) : delay);
+          this.nextAutoSyncAt = now + wait;
+          if (urgent) this.retryTimer = setTimeout(() => {
+            // 只重放持久化的同一请求，切换页面或应用退到后台也无需玩家手动核对。
+            if (isCurrent()) void this.autoSync('heartbeat');
+          }, wait + 10);
           this.notify({
             message: e instanceof Error ? e.message : '网络暂不可用，队列已保留',
           });

@@ -1,5 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { COMBAT_STAT_IDS } from '../types/combat';
+import { qiV2Array, qiV2MinArray } from '../engine/qiV2Config';
 import { PET_V3,newPetV3Progress,validPetV3Progress,refinePetV3,petV3RefineCost,evolvePetV3,trainPetV3,petV3Panel,petV3OwnerBonuses,petV3GoldCount,petV3PotentialCost,type PetV3Progress } from '../engine/petV3';
 const base=()=>newPetV3Progress(1,()=>0);
 const golden=(count:number):PetV3Progress=>{const p=base();for(const id of COMBAT_STAT_IDS.slice(0,count)){p.multipliers[id]=13500;p.locks.push(id);}return p;};
@@ -53,13 +54,48 @@ describe('approved pet V3 numerical rules',()=>{
  });
  it('major realm costs 10 source-realm pills and retains multipliers',()=>{
   const p={...golden(8),node:29};const result=trainPetV3(p,1,30);
-  expect(result.qi).toBe(487);expect(result.pill).toBe('alchemy_qi_pet');expect(result.pillCount).toBe(10);expect(result.next.multipliers).toEqual(p.multipliers);
+  expect(result.qi).toBe(204);expect(result.pill).toBe('alchemy_qi_pet');expect(result.pillCount).toBe(10);expect(result.next.multipliers).toEqual(p.multipliers);
  });
  it('charges period pills and blocks exact owner/grade ceilings',()=>{
   const p={...base(),node:9};expect(trainPetV3(p,1,10)).toMatchObject({qi:170,pill:'alchemy_qi_pet',pillCount:10});
   expect(()=>trainPetV3(p,1,9)).toThrow('pet_owner_phase_blocked');
   expect(()=>trainPetV3({...p,node:59},1,129)).toThrow('pet_color_bottleneck');
-  expect(trainPetV3({...p,node:119},4,129).qi).toBe(2335);
+  expect(trainPetV3({...p,node:119},4,129).qi).toBe(1050);
+ });
+ it.each([
+  // First node, entry Qi, minimum array, first and last ordinary costs, nine-step total.
+  [0,   0,   1,  41,  96,  616],
+  [10,  170, 4,  48,  102, 677],
+  [20,  170, 4,  55,  109, 738],
+  [30,  204, 7,  73,  171, 1099],
+  [40,  245, 10, 86,  183, 1209],
+  [50,  275, 12, 98,  195, 1318],
+  [60,  330, 15, 121, 280, 1806],
+  [70,  390, 18, 155, 331, 2193],
+  [80,  465, 21, 198, 395, 2673],
+  [90,  550, 24, 248, 467, 3216],
+  [100, 660, 27, 292, 525, 3674],
+  [110, 780, 30, 285, 663, 4269],
+  [120, 1050,35, 417, 892, 5892],
+ ])('can finish the whole period starting at node %i on its entry array', (start,entry,level,first,last,total)=>{
+  const quote=(node:number)=>trainPetV3({...base(),node},4,129);
+  if(start>0){
+   const step=quote(start-1);
+   expect(step.qi).toBe(entry);
+   expect(qiV2MinArray(step.qi)).toBe(level);
+   expect(step.pillCount).toBe(10);
+  }
+  const costs=Array.from({length:9},(_,i)=>{
+   const step=quote(start+i);
+   expect(step.pill).toBeNull();
+   expect(step.pillCount).toBe(0);
+   expect(step.next.node).toBe(start+i+1);
+   return step.qi;
+  });
+  expect(costs[0]).toBe(first);
+  expect(costs[8]).toBe(last);
+  expect(costs.reduce((sum,cost)=>sum+cost,0)).toBe(total);
+  expect(costs.every((cost,i)=>Number.isSafeInteger(cost) && cost>(costs[i-1]??0) && cost<=qiV2Array(level).capacity)).toBe(true);
  });
  it('counts the strongest of eight matching contracts without an active flag',()=>{
   const p={...golden(8),node:120,potentialRanks:{king:7,emperor:7,imperial:7}};
@@ -102,7 +138,7 @@ describe('independent review regressions',()=>{
  });
  it('matches the approved green wolf ordinary attack growth golden value',()=>{
   const p=base();p.multipliers.attack=13500;
-  expect(petV3Panel({...p,node:1},1,'wolf').attack-petV3Panel(p,1,'wolf').attack).toBeCloseTo(.2209406868,9);
+  expect(petV3Panel({...p,node:1},1,'wolf').attack-petV3Panel(p,1,'wolf').attack).toBeCloseTo(.147744,9);
  });
  it('preserves precisely 8 or 11 golds with the corresponding protection',()=>{
   const p={...golden(11),node:119,blood:30};

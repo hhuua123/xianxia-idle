@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "attributeLimit": 20,
   "giftThreshold": 5000,
   "batchDurationMs": 900000,
   "promotionCounts": [
@@ -92,7 +93,7 @@
       "rank": 1,
       "category": "attribute",
       "stat": "health",
-      "increment": 3,
+      "increment": 5.880311,
       "materials": {
         "lingcao_2": 20,
         "jingpo_2": 4
@@ -108,7 +109,7 @@
       "rank": 1,
       "category": "attribute",
       "stat": "attack",
-      "increment": 0.36,
+      "increment": 0.705637,
       "materials": {
         "lingcao_2": 20,
         "jingpo_2": 4
@@ -236,7 +237,7 @@
       "rank": 2,
       "category": "attribute",
       "stat": "health",
-      "increment": 9,
+      "increment": 34.57806,
       "materials": {
         "lingcao_3": 20,
         "jingpo_3": 4
@@ -252,7 +253,7 @@
       "rank": 2,
       "category": "attribute",
       "stat": "attack",
-      "increment": 1.08,
+      "increment": 4.149367,
       "materials": {
         "lingcao_3": 20,
         "jingpo_3": 4
@@ -380,7 +381,7 @@
       "rank": 3,
       "category": "attribute",
       "stat": "health",
-      "increment": 45,
+      "increment": 405.375584,
       "materials": {
         "lingcao_4": 20,
         "jingpo_4": 4
@@ -396,7 +397,7 @@
       "rank": 3,
       "category": "attribute",
       "stat": "attack",
-      "increment": 5.4,
+      "increment": 48.64507,
       "materials": {
         "lingcao_4": 20,
         "jingpo_4": 4
@@ -477,8 +478,8 @@
       "recipeId": "qi_pet",
       "itemId": "alchemy_qi_pet",
       "manualPrice": 400,
-      "pillPrice": null,
-      "dailyLimit": 0
+      "pillPrice": 50,
+      "dailyLimit": 30
     },
     {
       "recipeId": "foundation_breakthrough",
@@ -671,6 +672,7 @@
     }
   ],
   "pillOnlyShop": [
+    {"itemId":"alchemy_foundation_demon","realmId":"qi","price":200,"dailyLimit":10},
     {
       "itemId": "pojing_pill_1",
       "realmId": "qi",

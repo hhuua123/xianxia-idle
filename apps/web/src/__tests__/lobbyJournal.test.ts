@@ -10,6 +10,12 @@ const base = () => createInitialPlayerState();
 const clone = (p: PlayerState): PlayerState => structuredClone(p);
 
 describe('修行日志事件', () => {
+  it('声望跨阶记录新待遇，同阶增长不刷屏', () => {
+    const p = base();
+    const next = { ...p, reputation: 300 };
+    expect(journalEvents(p, next)).toEqual([{text:'川国声望晋为「小有名气」。每日一封洞府拜帖，可预览明日拍品。',tone:'event'}]);
+    expect(journalEvents(next,{ ...next, reputation: 599 })).toEqual([]);
+  });
   it('境界、伤势、机缘、灵根与闭关各记一笔', () => {
     const prev = base();
     const next = clone(prev);

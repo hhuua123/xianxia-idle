@@ -36,12 +36,12 @@ function fixture() {
   let nextSyncGate: Promise<void> | undefined;
   let mode: 'ok' | 'offline' | 'proxy-failure' | 'conflict' | 'reject' | 'lost' | 'expired' | 'deleted' | 'update' = 'ok';
   const fetcher: typeof fetch = async (url, opts) => {
-    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2});
     const body = JSON.parse(opts!.body as string);
     requests.push({ url: String(url), body });
     if (String(url).includes('/auth/'))
       return Response.json({
-        tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
+        tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2,
         token: 'test',
         user: { id: body.username === 'other' || String(url).endsWith('/register') ? 'u2' : 'u1', username: body.username }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
         version,
@@ -62,7 +62,7 @@ function fixture() {
     return Response.json(
       {
         version,
-        tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: 1800000000000 + mono,
+        tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2, serverNow: 1800000000000 + mono,
         pendingMs: responsePendingMs,
         state,
         actionResults,
@@ -264,7 +264,7 @@ it('StrictMode重复恢复只有一次同步，重载保留待提交动作和bas
     baseVersion: saved.version,
     actions: saved.pendingActions,
     clientPetRulesVersion:3,clientTribulationRulesVersion: 1, clientNumericVersion: 3,
-    clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 1,
+    clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion: 2,
     clientCultivationRulesVersion: 2,
   });
   expect(JSON.parse(f.memory.get(SESSION_KEY)!).version).toBeGreaterThan(saved.version);
@@ -515,6 +515,11 @@ it('法宝请求丢失或认证失效时复用原请求，冲突与拒绝不留�
   await f.client.login('hero','password');
   expect(f.requests.at(-1)!.body).toEqual(original);
   expect(f.client.getSnapshot().needsReauth).toBe(false);
+  // 此时只有匹配的提交号，没有对应的操作结果。仍应保留原请求。
+  expect(f.client.hasUnsettledAction()).toBe(true);
+  f.setResults([{command:'craft'}]);
+  await f.client.syncNow();
+  expect(f.requests.at(-1)!.body).toEqual(original);
   expect(f.client.hasUnsettledAction()).toBe(false);
 });
 
@@ -529,7 +534,7 @@ it.each(['clientNumericVersion','clientCultivationRulesVersion','clientAttribute
   client.attach({getPlayer:()=>f.player,apply:()=>{},reset:()=>{}});
   client.restore();
   await client.syncNow();
-  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientPetRulesVersion:3,clientTribulationRulesVersion:1,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:1});
+  expect(f.requests.at(-1)?.body).toEqual({baseVersion:saved.version,actions:[],clientPetRulesVersion:3,clientTribulationRulesVersion:1,clientNumericVersion:3,clientCultivationRulesVersion:2,clientSkillSystemVersion: 'chuanguo-gongfa-v1' as const, clientAttributeRulesVersion:2});
   const backup = [...f.memory].find(([key])=>key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(backup && JSON.parse(backup[1])).toEqual({
     baseVersion:saved.version,actions:saved.pendingActions,state:saved.state,pendingQueueId:saved.pendingQueueId,
@@ -566,14 +571,14 @@ it('新客户端切版前排入的旧意图收到切版响应后隔离并只空�
   const sent: {clientNumericVersion:number;baseVersion:number;actions:unknown[]}[] = [];
   const upgraded = migrateCultivationV3(original, 1000);
   const client = new SyncClient(f.storage,async (url, options)=>{
-    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+    if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2});
     if (String(url).includes('/auth/'))
-      return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,token:'fixture',user:{id:'fixture',username:'fixture'},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'},version:1});
+      return Response.json({tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2,token:'fixture',user:{id:'fixture',username:'fixture'},profile:{playerNo:10001,displayName:'测试道友',gender:'male' as const,avatarId:'npc_youth_m1'},version:1});
     const req = JSON.parse(options!.body as string) as typeof sent[number];
     sent.push(req);
     const status = activated && req.actions.length ? 409 : 200;
     const v3 = activated && status===200;
-    return Response.json({version: v3 ? 3 : 2,tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow:1000,economicVersion:activated?3:2,
+    return Response.json({version: v3 ? 3 : 2,tribulationRulesVersion:1 as const, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2, serverNow:1000,economicVersion:activated?3:2,
       state:v3?upgraded:original,actionResults:[]} satisfies SyncResponse,{status});
   });
   client.attach({getPlayer:()=>player,apply:(next)=>{player=next;},reset:()=>{}});
@@ -845,7 +850,7 @@ it('炼器未提交的409响应丢失后，权威同版本409可安全解除原�
  let lost=true;const transport:typeof fetch=async(url,options)=>{
   if(!String(url).includes('/sync/'))return f.fetcher(url,options);
   const body=JSON.parse(options!.body as string);if(!body.actions.length)return f.fetcher(url,options);if(lost){lost=false;throw new Error('lost rejected response');}
-  return Response.json({version:body.baseVersion,serverNow:1800000000000,state:{...p,version:body.baseVersion},actionResults:[],skillSystemVersion:alchemy.SKILL_SYSTEM_VERSION,attributeRulesVersion:1,tribulationRulesVersion:1,message:'forging_material_missing'},{status:409});
+  return Response.json({version:body.baseVersion,serverNow:1800000000000,state:{...p,version:body.baseVersion},actionResults:[],skillSystemVersion:alchemy.SKILL_SYSTEM_VERSION,attributeRulesVersion:2,tribulationRulesVersion:1,message:'forging_material_missing'},{status:409});
  };
  const client=new SyncClient(f.storage,transport,()=>1800000000000,()=>0);client.attach({getPlayer:()=>f.player,apply:()=>{}});client.restore();await client.syncNow();
  const intent:alchemy.ForgingIntent={type:'craft',recipeId:'foundation_weapon'},a:alchemy.ClientAction={kind:'growth',command:{type:'forging',intent,actionId:1,quote:alchemy.forgingQuote(f.player,intent)}};
@@ -904,7 +909,7 @@ it('新规则只空同步与备份旧待办，异版服务器在登录前被拦�
   const backup = [...f.memory].find(([key]) => key.startsWith(SYNC_QUARANTINE_PREFIX));
   expect(JSON.parse(backup![1]).actions).toEqual(saved.pendingActions);
   expect(next.getSnapshot()).toMatchObject({ needsUpdate:false, authenticated:true, pending:0 });
-  const fetcher = vi.fn(async () => Response.json({ gameRulesVersion: '0.1.0', skillSystemVersion: alchemy.SKILL_SYSTEM_VERSION, attributeRulesVersion: 1 }));
+  const fetcher = vi.fn(async () => Response.json({ gameRulesVersion: '0.1.0', skillSystemVersion: alchemy.SKILL_SYSTEM_VERSION, attributeRulesVersion: 2 }));
   await expect(new SyncClient(f.storage, fetcher).login('hero', 'password')).rejects.toThrow('更新客户端');
   expect(fetcher).toHaveBeenCalledOnce();
 });
@@ -942,4 +947,39 @@ it('服务器恢复匹配后可重新核对规则，继续原队列', async () =
   await f.client.retryRules();
   expect(f.requests.at(-1)?.body).toEqual(previous);
   expect(f.client.getSnapshot()).toMatchObject({pending:0,needsUpdate:false,authenticated:true});
+});
+
+it('后台同步期间不同操作按序加入，同一手势只收一次', async () => {
+  const f = fixture();
+  await f.client.login('hero','password');
+  const release = f.holdSync();
+  const flight = f.client.syncNow();
+  const assign = {kind:'assign',facility:'mine',amount:1};
+  const next = f.client.queue(assign);
+  expect(next?.completion).toBeDefined();
+  expect(f.client.queue(assign)?.ok).toBe(false);
+  const later = f.client.queue({kind:'assign',facility:'mine',amount:2});
+  expect(f.client.getSnapshot().pending).toBe(0);
+  release();
+  await flight;
+  expect((await next?.completion)?.ok).toBe(true);
+  expect((await later?.completion)?.ok).toBe(true);
+  expect(JSON.parse(f.memory.get(SESSION_KEY)!).pendingActions).toEqual([assign,{...assign,amount:2}]);
+});
+
+it('即时请求断网后两秒即可恢复，沿用原队列，随后可继续派工', async () => {
+  const f = fixture();
+  await f.client.login('hero','password');
+  f.setMode('offline');
+  const action = {kind:'commerce',command:{type:'bribe'}};
+  expect(f.client.queue(action)?.ok).toBe(true);
+  await f.client.syncNow();
+  const failed = f.requests.at(-1)!.body;
+  f.setMode('ok');
+  f.setResults([{unlockedFloor:1}]);
+  f.setMono(2001);
+  await f.client.autoSync('heartbeat');
+  expect(f.requests.at(-1)!.body).toEqual(failed);
+  expect(f.client.getSnapshot()).toMatchObject({pending:0,busy:false});
+  expect(f.client.queue({kind:'assign',facility:'mine',amount:1})?.ok).toBe(true);
 });

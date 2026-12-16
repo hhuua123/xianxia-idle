@@ -1,3 +1,4 @@
+import {pavilionPetPurchases} from './petState';
 import { artifactTraining } from './artifactLife';
 import {COMBAT_STAT_IDS} from '../types/combat';
 import {petV3OwnerNode} from './petV3';
@@ -14,7 +15,7 @@ import { addItem, countUnlockedItem, removeItem } from './inventory';
 import { unitsToMicros } from './precision';
 import { minimumQiArrayLevel } from './qiConfig';
 import { getSpiritArrayLevel, SPIRIT_ARRAY_LEVELS } from './spiritRoot';
-import { PET_CONFIG as config, PET_PRICE_VERSION, PET_QI_V2_PRICE_VERSION, PET_SYSTEM_VERSION, petCapacity, petForm, petNode, petQiPrices, petRealm, petRealmIndex, petStonePrices } from './petConfig';
+import { PET_CONFIG as config, PET_PAVILION, PET_PRICE_VERSION, PET_QI_V2_PRICE_VERSION, PET_SYSTEM_VERSION, petCapacity, petForm, petNode, petQiPrices, petRealm, petRealmIndex, petStonePrices } from './petConfig';
 import { copyPetCollection, freshPets, getLegacyPetAccess, hasPetPotential, legacyPetArchive, normalizePets, petPermission } from './petState';
 import { getPetAttributeSources, getPetAura, getPetPanel } from './petStats';
 
@@ -261,9 +262,9 @@ function quoteStep(state: PlayerState, cmd: PetCommand, context: Context, random
     case 'buyPet':
       requireDay();
       checkAdopt(cmd.speciesId);
-      require(!quotaUsed[cmd.speciesId] &&
-        PET_SPECIES.reduce((sum, species) => sum + (quotaUsed[species] ?? 0), 0) < 2, 'pet_shop_limit');
-      cost.stones = rows?.pet ?? 0;
+      require(state.commerce.unlockedFloor >= 1, 'pet_pavilion_locked');
+      require(pavilionPetPurchases(pets.day) < PET_PAVILION.limit, 'pet_shop_limit');
+      cost.stones = PET_PAVILION.stones;
       break;
     case 'exchangePet':
       checkAdopt(cmd.speciesId);
@@ -389,7 +390,7 @@ function executeStep(state: PlayerState, cmd: PetCommand, context: Context, rand
       pets.pendingStarter = null;
       break;
     case 'buyPet':
-      pets.day.purchases[cmd.speciesId] = 1;
+      pets.day.purchases[cmd.speciesId] = (pets.day.purchases[cmd.speciesId] ?? 0) + 1;
       adopt(cmd.speciesId);
       break;
     case 'exchangePet': adopt(cmd.speciesId); break;
@@ -453,7 +454,7 @@ export function queryPetOffer(state: PlayerState, command: PetCommand, context: 
   return {...offer, action: actionForOffer(state, normalizedCommand, calculation)};
 }
 
-const petPriceVersion = (state: PlayerState) => state.pets?.rulesVersion===3?'pet-v3-20261209':state.qiV2
+const petPriceVersion = (state: PlayerState) => state.pets?.rulesVersion===3?PET_V3.priceVersion:state.qiV2
   ? `${PET_PRICE_VERSION}+${PET_QI_V2_PRICE_VERSION}` : PET_PRICE_VERSION;
 
 function quoteSignature(state: PlayerState, command: PetCommand, offer: ReturnType<typeof getPetOffer>) {

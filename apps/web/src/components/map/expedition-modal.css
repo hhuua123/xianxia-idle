@@ -223,7 +223,7 @@
 .journey-resources > span { display:flex; align-items:center; gap:9px; white-space:nowrap; }
 .journey-resource-icon { display:inline-block; flex:none; width:34px; height:34px;
   background:url('/assets/ui/expedition_resource_icons.png') 0 50% / 300% 100% no-repeat; }
-.journey-resource-icon.is-map-token { background:url('/assets/icons/progression/map_token.png') center / contain no-repeat; }
+.journey-resource-icon.is-map-token { background:none; object-fit:contain; }
 .journey-resource-icon.is-daily { background-position:100% 50%; }
 .journey-return small { max-width:210px; }
 .journey-instruction::before,.journey-instruction::after { content:'◇'; display:inline-block; color:#a98b50; font-size:15px; vertical-align:middle; margin:0 22px; width:65px; border-bottom:1px solid #b3a17b; line-height:0; }

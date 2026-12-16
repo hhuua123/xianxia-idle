@@ -130,6 +130,8 @@ describe('宗门差事', () => {
   it('藏书兑换并研习原子扣贡献，已学、越级与非秘籍均不扣费', () => {
     const state = disciple();
     state.sect.contribution = 100;
+    expect(redeemSectManual(state, 'book_gf_qingyun_attack_green').nextState).toBe(state);
+    state.realm.realmId = 'foundation';
     const bought = redeemSectManual(state, 'book_gf_qingyun_attack_green');
     expect(bought.ok).toBe(true);
     expect(bought.nextState.sect.contribution).toBe(76);

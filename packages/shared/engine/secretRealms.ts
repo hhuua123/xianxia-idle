@@ -1,3 +1,4 @@
+import {SHA_FIRST_CLEAR_BONUS, ADVANCED_DROPS, ADVANCED_ENHANCE_MATERIALS, type AdvancedEnhanceMaterial} from '../config/enhancement';
 import raw from '../config/secretRealms.json';
 import type { PlayerState, RealmId } from '../types/player';
 import type { BattleSeed, BattleResult } from '../types/combat';
@@ -7,7 +8,7 @@ import { clonePlayerState } from './state';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 import { grantMapReward } from './mapRewards';
 import { getRealmBaseAttributes } from './attributeConfig';
-import { createPlayerCombatUnit } from './stats';
+import { createPlayerTeam } from './stats';
 import { createEnemyUnit } from './battleFormations';
 import { runTeamBattle } from './combatEngine';
 import { realmMeets } from './sect';
@@ -25,7 +26,7 @@ export interface MineBoard {
 }
 export interface DailyRealmReceipt {realmId:DailyRealmId;floor:number;won:boolean;reward:MapReward;report?:BattleResult;learnedSkill?:number}
 export interface DailyRealmState {version:1;day:number;serial:number;cleared:Partial<Record<DailyRealmId,number>>;board:MineBoard|null;receipt:DailyRealmReceipt|null}
-export type DailyRealmCommand = {type:'challenge';realmId:Exclude<DailyRealmId,'tower'>;floor:number;day:number;serial:number}
+export type DailyRealmCommand = {type:'challenge';realmId:Exclude<DailyRealmId,'tower'>;floor:number;day:number;serial:number;choice?:AdvancedEnhanceMaterial}
   | {type:'towerStart';floor:number;day:number;serial:number}
   | {type:'reveal'|'flag'|'chord';cell:number;day:number;serial:number};
 export function dailyRealmState(p:PlayerState):DailyRealmState {
@@ -77,10 +78,29 @@ function uncover(b:MineBoard,cells:number[]) {
   }
   if(b.cells.filter(n=>n>=0).length===49-mines.size)b.status='won';
 }
-export function dailyRealmReward(id:DailyRealmId,floor:number):MapReward {
+/** 挑战费用按当前层计算，自动连战在每一层重新核对。 */
+export function dailyRealmEntry(p:PlayerState,id:DailyRealmId|null,floor:number) {
+  const resource=id==='sha'?'wood':id==='fu'?'iron':null;
+  if(!resource)return null;
+  const amount=(resource==='wood'?raw.woodCosts:raw.ironCosts)[floor-1];
+  const cost=unitsToMicros(amount);
+  const available=p.resources[resource];
+  const name=resource==='wood'?'灵木':'玄铁';
+  return {resource,name,amount,cost,available,shortage:!Number.isSafeInteger(available)||available<cost} as const;
+}
+export function hasAdvancedDrops(p:PlayerState,id:DailyRealmId|null) {
+  return (id==='sha'||id==='fu') && realmMeets(p,'yuanying');
+}
+export function dailyRealmReward(id:DailyRealmId,floor:number,p?:PlayerState,choice:AdvancedEnhanceMaterial=ADVANCED_ENHANCE_MATERIALS[0]):MapReward {
   if(id==='tower')return {spiritStones:0,items:[{itemId:'pet_marrow',quantity:raw.towerRewards[floor-1]}]};
   const cfg=raw.realms.find(r=>r.id===id)!;
-  return id==='sha'||id==='fu'||floor===3||floor===6 ? {spiritStones:0,items:[{itemId:floor===6?cfg.material6:cfg.material3,quantity:1}]} : {spiritStones:raw.stoneRewards[floor-1],items:[]};
+  if(id==='sha'||id==='fu') {
+    const first = id==='sha' && floor===1 && p && !p.shaFirstClearClaimed;
+    const items=[{itemId:floor===6?cfg.material6:cfg.material3,quantity:first?1+SHA_FIRST_CLEAR_BONUS:1}];
+    if(p && hasAdvancedDrops(p,id) && ADVANCED_DROPS[floor]) items.push({itemId:choice,quantity:ADVANCED_DROPS[floor]});
+    return {spiritStones:0,items};
+  }
+  return floor===3||floor===6 ? {spiritStones:0,items:[{itemId:floor===6?cfg.material6:cfg.material3,quantity:1}]} : {spiritStones:raw.stoneRewards[floor-1],items:[]};
 }
 export function dailyRealmEnemy(id:Exclude<DailyRealmId,'tower'>,floor:number) {
   const f=raw.floors[floor-1],base=getRealmBaseAttributes({...f,realmId:f.realmId as RealmId});
@@ -95,11 +115,15 @@ export function executeDailyRealm(p:PlayerState,c:DailyRealmCommand,seed:BattleS
   let next=clonePlayerState(p);next.dailyRealms=structuredClone(old);const s=next.dailyRealms;s.serial=c.serial;s.receipt=null;
   if(c.type==='challenge'){
     if(!raw.realms.some(r=>r.id===c.realmId)||!integer(c.floor,1,6)||c.floor!==(s.cleared[c.realmId]??0)+1)return rejectAction(p,'本层已通关或尚未开启');
-    const resource=c.realmId==='sha'?'wood':c.realmId==='fu'?'iron':null;
-    if(resource){const cost=unitsToMicros((resource==='wood'?raw.woodCosts:raw.ironCosts)[c.floor-1]);if(!Number.isSafeInteger(next.resources[resource])||next.resources[resource]<cost)return rejectAction(p,resource==='wood'?'洞府灵木不足':'洞府玄铁不足');next.resources[resource]-=cost;}
-    const report=runTeamBattle({allies:[createPlayerCombatUnit(next)],enemies:[createEnemyUnit(dailyRealmEnemy(c.realmId,c.floor),0,{kind:'puppet',portrait:raw.realms.find(r=>r.id===c.realmId)!.image})]}, {keyLow:keyedHash32(seed.keyLow,c.serial,c.floor),keyHigh:seed.keyHigh});
-    const won=report.winner==='player',reward=won?dailyRealmReward(c.realmId,c.floor):{spiritStones:0,items:[]};
+    if(c.choice!==undefined && (!ADVANCED_ENHANCE_MATERIALS.includes(c.choice)||!hasAdvancedDrops(p,c.realmId)||!ADVANCED_DROPS[c.floor]))
+      return rejectAction(p,'本层无法选择该强化材料');
+    const entry=dailyRealmEntry(next,c.realmId,c.floor);
+    if(entry?.shortage)return rejectAction(p,'洞府'+entry.name+'不足');
+    const report=runTeamBattle({allies:createPlayerTeam(next),enemies:[createEnemyUnit(dailyRealmEnemy(c.realmId,c.floor),0,{kind:'puppet',portrait:raw.realms.find(r=>r.id===c.realmId)!.image})]}, {keyLow:keyedHash32(seed.keyLow,c.serial,c.floor),keyHigh:seed.keyHigh});
+    const won=report.winner==='player',reward=won?dailyRealmReward(c.realmId,c.floor,p,c.choice):{spiritStones:0,items:[]};
+    if(won && entry)next.resources[entry.resource]-=entry.cost;
     const grant=grantMapReward(next,reward);if(!grant.ok)return rejectAction(p,grant.reason);next=grant.nextState;
+    if(won && c.realmId==='sha' && c.floor===1) next.shaFirstClearClaimed=true;
     if(won)next.dailyRealms!.cleared[c.realmId]=c.floor;
     next.dailyRealms!.receipt={realmId:c.realmId,floor:c.floor,won,reward,report};
     if (won && c.floor === 6 && realmMeets(next, 'jindan')) {

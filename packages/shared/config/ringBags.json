@@ -1,0 +1,56 @@
+{
+  "durationMs": 900000,
+  "slots": 2,
+  "limit": 10,
+  "legacyCapacity": 520,
+  "recipes": [
+    {
+      "rank": 1,
+      "id": "sack_1",
+      "iron": 240,
+      "step": 80,
+      "materials": [
+        {
+          "itemId": "yaogu_2",
+          "quantity": 3
+        },
+        {
+          "itemId": "jingpo_2",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "sack_2",
+      "iron": 480,
+      "step": 240,
+      "materials": [
+        {
+          "itemId": "yaogu_3",
+          "quantity": 3
+        },
+        {
+          "itemId": "jingpo_3",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "sack_3",
+      "iron": 720,
+      "step": 720,
+      "materials": [
+        {
+          "itemId": "yaogu_4",
+          "quantity": 3
+        },
+        {
+          "itemId": "jingpo_4",
+          "quantity": 2
+        }
+      ]
+    }
+  ]
+}

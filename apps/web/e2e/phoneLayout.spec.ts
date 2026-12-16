@@ -1,3 +1,4 @@
+import { chooseGameOption } from './gameSelect';
 import { expect, test, type Page } from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import { enterWithPlayer, settledPlayer } from './accountHelpers';
@@ -74,15 +75,15 @@ for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [
       await expect(page.locator('.lobby-subview')).toBeVisible();
       await checkScreen(page, name);
     }
-    if(width===375 && await page.evaluate(()=>CSS.supports('appearance','base-select'))){
-      const places=page.getByLabel('选择地图地点');
+    if(width===375){
+      const places=page.getByRole('combobox', { name: '选择地图地点', exact: true });
       await places.tap();
-      await expect.poll(()=>places.evaluate(el=>el.matches(':open'))).toBe(true);
+      await expect(places).toHaveAttribute('aria-expanded', 'true');
       await page.screenshot({path:test.info().outputPath('map-picker.png')});
       await page.keyboard.press('Escape');
       await expect(places).toBeVisible();
     }
-    await page.getByLabel('选择地图地点').selectOption('wending');
+    await chooseGameOption(page.getByRole('combobox', { name: '选择地图地点', exact: true }), 'wending');
     await expect(button(page, '进入问鼎碑')).toBeVisible();
     await checkScreen(page, '地图行程');
     await page.keyboard.press('Escape');
@@ -119,9 +120,9 @@ test('灵兽同屏比较、领养、修炼、嵌套确认与重新读档', async
       await expect.poll(async () => (await settledPlayer(page)).pets!.owned[0].v3!.node).toBe(initial + 1);
     } else if (name === '洗练') {
       await button(page, '洗练十次').click();
-      await expect(page.locator('dialog[open]')).toHaveCount(2);
-      await checkScreen(page, '洗练确认');
-      await button(page, '取消').click();
+      await expect.poll(async () => (await settledPlayer(page)).pets!.owned[0].v3!.refineCount).toBeGreaterThan(0);
+      await expect(page.locator('dialog[open]')).toHaveCount(1);
+      await checkScreen(page, '洗练完成');
     }
     await page.locator('dialog[open] .scroll-modal-close').click();
     await expect(page.locator('dialog[open]')).toHaveCount(0);
@@ -139,18 +140,17 @@ test('纳戒翻页后查看装备、返回原页、跳页和切换到桌面', as
   const turns = page.getByRole('navigation', { name: '纳戒翻页' });
   const jump = turns.getByRole('combobox');
   await expect(jump).toBeVisible();
-  if(await page.evaluate(()=>CSS.supports('appearance','base-select'))){
-    await jump.tap();
-    await expect.poll(()=>jump.evaluate(el=>el.matches(':open'))).toBe(true);
-    await page.screenshot({path:test.info().outputPath('page-picker.png')});
-    await page.keyboard.press('Escape');
-    await expect(jump).toHaveValue('0');
-  }
-  const last = (await jump.locator('option').count()) - 1;
+  await jump.tap();
+  await expect(jump).toHaveAttribute('aria-expanded', 'true');
+  await page.screenshot({path:test.info().outputPath('page-picker.png')});
+  const last = (await page.getByRole('option').count()) - 1;
+  expect(last).toBeGreaterThan(2);
+  await page.keyboard.press('Escape');
+  await expect(jump).toHaveAttribute('data-value', '0');
   const seen = new Set<string>();
   for (let i = 0; i <= last; i++) {
     if (i) await turns.getByRole('button', { name: /下一页/ }).click();
-    await expect(jump).toHaveValue(String(i));
+    await expect(jump).toHaveAttribute('data-value', String(i));
     await checkScreen(page, '纳戒页 ' + i);
     for (const row of await page.locator('.inventory-row:visible').allTextContents()) seen.add(row);
   }
@@ -166,8 +166,8 @@ test('纳戒翻页后查看装备、返回原页、跳页和切换到桌面', as
   await page.keyboard.press('Escape');
   await expect(button(page, '穿戴装备')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(jump).toHaveValue(String(last));
-  await jump.selectOption('0');
+  await expect(jump).toHaveAttribute('data-value', String(last));
+  await chooseGameOption(jump, '0');
   await expect(turns.getByRole('button', { name: /上一页/ })).toBeDisabled();
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(turns).toHaveCount(0);
@@ -186,7 +186,7 @@ test('同部位装备翻页、法宝材料展示和二次复核', async ({ page 
   await enterWithPlayer(page,player);
   await navigateTo(page, '内视');
   await button(page, '管理武器').click();
-  await page.getByLabel('候选装备跳页').selectOption('17');
+  await chooseGameOption(page.getByRole('combobox', { name: '候选装备跳页', exact: true }), '17');
   await page.locator('[data-candidate]').last().click();
   await expect(page.getByRole('button', { name: /^换上/ })).toBeInViewport({ ratio: 1 });
   await checkScreen(page, '换装比较');
@@ -272,5 +272,5 @@ test('秘境通关后，扫荡与自动历练在行程首页，收起后返回�
     await expect(button(page, '扫荡 ×5')).toBeEnabled();
   }
   await page.keyboard.press('Escape');
-  await expect(page.getByLabel('选择地图地点')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('combobox', { name: '选择地图地点', exact: true })).toBeInViewport({ ratio: 1 });
 });

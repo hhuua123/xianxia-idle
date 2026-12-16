@@ -92,9 +92,9 @@ export function joinSect(
   next.sect.contribution = 0;
   next.sect.sectRelations[sectId] = 'friendly';
   const [origin, attack, defense] = GONGFA_STARTERS.currentSectEnsureLearnedLevel1[sectId];
-  for (const id of [origin, attack, defense]) grantGongfa(next, id);
+  for (const id of [origin, attack, defense]) grantGongfa(next, id, id === origin);
   bindGongfaEntitlements(next, sectId);
-  if (next.skills.originSkillId === 'gf_common_origin') next.skills.originSkillId = origin;
+  if (!next.skills.learned[origin].legacyLocked && next.skills.originSkillId === 'gf_common_origin') next.skills.originSkillId = origin;
   next.skills.activeSkillIds = next.skills.activeSkillIds.map((id) => id === 'gf_common_attack' ? attack : id);
   next.skills.passiveSkillIds = next.skills.passiveSkillIds.map((id) => id === 'gf_common_defense' ? defense : id).sort();
   return succeedAction(next, {
@@ -279,7 +279,7 @@ export function getSectShopOffer(
   const priceMicro = currency === 'contribution' ? goods.contributionPrice : moneyMicro;
   if (!Number.isSafeInteger(priceMicro) || priceMicro < 0) return undefined;
   const forbidden = hostile && item.isSectCoreForbidden,
-    memberOnly = (!!library || !!goods.membersOnly) && !member;
+    memberOnly = !member;
   const rankRequired = member && (state.sect.rank === null || state.sect.rank < goods.minRank);
   const paused = isInsightPillPaused(state, itemId);
   const realmRequired = !canViewItemGoods(state,itemId);
@@ -458,6 +458,10 @@ export function validSectState(value: unknown): boolean {
   if (s.retreatReceipt !== undefined && (!s.retreatReceipt || !Number.isSafeInteger(s.retreatReceipt.day) ||
     s.retreatReceipt.day !== s.retreatDay || !['foundation','jindan','yuanying'].includes(s.retreatReceipt.tier) ||
     typeof s.retreatReceipt.gainMicro !== 'string' || !/^[1-9][0-9]*$/.test(s.retreatReceipt.gainMicro))) return false;
+  const tokens = s.retreatTokens;
+  if (tokens !== undefined && (!tokens || !Number.isSafeInteger(tokens.day) || tokens.day < 0 ||
+    tokens.day > s.dayIndex || !Number.isSafeInteger(tokens.used) || tokens.used < 1 ||
+    tokens.used > SECT_PROGRESSION.retreat.dailyTokenLimit)) return false;
   if (s.retreatDay !== undefined && (!Number.isSafeInteger(s.retreatDay) || s.retreatDay < -1 || s.retreatDay > s.dayIndex)) return false;
   if (!validSectTournaments(s.tournaments)) return false;
   if (!s.manuals || typeof s.manuals !== 'object' || Array.isArray(s.manuals)) return false;

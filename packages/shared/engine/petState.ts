@@ -2,9 +2,12 @@ import {petV3OwnerNode} from './petV3';
 import { copyPetV3Progress, validPetV3Progress, petV3Qualified } from './petV3';
 import type { PlayerState } from '../types/player';
 import { PET_APTITUDES, PET_REALMS, PET_SPECIES, type PetCollection, type PetInstance, type PetLegacyArchive } from '../types/pet';
-import { PET_CONFIG, PET_SYSTEM_VERSION, petCapacity, petNode, petRealmIndex } from './petConfig';
+import { PET_PAVILION, PET_CONFIG, PET_SYSTEM_VERSION, petCapacity, petNode, petRealmIndex } from './petConfig';
 import { CRAFTING_CONFIG, getCompanionDef, levelFromExperience } from './craftingConfig';
 import { isRetiredItem } from './retiredItems';
+
+export const pavilionPetPurchases = (day: PetCollection['day']) =>
+  PET_SPECIES.reduce((sum, species) => sum + (day.purchases[species] ?? 0), 0);
 
 export const freshPets = (): PetCollection => ({
   owned: [], nextPetId: 1, activePetId: null, pendingStarter: null, codex: [], claims: [],
@@ -152,8 +155,8 @@ function validatePetSave(state: PlayerState): boolean {
       Object.entries(pets.day.purchases).some(([key,n]) =>
         !(PET_SPECIES as readonly string[]).includes(key) &&
           !['pet_coupon','pet_essence','pet_marrow','pet_orb'].includes(key) ||
-        !safe(n, 0, key === 'pet_coupon' ? 4 : ['pet_essence','pet_marrow'].includes(key) ? 2 : 1)) ||
-      PET_SPECIES.reduce((count, id) => count + (pets.day.purchases[id] ?? 0), 0) > 2)
+        !safe(n, 0, (PET_SPECIES as readonly string[]).includes(key) ? PET_PAVILION.limit : key === 'pet_coupon' ? 4 : ['pet_essence','pet_marrow'].includes(key) ? 2 : 1)) ||
+      pavilionPetPurchases(pets.day) > PET_PAVILION.limit)
     return false;
   if(pets.rulesVersion!==undefined&&pets.rulesVersion!==3)return false;
   if(pets.rulesVersion===3&&(!Array.isArray(pets.v2Archive??[])||Object.values(pets.shopV3??{}).some(n=>!safe(n,0,1000))||Object.values(pets.legacyCredits??{}).some(n=>!safe(n))))return false;

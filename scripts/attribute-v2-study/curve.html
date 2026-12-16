@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>川国 · 境界与战斗推演</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f2e8;color:#253b36;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:auto;padding:40px 28px 70px}h1,h2,h3,big{font-family:"Songti SC",serif;line-height:1.3}h1{font-size:36px;margin:12px 0}h2{margin:30px 0 8px}
+small,p{color:#586862}p{margin:6px 0 14px}.tag{color:#8f4128;font-size:13px;letter-spacing:.16em}
+section{background:#fffdf6;border-block:1px solid #cfc8b5;padding:22px 24px;margin-top:18px}header,.legend,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+select,button{font:inherit;border:1px solid #bcb7a6;color:inherit;background:#fffcf4;padding:6px 12px;border-radius:5px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#155d52;color:white;border-color:#155d52}nav{display:flex;gap:4px;flex-wrap:wrap}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 0}big{display:block;font-size:32px;font-weight:700;color:#155d52}.ink{color:#a3582c}
+svg{display:block;width:100%;height:216px;overflow:visible}input{width:100%;accent-color:#155d52;margin:12px 0 4px;cursor:pointer}.plot{padding:0 0 0 60px}strong{color:#155d52}label{cursor:pointer}table{width:100%;border-collapse:collapse}td,th{text-align:right;border-bottom:1px solid #e1dccd;padding:8px 5px;font-size:14px}th{font-weight:500;color:#6e6856;background:#f7f3e9}td:first-child,th:first-child{text-align:left}td:nth-child(3){font-weight:600;color:#126050}summary{cursor:pointer;font-size:16px}details{margin-top:14px}tbody tr:hover{background:#f8f5eb}.case{display:block;font-size:11px;line-height:1.3;color:#67685b;font-weight:400}
+@media(max-width:600px){main{padding:20px 12px}section{padding:14px 10px}h1{font-size:27px}h2{font-size:21px}big{font-size:21px}td,th{font-size:12px;padding:7px 3px}.case{font-size:10px}td:first-child{width:35%}button,select{padding:5px 7px;font-size:13px}svg{height:177px}.plot{padding-left:47px}small{font-size:12px}.ledger{gap:4px}.legend{font-size:12px}.ledger small{display:block}}
+</style>
+<main>
+<div class="tag">川国修仙录　 /　战斗数值 V2　·　本地实测，未发布</div>
+<h1>突破时，实力跃升多少？</h1>
+<p>六宗各取一个常规角色，按相同权重比较。拖动滑块查看 160 个修炼节点，或切换到裸属性，分开看境界与养成的贡献。</p>
+<section>
+<header><nav id="realms"></nav><select id="who" aria-label="角色配置"><option value="3">六宗常规均值</option><option value="4">裸属性</option></select></header>
+<div class="row" style="margin-top:18px"><strong id="where"></strong><select id="stat" aria-label="属性"></select></div>
+<div class="ledger"><div><small>旧版</small><big class="ink" id="old"></big></div><div><small>新版</small><big id="value"></big></div><div><small>新版比上一层</small><big id="gain"></big></div></div>
+<div class="legend"><span><strong>━ 新版</strong>　　 <span class="ink">┄ 旧版</span></span><select id="axis" aria-label="坐标"><option value="1">对数刻度</option><option value="0">线性刻度</option></select></div>
+<div class="plot"><svg role="img" aria-label="练气到元婴的属性曲线"></svg><input id="node" type="range" min="0" max="159" value="129" aria-label="修炼节点"></div>
+<div class="row"><button id="prev">上一层</button><button id="exit">元婴中期十层</button><button id="next">下一层</button></div>
+<small>跨大境界时常规样本会换装并调整养成，大突破的纯倍率请看裸属性。纵轴默认使用对数刻度，便于看清前期。</small>
+<details><summary>查看该层的 11 项属性</summary><table><thead><tr><th>属性</th><th>旧版</th><th>新版</th><th>变化</th></tr></thead><tbody id="stats"></tbody></table></details>
+</section>
+<h2>从宗门前八到川国夺冠</h2>
+<p>选择同境界的不同分期，查看六宗的晋级机会。每档取该期第五层，各宗抽签 64 次，共 384 次。川国夺冠列按全部尝试计算，未晋级计为未夺冠。</p>
+<nav id="phase"></nav>
+<table style="margin-top:14px"><thead><tr><th>境界与装备</th><th>原案晋级</th><th>新版晋级</th><th>川国夺冠</th></tr></thead><tbody id="race"></tbody></table>
+<small>入门装与商盟装均未强化，功法取 25%。入门装未培养灵根，商盟装灵根为 40%。常规档见下方说明。金丹直接报名。</small>
+<h2>核心关卡与跨境对战</h2>
+<p>每行显示胜率和胜场数。此处用降难度前的 V2 原案与本地新版比较。回合列由原案到新版，取各组回合中位数的中位数。可展开下方说明核对角色条件。</p>
+<nav id="groups"></nav>
+<table style="margin-top:14px"><thead><tr><th>测试组</th><th>原案</th><th>新版</th><th>回合</th></tr></thead><tbody id="test"></tbody></table>
+<details open><summary>测试口径与限制</summary>
+<p>常规角色穿当境商盟六件，依次强化 +2、+5、+8、+10。五行灵根取上限的 75% 向下取整，宗门功法取可用初始品阶满级的 60% 向上取整。金丹起佩戴蓝色 +10 法宝。主表不带出战灵兽和傀儡。样本用于比较，不能代表真实玩家分布。</p>
+<p>大境界对战使用六宗交叉配对，刚突破者沿用旧装备。跨境时高境界攻击 ×2、低境界攻击 ×0.25。关闭压制的两行仅作对照。极限配装为强化 +20、120% 铸造属性和蓝色满级攻血子系统等压力条件。样本全胜不代表规则保证。</p>
+<p>青云剑宗用于多数单点测试。界渊六宗测试对七组首领分别模拟，保留随从，未模拟完整路线消耗。新版元婴中期开放古阵，前期对战只作对照。心魔仅统计打赢镜像，不含渡劫概率。日常秘境和试炼采用战斗单元直接交战，不含资源、资格及奖励结算。</p>
+</details>
+</main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id), names={qi:'练气',foundation:'筑基',jindan:'金丹',yuanying:'元婴'}, labels={health:'生命',attack:'攻击',spirit:'神识',qiRecovery:'回神',physicalResist:'物抗',magicResist:'仙抗',crit:'暴击',accuracy:'命中',critResist:'抗暴',evade:'闪避',speed:'速度'};
+const fmt=x=>x.toLocaleString('zh-CN',{maximumFractionDigits:2}),pct=x=>(x>0?'+':'')+x.toFixed(2)+'%';
+for(const [k,v] of Object.entries(labels))$('stat').add(new Option(v,k));
+const jumps=[0,30,60,110],stages=['前期','中期','后期','巅峰','圆满'];
+for(const [i,label] of Object.values(names).entries()){const b=document.createElement('button');b.textContent=label;b.onclick=()=>set(jumps[i]);$('realms').append(b)}
+function set(n){$('node').value=n;draw()}
+function draw(){
+ const i=+$('node').value,k=$('stat').value,w=+$('who').value,[a,b]=data.stats.map(d=>d.map(x=>x[w][k])),[r,s,l]=data.stats[1][i];
+ $('where').textContent=names[r]+stages[s]+' · 第 '+l+' 层';$('old').textContent=fmt(a[i]);$('value').textContent=fmt(b[i]);$('gain').textContent=i?pct((b[i]/b[i-1]-1)*100):'起点';
+ Array.from($('realms').children).forEach(e=>e.setAttribute('aria-pressed',e.textContent===names[r]));
+ $('stats').innerHTML=Object.entries(labels).map(([x,y])=>{const [u,v]=data.stats.map(d=>d[i][w][x]);return '<tr><td>'+y+'</td><td>'+fmt(u)+'</td><td>'+fmt(v)+'</td><td>'+pct((v/u-1)*100)+'</td></tr>'}).join('');
+ const svg=document.querySelector('svg'),W=svg.clientWidth,H=svg.clientHeight,log=+$('axis').value,F=log?Math.log:x=>x,inv=log?Math.exp:x=>x;
+ const lo=log?F(Math.min(...a,...b))-.05:0,hi=F(Math.max(...a,...b))+(log?.1:1),X=j=>j/159*W,Y=v=>H-24-(F(v)-lo)/(hi-lo)*(H-40);
+ const line=(x,y,u,v,c)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'"/>';
+ let out='';
+ for(let j=0;j<5;j++){const v=inv(lo+(hi-lo)*j/4),y=Y(v);out+=line(0,y,W,y,'#e3dece')+'<text text-anchor="end" x="-6" y="'+(y+4)+'" font-size="11" fill="#736b59">'+(v>=10000?+(v/10000).toFixed(1)+'万':+v.toPrecision(3))+'</text>'}
+ jumps.forEach((j,z)=>{out+=line(X(j),10,X(j),H-18,'#cfc4ae')+'<text x="'+(X(j)+4)+'" y="'+(H-1)+'" font-size="12" fill="#736b59">'+Object.values(names)[z]+'</text>'});
+ out+=line(X(i),6,X(i),H-18,'#8b816c');
+ [a,b].forEach((serie,n)=>{const color=n?'#155d52':'#a3582c';out+='<polyline fill="none" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="'+(n?'none':'5 3')+'" points="'+serie.map((v,j)=>X(j)+','+Y(v)).join(' ')+'"/><circle cx="'+X(i)+'" cy="'+Y(serie[i])+'" r="4" fill="'+color+'"/>'});
+ svg.innerHTML=out;
+}
+for(const id of ['node','stat','who','axis'])$(id).oninput=draw;
+$('prev').onclick=()=>set(+$('node').value-1);$('next').onclick=()=>set(+$('node').value+1);$('exit').onclick=()=>set(129);
+window.onresize=draw;draw();
+function drawRaces(i){
+ const cell=n=>(100*n/384).toFixed(1)+'%<span class="case">'+n+' / 384</span>';
+ const labels={starter:'入门装',light:'商盟装',normal:'常规养成'};
+ $('race').innerHTML=data.races.filter(x=>x[2]===i).map(([r,t,s,a,b,c,w])=>'<tr><td>'+names[r]+' · '+labels[t]+'</td><td>'+cell(a)+'</td><td><strong>'+cell(b)+'</strong></td><td>'+cell(w)+'</td></tr>').join('');
+ Array.from($('phase').children).forEach((e,j)=>e.setAttribute('aria-pressed',j===i))
+}
+stages.slice(0,3).forEach((str,i)=>{const b=document.createElement('button');b.textContent=str+'五层';b.onclick=()=>drawRaces(i);$('phase').append(b)});drawRaces(1);
+const groups=[['跨境',0,6],['塔与禁地',6,15],['日常与宗门',15,24],['地图与界渊',24,36]];
+function show(i){
+ const [,from,to]=groups[i],cell=([v,n])=>(100*v/n).toFixed(1)+'%<span class="case">'+v+' / '+n+'</span>';
+ $('test').innerHTML=data.tests.slice(from,to).map(([name,x,y])=>'<tr><td>'+name+'</td><td>'+cell(x)+'</td><td>'+cell(y)+'</td><td>'+x[2]+' → '+y[2]+'</td></tr>').join('');
+ Array.from($('groups').children).forEach((e,j)=>e.setAttribute('aria-pressed',j===i))
+}
+groups.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i);$('groups').append(b)});show(0);
+</script></html>

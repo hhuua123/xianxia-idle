@@ -80,6 +80,7 @@ export interface SectDutyState {
   logs: SectDutyLog[];
 }
 export interface CommerceState {
+  qixian?: { day:number; daily:Record<string,number>; lifetime:Record<string,number> };
   unlockedFloor: number;
   bribedGate: boolean;
   defeatedGolems: string[];
@@ -106,6 +107,7 @@ export interface SectState {
   preachDay: number;
   /** 每日闭关跨转派保留；旧存档缺省视为从未领取。 */
   retreatDay?: number;
+  retreatTokens?: { day: number; used: number };
   retreatReceipt?: {day:number;tier:'foundation'|'jindan'|'yuanying';gainMicro:string};
   bountyDay: number;
   completedBountyIds: string[];
@@ -318,6 +320,10 @@ export interface PlayerState {
   /** 遭遇图鉴；旧档按冻结的旧物种与权威战报做一次历史补录。 */
   bestiary?: { version:1; seenIds:string[]; historyVersion?:1 };
   craftingNonce: number;
+  readWorldLetters?: import("../engine/worldLetters").WorldLetterId[];
+  foundry?: import('../engine/foundry').FoundryState;
+  mifa?: import('../engine/mifaRules').MifaState;
+  estate?: import("./estate").Estate;
   alchemy?: AlchemyState;
   stamina: StaminaState;
   mapProgress: MapProgress;
@@ -339,6 +345,9 @@ export interface PlayerState {
   dailyRealms?: import("../engine/secretRealms").DailyRealmState;
   enhancementPity?: Partial<Record<EquipmentSlot, number>>;
   enhancementSerial?: number;
+  /** 永久记录，不随秘境每日重置或卸装清除。 */
+  shaFirstClearClaimed?: boolean;
+  resonancePeak?: { three:number; six:number };
   /** 世界层级（大晋篇预留钩子） */
   worldLayer: WorldLayer;
   /** 转世重修次数（川国篇预留字段，首版恒为 0，暂不开放） */

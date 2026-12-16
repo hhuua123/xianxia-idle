@@ -2,6 +2,7 @@ import { ConfirmButton } from '../components/game/ConfirmButton';
 import { GameButton } from '../components/game/GameButton';
 import { PhonePages, usePhone } from '../components/phone/PhonePages';
 import { useActionNotice } from '../components/game/ActionNotice';
+import {useForgingJourney} from '../stores/forgingJourney';
 import {useTrialJourney} from '../stores/trialJourney';
 import { SectBountyBoard, SectRetreatRoom } from '../components/sect/SectAffairs';
 import { ItemName, ItemGrade, RealmLabel } from '../components/game/RealmGrade';
@@ -11,7 +12,7 @@ import {
   SECTS,
   SECT_RANKS,
   SECT_CONFIG,
-  TRIAL_CONFIG,
+
   getCurrentSectBounties,
   getSectConfig,
   getSectPromotionPlan,
@@ -38,7 +39,6 @@ import {
 } from '../components/game';
 import { Icon } from '../components/ui';
 import { SectNpcDialog } from '../components/sect/SectNpcDialog';
-import { GoodsList } from '../components/sect/GoodsList';
 import { SectTournamentDesk, hasTournamentToday } from '../components/tournament/SectTournamentDesk';
 import { SectRosterBook } from '../components/sect/SectRosterBook';
 import { SectLibrary, SectMarket } from '../components/sect/SectServices';
@@ -51,7 +51,6 @@ import { SectWorkshop } from '../components/growth/PreservationPanels';
 import './sect-manor.css';
 
 type Run = (command: SectCommand) => void;
-type OpenShop = (id: SectId) => void;
 export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const phone = usePhone();
   const openLobby = useGameStore((state) => state.setActiveTab);
@@ -60,10 +59,8 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [notice, setNotice] = useActionNotice('');
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [betrayOpen, setBetrayOpen] = useState(false);
-  const [shopId, setShopId] = useState<SectId | null>(null);
   const sect = player.sect;
   const current = sect.currentSectId ? getSectConfig(sect.currentSectId) : undefined;
-  const target = shopId ? getSectConfig(shopId) : undefined;
   const notify = async (feedback: ActionFeedback) => {
     const result = await settledLocalAction(feedback);
     if (!result.ok) setNotice(result.message, 'cinnabar');
@@ -87,7 +84,6 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           notice={notice}
           run={run}
           notify={notify}
-          openShop={setShopId}
           onBetray={() => setBetrayOpen(true)}
           clearNotice={() => setNotice('')}
         />
@@ -109,8 +105,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             ？本门专属功法及其全部修炼进度将立即清除，所有专属秘籍副本（含锁定）将被收回，职务与未用贡献（{sect.contribution} 点）归零，无法恢复。
           </p>
           <p className="text-sm leading-7 text-[var(--accent-cinnabar)]">
-            原宗门将视你为仇敌，坊市价格
-            {labels.hostileMultiplier}，核心丹药与秘籍禁售；需赔罪或
+            原宗门将视你为仇敌，需赔罪或
             <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{labels.intimidationRealmName}</RealmLabel>
             威慑才能重返山门。每日领取记录不会重置。正在执行的差事和排队指令也会清除。
           </p>
@@ -126,22 +121,7 @@ export function SectPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
           </ConfirmButton>
         </div>
       </ScrollModal>
-      <ScrollModal
-        open={!!target}
-        title={`${target?.name ?? ''} · 坊市`}
-        onClose={() => setShopId(null)}
-      >
-        {target && (
-          <>
-            <p className="sect-intro">
-              {sect.sectRelations[target.id] === 'hostile'
-                ? `仇恨：价格 ${labels.hostileMultiplier}，核心商品禁售。`
-                : '来客以灵石购买，本门弟子以贡献兑换。'}
-            </p>
-            <GoodsList sectId={target.id} goods={target.shop} />
-          </>
-        )}
-      </ScrollModal>
+
     </>
   );
 }
@@ -199,17 +179,15 @@ function SectRoster({ player, run }: { player: PlayerState; run: Run }) {
 function SectRelations({
   player,
   run,
-  openShop,
 }: {
   player: PlayerState;
   run: Run;
-  openShop: OpenShop;
 }) {
   const sect = player.sect;
   return (
     <>
       <p className="sect-intro">
-        仇恨宗门坊市价格为原价 {labels.hostileMultiplier}，核心商品直接禁售。赔罪或
+        仇敌宗门不接受拜入。赔罪或
         <RealmLabel realmId={SECT_CONFIG.intimidationRealm}>{labels.intimidationRealmName}</RealmLabel>威慑可恢复中立。
       </p>
       <ul className="sect-relations">
@@ -237,13 +215,6 @@ function SectRelations({
                 </SealBadge>
               </div>
               <div className="sect-actions">
-                <SealButton
-                  variant="ink"
-                  onClick={() => openShop(s.id)}
-                  aria-label={`查看${s.name}坊市`}
-                >
-                  查看坊市
-                </SealButton>
                 {relation === 'hostile' && (
                   <>
                     <SealButton
@@ -300,9 +271,9 @@ function readDesk(key: string): DeskSelection {
 }
 
 function forbiddenRequirement(player: PlayerState) {
-  const trial = TRIAL_CONFIG.forbidden;
+  const trial = {requiredRealm:"qi" as const,minRank:1};
   const missing = [];
-  if (!realmMeets(player, trial.requiredRealm)) missing.push(`修炼至${getRealmConfig(trial.requiredRealm).name}`);
+  if (!realmMeets(player, 'qi',2)) missing.push('修炼至练气后期');
   if ((player.sect.rank ?? -1) < trial.minRank) missing.push(`晋升为${SECT_RANKS[trial.minRank].name}`);
   if (missing.length) return `宗门禁地尚未开放，请${missing.join('、')}后再来。`;
   return '';
@@ -316,7 +287,6 @@ function SectResidence({
   notify,
   notice,
   clearNotice,
-  openShop,
   onBetray,
 }: {
   catalogueOpen: boolean;
@@ -327,7 +297,6 @@ function SectResidence({
   notify: (result: ActionFeedback) => void;
   notice: string;
   clearNotice: () => void;
-  openShop: OpenShop;
   onBetray: () => void;
 }) {
   const key = `${SECT_DESK_STORAGE_PREFIX}${current.id}`;
@@ -408,7 +377,7 @@ function SectResidence({
           <div>
             <dt>川国声望</dt>
             <dd>
-              <GameNumber value={sect.reputation} />
+              <GameNumber value={player.reputation} />
             </dd>
           </div>
         </dl>
@@ -532,7 +501,6 @@ function SectResidence({
               player={player}
               run={run}
               notify={notify}
-              openShop={openShop}
               onBetray={onBetray}
             /></PhonePages>
           </div>
@@ -570,7 +538,6 @@ function SectTask({
   player,
   run,
   notify,
-  openShop,
   onBetray,
 }: {
   visit: (id: SectConfig['buildingNpcs']['alchemy'][number]['id']) => void;
@@ -580,7 +547,6 @@ function SectTask({
   player: PlayerState;
   run: Run;
   notify: (result: ActionFeedback) => void;
-  openShop: OpenShop;
   onBetray: () => void;
 }) {
   const { sect } = player;
@@ -597,12 +563,15 @@ function SectTask({
       <p>{!state.apprenticed
         ? `道友不妨去找${master.name}了解一下${path}，不过道不可轻传哦。`
         : pill ? '师父已备好考题。通过一品考核，再向师父求取丹方，便可开炉。'
-        : '请师父传授一品心得，再确认晋级，便可开炉炼器。'}</p>
-      <SealButton onClick={() => visit(master.id)}>请教{master.name}</SealButton>
+        : '拜师后即可重铸炉鼎，晋升一品后可打造装备。'}</p>
+      <div style={{display:'flex',gap:8}}>
+        {!pill&&state.apprenticed&&<SealButton onClick={()=>useForgingJourney.setState({open:true})}>进入炼器房</SealButton>}
+        <SealButton onClick={() => visit(master.id)}>请教{master.name}</SealButton>
+      </div>
     </section>;
     return <SectWorkshop kind={pill ? 'pill' : 'gear'} />;
   }
-  if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',maxHeight:280,objectFit:'cover'}}/><h3>宗门禁地 · 六重试心</h3><p className="sect-intro">入禁地，过六重试炼，承师门道藏。</p><SealButton onClick={()=>{const message=forbiddenRequirement(player);if(message)notify({ok:false,message});else useTrialJourney.setState({forbiddenOpen:true});}}>进入宗门禁地</SealButton></section>;
+  if (building === 'forbidden') return <section className="forbidden-entrance"><img src="/assets/sect-v3/forbidden-sanctuary.webp" alt="山间封印禁地" style={{width:'100%',maxHeight:280,objectFit:'cover'}}/><h3>宗门禁地 · 叩玄双阙</h3><p className="sect-intro">外围叩双阙，内境六重试心。</p><SealButton onClick={()=>{const message=forbiddenRequirement(player);if(message)notify({ok:false,message});else useTrialJourney.setState({forbiddenOpen:true});}}>进入宗门禁地</SealButton></section>;
   if (building === 'enforce') return <SectTournamentDesk player={player} notify={notify} />;
   if (building === 'practice') return <SectRetreatRoom player={player} run={run}/>;
   switch (task) {
@@ -641,7 +610,7 @@ function SectTask({
       );
     }
     case '六派往来':
-      return <SectRelations player={player} run={run} openShop={openShop} />;
+      return <SectRelations player={player} run={run} />;
     case '门规与去留':
       return (
         <>

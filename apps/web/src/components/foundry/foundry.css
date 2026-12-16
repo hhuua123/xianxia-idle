@@ -1,0 +1,523 @@
+.fd-enter {
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  background: linear-gradient(115deg, #173835, #255548);
+  border: 3px double #d6b26a;
+  border-radius: 5px 18px;
+  color: #ffe8b9;
+  font: 600 17px var(--font-realm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px 4px 8px;
+  box-shadow: 0 5px 12px #15211748;
+}
+.fd-enter img {
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+}
+.scroll-modal.fd-shell {
+  width: min(860px, 96vw);
+  max-width: 96vw;
+  max-height: 95dvh;
+  padding: 0;
+  border: 3px double #b79151;
+  background: #faf4e6;
+  color: #313832;
+  overflow: auto;
+  border-radius: 16px 3px;
+  font-family: var(--font-realm);
+}
+.fd-shell .scroll-modal-page {
+  background: linear-gradient(170deg, #fffcf3, #f2e5c8);
+  text-align: center;
+  padding: 16px 22px 6px;
+}
+.fd-shell .scroll-modal-title {
+  font: 700 24px/1.3 var(--font-realm);
+  margin: 0 auto 10px;
+  letter-spacing: 0.14em;
+  color: #2b5143;
+}
+.fd-shell .scroll-modal-close {
+  color: #284739;
+}
+.fd-shell fieldset {
+  padding: 0;
+  border: none;
+  margin: 0;
+  min-width: 0;
+}
+.fd-shell :is(h3, p, ul) {
+  margin: 0;
+}
+.fd-tabs,
+.fd-tiers,
+.fd-trial footer,
+.fd-trial header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.fd-tabs .game-btn {
+  width: 154px;
+  color: #62462b;
+}
+.fd-tabs .game-btn[aria-pressed='true'] {
+  color: #fff7d9;
+}
+.fd-columns {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  border: 1px solid #b193566e;
+  margin-top: 10px;
+  background: #fffaf0;
+}
+.fd-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  isolation: isolate;
+  background: url('/assets/foundry/halls.png') left center/cover;
+  padding: 24px 18px;
+  color: #ffe7aa;
+  overflow: hidden;
+}
+.fd-art.forging {
+  background-position: right center;
+}
+.fd-art:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#092522d9, #10221f37 41%, #0b1f1e7a 58%, #0a2422fa);
+}
+.fd-art.forging:before {
+  background: linear-gradient(#331c12df, #32160830 41%, #2c1b1270 58%, #25170fff);
+}
+.fd-art img {
+  width: 100%;
+  height: 260px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px #130d097a);
+}
+.fd-art h3 {
+  font: 700 27px var(--font-realm);
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 5px #23130a;
+}
+.fd-art small {
+  color: #fff4d7;
+  line-height: 1.65;
+  font-size: 15px;
+  text-wrap: balance;
+  max-width: 18em;
+}
+.fd-art span {
+  letter-spacing: 0.16em;
+  border-bottom: 1px solid #d9af64;
+  padding: 0 8px 6px;
+}
+.fd-ledger {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px;
+  min-width: 0;
+}
+.fd-ledger small {
+  font-size: 13px;
+  display: block;
+  color: #755735;
+}
+.fd-ledger strong,
+.fd-scroll {
+  color: #20574e;
+  font-weight: 600;
+}
+.fd-ledger .game-btn--link {
+  color: #80531c;
+}
+.fd-tiers {
+  gap: 0;
+  border-bottom: 1px solid #d4b884;
+}
+.fd-tiers button {
+  flex: 1;
+  color: #816b53;
+  font-size: 16px;
+  padding: 7px 0;
+  border-bottom: 3px solid transparent;
+}
+.fd-tiers button[aria-pressed='true'] {
+  color: #863b1c;
+  border-color: #a7512d;
+  font-weight: bold;
+}
+.fd-guardian {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 12px;
+  background-size: cover;
+  background-position: 50% 25%;
+  height: 165px;
+  color: #fff4d0;
+  text-shadow: 0 1px 3px #321d0e;
+  box-shadow: inset 0 -70px 36px -40px #22140aee;
+}
+.fd-art.alchemy + .fd-ledger .fd-guardian {
+  background-position: 50% 3%;
+}
+.fd-scroll {
+  display: flex;
+  text-align: left;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.65;
+}
+.fd-scroll img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+}
+.fd-scroll small {
+  font-weight: 400;
+}
+.fd-ledger ul {
+  list-style: none;
+  padding: 0;
+  min-height: 212px;
+  background: linear-gradient(90deg, transparent, #ebddbe45, transparent);
+}
+.fd-ledger li {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed #b696562e;
+  padding: 3px 8px;
+  font: 15px/1.3 var(--font-ui);
+}
+.fd-ledger li b {
+  color: #206756;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.fd-ledger b[data-short='true'] {
+  color: #a14425;
+}
+.fd-shell .fd-notice {
+  font-size: 14px;
+  line-height: 28px;
+  min-height: 28px;
+  color: #804321;
+}
+.fd-trial {
+  max-width: 540px;
+  margin: auto;
+}
+.fd-trial header {
+  justify-content: space-between;
+  border-block: 1px solid #b5894a70;
+}
+.fd-trial header .game-btn {
+  color: #23594c;
+}
+.fd-trial h3 {
+  font-size: 22px;
+  color: #205345;
+}
+.fd-trial p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 9px auto;
+}
+.fd-order {
+  margin-top: 12px;
+}
+.fd-order span {
+  font: 600 19px var(--font-realm);
+  margin: 0 3px;
+  padding: 3px 6px;
+  color: #806849;
+}
+.fd-order [data-now='true'] {
+  background: #9c432a;
+  color: #fff3cd;
+  border-radius: 50%;
+}
+.fd-order [data-done='true'] {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.fd-board {
+  width: min(36dvh, 305px, 100%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  background: #302924;
+  padding: 7px;
+  border: 4px double #bc9652;
+  border-radius: 12px;
+}
+.fd-board button {
+  aspect-ratio: 1;
+  opacity: 1;
+  border-radius: 50%;
+  border: 3px double #e4c47a;
+  color: #fff3d3;
+  font: 700 22px var(--font-realm);
+  text-shadow: 0 1px 3px #000;
+  background: radial-gradient(circle at 40% 30%, var(--stone), #111c1a);
+}
+.fd-board [data-v='0'] {
+  --stone: #c39844;
+}
+.fd-board [data-v='1'] {
+  --stone: #419875;
+}
+.fd-board [data-v='2'] {
+  --stone: #4289b4;
+}
+.fd-board [data-v='3'] {
+  --stone: #cc5031;
+}
+.fd-board [data-v='4'] {
+  --stone: #996248;
+}
+.fd-board [data-v='-1'] {
+  opacity: 0.4;
+}
+.fd-board [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 10px #ffe16b;
+  transform: scale(0.89);
+}
+.fd-bars {
+  background: #e4d0a555;
+  padding: 10px;
+}
+.fd-bars div,
+.fd-actions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+}
+.fd-bars meter {
+  flex: 1;
+  width: 80px;
+}
+.fd-bars span {
+  min-width: 6em;
+}
+.fd-actions {
+  display: grid;
+  margin-top: 10px;
+  gap: 4px;
+}
+.fd-actions button {
+  background: #fff8e8;
+  border: 1px solid #c6a57785;
+  padding: 7px;
+  text-align: left;
+}
+.fd-actions button:disabled {
+  opacity: 0.54;
+}
+.fd-actions b {
+  color: #8f4828;
+  padding: 0 6px;
+  flex: none;
+}
+.fd-actions span {
+  font-size: 14px;
+}
+.fd-trial footer > * {
+  flex: 1;
+}
+@media (max-width: 700px) {
+  .fd-enter {
+    font-size: 14px;
+    padding: 3px 8px;
+  }
+  .fd-enter img {
+    width: 30px;
+    height: 30px;
+  }
+  .fd-shell .scroll-modal-page {
+    padding: 10px 10px 2px;
+  }
+  .fd-shell .scroll-modal-title {
+    font-size: 20px;
+    margin-bottom: 5px;
+  }
+  .fd-tabs .game-btn {
+    min-height: 33px;
+    padding-block: 4px;
+  }
+  .fd-columns {
+    grid-template-columns: 1fr;
+    margin-top: 6px;
+  }
+  .fd-art {
+    height: clamp(104px, 19dvh, 185px);
+    padding: 6px 8px 6px 40%;
+    justify-content: center;
+    gap: 5px;
+  }
+  .fd-art img {
+    position: absolute;
+    left: 1%;
+    width: 39%;
+    height: 94%;
+  }
+  .fd-art span {
+    font-size: 12px;
+    padding: 0 0 4px;
+  }
+  .fd-art h3 {
+    font-size: 20px;
+    letter-spacing: 0.05em;
+  }
+  .fd-art small,
+  .fd-ledger small {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .fd-ledger {
+    gap: 6px;
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+  .fd-tiers button {
+    font-size: 14px;
+    padding: 5px 0;
+  }
+  .fd-guardian {
+    height: clamp(78px, 16dvh, 160px);
+    padding: 6px;
+  }
+  .fd-scroll img {
+    width: 46px;
+    height: 46px;
+  }
+  .fd-ledger ul {
+    min-height: 176px;
+  }
+  .fd-ledger li {
+    font-size: 13px;
+    padding: 2px 4px;
+  }
+  .fd-shell .fd-notice {
+    font-size: 13px;
+    line-height: 22px;
+    min-height: 22px;
+  }
+  .fd-trial p,
+  .fd-bars,
+  .fd-actions span {
+    font-size: 13px;
+  }
+  .fd-actions button {
+    padding: 5px;
+    line-height: 1.3;
+  }
+  .fd-bars div {
+    padding: 2px;
+  }
+  .fd-trial p {
+    margin: 6px auto;
+  }
+  .fd-trial header {
+    min-height: 36px;
+  }
+  .fd-shell .scroll-modal-close {
+    top: 6px;
+    right: 7px;
+  }
+  .fd-trial h3 {
+    font-size: 18px;
+  }
+  .forge-modes .game-btn {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    padding-inline: 2px;
+  }
+}
+
+/* 固定标题、选项、操作和反馈的位置。矮屏只滚动内容。 */
+.fd-shell .fd-notice {
+  height: 32px;
+  line-height: 16px;
+  display: grid;
+  align-content: center;
+  overflow: auto;
+}
+.fd-shell .fd-gift {
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.fd-shell .fd-scroll {
+  height: 64px;
+}
+.fd-shell .fd-art small {
+  min-height: 3.3em;
+}
+.fd-shell .fd-ledger ul {
+  min-height: 216px;
+}
+.fd-shell .fd-art img {
+  flex-shrink: 0;
+}
+.fd-shell .fd-ledger > .game-btn {
+  min-height: 44px;
+}
+.fd-shell .fd-ledger > .game-btn:disabled {
+  transform: none;
+}
+.fd-shell .fd-tabs .game-btn {
+  height: 36px;
+}
+.fd-shell .fd-ledger strong {
+  line-height: 22px;
+}
+@media (max-width: 700px) {
+  .fd-shell .fd-scroll {
+    height: 46px;
+  }
+  .fd-shell .fd-art small {
+    min-height: 2.8em;
+  }
+  .fd-shell .fd-gift {
+    height: 36px;
+  }
+  .fd-shell .fd-ledger ul {
+    min-height: 176px;
+  }
+  .fd-shell .fd-gift .game-btn {
+    min-height: 32px;
+    padding-block: 0;
+  }
+}
+
+.fd-shell .fd-trial > p:last-of-type {
+  min-height: 1.6em;
+}
+.fd-shell .fd-trial footer {
+  min-height: 44px;
+}
+.fd-shell .fd-order {
+  min-height: 32px;
+}

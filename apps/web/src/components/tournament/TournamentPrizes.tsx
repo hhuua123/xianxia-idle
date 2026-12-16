@@ -1,7 +1,7 @@
 import { GameButton } from '../game/GameButton';
 import { useState } from 'react';
 import {
-  getItemConfig, tournamentPrizeRows, type RealmId, type TournamentPrize,
+  RENOWN, getItemConfig, tournamentPrizeRows, type RealmId, type TournamentPrize,
   type TournamentScope, type TournamentTrack,
 } from '@xianxia/shared';
 import { ScrollModal } from '../game';
@@ -15,6 +15,7 @@ export function PrizeReceipt({ prize }: { prize: TournamentPrize }) {
       <small>本场所得 · 已发放</small>
       <div>
         <span><img src={stoneIcon} alt="" />灵石 ×{prize.stones}</span>
+        {!!prize.reputation&&<span><img src="/assets/ui/stat_reputation.png" alt=""/>声望 +{prize.reputation}</span>}
         {prize.items.map(({ itemId, quantity }) => {
           const item = getItemConfig(itemId);
           if (!item) return <span key={itemId}>旧藏物品 ×{quantity}</span>;
@@ -40,6 +41,7 @@ export function PrizePreview({ scope, track, realm, rank }: Props) {
       <ScrollModal scene open={open} title="名次奖励" className="td-prize-modal" closePosition="top-right"
         onClose={() => setOpen(false)}>
         <p>{SCOPE_NAMES[scope]} · {TRACK_NAMES[track]}　完赛自动发放</p>
+        <p>声望 · 参赛 +{RENOWN.tournament[scope][0]}，前八 +{RENOWN.tournament[scope][1]}，冠军 +{RENOWN.tournament[scope][2]}，取最高档。</p>
         <table>
           <thead><tr>
             <th>名次</th>

@@ -24,7 +24,7 @@ describe('每日物资限购与存档',()=>{
   p.sect.currentSectId='qingyun';expect(g.validPlayerSaveState(g.prepareCloudPlayerSave(p).state)).toBe(true);
  });
  it('满包、负数量、余额不足均原子拒绝，篡改计数不能加载',()=>{
-  const p=player();const full=g.addItem(p,'gift_sword',500-p.inventory.length).nextState;
+  const p=player();const full=g.addItem(p,'gift_sword',38-p.inventory.length).nextState;
   expect(g.buyProgressionSupply(full,'map_token',1)).toMatchObject({ok:false,nextState:full});
   expect(g.buyProgressionSupply(p,'map_token',-1).ok).toBe(false);p.resources.spiritStone=0;
   expect(g.buyProgressionSupply(p,'map_token',1).reason).toBe('insufficient_spirit_stone');
@@ -85,11 +85,11 @@ describe('打造浮动与洗练',()=>{
  });
 });
 describe('地图扫荡与自动战斗',()=>{
- it('扫荡不用精力每日每图30、每次一令；自动历练真实战斗只耗精力，不吃令和扫荡额度',()=>{
+ it('地图扫荡每日每图30、每次一令一点精力；自动历练真实战斗只耗精力，不吃令和扫荡额度',()=>{
   let p=player('yuanying');p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin={exploration:30,bossDefeated:true,claimedMilestones:[]};p=g.addItem(p,'map_token',31).nextState;
-  const r=g.sweepSecretRealm(p,'qingshilin',30,seed);expect(r.ok).toBe(true);expect(r.nextState.stamina).toEqual(p.stamina);expect(g.countUnlockedItem(r.nextState,'map_token')).toBe(1);
+  const r=g.sweepSecretRealm(p,'qingshilin',30,seed);expect(r.ok).toBe(true);expect(r.nextState.stamina.current).toBe(p.stamina.current-30);expect(g.countUnlockedItem(r.nextState,'map_token')).toBe(1);
   expect(g.sweepSecretRealm(r.nextState,'qingshilin',1,seed).reason).toBe('realm_daily_limit');
-  const auto=g.autoRunSecretRealm(r.nextState,'qingshilin',seed);expect(auto.ok).toBe(true);expect(auto.detail!.battles).toHaveLength(1);expect(auto.nextState.stamina.current).toBe(p.stamina.current-1);expect(g.countUnlockedItem(auto.nextState,'map_token')).toBe(1);
+  const auto=g.autoRunSecretRealm(r.nextState,'qingshilin',seed);expect(auto.ok).toBe(true);expect(auto.detail!.battles).toHaveLength(1);expect(auto.nextState.stamina.current).toBe(r.nextState.stamina.current-1);expect(g.countUnlockedItem(auto.nextState,'map_token')).toBe(1);
   expect(g.getRemainingRealmSweeps(g.applyDailyStaminaReset(r.nextState,101),'qingshilin')).toBe(30);
  });
 });

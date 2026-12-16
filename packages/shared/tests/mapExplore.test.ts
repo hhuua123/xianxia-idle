@@ -129,7 +129,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
       ['沉星古泽', 'jindan', 1],
       ['玄冥霜崖', 'jindan', 2],
       ['天阙遗墟', 'yuanying', 0],
-      ['界渊古阵', 'yuanying', 3],
+      ['界渊古阵', 'yuanying', 1],
     ]);
   });
   it.each(SECRET_REALMS)('$name 双门槛、位置与 Boss 通关均由引擎校验', (cfg) => {
@@ -280,7 +280,10 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     expect(claimMilestoneChest(r.nextState, 'qingshilin', 30).ok).toBe(true);
     const swept = sweepSecretRealm(r.nextState, 'qingshilin', 5, seed);
     expect(swept.ok).toBe(true);
-    expect(swept.nextState.stamina.current).toBe(159);
+    expect(r.detail?.reputationGained).toBe(10);
+    expect(r.nextState.reputation).toBe(s.reputation+10);
+    expect(swept.nextState.reputation).toBe(r.nextState.reputation);
+    expect(swept.nextState.stamina.current).toBe(154);
     expect(swept.detail?.reward.spiritStones).toBeGreaterThanOrEqual(5 * SECRET_REALMS[0].drops.spiritStoneMin);
     expect(swept.nextState.mapProgress.actionNonce).toBe(6);
     const poor = ready('qi');
@@ -297,7 +300,7 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     expect(getExpeditionPaths(failed.nextState, 'qingshilin')).toHaveLength(3);
     expect(sweepSecretRealm(s, 'qingshilin', 1, seed).reason).toBe('sweep_not_unlocked');
   });
-  it('扫荡聚合与相同种子逐次扫荡状态一致，不消耗精力，不足/异常次数原子拒绝', () => {
+  it('扫荡聚合与相同种子逐次扫荡状态一致，每轮消耗一点精力，不足或次数异常时整批拒绝', () => {
     const s = ready();
     s.mapProgress.realms.qingshilin = {
       exploration: 30,
@@ -312,13 +315,21 @@ describe('秘境三轨、守关、扫荡与原子收益', () => {
     for (let i = 0; i < 5; i++)
       split = sweepSecretRealm(split, 'qingshilin', 1, seed).nextState;
     expect(batch.nextState).toEqual(split);
-    expect(batch.nextState.stamina.current).toBe(2);
-    expect(batch.nextState.stamina.reserve).toBe(4);
+    expect(batch.ok).toBe(true);
+    expect(batch.detail?.staminaSpent).toBe(5);
+    expect(batch.nextState.stamina.current).toBe(0);
+    expect(batch.nextState.stamina.reserve).toBe(1);
+    const short = structuredClone(s);
+    short.stamina.reserve = 2;
+    const denied = sweepSecretRealm(short, 'qingshilin', 5, seed, true);
+    expect(denied.reason).toBe('insufficient_stamina');
+    expect(denied.nextState).toBe(short);
+    expect(short.inventory).toEqual(s.inventory);
     for (const n of [0, -1, 1.5, 7, Infinity])
       expect(sweepSecretRealm(s, 'qingshilin', n, seed).nextState).toBe(s);
   });
   it('背包满/灵石溢出时不消耗精力、进度、nonce、奇遇或宝箱资格', () => {
-    const s = addItem(ready(), 'gift_sword', 499).nextState;
+    const s = addItem(ready(), 'gift_sword', 37).nextState;
     s.mapProgress.realms.qingshilin.exploration = 10;
     expect(claimMilestoneChest(s, 'qingshilin', 10).nextState).toBe(s);
     const probe = ready();
@@ -395,7 +406,7 @@ describe('叛门截杀与商盟', () => {
     expect(moveMudRoom(s, 'missing').nextState).toBe(s);
     s = moveMudRoom(s, 'market').nextState;
     expect(moveMudRoom(s, 'ruins').nextState).toBe(s);
-    expect(buyCityItem(s, 'plain_helm').ok).toBe(true);
+    expect(buyCityItem(s, 'plain_helm').ok).toBe(false);
     expect(buyCityItem(s, 'missing').ok).toBe(false);
     s.sect.sectRelations.qingyun = 'hostile';
     expect(appeaseCitySect(s, 'qingyun', 'compensation').reason).toBe('wrong_city_room');
@@ -419,7 +430,7 @@ describe('叛门截杀与商盟', () => {
     expect(getDailyWanderer(next)?.id).not.toBe(w.id);
     next.mapProgress.currentRoomId = getDailyWanderer(next)!.roomId;
     expect(claimWandererGift(next).ok).toBe(true);
-    const full = addItem(s, 'gift_sword', 500-s.inventory.length).nextState;
+    const full = addItem(s, 'gift_sword', 38-s.inventory.length).nextState;
     expect(buyWandererTrade(full).nextState).toBe(full);
   });
 });
@@ -571,7 +582,7 @@ describe('秘境每日次数', () => {
     });
     const swept = sweepSecretRealm(before, 'qingshilin', 1, seed).nextState;
     expect(swept.mapProgress.dailySweepsByRealm).toEqual({ qingshilin: 30 });
-    expect(swept.stamina.current).toBe(160);
+    expect(swept.stamina.current).toBe(158);
     expect(explore(swept, 'qingshilin', seed)).toMatchObject({
       ok: false,
       reason: 'realm_cleared',

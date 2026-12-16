@@ -1,10 +1,11 @@
+import { inventoryCategories, inventoryPlacement, type InventoryCategory } from '../../lib/inventoryCategories';
 import { ConfirmButton } from '../game/ConfirmButton';
 import { GameChoice, GameSelect } from '../game/GameFields';
 import { GameButton } from '../game/GameButton';
 import { useState } from 'react';
 import {
-  ITEM_CATEGORIES, ITEM_CATEGORY_IDS, ITEM_QUALITY_IDS, SKILL_CONFIG, ITEMS, REALM_GRADES, getItemConfig, resourceUnits,
-  type InventoryEntry, type ItemCategory,
+  ITEM_QUALITY_IDS, SKILL_CONFIG, ITEMS, REALM_GRADES, resourceUnits,
+  type InventoryEntry,
 } from '@xianxia/shared';
 import { GradeBadge, ManualTierBadge, ItemName, ItemGrade, GameNumber, ScrollModal, SealButton } from '../game';
 import {
@@ -14,19 +15,20 @@ import {
 
 export function InventoryCategories({ entries, category, onCategory }: {
   entries: readonly InventoryEntry[];
-  category: ItemCategory;
-  onCategory: (category: ItemCategory) => void;
+  category: InventoryCategory;
+  onCategory: (category: InventoryCategory) => void;
 }) {
-  const counts = { equipment: 0, pill: 0, manual: 0, material: 0, misc: 0 };
+  const counts = new Map<InventoryCategory, number>();
   for (const entry of entries) {
-    const item = getItemConfig(entry.itemId);
-    if (item) counts[item.category]++;
+    const id = inventoryPlacement(entry.itemId)?.category;
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   return (
     <nav className="inventory-categories" aria-label="纳戒分类">
-      {ITEM_CATEGORY_IDS.map((id) => (
+      {inventoryCategories.map(({ id, name, icon }) => (
         <GameButton skin="custom" type="button" key={id} onClick={() => onCategory(id)} aria-pressed={category === id}>
-          <span>{ITEM_CATEGORIES.find((entry) => entry.id === id)?.name}</span><GameNumber value={counts[id]} />
+          <img src={icon} alt="" width="30" height="30" />
+          <span>{name}</span><GameNumber value={counts.get(id) ?? 0} />
         </GameButton>
       ))}
     </nav>
@@ -41,7 +43,7 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
   apply: (filters: InventoryFilters) => void;
   close: () => void;
   entries: readonly InventoryEntry[];
-  category: ItemCategory;
+  category: InventoryCategory;
   query: string;
 }) {
   const [draft, setDraft] = useState(filters);
@@ -51,13 +53,12 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
         {category === 'equipment' && (
           <label className="inventory-filter-slot">
             部位
-            <GameSelect value={draft.slot} onChange={(event) => {
-              const slot = SKILL_CONFIG.equipmentSlots.find((entry) => entry.id === event.target.value);
-              setDraft({ ...draft, slot: slot?.id ?? '' });
-            }}>
-              <option value="">全部部位</option>
-              {SKILL_CONFIG.equipmentSlots.map(({ id }) => <option key={id} value={id}>{slotName(id)}</option>)}
-            </GameSelect>
+            <GameSelect aria-label="部位" value={draft.slot}
+              onChange={v => {
+                const slot = SKILL_CONFIG.equipmentSlots.find(entry => entry.id === v);
+                setDraft({ ...draft, slot: slot?.id ?? '' });
+              }}
+              options={[{value: '', label: '全部部位'}, ...SKILL_CONFIG.equipmentSlots.map(({id}) => ({value:id, label:slotName(id) ?? id}))]} />
           </label>
         )}
         {category === 'manual' ? <fieldset><legend>功法阶位</legend>
@@ -68,7 +69,7 @@ export function InventoryFilterDialog({ filters, apply, close, entries, category
           </label>)}
         </fieldset> : <><fieldset><legend>品级</legend>
           {[...REALM_GRADES.map((entry) => entry.grade), null]
-            .filter((grade) => ITEMS.some((item) => item.category === category && item.realmGrade === grade))
+            .filter((grade) => ITEMS.some((item) => inventoryPlacement(item.id)?.category === category && item.realmGrade === grade))
             .map((grade) => <label key={grade ?? 'general'}>
               <GameChoice type="checkbox" checked={draft.grades.includes(grade)}
                 onChange={() => setDraft({ ...draft, grades: toggleValue(draft.grades, grade) })} />

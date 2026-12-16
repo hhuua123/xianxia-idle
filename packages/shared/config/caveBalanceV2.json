@@ -8,10 +8,10 @@
     "stageMultiplier": 2
   },
   "facilities": {
-    "farm": { "output": 2, "wage": 0, "capacityBase": 480, "upgradeBase": 144 },
+    "farm": { "output": 3, "wage": 0, "capacityBase": 480, "upgradeBase": 144 },
     "forest": { "output": 2, "wage": 2, "capacityBase": 240, "upgradeBase": 120 },
     "mine": { "output": 2, "wage": 4, "capacityBase": 120, "upgradeBase": 72 },
     "garden": { "output": 2, "wage": 4, "capacityBase": 120, "upgradeBase": 72 },
-    "vein": { "output": 1, "wage": 3, "capacityBase": 960, "upgradeBase": 216 }
+    "vein": { "output": 0.1, "wage": 3, "capacityBase": 960, "upgradeBase": 216 }
   }
 }

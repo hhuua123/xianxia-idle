@@ -1,3 +1,4 @@
+import { chooseGameOption } from './gameSelect';
 import { enterWithPlayer, settledPlayer, loginAs } from './accountHelpers';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -92,7 +93,7 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     await expect(compare(page)).toContainText('旧装归为 +0');
     if (mobile) await page.getByRole('dialog', { name: '同部位比较' }).getByRole('button',{name:'关闭',exact:true}).click();
     await expect(page.locator('[data-inventory-art]')).toHaveCount(1);
-    await expect(page.locator('[data-inventory-art]')).toHaveAttribute('src', '/assets/inventory/detail_armor.webp');
+    await expect(page.locator('[data-inventory-art]')).toHaveAttribute('src', getItemConfig('gift_armor')!.icon);
     const image = (await page.locator('[data-inventory-art]').boundingBox())!;
     expect(image.x).toBeGreaterThanOrEqual(0);
     expect(image.x + image.width).toBeLessThanOrEqual(width);
@@ -124,18 +125,18 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
       await expect(page.getByRole('dialog', { name: '丹纹极品元婴阶延寿丹' })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await btn(page, '关闭详情').click();
-      await category(page, '装备法宝').click();
+      await category(page, '装备').click();
     }
 
     await btn(page, '批量出售装备').click();
     await page.getByRole('checkbox', { name: '勾选 飞剑 #3' }).check();
     await expect(page.getByRole('checkbox', { name: '勾选 飞剑 #4' })).toBeDisabled();
-    await page.getByLabel('排序').selectOption('price');
-    await page.getByLabel('排序').selectOption('grade');
+    await chooseGameOption(page.getByRole('combobox', { name: '排序', exact: true }), 'price');
+    await chooseGameOption(page.getByRole('combobox', { name: '排序', exact: true }), 'grade');
     await expect(page.getByRole('checkbox', { name: '勾选 飞剑 #3' })).toBeChecked();
     await btn(page, '筛选').click();
     const filter = page.getByRole('dialog', { name: '筛选藏物' });
-    await filter.getByRole('combobox', { name: '部位' }).selectOption('weapon');
+    await chooseGameOption(filter.getByRole('combobox', { name: '部位' }), 'weapon');
     await filter.getByRole('checkbox', { name: '普通' }).check();
     await filter.getByRole('checkbox', { name: '未锁定' }).check();
     await expect(filter.getByText(/符合条件/)).toContainText('2 条');
@@ -143,7 +144,7 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
     await page.keyboard.press('Escape');
     await expect(page.getByRole('checkbox', { name: '勾选 飞剑 #3' })).toBeChecked();
     await btn(page, '筛选').click();
-    await filter.getByRole('combobox', { name: '部位' }).selectOption('weapon');
+    await chooseGameOption(filter.getByRole('combobox', { name: '部位' }), 'weapon');
     await filter.getByRole('checkbox', { name: '普通' }).check();
     await filter.getByRole('button', { name: '应用筛选' }).click();
     await expect(btn(page, '复核出售')).toBeDisabled();
@@ -168,10 +169,14 @@ for (const [width, height] of [[375, 812], [1280, 800], [1366, 768], [1920, 1080
   });
 }
 
-test('五分类真实服丹、研习、已下架兽契读档清理、材料锁定，以及空分类/全部强化保护', async ({ page }) => {
+test('纳戒分区真实服丹、研习、已下架兽契读档清理、材料锁定，以及空分类/全部强化保护', async ({ page }) => {
   await page.setViewportSize({ width:1280, height:800 });
   // 删物品之前写下的老存档：纳戒里还躺着一枚已下架的白灵兽契约。
   const old = stock();
+  // 云篆定神障的研习门槛为筑基。
+  old.realm.realmId = 'foundation';
+  old.lifespan.base = getRealmConfig('foundation').baseLifespan;
+  old.inventory.find((i) => i.itemId === 'longevity_qi')!.itemId = 'longevity_foundation';
   old.inventory.push({ instanceId: old.inventoryNextId++, itemId: 'gift_beast', quantity: 1, enhanceLevel: 0, locked: false });
   await seed(page, old);
   await page.goto('/');
@@ -181,24 +186,24 @@ test('五分类真实服丹、研习、已下架兽契读档清理、材料锁�
   await btn(page, '服用丹药').click();
   // 云端版由服务端判定：无伤服疗伤丹被拒，丹药不消耗。
   expect((await saved(page)).inventory.find((entry) => entry.itemId === 'healing_pill')?.quantity).toBe(2);
-  await show(page, 'longevity_qi').click();
+  await show(page, 'longevity_foundation').click();
   await btn(page, '服用丹药').click();
   expect((await saved(page)).lifespan.bonusYears).toBeGreaterThan(0);
-  await category(page, '功法图纸').click();
+  await category(page, '功法').click();
   await show(page, 'book_gf_qingyun_defense_green').click();
   await btn(page, '研习秘籍').click();
   expect((await saved(page)).skills.learned.gf_qingyun_defense_green?.level).toBe(1);
   await expect(workspace(page)).toContainText('此类尚无藏物');
-  await category(page, '材料原石').click();
+  await category(page, '材料').click();
   await show(page, 'lingcao_1').click();
   await btn(page, '锁定物品').click();
   expect((await saved(page)).inventory.find((entry) => entry.itemId === 'lingcao_1')).toMatchObject({locked:true,quantity:800});
-  await category(page, '奇物信物').click();
+  await category(page, '道具').click();
   // 已下架的兽契在读档时清掉：纳戒不显示，存档里也不再有。
   await expect(btn(page, '查看白灵兽契约')).toHaveCount(0);
   await expect(show(page, 'dajin_token')).toBeVisible();
   expect((await saved(page)).inventory.some((entry) => entry.itemId === 'gift_beast')).toBe(false);
-  await category(page, '装备法宝').click();
+  await category(page, '装备').click();
   await btn(page, '筛选').click();
   await page.getByRole('checkbox', { name:'已强化' }).check();
   await btn(page, '应用筛选').click();
@@ -207,14 +212,16 @@ test('五分类真实服丹、研习、已下架兽契读档清理、材料锁�
   await expect(workspace(page)).toContainText('受保护 1 件');
 });
 
-test('合法500条按完整结果全选，复核移出单件，新掉落及变更不会扩大旧批次', async ({ page }) => {
+test('旧档超容500条按完整结果全选，复核移出单件，新掉落及变更不会扩大旧批次', async ({ page }) => {
   await page.setViewportSize({ width:1280, height:800 });
-  const initial = addItem(createInitialPlayerState(), 'gift_sword', 500).nextState;
+  const initial = createInitialPlayerState();
+  initial.inventory=Array.from({length:500},(_,i)=>({instanceId:i+1,itemId:'gift_sword',locked:false,quantity:1,enhanceLevel:0}));
+  initial.inventoryNextId=501;
   await seed(page, initial);
   await page.goto('/');
   await navigateTo(page, '纳戒');
   await expect(rows(page)).toHaveCount(500);
-  await expect(workspace(page)).toContainText('500 / 500 条');
+  await expect(workspace(page)).toContainText('500 / 38 格');
   await btn(page, '批量出售装备').click();
   await btn(page, '选中全部可售 500 件').click();
   await btn(page, '复核出售').click();
@@ -332,7 +339,7 @@ for (const mode of ['retry','lost'] as const) {
     expect(payloads).toHaveLength(1);
     if (mode === 'retry') await capture(page,'1366-light-pending');
     release();
-    await expect(btn(page,'重试同步')).toBeVisible();
+    await expect(btn(page,'重试同步')).toHaveCount(0);
     expect((await onlineSession(page)).pendingActions).toEqual([{kind:'sellEquipmentInstances',instanceIds:[2]}]);
     if (mode === 'retry') await capture(page,'1366-light-503-retry');
     failing = false;
@@ -360,7 +367,7 @@ for (const width of [375, 1280]) test('出售秘籍核对损失与到账 ' + wid
   const initial = stock();
   await seed(page, initial);
   await navigateTo(page, '纳戒');
-  await category(page, '功法图纸').click();
+  await category(page, '功法').click();
   await show(page, book).click();
   await btn(page, '出售一本').click();
   const dialog = page.getByRole('dialog', {name: '出售秘籍'});

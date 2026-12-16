@@ -103,6 +103,15 @@ describe('推进', () => {
     expect(playThrough(prologue, [1])).toEqual(proud);
   });
 
+  it('碗里有条川：可以直走主线、从任一支线回到主线，或用支线发现的水路渡劫', () => {
+    const script = getStoryScript('tianchuan_jiuqu')!;
+    for (const picks of [[0], [1, 2], [2, 1], [1, 1, 1]])
+      expect(playThrough(script, picks).ending).toBe('meridians');
+    expect(playThrough(script, [1, 0]).ending).toBe('households');
+    expect(playThrough(script, [2, 0]).ending).toBe('bells');
+    expect(playThrough(script, [1, 1, 0]).ending).toBe('bells');
+  });
+
   it('停在选项上不选或选越界时原地不动；结局后推进无变化', () => {
     let frame = startStory(prologue);
     while (!frame.choices) frame = advanceStory(prologue, frame);

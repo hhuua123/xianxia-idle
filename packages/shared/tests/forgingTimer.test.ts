@@ -20,7 +20,7 @@ describe('five-second forging',()=>{
  it('blocks another craft or furnace change while active, retains output in a full bag',()=>{
   const p=fixture(),start=g.executeForging(p,command(p,{type:'craft',recipeId:g.FORGING.recipes[0].id}),seed).nextState;
   for(const intent of [{type:'craft',recipeId:g.FORGING.recipes[0].id},{type:'setFurnace',furnace:'public'}] satisfies g.ForgingIntent[])expect(g.executeForging(start,command(start,intent),seed)).toMatchObject({ok:false,reason:'forging_busy',nextState:start});
-  let full=start;while(full.inventory.length<500)full=g.addItem(full,'gift_sword',1).nextState;
+  let full=start;while(full.inventory.length<g.ITEM_CONFIG.limits.maxEntries)full=g.addItem(full,'gift_sword',1).nextState;
   const ready=g.advanceForgingTime(full,5000);expect(ready.forging!.job!.remainingMs).toBe(0);expect(ready.forging!.crafted['1']).toBeUndefined();
   const free=g.removeItem(ready,ready.inventory.at(-1)!.instanceId,1).nextState;expect(g.advanceForgingTime(free,0).forging!.job).toBeNull();
  });

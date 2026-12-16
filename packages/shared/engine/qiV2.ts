@@ -1,7 +1,7 @@
 import { isItemForSale } from './shopAvailability';
 import type { PlayerState } from '../types/player';
 import { clonePlayerState } from './state';
-import { SYSTEM_CONFIG } from './systemConfig';
+import { SYSTEM_CONFIG, curveValue, getSubsystem } from './systemConfig';
 import { addItem } from './inventory';
 import { getMapDayKey } from './stamina';
 import { RESOURCE_MICROS_PER_UNIT as MICRO, unitsToMicros } from './precision';
@@ -64,13 +64,16 @@ export function migrateQiEconomyV2(state: PlayerState, effectiveAt: number, fres
   return migrateCaveArrayBalance(next);
 }
 
+const maxAidBp = Math.max(...Object.values(getSubsystem('qi_aid')!.tiers)
+  .map(tier => curveValue(tier.outputPct, SYSTEM_CONFIG.maxLevel) * 100));
+
 export function validQiV2(state: PlayerState) {
   const q = state.qiV2;
   const whole = (value: number, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
   const decimal = (value: unknown) => typeof value === 'string' && /^(0|[1-9][0-9]{0,39})$/.test(value);
   if (!q || !validBalanceState(state) || !validWarehouseMigration(state) || state.qiEconomy || state.numericVersion !== 3 || state.cultivationRulesVersion !== 2 ||
     ![q.pool,q.frozen,q.lost,q.migration?.sourceFrozen,q.migration?.transferredHistorical].every(decimal) ||
-    (q.artifactWork !== undefined && !whole(q.artifactWork, 49999999 + (state.cultivationV3?.phaseMs ?? 0) * 2500 * qiV2Array(QI_V2.array.maxLevel).perRound)) ||
+    (q.artifactWork !== undefined && !whole(q.artifactWork, 49999999 + (state.cultivationV3?.phaseMs ?? 0) * (5500 + maxAidBp) * qiV2Array(QI_V2.array.maxLevel).perRound)) ||
     (q.artifactCaveWork !== undefined && (!Array.isArray(q.artifactCaveWork) || q.artifactCaveWork.length !== CAVE_V2_IDS.length ||
       !q.artifactCaveWork.every(value=>whole(value, 9999 + q.cavePhaseMs*57600*CAVE_V2_RECRUIT_CAP*5)))) ||
     !whole(q.recruited, CAVE_V2_RECRUIT_CAP - QI_V2.cave.initialServants) ||

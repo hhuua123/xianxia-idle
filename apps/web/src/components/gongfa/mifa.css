@@ -1,0 +1,392 @@
+.mf {
+  font:
+    16px/1.55 'Songti SC',
+    serif;
+  color: #193d35;
+  background:
+    linear-gradient(#faf1ddbd, #f5e8d5a6),
+    url(/assets/ui/gongfa_mind_bg.webp) center bottom/cover;
+  padding: clamp(12px, 2vw, 28px);
+  border-radius: 12px 3px;
+  min-height: 100%;
+  overflow: auto;
+}
+.mf-gate {
+  height: 100%;
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.mf-wrap {
+  max-width: 1100px;
+  margin: auto;
+}
+.mf h1,
+.mf h2,
+.mf h3,
+.mf p {
+  margin: 10px 0;
+  color: inherit;
+}
+.mf h2 {
+  font-size: 25px;
+  letter-spacing: 0.06em;
+}
+.mf h3 {
+  font-size: 18px;
+}
+.mf small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.mf button:not(.game-button) {
+  cursor: pointer;
+  color: #fff0cb;
+  background: #1c5449;
+  border: 1px solid #bc9c69;
+  padding: 10px 16px;
+  font: inherit;
+  border-radius: 8px 3px;
+}
+.mf button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.mf .mf-current,
+.mf-puzzle,
+.mf button.mf-inner {
+  background:
+    linear-gradient(100deg, #143530b8, #123634ec 48%, #1136329e),
+    url(/assets/lobby_v2/backgrounds/lobby_bg_night_composite.webp) center/cover;
+  color: #fbeed2;
+  border: 1px solid #ac8254;
+  border-radius: 16px 3px;
+  box-shadow:
+    inset 0 0 0 5px #193937,
+    inset 0 0 0 6px #b99964;
+  padding: 24px;
+}
+.mf-current,
+.mf-top,
+.mf-prize,
+.mf-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.mf-current > img {
+  width: 130px;
+  filter: drop-shadow(0 2px 8px #f6da794d);
+}
+.mf-current > div:first-of-type {
+  flex: 1;
+}
+.mf-current h2 {
+  color: #ffe4a3;
+  font-size: 30px;
+}
+.mf progress {
+  accent-color: #dfb45a;
+  width: 92%;
+  height: 10px;
+}
+.mf-clock {
+  text-align: center;
+  font-size: 14px;
+  min-width: 170px;
+  padding: 10px;
+  background: #091e1e88;
+  border: 1px solid #c6a971;
+}
+.mf-clock strong {
+  font:
+    26px/1.4 Menlo,
+    monospace;
+  display: block;
+  color: #ffdf99;
+}
+.mf-layout,
+.mf-paths,
+.mf-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.mf-layout {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 18px 0;
+}
+.mf aside,
+.mf-fight,
+.mf-empty,
+.mf-shelf button:not(.game-button),
+.mf-paths button:not(.game-button) {
+  background: #fff9edc9;
+  border: 1px solid #b9a17b;
+  border-radius: 13px 3px;
+  color: #234339;
+  padding: 20px;
+}
+.mf-shelf button:not(.game-button),
+.mf-paths button:not(.game-button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 8px;
+  text-align: left;
+  padding: 17px 6px 8px;
+}
+.mf-shelf button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px #ae8440;
+}
+.mf-shelf button[data-active='true']:not(.game-button) {
+  background: #dcebd9;
+}
+.mf-shelf img,
+.mf-prize img {
+  width: 36%;
+  max-width: 105px;
+}
+.mf-shelf em,
+.mf-vista span {
+  font:
+    13px/1.5 'Songti SC',
+    serif;
+  background: #226452;
+  color: #fff7dd;
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 8px;
+  border-radius: 10px 0 8px;
+}
+.mf-shelf small,
+.mf-paths small,
+.mf-paths strong {
+  display: block;
+  margin: 4px 0;
+}
+.mf-prize {
+  justify-content: start;
+}
+.mf p {
+  font-size: 14px;
+}
+.mf aside hr {
+  border: 0;
+  border-bottom: 1px solid #cbb895;
+}
+.mf-vista {
+  background:
+    linear-gradient(90deg, #f9e9cfe8, transparent 75%),
+    url(/assets/sect-v3/forbidden-sanctuary.webp) right center/cover;
+  padding: 44px;
+  border-radius: 16px 3px;
+  border: 1px solid #bb9f68;
+  margin: 12px 0 20px;
+}
+.mf-vista span {
+  position: static;
+  background: #963d28;
+  padding: 4px 9px;
+  border-radius: 4px;
+  letter-spacing: 0.15em;
+}
+.mf-vista h1 {
+  font-size: 40px;
+  letter-spacing: 0.16em;
+}
+.mf-paths button:not(.game-button) {
+  background:
+    linear-gradient(90deg, #fff4e2af, #fef1dceb),
+    url(/assets/ui/sect_panorama.webp) center/cover;
+}
+.mf-paths button:nth-child(2):not(.game-button) {
+  background:
+    linear-gradient(90deg, #cbded1a6, #e5f5e2ae),
+    url(/assets/ui/gongfa_mind_bg.webp) bottom/cover;
+}
+.mf-paths strong {
+  font-size: 26px;
+  letter-spacing: 0.12em;
+}
+.mf-paths img,
+.mf-fight img {
+  width: 45%;
+  max-width: 200px;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse, #000 52%, transparent 73%);
+}
+.mf button.mf-inner {
+  width: 100%;
+  margin-top: 20px;
+  text-align: left;
+}
+.mf-fight,
+.mf-empty {
+  text-align: center;
+}
+.mf-fight img {
+  display: block;
+  margin: auto;
+}
+.mf-switch button {
+  flex: 1;
+}
+.mf-switch button[aria-pressed='false']:not(.game-button) {
+  background: #fff9ee;
+  color: #58411f;
+}
+.mf-board {
+  display: grid;
+  margin: auto;
+  max-width: 350px;
+}
+.mf-board button:not(.game-button) {
+  padding: 0;
+  aspect-ratio: 1;
+  background: #102f2e;
+  color: #8fa79f;
+  border: 1px solid #587867;
+  border-radius: 0;
+  opacity: 1;
+}
+.mf-board button[aria-pressed='true']:not(.game-button) {
+  color: #ffdc8b;
+  background: #376858;
+}
+.mf-board button.mf-hint {
+  outline: 3px solid coral;
+  outline-offset: -4px;
+}
+.mf-board svg {
+  width: 100%;
+  display: block;
+}
+.mf-puzzle {
+  text-align: center;
+}
+@media (max-width: 850px) {
+  .mf-layout,
+  .mf-paths {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .mf-current {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+  }
+  .mf-clock {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    padding: 5px;
+  }
+  .mf-clock strong {
+    font-size: 19px;
+  }
+  .mf-current > img {
+    width: 100%;
+    max-width: 116px;
+  }
+  .mf-current h2,
+  .mf-top h2 {
+    font-size: 20px;
+  }
+  .mf .mf-current,
+  .mf-puzzle,
+  .mf aside {
+    padding: 14px;
+  }
+  .mf,
+  .mf button:not(.game-button),
+  .mf h3 {
+    font-size: 14px;
+  }
+  .mf-current button:not(.game-button),
+  .mf-switch button:not(.game-button) {
+    padding: 10px 3px;
+  }
+  .mf small,
+  .mf p {
+    font-size: 12px;
+  }
+  .mf-shelf {
+    gap: 6px;
+  }
+  .mf-shelf button:not(.game-button) {
+    flex-direction: column;
+    gap: 2px;
+    text-align: center;
+    padding-top: 20px;
+  }
+  .mf-shelf img {
+    width: 58%;
+  }
+  .mf-paths img {
+    width: 39%;
+  }
+  .mf-vista {
+    padding: 24px 14px;
+    font-size: 13px;
+  }
+  .mf-vista h1 {
+    font-size: 26px;
+  }
+  .mf-paths strong {
+    font-size: 21px;
+  }
+  .gongfa-header nav button {
+    padding-inline: 4px;
+  }
+}
+.mf-shelf button:only-child {
+  grid-column: 1/-1;
+}
+.mf-current progress {
+  appearance: none;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.mf-current progress::-webkit-progress-bar {
+  background: #0d2722;
+}
+.mf-current progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #c79948, #ffe192);
+}
+@media (max-width: 850px) {
+  .mf-shelf button:only-child:not(.game-button) {
+    flex-direction: row;
+    gap: 18px;
+    padding: 15px;
+  }
+  .mf-shelf button:only-child img {
+    max-width: 90px;
+  }
+  .mf-shelf button:only-child span {
+    text-align: left;
+  }
+}
+
+.mf-passive {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-block: 1px solid #bd965e;
+  background: linear-gradient(95deg, #3775671c, #ecd09442, transparent);
+  margin: 10px auto;
+}
+.mf-passive img { width: 58px; }
+.mf-passive small { display: block; }
+.mf-passive b { margin-left: auto; color: #905321; }
+@media (max-width: 540px) {
+  .mf-passive { display: grid; grid-template-columns: 55px 1fr; gap: 1px 10px; }
+  .mf-passive img { grid-row: span 2; }
+  .mf-passive b { margin-left: 0; font-size: 14px; }
+}

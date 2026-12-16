@@ -1,3 +1,6 @@
+import { realmPressure } from '../config/balanceV021.json';
+import { REALMS } from './config';
+import {MIFA} from './mifaRules';
 import { ArtifactCombat, artifactCriticalBonus, artifactHealingFactor, artifactPenetration, validCombatArtifact } from './artifactCombat';
 import { createPetCombatUnit, PetBondEffects, petStrikeBase, petStrikeCrit, type PetDamageComponents } from './petBattle';
 import { battlePortraitPath } from './portraits';
@@ -141,6 +144,7 @@ export function createDummyCombatUnit(dummy: Pick<TrainingDummy, 'name' | 'stats
   };
 }
 export interface CombatOptions {
+  mifaGuard?:'pine'|'lotus';
   recordCastDetails?: boolean;
   /** Projection, tower and inner demon encounters remain PvE. */
   artifactMode?: 'pve' | 'pvp' | 'disabled';
@@ -190,6 +194,17 @@ export function runTeamBattle(
   const units = [...allies, ...enemies];
   if (new Set(units.map((u) => u.id)).size !== units.length) throw new Error('[combat] duplicate unit ids');
   const player = allies[0], enemy = enemies[0];
+  // 只对阵首的真实修士生效。复制体、同境大比和地图队伍不重复叠加。
+  if (player.cultivatorRealm && enemy.cultivatorRealm && player.cultivatorRealm !== enemy.cultivatorRealm) {
+    const a = REALMS.findIndex(r => r.id === player.cultivatorRealm);
+    const b = REALMS.findIndex(r => r.id === enemy.cultivatorRealm);
+    if (a < 0 || b < 0) throw new Error('[combat] invalid realm');
+    const [higher, lower] = a > b ? [player, enemy] : [enemy, player];
+    higher.stats.attack *= realmPressure.higherAttackBp / 10000;
+    lower.stats.attack *= realmPressure.lowerAttackBp / 10000;
+    if (higher.petAura?.stat === 'attack') higher.petAura = {...higher.petAura, delta: higher.petAura.delta * realmPressure.higherAttackBp / 10000};
+    if (lower.petAura?.stat === 'attack') lower.petAura = {...lower.petAura, delta: lower.petAura.delta * realmPressure.lowerAttackBp / 10000};
+  }
   const sides = new Map<string, BattleSide>(units.map((u) => [u.id, allies.includes(u) ? 'ally' : 'enemy']));
   const slots = new Map<CombatUnit, number>(units.map((u) => [u, (allies.includes(u) ? allies : enemies).indexOf(u) + 1]));
   const team = (side: BattleSide) => (side === 'ally' ? allies : enemies);
@@ -348,6 +363,7 @@ export function runTeamBattle(
     if(monsters){monsters.finish(actor);stamp(ctx.logs.at(-1)!);}
     if(artifacts){artifacts.finish(actor);stamp(ctx.logs.at(-1)!);}
   };
+  let pineShield=false;
   const damageEvent = (
     actor: CombatUnit, target: CombatUnit, damage: number, name: string, critical: boolean,
     origin: NonNullable<BattleLog['origin']>,
@@ -357,6 +373,9 @@ export function runTeamBattle(
     maxDamage=Infinity,
     trackApplied?: (damage:number)=>void,
   ) => {
+    if(pineShield&&target===enemy&&damage>0){
+      pineShield=false;damage=0;log(enemy.id,'松罡','松罡消散，抵挡一击。','shield');
+    }
     const mitigated=monsters?.beforeDamage(actor,target,damage,channel,origin,components);
     damage=Math.min(maxDamage,mitigated?.damage??damage);
     if (artifacts && origin==='primary') damage = artifacts.mitigate(actor,target,damage);
@@ -529,7 +548,7 @@ export function runTeamBattle(
   for (const u of units) gongfa?.start(u);
   artifacts?.opening();
   let rounds = 0;
-  while (living(allies).length && living(enemies).length && rounds < rule.maxRounds) {
+  while (living(allies).length && living(enemies).length && rounds < (options.mifaGuard?MIFA.guard.rounds:rule.maxRounds)) {
     ctx.turn = ++rounds;
     monsters?.roundStart(ctx.turn);
     gongfa?.roundStart();
@@ -818,6 +837,15 @@ export function runTeamBattle(
             multi ? owner.id : undefined,
           );
         }
+      }
+    }
+    if(enemy.health>0&&living(allies).length&&options.mifaGuard){
+      if(options.mifaGuard==='pine'&&rounds%MIFA.guard.shieldEvery===0){
+        pineShield=true;log(enemy.id,'松罡','凝起松罡，抵挡下一击。','shield');
+      }
+      if(options.mifaGuard==='lotus'&&rounds%MIFA.guard.healEvery===0){
+        const healed=Math.min(enemy.stats.health-enemy.health,Math.round(enemy.stats.health*MIFA.guard.healPercent/100));
+        enemy.health+=healed;log(enemy.id,'莲露','莲露回春，回复 '+healed+' 气血。','recover');
       }
     }
     for (const h of hooks) h.onTurnEnd?.(ctx);

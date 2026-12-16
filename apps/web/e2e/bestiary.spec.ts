@@ -1,3 +1,4 @@
+import { chooseGameOption } from './gameSelect';
 import { enterWithPlayer, settledPlayer } from './accountHelpers';
 import {test,expect,type Page} from '@playwright/test';
 import {navigateTo,inspectAtlasNode} from './lobbyHelpers';
@@ -66,7 +67,7 @@ for(const width of [375,1280]){
     await page.getByRole('button',{name:'下一页',exact:true}).click();await expect(page.getByRole('navigation',{name:'图录分页'})).toContainText(width===375?'第 2 / 8 页':'第 2 / 5 页');
     await expect(page.locator('.bestiary-page')).not.toContainText(/CGM_\d+/);
     await expect(page.locator('.bestiary-card.is-locked h3').first()).toHaveText('？？？');
-    await page.getByLabel('图录篇章').selectOption('chuanguo');await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 117');
+    await chooseGameOption(page.getByRole('combobox', { name: '图录篇章', exact: true }), 'chuanguo');await expect(page.getByLabel('图鉴收录进度')).toContainText('0 / 117');
     await page.getByRole('searchbox').fill('吞日烬胎');await expect(page.getByRole('heading',{name:'未有相应记录'})).toBeVisible();
     await expect(page.locator('img[src*="CGM_058"]')).toHaveCount(0);
     await page.getByRole('button',{name:'清除筛选',exact:true}).click();

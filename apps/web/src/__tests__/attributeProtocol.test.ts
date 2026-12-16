@@ -63,7 +63,7 @@ it('旧六槽指令先完整无凭证归档，禁用旧规则重放', async () =
   expect(JSON.parse(snapshot!).actions).toEqual([order]);
   expect(f.sent.map((entry) => entry.actions)).toEqual([[]]);
 });
-it.each([undefined,2])('规则入口返回 %s 时保留旧会话和原队列，不提交写请求', async(value)=>{
+it.each([undefined,1,3])('规则入口返回 %s 时保留旧会话和原队列，不提交写请求', async(value)=>{
   const f=harness();
   f.setHealth(value);
   f.client.restore();
@@ -88,7 +88,7 @@ it('隔离副本写入失败保留原队列；重试归档无凭证副本后只�
   expect(JSON.parse(archive[1])).toMatchObject({baseVersion:3,actions:[action],state:f.session.state});
   expect(f.saved().pendingActions).toEqual([]);
 });
-it.each([undefined,2])('滚动节点返回规则 %s 时不应用状态、版本、时钟或成功反馈', async(value)=>{
+it.each([undefined,1,3])('滚动节点返回规则 %s 时不应用状态、版本、时钟或成功反馈', async(value)=>{
   const f=harness(true);
   f.setVersion(value);
   f.client.restore();
@@ -103,7 +103,7 @@ it.each([undefined,2])('滚动节点返回规则 %s 时不应用状态、版本�
 it.each([423,503])('服务端带不兼容元数据的 %s 优先进入版本停用，禁止重发', async(status)=>{
   const f=harness(true);
   f.setStatus(status);
-  f.setVersion(2);
+  f.setVersion(1);
   f.client.restore();
   await f.client.syncNow();
   expect(f.client.getSnapshot()).toMatchObject({needsUpdate:true,authenticated:false});

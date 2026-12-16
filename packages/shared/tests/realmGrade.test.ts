@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import file from '../config/items.json';
 import {
-  ITEMS, REALMS, REALM_GRADES, getItemRealmGrade, getRealmGradeById, validateItemsFile,
+  ITEMS, REALMS, isBlueprint, REALM_GRADES, getItemRealmGrade, getRealmGradeById, validateItemsFile,
   createInitialPlayerState, useLongevityPill, getRealmConfig, attemptRealmBreakthrough, addItem, batchSellByQuality,
   expPerLayerMicro, getLegacyRealmConfig,
 } from '..';
@@ -32,7 +32,9 @@ it('distinguishes zero, general and unknown; rejects missing/invalid/contradicto
   pojing.items.find((item)=>item.id==='pojing_pill_2')!.realmGrade=3;
   expect(() => validateItemsFile(pojing)).toThrow(/破境丹品级/);
   expect(ITEMS.filter((item) => item.id.endsWith(':patterned'))).toHaveLength(8);
-  expect(ITEMS.filter((item) => item.realmGrade === null && !item.id.startsWith('pet_'))).toHaveLength(115);
+  const general = ITEMS.filter(item => item.realmGrade === null && !item.id.startsWith('pet_'));
+  expect(general.filter(item => isBlueprint(item.id))).toHaveLength(4);
+  expect(general.filter(item => !isBlueprint(item.id))).toHaveLength(118);
   expect(getItemRealmGrade('retreat_30m')).toBeNull();
   expect(ITEMS.filter((item) => item.realmGrade === null && item.id.startsWith('pet_'))).toHaveLength(21);
 });

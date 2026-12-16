@@ -32,3 +32,29 @@ it('强化请求使用服务端随机并保留幂等请求身份，重复恢复�
  const action:g.ClientAction={kind:'growth',command:{type:'enhance',slot:'weapon'}};const first=await send(1,action,'a');expect(first.statusCode,first.body).toBe(200);expect(first.json().actionResults[0].success).toBe(true);
  const retry=await send(1,action,'a');expect(retry.statusCode).toBe(200);expect(retry.json().state.equipmentSlots.weapon.enhanceLevel).toBe(1);expect(g.countUnlockedItem(retry.json().state,'secret_sha_pearl')).toBe(1);expect((await db.getSave(userId)).nonce).toBe(1n);
 });
+it('越过本期上限、旧装备和过期序号不结算，突破重试不重复扣款',async()=>{
+ const save=await db.getSave(userId);
+ let p=g.addItem(save.state,'gift_sword').nextState;
+ p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;
+ const gear=p.equipmentSlots.weapon!;
+ gear.enhanceLevel=10;
+ p=g.addItem(p,'secret_immortal_wood',3).nextState;
+ p.resources.spiritStone=g.unitsToMicros(10000);
+ p.enhancementPity={weapon:9};
+ save.state=p;db.saves.set(userId,save);
+ const request=(level:number,serial:number,instanceId=gear.instanceId):g.ClientAction=>({
+   kind:'growth',command:{type:'enhance',slot:'weapon',quote:{instanceId,level,serial}},
+ });
+ expect((await send(1,request(10,0,gear.instanceId+1),'a')).statusCode).toBe(409);
+ expect((await send(1,request(10,1),'b')).statusCode).toBe(409);
+ const action=request(10,0);
+ const result=await send(1,action,'c');
+ expect(result.statusCode,result.body).toBe(200);
+ expect(result.json().actionResults[0]).toMatchObject({success:true,level:11});
+ expect((await send(1,action,'c')).statusCode).toBe(200);
+ expect((await send(2,request(11,1),'d')).statusCode).toBe(409);
+ const current=await db.getSave(userId);
+ expect(current.version).toBe(2);
+ expect(g.countUnlockedItem(current.state,'secret_immortal_wood')).toBe(2);
+ expect(current.state.resources.spiritStone).toBe(g.unitsToMicros(10000-2420));
+});

@@ -22,9 +22,8 @@ export function PageTurns({ index, count, change, label }: {
     <GameButton skin="secondary" type="button" disabled={!index} onClick={() => change(index - 1)}>‹ 上一页</GameButton>
     <label>
       <span aria-live="polite">{index + 1} / {count}</span>
-      {count > 3 && <GameSelect overlay aria-label={label + '跳页'} value={index} onChange={e => change(Number(e.target.value))}>
-        {Array.from({ length: count }, (_, i) => <option key={i} value={i}>第 {i + 1} 页</option>)}
-      </GameSelect>}
+      {count > 3 && <GameSelect overlay aria-label={label + '跳页'} value={index} onChange={v => change(Number(v))}
+        options={Array.from({length:count}, (_,i)=>({value:i, label:'第 '+(i+1)+' 页'}))} />}
     </label>
     <GameButton skin="secondary" type="button" disabled={index + 1 >= count} onClick={() => change(index + 1)}>下一页 ›</GameButton>
   </nav>;

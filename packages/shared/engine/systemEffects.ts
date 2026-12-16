@@ -1,3 +1,4 @@
+import { checkinMonth, MAKEUP_LIMIT } from './checkin';
 import balance from '../config/balanceV021.json';
 /**
  * 系统（随身天机）存档结构与只读效果。
@@ -17,6 +18,7 @@ export type SystemDrawResult =
 export interface SystemDailyState {
   day: number;
   checkin: boolean;
+  makeups?: number;
   /** 今日已抽次数（含免费十连）。 */
   draws: number;
   freeTenUsed: number;
@@ -42,6 +44,7 @@ export interface SystemState {
   /** 抽奖随机数序号，单调递增。 */
   serial: number;
   daily: SystemDailyState;
+  checkinDays?: number[];
   lastDraw: { poolId: SystemPoolId; serial: number; free: boolean; results: SystemDrawResult[] } | null;
 }
 
@@ -92,12 +95,16 @@ export function rolloverSystemDay(state: PlayerState, day: number): SystemState 
   const current = state.system;
   if (!current) return createInitialSystemState(state, day);
   if (current.daily.day === day) return current;
-  return { ...current, daily: freshSystemDaily(state, day), lastDraw: current.lastDraw };
+  const { start } = checkinMonth(day);
+  const signed = new Set(current.checkinDays);
+  if (current.daily.checkin) signed.add(current.daily.day);
+  return { ...current, daily: freshSystemDaily(state, day), checkinDays: [...signed].filter(d => d >= start && d < day) };
 }
 
 export function copySystemState(s: SystemState): SystemState {
   return {
     ...s,
+    ...(s.checkinDays && { checkinDays: [...s.checkinDays] }),
     points: { ...s.points },
     subsystems: Object.fromEntries(Object.entries(s.subsystems).map(([id, p]) => [id, { ...p }])),
     fragments: { ...s.fragments },
@@ -122,8 +129,8 @@ function effectOf(state: PlayerState, id: string) {
 }
 
 /** 战斗子系统的固定属性加成（与装备、功法同属固定来源，参与灵根百分比放大）。 */
-const realmShare = balance.systemStatPercent;
-export function effectiveSystemStat(realm: PlayerState['realm']['realmId'], raw:number) {
+export function effectiveSystemStat(realm: PlayerState['realm']['realmId'], raw:number, stat: string | undefined) {
+  const realmShare = stat === 'attack' || stat === 'health' ? balance.systemAttackHealthPercent : balance.systemStatPercent;
   return Math.round(raw * realmShare[realm] / 100);
 }
 export function systemStatBonuses(state: PlayerState): Partial<Record<'attack' | 'health' | 'physicalResist' | 'magicResist', number>> {
@@ -131,9 +138,15 @@ export function systemStatBonuses(state: PlayerState): Partial<Record<'attack' |
   for (const sub of SYSTEM_CONFIG.subsystems) {
     if (sub.kind !== 'stat' || !sub.stat) continue;
     const e = effectOf(state, sub.id);
-    if (e) out[sub.stat] = (out[sub.stat] ?? 0) + effectiveSystemStat(state.realm.realmId, curveValue(e.effect.stat, e.level));
+    if (e) out[sub.stat] = (out[sub.stat] ?? 0) + effectiveSystemStat(state.realm.realmId, curveValue(e.effect.stat, e.level), sub.stat);
   }
   return out;
+}
+
+export function systemQiBp(state: Pick<PlayerState, 'system'>): number {
+  const progress = state.system?.subsystems.qi_aid;
+  const effect = progress && getSubsystem('qi_aid')?.tiers[progress.tier];
+  return effect ? curveValue(effect.outputPct, progress.level) * 100 : 0;
 }
 
 /** 洞府辅助：对应设施每轮产出的百分比加成。 */
@@ -179,6 +192,14 @@ export function validSystemState(state: PlayerState): boolean {
   if (!Number.isSafeInteger(d.day) || d.day < -1 || typeof d.checkin !== 'boolean' ||
     !isWhole(d.draws, SYSTEM_CONFIG.dailyDrawLimit) || !isWhole(d.freeTenUsed, SYSTEM_CONFIG.freeTenPullsPerDay) ||
     !isWhole(d.recycles) || !isRecord(d.claims) || !isRecord(d.cards) || !Array.isArray(d.chests) || !isRecord(d.base)) return false;
+  if (d.makeups !== undefined && !isWhole(d.makeups, MAKEUP_LIMIT)) return false;
+  if (s.checkinDays !== undefined) {
+    const days = s.checkinDays;
+    const { start } = checkinMonth(d.day);
+    if (!Array.isArray(days) || days.length > 31 || new Set(days).size !== days.length ||
+      !days.every(n => Number.isSafeInteger(n) && n >= start && n <= d.day) ||
+      days.includes(d.day) !== d.checkin || days.length < (d.makeups ?? 0) + Number(d.checkin)) return false;
+  } else if (d.makeups) return false;
   if (!Object.entries(d.claims).every(([id, n]) => getSubsystem(id) && isWhole(n, 100))) return false;
   if (!Object.entries(d.cards).every(([id, n]) => getSubsystem(id) && isWhole(n, SYSTEM_CONFIG.claimCardDailyPerSystem))) return false;
   if (!d.chests.every((i) => isWhole(i, SYSTEM_CONFIG.activity.chests.length - 1)) || new Set(d.chests).size !== d.chests.length) return false;

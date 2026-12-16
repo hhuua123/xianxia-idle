@@ -29,6 +29,7 @@ const CATEGORIES: readonly GongfaCategory[] = ['origin', 'attack', 'defense'];
 
 export interface NpcCombatConfig {
   readonly version: number;
+  readonly attackHealthBp: Readonly<Record<RosterRealmId, number>>;
   readonly talentSpreadBp: number;
   readonly scaledStats: readonly CombatStatId[];
   readonly gongfaLevelBpByPeriod: Readonly<Record<RosterRealmId, readonly number[]>>;
@@ -54,11 +55,16 @@ export function validateNpcCombatFile(raw: unknown, roster: NpcRosterConfig = NP
     if (!isStat(id) || PROBABILITY_STATS.has(id)) fail(`scaledStats 含非法属性 ${String(id)}`);
     return id as CombatStatId;
   });
+  const powerRaw = expectRecord(r.attackHealthBp, 'attackHealthBp', fail);
+  const attackHealthBp = {} as Record<RosterRealmId, number>;
   const levelRaw = expectRecord(r.gongfaLevelBpByPeriod, 'gongfaLevelBpByPeriod', fail);
   const gearRaw = expectRecord(r.gear, 'gear', fail);
   const gongfaLevelBpByPeriod = {} as Record<RosterRealmId, number[]>;
   const gear = {} as Record<RosterRealmId, { items: string[]; shareBpByPeriod: number[] }>;
   for (const realmId of NPC_ROSTER_REALMS) {
+    const factor = expectPositiveInt(powerRaw[realmId], 'attackHealthBp.' + realmId, fail);
+    if (factor > BP) fail('攻血折算不能超过 10000');
+    attackHealthBp[realmId] = factor;
     const periods = REALMS.find((realm) => realm.id === realmId)!.periodNames.length;
     gongfaLevelBpByPeriod[realmId] = bpList(levelRaw[realmId], `gongfaLevelBpByPeriod.${realmId}`, periods, fail);
     const g = expectRecord(gearRaw[realmId], `gear.${realmId}`, fail);
@@ -89,6 +95,7 @@ export function validateNpcCombatFile(raw: unknown, roster: NpcRosterConfig = NP
   }
   return deepFreeze({
     version: expectPositiveInt(r.version, 'version', fail),
+    attackHealthBp,
     talentSpreadBp,
     scaledStats,
     gongfaLevelBpByPeriod,
@@ -186,6 +193,7 @@ export function computeNpcCombatProfile(
     let value = stats[id];
     if (cfg.scaledStats.includes(id)) value = value * heritageBp / BP * talentBp / BP;
     value = value * (tilt[id] ?? BP) / BP;
+    if (id === 'attack' || id === 'health') value *= cfg.attackHealthBp[realmId] / BP;
     if (PROBABILITY_STATS.has(id)) value = Math.min(100, value);
     stats[id] = round6(value);
   }
@@ -216,6 +224,7 @@ export function createRosterNpcCombatUnit(npcId: string, unitId = `npc-${npcId}`
   return {
     id: unitId,
     name: npc.name,
+    cultivatorRealm: npc.realm.realmId,
     kind: 'cultivator',
     portrait: npc.avatar,
     stats: { ...profile.stats },

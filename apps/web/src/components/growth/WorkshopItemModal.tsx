@@ -13,7 +13,7 @@ export function WorkshopItemModal({itemId,onClose}:{itemId:string|null;onClose:(
   const description=recipe?.category==='breakthrough'?'渡劫时服用，提升对应境界的突破成功率。'
     :recipe?.category==='demon'?'在对应境界的心魔试炼中降低心魔强度。'
     :stat?`服用后永久提升${stat.name}。`:item?.description;
-  return <ScrollModal open={!!item} title={gear?'装备详情':'丹药详情'} className="workshop-item-modal" closePosition="top-right" closeLabel="关闭详情" onClose={onClose}>
+  return <ScrollModal open={!!item} title={gear?'装备详情':item?.category==='misc'?'道具详情':'丹药详情'} className="workshop-item-modal" closePosition="top-right" closeLabel="关闭详情" onClose={onClose}>
     {item&&<article className="workshop-item-detail">
       <img src={item.icon} alt={item.name}/>
       <h3><ItemName itemId={item.id}/></h3>

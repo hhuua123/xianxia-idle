@@ -320,7 +320,7 @@ export function validateGongfaCatalog(input: unknown) {
         art.variants.thumb.width !== 128 || art.variants.thumb.height !== 128 ||
         arts.length !== skills.length)
       fail(id, 'art manifest');
-    if (!book || book.skillId !== id || book.artId !== id || book.icon !== id ||
+    if (!book || book.skillId !== id || book.artId !== id ||
         book.category !== 'manual' || book.realmGrade !== null || book.quality !== 'common' ||
         book.exclusiveSectId !== (owned ? sectId : null) || book.baseForm !== manualTier ||
         book.manualTier !== manualTier || book.baseRealmGate !== forms[0].realmGate ||

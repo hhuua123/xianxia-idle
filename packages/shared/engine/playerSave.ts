@@ -1,3 +1,7 @@
+import {validFoundry} from './foundry';
+import {validMifa} from './mifaRules';
+import { getSystemPoolStatus } from './system';
+import { SYSTEM_CONFIG } from './systemConfig';
 import { validDailyRealmState } from './secretRealms';
 import { validEnhancementPity } from './crafting';
 import {validTravel} from './cloudTravel';
@@ -7,6 +11,11 @@ import { validSystemState } from './systemEffects';
 import { migratePetsV3 } from './petV3Migration';
 import { validDailySupplies } from './progressionSupplies';
 import { validForging } from './forging';
+import { validWorldMail } from './worldLetters';
+import { puppetUnits } from '../types/puppet';
+import { addItem } from './inventory';
+import { puppetCapacity,puppetRules } from '../config/puppet';
+import { validEstate } from '../types/estate';
 import { validAlchemy, normalizeAlchemy } from './alchemy';
 import { validBestiaryProgress } from './bestiaryProgress';
 import { backfillBestiaryHistory } from './bestiaryHistory';
@@ -67,7 +76,7 @@ function validSavedCultivation(state: PlayerState) {
 /** Validate a complete snapshot as stored, without filling in any defaults. */
 export function validPlayerSaveState(state: PlayerState): boolean {
   try {
-    if (!validDailyRealmState(state.dailyRealms)||!validEnhancementPity(state)) return false;
+    if (!validFoundry(state)||!validMifa(state)||!validDailyRealmState(state.dailyRealms)||!validEnhancementPity(state)) return false;
     if (!validTravel(state.travel)) return false;
     if (!validSumeruState(state.sumeru)||!validStoryState(state.story)||!validSystemState(state)||!validPetSave(state)||!validBestiaryProgress(state.bestiary)) return false;
     if (state.tribulation !== undefined && (!record(state.tribulation) || state.numericVersion !== 3 ||
@@ -75,7 +84,8 @@ export function validPlayerSaveState(state: PlayerState): boolean {
         state.tribulation.weaknessRemainingMs > tribulationRates.weaknessMs)) return false;
     const { lifespan, injury, spiritRoots, encounter, cultivationBuff } = state;
     if (
-      !validSavedResources(state.resources) || !validAlchemy(state) || !validForging(state) || !validDailySupplies(state) ||
+      !validSavedResources(state.resources) || !validWorldMail(state.readWorldLetters) || !validEstate(state.estate) || !validAlchemy(state) || !validForging(state) || !validDailySupplies(state) ||
+      puppetUnits(state.estate?.puppet).length > puppetCapacity(state.realm.realmId) ||
       !validSavedCultivation(state) ||
       !validQiEconomyState(state) ||
       !validIdentityState(state) ||
@@ -88,7 +98,7 @@ export function validPlayerSaveState(state: PlayerState): boolean {
       !nonnegative(state.age) ||
       !nonnegative(lifespan.base) || lifespan.base === 0 || !nonnegative(lifespan.bonusYears) ||
       typeof injury.active !== 'boolean' || !nonnegative(injury.healAtAge) ||
-      !integer(state.spiritQi) || state.spiritQi > getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity ||
+      !integer(state.spiritQi) || (state.qiEconomyRulesVersion !== 2 && state.spiritQi > getSpiritArrayLevel(state.spiritArrayLevel, state.qiEconomyRulesVersion).poolCapacity) ||
       !record(spiritRoots.stages) || Object.keys(spiritRoots.stages).length !== SPIRIT_ELEMENTS.length ||
       !SPIRIT_ELEMENTS.every(({ id }) => integer(spiritRoots.stages[id]) && spiritRoots.stages[id] <= (state.qiV2 ? 70 : state.qiEconomyRulesVersion ? QI_ECONOMY.scope.rootMaxChuanguo : 20)) ||
       !Array.isArray(spiritRoots.affinity) || spiritRoots.affinity.length > 2 ||
@@ -220,9 +230,41 @@ export function prepareCloudPlayerSave(input: PlayerState) {
   const base = getRealmConfig(id).baseLifespan;
   if (prepared.lifespan.base === getLegacyRealmConfig(id).baseLifespan && base > prepared.lifespan.base)
     prepared = { ...prepared, lifespan: { ...prepared.lifespan, base } };
+  // 原练气存档可以保留已学等级和投入，筑基前仅移出阵容。
+  if (id === 'qi' && raw.skillSystemVersion !== undefined) {
+    const skills = prepared.skills;
+    const green = (key: string) => skills.learned[key]?.manualTier === 'green';
+    if ((skills.originSkillId && green(skills.originSkillId)) ||
+        skills.activeSkillIds.some(green) || skills.passiveSkillIds.some(green)) {
+      prepared = {...prepared, skills: {...skills,
+        originSkillId: skills.originSkillId && green(skills.originSkillId)
+          ? (skills.learned.gf_common_origin ? 'gf_common_origin' : null) : skills.originSkillId,
+        activeSkillIds: skills.activeSkillIds.filter(key => !green(key)),
+        passiveSkillIds: skills.passiveSkillIds.filter(key => !green(key)),
+      }};
+    }
+  }
   const state = raw.skillSystemVersion === undefined ? migrateNumericState(prepared) : prepared;
   if (!validPlayerSaveState(state)) throw new Error('Invalid saved player');
-  const migrated=backfillBestiaryHistory(normalizeAlchemy(migratePetsV3(normalizePets(migrateCaveArrayBalance(state)))));
+  let upgraded=state;
+  // Record only pools the old save could use before the fragment requirement.
+  if (!state.commerce.qixian) {
+    const qixian = {day:state.stamina.lastResetDayKey,daily:{},lifetime:{} as Record<string,number>};
+    const probe = {...state,commerce:{...state.commerce,qixian}};
+    for (const pool of SYSTEM_CONFIG.pools) {
+      if (!pool.requires || !pool.entries.length) continue;
+      const key='fragment_'+pool.id;
+      qixian.lifetime[key]=1;
+      if(getSystemPoolStatus(probe,pool)!=='open')delete qixian.lifetime[key];
+    }
+    upgraded=probe;
+  }
+  // Earlier auctions recorded ownership without placing the drawing in the ring.
+  if (upgraded.estate?.puppet?.drawing==='owned' && !upgraded.inventory.some(i=>i.itemId===puppetRules.drawing.itemId)) {
+    const drawing=addItem(upgraded,puppetRules.drawing.itemId);
+    if(drawing.ok) upgraded=drawing.nextState;
+  }
+  const migrated=backfillBestiaryHistory(normalizeAlchemy(migratePetsV3(normalizePets(migrateCaveArrayBalance(upgraded)))));
   if (!validPlayerSaveState(migrated)) throw new Error('Invalid migrated player');
   return { state: migrated, originalDenomination: prepared };
 }

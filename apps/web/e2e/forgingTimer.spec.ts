@@ -13,7 +13,7 @@ for(const width of [375,1280])test(`forging controls and countdown ${width}`,asy
  await page.setViewportSize({width,height:800});await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼器房',exact:true}).click();await page.getByRole('button',{name:'进入炼器房',exact:true}).click();
  const timer=page.getByRole('region',{name:'炼器倒计时'});await expect(timer).toContainText('尚未开炉');const height=await page.locator('.forge-stage').evaluate(el=>el.clientHeight);
  await page.getByRole('button',{name:'更换器鼎',exact:true}).click();const picker=page.getByRole('dialog',{name:'更换器鼎',exact:true});await page.screenshot({path:`/tmp/forge-picker-${width}.png`});await picker.getByRole('button',{name:'使用宗门公用器鼎',exact:true}).click();await expect(picker).toBeHidden();expect(g.getForging(await saved(page)).furnace).toBe('public');
- await page.getByRole('button',{name:'更换器鼎',exact:true}).click();await picker.getByRole('button',{name:'使用玄火器鼎 · 租金减免10%',exact:true}).click();await expect(picker).toBeHidden();expect(g.getForging(await saved(page)).furnace).toBe('owned');
+ await page.getByRole('button',{name:'更换器鼎',exact:true}).click();await picker.getByRole('button',{name:'使用玄火炼器鼎 · 租金减免10%',exact:true}).click();await expect(picker).toBeHidden();expect(g.getForging(await saved(page)).furnace).toBe('owned');
  await page.getByRole('button',{name:'更换地火',exact:true}).click();await expect(page.getByRole('dialog',{name:'更换地火',exact:true})).toContainText('尚未拥有自己的地火');await page.keyboard.press('Escape');
  if(width===375)await page.getByRole('button',{name:'备料开炉'}).click();
  await page.getByRole('button',{name:'开炉炼器',exact:true}).click();await page.getByRole('dialog',{name:'确认炼器',exact:true}).getByRole('button',{name:'确认',exact:true}).click();

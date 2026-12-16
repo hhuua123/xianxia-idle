@@ -1,7 +1,8 @@
+import { syncClient } from '../../services/syncClient';
 import { GameButton } from '../game/GameButton';
 import { useEffect, useState } from 'react';
 import {
-  SYSTEM_CONFIG, getSubsystem, getSystemDrawPlan, getSystemItem, getSystemPoolOdds, getSystemPoolStatus,
+  SYSTEM_CONFIG, getRealmConfig, getSubsystem, getSystemDrawPlan, getSystemItem, getSystemPoolOdds, getSystemPoolStatus,
   type SystemState, type SystemPoolId,
 } from '@xianxia/shared';
 import { PoolSeal, useSystem, type useSystemSubmit } from './systemBits';
@@ -62,11 +63,12 @@ function Reveal({ draw, onClose }: { draw: Draw; onClose: () => void }) {
 
 export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
   const { player, sys } = useSystem();
-  const pools = SYSTEM_CONFIG.pools.filter(p => getSystemPoolStatus(player, p) === 'open');
+  const pools = SYSTEM_CONFIG.pools.filter(p => getSystemPoolStatus(player, p, syncClient.systemPoolRules) === 'open');
   const [selected, setSelected] = useState<SystemPoolId | undefined>(pools.at(-1)?.id);
   const [reveal, setReveal] = useState<Draw | null>(null);
   const pool = pools.find(p => p.id === selected) ?? pools.at(-1);
   if (!pool) return null;
+  const next = SYSTEM_CONFIG.pools.find(p => p.requires === pool.id && p.worldLayers.includes(player.worldLayer) && !pools.includes(p));
   const odds = getSystemPoolOdds(player, pool.id);
   const single = getSystemDrawPlan(player, pool.id, 1), ten = getSystemDrawPlan(player, pool.id, 10);
   const draw = async (count: 1 | 10) => {
@@ -85,8 +87,6 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
             <small>{p.cost} {CURRENCY_NAME[p.currency]?.slice(0, 2)}/抽</small>
           </GameButton>
         ))}
-        {SYSTEM_CONFIG.pools.some(p => p.requires === pool.id && p.worldLayers.includes(player.worldLayer) && !pools.includes(p)) &&
-          <p className="sys-pool-hint">本档全部升满后解锁下一档。</p>}
       </div>
       <div className="sys-draw-stage" data-pool={pool.id}>
         <div className="sys-draw-altar" aria-hidden="true">
@@ -107,6 +107,7 @@ export function DrawPanel({ submit, busy }: { submit: Submit; busy: boolean }) {
                 十连<small>{ten.free ? '今日免费' : `${ten.cost} 点`}</small>
               </GameButton>
             </div>
+            {next && syncClient.systemPoolRules === 2 && <p className="sys-pool-hint">{next.name}开启条件 · {next.minRealm && `${getRealmConfig(next.minRealm).name}期 · `}激活全部{pool.name}子系统 · {player.commerce.qixian?.lifetime['fragment_'+next.id]?'已持碎片':'祈仙阶购入'+next.name+'系统碎片'}</p>}
             <details className="sys-odds">
               <summary>奖励与概率</summary>
               <ul>

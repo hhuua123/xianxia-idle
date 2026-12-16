@@ -480,8 +480,7 @@
       "coupons": 4,
       "essence": 2,
       "marrowPills": 2,
-      "petsPerSpecies": 1,
-      "petsTotal": 2
+      "petsTotal": 5
     },
     "speciesClaimFragments": 10,
     "rewardTier": "lock at first pet daily reward claim of the world day",
@@ -706,6 +705,7 @@
     }
   ],
   "version": "pet-v2.1-20261203",
+  "pavilionPetPrice": 3000,
   "stonePricing": {
     "version": "pet-stone-v2.1-r1",
     "baselineCommit": "fb5f7c4655a6f2a56215f185c9f21a73a1fb1495",
@@ -721,7 +721,6 @@
         "mandatoryOneOffStone": 0,
         "D": 7262,
         "breakthrough": 727,
-        "pet": 1453,
         "coupon": 73,
         "essence": 146,
         "marrow": 146
@@ -737,7 +736,6 @@
         "mandatoryOneOffStone": 0,
         "D": 7392,
         "breakthrough": 740,
-        "pet": 1479,
         "coupon": 74,
         "essence": 148,
         "marrow": 148
@@ -753,7 +751,6 @@
         "mandatoryOneOffStone": 0,
         "D": 7512,
         "breakthrough": 752,
-        "pet": 1503,
         "coupon": 76,
         "essence": 151,
         "marrow": 151
@@ -769,7 +766,6 @@
         "mandatoryOneOffStone": 0,
         "D": 7712,
         "breakthrough": 772,
-        "pet": 1543,
         "coupon": 78,
         "essence": 155,
         "marrow": 155

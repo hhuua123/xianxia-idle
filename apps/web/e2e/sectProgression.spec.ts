@@ -70,7 +70,7 @@ for(const width of [375,1280])test(`金丹交付闭关令、一年静室修为�
  expect(g.countUnlockedItem(await saved(page),'retreat_1h')).toBe(3);
  await page.getByRole('button',{name:'练功房',exact:true}).click();await expect(page.getByRole('region',{name:'宗门闭关'})).toContainText('一年修为');await page.getByRole('button',{name:'确认闭关',exact:true}).click();await expect(page.getByRole('dialog',{name:'闭关圆满',exact:true})).toBeVisible();await page.getByRole('dialog',{name:'闭关圆满',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
  const before=await saved(page),expected=g.getTimedCultivationPlan(before,3600).gainMicro;
- await navigateTo(page,'纳戒');await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button').filter({hasText:g.ITEM_CATEGORIES.find(c=>c.id==='pill')!.name}).click();
+ await navigateTo(page,'纳戒');await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button').filter({hasText:'道具'}).click();
  await page.getByRole('button',{name:'查看1小时闭关令',exact:true}).click();await expect(page.getByRole('button',{name:'使用闭关令',exact:true})).toBeEnabled();await page.getByRole('button',{name:'使用闭关令',exact:true}).click();
  const after=await saved(page);expect(g.countUnlockedItem(after,'retreat_1h')).toBe(2);expect(BigInt(after.cultivationV3!.ledger.retreatMicro!)-BigInt(before.cultivationV3!.ledger.retreatMicro!)).toBe(BigInt(expected));expect(after.sect.retreatDay).toBe(before.sect.retreatDay);
 });
@@ -92,11 +92,12 @@ test('练气在宗门坊市查看流泉剑，纳戒使用半小时令', async ({
   await expect(market).not.toContainText(/定位为|毕业配装/);
   await navigateTo(page, '纳戒');
   await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button')
-    .filter({hasText:g.ITEM_CATEGORIES.find(c=>c.id==='pill')!.name}).click();
+    .filter({hasText:'道具'}).click();
   await button('查看半小时闭关令').click();
   const before = await saved(page);
   const amount = BigInt(g.getTimedCultivationPlan(before,1800).gainMicro);
   await button('使用闭关令').click();
+  await expect(page.getByRole('dialog',{name:'闭关圆满'})).toContainText('修为 +');
   const after = await saved(page);
   expect(g.countUnlockedItem(after,'retreat_30m')).toBe(0);
   expect(BigInt(after.cultivationV3!.ledger.retreatMicro!) - BigInt(before.cultivationV3!.ledger.retreatMicro ?? '0')).toBe(amount);

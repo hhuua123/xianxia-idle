@@ -35,7 +35,9 @@ export function SwordArena({ onBack }: { onBack: () => void }) {
   const cleared = wins.includes(sectId);
   const locked = !realmMeets(p, realmId);
   const equipped = p.equippedTitleId === title;
-  const disabled = busy || sync.busy || syncClient.hasUnsettledAction();
+  const earned = p.unlockedTitleIds.includes(title);
+  const past = !locked && p.realm.realmId !== realmId;
+  const disabled = busy || syncClient.hasBlockingWrite();
   const sectName = (id: SectId) => getSectConfig(id)!.name;
   useBattleScene(`sword:${realmId}:${sectId}`);
   useEffect(() => { setResult(null); }, [epoch, sync.generation]);
@@ -66,10 +68,10 @@ export function SwordArena({ onBack }: { onBack: () => void }) {
         notice(reason === 'inventory_full' ? '纳戒空间不足，整理后可再次挑战。'
           : reason === 'resource_overflow' ? '灵石或声望已达上限，未结算本场奖励。'
           : reason === 'arena_first_win_claimed' ? '已领取本境该派的首胜奖励。'
-          : feedback.message || '结果尚未确认，请核对同步状态。', 'cinnabar');
+          : feedback.message || '结果尚未确认，正在自动同步。', 'cinnabar');
       }
     } catch {
-      if (scene === currentBattleScene()) notice('结果尚未确认，请核对同步状态。', 'cinnabar');
+      if (scene === currentBattleScene()) notice('结果尚未确认，正在自动同步。', 'cinnabar');
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -92,14 +94,14 @@ export function SwordArena({ onBack }: { onBack: () => void }) {
           </GameButton>)}
         </nav>
         <div className="sword-honor">
-          <div><small>{wins.length === projections.length ? '六派尽破 · 已获称号' : '击败本境六派 · 获得称号'}</small>
+          <div><small>{earned ? '六派尽破 · 已获称号' : past ? '跨境补战 · 不授称号' : '同境击败六派 · 获得称号'}</small>
             <h2>{title}</h2></div>
-          {wins.length === projections.length ?
+          {earned ?
             <SealButton variant="gold" disabled={equipped || disabled} onClick={async () => {
               const r = await settledLocalAction(useGameStore.getState().equipPlayerTitle(title));
               if (!r.ok) notice(r.message, 'cinnabar');
             }}>{equipped ? '已佩戴' : '佩戴称号'}</SealButton> : null}
-          <span>佩戴后每轮修为 <strong>+{stage.perRound}</strong></span>
+          {past && !earned ? <span>仅可领取首胜奖励</span> : <span>佩戴后每轮修为 <strong>+{stage.perRound}</strong></span>}
         </div>
         <div className="sword-roster" role="group" aria-label="六派投影">
           {projections.map(e => {
@@ -130,11 +132,9 @@ export function SwordArena({ onBack }: { onBack: () => void }) {
               return <span key={item.itemId}><img src={def.icon} alt="" />{def.name} ×{item.quantity}</span>;
             })}
           </div>
-          {syncClient.hasUnsettledAction() && !busy && !sync.busy
-            ? <SealButton onClick={() => void syncClient.syncNow()}>核对同步状态</SealButton>
-            : <SealButton variant="jade" disabled={disabled || cleared || locked} aria-label={`论剑${sectName(sectId)}`} onClick={challenge}>
+          <SealButton variant="jade" disabled={disabled || cleared || locked} aria-label={`论剑${sectName(sectId)}`} onClick={challenge}>
               {locked ? `达到${getRealmConfig(realmId).name}后解锁` : cleared ? '已击败' : busy ? '交锋中…' : '挑战投影'}
-            </SealButton>}
+            </SealButton>
         </div>
       </section>
     </div>

@@ -1,3 +1,6 @@
+import { syncClient } from '../services/syncClient';
+import { confirmProgressionAction } from '../services/confirmedProgression';
+import { explorationSettlement } from '../lib/battleSettlement';
 import { GameChoice, GameSelect } from '../components/game/GameFields';
 import { GameButton } from '../components/game/GameButton';
 import { TravelEntry } from '../components/travel/CloudTravel';
@@ -23,7 +26,7 @@ import { SwordArena } from '../components/events/SwordArena';
 import { GameBackButton } from '../components/game/GameBackButton';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import {
-  MAP_CONFIG, resourceUnits, isStoryCompleted,
+  MAP_CONFIG, resourceUnits, requiresImmediateSync,
   isMonsterId,
   MAP_START_NODE_ID,
   getMapNodeConfig,
@@ -45,10 +48,8 @@ import {
   TIANCHUAN,
   getExpeditionStep,
   type PlayerState,
-  type ExploreBattle,
 } from '@xianxia/shared';
 import { settledLocalAction, useGameStore, type MapCommand, type MapFeedback } from '../stores/gameStore';
-import { syncClient } from '../services/syncClient';
 import { isBackgroundReceipt, useBattleScene } from '../services/receiptClaims';
 import {
   ScrollCard,
@@ -69,6 +70,12 @@ function RewardItems({ items }: { items: MapReward['items'] }) {
   return <>{items.map(({itemId,quantity}, index) =>
     <span key={`${itemId}-${index}`}>{index > 0 && '、'}<ItemName itemId={itemId} /> ×{quantity}</span>
   )}</>;
+}
+
+// 每日秘境、玄炉等也会返回奖励，只处理普通历练的结构化回执。
+function isExploration(value: unknown): value is ExploreDetail {
+  return !!value && typeof value === 'object' && 'battles' in value && Array.isArray(value.battles) &&
+    'staminaSpent' in value && 'reward' in value && 'kind' in value;
 }
 
 // Only authoritative structured exploration receipts can supply the item IDs.
@@ -92,7 +99,6 @@ function sweepReceipt(value: unknown): SweepLoot | null {
   const spent = typeof stamina === 'number' && Number.isSafeInteger(stamina) ? stamina : 0;
   const sightings=(value as {bestiarySightings?:{seenIds?:unknown;newIds?:unknown}}).bestiarySightings;
   const bestiarySightings=sightings&&Array.isArray(sightings.seenIds)&&Array.isArray(sightings.newIds)&&sightings.seenIds.every(isMonsterId)&&sightings.newIds.every(isMonsterId)?{seenIds:sightings.seenIds,newIds:sightings.newIds}:undefined;
-  // 扫荡改为消耗扫荡令、不耗精力：优先读回执里的次数，老回执才按精力推算。
   const times = (value as { times?: unknown }).times;
   return { times: typeof times === 'number' && Number.isSafeInteger(times) && times > 0 ? times : Math.round(spent / MAP_CONFIG.exploreCost), staminaSpent: spent, reward: { spiritStones: stones, items }, bestiarySightings };
 }
@@ -122,9 +128,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     [sweepLoot, setSweepLoot] = useState<SweepLoot | null>(null),
     [expeditionId, setExpeditionId] = useState<string | null>(null),
     [encounterOpen, setEncounterOpen] = useState(!!pending),
-    [battles, setBattles] = useState<ExploreBattle[]>([]),
-    [battleReward, setBattleReward] = useState<MapReward | null>(null),
-    [reportKey, setReportKey] = useState(0);
+    [battleDetail, setBattleDetail] = useState<ExploreDetail | null>(null);
+  const battles = battleDetail?.battles ?? [];
+  const finalBattle = battles.length === 1 ? battleDetail : null;
   useBattleScene(`${view}:${expeditionId}:${selected}`);
   const currentStatus = getRealmNodeStatus(player, current);
   const activeId =
@@ -176,21 +182,21 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   // 历练结果的飘字、战报与奇遇弹窗（云端回执的战报由全局天道回执统一呈现）。
   const presentDetail = useRef<(d: ExploreDetail) => void>(() => undefined);
   presentDetail.current = (d) => {
-    if (d.domination) floatText('气势碾压', 'gold');
-    if (!d.battles.length && d.reward.spiritStones)
-      floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
-    if (!d.battles.length && d.reward.items.length)
-      floatText(
-        `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
-        'jade',
-      );
-    if (d.chain?.completed) floatText('奇遇链圆满 · 下一品装备入戒', 'gold');
-    if (d.setback && d.kind !== 'retreat')
-      floatText(`负伤 · 退回 ${d.setback.toExploration}/${MAP_CONFIG.explorationMax}`, 'cinnabar');
     if (d.battles.length) {
-      setBattles(d.battles);
-      setBattleReward(d.reward);
-      setReportKey((k) => k + 1);
+      setBattleDetail(d);
+    } else {
+      if (d.reputationGained) floatText('声望 +'+d.reputationGained,'gold');
+      if (d.domination) floatText('气势碾压', 'gold');
+      if (d.reward.spiritStones)
+        floatText(`灵石 +${formatGameNumber(d.reward.spiritStones)}`, 'gold');
+      if (d.reward.items.length)
+        floatText(
+          `藏物入戒 · ${d.reward.items.reduce((s, i) => s + i.quantity, 0)} 件`,
+          'jade',
+        );
+      if (d.chain?.completed) floatText('奇遇链圆满 · 下一品装备入戒', 'gold');
+      if (d.setback && d.kind !== 'retreat')
+        floatText(`负伤 · 退回 ${d.setback.toExploration}/${MAP_CONFIG.explorationMax}`, 'cinnabar');
     }
     if (d.pending) {
       setSelected(d.pending.realmId);
@@ -200,33 +206,41 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
   useEffect(() => {
     const receive = (event: Event) => {
       const response = (event as CustomEvent<SyncResponse>).detail;
-      const { actionResults, version } = response;
+      const { version } = response;
+      const actionResults = response.actionResults.filter(isExploration);
+      if (!actionResults.length) return;
+      const background = isBackgroundReceipt(response);
       if (!seenLootVersions.current.has(version)) {
         seenLootVersions.current.add(version);
         for (const result of actionResults) {
-          if (typeof result !== 'object' || result === null || !('staminaSpent' in result) || !('reward' in result)) continue;
-          const reward = result.reward as MapReward;
+          if (!background && !result.battles.length && result.reputationGained > 0)
+            floatText('声望 +'+result.reputationGained,'gold');
+          const reward = result.reward;
           if (reward && Number.isSafeInteger(reward.spiritStones) && reward.spiritStones >= 0)
             addJourneyLoot({ spiritStones: reward.spiritStones, items: explorationLoot(result) });
         }
       }
-      if (isBackgroundReceipt(response)) return;
+      if (background) return;
       const next = response.state.mapProgress.pendingSecretEncounter;
-      if (next && actionResults.some(result => result && typeof result === 'object' && 'pending' in result && result.pending)) {
+      if (next && actionResults.some(result => result.pending)) {
         setSelected(next.realmId);
         setEncounterOpen(true);
       }
       const sweep = actionResults.map(sweepReceipt).find((x) => x);
       if (sweep) { setSweepLoot(sweep); return; }
-      const items = actionResults.flatMap(result =>
-        result && typeof result === 'object' && 'battles' in result && Array.isArray(result.battles) && result.battles.length
-          ? [] : explorationLoot(result));
+      const items = actionResults.flatMap(result => result.battles.length ? [] : explorationLoot(result));
       if (items.length) setNotice(<>藏物入戒 · <RewardItems items={items} /></>);
     };
     window.addEventListener('xianxia-sync-results', receive);
     return () => window.removeEventListener('xianxia-sync-results', receive);
   }, []);
   const run = async (command: MapCommand) => {
+    if (requiresImmediateSync({kind:'map',command})) {
+      const generation = syncClient.getSnapshot().generation;
+      const { feedback, confirmed } = await confirmProgressionAction(() => act(command));
+      if (!confirmed && generation === syncClient.getSnapshot().generation) setNotice(feedback.message);
+      return { ok:confirmed, message:feedback.message };
+    }
     const r = await settledLocalAction(act(command));
     if (r.pending) { setNotice(''); return r; }
     if (r.ok && r.detail) addJourneyLoot(r.detail.reward);
@@ -249,16 +263,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     }
     return r;
   };
-  // These battle controls require an empty queue. Settle ordinary travel on
-  // entry without retrying an unresolved purchase, battle, or other write.
-  const syncBeforeBattle = () => {
-    const status = syncClient.getSnapshot();
-    if (status.pending && !status.busy && !status.qiQuoteRefreshNeeded && !syncClient.hasUnsettledAction())
-      void syncClient.syncNow();
-  };
+  // 位置和教学在本地确定性重放，下一次行动再携带这些指令一起核对。
   const openDailyRealms = () => {
     if (!dailyRealmsUnlocked(player)) return setNotice('请修炼至筑基后期后再来。');
-    syncBeforeBattle();
     setView('dailyRealms');
   };
   const travel = async (id: string) => {
@@ -275,15 +282,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
     const destination = getMapNodeConfig(id);
     if (destination?.kind !== 'secret') setItinerary(false);
     if (destination?.kind === 'city') {
-      // The first visit syncs the story choice itself.
-      if (isStoryCompleted(player, 'tianchuan')) syncBeforeBattle();
       setView('city');
     } else if (destination?.kind === 'trial') {
-      syncBeforeBattle();
       setView(id === 'xuanlu' ? 'xuanlu' : id === 'wending' ? 'tower' : 'arena');
-    } else if (destination?.kind === 'secret') {
-      const realm = getSecretRealmConfig(id);
-      if (realm && isRealmNodeCleared(player, realm.id)) syncBeforeBattle();
     } else if (destination?.kind === 'sect') setTab('sect');
   };
   const sect = node.kind === 'sect' && player.mapProgress.lessons?.includes('sect') ? getSectConfig(node.id) : undefined;
@@ -359,7 +360,6 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
                   </div>
                 )}
                 <ScrollAtlas
-                  key={current}
                   onDailyRealms={openDailyRealms}
                   player={player}
                   selected={activeId}
@@ -372,12 +372,9 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
               </div>
               {phone && <div className="phone-dock atlas-dock">
                 <GameButton skin="custom" type="button" onClick={()=>setItinerary(true)}>{node.name} · 行程</GameButton>
-                <label>选地点<GameSelect overlay aria-label="选择地图地点" value="" onChange={e=>{
-                  setSelected(e.target.value);setNotice('');setItinerary(true);
-                }}>
-                  <option disabled value="">选择地点</option>
-                  {atlasDestinations(player).map(entry=><option key={entry.id} value={entry.id}>{entry.name}{entry.id===current?' · 当前所在':''}</option>)}
-                </GameSelect></label>
+                <label>选地点<GameSelect overlay aria-label="选择地图地点" value=""
+          onChange={v=>{setSelected(v);setNotice('');setItinerary(true);}}
+          options={atlasDestinations(player).map(entry=>({value:entry.id, label:entry.name+(entry.id===current?' · 当前所在':'')}))} /></label>
                 <GameButton skin="custom" type="button" onClick={openDailyRealms}>四秘境</GameButton>
               </div>}
               <PhonePanel title={node.name+' · 行程笺'} className="phone-atlas" open={itinerary} onOpenChange={setItinerary}>
@@ -460,16 +457,12 @@ export function MapPage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEle
         </ScrollModal>
         <SweepLootModal loot={sweepLoot} onClose={() => setSweepLoot(null)} />
         <BattleReportModal
-          key={reportKey}
           report={battles[0]?.report ?? null}
           title={battles[0]?.title ?? '历练战报'}
           scene={{ id: battles[0]?.cityId ?? `map.${battles[0]?.realmId ?? selected}`, kind: battles[0]?.kind === 'elite' ? 'boss' : battles[0]?.kind ?? 'battle' }}
-          reward={battles.length === 1 ? battleReward : null}
-          settlementNote="历练结果已结算，回放不会重复发放奖励。"
-          onClose={() => {
-            setBattles((q) => q.slice(1));
-            setReportKey((k) => k + 1);
-          }}
+          reward={finalBattle?.reward}
+          settlementNote={finalBattle ? explorationSettlement(finalBattle) ?? '历练结果已结算，回放不会重复发放奖励。' : undefined}
+          onClose={() => setBattleDetail(d => d && d.battles.length > 1 ? { ...d, battles: d.battles.slice(1) } : null)}
         />
       </main>
     </>
@@ -509,7 +502,8 @@ function ItineraryRealm({
   const remaining = getRemainingRealmRuns(player, id);
   const sweepRemaining=getRemainingRealmSweeps(player,id);
   const [autoSellEquipment, setAutoSellEquipment] = useState(false);
-  const availableRuns = Math.min(sweepRemaining,countUnlockedItem(player,'map_token'));
+  const staminaRuns = Math.floor((player.stamina.current + player.stamina.reserve) / cost);
+  const availableRuns = Math.min(sweepRemaining, countUnlockedItem(player, 'map_token'), staminaRuns);
   const drops = [...new Set(cfg.drops.items.map(({ itemId }) => itemId))].slice(0, 3);
   const chapters = [
     ...(previous
@@ -552,7 +546,7 @@ function ItineraryRealm({
             </SealButton>
           )}
           {cleared && (
-            <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每次消耗1枚 · {phone ? `今日余${sweepRemaining}次` : `每日每图${PROGRESSION.mapSweepDailyLimit}次`}</p>
+            <><p className="atlas-cost">地图扫荡令 {countUnlockedItem(player,'map_token')} 枚 · 每轮 1 枚令、{cost} 点精力 · {staminaRuns ? `可扫 ${availableRuns} 次` : '精力不足'}</p>
             <label className="atlas-cost"><GameChoice type="checkbox" checked={autoSellEquipment} disabled={pending} onChange={event => setAutoSellEquipment(event.target.checked)} /> 自动出售本次扫荡装备</label>
             {autoSellEquipment && <p className="atlas-cost">按商店售价出售，灵石计入扫荡奖励。</p>}
             <div className="map-action-row">
@@ -581,7 +575,7 @@ function ItineraryRealm({
       )}
       {!locked && (
         <p className="atlas-cost">
-          {cleared?'自动历练':'开荒'}每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax}
+          {cleared?'自动历练':'开荒'}每次消耗 {cost} 精力 · 当前 {player.stamina.current}/{player.stamina.dailyMax} · 储备 {player.stamina.reserve}
         </p>
       )}
     </div>

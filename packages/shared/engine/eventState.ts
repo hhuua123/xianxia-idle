@@ -1,4 +1,5 @@
 import type { PlayerState } from '../types/player';
+import { REALMS } from './config';
 import { SECT_IDS } from '../types/player';
 import { CYCLE_CONFIG, FAIR_ITEM_CATALOGUE, getWorldCycleStatus } from './cycleConfig';
 import { getGongfaSource } from './gongfaConfig';
@@ -56,8 +57,16 @@ export function validEventState(p: PlayerState) {
         !Array.isArray(t.arenaWins) && Object.entries(t.arenaWins).every(([realm, wins]) =>
           TRIAL_CONFIG.arena.stages.some(s => s.realmId === realm) && Array.isArray(wins) &&
           new Set(wins).size === wins.length && wins.every(id => SECT_IDS.includes(id))))) &&
-      TRIAL_CONFIG.arena.stages.every(s =>
-        (t.arenaWins?.[s.realmId]?.length === SECT_IDS.length) === p.unlockedTitleIds.includes(s.title)) &&
+      TRIAL_CONFIG.arena.stages.every(s => {
+        const wins = t.arenaWins?.[s.realmId]?.length ?? 0;
+        const title = p.unlockedTitleIds.includes(s.title);
+        if (!wins) return !title;
+        const difference = REALMS.findIndex(r => r.id === p.realm.realmId) - REALMS.findIndex(r => r.id === s.realmId);
+        if (difference < 0) return false;
+        if (wins < SECT_IDS.length) return !title;
+        // Earlier titles are retained. Finishing a lower tier after promotion grants loot only.
+        return difference > 0 || title;
+      }) &&
       typeof t.dajinPortalReady === 'boolean' &&
       (!t.dajinPortalReady || t.wendingMaxFloor >= TRIAL_CONFIG.portal.requiredTowerFloor)
     );

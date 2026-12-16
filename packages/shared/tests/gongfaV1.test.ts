@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  GONGFA, GONGFA_BOOKS, GONGFA_RULES, SKILL_CONFIG, SECT_IDS, SKILL_SYSTEM_VERSION,
+  gongfaEffectName, GONGFA, GONGFA_BOOKS, GONGFA_RULES, SKILL_CONFIG, SECT_IDS, SKILL_SYSTEM_VERSION,
   addItem, betraySect, buySectShopItem, computeCombatStats, computeCombatStatsWithBreakdown,
   createInitialPlayerState, getGongfaLevel, getGongfa, evolveGongfa, getLearnedGongfa, getSpiritArrayLevel,
   joinSect, learnSkillFromManual, migrateLegacyGongfa, runBattle, sellGongfaBook, equipOriginSkill,
@@ -200,7 +200,7 @@ describe('legacy migration and acquisition', () => {
   });
   it('preserves locked old stacks and explicitly sells new manuals at their configured price', () => {
     let p = old();
-    p.realm.realmId = 'qi';
+    p.realm.realmId = 'foundation';
     p = addItem(p, 'book_armor_break', 3).nextState;
     p.inventory[0].locked = true;
     const migrated = migrateLegacyGongfa(p, hash);
@@ -235,8 +235,8 @@ describe('legacy migration and acquisition', () => {
     expect(bought.nextState.fairPurchases.counts[getGongfaSource(id)!.legacyItemId]).toBe(1);
     expect(buyTianchuanFairItem(bought.nextState, offer.itemId, offer).reason).toBe('fair_limit_reached');
     p.mapProgress.currentRoomId = 'market';
-    const city = getGongfaOfferQuote(p, MAP_CONFIG.cityShop.find((entry) => entry.itemId === 'city_focus_inheritance')!.itemId)!;
-    expect(buyCityItem(p, city.itemId, city)).toMatchObject({ ok: true, detail: city });
+    const city = getGongfaOfferQuote(p, 'city_focus_inheritance')!;
+    expect(buyCityItem(p, city.itemId, city).nextState).toBe(p);
     for (const day of [0, 2]) {
       p.stamina.lastResetDayKey = day;
       const visitor = MAP_CONFIG.wanderers[day];
@@ -421,7 +421,7 @@ describe('production battle scheduling, effects and companions', () => {
     const targetLogs = (round: number) => battle.logs.filter((log) => log.actor === e.id && log.round === round);
     const status = (log: (typeof battle.logs)[number]) =>
       log.enemy.gongfa?.statuses.find(({ kind }) => kind === 'attack_down');
-    const applied = battle.logs.find((log) => log.text.includes('获得攻击降低'))!;
+    const applied = battle.logs.find((log) => log.text.includes('获得' + gongfaEffectName('attack_down')))!;
     expect(applied.enemy.gongfa).toMatchObject({ phase: 'between', opportunity: 0 });
     expect(status(applied)?.remaining).toBe(2);
     expect(targetLogs(1)[0].enemy.gongfa?.phase).toBe('acting');

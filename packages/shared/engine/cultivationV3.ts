@@ -1,3 +1,8 @@
+import {gardenCultivationBp,gardenQiBp} from './gardenEffects';
+import {mifaBonus,mifaSegment} from './mifaRules';
+import { puppetUnits } from '../types/puppet';
+import {getSpiritRootUpgradePlan,upgradeSpiritRoot,orderedPuppetRoots} from './spiritRoot';
+import { systemQiBp } from './systemEffects';
 import { artifactCultivationBp, artifactQiBp } from './artifactLife';
 import trials from '../config/trials.json';
 import balance from '../config/balanceV021.json';
@@ -56,11 +61,11 @@ export function getBaseV3RateMicro(state: PlayerState, basePoints: string): bigi
 }
 
 export function getV3RateMicro(state: PlayerState, basePoints: string) {
-  return getBaseV3RateMicro(state,basePoints) * BigInt(10000 + artifactCultivationBp(state)) / 10000n;
+  return BigInt(mifaBonus(state,"修为"))*MICRO/10n + getBaseV3RateMicro(state,basePoints) * BigInt(10000 + artifactCultivationBp(state) + gardenCultivationBp(state)) / 10000n;
 }
 
 export function getNaturalQiPerRound(state: PlayerState, level = state.spiritArrayLevel) {
-  return qiV2Array(level).perRound * (10000 + artifactQiBp(state)) / 10000;
+  return mifaBonus(state,"灵气")/10 + qiV2Array(level).perRound * (10000 + artifactQiBp(state) + gardenQiBp(state) + systemQiBp(state)) / 10000;
 }
 
 /** The UI reads the same exact rates as settlement; no duplicate gain formulas in React. */
@@ -72,10 +77,14 @@ export function getCultivationRateSources(state: PlayerState) {
   const afterInjury = rateWithPenalty(state, base, penaltyEighths(injured, false));
   const title = BigInt(equippedTitlePoints(state)) * MICRO;
   const effective = getBaseV3RateMicro(state, base) - title;
-  const bonus = getV3RateMicro(state,base) - effective - title;
+  const fixed=BigInt(mifaBonus(state,'修为'))*MICRO/10n;
+  const garden=(effective+title)*BigInt(gardenCultivationBp(state))/10000n;
+  const bonus = getV3RateMicro(state,base) - effective - title - fixed - garden;
   return [
     { id: 'base', name: '基础修炼', micro: raw.toString() },
     { id: 'array', name: '聚灵阵加成', micro: (boosted - raw).toString() },
+    ...(fixed?[{id:'mifa',name:'秘法',micro:String(fixed)}]:[]),
+    ...(garden ? [{id:'garden',name:'清心香',micro:String(garden)}]:[]),
     ...(bonus ? [{id:'artifact',name:'道心通明', micro: String(bonus)}] : []),
     ...(title ? [{ id: 'title', name: state.equippedTitleId, micro: title.toString() }] : []),
     ...(injured ? [{ id: 'injury', name: '重伤减益', micro: (afterInjury - boosted).toString() }] : []),
@@ -296,13 +305,20 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
   // Title income is fixed, outside the array multiplier and the random roll.
   // Carry time already worn across syncs, even if the player switches mid-round.
   const title = equippedTitlePoints(state);
-  const bonus = eligible ? artifactCultivationBp(state) : 0;
+  const bonus = eligible ? artifactCultivationBp(state) + gardenCultivationBp(state) : 0;
   const scale = (work: bigint) => bonus ? work * BigInt(10000 + bonus) / 10000n : work;
   const fixedRound = scale(integrateCultivationRate(BigInt(title) * MICRO, CULTIVATION_ROUND_MS));
-  const qiRate = eligible && state.qiV2 ? qiV2Array(state.spiritArrayLevel).perRound * artifactQiBp(state) : 0;
+  const secret=mifaBonus(state,'修为');
+  const secretRound=integrateCultivationRate(BigInt(secret)*MICRO/10n,CULTIVATION_ROUND_MS);
+  const qiRate = state.qiV2 ? mifaBonus(state,'灵气')*1000+ qiV2Array(state.spiritArrayLevel).perRound * (systemQiBp(state) + (eligible ? artifactQiBp(state) + gardenQiBp(state) : 0)) : 0;
   const addQiBonus = (ms: number) => {
     if (qiRate && state.qiV2) state.qiV2.artifactWork = (state.qiV2.artifactWork ?? 0) + qiRate * ms;
   };
+  // Root costs change after each success. Check at the actual Qi posting round,
+  // before the next round can overflow to the reserve pool.
+  const roots=eligible && state.estate?.puppet ? puppetUnits(state.estate.puppet).flatMap(({duty})=>
+    duty.kind==='root'?[duty.element]:[]) : [];
+  let nextRootCost=roots.length ? 0 : Infinity;
   let layers = 0;
   while (remainingMs > 0) {
     const step = getCultivationLayer(state.realm, state.cultivationRulesVersion);
@@ -313,6 +329,7 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
       const worn = (v3.titlePointMs ?? 0) + title * slice;
       const titleWork = (v3.artifactTitleBpMs ?? 0) + title * slice * bonus;
       const work = BigInt(v3.work) + scale(integrateCultivationRate(rateMicro, slice));
+      if(state.mifa)state.mifa.work+=secret*slice;
       addQiBonus(slice);
       const qiWork = qi ? BigInt(qi.roundWork) + qiWorkFor(state, slice, decaying) : 0n;
       v3.phaseMs += slice;
@@ -324,7 +341,8 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
         if (qi) qi.roundWork = Number(qiWork);
         continue;
       }
-      awardWork(state, work, roundFactor(state, seed), integrateCultivationRate(BigInt(worn * 10000 + titleWork) * MICRO, 1) / 10000n);
+      awardWork(state, work, roundFactor(state, seed), integrateCultivationRate(BigInt(worn * 10000 + titleWork) * MICRO, 1) / 10000n + integrateCultivationRate(BigInt(state.mifa?.work??0)*MICRO/10n,1));
+      if(state.mifa)state.mifa.work=0;
       delete v3.artifactTitleBpMs;
       delete v3.titlePointMs;
       if (qi) postQiWork(state, qiWork, income);
@@ -343,12 +361,28 @@ function completeSegment(state: PlayerState, remainingMs: number, penalty: bigin
         const untilPromotion = missingWork <= 0n ? 1n : (missingWork + oneRound - 1n) / oneRound;
         if (untilPromotion < rounds) rounds = untilPromotion;
       }
-      awardWork(state, roundWork * rounds, roundFactor(state, seed), fixedRound * rounds);
+      awardWork(state, roundWork * rounds, roundFactor(state, seed), (fixedRound+secretRound) * rounds);
       const elapsed = Number(rounds) * CULTIVATION_ROUND_MS;
       if (qi) postQiWork(state, qiWorkFor(state, elapsed, decaying), income);
       addQiBonus(elapsed);
       if (state.qiV2) postQiV2(state,Number(rounds),income);
       remainingMs -= elapsed;
+    }
+    while (state.spiritQi>=nextRootCost) {
+      nextRootCost=Infinity;
+      for (const root of roots.flatMap(element => orderedPuppetRoots(state,element))) {
+        const plan=getSpiritRootUpgradePlan(state,root);
+        if (plan.insufficientReason==='insufficient_qi')
+          nextRootCost=Math.min(nextRootCost,plan.qiCost);
+        if (!plan.upgradeable) continue;
+        const result=upgradeSpiritRoot(state,root);
+        if (!result.ok) continue;
+        state.spiritQi=result.nextState.spiritQi;
+        state.spiritRoots=result.nextState.spiritRoots;
+        // Shared discounts and prices may have changed for every element.
+        nextRootCost=0;
+        break;
+      }
     }
     layers += advanceCultivationLayersV3(state);
     const storageCap = cultivationCostMicro(getCultivationPeriodCapPoints(state));
@@ -383,8 +417,15 @@ export function advanceCultivationV3(state: PlayerState, elapsedMs: number, seed
   const qiIncome = emptyQiIncome();
   for (let j = 1; j < cuts.length; j++) {
     const from = cuts[j - 1];
-    layersAdvanced += completeSegment(next, cuts[j] - from,
-      penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap, qiIncome, seed, from < change, from < bonusEnd);
+    let remaining = cuts[j] - from;
+    while (remaining > 0) {
+      const segment = mifaSegment(next, remaining, from < bonusEnd);
+      layersAdvanced += completeSegment(next, segment.duration,
+        penaltyEighths(state.injury.active && from < heal, from >= cap), from >= cap,
+        qiIncome, seed, from < change, from < bonusEnd);
+      segment.advance();
+      remaining -= segment.duration;
+    }
   }
   next.age = end / AGE_MS_PER_YEAR;
   const healedInjury = state.injury.active && end >= heal;

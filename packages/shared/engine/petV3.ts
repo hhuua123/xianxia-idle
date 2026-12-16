@@ -3,7 +3,6 @@ import { COMBAT_STAT_IDS, type CombatStatId, type CombatStats } from '../types/c
 import { PET_REALMS, PET_SPECIES, type PetRealm, type PetSpecies } from '../types/pet';
 import { deepFreeze } from './configValidate';
 import { getRealmBaseAttributes } from './attributeConfig';
-import { qiV2Array } from './qiV2Config';
 
 export const PET_V3 = deepFreeze(file);
 export type PetV3Potential = 'king' | 'emperor' | 'imperial';
@@ -84,11 +83,17 @@ export function trainPetV3(p:PetV3Progress,grade:number,ownerNode:number) {
   if(p.node>=PET_V3.gradeCaps[grade-1])throw new Error('pet_color_bottleneck');
   if(p.node+1>ownerNode)throw new Error('pet_owner_phase_blocked');
   const from=petV3Node(p.node),to=petV3Node(p.node+1);
-  const realm=PET_REALMS.indexOf(to.realmId),level=[15,25,40,to.periodIndex===0?50:60][realm];
-  const C=qiV2Array(level).capacity;
-  const major=from.realmId!==to.realmId,period=major||from.periodIndex!==to.periodIndex;
-  const percent=major?80:period?50:12+2*(from.layer-1)+2*from.periodIndex;
-  return {next:{...copyPetV3Progress(p),node:p.node+1,trainingCredits:Math.max(0,(p.trainingCredits??0)-1)},qi:(p.trainingCredits??0)>0?0:Math.ceil(C*percent/100),pill:period?`alchemy_${from.realmId}_pet`:null,pillCount:period?10:0};
+  // 灵气按目标分期定价，丹药沿用突破前境界。阵级只影响实际容量和回气速度。
+  const period = PET_V3.training[to.realmId][to.periodIndex];
+  const breakthrough = to.layer === 1;
+  const qi = breakthrough ? period.entryQi : period.stepQi[from.layer - 1];
+  const credits = p.trainingCredits ?? 0;
+  return {
+    next: {...copyPetV3Progress(p), node: p.node + 1, trainingCredits: Math.max(0, credits - 1)},
+    qi: credits > 0 ? 0 : qi,
+    pill: breakthrough ? `alchemy_${from.realmId}_pet` : null,
+    pillCount: breakthrough ? PET_V3.pillsPerBreakthrough : 0,
+  };
 }
 export function petV3PotentialCost(p:PetV3Progress,tier:PetV3Potential){
   checked(p,4);if(!potentials.includes(tier))throw new Error('pet_invalid_potential');

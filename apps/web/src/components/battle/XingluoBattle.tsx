@@ -23,6 +23,8 @@ export interface XingluoBattleProps {
   /** 当前展示到的战报下标变化时回调（演武配招高亮等）。 */
   onProgress?: (logIndex: number) => void;
   onDone?: () => void;
+  /** 仅自动连战使用。隐藏时按当前倍速继续计时，手动暂停和详情仍生效。 */
+  continueInBackground?: boolean;
   /** 展示战报全文折叠区。 */
   showFullLog?: boolean;
   /** 宽屏弹窗将完整战报固定在战场右侧。 */
@@ -79,7 +81,7 @@ function beatSummary(t: BattleTimeline, beat: BattleBeat | undefined) {
   return `${actor} · ${beat.skillName}${target && beat.strikes ? ` → ${target}` : ''}${result}`;
 }
 
-export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog = true, dockLog = false, logFooter, ended = false }: XingluoBattleProps) {
+export function XingluoBattle({ report, scene, onProgress, onDone, continueInBackground = false, showFullLog = true, dockLog = false, logFooter, ended = false }: XingluoBattleProps) {
   const phone = usePhone();
   const [wideLog, setWideLog] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
@@ -134,10 +136,14 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
     else if (s.beatIndex >= 0) clock.seek(schedule.starts[s.beatIndex] + s.progress * schedule.durations[s.beatIndex]);
   }, [schedule, timeline, clock]);
   useEffect(() => {
-    const onVisible = () => (document.hidden ? clock.pause('hidden') : clock.resume('hidden'));
+    const onVisible = () => {
+      if (document.hidden && !continueInBackground) clock.pause('hidden');
+      else clock.resume('hidden');
+    };
+    onVisible();
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [clock]);
+  }, [clock, continueInBackground]);
 
   const tickRef = useRef<() => void>(() => {});
   tickRef.current = () => {
@@ -155,6 +161,21 @@ export function XingluoBattle({ report, scene, onProgress, onDone, showFullLog =
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, []);
+
+  // 窗口被遮挡或最小化时可能没有动画帧。只在预计结束时唤醒一次，
+  // 与前台共用演出时钟和 doneRef，避免切回时重复续战或提前公布战果。
+  useEffect(() => {
+    if (!continueInBackground || state.done || paused || detail) return;
+    let timer: number | undefined;
+    const checkEnd = () => {
+      if (clock.paused) return;
+      const remaining = (schedule.total - clock.now()) / clock.rate;
+      if (remaining > 0) timer = window.setTimeout(checkEnd, Math.ceil(remaining));
+      else tickRef.current();
+    };
+    checkEnd();
+    return () => window.clearTimeout(timer);
+  }, [clock, continueInBackground, schedule, rate, paused, detail, state.done]);
 
   useEffect(() => { onProgress?.(state.applied); }, [state.applied, onProgress]);
   useEffect(() => {

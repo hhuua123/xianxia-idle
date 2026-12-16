@@ -27,3 +27,17 @@ it('本地保存失败不显示成功，完成后保留失败强化业务反馈'
  fixture();const r=await confirmProgressionAction(()=>({ok:true,message:'',completion:Promise.resolve({ok:false,message:'存储失败'})}));expect(r.confirmed).toBe(false);
  const loss=await confirmProgressionAction(()=>({ok:true,message:'强化未成',failed:true}));expect(loss.confirmed).toBe(true);expect(loss.feedback).toMatchObject({failed:true});
 });
+
+it('延后入队的挑战只认自己的回执，不认上一笔交易', async () => {
+ const emit=fixture(), commit=vi.fn();
+ vi.spyOn(syncClient,'syncNow').mockImplementation(async()=>emit('challenge',{won:true}));
+ const result=await confirmProgressionAction(()=>({
+   ok:true,message:'',pending:true,completion:Promise.resolve().then(()=>{
+     emit('our-request',{won:false});
+     return {ok:true,pending:true,message:'',requestId:'challenge'};
+   }),
+ }),commit);
+ expect(result.confirmed).toBe(true);
+ expect(result.response?.actionResults[0]).toEqual({won:true});
+ expect(commit).toHaveBeenCalledTimes(1);
+});

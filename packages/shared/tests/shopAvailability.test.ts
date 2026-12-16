@@ -20,8 +20,8 @@ describe('暂时下架的丹药与占位商品', () => {
     ];
     for (const shelf of shelves)
       expect(shelf.every((g) => isItemForSale(g.itemId))).toBe(true);
-    expect(COMMERCE_CONFIG.locations.find((s) => s.id === 'curio')!.goods).toEqual([]);
-    expect(MAP_CONFIG.cityShop.some((g) => g.itemId === 'pojing_pill_1')).toBe(true);
+    expect(COMMERCE_CONFIG.locations.find((s) => s.id === 'curio')).toBeUndefined();
+    expect(MAP_CONFIG.cityShop).toEqual([]);
     expect(SECTS.every((s) => s.shop.some((g) => g.itemId === 'commerce_qi_helm'))).toBe(true);
     for (const id of file.suspendedItemIds) {
       expect(isItemForSale(id)).toBe(false);

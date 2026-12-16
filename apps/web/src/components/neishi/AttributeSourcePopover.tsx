@@ -36,12 +36,14 @@ export function AttributeSourcePopover({player,id:initialId,anchor,close,onSlot,
     switch (source.kind) {
       case 'realm': return [<>境界与基础 · <RealmLabel realmId={player.realm.realmId} /></>];
       case 'root': return [`${SPIRIT_ELEMENTS.find(({id})=>id===source.sourceId)?.name ?? source.sourceId}`,onRoots];
+      case 'gearResonance': return ['六器共鸣 · 未强化装备合计 +' + Math.round(source.factor*100) + '%'];
       case 'gear': {
         const slot = source.sourceId as EquipmentSlot;
         const gear = source.gear;
         return [<>{slotName(slot)} · {gear && <ItemName itemId={gear.itemId} />} · {gear?.component === 'enhancement' ? `强化 +${gear.enhanceLevel}` : '装备本体（+0）'}</>,()=>onSlot(slot)];
       }
       case 'origin': case 'passive': case 'attack': return [`${source.kind === 'origin' ? '主修心法' : source.kind === 'attack' ? '攻击功法' : '防御功法'} · ${getGongfa(source.sourceId)?.name}`,()=>onSkills(source.sourceId)];
+      case 'garden': return ['药圃滋养'];
       case 'alchemy': return ['丹药滋养'];
       case 'pet': return [source.sourceId === 'royal-contracts' ? '皇级共契 · 同属性取最高' : '出战灵兽 · 皇级光环'];
       case 'system': return [`系统 · ${source.sourceId === 'attack' ? '攻击强化' : source.sourceId === 'health' ? '生命强化' : source.sourceId === 'physicalResist' ? '物抗强化' : '法抗强化'}`];

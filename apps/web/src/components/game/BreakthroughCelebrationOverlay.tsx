@@ -1,3 +1,4 @@
+import {ScrollModal} from './ScrollModal';
 import { BattleReportModal } from './BattleReportModal';
 import { getBreakthroughStatus, getTribulationPlan } from '@xianxia/shared';
 import { useGameStore } from '../../stores/gameStore';
@@ -44,24 +45,27 @@ interface Ceremony {
   demonReviewed?: boolean;
 }
 
+function newPaths(event:BreakthroughPresentation){
+  const realm=event.after.realm.realmId;
+  return [
+    ...getVisibleRealmNodes(event.after).filter(r=>r.status==='unlocked'&&getRealmNodeStatus(event.before,r.id)!=='unlocked').map(r=>r.name+'历练'),
+    realm===SECT_CONFIG.ranks[0].realmId?'宗门拜师':null,
+    realm==='qi'?'灵兽苑 · 完成见闻后可收服灵兽':null,
+    realm==='foundation'?'天川拍卖会 · 沈掌柜的请柬已寄入邮箱':null,
+    realm==='foundation'?'修仙百艺 · 可在宗门研习炼丹、炼器':null,
+    realm==='foundation'?'洞府晋品 · 清幽小院可竞拍聚灵地母石':null,
+    realm==='jindan'?'本命法宝 · 可凝炼丹火、锻造法宝':null,
+    realm==='yuanying'?'宗门百艺 · 可研习元婴丹方':null,
+    realm===TRIAL_CONFIG.forbidden.requiredRealm?'宗门禁地':null,
+    realm===TRIAL_CONFIG.portal.requiredRealm?'大晋古阵筹备':null
+  ].filter((x):x is string=>!!x);
+}
 function Success({ event }: { event: BreakthroughPresentation }) {
   const old = computeCombatStats(event.before);
   const next = computeCombatStats(event.after);
-  const realm = event.after.realm.realmId;
   const oldLife = event.before.lifespan.base + event.before.lifespan.bonusYears;
   const newLife = event.after.lifespan.base + event.after.lifespan.bonusYears;
-  const unlocks = [
-    ...getVisibleRealmNodes(event.after)
-      .filter(
-        (r) =>
-          r.status === 'unlocked' && getRealmNodeStatus(event.before, r.id) !== 'unlocked',
-      )
-      .map((r) => `${r.name}历练`),
-    realm === SECT_CONFIG.ranks[0].realmId ? '宗门拜师' : null,
-    realm === 'jindan' ? '本命法宝与丹火' : null,
-    realm === TRIAL_CONFIG.forbidden.requiredRealm ? '宗门禁地' : null,
-    realm === TRIAL_CONFIG.portal.requiredRealm ? '大晋古阵筹备' : null,
-  ].filter(Boolean);
+  const unlocks = newPaths(event);
   const tribulation =
     event.major && !getCultivationTutorial(event.before) && !!getRealmConfig(event.before.realm.realmId).tribulation;
   const remaining = event.after.realm.cultivationMicro;
@@ -154,6 +158,7 @@ function Failure({ result }: { result: TribulationFailure }) {
 
 export function BreakthroughCelebrationOverlay() {
   const player = useGameStore(s => s.player);
+  const sequenceId = useRef(0);
   const [ceremony, setCeremony] = useState<Ceremony | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const needsDemon = !!ceremony?.before && getTribulationPlan(ceremony.before)?.gate==='realm';
@@ -168,11 +173,18 @@ export function BreakthroughCelebrationOverlay() {
   const failure = result && 'lostCultivationMicro' in result ? result : undefined;
   const success = result && 'major' in result ? result : undefined;
   const canReturn = process && sequenceComplete && (!!ceremony?.unresolved || delayed);
-  const close = () => setCeremony(null);
+  const [arrival,showArrival]=useState<BreakthroughPresentation|null>(null);
+  const close=()=>{
+    if(success?.major){
+      useGameStore.getState().setActiveTab('cultivate');
+      showArrival(success);
+    }
+    setCeremony(null);
+  };
 
   useEffect(() => {
     const start = (e: Event) => {
-      setCeremony(current => ({ process: true, before: (e as CustomEvent<{ before?: BreakthroughPresentation['before'] }>).detail?.before, run: (current?.run ?? 0) + 1 }));
+      setCeremony({ process: true, before: (e as CustomEvent<{ before?: BreakthroughPresentation['before'] }>).detail?.before, run: ++sequenceId.current });
     };
     const receive = (e: Event) => {
       const detail = (e as CustomEvent<TribulationResult>).detail;
@@ -220,12 +232,24 @@ export function BreakthroughCelebrationOverlay() {
     >
       {active && needsDemon && !ceremony.demonReviewed && !result ? <><TribulationBackdrop mode="process" beat={0}/><article className="tribulation-content"><h1>照见本心</h1><p>凝神入定，静候心魔试炼回执。</p>{ceremony.unresolved&&<><p>{ceremony.unresolved}</p><GameBackButton onClick={close}/></>}</article></> : active && <TribulationSceneContent result={result} beat={beat} verseIndex={verseIndex} phase={phase} before={ceremony.before}
         unresolved={ceremony.unresolved} canReturn={canReturn} onClose={close}
-        onContinue={success && getBreakthroughStatus(player).ready ? () => {
+        onContinue={success && !success.major && getBreakthroughStatus(player).ready ? () => {
           close();
           window.dispatchEvent(new Event(CONTINUE_BREAKTHROUGH_EVENT));
         } : undefined} />}
 
-    </dialog></>,
+    </dialog>
+    {arrival&&<ScrollModal scene open title="大道新境" className="realm-arrival" closePosition="top-right" onClose={()=>showArrival(null)}>
+      <article>
+        <img className="arrival-art" alt="" src="/assets/ui/market_gate_bg.webp"/>
+        <h2>恭喜道友，{getRealmConfig(arrival.after.realm.realmId).name}成功</h2>
+        <p>寿元上限提升至 <strong>{arrival.after.lifespan.base+arrival.after.lifespan.bonusYears}</strong> 载</p>
+        {newPaths(arrival).map(path=>{
+          const [name,description]=path.split(' · ');
+          return <p key={path}><b>{name}</b>{description&&<span>{description}</span>}</p>;
+        })}
+        <SealButton variant="jade" onClick={()=>showArrival(null)}>继续修行</SealButton>
+      </article>
+    </ScrollModal>}</>,
     document.body,
   );
 }

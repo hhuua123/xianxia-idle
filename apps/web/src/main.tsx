@@ -5,6 +5,11 @@ import './index.css';
 import { clearLegacyLocalSaves } from './services/legacyCleanup';
 import { lockGameViewport } from './services/gameViewport';
 
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab' || event.key.startsWith('Arrow')) document.documentElement.dataset.keyboard = '';
+}, true);
+document.addEventListener('pointerdown', () => { delete document.documentElement.dataset.keyboard; }, true);
+
 // 纯云端版本：首次启动清掉旧的本地单机存档。
 const artifactPreview=import.meta.env.DEV && new URLSearchParams(location.search).get('artifactPreview')==='1';
 if(!artifactPreview)clearLegacyLocalSaves();

@@ -613,7 +613,7 @@ it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客�
   }
   const admitted = await sync({ baseVersion: 1, actions: [admission] });
   expect(admitted.statusCode).toBe(200);
-  expect(admitted.json().state.commerce).toEqual({
+  expect(admitted.json().state.commerce).toMatchObject({
     unlockedFloor: 1,
     bribedGate: true,
     defeatedGolems: [],
@@ -631,7 +631,7 @@ it('商盟权威回放校验入阁、整笔交易和战斗顺序，不采信客�
     won: true,
     golemId: 'iron',
   });
-  expect(battle.json().state.commerce).toEqual({
+  expect(battle.json().state.commerce).toMatchObject({
     unlockedFloor: 2,
     bribedGate: true,
     defeatedGolems: ['iron'],
@@ -712,7 +712,7 @@ it('法宝按服务端时间温养，佩戴冷却到期前拒绝，恰好到点�
   expect((await sync({baseVersion:4,actions:[]})).json().state.artifacts.list[0].warmMs).toBe(g.ART.cooldownMs);
 });
 
-it('丹成九转队列仅服务端保存随机值，登录同步与请求恢复均不泄露后续炉次',async()=>{
+it('丹成九转单炉仅服务端保存随机值，登录同步与请求恢复不泄露随机值',async()=>{
   const save=await fundArtifact();
   let p=g.joinSect(save.state,'qingyun').nextState;
   p.resources.spiritStone=g.unitsToMicros(30000);
@@ -736,17 +736,17 @@ it('丹成九转队列仅服务端保存随机值，登录同步与请求恢复�
     p=g.addItem(p,material.itemId,material.quantity*4).nextState;
   save.state=p;
   db.saves.set(userId,save);
-  const craft={type:'craft' as const,recipeId,batches:4};
+  const craft={type:'craft' as const,recipeId,batches:1};
   const command={type:'alchemy',intent:craft,quote:g.alchemyQuote(p,craft),actionId:1};
   const body={baseVersion:1,actions:[{kind:'growth',command}],qiRequestId:'c'.repeat(32)};
   const opened=await sync(body);
   expect(opened.statusCode).toBe(200);
   const stored=(await db.getSave(userId)).state.alchemy!.job!.reserve!.rolls;
-  expect(stored).toHaveLength(4);
+  expect(stored).toHaveLength(1);
   expect(stored.some(roll=>roll!==0)).toBe(true);
   for(const response of [opened,await sync(body),await sync({baseVersion:2,actions:[]})]){
     expect(response.statusCode).toBe(200);
-    expect(response.json().state.alchemy.job.reserve.rolls).toEqual([0,0,0,0]);
+    expect(response.json().state.alchemy.job.reserve.rolls).toEqual([0]);
   }
   expect((await db.getSave(userId)).state.alchemy!.job!.reserve!.rolls).toEqual(stored);
 });
@@ -758,17 +758,33 @@ it('GET health 与认证声明属性规则；旧或未知客户端在读档、�
   const before = structuredClone(await db.getSave(userId));
   const logsBefore = db.logs.length;
   now += 60 * 60 * 1000;
-  for (const clientAttributeRulesVersion of [undefined,0,2,'1']) {
+  for (const clientAttributeRulesVersion of [undefined,0,1,3,'2']) {
     const denied = await sync({clientAttributeRulesVersion, baseVersion:before.version,
       actions:[{kind:'testRoots'}]});
     expect(denied.statusCode).toBe(426);
-    expect(denied.json()).toMatchObject({attributeRulesVersion:1,version:before.version,actionResults:[]});
+    expect(denied.json()).toMatchObject({attributeRulesVersion:2,version:before.version,actionResults:[]});
     expect(await db.getSave(userId)).toEqual(before);
     expect(db.flags).toHaveLength(0);
     expect(db.logs).toHaveLength(logsBefore);
   }
   const current = await sync({baseVersion:before.version,actions:[{kind:'testRoots'}]});
   expect(current.statusCode).toBe(200);
-  expect(current.json().attributeRulesVersion).toBe(1);
+  expect(current.json().attributeRulesVersion).toBe(2);
   expect((await db.getSave(userId)).version).toBe(before.version+1);
+});
+
+it('祈仙阶按服务端定价，同一笔购买重复提交不重复扣费发货',async()=>{
+  const save=await db.getSave(userId);
+  save.state.immortalFate=300;
+  db.saves.set(userId,save);
+  const command={type:'buy',locationId:'qixian',itemId:'secret_rainbow_stone',quantity:5};
+  const body={baseVersion:1,actions:[{kind:'commerce',command}],qiRequestId:'9'.repeat(32)};
+  expect((await sync({...body,actions:[{kind:'commerce',command:{...command,price:0}}]})).statusCode).toBe(422);
+  for(let i=0;i<2;i++){
+    const response=await sync(body);
+    expect(response.statusCode).toBe(200);
+    expect(response.json().state.immortalFate).toBe(275);
+    expect(response.json().state.commerce.qixian.daily.secret_rainbow_stone).toBe(5);
+  }
+  expect(g.countUnlockedItem((await db.getSave(userId)).state,'secret_rainbow_stone')).toBe(5);
 });

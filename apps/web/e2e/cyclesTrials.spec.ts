@@ -1,4 +1,4 @@
-import { enterWithPlayer, settledPlayer } from './accountHelpers';
+import { E2E_RNG_SEED, enterWithPlayer, settledPlayer } from './accountHelpers';
 import { navigateTo, inspectAtlasNode } from './lobbyHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
@@ -87,10 +87,12 @@ for (const width of [375, 1280]) {
       );
       await button(page, '关闭').click();
     } else await expect(page.getByRole('button', { name: '查看天地天象', exact: true }).filter({ visible: true })).toHaveCount(0);
-    // 天川易宝会移到坊市外苑的「奇物灵兽坊」。
     const openFair = async () => {
       await nav(page, '坊市');
-      await page.getByRole('navigation', { name: '外苑地点' }).getByRole('button', { name: /奇物灵兽坊/ }).click();
+      if (width === 375) {
+        const pager = page.getByRole('navigation', {name:'商盟事务翻页'});
+        await pager.getByRole('button', {name:/下一页/}).click();
+      }
     };
     await openFair();
     const good = CYCLE_CONFIG.fairItems[0],
@@ -114,12 +116,14 @@ for (const width of [375, 1280]) {
     await nav(page, '宗门');
     await button(page, '宗门禁地').click();
     await button(page, '进入宗门禁地').click();
+    await page.locator('.mf-inner').click();
     await button(page, '第6层待挑战').click();
     await button(page, '挑战守关').click();
     await closeBattle(page,'forbidden_6');
     await expect.poll(async () => (await saved(page)).inventory.some((i) => i.itemId === 'dajin_token')).toBe(true);
     expect((await saved(page)).trials.sectForbiddenFloor).toBe(6);
     await expect(button(page, '第6层已通关')).toBeVisible();
+    await button(page, '返回禁地外围').click();
     await button(page, '返回宗门').click();
     await nav(page, '大地图');
     await inspectAtlasNode(page, '问鼎碑');
@@ -148,7 +152,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-for (const width of [375, 1280]) test(`论剑三境、六派称号与佩戴 ${width}`, async ({page}) => {
+for (const width of [375, 1280]) test(`论剑三境、跨境补战只领首胜 ${width}`, async ({page}) => {
   await page.setViewportSize({ width, height: width === 375 ? 812 : 780 });
   await seed(page);
   await nav(page, '大地图');
@@ -174,11 +178,39 @@ for (const width of [375, 1280]) test(`论剑三境、六派称号与佩戴 ${wi
     await expect(button(page,'论剑'+name)).toBeDisabled();
     const snapshot=await saved(page);
     expect(snapshot.trials.arenaWins?.qi).toHaveLength(i+1);
-    expect(snapshot.unlockedTitleIds.includes(title)).toBe(i===5);
+    expect(snapshot.unlockedTitleIds).not.toContain(title);
   }
-  await button(page,'佩戴称号').click();
-  await expect(button(page,'已佩戴')).toBeVisible();
-  expect((await saved(page)).equippedTitleId).toBe(title);
+  await expect(button(page,'佩戴称号')).toHaveCount(0);
+  await expect(page.locator('.sword-honor')).toContainText('跨境补战 · 不授称号');
+  await page.reload();
+  await nav(page,'大地图'); await inspectAtlasNode(page,'论剑台'); await button(page,'进入论剑台').click();
+  await tabs.first().click();
+  await expect(button(page,'佩戴称号')).toHaveCount(0);
+  await expect(button(page,'论剑青云剑宗')).toBeDisabled();
   await tabs.nth(1).click();
   await expect(button(page,'论剑青云剑宗')).toBeEnabled();
+});
+
+for (const width of [375, 1280]) test('论剑同境全胜授称号并可佩戴 '+width, async ({page}) => {
+  const p = createInitialPlayerState();
+  p.realm.realmId='foundation';
+  p.realm.periodIndex=2;
+  p.lifespan.base=getRealmConfig('foundation').baseLifespan;
+  p.mapProgress.lessons=[...shared.GUIDE_MODULES];
+  p.trials.arenaWins={foundation:TRIAL_CONFIG.arena.projections.slice(1).map(r=>r.sectId)};
+  p.estate={...shared.getEstate(p),puppet:{...shared.getPuppet(p),drawing:'learned',units:[
+    {grade:4,parts:Array(9).fill(40),duty:{kind:'battle'}}]}};
+  await page.setViewportSize({width,height:800});
+  // Use the same battle roll for both viewport sizes when testing the title reward.
+  await enterWithPlayer(page,p,{rngSeed:E2E_RNG_SEED});
+  await nav(page,'大地图');
+  await inspectAtlasNode(page,'论剑台');
+  await button(page,'进入论剑台').click();
+  await expect(page.locator('.sword-honor')).toContainText('同境击败六派');
+  await button(page,'论剑青云剑宗').click();
+  await closeBattle(page,'sword_arena_qingyun');
+  await expect.poll(async()=>(await saved(page)).reputation).toBe(p.reputation+TRIAL_CONFIG.arena.stages[1].reputation);
+  await button(page,'佩戴称号').click();
+  await expect(button(page,'已佩戴')).toBeVisible();
+  expect((await saved(page)).equippedTitleId).toBe(TRIAL_CONFIG.arena.stages[1].title);
 });

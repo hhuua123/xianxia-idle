@@ -70,7 +70,9 @@ const COIN_ART: Record<string, string> = {
 };
 /** 货币 / 道具小图标：有素材用素材，无素材用渐变灵珠。 */
 export function CoinIcon({ kind }: { kind: string }) {
-  const art = systemArt(COIN_ART[kind] ?? kind);
+  const art = kind === 'fate' ? '/assets/ui/stat_fate.png'
+    : kind === 'spiritStone' ? '/assets/lobby_v2/icons/stat_spirit_stone.png'
+    : systemArt(COIN_ART[kind] ?? kind);
   return art ? <img className="sys-coin-art" src={art} alt="" aria-hidden="true" /> : <i aria-hidden="true" />;
 }
 

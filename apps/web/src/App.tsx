@@ -19,10 +19,10 @@ import { useGameStore } from './stores/gameStore';
 import { startGameClock } from './stores/gameClock';
 import { startAccountMemorySync } from './services/accountSession';
 import { AccountGate } from './components/account/AccountGate';
-import { hasFirstFriend } from '@xianxia/shared';
+import { Friends } from './components/puppet/Friends';
 import { StoryHost } from './components/story/StoryHost';
 import { startLobbyJournal } from './stores/lobbyJournal';
-import { configureFloatingScope, FloatingTextLayer, GameBackButton, ScrollCard } from './components/game';
+import { configureFloatingScope, FloatingTextLayer, GameBackButton } from './components/game';
 import { useMeditationFeedback } from './components/game/useMeditationFeedback';
 import { OfflineReport } from './components/GameEvents';
 import { SystemBar, Lobby, LOBBY_ENTRIES } from './components/Lobby';
@@ -38,23 +38,12 @@ import { PetYardPage } from './pages/PetYardPage';
 import { BestiaryPage } from './pages/BestiaryPage';
 import { SystemPage } from './pages/SystemPage';
 function CurrentPage() {
-  const friend = useGameStore(s=>hasFirstFriend(s.player));
   const tab = useGameStore((s) => s.activeTab);
   switch (tab) {
     case 'bag':
       return <InventoryPage />;
     case 'friends':
-      return (
-        <ScrollCard variant="jade">
-          <h2>道友</h2>
-          {friend && <article className="friends-destinations">
-            <img width="128" src="/assets/npc/npc_youth_f5.webp" alt="苏若竹" />
-            <h3>苏若竹 · 采药弟子</h3>
-            <p>天川南门，赠药之交</p>
-            <p>“药送到了。阿婆说，下回路过街口，记得来吃碗热面。”</p>
-          </article>}
-        </ScrollCard>
-      );
+      return <Friends/>;
     default:
       return null;
   }

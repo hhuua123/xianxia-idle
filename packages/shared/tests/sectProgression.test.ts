@@ -148,6 +148,7 @@ describe('闭关修为与炉鼎',()=>{
   const crafted=g.executeAlchemy(p,{intent,actionId:1,quote:g.alchemyQuote(p,intent)},seed);expect(crafted.ok).toBe(true);
   expect(p.resources.spiritStone-crafted.nextState.resources.spiritStone).toBe(g.unitsToMicros(80));
   p.resources.iron=g.unitsToMicros(100);p=give(p,'commerce_foundation_weapon');p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;
+  p.realm.periodIndex=2;
   p=give(p,'secret_sha_pearl');
   const cost=g.getEquipmentEnhancePlan(p,'weapon')!,up=g.enhanceEquipment(p,'weapon',seed);expect(up.ok).toBe(true);
   expect(cost.spiritStone).toBe(18);expect(p.resources.spiritStone-up.nextState.resources.spiritStone).toBe(g.unitsToMicros(18));
@@ -172,3 +173,53 @@ it.each([['retreat_30m',1800], ['retreat_1h',3600], ['retreat_2h',7200]] as cons
     expect(g.countUnlockedItem(result.nextState, id)).toBe(0);
     expect(g.validPlayerSaveState(result.nextState)).toBe(true);
   });
+
+it('练气旧档保留绿色功法投入，卸下越阶功法，筑基恢复使用', () => {
+  const p = player('qi');
+  const id = 'gf_qingyun_origin_green';
+  p.skills.learned[id] = {level: 3, manualTier:'green'};
+  p.sect.manuals[id].level = 3;
+  p.skills.originSkillId = id;
+  const saved = g.prepareCloudPlayerSave(p).state;
+  expect(saved.skills.originSkillId).toBe('gf_common_origin');
+  expect(saved.skills.learned[id].level).toBe(3);
+  expect(g.upgradeSkill(saved,id).reason).toBe('skill_realm_required');
+  expect(g.canEquipGongfa(saved,id,'origin')).toBe(false);
+  saved.realm.realmId = 'foundation';
+  expect(g.canEquipGongfa(saved,id,'origin')).toBe(true);
+});
+
+it.each([['qi','pojing_pill_1','retreat_30m'],['foundation','pojing_pill_2','retreat_1h']] as const)(
+  '%s 丹堂济急随贡献一并发放闭关令', (realm, pill, token) => {
+    const p = give(player(realm),pill,3);
+    const r = g.completeSectBounty(p,realm+'_pill',seed);
+    expect(r.ok).toBe(true);
+    expect(g.countUnlockedItem(r.nextState,token)).toBe(1);
+    expect(g.completeSectBounty(r.nextState,realm+'_pill',seed).nextState).toBe(r.nextState);
+  });
+
+it('批量用令和逐枚使用等价，各时长共享每日十枚，超量整笔回滚',()=>{
+  let p=give(give(give(player('yuanying'),'retreat_30m',9),'retreat_1h',2),'retreat_2h');
+  const [a,b,c]=['retreat_30m','retreat_1h','retreat_2h'].map(id=>p.inventory.find(i=>i.itemId===id)!.instanceId);
+  const batch=g.replayAction(p,{kind:'growth',command:{type:'usePill',instanceId:a,quantity:9}},seed);
+  expect(batch.ok,batch.reason).toBe(true);
+  for(let i=0;i<9;i++) p=g.useRetreatToken(p,a).nextState;
+  expect(batch.nextState).toEqual(p);
+  expect(g.useCraftedPill(p,b,2)).toMatchObject({ok:false,reason:'retreat_token_limit',nextState:p});
+  p=g.useRetreatToken(p,c).nextState;
+  expect(g.retreatTokensLeft(p)).toBe(0);
+  expect(g.useRetreatToken(p,b).nextState).toBe(p);
+  expect(g.retreatTokensLeft(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(p))).state)).toBe(0);
+  expect(g.retreatTokensLeft(g.betraySect(p).nextState)).toBe(0);
+  expect(g.retreatTokensLeft(g.advanceSectDay(p,1800086400))).toBe(10);
+});
+
+it('属性丹批量服用遵循单品总上限，失败不消耗',()=>{
+  const id='alchemy_foundation_health',p=give(player(),id,21);
+  const key=p.inventory.find(i=>i.itemId===id)!.instanceId;
+  expect(g.useCraftedPill(p,key,21).nextState).toBe(p);
+  const q=g.useCraftedPill(p,key,20).nextState;
+  expect(q.alchemy?.used[id]).toBe(20);
+  expect(g.countUnlockedItem(q,id)).toBe(1);
+  expect(g.validPlayerSaveState(q)).toBe(true);
+});

@@ -11,16 +11,23 @@
           "label": "推演星轨",
           "resultText": "心有所悟，这段机缘已收入行囊。",
           "reward": {
-            "cultivationPoints": 2
+            "cultivationPoints": 2,
+            "resources": {
+              "spiritStone": 50
+            }
           }
         },
         {
           "label": "收卷养神",
-          "resultText": "从容取舍，自有另一番收获。",
+          "resultText": "收卷静坐，留得半个时辰清静。",
           "reward": {
             "buff": {
               "efficiencyRate": 2,
               "durationSeconds": 1800
+            },
+            "item": {
+              "itemId": "retreat_30m",
+              "quantity": 1
             }
           }
         }
@@ -38,15 +45,22 @@
             "buff": {
               "efficiencyRate": 2,
               "durationSeconds": 1800
+            },
+            "resources": {
+              "spiritStone": 50
             }
           }
         },
         {
           "label": "采下檐草",
-          "resultText": "从容取舍，自有另一番收获。",
+          "resultText": "檐草凝露，恰可入炉。",
           "reward": {
             "resources": {
               "herb": 2
+            },
+            "item": {
+              "itemId": "refined_herb",
+              "quantity": 3
             }
           }
         }
@@ -59,10 +73,14 @@
       "choices": [
         {
           "label": "收枝入药",
-          "resultText": "心有所悟，这段机缘已收入行囊。",
+          "resultText": "灵枝中藏着两株药草。",
           "reward": {
             "resources": {
               "herb": 3
+            },
+            "item": {
+              "itemId": "lingcao_2",
+              "quantity": 2
             }
           }
         },
@@ -70,7 +88,10 @@
           "label": "静观鹤舞",
           "resultText": "从容取舍，自有另一番收获。",
           "reward": {
-            "cultivationPoints": 2
+            "cultivationPoints": 2,
+            "resources": {
+              "spiritStone": 50
+            }
           }
         }
       ]
@@ -91,9 +112,13 @@
         },
         {
           "label": "借泉洗心",
-          "resultText": "从容取舍，自有另一番收获。",
+          "resultText": "清泉涤去浮沙，露出一枚精魄。",
           "reward": {
-            "cultivationPoints": 2
+            "cultivationPoints": 2,
+            "item": {
+              "itemId": "jingpo_2",
+              "quantity": 1
+            }
           }
         }
       ]
@@ -110,15 +135,22 @@
             "buff": {
               "efficiencyRate": 2,
               "durationSeconds": 1800
+            },
+            "resources": {
+              "spiritStone": 50
             }
           }
         },
         {
           "label": "拾取松脂",
-          "resultText": "从容取舍，自有另一番收获。",
+          "resultText": "松脂裹着几块炼器用的精铁。",
           "reward": {
             "resources": {
               "spiritStone": 2
+            },
+            "item": {
+              "itemId": "refined_iron",
+              "quantity": 3
             }
           }
         }
@@ -133,15 +165,22 @@
           "label": "依笺参悟",
           "resultText": "心有所悟，这段机缘已收入行囊。",
           "reward": {
-            "cultivationPoints": 3
+            "cultivationPoints": 3,
+            "resources": {
+              "spiritStone": 50
+            }
           }
         },
         {
           "label": "整理旧物",
-          "resultText": "从容取舍，自有另一番收获。",
+          "resultText": "旧笺背后夹着一张灵契。",
           "reward": {
             "resources": {
               "spiritStone": 2
+            },
+            "item": {
+              "itemId": "pet_coupon",
+              "quantity": 1
             }
           }
         }
@@ -156,15 +195,22 @@
           "label": "照影调息",
           "resultText": "心有所悟，这段机缘已收入行囊。",
           "reward": {
-            "cultivationPoints": 2
+            "cultivationPoints": 2,
+            "resources": {
+              "spiritStone": 50
+            }
           }
         },
         {
           "label": "收取池草",
-          "resultText": "从容取舍，自有另一番收获。",
+          "resultText": "池边灵草正值采收。",
           "reward": {
             "resources": {
               "herb": 2
+            },
+            "item": {
+              "itemId": "lingcao_1",
+              "quantity": 4
             }
           }
         }
@@ -186,11 +232,15 @@
         },
         {
           "label": "论道片刻",
-          "resultText": "从容取舍，自有另一番收获。",
+          "resultText": "山客临别赠令，助你闭关。",
           "reward": {
             "buff": {
               "efficiencyRate": 2,
               "durationSeconds": 1800
+            },
+            "item": {
+              "itemId": "retreat_30m",
+              "quantity": 1
             }
           }
         }

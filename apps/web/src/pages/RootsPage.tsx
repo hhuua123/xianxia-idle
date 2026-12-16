@@ -148,7 +148,6 @@ export function RootsPage({backRef}: {backRef:Ref<HTMLButtonElement>}) {
           {visible==='milestone' && isMilestone(outcome) && <MilestonePanel player={player} result={outcome}
             onBack={()=>changeView('overview',true,selected)} onInsight={()=>setTab('inventory')}/>}
           {(pending || (isMilestone(outcome) && visible==='overview')) && visible!=='milestone' && <ActionStatus waiting={!!pending && sync.busy}>{pending&&<p>{feedbackText}</p>}
-            {pending && !sync.busy && !sync.needsReauth && <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>void syncClient.syncNow()}>重试同步</GameButton>}
             {pending && sync.needsReauth && <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>setTab('cultivate')}>返回大厅重新登录</GameButton>}
             {isMilestone(outcome) && visible==='overview' && <GameButton skin="link" fit type="button" className="lg-link" onClick={()=>changeView('milestone')}>查看培养结果 ›</GameButton>}
           </ActionStatus>}

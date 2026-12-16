@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import * as shared from '@xianxia/shared';
-import { loginAs, seedAccount } from './accountHelpers';
+import { enterWithPlayer, loginAs, seedAccount, settledPlayer } from './accountHelpers';
+import { navigateTo } from './lobbyHelpers';
 
 for (const width of [375, 1280])
   test(`序章：首次进入自动播放，逐字、分支、自动、静音，播完写入云端不再弹出 ${width}`, async ({ page }) => {
@@ -90,6 +91,32 @@ test('已测灵但缺少序章记录的存档直接进入大厅', async ({ page 
   const account = await seedAccount(page, player, { prologue: true });
   await page.goto('/');
   await loginAs(page, account.username, account.password);
-  await expect(page.getByRole('navigation', { name: /^(主导航|随身玉简)$/ }).first()).toBeVisible();
+  await expect(page.getByRole('main', { name: '云山大厅' })).toBeVisible();
   await expect(page.locator('.story')).toHaveCount(0);
+});
+
+test('天川十关后可赴约吃面，跳过仍需选择水路，结局写入存档', async ({ page }) => {
+  const engine = ('default' in shared ? shared.default : shared) as typeof shared;
+  const player = engine.testSpiritRoots(engine.createInitialPlayerState(), 11, 22).nextState;
+  player.mapProgress.tianchuanCleared = engine.TIANCHUAN.stages.length;
+  player.mapProgress.lessons = [...engine.GUIDE_MODULES];
+  player.story = { version: 1, completed: { tianchuan: 'promise' } };
+  await enterWithPlayer(page, player);
+  await navigateTo(page, '大地图');
+  await page.getByRole('button', { name: '天川主城 · 行程' }).click();
+  await page.getByText('进入天川主城', { exact: true }).click();
+  const story = page.getByRole('dialog', { name: '川国 · 碗里有条川' });
+  const skip = async () => {
+    await story.getByRole('toolbar').getByText('跳过').click();
+    await story.getByRole('alertdialog').getByText('跳过', { exact: true }).click();
+  };
+  await page.getByRole('button', { name: '赴约吃面' }).click();
+  await skip();
+  await story.getByRole('button', { name: /井底是谁在数钱/ }).click();
+  await skip();
+  await story.getByRole('button', { name: /百家水门阵/ }).click();
+  await skip();
+  await expect(story).toBeHidden();
+  await expect(page.getByRole('button', { name: '重温 · 碗里有条川' })).toBeVisible();
+  expect((await settledPlayer(page)).story?.completed.tianchuan_jiuqu).toBe('households');
 });

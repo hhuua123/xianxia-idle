@@ -185,6 +185,7 @@ const REASONS: Record<string, string> = {
   pet_potential_ineligible: '尚未满足潜能资格',
   pet_stamina_insufficient: '精力不足',
   pet_hunt_removed: '巡猎玩法已下线',
+  pet_pavilion_locked: '请先进入万宝主阁一层',
   pet_shop_limit: '已达今日限购',
   pet_protected: '锁定、出战或战斗中的灵兽不能被消耗',
   pet_qi_capacity: '灵气主池容量不足（需提升聚灵阵）',

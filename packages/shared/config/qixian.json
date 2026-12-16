@@ -1,0 +1,21 @@
+{
+  "bag": {"price":98,"limit":4,"slots":5},
+  "resources": [
+    {"id":"spiritStone","name":"大袋灵石","units":100000,"label":"灵石"},
+    {"id":"food","name":"大袋灵谷","units":80000,"label":"灵粮"},
+    {"id":"wood","name":"大袋木材","units":40000,"label":"灵木"},
+    {"id":"iron","name":"大袋玄铁","units":20000,"label":"玄铁"},
+    {"id":"herb","name":"大袋灵草","units":20000,"label":"灵草"}
+  ],
+  "resourcePrice":98,"resourceLimit":99,
+  "items":[
+    {"id":"map_token","name":"地图扫荡令","item":"map_token","units":1,"price":1,"limit":500},
+    {"id":"tower_token","name":"秘境扫荡令","item":"tower_token","units":1,"price":1,"limit":500},
+    {"id":"sha","name":"煞海珠","item":"secret_sha_pearl","units":1,"price":1,"limit":200},
+    {"id":"fu","name":"浮世石","item":"secret_fu_stone","units":1,"price":2,"limit":200},
+    {"id":"secret_immortal_wood","name":"不朽木","item":"secret_immortal_wood","units":1,"price":3,"limit":200},
+    {"id":"secret_rainbow_stone","name":"五彩石","item":"secret_rainbow_stone","units":1,"price":5,"limit":200},
+    {"id":"pet_marrow","name":"洗髓丹","item":"pet_marrow","units":1,"price":1,"limit":200}
+  ],
+  "fragmentPrices":{"iron":300,"silver":500,"gold":800,"amethyst":1200,"platinum":1800,"diamond":2600}
+}

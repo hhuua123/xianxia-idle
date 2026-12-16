@@ -65,7 +65,8 @@
 .alch-result { text-align:center; }
 .alch-result img { width:110px; height:110px; object-fit:contain; margin:auto; }
 .alch-result h3 { font:25px 'Songti SC',serif; margin:15px 0; }
-.alch-result strong { font-size:32px; color:#2e7d6b; }
+.alch-result .workshop-item-link { display:flex; flex-direction:column; align-items:center; margin:auto; }
+.alch-result .alch-yield { font-size:clamp(21px,6vw,28px); font-weight:700; color:var(--accent-jade); }
 .alch-page button:focus-visible { outline:2px solid #2e7d6b; outline-offset:3px; }
 .dark .alch-page { color:#ede5d3; background:#192923; }
 .dark .alch-folio,.dark .alch-top { background-image:linear-gradient(#132822ed,#132822ed),url('/assets/alchemy/folio.png'); }
@@ -131,4 +132,20 @@
  .alch-page .alch-prescription .alch-materials img { width:36px; height:36px; }
  .alch-page .alch-prescription h2 { font-size:21px; margin-bottom:6px; }
  .alch-page .alch-craft-controls { padding-top:6px; }
+}
+
+.alch-dew {display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.alch-dew button {flex:none}
+.alch-dew small {font-size:12px;line-height:1.5}
+.alch-prescription:has(.alch-dew) .alch-materials>div {min-height:54px}
+.alch-prescription:has(.alch-dew) .alch-batch-label {margin-bottom:4px}
+.alch-prescription:has(.alch-dew) .alch-craft-controls {padding-top:5px}
+.alch-prescription:has(.alch-dew) .alch-craft-controls>p {margin:4px 0}
+@media(max-width:999px) {
+  .alch-page .alch-prescription:has(.alch-dew) .alch-materials>div {min-height:40px}
+  .alch-prescription:has(.alch-dew) .alch-rent {padding:4px 0}
+  .alch-prescription:has(.alch-dew) .alch-ignite {min-height:44px;margin:2px 0}
+  .alch-prescription:has(.alch-dew) .alch-craft-controls>p {display:inline-block;font-size:12px;margin-inline:4px}
+  .alch-prescription:has(.alch-dew) .alch-craft-controls>p b {font-size:14px}
+  .alch-prescription:has(.alch-dew) .alch-batch-label {font-size:13px}
 }

@@ -1,8 +1,8 @@
+import { inventoryCategories } from '../lib/inventoryCategories';
 import { useState } from 'react';
 import { Search, MailPlus, ChevronRight, Megaphone } from 'lucide-react';
 import {
   ITEMS,
-  ITEM_CATEGORIES,
   ITEM_QUALITIES,
   STORY_SCRIPTS,
   REALMS,
@@ -30,7 +30,7 @@ export function Content({
   const [cat, setCat] = useState('');
   const [page, setPage] = useState(1);
   const [item, select] = useState<(typeof ITEMS)[number]>();
-  const rows = ITEMS.filter((i) => (!cat || i.category === cat) && (i.id + i.name).includes(q));
+  const rows = ITEMS.filter((i) => (!cat || i.group === cat) && (i.no + i.id + i.name).toLowerCase().includes(q.toLowerCase()));
   const size = 16;
   return (
     <>
@@ -71,7 +71,7 @@ export function Content({
                 <div className="field-search">
                   <Search />
                   <input
-                    placeholder="查找物品名称或 ID"
+                    placeholder="查找编号、名称或 ID"
                     value={q}
                     onChange={(e) => {
                       setQ(e.target.value);
@@ -88,7 +88,7 @@ export function Content({
                   }}
                 >
                   <option value="">全部分类</option>
-                  {ITEM_CATEGORIES.map((c) => (
+                  {inventoryCategories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
@@ -101,7 +101,7 @@ export function Content({
                     <img className="item-image" src={getInventoryArtwork(i)} alt="" />
                     <span>
                       {i.name}
-                      <small>{ITEM_CATEGORIES.find((c) => c.id === i.category)?.name}</small>
+                      <small>{i.no} · {inventoryCategories.find((c) => c.id === i.group)?.name}</small>
                     </span>
                     <ChevronRight />
                   </button>
@@ -170,13 +170,13 @@ export function Content({
               <img src={getInventoryArtwork(item)} alt="" />
               <div>
                 <h2>{item.name}</h2>
-                <small>{item.id}</small>
+                <small>{item.no} · {item.id}</small>
               </div>
             </div>
             <p className="message">{item.description}</p>
             <Facts
               data={{
-                分类: ITEM_CATEGORIES.find((c) => c.id === item.category)!.name,
+                分类: inventoryCategories.find((c) => c.id === item.group)!.name,
                 品质: ITEM_QUALITIES.find((c) => c.id === item.quality)!.name,
                 出售价格: item.sellPrice + ' 灵石',
                 可叠加: item.stackable ? '是' : '否',

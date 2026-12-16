@@ -30,7 +30,7 @@ export function SectBountyBoard({player, run}: {player: PlayerState; run: Run}) 
     <div className="sect-delivery-grid">{rows.map((r) => <article key={r.id} className="sect-delivery" data-done={r.done}>
       <header><div><h4>{r.name.split('·')[0]}</h4><p>{r.description}</p></div><img src={getItemConfig(r.costItems[0].itemId)?.icon} alt="" /></header>
       <dl><div><dt>需求</dt><dd>{r.costItems.map((c) => <span key={c.itemId}><ItemName itemId={c.itemId}/> ×{c.quantity}</span>)}</dd></div>
-        <div><dt>奖励</dt><dd className="sect-delivery-reward">{r.contributionReward > 0 && <span>宗门贡献 +<GameNumber value={r.contributionReward}/></span>}{r.spiritStoneReward > 0 && <span>灵石 +<GameNumber value={r.spiritStoneReward}/></span>}{r.itemRewards.map((x) => <span key={x.itemId}><ItemName itemId={x.itemId}/> ×{x.quantity}</span>)}</dd></div>
+        <div><dt>奖励</dt><dd className="sect-delivery-reward"><span>声望 +{r.reputationReward}</span>{r.contributionReward > 0 && <span>宗门贡献 +<GameNumber value={r.contributionReward}/></span>}{r.spiritStoneReward > 0 && <span>灵石 +<GameNumber value={r.spiritStoneReward}/></span>}{r.itemRewards.map((x) => <span key={x.itemId}><ItemName itemId={x.itemId}/> ×{x.quantity}</span>)}</dd></div>
         <div><dt>持有</dt><dd>{r.costs.map((c) => <span key={c.itemId} className={c.held < c.quantity ? 'sect-shortage' : ''}><GameNumber value={c.held}/> / {c.quantity}</span>)}</dd></div></dl>
       <footer><span>{r.done ? '今日已交付' : r.eligible ? '物资已齐' : '物资尚缺'}</span><SealButton disabled={pending || !r.eligible} onClick={() => setSelected(r.id)} aria-label={`交付${r.name}`}>{r.done ? '已完成' : '交付'}</SealButton></footer>
     </article>)}</div>
@@ -38,7 +38,7 @@ export function SectBountyBoard({player, run}: {player: PlayerState; run: Run}) 
     <ScrollModal open={!!plan} title="确认悬赏交付" onClose={() => setSelected(null)}>{plan && <>
       <h3>{plan.name}</h3><p>本次交付{plan.costItems.map((c) => <span key={c.itemId}> <ItemName itemId={c.itemId}/> ×{c.quantity}</span>)}。</p>
       <p>交付后以上物品无法取回，锁定物品保留。今日不可再次交付此单。</p>
-      <p>获得 {plan.contributionReward > 0 && <>贡献 +{plan.contributionReward} </>}{plan.spiritStoneReward > 0 && <>灵石 +{plan.spiritStoneReward} </>}{plan.itemRewards.map(x => <span key={x.itemId}><ItemName itemId={x.itemId}/> ×{x.quantity}</span>)}</p>
+      <p>获得 声望 +{plan.reputationReward}　{plan.contributionReward > 0 && <>贡献 +{plan.contributionReward} </>}{plan.spiritStoneReward > 0 && <>灵石 +{plan.spiritStoneReward} </>}{plan.itemRewards.map(x => <span key={x.itemId}><ItemName itemId={x.itemId}/> ×{x.quantity}</span>)}</p>
       <ConfirmButton risk="change" resetKey={plan.id} variant="jade" disabled={pending || !plan.eligible} onClick={() => {run({type:'bounty',bountyId:plan.id});setSelected(null);}}>确认交付</ConfirmButton>
     </>}</ScrollModal>
   </section>;
@@ -75,8 +75,8 @@ export function SectRetreatRoom({player}: {player: PlayerState; run: Run}) {
       if(captured.generation!==syncClient.getSnapshot().generation||captured.epoch!==useGameStore.getState().inventorySaveEpoch)return;
       const receipt=useGameStore.getState().player.sect.retreatReceipt;
       if(receipt&&receipt.day>=day&&receipt.day>previousRetreatDay&&receipt.tier===tier)setReward(receipt.gainMicro);
-      else setNotice(result.pending?'闭关结果待确认，请核对原请求。':result.message);
-    }catch{setNotice('闭关结果尚未确认，请核对原请求。');}finally{setBusy(false);setCount(null);}})();
+      else setNotice(result.pending?'闭关结果待确认，正在自动同步。':result.message);
+    }catch{setNotice('闭关结果尚未确认，正在自动同步。');}finally{setBusy(false);setCount(null);}})();
   },[count,tier]);
   const active=count!==null||busy;
   return <section className="sect-affairs retreat-chamber" aria-label="宗门闭关">
@@ -86,7 +86,7 @@ export function SectRetreatRoom({player}: {player: PlayerState; run: Run}) {
       {tier&&<p className="sect-retreat-gain" title="按当前修炼效率折算，仅增修为">预计修为 <strong>+{amount(plan.gainMicro)}</strong></p>}<p className="retreat-yield-note">按当前修炼效率折算，仅增修为。</p>
       <SealButton disabled={active||pending||!!plan.reason} onClick={()=>{submitted.current=false;setNotice('');setCount(3);}}>{active?'闭关中…':plan.done?'今日已闭关':'确认闭关'}</SealButton>
       {plan.reason&&<p role="status">{retreatReason[plan.reason]??'当前不可闭关'}</p>}
-      {pending&&<ActionStatus waiting={busy}><SealButton disabled={busy} onClick={()=>void syncClient.syncNow().catch(()=>setNotice('尚未确认，可稍后再次核对。'))}>核对原请求</SealButton></ActionStatus>}
+      {pending&&<ActionStatus waiting={busy}>结果尚未确认，正在自动同步…</ActionStatus>}
       <p className="sect-affairs-note">每日次数随转派保留。</p>
     </div>
     <ScrollModal open={reward!==null} title="闭关圆满" onClose={()=>setReward(null)}><div className="retreat-result"><h3>{plan.roomName}</h3><p>修为收益</p><strong>+{amount(reward??'0')}</strong><p>修为已入账</p></div></ScrollModal>

@@ -49,7 +49,8 @@ function CreatureDetail({monster,onMap}:{monster:MonsterEntry;onMap:()=>void}){
     </section>
     <section className="bestiary-loot"><h4>可能掉落</h4>
       {source?<>
-        <label className="bestiary-source">出现来源<GameSelect aria-label="掉落来源" value={source.id} onChange={e=>setSourceId(e.target.value)}>{sources.map(s=><option key={s.id} value={s.id}>{s.realmName} · {s.kind==='boss'?'守关':'常规遭遇'}</option>)}</GameSelect></label>
+        <label className="bestiary-source">出现来源<GameSelect aria-label="掉落来源" value={source.id} onChange={setSourceId}
+      options={sources.map(s=>({value:s.id,label:s.realmName+' · '+(s.kind==='boss'?'守关':'常规遭遇')}))} /></label>
         <DropList source={source}/>
         <p className="bestiary-help">{source.kind==='boss'?'以上为守关保证奖励。':'以上为秘境基础掉落，路口会调整几率与数量。'}</p>
       </>:<p className="bestiary-help">暂无秘境掉落记录。</p>}
@@ -92,12 +93,13 @@ export function BestiaryPage({backRef}:{backRef:Ref<HTMLButtonElement>}){
       <GameButton skin="custom" className="bestiary-back" aria-label="返回内视" ref={backRef} onClick={()=>setTab('inventory')}><span aria-hidden="true">←</span><span>返回内视</span></GameButton>
       <div className="bestiary-title"><h2>异闻录</h2><p>妖兽图鉴</p></div>
       <div className="bestiary-progress" aria-label="图鉴收录进度"><span>已识 <strong>{totalKnown}<small> / {pool.length}</small></strong></span>
-        <GameSelect aria-label="图录篇章" value={scope} onChange={e=>update(()=>setScope(e.target.value))}><option value="chuanguo">川国篇</option><option value="all">全部图录</option></GameSelect>
+        <GameSelect aria-label="图录篇章" value={scope} onChange={v=>update(()=>setScope(v))} options={[{value:'chuanguo',label:'川国篇'},{value:'all',label:'全部图录'}]} />
       </div>
     </header>
     <div className="bestiary-toolbar">
       <label className="bestiary-search"><span className="sr-only">搜索已遇生灵、神通或栖地</span><GameSearch value={query} onChange={e=>update(()=>setQuery(e.target.value))} placeholder="生灵、神通、栖地"/></label>
-      <label className="bestiary-category"><span className="sr-only">生灵类别</span><GameSelect aria-label="生灵类别" value={category} onChange={e=>update(()=>setCategory(e.target.value))}><option value="all">全部类别</option>{Object.entries(BESTIARY.labels.category).map(([id,label])=><option key={id} value={id}>{label}</option>)}</GameSelect></label>
+      <label className="bestiary-category"><span className="sr-only">生灵类别</span><GameSelect aria-label="生灵类别" value={category} onChange={v=>update(()=>setCategory(v))}
+      options={[{value:'all',label:'全部类别'},...Object.entries(BESTIARY.labels.category).map(([value,label])=>({value,label}))]} /></label>
     </div>
     <div className="bestiary-filters">
       <div className="bestiary-filter-group" role="group" aria-label="境界筛选">{[['all','全部'],...REALM_IDS.map(id=>[id,BESTIARY.labels.realm[id]])].map(([id,label])=><GameButton skin="tab" fit key={id} aria-pressed={realm===id} onClick={()=>update(()=>setRealm(id))}>{label}</GameButton>)}</div>

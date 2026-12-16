@@ -80,7 +80,7 @@
         "itemId": "book_focus",
         "price": 50
       },
-      "realmGate": "qi",
+      "realmGate": "foundation",
       "binding": "resolve only from authoritative currentSectId; client may not choose sect",
       "noSect": "no purchasable offer; display 拜入宗门后可见传承",
       "preserve": [
@@ -129,7 +129,7 @@
         "itemId": "book_clear_mind",
         "price": 30
       },
-      "realmGate": "qi",
+      "realmGate": "foundation",
       "binding": "resolve only from authoritative currentSectId; client may not choose sect",
       "noSect": "no purchasable offer; display 拜入宗门后可见传承",
       "preserve": [
@@ -178,7 +178,7 @@
         "itemId": "book_armor_break",
         "price": 30
       },
-      "realmGate": "qi",
+      "realmGate": "foundation",
       "binding": "resolve only from authoritative currentSectId; client may not choose sect",
       "noSect": "no purchasable offer; display 拜入宗门后可见传承",
       "preserve": [

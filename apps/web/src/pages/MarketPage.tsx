@@ -1,8 +1,12 @@
+import { fateItem } from '@xianxia/shared';
+import { PavilionPets } from '../components/pet/PavilionPets';
+import {MifaShop} from '../components/gongfa/Mifa';
 import { PurchaseControl } from '../components/game/PurchaseControl';
 import { GameButton } from '../components/game/GameButton';
 import { PhonePanel } from '../components/phone/PhonePanel';
-import { PhonePages, usePhone } from '../components/phone/PhonePages';
-import { MarketGuild } from './MarketGuild';
+import { PhonePages, usePhone, usePhoneList } from '../components/phone/PhonePages';
+import {SectRelations} from './SectRelations';
+import {EstateEntry} from '../components/cave/Estate';
 import { SumeruGame } from '../components/sumeru/SumeruGame';
 import { useActionNotice } from '../components/game/ActionNotice';
 import { GongfaArtwork } from '../components/gongfa/GongfaArtwork';
@@ -10,7 +14,7 @@ import { AttributeBonuses } from '../components/game/EquipmentAttributes';
 import { ItemName, ItemGrade, ItemGradeFrame } from '../components/game/RealmGrade';
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import {
-  COMMERCE_CONFIG,
+  COMMERCE_CONFIG, FATE_GOODS, fateOffer, nextFragment,
   canEnterCommerceLocation,
   getRealmConfig,
   getCommerceGolem,
@@ -40,10 +44,10 @@ import {
   SealButton,
 } from '../components/game';
 import './commerce.css';
-import { PetShopLink } from '../components/pet/PetEntryLinks';
+
 
 const { bribeSpiritStones } = COMMERCE_CONFIG;
-const locations = COMMERCE_CONFIG.locations.filter(entry => !entry.preview || entry.id === 'ferry');
+const locations = COMMERCE_CONFIG.locations;
 const floors = COMMERCE_CONFIG.floors;
 const gate = locations.find((entry) => entry.id === 'gate')!;
 const gateGuard = floors[0].guard;
@@ -65,14 +69,14 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const [battle, setBattle] = useState<CommerceBattleDetail>();
   useBattleScene(`${mode}:${locationId}:${selectedFloor}:${sumeruOpen}`);
   const { unlockedFloor, defeatedGolems, bribedGate } = player.commerce;
-  const unavailable = sync.online && sync.busy;
+  const unavailable = sync.online && syncClient.hasBlockingWrite();
   const outer = mode === 'outer' || unlockedFloor === 0;
   const selectedLocation = locations.find((entry) => entry.id === locationId) ?? gate;
   const location = canEnterCommerceLocation(player.realm.realmId, selectedLocation) ? selectedLocation : gate;
   const floor = floors[Math.min(selectedFloor, Math.max(1, unlockedFloor)) - 1];
   const atGate = location.id === gate.id;
   const fairActive =
-    location.id === 'curio' && getWorldCycleStatus(player.age).type === 'tianchuan_fair';
+    atGate && getWorldCycleStatus(player.age).type === 'tianchuan_fair';
   const lastFloor = useRef(unlockedFloor);
   useEffect(() => {
     if (mode === 'pavilion' && unlockedFloor > lastFloor.current)
@@ -92,8 +96,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   };
   const run: Run = async (command) => {
     const result = await settledLocalAction(act(command));
-    setNotice(result.message);
-    if (result.detail) setBattle(result.detail);
+    if (result.detail?.report) setBattle(result.detail);
+    else setNotice(result.message);
     return result.ok;
   };
   const battleName = battle ? getCommerceGolem(battle.golemId)?.name : undefined;
@@ -105,8 +109,8 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <GameBackButton ref={backRef} label={outer ? "返回大厅" : "返回外苑"} onClick={() => outer ? openLobby('cultivate') : selectMode("outer")} />
         <h1>{phone ? '商盟' : '凡人修行路 · 商盟'}</h1>
         <div className="commerce-wallet">
-          <MarketGuild />
-          <PetShopLink />
+          <SectRelations/>
+          <EstateEntry start="专拍" label="拍卖会"/>
           <span>
             灵石 <GameNumber value={resourceUnits(player.resources.spiritStone)} />
           </span>
@@ -148,9 +152,12 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 key={entry.id}
                 type="button"
                 aria-pressed={entry.id === location.id}
-                disabled={!canEnterCommerceLocation(player.realm.realmId, entry)}
+                disabled={entry.id === 'ferry' && !canEnterCommerceLocation(player.realm.realmId, entry)}
                 onClick={() => {
-                  if (!canEnterCommerceLocation(player.realm.realmId, entry)) return;
+                  if (entry.requiredRealm && !canEnterCommerceLocation(player.realm.realmId, entry)) {
+                    setNotice(`${entry.name}需达到${getRealmConfig(entry.requiredRealm).name}期方可进入。`);
+                    return;
+                  }
                   setLocationId(entry.id);
                   setNotice('');
                 }}
@@ -282,6 +289,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
                 )}
               </div>
             )}
+            {outer && location.id==='qixian' && <FateShelf player={player}/>}
             {outer && location.goods.length > 0 && (
               <Shelf
                 title={location.shelf!}
@@ -291,7 +299,10 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               />
             )}
             {outer && location.id === 'ferry' ? <section className="commerce-preview"><h3>镇住渡口异兽</h3><p>携九位灵宠合力镇压，抓住破绽出剑。每日每只异兽可挑战一次，按伤害获得弟子招募卷。</p><SealButton onClick={() => setSumeruOpen(true)}>{player.sumeru?.session ? '继续镇压' : '镇压异兽'}</SealButton></section> : null}
-            {outer && location.id === 'curio' && (
+            {outer && location.preview && location.id !== 'ferry' && (
+              <section className="commerce-preview"><h3>{location.preview.title}</h3><p>{location.preview.description}</p></section>
+            )}
+            {outer && atGate && (
               <div className="commerce-fair" data-active={fairActive}>
                 <FairPanel />
               </div>
@@ -299,6 +310,7 @@ export function MarketPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             {!outer && !floor.preview &&
               (
                 <>
+                  {floor.level === 1 && <PavilionPets player={player} />}
                   <Shelf
                     title={floor.shelf!}
                     locationId={floor.id}
@@ -433,6 +445,7 @@ function Shelf({
                 </div>
               </div>
               <div className="commerce-price">
+                {offer.price<offer.originalPrice&&<small className="rn-price">声望九八折 <s>{offer.originalPrice}</s></small>}
                 <PurchaseControl inlinePrice source={{ type: 'commerce', locationId }} itemId={item.id} price={offer.price}
                   disabled={!offer.affordable} label={`购入${item.name}`} text={offer.paused ? '暂停售卖' : '购入'} />
               </div>
@@ -442,4 +455,37 @@ function Shelf({
       </ul>
     </section></PhonePanel>
   );
+}
+
+function FateShelf({player}:{player:PlayerState}){
+  const [category,change]=useState('物资');
+  const groups=['物资','道具','强化','系统','秘法'];
+  const goods=FATE_GOODS.filter(g=>(!g.pool||g===nextFragment(player)) && (g.resource?'物资':g.pool?'系统':g.item?.startsWith('secret_')?'强化':'道具')===category);
+  const list=usePhoneList(goods,2,"货架");
+  return <PhonePanel title="祈仙阶" trigger="仙缘货架" className="phone-market">
+    <section className="commerce-shelf fate-shelf" aria-label="仙缘货架">
+      <nav aria-label="仙缘品类">{groups.map(label=><GameButton key={label} skin="tab" fit aria-pressed={label===category} onClick={()=>{change(label);list.reset();}}>{label}</GameButton>)}</nav>
+      {category==="秘法"?<MifaShop player={player}/>:<>
+      <p>持有 {player.immortalFate.toLocaleString('zh-CN')} 仙缘 · {category==='物资'?'仓满余量存入洞府对应仓库暂存':category==='系统'?'系统碎片 · 永久限购一枚':'每日限购于零时重置'}</p>
+      {!goods.length && <p>已集齐全部系统碎片</p>}
+      <ul>{list.visible.map(g=>{
+        const {available,description,remaining}=fateOffer(player,g.id)!;
+        const item=g.item?getItemConfig(g.item):null;
+        return <li key={g.id}>
+          <div className="commerce-product">
+            <img src={fateItem(g).icon} alt="" />
+            <div>
+              <strong>{g.name} <small>{fateItem(g).no}</small></strong>
+              <p>{description||item?.description}</p>
+              <small>{g.lifetime?'永久':'今日'}剩余 {remaining} / {g.limit}</small>
+            </div>
+          </div>
+          <div className="commerce-price">
+            <PurchaseControl inlinePrice source={{type:'commerce',locationId:'qixian'}} itemId={g.id} price={g.price}
+              remaining={remaining} disabled={!available||!remaining} text={!remaining?'已购完':!available?'暂未开放':'购入'}/>
+          </div>
+        </li>;
+      })}</ul>{list.controls}
+    </>}</section>
+  </PhonePanel>;
 }

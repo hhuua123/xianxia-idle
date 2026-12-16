@@ -108,7 +108,7 @@ describe('玄炉每日一轮扫荡',()=>{
  });
  it('满包导致奖励入账失败时，令牌、当日资格、actionId一起回滚',()=>{
   const p=clear(player(),2);p.inventory=p.inventory.filter(i=>!g.XUANLU.coreItemIds.includes(i.itemId)&&!['yaogu_2','yaodan_2'].includes(i.itemId));
-  const full=g.addItem(p,'gift_sword',500-p.inventory.length).nextState;deepFreeze(full);
+  const full=g.addItem(p,'gift_sword',38-p.inventory.length).nextState;deepFreeze(full);
   let failed=false;for(let k=1;k<=30;k++){const r=g.sweepXuanlu(full,2,100,3,{keyLow:k,keyHigh:88});if(!r.ok){expect(r.reason).toBe('inventory_full');expect(r.nextState).toBe(full);failed=true;break;}}
   expect(failed).toBe(true);
  });

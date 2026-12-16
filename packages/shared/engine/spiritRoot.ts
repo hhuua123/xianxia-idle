@@ -1,5 +1,6 @@
 import { PROGRESSION } from './progressionSupplies';
-import { QI_V2, jointArrayUpgradeCost, jointBalance, qiV2Array, qiV2MinArray, qiV2RootUnlock } from './qiV2Config';
+import estateArray from '../config/estateArray.json';
+import { QI_V2, jointArrayUpgradeCost, jointBalance, qiV2Array, qiV2MinArray } from './qiV2Config';
 import { releaseHistoricalQi } from './qiV2';
 import { getQiArrayLevel, getQiRealmCaps, minimumQiArrayLevel, QI_ECONOMY } from './qiConfig';
 import { inheritedRoot, materialCostPlan } from './qiEconomy';
@@ -328,6 +329,12 @@ const VALIDATED: SpiritRootsFileShape = validateSpiritRootsFile(spiritRootsFile)
 
 /** 五行元素配置（canonical 顺序） */
 export const SPIRIT_ELEMENTS: readonly SpiritElementConfig[] = VALIDATED.elements;
+
+export function orderedPuppetRoots(state: PlayerState, element: ElementId | 'all'): ElementId[] {
+  return element === 'all'
+    ? SPIRIT_ELEMENTS.map(e => e.id).sort((a,b) => state.spiritRoots.stages[a] - state.spiritRoots.stages[b])
+    : [element];
+}
 /** 品阶阶梯（下品 / 中品） */
 export const SPIRIT_GRADES: readonly SpiritGradeConfig[] = VALIDATED.grades;
 /** 先天亲和规则（仅下品 -15%，GDD §3.1） */
@@ -524,7 +531,7 @@ export interface SpiritRootUpgradePlan {
   readonly nextGradeName: string | null;
   /** 基础灵气消耗（未折扣） */
   readonly baseCost: number;
-  /** 先天亲和折扣是否生效（目标阶品阶 === 亲和规则品阶） */
+  /** 实际报价是否享受折扣 */
   readonly discountApplied: boolean;
   /** 折扣率（文案用，由配置派生） */
   readonly discountRate: number;
@@ -549,10 +556,7 @@ export interface SpiritRootUpgradePlan {
   readonly discountSource?: 'affinity' | 'resonance' | null;
 }
 
-/**
- * 只读升级预览：与 upgradeSpiritRoot 共用同一费用/折扣计算，
- * React 组件直接消费本结果，严禁在 UI 内另行推演业务数值。
- */
+/** 旧存档的培养额度统计，不参与计价和升级资格判断。 */
 export function getRootAllowance(state: PlayerState) {
   const row = qiV2Array(state.spiritArrayLevel);
   const used = Object.values(state.spiritRoots.stages).reduce((count,stage)=>count+Math.max(0,stage-1),0);
@@ -563,6 +567,7 @@ export function getRootAllowance(state: PlayerState) {
     nextUse:Math.max(1,used+1-grandfathered)};
 }
 
+/** 客户端预览、服务端扣款和傀儡代修共用同一份报价。 */
 export function getSpiritRootUpgradePlan(
   state: PlayerState,
   element: ElementId,
@@ -574,9 +579,8 @@ export function getSpiritRootUpgradePlan(
     const atMaxStage = stage >= (v2 && state.worldLayer !== 'chuanguo' ? 70 : QI_ECONOMY.scope.rootMaxChuanguo);
     const target = atMaxStage ? null : QI_ECONOMY.rootStages[stage + 1];
     const maxStage = getQiRealmCaps(state).root;
-    const allowance = v2 ? getRootAllowance(state) : null;
-    const baseCost = target && allowance ? qiV2Array(stage === 1 ? 1 : qiV2RootUnlock(Math.min(QI_V2.array.maxRootUses,allowance.nextUse))).capacity
-      : target?.costToEnter ?? 0;
+    // V2 每系独立按当前阶查灵气表，其他系仅可能影响五行共鸣折扣。
+    const baseCost = target && v2 ? qiV2Array(stage).capacity : target?.costToEnter ?? 0;
     const affinity = target && state.spiritRoots.affinity.includes(element) ? PROGRESSION.affinityDiscountBp : 0;
     const minimumStage = Math.min(...Object.values(state.spiritRoots.stages));
     const resonance = QI_ECONOMY.resonance.discountTiers.filter(row => row.allFiveAtLeast <= minimumStage).at(-1)?.discountBp ?? 0;
@@ -587,8 +591,6 @@ export function getSpiritRootUpgradePlan(
       Object.values(state.spiritRoots.stages).some(value => value > 0));
     const insufficientReason = !target ? 'max_stage' : !tested ? 'untested' :
       target.stage > maxStage ? 'realm_cap' :
-      // 不再按阵级限制五行培养次数（root_allowance）：只受单根境界上限与主阵灵气上限约束。
-      // 价格仍随累计培养次数上涨，报价超出主阵上限时由 insufficient_capacity 拦截。
       qiCost > getSpiritArrayLevel(state.spiritArrayLevel,state.qiEconomyRulesVersion).poolCapacity ? 'insufficient_capacity' :
       state.spiritQi < qiCost ? 'insufficient_qi' : null;
     return {
@@ -667,8 +669,7 @@ export interface UpgradeSpiritRootResult {
 /**
  * 消耗灵气升级一行灵根（GDD §3.1）：
  * - 费用/折扣/品阶判定与 getSpiritRootUpgradePlan 共用同一计算（复审 B3）；
- * - 先天亲和行在下品（1–10 阶）享 -15% 灵气折扣（四舍五入到整数），
- *   跨入中品（11 阶起）折扣完全抹平；
+ * - V2 亲和、共鸣取较高折扣，扣款向上取整。
  * - 灵气不足时拒绝受理。
  */
 export function upgradeSpiritRoot(
@@ -713,7 +714,7 @@ export function getSpiritArrayUpgradePlan(state: PlayerState) {
   const level = state.spiritArrayLevel;
   const rules = state.qiEconomyRulesVersion;
   const current = getSpiritArrayLevel(level, rules);
-  const cost = jointBalance(state) ? jointArrayUpgradeCost(level) : current.upgradeCost;
+  const cost = state.qiV2?.balanceVersion === 2 ? estateArray[level-1] ?? null : jointBalance(state) ? jointArrayUpgradeCost(level) : current.upgradeCost;
   const next = cost ? getSpiritArrayLevel(level + 1, rules) : null;
   const materials = cost ? materialCostPlan(state, cost) : [];
   const spiritStoneCost=cost?.spiritStone ?? 0;

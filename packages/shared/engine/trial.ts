@@ -1,3 +1,5 @@
+import { grantRenown } from './renown';
+import { RENOWN, towerRenown } from '../config/renown';
 import type { ArenaRealm } from '../types/events';
 import { consumeProgressionItem } from './progressionSupplies';
 import { getRealmNodeStatus, isRealmNodeCleared } from './explore';
@@ -12,7 +14,7 @@ import { clonePlayerState } from './state';
 import { runTeamBattle } from './combatEngine';
 import { BATTLE_FORMATIONS, createEnemyUnit } from './battleFormations';
 import { battlePortraitPath } from './portraits';
-import { createPlayerCombatUnit } from './stats';
+import { createPlayerTeam } from './stats';
 import { grantMapReward } from './mapRewards';
 import { isValidRngKeyPart } from './prng';
 import { unitsToMicros } from './precision';
@@ -40,7 +42,7 @@ function fight(p: PlayerState, e: TrialEnemy, seed: BattleSeed) {
   ...f.escortNames.map((name, i) => createEnemyUnit(e, i + 1, {
     name, kind: 'cultivator', scaleBp: f.escortScaleBp, portrait: battlePortraitPath(f.escortPortraits[i]),
   }))];
-  return runTeamBattle({ allies: [createPlayerCombatUnit(p)], enemies }, seed);
+  return runTeamBattle({ allies: createPlayerTeam(p), enemies }, seed);
 }
 function challenge(
   state: PlayerState,
@@ -69,10 +71,7 @@ function challenge(
   if (!grant.ok) return rejectAction(state, grant.reason);
   const next = grant.nextState;
   update(next);
-  next.sect.reputation += rep;
-  if (!Number.isSafeInteger(next.reputation + rep))
-    return rejectAction(state, 'resource_overflow');
-  next.reputation += rep;
+  if (!grantRenown(next,rep)) return rejectAction(state, 'resource_overflow');
   if (title && !next.unlockedTitleIds.includes(title)) next.unlockedTitleIds.push(title);
   return succeedAction(next, { report, trial, won: true, reward, reputation: rep, title });
 }
@@ -97,7 +96,7 @@ export function challengeSectForbidden(
     item === alternate ? { ...item, itemId: inheritance.itemId } : item) } : f.reward;
   const result = challenge(state, f.enemy, reward, seed, {type:'forbidden',floor}, (p) => {
     p.trials.sectForbiddenFloor = floor;
-  });
+  }, RENOWN.forbidden[floor-1]);
   if (!result.ok || !result.detail.won || !inheritance) return result;
   return succeedAction(result.nextState, {
     ...result.detail, inheritance: { ...inheritance, skillSystemVersion: SKILL_SYSTEM_VERSION,
@@ -115,7 +114,7 @@ export function challengeWendingTower(state: PlayerState, floor: number, seed: B
   return challenge(state,f.enemy,reward,seed,{type:'tower',floor},p=>{
     p.trials.wendingMaxFloor=Math.max(p.trials.wendingMaxFloor,floor);
     p.trials.wendingDailyFloor=floor;p.trials.wendingDayKey=p.stamina.lastResetDayKey;
-  });
+  }, first?towerRenown(floor):0);
 }
 /** Once daily, sweep the next N floors up to lifetime best. First-win prizes are never repeated. */
 export function sweepWendingTower(state:PlayerState,floors:number) {
@@ -154,7 +153,7 @@ export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: Ba
       p.trials.arenaWins[realmId] = [...wins, sectId];
     },
     stage.reputation,
-    wins.length + 1 === projections.length ? stage.title : undefined,
+    state.realm.realmId === realmId && wins.length + 1 === projections.length ? stage.title : undefined,
   );
 }
 /** 信物只核验持有，不消耗。仅扣除配置灵石；本期不更改 worldLayer。 */
@@ -167,7 +166,8 @@ export function getDajinPortalRequirements(state: PlayerState) {
       met:
         realmMeets(state, c.requiredRealm) &&
         (state.realm.realmId !== c.requiredRealm ||
-          state.realm.periodIndex >= c.requiredPeriod),
+          state.realm.periodIndex > c.requiredPeriod ||
+          (state.realm.periodIndex === c.requiredPeriod && state.realm.layer >= c.requiredLayer)),
     },
     {
       id: 'token',

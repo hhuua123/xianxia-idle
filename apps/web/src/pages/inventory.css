@@ -56,7 +56,8 @@
   min-height: 0;
 }
 .inventory-categories {
-  padding: 15px 9px;
+  overflow-y: auto;
+  padding: 10px 7px;
   border-inline-end: 1px solid var(--border-subtle);
 }
 .inventory-categories button {
@@ -65,21 +66,22 @@
   align-items: center;
   gap: 7px;
   width: 100%;
-  padding: 10px;
+  padding: 8px;
   white-space: nowrap;
   min-height: 46px;
   text-align: start;
   border-inline-start: 2px solid transparent;
 }
-.inventory-categories button > span:last-child { color: var(--text-secondary); }
+.inventory-categories button img { object-fit: contain; }
+.inventory-categories button > span:last-child { color: var(--text-secondary); margin-inline-start: auto; }
 .inventory-categories button[aria-pressed='true'],
-.inventory-refinements button[aria-pressed='true'] {
+.inventory-refinements nav button[aria-pressed='true'] {
   background: var(--inventory-tinted);
   border-color: var(--accent-jade);
   font-weight: 600;
 }
 .inventory-categories button:hover,
-.inventory-refinements button:hover { background: var(--inventory-hover); }
+.inventory-refinements nav button:hover { background: var(--inventory-hover); }
 .inventory-ledger { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .inventory-toolbar {
   display: flex;
@@ -98,7 +100,7 @@
   gap: 3px;
   min-width: 0;
 }
-.inventory-search input, .inventory-refinements select, .inventory-filter-slot select {
+.inventory-search input {
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   color: var(--text-primary);
@@ -123,14 +125,13 @@
   min-width: 0;
 }
 .inventory-refinements nav { display: flex; gap: 4px; overflow-x: auto; }
-.inventory-refinements button {
+.inventory-refinements nav button {
   border: 1px solid transparent;
   border-radius: 3px;
   padding: 3px 6px;
   white-space: nowrap;
 }
 .inventory-refinements label { display: flex; gap: 4px; align-items: center; white-space: nowrap; margin-inline-start: auto; }
-.inventory-refinements select { padding: 3px; }
 .inventory-scope {
   display: flex;
   gap: 8px;
@@ -284,7 +285,7 @@
 }
 .inventory-filter-fields label { display: inline-flex; gap: 5px; align-items: center; min-height: 30px; }
 .inventory-filter-fields legend { font-weight: 650; }
-.inventory-filter-slot select { flex: 1; }
+.inventory-filter-slot .game-select { flex: 1; }
 .inventory-dialog-actions {
   display: flex;
   flex-wrap: wrap;
@@ -316,33 +317,31 @@
   .inventory-columns { display: flex; flex-direction: column; }
   .inventory-overview { padding: 4px 10px; }
   .inventory-categories {
-    display: flex;
-    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border-inline-end: 0;
     border-block-end: 1px solid var(--border-subtle);
     padding: 3px;
     flex-shrink: 0;
   }
   .inventory-categories button {
-    display: grid;
-    justify-items: center;
     justify-content: center;
-    gap: 0;
-    flex: 1;
-    padding: 3px 4px;
-    min-height: 42px;
+    gap: 4px;
+    padding: 2px;
+    min-height: 36px;
     text-align: center;
     border-inline-start: 0;
     border-block-end: 2px solid transparent;
   }
-  .inventory-categories button > span:last-child { font-size: 13px; }
+  .inventory-categories button img { width: 20px; height: 20px; }
+  .inventory-categories button > span:last-child { font-size: 13px; margin-inline-start: 0; }
   .inventory-ledger { flex: 1; }
   .inventory-toolbar { padding: 7px 8px 5px; }
   .inventory-toolbar h2 { font-size: 16px; }
 
   .inventory-refinements { padding: 0 8px 4px; flex-wrap: wrap; justify-content: start; gap: 3px; }
   .inventory-refinements nav { flex: 1 1 auto; }
-  .inventory-refinements button { padding-inline: 4px; }
+  .inventory-refinements nav button { padding-inline: 4px; }
   .inventory-scope { padding-inline: 8px; }
   .inventory-list li { gap: 5px; padding-inline: 5px; }
   .inventory-batch { padding: 4px 8px max(4px, env(safe-area-inset-bottom)); }
@@ -360,5 +359,14 @@
   .inventory-toolbar { gap:5px; }
   .inventory-search { flex: 1; max-width: 345px; }
   .inventory-search input.game-input[type=search] { flex: 1; width: 0; padding-inline-start: 24px; --mark-position: 6px center; --mark-size:14px; }
-  .inventory-refinements select.game-select:not(.game-select--overlay) { padding-inline: 6px 22px; --mark-position:right 4px center; }
+  .inventory-refinements button.game-select:not(.game-select--overlay) { padding-inline: 7px 3px; gap: 3px; font-size: 12px; }
 }
+
+.inventory-batch {
+  display: flex; gap: 5px; align-items: center; justify-content: center;
+  background: #9870320c; border-block: 1px solid #98703238; padding: 5px 0;
+}
+.inventory-batch .game-btn { min-width: 32px; min-height: 34px; padding: 3px 6px; }
+.inventory-batch .game-input { min-width: 0; width: 4em; padding: 3px; text-align:center; appearance: textfield; }
+.inventory-batch input::-webkit-inner-spin-button { appearance:none; }
+.inventory-hint b { color: var(--accent-jade); }

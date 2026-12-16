@@ -577,7 +577,7 @@
 .pet-src-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; padding: 0.35rem 0; font-size: 0.86rem; }
 .pet-src-row + .pet-src-row { border-top: 1px dashed var(--border-subtle); }
 .pet-src-controls { display: flex; align-items: center; gap: 0.4rem; }
-.pet-src-controls select, .pet-src-controls input { min-height: 36px; padding: 0.2rem 0.4rem; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--bg-card); color: var(--text-primary); }
+.pet-src-controls input { min-height: 36px; padding: 0.2rem 0.4rem; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--bg-card); color: var(--text-primary); }
 .pet-src-controls input { width: 4.2rem; }
 .pet-grant { color: var(--text-primary); }
 .pet-status { padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.76rem; border: 1px solid var(--border-subtle); color: var(--text-secondary); white-space: nowrap; }

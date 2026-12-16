@@ -55,7 +55,7 @@ it.each([200, 401, 503])(
     memory.set(
       SESSION_KEY,
       JSON.stringify({
-        skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1,
+        skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2,
         token: 'test',
         user: { id: 'u', username: 'hero' }, profile: { playerNo: 10001, displayName: '测试道友', gender: 'male' as const, avatarId: 'npc_youth_m1' },
         version: 1,
@@ -77,7 +77,7 @@ it.each([200, 401, 503])(
         },
       },
       async (url, options) => {
-        if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1});
+        if (String(url).endsWith('/health')) return Response.json({gameRulesVersion: currentRules, skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2});
         requests.push(Date.now());
         bodies.push(JSON.parse(options!.body as string));
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -85,7 +85,7 @@ it.each([200, 401, 503])(
           return new Response('temporarily unavailable', { status });
         return Response.json({
           version: ++version,
-          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 1, serverNow: Date.now(),
+          skillSystemVersion: 'chuanguo-gongfa-v1' as const, attributeRulesVersion: 2, serverNow: Date.now(),
           pendingMs: 600,
           state: createInitialPlayerState(),
           actionResults: [],

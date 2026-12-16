@@ -8,17 +8,17 @@
         "enemy": {
           "name": "守炉铜人",
           "stats": {
-            "health": 1872.0,
-            "attack": 224.64,
-            "spirit": 104.0,
-            "qiRecovery": 7.28,
-            "physicalResist": 14.382978,
-            "magicResist": 14.382978,
+            "health": 19363.713685,
+            "attack": 2323.645642,
+            "spirit": 249.007091,
+            "qiRecovery": 15.225177,
+            "physicalResist": 34.215656,
+            "magicResist": 34.215656,
             "crit": 2.6,
             "accuracy": 46.8,
             "critResist": 1.04,
             "evade": 2.08,
-            "speed": 29.12
+            "speed": 65.801418
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -46,17 +46,17 @@
         "enemy": {
           "name": "玄木长老影",
           "stats": {
-            "health": 2304.0,
-            "attack": 276.48,
-            "spirit": 128.0,
-            "qiRecovery": 8.96,
-            "physicalResist": 17.702127,
-            "magicResist": 17.702127,
+            "health": 27341.162544,
+            "attack": 3280.939505,
+            "spirit": 261.568118,
+            "qiRecovery": 15.539203,
+            "physicalResist": 34.883473,
+            "magicResist": 34.883473,
             "crit": 3.2,
             "accuracy": 57.6,
             "critResist": 1.28,
             "evade": 2.56,
-            "speed": 35.84
+            "speed": 68.313624
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -84,17 +84,17 @@
         "enemy": {
           "name": "霜衣守关人",
           "stats": {
-            "health": 2736.0,
-            "attack": 328.32,
-            "spirit": 152.0,
-            "qiRecovery": 10.64,
-            "physicalResist": 21.021276,
-            "magicResist": 21.021276,
+            "health": 38605.155053,
+            "attack": 4632.618606,
+            "spirit": 274.129145,
+            "qiRecovery": 15.853229,
+            "physicalResist": 35.485273,
+            "magicResist": 35.485273,
             "crit": 3.8,
             "accuracy": 68.4,
             "critResist": 1.52,
             "evade": 3.04,
-            "speed": 42.56
+            "speed": 70.825829
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -122,17 +122,17 @@
         "enemy": {
           "name": "赤霄剑影",
           "stats": {
-            "health": 3168.0,
-            "attack": 380.16,
-            "spirit": 176.0,
-            "qiRecovery": 12.32,
-            "physicalResist": 24.340425,
-            "magicResist": 24.340425,
+            "health": 54509.679106,
+            "attack": 6541.161493,
+            "spirit": 286.690172,
+            "qiRecovery": 16.167254,
+            "physicalResist": 36.030384,
+            "magicResist": 36.030384,
             "crit": 4.4,
             "accuracy": 79.2,
             "critResist": 1.76,
             "evade": 3.52,
-            "speed": 49.28
+            "speed": 73.338034
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -160,17 +160,17 @@
         "enemy": {
           "name": "镇岳古傀",
           "stats": {
-            "health": 3600.0,
-            "attack": 432.0,
-            "spirit": 200.0,
-            "qiRecovery": 14.0,
-            "physicalResist": 27.659574,
-            "magicResist": 27.659574,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
-            "speed": 56.0
+            "health": 76966.53756,
+            "attack": 9235.984507,
+            "spirit": 299.251199,
+            "qiRecovery": 16.48128,
+            "physicalResist": 36.526455,
+            "magicResist": 36.526455,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
+            "speed": 75.85024
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -202,17 +202,17 @@
         "enemy": {
           "name": "界域镇守",
           "stats": {
-            "health": 4032.0,
-            "attack": 483.84,
-            "spirit": 224.0,
-            "qiRecovery": 15.68,
-            "physicalResist": 30.978723,
-            "magicResist": 30.978723,
+            "health": 105800.152291,
+            "attack": 12696.018275,
+            "spirit": 300.885547,
+            "qiRecovery": 16.522139,
+            "physicalResist": 36.587738,
+            "magicResist": 36.587738,
             "crit": 5.6,
             "accuracy": 100.8,
             "critResist": 2.24,
             "evade": 4.48,
-            "speed": 62.72
+            "speed": 76.177109
           },
           "activeSkillIds": [
             "cloud_strike",
@@ -251,16 +251,16 @@
         "enemy": {
           "name": "守阶剑客·第1层",
           "stats": {
-            "health": 780.0,
-            "attack": 93.6,
-            "spirit": 104.0,
+            "health": 2857.478439,
+            "attack": 342.897413,
+            "spirit": 104,
             "qiRecovery": 8.45,
             "physicalResist": 16.25,
             "magicResist": 16.25,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 31.2
           },
           "activeSkillIds": [
@@ -287,16 +287,16 @@
         "enemy": {
           "name": "守阶剑客·第2层",
           "stats": {
-            "health": 786.734694,
-            "attack": 94.408163,
+            "health": 2896.02928,
+            "attack": 347.523513,
             "spirit": 104.897959,
             "qiRecovery": 8.522959,
             "physicalResist": 16.390306,
             "magicResist": 16.390306,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 31.469388
           },
           "activeSkillIds": [
@@ -323,16 +323,16 @@
         "enemy": {
           "name": "守阶剑客·第3层",
           "stats": {
-            "health": 799.402275,
-            "attack": 95.928273,
+            "health": 2949.491822,
+            "attack": 353.939019,
             "spirit": 105.97526,
             "qiRecovery": 8.600402,
             "physicalResist": 16.548071,
             "magicResist": 16.548071,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 31.774644
           },
           "activeSkillIds": [
@@ -359,16 +359,16 @@
         "enemy": {
           "name": "守阶剑客·第4层",
           "stats": {
-            "health": 806.187325,
-            "attack": 96.742479,
+            "health": 2988.713017,
+            "attack": 358.645562,
             "spirit": 106.874742,
             "qiRecovery": 8.673399,
             "physicalResist": 16.688525,
             "magicResist": 16.688525,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 32.044336
           },
           "activeSkillIds": [
@@ -395,16 +395,16 @@
         "enemy": {
           "name": "守阶剑客·第5层",
           "stats": {
-            "health": 819.051089,
-            "attack": 98.286131,
+            "health": 3043.31388,
+            "attack": 365.197667,
             "spirit": 107.956609,
             "qiRecovery": 8.750956,
             "physicalResist": 16.846622,
             "magicResist": 16.846622,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 32.350506
           },
           "activeSkillIds": [
@@ -436,16 +436,16 @@
         "enemy": {
           "name": "守阶剑客·第6层",
           "stats": {
-            "health": 832.062149,
-            "attack": 99.847458,
+            "health": 3098.627226,
+            "attack": 371.835268,
             "spirit": 109.041521,
             "qiRecovery": 8.828589,
             "physicalResist": 17.004901,
             "magicResist": 17.004901,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 32.657284
           },
           "activeSkillIds": [
@@ -472,16 +472,16 @@
         "enemy": {
           "name": "守阶剑客·第7层",
           "stats": {
-            "health": 838.949044,
-            "attack": 100.673886,
+            "health": 3138.965197,
+            "attack": 376.675826,
             "spirit": 109.944047,
             "qiRecovery": 8.901662,
             "physicalResist": 17.145649,
             "magicResist": 17.145649,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 32.927585
           },
           "activeSkillIds": [
@@ -508,16 +508,16 @@
         "enemy": {
           "name": "守阶剑客·第8层",
           "stats": {
-            "health": 852.160379,
-            "attack": 102.259245,
+            "health": 3195.442087,
+            "attack": 383.453049,
             "spirit": 111.033526,
             "qiRecovery": 8.97941,
             "physicalResist": 17.304255,
             "magicResist": 17.304255,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 33.235277
           },
           "activeSkillIds": [
@@ -544,16 +544,16 @@
         "enemy": {
           "name": "守阶剑客·第9层",
           "stats": {
-            "health": 859.098768,
-            "attack": 103.091852,
+            "health": 3236.466549,
+            "attack": 388.375985,
             "spirit": 111.937574,
             "qiRecovery": 9.052521,
             "physicalResist": 17.445148,
             "magicResist": 17.445148,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 33.505882
           },
           "activeSkillIds": [
@@ -580,16 +580,16 @@
         "enemy": {
           "name": "守阶剑客·第10层",
           "stats": {
-            "health": 872.512645,
-            "attack": 104.701517,
+            "health": 3294.122082,
+            "attack": 395.294648,
             "spirit": 113.031619,
             "qiRecovery": 9.130382,
             "physicalResist": 17.604076,
             "magicResist": 17.604076,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 33.814487
           },
           "activeSkillIds": [
@@ -621,16 +621,16 @@
         "enemy": {
           "name": "守阶剑客·第11层",
           "stats": {
-            "health": 886.079085,
-            "attack": 106.32949,
+            "health": 3352.518084,
+            "attack": 402.302169,
             "spirit": 114.128709,
             "qiRecovery": 9.20832,
             "physicalResist": 17.76318,
             "magicResist": 17.76318,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 34.123701
           },
           "activeSkillIds": [
@@ -657,16 +657,16 @@
         "enemy": {
           "name": "听雨道人·第12层",
           "stats": {
-            "health": 893.121622,
-            "attack": 107.174595,
+            "health": 3394.688313,
+            "attack": 407.362599,
             "spirit": 115.035801,
             "qiRecovery": 9.281507,
             "physicalResist": 17.904361,
             "magicResist": 17.904361,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 34.394915
           },
           "activeSkillIds": [
@@ -693,16 +693,16 @@
         "enemy": {
           "name": "听雨道人·第13层",
           "stats": {
-            "health": 906.894817,
-            "attack": 108.827378,
+            "health": 3454.288882,
+            "attack": 414.514666,
             "spirit": 116.137457,
             "qiRecovery": 9.359559,
             "physicalResist": 18.063782,
             "magicResist": 18.063782,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 34.705043
           },
           "activeSkillIds": [
@@ -729,16 +729,16 @@
         "enemy": {
           "name": "听雨道人·第14层",
           "stats": {
-            "health": 913.990011,
-            "attack": 109.678801,
+            "health": 3497.162068,
+            "attack": 419.659447,
             "spirit": 117.046072,
             "qiRecovery": 9.432785,
             "physicalResist": 18.205106,
             "magicResist": 18.205106,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 34.976561
           },
           "activeSkillIds": [
@@ -765,16 +765,16 @@
         "enemy": {
           "name": "听雨道人·第15层",
           "stats": {
-            "health": 927.972294,
-            "attack": 111.356676,
+            "health": 3557.982716,
+            "attack": 426.957929,
             "spirit": 118.152295,
             "qiRecovery": 9.51095,
             "physicalResist": 18.364839,
             "magicResist": 18.364839,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 35.287602
           },
           "activeSkillIds": [
@@ -806,16 +806,16 @@
         "enemy": {
           "name": "听雨道人·第16层",
           "stats": {
-            "health": 942.112574,
-            "attack": 113.053509,
+            "health": 3619.572664,
+            "attack": 434.34872,
             "spirit": 119.261562,
             "qiRecovery": 9.589192,
             "physicalResist": 18.524742,
             "magicResist": 18.524742,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 35.599251
           },
           "activeSkillIds": [
@@ -842,16 +842,16 @@
         "enemy": {
           "name": "听雨道人·第17层",
           "stats": {
-            "health": 949.314268,
-            "attack": 113.917712,
+            "health": 3663.621217,
+            "attack": 439.634545,
             "spirit": 120.173221,
             "qiRecovery": 9.662494,
             "physicalResist": 18.666349,
             "magicResist": 18.666349,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 35.871379
           },
           "activeSkillIds": [
@@ -878,16 +878,16 @@
         "enemy": {
           "name": "听雨道人·第18层",
           "stats": {
-            "health": 1099.993357,
-            "attack": 131.999203,
+            "health": 5005.689696,
+            "attack": 600.682764,
             "spirit": 124.878017,
             "qiRecovery": 9.830624,
             "physicalResist": 19.138877,
             "magicResist": 19.138877,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 36.902134
           },
           "activeSkillIds": [
@@ -914,16 +914,16 @@
         "enemy": {
           "name": "听雨道人·第19层",
           "stats": {
-            "health": 1108.275306,
-            "attack": 132.993037,
+            "health": 5065.826254,
+            "attack": 607.899152,
             "spirit": 125.818235,
             "qiRecovery": 9.90464,
             "physicalResist": 19.282975,
             "magicResist": 19.282975,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 37.179974
           },
           "activeSkillIds": [
@@ -950,16 +950,16 @@
         "enemy": {
           "name": "听雨道人·第20层",
           "stats": {
-            "health": 1126.163589,
-            "attack": 135.139631,
+            "health": 5151.929805,
+            "attack": 618.231578,
             "spirit": 126.994455,
             "qiRecovery": 9.984556,
             "physicalResist": 19.446469,
             "magicResist": 19.446469,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 37.505013
           },
           "activeSkillIds": [
@@ -991,16 +991,16 @@
         "enemy": {
           "name": "听雨道人·第21层",
           "stats": {
-            "health": 1144.277641,
-            "attack": 137.313317,
+            "health": 5239.106615,
+            "attack": 628.692794,
             "spirit": 128.174176,
             "qiRecovery": 10.064558,
             "physicalResist": 19.610121,
             "magicResist": 19.610121,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 37.830753
           },
           "activeSkillIds": [
@@ -1027,16 +1027,16 @@
         "enemy": {
           "name": "听雨道人·第22层",
           "stats": {
-            "health": 1152.702711,
-            "attack": 138.324325,
+            "health": 5300.862645,
+            "attack": 636.103516,
             "spirit": 129.117894,
             "qiRecovery": 10.138661,
             "physicalResist": 19.754506,
             "magicResist": 19.754506,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 38.109293
           },
           "activeSkillIds": [
@@ -1063,16 +1063,16 @@
         "enemy": {
           "name": "镇岳守士·第23层",
           "stats": {
-            "health": 1171.117579,
-            "attack": 140.53411,
+            "health": 5389.772326,
+            "attack": 646.772681,
             "spirit": 130.302867,
             "qiRecovery": 10.218796,
             "physicalResist": 19.918456,
             "magicResist": 19.918456,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 38.436084
           },
           "activeSkillIds": [
@@ -1099,16 +1099,16 @@
         "enemy": {
           "name": "镇岳守士·第24层",
           "stats": {
-            "health": 1179.615134,
-            "attack": 141.553816,
+            "health": 5452.518257,
+            "attack": 654.302191,
             "spirit": 131.248336,
             "qiRecovery": 10.292943,
             "physicalResist": 20.062983,
             "magicResist": 20.062983,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 38.714974
           },
           "activeSkillIds": [
@@ -1135,16 +1135,16 @@
         "enemy": {
           "name": "镇岳守士·第25层",
           "stats": {
-            "health": 1198.334653,
-            "attack": 143.800159,
+            "health": 5543.182775,
+            "attack": 665.181936,
             "spirit": 132.43856,
             "qiRecovery": 10.373209,
             "physicalResist": 20.227226,
             "magicResist": 20.227226,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 39.042814
           },
           "activeSkillIds": [
@@ -1176,16 +1176,16 @@
         "enemy": {
           "name": "镇岳守士·第26层",
           "stats": {
-            "health": 1217.288963,
-            "attack": 146.074675,
+            "health": 5634.961598,
+            "attack": 676.195389,
             "spirit": 133.632285,
             "qiRecovery": 10.453562,
             "physicalResist": 20.391621,
             "magicResist": 20.391621,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 39.371355
           },
           "activeSkillIds": [
@@ -1212,16 +1212,16 @@
         "enemy": {
           "name": "镇岳守士·第27层",
           "stats": {
-            "health": 1225.933365,
-            "attack": 147.112003,
+            "health": 5699.368485,
+            "attack": 683.924215,
             "spirit": 134.581256,
             "qiRecovery": 10.527797,
             "physicalResist": 20.536429,
             "magicResist": 20.536429,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 39.650945
           },
           "activeSkillIds": [
@@ -1248,16 +1248,16 @@
         "enemy": {
           "name": "镇岳守士·第28层",
           "stats": {
-            "health": 1245.199495,
-            "attack": 149.423939,
+            "health": 5792.93995,
+            "attack": 695.152792,
             "spirit": 135.780232,
             "qiRecovery": 10.608282,
             "physicalResist": 20.701112,
             "magicResist": 20.701112,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 39.980536
           },
           "activeSkillIds": [
@@ -1284,16 +1284,16 @@
         "enemy": {
           "name": "镇岳守士·第29层",
           "stats": {
-            "health": 1253.918269,
-            "attack": 150.470192,
+            "health": 5858.360262,
+            "attack": 703.00323,
             "spirit": 136.730953,
             "qiRecovery": 10.68256,
             "physicalResist": 20.846059,
             "magicResist": 20.846059,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 40.260476
           },
           "activeSkillIds": [
@@ -1320,16 +1320,16 @@
         "enemy": {
           "name": "镇岳守士·第30层",
           "stats": {
-            "health": 1273.50018,
-            "attack": 152.820021,
+            "health": 5953.746902,
+            "attack": 714.449625,
             "spirit": 137.935181,
             "qiRecovery": 10.763175,
             "physicalResist": 21.011027,
             "magicResist": 21.011027,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 40.591118
           },
           "activeSkillIds": [
@@ -1361,16 +1361,16 @@
         "enemy": {
           "name": "镇岳守士·第31层",
           "stats": {
-            "health": 1293.326221,
-            "attack": 155.199146,
+            "health": 6050.290109,
+            "attack": 726.034811,
             "spirit": 139.14291,
             "qiRecovery": 10.843879,
             "physicalResist": 21.176141,
             "magicResist": 21.176141,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 40.922459
           },
           "activeSkillIds": [
@@ -1397,16 +1397,16 @@
         "enemy": {
           "name": "镇岳守士·第32层",
           "stats": {
-            "health": 1302.195666,
-            "attack": 156.26348,
+            "health": 6117.413749,
+            "attack": 734.08965,
             "spirit": 140.097132,
             "qiRecovery": 10.918245,
             "physicalResist": 21.321363,
             "magicResist": 21.321363,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 41.203099
           },
           "activeSkillIds": [
@@ -1433,16 +1433,16 @@
         "enemy": {
           "name": "镇岳守士·第33层",
           "stats": {
-            "health": 1322.344899,
-            "attack": 158.681388,
+            "health": 6215.810979,
+            "attack": 745.897318,
             "spirit": 141.310113,
             "qiRecovery": 10.999079,
             "physicalResist": 21.486755,
             "magicResist": 21.486755,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 41.535492
           },
           "activeSkillIds": [
@@ -1469,16 +1469,16 @@
         "enemy": {
           "name": "照影真人·第34层",
           "stats": {
-            "health": 1530.984249,
-            "attack": 183.71811,
+            "health": 8483.362261,
+            "attack": 1018.003472,
             "spirit": 146.516165,
             "qiRecovery": 11.179741,
             "physicalResist": 21.945641,
             "magicResist": 21.945641,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 42.666498
           },
           "activeSkillIds": [
@@ -1505,16 +1505,16 @@
         "enemy": {
           "name": "照影真人·第35层",
           "stats": {
-            "health": 1541.271865,
-            "attack": 184.952623,
+            "health": 8575.853431,
+            "attack": 1029.102407,
             "spirit": 147.500697,
             "qiRecovery": 11.254865,
             "physicalResist": 22.093107,
             "magicResist": 22.093107,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 42.9532
           },
           "activeSkillIds": [
@@ -1546,16 +1546,16 @@
         "enemy": {
           "name": "照影真人·第36层",
           "stats": {
-            "health": 1566.657975,
-            "attack": 187.998957,
+            "health": 8712.162415,
+            "attack": 1045.45949,
             "spirit": 148.783675,
             "qiRecovery": 11.337449,
             "physicalResist": 22.261405,
             "magicResist": 22.261405,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 43.299592
           },
           "activeSkillIds": [
@@ -1582,16 +1582,16 @@
         "enemy": {
           "name": "照影真人·第37层",
           "stats": {
-            "health": 1577.045701,
-            "attack": 189.245484,
+            "health": 8806.068225,
+            "attack": 1056.728186,
             "spirit": 149.770185,
             "qiRecovery": 11.412622,
             "physicalResist": 22.409009,
             "magicResist": 22.409009,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 43.58669
           },
           "activeSkillIds": [
@@ -1618,16 +1618,16 @@
         "enemy": {
           "name": "照影真人·第38层",
           "stats": {
-            "health": 1602.881018,
-            "attack": 192.345723,
+            "health": 8944.952379,
+            "attack": 1073.39429,
             "spirit": 151.059099,
             "qiRecovery": 11.495355,
             "physicalResist": 22.577574,
             "magicResist": 22.577574,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 43.934269
           },
           "activeSkillIds": [
@@ -1654,16 +1654,16 @@
         "enemy": {
           "name": "照影真人·第39层",
           "stats": {
-            "health": 1629.069811,
-            "attack": 195.488377,
+            "health": 9085.486091,
+            "attack": 1090.258329,
             "spirit": 152.351971,
             "qiRecovery": 11.578187,
             "physicalResist": 22.746268,
             "magicResist": 22.746268,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 44.282639
           },
           "activeSkillIds": [
@@ -1690,16 +1690,16 @@
         "enemy": {
           "name": "照影真人·第40层",
           "stats": {
-            "health": 1639.66069,
-            "attack": 196.759282,
+            "health": 9181.775904,
+            "attack": 1101.813104,
             "spirit": 153.342439,
             "qiRecovery": 11.653459,
             "physicalResist": 22.894146,
             "magicResist": 22.894146,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 44.570528
           },
           "activeSkillIds": [
@@ -1731,16 +1731,16 @@
         "enemy": {
           "name": "照影真人·第41层",
           "stats": {
-            "health": 1666.310455,
-            "attack": 199.957255,
+            "health": 9324.939323,
+            "attack": 1118.992721,
             "spirit": 154.641248,
             "qiRecovery": 11.736439,
             "physicalResist": 23.063101,
             "magicResist": 23.063101,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 44.920086
           },
           "activeSkillIds": [
@@ -1767,16 +1767,16 @@
         "enemy": {
           "name": "照影真人·第42层",
           "stats": {
-            "health": 1677.004396,
-            "attack": 201.240528,
+            "health": 9422.677127,
+            "attack": 1130.721258,
             "spirit": 155.633695,
             "qiRecovery": 11.811761,
             "physicalResist": 23.211114,
             "magicResist": 23.211114,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 45.208371
           },
           "activeSkillIds": [
@@ -1803,16 +1803,16 @@
         "enemy": {
           "name": "照影真人·第43层",
           "stats": {
-            "health": 1704.121622,
-            "attack": 204.494595,
+            "health": 9568.502691,
+            "attack": 1148.220325,
             "spirit": 156.93844,
             "qiRecovery": 11.89489,
             "physicalResist": 23.380329,
             "magicResist": 23.380329,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 45.559116
           },
           "activeSkillIds": [
@@ -1839,16 +1839,16 @@
         "enemy": {
           "name": "照影真人·第44层",
           "stats": {
-            "health": 1731.607809,
-            "attack": 207.792937,
+            "health": 9716.039064,
+            "attack": 1165.924687,
             "spirit": 158.247143,
             "qiRecovery": 11.978117,
             "physicalResist": 23.549666,
             "magicResist": 23.549666,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 45.910653
           },
           "activeSkillIds": [
@@ -1875,16 +1875,16 @@
         "enemy": {
           "name": "观星散人·第45层",
           "stats": {
-            "health": 1742.510892,
-            "attack": 209.101307,
+            "health": 9816.221037,
+            "attack": 1177.946524,
             "spirit": 159.243547,
             "qiRecovery": 12.053538,
             "physicalResist": 23.697947,
             "magicResist": 23.697947,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 46.19973
           },
           "activeSkillIds": [
@@ -1916,16 +1916,16 @@
         "enemy": {
           "name": "观星散人·第46层",
           "stats": {
-            "health": 1770.47675,
-            "attack": 212.45721,
+            "health": 9966.475575,
+            "attack": 1195.977069,
             "spirit": 160.558186,
             "qiRecovery": 12.136914,
             "physicalResist": 23.867538,
             "magicResist": 23.867538,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 46.552453
           },
           "activeSkillIds": [
@@ -1952,16 +1952,16 @@
         "enemy": {
           "name": "观星散人·第47层",
           "stats": {
-            "health": 1781.485933,
-            "attack": 213.778312,
+            "health": 10068.139571,
+            "attack": 1208.176749,
             "spirit": 161.55657,
             "qiRecovery": 12.212384,
             "physicalResist": 24.015951,
             "magicResist": 24.015951,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 46.841926
           },
           "activeSkillIds": [
@@ -1988,16 +1988,16 @@
         "enemy": {
           "name": "观星散人·第48层",
           "stats": {
-            "health": 1809.938198,
-            "attack": 217.192583,
+            "health": 10221.145595,
+            "attack": 1226.537467,
             "spirit": 162.877146,
             "qiRecovery": 12.295909,
             "physicalResist": 24.185792,
             "magicResist": 24.185792,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 47.195837
           },
           "activeSkillIds": [
@@ -2024,16 +2024,16 @@
         "enemy": {
           "name": "观星散人·第49层",
           "stats": {
-            "health": 1838.77551,
-            "attack": 220.653061,
+            "health": 10375.925441,
+            "attack": 1245.111052,
             "spirit": 164.201679,
             "qiRecovery": 12.379532,
             "physicalResist": 24.35575,
             "magicResist": 24.35575,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 47.55054
           },
           "activeSkillIds": [
@@ -2060,16 +2060,16 @@
         "enemy": {
           "name": "观星散人·第50层",
           "stats": {
-            "health": 1850.0,
-            "attack": 222.0,
+            "health": 10480.095039,
+            "attack": 1257.611405,
             "spirit": 165.20402,
             "qiRecovery": 12.455101,
             "physicalResist": 24.504426,
             "magicResist": 24.504426,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 47.840804
           },
           "activeSkillIds": [
@@ -2101,16 +2101,16 @@
         "enemy": {
           "name": "观星散人·第51层",
           "stats": {
-            "health": 3350.204082,
-            "attack": 402.02449,
+            "health": 29849.023514,
+            "attack": 3581.882823,
             "spirit": 186.122449,
             "qiRecovery": 13.028571,
             "physicalResist": 25.740338,
             "magicResist": 25.740338,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 52.114286
           },
           "activeSkillIds": [
@@ -2137,16 +2137,16 @@
         "enemy": {
           "name": "观星散人·第52层",
           "stats": {
-            "health": 3370.408163,
-            "attack": 404.44898,
+            "health": 30145.576243,
+            "attack": 3617.469153,
             "spirit": 187.244898,
             "qiRecovery": 13.107143,
             "physicalResist": 25.895571,
             "magicResist": 25.895571,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 52.428571
           },
           "activeSkillIds": [
@@ -2173,16 +2173,16 @@
         "enemy": {
           "name": "观星散人·第53层",
           "stats": {
-            "health": 3417.530656,
-            "attack": 410.103678,
+            "health": 30595.743843,
+            "attack": 3671.489255,
             "spirit": 188.638519,
             "qiRecovery": 13.192494,
             "physicalResist": 26.063051,
             "magicResist": 26.063051,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 52.797092
           },
           "activeSkillIds": [
@@ -2209,16 +2209,16 @@
         "enemy": {
           "name": "观星散人·第54层",
           "stats": {
-            "health": 3465.188936,
-            "attack": 415.822673,
+            "health": 31051.070729,
+            "attack": 3726.128494,
             "spirit": 190.035371,
             "qiRecovery": 13.277925,
             "physicalResist": 26.230621,
             "magicResist": 26.230621,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 53.166258
           },
           "activeSkillIds": [
@@ -2245,16 +2245,16 @@
         "enemy": {
           "name": "观星散人·第55层",
           "stats": {
-            "health": 3485.715096,
-            "attack": 418.285812,
+            "health": 31354.830138,
+            "attack": 3762.579621,
             "spirit": 191.161052,
             "qiRecovery": 13.356577,
             "physicalResist": 26.385998,
             "magicResist": 26.385998,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 53.48119
           },
           "activeSkillIds": [
@@ -2286,16 +2286,16 @@
         "enemy": {
           "name": "玄火丹师·第56层",
           "stats": {
-            "health": 3534.077657,
-            "attack": 424.089319,
+            "health": 31818.300784,
+            "attack": 3818.196095,
             "spirit": 192.562752,
             "qiRecovery": 13.44213,
             "physicalResist": 26.553729,
             "magicResist": 26.553729,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 53.851326
           },
           "activeSkillIds": [
@@ -2322,16 +2322,16 @@
         "enemy": {
           "name": "玄火丹师·第57层",
           "stats": {
-            "health": 3554.766776,
-            "attack": 426.572014,
+            "health": 32126.415587,
+            "attack": 3855.169878,
             "spirit": 193.690049,
             "qiRecovery": 13.520823,
             "physicalResist": 26.709179,
             "magicResist": 26.709179,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 54.166581
           },
           "activeSkillIds": [
@@ -2358,16 +2358,16 @@
         "enemy": {
           "name": "玄火丹师·第58层",
           "stats": {
-            "health": 3603.841799,
-            "attack": 432.461016,
+            "health": 32598.128434,
+            "attack": 3911.775413,
             "spirit": 195.096595,
             "qiRecovery": 13.606497,
             "physicalResist": 26.87707,
             "magicResist": 26.87707,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 54.537686
           },
           "activeSkillIds": [
@@ -2394,16 +2394,16 @@
         "enemy": {
           "name": "玄火丹师·第59层",
           "stats": {
-            "health": 3653.47199,
-            "attack": 438.416639,
+            "health": 33075.187763,
+            "attack": 3969.022533,
             "spirit": 196.506375,
             "qiRecovery": 13.692251,
             "physicalResist": 27.045049,
             "magicResist": 27.045049,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 54.909438
           },
           "activeSkillIds": [
@@ -2430,16 +2430,16 @@
         "enemy": {
           "name": "玄火丹师·第60层",
           "stats": {
-            "health": 3674.490919,
-            "attack": 440.93891,
+            "health": 33390.688971,
+            "attack": 4006.882674,
             "spirit": 197.636903,
             "qiRecovery": 13.771025,
             "physicalResist": 27.200643,
             "magicResist": 27.200643,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 55.22534
           },
           "activeSkillIds": [
@@ -2471,16 +2471,16 @@
         "enemy": {
           "name": "玄火丹师·第61层",
           "stats": {
-            "health": 3724.848872,
-            "attack": 446.981865,
+            "health": 33876.160803,
+            "attack": 4065.1393,
             "spirit": 199.05153,
             "qiRecovery": 13.856901,
             "physicalResist": 27.368778,
             "magicResist": 27.368778,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 55.598061
           },
           "activeSkillIds": [
@@ -2507,16 +2507,16 @@
         "enemy": {
           "name": "玄火丹师·第62层",
           "stats": {
-            "health": 3746.034672,
-            "attack": 449.524161,
+            "health": 34196.118874,
+            "attack": 4103.534268,
             "spirit": 200.183674,
             "qiRecovery": 13.935715,
             "physicalResist": 27.524443,
             "magicResist": 27.524443,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 55.914285
           },
           "activeSkillIds": [
@@ -2543,16 +2543,16 @@
         "enemy": {
           "name": "玄火丹师·第63层",
           "stats": {
-            "health": 3797.128815,
-            "attack": 455.655458,
+            "health": 34690.10421,
+            "attack": 4162.812507,
             "spirit": 201.603149,
             "qiRecovery": 14.021712,
             "physicalResist": 27.692737,
             "magicResist": 27.692737,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 56.287977
           },
           "activeSkillIds": [
@@ -2579,16 +2579,16 @@
         "enemy": {
           "name": "玄火丹师·第64层",
           "stats": {
-            "health": 3848.798131,
-            "attack": 461.855776,
+            "health": 35189.628617,
+            "attack": 4222.755437,
             "spirit": 203.025855,
             "qiRecovery": 14.10779,
             "physicalResist": 27.861114,
             "magicResist": 27.861114,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 56.662314
           },
           "activeSkillIds": [
@@ -2615,16 +2615,16 @@
         "enemy": {
           "name": "玄火丹师·第65层",
           "stats": {
-            "health": 3870.321658,
-            "attack": 464.438599,
+            "health": 35517.156601,
+            "attack": 4262.058792,
             "spirit": 204.161231,
             "qiRecovery": 14.186684,
             "physicalResist": 28.016921,
             "magicResist": 28.016921,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 56.979185
           },
           "activeSkillIds": [
@@ -2656,16 +2656,16 @@
         "enemy": {
           "name": "玄火丹师·第66层",
           "stats": {
-            "health": 3922.742937,
-            "attack": 470.729152,
+            "health": 36025.3694,
+            "attack": 4323.044324,
             "spirit": 205.588785,
             "qiRecovery": 14.272883,
             "physicalResist": 28.185452,
             "magicResist": 28.185452,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 57.354491
           },
           "activeSkillIds": [
@@ -2692,16 +2692,16 @@
         "enemy": {
           "name": "守阶剑客·第67层",
           "stats": {
-            "health": 4536.102944,
-            "attack": 544.332353,
+            "health": 49082.568037,
+            "attack": 5889.908161,
             "spirit": 211.918299,
             "qiRecovery": 14.481631,
             "physicalResist": 28.558333,
             "magicResist": 28.558333,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 58.710191
           },
           "activeSkillIds": [
@@ -2728,16 +2728,16 @@
         "enemy": {
           "name": "守阶剑客·第68层",
           "stats": {
-            "health": 4561.05151,
-            "attack": 547.326181,
+            "health": 49532.860243,
+            "attack": 5943.943227,
             "spirit": 213.08385,
             "qiRecovery": 14.56128,
             "physicalResist": 28.715403,
             "magicResist": 28.715403,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 59.033097
           },
           "activeSkillIds": [
@@ -2764,16 +2764,16 @@
         "enemy": {
           "name": "守阶剑客·第69层",
           "stats": {
-            "health": 4627.894974,
-            "attack": 555.347397,
+            "health": 50235.050942,
+            "attack": 6028.206114,
             "spirit": 214.590979,
             "qiRecovery": 14.649468,
             "physicalResist": 28.886169,
             "magicResist": 28.886169,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 59.424319
           },
           "activeSkillIds": [
@@ -2800,16 +2800,16 @@
         "enemy": {
           "name": "守阶剑客·第70层",
           "stats": {
-            "health": 4653.071455,
-            "attack": 558.368575,
+            "health": 50691.560074,
+            "attack": 6082.987213,
             "spirit": 215.758388,
             "qiRecovery": 14.729164,
             "physicalResist": 29.043315,
             "magicResist": 29.043315,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 59.747596
           },
           "activeSkillIds": [
@@ -2841,16 +2841,16 @@
         "enemy": {
           "name": "守阶剑客·第71层",
           "stats": {
-            "health": 4720.985555,
-            "attack": 566.518267,
+            "health": 51405.802205,
+            "attack": 6168.696269,
             "spirit": 217.271093,
             "qiRecovery": 14.817492,
             "physicalResist": 29.214236,
             "magicResist": 29.214236,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 60.139933
           },
           "activeSkillIds": [
@@ -2877,16 +2877,16 @@
         "enemy": {
           "name": "守阶剑客·第72层",
           "stats": {
-            "health": 4789.752174,
-            "attack": 574.770261,
+            "health": 52127.922066,
+            "attack": 6255.350649,
             "spirit": 218.787514,
             "qiRecovery": 14.905912,
             "physicalResist": 29.385237,
             "magicResist": 29.385237,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 60.533013
           },
           "activeSkillIds": [
@@ -2913,16 +2913,16 @@
         "enemy": {
           "name": "守阶剑客·第73层",
           "stats": {
-            "health": 4815.390751,
-            "attack": 577.84689,
+            "health": 52595.015542,
+            "attack": 6311.401864,
             "spirit": 219.958639,
             "qiRecovery": 14.9857,
             "physicalResist": 29.54253,
             "magicResist": 29.54253,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 60.857034
           },
           "activeSkillIds": [
@@ -2949,16 +2949,16 @@
         "enemy": {
           "name": "守阶剑客·第74层",
           "stats": {
-            "health": 4885.254017,
-            "attack": 586.230482,
+            "health": 53329.432175,
+            "attack": 6399.531861,
             "spirit": 221.480635,
             "qiRecovery": 15.074261,
             "physicalResist": 29.713683,
             "magicResist": 29.713683,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 61.251229
           },
           "activeSkillIds": [
@@ -2985,16 +2985,16 @@
         "enemy": {
           "name": "守阶剑客·第75层",
           "stats": {
-            "health": 4911.126811,
-            "attack": 589.335217,
+            "health": 53802.886347,
+            "attack": 6456.346358,
             "spirit": 222.653619,
             "qiRecovery": 15.154096,
             "physicalResist": 29.871049,
             "magicResist": 29.871049,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 61.575622
           },
           "activeSkillIds": [
@@ -3026,16 +3026,16 @@
         "enemy": {
           "name": "守阶剑客·第76层",
           "stats": {
-            "health": 4982.101021,
-            "attack": 597.852123,
+            "health": 54549.744914,
+            "attack": 6545.969395,
             "spirit": 224.181189,
             "qiRecovery": 15.242796,
             "physicalResist": 30.042354,
             "magicResist": 30.042354,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 61.970932
           },
           "activeSkillIds": [
@@ -3062,16 +3062,16 @@
         "enemy": {
           "name": "守阶剑客·第77层",
           "stats": {
-            "health": 5053.962126,
-            "attack": 606.475455,
+            "health": 55304.759794,
+            "attack": 6636.571174,
             "spirit": 225.712477,
             "qiRecovery": 15.331587,
             "physicalResist": 30.213736,
             "magicResist": 30.213736,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 62.366985
           },
           "activeSkillIds": [
@@ -3098,16 +3098,16 @@
         "enemy": {
           "name": "听雨道人·第78层",
           "stats": {
-            "health": 5080.309796,
-            "attack": 609.637175,
+            "health": 55789.058748,
+            "attack": 6694.687044,
             "spirit": 226.889177,
             "qiRecovery": 15.411515,
             "physicalResist": 30.371248,
             "magicResist": 30.371248,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 62.692121
           },
           "activeSkillIds": [
@@ -3134,16 +3134,16 @@
         "enemy": {
           "name": "听雨道人·第79层",
           "stats": {
-            "health": 5153.308773,
-            "attack": 618.397052,
+            "health": 56556.767456,
+            "attack": 6786.812086,
             "spirit": 228.426038,
             "qiRecovery": 15.500447,
             "physicalResist": 30.542779,
             "magicResist": 30.542779,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 63.089289
           },
           "activeSkillIds": [
@@ -3170,16 +3170,16 @@
         "enemy": {
           "name": "听雨道人·第80层",
           "stats": {
-            "health": 5179.897139,
-            "attack": 621.587656,
+            "health": 57047.573828,
+            "attack": 6845.708852,
             "spirit": 229.604596,
             "qiRecovery": 15.580421,
             "physicalResist": 30.700363,
             "magicResist": 30.700363,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 63.414797
           },
           "activeSkillIds": [
@@ -3211,16 +3211,16 @@
         "enemy": {
           "name": "听雨道人·第81层",
           "stats": {
-            "health": 5254.048779,
-            "attack": 630.485853,
+            "health": 57828.125278,
+            "attack": 6939.375028,
             "spirit": 231.147033,
             "qiRecovery": 15.669492,
             "physicalResist": 30.872042,
             "magicResist": 30.872042,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 63.81308
           },
           "activeSkillIds": [
@@ -3247,16 +3247,16 @@
         "enemy": {
           "name": "听雨道人·第82层",
           "stats": {
-            "health": 5329.122938,
-            "attack": 639.494753,
+            "health": 58617.119494,
+            "attack": 7034.054344,
             "spirit": 232.693186,
             "qiRecovery": 15.758656,
             "physicalResist": 31.043796,
             "magicResist": 31.043796,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 64.212106
           },
           "activeSkillIds": [
@@ -3283,16 +3283,16 @@
         "enemy": {
           "name": "听雨道人·第83层",
           "stats": {
-            "health": 5356.199314,
-            "attack": 642.743918,
+            "health": 59119.036541,
+            "attack": 7094.284389,
             "spirit": 233.875461,
             "qiRecovery": 15.838723,
             "physicalResist": 31.201524,
             "magicResist": 31.201524,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 64.538357
           },
           "activeSkillIds": [
@@ -3319,16 +3319,16 @@
         "enemy": {
           "name": "听雨道人·第84层",
           "stats": {
-            "health": 6190.767041,
-            "attack": 742.892045,
+            "health": 80491.072972,
+            "attack": 9658.928758,
             "spirit": 240.735759,
             "qiRecovery": 16.060741,
             "physicalResist": 31.569701,
             "magicResist": 31.569701,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 66.000213
           },
           "activeSkillIds": [
@@ -3355,16 +3355,16 @@
         "enemy": {
           "name": "听雨道人·第85层",
           "stats": {
-            "health": 6221.904873,
-            "attack": 746.628584,
+            "health": 81174.232278,
+            "attack": 9740.907863,
             "spirit": 241.946593,
             "qiRecovery": 16.141522,
             "physicalResist": 31.728488,
             "magicResist": 31.728488,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 66.332176
           },
           "activeSkillIds": [
@@ -3396,16 +3396,16 @@
         "enemy": {
           "name": "听雨道人·第86层",
           "stats": {
-            "health": 6317.656013,
-            "attack": 758.118722,
+            "health": 82269.478113,
+            "attack": 9872.337379,
             "spirit": 243.57927,
             "qiRecovery": 16.232849,
             "physicalResist": 31.902306,
             "magicResist": 31.902306,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 66.748507
           },
           "activeSkillIds": [
@@ -3432,16 +3432,16 @@
         "enemy": {
           "name": "听雨道人·第87层",
           "stats": {
-            "health": 6414.721633,
-            "attack": 769.766596,
+            "health": 83376.460626,
+            "attack": 10005.175276,
             "spirit": 245.21615,
             "qiRecovery": 16.324282,
             "physicalResist": 32.076194,
             "magicResist": 32.076194,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 67.165679
           },
           "activeSkillIds": [
@@ -3468,16 +3468,16 @@
         "enemy": {
           "name": "听雨道人·第88层",
           "stats": {
-            "health": 6446.506289,
-            "attack": 773.580754,
+            "health": 84074.909314,
+            "attack": 10088.989109,
             "spirit": 246.431184,
             "qiRecovery": 16.405168,
             "physicalResist": 32.235131,
             "magicResist": 32.235131,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 67.498482
           },
           "activeSkillIds": [
@@ -3504,16 +3504,16 @@
         "enemy": {
           "name": "镇岳守士·第89层",
           "stats": {
-            "health": 6545.231767,
-            "attack": 785.427812,
+            "health": 85200.052455,
+            "attack": 10224.006294,
             "spirit": 248.074365,
             "qiRecovery": 16.496757,
             "physicalResist": 32.409162,
             "magicResist": 32.409162,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 67.916914
           },
           "activeSkillIds": [
@@ -3540,16 +3540,16 @@
         "enemy": {
           "name": "镇岳守士·第90层",
           "stats": {
-            "health": 6577.344857,
-            "attack": 789.281382,
+            "health": 85907.648672,
+            "attack": 10308.91783,
             "spirit": 249.2915,
             "qiRecovery": 16.577696,
             "physicalResist": 32.568173,
             "magicResist": 32.568173,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 68.250137
           },
           "activeSkillIds": [
@@ -3581,16 +3581,16 @@
         "enemy": {
           "name": "镇岳守士·第91层",
           "stats": {
-            "health": 6677.754131,
-            "attack": 801.330496,
+            "health": 87051.162904,
+            "attack": 10446.139552,
             "spirit": 250.940983,
             "qiRecovery": 16.669443,
             "physicalResist": 32.742346,
             "magicResist": 32.742346,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 68.669829
           },
           "activeSkillIds": [
@@ -3617,16 +3617,16 @@
         "enemy": {
           "name": "镇岳守士·第92层",
           "stats": {
-            "health": 6779.536199,
-            "attack": 813.544343,
+            "health": 88206.820582,
+            "attack": 10584.818458,
             "spirit": 252.594666,
             "qiRecovery": 16.761296,
             "physicalResist": 32.916587,
             "magicResist": 32.916587,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 69.090362
           },
           "activeSkillIds": [
@@ -3653,16 +3653,16 @@
         "enemy": {
           "name": "镇岳守士·第93层",
           "stats": {
-            "health": 6812.316374,
-            "attack": 817.477964,
+            "health": 88930.07843,
+            "attack": 10671.6094,
             "spirit": 253.816003,
             "qiRecovery": 16.842339,
             "physicalResist": 33.075744,
             "magicResist": 33.075744,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 69.424425
           },
           "activeSkillIds": [
@@ -3689,16 +3689,16 @@
         "enemy": {
           "name": "镇岳守士·第94层",
           "stats": {
-            "health": 6915.827609,
-            "attack": 829.899313,
+            "health": 90104.473239,
+            "attack": 10812.536788,
             "spirit": 255.475988,
             "qiRecovery": 16.934349,
             "physicalResist": 33.250125,
             "magicResist": 33.250125,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 69.846219
           },
           "activeSkillIds": [
@@ -3725,16 +3725,16 @@
         "enemy": {
           "name": "镇岳守士·第95层",
           "stats": {
-            "health": 6948.946504,
-            "attack": 833.873581,
+            "health": 90837.087907,
+            "attack": 10900.450556,
             "spirit": 256.699426,
             "qiRecovery": 17.015445,
             "physicalResist": 33.409355,
             "magicResist": 33.409355,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 70.180702
           },
           "activeSkillIds": [
@@ -3766,16 +3766,16 @@
         "enemy": {
           "name": "镇岳守士·第96层",
           "stats": {
-            "health": 7054.211771,
-            "attack": 846.505412,
+            "health": 92030.435721,
+            "attack": 11043.65228,
             "spirit": 258.365714,
             "qiRecovery": 17.107612,
             "physicalResist": 33.583875,
             "magicResist": 33.583875,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 70.603755
           },
           "activeSkillIds": [
@@ -3802,16 +3802,16 @@
         "enemy": {
           "name": "镇岳守士·第97层",
           "stats": {
-            "health": 7160.910513,
-            "attack": 859.309262,
+            "health": 93236.345132,
+            "attack": 11188.361422,
             "spirit": 260.036203,
             "qiRecovery": 17.199884,
             "physicalResist": 33.758461,
             "magicResist": 33.758461,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 71.027649
           },
           "activeSkillIds": [
@@ -3838,16 +3838,16 @@
         "enemy": {
           "name": "镇岳守士·第98层",
           "stats": {
-            "health": 7194.717387,
-            "attack": 863.366086,
+            "health": 93985.00141,
+            "attack": 11278.200163,
             "spirit": 261.263841,
             "qiRecovery": 17.281085,
             "physicalResist": 33.917835,
             "magicResist": 33.917835,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 71.362972
           },
           "activeSkillIds": [
@@ -3874,16 +3874,16 @@
         "enemy": {
           "name": "镇岳守士·第99层",
           "stats": {
-            "health": 7303.217315,
-            "attack": 876.386078,
+            "health": 95210.239511,
+            "attack": 11425.228744,
             "spirit": 262.940632,
             "qiRecovery": 17.373516,
             "physicalResist": 34.092557,
             "magicResist": 34.092557,
-            "crit": 5.0,
-            "accuracy": 90.0,
-            "critResist": 2.0,
-            "evade": 4.0,
+            "crit": 5,
+            "accuracy": 90,
+            "critResist": 2,
+            "evade": 4,
             "speed": 71.788127
           },
           "activeSkillIds": [
@@ -4021,8 +4021,8 @@
         },
         "stats": {
           "qingyun": {
-            "health": 1050,
-            "attack": 205,
+            "health": 1022.124645,
+            "attack": 199.557669,
             "spirit": 160,
             "qiRecovery": 14,
             "physicalResist": 31,
@@ -4034,8 +4034,8 @@
             "speed": 46
           },
           "badao": {
-            "health": 998,
-            "attack": 84,
+            "health": 971.505139,
+            "attack": 81.769972,
             "spirit": 160,
             "qiRecovery": 14,
             "physicalResist": 31,
@@ -4047,8 +4047,8 @@
             "speed": 45
           },
           "yuling": {
-            "health": 1082,
-            "attack": 192,
+            "health": 1053.275111,
+            "attack": 186.902792,
             "spirit": 160,
             "qiRecovery": 14,
             "physicalResist": 31,
@@ -4060,8 +4060,8 @@
             "speed": 43
           },
           "zhenyue": {
-            "health": 1176,
-            "attack": 65,
+            "health": 1144.779603,
+            "attack": 63.274383,
             "spirit": 160,
             "qiRecovery": 14,
             "physicalResist": 31,
@@ -4073,8 +4073,8 @@
             "speed": 41
           },
           "xingluo": {
-            "health": 945,
-            "attack": 76,
+            "health": 919.912181,
+            "attack": 73.982355,
             "spirit": 160,
             "qiRecovery": 14,
             "physicalResist": 31,
@@ -4086,8 +4086,8 @@
             "speed": 47
           },
           "yingyue": {
-            "health": 1029,
-            "attack": 208,
+            "health": 1001.682152,
+            "attack": 202.478025,
             "spirit": 160,
             "qiRecovery": 14,
             "physicalResist": 31,
@@ -4120,8 +4120,8 @@
         },
         "stats": {
           "qingyun": {
-            "health": 3350,
-            "attack": 755,
+            "health": 5719.179753,
+            "attack": 1288.949467,
             "spirit": 210,
             "qiRecovery": 15,
             "physicalResist": 40,
@@ -4133,8 +4133,8 @@
             "speed": 55
           },
           "badao": {
-            "health": 3183,
-            "attack": 318,
+            "health": 5434.074374,
+            "attack": 542.895272,
             "spirit": 210,
             "qiRecovery": 15,
             "physicalResist": 40,
@@ -4146,8 +4146,8 @@
             "speed": 54
           },
           "yuling": {
-            "health": 3451,
-            "attack": 1250,
+            "health": 5891.608754,
+            "attack": 2134.022296,
             "spirit": 210,
             "qiRecovery": 15,
             "physicalResist": 40,
@@ -4159,8 +4159,8 @@
             "speed": 52
           },
           "zhenyue": {
-            "health": 3752,
-            "attack": 226,
+            "health": 6405.481323,
+            "attack": 385.831231,
             "spirit": 210,
             "qiRecovery": 15,
             "physicalResist": 40,
@@ -4172,8 +4172,8 @@
             "speed": 50
           },
           "xingluo": {
-            "health": 3015,
-            "attack": 281,
+            "health": 5147.261778,
+            "attack": 479.728212,
             "spirit": 210,
             "qiRecovery": 15,
             "physicalResist": 40,
@@ -4185,8 +4185,8 @@
             "speed": 56
           },
           "yingyue": {
-            "health": 3283,
-            "attack": 760,
+            "health": 5604.796158,
+            "attack": 1297.485556,
             "spirit": 210,
             "qiRecovery": 15,
             "physicalResist": 40,
@@ -4219,8 +4219,8 @@
         },
         "stats": {
           "qingyun": {
-            "health": 10200,
-            "attack": 2210,
+            "health": 56581.761269,
+            "attack": 12259.381608,
             "spirit": 255,
             "qiRecovery": 16,
             "physicalResist": 49,
@@ -4232,8 +4232,8 @@
             "speed": 64
           },
           "badao": {
-            "health": 9690,
-            "attack": 1040,
+            "health": 53752.673205,
+            "attack": 5769.120757,
             "spirit": 255,
             "qiRecovery": 16,
             "physicalResist": 49,
@@ -4245,8 +4245,8 @@
             "speed": 63
           },
           "yuling": {
-            "health": 10506,
-            "attack": 4720,
+            "health": 58279.214107,
+            "attack": 26182.932666,
             "spirit": 255,
             "qiRecovery": 16,
             "physicalResist": 49,
@@ -4258,8 +4258,8 @@
             "speed": 61
           },
           "zhenyue": {
-            "health": 11424,
-            "attack": 827,
+            "health": 63371.572621,
+            "attack": 4587.560448,
             "spirit": 255,
             "qiRecovery": 16,
             "physicalResist": 49,
@@ -4271,8 +4271,8 @@
             "speed": 59
           },
           "xingluo": {
-            "health": 9180,
-            "attack": 1060,
+            "health": 50923.585142,
+            "attack": 5880.065387,
             "spirit": 255,
             "qiRecovery": 16,
             "physicalResist": 49,
@@ -4284,8 +4284,8 @@
             "speed": 65
           },
           "yingyue": {
-            "health": 9996,
-            "attack": 2470,
+            "health": 55450.126043,
+            "attack": 13701.661797,
             "spirit": 255,
             "qiRecovery": 16,
             "physicalResist": 49,
@@ -4302,7 +4302,8 @@
   },
   "portal": {
     "requiredRealm": "yuanying",
-    "requiredPeriod": 0,
+    "requiredPeriod": 1,
+    "requiredLayer": 10,
     "tokenItemId": "dajin_token",
     "requiredTowerFloor": 10,
     "spiritStoneCost": 5000,

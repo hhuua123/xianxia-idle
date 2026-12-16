@@ -477,3 +477,29 @@
     transition: none;
   }
 }
+
+/* 两种精炼方式共享同一栏和固定的页签基线。 */
+.cave-main .cave-workshop-layout { height: 100%; min-height: 0; align-items: stretch; }
+.cave-workshop-layout .cave-stage { min-height: 0; }
+.cave-workshop-layout .cave-workshop-art { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.cave-workshop-layout .cave-workshop-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
+.cave-workshop-layout .cave-workshop-tabs button { width: 100%; margin: 0; }
+.cave-workshop-layout .scroll-card { padding: 8px 10px; }
+.cave-workshop-layout .sect-intro { font-size: 13px; margin: 0; line-height: 1.5; }
+.cave-workshop-layout .growth-materials { display: grid; gap: 0; margin: 4px 0 0; padding: 0; }
+.cave-workshop-layout .growth-materials > li {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px; align-items: center;
+  padding: 7px 0; border-top: 1px solid var(--border-subtle);
+}
+.cave-workshop-layout .growth-materials h3 { margin: 0; font-size: 14px; line-height: 1.45; }
+.cave-workshop-layout .growth-materials .sect-meta { margin: 1px 0 0; font-size: 12px; line-height: 1.4; }
+.cave-workshop-layout .growth-row-buttons { gap: 4px; width: auto; }
+.cave-workshop-layout .growth-row-buttons .seal-button { flex: none; padding: 4px 9px; font-size: 13px; min-height: 40px; }
+@media (max-width: 760px) {
+  .cave-shell .cave-main .cave-workshop-layout { display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) 312px; }
+  .cave-shell .cave-main .cave-workshop-layout .cave-stage { height: 100%; padding: 0 8px; }
+  .cave-shell .cave-workshop-layout .cave-panel { padding: 0 8px; height: 100%; }
+  .cave-workshop-layout .cave-workshop-tabs { margin-bottom: 4px; }
+  .cave-workshop-layout .growth-materials > li { padding: 4px 0; }
+  .cave-workshop-layout .growth-row-buttons .seal-button { min-height: 44px; }
+}

@@ -74,7 +74,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
     setSelected(previous => ({...previous, [instanceId]: quantity}));
     setNotice('');
   }
-  const disabled = busy || sync.pending > 0;
+  const disabled = busy || syncClient.hasBlockingWrite();
 
   async function sendGift() {
     if (!offers.length || !profession || disabled) return;
@@ -94,8 +94,8 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
           setView('mentor');
         }
         setNotice(receipt.returnedQuantity ? `${npc.name}只收下所需薄礼，退回 ${receipt.returnedQuantity} 份，已留在纳戒。` : `${npc.name}收下了你的心意。`); setSelected({});
-      } else setNotice(result.pending ? '赠礼结果尚未确认，请核对原请求。' : result.message);
-    } catch { setNotice('赠礼结果尚未确认，请核对原请求，勿重复赠送。'); }
+      } else setNotice(result.pending ? '赠礼结果尚未确认，正在自动同步。' : result.message);
+    } catch { setNotice('赠礼结果尚未确认，正在自动同步，勿重复赠送。'); }
     finally { setBusy(false); }
   }
   if(view==='intro'||view==='talk')return <NpcDialogue title={`与${npc.name}交流`} name={npc.name} portrait={npc.avatar}
@@ -164,7 +164,7 @@ export function SectNpcDialog({ npc, sect, building, onClose, onService }: {
           <li key={instanceId}><ItemName itemId={gifts.find(g => g.instanceId === instanceId)!.itemId} /> #{instanceId} ×{quantity}</li>
         ))}</ul>
       </ConfirmDialog>}
-      {view==='gift' && sync.pending > 0 && <ActionStatus waiting={busy}><p>尚有事务等待确认，请先核对，再赠新礼。</p><SealButton disabled={busy} onClick={async () => { setBusy(true); try { await syncClient.syncNow(); setNotice('核对完成，请查看当前认可与纳戒。'); } catch { setNotice('尚未确认，原请求已保留，可稍后再次核对。'); } finally { setBusy(false); } }}>核对原请求</SealButton></ActionStatus>}
+      {view==='gift' && syncClient.hasBlockingWrite() && <ActionStatus waiting={busy}>结果尚未确认，正在自动同步…</ActionStatus>}
     </section>
   </ScrollModal>;
 }

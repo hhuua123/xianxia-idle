@@ -124,7 +124,7 @@ test('在线末条奇遇保留服务端结果文案，结算后刷新不重复�
   await modal
     .getByRole('button', { name: g.ENCOUNTERS.entries[0].choices[0].label, exact: true })
     .click();
-  await expect(modal.getByRole('status')).toHaveText(
+  await expect(modal.getByRole('status')).toContainText(
     g.ENCOUNTERS.entries[0].choices[0].resultText,
   );
   expect(

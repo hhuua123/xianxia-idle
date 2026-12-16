@@ -1,4 +1,6 @@
+import { BookEffects } from '../gongfa/GongfaEffects';
 import { ConfirmDialog } from '../game/ConfirmButton';
+import { GameInput } from '../game/GameInput';
 import { GameButton } from '../game/GameButton';
 import { PhonePanel } from '../phone/PhonePanel';
 import {PetBloodCombine} from '../../pages/PetV3Page';
@@ -8,10 +10,10 @@ import { AttributeNumber } from '../game/AttributeNumber';
 import { EquipmentAttributes } from '../game/EquipmentAttributes';
 import { useState } from 'react';
 import {
-  isPojingPill, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getEquipmentSaleBlock,
+  vesselKind, isBlueprint, canDiscard, BAG_RECIPES, RING_BAGS, isPojingPill, CRAFTING_CONFIG, SKILL_CONFIG, getGongfaByBook, getEquipmentSaleBlock,
   isLegacyGongfaBook, legacyBookTarget, getGongfa, meetsGongfaRealm,
   getItemConfig, isInsightPillPaused, type InventoryEntry, type PlayerState,
-  SECT_PROGRESSION, getTimedCultivationPlan, CULTIVATION_MICROS_PER_POINT,
+  SECT_PROGRESSION, retreatTokensLeft, useRetreatToken, ALCHEMY, getAlchemy, LONGEVITY_PILLS, PURCHASE_LIMIT, CULTIVATION_MICROS_PER_POINT,
 } from '@xianxia/shared';
 import { ItemGrade, ItemGradeFrame, ItemName, GameNumber, SealButton, floatText } from '../game';
 import { settledLocalAction, useGameStore } from '../../stores/gameStore';
@@ -121,16 +123,30 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
   const breakthrough = isPojingPill(item.id) || item.id.endsWith('_demon') || item.id.startsWith('pet_break_') || (item.id.startsWith('alchemy_')&&item.id.endsWith('_pet'));
   const paused = isInsightPillPaused(player, item.id);
   const retreatSeconds = SECT_PROGRESSION.retreat.tokens[item.id];
-  const retreat = retreatSeconds ? getTimedCultivationPlan(player, retreatSeconds) : null;
+  const left = retreatTokensLeft(player);
+  const [batch, setBatch] = useState<{id:number; count:number} | null>(null);
+  const quantity = batch?.id === entry.instanceId ? batch.count : 1;
+  const retreat = retreatSeconds ? useRetreatToken(player, entry.instanceId, quantity) : null;
   const petMaterial=player.pets?.rulesVersion===3 && (item.id.startsWith('pet_')||item.id.endsWith('_pet'));
   const bloodSpecies=PET_SPECIES.find(s=>item.id===`pet_blood_${s}_wisp`);
   const usablePill = item.category === 'pill' && !breakthrough && !paused && !petMaterial;
   const artwork = getInventoryArtwork(item);
+  const bag=BAG_RECIPES.find(r=>r.id===item.id);
+  const used=player.forging?.bagsUsed?.[item.id]??0;
+  const attribute = ALCHEMY.recipes.some(r=>r.category==='attribute' && r.itemId===item.id);
+  const longevity = LONGEVITY_PILLS.find(p=>item.id===p.id || item.id===p.id+CRAFTING_CONFIG.patternedSuffix);
+  const limit = bag ? RING_BAGS.limit-used : retreat ? left :
+    attribute ? ALCHEMY.attributeLimit-(getAlchemy(player).used[item.id]??0) :
+    longevity ? longevity.maxPerRealm-(player.pillsUsedByRealm[longevity.realmId]??0) : PURCHASE_LIMIT;
+  const max = Math.max(0,Math.min(entry.quantity,limit));
+  const invalid = !Number.isSafeInteger(quantity) || quantity < 1 || quantity > max;
+  const change = (count:number) => setBatch({id:entry.instanceId,count});
+  const [discard,setDiscard]=useState<{id:number;count:number}|null>(null);
 
   const useItem = async () => {
     const result = await settledLocalAction(compare || manual
       ? skillAction({ type: compare ? 'gear' : 'learn', instanceId: entry.instanceId })
-      : growthAction({ type: 'usePill', instanceId: entry.instanceId }));
+      : growthAction({ type: 'usePill', instanceId: entry.instanceId, quantity }));
     onNotice(result.message);
     if (result.ok) {
       if (!result.pending) floatText(result.message, 'jade');
@@ -146,8 +162,8 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
           {docked ? <h2 className="inventory-item-title">
             <ItemName itemId={item.id} />{entry.locked && <InventoryLock />}
           </h2> : null}
-          <p><ItemGrade itemId={item.id} /> {!item.manualTier && <span>{qualityName(item.quality)}</span>}
-            {item.category === 'pill' && <> · {item.id.endsWith(CRAFTING_CONFIG.patternedSuffix) ? '丹纹丹' : '普通丹'}</>}
+          <p><ItemGrade itemId={item.id} /> <small aria-label="物品编号">{item.no}</small> {!item.manualTier && <span>{qualityName(item.quality)}</span>}
+            {item.category === 'pill' && !retreat && <> · {item.id.endsWith(CRAFTING_CONFIG.patternedSuffix) ? '丹纹丹' : '普通丹'}</>}
             {compare && <> · {slotName(compare.gear.slot)} · #{entry.instanceId} · 强化 +{entry.enhanceLevel}</>}
           </p>
         </div>
@@ -160,12 +176,29 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
         </ItemGradeFrame>
       </div>
       <p className="inventory-description">{paused ? '悟道丹用途调整中，暂不可服用。已持有的丹药仍保留。' : item.description}</p>
-      {retreat && <p className="inventory-hint">本次可获修为 +{(BigInt(retreat.gainMicro)/BigInt(CULTIVATION_MICROS_PER_POINT)).toLocaleString('zh-CN')}{retreat.reason ? ' · 当前不可使用，请先突破或同步修炼规则，物品不会消耗。' : ' · 不占宗门每日闭关次数。'}</p>}
+      {vesselKind(item.id)&&<p className="inventory-hint">本命炉鼎 · 已认主 · 不占纳戒空间 · 前往炼器房重铸</p>}
+      {retreat && <div className="inventory-hint">
+        <p>各类闭关令每日合计限用 {SECT_PROGRESSION.retreat.dailyTokenLimit} 枚 · <b>今日剩余 {left} 枚</b></p>
+        <p>{!left ? '今日已用满，明日重置。' : entry.locked ? '请先解锁物品。' : invalid ? '请选择可用数量。' :
+          retreat.ok ? <>本次修为 +{(BigInt(retreat.detail.gainMicro)/BigInt(CULTIVATION_MICROS_PER_POINT)).toLocaleString('zh-CN')} · 不占宗门每日闭关次数</> :
+          '修为储备不足或暂不可用，请减少数量或先突破。'}</p>
+      </div>}
+      {(bag || usablePill) && entry.quantity > 1 && max > 0 && !entry.locked && <div className="inventory-batch">
+        <span>使用数量</span>
+        <GameButton skin="secondary" aria-label="减少数量" disabled={quantity<=1} onClick={()=>change(quantity-1)}>−</GameButton>
+        <GameInput aria-label="使用数量" type="number" inputMode="numeric" min={1} max={max} value={quantity||''}
+          onChange={e=>change(Number(e.target.value))} />
+        <GameButton skin="secondary" aria-label="增加数量" disabled={quantity>=max} onClick={()=>change(quantity+1)}>＋</GameButton>
+        <GameButton skin="link" onClick={()=>change(max)}>最多 {max}</GameButton>
+      </div>}
+      {!retreat && (bag || usablePill) && invalid && <p className="inventory-hint">{max ? '请输入 1 至 ' + max + ' 之间的整数。' : '已达到使用上限。'}</p>}
+      {bag && !invalid && <p className="inventory-hint">本次扩充 {quantity * RING_BAGS.slots} 格</p>}
       <p className="inventory-hint">
         持有 <GameNumber value={entry.quantity} />
         {compare && !sellBlock && <> · 单件售价 <GameNumber value={item.sellPrice} suffix=" 灵石" /></>}
         {compare && sellBlock && sellBlock !== 'item_locked' && <> · {saleBlockLabel(sellBlock)}，不会进入出售清单</>}
       </p>
+      {book && <BookEffects skill={book} player={player} />}
       {book && <p className="inventory-hint">参悟 {book.name} · <RealmLabel realmId={book.forms[0].realmGate} /> · {book.sectName}
         {player.skills.learned[book.id] ? ' · 已习得' : ''}</p>}
       {oldManual && !book && <p className="inventory-hint">拜入符合资格的宗门后可参悟传承。</p>}
@@ -182,8 +215,23 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
         </PhonePanel>
       </>}
       <footer className="inventory-detail-actions">
+        {item.id.startsWith('mifa_')&&<SealButton disabled={blocked||entry.locked} onClick={async()=>{
+          const result=await settledLocalAction(useGameStore.getState().worldAction({type:'mifaLearn',instanceId:entry.instanceId}));
+          onNotice(result.ok?'已学会'+item.name:result.message);
+          if(result.ok)onClose();
+        }}>学习秘法</SealButton>}
+        {isBlueprint(item.id) && <SealButton disabled={blocked || entry.locked} onClick={async()=>{
+          const result=await settledLocalAction(growthAction({type:'learnBlueprint',instanceId:entry.instanceId}));
+          onNotice(result.ok?'已学会'+item.name:result.message);
+          if(result.ok)onClose();
+        }}>学习图纸</SealButton>}
+        {bag && <SealButton disabled={blocked||entry.locked||invalid} onClick={async()=>{
+          const result=await settledLocalAction(growthAction({type:'useRingBag',instanceId:entry.instanceId,quantity}));
+          onNotice(result.ok?`纳戒空间增加 ${RING_BAGS.slots*quantity} 格`:result.message);
+          if(result.ok)onClose();
+        }}>{used>=RING_BAGS.limit?'本品已用满':`使用芥子袋 · ${used}/${RING_BAGS.limit}`}</SealButton>}
         {(compare || manual || usablePill) && (
-          <SealButton onClick={useItem} disabled={blocked || !!retreat?.reason || (compare ? !compare.equip.ok : entry.locked || (manual && !canLearn))}>
+          <SealButton onClick={useItem} disabled={blocked || (usablePill && invalid) || !!retreat?.reason || (compare ? !compare.equip.ok : entry.locked || (manual && !canLearn))}>
             {compare ? '穿戴装备' : manual ? '研习秘籍' : retreat ? '使用闭关令' : '服用丹药'}
           </SealButton>
         )}
@@ -191,6 +239,22 @@ export function InventoryDetail({ entry, player, blocked, saleBlocked = blocked,
           const result = await settledLocalAction(lock(entry.instanceId));
           onNotice(result.message);
         }}>{entry.locked ? '解锁物品' : '锁定物品'}</SealButton>
+        {canDiscard(item.id) && <>
+          <SealButton variant="ink" disabled={blocked||entry.locked} onClick={()=>setDiscard({id:entry.instanceId,count:1})}>销毁</SealButton>
+          {discard?.id===entry.instanceId && <ConfirmDialog title="销毁物品" risk="none" label="确认销毁" resetKey={entry.instanceId}
+            disabled={blocked||entry.locked||!Number.isSafeInteger(discard.count)||discard.count<1||discard.count>entry.quantity}
+            onCancel={()=>setDiscard(null)} onConfirm={async()=>{
+              setDiscard(null);
+              const result=await settledLocalAction(growthAction({type:'discardConsumable',instanceId:entry.instanceId,itemId:item.id,quantity:discard.count}));
+              onNotice(result.ok?`已销毁${item.name} × ${discard.count}`:result.message);
+              if(result.ok)onClose();
+            }}>
+            <p>{item.name} · 持有 {entry.quantity} 个</p>
+            {entry.quantity>1&&<label>销毁数量 <input style={{width:'6em'}} type="number" min={1} max={entry.quantity} value={discard.count||''} onChange={e=>setDiscard({...discard,count:Number(e.target.value)})}/>
+              <GameButton skin="link" onClick={()=>setDiscard({...discard,count:entry.quantity})}>全部</GameButton></label>}
+            <p>将销毁 {discard.count} 个，无法找回，也不会获得灵石。</p>
+          </ConfirmDialog>}
+        </>}
         {compare && !sellBlock && <SealButton variant="ink" disabled={saleBlocked} onClick={onSell}>出售此件</SealButton>}
         {manual && item.sellPrice > 0 && !entry.locked && <>
           <SealButton variant="ink" disabled={blocked} onClick={() => setConfirmManualSale(true)}>出售一本</SealButton>

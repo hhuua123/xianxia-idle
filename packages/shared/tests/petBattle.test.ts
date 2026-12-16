@@ -36,7 +36,7 @@ it('血脉阶段只用于头像：写入名单，不改变战斗过程', () => {
   expect(() => runBattle({...player, activePet:{...player.activePet!, bloodStage:5 as 1}},enemy,seed)).toThrow();
 });
 
-it.each([[1,220,18],[2,713,59],[3,2297,190],[4,12276,1018]] as const)(
+it.each([[1,220,18],[2,1397,116],[3,8824,732],[4,110586,9169]] as const)(
   '形态 %s 裸态黄金生命与攻击', (bloodStage,health,attack) => {
     expect(getPetPanel({...makePet(),bloodStage})).toMatchObject({health,attack});
   },

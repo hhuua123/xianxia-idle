@@ -78,10 +78,10 @@ describe('cave.json 数据驱动配置校验', () => {
     }
   });
 
-  it('原石精炼参数符合 GDD：切灵髓概率在 5%–8% 区间', () => {
+  it('原石保底 1 灵石，含灵髓期望 1.5', () => {
     expect(REFINEMENT_CONFIG.rawOreToSpiritStone).toBeGreaterThan(0);
-    expect(REFINEMENT_CONFIG.marrowChance).toBeGreaterThanOrEqual(0.05);
-    expect(REFINEMENT_CONFIG.marrowChance).toBeLessThanOrEqual(0.08);
+    expect(REFINEMENT_CONFIG.marrowChance).toBe(0.005);
+    expect(REFINEMENT_CONFIG.rawOreToSpiritStone+REFINEMENT_CONFIG.marrowChance*REFINEMENT_CONFIG.marrowValue).toBe(1.5);
     expect(REFINEMENT_CONFIG.marrowValue).toBeGreaterThan(0);
   });
 

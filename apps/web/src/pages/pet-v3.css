@@ -2,7 +2,7 @@
 .pet-shell > .pet-v3-restored{display:flex;flex-direction:column;height:100%;min-height:0;width:100%;color:var(--text-primary)}
 .pet-v3-restored .pet-resources{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pet-v3-restored .pet-main{min-height:0}
-.pet-v3-restored button:focus-visible,.pet-v3 select:focus-visible{outline:2px solid var(--accent-jade);outline-offset:3px}
+.pet-v3-restored button:focus-visible{outline:2px solid var(--accent-jade);outline-offset:3px}
 .pet-v3-restored .pet-layout>.pet-growth{display:block}
 .pet-v3-restored .pet-center{min-width:0}
 .pet-v3-restored .pet-tabs{z-index:2}
@@ -33,7 +33,7 @@
 .pv-talents li[data-active=true]{color:var(--accent-jade)}
 .pv-talents span{display:block;font-size:.76rem;line-height:1.6;margin-top:.2rem}
 .pv-evolve{padding-top:.6rem}
-.pet-v3 select{display:block;min-height:44px;width:100%;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-subtle);padding:.5rem;margin:.5rem 0;border-radius:4px}
+.pet-v3 .game-select{width:100%;min-height:44px}
 .pv-evolve fieldset{border:1px solid var(--border-subtle);padding:.5rem;display:flex;gap:.5rem;flex-wrap:wrap;font-size:.82rem}
 .pv-evolve fieldset label{padding:.5rem}
 .pv-potential{display:flex;gap:.6rem;border-bottom:1px dashed var(--border-subtle);padding:1rem 0}

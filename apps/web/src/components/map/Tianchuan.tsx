@@ -44,11 +44,16 @@ export function Tianchuan() {
     </div>
     <footer>
       {stage ? <><span>首胜 · 灵石 × {stage.stones}<small>不耗精力 · 落败可重试</small></span>
-        <SealButton variant="jade" disabled={fighting || sync.busy || sync.pending>0 || !seen} onClick={fight}>{fighting?'交手中…':'迎战'}</SealButton></>
-      : <><GameButton skin="secondary" fit onClick={()=>playStory('tianchuan',{record:false})}>重温剧情</GameButton></>}
+        <SealButton variant="jade" disabled={fighting || syncClient.hasBlockingWrite() || !seen} onClick={fight}>{fighting?'交手中…':'迎战'}</SealButton></>
+      : <>
+        <GameButton skin="secondary" onClick={()=>playStory('tianchuan',{record:false})}>重温剧情</GameButton>
+        <GameButton skin="primary" onClick={()=>playStory('tianchuan_jiuqu')}>
+          {isStoryCompleted(p,'tianchuan_jiuqu')?'重温 · 碗里有条川':'赴约吃面'}
+        </GameButton>
+      </>}
     </footer>
     {!seen && <GameButton skin="secondary" fit onClick={()=>playStory('tianchuan')}>继续剧情</GameButton>}
-    {!!sync.pending && !sync.busy && <ActionStatus><GameButton skin="custom" onClick={()=>void syncClient.syncNow()}>同步进度 · {sync.message}</GameButton></ActionStatus>}
+    {syncClient.hasBlockingWrite() && !sync.busy && <ActionStatus>正在自动同步 · {sync.message}</ActionStatus>}
     {error && <ActionStatus role="alert">{error}</ActionStatus>}
   </section>;
 }

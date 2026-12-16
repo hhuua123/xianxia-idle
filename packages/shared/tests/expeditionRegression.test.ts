@@ -35,8 +35,8 @@ it('E5 满包时链末奖励整笔回滚：不扣代价、不推进链、不清�
   const path = g.getExpeditionPaths(p, 'qingshilin')!.indexOf('encounter');
   const encountered = g.exploreSecretRealm(p, 'qingshilin', seed, path);
   expect(encountered.ok).toBe(true);
-  p = g.addItem(encountered.nextState, 'gift_sword', 500).nextState;
-  expect(p.inventory).toHaveLength(500);
+  p = g.addItem(encountered.nextState, 'gift_sword', 38).nextState;
+  expect(p.inventory).toHaveLength(38);
   deepFreeze(p);
   const denied = g.resolveSecretEncounter(p, 0, seed);
   expect(denied).toMatchObject({ ok: false, reason: 'inventory_full', nextState: p });

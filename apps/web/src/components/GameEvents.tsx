@@ -200,6 +200,7 @@ export function OfflineReport() {
                 ['灵气溢出损失', <GameNumber value={summary.qiIncome.lost} />],
               ] : [['灵气入账', <GameNumber value={summary.qiGained} />]]),
               ...(summary.caveRounds ? [['洞府付薪', `${summary.cavePaidRounds} / ${summary.caveRounds} 轮`]] : []),
+              ...(summary.puppetGains??[]).map(({name,gain})=>['傀儡 · '+name,<GameNumber value={gain} prefix="+"/>]),
               ['消耗寿元', `${summary.lifespanConsumedYears.toFixed(2)} 年`],
               ['剩余寿元', `${summary.lifespanRemainingYears.toFixed(2)} 年`],
               ['新触发奇遇', `${summary.newEncounterCount} 条`],

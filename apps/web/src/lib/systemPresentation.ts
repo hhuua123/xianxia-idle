@@ -71,7 +71,10 @@ export const tierName = (tier: SystemTierId) => `${getSystemTier(tier)?.name ?? 
 
 const REASONS: Record<string, string> = {
   system_day_pending: '天机尚未校准，请稍候再试',
-  system_checked_in: '今日已签到',
+  system_checked_in: '该日已签到',
+  checkin_date_invalid: '日期已变更，请重新选择',
+  makeup_limit: '今日补签次数已用完',
+  makeup_fate: '仙缘不足，无法补签',
   unknown_subsystem: '未知的子系统',
   subsystem_max_tier: '此子系统已至川国可达的最高阶',
   subsystem_level_required: '需先将当前阶升至满级',
@@ -118,10 +121,10 @@ export function effectText(realm: PlayerState['realm']['realmId'], sub: Subsyste
   const pct = (n: number) => `${Math.round(n * 100) / 100}%`;
   switch (sub.kind) {
     case 'cave': return `${sub.resourceName}每轮产出 +${pct(v(e.outputPct))}；每日领取仓容 ${pct(v(e.claimPct))}`;
-    case 'qi': return `每日领取灵气池上限的 ${pct(v(e.claimPct))}`;
+    case 'qi': return `灵气每轮产出 +${pct(v(e.outputPct))}；每日领取灵气池上限的 ${pct(v(e.claimPct))}`;
     case 'pick': return `每日择一领取 ${Math.floor(v(e.amount))} 份`;
     case 'contribution': return `每日领取宗门贡献 ${Math.floor(v(e.amount))}`;
-    case 'stat': return `${sub.stat === 'attack' ? '攻击' : sub.stat === 'health' ? '生命' : sub.stat === 'physicalResist' ? '物抗' : '仙抗'} +${effectiveSystemStat(realm, v(e.stat))}`;
+    case 'stat': return `${sub.stat === 'attack' ? '攻击' : sub.stat === 'health' ? '生命' : sub.stat === 'physicalResist' ? '物抗' : '仙抗'} +${effectiveSystemStat(realm, v(e.stat), sub.stat)}`;
     case 'tribulation': return `渡劫成功率 +${pct(v(e.ratePct))}`;
     case 'alchemy': return `炼丹材料消耗 −${pct(v(e.discountPct))}（向下取整）`;
   }

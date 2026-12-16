@@ -56,6 +56,7 @@ function unreadableSave() {
 export function isRandom(a: g.ClientAction) {
   return (
     (a.kind === 'artifact' && ['craft','strength','ascend','wash'].includes(a.intent.type)) ||
+    (a.kind==='growth' && a.command.type==='estate' && ['auction','visit'].includes(a.command.intent.type)) ||
     a.kind === 'travel' ||
     (a.kind === 'dailyRealm' && ['challenge','reveal','chord'].includes(a.command.type)) ||
     (a.kind === 'growth' && a.command.type === 'enhance') ||
@@ -70,7 +71,7 @@ export function isRandom(a: g.ClientAction) {
     (a.kind === 'commerce' && a.command.type === 'challenge') ||
     (a.kind === 'sect' && (a.command.type === 'bounty' || a.command.type === 'tournament')) ||
     (a.kind === 'map' && ['explore', 'choice', 'sweep','autoRun','streetFight'].includes(a.command.type)) ||
-    (a.kind === 'world' && ['tower', 'forbidden', 'arena','xuanluChallenge','xuanluSweep'].includes(a.command.type))
+    (a.kind === 'world' && ['tower', 'foundry', 'mifaGuard','forbidden', 'arena','xuanluChallenge','xuanluSweep'].includes(a.command.type))
   );
 }
 export class SyncService {
@@ -214,11 +215,11 @@ export class SyncService {
       if (this.cultivation.pauseWrites)
         return { status: 503, body: publicSave(before, now, '修行结算暂时暂停，请稍后再试', economicVersion) };
       const parsed = g.syncRequestSchema.safeParse(body);
-      const reject = async (reason: string, detail: unknown) => {
+      const reject = async (reason: string, detail: unknown, message = '操作未通过校验，已恢复权威存档') => {
         await this.db.flag(userId, reason, detail);
         return {
           status: 422,
-          body: publicSave(before, now, '操作未通过校验，已恢复权威存档', economicVersion),
+          body: publicSave(before, now, message, economicVersion),
         };
       };
       if (!parsed.success)
@@ -229,8 +230,8 @@ export class SyncService {
           })),
         });
       const { baseVersion, actions, qiRequestId } = parsed.data;
-      const hasPetAction = actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging'].includes(action.command.type)));
-      const hasProgressionAction = actions.some(g.isDailyProgressionAction) || actions.some(action => (action.kind==='growth'&&action.command.type==='usePill') || (action.kind==='sect'&&['retreat','buyWorkshopTool','bounty','tournament'].includes(action.command.type)));
+      const hasPetAction = actions.some(action => action.kind === 'pet' || (action.kind==='growth'&&['alchemy','forging','estate','readWorldLetter'].includes(action.command.type)));
+      const hasProgressionAction = actions.some(g.requiresProgressionReceipt);
       const quoted = qiActive && actions.some(g.hasQiActionQuote);
       const tracked = quoted || ((qiActive || hasPetAction || hasProgressionAction) && qiRequestId !== undefined && actions.length > 0);
       const recover = (version: number, receipts: readonly {result: unknown}[]) => ({
@@ -346,17 +347,23 @@ export class SyncService {
       let nonce = before.nonce;
       for (const [index, action] of parsed.data.actions.entries()) {
         nonce++;
-        const result = g.replayAction(state, action, privateActionSeed(before.rngSeed, nonce), now);
+        // Private auction key per save, stable across reconnects and other actions.
+        const auction = action.kind==='growth' && action.command.type==='estate' && action.command.intent.type==='auction';
+        const seed = auction ? privateActionSeed(before.rngSeed,-1n) : privateActionSeed(before.rngSeed, nonce);
+        const result = g.replayAction(state, action, seed, now);
+        if (!result.ok && action.kind==='growth' && ['estate','readWorldLetter'].includes(action.command.type))
+          return {status:409,body:publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)};
         if (!result.ok && action.kind === 'sect' && action.command.type === 'tournament' &&
             (result.reason === 'inventory_full' || result.reason === 'resource_overflow'))
           return { status: 409, body: publicSave(before, before.lastSyncAt, result.reason, economicVersion, economicRulesVersion) };
-        if (!result.ok && ['retreat_storage_full','retreat_already_claimed','retreat_realm_required',
+        if (!result.ok && ['retreat_token_limit','retreat_storage_full','retreat_already_claimed','retreat_realm_required',
           'workshop_tool_owned','workshop_realm_required','duty_requirements','bounty_realm_required',
           'bounty_already_completed','sect_donation_removed'].includes(result.reason ?? ''))
           return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
-        if (!result.ok && (g.isDailyProgressionAction(action)||result.reason==='tower_salary_retired'))
+        if (!result.ok && (result.reason==='mifa_locked'||g.isDailyProgressionAction(action)||result.reason==='tower_salary_retired'))
           return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
-        if (!result.ok && result.reason==='use_alchemy_workshop')
+        if (!result.ok && (result.reason==='use_alchemy_workshop' ||
+          (action.kind==='world' && action.command.type==='foundry')))
           return {status:409,body:{...publicSave(before,before.lastSyncAt,result.reason,economicVersion,economicRulesVersion)}};
         if (!result.ok && ((action.kind === 'pet' && result.reason !== 'invalid_pet_action') ||
           (action.kind==='growth'&&['alchemy','forging'].includes(action.command.type)&&!['invalid_alchemy_action','invalid_alchemy_gift','invalid_forging_action'].includes(result.reason??''))))
@@ -376,7 +383,9 @@ export class SyncService {
             index,
             kind: action.kind,
             reason: result.reason ?? 'invalid_result',
-          });
+          }, action.kind === 'map' && result.reason && [
+            'inventory_full', 'resource_overflow', 'insufficient_stamina', 'realm_daily_limit', 'secret_realm_locked',
+          ].includes(result.reason) ? result.reason : undefined);
         state = petRules===3 ? g.migratePetsV3(result.nextState) : result.nextState;
         logs.push({ action, nonce, result: result.detail ?? null, ...(tracked && qiRequestId && {qiRequestId}) });
       }

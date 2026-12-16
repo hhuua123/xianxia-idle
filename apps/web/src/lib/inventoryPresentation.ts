@@ -1,6 +1,7 @@
+import { inventoryPlacement, type InventoryCategory } from './inventoryCategories';
 import {
   ITEM_QUALITIES, SKILL_CONFIG, computeCombatStats, equipGear, getEquipmentSalePlan,
-  getGearConfig, getItemConfig, type EquipmentSlot, type InventoryEntry, type ItemCategory,
+  getGearConfig, getItemConfig, type EquipmentSlot, type InventoryEntry,
   realmGradeName, GONGFA_RULES, type ManualTier, type RealmGrade, type ItemQuality, type PlayerState,
 } from '@xianxia/shared';
 
@@ -11,6 +12,7 @@ export interface InventoryFilters {
   locks: ('locked' | 'unlocked')[];
   enhancements: ('enhanced' | 'plain')[];
   manualTiers?: ManualTier[];
+  purpose?: string;
 }
 export const emptyFilters: InventoryFilters = { slot: '', qualities: [], grades: [], locks: [], enhancements: [] };
 export type InventorySort = 'instance' | 'grade' | 'quality' | 'name' | 'price';
@@ -21,12 +23,14 @@ export const qualityName = (id: ItemQuality) => ITEM_QUALITIES.find((quality) =>
 export const slotName = (id: EquipmentSlot | '') => SKILL_CONFIG.equipmentSlots.find((slot) => slot.id === id)?.name;
 
 export function filterInventory(
-  entries: readonly InventoryEntry[], category: ItemCategory, query: string, filters: InventoryFilters,
+  entries: readonly InventoryEntry[], category: InventoryCategory, query: string, filters: InventoryFilters,
 ) {
   const search = query.trim().toLocaleLowerCase();
   return entries.filter((entry) => {
     const item = getItemConfig(entry.itemId);
-    if (item?.category !== category || !item.name.toLocaleLowerCase().includes(search)) return false;
+    const placement = inventoryPlacement(entry.itemId);
+    if (!item || placement?.category !== category || (filters.purpose && filters.purpose !== placement.purpose)) return false;
+    if (!item.name.toLocaleLowerCase().includes(search) && !item.no.toLowerCase().includes(search)) return false;
     return (
       (!filters.grades.length || filters.grades.includes(item.realmGrade)) &&
       (!filters.qualities.length || filters.qualities.includes(item.quality)) &&
@@ -59,8 +63,9 @@ export function sortInventory(entries: readonly InventoryEntry[], order: Invento
   });
 }
 
-export function summarizeInventoryFilters(category: ItemCategory, query: string, filters: InventoryFilters) {
+export function summarizeInventoryFilters(category: InventoryCategory, query: string, filters: InventoryFilters) {
   return [
+    filters.purpose,
     query.trim() && `“${query.trim()}”`,
     category === 'equipment' && slotName(filters.slot),
     filters.grades.map(realmGradeName).join(' / '),

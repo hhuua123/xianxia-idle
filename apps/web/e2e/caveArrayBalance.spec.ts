@@ -8,10 +8,11 @@ const farmCost=g.CAVE_BALANCE_V2_LEVELS[10].farm.upgrade,fmt=(n:number)=>n.toLoc
 function create(){
  const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
  p.realm={...p.realm,realmId:'foundation',periodIndex:0,layer:1};p.lifespan.base=220;p.spiritArrayLevel=20;
- p.spiritQi=100;p.qiV2!.rootTested=true;p.qiV2!.pool='1000';p.qiV2!.poolEscrow='222';
+ p.mapProgress.lessons=[...g.GUIDE_MODULES];p.spiritQi=100;p.qiV2!.rootTested=true;p.qiV2!.pool='1000';p.qiV2!.poolEscrow='222';
  for(const id of g.CAVE_V2_IDS)p.caveFacilityLevels[id]=11;
- // Balance V2: farm 11→12 costs 2,160 wood; 199 wood remains for the (unchanged) array price.
- p.resources={...p.resources,wood:g.unitsToMicros(farmCost+199),iron:g.unitsToMicros(133),herb:g.unitsToMicros(133),spiritStone:g.unitsToMicros(505)};
+ // Balance V2: farm 11→12; other warehouses can hold the new 21st array price.
+ p.caveFacilityLevels.forest=p.caveFacilityLevels.mine=p.caveFacilityLevels.garden=25;
+ p.resources={...p.resources,wood:g.unitsToMicros(farmCost+9329),iron:g.unitsToMicros(6196),herb:g.unitsToMicros(6196),spiritStone:g.unitsToMicros(505)};
  return p;
 }
 async function start(page:Page,p:shared.PlayerState){
@@ -23,13 +24,14 @@ for(const width of [375,1280])for(const dark of [false,true])test(`joint prices 
  await start(page,create());if(dark)await toggleTheme(page);
  await navigateTo(page,'洞府');await page.getByRole('button',{name:'灵田',exact:true}).click();
  const farm=page.getByRole('region',{name:'灵田',exact:true});
- await expect(farm.getByText(`灵木 ${fmt(farmCost+199)} / ${fmt(farmCost)} · 驻守上限 +2`,{exact:true})).toBeVisible();
+ await expect(farm.getByText(`灵木 ${fmt(farmCost+9329)} / ${fmt(farmCost)} · 驻守上限 +2`,{exact:true})).toBeVisible();
  await expect(farm).toContainText(fmt(g.CAVE_BALANCE_V2_LEVELS[10].farm.capacity));
  await page.screenshot({path:`/private/tmp/joint-cave-${width}-${dark}.png`,fullPage:true});
  await farm.getByRole('button',{name:'扩建仓储',exact:true}).click();
  await expect(farm.getByRole('heading')).toContainText('12 级');
  const afterFarm=await settledPlayer(page);
- expect(afterFarm.resources.wood).toBe(g.unitsToMicros(199));
+ if(width===375)await page.keyboard.press("Escape");
+ expect(afterFarm.resources.wood).toBe(g.unitsToMicros(9329));
  await navigateTo(page,'灵根');
  const array=page.getByRole('region',{name:'聚灵阵',exact:true});
  await expect(array.getByRole('group',{name:'布阵材料 持有 / 所需'}).getByRole('button')).toHaveCount(4);
@@ -61,6 +63,7 @@ test('exact stone shortage prevents payment; source return restores focus',async
  await expect(array).toContainText('灵石尚未备齐');
  await array.getByRole('button',{name:'前往灵脉筹备布阵灵石'}).click();
  await expect(page.getByRole('region',{name:'灵脉',exact:true})).toBeVisible();
+ await page.keyboard.press("Escape");
  await page.getByRole('button',{name:'返回聚灵阵'}).click();
  await expect(array.getByRole('button',{name:'前往灵脉筹备布阵灵石'})).toBeFocused();
  await page.screenshot({path:'/private/tmp/joint-array-shortage.png',fullPage:true});

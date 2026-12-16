@@ -1,3 +1,5 @@
+import {foundry} from '../config/foundry';
+import {foundryState} from './foundry';
 import type {PlayerState} from '../types/player';
 import type {BattleSeed, BattleResult} from '../types/combat';
 import type {MapReward} from '../types/map';
@@ -8,7 +10,7 @@ import {validLoadoutState} from './skill';
 import {realmMeets} from './sect';
 import {validStaminaState,consumeStamina} from './stamina';
 import {isValidRngKeyPart,keyedHash32,keyedUniform} from './prng';
-import {createPlayerCombatUnit} from './stats';
+import {createPlayerTeam} from './stats';
 import {createEnemyUnit} from './battleFormations';
 import {runTeamBattle} from './combatEngine';
 import {consumeProgressionItem} from './progressionSupplies';
@@ -33,6 +35,7 @@ function drops(seed:BattleSeed,actionId:number,floor:number):MapReward {
   const roll=(lane:number)=>keyedUniform(lo,hi,lane);
   XUANLU.basicDrops.forEach((d,i)=>{if(roll(i*2)*10000<d.chanceBp)reward.items.push({itemId:d.itemId,quantity:1+Math.floor(roll(i*2+1)*f.basicMax)});});
   if(roll(8)*10000<f.coreChanceBp)reward.items.push({itemId:XUANLU.coreItemIds[Math.floor(roll(9)*XUANLU.coreItemIds.length)],quantity:1});
+  if(floor>=foundry.dropFloor&&roll(10)*10000<foundry.chanceBp)reward.items.push({itemId:foundry.heart,quantity:1});
   return reward;
 }
 export function challengeXuanlu(p:PlayerState,floor:number,actionId:number,seed:BattleSeed):GameActionResult<XuanluDetail> {
@@ -40,9 +43,17 @@ export function challengeXuanlu(p:PlayerState,floor:number,actionId:number,seed:
   const old=getXuanluState(p);
   if(!Number.isSafeInteger(floor)||floor<1||floor>12||floor!==old.maxFloor+1)return rejectAction(p,'xuanlu_floor_order');
   const spent=consumeStamina(p,XUANLU.challengeStamina);if(!spent.ok)return rejectAction(p,spent.reason);
-  const report=runTeamBattle({allies:[createPlayerCombatUnit(spent.nextState)],enemies:[createEnemyUnit(getXuanluEnemy(floor),0,{kind:'puppet',portrait:'/assets/xuanlu/guardian.webp'})]},
+  const report=runTeamBattle({allies:createPlayerTeam(spent.nextState),enemies:[createEnemyUnit(getXuanluEnemy(floor),0,{kind:'puppet',portrait:'/assets/xuanlu/guardian.webp'})]},
     {keyLow:keyedHash32(seed.keyLow,seed.keyHigh,actionId),keyHigh:keyedHash32(seed.keyHigh,seed.keyLow,actionId)});
   const won=report.winner==='player', reward=won?drops(seed,actionId,floor):empty();
+  const milestone=foundry.stages.findIndex(r=>r.floor===floor);
+  if(won&&(milestone===0||milestone===1)){
+    const f=spent.nextState.foundry=foundryState(spent.nextState);
+    f.gifts.push(milestone);
+    const row=reward.items.find(i=>i.itemId===foundry.heart);
+    const n=foundry.stages[milestone].gift;
+    if(row)row.quantity+=n;else reward.items.push({itemId:foundry.heart,quantity:n});
+  }
   const grant=grantMapReward(spent.nextState,reward);if(!grant.ok)return rejectAction(p,grant.reason);
   const receipt:XuanluReceipt={source:'xuanlu',actionId,kind:'challenge',floor,won,reward,dayKey:p.stamina.lastResetDayKey,staminaSpent:1,tokensSpent:0};
   grant.nextState.trials.xuanlu={...old,maxFloor:won?floor:old.maxFloor,actionId,lastReceipt:receipt};

@@ -59,6 +59,10 @@ describe('报名宗门大比', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const record = r.nextState.sect.tournaments!.sect!;
+    const fame=record.playerRank===1?30:record.playerRank<=8?15:5;
+    expect(record.prize?.reputation).toBe(fame);
+    expect(r.nextState.reputation).toBe(s.reputation+fame);
+    expect(r.nextState.sect.reputation).toBe(r.nextState.reputation);
     expect(record.dayKey).toBe(s.sect.dayIndex);
     expect(record.sectId).toBe('qingyun');
     expect(record.entrants).toHaveLength(64);
@@ -94,6 +98,9 @@ describe('报名宗门大比', () => {
     const r = enterSectTournament(qualified, 'chuanguo', 'qi', SEED);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
+    const fame=r.detail.playerRank===1?100:r.detail.playerRank<=8?40:15;
+    expect(r.detail.prize.reputation).toBe(fame);
+    expect(r.nextState.reputation).toBe(qualified.reputation+fame);
     expect(r.nextState.sect.tournaments!.sect).toBe(sectRecord);
     expect(r.nextState.sect.tournaments!.chuanguo!.scope).toBe('chuanguo');
     expect(r.detail.qualifiesChuanguo).toBeUndefined();

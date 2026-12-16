@@ -1,5 +1,5 @@
 {
-  "cost":3, "extraLimit":5, "maxSegments":3, "clueChance":0.25, "normalLimit":20,
+  "tokenChance":0.5, "cost":3, "extraLimit":5, "maxSegments":3, "clueChance":0.25, "normalLimit":20,
   "durationMs":900000, "memoryFaceMs":2000, "memoryTurnMs":500, "memoryRevealMs":460, "memoryCoverMs":240, "cueStepMs":700, "cupStepMs":960, "maxEnergy":5, "historyLimit":30,
   "tiers":["初识","熟练","大成"], "unlocks":[0,3,5], "fate":[5,10,15],
   "caveWeights":[35,35,10,10,10],
@@ -29,7 +29,7 @@
     {"name":"老道藏珠","weight":8,"choices":["试试眼力","告辞"],"next":[],"lines":[["白眉老道摆开三只玉碗，邀你猜珠，不收分文。"],["谷口传来笑声，云游道人正演示藏珠术。"]]},
     {"name":"顿悟机缘","weight":7,"choices":["静心参悟"],"next":[],"lines":[["你坐看流云聚散，忽然有所领悟。"],["泉水穿石，暗合灵气运转之理。"]]},
     {"name":"神秘行商","weight":6,"choices":[],"next":[4],"lines":[["担上三件样品，行商请你任选一件带走。"],["远来的行商想结个善缘，赠你一件谷中特产。"]]},
-    {"name":"古修洞府","weight":5,"choices":[],"next":[],"lines":[["藤蔓后藏着一道石门，门心阵纹尚有微光。"],["瀑布后显出一座洞府，阵眼正等待唤醒。"]]},
+    {"name":"古修洞府","weight":30,"choices":[],"next":[],"lines":[["藤蔓后藏着一道石门，门心阵纹尚有微光。"],["瀑布后显出一座洞府，阵眼正等待唤醒。"]]},
     {"name":"天降奇缘","weight":2,"choices":["收下遗藏"],"next":[],"lines":[["古树被雷劈开，树心竟藏着一只储物袋。"],["月光落在残碑上，封存的药园重见天日。"]]}
   ]
 }

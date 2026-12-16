@@ -124,7 +124,7 @@ describe('本命法宝 · 生活活动', () => {
     expect(max).toBe(14);
     const itemId = g.getAlchemyPlan(p, recipeId)!.recipe.itemId;
     let full = g.addItem(p, itemId, 999986).nextState;
-    full = g.addItem(full, 'gift_sword', 500 - full.inventory.length).nextState;
+    full = g.addItem(full, 'gift_sword', 38 - full.inventory.length).nextState;
     expect(g.getAlchemyPlan(full, recipeId)!.reason).toBe('inventory_full');
     full.artifacts.equipped = null;
     expect(g.getAlchemyPlan(full, recipeId)!.reason).toBeNull();
@@ -134,7 +134,20 @@ describe('本命法宝 · 生活活动', () => {
     const p = alchemist();
     wear(p, 12, 16, 10, 1);
     p.resources.herb = g.unitsToMicros(688 * 2);
-    const start = brew(deepFreeze(p), 2);
+    const collect = (s:g.PlayerState) => {
+      const intent={type:'collect'} as const;
+      const result=g.executeAlchemy(s,{intent,actionId:s.alchemy!.actionId+1,quote:g.alchemyQuote(s,intent)},{keyLow:1,keyHigh:2});
+      expect(result.ok).toBe(true);
+      return result.nextState;
+    };
+    // Simulate two furnaces already reserved before the single-furnace patch.
+    const start = brew(deepFreeze(p));
+    const job=start.alchemy!.job!;
+    job.quantities.push(9);
+    job.reserve!.rolls.push(9999);
+    job.reserve!.saved*=2;
+    start.resources.herb-=g.unitsToMicros(job.reserve!.herb);
+    start.resources.spiritStone-=g.unitsToMicros(job.reserve!.rent);
     const first = start.alchemy!.job!.quantities[0];
     const second = start.alchemy!.job!.quantities[1];
     const snap = structuredClone(start);
@@ -145,16 +158,16 @@ describe('本命法宝 · 生活活动', () => {
     expect(mid.artifacts.list[0].steady).toBe(0);
     expect(mid.alchemy!.job!.quantities[1]).toBe(second + 1);
     expect(g.advanceAlchemyTime(mid, duration)).toEqual(g.advanceAlchemyTime(start, duration * 2));
-    const separate = g.advanceAlchemyTime(brew(g.advanceAlchemyTime(brew(p), duration)), duration);
+    const separate = g.advanceAlchemyTime(brew(collect(g.advanceAlchemyTime(brew(p), duration))), duration);
     expect(separate.artifacts.list[0].steady).toBe(0);
     expect(separate.resources).toEqual(g.advanceAlchemyTime(start, duration * 2).resources);
     start.artifacts.equipped = null;
     const paused = g.advanceAlchemyTime(start, duration * 2);
     expect(paused.alchemy!.job!.reserve?.paused).toBe('herb');
-    expect(paused.alchemy!.crafted['1']).toBe(first);
+    expect(collect(paused).alchemy!.crafted['1']).toBe(first);
     expect(g.advanceAlchemyTime(paused, duration)).toEqual(paused);
     paused.resources.herb = g.unitsToMicros(112);
-    const done = g.advanceAlchemyTime(paused, duration);
+    const done = collect(collect(g.advanceAlchemyTime(paused, duration)));
     expect(done.alchemy!.crafted['1']).toBe(first + second);
     expect(done.resources.herb).toBe(0);
     expect(done.artifacts.list[0].steady).toBe(1);
@@ -293,11 +306,11 @@ describe('本命法宝 · 生活活动', () => {
     const p = player();
     const a = wear(p, 19, 22, 16);
     const base = g.TRAVEL.events.map((e) => e.weight);
-    expect(g.artifactTravelWeights(p, base)).toEqual([...base.slice(0, 8), 6.5, 2.6]);
+    expect(g.artifactTravelWeights(p, base)).toEqual([...base.slice(0, 8), 39, 2.6]);
     a.branch = 1;
-    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([5.5, 3.2]);
+    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([33, 3.2]);
     a.branch = 0;
-    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([7.25, 2.2]);
+    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([43.5, 2.2]);
     p.stamina.current = 9;
     const start = g.executeTravel(p, 0, { type: 'start', zone: 0 }, seed, now).nextState;
     expect(start.travel!.active!.artifactEligible).toBe(true);

@@ -89,18 +89,17 @@ for (const width of [375, 1280]) {
     await nav(page, '洞府');
     await btn(page, '精炼工坊').click();
     await btn(page, '灵材提纯').click();
-    if(width===375){
-      const pages=page.getByRole('navigation',{name:'精炼工坊翻页'});
-      await expect(pages).toBeVisible();
-      for(let i=0;i<3&&!await btn(page,'提纯玄铁一份').isVisible();i++)await pages.getByRole('button',{name:/下一页/}).click();
-    }
-    await btn(page, '提纯玄铁全部').click();
+    await expect(page.getByRole('navigation',{name:'精炼工坊翻页'})).toHaveCount(0);
+    await btn(page,'玄铁').click();
+    await btn(page,'最大').click();
+    await btn(page,'提纯').click();
     const batch = page.getByRole('dialog', { name: '整批提纯' });
     await expect(batch.getByRole('button', { name: '确认提纯' })).toBeDisabled();
     await batch.getByRole('button', { name: '取消' }).click();
-    await btn(page, '提纯玄铁一份').click();
+    await page.getByLabel('提纯数量').fill('1');
+    await btn(page,'提纯').click();
     await expect
-      .poll(async () => (await saved(page)).inventory.find((i) => i.itemId === 'refined_iron')?.quantity)
+      .poll(async () => (await saved(page)).estate?.puppet?.stock[2][0])
       .toBe(1);
     const before = await saved(page);
     await page.reload();

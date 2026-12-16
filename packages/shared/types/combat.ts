@@ -65,6 +65,8 @@ export interface PetBond {
 }
 /** 输入与运行上下文各自深拷贝。钩子只修改本场 ctx，不得修改闭包/外部状态或引入随机时间。 */
 export interface CombatUnit {
+  /** 仅真实修士写入。试炼投影、怪物、心魔及傀儡不按展示类别推断境界。 */
+  cultivatorRealm?: RealmId;
   /** Locked at encounter creation. Temporary effects only exist inside ArtifactCombat. */
   artifact?: import('../engine/artifactRules').ArtifactBuild;
   controlImmune?: boolean;

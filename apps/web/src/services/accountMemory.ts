@@ -2,6 +2,7 @@
  * 本机记住的账号列表（不含密码；密码见 deviceVault）。
  * 最多 10 条，按最后登录时间倒序；只按服务器地址分组展示。
  */
+import { gameOrigin } from './apiEndpoint';
 import { isPlayerGender, type PlayerProfile } from '@xianxia/shared';
 import { credentialKey, forgetPassword, loadPassword, savePassword } from './deviceVault';
 
@@ -43,7 +44,7 @@ function read(): RememberedAccount[] {
   cachedRaw = raw;
   try {
     const parsed = JSON.parse(raw ?? '[]');
-    cache = Array.isArray(parsed) ? parsed.filter(valid) : [];
+    cache = Array.isArray(parsed) ? parsed.filter(valid).map(entry => ({...entry, apiBaseUrl: gameOrigin(entry.apiBaseUrl)})) : [];
   } catch {
     cache = [];
   }

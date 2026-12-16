@@ -5,6 +5,16 @@ function player(){let p=g.createInitialPlayerState();p.realm.realmId='foundation
 function act(p:g.PlayerState,intent:g.AlchemyIntent){return {kind:'growth' as const,command:{type:'alchemy' as const,intent,actionId:g.getAlchemy(p).actionId+1,quote:g.alchemyQuote(p,intent)}};}
 function run(p:g.PlayerState,intent:g.AlchemyIntent){return g.replayAction(p,act(p,intent),seed);}
 describe('丹方与长老限售',()=>{
+ it('练气可在宗门炼丹师处直接购买30颗启灵通窍丹，次日恢复',()=>{
+  const p=player();p.realm.realmId='qi';p.alchemy=g.freshAlchemy();
+  const buy=(state:g.PlayerState,quantity:number)=>run(state,{type:'buyPill',itemId:'alchemy_qi_pet',quantity});
+  const full=buy(p,30).nextState;
+  expect(g.countUnlockedItem(full,'alchemy_qi_pet')).toBe(30);
+  expect(full.resources.spiritStone).toBe(p.resources.spiritStone-g.unitsToMicros(1500));
+  expect(g.validAlchemy(full)).toBe(true);
+  expect(buy(full,1)).toMatchObject({ok:false,nextState:full});
+  full.sect.dayIndex++;expect(buy(full,30).ok).toBe(true);
+ });
  it('没有公共丹方；购买一次掌握标准方，重复购买不扣钱',()=>{
   const p=player();expect(run(p,{type:'craft',recipeId:'foundation_breakthrough',batches:1})).toMatchObject({ok:false,reason:'alchemy_recipe_required',nextState:p});
   const action=act(p,{type:'buyManual',recipeId:'foundation_breakthrough'}),r=g.replayAction(p,action,seed);expect(r.ok).toBe(true);expect(r.nextState.resources.spiritStone).toBe(p.resources.spiritStone-g.unitsToMicros(1200));
@@ -30,8 +40,8 @@ describe('丹方与长老限售',()=>{
  });
  it('不足灵石、满包、非法数量与伪造报价整笔拒绝，无资产变化',()=>{
   const p=player();p.resources.spiritStone=0;expect(run(p,{type:'buyManual',recipeId:'foundation_pet'}).nextState).toBe(p);expect(run(p,{type:'buyPill',itemId:'pojing_pill_2',quantity:1}).nextState).toBe(p);
-  let full=player();while(full.inventory.length<500)full=g.addItem(full,'gift_sword',1).nextState;expect(run(full,{type:'buyPill',itemId:'pojing_pill_2',quantity:1}).nextState).toBe(full);
-  for(const n of [0,-1,1.5,21])expect(g.clientActionSchema.safeParse(act(full,{type:'buyPill',itemId:'pojing_pill_2',quantity:n})).success).toBe(false);
+  let full=player();while(full.inventory.length<g.ITEM_CONFIG.limits.maxEntries)full=g.addItem(full,'gift_sword',1).nextState;expect(run(full,{type:'buyPill',itemId:'pojing_pill_2',quantity:1}).nextState).toBe(full);
+  for(const n of [0,-1,1.5,31])expect(g.clientActionSchema.safeParse(act(full,{type:'buyPill',itemId:'pojing_pill_2',quantity:n})).success).toBe(false);
   const a=act(full,{type:'buyManual',recipeId:'foundation_pet'});a.command.quote='free';expect(g.replayAction(full,a,seed).nextState).toBe(full);
  });
  it('开发旧档只撤销炼丹资格及考核记录，不清物品和已服属性；一次性生效',()=>{

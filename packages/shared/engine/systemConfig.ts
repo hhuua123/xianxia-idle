@@ -44,6 +44,7 @@ export interface SystemPoolConfig {
   cost: number;
   worldLayers: readonly string[];
   requires: SystemPoolId | null;
+  minRealm?: import('../types/player').RealmId;
   entries: readonly PoolEntry[];
 }
 export type SystemTaskKind =
@@ -79,8 +80,9 @@ interface SystemConfigFile {
   currencies: readonly { id: SystemCurrencyId; name: string }[];
   items: readonly { id: SystemItemId; name: string; brief: string; picks?: readonly string[]; amount?: number }[];
   recycle: {
+    spiritStoneRules: 1 | 2;
     maxPointsPerAction: number;
-    gold: { cultivationPerPoint: Record<string, number>; spiritStonePerPoint: Record<string, number> };
+    gold: { legacySpiritStonePerPoint: Record<string, number>; cultivationPerPoint: Record<string, number>; spiritStonePerPoint: Record<string, number> };
   };
   activity: {
     max: number;

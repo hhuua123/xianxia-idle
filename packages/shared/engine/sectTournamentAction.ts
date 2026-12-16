@@ -1,3 +1,5 @@
+import { grantRenown } from './renown';
+import { tournamentRenown } from '../config/renown';
 /**
  * 宗门大比报名动作（设计稿 3.1）：报名即整场结算，结果写入 `sect.tournaments`。
  *
@@ -89,9 +91,10 @@ export function enterSectTournament(
     playerUnit: createPlayerCombatUnit(state),
     ...(scope === 'chuanguo' && state.sect.tournaments?.sect ? { sectRecord: state.sect.tournaments.sect } : {}),
   }, SECT_TOURNAMENT_CONFIG);
-  const prize = tournamentPrizeRows(scope, track, state.realm.realmId)
+  const basePrize = tournamentPrizeRows(scope, track, state.realm.realmId)
     .find(row => record.playerRank <= row.to)?.prize;
-  if (!prize) return rejectAction(state, 'tournament_track_unavailable');
+  if (!basePrize) return rejectAction(state, 'tournament_track_unavailable');
+  const prize = {...basePrize,reputation:tournamentRenown(scope,record.playerRank)};
   // Keep the daily slot, the qualification and the entire award atomic.
   let next = clonePlayerState(state);
   const stones = state.resources.spiritStone + unitsToMicros(prize.stones);
@@ -101,6 +104,7 @@ export function enterSectTournament(
     if (!added.ok) return rejectAction(state, added.reason);
     next = added.nextState;
   }
+  if(!grantRenown(next,prize.reputation)) return rejectAction(state,'resource_overflow');
   next.resources.spiritStone = stones;
   next.sect.tournaments = { ...state.sect.tournaments, [scope]: { ...record, prize } };
   return succeedAction(next, {

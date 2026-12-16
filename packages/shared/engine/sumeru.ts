@@ -21,18 +21,25 @@ export type SumeruCommand = {type:'start';bossId:SumeruBossId;petIds:number[];se
   | {type:'finish';runId:number;hits:number[];elapsedMs:number};
 export interface SumeruPet {petId:number;speciesId:PetSpecies;bloodStage:1|2|3|4;name:string;health:number;damage:number;intervalMs:number}
 export interface SumeruFormation {health:number;swordDamage:number;petDps:number;pets:SumeruPet[]}
-export interface SumeruSession {rulesVersion?:2|3;runId:number;bossId:SumeruBossId;dayKey:number;startedAtMs:number;pattern:number[];formation:SumeruFormation}
+export interface SumeruSession {rulesVersion?:2|3|4;runId:number;bossId:SumeruBossId;dayKey:number;startedAtMs:number;pattern:number[];formation:SumeruFormation}
 export interface SumeruBattle {
   elapsedMs:number;bossHp:number;guardHp:number;playerDamage:number;petDamage:number;
   combo:number;maxCombo:number;perfect:number;good:number;miss:number;frenzyMs:number;roarMs:number;
   zone:number;cursor:number;tickets:number;result:'running'|'victory'|'defeat'|'timeout'|'withdraw';
   lastJudge:'perfect'|'good'|'miss'|null;lastHitMs:number;
 }
-export interface SumeruReceipt {runId:number;bossId:SumeruBossId;dayKey:number;rewardId:string;quantity:number;battle:SumeruBattle}
+export interface SumeruReceipt {rulesVersion?:4;runId:number;bossId:SumeruBossId;dayKey:number;rewardId:string;quantity:number;battle:SumeruBattle}
 export interface SumeruState {version:1;serial:number;used:Partial<Record<SumeruBossId,number>>;session:SumeruSession|null;receipt:SumeruReceipt|null}
 export const sumeruState = (p:PlayerState):SumeruState => p.sumeru ?? {version:1,serial:0,used:{},session:null,receipt:null};
 export const sumeruBoss = (id:string) => SUMERU.bosses.find(b=>b.id===id);
-export const sumeruSessionBoss = (session:SumeruSession) => ({...sumeruBoss(session.bossId)!,...(session.rulesVersion===3?{}:session.rulesVersion===2?SUMERU.previousRules[session.bossId]:SUMERU.legacyRules[session.bossId])});
+// 开战后继续使用该场原有的血量、判定和咆哮，旧战报的伤害占比也以原血量为准。
+export function sumeruSessionBoss({bossId,rulesVersion}: Pick<SumeruSession,'bossId'|'rulesVersion'>) {
+  const boss = sumeruBoss(bossId)!;
+  if (rulesVersion === 4) return boss;
+  const timing = rulesVersion === 3 ? {} : rulesVersion === 2 ? SUMERU.previousRules[bossId] : SUMERU.legacyRules[bossId];
+  return {...boss, ...SUMERU.preV2[bossId], ...timing};
+}
+export const sumeruReceiptBoss = (r: SumeruReceipt) => sumeruSessionBoss({bossId:r.bossId,rulesVersion:r.rulesVersion ?? 3});
 export const sumeruTicket = (id:string) => SUMERU.tickets.find(t=>t.id===id);
 const rank=(id:string)=>REALMS.findIndex(r=>r.id===id);
 export const visibleSumeruBosses = (realm:RealmId) => SUMERU.bosses.filter(b=>rank(realm)>=rank(b.realmId));
@@ -52,8 +59,8 @@ export function sumeruFormation(p:PlayerState,ids:readonly number[]):SumeruForma
   return {health:Math.max(1,Math.round(owner.health+pets.reduce((sum,pet)=>sum+pet.health,0)*tune.petHealthWeight)),
     swordDamage:Math.max(1,Math.round((owner.attack+owner.spirit*tune.ownerSpiritWeight)*tune.ownerSwordMultiplier+petDps*tune.petSwordWeight)),petDps,pets};
 }
-export function sumeruCursor(bossId:SumeruBossId,ms:number,rulesVersion=3) {
-  const speed=rulesVersion===3?sumeruBoss(bossId)!.cursorSpeed:rulesVersion===2?SUMERU.previousRules[bossId].cursorSpeed:SUMERU.legacyRules[bossId].cursorSpeed;
+export function sumeruCursor(bossId:SumeruBossId,ms:number,rulesVersion=4) {
+  const speed=rulesVersion>=3?sumeruBoss(bossId)!.cursorSpeed:rulesVersion===2?SUMERU.previousRules[bossId].cursorSpeed:SUMERU.legacyRules[bossId].cursorSpeed;
   const phase=(6+speed*ms/1000)%192;
   return 2+(phase<=96?phase:192-phase);
 }
@@ -112,7 +119,7 @@ export function validSumeruState(value:unknown):value is SumeruState|undefined {
   if(!rec(value)||value.version!==1||!uint(value.serial)||!rec(value.used)||Object.entries(value.used).some(([k,v])=>!sumeruBoss(k)||!uint(v,0xffffffff)))return false;
   if(value.session!==null){
     const s=value.session as SumeruSession;
-    if(!rec(s)||(s.rulesVersion!==undefined&&s.rulesVersion!==2&&s.rulesVersion!==3)||!uint(s.runId)||s.runId!==value.serial||!sumeruBoss(s.bossId)||!uint(s.dayKey,0xffffffff)||value.used[s.bossId]!==s.dayKey||!uint(s.startedAtMs)||
+    if(!rec(s)||(s.rulesVersion!==undefined&&s.rulesVersion!==2&&s.rulesVersion!==3&&s.rulesVersion!==4)||!uint(s.runId)||s.runId!==value.serial||!sumeruBoss(s.bossId)||!uint(s.dayKey,0xffffffff)||value.used[s.bossId]!==s.dayKey||!uint(s.startedAtMs)||
       !Array.isArray(s.pattern)||s.pattern.length!==192||s.pattern.some(n=>!uint(n,9999))||!rec(s.formation))return false;
     const f=s.formation;
     if(!uint(f.health,1e12)||f.health<1||!uint(f.swordDamage,1e12)||f.swordDamage<1||!uint(f.petDps,1e12)||!Array.isArray(f.pets)||f.pets.length>9)return false;
@@ -120,8 +127,8 @@ export function validSumeruState(value:unknown):value is SumeruState|undefined {
   }
   if(value.receipt!==null){
     const r=value.receipt as SumeruReceipt;
-    if(!rec(r)||!uint(r.runId)||r.runId>value.serial||!sumeruBoss(r.bossId)||!uint(r.dayKey,0xffffffff)||r.rewardId!==sumeruBoss(r.bossId)!.rewardId||!uint(r.quantity,10)||!rec(r.battle))return false;
-    const b=r.battle,boss=sumeruBoss(r.bossId)!;
+    if(!rec(r)||(r.rulesVersion!==undefined&&r.rulesVersion!==4)||!uint(r.runId)||r.runId>value.serial||!sumeruBoss(r.bossId)||!uint(r.dayKey,0xffffffff)||r.rewardId!==sumeruBoss(r.bossId)!.rewardId||!uint(r.quantity,10)||!rec(r.battle))return false;
+    const b=r.battle,boss=sumeruReceiptBoss(r);
     if(!uint(b.elapsedMs,boss.durationMs)||!uint(b.bossHp,boss.hp)||!uint(b.guardHp,1e12)||!uint(b.playerDamage,boss.hp)||!uint(b.petDamage,boss.hp)||b.playerDamage+b.petDamage!==boss.hp-b.bossHp||!['victory','defeat','timeout','withdraw'].includes(b.result)||r.quantity!==Math.floor((boss.hp-b.bossHp)*10/boss.hp))return false;
     if(typeof b.cursor!=='number'||!Number.isFinite(b.cursor)||b.cursor<2||b.cursor>98||typeof b.zone!=='number'||!Number.isFinite(b.zone)||b.zone<18||b.zone>82||!Number.isInteger(b.lastHitMs)||b.lastHitMs < -1000||b.lastHitMs>b.elapsedMs||![null,'perfect','good','miss'].includes(b.lastJudge)||b.tickets!==r.quantity||(b.result==='victory')!==(b.bossHp===0)||(b.result==='defeat'&&b.guardHp!==0)||(b.result==='timeout'&&b.elapsedMs!==boss.durationMs))return false;
     if(['combo','maxCombo','perfect','good','miss','frenzyMs','roarMs','tickets'].some(k=>!uint(b[k as keyof SumeruBattle],100000)))return false;
@@ -141,7 +148,7 @@ export function executeSumeru(p:PlayerState,c:SumeruCommand,seed:BattleSeed,nowM
     if(c.serial!==old.serial+1||!uint(c.serial)||c.serial<1)return rejectAction(p,'sumeru_stale');
     if(!Array.isArray(c.petIds)||c.petIds.length>9||new Set(c.petIds).size!==c.petIds.length||c.petIds.some(id=>!eligibleSumeruPets(p).some(pet=>pet.petId===id)))return rejectAction(p,'sumeru_pets');
     if(!seed||!isValidRngKeyPart(seed.keyLow)||!isValidRngKeyPart(seed.keyHigh))return rejectAction(p,'invalid_seed');
-    const session:SumeruSession={rulesVersion:3,runId:c.serial,bossId:c.bossId,dayKey:day,startedAtMs:nowMs+SUMERU.countdownMs,
+    const session:SumeruSession={rulesVersion:4,runId:c.serial,bossId:c.bossId,dayKey:day,startedAtMs:nowMs+SUMERU.countdownMs,
       pattern:Array.from({length:192},(_,i)=>Math.floor(keyedUniform(seed.keyLow,seed.keyHigh,i)*10000)),formation:sumeruFormation(p,c.petIds)};
     const next=clonePlayerState(p);next.sumeru={version:1,serial:c.serial,used:{...old.used,[c.bossId]:day},session,receipt:old.receipt};
     return succeedAction(next,{source:'sumeru',type:'start',runId:session.runId});
@@ -151,7 +158,7 @@ export function executeSumeru(p:PlayerState,c:SumeruCommand,seed:BattleSeed,nowM
   const boss=sumeruBoss(s.bossId)!;
   if(!uint(c.elapsedMs,boss.durationMs)||c.elapsedMs%SUMERU.stepMs!==0||c.elapsedMs>Math.max(0,nowMs-s.startedAtMs)||!Array.isArray(c.hits)||c.hits.length>188||c.hits.some((ms,i)=>!uint(ms,boss.durationMs)||ms<SUMERU.stepMs||ms%SUMERU.stepMs!==0||ms>c.elapsedMs||(i>0&&ms-c.hits[i-1]<SUMERU.strikeCooldownMs)))return rejectAction(p,'sumeru_inputs');
   const battle=simulateSumeru(s,c.hits,c.elapsedMs,true);
-  const receipt:SumeruReceipt={runId:s.runId,bossId:s.bossId,dayKey:s.dayKey,rewardId:boss.rewardId,quantity:battle.tickets,battle};
+  const receipt:SumeruReceipt={...(s.rulesVersion===4?{rulesVersion:4}:{}),runId:s.runId,bossId:s.bossId,dayKey:s.dayKey,rewardId:boss.rewardId,quantity:battle.tickets,battle};
   const awarded=battle.tickets?addItem(p,boss.rewardId,battle.tickets):succeedAction(clonePlayerState(p),undefined);
   if(!awarded.ok)return awarded;
   const next=awarded.nextState;next.sumeru={...old,used:{...old.used},session:null,receipt};

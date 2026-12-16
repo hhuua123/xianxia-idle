@@ -3,26 +3,8 @@ import { GameButton } from './GameButton';
 import { GameInput } from './GameInput';
 export { GameInput };
 
-type SelectProps = ComponentPropsWithRef<'select'> & { overlay?: boolean };
-/** overlay 保留地图和翻页已有的可见标题，选择框仍负责焦点及选项列表。 */
-export function GameSelect({ className = '', overlay = false, onKeyDown, ...props }: SelectProps) {
-  return (
-    <select
-      {...props}
-      onKeyDown={(event) => {
-        // 让 Esc 先关闭选项列表，避免页面监听器同时返回大厅。
-        if (
-          event.key === 'Escape' &&
-          CSS.supports('selector(select:open)') &&
-          event.currentTarget.matches(':open')
-        )
-          event.stopPropagation();
-        onKeyDown?.(event);
-      }}
-      className={`game-select ${overlay ? 'game-select--overlay ' : ''}${className}`}
-    />
-  );
-}
+export { GameSelect } from './GameSelect';
+
 type InputProps = ComponentPropsWithRef<'input'>;
 export function GameSearch(props: Omit<InputProps, 'type'>) {
   return (

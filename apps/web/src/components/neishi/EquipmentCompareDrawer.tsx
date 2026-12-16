@@ -20,8 +20,8 @@ function quote(player: PlayerState, id: number | null, slot: EquipmentSlot) {
   return entry && preview ? { entry, preview, signature: JSON.stringify([entry, preview.equipped, preview.equip.reason, preview.before, preview.after]) } : null;
 }
 
-export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotice }: {
-  player: PlayerState; slot: EquipmentSlot; initialId?: number | null; close: () => void; onNotice: (value: string) => void;
+export function EquipmentCompareDrawer({ player, slot, initialId, close, onEnhance, onNotice }: {
+  player: PlayerState; slot: EquipmentSlot; initialId?: number | null; close: () => void; onEnhance:()=>void; onNotice: (value: string) => void;
 }) {
   const visitBag = useGameStore((s) => s.visitGearBag);
   const skill = useGameStore((s) => s.skillAction);
@@ -93,6 +93,7 @@ export function EquipmentCompareDrawer({ player, slot, initialId, close, onNotic
               </> : <p>{i ? '请选择装备' : '尚未穿戴'}</p>}
             </div>)}
           </div>
+          {equipped && <GameButton skin="link" fit className="ns-link ns-enhance-link" onClick={onEnhance}>强化此器</GameButton>}
           {equipped && <GameButton skin="link" fit className="ns-link" type="button" disabled={!unequip?.ok} onClick={async () => {
             const result = await settledLocalAction(skill({type:'unequip',slot}));
             setNotice(result.message);

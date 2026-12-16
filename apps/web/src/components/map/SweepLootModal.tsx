@@ -15,7 +15,7 @@ export function SweepLootModal({ loot, onClose }: { loot: SweepLoot | null; onCl
     <ScrollModal open={!!loot} title="历练所得" className="sweep-loot" closeLabel="收入行囊" onClose={onClose}>
       {loot && <>
         <p className="sweep-loot-meta">
-          {loot.realmName && <>{loot.realmName} · </>}扫荡 {loot.times} 次 · 消耗地图扫荡令 {loot.times} 枚
+          {loot.realmName && <>{loot.realmName} · </>}扫荡 {loot.times} 次 · 消耗地图扫荡令 {loot.times} 枚 · 精力 {loot.staminaSpent} 点
         </p>
         <div className="sweep-loot-stones">
           <span>灵石</span>

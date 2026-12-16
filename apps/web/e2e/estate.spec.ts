@@ -1,0 +1,160 @@
+import {enterWithPlayer,settledPlayer} from './accountHelpers';
+import {test,expect} from '@playwright/test';
+import * as shared from '@xianxia/shared';
+import {navigateTo} from './lobbyHelpers';
+const g=('default'in shared?shared.default:shared) as typeof shared;
+
+for(const width of [375,1280])test('来信、筑院、专拍、种药与炼丹 '+width,async({page},info)=>{
+  const now=1800000000000;
+  let p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
+  p.realm.realmId='foundation';p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
+  p.qiV2!.rootTested=true;p.spiritArrayLevel=10;
+  p=g.joinSect(p,'qingyun').nextState;p.sect.rank=2;
+  p.alchemy={...g.freshAlchemy(),rank:1,apprenticed:true,learnedRecipes:['foundation_breakthrough']};
+  for(const id of g.CAVE_V2_IDS)p.caveFacilityLevels[id]=21;
+  p.resources={...p.resources,wood:g.unitsToMicros(5500),herb:g.unitsToMicros(3800),iron:g.unitsToMicros(2600),spiritStone:g.unitsToMicros(5000)};
+  p=g.addItem(g.addItem(p,'lingcao_2',26).nextState,'jingpo_2',3).nextState;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
+  await page.setViewportSize({width,height:width===375?667:800});
+  await enterWithPlayer(page,p);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:5000});
+  const snap=async(name:string)=>{
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.screenshot({path:info.outputPath(name+'.png')});
+  };
+  await expect(page.locator('.inbox-trigger i')).toBeVisible();
+  await click('游戏邮箱');await snap('inbox');
+  await click('市井传闻');await page.locator('.inbox-row').first().click();await click('‹ 返回信笺');
+  await click('人物来信');await page.locator('.inbox-row').first().click();
+  await expect(page.locator('.inbox-panel')).toContainText('0 封未读');
+  await expect(page.locator('.inbox-trigger i')).toHaveCount(0);
+  await snap('letter');
+  await click('赴拍卖会');await expect(page.locator('.auction-dialog')).toContainText('道友，请上座');
+  await page.keyboard.press('Escape');await click('查看洞府筹备');
+  await expect(page.locator('.cave-header h1')).toHaveText('山野茅舍');
+  await snap('home');
+  await click('指引');await snap('guide');
+  await expect(page.locator('.estate-book')).toContainText('聚灵阵 · 第 10 重');
+  await expect(page.locator('.estate-book')).not.toContainText('确认扩建');
+  await click('‹ 查看府邸');
+  await click('筑成小院');await expect(page.locator('.cave-header h1')).toHaveText('清幽小院');
+  await click('前往专拍');await click('查看今日拍单');await click('关注聚灵地母石');await snap('catalog');
+  await click('跳过未关注');await click('确认跳过');
+  await page.getByRole('button',{name:/入席 · 第 [3-6] 件/}).click();await snap('bid');
+  await click('一口价拍得 2,250');await click('确认拍得');await click('回府查看');await click('安置并晋府');await click('前往后山药圃');
+  await expect(page.locator('.cave-header h1')).toHaveText('灵秀山庄');
+  await page.locator('.garden-scene img').evaluateAll(images=>Promise.all(images.map(i=>(i as HTMLImageElement).decode())));await snap('garden');await click('药田1 播种');await page.locator('.gr-picks button').filter({hasText:'赤阳花'}).click();await click('种下赤阳花');await click('采收灵药');
+  await expect(page.locator('.garden-scene')).toContainText('赤阳花 · 已采收');
+  await page.keyboard.press('Escape');await snap('landmark');
+  await click('返回大厅');await expect(page.locator('.inbox-trigger i')).toBeVisible();
+  await click('游戏邮箱');await expect(page.locator('.inbox-panel')).toContainText('1 封未读');
+  await expect(page.locator('.inbox-panel')).toContainText('采药人');
+  await page.keyboard.press('Escape');
+  await navigateTo(page,'宗门');await click('炼丹房');await click('开炉炼丹');if(width===375)await click('备料开炉');
+  await expect(page.getByRole('button',{name:'引火开炉'})).toBeDisabled();
+  await click('单炉用赤阳花');await snap('dew');await click('引火开炉');
+  const after=await settledPlayer(page);
+  expect(after.readWorldLetters).toEqual(['courtyard','earthheart']);
+  expect(after.spiritArrayLevel).toBe(10);expect(after.estate?.dew).toBeNull();expect(after.alchemy?.job?.recipeId).toBe('foundation_breakthrough');
+  expect(g.countUnlockedItem(after,'jingpo_2')).toBe(0);
+});
+
+test('练气传闻读档后不重复，筹备只给指引',async({page},info)=>{
+  const now=1800000000000;
+  const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
+  p.realm.realmId='qi';p.lifespan.base=g.getRealmConfig('qi').baseLifespan;
+  p.qiV2!.rootTested=true;p.mapProgress.lessons=[...g.GUIDE_MODULES];
+  p.resources.wood=0;p.resources.spiritStone=g.unitsToMicros(500);
+  await page.setViewportSize({width:375,height:667});
+  await enterWithPlayer(page,p);
+  await page.locator('.inbox-trigger').click();await page.locator('.inbox-row').click();
+  await expect(page.locator('.inbox-trigger i')).toHaveCount(0);
+  await page.reload();await expect(page.locator('.inbox-trigger')).toBeVisible();
+  await expect(page.locator('.inbox-trigger i')).toHaveCount(0);
+  await navigateTo(page,'洞府');
+  await page.locator('.estate-goal').click();
+  await page.screenshot({path:info.outputPath('prepare.png')});
+  await expect(page.getByRole('button',{name:'一键筹备'})).toHaveCount(0);
+  await expect(page.locator('.estate-book')).toContainText('四处设施达到 3 级');
+  const q=await settledPlayer(page);
+  expect(q.estate?.order??null).toBeNull();
+  expect(q.readWorldLetters).toEqual(['courtyard']);
+});
+
+for(const width of [375,1280])test('练气购药、洞府明细和坊市入口 '+width,async({page},info)=>{
+  const now=Date.now();
+  const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
+  p.realm={realmId:'qi',periodIndex:2,layer:10,cultivationMicro:'0'};p.lifespan.base=260;p.qiV2!.rootTested=true;
+  const plan=g.getTribulationPlan(p)!;p.realm.cultivationMicro=(BigInt(plan.costMicro)*2n).toString();p.cultivationV3!.ledger.openingMicro=p.realm.cultivationMicro;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];p.resources.spiritStone=g.unitsToMicros(5000);
+  await page.setViewportSize({width,height:width===375?667:800});await enterWithPlayer(page,p);
+  const click=async(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:4000});
+  await click('渡劫破关');await click('购心魔丹');await click('购买筑基心魔丹');
+  await expect(page.getByRole('dialog',{name:'购心魔丹'})).toContainText('已有 1');
+  await page.keyboard.press('Escape');await click('多服一颗心魔丹');
+  await expect(page.locator('.tribulation-demon-picker')).toContainText('115%');
+  await page.keyboard.press('Escape');await navigateTo(page,'洞府');
+  if(width===375)await click('管理设施');
+  await page.locator('[aria-label$="每轮毛产详情"]').first().click({timeout:4000});
+  await expect(page.locator('.game-info-panel')).toContainText('系统加成');
+  const detail = page.locator('.game-info-panel');
+  await expect(detail).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(detail).toHaveCSS('border-top-width', '0px');
+  await detail.evaluate(async el => {
+    const scroll = new Image();
+    scroll.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+    await scroll.decode();
+  });
+  await page.screenshot({path:info.outputPath('cave-detail.png')});
+  await page.locator('.game-info-panel').click({timeout:3000});
+  await page.locator('.game-info-trigger[aria-expanded=true]').click();
+  if(width===375)await page.keyboard.press('Escape');
+  await click('返回大厅');await navigateTo(page,'坊市');
+  await expect(page.getByText(/游商|灵兽材料 · 限购与兑换/)).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('market.png')});await click('拍卖会');
+  await expect(page.locator('.auction-dialog')).toContainText('筑基');
+});
+
+for(const [width,height] of [[1280,720],[1440,900],[1280,800]])test('桌面洞府一屏 '+width+'x'+height,async({page},info)=>{
+  const now=Date.now();
+  const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
+  p.realm.realmId='foundation';p.lifespan.base=600;p.qiV2!.rootTested=true;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
+  for(const id of g.CAVE_V2_IDS)p.caveFacilityLevels[id]=21;
+  await page.setViewportSize({width,height});await enterWithPlayer(page,p);
+  await navigateTo(page,'洞府');
+  await page.locator('.cave-estate-art img').first().evaluate(el=>(el as HTMLImageElement).decode());
+  const check=async()=>{
+    const sizes=await page.locator('.cave-shell,.cave-main,.cave-layout').evaluateAll(els=>els.map(e=>[e.scrollHeight-e.clientHeight,e.scrollWidth-e.clientWidth]));
+    expect(sizes.every(([y,x])=>y<=1&&x<=1),JSON.stringify(sizes)).toBe(true);
+    await expect(page.locator('.cave-command')).toBeInViewport({ratio:0.99});
+  };
+  await page.screenshot({path:info.outputPath('overview.png')});await check();
+  for(const el of await page.locator('.cave-landmark[aria-pressed]').all()){
+    await el.click();await check();await expect(page.getByRole('button',{name:'扩建仓储'})).toBeInViewport({ratio:0.99});
+  }
+  await page.locator('.cave-landmark-workshop').click();
+  await page.screenshot({path:info.outputPath('workshop.png')});await check();
+});
+
+for(const [width,height] of [[375,667],[1280,720],[1440,900]])test('精炼工坊单屏 '+width+'x'+height,async({page},info)=>{
+  const now=Date.now();
+  const p=g.enableManualTribulation(g.migrateQiEconomyV2(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),now),now),now,true));
+  p.realm.realmId='foundation';p.lifespan.base=600;p.qiV2!.rootTested=true;
+  p.mapProgress.lessons=[...g.GUIDE_MODULES];
+  await page.setViewportSize({width,height});await enterWithPlayer(page,p);
+  await navigateTo(page,'洞府');
+  await page.getByRole('button',{name:'精炼工坊',exact:true}).click();
+  await page.locator('.cave-workshop-art').evaluate(el=>(el as HTMLImageElement).decode());
+  const tabs=page.locator('.cave-workshop-tabs');
+  const before=await tabs.boundingBox();
+  await page.screenshot({path:info.outputPath('ore.png')});
+  await tabs.getByText('灵材提纯').click();
+  await page.screenshot({path:info.outputPath('materials.png')});
+  expect(await tabs.boundingBox()).toEqual(before);
+  const overflow=await page.locator('.cave-main,.cave-panel,.cave-workshop-layout').evaluateAll(els=>els.map(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth]));
+  expect(overflow.every(([y,x])=>x<=1&&y<=1),JSON.stringify(overflow)).toBe(true);
+  await expect(page.locator('.purify .game-btn--primary')).toBeInViewport({ratio:0.99});
+  await tabs.getByText('原石精炼').click();
+  expect(await tabs.boundingBox()).toEqual(before);
+});

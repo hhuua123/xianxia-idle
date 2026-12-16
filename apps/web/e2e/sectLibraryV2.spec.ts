@@ -57,13 +57,14 @@ for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与�
  await expect(page.getByRole('list',{name:'藏书目录'})).toHaveCount(0);
  await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'学习功法',exact:true}).click();
  const catalogue=page.getByRole('list',{name:'藏书目录'});
- await expect(catalogue).toContainText('青冥御炁经');await expect(catalogue).not.toContainText('太玄');await expect(page.locator('.library-page-top')).toBeVisible();
+ await expect(catalogue).not.toContainText('青冥御炁经');await expect(catalogue).toContainText('流云御剑诀');await expect(catalogue).not.toContainText('太玄');await expect(page.locator('.library-page-top')).toBeVisible();
  for(const entry of g.getSectLibraryCatalogue(p,g.SECTS.find(x=>x.id==='qingyun')!))expect(g.canViewRealmGoods(p,entry.realmId)).toBe(true);
  await expect(page.getByRole('navigation',{name:'典籍境界'}).getByRole('button',{name:'筑基',exact:true})).toHaveCount(0);
- await catalogue.getByRole('button',{name:/凌霄破罡诀/}).click();
+ await expect(catalogue).not.toContainText('凌霄破罡诀');
+ await catalogue.getByRole('button',{name:/流云御剑诀/}).click();
  const detail=width===375?page.getByRole('dialog',{name:'典籍详情',exact:true}):page.getByRole('region',{name:'典籍详情'});
  await expect(detail.locator('img[data-gongfa-art]')).toBeVisible();await expect.poll(()=>detail.locator('img[data-gongfa-art]').evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);
- await detail.getByRole('button',{name:'兑换入纳戒',exact:true}).click();await page.getByRole('dialog',{name:'确认兑换',exact:true}).getByRole('button',{name:'确认兑换',exact:true}).click();await expect(detail.getByRole('button',{name:'前往纳戒研习',exact:true})).toBeVisible();
+ await expect(detail.getByRole('button',{name:'兑换入纳戒'})).toHaveCount(0);
  if(width===375){
    await expect(page.locator('.action-notice-stack')).not.toContainText('处理中');
    await detail.screenshot({path:test.info().outputPath('manual-detail.png')});
@@ -73,6 +74,8 @@ for(const width of [375,1280])for(const dark of [false,true])test(`藏书阁与�
  await page.screenshot({path:`/private/tmp/library-v2-${width}-${dark?'dark':'light'}.png`});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  await page.getByRole('button',{name:'返回宗门',exact:true}).click();await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();const shop=page.getByRole('region',{name:'长老丹药铺'});
  // 练气先展示在售成丹，切到丹方后仍可查看一品。
+ await expect(shop.getByText("启灵通窍丹",{exact:true}).first()).toBeVisible();
+ await expect(shop.getByText("今日可购 30 / 30 颗",{exact:true}).first()).toBeVisible();
  await expect(shop.getByRole('button',{name:'购买丹药'})).toHaveAttribute('aria-pressed','true');
  await shop.getByRole('button',{name:'求购丹方'}).click();
  await expect(shop).toBeVisible();const grades=shop.getByRole('navigation',{name:'货架品阶'}).getByRole('button');await expect(grades).toHaveCount(1);await expect(grades).toHaveText('一品');

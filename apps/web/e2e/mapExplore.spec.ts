@@ -36,6 +36,8 @@ async function openExpedition(page: Page) {
   if (await entry.count()) await entry.click();
 }
 async function inspectAtlasNode(page: Page, name: string, locked = false) {
+  const itinerary = page.getByRole('dialog',{name:/行程笺$/});
+  if(await itinerary.isVisible())await itinerary.getByRole('button',{name:'关闭',exact:true}).click();
   await inspectMapNode(page, name, locked);
   await openExpedition(page);
 }
@@ -91,9 +93,8 @@ async function openMap(page: Page) {
 async function closeBattle(page: Page) {
   await button(page, '跳过直达结算').click();
   await expect(page.locator('.battle-settlement')).toBeVisible();
-  await button(page, '关闭').click();
-  const done = button(page, '返回山河舆图');
-  if (await done.count()) await done.click();
+  await page.locator('.battle-modal[open]').getByRole('button',{name:'关闭',exact:true}).click();
+  await expect(page.locator('.battle-modal[open]')).toHaveCount(0);
 }
 for (const width of [375, 1280]) {
   test(`舆图坐标、锁态、问鼎碑与宗门志 ${width}px`, async ({
@@ -109,7 +110,7 @@ for (const width of [375, 1280]) {
     await expect(page.locator('.atlas-node')).toHaveCount(12);
     expect(await page.locator('.atlas-segment').count()).toBe(3);
     await inspectAtlasNode(page, '青石林', true);
-    await expect(page.getByRole('heading', { name: '青石林', exact: true })).toBeVisible();
+    await expect(button(page,'查看青石林 · 未解锁')).toHaveAttribute('aria-pressed','true');
     await expect(button(page, '前往此处')).toHaveCount(0);
     expect((await saved(page)).mapProgress.currentMapNodeId).toBe('tianchuan_city');
     await expect(button(page, '查看白羽山 · 未解锁')).toHaveCount(0);
@@ -169,7 +170,7 @@ for (const width of [375, 1280]) {
     const stamina = (await saved(page)).stamina.current;
     await button(page, '扫荡 ×5').click();
     const loot = page.getByRole('dialog', { name: '历练所得' });
-    await expect(loot).toContainText('扫荡 5 次 · 消耗地图扫荡令 5 枚');
+    await expect(loot).toContainText('扫荡 5 次 · 消耗地图扫荡令 5 枚 · 精力 5 点');
     await expect(loot.locator('.sweep-loot-stones strong')).toHaveText(/^\+[\d,]+$/);
     await loot.getByRole('button', { name: '收入行囊' }).click();
     await expect(loot).toBeHidden();
@@ -181,14 +182,15 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await loot.getByRole('button', { name: '收入行囊' }).click();
     const swept = await saved(page);
-    expect(swept.stamina.current).toBe(stamina);
+    expect(swept.stamina.current).toBe(stamina - 30);
     expect(countUnlockedItem(swept, 'map_token')).toBe(10);
     expect(swept.mapProgress.dailySweepsByRealm?.qingshilin).toBe(30);
     // 通关后只剩扫荡，不再显示开荒路口。
     await expect(page.getByRole('region', { name: '开荒' })).toHaveCount(0);
+    if (width === 375) await page.getByRole('dialog',{name:'青石林 · 行程笺'}).getByRole('button',{name:'关闭'}).click();
     await button(page, '启程').click();
     await expect.poll(async () => (await saved(page)).mapProgress.currentMapNodeId).toBe('baiyushan');
-    await page.reload();
+    await openMap(page);
     await inspectAtlasNode(page, '青石林');
     await expect(button(page, '领取100%宝箱')).toBeDisabled();
     expect((await saved(page)).mapProgress.realms.qingshilin.claimedMilestones).toEqual([30]);
@@ -207,13 +209,14 @@ for (const width of [375, 1280]) {
     await inspectAtlasNode(page, '青石林');
     await button(page, label).click();
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
-    await button(page, '关闭').click();
+    await page.getByRole('dialog',{name:enc.title}).getByRole('button',{name:'关闭',exact:true}).click();
     await expect(button(page, '迎战段末精英 · 1 精力')).toBeDisabled();
     await page.reload();
+    await navigateTo(page,'大地图');
     await expect(page.getByRole('dialog', { name: enc.title })).toBeVisible();
-    await button(page, enc.choices[0].label).click();
+    await page.getByRole('button',{name:new RegExp('^'+enc.choices[0].label)}).click();
     expect((await saved(page)).mapProgress.pendingSecretEncounter).toBeNull();
-    await openExpedition(page);
+    if(!await page.locator(".expedition-dialog").isVisible())await inspectAtlasNode(page,"青石林");
     // 第 20 步为段末精英；元婴碾压免战，胜后解锁第二只宝箱。
     await expect(button(page, '领取67%宝箱')).toBeDisabled();
     await button(page, '迎战段末精英 · 1 精力').click();
@@ -263,7 +266,7 @@ test('长卷始终铺满视口高度，滚轮不缩放，节点上拖动不误�
   await page.mouse.move(x - 110, y - 30, { steps: 6 });
   await page.mouse.up();
   await expect.poll(camera).not.toBe(initial);
-  await expect(page.getByRole('heading', { name: '青石林', exact: true })).toBeVisible();
+  await expect(button(page,'查看青石林')).toHaveAttribute('aria-pressed','true');
   await expect(city).toHaveAttribute('aria-current', 'location');
   const panned = await camera();
   await page.mouse.wheel(0, -225);
@@ -299,7 +302,8 @@ test('375px 触屏从节点起滑只平移长卷，行程笺仍保持原选中�
     const page = await context.newPage();
     await seed(page, ready());
     await openMap(page);
-    await inspectAtlasNode(page, '青石林');
+    await inspectMapNode(page, '青石林');
+    await page.getByRole('dialog',{name:/行程笺/}).getByRole('button',{name:'关闭',exact:true}).click();
     await button(page, '定位当前').click();
     const bounds = (await page.locator('[data-node-id="tianchuan_city"]').boundingBox())!;
     const x = Math.round(bounds.x + bounds.width / 2);
@@ -318,15 +322,19 @@ test('375px 触屏从节点起滑只平移长卷，行程笺仍保持原选中�
     });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(camera).not.toBe(initial);
-    await expect(page.getByRole('heading', { name: '青石林', exact: true })).toBeVisible();
+    await expect(button(page,'查看青石林')).toHaveAttribute('aria-pressed','true');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   } finally {
     await context.close();
   }
 });
 
-test('宗门节点透底徽章、在地图拜师、本宗返回和敌对客访真实坊市', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+for(const width of [375,1280])test('宗门节点拜师、本宗返回和客访不设坊市 '+width, async ({ page },info) => {
+  await page.setViewportSize({ width, height: 800 });
+  const closeItinerary=async()=>{
+    const itinerary=page.getByRole('dialog',{name:/ · 行程笺$/});
+    if(await itinerary.isVisible())await itinerary.getByRole('button',{name:'关闭',exact:true}).click();
+  };
   const state = ready();
   state.sect.sectRelations.badao = 'hostile';
   await seed(page, state);
@@ -339,35 +347,37 @@ test('宗门节点透底徽章、在地图拜师、本宗返回和敌对客访�
   );
   await inspectAtlasNode(page, '青云剑宗');
   await expect(page.getByText('山门见闻', { exact: true })).toBeVisible();
-  await page.screenshot({ path: '/private/tmp/xianxia-t49-sect-1440.png' });
+  await page.screenshot({ path: info.outputPath('sect.png') });
   await button(page, '查看宗门详情').click();
   const dossier = page.getByRole('dialog', { name: '宗门志 · 青云剑宗' });
   await expect(dossier.getByRole('heading', { name: '宗门志 · 青云剑宗' })).toBeFocused();
   await expect(dossier).toContainText('镇派秘法');
   await expect(dossier).toContainText('传功长老');
   await expect(dossier.getByRole('button', { name: '关闭' })).toBeInViewport();
-  await page.screenshot({ path: '/private/tmp/xianxia-t49-dossier-1440.png' });
+  await page.screenshot({ path: info.outputPath('dossier.png') });
   await page.keyboard.press('Escape');
   await button(page, '去拜入宗门').click();
   await expect(button(page, '回到宗门')).toBeVisible();
   expect((await saved(page)).sect.currentSectId).toBe('qingyun');
+  await closeItinerary();
   await inspectAtlasNode(page, '霸刀门');
   await button(page, '前往拜访').click();
-  await expect(page.getByRole('dialog', { name: '霸刀门 · 客访' })).toContainText(
-    '原价 ×1.8',
-  );
-  await button(page, '访问他派坊市').click();
-  await expect(page.getByRole('dialog', { name: '霸刀门 · 坊市' })).toContainText(
-    '1,800 灵石',
-  );
-  // 破境丹只出自炼丹，宗门坊市不再售卖突破丹。
-  await expect(page.getByRole('button', { name: /^购买.*(筑基丹|破境丹)$/ })).toHaveCount(0);
-  await expect(button(page, '购买回春疗伤丹')).toHaveCount(0);
-  await button(page, '购买青萝冠').click();
-  expect((await saved(page)).resources.spiritStone).toBe(
-    state.resources.spiritStone - unitsToMicros(1800),
-  );
-  await button(page, '关闭').click();
+  const visit=page.getByRole('dialog',{name:'霸刀门 · 客访'});
+  await expect(visit).toContainText('叛门敌视');
+  await expect(visit).not.toContainText('坊市');
+  await expect(visit.getByRole('button',{name:/购买/})).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('visit.png')});
+  await button(page,'查阅宗门志').click();
+  await expect(page.getByRole('dialog',{name:'宗门志 · 霸刀门'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await closeItinerary();
+  await inspectAtlasNode(page,'御灵谷');
+  await button(page, '前往拜访').click();
+  const neutral=page.getByRole('dialog',{name:/御灵谷 · 客访/});
+  await expect(neutral).toBeVisible();
+  await expect(neutral).not.toContainText('坊市');
+  await page.keyboard.press('Escape');
+  await closeItinerary();
   await inspectAtlasNode(page, '青云剑宗');
   await button(page, '回到宗门').click();
   await expect(page.getByRole('heading', { name: '青云剑宗', exact: true })).toBeVisible();
@@ -389,6 +399,7 @@ test('当日剩余扫荡次数少于扫荡令时，扫荡全部只补到 30 次�
   await openMap(page);
   const marker = page.locator('[data-node-id="qingshilin"]');
   await expect(marker).toContainText('扫荡 28/30');
+  await inspectMapNode(page,'青石林');
   await expect(page.locator('.atlas-itinerary')).toContainText('今日 28 / 30 次');
   await expect(page.locator('.atlas-summary')).toContainText('1/11');
   await expect(page.locator('.atlas-itinerary')).toContainText('地图扫荡令 10 枚');
@@ -399,8 +410,9 @@ test('当日剩余扫荡次数少于扫荡令时，扫荡全部只补到 30 次�
   const after = await saved(page);
   expect(after.mapProgress.dailySweepsByRealm?.qingshilin).toBe(30);
   expect(countUnlockedItem(after, 'map_token')).toBe(8);
-  expect(after.stamina.current).toBe(state.stamina.current);
-  await page.reload();
+  expect(after.stamina.current).toBe(state.stamina.current - 2);
+  await openMap(page);
+  await inspectMapNode(page,'青石林');
   await expect(page.locator('.atlas-itinerary')).toContainText('今日 30 / 30 次');
 });
 
@@ -418,7 +430,7 @@ for (const width of [375, 1280])
     p.mapProgress.realms.qingshilin.condition = { healthBp: 5200, spiritBp: 7300 };
     await seed(page, p);
     await openMap(page);
-    await button(page, '继续山中历练').click();
+    await inspectAtlasNode(page,'青石林');
     const track = page.locator('.expedition-dialog').getByRole('group', { name: '三段开荒进度' });
     await expect(track).toContainText('外围已破');
     await expect(track).toContainText('腹地4/10');
@@ -578,6 +590,7 @@ for (const width of [375, 1280]) {
           await page.screenshot({ path: `/private/tmp/expedition-e5/route-${step}-${width}-${dark ? 'dark' : 'light'}.png`, fullPage: true });
         }
         await page.reload();
+        await navigateTo(page,'大地图');
         await inspectAtlasNode(page, '青石林');
         await expect(chest).toBeDisabled();
       }
@@ -650,7 +663,7 @@ for (const width of [375,1280]) test(`九路轮换素材与明暗布局 ${width}
     const fresh=paths.filter(x=>x!=='encounter' && !seen.has(x));
     if(!fresh.length) continue;
     const page = await browser.newPage({viewport:{width,height:900}});
-    await seed(page,p); await openMap(page); await button(page,'继续山中历练').click();
+    await seed(page,p); await openMap(page); await inspectAtlasNode(page,'青石林');
     const panel=page.locator('.expedition-dialog');
     for(const path of fresh) {
       const card=panel.getByRole('button',{name:`选择${PATH_NAMES[path]}`,exact:true});
@@ -675,7 +688,7 @@ for(const [width,height] of [[375,667],[390,844],[1280,720],[1920,1080]]) test(`
     const p=ready();p.mapProgress.currentMapNodeId='qingshilin';
     p.mapProgress.realms.qingshilin.exploration=exploration;
     p.mapProgress.realms.qingshilin.chain={step:0,closed:true};
-    await seed(page,p);await openMap(page);await button(page,'继续山中历练').click();
+    await seed(page,p);await openMap(page);await inspectAtlasNode(page,'青石林');
     const dialog=page.locator('.expedition-dialog');
     const box=await dialog.evaluate(el=>({overflow:el.scrollHeight-el.clientHeight,inner:el.querySelector('.scroll-modal-page')!.scrollHeight-el.querySelector('.scroll-modal-page')!.clientHeight,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom}));
     expect(box.overflow).toBeLessThanOrEqual(1);expect(box.inner).toBeLessThanOrEqual(1);
@@ -689,6 +702,15 @@ for(const [width,height] of [[375,667],[390,844],[1280,720],[1920,1080]]) test(`
   }
 });
 
+async function pauseBeforeSettlement(page: Page) {
+  const report = page.locator('.battle-modal[open]');
+  await report.getByRole('button', { name: '暂停回放' }).click();
+  expect(await page.locator('.floating-text.is-action-notice').allTextContents()).not.toEqual(
+    expect.arrayContaining([expect.stringMatching(/已破|奖励已收入|挑战未成|藏物入戒|声望|负伤|气势碾压|奇遇链圆满/)]),
+  );
+  await expect(report.locator('.battle-settlement, .xl-win, .battle-drops')).toHaveCount(0);
+}
+
 for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉落，回放不改变余额 ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:width===375?667:720});
   const p=fighter();p.mapProgress.currentMapNodeId='qingshilin';p.mapProgress.realms.qingshilin.exploration=29;
@@ -696,10 +718,13 @@ for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉
   await button(page,'挑战守关 Boss · 1 精力').click();
   const report=page.locator('.battle-modal[open]');
   await expect(report).toBeVisible();
+  await pauseBeforeSettlement(page);
   await report.getByRole('button',{name:'跳过直达结算'}).click();
+  await expect(report.locator('.battle-settlement')).toContainText('声望 +');
   await expect(report.locator('.xl-night')).toHaveAttribute('src','/assets/battle/scenes/map_qingshilin.webp');
   await expect(report.locator('[data-unit="player"] .xl-portrait img')).toHaveAttribute('src','/assets/npc/npc_youth_m1.webp');
-  const drops=report.getByRole('region',{name:'本次掉落'});
+  if(width===375) await report.getByRole('button',{name:/^掉落 ·/}).click();
+  const drops=page.getByRole('region',{name:'本次掉落'});
   await expect(drops).toBeVisible();
   const reward=getSecretRealmConfig('qingshilin')!.bossReward;
   await expect(drops).toContainText(`+${reward.spiritStones}`);
@@ -710,9 +735,9 @@ for (const width of [375,1280]) test(`秘境战报右侧显示实际已结算掉
   await expect(drops).toBeInViewport({ratio:1});
   const before=(await saved(page)).resources.spiritStone;
   if(width===375){
-    expect(stage!.height).toBeGreaterThan(480);
-    await drops.getByRole('button',{name:/掉落/}).click();
-    await drops.getByRole('button',{name:'收起'}).click();
+    expect(stage!.height).toBeGreaterThan(page.viewportSize()!.height * 0.7);
+    await expect(report.locator(".xl-stage")).toBeInViewport({ratio:1});
+    await page.getByRole('dialog',{name:'本次掉落'}).getByRole('button',{name:'关闭',exact:true}).click();
   }
   await report.screenshot({path:`/private/tmp/battle-actual-drops-${width}.png`});
   await report.getByRole('button',{name:'关闭',exact:true}).click();
@@ -752,7 +777,7 @@ for (const width of [375, 1280]) test(`川国图鉴扩池：新首领预告、�
   await expect.poll(async () => (await saved(page)).mapProgress.realms.qingshilin.bossDefeated).toBe(true);
 });
 
-for (const width of [375,1280]) test(`每日秘境云端战报只打开一次且逐层返回 ${width}`,async({page})=>{
+for (const width of [375,1280]) test(`每日秘境云端战报只打开一次且逐层返回 ${width}`,async({page}, info)=>{
   await page.setViewportSize({width,height:900});
   await seed(page,ready());
   await openMap(page);
@@ -762,9 +787,95 @@ for (const width of [375,1280]) test(`每日秘境云端战报只打开一次且
   const report = page.getByRole('dialog',{name:'秘境守关战报'});
   await expect(report.locator('.xl-night')).toHaveAttribute('src','/assets/secret-realms/ice.webp');
   await expect(page.locator('.battle-modal[open]')).toHaveCount(1);
+  await pauseBeforeSettlement(page);
+  await report.screenshot({path: info.outputPath('paused.png')});
+  await report.getByRole('button',{name:width===375?'跳过直达结算':'继续回放'}).click();
+  await expect(report.locator('.battle-settlement')).toContainText(/第1层已破|挑战未成/, {timeout: 20000});
+  await report.screenshot({path: info.outputPath('settled.png')});
   await report.getByRole('button',{name:'关闭',exact:true}).click();
+  const beforeReplay = (await saved(page)).inventory;
+  await page.locator('.secret-report').click();
+  await pauseBeforeSettlement(page);
+  await report.getByRole('button',{name:'跳过直达结算'}).click();
+  await expect(report.locator('.battle-settlement')).toHaveCount(1);
+  await report.getByRole('button',{name:'关闭',exact:true}).click();
+  expect((await saved(page)).inventory).toEqual(beforeReplay);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading',{name:'七境洞天'})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(button(page,'进入秘境地图')).toBeVisible();
+});
+
+test('地图扫荡全部按可用精力截断，先扣当日再扣储备，精力耗尽后保留剩余令牌', async ({page})=>{
+  let p=ready();
+  p.mapProgress.currentMapNodeId='qingshilin';
+  p.mapProgress.visitedRealmIds=['qingshilin'];
+  p.mapProgress.realms.qingshilin={exploration:30,bossDefeated:true,claimedMilestones:[]};
+  p=addItem(p,'map_token',10).nextState;
+  p.stamina.current=1;
+  p.stamina.reserve=2;
+  await seed(page,p);
+  await openMap(page);
+  await inspectMapNode(page,'青石林');
+  await expect(button(page,'扫荡 ×5')).toBeDisabled();
+  await button(page,'扫荡 · 全部').click();
+  const loot=page.getByRole('dialog',{name:'历练所得'});
+  await expect(loot).toContainText('扫荡 3 次 · 消耗地图扫荡令 3 枚 · 精力 3 点');
+  await loot.getByRole('button',{name:'收入行囊'}).click();
+  await expect(button(page,'扫荡 · 全部')).toBeDisabled();
+  const after=await saved(page);
+  expect(after.stamina).toMatchObject({current:0,reserve:0});
+  expect(countUnlockedItem(after,'map_token')).toBe(7);
+  expect(after.mapProgress.dailySweepsByRealm?.qingshilin).toBe(3);
+});
+
+test('每日秘境失利也要等回放结束才报结果，自动挑战不再续战', async ({page}) => {
+  const p = ready();
+  p.realm.realmId = 'foundation';
+  p.realm.periodIndex = 2;
+  p.lifespan.base = getRealmConfig('foundation').baseLifespan;
+  p.dailyRealms = {...shared.dailyRealmState(p), cleared: {ice: 5}};
+  await seed(page, p);
+  await openMap(page);
+  await button(page, '进入秘境地图').press('Enter');
+  await page.getByRole('button', {name: /冰凤岛/}).click();
+  await button(page, '自动挑战').click();
+  await pauseBeforeSettlement(page);
+  const report = page.getByRole('dialog', {name: '秘境守关战报'});
+  await report.getByRole('button', {name: '跳过直达结算'}).click();
+  await expect(report.locator('.battle-settlement')).toContainText('挑战未成');
+  await report.getByRole('button', {name: '关闭', exact: true}).click();
+  await expect(button(page, '挑战第6层')).toBeEnabled();
+  expect((await saved(page)).dailyRealms?.cleared.ice).toBe(5);
+});
+
+test('普通地图守关响应丢失自动找回同一场，精力和声望只结算一次', async ({page}) => {
+  const p = fighter();
+  p.mapProgress.currentMapNodeId = 'qingshilin';
+  p.mapProgress.realms.qingshilin.exploration = 29;
+  await seed(page,p);
+  await openMap(page);
+  await inspectAtlasNode(page, '青石林');
+  const before = await saved(page);
+  const requests: string[] = [];
+  await page.route('**/api/sync/**', async route => {
+    const body = route.request().postDataJSON();
+    if (body.actions.at(-1)?.command?.type !== 'explore') return route.continue();
+    requests.push(body.qiRequestId);
+    const response = await route.fetch();
+    if (requests.length === 1) return route.abort();
+    return route.fulfill({ response });
+  });
+  await button(page, '挑战守关 Boss · 1 精力').click();
+  const battle = page.locator('.battle-modal[open]');
+  await expect(battle).toHaveCount(1, {timeout: 9000});
+  await pauseBeforeSettlement(page);
+  await battle.getByRole('button', {name:'跳过直达结算'}).click();
+  await expect(battle.locator('.battle-settlement')).toContainText('声望 +');
+  expect(requests).toHaveLength(2);
+  expect(requests[0]).toMatch(/^[0-9a-f]{32}$/);
+  expect(requests[1]).toBe(requests[0]);
+  const after = await saved(page);
+  expect(after.stamina.current + after.stamina.reserve).toBe(before.stamina.current + before.stamina.reserve - 1);
+  expect(after.reputation - before.reputation).toBe(shared.RENOWN.bosses[0]);
 });

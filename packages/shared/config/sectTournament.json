@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "version": 2,
+  "sectSparringBp": { "qi": 8400, "foundation": 7150, "jindan": 10000 },
   "note": "宗门大比（设计稿 docs/sect-tournament-design-draft.md）。judgeExponent 为快速判定的战力指数 k；upsetGapBp 为爆冷展示阈值（高战力 ≥ 低战力 × (1 + 阈值)）；只影响展示，不影响结算。",
   "judgeExponent": 4,
   "upsetGapBp": 1500,

@@ -1,0 +1,66 @@
+.estate-entry.game-btn {
+  justify-self:end;
+  color:var(--accent-jade);
+  font:600 15px var(--font-realm);
+  padding:6px 10px;
+  border:1px solid var(--accent-gold);
+  border-radius:12px 3px;
+  background:var(--bg-card);
+}
+.cave-header .cave-header-title:has(.estate-entry){grid-template-columns:1fr auto 1fr}
+.estate-dialog.scroll-modal{width:min(540px,96vw);max-height:94dvh}
+.estate-dialog .scroll-modal-page{overflow-y:auto;max-height:88dvh;overscroll-behavior:contain}
+.estate-book{padding:0;margin:0;min-width:0;border:none;line-height:1.55;color:var(--text-primary);font-size:15px}
+.estate-book h3{font:600 19px var(--font-realm);margin:12px 0 6px;color:var(--accent-jade)}
+.estate-book p{margin:7px 0}
+.estate-book [role=status]{color:var(--accent-jade);font-weight:600}
+.estate-book nav,.estate-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.estate-book nav{border-bottom:1px solid var(--border-subtle);padding-bottom:7px}
+.estate-book nav>*{flex:1}
+.estate-book .game-btn--custom{padding:7px 9px;border:1px solid var(--border-subtle);border-radius:8px 2px;min-height:36px}
+.estate-book [aria-pressed=true].game-btn{background:#286357;color:#fff8df;border-color:#bb975e}
+.estate-row label,.estate-row>input{flex:1;min-width:0}
+.estate-row input.game-input{width:100%;padding:6px;color:inherit;background:var(--bg-card);border:1px solid var(--border-subtle)}
+.estate-picture,.estate-lot{position:relative;border-radius:14px 3px;height:142px;background:linear-gradient(90deg,#142e2ab0,transparent),url(/assets/ui/cave_estate.webp) center 52% /cover;color:#fff4d6;font:600 21px var(--font-realm);padding:15px}
+.estate-picture span,.estate-anchor.game-btn{position:absolute;top:54%;right:10%;background:#1d453eee;border:1px solid #d7b579;border-radius:10px 3px;padding:5px 8px;color:#ffe2a8;font:600 14px var(--font-realm)}
+.estate-picture[data-site=west] span{left:10%;right:auto}
+.estate-anchor.game-btn{top:22%;right:28%;z-index:2}
+.estate-anchor.game-btn[data-site=west]{left:27%;right:auto}
+.estate-lot{height:116px;background:radial-gradient(ellipse at 20% 50%,#658e77,#224a43 50%,#193932);display:grid;grid-template-columns:32% 1fr;align-items:end}
+.estate-lot small{align-self:start;font-size:14px;margin-top:5px}
+.estate-lot i{grid-row:span 2;width:64px;height:76px;place-self:center;background:linear-gradient(125deg,#feefbe,#87cfac 35%,#336352 36%,#bba364 64%,#17413e 65%);clip-path:polygon(6% 80%,18% 33%,51% 2%,83% 24%,97% 76%,68% 98%,23% 92%)}
+@media(max-width:600px){
+  .estate-book{font-size:14px}
+  .estate-book .game-btn--custom{padding:6px}
+  .estate-anchor.game-btn{font-size:12px;top:16%;padding:4px}
+  .estate-dialog .scroll-modal-page{padding-inline:14px}
+}
+@media(max-height:720px){
+  .estate-dialog .scroll-modal-page{padding-block:10px}
+  .estate-dialog .scroll-modal-title{margin-bottom:8px;font-size:21px}
+  .estate-dialog .scroll-modal-title:after{margin-top:5px}
+  .estate-dialog .scroll-modal-close{top:3px}
+  .estate-book nav,.estate-row{margin-block:5px}
+  .estate-book p{margin-block:5px}
+}
+.estate-receipt{border-top:1px solid var(--border-subtle);margin:10px 0;padding-top:8px}
+.estate-receipt summary{cursor:pointer;color:var(--accent-jade)}
+.estate-goal.game-btn,.estate-seed,.estate-cost{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.estate-goal.game-btn{padding:7px 16px;width:100%;text-align:left;background:linear-gradient(95deg,#749c7a25,#c99d4a15);border-block:1px solid var(--border-subtle);color:var(--text-primary)}
+.estate-goal span{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.estate-goal b,.estate-goal strong,.estate-book summary{color:var(--accent-jade);cursor:pointer}
+.estate-goal b{white-space:nowrap}
+.estate-goal small,.estate-seed small{display:block;color:var(--text-secondary);font-size:13px}
+.estate-checks{list-style:none;margin:10px 0;padding:0}
+.estate-checks li{padding:4px 0;border-bottom:1px solid var(--border-subtle)}
+.estate-checks li:before{content:'○';margin-right:10px}
+.estate-checks [data-met=true]:before{content:'✓';color:var(--accent-jade)}
+.estate-cost{background:#aa905016;padding:8px;font-size:13px;margin-bottom:12px}
+.estate-cost b{display:block}
+.estate-seed{border-top:1px solid var(--border-subtle);padding:14px 0}
+.estate-book progress{width:100%;accent-color:var(--accent-jade)}
+@media(max-width:600px){
+ .estate-goal.game-btn{padding:5px 10px;font-size:14px}
+ .estate-goal span{display:block}
+ .estate-goal small{font-size:12px}
+}

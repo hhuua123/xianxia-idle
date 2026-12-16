@@ -1,0 +1,55 @@
+.auction-dialog.scroll-modal{width:min(810px,97vw)}
+.auction-dialog .scroll-modal-page{max-height:91dvh}
+.auc{max-width:530px;margin:auto}
+.auc:has(.auc-table){max-width:none}
+.auc .game-btn{min-height:36px}
+.auc-bar,.auc-lot,.auc-lot>.game-btn:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.auc-bar{margin:7px 0}
+.auc-lot{border-bottom:1px solid var(--border-subtle);padding:5px 0}
+.auc-lot>.game-btn:first-child{flex:1;text-align:left;white-space:normal}
+.auc-lot span:nth-child(2){flex:1}
+.auc-lot span:last-child{text-align:right;color:var(--accent-jade)}
+.auc-lot img{width:45px;height:45px;object-fit:contain}
+.auc-lot [aria-pressed]{font-size:22px;color:var(--accent-gold);width:36px}
+.auc small{display:block;font-size:13px;font-weight:400}
+.auc summary{cursor:pointer;color:var(--accent-jade)}
+.auc-table{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:18px}
+.auc-show,.auc-pay,.auc.welcome{text-align:center}
+.auc.welcome img{width:128px;border-radius:50%;margin:auto}
+.auc-show{background:radial-gradient(ellipse, #d2ae562c,transparent 70%)}
+.auc-object{display:block;width:150px;height:150px;object-fit:contain;margin:14px auto;filter:drop-shadow(0 6px 6px #72501f44)}
+.auc-seats{display:grid;grid-template-columns:repeat(5,1fr);font:600 14px var(--font-realm);text-align:center;gap:5px}
+.auc-seats img{width:44px;height:44px;border-radius:50%;border:1px solid var(--accent-gold);display:block;margin:4px auto}
+.auc-seats [data-lead=true],.auc-pay strong{color:var(--accent-jade)}
+.auc-seats [data-lead=true] img{outline:2px solid var(--accent-jade)}
+.auc-seats.roster{grid-template-columns:repeat(3,1fr)}
+.auc-pay{display:grid;gap:7px;padding:16px;border:1px solid var(--accent-gold);border-radius:6px}
+.auc-pay strong{font:700 32px Georgia}
+.auc-pay b{color:var(--accent-cinnabar,#ab402b)}
+@media(max-width:680px){
+.auc-table{grid-template-columns:1fr;gap:8px}
+.auc-object{width:86px;height:86px;margin:5px auto}
+.auc-seats img{width:34px;height:34px}
+.auc-pay{padding:7px;gap:4px}
+.auc h3,.auc p{margin:4px 0}
+.auc-lot img{width:36px;height:36px}
+.auc-lot .game-btn{font-size:14px}
+.auc-lot,.auc-lot>.game-btn:first-child{gap:4px}
+}
+.estate-dialog.auction-dialog.scroll-modal{width:min(820px,97vw)}
+.auction-dialog .scroll-modal-page{padding:12px 18px}
+.auc-show{position:relative;isolation:isolate}
+.auc-show:before{content:'';position:absolute;inset:0;z-index:-1;background:url('/assets/ui/market_gate_bg.webp') right center/auto 85% no-repeat;opacity:.35;mask-image:linear-gradient(transparent,#000 50%,transparent 95%)}
+.auc-object{background:radial-gradient(circle,#fff9dcaa 40%,#d4a84d36 65%,transparent 70%);border-radius:50%;outline:1px solid #bb995785;outline-offset:4px}
+.auc-pay .auc-gold{background:linear-gradient(#ffecc3,#efd393);color:#613a18}
+.auc .auc-lot .game-btn:first-child{border:none;padding:3px}
+@media(max-width:680px){
+.estate-dialog.auction-dialog .scroll-modal-page{padding:8px 12px}
+.auc-table .auc-show h3{margin:2px 0;font-size:22px}
+.auc-table .auc-pay p,.auc-table .auc-show p{margin:2px 0;font-size:13px}
+.auc .auc-bar{margin:0;font-size:14px}
+.auc .auc-pay{gap:3px;grid-template-columns:1fr 1fr}
+.auc-pay>*{grid-column:1/-1}
+.auc .auc-pay:has(.auc-gold) .game-btn:not(.game-btn--link){grid-column:auto;padding-inline:2px;font-size:14px}
+.auc-object{margin:9px auto}
+}

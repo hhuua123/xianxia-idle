@@ -133,6 +133,7 @@ for (const [width, theme] of [[375, 'light'], [1280, 'dark']] as const) {
     await page.goto('/');
     await login(page, `browser_pet_buy_${width}`);
     if (theme === 'dark') await toggleTheme(page);
+    test.setTimeout(65000);
     const net = injector(page);
     await net.attach();
     let supplies = await openPetSource(page, '物资');
@@ -145,7 +146,7 @@ for (const [width, theme] of [[375, 'light'], [1280, 'dark']] as const) {
     await closeSupplies(page);
     await expect(banner(page)).toContainText('结果待核对');
     await expect(banner(page)).toContainText('勿重复购买');
-    await expect(checkButton(page)).toBeEnabled();
+    await expect(checkButton(page)).toHaveCount(0);
     const held = await session(page);
     expect(held).toMatchObject({ version: before.version, pending: 1, marrow: before.marrow, bought: before.bought, stones: before.stones });
     await page.screenshot({ path: `${EVIDENCE}/sync-unconfirmed-${width}-${theme}.png`, fullPage: true });
@@ -153,8 +154,8 @@ for (const [width, theme] of [[375, 'light'], [1280, 'dark']] as const) {
     // 错误回执（actionId / 报价 / 价格版本）都不能被当作成功。
     for (const fault of ['wrong-action', 'wrong-quote', 'wrong-price'] as const) {
       net.stick(fault);
-      await checkButton(page).click();
-      await expect(checkButton(page)).toBeEnabled();
+      await expect.poll(() => net.log.some(e => e.fault === fault), {timeout: 36000}).toBe(true);
+      await expect(checkButton(page)).toHaveCount(0);
       await expect(banner(page)).toContainText('结果待核对');
       expect(await session(page)).toMatchObject({ pending: 1, marrow: before.marrow });
     }
@@ -188,6 +189,7 @@ for (const [width, theme] of [[375, 'light'], [1280, 'dark']] as const) {
 
 test('V3 响应丢失/网络错误保留原请求；409/422/503 不写成零扣费，就地核对只结算一次', async ({ page }) => {
   await page.goto('/');
+  test.setTimeout(110000);
   await login(page, 'browser_pet_buy_codes');
   const net = injector(page);
   await net.attach();
@@ -198,21 +200,22 @@ test('V3 响应丢失/网络错误保留原请求；409/422/503 不写成零扣�
   net.stick('drop-after-commit');
   await marrowRow(supplies).getByRole('button', { name: '购买灵兽洗髓丹' }).click();
   await expect(marrowRow(supplies).getByRole('button', { name: '购买灵兽洗髓丹' })).toBeDisabled();
-  await closeSupplies(page);
+  await expect(supplies).toBeHidden();
   await expect(banner(page)).toBeVisible();
-  await expect(checkButton(page)).toBeEnabled();
+  await expect(checkButton(page)).toHaveCount(0);
   expect(await session(page)).toMatchObject({ pending: 1, marrow: before.marrow });
 
   for (const fault of ['empty-results', 'status-409', 'status-422', 'status-503'] as const) {
     net.stick(fault);
-    await checkButton(page).click();
-    await expect(checkButton(page)).toBeEnabled();
+    await expect.poll(() => net.log.some(e => e.fault === fault), {timeout: 36000}).toBe(true);
+    await expect(checkButton(page)).toHaveCount(0);
     await expect(banner(page)).toBeVisible();
     expect(await session(page)).toMatchObject({ pending: 1, marrow: before.marrow, stones: before.stones });
   }
 
   net.stick(null);
-  await checkButton(page).dblclick();
+  // 自动重试在飞行中也会收起待确认文案，应以持久化队列真正结清为准。
+  await expect.poll(async () => (await session(page)).pending, {timeout: 68000}).toBe(0);
   await expect(banner(page)).toHaveCount(0);
   const after = await session(page);
   expect(after).toMatchObject({ pending: 0, marrow: before.marrow + 1, serial: before.serial + 1, version: before.version + 1 });

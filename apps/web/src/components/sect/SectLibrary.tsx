@@ -1,3 +1,4 @@
+import { BookEffects } from '../gongfa/GongfaEffects';
 import { GameButton } from '../game/GameButton';
 import {ArtifactSectEntry} from '../neishi/ArtifactWorkshop';
 import { PhonePages } from '../phone/PhonePages';
@@ -28,6 +29,7 @@ export function SectLibrary({player,sect,run}:{player:PlayerState;sect:SectConfi
  const detail=item&&current?<>
   <header><h3><ItemName itemId={item.id}>{skill?.name??item.name}</ItemName></h3><p>{categories[skill?.category??'misc']} {skill&&<ItemGrade itemId={item.id}/>}</p></header>
   {skill?<GongfaArtwork className="library-book-main" skillId={skill.id} size="main"/>:<img className="library-book-main" src={item.icon} alt=""/>}
+  {skill && <BookEffects skill={skill} player={player} />}
   <p className="library-description">{skill?.intro??item.description}</p>
   <dl className="library-facts"><div><dt>参悟境界</dt><dd>{current.realmId?<RealmLabel realmId={current.realmId}/>: '通用'}</dd></div>
    {learned?<div><dt>研习进度</dt><dd>已习得 <GameNumber value={learned.row.level}/> 层</dd></div>:offer&&<div><dt>所需贡献</dt><dd><GameNumber value={offer.price}/> / 持有 <GameNumber value={player.sect.contribution}/></dd></div>}

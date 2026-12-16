@@ -44,3 +44,20 @@
 .forge-page .forge-refine{margin-top:18px;padding-top:0;border-top:1px solid #ac96695c}.forge-refine summary{display:list-item;list-style:disclosure-closed inside;min-height:48px;padding-block:14px;font:500 14px var(--font-ui);cursor:pointer}.forge-refine[open] summary{list-style-type:disclosure-open}.forge-refine summary>span{float:right;font-size:12px;color:var(--text-secondary)}.forge-refine summary:focus-visible{outline:2px solid var(--forge-ink);outline-offset:2px}
 .dark .forge-page .forge-craft-status{color:#acd7bd}.dark .forge-page .forge-craft-status[data-blocked=true],.dark .forge-page .alch-materials .short{color:#f0aa96}
 @media(max-width:999px){.forge-folio-scroll{overflow:visible;flex:none}.forge-page .alch-prescription{overflow:hidden;padding-bottom:42px}}
+.forge-modes {display:flex;justify-content:center;gap:8px;padding:4px;background:var(--bg-card);border-bottom:1px solid #977a4d66}
+.forge-modes button {width:138px;min-height:38px}
+.forge-bag-art {width:54px;height:54px;vertical-align:middle;margin-right:8px}
+.forge-page .alch-library .forge-plans {display:flex; flex-direction:column;gap:10px}
+.forge-page .forge-plans>button {background:#fffaf0ed;gap:12px;min-height:84px;padding:8px 12px}
+.forge-page .forge-plans>button[aria-pressed=true] {background:#f4e2bd}
+.forge-page .forge-plans img {width:62px;height:62px;flex:none;display:block}
+@media(max-width:999px) {
+  .forge-page .alch-library:has(.forge-plans) h2 {margin-top:16px}
+  .forge-page .alch-library .forge-plans {padding-bottom:12px}
+}
+
+.forge-page .alch-timer .forge-collect {
+  flex: 0 0 78px;
+  min-height: 40px;
+  padding: 4px 10px;
+}

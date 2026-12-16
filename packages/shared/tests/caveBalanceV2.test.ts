@@ -74,29 +74,29 @@ describe('洞府数值 V2：升级灵木与仓容量曲线', () => {
 });
 
 describe('洞府数值 V2：每轮产出与灵粮消耗', () => {
-  it('灵脉每灵仆 1，其余每灵仆 2；灵粮消耗 灵脉 3、林场 2、药园/矿场 4、灵田 0', () => {
+  it('灵脉每灵仆 0.1，灵田 3，其余每灵仆 2；灵粮消耗 灵脉 3、林场 2、药园/矿场 4、灵田 0', () => {
     const p = create();
-    expect(g.CAVE_V2_IDS.map(id => g.caveV2Output(p, id))).toEqual([2, 2, 2, 2, 1]);
+    expect(g.CAVE_V2_IDS.map(id => g.caveV2Output(p, id))).toEqual([3, 2, 2, 2, 0.1]);
     expect(Object.fromEntries(g.CAVE_V2_IDS.map(id => [id, g.caveV2Wage(p, id)])))
       .toEqual({ farm: 0, forest: 2, mine: 4, garden: 4, vein: 3 });
   });
 
   it('一轮结算：先发灵粮，发得起才产出', () => {
     const p = create();
-    p.caveServants = { farm: 5, forest: 1, mine: 1, garden: 1, vein: 1 };
-    expect(g.getCavePayroll(p)).toMatchObject({ gross: 10, wages: 13, canPay: false });
-    expect(g.applyCultivationTime(p, 10000).nextState.resources).toMatchObject({ food: micro(10), wood: 0, iron: 0, herb: 0, rawOre: 0 });
+    p.caveServants = { farm: 4, forest: 1, mine: 1, garden: 1, vein: 1 };
+    expect(g.getCavePayroll(p)).toMatchObject({ gross: 12, wages: 13, canPay: false });
+    expect(g.applyCultivationTime(p, 10000).nextState.resources).toMatchObject({ food: micro(12), wood: 0, iron: 0, herb: 0, rawOre: 0 });
     p.resources.food = micro(100);
     const paid = g.applyCultivationTime(p, 10000);
     expect(paid.summary.cavePaidRounds).toBe(1);
-    expect(paid.nextState.resources).toMatchObject({ food: micro(97), wood: micro(2), iron: micro(2), herb: micro(2), rawOre: micro(1) });
+    expect(paid.nextState.resources).toMatchObject({ food: micro(99), wood: micro(2), iron: micro(2), herb: micro(2), rawOre: micro(0.1) });
   });
 
-  it('初始 7 灵田 + 林场/药园/矿场各 1：每轮净增 4 灵粮', () => {
+  it('初始 7 灵田 + 林场/药园/矿场各 1：每轮净增 11 灵粮', () => {
     const p = create();
     expect(p.caveServants).toEqual({ farm: 7, forest: 1, garden: 1, mine: 1, vein: 0 });
-    expect(g.getCavePayroll(p)).toMatchObject({ gross: 14, wages: 10, canPay: true });
-    expect(g.applyCultivationTime(p, 10000).nextState.resources).toMatchObject({ food: micro(4), wood: micro(2), iron: micro(2), herb: micro(2) });
+    expect(g.getCavePayroll(p)).toMatchObject({ gross: 21, wages: 10, canPay: true });
+    expect(g.applyCultivationTime(p, 10000).nextState.resources).toMatchObject({ food: micro(11), wood: micro(2), iron: micro(2), herb: micro(2) });
   });
 });
 

@@ -163,9 +163,10 @@ async function main() {
   joint.state.realm={...joint.state.realm,realmId:'foundation',periodIndex:0,layer:1};
   joint.state.lifespan.base=220;joint.state.spiritArrayLevel=20;joint.state.spiritQi=100;
   joint.state.caveServants={farm:0,forest:0,mine:0,garden:0,vein:0};
-  joint.state.qiV2!.rootTested=true;joint.state.qiV2!.pool='1000';
-  joint.state.resources={...joint.state.resources,wood:unitsToMicros(115),iron:unitsToMicros(101),
-    herb:unitsToMicros(101),spiritStone:unitsToMicros(505)};
+  joint.state.mapProgress.lessons=[...GUIDE_MODULES];joint.state.qiV2!.rootTested=true;joint.state.qiV2!.pool='1000';
+  joint.state.caveFacilityLevels.forest=joint.state.caveFacilityLevels.mine=joint.state.caveFacilityLevels.garden=25;
+  joint.state.resources={...joint.state.resources,wood:unitsToMicros(9245),iron:unitsToMicros(6164),
+    herb:unitsToMicros(6164),spiritStone:unitsToMicros(505)};
   await storage.createUser('browser_joint_economy',await hash('browser-joint-password',4),joint);
   const alchemySave=initialSave(Date.now());
   alchemySave.state.realm.realmId='foundation';alchemySave.state.lifespan.base=getRealmConfig('foundation').baseLifespan;

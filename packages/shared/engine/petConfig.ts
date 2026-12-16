@@ -7,6 +7,10 @@ import { deepFreeze } from './configValidate';
 
 export const PET_SYSTEM_VERSION = 2 as const;
 export const PET_CONFIG = deepFreeze(file);
+export const PET_PAVILION = {
+  stones: PET_CONFIG.pavilionPetPrice,
+  limit: PET_CONFIG.rewards.dailyShopLimits.petsTotal,
+} as const;
 export const PET_PRICE_VERSION = PET_CONFIG.stonePricing.version;
 
 export const petRealmIndex = (realm: RealmProgress['realmId']) =>
@@ -51,8 +55,8 @@ if (PET_CONFIG.forms.length !== 24 ||
       const row = petStonePrices(realm);
       return row.realmId !== realm || !Number.isSafeInteger(row.D) || row.D < 1 ||
         row.D !== row.oreStonesDaily + row.wandererGiftFloor + row.sectSalary - row.mandatoryDailyStone ||
-        [row.breakthrough, row.pet, row.coupon, row.essence, row.marrow]
-          .some((cost, i) => cost !== Math.ceil(row.D * [10, 20, 1, 2, 2][i] / 100));
+        [row.breakthrough, row.coupon, row.essence, row.marrow]
+          .some((cost, i) => cost !== Math.ceil(row.D * [10, 1, 2, 2][i] / 100));
     })) {
   throw new Error('Invalid Pet V2.1 form or price data');
 }

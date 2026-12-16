@@ -191,3 +191,20 @@ test('内部大比前八：颁奖页资格卡直达川国报名，川国大比�
   await expect(chuanguo.getByText(/川国大比 · 练气场魁首/)).toBeVisible();
   await expect(chuanguo.getByText('川国大比 · 已获资格')).toHaveCount(0);
 });
+
+test('金丹无需内部选拔，执法堂提示并直接开放川国场', async ({page}) => {
+  await page.setViewportSize({width:375, height:812});
+  const player = ready();
+  player.realm.realmId = 'jindan';
+  player.lifespan.base = getRealmConfig('jindan').baseLifespan;
+  await seed(page, player);
+  await openDesk(page);
+  await expect(page.getByRole('button', {name:'川国大比'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button', {name:'击鼓报名'}).click();
+  const battle = page.getByRole('dialog', {name:'川国大比 · 金丹场'});
+  await expect(battle).toBeVisible();
+  await noOverflow(page);
+  await battle.getByRole('button', {name:'跳过', exact:true}).click();
+  await battle.getByRole('button', {name:'跳过至颁奖'}).click();
+  await expect(battle.getByLabel('本场所得')).toContainText('已发放');
+});

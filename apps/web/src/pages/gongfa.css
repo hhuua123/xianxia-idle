@@ -658,8 +658,8 @@
 .scroll-modal.gongfa-manual-modal { width: min(680px, calc(100vw - 24px)); }
 .gongfa-manual-intro {
   display: grid;
-  grid-template-columns: minmax(0, 252px) minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 145px) minmax(0, 1fr);
+  align-items: center;
   gap: 0.8rem;
   margin-bottom: 0.7rem;
 }
@@ -733,8 +733,9 @@
   color: var(--text-secondary);
 }
 @media (max-width: 540px) {
-  .gongfa-manual-intro { grid-template-columns: minmax(0, 1fr); }
-  .gongfa-manual-intro img { max-width: 220px; justify-self: center; }
+  .gongfa-manual-intro { grid-template-columns: min(25vw, 96px) minmax(0, 1fr); margin-bottom: 4px; }
+  .gongfa-manual-intro p { margin: 2px 0; font-size: 14px; }
+  .gongfa-manual-modal .gongfa-level-preview { margin: 4px 0; }
   .gongfa-stage-controls { margin-inline: 0.25rem; padding-inline: 0.35rem; }
   .gongfa-stage-attack { min-height: 0; border: 0; }
   .gongfa-stage-attack .gongfa-stage-background { display: none; }

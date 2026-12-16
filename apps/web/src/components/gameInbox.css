@@ -18,7 +18,7 @@
   box-shadow: 0 0 0 1px #fff4dc;
 }
 @container lobby (max-width:540px) and (max-aspect-ratio:4/3) {
-  .lv2-resources:has(.inbox-trigger) .lv2-resource:first-child {
+  .lv2-resources:has(.inbox-trigger) .lv2-resource:first-child:not(:only-child) {
     display: none;
   }
   .lv2-topbar:has(.inbox-trigger) .lv2-title {
@@ -155,3 +155,14 @@
   background: #ab987518;
   border-radius: 50%;
 }
+.game-inbox .scroll-modal-page {max-height:86dvh;overflow:auto;overscroll-behavior:contain}
+.inbox-categories {display:flex;gap:4px;margin-top:10px}
+.inbox-categories .game-btn {flex:1;min-height:36px;font-size:13px;white-space:nowrap;color:var(--text-secondary)}
+.inbox-categories .game-btn[aria-pressed=true] {background:#296453;color:#fff8df;border-radius:9px 2px}
+.inbox-row {position:relative}
+.inbox-row[data-unread=true]::before {content:'';position:absolute;left:20px;top:calc(50% - 13px);width:8px;height:8px;border-radius:50%;background:#bd3626;box-shadow:0 0 0 1px var(--bg-card)}
+.inbox-trigger.game-btn i {background:#dd382b;width:10px;height:10px}
+.dark .inbox-panel,.dark .inbox-row {color:var(--text-primary)}
+.dark .inbox-row small,.dark .inbox-panel header {color:var(--text-secondary)}
+.dark .inbox-panel button:not(.seal-button),.dark .inbox-row svg,.dark .inbox-row em {color:var(--text-primary)}
+@media(max-width:540px){.game-inbox .scroll-modal-page{padding-inline:14px}}

@@ -1,3 +1,5 @@
+import { grantRenown } from './renown';
+import { RENOWN } from '../config/renown';
 import { isStoryCompleted } from './story';
 import { TIANCHUAN, moduleUnlocked } from './guide';
 import { MAP_START_NODE_ID } from '../types/map';
@@ -33,7 +35,7 @@ import { consumeStamina } from './stamina';
 import { keyedHash32, keyedUniform, isValidRngKeyPart } from './prng';
 import { runTeamBattle } from './combatEngine';
 import { BATTLE_FORMATIONS, createEnemyUnit, groupScaleBp, pickGroupSize } from './battleFormations';
-import { createPlayerCombatUnit } from './stats';
+import { createPlayerCombatUnit,createPlayerTeam } from './stats';
 import { battlePortraitPath } from './portraits';
 import { grantMapReward } from './mapRewards';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
@@ -274,7 +276,7 @@ function battle(
     player.spirit = Math.floor((player.stats.spirit * worn.spiritBp) / 10000);
   }
   const domination = kind !== 'ambush' && canDominateExpedition(next,cfg);
-  const report = domination ? null : runTeamBattle({ allies: [player], enemies: foes }, random.battleSeed);
+  const report = domination ? null : runTeamBattle({ allies: createPlayerTeam(next,player), enemies: foes }, random.battleSeed);
   const d = detail(kind, domination ? '气势碾压，群妖俯首，战利品归入纳戒。'
     : report!.winner === 'player' ? '战意收束，战利品归入纳戒。' : '力有未逮，负伤退回段首。');
   if (domination) d.domination = true;
@@ -301,8 +303,9 @@ function battle(
     const granted = grantMapReward(next, d.reward);
     if (!granted.ok) return granted;
     next = granted.nextState;
-    next.sect.reputation += d.reputationGained;
-    next.reputation += d.reputationGained;
+    if (kind==='boss' && !next.mapProgress.realms[cfg.id].bossDefeated)
+      d.reputationGained=RENOWN.bosses[cfg.order-1]??0;
+    if(!grantRenown(next,d.reputationGained)) return rejectAction(next,'resource_overflow');
     const progress = next.mapProgress.realms[cfg.id];
     // 胜过段末战即进入新的一段，状态回满；普通战斗把余量带到下一步。
     if (kind === 'boss' || kind === 'elite') resetStage(progress);
@@ -711,13 +714,16 @@ export function sweepSecretRealm(
     return rejectAction(state, 'realm_daily_limit');
   if (state.mapProgress.actionNonce + times > MAX_MAP_ACTION_NONCE)
     return rejectAction(state, 'map_nonce_overflow');
-  const spent = consumeProgressionItem(state,'map_token',times);
-  if (!spent.ok) return spent;
+  const tokens = consumeProgressionItem(state, 'map_token', times);
+  if (!tokens.ok) return tokens;
+  const cost = times * MAP_CONFIG.exploreCost;
+  const spent = consumeStamina(tokens.nextState, cost);
+  if (!spent.ok) return rejectAction(state, spent.reason);
   let next = spent.nextState;
   next.mapProgress.dailySweepsByRealm={...next.mapProgress.dailySweepsByRealm,[cfg.id]:(state.mapProgress.dailySweepsByRealm?.[cfg.id]??0)+times};
   const d = detail('sweep', `扫荡 ${times} 次，山河已入行囊。`);
   const encountered:string[]=[];
-  d.staminaSpent = 0;
+  d.staminaSpent = cost;
   d.times = times;
   for (let i = 0; i < times; i++) {
     next.mapProgress.actionNonce++;
@@ -761,7 +767,7 @@ export function autoRunSecretRealm(state:PlayerState,realmId:string,seed:BattleS
   const spent=consumeStamina(state,MAP_CONFIG.exploreCost);if(!spent.ok)return spent;
   let next=spent.nextState;next.mapProgress.actionNonce++;
   const random=rng(seed,next.mapProgress.actionNonce),enemy=cfg.enemies[Math.floor(random.roll(8)*cfg.enemies.length)];
-  const report=runTeamBattle({allies:[createPlayerCombatUnit(next)],enemies:[createEnemyUnit(enemy,0,{scaleBp:10000})]},random.battleSeed);
+  const report=runTeamBattle({allies:createPlayerTeam(next),enemies:[createEnemyUnit(enemy,0,{scaleBp:10000})]},random.battleSeed);
   const won=report.winner==='player',d=detail('autoRun',won?'自动历练获胜，战利品已入纳戒。':'自动历练失利，已停止。');
   d.staminaSpent=MAP_CONFIG.exploreCost;d.battles=[{kind:'battle',title:cfg.name+' · 自动历练',report,realmId:cfg.id}];
   if(won){d.reward=petBloodMapReward(next,cfg,random,rollDrops(cfg,random));const grant=grantMapReward(next,d.reward);if(!grant.ok)return rejectAction(state,grant.reason);next=grant.nextState;}
@@ -787,7 +793,7 @@ export function fightTianchuan(state: PlayerState, stage: number, seed: BattleSe
     name: foe.name, activeSkillIds: [],
     stats: { ...TIANCHUAN.base, health: level.hp, attack: level.attack },
   }, 0, { kind: 'cultivator', portrait: foe.image });
-  const report = runTeamBattle({ allies: [createPlayerCombatUnit(next)], enemies: [enemy] }, random.battleSeed);
+  const report = runTeamBattle({ allies: createPlayerTeam(next), enemies: [enemy] }, random.battleSeed);
   const won = report.winner === 'player';
   const final = stage === TIANCHUAN.stages.length;
   const d = detail('battle', won ? (final ? '天川十关已破，结识道友苏若竹。' : '街巷平定，下一关已开启。') : '暂退一步，调整配招后再战。');

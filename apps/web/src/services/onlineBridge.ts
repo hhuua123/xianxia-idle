@@ -10,7 +10,7 @@ import {
 } from '@xianxia/shared';
 import { resetGameSession, useGameStore } from '../stores/gameStore';
 import { syncClient, type SyncClient } from './syncClient';
-import { backgroundReceipt, currentBattleScene, leaveBattleScene } from './receiptClaims';
+import { backgroundReceipt, currentBattleScene, hideBattleScene, leaveBattleScene } from './receiptClaims';
 export function startOnlineSync(client: SyncClient = syncClient) {
   let origin: { id: string; scene: number; generation: number } | undefined;
   const stopTracking = useGameStore.subscribe((next, prev) => {
@@ -71,7 +71,7 @@ export function startOnlineSync(client: SyncClient = syncClient) {
     if (document.visibilityState === 'visible') client.heartbeat();
   }, SYNC_HEARTBEAT_POLL_MS);
   const foreground = () => {
-    if (document.visibilityState === 'hidden') leaveBattleScene();
+    if (document.visibilityState === 'hidden') hideBattleScene();
     else if (document.visibilityState === 'visible') void client.autoSync('foreground');
   };
   document.addEventListener('visibilitychange', foreground);

@@ -1,10 +1,12 @@
+import {GuestEntry} from '../components/renown/Visitors';
+import {EstateEntry} from '../components/cave/Estate';
 import { ConfirmDialog } from '../components/game/ConfirmButton';
 import { GameButton } from '../components/game/GameButton';
 import { ActionStatus } from '../components/game/ActionStatus';
-import { PhonePages, usePhone } from '../components/phone/PhonePages';
+import { usePhone } from '../components/phone/PhonePages';
 import { PhonePanel } from '../components/phone/PhonePanel';
 import { ActionNotice, useActionNotice } from '../components/game/ActionNotice';
-import { caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
+import { estates, caveV2Capacity, CAVE_WAREHOUSES, getCaveV2Forecast, getCaveServantTotal, type CaveWarehouse } from '@xianxia/shared';
 import { CaveResourceIcon } from '../components/cave/CaveResourceIcon';
 import { CaveIncomeFloat, CaveEconomyFacility, CaveEconomyPayroll, CaveRecruit, caveEtaText } from '../components/cave/CaveEconomy';
 import {
@@ -30,7 +32,7 @@ import {
   type PlayerState,
   type SyncResponse,
 } from '@xianxia/shared';
-import { MaterialPanel } from '../components/growth/PreservationPanels';
+import { Purification } from '../components/puppet/Materials';
 import { settledLocalAction, useGameStore } from '../stores/gameStore';
 import {
   GameBackButton,
@@ -316,7 +318,8 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
         <div className="cave-header-title">
           <GameBackButton ref={backRef} label={returnAlchemy ? '返回丹堂' : source ? '返回聚灵阵' : '返回大厅'}
             onClick={() => returnAlchemy ? returnAlchemy() : source ? returnToArray() : setTab('cultivate')} />
-          <h1>{phone ? '洞府' : '凡人修行路 · 洞府'}</h1>
+          <h1>{estates[player.estate?.rank??0].name}</h1>
+          <div className="rn-cave-actions"><GuestEntry p={player}/><EstateEntry start="指引" label="指引"/></div>
         </div>
         <dl className="cave-resources" aria-label="洞府资源">
           {resourceIds.map((id) => (
@@ -340,6 +343,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
           ))}
         </dl>
         {player.qiV2 && <CaveEconomyPayroll player={player}/>}
+        {view==='estate'&&<EstateEntry/>}
       </header>
       <div className="cave-main" ref={main}>
         {view === 'estate' ? (
@@ -352,6 +356,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                   width="1600"
                   height="1100"
                 />
+                {player.estate?.rank===2&&<EstateEntry start="药圃" label="药圃"/>}
                 {CAVE_FACILITIES.map(({ id, name }) => {
                   const [x, y] = landmarks[id];
                   return (
@@ -415,7 +420,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                 height="700"
               />
             </div>
-            <PhonePages label="精炼工坊"><section className="cave-panel" aria-label="精炼工坊">
+            <section className="cave-panel" aria-label="精炼工坊">
               <nav className="cave-workshop-tabs" aria-label="精炼方式">
                 <GameButton skin="tab" fit
                   type="button"
@@ -433,7 +438,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                 </GameButton>
               </nav>
               {refineView === 'materials' ? (
-                <MaterialPanel mode="refine" />
+                <Purification/>
               ) : (
                 <div className="cave-ore">
                   <dl>
@@ -443,7 +448,7 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                     </dd>
                   </dl>
                   <p className="cave-muted">
-                    整颗原石炼为灵石，余量留在洞府。偶尔可切出极品灵髓。
+                    每颗保底 {REFINEMENT_CONFIG.rawOreToSpiritStone} 灵石，另有 {REFINEMENT_CONFIG.marrowChance*100}% 几率切出极品灵髓，额外获得 {REFINEMENT_CONFIG.marrowValue} 灵石。
                   </p>
                   {rawOre >= 1 ? (
                     <SealButton className="w-full" disabled={refining} onClick={() => setOreBatch(Math.floor(rawOre))}>
@@ -456,14 +461,13 @@ export function CavePage({ backRef, returnAlchemy }: { backRef: Ref<HTMLButtonEl
                   )}
                 </div>
               )}
-            </section></PhonePages>
+            </section>
           </div>
         )}
         <ActionNotice message={syncStatus.qiActionPending ? '' : syncStatus.qiActionNotice} announceInitial={false}/>
           {player.qiEconomyRulesVersion && syncStatus.qiActionPending && !syncStatus.busy && (
             <ActionStatus>
               操作待回执 · {syncStatus.message}
-              <GameButton skin="link" fit className="cave-jump" type="button" onClick={() => void syncClient.syncNow()}>查询同步结果</GameButton>
             </ActionStatus>
           )}
       </div>

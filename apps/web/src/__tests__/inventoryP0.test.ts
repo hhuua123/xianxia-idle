@@ -1,6 +1,7 @@
+import { inventoryCategories, inventoryPlacement, inventoryPurposes } from '../lib/inventoryCategories';
 import type { InventoryFilters } from '../lib/inventoryPresentation';
 import { expect, it } from 'vitest';
-import { addItem, createInitialPlayerState, equipGear, getItemConfig, unitsToMicros } from '@xianxia/shared';
+import { ITEMS, addItem, createInitialPlayerState, equipGear, getItemConfig, unitsToMicros } from '@xianxia/shared';
 import { getInventoryArtwork } from '../lib/inventoryAssets';
 import { emptyFilters, filterInventory, previewEquipmentSale, previewInventoryEquip, sortInventory } from '../lib/inventoryPresentation';
 
@@ -62,16 +63,11 @@ it('真实试穿保留锁定、无损继承和旧装退回；双强化阻断', (
   expect(previewInventoryEquip(state, state.inventory[0])?.equip).toMatchObject({ok:false, reason:'enhancement_inherit_conflict'});
 });
 
-it('使用显式部位、矿材、信物映射，灵草、灵兽和武器用各自小图', () => {
-  for (const [id, file] of [
-    ['gift_armor','detail_armor.webp'], ['refined_iron','detail_ore.webp'],
-    ['healing_pill','detail_pill.webp'], ['dajin_token','detail_curio.webp'],
-  ]) expect(getInventoryArtwork(getItemConfig(id)!)).toBe('/assets/inventory/' + file);
-  for (const id of ['gift_sword', 'baiyushan_blade', 'zixiaodi_blade'])
-    expect(getInventoryArtwork(getItemConfig(id)!)).toBe('/assets/inventory/qinglan_sword.webp');
-  for (const id of ['gift_saber','qingshilin_blade','pet_coupon','lingcao_1','manual_breath'])
+it('纳戒、内视与邮件使用同一个物品图标', () => {
+  for (const id of ['plain_helm','gift_armor','refined_iron','healing_pill','dajin_token','gift_sword','baiyushan_blade','pet_coupon','lingcao_1','manual_breath','map_token','tower_token'])
     expect(getInventoryArtwork(getItemConfig(id)!)).toBe(getItemConfig(id)!.icon);
 });
+
 
 it('keeps grade 0 and general separate, sorts numerically, and combines quality independently', () => {
   let player = createInitialPlayerState();
@@ -85,4 +81,33 @@ it('keeps grade 0 and general separate, sorts numerically, and combines quality 
   expect(sortInventory(player.inventory,'grade').map((entry)=>entry.itemId))
     .toEqual(['jieyuan_blade','gift_armor','gift_sword','plain_helm','refined_herb']);
   expect(filterInventory(player.inventory,'equipment','',{...emptyFilters,grades:[1],qualities:['rare']})).toEqual([]);
+});
+
+it('每件物品只进入一个纳戒分类，细分用途完整覆盖各自的物品', () => {
+  const entries = ITEMS.map(({ id }, index) => ({
+    itemId: id, instanceId: index + 1, enhanceLevel: 0, locked: false, quantity: 1,
+  }));
+  const all = inventoryCategories.flatMap(({ id }) => {
+    const rows = filterInventory(entries, id, '', emptyFilters);
+    expect(rows.length, id).toBeGreaterThan(0);
+    const purposes = inventoryPurposes.get(id);
+    if (purposes) {
+      const groups = [...purposes].flatMap((purpose) => filterInventory(entries, id, '', { ...emptyFilters, purpose }));
+      expect(groups.map((r) => r.itemId).sort()).toEqual(rows.map((r) => r.itemId).sort());
+    }
+    return rows;
+  });
+  expect(all.map((r) => r.itemId).sort()).toEqual(entries.map((r) => r.itemId).sort());
+});
+
+it('图纸和成品分开，灵兽丹药、秘法和闭关令按用途归类', () => {
+  for (const [id, category, purpose] of [
+    ['puppet_blueprint', 'blueprint', '傀儡'], ['plan_sack_1', 'blueprint', '芥子袋'],
+    ['sect_formula', 'blueprint', '丹方'], ['sack_1', 'misc', '芥子袋'], ['retreat_1h', 'misc', '令牌'],
+    ['mifa_moon_1', 'mifa', '灵气'], ['mifa_pine_2', 'mifa', '修为'],
+    ['pet_feed_qi', 'pet', '兽丹'], ['alchemy_qi_pet', 'pet', '兽丹'], ['pet_blood_wolf_drop', 'pet', '精血'],
+    ['yaorou_1', 'pet', '兽材'], ['alchemy_foundation_health', 'pill', '属性'],
+    ['secret_ice_soul', 'material', '法宝'], ['secret_ice_crystal', 'material', '丹火'],
+    ['lingcao_1', 'material', '炼丹'], ['forge_weapon_core', 'material', '炼器'],
+  ]) expect(inventoryPlacement(id), id).toEqual({ category, purpose });
 });

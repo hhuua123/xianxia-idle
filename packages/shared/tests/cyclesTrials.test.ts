@@ -163,8 +163,8 @@ describe('12年轮换，9年囤货与3年绽放', () => {
     const poor = clonePlayerState(p);
     poor.resources.spiritStone = unitsToMicros(g.price) - 1;
     expect(buy(poor).nextState).toBe(poor);
-    const full = withItem(p, 'gift_sword', 499);
-    expect(full.inventory).toHaveLength(500);
+    const full = withItem(p, 'gift_sword', 37);
+    expect(full.inventory).toHaveLength(38);
     expect(buy(full).nextState).toBe(full);
   });
 });
@@ -192,6 +192,7 @@ describe('禁地、问鼎与论剑首通', () => {
         '/assets/portraits/battle/guardian_right.webp',
       ]);
       next = r.nextState;
+      expect(r.detail?.reputation).toBe([30,40,50,60,80,100][i-1]);
       expect(next.trials.sectForbiddenFloor).toBe(i);
     }
     expect(next.inventory.filter((i) => i.itemId === 'dajin_token')).toHaveLength(1);
@@ -205,6 +206,8 @@ describe('禁地、问鼎与论剑首通', () => {
     for (let i = 1; i <= 20; i++) {
       const r = challengeWendingTower(p, i, seed);
       expect(r.ok && r.detail?.won).toBe(true);
+      expect(r.detail?.reputation).toBe(i===10?20:i===20?30:0);
+      expect(r.nextState.reputation).toBe(p.reputation+(i===10?20:i===20?30:0));
       expect(r.detail?.reward.spiritStones).toBe(25+i*2+(i % 5 === 0 ? i * 25 : 0));
       p = r.nextState;
     }
@@ -237,19 +240,22 @@ describe('禁地、问鼎与论剑首通', () => {
     expect(lost.detail?.won).toBe(false);
     expect(lost.nextState.trials.wendingMaxFloor).toBe(19);
     expect(lost.nextState.resources).toEqual(p.resources);
-    const full = withItem(ready(), 'gift_sword', 499);
+    const full = withItem(ready(), 'gift_sword', 37);
     expect(challengeSectForbidden(full, 1, seed).nextState).toBe(full);
     expect(challengeSectForbidden(ready(), 1, { keyLow: NaN, keyHigh: 2 }).ok).toBe(false);
   });
   it('传送阵五项缺一不可、扣费精确且只能准备一次，信物保留、不切世界层', () => {
     let p = withItem(ready(), 'dajin_token');
     p.trials.wendingMaxFloor = 10;
-    p.realm.periodIndex = 3;
+    p.realm.periodIndex = 1;
+    p.realm.layer = 10;
     for (const progress of Object.values(p.mapProgress.realms)) {
       progress.exploration = 30;
       progress.bossDefeated = true;
     }
     for (const mutate of [
+      (q: PlayerState) => { q.realm.periodIndex = 0; },
+      (q: PlayerState) => { q.realm.layer = 9; },
       (q: PlayerState) => { q.mapProgress.realms.jieyuan.bossDefeated = false; },
       (q: PlayerState) => {
         q.realm.realmId = 'jindan';

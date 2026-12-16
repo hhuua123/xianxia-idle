@@ -1,3 +1,4 @@
+import {treeBonus} from './gardenEffects';
 import type { PlayerState, CaveFacilityId } from '../types/player';
 import { getArtifactBuild, runeValue, type ArtifactBuild } from './artifactRules';
 
@@ -60,8 +61,9 @@ export function artifactForging(p: PlayerState, iron: number, rent: number) {
 export function artifactAlchemy(p: PlayerState, herb: number) {
   const b = getArtifactBuild(p);
   const steady = b?.skill === 12 && b.level === 5 && b.branch === 1;
-  const chance = skill(b, 12, 2000, 500, 2500, 0);
-  const extra = skill(b, 12, 1, 0, 2);
+  const flame = treeBonus(p,'flame')*100;
+  const chance = Math.min(10000,flame+skill(b, 12, 2000, 500, 2500, 0));
+  const extra = Math.max(flame?1:0,skill(b, 12, 1, 0, 2));
   return {
     herb: artifactPayment(herb, passive(b, 16, 500) + rune(b, 10)),
     chance,
@@ -76,7 +78,7 @@ export function beginArtifactBatch(p: PlayerState, plan: ReturnType<typeof artif
   if (!plan.steady) return rollBp < plan.chance ? plan.extra : 0;
   const instance = p.artifacts.list.find((item) => item.id === p.artifacts.equipped)!;
   instance.steady = (instance.steady + 1) % 2;
-  return instance.steady === 0 ? 1 : 0;
+  return instance.steady === 0 || rollBp < treeBonus(p,'flame')*100 ? 1 : 0;
 }
 
 export function artifactQiBp(p: PlayerState) {

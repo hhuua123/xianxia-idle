@@ -27,6 +27,8 @@ export const TOURNAMENT_TRACKS = ['qi', 'foundation', 'jindan'] as const;
 export type TournamentTrack = (typeof TOURNAMENT_TRACKS)[number] & RosterRealmId;
 export const TOURNAMENT_PLAYER = 'player';
 export const TOURNAMENT_RECORD_VERSION = 1;
+// 旧名册的战报仅展示已结算的成绩，避免按新对手重放出不同胜负。
+export const TOURNAMENT_COMBAT_VERSION = 2;
 
 export interface TournamentRewardBand {
   readonly id: string;
@@ -35,6 +37,7 @@ export interface TournamentRewardBand {
 }
 export interface SectTournamentConfig {
   readonly version: number;
+  readonly sectSparringBp: Readonly<Record<TournamentTrack, number>>;
   readonly judgeExponent: number;
   readonly upsetGapBp: number;
   readonly upsetLimitPerRound: number;
@@ -55,6 +58,12 @@ const isPowerOfTwo = (n: number) => n >= 4 && (n & (n - 1)) === 0;
 export function validateSectTournamentFile(raw: unknown): SectTournamentConfig {
   const fail: Fail = makeFail('sectTournament.json');
   const r = expectRecord(raw, 'sectTournament', fail);
+  const sparring = expectRecord(r.sectSparringBp, 'sectSparringBp', fail);
+  const sectSparringBp = Object.fromEntries(TOURNAMENT_TRACKS.map(track => {
+    const bp = expectPositiveInt(sparring[track], `sectSparringBp.${track}`, fail);
+    if (bp > 10000) fail('内部切磋倍率超限');
+    return [track, bp];
+  })) as Record<TournamentTrack, number>;
   const judgeExponent = expectPositiveInt(r.judgeExponent, 'judgeExponent', fail);
   const upsetGapBp = expectNonNegativeInt(r.upsetGapBp, 'upsetGapBp', fail);
   const upsetLimitPerRound = expectNonNegativeInt(r.upsetLimitPerRound, 'upsetLimitPerRound', fail);
@@ -94,6 +103,7 @@ export function validateSectTournamentFile(raw: unknown): SectTournamentConfig {
   if (!rewardBands.length || rewardBands.at(-1)!.maxRank < largest) fail('rewardBands 末档须覆盖最大场次人数');
   return deepFreeze({
     version: expectPositiveInt(r.version, 'version', fail),
+    sectSparringBp,
     judgeExponent,
     upsetGapBp,
     upsetLimitPerRound,
@@ -136,6 +146,7 @@ export function requiresChuanguoQualification(track: TournamentTrack, cfg = SECT
 // Only the action writes a receipt. Old matches and simulated brackets have none.
 // Preserve actual credits in history even when the prize schedule changes.
 const tournamentPrizeSchema = z.strictObject({
+  reputation: z.number().int().positive().optional(),
   pillRealm: z.enum(['qi', 'foundation', 'jindan', 'yuanying']),
   stones: z.number().int().positive(),
   items: z.array(z.strictObject({
@@ -146,6 +157,7 @@ export type TournamentPrize = z.infer<typeof tournamentPrizeSchema>;
 
 export interface TournamentRecord {
   readonly version: typeof TOURNAMENT_RECORD_VERSION;
+  readonly combatVersion?: number;
   readonly scope: TournamentScope;
   readonly track: TournamentTrack;
   readonly sectId: SectId;
@@ -304,16 +316,26 @@ function playerWon(result: BattleResult): boolean {
 const PLAYER_UNIT_ID = 'player';
 const OPPONENT_UNIT_ID = 'enemy-0';
 
+/** 同门切磋留力。实际对阵、快速判定、赛前展示与回放共用同一攻血折算。 */
+function tournamentStats(stats: CombatUnit['stats'], {scope, track}: Pick<TournamentRecord, 'scope' | 'track'>, cfg: SectTournamentConfig) {
+  if (scope !== 'sect') return stats;
+  const factor = cfg.sectSparringBp[track] / 10000;
+  return {...stats, health: stats.health * factor, attack: stats.attack * factor};
+}
+
 /** 重算玩家某场对局的完整战报（结算与回放同一入口，结果逐帧一致）。 */
 export function replayTournamentPlayerBattle(
-  record: Pick<TournamentRecord, 'seed' | 'entrants' | 'playerUnit'>,
+  record: Pick<TournamentRecord, 'seed' | 'entrants' | 'playerUnit' | 'scope' | 'track'>,
   match: Pick<TournamentMatch, 'index' | 'slots'>,
+  cfg = SECT_TOURNAMENT_CONFIG,
 ): BattleResult {
   const opponentSlot = record.entrants[match.slots[0]] === TOURNAMENT_PLAYER ? match.slots[1] : match.slots[0];
   if (record.entrants[match.slots[0]] !== TOURNAMENT_PLAYER && record.entrants[match.slots[1]] !== TOURNAMENT_PLAYER)
     throw new Error('[tournament] 该场不是玩家对局');
   const opponent = createRosterNpcCombatUnit(record.entrants[opponentSlot], OPPONENT_UNIT_ID);
   if (!opponent) throw new Error('[tournament] 对手不在名册中');
+  opponent.stats = tournamentStats(opponent.stats, record, cfg);
+  opponent.health = opponent.stats.health;
   const player: CombatUnit = { ...record.playerUnit, id: PLAYER_UNIT_ID };
   return runBattle(player, opponent, getTournamentBattleSeed(record.seed, match.index));
 }
@@ -330,13 +352,13 @@ export function runSectTournament(input: TournamentRunInput, cfg = SECT_TOURNAME
   if (!Number.isInteger(input.dayKey) || input.dayKey < 0) throw new Error('[tournament] invalid dayKey');
   const entrants = shuffle(selectTournamentEntrants(input, cfg), input.seed, LANE.draw);
   const playerPower = getCombatPower(input.playerUnit.stats);
-  const powers = entrants.map((id) => (id === TOURNAMENT_PLAYER ? playerPower : getRosterNpcCombatProfile(id)!.power));
+  const powers = entrants.map((id) => (id === TOURNAMENT_PLAYER ? playerPower : getCombatPower(tournamentStats(getRosterNpcCombatProfile(id)!.stats, input, cfg))));
   const size = entrants.length;
-  const base = { seed: input.seed, entrants, playerUnit: input.playerUnit };
+  const base = { scope: input.scope, track: input.track, seed: input.seed, entrants, playerUnit: input.playerUnit };
 
   const decide = (index: number, a: number, b: number): number => {
     if (entrants[a] === TOURNAMENT_PLAYER || entrants[b] === TOURNAMENT_PLAYER) {
-      const won = playerWon(replayTournamentPlayerBattle(base, { index, slots: [a, b] }));
+      const won = playerWon(replayTournamentPlayerBattle(base, { index, slots: [a, b] }, cfg));
       const playerSlot = entrants[a] === TOURNAMENT_PLAYER ? a : b;
       return won ? playerSlot : playerSlot === a ? b : a;
     }
@@ -363,6 +385,7 @@ export function runSectTournament(input: TournamentRunInput, cfg = SECT_TOURNAME
   const playerRank = ranking.indexOf(entrants.indexOf(TOURNAMENT_PLAYER)) + 1;
   return deepFreeze({
     version: TOURNAMENT_RECORD_VERSION,
+    combatVersion: TOURNAMENT_COMBAT_VERSION,
     scope: input.scope,
     track: input.track,
     sectId: input.sectId,
@@ -460,7 +483,8 @@ function isCombatUnitSnapshot(v: unknown): v is CombatUnit {
  */
 export function parseTournamentRecord(raw: unknown, cfg = SECT_TOURNAMENT_CONFIG): TournamentRecord | undefined {
   if (!isRecord(raw) || raw.version !== TOURNAMENT_RECORD_VERSION) return undefined;
-  const { scope, track, sectId, dayKey, seed, entrants, playerUnit, powers, winners, ranking, playerRank } = raw;
+  const { scope, track, sectId, dayKey, seed, entrants, playerUnit, powers, winners, ranking, playerRank, combatVersion } = raw;
+  if (combatVersion !== undefined && !isIntIn(combatVersion, 1, TOURNAMENT_COMBAT_VERSION)) return undefined;
   if (!isScope(scope) || !isTrack(track) || !(SECT_IDS as readonly unknown[]).includes(sectId)) return undefined;
   const size = cfg.scopes[scope].tracks[track];
   if (!size || !isIntIn(dayKey, 0, Number.MAX_SAFE_INTEGER)) return undefined;
@@ -486,6 +510,7 @@ export function parseTournamentRecord(raw: unknown, cfg = SECT_TOURNAMENT_CONFIG
   if (scope === 'chuanguo' && raw.qualifiesChuanguo !== undefined) return undefined;
   return deepFreeze({
     version: TOURNAMENT_RECORD_VERSION,
+    ...(typeof combatVersion === "number" ? {combatVersion} : {}),
     scope,
     track,
     sectId: sectId as SectId,

@@ -184,3 +184,16 @@ describe('T1.3 设施升级与经营回归', () => {
     }
   });
 });
+
+it('每枚玉简均有实物路线，按选择发放且不可重复领取', () => {
+  for (const entry of ENCOUNTERS.entries) {
+    const p = applyTimeTick(createInitialPlayerState(), 18000).nextState;
+    p.encounter.pending[0].encounterId = entry.id;
+    const index = entry.choices.findIndex(choice => choice.reward.item);
+    const item = entry.choices[index].reward.item!;
+    const r = resolveEncounterChoice(p,1,index,42);
+    expect(r.ok).toBe(true);
+    expect(r.nextState.inventory.find(row => row.itemId === item.itemId)?.quantity).toBe(item.quantity);
+    expect(resolveEncounterChoice(r.nextState,1,index,42).nextState).toBe(r.nextState);
+  }
+});

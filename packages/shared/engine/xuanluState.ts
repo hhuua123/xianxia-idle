@@ -19,7 +19,7 @@ export function validXuanluState(p: PlayerState) {
     int(r.dayKey,0,p.stamina.lastResetDayKey) && int(r.staminaSpent,0,1) && int(r.tokensSpent,0,12) &&
     (r.kind === 'challenge' ? r.staminaSpent === 1 && r.tokensSpent === 0 && (r.won ? r.floor === x.maxFloor : r.floor === x.maxFloor+1)
       : r.won && r.staminaSpent === 0 && r.tokensSpent === r.floor && r.floor <= x.maxFloor && r.dayKey === x.sweepDay) &&
-    r.reward?.spiritStones === 0 && Array.isArray(r.reward.items) && r.reward.items.length <= 8 &&
+    r.reward?.spiritStones === 0 && Array.isArray(r.reward.items) && r.reward.items.length <= 9 &&
     new Set(r.reward.items.map(i=>i.itemId)).size === r.reward.items.length &&
     r.reward.items.every(i=>getItemConfig(i.itemId)?.category === 'material' && (i.itemId.startsWith('forge_') || ['yaogu_2','yaodan_2'].includes(i.itemId)) && int(i.quantity,1,100)) &&
     (r.won || r.reward.items.length === 0);

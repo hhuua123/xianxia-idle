@@ -243,7 +243,7 @@ export function migrateSectDuty(state: PlayerState): PlayerState {
 }
 
 export function createInitialCommerce(): CommerceState {
-  return { unlockedFloor: 0, bribedGate: false, defeatedGolems: [] };
+  return { unlockedFloor: 0, bribedGate: false, defeatedGolems: [], qixian:{day:0,daily:{},lifetime:{}} };
 }
 
 export function migrateCommerceState(state: PlayerState): PlayerState {
@@ -294,8 +294,10 @@ export function clonePlayerState(state: PlayerState): PlayerState {
         cultivationBuff: state.cultivationV3.migration.cultivationBuff
           ? {...state.cultivationV3.migration.cultivationBuff} : null},
     }} : {}),
-    commerce: { ...state.commerce, defeatedGolems: [...state.commerce.defeatedGolems] },
+    commerce: { ...state.commerce, ...(state.commerce.qixian && {qixian:{...state.commerce.qixian,
+      daily:{...state.commerce.qixian.daily},lifetime:{...state.commerce.qixian.lifetime}}}), defeatedGolems: [...state.commerce.defeatedGolems] },
     ...(state.dailyRealms ? {dailyRealms: structuredClone(state.dailyRealms)} : {}),
+    ...(state.resonancePeak ? {resonancePeak:{...state.resonancePeak}} : {}),
     ...(state.enhancementPity ? {enhancementPity: {...state.enhancementPity}} : {}),
     ...(state.travel ? {travel:structuredClone(state.travel)} : {}),
     ...(state.sumeru ? {sumeru: structuredClone(state.sumeru)} : {}),
@@ -315,7 +317,11 @@ export function clonePlayerState(state: PlayerState): PlayerState {
     },
     ...(state.pets ? {pets: copyPetCollection(state.pets)} : {}),
     ...(state.dailySupplies ? {dailySupplies: {...state.dailySupplies, counts: {...state.dailySupplies.counts}}} : {}),
-    ...(state.forging ? {forging: {...state.forging,...(state.forging.job?{job:{...state.forging.job,rolls:{...state.forging.job.rolls}}}:{}),manualRanks:[...state.forging.manualRanks],crafted:Object.fromEntries(Object.entries(state.forging.crafted).map(([k,v])=>[k,[...v]])),lastReceipt:state.forging.lastReceipt?{...state.forging.lastReceipt}:null}} : {}),
+    ...(state.forging ? {forging: {...state.forging,...(state.forging.blueprints && {blueprints:[...state.forging.blueprints]}),...(state.forging.bagsUsed && {bagsUsed:{...state.forging.bagsUsed}}),...(state.forging.job?{job:{...state.forging.job,rolls:{...state.forging.job.rolls}}}:{}),manualRanks:[...state.forging.manualRanks],crafted:Object.fromEntries(Object.entries(state.forging.crafted).map(([k,v])=>[k,[...v]])),lastReceipt:state.forging.lastReceipt?{...state.forging.lastReceipt}:null}} : {}),
+    ...(state.readWorldLetters ? {readWorldLetters:[...state.readWorldLetters]} : {}),
+    ...(state.foundry?{foundry:{...state.foundry,gifts:[...state.foundry.gifts],gates:[...state.foundry.gates],learned:[...state.foundry.learned],...(state.foundry.job?{job:{...state.foundry.job}}:{})}}:{}),
+    ...(state.mifa?{mifa:{...state.mifa,books:state.mifa.books.map(b=>({...b})),gates:[...state.mifa.gates]}}:{}),
+    ...(state.estate ? {estate: JSON.parse(JSON.stringify(state.estate))} : {}),
     ...(state.alchemy ? {alchemy: JSON.parse(JSON.stringify(state.alchemy))} : {}),
     daoCodex: [...state.daoCodex],
     ...(state.gongfaMigration ? { gongfaMigration: {

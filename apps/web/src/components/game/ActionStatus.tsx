@@ -2,7 +2,7 @@ import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './action-status.css';
 
-// 同一时刻只维护一个浮层。原生模态框外的控件不可交互，核对按钮须随最上层弹窗移动。
+// 同一时刻只维护一个浮层。原生模态框外的控件不可交互，状态提示须随最上层弹窗移动。
 let stack: HTMLDivElement | undefined;
 let observer: MutationObserver | undefined;
 let users = 0;

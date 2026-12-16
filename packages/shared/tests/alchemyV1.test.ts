@@ -31,12 +31,12 @@ describe('alchemy V1 atomic authoritative contracts',()=>{
   for(let i=0;i<1000;i++){const r=g.replayAction(p,a,{keyLow:i,keyHigh:15});expect(r.ok).toBe(true);counts[r.nextState.alchemy!.job!.quantities[0]-8]++;}
   const expected=[100,200,400,200,100];counts.forEach((n,i)=>expect(Math.abs(n-expected[i])).toBeLessThan(60));
  });
- it('batch stops after affordable furnaces and reports exact retained quantity',()=>{
+ it('拒绝多炉且不扣材料',()=>{
   const p=player();p.resources.herb=g.unitsToMicros(1600);const r=g.replayAction(p,action(p,{type:'craft',recipeId:'foundation_breakthrough',batches:3}),seed);
-  expect(r.ok).toBe(true);expect(r.nextState.alchemy!.lastReceipt).toMatchObject({batches:2,stopReason:'alchemy_herb_missing'});expect(r.nextState.resources.herb).toBe(0);
+  expect(r.ok).toBe(false);expect(r.nextState).toBe(p);expect(g.getAlchemyPlan(p,'foundation_breakthrough')!.max).toBe(1);
  });
  it('full bag rejects before paying, including max-output capacity preflight',()=>{
-  let p=player();while(p.inventory.length<500)p=g.addItem(p,'gift_sword',1).nextState;
+  let p=player();while(p.inventory.length<g.ITEM_CONFIG.limits.maxEntries)p=g.addItem(p,'gift_sword',1).nextState;
   const result=g.replayAction(p,action(p,{type:'craft',recipeId:'foundation_breakthrough',batches:1}),seed);expect(result.ok).toBe(false);expect(result.nextState).toBe(p);
  });
  it('apprenticeship and exams require real thresholds, forging affinity is separate',()=>{
@@ -52,7 +52,7 @@ describe('alchemy V1 atomic authoritative contracts',()=>{
  it('attribute pills use actual shared stats, cap 20 across reload and reject early use',()=>{
   let p=g.addItem(player(),'alchemy_foundation_attack',21).nextState;p.skills.originSkillId=null;const original=g.computeCombatStats(p).attack,id=p.inventory.find(i=>i.itemId==='alchemy_foundation_attack')!.instanceId;
   for(let i=0;i<20;i++){const r=g.useCraftedPill(p,id);expect(r.ok).toBe(true);p=r.nextState;}
-  expect(g.computeCombatStats(p).attack-original).toBeCloseTo(7.2*(1+(g.getSpiritResonance(p)?.bonusRate??0)),8);expect(g.computeCombatStatsWithBreakdown(p,'attack').steps.some(x=>x.kind==='alchemy')).toBe(true);
+  expect(g.computeCombatStats(p).attack-original).toBeCloseTo(14.11274*(1+(g.getSpiritResonance(p)?.bonusRate??0)),8);expect(g.computeCombatStatsWithBreakdown(p,'attack').steps.some(x=>x.kind==='alchemy')).toBe(true);
   const reload=JSON.parse(JSON.stringify(p));expect(g.useCraftedPill(reload,id).nextState).toBe(reload);
   let q=g.addItem(player(),'alchemy_yuanying_health',1).nextState;expect(g.useCraftedPill(q,q.inventory.find(i=>i.itemId==='alchemy_yuanying_health')!.instanceId).ok).toBe(false);
  });
@@ -101,7 +101,7 @@ it('accepts the maximum batch quote through the complete sync schema',()=>{
 
 describe('timed alchemy and gift cap',()=>{
  it('each furnace takes exactly 15 minutes, resumes from saves and cannot start twice',()=>{
-  const p=player(),a=action(p,{type:'craft',recipeId:'foundation_breakthrough',batches:2});
+  const p=player(),a=action(p,{type:'craft',recipeId:'foundation_breakthrough',batches:1});
   const start=g.replayAction(p,a,seed).nextState,job=start.alchemy!.job!;
   expect(g.countUnlockedItem(start,'pojing_pill_1')).toBe(0);
   expect(start.alchemy!.crafted['1']??0).toBe(0);
@@ -109,24 +109,32 @@ describe('timed alchemy and gift cap',()=>{
   const almost=g.advanceAlchemyTime(deepFreeze(start),899999);
   expect(almost.alchemy!.job!.delivered).toBe(0);
   const first=g.advanceAlchemyTime(JSON.parse(JSON.stringify(almost)),1);
-  expect(first.alchemy!.job!.delivered).toBe(1);
-  expect(first.alchemy!.crafted['1']).toBe(job.quantities[0]);
-  const all=g.advanceAlchemyTime(first,900000);
-  expect(all.alchemy!.job).toBeNull();expect(all.alchemy!.crafted['1']).toBe(job.quantities.reduce((sum,q)=>sum+q,0));
-  expect(all).toEqual(g.advanceAlchemyTime(start,1800000));
+  expect(g.replayAction(almost,action(almost,{type:'collect'}),seed).ok).toBe(false);
+  expect(first.alchemy!.job!.delivered).toBe(0);
+  expect(g.advanceAlchemyTime(first,900000)).toEqual(first);
+  const collect=action(first,{type:'collect'});
+  const all=g.replayAction(first,collect,seed).nextState;
+  expect(all.alchemy!.job).toBeNull();
+  expect(all.alchemy!.crafted['1']).toBe(job.quantities[0]);
+  const receipt=all.alchemy!.lastReceipt!;
+  expect(g.countUnlockedItem(first,receipt.itemId!)).toBe(0);
+  expect(g.countUnlockedItem(all,receipt.itemId!)).toBe(receipt.quantity);
+  expect(g.replayAction(all,collect,seed).nextState).toEqual(all);
+  expect(g.replayAction(all,action(all,{type:'collect'}),seed).ok).toBe(false);
   expect(g.validPlayerSaveState(first)).toBe(true);expect(g.validPlayerSaveState(all)).toBe(true);
   expect(g.advanceAlchemyTime(all,900000)).toBe(all);
  });
  it('shared legacy and V3 clocks progress offline and retain completed pills when bag fills',()=>{
   const p=player(),start=g.replayAction(p,action(p,{type:'craft',recipeId:'foundation_breakthrough',batches:1}),seed).nextState;
-  expect(g.applyTimeTick(start,900).nextState.alchemy!.job).toBeNull();
+  expect(g.applyTimeTick(start,900).nextState.alchemy!.job!.elapsedMs).toBe(900000);
   const v3=g.migrateCultivationV3(start,0);
   expect(g.applyCultivationTime(v3,899999).nextState.alchemy!.job!.delivered).toBe(0);
-  expect(g.applyCultivationTime(v3,900000).nextState.alchemy!.job).toBeNull();
-  let full=start;while(full.inventory.length<500)full=g.addItem(full,'gift_sword',1).nextState;
+  expect(g.applyCultivationTime(v3,900000).nextState.alchemy!.job!.elapsedMs).toBe(900000);
+  let full=start;while(full.inventory.length<g.ITEM_CONFIG.limits.maxEntries)full=g.addItem(full,'gift_sword',1).nextState;
   const blocked=g.advanceAlchemyTime(full,900000);expect(blocked.alchemy!.job!.delivered).toBe(0);expect(blocked.alchemy!.job!.elapsedMs).toBe(900000);
+  expect(g.replayAction(blocked,action(blocked,{type:'collect'}),seed).nextState).toBe(blocked);
   const free=g.removeItem(blocked,blocked.inventory[blocked.inventory.length-1].instanceId,1).nextState;
-  const done=g.advanceAlchemyTime(free,0);expect(done.alchemy!.job).toBeNull();expect(done.alchemy!.crafted['1']).toBe(start.alchemy!.job!.quantities[0]);
+  const done=g.replayAction(free,action(free,{type:'collect'}),seed).nextState;expect(done.alchemy!.job).toBeNull();expect(done.alchemy!.crafted['1']).toBe(start.alchemy!.job!.quantities[0]);
  });
  it.each(['alchemy','forging'] as const)('caps %s gifts and returns excess across multiple stacks',profession=>{
   const p=player(),first=p.inventory.find(i=>i.itemId==='lingcao_1')!,second=p.inventory.find(i=>i.itemId==='jingpo_1')!;

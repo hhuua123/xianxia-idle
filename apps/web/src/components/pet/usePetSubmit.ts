@@ -58,7 +58,6 @@ export function usePetSubmit() {
   const sync = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const owner = useRef(Symbol('pet-yard')).current;
   const [result, setResult] = useState<PetSubmitState>({ phase: 'idle' });
-  const [checking, setChecking] = useState(false);
 
   useEffect(() => {
     if (tracked && tracked.generation !== sync.generation) tracked = null;
@@ -99,13 +98,6 @@ export function usePetSubmit() {
     return true;
   }, [owner]);
 
-  /** 同步核对：只重放持久队列里的原请求，不生成新意图；进行中的请求直接复用。 */
-  const check = useCallback(async () => {
-    if (checking) return;
-    setChecking(true);
-    try { await syncClient.syncNow(); } finally { setChecking(false); }
-  }, [checking]);
-
   const state: PetSubmitState = useMemo(() => {
     if (sync.online && sync.petUnconfirmed) {
       const u = sync.petUnconfirmed;
@@ -122,7 +114,7 @@ export function usePetSubmit() {
   // 原请求仍在队列（含待核对）时不能发起新事务；关闭提示不解除业务锁。
   const busy = state.phase === 'pending' || state.phase === 'unconfirmed' || sync.petPending !== null;
   const message = state.phase === 'failed' ? petReason(state.reason) : '';
-  return { state, submit, dismiss, busy, message, check, checking: checking || sync.busy, syncMessage: readableSyncMessage(sync.message), needsReauth: sync.online && sync.needsReauth,
+  return { state, submit, dismiss, busy, message, syncMessage: readableSyncMessage(sync.message), needsReauth: sync.online && sync.needsReauth,
     /** 在线但本页尚未拿到权威存档（如刷新后首个同步被待核对挡住）：此时 store 不是云端数据。 */
     authorityMissing: sync.online && !sync.authenticated };
 }

@@ -3,15 +3,17 @@ import { ActionStatus } from './game/ActionStatus';
 import { ActionNotice } from './game/ActionNotice';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Mail, MailOpen, Gift, RotateCw, Megaphone } from 'lucide-react';
-import { getItemConfig, giftName, type InboxLetter } from '@xianxia/shared';
+import {useGameStore} from '../stores/gameStore';
+import {worldLetters, type WorldLetterId, getItemConfig, giftName, type InboxLetter } from '@xianxia/shared';
 import { getInventoryArtwork } from '../lib/inventoryAssets';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton } from './game';
 import './gameInbox.css';
+import {EstateEntry} from './cave/Estate';
 
 export function GameInbox() {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
-  if (!status.authenticated || !status.profile || !syncClient.mailEnabled) return null;
+  if (!status.authenticated || !status.profile) return null;
   return (
     <Inbox
       key={status.generation + '-' + status.playerNo}
@@ -21,12 +23,17 @@ export function GameInbox() {
   );
 }
 function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
+  const player=useGameStore(s=>s.player);
+  const personal=worldLetters(player);
+  const [category,filter]=useState('全部');
+  const enabled=syncClient.mailEnabled;
   const [open, setOpen] = useState(false);
   const [letters, setLetters] = useState<InboxLetter[]>([]);
   const [id, select] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const seq = useRef(0);
+  const initialCheck=useRef(true);
   const [loading, setLoading] = useState(false);
   const update = useCallback((mail: InboxLetter[]) => {
     setLetters(mail);
@@ -45,12 +52,33 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
     }
   }, [update]);
   useEffect(() => {
-    if (open) void refresh();
+    if (enabled && (open||initialCheck.current))void refresh();
+    initialCheck.current=false;
     return () => {
+      if(!open)initialCheck.current=true;
       seq.current++;
     };
-  }, [open, refresh]);
+  }, [open, enabled, refresh]);
   const current = letters.find((l) => l.id === id);
+  const story=personal.find(l=>l.id===id);
+  const unread=personal.filter(l=>!l.read).length+letters.filter(l=>!l.readAt).length;
+  const attention=waiting||personal.some(l=>!l.read);
+  const rows=[
+    ...personal.map(l=>({id:l.id,title:l.title,kind:l.kind,sender:l.sender,read:l.read,world:l.id,remote:null})),
+    ...letters.map(l=>({id:l.id,title:l.title,kind:'系统邮件',sender:(l.kind==='notice'?'公告':'传书')+' · '+when(l.createdAt),read:!!l.readAt,world:null,remote:l})),
+  ].filter(l=>category==='全部'||l.kind===category).sort((a,b)=>Number(a.read)-Number(b.read));
+  async function readPersonal(key:WorldLetterId){
+    select(key);setMessage('');
+    if(player.readWorldLetters?.includes(key))return;
+    setBusy(true);
+    try{
+      const queued=syncClient.queue({kind:'growth',command:{type:'readWorldLetter',id:key}});
+      const action=await (queued?.completion ?? queued);
+      if(!action?.ok){setMessage(action?.message||'暂时无法标为已读');return;}
+      await syncClient.syncNow();
+      if(!useGameStore.getState().player.readWorldLetters?.includes(key))setMessage('已读尚未同步，请稍后重试');
+    }finally{setBusy(false);}
+  }
   async function read(l: InboxLetter) {
     select(l.id);
     setMessage('');
@@ -85,17 +113,18 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
         type="button"
         className="inbox-trigger"
         aria-label="游戏邮箱"
-        title={waiting ? '有未读邮件或待领附件' : '游戏邮箱'}
+        title={attention ? '有未读邮件或待领附件' : '游戏邮箱'}
         onClick={() => {
-          setOpen(true);
+          filter('全部');setOpen(true);
           select('');
           setMessage('');
         }}
       >
         <Mail size={21} />
-        {waiting && <i />}
+        {attention && <i aria-label="有未读消息或待领附件" />}
       </GameButton>
       <ScrollModal
+        scene
         title="游戏邮箱"
         open={open}
         onClose={() => {
@@ -107,9 +136,9 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
         <section className="inbox-panel">
           <header>
             <span>
-              {letters.length} 封来信 · {letters.filter((l) => !l.readAt).length} 封未读
+              {letters.length+personal.length} 封来信 · {unread} 封未读{letters.some(l=>l.gifts.length&&!l.claimedAt)&&' · 有附件待领'}
             </span>
-            <GameButton skin="custom"
+            {enabled&&<GameButton skin="custom"
               disabled={busy || loading}
               onClick={() => {
                 setMessage('');
@@ -118,11 +147,26 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
             >
               <RotateCw size={14} />
               收信
-            </GameButton>
+            </GameButton>}
           </header>
           {loading && <ActionStatus waiting>收信中…</ActionStatus>}
-          {!loading && !message && !letters.length && <p>山静云闲，暂无来信。</p>}
-          {current ? (
+          {!current&&!story&&<nav className="inbox-categories" aria-label="来信分类">
+            {['全部','市井传闻','人物来信','系统邮件'].map(c=><GameButton key={c} skin="custom" aria-pressed={category===c} onClick={()=>filter(c)}>{c}</GameButton>)}
+          </nav>}
+          {!loading&&!rows.length&&!message&&!story&&!current&&<p>山静云闲，暂无来信。</p>}
+          {story?<article>
+            <GameButton skin="custom" onClick={()=>{select('');setMessage('');}} disabled={busy}>‹ 返回信笺</GameButton>
+            <h3>{story.title}</h3>
+            <small>{story.sender} · {story.occasion}</small>
+            <p>{story.body}</p>
+            <footer>
+               {story.id==='earthheart'&&<EstateEntry start="专拍" label="赴拍卖会"/>}
+              <small>{busy?'正在收录…':story.read?'已收录':'未读'}</small>
+              <SealButton disabled={busy} onClick={()=>{setOpen(false);useGameStore.getState().setActiveTab('cave');}}>
+                {player.estate?.rank===2?'回山庄看药圃':'查看洞府筹备'}
+              </SealButton>
+            </footer>
+          </article>:current ? (
             <article>
               <GameButton skin="custom"
                 disabled={busy || loading}
@@ -168,28 +212,13 @@ function Inbox({ syncing, waiting }: { syncing: boolean; waiting: boolean }) {
               </footer>
             </article>
           ) : (
-            letters.map((l) => (
-              <GameButton skin="custom"
-                type="button"
-                disabled={busy || loading}
-                className="inbox-row"
-                key={l.id}
-                onClick={() => void read(l)}
-              >
-                {l.kind === 'notice' ? (
-                  <Megaphone size={22} />
-                ) : l.readAt ? (
-                  <MailOpen size={22} />
-                ) : (
-                  <Mail size={22} />
-                )}
-                <span>
-                  <b>{l.title}</b>
-                  <small>
-                    {l.readAt ? '已读' : '未读'} · {when(l.createdAt)}
-                  </small>
-                </span>
-                {!!l.gifts.length && <em>{l.claimedAt ? '已领取' : '待领取'}</em>}
+            rows.map(l=>(
+              <GameButton key={l.id} skin="custom" className="inbox-row" data-unread={!l.read}
+                disabled={busy||!!l.remote&&loading}
+                onClick={()=>l.remote?void read(l.remote):void readPersonal(l.world)}>
+                {l.kind==='市井传闻'||l.remote?.kind==='notice'?<Megaphone size={22}/>:l.read?<MailOpen size={22}/>:<Mail size={22}/>}
+                <span><b>{l.title}</b><small>{l.read?'已读':'未读'} · {l.sender}</small></span>
+                {!!l.remote?.gifts.length&&<em>{l.remote.claimedAt?'已领取':'待领取'}</em>}
               </GameButton>
             ))
           )}

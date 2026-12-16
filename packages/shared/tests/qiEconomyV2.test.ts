@@ -160,7 +160,7 @@ describe('历史灵气与洞府V2合同', () => {
     expect(exchangeQiPool(tomorrow,'insight_pill',1).nextState).toBe(tomorrow);
   });
 
-  it('首次测灵和首升独立，不限培养次数只受主阵上限，所有根的一阶→二阶固定150', () => {
+  it('首次测灵和首升独立，不限培养次数只受主阵上限，各系一阶升二阶基础价150', () => {
     const untested=fresh();
     expect(Object.values(untested.spiritRoots.stages)).toEqual([1,1,1,1,1]);
     expect(getSpiritRootUpgradePlan(untested,'earth').insufficientReason).toBe('untested');
@@ -175,7 +175,7 @@ describe('历史灵气与洞府V2合同', () => {
     // 额度已用完也不再拦截：其他根的一阶→二阶仍按 150 可培养
     expect(getRootAllowance(raised).available).toBe(0);
     expect(getSpiritRootUpgradePlan(raised,'wood')).toMatchObject({qiCost:150,upgradeable:true,insufficientReason:null});
-    // 已二阶的根按累计次数报价 159，超出 1 级主阵上限 150 → 只由灵气上限拦截
+    // 二阶升三阶基础价 159，超出 1 级主阵上限 150 → 只由灵气上限拦截
     expect(getSpiritRootUpgradePlan(raised,'earth')).toMatchObject({qiCost:159,insufficientReason:'insufficient_capacity'});
     raised.spiritArrayLevel=2;
     raised.spiritRoots.affinity=[];
@@ -183,7 +183,44 @@ describe('历史灵气与洞府V2合同', () => {
     expect(getSpiritRootUpgradePlan(raised,'wood').qiCost).toBe(150);
   });
 
-  it('旧档超额度只固化保留额度，新的解锁阵级不会重复收费', () => {
+  it('土六阶和水七阶分别报价、扣款，培养顺序不改变总花费', () => {
+    const p=testSpiritRoots(fresh(),7,3).nextState;
+    qiRealm(p);
+    p.spiritArrayLevel=20;
+    p.spiritQi=qiV2Array(20).capacity;
+    p.spiritRoots.stages={metal:3,wood:3,water:7,fire:3,earth:6};
+    p.spiritRoots.affinity=['fire'];
+    expect(getSpiritRootUpgradePlan(p,'earth').qiCost).toBe(201);
+    expect(getSpiritRootUpgradePlan(p,'water').qiCost).toBe(213);
+    const soil=upgradeSpiritRoot(p,'earth');
+    const water=upgradeSpiritRoot(p,'water');
+    expect(soil).toMatchObject({ok:true,detail:{qiCost:201,stageAfter:7}});
+    expect(water).toMatchObject({ok:true,detail:{qiCost:213,stageAfter:8}});
+    expect(getSpiritRootUpgradePlan(soil.nextState,'water').qiCost).toBe(213);
+    expect(getSpiritRootUpgradePlan(water.nextState,'earth').qiCost).toBe(201);
+    expect(getSpiritRootUpgradePlan(soil.nextState,'earth').qiCost).toBe(213);
+    const both=upgradeSpiritRoot(soil.nextState,'water').nextState;
+    expect(both.spiritQi).toBe(p.spiritQi-414);
+    expect(upgradeSpiritRoot(water.nextState,'earth').nextState).toEqual(both);
+  });
+
+  it('各系逐阶查价，其他根只通过共鸣影响折扣，亲和与共鸣取高', () => {
+    const p=testSpiritRoots(fresh(),7,3).nextState;
+    p.spiritRoots.affinity=['fire'];
+    for(let stage=1;stage<40;stage++){
+      p.spiritRoots.stages.water=stage;
+      expect(getSpiritRootUpgradePlan(p,'water').baseCost).toBe(qiV2Array(stage).capacity);
+      expect(qiV2Array(stage+1).capacity).toBeGreaterThan(qiV2Array(stage).capacity);
+    }
+    p.spiritRoots.stages={metal:10,wood:10,water:10,fire:10,earth:9};
+    const baseCost=qiV2Array(10).capacity;
+    expect(getSpiritRootUpgradePlan(p,'water').qiCost).toBe(baseCost);
+    p.spiritRoots.stages.earth=10;
+    expect(getSpiritRootUpgradePlan(p,'water')).toMatchObject({baseCost,qiCost:Math.ceil(baseCost*98/100)});
+    expect(getSpiritRootUpgradePlan(p,'fire')).toMatchObject({baseCost,qiCost:Math.ceil(baseCost*88/100)});
+  });
+
+  it('旧档保留历史额度，报价仍只按单根当前阶数', () => {
     const old=migrateQiEconomyV1(legacy(),now);
     qiRealm(old);
     old.spiritArrayLevel=15;
@@ -196,7 +233,7 @@ describe('历史灵气与洞府V2合同', () => {
     expect(getRootAllowance(p)).toMatchObject({used:30,total:24,available:2,nextUse:23});
     const base=getSpiritRootUpgradePlan(p,'metal');
     const discounted=getSpiritRootUpgradePlan(p,'fire');
-    expect(base.baseCost).toBe(qiV2Array(16).capacity);
+    expect(base.baseCost).toBe(qiV2Array(7).capacity);
     expect(discounted.qiCost).toBe(Math.ceil(base.baseCost*88/100));
     expect(discounted.discountSource).toBe('affinity');
   });

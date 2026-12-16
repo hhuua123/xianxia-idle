@@ -47,7 +47,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   const player = useGameStore((s) => s.player);
   const setTab = useGameStore((s) => s.setActiveTab);
   const yard = useMemo(() => getPetYard(player), [player]);
-  const { state, submit, dismiss, busy, message, check, checking, syncMessage, needsReauth, authorityMissing } = usePetSubmit();
+  const { state, submit, dismiss, busy, message, syncMessage, needsReauth, authorityMissing } = usePetSubmit();
   const [initialNav] = useState(consumePetNav);
   const [view, setView] = useState<View>(initialNav?.view === 'sources' ? 'partners' : initialNav?.view ?? 'partners');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -188,11 +188,6 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
               {state.actionId !== null && <span className="pet-muted"> · 动作 #{state.actionId}</span>}
               ：{state.inFlight ? '处理中…' : <>原请求已保留在同步队列，尚未取得结果{syncMessage && `（${syncMessage}）`}。</>}
             </p>
-            {!state.inFlight && (
-              <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={checking} onClick={() => void check()}>
-                {checking ? '同步中…' : '同步原请求'}
-              </GameButton>
-            )}
           </div></ActionStatus>
         )}
         {state.phase === 'unconfirmed' && (
@@ -211,12 +206,9 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             ) : <p className="pet-muted">页面重新打开后没有提交前的可信余额记录，暂无可比较数据；以核对后的服务器回执为准。</p>}
             {state.before && <p className="pet-muted">以上为提交前余额；服务器最新结果在核对成功后显示。</p>}
             {needsReauth
-              ? <p className="pet-error">登录已失效：原请求与待核对记录已保留，请在“设置”中重新登录同一账号后再核对。</p>
+              ? <p className="pet-error">登录已失效：原请求与待核对记录已保留，请在“设置”中重新登录同一账号。</p>
               : syncMessage && syncMessage !== '同步中' && syncMessage !== '已同步' && <p className="pet-muted" data-role="sync-message">同步状态：{syncMessage}</p>}
-            <GameButton skin="primary" fit type="button" className="pet-btn pet-btn--primary pet-btn--small" disabled={checking || needsReauth} onClick={() => void check()}
-              title={needsReauth ? '请先重新登录' : undefined}>
-              {checking ? '核对中…' : '同步核对'}
-            </GameButton>
+            {!needsReauth && <p>正在自动确认…</p>}
           </div></ActionStatus>
         )}
       <div className="pet-status-line" role="status" aria-live="polite">
@@ -236,7 +228,7 @@ function PetLegacyYardPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             <h2>{needsReauth ? '登录已失效' : '正在恢复云端存档'}</h2>
             <p className="pet-muted">{needsReauth
               ? '原请求与待核对记录已保留。请在“设置”中重新登录同一账号，再回到灵兽苑核对。'
-              : '取得服务器权威存档后才显示灵兽与资源。若上方有待核对的灵兽事务，请先同步核对。'}</p>
+              : '取得服务器权威存档后才显示灵兽与资源。若上方有待核对的灵兽事务，系统将自动确认。'}</p>
           </div>
         ) : yard.version !== 2 && migrateOffer ? (
           <div className="pet-legacy-layout">

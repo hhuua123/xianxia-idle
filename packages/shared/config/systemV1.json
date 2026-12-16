@@ -45,12 +45,12 @@
     {
       "id": "qi_aid", "name": "灵气援助", "category": "resource", "kind": "qi",
       "resourceName": "灵气",
-      "brief": "每日领取一批主阵灵气，可超出灵气池上限。",
-      "tiers": { "green": { "claimPct": [20, 2] }, "blue": { "claimPct": [40, 3] } }
+      "brief": "提升聚灵阵每轮灵气产量，每日领取额外灵气，可超出主阵容量。",
+      "tiers": { "green": { "outputPct": [2, 1], "claimPct": [20, 2] }, "blue": { "outputPct": [12, 1], "claimPct": [40, 3] } }
     },
     {
       "id": "enhance_aid", "name": "强化援助", "category": "resource", "kind": "pick",
-      "picks": ["secret_sha_pearl", "secret_fu_stone"],
+      "picks": ["secret_sha_pearl", "secret_fu_stone", "secret_immortal_wood", "secret_rainbow_stone"],
       "brief": "每日在装备强化石中择一领取。",
       "tiers": { "blue": { "amount": [5, 0.34] } }
     },
@@ -121,7 +121,7 @@
     },
     {
       "id": "iron", "name": "赤铁", "currency": "gold", "cost": 15, "worldLayers": ["chuanguo", "dajin"],
-      "requires": "bronze",
+      "requires": "bronze", "minRealm": "foundation",
       "entries": [
         { "type": "fragment", "system": "qi_aid", "tier": "green", "weight": 20 },
         { "type": "fragment", "system": "hp", "tier": "green", "weight": 20 },
@@ -134,7 +134,7 @@
     },
     {
       "id": "silver", "name": "白银", "currency": "gold", "cost": 20, "worldLayers": ["dajin"],
-      "requires": "iron",
+      "requires": "iron", "minRealm": "jindan",
       "entries": [
         { "type": "fragment", "system": "enhance_aid", "tier": "blue", "weight": 18 },
         { "type": "fragment", "system": "pdef", "tier": "green", "weight": 18 },
@@ -162,10 +162,12 @@
     { "id": "artifactChest", "name": "法宝宝箱", "brief": "打开后自选一种法宝或丹火培养材料 5 个。", "picks": ["secret_ice_soul", "secret_fire_pearl", "secret_thunder_bamboo", "secret_soulwood", "secret_ice_crystal", "secret_fire_copper", "secret_thunder_essence", "secret_wood_spirit"], "amount": 5 }
   ],
   "recycle": {
+    "spiritStoneRules": 1,
     "maxPointsPerAction": 100000,
     "gold": {
       "cultivationPerPoint": { "mortal": 20, "body": 120, "qi": 600, "foundation": 3000, "jindan": 15000, "yuanying": 80000 },
-      "spiritStonePerPoint": { "mortal": 1, "body": 2, "qi": 3, "foundation": 6, "jindan": 15, "yuanying": 30 }
+      "legacySpiritStonePerPoint": { "mortal": 1, "body": 2, "qi": 3, "foundation": 6, "jindan": 15, "yuanying": 30 },
+      "spiritStonePerPoint": { "mortal": 2, "body": 4, "qi": 6, "foundation": 12, "jindan": 30, "yuanying": 60 }
     }
   },
   "activity": {

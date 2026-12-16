@@ -32,8 +32,9 @@ function SwitchTime({until}: {until:number}) {
   return cooling ? <> · {Math.floor(left / 60)}分{String(left % 60).padStart(2, '0')}秒后可切换</> : null;
 }
 
-export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact, activeStat, activeSlot}: {
+export function CharacterOverview({player, onEnhance, onSlot, onStat, onSkills, onArtifact, activeStat, activeSlot}: {
   player: PlayerState;
+  onEnhance: (slot: EquipmentSlot) => void;
   onSlot: (slot: EquipmentSlot) => void;
   onStat: (id: CombatStatId, anchor: HTMLButtonElement) => void;
   onSkills: (id?: string) => void;
@@ -89,6 +90,7 @@ export function CharacterOverview({player, onSlot, onStat, onSkills, onArtifact,
         <div className="ns-character-array" aria-hidden="true" />
         <div className="ns-ground" aria-hidden="true" />
         <img data-ns-anchor="character" src={illustration} alt={`${playerName}立绘`} />
+        <GameButton skin="custom" className="ns-temper" onClick={()=>onEnhance(player.equipmentSlots.weapon?'weapon':displaySlots.find(id=>player.equipmentSlots[id])??'weapon')}>装备强化</GameButton>
       </div>
       <div className="ns-slots">
         {displaySlots.map((id) => {

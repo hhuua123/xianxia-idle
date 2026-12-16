@@ -1,3 +1,4 @@
+import {EstateEntry} from '../cave/Estate';
 import { GameButton } from '../game/GameButton';
 import { ActionStatus } from '../game/ActionStatus';
 import { PhonePages } from '../phone/PhonePages';
@@ -221,7 +222,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
               <p className="re-hint" data-blocked={!!root.insufficientReason && tested}>
                 {!tested ? '测灵后即可用主阵灵气培养任意一根'
                   : root.insufficientReason ? rootReason(root.insufficientReason,root.maxStage)
-                  : root.stage===1 ? '一阶升二阶固定 150，不计折扣' : `每次只升${elementName(selected)}一阶`}
+                  : `各系独立计价 · ${elementName(selected)} ${root.stage} → ${root.nextStage} 阶`}
               </p>
             </footer>
           </article>
@@ -230,6 +231,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
         <section className="re-card re-array" aria-label="聚灵阵">
           <header className="re-array-head">
             <h2>聚灵阵 <span>{array.level} 级</span></h2>
+            <EstateEntry start="指引" label="指引"/>
             <RoundRing ms={timing.qiMs} period={5000}/>
           </header>
           <div className="re-qi">
@@ -291,8 +293,7 @@ export function RootEconomyPage({player,selected,onSelect,focusArray,sourceFocus
       <ActionNotice message={sync.qiActionPending ? '' : feedback || sync.qiActionNotice} announceInitial={false}/>
       {(sync.qiActionPending || sync.spiritPending) && <ActionStatus waiting={sync.busy}>
         <span>{sync.message}</span>
-        {!sync.busy && !sync.needsReauth &&
-          <GameButton skin="secondary" fit type="button" onClick={()=>void syncClient.syncNow()}>核对同步</GameButton>}
+        {!sync.needsReauth && <span>正在自动确认…</span>}
       </ActionStatus>}
       <span>Esc {focusArray && !sourceFocus ? '返回功法' : '返回大厅'}</span>
     </footer>

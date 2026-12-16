@@ -65,9 +65,9 @@ export function bindGongfaEntitlements(next: PlayerState, sect: SectId) {
 
 export function hasLegacyGongfaEntitlement(state: PlayerState, skillId: string) {
   const packet = state.gongfaMigration;
-  if (!packet) return false;
   const sect = state.sect.currentSectId;
-  if (sect && GONGFA_STARTERS.currentSectEnsureLearnedLevel1[sect].includes(skillId)) return true;
+  if (sect && GONGFA_STARTERS.currentSectEnsureLearnedLevel1[sect][0] === skillId) return true;
+  if (!packet) return false;
   return Object.keys(packet.investments).some((id) => {
     const row = legacyBySkill.get(id);
     if (!row) return false;

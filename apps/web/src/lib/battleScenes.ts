@@ -26,6 +26,9 @@ const scenes: Record<string, Scene> = Object.fromEntries(
     id, {...row, background: row.ready ? config.basePath + file : config.fallbackBackground},
   ]),
 );
+scenes.estate_visit = {
+  name: '洞府山门', subtitle: '登门问剑', ready: true, background: '/assets/renown/guest.webp',
+};
 scenes.tianchuan_city = {
   name: '天川主城', subtitle: '街巷历练', ready: true, background: '/assets/ui/market_gate_bg.webp',
 };

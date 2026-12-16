@@ -62,7 +62,7 @@
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 1.0
+                "pp": 1
               }
             },
             {
@@ -74,19 +74,19 @@
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 2.0
+                "pp": 2
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 1.0,
+                "health": 1,
                 "attack": 0.12
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 3.0
+                "pp": 3
               }
             }
           ]
@@ -129,18 +129,18 @@
               "level": 1,
               "upgradeToNextQiCost": 80,
               "flatStats": {
-                "attack": 1.0
+                "attack": 1
               },
               "damageCoefficient": 1.2,
               "effectValues": {
-                "amount": 1.0
+                "amount": 1
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 160,
               "flatStats": {
-                "attack": 2.0
+                "attack": 2
               },
               "damageCoefficient": 1.375,
               "effectValues": {
@@ -151,11 +151,11 @@
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 3.0
+                "attack": 3
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "amount": 2.0
+                "amount": 2
               }
             }
           ],
@@ -213,7 +213,7 @@
                 "magicResist": 0.25
               },
               "effectValues": {
-                "shieldPctMaxHp": 1.0
+                "shieldPctMaxHp": 1
               }
             },
             {
@@ -224,18 +224,18 @@
                 "magicResist": 0.625
               },
               "effectValues": {
-                "shieldPctMaxHp": 2.0
+                "shieldPctMaxHp": 2
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 1.0,
-                "magicResist": 1.0
+                "physicalResist": 1,
+                "magicResist": 1
               },
               "effectValues": {
-                "shieldPctMaxHp": 3.0
+                "shieldPctMaxHp": 3
               }
             }
           ],
@@ -279,25 +279,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 0.12,
+                "attack": 0.235212,
                 "physicalResist": 0.2
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 4.0
+                "pp": 4
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 0.182433,
+                "attack": 0.357588,
                 "physicalResist": 0.54204
               },
               "originPercent": {
@@ -309,7 +309,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 0.268492,
+                "attack": 0.526272,
                 "physicalResist": 1.013512
               },
               "originPercent": {
@@ -321,7 +321,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 0.366501,
+                "attack": 0.71838,
                 "physicalResist": 1.550449
               },
               "originPercent": {
@@ -333,7 +333,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 0.473176,
+                "attack": 0.927474,
                 "physicalResist": 2.134869
               },
               "originPercent": {
@@ -345,7 +345,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 0.586798,
+                "attack": 1.150185,
                 "physicalResist": 2.757344
               },
               "originPercent": {
@@ -357,7 +357,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 0.706281,
+                "attack": 1.384384,
                 "physicalResist": 3.411928
               },
               "originPercent": {
@@ -369,7 +369,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 0.830869,
+                "attack": 1.628589,
                 "physicalResist": 4.094478
               },
               "originPercent": {
@@ -381,12 +381,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 0.96,
+                "attack": 1.8817,
                 "physicalResist": 4.801921
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             }
           ]
@@ -431,19 +431,19 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 0.96,
+                "attack": 3.688326,
                 "physicalResist": 4.801921
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 1.530819,
+                "attack": 5.881417,
                 "physicalResist": 4.832296
               },
               "originPercent": {
@@ -455,7 +455,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 2.317645,
+                "attack": 8.904408,
                 "physicalResist": 4.874165
               },
               "originPercent": {
@@ -467,7 +467,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 3.213722,
+                "attack": 12.347141,
                 "physicalResist": 4.921848
               },
               "originPercent": {
@@ -479,7 +479,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 4.189042,
+                "attack": 16.094327,
                 "physicalResist": 4.973747
               },
               "originPercent": {
@@ -491,7 +491,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 5.227871,
+                "attack": 20.085515,
                 "physicalResist": 5.029026
               },
               "originPercent": {
@@ -503,7 +503,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 6.320284,
+                "attack": 24.282573,
                 "physicalResist": 5.087157
               },
               "originPercent": {
@@ -515,7 +515,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 7.45937,
+                "attack": 28.658949,
                 "physicalResist": 5.14777
               },
               "originPercent": {
@@ -527,12 +527,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 8.64,
+                "attack": 33.194938,
                 "physicalResist": 5.210595
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             }
           ]
@@ -578,19 +578,19 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 8.64,
+                "attack": 33.194938,
                 "physicalResist": 5.210595
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 11.208687,
+                "attack": 47.904215,
                 "physicalResist": 5.216079
               },
               "originPercent": {
@@ -602,7 +602,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 14.749403,
+                "attack": 70.122,
                 "physicalResist": 5.223638
               },
               "originPercent": {
@@ -614,7 +614,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 18.781748,
+                "attack": 99.329153,
                 "physicalResist": 5.232246
               },
               "originPercent": {
@@ -626,7 +626,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 23.17069,
+                "attack": 136.314031,
                 "physicalResist": 5.241616
               },
               "originPercent": {
@@ -638,7 +638,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 27.845418,
+                "attack": 182.22846,
                 "physicalResist": 5.251595
               },
               "originPercent": {
@@ -650,7 +650,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 32.761278,
+                "attack": 238.497686,
                 "physicalResist": 5.26209
               },
               "originPercent": {
@@ -662,7 +662,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 37.887167,
+                "attack": 306.814822,
                 "physicalResist": 5.273033
               },
               "originPercent": {
@@ -674,12 +674,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 43.2,
+                "attack": 389.16056,
                 "physicalResist": 5.284375
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 30.0
+                "pp": 30
               }
             }
           ]
@@ -724,18 +724,18 @@
               "level": 1,
               "upgradeToNextQiCost": 80,
               "flatStats": {
-                "attack": 1.0
+                "attack": 1
               },
               "damageCoefficient": 1.2,
               "effectValues": {
-                "pp": 2.0
+                "pp": 2
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 160,
               "flatStats": {
-                "attack": 2.0
+                "attack": 2
               },
               "damageCoefficient": 1.375,
               "effectValues": {
@@ -746,11 +746,11 @@
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 3.0
+                "attack": 3
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pp": 5.0
+                "pp": 5
               }
             }
           ],
@@ -801,25 +801,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 3.0
+                "attack": 5.880311
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 10.0,
-                "chancePp": 45.0
+                "pct": 10,
+                "chancePp": 45
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 3.668929
+                "attack": 7.191481
               },
               "damageCoefficient": 1.572298,
               "effectValues": {
@@ -831,7 +831,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 4.59099
+                "attack": 8.998817
               },
               "damageCoefficient": 1.603033,
               "effectValues": {
@@ -843,7 +843,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 5.64108
+                "attack": 11.057102
               },
               "damageCoefficient": 1.638036,
               "effectValues": {
@@ -855,7 +855,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 6.784034
+                "attack": 13.29741
               },
               "damageCoefficient": 1.676134,
               "effectValues": {
@@ -867,7 +867,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 8.001411
+                "attack": 15.683596
               },
               "damageCoefficient": 1.716714,
               "effectValues": {
@@ -879,7 +879,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 9.281583
+                "attack": 18.192866
               },
               "damageCoefficient": 1.759386,
               "effectValues": {
@@ -891,7 +891,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 10.61645
+                "attack": 20.809343
               },
               "damageCoefficient": 1.803882,
               "effectValues": {
@@ -903,12 +903,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 12.0
+                "attack": 23.521245
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 18.0,
-                "chancePp": 65.0
+                "pct": 18,
+                "chancePp": 65
               }
             }
           ],
@@ -936,7 +936,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -968,18 +968,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 6.0
+                "pct": 6
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.872298,
               "effectValues": {
@@ -990,7 +990,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.903033,
               "effectValues": {
@@ -1001,7 +1001,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.938036,
               "effectValues": {
@@ -1012,7 +1012,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.976134,
               "effectValues": {
@@ -1023,7 +1023,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 2.016714,
               "effectValues": {
@@ -1034,7 +1034,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 2.059386,
               "effectValues": {
@@ -1045,7 +1045,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 2.103882,
               "effectValues": {
@@ -1056,11 +1056,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pct": 12.0
+                "pct": 12
               }
             }
           ],
@@ -1086,18 +1086,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pct": 12.0
+                "pct": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.183446,
               "effectValues": {
@@ -1108,7 +1108,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.22955,
               "effectValues": {
@@ -1119,7 +1119,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.282054,
               "effectValues": {
@@ -1130,7 +1130,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.339202,
               "effectValues": {
@@ -1141,7 +1141,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.400071,
               "effectValues": {
@@ -1152,7 +1152,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.464079,
               "effectValues": {
@@ -1163,7 +1163,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.530822,
               "effectValues": {
@@ -1174,11 +1174,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.6,
               "effectValues": {
-                "pct": 18.0
+                "pct": 18
               }
             }
           ],
@@ -1246,18 +1246,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.75,
               "effectValues": {
-                "pct": 10.0
+                "pct": 10
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.768581,
               "effectValues": {
@@ -1268,7 +1268,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.794194,
               "effectValues": {
@@ -1279,7 +1279,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.823363,
               "effectValues": {
@@ -1290,7 +1290,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.855112,
               "effectValues": {
@@ -1301,7 +1301,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 1.888928,
               "effectValues": {
@@ -1312,7 +1312,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 1.924488,
               "effectValues": {
@@ -1323,7 +1323,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 1.961568,
               "effectValues": {
@@ -1334,11 +1334,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pct": 22.0
+                "pct": 22
               }
             }
           ],
@@ -1364,18 +1364,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pct": 22.0
+                "pct": 22
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.02973,
               "effectValues": {
@@ -1386,7 +1386,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.070711,
               "effectValues": {
@@ -1397,7 +1397,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.117381,
               "effectValues": {
@@ -1408,7 +1408,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.168179,
               "effectValues": {
@@ -1419,7 +1419,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.222285,
               "effectValues": {
@@ -1430,7 +1430,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.279181,
               "effectValues": {
@@ -1441,7 +1441,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.338509,
               "effectValues": {
@@ -1452,11 +1452,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.4,
               "effectValues": {
-                "pct": 30.0
+                "pct": 30
               }
             }
           ],
@@ -1527,7 +1527,7 @@
                 "physicalResist": 0.5
               },
               "effectValues": {
-                "pct": 3.0
+                "pct": 3
               }
             },
             {
@@ -1537,17 +1537,17 @@
                 "physicalResist": 1.25
               },
               "effectValues": {
-                "pct": 5.0
+                "pct": 5
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 2.0
+                "physicalResist": 2
               },
               "effectValues": {
-                "pct": 7.0
+                "pct": 7
               }
             }
           ],
@@ -1595,16 +1595,16 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "magicResist": 2.0
+                "magicResist": 2
               },
               "effectValues": {
-                "pct": 12.0
+                "pct": 12
               }
             },
             {
@@ -1681,10 +1681,10 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "magicResist": 6.0
+                "magicResist": 6
               },
               "effectValues": {
-                "pct": 30.0
+                "pct": 30
               }
             }
           ],
@@ -1705,7 +1705,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -1741,7 +1741,7 @@
                 "magicResist": 2.4
               },
               "effectValues": {
-                "chancePp": 40.0
+                "chancePp": 40
               }
             },
             {
@@ -1829,7 +1829,7 @@
                 "magicResist": 4.8
               },
               "effectValues": {
-                "chancePp": 70.0
+                "chancePp": 70
               }
             }
           ],
@@ -1855,7 +1855,7 @@
                 "magicResist": 4.8
               },
               "effectValues": {
-                "chancePp": 70.0
+                "chancePp": 70
               }
             },
             {
@@ -1943,7 +1943,7 @@
                 "magicResist": 7.2
               },
               "effectValues": {
-                "chancePp": 90.0
+                "chancePp": 90
               }
             }
           ],
@@ -2002,26 +2002,26 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "health": 1.0,
-                "attack": 0.12
+                "health": 1.960104,
+                "attack": 0.235212
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 4.0
+                "pp": 4
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "health": 1.520278,
-                "attack": 0.182433
+                "health": 2.979903,
+                "attack": 0.357588
               },
               "originPercent": {
                 "stat": "attack",
@@ -2032,8 +2032,8 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "health": 2.237437,
-                "attack": 0.268492
+                "health": 4.385609,
+                "attack": 0.526272
               },
               "originPercent": {
                 "stat": "attack",
@@ -2044,8 +2044,8 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "health": 3.054174,
-                "attack": 0.366501
+                "health": 5.986498,
+                "attack": 0.71838
               },
               "originPercent": {
                 "stat": "attack",
@@ -2056,8 +2056,8 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "health": 3.943137,
-                "attack": 0.473176
+                "health": 7.728958,
+                "attack": 0.927474
               },
               "originPercent": {
                 "stat": "attack",
@@ -2068,8 +2068,8 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "health": 4.889986,
-                "attack": 0.586798
+                "health": 9.58488,
+                "attack": 1.150185
               },
               "originPercent": {
                 "stat": "attack",
@@ -2080,8 +2080,8 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "health": 5.885676,
-                "attack": 0.706281
+                "health": 11.536536,
+                "attack": 1.384384
               },
               "originPercent": {
                 "stat": "attack",
@@ -2092,8 +2092,8 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "health": 6.923905,
-                "attack": 0.830869
+                "health": 13.571572,
+                "attack": 1.628589
               },
               "originPercent": {
                 "stat": "attack",
@@ -2104,12 +2104,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 8.0,
-                "attack": 0.96
+                "health": 15.68083,
+                "attack": 1.8817
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             }
           ]
@@ -2154,20 +2154,20 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "health": 8.0,
-                "attack": 0.96
+                "health": 30.736053,
+                "attack": 3.688326
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "health": 12.756828,
-                "attack": 1.530819
+                "health": 49.011818,
+                "attack": 5.881417
               },
               "originPercent": {
                 "stat": "attack",
@@ -2178,8 +2178,8 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "health": 19.313708,
-                "attack": 2.317645
+                "health": 74.203395,
+                "attack": 8.904408
               },
               "originPercent": {
                 "stat": "attack",
@@ -2190,8 +2190,8 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "health": 26.781015,
-                "attack": 3.213722
+                "health": 102.892839,
+                "attack": 12.347141
               },
               "originPercent": {
                 "stat": "attack",
@@ -2202,8 +2202,8 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "health": 34.908685,
-                "attack": 4.189042
+                "health": 134.119401,
+                "attack": 16.094327
               },
               "originPercent": {
                 "stat": "attack",
@@ -2214,8 +2214,8 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "health": 43.565588,
-                "attack": 5.227871
+                "health": 167.37928,
+                "attack": 20.085515
               },
               "originPercent": {
                 "stat": "attack",
@@ -2226,8 +2226,8 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "health": 52.669033,
-                "attack": 6.320284
+                "health": 202.354777,
+                "attack": 24.282573
               },
               "originPercent": {
                 "stat": "attack",
@@ -2238,8 +2238,8 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "health": 62.16142,
-                "attack": 7.45937
+                "health": 238.824591,
+                "attack": 28.658949
               },
               "originPercent": {
                 "stat": "attack",
@@ -2250,12 +2250,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 72.0,
-                "attack": 8.64
+                "health": 276.624481,
+                "attack": 33.194938
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             }
           ]
@@ -2301,20 +2301,20 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "health": 72.0,
-                "attack": 8.64
+                "health": 276.624481,
+                "attack": 33.194938
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "health": 93.405728,
-                "attack": 11.208687
+                "health": 399.201804,
+                "attack": 47.904215
               },
               "originPercent": {
                 "stat": "attack",
@@ -2325,8 +2325,8 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "health": 122.911688,
-                "attack": 14.749403
+                "health": 584.349987,
+                "attack": 70.122
               },
               "originPercent": {
                 "stat": "attack",
@@ -2337,8 +2337,8 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "health": 156.514567,
-                "attack": 18.781748
+                "health": 827.742947,
+                "attack": 99.329153
               },
               "originPercent": {
                 "stat": "attack",
@@ -2349,8 +2349,8 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "health": 193.089084,
-                "attack": 23.17069
+                "health": 1135.950264,
+                "attack": 136.314031
               },
               "originPercent": {
                 "stat": "attack",
@@ -2361,8 +2361,8 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "health": 232.045147,
-                "attack": 27.845418
+                "health": 1518.570483,
+                "attack": 182.22846
               },
               "originPercent": {
                 "stat": "attack",
@@ -2373,8 +2373,8 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "health": 273.01065,
-                "attack": 32.761278
+                "health": 1987.480713,
+                "attack": 238.497686
               },
               "originPercent": {
                 "stat": "attack",
@@ -2385,8 +2385,8 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "health": 315.726389,
-                "attack": 37.887167
+                "health": 2556.790158,
+                "attack": 306.814822
               },
               "originPercent": {
                 "stat": "attack",
@@ -2397,12 +2397,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 360.0,
-                "attack": 43.2
+                "health": 3243.004668,
+                "attack": 389.16056
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 30.0
+                "pp": 30
               }
             }
           ]
@@ -2447,23 +2447,23 @@
               "level": 1,
               "upgradeToNextQiCost": 80,
               "flatStats": {
-                "attack": 1.0
+                "attack": 1
               },
               "damageCoefficient": 1.2,
               "effectValues": {
-                "pct": 4.0,
-                "chancePp": 30.0
+                "pct": 4,
+                "chancePp": 30
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 160,
               "flatStats": {
-                "attack": 2.0
+                "attack": 2
               },
               "damageCoefficient": 1.375,
               "effectValues": {
-                "pct": 6.0,
+                "pct": 6,
                 "chancePp": 37.5
               }
             },
@@ -2471,12 +2471,12 @@
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 3.0
+                "attack": 3
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 8.0,
-                "chancePp": 45.0
+                "pct": 8,
+                "chancePp": 45
               }
             }
           ],
@@ -2529,24 +2529,24 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 3.0
+                "attack": 5.880311
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 4.0
+                "pct": 4
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 3.668929
+                "attack": 7.191481
               },
               "damageCoefficient": 1.572298,
               "effectValues": {
@@ -2557,7 +2557,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 4.59099
+                "attack": 8.998817
               },
               "damageCoefficient": 1.603033,
               "effectValues": {
@@ -2568,7 +2568,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 5.64108
+                "attack": 11.057102
               },
               "damageCoefficient": 1.638036,
               "effectValues": {
@@ -2579,7 +2579,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 6.784034
+                "attack": 13.29741
               },
               "damageCoefficient": 1.676134,
               "effectValues": {
@@ -2590,7 +2590,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 8.001411
+                "attack": 15.683596
               },
               "damageCoefficient": 1.716714,
               "effectValues": {
@@ -2601,7 +2601,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 9.281583
+                "attack": 18.192866
               },
               "damageCoefficient": 1.759386,
               "effectValues": {
@@ -2612,7 +2612,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 10.61645
+                "attack": 20.809343
               },
               "damageCoefficient": 1.803882,
               "effectValues": {
@@ -2623,11 +2623,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 12.0
+                "attack": 23.521245
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 8.0
+                "pct": 8
               }
             }
           ],
@@ -2652,7 +2652,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -2684,18 +2684,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 12.0
+                "pct": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.872298,
               "effectValues": {
@@ -2706,7 +2706,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.903033,
               "effectValues": {
@@ -2717,7 +2717,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.938036,
               "effectValues": {
@@ -2728,7 +2728,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.976134,
               "effectValues": {
@@ -2739,7 +2739,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 2.016714,
               "effectValues": {
@@ -2750,7 +2750,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 2.059386,
               "effectValues": {
@@ -2761,7 +2761,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 2.103882,
               "effectValues": {
@@ -2772,11 +2772,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pct": 24.0
+                "pct": 24
               }
             }
           ],
@@ -2804,18 +2804,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pct": 24.0
+                "pct": 24
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.183446,
               "effectValues": {
@@ -2826,7 +2826,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.22955,
               "effectValues": {
@@ -2837,7 +2837,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.282054,
               "effectValues": {
@@ -2848,7 +2848,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.339202,
               "effectValues": {
@@ -2859,7 +2859,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.400071,
               "effectValues": {
@@ -2870,7 +2870,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.464079,
               "effectValues": {
@@ -2881,7 +2881,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.530822,
               "effectValues": {
@@ -2892,11 +2892,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.6,
               "effectValues": {
-                "pct": 32.0
+                "pct": 32
               }
             }
           ],
@@ -2966,18 +2966,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.75,
               "effectValues": {
-                "pct": 12.0
+                "pct": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.768581,
               "effectValues": {
@@ -2988,7 +2988,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.794194,
               "effectValues": {
@@ -2999,7 +2999,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.823363,
               "effectValues": {
@@ -3010,7 +3010,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.855112,
               "effectValues": {
@@ -3021,7 +3021,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 1.888928,
               "effectValues": {
@@ -3032,7 +3032,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 1.924488,
               "effectValues": {
@@ -3043,7 +3043,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 1.961568,
               "effectValues": {
@@ -3054,11 +3054,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pct": 24.0
+                "pct": 24
               }
             }
           ],
@@ -3084,18 +3084,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pct": 24.0
+                "pct": 24
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.02973,
               "effectValues": {
@@ -3106,7 +3106,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.070711,
               "effectValues": {
@@ -3117,7 +3117,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.117381,
               "effectValues": {
@@ -3128,7 +3128,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.168179,
               "effectValues": {
@@ -3139,7 +3139,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.222285,
               "effectValues": {
@@ -3150,7 +3150,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.279181,
               "effectValues": {
@@ -3161,7 +3161,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.338509,
               "effectValues": {
@@ -3172,11 +3172,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.4,
               "effectValues": {
-                "pct": 34.0
+                "pct": 34
               }
             }
           ],
@@ -3247,7 +3247,7 @@
                 "physicalResist": 0.5
               },
               "effectValues": {
-                "shieldPctMaxHp": 1.0
+                "shieldPctMaxHp": 1
               }
             },
             {
@@ -3264,10 +3264,10 @@
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 2.0
+                "physicalResist": 2
               },
               "effectValues": {
-                "shieldPctMaxHp": 4.0
+                "shieldPctMaxHp": 4
               }
             }
           ],
@@ -3311,7 +3311,7 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
@@ -3321,7 +3321,7 @@
                 "magicResist": 0.7
               },
               "effectValues": {
-                "pct": 10.0
+                "pct": 10
               }
             },
             {
@@ -3409,7 +3409,7 @@
                 "magicResist": 2.1
               },
               "effectValues": {
-                "pct": 24.0
+                "pct": 24
               }
             }
           ],
@@ -3431,7 +3431,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -3463,10 +3463,10 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "physicalResist": 6.0
+                "physicalResist": 6
               },
               "effectValues": {
-                "shieldPctMaxHp": 5.0
+                "shieldPctMaxHp": 5
               }
             },
             {
@@ -3543,10 +3543,10 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 12.0
+                "physicalResist": 12
               },
               "effectValues": {
-                "shieldPctMaxHp": 10.0
+                "shieldPctMaxHp": 10
               }
             }
           ],
@@ -3567,10 +3567,10 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "physicalResist": 12.0
+                "physicalResist": 12
               },
               "effectValues": {
-                "shieldPctMaxHp": 10.0
+                "shieldPctMaxHp": 10
               }
             },
             {
@@ -3647,10 +3647,10 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 18.0
+                "physicalResist": 18
               },
               "effectValues": {
-                "shieldPctMaxHp": 14.0
+                "shieldPctMaxHp": 14
               }
             }
           ],
@@ -3708,25 +3708,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "health": 1.0,
+                "health": 1.960104,
                 "magicResist": 0.2
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 4.0
+                "pp": 4
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "health": 1.520278,
+                "health": 2.979903,
                 "magicResist": 0.54204
               },
               "originPercent": {
@@ -3738,7 +3738,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "health": 2.237437,
+                "health": 4.385609,
                 "magicResist": 1.013512
               },
               "originPercent": {
@@ -3750,7 +3750,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "health": 3.054174,
+                "health": 5.986498,
                 "magicResist": 1.550449
               },
               "originPercent": {
@@ -3762,7 +3762,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "health": 3.943137,
+                "health": 7.728958,
                 "magicResist": 2.134869
               },
               "originPercent": {
@@ -3774,7 +3774,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "health": 4.889986,
+                "health": 9.58488,
                 "magicResist": 2.757344
               },
               "originPercent": {
@@ -3786,7 +3786,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "health": 5.885676,
+                "health": 11.536536,
                 "magicResist": 3.411928
               },
               "originPercent": {
@@ -3798,7 +3798,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "health": 6.923905,
+                "health": 13.571572,
                 "magicResist": 4.094478
               },
               "originPercent": {
@@ -3810,12 +3810,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 8.0,
+                "health": 15.68083,
                 "magicResist": 4.801921
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 12.0
+                "pp": 12
               }
             }
           ]
@@ -3860,19 +3860,19 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "health": 8.0,
+                "health": 30.736053,
                 "magicResist": 4.801921
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 12.0
+                "pp": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "health": 12.756828,
+                "health": 49.011818,
                 "magicResist": 4.832296
               },
               "originPercent": {
@@ -3884,7 +3884,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "health": 19.313708,
+                "health": 74.203395,
                 "magicResist": 4.874165
               },
               "originPercent": {
@@ -3896,7 +3896,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "health": 26.781015,
+                "health": 102.892839,
                 "magicResist": 4.921848
               },
               "originPercent": {
@@ -3908,7 +3908,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "health": 34.908685,
+                "health": 134.119401,
                 "magicResist": 4.973747
               },
               "originPercent": {
@@ -3920,7 +3920,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "health": 43.565588,
+                "health": 167.37928,
                 "magicResist": 5.029026
               },
               "originPercent": {
@@ -3932,7 +3932,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "health": 52.669033,
+                "health": 202.354777,
                 "magicResist": 5.087157
               },
               "originPercent": {
@@ -3944,7 +3944,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "health": 62.16142,
+                "health": 238.824591,
                 "magicResist": 5.14777
               },
               "originPercent": {
@@ -3956,12 +3956,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 72.0,
+                "health": 276.624481,
                 "magicResist": 5.210595
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 20.0
+                "pp": 20
               }
             }
           ]
@@ -4007,19 +4007,19 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "health": 72.0,
+                "health": 276.624481,
                 "magicResist": 5.210595
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 20.0
+                "pp": 20
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "health": 93.405728,
+                "health": 399.201804,
                 "magicResist": 5.216079
               },
               "originPercent": {
@@ -4031,7 +4031,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "health": 122.911688,
+                "health": 584.349987,
                 "magicResist": 5.223638
               },
               "originPercent": {
@@ -4043,7 +4043,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "health": 156.514567,
+                "health": 827.742947,
                 "magicResist": 5.232246
               },
               "originPercent": {
@@ -4055,7 +4055,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "health": 193.089084,
+                "health": 1135.950264,
                 "magicResist": 5.241616
               },
               "originPercent": {
@@ -4067,7 +4067,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "health": 232.045147,
+                "health": 1518.570483,
                 "magicResist": 5.251595
               },
               "originPercent": {
@@ -4079,7 +4079,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "health": 273.01065,
+                "health": 1987.480713,
                 "magicResist": 5.26209
               },
               "originPercent": {
@@ -4091,7 +4091,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "health": 315.726389,
+                "health": 2556.790158,
                 "magicResist": 5.273033
               },
               "originPercent": {
@@ -4103,12 +4103,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 360.0,
+                "health": 3243.004668,
                 "magicResist": 5.284375
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 30.0
+                "pp": 30
               }
             }
           ]
@@ -4153,36 +4153,36 @@
               "level": 1,
               "upgradeToNextQiCost": 80,
               "flatStats": {
-                "attack": 1.0
+                "attack": 1
               },
               "damageCoefficient": 1.2,
               "effectValues": {
-                "pct": 2.0,
-                "chancePp": 35.0
+                "pct": 2,
+                "chancePp": 35
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 160,
               "flatStats": {
-                "attack": 2.0
+                "attack": 2
               },
               "damageCoefficient": 1.375,
               "effectValues": {
-                "pct": 3.0,
-                "chancePp": 45.0
+                "pct": 3,
+                "chancePp": 45
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 3.0
+                "attack": 3
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 4.0,
-                "chancePp": 55.0
+                "pct": 4,
+                "chancePp": 55
               }
             }
           ],
@@ -4232,25 +4232,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 3.0
+                "attack": 5.880311
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 5.0,
-                "chancePp": 45.0
+                "pct": 5,
+                "chancePp": 45
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 3.668929
+                "attack": 7.191481
               },
               "damageCoefficient": 1.572298,
               "effectValues": {
@@ -4262,7 +4262,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 4.59099
+                "attack": 8.998817
               },
               "damageCoefficient": 1.603033,
               "effectValues": {
@@ -4274,7 +4274,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 5.64108
+                "attack": 11.057102
               },
               "damageCoefficient": 1.638036,
               "effectValues": {
@@ -4286,7 +4286,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 6.784034
+                "attack": 13.29741
               },
               "damageCoefficient": 1.676134,
               "effectValues": {
@@ -4298,7 +4298,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 8.001411
+                "attack": 15.683596
               },
               "damageCoefficient": 1.716714,
               "effectValues": {
@@ -4310,7 +4310,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 9.281583
+                "attack": 18.192866
               },
               "damageCoefficient": 1.759386,
               "effectValues": {
@@ -4322,7 +4322,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 10.61645
+                "attack": 20.809343
               },
               "damageCoefficient": 1.803882,
               "effectValues": {
@@ -4334,12 +4334,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 12.0
+                "attack": 23.521245
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 9.0,
-                "chancePp": 65.0
+                "pct": 9,
+                "chancePp": 65
               }
             }
           ],
@@ -4368,7 +4368,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -4400,11 +4400,11 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pctActualHpDamage": 6.0,
+                "pctActualHpDamage": 6,
                 "castCapPctMaxHp": 1.5
               }
             },
@@ -4412,7 +4412,7 @@
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.872298,
               "effectValues": {
@@ -4424,7 +4424,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.903033,
               "effectValues": {
@@ -4436,7 +4436,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.938036,
               "effectValues": {
@@ -4448,7 +4448,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.976134,
               "effectValues": {
@@ -4460,7 +4460,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 2.016714,
               "effectValues": {
@@ -4472,7 +4472,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 2.059386,
               "effectValues": {
@@ -4484,7 +4484,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 2.103882,
               "effectValues": {
@@ -4496,12 +4496,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pctActualHpDamage": 12.0,
-                "castCapPctMaxHp": 3.0
+                "pctActualHpDamage": 12,
+                "castCapPctMaxHp": 3
               }
             }
           ],
@@ -4527,19 +4527,19 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pctActualHpDamage": 12.0,
-                "castCapPctMaxHp": 3.0
+                "pctActualHpDamage": 12,
+                "castCapPctMaxHp": 3
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.183446,
               "effectValues": {
@@ -4551,7 +4551,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.22955,
               "effectValues": {
@@ -4563,7 +4563,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.282054,
               "effectValues": {
@@ -4575,7 +4575,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.339202,
               "effectValues": {
@@ -4587,7 +4587,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.400071,
               "effectValues": {
@@ -4599,7 +4599,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.464079,
               "effectValues": {
@@ -4611,7 +4611,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.530822,
               "effectValues": {
@@ -4623,12 +4623,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.6,
               "effectValues": {
-                "pctActualHpDamage": 16.0,
-                "castCapPctMaxHp": 4.0
+                "pctActualHpDamage": 16,
+                "castCapPctMaxHp": 4
               }
             }
           ],
@@ -4696,18 +4696,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.75,
               "effectValues": {
-                "nextDamagePct": 10.0
+                "nextDamagePct": 10
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.768581,
               "effectValues": {
@@ -4718,7 +4718,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.794194,
               "effectValues": {
@@ -4729,7 +4729,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.823363,
               "effectValues": {
@@ -4740,7 +4740,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.855112,
               "effectValues": {
@@ -4751,7 +4751,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 1.888928,
               "effectValues": {
@@ -4762,7 +4762,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 1.924488,
               "effectValues": {
@@ -4773,7 +4773,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 1.961568,
               "effectValues": {
@@ -4784,11 +4784,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "nextDamagePct": 20.0
+                "nextDamagePct": 20
               }
             }
           ],
@@ -4816,18 +4816,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "nextDamagePct": 20.0
+                "nextDamagePct": 20
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.02973,
               "effectValues": {
@@ -4838,7 +4838,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.070711,
               "effectValues": {
@@ -4849,7 +4849,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.117381,
               "effectValues": {
@@ -4860,7 +4860,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.168179,
               "effectValues": {
@@ -4871,7 +4871,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.222285,
               "effectValues": {
@@ -4882,7 +4882,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.279181,
               "effectValues": {
@@ -4893,7 +4893,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.338509,
               "effectValues": {
@@ -4904,11 +4904,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.4,
               "effectValues": {
-                "nextDamagePct": 28.0
+                "nextDamagePct": 28
               }
             }
           ],
@@ -5000,11 +5000,11 @@
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 1.0,
-                "magicResist": 1.0
+                "physicalResist": 1,
+                "magicResist": 1
               },
               "effectValues": {
-                "healPctMaxHp": 1.0
+                "healPctMaxHp": 1
               }
             }
           ],
@@ -5053,16 +5053,16 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "magicResist": 2.0
+                "magicResist": 2
               },
               "effectValues": {
-                "chancePp": 35.0
+                "chancePp": 35
               }
             },
             {
@@ -5139,10 +5139,10 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "magicResist": 6.0
+                "magicResist": 6
               },
               "effectValues": {
-                "chancePp": 60.0
+                "chancePp": 60
               }
             }
           ],
@@ -5163,7 +5163,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -5199,7 +5199,7 @@
                 "magicResist": 3.3
               },
               "effectValues": {
-                "shieldPctMaxHp": 5.0
+                "shieldPctMaxHp": 5
               }
             },
             {
@@ -5287,7 +5287,7 @@
                 "magicResist": 6.6
               },
               "effectValues": {
-                "shieldPctMaxHp": 10.0
+                "shieldPctMaxHp": 10
               }
             }
           ],
@@ -5311,7 +5311,7 @@
                 "magicResist": 6.6
               },
               "effectValues": {
-                "shieldPctMaxHp": 10.0
+                "shieldPctMaxHp": 10
               }
             },
             {
@@ -5399,7 +5399,7 @@
                 "magicResist": 9.9
               },
               "effectValues": {
-                "shieldPctMaxHp": 14.0
+                "shieldPctMaxHp": 14
               }
             }
           ],
@@ -5456,25 +5456,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "health": 1.0,
+                "health": 1.960104,
                 "physicalResist": 0.2
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 4.0
+                "pp": 4
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "health": 1.520278,
+                "health": 2.979903,
                 "physicalResist": 0.54204
               },
               "originPercent": {
@@ -5486,7 +5486,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "health": 2.237437,
+                "health": 4.385609,
                 "physicalResist": 1.013512
               },
               "originPercent": {
@@ -5498,7 +5498,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "health": 3.054174,
+                "health": 5.986498,
                 "physicalResist": 1.550449
               },
               "originPercent": {
@@ -5510,7 +5510,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "health": 3.943137,
+                "health": 7.728958,
                 "physicalResist": 2.134869
               },
               "originPercent": {
@@ -5522,7 +5522,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "health": 4.889986,
+                "health": 9.58488,
                 "physicalResist": 2.757344
               },
               "originPercent": {
@@ -5534,7 +5534,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "health": 5.885676,
+                "health": 11.536536,
                 "physicalResist": 3.411928
               },
               "originPercent": {
@@ -5546,7 +5546,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "health": 6.923905,
+                "health": 13.571572,
                 "physicalResist": 4.094478
               },
               "originPercent": {
@@ -5558,12 +5558,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 8.0,
+                "health": 15.68083,
                 "physicalResist": 4.801921
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 12.0
+                "pp": 12
               }
             }
           ]
@@ -5608,19 +5608,19 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "health": 8.0,
+                "health": 30.736053,
                 "physicalResist": 4.801921
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 12.0
+                "pp": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "health": 12.756828,
+                "health": 49.011818,
                 "physicalResist": 4.832296
               },
               "originPercent": {
@@ -5632,7 +5632,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "health": 19.313708,
+                "health": 74.203395,
                 "physicalResist": 4.874165
               },
               "originPercent": {
@@ -5644,7 +5644,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "health": 26.781015,
+                "health": 102.892839,
                 "physicalResist": 4.921848
               },
               "originPercent": {
@@ -5656,7 +5656,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "health": 34.908685,
+                "health": 134.119401,
                 "physicalResist": 4.973747
               },
               "originPercent": {
@@ -5668,7 +5668,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "health": 43.565588,
+                "health": 167.37928,
                 "physicalResist": 5.029026
               },
               "originPercent": {
@@ -5680,7 +5680,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "health": 52.669033,
+                "health": 202.354777,
                 "physicalResist": 5.087157
               },
               "originPercent": {
@@ -5692,7 +5692,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "health": 62.16142,
+                "health": 238.824591,
                 "physicalResist": 5.14777
               },
               "originPercent": {
@@ -5704,12 +5704,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 72.0,
+                "health": 276.624481,
                 "physicalResist": 5.210595
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 20.0
+                "pp": 20
               }
             }
           ]
@@ -5755,19 +5755,19 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "health": 72.0,
+                "health": 276.624481,
                 "physicalResist": 5.210595
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 20.0
+                "pp": 20
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "health": 93.405728,
+                "health": 399.201804,
                 "physicalResist": 5.216079
               },
               "originPercent": {
@@ -5779,7 +5779,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "health": 122.911688,
+                "health": 584.349987,
                 "physicalResist": 5.223638
               },
               "originPercent": {
@@ -5791,7 +5791,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "health": 156.514567,
+                "health": 827.742947,
                 "physicalResist": 5.232246
               },
               "originPercent": {
@@ -5803,7 +5803,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "health": 193.089084,
+                "health": 1135.950264,
                 "physicalResist": 5.241616
               },
               "originPercent": {
@@ -5815,7 +5815,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "health": 232.045147,
+                "health": 1518.570483,
                 "physicalResist": 5.251595
               },
               "originPercent": {
@@ -5827,7 +5827,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "health": 273.01065,
+                "health": 1987.480713,
                 "physicalResist": 5.26209
               },
               "originPercent": {
@@ -5839,7 +5839,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "health": 315.726389,
+                "health": 2556.790158,
                 "physicalResist": 5.273033
               },
               "originPercent": {
@@ -5851,12 +5851,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "health": 360.0,
+                "health": 3243.004668,
                 "physicalResist": 5.284375
               },
               "originPercent": {
                 "stat": "health",
-                "pp": 30.0
+                "pp": 30
               }
             }
           ]
@@ -5901,18 +5901,18 @@
               "level": 1,
               "upgradeToNextQiCost": 80,
               "flatStats": {
-                "attack": 1.0
+                "attack": 1
               },
               "damageCoefficient": 1.2,
               "effectValues": {
-                "pct": 5.0
+                "pct": 5
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 160,
               "flatStats": {
-                "attack": 2.0
+                "attack": 2
               },
               "damageCoefficient": 1.375,
               "effectValues": {
@@ -5923,11 +5923,11 @@
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 3.0
+                "attack": 3
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 10.0
+                "pct": 10
               }
             }
           ],
@@ -5980,25 +5980,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 3.0
+                "attack": 5.880311
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 4.0,
-                "chancePp": 45.0
+                "pct": 4,
+                "chancePp": 45
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 3.668929
+                "attack": 7.191481
               },
               "damageCoefficient": 1.572298,
               "effectValues": {
@@ -6010,7 +6010,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 4.59099
+                "attack": 8.998817
               },
               "damageCoefficient": 1.603033,
               "effectValues": {
@@ -6022,7 +6022,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 5.64108
+                "attack": 11.057102
               },
               "damageCoefficient": 1.638036,
               "effectValues": {
@@ -6034,7 +6034,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 6.784034
+                "attack": 13.29741
               },
               "damageCoefficient": 1.676134,
               "effectValues": {
@@ -6046,7 +6046,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 8.001411
+                "attack": 15.683596
               },
               "damageCoefficient": 1.716714,
               "effectValues": {
@@ -6058,7 +6058,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 9.281583
+                "attack": 18.192866
               },
               "damageCoefficient": 1.759386,
               "effectValues": {
@@ -6070,7 +6070,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 10.61645
+                "attack": 20.809343
               },
               "damageCoefficient": 1.803882,
               "effectValues": {
@@ -6082,12 +6082,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 12.0
+                "attack": 23.521245
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 8.0,
-                "chancePp": 65.0
+                "pct": 8,
+                "chancePp": 65
               }
             }
           ],
@@ -6112,7 +6112,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -6144,18 +6144,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 5.0
+                "pct": 5
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.872298,
               "effectValues": {
@@ -6166,7 +6166,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.903033,
               "effectValues": {
@@ -6177,7 +6177,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.938036,
               "effectValues": {
@@ -6188,7 +6188,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.976134,
               "effectValues": {
@@ -6199,7 +6199,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 2.016714,
               "effectValues": {
@@ -6210,7 +6210,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 2.059386,
               "effectValues": {
@@ -6221,7 +6221,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 2.103882,
               "effectValues": {
@@ -6232,11 +6232,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pct": 10.0
+                "pct": 10
               }
             }
           ],
@@ -6263,18 +6263,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pct": 10.0
+                "pct": 10
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.183446,
               "effectValues": {
@@ -6285,7 +6285,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.22955,
               "effectValues": {
@@ -6296,7 +6296,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.282054,
               "effectValues": {
@@ -6307,7 +6307,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.339202,
               "effectValues": {
@@ -6318,7 +6318,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.400071,
               "effectValues": {
@@ -6329,7 +6329,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.464079,
               "effectValues": {
@@ -6340,7 +6340,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.530822,
               "effectValues": {
@@ -6351,11 +6351,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.6,
               "effectValues": {
-                "pct": 14.0
+                "pct": 14
               }
             }
           ],
@@ -6424,18 +6424,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.75,
               "effectValues": {
-                "shieldPctMaxHp": 2.0
+                "shieldPctMaxHp": 2
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.768581,
               "effectValues": {
@@ -6446,7 +6446,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.794194,
               "effectValues": {
@@ -6457,7 +6457,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.823363,
               "effectValues": {
@@ -6468,7 +6468,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.855112,
               "effectValues": {
@@ -6479,7 +6479,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 1.888928,
               "effectValues": {
@@ -6490,7 +6490,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 1.924488,
               "effectValues": {
@@ -6501,7 +6501,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 1.961568,
               "effectValues": {
@@ -6512,11 +6512,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "shieldPctMaxHp": 4.0
+                "shieldPctMaxHp": 4
               }
             }
           ],
@@ -6543,18 +6543,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "shieldPctMaxHp": 4.0
+                "shieldPctMaxHp": 4
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.02973,
               "effectValues": {
@@ -6565,7 +6565,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.070711,
               "effectValues": {
@@ -6576,7 +6576,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.117381,
               "effectValues": {
@@ -6587,7 +6587,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.168179,
               "effectValues": {
@@ -6598,7 +6598,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.222285,
               "effectValues": {
@@ -6609,7 +6609,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.279181,
               "effectValues": {
@@ -6620,7 +6620,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.338509,
               "effectValues": {
@@ -6631,11 +6631,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.4,
               "effectValues": {
-                "shieldPctMaxHp": 6.0
+                "shieldPctMaxHp": 6
               }
             }
           ],
@@ -6707,7 +6707,7 @@
                 "physicalResist": 0.5
               },
               "effectValues": {
-                "pct": 4.0
+                "pct": 4
               }
             },
             {
@@ -6717,17 +6717,17 @@
                 "physicalResist": 1.25
               },
               "effectValues": {
-                "pct": 6.0
+                "pct": 6
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 2.0
+                "physicalResist": 2
               },
               "effectValues": {
-                "pct": 8.0
+                "pct": 8
               }
             }
           ],
@@ -6774,7 +6774,7 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
@@ -6784,7 +6784,7 @@
                 "magicResist": 0.7
               },
               "effectValues": {
-                "pct": 2.0
+                "pct": 2
               }
             },
             {
@@ -6872,7 +6872,7 @@
                 "magicResist": 2.1
               },
               "effectValues": {
-                "pct": 5.0
+                "pct": 5
               }
             }
           ],
@@ -6894,7 +6894,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -6926,11 +6926,11 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "physicalResist": 6.0
+                "physicalResist": 6
               },
               "effectValues": {
-                "pctActualHpDamage": 10.0,
-                "capPctSelfAttack": 15.0
+                "pctActualHpDamage": 10,
+                "capPctSelfAttack": 15
               }
             },
             {
@@ -7014,11 +7014,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 12.0
+                "physicalResist": 12
               },
               "effectValues": {
-                "pctActualHpDamage": 20.0,
-                "capPctSelfAttack": 30.0
+                "pctActualHpDamage": 20,
+                "capPctSelfAttack": 30
               }
             }
           ],
@@ -7040,11 +7040,11 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "physicalResist": 12.0
+                "physicalResist": 12
               },
               "effectValues": {
-                "pctActualHpDamage": 20.0,
-                "capPctSelfAttack": 30.0
+                "pctActualHpDamage": 20,
+                "capPctSelfAttack": 30
               }
             },
             {
@@ -7128,11 +7128,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 18.0
+                "physicalResist": 18
               },
               "effectValues": {
-                "pctActualHpDamage": 26.0,
-                "capPctSelfAttack": 40.0
+                "pctActualHpDamage": 26,
+                "capPctSelfAttack": 40
               }
             }
           ],
@@ -7191,7 +7191,7 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
@@ -7202,7 +7202,7 @@
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 4.0
+                "pp": 4
               }
             },
             {
@@ -7298,7 +7298,7 @@
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             }
           ]
@@ -7348,7 +7348,7 @@
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             },
             {
@@ -7444,7 +7444,7 @@
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             }
           ]
@@ -7495,7 +7495,7 @@
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             },
             {
@@ -7591,7 +7591,7 @@
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 30.0
+                "pp": 30
               }
             }
           ]
@@ -7636,33 +7636,33 @@
               "level": 1,
               "upgradeToNextQiCost": 80,
               "flatStats": {
-                "attack": 1.0
+                "attack": 1
               },
               "damageCoefficient": 1.2,
               "effectValues": {
-                "pp": 2.0
+                "pp": 2
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 160,
               "flatStats": {
-                "attack": 2.0
+                "attack": 2
               },
               "damageCoefficient": 1.375,
               "effectValues": {
-                "pp": 4.0
+                "pp": 4
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 3.0
+                "attack": 3
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pp": 6.0
+                "pp": 6
               }
             }
           ],
@@ -7711,25 +7711,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 3.0
+                "attack": 5.880311
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pct": 10.0,
-                "chancePp": 45.0
+                "pct": 10,
+                "chancePp": 45
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 3.668929
+                "attack": 7.191481
               },
               "damageCoefficient": 1.572298,
               "effectValues": {
@@ -7741,7 +7741,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 4.59099
+                "attack": 8.998817
               },
               "damageCoefficient": 1.603033,
               "effectValues": {
@@ -7753,7 +7753,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 5.64108
+                "attack": 11.057102
               },
               "damageCoefficient": 1.638036,
               "effectValues": {
@@ -7765,7 +7765,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 6.784034
+                "attack": 13.29741
               },
               "damageCoefficient": 1.676134,
               "effectValues": {
@@ -7777,7 +7777,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 8.001411
+                "attack": 15.683596
               },
               "damageCoefficient": 1.716714,
               "effectValues": {
@@ -7789,7 +7789,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 9.281583
+                "attack": 18.192866
               },
               "damageCoefficient": 1.759386,
               "effectValues": {
@@ -7801,7 +7801,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 10.61645
+                "attack": 20.809343
               },
               "damageCoefficient": 1.803882,
               "effectValues": {
@@ -7813,12 +7813,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 12.0
+                "attack": 23.521245
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pct": 18.0,
-                "chancePp": 65.0
+                "pct": 18,
+                "chancePp": 65
               }
             }
           ],
@@ -7846,7 +7846,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -7878,18 +7878,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pp": 6.0
+                "pp": 6
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.872298,
               "effectValues": {
@@ -7900,7 +7900,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.903033,
               "effectValues": {
@@ -7911,7 +7911,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.938036,
               "effectValues": {
@@ -7922,7 +7922,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.976134,
               "effectValues": {
@@ -7933,7 +7933,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 2.016714,
               "effectValues": {
@@ -7944,7 +7944,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 2.059386,
               "effectValues": {
@@ -7955,7 +7955,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 2.103882,
               "effectValues": {
@@ -7966,11 +7966,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pp": 12.0
+                "pp": 12
               }
             }
           ],
@@ -7997,18 +7997,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pp": 12.0
+                "pp": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.183446,
               "effectValues": {
@@ -8019,7 +8019,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.22955,
               "effectValues": {
@@ -8030,7 +8030,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.282054,
               "effectValues": {
@@ -8041,7 +8041,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.339202,
               "effectValues": {
@@ -8052,7 +8052,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.400071,
               "effectValues": {
@@ -8063,7 +8063,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.464079,
               "effectValues": {
@@ -8074,7 +8074,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.530822,
               "effectValues": {
@@ -8085,11 +8085,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.6,
               "effectValues": {
-                "pp": 18.0
+                "pp": 18
               }
             }
           ],
@@ -8158,18 +8158,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.75,
               "effectValues": {
-                "pct": 12.0
+                "pct": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.768581,
               "effectValues": {
@@ -8180,7 +8180,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.794194,
               "effectValues": {
@@ -8191,7 +8191,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.823363,
               "effectValues": {
@@ -8202,7 +8202,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.855112,
               "effectValues": {
@@ -8213,7 +8213,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 1.888928,
               "effectValues": {
@@ -8224,7 +8224,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 1.924488,
               "effectValues": {
@@ -8235,7 +8235,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 1.961568,
               "effectValues": {
@@ -8246,11 +8246,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pct": 24.0
+                "pct": 24
               }
             }
           ],
@@ -8278,18 +8278,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pct": 24.0
+                "pct": 24
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.02973,
               "effectValues": {
@@ -8300,7 +8300,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.070711,
               "effectValues": {
@@ -8311,7 +8311,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.117381,
               "effectValues": {
@@ -8322,7 +8322,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.168179,
               "effectValues": {
@@ -8333,7 +8333,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.222285,
               "effectValues": {
@@ -8344,7 +8344,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.279181,
               "effectValues": {
@@ -8355,7 +8355,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.338509,
               "effectValues": {
@@ -8366,11 +8366,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.4,
               "effectValues": {
-                "pct": 32.0
+                "pct": 32
               }
             }
           ],
@@ -8443,7 +8443,7 @@
                 "magicResist": 0.5
               },
               "effectValues": {
-                "pct": 4.0
+                "pct": 4
               }
             },
             {
@@ -8453,17 +8453,17 @@
                 "magicResist": 1.25
               },
               "effectValues": {
-                "pct": 6.0
+                "pct": 6
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "magicResist": 2.0
+                "magicResist": 2
               },
               "effectValues": {
-                "pct": 8.0
+                "pct": 8
               }
             }
           ],
@@ -8510,7 +8510,7 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
@@ -8520,7 +8520,7 @@
                 "magicResist": 1.3
               },
               "effectValues": {
-                "amount": 2.0
+                "amount": 2
               }
             },
             {
@@ -8608,7 +8608,7 @@
                 "magicResist": 3.9
               },
               "effectValues": {
-                "amount": 5.0
+                "amount": 5
               }
             }
           ],
@@ -8628,7 +8628,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -8660,10 +8660,10 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "magicResist": 6.0
+                "magicResist": 6
               },
               "effectValues": {
-                "pct": 5.0
+                "pct": 5
               }
             },
             {
@@ -8740,10 +8740,10 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "magicResist": 12.0
+                "magicResist": 12
               },
               "effectValues": {
-                "pct": 10.0
+                "pct": 10
               }
             }
           ],
@@ -8767,10 +8767,10 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "magicResist": 12.0
+                "magicResist": 12
               },
               "effectValues": {
-                "pct": 10.0
+                "pct": 10
               }
             },
             {
@@ -8847,10 +8847,10 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "magicResist": 18.0
+                "magicResist": 18
               },
               "effectValues": {
-                "pct": 14.0
+                "pct": 14
               }
             }
           ],
@@ -8911,25 +8911,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 0.12,
+                "attack": 0.235212,
                 "magicResist": 0.2
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 4.0
+                "pp": 4
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 0.182433,
+                "attack": 0.357588,
                 "magicResist": 0.54204
               },
               "originPercent": {
@@ -8941,7 +8941,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 0.268492,
+                "attack": 0.526272,
                 "magicResist": 1.013512
               },
               "originPercent": {
@@ -8953,7 +8953,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 0.366501,
+                "attack": 0.71838,
                 "magicResist": 1.550449
               },
               "originPercent": {
@@ -8965,7 +8965,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 0.473176,
+                "attack": 0.927474,
                 "magicResist": 2.134869
               },
               "originPercent": {
@@ -8977,7 +8977,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 0.586798,
+                "attack": 1.150185,
                 "magicResist": 2.757344
               },
               "originPercent": {
@@ -8989,7 +8989,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 0.706281,
+                "attack": 1.384384,
                 "magicResist": 3.411928
               },
               "originPercent": {
@@ -9001,7 +9001,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 0.830869,
+                "attack": 1.628589,
                 "magicResist": 4.094478
               },
               "originPercent": {
@@ -9013,12 +9013,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 0.96,
+                "attack": 1.8817,
                 "magicResist": 4.801921
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             }
           ]
@@ -9063,19 +9063,19 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 0.96,
+                "attack": 3.688326,
                 "magicResist": 4.801921
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 12.0
+                "pp": 12
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 1.530819,
+                "attack": 5.881417,
                 "magicResist": 4.832296
               },
               "originPercent": {
@@ -9087,7 +9087,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 2.317645,
+                "attack": 8.904408,
                 "magicResist": 4.874165
               },
               "originPercent": {
@@ -9099,7 +9099,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 3.213722,
+                "attack": 12.347141,
                 "magicResist": 4.921848
               },
               "originPercent": {
@@ -9111,7 +9111,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 4.189042,
+                "attack": 16.094327,
                 "magicResist": 4.973747
               },
               "originPercent": {
@@ -9123,7 +9123,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 5.227871,
+                "attack": 20.085515,
                 "magicResist": 5.029026
               },
               "originPercent": {
@@ -9135,7 +9135,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 6.320284,
+                "attack": 24.282573,
                 "magicResist": 5.087157
               },
               "originPercent": {
@@ -9147,7 +9147,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 7.45937,
+                "attack": 28.658949,
                 "magicResist": 5.14777
               },
               "originPercent": {
@@ -9159,12 +9159,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 8.64,
+                "attack": 33.194938,
                 "magicResist": 5.210595
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             }
           ]
@@ -9210,19 +9210,19 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 8.64,
+                "attack": 33.194938,
                 "magicResist": 5.210595
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 20.0
+                "pp": 20
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 11.208687,
+                "attack": 47.904215,
                 "magicResist": 5.216079
               },
               "originPercent": {
@@ -9234,7 +9234,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 14.749403,
+                "attack": 70.122,
                 "magicResist": 5.223638
               },
               "originPercent": {
@@ -9246,7 +9246,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 18.781748,
+                "attack": 99.329153,
                 "magicResist": 5.232246
               },
               "originPercent": {
@@ -9258,7 +9258,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 23.17069,
+                "attack": 136.314031,
                 "magicResist": 5.241616
               },
               "originPercent": {
@@ -9270,7 +9270,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 27.845418,
+                "attack": 182.22846,
                 "magicResist": 5.251595
               },
               "originPercent": {
@@ -9282,7 +9282,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 32.761278,
+                "attack": 238.497686,
                 "magicResist": 5.26209
               },
               "originPercent": {
@@ -9294,7 +9294,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 37.887167,
+                "attack": 306.814822,
                 "magicResist": 5.273033
               },
               "originPercent": {
@@ -9306,12 +9306,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 43.2,
+                "attack": 389.16056,
                 "magicResist": 5.284375
               },
               "originPercent": {
                 "stat": "attack",
-                "pp": 30.0
+                "pp": 30
               }
             }
           ]
@@ -9356,36 +9356,36 @@
               "level": 1,
               "upgradeToNextQiCost": 80,
               "flatStats": {
-                "attack": 1.0
+                "attack": 1
               },
               "damageCoefficient": 1.2,
               "effectValues": {
-                "pp": 2.0,
-                "chancePp": 35.0
+                "pp": 2,
+                "chancePp": 35
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 160,
               "flatStats": {
-                "attack": 2.0
+                "attack": 2
               },
               "damageCoefficient": 1.375,
               "effectValues": {
-                "pp": 3.0,
-                "chancePp": 45.0
+                "pp": 3,
+                "chancePp": 45
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 3.0
+                "attack": 3
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pp": 4.0,
-                "chancePp": 55.0
+                "pp": 4,
+                "chancePp": 55
               }
             }
           ],
@@ -9435,25 +9435,25 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "attack": 3.0
+                "attack": 5.880311
               },
               "damageCoefficient": 1.55,
               "effectValues": {
-                "pp": 3.0,
-                "chancePp": 45.0
+                "pp": 3,
+                "chancePp": 45
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 900,
               "flatStats": {
-                "attack": 3.668929
+                "attack": 7.191481
               },
               "damageCoefficient": 1.572298,
               "effectValues": {
@@ -9465,7 +9465,7 @@
               "level": 3,
               "upgradeToNextQiCost": 1350,
               "flatStats": {
-                "attack": 4.59099
+                "attack": 8.998817
               },
               "damageCoefficient": 1.603033,
               "effectValues": {
@@ -9477,7 +9477,7 @@
               "level": 4,
               "upgradeToNextQiCost": 2000,
               "flatStats": {
-                "attack": 5.64108
+                "attack": 11.057102
               },
               "damageCoefficient": 1.638036,
               "effectValues": {
@@ -9489,7 +9489,7 @@
               "level": 5,
               "upgradeToNextQiCost": 3000,
               "flatStats": {
-                "attack": 6.784034
+                "attack": 13.29741
               },
               "damageCoefficient": 1.676134,
               "effectValues": {
@@ -9501,7 +9501,7 @@
               "level": 6,
               "upgradeToNextQiCost": 4500,
               "flatStats": {
-                "attack": 8.001411
+                "attack": 15.683596
               },
               "damageCoefficient": 1.716714,
               "effectValues": {
@@ -9513,7 +9513,7 @@
               "level": 7,
               "upgradeToNextQiCost": 6750,
               "flatStats": {
-                "attack": 9.281583
+                "attack": 18.192866
               },
               "damageCoefficient": 1.759386,
               "effectValues": {
@@ -9525,7 +9525,7 @@
               "level": 8,
               "upgradeToNextQiCost": 10100,
               "flatStats": {
-                "attack": 10.61645
+                "attack": 20.809343
               },
               "damageCoefficient": 1.803882,
               "effectValues": {
@@ -9537,12 +9537,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 12.0
+                "attack": 23.521245
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pp": 7.0,
-                "chancePp": 65.0
+                "pp": 7,
+                "chancePp": 65
               }
             }
           ],
@@ -9567,7 +9567,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -9599,19 +9599,19 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.85,
               "effectValues": {
-                "pp": 3.0,
-                "chancePp": 45.0
+                "pp": 3,
+                "chancePp": 45
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.872298,
               "effectValues": {
@@ -9623,7 +9623,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.903033,
               "effectValues": {
@@ -9635,7 +9635,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.938036,
               "effectValues": {
@@ -9647,7 +9647,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.976134,
               "effectValues": {
@@ -9659,7 +9659,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 2.016714,
               "effectValues": {
@@ -9671,7 +9671,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 2.059386,
               "effectValues": {
@@ -9683,7 +9683,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 2.103882,
               "effectValues": {
@@ -9695,12 +9695,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pp": 7.0,
-                "chancePp": 65.0
+                "pp": 7,
+                "chancePp": 65
               }
             }
           ],
@@ -9726,19 +9726,19 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
               "damageCoefficient": 2.15,
               "effectValues": {
-                "pp": 7.0,
-                "chancePp": 65.0
+                "pp": 7,
+                "chancePp": 65
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.183446,
               "effectValues": {
@@ -9750,7 +9750,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.22955,
               "effectValues": {
@@ -9762,7 +9762,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.282054,
               "effectValues": {
@@ -9774,7 +9774,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.339202,
               "effectValues": {
@@ -9786,7 +9786,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.400071,
               "effectValues": {
@@ -9798,7 +9798,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.464079,
               "effectValues": {
@@ -9810,7 +9810,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.530822,
               "effectValues": {
@@ -9822,12 +9822,12 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.6,
               "effectValues": {
-                "pp": 10.0,
-                "chancePp": 75.0
+                "pp": 10,
+                "chancePp": 75
               }
             }
           ],
@@ -9895,18 +9895,18 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "attack": 12.0
+                "attack": 46.10408
               },
               "damageCoefficient": 1.75,
               "effectValues": {
-                "pp": 3.0
+                "pp": 3
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 5400,
               "flatStats": {
-                "attack": 14.675716
+                "attack": 56.384199
               },
               "damageCoefficient": 1.768581,
               "effectValues": {
@@ -9917,7 +9917,7 @@
               "level": 3,
               "upgradeToNextQiCost": 8100,
               "flatStats": {
-                "attack": 18.363961
+                "attack": 70.554461
               },
               "damageCoefficient": 1.794194,
               "effectValues": {
@@ -9928,7 +9928,7 @@
               "level": 4,
               "upgradeToNextQiCost": 12000,
               "flatStats": {
-                "attack": 22.564321
+                "attack": 86.692272
               },
               "damageCoefficient": 1.823363,
               "effectValues": {
@@ -9939,7 +9939,7 @@
               "level": 5,
               "upgradeToNextQiCost": 18000,
               "flatStats": {
-                "attack": 27.136135
+                "attack": 104.257212
               },
               "damageCoefficient": 1.855112,
               "effectValues": {
@@ -9950,7 +9950,7 @@
               "level": 6,
               "upgradeToNextQiCost": 27000,
               "flatStats": {
-                "attack": 32.005643
+                "attack": 122.965894
               },
               "damageCoefficient": 1.888928,
               "effectValues": {
@@ -9961,7 +9961,7 @@
               "level": 7,
               "upgradeToNextQiCost": 40500,
               "flatStats": {
-                "attack": 37.126331
+                "attack": 142.639612
               },
               "damageCoefficient": 1.924488,
               "effectValues": {
@@ -9972,7 +9972,7 @@
               "level": 8,
               "upgradeToNextQiCost": 60600,
               "flatStats": {
-                "attack": 42.465799
+                "attack": 163.153884
               },
               "damageCoefficient": 1.961568,
               "effectValues": {
@@ -9983,11 +9983,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pp": 6.0
+                "pp": 6
               }
             }
           ],
@@ -10013,18 +10013,18 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "attack": 48.0
+                "attack": 184.416321
               },
-              "damageCoefficient": 2.0,
+              "damageCoefficient": 2,
               "effectValues": {
-                "pp": 6.0
+                "pp": 6
               }
             },
             {
               "level": 2,
               "upgradeToNextQiCost": 32400,
               "flatStats": {
-                "attack": 60.486675
+                "attack": 258.510803
               },
               "damageCoefficient": 2.02973,
               "effectValues": {
@@ -10035,7 +10035,7 @@
               "level": 3,
               "upgradeToNextQiCost": 48600,
               "flatStats": {
-                "attack": 77.698485
+                "attack": 369.396185
               },
               "damageCoefficient": 2.070711,
               "effectValues": {
@@ -10046,7 +10046,7 @@
               "level": 4,
               "upgradeToNextQiCost": 72000,
               "flatStats": {
-                "attack": 97.300164
+                "attack": 514.581652
               },
               "damageCoefficient": 2.117381,
               "effectValues": {
@@ -10057,7 +10057,7 @@
               "level": 5,
               "upgradeToNextQiCost": 108000,
               "flatStats": {
-                "attack": 118.635299
+                "attack": 697.935877
               },
               "damageCoefficient": 2.168179,
               "effectValues": {
@@ -10068,7 +10068,7 @@
               "level": 6,
               "upgradeToNextQiCost": 162000,
               "flatStats": {
-                "attack": 141.359669
+                "attack": 925.098515
               },
               "damageCoefficient": 2.222285,
               "effectValues": {
@@ -10079,7 +10079,7 @@
               "level": 7,
               "upgradeToNextQiCost": 243000,
               "flatStats": {
-                "attack": 165.256212
+                "attack": 1203.042936
               },
               "damageCoefficient": 2.279181,
               "effectValues": {
@@ -10090,7 +10090,7 @@
               "level": 8,
               "upgradeToNextQiCost": 363600,
               "flatStats": {
-                "attack": 190.173727
+                "attack": 1540.049646
               },
               "damageCoefficient": 2.338509,
               "effectValues": {
@@ -10101,11 +10101,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "attack": 216.0
+                "attack": 1945.802801
               },
               "damageCoefficient": 2.4,
               "effectValues": {
-                "pp": 9.0
+                "pp": 9
               }
             }
           ],
@@ -10176,7 +10176,7 @@
                 "physicalResist": 0.5
               },
               "effectValues": {
-                "pp": 1.0
+                "pp": 1
               }
             },
             {
@@ -10186,17 +10186,17 @@
                 "physicalResist": 1.25
               },
               "effectValues": {
-                "pp": 2.0
+                "pp": 2
               }
             },
             {
               "level": 3,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 2.0
+                "physicalResist": 2
               },
               "effectValues": {
-                "pp": 3.0
+                "pp": 3
               }
             }
           ],
@@ -10239,16 +10239,16 @@
         {
           "tier": "green",
           "maxLevel": 9,
-          "realmGate": "qi",
+          "realmGate": "foundation",
           "levels": [
             {
               "level": 1,
               "upgradeToNextQiCost": 600,
               "flatStats": {
-                "magicResist": 2.0
+                "magicResist": 2
               },
               "effectValues": {
-                "shieldPctMaxHp": 1.0
+                "shieldPctMaxHp": 1
               }
             },
             {
@@ -10325,10 +10325,10 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "magicResist": 6.0
+                "magicResist": 6
               },
               "effectValues": {
-                "shieldPctMaxHp": 3.0
+                "shieldPctMaxHp": 3
               }
             }
           ],
@@ -10349,7 +10349,7 @@
       "acquisition": {
         "route": "own_sect_library",
         "priceContribution": 24,
-        "realmGate": "qi",
+        "realmGate": "foundation",
         "minSectRank": 0,
         "outsiderPurchase": false
       }
@@ -10381,11 +10381,11 @@
               "level": 1,
               "upgradeToNextQiCost": 3600,
               "flatStats": {
-                "physicalResist": 3.0,
-                "magicResist": 3.0
+                "physicalResist": 3,
+                "magicResist": 3
               },
               "effectValues": {
-                "chancePp": 55.0
+                "chancePp": 55
               }
             },
             {
@@ -10469,11 +10469,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 6.0,
-                "magicResist": 6.0
+                "physicalResist": 6,
+                "magicResist": 6
               },
               "effectValues": {
-                "chancePp": 85.0
+                "chancePp": 85
               }
             }
           ],
@@ -10495,11 +10495,11 @@
               "level": 1,
               "upgradeToNextQiCost": 21600,
               "flatStats": {
-                "physicalResist": 6.0,
-                "magicResist": 6.0
+                "physicalResist": 6,
+                "magicResist": 6
               },
               "effectValues": {
-                "chancePp": 85.0
+                "chancePp": 85
               }
             },
             {
@@ -10583,11 +10583,11 @@
               "level": 9,
               "upgradeToNextQiCost": null,
               "flatStats": {
-                "physicalResist": 9.0,
-                "magicResist": 9.0
+                "physicalResist": 9,
+                "magicResist": 9
               },
               "effectValues": {
-                "chancePp": 100.0
+                "chancePp": 100
               }
             }
           ],

@@ -447,13 +447,6 @@
 .sect-inheritance :is(label, p) {
   margin-top: 0.45rem;
 }
-.sect-inheritance select {
-  color: var(--text-primary);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  padding: 0.3rem;
-  max-width: 100%;
-}
 .sect-dossier-person {
   display: flex;
   align-items: center;

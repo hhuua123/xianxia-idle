@@ -1,9 +1,9 @@
 import {
-  alchemyQuote,
+  alchemyQuote, fateOffer,
   forgingQuote,
   getAlchemy,
   getForging,
-  getSectShopOffer,
+  getSectShopOffer, getCommerceOffer,
   replayAction,
   type ClientAction,
   type GongfaOfferQuote,
@@ -34,6 +34,8 @@ function actionFor(p: PlayerState, order: MarketOrder): ClientAction | undefined
   const { source, itemId, quantity } = order;
   switch (source.type) {
     case 'commerce':
+      if ((source.locationId==='qixian' ? fateOffer(p,itemId)?.good.price
+        : getCommerceOffer(p,source.locationId,itemId)?.price)!==order.price) return;
       return { kind: 'commerce', command: { type: 'buy', locationId: source.locationId, itemId, quantity } };
     case 'sect': {
       const offer = getSectShopOffer(p, source.sectId, itemId);

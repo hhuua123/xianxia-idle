@@ -13,7 +13,7 @@ it('HTTP authoritative manual gate: version barrier, one roll/write, exact penal
   const auth=await injectHero(app,{username:'tribulation_fixture',password:'fixture-password-long',clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2});
   expect(auth.statusCode).toBe(200);const {token,user}=auth.json();
   const send=(payload:object)=>app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`},payload});
-  const payload=(baseVersion:number,actions:g.ClientAction[]=[])=>({baseVersion,actions,clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:1,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1});
+  const payload=(baseVersion:number,actions:g.ClientAction[]=[])=>({baseVersion,actions,clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:2,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1});
   let save=await db.getSave(user.id);
   save.state.realm={realmId:'qi',periodIndex:0,layer:1,cultivationMicro:'0'};save.state.lifespan.base=130;
   const cost=BigInt(g.getTribulationPlan(save.state)!.costMicro);
@@ -54,7 +54,7 @@ it('old modern save activates through empty sync, preserves balances and rejects
  try{
   const auth=await injectHero(app,{username:'tribulation_old',password:'fixture-password-long',clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientQiV2:2});
   const {token,user}=auth.json();const save=await db.getSave(user.id);delete save.state.tribulation;db.saves.set(user.id,structuredClone(save));
-  const payload={baseVersion:1,actions:[] as g.ClientAction[],clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:1,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1};
+  const payload={baseVersion:1,actions:[] as g.ClientAction[],clientSkillSystemVersion:g.SKILL_SYSTEM_VERSION,clientAttributeRulesVersion:2,clientQiV2:2,clientNumericVersion:3,clientCultivationRulesVersion:2,clientTribulationRulesVersion:1};
   const send=(body:object)=>app.inject({method:'POST',url:'/api/sync/gongfa-v1',headers:{ 'x-game-rules': currentRules,authorization:`Bearer ${token}`},payload:body});
   expect((await send({...payload,actions:[{kind:'realmBreakthrough'}]})).statusCode).toBe(409);
   expect(await db.getSave(user.id)).toEqual(save);

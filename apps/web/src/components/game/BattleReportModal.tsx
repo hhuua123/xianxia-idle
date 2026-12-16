@@ -21,6 +21,7 @@ function BattlePlayback({
   settlementNote,
   reward,
   scene,
+  continueInBackground,
   onPlaybackComplete,
 }: {
   report: BattleResult;
@@ -28,6 +29,7 @@ function BattlePlayback({
   reward?: MapReward | null;
   scene?: BattleSceneRef;
   onPlaybackComplete?: () => void;
+  continueInBackground?: boolean;
 }) {
   const [done, setDone] = useState(false);
   const view = useMemo(() => resolveBattleScene(scene), [scene]);
@@ -40,7 +42,7 @@ function BattlePlayback({
   const lost = report.winnerSide ? report.winnerSide !== side : report.winner !== null && !won;
   return (
     <div className="battle-report">
-      <XingluoBattle dockLog report={report} scene={view} onDone={onDone} logFooter={done && (
+      <XingluoBattle dockLog continueInBackground={continueInBackground} report={report} scene={view} onDone={onDone} logFooter={done && (
         <div className="battle-settlement" role="status">
           <h3>{won ? '胜出 · 收势' : lost ? '惜败 · 再整招式' : '平局 · 收势'}</h3>
           {lost && (self || leader === 'player') && <DefeatAdvice />}
@@ -67,6 +69,7 @@ export function BattleReportModal({
   settlementNote,
   reward,
   scene,
+  continueInBackground,
   onPlaybackComplete,
   closeLabel,
 }: {
@@ -79,12 +82,16 @@ export function BattleReportModal({
   scene?: BattleSceneRef;
   /** 演出完成（含跳过）通知；不触发任何结算。 */
   onPlaybackComplete?: () => void;
+  continueInBackground?: boolean;
   closeLabel?: string;
 }) {
+  // 连战可能有完全相同的回合数和日志长度。换战报时一并重置播放时钟和结算状态。
+  const [playback, setPlayback] = useState({ report, sequence: 0 });
+  if (playback.report !== report) setPlayback({ report, sequence: playback.sequence + 1 });
   const view = resolveBattleScene(scene);
   return (
     <ScrollModal scene closeLabel={closeLabel} closePosition="top-right" titleContent={`${view.name} · ${view.subtitle}`} open={report !== null} title={title} onClose={onClose} className="battle-modal">
-      {report && <BattlePlayback key={report.logs.length + ':' + report.totalRounds} report={report} settlementNote={settlementNote} reward={reward} scene={scene} onPlaybackComplete={onPlaybackComplete} />}
+      {report && <BattlePlayback key={playback.sequence} report={report} settlementNote={settlementNote} reward={reward} scene={scene} continueInBackground={continueInBackground} onPlaybackComplete={onPlaybackComplete} />}
     </ScrollModal>
   );
 }

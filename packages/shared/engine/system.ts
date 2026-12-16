@@ -7,6 +7,8 @@ import type { BattleSeed } from '../types/combat';
 import { REALMS } from './config';
 import { clonePlayerState } from './state';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
+import { checkinCalendar, MAKEUP_COST } from './checkin';
+import { getItemConfig } from './itemConfig';
 import { addItem } from './inventory';
 import { keyedUniform, isValidRngKeyPart } from './prng';
 import { caveV2Capacity } from './qiV2';
@@ -24,7 +26,8 @@ import {
 } from './systemEffects';
 
 export type SystemCommand =
-  | { type: 'checkin' }
+  | { type: 'checkin'; day?: number }
+  | { type: 'makeup'; day: number }
   | { type: 'draw'; pool: SystemPoolId; count: 1 | 10 }
   | { type: 'synthesize'; system: string }
   | { type: 'levelUp'; system: string; times?: number }
@@ -119,24 +122,27 @@ export const systemLevelCost = (tier: SystemTierId, level: number) =>
 
 // ———————————————————————— 抽奖 ————————————————————————
 
-/** 某抽奖档位的全部子系统是否已开启到该阶并升满。 */
-export function isSystemPoolComplete(state: PlayerState, poolId: SystemPoolId): boolean {
+/** 只检查该档的碎片对应阶位是否激活，经验、道具和等级不参与。 */
+export function isSystemPoolComplete(state: PlayerState, poolId: SystemPoolId, rules: 1 | 2 = 2): boolean {
   const pool = getSystemPool(poolId);
   if (!pool || !pool.entries.length) return false;
   const sys = getSystemState(state);
   return pool.entries.every((e) => {
     if (e.type !== 'fragment') return true;
     const p = sys.subsystems[e.system];
-    return !!p && (tierRank(p.tier) > tierRank(e.tier) || (p.tier === e.tier && p.level >= MAX));
+    return !!p && (tierRank(p.tier) > tierRank(e.tier) ||
+      (p.tier === e.tier && (rules === 2 || p.level >= MAX)));
   });
 }
 
 export type SystemPoolStatus = 'open' | 'locked' | 'hidden' | 'future';
-/** 开启条件：本世界层开放，且前一档全部开启并升满。未满足前一档时不显示，未开放世界层显示为后续开放。 */
-export function getSystemPoolStatus(state: PlayerState, pool: SystemPoolConfig): SystemPoolStatus {
-  const prevDone = pool.requires === null || isSystemPoolComplete(state, pool.requires);
+/** 保留世界层开放范围，境界和上一档激活进度共同决定抽奖资格。 */
+export function getSystemPoolStatus(state: PlayerState, pool: SystemPoolConfig, rules: 1 | 2 = 2): SystemPoolStatus {
+  const prevDone = pool.requires === null || isSystemPoolComplete(state, pool.requires, rules);
   if (!pool.worldLayers.includes(state.worldLayer)) return prevDone ? 'future' : 'hidden';
-  return prevDone ? 'open' : 'hidden';
+  if (!prevDone) return 'hidden';
+  if (rules === 2 && pool.minRealm && !realmReached(state, pool.minRealm)) return 'locked';
+  return pool.id==='bronze' || state.commerce.qixian?.lifetime['fragment_'+pool.id]===1 ? 'open':'locked';
 }
 
 function entryEligible(sys: SystemState, e: PoolEntry): boolean {
@@ -167,14 +173,15 @@ export function getSystemDrawPlan(state: PlayerState, poolId: SystemPoolId, coun
 
 // ———————————————————————— 回收 ————————————————————————
 
-export function getSystemRecycleRate(state: PlayerState, source: 'cultivation' | 'spiritStone'): number {
+export function getSystemRecycleRate(state: PlayerState, source: 'cultivation' | 'spiritStone', rules: 1 | 2 = SYSTEM_CONFIG.recycle.spiritStoneRules): number {
+  if (source === 'spiritStone' && rules === 1) return SYSTEM_CONFIG.recycle.gold.legacySpiritStonePerPoint[state.realm.realmId] ?? 0;
   const table = source === 'cultivation' ? SYSTEM_CONFIG.recycle.gold.cultivationPerPoint : SYSTEM_CONFIG.recycle.gold.spiritStonePerPoint;
   return table[state.realm.realmId] ?? 0;
 }
 
 /** 当前余额最多可兑换的金色系统点。 */
-export function getSystemRecycleMax(state: PlayerState, source: 'cultivation' | 'spiritStone'): number {
-  const rate = getSystemRecycleRate(state, source);
+export function getSystemRecycleMax(state: PlayerState, source: 'cultivation' | 'spiritStone', rules: 1 | 2 = SYSTEM_CONFIG.recycle.spiritStoneRules): number {
+  const rate = getSystemRecycleRate(state, source, rules);
   if (!rate) return 0;
   let max = 0;
   if (source === 'cultivation') {
@@ -278,11 +285,32 @@ function grantItem(next: PlayerState, itemId: string, quantity: number): PlayerS
 export function executeSystem(state: PlayerState, command: SystemCommand, seed: BattleSeed): SystemResult {
   if (state.stamina.lastResetDayKey < 0) return rejectAction(state, 'system_day_pending');
   switch (command.type) {
-    case 'checkin': {
+    case 'checkin':
+    case 'makeup': {
       const { next, sys } = prepare(state);
-      if (sys.daily.checkin) return rejectAction(state, 'system_checked_in');
-      sys.daily.checkin = true;
-      return ok(next, 'checkin', '今日已签到，系统记下了你的勤勉。');
+      const { days, today, remaining } = checkinCalendar(sys);
+      const paid = command.type === 'makeup';
+      const target = days.find(d => d.day === (paid ? command.day : command.day ?? today));
+      if (!target || (paid ? target.day >= today : target.day !== today))
+        return rejectAction(state, 'checkin_date_invalid');
+      if (target.claimed) return rejectAction(state, 'system_checked_in');
+      if (paid) {
+        if (!remaining) return rejectAction(state, 'makeup_limit');
+        if (next.immortalFate < MAKEUP_COST) return rejectAction(state, 'makeup_fate');
+        next.immortalFate -= MAKEUP_COST;
+        sys.daily.makeups = (sys.daily.makeups ?? 0) + 1;
+      } else sys.daily.checkin = true;
+      sys.checkinDays = days.filter(d => d.claimed || d === target).map(d => d.day);
+      const reward = target.reward;
+      const message = (name: string) => `${target.date}日${paid ? '补签' : '签到'}，获得${name} × ${reward.amount}`;
+      if (reward.kind === 'material') {
+        const granted = grantItem(next, reward.itemId, reward.amount);
+        if (typeof granted === 'string') return rejectAction(state, granted);
+        return ok(granted, command.type, message(getItemConfig(reward.itemId)!.name));
+      }
+      if (reward.kind === 'fate') next.immortalFate += reward.amount;
+      else next.resources.spiritStone += unitsToMicros(reward.amount);
+      return ok(next, command.type, message(reward.kind === 'fate' ? '仙缘' : '灵石'));
     }
     case 'synthesize': {
       const sub = getSubsystem(command.system);

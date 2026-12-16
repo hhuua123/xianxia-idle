@@ -136,6 +136,7 @@ for (const width of [375, 1280]) {
     await button(page, '关闭详情').click();
     await expect(button(page, '批量出售装备')).toBeDisabled();
     await page.reload();
+    await navigateTo(page, '纳戒');
     await button(page, '查看飞剑').click();
     await expect(button(page, '解锁物品')).toBeVisible();
     await button(page, '解锁物品').click();
@@ -146,10 +147,11 @@ for (const width of [375, 1280]) {
     await button(page, '确认出售').click();
     expect((await saved(page)).inventory).toHaveLength(0);
     await page.reload();
+    await navigateTo(page, '纳戒');
     await expect(button(page, '查看飞剑')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
-  test(`叛门确认、1.8倍交易、核心禁售、洗白、跨派防重领 ${width}px`, async ({ page }) => {
+  test(`叛门确认、拜访无坊市、洗白、跨派防重领 ${width}px`, async ({ page }) => {
     async function showDelivery() {
       if (width !== 375) return;
       const next = page.getByRole('navigation', {name: '今日悬赏翻页'}).getByRole('button', {name: /下一页/});
@@ -203,16 +205,7 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', {name:/掌门/}).click();
     if(await button(page,'结束会面').isVisible())await button(page,'结束会面').click();
     await button(page, '六派往来').click();
-    await button(page, '查看青云剑宗坊市').click();
-    const shop = page.getByRole('dialog', { name: '青云剑宗 · 坊市' });
-    await expect(shop).toContainText('1,800 灵石');
-    await expect(shop.getByRole('button', { name: /^购买.*(筑基丹|破境丹)$/ })).toHaveCount(0);
-    const before = await saved(page);
-    await shop.getByRole('button', { name: '购买青萝冠', exact: true }).click();
-    expect((await saved(page)).resources.spiritStone).toBe(
-      before.resources.spiritStone - unitsToMicros(1800),
-    );
-    await button(page, '关闭').click();
+    await expect(page.getByRole('button',{name:/查看.*坊市/})).toHaveCount(0);
     const row = page.locator('.sect-relations > li').filter({ hasText: '青云剑宗' });
     await row
       .getByRole('button', {
@@ -221,11 +214,7 @@ for (const width of [375, 1280]) {
       })
       .click();
     expect((await saved(page)).sect.sectRelations.qingyun).toBe('neutral');
-    await button(page, '查看青云剑宗坊市').click();
-    await expect(shop).toContainText('1,000 灵石');
-    await expect(shop.getByRole('button', { name: '购买青萝冠', exact: true })).toBeEnabled();
-    await shop.getByRole('button', { name: '购买青萝冠', exact: true }).click();
-    await button(page, '关闭').click();
+    await expect(page.getByRole('button',{name:/查看.*坊市/})).toHaveCount(0);
     await button(page, '请安领俸').click();
     await expect(button(page, '今日俸禄已领')).toBeDisabled();
     await page.getByRole('button', { name: /内务执事/ }).click();
@@ -248,12 +237,15 @@ for (const width of [375, 1280]) {
     expect((await saved(page)).sect.currentSectId).toBe('badao');
   });
 }
-test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品和其他四类', async ({ page }) => {
+test('纳戒八分类与五品质筛选，明确出售装备保留锁定物品和其他七类', async ({ page }) => {
   let player = ready();
   for (const [id, n] of [
     ['gift_sword', 2],
     ['healing_pill', 3],
     ['book_gf_common_origin', 2],
+    ['plan_sack_1', 1],
+    ['mifa_sun_1', 1],
+    ['pet_feed_qi', 1],
     ['lingcao_1', 3],
     ['old_charm', 1],
     ['spirit_marrow', 1],
@@ -264,14 +256,14 @@ test('纳戒五分页与五品质筛选，明确出售装备保留锁定物品�
   await seed(page, player);
   await page.goto('/');
   await navigateTo(page, '纳戒');
-  for (const name of ['装备法宝', '丹药', '功法图纸', '材料原石', '奇物信物']) {
-    await page
+  for (const name of ['装备', '丹药', '功法', '秘法', '图纸', '灵兽', '材料', '道具']) {
+    await page.getByRole('navigation', { name: '纳戒分类' })
       .getByRole('button', { name: new RegExp(`^${name}`) })
       .filter({ visible: true })
       .click();
     await expect(page.locator('.inventory-row').first()).toBeVisible();
   }
-  await page.getByRole('button', { name: /^装备法宝/ }).click();
+  await page.getByRole('button', { name: /^装备/ }).click();
   await button(page, '筛选').click();
   const filters = page.getByRole('dialog', { name: '筛选藏物' });
   for (const quality of ['普通', '精良', '上乘', '珍稀', '灵珍'])
@@ -426,7 +418,7 @@ for (const width of [375, 1280]) {
     expect(purchased.sect.contribution).toBe(76);
     expect(purchased.inventory.some((item) => item.itemId === 'book_gf_qingyun_attack_green')).toBe(true);
     await navigateTo(page, '纳戒');
-    await page.getByRole('button', { name: /^功法图纸/ }).click();
+    await page.getByRole('button', { name: /^功法/ }).click();
     await page.getByRole('button', { name: /^查看凌霄破罡诀/ }).click();
     await button(page, '研习秘籍').click();
     expect((await saved(page)).skills.learned.gf_qingyun_attack_green?.level).toBe(1);

@@ -20,6 +20,8 @@ async function seed(page: Page) {
   for (const id of ids)
     player = g.addItem(player, g.getGongfa(id)!.manualItemId).nextState;
   for (const id of browsed) g.grantGongfa(player, id);
+  if (player.qiV2) player.qiV2.rootTested = true;
+  player.mapProgress.lessons = [...g.GUIDE_MODULES];
   await enterWithPlayer(page, player);
 }
 
@@ -80,7 +82,7 @@ for (const width of [375,1280]) for (const night of [false,true]) {
 
     await page.getByRole('button',{name:'返回大厅',exact:true}).click();
     await navigateTo(page,'纳戒');
-    await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button',{name:/^功法图纸/}).click();
+    await page.getByRole('navigation',{name:'纳戒分类'}).getByRole('button',{name:/^功法/}).click();
     const name = g.getItemConfig(g.getGongfa(ids[2])!.manualItemId)!.name;
     const item = page.getByRole('button',{name:`查看${name}`,exact:true});
     await artwork(item.locator('img'), filename(ids[2],'thumb'), 128);
@@ -91,7 +93,8 @@ for (const width of [375,1280]) for (const night of [false,true]) {
     await page.getByRole('button',{name:'返回大厅',exact:true}).click();
     await navigateTo(page,'宗门');
     await openLibrary(page);
-    if(width===375)await page.getByRole('list',{name:'藏书目录'}).getByRole('button',{name:new RegExp(g.getGongfa(ids[0])!.name)}).click();
+    await page.getByRole('navigation',{name:'典籍境界'}).getByRole('button',{name:'筑基'}).click();
+    await page.getByRole('list',{name:'藏书目录'}).getByRole('button',{name:new RegExp(g.getGongfa(ids[0])!.name)}).click();
     await artwork(page.locator(width===375?'.library-mobile-detail img[data-gongfa-art]':'.library-detail img[data-gongfa-art]'), filename(ids[0],'main'), 512,false);
     await page.screenshot({path:info.outputPath('sect.png'),animations:'disabled'});
     expect(bad).toEqual([]);
@@ -110,7 +113,7 @@ test('藏书阁主图失败一次回到同 ID 旧图，连续切换后恢复 V2'
   await page.setViewportSize({width:1280,height:900});
   await seed(page);
   let calls = 0;
-  await page.route(`**${filename(ids[0],'main')}`, (route) => {
+  await page.route(`**${filename(ids[1],'main')}`, (route) => {
     calls++;
     return calls === 1 ? route.abort() : route.continue();
   });
@@ -118,11 +121,11 @@ test('藏书阁主图失败一次回到同 ID 旧图，连续切换后恢复 V2'
   await navigateTo(page,'宗门');
   await openLibrary(page);
   const image = page.locator('.library-detail img[data-gongfa-art]');
-  await artwork(image, `/assets/gongfa/${ids[0]}.webp`, 512,false);
+  await artwork(image, `/assets/gongfa/${ids[1]}.webp`, 512,false);
   const list = page.getByRole('list',{name:'藏书目录'});
+  await list.getByRole('button',{name:new RegExp(g.getGongfa(ids[2])!.name)}).click();
+  await artwork(image, filename(ids[2],'main'),512,false);
   await list.getByRole('button',{name:new RegExp(g.getGongfa(ids[1])!.name)}).click();
   await artwork(image, filename(ids[1],'main'),512,false);
-  await list.getByRole('button',{name:new RegExp(g.getGongfa(ids[0])!.name)}).click();
-  await artwork(image, filename(ids[0],'main'),512,false);
   expect(calls).toBe(2);
 });

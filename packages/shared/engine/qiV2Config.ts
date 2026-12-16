@@ -40,7 +40,6 @@ export function qiV2Array(level: number) {
 }
 
 export const qiV2MinArray = (price: number) => QI_V2_ARRAY.find(row => row.capacity >= price)?.level ?? null;
-export const qiV2RootUnlock = (use: number) => 1 + Math.ceil((use - 1) * (QI_V2.array.maxLevel - 1) / (QI_V2.array.maxRootUses - 1));
 
 export const LEGACY_CAVE_V2_LEVELS = deepFreeze(Array.from({ length: QI_V2.cave.futureLevelCap }, (_, i) => {
   const { growth, denominator, facilities } = QI_V2.cave;
@@ -186,7 +185,7 @@ export const CAVE_BALANCE_V2 = deepFreeze(balanceV2File);
   const v2 = CAVE_BALANCE_V2, c = v2.curve;
   if (v2.version !== 2 || v2.maxCaveLevel !== balance.maxCaveLevel || v2.stageSize !== balance.stageSize ||
       ![c.stepNumerator,c.stepDenominator,c.stageMultiplier].every(safePositive) ||
-      CAVE_V2_IDS.some(id=>{const f=v2.facilities[id];return !f || !safePositive(f.output) || !safePositive(f.capacityBase) ||
+      CAVE_V2_IDS.some(id=>{const f=v2.facilities[id];return !f || !safePositive(f.output * 10) || !safePositive(f.capacityBase) ||
         !safePositive(f.upgradeBase) || !Number.isSafeInteger(f.wage) || f.wage < 0;}))
     throw new Error('Invalid cave balance V2 configuration');
 }

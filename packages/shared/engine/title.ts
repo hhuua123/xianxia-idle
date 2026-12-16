@@ -1,3 +1,5 @@
+import { RENOWN_RANKS } from '../config/renown';
+import { hasTitle } from './renown';
 import { deepFreeze } from './configValidate';
 import config from '../config/titles.json';
 import { TRIAL_CONFIG } from './trialConfig';
@@ -17,15 +19,17 @@ export const TITLES = deepFreeze([
   ...TRIAL_CONFIG.arena.stages.map(stage => ({
     id: stage.title,
     name: stage.title,
-    description: `六派论剑全胜。佩戴后每轮修为 +${stage.perRound}。`,
+    description: `在对应境界取得六派论剑全胜。佩戴后每轮修为 +${stage.perRound}。`,
     passiveEffects: [],
     activeEffects: [{ kind: 'cultivationPerRound', amount: stage.perRound }],
   })),
+  ...RENOWN_RANKS.slice(1).map(r=>({id:r.title,name:r.title,description:'川国声望 '+r.at+' · '+r.benefit,passiveEffects:[],activeEffects:[]})),
 ]);
 export function equipTitle(state: PlayerState, titleId: string) {
   if (!TITLES.some((t) => t.id === titleId)) return rejectAction(state, 'unknown_title');
-  if (!state.unlockedTitleIds.includes(titleId)) return rejectAction(state, 'title_locked');
+  if (!hasTitle(state,titleId)) return rejectAction(state, 'title_locked');
   const next = clonePlayerState(state);
+  if (!next.unlockedTitleIds.includes(titleId)) next.unlockedTitleIds.push(titleId);
   next.equippedTitleId = titleId;
   return succeedAction(next, { titleId });
 }
@@ -37,7 +41,7 @@ export function validIdentityState(state: PlayerState) {
     state.reputation >= 0 &&
     Array.isArray(state.unlockedTitleIds) &&
     new Set(state.unlockedTitleIds).size === state.unlockedTitleIds.length &&
-    state.unlockedTitleIds.every((id) => TITLES.some((t) => t.id === id)) &&
+    state.unlockedTitleIds.every((id) => TITLES.some((t) => t.id === id) && hasTitle(state,id)) &&
     state.unlockedTitleIds.includes(state.equippedTitleId)
   );
 }

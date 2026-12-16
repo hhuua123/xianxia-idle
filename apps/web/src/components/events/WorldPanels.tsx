@@ -134,13 +134,13 @@ export function PortalPanel() {
   return (
     <ScrollCard variant="gold">
       <h2 className="sect-subtitle">古传送阵 · 大晋筹备</h2>
-      <p className="mud-flavor">界石沉默，四道灵纹等待点亮。</p>
+      <p className="mud-flavor">界石沉默，五道灵纹等待点亮。</p>
       <ul className="portal-requirements">
         {req.map((r) => (
           <li key={r.id}>
             <span>
               {r.id === 'realm'
-                ? <RealmLabel realmId={c.requiredRealm}>{getRealmConfig(c.requiredRealm).name}{getRealmConfig(c.requiredRealm).periodNames[c.requiredPeriod]}</RealmLabel>
+                ? <RealmLabel realmId={c.requiredRealm}>{getRealmConfig(c.requiredRealm).name}{getRealmConfig(c.requiredRealm).periodNames[c.requiredPeriod]}{c.requiredLayer}层</RealmLabel>
                 : r.id === 'token'
                   ? <ItemName itemId={c.tokenItemId} />
                   : r.label}

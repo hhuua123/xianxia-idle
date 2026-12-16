@@ -67,7 +67,7 @@ export function ScrollAtlas({
     route.at(-1)!.x + (visible.at(-1)?.status === 'preview_locked' ? 95 : 165);
   const viewport = useRef<HTMLDivElement>(null);
   const dimensions = useRef({ width: 1, height: 1 });
-  const initialX = useRef(currentNode.x);
+
   const [camera, setCamera] = useState<Camera>({ x: 0, scale: 0 });
   const parentGesture = useRef<{
     pointer: number;
@@ -77,16 +77,23 @@ export function ScrollAtlas({
   } | null>(null);
   const suppressClick = useRef(false);
   const [dragging, setDragging] = useState(false);
+  // Keep the atlas mounted. A move only changes the camera, not the image or drag surface.
   useLayoutEffect(() => {
     const node = viewport.current!;
+    let moved = true;
     const resize = () => {
       const old = dimensions.current;
       const size = { width: node.clientWidth, height: node.clientHeight };
       if (!size.width || !size.height) return;
       dimensions.current = size;
+      if (moved) {
+        moved = false;
+        setCamera(centerOn(currentNode.x, size));
+        return;
+      }
       setCamera((previous) =>
         centerOn(
-          previous.scale ? (old.width / 2 - previous.x) / previous.scale : initialX.current,
+          previous.scale ? (old.width / 2 - previous.x) / previous.scale : currentNode.x,
           size,
         ),
       );
@@ -95,7 +102,7 @@ export function ScrollAtlas({
     const observer = new ResizeObserver(resize);
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [currentNode]);
   const pan = (dx: number) =>
     setCamera((previous) => ({
       ...previous,

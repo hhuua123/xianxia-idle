@@ -1,4 +1,3 @@
-import { isItemForSale } from './shopAvailability';
 import file from '../config/map.json';
 import { expandMapBestiary } from './mapBestiary';
 import { deepFreeze } from './configValidate';
@@ -494,7 +493,7 @@ export function validateMapFile(raw: unknown): Readonly<MapConfig> {
 }
 export const MAP_CONFIG = validateMapFile(expandMapBestiary(validateMapFile({
   ...file,
-  cityShop: file.cityShop.filter((g) => isItemForSale(g.itemId)),
+  cityShop: [] as typeof file.cityShop, // 百宝商盟已撤销，旧购买请求不再匹配货架。
 })));
 export const SECRET_REALMS = MAP_CONFIG.realms;
 export const MAX_MAP_ACTION_NONCE = Math.floor(

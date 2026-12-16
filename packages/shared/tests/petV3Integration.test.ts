@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import * as g from '../index';
 import {petBloodMapReward} from '../engine/explore';
+import {advanceCultivationV3} from '../engine/cultivationV3';
 const seed={keyLow:2,keyHigh:9};
 function fund(p:g.PlayerState,items:Record<string,number>){for(const [id,n] of Object.entries(items)){const r=g.addItem(p,id,n);if(!r.ok)throw Error(r.reason);p=r.nextState;}return p;}
 function fixture(){let p=g.migrateQiEconomyV1(g.migrateCultivationRulesV2(g.migrateCultivationV3(g.createInitialPlayerState(),0),1),2);p.realm={...p.realm,realmId:'yuanying',periodIndex:1,layer:10};p.lifespan.base=g.getRealmConfig('yuanying').baseLifespan;p=g.joinSect(p,'qingyun').nextState;p=g.applyDailyStaminaReset(p,20000);p.spiritArrayLevel=60;p.spiritQi=100000;p.resources.spiritStone=g.unitsToMicros(100000000);return p;}
@@ -19,13 +20,60 @@ describe('V3 authoritative transactions',()=>{
  it('maximum collection quote fits protocol; stale lock and owner step invalidate quote',()=>{const p=adopt(),original=p.pets!.owned[0];p.pets!.owned=Array.from({length:8},(_,i)=>({...original,petId:i+1,v3:g.copyPetV3Progress(original.v3!)}));p.pets!.nextPetId=9;const a=g.createPetAction(p,{type:'v3AptitudeLock',petId:1,stat:'health',locked:false});expect(g.petActionSchema.safeParse(a).success).toBe(true);p.pets!.owned[1].locked=true;expect(g.executePetAction(p,a,{},seed).reason).toBe('stale_pet_quote');});
  it('shop quotas reset each day and protect imperial cannot be bought',()=>{let p=fixture();expect(act(p,{type:'v3Buy',itemId:'pet_protect_imperial',quantity:1}).ok).toBe(false);p=act(p,{type:'v3Buy',itemId:'pet_marrow',quantity:40}).nextState;expect(act(p,{type:'v3Buy',itemId:'pet_marrow',quantity:1}).reason).toBe('pet_shop_limit');p=g.applyDailyStaminaReset(p,20001);expect(act(p,{type:'v3Buy',itemId:'pet_marrow',quantity:1}).ok).toBe(true);});
 });
+describe('Pet training with a level 15 array',()=>{
+ const train={type:'v3Train',petId:1,quantity:1} as const;
+ function ready(level:number){
+  const state=adopt();
+  state.realm={...state.realm,realmId:'jindan',periodIndex:0,layer:10};
+  state.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
+  state.spiritArrayLevel=level;
+  state.spiritQi=g.qiV2Array(level).capacity;
+  const pet=state.pets!.owned[0];
+  pet.bloodStage=2;
+  pet.v3!.node=59;
+  pet.v3!.blood=10;
+  return fund(g.migrateQiEconomyV2(state,3),{alchemy_foundation_pet:10});
+ }
+ it('rejects a full level 14 pool or a short balance without consuming pills',()=>{
+  const p=ready(14);
+  expect(g.queryPetOffer(p,train).plan.qi).toMatchObject({capacity:320,cost:330,minArrayLevel:15});
+  expect(act(p,train)).toMatchObject({ok:false,reason:'pet_qi_capacity'});
+  expect(g.countUnlockedItem(p,'alchemy_foundation_pet')).toBe(10);
+  const short=ready(15);
+  short.spiritQi=329;
+  expect(act(short,train)).toMatchObject({ok:false,reason:'pet_qi_insufficient'});
+  expect(g.countUnlockedItem(short,'alchemy_foundation_pet')).toBe(10);
+ });
+ it('enters Jindan with the quoted price and reaches its tenth layer on the same array',()=>{
+  let p=ready(15);
+  const offer=g.queryPetOffer(p,train);
+  expect(offer.cost).toMatchObject({qi:330,items:{alchemy_foundation_pet:10}});
+  expect(g.executePetAction(p,{...offer.action,priceVersion:'pet-v3-20261209'}).reason).toBe('stale_pet_price');
+  const result=g.executePetAction(p,offer.action);
+  expect(result.ok).toBe(true);
+  p=result.nextState;
+  expect(p.spiritQi).toBe(10);
+  expect(g.countUnlockedItem(p,'alchemy_foundation_pet')).toBe(0);
+  for(let node=60;node<69;node++){
+   expect(p.pets!.owned[0].v3!.node).toBe(node);
+   const step=g.queryPetOffer(p,train).plan.qi;
+   const rounds=Math.ceil((step.cost-p.spiritQi)/g.qiV2Array(15).perRound);
+   p=advanceCultivationV3(p,rounds*g.CULTIVATION_ROUND_MS).next;
+   const next=act(p,train);
+   expect(next.ok).toBe(true);
+   p=next.nextState;
+  }
+  expect(p.pets!.owned[0].v3!.node).toBe(69);
+  expect(act(p,train).reason).toBe('pet_color_bottleneck');
+ });
+});
 describe('V3 migration and map supply',()=>{
  it('legacy archive is exact, independent, idempotent, with paid training credit and king/emperor mapping',()=>{let p=adopt();delete p.pets!.rulesVersion;const pet=p.pets!.owned[0];delete pet.v3;pet.bloodStage=3;pet.periodIndex=0;pet.progress=2;pet.blood=40;pet.paidEssence=8;pet.king=true;pet.emperor=true;p.realm={...p.realm,realmId:'jindan',periodIndex:0,layer:1};const old=JSON.stringify(p),r=g.migratePetsV3(p);expect(JSON.stringify(p)).toBe(old);expect(r.pets!.v2Archive![0]).toEqual(pet);expect(r.pets!.owned[0].v3!.node).toBe(60);expect(r.pets!.owned[0].v3!.trainingCredits).toBeGreaterThan(0);expect(g.petV3GoldCount(r.pets!.owned[0].v3!)).toBeGreaterThanOrEqual(8);expect(g.migratePetsV3(r)).toBe(r);r.pets!.v2Archive![0].aptitudes.health=2;expect(pet.aptitudes.health).toBe(0);});
  it('blood drop uses dedicated lanes, one same-species stack per successful settlement, boss doubles chance',()=>{const p=fixture(),cfg=g.getSecretRealmConfig('qingshilin')!,reward={spiritStones:1,items:[]};const random=(hit:number,species:number,count:number)=>({roll:()=>0,battleSeed:seed,drop:(lane:number)=>({5000:hit,5001:species,5002:count}[lane]??0)});expect(petBloodMapReward(p,cfg,random(.079,.1,.79),reward).items).toEqual([{itemId:'pet_blood_wolf_wisp',quantity:1}]);expect(petBloodMapReward(p,cfg,random(.08,.1,.9),reward).items).toEqual([]);expect(petBloodMapReward(p,cfg,random(.159,.5,.9),reward,true).items).toEqual([{itemId:'pet_blood_ape_wisp',quantity:2}]);expect(reward.items).toEqual([]);});
  it('all eleven battle stats reach pet unit, and only the strongest emperor contract applies while inactive',()=>{const p=adopt(),pet=p.pets!.owned[0];pet.bloodStage=4;pet.v3!.node=110;for(const id of g.COMBAT_STAT_IDS)pet.v3!.multipliers[id]=13500;pet.v3!.locks=[...g.COMBAT_STAT_IDS];pet.v3!.potentialRanks.emperor=7;p.pets!.owned=[pet,{...pet,petId:2,v3:g.copyPetV3Progress(pet.v3!)}];p.pets!.nextPetId=3;p.pets!.activePetId=null;const withBonus=g.computeCombatStats(p),without=g.computeCombatStats({...p,pets:{...p.pets!,owned:[]}});expect(withBonus.attack/without.attack).toBeCloseTo(1.03,5);p.pets!.activePetId=1;const owner=g.createPlayerCombatUnit(p),input=owner.activePet!;expect(input.skillSpiritCost).toBe(170);for(const id of g.COMBAT_STAT_IDS)expect(input.stats[id]).toBeGreaterThan(0);});
 });
 it('migrated purple late pet may advance to gold without any legacy node lookup failure',()=>{let p=adopt();delete p.pets!.rulesVersion;const pet=p.pets!.owned[0];delete pet.v3;pet.bloodStage=3;pet.periodIndex=2;pet.progress=0;p=g.migratePetsV3(p);p.pets!.owned[0].v3!.node=119;p.pets!.owned[0].v3!.blood=30;const r=act(p,{type:'v3Evolve',petId:1,protection:null,keep:[]});expect(r.ok).toBe(true);expect(()=>g.getPetYard(r.nextState)).not.toThrow();expect(g.getPetYard(r.nextState).owned[0].sources.representativeNode).toEqual({realmId:'yuanying',periodIndex:0,layer:10});});
-it('qi pet pill has a learnable recipe and authoritative crafting consumes configured materials',()=>{let p=fixture();p.alchemy={...g.freshAlchemy(),rank:1,apprenticed:true};p.resources.herb=g.unitsToMicros(10000);p=fund(p,{yaodan_1:10,yaorou_1:100});const run=(intent:g.AlchemyIntent)=>{const r=g.replayAction(p,{kind:'growth',command:{type:'alchemy',intent,actionId:g.getAlchemy(p).actionId+1,quote:g.alchemyQuote(p,intent)}},seed);expect(r.ok).toBe(true);p=r.nextState;};run({type:'buyManual',recipeId:'qi_pet'});expect(g.getAlchemyPlan(p,'qi_pet')?.recipe).toMatchObject({herb:400,rent:50,materials:{yaodan_1:1,yaorou_1:10}});run({type:'craft',recipeId:'qi_pet',batches:1});expect(g.countUnlockedItem(p,'alchemy_qi_pet')).toBe(0);p=g.advanceAlchemyTime(p,g.ALCHEMY.batchDurationMs);expect(g.countUnlockedItem(p,'alchemy_qi_pet')).toBeGreaterThanOrEqual(8);expect(g.countUnlockedItem(p,'yaodan_1')).toBe(9);});
+it('qi pet pill has a learnable recipe and authoritative crafting consumes configured materials',()=>{let p=fixture();p.alchemy={...g.freshAlchemy(),rank:1,apprenticed:true};p.resources.herb=g.unitsToMicros(10000);p=fund(p,{yaodan_1:10,yaorou_1:100});const run=(intent:g.AlchemyIntent)=>{const r=g.replayAction(p,{kind:'growth',command:{type:'alchemy',intent,actionId:g.getAlchemy(p).actionId+1,quote:g.alchemyQuote(p,intent)}},seed);expect(r.ok).toBe(true);p=r.nextState;};run({type:'buyManual',recipeId:'qi_pet'});expect(g.getAlchemyPlan(p,'qi_pet')?.recipe).toMatchObject({herb:400,rent:50,materials:{yaodan_1:1,yaorou_1:10}});run({type:'craft',recipeId:'qi_pet',batches:1});expect(g.countUnlockedItem(p,'alchemy_qi_pet')).toBe(0);p=g.advanceAlchemyTime(p,g.ALCHEMY.batchDurationMs);run({type:'collect'});expect(g.countUnlockedItem(p,'alchemy_qi_pet')).toBeGreaterThanOrEqual(8);expect(g.countUnlockedItem(p,'yaodan_1')).toBe(9);});
 
 it.each(g.PET_SPECIES)('V3 %s real battle: MP and cooldown remain valid through 10/20/30 rounds',species=>{
  const p=adopt(),pet=p.pets!.owned[0];pet.speciesId=species;pet.v3!.node=58;p.pets!.activePetId=1;

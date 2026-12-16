@@ -1,3 +1,4 @@
+import { chooseGameOption } from './gameSelect';
 import { expect, test, type Locator } from '@playwright/test';
 import * as shared from '@xianxia/shared';
 import { enterWithPlayer } from './accountHelpers';
@@ -41,34 +42,39 @@ for (const [width, height] of [
       await navigateTo(page, '纳戒');
       const search = page.getByRole('searchbox', { name: '名称搜索' });
       const sort = page.getByRole('combobox', { name: '排序' });
-      await reachable(page.locator('.inventory-toolbar :is(button,input),.inventory-refinements select'));
+      await reachable(page.locator('.inventory-toolbar :is(button,input),.inventory-refinements .game-select'));
       expect((await search.boundingBox())!.width).toBeGreaterThanOrEqual(116);
       await page.screenshot({ path: info.outputPath('inventory-' + width + '.png') });
       await sort.click();
-      if (await page.evaluate(() => CSS.supports('appearance', 'base-select'))) {
-        // 选项触发器应按面板剩余空间弹出，短标签也要给完整选项留足宽度。
-        await expect.poll(() => sort.evaluate((el) => el.matches(':open'))).toBe(true);
-        const options = sort.locator('option');
-        await expect.poll(() => options.first().evaluate((el) => el.clientWidth)).toBeGreaterThan(130);
-        expect(
-          await options.evaluateAll((els) =>
-            els.every((el) => {
-              const rect = el.getBoundingClientRect();
-              return rect.left >= 0 && rect.right <= innerWidth + 1 && rect.height <= 48;
-            }),
-          ),
-        ).toBe(true);
-        await page.screenshot({ path: info.outputPath('picker-' + width + '.png') });
-        await page.keyboard.press('Escape');
-        await expect.poll(() => sort.evaluate((el) => el.matches(':open'))).toBe(false);
-      } else await page.keyboard.press('Escape');
-      await sort.selectOption('grade');
-      await expect(sort).toHaveValue('grade');
+      // 选项触发器应按面板剩余空间弹出，短标签也要给完整选项留足宽度。
+      await expect(sort).toHaveAttribute('aria-expanded', 'true');
+      const options = page.getByRole('option');
+      await expect.poll(() => options.first().evaluate((el) => el.clientWidth)).toBeGreaterThan(130);
+      expect(
+        await options.evaluateAll((els) =>
+          els.every((el) => {
+            const rect = el.getBoundingClientRect();
+            return rect.left >= 0 && rect.right <= innerWidth + 1 && rect.height <= 48;
+          }),
+        ),
+      ).toBe(true);
+      await page.screenshot({ path: info.outputPath('picker-' + width + '.png') });
+      const saved = await sort.getAttribute('data-value');
+      await page.keyboard.press('End');
+      await expect(options.last()).toHaveAttribute('data-cursor', 'true');
+      await page.keyboard.press('Escape');
+      await expect(sort).toHaveAttribute('data-value', saved!);
+      await expect(sort).toBeFocused();
+      await sort.click();
+      await search.click();
+      await expect(sort).toHaveAttribute('aria-expanded', 'false');
+      await chooseGameOption(sort, 'grade');
+      await expect(sort).toHaveAttribute('data-value', 'grade');
       await search.fill('飞剑');
       await search.press('Enter');
       await expect(page.locator('.inventory-list')).toContainText('飞剑');
       await navigateTo(page, '图鉴');
-      await reachable(page.locator('.bestiary-header select,.bestiary-toolbar :is(select,input)'));
+      await reachable(page.locator('.bestiary-header .game-select,.bestiary-toolbar :is(.game-select,input)'));
       await page.screenshot({ path: info.outputPath('bestiary-' + width + '.png') });
     });
     test('赠礼加减、手输数量和确认互不遮挡', async ({ page }, info) => {

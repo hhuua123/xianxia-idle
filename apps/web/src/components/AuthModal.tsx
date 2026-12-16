@@ -14,11 +14,13 @@ import { AccountList, PlayerAvatar } from './account/AccountList';
 import './account/account.css';
 import { syncClient } from '../services/syncClient';
 import { ScrollModal, SealButton, SealBadge, BattleReportModal, floatText } from './game';
+import { explorationSettlement } from '../lib/battleSettlement';
 import type { BattleSceneRef } from '../lib/battleScenes';
-import { COMMERCE_CONFIG, type ExploreBattle, type TrialDetail, getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
+import { CULTIVATION_MICROS_PER_POINT, SECT_PROGRESSION, getItemConfig, COMMERCE_CONFIG, type ExploreDetail, type TrialDetail, getCommerceGolem, type MapReward, type BattleResult, type SyncResponse } from '@xianxia/shared';
 import { currentBattleScene, isBackgroundReceipt, isReceiptClaimed, useBattleScene } from '../services/receiptClaims';
 
-type SyncBattle = { scene?: BattleSceneRef; report: BattleResult; title?: string; reward?: MapReward };
+type EffectNotice={title:string;summary:string;note:string};
+type SyncBattle = { settlementNote?: string; outcome?:EffectNotice; scene?: BattleSceneRef; report: BattleResult; title?: string; reward?: MapReward };
 const OPEN_SETTINGS_EVENT = 'xianxia-open-settings';
 /**
  * 全局只挂一份 AuthModal（系统栏里，不随大厅重挂而卸载）。
@@ -61,12 +63,13 @@ export function AuthModal() {
     [busy, setBusy] = useState<string | null>(null),
     [recent, setRecent] = useState<SyncBattle[]>([]),
     [reports, setReports] = useState<SyncBattle[]>([]);
+  const [effect,showEffect]=useState<EffectNotice|null>(null);
   const saveEpoch = useGameStore(s => s.inventorySaveEpoch);
   const tab = useGameStore(s => s.activeTab);
   useBattleScene(open);
   // A report queued for an earlier tab must not appear over a different task.
   useEffect(() => { setReports([]); }, [tab]);
-  useEffect(() => { setRecent([]); setReports([]); }, [status.generation, saveEpoch]);
+  useEffect(() => { setRecent([]); setReports([]); showEffect(null); }, [status.generation, saveEpoch]);
   useSyncExternalStore(accountMemory.subscribe, accountMemory.snapshot);
   const accounts = accountMemory.list(syncClient.getApiBaseUrl());
   useEffect(() => {
@@ -116,15 +119,19 @@ export function AuthModal() {
           if (!value || typeof value !== 'object') continue;
           const claimed = isReceiptClaimed(value);
           const first = battles.length;
-          const r = value as {
+          const r = value as Partial<Pick<ExploreDetail, 'battles' | 'domination' | 'chain' | 'setback' | 'reputationGained'>> & {
             report?: BattleResult;
-            battles?: ExploreBattle[];
+            reputation?: number;
             reward?: MapReward;
             text?: string;
             success?: boolean;
             patterned?: boolean;
             kind?: string;
             golemId?: string;
+            won?: boolean;
+            itemId?:string;
+            gainMicro?:string;
+            layersAdvanced?:number;
             trial?: TrialDetail['trial'];
             fateRemark?: string;
           };
@@ -139,18 +146,29 @@ export function AuthModal() {
               : trial?.type === 'forbidden' ? {id:`forbidden.${trial.floor}`,kind:'trial'}
               : trial?.type === 'tower' ? {id:'tower',kind:'trial',subtitle:`第 ${trial.floor} 层`}
               : undefined;
-            battles.push({ scene, report: r.report, title: guard ? `${guard.name}战报` : undefined });
+            const outcome=guard&&floor?{
+              title:r.won?'挑战胜利':'挑战失利',
+              summary:r.won?`击败${guard.name}，万宝主阁第 ${floor.level} 层已解锁。`:`未能击败${guard.name}，主阁进度不变。`,
+              note:r.won?(floor.preview?'此层货架尚未开放。':'可前往万宝主阁查看新货。'):'可提升灵根、修炼功法后再来挑战。'
+            }:undefined;
+            battles.push({ scene, outcome, settlementNote: r.reputation ? `声望 +${r.reputation}` : undefined, report: r.report, title: guard ? `${guard.name}战报` : undefined });
           }
           // 秘境战斗自带标题（守关 Boss、段末精英、执法弟子截杀等），沿用之。
           if (r.battles) battles.push(...r.battles.map(({ report, title, realmId, cityId, kind }, i) => ({ report,
             scene: cityId ? {id:cityId, subtitle:title?.split(' · ').at(-1)} : realmId ? {id:`map.${realmId}`, kind:kind==='elite'?'boss' as const:kind} : undefined,
             title: typeof title === 'string' ? title : undefined,
+            settlementNote: i === r.battles!.length - 1 ? explorationSettlement(r) : undefined,
             reward: i === r.battles!.length - 1 && r.reward && Number.isSafeInteger(r.reward.spiritStones) && Array.isArray(r.reward.items) ? r.reward : undefined,
           })));
           if (background || claimed) continue;
           if (battles.length > first) {
             autoplay.push(...battles.slice(first));
             continue;
+          }
+          if(r.itemId && Object.hasOwn(SECT_PROGRESSION.retreat.tokens,r.itemId) && r.gainMicro && /^\d+$/.test(r.gainMicro)){
+            const points=BigInt(r.gainMicro)/BigInt(CULTIVATION_MICROS_PER_POINT);
+            showEffect({title:'闭关圆满',summary:'修为 +'+points.toLocaleString('zh-CN'),
+              note:`已消耗${getItemConfig(r.itemId)?.name} ×1${r.layersAdvanced?' · 连升 '+r.layersAdvanced+' 层':''}，不占宗门闭关次数。`});
           }
           if (r.fateRemark) floatText(r.fateRemark, 'gold');
           else if (r.patterned) floatText('丹纹凝成，极品入戒', 'gold');
@@ -263,7 +281,7 @@ export function AuthModal() {
         </div>
         {recent.length > 0 && <SealButton variant="ink" onClick={() => {
           setOpen(false);
-          setReports(recent);
+          setReports(recent.map(({outcome,...battle})=>battle));
         }}>查看最近战报</SealButton>}
         <div className="ct-resources">
           <UpdateControls disabled={!!busy} />
@@ -278,9 +296,13 @@ export function AuthModal() {
         title={reports[0]?.title ?? '战报'}
         scene={reports[0]?.scene}
         reward={reports[0]?.reward}
-        settlementNote="结果已由服务端结算，回放不重复发奖。"
-        onClose={() => setReports((r) => r.slice(1))}
+        settlementNote={reports[0]?.settlementNote ?? '结果已由服务端结算，回放不重复发奖。'}
+        onClose={() => {if(reports[0]?.outcome)showEffect(reports[0].outcome);setReports((r) => r.slice(1));}}
       />
+      <ScrollModal open={!!effect} title={effect?.title??''} onClose={()=>showEffect(null)}>
+        <h3 className="text-center text-xl">{effect?.summary}</h3>
+        <p className="sect-intro">{effect?.note}</p>
+      </ScrollModal>
     </>
   );
 }

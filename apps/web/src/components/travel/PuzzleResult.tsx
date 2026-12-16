@@ -1,3 +1,4 @@
+import { getItemConfig } from '@xianxia/shared';
 import { useState } from 'react';
 import { TRAVEL, type Puzzle } from '@xianxia/shared';
 import { ScrollModal } from '../game';
@@ -36,11 +37,11 @@ export function PuzzleResult({ game, tier, status, loot, capped, playerKey, seq 
           <h3>本局收获</h3>
           <div>{loot.length ? loot.map((item) => (
             <strong key={item}>
-              <img alt="" src={item.startsWith('仙缘') ? '/assets/ui/stat_fate.png' : '/assets/icons/item_spirit_stone.png'} />
+              <img alt="" src={item.includes('闭关令') ? getItemConfig('retreat_1h')!.icon : item.startsWith('仙缘') ? '/assets/ui/stat_fate.png' : '/assets/icons/item_spirit_stone.png'} />
               {item}
             </strong>
           )) : '本局未获得奖励'}</div>
-          {capped && <small>今日普通仙缘已满，本局改赠灵石。</small>}
+          {capped && <small>普通仙缘已满，改赠闭关令。纳戒已满时折为灵石。</small>}
         </section>
       ) : <p>练习不消耗精力，也不发放奖励。</p>}
     </ScrollModal>

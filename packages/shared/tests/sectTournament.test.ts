@@ -6,6 +6,8 @@ import {
   TOURNAMENT_PLAYER,
   createRosterNpcCombatUnit,
   getQuickJudgeWinRate,
+  getCombatPower,
+  getRosterNpcCombatProfile,
   getRosterNpc,
   getSectTrackPool,
   getTournamentMatches,
@@ -156,6 +158,27 @@ describe('整场结算', () => {
     // 玩家只输一次（或夺冠 / 季军赛），之后不再出场
     const losses = mine.filter((m) => m.loser === playerSlot && !m.bronze);
     expect(losses.length).toBeLessThanOrEqual(1);
+  });
+
+  it.each(['qi','foundation'] as const)('%s 同门只在选拔时留力，晋级后战力回到名册值', track => {
+    const home = findQualified(track);
+    const away = run([13, 91], {scope:'chuanguo', track, sectRecord:home, playerUnit:home.playerUnit});
+    const factor = track === 'qi' ? 0.84 : 0.715;
+    for (const r of [home, away]) {
+      r.entrants.forEach((id, i) => {
+        if (id === TOURNAMENT_PLAYER) {
+          expect(r.powers[i]).toBe(getCombatPower(home.playerUnit.stats));
+          return;
+        }
+        const {power, stats} = getRosterNpcCombatProfile(id)!;
+        const internal = {...stats, attack: stats.attack * factor, health: stats.health * factor};
+        expect(r.powers[i]).toBe(r === home ? getCombatPower(internal) : power);
+      });
+    }
+    const legacy = {...home, combatVersion:undefined};
+    expect(parseTournamentRecord(legacy)?.qualifiesChuanguo).toBe(true);
+    expect(parseTournamentRecord(legacy)?.combatVersion).toBeUndefined();
+    expect(parseTournamentRecord(home)?.combatVersion).toBe(2);
   });
 
   it('川国大比与金丹场也能完整结算', () => {

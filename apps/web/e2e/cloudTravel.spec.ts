@@ -114,18 +114,20 @@ test('云端洞府完成一局，刷新后不重复结算', async ({ page }) => 
       .nth((q.board[0] + 4) % 5)
       .click();
   }
-  await expect(page.locator('.ct-loot')).toContainText('仙缘 ×5');
+  await expect(page.locator('.ct-loot')).toContainText(/仙缘 ×5|1小时闭关令 ×1/);
   const win = page.getByRole('dialog', { name: '破解成功' });
-  await expect(win.getByLabel('本局收获')).toContainText('仙缘 ×5');
+  await expect(win.getByLabel('本局收获')).toContainText(/仙缘 ×5|1小时闭关令 ×1/);
   await win.getByRole('button', { name: '知道了' }).click();
   await page.reload();
   await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: /地图/ }).click();
   await page.locator('.atlas-location .ct-entry').click();
-  await expect(page.locator('.ct-loot')).toContainText('仙缘 ×5');
+  await expect(page.locator('.ct-loot')).toContainText(/仙缘 ×5|1小时闭关令 ×1/);
   await expect(win).toHaveCount(0);
-  expect((await settledPlayer(page)).immortalFate).toBe(start.immortalFate + 5);
+  const loaded=await settledPlayer(page);
+  const tokens=g.countUnlockedItem(loaded,'retreat_1h')-g.countUnlockedItem(start,'retreat_1h');
+  expect([tokens,loaded.immortalFate-start.immortalFate]).toEqual(tokens?[1,0]:[0,5]);
 });
-test('练气从地图开启高难，普通额度用完仍发整笔仙缘', async ({ page }) => {
+test('练气从地图开启高难，普通额度用完仍发高难奖励', async ({ page }) => {
   const p = body();
   p.realm.realmId = 'qi';
   p.lifespan.base = g.getRealmConfig('qi').baseLifespan;
@@ -152,11 +154,12 @@ test('练气从地图开启高难，普通额度用完仍发整笔仙缘', async
   await page.locator('.atlas-masthead .ct-entry').click();
   await page.locator('.ct-board button').first().click();
   await expect(page.locator('.ct-board[data-stage=increment] button').first()).toHaveText('14');
-  await expect(page.locator('.ct-loot')).toContainText('仙缘 ×10');
-  await expect(page.getByRole('dialog',{name:'破解成功'})).toContainText('仙缘 ×10');
+  await expect(page.locator('.ct-loot')).toContainText(/仙缘 ×10|1小时闭关令 ×1/);
+  await expect(page.getByRole('dialog',{name:'破解成功'})).toContainText(/仙缘 ×10|1小时闭关令 ×1/);
   const after = await settledPlayer(page);
   expect(after.travel?.normal).toBe(20);
-  expect(after.travel?.hard).toBe(10);
+  const tokens=g.countUnlockedItem(after,'retreat_1h')-g.countUnlockedItem(p,'retreat_1h');
+  expect([tokens,after.travel?.hard]).toEqual(tokens?[1,0]:[0,10]);
 });
 
 for (const game of [0, 1]) {
@@ -201,7 +204,7 @@ for (const game of [0, 1]) {
     await expect(buttons.nth(20)).toHaveText(game ? '7' : '13');
     const fall = await buttons.nth(20).evaluate((b) => b.getAnimations()[0].effect!.getTiming().duration);
     expect(Number(fall)).toBeGreaterThanOrEqual(500);
-    await expect(page.locator('.ct-loot')).toContainText('仙缘 ×5', { timeout: 15000 });
+    await expect(page.locator('.ct-loot')).toContainText(/仙缘 ×5|1小时闭关令 ×1/, { timeout: 15000 });
   });
 }
 

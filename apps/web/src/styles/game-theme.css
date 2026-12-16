@@ -84,10 +84,16 @@ input,
 select {
   -webkit-tap-highlight-color: transparent;
 }
-:focus-visible {
-  outline: 2px solid var(--accent-jade);
-  outline-offset: 4px;
+/* Pointer and programmatic modal focus should never paint browser rings. */
+html:not([data-keyboard]) :focus,
+html:not([data-keyboard]) :focus-within {
+  outline: none !important;
 }
+html[data-keyboard] :focus-visible {
+  outline: 2px solid #b78942 !important;
+  outline-offset: 2px;
+}
+* { -webkit-tap-highlight-color: transparent; }
 ::selection {
   background: var(--accent-jade);
   color: var(--bg-canvas);

@@ -1,4 +1,9 @@
 export const API_BASE_KEY = 'xianxia-api-base-url-v1';
+export const GAME_ORIGIN = 'https://xiuxian.hhuua.cloud';
+export const PREVIOUS_GAME_ORIGIN = 'http://110.42.189.171:8080';
+// Only the verified old game origin shares a save and account namespace with the new domain.
+export const gameOrigin = (origin: string) => origin === PREVIOUS_GAME_ORIGIN ? GAME_ORIGIN : origin;
+
 /** Only an HTTP(S) server origin; never accept credentials or URL fragments. */
 export function normalizeApiBaseUrl(value: string): string {
   const raw = value.trim();
@@ -18,5 +23,5 @@ export function normalizeApiBaseUrl(value: string): string {
     url.pathname !== '/'
   )
     throw new Error('服务器地址仅填写 http(s)://主机[:端口]，不要包含路径、账号或参数');
-  return url.origin;
+  return gameOrigin(url.origin);
 }

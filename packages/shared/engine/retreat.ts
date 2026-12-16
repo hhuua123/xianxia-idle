@@ -69,13 +69,33 @@ export function doDailySectRetreat(p: PlayerState, tier?: SectRetreatTier) {
   granted.nextState.sect.retreatReceipt = {day:p.sect.dayIndex,tier:tier ?? p.realm.realmId as SectRetreatTier,gainMicro:granted.detail.gainMicro};
   return succeedAction(granted.nextState, {...granted.detail, roomName: plan.roomName});
 }
-export function useRetreatToken(p: PlayerState, instanceId: number) {
-  const entry = p.inventory.find((i) => i.instanceId === instanceId);
-  const seconds = entry ? SECT_PROGRESSION.retreat.tokens[entry.itemId] : undefined;
+export function retreatTokensLeft(p: PlayerState) {
+  const record = p.sect.retreatTokens;
+  return SECT_PROGRESSION.retreat.dailyTokenLimit - (record?.day === p.sect.dayIndex ? record.used : 0);
+}
+
+// Apply one token at a time so crossing a layer uses the new rate on the next token.
+export function useRetreatToken(p: PlayerState, instanceId: number, quantity = 1) {
+  const entry = p.inventory.find(i => i.instanceId === instanceId);
+  const seconds = entry && SECT_PROGRESSION.retreat.tokens[entry.itemId];
   if (!entry || !seconds) return rejectAction(p, 'item_missing');
   if (entry.locked) return rejectAction(p, 'item_locked');
-  const granted = grantTimedCultivation(p, seconds);
-  if (!granted.ok) return granted;
-  const removed = removeItem(granted.nextState, instanceId, 1);
-  return removed.ok ? succeedAction(removed.nextState, {...granted.detail, itemId: entry.itemId, patterned: false, multiplier: 1}) : rejectAction(p, removed.reason);
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > entry.quantity)
+    return rejectAction(p, 'invalid_quantity');
+  const left = retreatTokensLeft(p);
+  if (quantity > left) return rejectAction(p, 'retreat_token_limit');
+  let next = p, gain = 0n, bonus = 0n, layersAdvanced = 0;
+  for (let i = 0; i < quantity; i++) {
+    const granted = grantTimedCultivation(next, seconds);
+    if (!granted.ok) return rejectAction(p, granted.reason);
+    next = granted.nextState;
+    gain += BigInt(granted.detail.gainMicro);
+    bonus += BigInt(granted.detail.bonusMicro ?? 0);
+    layersAdvanced += granted.detail.layersAdvanced;
+  }
+  const removed = removeItem(next, instanceId, quantity);
+  if (!removed.ok) return rejectAction(p, removed.reason);
+  removed.nextState.sect.retreatTokens = {day:p.sect.dayIndex, used:SECT_PROGRESSION.retreat.dailyTokenLimit-left+quantity};
+  return succeedAction(removed.nextState, {quantity, seconds:seconds*quantity, gainMicro:String(gain),
+    ...(bonus && {bonusMicro:String(bonus)}), layersAdvanced, reason:null, itemId:entry.itemId, patterned:false, multiplier:1});
 }

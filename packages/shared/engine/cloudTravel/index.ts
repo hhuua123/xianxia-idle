@@ -1,3 +1,4 @@
+import {gardenRewardTree} from '../garden';
 import { artifactTravelWeights } from '../artifactLife';
 import { z } from 'zod';
 import {
@@ -22,7 +23,7 @@ import { unitsToMicros } from '../precision';
 import { TIME } from '../config';
 import { getCultivationLayer, getCultivationPeriodCapPoints } from '../cultivationCurve';
 import { advanceCultivationLayersV3, cultivationCostMicro, getBaseV3RateMicro } from '../cultivationV3';
-import { createPlayerCombatUnit } from '../stats';
+import { createPlayerTeam } from '../stats';
 import { createEnemyUnit } from '../battleFormations';
 import { getRealmBaseAttributes } from '../attributeConfig';
 import { runTeamBattle } from '../combatEngine';
@@ -163,6 +164,7 @@ function archive(t: TravelState, a: Trip, completed?: PlayerState) {
   if (completed && a.artifactEligible && a.result) {
     completed.artifacts.trips = Math.min(20, completed.artifacts.trips + 1);
   }
+  if(completed && a.result && gardenRewardTree(completed,'wisdom')) a.result+='，带回悟道古茶树幼苗';
   const { zone, path, loot, result } = a;
   t.recent.unshift({ zone, path, loot, result: result || '途中回程' });
   t.recent.length = Math.min(t.recent.length, C.historyLimit);
@@ -172,7 +174,7 @@ function stones(p: PlayerState, a: Trip, count: number) {
   const { credited } = creditResourceMicro(p, p.resources, 'spiritStone', unitsToMicros(count));
   if (credited) a.loot.push('灵石 ×' + credited / unitsToMicros(1));
 }
-function puzzleResult(p: PlayerState, t: TravelState, a: Trip) {
+function puzzleResult(p: PlayerState, t: TravelState, a: Trip, roll?: Roll) {
   const q = a.puzzle!,
     won = q.status === 'won';
   if (q.status === 'playing') throw Error('游历尚未结束');
@@ -185,11 +187,18 @@ function puzzleResult(p: PlayerState, t: TravelState, a: Trip) {
   if (won) {
     t.wins[q.game * 3 + q.tier]++;
     const fate = travelFate(t, q.tier);
-    if (q.tier) t.hard += fate;
-    else t.normal += fate;
-    p.immortalFate += fate;
-    if (fate) a.loot.push('仙缘 ×' + fate);
-    if (!fate || q.game >= 5) stones(p, a, C.stones.bonus * C.zones[a.zone].scale);
+    if(!roll)throw Error('缺少游历结算种子');
+    const token = (!fate || roll() < C.tokenChance) && addItem(p,'retreat_1h',1);
+    if (token && token.ok) {
+      p.inventory=token.nextState.inventory;
+      p.inventoryNextId=token.nextState.inventoryNextId;
+      a.loot.push('1小时闭关令 ×1');
+    } else if (fate) {
+      if (q.tier) t.hard += fate;
+      else t.normal += fate;
+      p.immortalFate += fate;
+      a.loot.push('仙缘 ×' + fate);
+    } else stones(p, a, C.stones.bonus * C.zones[a.zone].scale);
   } else if (q.game < 5) stones(p, a, C.stones.consolation);
   // Preserve the actual credits for this game across a reconnect, apart from earlier encounters.
   a.settlement = { status: q.status, tier: q.tier, loot: a.loot.slice(before), capped };
@@ -302,7 +311,7 @@ export function executeTravel(
     const q = playPuzzle(a.puzzle, cmd.cell, now, roll, waves);
     if (q === a.puzzle) return invalid();
     a.puzzle = q;
-    if (q.status !== 'playing') puzzleResult(p, t, a);
+    if (q.status !== 'playing') puzzleResult(p, t, a, roll);
   } else {
     const e = currentEvent(a),
       ev = C.events[e],
@@ -330,7 +339,7 @@ export function executeTravel(
         const stats = getRealmBaseAttributes({ realmId: a.zone ? 'qi' : 'body', periodIndex: 0, layer: 1 });
         report = runTeamBattle(
           {
-            allies: [createPlayerCombatUnit(p)],
+            allies: createPlayerTeam(p),
             enemies: [createEnemyUnit({ name: z.enemy, stats, activeSkillIds: [] }, 0, { scaleBp: z.power, portrait: z.portrait })],
           },
           seed,

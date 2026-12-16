@@ -15,7 +15,7 @@ function hero() {
 }
 
 describe('川国论剑', () => {
-  it('三境共十八场各结算一次，六派齐全才授称号，换境、读档均不混入其他战绩', () => {
+  it('元婴补战三境共十八场各结算一次，读档保留奖励进度且不补称号', () => {
     let p = hero();
     for (const [i, projection] of projections.entries()) {
       for (const stage of stages) {
@@ -34,14 +34,39 @@ describe('川国论剑', () => {
         for (const {itemId,quantity} of stage.reward.items)
           expect(g.countUnlockedItem(next,itemId)-g.countUnlockedItem(p,itemId)).toBe(quantity);
         expect(next.trials.arenaWins?.[stage.realmId]).toHaveLength(i+1);
-        expect(next.unlockedTitleIds.includes(stage.title)).toBe(i===5);
-        expect(r.detail?.title).toBe(i===5 ? stage.title : undefined);
+        expect(next.unlockedTitleIds).not.toContain(stage.title);
+        expect(r.detail?.title).toBeUndefined();
         expect(next.equippedTitleId).toBe('初入仙途');
         expect(g.replayAction(next,action,seed)).toMatchObject({ok:false,reason:'arena_first_win_claimed'});
         p = g.clonePlayerState(JSON.parse(JSON.stringify(next)));
         expect(g.validPlayerSaveState(p)).toBe(true);
       }
     }
+  });
+
+  it('筑基补完练气最后一派只取首胜，同境全胜才获称号，晋升后保留', () => {
+    const p=hero();
+    p.realm.realmId='foundation';
+    p.realm.periodIndex=2;
+    p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
+    const done=projections.slice(1).map(r=>r.sectId);
+    p.trials.arenaWins={qi:done,foundation:[...done]};
+    p.estate={...g.getEstate(p),puppet:{...g.getPuppet(p),drawing:'learned',units:[
+      {grade:4,parts:Array(9).fill(40),duty:{kind:'battle'}}]}};
+    const low=g.challengeSwordArena(p,projections[0].sectId,seed,'qi');
+    expect(low.detail?.won).toBe(true);
+    expect(low.detail?.reward).toEqual(stages[0].reward);
+    expect(low.detail?.reputation).toBe(stages[0].reputation);
+    expect(low.detail?.title).toBeUndefined();
+    expect(g.equipTitle(low.nextState,stages[0].title).ok).toBe(false);
+    expect(g.validPlayerSaveState(low.nextState)).toBe(true);
+    const current=g.challengeSwordArena(low.nextState,projections[0].sectId,seed,'foundation');
+    expect(current.detail?.title).toBe(stages[1].title);
+    const promoted=current.nextState;
+    promoted.realm.realmId='jindan';
+    promoted.lifespan.base=g.getRealmConfig('jindan').baseLifespan;
+    expect(g.validPlayerSaveState(promoted)).toBe(true);
+    expect(g.equipTitle(promoted,stages[1].title).ok).toBe(true);
   });
 
   it('不能越境、伪造战绩或在满包时领走最后一胜', () => {

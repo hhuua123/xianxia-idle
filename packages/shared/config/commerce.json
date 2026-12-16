@@ -41,6 +41,19 @@
       ]
     },
     {
+      "id": "qixian",
+      "name": "祈仙阶",
+      "icon": "/assets/ui/market_tab_curio.png",
+      "intro": "山门之外，玉阶通仙。凭仙缘换取修行所需，各境皆可前来。",
+      "npc": {
+        "name": "云掌柜",
+        "role": "祈仙阶掌柜",
+        "avatar": "/assets/npc/npc_mid_m8.webp",
+        "dialogue": "物资按袋交付，满仓余量存于洞府。芥子袋与系统碎片购得即生效。"
+      },
+      "goods": []
+    },
+    {
       "id": "ferry",
       "name": "须弥渡",
       "icon": "/assets/ui/market_tab_ferry.png",
@@ -92,29 +105,6 @@
       },
       "goods": [],
       "requiredRealm": "yuanying"
-    },
-    {
-      "id": "curio",
-      "name": "奇物灵兽坊",
-      "icon": "/assets/ui/market_tab_curio.png",
-      "intro": "易宝会期间，商盟在此开设限量专柜。灵兽培养物资可前往灵兽苑选购。",
-      "npc": {
-        "name": "柳寄珍",
-        "role": "奇物坊掌柜",
-        "avatar": "/assets/npc/npc_mid_f6.webp",
-        "dialogue": "易宝会开张时再来看看，若要培养灵兽，可先去灵兽苑走走。"
-      },
-      "shelf": "奇物与舆图",
-      "goods": [
-        {
-          "itemId": "commerce_realm_fragment",
-          "price": 600
-        },
-        {
-          "itemId": "commerce_sumeru_charm",
-          "price": 900
-        }
-      ]
     }
   ],
   "floors": [
@@ -131,8 +121,8 @@
         "benchmark": "练气巅峰",
         "avatar": "/assets/npc/golem_wood.webp",
         "stats": {
-          "health": 763.777523,
-          "attack": 93.624341,
+          "health": 860.026508,
+          "attack": 105.422604,
           "spirit": 144.708791,
           "qiRecovery": 13.1098,
           "physicalResist": 28.345136,
@@ -202,8 +192,8 @@
         "benchmark": "筑基后期",
         "avatar": "/assets/npc/golem_iron.webp",
         "stats": {
-          "health": 2306.115357,
-          "attack": 257.220559,
+          "health": 5089.850778,
+          "attack": 567.714125,
           "spirit": 193.345404,
           "qiRecovery": 14.842948,
           "physicalResist": 39.731527,
@@ -274,8 +264,8 @@
         "benchmark": "金丹后期",
         "avatar": "/assets/npc/golem_copper.webp",
         "stats": {
-          "health": 6979.987797,
-          "attack": 798.224245,
+          "health": 36121.488844,
+          "attack": 4130.816414,
           "spirit": 231.987692,
           "qiRecovery": 15.786654,
           "physicalResist": 35.594317,
@@ -353,8 +343,8 @@
         "benchmark": "元婴巅峰",
         "avatar": "/assets/npc/golem_silver.webp",
         "stats": {
-          "health": 41942.036941,
-          "attack": 4760.292536,
+          "health": 508917.581558,
+          "attack": 57760.584407,
           "spirit": 306.140823,
           "qiRecovery": 15.361144,
           "physicalResist": 33.913038,

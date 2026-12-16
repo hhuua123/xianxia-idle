@@ -9,6 +9,8 @@ import { rejectAction, succeedAction } from './action';
 /** T1.3：固定五小时一遇；满队列丢弃当期事件且序号推进，不补发积压。
  * 奖励为固定配置值，seed 保留为服务端随机契约并严格校验，本期不随机放大奖励。
  * Buff 单槽覆盖刷新，不叠乘；整数剩余秒数由 tick 扣除。 */
+import { addItem } from './inventory';
+import { getItemConfig } from './itemConfig';
 import file from '../config/encounters.json';
 import {
   deepFreeze,
@@ -24,6 +26,7 @@ import { unitsToMicros } from './precision';
 import type { PlayerState, ResourceId } from '../types/player';
 
 export interface EncounterReward {
+  item?: { itemId: string; quantity: number };
   cultivationPoints?: number;
   resources?: Partial<Record<ResourceId, number>>;
   buff?: { efficiencyRate: number; durationSeconds: number };
@@ -49,7 +52,7 @@ export function validateEncounters(raw: unknown) {
           rw = expectRecord(c.reward, 'reward', fail);
         const reward: EncounterReward = {};
         for (const key of Object.keys(rw))
-          if (!['cultivationPoints', 'resources', 'buff'].includes(key))
+          if (!['cultivationPoints', 'resources', 'buff', 'item'].includes(key))
             fail('未知奖励类型');
         if (rw.cultivationPoints !== undefined)
           reward.cultivationPoints = expectPositiveInt(
@@ -57,6 +60,12 @@ export function validateEncounters(raw: unknown) {
             'cultivationPoints',
             fail,
           );
+        if (rw.item !== undefined) {
+          const item = expectRecord(rw.item, 'item', fail);
+          const itemId = expectString(item.itemId, 'itemId', fail);
+          if (!getItemConfig(itemId)) fail('未知机缘物品');
+          reward.item = {itemId, quantity: expectPositiveInt(item.quantity, 'quantity', fail)};
+        }
         if (rw.resources !== undefined) {
           const rs = expectRecord(rw.resources, 'resources', fail);
           reward.resources = {};
@@ -192,6 +201,12 @@ export function resolveEncounterChoice(
     resourcesGainedMicro[key] = credited;
     if (lost > 0) resourcesLostMicro[key] = lost;
   }
+  const item = choice.reward.item;
+  if (item) {
+    const result = addItem(next, item.itemId, item.quantity);
+    if (!result.ok) return reject(result.reason);
+    next = result.nextState;
+  }
   let cultivationGainedMicro = 0;
   let layersAdvanced = 0;
   if (!legacy) {
@@ -226,7 +241,7 @@ export function resolveEncounterChoice(
     reason: undefined,
     detail: {
       encounterInstanceId,
-      resultText: choice.resultText,
+      resultText: item ? `${choice.resultText} 获得${getItemConfig(item.itemId)!.name} ×${item.quantity}。` : choice.resultText,
       resourcesGainedMicro,
       ...(state.qiEconomyRulesVersion && { resourcesLostMicro }),
       cultivationGainedMicro,

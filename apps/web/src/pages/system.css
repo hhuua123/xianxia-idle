@@ -989,7 +989,7 @@
   .sys-card { padding: 13px; }
   .sys-pool-rail { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
   .sys-pool-tab { flex: none; min-width: 128px; }
-  .sys-pool-hint { display: none; }
+  .sys-pool-hint { text-align: center; padding: 0; }
   .sys-draw-altar { width: 160px; height: 160px; }
   .sys-pool-seal.is-lg { width: 84px; height: 84px; font-size: 34px; }
   .sys-btn.is-large { min-width: 0; flex: 1; }

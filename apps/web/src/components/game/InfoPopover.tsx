@@ -30,7 +30,7 @@ export function InfoPopover({ label, children }: { label: string; children: Reac
       if (!trigger.current?.contains(event.target as Node) && !panel.current?.contains(event.target as Node)) setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
     };
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', escape, true);
@@ -41,6 +41,6 @@ export function InfoPopover({ label, children }: { label: string; children: Reac
       <img src="/assets/ui/details_jade_icon.webp" alt="" />
     </GameButton>
     {open && createPortal(<div ref={panel} className="game-info-panel" role="dialog" aria-label={label}
-      style={{ position: 'fixed', left: position.left, top: position.top, bottom: 'auto' }}>{children}</div>, document.body)}
+      style={{ position: 'fixed', left: position.left, top: position.top, bottom: 'auto' }}>{children}</div>, trigger.current?.closest('dialog')??document.body)}
   </span>;
 }

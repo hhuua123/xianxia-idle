@@ -38,7 +38,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`丹堂真实�
  await page.getByRole('button',{name:'培草 · 前往洞府',exact:true}).click();await page.getByRole('button',{name:'返回丹堂',exact:true}).click();await expect(page.locator('.alchemy-furnace h2')).toContainText('筑基破境丹');
  if(width===1280){const box=await page.getByRole('button',{name:'炼制中…',exact:true}).boundingBox();expect(box!.x+box!.width).toBeLessThanOrEqual(width);expect(box!.y+box!.height).toBeLessThanOrEqual(800);}
  await page.screenshot({path:`/private/tmp/alchemy-${width}-${dark?'dark':'light'}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
- await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();const after=await settledPlayer(page);expect(after.alchemy!.job!.quantities).toEqual(job.quantities);expect(after.alchemy!.lastReceipt).toEqual(before.alchemy!.lastReceipt);
+ await page.reload();await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'查看丹炉',exact:true}).click();const after=await settledPlayer(page);expect(after.alchemy!.job!.quantities).toEqual(job.quantities);expect(after.alchemy!.lastReceipt).toEqual(before.alchemy!.lastReceipt);
  await page.getByRole('button',{name:'返回丹堂',exact:true}).click();await expect(page.getByText('备礼请益',{exact:true})).toHaveCount(0);await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'拜师与考核',exact:true}).click();await expect(page.getByRole('button',{name:'领取心得 · 参加考核',exact:true})).toBeDisabled();
 });
 
@@ -57,7 +57,7 @@ test('真实HTTP炼丹缺回执→刷新→丹堂核对原请求，版本、动�
  // 纯云端：刷新后回执仍未确认，读档页停住并保留原请求，经「重新连接」重发核对。
  await page.reload();await expect(page.getByRole('status')).toContainText('丹堂回执未确认');
  damage=false;await page.getByRole('button',{name:'重新连接',exact:true}).click();
- await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();
+ await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'查看丹炉',exact:true}).click();
  await page.getByRole('button',{name:'备料开炉'}).click();
  // 炼丹为计时任务，核对成功后炉中正在炼制。
  await expect(page.getByRole('button',{name:'炼制中…',exact:true})).toBeVisible();

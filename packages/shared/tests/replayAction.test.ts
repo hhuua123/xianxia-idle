@@ -52,7 +52,7 @@ it('渡劫成功与失败都按所选数量消耗破境丹，锁定与不足的�
 
 it('协议拒绝额外状态、随机结果、负数量、重复以外的越界输入', () => {
   expect(
-    syncRequestSchema.safeParse({ clientAttributeRulesVersion: 1, baseVersion: 1, actions: [], stateJson: {} }).success,
+    syncRequestSchema.safeParse({ clientAttributeRulesVersion: 2, baseVersion: 1, actions: [], stateJson: {} }).success,
   ).toBe(false);
   for (const action of [
     { kind: 'realmBreakthrough', authoritativeRoll: 0 },

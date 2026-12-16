@@ -120,9 +120,8 @@ function ExchangeBlock({ player, orbEx, h }: { player: PlayerState; orbEx: PetOf
       <div className="pet-src-row pet-src-row--form">
         <span>兑换券 → 兽元丹（1:1） <small className="pet-muted">持券 {coupons}</small></span>
         <span className="pet-src-controls">
-          <GameSelect aria-label="兽元丹境界" value={realm} onChange={(e) => setRealm(e.target.value as PetRealm)}>
-            {open.map((r) => <option key={r} value={r}>{realmName(r)}兽元丹</option>)}
-          </GameSelect>
+          <GameSelect aria-label="兽元丹境界" value={realm} onChange={v => setRealm(v as PetRealm)}
+          options={open.map(r => ({value:r, label:realmName(r)+'兽元丹'}))} />
           <GameQuantity label="兑换数量" value={qty} max={64} change={setQty}/>
           <GameButton skin="secondary" fit type="button" className="pet-btn" disabled={h.busy || feed.count === 0} title={feed.count === 0 ? petReason(feed.stopReason) : undefined}
             onClick={() => h.submitOffer(feed, '兑换兽元丹')}>兑换</GameButton>
@@ -169,11 +168,10 @@ function ShopBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h:
 
 function AdoptBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h: Handlers }) {
   return (
-    <Block id="adopt" title="收服灵兽" note={`灵兽袋 ${yard.owned.length}/${yard.capacity}。袋满时购买与兑换不会扣费。`}>
+    <Block id="adopt" title="收服灵兽" note={`灵兽袋 ${yard.owned.length}/${yard.capacity}。绿品灵兽可前往万宝主阁一层购买。`}>
       <ul className="pet-adopt-grid">
         {yard.species.map((row) => {
           const s = { ...row, speciesId: row.speciesId as PetSpecies };
-          const buy = q(player, { type: 'buyPet', speciesId: s.speciesId });
           const ex = q(player, { type: 'exchangePet', speciesId: s.speciesId });
           const starter = PET_SPECIES.indexOf(s.speciesId) < 3;
           return (
@@ -182,26 +180,22 @@ function AdoptBlock({ player, yard, h }: { player: PlayerState; yard: PetYard; h
               <div>
                 <p><b>{s.formName}</b> <small className="pet-muted">{speciesName(s.speciesId)}系 · {SPECIES_COPY[s.speciesId].role}</small></p>
                 {!s.unlocked ? (
-                  <p className="pet-muted">{s.realmEligible ? '拜入宗门后开放' : starter ? '拜入宗门后开放' : '主人筑基后解锁；解锁后可用碎片兑换或灵石购买'}</p>
+                  <p className="pet-muted">{s.realmEligible ? '拜入宗门后开放' : starter ? '拜入宗门后开放' : '主人筑基后解锁'}</p>
                 ) : (
                   <div className="pet-actions-row">
                     <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={h.busy || ex.count === 0}
                       title={ex.count === 0 ? petReason(ex.stopReason) : undefined}
                       onClick={() => h.submitOffer(ex, `兑换${s.formName}`)}>10 碎片兑换</GameButton>
-                    <GameButton skin="secondary" fit type="button" className="pet-btn pet-btn--small" disabled={h.busy || buy.count === 0}
-                      title={buy.count === 0 ? petReason(buy.stopReason) : undefined}
-                      onClick={() => h.submitOffer(buy, `购买${s.formName}`)}><GameNumber value={buy.plan.cost.stones} /> 灵石购买</GameButton>
                   </div>
                 )}
-                {s.unlocked && (ex.count === 0 || buy.count === 0) && (
-                  <p className="pet-footnote">{ex.count === 0 && <>兑换：{petReason(ex.stopReason)}　</>}{buy.count === 0 && <>购买：{petReason(buy.stopReason)}</>}</p>
+                {s.unlocked && ex.count === 0 && (
+                  <p className="pet-footnote">兑换：{petReason(ex.stopReason)}</p>
                 )}
               </div>
             </li>
           );
         })}
       </ul>
-      <p className="pet-footnote">灵石购买每物种每日 1 只、合计 2 只。</p>
     </Block>
   );
 }

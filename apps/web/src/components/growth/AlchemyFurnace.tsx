@@ -1,6 +1,8 @@
+import {getItemConfig,vessels} from '@xianxia/shared';
 import { GameButton } from '../game/GameButton';
 /** Visual catalog only: never grants ownership, grade or a crafting bonus. */
 export const ALCHEMY_FURNACE_ART: Record<string, { src: string; name: string }> = {
+  ...Object.fromEntries(vessels.alchemy.map(id=>[id,{src:getItemConfig(id)!.icon,name:getItemConfig(id)!.name}])),
   sect_bronze: { src: '/assets/alchemy/furnace-sect-bronze.png', name: '宗门公用丹炉' },
 };
 export interface AlchemyFurnaceVisual {

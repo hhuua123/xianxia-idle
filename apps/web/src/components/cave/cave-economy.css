@@ -168,3 +168,32 @@
 .cave-staff-availability{flex-basis:100%;text-align:right;color:var(--text-secondary);font-size:12px;line-height:1.6}
 
 .cave-warehouse-growth { flex-basis:100%; display:grid; gap:4px; }
+.cave-economy-facts dt .game-info{margin-left:3px}
+
+/* Desktop: the scene scales to the space left between the HUD and command bar. */
+@media (min-width: 1024px) {
+  .cave-shell .cave-header-title { padding: 4px 16px; }
+  .cave-shell .cave-resources { padding: 6px 8px; }
+  .cave-shell .cave-resource { gap: 5px; padding-inline: 6px; font-size: 14px; }
+  .cave-header:has(.estate-goal) {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    align-items: stretch;
+  }
+  .cave-header :is(.cave-header-title,.cave-resources) { grid-column: 1/-1; }
+  .cave-header .cave-economy-payroll { padding: 5px 12px; }
+  .cave-header .estate-goal.game-btn { padding: 5px 14px; border-top: 0; border-left: 1px solid var(--border-subtle); }
+  .cave-shell .cave-main { container-type: size; scrollbar-gutter: auto; }
+  .cave-shell .cave-layout { grid-template-columns: minmax(0,1fr) clamp(340px,29vw,400px); }
+  .cave-shell .cave-stage { padding: 8px; }
+  .cave-shell .cave-estate-art { width: min(100%, calc((100cqh - 16px) * 16 / 11)); }
+  .cave-shell .cave-workshop-art { max-height: calc(100cqh - 16px); }
+  .cave-shell .cave-panel { padding: 14px 18px; }
+  .cave-shell .cave-economy-facility > div:first-child { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px; }
+  .cave-shell .cave-panel h2 { font-size: 21px; }
+  .cave-shell .cave-economy-facility p { font-size:14px; }
+  .cave-shell .cave-economy-facts { margin: 9px 0; gap: 4px; }
+  .cave-shell .cave-economy-control,.cave-shell .cave-economy-upgrade { padding-block: 7px; gap: 5px; }
+  .cave-shell .cave-command { padding: 4px 14px; }
+  .cave-shell .cave-economy-command .cave-workforce { grid-column: 2; }
+}

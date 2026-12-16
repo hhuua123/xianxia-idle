@@ -132,6 +132,7 @@ export type SectCommand =
   | { type: 'appease'; sectId: SectId; method: AppeasementMethod }
   | { type: 'tournament'; scope: TournamentScope; track: TournamentTrack };
 export interface ActionFeedback {
+  requestId?: string;
   ok: boolean;
   pending?: boolean;
   message: string;
@@ -142,7 +143,17 @@ export function settledLocalAction<T extends ActionFeedback>(feedback: T): T | P
   return feedback.completion ?? feedback;
 }
 
+export function actionFailureMessage(reason?: string) {
+  if (!reason) return '操作未执行，已恢复云端进度。';
+  if (Object.hasOwn(ACTION_MESSAGES, reason)) return ACTION_MESSAGES[reason];
+  return /[一-鿿]/.test(reason) ? reason : '操作条件不满足，已恢复云端进度。';
+}
 const ACTION_MESSAGES: Record<string, string> = {
+  puppet_limit: '部件等级或傀儡数量未满足要求。',
+  puppet_fusion: '九个部件均达到一级后，请选择未锁定且未出战的绿色灵兽。',
+  puppet_inactive: '请先为傀儡融灵。',
+  puppet_occupied: '该任务已有傀儡驻守。',
+  estate_changed: '洞府进度有变化，请按最新状态操作。',
   ...XUANLU_ACTION_MESSAGES,
   cultivation_source_paused: '旧修为收益调整中，此操作暂不可用',
   invalid_duty: '差事无效，请重新选择',
@@ -167,6 +178,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   retreat_already_claimed: '今日已闭关，明日零时重置',
   retreat_rules_required: '请使用新版修炼规则进行闭关',
   retreat_realm_required: '筑基起可选择对应境界的闭关',
+  retreat_token_limit: '各类闭关令合计已超出今日剩余额度',
   retreat_storage_full: '修为储备空间不足，请先突破；闭关令和次数均未消耗',
   workshop_realm_required: '筑基后方可使用此炉鼎',
   workshop_tool_owned: '已持有此炉鼎，无需重复购买',
@@ -180,7 +192,7 @@ const ACTION_MESSAGES: Record<string, string> = {
   preach_already_claimed: '今日已听过讲道',
   cultivation_full: '当前修为已满，请先破境，今日讲道次数不会消耗',
   sect_core_forbidden: '仇恨宗门禁止出售此核心商品',
-  library_members_only: '藏书阁只向本门弟子开放',
+  library_members_only: '仅向本门弟子开放', qixian_limit:'已达到限购数量', qixian_locked:'该档系统尚未开放', qixian_fate:'仙缘不足',
   shop_rank_required: '当前职务尚未解锁此商品',
   alchemy_exam_failed:'辨药与火候尚欠，请重新参悟后呈交答卷',
   alchemy_exam_required:'尚未达到考核要求',
@@ -212,6 +224,10 @@ const ACTION_MESSAGES: Record<string, string> = {
   tower_sweep_claimed:'今日已扫荡问鼎碑，明日可再扫荡',
   tower_sweep_floor:'只能扫荡历史已通关且今日未登临的层数',
   tower_salary_retired:'问鼎俸禄已改为每日爬塔与扫荡奖励',
+  mifa_locked:'秘法获取或修炼条件尚未满足',
+  blueprint_known:'已学会这张图纸',
+  forging_realm_required:'尚未达到图纸所需境界',
+  forging_not_ready:'器物尚未炼成',
   forging_refine_required:'请先选择未锁定的打造装备',
   forging_refine_max:'各项打造属性已达120%上限',
   forging_refine_stone_missing:'洗练石不足，请向炼器师购买',
@@ -271,12 +287,15 @@ export interface MapFeedback extends ActionFeedback {
   detail?: ExploreDetail;
 }
 export type GrowthCommand =
-  | Extract<Extract<ClientAction,{kind:'growth'}>['command'],{type:'alchemy'|'forging'|'buySupply'}>
+  | Extract<Extract<ClientAction,{kind:'growth'}>['command'],{type:'alchemy'|'forging'|'buySupply'|'estate'}>
   | { type: 'craft'; recipeId: string; useSectFire: boolean }
-  | { type: 'enhance'; slot: EquipmentSlot }
+  | { type: 'enhance'; slot: EquipmentSlot; quote?:{instanceId:number;level:number;serial:number} }
   | { type: 'refine'; materialId: string; batches: number }
   | { type: 'donate'; materialId: string; amount: number }
-  | { type: 'usePill'; instanceId: number }
+  | { type: 'learnBlueprint'; instanceId:number }
+  | { type: 'useRingBag'; instanceId:number; quantity?:number }
+  | { type: 'discardConsumable'; instanceId:number; itemId:string; quantity:number }
+  | { type: 'usePill'; instanceId: number; quantity?:number }
   | { type: 'companions'; ids: string[] }
   | { type: 'feedCompanion'; companionId: string; pillInstanceId: number };
 export interface GrowthFeedback extends ActionFeedback {

@@ -107,6 +107,7 @@ describe('配置与十一属性', () => {
   });
   it('境界、五行映射、共鸣、六装备、本源与被动只计已装配项，衰朽全部降至25%', () => {
     let s = ready();
+    s.realm.realmId = 'foundation';
     s.realm.periodIndex = 1;
     s.realm.layer = 3;
     s = joinSect(s, 'qingyun').nextState;
@@ -156,6 +157,8 @@ describe('配置与十一属性', () => {
 describe('功法与装备原子操作', () => {
   it('秘籍学习一次消耗一本；重复/锁定/非秘籍拒绝且保持原引用', () => {
     const a = addItem(joinSect(ready(), 'qingyun').nextState, 'book_gf_qingyun_attack_green', 2);
+    expect(learnSkillFromManual(a.nextState, a.detail!.instanceIds[0]).reason).toBe('skill_realm_required');
+    a.nextState.realm.realmId = 'foundation';
     deepFreeze(a.nextState);
     const learned = learnSkillFromManual(a.nextState, a.detail!.instanceIds[0]);
     expect(learned.ok).toBe(true);
@@ -197,13 +200,14 @@ describe('功法与装备原子操作', () => {
   });
   it('按照境界限制攻防槽位，拒绝重复、未知、跨轨、未学与超限', () => {
     let s = joinSect(ready(), 'qingyun').nextState;
-    grantGongfa(s, 'gf_qingyun_attack_green');
-    grantGongfa(s, 'gf_qingyun_defense_green');
+    expect(() => grantGongfa(s, 'gf_qingyun_attack_green')).toThrow();
     const ids = ['gf_qingyun_attack_white', 'gf_qingyun_attack_green'];
     expect(getSkillCapacity(s)).toMatchObject({origin: 1, attack: 1, defense: 1});
     expect(setActiveSkillOrder(s, ids).nextState).toBe(s);
     expect(togglePassiveSkill(s, 'gf_qingyun_defense_green').nextState).toBe(s);
     s = {...s, realm: {...s.realm, realmId: 'foundation'}};
+    grantGongfa(s, 'gf_qingyun_attack_green');
+    grantGongfa(s, 'gf_qingyun_defense_green');
     expect(setActiveSkillOrder(s, ids).ok).toBe(true);
     s = togglePassiveSkill(s, 'gf_qingyun_defense_green').nextState;
     expect(getPassiveCapacityUsed(s)).toBe(2);
@@ -218,6 +222,8 @@ describe('功法与装备原子操作', () => {
     '%s 叛门同时清空专属功法重数/装配与旧进度，通用功法保留',
     (id, manual) => {
       let s = joinSect(ready(), id).nextState;
+      expect(upgradeSkill(s, manual).reason).toBe('skill_realm_required');
+      s.realm.realmId = 'foundation';
       s = upgradeSkill(s, manual).nextState;
       expect(s.sect.manuals[manual].level).toBe(2);
       deepFreeze(s);
@@ -240,11 +246,11 @@ describe('功法与装备原子操作', () => {
     expect(equipped.equipmentSlots.weapon?.instanceId).toBe(id);
     expect(batchSellByQuality(equipped, 'legendary').ok).toBe(false);
     expect(unequipGear(equipped, 'weapon').nextState.inventory[0].locked).toBe(true);
-    const full = addItem(equipped, 'gift_saber', 500).nextState;
+    const full = addItem(equipped, 'gift_saber', 38).nextState;
     expect(unequipGear(full, 'weapon').nextState).toBe(full);
     const switched = equipGear(full, full.inventory[0].instanceId);
     expect(switched.ok).toBe(true);
-    expect(switched.nextState.inventory).toHaveLength(500);
+    expect(switched.nextState.inventory).toHaveLength(38);
     expect(validLoadoutState(switched.nextState)).toBe(true);
     const duplicate = clonePlayerState(switched.nextState);
     duplicate.inventory[0] = { ...duplicate.equipmentSlots.weapon! };

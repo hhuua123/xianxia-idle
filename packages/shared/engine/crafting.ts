@@ -1,7 +1,9 @@
+import {enhancementCap, gearResonance, RESONANCE_STAGES} from '../config/enhancement';
+import { validPurchaseQuantity } from './purchase';
 import dailyRules from '../config/secretRealms.json';
 import { EQUIPMENT_SLOT_IDS } from '../types/player';
 import { SECT_PROGRESSION } from './sectProgressionConfig';
-import { workshopSpiritStoneCost } from './workshopTools';
+import { vesselBlock, workshopSpiritStoneCost } from './workshopTools';
 import { useRetreatToken } from './retreat';
 import { ALCHEMY, consumeAttributePill } from './alchemy';
 import { cultivationRewardMicro } from './numeric';
@@ -78,6 +80,7 @@ export function getPillCraftPlan(state: PlayerState, recipeId: string, useSectFi
   const recipe = CRAFTING_CONFIG.recipes.find((r) => r.id === recipeId);
   if (!recipe) return undefined;
   const cycle = getWorldCycleStatus(state.age);
+  const toolRequired = vesselBlock(state, 'alchemy', recipe.realmId);
   const paused = isInsightPillPaused(state, recipe.outputItemId);
   const fireEligible = hasSectWorkshop(state),
     successRate =
@@ -96,7 +99,9 @@ export function getPillCraftPlan(state: PlayerState, recipeId: string, useSectFi
     successRate,
     patternedChance,
     paused,
+    toolRequired,
     available:
+      !toolRequired &&
       !paused &&
       realmMeets(state, recipe.realmId) &&
       (!useSectFire || fireEligible) &&
@@ -124,6 +129,7 @@ export function craftPill(
   if (plan.paused) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);
   if (!realmMeets(state, plan.recipe.realmId))
     return rejectAction(state, 'recipe_realm_required');
+  if (plan.toolRequired) return rejectAction(state, plan.toolRequired);
   if (useSectFire && !plan.fireEligible) return rejectAction(state, 'sect_workshop_required');
   if (state.craftingNonce >= CRAFTING_CONFIG.maxActionNonce)
     return rejectAction(state, 'crafting_nonce_overflow');
@@ -157,37 +163,54 @@ export function craftPill(
   });
 }
 export function validEnhancementPity(p:PlayerState):boolean {
-  return (p.enhancementSerial===undefined||Number.isSafeInteger(p.enhancementSerial)&&p.enhancementSerial>=0&&p.enhancementSerial<100000000) &&
+  return (p.shaFirstClearClaimed===undefined||typeof p.shaFirstClearClaimed==='boolean') &&
+    (p.resonancePeak===undefined||!!p.resonancePeak && p.resonancePeak.six<=p.resonancePeak.three &&
+      [p.resonancePeak.three,p.resonancePeak.six].every(n=>RESONANCE_STAGES.some(s=>s.level===n))) &&
+    (p.enhancementSerial===undefined||Number.isSafeInteger(p.enhancementSerial)&&p.enhancementSerial>=0&&p.enhancementSerial<100000000) &&
     (p.enhancementPity===undefined||!!p.enhancementPity&&typeof p.enhancementPity==='object'&&!Array.isArray(p.enhancementPity)&&Object.entries(p.enhancementPity).every(([slot,n])=>EQUIPMENT_SLOT_IDS.includes(slot as EquipmentSlot)&&Number.isSafeInteger(n)&&n>=0&&n<=10));
 }
 export function getEquipmentEnhancePlan(state: PlayerState, slot: EquipmentSlot) {
   const gear = state.equipmentSlots[slot];
   const base = gear ? CRAFTING_CONFIG.enhancement.costs[gear.enhanceLevel] : undefined;
-  if(!base||!gear)return undefined;
+  if(!base||!gear||gear.enhanceLevel>=enhancementCap(state))return undefined;
   const baseRate=dailyRules.enhanceRates[gear.enhanceLevel],failures=state.enhancementPity?.[slot]??0;
-  return {...base, iron:0, materialId:gear.enhanceLevel<5?'secret_sha_pearl':'secret_fu_stone',materialCount:1,
+  return {...base, iron:0, materialId:dailyRules.enhanceMaterials[Math.floor(gear.enhanceLevel/5)],materialCount:1,
     baseRate,failures,successRate:Math.min(100,baseRate+failures*dailyRules.enhancePity),
     spiritStone: workshopSpiritStoneCost(state, 'forging', base.spiritStone)};
 }
-export function enhanceEquipment(state: PlayerState, slot: EquipmentSlot, seed?:BattleSeed) {
+export function enhanceEquipment(state: PlayerState, slot: EquipmentSlot, seed?:BattleSeed, quote?:{instanceId:number;level:number;serial:number}) {
   if (!validLoadoutState(state)||!validEnhancementPity(state)) return rejectAction(state, 'invalid_crafting_state');
   if(!seed||!isValidRngKeyPart(seed.keyLow)||!isValidRngKeyPart(seed.keyHigh))return rejectAction(state,'invalid_seed');
   const gear = state.equipmentSlots[slot], cost = getEquipmentEnhancePlan(state, slot);
+  if (quote && (quote.instanceId!==gear?.instanceId || quote.level!==gear.enhanceLevel || quote.serial!==(state.enhancementSerial??0)))
+    return rejectAction(state,'装备或强化进度已变化，请重新选择');
+  if (gear && gear.enhanceLevel>=enhancementCap(state)) return rejectAction(state,'已达当前境界强化上限');
   if (!gear || !cost) return rejectAction(state, 'equipment_missing_or_max');
   const coins = unitsToMicros(cost.spiritStone);
   if (!Number.isSafeInteger(state.resources.spiritStone) || state.resources.spiritStone < coins)
     return rejectAction(state, 'insufficient_currency');
-  if(countUnlockedItem(state,cost.materialId)<1)return rejectAction(state,'强化材料不足，请前往秘境');
+  if(countUnlockedItem(state,cost.materialId)<1)return rejectAction(state,'强化材料不足，可前往祈仙阶购买');
   let next=clonePlayerState(state);
   const entry=next.inventory.find(i=>i.itemId===cost.materialId&&!i.locked&&i.quantity>0)!;
   const removed=removeItem(next,entry.instanceId,1);if(!removed.ok)return rejectAction(state,removed.reason);next=removed.nextState;
   next.resources.spiritStone -= coins;
   const serial=(state.enhancementSerial??0)+1;
   const success=keyedUniform(seed.keyLow,seed.keyHigh,serial)<cost.successRate/100;
-  if(success)next.equipmentSlots[slot]!.enhanceLevel++;
+  const awakened:('three'|'six')[]=[];
+  if(success) {
+    next.equipmentSlots[slot]!.enhanceLevel++;
+    const before=gearResonance(state), after=gearResonance(next);
+    const peak={three:0,six:0};
+    for (const group of ['three','six'] as const) {
+      const previous=Math.max(state.resonancePeak?.[group]??0,before[group].level);
+      if(after[group].level>previous) awakened.push(group);
+      peak[group]=Math.max(previous,after[group].level);
+    }
+    next.resonancePeak=peak;
+  }
   next.enhancementSerial=serial;
   next.enhancementPity={...state.enhancementPity,[slot]:success?0:cost.failures+1};
-  return succeedAction(next, { slot, level: next.equipmentSlots[slot]!.enhanceLevel,success,successRate:cost.successRate,
+  return succeedAction(next, { slot, level: next.equipmentSlots[slot]!.enhanceLevel,success,successRate:cost.successRate,awakened,
     message:success?`装备强化 +${next.equipmentSlots[slot]!.enhanceLevel}`:`强化未成，等级不变；下次成功率 ${Math.min(100,cost.successRate+dailyRules.enhancePity)}%` });
 }
 /** 所有换装入口最终复用skill.ts中的同一转移规则，不存在普通换装绕过继承。 */
@@ -228,11 +251,24 @@ export function donateMaterialsToSect(state: PlayerState, materialId: string, am
   consumed.nextState.sect.contribution += contribution;
   return succeedAction(consumed.nextState, { contribution });
 }
-export function useCraftedPill(state: PlayerState, instanceId: number) {
-  if (!validLoadoutState(state)) return rejectAction(state, 'invalid_crafting_state');
+export function useCraftedPill(state: PlayerState, instanceId: number, quantity = 1) {
+  if (!validPurchaseQuantity(quantity)) return rejectAction(state, 'invalid_quantity');
+  const entry = state.inventory.find(i => i.instanceId === instanceId);
+  if (!entry || entry.quantity < quantity) return rejectAction(state, 'item_missing');
+  if (!validLoadoutState(state)) return rejectAction(state,'invalid_crafting_state');
+  if (ALCHEMY.recipes.some(r=>r.itemId===entry.itemId && r.category==='attribute'))
+    return consumeAttributePill(state,instanceId,quantity);
+  if (Object.hasOwn(SECT_PROGRESSION.retreat.tokens, entry.itemId)) {
+    return useRetreatToken(state, instanceId, quantity);
+  }
+  let result = useSinglePill(state, instanceId);
+  for (let i = 1; i < quantity && result.ok; i++) result = useSinglePill(result.nextState, instanceId);
+  if (!result.ok) return rejectAction(state, result.reason);
+  return succeedAction(result.nextState, {...result.detail, quantity});
+}
+
+function useSinglePill(state: PlayerState, instanceId: number) {
   const item = state.inventory.find((i) => i.instanceId === instanceId);
-  if (item && Object.hasOwn(SECT_PROGRESSION.retreat.tokens, item.itemId)) return useRetreatToken(state, instanceId);
-  if(item && ALCHEMY.recipes.some(r=>r.itemId===item.itemId&&r.category==='attribute'))return consumeAttributePill(state,instanceId);
   if (!item || getItemConfig(item.itemId)?.category !== 'pill')
     return rejectAction(state, 'item_missing');
   if (isInsightPillPaused(state, item.itemId)) return rejectAction(state, CULTIVATION_SOURCE_PAUSED);

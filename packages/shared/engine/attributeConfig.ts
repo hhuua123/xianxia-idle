@@ -21,7 +21,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function validateRealmAttributesFile(raw: unknown): Readonly<Record<string, Readonly<CombatStats>>> {
   if (!isRecord(raw)) throw new Error('[realm_attributes_v1.json] invalid schema');
   const { rows, statIds } = raw;
-  if (raw.schemaVersion !== 1 || raw.balanceVersion !== 'realm-attributes-v1' ||
+  if (raw.schemaVersion !== 1 || raw.balanceVersion !== 'realm-attributes-v2' ||
     raw.precisionDecimals !== 6 || !Array.isArray(rows) || !Array.isArray(statIds) ||
     statIds.length !== COMBAT_STAT_IDS.length || COMBAT_STAT_IDS.some((id, i) => statIds[i] !== id))
     throw new Error('[realm_attributes_v1.json] invalid schema');

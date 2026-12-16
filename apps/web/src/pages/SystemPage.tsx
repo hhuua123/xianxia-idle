@@ -4,7 +4,7 @@ import { ActionNotice } from '../components/game/ActionNotice';
 import { PhonePages } from '../components/phone/PhonePages';
 import { useEffect, useState, type Ref } from 'react';
 import {
-  SYSTEM_CONFIG, getSystemAttention, getSystemItem, getSystemActivity, type SystemCategoryId,
+  resourceUnits, SYSTEM_CONFIG, getSystemAttention, getSystemItem, getSystemActivity, type SystemCategoryId,
 } from '@xianxia/shared';
 import { useGameStore } from '../stores/gameStore';
 import { GameBackButton, ScrollModal } from '../components/game';
@@ -15,6 +15,7 @@ import { RecyclePanel } from '../components/system/RecyclePanel';
 import { TaskPanel, type SystemPanelId } from '../components/system/TaskPanel';
 import { itemLabel, systemGuidance } from '../lib/systemPresentation';
 import './system.css';
+import { CheckinCalendar } from '../components/system/CheckinCalendar';
 
 const PANELS: { id: SystemPanelId; name: string; sub: string }[] = [
   { id: 'subsystems', name: '子系统', sub: '资源 · 战斗 · 辅助 · 任务' },
@@ -53,7 +54,7 @@ function Guidance({ onCheckin, busy }: { onCheckin: () => void; busy: boolean })
           </p>
         )}
       </div>
-      <GameButton skin="custom" type="button" className={`sys-btn is-gold sys-guide-checkin${sys.daily.checkin ? '' : ' is-pulse'}`} disabled={busy || sys.daily.checkin} onClick={onCheckin}>
+      <GameButton skin="custom" type="button" className={`sys-btn is-gold sys-guide-checkin${sys.daily.checkin ? '' : ' is-pulse'}`} disabled={busy || sys.daily.day < 0} onClick={onCheckin}>
         {sys.daily.checkin ? '今日已签到' : '签到'}
       </GameButton>
     </section>
@@ -61,9 +62,11 @@ function Guidance({ onCheckin, busy }: { onCheckin: () => void; busy: boolean })
 }
 
 function Wallet({ onOpenChest }: { onOpenChest: (item: 'bloodChest' | 'artifactChest') => void }) {
-  const { sys } = useSystem();
+  const { sys, player } = useSystem();
   return (
     <div className="sys-wallet" aria-label="系统资产">
+      <Coin kind="fate" value={player.immortalFate} label="仙缘" />
+      <Coin kind="spiritStone" value={resourceUnits(player.resources.spiritStone)} label="灵石" />
       <Coin kind="gold" value={sys.points.gold} label="金色系统点" />
       <Coin kind="exp" value={sys.exp} label="系统经验" />
       <Coin kind="task" value={sys.taskPoints} label="任务点" />
@@ -121,6 +124,7 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
   }, [notice, clearNotice]);
   const [panel, setPanel] = useState<SystemPanelId>(pendingPanel?.panel ?? 'subsystems');
   const [category, setCategory] = useState<SystemCategoryId>(pendingPanel?.category ?? 'resource');
+  const [calendar, setCalendar] = useState(false);
   const [chest, setChest] = useState<'bloodChest' | 'artifactChest' | null>(null);
   useEffect(() => { pendingPanel = null; }, []);
   const { player } = useSystem();
@@ -144,7 +148,7 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
         <Wallet onOpenChest={setChest} />
       </header>
 
-      <Guidance busy={busy} onCheckin={() => void submit({ type: 'checkin' })} />
+      <Guidance busy={busy} onCheckin={() => setCalendar(true)} />
 
       <nav className="sys-tabs" role="tablist" aria-label="系统模块">
         {PANELS.map((p) => (
@@ -172,7 +176,7 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
             <div className="sys-cat-body">
               <FretRule>{SYSTEM_CONFIG.categories.find((c) => c.id === category)?.name}</FretRule>
               <PhonePages label={SYSTEM_CONFIG.categories.find(c => c.id === category)!.name} key={category}>{category === 'special'
-                ? <TaskPanel submit={submit} busy={busy} goPanel={goPanel} />
+                ? <TaskPanel onCheckin={() => setCalendar(true)} submit={submit} busy={busy} goPanel={goPanel} />
                 : <SubsystemGrid category={category} submit={submit} busy={busy} />}</PhonePages>
             </div>
           </div>
@@ -182,6 +186,7 @@ export function SystemPage({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
       </div>
 
       <ActionNotice message={notice?.text} tone={notice?.ok ? 'jade' : 'cinnabar'} eventKey={notice ?? undefined}/>
+      {calendar && <CheckinCalendar busy={busy} submit={submit} onClose={() => setCalendar(false)} />}
       <ChestDialog key={chest} busy={busy} item={chest} onClose={() => setChest(null)} submit={submit} />
     </div>
   );

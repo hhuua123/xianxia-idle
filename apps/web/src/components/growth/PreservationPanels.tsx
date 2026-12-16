@@ -1,39 +1,27 @@
 import { ConfirmDialog } from '../game/ConfirmButton';
-import { GameSelect } from '../game/GameFields';
-import {confirmProgressionAction} from '../../services/confirmedProgression';
 import { useActionNotice } from '../game/ActionNotice';
 import { ForgingWorkshop } from './ForgingWorkshop';
 import { AlchemyWorkshop } from './AlchemyWorkshop';
 import { AttributeNumber } from '../game/AttributeNumber';
-import { AttributeBonuses, EquipmentAttributes } from '../game/EquipmentAttributes';
+import { AttributeBonuses } from '../game/EquipmentAttributes';
 import { ItemName, ItemGrade, RealmLabel } from '../game/RealmGrade';
 import { GameNumber } from '../game/GameNumber';
 import { fmtMultiplier } from '../../lib/format';
-import { formatGameNumber } from '../../utils/formatNumber';
 import { useState } from 'react';
 import {
   CRAFTING_CONFIG,
-  SKILL_CONFIG,
   SECT_RANKS,
   getGongfa, getLegacySkillConfig, type ManualTier,
   getPillCraftPlan,
   getMaterialAmount,
-  getEquipmentEnhancePlan,
-  computeCombatStats,
-  clonePlayerState,
-  countUnlockedItem,
-  getEquipmentStatContribution,
-  equipGearWithInherit,
-  getGearConfig,
   getItemConfig,
   getCompanionDef,
   hasSectWorkshop,
   realmMeets,
   resourceUnits,
   getRealmConfig,
-  type PlayerState,
 } from '@xianxia/shared';
-import { settledLocalAction, useGameStore, type GrowthCommand, type GrowthFeedback } from '../../stores/gameStore';
+import { settledLocalAction, useGameStore, type GrowthCommand } from '../../stores/gameStore';
 import {
   ScrollCard,
   SealButton,
@@ -48,15 +36,7 @@ function useGrowthFeedback() {
   return {
     notice,
     run: async (command: GrowthCommand) => {
-      let result: GrowthFeedback;
-      if(command.type==='enhance'){
-        const confirmed=await confirmProgressionAction(()=>act(command));
-        result=confirmed.feedback;
-        const receipt=confirmed.response?.actionResults.at(-1);
-        if(confirmed.confirmed&&receipt&&typeof receipt==='object'&&'slot' in receipt&&receipt.slot===command.slot&&'message' in receipt&&typeof receipt.message==='string'&&'success' in receipt){
-          result={ok:true,message:receipt.message,failed:receipt.success===false};
-        }
-      }else result = await settledLocalAction(act(command));
+      const result=await settledLocalAction(act(command));
       setNotice(result.message, !result.ok || result.failed ? 'cinnabar' : result.patterned ? 'gold' : 'jade');
       return result;
     },
@@ -104,6 +84,7 @@ export function PillWorkshop() {
               ? <p>丹纹产物 · <ItemName itemId={patternedId} /> <ItemGrade itemId={patternedId} /></p>
               : <p>此丹无丹纹品</p>}
             <SealBadge variant="ink">需<RealmLabel realmId={plan.recipe.realmId} /></SealBadge>
+            {plan.toolRequired && <p className="sect-intro">{plan.toolRequired}</p>}
             <ul>
               {plan.recipe.materials.map((m) => (
                 <li key={m.materialId}>
@@ -147,209 +128,10 @@ export function PillWorkshop() {
     </ScrollCard>
   );
 }
-function InheritancePreview({ player }: { player: PlayerState }) {
-  const [id, setId] = useState(0);
-  const candidates = player.inventory.filter((entry) => {
-    const gear = getGearConfig(entry.itemId);
-    return gear && player.equipmentSlots[gear.slot];
-  });
-  const candidate = candidates.find((entry) => entry.instanceId === id);
-  const gear = candidate && getGearConfig(candidate.itemId);
-  const current = gear && player.equipmentSlots[gear.slot];
-  const preview = candidate ? equipGearWithInherit(player, id) : undefined;
-  return (
-    <details className="sect-inheritance">
-      <summary>换装无损继承预览</summary>
-      {candidates.length ? (
-        <label>
-          纳戒中的同部位替换装备
-          <GameSelect
-            value={candidate?.instanceId ?? ''}
-            onChange={(event) => setId(Number(event.target.value))}
-          >
-            <option value="">选择一件装备</option>
-            {candidates.map((entry) => (
-              <option key={entry.instanceId} value={entry.instanceId}>
-                <ItemName itemId={entry.itemId} /> +{entry.enhanceLevel} · #
-                {entry.instanceId}
-              </option>
-            ))}
-          </GameSelect>
-        </label>
-      ) : (
-        <p>暂无可替换的同部位装备。</p>
-      )}
-      {preview?.ok && current ? (
-        <p>
-          <ItemName itemId={current.itemId} /> +{current.enhanceLevel} → +0 退回纳戒。
-          <ItemName itemId={preview.detail.itemId} />将以 +
-          {preview.nextState.equipmentSlots[preview.detail.slot]?.enhanceLevel} 穿戴。
-        </p>
-      ) : (
-        preview &&
-        !preview.ok && <p className="sect-notice">两件装备都已强化，无法合并继承。</p>
-      )}
-    </details>
-  );
-}
-export function GearWorkshop() {
-  const p = useGameStore((s) => s.player),
-    { notice, run } = useGrowthFeedback();
-  const stats = computeCombatStats(p);
-  return (
-    <>
-      <ScrollCard variant="gold">
-        <h2 className="sect-subtitle">炼器房 · 六器精进</h2>
-        <p className="sect-intro">
-          换装时自动无损继承旧装强化，旧装归零退回纳戒。两件均已强化时拒绝合并，避免丢失投入。
-        </p>
-        <InheritancePreview player={p} />
-        <div className="growth-enhance-grid">
-          {SKILL_CONFIG.equipmentSlots.map((slot) => {
-            const gear = p.equipmentSlots[slot.id],
-              cost = getEquipmentEnhancePlan(p, slot.id);
-            const preview = cost && gear ? clonePlayerState(p) : null;
-            if(preview)preview.equipmentSlots[slot.id]!.enhanceLevel++;
-            const after = preview ? computeCombatStats(preview) : null;
-            return (
-              <div key={slot.id}>
-                <h3>
-                  {slot.name} · {gear ? <ItemName itemId={gear.itemId} /> : '未穿戴'}
-                </h3>
-                <p className="sect-meta">
-                  强化 +{gear?.enhanceLevel ?? 0}
-                  {cost ? (
-                    <>
-                      {' '}
-                      · <ItemName itemId={cost.materialId} /> ×1 / 灵石{' '}
-                      <GameNumber value={cost.spiritStone} />
-                    </>
-                  ) : (
-                    ' · 无可用强化'
-                  )}
-                </p>
-                {cost && <p className="sect-meta">成功率 {cost.successRate}%（基础 {cost.baseRate}% · 连败 {cost.failures} 次）。失败不掉级，每败提升10个百分点。</p>}
-                {gear && <EquipmentAttributes itemId={gear.itemId} level={gear.enhanceLevel} rolls={gear.forgedRolls} />}
-                {gear && cost && <p>下一级贡献 · <AttributeBonuses bonuses={getEquipmentStatContribution(gear.itemId, gear.enhanceLevel + 1, gear.forgedRolls).total} /></p>}
-                {after && <div className="equipment-attributes">
-                  {SKILL_CONFIG.statMeta.filter(({id}) => Math.abs(after[id] - stats[id]) > 1e-9).map(({id,name,percent}) => (
-                    <div key={id}>面板{name} <AttributeNumber value={stats[id]} suffix={percent ? '%' : ''} />
-                      {' → '}<AttributeNumber value={after[id]} suffix={percent ? '%' : ''} />
-                      {' · '}<AttributeNumber value={after[id]-stats[id]} signed suffix={percent ? ' 个百分点' : ''} />
-                    </div>
-                  ))}
-                </div>}
-                <SealButton
-                  variant="jade"
-                  disabled={
-                    !cost ||
-                    countUnlockedItem(p,cost.materialId) < 1 ||
-                    resourceUnits(p.resources.spiritStone) < cost.spiritStone
-                  }
-                  aria-label={`强化${slot.name}`}
-                  onClick={() => run({ type: 'enhance', slot: slot.id })}
-                >
-                  强化{cost ? ` · 属性 ×${fmtMultiplier(cost.multiplier)}` : ''}
-                </SealButton>
-              </div>
-            );
-          })}
-        </div>
-
-      </ScrollCard>
-
-    </>
-  );
-}
 export function SectWorkshop({ kind }: { kind: 'pill' | 'gear' }) {
   const p = useGameStore((s) => s.player);
   if(kind==='pill')return <AlchemyWorkshop/>;
   return <ForgingWorkshop/>;
-}
-export function MaterialPanel({ mode }: { mode: 'refine' | 'donate' }) {
-  const p = useGameStore((s) => s.player),
-    { notice, run } = useGrowthFeedback();
-  const [batch, setBatch] = useState<{ materialId: string; amount: number } | null>(
-    null,
-  );
-  const plannedMaterial =
-    batch && CRAFTING_CONFIG.materials.find((m) => m.id === batch.materialId);
-  const materials = CRAFTING_CONFIG.materials.filter(
-    (m) => mode === 'donate' || m.refineRatio,
-  );
-  return (
-    <ScrollCard variant="jade">
-      <h2 className="sect-subtitle">
-        {mode === 'refine' ? '灵材提纯 · 十合一' : '大殿灵材捐献'}
-      </h2>
-      <p className="sect-intro">
-        {mode === 'refine'
-          ? '富余灵草与玄铁凝成高阶主材，余量保留。'
-          : '闲置灵材归入本门，换取贡献。锁定的纳戒材料不计入可用数量。'}
-      </p>
-      <ul className="growth-materials">
-        {materials.map((m) => {
-          const amount = getMaterialAmount(p, m.id),
-            all = mode === 'refine' ? Math.floor(amount / m.refineRatio!) : amount,
-            available = all > 0 && (mode === 'refine' || !!p.sect.currentSectId);
-          return (
-            <li key={m.id}>
-              <div>
-                <h3>{m.name}</h3>
-                <p className="sect-meta">
-                  可用 <GameNumber value={amount} /> ·{' '}
-                  {mode === 'refine'
-                    ? <>{m.refineRatio} → <ItemName itemId={m.outputItemId!} /></>
-                    : `每份贡献 +${m.contributionPerUnit}`}
-                </p>
-              </div>
-              <div className="growth-row-buttons">
-                <SealButton
-                  variant="jade"
-                  disabled={!available}
-                  aria-label={`${mode === 'refine' ? '提纯' : '捐献'}${m.name}一份`}
-                  onClick={() =>
-                    mode === 'refine'
-                      ? run({ type: 'refine', materialId: m.id, batches: 1 })
-                      : setBatch({ materialId: m.id, amount: 1 })
-                  }
-                >
-                  {mode === 'refine' ? '提纯一份' : '捐献一份'}
-                </SealButton>
-                <SealButton
-                  variant="ink"
-                  disabled={!available}
-                  aria-label={`${mode === 'refine' ? '提纯' : '捐献'}${m.name}全部`}
-                  onClick={() => setBatch({ materialId: m.id, amount: all })}
-                >
-                  全部
-                </SealButton>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {batch && plannedMaterial && (
-        <ConfirmDialog title={mode === 'refine' ? '整批提纯' : '确认灵材捐献'}
-          label={mode === 'refine' ? '确认提纯' : '确认捐献'} risk="change"
-          resetKey={mode + batch.materialId + batch.amount}
-          disabled={getMaterialAmount(p, batch.materialId) < batch.amount * (mode === 'refine' ? plannedMaterial.refineRatio! : 1)}
-          onCancel={() => setBatch(null)} onConfirm={() => {
-            setBatch(null);
-            run(mode === 'refine'
-              ? { type: 'refine', materialId: batch.materialId, batches: batch.amount }
-              : { type: 'donate', ...batch });
-          }}>
-          {mode === 'refine' ? (
-            <p>消耗 <strong>{plannedMaterial.name} ×{batch.amount * plannedMaterial.refineRatio!}</strong>，获得 <ItemName itemId={plannedMaterial.outputItemId!} /> ×{batch.amount}。提纯后无法还原，余量保留。</p>
-          ) : (
-            <p>捐出 <strong>{plannedMaterial.name} ×{batch.amount}</strong>，获得 {batch.amount * plannedMaterial.contributionPerUnit} 贡献。已捐材料无法取回。</p>
-          )}
-        </ConfirmDialog>
-      )}
-
-    </ScrollCard>
-  );
 }
 export function CompanionPanel() {
   const p = useGameStore((s) => s.player),

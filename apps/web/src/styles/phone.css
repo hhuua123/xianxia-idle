@@ -141,9 +141,8 @@
   .phone-turns > button { min-height: 38px; max-width: 109px; }
   .phone-turns > button:disabled { opacity: .48; }
   .phone-turns label { display: grid; position: relative; min-width: 64px; min-height: 36px; place-items: center; }
-  .phone-turns label:has(select) span::after { content: " ▾"; color: var(--accent-jade); }
+  .phone-turns label:has(.game-select) > span::after { content: " ▾"; color: var(--accent-jade); }
   .phone-turns label:focus-within { outline: 2px solid var(--accent-jade); }
-  .phone-turns select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   dialog.scroll-modal[data-phone-dialog], dialog.ns-dialog:has(> .phone-pages) {
     width: min(92vw, 480px);
     min-width: 0;
@@ -455,7 +454,6 @@
   .atlas-dock button:first-child { flex: 1.8; }
   .atlas-dock label { position: relative; text-align: center; color: var(--accent-jade); font: 600 14px var(--font-scroll); padding: 12px 8px; }
   .atlas-dock label::after { content: ' ▾'; }
-  .atlas-dock select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   .phone-atlas .atlas-itinerary { height: auto; margin: 0; padding: 0; border: 0; box-shadow: none; overflow: visible; }
   .phone-atlas .atlas-itinerary > :is(.scroll-corner,.atlas-kicker,.atlas-itinerary-heading) { display: none; }
   .phone-atlas .atlas-itinerary > * { margin-block: 5px; }
@@ -628,7 +626,9 @@
   .commerce-wallet > span:last-of-type { align-self: end; }
   .commerce-shell .commerce-workspace { grid-template-rows: 39px clamp(80px,15dvh,130px) auto minmax(0,1fr); gap: 5px; }
   .commerce-shell .commerce-workspace[data-mode=pavilion] { grid-template-rows: 39px 72px minmax(0,1fr); }
-  .commerce-workspace .commerce-locations { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .commerce-workspace .commerce-locations { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; }
+  .commerce-workspace .commerce-locations button {flex-direction:column; font-size:12px;}
+  .commerce-workspace .commerce-locations img { width: 17px; height: 17px; }
   .commerce-workspace .commerce-locations button { min-width: 0; padding: 2px; gap: 3px; }
   .commerce-workspace .commerce-people { padding: 6px; }
   .commerce-people > h3 { display: none; }

@@ -119,7 +119,7 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
           enemy({ ...projection.enemy, stats: s.stats[id] });
       })) ||
     c.portal.requiredRealm !== 'yuanying' ||
-    c.portal.requiredPeriod !== 0 ||
+    c.portal.requiredPeriod !== 1 || c.portal.requiredLayer !== 10 ||
     c.portal.requiredTowerFloor !== 10 ||
     !int(c.portal.spiritStoneCost, 1) ||
     getItemConfig(c.portal.tokenItemId)?.sellPrice !== 0 ||

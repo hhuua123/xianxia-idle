@@ -181,5 +181,12 @@ export function getCaveV2Forecast(state: PlayerState, id: CaveFacilityId) {
       eta = wait(elapsed > BigInt(paid) ? elapsed : paid);
     }
   }
-  return {id,key,capacity,held,workers,staffCap:caveV2StaffCap(state,id),output,wages:workers*caveV2Wage(state,id),eta};
+  const perWorker=caveV2Output(state,id),base=perWorker*workers;
+  const systemPct=systemCaveOutputPct(state,id),artifactPct=artifactCaveBp(state,id)/100;
+  // Preview the actual next settlement, including partial artifact work and payroll before overflow.
+  const remaining=cave.roundMs-state.qiV2!.cavePhaseMs;
+  const settlement=settleCaveV2(state,{...state,qiV2:{...state.qiV2!}},remaining,remaining);
+  const net=settlement.gainedMicro[key]/MICRO;
+  const received=net+(id==='farm'?wages*settlement.paidRounds:0);
+  return {perWorker,base,systemPct,artifactPct,received,net,paid:!!settlement.paidRounds,overflow:(settlement.lostMicro[key]??0)/MICRO,id,key,capacity,held,workers,staffCap:caveV2StaffCap(state,id),output,wages:workers*caveV2Wage(state,id),eta};
 }

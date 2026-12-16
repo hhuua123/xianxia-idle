@@ -63,7 +63,7 @@ test('V3 灵兽真实流程：领宠→出战→修炼一阶→洗练一次→�
   const marrow = (state: PlayerState) => state.inventory.filter((i) => i.itemId === 'pet_marrow').reduce((n, i) => n + i.quantity, 0);
   const before = marrow(await saved(page));
   await page.getByRole('button', { name: '洗练一次', exact: true }).click();
-  await page.getByRole('button', {name: '确认执行'}).click();
+  await expect(page.getByRole('button', {name: '确认执行'})).toHaveCount(0);
   await expect.poll(async () => marrow(await saved(page))).toBeLessThan(before);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -156,7 +156,7 @@ for (const width of [375, 1280]) {
     expect(overflow).toBeLessThanOrEqual(0);
 
     await navigateTo(page, '纳戒');
-    await page.getByRole('button', { name: /^奇物信物/ }).click();
+    await page.getByRole('navigation', { name: '纳戒分类' }).getByRole('button', { name: /^灵兽/ }).click();
     await expect(page.getByRole('button', { name: '查看流云鹤契约', exact: true })).toHaveCount(0);
   });
 }

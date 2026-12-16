@@ -28,6 +28,7 @@ export function learnModule(p: PlayerState, id: string) {
 }
 
 export function moduleUnlocked(p: PlayerState, id: string) {
+  if(id==='friends'&&realmMeets(p,'foundation'))return true;
   const module = GUIDE_MODULES.find(key => key === id);
   return !module || (!!p.mapProgress.lessons?.includes(module) && availableLessons(p).includes(module));
 }

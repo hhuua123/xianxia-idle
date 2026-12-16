@@ -17,6 +17,18 @@ export function isReceiptClaimed(value: unknown): boolean {
 let scene = 0;
 const background = new WeakSet<object>();
 export function leaveBattleScene() { scene++; }
+// 只在玩家明确开启连战时保留切后台途中的回执。真正离开场景或换档仍使回执失效。
+let autoBattles = 0;
+export function useAutoBattle(active: boolean) {
+  useLayoutEffect(() => {
+    if (!active) return;
+    autoBattles++;
+    return () => { autoBattles--; };
+  }, [active]);
+}
+export function hideBattleScene() {
+  if (!autoBattles) leaveBattleScene();
+}
 export function currentBattleScene() { return scene; }
 export function useBattleScene(key: string | boolean) {
   useLayoutEffect(() => leaveBattleScene, [key]);

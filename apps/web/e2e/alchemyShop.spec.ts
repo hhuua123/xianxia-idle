@@ -1,4 +1,4 @@
-import { enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
+import { settledPlayer, enterWithPlayer, storePlayer, loginAs } from './accountHelpers';
 import {test,expect} from '@playwright/test';
 import * as sharedModule from '@xianxia/shared';
 import {navigateTo,toggleTheme} from './lobbyHelpers';
@@ -23,7 +23,7 @@ for(const width of [375,1280])for(const dark of [false,true])test(`长老丹方�
  await page.reload();await navigateTo(page,'宗门');await expect(page.getByRole('region',{name:'师门子页',exact:true})).toBeVisible();await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();await expect(card.getByRole('button',{name:'已掌握',exact:true})).toBeDisabled();
 });
 
-test('真实HTTP购丹缺回执→刷新→长老核对原请求，只扣费发货一次',async({page})=>{
+test('真实HTTP购丹缺回执→后台自动核对原请求，只扣费发货一次',async({page})=>{
  await page.goto('/');await loginAs(page, 'browser_alchemy', 'browser-alchemy-password');
  async function openShop(){await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'与其交流',exact:true}).click();await page.getByRole('button',{name:'丹方与丹药',exact:true}).click();await page.getByRole('button',{name:'购买丹药',exact:true}).click();}
  await openShop();
@@ -31,10 +31,11 @@ test('真实HTTP购丹缺回执→刷新→长老核对原请求，只扣费发�
  let damage=true;const requests:unknown[]=[];let committed:sharedModule.SyncResponse|undefined;
  await page.route('**/api/sync/gongfa-v1',async route=>{const body=route.request().postDataJSON();const response=await route.fetch();const data=await response.json();if(body.actions?.some((a:{kind:string;command?:{type:string;intent?:{type:string}}})=>a.kind==='growth'&&a.command?.type==='alchemy'&&a.command.intent?.type==='buyPill')){requests.push(body);committed=structuredClone(data);if(damage)data.actionResults=[];}await route.fulfill({response,json:data});});
  await page.locator('.alchemy-shop-list article').filter({hasText:'兽脉固基丹'}).getByRole('button',{name:'购买兽脉固基丹',exact:true}).click();const modal=page.getByRole('dialog',{name:/交流/});await expect(modal.getByRole('status').filter({hasText:'尚未确认'})).toBeVisible();
- await modal.getByRole('button',{name:'核对原请求'}).click({trial:true});
+ await expect(modal.getByRole('button',{name:'核对原请求'})).toHaveCount(0);
  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));expect(before.pendingActions).toHaveLength(1);expect(before.alchemySent).toBe(true);
- // 灵兽破境丹已更名「兽脉固基丹」。纯云端：刷新后读档页先重发原请求核对，回执完整后才进入游戏。
- damage=false;await page.reload();await openShop();
+ damage=false;
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-online-session-v1')!).pendingActions.length),{timeout:12000}).toBe(0);
+ expect(requests.length).toBeGreaterThan(1);
  await expect(page.getByRole('button',{name:'核对原请求',exact:true})).toHaveCount(0);
  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('xianxia-online-session-v1')!));expect(after.pendingActions).toEqual([]);expect(after.version).toBe(before.version+1);expect(after.state.resources.spiritStone).toBe(before.state.resources.spiritStone-g.unitsToMicros(85));expect(after.state.alchemy.lastReceipt).toEqual(committed!.state.alchemy!.lastReceipt);for(const r of requests)expect(r).toEqual(requests[0]);
 });
@@ -44,4 +45,23 @@ test('旧开发存档取消炼丹资格，物品和已服丹记录保留',async(
  p.mapProgress.lessons=[...g.GUIDE_MODULES];
  await enterWithPlayer(page, p);await navigateTo(page,'宗门');await page.getByRole('button',{name:'炼丹房',exact:true}).click();await page.getByRole('button',{name:'开炉炼丹',exact:true}).click();await expect(page.getByRole('button',{name:'尚未拜师',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'引火开炉',exact:true})).toBeDisabled();
  const saved=await storePlayer(page);expect(saved.alchemy).toMatchObject({rulesVersion:2,rank:0,apprenticed:false,learnedRecipes:[],used:{alchemy_foundation_health:2}});expect(g.countUnlockedItem(saved,'alchemy_foundation_pet')).toBe(7);
+});
+
+for(const width of [375,1280])test('成丹入炉保存，手动取丹回执 '+width,async({page},info)=>{
+ let p=g.createInitialPlayerState();
+ p.realm.realmId='foundation';p.lifespan.base=g.getRealmConfig('foundation').baseLifespan;
+ p=g.joinSect(p,'qingyun').nextState;p.sect.rank=2;p.mapProgress.lessons=[...g.GUIDE_MODULES];
+ p.alchemy={...g.freshAlchemy(),rank:1,apprenticed:true,learnedRecipes:['foundation_breakthrough'],
+   job:{recipeId:'foundation_breakthrough',quantities:[11],elapsedMs:g.ALCHEMY.batchDurationMs,delivered:0}};
+ await page.setViewportSize({width,height:800});await enterWithPlayer(page,p);await navigateTo(page,'宗门');
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ await button('炼丹房').click();await button('前往取丹').click();
+ await expect(button('增加一炉')).toHaveCount(0);
+ await expect(button('取丹')).toBeInViewport();
+ await button('取丹').click();
+ await expect(page.getByRole('dialog',{name:'丹成 · 炉火暂歇'})).toContainText('炼制成功 11 颗');
+ await page.screenshot({path:info.outputPath('collect.png')});
+ const state=await settledPlayer(page);
+ expect(state.alchemy?.job).toBeNull();
+ expect(g.countUnlockedItem(state,state.alchemy!.lastReceipt!.itemId!)).toBe(11);
 });

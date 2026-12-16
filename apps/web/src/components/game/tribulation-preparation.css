@@ -61,3 +61,12 @@
 
 .tribulation-preparation .scroll-modal-close { position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;color:#44523f;font-size:24px; }
 .tribulation-preparation .scroll-modal-close:focus-visible { outline:2px solid #2e705d;outline-offset:-3px; }
+.realm-arrival .scroll-modal-page{padding:16px 20px}
+.realm-arrival .scroll-modal-title{margin:0}
+.realm-arrival .arrival-art{width:100%;height:clamp(64px,12vh,135px);object-fit:cover;object-position:90% 55%;mask-image:linear-gradient(transparent,#000 22%,#000 75%,transparent);margin-top:6px}
+.realm-arrival article{text-align:center}
+.realm-arrival article h2{font:700 clamp(23px,4vw,34px) var(--font-realm);color:var(--accent-jade);margin:0}
+.realm-arrival article p{margin:6px 0;padding:6px 0;border-bottom:1px solid var(--border-subtle)}
+.realm-arrival article p b{color:var(--accent-jade);display:block;font:600 17px var(--font-realm)}
+.realm-arrival article p span{font-size:14px}
+.realm-arrival strong{font:700 26px Georgia;color:var(--accent-gold)}

@@ -20,6 +20,9 @@ for (const width of [375, 1280])
       await expect(page.getByLabel(/^修行纪年 仙途 第一年 · (孟|仲|季)春$/)).toBeVisible();
       await expect(page.getByRole('list', { name: '随身资源' }).getByRole('listitem')).toHaveCount(1);
       await expect(page.getByRole('list', { name: '随身资源' })).toContainText('灵气储备');
+      await page.getByRole('button',{name:'声望详情'}).click();
+      await expect(page.locator('.rn-banner')).toContainText('无名小卒');
+      await page.keyboard.press('Escape');
       await expect(page.locator('[data-stat=fate]')).toContainText('仙缘 0');
       await expect(page.locator('[data-stat=fate]')).toBeVisible();
       for (const stat of ['spiritStone', 'reputation'])
@@ -78,18 +81,17 @@ for (const width of [375, 1280])
         await expect(page.getByRole('button', { name: '返回大厅', exact: true })).toBeVisible();
         await expect(page.getByRole('navigation', { name: '主导航' })).toHaveCount(0);
         if (name === '功法')
-          await expect(page.getByRole('heading', { name: '修行总览', exact: true })).toBeVisible();
+          await expect(page.getByRole(width===375?'button':'heading', { name: '修行总览', exact: true })).toBeVisible();
         if (name === '纳戒')
           await expect(page.getByRole('navigation', { name: '纳戒分类' })).toBeVisible();
         if (name === '坊市') {
           await expect(page.getByText('灵兽材料 · 限购与兑换')).toHaveCount(0);
-          await page.getByText('百宝商盟 · 游商').click();
-          await page.getByText('交换今日见闻').click();
-          await expect(page.getByText('今日见闻已叙')).toBeVisible();
-          await page.keyboard.press('Escape');
-          await page.getByRole('button', { name: '奇物灵兽坊', exact: true }).click();
-          await expect(
-            page.getByRole('heading', { name: '天川易宝会', exact: true }),
+          await expect(page.getByText('百宝商盟 · 游商')).toHaveCount(0);
+          await expect(page.getByRole('button', { name: '奇物灵兽坊' })).toHaveCount(0);
+          if(width===375)await page.getByRole('navigation',{name:'商盟事务翻页'}).getByRole('button',{name:/下一页/}).click();
+          await expect(width===375
+            ? page.getByRole('button',{name:/^易宝购入/}).first()
+            : page.getByRole('heading', { name: '天川易宝会', exact: true })
           ).toBeVisible();
         }
         await page.keyboard.press('Escape');

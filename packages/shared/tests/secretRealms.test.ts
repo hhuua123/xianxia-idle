@@ -28,11 +28,12 @@ describe('每日七境',()=>{
   }
   expect(g.resourceUnits(p.resources.spiritStone-before)).toBe(4*1650);expect(g.validPlayerSaveState(p)).toBe(true);
  });
- it('资源副本逐层扣费，失败仍扣费且不前进，资源不足原子拒绝',()=>{
+ it('资源副本逐层扣费，失败不扣费且不前进，资源不足原子拒绝',()=>{
   let p=player();for(let f=1;f<=6;f++){p=challenge(p,'sha',f).nextState;p=challenge(p,'fu',f).nextState;}
-  expect(g.resourceUnits(p.resources.wood)).toBe(92200);expect(g.resourceUnits(p.resources.iron)).toBe(87300);expect(g.countUnlockedItem(p,'secret_sha_pearl')).toBe(6);expect(g.countUnlockedItem(p,'secret_fu_stone')).toBe(6);
+  expect(g.resourceUnits(p.resources.wood)).toBe(92200);expect(g.resourceUnits(p.resources.iron)).toBe(87300);expect(g.countUnlockedItem(p,'secret_sha_pearl')).toBe(24);expect(g.countUnlockedItem(p,'secret_fu_stone')).toBe(6);
   const poor=player();poor.resources.wood=0;expect(challenge(poor,'sha',1).nextState).toBe(poor);
-  const weak=player('foundation',2);weak.age=10000;const loss=challenge(weak,'sha',1);expect(loss.ok).toBe(true);expect(loss.detail?.won).toBe(false);expect(g.dailyRealmState(loss.nextState).cleared.sha).toBeUndefined();expect(g.resourceUnits(loss.nextState.resources.wood)).toBe(99900);
+  const weak=player('foundation',2);weak.age=10000;const loss=challenge(weak,'sha',1);expect(loss.ok).toBe(true);expect(loss.detail?.won).toBe(false);expect(g.dailyRealmState(loss.nextState).cleared.sha).toBeUndefined();expect(g.resourceUnits(loss.nextState.resources.wood)).toBe(100000);
+  const fu=challenge(weak,"fu",1);expect(fu.detail?.won).toBe(false);expect(fu.nextState.resources.iron).toBe(weak.resources.iron);
  });
  it('实际境界参考角色可通过对应三层/六层，使用共享战斗而非境界强制判胜',()=>{
   for(const [realm,period,limit] of [['foundation',2,3],['jindan',0,6]] as const){
@@ -86,5 +87,54 @@ describe('装备强化概率与保底',()=>{
    const before=p,cost=g.getEquipmentEnhancePlan(p,'weapon')!;const r=g.enhanceEquipment(p,'weapon',{keyLow:lo,keyHigh:34});expect(r.ok).toBe(true);p=r.nextState;
    if(!r.detail?.success){fails++;expect(p.equipmentSlots.weapon!.enhanceLevel).toBe(9);expect(g.getEquipmentEnhancePlan(p,'weapon')!.successRate).toBe(Math.min(100,20+fails*10));expect(p.resources.spiritStone).toBeLessThan(before.resources.spiritStone);}else expect(cost.successRate).toBe(100);
   }expect(fails).toBe(8);expect(p.enhancementPity!.weapon).toBe(0);expect(p.equipmentSlots.weapon!.enhanceLevel).toBe(10);expect(g.validPlayerSaveState(p)).toBe(true);
+ });
+});
+
+it('强化11至20分档扣材，属性增长，换装继承且满级不可再扣',()=>{
+ let p=player('yuanying',4);
+ p.equipmentSlots.weapon!.enhanceLevel=10;
+ p.resources.spiritStone=g.unitsToMicros(1000000);
+ for(const id of ['secret_immortal_wood','secret_rainbow_stone'])p=g.addItem(p,id,5).nextState;
+ for(let level=10;level<20;level++){
+   const plan=g.getEquipmentEnhancePlan(p,'weapon')!;
+   expect(plan.materialId).toBe(level<15?'secret_immortal_wood':'secret_rainbow_stone');
+   expect(plan.multiplier).toBeGreaterThan(g.enhancementMultiplier(level));
+   p.enhancementPity={weapon:9};
+   const r=g.enhanceEquipment(p,'weapon',seed);
+   expect(r.detail?.success).toBe(true);
+   p=r.nextState;expect(p.equipmentSlots.weapon!.enhanceLevel).toBe(level+1);
+ }
+ expect(g.enhanceEquipment(p,'weapon',seed).nextState).toBe(p);
+ p=g.addItem(p,'starter_2_weapon',1).nextState;
+ p=g.equipGear(p,p.inventory.at(-1)!.instanceId).nextState;
+ expect(p.equipmentSlots.weapon!.enhanceLevel).toBe(20);
+ expect(g.validEquipmentSlots(p)).toBe(true);
+ expect(g.enhancementMultiplier(20)).toBe(4.1);
+});
+
+describe('六器共鸣材料',()=>{
+ it('首通赠珠仅限一次，跨日和失败不能重复领取，金丹无自选',()=>{
+   const weak=player('foundation',2);weak.age=10000;
+   expect(challenge(weak,'sha',1).nextState.shaFirstClearClaimed).toBeUndefined();
+   let p=challenge(player('jindan',4),'sha',1).nextState;
+   expect(g.countUnlockedItem(p,'secret_sha_pearl')).toBe(19);
+   p=challenge(g.applyDailyStaminaReset(p,101),'sha',1).nextState;
+   expect(g.countUnlockedItem(p,'secret_sha_pearl')).toBe(20);
+   p=challenge(p,'sha',2).nextState;
+   const c={type:'challenge',realmId:'sha',floor:3,choice:'secret_immortal_wood',day:101,serial:g.dailyRealmState(p).serial+1} as const;
+   expect(g.executeDailyRealm(p,c,seed).nextState).toBe(p);
+   expect(challenge(p,'sha',3).detail?.reward.items).toHaveLength(1);
+ });
+ it('元婴两境每天合计六份，按层独立自选，重复挑战不扣费',()=>{
+   let p=player();
+   for(const realmId of ['sha','fu'] as const)for(let floor=1;floor<=6;floor++){
+     const choice=floor===3?'secret_rainbow_stone':floor===6?'secret_immortal_wood':undefined;
+     const cmd={type:'challenge',realmId,floor,choice,day:100,serial:g.dailyRealmState(p).serial+1} as const;
+     const r=g.executeDailyRealm(p,cmd,seed);expect(r.detail?.won).toBe(true);p=r.nextState;
+     expect(g.executeDailyRealm(p,cmd,seed).nextState).toBe(p);
+   }
+   expect(g.countUnlockedItem(p,'secret_rainbow_stone')).toBe(2);
+   expect(g.countUnlockedItem(p,'secret_immortal_wood')).toBe(4);
+   expect(g.validPlayerSaveState(p)).toBe(true);
  });
 });
