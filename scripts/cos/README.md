@@ -6,7 +6,7 @@
 
 ```sh
 export VITE_STATIC_ORIGIN=https://xianxia-web-assets-1254088079.cos.ap-shanghai.myqcloud.com
-export GAME_ORIGIN=http://110.42.189.171:8080
+export GAME_ORIGIN=https://xiuxian.hhuua.cloud
 pnpm --filter web build
 release=".ops-local/cos-$(date +%s)"
 node scripts/cos/assets.mjs prepare apps/web/dist "$release"

@@ -22,6 +22,7 @@
     "dev:cultivation-v12": "VITE_CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z VITE_CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm dev:web",
     "dev:server:cultivation-v12": "CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm dev:server",
     "test:browser:cultivation-v12": "VITE_CULTIVATION_BALANCE_EFFECTIVE_AT=2020-01-01T00:00:00Z VITE_CULTIVATION_RULES_EFFECTIVE_AT=2020-01-02T00:00:00Z pnpm --filter web test:browser cultivationV12.spec.ts",
+    "release:server-mac": "node scripts/hot-update/server-mac.mjs",
     "mac:local": "node scripts/hot-update/mac-local.mjs",
     "hot:keygen": "node scripts/hot-update/release.mjs keygen",
     "hot:pack": "node scripts/hot-update/release.mjs pack",

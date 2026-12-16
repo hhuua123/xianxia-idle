@@ -20,6 +20,7 @@
         "height": 800,
         "minWidth": 960,
         "minHeight": 640,
+        "backgroundThrottling": "throttle",
         "resizable": true
       }
     ],
@@ -39,6 +40,7 @@
       "icons/icon.icns"
     ],
     "macOS": {
+      "bundleVersion": "28",
       "minimumSystemVersion": "11.0",
       "infoPlist": "Info.plist"
     }

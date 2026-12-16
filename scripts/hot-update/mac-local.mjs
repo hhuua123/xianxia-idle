@@ -9,7 +9,7 @@ import { pack } from './release.mjs';
 const [action, version] = process.argv.slice(2);
 if (process.platform !== 'darwin' || !['shell', 'pack'].includes(action))
   throw Error('用法：pnpm mac:local shell 或 pnpm mac:local pack 0.x.y');
-const api = new URL(process.env.VITE_API_BASE_URL);
+const api = new URL(process.env.VITE_API_BASE_URL || 'https://xiuxian.hhuua.cloud');
 if (!['https:', 'http:'].includes(api.protocol) || api.href !== api.origin + '/')
   throw Error('请指定游戏服务器根地址 VITE_API_BASE_URL');
 const config = JSON.parse(readFileSync('apps/desktop/src-tauri/tauri.conf.json', 'utf8'));
@@ -26,7 +26,7 @@ if (!existsSync(keyFile)) {
 const key = readFileSync(keyFile);
 const { x, crv } = createPublicKey(key).export({format:'jwk'});
 if (crv !== 'Ed25519') throw Error('本机更新需要 Ed25519 密钥');
-const env = {...process.env, XX_SIGNING_KEY:'', XX_UPDATE_CHANNEL:'dev',
+const env = {...process.env, VITE_API_BASE_URL:api.origin, XX_SIGNING_KEY:'', XX_UPDATE_CHANNEL:'dev',
   VITE_MAC_LOCAL_FEED:'1', XX_UPDATE_URL:'local-dev', XX_UPDATE_PUBLIC_KEY:Buffer.from(x,'base64url').toString('hex')};
 if (action === 'shell') {
   execFileSync('pnpm', ['--filter','@xianxia/desktop','exec','tauri','build','--bundles','app'], {env,stdio:'inherit'});
