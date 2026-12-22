@@ -145,7 +145,7 @@ export const clientActionSchema = z.discriminatedUnion('kind', [
   ])}),
   z.strictObject({kind:z.literal('fishing'),command:z.discriminatedUnion('type',[
     action('cast',{spotId:id,serial:instance,calm:z.boolean().optional()}),
-    action('finish',{runId:instance,taps:z.array(int.max(45000)).max(400),leave:z.boolean().optional()}),
+    action('finish',{runId:instance,taps:z.array(int.max(60000)).max(900),leave:z.boolean().optional()}),
   ])}),
   z.strictObject({kind:z.literal('system'),command:z.discriminatedUnion('type',[
     action('checkin',{day:int.optional()}),

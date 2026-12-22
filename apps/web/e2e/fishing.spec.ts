@@ -23,19 +23,19 @@ async function reel(page: Page, input: 'mouse' | 'space') {
   const down = () => input === 'mouse' ? page.mouse.down() : page.keyboard.down('Space');
   const up = () => input === 'mouse' ? page.mouse.up() : page.keyboard.up('Space');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator('.fishing-rings[data-splash]')).toBeVisible({ timeout: 12000 });
+  await expect(page.locator('.fishing-rings[data-splash="hard"]')).toBeVisible({ timeout: 12000 });
   await down();
-  let held = true;
+  let held = true, last = 50;
   for (;;) {
     const s = await page.evaluate(() => {
-      const line = document.querySelector<HTMLElement>('.fishing-line');
-      if (!line || document.querySelector<HTMLButtonElement>('.fishing-action')!.disabled) return null;
-      const v = (k: string) => parseFloat(line.style.getPropertyValue(k));
-      return { at: v('--at'), mid: v('--low') + v('--span') / 2 };
+      const arc = document.querySelector<SVGElement>('.fishing-arc');
+      if (document.querySelector('.fishing-result') || document.querySelector<HTMLButtonElement>('.fishing-action')?.disabled !== false) return null;
+      return arc ? { hook: Number(arc.dataset.hook), fish: Number(arc.dataset.fish) } : { hook: 50, fish: 60 };
     });
     if (!s) break;
-    if (s.at < s.mid !== held) { held = !held; await (held ? down() : up()); }
-    await page.waitForTimeout(40);
+    if (s.hook + (s.hook - last) * 4 < s.fish !== held) { held = !held; await (held ? down() : up()); }
+    last = s.hook;
+    await page.waitForTimeout(30);
   }
   if (held) await up();
 }
@@ -59,10 +59,13 @@ for (const [width, height] of [[375, 667], [1280, 720]]) test(`地图进入、�
   await page.getByRole('button', { name: '抛竿', exact: true }).click();
   await expect(page.getByRole('button', { name: '提竿' })).toBeEnabled();
   await shot('waiting');
-  const fight = page.waitForFunction(() => Number(document.querySelector('.fishing-reel')?.getAttribute('aria-valuenow')) > 40)
+  const fight = page.waitForFunction(() => Number(document.querySelector('.fishing-arc')?.getAttribute('aria-valuenow')) > 60)
     .then(() => shot('fight'));
   await reel(page, phone ? 'mouse' : 'space');
   await fight;
+  // 收场瞬间继续连按，不会误抛下一竿。
+  await page.locator('.fishing-result').waitFor();
+  await page.locator('.fishing-action').click();
   const card = page.getByRole('status', { name: '本竿结果' });
   await expect(card).toContainText('首次钓到');
   await page.waitForTimeout(400);
@@ -91,7 +94,8 @@ test('刷新后上一竿按离开结算并给保底，返回再进可继续', as
   await toStream(page, false);
   await expect(page.getByRole('status', { name: '本竿结果' })).toContainText('收竿离开');
   expect((await settledPlayer(page)).fishing).toMatchObject({ used: 1, landed: 0, session: null, receipt: { stones: 10 } });
-  await page.getByRole('button', { name: '再抛一竿' }).click();
+  await page.waitForTimeout(750);
+  await page.getByRole('button', { name: '再抛' }).click();
   await expect(page.getByRole('button', { name: '提竿' })).toBeEnabled();
   await page.getByRole('button', { name: '返回山河图' }).click();
   await expect.poll(async () => (await settledPlayer(page)).fishing!.session).toBeNull();

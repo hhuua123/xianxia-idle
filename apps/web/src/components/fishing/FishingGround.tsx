@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  FISHING, fishAt, fishConfig, fishingBand, fishingPaidLeft, fishingReward, fishingState, simulateFishing,
+  FISHING, fishAboutToDash, fishAt, fishConfig, fishingBand, fishingPaidLeft, fishingReward, fishingState, simulateFishing,
   type FishingCommand, type FishingReceipt, type FishingResult, type FishingScene, type FishingSession, type PlayerState,
 } from '@xianxia/shared';
 import { GameBackButton } from '../game/GameBackButton';
 import { GameButton } from '../game/GameButton';
 import { FishBook, fishArt, fishSize } from './FishBook';
+import { ReelArc, Tackle } from './Tackle';
+import { useFishingSound, type FishingSound } from './useFishingSound';
 import './fishing.css';
 
 export interface FishingProps {
@@ -20,8 +22,7 @@ const OUTCOMES: Record<FishingResult, [string, string]> = {
   landed: ['上岸了', ''],
   early: ['惊了鱼', '浮漂只是轻晃，等它沉下去再提。'],
   late: ['晚了一步', '浮漂沉下去后要马上提竿。'],
-  snapped: ['线断了', '拉力快满时先松手，等它回落再收。'],
-  escaped: ['脱钩了', '线松太久鱼就跑了，多按一会儿。'],
+  escaped: ['脱钩了', '玉钩离开金圈，进度就会往下掉。鱼要冲时先看水花。'],
   left: ['收竿离开', '上一竿中途离开，按未上岸结算。'],
 };
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +39,10 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
   const [shown, setShown] = useState<number | null>(null);
   /** 本页抛出的那一竿。刷新或换设备后不再认领，直接按离开结算。 */
   const own = useRef<number | null>(null), taps = useRef<number[]>([]), settling = useRef(false);
+  /** 收场时手指常还在按，稍候再接受抛竿。 */
+  const restUntil = useRef(0);
   const receipt = shown !== null && !session && state.receipt?.runId === shown ? state.receipt : null;
+  const sound = useFishingSound();
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -55,6 +59,7 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
       }
       if (!alive.current) return;
       setShown(runId);
+      restUntil.current = performance.now() + 700;
       setNotice(failed ? failed.message : '');
       setStuck(!!failed);
     } catch {
@@ -67,10 +72,11 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
   useEffect(() => { if (orphan !== null) void settleRef.current(orphan, true); }, [orphan]);
 
   const cast = async () => {
-    if (casting || session || settling.current) return;
+    if (casting || session || settling.current || performance.now() < restUntil.current) return;
     setCasting(true); setNotice(''); setShown(null); setStuck(false);
     const serial = state.serial + 1;
     own.current = serial; taps.current = [];
+    sound('cast');
     try {
       const failed = await run({ type: 'cast', spotId: spot.id, serial, calm: calmMotion() });
       if (failed && alive.current) setNotice(failed.message);
@@ -109,19 +115,24 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
       <div><dt>连续上岸</dt><dd>{state.streak}</dd></div>
     </dl>
     {session && orphan === null
-      ? <CastView key={session.runId} session={session} now={now} taps={taps.current} onDone={() => void settle(session.runId, false)}
+      ? <CastView key={session.runId} session={session} now={now} taps={taps.current} sound={sound} onDone={() => void settle(session.runId, false)}
           stuck={stuck} notice={notice} onRetry={() => void settle(session.runId, false)} />
       : <>
         <div className="fishing-stage">
-          <Tackle dip={0} tilt={0} idle={!casting} strain={0} />
-          {receipt ? <ResultCard receipt={receipt} /> : <p className="fishing-hint" role="status">
-            {orphan !== null ? '正在收起上一竿…' : notice || spot.text}</p>}
+          <Tackle line={false} />
+          {receipt ? <ResultCard receipt={receipt} /> : orphan !== null || notice || state.landed > 0
+            ? <p className="fishing-hint" role="status">{orphan !== null ? '正在收起上一竿…' : notice || spot.text}</p>
+            : <ol className="fishing-steps" aria-label="垂钓步骤">
+              <li><b>一</b>鱼漂轻晃别动，猛地沉下去再提竿</li>
+              <li><b>二</b>按住，玉钩往右；松开，玉钩往左</li>
+              <li><b>三</b>让玉钩留在金圈里，直到金线走满</li>
+            </ol>}
         </div>
         <footer className="fishing-controls">
-          <p>{paidLeft > 0 ? `上岸得 ${rate.landed} 灵石，失手也有 ${rate.failed} · 新鱼另得 ${rate.landed * FISHING.firstCatchMultiplier}`
-            : `今日有奖次数已用完，可继续垂钓 · 新鱼仍得 ${rate.landed * FISHING.firstCatchMultiplier} 灵石`}</p>
-          <GameButton skin="primary" className="fishing-action" busy={casting || orphan !== null} onClick={() => void cast()}>
-            {casting ? '抛竿中…' : receipt ? '再抛一竿' : '抛竿'}</GameButton>
+          <p className="fishing-prize">{paidLeft > 0 ? `上岸 ${rate.landed} 灵石 · 失手 ${rate.failed} · 新鱼另加 ${rate.landed * FISHING.firstCatchMultiplier}`
+            : `今日有奖已用完 · 新鱼仍得 ${rate.landed * FISHING.firstCatchMultiplier} 灵石`}</p>
+          <GameButton skin="custom" className="fishing-action" busy={casting || orphan !== null} onClick={() => void cast()}>
+            {casting ? '抛竿中' : receipt ? '再抛' : '抛竿'}</GameButton>
         </footer>
       </>}
     <FishBook open={book} onClose={() => setBook(false)} state={state} spot={spot} here={fishAt(spot, band.id as never)} />
@@ -129,8 +140,8 @@ export function FishingGround({ player, now, run, onBack }: FishingProps) {
 }
 
 /** 从抛竿到收场。用本机单调时钟推进，后台同步校时不会让浮漂跳动。 */
-function CastView({ session, now, taps, onDone, stuck, notice, onRetry }: {
-  session: FishingSession; now: () => number; taps: number[]; onDone: () => void;
+function CastView({ session, now, taps, sound, onDone, stuck, notice, onRetry }: {
+  session: FishingSession; now: () => number; taps: number[]; sound: (name: FishingSound) => void; onDone: () => void;
   stuck: boolean; notice: string; onRetry: () => void;
 }) {
   const [start] = useState(() => performance.now() - (now() - session.castAtMs));
@@ -184,67 +195,67 @@ function CastView({ session, now, taps, onDone, stuck, notice, onRetry }: {
       window.removeEventListener('pointercancel', release);
     };
   }, []);
-  const rarity = FISHING.rarities[fishConfig(session.fishId)!.rarity];
+  const fish = fishConfig(session.fishId)!, style = FISHING.styles[fish.style];
+  const fightMs = scene.phase === 'fighting' ? elapsed - taps[0] : 0;
   const fighting = scene.phase === 'fighting' || (over && scene.progress > 0);
   const feint = scene.phase === 'waiting' && session.feints.some(at => elapsed >= at && elapsed < at + FISHING.feel.feintMs);
+  const warn = scene.phase === 'fighting' && fishAboutToDash(session, fightMs, 420);
+  const power = scene.powerMs > 0 && !over;
+  const facing = useRef({ fish: 50, left: true });
+  if (Math.abs(scene.fish - facing.current.fish) > 0.4) facing.current = { fish: scene.fish, left: scene.fish < facing.current.fish };
+  const { left } = facing.current;
+  const cue: FishingSound | null = over ? scene.result === 'landed' ? scene.flawless ? 'perfect' : 'land' : 'lose'
+    : scene.phase === 'biting' ? 'bite' : feint ? 'nibble' : power ? 'power' : warn || scene.dashing ? 'dash' : null;
+  const play = useRef(sound);
+  play.current = sound;
+  useEffect(() => {
+    if (!cue) return;
+    play.current(cue);
+    if (cue === 'bite') navigator.vibrate?.(60);
+  }, [cue]);
+  const [hint, tone] = over ? [notice || (scene.result === 'landed' ? '鱼出水了' : OUTCOMES[scene.result!][0]), '']
+    : elapsed < 0 ? ['抛竿…', '']
+    : scene.phase === 'biting' && session.calm ? ['咬钩了，提竿！', 'alert']
+    : scene.phase !== 'fighting' ? [feint && session.calm ? '鱼漂轻晃，再等等' : '静候鱼漂沉下去', '']
+    : power ? ['灵竿发动，收得更快', 'power']
+    : warn || scene.dashing ? ['鱼要冲了！', 'alert']
+    : fightMs < 2000 ? [`${scene.sharp ? '妙手提竿 · ' : ''}${style.name}：${style.tip}`, scene.sharp ? 'power' : '']
+    : scene.inside ? ['稳住，留在金圈里', ''] : [scene.hook < scene.fish ? '按住，往右追' : '松开，往左放', ''];
   return <>
-    <div className="fishing-stage" onPointerDown={e => { if (e.isPrimary && e.button === 0) toggle(true); }}
+    <div className="fishing-stage" data-power={power || undefined} onPointerDown={e => { if (e.isPrimary && e.button === 0) toggle(true); }}
       onContextMenu={e => e.preventDefault()}>
-      <Tackle {...pose(scene, elapsed, feint)} cast={elapsed < 0} splash={scene.phase === 'biting' || scene.pulling} />
-      <p className="fishing-hint" role="status" data-alert={scene.phase === 'biting' && session.calm || scene.pulling || undefined}>
-        {over ? notice || (scene.result === 'landed' ? '鱼出水了…' : OUTCOMES[scene.result!][0])
-          : elapsed < 0 ? '抛竿…'
-          : scene.phase === 'fighting' ? scene.pulling ? '鱼在挣扎，松一松' : scene.tension > rarity.high ? '太紧了，松手'
-            : scene.tension < rarity.low ? '太松了，按住收线' : '稳住，保持在绿区'
-          : scene.phase === 'biting' && session.calm ? '咬钩了，提竿！' : feint && session.calm ? '浮漂轻晃，再等等' : '静候浮漂沉下去'}</p>
+      <Tackle {...pose(session, scene, elapsed, feint, warn, left)} cast={elapsed < 0} />
+      <p className="fishing-hint" role="status" data-tone={tone || undefined}>{hint}</p>
     </div>
-    <footer className="fishing-controls">
-      <div className="fishing-line" data-live={fighting || undefined}
-        style={{ '--low': rarity.low + '%', '--span': rarity.high - rarity.low + '%', '--at': scene.tension + '%' } as CSSProperties}>
-        <div className="fishing-tension" role="meter" aria-label="鱼线拉力" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scene.tension)}><i /><b /></div>
-        <div className="fishing-reel" role="progressbar" aria-label="收线进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scene.progress * 100)}>
-          <i style={{ width: `${scene.progress * 100}%` }} /></div>
-      </div>
+    <footer className="fishing-controls" data-live={fighting || undefined}>
+      {fighting && <ReelArc scene={scene} left={left} />}
       {over && stuck
-        ? <GameButton skin="primary" className="fishing-action" onClick={onRetry}>重新确认这一竿</GameButton>
-        : <GameButton skin="primary" className="fishing-action" data-held={scene.held || undefined} disabled={over || elapsed < 0}
+        ? <GameButton skin="custom" className="fishing-action" onClick={onRetry}>重新确认</GameButton>
+        : <GameButton skin="custom" className="fishing-action" data-held={scene.held || undefined} disabled={over || elapsed < 0}
             onPointerDown={e => { if (e.isPrimary && e.button === 0) toggle(true); }} onContextMenu={e => e.preventDefault()}>
-            {over ? '收竿中…' : scene.phase === 'fighting' ? '按住收线' : '提竿'}</GameButton>}
+            {over ? '收竿中' : scene.phase === 'fighting' ? '收线' : '提竿'}</GameButton>}
     </footer>
   </>;
 }
 
-function pose(scene: FishingScene, elapsed: number, feint: boolean) {
-  if (scene.phase === 'fighting') return {
-    dip: 16 + Math.sin(elapsed / 90) * (scene.pulling ? 5 : 2), tilt: Math.sin(elapsed / 260) * (scene.pulling ? 26 : 12),
-    strain: scene.tension / 100, idle: false,
-  };
-  if (scene.phase === 'biting') return { dip: 21, tilt: 0, strain: 0.25, idle: false };
-  if (feint) return { dip: 3.5 + Math.sin(elapsed / 45) * 3, tilt: 0, strain: 0, idle: false };
-  return { dip: Math.sin(elapsed / 420) * 1.2, tilt: 0, strain: 0, idle: false };
-}
-
-/** 竿、线、浮漂。strain 为拉力，竿梢随之下弯。 */
-function Tackle({ dip, tilt, strain, idle, cast, splash }: {
-  dip: number; tilt: number; strain: number; idle: boolean; cast?: boolean; splash?: boolean;
-}) {
-  const x = 190 + tilt, y = 250 + dip, tipX = 262 - strain * 16, tipY = 86 + strain * 44;
-  return <svg className="fishing-tackle" viewBox="0 0 400 400" aria-hidden="true" data-cast={cast || undefined}>
-    <path className="fishing-rod" d={`M680 640 Q ${372 + strain * 10} ${212 - strain * 24} ${tipX} ${tipY}`} />
-    {!idle && <g className="fishing-float">
-      <path className="fishing-thread" d={`M${tipX} ${tipY} Q ${(tipX + x) / 2 - 10} ${(tipY + y) / 2 + (1 - Math.min(1, strain * 2.4)) * 46} ${x} ${y - 20}`} />
-      <g className="fishing-rings" data-splash={splash || undefined}>
-        <ellipse cx={x} cy="254" rx="17" ry="4.5" /><ellipse cx={x} cy="254" rx="30" ry="8" />
-      </g>
-      {/* 水面以下的部分不画，浮漂下沉时只露出漂尖。 */}
-      <clipPath id="fishing-water"><rect x="0" y="0" width="400" height="255" /></clipPath>
-      <g clipPath="url(#fishing-water)"><g transform={`translate(${x} ${y})`}>
-        <path d="M0 -25V-12" stroke="#a32f24" strokeWidth="3.4" strokeLinecap="round" />
-        <path d="M0 -14C6 -9 7 0 0 11C-7 0 -6 -9 0 -14Z" fill="#fbf3dd" stroke="#5a4326" strokeWidth="1" />
-        <path d="M-5.4 -5C-5 -9 -3 -12 0 -14C3 -12 5 -9 5.4 -5Z" fill="#c23a2b" />
-      </g></g>
-    </g>}
-  </svg>;
+/** 鱼影大小透露几分稀有度，但要留神看。 */
+const SHADOW = { common: 0.72, fine: 0.95, rare: 1.05, legend: 1.4 };
+function pose(session: FishingSession, scene: FishingScene, elapsed: number, feint: boolean, warn: boolean, left: boolean) {
+  const scale = SHADOW[fishConfig(session.fishId)!.rarity];
+  if (scene.phase === 'fighting') {
+    const x = 190 + (scene.fish - 50) * 1.7, tug = scene.dashing ? 7 : 3;
+    return { x: x + (left ? 14 : -14), sink: 26 + Math.sin(elapsed / 80) * tug, lean: left ? -16 : 16,
+      strain: Math.min(1, 0.45 + (scene.dashing ? 0.35 : 0) + (scene.held ? 0.15 : 0)),
+      splash: (scene.dashing || warn ? 'hard' : 'soft') as 'hard' | 'soft', shadow: { x, y: 266, scale, left, opacity: 0.62 } };
+  }
+  if (scene.phase === 'biting') return { sink: 38, strain: 0.3, splash: 'hard' as const,
+    shadow: { x: 196, y: 262, scale, left: true, opacity: 0.6 } };
+  // 鱼影在漂边打转，越近咬钩越贴近，试探时碰一下就退开。
+  const near = Math.max(0, Math.min(1, elapsed / session.biteMs)), angle = elapsed / 900;
+  const reach = feint ? 16 : 26 + (1 - near) * 96;
+  return { sink: feint ? 5 + Math.sin(elapsed / 42) * 6 : Math.sin(elapsed / 460) * 1.6,
+    lean: feint ? Math.sin(elapsed / 60) * 9 : Math.sin(elapsed / 700) * 3, splash: feint ? 'soft' as const : undefined,
+    shadow: { x: 190 + Math.cos(angle) * reach, y: 270 + Math.sin(angle) * 10, scale, left: Math.sin(angle) > 0, opacity: 0.28 + near * 0.4 } };
 }
 
 function ResultCard({ receipt }: { receipt: FishingReceipt }) {
@@ -254,6 +265,8 @@ function ResultCard({ receipt }: { receipt: FishingReceipt }) {
     {fish ? <>
       <small>{FISHING.rarities[fish.rarity].name}{receipt.isNew ? ' · 首次钓到' : receipt.isRecord ? ' · 新纪录' : ''}</small>
       <img src={fishArt(fish.id)} alt="" />
+      {(receipt.flawless || receipt.sharp) && <div className="fishing-marks">
+        {receipt.flawless && <b>无瑕</b>}{receipt.sharp && <b>妙手提竿</b>}</div>}
       <h2>{fish.name}<span>{fishSize(receipt.size)}</span></h2>
       <p>{fish.text}</p>
     </> : <><h2>{title}</h2><p>{tip}</p></>}
