@@ -1,5 +1,7 @@
 import { GameButton } from '../game/GameButton';
 import { PuzzleResult } from './PuzzleResult';
+import { RecordLine, loadPracticeRecords, savePracticeRecords } from './PuzzleRecords';
+import { syncClient } from '../../services/syncClient';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   TRAVEL as C,
@@ -10,6 +12,7 @@ import {
   goal,
   memoryPreviewStart,
   playPuzzle,
+  recordPuzzle,
   type Puzzle,
   type Wave,
 } from '@xianxia/shared';
@@ -306,12 +309,26 @@ export function Practice() {
     [p, set] = useState<Puzzle | null>(null),
     [now, tick] = useState(Date.now);
   const { motion, replay, reveal, stop } = usePuzzleMotion();
+  const [owner] = useState(() => String(syncClient.getSnapshot().playerNo ?? 'guest'));
+  const [records, setRecords] = useState(() => loadPracticeRecords(owner));
+  const [outcome, setOutcome] = useState<{ ms: number; fastest: boolean } | null>(null);
+  function advance(q: Puzzle, time: number) {
+    set(q);
+    if (q.status === 'playing') return;
+    const done = recordPuzzle(records, q, time);
+    setRecords(done.records);
+    savePracticeRecords(owner, done.records);
+    setOutcome(q.status === 'won' ? done : null);
+  }
   useEffect(() => {
     if (p?.status !== 'playing') return;
     const timer = setInterval(() => {
       const time = Date.now();
       tick(time);
-      if (time >= p.deadline) set({ ...p, status: 'timeout' });
+      if (time >= p.deadline) {
+        clearInterval(timer);
+        advance({ ...p, status: 'timeout' }, time);
+      }
     }, 90);
     return () => clearInterval(timer);
   }, [p]);
@@ -330,7 +347,8 @@ export function Practice() {
           motion={motion}
           input={(i) => {
             const frames: Wave[] = [];
-            set(playPuzzle(p, i, Date.now(), Math.random, frames));
+            const time = Date.now();
+            advance(playPuzzle(p, i, time, Math.random, frames), time);
             if (p.game === 2) reveal(p, i);
             else if (p.game < 2) replay(p, i, frames);
           }}
@@ -350,7 +368,8 @@ export function Practice() {
     <div className="ct-practice">
       <PuzzleArt />
       {p && p.status !== 'playing' && (
-        <PuzzleResult game={p.game} tier={p.tier} status={p.status} />
+        <PuzzleResult game={p.game} tier={p.tier} status={p.status}
+          ms={outcome?.ms} record={outcome?.fastest} />
       )}
       {p ? (
         <div className="ct-art">
@@ -381,6 +400,7 @@ export function Practice() {
       </div>
       <p>{C.games[game].rule}</p>
       <Tiers game={game} tier={tier} select={select} />
+      <RecordLine records={records} game={game} tier={tier} />
       <GameButton skin="primary" fit className="ct-primary" onClick={begin}>
         {p ? '再练一局' : '开始练习'} · {C.durationMs / 60000} 分钟
       </GameButton>

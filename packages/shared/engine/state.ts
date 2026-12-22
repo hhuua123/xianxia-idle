@@ -306,6 +306,7 @@ export function clonePlayerState(state: PlayerState): PlayerState {
       ...state.trials,
       ...(state.trials.xuanlu ? {xuanlu:{...state.trials.xuanlu,lastReceipt:state.trials.xuanlu.lastReceipt ? {...state.trials.xuanlu.lastReceipt,reward:{...state.trials.xuanlu.lastReceipt.reward,items:state.trials.xuanlu.lastReceipt.reward.items.map(i=>({...i}))}} : null}} : {}),
       swordArenaClearedSects: [...state.trials.swordArenaClearedSects],
+      ...(state.trials.arenaLadder ? { arenaLadder: structuredClone(state.trials.arenaLadder) } : {}),
       ...(state.trials.arenaWins ? { arenaWins: structuredClone(state.trials.arenaWins) } : {}),
     },
     artifacts: state.artifacts ? structuredClone(state.artifacts) : emptyArtifacts(),

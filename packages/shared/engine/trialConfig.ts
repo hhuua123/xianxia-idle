@@ -39,6 +39,13 @@ export interface ArenaStage {
   reward: MapReward;
   stats: Record<SectId, CombatStats>;
 }
+/** 连破论剑：对手依次轮换六派，功力逐位递增；里程奖励按该境首胜奖励折算，只发一次。 */
+export interface ArenaLadderConfig {
+  limit: number;
+  startBp: number;
+  stepBp: number;
+  milestones: { wins: number; shareBp: number }[];
+}
 export type TrialConfig = Omit<typeof file, 'forbidden' | 'tower' | 'arena' | 'portal'> & {
   forbidden: { requiredRealm: RealmId; minRank: number; floors: TrialFloor[] };
   tower: {
@@ -47,7 +54,7 @@ export type TrialConfig = Omit<typeof file, 'forbidden' | 'tower' | 'arena' | 'p
     milestoneEvery: number;
     floors: TrialFloor[];
   };
-  arena: { requiredRealm: RealmId; projections: ArenaProjection[]; stages: ArenaStage[] };
+  arena: { requiredRealm: RealmId; ladder: ArenaLadderConfig; projections: ArenaProjection[]; stages: ArenaStage[] };
   portal: Omit<typeof file.portal, 'requiredRealm'> & { requiredRealm: RealmId };
 };
 export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
@@ -118,6 +125,10 @@ export function validateTrialsFile(raw: unknown): Readonly<TrialConfig> {
         return projection?.legacyTitle && projection.enemy.intro &&
           enemy({ ...projection.enemy, stats: s.stats[id] });
       })) ||
+    !c.arena.ladder || !int(c.arena.ladder.limit, 1) || !int(c.arena.ladder.startBp, 1) ||
+    !int(c.arena.ladder.stepBp, 1) || !Array.isArray(c.arena.ladder.milestones) ||
+    !c.arena.ladder.milestones.every((m, i, all) => int(m.shareBp, 1) &&
+      int(m.wins, i ? all[i - 1].wins + 1 : 1) && m.wins <= c.arena.ladder.limit) ||
     c.portal.requiredRealm !== 'yuanying' ||
     c.portal.requiredPeriod !== 1 || c.portal.requiredLayer !== 10 ||
     c.portal.requiredTowerFloor !== 10 ||

@@ -196,3 +196,49 @@ for (const width of [375, 1280]) test('论剑同境全胜授称号并可佩戴 '
   await expect(button(page,'已佩戴')).toBeVisible();
   expect((await saved(page)).equippedTitleId).toBe(TRIAL_CONFIG.arena.stages[1].title);
 });
+
+for (const width of [375, 1280]) test('连破论剑：连胜记账，败退本轮首位，刷新保留 ' + width, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: width === 375 ? 812 : 780 });
+  const p = createInitialPlayerState();
+  p.realm.realmId = 'qi';
+  p.lifespan.base = getRealmConfig('qi').baseLifespan;
+  p.mapProgress.lessons = [...shared.GUIDE_MODULES];
+  p.trials.arenaLadder = { qi: { streak: 0, best: 3 } };
+  await enterWithPlayer(page, p, { rngSeed: E2E_RNG_SEED });
+  const enter = async () => {
+    await nav(page, '大地图'); await inspectAtlasNode(page, '论剑台'); await button(page, '进入论剑台').click();
+    await page.locator('.sword-modes button').last().click();
+  };
+  await enter();
+  const honor = page.locator('.sword-honor');
+  await expect(honor).toContainText('已连破 0 人');
+  await expect(page.locator('.sword-profile')).toContainText('首次连破 6 人');
+  await page.locator('.sword-hall img').evaluateAll(imgs => Promise.all(imgs.map(img => (img as HTMLImageElement).decode())));
+  await page.waitForTimeout(1200); // 切页云雾散尽再截图
+  await page.screenshot({ path: info.outputPath('ladder.png') });
+  expect(await page.locator('.sword-hall').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const before = await saved(page);
+  let wins = 0;
+  // 初入练气、没有装备：先能赢，再必然止步。
+  for (let i = 0; i < 24; i++) {
+    const { streak } = (await saved(page)).trials.arenaLadder!.qi!;
+    await button(page, `挑战第${streak + 1}位`).click();
+    const dialog = page.locator('.battle-modal[open]');
+    await dialog.getByRole('button', { name: '跳过直达结算' }).click();
+    await expect(dialog).toContainText(/已连破 \d+ 人|止步第 \d+ 位/);
+    if (!i) await page.screenshot({ path: info.outputPath('ladder-result.png') });
+    const lost = await dialog.getByText(/止步第/).count();
+    await dialog.getByRole('button', { name: /关闭/ }).first().click();
+    if (lost) break;
+    wins++;
+  }
+  expect(wins).toBeGreaterThan(0);
+  const after = await saved(page);
+  expect(after.trials.arenaLadder!.qi).toEqual({ streak: wins - wins % 6, best: Math.max(3, wins) });
+  expect(after.stamina.current).toBe(before.stamina.current);
+  await page.reload();
+  await enter();
+  await expect(honor).toContainText('最高纪录 ' + Math.max(3, wins));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: info.outputPath('ladder-after.png') });
+});

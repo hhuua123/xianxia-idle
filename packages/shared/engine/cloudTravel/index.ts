@@ -7,6 +7,8 @@ import {
   createPuzzle,
   playPuzzle,
   puzzleSchema,
+  puzzleRecordsSchema,
+  recordPuzzle,
   weighted,
   type Wave,
   type Roll,
@@ -65,6 +67,8 @@ const trip = history.extend({
     tier: nat.max(C.tiers.length - 1),
     loot: z.array(words).max(2),
     capped: z.boolean(),
+    ms: nat.max(C.durationMs).optional(),
+    record: z.literal(true).optional(),
   }).optional(),
 });
 const save = z.strictObject({
@@ -75,6 +79,7 @@ const save = z.strictObject({
   hard: nat,
   trips: nat,
   wins: z.array(nat).length(C.games.length * 3),
+  records: puzzleRecordsSchema.optional(),
   seen: z.array(eventId).max(C.events.length),
   active: trip.nullable(),
   recent: z.array(history).max(C.historyLimit),
@@ -174,7 +179,7 @@ function stones(p: PlayerState, a: Trip, count: number) {
   const { credited } = creditResourceMicro(p, p.resources, 'spiritStone', unitsToMicros(count));
   if (credited) a.loot.push('灵石 ×' + credited / unitsToMicros(1));
 }
-function puzzleResult(p: PlayerState, t: TravelState, a: Trip, roll?: Roll) {
+function puzzleResult(p: PlayerState, t: TravelState, a: Trip, now: number, roll?: Roll) {
   const q = a.puzzle!,
     won = q.status === 'won';
   if (q.status === 'playing') throw Error('游历尚未结束');
@@ -184,6 +189,8 @@ function puzzleResult(p: PlayerState, t: TravelState, a: Trip, roll?: Roll) {
     C.games[q.game].name + ' · ' + C.tiers[q.tier] + (q.game < 2 ? ' · 最高 ' + Math.max(...q.board) : '');
   a.result = label + ' · ' + (won ? '成功' : q.status === 'timeout' ? '时间已到' : '未能破解');
   a.puzzle = null;
+  const outcome = recordPuzzle(t.records, q, now);
+  t.records = outcome.records;
   if (won) {
     t.wins[q.game * 3 + q.tier]++;
     const fate = travelFate(t, q.tier);
@@ -201,7 +208,8 @@ function puzzleResult(p: PlayerState, t: TravelState, a: Trip, roll?: Roll) {
     } else stones(p, a, C.stones.bonus * C.zones[a.zone].scale);
   } else if (q.game < 5) stones(p, a, C.stones.consolation);
   // Preserve the actual credits for this game across a reconnect, apart from earlier encounters.
-  a.settlement = { status: q.status, tier: q.tier, loot: a.loot.slice(before), capped };
+  a.settlement = { status: q.status, tier: q.tier, loot: a.loot.slice(before), capped,
+    ...(won ? { ms: outcome.ms } : {}), ...(outcome.fastest ? { record: true as const } : {}) };
 }
 export function refreshTravel(state: PlayerState, now: number) {
   if (!state.travel) return state;
@@ -215,7 +223,7 @@ export function refreshTravel(state: PlayerState, now: number) {
   if (expired) {
     const a = t.active!;
     a.puzzle!.status = 'timeout';
-    puzzleResult(next, t, a);
+    puzzleResult(next, t, a, now);
     t.seq++;
   }
   return next;
@@ -311,7 +319,7 @@ export function executeTravel(
     const q = playPuzzle(a.puzzle, cmd.cell, now, roll, waves);
     if (q === a.puzzle) return invalid();
     a.puzzle = q;
-    if (q.status !== 'playing') puzzleResult(p, t, a, roll);
+    if (q.status !== 'playing') puzzleResult(p, t, a, now, roll);
   } else {
     const e = currentEvent(a),
       ev = C.events[e],

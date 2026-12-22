@@ -38,6 +38,11 @@ export function validEventState(p: PlayerState) {
         !Array.isArray(t.arenaWins) && Object.entries(t.arenaWins).every(([realm, wins]) =>
           TRIAL_CONFIG.arena.stages.some(s => s.realmId === realm) && Array.isArray(wins) &&
           new Set(wins).size === wins.length && wins.every(id => SECT_IDS.includes(id))))) &&
+      (t.arenaLadder === undefined || (t.arenaLadder && typeof t.arenaLadder === 'object' &&
+        !Array.isArray(t.arenaLadder) && Object.entries(t.arenaLadder).every(([realm, r]) =>
+          TRIAL_CONFIG.arena.stages.some(s => s.realmId === realm) && !!r && int(r.streak) &&
+          int(r.best) && r.streak <= r.best && r.best <= TRIAL_CONFIG.arena.ladder.limit &&
+          REALMS.findIndex(x => x.id === p.realm.realmId) >= REALMS.findIndex(x => x.id === realm)))) &&
       TRIAL_CONFIG.arena.stages.every(s => {
         const wins = t.arenaWins?.[s.realmId]?.length ?? 0;
         const title = p.unlockedTitleIds.includes(s.title);

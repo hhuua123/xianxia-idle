@@ -20,7 +20,8 @@ import { isValidRngKeyPart } from './prng';
 import { unitsToMicros } from './precision';
 import { rejectAction, succeedAction, type GameActionResult } from './action';
 import { getGongfaSource, matchesGongfaOffer, SKILL_SYSTEM_VERSION, type GongfaOfferQuote } from './gongfaConfig';
-type TrialSource = { type: 'arena'; sectId: SectId; realmId: ArenaRealm } | { type: 'tower' | 'forbidden'; floor: number };
+type TrialSource = { type: 'arena'; sectId: SectId; realmId: ArenaRealm }
+  | { type: 'arenaLadder'; sectId: SectId; realmId: ArenaRealm; rank: number; streak: number; best: number; record: boolean } | { type: 'tower' | 'forbidden'; floor: number };
 export interface TrialDetail {
   trial?: TrialSource;
   report?: BattleResult;
@@ -53,10 +54,11 @@ function challenge(
   update: (p: PlayerState) => void,
   rep = 0,
   title?: string,
+  duel = fight,
 ): GameActionResult<TrialDetail> {
   if (!seed || !isValidRngKeyPart(seed.keyLow) || !isValidRngKeyPart(seed.keyHigh))
     return rejectAction(state, 'invalid_seed');
-  const report = fight(state, e, seed),
+  const report = duel(state, e, seed),
     won = report.winner === 'player';
   if (!won)
     return succeedAction(clonePlayerState(state), {
@@ -155,6 +157,54 @@ export function challengeSwordArena(state: PlayerState, sectId: SectId, seed: Ba
     stage.reputation,
     state.realm.realmId === realmId && wins.length + 1 === projections.length ? stage.title : undefined,
   );
+}
+const emptyLadder = { streak: 0, best: 0 };
+/** 下一位对手：六派轮换，功力逐位递增；败北退回本轮首位。 */
+export function getArenaLadder(state: PlayerState, realmId: ArenaRealm) {
+  const { ladder, projections, stages } = TRIAL_CONFIG.arena;
+  const { streak, best } = state.trials.arenaLadder?.[realmId] ?? emptyLadder;
+  const stage = stages.find(s => s.realmId === realmId)!;
+  const place = streak % projections.length;
+  return {
+    streak, best, place, lap: Math.floor(streak / projections.length) + 1,
+    lapStart: streak - place,
+    complete: streak >= ladder.limit,
+    projection: projections[place],
+    powerBp: ladder.startBp + streak * ladder.stepBp,
+    milestones: ladder.milestones.map(m => ({
+      wins: m.wins, claimed: best >= m.wins,
+      spiritStones: Math.floor(stage.reward.spiritStones * m.shareBp / 10000),
+      reputation: Math.floor(stage.reputation * m.shareBp / 10000),
+    })),
+  };
+}
+/** 连破论剑：不耗精力、不限次数。streak 核对客户端所见的对手，重复请求不会多算。 */
+export function challengeArenaLadder(state: PlayerState, realmId: ArenaRealm, streak: number, seed: BattleSeed) {
+  if (!valid(state)) return rejectAction(state, 'invalid_event_state');
+  const stage = TRIAL_CONFIG.arena.stages.find(s => s.realmId === realmId);
+  if (!stage || !realmMeets(state, stage.realmId)) return rejectAction(state, 'trial_realm_required');
+  const now = getArenaLadder(state, realmId);
+  if (now.complete) return rejectAction(state, 'arena_ladder_complete');
+  if (streak !== now.streak) return rejectAction(state, 'arena_ladder_stale');
+  const { sectId, enemy } = now.projection;
+  const won = streak + 1, record = won > now.best;
+  const prize = record ? now.milestones.find(m => m.wins === won) : undefined;
+  const trial = { type: 'arenaLadder', sectId, realmId, rank: won } as const;
+  const result = challenge(
+    state, { ...enemy, stats: stage.stats[sectId] },
+    { spiritStones: prize?.spiritStones ?? 0, items: [] }, seed,
+    { ...trial, streak: won, best: Math.max(won, now.best), record },
+    p => { (p.trials.arenaLadder ??= {})[realmId] = { streak: won, best: Math.max(won, now.best) }; },
+    prize?.reputation ?? 0, undefined,
+    (p, e, s) => runTeamBattle({ allies: createPlayerTeam(p), enemies: [createEnemyUnit(e, 0, {
+      kind: 'cultivator', scaleBp: now.powerBp, portrait: battlePortraitPath(e.portrait),
+    })] }, s),
+  );
+  if (!result.ok || result.detail.won) return result;
+  const next = result.nextState;
+  (next.trials.arenaLadder ??= {})[realmId] = { streak: now.lapStart, best: now.best };
+  return succeedAction(next, { ...result.detail,
+    trial: { ...trial, streak: now.lapStart, best: now.best, record: false } });
 }
 /** 信物只核验持有，不消耗。仅扣除配置灵石；本期不更改 worldLayer。 */
 export function getDajinPortalRequirements(state: PlayerState) {

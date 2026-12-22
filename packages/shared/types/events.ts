@@ -10,7 +10,10 @@ export interface XuanluState {
 export type WorldCycleKind = 'alchemy_day' | 'spirit_tide';
 export const ARENA_REALMS = ['qi', 'foundation', 'jindan'] as const;
 export type ArenaRealm = typeof ARENA_REALMS[number];
+/** 连破论剑：streak 为当前已连破人数，best 为历史最高，首通奖励按 best 判定。 */
+export interface ArenaLadderRecord { streak: number; best: number }
 export interface TrialsState {
+  arenaLadder?: Partial<Record<ArenaRealm, ArenaLadderRecord>>;
   /** The original, undivided arena is kept separately for old commemorative titles. */
   arenaWins?: Partial<Record<ArenaRealm, SectId[]>>;
   /** New optional feature; historical saves default to no progress. */

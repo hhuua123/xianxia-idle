@@ -196,7 +196,7 @@ it('普通额度用尽，记录本局闭关令和替代原因，排除上段所�
   const next = g.executeTravel(p, 0, input, seed, now).nextState;
   const receipt = next.travel?.active?.settlement;
   expect(g.countUnlockedItem(next,'retreat_1h')).toBe(1);
-  expect(receipt).toEqual({status:'won', tier:0, loot:['1小时闭关令 ×1'], capped:true});
+  expect(receipt).toEqual({status:'won', tier:0, loot:['1小时闭关令 ×1'], capped:true, ms:1, record:true});
   expect(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(next))).state.travel?.active?.settlement).toEqual(receipt);
   expect(next.immortalFate).toBe(p.immortalFate);
 });
@@ -214,4 +214,57 @@ it('小游戏通关仙缘和闭关令只发其中一项',()=>{
    prizes.add(s.travel!.active!.settlement!.loot[0]);
  }
  expect(prizes.size).toBe(2);
+});
+
+it('记录最快用时、连胜与最高数字，超时断连胜，旧档没有纪录也能读', () => {
+  let p = player();
+  const play = (tier: number, ms: number, win = true) => {
+    const t = (p.travel = p.travel ?? g.travelState(p));
+    if (tier) t.wins[tier - 1] = 5;
+    const q = board(0, tier);
+    q.board[0] = win ? g.goal(q) - 1 : 9;
+    if (!win) { q.board[24] = 1; q.energy = 1; }
+    t.active = { ...active(8, 0), puzzle: q };
+    const r = g.executeTravel(p, t.seq, win ? input : { ...input, cell: 24 }, seed, now + ms);
+    expect(r.ok).toBe(true);
+    p = r.nextState;
+    expect(g.validPlayerSaveState(p)).toBe(true);
+    return p.travel!.active!.settlement!;
+  };
+  expect(play(0, 60000)).toMatchObject({ ms: 60000, record: true });
+  expect(play(0, 80000)).not.toHaveProperty('record');
+  expect(play(0, 45000)).toMatchObject({ ms: 45000, record: true });
+  expect(play(1, 90000)).toMatchObject({ ms: 90000, record: true });
+  const peak = p.travel!.records!.peak[0];
+  expect(peak).toBe(g.TRAVEL.games[0].targets[1]);
+  expect(p.travel!.records).toMatchObject({ streak: [4, 0, 0, 0, 0, 0, 0], topStreak: [4, 0, 0, 0, 0, 0, 0] });
+  expect(p.travel!.records!.best.slice(0, 3)).toEqual([45000, 90000, 0]);
+  const lost = play(0, 5000, false);
+  expect(lost.status).toBe('lost');
+  expect(lost).not.toHaveProperty('ms');
+  expect(p.travel!.records).toMatchObject({ streak: [0, 0, 0, 0, 0, 0, 0], topStreak: [4, 0, 0, 0, 0, 0, 0] });
+  expect(p.travel!.records!.best[0]).toBe(45000);
+  expect(p.travel!.records!.peak[0]).toBe(peak);
+  expect(g.prepareCloudPlayerSave(JSON.parse(JSON.stringify(p))).state.travel?.records).toEqual(p.travel!.records);
+  // 超时同样断连胜，不留用时
+  p.travel!.records!.streak[0] = 2;
+  p.travel!.active = { ...active(8, 0), puzzle: board() };
+  const late = g.refreshTravel(p, now + g.TRAVEL.durationMs);
+  expect(late.travel!.records!.streak[0]).toBe(0);
+  expect(late.travel!.active!.settlement).not.toHaveProperty('ms');
+  delete p.travel!.records;
+  p.travel!.active = null;
+  expect(g.validPlayerSaveState(p)).toBe(true);
+});
+
+it('约六成行程能遇到小游戏', () => {
+  let hits = 0;
+  for (let i = 0; i < 1500; i++) {
+    const p = player();
+    const s = g.executeTravel(p, 0, start, { keyLow: i, keyHigh: 7 }, now).nextState;
+    if ([4, 5, 8].includes(s.travel!.active!.path[0])) hits++;
+  }
+  // 首段直接遇到宝箱、藏珠或洞府，不含后续奇遇
+  expect(hits / 1500).toBeGreaterThan(0.49);
+  expect(hits / 1500).toBeLessThan(0.58);
 });

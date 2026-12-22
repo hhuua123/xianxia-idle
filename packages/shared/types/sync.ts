@@ -115,6 +115,7 @@ const world = z.discriminatedUnion('type', [
   action('forbidden', { floor: int.min(1).max(6), inheritance }),
   action('tower', { floor: int.min(1).max(99) }),
   action('arena', { sectId, realmId: z.enum(ARENA_REALMS) }),
+  action('arenaLadder', { realmId: z.enum(ARENA_REALMS), streak: int.min(0).max(998) }),
   action('towerSalary', {}),
   action('towerSweep', {floors:int.min(1).max(99)}),
   action('portal', {}),
@@ -289,7 +290,7 @@ export function requiresImmediateSync(a: ClientAction): boolean {
 
 /** V4 transactions retain their request identity until the authoritative receipt is recovered. */
 export function isDailyProgressionAction(a:ClientAction):boolean {
-  return a.kind==='spiritPool'||(a.kind==='commerce'&&a.command.type==='buy'&&a.command.locationId==='qixian')||a.kind==='artifact'||a.kind==='travel'||a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='disciples'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['arena','tower','towerSweep','xuanluChallenge','xuanluSweep','foundry'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun','streetFight'].includes(a.command.type);
+  return a.kind==='spiritPool'||(a.kind==='commerce'&&a.command.type==='buy'&&a.command.locationId==='qixian')||a.kind==='artifact'||a.kind==='travel'||a.kind==='system'||a.kind==='dailyRealm'||a.kind==='growth'&&a.command.type==='enhance'||a.kind==='disciples'||a.kind==='sumeru'||a.kind==='growth'&&a.command.type==='buySupply'||a.kind==='world'&&['arena','arenaLadder','tower','towerSweep','xuanluChallenge','xuanluSweep','foundry'].includes(a.command.type)||a.kind==='map'&&['sweep','autoRun','streetFight'].includes(a.command.type);
 }
 
 /** 客户端和服务端共同决定哪些操作可按原请求号取回结果。保留各玩法原有的拒绝与回滚规则。 */

@@ -35,6 +35,31 @@ export const puzzleSchema = z
   });
 export type Puzzle = z.infer<typeof puzzleSchema>;
 export const goal = (p: Pick<Puzzle, 'game' | 'tier'>) => TRAVEL.games[p.game].targets[p.tier];
+const perGame = config.games.length;
+/** 小游戏纪录：best 为各玩法各档最快通关毫秒数（0 为未通关），peak 为两种数字玩法的历史最高数字。 */
+export const puzzleRecordsSchema = z.strictObject({
+  best: z.array(nat.max(config.durationMs)).length(perGame * 3),
+  streak: z.array(nat).length(perGame),
+  topStreak: z.array(nat).length(perGame),
+  peak: z.array(nat.max(32)).length(2),
+}).refine((r) => r.streak.every((n, i) => n <= r.topStreak[i]));
+export type PuzzleRecords = z.infer<typeof puzzleRecordsSchema>;
+export const emptyPuzzleRecords = (): PuzzleRecords => ({
+  best: Array(perGame * 3).fill(0), streak: Array(perGame).fill(0),
+  topStreak: Array(perGame).fill(0), peak: [0, 0],
+});
+/** 正式局与练习共用。用时从开局算到最后一步，含展示提示的固定时间；放弃的局不计入。 */
+export function recordPuzzle(old: PuzzleRecords | undefined, q: Puzzle, now: number) {
+  const records = structuredClone(old ?? emptyPuzzleRecords());
+  const { game } = q, slot = game * 3 + q.tier, won = q.status === 'won';
+  const ms = Math.min(config.durationMs, Math.max(1, now - (q.deadline - config.durationMs)));
+  if (game < 2) records.peak[game] = Math.max(records.peak[game], ...q.board);
+  records.streak[game] = won ? records.streak[game] + 1 : 0;
+  records.topStreak[game] = Math.max(records.topStreak[game], records.streak[game]);
+  const fastest = won && (!records.best[slot] || ms < records.best[slot]);
+  if (fastest) records.best[slot] = ms;
+  return { records, ms, fastest };
+}
 export const elements = ['水', '火', '金', '木', '土'];
 export function adjacent(i: number, n = 5) {
   return [i - n, i % n ? i - 1 : -1, i % n < n - 1 ? i + 1 : -1, i + n].filter((k) => k >= 0 && k < n * n);

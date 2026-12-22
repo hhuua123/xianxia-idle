@@ -2,6 +2,7 @@ import { getItemConfig } from '@xianxia/shared';
 import { useState } from 'react';
 import { TRAVEL, type Puzzle } from '@xianxia/shared';
 import { ScrollModal } from '../game';
+import { puzzleTime } from './PuzzleRecords';
 
 type Props = {
   game: number;
@@ -9,12 +10,14 @@ type Props = {
   status: Exclude<Puzzle['status'], 'playing'>;
   loot?: string[];
   capped?: boolean;
+  ms?: number;
+  record?: boolean;
   playerKey?: string;
   seq?: number;
 };
 
 // Only acknowledgement is local. Opening, dismissing and reloading never claim a prize.
-export function PuzzleResult({ game, tier, status, loot, capped, playerKey, seq }: Props) {
+export function PuzzleResult({ game, tier, status, loot, capped, ms, record, playerKey, seq }: Props) {
   const [open, setOpen] = useState(() => {
     try { return !playerKey || sessionStorage.getItem(playerKey) !== String(seq); }
     catch { return true; }
@@ -31,6 +34,7 @@ export function PuzzleResult({ game, tier, status, loot, capped, playerKey, seq 
     <ScrollModal scene open className={'ct-dialog ct-result ' + (won ? 'is-win' : 'is-loss')}
       title={title} onClose={close} closeLabel="知道了">
       <p>{TRAVEL.games[game].name} · {TRAVEL.tiers[tier]}</p>
+      {ms !== undefined && <p className="ct-time">用时 <b>{puzzleTime(ms)}</b>{record && <em>新纪录</em>}</p>}
       {status === 'timeout' && <p>挑战时间已到</p>}
       {loot ? (
         <section aria-label="本局收获">

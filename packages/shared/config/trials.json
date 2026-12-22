@@ -3914,6 +3914,18 @@
   },
   "arena": {
     "requiredRealm": "qi",
+    "ladder": {
+      "limit": 999,
+      "startBp": 1500,
+      "stepBp": 250,
+      "milestones": [
+        { "wins": 6, "shareBp": 2000 },
+        { "wins": 12, "shareBp": 3000 },
+        { "wins": 18, "shareBp": 4000 },
+        { "wins": 24, "shareBp": 5000 },
+        { "wins": 30, "shareBp": 10000 }
+      ]
+    },
     "projections": [
       {
         "sectId": "qingyun",

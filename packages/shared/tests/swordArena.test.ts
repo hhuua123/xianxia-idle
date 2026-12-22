@@ -110,3 +110,61 @@ describe('川国论剑', () => {
     expect(gain(tick(active,3600000))-gain(tick(p,3600000))).toBe(720n*bonus);
   });
 });
+
+describe('连破论剑', () => {
+  const { ladder } = g.TRIAL_CONFIG.arena;
+  const weak = () => { const p = hero(); p.realm.realmId = 'qi'; p.realm.periodIndex = 0; p.realm.layer = 1; return p; };
+  it('逐位变强、六派轮换，里程奖励每境只发一次', () => {
+    let p = hero();
+    const start = p, seen: string[] = [];
+    let power = 0;
+    for (let i = 0; i < 30; i++) {
+      const view = g.getArenaLadder(p, 'qi');
+      expect(view.powerBp).toBeGreaterThan(power);
+      power = view.powerBp;
+      seen.push(view.projection.sectId);
+      const action = { kind: 'world', command: { type: 'arenaLadder', realmId: 'qi', streak: i } } as const;
+      expect(g.clientActionSchema.safeParse(action).success).toBe(true);
+      const r = g.replayAction(p, action, seed);
+      expect(r.ok).toBe(true);
+      expect((r.detail as g.TrialDetail).trial).toMatchObject({ rank: i + 1, streak: i + 1, best: i + 1, record: true });
+      // 同一场不能重复结算
+      expect(g.replayAction(r.nextState, action, seed)).toMatchObject({ ok: false, reason: 'arena_ladder_stale' });
+      p = g.clonePlayerState(JSON.parse(JSON.stringify(r.nextState)));
+    }
+    expect(g.validPlayerSaveState(p)).toBe(true);
+    expect(seen.slice(0, 6)).toEqual(projections.map(e => e.sectId));
+    expect(seen.slice(6, 12)).toEqual(seen.slice(0, 6));
+    const prizes = g.getArenaLadder(start, 'qi').milestones;
+    expect(p.resources.spiritStone - start.resources.spiritStone)
+      .toBe(g.unitsToMicros(prizes.reduce((n, m) => n + m.spiritStones, 0)));
+    expect(p.reputation - start.reputation).toBe(prizes.reduce((n, m) => n + m.reputation, 0));
+    expect(p.stamina).toEqual(start.stamina);
+    expect(p.trials.arenaWins).toBeUndefined();
+    p.trials.arenaLadder!.qi!.streak = 5;
+    const again = g.challengeArenaLadder(p, 'qi', 5, seed);
+    expect(again.detail).toMatchObject({ won: true, reputation: 0, reward: { spiritStones: 0 }, trial: { record: false, best: 30 } });
+  });
+  it('败北退回本轮首位，保留最高纪录，可立即再战', () => {
+    const p = weak();
+    p.trials.arenaLadder = { qi: { streak: 14, best: 15 } };
+    const r = g.challengeArenaLadder(p, 'qi', 14, seed);
+    expect(r.detail?.won).toBe(false);
+    expect(r.nextState.trials.arenaLadder?.qi).toEqual({ streak: 12, best: 15 });
+    expect(p.trials.arenaLadder.qi).toEqual({ streak: 14, best: 15 });
+    expect(r.nextState.resources).toEqual(p.resources);
+    expect(g.challengeArenaLadder(r.nextState, 'qi', 12, seed).ok).toBe(true);
+  });
+  it('不能越境，到顶停止，伪造纪录拒绝', () => {
+    const p = weak();
+    expect(g.challengeArenaLadder(p, 'foundation', 0, seed).reason).toBe('trial_realm_required');
+    p.trials.arenaLadder = { qi: { streak: ladder.limit, best: ladder.limit } };
+    expect(g.challengeArenaLadder(p, 'qi', ladder.limit, seed).reason).toBe('arena_ladder_complete');
+    for (const bad of [{ streak: 2, best: 1 }, { streak: -1, best: 1 }, { streak: 0, best: ladder.limit + 1 }]) {
+      p.trials.arenaLadder = { qi: bad };
+      expect(g.validEventState(p)).toBe(false);
+    }
+    p.trials.arenaLadder = { jindan: { streak: 0, best: 0 } };
+    expect(g.validEventState(p)).toBe(false);
+  });
+});

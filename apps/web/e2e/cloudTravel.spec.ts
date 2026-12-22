@@ -87,7 +87,7 @@ for (const width of [375, 1280])
     await page.getByRole('dialog', { name: '云游四方' }).getByLabel('关闭').click();
     await expect(shortcuts.getByRole('button', {name:'云游四方'})).toBeVisible();
   });
-test('云端洞府完成一局，刷新后不重复结算', async ({ page }) => {
+test('云端洞府完成一局，刷新后不重复结算', async ({ page }, info) => {
   const p = body();
   p.travel = g.travelState(p, 0);
   p.travel.active = {
@@ -117,12 +117,24 @@ test('云端洞府完成一局，刷新后不重复结算', async ({ page }) => 
   await expect(page.locator('.ct-loot')).toContainText(/仙缘 ×5|1小时闭关令 ×1/);
   const win = page.getByRole('dialog', { name: '破解成功' });
   await expect(win.getByLabel('本局收获')).toContainText(/仙缘 ×5|1小时闭关令 ×1/);
+  await expect(win.locator('.ct-time')).toContainText('新纪录');
   await win.getByRole('button', { name: '知道了' }).click();
   await page.reload();
   await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: /地图/ }).click();
   await page.locator('.atlas-location .ct-entry').click();
   await expect(page.locator('.ct-loot')).toContainText(/仙缘 ×5|1小时闭关令 ×1/);
   await expect(win).toHaveCount(0);
+  const time = (await settledPlayer(page)).travel!.records!.best[12];
+  expect(time).toBeGreaterThan(0);
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.getByRole('button', { name: '小游戏纪录', exact: true }).click();
+    const board = page.getByRole('region', { name: '小游戏纪录' });
+    await expect(board.locator('.ct-record').nth(4)).toContainText(/五行破阵.*最长 1.*初识 .*秒/);
+    await page.screenshot({ path: info.outputPath('records-' + width + '.png') });
+    await page.getByRole('button', { name: '返回', exact: true }).click();
+    await page.screenshot({ path: info.outputPath('travel-' + width + '.png') });
+  }
   const loaded=await settledPlayer(page);
   const tokens=g.countUnlockedItem(loaded,'retreat_1h')-g.countUnlockedItem(start,'retreat_1h');
   expect([tokens,loaded.immortalFate-start.immortalFate]).toEqual(tokens?[1,0]:[0,5]);
@@ -290,4 +302,33 @@ for (const zone of [0,1]) test('游历遭遇和战斗使用同一头像 ' + zone
   const enemy = page.locator('.xl-portrait img[src="'+config.portrait+'"]').first();
   await expect(enemy).toBeVisible();
   await enemy.evaluate((i:HTMLImageElement) => i.decode());
+});
+
+test('练习通关留下本机纪录，不写入存档', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await enterWithPlayer(page, body(), { autoFlush: false });
+  const open = async () => {
+    await page.getByRole('button', { name: '设置', exact: true }).click();
+    await page.locator('.ct-banner').click();
+    await page.getByRole('button', { name: '五行破阵' }).click();
+  };
+  await open();
+  await expect(page.locator('.ct-best')).toContainText('暂无');
+  await page.locator('.ct-primary').click();
+  const elements = g.elements;
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.ct-play p')).toContainText('第 ' + (i + 1) + ' 道');
+    const now = elements.indexOf((await page.locator('.ct-rune').textContent())!);
+    await page.locator('.ct-board button').nth((now + 4) % 5).click();
+  }
+  const win = page.getByRole('dialog', { name: '破解成功' });
+  await expect(win).toContainText('新纪录');
+  await page.screenshot({ path: info.outputPath('practice-win.png') });
+  await win.getByRole('button', { name: '知道了' }).click();
+  await expect(page.locator('.ct-best')).toContainText(/最快 [\d.]+ 秒.*最长连胜 1/);
+  await page.screenshot({ path: info.outputPath('practice-best.png') });
+  await page.reload();
+  await open();
+  await expect(page.locator('.ct-best')).toContainText(/最快 [\d.]+ 秒/);
+  expect((await settledPlayer(page)).travel).toBeUndefined();
 });

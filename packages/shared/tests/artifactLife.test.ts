@@ -306,11 +306,11 @@ describe('本命法宝 · 生活活动', () => {
     const p = player();
     const a = wear(p, 19, 22, 16);
     const base = g.TRAVEL.events.map((e) => e.weight);
-    expect(g.artifactTravelWeights(p, base)).toEqual([...base.slice(0, 8), 39, 2.6]);
+    expect(g.artifactTravelWeights(p, base)).toEqual([...base.slice(0, 8), 65, 2.6]);
     a.branch = 1;
-    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([33, 3.2]);
+    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([55, 3.2]);
     a.branch = 0;
-    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([43.5, 2.2]);
+    expect(g.artifactTravelWeights(p, base).slice(8)).toEqual([72.5, 2.2]);
     p.stamina.current = 9;
     const start = g.executeTravel(p, 0, { type: 'start', zone: 0 }, seed, now).nextState;
     expect(start.travel!.active!.artifactEligible).toBe(true);

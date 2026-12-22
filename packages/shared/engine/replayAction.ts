@@ -268,6 +268,8 @@ export function replayAction(
           return g.challengeWendingTower(p, c.floor, seed);
         case 'arena':
           return g.challengeSwordArena(p, c.sectId, seed, c.realmId);
+        case 'arenaLadder':
+          return g.challengeArenaLadder(p, c.realmId, c.streak, seed);
         case 'towerSweep': return sweepWendingTower(p,c.floors);
         case 'towerSalary':
           return g.claimWendingDailyReward(p, p.stamina.lastResetDayKey);

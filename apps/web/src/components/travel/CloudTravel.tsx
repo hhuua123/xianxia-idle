@@ -19,6 +19,7 @@ import { useGameStore } from '../../stores/gameStore';
 import { syncClient } from '../../services/syncClient';
 import { ScrollModal } from '../game';
 import { PuzzleArt, PuzzleBoard, Tiers, targetText } from './Puzzle';
+import { RecordBoard, RecordLine } from './PuzzleRecords';
 import { usePuzzleMotion } from './puzzleMotion';
 import { useBattleScene } from '../../services/receiptClaims';
 export function TravelEntry() {
@@ -58,7 +59,7 @@ function Travel() {
   const status = useSyncExternalStore(syncClient.subscribe, syncClient.getSnapshot);
   const [zone, setZone] = useState(a?.zone ?? t.recent[0]?.zone ?? 0),
     [tier, select] = useState(0),
-    [history, log] = useState(false),
+    [history, log] = useState<'' | 'log' | 'records'>(''),
     [confirm, ask] = useState<'finish' | 'abandon' | null>(null),
     [error, warn] = useState(''),
     [now, tick] = useState(syncClient.now);
@@ -134,7 +135,12 @@ function Travel() {
             <span>
               精力 {st.current}/{st.dailyMax}　储蓄 {st.reserve}
             </span>
-            <GameButton skin="custom" onClick={() => log(!history)}>{history ? '返回' : '游历录'}</GameButton>
+            <div className="ct-art-tabs">
+              {history ? <GameButton skin="custom" onClick={() => log('')}>返回</GameButton> : <>
+                <GameButton skin="custom" onClick={() => log('log')}>游历录</GameButton>
+                <GameButton skin="custom" onClick={() => log('records')}>小游戏纪录</GameButton>
+              </>}
+            </div>
           </div>
           <div className="ct-daily">
             <span>
@@ -147,7 +153,7 @@ function Travel() {
           </div>
         </>
       )}
-      {history && !display ? (
+      {history === 'records' && !display ? <RecordBoard records={t.records} /> : history && !display ? (
         <>
           <h3>
             已游历 {t.trips} 趟 · 发现 {t.seen.length}/{C.events.length} 类奇遇
@@ -236,6 +242,7 @@ function Travel() {
                     ) : (
                       <p>{targetText(g, 0)}</p>
                     )}
+                    <RecordLine records={t.records} game={g} tier={tier} />
                     <small>暂离后继续计时，可从「继续游历」返回。</small>
                     <GameButton skin="primary" fit className="ct-primary" onClick={() => send({ type: 'begin', tier })}>
                       开始挑战 ·{' '}

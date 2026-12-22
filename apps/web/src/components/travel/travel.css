@@ -104,11 +104,15 @@ dialog.ct-dialog {
   font-size: 22px;
   margin-bottom: 4px;
 }
-.ct-art > button {
+.ct-art-tabs {
   position: absolute;
   right: 16px;
   top: 50%;
   transform: translateY(-50%);
+  display: grid;
+  gap: 8px;
+}
+.ct-art-tabs > button {
   background: #112e35a6;
   border: 1px solid #ffffff75;
   border-radius: 28px;
@@ -893,3 +897,14 @@ dialog.ct-result { width: min(360px, 93vw); text-align: center; }
 .ct-settings .scroll-modal-title { flex: none; }
 .ct-settings .scroll-modal-page > .phone-pages { height: auto; flex: auto; min-height: 0; }
 .ct-settings .phone-sheet > .ct-account { min-width: 0; }
+
+.ct-best { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: 13px; color: var(--text-secondary); }
+.ct-best b, .ct-time b, .ct-records b { color: var(--accent-jade); font-variant-numeric: tabular-nums; }
+.ct-time em { margin-left: 8px; padding: 1px 7px; border: 1px solid currentColor; font-style: normal; font-size: 13px; color: var(--accent-cinnabar); }
+.ct-records { text-align: left; }
+.ct-records h3 { text-align: center; }
+.ct-records .ct-record { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; padding-bottom: 6px; }
+.ct-records .ct-record strong { font: 600 16px var(--font-scroll); }
+.ct-records .ct-record > span { font-size: 13px; color: var(--text-secondary); }
+.ct-travel .ct-records .ct-record p { flex-basis: 100%; margin: 0; display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 14px; }
+.ct-records small { color: var(--text-secondary); }
